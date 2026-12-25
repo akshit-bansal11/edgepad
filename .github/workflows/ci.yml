@@ -185,7 +185,10 @@ jobs:
     needs: changes
     if: needs.changes.outputs.apps == 'true'
     runs-on: windows-latest
-    timeout-minutes: 25
+    timeout-minutes: 35
+    env:
+      # What an unversioned publish calls itself. The app and the exe must say the same, or the app is refused.
+      EDGEPAD_VERSION: "1.0.0"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -196,6 +199,19 @@ jobs:
           # NuGet packages from the last run, keyed on the lock files; locked restore still checks every hash.
           cache: true
           cache-dependency-path: '**/packages.lock.json'
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: desktop
+      # The desktop app travels inside the exe: built first, so the .NET build finds it. Run from desktop/, where its
+      # pinned toolchain and linker flags are.
+      - name: Build the desktop app
+        shell: bash
+        working-directory: desktop
+        run: |
+          rustup toolchain install
+          cargo build --release --locked -p edgepad-desktop
+          mkdir -p ../windows/src/Edgepad/Desktop
+          cp target/release/Edgepad.exe ../windows/src/Edgepad/Desktop/EdgepadApp.exe
       - name: Quality gate
         run: pwsh scripts/check.ps1 -Ci -Only windows
       # PNGs of the Windows surfaces (windows/tests/Edgepad.Tests/DesignGallery.cs), for comparing with the design spec.
@@ -217,11 +233,23 @@ jobs:
         shell: bash
         run: |
           sh scripts/notices.sh windows/src/Edgepad/packages.lock.json win-x64 windows/src/Edgepad/THIRD-PARTY-NOTICES.txt
+          sh scripts/notices-rust.sh windows/src/Edgepad/THIRD-PARTY-NOTICES.txt
       # Self-contained single file: runs on a laptop with no .NET installed.
       - name: Publish exe
         run: >
           dotnet publish windows/src/Edgepad/Edgepad.csproj -c Release -r win-x64 --self-contained
-          -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -o publish
+          -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true
+          -p:Version=${{ env.EDGEPAD_VERSION }} -o publish
+      # The updater of the 5.x apps takes 200 MiB at most.
+      - name: Size of the exe
+        shell: bash
+        run: |
+          bytes=$(stat -c %s publish/Edgepad.exe)
+          echo "publish/Edgepad.exe $bytes bytes"
+          if [ "$bytes" -gt $((190 * 1024 * 1024)) ]; then
+            echo "::error::The exe is over 190 MB."
+            exit 1
+          fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: edgepad-windows
@@ -764,10 +792,8 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev
-      - name: Use the current stable Rust
-        run: |
-          rustup toolchain install stable --profile minimal --component rustfmt,clippy
-          rustup default stable
+      # The version in rust-toolchain.toml.
+      - run: rustup toolchain install
       - run: cargo fmt --all --check
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
@@ -798,7 +824,7 @@ jobs:
               --screenshot="$shots/$1.png" "http://localhost:8765/$2" 2>> "$shots/chrome.log"
           }
           for theme in light dark; do
-            for page in home screen camera files macros devices settings; do
+            for page in home screen camera files macros devices integrations developers settings; do
               shot "$page-$theme" "?theme=$theme#$page" 1080,720
             done
             for state in attention empty loading error; do

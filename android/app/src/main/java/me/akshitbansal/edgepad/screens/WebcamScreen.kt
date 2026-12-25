@@ -4,7 +4,6 @@ import android.Manifest
 import android.content.pm.PackageManager
 import android.graphics.Color
 import android.view.Gravity
-import android.view.OrientationEventListener
 import android.view.Surface
 import android.view.SurfaceHolder
 import android.view.SurfaceView
@@ -17,14 +16,11 @@ import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.ThemeColours
 import me.akshitbansal.edgepad.Type
 import me.akshitbansal.edgepad.link.media.MediaSocket
-import me.akshitbansal.edgepad.protocol.MediaWire
-import me.akshitbansal.edgepad.video.CameraSource
-import me.akshitbansal.edgepad.video.turnFor
+import me.akshitbansal.edgepad.video.PhoneCamera
 
 private const val MATCH = ViewGroup.LayoutParams.MATCH_PARENT
 private const val WRAP = ViewGroup.LayoutParams.WRAP_CONTENT
 private const val BACKING = 0xB3000000.toInt()
-private const val QUARTER = 90
 
 /**
  * This phone's camera in the laptop's window, with a preview of what is sent. [connect] makes the media socket,
@@ -40,23 +36,13 @@ class WebcamScreen(
     openSettings: () -> Unit,
     onBack: () -> Unit,
 ) {
-    private var source: CameraSource? = null
+    private var source: PhoneCamera.Session? = null
     private var surface: Surface? = null
     private var front = true
     private var asked = false
 
     /** The laptop had the last word, or this phone cannot: nothing starts again by itself. */
     private var finished = false
-
-    private var turn = 0
-
-    private val turns =
-        object : OrientationEventListener(ui.context) {
-            override fun onOrientationChanged(orientation: Int) {
-                turn = turnFor(orientation, turn)
-                source?.turned(turn)
-            }
-        }
 
     private val picture = SurfaceView(ui.context)
 
@@ -163,30 +149,25 @@ class WebcamScreen(
             show(R.string.display_lost, again = true)
             return
         }
-        val held = picture.display?.rotation ?: Surface.ROTATION_0
-        turn = held * QUARTER
-        turns.enable()
         source =
-            CameraSource(
+            PhoneCamera.start(
                 ui.context.applicationContext,
                 socket,
                 preview,
                 front,
-                turn,
                 alive,
                 onLive = {
                     note.visibility = View.GONE
                     picture.keepScreenOn = true
                 },
                 onOver = ::over,
-            ).also { it.open() }
+            )
     }
 
     /** Stops the camera and lets everything go. */
     fun stop() {
-        turns.disable()
         picture.keepScreenOn = false
-        source?.end(MediaWire.STATE_STOPPED)
+        source?.stop()
         source = null
     }
 

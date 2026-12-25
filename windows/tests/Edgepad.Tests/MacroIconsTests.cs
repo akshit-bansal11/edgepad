@@ -75,6 +75,13 @@ public sealed class MacroIconsTests : IDisposable
     }
 
     [Fact]
+    public void ABareProgramNameHasItsIcon()
+    {
+        Assert.Equal(MacroIcons.Source.Resource, MacroIcons.SourceFor("notepad.exe"));
+        Assert.NotNull(MacroIcons.Png(new Macro("Notes", "notepad", null)));
+    }
+
+    [Fact]
     public void AMacroWithNothingReadableHasNoPicture()
     {
         // The whole fallback chain in one: an override that is not there falls through to the target, and a

@@ -143,4 +143,6 @@
   <string-array name="uses_ai_values">
     <item>Somente com o Modo desenvolvedor ativado. O Edgepad lê os arquivos locais de sessão e de uso do Claude Code, Codex, Gemini CLI e OpenCode, e conectar uma delas adiciona um pequeno hook ou plug-in às configurações dessa própria ferramenta.</item>
   </string-array>
+  <string name="uses_perm_cameraservice_title">Câmera em segundo plano</string>
+  <string name="uses_perm_cameraservice_body">Permite que um notebook autorizado por você use a câmera com o Edgepad minimizado. Enquanto ela está ligada, há uma notificação. O Android não pergunta.</string>
 </resources>

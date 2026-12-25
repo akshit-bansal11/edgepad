@@ -90,6 +90,15 @@ pub enum Command {
     OpenMacros,
     OpenIntegrations,
     OpenDevelopers,
+    /// The page showing this picture is gone.
+    CloseVideo {
+        stream: u8,
+    },
+    VideoKeyframe {
+        stream: u8,
+    },
+    /// This web view cannot decode, so the engine shows the pictures itself.
+    VideoUnsupported,
     // Only the sample engine can do these.
     Retry,
     SetScenario {

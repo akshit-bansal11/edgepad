@@ -1,6 +1,7 @@
 // No console window behind the app on Windows.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod captures;
 mod shell;
 mod taskbar;
 
@@ -12,11 +13,12 @@ use std::thread;
 use std::time::Duration;
 
 use edgepad_core::{
-    set_strings, Command, Engine, Event, PipeEngine, SampleEngine, Scenario, Snapshot,
+    set_strings, Command, Engine, Event, PipeEngine, SampleEngine, Scenario, Snapshot, VideoState,
+    VideoUnit,
 };
 use serde::Serialize;
 use serde_json::{json, Value};
-use tauri::ipc::Channel;
+use tauri::ipc::{Channel, InvokeResponseBody};
 use tauri::{AppHandle, Manager, RunEvent, State};
 
 /// What outlives the window: the engine, the state as last heard, and where the user was.
@@ -27,6 +29,9 @@ pub struct App {
     pub data: Option<PathBuf>,
     view: Mutex<View>,
     commands: Sender<Command>,
+    /// The real engine's pictures are queued here; the sample has none.
+    pipe: Option<Arc<PipeEngine>>,
+    pub captures: captures::Store,
 }
 
 pub struct View {
@@ -36,6 +41,14 @@ pub struct View {
     strings: BTreeMap<String, String>,
     rtl: bool,
     page_link: Option<Channel<Value>>,
+    /// Where the pictures go, as bytes.
+    pub video_link: Option<Channel<InvokeResponseBody>>,
+    /// What the engine last said of each stream.
+    pub videos: BTreeMap<u8, VideoState>,
+    /// The page holds something typed and not saved.
+    pub unsaved: bool,
+    /// The page was asked about it and has not answered anything since.
+    asked: bool,
 }
 
 impl View {
@@ -49,8 +62,33 @@ impl View {
 }
 
 impl App {
+    pub fn video_taken(&self, stream: u8) {
+        if let Some(pipe) = &self.pipe {
+            pipe.video_taken(stream);
+        }
+    }
+
+    /// Nothing is on its way to a page any more.
+    pub fn video_reset(&self) {
+        if let Some(pipe) = &self.pipe {
+            pipe.video_reset();
+        }
+    }
+
     pub fn view(&self) -> MutexGuard<'_, View> {
         self.view.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    /// True: the page holds unsaved work and has now been asked, so `then` ("quit" or "close") does not
+    /// happen yet. A page that never reacted is not waited for a second time.
+    pub fn hold(&self, then: &str) -> bool {
+        let mut view = self.view();
+        if !view.unsaved || view.asked {
+            return false;
+        }
+        view.asked = true;
+        view.tell(json!({ "key": "unsaved", "value": then }));
+        true
     }
 
     /// For the tray, the window and the drop target. It returns at once, so that the main thread never
@@ -67,18 +105,30 @@ struct Hello {
     page: String,
     rtl: bool,
     strings: BTreeMap<String, String>,
+    videos: Vec<VideoState>,
+    captures: Vec<captures::Shot>,
 }
 
-/// The page asks once: the state now, and `updates` carries every change after it.
+/// The page asks once: the state now; `updates` carries every change after it, and `pictures` the video.
 #[tauri::command]
-fn connect(app: State<'_, App>, updates: Channel<Value>) -> Hello {
+fn connect(
+    app: State<'_, App>,
+    updates: Channel<Value>,
+    pictures: Channel<InvokeResponseBody>,
+) -> Hello {
+    app.video_reset();
+    let captures = captures::shots(&app);
     let mut view = app.view();
     view.page_link = Some(updates);
+    view.unsaved = false;
+    view.video_link = Some(pictures);
     Hello {
         state: view.state.clone(),
         page: view.page.clone(),
         rtl: view.rtl,
         strings: view.strings.clone(),
+        videos: view.videos.values().copied().collect(),
+        captures,
     }
 }
 
@@ -93,6 +143,13 @@ async fn dispatch(app: State<'_, App>, command: Command) -> Result<(), String> {
         Ok(answer) => answer.map_err(|e| e.key().to_string()),
         Err(_) => Err("error.failed".into()),
     }
+}
+
+#[tauri::command]
+fn set_unsaved(app: State<'_, App>, unsaved: bool) {
+    let mut view = app.view();
+    view.unsaved = unsaved;
+    view.asked = false;
 }
 
 #[tauri::command]
@@ -140,6 +197,12 @@ fn listen(handle: &AppHandle, events: Receiver<Event>) {
                 view.state.apply(update.clone());
                 view.tell(json!(update));
             }
+            Event::Video(video) => {
+                let mut view = app.view();
+                view.videos.insert(video.stream, video);
+                view.tell(json!({ "key": "video", "value": video }));
+            }
+            Event::Keyframe(stream) => app.run(Command::VideoKeyframe { stream }),
             Event::Strings { rtl, table } => {
                 set_strings(table.clone());
                 let mut view = app.view();
@@ -151,6 +214,8 @@ fn listen(handle: &AppHandle, events: Receiver<Event>) {
             }
             Event::Show(page) => shell::open(handle, page),
             Event::Closed => {
+                // There is no page to tell if it fails.
+                let _ = captures::finish(&app);
                 // Gone within two seconds, even if the main thread is stuck.
                 thread::spawn(|| {
                     thread::sleep(Duration::from_secs(1));
@@ -164,6 +229,30 @@ fn listen(handle: &AppHandle, events: Receiver<Event>) {
     }
 }
 
+/// Passes the pictures on to the page. They have their own thread, so that no other message waits for one.
+fn pass_pictures(handle: &AppHandle, pictures: Receiver<VideoUnit>) {
+    let app = handle.state::<App>();
+    for unit in pictures {
+        let link = app.view().video_link.clone();
+        let sent = link.is_some_and(|l| l.send(InvokeResponseBody::Raw(unit.payload)).is_ok());
+        if !sent {
+            app.video_taken(unit.stream);
+        }
+    }
+}
+
+#[tauri::command]
+fn video_taken(app: State<'_, App>, stream: u8) {
+    app.video_taken(stream);
+}
+
+/// The page's full screen fills only the web view unless the window goes with it.
+#[tauri::command]
+fn full_screen(window: tauri::Window, on: bool) {
+    // The picture still shows if the window cannot.
+    let _ = window.set_fullscreen(on);
+}
+
 fn main() {
     let args: Vec<String> = std::env::args().collect();
     let piped = args.iter().any(|a| a == "--engine");
@@ -172,13 +261,18 @@ fn main() {
         .position(|a| a == "--data")
         .and_then(|at| args.get(at + 1))
         .map(PathBuf::from);
+    let mut pipe = None;
+    let mut pictures = None;
     let (engine, events): (Arc<dyn Engine>, _) = if piped {
-        let (pipe, events) = PipeEngine::start(
+        let (started, events, video) = PipeEngine::start(
             std::io::stdin(),
             std::io::stdout(),
-            env!("CARGO_PKG_VERSION"),
+            // The exe's own version, set by CI: the engine refuses another.
+            option_env!("EDGEPAD_VERSION").unwrap_or(env!("CARGO_PKG_VERSION")),
         );
-        (pipe, events)
+        pipe = Some(Arc::clone(&started));
+        pictures = Some(video);
+        (started, events)
     } else {
         sample()
     };
@@ -187,13 +281,19 @@ fn main() {
         piped,
         data,
         view: Mutex::new(View {
+            unsaved: false,
+            asked: false,
             state: engine.subscribe().0,
             page: "home".into(),
             strings: BTreeMap::new(),
             rtl: false,
             page_link: None,
+            video_link: None,
+            videos: BTreeMap::new(),
         }),
         commands,
+        pipe,
+        captures: captures::Store::default(),
         engine: Arc::clone(&engine),
     };
     // The engine starts the app hidden and says when to show; alone, the app shows itself.
@@ -201,7 +301,19 @@ fn main() {
 
     let built = tauri::Builder::default()
         .manage(app)
-        .invoke_handler(tauri::generate_handler![connect, dispatch, remember_page])
+        .invoke_handler(tauri::generate_handler![
+            connect,
+            dispatch,
+            remember_page,
+            set_unsaved,
+            video_taken,
+            full_screen,
+            captures::save_photo,
+            captures::record_start,
+            captures::record_write,
+            captures::record_end,
+            captures::show_capture
+        ])
         .on_window_event(shell::window_event)
         .setup(move |tauri_app| {
             let handle = tauri_app.handle().clone();
@@ -220,6 +332,10 @@ fn main() {
                     }
                 }
             });
+            if let Some(pictures) = pictures.take() {
+                let shown = handle.clone();
+                thread::spawn(move || pass_pictures(&shown, pictures));
+            }
             thread::spawn(move || listen(&handle, events));
             Ok(())
         })
@@ -227,7 +343,10 @@ fn main() {
 
     match built {
         // Closing the window drops the web view; only Quit ends the process.
-        Ok(built) => built.run(|_, event| {
+        Ok(built) => built.run(|handle, event| {
+            if matches!(event, RunEvent::Exit) {
+                let _ = captures::finish(&handle.state::<App>());
+            }
             if let RunEvent::ExitRequested {
                 code: None, api, ..
             } = event

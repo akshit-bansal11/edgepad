@@ -30,6 +30,41 @@ public sealed class LocalPathTests
     [InlineData(" \"D:\\My apps\\a.exe\" ")]
     public void AnOrdinaryPathPasses(string path) => Assert.True(LocalPath.Is(path, _ => false));
 
+    [Theory]
+    [InlineData("code", @"C:\tools\code.cmd")]
+    [InlineData("notes.exe", @"C:\apps\notes.exe")]
+    [InlineData("missing", null)]
+    [InlineData(@"tools\code.cmd", null)]
+    public void ABareNameIsFoundWherePressingItWouldLook(string name, string? expected)
+    {
+        string[] files = [@"C:\tools\code.cmd", @"C:\apps\notes.exe"];
+
+        var found = LocalPath.Find(
+            name, files.Contains, [@"C:\tools\"], file => file == "notes.exe" ? "\"C:\\apps\\notes.exe\"" : null, _ => false);
+
+        Assert.Equal(expected, found);
+    }
+
+    [Fact]
+    public void ABareNameOnTheNetworkIsNotLookedAt()
+    {
+        List<string> looked = [];
+
+        var found = LocalPath.Find(
+            "app",
+            path =>
+            {
+                looked.Add(path);
+                return true;
+            },
+            [@"\\server\share", @"Z:\bin"],
+            _ => @"\\server\share\app.exe",
+            root => root == @"Z:\");
+
+        Assert.Null(found);
+        Assert.Empty(looked);
+    }
+
     [Fact]
     public void AMappedNetworkDriveDoesNotPass()
     {

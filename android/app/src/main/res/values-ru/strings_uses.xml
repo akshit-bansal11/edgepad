@@ -143,4 +143,6 @@
   <string-array name="uses_ai_values">
     <item>Только при включённом «Режиме разработчика». Edgepad читает локальные файлы сессий и использования Claude Code, Codex, Gemini CLI и OpenCode, а подключение одного из них добавляет небольшой хук или плагин в настройки этого инструмента.</item>
   </string-array>
+  <string name="uses_perm_cameraservice_title">Камера в фоне</string>
+  <string name="uses_perm_cameraservice_body">Разрешённый вами ноутбук может пользоваться камерой, пока Edgepad свёрнут. Пока камера включена, висит уведомление. Android не спрашивает.</string>
 </resources>

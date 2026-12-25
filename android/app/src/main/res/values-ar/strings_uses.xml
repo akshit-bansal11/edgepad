@@ -143,4 +143,6 @@
   <string-array name="uses_ai_values">
     <item>فقط مع تفعيل وضع المطوّر. يقرأ Edgepad ملفات الجلسة والاستخدام المحلية لـ Claude Code وCodex وGemini CLI وOpenCode، وربط إحداها يضيف خطافًا أو إضافة صغيرة إلى إعدادات تلك الأداة.</item>
   </string-array>
+  <string name="uses_perm_cameraservice_title">الكاميرا في الخلفية</string>
+  <string name="uses_perm_cameraservice_body">يتيح لحاسوب محمول سمحت له استخدام الكاميرا أثناء تصغير Edgepad. يظهر إشعار ما دامت تعمل. لا يطلب Android إذنًا.</string>
 </resources>

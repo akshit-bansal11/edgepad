@@ -181,7 +181,14 @@ impl World {
             | Command::ChangeHotkey
             | Command::OpenMacros
             | Command::OpenIntegrations
-            | Command::OpenDevelopers => {}
+            | Command::OpenDevelopers
+            // The sample has no pictures of its own; the browser's copy makes them.
+            | Command::VideoKeyframe { .. }
+            | Command::VideoUnsupported => {}
+            Command::CloseVideo { stream } => match stream {
+                2 => self.state.screen.status = MediaStatus::Off,
+                _ => self.state.camera.status = MediaStatus::Off,
+            },
             Command::InstallUpdate | Command::UpdateLater | Command::UpdateSkip => {
                 self.offered()?;
                 self.state.alerts.update = None;

@@ -32,6 +32,7 @@ fn every_key_used_exists_and_none_is_left_over() {
     let mut files = Vec::new();
     sources(&root().join("ui"), &mut files);
     sources(&root().join("core/src"), &mut files);
+    sources(&root().join("app/src"), &mut files);
 
     let mut used = Vec::new();
     for source in &files {
@@ -56,14 +57,33 @@ fn every_key_used_exists_and_none_is_left_over() {
     assert!(unused.is_empty(), "never used: {unused:?}");
 }
 
+const COMMANDS: [&str; 11] = [
+    "connect",
+    "dispatch",
+    "remember_page",
+    "set_unsaved",
+    "video_taken",
+    "full_screen",
+    "save_photo",
+    "record_start",
+    "record_write",
+    "record_end",
+    "show_capture",
+];
+
 #[test]
-fn the_page_may_call_its_three_commands_and_nothing_else() {
+fn the_page_may_call_these_commands_and_nothing_else() {
     let capability: serde_json::Value =
         serde_json::from_str(&read("app/capabilities/default.json")).unwrap();
-    assert_eq!(
-        capability["permissions"],
-        serde_json::json!(["allow-connect", "allow-dispatch", "allow-remember-page"])
-    );
-    assert!(read("app/build.rs").contains(r#"&["connect", "dispatch", "remember_page"]"#));
-    assert!(read("app/src/main.rs").contains("generate_handler![connect, dispatch, remember_page]"));
+    let allowed: Vec<String> = COMMANDS
+        .iter()
+        .map(|c| format!("allow-{}", c.replace('_', "-")))
+        .collect();
+    assert_eq!(capability["permissions"], serde_json::json!(allowed));
+    let build = read("app/build.rs");
+    let main = read("app/src/main.rs");
+    for command in COMMANDS {
+        assert!(build.contains(&format!("\"{command}\"")), "{command}");
+        assert!(main.contains(command), "{command}");
+    }
 }

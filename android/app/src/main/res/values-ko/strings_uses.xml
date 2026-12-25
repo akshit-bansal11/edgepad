@@ -143,4 +143,6 @@
   <string-array name="uses_ai_values">
     <item>개발자 모드를 켰을 때만. Edgepad는 Claude Code, Codex, Gemini CLI, OpenCode의 로컬 세션과 사용 파일을 읽어요. 하나를 연결하면 그 도구의 설정에 작은 훅이나 플러그인이 추가돼요.</item>
   </string-array>
+  <string name="uses_perm_cameraservice_title">백그라운드 카메라</string>
+  <string name="uses_perm_cameraservice_body">허용한 노트북이 Edgepad가 최소화된 동안에도 카메라를 쓸 수 있게 합니다. 켜져 있는 동안 알림이 표시됩니다. Android는 묻지 않습니다.</string>
 </resources>

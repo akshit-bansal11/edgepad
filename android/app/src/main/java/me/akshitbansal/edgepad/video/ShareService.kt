@@ -18,6 +18,7 @@ import android.media.projection.MediaProjection
 import android.media.projection.MediaProjectionManager
 import android.os.Build
 import android.os.IBinder
+import android.os.PowerManager
 import android.util.Log
 import android.view.Display
 import android.view.Surface
@@ -46,6 +47,7 @@ class ShareService : Service() {
      * on the main thread whether the link it belongs to still stands. Neither may hold an activity.
      */
     class Offer(
+        val laptopId: String,
         val laptopName: String,
         val connect: () -> MediaSocket?,
         val alive: () -> Boolean,
@@ -113,6 +115,7 @@ class ShareService : Service() {
             }
             share = Share(offer, projection, socket)
             share?.begin()
+            owner = offer.laptopId
             changed(true)
         } catch (e: SecurityException) {
             Log.w(TAG, "Screen capture was refused", e)
@@ -139,7 +142,10 @@ class ShareService : Service() {
 
     private fun say(line: Int) = Toast.makeText(this, line, Toast.LENGTH_LONG).show()
 
-    private fun locked(): Boolean = getSystemService(KeyguardManager::class.java)?.isKeyguardLocked != false
+    // The keyguard can still read unlocked for a while after the display goes off.
+    private fun locked(): Boolean =
+        getSystemService(KeyguardManager::class.java)?.isKeyguardLocked != false ||
+            getSystemService(PowerManager::class.java)?.isInteractive != true
 
     private fun foreground(offer: Offer) {
         channel(this, getString(R.string.display_share_channel))
@@ -362,16 +368,24 @@ class ShareService : Service() {
         // Handed to the service in memory, so a consent is never stored and cannot outlive the process.
         private var offered: Offer? = null
 
-        /** Which laptop the capture prompt now up was asked for. */
-        var askedFor: String? = null
-
         /** Whether this phone's screen is being sent; [onChange] is told. Main thread only, as both are. */
         var running = false
+            private set
+
+        /** The laptop it is going to while [running]. */
+        var owner: String? = null
             private set
         var onChange: (() -> Unit)? = null
 
         private fun changed(on: Boolean) {
             running = on
+            val to = owner
+            if (!on) owner = null
+            if (!on) {
+                RemoteStreams.asks.shareEnded()
+            } else if (to != null) {
+                RemoteStreams.asks.shareStarted(to)
+            }
             onChange?.invoke()
         }
 
