@@ -31,6 +31,8 @@ export async function createSample(scenario, onUpdate) {
   };
 
   const state = scene(scenario || 'connected');
+  const theme = new URLSearchParams(location.search).get('theme');
+  if (theme) state.settings.theme = theme;
 
   const publish = (next) => {
     for (const key of Object.keys(next)) {
