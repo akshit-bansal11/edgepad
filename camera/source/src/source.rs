@@ -40,7 +40,7 @@ unsafe impl Send for Source {}
 
 impl Source {
     pub fn media_source(&self) -> IMFMediaSource {
-        self.0.to_interface()
+        self.0.to_interface::<IMFMediaSourceEx>().into()
     }
 }
 
@@ -69,7 +69,9 @@ pub fn new(activate: &IMFAttributes, feed: Option<Feed>) -> Result<Source> {
     let source = ComObject::new(MediaSource {
         state: Mutex::new(None),
     });
-    state.stream.set_source(source.to_interface());
+    state
+        .stream
+        .set_source(source.to_interface::<IMFMediaSourceEx>().into());
     *lock(&source.state) = Some(state);
     Ok(Source(source))
 }
