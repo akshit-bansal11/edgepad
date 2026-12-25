@@ -32,6 +32,7 @@ import me.akshitbansal.edgepad.link.LinkNotice
 import me.akshitbansal.edgepad.link.LinkSession
 import me.akshitbansal.edgepad.link.MainScheduler
 import me.akshitbansal.edgepad.link.PhoneBattery
+import me.akshitbansal.edgepad.link.PhoneNetworks
 import me.akshitbansal.edgepad.link.ShareTarget
 import me.akshitbansal.edgepad.link.Sweep
 import me.akshitbansal.edgepad.link.TetherProbe
@@ -555,7 +556,12 @@ class MainActivity :
         LinkSession.kept = null
         manager =
             kept?.manager?.also { it.events = this }
-                ?: LaptopConnections(laptopLinks(transports(applicationContext)), MainScheduler(), this)
+                ?: LaptopConnections(
+                    laptopLinks(transports(applicationContext)),
+                    MainScheduler(),
+                    this,
+                    PhoneNetworks(applicationContext),
+                )
         // The toggle is read through a Settings of its own, so the retained clipboard never holds this activity.
         val owner = Settings(applicationContext)
         // The service ends every link through this and holds nothing of the activity: only the manager, which survives
