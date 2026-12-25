@@ -1,0 +1,1 @@
+{ "m": "command", "id": 16, "command": { "type": "sendFiles", "paths": ["C:\\Users\\me\\Documents\\notes.txt"] } }

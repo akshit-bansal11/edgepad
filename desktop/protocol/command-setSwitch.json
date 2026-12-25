@@ -1,0 +1,1 @@
+{ "m": "command", "id": 1, "command": { "type": "setSwitch", "key": "wifiUsb", "on": true } }

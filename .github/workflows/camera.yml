@@ -1,0 +1,104 @@
+name: Camera
+
+# The Windows virtual camera (camera/). Actions are pinned to commit SHAs, as in ci.yml.
+
+on:
+  push:
+    paths: [camera/**, .github/workflows/camera.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: camera-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: camera
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Toolchain (rust-toolchain.toml)
+        run: rustup show
+      - name: Format
+        run: cargo fmt --all --check
+      - name: Lint
+        run: cargo clippy --all-targets --locked -- -D warnings
+      - name: Unit tests
+        run: cargo test --locked
+      - name: Build the source, then everything with it inside setup
+        run: |
+          cargo build --release --locked -p edgepad-camera-source
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $env:EDGEPAD_CAMERA_DLL = "$PWD/target/release/edgepad_camera.dll"
+          cargo build --release --locked
+      - name: Decoder figures and memory (release)
+        run: |
+          cargo test --release --locked -p edgepad-camera-host --lib -- --nocapture --test-threads=1 pipeline_tests
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          cargo test --release --locked -p edgepad-camera-host --lib -- --ignored --nocapture memory_does_not_grow
+      - name: Frames through the DLL, in this process
+        run: |
+          $env:EDGEPAD_CAMERA_DLL = "$PWD/target/release/edgepad_camera.dll"
+          cargo test --release --locked -p edgepad-camera-host --test end_to_end -- --ignored --nocapture --test-threads=1 in_process
+      - name: Install, and read the virtual camera as an app does
+        id: install
+        run: |
+          $ver = [Environment]::OSVersion.Version
+          Write-Host "Windows $ver"
+          $store = 'Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\webcam'
+          foreach ($hive in 'HKLM:', 'HKCU:') {
+            foreach ($key in "$hive\$store", "$hive\$store\NonPackaged") {
+              Write-Host "$key was $((Get-ItemProperty $key -ErrorAction Ignore).Value)"
+              New-Item $key -Force -ErrorAction Ignore | Out-Null
+              Set-ItemProperty $key Value Allow
+            }
+          }
+          Get-Service FrameServer, FrameServerMonitor | Format-Table Name, Status, StartType | Out-String | Write-Host
+          Write-Host "session $((Get-Process -Id $PID).SessionId) as $(whoami)"
+          ./target/release/edgepad-camera-setup.exe install | Out-Host
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          cargo test --release --locked -p edgepad-camera-host --test end_to_end -- --ignored --nocapture --test-threads=1 virtual_camera
+      - name: Setup as the app runs it
+        run: |
+          $env:EDGEPAD_CAMERA_SETUP = "$PWD\target\release\edgepad-camera-setup.exe"
+          $env:EDGEPAD_CAMERA_SETUP_SHA256 = (Get-FileHash $env:EDGEPAD_CAMERA_SETUP -Algorithm SHA256).Hash
+          ./target/release/edgepad-camera-setup.exe remove | Out-Host
+          if ($LASTEXITCODE -notin 0, 3) { exit 1 }
+          cargo test --release --locked -p edgepad-camera-host --test end_to_end -- --ignored --nocapture setup_through_the_app
+      - name: A loaded DLL is reported, and nothing is left
+        if: always() && steps.install.outcome != 'skipped'
+        run: |
+          $setup = "$PWD/target/release/edgepad-camera-setup.exe"
+          & $setup install | Out-Host
+          if ($LASTEXITCODE -notin 0, 3) { exit 1 }
+          $key = 'HKLM:\SOFTWARE\Classes\CLSID\{7A1F3C52-9D0E-4B8A-A6C4-2F5B8E91D7C3}'
+          $dll = (Get-ItemProperty "$key\InprocServer32").'(default)'
+          icacls $dll
+          $loaded = [Runtime.InteropServices.NativeLibrary]::Load($dll)
+          & $setup remove | Out-Host
+          if ($LASTEXITCODE -ne 3) { throw "remove with a loaded DLL gave $LASTEXITCODE" }
+          [Runtime.InteropServices.NativeLibrary]::Free($loaded)
+          & $setup install | Out-Host
+          if ($LASTEXITCODE -notin 0, 3) { exit 1 }
+          & $setup remove | Out-Host
+          if ($LASTEXITCODE -notin 0, 3) { exit 1 }
+          if (Test-Path $key) { throw 'the class key is left' }
+          if (Get-ChildItem "$env:ProgramFiles\Edgepad\camera\*.dll" -ErrorAction Ignore) { throw 'a DLL is left' }
+          exit 0
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: edgepad-camera
+          path: |
+            camera/target/release/edgepad_camera.dll
+            camera/target/release/edgepad-camera-setup.exe
+            camera/target/release/edgepad-camera-test.exe
+          if-no-files-found: error
