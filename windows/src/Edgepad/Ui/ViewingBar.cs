@@ -72,7 +72,7 @@ internal sealed partial class ViewingBar : Form
     public nint Window => window;
 
     /// <summary>An away bar has been sized and waits to be placed among the others.</summary>
-    public Action? Sized { get; set; }
+    public event Action? Sized;
 
     protected override bool ShowWithoutActivation => true;
 

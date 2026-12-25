@@ -29,7 +29,7 @@ internal sealed partial class TrayContext
             {
                 var bar = new ViewingBar(name, () => StopAway(id), away: true);
                 awayBars[id] = bar;
-                bar.Sized = StackAway;
+                bar.Sized += StackAway;
                 bar.Show();
             }
             catch (Exception e)
