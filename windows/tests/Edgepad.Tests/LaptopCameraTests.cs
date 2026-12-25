@@ -480,4 +480,4 @@ public sealed class LaptopCameraTests : IDisposable
 
 // Alone: one of its tests takes every thread of the pool.
 [CollectionDefinition("pool", DisableParallelization = true)]
-public sealed class PoolCollection;
+public sealed class WholePool;
