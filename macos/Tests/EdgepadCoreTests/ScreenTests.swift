@@ -446,17 +446,17 @@ final class ScreenViewTests: SessionTestCase {
             .runAction(id: ActionId.macroBase.rawValue), .runAction(id: ActionId.annotateBegin.rawValue),
             .pen(x: 1, y: 1, state: 0), .pointAt(x: 1, y: 1),
         ]
-        input.calls = []
+        let before = input.calls.count
         for (index, frame) in presses.enumerated() {
             session.receive(FrameCodec.encode(frame))
             XCTAssertEqual(dispatcher.dropped, index + 1, "\\(frame)")
         }
-        XCTAssertEqual(input.calls, [])
+        XCTAssertEqual(input.calls.count, before)
 
         session.receive(FrameCodec.encode(.key(code: 0x41, down: false)))
         session.receive(FrameCodec.encode(.pointerButton(id: 0, down: false)))
         XCTAssertEqual(dispatcher.dropped, presses.count)
-        XCTAssertEqual(input.calls.count, 2)
+        XCTAssertEqual(input.calls.count, before + 2)
 
         share.locked = false
         session.receive(FrameCodec.encode(.key(code: 0x41, down: true)))
