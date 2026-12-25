@@ -101,11 +101,15 @@ pub fn window_event(window: &Window, event: &WindowEvent) {
         let shown: Vec<u8> = {
             let mut view = app.view();
             view.video_link = None;
-            view.videos
+            let shown = view
+                .videos
                 .values()
                 .filter(|v| v.state != Stage::Off)
                 .map(|v| v.stream)
-                .collect()
+                .collect();
+            // The next page starts with nothing up, until the engine says otherwise.
+            view.videos.clear();
+            shown
         };
         app.video_reset();
         for stream in shown {
