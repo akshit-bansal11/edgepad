@@ -1,6 +1,7 @@
 package me.akshitbansal.edgepad
 
 import android.app.Activity
+import android.app.AlertDialog
 import android.content.Context
 import android.content.Intent
 import android.os.Build
@@ -34,6 +35,7 @@ import me.akshitbansal.edgepad.link.MainScheduler
 import me.akshitbansal.edgepad.link.PhoneBattery
 import me.akshitbansal.edgepad.link.PhoneNetworks
 import me.akshitbansal.edgepad.link.ShareTarget
+import me.akshitbansal.edgepad.link.StreamAsks
 import me.akshitbansal.edgepad.link.Sweep
 import me.akshitbansal.edgepad.link.TetherProbe
 import me.akshitbansal.edgepad.link.TileStatus
@@ -87,6 +89,7 @@ import me.akshitbansal.edgepad.surface.ControlSurface
 import me.akshitbansal.edgepad.surface.Strokes
 import me.akshitbansal.edgepad.update.UpdateChoice
 import me.akshitbansal.edgepad.update.Updates
+import me.akshitbansal.edgepad.video.RemoteStreams
 
 /**
  * One activity for every screen: the guide on the first run and from Settings, the Devices list, the
@@ -278,6 +281,12 @@ class MainActivity :
     internal var hidPage: HidScreen? = null
     internal var displayPage: DisplayScreen? = null
     internal var webcamPage: WebcamScreen? = null
+
+    /** The "Let this laptop turn on the camera?" question while it is up. */
+    internal var consentDialog: AlertDialog? = null
+
+    /** The "Show this phone's screen on this laptop?" question while it is up. */
+    internal var screenDialog: AlertDialog? = null
 
     /** The page's permissions were refused once: Allow then opens the app's system settings instead. */
     internal var hidRefused = false
@@ -561,6 +570,7 @@ class MainActivity :
                     MainScheduler(),
                     this,
                     PhoneNetworks(applicationContext),
+                    RemoteStreams.asks,
                 )
         // The toggle is read through a Settings of its own, so the retained clipboard never holds this activity.
         val owner = Settings(applicationContext)
@@ -764,8 +774,8 @@ class MainActivity :
         grantResults: IntArray,
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        if (requestCode == REQUEST_SHARE_NOTIFICATIONS) {
-            shareNotificationsAnswered()
+        if (requestCode >= StreamAsks.FIRST_CODE) {
+            shareNotificationsAnswered(requestCode)
         } else {
             permissionsResult(requestCode, grantResults)
         }
@@ -779,8 +789,8 @@ class MainActivity :
     ) {
         @Suppress("DEPRECATION")
         super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode == REQUEST_SCREEN_SHARE) {
-            captureAnswered(resultCode, data)
+        if (requestCode >= StreamAsks.FIRST_CODE) {
+            captureAnswered(requestCode, resultCode, data)
         } else {
             activityResult(requestCode, resultCode, data)
         }
@@ -854,6 +864,7 @@ class MainActivity :
     ) {
         saved = forgotten(saved, keys)
         laptops.forEach { manager.forget(it.id) }
+        keys.forEach(RemoteStreams.asks::forgotten)
         keys.forEach(settings.sceneIcons::forget)
         dropPairingKeys(keys)
         syncService()
@@ -1009,9 +1020,8 @@ class MainActivity :
         const val REQUEST_FOLDER = 8
         const val REQUEST_HID = 9
         const val REQUEST_DISCOVERABLE = 10
-        const val REQUEST_SCREEN_SHARE = 11
-        const val REQUEST_SHARE_NOTIFICATIONS = 12
         const val REQUEST_WEBCAM = 13
+        const val REQUEST_REMOTE_CAMERA = 14
 
         /** Most files one pick queues. */
         const val MAX_FILES = 100

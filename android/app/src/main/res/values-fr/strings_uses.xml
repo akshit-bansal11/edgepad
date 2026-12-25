@@ -143,4 +143,6 @@
   <string-array name="uses_ai_values">
     <item>Seulement avec le mode développeur activé. Edgepad lit les fichiers locaux de session et d’utilisation de Claude Code, Codex, Gemini CLI et OpenCode, et connecter l’un d’eux ajoute un petit module d’extension aux paramètres de cet outil.</item>
   </string-array>
+  <string name="uses_perm_cameraservice_title">Appareil photo en arrière-plan</string>
+  <string name="uses_perm_cameraservice_body">Permet à un ordinateur que vous avez autorisé d’utiliser l’appareil photo quand Edgepad est réduit. Une notification reste affichée tant qu’il fonctionne. Android ne demande rien.</string>
 </resources>
