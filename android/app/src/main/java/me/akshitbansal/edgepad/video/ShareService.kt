@@ -90,7 +90,13 @@ class ShareService : Service() {
             // Swiped away, which Android 14 allows: it comes back for as long as the screen is being sent.
             REPOST_ACTION -> {
                 val current = share
-                if (current == null) stopSelf() else foreground(current.offer)
+                if (current == null) {
+                    stopSelf()
+                } else if (canNotify(this)) {
+                    getSystemService(NotificationManager::class.java)?.notify(NOTICE_ID, notice(current.offer))
+                } else {
+                    finish(MediaWire.STATE_STOPPED)
+                }
             }
 
             else -> {
@@ -156,7 +162,11 @@ class ShareService : Service() {
     private fun locked(): Boolean = getSystemService(KeyguardManager::class.java)?.isKeyguardLocked != false
 
     private fun foreground(offer: Offer) {
-        val name = getString(R.string.display_share_channel)
+        channel(this, getString(R.string.display_share_channel))
+        startForeground(NOTICE_ID, notice(offer), ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION)
+    }
+
+    private fun notice(offer: Offer): Notification {
         val stop = action(STOP_ACTION)
         val icon = Icon.createWithResource(this, R.drawable.ic_close)
         val builder =
@@ -175,8 +185,7 @@ class ShareService : Service() {
             // Shown at once, not after Android's ten-second grace.
             builder.setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)
         }
-        channel(this, name)
-        startForeground(NOTICE_ID, builder.build(), ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION)
+        return builder.build()
     }
 
     private fun action(name: String): PendingIntent =
@@ -205,6 +214,9 @@ class ShareService : Service() {
 
         @Volatile private var opened = false
 
+        /** Set as soon as the screen goes off or the lock shows: nothing still queued is written after it. */
+        @Volatile private var dark = false
+
         private var display: VirtualDisplay? = null
         private var encoder: ScreenEncoder? = null
         private var maxWidth = 0
@@ -231,7 +243,10 @@ class ShareService : Service() {
                 override fun onReceive(
                     context: Context,
                     intent: Intent,
-                ) = finish(MediaWire.STATE_BLOCKED)
+                ) {
+                    dark = true
+                    finish(MediaWire.STATE_BLOCKED)
+                }
             }
 
         // Before Android 14 nothing reports the captured size, so a rotation is watched for.
@@ -253,6 +268,11 @@ class ShareService : Service() {
                 override fun run() {
                     if (!offer.alive()) {
                         finish(null)
+                        return
+                    }
+                    // Notifications or the channel switched off: Stop is gone, so the share is too.
+                    if (!canNotify(this@ShareService)) {
+                        finish(MediaWire.STATE_STOPPED)
                         return
                     }
                     handler.post(::beat)
@@ -294,6 +314,8 @@ class ShareService : Service() {
                 socket.close()
             }
             handler.post {
+                display?.release()
+                display = null
                 encoder?.release()
                 encoder = null
             }
@@ -479,12 +501,8 @@ class ShareService : Service() {
             payload: ByteArray,
             key: Boolean,
         ) {
-            if (ended) return
             // Nothing of a lock screen or a PIN entry leaves, even if the screen-off broadcast is still on its way.
-            if (locked()) {
-                over(MediaWire.STATE_BLOCKED, null)
-                return
-            }
+            if (stopForLock()) return
             // More than a record may hold: left out, and the pictures after it wait for a keyframe.
             if (payload.size > MediaWire.MAX_LENGTH) {
                 window.restart()
@@ -495,7 +513,18 @@ class ShareService : Service() {
             header.putInt(seq)
             header.put((if (key) 1 else 0).toByte())
             header.putShort(window.delayMs.toShort())
+            // Looked at once more, right before the write.
+            if (stopForLock()) return
             send(MediaWire.FRAME, payload)
+        }
+
+        /** True when this picture must not leave: the share is ending, or the lock shows, which ends it. */
+        private fun stopForLock(): Boolean {
+            if (ended || dark) return true
+            if (!locked()) return false
+            dark = true
+            over(MediaWire.STATE_BLOCKED, null)
+            return true
         }
 
         private fun send(
@@ -566,7 +595,22 @@ class ShareService : Service() {
             offer: Offer,
         ) {
             offered = offer
-            context.startForegroundService(Intent(context, ShareService::class.java))
+            try {
+                context.startForegroundService(Intent(context, ShareService::class.java))
+            } catch (e: IllegalStateException) {
+                refusedStart(context, e)
+            } catch (e: SecurityException) {
+                refusedStart(context, e)
+            }
+        }
+
+        private fun refusedStart(
+            context: Context,
+            cause: Exception,
+        ) {
+            Log.w(TAG, "The share could not start", cause)
+            offered = null
+            Toast.makeText(context, R.string.display_share_failed, Toast.LENGTH_LONG).show()
         }
 
         fun stop(context: Context) {

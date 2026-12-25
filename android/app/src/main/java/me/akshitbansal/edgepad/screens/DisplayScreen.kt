@@ -82,6 +82,9 @@ class DisplayScreen(
     private var frameWidth = 0
     private var frameHeight = 0
     private var live = false
+
+    /** This phone was shown on the laptop from this page: the view waits to be asked for again. */
+    private var mirrored = false
     private var reasonTries = 0
     private val reasonCheck = Runnable { sayWhy() }
 
@@ -108,6 +111,7 @@ class DisplayScreen(
         }
     private val retry =
         ui.button(ui.string(R.string.retry_now), Ui.Style.FILLED) {
+            mirrored = false
             stop()
             start()
         }
@@ -139,6 +143,7 @@ class DisplayScreen(
         Runnable {
             val line = if (ShareService.running) R.string.display_share_stop else R.string.display_share_phone
             share?.text = ui.string(line)
+            quiet()
         }
 
     val view: View =
@@ -211,10 +216,13 @@ class DisplayScreen(
 
     /** Opens the view; nothing to do while one is open. */
     fun start() {
-        if (session != null) return
         val make = connect
         if (make == null) {
             note.visibility = View.GONE
+            return
+        }
+        if (session != null || mirrored || ShareService.running) {
+            quiet()
             return
         }
         show(R.string.display_connecting)
@@ -258,6 +266,7 @@ class DisplayScreen(
 
     /** The laptop failed: its own reason for not sending its screen says more than "lost", once it has named one. */
     private fun failed() {
+        if (mirrored) return
         show(R.string.display_lost, again = true)
         reasonTries = REASON_TRIES
         sayWhy()
@@ -269,6 +278,18 @@ class DisplayScreen(
             show(reasonText(why), again = true)
         } else if (--reasonTries > 0) {
             pane.postDelayed(reasonCheck, REASON_EVERY_MS)
+        }
+    }
+
+    /** While this phone is being sent the laptop is not watched, or each would film the other. */
+    private fun quiet() {
+        if (connect == null) return
+        if (ShareService.running) {
+            mirrored = true
+            stop()
+            show(R.string.display_sharing)
+        } else if (mirrored) {
+            show(R.string.controls_displays, again = true)
         }
     }
 
