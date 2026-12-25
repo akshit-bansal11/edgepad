@@ -62,9 +62,16 @@ class XferReceiver(
     private val folderAnnounced: (FolderAnnouncement) -> Unit = {},
     private val savedIn: (topFolder: String) -> Unit = {},
     private val savingStarted: () -> Unit = {},
+    private val peer: String = "",
+    private val unconfirmed: UnconfirmedSaves? = null,
+    private val tellStop: (id: Int) -> Unit = {},
 ) {
     private val lock = Any()
     private var active: Active? = null
+    private var gone = false
+
+    // Names this link in the unconfirmed saves without keeping it alive.
+    private val token = Any()
 
     init {
         store.purge(now() - XferLimits.PARTIAL_KEPT_MS)
@@ -78,6 +85,14 @@ class XferReceiver(
 
     /** Whether a file is arriving and either end holds it. */
     val held: Boolean get() = synchronized(lock) { (active?.heldSince ?: -1L) >= 0 }
+
+    /**
+     * Something came from the laptop on the link itself, of any kind: what a saved file's SAVED needed to be confirmed
+     * ([UnconfirmedSaves]).
+     */
+    fun heard() {
+        unconfirmed?.heard(token, now())
+    }
 
     /** Takes any XFER frame. False when it is not for the file arriving, or is not this side's to take. */
     fun take(frame: Frame): Boolean =
@@ -127,13 +142,33 @@ class XferReceiver(
     /** A name a folder was given here and has not made yet: no other folder takes it. Under the lock. */
     private fun reserved(name: String): Boolean = places.tops.values.any { it.local.equals(name, ignoreCase = true) }
 
+    /**
+     * Says again how much is held, for when the socket carrying the file ended: chunks or an END may have been lost in
+     * it, and the sender goes back to this offset. False when no file is taking chunks.
+     */
+    fun report(): Boolean =
+        synchronized(lock) {
+            val a = active?.takeUnless { it.saving || it.hashing } ?: return false
+            say(a.id, XferCode.PROGRESS, a.held)
+            true
+        }
+
     /** Stops the file arriving, deletes its part and tells the laptop. False when none is, or it is being saved. */
     fun cancel(): Boolean =
         synchronized(lock) {
             val a = active?.takeUnless { it.saving } ?: return false
             finish(deletePart = true)
+            tellStop(a.id)
             say(a.id, XferCode.CANCELLED, 0)
-            failed(a.name, XferCode.CANCELLED)
+            failed(a.name, XferCode.STOPPED)
+            true
+        }
+
+    /** TEXT XFER_STOP from the laptop. False when [id] is not the file arriving. */
+    fun takeStop(id: Int): Boolean =
+        synchronized(lock) {
+            val a = active?.takeIf { it.id == id } ?: return false
+            a.stoppedByLaptop = true
             true
         }
 
@@ -173,6 +208,7 @@ class XferReceiver(
      */
     fun close(): Boolean =
         synchronized(lock) {
+            gone = true
             val a = active?.takeUnless { it.saving } ?: return false
             finish(deletePart = false)
             failed(a.name, XferCode.SESSION_ENDED)
@@ -190,6 +226,7 @@ class XferReceiver(
 
     private fun beginFile(frame: Frame.XferBegin): Boolean =
         synchronized(lock) {
+            unconfirmed?.wentOn(token)
             // A "/" in the name is a file of a folder once `folders` is in force. Its part is then named by a hash of
             // the whole path, so two files of one name in different folders never share a part.
             val inFolder = '/' in frame.name && folders()
@@ -257,17 +294,22 @@ class XferReceiver(
                 file.setLength(0)
                 known = null
             }
-            val held = file.length()
+            var held = file.length()
             val hasher = if (blocks) BlockHasher(blockBytes) else null
             if (hasher != null && known != null) {
                 hasher.done += known
                 file.seek(known.size.toLong() * blockBytes)
             }
+            val copy = if (held == 0L && size > 0) savedBefore(key, size, folder) else null
+            // Answered as all here but its last byte, so that END brings the digest to check the saved file against.
+            // The byte left over lets a mismatch be answered with PROGRESS 0, which every sender takes as a rewind.
+            if (copy != null) held = size - 1
             val a = Active(id, size, name, part, file, digest, held, hasher, key, folder, top)
+            a.copy = copy
             a.lastChunkAt = now()
             // What is held is hashed again from disk, as the digest at the far end is of the whole file, not of this
             // run. That can be gigabytes, so it runs off the link's reading thread; READY waits for it.
-            a.hashing = held > file.filePointer
+            a.hashing = copy == null && held > file.filePointer
             active = a
             arm(a, XferLimits.IDLE_MS)
             if (a.hashing) {
@@ -275,13 +317,31 @@ class XferReceiver(
                 runner { rehash(a) }
             } else {
                 keepBlocks(a)
-                say(id, XferCode.READY, held)
+                say(id, XferCode.READY, a.held)
             }
         } catch (e: IOException) {
             file.close()
             throw e
         }
     }
+
+    // The unconfirmed save this file may be again, when that file is still there as it was saved. Under the lock.
+    private fun savedBefore(
+        key: String,
+        size: Long,
+        folder: String?,
+    ): UnconfirmedSaves.Save? {
+        val save = unconfirmed?.find(peer, key, size, token, now()) ?: return null
+        return save.takeIf { it.folder == folder && unchanged(it) != null }
+    }
+
+    private fun unchanged(save: UnconfirmedSaves.Save): SavedFile? =
+        try {
+            store.saved(save.name, save.folder)?.takeIf { it.size == save.size && it.modified == save.modified }
+        } catch (e: RuntimeException) {
+            // MediaStore throws on a bad volume or a revoked grant: unknown is not unchanged.
+            null
+        }
 
     // Under the lock, once what is held is hashed: in the block scheme, a new sidecar from the digests so far.
     private fun keepBlocks(a: Active) {
@@ -338,6 +398,12 @@ class XferReceiver(
                 say(a.id, XferCode.PROGRESS, a.held)
                 return true
             }
+            // The file is held already, saved: what comes is only counted, and END is checked against it.
+            if (a.copy != null && a.held.toULong() + frame.data.size.toULong() <= a.size.toULong()) {
+                a.held += frame.data.size
+                progress(a.name, a.held, a.size)
+                return true
+            }
             if (a.held.toULong() + frame.data.size.toULong() > a.size.toULong()) {
                 finish(deletePart = true)
                 say(frame.id, XferCode.REJECTED, 0)
@@ -378,6 +444,13 @@ class XferReceiver(
                 say(a.id, XferCode.PROGRESS, a.held)
                 return true
             }
+            val copy = a.copy
+            if (copy != null) {
+                a.saving = true
+                savingStarted()
+                runner { verify(a, copy, frame.sha256) }
+                return true
+            }
             if (!MessageDigest.isEqual(a.blocks?.final() ?: a.digest.digest(), frame.sha256)) {
                 finish(deletePart = true)
                 say(frame.id, XferCode.BAD_HASH, 0)
@@ -397,11 +470,13 @@ class XferReceiver(
      */
     private fun status(frame: Frame.XferStatus): Boolean =
         synchronized(lock) {
+            // Kept in mind while a saved file is being checked: a mismatch then has nobody left to send it again.
+            if (frame.status == XferCode.CANCELLED.value) active?.takeIf { it.id == frame.id }?.cancelled = true
             val a = active?.takeIf { it.id == frame.id && !it.saving } ?: return false
             when (frame.status) {
                 XferCode.CANCELLED.value -> {
                     finish(deletePart = true)
-                    failed(a.name, XferCode.CANCELLED)
+                    failed(a.name, if (a.stoppedByLaptop) XferCode.STOPPED else XferCode.CANCELLED)
                     true
                 }
 
@@ -449,6 +524,9 @@ class XferReceiver(
     }
 
     private fun save(a: Active) {
+        // A new thread takes its maker's priority, which on the second socket is the lowest, and the copy into the
+        // save folder then crawls. Normal is below the threads that carry touches and keys.
+        Thread.currentThread().priority = Thread.NORM_PRIORITY
         val published =
             try {
                 a.file.close()
@@ -469,9 +547,7 @@ class XferReceiver(
                 say(a.id, XferCode.WRITE_FAILED, 0)
                 failed(a.name, XferCode.WRITE_FAILED)
             } else {
-                val counted = a.top?.let { places.tops[it] }
-                if (counted != null) places.tops[a.top] = FolderPlaces.Top(counted.local, counted.files + 1)
-                say(a.id, XferCode.SAVED, a.size)
+                saved(a, published, a.folder)
             }
         }
         if (published != null) {
@@ -479,6 +555,95 @@ class XferReceiver(
             arrived(published)
         }
     }
+
+    // Under the lock, the file published as [name]: counts it, keeps it as unconfirmed and says SAVED.
+    private fun saved(
+        a: Active,
+        name: String,
+        folder: String?,
+    ) {
+        val counted = a.top?.let { places.tops[it] }
+        if (counted != null) places.tops[a.top] = FolderPlaces.Top(counted.local, counted.files + 1)
+        if (unconfirmed != null) {
+            val modified =
+                try {
+                    store.saved(name, folder)?.modified
+                } catch (e: RuntimeException) {
+                    // Not remembered: a second send of it is saved again.
+                    null
+                }
+            if (modified != null) {
+                val save = UnconfirmedSaves.Save(peer, a.key, a.size, folder, name, modified, now(), token)
+                unconfirmed.add(save)
+            }
+        }
+        say(a.id, XferCode.SAVED, a.size)
+    }
+
+    // END of a file answered as held: SAVED, with nothing written, when the saved file is still as it was and has the
+    // laptop's digest. Else the file is taken from its start, as any other.
+    private fun verify(
+        a: Active,
+        copy: UnconfirmedSaves.Save,
+        sha256: ByteArray,
+    ) {
+        val same = matches(copy, sha256, a.blocks != null)
+        synchronized(lock) {
+            if (active !== a) return
+            if (same) {
+                finish(deletePart = true)
+                saved(a, copy.name, copy.folder)
+            } else {
+                unconfirmed?.forget(copy)
+                if (gone || a.cancelled) {
+                    finish(deletePart = true)
+                    val cancelled = if (a.stoppedByLaptop) XferCode.STOPPED else XferCode.CANCELLED
+                    failed(a.name, if (gone) XferCode.SESSION_ENDED else cancelled)
+                } else {
+                    a.copy = null
+                    a.saving = false
+                    a.held = 0
+                    a.reported = 0
+                    a.lastChunkAt = now()
+                    a.stopTimer()
+                    arm(a, XferLimits.IDLE_MS)
+                    say(a.id, XferCode.PROGRESS, 0)
+                }
+            }
+        }
+        if (same) {
+            savedIn(copy.folder?.substringBefore('/').orEmpty())
+            arrived(copy.name)
+        }
+    }
+
+    private fun matches(
+        copy: UnconfirmedSaves.Save,
+        sha256: ByteArray,
+        blocks: Boolean,
+    ): Boolean =
+        try {
+            val digest =
+                unchanged(copy)?.open?.invoke()?.use { input ->
+                    if (blocks) {
+                        BlockDigest.of(input, blockBytes)
+                    } else {
+                        val sha = BlockDigest.sha256()
+                        val buffer = ByteArray(XferLimits.BUFFER_BYTES)
+                        var read = input.read(buffer)
+                        while (read >= 0) {
+                            sha.update(buffer, 0, read)
+                            read = input.read(buffer)
+                        }
+                        sha.digest()
+                    }
+                }
+            digest != null && MessageDigest.isEqual(digest, sha256) && unchanged(copy) != null
+        } catch (e: IOException) {
+            false
+        } catch (e: RuntimeException) {
+            false
+        }
 
     private fun arm(
         a: Active,
@@ -569,6 +734,12 @@ class XferReceiver(
 
         var reported = held
         var saving = false
+
+        // The saved file this one is answered as holding, null for a file taken as usual; and whether the laptop
+        // cancelled.
+        var copy: UnconfirmedSaves.Save? = null
+        var cancelled = false
+        var stoppedByLaptop = false
 
         // The part held is still being read into the digest: no chunk is taken, and READY has not gone.
         var hashing = false

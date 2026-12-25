@@ -157,6 +157,19 @@ class XferQueueTest {
     }
 
     @Test
+    fun whatRunsOnlyWhenIdleDoesNotRunUnderABatch() {
+        var ran = 0
+        answer = {
+            batcher.ifIdle { ran++ }
+            XferCode.SAVED
+        }
+        batcher.run(listOf("a"))
+        assertEquals(0, ran)
+        batcher.ifIdle { ran++ }
+        assertEquals(1, ran)
+    }
+
+    @Test
     fun enqueueWhileRunningAppendsInOrder() {
         val started = mutableListOf<() -> Unit>()
         answer = {

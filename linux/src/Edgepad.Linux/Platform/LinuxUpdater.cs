@@ -45,8 +45,12 @@ internal static class LinuxUpdater
             return UpdateOutcome.Failed;
         }
 
-        var sums = await UpdateDownload.GetBytesAsync(UpdateCheck.SumsUrl(version), UpdateDownload.MaxSumsBytes, null, ct).ConfigureAwait(false);
-        var sig = await UpdateDownload.GetBytesAsync(UpdateCheck.SigUrl(version), UpdateDownload.MaxSignatureBytes, null, ct).ConfigureAwait(false);
+        // CODE-D04: two small files with nothing between them, fetched at once. Either one missing still stops here.
+        var sumsFetch = UpdateDownload.GetBytesAsync(UpdateCheck.SumsUrl(version), UpdateDownload.MaxSumsBytes, null, ct);
+        var sigFetch = UpdateDownload.GetBytesAsync(UpdateCheck.SigUrl(version), UpdateDownload.MaxSignatureBytes, null, ct);
+        await Task.WhenAll(sumsFetch, sigFetch).ConfigureAwait(false);
+        var sums = await sumsFetch.ConfigureAwait(false);
+        var sig = await sigFetch.ConfigureAwait(false);
         if (sums is null || sig is null || !UpdateVerifier.VerifySums(sums, sig, UpdateKey.Spki()))
         {
             Log.Write("The update list was not fetched or its signature did not verify, so nothing was installed.");

@@ -132,6 +132,7 @@ internal sealed class SessionHost(
                 },
                 OnSessionEnded,
                 LiveFor);
+            session.Current = Live;
 
             // CONTROL 15, only where this laptop can lock, and only from the connected phone: never from a candidate or a
             // replaced one still unwinding.
@@ -247,7 +248,7 @@ internal sealed class SessionHost(
     public bool ResumeTransfer(bool sending) => Live()?.ResumeTransfer(sending) == true;
 
     /// <summary>Stops what moves in this direction.</summary>
-    public void StopTransfer(bool sending) => Live()?.StopTransfer(sending);
+    public void StopTransfer(bool sending) => LinuxSession.Stop(Live(), sending);
 
     /// <summary>The connected phone's name as the owner knows it, or empty.</summary>
     public string ConnectedPhone => admission.CurrentAddress is { } address ? Connected(address).Detail : "";

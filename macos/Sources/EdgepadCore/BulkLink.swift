@@ -65,14 +65,14 @@ public final class BulkLink {
     /// What the socket still holds.
     public var backlog: Int { transport.backlog }
 
-    /// The only frames a transfer socket may carry once attached: the XFER frames, and TEXT 50 XFER_FOLDER, so a folder's
-    /// announcement is ordered ahead of its first file by the same stream.
+    /// The only frames a transfer socket may carry once attached: the XFER frames, TEXT 50 XFER_FOLDER, so a folder's
+    /// announcement is ordered ahead of its first file by the same stream, and TEXT 61 XFER_STOP, ahead of its CANCELLED.
     public static func isLegal(_ frame: Frame) -> Bool {
         switch frame {
         case .xferBegin, .xferChunk, .xferEnd, .xferStatus:
             return true
         case .text(let kind, _):
-            return kind == TextKind.xferFolder.rawValue
+            return kind == TextKind.xferFolder.rawValue || kind == TextKind.xferStop.rawValue
         default:
             return false
         }
@@ -94,6 +94,15 @@ public final class BulkLink {
         return true
     }
 
+    /// Whole encoded frames in one write. False, and closed, as `send` is.
+    public func sendRaw(_ bytes: [UInt8]) -> Bool {
+        guard !isClosed, transport.send(bytes) else {
+            close()
+            return false
+        }
+        return true
+    }
+
     /// Plain bytes from the phone, in arrival order.
     public func receive(_ bytes: [UInt8]) {
         guard !isClosed else { return }
@@ -107,7 +116,7 @@ public final class BulkLink {
             close()
             return
         }
-        for frame in frames {
+        for frame in BulkLink.merged(frames) {
             guard !isClosed else { return }
             guard BulkLink.isLegal(frame) else {
                 Log.write("Transfer socket of \(address) closed: it sent a frame that is not part of a file transfer")
@@ -116,6 +125,34 @@ public final class BulkLink {
             }
             onFrame(frame)
         }
+    }
+
+    /// Consecutive chunks of one file that arrived together, as one: the receiver then writes, hashes and reports once
+    /// for a whole record of them. That longer chunk never goes on the wire.
+    static func merged(_ frames: [Frame]) -> [Frame] {
+        var out: [Frame] = []
+        var run: (id: UInt8, offset: UInt64, data: [UInt8])?
+        func flush() {
+            if let run {
+                out.append(.xferChunk(id: run.id, offset: run.offset, data: run.data))
+            }
+            run = nil
+        }
+        for frame in frames {
+            guard case .xferChunk(let id, let offset, let data) = frame else {
+                flush()
+                out.append(frame)
+                continue
+            }
+            if let held = run, held.id == id, offset == held.offset &+ UInt64(held.data.count) {
+                run?.data.append(contentsOf: data)
+            } else {
+                flush()
+                run = (id, offset, data)
+            }
+        }
+        flush()
+        return out
     }
 
     /// Called with the session's poll, twice a second: no timer of its own. `held` is whether the file is quiet on

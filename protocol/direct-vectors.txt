@@ -1,0 +1,35 @@
+# TEXT 60 DIRECT_OFFER: "ssid\npassphrase\nip\nfrequency", the frequency in MHz or empty. Each line is a verdict, a space, then the payload, with \n written out.
+# Both apps' tests read this: every "ok" parses and formats back unchanged, every "bad" is refused.
+ok DIRECT-a1-epZ9\nAbc123Def456Ghi789Jk\n192.168.137.1\n
+ok DIRECT-Zz-ep\nabcdefgh\n10.0.0.1\n
+ok DIRECT-00-epabcdefghij\nAbc123Def456Ghi789Jk\n172.31.255.254\n
+bad 
+bad DIRECT-a1-epZ9\nAbc123Def456Ghi789Jk\n
+bad DIRECT-a1-epZ9\nAbc123Def456Ghi789Jk\n192.168.137.1\n\n
+bad DIRECT-a1-epZ9\nAbc123Def456Ghi789Jk\n192.168.137.1\nmore
+bad HOTSPOT-a1-ep\nAbc123Def456Ghi789Jk\n192.168.137.1\n
+bad DIRECT-a-epZ9\nAbc123Def456Ghi789Jk\n192.168.137.1\n
+bad DIRECT-a1-xxZ9\nAbc123Def456Ghi789Jk\n192.168.137.1\n
+bad DIRECT-a1-ep Z9\nAbc123Def456Ghi789Jk\n192.168.137.1\n
+bad DIRECT-a1-epabcdefghijklmnopqrstu\nAbc123Def456Ghi789Jk\n192.168.137.1\n
+bad DIRECT-a1-epZ9\nabcdefg\n192.168.137.1\n
+bad DIRECT-a1-epZ9\nabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcd\n192.168.137.1\n
+bad DIRECT-a1-epZ9\nAbc123 Def456\n192.168.137.1\n
+bad DIRECT-a1-epZ9\nAbc123Def456Ghi789Jk\n8.8.8.8\n
+bad DIRECT-a1-epZ9\nAbc123Def456Ghi789Jk\n172.32.0.1\n
+bad DIRECT-a1-epZ9\nAbc123Def456Ghi789Jk\n192.168.137.256\n
+bad DIRECT-a1-epZ9\nAbc123Def456Ghi789Jk\n192.168.137.01\n
+bad DIRECT-a1-epZ9\nAbc123Def456Ghi789Jk\n192.168.1\n
+bad DIRECT-a1-epZ9\nAbc123Def456Ghi789Jk\nlaptop.local\n
+bad DIRECT-a1-epZ9\nAbc123Def456Ghi789Jk\nfe80::1\n
+ok DIRECT-a1-epZ9\nAbc123Def456Ghi789Jk\n192.168.137.1\n2412
+ok DIRECT-a1-epZ9\nAbc123Def456Ghi789Jk\n192.168.137.1\n5745
+bad DIRECT-a1-epZ9\nAbc123Def456Ghi789Jk\n192.168.137.1
+bad DIRECT-a1-epZ9\nAbc123Def456Ghi789Jk\n192.168.137.1\n5745\n
+bad DIRECT-a1-epZ9\nAbc123Def456Ghi789Jk\n192.168.137.1\n0
+bad DIRECT-a1-epZ9\nAbc123Def456Ghi789Jk\n192.168.137.1\n05745
+bad DIRECT-a1-epZ9\nAbc123Def456Ghi789Jk\n192.168.137.1\n+5745
+bad DIRECT-a1-epZ9\nAbc123Def456Ghi789Jk\n192.168.137.1\n 5745
+bad DIRECT-a1-epZ9\nAbc123Def456Ghi789Jk\n192.168.137.1\n5159
+bad DIRECT-a1-epZ9\nAbc123Def456Ghi789Jk\n192.168.137.1\n6115
+bad DIRECT-a1-epZ9\nAbc123Def456Ghi789Jk\n192.168.137.1\n5

@@ -9,6 +9,8 @@ public struct TransferPanelModel: Equatable {
     public private(set) var size: UInt64 = 0
     /// Either end holds the file.
     public private(set) var held = false
+    /// This Mac's own hold is among what holds the file: only then does a Resume here do anything.
+    public private(set) var heldHere = false
     /// A file is in flight now.
     public private(set) var running = false
     /// Which file of the batch this is (1-based) and how many the batch has. A received batch's size is unknown, so
@@ -37,6 +39,9 @@ public struct TransferPanelModel: Equatable {
 
     /// A speed needs at least this long a window.
     private static let sampleWindow: TimeInterval = 0.5
+    /// With no byte moved for this long the speed is no longer true.
+    private static let stallAfter: TimeInterval = 3
+    private var movedAt: TimeInterval = 0
 
     public init() {}
 
@@ -138,6 +143,7 @@ public struct TransferPanelModel: Equatable {
             }
             running = false
             held = false
+            heldHere = false
             bytesPerSecond = 0
             sampleAt = nil
             return
@@ -152,7 +158,17 @@ public struct TransferPanelModel: Equatable {
             bytesPerSecond = 0
             sampleAt = now
             sampleDone = moved
+            movedAt = now
             held = false
+            heldHere = false
+        } else if moved != done {
+            // After a stall the meter starts over: the silence is no part of the speed.
+            if now - movedAt >= Self.stallAfter {
+                bytesPerSecond = 0
+                sampleAt = now
+                sampleDone = moved
+            }
+            movedAt = now
         }
         running = true
         sending = isSending
@@ -163,12 +179,23 @@ public struct TransferPanelModel: Equatable {
         measure(now)
     }
 
+    public mutating func setHeldHere(_ value: Bool) {
+        heldHere = value
+    }
+
     /// Either end started or stopped holding the file.
     public mutating func setHeld(_ value: Bool, now: TimeInterval) {
         held = value
         bytesPerSecond = 0
         sampleAt = now
         sampleDone = done
+    }
+
+    /// Takes the speed off a file whose bytes stopped moving; true when there was one to take.
+    public mutating func stalled(now: TimeInterval) -> Bool {
+        guard running, bytesPerSecond > 0, now - movedAt >= Self.stallAfter else { return false }
+        bytesPerSecond = 0
+        return true
     }
 
     private mutating func measure(_ now: TimeInterval) {
@@ -184,12 +211,34 @@ public struct TransferPanelModel: Equatable {
     }
 }
 
+/// The "Show file transfer notifications" switch, on until the owner turns it off, and what the card shows under it.
+public enum TransferNotifySetting {
+    static let key = "showTransferNotifications"
+
+    public static func isOn(_ defaults: UserDefaults = .standard) -> Bool {
+        defaults.object(forKey: Self.key) as? Bool ?? true
+    }
+
+    public static func set(_ on: Bool, _ defaults: UserDefaults = .standard) {
+        defaults.set(on, forKey: Self.key)
+    }
+
+    /// Off hides progress and success, never a failure. A transfer `stoppedHere`, by a person on this Mac or on a phone
+    /// that says so, is not a failure. From an older phone only the wire's CANCELLED comes, which also ends a timeout or
+    /// a read error, and stays one.
+    public static func shows(failed: Bool, stoppedHere: Bool, on: Bool) -> Bool {
+        failed ? !stoppedHere : on
+    }
+}
+
 /// Why a file from the phone was not kept, in the owner's terms.
 public enum TransferFailure: Equatable {
     case damaged
     case writeFailed
     case rejected
     case cancelled
+    /// The phone's user stopped it.
+    case stopped
     case timedOut
     case linkLost
 
@@ -200,9 +249,60 @@ public enum TransferFailure: Equatable {
         case .writeFailed: return .writeFailed
         case .rejected: return .rejected
         case .cancelled: return .cancelled
+        case .stopped: return .stopped
         case .timedOut: return .timedOut
         case .sessionEnded: return .linkLost
         case .saved, .ready, .progress, .busy, .paused, .resume: return nil
         }
+    }
+}
+
+/// The first real failure of a batch, kept until the card has said it: a later file's progress or success does not hide
+/// it.
+public struct BatchFailure: Equatable {
+    public private(set) var line: String?
+    public private(set) var name = ""
+    private var said = false
+
+    public init() {}
+
+    public mutating func note(_ text: String, name file: String) {
+        fileStarted()
+        guard line == nil else { return }
+        line = text
+        name = file
+    }
+
+    /// The card shows it and the batch is over: what comes next is another batch.
+    public mutating func shown() {
+        said = true
+    }
+
+    public mutating func fileStarted() {
+        if said {
+            self = BatchFailure()
+        }
+    }
+}
+
+/// The direction the owner pressed Stop in, until that direction starts a new file or the batch is over.
+public struct StopPress: Equatable {
+    private var direction: Bool?
+
+    public init() {}
+
+    public mutating func pressed(sending: Bool) {
+        direction = sending
+    }
+
+    /// A batch that ends on a failure card stays on it, so the next file is what forgets the press.
+    public mutating func fileStarted(sending: Bool) {
+        if direction == sending {
+            direction = nil
+        }
+    }
+
+    public func matches(sending: Bool) -> Bool {
+        direction == sending
     }
 }

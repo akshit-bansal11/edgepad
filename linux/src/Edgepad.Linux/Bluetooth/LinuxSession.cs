@@ -67,6 +67,9 @@ internal sealed class LinuxSession : IDisposable
     private volatile TransferReceiver? receiver;
     private volatile TransferSender? fileSender;
     private volatile SendQueue? queue;
+
+    // The batch whose file may wait for, or be sent on, its session's successor. Internal for the Stop test.
+    internal static volatile SendQueue? Waiting;
     private int transferId;
 
     // The transfer socket this session holds, or is about to: set when it asks, cleared when it ends. Under bulkGate.
@@ -75,6 +78,9 @@ internal sealed class LinuxSession : IDisposable
 
     // On a transfer socket's own session: HELLO_ACK went out, so the live session may send on it.
     private volatile bool bulkLive;
+
+    // The managed id of the thread reading the control link; 0 until the phone is admitted.
+    private volatile int readThread;
 
     // Cancelled by Dispose, so a trust question open for this session, or about to be put, is withdrawn.
     private readonly CancellationTokenSource ended = new();
@@ -127,6 +133,9 @@ internal sealed class LinuxSession : IDisposable
 
     /// <summary>The phone's address, as the log and the trust file name it.</summary>
     public string Address { get; }
+
+    /// <summary>The connected phone's session, which may have taken this one's place.</summary>
+    public Func<LinuxSession?>? Current { get; set; }
 
     public void Start() => thread.Start();
 
@@ -253,10 +262,14 @@ internal sealed class LinuxSession : IDisposable
                 bigFiles: () => dispatcher.BigFilesOn,
                 bluetooth: link.Kind == LinkKind.Bluetooth,
                 folders: () => dispatcher.FoldersOn,
-                folderAnnounced: LinuxTransfers.OnFolder);
+                folderAnnounced: LinuxTransfers.OnFolder,
+                peer: Address,
+                unconfirmed: UnconfirmedSaves.Shared,
+                tellStop: id => Guarded(() => SendStop(id)));
             dispatcher.Transfers = incoming;
             receiver = incoming;
-            var outgoing = new TransferSender(SendTransfer, link.Kind, () => dispatcher.LastInputMs, ended.Token, pausedChanged: LinuxTransfers.OnPaused, onBulkSocket: OnBulkSocket, bigFiles: () => dispatcher.BigFilesOn);
+            var outgoing = new TransferSender(SendTransfer, link.Kind, () => dispatcher.LastInputMs, ended.Token, pausedChanged: LinuxTransfers.OnPaused, onBulkSocket: OnBulkSocket, bigFiles: () => dispatcher.BigFilesOn, sendBulk: SendTransferBytes, tellsStop: () => PhoneTakesStop);
+            dispatcher.StopKnown = () => Guarded(() => frames.Send(new Text((byte)TextKind.XferStop, "")));
             dispatcher.Sending = outgoing;
             fileSender = outgoing;
 
@@ -400,10 +413,12 @@ internal sealed class LinuxSession : IDisposable
             // A vanished peer holds the blocked read for minutes; Dispose from the timer's thread closes the link and wakes it.
             using var silence = new SilenceWatch(SilenceWatch.PhoneSilence, () => { Log.Write($"Session with {Address} ended: no frame for 30 s"); Mark(SessionEnd.Silent); Dispose(); }, every: TimeSpan.FromSeconds(5));
 
+            readThread = Environment.CurrentManagedThreadId;
             while (true)
             {
                 var frame = frames.ReadFrame();
                 silence.Touch();
+                receiver?.Heard();
                 if (frame is Ping ping)
                 {
                     frames.Send(new Pong(ping.Time));
@@ -413,6 +428,11 @@ internal sealed class LinuxSession : IDisposable
                     // Answered here rather than in the dispatcher, for the same reason PONG is: the reply goes back
                     // down this socket, and the dispatcher holds no reference to it.
                     StartIcons(MacroIconChunks.Snap(want.Value, LinuxMacroIcons.MaxSize), null);
+                }
+                else if (frame is XferBegin or XferChunk or XferEnd)
+                {
+                    DropTransferSocket();
+                    dispatcher.Handle(frame);
                 }
                 else
                 {
@@ -536,9 +556,10 @@ internal sealed class LinuxSession : IDisposable
             every: TimeSpan.FromSeconds(5),
             held: () => live.ReceiveHeld || live.SendHeld,
             heldLimit: TransferLimits.HeldSocketCap);
+        var reader = new TransferReader(frames.Input);
         while (true)
         {
-            var frame = frames.ReadFrame();
+            var frame = reader.Read();
             silence.Touch();
             if (!Handshake.IsLegalOnBulk(frame))
             {
@@ -550,18 +571,49 @@ internal sealed class LinuxSession : IDisposable
         }
     }
 
-    /// <summary>Reserves this session's one transfer socket for <paramref name="bulk"/>; false when it already has one or has ended.</summary>
+    /// <summary>
+    /// Makes <paramref name="bulk"/> this session's one transfer socket; false when the session has ended. One already held
+    /// is closed: the phone, which passed the same handshake, opens another only when that one is dead to it.
+    /// </summary>
     internal bool ReserveBulk(LinuxSession bulk)
     {
+        LinuxSession? replaced;
         lock (bulkGate)
         {
-            if (Volatile.Read(ref disposed) != 0 || bulkOwner is not null)
+            if (Volatile.Read(ref disposed) != 0)
             {
                 return false;
             }
 
+            replaced = bulkOwner;
             bulkOwner = bulk;
-            return true;
+        }
+
+        Drop(replaced, "a new one replaced it");
+        return true;
+    }
+
+    // The phone sends a file's frames on the control link only once it has no transfer socket, so one still held here is
+    // dead: answers must not go into it.
+    private void DropTransferSocket()
+    {
+        LinuxSession? stale;
+        lock (bulkGate)
+        {
+            stale = bulkOwner;
+            bulkOwner = null;
+        }
+
+        Drop(stale, "the phone sends on the control link");
+    }
+
+    // Off the caller's thread: Dispose takes the send lock, which a write to a dead socket holds until the close aborts it.
+    private static void Drop(LinuxSession? socket, string why)
+    {
+        if (socket is not null)
+        {
+            Log.Write($"Transfer socket of {socket.Address} dropped: {why}");
+            _ = Task.Run(socket.Dispose);
         }
     }
 
@@ -584,6 +636,8 @@ internal sealed class LinuxSession : IDisposable
     /// <summary>A file-transfer frame from either socket. Only these four and TEXT 50 reach here, and the receiver and sender hold their own locks.</summary>
     internal void TakeTransfer(Frame frame) => _ = frame switch
     {
+        Text { Kind: (byte)TextKind.XferStop } f => TransferLimits.TryParseStop(f.Value, out var id)
+            && ((fileSender?.TakeStop(id) ?? false) | (receiver?.TakeStop(id) ?? false)),
         Text f => receiver?.TakeFolder(f.Value) ?? false,
         XferBegin f => receiver?.Take(f) ?? false,
         XferChunk f => receiver?.Take(f) ?? false,
@@ -597,11 +651,47 @@ internal sealed class LinuxSession : IDisposable
     {
         if (item.Announce is { Sent: false } announce)
         {
-            SendTransfer(new Text((byte)TextKind.XferFolder, announce.Format()));
+            try
+            {
+                SendTransfer(new Text((byte)TextKind.XferFolder, announce.Format()));
+            }
+            catch (Exception e) when (e is IOException or ObjectDisposedException)
+            {
+                // The link, not the file: the queue would call a thrown write unreadable.
+                return Task.FromResult<XferCode?>(XferCode.SessionEnded);
+            }
+
             announce.Sent = true;
         }
 
-        return Task.Run(() => (XferCode?)SendFile(item, LinuxTransfers.Feed.Bytes, cancel), CancellationToken.None);
+        return Task.Run(() => (XferCode?)SendFileAgain(item, cancel), CancellationToken.None);
+    }
+
+    /// <summary><see cref="SendFile"/>, and again on the phone's next link when only its answer was lost.</summary>
+    private XferCode SendFileAgain(SendItem item, CancellationToken cancel)
+    {
+        var mine = queue;
+
+        // Stop must reach it whether or not a session is live by then (Stop below).
+        Waiting = mine;
+        try
+        {
+            return SendAgain.Run(
+                this,
+                on => (on.SendFile(item, LinuxTransfers.Feed.Bytes, cancel), on.fileSender?.Unanswered == true),
+                old =>
+                {
+                    return Current?.Invoke() is { } now && now != old && now.Address == old.Address && now.PhoneTakesStop ? now : null;
+                },
+                cancel);
+        }
+        finally
+        {
+            if (Waiting == mine)
+            {
+                Waiting = null;
+            }
+        }
     }
 
     /// <summary>Sends <paramref name="item"/> to the phone and blocks until it ends; never call it on the read thread.</summary>
@@ -658,11 +748,6 @@ internal sealed class LinuxSession : IDisposable
 
         if (items.Count > 0)
         {
-            if (!current.IsRunning)
-            {
-                LinuxTransfers.SentFrom(paths[0]);
-            }
-
             current.Enqueue(items);
         }
 
@@ -670,17 +755,46 @@ internal sealed class LinuxSession : IDisposable
     }
 
     /// <summary>Holds the file moving in the given direction. False when none moves or it is held already.</summary>
-    internal bool PauseTransfer(bool sending) => sending ? queue?.Pause() == true : receiver?.Pause() == true;
+    internal bool PauseTransfer(bool sending)
+    {
+        // Said first: the hold shows as the card is redrawn.
+        LinuxTransfers.Feed.SetHeldHere(true);
+        var taken = sending ? queue?.Pause() == true : receiver?.Pause() == true;
+        if (!taken)
+        {
+            LinuxTransfers.Feed.SetHeldHere(false);
+        }
+
+        return taken;
+    }
 
     /// <summary>Lets go of a hold of this end.</summary>
-    internal bool ResumeTransfer(bool sending) => sending ? queue?.Resume() == true : receiver?.Resume() == true;
+    internal bool ResumeTransfer(bool sending)
+    {
+        LinuxTransfers.Feed.SetHeldHere(false);
+        return sending ? queue?.Resume() == true : receiver?.Resume() == true;
+    }
+
+    /// <summary>The card's Stop. With no session live, a batch waiting for its phone is still stopped.</summary>
+    internal static void Stop(LinuxSession? live, bool sending)
+    {
+        if (live is not null)
+        {
+            live.StopTransfer(sending);
+        }
+        else if (sending)
+        {
+            Waiting?.Cancel();
+        }
+    }
 
     /// <summary>Stops what moves in the given direction: the rest of the batch going out, or the file coming in.</summary>
     internal void StopTransfer(bool sending)
     {
         if (sending)
         {
-            queue?.Cancel();
+            fileSender?.StopByOwner();
+            (Waiting ?? queue)?.Cancel();
         }
         else
         {
@@ -688,16 +802,45 @@ internal sealed class LinuxSession : IDisposable
         }
     }
 
-    // Everything this laptop says about a file goes down the transfer socket while one is attached, else the control one.
-    private void SendTransfer(Frame frame)
+    private bool PhoneTakesStop => dispatcher.PhoneFeatures.Contains(Feature.XferStop);
+
+    // Ahead of the CANCELLED, on the socket it takes.
+    private void SendStop(byte id)
     {
-        LinuxSession? bulk;
-        lock (bulkGate)
+        if (PhoneTakesStop)
         {
-            bulk = bulkOwner;
+            SendTransfer(new Text((byte)TextKind.XferStop, id.ToString(System.Globalization.CultureInfo.InvariantCulture)));
+        }
+    }
+
+    // Everything this laptop says about a file goes down the transfer socket while one is attached, else the control one.
+    private void SendTransfer(Frame frame) => OnTransferStream(to => to.Send(frame));
+
+    // A batch of chunks, the way SendTransfer goes.
+    private void SendTransferBytes(ReadOnlyMemory<byte> bytes) => OnTransferStream(to => to.SendRaw(bytes.Span));
+
+    // The socket attached now is looked up for each write, so one that replaced a dead one takes over a running send.
+    // The control read thread answers on its own link and never writes to the transfer socket: a write to a dead one blocks,
+    // and that thread is the one that answers PING. bulkGate is let go before the write.
+    private void OnTransferStream(Action<FrameStream> write)
+    {
+        LinuxSession? bulk = null;
+        if (Environment.CurrentManagedThreadId != readThread)
+        {
+            lock (bulkGate)
+            {
+                bulk = bulkOwner;
+            }
         }
 
-        (bulk is { bulkLive: true } ? bulk.frames : frames).Send(frame);
+        BulkFallback.Send(bulk is { bulkLive: true } ? bulk.frames : null, frames, write, () => DropBulk(bulk!));
+    }
+
+    // A transfer socket that would not take a write: no more goes on it, and closing it ends its read loop.
+    private static void DropBulk(LinuxSession bulk)
+    {
+        bulk.bulkLive = false;
+        bulk.Dispose();
     }
 
     private bool OnBulkSocket()

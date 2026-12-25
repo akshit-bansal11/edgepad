@@ -23,6 +23,9 @@ enum class XferCode(
     RESUME(9),
     TIMED_OUT(0xF0),
     SESSION_ENDED(0xF1),
+
+    /** Local only: a person stopped it. */
+    STOPPED(0xF2),
     ;
 
     companion object {
@@ -30,6 +33,12 @@ enum class XferCode(
         fun of(value: Int): XferCode? = entries.firstOrNull { it.value == value && it.value <= RESUME.value }
     }
 }
+
+/** The transfer id a TEXT XFER_STOP names: 1..255 in ASCII digits and nothing else, or null. */
+internal fun stopId(value: String): Int? =
+    value.takeIf { text -> text.all { it in '0'..'9' } }?.toIntOrNull()?.takeIf { it in 1..MAX_STOP_ID }
+
+private const val MAX_STOP_ID = 255
 
 /** The numbers both ends of a transfer hold to. D-XFER in the 5.0.0 plan; the same as the laptop's TransferLimits. */
 object XferLimits {

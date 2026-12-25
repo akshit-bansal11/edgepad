@@ -21,28 +21,24 @@ public sealed class TransferCardModelTests
     }
 
     [Fact]
-    public void TheTitleNamesTheDirectionAndThePhone()
+    public void TheReaderHearsTheDirectionTheFileAndThePhone()
     {
-        Assert.Equal("Sending to Pixel", TransferCardText.Title(Running(true, 1, 1), "Pixel"));
-        Assert.Equal("Receiving from Pixel", TransferCardText.Title(Running(false, 1, 0), "Pixel"));
+        Assert.Equal("Sending a.txt to Pixel", TransferCardText.Read(Running(true, 1, 1), "Pixel"));
+        Assert.Equal("Receiving a.txt from Pixel", TransferCardText.Read(Running(false, 1, 0), "Pixel"));
     }
 
     [Fact]
-    public void ADetailLineShowsTheCountOnlyForMoreThanOneFileAndTheSpeedOnlyOnceKnown()
+    public void TheStatusShowsTheCountOnlyForMoreThanOneFileAndTheSpeedOnlyOnceKnown()
     {
-        Assert.Equal("a.txt", TransferCardText.Detail(Running(true, 1, 1)));
-        Assert.Equal("a.txt · 2 of 5", TransferCardText.Detail(Running(true, 2, 5)));
-        Assert.StartsWith("a.txt · 2 of 5 · ", TransferCardText.Detail(Running(true, 2, 5, speed: 2048)));
-        Assert.EndsWith("/s", TransferCardText.Detail(Running(true, 2, 5, speed: 2048)));
+        Assert.Equal("a.txt", TransferCardText.Name(Running(true, 2, 5)));
+        Assert.StartsWith("Sending \u00B7 ", TransferCardText.Status(Running(true, 1, 1)));
+        Assert.StartsWith("Sending 2 of 5 \u00B7 ", TransferCardText.Status(Running(true, 2, 5)));
+        Assert.EndsWith("/s", TransferCardText.Status(Running(true, 2, 5, speed: 2048)));
+        Assert.DoesNotContain("/s", TransferCardText.Status(Running(true, 2, 5, speed: 2048), speed: false));
+        Assert.StartsWith("Receiving 3 of 3 ", TransferCardText.Status(Running(false, 3, 0)));
+        Assert.StartsWith("Paused \u00B7 ", TransferCardText.Status(Running(true, 2, 5, speed: 2048, paused: true)));
+        Assert.Equal("Receiving", TransferCardText.Status(Running(false, 1, 0) with { Sent = 0 }));
     }
-
-    [Fact]
-    public void AReceiveWithNoKnownTotalCountsWhatHasArrived() =>
-        Assert.Equal("a.txt · 3 of 3", TransferCardText.Detail(Running(false, 3, 0)));
-
-    [Fact]
-    public void AHeldFileSaysPausedWithNoCountOrSpeed() =>
-        Assert.Equal("a.txt · Paused", TransferCardText.Detail(Running(true, 2, 5, speed: 2048, paused: true)));
 
     [Fact]
     public void AFailureNamesTheReasonInTheDirectionsWords()
@@ -50,6 +46,13 @@ public sealed class TransferCardModelTests
         var failed = new TransferView(TransferPhase.Finished, true, 1, 1, "a.txt", 10, 100, 0, 0, [new TransferFailed("a.txt", TransferFailure.Refused)], 0, false);
         Assert.Equal("Not sent: the phone could not take it", TransferCardText.Result(failed));
         Assert.Equal("Not received: this laptop could not take it", TransferCardText.Result(failed with { Sending = false }));
+    }
+
+    [Fact]
+    public void APartlyFailedBatchNamesTheFileThatFailed()
+    {
+        var view = new TransferView(TransferPhase.Finished, true, 5, 5, "e.txt", 0, 0, 0, 4, [new TransferFailed("b.txt", TransferFailure.Damaged)], 0, false);
+        Assert.Equal("b.txt", TransferCardText.Name(view));
     }
 
     [Fact]

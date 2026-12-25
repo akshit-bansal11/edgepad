@@ -55,13 +55,9 @@ internal static class LinuxTransfers
     private static readonly ReceiveBatch Receiving = new(Feed);
 
     private static volatile OpenTarget? received;
-    private static volatile OpenTarget? sentFrom;
 
-    /// <summary>A new batch goes out, the first of it picked at <paramref name="path"/>.</summary>
-    internal static void SentFrom(string path) => sentFrom = OpenTarget.Sent(path);
-
-    /// <summary>What "Open folder" shows for the last send or receive.</summary>
-    internal static OpenTarget? Target(bool sending) => sending ? sentFrom : received;
+    /// <summary>What "Open folder" shows for the last receive.</summary>
+    internal static OpenTarget? Target() => received;
 
     /// <summary>The receiver's tick: <paramref name="held"/> of <paramref name="size"/> bytes of <paramref name="name"/> are in.</summary>
     internal static void OnProgress(string name, ulong held, ulong size) => Receiving.Progress(name, held, size);
@@ -74,7 +70,8 @@ internal static class LinuxTransfers
     {
         Log.Write($"Receive from phone: {code}");
         // Shown once, as a receive: on the card, or by a notification when a send has it or there is none.
-        if (!Receiving.Failed(name, code) || !TransferCard.CanShow)
+        // A file the phone's user stopped is not one to report.
+        if ((!Receiving.Failed(name, code) || !TransferCard.CanShow) && code != XferCode.Stopped)
         {
             var why = TransferCardText.Reason(TransferOutcome.Of(code) ?? TransferFailure.LinkLost, sending: false);
             Notifier.Send(LinuxStrings.App_Name, Say.Format(LinuxStrings.Xfer_NotReceived, why));
@@ -105,7 +102,9 @@ internal static class LinuxTransfers
     {
         Restrict(file);
         received = OpenTarget.Received(Destination(), file);
-        if (!Receiving.Arrived(Path.GetFileName(file)) || !TransferCard.CanShow)
+        // The batch is fed first, whatever the switch says.
+        var onCard = Receiving.Arrived(Path.GetFileName(file)) && TransferCard.CanShow;
+        if (!onCard && TransferNotifySetting.Shared.Enabled)
         {
             Notifier.Send(LinuxStrings.App_Name, Say.Format(LinuxStrings.Balloon_FileReceived, Say.MiddleTruncate(Path.GetFileName(file))));
         }

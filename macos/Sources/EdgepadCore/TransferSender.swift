@@ -23,6 +23,11 @@ public final class TransferSender {
 
     private static let rehashBytesPerTick = 4 * 1024 * 1024
 
+    /// Chunks to a write on the transfer socket: one record.
+    private static let batchChunks = 63
+    /// The wait before looking again at a transfer socket that is full.
+    private static let drainWait: TimeInterval = 0.001
+
     private enum Phase {
         case awaitingReady
         case sending
@@ -43,6 +48,8 @@ public final class TransferSender {
         var at: UInt64 = 0
         /// The last offset a PROGRESS named, to tell a receiver repeating itself (a gap) from one keeping up.
         var lastProgress: UInt64?
+        /// The offset the receiver named last (READY's before any PROGRESS), for the rule of `take`.
+        var reported: UInt64 = 0
         /// Where the last rewind started. A PROGRESS at or below it while sending was already in flight at the
         /// rewind, not a new gap; a higher one ends the rule.
         var rewoundTo: UInt64?
@@ -62,6 +69,8 @@ public final class TransferSender {
         /// hashed here.
         let blocks: Bool
         let stop = Cancellation()
+        /// The phone said a person stopped it; its CANCELLED follows.
+        var stoppedByPeer = false
         var digest: [UInt8]?
         var digestDone = false
         /// Every chunk went and END waits for the background digest.
@@ -93,6 +102,16 @@ public final class TransferSender {
     /// Whether the frames go on the phone's transfer socket. Set by the session along with `output`: a network link's
     /// transfer socket with no fresh input gets the bulk budget.
     public var onBulkSocket: () -> Bool = { false }
+
+    /// Whether the phone understands TEXT XFER_STOP.
+    public var tellsStop: () -> Bool = { false }
+    /// Read in a `finished`: every byte had gone when the link was lost, and the phone remembers a file it saved (it
+    /// takes XFER_STOP, as new as that memory). Only its answer was missing: sending the file again asks for it.
+    public private(set) var unanswered = false
+
+    /// Takes whole encoded frames for the transfer socket, false when the link is dead. Set by the session along with
+    /// `output`: with it, a file on that socket goes a record at a time for as long as the socket takes it.
+    public var outputBulk: (([UInt8]) -> Bool)?
 
     private var ended = false
     private var current: Run?
@@ -149,6 +168,7 @@ public final class TransferSender {
         else { return false }
         switch known {
         case .ready:
+            run.reported = offset
             if run.phase == .awaitingReady {
                 if !run.started {
                     begin(run, at: offset)
@@ -175,12 +195,26 @@ public final class TransferSender {
             }
             let repeated = run.lastProgress == offset
             run.lastProgress = offset
-            if run.phase != .awaitingReady, offset < run.at, repeated || run.phase == .awaitingFinal {
+            // After END on the transfer socket, reports of bytes still queued arrive too. The receiver's periodic ones
+            // are each `progressEveryBytes` or more past the one before; its answer to a short END is nearer.
+            let behind =
+                onBulkSocket() && offset &- run.reported >= TransferLimits.progressEveryBytes
+                && offset >= run.reported
+            let short = run.phase == .awaitingFinal && !behind
+            run.reported = offset
+            if run.phase != .awaitingReady, offset < run.at, repeated || short {
                 rewind(run, to: offset)
             }
-        case .saved, .badHash, .rejected, .writeFailed, .cancelled, .busy, .timedOut, .sessionEnded:
-            finish(known)
+        case .saved, .badHash, .rejected, .writeFailed, .cancelled, .busy, .timedOut, .sessionEnded, .stopped:
+            finish(known == .cancelled && run.stoppedByPeer ? .stopped : known)
         }
+        return true
+    }
+
+    /// TEXT XFER_STOP from the phone. False when `id` is not the file being sent.
+    public func takeStop(id: UInt8) -> Bool {
+        guard let run = current, run.id == id else { return false }
+        run.stoppedByPeer = true
         return true
     }
 
@@ -220,6 +254,9 @@ public final class TransferSender {
             job.finished(.cancelled)
         }
         guard let run = current else { return false }
+        if tellsStop() {
+            _ = output?(.text(kind: TextKind.xferStop.rawValue, value: String(run.id)))
+        }
         _ = output?(.xferStatus(id: run.id, status: XferCode.cancelled.rawValue, offset: run.at))
         finish(.cancelled)
         return true
@@ -232,6 +269,8 @@ public final class TransferSender {
         let waiting = queue
         queue.removeAll()
         finish(.sessionEnded)
+        // What was waiting never went.
+        unanswered = false
         for job in waiting {
             job.finished(.sessionEnded)
         }
@@ -401,6 +440,9 @@ public final class TransferSender {
                 return
             }
         }
+        if let outputBulk, link != .bluetooth, onBulkSocket() {
+            guard stepBulk(run, outputBulk) else { return }
+        }
         var sent = 0
         while run.at < run.size {
             if backlog() >= BlobSender.maxBacklog {
@@ -453,9 +495,52 @@ public final class TransferSender {
         armTimeout(run, extra: TransferLimits.saveAllowance(run.size))
     }
 
+    /// The chunks of a file on the transfer socket, a batch to a write. No tick: batches go while the socket holds less
+    /// than `maxBacklog`, and it is looked at again a moment later. While the phone is sending input, one batch a tick.
+    /// True once every byte has gone; false when another turn is scheduled or the transfer ended.
+    private func stepBulk(_ run: Run, _ output: ([UInt8]) -> Bool) -> Bool {
+        while run.at < run.size {
+            if backlog() >= BlobSender.maxBacklog {
+                later(run, TransferSender.drainWait)
+                return false
+            }
+            let want = Int(
+                min(UInt64(TransferSender.batchChunks * FrameCodec.maxXferChunkBytes), run.size - run.at))
+            guard let block = try? run.file.read(upToCount: want), !block.isEmpty else {
+                // The file shrank under the transfer.
+                _ = self.output?(.xferStatus(id: run.id, status: XferCode.cancelled.rawValue, offset: run.at))
+                finish(.writeFailed)
+                return false
+            }
+            if !run.blocks {
+                run.hash.update(data: block)
+            }
+            let bytes = [UInt8](block)
+            var frames: [UInt8] = []
+            frames.reserveCapacity(TransferSender.batchChunks * 258)
+            for from in stride(from: 0, to: bytes.count, by: FrameCodec.maxXferChunkBytes) {
+                let piece = bytes[from..<min(from + FrameCodec.maxXferChunkBytes, bytes.count)]
+                FrameCodec.appendXferChunk(to: &frames, id: run.id, offset: run.at + UInt64(from), data: piece)
+            }
+            run.at += UInt64(bytes.count)
+            // A send can bring the answer back, or end the run, before it returns.
+            guard output(frames) else {
+                if current === run {
+                    finish(.sessionEnded)
+                }
+                return false
+            }
+            guard current === run, run.phase == .sending, !run.held else { return false }
+            if run.at < run.size, clock() - lastInput() < BlobSender.inputQuiet {
+                later(run, BlobSender.tick)
+                return false
+            }
+        }
+        return true
+    }
+
     private func budget() -> Int {
-        BlobSender.chunksPerTick(
-            link: link, bulk: onBulkSocket(), inputFresh: clock() - lastInput() < BlobSender.inputQuiet)
+        BlobSender.chunksPerTick(link: link, inputFresh: clock() - lastInput() < BlobSender.inputQuiet)
     }
 
     /// The phone has `answerTimeout` to answer READY, and again to answer END.
@@ -483,6 +568,7 @@ public final class TransferSender {
 
     private func finish(_ code: XferCode) {
         guard let run = current else { return }
+        unanswered = code == .sessionEnded && run.started && run.at >= run.size && tellsStop()
         current = nil
         generation += 1
         run.stop.cancel()
@@ -491,7 +577,17 @@ public final class TransferSender {
         }
         changed?(run.name, run.at, run.size, false)
         try? run.file.close()
+        // A person's Stop on the phone ends the batch, as on the other laptops: what waited is stopped too.
+        var waiting = queue
+        if code == .stopped {
+            queue.removeAll()
+        } else {
+            waiting.removeAll()
+        }
         run.finished(code)
+        for job in waiting {
+            job.finished(.stopped)
+        }
         next()
     }
 }

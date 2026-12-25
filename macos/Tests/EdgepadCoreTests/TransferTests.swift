@@ -47,6 +47,31 @@ final class TransferTests: XCTestCase {
 
     // MARK: Receiving
 
+    func testAskingAgainAfterALostAnswerSaysSavedAgainAndKeepsOneCopy() throws {
+        let incoming = receiver(freeSpace: { _ in Int64.max / 2 })
+        let body = Array("hello".utf8)
+        _ = incoming.take(begin: 1, size: 5, name: "a.txt")
+        _ = incoming.take(chunk: 1, offset: 0, data: body)
+        _ = incoming.take(end: 1, sha256: sha(body))
+        replies = []
+
+        XCTAssertFalse(incoming.take(chunk: 2, offset: UInt64.max, data: [0]))
+        XCTAssertFalse(incoming.take(chunk: 1, offset: 0, data: body))
+        XCTAssertTrue(incoming.take(chunk: 1, offset: UInt64.max, data: [0]))
+        XCTAssertFalse(incoming.take(end: 1, sha256: sha(body)))
+
+        XCTAssertEqual(replies, [status(1, .saved, 5)])
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: destination), ["a.txt"])
+
+        // The next file, under the same id, is never answered with this one's end.
+        _ = incoming.take(begin: 1, size: 5, name: "b.txt")
+        XCTAssertEqual(replies.last, status(1, .ready))
+        incoming.end()
+        replies = []
+        XCTAssertFalse(incoming.take(chunk: 1, offset: UInt64.max, data: [0]))
+        XCTAssertTrue(replies.isEmpty)
+    }
+
     func testABigPartIsReadInLaterTurnsWithTheSenderHeld() throws {
         try FileManager.default.createDirectory(atPath: partial, withIntermediateDirectories: true)
         XCTAssertTrue(
@@ -531,6 +556,59 @@ final class TransferTests: XCTestCase {
         XCTAssertTrue(results.isEmpty)
     }
 
+    func testAStopIsSaidJustBeforeItsCancelledOnlyToAPhoneThatUnderstands() throws {
+        for understands in [true, false] {
+            sent = []
+            let outgoing = sender()
+            outgoing.tellsStop = { understands }
+            outgoing.send(path: try file([1])) { _ in }
+            XCTAssertTrue(outgoing.cancel())
+            let stop = Frame.text(kind: TextKind.xferStop.rawValue, value: "1")
+            XCTAssertEqual(sent.contains(stop), understands)
+            if understands {
+                XCTAssertEqual(Array(sent.suffix(2)), [stop, status(1, .cancelled)])
+            }
+        }
+    }
+
+    func testThePhonesStopEndsTheWholeBatch() throws {
+        let outgoing = sender()
+        for name in ["a", "b", "c"] {
+            outgoing.send(path: try file([1], named: name)) { [unowned self] in self.results.append($0) }
+        }
+        XCTAssertTrue(outgoing.takeStop(id: 1))
+        XCTAssertTrue(outgoing.take(status: XferCode.cancelled.rawValue, id: 1, offset: 0))
+        XCTAssertEqual(results, [.stopped, .stopped, .stopped])
+        XCTAssertEqual(sent.count, 1)
+    }
+
+    func testThePhonesStopEndsOnlyThatFileAsStopped() throws {
+        let outgoing = sender()
+        outgoing.send(path: try file([1])) { [unowned self] in self.results.append($0) }
+        XCTAssertFalse(outgoing.takeStop(id: 2))
+        XCTAssertTrue(outgoing.takeStop(id: 1))
+        XCTAssertTrue(outgoing.take(status: XferCode.cancelled.rawValue, id: 1, offset: 0))
+        XCTAssertEqual(results, [.stopped])
+
+        let incoming = receiver()
+        var ends: [XferCode] = []
+        incoming.ended = { ends.append($1) }
+        for stop in [true, false] {
+            _ = incoming.take(begin: 1, size: 3, name: "a.txt")
+            if stop { XCTAssertTrue(incoming.takeStop(id: 1)) }
+            _ = incoming.take(status: XferCode.cancelled.rawValue, id: 1)
+        }
+        XCTAssertEqual(ends, [.stopped, .cancelled])
+        XCTAssertFalse(incoming.takeStop(id: 1))
+    }
+
+    func testOnlyATransferIdIsReadFromAStop() {
+        XCTAssertEqual(XferStop.parse("255"), 255)
+        for bad in ["", "0", "256", "+1", " 1", "a"] {
+            XCTAssertNil(XferStop.parse(bad), bad)
+        }
+    }
+
     func testCancelTellsThePhoneAndEndsItCancelled() throws {
         let outgoing = sender()
         outgoing.send(path: try file([1])) { [unowned self] in self.results.append($0) }
@@ -545,6 +623,48 @@ final class TransferTests: XCTestCase {
         alive = false
         outgoing.send(path: try file([1])) { [unowned self] in self.results.append($0) }
         XCTAssertEqual(results, [.sessionEnded])
+    }
+
+    func testALinkLostAfterEveryByteLeavesOnlyTheAnswerUnknownAndTheNextLinkIsAsked() throws {
+        let old = sender()
+        old.tellsStop = { true }
+        let new = sender()
+        var successor: TransferSender?
+        let again = SendAgain(
+            next: { _, _ in successor }, later: { [unowned self] delay, work in self.timers.append((delay, work)) })
+        let path = try file([1])
+        old.send(
+            path: path,
+            finished: again.finished(path: path, name: nil, address: "a", sender: old) { [unowned self] in
+                self.results.append($0)
+            })
+        _ = old.take(status: XferCode.ready.rawValue, id: 1, offset: 0)
+        while timers.contains(where: { $0.0 == 0 }) {
+            timers.remove(at: timers.firstIndex(where: { $0.0 == 0 })!).1()
+        }
+        old.end()
+        XCTAssertTrue(results.isEmpty)
+
+        successor = new
+        timers.removeLast().1()
+        _ = new.take(status: XferCode.saved.rawValue, id: 1, offset: 1)
+        XCTAssertEqual(results, [.saved])
+    }
+
+    func testAStopEndsTheWaitForTheNextLink() throws {
+        let old = sender()
+        old.tellsStop = { true }
+        let again = SendAgain(next: { _, _ in nil }, later: { _, _ in })
+        let path = try file([], named: "empty")
+        old.send(
+            path: path,
+            finished: again.finished(path: path, name: nil, address: "a", sender: old) { [unowned self] in
+                self.results.append($0)
+            })
+        _ = old.take(status: XferCode.ready.rawValue, id: 1, offset: 0)
+        old.end()
+        again.cancel()
+        XCTAssertEqual(results, [.cancelled])
     }
 
     func testAFileThatCannotBeReadEndsItWriteFailed() {
@@ -967,6 +1087,7 @@ final class TransferTests: XCTestCase {
         XCTAssertTrue(BulkLink.isLegal(.xferEnd(id: 1, sha256: [UInt8](repeating: 0, count: 32))))
         XCTAssertTrue(BulkLink.isLegal(status(1, .ready)))
         XCTAssertTrue(BulkLink.isLegal(.text(kind: TextKind.xferFolder.rawValue, value: "1/1/a")))
+        XCTAssertTrue(BulkLink.isLegal(.text(kind: TextKind.xferStop.rawValue, value: "1")))
         XCTAssertFalse(BulkLink.isLegal(.text(kind: TextKind.penRgb.rawValue, value: "ff0000")))
         XCTAssertFalse(BulkLink.isLegal(.bulkHello(version: ProtocolConstants.version)))
         XCTAssertFalse(BulkLink.isLegal(.hello(version: ProtocolConstants.version)))

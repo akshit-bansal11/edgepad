@@ -2,7 +2,7 @@ package me.akshitbansal.edgepad.screens
 
 import android.content.Context
 import android.graphics.drawable.ClipDrawable
-import android.text.TextUtils
+import android.text.StaticLayout
 import android.text.format.Formatter
 import android.view.Gravity
 import android.view.View
@@ -27,7 +27,7 @@ enum class CardTitle { RUNNING_SEND, RUNNING_RECEIVE, DONE_ALL, DONE_SOME, FAILE
 /** Which title the transfer card shows for [s]: running one way, or how the batch ended. */
 internal fun titleKind(s: XferSnapshot): CardTitle =
     when {
-        s.phase != XferPhase.FINISHED -> if (s.sending) CardTitle.RUNNING_SEND else CardTitle.RUNNING_RECEIVE
+        !s.settled -> if (s.sending) CardTitle.RUNNING_SEND else CardTitle.RUNNING_RECEIVE
         s.failed.isEmpty() -> CardTitle.DONE_ALL
         s.done > 0 -> CardTitle.DONE_SOME
         s.failed.size == 1 -> CardTitle.FAILED_ONE
@@ -57,9 +57,32 @@ internal fun reasonOf(why: XferFailure): Int =
         XferFailure.LINK_LOST -> R.string.xfer_why_link_lost
         XferFailure.UNREADABLE -> R.string.xfer_why_unreadable
         XferFailure.TOO_BIG -> R.string.xfer_why_too_big
-        XferFailure.CANCELLED -> R.string.xfer_why_cancelled
+        XferFailure.CANCELLED, XferFailure.STOPPED -> R.string.xfer_why_cancelled
         XferFailure.NOT_SENT -> R.string.xfer_why_not_sent
     }
+
+/**
+ * [title] with the file [name] in it cut further in its middle until the whole [fits], keeping the extension and every
+ * word around it. A title that still does not fit with the shortest name is left to take more lines.
+ */
+internal fun fittedTitle(
+    title: String,
+    name: String,
+    fits: (String) -> Boolean,
+): String {
+    val shown = middleTruncated(name)
+    if (name.isEmpty() || shown !in title) return title
+    var max = shown.length
+    var fitted = title
+    while (!fits(fitted) && max > SHORTEST_NAME) {
+        max--
+        fitted = title.replace(shown, middleTruncated(name, max))
+    }
+    return fitted
+}
+
+private const val TITLE_LINES = 2
+private const val SHORTEST_NAME = 8
 
 /** Whether the figures start with "file 2 of 5": a batch of several files, one of them begun. */
 internal fun showsCount(s: XferSnapshot) = s.total > 1 && s.index > 0
@@ -69,11 +92,13 @@ internal fun buttonsOf(
     s: XferSnapshot,
     canRetry: Boolean = true,
 ): CardButtons {
-    val running = s.phase != XferPhase.FINISHED
+    val running = !s.settled
     // A file too big stays too big, so a batch of only those offers nothing.
     val retry = !running && s.sending && canRetry && s.failed.any { it.why != XferFailure.TOO_BIG }
     val open = !running && !s.sending && s.savedTop != null
-    return CardButtons(running, running && s.paused, running, retry, open)
+    // The laptop's hold is the laptop's to lift: the protocol has no word for it, so no button offers to.
+    val hold = running && (!s.paused || s.heldHere)
+    return CardButtons(hold, running && s.paused, running, retry, open)
 }
 
 /**
@@ -98,11 +123,12 @@ class XferCardView(
             setImageResource(R.drawable.ic_file)
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         }
-    private val line =
-        ui.text("", Type.VALUE, p.ink, face = Type.bold).apply {
-            maxLines = 1
-            ellipsize = TextUtils.TruncateAt.END
-        }
+
+    // No line limit and no ellipsis: onMeasure shortens the name instead, so the words after it are never cut.
+    private val line = ui.text("", Type.VALUE, p.ink, face = Type.bold)
+    private var title = ""
+    private var titleName = ""
+    private var fittedWidth = 0
     private val detail =
         // Wraps to a second line at a large font scale rather than cutting the figures.
         ui.text("", Type.MICRO, p.dim)
@@ -183,7 +209,12 @@ class XferCardView(
         line.accessibilityLiveRegion =
             if (running) View.ACCESSIBILITY_LIVE_REGION_NONE else View.ACCESSIBILITY_LIVE_REGION_POLITE
         val text = if (running && s.cancelling) ui.string(R.string.xfer_card_cancelling) else lineOf(kind, s)
-        if (line.text.toString() != text) line.text = text
+        if (title != text) {
+            title = text
+            titleName = if (kind == CardTitle.FAILED_ONE) s.failed[0].name else s.name
+            fittedWidth = 0
+            line.text = text
+        }
         val figures = if (running) detailOf(s, hold) else whyOf(kind, s)
         if (detail.text.toString() != figures) detail.text = figures
         show(detail, figures.isNotEmpty())
@@ -196,6 +227,26 @@ class XferCardView(
         pause.isEnabled = !s.cancelling
         stop.isEnabled = !s.cancelling
         if (running) fill.level = s.percent * LEVEL_PER_PERCENT
+    }
+
+    // Fitted once for each title and width, so a progress update costs nothing more.
+    override fun onMeasure(
+        widthMeasureSpec: Int,
+        heightMeasureSpec: Int,
+    ) {
+        super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+        val width = line.measuredWidth
+        if (width <= 0 || width == fittedWidth) return
+        fittedWidth = width
+        val fitted =
+            fittedTitle(title, titleName) {
+                val rows = StaticLayout.Builder.obtain(it, 0, it.length, line.paint, width)
+                rows.build().lineCount <= TITLE_LINES
+            }
+        if (line.text.toString() != fitted) {
+            line.text = fitted
+            super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+        }
     }
 
     // Why the batch's failures happened, in one line: the file is named too when the title does not.

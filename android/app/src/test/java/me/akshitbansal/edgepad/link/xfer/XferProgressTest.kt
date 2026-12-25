@@ -6,6 +6,39 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class XferProgressTest {
+    @Test
+    fun aSpeedGoesWhenNothingMovesAndComesBack() {
+        var now = 0L
+        val waiting = mutableListOf<() -> Unit>()
+        val p = XferProgress(clock = { now }, post = { it() }, later = { _, work -> waiting += work })
+        p.beginBatch(true, 1)
+        p.startFile("a", 10_000)
+        now = 300
+        p.bytes(100)
+        now = 1_300
+        p.bytes(1_100)
+        assertEquals(1_000L, p.snapshot.bytesPerSecond)
+
+        now = 4_300
+        waiting.removeAt(0)()
+        assertEquals(0L, p.snapshot.bytesPerSecond)
+
+        now = 60_000
+        p.bytes(2_000)
+        now = 61_000
+        p.bytes(3_000)
+        assertEquals(1_000L, p.snapshot.bytesPerSecond)
+    }
+
+    @Test
+    fun aNumberedCopyShowsTheNameItWasSavedUnder() {
+        val p = XferProgress(clock = { 0 }, post = { it() })
+        p.beginBatch(false, 0)
+        p.startFile("a.bin", 1)
+        p.fileDone("a (1).bin", null)
+        assertEquals("a (1).bin", p.snapshot.name)
+    }
+
     private var now = 1_000L
     private val posted = mutableListOf<() -> Unit>()
     private val heard = mutableListOf<XferSnapshot>()
@@ -19,6 +52,20 @@ class XferProgressTest {
     private fun deliver() {
         posted.forEach { it() }
         posted.clear()
+    }
+
+    @Test
+    fun aReceiveSettlesBetweenFilesAndRunsAgainWhenOneFollows() {
+        val p = progress(listening = false)
+        p.beginBatch(sending = false, total = 0)
+        p.startFile("a", 10)
+        assertFalse(p.snapshot.settled)
+        p.fileDone("a", null)
+        assertTrue(p.snapshot.settled)
+        p.startFile("b", 10)
+        assertFalse(p.snapshot.settled)
+        p.fileDone("b", XferFailure.DAMAGED)
+        assertTrue(p.snapshot.settled)
     }
 
     @Test
@@ -37,6 +84,7 @@ class XferProgressTest {
                 XferCode.SESSION_ENDED to XferFailure.LINK_LOST,
                 XferCode.PAUSED to XferFailure.NOT_SENT,
                 XferCode.RESUME to XferFailure.NOT_SENT,
+                XferCode.STOPPED to XferFailure.STOPPED,
             )
         assertEquals(XferCode.entries.size, expected.size)
         for ((code, failure) in expected) assertEquals(code.name, failure, failureOf(code))

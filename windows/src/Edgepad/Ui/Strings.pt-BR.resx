@@ -870,24 +870,6 @@ Os celulares confiáveis foram esquecidos, mas não foi possível redefinir o PI
   <data name="Menu_Transfers" xml:space="preserve">
     <value>Tran&amp;sferências</value>
   </data>
-  <data name="Xfer_PanelSending" xml:space="preserve">
-    <value>Enviando para {0}</value>
-  </data>
-  <data name="Xfer_PanelReceiving" xml:space="preserve">
-    <value>Recebendo de {0}</value>
-  </data>
-  <data name="Xfer_PanelDetail" xml:space="preserve">
-    <value>{0} · {1} de {2} · {3}/s</value>
-  </data>
-  <data name="Xfer_PanelCount" xml:space="preserve">
-    <value>{0} · {1} de {2}</value>
-  </data>
-  <data name="Xfer_PanelSpeed" xml:space="preserve">
-    <value>{0} · {1}/s</value>
-  </data>
-  <data name="Xfer_PanelHeld" xml:space="preserve">
-    <value>{0} · Pausado</value>
-  </data>
   <data name="Xfer_Pause" xml:space="preserve">
     <value>Pausar</value>
   </data>
@@ -963,6 +945,9 @@ Os celulares confiáveis foram esquecidos, mas não foi possível redefinir o PI
   <data name="Menu_ShowPhoneNotifications" xml:space="preserve">
     <value>Mostrar &amp;notificações do celular</value>
   </data>
+  <data name="Menu_ShowTransferNotifications" xml:space="preserve">
+    <value>Mostrar notificações de transferência de &amp;arquivos</value>
+  </data>
   <data name="Menu_SendLaptopNotifications" xml:space="preserve">
     <value>&amp;Enviar notificações do notebook para o celular</value>
   </data>
@@ -1004,5 +989,38 @@ Os celulares confiáveis foram esquecidos, mas não foi possível redefinir o PI
   </data>
   <data name="Xfer_FolderTooMany" xml:space="preserve">
     <value>Uma pasta pode ter no máximo {0} arquivos.</value>
+  </data>
+  <data name="Xfer_Received" xml:space="preserve">
+    <value>Recebido</value>
+  </data>
+  <data name="Xfer_Sent" xml:space="preserve">
+    <value>Enviado</value>
+  </data>
+  <data name="Xfer_Bytes" xml:space="preserve">
+    <value>{0} de {1}</value>
+  </data>
+  <data name="Xfer_BytesSpeed" xml:space="preserve">
+    <value>{0} de {1} · {2}/s</value>
+  </data>
+  <data name="Xfer_BytesPaused" xml:space="preserve">
+    <value>Pausado · {0} de {1}</value>
+  </data>
+  <data name="Xfer_Receiving" xml:space="preserve">
+    <value>Recebendo</value>
+  </data>
+  <data name="Xfer_Sending" xml:space="preserve">
+    <value>Enviando</value>
+  </data>
+  <data name="Xfer_ReceivingAt" xml:space="preserve">
+    <value>Recebendo {0} de {1}</value>
+  </data>
+  <data name="Xfer_SendingAt" xml:space="preserve">
+    <value>Enviando {0} de {1}</value>
+  </data>
+  <data name="Xfer_ReadReceiving" xml:space="preserve">
+    <value>Recebendo {0} de {1}</value>
+  </data>
+  <data name="Xfer_ReadSending" xml:space="preserve">
+    <value>Enviando {0} para {1}</value>
   </data>
 </root>

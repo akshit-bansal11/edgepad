@@ -15,6 +15,11 @@ namespace Edgepad.Transfer;
 /// kind and socket (<c>onBulkSocket</c> says when the frames go on the transfer socket), and the smaller busy
 /// budget while the phone is sending input. Called again for the same file after a cut link, it resumes.
 /// </para>
+/// <para>
+/// On the transfer socket, given <c>sendBulk</c>, chunks instead go <see cref="BatchChunks"/> to a write, encoded into one
+/// buffer, and a blocking write is the pace: nothing sleeps. While the phone is sending input it is
+/// <see cref="BusyBatchChunks"/> a tick.
+/// </para>
 /// </summary>
 internal sealed class TransferSender(
     Action<Frame> send,
@@ -27,8 +32,21 @@ internal sealed class TransferSender(
     Action<bool>? pausedChanged = null,
     Func<bool>? onBulkSocket = null,
     Func<bool>? bigFiles = null,
-    int blockBytes = BlockDigest.BlockBytes)
+    int blockBytes = BlockDigest.BlockBytes,
+    Action<ReadOnlyMemory<byte>>? sendBulk = null,
+    Func<bool>? tellsStop = null)
 {
+    // A person stopped the file going out, here or on the peer. Under the gate, cleared by the next file.
+    private bool stoppedByOwner;
+    private bool stoppedByPeer;
+
+    // Chunks to a write on the transfer socket: 63 KiB, four records.
+    private const int BatchChunks = 254;
+
+    // A tick while the phone sends input: one record, about 0.8 MB/s. A fifth of the slowest Wi-Fi measured, so pointer
+    // frames find the air free four fifths of the time and the file still moves.
+    private const int BusyBatchChunks = 63;
+
     private const int SliceMs = 50;
 
     // A hold is woken by every change to it; the slice only bounds how late a cancel or the session ending is seen.
@@ -40,12 +58,18 @@ internal sealed class TransferSender(
     private readonly Func<long> now = clock ?? (() => Environment.TickCount64);
     private readonly Func<int, bool> wait = pause ?? (ms => !ended.WaitHandle.WaitOne(ms));
 
+    // Every byte of the file running has been handed to the link.
+    private bool allSent;
+
     private bool sending;
     private byte activeId;
     private ulong? readyAt;
     private XferCode? final;
     private ulong sentTo;
     private ulong? lastProgress;
+
+    // The offset the peer named last (READY's before any PROGRESS), for the rule of Take.
+    private ulong reported;
     private ulong? rewoundTo;
     private ulong? resendAt;
     private bool endSent;
@@ -123,11 +147,17 @@ internal sealed class TransferSender(
     }
 
     /// <summary>
+    /// After a <see cref="Send"/>: every byte had gone when the link was lost, and the peer remembers a file it saved (it takes
+    /// XFER_STOP, as new as that memory). Only the peer's answer was missing: sending the file again asks for it.
+    /// </summary>
+    public bool Unanswered { get; private set; }
+
+    /// <summary>
     /// Sends <paramref name="path"/> as transfer <paramref name="id"/> (1..255). Returns <see cref="XferCode.Saved"/> when the peer
     /// has the file whole and checked; any other code is how it ended: the peer's own answer, <see cref="XferCode.Cancelled"/> when
     /// <paramref name="cancel"/> fired (the peer is told), <see cref="XferCode.TimedOut"/> or <see cref="XferCode.SessionEnded"/>.
     /// <paramref name="wireName"/> is the name the peer gets, <c>Top/sub/file</c> for a file of a folder; the file's own name when null.
-    /// A file that cannot be read, or a send that fails, throws.
+    /// A file that cannot be read throws; a write that fails is <see cref="XferCode.SessionEnded"/>.
     /// </summary>
     public XferCode Send(string path, byte id, Action<ulong>? progress = null, string? wireName = null, CancellationToken cancel = default)
     {
@@ -144,7 +174,11 @@ internal sealed class TransferSender(
                 lastProgress = null;
                 rewoundTo = null;
                 resendAt = null;
+                allSent = false;
+                Unanswered = false;
                 endSent = false;
+                stoppedByOwner = false;
+                stoppedByPeer = false;
                 ResetPause();
                 if (pausePending)
                 {
@@ -157,9 +191,23 @@ internal sealed class TransferSender(
             Notify();
             try
             {
-                return link != LinkKind.Bluetooth && bigFiles?.Invoke() == true
-                    ? RunBlocks(file, path, wireName ?? Path.GetFileName(path), id, progress, cancel)
-                    : Run(file, wireName ?? Path.GetFileName(path), id, progress, null, cancel);
+                XferCode code;
+                try
+                {
+                    code = link != LinkKind.Bluetooth && bigFiles?.Invoke() == true
+                        ? RunBlocks(file, path, wireName ?? Path.GetFileName(path), id, progress, cancel)
+                        : Run(file, wireName ?? Path.GetFileName(path), id, progress, null, cancel);
+                }
+                catch (LinkCutException)
+                {
+                    code = XferCode.SessionEnded;
+                }
+
+                Unanswered = code == XferCode.SessionEnded && allSent && tellsStop?.Invoke() == true;
+                lock (gate)
+                {
+                    return code == XferCode.Cancelled && stoppedByPeer ? XferCode.Stopped : code;
+                }
             }
             finally
             {
@@ -174,6 +222,30 @@ internal sealed class TransferSender(
         }
     }
 
+    /// <summary>The owner pressed Stop: the CANCELLED that follows says so to a peer that understands. Call before cancelling.</summary>
+    public void StopByOwner()
+    {
+        lock (gate)
+        {
+            stoppedByOwner = sending;
+        }
+    }
+
+    /// <summary>TEXT XFER_STOP from the peer. False when <paramref name="id"/> is not the file being sent.</summary>
+    public bool TakeStop(byte id)
+    {
+        lock (gate)
+        {
+            if (!sending || id != activeId)
+            {
+                return false;
+            }
+
+            stoppedByPeer = true;
+            return true;
+        }
+    }
+
     /// <summary>The peer's answer to the file being sent. False when it is not about that file, or not a status this build knows.</summary>
     public bool Take(XferStatus status)
     {
@@ -181,6 +253,9 @@ internal sealed class TransferSender(
         {
             return TakePause(status);
         }
+
+        // Asked outside the gate: it takes the session's lock.
+        var onBulk = onBulkSocket?.Invoke() == true;
 
         lock (gate)
         {
@@ -193,6 +268,7 @@ internal sealed class TransferSender(
             {
                 case XferCode.Ready:
                     readyAt = status.Offset;
+                    reported = status.Offset;
                     break;
                 case XferCode.Progress:
                     // Right after a rewind, reports still in flight from before it name the offset rewound to or less: not
@@ -209,7 +285,12 @@ internal sealed class TransferSender(
 
                     // A report below what was sent is a lost chunk when it is repeated (every later chunk draws the same
                     // offset) or comes after END; a rising one is only the receiver's pace.
-                    if (status.Offset < sentTo && (endSent || status.Offset == lastProgress))
+                    // After END on the transfer socket, reports of bytes still queued arrive too. The peer's periodic ones are
+                    // each ProgressEveryBytes or more past the one before; its answer to a short END is nearer.
+                    var behind = onBulk && status.Offset >= reported + TransferLimits.ProgressEveryBytes;
+                    var gap = status.Offset == lastProgress || (endSent && !behind);
+                    reported = status.Offset;
+                    if (status.Offset < sentTo && gap)
                     {
                         resendAt = status.Offset;
                     }
@@ -359,7 +440,7 @@ internal sealed class TransferSender(
             return XferCode.Rejected;
         }
 
-        send(new XferBegin(id, size, name));
+        Out(new XferBegin(id, size, name));
         if (Await(() => readyAt is not null, id, 0, cancel) is { } early)
         {
             return early;
@@ -368,7 +449,7 @@ internal sealed class TransferSender(
         var offset = readyAt!.Value;
         if (offset > size)
         {
-            send(new XferStatus(id, (byte)XferCode.Cancelled, 0));
+            Out(new XferStatus(id, (byte)XferCode.Cancelled, 0));
             return XferCode.Rejected;
         }
 
@@ -394,6 +475,9 @@ internal sealed class TransferSender(
             return XferCode.WriteFailed;
         }
 
+        // Only a send on the transfer socket needs these, reused for the whole file.
+        byte[]? block = null;
+        byte[]? batch = null;
         var sentInTick = 0;
         var at = offset;
         while (true)
@@ -418,6 +502,7 @@ internal sealed class TransferSender(
 
             if (at >= size)
             {
+                allSent = true;
                 var sum = digest is null ? hash.GetHashAndReset() : AwaitDigest(digest, id);
                 if (sum is null)
                 {
@@ -427,12 +512,12 @@ internal sealed class TransferSender(
                         return Await(() => true, id, at, cancel) ?? XferCode.Cancelled;
                     }
 
-                    send(new XferStatus(id, (byte)XferCode.Cancelled, at));
+                    Out(new XferStatus(id, (byte)XferCode.Cancelled, at));
                     return XferCode.WriteFailed;
                 }
 
                 SetEndSent(true);
-                send(new XferEnd(id, sum));
+                Out(new XferEnd(id, sum));
                 if (Await(() => resendAt is not null, id, size, cancel, TransferLimits.SaveAllowance(size)) is { } done)
                 {
                     return done;
@@ -442,10 +527,46 @@ internal sealed class TransferSender(
                 continue;
             }
 
+            if (sendBulk is not null && link != LinkKind.Bluetooth && onBulkSocket?.Invoke() == true)
+            {
+                var busy = now() - lastInputMs() < BlobSender.InputQuietMs;
+                block ??= new byte[BatchChunks * FrameCodec.MaxXferChunkBytes];
+                batch ??= new byte[BatchChunks * FrameCodec.MaxFrameLength];
+                var want = (int)Math.Min((ulong)((busy ? BusyBatchChunks : BatchChunks) * FrameCodec.MaxXferChunkBytes), size - at);
+                if (file.ReadAtLeast(block.AsSpan(0, want), want, throwOnEndOfStream: false) < want)
+                {
+                    Out(new XferStatus(id, (byte)XferCode.Cancelled, at));
+                    return XferCode.WriteFailed;
+                }
+
+                if (digest is null)
+                {
+                    hash.AppendData(block.AsSpan(0, want));
+                }
+
+                var length = 0;
+                for (var part = 0; part < want; part += FrameCodec.MaxXferChunkBytes)
+                {
+                    var piece = block.AsSpan(part, Math.Min(FrameCodec.MaxXferChunkBytes, want - part));
+                    length += FrameCodec.PutXferChunk(batch.AsSpan(length), id, at + (ulong)part, piece);
+                }
+
+                at += (ulong)want;
+                SetSentTo(at);
+                OutBulk(batch.AsMemory(0, length));
+                progress?.Invoke(at);
+                if (busy && at < size && !wait(BlobSender.TickMs))
+                {
+                    return XferCode.SessionEnded;
+                }
+
+                continue;
+            }
+
             var count = file.Read(buffer, 0, (int)Math.Min((ulong)buffer.Length, size - at));
             if (count == 0)
             {
-                send(new XferStatus(id, (byte)XferCode.Cancelled, at));
+                Out(new XferStatus(id, (byte)XferCode.Cancelled, at));
                 return XferCode.WriteFailed;
             }
 
@@ -455,7 +576,7 @@ internal sealed class TransferSender(
             }
 
             SetSentTo(at + (ulong)count);
-            send(new XferChunk(id, at, buffer[..count]));
+            Out(new XferChunk(id, at, buffer[..count]));
             at += (ulong)count;
             progress?.Invoke(at);
             if (++sentInTick >= Budget() && at < size)
@@ -478,7 +599,7 @@ internal sealed class TransferSender(
     {
         while (!digest.Wait(TransferLimits.KeepAlive))
         {
-            send(new XferChunk(id, ulong.MaxValue, [0]));
+            Out(new XferChunk(id, ulong.MaxValue, [0]));
         }
 
         return digest.Result;
@@ -552,7 +673,7 @@ internal sealed class TransferSender(
             // Outside the lock: a write to a slow socket must not keep the read thread from delivering statuses.
             if (tell is not null)
             {
-                send(tell);
+                Out(tell);
             }
         }
 
@@ -683,10 +804,48 @@ internal sealed class TransferSender(
 
         // Outside the lock: a write to a slow socket must not keep the read thread from delivering statuses. A
         // timeout says CANCELLED too, so the receiver does not sit on the file answering BUSY.
-        send(new XferStatus(id, (byte)XferCode.Cancelled, at));
+        bool byOwner;
+        lock (gate)
+        {
+            byOwner = stoppedByOwner && !timedOut;
+        }
+
+        if (byOwner && tellsStop?.Invoke() == true)
+        {
+            Out(new Text((byte)TextKind.XferStop, id.ToString(System.Globalization.CultureInfo.InvariantCulture)));
+        }
+
+        Out(new XferStatus(id, (byte)XferCode.Cancelled, at));
         return timedOut ? XferCode.TimedOut : XferCode.Cancelled;
     }
 
+    // A write that fails is the link gone, never a file that cannot be read.
+    private void Out(Frame frame)
+    {
+        try
+        {
+            send(frame);
+        }
+        catch (Exception e) when (e is IOException or ObjectDisposedException)
+        {
+            throw new LinkCutException(e);
+        }
+    }
+
+    private void OutBulk(ReadOnlyMemory<byte> frames)
+    {
+        try
+        {
+            sendBulk!(frames);
+        }
+        catch (Exception e) when (e is IOException or ObjectDisposedException)
+        {
+            throw new LinkCutException(e);
+        }
+    }
+
+    private sealed class LinkCutException(Exception cause) : Exception(cause.Message, cause);
+
     private int Budget() =>
-        BlobSender.ChunksPerTick(link, onBulkSocket?.Invoke() == true, now() - lastInputMs() < BlobSender.InputQuietMs);
+        BlobSender.ChunksPerTick(link, now() - lastInputMs() < BlobSender.InputQuietMs);
 }

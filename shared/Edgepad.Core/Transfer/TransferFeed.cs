@@ -4,7 +4,7 @@ namespace Edgepad.Transfer;
 internal enum TransferPhase { Idle, Running, Finished }
 
 /// <summary>Why one file of a batch did not arrive. Pure: each platform maps it to its own words.</summary>
-internal enum TransferFailure { Refused, Damaged, WriteFailed, Busy, TimedOut, LinkLost, Unreadable, Cancelled, NotSent }
+internal enum TransferFailure { Refused, Damaged, WriteFailed, Busy, TimedOut, LinkLost, Unreadable, Cancelled, NotSent, Stopped, NoPhone }
 
 /// <summary>Maps the protocol's per-file result codes to <see cref="TransferFailure"/>. Pure.</summary>
 internal static class TransferOutcome
@@ -19,6 +19,7 @@ internal static class TransferOutcome
         XferCode.Busy => TransferFailure.Busy,
         XferCode.TimedOut => TransferFailure.TimedOut,
         XferCode.Cancelled => TransferFailure.Cancelled,
+        XferCode.Stopped => TransferFailure.Stopped,
         // SessionEnded, and Ready/Progress, which are never a final answer: treat the link as gone.
         _ => TransferFailure.LinkLost,
     };
@@ -58,7 +59,8 @@ internal sealed record TransferView(
     ulong BatchSize = 0,
     ulong BatchDone = 0,
     string Folder = "",
-    int Floor = 0)
+    int Floor = 0,
+    bool HeldHere = false)
 {
     /// <summary>Whether this is shown as one batch of several files, under one title and one bar.</summary>
     public bool Several => Total > 1 || Folder.Length > 0;
@@ -67,6 +69,29 @@ internal sealed record TransferView(
     public int Percent => Math.Max(Floor, BatchProgress.Percent(BatchSize, BatchDone, Sent, Size, Index, Total));
 
     public static readonly TransferView Idle = new(TransferPhase.Idle, false, 0, 0, "", 0, 0, 0, 0, [], 0, false);
+}
+
+/// <summary>Whether a laptop shows its transfer card for a view. Pure.</summary>
+internal static class TransferNotice
+{
+    /// <summary>
+    /// <paramref name="on"/> is the owner's "Show file transfer notifications" switch, which hides progress and success but never
+    /// a failure, nor a success that left files out. A batch a person stopped, <paramref name="stoppedHere"/> by this laptop's own
+    /// button or <see cref="TransferFailure.Stopped"/> on the phone, is not a failure. A phone too old to say so sends only the
+    /// wire's CANCELLED, which also ends a timeout or a read error, and stays one.
+    /// </summary>
+    public static bool Shows(TransferView view, bool on, bool stoppedHere) => view.Phase switch
+    {
+        TransferPhase.Running => on,
+        TransferPhase.Finished when view.Failed.Count == 0 => on || view.Skipped > 0,
+        TransferPhase.Finished => !Deliberate(view, stoppedHere),
+        _ => false,
+    };
+
+    private static bool Deliberate(TransferView view, bool stoppedHere) =>
+        (stoppedHere || view.Failed.Any(f => f.Why == TransferFailure.Stopped))
+        && view.Failed.All(f => f.Why is TransferFailure.Stopped or TransferFailure.NotSent
+            || (stoppedHere && f.Why == TransferFailure.Cancelled));
 }
 
 /// <summary>The arithmetic of one bar over a whole batch. Pure. The totals may be a peer's promise, so the answer is clamped.</summary>
@@ -147,6 +172,9 @@ internal sealed class TransferFeed(Func<long>? clock = null)
 {
     public const int ThrottleMs = 250;
 
+    /// <summary>With no byte moved for this long the speed is no longer true, and goes until bytes move again.</summary>
+    public const int StallMs = 3000;
+
     private readonly Lock gate = new();
     private readonly Func<long> now = clock ?? (() => Environment.TickCount64);
     private readonly SpeedMeter meter = new(clock);
@@ -163,12 +191,15 @@ internal sealed class TransferFeed(Func<long>? clock = null)
     private int skipped;
     private bool cancelling;
     private bool paused;
+    private bool heldHere;
     private ulong batchSize;
     private ulong batchDone;
     private string folder = "";
     private int floor;
     private bool counted;
     private long? raisedAt;
+    private long movedAt;
+    private bool watching;
 
     public event Action<TransferView>? Changed;
 
@@ -261,6 +292,7 @@ internal sealed class TransferFeed(Func<long>? clock = null)
         this.name = name;
         this.size = size;
         sent = 0;
+        movedAt = now();
         meter.Reset();
         meter.Add(0);
         return true;
@@ -272,9 +304,25 @@ internal sealed class TransferFeed(Func<long>? clock = null)
         TransferView? view = null;
         lock (gate)
         {
+            var at = now();
+            if (sent != this.sent)
+            {
+                // After a stall the meter starts over: the silence is no part of the speed.
+                if (at - movedAt >= StallMs)
+                {
+                    meter.Reset();
+                }
+
+                movedAt = at;
+                if (!watching)
+                {
+                    watching = true;
+                    Watch(StallMs);
+                }
+            }
+
             this.sent = sent;
             meter.Add(sent);
-            var at = now();
             if (raisedAt is not { } then || at - then >= ThrottleMs)
             {
                 raisedAt = at;
@@ -287,6 +335,54 @@ internal sealed class TransferFeed(Func<long>? clock = null)
             Changed?.Invoke(view);
         }
     }
+
+    /// <summary>
+    /// Takes the speed off a batch whose bytes stopped moving. Cards redraw only when told, so this runs on a timer of
+    /// its own while bytes move. It changes what is shown, never when a transfer is given up.
+    /// </summary>
+    internal void Stall()
+    {
+        TransferView? view = null;
+        lock (gate)
+        {
+            var idle = now() - movedAt;
+            if (phase == TransferPhase.Running && idle < StallMs)
+            {
+                Watch((int)(StallMs - idle));
+                return;
+            }
+
+            watching = false;
+            if (phase == TransferPhase.Running && meter.BytesPerSecond > 0)
+            {
+                meter.Reset();
+                view = Snapshot();
+            }
+        }
+
+        if (view is not null)
+        {
+            Changed?.Invoke(view);
+        }
+    }
+
+    private void Watch(int ms) => _ = Task.Delay(ms).ContinueWith(_ => Stall(), TaskScheduler.Default);
+
+    /// <summary>Try again was pressed with no phone to send to: the card says that, and keeps the button.</summary>
+    public void RetryRefused() => Change(() =>
+    {
+        if (phase != TransferPhase.Finished || !sending || failed.Count == 0)
+        {
+            return false;
+        }
+
+        for (var i = 0; i < failed.Count; i++)
+        {
+            failed[i] = failed[i] with { Why = TransferFailure.NoPhone };
+        }
+
+        return true;
+    });
 
     /// <summary>The file named ended: arrived when <paramref name="failure"/> is null.</summary>
     public void FileDone(string name, TransferFailure? failure) => Change(() =>
@@ -323,6 +419,21 @@ internal sealed class TransferFeed(Func<long>? clock = null)
         }
 
         paused = value;
+        return true;
+    });
+
+    /// <summary>
+    /// Whether this laptop's own hold is among what pauses the batch. Only then does a Resume here do anything: the protocol
+    /// has no word that lifts the peer's hold.
+    /// </summary>
+    public void SetHeldHere(bool value) => Change(() =>
+    {
+        if (heldHere == value)
+        {
+            return false;
+        }
+
+        heldHere = value;
         return true;
     });
 
@@ -390,6 +501,7 @@ internal sealed class TransferFeed(Func<long>? clock = null)
         skipped = 0;
         cancelling = false;
         paused = false;
+        heldHere = false;
         batchSize = 0;
         batchDone = 0;
         folder = "";
@@ -410,7 +522,7 @@ internal sealed class TransferFeed(Func<long>? clock = null)
 
         var view = new TransferView(
             phase, sending, index, total, name, sent, size, meter.BytesPerSecond, done, failed.ToArray(), skipped, cancelling, paused,
-            batchSize, batchDone, folder, floor);
+            batchSize, batchDone, folder, floor, heldHere);
         floor = view.Percent;
         return view;
     }

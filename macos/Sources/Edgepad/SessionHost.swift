@@ -107,6 +107,9 @@ final class SessionHost {
 
     /// Each session's file sender and receiver, for the panel's buttons.
     private var fileTransfers: [ObjectIdentifier: (sender: TransferSender, receiver: TransferReceiver)] = [:]
+    private lazy var again = SendAgain(
+        next: { [weak self] address, old in self?.successor(address, of: old) },
+        later: { delay, work in DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: work) })
 
     private func transferTick(
         _ address: String, sending: Bool, _ name: String, _ done: UInt64, _ size: UInt64, _ active: Bool
@@ -129,6 +132,9 @@ final class SessionHost {
 
     /// Stops the file in flight, and the ones waiting behind it when this Mac is sending.
     func stopTransfer(sending: Bool) {
+        if sending {
+            again.cancel()
+        }
         guard let current, let pair = fileTransfers[ObjectIdentifier(current)] else { return }
         _ = sending ? pair.sender.cancel() : pair.receiver.cancel()
     }
@@ -326,11 +332,16 @@ final class SessionHost {
             mark: MacTransfers.markDownloaded,
             bigFiles: { [weak dispatcher] in dispatcher?.bigFilesOn ?? false },
             bluetooth: link == "Bluetooth",
-            folders: { [weak dispatcher] in dispatcher?.foldersOn ?? false })
+            folders: { [weak dispatcher] in dispatcher?.foldersOn ?? false },
+            peer: address, unconfirmed: .shared)
         let fileSender = TransferSender(
             link: link == "Bluetooth" ? .bluetooth : .network,
             lastInput: { [weak dispatcher] in dispatcher?.lastInput ?? 0 },
             bigFiles: { [weak dispatcher] in dispatcher?.bigFilesOn ?? false })
+        fileReceiver.tellsStop = { [weak dispatcher] in
+            dispatcher?.phoneFeatures.contains(Feature.xferStop.rawValue) ?? false
+        }
+        fileSender.tellsStop = fileReceiver.tellsStop
         // The panel hears both directions; a session that is not the phone in use stays silent.
         fileReceiver.changed = { [weak self] name, done, size, active in
             self?.transferTick(address, sending: false, name, done, size, active)
@@ -426,7 +437,22 @@ final class SessionHost {
             finished(.sessionEnded)
             return
         }
-        current.sendFile(path, finished: finished)
+        current.sendFile(path, finished: sentAgain(path, name: nil, on: current, finished))
+    }
+
+    /// `finished`, but a file whose answer the lost link took along is asked for again on the phone's next one.
+    private func sentAgain(
+        _ path: String, name: String?, on session: Session, _ finished: @escaping (XferCode) -> Void
+    ) -> (XferCode) -> Void {
+        guard let sender = fileTransfers[ObjectIdentifier(session)]?.sender else { return finished }
+        return again.finished(path: path, name: name, address: session.address, sender: sender, finished)
+    }
+
+    private func successor(_ address: String, of old: TransferSender) -> TransferSender? {
+        guard let current, current.address == address, let sender = fileTransfers[ObjectIdentifier(current)]?.sender,
+            sender !== old, sender.tellsStop()
+        else { return nil }
+        return sender
     }
 
     /// Whether the phone in use named FEATURE folders too.
@@ -440,7 +466,10 @@ final class SessionHost {
             }
             return
         }
-        current.sendFolder(plan, finished: finished)
+        let each = plan.items.enumerated().map { index, item in
+            sentAgain(item.path, name: item.wireName, on: current) { finished(index, $0) }
+        }
+        current.sendFolder(plan) { index, code in each[index](code) }
     }
 
     /// Ends the phone in use and every connection still in its handshake, and stops polling. On quit.

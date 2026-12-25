@@ -22,6 +22,17 @@ public enum XferCode: UInt8 {
     case timedOut = 0xF0
     /// Local only: the session ended under the transfer.
     case sessionEnded = 0xF1
+    /// Local only: the peer said a person stopped the transfer (TEXT XFER_STOP) and then cancelled it.
+    case stopped = 0xF2
+}
+
+/// The payload of TEXT XFER_STOP: a transfer id, 1 to 255, in ASCII digits and nothing else.
+public enum XferStop {
+    public static func parse(_ value: String) -> UInt8? {
+        guard !value.isEmpty, value.utf8.allSatisfy({ (48...57).contains($0) }), let id = UInt8(value), id > 0
+        else { return nil }
+        return id
+    }
 }
 
 /// The numbers both ends of a transfer hold to. D-XFER in the 5.0.0 plan.

@@ -272,6 +272,7 @@ public sealed class HandshakeTests : IDisposable
     [InlineData(true, (byte)0x59)]
     [InlineData(true, (byte)0x5A)]
     [InlineData(true, (byte)0x32)]
+    [InlineData(true, (byte)0x3D)]
     [InlineData(false, (byte)0x00)]
     [InlineData(false, (byte)0x05)]
     [InlineData(false, (byte)0x01)]
@@ -280,6 +281,7 @@ public sealed class HandshakeTests : IDisposable
         Frame frame = kind switch
         {
             0x32 => new Text((byte)TextKind.XferFolder, "1/1/a"),
+            0x3D => new Text((byte)TextKind.XferStop, "1"),
             0x57 => new XferBegin(1, 10, "a"),
             0x58 => new XferChunk(1, 0, new byte[1]),
             0x59 => new XferEnd(1, new byte[32]),

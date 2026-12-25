@@ -7,6 +7,8 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.graphics.drawable.Icon
+import android.os.Handler
+import android.os.Looper
 import android.text.format.Formatter
 import me.akshitbansal.edgepad.Notifications
 import me.akshitbansal.edgepad.R
@@ -70,6 +72,9 @@ class XferNotification(
     private val context: Context = context.applicationContext
     private var gate = PercentGate()
     private var gateIndex = 0
+    private val pace = PaceGate()
+    private val main = Handler(Looper.getMainLooper())
+    private var pending: Runnable? = null
     private var paused = false
     private var lastTitle: String? = null
     private var lastText: String? = null
@@ -115,6 +120,8 @@ class XferNotification(
             }
         lastDone = several?.figures?.first ?: done
         lastTotal = several?.figures?.second ?: total
+        // Held back, the values above still reach the next post, a Pause's included; the end posts on its own.
+        if (!pace.pass()) return
         post(title, ongoing = true, percent = lastPercent)
     }
 
@@ -122,6 +129,13 @@ class XferNotification(
     fun held(held: Boolean) {
         if (held == paused) return
         paused = held
+        val title = lastTitle ?: return
+        post(title, ongoing = true, percent = lastPercent)
+    }
+
+    /** Rebuilds a held notification: which buttons it may offer has changed. */
+    fun repost() {
+        if (!paused) return
         val title = lastTitle ?: return
         post(title, ongoing = true, percent = lastPercent)
     }
@@ -140,10 +154,29 @@ class XferNotification(
         post(title, ongoing = false)
     }
 
+    /** Takes the notification down: a person stopped the transfer, so there is nothing to say. */
+    fun clear() {
+        paused = false
+        synchronized(this) {
+            dropPending()
+            pace.open()
+        }
+        context.getSystemService(NotificationManager::class.java)?.cancel(TAG, NOTICE_ID)
+    }
+
     /** Says [failed] files of an older batch did not go, beside the newer batch's notification and not over it. */
     fun missed(failed: Int) {
         val title = context.resources.getQuantityString(R.plurals.xfer_card_not_sent, failed, failed)
         post(title, ongoing = false, tag = MISSED_TAG)
+    }
+
+    /** Says how many files of this batch arrived, with its [openTop] folder to open. */
+    fun gotBatch(
+        count: Int,
+        openTop: String,
+    ) {
+        val title = context.resources.getQuantityString(R.plurals.xfer_card_received, count, count)
+        post(title, ongoing = false, openTop = openTop)
     }
 
     /** Says how many files arrived beside another laptop's batch, in one notification updated in place. */
@@ -209,7 +242,7 @@ class XferNotification(
                 val size = Formatter.formatFileSize(context, lastTotal)
                 builder.setContentText(context.getString(R.string.xfer_detail_paused, sent, size))
             }
-            pause?.let {
+            pause?.takeIf { !paused || Transfers.progress.snapshot.heldHere }?.let {
                 val icon = Icon.createWithResource(context, if (paused) R.drawable.ic_play else R.drawable.ic_pause)
                 val label = context.getString(if (paused) R.string.xfer_resume else R.string.xfer_pause)
                 builder.addAction(Notification.Action.Builder(icon, label, it).build())
@@ -220,7 +253,43 @@ class XferNotification(
                 builder.addAction(Notification.Action.Builder(icon, label, it).build())
             }
         }
-        notifications.notify(tag, NOTICE_ID, builder.build())
+        send(notifications, tag, builder.build(), ongoing)
+    }
+
+    // The batch's own notification shows the newest state only: an outcome that is too early waits, and whatever comes
+    // after it takes its place. Progress is paced by its caller, and a Pause or Resume goes at once.
+    @Synchronized
+    private fun send(
+        notifications: NotificationManager,
+        tag: String,
+        notification: Notification,
+        ongoing: Boolean,
+    ) {
+        if (tag != TAG) {
+            notifications.notify(tag, NOTICE_ID, notification)
+            return
+        }
+        dropPending()
+        val wait = if (ongoing) 0L else pace.wait()
+        if (wait == 0L) {
+            notifications.notify(tag, NOTICE_ID, notification)
+            return
+        }
+        val later =
+            Runnable {
+                synchronized(this) {
+                    pending = null
+                    pace.mark()
+                    notifications.notify(tag, NOTICE_ID, notification)
+                }
+            }
+        pending = later
+        main.postDelayed(later, wait)
+    }
+
+    private fun dropPending() {
+        pending?.let(main::removeCallbacks)
+        pending = null
     }
 
     private companion object {

@@ -107,6 +107,18 @@ final class TransferPanelModelTests: XCTestCase {
             TransferPanelModel.share(batchBytes: 10, batchDone: 50, done: 0, size: 0, number: 1, count: 1), 1)
     }
 
+    func testSpeedGoesWhenNothingMovesAndComesBack() {
+        var model = TransferPanelModel()
+        model.update(sending: true, name: "a", done: 0, size: 10_000, active: true, now: 0)
+        model.update(sending: true, name: "a", done: 1000, size: 10_000, active: true, now: 1)
+        XCTAssertFalse(model.stalled(now: 3.9))
+        XCTAssertTrue(model.stalled(now: 4))
+        XCTAssertEqual(model.bytesPerSecond, 0)
+        model.update(sending: true, name: "a", done: 2000, size: 10_000, active: true, now: 60)
+        model.update(sending: true, name: "a", done: 3000, size: 10_000, active: true, now: 61)
+        XCTAssertEqual(model.bytesPerSecond, 1000, accuracy: 0.001)
+    }
+
     func testSpeedNeedsAWindowThenSmooths() {
         var model = TransferPanelModel()
         model.update(sending: true, name: "a", done: 0, size: 10_000, active: true, now: 0)
@@ -148,5 +160,52 @@ final class TransferFailureTests: XCTestCase {
         XCTAssertNil(TransferFailure.receive(.saved))
         XCTAssertNil(TransferFailure.receive(.progress))
         XCTAssertNil(TransferFailure.receive(.ready))
+    }
+
+    func testTheCardHidesProgressAndSuccessWithTheSwitchOffButNeverAFailure() {
+        for on in [true, false] {
+            // Running and success are alike: no failure.
+            XCTAssertEqual(TransferNotifySetting.shows(failed: false, stoppedHere: false, on: on), on)
+            XCTAssertTrue(TransferNotifySetting.shows(failed: true, stoppedHere: false, on: on))
+            XCTAssertFalse(TransferNotifySetting.shows(failed: true, stoppedHere: true, on: on))
+        }
+    }
+}
+
+final class BatchFailureTests: XCTestCase {
+    func testTheFirstFailureStaysUntilTheCardHasSaidIt() {
+        var failure = BatchFailure()
+        failure.note("Not sent: it arrived damaged", name: "b")
+        failure.fileStarted()
+        failure.note("Not sent: it was cancelled", name: "d")
+        XCTAssertEqual(failure.name, "b")
+        failure.shown()
+        failure.fileStarted()
+        XCTAssertNil(failure.line)
+    }
+}
+
+final class StopPressTests: XCTestCase {
+    func testANewFileOfThatDirectionForgetsThePress() {
+        for sending in [true, false] {
+            var press = StopPress()
+            press.pressed(sending: sending)
+            press.fileStarted(sending: !sending)
+            XCTAssertTrue(press.matches(sending: sending))
+            press.fileStarted(sending: sending)
+            XCTAssertFalse(press.matches(sending: sending))
+        }
+    }
+}
+
+final class HeldHereTests: XCTestCase {
+    func testThisMacsHoldIsForgottenWithItsFile() {
+        var model = TransferPanelModel()
+        model.update(sending: true, name: "a", done: 0, size: 10, active: true, now: 0)
+        model.setHeldHere(true)
+        model.setHeld(true, now: 1)
+        XCTAssertTrue(model.heldHere)
+        model.update(sending: true, name: "a", done: 5, size: 10, active: false, now: 2)
+        XCTAssertFalse(model.heldHere)
     }
 }

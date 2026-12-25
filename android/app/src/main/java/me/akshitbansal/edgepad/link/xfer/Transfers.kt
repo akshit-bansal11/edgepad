@@ -9,6 +9,7 @@ import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import android.provider.OpenableColumns
+import android.util.Log
 import me.akshitbansal.edgepad.link.Laptop
 import me.akshitbansal.edgepad.link.LinkHooks
 import me.akshitbansal.edgepad.link.ManagedLink
@@ -16,13 +17,17 @@ import me.akshitbansal.edgepad.link.PhoneFeatures
 import me.akshitbansal.edgepad.link.Target
 import me.akshitbansal.edgepad.link.Transport
 import me.akshitbansal.edgepad.link.net.LinkKeys
+import me.akshitbansal.edgepad.protocol.DeviceOs
 import me.akshitbansal.edgepad.protocol.Feature
 import me.akshitbansal.edgepad.protocol.Frame
 import me.akshitbansal.edgepad.protocol.TextKind
 import java.io.IOException
+import java.net.InetAddress
 import java.util.IdentityHashMap
 import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.locks.ReentrantLock
 import kotlin.concurrent.thread
+import kotlin.concurrent.withLock
 
 /**
  * The file transfers of every connected link, process-wide so a transfer outlives the activity that began it. One
@@ -39,7 +44,8 @@ object Transfers {
     private val folderPlaces = HashMap<String, FolderPlaces>()
 
     /** The one batch running, in either direction, for the card. */
-    val progress = XferProgress(post = { work -> main.post(work) })
+    val progress =
+        XferProgress(post = { work -> main.post(work) }, later = { ms, work -> main.postDelayed(work, ms) })
 
     // A receiving batch: the laptop never says how many files come, so it ends a while after the last one.
     private val receiveLock = Any()
@@ -61,6 +67,11 @@ object Transfers {
     @Volatile private var lastBatch: XferBatcher<SendItem>? = null
 
     @Volatile private var lastIdentity = ""
+
+    // The links as [attach] last left them, for a sending thread; and the one whose batch waits for its next link.
+    @Volatile private var linksNow = emptyList<Link>()
+
+    @Volatile private var waiting: XferBatcher<SendItem>? = null
     private val endReceive = Runnable { closeReceive(null, XferFailure.TIMED_OUT) }
 
     /** Brings the links in line with the laptops: a link that is gone is let go, a new connected one is taken. */
@@ -76,6 +87,7 @@ object Transfers {
             if (live.none { it.link === held.key }) {
                 held.value.end()
                 held.key.xfer = null
+                held.key.heard = null
                 iterator.remove()
             }
         }
@@ -94,10 +106,13 @@ object Transfers {
                     laptopFolders = { PhoneFeatures.on(Feature.FOLDERS, state.features) },
                     places = folderPlaces.getOrPut(laptop.address) { FolderPlaces() },
                     identity = provenIdentity(laptop),
+                    laptopWindows = { state.os == DeviceOs.WINDOWS },
                 )
             managed.xfer = made::take
+            managed.heard = made::heard
             links[managed] = made
         }
+        linksNow = links.values.toList()
         // A card with failures on it may gain or lose Try again as its laptop comes and goes.
         if (lastBatch != null) progress.republish()
     }
@@ -112,6 +127,7 @@ object Transfers {
     /** The Cancel of the notification: stops whatever is moving, in either direction. */
     fun cancel() {
         for (link in links.values.toList()) link.cancel()
+        waiting?.cancel()
     }
 
     /** Whether either end holds the transfer on the card now. */
@@ -121,10 +137,22 @@ object Transfers {
      * Holds whatever is moving, in either direction, after the chunk in flight; the receiving side keeps its part.
      * Asked between the files of a batch it holds the next one. True when a link took it. Main thread, like [cancel].
      */
-    fun pause(): Boolean = links.values.toList().fold(false) { taken, link -> link.pause() || taken }
+    fun pause(): Boolean {
+        // Said first: the hold rebuilds the notification, which reads it.
+        progress.setHeldHere(true)
+        val taken = links.values.toList().fold(false) { taken, link -> link.pause() || taken }
+        if (!taken) progress.setHeldHere(false)
+        return taken
+    }
 
     /** Lets go of this end's hold on whatever is held. True when a link had one to let go. Main thread. */
-    fun resume(): Boolean = links.values.toList().fold(false) { taken, link -> link.resume() || taken }
+    fun resume(): Boolean {
+        progress.setHeldHere(false)
+        val done = links.values.toList().fold(false) { taken, link -> link.resume() || taken }
+        // Still held by the laptop: the notification drops its button.
+        links.values.forEach { it.repost() }
+        return done
+    }
 
     /** Whether [retryLast] has a laptop to send to and something it can send there. Main thread. */
     fun canRetry(): Boolean = retryTarget() != null
@@ -168,10 +196,20 @@ object Transfers {
         context.contentResolver.query(uri, columns, null, null, null)?.use { cursor ->
             if (!cursor.moveToFirst()) return null
             val name = cursor.getString(0) ?: uri.lastPathSegment ?: return null
-            return if (cursor.isNull(1)) null else name to cursor.getLong(1)
+            val size = if (cursor.columnCount < 2 || cursor.isNull(1)) openedSize(context, uri) else cursor.getLong(1)
+            return size?.let { name to it }
         }
         return null
     }
+
+    // Some mail and cloud apps list no size; a real file behind the Uri still has one. A pipe says -1.
+    private fun openedSize(
+        context: Context,
+        uri: Uri,
+    ): Long? =
+        runCatching { context.contentResolver.openFileDescriptor(uri, "r")?.use { it.statSize } }
+            .getOrNull()
+            ?.takeIf { it >= 0 }
 
     private fun notice(app: Context): XferNotification {
         val cancel =
@@ -266,8 +304,9 @@ object Transfers {
         name: String,
         top: String,
     ) {
-        // An empty file has no chunk, so it starts here, or it would count the file before it twice.
-        if (synchronized(receiveLock) { name != receiveName }) receiving(link, name, 0, 0)
+        // An empty file has no chunk, so it starts here, or it would count the file before it twice. Only with none
+        // open: an arrival's name can differ from the one it came under (a numbered copy).
+        if (synchronized(receiveLock) { receiveName == null }) receiving(link, name, 0, 0)
         synchronized(receiveLock) {
             if (receiveOwner.heldByAnother(link)) return
             // With no card there is no batch to hold on to.
@@ -351,7 +390,30 @@ object Transfers {
         private val places: FolderPlaces,
         // What the link proved about the laptop; see [provenIdentity]. Never anything the laptop says about itself.
         internal val identity: String,
+        private val laptopWindows: () -> Boolean,
     ) {
+        // The direct link is not in this version: nothing here joins the laptop's group, so no route is built and every file
+        // goes the router's way.
+        private val direct: DirectRoute? = null
+
+        // Not under a batch that began while this waited, or while an older one was finishing.
+        private val releaseDirect = Runnable { releaseIfIdle() }
+
+        // Whether the second socket now set goes over the direct link.
+        @Volatile private var bulkDirect = false
+
+        // Whether the file going out moved onto the direct link part way. The sending thread's.
+        private var movedDirect = false
+
+        // A direct link that vanished leaves a write blocked for minutes: closing the socket ends it.
+        private val watchDirect =
+            object : Runnable {
+                override fun run() {
+                    val socket = bulkSocket?.takeIf { bulkDirect && it.isOpen } ?: return
+                    if (socket.stalled(STALL_MS)) socket.close() else idle.postDelayed(this, WATCH_MS)
+                }
+            }
+
         @Volatile private var bulk: ((Frame) -> Unit)? = null
 
         // Pushes out what the second socket has gathered; nothing while there is no second socket.
@@ -359,8 +421,13 @@ object Transfers {
 
         @Volatile private var bulkSocket: BulkSocket? = null
 
-        // Whether the second socket is up and carrying the chunks, which earns them the bulk budget.
+        // Where the open second socket goes: the router address or the direct link's.
+        @Volatile private var bulkHost: InetAddress? = null
+
+        // Whether the second socket is up and carrying the chunks, which lifts the fixed pace.
         @Volatile private var bulkOpen: () -> Boolean = { false }
+
+        @Volatile private var writeBulk: (ByteArray, Int) -> Unit = { _, _ -> }
 
         private val bluetooth = transport == Transport.BLUETOOTH
 
@@ -385,9 +452,35 @@ object Transfers {
                 label = { item -> labelOf(item.uri) },
                 folderOf = { item -> item.announce?.let { FolderAnnouncement.parse(it.text)?.name } },
                 sendOne = ::sendOne,
-                began = { sendBegan(this) },
+                began = {
+                    idle.removeCallbacks(releaseDirect)
+                    sendBegan(this)
+                },
                 finished = ::finished,
                 cap = { XferLimits.capFor(bigFiles(), bluetooth) },
+            )
+
+        // Lock order: bulkLock only orders opening and closing the second socket, and BulkSocket's own lock only orders
+        // writes to it; neither is ever taken under the other, and under bulkLock the receiver may be asked whether a file
+        // is arriving, never the other way round. The sending thread holds bulkLock while it connects, so
+        // the reading thread only tries it and the main thread never takes it: they close the socket without it.
+        private val bulkLock = ReentrantLock()
+
+        // When the laptop last said something of a file it is sending.
+        @Volatile private var laptopSaidAt = 0L
+
+        // The laptop sends files on this socket, so the phone does not close it: the laptop does, after 30 s of
+        // silence.
+        @Volatile private var laptopSends = false
+
+        // Set when opening for a file arriving was slow to fail, so a batch of files does not pay that each time.
+        private var noBulkUntil = 0L
+
+        private val route =
+            ReceiveRoute(
+                control = link::send,
+                second = { bulk?.takeIf { bulkOpen() } },
+                open = ::openForReceive,
             )
 
         private val sender =
@@ -403,8 +496,49 @@ object Transfers {
                 },
                 flush = { flushBulk() },
                 onBulkSocket = { bulkOpen() },
+                writeBulk = { frames, length -> writeBulk(frames, length) },
                 bigFiles = bigFiles,
+                onDirect = { bulkDirect },
+                leaveDirect = ::leaveDirect,
+                // Not while the laptop sends on the socket there now: it would lose what is in flight.
+                directReady = { !bulkDirect && direct?.host != null && !laptopSending() },
+                moveDirect = ::moveDirect,
+                tellsStop = { link.takesStop },
             )
+
+        private fun releaseIfIdle() {
+            batcher.ifIdle {
+                if (laptopOnDirect()) {
+                    idle.postDelayed(releaseDirect, DIRECT_IDLE_MS)
+                } else {
+                    // Closed, not cleared: the next transfer finds it shut and opens one on the router.
+                    if (bulkDirect) bulkSocket?.close()
+                    direct?.close()
+                }
+            }
+        }
+
+        // False when it stays on the direct link: a slow one is not left while the laptop sends on it.
+        private fun leaveDirect(slow: Boolean): Boolean {
+            if (slow && laptopOnDirect()) return false
+            val why = if (slow) "slower than 3 MB/s" else "its socket broke"
+            Log.i(TAG_DIRECT, "Direct link: fell back to the router, $why")
+            if (slow) direct?.ban() else direct?.fail()
+            bulkLock.withLock {
+                closeBulk(bulkSocket)
+                if (!batcher.cancelled()) openBulk(via = null)
+            }
+            return true
+        }
+
+        // The laptop holds all of the file sent so far: its socket goes to the direct link, or back to the router's.
+        private fun moveDirect() {
+            val via = direct?.host?.let { InetAddress.getByName(it) } ?: return
+            bulkLock.withLock<Unit> { if (!batcher.cancelled() && !laptopSending()) openBulk(via) }
+            if (!bulkDirect) return
+            movedDirect = true
+            Log.i(TAG_DIRECT, "Direct link: the file moved onto it")
+        }
 
         // Built on the first XFER frame: its start purges old parts, which is file work the main thread must not do.
         // The top folder of the file saved last, for "Open folder"; set just before `arrived`, on the same thread.
@@ -414,13 +548,21 @@ object Transfers {
             lazy {
                 XferReceiver(
                     store = AndroidXferStore(app, identity),
-                    reply = { link.send(it) },
+                    reply = route::reply,
                     savedIn = { top -> lastTop = top },
                     savingStarted = { receiveSaving(this) },
+                    peer = identity,
+                    unconfirmed = UnconfirmedSaves.shared,
                     arrived = { name ->
                         if (!otherReceives(this)) {
-                            notice.finish(name, true, lastTop)
                             received(this, name, lastTop)
+                            // A group says how many, as the card does, not the last name.
+                            val batch = progress.snapshot.takeIf { !it.sending }
+                            if (batch != null && batch.done > 1) {
+                                notice.gotBatch(batch.done, lastTop)
+                            } else {
+                                notice.finish(name, true, lastTop)
+                            }
                         } else {
                             // Another laptop's receive keeps the card: this one is counted beside it.
                             notice.gotBeside(besideCount())
@@ -434,12 +576,15 @@ object Transfers {
                         }
                     },
                     failed = { name, code ->
+                        val stopped = code == XferCode.STOPPED
                         // Another laptop's receive keeps the card and the notification: this is said beside them.
                         if (otherReceives(this)) {
-                            notice.missed(1)
+                            if (!stopped) notice.missed(1)
                         } else {
-                            notice.finish(name, false)
+                            if (!stopped) notice.finish(name, false)
                             closeReceive(this, failureOf(code) ?: XferFailure.NOT_SENT)
+                            // A send going out keeps its own notification.
+                            if (stopped && !batcher.busy) notice.clear()
                         }
                     },
                     after = { delayMs, work ->
@@ -458,18 +603,85 @@ object Transfers {
                     folders = laptopFolders,
                     places = places,
                     folderAnnounced = { expectReceive(this, it) },
+                    tellStop = { id ->
+                        if (link.takesStop) route.reply(TextKind.XFER_STOP.frame(id.toString()))
+                    },
                 )
             }
         private val receiver by receiverOnce
 
         internal val connected: Boolean get() = link.connected
 
+        private val takesStop: Boolean get() = link.takesStop
+
+        /** Any frame from the laptop, on the link's reading thread. A receiver not built yet has saved nothing. */
+        internal fun heard() {
+            if (receiverOnce.isInitialized()) receiver.heard()
+        }
+
         /** Whether `folders` is in force with the laptop, so a folder may be sent. */
         val foldersOn: Boolean get() = laptopFolders()
 
         /** Takes an XFER frame on the link's reading thread: the laptop's answer to a file sent, else a file arriving. */
         internal fun take(frame: Frame) {
+            if (frame is Frame.Text && frame.kind == TextKind.DIRECT_OFFER.id) {
+                direct?.offered(frame.text)
+                return
+            }
+            route.beforeBegin(frame)
+            deliver(frame)
+        }
+
+        // A frame from either socket.
+        private fun deliver(frame: Frame) {
+            if (frame is Frame.XferBegin) laptopSends = true
+            if (frame is Frame.XferBegin || frame is Frame.XferChunk || frame is Frame.XferEnd) {
+                laptopSaidAt = SystemClock.uptimeMillis()
+            }
+            // A person on the laptop stopped a transfer: only the one of that id, in whichever direction.
+            if (frame is Frame.Text && frame.kind == TextKind.XFER_STOP.id) {
+                val id = stopId(frame.text) ?: return
+                sender.takeStop(id)
+                if (receiverOnce.isInitialized()) receiver.takeStop(id)
+                return
+            }
             routeXfer(frame, sender) { receiver }
+        }
+
+        // Whether a file is coming from the laptop now, or one was within the gap between two files of its batch. A
+        // switch or a release the phone makes on its own waits for this to end.
+        private fun laptopSending(): Boolean =
+            laptopSends &&
+                (
+                    (receiverOnce.isInitialized() && receiver.busy) ||
+                        SystemClock.uptimeMillis() - laptopSaidAt < RECEIVE_END_MS
+                )
+
+        private fun laptopOnDirect(): Boolean = bulkDirect && bulkSocket?.isOpen == true && laptopSending()
+
+        // A BEGIN on the control link means the laptop holds no second socket of this phone's, so one still open here
+        // is dead unless a send is using it. On the link's reading thread, before the receiver answers.
+        private fun openForReceive() {
+            if (batcher.busy) return
+            // Never waited for: the sending thread may be opening one, and this is the thread that reads the link.
+            if (!bulkLock.tryLock()) return
+            try {
+                closeBulk(bulkSocket)
+                val began = SystemClock.uptimeMillis()
+                if (began < noBulkUntil) return
+                // The router's socket only: a file arriving never starts a direct link.
+                val opened = openBulk(via = null, timeoutMs = OPEN_FOR_RECEIVE_MS)
+                if (opened == null && SystemClock.uptimeMillis() - began >= OPEN_SLOW_MS) {
+                    noBulkUntil = SystemClock.uptimeMillis() + OPEN_RETRY_MS
+                }
+            } finally {
+                bulkLock.unlock()
+            }
+        }
+
+        // Chunks or an END may have been lost with the socket.
+        private fun socketEnded() {
+            if (receiverOnce.isInitialized()) receiver.report()
         }
 
         // The link is gone. A file arriving keeps its part, held or not (the next BEGIN of it resumes, and an old part is
@@ -478,6 +690,8 @@ object Transfers {
             // A send on this link finds out by itself and says the link was lost; only a write stuck in its socket
             // needs waking.
             bulkSocket?.close()
+            idle.removeCallbacks(releaseDirect)
+            direct?.close()
             // A file already being saved finishes on its own and is reported as arrived: no failure for it.
             // Between files too, the card is let go at once, so this laptop's next link can take it.
             if (receiverOnce.isInitialized() && (!receiver.busy || receiver.close())) {
@@ -495,6 +709,8 @@ object Transfers {
             return receiverOnce.isInitialized() && !otherReceives(this) && receiver.pause()
         }
 
+        internal fun repost() = notice.repost()
+
         /** Lets go of this end's hold. True when one was let go. */
         internal fun resume(): Boolean {
             val sent = batcher.busy && sender.resume()
@@ -509,7 +725,7 @@ object Transfers {
                 bulkSocket?.close()
             }
             if (receiverOnce.isInitialized() && receiver.busy && receiver.cancel()) {
-                closeReceive(this, XferFailure.CANCELLED)
+                closeReceive(this, XferFailure.STOPPED)
             }
         }
 
@@ -542,33 +758,120 @@ object Transfers {
             name: String,
             size: Long,
         ): XferCode {
-            val uri = item.uri
-            var socket: BulkSocket? = null
+            val code = sendOnce(item, name, size)
+            // ponytail: a folder's file is not asked again: the laptop names folders per session, so it would be saved
+            // twice. Lift this when its receiver finds a saved copy across sessions.
+            if (code != XferCode.SESSION_ENDED || !sender.unanswered || item.announce != null) return code
+            waiting = batcher
             try {
-                socket = openBulk()
+                return sendAgain(
+                    first = this,
+                    next = { last ->
+                        linksNow.firstOrNull { it !== last && it.identity == identity && it.connected && it.takesStop }
+                    },
+                    send = { to -> to.sendVia(item, name, size, null, batcher::cancelled) },
+                    cancelled = batcher::cancelled,
+                )
+            } finally {
+                waiting = null
+            }
+        }
+
+        private fun sendOnce(
+            item: SendItem,
+            name: String,
+            size: Long,
+        ): XferCode {
+            val via = directHost(size)
+            movedDirect = false
+            val started = System.nanoTime()
+            val code = sendVia(item, name, size, via)
+            if (via != null || movedDirect) {
+                // Over the whole file, its hashing and saving included: what the user waits for.
+                val tenths = size * 10_000 / (System.nanoTime() - started).coerceAtLeast(1)
+                Log.i(TAG_DIRECT, "Direct link: file ended $code at ${tenths / 10}.${tenths % 10} MB/s")
+            }
+            // A direct link that died under the file: the laptop kept what came, so the router path goes on from there.
+            val stalled = code == XferCode.TIMED_OUT || code == XferCode.BUSY
+            if ((via == null && !movedDirect) || !stalled || batcher.cancelled()) return code
+            // A group the laptop is sending on is not torn down, whatever became of this file.
+            if (!laptopOnDirect()) direct?.fail()
+            return sendVia(item, name, size, null)
+        }
+
+        // The laptop's address on a direct link ready for this file, or null for the router path. A batch over
+        // [DirectRoute.ASK_BYTES] asks, and nothing waits: a link that becomes ready takes the file over part way.
+        private fun directHost(size: Long): InetAddress? {
+            val route = direct ?: return null
+            val batch = maxOf(size, if (batcher.owns) progress.snapshot.batchBytes else 0L)
+            if (batch > DirectRoute.ASK_BYTES && laptopWindows()) route.ask()
+            // A validated dotted quad, so this looks nothing up.
+            return route.host?.let { InetAddress.getByName(it) }
+        }
+
+        private fun sendVia(
+            item: SendItem,
+            name: String,
+            size: Long,
+            via: InetAddress?,
+            cancelled: () -> Boolean = batcher::cancelled,
+        ): XferCode {
+            val uri = item.uri
+            // One second socket for a whole batch: its connect and handshake are paid once, not for every file.
+            // A link that became ready since takes over here, between files, unless the laptop is sending on the old one.
+            val socket =
+                bulkLock.withLock {
+                    val kept =
+                        bulkSocket?.takeIf {
+                            keepsSocket(it.isOpen, it.isFresh, via == null || bulkHost == via, laptopSending())
+                        }
+                    kept ?: openBulk(via)
+                }
+            var code: XferCode? = null
+            try {
                 // TEXT 50 goes down the stream the file does (the transfer socket when there is one), so one
                 // stream orders it ahead of the BEGIN.
                 item.announce?.takeUnless { it.sent }?.let {
                     (bulk ?: link::send)(TextKind.XFER_FOLDER.frame(it.text))
                     it.sent = true
                 }
-                return socket?.background { sendOn(uri, name, size) } ?: sendOn(uri, name, size)
+                val result =
+                    socket?.background { sendOn(uri, name, size, cancelled) } ?: sendOn(uri, name, size, cancelled)
+                code = result
+                return result
             } finally {
-                // Not a newer batch's socket: this thread may be a late one.
-                if (bulkSocket === socket) {
-                    bulk = null
-                    flushBulk = {}
-                    bulkOpen = { false }
-                    bulkSocket = null
+                // A file that did not arrive may have left bytes queued on the socket: the next one gets a new one.
+                if (code != XferCode.SAVED && !laptopSends) {
+                    closeBulk(socket)
+                    // The router socket that took over from the direct link under this file.
+                    if (batcher.owns) closeBulk(bulkSocket)
                 }
+            }
+        }
+
+        private fun closeBulk(socket: BulkSocket?): Unit =
+            bulkLock.withLock {
+                // Not a newer batch's socket: this thread may be a late one.
+                if (bulkSocket === socket) forgetBulk()
                 socket?.close()
             }
+
+        // Under bulkLock.
+        private fun forgetBulk() {
+            bulk = null
+            flushBulk = {}
+            bulkOpen = { false }
+            writeBulk = { _, _ -> }
+            bulkDirect = false
+            bulkSocket = null
+            laptopSends = false
         }
 
         private fun sendOn(
             uri: Uri,
             name: String,
             size: Long,
+            cancelled: () -> Boolean,
         ): XferCode {
             nextId = nextId % MAX_ID + 1
             // Not the id of the file arriving the other way: a status names only an id.
@@ -578,7 +881,7 @@ object Transfers {
                 name = name,
                 size = size,
                 id = nextId,
-                cancelled = batcher::cancelled,
+                cancelled = cancelled,
                 progress = { sent ->
                     if (!batcher.owns) return@send
                     progress.bytes(sent)
@@ -590,10 +893,17 @@ object Transfers {
 
         private fun finished(result: XferBatchResult) {
             sendEnded()
+            if (!batcher.busy && !laptopSends) closeBulk(bulkSocket)
+            idle.postDelayed(releaseDirect, DIRECT_IDLE_MS)
             sender.clearPending()
+            val stopped = stoppedByPerson(result.failed, batcher.cancelled())
             // A batch that lost the card leaves the newer notification alone, but still tells its failures.
             if (!batcher.owns) {
-                if (result.failed.isNotEmpty()) notice.missed(result.failed.size)
+                if (result.failed.isNotEmpty() && !stopped) notice.missed(result.failed.size)
+                return
+            }
+            if (stopped) {
+                notice.clear()
                 return
             }
             if (result.total <= 1) {
@@ -604,9 +914,34 @@ object Transfers {
         }
 
         // The second socket, when this link is a network one and the laptop accepts it; null means the control link.
-        private fun openBulk(): BulkSocket? {
+        // Under bulkLock.
+        private fun openBulk(
+            via: InetAddress?,
+            timeoutMs: Int? = null,
+        ): BulkSocket? {
+            closeBulk(bulkSocket)
             val target = network ?: return null
-            val host = link.peer ?: return null
+            // A link that ended must not attach to the session that followed it.
+            if (!link.connected) return null
+            if (via != null) {
+                connectBulk(via, target, timeoutMs)?.let { return it }
+                if (batcher.cancelled()) return null
+                // The group's address can be there a moment before its route is.
+                Thread.sleep(REOPEN_MS)
+                if (batcher.cancelled()) return null
+                connectBulk(via, target, timeoutMs)?.let { return it }
+                if (batcher.cancelled()) return null
+                Log.i(TAG_DIRECT, "Direct link: fell back to the router, no socket opened on it")
+                direct?.fail()
+            }
+            return connectBulk(link.peer ?: return null, target, timeoutMs)
+        }
+
+        private fun connectBulk(
+            host: InetAddress,
+            target: Target.Network,
+            timeoutMs: Int?,
+        ): BulkSocket? {
             val keys = LinkKeys.open(app)
             val socket =
                 BulkSocket(
@@ -614,7 +949,10 @@ object Transfers {
                     transport = transport,
                     laptopId = target.laptopId,
                     keys = { keys },
-                    onFrame = ::take,
+                    onFrame = ::deliver,
+                    connectTimeoutMs = timeoutMs ?: BULK_CONNECT_MS,
+                    ackTimeoutMs = timeoutMs ?: BULK_ACK_MS,
+                    onClosed = ::socketEnded,
                 )
             // Known before it connects, so a Stop or a lost link can close it at any point.
             bulkSocket = socket
@@ -622,9 +960,17 @@ object Transfers {
                 bulkSocket = null
                 return null
             }
+            bulkHost = host
             bulk = socket.writer(link::send)
             flushBulk = socket::flush
+            writeBulk = socket::writeRaw
             bulkOpen = { socket.isOpen }
+            bulkDirect = host != link.peer
+            if (bulkDirect) {
+                Log.i(TAG_DIRECT, "Direct link: socket opened on it")
+                idle.removeCallbacks(watchDirect)
+                idle.postDelayed(watchDirect, WATCH_MS)
+            }
             return socket
         }
     }
@@ -632,7 +978,32 @@ object Transfers {
     private const val MAX_ID = 255
     private const val RECEIVE_END_MS = 5_000L
     private const val REARM_MS = 1_000L
+
+    // How long the direct link is kept after a batch, for the next one.
+    private const val DIRECT_IDLE_MS = 10_000L
+    private const val REOPEN_MS = 300L
+    private const val TAG_DIRECT = "Transfers"
+    private const val STALL_MS = 8_000L
+    private const val WATCH_MS = 1_000L
+    private const val BULK_CONNECT_MS = 3_000
+    private const val BULK_ACK_MS = 10_000
+
+    // Shorter for a file arriving: the control link is not read while the socket opens.
+    private const val OPEN_FOR_RECEIVE_MS = 2_000
+    private const val OPEN_SLOW_MS = 1_000L
+    private const val OPEN_RETRY_MS = 60_000L
 }
+
+/**
+ * Whether the next file of a batch goes on the second socket already there: an open one the laptop is sending on is
+ * never replaced; else it must have been written to lately and lead where the file should go.
+ */
+internal fun keepsSocket(
+    open: Boolean,
+    fresh: Boolean,
+    sameHost: Boolean,
+    laptopSending: Boolean,
+): Boolean = open && (laptopSending || (fresh && sameHost))
 
 /** How a batch ended: [sent] files arrived, [failed] did not, in order. */
 data class XferBatchResult(
@@ -715,6 +1086,11 @@ internal class XferBatcher<T>(
     fun cancelled(): Boolean = stop
 
     val busy: Boolean get() = synchronized(lock) { running }
+
+    /** Runs [block] only when no batch is running, and lets none begin until it has returned. */
+    fun ifIdle(block: () -> Unit) {
+        synchronized(lock) { if (!running) block() }
+    }
 
     // The card's batch number when this queue's batch began.
     @Volatile private var mine = 0

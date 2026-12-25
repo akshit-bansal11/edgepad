@@ -1,7 +1,7 @@
 name: E2E
 
 # Runs an older release (OLD_VERSION, the last one that wrote the old pairings.txt store, so the upgrade path is tested) and this build side by side, on a real Linux and Mac runner. No job is in ci-ok
-# yet: the scripts are new and their first runs are still being proven, so a red run must not block merges.
+# yet: the scripts are new, so a red run shows as red (VERIFY-D03) and still does not block merges.
 # Once both jobs are green on main, add them to ci-ok's `needs:` in ci.yml.
 #
 # Every `uses:` is copied from ci.yml and pinned to a commit SHA with its tag in a trailing comment. Dependabot
@@ -36,8 +36,7 @@ jobs:
   e2e-linux:
     runs-on: ubuntu-latest
     timeout-minutes: 25
-    # Never gates: a runner without KVM fails with a readable reason in the E2E step instead of a silent hang.
-    continue-on-error: true
+    # A runner without KVM fails with a readable reason in the E2E step instead of a silent hang.
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -66,8 +65,6 @@ jobs:
   e2e-macos:
     runs-on: macos-latest
     timeout-minutes: 20
-    # Never gates, for the same reason as the linux job.
-    continue-on-error: true
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

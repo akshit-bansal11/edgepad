@@ -4,12 +4,56 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
-## [5.6.1] - 2026-12-24
+## [5.6.1] - 2026-12-25
+
+### Added
+
+- **Show file transfer notifications**, a switch in the laptop's menu on Windows, Mac and Linux. On by default. Off hides the card for a transfer in progress or finished; a transfer that fails still shows why.
+
+### Changed
+
+- **File transfers on Wi-Fi and USB no longer wait on a fixed pace**, cost less processor time, and send a batch of files over one connection.
+- **Files from the laptop to the phone on Wi-Fi and USB now use the second connection**, so they arrive much faster, also from a laptop that has not been updated.
+- **The transfer card is only as tall as what it says**, with no empty rows, and the same space above and below (Windows, Mac and Linux).
+- **The transfer card names the file, then says what became of it**, and the name and buttons stay in one place while it runs (Windows, Mac and Linux).
+- **A finished send no longer offers "Open folder"**, which only opened the folder the file came from. A received file still does, directly under its name.
 
 ### Fixed
 
+- **A file that arrived is no longer reported as failed** on the laptop or the phone when the connection drops just as it finishes: the sender asks again once the connection is back, within a minute, and then says it was sent. This needs 5.6.1 on both ends, and does not yet cover a file of a folder sent from the phone.
+- **Try again after a lost connection no longer saves a second copy** of a file that had already arrived.
+- **A dropped connection is no longer shown as a file that could not be read** when a send was writing at that moment.
+- **A speed that is no longer true is taken off the card.** With nothing moving
+  for 3 seconds the card drops the speed, and shows it again when bytes move.
+- **Try again with no phone connected now answers** on the Windows card: it says
+  no phone is connected and keeps the button.
+- **A shared file whose app lists no size can be sent**, where the phone can
+  read the size from the file itself.
+- **The phone's card shows the name a numbered copy was saved under.**
+- **No Resume button that does nothing.** A transfer the other device paused can only be resumed there, so the button is no longer offered on the side that did not pause it.
+- **Phone: a group or folder received ends by saying how many files arrived**, not the last file's name, and a file saved under a numbered name is no longer counted twice with a blank "0 B of 0 B" in between.
+- **A transfer you stop yourself no longer pops up as if it had failed**, on the laptop or on the phone, whichever side you stopped it from. Both need 5.6.1; with an older version on one side, a stop made on the other still shows as cancelled. A real failure still shows, and the phone still offers Try again.
+- **A folder sent with some files left out says so even with transfer notifications off.**
 - **Windows: the card for a finished transfer now closes by itself** even when the mouse is resting where it appears.
 - **Windows: the transfer card no longer cuts file names and reasons short with "…".**
+- **Windows: the transfer card no longer draws a focus ring on Close when you have not moved to it.**
+- **Windows: "Open folder" is written whole, not "O...".**
+- **Android: the transfer card's title takes a second line instead of cutting off what happened.** A very long file name is shortened in its middle.
+- **Android: the transfer card says "Saved" as soon as the files are in**, not some seconds later.
+- **Android: the transfer notification updates a few times a second, not dozens**, so it keeps up.
+- **Android: a file from the laptop is copied into its folder at normal priority** instead of the lowest.
+- **Android: text in the Type text box is kept** when you tap outside it or press Back.
+- **Android: Add by address remembers what you typed last.**
+- **Android: sharing to Edgepad accepts only content addresses** from other apps.
+- **Android, Arabic: laptop, device and app names sit on the same side as the rest of their row**, and the graphics card figures are labelled GPU and VRAM.
+- **Linux: screen readers now read a name for each box in the macro editor.**
+- **Mac: Cmd+X, C, V, A and Z now work in text fields.**
+- **Mac: Cancel is the default in the QR pairing question.**
+- **The update check fetches the signed list and its signature at the same time.**
+
+### Security
+
+- **Share to Edgepad only takes what the sharing app handed over.** Another app could make the phone offer a file the app had no access to, such as one Edgepad itself had saved. Edgepad now accepts only a single item the sender granted it for that share, and never one of its own files.
 
 ## [5.6.0] - 2026-12-24
 

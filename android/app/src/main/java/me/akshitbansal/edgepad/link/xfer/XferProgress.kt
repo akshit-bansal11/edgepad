@@ -14,6 +14,9 @@ enum class XferFailure {
     TOO_BIG,
     CANCELLED,
     NOT_SENT,
+
+    /** A person stopped it. */
+    STOPPED,
 }
 
 /** How a transfer that ended with [code] failed, or null when it was saved. READY and PROGRESS are never final. */
@@ -27,6 +30,7 @@ fun failureOf(code: XferCode): XferFailure? =
         XferCode.BUSY -> XferFailure.BUSY
         XferCode.TIMED_OUT -> XferFailure.TIMED_OUT
         XferCode.SESSION_ENDED -> XferFailure.LINK_LOST
+        XferCode.STOPPED -> XferFailure.STOPPED
         XferCode.READY, XferCode.PROGRESS, XferCode.PAUSED, XferCode.RESUME -> XferFailure.NOT_SENT
     }
 
@@ -45,8 +49,25 @@ fun continuesAfter(failure: XferFailure): Boolean =
         XferFailure.LINK_LOST,
         XferFailure.CANCELLED,
         XferFailure.NOT_SENT,
+        XferFailure.STOPPED,
         -> false
     }
+
+/**
+ * Whether a batch that ended with [failed] ended only because a person stopped it, on this phone ([here]) or on the
+ * laptop: then it says nothing. Any other failure in it keeps the card.
+ */
+fun stoppedByPerson(
+    failed: List<XferFailed>,
+    here: Boolean,
+): Boolean =
+    failed.isNotEmpty() &&
+        (here || failed.any { it.why == XferFailure.STOPPED }) &&
+        failed.all {
+            it.why == XferFailure.STOPPED ||
+                it.why == XferFailure.NOT_SENT ||
+                (here && it.why == XferFailure.CANCELLED)
+        }
 
 /** A file of a batch that did not arrive, and why. */
 data class XferFailed(
@@ -75,6 +96,8 @@ data class XferSnapshot(
     val cancelling: Boolean,
     /** Either end holds the current file (or a hold waits for the next one). */
     val paused: Boolean = false,
+    /** This phone's own hold is among them: only then does a Resume here do anything. */
+    val heldHere: Boolean = false,
     /** The bytes of every file of the batch (0 = not known), and of those already behind it. */
     val batchBytes: Long = 0,
     val batchDone: Long = 0,
@@ -84,7 +107,18 @@ data class XferSnapshot(
     val floor: Int = 0,
     /** Where a receive saved, for "Open folder": its top folder, "" for the save folder itself, null before a save. */
     val savedTop: String? = null,
+    /** A file has ended and the next has not started. */
+    val between: Boolean = false,
 ) {
+    /**
+     * Whether the card says how it ended. A receive is still RUNNING for a few seconds after its last file, so that a
+     * file following closely joins the batch; once everything announced is in, the card does not wait for that.
+     */
+    val settled: Boolean
+        get() =
+            phase == XferPhase.FINISHED ||
+                (phase == XferPhase.RUNNING && !sending && between && total <= done + failed.size)
+
     /** Whether this is shown as one batch of several files, under one title and one bar. */
     val several: Boolean get() = total > 1 || folder.isNotEmpty()
 
@@ -181,6 +215,7 @@ class SpeedMeter(
 class XferProgress(
     private val clock: () -> Long = { System.nanoTime() / 1_000_000 },
     private val post: (() -> Unit) -> Unit,
+    private val later: (Long, () -> Unit) -> Unit = { _, _ -> },
 ) {
     private val lock = Any()
     private val speed = SpeedMeter(clock)
@@ -189,6 +224,10 @@ class XferProgress(
     // Kept apart from [state] so a chunk costs no allocation.
     private var sent = 0L
     private var lastPublish = Long.MIN_VALUE / 2
+
+    // When a byte last moved, and whether a look for a stall is waiting to run.
+    private var movedAt = 0L
+    private var watching = false
 
     // Whether the file just ended counts into the batch's bytes, once the next one starts.
     private var counted = false
@@ -280,20 +319,46 @@ class XferProgress(
         change {
             speed.reset()
             sent = 0
+            movedAt = clock()
             val done = if (counted) added(it.batchDone, it.size) else it.batchDone
             counted = false
-            it.copy(index = it.index + 1, name = name, size = size, batchDone = done)
+            it.copy(index = it.index + 1, name = name, size = size, batchDone = done, between = false)
         }
     }
 
     /** Takes the bytes of the current file moved so far: one clock read, and nothing more unless a publish is due. */
     fun bytes(sent: Long) {
         synchronized(lock) {
-            this.sent = sent
             val now = clock()
+            if (sent != this.sent) {
+                // After a stall the meter starts over: the silence is no part of the speed.
+                if (now - movedAt >= STALL_MS) speed.reset()
+                movedAt = now
+                if (!watching) watchStall(STALL_MS)
+            }
+            this.sent = sent
             if (now - lastPublish < SAMPLE_MS) return
             speed.add(sent, now)
             publish(now)
+        }
+    }
+
+    // Under the lock. The card redraws only when told, so with bytes moving one look is always waiting to take the
+    // speed off a batch that stopped. It changes what is shown, never when a transfer is given up.
+    private fun watchStall(ms: Long) {
+        watching = true
+        later(ms) {
+            synchronized(lock) {
+                watching = false
+                if (state.phase != XferPhase.RUNNING) return@synchronized
+                val idle = clock() - movedAt
+                if (idle < STALL_MS) {
+                    watchStall(STALL_MS - idle)
+                } else if (speed.bytesPerSecond > 0) {
+                    speed.reset()
+                    publish(clock())
+                }
+            }
         }
     }
 
@@ -310,20 +375,32 @@ class XferProgress(
             counted = failure == null || continuesAfter(failure)
             if (counted && it.several) sent = it.size
             if (failure == null) {
-                it.copy(done = it.done + 1)
+                // The name it was saved under, which a numbered copy changes.
+                it.copy(done = it.done + 1, name = name, between = true)
             } else {
-                it.copy(failed = it.failed + XferFailed(name, failure))
+                it.copy(failed = it.failed + XferFailed(name, failure), between = true)
             }
         }
     }
 
     fun requestCancel() = change { if (it.phase == XferPhase.RUNNING) it.copy(cancelling = true) else it }
 
+    fun setHeldHere(held: Boolean) = change { it.copy(heldHere = held) }
+
     /** Whether either end holds the transfer now. Called in the order the holds changed; only a running batch shows it. */
     fun setPaused(held: Boolean) = change { if (it.phase == XferPhase.RUNNING) it.copy(paused = held) else it }
 
     fun endBatch() =
-        change { if (it.phase == XferPhase.RUNNING) it.copy(phase = XferPhase.FINISHED, paused = false) else it }
+        change {
+            when {
+                it.phase != XferPhase.RUNNING -> it
+
+                // Stopped by a person: no card to read, so it closes.
+                stoppedByPerson(it.failed, it.cancelling) -> XferSnapshot.IDLE
+
+                else -> it.copy(phase = XferPhase.FINISHED, paused = false)
+            }
+        }
 
     /** Whether the card shows a send batch that ended with failures, which a receive must not replace. */
     fun holdsFailedSend(): Boolean =
@@ -363,3 +440,6 @@ class XferProgress(
 
 /** The least time between two publishes, and between two speed samples. */
 private const val SAMPLE_MS = 250L
+
+/** With no byte moved for this long the speed is no longer true. */
+private const val STALL_MS = 3_000L

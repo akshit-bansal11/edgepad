@@ -60,4 +60,14 @@ internal sealed class FrameStream(Stream input, Stream output)
             output.Flush();
         }
     }
+
+    /// <summary>Sends whole frames the caller encoded itself, in one write, under the same lock as <see cref="Send"/>.</summary>
+    public void SendRaw(ReadOnlySpan<byte> frames)
+    {
+        lock (SendGate)
+        {
+            output.Write(frames);
+            output.Flush();
+        }
+    }
 }

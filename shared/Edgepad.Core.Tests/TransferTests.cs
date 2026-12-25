@@ -28,9 +28,13 @@ public sealed class TransferTests : IDisposable
     // Sees each frame on its way to the receiver and says what is delivered: the same frame, another, or null for none.
     private Func<Frame, Frame?> wire = frame => frame;
 
+    // Whether the other end understands TEXT XFER_STOP, both ways.
+    private bool tellsStop = true;
+    private readonly List<byte> stops = [];
+
     public TransferTests()
     {
-        sender = new TransferSender(Deliver, LinkKind.Network, () => 0, ended.Token, TimeSpan.FromMilliseconds(300), pause: _ => true);
+        sender = new TransferSender(Deliver, LinkKind.Network, () => 0, ended.Token, TimeSpan.FromMilliseconds(300), pause: _ => true, tellsStop: () => tellsStop);
         receiver = NewReceiver();
     }
 
@@ -103,6 +107,20 @@ public sealed class TransferTests : IDisposable
     }
 
     [Fact]
+    public void AnAnswerLostWithASocketIsSaidAgainToTheSenderThatAsks()
+    {
+        var data = RandomNumberGenerator.GetBytes(2000);
+        Assert.Equal(XferCode.Saved, Send(Source("lost.bin", data)));
+        var saved = replies[^1];
+        replies.Clear();
+
+        Assert.True(receiver.Take(new XferChunk(saved.Id, ulong.MaxValue, new byte[1])));
+
+        Assert.Equal([saved], replies);
+        Assert.False(receiver.Take(new XferChunk(saved.Id, 0, new byte[1])));
+    }
+
+    [Fact]
     public void ARenameNeverReplacesAFile()
     {
         var from = Source("from.txt", [1]);
@@ -165,7 +183,8 @@ public sealed class TransferTests : IDisposable
         var chunks = 0;
         wire = frame => frame is XferChunk && ++chunks == 4 ? throw new IOException("cut") : frame;
 
-        Assert.Throws<IOException>(() => Send(path));
+        Assert.Equal(XferCode.SessionEnded, Send(path));
+        Assert.False(sender.Unanswered);
         receiver.Dispose();
         var held = 3 * FrameCodec.MaxXferChunkBytes;
         Assert.Equal(held, new FileInfo(Path.Combine(Partial, "cut.bin.2000.part")).Length);
@@ -287,10 +306,99 @@ public sealed class TransferTests : IDisposable
             return frame;
         };
 
-        Assert.Equal(XferCode.Cancelled, Send(path));
+        Assert.Equal(XferCode.Stopped, Send(path));
+        Assert.Equal([(byte)1], stops);
         Assert.False(receiver.Busy);
         Assert.Empty(Directory.GetFiles(Partial));
     }
+
+    [Fact]
+    public void AnOlderSenderHearsOnlyCancelled()
+    {
+        tellsStop = false;
+        wire = frame =>
+        {
+            if (frame is XferChunk)
+            {
+                receiver.Cancel();
+            }
+
+            return frame;
+        };
+
+        Assert.Equal(XferCode.Cancelled, Send(Source("old.bin", new byte[3000])));
+        Assert.Empty(stops);
+    }
+
+    [Theory]
+    [InlineData(true, true, (int)XferCode.Stopped)]
+    [InlineData(true, false, (int)XferCode.Cancelled)]
+    [InlineData(false, true, (int)XferCode.Cancelled)]
+    public void AStopIsSaidJustBeforeItsCancelledOnlyByTheOwnerToAPeerThatUnderstands(bool byOwner, bool understood, int reported)
+    {
+        tellsStop = understood;
+        var path = Source("stop.bin", RandomNumberGenerator.GetBytes(3000));
+        using var cancel = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+        var sent = new List<Frame>();
+        wire = frame =>
+        {
+            sent.Add(frame);
+            if (frame is XferChunk && !cancel.IsCancellationRequested)
+            {
+                if (byOwner)
+                {
+                    sender.StopByOwner();
+                }
+
+                cancel.Cancel();
+            }
+
+            return frame;
+        };
+
+        Assert.Equal(XferCode.Cancelled, sender.Send(path, 1, cancel: cancel.Token));
+
+        Assert.Equal([("stop.bin", (XferCode)reported)], failed);
+        var at = sent.FindIndex(f => f is Text { Kind: (byte)TextKind.XferStop });
+        Assert.Equal(byOwner && understood, at >= 0);
+        if (at >= 0)
+        {
+            Assert.IsType<XferStatus>(sent[at + 1]);
+        }
+    }
+
+    [Fact]
+    public void AStopForAnotherTransferIsRefused()
+    {
+        Assert.False(receiver.TakeStop(1));
+        receiver.Take(new XferBegin(1, 100, "s.bin"));
+        Assert.False(receiver.TakeStop(2));
+        Assert.True(receiver.TakeStop(1));
+    }
+
+    [Fact]
+    public void AStopIsNotRememberedForTheNextTransfer()
+    {
+        receiver.Take(new XferBegin(1, 100, "a.bin"));
+        receiver.TakeStop(1);
+        receiver.Take(new XferStatus(1, (byte)XferCode.Cancelled, 0));
+        receiver.Take(new XferBegin(1, 100, "b.bin"));
+        receiver.Take(new XferStatus(1, (byte)XferCode.Cancelled, 0));
+
+        Assert.Equal([("a.bin", XferCode.Stopped), ("b.bin", XferCode.Cancelled)], failed);
+        Assert.False(sender.TakeStop(1));
+    }
+
+    [Theory]
+    [InlineData("1", true)]
+    [InlineData("255", true)]
+    [InlineData("", false)]
+    [InlineData("0", false)]
+    [InlineData("256", false)]
+    [InlineData("+1", false)]
+    [InlineData(" 1", false)]
+    [InlineData("a", false)]
+    public void OnlyATransferIdIsReadFromAStop(string value, bool read) => Assert.Equal(read, TransferLimits.TryParseStop(value, out _));
 
     [Fact]
     public void AHeldSendSaysItIsHeld()
@@ -473,6 +581,30 @@ public sealed class TransferTests : IDisposable
     }
 
     [Fact]
+    public void ALinkLostAfterEveryByteLeavesOnlyTheAnswerUnknownAndTheNextSendFinishesIt()
+    {
+        var data = RandomNumberGenerator.GetBytes(2000);
+        var path = Source("end.bin", data);
+        wire = frame => frame is XferEnd ? throw new IOException("cut") : frame;
+
+        Assert.Equal(XferCode.SessionEnded, Send(path));
+        Assert.True(sender.Unanswered);
+
+        // The link went, so its receiver did too: the part is all that is left.
+        receiver.Dispose();
+        receiver = NewReceiver();
+        tellsStop = false;
+        Assert.Equal(XferCode.SessionEnded, Send(path));
+        Assert.False(sender.Unanswered);
+
+        receiver.Dispose();
+        receiver = NewReceiver();
+        wire = frame => frame;
+        Assert.Equal(XferCode.Saved, Send(path));
+        Assert.Equal(data, File.ReadAllBytes(Path.Combine(Destination, "end.bin")));
+    }
+
+    [Fact]
     public void NoAnswerIsATimeoutAndAnEndedSessionStopsTheSend()
     {
         var path = Source("quiet.bin", RandomNumberGenerator.GetBytes(100));
@@ -546,6 +678,7 @@ public sealed class TransferTests : IDisposable
         Assert.Equal(XferCode.TimedOut, Send(Source("quiet2.bin", new byte[10])));
 
         Assert.Contains(sent, f => f is XferStatus { Status: (byte)XferCode.Cancelled });
+        Assert.DoesNotContain(sent, f => f is Text);
     }
 
     [Fact]
@@ -936,7 +1069,15 @@ public sealed class TransferTests : IDisposable
             failed: (name, code) => failed.Add((name, code)),
             savingStarted: savingStarted,
             rename: rename,
-            copy: copy);
+            copy: copy,
+            tellStop: id =>
+            {
+                if (tellsStop)
+                {
+                    stops.Add(id);
+                    sender.TakeStop(id);
+                }
+            });
 
     private XferCode Send(string path) => sender.Send(path, 1, cancel: TestContext.Current.CancellationToken);
 
@@ -964,6 +1105,10 @@ public sealed class TransferTests : IDisposable
                 break;
             case XferStatus f:
                 receiver.Take(f);
+                break;
+            case Text { Kind: (byte)TextKind.XferStop } f:
+                Assert.True(TransferLimits.TryParseStop(f.Value, out var id));
+                receiver.TakeStop(id);
                 break;
             default:
                 break;

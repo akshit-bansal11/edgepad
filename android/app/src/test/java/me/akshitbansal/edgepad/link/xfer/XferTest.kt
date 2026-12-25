@@ -8,11 +8,12 @@ import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import java.io.ByteArrayInputStream
+import java.io.DataInputStream
 import java.io.File
 import java.io.IOException
 import java.security.MessageDigest
@@ -404,6 +405,20 @@ class XferTest {
         val sender = XferSender({ wire += it }, Transport.WIFI, { 0L }, { false }, 1_000L, clock)
         sender.send({ bytes(10).inputStream() }, "n.bin", 10, 1)
         assertEquals(XferCode.CANCELLED.value, (wire.last() as Frame.XferStatus).status)
+    }
+
+    @Test
+    fun aLinkLostAtTheEndLeavesOnlyTheAnswerUnknown() {
+        for (takes in listOf(true, false)) {
+            lateinit var sender: XferSender
+            val write: (Frame) -> Unit = { frame ->
+                if (frame is Frame.XferBegin) sender.take(Frame.XferStatus(frame.id, XferCode.READY.value, 0uL))
+                if (frame is Frame.XferEnd) throw IOException("cut")
+            }
+            sender = XferSender(write, Transport.WIFI, { 0L }, { false }, tellsStop = { takes })
+            assertEquals(XferCode.SESSION_ENDED, sender.send({ bytes(10).inputStream() }, "n.bin", 10, 1))
+            assertEquals(takes, sender.unanswered)
+        }
     }
 
     @Test
@@ -938,7 +953,7 @@ class XferTest {
                 if (frame is Frame.XferChunk && ++chunks == 5) throw IOException("cut")
                 frame
             }
-        assertThrows(IOException::class.java) { sender.send({ data.inputStream() }, name, data.size.toLong(), 1) }
+        assertEquals(XferCode.SESSION_ENDED, sender.send({ data.inputStream() }, name, data.size.toLong(), 1))
         receiver.close()
     }
 
@@ -998,6 +1013,238 @@ class XferTest {
 
     private fun sender() = XferSender({ wire += it }, Transport.WIFI, { 0L }, { false }, pause = { true })
 
+    @Test
+    fun anEndTakenDownWithTheTransferSocketIsSaidAgain() = losesSocket(Lost.END)
+
+    @Test
+    fun theLastChunksTakenDownWithTheTransferSocketAreSentAgain() = losesSocket(Lost.LAST_CHUNKS)
+
+    @Test
+    fun anAnswerTakenDownWithTheTransferSocketIsAskedFor() = losesSocket(Lost.ANSWER)
+
+    @Test
+    fun aCancelWhileAskingAfterABrokenTransferSocketEndsTheFile() = losesSocket(Lost.END, cancels = true)
+
+    private enum class Lost { END, LAST_CHUNKS, ANSWER }
+
+    // A file of four batches on a transfer socket that breaks under the wait for the answer, taking [lost] with it.
+    private fun losesSocket(
+        lost: Lost,
+        cancels: Boolean = false,
+    ) {
+        val batch = FrameCodec.MAX_XFER_CHUNK_BYTES * 254
+        val data = bytes(batch * 4)
+        var saved: Frame.XferStatus? = null
+        var up = true
+        var cancel = false
+        var batches = 0
+        var ends = 0
+        var resent = 0
+        val receiver =
+            receiver {
+                if (it.status == XferCode.SAVED.value) saved = it
+                // The answer goes down the socket with the rest of it.
+                if (lost != Lost.ANSWER || it.status != XferCode.SAVED.value) answer(it)
+            }
+        val sender =
+            XferSender(
+                { frame ->
+                    if (up && frame is Frame.XferEnd) {
+                        if (lost == Lost.ANSWER) receiver.take(frame)
+                        up = false
+                    } else if (!up && cancels) {
+                        cancel = true
+                        wire += frame
+                    } else {
+                        if (frame is Frame.XferEnd) ends++
+                        if (frame is Frame.XferChunk && frame.offset != ULong.MAX_VALUE) resent += frame.data.size
+                        // The laptop says its last answer again to the chunk no part can hold.
+                        val last = saved
+                        if (last != null && frame is Frame.XferChunk) answer(last) else receiver.take(frame)
+                    }
+                },
+                Transport.WIFI,
+                { -1_000_000L },
+                { false },
+                pause = { true },
+                onBulkSocket = { up },
+                writeBulk = { frames, length ->
+                    val gone = lost == Lost.LAST_CHUNKS && batches++ == 3
+                    val input = DataInputStream(ByteArrayInputStream(frames, 0, length))
+                    while (!gone && input.available() > 0) receiver.take(FrameCodec.read(input, "cut"))
+                },
+            )
+        replyTo = sender
+
+        val code = sender.send({ data.inputStream() }, "s.bin", data.size.toLong(), 1, { cancel })
+
+        if (cancels) {
+            assertEquals(XferCode.CANCELLED, code)
+            assertEquals(XferCode.CANCELLED.value, (wire.last() as Frame.XferStatus).status)
+            assertFalse(File(dest, "s.bin").exists())
+            return
+        }
+        assertEquals(XferCode.SAVED, code)
+        assertArrayEquals(data, File(dest, "s.bin").readBytes())
+        assertEquals(if (lost == Lost.LAST_CHUNKS) batch else 0, resent)
+        // Said again once; the file that had to be sent on from a gap ends once more after it.
+        assertEquals(if (lost == Lost.LAST_CHUNKS) 2 else 1, ends)
+    }
+
+    @Test
+    fun aDirectLinkThatBreaksMidFileIsLeftAndTheFileGoesOn() = leavesDirect(breakAt = 1)
+
+    @Test
+    fun aDirectLinkThatBreaksUnderTheLastBatchIsLeftBeforeTheEnd() = leavesDirect(breakAt = 3)
+
+    @Test
+    fun aDirectLinkThatTakesTheEndWithItIsAskedWhereTheFileStands() = leavesDirect(loseEnd = true)
+
+    @Test
+    fun aSlowDirectLinkIsLeft() = leavesDirect(batchMs = 6_000, slow = true)
+
+    @Test
+    fun aSlowDirectLinkTheLaptopSendsOnIsKeptAndTheFileArrives() =
+        leavesDirect(batchMs = 6_000, slow = true, keeps = true)
+
+    // A file of four batches on a direct link that breaks, drops the END or is slow; after [leaveDirect] it is whole.
+    private fun leavesDirect(
+        breakAt: Int = -1,
+        batchMs: Long = 0,
+        loseEnd: Boolean = false,
+        slow: Boolean = false,
+        keeps: Boolean = false,
+    ) {
+        val data = bytes(FrameCodec.MAX_XFER_CHUNK_BYTES * 254 * 4)
+        val receiver = receiver(onStatus = ::answer)
+        var direct = true
+        var up = true
+        var batches = 0
+        var extra = 0L
+        val left = ArrayList<Boolean>()
+        val sender =
+            XferSender(
+                { frame ->
+                    if (loseEnd && direct && frame is Frame.XferEnd) up = false else receiver.take(frame)
+                },
+                Transport.WIFI,
+                { -1_000_000L },
+                { false },
+                clock = { System.nanoTime() / 1_000_000 + extra },
+                pause = { true },
+                onBulkSocket = { up },
+                writeBulk = { frames, length ->
+                    if (direct) extra += batchMs
+                    if (batches++ == breakAt) up = false
+                    val input = DataInputStream(ByteArrayInputStream(frames, 0, length))
+                    while (up && input.available() > 0) receiver.take(FrameCodec.read(input, "cut"))
+                },
+                onDirect = { direct },
+                leaveDirect = {
+                    left += it
+                    if (!keeps) {
+                        direct = false
+                        up = true
+                    }
+                    !keeps
+                },
+            )
+        replyTo = sender
+
+        assertEquals(XferCode.SAVED, sender.send({ data.inputStream() }, "d.bin", data.size.toLong(), 1))
+
+        assertArrayEquals(data, File(dest, "d.bin").readBytes())
+        // A link that is kept is measured afresh, so it may be offered for leaving again.
+        assertEquals(listOf(slow), if (keeps) left.distinct() else left)
+    }
+
+    @Test
+    fun aFileMovesToADirectLinkPartWayWithEveryByteSentOnce() = movesToDirect()
+
+    @Test
+    fun aLaptopThatDoesNotAnswerKeepsTheFileWhereItIs() = movesToDirect(answers = false)
+
+    @Test
+    fun aFileNearItsEndStaysWhereItIs() = movesToDirect(spare = -1)
+
+    @Test
+    fun aPauseWhileAskingHoldsTheFileAndItMovesAfter() = movesToDirect(during = Interrupt.PAUSE)
+
+    @Test
+    fun aCancelWhileAskingEndsTheFileAndMovesNothing() = movesToDirect(during = Interrupt.CANCEL)
+
+    private enum class Interrupt { NONE, PAUSE, CANCEL }
+
+    // A file on the router whose direct link is ready from the start; [spare] is what it has over the least worth moving.
+    private fun movesToDirect(
+        answers: Boolean = true,
+        spare: Int = 1_000_000,
+        during: Interrupt = Interrupt.NONE,
+    ) {
+        val data = bytes(XferSender.MOVE_MIN_BYTES.toInt() + spare)
+        val receiver = receiver(onStatus = ::answer)
+        var moved = 0
+        var probes = 0
+        var sentBytes = 0L
+        var cancel = false
+        var extra = 0L
+        lateinit var sender: XferSender
+        sender =
+            XferSender(
+                { frame ->
+                    if (frame is Frame.XferChunk && frame.offset == ULong.MAX_VALUE) {
+                        probes++
+                        if (during == Interrupt.CANCEL) cancel = true
+                        if (during == Interrupt.PAUSE && probes == 1) {
+                            sender.pause()
+                            thread {
+                                Thread.sleep(100)
+                                sender.resume()
+                            }
+                        } else if (answers && !cancel) {
+                            receiver.take(frame)
+                        }
+                    } else {
+                        receiver.take(frame)
+                    }
+                },
+                Transport.WIFI,
+                { -1_000_000L },
+                { false },
+                // An unanswered wait is run out by the clock, a second at each look.
+                clock = {
+                    if (!answers) extra += 1_000
+                    System.nanoTime() / 1_000_000 + extra
+                },
+                pause = { true },
+                onBulkSocket = { true },
+                writeBulk = { frames, length ->
+                    val input = DataInputStream(ByteArrayInputStream(frames, 0, length))
+                    while (input.available() > 0) {
+                        val frame = FrameCodec.read(input, "cut")
+                        sentBytes += (frame as Frame.XferChunk).data.size
+                        receiver.take(frame)
+                    }
+                },
+                directReady = { moved == 0 && sentBytes > 0 },
+                moveDirect = { moved++ },
+            )
+        replyTo = sender
+
+        val code = sender.send({ data.inputStream() }, "m.bin", data.size.toLong(), 1, { cancel })
+
+        if (during == Interrupt.CANCEL) {
+            assertEquals(XferCode.CANCELLED, code)
+            assertEquals(0, moved)
+            return
+        }
+        assertEquals(XferCode.SAVED, code)
+        assertArrayEquals(data, File(dest, "m.bin").readBytes())
+        assertEquals(data.size.toLong(), sentBytes)
+        assertEquals(if (answers && spare >= 0) 1 else 0, moved)
+        if (spare < 0) assertEquals(0, probes)
+    }
+
     // A file sent by hand, frame by frame, with its true digest.
     private fun deliver(
         receiver: XferReceiver,
@@ -1056,6 +1303,14 @@ class XferTest {
             part.copyTo(File(into, final))
             part.delete()
             return final
+        }
+
+        override fun saved(
+            name: String,
+            folder: String?,
+        ): SavedFile? {
+            val file = File(if (folder == null) dest else File(dest, folder), name)
+            return if (file.isFile) SavedFile(file.length(), file.lastModified()) { file.inputStream() } else null
         }
 
         override fun folderTaken(name: String) = File(dest, name).exists()

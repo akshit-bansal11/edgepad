@@ -9,10 +9,18 @@ internal sealed partial class TrayContext
     // Only a send's failures, kept as items so a folder's files keep their names; none is an empty batch.
     private void Retry()
     {
-        if (queue.FailedItems is { Count: > 0 } failed && !NoPhone())
+        if (queue.FailedItems is not { Count: > 0 } failed)
         {
-            queue.Enqueue(failed);
+            return;
         }
+
+        if (NoPhone())
+        {
+            feed.RetryRefused();
+            return;
+        }
+
+        queue.Enqueue(failed);
     }
 
     // The card's buttons. A send is held and stopped through the queue, which owns the batch; a receive has no queue, so the
@@ -28,14 +36,27 @@ internal sealed partial class TrayContext
         }
     }
 
-    private void PauseTransfer(bool sending) => _ = sending ? queue.Pause() : host.PauseTransfer(sending: false);
+    private void PauseTransfer(bool sending)
+    {
+        // Said first: the hold shows as the card is redrawn.
+        feed.SetHeldHere(true);
+        if (!(sending ? queue.Pause() : host.PauseTransfer(sending: false)))
+        {
+            feed.SetHeldHere(false);
+        }
+    }
 
-    private void ResumeTransfer(bool sending) => _ = sending ? queue.Resume() : host.ResumeTransfer(sending: false);
+    private void ResumeTransfer(bool sending)
+    {
+        feed.SetHeldHere(false);
+        _ = sending ? queue.Resume() : host.ResumeTransfer(sending: false);
+    }
 
     private void StopTransfer(bool sending)
     {
         if (sending)
         {
+            host.StopSend();
             queue.Cancel();
             return;
         }

@@ -7,7 +7,6 @@ internal sealed partial class TrayContext
 {
     // What "Open folder" shows for the last receive and the last send. UI thread.
     private OpenTarget? receivedAt;
-    private OpenTarget? sentFrom;
 
     // A folder the phone promised before its receive opened. UI thread.
     private FolderAnnouncement? promised;
@@ -76,7 +75,6 @@ internal sealed partial class TrayContext
         if (!queue.IsRunning)
         {
             folderNames.Clear();
-            sentFrom = paths.Count > 0 ? OpenTarget.Sent(paths[0]) : null;
         }
 
         foreach (var path in paths)
@@ -360,9 +358,14 @@ internal sealed partial class TrayContext
         Log.Write($"Receive from phone: {code}");
         if (ReceiveHidden())
         {
-            hiddenFailed++;
-            hiddenFailedName = name;
-            RestartHiddenEnd(HiddenLingerMs);
+            // A file the phone's user stopped is not one to report.
+            if (code != XferCode.Stopped)
+            {
+                hiddenFailed++;
+                hiddenFailedName = name;
+                RestartHiddenEnd(HiddenLingerMs);
+            }
+
             DropHiddenBatch();
             return;
         }
@@ -383,7 +386,7 @@ internal sealed partial class TrayContext
     private void TellHidden()
     {
         hiddenEnd.Stop();
-        if (hiddenReceived > 0)
+        if (hiddenReceived > 0 && transferNotifySetting.Enabled)
         {
             var text = hiddenReceived == 1
                 ? Strings.Balloon_FileReceived.Fill(FileNames.Middle(hiddenName, 32))

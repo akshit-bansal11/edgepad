@@ -30,11 +30,18 @@ internal enum XferCode : byte
 
     /// <summary>Local only: the session ended under the transfer.</summary>
     SessionEnded = 0xF1,
+
+    /// <summary>Local only: the peer said a person stopped the transfer (TEXT XFER_STOP) and then cancelled it.</summary>
+    Stopped = 0xF2,
 }
 
 /// <summary>The numbers both ends of a transfer hold to. D-XFER in the 5.0.0 plan.</summary>
 internal static class TransferLimits
 {
+    /// <summary>The transfer id a TEXT XFER_STOP names: 1..255 in ASCII digits and nothing else.</summary>
+    public static bool TryParseStop(string value, out byte id) =>
+        byte.TryParse(value, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out id) && id > 0;
+
     /// <summary>The most one file may be: 2 GiB.</summary>
     public const ulong MaxBytes = 2UL * 1024 * 1024 * 1024;
 
