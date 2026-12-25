@@ -44,8 +44,11 @@ fn every_key_used_exists_and_none_is_left_over() {
                 used.push(part.to_string());
             }
         }
-        // A key built from pieces would slip past the check above.
-        assert!(!source.contains("t(`"), "build no key from pieces");
+        // A key built from pieces would slip past the check above. A name that only ends in t is not t.
+        let built = source.match_indices("t(`").any(|(at, _)| {
+            !source[..at].ends_with(|c: char| c.is_ascii_alphanumeric() || c == '_')
+        });
+        assert!(!built, "build no key from pieces");
     }
     let missing: Vec<_> = used.iter().filter(|k| !en.contains_key(*k)).collect();
     assert!(missing.is_empty(), "not in en.json: {missing:?}");
