@@ -2,6 +2,7 @@ using System.Text;
 using Edgepad.Dashboard;
 using Edgepad.DesktopApp;
 using Edgepad.Macros;
+using Edgepad.Protocol;
 using Xunit;
 
 namespace Edgepad.Tests;
