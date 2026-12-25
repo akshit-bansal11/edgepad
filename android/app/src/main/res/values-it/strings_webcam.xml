@@ -22,7 +22,7 @@
     <string name="screen_dont_show">Non mostrare</string>
     <string name="display_screen_tab">Schermo</string>
     <string name="display_camera_tab">Fotocamera</string>
-    <string name="camera_remote_off">Disattivata sul computer. Attivala in Edgepad sul computer, Fotocamera.</string>
+    <string name="camera_remote_off">Fermata sul computer. Attivala in Edgepad sul computer, Fotocamera, poi ricollega questo telefono.</string>
     <string name="camera_remote_busy">La fotocamera del computer è in uso</string>
     <string name="camera_remote_none">Il computer non ha una fotocamera</string>
     <string name="camera_remote_denied">Windows blocca la fotocamera. Consentila nella privacy della fotocamera del computer.</string>

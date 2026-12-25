@@ -22,7 +22,7 @@
     <string name="screen_dont_show">Nie pokazuj</string>
     <string name="display_screen_tab">Ekran</string>
     <string name="display_camera_tab">Aparat</string>
-    <string name="camera_remote_off">Wyłączony na laptopie. Włącz go w Edgepad na laptopie, Kamera.</string>
+    <string name="camera_remote_off">Zatrzymano na laptopie. Włącz w Edgepad na laptopie, Kamera, i połącz ten telefon ponownie.</string>
     <string name="camera_remote_busy">Kamera laptopa jest używana</string>
     <string name="camera_remote_none">Laptop nie ma kamery</string>
     <string name="camera_remote_denied">Windows blokuje kamerę. Zezwól na nią w ustawieniach prywatności kamery na laptopie.</string>

@@ -22,7 +22,7 @@
     <string name="screen_dont_show">Ne pas afficher</string>
     <string name="display_screen_tab">Écran</string>
     <string name="display_camera_tab">Caméra</string>
-    <string name="camera_remote_off">Désactivée sur l’ordinateur. Activez-la dans Edgepad sur l’ordinateur, Caméra.</string>
+    <string name="camera_remote_off">Arrêtée sur l’ordinateur. Activez-la dans Edgepad sur l’ordinateur, Caméra, puis reconnectez ce téléphone.</string>
     <string name="camera_remote_busy">La caméra de l’ordinateur est utilisée</string>
     <string name="camera_remote_none">L’ordinateur n’a pas de caméra</string>
     <string name="camera_remote_denied">Windows bloque la caméra. Autorisez-la dans la confidentialité de la caméra de l’ordinateur.</string>

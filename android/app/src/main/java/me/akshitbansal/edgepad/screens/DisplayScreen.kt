@@ -69,6 +69,11 @@ internal fun stateLine(
         else -> R.string.display_lost
     }
 
+/** A camera can be freed, plugged in or allowed meanwhile. A Stop holds until the phone reconnects. */
+internal fun worthRetrying(code: Int): Boolean =
+    code == MediaWire.STATE_BUSY || code == MediaWire.STATE_FAILED ||
+        code == MediaWire.STATE_NO_CAMERA || code == MediaWire.STATE_DENIED
+
 /** Whether the laptop closes after [code]. Live and locked pass by themselves. */
 internal fun isLastWord(
     code: Int,
@@ -122,6 +127,9 @@ class DisplayScreen(
 
     /** The camera is the one looked at, not the screen. */
     private var lens = connect == null && camera != null
+
+    /** The "Screen | Camera" choice, where the page was built with both. */
+    private var choice: View? = null
 
     private val main = Handler(Looper.getMainLooper())
     private var session: Session? = null
@@ -234,10 +242,11 @@ class DisplayScreen(
             )
             if (connect != null && camera != null) {
                 val names = listOf(ui.string(R.string.display_screen_tab), ui.string(R.string.display_camera_tab))
-                val choice = ui.segmented(names, 0) { look(it == 1) }
-                choice.background = ui.rounded(BACKING, Space.CARD_RADIUS)
+                val both = ui.segmented(names, 0) { look(it == 1) }
+                both.background = ui.rounded(BACKING, Space.CARD_RADIUS)
+                choice = both
                 addView(
-                    choice,
+                    both,
                     FrameLayout.LayoutParams(WRAP, WRAP, Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply {
                         setMargins(corner, corner, corner, corner)
                     },
@@ -291,6 +300,11 @@ class DisplayScreen(
                 }
             },
         )
+    }
+
+    /** The laptop may stop offering its camera: the choice goes, unless it is what is being looked at. */
+    fun cameraOffered(offered: Boolean) {
+        choice?.visibility = if (offered || lens) View.VISIBLE else View.GONE
     }
 
     private fun look(atCamera: Boolean) {
@@ -636,7 +650,7 @@ class DisplayScreen(
                         tell { showBlocked() }
                     } else if (line != null) {
                         // A camera can be switched on, freed or plugged in meanwhile, so it offers Try again too.
-                        val again = line == R.string.display_lost || (filming && code != MediaWire.STATE_NO_ENCODER)
+                        val again = line == R.string.display_lost || (filming && worthRetrying(code))
                         tell { show(line, again = again) }
                     }
                 }

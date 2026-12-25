@@ -193,6 +193,7 @@ internal fun MainActivity.linkFrame(
                 page.films,
                 Feature.LAPTOP_CAMERA in state.features,
             )
+    if (named) displayPage?.cameraOffered(Feature.LAPTOP_CAMERA in state.features)
     if (behind) {
         goTo(screen)
     }

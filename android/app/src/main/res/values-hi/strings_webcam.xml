@@ -22,7 +22,7 @@
     <string name="screen_dont_show">न दिखाएँ</string>
     <string name="display_screen_tab">स्क्रीन</string>
     <string name="display_camera_tab">कैमरा</string>
-    <string name="camera_remote_off">लैपटॉप पर बंद है। लैपटॉप पर Edgepad में, कैमरा से चालू करें।</string>
+    <string name="camera_remote_off">लैपटॉप पर रोका गया। लैपटॉप पर Edgepad में, कैमरा से चालू करें, फिर यह फ़ोन दोबारा जोड़ें।</string>
     <string name="camera_remote_busy">लैपटॉप का कैमरा इस्तेमाल में है</string>
     <string name="camera_remote_none">लैपटॉप में कैमरा नहीं है</string>
     <string name="camera_remote_denied">Windows कैमरा रोक रहा है। लैपटॉप की कैमरा गोपनीयता सेटिंग में अनुमति दें।</string>

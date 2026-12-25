@@ -22,7 +22,7 @@
     <string name="screen_dont_show">Не показывать</string>
     <string name="display_screen_tab">Экран</string>
     <string name="display_camera_tab">Камера</string>
-    <string name="camera_remote_off">Выключена на ноутбуке. Включите её в Edgepad на ноутбуке, раздел «Камера».</string>
+    <string name="camera_remote_off">Остановлена на ноутбуке. Включите её в Edgepad на ноутбуке, раздел «Камера», и переподключите этот телефон.</string>
     <string name="camera_remote_busy">Камера ноутбука занята</string>
     <string name="camera_remote_none">В ноутбуке нет камеры</string>
     <string name="camera_remote_denied">Windows блокирует камеру. Разрешите её в настройках конфиденциальности камеры на ноутбуке.</string>

@@ -22,7 +22,7 @@
     <string name="screen_dont_show">表示しない</string>
     <string name="display_screen_tab">画面</string>
     <string name="display_camera_tab">カメラ</string>
-    <string name="camera_remote_off">パソコンでオフになっています。パソコンの Edgepad の「カメラ」でオンにしてください。</string>
+    <string name="camera_remote_off">パソコンで停止されました。パソコンの Edgepad の「カメラ」でオンにしてから、このスマートフォンを接続し直してください。</string>
     <string name="camera_remote_busy">パソコンのカメラは使用中です</string>
     <string name="camera_remote_none">パソコンにカメラがありません</string>
     <string name="camera_remote_denied">Windows がカメラをブロックしています。パソコンのカメラのプライバシー設定で許可してください。</string>

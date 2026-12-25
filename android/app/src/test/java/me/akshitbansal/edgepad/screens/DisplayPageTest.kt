@@ -41,4 +41,11 @@ class DisplayPageTest {
         assertTrue(isLastWord(MediaWire.STATE_NO_CAMERA, camera = true))
         assertFalse(isLastWord(MediaWire.STATE_NO_CAMERA, camera = false))
     }
+
+    @Test
+    fun aStopOnTheLaptopOffersNoButton() {
+        assertFalse(worthRetrying(MediaWire.STATE_STOPPED))
+        assertFalse(worthRetrying(MediaWire.STATE_NO_ENCODER))
+        assertTrue(worthRetrying(MediaWire.STATE_BUSY))
+    }
 }

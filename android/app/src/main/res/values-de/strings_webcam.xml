@@ -22,7 +22,7 @@
     <string name="screen_dont_show">Nicht anzeigen</string>
     <string name="display_screen_tab">Bildschirm</string>
     <string name="display_camera_tab">Kamera</string>
-    <string name="camera_remote_off">Am Laptop ausgeschaltet. Schalte sie in Edgepad auf dem Laptop unter Kamera ein.</string>
+    <string name="camera_remote_off">Am Laptop gestoppt. Schalte sie in Edgepad auf dem Laptop unter Kamera ein und verbinde dieses Handy neu.</string>
     <string name="camera_remote_busy">Die Kamera des Laptops wird gerade benutzt</string>
     <string name="camera_remote_none">Der Laptop hat keine Kamera</string>
     <string name="camera_remote_denied">Windows blockiert die Kamera. Erlaube sie in den Kamera-Datenschutzeinstellungen des Laptops.</string>

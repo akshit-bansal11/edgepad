@@ -22,7 +22,7 @@
     <string name="screen_dont_show">No mostrar</string>
     <string name="display_screen_tab">Pantalla</string>
     <string name="display_camera_tab">Cámara</string>
-    <string name="camera_remote_off">Desactivada en el portátil. Actívala en Edgepad en el portátil, Cámara.</string>
+    <string name="camera_remote_off">Detenida en el portátil. Actívala en Edgepad en el portátil, Cámara, y vuelve a conectar este teléfono.</string>
     <string name="camera_remote_busy">La cámara del portátil está en uso</string>
     <string name="camera_remote_none">El portátil no tiene cámara</string>
     <string name="camera_remote_denied">Windows bloquea la cámara. Permítela en la privacidad de la cámara del portátil.</string>
