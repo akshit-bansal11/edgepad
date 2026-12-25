@@ -382,22 +382,22 @@ public sealed class StreamingTests
 
     [Theory]
     // A view started on a locked screen, whose first page is on the user's own desktop.
-    [InlineData(0, 0, true, false, false, LockState.Locked)]
+    [InlineData(0, 0, true, false, false, "Locked")]
     // Another user switched to: this session is disconnected.
-    [InlineData(4, 1, true, false, false, LockState.Locked)]
+    [InlineData(4, 1, true, false, false, "Locked")]
     // The sign-in screen after sleep.
-    [InlineData(0, 0, false, false, false, LockState.Locked)]
+    [InlineData(0, 0, false, false, false, "Locked")]
     // Windows does not answer, or says it does not know.
-    [InlineData(null, null, true, false, false, LockState.Locked)]
-    [InlineData(0, -1, true, false, false, LockState.Locked)]
+    [InlineData(null, null, true, false, false, "Locked")]
+    [InlineData(0, -1, true, false, false, "Locked")]
     // A password screensaver.
-    [InlineData(0, 1, true, true, false, LockState.Locked)]
+    [InlineData(0, 1, true, true, false, "Locked")]
     // Another desktop with no prompt to show for it.
-    [InlineData(0, 1, false, false, false, LockState.Locked)]
+    [InlineData(0, 1, false, false, false, "Locked")]
     // A lock with a prompt waiting behind it is a lock.
-    [InlineData(0, 0, false, false, true, LockState.Locked)]
-    [InlineData(0, 1, false, false, true, LockState.Asking)]
-    [InlineData(0, 1, true, false, false, LockState.Open)]
+    [InlineData(0, 0, false, false, true, "Locked")]
+    [InlineData(0, 1, false, false, true, "Asking")]
+    [InlineData(0, 1, true, false, false, "Open")]
     public void TheScreenIsOpenOnlyWhenWindowsSaysSo(int? state, int? flags, bool defaultDesktop, bool saver, bool prompt, string expected) =>
         Assert.Equal(expected, ScreenLock.Judge(state, flags, defaultDesktop, saver, () => prompt).ToString());
 

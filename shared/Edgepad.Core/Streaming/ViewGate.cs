@@ -16,6 +16,10 @@ internal static class ViewGate
     /// <summary>Whether a picture of the screen may leave this laptop now. Asked before every frame.</summary>
     public static bool MayLeave(bool stopped, bool replaced, LockState state, CapturedScreen? screen, bool told) =>
         !stopped && !replaced && state == LockState.Open && screen is not null && told;
+
+    /// <summary>The same for a laptop that only tells locked from not, and has no card to hide.</summary>
+    public static bool MayLeave(bool stopped, bool replaced, bool locked, CapturedScreen? screen, BarState bar) =>
+        MayLeave(stopped, replaced, locked ? LockState.Locked : LockState.Open, screen, bar.Shown);
 }
 
 /// <summary>
