@@ -170,6 +170,14 @@ fn the_engines_words_have_a_place_in_the_app() {
     assert!(read("app/src/webcam.rs").contains("\"edgepad-camera-setup.exe\""));
 }
 
+/// A window built focused is forced forward the same way `set_focus` is (clippy.toml bans that).
+#[test]
+fn the_window_is_built_unfocused() {
+    let shell = read("app/src/shell.rs");
+    assert_eq!(shell.matches("WebviewWindowBuilder::new(").count(), 1);
+    assert!(shell.contains(".focused(false);"));
+}
+
 #[test]
 fn the_page_may_call_these_commands_and_nothing_else() {
     let capability: serde_json::Value =
