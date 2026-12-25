@@ -8,4 +8,14 @@
   <string name="webcam_call">Остановлено из-за звонка</string>
   <string name="webcam_no_encoder">Этот телефон не может кодировать видео</string>
   <string name="webcam_uses_body">Для сканирования QR, чтобы прочитать код, который ноутбук показывает при сопряжении, и для веб-камеры, чтобы передавать изображение на ноутбук, пока открыта эта страница. Ничего не записывается и не сохраняется, и Android сначала спрашивает.</string>
+    <string name="camera_ask_title">Разрешить %1$s включить камеру этого телефона?</string>
+    <string name="camera_allow">Разрешить</string>
+    <string name="camera_deny">Не разрешать</string>
+    <string name="camera_in_use">%1$s использует камеру</string>
+    <string name="camera_stop">Остановить</string>
+    <string name="camera_wants">%1$s хочет использовать камеру этого телефона. Нажмите, чтобы разрешить.</string>
+    <string name="screen_wants">%1$s хочет видеть экран этого телефона. Нажмите, чтобы разрешить.</string>
+    <string name="camera_channel">Камера используется</string>
+    <string name="camera_ask_channel">Запросы ноутбука</string>
+    <string name="camera_setting">%1$s может использовать камеру</string>
 </resources>

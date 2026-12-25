@@ -8,4 +8,14 @@
   <string name="webcam_call">Wegen eines Anrufs beendet</string>
   <string name="webcam_no_encoder">Dieses Telefon kann kein Video kodieren</string>
   <string name="webcam_uses_body">Für QR scannen, um den Code zu lesen, den ein Laptop beim Koppeln zeigt, und für Webcam, um das Bild an deinen Laptop zu senden, solange diese Seite offen ist. Nichts wird aufgenommen oder gespeichert, und Android fragt vorher.</string>
+    <string name="camera_ask_title">%1$s erlauben, die Kamera dieses Handys einzuschalten?</string>
+    <string name="camera_allow">Erlauben</string>
+    <string name="camera_deny">Nicht erlauben</string>
+    <string name="camera_in_use">%1$s verwendet die Kamera</string>
+    <string name="camera_stop">Beenden</string>
+    <string name="camera_wants">%1$s möchte die Kamera dieses Handys nutzen. Zum Erlauben tippen.</string>
+    <string name="screen_wants">%1$s möchte den Bildschirm dieses Handys sehen. Zum Erlauben tippen.</string>
+    <string name="camera_channel">Kamera in Verwendung</string>
+    <string name="camera_ask_channel">Anfragen vom Laptop</string>
+    <string name="camera_setting">%1$s darf die Kamera verwenden</string>
 </resources>

@@ -8,4 +8,14 @@
   <string name="webcam_call">Gestopt voor een oproep</string>
   <string name="webcam_no_encoder">Deze telefoon kan geen video coderen</string>
   <string name="webcam_uses_body">Voor QR scannen, om de code te lezen die een laptop bij het koppelen toont, en voor Webcam, om het beeld naar je laptop te sturen zolang die pagina open is. Er wordt niets opgenomen of bewaard, en Android vraagt het eerst.</string>
+    <string name="camera_ask_title">%1$s de camera van deze telefoon laten aanzetten?</string>
+    <string name="camera_allow">Toestaan</string>
+    <string name="camera_deny">Niet toestaan</string>
+    <string name="camera_in_use">%1$s gebruikt de camera</string>
+    <string name="camera_stop">Stoppen</string>
+    <string name="camera_wants">%1$s wil de camera van deze telefoon gebruiken. Tik om toe te staan.</string>
+    <string name="screen_wants">%1$s wil het scherm van deze telefoon zien. Tik om toe te staan.</string>
+    <string name="camera_channel">Camera in gebruik</string>
+    <string name="camera_ask_channel">Verzoeken van de laptop</string>
+    <string name="camera_setting">%1$s mag de camera gebruiken</string>
 </resources>

@@ -54,6 +54,8 @@ class LaptopConnections(
     var events: Events,
     /** Null, as in most tests, holds no retry back. */
     private val networks: Networks? = null,
+    /** Null, as in most tests, ignores a laptop that asks for this phone's camera or screen. */
+    private val asks: StreamAsks? = null,
 ) {
     /** Stops the network watch; null while no lost laptop is being waited for. */
     private var unwatch: (() -> Unit)? = null
@@ -387,11 +389,18 @@ class LaptopConnections(
         laptop.awaiting = false
     }
 
+    // Only a paired laptop over the encrypted network link, and not one that took this phone as a second player.
+    private fun streamPeer(laptop: Laptop): StreamAsks.Peer {
+        val network = laptop.target is Target.Network && laptop.kind != Transport.BLUETOOTH
+        return StreamAsks.Peer(laptop.id, nameOf(laptop), network && !laptop.state.guest)
+    }
+
     private fun end(laptop: Laptop) {
         stopRetry(laptop)
         cancelSwitch(laptop)
         laptop.reconnecting = false
         laptop.ending = true
+        asks?.gone(laptop.id)
         laptop.link?.close(LaptopLink.Closure(LaptopLink.Cause.ENDED))
         syncWatch()
     }
@@ -443,6 +452,7 @@ class LaptopConnections(
         closure: LaptopLink.Closure,
     ) {
         stopPinger(laptop)
+        asks?.gone(laptop.id)
         // A real player 2 changing transport left no first-phone session behind, so there is nothing to wait out.
         if (link.wasConnected) laptop.endedAt = scheduler.now().takeUnless { laptop.state.guest }
         // The laptop may let go of the old link as the new one comes in: that is the switch, not a drop.
@@ -801,6 +811,10 @@ class LaptopConnections(
                 if (PhoneFeatures.on(Feature.PHONE_NOTIFY, laptop.state.features)) {
                     PhoneNotificationRelay.shared.reply(frame.text)
                 }
+                return
+            }
+            if (frame is Frame.Text && frame.kind == TextKind.STREAM_ASK.id) {
+                asks?.asked(streamPeer(laptop), frame.text)
                 return
             }
             val kept = laptop.state.take(frame)

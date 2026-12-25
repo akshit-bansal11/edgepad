@@ -46,7 +46,8 @@ private const val QUARTER = 90
 class CameraSource(
     private val context: Context,
     socket: MediaSocket,
-    private val preview: Surface,
+    /** Where the person sees the picture, or null when nothing shows it. */
+    private val preview: Surface?,
     private var front: Boolean,
     @Volatile private var turn: Int,
     private val alive: () -> Boolean,
@@ -162,13 +163,13 @@ class CameraSource(
         try {
             val made = CameraGl()
             gl = made
-            onScreen = made.window(preview)
+            onScreen = preview?.let(made::window)
             toEncoder = made.window(to.surface)
         } catch (e: IllegalStateException) {
             Log.w(TAG, "The picture cannot be drawn", e)
         }
-        // No preview, nothing sent.
-        if (onScreen == null || toEncoder == null) {
+        // A page that cannot show the picture sends none.
+        if ((preview != null && onScreen == null) || toEncoder == null) {
             over(MediaWire.STATE_FAILED, R.string.webcam_unavailable)
             return false
         }

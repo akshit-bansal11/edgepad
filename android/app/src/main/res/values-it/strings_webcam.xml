@@ -8,4 +8,14 @@
   <string name="webcam_call">Interrotto per una chiamata</string>
   <string name="webcam_no_encoder">Questo telefono non può codificare video</string>
   <string name="webcam_uses_body">Per Scansiona QR, per leggere il codice che il portatile mostra durante l’associazione, e per Webcam, per inviare l’immagine al portatile mentre quella pagina è aperta. Niente viene registrato o salvato, e Android chiede prima.</string>
+    <string name="camera_ask_title">Consentire a %1$s di accendere la fotocamera di questo telefono?</string>
+    <string name="camera_allow">Consenti</string>
+    <string name="camera_deny">Non consentire</string>
+    <string name="camera_in_use">%1$s sta usando la fotocamera</string>
+    <string name="camera_stop">Interrompi</string>
+    <string name="camera_wants">%1$s vuole usare la fotocamera di questo telefono. Tocca per consentire.</string>
+    <string name="screen_wants">%1$s vuole vedere lo schermo di questo telefono. Tocca per consentire.</string>
+    <string name="camera_channel">Fotocamera in uso</string>
+    <string name="camera_ask_channel">Richieste del portatile</string>
+    <string name="camera_setting">%1$s può usare la fotocamera</string>
 </resources>

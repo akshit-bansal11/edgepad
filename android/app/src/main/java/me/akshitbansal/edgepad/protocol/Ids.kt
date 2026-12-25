@@ -445,6 +445,12 @@ enum class TextKind(
 
     /** Laptop to phone, before every TEXT 9 and also when empty: the features that do not fit it, in its form. */
     FEATURES_MORE(64),
+
+    /** Laptop to phone, network links only: start or stop one of this phone's streams; see [StreamAsk]. */
+    STREAM_ASK(65),
+
+    /** Phone to laptop: where the asked stream stands, on every change. */
+    STREAM_STATE(66),
     ;
 
     fun frame(text: String): Frame = Frame.Text(id, text)

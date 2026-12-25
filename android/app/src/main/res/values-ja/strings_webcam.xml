@@ -8,4 +8,14 @@
   <string name="webcam_call">通話のため停止しました</string>
   <string name="webcam_no_encoder">このスマートフォンは動画をエンコードできません</string>
   <string name="webcam_uses_body">QR スキャンではペアリング時にノートパソコンが表示するコードの読み取りに、ウェブカメラではそのページを開いている間の映像の送信に使います。何も録画・保存せず、Android が事前に確認します。</string>
+    <string name="camera_ask_title">%1$s にこのスマートフォンのカメラの起動を許可しますか？</string>
+    <string name="camera_allow">許可</string>
+    <string name="camera_deny">許可しない</string>
+    <string name="camera_in_use">%1$s がカメラを使用中</string>
+    <string name="camera_stop">停止</string>
+    <string name="camera_wants">%1$s がこのスマートフォンのカメラを使おうとしています。タップして許可してください。</string>
+    <string name="screen_wants">%1$s がこのスマートフォンの画面を見ようとしています。タップして許可してください。</string>
+    <string name="camera_channel">カメラ使用中</string>
+    <string name="camera_ask_channel">ノートパソコンからのリクエスト</string>
+    <string name="camera_setting">%1$s はカメラを使用できます</string>
 </resources>

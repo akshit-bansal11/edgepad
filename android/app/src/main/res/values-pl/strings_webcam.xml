@@ -8,4 +8,14 @@
   <string name="webcam_call">Zatrzymano z powodu połączenia</string>
   <string name="webcam_no_encoder">Ten telefon nie może kodować wideo</string>
   <string name="webcam_uses_body">Do skanowania QR, aby odczytać kod pokazywany przez laptopa przy parowaniu, oraz do kamery internetowej, aby wysyłać obraz na laptopa, dopóki ta strona jest otwarta. Nic nie jest nagrywane ani zapisywane, a Android najpierw pyta.</string>
+    <string name="camera_ask_title">Pozwolić %1$s włączyć aparat w tym telefonie?</string>
+    <string name="camera_allow">Zezwól</string>
+    <string name="camera_deny">Nie zezwalaj</string>
+    <string name="camera_in_use">%1$s używa aparatu</string>
+    <string name="camera_stop">Zatrzymaj</string>
+    <string name="camera_wants">%1$s chce użyć aparatu w tym telefonie. Dotknij, aby zezwolić.</string>
+    <string name="screen_wants">%1$s chce zobaczyć ekran tego telefonu. Dotknij, aby zezwolić.</string>
+    <string name="camera_channel">Aparat w użyciu</string>
+    <string name="camera_ask_channel">Prośby z laptopa</string>
+    <string name="camera_setting">%1$s może używać aparatu</string>
 </resources>

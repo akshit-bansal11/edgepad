@@ -46,6 +46,7 @@ class ShareService : Service() {
      * on the main thread whether the link it belongs to still stands. Neither may hold an activity.
      */
     class Offer(
+        val laptopId: String,
         val laptopName: String,
         val connect: () -> MediaSocket?,
         val alive: () -> Boolean,
@@ -113,6 +114,7 @@ class ShareService : Service() {
             }
             share = Share(offer, projection, socket)
             share?.begin()
+            owner = offer.laptopId
             changed(true)
         } catch (e: SecurityException) {
             Log.w(TAG, "Screen capture was refused", e)
@@ -368,10 +370,17 @@ class ShareService : Service() {
         /** Whether this phone's screen is being sent; [onChange] is told. Main thread only, as both are. */
         var running = false
             private set
+
+        /** The laptop it is going to while [running]. */
+        var owner: String? = null
+            private set
         var onChange: (() -> Unit)? = null
 
         private fun changed(on: Boolean) {
             running = on
+            val to = owner
+            if (!on) owner = null
+            if (on && to != null) RemoteStreams.asks.shareStarted(to) else if (!on) RemoteStreams.asks.shareEnded()
             onChange?.invoke()
         }
 

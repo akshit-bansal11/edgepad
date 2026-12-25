@@ -8,4 +8,14 @@
   <string name="webcam_call">توقّف بسبب مكالمة</string>
   <string name="webcam_no_encoder">لا يستطيع هذا الهاتف ترميز الفيديو</string>
   <string name="webcam_uses_body">لمسح رمز QR، لقراءة الرمز الذي يعرضه الحاسوب عند الإقران، ولكاميرا الويب، لإرسال الصورة إلى حاسوبك ما دامت تلك الصفحة مفتوحة. لا يُسجَّل أو يُحفظ أي شيء، ويسأل Android أولاً.</string>
+    <string name="camera_ask_title">السماح لـ %1$s بتشغيل كاميرا هذا الهاتف؟</string>
+    <string name="camera_allow">سماح</string>
+    <string name="camera_deny">عدم السماح</string>
+    <string name="camera_in_use">%1$s يستخدم الكاميرا</string>
+    <string name="camera_stop">إيقاف</string>
+    <string name="camera_wants">%1$s يريد استخدام كاميرا هذا الهاتف. اضغط للسماح.</string>
+    <string name="screen_wants">%1$s يريد رؤية شاشة هذا الهاتف. اضغط للسماح.</string>
+    <string name="camera_channel">الكاميرا قيد الاستخدام</string>
+    <string name="camera_ask_channel">طلبات الكمبيوتر المحمول</string>
+    <string name="camera_setting">يمكن لـ %1$s استخدام الكاميرا</string>
 </resources>
