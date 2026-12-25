@@ -139,5 +139,10 @@ done <"$list" >>"$out"
     echo "https://github.com/rust-lang/rust"
     echo
     cat "$apache"
+    echo "================================================================================"
+    echo "WebView2 loader (Microsoft.Web.WebView2 SDK, linked into the desktop app)"
+    echo "Licence: BSD-3-Clause"
+    echo
+    cat scripts/webview2-loader-license.txt
 } >>"$out"
 echo "notices: $(grep -c '(Rust crate, in the desktop app)' "$out") crates added to $out"
