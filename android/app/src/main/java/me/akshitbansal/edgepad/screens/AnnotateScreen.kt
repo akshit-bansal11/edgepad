@@ -14,6 +14,7 @@ import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
+import android.widget.Toast
 import me.akshitbansal.edgepad.LaserSizes
 import me.akshitbansal.edgepad.OPAQUE
 import me.akshitbansal.edgepad.R
@@ -130,6 +131,7 @@ class AnnotateScreen(
     // The laptop's screen behind the ink.
     private val asks = PeekAsks()
     private var peeking = false
+    private var saidLocked = false
     private val peekButton =
         glyph(R.drawable.ic_set_image, ui.string(R.string.annotate_peek)) { peekOn(!peeking) }
     private val refreshButton =
@@ -193,6 +195,14 @@ class AnnotateScreen(
     fun peek(data: ByteArray) {
         asks.answered()
         if (!peeking || canvas.width == 0 || canvas.height == 0) return
+        // No picture at all is the laptop saying it is locked: the still goes, and it is said once.
+        if (data.isEmpty()) {
+            canvas.showPeek(null)
+            if (!saidLocked) Toast.makeText(ui.context, R.string.display_locked, Toast.LENGTH_SHORT).show()
+            saidLocked = true
+            return
+        }
+        saidLocked = false
         // ponytail: decoded on the main thread, one picture every 2 s; move to a worker if it shows as jank.
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeByteArray(data, 0, data.size, bounds)

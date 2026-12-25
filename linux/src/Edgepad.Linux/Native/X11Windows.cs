@@ -142,6 +142,12 @@ internal static partial class X11Windows
     /// </summary>
     public static bool Close(IReadOnlyList<nuint> windows) => Send("_NET_CLOSE_WINDOW", windows, CloseMessage);
 
+    /// <summary>Puts the window on every virtual desktop, so it follows the owner. False when nothing could be sent.</summary>
+    public static bool Stick(nuint window) => Send("_NET_WM_DESKTOP", [window], StickMessage);
+
+    /// <summary>_NET_WM_DESKTOP: the desktop, all of them being 0xFFFFFFFF, then the source.</summary>
+    internal static byte[] StickMessage(nuint window, nuint messageType) => ClientMessage(window, messageType, 0xFFFFFFFF, PagerSource);
+
     /// <summary>_NET_ACTIVE_WINDOW: source, then timestamp and the requestor's active window, both 0.</summary>
     internal static byte[] RaiseMessage(nuint window, nuint messageType) => ClientMessage(window, messageType, PagerSource, 0);
 

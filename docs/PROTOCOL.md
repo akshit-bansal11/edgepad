@@ -199,7 +199,7 @@ The kind is data, not a codec error:
 | 5 | NOTIFICATION | laptop to phone: `app`, `title` and `body` joined by line feeds, in UTF-8, the label being the notification's id; see [Notifications](#notifications) |
 | 6 | PERM_ASK | laptop to phone: an approval the phone can answer with TEXT 31; label `id/f`, `f` 1 when complete and 0 when over the cap; see [Dashboard widgets and screens](#dashboard-widgets-and-screens) |
 | 7 | (reserved) | was GIT, removed in 5.2.5; never reused. A build that receives it drops and counts it |
-| 8 | SCREEN_PEEK | laptop to phone, the answer to ACTION 15: one JPEG of the primary display, long side at most 1280 px, the laptop's annotation ink included (the phone draws over it); label empty |
+| 8 | SCREEN_PEEK | laptop to phone, the answer to ACTION 15: one JPEG of the primary display, long side at most 1280 px, the laptop's annotation ink included (the phone draws over it); label empty. No bytes at all says the laptop is locked: the phone drops the still it shows |
 | 9 | PHONE_NOTIFICATION | phone to laptop: a phone notification; label `id/flags` (`r` = has a reply action); body `app`, `title` and `body` joined by line feeds in UTF-8, at most 1024 bytes, capped at 40, 60 and 200 code points; see [5.5.0 additions](#550-additions) |
 
 A receiver reads a kind it does not know to its BLOB_END and drops it, counting it. Which side sends which kind, the size caps and the pacing belong to the feature that uses each kind; this section fixes only the frames.

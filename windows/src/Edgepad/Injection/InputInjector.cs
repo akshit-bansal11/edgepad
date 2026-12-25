@@ -31,7 +31,42 @@ internal sealed class InputInjector : IDisposable
     // Set by Dispose: releasing held keys as the session ends says nothing to a phone that is going away.
     private bool releasing;
 
-    public InputInjector() => blocked = new(() => Environment.TickCount64, state => BlockedChanged?.Invoke(state));
+    private readonly Func<NativeInput[], bool> send;
+
+    // Releases Windows refused, sent again until it takes them.
+    private readonly OwedReleases owed;
+
+    public InputInjector()
+        : this(SendToWindows, OwedReleases.Shared)
+    {
+    }
+
+    internal InputInjector(Func<NativeInput[], bool> send, OwedReleases owed)
+    {
+        this.send = send;
+        this.owed = owed;
+        blocked = new(() => Environment.TickCount64, state => BlockedChanged?.Invoke(state));
+    }
+
+    internal static bool SendToWindows(NativeInput[] batch) => NativeMethods.SendInput((uint)batch.Length, batch, InputSize) == batch.Length;
+
+    // A press cancels what is still owed for that key, or the retry would lift it again.
+    private void Press(int id, NativeInput down)
+    {
+        owed.Forget(id);
+        Send([down]);
+    }
+
+    private void LetGo(int id, NativeInput up)
+    {
+        NativeInput[] batch = [up];
+        if (!Send(batch))
+        {
+            owed.Owe(id, up);
+        }
+    }
+
+    private static int ButtonId(byte id) => 0x10000 + id;
 
     /// <summary>
     /// Batches Windows refused. SendInput is silently blocked when an elevated window has focus (UIPI),
@@ -55,13 +90,13 @@ internal sealed class InputInjector : IDisposable
             if (down)
             {
                 heldButtons.Add(id);
+                Press(ButtonId(id), InputBuilder.Mouse(downFlag));
             }
             else
             {
                 heldButtons.Remove(id);
+                LetGo(ButtonId(id), InputBuilder.Mouse(upFlag));
             }
-
-            Send([InputBuilder.Mouse(down ? downFlag : upFlag)]);
         }
     }
 
@@ -72,8 +107,11 @@ internal sealed class InputInjector : IDisposable
         {
             foreach (var id in heldButtons)
             {
-                NativeInput[] batch = [InputBuilder.Mouse(InputBuilder.ButtonFlags(id).Up)];
-                _ = NativeMethods.SendInput(1, batch, InputSize);
+                var up = InputBuilder.Mouse(InputBuilder.ButtonFlags(id).Up);
+                if (!send([up]))
+                {
+                    owed.Owe(ButtonId(id), up);
+                }
             }
 
             heldButtons.Clear();
@@ -136,13 +174,13 @@ internal sealed class InputInjector : IDisposable
         if (down)
         {
             heldCodes.Add(code);
+            Press(code, InputBuilder.VirtualKey(code, up: false));
         }
         else
         {
             heldCodes.Remove(code);
+            LetGo(code, InputBuilder.VirtualKey(code, up: true));
         }
-
-        Send([InputBuilder.VirtualKey(code, up: !down)]);
     }
 
     public bool IsHeld(Keys key) => heldKeys.Contains(key);
@@ -151,7 +189,7 @@ internal sealed class InputInjector : IDisposable
     {
         if (heldKeys.Add(key))
         {
-            Send([InputBuilder.Key(key, up: false)]);
+            Press((int)key, InputBuilder.Key(key, up: false));
         }
     }
 
@@ -159,7 +197,7 @@ internal sealed class InputInjector : IDisposable
     {
         if (heldKeys.Remove(key))
         {
-            Send([InputBuilder.Key(key, up: true)]);
+            LetGo((int)key, InputBuilder.Key(key, up: true));
         }
     }
 
@@ -168,12 +206,12 @@ internal sealed class InputInjector : IDisposable
         releasing = true;
         foreach (var key in heldKeys)
         {
-            Send([InputBuilder.Key(key, up: true)]);
+            LetGo((int)key, InputBuilder.Key(key, up: true));
         }
 
         foreach (var code in heldCodes)
         {
-            Send([InputBuilder.VirtualKey(code, up: true)]);
+            LetGo(code, InputBuilder.VirtualKey(code, up: true));
         }
 
         heldKeys.Clear();
@@ -182,19 +220,28 @@ internal sealed class InputInjector : IDisposable
         {
             foreach (var id in heldButtons)
             {
-                Send([InputBuilder.Mouse(InputBuilder.ButtonFlags(id).Up)]);
+                LetGo(ButtonId(id), InputBuilder.Mouse(InputBuilder.ButtonFlags(id).Up));
             }
 
             heldButtons.Clear();
         }
     }
 
-    private void Send(NativeInput[] batch)
+    private bool Send(NativeInput[] batch)
     {
-        if (batch.Length > 0)
+        if (batch.Length == 0)
         {
-            Counted(NativeMethods.SendInput((uint)batch.Length, batch, InputSize) == batch.Length);
+            return true;
         }
+
+        var taken = send(batch);
+        Counted(taken);
+        if (taken)
+        {
+            owed.Retry();
+        }
+
+        return taken;
     }
 
     private void Counted(bool taken)

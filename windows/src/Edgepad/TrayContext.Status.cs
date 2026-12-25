@@ -149,7 +149,7 @@ internal sealed partial class TrayContext
         var shown = statusMemory.Resolve(status, now);
         shownNow = shown;
         menu.Header.SetStatus(shown);
-        icon.Text = TooltipFor(shown.Text);
+        icon.Text = TrayStatus.Tooltip(shown.Text, MaxTooltipLength);
 
         var connected = shown.IsConnected;
         if (connected == wasConnected)

@@ -129,9 +129,6 @@
   <data name="Viewing_Hide" xml:space="preserve">
     <value>숨기기</value>
   </data>
-  <data name="Viewing_StopName" xml:space="preserve">
-    <value>{0} 중지</value>
-  </data>
   <data name="Viewing_Stop" xml:space="preserve">
     <value>중지</value>
   </data>

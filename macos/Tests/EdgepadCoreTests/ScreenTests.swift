@@ -435,6 +435,55 @@ final class ScreenViewTests: SessionTestCase {
         XCTAssertNil(dispatcher.pointAt)
     }
 
+    func testALockedMacIsPressedByNothingButReleasesArrive() throws {
+        let session = live()
+        _ = try watching(session)
+        share.locked = true
+        let presses: [Frame] = [
+            .move(dx: 1, dy: 1), .scroll(dx: 0, dy: 120), .zoom(delta: 120), .pointerButton(id: 0, down: true),
+            .key(code: 0x41, down: true), .text(kind: TextKind.type.rawValue, value: "a"),
+            .text(kind: TextKind.macroRun.rawValue, value: "0"), .text(kind: TextKind.sceneRun.rawValue, value: "1"),
+            .runAction(id: ActionId.macroBase.rawValue), .runAction(id: ActionId.annotateBegin.rawValue),
+            .pen(x: 1, y: 1, state: 0), .pointAt(x: 1, y: 1),
+        ]
+        let before = input.calls.count
+        for (index, frame) in presses.enumerated() {
+            session.receive(FrameCodec.encode(frame))
+            XCTAssertEqual(dispatcher.dropped, index + 1, "\\(frame)")
+        }
+        XCTAssertEqual(input.calls.count, before)
+
+        session.receive(FrameCodec.encode(.key(code: 0x41, down: false)))
+        session.receive(FrameCodec.encode(.pointerButton(id: 0, down: false)))
+        XCTAssertEqual(dispatcher.dropped, presses.count)
+        XCTAssertEqual(input.calls.count, before + 2)
+
+        share.locked = false
+        session.receive(FrameCodec.encode(.key(code: 0x41, down: true)))
+        XCTAssertEqual(dispatcher.dropped, presses.count)
+    }
+
+    func testALockBetweenTwoScreenPicturesStopsTheNextOne() {
+        var locked = false
+        var captures: [([UInt8]?) -> Void] = []
+        var sent: [[UInt8]] = []
+        let peek = ScreenPeek(
+            capture: { captures.append($0) },
+            send: { jpeg, done in
+                sent.append(jpeg)
+                done()
+            },
+            locked: { locked })
+        XCTAssertTrue(peek.ask())
+        captures[0]([1])
+        XCTAssertTrue(peek.ask())
+        locked = true
+        captures[1]([1])
+        XCTAssertTrue(peek.ask())
+        XCTAssertEqual(captures.count, 2)
+        XCTAssertEqual(sent, [[1], [], []])
+    }
+
     func testStopLastsForTheSessionWhateverTheSocketDoes() throws {
         let session = live()
         let view = try watching(session)

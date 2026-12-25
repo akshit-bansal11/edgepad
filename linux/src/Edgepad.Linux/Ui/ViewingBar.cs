@@ -107,6 +107,12 @@ internal sealed class ViewingBar(string phone, Action onStop)
         {
             up.Topmost = false;
             up.Topmost = true;
+
+            // Every second, as the raise is: a window manager that was not ready the first time hears it again.
+            if (Volatile.Read(ref id) is var bar && bar != 0)
+            {
+                _ = X11Windows.Stick(bar);
+            }
         }
     });
 

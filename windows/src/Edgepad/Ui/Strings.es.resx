@@ -129,9 +129,6 @@
   <data name="Viewing_Hide" xml:space="preserve">
     <value>Ocultar</value>
   </data>
-  <data name="Viewing_StopName" xml:space="preserve">
-    <value>Detener {0}</value>
-  </data>
   <data name="Viewing_Stop" xml:space="preserve">
     <value>Detener</value>
   </data>

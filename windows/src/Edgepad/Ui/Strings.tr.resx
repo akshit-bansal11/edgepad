@@ -129,9 +129,6 @@
   <data name="Viewing_Hide" xml:space="preserve">
     <value>Gizle</value>
   </data>
-  <data name="Viewing_StopName" xml:space="preserve">
-    <value>{0} bağlantısını durdur</value>
-  </data>
   <data name="Viewing_Stop" xml:space="preserve">
     <value>Durdur</value>
   </data>
