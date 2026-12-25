@@ -1,6 +1,5 @@
 package me.akshitbansal.edgepad
 
-import android.Manifest
 import android.content.pm.ActivityInfo
 import android.os.Build
 import android.os.SystemClock
@@ -16,7 +15,6 @@ import me.akshitbansal.edgepad.MainActivity.Companion.DISCORD_URL
 import me.akshitbansal.edgepad.MainActivity.Companion.GITHUB_URL
 import me.akshitbansal.edgepad.MainActivity.Companion.WHATS_NEW_DELAY_MS
 import me.akshitbansal.edgepad.MainActivity.Companion.alwaysSideways
-import me.akshitbansal.edgepad.MainActivity.Companion.REQUEST_WEBCAM
 import me.akshitbansal.edgepad.MainActivity.Companion.followsPhone
 import me.akshitbansal.edgepad.MainActivity.Companion.immersive
 import me.akshitbansal.edgepad.MainActivity.Companion.laptopScreens
@@ -53,7 +51,6 @@ import me.akshitbansal.edgepad.screens.DataUsesScreen
 import me.akshitbansal.edgepad.screens.DeveloperHub
 import me.akshitbansal.edgepad.screens.DialFeelScreen
 import me.akshitbansal.edgepad.screens.DisplayScreen
-import me.akshitbansal.edgepad.screens.WebcamScreen
 import me.akshitbansal.edgepad.screens.GamepadLayoutScreen
 import me.akshitbansal.edgepad.screens.GamepadScreen
 import me.akshitbansal.edgepad.screens.GamepadSettingsScreen
@@ -93,7 +90,6 @@ import java.net.Socket
 
 /** MEDIA_HELLO's stream number for the laptop's screen. */
 private const val SCREEN_STREAM = 1
-private const val CAMERA_STREAM = 3
 
 private const val MEDIA_CONNECT_MS = 10_000
 
@@ -199,9 +195,6 @@ internal fun MainActivity.goTo(asked: Screen) {
     // The view of the laptop's screen lasts exactly as long as its page.
     displayPage?.stop()
     displayPage = null
-    // And the camera: it runs only while its own page is open.
-    webcamPage?.stop()
-    webcamPage = null
     macros = null
     macroList?.stop()
     macroList = null
@@ -574,21 +567,6 @@ internal fun MainActivity.goTo(asked: Screen) {
                 displayPage = page
                 // Not while out of sight: onStart opens it then.
                 if (started) page.start()
-                page.view
-            }
-
-            Screen.WEBCAM -> {
-                val laptop = selected
-                val link = laptop?.link
-                val page =
-                    WebcamScreen(
-                        ui,
-                        mediaSocket(CAMERA_STREAM),
-                        { laptop?.link === link && link?.connected == true },
-                        { requestPermissions(arrayOf(Manifest.permission.CAMERA), REQUEST_WEBCAM) },
-                        ::openAppSettings,
-                    ) { navigateBack() }
-                webcamPage = page
                 page.view
             }
 
@@ -1076,7 +1054,7 @@ internal fun MainActivity.stepBack(): Boolean {
 
         // These are opened from the Controls popup over the surface, so back returns to it.
         Screen.KEYBOARD, Screen.GAMEPAD, Screen.MACROS, Screen.CAPTURE, Screen.ANNOTATE, Screen.DISPLAY,
-        Screen.WEBCAM, Screen.PRESENTER,
+        Screen.PRESENTER,
         Screen.SYSTEM, Screen.DEVELOPER, Screen.POWER,
         -> {
             // Player 2 has no surface behind the gamepad: back leaves the laptop.

@@ -11,7 +11,7 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 - **See the Windows laptop's screen on the phone** over Wi-Fi or USB, on the new Displays tile. Tap to click, hold to right-click, drag to drag, two fingers to scroll. A bar on the laptop says who is watching and has Stop; nothing is sent while the laptop is locked.
 - **The same from a Linux laptop on X11**, with the owner's own `ffmpeg` and a hardware H.264 encoder (VA-API or NVENC). Built, not run on a Linux laptop.
 - **See the phone's screen in a window on the Windows laptop** ("Open window" in the menu). The window only shows: nothing typed or clicked there reaches the phone. It starts from the Displays tile and Android's own prompt, shows a notification with Stop, and ends when the phone locks.
-- **Use the phone's camera in that window**, to capture in a meeting or recording app. It starts from the Webcam tile, shows a preview of what is sent, and stops when the page is left, the phone locks or a call comes. One picture at a time: the newest replaces the other. No virtual webcam and nothing installed in Windows.
+- **Use the phone's camera in that window**, to capture in a meeting or recording app. One picture at a time: the newest replaces the other. No virtual webcam and nothing installed in Windows.
 
 ### Changed
 
