@@ -16,14 +16,6 @@ import me.akshitbansal.edgepad.Type
 import me.akshitbansal.edgepad.link.LaptopConnections
 import me.akshitbansal.edgepad.surface.Clock
 
-/**
- * The link dropped on its own. Says so, counts the attempts to get it back, and offers the two ways out.
- * Sideways there is little height, so the circle is smaller, the gaps tighter and the two buttons sit side
- * by side.
- *
- * A screen reader hears both halves without looking for them: the page is a pane named for the drop, which
- * is announced as it appears, and the attempt line is a live region, read out each time it changes.
- */
 /** What the lost-link page says it is doing about it. */
 internal fun reconnectState(
     reconnect: Boolean,
@@ -38,6 +30,14 @@ internal fun reconnectState(
         else -> ReconnectingScreen.State.TRYING
     }
 
+/**
+ * The link dropped on its own. Says so, counts the attempts to get it back, and offers the two ways out.
+ * Sideways there is little height, so the circle is smaller, the gaps tighter and the two buttons sit side
+ * by side.
+ *
+ * A screen reader hears both halves without looking for them: the page is a pane named for the drop, which
+ * is announced as it appears, and the attempt line is a live region, read out each time it changes.
+ */
 class ReconnectingScreen(
     private val ui: Ui,
     private val laptop: String,
