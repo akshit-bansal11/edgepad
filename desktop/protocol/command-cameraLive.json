@@ -1,0 +1,1 @@
+{ "m": "command", "id": 24, "command": { "type": "cameraLive", "on": true, "facing": "front" } }
