@@ -1,0 +1,55 @@
+{
+  "health": { "status": "ready", "message": null },
+  "phone": { "name": "Pixel 8", "battery": 82, "charging": false, "link": "wifi", "delayMs": 15 },
+  "screen": { "mirroring": false, "viewer": null },
+  "camera": {
+    "live": false,
+    "facing": "back",
+    "quality": "full",
+    "recording": null,
+    "captures": [
+      { "id": 1, "name": "Edgepad photo 14.jpg", "kind": "photo", "ago": 900 },
+      { "id": 2, "name": "Edgepad video 3.mp4", "kind": "video", "ago": 7200 },
+      { "id": 3, "name": "Edgepad photo 13.jpg", "kind": "photo", "ago": 90000 }
+    ],
+    "laptopInUse": false
+  },
+  "files": {
+    "transfers": [
+      { "id": 10, "name": "Holiday clips.zip", "size": 734003200, "done": 214958080, "direction": "send", "paused": false }
+    ],
+    "history": [
+      { "id": 11, "name": "Boarding pass.pdf", "size": 182044, "direction": "receive", "ago": 240, "failed": false },
+      { "id": 12, "name": "IMG_20261220_184512.jpg", "size": 4613734, "direction": "receive", "ago": 5400, "failed": false },
+      { "id": 13, "name": "Quarterly report final.docx", "size": 1258291, "direction": "send", "ago": 93000, "failed": false },
+      { "id": 14, "name": "Recording 07.m4a", "size": 9437184, "direction": "send", "ago": 180000, "failed": true }
+    ],
+    "dragging": false
+  },
+  "macros": [
+    { "id": 1, "name": "Open the daily notes", "folder": "Work", "steps": ["Win+R", "notepad", "Enter"] },
+    { "id": 2, "name": "Mute and lock", "folder": "Work", "steps": ["VolumeMute", "Win+L"] },
+    { "id": 3, "name": "Screenshot to clipboard", "folder": "Everyday", "steps": ["Win+Shift+S"] }
+  ],
+  "devices": [
+    { "id": 1, "name": "Pixel 8", "ago": 0 },
+    { "id": 2, "name": "Galaxy Tab S9", "ago": 260000 }
+  ],
+  "pairing": { "pin": "482 913", "qr": ["1111111010100101001111111","1000001010101101001000001","1011101011010110101011101","1011101010010100101011101","1011101011001110001011101","1000001010100101001000001","1111111010101101001111111","0000000011010110100000000","0101001010010100101001010","0011100111001110011100111","1001010010100101001010010","1011010110101101011010110","0101101011010110101101011","0101001010010100101001010","0011100111001110011100111","1001010010100101001010010","1011010110101101011010110","0000000011010110101101011","1111111010010100101001010","1000001011001110011100111","1011101010100101001010010","1011101010101101011010110","1011101011010110101101011","1000001010010100101001010","1111111011001110011100111"] },
+  "notices": { "update": null, "problems": [] },
+  "settings": {
+    "switches": {
+      "startWithWindows": true, "dropCircle": true, "contextMenu": true, "wifiUsb": true, "wake": true,
+      "remoteAccess": false, "shareClipboard": true, "phoneNotifications": true, "transferNotices": true,
+      "claudePrompts": false, "github": false, "aiLimits": false, "autoUpdate": true, "secondPlayer": true,
+      "allowViewing": true, "keepOnTop": false, "mirrorCamera": true, "webcam": false, "laptopCamera": false,
+      "laptopNotifications": false, "qrPairing": true, "clipboardShortcut": false
+    },
+    "theme": "system",
+    "language": "en",
+    "firewallOpen": true,
+    "security": 1,
+    "version": "6.0.0",
+    "scenario": "connected"
+  }
+}
