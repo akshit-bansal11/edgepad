@@ -525,6 +525,8 @@ class StreamAsksTest {
         val target = Target.Network(ByteArray(16) { 1 }, "Laptop", emptyList(), 47321)
 
         init {
+            // In front of the person, so that a lost link is retried.
+            manager.foreground = true
             phone.clock = clock
             phone.lookUp = { id -> manager.laptops.firstOrNull { it.id == id }?.let(::streamPeer) }
             phone.answers[target.key] = true

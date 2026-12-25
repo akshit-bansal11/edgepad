@@ -242,9 +242,9 @@
       android:exported="false"
       android:grantUriPermissions="true" />
 
-      <receiver
-          android:name=".video.CameraNoticeReceiver"
-          android:exported="false" />
+    <receiver
+      android:name=".video.CameraNoticeReceiver"
+      android:exported="false" />
   </application>
 
 </manifest>
