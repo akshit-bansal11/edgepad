@@ -3,6 +3,7 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.Text.Json;
 using System.Text.Unicode;
+using Microsoft.Win32.SafeHandles;
 
 namespace Edgepad.DesktopApp;
 
@@ -23,11 +24,24 @@ internal sealed class AppHost(Func<ProcessStartInfo> start, Func<HelloMessage> h
 
     private readonly Lock gate = new();
     private readonly RestartBudget budget = new(3, TimeSpan.FromMinutes(5));
+    private readonly SafeFileHandle job = KillOnClose.Create();
     private Child? child;
 
     public TimeSpan HandshakeTimeout { get; init; } = TimeSpan.FromSeconds(10);
 
     public TimeSpan WriteTimeout { get; init; } = TimeSpan.FromSeconds(10);
+
+    /// <summary>The running app's process id.</summary>
+    internal int? ProcessId
+    {
+        get
+        {
+            lock (gate)
+            {
+                return child?.Process.Id;
+            }
+        }
+    }
 
     /// <summary>Set when the app's end is expected, so that it is not started again.</summary>
     public bool Stopping { get; set; }
@@ -69,6 +83,8 @@ internal sealed class AppHost(Func<ProcessStartInfo> start, Func<HelloMessage> h
             if (!ending.Process.WaitForExit(TimeSpan.FromSeconds(2)))
             {
                 ending.Kill();
+                // Its files are held for as long as it runs.
+                ending.Process.WaitForExit(TimeSpan.FromSeconds(2));
             }
         }
         catch (InvalidOperationException)
@@ -96,7 +112,11 @@ internal sealed class AppHost(Func<ProcessStartInfo> start, Func<HelloMessage> h
         }
     }
 
-    public void Dispose() => Stop();
+    public void Dispose()
+    {
+        Stop();
+        job.Dispose();
+    }
 
     /// <summary>A child gets no console, pipes for both directions, and when elevated no say from the user's environment.</summary>
     internal static ProcessStartInfo Harden(ProcessStartInfo info, bool elevated)
@@ -134,6 +154,7 @@ internal sealed class AppHost(Func<ProcessStartInfo> start, Func<HelloMessage> h
                 var next = new Child(process);
                 process.Exited += (_, _) => Exited(next);
                 process.Start();
+                KillOnClose.Add(job, process);
                 child = next;
                 next.Queue(hello().Encode());
                 next.Watch(HandshakeTimeout, WriteTimeout);

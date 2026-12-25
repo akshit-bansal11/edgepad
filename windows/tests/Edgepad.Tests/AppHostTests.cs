@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using System.Diagnostics;
+using System.Globalization;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -206,11 +207,37 @@ public sealed class AppHostTests : IDisposable
     {
         using var host = Host(Hang);
         host.Start();
+        using var app = Process.GetProcessById(host.ProcessId!.Value);
+        _ = app.SafeHandle;
 
         host.Stop();
 
+        Assert.True(app.HasExited);
         Assert.False(died.Wait(TimeSpan.FromSeconds(1), TestContext.Current.CancellationToken));
         Assert.Equal(1, starts);
+    }
+
+    [Fact]
+    public void ClosingTheJobEndsTheAppButNotWhatItOpened()
+    {
+        // Waits for a line, so that what it opens starts after it is in the job.
+        var shell = PowerShell(
+            "$null = [Console]::ReadLine(); $i = New-Object Diagnostics.ProcessStartInfo("
+            + $"'{Path.Combine(Environment.SystemDirectory, "ping.exe")}', '-n 60 127.0.0.1'); $i.UseShellExecute = $false; "
+            + "$i.RedirectStandardOutput = $true; [Console]::Out.WriteLine([Diagnostics.Process]::Start($i).Id); Start-Sleep 60");
+        using var app = Process.Start(AppHost.Harden(shell, elevated: false))!;
+        var job = KillOnClose.Create();
+        KillOnClose.Add(job, app);
+        app.StandardInput.WriteLine();
+        app.StandardInput.Flush();
+        using var opened = Process.GetProcessById(int.Parse(app.StandardOutput.ReadLine()!, CultureInfo.InvariantCulture));
+        _ = opened.SafeHandle;
+
+        job.Dispose();
+
+        Assert.True(app.WaitForExit(TimeSpan.FromSeconds(30)));
+        Assert.False(opened.WaitForExit(TimeSpan.FromSeconds(1)));
+        opened.Kill();
     }
 
     [Fact]
