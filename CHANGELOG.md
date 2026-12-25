@@ -36,6 +36,13 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 - **A file that arrived is no longer reported as failed** on the laptop or the phone when the connection drops just as it finishes: the sender asks again once the connection is back, within a minute, and then says it was sent. This needs 5.6.1 on both ends, and does not yet cover a file of a folder sent from the phone.
 - **Try again after a lost connection no longer saves a second copy** of a file that had already arrived.
 - **A dropped connection is no longer shown as a file that could not be read** when a send was writing at that moment.
+- **A speed that is no longer true is taken off the card.** With nothing moving
+  for 3 seconds the card drops the speed, and shows it again when bytes move.
+- **Try again with no phone connected now answers** on the Windows card: it says
+  no phone is connected and keeps the button.
+- **A shared file whose app lists no size can be sent**, where the phone can
+  read the size from the file itself.
+- **The phone's card shows the name a numbered copy was saved under.**
 - **No Resume button that does nothing.** A transfer the other device paused can only be resumed there, so the button is no longer offered on the side that did not pause it.
 - **Phone: a group or folder received ends by saying how many files arrived**, not the last file's name, and a file saved under a numbered name is no longer counted twice with a blank "0 B of 0 B" in between.
 - **A transfer you stop yourself no longer pops up as if it had failed**, on the laptop or on the phone, whichever side you stopped it from. Both need 5.6.1; with an older version on one side, a stop made on the other still shows as cancelled. A real failure still shows, and the phone still offers Try again.

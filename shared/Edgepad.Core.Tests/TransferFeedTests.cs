@@ -272,6 +272,43 @@ public sealed class TransferFeedTests
     }
 
     [Fact]
+    public void ASpeedGoesWhenNothingMovesAndComesBack()
+    {
+        feed.BeginBatch(sending: true, 1);
+        feed.StartFile("a.bin", 10_000_000);
+        now += 1000;
+        feed.Bytes(1_000_000);
+
+        now += TransferFeed.StallMs - 1;
+        feed.Stall();
+        Assert.True(feed.View.BytesPerSecond > 0);
+
+        now += 1;
+        feed.Stall();
+        Assert.Equal(0, feed.View.BytesPerSecond);
+
+        now += 60_000;
+        feed.Bytes(2_000_000);
+        now += 1000;
+        feed.Bytes(3_000_000);
+        Assert.Equal(1_000_000, feed.View.BytesPerSecond);
+    }
+
+    [Fact]
+    public void ATryAgainWithNoPhoneSaysSo()
+    {
+        feed.BeginBatch(sending: true, 1);
+        feed.StartFile("a.bin", 10);
+        feed.FileDone("a.bin", TransferFailure.LinkLost);
+        feed.EndBatch();
+
+        feed.RetryRefused();
+
+        Assert.Equal(TransferFailure.NoPhone, Assert.Single(feed.View.Failed).Why);
+        Assert.Equal(TransferPhase.Finished, feed.View.Phase);
+    }
+
+    [Fact]
     public void SpeedMeterReadsASteadyRate()
     {
         var meter = new SpeedMeter(() => now);

@@ -215,6 +215,7 @@ class SpeedMeter(
 class XferProgress(
     private val clock: () -> Long = { System.nanoTime() / 1_000_000 },
     private val post: (() -> Unit) -> Unit,
+    private val later: (Long, () -> Unit) -> Unit = { _, _ -> },
 ) {
     private val lock = Any()
     private val speed = SpeedMeter(clock)
@@ -223,6 +224,10 @@ class XferProgress(
     // Kept apart from [state] so a chunk costs no allocation.
     private var sent = 0L
     private var lastPublish = Long.MIN_VALUE / 2
+
+    // When a byte last moved, and whether a look for a stall is waiting to run.
+    private var movedAt = 0L
+    private var watching = false
 
     // Whether the file just ended counts into the batch's bytes, once the next one starts.
     private var counted = false
@@ -314,6 +319,7 @@ class XferProgress(
         change {
             speed.reset()
             sent = 0
+            movedAt = clock()
             val done = if (counted) added(it.batchDone, it.size) else it.batchDone
             counted = false
             it.copy(index = it.index + 1, name = name, size = size, batchDone = done, between = false)
@@ -323,11 +329,36 @@ class XferProgress(
     /** Takes the bytes of the current file moved so far: one clock read, and nothing more unless a publish is due. */
     fun bytes(sent: Long) {
         synchronized(lock) {
-            this.sent = sent
             val now = clock()
+            if (sent != this.sent) {
+                // After a stall the meter starts over: the silence is no part of the speed.
+                if (now - movedAt >= STALL_MS) speed.reset()
+                movedAt = now
+                if (!watching) watchStall(STALL_MS)
+            }
+            this.sent = sent
             if (now - lastPublish < SAMPLE_MS) return
             speed.add(sent, now)
             publish(now)
+        }
+    }
+
+    // Under the lock. The card redraws only when told, so with bytes moving one look is always waiting to take the
+    // speed off a batch that stopped. It changes what is shown, never when a transfer is given up.
+    private fun watchStall(ms: Long) {
+        watching = true
+        later(ms) {
+            synchronized(lock) {
+                watching = false
+                if (state.phase != XferPhase.RUNNING) return@synchronized
+                val idle = clock() - movedAt
+                if (idle < STALL_MS) {
+                    watchStall(STALL_MS - idle)
+                } else if (speed.bytesPerSecond > 0) {
+                    speed.reset()
+                    publish(clock())
+                }
+            }
         }
     }
 
@@ -344,7 +375,8 @@ class XferProgress(
             counted = failure == null || continuesAfter(failure)
             if (counted && it.several) sent = it.size
             if (failure == null) {
-                it.copy(done = it.done + 1, between = true)
+                // The name it was saved under, which a numbered copy changes.
+                it.copy(done = it.done + 1, name = name, between = true)
             } else {
                 it.copy(failed = it.failed + XferFailed(name, failure), between = true)
             }
@@ -408,3 +440,6 @@ class XferProgress(
 
 /** The least time between two publishes, and between two speed samples. */
 private const val SAMPLE_MS = 250L
+
+/** With no byte moved for this long the speed is no longer true. */
+private const val STALL_MS = 3_000L
