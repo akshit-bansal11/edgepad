@@ -4,8 +4,9 @@ use std::ffi::c_void;
 use std::sync::Mutex;
 
 use windows::Win32::Foundation::*;
-use windows::Win32::Media::KernelStreaming::{IKsControl, IKsControl_Impl, KSIDENTIFIER};
-use windows::Win32::Media::KernelStreaming::KSCAMERAPROFILE_Legacy;
+use windows::Win32::Media::KernelStreaming::{
+    IKsControl, IKsControl_Impl, KSCAMERAPROFILE_Legacy, KSIDENTIFIER,
+};
 use windows::Win32::Media::MediaFoundation::*;
 use windows::Win32::System::Com::StructuredStorage::PROPVARIANT;
 use windows::core::{BOOL, ComObject, GUID, IUnknown, Interface, Ref, Result, implement, w};
