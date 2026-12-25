@@ -113,6 +113,8 @@ final class TransferPanel: NSObject {
         model.batchOver()
     }
 
+    private var stallWatched = false
+
     /// One tick from the sender or receiver; `active` false is the file ending.
     func progress(sending: Bool, phone: String, name: String, done: UInt64, size: UInt64, active: Bool) {
         let now = ProcessInfo.processInfo.systemUptime
@@ -130,6 +132,22 @@ final class TransferPanel: NSObject {
         failure.fileStarted()
         result = nil
         render(force: fresh)
+        watchStall()
+    }
+
+    /// Looks once a second while a file moves: with a dead link no tick arrives to redraw the card.
+    private func watchStall() {
+        guard !stallWatched else { return }
+        stallWatched = true
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in
+            guard let self else { return }
+            self.stallWatched = false
+            guard self.model.running else { return }
+            if self.model.stalled(now: ProcessInfo.processInfo.systemUptime) {
+                self.render(force: true)
+            }
+            self.watchStall()
+        }
     }
 
     /// Either end started or stopped holding the file.

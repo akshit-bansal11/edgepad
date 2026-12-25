@@ -107,6 +107,18 @@ final class TransferPanelModelTests: XCTestCase {
             TransferPanelModel.share(batchBytes: 10, batchDone: 50, done: 0, size: 0, number: 1, count: 1), 1)
     }
 
+    func testSpeedGoesWhenNothingMovesAndComesBack() {
+        var model = TransferPanelModel()
+        model.update(sending: true, name: "a", done: 0, size: 10_000, active: true, now: 0)
+        model.update(sending: true, name: "a", done: 1000, size: 10_000, active: true, now: 1)
+        XCTAssertFalse(model.stalled(now: 3.9))
+        XCTAssertTrue(model.stalled(now: 4))
+        XCTAssertEqual(model.bytesPerSecond, 0)
+        model.update(sending: true, name: "a", done: 2000, size: 10_000, active: true, now: 60)
+        model.update(sending: true, name: "a", done: 3000, size: 10_000, active: true, now: 61)
+        XCTAssertEqual(model.bytesPerSecond, 1000, accuracy: 0.001)
+    }
+
     func testSpeedNeedsAWindowThenSmooths() {
         var model = TransferPanelModel()
         model.update(sending: true, name: "a", done: 0, size: 10_000, active: true, now: 0)
