@@ -274,7 +274,8 @@ object RemoteStreams : StreamAsks.Host {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             context.registerReceiver(heard, filter, Context.RECEIVER_NOT_EXPORTED)
         } else {
-            context.registerReceiver(heard, filter)
+            // Before Android 13 there is no such flag: a permission only this app and the system hold does the same.
+            context.registerReceiver(heard, filter, "${context.packageName}.OWN_BROADCAST", null)
         }
         watch = heard
     }
