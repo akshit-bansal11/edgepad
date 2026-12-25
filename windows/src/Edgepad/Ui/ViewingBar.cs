@@ -26,17 +26,15 @@ internal sealed partial class ViewingBar : Form
     private volatile nint window;
 
     // The small round mark the card shrinks to; made at the first cross, shown while the card is hidden.
-    private Form? mark;
-    private readonly Action? restored;
+    private MarkForm? mark;
     private Rectangle? shownOn;
 
-    // The away bar only: the viewing bar is raised by its stream.
-    private readonly System.Windows.Forms.Timer? raise;
+    // Follows the owner to another virtual desktop; the away bar is raised by it too, the viewing bar by its stream.
+    private readonly System.Windows.Forms.Timer follow = new() { Interval = 250 };
 
-    public ViewingBar(string phone, Action onStop, bool away = false, Func<bool>? hidden = null, Action? restored = null)
+    public ViewingBar(string phone, Action onStop, bool away = false, bool cross = false)
     {
         this.onStop = onStop;
-        this.restored = restored;
         this.away = away;
         var palette = Palette.Current;
         var watching = string.Format(CultureInfo.CurrentCulture, away ? Connected : Watching, phone);
@@ -60,26 +58,48 @@ internal sealed partial class ViewingBar : Form
         stop.Click += (_, _) => onStop();
         Controls.Add(text);
         Controls.Add(stop);
-        if (hidden is not null)
+        if (cross)
         {
             close = new FlatButton("", ButtonKind.Ghost, palette, Icons.Close) { AccessibleName = Strings.Viewing_Hide };
             tip = new ToolTip();
             tip.SetToolTip(close, Strings.Viewing_Hide);
 
-            // The view goes on, and the card shrinks to its mark whether or not the tray also takes it up.
-            close.Click += (_, _) =>
-            {
-                _ = hidden();
-                Shrink();
-            };
+            // The view goes on, and the card shrinks to its mark.
+            close.Click += (_, _) => Shrink();
             Controls.Add(close);
         }
 
-        if (away)
+        follow.Tick += (_, _) =>
         {
-            raise = new System.Windows.Forms.Timer { Interval = 1000 };
-            raise.Tick += (_, _) => Raise();
-            raise.Start();
+            Follow();
+            if (away)
+            {
+                Raise();
+            }
+        };
+        follow.Start();
+    }
+
+    /// <summary>Whether Windows holds a window back from the desktop in view; a seam for tests.</summary>
+    internal Func<nint, bool> Cloaked { get; set; } = IsCloaked;
+
+    private static bool IsCloaked(nint window) =>
+        DwmGetWindowAttribute(window, CloakedAttribute, out var cloak, sizeof(int)) < 0 || cloak != 0;
+
+    /// <summary>
+    /// Brings the card, or the mark, to the virtual desktop now in view: a window shown again opens there. Windows gives
+    /// no documented way to name that desktop for IVirtualDesktopManager.MoveWindowToDesktop, and a tool window, which
+    /// is on every desktop, is not on the taskbar for the keyboard to reach. While it cannot be shown, <see cref="Probe"/>
+    /// keeps the pictures back.
+    /// </summary>
+    internal void Follow()
+    {
+        Form showing = mark is { Visible: true } ? mark : this;
+        if (showing.Visible && showing.IsHandleCreated && Cloaked(showing.Handle))
+        {
+            showing.Hide();
+            showing.Show();
+            Raise();
         }
     }
 
@@ -100,20 +120,7 @@ internal sealed partial class ViewingBar : Form
 
     private void Shrink()
     {
-        if (mark is null)
-        {
-            var side = Theme.Scale(MarkSide, DeviceDpi);
-            var made = new MarkForm(AccessibleName!, Restore, onStop) { RightToLeft = RightToLeft };
-            using (var circle = new System.Drawing.Drawing2D.GraphicsPath())
-            {
-                circle.AddEllipse(0, 0, side, side);
-                made.Region = new Region(circle);
-            }
-
-            made.ClientSize = new Size(side, side);
-            mark = made;
-        }
-
+        mark ??= new MarkForm(AccessibleName!, Restore, onStop) { RightToLeft = RightToLeft };
         PlaceMark();
         mark.Show();
         window = mark.Handle;
@@ -125,7 +132,6 @@ internal sealed partial class ViewingBar : Form
         Show();
         window = Handle;
         mark?.Hide();
-        restored?.Invoke();
         Raise();
         Activate();
         stop.Select();
@@ -136,6 +142,8 @@ internal sealed partial class ViewingBar : Form
     {
         if (mark is not null)
         {
+            // Sized again each time: the screen or its scale may have changed.
+            mark.Fit(DeviceDpi);
             mark.Location = new Point(Theme.IsRtl ? Left : Right - mark.Width, Top);
         }
     }
@@ -156,7 +164,7 @@ internal sealed partial class ViewingBar : Form
             return default;
         }
 
-        var cloaked = DwmGetWindowAttribute(window, CloakedAttribute, out var cloak, sizeof(int)) < 0 || cloak != 0;
+        var cloaked = IsCloaked(window);
         var middle = new Point((box.Left + box.Right) / 2, (box.Top + box.Bottom) / 2);
         return new BarState(true, IsWindowVisible(window), IsIconic(window), cloaked, screen.Contains(middle));
     }
@@ -211,7 +219,7 @@ internal sealed partial class ViewingBar : Form
 
     protected override void OnFormClosed(FormClosedEventArgs e)
     {
-        raise?.Dispose();
+        follow.Dispose();
         tip?.Dispose();
         base.OnFormClosed(e);
     }
@@ -280,6 +288,24 @@ internal sealed partial class ViewingBar : Form
         }
 
         protected override bool ShowWithoutActivation => true;
+
+        /// <summary>A round <see cref="MarkSide"/> at this scale.</summary>
+        public void Fit(int dpi)
+        {
+            var side = Theme.Scale(MarkSide, dpi);
+            using var circle = new System.Drawing.Drawing2D.GraphicsPath();
+            circle.AddEllipse(0, 0, side, side);
+            var old = Region;
+            Region = new Region(circle);
+            old?.Dispose();
+            ClientSize = new Size(side, side);
+        }
+
+        protected override void OnDpiChanged(DpiChangedEventArgs e)
+        {
+            base.OnDpiChanged(e);
+            Fit(e.DeviceDpiNew);
+        }
 
         // Closing it from the taskbar is Stop, as closing the card is.
         protected override void OnFormClosing(FormClosingEventArgs e)

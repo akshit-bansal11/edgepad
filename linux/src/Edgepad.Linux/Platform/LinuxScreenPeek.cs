@@ -44,9 +44,9 @@ internal static class LinuxScreenPeek
 
     /// <summary>
     /// The JPEG of the primary <paramref name="screen"/>: empty while the screen is locked (asked before the picture and
-    /// again after it), null when the tool failed. Blocking: never on the session's reader.
+    /// again after it) and when the tool failed. Blocking: never on the session's reader.
     /// </summary>
-    public static byte[]? Capture((int X, int Y, int Width, int Height) screen, Func<bool>? locked = null)
+    public static byte[] Capture((int X, int Y, int Width, int Height) screen, Func<bool>? locked = null)
     {
         using var state = locked is null ? new ScreenLock() : null;
         locked ??= state!.Locked;

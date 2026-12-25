@@ -80,12 +80,21 @@ public sealed class ScreenLockTests
     [InlineData((int)ActionId.CaptureRecord)]
     public void ALockedScreenIsNeverCaptured(int id)
     {
-        using var platform = new LinuxPlatform(() => true);
+        var asked = 0;
+        using var platform = new LinuxPlatform(() => ++asked > 0);
         Assert.False(platform.Run((ActionId)id));
+
+        // Without the gate nothing asks: a CI runner's desktop has no capture chord, so the false alone proves nothing.
+        Assert.Equal(1, asked);
     }
 
     [Fact]
-    public void AStillOfALockedScreenIsEmpty() => Assert.Empty(LinuxScreenPeek.Capture((0, 0, 800, 600), () => true)!);
+    public void AStillOfALockedScreenIsEmpty()
+    {
+        var asked = 0;
+        Assert.Empty(LinuxScreenPeek.Capture((0, 0, 800, 600), () => ++asked > 0));
+        Assert.Equal(1, asked);
+    }
 
     private sealed class OneMacro : IMacroRunner
     {

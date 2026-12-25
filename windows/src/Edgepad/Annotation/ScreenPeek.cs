@@ -19,7 +19,7 @@ internal static class ScreenPeek
     internal static byte[] Capture(Rectangle screen, Func<LockState>? state = null)
     {
         state ??= DesktopGate.Now;
-        return StillGate.Take(() => state() == LockState.Open, () => Grab(screen)) ?? [];
+        return StillGate.Take(() => state() == LockState.Open, () => Grab(screen));
     }
 
     private static byte[] Grab(Rectangle screen)

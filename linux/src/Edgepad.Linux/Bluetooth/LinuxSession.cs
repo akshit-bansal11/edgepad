@@ -993,10 +993,7 @@ internal sealed partial class LinuxSession : IDisposable
                 var jpeg = LinuxScreenPeek.Capture(screen);
 
                 // Empty is the locked screen's answer: the phone drops its still and says so.
-                if (jpeg is not null)
-                {
-                    sender.Send(BlobKind.ScreenPeek, "", jpeg, () => ended.IsCancellationRequested);
-                }
+                sender.Send(BlobKind.ScreenPeek, "", jpeg, () => ended.IsCancellationRequested);
             }
             catch (Exception e)
             {

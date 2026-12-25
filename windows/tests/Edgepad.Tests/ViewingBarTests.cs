@@ -13,8 +13,8 @@ public sealed class ViewingBarTests
         {
             try
             {
-                var (stops, restores) = (0, 0);
-                var bar = new ViewingBar("Pixel", () => stops++, hidden: () => true, restored: () => restores++);
+                var stops = 0;
+                var bar = new ViewingBar("Pixel", () => stops++, cross: true);
                 bar.Show();
                 bar.Controls.OfType<Button>().Single(b => b.AccessibleName == Strings.Viewing_Hide).PerformClick();
 
@@ -28,7 +28,27 @@ public sealed class ViewingBarTests
                 Assert.True(bar.Visible);
                 Assert.False(mark.Visible);
                 Assert.Equal(bar.Handle, bar.Window);
-                Assert.Equal(1, restores);
+
+                // Another virtual desktop: whichever is up is shown again there, and stays the window probed.
+                bar.Controls.OfType<Button>().Single(b => b.AccessibleName == Strings.Viewing_Hide).PerformClick();
+                var asked = new List<nint>();
+                bar.Cloaked = window =>
+                {
+                    asked.Add(window);
+                    return true;
+                };
+                bar.Follow();
+                Assert.Equal(mark.Handle, Assert.Single(asked));
+                Assert.True(mark.Visible);
+                Assert.False(bar.Visible);
+                Assert.Equal(mark.Handle, bar.Window);
+
+                ((Button)mark.Controls[0]).PerformClick();
+                asked.Clear();
+                bar.Follow();
+                Assert.Equal(bar.Handle, Assert.Single(asked));
+                Assert.True(bar.Visible);
+                Assert.Equal(bar.Handle, bar.Window);
 
                 bar.Dismiss();
                 Assert.True(mark.IsDisposed);

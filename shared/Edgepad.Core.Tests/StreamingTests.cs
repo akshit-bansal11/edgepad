@@ -94,7 +94,7 @@ public sealed class StreamingTests
     [InlineData(true, true, false, true, true)]
     [InlineData(true, true, false, false, false)]
     public void ABarThatIsNotReallyThereStopsTheFrames(bool created, bool visible, bool iconic, bool cloaked, bool onScreen) =>
-        Assert.False(new ViewNotice("phone", () => { }).Told(new BarState(created, visible, iconic, cloaked, onScreen).Shown));
+        Assert.False(ViewGate.MayLeave(stopped: false, replaced: false, locked: false, Primary, new BarState(created, visible, iconic, cloaked, onScreen)));
 
     [Fact]
     public void AnotherMonitorOrOtherBoundsIsAnotherScreen()
@@ -394,7 +394,8 @@ public sealed class StreamingTests
         var asks = 0;
         Assert.Empty(StillGate.Take(() => asks++ == 0, Grab)!);
         Assert.Equal(2, taken);
-        Assert.Null(StillGate.Take(() => true, () => null));
+        Assert.Empty(StillGate.Take(() => true, () => null));
+        Assert.Empty(StillGate.Take(() => true, () => throw new System.ComponentModel.Win32Exception()));
     }
 
     [Fact]
@@ -424,33 +425,13 @@ public sealed class StreamingTests
     public void TheScreenIsOpenOnlyWhenWindowsSaysSo(int? state, int? flags, bool defaultDesktop, bool saver, bool prompt, string expected) =>
         Assert.Equal(expected, DesktopLock.Judge(state, flags, defaultDesktop, saver, () => prompt).ToString());
 
+    // The mark is a window like the card: what is probed is whichever of the two is up, and nothing else counts.
     [Fact]
-    public void AHiddenCardIsSpokenForByTheTrayOrNothingIsSent()
+    public void ACardOrMarkLeftOnAnotherDesktopKeepsThePicturesBackUntilItFollows()
     {
-        var views = new HiddenViews();
-        var view = new ViewNotice("phone", () => { });
-        Assert.True(view.Told(cardShown: true));
-        Assert.False(view.Told(cardShown: false));
-
-        // No tray takes it: the card stays.
-        Assert.False(view.Hide(views));
-        Assert.False(view.Hidden);
-
-        views.Changed += () =>
-        {
-            foreach (var hidden in views.All)
-            {
-                hidden.TrayShows = true;
-            }
-        };
-        Assert.True(view.Hide(views));
-        Assert.True(view.Told(cardShown: false));
-        Assert.Equal([view], views.All);
-
-        view.TrayShows = false;
-        Assert.False(view.Told(cardShown: false));
-        views.Remove(view);
-        Assert.Empty(views.All);
+        var away = new BarState(Created: true, Visible: true, Iconic: false, Cloaked: true, OnShownScreen: true);
+        Assert.False(ViewGate.MayLeave(stopped: false, replaced: false, locked: false, Primary, away));
+        Assert.True(ViewGate.MayLeave(stopped: false, replaced: false, locked: false, Primary, away with { Cloaked = false }));
     }
 
     [Theory]

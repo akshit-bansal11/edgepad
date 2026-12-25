@@ -92,7 +92,7 @@ internal sealed partial class TrayContext
             Icon shown = next;
             Icon? dot = null;
             nint handle = 0;
-            if (wasConnected || updateReady || HiddenView)
+            if (wasConnected || updateReady)
             {
                 using var bitmap = next.ToBitmap();
                 using (var graphics = Graphics.FromImage(bitmap))
@@ -104,15 +104,6 @@ internal sealed partial class TrayContext
                     {
                         var spot = new RectangleF(bitmap.Width - size, bitmap.Height - size, size - 1, size - 1);
                         using var fill = new SolidBrush(Theme.Connected);
-                        graphics.FillEllipse(ring, RectangleF.Inflate(spot, 1.2f, 1.2f));
-                        graphics.FillEllipse(fill, spot);
-                    }
-
-                    if (HiddenView)
-                    {
-                        // Top left and larger than the others: someone is looking at this screen.
-                        var spot = new RectangleF(0, 0, size * 1.35f, size * 1.35f);
-                        using var fill = new SolidBrush(Palette.Current.Danger);
                         graphics.FillEllipse(ring, RectangleF.Inflate(spot, 1.2f, 1.2f));
                         graphics.FillEllipse(fill, spot);
                     }
