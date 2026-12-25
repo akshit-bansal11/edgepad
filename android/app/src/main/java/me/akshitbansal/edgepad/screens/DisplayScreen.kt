@@ -53,7 +53,6 @@ internal fun pageIsBehind(
 
 private const val MATCH = ViewGroup.LayoutParams.MATCH_PARENT
 private const val WRAP = ViewGroup.LayoutParams.WRAP_CONTENT
-private val LONG_PRESS_MS = ViewConfiguration.getLongPressTimeout().toLong()
 private const val DELAY_EVERY_MS = 500L
 private const val UNKNOWN_DELAY = 0xFFFF
 private const val U16 = 0xFFFF
@@ -107,10 +106,12 @@ class DisplayScreen(
     private var reasonTries = 0
     private val reasonCheck = Runnable { sayWhy() }
 
+    private val longPressMs = ViewConfiguration.getLongPressTimeout().toLong()
+
     private val touch =
         ScreenTouch(
             ViewConfiguration.get(ui.context).scaledTouchSlop.toFloat(),
-            LONG_PRESS_MS,
+            longPressMs,
             ViewConfiguration.getDoubleTapTimeout().toLong(),
             ViewConfiguration.get(ui.context).scaledDoubleTapSlop.toFloat(),
             TrackpadRecognizer.SCROLL_UNITS_PER_DP / ui.context.resources.displayMetrics.density,
@@ -387,7 +388,7 @@ class DisplayScreen(
         when (action) {
             MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN -> {
                 touch.down(event.getPointerId(at), event.getX(at), event.getY(at), SystemClock.uptimeMillis())
-                if (action == MotionEvent.ACTION_DOWN) pane.postDelayed(longPress, LONG_PRESS_MS)
+                if (action == MotionEvent.ACTION_DOWN) pane.postDelayed(longPress, longPressMs)
             }
 
             MotionEvent.ACTION_MOVE -> {

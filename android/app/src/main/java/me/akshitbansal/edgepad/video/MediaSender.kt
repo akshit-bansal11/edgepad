@@ -214,6 +214,7 @@ abstract class MediaSender(
         val (sourceWidth, sourceHeight) = source
         val info = ScreenEncoder.hardwareAvc ?: return null
         val video = info.getCapabilitiesForType(MediaFormat.MIMETYPE_VIDEO_AVC).videoCapabilities ?: return null
+
         fun at(longSide: Int): ScreenEncoder? {
             val (width, height) =
                 shareSize(
