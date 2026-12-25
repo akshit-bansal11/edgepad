@@ -14,6 +14,7 @@ name = "edgepad-camera-host"
 version = "6.0.0"
 dependencies = [
  "edgepad-camera-common",
+ "edgepad-h264",
  "windows",
 ]
 
@@ -32,6 +33,13 @@ dependencies = [
  "edgepad-camera-common",
  "windows",
  "windows-core",
+]
+
+[[package]]
+name = "edgepad-h264"
+version = "6.0.0"
+dependencies = [
+ "windows",
 ]
 
 [[package]]

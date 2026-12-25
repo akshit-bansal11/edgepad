@@ -665,6 +665,7 @@ name = "edgepad-camera-host"
 version = "6.0.0"
 dependencies = [
  "edgepad-camera-common",
+ "edgepad-h264",
  "windows 0.101.0",
 ]
 
@@ -689,6 +690,13 @@ dependencies = [
  "tauri",
  "tauri-build",
  "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "edgepad-h264"
+version = "6.0.0"
+dependencies = [
+ "windows 0.101.0",
 ]
 
 [[package]]

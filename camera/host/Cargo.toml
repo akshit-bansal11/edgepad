@@ -11,6 +11,7 @@ path = "src/main.rs"
 
 [dependencies]
 edgepad-camera-common.workspace = true
+edgepad-h264.workspace = true
 
 [dependencies.windows]
 workspace = true

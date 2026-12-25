@@ -10,7 +10,12 @@ use windows::Win32::Media::MediaFoundation::*;
 use windows::Win32::System::Com::{CLSCTX_INPROC_SERVER, CoCreateInstance};
 use windows::core::{Error, Interface, Result};
 
-use crate::fit::Picture;
+/// An NV12 picture, rows packed. Both sides are even.
+pub struct Picture {
+    pub width: u32,
+    pub height: u32,
+    pub data: Vec<u8>,
+}
 
 /// The largest unit a media socket carries.
 pub const MAX_UNIT: usize = 2 * 1024 * 1024;

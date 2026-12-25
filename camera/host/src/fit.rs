@@ -2,6 +2,7 @@
 //! mirrored: the apps mirror the person's own view themselves.
 
 use edgepad_camera_common::nv12_len;
+use edgepad_h264::Picture;
 
 /// How far a picture is turned clockwise to stand upright.
 ///
@@ -14,13 +15,6 @@ pub enum Turn {
     Quarter,
     Half,
     ThreeQuarters,
-}
-
-/// An NV12 picture, rows packed. Both sides are even.
-pub struct Picture {
-    pub width: u32,
-    pub height: u32,
-    pub data: Vec<u8>,
 }
 
 struct Plane<'a> {

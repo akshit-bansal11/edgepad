@@ -11,8 +11,8 @@ use windows::Win32::Media::MediaFoundation::{MF_VERSION, MFSTARTUP_FULL, MFStart
 use windows::Win32::System::Com::{COINIT_MULTITHREADED, CoInitializeEx};
 use windows::core::{Error, Result};
 
-use crate::decode::{Decoder, looks_whole, parameters};
 use crate::fit::{Turn, fit};
+use edgepad_h264::{Decoder, looks_whole, parameters};
 
 const WAITING: usize = 2;
 

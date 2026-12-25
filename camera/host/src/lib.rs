@@ -1,7 +1,6 @@
 //! What Edgepad uses to be a camera: create, start, push frames, stop.
 
 mod app;
-mod decode;
 mod feed;
 mod fit;
 mod player;
