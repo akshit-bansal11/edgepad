@@ -103,6 +103,7 @@ pub struct Figures {
 /// Decodes what is pushed and hands each fitted `width` by `height` NV12 frame to `show`.
 pub struct Player {
     shared: Arc<Shared>,
+    #[cfg_attr(not(test), allow(dead_code, reason = "read by the tests"))]
     figures: Arc<Mutex<Figures>>,
     thread: Option<JoinHandle<()>>,
 }
@@ -143,6 +144,7 @@ impl Player {
         self.shared.queue().lose()
     }
 
+    #[cfg(test)]
     pub fn figures(&self) -> Figures {
         *self.figures.lock().unwrap_or_else(PoisonError::into_inner)
     }
