@@ -27,6 +27,7 @@ pub enum Need {
 struct Unit {
     data: Vec<u8>,
     time_us: u64,
+    key: bool,
     turn: Turn,
 }
 
@@ -132,6 +133,7 @@ impl Player {
         let unit = Unit {
             data: unit.to_vec(),
             time_us,
+            key,
             turn,
         };
         let need = self.shared.queue().push(unit, key);
@@ -204,11 +206,20 @@ fn run(
             decoder = None;
         }
         let started = Instant::now();
-        let decoded = match &mut decoder {
+        let mut decoded = match &mut decoder {
             Some(decoder) => decoder.decode(&unit.data, unit.time_us),
             empty => Decoder::new(hardware)
                 .and_then(|new| empty.insert(new).decode(&unit.data, unit.time_us)),
         };
+        // A new decoder now and then keeps its first picture back until it is given more. A key
+        // frame stands alone, so giving it again is harmless and brings the picture out.
+        if unit.key
+            && matches!(decoded, Ok(None))
+            && let Some(decoder) = &mut decoder
+        {
+            eprintln!("TRACE key frame gave nothing, again");
+            decoded = decoder.decode(&unit.data, unit.time_us);
+        }
         match decoded {
             Ok(Some(picture)) => {
                 {
@@ -238,6 +249,7 @@ mod tests {
         Unit {
             data: vec![0, 0, 1, 0x41],
             time_us: 0,
+            key: false,
             turn: Turn::None,
         }
     }
