@@ -196,10 +196,20 @@ object Transfers {
         context.contentResolver.query(uri, columns, null, null, null)?.use { cursor ->
             if (!cursor.moveToFirst()) return null
             val name = cursor.getString(0) ?: uri.lastPathSegment ?: return null
-            return if (cursor.isNull(1)) null else name to cursor.getLong(1)
+            val size = if (cursor.columnCount < 2 || cursor.isNull(1)) openedSize(context, uri) else cursor.getLong(1)
+            return size?.let { name to it }
         }
         return null
     }
+
+    // Some mail and cloud apps list no size; a real file behind the Uri still has one. A pipe says -1.
+    private fun openedSize(
+        context: Context,
+        uri: Uri,
+    ): Long? =
+        runCatching { context.contentResolver.openFileDescriptor(uri, "r")?.use { it.statSize } }
+            .getOrNull()
+            ?.takeIf { it >= 0 }
 
     private fun notice(app: Context): XferNotification {
         val cancel =

@@ -27,6 +27,8 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
   for 3 seconds the card drops the speed, and shows it again when bytes move.
 - **Try again with no phone connected now answers** on the Windows card: it says
   no phone is connected and keeps the button.
+- **A shared file whose app lists no size can be sent**, where the phone can
+  read the size from the file itself.
 - **The phone's card shows the name a numbered copy was saved under.**
 - **No Resume button that does nothing.** A transfer the other device paused can only be resumed there, so the button is no longer offered on the side that did not pause it.
 - **Phone: a group or folder received ends by saying how many files arrived**, not the last file's name, and a file saved under a numbered name is no longer counted twice with a blank "0 B of 0 B" in between.
