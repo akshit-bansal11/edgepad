@@ -2,7 +2,7 @@
 // In the address: ?state=<scenario> &theme=light|dark &media=<status of both pictures>.
 const AFTER = { asking: 'starting', starting: 'live' };
 
-export async function createSample(params, onUpdate) {
+export async function createSample(params, onUpdate, onPicture) {
   const { sampleQr, ...data } = await (await fetch('sample.json')).json();
   let nextId = 100;
 
@@ -51,18 +51,69 @@ export async function createSample(params, onUpdate) {
     state.camera = { ...state.camera, status: media, live: media === 'live' };
   }
 
+  // A stand-in for the phone: H.264 made here, so no clip has to be kept or fetched.
+  const clips = {};
+  function clip(stream, width, height) {
+    const canvas = new OffscreenCanvas(width, height);
+    const pen = canvas.getContext('2d');
+    const colour = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    let count = 0;
+    let key = true;
+    const encoder = new VideoEncoder({
+      output: (chunk) => {
+        const unit = new Uint8Array(10 + chunk.byteLength);
+        unit.set([stream, chunk.type === 'key' ? 1 : 0]);
+        new DataView(unit.buffer).setBigUint64(2, BigInt(chunk.timestamp), true);
+        chunk.copyTo(unit.subarray(10));
+        onPicture(unit.buffer);
+      },
+      error: () => {},
+    });
+    encoder.configure({ codec: 'avc1.42001f', width, height, avc: { format: 'annexb' }, latencyMode: 'realtime' });
+    const next = () => {
+      pen.fillStyle = colour('--faint');
+      pen.fillRect(0, 0, width, height);
+      pen.fillStyle = colour('--accent');
+      pen.fillRect(width / 8 + (count % 10), height / 8, width / 4, width / 4);
+      pen.fillStyle = colour('--edge');
+      pen.fillRect(0, (height * 3) / 4, width, height / 4);
+      const frame = new VideoFrame(canvas, { timestamp: count * 200_000 });
+      encoder.encode(frame, { keyFrame: key || count % 25 === 0 });
+      frame.close();
+      key = false;
+      count += 1;
+    };
+    onUpdate({ key: 'video', value: { stream, state: 'live', width, height, turn: 0 } });
+    next();
+    const timer = setInterval(next, 200);
+    return {
+      key: () => (key = true),
+      end: () => {
+        clearInterval(timer);
+        encoder.close();
+        onUpdate({ key: 'video', value: { stream, state: 'off', width: 0, height: 0, turn: 0 } });
+      },
+    };
+  }
+
+  function pictures(s) {
+    if (typeof VideoEncoder === 'undefined') return;
+    for (const [stream, status, width, height] of [[2, s.screen.status, 360, 780], [3, s.camera.status, 640, 360]]) {
+      if (status === 'live') clips[stream] ??= clip(stream, width, height);
+      else if (clips[stream]) {
+        clips[stream].end();
+        delete clips[stream];
+      }
+    }
+  }
+
   const publish = (next) => {
+    pictures(next);
     for (const key of Object.keys(next)) {
       if (JSON.stringify(next[key]) !== JSON.stringify(state[key])) {
         onUpdate({ key, value: next[key] });
       }
     }
-  };
-
-  const capture = (s, kind) => {
-    const id = ++nextId;
-    const name = kind === 'photo' ? `Edgepad photo ${id}.jpg` : `Edgepad video ${id}.mp4`;
-    s.camera.captures.unshift({ id, name, kind, ago: 0 });
   };
 
   const transfer = (s, name, size) => {
@@ -77,7 +128,7 @@ export async function createSample(params, onUpdate) {
       return Promise.resolve();
     }
     const s = structuredClone(state);
-    const needsPhone = ['takePhoto', 'sendFiles', 'sendFolder'].includes(c.type) || (['mirror', 'cameraLive', 'record'].includes(c.type) && c.on);
+    const needsPhone = ['sendFiles', 'sendFolder'].includes(c.type) || (['mirror', 'cameraLive'].includes(c.type) && c.on);
     if (needsPhone && !s.phone) return refuse('noPhone');
     if (['choosePin', 'saveSecurity', 'forgetDevice', 'forgetAll', 'resetSecurity'].includes(c.type) && !s.security.open) return refuse('notHeld');
     switch (c.type) {
@@ -98,18 +149,12 @@ export async function createSample(params, onUpdate) {
       case 'cameraLive':
         s.camera.facing = c.facing;
         if (!(c.on && s.camera.live)) s.camera = { ...s.camera, live: false, status: c.on ? 'asking' : 'off' };
-        if (!c.on) s.camera.recording = null;
         break;
-      case 'setFacing': s.camera.facing = c.facing; break;
-      case 'setQuality': s.camera.quality = c.quality; break;
-      case 'takePhoto': capture(s, 'photo'); break;
-      case 'record':
-        if (c.on) {
-          s.camera = { ...s.camera, live: true, status: 'live', recording: 0 };
-        } else if (s.camera.recording !== null) {
-          s.camera.recording = null;
-          capture(s, 'video');
-        }
+      case 'videoKeyframe': clips[c.stream]?.key(); break;
+      // Nobody shows the picture any more, so the sample stops it, as the engine would.
+      case 'closeVideo':
+        if (c.stream === 2) s.screen = { ...s.screen, mirroring: false, status: 'off' };
+        else s.camera = { ...s.camera, live: false, status: 'off' };
         break;
       case 'sendFiles': {
         const [first] = c.paths;
@@ -157,7 +202,6 @@ export async function createSample(params, onUpdate) {
   if (!media) {
     setInterval(() => {
       const s = structuredClone(state);
-      if (s.camera.recording !== null) s.camera.recording += 1;
       s.screen.status = AFTER[s.screen.status] ?? s.screen.status;
       s.screen.mirroring = s.screen.status === 'live';
       s.camera.status = AFTER[s.camera.status] ?? s.camera.status;
@@ -179,5 +223,5 @@ export async function createSample(params, onUpdate) {
   }
 
   // The app applies each update to this same object.
-  return { state, send };
+  return { state, send, start: () => pictures(state) };
 }
