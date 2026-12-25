@@ -13,8 +13,8 @@ test = false
 [dependencies]
 edgepad-core = { path = "../core" }
 serde.workspace = true
+serde_json.workspace = true
 tauri = { version = "2.13.1", features = ["custom-protocol", "image-ico", "tray-icon"] }
-tauri-plugin-single-instance = "2.5.5"
 
 [target.'cfg(windows)'.dependencies]
 windows-sys = { version = "0.61.2", features = ["Win32_Foundation", "Win32_System_Registry"] }

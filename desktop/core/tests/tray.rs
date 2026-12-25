@@ -14,7 +14,11 @@ fn line(item: &Item) -> String {
         Item::Button { label, enabled, .. } => format!("{label}{}", off(enabled)),
         Item::Check {
             label, enabled, on, ..
-        } => format!("{label} [{}]{}", if *on { "x" } else { " " }, off(enabled)),
+        } => format!(
+            "{label} [{}]{}",
+            if *on { "x" } else { " " },
+            off(enabled)
+        ),
         Item::Submenu { label, items } => {
             let inner: Vec<String> = items.iter().map(line).collect();
             format!("{label} > {}", inner.join(" | "))
@@ -23,20 +27,20 @@ fn line(item: &Item) -> String {
     }
 }
 
-fn lines(scenario: Scenario) -> Vec<String> {
-    menu(&state(scenario)).iter().map(line).collect()
+fn lines(state: &Snapshot) -> Vec<String> {
+    menu(state).iter().map(line).collect()
 }
 
 #[test]
 fn connected() {
     assert_eq!(
-        lines(Scenario::Connected),
+        lines(&state(Scenario::Connected)),
         [
-            "1 transfer under way",
+            "Transfers",
             "-",
-            "Pixel 8 · Wi-Fi · 82%",
+            "Connected to Pixel 8",
+            "-",
             "Open Edgepad",
-            "-",
             "Send a file to the phone…",
             "Show phone screen",
             "Use phone camera [ ]",
@@ -56,36 +60,62 @@ fn connected() {
 }
 
 #[test]
+fn a_viewer_is_at_the_top() {
+    let lines = lines(&state(Scenario::Viewed));
+    assert_eq!(lines[0], "Stop viewing: Pixel 8");
+}
+
+#[test]
 fn what_needs_attention_is_at_the_top() {
     assert_eq!(
-        lines(Scenario::Attention)[..10],
+        lines(&state(Scenario::Attention))[..10],
         [
             "Stop viewing: Pixel 8",
             "Stop phone camera",
-            "1 transfer under way",
+            "Transfers",
             "Update available: 6.0.1 > Install Edgepad 6.0.1 | Later | Skip this version",
-            "Wi-Fi and USB: phones may not find this laptop",
+            "Wi-Fi and USB",
             "Allow through Windows Firewall…",
             "Open Bluetooth settings",
             "Restart as administrator",
             "-",
-            "Pixel 8 · Wi-Fi · 82%",
+            "Connected to Pixel 8",
         ]
     );
 }
 
 #[test]
+fn an_update_being_installed_cannot_be_clicked() {
+    let mut state = state(Scenario::Attention);
+    state.alerts.update.as_mut().unwrap().installing = true;
+    assert!(lines(&state).contains(
+        &"Update available: 6.0.1 > Install Edgepad 6.0.1 (off) | Later (off) | \
+          Skip this version (off)"
+            .to_string()
+    ));
+}
+
+#[test]
 fn without_a_phone() {
     for (scenario, status) in [
-        (Scenario::Empty, "No phone connected"),
-        (Scenario::Disconnected, "No phone connected"),
+        (Scenario::Empty, "Waiting for a phone"),
+        (Scenario::Disconnected, "Waiting for a phone"),
         (Scenario::Loading, "Starting"),
         (Scenario::Error, "Edgepad has a problem"),
     ] {
-        let lines = lines(scenario);
+        let lines = lines(&state(scenario));
         assert_eq!(lines[0], status);
         assert!(lines.contains(&"Send a file to the phone… (off)".to_string()));
     }
+}
+
+#[test]
+fn over_bluetooth_there_are_no_pictures() {
+    let mut state = state(Scenario::Connected);
+    state.phone.as_mut().unwrap().link = Link::Bluetooth;
+    let lines = lines(&state);
+    assert!(lines.contains(&"Show phone screen (off)".to_string()));
+    assert!(lines.contains(&"Use phone camera [ ] (off)".to_string()));
 }
 
 fn check(items: &[Item], state: &Snapshot, pages: &str, switches: &mut u32) {
@@ -131,10 +161,19 @@ fn a_switch_click_flips_it() {
 }
 
 #[test]
-fn the_dot_is_in_the_bottom_right() {
-    let mut icon = vec![0u8; 16 * 16 * 4];
-    mark_icon(&mut icon, 16);
-    assert_eq!(icon[..4], [0, 0, 0, 0]);
-    let at = (13 * 16 + 13) * 4;
-    assert_eq!(icon[at..at + 4], [0xFF, 0x69, 0x61, 0xFF]);
+fn the_dots_are_in_their_corners() {
+    let blank = vec![0u8; 16 * 16 * 4];
+    let mut icon = blank.clone();
+    mark_icon(&mut icon, 16, Dots::default(), true);
+    assert_eq!(icon, blank);
+    let at = |x: usize, y: usize| (y * 16 + x) * 4;
+    let all = Dots {
+        connected: true,
+        viewed: true,
+        update: true,
+    };
+    mark_icon(&mut icon, 16, all, true);
+    assert_eq!(icon[at(12, 12)..][..4], [0x22, 0xA5, 0x59, 0xFF]);
+    assert_eq!(icon[at(4, 4)..][..4], [0xFF, 0x69, 0x61, 0xFF]);
+    assert_eq!(icon[at(12, 3)..][..4], [0x4D, 0xA3, 0xFF, 0xFF]);
 }

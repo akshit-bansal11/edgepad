@@ -1,7 +1,7 @@
 import { connect } from './bridge.js';
-import { blank, button, esc, icon, loadStrings, t } from './ui.js';
+import { blank, button, esc, icon, loadStrings, t, useStrings } from './ui.js';
 import { camera } from './pages/camera.js';
-import { devices, deviceDialog } from './pages/devices.js';
+import { devices, dialogContent } from './pages/devices.js';
 import { files } from './pages/files.js';
 import { home } from './pages/home.js';
 import { macros } from './pages/macros.js';
@@ -19,7 +19,7 @@ const PAGES = [
 ];
 
 // What only the window cares about: searches, the open tab, a half-written macro, the open dialog.
-const view = { search: '', folder: '', macroSearch: '', draft: null, tab: 'phone', dialog: null };
+const view = { search: '', folder: '', macroSearch: '', draft: null, level: null, dialog: null };
 const main = document.getElementById('main');
 const nav = document.getElementById('nav');
 const dialog = document.getElementById('dialog');
@@ -85,12 +85,11 @@ function render() {
       `<a href="#${id}" title="${esc(t(label))}"${id === page[0] ? ' aria-current="page"' : ''}>${icon(glyph)}<span>${esc(t(label))}</span></a>`,
   ).join('')}`);
   paint(main, body(page));
-  const content = view.dialog && deviceDialog(app.state, view.dialog);
+  const content = view.dialog && dialogContent(app.state, view.dialog);
   if (content) {
     paint(dialog, content);
     if (!dialog.open) dialog.showModal();
   } else if (dialog.open) {
-    view.dialog = null;
     dialog.close();
   }
 }
@@ -104,7 +103,6 @@ function fail(key) {
 const send = (command) => app.send(command).then(() => true, (key) => (fail(key), false));
 
 const ACTIONS = {
-  tab: (a) => (view.tab = a.tab),
   folder: (a) => (view.folder = a.folder),
   editMacro: (a) => (view.draft = structuredClone(app.state.macros.find((m) => m.id === a.id))),
   newMacro: () => (view.draft = { id: 0, name: '', folder: view.folder, steps: [] }),
@@ -114,25 +112,39 @@ const ACTIONS = {
     if (await send({ type: 'saveMacro', item })) view.draft = null;
   },
   dialog: (a) => (view.dialog = a.dialog),
-  close: () => (view.dialog = null),
+  pair: () => openPairing(),
+  close: () => dropDialog(),
   confirm: async (a) => {
     if (await send(a.command)) {
       view.dialog = null;
       if (a.command.type === 'deleteMacro') view.draft = null;
     }
   },
-  rename: async () => {
-    const { id, name } = view.dialog;
-    if (await send({ type: 'renameDevice', id, name })) view.dialog = null;
-  },
   fullscreen: () => document.getElementById('stage')?.requestFullscreen(),
 };
+
+// The code is a secret: it is asked for only while the dialog is up.
+function openPairing() {
+  view.dialog = { kind: 'pair' };
+  const { qrAllowed, listening } = app.state.pairing;
+  if (qrAllowed && listening) send({ type: 'openPairing' });
+}
+
+// Whatever way the dialog goes, the code goes with it.
+function dropDialog() {
+  if (view.dialog?.kind === 'pair') send({ type: 'closePairing' });
+  view.dialog = null;
+}
 
 /** `#devices/pair`, from the tray or Home, is the Devices page with the pairing dialog up. */
 function arrive() {
   const pair = location.hash === '#devices/pair';
   if (pair) history.replaceState(null, '', '#devices');
-  view.dialog = pair ? { kind: 'pair' } : null;
+  dropDialog();
+  if (pair) openPairing();
+  // Security is held open only while its page is in front.
+  if (current()[0] !== 'devices' && app.state.security.open) send({ type: 'closeSecurity' });
+  view.level = null;
   app.remember(current()[0]);
   render();
   main.scrollTop = 0;
@@ -158,11 +170,14 @@ document.addEventListener('click', async (event) => {
 
 document.addEventListener('change', (event) => {
   const el = event.target;
-  if (el.dataset.switch) send({ type: 'setSwitch', key: el.dataset.switch, on: el.checked });
-  if (el.dataset.change) {
-    const value = el.dataset.field === 'level' ? Number(el.value) : el.value;
-    send({ type: el.dataset.change, [el.dataset.field]: value });
+  if (el.dataset.level !== undefined) {
+    view.level = Number(el.value);
+    render();
   }
+  // Switching sides leaves a stopped camera stopped.
+  if (el.dataset.facing) send({ type: 'cameraLive', on: el.dataset.facing === 'true', facing: el.value });
+  if (el.dataset.switch) send({ type: 'setSwitch', key: el.dataset.switch, on: el.checked });
+  if (el.dataset.change) send({ type: el.dataset.change, [el.dataset.field]: el.value });
 });
 
 document.addEventListener('input', (event) => {
@@ -173,13 +188,10 @@ document.addEventListener('input', (event) => {
   if (name === 'macroName') view.draft.name = el.value;
   if (name === 'macroFolder') view.draft.folder = el.value;
   if (name === 'macroSteps') view.draft.steps = el.value.split('\n');
-  if (name === 'deviceName') view.dialog.name = el.value;
   render();
 });
 
-dialog.addEventListener('close', () => {
-  view.dialog = null;
-});
+dialog.addEventListener('close', dropDialog);
 
 // In the app the operating system hands dropped files to Rust; these only fire in a browser.
 for (const type of ['dragover', 'dragleave', 'drop']) {
@@ -195,13 +207,20 @@ for (const type of ['dragover', 'dragleave', 'drop']) {
 addEventListener('hashchange', arrive);
 dark.addEventListener('change', () => render());
 
+function hear({ key, value }) {
+  if (key === 'strings') useStrings(value.strings, value.rtl);
+  else if (key === 'refused') fail(value);
+  else app.state[key] = value;
+  render();
+}
+
 await loadStrings('en');
 const early = [];
 app = await connect((update) => {
   if (!app) return early.push(update);
-  app.state[update.key] = update.value;
-  return render();
+  return hear(update);
 });
-for (const update of early) app.state[update.key] = update.value;
+useStrings(app.strings, app.rtl);
+for (const update of early) hear(update);
 if (app.page && !location.hash) history.replaceState(null, '', `#${app.page}`);
 arrive();

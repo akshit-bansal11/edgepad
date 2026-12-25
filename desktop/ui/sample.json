@@ -1,9 +1,15 @@
 {
   "health": { "status": "ready", "message": null },
-  "phone": { "name": "Pixel 8", "battery": 82, "charging": false, "link": "wifi", "delayMs": 15 },
-  "screen": { "mirroring": false, "viewer": null },
+  "status": { "text": "Connected to Pixel 8", "problem": false, "connected": true },
+  "phone": { "name": "Pixel 8", "link": "network", "battery": 82, "charging": false, "delayMs": 15 },
+  "alerts": {
+    "networkProblem": null, "firewall": false, "bluetoothHint": false, "restartAdmin": false,
+    "canRestartAdmin": true, "driverMissing": false, "update": null
+  },
+  "screen": { "mirroring": false, "viewer": null, "status": "off" },
   "camera": {
     "live": false,
+    "status": "off",
     "facing": "back",
     "quality": "full",
     "recording": null,
@@ -16,7 +22,11 @@
   },
   "files": {
     "transfers": [
-      { "id": 10, "name": "Holiday clips.zip", "size": 734003200, "done": 214958080, "direction": "send", "paused": false }
+      {
+        "id": 10, "name": "Holiday clips.zip", "size": 734003200, "done": 214958080, "direction": "send",
+        "paused": false, "index": 1, "total": 1, "percent": 29, "bytesPerSecond": 7500000,
+        "finished": false, "cancelling": false, "canRetry": false, "failed": []
+      }
     ],
     "history": [
       { "id": 11, "name": "Boarding pass.pdf", "size": 182044, "direction": "receive", "ago": 240, "failed": false },
@@ -32,24 +42,26 @@
     { "id": 3, "name": "Screenshot to clipboard", "folder": "Everyday", "steps": ["Win+Shift+S"] }
   ],
   "devices": [
-    { "id": 1, "name": "Pixel 8", "ago": 0 },
-    { "id": 2, "name": "Galaxy Tab S9", "ago": 260000 }
+    { "id": "AA:BB:CC:DD:EE:01", "name": "Pixel 8", "way": "Wi-Fi", "ago": null, "connected": true },
+    { "id": "AA:BB:CC:DD:EE:02", "name": "Galaxy Tab S9", "way": "Bluetooth", "ago": 260000, "connected": false }
   ],
-  "pairing": { "pin": "482 913", "qr": ["1111111010100101001111111","1000001010101101001000001","1011101011010110101011101","1011101010010100101011101","1011101011001110001011101","1000001010100101001000001","1111111010101101001111111","0000000011010110100000000","0101001010010100101001010","0011100111001110011100111","1001010010100101001010010","1011010110101101011010110","0101101011010110101101011","0101001010010100101001010","0011100111001110011100111","1001010010100101001010010","1011010110101101011010110","0000000011010110101101011","1111111010010100101001010","1000001011001110011100111","1011101010100101001010010","1011101010101101011010110","1011101011010110101101011","1000001010010100101001010","1111111011001110011100111"] },
-  "notices": { "update": null, "problems": [] },
+  "security": { "level": 1, "pinSet": false, "pinStaged": false, "open": false },
+  "pairing": { "qrAllowed": true, "listening": true, "qr": [], "expiresIn": null },
   "settings": {
     "switches": {
-      "startWithWindows": true, "dropCircle": true, "contextMenu": true, "wifiUsb": true, "wake": true,
-      "remoteAccess": false, "shareClipboard": true, "phoneNotifications": true, "transferNotices": true,
-      "claudePrompts": false, "github": false, "aiLimits": false, "autoUpdate": true, "secondPlayer": true,
-      "allowViewing": true, "keepOnTop": false, "mirrorCamera": true, "webcam": false, "laptopCamera": false,
-      "laptopNotifications": false, "qrPairing": true, "clipboardShortcut": false
+      "startWithWindows": true, "dropCircle": true, "contextMenu": true, "wifiUsb": true, "shareClipboard": true,
+      "phoneNotifications": true, "transferNotices": true, "laptopNotifications": false, "secondPlayer": true,
+      "wake": true, "qrPairing": true, "autoUpdate": true, "developer": false, "keepOnTop": false,
+      "mirrorCamera": true
     },
     "theme": "system",
-    "language": "en",
+    "language": "system",
     "firewallOpen": true,
-    "security": 1,
     "version": "6.0.0",
+    "hotkey": "Ctrl + Shift + V",
+    "remoteAccess": false,
+    "laptopNotifyAvailable": true,
     "scenario": "connected"
-  }
+  },
+  "sampleQr": ["1111111010100101001111111","1000001010101101001000001","1011101011010110101011101","1011101010010100101011101","1011101011001110001011101","1000001010100101001000001","1111111010101101001111111","0000000011010110100000000","0101001010010100101001010","0011100111001110011100111","1001010010100101001010010","1011010110101101011010110","0101101011010110101101011","0101001010010100101001010","0011100111001110011100111","1001010010100101001010010","1011010110101101011010110","0000000011010110101101011","1111111010010100101001010","1000001011001110011100111","1011101010100101001010010","1011101010101101011010110","1011101011010110101101011","1000001010010100101001010","1111111011001110011100111"]
 }

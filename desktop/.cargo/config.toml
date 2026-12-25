@@ -1,3 +1,4 @@
 # The exe runs on a laptop with no Visual C++ redistributable.
 [target.x86_64-pc-windows-msvc]
-rustflags = ["-C", "target-feature=+crt-static"]
+# DEPENDENTLOADFLAG: the DLLs it names are taken from System32 only, never from beside the exe.
+rustflags = ["-C", "target-feature=+crt-static", "-C", "link-arg=/DEPENDENTLOADFLAG:0x800"]

@@ -806,6 +806,10 @@ jobs:
             done
             shot "home-small-$theme" "?theme=$theme" 760,520
             shot "pair-$theme" "?theme=$theme#devices/pair" 1080,720
+            for media in asking starting live denied locked error; do
+              shot "screen-$media-$theme" "?theme=$theme&media=$media#screen" 1080,720
+              shot "camera-$media-$theme" "?theme=$theme&media=$media#camera" 1080,720
+            done
           done
           kill "$server"
           if grep -E 'Uncaught|Refused to' "$shots/chrome.log"; then exit 1; fi

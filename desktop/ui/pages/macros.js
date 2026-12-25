@@ -1,4 +1,4 @@
-import { blank, button, esc, json, t } from '../ui.js';
+import { blank, button, esc, isSample, json, t } from '../ui.js';
 
 function editor(draft) {
   if (!draft) return `<div class="card" data-key="none">${blank('zap', t('macros.pick'))}</div>`;
@@ -9,6 +9,10 @@ function editor(draft) {
 }
 
 export function macros(state, view) {
+  // Until the engine sends the macros, they are edited in its own window.
+  if (!isSample(state)) {
+    return `<div class="page" data-key="macros-engine"><div class="head"><h1>${esc(t('nav.macros'))}</h1></div>${blank('zap', t('nav.macros'), button({ label: t('macros.editor'), cmd: { type: 'openMacros' }, kind: 'primary' }))}</div>`;
+  }
   const add = button({ label: t('macros.new'), glyph: 'plus', act: { do: 'newMacro' }, kind: 'primary' });
   const head = `<div class="head"><h1>${esc(t('nav.macros'))}</h1>${add}</div>`;
   if (!state.macros.length && !view.draft) {

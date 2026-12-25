@@ -1,4 +1,4 @@
-use crate::{text, Command, Link, Problem, Snapshot, Status, Switch};
+use crate::{text, Command, Link, MediaStatus, Snapshot, Status, Switch, Target};
 
 /// One line of the tray's right-click menu.
 #[derive(Clone, Debug, PartialEq)]
@@ -30,33 +30,30 @@ pub enum Action {
     Open(Option<&'static str>),
     Run(Command),
     OpenAndRun(&'static str, Command),
+    /// The engine is asked to quit; only the sample app ends itself.
     Quit,
 }
 
 /// The switches in the tray, by their id. The app's pages show every one of them too.
 const SWITCHES: [(&str, Switch, &str); 6] = [
-    (
-        "shareClipboard",
-        Switch::ShareClipboard,
-        "label.shareClipboard",
-    ),
+    ("shareClipboard", Switch::ShareClipboard, "tray.clipboard"),
     (
         "phoneNotifications",
         Switch::PhoneNotifications,
-        "label.phoneNotifications",
+        "tray.notifyPhone",
     ),
     (
         "transferNotices",
         Switch::TransferNotices,
-        "label.transferNotices",
+        "tray.notifyTransfer",
     ),
     (
         "laptopNotifications",
         Switch::LaptopNotifications,
-        "label.laptopNotifications",
+        "tray.notifyLaptop",
     ),
-    ("wifiUsb", Switch::WifiUsb, "label.wifiUsb"),
-    ("secondPlayer", Switch::SecondPlayer, "label.secondPlayer"),
+    ("wifiUsb", Switch::WifiUsb, "tray.wifiUsb"),
+    ("secondPlayer", Switch::SecondPlayer, "tray.secondPlayer"),
 ];
 
 fn button(id: &'static str, key: &str, enabled: bool) -> Item {
@@ -86,6 +83,13 @@ fn submenu(state: &Snapshot, key: &str, ids: &[&str], last: Option<Item>) -> Ite
     }
 }
 
+fn camera_wanted(state: &Snapshot) -> bool {
+    !matches!(
+        state.camera.status,
+        MediaStatus::Off | MediaStatus::Denied | MediaStatus::Locked | MediaStatus::Error
+    )
+}
+
 /// The rows that are there only while they have something to say.
 fn pressing(state: &Snapshot) -> Vec<Item> {
     let mut items = Vec::new();
@@ -96,43 +100,41 @@ fn pressing(state: &Snapshot) -> Vec<Item> {
             enabled: true,
         });
     }
-    if state.camera.live {
+    if state.camera.live || camera_wanted(state) {
         items.push(button("stopCamera", "tray.stopCamera", true));
     }
-    let running = state.files.transfers.len();
-    if running > 0 {
-        let key = if running == 1 {
-            "tray.transfer"
-        } else {
-            "tray.transfers"
-        };
-        items.push(Item::Button {
-            id: "transfers",
-            label: text(key, &running.to_string()),
-            enabled: true,
-        });
+    if state.files.transfers.iter().any(|t| !t.finished) {
+        items.push(button("transfers", "tray.transfers", true));
     }
-    if let Some(version) = &state.notices.update {
+    let alerts = &state.alerts;
+    if let Some(update) = &alerts.update {
+        let free = !update.installing;
         items.push(Item::Submenu {
-            label: text("tray.update", version),
+            label: text("tray.update", &update.version),
             items: vec![
                 Item::Button {
                     id: "install",
-                    label: text("label.install", version),
-                    enabled: true,
+                    label: update.label.clone(),
+                    enabled: free,
                 },
-                button("later", "label.later", true),
-                button("skip", "label.skip", true),
+                button("later", "tray.later", free),
+                button("skip", "tray.skip", free),
             ],
         });
     }
-    for problem in &state.notices.problems {
-        items.push(match problem {
-            Problem::Network => button("fixNetwork", "label.fixNetwork", true),
-            Problem::Firewall => button("fixFirewall", "label.fixFirewall", true),
-            Problem::Bluetooth => button("fixBluetooth", "label.fixBluetooth", true),
-            Problem::Admin => button("fixAdmin", "label.fixAdmin", true),
-        });
+    for (there, id, key) in [
+        (
+            alerts.network_problem.is_some(),
+            "fixNetwork",
+            "tray.network",
+        ),
+        (alerts.firewall, "fixFirewall", "tray.firewall"),
+        (alerts.bluetooth_hint, "fixBluetooth", "tray.bluetooth"),
+        (alerts.restart_admin, "fixAdmin", "tray.admin"),
+    ] {
+        if there {
+            items.push(button(id, key, true));
+        }
     }
     items
 }
@@ -140,63 +142,58 @@ fn pressing(state: &Snapshot) -> Vec<Item> {
 pub fn menu(state: &Snapshot) -> Vec<Item> {
     let ready = state.health.status == Status::Ready;
     let phone = state.phone.as_ref().filter(|_| ready);
-    let status = match (state.health.status, phone) {
-        (Status::Loading, _) => text("tray.starting", ""),
-        (Status::Error, _) => text("tray.error", ""),
-        (Status::Ready, None) => text("state.noPhone", ""),
-        (Status::Ready, Some(phone)) => {
-            let link = match phone.link {
-                Link::Wifi => "conn.wifi",
-                Link::Usb => "conn.usb",
-                Link::Bluetooth => "conn.bluetooth",
-            };
-            format!("{} · {} · {}%", phone.name, text(link, ""), phone.battery)
-        }
+    // Pictures need the network; Bluetooth is too slow for them.
+    let pictures = phone.is_some_and(|p| p.link == Link::Network);
+    let status = match state.health.status {
+        Status::Loading => text("tray.starting", ""),
+        Status::Error => text("tray.error", ""),
+        Status::Ready => state.status.text.clone(),
     };
 
     let mut items = if ready { pressing(state) } else { Vec::new() };
     if !items.is_empty() {
         items.push(Item::Separator);
     }
+    let share = state.settings.is_on(Switch::ShareClipboard);
+    let notices: &[&str] = if state.settings.laptop_notify_available {
+        &[
+            "phoneNotifications",
+            "transferNotices",
+            "laptopNotifications",
+        ]
+    } else {
+        &["phoneNotifications", "transferNotices"]
+    };
     items.extend([
         Item::Status(status),
-        button("open", "tray.open", true),
         Item::Separator,
+        button("open", "tray.open", true),
         button("send", "tray.send", phone.is_some()),
-        button("screen", "label.showScreen", phone.is_some()),
+        button("screen", "tray.showScreen", pictures),
         Item::Check {
             id: "camera",
-            label: text("label.useCamera", ""),
-            enabled: phone.is_some(),
-            on: state.camera.live,
+            label: text("tray.useCamera", ""),
+            enabled: pictures,
+            on: camera_wanted(state),
         },
-        button("pair", "label.pair", ready),
+        button("pair", "tray.pair", ready),
         Item::Separator,
         submenu(
             state,
-            "label.clipboard",
+            "tray.clipboardGroup",
             &["shareClipboard"],
-            Some(button("history", "label.clipboardHistory", ready)),
+            Some(button("history", "tray.history", ready && share)),
         ),
+        submenu(state, "tray.notifications", notices, None),
         submenu(
             state,
-            "label.notifications",
-            &[
-                "phoneNotifications",
-                "transferNotices",
-                "laptopNotifications",
-            ],
-            None,
-        ),
-        submenu(
-            state,
-            "label.connections",
+            "tray.connections",
             &["wifiUsb", "secondPlayer"],
             None,
         ),
         Item::Separator,
-        button("check", "label.checkNow", ready),
-        button("settings", "nav.settings", true),
+        button("check", "tray.check", ready),
+        button("settings", "tray.settings", true),
         button("quit", "tray.quit", true),
     ]);
     items
@@ -204,45 +201,93 @@ pub fn menu(state: &Snapshot) -> Vec<Item> {
 
 /// What the row `id` does, given the state the menu was drawn from.
 pub fn action(id: &str, state: &Snapshot) -> Option<Action> {
-    let fix = |problem| Action::Run(Command::FixProblem { problem });
+    let facing = state.camera.facing;
     if let Some((_, key, _)) = SWITCHES.into_iter().find(|s| s.0 == id) {
         let on = !state.settings.is_on(key);
         return Some(Action::Run(Command::SetSwitch { key, on }));
     }
+    let open = |what| Action::Run(Command::OpenLink { what });
+    let camera_off = Action::Run(Command::CameraLive { on: false, facing });
     Some(match id {
         "stopViewing" => Action::Run(Command::StopViewing),
-        "stopCamera" => Action::Run(Command::CameraLive { on: false }),
-        "transfers" => Action::Open(Some("files")),
+        "stopCamera" => camera_off,
+        "transfers" => Action::Run(Command::ShowTransfers),
         "install" => Action::Run(Command::InstallUpdate),
-        "later" => Action::Run(Command::LaterUpdate),
-        "skip" => Action::Run(Command::SkipUpdate),
-        "fixNetwork" => fix(Problem::Network),
-        "fixFirewall" => fix(Problem::Firewall),
-        "fixBluetooth" => fix(Problem::Bluetooth),
-        "fixAdmin" => fix(Problem::Admin),
+        "later" => Action::Run(Command::UpdateLater),
+        "skip" => Action::Run(Command::UpdateSkip),
+        "fixNetwork" => open(Target::Log),
+        "fixFirewall" => Action::Run(Command::AllowFirewall),
+        "fixBluetooth" => open(Target::Bluetooth),
+        "fixAdmin" => Action::Run(Command::RestartAsAdministrator),
         "open" => Action::Open(None),
-        "send" => Action::OpenAndRun("files", Command::SendFiles { paths: Vec::new() }),
+        "send" => Action::Run(Command::SendFiles { paths: Vec::new() }),
         "screen" => Action::OpenAndRun("screen", Command::Mirror { on: true }),
-        "camera" if state.camera.live => Action::Run(Command::CameraLive { on: false }),
-        "camera" => Action::OpenAndRun("camera", Command::CameraLive { on: true }),
+        "camera" if camera_wanted(state) => camera_off,
+        "camera" => Action::OpenAndRun("camera", Command::CameraLive { on: true, facing }),
         "pair" => Action::Open(Some("devices/pair")),
-        "history" => Action::Run(Command::ClipboardHistory),
-        "check" => Action::OpenAndRun("settings", Command::CheckUpdates),
+        "history" => Action::Run(Command::ShowClipboard),
+        "check" => Action::Run(Command::CheckUpdates),
         "settings" => Action::Open(Some("settings")),
         "quit" => Action::Quit,
         _ => return None,
     })
 }
 
-/// Paints the "being viewed" dot over the bottom right corner of an RGBA icon.
-pub fn mark_icon(rgba: &mut [u8], width: u32) {
-    let radius = width as f32 * 0.22;
-    let centre = width as f32 - radius;
-    for (i, pixel) in rgba.as_chunks_mut::<4>().0.iter_mut().enumerate() {
-        let x = (i as u32 % width) as f32 + 0.5 - centre;
-        let y = (i as u32 / width) as f32 + 0.5 - centre;
-        if x * x + y * y <= radius * radius {
-            *pixel = [0xFF, 0x69, 0x61, 0xFF];
+/// The viewer while someone views this screen, else the status line; Windows cuts a tooltip at 63.
+pub fn tooltip(state: &Snapshot) -> String {
+    let line = match &state.screen.viewer {
+        Some(viewer) => text("screen.viewing", viewer),
+        None => state.status.text.clone(),
+    };
+    match line.is_empty() {
+        true => "Edgepad".into(),
+        false => line.chars().take(63).collect(),
+    }
+}
+
+/// The marks on the tray icon, where the old app puts them.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Dots {
+    /// Bottom right.
+    pub connected: bool,
+    /// Top left and larger: someone is looking at this screen.
+    pub viewed: bool,
+    /// Top right.
+    pub update: bool,
+}
+
+/// Paints the dots over an RGBA icon, each with a ring of the taskbar's shade around it.
+pub fn mark_icon(rgba: &mut [u8], width: u32, dots: Dots, dark: bool) {
+    let w = width as f32;
+    let size = (w * 0.42).max(4.0);
+    let large = size * 1.35;
+    let (danger, accent, ring) = match dark {
+        true => ([0xFF, 0x69, 0x61], [0x4D, 0xA3, 0xFF], [0, 0, 0]),
+        false => ([0xD7, 0x00, 0x15], [0x00, 0x68, 0xD6], [255, 255, 255]),
+    };
+    let spots = [
+        (
+            dots.connected,
+            w - size / 2.0,
+            w - size / 2.0,
+            size,
+            [0x22, 0xA5, 0x59],
+        ),
+        (dots.viewed, large / 2.0, large / 2.0, large, danger),
+        (dots.update, w - size / 2.0, size / 2.0, size, accent),
+    ];
+    for (_, cx, cy, across, colour) in spots.into_iter().filter(|s| s.0) {
+        let radius = across / 2.0;
+        for (i, pixel) in rgba.as_chunks_mut::<4>().0.iter_mut().enumerate() {
+            let x = (i as u32 % width) as f32 + 0.5 - cx;
+            let y = (i as u32 / width) as f32 + 0.5 - cy;
+            let from_centre = (x * x + y * y).sqrt();
+            let paint = match from_centre {
+                d if d <= radius => colour,
+                d if d <= radius + 1.2 => ring,
+                _ => continue,
+            };
+            *pixel = [paint[0], paint[1], paint[2], 0xFF];
         }
     }
 }

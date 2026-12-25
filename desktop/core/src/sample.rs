@@ -27,7 +27,7 @@ impl SampleEngine {
         })))
     }
 
-    /// Moves transfers and the recording clock on, once a second.
+    /// Moves transfers, the pictures and the clocks on, once a second.
     pub fn start_clock(&self) {
         let engine = self.clone();
         thread::spawn(move || loop {
@@ -43,9 +43,21 @@ impl SampleEngine {
         if let Some(seconds) = &mut state.camera.recording {
             *seconds += 1;
         }
+        state.screen.status = next(state.screen.status);
+        state.screen.mirroring = state.screen.status == MediaStatus::Live;
+        state.camera.status = next(state.camera.status);
+        state.camera.live = state.camera.status == MediaStatus::Live;
+        if let Some(left) = &mut state.pairing.expires_in {
+            *left = left.saturating_sub(1);
+            if *left == 0 {
+                state.pairing.qr.clear();
+                state.pairing.expires_in = None;
+            }
+        }
         let files = &mut state.files;
-        for transfer in files.transfers.iter_mut().filter(|t| !t.paused) {
-            transfer.done = transfer.size.min(transfer.done + 7_500_000);
+        for t in files.transfers.iter_mut().filter(|t| !t.paused) {
+            t.done = t.size.min(t.done + t.bytes_per_second);
+            t.percent = (t.done * 100).checked_div(t.size).unwrap_or(100) as u8;
         }
         let (finished, running): (Vec<_>, Vec<_>) =
             files.transfers.drain(..).partition(|t| t.done >= t.size);
@@ -66,6 +78,15 @@ impl SampleEngine {
 
     fn world(&self) -> MutexGuard<'_, World> {
         self.0.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+}
+
+/// The phone is asked, then starts.
+fn next(status: MediaStatus) -> MediaStatus {
+    match status {
+        MediaStatus::Asking => MediaStatus::Starting,
+        MediaStatus::Starting => MediaStatus::Live,
+        other => other,
     }
 }
 
@@ -105,16 +126,37 @@ impl World {
         }
     }
 
+    /// What changes security is refused unless it is held open.
+    fn need_held(&self) -> Result<(), EngineError> {
+        match self.state.security.open {
+            true => Ok(()),
+            false => Err(EngineError::NotHeld),
+        }
+    }
+
     fn send(&mut self, name: String, size: u64) {
         let id = self.id();
-        self.state.files.transfers.push(Transfer {
+        self.state.files.transfers = vec![Transfer {
             id,
             name,
             size,
-            done: 0,
-            direction: Direction::Send,
-            paused: false,
-        });
+            index: 1,
+            total: 1,
+            bytes_per_second: 7_500_000,
+            ..Transfer::default()
+        }];
+    }
+
+    fn transfer(&mut self, id: u32) -> Result<&mut Transfer, EngineError> {
+        let found = self.state.files.transfers.iter_mut().find(|t| t.id == id);
+        found.ok_or(EngineError::NotFound)
+    }
+
+    fn offered(&self) -> Result<(), EngineError> {
+        match self.state.alerts.update {
+            Some(_) => Ok(()),
+            None => Err(EngineError::NotFound),
+        }
     }
 
     fn run(&mut self, command: Command) -> Result<(), EngineError> {
@@ -126,20 +168,52 @@ impl World {
             }
             Command::SetTheme { theme } => self.state.settings.theme = theme,
             Command::SetLanguage { language } => self.state.settings.language = language,
+            // Nothing outside the window exists here.
+            Command::Refresh
+            | Command::Marked { .. }
+            | Command::Failed { .. }
+            | Command::Quit
+            | Command::CheckUpdates
+            | Command::OpenLink { .. }
+            | Command::ShowTransfers
+            | Command::Reveal { .. }
+            | Command::ShowClipboard
+            | Command::ChangeHotkey
+            | Command::OpenMacros
+            | Command::OpenIntegrations
+            | Command::OpenDevelopers => {}
+            Command::InstallUpdate | Command::UpdateLater | Command::UpdateSkip => {
+                self.offered()?;
+                self.state.alerts.update = None;
+            }
+            Command::RestartAsAdministrator => self.state.alerts.restart_admin = false,
+            Command::AllowFirewall => {
+                self.state.alerts.firewall = false;
+                self.state.settings.firewall_open = true;
+            }
+            Command::ChangeRemote => {
+                self.state.settings.remote_access = !self.state.settings.remote_access;
+            }
+            Command::StopViewing => self.state.screen.viewer = None,
             Command::Mirror { on } => {
                 if on {
                     self.need_phone()?;
                 }
-                self.state.screen.mirroring = on;
+                self.state.screen.mirroring = false;
+                self.state.screen.status = asked(on);
             }
-            Command::StopViewing => self.state.screen.viewer = None,
-            Command::CameraLive { on } => {
+            Command::CameraLive { on, facing } => {
                 if on {
                     self.need_phone()?;
                 } else {
                     self.state.camera.recording = None;
                 }
-                self.state.camera.live = on;
+                self.state.camera.facing = facing;
+                // A camera already running only changes sides.
+                if !(on && self.state.camera.live) {
+                    self.state.camera.live = false;
+                    self.state.camera.status = asked(on);
+                }
             }
             Command::SetFacing { facing } => self.state.camera.facing = facing,
             Command::SetQuality { quality } => self.state.camera.quality = quality,
@@ -151,6 +225,7 @@ impl World {
                 if on {
                     self.need_phone()?;
                     self.state.camera.live = true;
+                    self.state.camera.status = MediaStatus::Live;
                     self.state.camera.recording = Some(0);
                 } else if self.state.camera.recording.take().is_some() {
                     self.capture(CaptureKind::Video);
@@ -158,37 +233,79 @@ impl World {
             }
             Command::SendFiles { paths } => {
                 self.need_phone()?;
-                if paths.is_empty() {
-                    self.send("Sample photo.jpg".into(), 24_000_000);
-                }
-                for path in paths {
-                    let name = path.rsplit(['/', '\\']).next().unwrap_or_default();
-                    self.send(name.to_string(), 48_000_000);
-                }
+                let name = match paths.as_slice() {
+                    [] => "Sample photo.jpg".to_string(),
+                    [path] => path
+                        .rsplit(['/', '\\'])
+                        .next()
+                        .unwrap_or_default()
+                        .to_string(),
+                    many => format!("{} files", many.len()),
+                };
+                self.send(name, 48_000_000);
             }
             Command::SendFolder => {
                 self.need_phone()?;
                 self.send("Sample folder".into(), 120_000_000);
             }
             Command::DragOver { over } => self.state.files.dragging = over,
-            Command::PauseTransfer { id, paused } => {
-                let transfer = self.state.files.transfers.iter_mut().find(|t| t.id == id);
-                transfer.ok_or(EngineError::NotFound)?.paused = paused;
+            Command::PauseTransfer { id, paused } => self.transfer(id)?.paused = paused,
+            Command::StopTransfer { id } => {
+                self.transfer(id)?;
+                self.state.files.transfers.clear();
             }
-            Command::StopTransfer { id } => self.state.files.transfers.retain(|t| t.id != id),
-            // There is no file behind a sample entry.
-            Command::Open { .. }
-            | Command::Reveal { .. }
-            | Command::CheckUpdates
-            | Command::ClipboardHistory
-            | Command::OpenLink { .. } => {}
-            Command::InstallUpdate | Command::LaterUpdate | Command::SkipUpdate => {
-                self.state.notices.update = None;
+            Command::RetryTransfer => return Err(EngineError::NotFound),
+            Command::OpenSecurity => self.state.security.open = true,
+            Command::CloseSecurity => {
+                self.state.security.open = false;
+                self.state.security.pin_staged = false;
             }
-            Command::FixProblem { problem } => {
-                self.state.notices.problems.retain(|p| *p != problem);
+            Command::ChoosePin => {
+                self.need_held()?;
+                self.state.security.pin_staged = true;
             }
-            Command::SetSecurity { level } => self.state.settings.security = level.clamp(1, 3),
+            Command::SaveSecurity { level } => {
+                self.need_held()?;
+                let security = &mut self.state.security;
+                if level > 1 && !security.pin_set && !security.pin_staged {
+                    return Err(EngineError::NeedsPin);
+                }
+                security.pin_set |= security.pin_staged;
+                security.pin_staged = false;
+                security.level = level.clamp(1, 3);
+            }
+            Command::ForgetDevice { id } => {
+                self.need_held()?;
+                let before = self.state.devices.len();
+                self.state.devices.retain(|d| d.id != id);
+                if self.state.devices.len() == before {
+                    return Err(EngineError::NotFound);
+                }
+            }
+            Command::ForgetAll => {
+                self.need_held()?;
+                self.state.devices.clear();
+            }
+            Command::ResetSecurity => {
+                self.need_held()?;
+                self.state.devices.clear();
+                self.state.security = Security {
+                    level: 1,
+                    ..Security::default()
+                };
+            }
+            Command::OpenPairing => {
+                let pairing = &mut self.state.pairing;
+                if !pairing.qr_allowed || !pairing.listening {
+                    return Err(EngineError::Unsupported);
+                }
+                pairing.qr = sample_qr();
+                pairing.expires_in = Some(120);
+            }
+            Command::ClosePairing => {
+                self.state.pairing.qr.clear();
+                self.state.pairing.expires_in = None;
+            }
             Command::SaveMacro { mut item } => {
                 item.name = item.name.trim().to_string();
                 item.folder = item.folder.trim().to_string();
@@ -204,19 +321,6 @@ impl World {
                 }
             }
             Command::DeleteMacro { id } => self.state.macros.retain(|m| m.id != id),
-            Command::RenameDevice { id, name } => {
-                let name = name.trim().to_string();
-                if name.is_empty() {
-                    return Err(EngineError::EmptyName);
-                }
-                let device = self.state.devices.iter_mut().find(|d| d.id == id);
-                device.ok_or(EngineError::NotFound)?.name = name;
-            }
-            Command::RemoveDevice { id } => self.state.devices.retain(|d| d.id != id),
-            Command::NewPin => {
-                let pin = 100_000 + u64::from(self.id()) * 7919 % 900_000;
-                self.state.pairing.pin = format!("{} {:03}", pin / 1000, pin % 1000);
-            }
         }
         Ok(())
     }
@@ -237,38 +341,67 @@ impl World {
     }
 }
 
+fn asked(on: bool) -> MediaStatus {
+    match on {
+        true => MediaStatus::Asking,
+        false => MediaStatus::Off,
+    }
+}
+
+// The file is built into the binary and a test reads it, so neither can fail on a user's machine.
+fn sample_qr() -> Vec<String> {
+    #[derive(serde::Deserialize)]
+    #[serde(rename_all = "camelCase")]
+    struct Extra {
+        sample_qr: Vec<String>,
+    }
+    serde_json::from_str::<Extra>(SAMPLE)
+        .expect("ui/sample.json")
+        .sample_qr
+}
+
 fn scene(scenario: Scenario) -> Snapshot {
-    // The file is built into the binary and a test reads it, so it cannot fail on a user's machine.
     let mut state: Snapshot = serde_json::from_str(SAMPLE).expect("ui/sample.json");
-    state.settings.scenario = scenario;
+    state.settings.scenario = Some(scenario);
+    let phone = state.phone.as_ref().map(|p| p.name.clone());
     match scenario {
         Scenario::Connected => {}
-        Scenario::Viewed => state.screen.viewer = state.phone.as_ref().map(|p| p.name.clone()),
+        Scenario::Viewed => state.screen.viewer = phone,
         Scenario::Attention => {
-            state.screen.viewer = state.phone.as_ref().map(|p| p.name.clone());
+            state.screen.viewer = phone;
             state.camera.live = true;
-            state.notices.update = Some("6.0.1".into());
-            state.notices.problems = vec![
-                Problem::Network,
-                Problem::Firewall,
-                Problem::Bluetooth,
-                Problem::Admin,
-            ];
+            state.camera.status = MediaStatus::Live;
+            state.alerts = Alerts {
+                network_problem: Some("Phones may not find this laptop.".into()),
+                firewall: true,
+                bluetooth_hint: true,
+                restart_admin: true,
+                can_restart_admin: true,
+                driver_missing: true,
+                update: Some(Offer {
+                    version: "6.0.1".into(),
+                    label: "Install Edgepad 6.0.1".into(),
+                    installing: false,
+                }),
+            };
             state.settings.firewall_open = false;
         }
-        Scenario::Empty => {
+        Scenario::Empty | Scenario::Disconnected => {
             state.phone = None;
-            state.camera.captures.clear();
+            state.status = StatusLine {
+                text: "Waiting for a phone".into(),
+                ..StatusLine::default()
+            };
             state.files.transfers.clear();
-            state.files.history.clear();
-            state.macros.clear();
-            state.devices.clear();
-        }
-        Scenario::Disconnected => {
-            state.phone = None;
-            state.files.transfers.clear();
-            if let Some(device) = state.devices.first_mut() {
-                device.ago = 600;
+            for device in &mut state.devices {
+                device.connected = false;
+                device.ago = device.ago.or(Some(600));
+            }
+            if scenario == Scenario::Empty {
+                state.camera.captures.clear();
+                state.files.history.clear();
+                state.macros.clear();
+                state.devices.clear();
             }
         }
         Scenario::Loading => state.health.status = Status::Loading,

@@ -3,7 +3,9 @@
 use std::sync::{Mutex, PoisonError};
 use std::thread;
 
-use edgepad_core::{action, mark_icon, menu, Action, Command, Item, Snapshot, Switch, Theme};
+use edgepad_core::{
+    action, mark_icon, menu, tooltip, Action, Command, Dots, Fault, Item, Snapshot, Switch, Theme,
+};
 use tauri::image::Image;
 use tauri::menu::{CheckMenuItem, IsMenuItem, Menu, MenuItem, PredefinedMenuItem, Submenu};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
@@ -17,10 +19,14 @@ const TRAY: &str = "edgepad";
 const DARK: &[u8] = include_bytes!("../../../windows/src/Edgepad/Assets/tray-dark.ico");
 const LIGHT: &[u8] = include_bytes!("../../../windows/src/Edgepad/Assets/tray-light.ico");
 
+/// Everything the tray icon is drawn from.
+type Tray = (Vec<Item>, Dots, String);
+
 /// What the tray and the window frame show now, so that a transfer's progress redraws neither.
 #[derive(Default)]
 struct Shown {
-    tray: Mutex<Option<(Vec<Item>, bool)>>,
+    tray: Mutex<Option<Tray>>,
+    viewer: Mutex<Option<Option<String>>>,
     frame: Mutex<Option<(Theme, bool)>>,
 }
 
@@ -43,14 +49,18 @@ pub fn open(handle: &AppHandle, page: Option<&'static str>) {
             handle.state::<App>().view().page = page.into();
         }
         let url = WebviewUrl::App("index.html".into());
-        let built = WebviewWindowBuilder::new(&handle, "main", url)
+        let mut window = WebviewWindowBuilder::new(&handle, "main", url)
             .title("Edgepad")
             .inner_size(1080.0, 720.0)
-            .min_inner_size(760.0, 520.0)
-            .build();
-        match built {
+            .min_inner_size(760.0, 520.0);
+        if let Some(data) = handle.state::<App>().data.clone() {
+            window = window.data_directory(data);
+        }
+        match window.build() {
             Ok(_) => dress(&handle),
-            Err(error) => eprintln!("Edgepad could not open its window: {error}"),
+            Err(_) => handle.state::<App>().run(Command::Failed {
+                what: Fault::Webview,
+            }),
         }
     });
 }
@@ -78,6 +88,12 @@ fn dress(handle: &AppHandle) {
 
 pub fn window_event(window: &Window, event: &WindowEvent) {
     let app = window.state::<App>();
+    if matches!(event, WindowEvent::Destroyed) {
+        // A page that is gone cannot let go of what it held.
+        app.run(Command::CloseSecurity);
+        app.run(Command::ClosePairing);
+        return;
+    }
     let WindowEvent::DragDrop(drag) = event else {
         return;
     };
@@ -97,7 +113,11 @@ pub fn window_event(window: &Window, event: &WindowEvent) {
 }
 
 pub fn create_tray(handle: &AppHandle) -> tauri::Result<()> {
-    handle.manage(Shown::default());
+    // Nobody is viewing yet, so there is nothing to tell the engine.
+    handle.manage(Shown {
+        viewer: Mutex::new(Some(None)),
+        ..Shown::default()
+    });
     TrayIconBuilder::with_id(TRAY)
         .tooltip("Edgepad")
         .show_menu_on_left_click(false)
@@ -117,8 +137,7 @@ pub fn create_tray(handle: &AppHandle) -> tauri::Result<()> {
     let handle = handle.clone();
     thread::spawn(move || {
         taskbar::watch(|| {
-            forget(&handle.state::<Shown>().tray);
-            refresh(&handle);
+            redraw(&handle);
         });
     });
     Ok(())
@@ -134,14 +153,23 @@ fn chosen(handle: &AppHandle, id: &str) {
             open(handle, Some(page));
             app.run(command);
         }
+        // The engine asks its own questions first, and then ends the app.
+        Some(Action::Quit) if app.piped => app.run(Command::Quit),
         Some(Action::Quit) => handle.exit(0),
         None => {}
     }
 }
 
+/// Draws the tray again even if nothing in the state changed: the taskbar or the words did.
+pub fn redraw(handle: &AppHandle) {
+    forget(&handle.state::<Shown>().tray);
+    refresh(handle);
+}
+
 /// Brings the tray, and the window's frame, up to date with the state.
 pub fn refresh(handle: &AppHandle) {
-    let state: Snapshot = handle.state::<App>().view().state.clone();
+    let app = handle.state::<App>();
+    let state: Snapshot = app.view().state.clone();
     let shown = handle.state::<Shown>();
     let frame = (
         state.settings.theme,
@@ -150,7 +178,12 @@ pub fn refresh(handle: &AppHandle) {
     if changed(&shown.frame, &frame) {
         dress(handle);
     }
-    let next = (menu(&state), state.screen.viewer.is_some());
+    let dots = Dots {
+        connected: state.status.connected,
+        viewed: state.screen.viewer.is_some(),
+        update: state.alerts.update.is_some(),
+    };
+    let next = (menu(&state), dots, tooltip(&state));
     if !changed(&shown.tray, &next) {
         return;
     }
@@ -159,10 +192,19 @@ pub fn refresh(handle: &AppHandle) {
     };
     let applied = build_menu(handle, &next.0)
         .and_then(|m| tray.set_menu(Some(m)))
-        .and_then(|()| tray.set_icon(Some(icon(next.1)?)));
-    if let Err(error) = applied {
-        forget(&shown.tray);
-        eprintln!("Edgepad could not update its tray icon: {error}");
+        .and_then(|()| tray.set_icon(Some(icon(dots)?)));
+    // The engine counts a view as announced only while the row that stops it is really there.
+    let viewer = match applied {
+        Ok(()) => state.screen.viewer,
+        Err(_) => {
+            forget(&shown.tray);
+            None
+        }
+    };
+    // A tooltip that cannot be set is not worth a message.
+    let _ = tray.set_tooltip(Some(&next.2));
+    if changed(&shown.viewer, &viewer) {
+        app.run(Command::Marked { viewer });
     }
 }
 
@@ -228,13 +270,12 @@ fn entries(handle: &AppHandle, items: &[Item]) -> tauri::Result<Vec<Box<dyn IsMe
     Ok(built)
 }
 
-/// The tile that matches the taskbar, with a dot while a phone views this laptop.
-fn icon(viewed: bool) -> tauri::Result<Image<'static>> {
-    let tile = Image::from_bytes(if taskbar::is_dark() { DARK } else { LIGHT })?;
+/// The tile that matches the taskbar, with its marks.
+fn icon(dots: Dots) -> tauri::Result<Image<'static>> {
+    let dark = taskbar::is_dark();
+    let tile = Image::from_bytes(if dark { DARK } else { LIGHT })?;
     let (width, height) = (tile.width(), tile.height());
     let mut rgba = tile.rgba().to_vec();
-    if viewed {
-        mark_icon(&mut rgba, width);
-    }
+    mark_icon(&mut rgba, width, dots, dark);
     Ok(Image::new_owned(rgba, width, height))
 }

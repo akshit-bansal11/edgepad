@@ -1,12 +1,20 @@
 // Small pieces every page uses. Pages are functions from (state, view) to HTML; app.js patches the DOM.
 import { ICONS } from './icons.js';
 
+let own = {};
 let strings = {};
 let locale = 'en';
 
 export async function loadStrings(language) {
-  strings = await (await fetch(`strings/${language}.json`)).json();
+  own = await (await fetch(`strings/${language}.json`)).json();
+  strings = own;
   locale = language;
+}
+
+/** The engine's words, in the user's language, go before the page's English ones. */
+export function useStrings(table, rtl) {
+  strings = { ...own, ...table };
+  document.documentElement.dir = rtl ? 'rtl' : 'ltr';
 }
 
 export const t = (key, vars = {}) => (strings[key] ?? key).replace(/\{(\w+)\}/g, (all, name) => vars[name] ?? all);
@@ -64,39 +72,53 @@ export const ago = (seconds) => {
 
 export const clock = (seconds) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 
-const qr = (rows, label) => {
-  const path = rows.flatMap((row, y) => [...row].map((bit, x) => (bit === '1' ? `M${x} ${y}h1v1h-1z` : ''))).join('');
-  return `<svg class="qr" viewBox="0 0 ${rows.length} ${rows.length}" role="img" aria-label="${esc(label)}"><path d="${path}"/></svg>`;
-};
-
 /** A stand-in for the phone's picture until the engine supplies one. */
 export const phonePicture = (label) => {
   const apps = Array.from({ length: 16 }, (_, i) => `<rect x="${10 + (i % 4) * 22}" y="${66 + Math.floor(i / 4) * 24}" width="14" height="14" rx="4" fill="${i % 5 === 0 ? 'var(--accent)' : 'var(--edge)'}"/>`).join('');
   return `<div class="handset"><svg viewBox="0 0 100 210" role="img" aria-label="${esc(label)}"><rect width="100" height="210" fill="var(--faint)"/><rect x="28" y="24" width="44" height="14" rx="4" fill="var(--ink)"/><rect x="36" y="44" width="28" height="5" rx="2" fill="var(--dim)"/>${apps}<rect x="10" y="182" width="80" height="18" rx="9" fill="var(--card)"/></svg></div>`;
 };
 
-/** The QR code and the PIN: on Home with no phone, and in the pairing dialog. */
-export const pairing = (state) =>
-  `<div class="pair">${state.settings.switches.qrPairing ? qr(state.pairing.qr, t('devices.qr')) : ''}<div class="section">${
-    state.settings.switches.qrPairing ? `<h2>${esc(t('devices.scan'))}</h2><p class="dim">${esc(t('devices.orPin'))}</p>` : `<h2>${esc(t('devices.typePin'))}</h2>`
-  }<p class="pin num">${esc(state.pairing.pin)}</p>${button({ label: t('devices.newPin'), glyph: 'refresh-cw', cmd: { type: 'newPin' } })}</div></div>`;
+/** Only the sample engine names a scenario. */
+export const isSample = (state) => state.settings.scenario !== undefined;
 
-const PROBLEMS = {
-  network: ['label.fixNetwork', 'label.fixNetworkShort'],
-  firewall: ['label.firewallProblem', 'label.fixFirewall'],
-  bluetooth: ['label.bluetoothProblem', 'label.fixBluetooth'],
-  admin: ['label.adminProblem', 'label.fixAdmin'],
+export const line = (label, value) => `<div class="switch"><span>${esc(label)}</span>${value}</div>`;
+
+export const word = (text) => `<span class="dim">${esc(text)}</span>`;
+
+/** Pictures need the network; Bluetooth is too slow for them. */
+export const canShow = (state) => state.phone?.link === 'network';
+
+const MEDIA = {
+  asking: 'media.asking',
+  starting: 'media.starting',
+  denied: 'media.denied',
+  locked: 'media.locked',
+  error: 'media.error',
+};
+
+/** Every state of a picture that is neither off nor live, with the way on. */
+export const waiting = (status, start, stop) => {
+  const failed = ['denied', 'locked', 'error'].includes(status);
+  const actions = failed
+    ? button({ label: t('common.retry'), glyph: 'refresh-cw', cmd: start, kind: 'primary' })
+    : button({ label: t('common.cancel'), cmd: stop });
+  return `<div role="status" data-key="${status}">${blank(failed ? 'circle-alert' : 'smartphone', t(MEDIA[status]), actions)}</div>`;
 };
 
 /** The same things the top of the tray menu says, each with its fix. */
 export const notices = (state) => {
-  const rows = state.notices.problems.map((problem) => {
-    const [what, fix] = PROBLEMS[problem];
-    return `<li data-key="${problem}">${icon('circle-alert')}<p class="grow">${esc(t(what))}</p>${button({ label: t(fix), cmd: { type: 'fixProblem', problem } })}</li>`;
-  });
-  const version = state.notices.update;
-  if (version) {
-    rows.unshift(`<li data-key="update">${icon('download')}<p class="grow">${esc(t('tray.update', { name: version }))}</p>${button({ label: t('label.skip'), cmd: { type: 'skipUpdate' }, kind: 'ghost' })}${button({ label: t('label.later'), cmd: { type: 'laterUpdate' }, kind: 'ghost' })}${button({ label: t('label.install', { name: version }), cmd: { type: 'installUpdate' }, kind: 'primary' })}</li>`);
+  const a = state.alerts;
+  const row = (key, what, buttons) => `<li data-key="${key}">${icon(key === 'update' ? 'download' : 'circle-alert')}<p class="grow">${esc(what)}</p>${buttons}</li>`;
+  const fix = (key, what, label, cmd) => row(key, what, button({ label, cmd }));
+  const rows = [];
+  if (a.update) {
+    const off = a.update.installing;
+    rows.push(row('update', t('tray.update', { name: a.update.version }), `${button({ label: t('tray.skip'), cmd: { type: 'updateSkip' }, kind: 'ghost', off })}${button({ label: t('tray.later'), cmd: { type: 'updateLater' }, kind: 'ghost', off })}${button({ label: a.update.label, cmd: { type: 'installUpdate' }, kind: 'primary', off })}`));
   }
+  if (a.networkProblem) rows.push(fix('network', a.networkProblem, t('alert.networkFix'), { type: 'openLink', what: 'log' }));
+  if (a.firewall) rows.push(fix('firewall', t('alert.firewall'), t('tray.firewall'), { type: 'allowFirewall' }));
+  if (a.bluetoothHint) rows.push(fix('bluetooth', t('alert.bluetooth'), t('tray.bluetooth'), { type: 'openLink', what: 'bluetooth' }));
+  if (a.restartAdmin) rows.push(fix('admin', t('alert.admin'), t('tray.admin'), { type: 'restartAsAdministrator' }));
+  if (a.driverMissing) rows.push(fix('driver', t('alert.driver'), t('alert.getDriver'), { type: 'openLink', what: 'drivers' }));
   return rows.length ? `<ul class="card list notice" data-key="notices">${rows.join('')}</ul>` : '';
 };
