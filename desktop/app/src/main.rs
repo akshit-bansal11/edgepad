@@ -176,7 +176,8 @@ fn main() {
         let (pipe, events) = PipeEngine::start(
             std::io::stdin(),
             std::io::stdout(),
-            env!("CARGO_PKG_VERSION"),
+            // The exe's own version, set by CI: the engine refuses another.
+            option_env!("EDGEPAD_VERSION").unwrap_or(env!("CARGO_PKG_VERSION")),
         );
         (pipe, events)
     } else {

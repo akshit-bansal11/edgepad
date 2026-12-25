@@ -59,6 +59,9 @@
     <EmbeddedResource Include="Assets\logos\*.png" LogicalName="Edgepad.Assets.logo-%(Filename)%(Extension)" />
     <!-- Ui/Icons draws Lucide's paths, and Lucide's ISC licence asks the same of them. -->
     <EmbeddedResource Include="Ui\Lucide-LICENSE.txt" LogicalName="Edgepad.Ui.Lucide-LICENSE.txt" />
+    <!-- The files the exe puts on disk and runs, each named app/<file>; DesktopApp.AppFiles checks each against the SHA-256
+         of the resource itself. The list is open: the camera's setup and DLL come in here. CI builds them before .NET. -->
+    <EmbeddedResource Include="desktop\EdgepadApp.exe" LogicalName="app/EdgepadApp.exe" Condition="Exists('desktop\EdgepadApp.exe')" />
     <!-- The notices of every package and of the .NET runtime that the self-contained exe bundles, written by
          scripts/notices.sh in the release job just before the publish. Not committed: it follows the lock file. -->
     <EmbeddedResource Include="THIRD-PARTY-NOTICES.txt" LogicalName="Edgepad.THIRD-PARTY-NOTICES.txt" Condition="Exists('THIRD-PARTY-NOTICES.txt')" />

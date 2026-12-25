@@ -57,3 +57,7 @@ macos/Sources/*/Resources/*.lproj/
 
 # Local instructions for coding agents. They name private places, so they stay on the machine.
 /.claude/
+
+# The desktop app, copied here by CI to be embedded in the exe. The file, not the folder: the C# sources in Desktop/ sit
+# beside it, and Windows does not tell the two names apart.
+windows/src/Edgepad/desktop/EdgepadApp.exe
