@@ -266,11 +266,7 @@ fn words(handle: &AppHandle, sent: BTreeMap<String, String>) -> BTreeMap<String,
     // A language without a file is said in English.
     let mut table: BTreeMap<String, String> = sent
         .get("common.language")
-        .and_then(|code| {
-            handle
-                .asset_resolver()
-                .get(format!("strings/{code}.json"))
-        })
+        .and_then(|code| handle.asset_resolver().get(format!("strings/{code}.json")))
         .and_then(|file| serde_json::from_slice(&file.bytes).ok())
         .unwrap_or_default();
     table.extend(sent);

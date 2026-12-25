@@ -91,7 +91,7 @@ public sealed class DesktopEngineTests
         Walk(typeof(DesktopSnapshot));
         Assert.Equal(
             [
-                "DesktopAlerts.NetworkProblem", "DesktopCapture.Name", "DesktopDevice.Id", "DesktopDevice.Name", "DesktopDevice.Way",
+                "DesktopAlerts.NetworkProblem", "DesktopCamera.LaptopUser", "DesktopCapture.Name", "DesktopDevice.Id", "DesktopDevice.Name", "DesktopDevice.Way",
                 "DesktopFailedFile.Name", "DesktopFailedFile.Why", "DesktopFinished.Name", "DesktopHealth.Message", "DesktopPairing.Qr",
                 "DesktopPhone.Name", "DesktopScreen.Viewer", "DesktopSettings.Hotkey", "DesktopSettings.Language", "DesktopSettings.Switches",
                 "DesktopSettings.Version", "DesktopStatusLine.Text", "DesktopTransfer.Name", "DesktopUpdate.Label", "DesktopUpdate.Version",
