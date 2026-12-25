@@ -424,7 +424,7 @@ internal sealed partial class TrayContext
                 [.. recent.All.Select(file => new DesktopFinished(
                     file.Id, file.Name, file.Size, file.Sending ? DesktopDirection.Send : DesktopDirection.Receive, Ago(file.When), file.Failed))],
                 false),
-            [],
+            Pages.Macros,
             [.. phones.Select(phone => new DesktopDevice(
                 phone.Address, phone.Name, phone.Way, phone.Last is { } last ? Ago(last) : null, phone.Address == current))],
             new DesktopSecurity(files.PinLevel, files.PinSet, safety.StagedPin is not null, safety.Held),
@@ -442,7 +442,10 @@ internal sealed partial class TrayContext
                 ClipboardHotkeySetting.Display(hotkeySetting.Chord),
                 files.RemoteAccess,
                 WindowsNotificationMonitor.Offered,
-                clipboardSetting.Enabled && hotkey?.Registered != true));
+                clipboardSetting.Enabled && hotkey?.Registered != true))
+        {
+            Integrations = Pages.Integrations,
+        };
     }
 
     private Dictionary<string, bool> Switches() => new()
@@ -511,9 +514,29 @@ internal sealed partial class TrayContext
         }
     });
 
+    private DesktopPages? pages;
+
+    // Macros, Integrations and For developers. What they finish later is published when it is done.
+    private DesktopPages Pages => pages ??= DesktopPagesWindows.Create(
+        macros,
+        integrations,
+        action => PostToUi(() =>
+        {
+            action();
+            Publish();
+        }),
+        text => _ = clipboard.SetTextQuietly(text),
+        () => Balloon(Strings.Balloon_CodexTrust, ToolTipIcon.Warning, title: Strings.Balloon_CodexTrustTitle),
+        () => dialogOwner);
+
     // Each command of the contract, row by row. What opens a dialog returns it, so that the answer goes first.
     private DesktopOutcome Run(DesktopCommand command)
     {
+        if (Pages.Run(command) is { } page)
+        {
+            return page.Dialog is { } shown ? Dialog(shown) : new(page.Error);
+        }
+
         if (DesktopDispatch.IsSecurity(command))
         {
             safety.Touch();

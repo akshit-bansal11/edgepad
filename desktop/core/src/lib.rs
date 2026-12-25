@@ -5,6 +5,7 @@ mod engine;
 mod pipe;
 pub mod protocol;
 mod sample;
+mod sample_pages;
 mod state;
 mod strings;
 mod tray;

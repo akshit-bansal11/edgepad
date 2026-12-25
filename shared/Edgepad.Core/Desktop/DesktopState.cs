@@ -75,13 +75,15 @@ internal sealed record DesktopSnapshot(
     DesktopScreen Screen,
     DesktopCamera Camera,
     DesktopFiles Files,
-    IReadOnlyList<JsonElement> Macros,
+    DesktopMacroList Macros,
     IReadOnlyList<DesktopDevice> Devices,
     DesktopSecurity Security,
     DesktopPairing Pairing,
     DesktopSettings Settings)
 {
     public IReadOnlyList<DesktopDevice> Devices { get; } = DesktopLimit.Cap(Devices, 100);
+
+    public DesktopIntegrations Integrations { get; init; } = new(false, false, []);
 
     /// <summary>What the app gets when the state cannot be read: nothing but the error.</summary>
     public static DesktopSnapshot Unreadable(string version) => new(
@@ -92,7 +94,7 @@ internal sealed record DesktopSnapshot(
         new DesktopScreen(false, null, DesktopMediaStatus.Off),
         new DesktopCamera(false, DesktopMediaStatus.Off, DesktopFacing.Back, DesktopQuality.Full, null, [], false),
         new DesktopFiles([], [], false),
-        [],
+        DesktopMacroList.Empty,
         [],
         new DesktopSecurity(1, false, false, false),
         new DesktopPairing(false, false, [], null),

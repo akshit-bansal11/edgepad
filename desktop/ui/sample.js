@@ -1,5 +1,7 @@
 // The browser's copy of core/src/sample.rs, so the pages run without the app. Same data: sample.json.
 // In the address: ?state=<scenario> &theme=light|dark &media=<status of both pictures>.
+import { runPageCommand } from './sample-pages.js';
+
 const AFTER = { asking: 'starting', starting: 'live' };
 
 export async function createSample(params, onUpdate, onPicture) {
@@ -37,7 +39,8 @@ export async function createSample(params, onUpdate, onPicture) {
     if (name === 'empty') {
       s.camera.captures = [];
       s.files.history = [];
-      s.macros = [];
+      s.macros.items = [];
+      s.macros.folders = [];
       s.devices = [];
     }
     return s;
@@ -184,15 +187,10 @@ export async function createSample(params, onUpdate, onPicture) {
         s.pairing = { ...s.pairing, qr: sampleQr, expiresIn: 120 };
         break;
       case 'closePairing': s.pairing = { ...s.pairing, qr: [], expiresIn: null }; break;
-      case 'saveMacro': {
-        const item = { ...c.item, name: c.item.name.trim(), folder: c.item.folder.trim() };
-        if (!item.name) return refuse('emptyName');
-        if (item.id === 0) s.macros.push({ ...item, id: ++nextId });
-        else s.macros = s.macros.map((m) => (m.id === item.id ? item : m));
-        break;
+      default: {
+        const code = runPageCommand(s, c);
+        if (code) return refuse(code);
       }
-      case 'deleteMacro': s.macros = s.macros.filter((m) => m.id !== c.id); break;
-      default: break;
     }
     publish(s);
     return Promise.resolve();
