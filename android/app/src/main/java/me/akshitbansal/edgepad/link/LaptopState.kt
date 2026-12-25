@@ -67,6 +67,9 @@ class LaptopState(
     var app = ""
         private set
 
+    /** The laptop's Stop on the view of its screen: only a tap opens it again, also after a reconnect. */
+    var viewStopped = false
+
     /** The laptop admitted this phone as player 2 (TEXT ROLE): a gamepad and nothing else. Per connection. */
     var guest = false
         private set

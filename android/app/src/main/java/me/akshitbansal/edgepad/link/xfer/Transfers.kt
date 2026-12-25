@@ -123,7 +123,7 @@ object Transfers {
         PhoneFeatures.on(Feature.BIG_FILES, laptopFeatures)
 
     /** The transfers of [laptop]'s current link, or null when it has none. */
-    fun link(laptop: Laptop): Link? = laptop.link?.let { links[it] }
+    fun link(laptop: Laptop): Link? = laptop.link?.takeUnless { laptop.state.guest }?.let { links[it] }
 
     /** The Cancel of the notification: stops whatever is moving, in either direction. */
     fun cancel() {

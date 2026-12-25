@@ -37,6 +37,7 @@ import me.akshitbansal.edgepad.protocol.TextKind
 import me.akshitbansal.edgepad.screens.DialPreview
 import me.akshitbansal.edgepad.screens.ReconnectingScreen
 import me.akshitbansal.edgepad.screens.SettingsScreen
+import me.akshitbansal.edgepad.screens.pageIsBehind
 import me.akshitbansal.edgepad.widget.OverlayWidgetHub
 
 // What each link event does to the screens, as extensions on the activity; the overrides in MainActivity call these.
@@ -179,6 +180,12 @@ internal fun MainActivity.linkFrame(
     // lands while it is open rebuilds it rather than leaving it saying "none". The Controls popup is redrawn.
     val sized = frame is Frame.Text && (frame.kind == TextKind.FEATURES.id || frame.kind == TextKind.SCREEN_SIZE.id)
     if (screen == Screen.CAPTURE && sized) goTo(screen)
+    // The same for Displays, which a reconnect builds before the laptop has named anything.
+    val named = frame is Frame.Text && frame.kind == TextKind.FEATURES.id
+    val page = displayPage.takeIf { screen == Screen.DISPLAY && named }
+    if (page != null && pageIsBehind(page.watches, page.shares, Feature.SCREEN in state.features, canShare())) {
+        goTo(screen)
+    }
     // The grid can be open before the laptop has named what it can do.
     if (screen == Screen.MACROS && frame is Frame.Text && frame.kind == TextKind.FEATURES.id) {
         watchMacros()

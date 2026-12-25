@@ -41,7 +41,7 @@ internal fun MainActivity.openControls() {
                 ControlsPopup.Target.MACROS -> openMacros()
                 ControlsPopup.Target.CAPTURE -> goTo(Screen.CAPTURE)
                 ControlsPopup.Target.ANNOTATE -> goTo(Screen.ANNOTATE)
-                ControlsPopup.Target.DISPLAY -> goTo(Screen.DISPLAY)
+                ControlsPopup.Target.DISPLAY -> openDisplays()
                 ControlsPopup.Target.WEBCAM -> goTo(Screen.WEBCAM)
                 ControlsPopup.Target.CLIPBOARD -> openClipboardHistory()
                 ControlsPopup.Target.PRESENTER -> goTo(Screen.PRESENTER)
@@ -106,4 +106,10 @@ internal fun MainActivity.openBatteries() {
 internal fun MainActivity.refreshBatteries() {
     surface?.refreshBatteries()
     batterySheet?.refresh()
+}
+
+/** The tap on the Displays tile, which also lets a view the laptop stopped be asked for again. */
+private fun MainActivity.openDisplays() {
+    state.viewStopped = false
+    goTo(Screen.DISPLAY)
 }

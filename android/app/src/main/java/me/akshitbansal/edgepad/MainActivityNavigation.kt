@@ -570,7 +570,8 @@ internal fun MainActivity.goTo(asked: Screen) {
                 val share: (() -> Unit)? = if (canShare() || ShareService.running) ({ toggleShare() }) else null
                 val laptopState = state
                 val why = { laptopState.unavailable[Feature.SCREEN.token] }
-                val page = DisplayScreen(ui, watch, share, why, send) { navigateBack() }
+                val held = laptopState::viewStopped
+                val page = DisplayScreen(ui, watch, share, why, held, send) { navigateBack() }
                 displayPage = page
                 // Not while out of sight: onStart opens it then.
                 if (started) page.start()

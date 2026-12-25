@@ -224,7 +224,10 @@ internal fun syncPhoneNotify(
             if (laptop.connected) laptop.link?.send(PhoneFeatures.frame())
         }
     }
-    val wanted = manager.laptops.filter { it.connected && PhoneFeatures.on(Feature.PHONE_NOTIFY, it.state.features) }
+    val wanted =
+        manager.laptops.filter {
+            it.connected && !it.state.guest && PhoneFeatures.on(Feature.PHONE_NOTIFY, it.state.features)
+        }
     PhoneNotificationRelay.shared.targets =
         wanted.mapNotNull { laptop ->
             val link = laptop.link ?: return@mapNotNull null
