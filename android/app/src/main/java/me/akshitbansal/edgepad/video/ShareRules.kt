@@ -1,12 +1,17 @@
 package me.akshitbansal.edgepad.video
 
-/** The longest side sent, whatever the laptop asks for: a weak phone encodes this comfortably. */
-private const val LONG_SIDE = 1280
+/** The longest side sent, whatever the laptop asks for. */
+const val LONG_SIDE = 1920
+
+/** What an encoder that will not start at [LONG_SIDE] is tried at. */
+const val SMALL_LONG_SIDE = 1280
 private const val MIN_SIDE = 160
 
 /**
- * The size to encode a [width] by [height] screen at: inside the laptop's [maxWidth] by [maxHeight] and [LONG_SIDE],
- * never scaled up, each side rounded down to what the encoder takes and at least [MIN_SIDE].
+ * The size to encode a [width] by [height] screen at: never scaled up, its long side inside the longer of [maxWidth]
+ * and [maxHeight] and inside [longSide], its short side inside the shorter. The laptop takes its box either way up, so
+ * an upright phone is not squeezed into the height of a wide one. Each side is rounded down to what the encoder takes
+ * and is at least [MIN_SIDE].
  */
 fun shareSize(
     width: Int,
@@ -15,13 +20,13 @@ fun shareSize(
     maxHeight: Int,
     alignWidth: Int,
     alignHeight: Int,
+    longSide: Int = LONG_SIDE,
 ): Pair<Int, Int> {
     val scale =
         minOf(
             1f,
-            maxWidth.toFloat() / width,
-            maxHeight.toFloat() / height,
-            LONG_SIDE.toFloat() / maxOf(width, height),
+            minOf(maxOf(maxWidth, maxHeight), longSide).toFloat() / maxOf(width, height),
+            minOf(maxWidth, maxHeight).toFloat() / minOf(width, height),
         )
 
     fun side(
@@ -33,6 +38,48 @@ fun shareSize(
         return maxOf(rounded, (MIN_SIDE + step - 1) / step * step)
     }
     return side(width, alignWidth) to side(height, alignHeight)
+}
+
+/**
+ * The encoder's bit rate: it steps down when a picture has to wait for the link and back up once none has for a
+ * while. Each call says the rate to change to, or null to leave it. Not thread-safe: the share thread alone uses it.
+ */
+class ShareRate {
+    var bitsPerSecond = MAX
+        private set
+
+    private var changedAt = -DOWN_EVERY_MS
+    private var waitedAt = 0L
+
+    /** A picture found no room. */
+    fun waited(now: Long): Int? {
+        waitedAt = now
+        if (now - changedAt < DOWN_EVERY_MS) return null
+        return change(maxOf(MIN, bitsPerSecond / 4 * 3), now)
+    }
+
+    /** A picture left at once. */
+    fun sent(now: Long): Int? {
+        if (now - waitedAt < UP_AFTER_MS || now - changedAt < UP_AFTER_MS) return null
+        return change(minOf(MAX, bitsPerSecond / 4 * 5), now)
+    }
+
+    private fun change(
+        to: Int,
+        now: Long,
+    ): Int? {
+        if (to == bitsPerSecond) return null
+        bitsPerSecond = to
+        changedAt = now
+        return to
+    }
+
+    companion object {
+        const val MAX = 10_000_000
+        const val MIN = 2_000_000
+        private const val DOWN_EVERY_MS = 1_000L
+        private const val UP_AFTER_MS = 5_000L
+    }
 }
 
 /** Whether the Annex B video at [from] begins with a sequence parameter set, as a self-standing keyframe must. */

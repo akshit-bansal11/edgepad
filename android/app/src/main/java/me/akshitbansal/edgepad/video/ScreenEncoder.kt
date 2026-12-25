@@ -38,6 +38,15 @@ class ScreenEncoder private constructor(
         }
     }
 
+    fun bitRate(bitsPerSecond: Int) {
+        if (released) return
+        try {
+            codec.setParameters(Bundle().apply { putInt(MediaCodec.PARAMETER_KEY_VIDEO_BITRATE, bitsPerSecond) })
+        } catch (e: IllegalStateException) {
+            broke(e)
+        }
+    }
+
     fun release() {
         if (released) return
         released = true
@@ -111,8 +120,10 @@ class ScreenEncoder private constructor(
     companion object {
         private const val TAG = "ScreenEncoder"
         const val FPS = 30
-        private const val BIT_RATE = 4_000_000
         private const val KEYFRAME_EVERY_S = 10
+
+        /** A screen that stops drawing is encoded again this much later, each time sharper; the codec gives up soon. */
+        private const val REPEAT_AFTER_US = 100_000L
 
         /** The phone's hardware H.264 encoder, or null when it has none. Looked up once; not for the main thread. */
         val hardwareAvc: MediaCodecInfo? by lazy {
@@ -129,21 +140,23 @@ class ScreenEncoder private constructor(
         fun create(
             width: Int,
             height: Int,
+            bitRate: Int,
             handler: Handler,
             onFrame: (ByteArray, Boolean) -> Unit,
             onError: () -> Unit,
         ): ScreenEncoder? {
             val name = hardwareAvc?.name ?: return null
-            // Baseline is asked for first; an encoder that will not take the profile picks its own.
-            return start(name, width, height, true, handler, onFrame, onError)
-                ?: start(name, width, height, false, handler, onFrame, onError)
+            // High keeps text sharper for its bits; an encoder that will not take the profile picks its own.
+            return start(name, width, height, bitRate, true, handler, onFrame, onError)
+                ?: start(name, width, height, bitRate, false, handler, onFrame, onError)
         }
 
         private fun start(
             name: String,
             width: Int,
             height: Int,
-            baseline: Boolean,
+            bitRate: Int,
+            high: Boolean,
             handler: Handler,
             onFrame: (ByteArray, Boolean) -> Unit,
             onError: () -> Unit,
@@ -154,7 +167,7 @@ class ScreenEncoder private constructor(
                 val encoder = ScreenEncoder(codec, width, height, onFrame, onError)
                 made = encoder
                 codec.setCallback(encoder.callbacks, handler)
-                codec.configure(format(width, height, baseline), null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
+                codec.configure(format(width, height, bitRate, high), null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
                 encoder.surface = codec.createInputSurface()
                 codec.start()
                 encoder
@@ -179,20 +192,24 @@ class ScreenEncoder private constructor(
         private fun format(
             width: Int,
             height: Int,
-            baseline: Boolean,
+            bitRate: Int,
+            high: Boolean,
         ): MediaFormat =
             MediaFormat.createVideoFormat(MediaFormat.MIMETYPE_VIDEO_AVC, width, height).apply {
                 val surfaceInput = MediaCodecInfo.CodecCapabilities.COLOR_FormatSurface
                 setInteger(MediaFormat.KEY_COLOR_FORMAT, surfaceInput)
-                setInteger(MediaFormat.KEY_BIT_RATE, BIT_RATE)
+                setInteger(MediaFormat.KEY_BIT_RATE, bitRate)
                 setInteger(MediaFormat.KEY_FRAME_RATE, FPS)
                 setInteger(MediaFormat.KEY_I_FRAME_INTERVAL, KEYFRAME_EVERY_S)
                 setInteger(MediaFormat.KEY_PREPEND_HEADER_TO_SYNC_FRAMES, 1)
                 // The screen draws faster than this; the surplus is dropped before it is encoded.
                 setFloat(MediaFormat.KEY_MAX_FPS_TO_ENCODER, FPS.toFloat())
-                if (baseline) {
-                    setInteger(MediaFormat.KEY_PROFILE, MediaCodecInfo.CodecProfileLevel.AVCProfileBaseline)
-                    setInteger(MediaFormat.KEY_LEVEL, MediaCodecInfo.CodecProfileLevel.AVCLevel31)
+                setLong(MediaFormat.KEY_REPEAT_PREVIOUS_FRAME_AFTER, REPEAT_AFTER_US)
+                // A B-frame waits for the picture after it.
+                setInteger(MediaFormat.KEY_MAX_B_FRAMES, 0)
+                if (high) {
+                    setInteger(MediaFormat.KEY_PROFILE, MediaCodecInfo.CodecProfileLevel.AVCProfileHigh)
+                    setInteger(MediaFormat.KEY_LEVEL, MediaCodecInfo.CodecProfileLevel.AVCLevel4)
                 }
             }
     }

@@ -186,6 +186,7 @@ internal fun MainActivity.linkFrame(
     if (page != null && pageIsBehind(page.watches, page.shares, Feature.SCREEN in state.features, canShare())) {
         goTo(screen)
     }
+    if (frame is Frame.Text && frame.kind == TextKind.UNAVAILABLE.id) displayPage?.reasonChanged()
     // The grid can be open before the laptop has named what it can do.
     if (screen == Screen.MACROS && frame is Frame.Text && frame.kind == TextKind.FEATURES.id) {
         watchMacros()

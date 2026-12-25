@@ -5,6 +5,7 @@
   <string name="display_screen">Pantalla del portátil</string>
   <string name="display_connecting">Conectando…</string>
   <string name="display_locked">El portátil está bloqueado</string>
+    <string name="display_asking">Responde al aviso en el portátil</string>
   <string name="display_no_encoder">Este portátil no puede codificar vídeo</string>
   <string name="display_no_decoder">Este teléfono no puede reproducir este vídeo</string>
   <string name="display_stopped">Detenido en el portátil</string>

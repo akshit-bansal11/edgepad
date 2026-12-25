@@ -5,6 +5,7 @@
   <string name="display_screen">노트북 화면</string>
   <string name="display_connecting">연결 중…</string>
   <string name="display_locked">노트북이 잠겨 있습니다</string>
+    <string name="display_asking">노트북의 확인 창에 응답하세요</string>
   <string name="display_no_encoder">이 노트북은 동영상을 인코딩할 수 없습니다</string>
   <string name="display_no_decoder">이 휴대전화는 이 동영상을 재생할 수 없습니다</string>
   <string name="display_stopped">노트북에서 중지했습니다</string>

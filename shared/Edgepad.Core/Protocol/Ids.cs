@@ -937,6 +937,7 @@ internal static class UnavailableReason
     public const string Off = "off";
     public const string NoTool = "no-tool";
     public const string NoPermission = "no-permission";
+    public const string Asking = "asking";
 }
 
 /// <summary>The whole vocabulary of <see cref="TextKind.PowerState"/>'s first field. Mirrors protocol/actions.txt.</summary>

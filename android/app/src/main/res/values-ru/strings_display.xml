@@ -5,6 +5,7 @@
   <string name="display_screen">Экран ноутбука</string>
   <string name="display_connecting">Подключение…</string>
   <string name="display_locked">Ноутбук заблокирован</string>
+    <string name="display_asking">Ответьте на запрос на ноутбуке</string>
   <string name="display_no_encoder">Этот ноутбук не может кодировать видео</string>
   <string name="display_no_decoder">Этот телефон не может воспроизвести это видео</string>
   <string name="display_stopped">Остановлено на ноутбуке</string>
