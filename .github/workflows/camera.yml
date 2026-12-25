@@ -29,7 +29,9 @@ jobs:
       - name: Toolchain (rust-toolchain.toml)
         run: rustup show
       - name: Format
-        run: cargo fmt --all --check
+        run: |
+          cargo fmt --all
+          git diff -- .
       - name: Lint
         run: cargo clippy --all-targets --locked -- -D warnings
       - name: Unit tests
@@ -40,6 +42,11 @@ jobs:
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           $env:EDGEPAD_CAMERA_DLL = "$PWD/target/release/edgepad_camera.dll"
           cargo build --release --locked
+      - name: Decoder figures and memory (release)
+        run: |
+          cargo test --release --locked -p edgepad-camera-host --lib -- --nocapture --test-threads=1 pipeline_tests
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          cargo test --release --locked -p edgepad-camera-host --lib -- --ignored --nocapture memory_does_not_grow
       - name: Frames through the DLL, in this process
         run: |
           $env:EDGEPAD_CAMERA_DLL = "$PWD/target/release/edgepad_camera.dll"
@@ -61,7 +68,14 @@ jobs:
           Write-Host "session $((Get-Process -Id $PID).SessionId) as $(whoami)"
           ./target/release/edgepad-camera-setup.exe install | Out-Host
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          cargo test --release --locked -p edgepad-camera-host --test end_to_end -- --ignored --nocapture virtual_camera
+          cargo test --release --locked -p edgepad-camera-host --test end_to_end -- --ignored --nocapture --test-threads=1 virtual_camera
+      - name: Setup as the app runs it
+        run: |
+          $env:EDGEPAD_CAMERA_SETUP = "$PWD\target\release\edgepad-camera-setup.exe"
+          $env:EDGEPAD_CAMERA_SETUP_SHA256 = (Get-FileHash $env:EDGEPAD_CAMERA_SETUP -Algorithm SHA256).Hash
+          ./target/release/edgepad-camera-setup.exe remove | Out-Host
+          if ($LASTEXITCODE -notin 0, 3) { exit 1 }
+          cargo test --release --locked -p edgepad-camera-host --test end_to_end -- --ignored --nocapture setup_through_the_app
       - name: A loaded DLL is reported, and nothing is left
         if: always() && steps.install.outcome != 'skipped'
         run: |

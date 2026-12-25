@@ -62,6 +62,18 @@ impl VirtualCamera {
     /// Needs the source to be installed (`edgepad-camera-setup install`). Windows adds
     /// "Windows Virtual Camera" to `name`.
     pub fn create(name: &str) -> Result<Self> {
+        Self::with(name, Feed::new)
+    }
+
+    /// As `create`, telling `in_use` when programs start and stop watching.
+    pub fn create_watched(
+        name: &str,
+        in_use: impl Fn(bool) + Send + Sync + 'static,
+    ) -> Result<Self> {
+        Self::with(name, || Feed::watched(in_use))
+    }
+
+    fn with(name: &str, feed: impl FnOnce() -> Result<Feed>) -> Result<Self> {
         if !is_supported() {
             return Err(Error::from_hresult(E_NOTIMPL));
         }
@@ -70,7 +82,7 @@ impl VirtualCamera {
         let _ = unsafe { CoInitializeEx(None, COINIT_MULTITHREADED) };
         // SAFETY: matched by the process ending; MF counts repeats.
         unsafe { MFStartup(MF_VERSION, MFSTARTUP_FULL)? };
-        let feed = Feed::new()?;
+        let feed = feed()?;
         let library = sensor_group()?;
         // SAFETY: the signature is the one in mfvirtualcamera.h, and on success the out pointer
         // holds one reference.

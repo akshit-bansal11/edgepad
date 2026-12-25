@@ -32,13 +32,30 @@ struct Slot {
 }
 
 #[derive(Default)]
+type InUse = Box<dyn Fn(bool) + Send + Sync>;
+
 struct Shared {
     slot: Mutex<Slot>,
     arrived: Condvar,
     stop: AtomicBool,
+    /// How many readers are connected, and who wants to know when that starts or stops.
+    watchers: Mutex<usize>,
+    in_use: Option<InUse>,
 }
 
 impl Shared {
+    /// Counts a reader in or out; the lock also keeps the news in order.
+    fn watch(&self, joined: bool) {
+        let mut watchers = self.watchers.lock().unwrap_or_else(PoisonError::into_inner);
+        let before = *watchers;
+        *watchers = if joined { before + 1 } else { before - 1 };
+        if (before == 0 || *watchers == 0)
+            && let Some(tell) = &self.in_use
+        {
+            tell(joined);
+        }
+    }
+
     fn slot(&self) -> MutexGuard<'_, Slot> {
         self.slot.lock().unwrap_or_else(PoisonError::into_inner)
     }
@@ -54,6 +71,15 @@ pub struct Feed {
 
 impl Feed {
     pub fn new() -> Result<Self> {
+        Self::open(None)
+    }
+
+    /// As `new`, and `in_use` is told when the first reader connects and when the last one leaves.
+    pub fn watched(in_use: impl Fn(bool) + Send + Sync + 'static) -> Result<Self> {
+        Self::open(Some(Box::new(in_use)))
+    }
+
+    fn open(in_use: Option<InUse>) -> Result<Self> {
         let owner = current_user()?;
         let mut key = [0; KEY_LEN];
         // SAFETY: fills the buffer it is given.
@@ -76,7 +102,10 @@ impl Feed {
         // SAFETY: allocated by the conversion above.
         unsafe { LocalFree(Some(HLOCAL(descriptor.0))) };
 
-        let shared = Arc::new(Shared::default());
+        let shared = Arc::new(Shared {
+            in_use,
+            ..Default::default()
+        });
         let mut feed = Self {
             owner,
             key,
@@ -191,12 +220,22 @@ fn send(pipe: &Handle, key: &[u8; KEY_LEN], shared: &Shared) -> Result<()> {
     if !hello_matches(&greeting, key) {
         return Err(Error::from_hresult(E_ACCESSDENIED));
     }
+    shared.watch(true);
+    let result = stream(pipe, shared);
+    shared.watch(false);
+    result
+}
+
+fn stream(pipe: &Handle, shared: &Shared) -> Result<()> {
     // Only what is pushed from now on: a new reader is never given an old picture.
     let mut sent = shared.slot().number;
     loop {
         let frame = {
             let mut slot = shared.slot();
             while slot.number == sent && !shared.stop.load(Ordering::Relaxed) {
+                // With nothing to write, a reader that left is only noticed by asking.
+                // SAFETY: our own pipe instance; nothing is read.
+                unsafe { PeekNamedPipe(pipe.0, None, 0, None, None, None)? };
                 slot = shared
                     .arrived
                     .wait_timeout(slot, Duration::from_millis(100))

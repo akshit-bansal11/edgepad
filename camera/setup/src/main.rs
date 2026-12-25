@@ -2,7 +2,7 @@
 //! it goes to Program Files, and only its COM class is written to the registry.
 //!
 //! Exit codes: 0 done, 1 failed, 3 done, but an older camera DLL is still loaded by a running
-//! program: close apps that use the camera, or restart Windows. No service is stopped here.
+//! program, or could not be cleared away: restart Windows. No service is stopped here.
 
 mod folder;
 
@@ -11,7 +11,7 @@ use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
-use edgepad_camera_common::{CLSID_TEXT, now_ms};
+use edgepad_camera_common::{CLSID_TEXT, VERSION, VERSION_VALUE, now_ms};
 use windows::Win32::Foundation::{ERROR_FILE_NOT_FOUND, ERROR_SUCCESS};
 use windows::Win32::Security::Cryptography::{BCRYPT_SHA256_ALG_HANDLE, BCryptHash};
 use windows::Win32::Storage::FileSystem::{MOVEFILE_DELAY_UNTIL_REBOOT, MoveFileExW};
@@ -36,10 +36,11 @@ fn class_key() -> String {
 }
 
 /// Key, value name (`None` is the default value), text.
-fn entries(dll: &str) -> [(String, Option<&'static str>, String); 3] {
+fn entries(dll: &str) -> [(String, Option<&'static str>, String); 4] {
     let server = format!(r"{}\InprocServer32", class_key());
     [
         (class_key(), None, "Edgepad Camera".into()),
+        (class_key(), Some(VERSION_VALUE), VERSION.into()),
         (server.clone(), None, dll.into()),
         (server, Some("ThreadingModel"), "Both".into()),
     ]
@@ -174,7 +175,8 @@ fn install() -> Result<bool, Box<dyn std::error::Error>> {
         write_value(&key, value_name, &value)?;
     }
     println!("Installed {path}");
-    sweep(&camera, Some(&name))
+    // The new camera is in place: a clean-up that fails must not undo it, so it counts as "restart".
+    Ok(sweep(&camera, Some(&name)).unwrap_or(true))
 }
 
 /// Returns whether a DLL is still loaded.
@@ -191,7 +193,7 @@ fn remove() -> Result<bool, Box<dyn std::error::Error>> {
             folder::refuse_link(folder)?;
             folder::refuse_writable(folder)?;
         }
-        loaded = sweep(&camera, None)?;
+        loaded = sweep(&camera, None).unwrap_or(true);
         // Each only if empty: Edgepad keeps other things here.
         let _ = fs::remove_dir(&camera);
         let _ = fs::remove_dir(&edgepad);
@@ -229,7 +231,7 @@ fn main() -> ExitCode {
         Ok(false) => ExitCode::SUCCESS,
         Ok(true) => {
             eprintln!(
-                "An older camera is still in use. Close apps that use the camera, or restart Windows."
+                "An older camera is still in use. Restart Windows."
             );
             ExitCode::from(IN_USE)
         }
@@ -247,14 +249,14 @@ mod tests {
     #[test]
     fn writes_only_under_the_key_that_remove_deletes() {
         let all = entries(r"C:\x.dll");
-        assert_eq!(all.len(), 3);
+        assert_eq!(all.len(), 4);
         for (key, _, _) in &all {
             assert!(key.starts_with(&class_key()));
         }
         assert!(class_key().ends_with('}'));
-        assert_eq!(all[1].2, r"C:\x.dll");
+        assert_eq!(all[2].2, r"C:\x.dll");
         assert_eq!(
-            (all[2].1, all[2].2.as_str()),
+            (all[3].1, all[3].2.as_str()),
             (Some("ThreadingModel"), "Both")
         );
     }

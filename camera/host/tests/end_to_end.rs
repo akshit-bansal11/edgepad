@@ -6,7 +6,10 @@ use std::thread;
 use std::time::{Duration, Instant};
 
 use edgepad_camera_common::CLSID;
-use edgepad_camera_host::{Feed, VirtualCamera, test_picture};
+use edgepad_camera_host::{
+    Feed, Need, Order, SetupResult, Size, Status, Turn, VirtualCamera, Webcam, run_setup, status,
+    test_picture,
+};
 use windows::Win32::Media::MediaFoundation::*;
 use windows::Win32::System::Com::StructuredStorage::PROPVARIANT;
 use windows::Win32::System::Com::{
@@ -462,4 +465,74 @@ fn in_process_gives_frames_after_every_deselect_stop_and_start() {
     camera.frame();
     // SAFETY: a live source.
     unsafe { camera.source.Shutdown().unwrap() };
+}
+
+#[path = "support/encoder.rs"]
+mod encoder;
+
+#[test]
+#[ignore = "needs the source installed (edgepad-camera-setup install) and Windows 11"]
+fn virtual_camera_shows_decoded_h264_and_says_when_it_is_watched() {
+    startup();
+    assert_eq!(status(), Status::Ready);
+    let watched = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
+    let told = watched.clone();
+    let webcam = Webcam::start(Size::Hd, move |used| told.lock().unwrap().push(used)).unwrap();
+    let units = encoder::encode(encoder::HIGH, 1280, 720, 30).unwrap();
+
+    let device = devices().into_iter().next().expect("the camera is listed");
+    // SAFETY: a live activation object.
+    let source: IMFMediaSource = unsafe { device.ActivateObject().unwrap() };
+    let mut reader = Camera::open(&source, NV12);
+    let stop = AtomicBool::new(false);
+    thread::scope(|scope| {
+        scope.spawn(|| {
+            // A phone that starts again from its key frame whenever it is asked.
+            let mut next = 0;
+            while !stop.load(Ordering::Relaxed) {
+                let unit = &units[next % units.len()];
+                let need = webcam.push(&unit.data, unit.key, unit.time_us, Turn::None);
+                next = if need == Need::KeyFrame { 0 } else { next + 1 };
+                thread::sleep(Duration::from_millis(33));
+            }
+        });
+        // The picture is mostly grey with a bright quarter: brighter than the idle frame.
+        let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            reader.wait_for("decoded", |mean| mean > 100);
+        }));
+        stop.store(true, Ordering::Relaxed);
+        if let Err(panic) = result {
+            std::panic::resume_unwind(panic);
+        }
+    });
+    reader.wait_for("dark again", DARK);
+    assert_eq!(watched.lock().unwrap().first(), Some(&true));
+
+    drop(reader);
+    // SAFETY: a live source.
+    let _ = unsafe { source.Shutdown() };
+    let end = Instant::now() + Duration::from_secs(20);
+    while watched.lock().unwrap().last() != Some(&false) {
+        assert!(Instant::now() < end, "never told that nobody watches");
+        thread::sleep(Duration::from_millis(100));
+    }
+    webcam.stop().unwrap();
+}
+
+#[test]
+#[ignore = "runs setup as administrator; CI only"]
+fn setup_through_the_app_installs_and_removes() {
+    let setup = std::path::PathBuf::from(std::env::var("EDGEPAD_CAMERA_SETUP").unwrap());
+    let hash: Vec<u8> = std::env::var("EDGEPAD_CAMERA_SETUP_SHA256")
+        .unwrap()
+        .as_bytes()
+        .chunks(2)
+        .map(|pair| u8::from_str_radix(std::str::from_utf8(pair).unwrap(), 16).unwrap())
+        .collect();
+    let hash: [u8; 32] = hash.try_into().unwrap();
+    let run = |order| run_setup(setup.clone(), hash, order).join().unwrap();
+    assert_eq!(run(Order::Install), SetupResult::Done);
+    assert_eq!(status(), Status::Ready);
+    assert_eq!(run(Order::Remove), SetupResult::Done);
+    assert_eq!(status(), Status::NotInstalled);
 }

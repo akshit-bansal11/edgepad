@@ -1,9 +1,16 @@
 //! What Edgepad uses to be a camera: create, start, push frames, stop.
 
+mod app;
+mod decode;
 mod feed;
+mod fit;
+mod player;
 mod vcam;
 
+pub use app::{Order, SetupResult, Size, Status, Webcam, run_setup, status};
 pub use feed::Feed;
+pub use fit::Turn;
+pub use player::Need;
 pub use vcam::{VirtualCamera, is_supported};
 
 use edgepad_camera_common::nv12_len;
@@ -20,6 +27,12 @@ pub fn test_picture(width: u32, height: u32, frame: u32) -> Vec<u8> {
     }
     data
 }
+
+#[cfg(test)]
+#[path = "../tests/support/encoder.rs"]
+mod encoder;
+#[cfg(test)]
+mod pipeline_tests;
 
 #[cfg(test)]
 mod tests {

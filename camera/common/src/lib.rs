@@ -26,7 +26,11 @@ pub const SIZES: [(u32, u32); 2] = [(1280, 720), (1920, 1080)];
 /// The most one frame can take, so the most the source ever allocates for one.
 pub const MAX_PAYLOAD: usize = nv12_len(1920, 1080);
 
-const PROTOCOL: u32 = 1;
+pub const PROTOCOL: u32 = 2;
+/// What setup writes beside the class, for the app to compare with its own.
+pub const VERSION: &str = concat!(env!("CARGO_PKG_VERSION"), ".2");
+/// The registry value of the class key that holds [`VERSION`].
+pub const VERSION_VALUE: &str = "Version";
 
 pub const fn nv12_len(width: u32, height: u32) -> usize {
     width as usize * height as usize * 3 / 2

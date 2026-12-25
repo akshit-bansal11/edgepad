@@ -83,7 +83,7 @@ fn receive(feed: &Feed, latest: &Latest, stop: &AtomicBool) -> Result<()> {
     write_all(&pipe, &hello(&feed.key), TIMEOUT, stop)?;
     while !stop.load(Ordering::Relaxed) {
         let mut head = [0; HEADER_LEN];
-        read_exact(&pipe, &mut head, TIMEOUT, stop)?;
+        read_exact(&pipe, &mut head, Duration::MAX, stop)?;
         let (width, height, len, pushed) =
             parse_header(&head).ok_or_else(|| error(E_INVALIDARG))?;
         let mut data = vec![0; len];
