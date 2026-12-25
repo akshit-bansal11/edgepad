@@ -41,7 +41,11 @@ internal fun MainActivity.openControls() {
                 ControlsPopup.Target.MACROS -> openMacros()
                 ControlsPopup.Target.CAPTURE -> goTo(Screen.CAPTURE)
                 ControlsPopup.Target.ANNOTATE -> goTo(Screen.ANNOTATE)
-                ControlsPopup.Target.DISPLAY -> goTo(Screen.DISPLAY)
+                ControlsPopup.Target.DISPLAY -> {
+                    // The tap that lets a view the laptop stopped be asked for again.
+                    state.viewStopped = false
+                    goTo(Screen.DISPLAY)
+                }
                 ControlsPopup.Target.WEBCAM -> goTo(Screen.WEBCAM)
                 ControlsPopup.Target.CLIPBOARD -> openClipboardHistory()
                 ControlsPopup.Target.PRESENTER -> goTo(Screen.PRESENTER)

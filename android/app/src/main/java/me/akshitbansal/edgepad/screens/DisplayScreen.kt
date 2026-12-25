@@ -39,6 +39,15 @@ import java.nio.ByteOrder
 import java.util.concurrent.Semaphore
 import java.util.concurrent.TimeUnit
 import kotlin.concurrent.thread
+import kotlin.reflect.KMutableProperty0
+
+/** A Displays page built before the laptop named what it can do has to be built again. */
+internal fun pageIsBehind(
+    watches: Boolean,
+    shares: Boolean,
+    canWatch: Boolean,
+    canShare: Boolean,
+): Boolean = (canWatch && !watches) || (canShare && !shares)
 
 private const val MATCH = ViewGroup.LayoutParams.MATCH_PARENT
 private const val WRAP = ViewGroup.LayoutParams.WRAP_CONTENT
@@ -73,9 +82,14 @@ class DisplayScreen(
     private val connect: (() -> MediaSocket?)?,
     private val onShare: (() -> Unit)?,
     private val reason: () -> UnavailableReason?,
+    private val heldBack: KMutableProperty0<Boolean>,
     private val send: (Frame) -> Unit,
     onBack: () -> Unit,
 ) {
+    /** Whether this page was built able to watch the laptop, and to show this phone on it. */
+    val watches: Boolean get() = connect != null
+    val shares: Boolean get() = onShare != null
+
     private val main = Handler(Looper.getMainLooper())
     private var session: Session? = null
     private var surface: Surface? = null
@@ -112,6 +126,7 @@ class DisplayScreen(
     private val retry =
         ui.button(ui.string(R.string.retry_now), Ui.Style.FILLED) {
             mirrored = false
+            heldBack.set(false)
             stop()
             start()
         }
@@ -230,6 +245,10 @@ class DisplayScreen(
         val make = connect
         if (make == null) {
             note.visibility = View.GONE
+            return
+        }
+        if (heldBack.get()) {
+            show(R.string.display_stopped, again = true)
             return
         }
         if (session != null || mirrored || ShareService.running) {
@@ -535,7 +554,12 @@ class DisplayScreen(
             handler.post {
                 if (newest()) {
                     decoder.block(line != null)
-                    if (code == MediaWire.STATE_FAILED) {
+                    if (code == MediaWire.STATE_STOPPED) {
+                        tell {
+                            heldBack.set(true)
+                            show(R.string.display_stopped, again = true)
+                        }
+                    } else if (code == MediaWire.STATE_FAILED) {
                         tell { failed() }
                     } else if (line != null) {
                         tell { show(line, again = line == R.string.display_lost) }

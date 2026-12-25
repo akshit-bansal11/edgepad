@@ -593,7 +593,7 @@ class MainActivity :
         // As above, over the retained pieces alone: what another app shares goes to the selected, connected laptop.
         val shares = clipboard.links
         LinkHooks.shareTarget = {
-            links.selected?.takeIf { it.connected }?.let { laptop ->
+            links.selected?.takeIf { it.connected && !it.state.guest }?.let { laptop ->
                 val file = Transfers.link(laptop)
                 ShareTarget(
                     laptop.name,
@@ -604,12 +604,12 @@ class MainActivity :
         }
         // The tile and the notification's actions, over the manager alone: the selected laptop if it is connected.
         LinkHooks.sendToSelected = { frame ->
-            val link = links.selected?.takeIf { it.connected }?.link
+            val link = links.selected?.takeIf { it.connected && !it.state.guest }?.link
             link?.send(frame)
             link != null
         }
         LinkHooks.tileStatus = {
-            links.selected?.takeIf { it.connected }?.let { TileStatus(it.name) }
+            links.selected?.takeIf { it.connected && !it.state.guest }?.let { TileStatus(it.name) }
         }
         LinkHooks.selectedState = { links.selected?.takeIf { it.connected }?.state }
         apps.events =
