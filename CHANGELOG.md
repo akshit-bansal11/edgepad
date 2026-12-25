@@ -17,6 +17,10 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 - **The wire protocol is version 7.** The phone and the laptop must both be 6.0.0 or later; an older half is refused and told which side to update. The sentence now stays on the phone's Devices list, and in the Mac's menu, instead of being wiped a moment later.
 
+### Fixed
+
+- **The phone gets a laptop back by itself after a longer Wi-Fi outage.** Tries are no longer used up while there is no network, and a network coming back tries at once.
+
 ## [5.6.1] - 2026-12-25
 
 ### Added
@@ -33,7 +37,6 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ### Fixed
 
-- **The phone gets a laptop back by itself after a longer Wi-Fi outage.** Tries are no longer used up while there is no network, and a network coming back tries at once.
 - **A file that arrived is no longer reported as failed** on the laptop or the phone when the connection drops just as it finishes: the sender asks again once the connection is back, within a minute, and then says it was sent. This needs 5.6.1 on both ends, and does not yet cover a file of a folder sent from the phone.
 - **Try again after a lost connection no longer saves a second copy** of a file that had already arrived.
 - **A dropped connection is no longer shown as a file that could not be read** when a send was writing at that moment.
