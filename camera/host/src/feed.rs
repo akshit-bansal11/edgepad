@@ -1,0 +1,227 @@
+//! The pipe the camera's source reads from. Only this user and Local Service can open it, and the
+//! source must also know a password that travels with the camera's attributes.
+
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError};
+use std::thread::{self, JoinHandle};
+use std::time::Duration;
+
+use edgepad_camera_common::pipe::{Handle, overlapped, read_exact, write_all};
+use edgepad_camera_common::{
+    ATTR_KEY, ATTR_OWNER, HEADER_LEN, HELLO_LEN, KEY_LEN, SIZES, header, hello_matches, nv12_len, pipe_name,
+};
+use windows::Win32::Foundation::*;
+use windows::Win32::Media::MediaFoundation::IMFAttributes;
+use windows::Win32::Security::Authorization::*;
+use windows::Win32::Security::Cryptography::*;
+use windows::Win32::Security::*;
+use windows::Win32::Storage::FileSystem::*;
+use windows::Win32::System::Pipes::*;
+use windows::Win32::System::Threading::*;
+use windows::core::{Error, HSTRING, PWSTR, Result};
+
+/// How many readers can be connected at once.
+const READERS: u32 = 8;
+const TIMEOUT: Duration = Duration::from_secs(2);
+
+#[derive(Default)]
+struct Slot {
+    number: u64,
+    frame: Option<Arc<([u8; HEADER_LEN], Vec<u8>)>>,
+}
+
+#[derive(Default)]
+struct Shared {
+    slot: Mutex<Slot>,
+    arrived: Condvar,
+    stop: AtomicBool,
+}
+
+impl Shared {
+    fn slot(&self) -> MutexGuard<'_, Slot> {
+        self.slot.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+}
+
+/// Serves pushed frames until dropped.
+pub struct Feed {
+    owner: String,
+    key: [u8; KEY_LEN],
+    shared: Arc<Shared>,
+    threads: Vec<JoinHandle<()>>,
+}
+
+impl Feed {
+    pub fn new() -> Result<Self> {
+        let owner = current_user()?;
+        let mut key = [0; KEY_LEN];
+        // SAFETY: fills the buffer it is given.
+        unsafe { BCryptGenRandom(None, &mut key, BCRYPT_USE_SYSTEM_PREFERRED_RNG).ok()? };
+
+        // Owner and full access: this user. Local Service: read and write, not create an instance.
+        // Nobody else, and nothing inherited.
+        let sddl = HSTRING::from(format!("O:{owner}D:P(A;;FA;;;{owner})(A;;0x12018b;;;LS)"));
+        let mut descriptor = PSECURITY_DESCRIPTOR::default();
+        // SAFETY: the descriptor is freed once the pipes exist, which copy it.
+        unsafe {
+            ConvertStringSecurityDescriptorToSecurityDescriptorW(&sddl, SDDL_REVISION_1, &mut descriptor, None)?;
+        }
+        let pipes = create_pipes(&HSTRING::from(pipe_name(&key)), descriptor);
+        // SAFETY: allocated by the conversion above.
+        unsafe { LocalFree(Some(HLOCAL(descriptor.0))) };
+
+        let shared = Arc::new(Shared::default());
+        let mut feed = Self {
+            owner,
+            key,
+            shared,
+            threads: Vec::new(),
+        };
+        for pipe in pipes? {
+            let shared = feed.shared.clone();
+            let thread = thread::Builder::new()
+                .spawn(move || serve(&pipe, &key, &shared))
+                .map_err(|_| Error::from_hresult(E_OUTOFMEMORY))?;
+            feed.threads.push(thread);
+        }
+        Ok(feed)
+    }
+
+    /// Hands an NV12 picture, 1280x720 or 1920x1080, to everyone watching. Never blocks on them.
+    pub fn push_frame(&self, nv12: &[u8], width: u32, height: u32) -> Result<()> {
+        if !SIZES.contains(&(width, height)) || nv12.len() != nv12_len(width, height) {
+            return Err(Error::from_hresult(E_INVALIDARG));
+        }
+        let frame = Arc::new((header(width, height), nv12.to_vec()));
+        let mut slot = self.shared.slot();
+        slot.number += 1;
+        slot.frame = Some(frame);
+        self.shared.arrived.notify_all();
+        Ok(())
+    }
+
+    /// Tells the camera's source, through the camera's attributes, where this feed is.
+    pub fn configure(&self, camera: &IMFAttributes) -> Result<()> {
+        // SAFETY: plain values.
+        unsafe {
+            camera.SetString(&ATTR_OWNER, &HSTRING::from(&self.owner))?;
+            camera.SetBlob(&ATTR_KEY, &self.key)
+        }
+    }
+}
+
+impl Drop for Feed {
+    fn drop(&mut self) {
+        self.shared.stop.store(true, Ordering::Relaxed);
+        self.shared.arrived.notify_all();
+        for thread in self.threads.drain(..) {
+            let _ = thread.join();
+        }
+    }
+}
+
+/// All instances up front, the first refusing a name somebody else already holds.
+fn create_pipes(name: &HSTRING, descriptor: PSECURITY_DESCRIPTOR) -> Result<Vec<Handle>> {
+    let security = SECURITY_ATTRIBUTES {
+        nLength: size_of::<SECURITY_ATTRIBUTES>() as u32,
+        lpSecurityDescriptor: descriptor.0,
+        bInheritHandle: false.into(),
+    };
+    (0..READERS)
+        .map(|index| {
+            let mut mode = PIPE_ACCESS_DUPLEX | FILE_FLAG_OVERLAPPED;
+            if index == 0 {
+                mode |= FILE_FLAG_FIRST_PIPE_INSTANCE;
+            }
+            // SAFETY: the name and attributes outlive the call.
+            let handle = unsafe {
+                CreateNamedPipeW(
+                    name,
+                    mode,
+                    PIPE_TYPE_BYTE | PIPE_WAIT | PIPE_REJECT_REMOTE_CLIENTS,
+                    READERS,
+                    1 << 20,
+                    HELLO_LEN as u32,
+                    0,
+                    Some(&security),
+                )
+            };
+            if handle.is_invalid() {
+                Err(Error::from_thread())
+            } else {
+                Ok(Handle(handle))
+            }
+        })
+        .collect()
+}
+
+fn serve(pipe: &Handle, key: &[u8; KEY_LEN], shared: &Shared) {
+    while !shared.stop.load(Ordering::Relaxed) {
+        // SAFETY: see `overlapped`.
+        let connected = overlapped(pipe, Duration::MAX, &shared.stop, |o| unsafe {
+            ConnectNamedPipe(pipe.0, Some(o))
+        });
+        // A reader that leaves, stalls or lies ends up here; the instance is then free again.
+        if connected.is_ok() {
+            let _ = send(pipe, key, shared);
+        } else {
+            thread::sleep(Duration::from_millis(100));
+        }
+        // SAFETY: our own pipe instance.
+        let _ = unsafe { DisconnectNamedPipe(pipe.0) };
+    }
+}
+
+fn send(pipe: &Handle, key: &[u8; KEY_LEN], shared: &Shared) -> Result<()> {
+    let mut greeting = [0; HELLO_LEN];
+    read_exact(pipe, &mut greeting, TIMEOUT, &shared.stop)?;
+    if !hello_matches(&greeting, key) {
+        return Err(Error::from_hresult(E_ACCESSDENIED));
+    }
+    let mut sent = 0;
+    loop {
+        let frame = {
+            let mut slot = shared.slot();
+            while slot.number == sent && !shared.stop.load(Ordering::Relaxed) {
+                slot = shared
+                    .arrived
+                    .wait_timeout(slot, Duration::from_millis(100))
+                    .unwrap_or_else(PoisonError::into_inner)
+                    .0;
+            }
+            sent = slot.number;
+            slot.frame.clone()
+        };
+        if shared.stop.load(Ordering::Relaxed) {
+            return Ok(());
+        }
+        if let Some(frame) = frame {
+            write_all(pipe, &frame.0, TIMEOUT, &shared.stop)?;
+            write_all(pipe, &frame.1, TIMEOUT, &shared.stop)?;
+        }
+    }
+}
+
+fn current_user() -> Result<String> {
+    // SAFETY: the token and the string are released below; `buffer` is aligned for TOKEN_USER.
+    unsafe {
+        let mut token = HANDLE::default();
+        OpenProcessToken(GetCurrentProcess(), TOKEN_QUERY, &mut token)?;
+        let token = Handle(token);
+        let mut buffer = [0u64; 32];
+        let mut length = 0;
+        GetTokenInformation(
+            token.0,
+            TokenUser,
+            Some(buffer.as_mut_ptr().cast()),
+            size_of_val(&buffer) as u32,
+            &mut length,
+        )?;
+        let user = &*buffer.as_ptr().cast::<TOKEN_USER>();
+        let mut text = PWSTR::null();
+        ConvertSidToStringSidW(user.User.Sid, &mut text)?;
+        let owner = text.to_string();
+        LocalFree(Some(HLOCAL(text.0.cast())));
+        owner.map_err(|_| Error::from_hresult(E_UNEXPECTED))
+    }
+}
