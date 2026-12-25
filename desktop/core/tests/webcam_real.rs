@@ -115,7 +115,8 @@ fn frames_from_the_pipe_reach_the_virtual_camera() {
     let units = encoder::encode(encoder::BASELINE, 1280, 720, 30).unwrap();
 
     let (to_app, app_in) = channel();
-    let (engine, _events, _pictures) = PipeEngine::start(PipeIn(app_in, Vec::new()), io::sink(), "1");
+    let (engine, _events, _pictures) =
+        PipeEngine::start(PipeIn(app_in, Vec::new()), io::sink(), "1");
     let (running, ran) = channel();
     let webcam = WebcamHandle::start(
         RealSystem {
@@ -140,7 +141,10 @@ fn frames_from_the_pipe_reach_the_virtual_camera() {
     to_app.send(frame(1, hello)).unwrap();
     let live = br#"{"m":"video","stream":3,"state":"live","width":1280,"height":720,"turn":0}"#;
     to_app.send(frame(1, live)).unwrap();
-    while !ran.recv_timeout(Duration::from_secs(20)).expect("it never ran") {}
+    while !ran
+        .recv_timeout(Duration::from_secs(20))
+        .expect("it never ran")
+    {}
 
     // The phone's stream, over and over, starting at its key frame each time.
     thread::spawn(move || loop {
