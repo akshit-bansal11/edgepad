@@ -190,7 +190,7 @@ fn build_menu(handle: &AppHandle, items: &[Item]) -> tauri::Result<Menu<Wry>> {
 }
 
 fn entries(handle: &AppHandle, items: &[Item]) -> tauri::Result<Vec<Box<dyn IsMenuItem<Wry>>>> {
-    let mut entries = Vec::new();
+    let mut built = Vec::new();
     for item in items {
         let entry: Box<dyn IsMenuItem<Wry>> = match item {
             Item::Status(label) => Box::new(MenuItem::new(handle, label, false, None::<&str>)?),
@@ -225,9 +225,9 @@ fn entries(handle: &AppHandle, items: &[Item]) -> tauri::Result<Vec<Box<dyn IsMe
             )?),
             Item::Separator => Box::new(PredefinedMenuItem::separator(handle)?),
         };
-        entries.push(entry);
+        built.push(entry);
     }
-    Ok(entries)
+    Ok(built)
 }
 
 /// The tile that matches the taskbar, with a dot while a phone views this laptop.
