@@ -150,10 +150,11 @@ internal sealed partial class Session
     internal void StopStream(int stream)
     {
         Streams.Block(stream);
-        var told = Streams.Stop(stream);
+        Streams.Stop(stream);
 
         // The socket goes whatever the phone last said: this end never takes its word for it.
-        if ((DropStream(stream) || told) && PhoneVideo.Out is { } output)
+        DropStream(stream);
+        if (PhoneVideo.Out is { } output)
         {
             Ends.Gone(stream, onPurpose: true, output);
         }

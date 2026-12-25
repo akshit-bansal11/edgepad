@@ -22,6 +22,7 @@
     <string name="screen_dont_show">عدم العرض</string>
     <string name="display_screen_tab">الشاشة</string>
     <string name="display_camera_tab">الكاميرا</string>
+    <string name="camera_remote_stopped">أُوقفت على الحاسوب المحمول. أعد توصيل هذا الهاتف لرؤيتها مجددًا.</string>
     <string name="camera_remote_off">أُوقفت على الحاسوب المحمول. شغّلها من Edgepad على الحاسوب، الكاميرا، ثم أعد توصيل هذا الهاتف.</string>
     <string name="camera_remote_busy">كاميرا الحاسوب المحمول قيد الاستخدام</string>
     <string name="camera_remote_none">لا توجد كاميرا في الحاسوب المحمول</string>
