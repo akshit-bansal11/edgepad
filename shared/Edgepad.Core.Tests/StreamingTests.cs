@@ -1,5 +1,6 @@
 using System.Buffers.Binary;
 using System.Drawing;
+using Edgepad.Capture;
 using Edgepad.Net;
 using Edgepad.Protocol;
 using Edgepad.Security;
