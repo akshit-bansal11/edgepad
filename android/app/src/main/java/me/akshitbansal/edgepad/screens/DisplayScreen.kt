@@ -310,7 +310,8 @@ class DisplayScreen(
     fun cameraOffered(offered: Boolean) {
         cameraNamed = offered
         // The stop can arrive before the news that the switch went off.
-        if (!offered && message.text.toString() == ui.string(R.string.camera_remote_stopped)) show(R.string.camera_remote_off)
+        val stopped = message.text.toString() == ui.string(R.string.camera_remote_stopped)
+        if (!offered && stopped) show(R.string.camera_remote_off)
         choice?.visibility = if (offered || lens) View.VISIBLE else View.GONE
     }
 
