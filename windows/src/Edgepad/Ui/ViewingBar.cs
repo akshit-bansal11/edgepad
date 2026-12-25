@@ -24,6 +24,9 @@ internal sealed partial class ViewingBar : Form
     private volatile nint window;
     private Rectangle? shownOn;
 
+    // The away bar only: the viewing bar is raised by its stream.
+    private readonly System.Windows.Forms.Timer? raise;
+
     public ViewingBar(string phone, Action onStop, bool away = false)
     {
         this.onStop = onStop;
@@ -50,6 +53,12 @@ internal sealed partial class ViewingBar : Form
         stop.Click += (_, _) => onStop();
         Controls.Add(text);
         Controls.Add(stop);
+        if (away)
+        {
+            raise = new System.Windows.Forms.Timer { Interval = 1000 };
+            raise.Tick += (_, _) => Raise();
+            raise.Start();
+        }
     }
 
     private const int CloakedAttribute = 14; // DWMWA_CLOAKED
@@ -61,6 +70,9 @@ internal sealed partial class ViewingBar : Form
 
     /// <summary>The window, for <see cref="Probe"/> from another thread; 0 until it is made.</summary>
     public nint Window => window;
+
+    /// <summary>An away bar has been sized and waits to be placed among the others.</summary>
+    public event Action? Sized;
 
     protected override bool ShowWithoutActivation => true;
 
@@ -126,6 +138,12 @@ internal sealed partial class ViewingBar : Form
         Relayout();
     }
 
+    protected override void OnFormClosed(FormClosedEventArgs e)
+    {
+        raise?.Dispose();
+        base.OnFormClosed(e);
+    }
+
     protected override void OnFormClosing(FormClosingEventArgs e)
     {
         base.OnFormClosing(e);
@@ -142,15 +160,25 @@ internal sealed partial class ViewingBar : Form
         var gap = Theme.Scale(16, dpi);
         var edge = Theme.Scale(12, dpi);
         text.Font = Theme.Font(Theme.Scale(14f, dpi), Weight.Regular);
-        var label = text.PreferredSize;
         var button = new Size(stop.FitWidth(dpi), Theme.Scale(32, dpi));
+        var work = shownOn is { } screen ? Screen.FromRectangle(screen).WorkingArea : Screen.PrimaryScreen?.WorkingArea ?? SystemInformation.WorkingArea;
+
+        // A long name wraps rather than push Stop off a small screen.
+        text.MaximumSize = new Size(Math.Max(1, work.Width - (2 * gap) - button.Width - (2 * edge)), 0);
+        var label = text.PreferredSize;
         var height = Math.Max(label.Height, button.Height) + (2 * edge);
         ClientSize = new Size(gap + label.Width + gap + button.Width + edge, height);
         text.Location = new Point(gap, (height - label.Height) / 2);
         stop.Bounds = new Rectangle(new Point(gap + label.Width + gap, (height - button.Height) / 2), button);
 
-        var work = shownOn is { } screen ? Screen.FromRectangle(screen).WorkingArea : Screen.PrimaryScreen?.WorkingArea ?? SystemInformation.WorkingArea;
-        Location = new Point(work.Left + ((work.Width - Width) / 2), away ? work.Bottom - height - edge : work.Top + edge);
+        if (away)
+        {
+            Sized?.Invoke();
+        }
+        else
+        {
+            Location = new Point(work.Left + ((work.Width - Width) / 2), work.Top + edge);
+        }
     }
 
     [LibraryImport("user32.dll")]

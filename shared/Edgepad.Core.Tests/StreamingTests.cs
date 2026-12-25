@@ -360,4 +360,23 @@ public sealed class StreamingTests
         cooldown.Lift();
         Assert.False(cooldown.Refused("phone", 40_001));
     }
+
+    [Fact]
+    public void AwayBarsStackUpFromTheTaskbarAndStayOnASmallScaledScreen()
+    {
+        // 1366 by 768 at 125 %: the work area above a 60 pixel taskbar.
+        var work = new System.Drawing.Rectangle(0, 0, 1366, 708);
+        var bar = new System.Drawing.Size(600, 110);
+
+        var placed = BarStack.Place(work, [bar, bar], 15);
+
+        Assert.Equal(new System.Drawing.Rectangle(383, 583, 600, 110), placed[0]);
+        Assert.Equal(new System.Drawing.Rectangle(383, 458, 600, 110), placed[1]);
+        // The one left after the lower goes takes its place.
+        Assert.Equal(placed[0], BarStack.Place(work, [bar], 15)[0]);
+    }
+
+    [Fact]
+    public void AnAwayBarTooWideStartsAtTheScreensEdge() =>
+        Assert.Equal(100, BarStack.Place(new System.Drawing.Rectangle(100, 0, 500, 400), [new System.Drawing.Size(900, 80)], 10)[0].X);
 }
