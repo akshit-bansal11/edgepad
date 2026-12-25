@@ -168,6 +168,55 @@ public class PhoneStreamsTests
     }
 
     [Fact]
+    public void LeavingThePageWhileLiveIsOffAtOnceAndStartWorksAgain()
+    {
+        var streams = Streams();
+        streams.Ask(3);
+        streams.Heard("camera/starting");
+        streams.Showing(3, true);
+        streams.Heard("camera/live");
+
+        // The page is left: the socket is taken from its reader, which then never says it ended.
+        streams.Block(3);
+        streams.Stop(3);
+        Assert.Equal(StreamState.Off, streams.State(3));
+
+        streams.Ask(3);
+        Assert.Equal(StreamState.Asking, streams.State(3));
+        Assert.True(streams.Accepts(3, hearsAsks: true));
+        streams.Stop(3);
+        streams.Stop(3);
+        Assert.Equal(StreamState.Off, streams.State(3));
+    }
+
+    [Theory]
+    [InlineData(2, null, PhoneStreams.AnswerMs)]
+    [InlineData(3, "camera/asking", PhoneStreams.AnswerMs)]
+    [InlineData(2, "screen/starting", PhoneStreams.PictureMs)]
+    [InlineData(3, "camera/live", PhoneStreams.PictureMs)]
+    public void AStartWithNoAnswerOrNoPictureEndsWithAReason(int stream, string? heard, long limit)
+    {
+        var time = 0L;
+        var streams = new PhoneStreams(sent.Add, TimeSpan.FromSeconds(5), clock: () => time);
+        streams.Ask(stream);
+        if (heard is not null)
+        {
+            streams.Heard(heard);
+        }
+
+        time = limit - 1;
+        Assert.NotEqual(StreamState.Error, streams.State(stream));
+        time = limit;
+        Assert.Equal(StreamState.Error, streams.State(stream));
+        Assert.Equal(StreamState.Error, streams.State(stream));
+        Assert.Equal(2, sent.Count);
+        streams.Heard(stream == 2 ? "screen/off" : "camera/off");
+        Assert.Equal(StreamState.Error, streams.State(stream));
+        streams.Stop(stream);
+        Assert.Equal(StreamState.Off, streams.State(stream));
+    }
+
+    [Fact]
     public void EveryRefusalHasItsOwnError()
     {
         Assert.Equal(DesktopError.NoPhone, PhoneStreams.Refusal(false, false, false));

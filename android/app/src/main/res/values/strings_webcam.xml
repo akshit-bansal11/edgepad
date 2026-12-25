@@ -22,6 +22,7 @@
     <string name="screen_dont_show">Don’t show</string>
     <string name="display_screen_tab">Screen</string>
     <string name="display_camera_tab">Camera</string>
+    <string name="camera_remote_stopped">Stopped on the laptop. Reconnect this phone to see it again.</string>
     <string name="camera_remote_off">Stopped on the laptop. Switch it on in Edgepad on the laptop, Camera, then reconnect this phone.</string>
     <string name="camera_remote_busy">The laptop’s camera is in use</string>
     <string name="camera_remote_none">The laptop has no camera</string>

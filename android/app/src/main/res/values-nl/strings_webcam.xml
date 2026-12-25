@@ -22,6 +22,7 @@
     <string name="screen_dont_show">Niet tonen</string>
     <string name="display_screen_tab">Scherm</string>
     <string name="display_camera_tab">Camera</string>
+    <string name="camera_remote_stopped">Gestopt op de laptop. Verbind deze telefoon opnieuw om hem weer te zien.</string>
     <string name="camera_remote_off">Gestopt op de laptop. Zet hem aan in Edgepad op de laptop, Camera, en verbind deze telefoon opnieuw.</string>
     <string name="camera_remote_busy">De camera van de laptop is in gebruik</string>
     <string name="camera_remote_none">De laptop heeft geen camera</string>

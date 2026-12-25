@@ -12,6 +12,14 @@ namespace Edgepad.Streaming;
 /// </summary>
 internal sealed class PhoneStreams(Action<string> send, TimeSpan limit, ShareCooldown? cooldown = null, string phone = "", Func<long>? clock = null, PhoneAsks? asks = null)
 {
+    /// <summary>How long a start may go unanswered while the phone asks its owner.</summary>
+    public const long AnswerMs = 60_000;
+
+    /// <summary>How long the picture may take after the yes, or stay away once lost.</summary>
+    public const long PictureMs = 15_000;
+
+    private readonly long[] due = new long[4];
+
     // What this laptop asked for, which nothing the phone says can add to.
     private readonly PhoneAsks asked = asks ?? new();
     private readonly ShareCooldown stopped = cooldown ?? new();
@@ -30,8 +38,19 @@ internal sealed class PhoneStreams(Action<string> send, TimeSpan limit, ShareCoo
     {
         lock (gate)
         {
-            return said[stream] == StreamState.Off && showing[stream] ? StreamState.Live : said[stream];
+            if (showing[stream] || !Pending(said[stream]) || now() < due[stream])
+            {
+                return said[stream] == StreamState.Off && showing[stream] ? StreamState.Live : said[stream];
+            }
+
+            // A start that got no answer or no picture ends here, with a reason, and the phone is told.
+            said[stream] = StreamState.Error;
+            running[stream] = false;
         }
+
+        asked.Close(Key(stream));
+        Post(StreamMessages.Ask(Kind(stream), start: false));
+        return StreamState.Error;
     }
 
     public void Ask(int stream, bool front = false)
@@ -43,6 +62,7 @@ internal sealed class PhoneStreams(Action<string> send, TimeSpan limit, ShareCoo
         {
             running[stream] = true;
             said[stream] = StreamState.Asking;
+            due[stream] = now() + AnswerMs;
         }
 
         Post(StreamMessages.Ask(Kind(stream), start: true, front));
@@ -54,13 +74,15 @@ internal sealed class PhoneStreams(Action<string> send, TimeSpan limit, ShareCoo
         asked.Close(Key(stream));
         lock (gate)
         {
+            // Off whatever it was: the socket is taken from its reader, which then says nothing more.
+            said[stream] = StreamState.Off;
+            showing[stream] = false;
             if (!running[stream])
             {
                 return false;
             }
 
             running[stream] = false;
-            said[stream] = StreamState.Off;
         }
 
         Post(StreamMessages.Ask(Kind(stream), start: false));
@@ -117,9 +139,28 @@ internal sealed class PhoneStreams(Action<string> send, TimeSpan limit, ShareCoo
 
         lock (gate)
         {
+            running[stream] = going;
+            if (!going)
+            {
+                showing[stream] = false;
+
+                // The phone's off, answering the stop of a start that ran out, does not take the reason away.
+                if (state != StreamState.Off || said[stream] != StreamState.Error)
+                {
+                    said[stream] = state;
+                }
+
+                return stream;
+            }
+
+            // Each step gets its limit once: a phone repeating itself does not extend it.
+            if ((state == StreamState.Asking) != (said[stream] == StreamState.Asking) || !Pending(said[stream]))
+            {
+                due[stream] = now() + (state == StreamState.Asking ? AnswerMs : PictureMs);
+            }
+
             said[stream] = state;
-            running[stream] = state is StreamState.Asking or StreamState.Starting or StreamState.Live;
-            return running[stream] ? null : stream;
+            return null;
         }
     }
 
@@ -136,8 +177,14 @@ internal sealed class PhoneStreams(Action<string> send, TimeSpan limit, ShareCoo
         {
             showing[stream] = on;
             running[stream] = on || said[stream] is StreamState.Asking or StreamState.Starting;
+            if (!on)
+            {
+                due[stream] = now() + PictureMs;
+            }
         }
     }
+
+    private static bool Pending(StreamState state) => state is StreamState.Asking or StreamState.Starting or StreamState.Live;
 
     private string Key(int stream) => $"{phone}/{stream}";
 

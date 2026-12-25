@@ -22,6 +22,7 @@
     <string name="screen_dont_show">不显示</string>
     <string name="display_screen_tab">屏幕</string>
     <string name="display_camera_tab">相机</string>
+    <string name="camera_remote_stopped">已在电脑上停止。重新连接这部手机即可再次查看。</string>
     <string name="camera_remote_off">已在电脑上停止。请在电脑的 Edgepad 中的“相机”里开启，然后重新连接这部手机。</string>
     <string name="camera_remote_busy">电脑的相机正在使用中</string>
     <string name="camera_remote_none">电脑没有相机</string>

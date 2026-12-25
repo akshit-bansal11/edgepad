@@ -22,6 +22,7 @@
     <string name="screen_dont_show">Nicht anzeigen</string>
     <string name="display_screen_tab">Bildschirm</string>
     <string name="display_camera_tab">Kamera</string>
+    <string name="camera_remote_stopped">Am Laptop gestoppt. Verbinde dieses Handy neu, um sie wieder zu sehen.</string>
     <string name="camera_remote_off">Am Laptop gestoppt. Schalte sie in Edgepad auf dem Laptop unter Kamera ein und verbinde dieses Handy neu.</string>
     <string name="camera_remote_busy">Die Kamera des Laptops wird gerade benutzt</string>
     <string name="camera_remote_none">Der Laptop hat keine Kamera</string>

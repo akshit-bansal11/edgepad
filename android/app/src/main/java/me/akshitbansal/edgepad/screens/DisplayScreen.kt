@@ -57,11 +57,13 @@ internal fun pageIsBehind(
 internal fun stateLine(
     code: Int,
     camera: Boolean,
+    offered: Boolean = true,
 ): Int? =
     when {
         code == MediaWire.STATE_LIVE -> null
         code == MediaWire.STATE_BLOCKED -> R.string.display_locked
         code == MediaWire.STATE_NO_ENCODER -> R.string.display_no_encoder
+        code == MediaWire.STATE_STOPPED && camera && offered -> R.string.camera_remote_stopped
         code == MediaWire.STATE_STOPPED -> if (camera) R.string.camera_remote_off else R.string.display_stopped
         code == MediaWire.STATE_BUSY -> if (camera) R.string.camera_remote_busy else R.string.display_busy
         code == MediaWire.STATE_NO_CAMERA && camera -> R.string.camera_remote_none
@@ -302,8 +304,14 @@ class DisplayScreen(
         )
     }
 
+    @Volatile private var cameraNamed = true
+
     /** The laptop may stop offering its camera: the choice goes, unless it is what is being looked at. */
     fun cameraOffered(offered: Boolean) {
+        cameraNamed = offered
+        // The stop can arrive before the news that the switch went off.
+        val stopped = message.text.toString() == ui.string(R.string.camera_remote_stopped)
+        if (!offered && stopped) show(R.string.camera_remote_off)
         choice?.visibility = if (offered || lens) View.VISIBLE else View.GONE
     }
 
@@ -630,7 +638,7 @@ class DisplayScreen(
 
         private fun state(code: Int) {
             // Live again says nothing: the note from before stays until a new picture is drawn.
-            val line = stateLine(code, filming)
+            val line = stateLine(code, filming, cameraNamed)
             // Locked passes by itself. The rest are the laptop's last word, a failure among them, which offers Try again.
             if (isLastWord(code, filming)) ended = true
             room()

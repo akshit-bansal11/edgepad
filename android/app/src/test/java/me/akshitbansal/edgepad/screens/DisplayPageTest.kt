@@ -25,7 +25,8 @@ class DisplayPageTest {
 
     @Test
     fun theCameraSaysItsOwnReasons() {
-        assertEquals(R.string.camera_remote_off, stateLine(MediaWire.STATE_STOPPED, camera = true))
+        assertEquals(R.string.camera_remote_stopped, stateLine(MediaWire.STATE_STOPPED, camera = true))
+        assertEquals(R.string.camera_remote_off, stateLine(MediaWire.STATE_STOPPED, camera = true, offered = false))
         assertEquals(R.string.display_stopped, stateLine(MediaWire.STATE_STOPPED, camera = false))
         assertEquals(R.string.camera_remote_busy, stateLine(MediaWire.STATE_BUSY, camera = true))
         assertEquals(R.string.camera_remote_none, stateLine(MediaWire.STATE_NO_CAMERA, camera = true))
