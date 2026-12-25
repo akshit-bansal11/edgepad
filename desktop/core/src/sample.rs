@@ -188,7 +188,7 @@ impl World {
             Command::FixProblem { problem } => {
                 self.state.notices.problems.retain(|p| *p != problem);
             }
-            Command::SetSecurity { level } => self.state.settings.security = level.clamp(1, 3)
+            Command::SetSecurity { level } => self.state.settings.security = level.clamp(1, 3),
             Command::SaveMacro { mut item } => {
                 item.name = item.name.trim().to_string();
                 item.folder = item.folder.trim().to_string();
