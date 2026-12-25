@@ -1061,4 +1061,31 @@
   <data name="Xfer_ReadSending" xml:space="preserve">
     <value>{0} verzenden naar {1}</value>
   </data>
+  <data name="Tray_Open" xml:space="preserve">
+    <value>Edgepad openen</value>
+  </data>
+  <data name="Tray_ShowScreen" xml:space="preserve">
+    <value>Telefoonscherm tonen</value>
+  </data>
+  <data name="Tray_UseCamera" xml:space="preserve">
+    <value>Telefooncamera gebruiken</value>
+  </data>
+  <data name="Tray_StopCamera" xml:space="preserve">
+    <value>Telefooncamera stoppen</value>
+  </data>
+  <data name="App_GaveUp" xml:space="preserve">
+    <value>Het venster van Edgepad kon niet worden gestart. Je telefoons werken nog steeds. Edgepad afsluiten?</value>
+  </data>
+  <data name="App_KeepRunning" xml:space="preserve">
+    <value>Actief houden</value>
+  </data>
+  <data name="App_Quit" xml:space="preserve">
+    <value>Edgepad afsluiten</value>
+  </data>
+  <data name="App_WebViewMissing" xml:space="preserve">
+    <value>Het venster van Edgepad heeft Microsoft Edge WebView2 nodig, en dat ontbreekt op deze laptop. Downloaden?</value>
+  </data>
+  <data name="App_Download" xml:space="preserve">
+    <value>Downloaden</value>
+  </data>
 </root>

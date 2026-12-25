@@ -81,6 +81,22 @@ internal sealed record DesktopSnapshot(
     DesktopSettings Settings)
 {
     public IReadOnlyList<DesktopDevice> Devices { get; } = DesktopLimit.Cap(Devices, 100);
+
+    /// <summary>What the app gets when the state cannot be read: nothing but the error.</summary>
+    public static DesktopSnapshot Unreadable(string version) => new(
+        new DesktopHealth(DesktopHealthStatus.Error, "error.engine"),
+        new DesktopStatusLine("", true, false),
+        null,
+        new DesktopAlerts(null, false, false, false, false, false, null),
+        new DesktopScreen(false, null, DesktopMediaStatus.Off),
+        new DesktopCamera(false, DesktopMediaStatus.Off, DesktopFacing.Back, DesktopQuality.Full, null, [], false),
+        new DesktopFiles([], [], false),
+        [],
+        [],
+        new DesktopSecurity(1, false, false, false),
+        new DesktopPairing(false, false, [], null),
+        new DesktopSettings(
+            new Dictionary<string, bool>(), DesktopTheme.System, "system", false, version, "", false, false));
 }
 
 internal sealed record DesktopHealth(DesktopHealthStatus Status, string? Message);

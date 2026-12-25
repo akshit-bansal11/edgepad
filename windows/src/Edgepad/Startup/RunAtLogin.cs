@@ -33,6 +33,9 @@ internal static class RunAtLogin
         }
     }
 
+    /// <summary>What the Run key runs: at sign-in Edgepad starts with no window.</summary>
+    internal static string Command(string exe) => $"\"{exe}\" {SingleInstance.BackgroundOption}";
+
     /// <summary>True when the setting was written (or already was); false, logged, when policy or the disk refused it.</summary>
     public static bool Set(bool enabled)
     {
@@ -42,7 +45,7 @@ internal static class RunAtLogin
             if (enabled)
             {
                 var exe = Environment.ProcessPath ?? throw new InvalidOperationException("The running executable has no path");
-                key.SetValue(ValueName, $"\"{exe}\"");
+                key.SetValue(ValueName, Command(exe));
             }
             else
             {

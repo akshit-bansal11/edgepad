@@ -43,4 +43,12 @@ public sealed class RestartTests
     [Fact]
     public void RestartArgumentsRoundTrip() =>
         Assert.Equal("S-1-5-21-1", SingleInstance.Parse(SingleInstance.RestartArguments("S-1-5-21-1").Split(' ')).RestartSid);
+
+    [Fact]
+    public void TheBackgroundOptionIsReadAndTheRunValueEndsWithIt()
+    {
+        Assert.True(SingleInstance.Parse(["--background"]).Background);
+        Assert.False(SingleInstance.Parse([]).Background);
+        Assert.EndsWith(" --background", RunAtLogin.Command(@"C:\Apps\Edgepad-6.0.0.exe"), StringComparison.Ordinal);
+    }
 }

@@ -148,14 +148,23 @@ internal sealed partial class TrayContext
     // Queue thread, one file at a time. The first file of a folder to go announces it (TEXT 50), once: the phone starts a new folder at each
     // announcement, and what Try again sends belongs in the first. A retried file carries an announcement already Sent on
     // purpose: the phone keeps its folder map per laptop across links, so announcing again would make a second folder.
-    private Task<XferCode?> SendOneItem(SendItem item, CancellationToken cancel)
+    private async Task<XferCode?> SendOneItem(SendItem item, CancellationToken cancel)
     {
         if (item.Announce is { Sent: false } announced)
         {
             announced.Sent = host.AnnounceFolder(announced.Format());
         }
 
-        return host.SendFile(item.Path, sent => feed.Bytes(sent), item.WireName, cancel);
+        var code = await host.SendFile(item.Path, sent => feed.Bytes(sent), item.WireName, cancel);
+        var file = new FileInfo(item.Path);
+        _ = recent.Add(
+            file.Name,
+            file.Exists ? (ulong)file.Length : 0,
+            sending: true,
+            failed: code != XferCode.Saved,
+            new OpenTarget(item.Path, Select: true),
+            DateTimeOffset.UtcNow);
+        return code;
     }
 
     /// <summary>No phone: the queue would end at once with every file unsent; a notice is kinder than a toast flash.</summary>
@@ -334,6 +343,8 @@ internal sealed partial class TrayContext
     private void OnReceived(string path)
     {
         var name = Path.GetFileName(path);
+        var size = new FileInfo(path) is { Exists: true } saved ? (ulong)saved.Length : 0;
+        _ = recent.Add(name, size, sending: false, failed: false, OpenTarget.Received(WindowsTransfers.Destination(), path), DateTimeOffset.UtcNow);
         if (ReceiveHidden() || toast.Stopped)
         {
             hiddenReceived++;
@@ -356,6 +367,7 @@ internal sealed partial class TrayContext
     private void OnReceiveFailed(string name, XferCode code)
     {
         Log.Write($"Receive from phone: {code}");
+        _ = recent.Add(name, 0, sending: false, failed: true, null, DateTimeOffset.UtcNow);
         if (ReceiveHidden())
         {
             // A file the phone's user stopped is not one to report.

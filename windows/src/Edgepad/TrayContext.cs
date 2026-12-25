@@ -257,8 +257,12 @@ internal sealed partial class TrayContext : ApplicationContext
     // Until when a phone dropping is the owner's own doing (a Forget, the Security window), so it is not announced.
     private long ownHangUpUntil;
 
-    // What clicking the balloon on screen does. UI thread only.
-    private Action? balloonAction;
+    // The engine's own notices, as cards: it has no tray icon to hang a balloon on.
+    private PhoneToast notices = null!;
+
+    // What the app's Install row says, and whether Windows is being asked to change the wake setting. UI thread only.
+    private string updateLabel = "";
+    private bool wakeApplying;
 
     // The menu stays clickable under the Security window, and a second one would lift the hold while the first was
     // still open. All of this runs on the UI thread, so a plain bool is enough.
@@ -282,6 +286,9 @@ internal sealed partial class TrayContext : ApplicationContext
         disposed = true;
         if (disposing)
         {
+            // First, so that nothing is asked of an engine that is going.
+            StopDesktop();
+            notices.Dispose();
             SystemEvents.UserPreferenceChanged -= OnPreferenceChanged;
             SystemEvents.PowerModeChanged -= OnPowerModeChanged;
             VirtualPad.DriverMissing -= OnDriverMissing;

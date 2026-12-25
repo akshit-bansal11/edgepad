@@ -115,7 +115,7 @@ internal sealed partial class Session
     {
         if (kind is PhoneStream or CameraStream && Ui is { } window)
         {
-            PhoneViewer.Run(socket.frames, window, address, socket.Dispose, socket.ended.Token);
+            PhoneViewer.Run(socket.frames, window, address, kind, socket.Dispose, socket.ended.Token);
             return;
         }
 

@@ -1080,4 +1080,31 @@
   <data name="Xfer_ReadSending" xml:space="preserve">
     <value>جارٍ إرسال {0} إلى {1}</value>
   </data>
+  <data name="Tray_Open" xml:space="preserve">
+    <value>فتح Edgepad</value>
+  </data>
+  <data name="Tray_ShowScreen" xml:space="preserve">
+    <value>عرض شاشة الهاتف</value>
+  </data>
+  <data name="Tray_UseCamera" xml:space="preserve">
+    <value>استخدام كاميرا الهاتف</value>
+  </data>
+  <data name="Tray_StopCamera" xml:space="preserve">
+    <value>إيقاف كاميرا الهاتف</value>
+  </data>
+  <data name="App_GaveUp" xml:space="preserve">
+    <value>تعذّر تشغيل نافذة Edgepad. ستظل هواتفك تعمل. هل تريد إنهاء Edgepad؟</value>
+  </data>
+  <data name="App_KeepRunning" xml:space="preserve">
+    <value>متابعة التشغيل</value>
+  </data>
+  <data name="App_Quit" xml:space="preserve">
+    <value>إنهاء Edgepad</value>
+  </data>
+  <data name="App_WebViewMissing" xml:space="preserve">
+    <value>تحتاج نافذة Edgepad إلى Microsoft Edge WebView2، وهو غير موجود على هذا الحاسوب المحمول. هل تريد تنزيله؟</value>
+  </data>
+  <data name="App_Download" xml:space="preserve">
+    <value>تنزيل</value>
+  </data>
 </root>

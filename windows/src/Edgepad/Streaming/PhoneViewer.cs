@@ -22,6 +22,9 @@ internal sealed class PhoneViewer : ISinkPicture
     private static readonly PictureSlot Slot = new();
     private static readonly ShareCooldown Cooldown = new();
 
+    // How many of each media stream run now, by the stream's number.
+    private static readonly int[] Running = new int[4];
+
     private readonly FrameStream frames;
     private readonly SynchronizationContext ui;
     private readonly string phone;
@@ -53,13 +56,16 @@ internal sealed class PhoneViewer : ISinkPicture
         closed = OnClosed;
     }
 
+    /// <summary>Whether a picture of this stream is coming in.</summary>
+    public static bool Showing(byte stream) => Volatile.Read(ref Running[stream]) > 0;
+
     /// <summary>The owner asked for the window: a phone it was closed on may share again.</summary>
     public static void Lift() => Cooldown.Lift();
 
     /// <summary>The owner closed the window this phone's picture was last in, streaming or not.</summary>
     public static void ClosedByOwner(string phone) => Cooldown.Closed(phone, Environment.TickCount64);
 
-    public static void Run(FrameStream frames, SynchronizationContext ui, string phone, Action close, CancellationToken ended)
+    public static void Run(FrameStream frames, SynchronizationContext ui, string phone, byte stream, Action close, CancellationToken ended)
     {
         if (Cooldown.Refused(phone, Environment.TickCount64))
         {
@@ -68,6 +74,7 @@ internal sealed class PhoneViewer : ISinkPicture
         }
 
         var viewer = new PhoneViewer(frames, ui, phone, close, ended);
+        Interlocked.Increment(ref Running[stream]);
         try
         {
             MediaSink.Run(frames, viewer, MaxWidth, MaxHeight, Silence, viewer.GiveUp);
@@ -75,6 +82,7 @@ internal sealed class PhoneViewer : ISinkPicture
         finally
         {
             viewer.End();
+            Interlocked.Decrement(ref Running[stream]);
         }
     }
 

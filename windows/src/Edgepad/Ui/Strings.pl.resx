@@ -1080,4 +1080,31 @@ Zaufane telefony zapomniano, ale nie udało się zresetować PIN: nie można by�
   <data name="Xfer_ReadSending" xml:space="preserve">
     <value>Wysyłanie {0} do {1}</value>
   </data>
+  <data name="Tray_Open" xml:space="preserve">
+    <value>Otwórz Edgepad</value>
+  </data>
+  <data name="Tray_ShowScreen" xml:space="preserve">
+    <value>Pokaż ekran telefonu</value>
+  </data>
+  <data name="Tray_UseCamera" xml:space="preserve">
+    <value>Użyj aparatu telefonu</value>
+  </data>
+  <data name="Tray_StopCamera" xml:space="preserve">
+    <value>Zatrzymaj aparat telefonu</value>
+  </data>
+  <data name="App_GaveUp" xml:space="preserve">
+    <value>Nie udało się uruchomić okna Edgepad. Telefony nadal działają. Zamknąć Edgepad?</value>
+  </data>
+  <data name="App_KeepRunning" xml:space="preserve">
+    <value>Pozostaw włączony</value>
+  </data>
+  <data name="App_Quit" xml:space="preserve">
+    <value>Zamknij Edgepad</value>
+  </data>
+  <data name="App_WebViewMissing" xml:space="preserve">
+    <value>Okno Edgepad wymaga Microsoft Edge WebView2, którego nie ma na tym laptopie. Pobrać?</value>
+  </data>
+  <data name="App_Download" xml:space="preserve">
+    <value>Pobierz</value>
+  </data>
 </root>

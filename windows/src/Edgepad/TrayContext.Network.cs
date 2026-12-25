@@ -22,7 +22,7 @@ internal sealed partial class TrayContext
             return;
         }
 
-        var answer = on ? AskNetwork(firstRun: false) : null;
+        var answer = on ? AskNetwork(firstRun: false, dialogOwner) : null;
         if (on && answer is not { On: true })
         {
             networkRow.Checked = false;
@@ -43,7 +43,7 @@ internal sealed partial class TrayContext
     /// The Wi-Fi and USB question, as one dialog wherever it is asked from. First run adds where Edgepad lives and the
     /// clipboard choice; null means the dialog could not be shown.
     /// </summary>
-    private static (bool On, bool Share)? AskNetwork(bool firstRun)
+    private static (bool On, bool Share)? AskNetwork(bool firstRun, IWin32Window? owner = null)
     {
         var allow = new TaskDialogButton(firstRun ? Strings.Dialog_Allow : Strings.Dialog_TurnOn);
         var notNow = new TaskDialogButton(firstRun ? Strings.Common_NotNow : Strings.Common_Cancel);
@@ -65,7 +65,10 @@ internal sealed partial class TrayContext
 
         try
         {
-            var on = TaskDialog.ShowDialog(page, TaskDialogStartupLocation.CenterScreen) == allow;
+            var pressed = owner is null
+                ? TaskDialog.ShowDialog(page, TaskDialogStartupLocation.CenterScreen)
+                : TaskDialog.ShowDialog(owner, page, TaskDialogStartupLocation.CenterScreen);
+            var on = pressed == allow;
             return (on, share?.Checked ?? false);
         }
         catch (Exception e) when (e is InvalidOperationException or Win32Exception)
@@ -177,7 +180,7 @@ internal sealed partial class TrayContext
     /// </summary>
     private void SaveQrPairing(bool on)
     {
-        if (on && !Ask.Confirm(null, CoreStrings.Qr_Risks, CoreStrings.Qr_Setting, MessageBoxIcon.Warning, Strings.Dialog_TurnOn, Strings.Common_Cancel))
+        if (on && !Ask.Confirm(dialogOwner, CoreStrings.Qr_Risks, CoreStrings.Qr_Setting, MessageBoxIcon.Warning, Strings.Dialog_TurnOn, Strings.Common_Cancel))
         {
             on = false;
         }
@@ -203,15 +206,17 @@ internal sealed partial class TrayContext
     /// </summary>
     private void ToggleWake(bool on)
     {
-        if (on && !Ask.Confirm(null, Strings.Wake_Explain, "Edgepad", MessageBoxIcon.Information, Strings.Dialog_TurnOn, Strings.Common_Cancel))
+        if (on && !Ask.Confirm(dialogOwner, Strings.Wake_Explain, "Edgepad", MessageBoxIcon.Information, Strings.Dialog_TurnOn, Strings.Common_Cancel))
         {
             wakeRow.Checked = false;
             return;
         }
 
+        wakeApplying = true;
         wakeRow.Enabled = false;
         WakeAdapters.Apply(on, pin.Folder, done =>
         {
+            wakeApplying = false;
             wakeRow.Enabled = true;
             if (done == true)
             {

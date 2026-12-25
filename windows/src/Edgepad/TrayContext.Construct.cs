@@ -21,7 +21,7 @@ namespace Edgepad;
 
 internal sealed partial class TrayContext
 {
-    public TrayContext(EventWaitHandle quit)
+    public TrayContext(EventWaitHandle quit, EventWaitHandle open, bool show)
     {
         // First, because the menu's Opening handler below reads it.
         networkSettings = NetworkSettings.ForCurrentUser(pin.Folder);
@@ -77,20 +77,8 @@ internal sealed partial class TrayContext
         discordRow.Click += (_, _) => Open(DiscordUrl, Strings.What_Discord);
         supportRow.Click += (_, _) => Open("mailto:" + SupportEmail, Strings.What_Support);
         installRow.Click += (_, _) => _ = InstallUpdateAsync();
-        laterRow.Click += (_, _) =>
-        {
-            updateChoice.Later(DateTimeOffset.UtcNow);
-            HideUpdateRows();
-        };
-        skipRow.Click += (_, _) =>
-        {
-            if (offered is { } version)
-            {
-                updateChoice.Skip(version);
-            }
-
-            HideUpdateRows();
-        };
+        laterRow.Click += (_, _) => LaterUpdate();
+        skipRow.Click += (_, _) => SkipUpdate();
         bluetoothRow.Click += (_, _) => Open("ms-settings:bluetooth", Strings.What_Bluetooth);
         networkProblem.Click += (_, _) => OpenLog();
         openLog.Click += (_, _) => OpenLog();
@@ -198,12 +186,6 @@ internal sealed partial class TrayContext
         // The exe's own icon (ApplicationIcon in the project), so the tray shows the Edgepad mark.
         var mark = ExeIcon();
         icon = new NotifyIcon { Icon = mark ?? SystemIcons.Application, Text = "Edgepad", ContextMenuStrip = menu, Visible = true };
-        icon.BalloonTipClicked += (_, _) =>
-        {
-            var act = balloonAction;
-            balloonAction = null;
-            act?.Invoke();
-        };
 
         // A right-click opens the menu through ContextMenuStrip. A left click opens the same one: the tray app
         // has no window for it to show instead, and one menu for both keeps a single keyboard-reachable path.
@@ -218,6 +200,7 @@ internal sealed partial class TrayContext
         // Creating the menu installed the WinForms context on this thread; status updates arrive from
         // Bluetooth threads and are marshalled back here.
         ui = SynchronizationContext.Current ?? new WindowsFormsSynchronizationContext();
+        notices = new PhoneToast(() => true);
 
         // A pairing key this account cannot open: that phone pairs again, and the owner is told once.
         pairedLinks.KeyUnreadable = name =>
@@ -379,6 +362,9 @@ internal sealed partial class TrayContext
         }
 
         _ = StartMediaAsync();
+
+        // After the first-run question was posted, so that it is asked first.
+        SetUpDesktop(open, show);
 
         // A newer Edgepad asks this one to quit through the event, so running an update takes over cleanly.
         new Thread(() => WaitForQuit(quit)) { IsBackground = true, Name = "edgepad-quit" }.Start();

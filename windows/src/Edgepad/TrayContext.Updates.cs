@@ -93,6 +93,11 @@ internal sealed partial class TrayContext
 
         // With no update key the first row opens the release page (InstallUpdateAsync does that for a NoKey decision).
         installRow.Text = canInstall ? Strings.Menu_UpdateInstall.Fill(text) : Strings.Menu_UpdateOpenPage;
+        if (!installing)
+        {
+            updateLabel = installRow.Text;
+        }
+
         installRow.Available = true;
         laterRow.Available = true;
         skipRow.Available = true;
@@ -111,6 +116,22 @@ internal sealed partial class TrayContext
                 ToolTipIcon.Info,
                 canInstall ? () => _ = InstallUpdateAsync() : () => Open(UpdateCheck.LatestUrl, Strings.What_ReleasePage));
         }
+    }
+
+    private void LaterUpdate()
+    {
+        updateChoice.Later(DateTimeOffset.UtcNow);
+        HideUpdateRows();
+    }
+
+    private void SkipUpdate()
+    {
+        if (offered is { } version)
+        {
+            updateChoice.Skip(version);
+        }
+
+        HideUpdateRows();
     }
 
     private void HideUpdateRows()
@@ -147,7 +168,7 @@ internal sealed partial class TrayContext
             }
 
             if (decision == UpdateDecision.InstallNeedsMajorConfirm
-                && !Ask.Confirm(null, Strings.Update_MajorWarning, "Edgepad", MessageBoxIcon.Question, Strings.Update_Install, Strings.Update_NotNow))
+                && !Ask.Confirm(dialogOwner, Strings.Update_MajorWarning, "Edgepad", MessageBoxIcon.Question, Strings.Update_Install, Strings.Update_NotNow))
             {
                 return;
             }
@@ -207,7 +228,7 @@ internal sealed partial class TrayContext
     /// </summary>
     private bool ConfirmQuit() =>
         !installing
-        || Ask.Confirm(null, Strings.Update_QuitWhileDownloading, "Edgepad", MessageBoxIcon.Question, Strings.Update_QuitAnyway, Strings.Update_KeepDownloading);
+        || Ask.Confirm(dialogOwner, Strings.Update_QuitWhileDownloading, "Edgepad", MessageBoxIcon.Question, Strings.Update_QuitAnyway, Strings.Update_KeepDownloading);
 
     /// <summary>
     /// Exits now. With an install running, stops it instead: its cleanup removes the partial download and then ends the app.
@@ -262,6 +283,8 @@ internal sealed partial class TrayContext
             update.Text = Strings.Menu_UpdateDownloading.Fill(text, percent);
         }
 
+        // The app's Install row says how far the download is, and what it did again after.
+        updateLabel = busy ? update.Text ?? "" : UpdateKey.IsSet ? Strings.Menu_UpdateInstall.Fill(text) : Strings.Menu_UpdateOpenPage;
         installRow.Enabled = !busy;
         laterRow.Enabled = !busy;
         skipRow.Enabled = !busy;

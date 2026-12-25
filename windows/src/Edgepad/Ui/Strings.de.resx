@@ -1080,4 +1080,31 @@ Die vertrauten Handys wurden vergessen, aber die PIN konnte nicht zurückgesetzt
   <data name="Xfer_ReadSending" xml:space="preserve">
     <value>{0} wird an {1} gesendet</value>
   </data>
+  <data name="Tray_Open" xml:space="preserve">
+    <value>Edgepad öffnen</value>
+  </data>
+  <data name="Tray_ShowScreen" xml:space="preserve">
+    <value>Handy-Bildschirm anzeigen</value>
+  </data>
+  <data name="Tray_UseCamera" xml:space="preserve">
+    <value>Handykamera verwenden</value>
+  </data>
+  <data name="Tray_StopCamera" xml:space="preserve">
+    <value>Handykamera beenden</value>
+  </data>
+  <data name="App_GaveUp" xml:space="preserve">
+    <value>Das Fenster von Edgepad konnte nicht gestartet werden. Deine Handys funktionieren weiterhin. Edgepad beenden?</value>
+  </data>
+  <data name="App_KeepRunning" xml:space="preserve">
+    <value>Weiter ausführen</value>
+  </data>
+  <data name="App_Quit" xml:space="preserve">
+    <value>Edgepad beenden</value>
+  </data>
+  <data name="App_WebViewMissing" xml:space="preserve">
+    <value>Das Fenster von Edgepad benötigt Microsoft Edge WebView2, das auf diesem Laptop fehlt. Herunterladen?</value>
+  </data>
+  <data name="App_Download" xml:space="preserve">
+    <value>Herunterladen</value>
+  </data>
 </root>

@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Diagnostics;
 using Edgepad.Dashboard;
 using Edgepad.Net;
+using Edgepad.Notify;
 using Edgepad.Startup;
 using Edgepad.Transfer;
 using Edgepad.Ui;
@@ -57,12 +58,9 @@ internal sealed partial class TrayContext
     // end once the server has started, after the constructor.
     private void OnSessionEnded(Func<bool> end) => server.OnSessionEnded(end);
 
-    /// <summary>One notice, and what clicking it does. The Windows shell shows one balloon at a time, so the last wins.</summary>
-    private void Balloon(string text, ToolTipIcon kind, Action? onClick = null, string title = "Edgepad")
-    {
-        balloonAction = onClick;
-        icon.ShowBalloonTip(0, title, text, kind);
-    }
+    /// <summary>One notice, and what clicking it does. One card at a time, so the last wins.</summary>
+    private void Balloon(string text, ToolTipIcon kind, Action? onClick = null, string title = "Edgepad") =>
+        notices.Show(new PhoneNotification("", false, "Edgepad", title, text), _ => { }, CancellationToken.None, onClick);
 
     /// <summary>The first launch of a new exe with the network on: says why Windows is about to ask, then asks.</summary>
     private void FollowExe()
@@ -149,6 +147,7 @@ internal sealed partial class TrayContext
         var shown = statusMemory.Resolve(status, now);
         shownNow = shown;
         menu.Header.SetStatus(shown);
+        Publish();
         icon.Text = TooltipFor(shown.Text);
 
         var connected = shown.IsConnected;

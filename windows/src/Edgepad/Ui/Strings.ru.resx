@@ -1080,4 +1080,31 @@
   <data name="Xfer_ReadSending" xml:space="preserve">
     <value>Отправка {0} на {1}</value>
   </data>
+  <data name="Tray_Open" xml:space="preserve">
+    <value>Открыть Edgepad</value>
+  </data>
+  <data name="Tray_ShowScreen" xml:space="preserve">
+    <value>Показать экран телефона</value>
+  </data>
+  <data name="Tray_UseCamera" xml:space="preserve">
+    <value>Использовать камеру телефона</value>
+  </data>
+  <data name="Tray_StopCamera" xml:space="preserve">
+    <value>Остановить камеру телефона</value>
+  </data>
+  <data name="App_GaveUp" xml:space="preserve">
+    <value>Не удалось запустить окно Edgepad. Телефоны продолжают работать. Выйти из Edgepad?</value>
+  </data>
+  <data name="App_KeepRunning" xml:space="preserve">
+    <value>Продолжить работу</value>
+  </data>
+  <data name="App_Quit" xml:space="preserve">
+    <value>Выйти из Edgepad</value>
+  </data>
+  <data name="App_WebViewMissing" xml:space="preserve">
+    <value>Для окна Edgepad нужен Microsoft Edge WebView2, которого нет на этом ноутбуке. Скачать?</value>
+  </data>
+  <data name="App_Download" xml:space="preserve">
+    <value>Скачать</value>
+  </data>
 </root>

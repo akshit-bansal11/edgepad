@@ -17,7 +17,7 @@ internal sealed class PhoneToast : IDisposable
     private volatile bool disposed;
 
     // The newest notification that arrived while a reply was being written; shown when that card closes. UI thread.
-    private (PhoneNotification Notification, Action<string> Reply, CancellationToken SessionEnded)? waiting;
+    private (PhoneNotification Notification, Action<string> Reply, CancellationToken SessionEnded, Action? Clicked)? waiting;
 
     // The session the card on screen came from; its end takes the card down, since a reply could no longer reach that phone.
     private CancellationToken shownFrom;
@@ -36,10 +36,14 @@ internal sealed class PhoneToast : IDisposable
     /// <param name="reply">Sends the typed text as the reply; called on the UI thread.</param>
     /// <param name="sessionEnded">Cancelled when the session that sent it ends.</param>
     public void Show(PhoneNotification notification, Action<string> reply, CancellationToken sessionEnded)
+        => Show(notification, reply, sessionEnded, clicked: null);
+
+    /// <summary>As above; a click on the card's title or body runs <paramref name="clicked"/> and closes it.</summary>
+    public void Show(PhoneNotification notification, Action<string> reply, CancellationToken sessionEnded, Action? clicked)
     {
         if (!disposed)
         {
-            ui.Post(_ => Present(notification, reply, sessionEnded), null);
+            ui.Post(_ => Present(notification, reply, sessionEnded, clicked), null);
         }
     }
 
@@ -63,7 +67,7 @@ internal sealed class PhoneToast : IDisposable
         }
     }
 
-    private void Present(PhoneNotification notification, Action<string> reply, CancellationToken sessionEnded)
+    private void Present(PhoneNotification notification, Action<string> reply, CancellationToken sessionEnded, Action? clicked)
     {
         if (disposed || sessionEnded.IsCancellationRequested)
         {
@@ -74,7 +78,7 @@ internal sealed class PhoneToast : IDisposable
         // to the wrong person.
         if (card is { Replying: true })
         {
-            waiting = (notification, reply, sessionEnded);
+            waiting = (notification, reply, sessionEnded, clicked);
             return;
         }
 
@@ -105,7 +109,7 @@ internal sealed class PhoneToast : IDisposable
                 card.Cleared += () => ui.Post(_ => ShowWaiting(), null);
             }
 
-            card.Present(notification, reply);
+            card.Present(notification, reply, clicked);
         }
         catch (Exception e) when (e is InvalidOperationException or ArgumentException or ObjectDisposedException or System.ComponentModel.Win32Exception)
         {
@@ -124,7 +128,7 @@ internal sealed class PhoneToast : IDisposable
             waiting = null;
             if (enabled())
             {
-                Present(next.Notification, next.Reply, next.SessionEnded);
+                Present(next.Notification, next.Reply, next.SessionEnded, next.Clicked);
             }
         }
     }
@@ -160,6 +164,7 @@ internal sealed class PhoneToast : IDisposable
         private readonly FlatButton close;
         private readonly System.Windows.Forms.Timer hide = new() { Interval = HideAfterMs };
         private Action<string>? reply;
+        private Action? clicked;
 
         public Card(Palette palette)
         {
@@ -189,6 +194,8 @@ internal sealed class PhoneToast : IDisposable
             send.Click += (_, _) => Send();
             close.Click += (_, _) => Clear();
             hide.Tick += (_, _) => HideIfIdle();
+            title.Click += (_, _) => Clicked();
+            body.Click += (_, _) => Clicked();
             AcceptButton = send;
             CancelButton = close;
             Controls.AddRange([app, title, body, replyFrame, send, close]);
@@ -215,8 +222,10 @@ internal sealed class PhoneToast : IDisposable
 
         protected override bool ShowWithoutActivation => true;
 
-        public void Present(PhoneNotification notification, Action<string> sendReply)
+        public void Present(PhoneNotification notification, Action<string> sendReply, Action? onClick)
         {
+            clicked = onClick;
+            title.Cursor = body.Cursor = onClick is null ? Cursors.Default : Cursors.Hand;
             reply = notification.CanReply ? sendReply : null;
             app.Text = notification.App;
             title.Text = notification.Title;
@@ -312,10 +321,20 @@ internal sealed class PhoneToast : IDisposable
         }
 
         /// <summary>Hides the card and lets go of everything it showed.</summary>
+        private void Clicked()
+        {
+            if (clicked is { } run)
+            {
+                Clear();
+                run();
+            }
+        }
+
         public void Clear()
         {
             hide.Stop();
             reply = null;
+            clicked = null;
             app.Text = "";
             title.Text = "";
             body.Text = "";
