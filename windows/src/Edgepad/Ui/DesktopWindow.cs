@@ -340,8 +340,8 @@ internal sealed class DesktopWindow : Form
 
         shaped = size;
         var work = Screen.FromControl(this).WorkingArea;
-        var longSide = Theme.Scale(StartHeight, DeviceDpi);
-        var scale = Math.Min((float)longSide / Math.Max(size.Width, size.Height), Math.Min((float)work.Width * 4 / 5 / size.Width, (float)work.Height * 4 / 5 / size.Height));
+        // One of the picture's pixels to one of the monitor's where it fits: nothing is scaled and nothing is lost.
+        var scale = Math.Min(1f, Math.Min((float)work.Width * 4 / 5 / size.Width, (float)work.Height * 4 / 5 / size.Height));
         ClientSize = new Size((int)(size.Width * scale), (int)(size.Height * scale));
     }
 
@@ -360,8 +360,15 @@ internal sealed class DesktopWindow : Form
 
             var scale = Math.Min((float)area.Width / picture.Width, (float)area.Height / picture.Height);
             var size = new SizeF(picture.Width * scale, picture.Height * scale);
-            graphics.InterpolationMode = InterpolationMode.Bilinear;
-            graphics.DrawImage(picture, (area.Width - size.Width) / 2, (area.Height - size.Height) / 2, size.Width, size.Height);
+            // ClientSize and the graphics are physical pixels (PerMonitorV2). Exact when it fits, else the best filter.
+            graphics.InterpolationMode = scale == 1 ? InterpolationMode.NearestNeighbor : InterpolationMode.HighQualityBicubic;
+            graphics.PixelOffsetMode = PixelOffsetMode.HighQuality;
+
+            // Without this the filter blends the picture's edge with the black behind it.
+            using var edges = new ImageAttributes();
+            edges.SetWrapMode(WrapMode.TileFlipXY);
+            var target = Rectangle.Round(new RectangleF((area.Width - size.Width) / 2, (area.Height - size.Height) / 2, size.Width, size.Height));
+            graphics.DrawImage(picture, target, 0, 0, picture.Width, picture.Height, GraphicsUnit.Pixel, edges);
             paintMs += clock.Elapsed.TotalMilliseconds;
             paints++;
         }

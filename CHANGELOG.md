@@ -4,6 +4,13 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+### Fixed
+
+- **A locked Windows laptop is never shown on the phone**, however the view was opened: Windows is asked at every start and before every picture, and no answer means no picture. Touch and keys from a viewing phone are dropped then too.
+- **The "is viewing this screen" card can be hidden** with its cross. The tray icon then carries a red mark, says who is watching and offers Stop first.
+- **A Windows permission prompt is named for what it is** instead of a locked laptop, and the picture returns when it is answered.
+- **The phone's picture in the laptop's window is sharper**: shown pixel for pixel when it fits, scaled with a better filter when not, in the colours the phone says it sends.
+
 ### Added
 
 - **Remote access**, off by default: a phone paired in person reaches its Windows laptop from another network through a relay you run yourself. Set the relay's address in the laptop's menu under Connections. It is part of the Wi-Fi way of a saved laptop: a laptop picked over Bluetooth stays on Bluetooth.

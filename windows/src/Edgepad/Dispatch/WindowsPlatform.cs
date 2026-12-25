@@ -40,6 +40,11 @@ internal sealed class WindowsPlatform(
         set => viewedScreen = value;
     }
 
+    /// <summary>Set by the streamer for as long as its view is open.</summary>
+    public Func<bool>? Held { get; set; }
+
+    public bool InputHeld => Held?.Invoke() == true;
+
     /// <summary>A view ended or was blocked: touch lands nowhere, and no button stays down.</summary>
     public void EndView()
     {

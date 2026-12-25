@@ -43,7 +43,7 @@ public sealed class H264DecoderTests
         byte[] red = [82, 82, 82, 82, 90, 240];
         var bgra = new byte[2 * 2 * 4];
 
-        Nv12.ToBgra(red, 2, 2, bgra, 2, 2);
+        Nv12.ToBgra(red, 2, 2, bgra, 2, 2, ColourMatrix.Of(null, null, 2));
 
         Assert.InRange(bgra[0], 0, 3);
         Assert.InRange(bgra[1], 0, 3);

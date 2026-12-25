@@ -79,11 +79,11 @@ public sealed class StreamingTests
     [Fact]
     public void AFrameLeavesOnlyWithTheBarOnTheScreenAndNothingAgainstIt()
     {
-        Assert.True(ViewGate.MayLeave(stopped: false, replaced: false, locked: false, Primary, Seen));
-        Assert.False(ViewGate.MayLeave(stopped: true, replaced: false, locked: false, Primary, Seen));
-        Assert.False(ViewGate.MayLeave(stopped: false, replaced: true, locked: false, Primary, Seen));
-        Assert.False(ViewGate.MayLeave(stopped: false, replaced: false, locked: true, Primary, Seen));
-        Assert.False(ViewGate.MayLeave(stopped: false, replaced: false, locked: false, null, Seen));
+        Assert.True(ViewGate.MayLeave(stopped: false, replaced: false, LockState.Open, Primary, told: true));
+        Assert.False(ViewGate.MayLeave(stopped: true, replaced: false, LockState.Open, Primary, told: true));
+        Assert.False(ViewGate.MayLeave(stopped: false, replaced: true, LockState.Open, Primary, told: true));
+        Assert.False(ViewGate.MayLeave(stopped: false, replaced: false, LockState.Locked, Primary, told: true));
+        Assert.False(ViewGate.MayLeave(stopped: false, replaced: false, LockState.Open, null, told: true));
     }
 
     [Theory]
@@ -93,7 +93,7 @@ public sealed class StreamingTests
     [InlineData(true, true, false, true, true)]
     [InlineData(true, true, false, false, false)]
     public void ABarThatIsNotReallyThereStopsTheFrames(bool created, bool visible, bool iconic, bool cloaked, bool onScreen) =>
-        Assert.False(ViewGate.MayLeave(false, false, false, Primary, new BarState(created, visible, iconic, cloaked, onScreen)));
+        Assert.False(new ViewNotice("phone", () => { }).Told(new BarState(created, visible, iconic, cloaked, onScreen).Shown));
 
     [Fact]
     public void AnotherMonitorOrOtherBoundsIsAnotherScreen()
@@ -379,4 +379,66 @@ public sealed class StreamingTests
     [Fact]
     public void AnAwayBarTooWideStartsAtTheScreensEdge() =>
         Assert.Equal(100, BarStack.Place(new System.Drawing.Rectangle(100, 0, 500, 400), [new System.Drawing.Size(900, 80)], 10)[0].X);
+
+    [Theory]
+    // A view started on a locked screen, whose first page is on the user's own desktop.
+    [InlineData(0, 0, true, false, false, "Locked")]
+    // Another user switched to: this session is disconnected.
+    [InlineData(4, 1, true, false, false, "Locked")]
+    // The sign-in screen after sleep.
+    [InlineData(0, 0, false, false, false, "Locked")]
+    // Windows does not answer, or says it does not know.
+    [InlineData(null, null, true, false, false, "Locked")]
+    [InlineData(0, -1, true, false, false, "Locked")]
+    // A password screensaver.
+    [InlineData(0, 1, true, true, false, "Locked")]
+    // Another desktop with no prompt to show for it.
+    [InlineData(0, 1, false, false, false, "Locked")]
+    // A lock with a prompt waiting behind it is a lock.
+    [InlineData(0, 0, false, false, true, "Locked")]
+    [InlineData(0, 1, false, false, true, "Asking")]
+    [InlineData(0, 1, true, false, false, "Open")]
+    public void TheScreenIsOpenOnlyWhenWindowsSaysSo(int? state, int? flags, bool defaultDesktop, bool saver, bool prompt, string expected) =>
+        Assert.Equal(expected, DesktopLock.Judge(state, flags, defaultDesktop, saver, () => prompt).ToString());
+
+    [Fact]
+    public void AHiddenCardIsSpokenForByTheTrayOrNothingIsSent()
+    {
+        var views = new HiddenViews();
+        var view = new ViewNotice("phone", () => { });
+        Assert.True(view.Told(cardShown: true));
+        Assert.False(view.Told(cardShown: false));
+
+        // No tray takes it: the card stays.
+        Assert.False(view.Hide(views));
+        Assert.False(view.Hidden);
+
+        views.Changed += () =>
+        {
+            foreach (var hidden in views.All)
+            {
+                hidden.TrayShows = true;
+            }
+        };
+        Assert.True(view.Hide(views));
+        Assert.True(view.Told(cardShown: false));
+        Assert.Equal([view], views.All);
+
+        view.TrayShows = false;
+        Assert.False(view.Told(cardShown: false));
+        views.Remove(view);
+        Assert.Empty(views.All);
+    }
+
+    [Theory]
+    [InlineData(null, null, 1920, true, false)]
+    [InlineData(null, null, 480, false, false)]
+    [InlineData(2u, 1u, 1920, false, true)]
+    [InlineData(1u, 2u, 480, true, false)]
+    public void TheStreamsOwnColoursWinOverItsHeight(uint? matrix, uint? range, int height, bool bt709, bool full)
+    {
+        var colour = ColourMatrix.Of(matrix, range, height);
+
+        Assert.Equal((bt709, full), (colour.Bt709, colour.FullRange));
+    }
 }

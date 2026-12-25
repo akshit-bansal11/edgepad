@@ -49,7 +49,7 @@ internal interface IMFMediaType
     void GetItemType();
     void CompareItem();
     void Compare();
-    void GetUINT32();
+    [PreserveSig] int GetUINT32(in Guid key, out uint value);
     [PreserveSig] int GetUINT64(in Guid key, out ulong value);
     void GetDouble();
     [PreserveSig] int GetGUID(in Guid key, out Guid value);
