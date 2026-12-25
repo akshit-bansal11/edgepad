@@ -47,7 +47,10 @@ fn every_limit_is_checked_and_a_macro_needs_a_target() {
         ..item("a", &"x".repeat(length))
     };
 
-    assert_eq!(save(&engine, vec![item("a", "")]), Err(EngineError::Invalid));
+    assert_eq!(
+        save(&engine, vec![item("a", "")]),
+        Err(EngineError::Invalid)
+    );
     // Eight two-byte characters fit, nine do not.
     assert_eq!(save(&engine, vec![item(&"é".repeat(8), "a")]), Ok(()));
     assert_eq!(

@@ -41,8 +41,9 @@ pub(crate) fn run(state: &mut Snapshot, command: Command) -> Result<(), EngineEr
         Command::DisconnectAgent { id } => connect(state, &id, false)?,
         Command::RefreshAgents => {}
         Command::CopyAgentCommands { id } => {
-            let manual =
-                |a: &Agent| a.id == id && a.state == AgentState::ManualSteps && !a.commands.is_empty();
+            let manual = |a: &Agent| {
+                a.id == id && a.state == AgentState::ManualSteps && !a.commands.is_empty()
+            };
             if !state.integrations.agents.iter().any(manual) {
                 return Err(EngineError::NotFound);
             }
@@ -66,7 +67,10 @@ fn valid(items: &[Macro], folders: &[MacroFolder], max: u32) -> bool {
     let mut names: Vec<String> = Vec::new();
     for folder in folders {
         let name = folder.name.trim().to_lowercase();
-        if name.is_empty() || !fits(&folder.name) || folder.name.contains('/') || names.contains(&name)
+        if name.is_empty()
+            || !fits(&folder.name)
+            || folder.name.contains('/')
+            || names.contains(&name)
         {
             return false;
         }

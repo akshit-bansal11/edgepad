@@ -17,7 +17,7 @@ public sealed class DesktopPagesTests : IDisposable
     private readonly IntegrationSettings settings;
     private readonly DesktopPages pages;
     private AgentStatus status = new(AgentState.NotConnected);
-    private TaskCompletionSource<AgentStatus> connecting = new();
+    private readonly TaskCompletionSource<AgentStatus> connecting = new();
     private string? chosen = @"C:\Notes.exe";
 
     public DesktopPagesTests()
