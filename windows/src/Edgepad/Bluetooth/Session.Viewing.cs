@@ -95,7 +95,18 @@ internal sealed partial class Session
         {
             DropMedia(socket);
         }
+
+        // Their own threads no longer hold them, so it is said here: off at once when hung up on purpose.
+        foreach (var stream in new[] { PhoneStream, CameraStream })
+        {
+            if (held[stream] is not null && PhoneVideo.Out is { } output)
+            {
+                Ends.Gone(stream, hungUp, output);
+            }
+        }
     }
+
+    private static readonly VideoEnd Ends = new(TimeSpan.FromMilliseconds(PhoneAsks.Grace));
 
     // TEXT 24 is a whole list each time: what this laptop cannot offer at all, and the prompt while it is up.
     private void ScreenAsking(bool up) => Guarded(() =>
@@ -142,9 +153,9 @@ internal sealed partial class Session
         var told = Streams.Stop(stream);
 
         // The socket goes whatever the phone last said: this end never takes its word for it.
-        if (DropStream(stream) || told)
+        if ((DropStream(stream) || told) && PhoneVideo.Out is { } output)
         {
-            PhoneVideo.Out?.State(stream, DesktopVideoState.Off, 0, 0);
+            Ends.Gone(stream, onPurpose: true, output);
         }
     }
 
@@ -164,9 +175,9 @@ internal sealed partial class Session
     /// <summary>TEXT 66: a stream the phone says is over loses its socket too.</summary>
     internal void HeardStream(string text)
     {
-        if (Streams.Heard(text) is { } over && DropStream(over))
+        if (Streams.Heard(text) is { } over && DropStream(over) && PhoneVideo.Out is { } output)
         {
-            PhoneVideo.Out?.State(over, DesktopVideoState.Off, 0, 0);
+            Ends.Gone(over, onPurpose: true, output);
         }
     }
 
@@ -190,6 +201,7 @@ internal sealed partial class Session
             () => Holds(socket, kind),
             () => socket.frames.SendRaw(MediaWire.Encode(MediaType.Keyframe, [])));
         Streams.Showing(kind, true);
+        Ends.Arrived(kind);
         try
         {
             MediaSink.Run(socket.frames, picture, 2560, 1440, TimeSpan.FromSeconds(5), socket.Dispose);
@@ -200,7 +212,7 @@ internal sealed partial class Session
             if (Holds(socket, kind))
             {
                 Streams.Showing(kind, false);
-                output.State(kind, DesktopVideoState.Lost, 0, 0);
+                Ends.Gone(kind, onPurpose: false, output);
             }
         }
     }

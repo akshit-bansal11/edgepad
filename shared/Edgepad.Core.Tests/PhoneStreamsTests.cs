@@ -142,6 +142,32 @@ public class PhoneStreamsTests
     }
 
     [Fact]
+    public async Task APictureLostForGoodIsLostThenOffOnce()
+    {
+        var output = new Output();
+        var ends = new VideoEnd(TimeSpan.FromMilliseconds(50));
+
+        ends.Gone(3, onPurpose: false, output);
+        ends.Gone(3, onPurpose: false, output);
+        await Task.Delay(500, TestContext.Current.CancellationToken);
+
+        Assert.Equal([DesktopVideoState.Lost, DesktopVideoState.Lost, DesktopVideoState.Off], output.Said);
+    }
+
+    [Fact]
+    public async Task APictureBackInTimeIsNeverSaidOff()
+    {
+        var output = new Output();
+        var ends = new VideoEnd(TimeSpan.FromMilliseconds(200));
+
+        ends.Gone(3, onPurpose: false, output);
+        ends.Arrived(3);
+        await Task.Delay(600, TestContext.Current.CancellationToken);
+
+        Assert.Equal([DesktopVideoState.Lost], output.Said);
+    }
+
+    [Fact]
     public void EveryRefusalHasItsOwnError()
     {
         Assert.Equal(DesktopError.NoPhone, PhoneStreams.Refusal(false, false, false));
@@ -192,7 +218,13 @@ public class PhoneStreamsTests
 
         public List<byte[]> Frames { get; } = [];
 
-        public void State(int stream, DesktopVideoState state, int width, int height) => States++;
+        public List<DesktopVideoState> Said { get; } = [];
+
+        public void State(int stream, DesktopVideoState state, int width, int height)
+        {
+            States++;
+            Said.Add(state);
+        }
 
         public bool Unit(int stream, bool key, byte[] frame)
         {

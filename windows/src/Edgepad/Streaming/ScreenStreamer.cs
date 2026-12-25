@@ -34,6 +34,10 @@ internal sealed partial class ScreenStreamer(
     private const int UnknownDelay = ushort.MaxValue;
 
     private readonly SendWindow window = new();
+    private readonly SendWatch sends = new();
+
+    // A send this long with the view no longer allowed is not waited for.
+    private const long HeldMs = 500;
     private volatile bool keyAsked;
     private volatile bool readerDone;
     private volatile int delay = UnknownDelay;
@@ -104,6 +108,21 @@ internal sealed partial class ScreenStreamer(
                 }
             },
             null);
+
+        // The loop asks nothing while a send of its own blocks, and the capture is its thread's alone: closing the socket
+        // fails the send, and the capture ends there and then.
+        void Look()
+        {
+            var stalled = sends.StalledMs;
+            if (stalled > SendWatch.LimitMs || (stalled > HeldMs
+                && (Over || bar is not { } up || Screen.PrimaryScreen is not { } main
+                    || !MayLeave(up, new CapturedScreen(main.DeviceName, main.Bounds), DesktopGate.Now()))))
+            {
+                close();
+            }
+        }
+
+        using var watch = new System.Threading.Timer(_ => Look(), null, SendWatch.Every, SendWatch.Every);
         try
         {
             // Touch and keys are refused in the states a picture is, asked as each arrives.
@@ -413,7 +432,7 @@ internal sealed partial class ScreenStreamer(
         SendRecord(MediaType.Frame, payload);
     }
 
-    private void SendRecord(MediaType type, byte[] payload) => frames.SendRaw(MediaWire.Encode(type, payload));
+    private void SendRecord(MediaType type, byte[] payload) => sends.Send(frames, MediaWire.Encode(type, payload));
 
     private void SendState(MediaCode code) => SendRecord(MediaType.State, [(byte)code]);
 
