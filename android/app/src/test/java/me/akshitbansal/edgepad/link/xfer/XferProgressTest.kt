@@ -13,12 +13,13 @@ class XferProgressTest {
         val p = XferProgress(clock = { now }, post = { it() }, later = { _, work -> waiting += work })
         p.beginBatch(true, 1)
         p.startFile("a", 10_000)
+        now = 300
         p.bytes(100)
-        now = 1_000
+        now = 1_300
         p.bytes(1_100)
         assertEquals(1_000L, p.snapshot.bytesPerSecond)
 
-        now = 4_000
+        now = 4_300
         waiting.removeAt(0)()
         assertEquals(0L, p.snapshot.bytesPerSecond)
 
