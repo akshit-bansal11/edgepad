@@ -67,6 +67,7 @@ internal sealed class LaptopCameraStreamer(
     private const int UnknownDelay = ushort.MaxValue;
 
     private readonly SendWindow window = new();
+    private readonly SendWatch sends = new();
     private volatile bool keyAsked;
     private volatile bool readerDone;
     private volatile int delay = UnknownDelay;
@@ -136,6 +137,23 @@ internal sealed class LaptopCameraStreamer(
 
         owner.Switched += Switched;
         using var gone = ended.Register(CloseCamera);
+
+        // Stop, the lock and the card are asked here too: the loop below asks nothing while a send of its own blocks.
+        void Look()
+        {
+            if (!owner.Enabled || stopped() || replaced() || Over
+                || (Volatile.Read(ref camera) is not null && (seams.Gate() != LockState.Open || card?.InView != true)))
+            {
+                CloseCamera();
+            }
+
+            if (sends.StalledMs > SendWatch.LimitMs)
+            {
+                close();
+            }
+        }
+
+        using var watch = new System.Threading.Timer(_ => Look(), null, SendWatch.Every, SendWatch.Every);
         try
         {
             if (!owner.Enabled || stopped())
@@ -299,7 +317,18 @@ internal sealed class LaptopCameraStreamer(
                 }
 
                 // Newest wins: a picture there is no room for is taken and dropped, never queued.
-                if (source.Take() is not { } picture)
+                byte[]? taken;
+                try
+                {
+                    taken = source.Take();
+                }
+                catch (CameraUnavailableException) when (Volatile.Read(ref camera) != source)
+                {
+                    // Closed from the timer under this read: the next round says why.
+                    continue;
+                }
+
+                if (taken is not { } picture)
                 {
                     if (now - lastPicture > NoPictureMs)
                     {
@@ -366,7 +395,7 @@ internal sealed class LaptopCameraStreamer(
         SendRecord(MediaType.Frame, payload);
     }
 
-    private void SendRecord(MediaType type, byte[] payload) => frames.SendRaw(MediaWire.Encode(type, payload));
+    private void SendRecord(MediaType type, byte[] payload) => sends.Send(frames, MediaWire.Encode(type, payload));
 
     private void SendState(MediaCode code) => SendRecord(MediaType.State, [(byte)code]);
 

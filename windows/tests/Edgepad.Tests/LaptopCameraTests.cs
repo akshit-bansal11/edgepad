@@ -19,6 +19,8 @@ public sealed class LaptopCameraTests : IDisposable
     private volatile bool ownerStopped;
     private volatile CameraUnavailableException? refusal;
     private Action? stop;
+    private volatile bool stall;
+    private readonly ManualResetEventSlim blocked = new();
 
     public LaptopCameraTests()
     {
@@ -26,7 +28,11 @@ public sealed class LaptopCameraTests : IDisposable
         camera.Set(true);
     }
 
-    public void Dispose() => Directory.Delete(folder, recursive: true);
+    public void Dispose()
+    {
+        blocked.Dispose();
+        Directory.Delete(folder, recursive: true);
+    }
 
     [Fact]
     public void TheSwitchIsOffUntilTheOwnerTurnsItOn()
@@ -129,6 +135,34 @@ public sealed class LaptopCameraTests : IDisposable
         Assert.True(Assert.Single(opened).Closed);
     }
 
+    [Theory]
+    [InlineData("stop")]
+    [InlineData("lock")]
+    [InlineData("card")]
+    public async Task ASendThatBlocksDoesNotKeepTheCameraOpen(string what)
+    {
+        var view = Watch("Pixel");
+        view.UntilFrame();
+        stall = true;
+        Assert.True(blocked.Wait(5000, TestContext.Current.CancellationToken));
+
+        switch (what)
+        {
+            case "stop":
+                stop!();
+                break;
+            case "lock":
+                desktop = LockState.Locked;
+                break;
+            default:
+                inView = false;
+                break;
+        }
+
+        Assert.True(SpinWait.SpinUntil(() => opened[0].Closed, 1000));
+        await view.Leave();
+    }
+
     [Fact]
     public async Task ASecondPhoneIsToldBusy()
     {
@@ -194,6 +228,7 @@ public sealed class LaptopCameraTests : IDisposable
     private View Watch(string phone, string address = "AA")
     {
         var (sink, laptop) = Duplex.Create();
+        var output = new Stalling(laptop, () => stall, blocked);
         var seams = new CameraSeams(
             () => desktop,
             stopped =>
@@ -214,7 +249,7 @@ public sealed class LaptopCameraTests : IDisposable
             },
             (_, _, _) => new FakeEncoder());
         var streamer = new LaptopCameraStreamer(
-            new FrameStream(laptop, laptop),
+            new FrameStream(laptop, output),
             camera,
             phone,
             address,
@@ -222,7 +257,11 @@ public sealed class LaptopCameraTests : IDisposable
             () => ownerStopped = true,
             () => ownerStopped,
             () => false,
-            laptop.Dispose,
+            () =>
+            {
+                output.Dispose();
+                laptop.Dispose();
+            },
             CancellationToken.None);
         var done = Task.Run(
             () =>
@@ -237,12 +276,56 @@ public sealed class LaptopCameraTests : IDisposable
                 }
             },
             TestContext.Current.CancellationToken);
-        var view = new View(sink, done);
+        var view = new View(sink, done, output);
         view.Ask();
         return view;
     }
 
-    private sealed class View(Stream sink, Task done)
+    // A phone that stops reading: a write waits until the socket is closed, then fails.
+    private sealed class Stalling(Stream inner, Func<bool> stalled, ManualResetEventSlim blocked) : Stream
+    {
+        private readonly TaskCompletionSource closed = new();
+
+        public override bool CanRead => false;
+
+        public override bool CanSeek => false;
+
+        public override bool CanWrite => true;
+
+        public override long Length => throw new NotSupportedException();
+
+        public override long Position { get => throw new NotSupportedException(); set => throw new NotSupportedException(); }
+
+        public override void Write(byte[] buffer, int offset, int count) => Write(buffer.AsSpan(offset, count));
+
+        public override void Write(ReadOnlySpan<byte> buffer)
+        {
+            if (stalled())
+            {
+                blocked.Set();
+                closed.Task.Wait();
+                throw new IOException("The socket was closed");
+            }
+
+            inner.Write(buffer);
+        }
+
+        public override void Flush() => inner.Flush();
+
+        public override int Read(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+
+        public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+
+        public override void SetLength(long value) => throw new NotSupportedException();
+
+        protected override void Dispose(bool disposing)
+        {
+            closed.TrySetResult();
+            base.Dispose(disposing);
+        }
+    }
+
+    private sealed class View(Stream sink, Task done, Stream output)
     {
         private readonly FrameStream frames = new(sink, sink);
 
@@ -272,6 +355,7 @@ public sealed class LaptopCameraTests : IDisposable
 
         public async Task Leave()
         {
+            output.Dispose();
             sink.Dispose();
             await done;
         }
