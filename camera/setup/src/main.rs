@@ -230,9 +230,7 @@ fn main() -> ExitCode {
     match start() {
         Ok(false) => ExitCode::SUCCESS,
         Ok(true) => {
-            eprintln!(
-                "An older camera is still in use. Restart Windows."
-            );
+            eprintln!("An older camera is still in use. Restart Windows.");
             ExitCode::from(IN_USE)
         }
         Err(e) => {

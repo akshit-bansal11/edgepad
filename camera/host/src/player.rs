@@ -217,7 +217,6 @@ fn run(
             && matches!(decoded, Ok(None))
             && let Some(decoder) = &mut decoder
         {
-            eprintln!("TRACE key frame gave nothing, again");
             decoded = decoder.decode(&unit.data, unit.time_us);
         }
         match decoded {
@@ -230,9 +229,8 @@ fn run(
                 }
                 show(&fit(&picture, unit.turn, width, height), width, height);
             }
-            Ok(None) => eprintln!("TRACE no picture for {} bytes", unit.data.len()),
-            Err(e) => {
-                eprintln!("TRACE decode failed: {e}");
+            Ok(None) => {}
+            Err(_) => {
                 hardware &= !decoder.as_ref().is_some_and(Decoder::hardware);
                 decoder = None;
                 shared.queue().lose();

@@ -69,7 +69,9 @@ fn graphics_manager() -> Result<IMFDXGIDeviceManager> {
             None,
         )?;
         let device = device.ok_or_else(|| Error::from_hresult(E_FAIL))?;
-        let _ = device.cast::<ID3D11Multithread>()?.SetMultithreadProtected(true);
+        let _ = device
+            .cast::<ID3D11Multithread>()?
+            .SetMultithreadProtected(true);
         let (mut token, mut manager) = (0, None);
         MFCreateDXGIDeviceManager(&mut token, &mut manager)?;
         let manager = manager.ok_or_else(|| Error::from_hresult(E_FAIL))?;
@@ -123,7 +125,9 @@ impl Decoder {
                 _manager: manager,
             };
             decoder.choose_output()?;
-            decoder.transform.ProcessMessage(MFT_MESSAGE_NOTIFY_BEGIN_STREAMING, 0)?;
+            decoder
+                .transform
+                .ProcessMessage(MFT_MESSAGE_NOTIFY_BEGIN_STREAMING, 0)?;
             Ok(decoder)
         }
     }
@@ -185,7 +189,11 @@ impl Decoder {
             let mut data = std::ptr::null_mut();
             buffer.Lock(&mut data, None, None)?;
             std::ptr::copy_nonoverlapping(unit.as_ptr(), data, unit.len());
-            std::ptr::copy_nonoverlapping(DELIMITER.as_ptr(), data.add(unit.len()), DELIMITER.len());
+            std::ptr::copy_nonoverlapping(
+                DELIMITER.as_ptr(),
+                data.add(unit.len()),
+                DELIMITER.len(),
+            );
             buffer.Unlock()?;
             buffer.SetCurrentLength(len)?;
             let sample = MFCreateSample()?;
@@ -301,7 +309,10 @@ mod tests {
         assert!(!looks_whole(&[]));
         assert!(!looks_whole(&[0x41, 0, 0, 1]));
         assert!(!looks_whole(&[0, 0, 1]), "no header");
-        assert!(!looks_whole(&[0, 0, 1, 0x41, 0, 0, 1, 0xff]), "forbidden bit");
+        assert!(
+            !looks_whole(&[0, 0, 1, 0x41, 0, 0, 1, 0xff]),
+            "forbidden bit"
+        );
         assert!(!looks_whole(&vec![0; MAX_UNIT + 1]));
     }
 }

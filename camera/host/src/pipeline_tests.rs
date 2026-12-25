@@ -22,7 +22,10 @@ fn player() -> (Player, Receiver<Vec<u8>>) {
 /// Pushes one unit and waits for what comes of it, as a sender no faster than the decoder.
 #[track_caller]
 fn show(player: &Player, frames: &Receiver<Vec<u8>>, unit: &Unit, turn: Turn) -> Vec<u8> {
-    assert_eq!(player.push(&unit.data, unit.key, unit.time_us, turn), Need::Nothing);
+    assert_eq!(
+        player.push(&unit.data, unit.key, unit.time_us, turn),
+        Need::Nothing
+    );
     // One unit in, one picture out: a decoder that holds pictures back fails here.
     let got = frames.recv_timeout(Duration::from_secs(5));
     got.expect("a picture")
@@ -100,7 +103,10 @@ fn a_broken_unit_asks_for_a_key_frame_and_recovers_at_it() {
     show(&player, &frames, &units[0], Turn::None);
     assert_eq!(player.push(&[9; 100], false, 1, Turn::None), Need::KeyFrame);
     for unit in &units[1..] {
-        assert_eq!(player.push(&unit.data, false, 2, Turn::None), Need::KeyFrame);
+        assert_eq!(
+            player.push(&unit.data, false, 2, Turn::None),
+            Need::KeyFrame
+        );
     }
     assert!(frames.try_recv().is_err(), "nothing shown while waiting");
     show(&player, &frames, &units[0], Turn::None);
@@ -134,7 +140,10 @@ fn a_sender_faster_than_the_decoder_never_builds_up_delay() {
         late += 1;
         assert!(start.elapsed() < Duration::from_secs(10));
     }
-    println!("{late} pictures read after the flood, {:?}", player.figures());
+    println!(
+        "{late} pictures read after the flood, {:?}",
+        player.figures()
+    );
 }
 
 fn private_bytes() -> usize {

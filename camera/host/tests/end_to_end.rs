@@ -531,8 +531,10 @@ fn setup_through_the_app_installs_and_removes() {
         .collect();
     let hash: [u8; 32] = hash.try_into().unwrap();
     let run = |order| run_setup(setup.clone(), hash, order).join().unwrap();
-    assert_eq!(run(Order::Install), SetupResult::Done);
+    // An old DLL that Windows still holds from the tests before is a "restart needed", not a fault.
+    let finished = |result| matches!(result, SetupResult::Done | SetupResult::RestartNeeded);
+    assert!(finished(run(Order::Install)));
     assert_eq!(status(), Status::Ready);
-    assert_eq!(run(Order::Remove), SetupResult::Done);
+    assert!(finished(run(Order::Remove)));
     assert_eq!(status(), Status::NotInstalled);
 }

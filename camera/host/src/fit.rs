@@ -148,10 +148,7 @@ mod tests {
     #[test]
     fn turns_are_clockwise_and_never_mirrored() {
         let picture = marked(1280, 720);
-        for (turn, corner) in [
-            (Turn::None, (false, false)),
-            (Turn::Half, (true, true)),
-        ] {
+        for (turn, corner) in [(Turn::None, (false, false)), (Turn::Half, (true, true))] {
             let out = fit(&picture, turn, 1280, 720);
             assert_eq!(bright_corner(&out, 0, 0, 1280, 720), corner, "{turn:?}");
         }
@@ -174,7 +171,10 @@ mod tests {
         assert_eq!((out[438], out[841]), (230, 90));
         // 4:3 stands 960 wide between two bars of 160.
         let out = fit(&marked(640, 480), Turn::None, 1280, 720);
-        assert_eq!((out[159], out[160], out[1119], out[1120]), (16, 230, 90, 16));
+        assert_eq!(
+            (out[159], out[160], out[1119], out[1120]),
+            (16, 230, 90, 16)
+        );
         assert!(out[1280 * 720..].iter().all(|&c| c == 128));
     }
 }

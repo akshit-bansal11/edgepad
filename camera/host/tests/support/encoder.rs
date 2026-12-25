@@ -5,7 +5,9 @@
 use std::mem::ManuallyDrop;
 
 use windows::Win32::Media::MediaFoundation::*;
-use windows::Win32::System::Com::{CLSCTX_INPROC_SERVER, CoCreateInstance, CoInitializeEx, COINIT_MULTITHREADED};
+use windows::Win32::System::Com::{
+    CLSCTX_INPROC_SERVER, COINIT_MULTITHREADED, CoCreateInstance, CoInitializeEx,
+};
 use windows::core::Result;
 
 /// `H.264` profile numbers.
@@ -133,5 +135,6 @@ pub fn encode(profile: u32, width: u32, height: u32, frames: u32) -> Result<Vec<
 }
 
 fn has_parameters(unit: &[u8]) -> bool {
-    unit.windows(4).any(|w| w[..3] == [0, 0, 1] && w[3] & 0x1f == 7)
+    unit.windows(4)
+        .any(|w| w[..3] == [0, 0, 1] && w[3] & 0x1f == 7)
 }
