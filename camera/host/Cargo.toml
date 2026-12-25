@@ -33,7 +33,8 @@ features = [
 # The end-to-end tests load the built source and read the camera as an app does.
 [dev-dependencies.windows]
 workspace = true
-features = ["Win32_System_Com",
+features = [
+    "Win32_System_Com",
     "Win32_System_Com_StructuredStorage",
     "Win32_System_LibraryLoader",
     "Win32_System_Variant",

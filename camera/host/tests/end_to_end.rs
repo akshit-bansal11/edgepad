@@ -8,6 +8,7 @@ use std::time::{Duration, Instant};
 use edgepad_camera_common::CLSID;
 use edgepad_camera_host::{Feed, VirtualCamera, test_picture};
 use windows::Win32::Media::MediaFoundation::*;
+use windows::Win32::System::Com::StructuredStorage::PROPVARIANT;
 use windows::Win32::System::Com::{
     COINIT_MULTITHREADED, CoInitializeEx, CoTaskMemFree, IClassFactory,
 };
