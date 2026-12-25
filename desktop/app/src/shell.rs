@@ -216,7 +216,10 @@ fn entries(handle: &AppHandle, items: &[Item]) -> tauri::Result<Vec<Box<dyn IsMe
                 handle,
                 label,
                 true,
-                &entries(handle, items)?.iter().map(Box::as_ref).collect::<Vec<_>>(),
+                &entries(handle, items)?
+                    .iter()
+                    .map(Box::as_ref)
+                    .collect::<Vec<_>>(),
             )?),
             Item::Separator => Box::new(PredefinedMenuItem::separator(handle)?),
         };

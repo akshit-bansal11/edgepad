@@ -35,10 +35,26 @@ pub enum Action {
 
 /// The switches in the tray, by their id. The app's pages show every one of them too.
 const SWITCHES: [(&str, Switch, &str); 6] = [
-    ("shareClipboard", Switch::ShareClipboard, "label.shareClipboard"),
-    ("phoneNotifications", Switch::PhoneNotifications, "label.phoneNotifications"),
-    ("transferNotices", Switch::TransferNotices, "label.transferNotices"),
-    ("laptopNotifications", Switch::LaptopNotifications, "label.laptopNotifications"),
+    (
+        "shareClipboard",
+        Switch::ShareClipboard,
+        "label.shareClipboard",
+    ),
+    (
+        "phoneNotifications",
+        Switch::PhoneNotifications,
+        "label.phoneNotifications",
+    ),
+    (
+        "transferNotices",
+        Switch::TransferNotices,
+        "label.transferNotices",
+    ),
+    (
+        "laptopNotifications",
+        Switch::LaptopNotifications,
+        "label.laptopNotifications",
+    ),
     ("wifiUsb", Switch::WifiUsb, "label.wifiUsb"),
     ("secondPlayer", Switch::SecondPlayer, "label.secondPlayer"),
 ];
@@ -165,7 +181,11 @@ pub fn menu(state: &Snapshot) -> Vec<Item> {
         submenu(
             state,
             "label.notifications",
-            &["phoneNotifications", "transferNotices", "laptopNotifications"],
+            &[
+                "phoneNotifications",
+                "transferNotices",
+                "laptopNotifications",
+            ],
             None,
         ),
         submenu(
@@ -218,11 +238,11 @@ pub fn action(id: &str, state: &Snapshot) -> Option<Action> {
 pub fn mark_icon(rgba: &mut [u8], width: u32) {
     let radius = width as f32 * 0.22;
     let centre = width as f32 - radius;
-    for (i, pixel) in rgba.chunks_exact_mut(4).enumerate() {
+    for (i, pixel) in rgba.as_chunks_mut::<4>().0.iter_mut().enumerate() {
         let x = (i as u32 % width) as f32 + 0.5 - centre;
         let y = (i as u32 / width) as f32 + 0.5 - centre;
         if x * x + y * y <= radius * radius {
-            pixel.copy_from_slice(&[0xFF, 0x69, 0x61, 0xFF]);
+            *pixel = [0xFF, 0x69, 0x61, 0xFF];
         }
     }
 }

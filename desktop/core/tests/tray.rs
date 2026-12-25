@@ -14,11 +14,7 @@ fn line(item: &Item) -> String {
         Item::Button { label, enabled, .. } => format!("{label}{}", off(enabled)),
         Item::Check {
             label, enabled, on, ..
-        } => format!(
-            "{label} [{}]{}",
-            if *on { "x" } else { " " },
-            off(enabled)
-        ),
+        } => format!("{label} [{}]{}", if *on { "x" } else { " " }, off(enabled)),
         Item::Submenu { label, items } => {
             let inner: Vec<String> = items.iter().map(line).collect();
             format!("{label} > {}", inner.join(" | "))

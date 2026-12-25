@@ -62,6 +62,5 @@ fn the_page_may_call_its_three_commands_and_nothing_else() {
         serde_json::json!(["allow-connect", "allow-dispatch", "allow-remember-page"])
     );
     assert!(read("app/build.rs").contains(r#"&["connect", "dispatch", "remember_page"]"#));
-    assert!(read("app/src/main.rs")
-        .contains("generate_handler![connect, dispatch, remember_page]"));
+    assert!(read("app/src/main.rs").contains("generate_handler![connect, dispatch, remember_page]"));
 }

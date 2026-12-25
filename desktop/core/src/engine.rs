@@ -13,41 +13,92 @@ pub trait Engine: Send + Sync {
 }
 
 #[derive(Clone, Debug, PartialEq, Deserialize)]
-#[serde(tag = "type", rename_all = "camelCase", rename_all_fields = "camelCase")]
+#[serde(
+    tag = "type",
+    rename_all = "camelCase",
+    rename_all_fields = "camelCase"
+)]
 pub enum Command {
     Retry,
-    SetSwitch { key: Switch, on: bool },
-    SetTheme { theme: Theme },
-    SetLanguage { language: String },
-    Mirror { on: bool },
+    SetSwitch {
+        key: Switch,
+        on: bool,
+    },
+    SetTheme {
+        theme: Theme,
+    },
+    SetLanguage {
+        language: String,
+    },
+    Mirror {
+        on: bool,
+    },
     StopViewing,
-    CameraLive { on: bool },
-    SetFacing { facing: Facing },
-    SetQuality { quality: Quality },
+    CameraLive {
+        on: bool,
+    },
+    SetFacing {
+        facing: Facing,
+    },
+    SetQuality {
+        quality: Quality,
+    },
     TakePhoto,
-    Record { on: bool },
+    Record {
+        on: bool,
+    },
     /// No paths means: ask which files.
-    SendFiles { paths: Vec<String> },
+    SendFiles {
+        paths: Vec<String>,
+    },
     SendFolder,
-    DragOver { over: bool },
-    PauseTransfer { id: u32, paused: bool },
-    StopTransfer { id: u32 },
-    Open { id: u32 },
-    Reveal { id: u32 },
-    SaveMacro { item: Macro },
-    DeleteMacro { id: u32 },
-    RenameDevice { id: u32, name: String },
-    RemoveDevice { id: u32 },
+    DragOver {
+        over: bool,
+    },
+    PauseTransfer {
+        id: u32,
+        paused: bool,
+    },
+    StopTransfer {
+        id: u32,
+    },
+    Open {
+        id: u32,
+    },
+    Reveal {
+        id: u32,
+    },
+    SaveMacro {
+        item: Macro,
+    },
+    DeleteMacro {
+        id: u32,
+    },
+    RenameDevice {
+        id: u32,
+        name: String,
+    },
+    RemoveDevice {
+        id: u32,
+    },
     NewPin,
     CheckUpdates,
     InstallUpdate,
     LaterUpdate,
     SkipUpdate,
-    FixProblem { problem: Problem },
+    FixProblem {
+        problem: Problem,
+    },
     ClipboardHistory,
-    SetSecurity { level: u8 },
-    OpenLink { link: Link },
-    SetScenario { scenario: Scenario },
+    SetSecurity {
+        level: u8,
+    },
+    OpenLink {
+        link: Link,
+    },
+    SetScenario {
+        scenario: Scenario,
+    },
 }
 
 /// A thing outside the window that the app opens.
