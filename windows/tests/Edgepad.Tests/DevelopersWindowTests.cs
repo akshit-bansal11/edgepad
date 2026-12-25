@@ -1,5 +1,6 @@
 using Edgepad.Blob;
 using Edgepad.Dashboard;
+using Edgepad.DesktopApp;
 using Edgepad.Net;
 using Edgepad.Protocol;
 using Edgepad.Ui;

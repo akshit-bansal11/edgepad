@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Text.Unicode;
+using Edgepad.Macros;
 
 namespace Edgepad.DesktopApp;
 
@@ -61,6 +62,17 @@ internal enum DesktopScenario { Connected, Viewed, Attention, Empty, Disconnecte
 [JsonDerivedType(typeof(SetQuality), "setQuality")]
 [JsonDerivedType(typeof(TakePhoto), "takePhoto")]
 [JsonDerivedType(typeof(Record), "record")]
+// The pages Macros, Integrations and For developers; DesktopPages answers these.
+[JsonDerivedType(typeof(SaveMacros), "saveMacros")]
+[JsonDerivedType(typeof(PickMacroTarget), "pickMacroTarget")]
+[JsonDerivedType(typeof(PickMacroIcon), "pickMacroIcon")]
+[JsonDerivedType(typeof(RecordShortcut), "recordShortcut")]
+[JsonDerivedType(typeof(PreviewMacro), "previewMacro")]
+[JsonDerivedType(typeof(SetStats), "setStats")]
+[JsonDerivedType(typeof(ConnectAgent), "connectAgent")]
+[JsonDerivedType(typeof(DisconnectAgent), "disconnectAgent")]
+[JsonDerivedType(typeof(RefreshAgents), "refreshAgents")]
+[JsonDerivedType(typeof(CopyAgentCommands), "copyAgentCommands")]
 internal abstract record DesktopCommand
 {
     private const int MaxName = 64;
@@ -159,6 +171,26 @@ internal abstract record DesktopCommand
 
     public sealed record Record(bool On) : DesktopCommand;
 
+    public sealed record SaveMacros(uint Revision, IReadOnlyList<DesktopMacro> Items, IReadOnlyList<MacroFolder> Folders) : DesktopCommand;
+
+    public sealed record PickMacroTarget : DesktopCommand;
+
+    public sealed record PickMacroIcon : DesktopCommand;
+
+    public sealed record RecordShortcut(string Current) : DesktopCommand;
+
+    public sealed record PreviewMacro(string Target, string? Icon = null) : DesktopCommand;
+
+    public sealed record SetStats(bool On) : DesktopCommand;
+
+    public sealed record ConnectAgent(string Id) : DesktopCommand;
+
+    public sealed record DisconnectAgent(string Id) : DesktopCommand;
+
+    public sealed record RefreshAgents : DesktopCommand;
+
+    public sealed record CopyAgentCommands(string Id) : DesktopCommand;
+
     /// <summary>
     /// Reads one <c>command</c> frame. False with an <paramref name="id"/>: answer it <c>invalid</c>. False without one: the
     /// frame is not a command at all, which ends the connection.
@@ -215,6 +247,13 @@ internal abstract record DesktopCommand
         SetScenario c => Enum.IsDefined(c.Scenario),
         SetFacing c => Enum.IsDefined(c.Facing),
         SetQuality c => Enum.IsDefined(c.Quality),
+        SaveMacros c => c.Items.Count <= MacroStore.MaxMacros && c.Items.All(item => item is not null && Enum.IsDefined(item.Kind))
+            && c.Folders.Count <= IMacroRunner.MaxFolders && c.Folders.All(folder => folder is { Name: not null }),
+        RecordShortcut c => c.Current.Length <= MaxName,
+        PreviewMacro c => c.Target.Length <= MaxPath && c.Icon is not { Length: > MaxPath },
+        ConnectAgent c => c.Id.Length is > 0 and <= MaxName,
+        DisconnectAgent c => c.Id.Length is > 0 and <= MaxName,
+        CopyAgentCommands c => c.Id.Length is > 0 and <= MaxName,
         _ => true,
     };
 }

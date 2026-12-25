@@ -74,13 +74,15 @@ internal sealed record DesktopSnapshot(
     DesktopScreen Screen,
     DesktopCamera Camera,
     DesktopFiles Files,
-    IReadOnlyList<JsonElement> Macros,
+    DesktopMacroList Macros,
     IReadOnlyList<DesktopDevice> Devices,
     DesktopSecurity Security,
     DesktopPairing Pairing,
     DesktopSettings Settings)
 {
     public IReadOnlyList<DesktopDevice> Devices { get; } = DesktopLimit.Cap(Devices, 100);
+
+    public DesktopIntegrations Integrations { get; init; } = new(false, false, []);
 }
 
 internal sealed record DesktopHealth(DesktopHealthStatus Status, string? Message);

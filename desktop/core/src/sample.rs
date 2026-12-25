@@ -306,21 +306,16 @@ impl World {
                 self.state.pairing.qr.clear();
                 self.state.pairing.expires_in = None;
             }
-            Command::SaveMacro { mut item } => {
-                item.name = item.name.trim().to_string();
-                item.folder = item.folder.trim().to_string();
-                if item.name.is_empty() {
-                    return Err(EngineError::EmptyName);
-                }
-                if item.id == 0 {
-                    item.id = self.id();
-                    self.state.macros.push(item);
-                } else {
-                    let slot = self.state.macros.iter_mut().find(|m| m.id == item.id);
-                    *slot.ok_or(EngineError::NotFound)? = item;
-                }
-            }
-            Command::DeleteMacro { id } => self.state.macros.retain(|m| m.id != id),
+            c @ (Command::SaveMacros { .. }
+            | Command::PickMacroTarget
+            | Command::PickMacroIcon
+            | Command::RecordShortcut { .. }
+            | Command::PreviewMacro { .. }
+            | Command::SetStats { .. }
+            | Command::ConnectAgent { .. }
+            | Command::DisconnectAgent { .. }
+            | Command::RefreshAgents
+            | Command::CopyAgentCommands { .. }) => crate::sample_pages::run(&mut self.state, c)?,
         }
         Ok(())
     }
@@ -400,7 +395,8 @@ fn scene(scenario: Scenario) -> Snapshot {
             if scenario == Scenario::Empty {
                 state.camera.captures.clear();
                 state.files.history.clear();
-                state.macros.clear();
+                state.macros.items.clear();
+                state.macros.folders.clear();
                 state.devices.clear();
             }
         }
