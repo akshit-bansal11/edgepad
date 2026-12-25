@@ -154,7 +154,6 @@ impl IMFMediaSource_Impl for MediaSource_Impl {
                 let descriptor = descriptor.ok_or_else(|| error(E_UNEXPECTED))?;
 
                 if selected.as_bool() {
-                    s.descriptor.SelectStream(0)?;
                     let event = if s.stream.running() {
                         MEUpdatedStream
                     } else {
@@ -167,7 +166,6 @@ impl IMFMediaSource_Impl for MediaSource_Impl {
                     s.queue
                         .QueueEventParamUnk(event.0 as u32, &GUID::zeroed(), S_OK, &stream)?;
                 } else {
-                    s.descriptor.DeselectStream(0)?;
                     s.stream.stop()?;
                 }
                 let time = PROPVARIANT::from(MFGetSystemTime());
@@ -182,7 +180,6 @@ impl IMFMediaSource_Impl for MediaSource_Impl {
             s.stream.stop()?;
             // SAFETY: live objects.
             unsafe {
-                s.descriptor.DeselectStream(0)?;
                 let time = PROPVARIANT::from(MFGetSystemTime());
                 s.queue
                     .QueueEventParamVar(MESourceStopped.0 as u32, &GUID::zeroed(), S_OK, &time)

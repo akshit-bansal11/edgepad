@@ -316,9 +316,11 @@ fn spawn(
                         match unsafe { allocator.AllocateSample() } {
                             Ok(sample) => break sample,
                             Err(e)
-                                if e.code() == MF_E_SAMPLEALLOCATOR_EMPTY
-                                    && !stopped.load(Ordering::Relaxed) =>
-                            {
+                                if e.code() == MF_E_SAMPLEALLOCATOR_EMPTY => {
+                                // Stopping while the reader holds every sample is not a fault.
+                                if stopped.load(Ordering::Relaxed) {
+                                    return Ok(());
+                                }
                                 thread::sleep(Duration::from_millis(5));
                             }
                             Err(e) => return Err(e),

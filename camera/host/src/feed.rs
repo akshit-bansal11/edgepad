@@ -8,7 +8,8 @@ use std::time::Duration;
 
 use edgepad_camera_common::pipe::{Handle, overlapped, read_exact, write_all};
 use edgepad_camera_common::{
-    ATTR_KEY, ATTR_OWNER, HEADER_LEN, HELLO_LEN, KEY_LEN, SIZES, header, hello_matches, nv12_len,
+    ATTR_KEY, ATTR_OWNER, HEADER_LEN, HELLO_LEN, KEY_LEN, SIZES, header, hello_matches, now_ms,
+    nv12_len,
     pipe_name,
 };
 use windows::Win32::Foundation::*;
@@ -98,7 +99,7 @@ impl Feed {
         if !SIZES.contains(&(width, height)) || nv12.len() != nv12_len(width, height) {
             return Err(Error::from_hresult(E_INVALIDARG));
         }
-        let frame = Arc::new((header(width, height), nv12.to_vec()));
+        let frame = Arc::new((header(width, height, now_ms()), nv12.to_vec()));
         let mut slot = self.shared.slot();
         slot.number += 1;
         slot.frame = Some(frame);
@@ -122,6 +123,13 @@ impl Drop for Feed {
         self.shared.arrived.notify_all();
         for thread in self.threads.drain(..) {
             let _ = thread.join();
+        }
+        // The last picture does not stay in memory.
+        if let Some(frame) = self.shared.slot().frame.take()
+            && let Some((_, mut pixels)) = Arc::into_inner(frame)
+        {
+            pixels.fill(0);
+            std::hint::black_box(&pixels);
         }
     }
 }
@@ -184,7 +192,8 @@ fn send(pipe: &Handle, key: &[u8; KEY_LEN], shared: &Shared) -> Result<()> {
     if !hello_matches(&greeting, key) {
         return Err(Error::from_hresult(E_ACCESSDENIED));
     }
-    let mut sent = 0;
+    // Only what is pushed from now on: a new reader is never given an old picture.
+    let mut sent = shared.slot().number;
     loop {
         let frame = {
             let mut slot = shared.slot();

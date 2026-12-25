@@ -4,10 +4,12 @@
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::thread::{self, JoinHandle};
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use edgepad_camera_common::pipe::{Handle, read_exact, write_all};
-use edgepad_camera_common::{HEADER_LEN, KEY_LEN, hello, parse_header, pipe_name};
+use edgepad_camera_common::{
+    HEADER_LEN, KEY_LEN, STALE_MS, hello, now_ms, parse_header, pipe_name,
+};
 use windows::Win32::Foundation::*;
 use windows::Win32::Security::Authorization::*;
 use windows::Win32::Security::*;
@@ -17,8 +19,6 @@ use windows::core::{HSTRING, Result};
 use crate::picture::Picture;
 use crate::{error, guard, lock};
 
-/// A picture older than this is not shown: never a frozen last picture.
-const STALE: Duration = Duration::from_secs(1);
 const TIMEOUT: Duration = Duration::from_secs(2);
 const RETRY: Duration = Duration::from_millis(250);
 
@@ -28,7 +28,8 @@ pub struct Feed {
     pub key: [u8; KEY_LEN],
 }
 
-type Latest = Arc<Mutex<Option<(Arc<Picture>, Instant)>>>;
+/// The picture and when the host pushed it.
+type Latest = Arc<Mutex<Option<(Arc<Picture>, u64)>>>;
 
 pub struct Reader {
     latest: Latest,
@@ -46,6 +47,8 @@ impl Reader {
                 while !stopped.load(Ordering::Relaxed) {
                     // Every failure means the same: no picture for now, try again.
                     let _ = receive(&feed, &out, &stopped);
+                    // The pipe is gone: so is its last picture.
+                    lock(&out).take();
                     thread::sleep(RETRY);
                 }
                 Ok(())
@@ -61,7 +64,7 @@ impl Reader {
     pub fn latest(&self) -> Option<Arc<Picture>> {
         lock(&self.latest)
             .as_ref()
-            .filter(|(_, at)| at.elapsed() < STALE)
+            .filter(|(_, pushed)| now_ms().saturating_sub(*pushed) < STALE_MS)
             .map(|(picture, _)| picture.clone())
     }
 }
@@ -81,11 +84,11 @@ fn receive(feed: &Feed, latest: &Latest, stop: &AtomicBool) -> Result<()> {
     while !stop.load(Ordering::Relaxed) {
         let mut head = [0; HEADER_LEN];
         read_exact(&pipe, &mut head, TIMEOUT, stop)?;
-        let (width, height, len) = parse_header(&head).ok_or_else(|| error(E_INVALIDARG))?;
+        let (width, height, len, pushed) = parse_header(&head).ok_or_else(|| error(E_INVALIDARG))?;
         let mut data = vec![0; len];
         read_exact(&pipe, &mut data, TIMEOUT, stop)?;
         let picture = Picture::new(width, height, data).ok_or_else(|| error(E_INVALIDARG))?;
-        *lock(latest) = Some((Arc::new(picture), Instant::now()));
+        *lock(latest) = Some((Arc::new(picture), pushed.min(now_ms())));
     }
     Ok(())
 }

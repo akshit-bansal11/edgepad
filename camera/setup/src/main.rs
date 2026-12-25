@@ -1,12 +1,17 @@
 //! `edgepad-camera-setup install|remove`, as administrator. Takes no paths: the DLL is built in,
 //! it goes to Program Files, and only its COM class is written to the registry.
+//!
+//! Exit codes: 0 done, 1 failed, 3 done, but an older camera DLL is still loaded by a running
+//! program: close apps that use the camera, or restart Windows. No service is stopped here.
+
+mod folder;
 
 use std::fs;
 use std::io::{self, Write};
-use std::os::windows::fs::MetadataExt;
 use std::path::{Path, PathBuf};
+use std::process::ExitCode;
 
-use edgepad_camera_common::CLSID_TEXT;
+use edgepad_camera_common::{CLSID_TEXT, now_ms};
 use windows::Win32::Foundation::{ERROR_FILE_NOT_FOUND, ERROR_SUCCESS};
 use windows::Win32::Security::Cryptography::{BCRYPT_SHA256_ALG_HANDLE, BCryptHash};
 use windows::Win32::Storage::FileSystem::{MOVEFILE_DELAY_UNTIL_REBOOT, MoveFileExW};
@@ -21,10 +26,10 @@ use windows::Win32::UI::Shell::{
 use windows::core::{HSTRING, PCWSTR};
 
 const DLL: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/camera.dll"));
-const FILE: &str = "edgepad_camera.dll";
+const PREFIX: &str = "edgepad_camera";
+const IN_USE: u8 = 3;
 
 type Outcome = Result<(), Box<dyn std::error::Error>>;
-
 /// The one key `remove` deletes; everything `install` writes is under it.
 fn class_key() -> String {
     format!(r"SOFTWARE\Classes\CLSID\{CLSID_TEXT}")
@@ -40,27 +45,14 @@ fn entries(dll: &str) -> [(String, Option<&'static str>, String); 3] {
     ]
 }
 
-fn folder() -> Result<PathBuf, Box<dyn std::error::Error>> {
+fn program_files() -> Result<PathBuf, Box<dyn std::error::Error>> {
     // Asked of Windows, not of the environment, which an elevated program inherits from the user.
     // SAFETY: the returned string is freed after it is copied.
     unsafe {
         let raw = SHGetKnownFolderPath(&FOLDERID_ProgramFiles, KF_FLAG_DEFAULT, None)?;
         let text = raw.to_string();
         CoTaskMemFree(Some(raw.0.cast()));
-        Ok(Path::new(&text?).join("Edgepad"))
-    }
-}
-
-/// Setup writes and deletes as administrator, so it never does either through a link or junction.
-fn refuse_link(folder: &Path) -> Outcome {
-    const REPARSE_POINT: u32 = 0x400;
-    match fs::symlink_metadata(folder) {
-        Ok(found) if found.file_attributes() & REPARSE_POINT != 0 => {
-            Err(format!("{} is a link; not following it", folder.display()).into())
-        }
-        Ok(_) => Ok(()),
-        Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(()),
-        Err(e) => Err(e.into()),
+        Ok(PathBuf::from(text?))
     }
 }
 
@@ -71,24 +63,48 @@ fn sha256(bytes: &[u8]) -> Result<[u8; 32], Box<dyn std::error::Error>> {
     Ok(hash)
 }
 
-/// Deletes a file, or, while a program still has it loaded, moves it aside to be deleted at restart.
-fn retire(file: &Path) -> Outcome {
-    match fs::remove_file(file) {
-        Ok(()) => return Ok(()),
-        Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok(()),
-        Err(_) => {}
+/// The DLL's name carries its content, so a new one goes beside one a program still has loaded and
+/// is used by the next program that opens the camera, with no restart.
+fn dll_name() -> Result<String, Box<dyn std::error::Error>> {
+    let id: String = sha256(DLL)?[..8]
+        .iter()
+        .map(|b| format!("{b:02x}"))
+        .collect();
+    Ok(format!("{PREFIX}-{id}.dll"))
+}
+
+/// Deletes every camera DLL but `keep`. One a program still has loaded is moved aside, to be
+/// deleted at restart, and makes the answer true.
+fn sweep(folder: &Path, keep: Option<&str>) -> Result<bool, Box<dyn std::error::Error>> {
+    let mut loaded = false;
+    for entry in fs::read_dir(folder)? {
+        let file = entry?.path();
+        let Some(name) = file.file_name().and_then(|n| n.to_str()) else {
+            continue;
+        };
+        if !name.starts_with(PREFIX) || keep == Some(name) {
+            continue;
+        }
+        match fs::remove_file(&file) {
+            Ok(()) => continue,
+            Err(e) if e.kind() == io::ErrorKind::NotFound => continue,
+            Err(_) => loaded = true,
+        }
+        // Renamed, so that installing the same build again cannot be undone by the pending delete.
+        if file.extension().is_some_and(|e| e == "dll") {
+            let aside = file.with_extension(format!("old-{}-{}", std::process::id(), now_ms()));
+            fs::rename(&file, &aside)?;
+            // SAFETY: a path we built; no new name means delete.
+            unsafe {
+                MoveFileExW(
+                    &HSTRING::from(aside.as_os_str()),
+                    PCWSTR::null(),
+                    MOVEFILE_DELAY_UNTIL_REBOOT,
+                )?;
+            }
+        }
     }
-    let aside = file.with_extension(format!("old-{}", std::process::id()));
-    fs::rename(file, &aside)?;
-    // SAFETY: a path we built; no new name means delete.
-    unsafe {
-        MoveFileExW(
-            &HSTRING::from(aside.as_os_str()),
-            PCWSTR::null(),
-            MOVEFILE_DELAY_UNTIL_REBOOT,
-        )?;
-    }
-    Ok(())
+    Ok(loaded)
 }
 
 fn write_value(key: &str, name: Option<&str>, value: &str) -> Outcome {
@@ -121,44 +137,70 @@ fn write_value(key: &str, name: Option<&str>, value: &str) -> Outcome {
     Ok(())
 }
 
-fn install() -> Outcome {
+/// `Program Files\Edgepad` and the camera's folder in it.
+fn folders() -> Result<[PathBuf; 2], Box<dyn std::error::Error>> {
+    let edgepad = program_files()?.join("Edgepad");
+    let camera = edgepad.join("camera");
+    Ok([edgepad, camera])
+}
+
+/// Returns whether an older DLL is still loaded.
+fn install() -> Result<bool, Box<dyn std::error::Error>> {
     if DLL.is_empty() {
         return Err("this build of setup has no camera DLL inside".into());
     }
-    let folder = folder()?;
-    // Program Files gives administrators write and everyone, Local Service too, read.
-    refuse_link(&folder)?;
-    fs::create_dir_all(&folder)?;
-    refuse_link(&folder)?;
-    let file = folder.join(FILE);
-    retire(&file)?;
-    fs::File::create_new(&file)?.write_all(DLL)?;
-    if sha256(&fs::read(&file)?)? != sha256(DLL)? {
-        return Err("the installed DLL differs from the one built in".into());
+    let [edgepad, camera] = folders()?;
+    folder::folder(&edgepad)?;
+    folder::folder(&camera)?;
+    let name = dll_name()?;
+    let file = camera.join(&name);
+    folder::refuse_link(&file)?;
+    let present = file.try_exists()?;
+    if present {
+        folder::refuse_writable(&file)?;
+    }
+    // Already there and whole: it may be loaded, and there is nothing to change.
+    if !present || sha256(&fs::read(&file)?)? != sha256(DLL)? {
+        if present {
+            fs::remove_file(&file)?;
+        }
+        folder::create(&file)?.write_all(DLL)?;
+        if sha256(&fs::read(&file)?)? != sha256(DLL)? {
+            return Err("the installed DLL differs from the one built in".into());
+        }
     }
     let path = file.to_str().ok_or("the Program Files path is not text")?;
-    for (key, name, value) in entries(path) {
-        write_value(&key, name, &value)?;
+    for (key, value_name, value) in entries(path) {
+        write_value(&key, value_name, &value)?;
     }
     println!("Installed {path}");
-    Ok(())
+    sweep(&camera, Some(&name))
 }
 
-fn remove() -> Outcome {
+/// Returns whether a DLL is still loaded.
+fn remove() -> Result<bool, Box<dyn std::error::Error>> {
     // SAFETY: deletes only our class key.
     let gone = unsafe { RegDeleteTreeW(HKEY_LOCAL_MACHINE, &HSTRING::from(class_key())) };
     if gone != ERROR_SUCCESS && gone != ERROR_FILE_NOT_FOUND {
         gone.ok()?;
     }
-    let folder = folder()?;
-    refuse_link(&folder)?;
-    retire(&folder.join(FILE))?;
-    // Only if empty: Edgepad may keep other things there.
-    let _ = fs::remove_dir(folder);
-    Ok(())
+    let [edgepad, camera] = folders()?;
+    let mut loaded = false;
+    if camera.try_exists()? {
+        for folder in [&edgepad, &camera] {
+            folder::refuse_link(folder)?;
+            folder::refuse_writable(folder)?;
+        }
+        loaded = sweep(&camera, None)?;
+        // Each only if empty: Edgepad keeps other things here.
+        let _ = fs::remove_dir(&camera);
+        let _ = fs::remove_dir(&edgepad);
+    }
+    println!("Removed");
+    Ok(loaded)
 }
 
-fn run(order: &str) -> Outcome {
+fn run(order: &str) -> Result<bool, Box<dyn std::error::Error>> {
     // SAFETY: takes nothing.
     if !unsafe { IsUserAnAdmin() }.as_bool() {
         return Err("run this as administrator".into());
@@ -167,11 +209,11 @@ fn run(order: &str) -> Outcome {
         "install" => install().inspect_err(|_| {
             let _ = remove();
         }),
-        _ => remove().map(|()| println!("Removed")),
+        _ => remove(),
     }
 }
 
-fn main() -> Outcome {
+fn start() -> Result<bool, Box<dyn std::error::Error>> {
     // First of all: a DLL loaded by name from here on comes from System32.
     // SAFETY: takes a flag only.
     unsafe { SetDefaultDllDirectories(LOAD_LIBRARY_SEARCH_SYSTEM32)? };
@@ -179,6 +221,22 @@ fn main() -> Outcome {
     match args.as_slice() {
         [order] if order == "install" || order == "remove" => run(order),
         _ => Err("usage: edgepad-camera-setup install|remove".into()),
+    }
+}
+
+fn main() -> ExitCode {
+    match start() {
+        Ok(false) => ExitCode::SUCCESS,
+        Ok(true) => {
+            eprintln!(
+                "An older camera is still in use. Close apps that use the camera, or restart Windows."
+            );
+            ExitCode::from(IN_USE)
+        }
+        Err(e) => {
+            eprintln!("{e}");
+            ExitCode::FAILURE
+        }
     }
 }
 
@@ -205,19 +263,6 @@ mod tests {
     fn the_class_text_is_the_class() {
         let id = edgepad_camera_common::CLSID;
         assert_eq!(format!("{{{id:?}}}").to_uppercase(), CLSID_TEXT);
-    }
-
-    #[test]
-    fn a_linked_folder_is_refused() {
-        let base = std::env::temp_dir().join(format!("edgepad-link-{}", std::process::id()));
-        let (real, link) = (base.join("real"), base.join("link"));
-        fs::create_dir_all(&real).unwrap();
-        std::os::windows::fs::symlink_dir(&real, &link).unwrap();
-        assert!(refuse_link(&link).is_err());
-        assert!(refuse_link(&real).is_ok());
-        assert!(refuse_link(&base.join("absent")).is_ok());
-        fs::remove_dir(&link).unwrap();
-        fs::remove_dir_all(&base).unwrap();
     }
 
     #[test]

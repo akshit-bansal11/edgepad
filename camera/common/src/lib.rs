@@ -15,7 +15,9 @@ pub const ATTR_KEY: GUID = GUID::from_u128(0x9e52c7d4_0b1a_4c66_8f3e_71a9b4d25c0
 
 pub const KEY_LEN: usize = 32;
 pub const HELLO_LEN: usize = 24;
-pub const HEADER_LEN: usize = 16;
+pub const HEADER_LEN: usize = 24;
+/// A picture is not shown once it is this old, counted from when the host pushed it.
+pub const STALE_MS: u64 = 1000;
 pub const FPS: u32 = 30;
 /// One frame in Media Foundation's 100 ns units.
 pub const FRAME_100NS: i64 = 10_000_000 / FPS as i64;
@@ -45,24 +47,34 @@ pub fn hello_matches(got: &[u8; HELLO_LEN], key: &[u8; KEY_LEN]) -> bool {
     got.iter().zip(want).fold(0, |diff, (a, b)| diff | (a ^ b)) == 0
 }
 
-pub fn header(width: u32, height: u32) -> [u8; HEADER_LEN] {
+/// Milliseconds since Windows started: the one clock both ends of the pipe share.
+pub fn now_ms() -> u64 {
+    // SAFETY: takes nothing.
+    unsafe { windows::Win32::System::SystemInformation::GetTickCount64() }
+}
+
+pub fn header(width: u32, height: u32, pushed_ms: u64) -> [u8; HEADER_LEN] {
     let mut out = [0; HEADER_LEN];
     out[..4].copy_from_slice(b"EPCF");
     out[4..6].copy_from_slice(&(width as u16).to_le_bytes());
     out[6..8].copy_from_slice(&(height as u16).to_le_bytes());
     out[8..12].copy_from_slice(&(nv12_len(width, height) as u32).to_le_bytes());
+    out[16..].copy_from_slice(&pushed_ms.to_le_bytes());
     out
 }
 
-/// Width, height and payload length, only when every byte is what [`header`] writes for a size in [`SIZES`].
-pub fn parse_header(bytes: &[u8; HEADER_LEN]) -> Option<(u32, u32, usize)> {
+/// Width, height, payload length and push time, only when every byte but the time is what
+/// [`header`] writes for a size in [`SIZES`].
+pub fn parse_header(bytes: &[u8; HEADER_LEN]) -> Option<(u32, u32, usize, u64)> {
+    let mut time = [0; 8];
+    time.copy_from_slice(&bytes[16..]);
+    let pushed = u64::from_le_bytes(time);
     SIZES
         .into_iter()
-        .find(|&(w, h)| header(w, h) == *bytes)
-        .map(|(w, h)| (w, h, nv12_len(w, h)))
+        .find(|&(w, h)| header(w, h, pushed) == *bytes)
+        .map(|(w, h)| (w, h, nv12_len(w, h), pushed))
 }
 
-pub fn pipe_name(key: &[u8; KEY_LEN]) -> String {
     let id: String = key[..16].iter().map(|b| format!("{b:02x}")).collect();
     format!(r"\\.\pipe\edgepad-camera-{id}")
 }
@@ -74,7 +86,10 @@ mod tests {
     #[test]
     fn header_round_trips_every_size() {
         for (w, h) in SIZES {
-            assert_eq!(parse_header(&header(w, h)), Some((w, h, nv12_len(w, h))));
+            assert_eq!(
+                parse_header(&header(w, h, 7)),
+                Some((w, h, nv12_len(w, h), 7))
+            );
         }
     }
 
@@ -82,13 +97,14 @@ mod tests {
     fn hostile_headers_are_refused() {
         assert_eq!(parse_header(&[0; HEADER_LEN]), None);
         assert_eq!(parse_header(&[0xff; HEADER_LEN]), None);
-        assert_eq!(parse_header(&header(640, 480)), None);
+        assert_eq!(parse_header(&header(640, 480, 0)), None);
         assert_eq!(
-            parse_header(&header(u32::from(u16::MAX), u32::from(u16::MAX))),
+            parse_header(&header(u32::from(u16::MAX), u32::from(u16::MAX), 0)),
             None
         );
-        for byte in 0..HEADER_LEN {
-            let mut bad = header(1280, 720);
+        // Every byte before the time.
+        for byte in 0..16 {
+            let mut bad = header(1280, 720, 0);
             bad[byte] ^= 1;
             assert_eq!(parse_header(&bad), None, "byte {byte}");
         }
