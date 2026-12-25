@@ -78,21 +78,19 @@ fn dress(handle: &AppHandle) {
 
 pub fn window_event(window: &Window, event: &WindowEvent) {
     let app = window.state::<App>();
-    match event {
-        WindowEvent::DragDrop(drag) => {
-            if !matches!(app.view().page.as_str(), "home" | "files") {
-                return;
-            }
-            match drag {
-                DragDropEvent::Enter { .. } => app.run(Command::DragOver { over: true }),
-                DragDropEvent::Leave => app.run(Command::DragOver { over: false }),
-                DragDropEvent::Drop { paths, .. } => {
-                    app.run(Command::DragOver { over: false });
-                    let paths = paths.iter().map(|p| p.display().to_string()).collect();
-                    app.run(Command::SendFiles { paths });
-                }
-                _ => {}
-            }
+    let WindowEvent::DragDrop(drag) = event else {
+        return;
+    };
+    if !matches!(app.view().page.as_str(), "home" | "files") {
+        return;
+    }
+    match drag {
+        DragDropEvent::Enter { .. } => app.run(Command::DragOver { over: true }),
+        DragDropEvent::Leave => app.run(Command::DragOver { over: false }),
+        DragDropEvent::Drop { paths, .. } => {
+            app.run(Command::DragOver { over: false });
+            let paths = paths.iter().map(|p| p.display().to_string()).collect();
+            app.run(Command::SendFiles { paths });
         }
         _ => {}
     }
