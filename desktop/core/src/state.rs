@@ -13,7 +13,8 @@ pub struct Snapshot {
     pub screen: Screen,
     pub camera: Camera,
     pub files: Files,
-    pub macros: Vec<Macro>,
+    pub macros: MacroList,
+    pub integrations: Integrations,
     pub devices: Vec<Device>,
     pub security: Security,
     pub pairing: Pairing,
@@ -32,7 +33,8 @@ pub enum Update {
     Screen(Screen),
     Camera(Camera),
     Files(Files),
-    Macros(Vec<Macro>),
+    Macros(MacroList),
+    Integrations(Integrations),
     Devices(Vec<Device>),
     Security(Security),
     Pairing(Pairing),
@@ -51,6 +53,7 @@ impl Snapshot {
             Update::Camera(v) => self.camera = v,
             Update::Files(v) => self.files = v,
             Update::Macros(v) => self.macros = v,
+            Update::Integrations(v) => self.integrations = v,
             Update::Devices(v) => self.devices = v,
             Update::Pairing(v) => self.pairing = v,
             Update::Settings(v) => self.settings = v,
@@ -86,6 +89,9 @@ impl Snapshot {
         }
         if self.macros != before.macros {
             out.push(Update::Macros(self.macros.clone()));
+        }
+        if self.integrations != before.integrations {
+            out.push(Update::Integrations(self.integrations.clone()));
         }
         if self.devices != before.devices {
             out.push(Update::Devices(self.devices.clone()));
@@ -237,12 +243,102 @@ pub struct Finished {
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
-pub struct Macro {
-    /// 0 for a macro not saved yet.
-    pub id: u32,
+pub struct MacroList {
+    /// Goes up with every change of the list; a save says which one it started from.
+    pub revision: u32,
+    pub max: u32,
+    pub folders: Vec<MacroFolder>,
+    pub items: Vec<Macro>,
+    /// What was last chosen in one of the engine's dialogs.
+    pub picked: Option<Picked>,
+    pub preview: Option<Preview>,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct MacroFolder {
     pub name: String,
-    pub folder: String,
-    pub steps: Vec<String>,
+    pub scene: bool,
+    pub close_others: bool,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Macro {
+    pub name: String,
+    pub kind: MacroKind,
+    pub target: String,
+    pub arguments: Option<String>,
+    pub icon: Option<String>,
+    pub folder: Option<String>,
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum MacroKind {
+    #[default]
+    Open,
+    Shortcut,
+    Text,
+    Command,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Picked {
+    pub seq: u32,
+    pub what: Pick,
+    pub value: String,
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum Pick {
+    #[default]
+    Target,
+    Icon,
+    Shortcut,
+}
+
+/// The picture of a macro with this target and icon, as base64 PNG.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Preview {
+    pub target: String,
+    pub icon: Option<String>,
+    pub png: Option<String>,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Integrations {
+    pub stats: bool,
+    pub developer: bool,
+    pub agents: Vec<Agent>,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Agent {
+    pub id: String,
+    pub name: String,
+    pub state: AgentState,
+    pub connected: bool,
+    pub busy: bool,
+    pub restart: bool,
+    /// What the owner has to run by hand.
+    pub commands: Vec<String>,
+    pub steps: String,
+    /// Seconds since 1970 of the last message from it.
+    pub last_heard: Option<u64>,
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum AgentState {
+    #[default]
+    NotConnected,
+    Connected,
+    NotFound,
+    UpdateCodex,
+    AwaitingTrust,
+    ManualSteps,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -279,6 +375,9 @@ pub struct Settings {
     pub hotkey: String,
     pub remote_access: bool,
     pub laptop_notify_available: bool,
+    /// Another program holds the clipboard shortcut.
+    #[serde(default)]
+    pub hotkey_taken: bool,
     /// Only the sample engine has one.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub scenario: Option<Scenario>,
@@ -306,6 +405,7 @@ pub enum Switch {
     SecondPlayer,
     KeepOnTop,
     MirrorCamera,
+    LaptopCamera,
     LaptopNotifications,
     QrPairing,
 }

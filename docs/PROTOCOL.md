@@ -469,6 +469,12 @@ A laptop starts and stops the phone's screen (stream 2) and camera (stream 3) wi
 
 The camera is allowed per laptop, asked on the phone the first time and kept until it is changed or the laptop is forgotten. The screen takes Android's own question every time. Neither starts unless the phone is unlocked with its display on. A lock stops the screen; a camera already running goes on, so a phone on a stand lasts a meeting, but it cannot be turned round or started again while locked, and a link lost for more than 10 s stops it. `protocol/stream-vectors.txt` pins the payloads.
 
+## The laptop's camera
+
+Stream 4 is the laptop's own camera shown on the phone. It runs as stream 1 does: the phone opens the socket and sends REQUEST, the laptop sends CONFIG (at most 1280x720, 30 a second), FRAME, STATE and ALIVE, and KEYFRAME asks for a key frame. A Windows laptop with a camera names the FEATURES token `lapcam` on a network link while its owner's switch, off by default, is on; Linux and Mac laptops do not offer it. FEATURES is sent again when the switch moves.
+
+The camera is open only while a phone watches and the laptop shows a card saying so. STATE 2 is a locked laptop or a Windows prompt: the camera is closed, and the picture comes back by itself. STATE 4 is Stop on the card (for the rest of the connection) or the switch going off. STATE 5 is a camera in use, by another program or another phone. STATE 7 is no camera, or one removed; STATE 8 is Windows' camera privacy settings. STATE 3 and 6 are as for stream 1. After any STATE but 1 and 2 the laptop closes the socket.
+
 ## The direct link
 
 **Not used yet: the message format only. The Windows app has it switched off and the Android app does not yet include the joining code, so neither kind is sent.**

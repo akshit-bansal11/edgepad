@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Runtime.InteropServices;
+using Edgepad.Dashboard;
 using Edgepad.Hooks;
 using Edgepad.Net;
 using Edgepad.Startup;
@@ -22,6 +23,21 @@ internal static partial class Program
 {
     /// <summary>A newer copy sets this to ask the running one to quit.</summary>
     private const string QuitEventName = @"Local\Edgepad.Quit";
+
+    /// <summary>A second launch sets this to ask the running copy for its window.</summary>
+    private const string OpenEventName = @"Local\Edgepad.Open";
+
+    /// <summary>The settings kept for the desktop app: theme, language, keepOnTop, noMirror.</summary>
+    internal const string DesktopSettingsFile = "desktop.txt";
+
+    /// <summary>The setting that means the language Windows shows.</summary>
+    internal const string SystemLanguage = "system";
+
+    // The languages of SatelliteResourceLanguages in the project.
+    private static readonly string[] Languages =
+        ["en", "zh-Hans", "es", "hi", "de", "fr", "pt-BR", "ja", "ar", "ru", "ko", "it", "nl", "tr", "pl"];
+
+    private static readonly CultureInfo WindowsCulture = CultureInfo.CurrentUICulture;
 
     /// <summary>How long a new copy waits for the running one to hand over.</summary>
     private static readonly TimeSpan HandOver = TimeSpan.FromSeconds(10);
@@ -77,6 +93,33 @@ internal static partial class Program
 
     [LibraryImport("user32.dll", StringMarshalling = StringMarshalling.Utf16)]
     private static partial int MessageBoxW(nint window, string text, string caption, uint type);
+
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool AllowSetForegroundWindow(int process);
+
+    /// <summary>
+    /// Draws the words in <paramref name="language"/>, one of the fifteen or <see cref="SystemLanguage"/>, from now on; false
+    /// for anything else. ponytail: words a window keeps in a static stay as they were until the next start.
+    /// </summary>
+    internal static bool UseLanguage(string language)
+    {
+        if (language != SystemLanguage && !Languages.Contains(language))
+        {
+            return false;
+        }
+
+        // Read before the first change of culture, so it stays the one Windows shows.
+        var windows = WindowsCulture;
+        var culture = language == SystemLanguage ? windows : CultureInfo.GetCultureInfo(language);
+        CultureInfo.DefaultThreadCurrentUICulture = culture;
+        CultureInfo.CurrentUICulture = culture;
+
+        // Named outright: a culture set inside a posted callback is gone when it returns.
+        Strings.Culture = culture;
+        CoreStrings.Culture = culture;
+        return true;
+    }
 
     private static int Run(string[] args)
     {
@@ -138,6 +181,18 @@ internal static partial class Program
         if (choice == LaunchChoice.Notify)
         {
             // Double-clicking the exe again to "open" it must not quit the copy that is serving a phone.
+            // A copy that listens for it opens its window; an older one does not, and the owner is told.
+            if (EventWaitHandle.TryOpenExisting(OpenEventName, out var shown))
+            {
+                using (shown)
+                {
+                    _ = AllowSetForegroundWindow(-1);
+                    shown.Set();
+                }
+
+                return 0;
+            }
+
             Log.Write($"Edgepad {Version} not started: this version or a newer one is already running");
             Ask.Message(
                 null,
@@ -187,7 +242,15 @@ internal static partial class Program
                 RunAtLogin.Set(true);
             }
 
-            var tray = new TrayContext(quit);
+            // Before anything is worded. An unknown or missing value leaves Windows' language.
+            _ = UseLanguage(new IntegrationSettings(Path.Combine(UserFolder.Current, DesktopSettingsFile)).Text("language"));
+
+            using var open = new EventWaitHandle(initialState: false, EventResetMode.AutoReset, OpenEventName);
+
+            // No window at sign-in, nor when an update starts its new copy.
+            var show = !launch.Background && UpdatePaths.ReplacesArgument(args) is null;
+
+            var tray = new TrayContext(quit, open, show);
             try
             {
                 running = true;

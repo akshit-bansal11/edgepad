@@ -1067,4 +1067,40 @@ Güvenilen telefonlar unutuldu ama PIN sıfırlanamadı: bir ayar dosyası kald�
   <data name="Xfer_ReadSending" xml:space="preserve">
     <value>{1} cihazına {0} gönderiliyor</value>
   </data>
+  <data name="Tray_Open" xml:space="preserve">
+    <value>Edgepad'i aç</value>
+  </data>
+  <data name="Tray_ShowScreen" xml:space="preserve">
+    <value>Telefon ekranını göster</value>
+  </data>
+  <data name="Tray_UseCamera" xml:space="preserve">
+    <value>Telefon kamerasını kullan</value>
+  </data>
+  <data name="Tray_StopCamera" xml:space="preserve">
+    <value>Telefon kamerasını durdur</value>
+  </data>
+  <data name="App_GaveUp" xml:space="preserve">
+    <value>Edgepad penceresi başlatılamadı. Telefonlarınız çalışmaya devam ediyor. Edgepad'den çıkılsın mı?</value>
+  </data>
+  <data name="App_KeepRunning" xml:space="preserve">
+    <value>Çalışmaya devam et</value>
+  </data>
+  <data name="App_Quit" xml:space="preserve">
+    <value>Edgepad'den çık</value>
+  </data>
+  <data name="App_WebViewMissing" xml:space="preserve">
+    <value>Edgepad penceresi Microsoft Edge WebView2 gerektiriyor ve bu dizüstü bilgisayarda yok. İndirilsin mi?</value>
+  </data>
+  <data name="App_Download" xml:space="preserve">
+    <value>İndir</value>
+  </data>
+  <data name="Viewing_Camera" xml:space="preserve">
+    <value>{0} bu dizüstü bilgisayarın kamerasını kullanıyor</value>
+  </data>
+  <data name="Camera_Allow" xml:space="preserve">
+    <value>Telefonların bu dizüstü bilgisayarın kamerasını kullanmasına izin ver</value>
+  </data>
+  <data name="Viewing_StopName" xml:space="preserve">
+    <value>{0} bağlantısını durdur</value>
+  </data>
 </root>

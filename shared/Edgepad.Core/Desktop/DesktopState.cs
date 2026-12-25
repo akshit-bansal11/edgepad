@@ -51,6 +51,7 @@ internal enum DesktopSwitch
     Developer,
     KeepOnTop,
     MirrorCamera,
+    LaptopCamera,
 }
 
 /// <summary>The contract's limits, applied as a section is made, so that none can be written past them.</summary>
@@ -74,13 +75,31 @@ internal sealed record DesktopSnapshot(
     DesktopScreen Screen,
     DesktopCamera Camera,
     DesktopFiles Files,
-    IReadOnlyList<JsonElement> Macros,
+    DesktopMacroList Macros,
     IReadOnlyList<DesktopDevice> Devices,
     DesktopSecurity Security,
     DesktopPairing Pairing,
     DesktopSettings Settings)
 {
     public IReadOnlyList<DesktopDevice> Devices { get; } = DesktopLimit.Cap(Devices, 100);
+
+    public DesktopIntegrations Integrations { get; init; } = new(false, false, []);
+
+    /// <summary>What the app gets when the state cannot be read: nothing but the error.</summary>
+    public static DesktopSnapshot Unreadable(string version) => new(
+        new DesktopHealth(DesktopHealthStatus.Error, "error.engine"),
+        new DesktopStatusLine("", true, false),
+        null,
+        new DesktopAlerts(null, false, false, false, false, false, null),
+        new DesktopScreen(false, null, DesktopMediaStatus.Off),
+        new DesktopCamera(false, DesktopMediaStatus.Off, DesktopFacing.Back, DesktopQuality.Full, null, [], false),
+        new DesktopFiles([], [], false),
+        DesktopMacroList.Empty,
+        [],
+        new DesktopSecurity(1, false, false, false),
+        new DesktopPairing(false, false, [], null),
+        new DesktopSettings(
+            new Dictionary<string, bool>(), DesktopTheme.System, "system", false, version, "", false, false, false));
 }
 
 internal sealed record DesktopHealth(DesktopHealthStatus Status, string? Message);
@@ -178,4 +197,5 @@ internal sealed record DesktopSettings(
     string Version,
     string Hotkey,
     bool RemoteAccess,
-    bool LaptopNotifyAvailable);
+    bool LaptopNotifyAvailable,
+    bool HotkeyTaken);

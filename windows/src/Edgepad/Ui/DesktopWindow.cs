@@ -80,6 +80,9 @@ internal sealed class DesktopWindow : Form
         Settle(Resting);
     }
 
+    /// <summary>Closes the window as its owner would, which stops the picture in it. UI thread.</summary>
+    public static void CloseShown() => current?.Close();
+
     /// <summary>The window now open, made if there is none. <paramref name="activate"/> false leaves the keyboard where it is.</summary>
     public static DesktopWindow Open(bool activate)
     {

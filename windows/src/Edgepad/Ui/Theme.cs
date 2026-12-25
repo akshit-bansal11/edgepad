@@ -147,7 +147,7 @@ internal static partial class Theme
         LatoLoaded = loaded && BlackCollection.Families.Length > 0;
 
         // Lato has no glyphs for these scripts, so their language gets the Windows face that does.
-        var system = SystemFace(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName);
+        var system = SystemFace(Words.TwoLetterISOLanguageName);
         if (system is null && loaded)
         {
             Family = Collection.Families.First(family => family.Name == "Lato");
@@ -160,7 +160,10 @@ internal static partial class Theme
     }
 
     /// <summary>True when the UI language reads right to left (Arabic).</summary>
-    public static bool IsRtl => CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    public static bool IsRtl => Words.TextInfo.IsRightToLeft;
+
+    // The language of the words: the one chosen in the app, or Windows'.
+    private static CultureInfo Words => Strings.Culture ?? CultureInfo.CurrentUICulture;
 
     /// <summary>What a form sets as its RightToLeft: its labels and boxes then read and align from the right.</summary>
     public static RightToLeft Direction => IsRtl ? RightToLeft.Yes : RightToLeft.No;

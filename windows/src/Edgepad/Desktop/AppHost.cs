@@ -3,6 +3,7 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.Text.Json;
 using System.Text.Unicode;
+using Edgepad.Streaming;
 using Microsoft.Win32.SafeHandles;
 
 namespace Edgepad.DesktopApp;
@@ -27,6 +28,12 @@ internal sealed class AppHost(Func<ProcessStartInfo> start, Func<HelloMessage> h
     private readonly SafeFileHandle job = KillOnClose.Create();
     private Child? child;
 
+    // Under the gate. Whether the app may be started again is one question, asked only when one has ended.
+    private bool stopped;
+    private bool signedOut;
+    private long? signOutAsked;
+    private System.Threading.Timer? restartLater;
+
     public TimeSpan HandshakeTimeout { get; init; } = TimeSpan.FromSeconds(10);
 
     public TimeSpan WriteTimeout { get; init; } = TimeSpan.FromSeconds(10);
@@ -43,15 +50,36 @@ internal sealed class AppHost(Func<ProcessStartInfo> start, Func<HelloMessage> h
         }
     }
 
-    /// <summary>Set when the app's end is expected, so that it is not started again.</summary>
-    public bool Stopping { get; set; }
+    /// <summary>How long after Windows asked about signing out the answer may still be out.</summary>
+    public TimeSpan SignOutWait { get; init; } = TimeSpan.FromSeconds(10);
+
+    /// <summary>
+    /// Windows asks about signing out, which may yet be cancelled: an app that ends now is started again only after
+    /// <see cref="SignOutWait"/>, when this is still running.
+    /// </summary>
+    public void SignOutAsked()
+    {
+        lock (gate)
+        {
+            signOutAsked = Environment.TickCount64;
+        }
+    }
+
+    /// <summary>The sign-out really happens: no app is started any more.</summary>
+    public void SignedOut()
+    {
+        lock (gate)
+        {
+            signedOut = true;
+        }
+    }
 
     /// <summary>Starts the app if it is down, with a full restart budget again.</summary>
     public void Start()
     {
         lock (gate)
         {
-            Stopping = false;
+            stopped = false;
             budget.Reset();
             if (child is null)
             {
@@ -66,7 +94,8 @@ internal sealed class AppHost(Func<ProcessStartInfo> start, Func<HelloMessage> h
         Child? ending;
         lock (gate)
         {
-            Stopping = true;
+            stopped = true;
+            restartLater?.Dispose();
             ending = child;
             child = null;
         }
@@ -116,6 +145,41 @@ internal sealed class AppHost(Func<ProcessStartInfo> start, Func<HelloMessage> h
     {
         Stop();
         job.Dispose();
+    }
+
+    /// <summary>
+    /// One framed unit of video for the app, from any thread; dropped while the app is behind or away. True: a key frame
+    /// is to be asked for. It goes out only when no message waits.
+    /// </summary>
+    public bool SendVideo(int stream, bool key, byte[] frame)
+    {
+        Child? to;
+        lock (gate)
+        {
+            to = child;
+        }
+
+        if (to is not { Ready: true })
+        {
+            return false;
+        }
+
+        if (to.Units.Offer(stream, key, frame, out var ask))
+        {
+            // Wakes the writer.
+            to.Queue([]);
+        }
+
+        return ask;
+    }
+
+    /// <summary>The app's decoder asked for a key frame.</summary>
+    public void WantKey(int stream)
+    {
+        lock (gate)
+        {
+            child?.Units.Want(stream);
+        }
     }
 
     /// <summary>A child gets no console, pipes for both directions, and when elevated no say from the user's environment.</summary>
@@ -186,13 +250,31 @@ internal sealed class AppHost(Func<ProcessStartInfo> start, Func<HelloMessage> h
             }
 
             child = null;
-            if (Stopping)
+
+            // Always, for Stop has let go of the child it ends. Posted before the next start, so the clean-up runs before
+            // that one's Ready.
+            Post(events.Died);
+            if (signOutAsked is { } asked && Environment.TickCount64 - asked < SignOutWait.TotalMilliseconds)
+            {
+                restartLater?.Dispose();
+                restartLater = new System.Threading.Timer(_ => Restart(), null, SignOutWait, Timeout.InfiniteTimeSpan);
+            }
+            else
+            {
+                Restart();
+            }
+        }
+    }
+
+    private void Restart()
+    {
+        lock (gate)
+        {
+            if (stopped || signedOut || child is not null)
             {
                 return;
             }
 
-            // Posted before the next start, so the clean-up runs before that one's Ready.
-            Post(events.Died);
             if (budget.TryTake(DateTimeOffset.UtcNow))
             {
                 Launch();
@@ -213,10 +295,15 @@ internal sealed class AppHost(Func<ProcessStartInfo> start, Func<HelloMessage> h
             var input = to.Process.StandardInput.BaseStream;
             foreach (var payload in to.Outgoing.GetConsumingEnumerable())
             {
-                to.WritingSince = Environment.TickCount64;
-                DesktopWire.Write(input, DesktopWire.Json, payload);
-                input.Flush();
-                to.WritingSince = 0;
+                if (payload.Length > 0)
+                {
+                    Put(to, input, DesktopWire.Json, payload);
+                }
+
+                while (to.Outgoing.Count == 0 && to.Units.Take() is { } unit)
+                {
+                    Put(to, input, DesktopWire.Video, unit);
+                }
             }
 
             // The end of its input tells the app to leave.
@@ -226,6 +313,14 @@ internal sealed class AppHost(Func<ProcessStartInfo> start, Func<HelloMessage> h
         {
             to.Kill();
         }
+    }
+
+    private static void Put(Child to, Stream input, byte kind, byte[] payload)
+    {
+        to.WritingSince = Environment.TickCount64;
+        DesktopWire.Write(input, kind, payload);
+        input.Flush();
+        to.WritingSince = 0;
     }
 
     private void Read(Child from)
@@ -326,6 +421,8 @@ internal sealed class AppHost(Func<ProcessStartInfo> start, Func<HelloMessage> h
         public Process Process => process;
 
         public BlockingCollection<byte[]> Outgoing { get; } = new(QueueLimit);
+
+        public VideoQueue Units { get; } = new();
 
         /// <summary>Its hello was accepted.</summary>
         public bool Greeted

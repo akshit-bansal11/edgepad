@@ -97,7 +97,7 @@ public sealed class DesktopTests
             1, "a", 1, 1, DesktopDirection.Send, false, 1, 1, 100 + over, 0, false, false, false,
             [.. Enumerable.Repeat(new DesktopFailedFile("a", "busy"), 100 + over)]);
         var snapshot = new DesktopSnapshot(
-            state.State.Health, state.State.Status, null, state.State.Alerts, state.State.Screen, state.State.Camera, files, [],
+            state.State.Health, state.State.Status, null, state.State.Alerts, state.State.Screen, state.State.Camera, files, DesktopMacroList.Empty,
             [.. Enumerable.Repeat(state.State.Devices[0], 100 + over)], state.State.Security, state.State.Pairing, state.State.Settings);
 
         Assert.Single(files.Transfers);

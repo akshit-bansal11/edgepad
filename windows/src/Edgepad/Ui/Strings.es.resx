@@ -1077,4 +1077,40 @@ Se olvidaron los teléfonos de confianza, pero no se pudo restablecer el PIN: no
   <data name="Xfer_ReadSending" xml:space="preserve">
     <value>Enviando {0} a {1}</value>
   </data>
+  <data name="Tray_Open" xml:space="preserve">
+    <value>Abrir Edgepad</value>
+  </data>
+  <data name="Tray_ShowScreen" xml:space="preserve">
+    <value>Mostrar la pantalla del teléfono</value>
+  </data>
+  <data name="Tray_UseCamera" xml:space="preserve">
+    <value>Usar la cámara del teléfono</value>
+  </data>
+  <data name="Tray_StopCamera" xml:space="preserve">
+    <value>Detener la cámara del teléfono</value>
+  </data>
+  <data name="App_GaveUp" xml:space="preserve">
+    <value>No se pudo iniciar la ventana de Edgepad. Tus teléfonos siguen funcionando. ¿Salir de Edgepad?</value>
+  </data>
+  <data name="App_KeepRunning" xml:space="preserve">
+    <value>Seguir en marcha</value>
+  </data>
+  <data name="App_Quit" xml:space="preserve">
+    <value>Salir de Edgepad</value>
+  </data>
+  <data name="App_WebViewMissing" xml:space="preserve">
+    <value>La ventana de Edgepad necesita Microsoft Edge WebView2, que este portátil no tiene. ¿Descargarlo?</value>
+  </data>
+  <data name="App_Download" xml:space="preserve">
+    <value>Descargar</value>
+  </data>
+  <data name="Viewing_Camera" xml:space="preserve">
+    <value>{0} está usando la cámara de este portátil</value>
+  </data>
+  <data name="Camera_Allow" xml:space="preserve">
+    <value>Permitir que los teléfonos usen la cámara de este portátil</value>
+  </data>
+  <data name="Viewing_StopName" xml:space="preserve">
+    <value>Detener {0}</value>
+  </data>
 </root>

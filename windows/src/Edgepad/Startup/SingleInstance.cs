@@ -18,7 +18,8 @@ internal enum LaunchChoice
 /// <summary>The command line, read strictly: only the options below count, and anything else is ignored.</summary>
 /// <param name="RestartSid">The user SID after <c>--restart</c>, or null when the option is absent or has no value.</param>
 /// <param name="Send">The arguments after <c>--send</c>, or null when there are none (so a launch without it still compares equal).</param>
-internal readonly record struct LaunchArgs(string? RestartSid, IReadOnlyList<string>? Send = null)
+/// <param name="Background">Whether <c>--background</c> asked for the tray alone, as the Run key does.</param>
+internal readonly record struct LaunchArgs(string? RestartSid, IReadOnlyList<string>? Send = null, bool Background = false)
 {
     /// <summary>Every argument after <c>--send</c> up to the next option (one from each of the context menu item's processes), empty when none.</summary>
     public IReadOnlyList<string> SendPaths => Send ?? [];
@@ -35,6 +36,9 @@ internal static class SingleInstance
 
     /// <summary>The option the context menu item passes, with the chosen file after it.</summary>
     public const string SendOption = "--send";
+
+    /// <summary>Start without opening the window.</summary>
+    public const string BackgroundOption = "--background";
 
     /// <summary>
     /// The lock is not enough to decide on: a second launch of the version already running used to quit it, which
@@ -55,12 +59,16 @@ internal static class SingleInstance
     {
         string? sid = null;
         var send = new List<string>();
+        var background = false;
         for (var i = 0; i < args.Length; i++)
         {
             switch (args[i])
             {
                 case "--restart" when i + 1 < args.Length && args[i + 1].Length > 0 && !args[i + 1].StartsWith("--", StringComparison.Ordinal):
                     sid = args[++i];
+                    break;
+                case BackgroundOption:
+                    background = true;
                     break;
                 case SendOption:
                     while (i + 1 < args.Length && args[i + 1].Length > 0 && !args[i + 1].StartsWith("--", StringComparison.Ordinal))
@@ -72,7 +80,7 @@ internal static class SingleInstance
             }
         }
 
-        return new LaunchArgs(sid, send.Count > 0 ? send : null);
+        return new LaunchArgs(sid, send.Count > 0 ? send : null, background);
     }
 
     public static string RestartArguments(string sid) => $"--restart {sid}";

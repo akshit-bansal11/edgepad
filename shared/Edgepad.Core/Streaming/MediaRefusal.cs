@@ -9,6 +9,22 @@ namespace Edgepad.Streaming;
 /// </summary>
 internal static class MediaRefusal
 {
+    /// <summary>As <see cref="Answer"/>, to a source: nothing is asked of it first, it is told and the socket closed.</summary>
+    public static void Tell(FrameStream frames, MediaCode code, TimeSpan patience, Action close)
+    {
+        using var deadline = new Timer(_ => close(), null, patience, Timeout.InfiniteTimeSpan);
+        try
+        {
+            frames.SendRaw(MediaWire.Encode(MediaType.State, [(byte)code]));
+        }
+        catch (Exception e) when (e is IOException or ObjectDisposedException or OperationCanceledException)
+        {
+            // It closed before it could be told.
+        }
+
+        close();
+    }
+
     public static void Answer(FrameStream frames, MediaCode code, TimeSpan patience, Action close)
     {
         using var deadline = new Timer(_ => close(), null, patience, Timeout.InfiniteTimeSpan);

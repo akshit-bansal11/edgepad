@@ -15,7 +15,7 @@ export async function connect(onUpdate, onPicture) {
       state: sample.state, page: '', rtl: false, strings: {}, videos: [], captures: sample.state.camera.captures,
       send: sample.send, remember: () => {}, start: sample.start,
       webcam: sample.webcam,
-      host: { taken: done, savePhoto: done, recordStart: done, recordWrite: done, recordEnd: done, show: done, fullScreen: done, webcamSetup: sample.webcamSetup },
+      host: { taken: done, savePhoto: done, recordStart: done, recordWrite: done, recordEnd: done, show: done, fullScreen: done, webcamSetup: sample.webcamSetup, unsaved: done },
     };
   }
   const { invoke, Channel } = tauri.core;
@@ -37,6 +37,7 @@ export async function connect(onUpdate, onPicture) {
       recordEnd: () => invoke('record_end'),
       show: (id) => invoke('show_capture', { id }),
       fullScreen: (on) => invoke('full_screen', { on }),
+      unsaved: (dirty) => invoke('set_unsaved', { unsaved: dirty }),
       webcamSetup: (remove) => invoke('webcam_setup', { remove }),
     },
   };

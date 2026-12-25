@@ -2,6 +2,7 @@ using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
 using System.Globalization;
 using System.Runtime.InteropServices;
+using Microsoft.Win32;
 
 namespace Edgepad.Macros;
 
@@ -88,9 +89,9 @@ internal static partial class MacroIcons
     /// because it is the whole decision: the Win32 calls it chooses between cannot be exercised on a build
     /// machine that has no real program icons on it, but which one gets called can.
     /// </summary>
-    internal static Source SourceFor(string? path)
+    internal static Source SourceFor(string? name, Func<string, bool>? exists = null)
     {
-        if (string.IsNullOrEmpty(path) || !File.Exists(path))
+        if (Readable(name, exists) is not { } path)
         {
             // Folders and URLs land here too. Both could be given an icon — the shell has one for a folder,
             // and a URL's site has a favicon — and neither is worth a web request or a shell interop layer
@@ -107,11 +108,31 @@ internal static partial class MacroIcons
         return Pictures.Contains(extension, StringComparer.OrdinalIgnoreCase) ? Source.Picture : Source.Associated;
     }
 
-    /// <summary>The path if it is a file this can read something from, else null.</summary>
-    private static string? Readable(string? path) => SourceFor(path) == Source.None ? null : path;
+    /// <summary>
+    /// The file to read a picture from, or null. Every picture is found through here, so this is where a file on another
+    /// machine is left alone: looking at it would sign in there. Such a macro keeps its path and still runs when pressed;
+    /// its button is the plain one.
+    /// </summary>
+    private static string? Readable(string? path, Func<string, bool>? exists = null) =>
+        string.IsNullOrEmpty(path) ? null : LocalPath.Find(path, exists ?? File.Exists, SearchFolders(), AppPath);
+
+    private static string[] SearchFolders() =>
+    [
+        Environment.CurrentDirectory,
+        Environment.SystemDirectory,
+        Environment.GetFolderPath(Environment.SpecialFolder.Windows),
+        .. (Environment.GetEnvironmentVariable("PATH") ?? string.Empty).Split(';', StringSplitOptions.RemoveEmptyEntries),
+    ];
+
+    private static string? AppPath(string name)
+    {
+        var key = @"SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\" + name;
+        using var found = Registry.CurrentUser.OpenSubKey(key) ?? Registry.LocalMachine.OpenSubKey(key);
+        return found?.GetValue(null) as string;
+    }
 
     /// <summary>The PNG for the file at <paramref name="path"/>, or null when it has no readable picture. Not cached; the caller does that.</summary>
-    internal static byte[]? PngForPath(string path, int size) => SourceFor(path) == Source.None ? null : Render(path, size);
+    internal static byte[]? PngForPath(string path, int size) => Readable(path) is { } found ? Render(found, size) : null;
 
     private static byte[]? Render(string path, int size)
     {

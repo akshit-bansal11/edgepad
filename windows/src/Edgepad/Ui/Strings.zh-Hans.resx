@@ -1077,4 +1077,40 @@ Wi-Fi 和 USB 配对未能忘记：它们的文件无法删除或清空。Edgepa
   <data name="Xfer_ReadSending" xml:space="preserve">
     <value>正在向 {1} 发送 {0}</value>
   </data>
+  <data name="Tray_Open" xml:space="preserve">
+    <value>打开 Edgepad</value>
+  </data>
+  <data name="Tray_ShowScreen" xml:space="preserve">
+    <value>显示手机屏幕</value>
+  </data>
+  <data name="Tray_UseCamera" xml:space="preserve">
+    <value>使用手机摄像头</value>
+  </data>
+  <data name="Tray_StopCamera" xml:space="preserve">
+    <value>停止手机摄像头</value>
+  </data>
+  <data name="App_GaveUp" xml:space="preserve">
+    <value>Edgepad 的窗口无法启动。手机仍可正常使用。要退出 Edgepad 吗？</value>
+  </data>
+  <data name="App_KeepRunning" xml:space="preserve">
+    <value>继续运行</value>
+  </data>
+  <data name="App_Quit" xml:space="preserve">
+    <value>退出 Edgepad</value>
+  </data>
+  <data name="App_WebViewMissing" xml:space="preserve">
+    <value>Edgepad 的窗口需要 Microsoft Edge WebView2，而这台笔记本电脑未安装。要下载吗？</value>
+  </data>
+  <data name="App_Download" xml:space="preserve">
+    <value>下载</value>
+  </data>
+  <data name="Viewing_Camera" xml:space="preserve">
+    <value>{0} 正在使用此笔记本电脑的摄像头</value>
+  </data>
+  <data name="Camera_Allow" xml:space="preserve">
+    <value>允许手机使用此笔记本电脑的摄像头</value>
+  </data>
+  <data name="Viewing_StopName" xml:space="preserve">
+    <value>停止 {0}</value>
+  </data>
 </root>

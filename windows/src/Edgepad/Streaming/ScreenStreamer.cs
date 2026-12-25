@@ -114,6 +114,8 @@ internal sealed partial class ScreenStreamer(
 
             if (shown.Task.Wait(BarWaitMs, ended))
             {
+                // Named only once the card is up, and until this thread is done: the end cannot overtake the beginning.
+                using var live = LiveViews.Shared.Begin(phone, stoppedByOwner);
                 Stream(bar!);
             }
             else

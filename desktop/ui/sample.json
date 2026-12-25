@@ -36,11 +36,32 @@
     ],
     "dragging": false
   },
-  "macros": [
-    { "id": 1, "name": "Open the daily notes", "folder": "Work", "steps": ["Win+R", "notepad", "Enter"] },
-    { "id": 2, "name": "Mute and lock", "folder": "Work", "steps": ["VolumeMute", "Win+L"] },
-    { "id": 3, "name": "Screenshot to clipboard", "folder": "Everyday", "steps": ["Win+Shift+S"] }
-  ],
+  "macros": {
+    "revision": 1,
+    "max": 1000,
+    "folders": [
+      { "name": "Work", "scene": true, "closeOthers": false },
+      { "name": "Everyday", "scene": false, "closeOthers": false }
+    ],
+    "items": [
+      { "name": "Daily notes", "kind": "open", "target": "C:\\Windows\\notepad.exe", "arguments": null, "icon": null, "folder": "Work" },
+      { "name": "Lock", "kind": "command", "target": "rundll32.exe user32.dll,LockWorkStation", "arguments": null, "icon": null, "folder": "Work" },
+      { "name": "Screenshot", "kind": "shortcut", "target": "Win+Shift+S", "arguments": null, "icon": null, "folder": "Everyday" },
+      { "name": "<b>Signature</b>", "kind": "text", "target": "<img src=x onerror=alert(1)> \"Kind regards\"", "arguments": null, "icon": null, "folder": null }
+    ],
+    "picked": null,
+    "preview": null
+  },
+  "integrations": {
+    "stats": false,
+    "developer": false,
+    "agents": [
+      { "id": "claude", "name": "Claude Code", "state": "notConnected", "connected": false, "busy": false, "restart": false, "commands": [], "steps": "1. Install Claude Code on this computer if you have not.\n2. Choose Connect.", "lastHeard": null },
+      { "id": "codex", "name": "Codex", "state": "awaitingTrust", "connected": true, "busy": false, "restart": false, "commands": [], "steps": "1. Install Codex.\n2. Choose Connect.", "lastHeard": null },
+      { "id": "gemini", "name": "Gemini CLI", "state": "manualSteps", "connected": false, "busy": false, "restart": false, "commands": ["gemini hooks install edgepad"], "steps": "Choose Connect.", "lastHeard": null },
+      { "id": "opencode", "name": "OpenCode", "state": "connected", "connected": true, "busy": false, "restart": true, "commands": [], "steps": "Choose Connect.", "lastHeard": 1766660000 }
+    ]
+  },
   "devices": [
     { "id": "AA:BB:CC:DD:EE:01", "name": "Pixel 8", "way": "Wi-Fi", "ago": null, "connected": true },
     { "id": "AA:BB:CC:DD:EE:02", "name": "Galaxy Tab S9", "way": "Bluetooth", "ago": 260000, "connected": false }

@@ -1077,4 +1077,40 @@ Les téléphones approuvés ont été oubliés, mais le code PIN n’a pas pu ê
   <data name="Xfer_ReadSending" xml:space="preserve">
     <value>Envoi de {0} vers {1}</value>
   </data>
+  <data name="Tray_Open" xml:space="preserve">
+    <value>Ouvrir Edgepad</value>
+  </data>
+  <data name="Tray_ShowScreen" xml:space="preserve">
+    <value>Afficher l'écran du téléphone</value>
+  </data>
+  <data name="Tray_UseCamera" xml:space="preserve">
+    <value>Utiliser la caméra du téléphone</value>
+  </data>
+  <data name="Tray_StopCamera" xml:space="preserve">
+    <value>Arrêter la caméra du téléphone</value>
+  </data>
+  <data name="App_GaveUp" xml:space="preserve">
+    <value>La fenêtre d'Edgepad n'a pas pu démarrer. Vos téléphones fonctionnent toujours. Quitter Edgepad ?</value>
+  </data>
+  <data name="App_KeepRunning" xml:space="preserve">
+    <value>Laisser en marche</value>
+  </data>
+  <data name="App_Quit" xml:space="preserve">
+    <value>Quitter Edgepad</value>
+  </data>
+  <data name="App_WebViewMissing" xml:space="preserve">
+    <value>La fenêtre d'Edgepad nécessite Microsoft Edge WebView2, absent de cet ordinateur portable. Le télécharger ?</value>
+  </data>
+  <data name="App_Download" xml:space="preserve">
+    <value>Télécharger</value>
+  </data>
+  <data name="Viewing_Camera" xml:space="preserve">
+    <value>{0} utilise la caméra de cet ordinateur</value>
+  </data>
+  <data name="Camera_Allow" xml:space="preserve">
+    <value>Autoriser les téléphones à utiliser la caméra de cet ordinateur</value>
+  </data>
+  <data name="Viewing_StopName" xml:space="preserve">
+    <value>Arrêter {0}</value>
+  </data>
 </root>

@@ -27,6 +27,14 @@ internal sealed class ShareCooldown
         }
     }
 
+    public void Lift(string phone)
+    {
+        lock (gate)
+        {
+            until.Remove(phone);
+        }
+    }
+
     public void Lift()
     {
         lock (gate)

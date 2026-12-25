@@ -59,10 +59,11 @@ fn every_key_used_exists_and_none_is_left_over() {
     assert!(unused.is_empty(), "never used: {unused:?}");
 }
 
-const COMMANDS: [&str; 11] = [
+const COMMANDS: [&str; 12] = [
     "connect",
     "dispatch",
     "remember_page",
+    "set_unsaved",
     "video_taken",
     "full_screen",
     "save_photo",

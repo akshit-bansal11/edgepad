@@ -4,7 +4,7 @@ using Edgepad.Ui;
 
 namespace Edgepad;
 
-/// <summary>The first run's questions and the Start with Windows row.</summary>
+/// <summary>The first run's questions and the Start with Windows switch.</summary>
 internal sealed partial class TrayContext
 {
     private void SaveStartWithWindows(bool on)
@@ -14,15 +14,13 @@ internal sealed partial class TrayContext
             return;
         }
 
-        // The tick must not claim what the registry refused: policy can block the Run key, and the owner would find
-        // out at the next sign-in, when Edgepad is not there.
-        startWithWindows.Checked = !on;
+        // Policy can block the Run key, and the owner would find out at the next sign-in, when Edgepad is not there.
         Balloon(Strings.Balloon_StartWithWindowsNotSaved, ToolTipIcon.Warning);
     }
 
     /// <summary>
     /// The first launch's one screen, with Not now the default so a stray Enter opens nothing. Nothing listens until it is
-    /// answered, and closing it is not an answer. Not now is saved, so it is never asked again; the switch in the menu
+    /// answered, and closing it is not an answer. Not now is saved, so it is never asked again; the switch in the app
     /// is the way back. It carries the clipboard question too, a separate choice: nothing is shared until it is ticked.
     /// </summary>
     private void AskFirstRun()

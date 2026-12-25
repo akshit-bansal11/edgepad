@@ -87,21 +87,14 @@ internal sealed partial class TrayContext
         offered = version;
         var canInstall = decision != UpdateDecision.NoKey;
         var text = version.ToString();
-        update.Text = Strings.Menu_UpdateVersion.Fill(text);
-        update.Available = true;
-        update.DropDown = updateMenu;
 
-        // With no update key the first row opens the release page (InstallUpdateAsync does that for a NoKey decision).
-        installRow.Text = canInstall ? Strings.Menu_UpdateInstall.Fill(text) : Strings.Menu_UpdateOpenPage;
-        installRow.Available = true;
-        laterRow.Available = true;
-        skipRow.Available = true;
-        if (!updateReady)
+        // With no update key the Install row opens the release page (InstallUpdateAsync does that for a NoKey decision).
+        if (!installing)
         {
-            updateReady = true;
-            ApplyTrayIcon();
+            updateLabel = canInstall ? Strings.Menu_UpdateInstall.Fill(text) : Strings.Menu_UpdateOpenPage;
         }
 
+        updateReady = true;
         if (manual || !updateChoice.WasNotified(version))
         {
             updateChoice.MarkNotified(version);
@@ -113,18 +106,23 @@ internal sealed partial class TrayContext
         }
     }
 
-    private void HideUpdateRows()
+    private void LaterUpdate()
     {
-        update.Available = false;
-        installRow.Available = false;
-        laterRow.Available = false;
-        skipRow.Available = false;
-        if (updateReady)
-        {
-            updateReady = false;
-            ApplyTrayIcon();
-        }
+        updateChoice.Later(DateTimeOffset.UtcNow);
+        HideUpdateRows();
     }
+
+    private void SkipUpdate()
+    {
+        if (offered is { } version)
+        {
+            updateChoice.Skip(version);
+        }
+
+        HideUpdateRows();
+    }
+
+    private void HideUpdateRows() => updateReady = false;
 
     /// <summary>The Install row: confirm a major step, then verify, download and start the new copy. Any failure installs nothing and offers the release page.</summary>
     private async Task InstallUpdateAsync()
@@ -147,7 +145,7 @@ internal sealed partial class TrayContext
             }
 
             if (decision == UpdateDecision.InstallNeedsMajorConfirm
-                && !Ask.Confirm(null, Strings.Update_MajorWarning, "Edgepad", MessageBoxIcon.Question, Strings.Update_Install, Strings.Update_NotNow))
+                && !Ask.Confirm(dialogOwner, Strings.Update_MajorWarning, "Edgepad", MessageBoxIcon.Question, Strings.Update_Install, Strings.Update_NotNow))
             {
                 return;
             }
@@ -207,16 +205,18 @@ internal sealed partial class TrayContext
     /// </summary>
     private bool ConfirmQuit() =>
         !installing
-        || Ask.Confirm(null, Strings.Update_QuitWhileDownloading, "Edgepad", MessageBoxIcon.Question, Strings.Update_QuitAnyway, Strings.Update_KeepDownloading);
+        || Ask.Confirm(dialogOwner, Strings.Update_QuitWhileDownloading, "Edgepad", MessageBoxIcon.Question, Strings.Update_QuitAnyway, Strings.Update_KeepDownloading);
 
     /// <summary>
     /// Exits now. With an install running, stops it instead: its cleanup removes the partial download and then ends the app.
     /// </summary>
     private void QuitWhenIdle()
     {
+        // As Cancel would: nothing left on screen may hold the loop, and the exit waits for them to go.
+        Dialogs.CloseAll();
         if (!installing)
         {
-            ExitThread();
+            PostToUi(ExitThread);
             return;
         }
 
@@ -239,32 +239,28 @@ internal sealed partial class TrayContext
             () => Open(UpdateCheck.LatestUrl, Strings.What_ReleasePage));
 
     /// <summary>
-    /// While an install runs the update row names the phase (checking the signed list, then the download with its percent or,
-    /// when the size is unknown, its megabytes) and the rows under it are off; after, they come back. UI thread.
+    /// While an install runs the app's Install row names the phase (checking the signed list, then the download with its
+    /// percent or, when the size is unknown, its megabytes); after, it offers the install again. UI thread.
     /// </summary>
     private void SetInstallProgress(Version version, int percent, bool busy)
     {
         var text = version.ToString();
         if (!busy)
         {
-            update.Text = Strings.Menu_UpdateVersion.Fill(text);
+            updateLabel = UpdateKey.IsSet ? Strings.Menu_UpdateInstall.Fill(text) : Strings.Menu_UpdateOpenPage;
         }
         else if (percent == UpdateDownload.Checking)
         {
-            update.Text = Strings.Menu_UpdateChecking.Fill(text);
+            updateLabel = Strings.Menu_UpdateChecking.Fill(text);
         }
         else if (UpdateDownload.IsMegabytes(percent))
         {
-            update.Text = Strings.Menu_UpdateDownloadingMb.Fill(text, UpdateDownload.MegabytesOf(percent));
+            updateLabel = Strings.Menu_UpdateDownloadingMb.Fill(text, UpdateDownload.MegabytesOf(percent));
         }
         else
         {
-            update.Text = Strings.Menu_UpdateDownloading.Fill(text, percent);
+            updateLabel = Strings.Menu_UpdateDownloading.Fill(text, percent);
         }
-
-        installRow.Enabled = !busy;
-        laterRow.Enabled = !busy;
-        skipRow.Enabled = !busy;
     }
 
     /// <summary>

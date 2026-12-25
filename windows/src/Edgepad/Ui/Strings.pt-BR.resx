@@ -1077,4 +1077,40 @@ Os celulares confiáveis foram esquecidos, mas não foi possível redefinir o PI
   <data name="Xfer_ReadSending" xml:space="preserve">
     <value>Enviando {0} para {1}</value>
   </data>
+  <data name="Tray_Open" xml:space="preserve">
+    <value>Abrir o Edgepad</value>
+  </data>
+  <data name="Tray_ShowScreen" xml:space="preserve">
+    <value>Mostrar a tela do celular</value>
+  </data>
+  <data name="Tray_UseCamera" xml:space="preserve">
+    <value>Usar a câmera do celular</value>
+  </data>
+  <data name="Tray_StopCamera" xml:space="preserve">
+    <value>Parar a câmera do celular</value>
+  </data>
+  <data name="App_GaveUp" xml:space="preserve">
+    <value>Não foi possível iniciar a janela do Edgepad. Seus celulares continuam funcionando. Sair do Edgepad?</value>
+  </data>
+  <data name="App_KeepRunning" xml:space="preserve">
+    <value>Continuar em execução</value>
+  </data>
+  <data name="App_Quit" xml:space="preserve">
+    <value>Sair do Edgepad</value>
+  </data>
+  <data name="App_WebViewMissing" xml:space="preserve">
+    <value>A janela do Edgepad precisa do Microsoft Edge WebView2, que este notebook não tem. Baixar?</value>
+  </data>
+  <data name="App_Download" xml:space="preserve">
+    <value>Baixar</value>
+  </data>
+  <data name="Viewing_Camera" xml:space="preserve">
+    <value>{0} está usando a câmera deste notebook</value>
+  </data>
+  <data name="Camera_Allow" xml:space="preserve">
+    <value>Permitir que celulares usem a câmera deste notebook</value>
+  </data>
+  <data name="Viewing_StopName" xml:space="preserve">
+    <value>Parar {0}</value>
+  </data>
 </root>

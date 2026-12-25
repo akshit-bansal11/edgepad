@@ -59,6 +59,28 @@ public sealed class MacroIconsTests : IDisposable
         Assert.Equal(MacroIcons.Source.None, MacroIcons.SourceFor(string.Empty));
     }
 
+    [Theory]
+    [InlineData(@"\\server\share\a.exe")]
+    [InlineData("//server/share/a.exe")]
+    [InlineData(@"\/server\share\a.exe")]
+    [InlineData(@"/\server\share\a.exe")]
+    [InlineData(@"\??\UNC\server\share\a.exe")]
+    [InlineData(@"\\?\UNC\server\share\a.exe")]
+    public void AFileOnAnotherMachineIsNotEvenLookedFor(string path)
+    {
+        var looked = 0;
+
+        Assert.Equal(MacroIcons.Source.None, MacroIcons.SourceFor(path, _ => ++looked > 0));
+        Assert.Equal(0, looked);
+    }
+
+    [Fact]
+    public void ABareProgramNameHasItsIcon()
+    {
+        Assert.Equal(MacroIcons.Source.Resource, MacroIcons.SourceFor("notepad.exe"));
+        Assert.NotNull(MacroIcons.Png(new Macro("Notes", "notepad", null)));
+    }
+
     [Fact]
     public void AMacroWithNothingReadableHasNoPicture()
     {

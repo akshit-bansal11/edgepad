@@ -2,7 +2,7 @@ use std::sync::mpsc::Receiver;
 
 use serde::{Deserialize, Serialize};
 
-use crate::{Facing, Macro, Quality, Scenario, Snapshot, Switch, Theme, Update};
+use crate::{Facing, Macro, MacroFolder, Quality, Scenario, Snapshot, Switch, Theme, Update};
 
 /// The seam between the app and whatever talks to the phone: commands in, one stream of state out.
 pub trait Engine: Send + Sync {
@@ -114,11 +114,33 @@ pub enum Command {
     Record {
         on: bool,
     },
-    SaveMacro {
-        item: Macro,
+    // The pages Macros, Integrations and For developers.
+    SaveMacros {
+        revision: u32,
+        items: Vec<Macro>,
+        folders: Vec<MacroFolder>,
     },
-    DeleteMacro {
-        id: u32,
+    PickMacroTarget,
+    PickMacroIcon,
+    RecordShortcut {
+        current: String,
+    },
+    PreviewMacro {
+        target: String,
+        icon: Option<String>,
+    },
+    SetStats {
+        on: bool,
+    },
+    ConnectAgent {
+        id: String,
+    },
+    DisconnectAgent {
+        id: String,
+    },
+    RefreshAgents,
+    CopyAgentCommands {
+        id: String,
     },
     /// Never leaves the app.
     DragOver {
@@ -167,9 +189,13 @@ pub enum EngineError {
     NotHeld,
     #[error("it changed elsewhere")]
     Conflict,
+    #[error("Bluetooth carries no video")]
+    NeedsNetwork,
+    #[error("the phone app is too old")]
+    OldPhone,
 }
 
-const ERRORS: [(EngineError, &str, &str); 10] = [
+const ERRORS: [(EngineError, &str, &str); 12] = [
     (EngineError::NoPhone, "noPhone", "error.noPhone"),
     (EngineError::EmptyName, "emptyName", "error.emptyName"),
     (EngineError::NotFound, "notFound", "error.notFound"),
@@ -180,6 +206,12 @@ const ERRORS: [(EngineError, &str, &str); 10] = [
     (EngineError::NeedsPin, "needsPin", "error.needsPin"),
     (EngineError::NotHeld, "notHeld", "error.notHeld"),
     (EngineError::Conflict, "conflict", "error.conflict"),
+    (
+        EngineError::NeedsNetwork,
+        "needsNetwork",
+        "error.needsNetwork",
+    ),
+    (EngineError::OldPhone, "oldPhone", "error.oldPhone"),
 ];
 
 impl EngineError {

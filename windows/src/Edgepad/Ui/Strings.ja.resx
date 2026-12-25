@@ -1077,4 +1077,40 @@ Wi-FiとUSBのペアリングの登録を解除できませんでした。ファ
   <data name="Xfer_ReadSending" xml:space="preserve">
     <value>{1} へ {0} を送信中</value>
   </data>
+  <data name="Tray_Open" xml:space="preserve">
+    <value>Edgepad を開く</value>
+  </data>
+  <data name="Tray_ShowScreen" xml:space="preserve">
+    <value>スマホの画面を表示</value>
+  </data>
+  <data name="Tray_UseCamera" xml:space="preserve">
+    <value>スマホのカメラを使う</value>
+  </data>
+  <data name="Tray_StopCamera" xml:space="preserve">
+    <value>スマホのカメラを停止</value>
+  </data>
+  <data name="App_GaveUp" xml:space="preserve">
+    <value>Edgepad のウィンドウを起動できませんでした。スマホは引き続き使えます。Edgepad を終了しますか？</value>
+  </data>
+  <data name="App_KeepRunning" xml:space="preserve">
+    <value>実行し続ける</value>
+  </data>
+  <data name="App_Quit" xml:space="preserve">
+    <value>Edgepad を終了</value>
+  </data>
+  <data name="App_WebViewMissing" xml:space="preserve">
+    <value>Edgepad のウィンドウには Microsoft Edge WebView2 が必要ですが、このノートパソコンにはありません。ダウンロードしますか？</value>
+  </data>
+  <data name="App_Download" xml:space="preserve">
+    <value>ダウンロード</value>
+  </data>
+  <data name="Viewing_Camera" xml:space="preserve">
+    <value>{0} がこのノートPCのカメラを使用中です</value>
+  </data>
+  <data name="Camera_Allow" xml:space="preserve">
+    <value>スマートフォンにこのノートPCのカメラの使用を許可</value>
+  </data>
+  <data name="Viewing_StopName" xml:space="preserve">
+    <value>{0} を停止</value>
+  </data>
 </root>

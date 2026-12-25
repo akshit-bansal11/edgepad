@@ -1077,4 +1077,40 @@
   <data name="Xfer_ReadSending" xml:space="preserve">
     <value>{1} पर {0} भेजी जा रही है</value>
   </data>
+  <data name="Tray_Open" xml:space="preserve">
+    <value>Edgepad खोलें</value>
+  </data>
+  <data name="Tray_ShowScreen" xml:space="preserve">
+    <value>फ़ोन की स्क्रीन दिखाएँ</value>
+  </data>
+  <data name="Tray_UseCamera" xml:space="preserve">
+    <value>फ़ोन का कैमरा इस्तेमाल करें</value>
+  </data>
+  <data name="Tray_StopCamera" xml:space="preserve">
+    <value>फ़ोन का कैमरा बंद करें</value>
+  </data>
+  <data name="App_GaveUp" xml:space="preserve">
+    <value>Edgepad की विंडो शुरू नहीं हो सकी। आपके फ़ोन काम करते रहेंगे। Edgepad बंद करें?</value>
+  </data>
+  <data name="App_KeepRunning" xml:space="preserve">
+    <value>चालू रखें</value>
+  </data>
+  <data name="App_Quit" xml:space="preserve">
+    <value>Edgepad बंद करें</value>
+  </data>
+  <data name="App_WebViewMissing" xml:space="preserve">
+    <value>Edgepad की विंडो को Microsoft Edge WebView2 चाहिए, जो इस लैपटॉप में नहीं है। डाउनलोड करें?</value>
+  </data>
+  <data name="App_Download" xml:space="preserve">
+    <value>डाउनलोड करें</value>
+  </data>
+  <data name="Viewing_Camera" xml:space="preserve">
+    <value>{0} इस लैपटॉप का कैमरा इस्तेमाल कर रहा है</value>
+  </data>
+  <data name="Camera_Allow" xml:space="preserve">
+    <value>फ़ोन को इस लैपटॉप का कैमरा इस्तेमाल करने दें</value>
+  </data>
+  <data name="Viewing_StopName" xml:space="preserve">
+    <value>{0} को रोकें</value>
+  </data>
 </root>

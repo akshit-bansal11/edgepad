@@ -2,6 +2,7 @@ using System.Drawing.Drawing2D;
 using System.Globalization;
 using System.Reflection;
 using Edgepad.Dashboard;
+using Edgepad.DesktopApp;
 
 namespace Edgepad.Ui;
 
