@@ -1,0 +1,4 @@
+# Every DLL a program here imports is taken from System32 only (LOAD_LIBRARY_SEARCH_SYSTEM32), never
+# from the folder it was started from; setup runs as administrator. The C runtime is built in.
+[target.'cfg(windows)']
+rustflags = ["-C", "target-feature=+crt-static", "-C", "link-arg=/DEPENDENTLOADFLAG:0x800"]

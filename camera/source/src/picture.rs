@@ -27,7 +27,7 @@ pub struct Picture {
 
 impl Picture {
     pub fn new(width: u32, height: u32, data: Vec<u8>) -> Option<Self> {
-        (width >= 2 && height >= 2 && data.len() == nv12_len(width, height)).then(|| Self {
+        (width >= 2 && height >= 2 && data.len() == nv12_len(width, height)).then_some(Self {
             width: width as usize,
             height: height as usize,
             data,
@@ -121,7 +121,7 @@ pub fn idle(width: u32, height: u32) -> Picture {
         }
     }
     for (y, row) in chroma.chunks_exact_mut(w).enumerate() {
-        for (x, out) in row.chunks_exact_mut(2).enumerate() {
+        for (x, out) in row.as_chunks_mut::<2>().0.iter_mut().enumerate() {
             let [_, u, v] = at(x * 2, y * 2);
             out.copy_from_slice(&[u, v]);
         }
@@ -163,7 +163,7 @@ unsafe fn paint(picture: &Picture, format: Format, top: *mut u8, pitch: isize) {
                     if w == picture.width {
                         out.copy_from_slice(chroma);
                     } else {
-                        for (x, out) in out.chunks_exact_mut(2).enumerate() {
+                        for (x, out) in out.as_chunks_mut::<2>().0.iter_mut().enumerate() {
                             let from = source_x(x * 2) & !1;
                             out.copy_from_slice(&chroma[from..from + 2]);
                         }
@@ -171,7 +171,7 @@ unsafe fn paint(picture: &Picture, format: Format, top: *mut u8, pitch: isize) {
                 }
             }
             Pixels::Bgra => {
-                for (x, out) in row(y, w * 4).chunks_exact_mut(4).enumerate() {
+                for (x, out) in row(y, w * 4).as_chunks_mut::<4>().0.iter_mut().enumerate() {
                     let from = source_x(x);
                     let pair = from & !1;
                     out.copy_from_slice(&bgra(luma[from], chroma[pair], chroma[pair + 1]));

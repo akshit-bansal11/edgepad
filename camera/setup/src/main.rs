@@ -3,6 +3,7 @@
 
 use std::fs;
 use std::io::{self, Write};
+use std::os::windows::fs::MetadataExt;
 use std::path::{Path, PathBuf};
 
 use edgepad_camera_common::CLSID_TEXT;
@@ -10,6 +11,7 @@ use windows::Win32::Foundation::{ERROR_FILE_NOT_FOUND, ERROR_SUCCESS};
 use windows::Win32::Security::Cryptography::{BCRYPT_SHA256_ALG_HANDLE, BCryptHash};
 use windows::Win32::Storage::FileSystem::{MOVEFILE_DELAY_UNTIL_REBOOT, MoveFileExW};
 use windows::Win32::System::Com::CoTaskMemFree;
+use windows::Win32::System::LibraryLoader::{LOAD_LIBRARY_SEARCH_SYSTEM32, SetDefaultDllDirectories};
 use windows::Win32::System::Registry::*;
 use windows::Win32::UI::Shell::{
     FOLDERID_ProgramFiles, IsUserAnAdmin, KF_FLAG_DEFAULT, SHGetKnownFolderPath,
@@ -44,6 +46,19 @@ fn folder() -> Result<PathBuf, Box<dyn std::error::Error>> {
         let text = raw.to_string();
         CoTaskMemFree(Some(raw.0.cast()));
         Ok(Path::new(&text?).join("Edgepad"))
+    }
+}
+
+/// Setup writes and deletes as administrator, so it never does either through a link or junction.
+fn refuse_link(folder: &Path) -> Outcome {
+    const REPARSE_POINT: u32 = 0x400;
+    match fs::symlink_metadata(folder) {
+        Ok(found) if found.file_attributes() & REPARSE_POINT != 0 => {
+            Err(format!("{} is a link; not following it", folder.display()).into())
+        }
+        Ok(_) => Ok(()),
+        Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(()),
+        Err(e) => Err(e.into()),
     }
 }
 
@@ -110,7 +125,9 @@ fn install() -> Outcome {
     }
     let folder = folder()?;
     // Program Files gives administrators write and everyone, Local Service too, read.
+    refuse_link(&folder)?;
     fs::create_dir_all(&folder)?;
+    refuse_link(&folder)?;
     let file = folder.join(FILE);
     retire(&file)?;
     fs::File::create_new(&file)?.write_all(DLL)?;
@@ -132,6 +149,7 @@ fn remove() -> Outcome {
         gone.ok()?;
     }
     let folder = folder()?;
+    refuse_link(&folder)?;
     retire(&folder.join(FILE))?;
     // Only if empty: Edgepad may keep other things there.
     let _ = fs::remove_dir(folder);
@@ -152,6 +170,9 @@ fn run(order: &str) -> Outcome {
 }
 
 fn main() -> Outcome {
+    // First of all: a DLL loaded by name from here on comes from System32.
+    // SAFETY: takes a flag only.
+    unsafe { SetDefaultDllDirectories(LOAD_LIBRARY_SEARCH_SYSTEM32)? };
     let args: Vec<String> = std::env::args().skip(1).collect();
     match args.as_slice() {
         [order] if order == "install" || order == "remove" => run(order),
@@ -182,6 +203,19 @@ mod tests {
     fn the_class_text_is_the_class() {
         let id = edgepad_camera_common::CLSID;
         assert_eq!(format!("{{{id:?}}}").to_uppercase(), CLSID_TEXT);
+    }
+
+    #[test]
+    fn a_linked_folder_is_refused() {
+        let base = std::env::temp_dir().join(format!("edgepad-link-{}", std::process::id()));
+        let (real, link) = (base.join("real"), base.join("link"));
+        fs::create_dir_all(&real).unwrap();
+        std::os::windows::fs::symlink_dir(&real, &link).unwrap();
+        assert!(refuse_link(&link).is_err());
+        assert!(refuse_link(&real).is_ok());
+        assert!(refuse_link(&base.join("absent")).is_ok());
+        fs::remove_dir(&link).unwrap();
+        fs::remove_dir_all(&base).unwrap();
     }
 
     #[test]
