@@ -11,7 +11,7 @@ use tauri::{
     AppHandle, DragDropEvent, Manager, WebviewUrl, WebviewWindowBuilder, Window, WindowEvent, Wry,
 };
 
-use crate::App;
+use crate::{taskbar, App};
 
 const TRAY: &str = "edgepad";
 const DARK: &[u8] = include_bytes!("../../../windows/src/Edgepad/Assets/tray-dark.ico");
@@ -94,11 +94,6 @@ pub fn window_event(window: &Window, event: &WindowEvent) {
                 _ => {}
             }
         }
-        WindowEvent::ThemeChanged(_) => {
-            // The taskbar may have changed theme with it.
-            forget(&window.state::<Shown>().tray);
-            refresh(window.app_handle());
-        }
         _ => {}
     }
 }
@@ -121,6 +116,13 @@ pub fn create_tray(handle: &AppHandle) -> tauri::Result<()> {
         })
         .build(handle)?;
     refresh(handle);
+    let handle = handle.clone();
+    thread::spawn(move || {
+        taskbar::watch(|| {
+            forget(&handle.state::<Shown>().tray);
+            refresh(&handle);
+        });
+    });
     Ok(())
 }
 
@@ -230,34 +232,11 @@ fn entries(handle: &AppHandle, items: &[Item]) -> tauri::Result<Vec<Box<dyn IsMe
 
 /// The tile that matches the taskbar, with a dot while a phone views this laptop.
 fn icon(viewed: bool) -> tauri::Result<Image<'static>> {
-    let tile = Image::from_bytes(if taskbar_is_dark() { DARK } else { LIGHT })?;
+    let tile = Image::from_bytes(if taskbar::is_dark() { DARK } else { LIGHT })?;
     let (width, height) = (tile.width(), tile.height());
     let mut rgba = tile.rgba().to_vec();
     if viewed {
         mark_icon(&mut rgba, width);
     }
     Ok(Image::new_owned(rgba, width, height))
-}
-
-#[cfg(windows)]
-fn taskbar_is_dark() -> bool {
-    use std::os::windows::process::CommandExt;
-    const NO_WINDOW: u32 = 0x0800_0000;
-    // reg.exe instead of a registry crate: it runs only when the tray changes.
-    std::process::Command::new("reg")
-        .args([
-            "query",
-            r"HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize",
-            "/v",
-            "SystemUsesLightTheme",
-        ])
-        .creation_flags(NO_WINDOW)
-        .output()
-        .is_ok_and(|out| String::from_utf8_lossy(&out.stdout).contains("0x0"))
-}
-
-/// The menu bar and most Linux panels are dark or neutral.
-#[cfg(not(windows))]
-fn taskbar_is_dark() -> bool {
-    true
 }
