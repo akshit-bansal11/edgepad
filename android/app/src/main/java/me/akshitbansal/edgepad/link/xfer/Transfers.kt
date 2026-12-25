@@ -44,7 +44,8 @@ object Transfers {
     private val folderPlaces = HashMap<String, FolderPlaces>()
 
     /** The one batch running, in either direction, for the card. */
-    val progress = XferProgress(post = { work -> main.post(work) })
+    val progress =
+        XferProgress(post = { work -> main.post(work) }, later = { ms, work -> main.postDelayed(work, ms) })
 
     // A receiving batch: the laptop never says how many files come, so it ends a while after the last one.
     private val receiveLock = Any()

@@ -4,7 +4,7 @@ namespace Edgepad.Transfer;
 internal enum TransferPhase { Idle, Running, Finished }
 
 /// <summary>Why one file of a batch did not arrive. Pure: each platform maps it to its own words.</summary>
-internal enum TransferFailure { Refused, Damaged, WriteFailed, Busy, TimedOut, LinkLost, Unreadable, Cancelled, NotSent, Stopped }
+internal enum TransferFailure { Refused, Damaged, WriteFailed, Busy, TimedOut, LinkLost, Unreadable, Cancelled, NotSent, Stopped, NoPhone }
 
 /// <summary>Maps the protocol's per-file result codes to <see cref="TransferFailure"/>. Pure.</summary>
 internal static class TransferOutcome
@@ -172,6 +172,9 @@ internal sealed class TransferFeed(Func<long>? clock = null)
 {
     public const int ThrottleMs = 250;
 
+    /// <summary>With no byte moved for this long the speed is no longer true, and goes until bytes move again.</summary>
+    public const int StallMs = 3000;
+
     private readonly Lock gate = new();
     private readonly Func<long> now = clock ?? (() => Environment.TickCount64);
     private readonly SpeedMeter meter = new(clock);
@@ -195,6 +198,8 @@ internal sealed class TransferFeed(Func<long>? clock = null)
     private int floor;
     private bool counted;
     private long? raisedAt;
+    private long movedAt;
+    private bool watching;
 
     public event Action<TransferView>? Changed;
 
@@ -287,6 +292,7 @@ internal sealed class TransferFeed(Func<long>? clock = null)
         this.name = name;
         this.size = size;
         sent = 0;
+        movedAt = now();
         meter.Reset();
         meter.Add(0);
         return true;
@@ -298,9 +304,25 @@ internal sealed class TransferFeed(Func<long>? clock = null)
         TransferView? view = null;
         lock (gate)
         {
+            var at = now();
+            if (sent != this.sent)
+            {
+                // After a stall the meter starts over: the silence is no part of the speed.
+                if (at - movedAt >= StallMs)
+                {
+                    meter.Reset();
+                }
+
+                movedAt = at;
+                if (!watching)
+                {
+                    watching = true;
+                    Watch(StallMs);
+                }
+            }
+
             this.sent = sent;
             meter.Add(sent);
-            var at = now();
             if (raisedAt is not { } then || at - then >= ThrottleMs)
             {
                 raisedAt = at;
@@ -313,6 +335,54 @@ internal sealed class TransferFeed(Func<long>? clock = null)
             Changed?.Invoke(view);
         }
     }
+
+    /// <summary>
+    /// Takes the speed off a batch whose bytes stopped moving. Cards redraw only when told, so this runs on a timer of
+    /// its own while bytes move. It changes what is shown, never when a transfer is given up.
+    /// </summary>
+    internal void Stall()
+    {
+        TransferView? view = null;
+        lock (gate)
+        {
+            var idle = now() - movedAt;
+            if (phase == TransferPhase.Running && idle < StallMs)
+            {
+                Watch((int)(StallMs - idle));
+                return;
+            }
+
+            watching = false;
+            if (phase == TransferPhase.Running && meter.BytesPerSecond > 0)
+            {
+                meter.Reset();
+                view = Snapshot();
+            }
+        }
+
+        if (view is not null)
+        {
+            Changed?.Invoke(view);
+        }
+    }
+
+    private void Watch(int ms) => _ = Task.Delay(ms).ContinueWith(_ => Stall(), TaskScheduler.Default);
+
+    /// <summary>Try again was pressed with no phone to send to: the card says that, and keeps the button.</summary>
+    public void RetryRefused() => Change(() =>
+    {
+        if (phase != TransferPhase.Finished || !sending || failed.Count == 0)
+        {
+            return false;
+        }
+
+        for (var i = 0; i < failed.Count; i++)
+        {
+            failed[i] = failed[i] with { Why = TransferFailure.NoPhone };
+        }
+
+        return true;
+    });
 
     /// <summary>The file named ended: arrived when <paramref name="failure"/> is null.</summary>
     public void FileDone(string name, TransferFailure? failure) => Change(() =>
