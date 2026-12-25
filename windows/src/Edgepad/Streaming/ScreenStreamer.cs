@@ -97,7 +97,6 @@ internal sealed partial class ScreenStreamer(
                     notice = new ViewNotice(phone, stoppedByOwner);
                     bar = new ViewingBar(phone, stoppedByOwner, hidden: () => notice.Hide(HiddenViews.Shared));
                     bar.Show();
-                    HiddenViews.Shared.Began(notice);
                     shown.SetResult();
                 }
                 catch (Exception e)
@@ -117,6 +116,8 @@ internal sealed partial class ScreenStreamer(
 
             if (shown.Task.Wait(BarWaitMs, ended))
             {
+                // Named only once the card is up, and until this thread is done: the end cannot overtake the beginning.
+                using var live = LiveViews.Shared.Begin(phone, stoppedByOwner);
                 Stream(bar!);
             }
             else
@@ -151,7 +152,7 @@ internal sealed partial class ScreenStreamer(
 
             if (notice is not null)
             {
-                HiddenViews.Shared.Ended(notice);
+                HiddenViews.Shared.Remove(notice);
             }
 
             // Posted after the one that shows it, so the bar exists by the time this runs.

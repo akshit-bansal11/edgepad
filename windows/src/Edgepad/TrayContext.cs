@@ -182,9 +182,6 @@ internal sealed partial class TrayContext : ApplicationContext
     private string updateLabel = "";
     private bool wakeApplying;
 
-    // True while the app's security page holds the phones off. UI thread only.
-    private bool securing;
-
     protected override void Dispose(bool disposing)
     {
         // WinForms disposes when the message loop ends and Program.Main disposes again; the second pass must not run.

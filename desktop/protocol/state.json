@@ -73,7 +73,8 @@
       "version": "6.0.0",
       "hotkey": "Ctrl + Shift + V",
       "remoteAccess": false,
-      "laptopNotifyAvailable": true
+      "laptopNotifyAvailable": true,
+      "hotkeyTaken": false
     }
   }
 }

@@ -212,9 +212,11 @@ internal sealed partial class TrayContext
     /// </summary>
     private void QuitWhenIdle()
     {
+        // As Cancel would: nothing left on screen may hold the loop, and the exit waits for them to go.
+        Dialogs.CloseAll();
         if (!installing)
         {
-            ExitThread();
+            PostToUi(ExitThread);
             return;
         }
 

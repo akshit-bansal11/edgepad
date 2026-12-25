@@ -114,6 +114,10 @@ internal static partial class Program
         var culture = language == SystemLanguage ? windows : CultureInfo.GetCultureInfo(language);
         CultureInfo.DefaultThreadCurrentUICulture = culture;
         CultureInfo.CurrentUICulture = culture;
+
+        // Named outright: a culture set inside a posted callback is gone when it returns.
+        Strings.Culture = culture;
+        CoreStrings.Culture = culture;
         return true;
     }
 

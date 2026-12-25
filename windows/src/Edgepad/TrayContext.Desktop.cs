@@ -34,7 +34,17 @@ internal sealed partial class TrayContext
 
     private readonly RecentFiles recent = new();
     private readonly DesktopSections sections = new();
-    private readonly DesktopMark mark = new(HiddenViews.Shared);
+
+    // What the state takes from files and the registry: read again on a change, not on every tick.
+    private Cached<(DesktopStored Files, List<PhoneEntry> Phones)> stored = null!;
+    private Cached<bool> atLogin = null!;
+    private FileSystemWatcher? watcher;
+    private string? readFailure;
+
+    private DesktopSafety safety = null!;
+
+    // True from the first run's question being put off until it is answered: the app's window would cover it.
+    private bool askingFirstRun;
 
     // ponytail: the state is polled; per-store change events if idle CPU shows.
     private readonly System.Windows.Forms.Timer publishTimer = new() { Interval = 500 };
@@ -51,10 +61,6 @@ internal sealed partial class TrayContext
     // What a dialog opened by a command stands on, while that command runs.
     private IWin32Window? dialogOwner;
 
-    // A PIN chosen in the app and not yet saved. Never sent, never logged.
-    private string? stagedPin;
-    private bool closeSecurityPending;
-
     // The code to pair by, only between openPairing and closePairing. It carries the pairing secret.
     private IReadOnlyList<string> pairingRows = [];
     private long pairingDeadline;
@@ -67,24 +73,39 @@ internal sealed partial class TrayContext
     {
         desktopSettings = new IntegrationSettings(Path.Combine(pin.Folder, Program.DesktopSettingsFile));
         showPending = show;
+        stored = new(() => (DesktopStored.Read(pin, relay.AddressText, networkSettings), TrustedPhones()), () => Environment.TickCount64);
+
+        // The registry has no watcher here: looked at every ten seconds.
+        atLogin = new(() => RunAtLogin.IsEnabled, () => Environment.TickCount64, 10_000);
+        safety = new DesktopSafety(
+            () =>
+            {
+                host.HoldOff();
+                network.DropPending();
+            },
+            () => host.Resume(),
+            () => dispatch.SecurityDialogOpen,
+            LiveViews.Shared,
+            DesktopWindow.CloseShown,
+            ClosePairing,
+            () => Environment.TickCount64);
+        WatchFolder();
         dispatch = new DesktopDispatch(
             Run,
-            () => securing,
+            () => safety.Held,
             (id, error) => app.Send(new AnswerMessage(id, error is null, error)),
             action => ui.Post(_ => action(), null),
             () =>
             {
-                if (closeSecurityPending)
-                {
-                    CloseSecurity();
-                }
-
+                safety.DialogClosed();
+                Reread();
                 Publish();
             });
         app = new AppHost(StartInfo, Hello, ui, new AppHostEvents(
             (id, command) =>
             {
                 dispatch.Handle(id, command);
+                Reread();
                 Publish();
             },
             OnAppReady,
@@ -102,21 +123,64 @@ internal sealed partial class TrayContext
             batchPhase = view.Phase;
         };
         network.Qr.Spent += _ => PostToUi(ClosePairing);
-        HiddenViews.Shared.Changed += OnViews;
+        LiveViews.Shared.Changed += OnViews;
         SystemEvents.SessionEnding += OnSessionEnding;
         SystemEvents.SessionEnded += OnSignedOut;
-        publishTimer.Tick += (_, _) => Publish();
+        publishTimer.Tick += (_, _) =>
+        {
+            safety.Expire();
+            Publish();
+        };
         publishTimer.Start();
         new Thread(() => WaitForOpen(open)) { IsBackground = true, Name = "edgepad-open" }.Start();
-        ui.Post(_ => app.Start(), null);
+        if (!askingFirstRun)
+        {
+            ui.Post(_ => app.Start(), null);
+        }
+    }
+
+    private void Reread()
+    {
+        stored.Invalidate();
+        atLogin.Invalidate();
+    }
+
+    // Changes by another hand, or by a session's thread, to the files the state is read from.
+    private void WatchFolder()
+    {
+        void Changed(object sender, FileSystemEventArgs e)
+        {
+            // The log is written all the time and holds nothing of the state.
+            if (e.Name?.StartsWith(Path.GetFileName(Log.FilePath), StringComparison.OrdinalIgnoreCase) != true)
+            {
+                stored.Invalidate();
+            }
+        }
+
+        try
+        {
+            Directory.CreateDirectory(pin.Folder);
+            watcher = new FileSystemWatcher(pin.Folder) { NotifyFilter = NotifyFilters.FileName | NotifyFilters.LastWrite | NotifyFilters.Size };
+            watcher.Changed += Changed;
+            watcher.Created += Changed;
+            watcher.Deleted += Changed;
+            watcher.Renamed += (sender, e) => Changed(sender, e);
+            watcher.Error += (_, _) => stored.Invalidate();
+            watcher.EnableRaisingEvents = true;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException)
+        {
+            Log.Write($"The settings folder cannot be watched: {e.GetType().Name}");
+        }
     }
 
     private void StopDesktop()
     {
         SystemEvents.SessionEnding -= OnSessionEnding;
         SystemEvents.SessionEnded -= OnSignedOut;
-        HiddenViews.Shared.Changed -= OnViews;
+        LiveViews.Shared.Changed -= OnViews;
         publishTimer.Dispose();
+        watcher?.Dispose();
         appReady = false;
         app.Dispose();
         foreach (var file in appFiles)
@@ -217,10 +281,7 @@ internal sealed partial class TrayContext
     private void OnAppDied()
     {
         appReady = false;
-        mark.Died();
-        DesktopWindow.CloseShown();
-        AskCloseSecurity();
-        ClosePairing();
+        safety.AppDied();
     }
 
     private void OnAppGaveUp()
@@ -256,7 +317,11 @@ internal sealed partial class TrayContext
                 PostToUi(() =>
                 {
                     showPending = true;
-                    app.Start();
+                    if (!askingFirstRun)
+                    {
+                        app.Start();
+                    }
+
                     if (appReady)
                     {
                         showPending = false;
@@ -290,12 +355,19 @@ internal sealed partial class TrayContext
     {
         try
         {
-            return BuildSnapshot();
+            var snapshot = BuildSnapshot();
+            readFailure = null;
+            return snapshot;
         }
         catch (Exception e)
         {
-            // It runs from a timer: what it throws must not end the engine.
-            Log.Write($"The state for the app could not be read: {e.GetType().Name}");
+            // It runs from a timer: what it throws must not end the engine, nor fill the log.
+            if (readFailure != e.GetType().Name)
+            {
+                readFailure = e.GetType().Name;
+                Log.Write($"The state for the app could not be read: {readFailure}");
+            }
+
             return DesktopSnapshot.Unreadable(Program.Version);
         }
     }
@@ -309,7 +381,8 @@ internal sealed partial class TrayContext
 
         var status = shownNow ?? LaptopStatus.Waiting;
         var current = host.CurrentAddress;
-        var listening = networkSettings.Load().Enabled;
+        var (files, phones) = stored.Value;
+        var listening = files.Listening;
         var priv = Environment.IsPrivilegedProcess;
         var now = DateTimeOffset.UtcNow;
         var language = desktopSettings.Text("language");
@@ -329,12 +402,15 @@ internal sealed partial class TrayContext
             new DesktopAlerts(
                 listening ? networkTrouble : null,
                 listening && firewallRefused && !allowingNetwork,
-                trust.TrustedPhones.Count == 0,
+                phones.Count == 0,
                 !priv && inputBlocked,
                 !priv,
                 announcedDriver,
                 offered is { } version && updateReady ? new DesktopUpdate(version.ToString(), Mnemonic.Plain(updateLabel), installing) : null),
-            new DesktopScreen(PhoneViewer.Showing(PhoneStream), mark.Viewer, PhoneMediaStatus(PhoneStream)),
+            new DesktopScreen(
+                PhoneViewer.Showing(PhoneStream),
+                LiveViews.Shared.All is [var viewing, ..] ? DesktopLimit.Cut(viewing.Phone, DesktopLimit.Name) : null,
+                PhoneMediaStatus(PhoneStream)),
             new DesktopCamera(
                 PhoneViewer.Showing(CameraStream), PhoneMediaStatus(CameraStream), DesktopFacing.Back, DesktopQuality.Full, null, [], false),
             new DesktopFiles(
@@ -343,9 +419,9 @@ internal sealed partial class TrayContext
                     file.Id, file.Name, file.Size, file.Sending ? DesktopDirection.Send : DesktopDirection.Receive, Ago(file.When), file.Failed))],
                 false),
             [],
-            [.. TrustedPhones().Select(phone => new DesktopDevice(
+            [.. phones.Select(phone => new DesktopDevice(
                 phone.Address, phone.Name, phone.Way, phone.Last is { } last ? Ago(last) : null, phone.Address == current))],
-            new DesktopSecurity(pin.Level, pin.HasPin, stagedPin is not null, securing),
+            new DesktopSecurity(files.PinLevel, files.PinSet, safety.StagedPin is not null, safety.Held),
             new DesktopPairing(
                 qrSetting.Enabled,
                 network.Port is not null,
@@ -358,16 +434,17 @@ internal sealed partial class TrayContext
                 !firewallRefused,
                 Program.Version,
                 ClipboardHotkeySetting.Display(hotkeySetting.Chord),
-                relay.AddressText.Length > 0,
-                WindowsNotificationMonitor.Offered));
+                files.RemoteAccess,
+                WindowsNotificationMonitor.Offered,
+                clipboardSetting.Enabled && hotkey?.Registered != true));
     }
 
     private Dictionary<string, bool> Switches() => new()
     {
-        [Camel(DesktopSwitch.StartWithWindows)] = RunAtLogin.IsEnabled,
+        [Camel(DesktopSwitch.StartWithWindows)] = atLogin.Value,
         [Camel(DesktopSwitch.DropCircle)] = dropCircleSetting.Enabled,
         [Camel(DesktopSwitch.ContextMenu)] = sendMenuSetting.Enabled,
-        [Camel(DesktopSwitch.WifiUsb)] = networkSettings.Load().Enabled,
+        [Camel(DesktopSwitch.WifiUsb)] = stored.Value.Files.Listening,
         [Camel(DesktopSwitch.ShareClipboard)] = clipboardSetting.Enabled,
         [Camel(DesktopSwitch.PhoneNotifications)] = phoneNotifySetting.Enabled,
         [Camel(DesktopSwitch.TransferNotices)] = transferNotifySetting.Enabled,
@@ -437,6 +514,9 @@ internal sealed partial class TrayContext
     private DesktopOutcome Dialog(Action show) => new(Dialog: () =>
     {
         using var owner = Front.Owner();
+
+        // Quit and Install may run over another dialog, whose owner stays its own.
+        var before = dialogOwner;
         dialogOwner = owner;
         try
         {
@@ -444,13 +524,18 @@ internal sealed partial class TrayContext
         }
         finally
         {
-            dialogOwner = null;
+            dialogOwner = before;
         }
     });
 
     // Each command of the contract, row by row. What opens a dialog returns it, so that the answer goes first.
     private DesktopOutcome Run(DesktopCommand command)
     {
+        if (DesktopDispatch.IsSecurity(command))
+        {
+            safety.Touch();
+        }
+
         switch (command)
         {
             case DesktopCommand.SetSwitch c:
@@ -473,24 +558,28 @@ internal sealed partial class TrayContext
                     }
                 });
             case DesktopCommand.Quit:
-                return Dialog(QuitFromMenu);
+                return new(Dialog: () =>
+                {
+                    Dialogs.CloseAll();
+                    ui.Post(_ => Dialog(QuitFromMenu).Dialog!(), null);
+                });
             case DesktopCommand.CheckUpdates:
                 _ = CheckNowAsync();
                 return default;
             case DesktopCommand.InstallUpdate:
                 return offered is null || !updateReady ? new(DesktopError.NotFound) : Dialog(() => _ = InstallUpdateAsync());
             case DesktopCommand.UpdateLater:
-                if (!updateReady)
+                if (DesktopDispatch.UpdateRefusal(updateReady, installing) is { } later)
                 {
-                    return new(DesktopError.NotFound);
+                    return new(later);
                 }
 
                 LaterUpdate();
                 return default;
             case DesktopCommand.UpdateSkip:
-                if (!updateReady)
+                if (DesktopDispatch.UpdateRefusal(updateReady, installing) is { } skip)
                 {
-                    return new(DesktopError.NotFound);
+                    return new(skip);
                 }
 
                 SkipUpdate();
@@ -503,11 +592,7 @@ internal sealed partial class TrayContext
                 OpenLink(c.What);
                 return default;
             case DesktopCommand.StopViewing:
-                foreach (var view in HiddenViews.Shared.Live)
-                {
-                    view.Stop();
-                }
-
+                LiveViews.Shared.StopAll();
                 return default;
             case DesktopCommand.SendFiles c:
                 if (host.CurrentAddress is null)
@@ -585,10 +670,10 @@ internal sealed partial class TrayContext
             case DesktopCommand.ChangeRemote:
                 return Dialog(ChangeRemote);
             case DesktopCommand.OpenSecurity:
-                OpenSecurity();
+                safety.Open();
                 return default;
             case DesktopCommand.CloseSecurity:
-                AskCloseSecurity();
+                safety.AskClose();
                 return default;
             case DesktopCommand.ChoosePin:
                 return Dialog(ChoosePin);
@@ -723,69 +808,31 @@ internal sealed partial class TrayContext
         }
     }
 
-    /// <summary>A connected phone is a keyboard and could otherwise answer what follows, so it is held off first.</summary>
-    private void OpenSecurity()
-    {
-        closeSecurityPending = false;
-        if (securing)
-        {
-            return;
-        }
-
-        securing = true;
-        host.HoldOff();
-        network.DropPending();
-    }
-
-    // The phones stay held off while a security question is still on screen.
-    private void AskCloseSecurity()
-    {
-        if (dispatch.DialogOpen)
-        {
-            closeSecurityPending = true;
-        }
-        else
-        {
-            CloseSecurity();
-        }
-    }
-
-    private void CloseSecurity()
-    {
-        closeSecurityPending = false;
-        stagedPin = null;
-        if (securing)
-        {
-            host.Resume();
-            securing = false;
-        }
-    }
-
     private void ChoosePin()
     {
         using var dialog = new PinDialog(Palette.Current);
-        if (dialog.ShowDialog(dialogOwner) == DialogResult.OK && securing && !closeSecurityPending)
+        if (dialog.ShowDialog(dialogOwner) == DialogResult.OK)
         {
-            stagedPin = dialog.Digits;
+            safety.Stage(dialog.Digits);
         }
     }
 
     private DesktopOutcome SaveSecurity(int level)
     {
-        if (level > 1 && stagedPin is null && !pin.HasPin)
+        if (level > 1 && safety.StagedPin is null && !pin.HasPin)
         {
             return new(DesktopError.NeedsPin);
         }
 
         // The PIN first: SetLevel refuses level 2 or 3 without one.
-        if (stagedPin is not null)
+        if (safety.StagedPin is { } staged)
         {
-            if (!pin.SetPin(stagedPin))
+            if (!pin.SetPin(staged))
             {
                 return new(DesktopError.Failed);
             }
 
-            stagedPin = null;
+            safety.Unstage();
         }
 
         return level != pin.Level && !pin.SetLevel(level) ? new(DesktopError.Failed) : default;
@@ -804,7 +851,7 @@ internal sealed partial class TrayContext
                     dialogOwner!,
                     Strings.Security_ForgetOneHeading.Fill(found.Name),
                     Strings.Security_ForgetOneText.Fill(found.Name, found.Way))
-                && securing)
+                && safety.Held)
             {
                 _ = ForgetPhone(dialogOwner!, found);
             }
@@ -818,7 +865,7 @@ internal sealed partial class TrayContext
                 dialogOwner!,
                 Strings.Security_ForgetAllHeading,
                 names.Length > 0 ? Strings.Security_ForgetAllNamed.Fill(names) : Strings.Security_ForgetAllEvery)
-            && securing)
+            && safety.Held)
         {
             ForgetAllPhones(dialogOwner!);
         }
@@ -826,7 +873,7 @@ internal sealed partial class TrayContext
 
     private void ConfirmReset()
     {
-        if (!Ask.Forget(dialogOwner!, Strings.Security_ResetHeading, Strings.Security_ResetText) || !securing)
+        if (!Ask.Forget(dialogOwner!, Strings.Security_ResetHeading, Strings.Security_ResetText) || !safety.Held)
         {
             return;
         }
@@ -851,7 +898,7 @@ internal sealed partial class TrayContext
             Ask.Message(dialogOwner, Strings.Error_ResetPin.Fill(pin.Folder), Strings.Security_Title, MessageBoxIcon.Error);
         }
 
-        closeSecurityPending = true;
+        safety.CloseAfterDialog();
     }
 
     private DesktopOutcome OpenPairing()

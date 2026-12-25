@@ -110,6 +110,9 @@ internal sealed partial class TrayContext
     /// <summary>The app's status line and the connect/drop notice, for one status. On the UI thread only.</summary>
     private void ApplyStatus(LaptopStatus status)
     {
+        // A phone's name may have changed with it.
+        stored.Invalidate();
+
         var now = Environment.TickCount64;
         if (statusMemory.ShouldAnnounce(status, now))
         {
@@ -144,7 +147,7 @@ internal sealed partial class TrayContext
         {
             overlay.ShowNotice(Strings.Phone_Connected);
         }
-        else if (!securing && now >= ownHangUpUntil)
+        else if (!safety.Held && now >= ownHangUpUntil)
         {
             overlay.ShowNotice(Strings.Phone_Disconnected, dropped: true);
         }

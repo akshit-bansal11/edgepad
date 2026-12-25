@@ -19,11 +19,20 @@ internal sealed class DesktopDispatch(
 {
     public bool DialogOpen { get; private set; }
 
+    /// <summary>The dialog on screen asks about the PIN or about who is trusted.</summary>
+    public bool SecurityDialogOpen { get; private set; }
+
+    /// <summary>What changes the PIN or who is trusted.</summary>
+    public static bool IsSecurity(DesktopCommand command) => command is DesktopCommand.ChoosePin or DesktopCommand.SaveSecurity
+        or DesktopCommand.ForgetDevice or DesktopCommand.ForgetAll or DesktopCommand.ResetSecurity;
+
+    /// <summary>Why Later and Skip are refused, or null.</summary>
+    public static string? UpdateRefusal(bool ready, bool installing) =>
+        installing ? DesktopError.Busy : ready ? null : DesktopError.NotFound;
+
     public void Handle(uint id, DesktopCommand command)
     {
-        if (command is DesktopCommand.ChoosePin or DesktopCommand.SaveSecurity or DesktopCommand.ForgetDevice
-                or DesktopCommand.ForgetAll or DesktopCommand.ResetSecurity
-            && !held())
+        if (IsSecurity(command) && !held())
         {
             answer(id, DesktopError.NotHeld);
             return;
@@ -48,6 +57,14 @@ internal sealed class DesktopDispatch(
             return;
         }
 
+        // Quitting and updating never wait for another dialog: they close it, or ask their own question over it.
+        if (command is DesktopCommand.Quit or DesktopCommand.InstallUpdate)
+        {
+            answer(id, null);
+            later(dialog);
+            return;
+        }
+
         if (DialogOpen)
         {
             answer(id, DesktopError.Busy);
@@ -56,6 +73,7 @@ internal sealed class DesktopDispatch(
 
         answer(id, null);
         DialogOpen = true;
+        SecurityDialogOpen = IsSecurity(command);
         later(() =>
         {
             try
@@ -65,6 +83,7 @@ internal sealed class DesktopDispatch(
             finally
             {
                 DialogOpen = false;
+                SecurityDialogOpen = false;
                 closed();
             }
         });

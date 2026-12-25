@@ -96,7 +96,7 @@ internal sealed record DesktopSnapshot(
         new DesktopSecurity(1, false, false, false),
         new DesktopPairing(false, false, [], null),
         new DesktopSettings(
-            new Dictionary<string, bool>(), DesktopTheme.System, "system", false, version, "", false, false));
+            new Dictionary<string, bool>(), DesktopTheme.System, "system", false, version, "", false, false, false));
 }
 
 internal sealed record DesktopHealth(DesktopHealthStatus Status, string? Message);
@@ -194,4 +194,5 @@ internal sealed record DesktopSettings(
     string Version,
     string Hotkey,
     bool RemoteAccess,
-    bool LaptopNotifyAvailable);
+    bool LaptopNotifyAvailable,
+    bool HotkeyTaken);

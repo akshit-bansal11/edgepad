@@ -194,11 +194,14 @@ internal sealed partial class TrayContext
         {
             // Posted, so it waits for the message loop rather than holding up this constructor. The update
             // check waits for the answer: its balloon must not be the first thing a new owner sees.
+            askingFirstRun = true;
             ui.Post(
                 _ =>
                 {
                     AskFirstRun();
                     StartUpdateChecks();
+                    askingFirstRun = false;
+                    app.Start();
                 },
                 null);
         }

@@ -39,19 +39,17 @@ internal sealed class ViewNotice(string phone, Action stop)
     }
 }
 
-/// <summary>Every view going on, and among them those whose card is hidden, which the tray speaks for.</summary>
+/// <summary>The views whose card is hidden, which the tray speaks for.</summary>
 internal sealed class HiddenViews
 {
     private readonly Lock gate = new();
-    private readonly List<ViewNotice> live = [];
     private readonly List<ViewNotice> views = [];
 
     public static HiddenViews Shared { get; } = new();
 
-    /// <summary>Raised on the thread that changed either list.</summary>
+    /// <summary>Raised on the thread that changed the list.</summary>
     public event Action? Changed;
 
-    /// <summary>The views whose card is hidden.</summary>
     public IReadOnlyList<ViewNotice> All
     {
         get
@@ -63,47 +61,11 @@ internal sealed class HiddenViews
         }
     }
 
-    /// <summary>The views going on, card or no card, oldest first.</summary>
-    public IReadOnlyList<ViewNotice> Live
-    {
-        get
-        {
-            lock (gate)
-            {
-                return [.. live];
-            }
-        }
-    }
-
-    public void Began(ViewNotice view)
-    {
-        lock (gate)
-        {
-            live.Add(view);
-        }
-
-        Changed?.Invoke();
-    }
-
-    public void Ended(ViewNotice view)
-    {
-        lock (gate)
-        {
-            live.Remove(view);
-            views.Remove(view);
-        }
-
-        Changed?.Invoke();
-    }
-
     public void Add(ViewNotice view)
     {
         lock (gate)
         {
-            if (!views.Contains(view))
-            {
-                views.Add(view);
-            }
+            views.Add(view);
         }
 
         Changed?.Invoke();
