@@ -161,10 +161,6 @@ class StreamAsks(
     /** The lost link of [id] is being waited for: it is tried even with the display off. */
     fun waitsFor(id: String): Boolean = camera()?.let { it.lost && it.peer.id == id } == true
 
-    /** The camera is on, or waiting out a lost link: the link is kept off screen however Stay connected is set. */
-    val holdsLink: Boolean get() = camera()?.running == true
-
-    /** [id]s
     // Random, so an answer left over from before the process restarted matches nothing.
     private var serial = Random.nextInt(FIRST_CODE, LAST_CODE)
 
