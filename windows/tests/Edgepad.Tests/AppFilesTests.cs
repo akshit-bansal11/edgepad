@@ -57,7 +57,7 @@ public sealed class AppFilesTests : IDisposable
 
         Assert.Equal("the app", File.ReadAllText(File1));
         var written = Directory.GetFiles(Path.GetDirectoryName(File1)!).Select(Path.GetFileName).Order(StringComparer.Ordinal);
-        Assert.Equal(["edgepad-camera-setup.exe", "edgepad_camera.dll", "EdgepadApp.exe"], written);
+        Assert.Equal(["EdgepadApp.exe", "edgepad-camera-setup.exe", "edgepad_camera.dll"], written);
     }
 
     [Fact]
