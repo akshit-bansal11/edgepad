@@ -749,7 +749,7 @@ jobs:
           else
             echo "apps=false" >> "$GITHUB_OUTPUT"
           fi
-          if grep -qE '^(desktop/|camera/|\.github/workflows/ci\.yml$)' <<< "$files"; then
+          if grep -qE '^(desktop/|camera/|scripts/serve-pages\.py$|\.github/workflows/ci\.yml$)' <<< "$files"; then
             echo "desktop=true" >> "$GITHUB_OUTPUT"
           else
             echo "desktop=false" >> "$GITHUB_OUTPUT"
@@ -860,12 +860,20 @@ jobs:
         run: |
           shots="$RUNNER_TEMP/shots"
           mkdir -p "$shots"
-          python3 -m http.server 8765 --directory ui >/dev/null 2>&1 &
+          # Under the app's own content policy: without it a page that is blank in the app looks fine here.
+          python3 ../scripts/serve-pages.py >/dev/null 2>&1 &
           server=$!
           sleep 2
+          blank=0
           shot() {
             google-chrome --headless=new --enable-logging=stderr --window-size="$3" --virtual-time-budget=4000 \
               --screenshot="$shots/$1.png" "http://localhost:8765/$2" 2>> "$shots/chrome.log"
+            dom=$(google-chrome --headless=new --window-size="$3" --virtual-time-budget=4000 \
+              --dump-dom "http://localhost:8765/$2" 2>/dev/null)
+            if ! grep -q '<main id="main"' <<<"$dom" || grep -q '<main id="main"[^>]*></main>' <<<"$dom"; then
+              echo "empty page: $1"
+              blank=1
+            fi
           }
           for theme in light dark; do
             for page in home screen camera files macros devices integrations developers settings; do
@@ -885,7 +893,8 @@ jobs:
             done
           done
           kill "$server"
-          if grep -E 'Uncaught|Refused to' "$shots/chrome.log"; then exit 1; fi
+          if grep -E 'Uncaught|Refused to|violates the following|Failed to fetch' "$shots/chrome.log"; then exit 1; fi
+          [ "$blank" = 0 ]
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always() && runner.os == 'Linux'
         with:
