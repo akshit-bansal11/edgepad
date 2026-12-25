@@ -27,11 +27,14 @@ public sealed class AppHostTests : IDisposable
         commands.Dispose();
     }
 
-    private AppHost Host(string script, TimeSpan? handshake = null) => new(
+    private AppHost Host(string script, TimeSpan? handshake = null) =>
+        Host(() => new ProcessStartInfo(Cmd, $"/d /c {script}"), handshake);
+
+    private AppHost Host(Func<ProcessStartInfo> start, TimeSpan? handshake = null) => new(
         () =>
         {
             Interlocked.Increment(ref starts);
-            return new ProcessStartInfo(Cmd, $"/d /c {script}");
+            return start();
         },
         () => new HelloMessage(DesktopMessage.Protocol, "6.0.0"),
         new SynchronizationContext(),
@@ -59,6 +62,34 @@ public sealed class AppHostTests : IDisposable
     public void AnAppThatKeepsEndingIsStartedThreeMoreTimes()
     {
         using var host = Host("exit");
+
+        host.Start();
+
+        Assert.True(Heard(gaveUp));
+        Assert.Equal(4, starts);
+    }
+
+    [Theory]
+    [InlineData(typeof(InvalidDataException))]
+    [InlineData(typeof(ArgumentException))]
+    public void AStartThatThrowsIsOneFailedStart(Type thrown)
+    {
+        using var host = Host(() => throw (Exception)Activator.CreateInstance(thrown)!);
+
+        host.Start();
+
+        Assert.True(Heard(gaveUp));
+        Assert.Equal(4, starts);
+    }
+
+    [Theory]
+    [InlineData(typeof(InvalidDataException))]
+    [InlineData(typeof(ArgumentException))]
+    public void ARestartThatThrowsIsOneFailedStart(Type thrown)
+    {
+        using var host = Host(() => starts == 1
+            ? new ProcessStartInfo(Cmd, "/d /c exit")
+            : throw (Exception)Activator.CreateInstance(thrown)!);
 
         host.Start();
 

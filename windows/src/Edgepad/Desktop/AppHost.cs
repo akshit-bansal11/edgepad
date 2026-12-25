@@ -120,9 +120,10 @@ internal sealed class AppHost(Func<ProcessStartInfo> start, Func<HelloMessage> h
     {
         do
         {
+            Process? process = null;
             try
             {
-                var process = new Process { StartInfo = Harden(start(), Environment.IsPrivilegedProcess), EnableRaisingEvents = true };
+                process = new Process { StartInfo = Harden(start(), Environment.IsPrivilegedProcess), EnableRaisingEvents = true };
                 var next = new Child(process);
                 process.Exited += (_, _) => Exited(next);
                 process.Start();
@@ -133,8 +134,11 @@ internal sealed class AppHost(Func<ProcessStartInfo> start, Func<HelloMessage> h
                 new Thread(() => Read(next)) { IsBackground = true, Name = "app-read" }.Start();
                 return;
             }
-            catch (Exception e) when (e is Win32Exception or IOException or InvalidOperationException or UnauthorizedAccessException)
+            // What unpacking and starting can throw. A null or out-of-range argument is a mistake in the code, and is not caught.
+            catch (Exception e) when (e is Win32Exception or IOException or InvalidDataException or InvalidOperationException
+                or UnauthorizedAccessException or (ArgumentException and not (ArgumentNullException or ArgumentOutOfRangeException)))
             {
+                process?.Dispose();
                 Log.Write($"The app could not be started: {e.GetType().Name}");
             }
         }
