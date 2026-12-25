@@ -117,7 +117,10 @@ internal sealed partial class Session
     /// <summary>The phone's own screen and camera, as far as this session knows.</summary>
     internal PhoneStreams Streams => LazyInitializer.EnsureInitialized(
         ref phoneStreams,
-        () => new PhoneStreams(text => Guarded(() => Send(new Text((byte)TextKind.StreamAsk, text))), TimeSpan.FromSeconds(1)));
+        () => new PhoneStreams(text => Guarded(() => Send(new Text((byte)TextKind.StreamAsk, text))), TimeSpan.FromSeconds(1), Stopped, address));
+
+    // Kept past a session, so that a phone cannot reconnect around a stop.
+    private static readonly ShareCooldown Stopped = new();
 
     /// <summary>Why the phone cannot be asked for its picture, or null once it was.</summary>
     internal string? AskStream(int stream, bool front)
@@ -134,11 +137,18 @@ internal sealed partial class Session
     /// <summary>Tells the phone to stop, then closes the stream's socket, so that no video follows.</summary>
     internal void StopStream(int stream)
     {
-        if (!Streams.Stop(stream))
-        {
-            return;
-        }
+        Streams.Block(stream);
+        var told = Streams.Stop(stream);
 
+        // The socket goes whatever the phone last said: this end never takes its word for it.
+        if (DropStream(stream) || told)
+        {
+            PhoneVideo.Out?.State(stream, DesktopVideoState.Off, 0, 0);
+        }
+    }
+
+    private bool DropStream(int stream)
+    {
         Session? socket;
         lock (watchGate)
         {
@@ -147,7 +157,16 @@ internal sealed partial class Session
         }
 
         DropMedia(socket);
-        PhoneVideo.Out?.State(stream, DesktopVideoState.Off, 0, 0);
+        return socket is not null;
+    }
+
+    /// <summary>TEXT 66: a stream the phone says is over loses its socket too.</summary>
+    internal void HeardStream(string text)
+    {
+        if (Streams.Heard(text) is { } over && DropStream(over))
+        {
+            PhoneVideo.Out?.State(over, DesktopVideoState.Off, 0, 0);
+        }
     }
 
     // The phone's picture, read on the media socket's thread and passed to the app.
@@ -155,6 +174,12 @@ internal sealed partial class Session
     {
         if (PhoneVideo.Out is not { } output)
         {
+            return;
+        }
+
+        if (!Streams.Accepts(kind, dispatcher.PhoneFeatures.Count > 0))
+        {
+            MediaRefusal.Tell(socket.frames, MediaCode.Stopped, RefusalPatience, socket.Dispose);
             return;
         }
 

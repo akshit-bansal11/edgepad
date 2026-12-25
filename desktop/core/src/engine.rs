@@ -184,7 +184,11 @@ const ERRORS: [(EngineError, &str, &str); 12] = [
     (EngineError::NeedsPin, "needsPin", "error.needsPin"),
     (EngineError::NotHeld, "notHeld", "error.notHeld"),
     (EngineError::Conflict, "conflict", "error.conflict"),
-    (EngineError::NeedsNetwork, "needsNetwork", "error.needsNetwork"),
+    (
+        EngineError::NeedsNetwork,
+        "needsNetwork",
+        "error.needsNetwork",
+    ),
     (EngineError::OldPhone, "oldPhone", "error.oldPhone"),
 ];
 

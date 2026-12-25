@@ -66,6 +66,43 @@ public class PhoneStreamsTests
     }
 
     [Fact]
+    public void ThePhonesWordThatItIsOffStillLeavesTheStopInForce()
+    {
+        var streams = Streams();
+        streams.Ask(2);
+
+        Assert.Equal(2, streams.Heard("screen/off"));
+        streams.Block(2);
+
+        Assert.False(streams.Accepts(2, hearsAsks: true));
+    }
+
+    [Fact]
+    public void AStoppedStreamIsRefusedUntilTheLaptopAsksAgain()
+    {
+        var cooldown = new ShareCooldown();
+        var first = new PhoneStreams(sent.Add, TimeSpan.FromSeconds(5), cooldown, "phone");
+        first.Ask(3);
+        first.Block(3);
+        first.Stop(3);
+        var again = new PhoneStreams(sent.Add, TimeSpan.FromSeconds(5), cooldown, "phone");
+
+        Assert.False(again.Accepts(3, hearsAsks: false));
+        again.Ask(3);
+        Assert.True(again.Accepts(3, hearsAsks: true));
+    }
+
+    [Fact]
+    public void ACameraNobodyAskedForIsRefusedSaveFromAnOlderPhone()
+    {
+        var streams = Streams();
+
+        Assert.False(streams.Accepts(3, hearsAsks: true));
+        Assert.True(streams.Accepts(3, hearsAsks: false));
+        Assert.True(streams.Accepts(2, hearsAsks: true));
+    }
+
+    [Fact]
     public void EveryRefusalHasItsOwnError()
     {
         Assert.Equal(DesktopError.NoPhone, PhoneStreams.Refusal(false, false, false));

@@ -287,7 +287,7 @@ internal sealed partial class Session(
                 }
                 else if (frame is Text { Kind: (byte)TextKind.StreamState } told)
                 {
-                    Streams.Heard(told.Value);
+                    HeardStream(told.Value);
                 }
                 else if (frame is XferBegin or XferChunk or XferEnd)
                 {

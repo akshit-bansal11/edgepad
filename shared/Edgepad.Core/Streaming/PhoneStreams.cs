@@ -10,8 +10,10 @@ namespace Edgepad.Streaming;
 /// there is anything a stop has to end. <paramref name="send"/> sends one TEXT 65 payload and may block; no caller waits
 /// for it longer than <paramref name="limit"/>.
 /// </summary>
-internal sealed class PhoneStreams(Action<string> send, TimeSpan limit)
+internal sealed class PhoneStreams(Action<string> send, TimeSpan limit, ShareCooldown? cooldown = null, string phone = "", Func<long>? clock = null)
 {
+    private readonly ShareCooldown stopped = cooldown ?? new();
+    private readonly Func<long> now = clock ?? (() => Environment.TickCount64);
     private readonly Lock gate = new();
     private readonly StreamState[] said = new StreamState[4];
     private readonly bool[] running = new bool[4];
@@ -32,6 +34,8 @@ internal sealed class PhoneStreams(Action<string> send, TimeSpan limit)
 
     public void Ask(int stream, bool front = false)
     {
+        // Asked for here: what was stopped here may come again.
+        stopped.Lift(Key(stream));
         lock (gate)
         {
             running[stream] = true;
@@ -59,18 +63,38 @@ internal sealed class PhoneStreams(Action<string> send, TimeSpan limit)
         return true;
     }
 
+    /// <summary>The person stopped this stream here: the phone cannot put it straight back, on this link or a new one.</summary>
+    public void Block(int stream) => stopped.Closed(Key(stream), now());
+
+    /// <summary>
+    /// Whether a media socket for the stream is read. A camera is one this laptop asked for and the ask still stands; an
+    /// older phone, which hears no asks, starts its own.
+    /// </summary>
+    public bool Accepts(int stream, bool hearsAsks)
+    {
+        if (stopped.Refused(Key(stream), now()))
+        {
+            return false;
+        }
+
+        lock (gate)
+        {
+            return stream != 3 || !hearsAsks || said[stream] is StreamState.Asking or StreamState.Starting or StreamState.Live;
+        }
+    }
+
     public void StopAll()
     {
         Stop(2);
         Stop(3);
     }
 
-    /// <summary>A TEXT 66 payload.</summary>
-    public void Heard(string text)
+    /// <summary>A TEXT 66 payload. The stream the phone says is over, or null.</summary>
+    public int? Heard(string text)
     {
         if (!StreamMessages.TryParseState(text, out var kind, out var state))
         {
-            return;
+            return null;
         }
 
         var stream = kind == StreamKind.Screen ? 2 : 3;
@@ -78,6 +102,7 @@ internal sealed class PhoneStreams(Action<string> send, TimeSpan limit)
         {
             said[stream] = state;
             running[stream] = state is StreamState.Asking or StreamState.Starting or StreamState.Live;
+            return running[stream] ? null : stream;
         }
     }
 
@@ -90,6 +115,8 @@ internal sealed class PhoneStreams(Action<string> send, TimeSpan limit)
             running[stream] = on || said[stream] is StreamState.Asking or StreamState.Starting;
         }
     }
+
+    private string Key(int stream) => $"{phone}/{stream}";
 
     private static StreamKind Kind(int stream) => stream == 2 ? StreamKind.Screen : StreamKind.Camera;
 
