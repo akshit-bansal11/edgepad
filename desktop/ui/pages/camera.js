@@ -1,5 +1,29 @@
 import { blank, button, canShow, clock, esc, icon, t, toggle, waiting } from '../ui.js';
 
+// Each state of the webcam: its sentence, and the button that goes with it.
+const WEBCAM = {
+  unsupported: ['webcam.unsupported'],
+  notInstalled: ['webcam.notInstalled', 'webcam.setUp'],
+  otherVersion: ['webcam.otherVersion', 'webcam.update'],
+  settingUp: ['webcam.settingUp'],
+  refused: ['webcam.refused', 'webcam.setUp'],
+  failed: ['webcam.failed', 'webcam.setUp'],
+  restart: ['webcam.restart'],
+  ready: ['webcam.ready', '', 'webcam.remove'],
+  inUse: ['webcam.inUse'],
+};
+
+function webcam(status) {
+  if (!WEBCAM[status]) return '';
+  const [text, setUp, remove] = WEBCAM[status];
+  const action = setUp
+    ? button({ label: t(setUp), act: { do: 'webcamSetup' }, kind: 'primary' })
+    : remove
+      ? button({ label: t(remove), act: { do: 'dialog', dialog: { kind: 'removeWebcam' } } })
+      : '';
+  return `<section class="section" aria-labelledby="webcam"><h2 id="webcam">${esc(t('webcam.title'))}</h2><div class="card settings"><div class="switch"><p class="grow" role="status">${esc(t(text))}</p>${action}</div></div></section>`;
+}
+
 export function camera(state, view) {
   const { phone } = state;
   const { facing, live } = state.camera;
@@ -35,6 +59,6 @@ ${phone && status !== 'off' ? button({ label: t('tray.stopCamera'), glyph: 'x', 
         .join('')}</ul>`
     : blank('image', t('camera.none'));
   return `<div class="page" data-key="camera"><div class="head"><h1>${esc(t('nav.camera'))}</h1></div>
-<div class="section"><div class="stage">${stage}</div>${controls}</div>${options}
+<div class="section"><div class="stage">${stage}</div>${controls}</div>${options}${webcam(view.webcam)}
 <section class="section" aria-labelledby="shots"><h2 id="shots">${esc(t('camera.captures'))}</h2>${captures}</section></div>`;
 }

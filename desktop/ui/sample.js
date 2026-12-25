@@ -223,5 +223,13 @@ export async function createSample(params, onUpdate, onPicture) {
   }
 
   // The app applies each update to this same object.
-  return { state, send, start: () => pictures(state) };
+  // In the address, ?webcam=<state> shows any of them.
+  const webcam = params.get('webcam') || 'notInstalled';
+  const tell = (value) => onUpdate({ key: 'webcam', value });
+  const webcamSetup = (remove) => {
+    tell('settingUp');
+    setTimeout(() => tell(remove ? 'notInstalled' : 'ready'), 1500);
+    return Promise.resolve();
+  };
+  return { state, send, start: () => pictures(state), webcam, webcamSetup };
 }
