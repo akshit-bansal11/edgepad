@@ -49,6 +49,14 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { GridPattern } from "@/components/ui/grid-pattern";
 import { Reveal } from "@/components/ui/reveal";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { type Dictionary, getDictionary } from "@/i18n/dictionaries";
 import { fill, rich } from "@/i18n/fill";
 import type { Lang } from "@/i18n/languages";
@@ -189,15 +197,39 @@ function Heading({
 }
 
 /** An inline "go deeper" link: accent, bold, with an arrow. */
-function MoreLink({ href, children }: { href: string; children: React.ReactNode }) {
+function MoreLink({
+  href,
+  hrefLang,
+  children,
+}: {
+  href: string;
+  /** Set where a translated page leads to an English-only one. */
+  hrefLang?: "en";
+  children: React.ReactNode;
+}) {
   return (
     <Link
       href={href}
+      hrefLang={hrefLang}
       className="text-primary inline-flex min-h-11 items-center gap-1.5 rounded-lg text-[0.9375rem] font-bold hover:underline hover:underline-offset-4"
     >
       {children}
       <ArrowRight aria-hidden className="size-4 rtl:-scale-x-100" />
     </Link>
+  );
+}
+
+/** One measured value in the Proof table, with the spread of its readings under it. */
+function Reading({ value, range }: { value: string; range?: string }) {
+  return (
+    <TableCell className="font-bold">
+      {value}
+      {range ? (
+        <span className="text-dim block text-[0.8125rem] font-normal">
+          <bdi dir="ltr">{range}</bdi>
+        </span>
+      ) : null}
+    </TableCell>
   );
 }
 
@@ -333,7 +365,7 @@ export function HomePage({ lang }: { lang: Lang }) {
                 />
                 <BorderBeam
                   size={140}
-                  duration={9}
+                  duration={5}
                   borderWidth={2}
                   colorFrom="var(--blue)"
                   colorTo="var(--blue-soft)"
@@ -487,7 +519,10 @@ export function HomePage({ lang }: { lang: Lang }) {
                   {t["how.transport.body"]}
                 </p>
                 <p className="mt-2">
-                  <MoreLink href="/docs/developers#protocol">
+                  <MoreLink
+                    href="/docs/developers#protocol"
+                    hrefLang={lang === "en" ? undefined : "en"}
+                  >
                     {t["how.protocol"]}
                   </MoreLink>
                 </p>
@@ -518,56 +553,119 @@ export function HomePage({ lang }: { lang: Lang }) {
           </div>
         </section>
 
-        {/* One real review, quoted verbatim, given with permission (issue 63). The quote
-            stays in the language it was written in. */}
-        <section aria-label={t["review.label"]} className={SECTION}>
-          <Reveal>
-            <Card className="mx-auto max-w-[48rem] gap-0 p-6 md:p-8">
-              <figure className="m-0">
-                <p className="flex items-center gap-2">
-                  <span aria-hidden className="text-primary flex gap-0.5">
-                    {[1, 2, 3, 4, 5].map((star) => (
-                      <Star key={star} className="size-5 fill-current" />
-                    ))}
-                  </span>
-                  <span className="sr-only">{t["review.stars"]}</span>
-                </p>
-                <blockquote
-                  lang="en"
-                  dir="ltr"
-                  className="mt-4 text-lg leading-relaxed md:text-xl"
-                >
-                  <p>
-                    For years I looked for a way to sync the clipboard between my phone
-                    and my laptop over Bluetooth, and never found one I was happy with,
-                    until Edgepad. It treats the Bluetooth link as a first-class part of
-                    the product, and the features built on top of it are inventive,
-                    genuinely useful, and put together in a way that feels coherent and
-                    looks good. It went far beyond what I expected.
+        {/* Proof: one real review, quoted verbatim, given with permission (issue 63), and
+            another channel's video as a plain link, so the page loads nothing from
+            YouTube. The quote and the video's title stay in English. No review structured
+            data. The table below holds our own readings. */}
+        <section id="proof" className={SECTION}>
+          <Heading eyebrow={t["proof.eyebrow"]} title={t["proof.title"]} />
+
+          <Reveal className="mt-10">
+            <div className="grid gap-4 lg:grid-cols-[3fr_2fr]">
+              <Card className="gap-0 p-6 md:p-8">
+                <figure className="m-0">
+                  <p className="label">{t["review.label"]}</p>
+                  <p className="mt-4 flex items-center gap-2">
+                    <span aria-hidden className="text-primary flex gap-0.5">
+                      {[1, 2, 3, 4, 5].map((star) => (
+                        <Star key={star} className="size-5 fill-current" />
+                      ))}
+                    </span>
+                    <span aria-hidden dir="ltr" className="text-[0.9375rem] font-bold">
+                      5/5
+                    </span>
+                    <span className="sr-only">{t["review.stars"]}</span>
                   </p>
-                </blockquote>
-                <figcaption className="text-dim mt-4 text-[0.9375rem]">
-                  {rich(t["review.credit"], {
-                    author: (
-                      <ExternalLink
-                        href="https://github.com/HaujetZhao"
-                        newTab={t["link.newTab"]}
-                      >
-                        @HaujetZhao
-                      </ExternalLink>
-                    ),
-                    source: (
-                      <ExternalLink
-                        href="https://github.com/akshit-bansal11/edgepad/issues/63"
-                        newTab={t["link.newTab"]}
-                      >
-                        {t["review.source"]}
-                      </ExternalLink>
-                    ),
-                  })}
-                </figcaption>
-              </figure>
-            </Card>
+                  <blockquote
+                    lang="en"
+                    dir="ltr"
+                    className="mt-4 text-lg leading-relaxed md:text-xl"
+                  >
+                    <p>
+                      For years I looked for a way to sync the clipboard between my
+                      phone and my laptop over Bluetooth, and never found one I was
+                      happy with — until Edgepad. It treats the Bluetooth link as a
+                      first-class part of the product, and the features built on top of
+                      it are inventive, genuinely useful, and put together in a way that
+                      feels coherent and looks good. It went far beyond what I expected.
+                    </p>
+                  </blockquote>
+                  <figcaption className="text-dim mt-4 text-[0.9375rem]">
+                    {rich(t["review.credit"], {
+                      author: (
+                        <ExternalLink
+                          href="https://github.com/HaujetZhao"
+                          newTab={t["link.newTab"]}
+                        >
+                          @HaujetZhao
+                        </ExternalLink>
+                      ),
+                      source: (
+                        <ExternalLink
+                          href="https://github.com/akshit-bansal11/edgepad/issues/63#issuecomment-6854915197"
+                          newTab={t["link.newTab"]}
+                        >
+                          {t["review.source"]}
+                        </ExternalLink>
+                      ),
+                    })}
+                  </figcaption>
+                </figure>
+              </Card>
+
+              <Card className="gap-0 p-6 md:p-8">
+                <p className="label">{t["proof.video"]}</p>
+                <p className="mt-4 text-lg leading-relaxed md:text-xl">
+                  <ExternalLink
+                    href="https://www.youtube.com/watch?v=WMgWtFNndXM"
+                    newTab={t["link.newTab"]}
+                  >
+                    <span lang="pt-BR" dir="ltr">
+                      MEU CELULAR AGORA CONTROLA TUDO NO MEU PC!
+                    </span>
+                  </ExternalLink>
+                </p>
+                <p className="text-dim mt-4 text-[0.9375rem]">
+                  <span lang="pt-BR" dir="ltr">
+                    Canal WINchester
+                  </span>
+                  {" · "}
+                  {t["proof.videoLanguage"]}
+                </p>
+              </Card>
+            </div>
+          </Reveal>
+
+          <Reveal className="mt-10">
+            <h3 className="mb-4 text-lg font-bold">{t["proof.numbers"]}</h3>
+            <Table label={t["proof.numbers"]}>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>{t["proof.measure"]}</TableHead>
+                  <TableHead>USB</TableHead>
+                  <TableHead>{t["proof.wifi"]}</TableHead>
+                  <TableHead>{t["proof.bluetooth"]}</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                <TableRow>
+                  <TableCell>{t["proof.response"]}</TableCell>
+                  <Reading value="7 ms" range="6–7" />
+                  <Reading value={t["proof.about11"]} range="5–27" />
+                  <Reading value="33 ms" range="29–44" />
+                </TableRow>
+                <TableRow>
+                  <TableCell>{t["proof.reconnect"]}</TableCell>
+                  <Reading value={t["proof.underHalf"]} />
+                  <Reading value={t["proof.underHalf"]} />
+                  <Reading value={t["proof.aboutHalf"]} range="0.31–0.56" />
+                </TableRow>
+              </TableBody>
+            </Table>
+            <p className="mt-4 text-[0.9375rem] leading-relaxed">{t["proof.app"]}</p>
+            <p className="text-dim mt-2 text-[0.9375rem] leading-relaxed">
+              {t["proof.conditions"]}
+            </p>
           </Reveal>
         </section>
 

@@ -2,12 +2,20 @@
 // no Content-Security-Policy violation or console error, the pages hydrate, and a wrong address gets the 404 page.
 // Run after the build, in CI. Node built-ins only (WebSocket is built in), so the site gains no dependency.
 import { spawn } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, statSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { extname, join, normalize } from "node:path";
 import process from "node:process";
 import { setTimeout as sleep } from "node:timers/promises";
+import { LANGUAGES, TRANSLATED } from "../i18n/languages.ts";
 
 const TYPES = {
   ".html": "text/html; charset=utf-8",
@@ -107,7 +115,7 @@ function send(method, params = {}, sessionId = undefined) {
 }
 
 /** A clean browser profile on [path]; returns `until`, which waits for an expression to be true. */
-async function open(path) {
+async function open(path, width = 1280) {
   const { browserContextId } = await send("Target.createBrowserContext");
   await send("Browser.grantPermissions", {
     browserContextId,
@@ -126,6 +134,12 @@ async function open(path) {
   await tab("Runtime.enable");
   await tab("Log.enable");
   await tab("Page.enable");
+  await tab("Emulation.setDeviceMetricsOverride", {
+    width,
+    height: 800,
+    deviceScaleFactor: 1,
+    mobile: width < 500,
+  });
   await tab("Page.addScriptToEvaluateOnNewDocument", {
     source: `document.addEventListener("securitypolicyviolation", (event) =>
       console.error("CSP violation: " + event.violatedDirective + " " + event.blockedURI));`,
@@ -169,8 +183,8 @@ async function check(path, { search = false, copy = false, status = 200 } = {}) 
   await page.until(
     "the theme toggle changing the theme",
     `(() => {
-      const button = document.querySelector('button[aria-label^="Colour theme"]');
-      if (button?.ariaLabel.startsWith("Colour theme: Light")) return true;
+      const button = document.querySelector("button[data-theme-choice]");
+      if (button?.dataset.themeChoice === "light") return true;
       button?.click();
       return false;
     })()`,
@@ -204,6 +218,22 @@ async function check(path, { search = false, copy = false, status = 200 } = {}) 
         .querySelector('[role="status"]').textContent === "Copied"`,
     );
   }
+  // Neither beam loops: the hero's has faded out, and the three on the link figure rest past their paths.
+  if (path === "/") {
+    await page.until(
+      "the hero beam coming to rest",
+      `getComputedStyle(document.querySelector('[style*="offset-path"]')).opacity === "0"`,
+    );
+    await page.evaluate(`document.querySelector("#how figure").scrollIntoView()`);
+    await page.until(
+      "the link beams coming to rest",
+      `(() => {
+        const beams = [...document.querySelectorAll("#how linearGradient")];
+        return beams.length === 3 &&
+          beams.every((beam) => [110, -10].includes(parseFloat(beam.getAttribute("x1"))));
+      })()`,
+    );
+  }
   await sleep(1000);
   // The 404 page's own response is logged as a failed load; that one is expected.
   const bad = errors.filter((each) => !(status === 404 && each.url === origin + path));
@@ -216,6 +246,48 @@ async function check(path, { search = false, copy = false, status = 200 } = {}) 
   await page.close();
 }
 
+// What the full-page shot cannot show: the header, lazy images and anything past 9000 px, as a visitor sees them.
+async function viewportShots(page, code, width) {
+  const save = async (part) => {
+    await sleep(500);
+    const shot = await page.tab("Page.captureScreenshot", {
+      format: "jpeg",
+      quality: 80,
+    });
+    writeFileSync(
+      `../screenshots/${code}-${part}-${width}.jpg`,
+      Buffer.from(shot.data, "base64"),
+    );
+  };
+  const show = (element, block = "start") =>
+    page.evaluate(
+      `${element}.scrollIntoView({ behavior: "instant", block: "${block}" })`,
+    );
+  if (width === 1280) {
+    const desk = `document.querySelector('img[src*="setup-desk"]')`;
+    await show(desk, "center");
+    await page.until(
+      "the setup photos loading",
+      `[...document.querySelectorAll('img[src*="setup-"]')].every((each) => each.complete && each.naturalWidth > 0)`,
+    );
+    await save("desk");
+    return;
+  }
+  await page.evaluate(`window.scrollTo({ top: 0, behavior: "instant" })`);
+  await save("top");
+  await show(`document.querySelector("#proof table")`, "center");
+  await save("proof");
+  await show(`document.querySelector("#get")`);
+  await save("get");
+  await show(`document.querySelector("footer")`, "end");
+  await save("footer");
+  const menu = `[...document.querySelectorAll("details")]
+    .find((each) => each.querySelector("a[hreflang]") && each.querySelector("summary").offsetParent)`;
+  await page.evaluate(`${menu}.open = true`);
+  await show(`${menu}.querySelector("a[hreflang]").parentElement`, "nearest");
+  await save("menu");
+}
+
 try {
   await check("/");
   await check("/docs", { search: true, copy: true });
@@ -223,20 +295,150 @@ try {
   await check("/planned");
   await check("/no-such-page", { status: 404 });
 
-  // The test-only language build (EDGEPAD_I18N_TEST="ar,pl"): each route serves, under the same policy,
-  // says which language and direction it is, and offers the language menu.
-  for (const code of process.env.EDGEPAD_I18N_TEST?.split(",") ?? []) {
-    for (const path of [`/${code}`, `/${code}/docs`]) {
-      await check(path);
-      const html = await (await fetch(origin + path)).text();
-      const dir = code === "ar" ? "rtl" : "ltr";
-      if (!html.includes(`<html lang="${code}" dir="${dir}"`)) {
-        throw new Error(`${path}: <html> does not say lang="${code}" dir="${dir}"`);
+  // Every published language, the home page and the user guide, on a phone and on a laptop: the right language and
+  // direction, no sideways scrolling, the language menu opens, and a search in that language finds something.
+  const SHOTS = ["ar", "de", "hi", "ja", "ru", "zh-hans"];
+  mkdirSync("../screenshots", { recursive: true });
+  const sitemap = await (await fetch(`${origin}/sitemap.xml`)).text();
+  // Every page that is too wide is reported at once, not one per run.
+  const wide = [];
+  for (const code of TRANSLATED) {
+    const base = code === "en" ? "" : `/${code}`;
+    const { tag, dir } = LANGUAGES[code];
+    const folder = code === "en" ? "en" : code;
+    const { default: words } = await import(`../i18n/${folder}/docs/install.ts`);
+    for (const path of [base || "/", `${base}/docs`]) {
+      const loc = new RegExp(`<loc>https://[^/<]+${path === "/" ? "/?" : path}</loc>`);
+      if (!loc.test(sitemap)) {
+        throw new Error(`sitemap.xml: ${path} is missing`);
       }
-      if (!html.includes(`hrefLang="x-default"`) || !html.includes("<details")) {
-        throw new Error(`${path}: no hreflang alternates or no language menu`);
+      for (const width of [360, 1280]) {
+        const page = await open(path, width);
+        const what = `at ${width} px`;
+        await page.until(
+          `loading ${what}`,
+          `location.pathname === "${path}" && document.readyState === "complete"`,
+        );
+        await page.until(
+          `lang="${tag}" dir="${dir}"`,
+          `document.documentElement.lang === "${tag}" && document.documentElement.dir === "${dir}"`,
+        );
+        await page.until(
+          "hreflang for every language and x-default",
+          `document.querySelectorAll('link[rel="alternate"][hreflang]').length === ${TRANSLATED.length + 1}`,
+        );
+        await sleep(500);
+        const sideways = await page.evaluate(`(() => {
+          if (document.documentElement.scrollWidth <= ${width}) return "";
+          return [...document.querySelectorAll("body *")]
+            .filter((each) => each.getBoundingClientRect().right > ${width} + 1)
+            .slice(0, 12)
+            .map((each) => each.tagName + " " + Math.round(each.getBoundingClientRect().right) + " " + each.getAttribute("class"))
+            .join("\\n");
+        })()`);
+        if (sideways) {
+          wide.push(`${path} ${what}: scrolls sideways\n${sideways}`);
+        }
+        await page.until(
+          `the language menu opening inside the window ${what}`,
+          `(() => {
+            const menu = [...document.querySelectorAll("details")]
+              .find((each) => each.querySelector("a[hreflang]") && each.querySelector("summary").offsetParent);
+            if (!menu) return false;
+            if (!menu.open) { menu.querySelector("summary").click(); return false; }
+            const links = [...menu.querySelectorAll("a[hreflang]")];
+            return links.length >= ${TRANSLATED.length - 1} && links.every((link) => {
+              const box = link.getBoundingClientRect();
+              return box.left >= 0 && box.right <= ${width};
+            });
+          })()`,
+        );
+        await page.until(
+          `Escape closing the language menu ${what}`,
+          `(() => {
+            const menu = document.querySelector("details[open]");
+            if (!menu) return true;
+            const link = menu.querySelector("a[hreflang]");
+            link.focus();
+            link.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+            return !menu.open && document.activeElement === menu.querySelector("summary");
+          })()`,
+        );
+        if (!path.endsWith("/docs")) {
+          await page.until(
+            `the Proof section fitting ${what}`,
+            `[...document.querySelectorAll("#proof, #proof *:not(.sr-only)")].length > 1 &&
+              [...document.querySelectorAll("#proof, #proof [data-slot=card]")].every((each) => {
+                const box = each.getBoundingClientRect();
+                return box.left >= 0 && box.right <= ${width};
+              })`,
+          );
+        }
+        await page.evaluate(
+          `document.querySelectorAll("details[open]").forEach((each) => { each.open = false; })`,
+        );
+        if (path.endsWith("/docs")) {
+          await page.until(
+            `the search dialog opening ${what}`,
+            `(() => {
+              const dialog = document.querySelector("#docs-search-input")?.closest("dialog");
+              if (dialog?.open) return true;
+              dialog?.previousElementSibling.click();
+              return false;
+            })()`,
+          );
+          await page.evaluate(`document.querySelector("#docs-search-input").focus()`);
+          await page.tab("Input.insertText", { text: words["docs.install.title"] });
+          await page.until(
+            `a search result for "${words["docs.install.title"]}"`,
+            `Boolean(document.querySelector("dialog[open] li a"))`,
+          );
+          await page.evaluate(`document.querySelector("dialog[open]").close()`);
+        }
+        await sleep(500);
+        if (errors.length > 0) {
+          const seen = errors.map((each) => each.text).join("\n");
+          throw new Error(`${path} ${what}:\n${seen}`);
+        }
+        if (SHOTS.includes(code)) {
+          // Reduced motion, so that sections below the fold are not waiting to be scrolled into view.
+          await page.tab("Emulation.setEmulatedMedia", {
+            features: [{ name: "prefers-reduced-motion", value: "reduce" }],
+          });
+          await page.tab("Page.reload", {});
+          await sleep(1500);
+          const height = await page.evaluate(`document.documentElement.scrollHeight`);
+          const shot = await page.tab("Page.captureScreenshot", {
+            format: "jpeg",
+            quality: 70,
+            captureBeyondViewport: true,
+            clip: { x: 0, y: 0, width, height: Math.min(height, 9000), scale: 1 },
+          });
+          const name = `${code}-${path.endsWith("/docs") ? "docs" : "home"}-${width}.jpg`;
+          writeFileSync(`../screenshots/${name}`, Buffer.from(shot.data, "base64"));
+          if (!path.endsWith("/docs")) await viewportShots(page, code, width);
+        }
+        process.stdout.write(`ok ${path} ${what}\n`);
+        await page.close();
       }
     }
+  }
+  if (wide.length > 0) throw new Error(wide.join("\n"));
+
+  // What a visitor of an English page downloads: the HTML and the scripts and styles it names.
+  process.stdout.write(
+    `size header ${Object.entries(headers).reduce((sum, [key, value]) => sum + key.length + value.length + 4, 0)}\n`,
+  );
+  for (const file of ["index.html", "docs.html"]) {
+    const html = readFileSync(join("out", file), "utf8");
+    const assets = [...new Set(html.match(/\/_next\/static\/[^"'\\ ]+\.(?:js|css)/g))];
+    const bytes = assets.reduce(
+      (sum, each) => sum + statSync(join("out", each)).size,
+      0,
+    );
+    process.stdout.write(
+      `size ${file} html ${Buffer.byteLength(html)} assets ${bytes}\n`,
+    );
   }
 
   // The check checks itself: an inline script the policy does not list must be reported.

@@ -15,7 +15,7 @@ const FEATURED = [
     href: "https://www.scrolllaunch.com/products/edgepad?ref=badge",
   },
   {
-    name: "WINchester Channel (YouTube)",
+    name: "Canal WINchester (YouTube)",
     href: "https://www.youtube.com/watch?v=WMgWtFNndXM",
   },
 ];
@@ -39,7 +39,7 @@ export function SiteFooter({
           </p>
           <p className="text-dim mt-1">{t["footer.tagline"]}</p>
         </div>
-        <div className="flex flex-wrap gap-x-5">
+        <div className="relative flex flex-wrap gap-x-5">
           <Link href={localeHref(lang, "/docs")} className={LINK}>
             {t["footer.documentation"]}
           </Link>
@@ -71,7 +71,9 @@ export function SiteFooter({
           <a href="#top" className={LINK}>
             {t["footer.top"]}
           </a>
-          {path ? <LanguageMenu lang={lang} path={path} up /> : null}
+          {path ? (
+            <LanguageMenu lang={lang} path={path} up className="max-sm:static" />
+          ) : null}
         </div>
       </div>
       {/* Launch directories look for a link back in this page's HTML. */}
@@ -85,7 +87,7 @@ export function SiteFooter({
             rel="noreferrer noopener"
             className={LINK}
           >
-            {name}
+            <bdi>{name}</bdi>
           </a>
         ))}
       </div>

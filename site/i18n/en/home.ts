@@ -185,7 +185,7 @@ const home = {
   "limits.lede":
     "The default Bluetooth link's own limits are the price of having no server in the middle. Nothing here is hidden because it is inconvenient.",
   "limits.link":
-    "The default link is Bluetooth, so both ends need it, and it does not reach another room or the internet. Wi-Fi and USB connections are optional, and the phone’s half of them has not been tried on real devices yet.",
+    "The default link is Bluetooth, so both ends need it, and it does not reach another room or the internet. Wi-Fi and USB connections are optional, tried with one Android phone and one Windows laptop, not with a Mac or Linux laptop.",
   "limits.testing":
     "Mac and Linux are still in testing. Please use them at your own risk. 5.0.0 was tried on an Android phone and a Windows laptop; the Mac and Linux apps are checked by automated tests in CI and are not confirmed on a device, and the Linux arm64 build has never been run on one.",
   "limits.release":
@@ -202,9 +202,27 @@ const home = {
     "Task Manager, and anything running as administrator, ignores the phone unless Edgepad runs as administrator too. The lock screen, UAC prompts and Ctrl+Alt+Del cannot be reached at all.",
   "limits.all": "Every known limit, labelled",
 
+  "proof.eyebrow": "Proof",
+  "proof.title": "A user's review and a video.",
+  "proof.video": "Video on YouTube",
+  "proof.videoLanguage": "In Portuguese",
+  "proof.numbers": "Measured numbers",
+  "proof.measure": "Measure",
+  "proof.response": "Response time there and back (median and range)",
+  "proof.reconnect": "Reconnecting after a tap (3 tries)",
+  "proof.wifi": "Wi-Fi",
+  "proof.bluetooth": "Bluetooth",
+  "proof.about11": "about 11 ms",
+  "proof.underHalf": "under 0.5 s",
+  "proof.aboutHalf": "about 0.5 s",
+  "proof.app":
+    "The phone app opens in about 0.22 s (3 starts) and used 51–65 MB of memory while connected.",
+  "proof.conditions":
+    "One phone (Samsung Galaxy M42 5G, Android 13) on 2.4 GHz Wi-Fi, one Windows 11 laptop, a 5.6.1 test build, 24 December 2026. Your devices and Wi-Fi will differ.",
   "review.label": "From a user",
   "review.stars": "5 out of 5",
-  "review.credit": "{author}, on GitHub, shared with permission. {source}",
+  "review.credit":
+    "{author}, a daily user, on GitHub, shared with permission. {source}",
   "review.source": "Source",
 
   "get.eyebrow": "Get it",

@@ -50,14 +50,22 @@ export function Section({
  * A sub-heading inside a section. The sidebar stops at sections, but a text heading
  * still gets an id from its words and links to itself, so it can be deep-linked.
  */
-export function Sub({ children }: { children: ReactNode }) {
+export function Sub({
+  id: fixed,
+  children,
+}: {
+  /** Set where the words are translated: the anchor is the same in every language. */
+  id?: string;
+  children: ReactNode;
+}) {
   const id =
-    typeof children === "string"
+    fixed ??
+    (typeof children === "string"
       ? children
           .toLowerCase()
           .replace(/[^a-z0-9]+/g, "-")
           .replace(/^-|-$/g, "")
-      : undefined;
+      : undefined);
   return (
     <h3 id={id} className="scroll-mt-20 pt-2 text-lg font-bold md:text-xl">
       {id ? (
@@ -128,6 +136,7 @@ export function ExternalLink({
 export function C({ children }: { children: ReactNode }) {
   return (
     <code
+      dir="ltr"
       translate="no"
       className="bg-faint text-foreground rounded-md px-1.5 py-0.5 font-mono text-[0.85em] [overflow-wrap:anywhere]"
     >
