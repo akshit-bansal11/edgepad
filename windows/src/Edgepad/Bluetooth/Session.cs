@@ -385,6 +385,7 @@ internal sealed partial class Session(
         }
 
         ended.Cancel();
+        phoneStreams?.Lost();
         Interlocked.Increment(ref iconRun);
 
         // The link first, before the watches and outside the send lock. A Send blocked in a write to a phone that

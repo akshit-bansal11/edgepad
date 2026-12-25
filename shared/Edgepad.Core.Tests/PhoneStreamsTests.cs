@@ -103,6 +103,45 @@ public class PhoneStreamsTests
     }
 
     [Fact]
+    public void ThePhoneCannotAllowItsOwnCamera()
+    {
+        var time = 0L;
+        var streams = new PhoneStreams(sent.Add, TimeSpan.FromSeconds(5), clock: () => time);
+        void Claim()
+        {
+            streams.Heard("camera/live");
+            Assert.False(streams.Accepts(3, hearsAsks: true));
+        }
+
+        Claim();
+        streams.Stop(3);
+        Claim();
+        streams.Block(3);
+        Claim();
+        time += ShareCooldown.Milliseconds;
+        Claim();
+        streams.Ask(3);
+        streams.Heard("camera/error");
+        Claim();
+    }
+
+    [Fact]
+    public void AnAskStandsForTenSecondsPastALostLink()
+    {
+        var time = 0L;
+        var asks = new PhoneAsks();
+        PhoneStreams Session() => new(sent.Add, TimeSpan.FromSeconds(5), phone: "phone", clock: () => time, asks: asks);
+        var first = Session();
+        first.Ask(3);
+        first.Lost();
+
+        time = PhoneAsks.Grace - 1;
+        Assert.True(Session().Accepts(3, hearsAsks: true));
+        time = PhoneAsks.Grace;
+        Assert.False(Session().Accepts(3, hearsAsks: true));
+    }
+
+    [Fact]
     public void EveryRefusalHasItsOwnError()
     {
         Assert.Equal(DesktopError.NoPhone, PhoneStreams.Refusal(false, false, false));

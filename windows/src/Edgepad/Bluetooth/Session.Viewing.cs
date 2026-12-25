@@ -117,10 +117,11 @@ internal sealed partial class Session
     /// <summary>The phone's own screen and camera, as far as this session knows.</summary>
     internal PhoneStreams Streams => LazyInitializer.EnsureInitialized(
         ref phoneStreams,
-        () => new PhoneStreams(text => Guarded(() => Send(new Text((byte)TextKind.StreamAsk, text))), TimeSpan.FromSeconds(1), Stopped, address));
+        () => new PhoneStreams(text => Guarded(() => Send(new Text((byte)TextKind.StreamAsk, text))), TimeSpan.FromSeconds(1), Stopped, address, asks: Asked));
 
     // Kept past a session, so that a phone cannot reconnect around a stop.
     private static readonly ShareCooldown Stopped = new();
+    private static readonly PhoneAsks Asked = new();
 
     /// <summary>Why the phone cannot be asked for its picture, or null once it was.</summary>
     internal string? AskStream(int stream, bool front)

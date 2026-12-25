@@ -10,8 +10,10 @@ namespace Edgepad.Streaming;
 /// there is anything a stop has to end. <paramref name="send"/> sends one TEXT 65 payload and may block; no caller waits
 /// for it longer than <paramref name="limit"/>.
 /// </summary>
-internal sealed class PhoneStreams(Action<string> send, TimeSpan limit, ShareCooldown? cooldown = null, string phone = "", Func<long>? clock = null)
+internal sealed class PhoneStreams(Action<string> send, TimeSpan limit, ShareCooldown? cooldown = null, string phone = "", Func<long>? clock = null, PhoneAsks? asks = null)
 {
+    // What this laptop asked for, which nothing the phone says can add to.
+    private readonly PhoneAsks asked = asks ?? new();
     private readonly ShareCooldown stopped = cooldown ?? new();
     private readonly Func<long> now = clock ?? (() => Environment.TickCount64);
     private readonly Lock gate = new();
@@ -36,6 +38,7 @@ internal sealed class PhoneStreams(Action<string> send, TimeSpan limit, ShareCoo
     {
         // Asked for here: what was stopped here may come again.
         stopped.Lift(Key(stream));
+        asked.Open(Key(stream));
         lock (gate)
         {
             running[stream] = true;
@@ -48,6 +51,7 @@ internal sealed class PhoneStreams(Action<string> send, TimeSpan limit, ShareCoo
     /// <summary>One stop for a stream that was asked for or is arriving; false when there is nothing to stop.</summary>
     public bool Stop(int stream)
     {
+        asked.Close(Key(stream));
         lock (gate)
         {
             if (!running[stream])
@@ -64,7 +68,18 @@ internal sealed class PhoneStreams(Action<string> send, TimeSpan limit, ShareCoo
     }
 
     /// <summary>The person stopped this stream here: the phone cannot put it straight back, on this link or a new one.</summary>
-    public void Block(int stream) => stopped.Closed(Key(stream), now());
+    public void Block(int stream)
+    {
+        asked.Close(Key(stream));
+        stopped.Closed(Key(stream), now());
+    }
+
+    /// <summary>The link is gone without a stop: what was asked for stands a little longer, for the phone to resume.</summary>
+    public void Lost()
+    {
+        asked.Lost(Key(2), now());
+        asked.Lost(Key(3), now());
+    }
 
     /// <summary>
     /// Whether a media socket for the stream is read. A camera is one this laptop asked for and the ask still stands; an
@@ -72,15 +87,7 @@ internal sealed class PhoneStreams(Action<string> send, TimeSpan limit, ShareCoo
     /// </summary>
     public bool Accepts(int stream, bool hearsAsks)
     {
-        if (stopped.Refused(Key(stream), now()))
-        {
-            return false;
-        }
-
-        lock (gate)
-        {
-            return stream != 3 || !hearsAsks || said[stream] is StreamState.Asking or StreamState.Starting or StreamState.Live;
-        }
+        return !stopped.Refused(Key(stream), now()) && (stream != 3 || !hearsAsks || asked.Holds(Key(stream), now()));
     }
 
     public void StopAll()
@@ -98,6 +105,16 @@ internal sealed class PhoneStreams(Action<string> send, TimeSpan limit, ShareCoo
         }
 
         var stream = kind == StreamKind.Screen ? 2 : 3;
+        var going = state is StreamState.Asking or StreamState.Starting or StreamState.Live;
+        if (!going)
+        {
+            asked.Close(Key(stream));
+        }
+        else if (stream == 3 && !asked.Holds(Key(stream), now()))
+        {
+            return null;
+        }
+
         lock (gate)
         {
             said[stream] = state;
@@ -109,6 +126,12 @@ internal sealed class PhoneStreams(Action<string> send, TimeSpan limit, ShareCoo
     /// <summary>The stream's media socket is being read, or no longer is.</summary>
     public void Showing(int stream, bool on)
     {
+        // A resumed stream is the same request going on.
+        if (on && asked.Holds(Key(stream), now()))
+        {
+            asked.Open(Key(stream));
+        }
+
         lock (gate)
         {
             showing[stream] = on;
@@ -122,6 +145,53 @@ internal sealed class PhoneStreams(Action<string> send, TimeSpan limit, ShareCoo
 
     // Off this thread, so that a link that has stopped taking bytes holds up neither the window nor a quit.
     private void Post(string text) => Task.Run(() => send(text)).Wait(limit);
+}
+
+/// <summary>
+/// The streams this laptop has asked a phone for and not ended. Kept past a session, so that a camera the phone resumes
+/// after a lost link is still one that was asked for.
+/// </summary>
+internal sealed class PhoneAsks
+{
+    public const long Grace = 10_000;
+
+    private readonly Lock gate = new();
+    private readonly Dictionary<string, long> until = new(StringComparer.OrdinalIgnoreCase);
+
+    public void Open(string key)
+    {
+        lock (gate)
+        {
+            until[key] = long.MaxValue;
+        }
+    }
+
+    public void Close(string key)
+    {
+        lock (gate)
+        {
+            until.Remove(key);
+        }
+    }
+
+    public void Lost(string key, long nowMs)
+    {
+        lock (gate)
+        {
+            if (until.TryGetValue(key, out var end) && end == long.MaxValue)
+            {
+                until[key] = nowMs + Grace;
+            }
+        }
+    }
+
+    public bool Holds(string key, long nowMs)
+    {
+        lock (gate)
+        {
+            return until.TryGetValue(key, out var end) && nowMs < end;
+        }
+    }
 }
 
 /// <summary>Where the phone's pictures go. Called on a media socket's thread.</summary>

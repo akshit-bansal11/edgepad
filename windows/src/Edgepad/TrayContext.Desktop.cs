@@ -8,6 +8,7 @@ using Edgepad.Macros;
 using Edgepad.Net;
 using Edgepad.Network;
 using Edgepad.Notify;
+using Edgepad.Protocol;
 using Edgepad.Startup;
 using Edgepad.Streaming;
 using Edgepad.Transfer;
