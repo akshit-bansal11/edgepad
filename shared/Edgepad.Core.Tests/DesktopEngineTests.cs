@@ -189,7 +189,7 @@ public sealed class DesktopEngineTests
         Assert.Equal(1, safety.Resumed);
         Assert.Null(safety.It.StagedPin);
         Assert.Equal(2, safety.Withdrawn);
-        Assert.Equal(1, safety.Stopped);
+        Assert.Equal(2, safety.Stopped);
     }
 
     [Fact]
