@@ -29,14 +29,7 @@ jobs:
       - name: Toolchain (rust-toolchain.toml)
         run: rustup show
       - name: Format
-        run: |
-          cargo fmt --all
-          git diff --exit-code -- . || exit 1
-      - if: failure()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: camera-fmt
-          path: camera/**/*.rs
+        run: cargo fmt --all --check
       - name: Lint
         run: cargo clippy --all-targets --locked -- -D warnings
       - name: Unit tests
