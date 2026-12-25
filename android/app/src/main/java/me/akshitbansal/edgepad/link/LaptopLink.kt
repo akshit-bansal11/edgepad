@@ -195,6 +195,9 @@ class LaptopLink(
     /** The laptop's address on a network link, for the transfer's second socket; null on Bluetooth. */
     val peer: InetAddress? get() = transport.peer
 
+    /** [LinkTransport.via]. */
+    val via: Transport? get() = transport.via
+
     /** [LinkTransport.relayDial]. */
     val relayDial: RelayDial? get() = transport.relayDial
 

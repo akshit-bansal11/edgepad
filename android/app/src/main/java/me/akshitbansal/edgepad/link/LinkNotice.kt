@@ -51,7 +51,7 @@ internal fun linkNotice(
     )
 }
 
-private fun nameOf(laptop: Laptop): String = laptop.state.laptopName?.takeIf { it.isNotEmpty() } ?: laptop.name
+internal fun nameOf(laptop: Laptop): String = laptop.state.laptopName?.takeIf { it.isNotEmpty() } ?: laptop.name
 
 /** Dropped on its own with an attempt under way or one on its timer, and with attempts left. */
 private fun beingWonBack(laptop: Laptop): Boolean =

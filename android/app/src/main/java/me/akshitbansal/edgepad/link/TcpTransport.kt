@@ -69,6 +69,9 @@ class TcpTransport(
 
     override val peer: InetAddress? get() = connectedHost
 
+    @Volatile override var via: Transport? = null
+        private set
+
     @Volatile override var deviceId: String? = null
         private set
 
@@ -209,6 +212,7 @@ class TcpTransport(
             try {
                 val streams = handshake(s, showCode, confirmed)
                 connectedHost = host
+                via = interfaceOf(s.localAddress)?.let(::transportOfInterface)
                 return streams
             } catch (e: LinkFailure) {
                 // Something else on the network may answer at one of the laptop's addresses: one that cannot
@@ -318,6 +322,14 @@ class TcpTransport(
         }
         return ready(s, stored, channel)
     }
+
+    // The name of the interface that carries [address], null when it cannot be told.
+    private fun interfaceOf(address: InetAddress): String? =
+        try {
+            NetworkInterface.getByInetAddress(address)?.name
+        } catch (e: SocketException) {
+            null
+        }
 
     /**
      * The link sends nothing while idle and its read has no timeout, so a laptop that vanished (lid shut, Wi-Fi
