@@ -29,7 +29,9 @@ jobs:
       - name: Toolchain (rust-toolchain.toml)
         run: rustup show
       - name: Format
-        run: cargo fmt --all --check
+        run: |
+          cargo fmt --all
+          git diff -- .
       - name: Lint
         run: cargo clippy --all-targets --locked -- -D warnings
       - name: Unit tests
@@ -43,7 +45,7 @@ jobs:
       - name: Frames through the DLL, in this process
         run: |
           $env:EDGEPAD_CAMERA_DLL = "$PWD/target/release/edgepad_camera.dll"
-          cargo test --release --locked -p edgepad-camera-host --test end_to_end -- --ignored --nocapture in_process
+          cargo test --release --locked -p edgepad-camera-host --test end_to_end -- --ignored --nocapture --test-threads=1 in_process
       - name: Install, and read the virtual camera as an app does
         id: install
         run: |

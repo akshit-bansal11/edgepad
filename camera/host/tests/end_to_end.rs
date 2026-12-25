@@ -12,7 +12,7 @@ use windows::Win32::System::Com::{
     COINIT_MULTITHREADED, CoInitializeEx, CoTaskMemFree, IClassFactory,
 };
 use windows::Win32::System::LibraryLoader::{GetProcAddress, LoadLibraryW};
-use windows::core::{GUID, HRESULT, HSTRING, Interface, PWSTR, s};
+use windows::core::{GUID, HRESULT, HSTRING, IUnknown, Interface, PWSTR, s};
 
 type GetClass = unsafe extern "system" fn(*const GUID, *const GUID, *mut *mut c_void) -> HRESULT;
 
@@ -271,4 +271,183 @@ fn virtual_camera_is_read_like_a_webcam() {
     let _ = unsafe { source.Shutdown() };
     camera.stop().expect("remove the virtual camera");
     assert!(devices().is_empty(), "the camera is still listed");
+}
+
+#[test]
+#[ignore = "needs the built DLL; CI runs it after the release build"]
+fn in_process_old_pictures_never_come_back() {
+    startup();
+    let feed = Feed::new().unwrap();
+    let first = source(&feed);
+    let mut watching = Camera::open(&first, NV12);
+    let push = |picture: &[u8]| feed.push_frame(picture, 1280, 720).unwrap();
+    while_pushing(push, || watching.wait_for("live", LIT));
+
+    // The feed stays but pushes nothing, as a hung phone would look.
+    thread::sleep(Duration::from_millis(1500));
+    for _ in 0..3 {
+        watching.brightness();
+    }
+    let end = Instant::now() + Duration::from_secs(5);
+    while Instant::now() < end {
+        let again = source(&feed);
+        let mut opened = Camera::open(&again, NV12);
+        for _ in 0..8 {
+            assert!(DARK(opened.brightness()), "an old picture reached a new reader");
+            assert!(DARK(watching.brightness()), "an old picture came back");
+        }
+        drop(opened);
+        // SAFETY: a live source.
+        unsafe { again.Shutdown().unwrap() };
+    }
+
+    // Stopped altogether, straight after a push.
+    feed.push_frame(&test_picture(1280, 720, 0), 1280, 720).unwrap();
+    drop(feed);
+    thread::sleep(Duration::from_millis(1500));
+    for _ in 0..3 {
+        watching.brightness();
+    }
+    let end = Instant::now() + Duration::from_secs(3);
+    while Instant::now() < end {
+        assert!(DARK(watching.brightness()), "a picture outlived its feed");
+    }
+    // SAFETY: a live source.
+    unsafe { first.Shutdown().unwrap() };
+}
+
+/// The source driven by its events, as the Frame Server drives it.
+struct Driven {
+    source: IMFMediaSource,
+    stream: Option<IMFMediaStream>,
+}
+
+/// The next event, failing the test instead of hanging it.
+fn event(from: &IMFMediaEventGenerator) -> (u32, IMFMediaEvent) {
+    let end = Instant::now() + Duration::from_secs(5);
+    loop {
+        // SAFETY: a live event generator.
+        match unsafe { from.GetEvent(MF_EVENT_FLAG_NO_WAIT) } {
+            // SAFETY: a live event.
+            Ok(found) => return (unsafe { found.GetType().unwrap() }, found),
+            Err(e) => {
+                assert_eq!(e.code(), MF_E_NO_EVENTS_AVAILABLE, "{e}");
+                assert!(Instant::now() < end, "no event came");
+                thread::sleep(Duration::from_millis(5));
+            }
+        }
+    }
+}
+
+fn object<T: Interface>(event: &IMFMediaEvent) -> T {
+    // SAFETY: a live event whose value is an object.
+    let value = unsafe { event.GetValue().unwrap() };
+    IUnknown::try_from(&value).unwrap().cast().unwrap()
+}
+
+impl Driven {
+    /// Starts with the stream selected, deselected, or as the source offers it. Returns whether
+    /// a stream was announced.
+    fn start(&mut self, select: Option<bool>) -> bool {
+        // SAFETY: live objects.
+        unsafe {
+            let wanted = self.source.CreatePresentationDescriptor().unwrap();
+            match select {
+                Some(true) => wanted.SelectStream(0).unwrap(),
+                Some(false) => wanted.DeselectStream(0).unwrap(),
+                None => {}
+            }
+            self.source
+                .Start(&wanted, &GUID::zeroed(), &PROPVARIANT::default())
+                .unwrap();
+        }
+        let mut announced = false;
+        loop {
+            let (kind, found) = event(&self.source);
+            if kind == MENewStream.0 as u32 || kind == MEUpdatedStream.0 as u32 {
+                self.stream = Some(object(&found));
+                announced = true;
+            } else if kind == MESourceStarted.0 as u32 {
+                return announced;
+            }
+        }
+    }
+
+    fn request(&self) {
+        // SAFETY: a live stream, no token.
+        unsafe {
+            self.stream
+                .as_ref()
+                .unwrap()
+                .RequestSample(None::<&IUnknown>)
+                .unwrap();
+        }
+    }
+
+    /// Reads stream events up to the wanted one. An error event fails the test.
+    fn until(&self, wanted: MF_EVENT_TYPE) -> IMFMediaEvent {
+        loop {
+            let (kind, found) = event(self.stream.as_ref().unwrap());
+            assert_ne!(kind, MEError.0 as u32, "the stream reported an error");
+            if kind == wanted.0 as u32 {
+                return found;
+            }
+        }
+    }
+
+    fn frame(&self) -> IMFSample {
+        self.request();
+        object(&self.until(MEMediaSample))
+    }
+
+    fn stop(&self) {
+        // SAFETY: a live source.
+        unsafe { self.source.Stop().unwrap() };
+        while event(&self.source).0 != MESourceStopped.0 as u32 {}
+    }
+}
+
+#[test]
+#[ignore = "needs the built DLL; CI runs it after the release build"]
+fn in_process_stops_with_every_sample_held_and_starts_again() {
+    startup();
+    let feed = Feed::new().unwrap();
+    let mut camera = Driven { source: source(&feed), stream: None };
+    assert!(camera.start(None));
+    let held: Vec<IMFSample> = (0..10).map(|_| camera.frame()).collect();
+    // One more than the pool holds: the camera is now waiting for a sample.
+    camera.request();
+    thread::sleep(Duration::from_millis(300));
+    camera.stop();
+    camera.until(MEStreamStopped);
+    assert!(camera.start(None));
+    camera.frame();
+    drop(held);
+    // SAFETY: a live source.
+    unsafe { camera.source.Shutdown().unwrap() };
+}
+
+#[test]
+#[ignore = "needs the built DLL; CI runs it after the release build"]
+fn in_process_gives_frames_after_every_deselect_stop_and_start() {
+    startup();
+    let feed = Feed::new().unwrap();
+    let mut camera = Driven { source: source(&feed), stream: None };
+    for round in 0..2 {
+        assert!(camera.start(Some(true)), "select, round {round}");
+        camera.frame();
+        assert!(!camera.start(Some(false)), "deselect, round {round}");
+        assert!(camera.start(Some(true)), "select again, round {round}");
+        camera.frame();
+        camera.stop();
+        assert!(camera.start(None), "start after stop, round {round}");
+        camera.frame();
+        camera.stop();
+    }
+    assert!(!camera.start(Some(false)));
+    camera.stop();
+    assert!(camera.start(None), "start after a deselect and a stop");
+    camera.frame();
+    // SAFETY: a live source.
+    unsafe { camera.source.Shutdown().unwrap() };
 }
