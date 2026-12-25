@@ -14,9 +14,9 @@ import android.window.OnBackInvokedDispatcher
 import me.akshitbansal.edgepad.MainActivity.Companion.BACK_AGAIN_MS
 import me.akshitbansal.edgepad.MainActivity.Companion.DISCORD_URL
 import me.akshitbansal.edgepad.MainActivity.Companion.GITHUB_URL
+import me.akshitbansal.edgepad.MainActivity.Companion.REQUEST_WEBCAM
 import me.akshitbansal.edgepad.MainActivity.Companion.WHATS_NEW_DELAY_MS
 import me.akshitbansal.edgepad.MainActivity.Companion.alwaysSideways
-import me.akshitbansal.edgepad.MainActivity.Companion.REQUEST_WEBCAM
 import me.akshitbansal.edgepad.MainActivity.Companion.followsPhone
 import me.akshitbansal.edgepad.MainActivity.Companion.immersive
 import me.akshitbansal.edgepad.MainActivity.Companion.laptopScreens
@@ -53,7 +53,6 @@ import me.akshitbansal.edgepad.screens.DataUsesScreen
 import me.akshitbansal.edgepad.screens.DeveloperHub
 import me.akshitbansal.edgepad.screens.DialFeelScreen
 import me.akshitbansal.edgepad.screens.DisplayScreen
-import me.akshitbansal.edgepad.screens.WebcamScreen
 import me.akshitbansal.edgepad.screens.GamepadLayoutScreen
 import me.akshitbansal.edgepad.screens.GamepadScreen
 import me.akshitbansal.edgepad.screens.GamepadSettingsScreen
@@ -81,6 +80,7 @@ import me.akshitbansal.edgepad.screens.SharingScreen
 import me.akshitbansal.edgepad.screens.SurfaceSettingsScreen
 import me.akshitbansal.edgepad.screens.SystemHub
 import me.akshitbansal.edgepad.screens.TipCard
+import me.akshitbansal.edgepad.screens.WebcamScreen
 import me.akshitbansal.edgepad.screens.fillCutout
 import me.akshitbansal.edgepad.screens.hideBars
 import me.akshitbansal.edgepad.surface.ControlSurface

@@ -62,6 +62,7 @@ class CameraSource(
     private var toEncoder: EGLSurface? = null
     private var width = LONG_EDGE
     private var height = SHORT_EDGE
+
     // As nearly every phone has it; corrected once the camera says.
     private var sensor = 90
     private var facingFront = front

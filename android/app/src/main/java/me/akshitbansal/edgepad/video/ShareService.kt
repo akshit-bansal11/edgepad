@@ -35,7 +35,6 @@ private const val CHANNEL = "share"
 private const val NOTICE_ID = 7
 private const val TICK_MS = 1_000L
 
-
 /**
  * This phone's screen, sent to one laptop to look at. It exists only between a tap followed by Android's own capture
  * prompt and the first of: Stop, the screen going off or locking, the laptop closing its socket, the link ending, the

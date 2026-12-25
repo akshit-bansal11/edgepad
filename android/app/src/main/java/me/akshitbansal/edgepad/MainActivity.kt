@@ -61,7 +61,6 @@ import me.akshitbansal.edgepad.screens.ControlsPopup
 import me.akshitbansal.edgepad.screens.DeviceRef
 import me.akshitbansal.edgepad.screens.DeviceSource
 import me.akshitbansal.edgepad.screens.DisplayScreen
-import me.akshitbansal.edgepad.screens.WebcamScreen
 import me.akshitbansal.edgepad.screens.GamepadScreen
 import me.akshitbansal.edgepad.screens.HidScreen
 import me.akshitbansal.edgepad.screens.LiveBatteries
@@ -77,6 +76,7 @@ import me.akshitbansal.edgepad.screens.SheetRegistry
 import me.akshitbansal.edgepad.screens.SystemHub
 import me.akshitbansal.edgepad.screens.SystemScreen
 import me.akshitbansal.edgepad.screens.Ui
+import me.akshitbansal.edgepad.screens.WebcamScreen
 import me.akshitbansal.edgepad.screens.WhatsNewSheet
 import me.akshitbansal.edgepad.screens.XferCard
 import me.akshitbansal.edgepad.screens.hideBars
