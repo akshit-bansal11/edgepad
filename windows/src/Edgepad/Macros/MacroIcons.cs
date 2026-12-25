@@ -88,9 +88,11 @@ internal static partial class MacroIcons
     /// because it is the whole decision: the Win32 calls it chooses between cannot be exercised on a build
     /// machine that has no real program icons on it, but which one gets called can.
     /// </summary>
-    internal static Source SourceFor(string? path)
+    internal static Source SourceFor(string? path, Func<string, bool>? exists = null)
     {
-        if (string.IsNullOrEmpty(path) || !File.Exists(path))
+        // Every picture is read through here, so this is where a file on another machine is left alone: looking at it
+        // would sign in there. Such a macro keeps its path and still runs when pressed; its button is the plain one.
+        if (string.IsNullOrEmpty(path) || !LocalPath.Is(path) || !(exists ?? File.Exists)(path))
         {
             // Folders and URLs land here too. Both could be given an icon — the shell has one for a folder,
             // and a URL's site has a favicon — and neither is worth a web request or a shell interop layer

@@ -9,11 +9,14 @@ namespace Edgepad.DesktopApp;
 /// </summary>
 internal readonly record struct DesktopPageAnswer(string? Error = null, Action? Dialog = null);
 
-/// <summary>What the pages need from the system. <paramref name="Post"/> runs on the engine's UI thread.</summary>
+/// <summary>
+/// What the pages need from the system. <paramref name="Post"/> runs on the engine's UI thread. <paramref name="IconPng"/>
+/// may fetch a link's site icon only when its second argument says so.
+/// </summary>
 internal sealed record DesktopPageHost(
     Func<bool, string?> PickFile,
     Func<string, string?> RecordShortcut,
-    Func<Macro, Task<byte[]?>> IconPng,
+    Func<Macro, bool, Task<byte[]?>> IconPng,
     Func<string, AgentStatus> Status,
     Func<string, Task<AgentStatus>> Connect,
     Func<string, Task<AgentStatus>> Disconnect,
@@ -154,14 +157,13 @@ internal sealed class DesktopPages(MacroStore macros, IntegrationSettings settin
 
     private async Task Preview(string target, string? icon, uint mine)
     {
+        // An address the page names and nobody saved must not make the engine fetch it: it could be one inside the home
+        // network. Only a saved macro's site is asked; any other shows what is already kept.
+        var saved = macros.Macros.Any(m => m.Kind == MacroKind.Open && m.Target == target && m.Icon == icon);
         byte[]? png = null;
         try
         {
-            // Reading a network path the page names would hand the server this user's sign-in.
-            if (!Remote(target) && !Remote(icon))
-            {
-                png = await host.IconPng(new Macro(string.Empty, target, null, icon)).ConfigureAwait(false);
-            }
+            png = await host.IconPng(new Macro(string.Empty, target, null, icon), saved).ConfigureAwait(false);
         }
         catch (Exception e)
         {
@@ -177,9 +179,6 @@ internal sealed class DesktopPages(MacroStore macros, IntegrationSettings settin
             }
         });
     }
-
-    private static bool Remote(string? path) =>
-        path?.Trim().Trim('"') is { } plain && (plain.StartsWith(@"\\", StringComparison.Ordinal) || plain.StartsWith("//", StringComparison.Ordinal));
 
     private AgentStatus Status(string id)
     {

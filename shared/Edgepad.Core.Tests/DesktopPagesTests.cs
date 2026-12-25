@@ -12,6 +12,7 @@ public sealed class DesktopPagesTests : IDisposable
     private readonly string dir = Path.Combine(Path.GetTempPath(), "edgepad-tests-" + Guid.NewGuid().ToString("N"));
     private readonly Launcher launcher = new();
     private readonly List<string> copied = [];
+    private readonly List<bool> fetches = [];
     private readonly MacroStore store;
     private readonly IntegrationSettings settings;
     private readonly DesktopPages pages;
@@ -27,7 +28,11 @@ public sealed class DesktopPagesTests : IDisposable
         pages = new DesktopPages(store, settings, new DesktopPageHost(
             _ => chosen,
             _ => chosen,
-            _ => Task.FromResult<byte[]?>([1, 2, 3]),
+            (_, fetch) =>
+            {
+                fetches.Add(fetch);
+                return Task.FromResult<byte[]?>([1, 2, 3]);
+            },
             _ => status,
             _ => connecting.Task,
             _ => connecting.Task,
@@ -138,15 +143,30 @@ public sealed class DesktopPagesTests : IDisposable
         Assert.Equal(1u, pages.Macros.Picked!.Seq);
     }
 
-    [Theory]
-    [InlineData(@"\\server\share\a.exe", null)]
-    [InlineData("\"//server/a.exe\"", null)]
-    [InlineData(@"C:\a.exe", "AQID")]
-    public void ANetworkPathThePageNamesIsNotRead(string target, string? png)
+    [Fact]
+    public void AnAddressNobodySavedIsNotFetched()
     {
-        _ = pages.Run(new DesktopCommand.PreviewMacro(target));
+        _ = pages.Run(new DesktopCommand.PreviewMacro("http://192.168.1.1/"));
+        Assert.Equal([false], fetches);
+        Assert.Equal("AQID", pages.Macros.Preview!.Png);
 
-        Assert.Equal(png, pages.Macros.Preview!.Png);
+        Assert.Null(Save(Item("Router", "http://192.168.1.1/")).Error);
+        _ = pages.Run(new DesktopCommand.PreviewMacro("http://192.168.1.1/"));
+
+        Assert.Equal([false, true], fetches);
+    }
+
+    [Fact]
+    public void AMacroOnANetworkPathSurvivesASaveUnchanged()
+    {
+        var old = new Macro("Share", @"\\server\share\a.exe", null, @"\\server\share\a.ico");
+        Assert.Null(store.Save([old]));
+        var opened = pages.Macros;
+
+        Assert.Null(Save(opened.Revision, [.. opened.Items, Item("b", "b.exe")], []).Error);
+
+        Assert.Equal(old, store.Macros[0]);
+        Assert.Empty(fetches);
     }
 
     [Fact]

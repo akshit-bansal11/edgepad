@@ -22,7 +22,7 @@ internal static class DesktopPagesWindows
         var pages = new DesktopPages(macros, integrations.Settings, new DesktopPageHost(
             icon => PickFile(icon, owner()),
             current => RecordShortcut(current, owner()),
-            macro => IconPng(macros, macro),
+            (macro, fetch) => IconPng(macros, macro, fetch),
             integrations.Status,
             integrations.ConnectAsync,
             integrations.DisconnectAsync,
@@ -67,10 +67,13 @@ internal static class DesktopPagesWindows
     }
 
     // The same picture the old editor showed: the program's own, or for a link its site's.
-    private static async Task<byte[]?> IconPng(MacroStore macros, Macro macro)
+    private static async Task<byte[]?> IconPng(MacroStore macros, Macro macro, bool fetch)
     {
         var png = await Task.Run(() => MacroIcons.Png(macro)).ConfigureAwait(false);
-        if (png is null && await macros.Favicons.EnsureAsync(macro, CancellationToken.None).ConfigureAwait(false) is { } site)
+        if (png is null
+            && (fetch
+                ? await macros.Favicons.EnsureAsync(macro, CancellationToken.None).ConfigureAwait(false)
+                : macros.Favicons.CachedPath(macro)) is { } site)
         {
             png = await Task.Run(() => MacroIcons.PngForPath(site, MacroIconChunks.DefaultSize)).ConfigureAwait(false);
         }
