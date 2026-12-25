@@ -33,6 +33,8 @@
   "error.needsPin": "Set a PIN for this level",
   "error.notHeld": "Choose Change before editing security",
   "error.conflict": "It changed elsewhere. Try again",
+  "error.capture": "It could not be saved",
+  "error.diskFull": "The disk is full",
 
   "conn.network": "Wi-Fi or USB",
   "conn.bluetooth": "Bluetooth",
@@ -98,6 +100,9 @@
   "media.denied": "The phone said no",
   "media.locked": "Unlock your phone",
   "media.error": "The picture could not start",
+  "media.waiting": "Waiting for the phone",
+  "media.lost": "The connection was lost",
+  "media.broken": "The picture cannot be decoded",
   "media.window": "The picture is in its own window",
 
   "camera.preview": "Live picture from the phone camera",
@@ -111,10 +116,7 @@
   "camera.facing": "Camera",
   "camera.back": "Back",
   "camera.front": "Front",
-  "camera.quality": "Quality",
-  "camera.low": "720p",
-  "camera.full": "1080p",
-  "camera.ultra": "4K",
+  "camera.noSound": "No sound",
   "camera.captures": "Last captures",
   "camera.none": "No captures yet",
 

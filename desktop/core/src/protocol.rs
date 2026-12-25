@@ -6,7 +6,7 @@ use std::io::{self, Read, Write};
 
 use serde::{Deserialize, Serialize};
 
-use crate::{Command, Snapshot, Update};
+use crate::{Command, Snapshot, Update, VideoState};
 
 pub const PROTOCOL: u32 = 1;
 /// The most the engine may send in one JSON frame.
@@ -25,8 +25,8 @@ pub enum Frame {
         /// 2 is the phone's screen, 3 its camera.
         stream: u8,
         key: bool,
-        time_us: u64,
-        data: Vec<u8>,
+        /// As it came: stream, flags, time in microseconds, then the unit. The page takes it like this.
+        payload: Vec<u8>,
     },
 }
 
@@ -56,14 +56,10 @@ pub fn read_frame(input: &mut impl Read, cap: usize) -> io::Result<Frame> {
     if length < VIDEO_HEADER || !matches!(payload[0], 2 | 3) {
         return Err(bad("video frame"));
     }
-    let data = payload.split_off(VIDEO_HEADER);
-    let mut time = [0u8; 8];
-    time.copy_from_slice(&payload[2..]);
     Ok(Frame::Video {
         stream: payload[0],
         key: payload[1] & 1 == 1,
-        time_us: u64::from_le_bytes(time),
-        data,
+        payload,
     })
 }
 
@@ -97,6 +93,8 @@ pub enum Message {
         state: Box<Snapshot>,
     },
     Update(Update),
+    /// Where one of the phone's pictures stands.
+    Video(VideoState),
     Strings {
         rtl: bool,
         strings: BTreeMap<String, String>,

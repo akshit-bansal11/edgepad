@@ -1,4 +1,5 @@
 import { connect } from './bridge.js';
+import { createVideo } from './video.js';
 import { blank, button, esc, icon, isSample, loadStrings, t, useStrings } from './ui.js';
 import { camera } from './pages/camera.js';
 import { devices, dialogContent } from './pages/devices.js';
@@ -19,13 +20,15 @@ const PAGES = [
 ];
 
 // What only the window cares about: searches, the open tab, a half-written macro, the open dialog.
-const view = { search: '', folder: '', macroSearch: '', draft: null, level: null, dialog: null };
+const view = { search: '', folder: '', macroSearch: '', draft: null, level: null, dialog: null, video: null, captures: [] };
 const main = document.getElementById('main');
 const nav = document.getElementById('nav');
 const dialog = document.getElementById('dialog');
 const toast = document.getElementById('toast');
 const dark = matchMedia('(prefers-color-scheme: dark)');
 let app;
+let video;
+let front = '';
 let toastTimer;
 
 const current = () => PAGES.find(([id]) => `#${id}` === location.hash) ?? PAGES[0];
@@ -46,6 +49,8 @@ function morph(from, to) {
     }
     for (const { name } of [...have.attributes]) if (!node.hasAttribute(name)) have.removeAttribute(name);
     for (const { name, value } of [...node.attributes]) if (have.getAttribute(name) !== value) have.setAttribute(name, value);
+    // A picture's holder keeps its canvas, which no template knows of.
+    if (have.hasAttribute('data-live')) return undefined;
     const wanted = node.matches('input, textarea, select') ? { value: node.value, checked: node.checked } : null;
     morph(have, node);
     if (wanted) {
@@ -87,6 +92,7 @@ function render() {
       `<a href="#${id}" title="${esc(t(label))}"${id === page[0] ? ' aria-current="page"' : ''}>${icon(glyph)}<span>${esc(t(label))}</span></a>`,
   ).join('')}`);
   paint(main, body(page));
+  video.mount(main, app.state.settings.switches.mirrorCamera);
   const content = view.dialog && dialogContent(app.state, view.dialog);
   if (content) {
     paint(dialog, content);
@@ -102,7 +108,16 @@ function fail(key) {
   toastTimer = setTimeout(() => (toast.textContent = ''), 6000);
 }
 
-const send = (command) => app.send(command).then(() => true, (key) => (fail(key), false));
+const STREAM = { mirror: 2, cameraLive: 3 };
+
+function send(command) {
+  const id = STREAM[command.type];
+  if (id) {
+    if (command.on) video.retry(id);
+    else video.stop(id);
+  }
+  return app.send(command).then(() => true, (key) => (fail(key), false));
+}
 
 const ACTIONS = {
   folder: (a) => (view.folder = a.folder),
@@ -123,6 +138,9 @@ const ACTIONS = {
     }
   },
   fullscreen: () => document.getElementById('stage')?.requestFullscreen(),
+  photo: () => video.takePhoto(),
+  record: () => (video.recorded() === null ? video.record() : video.stopRecording()),
+  show: (a) => app.host.show(a.id).catch(fail),
 };
 
 // The code is a secret: it is asked for only while the dialog is up.
@@ -138,6 +156,16 @@ function dropDialog() {
   view.dialog = null;
 }
 
+/** A picture goes with its page: it is cleared, and the engine hears that nobody shows it. */
+function leave(page) {
+  const id = { screen: 2, camera: 3 }[page];
+  if (!id) return;
+  const told = id === 2 ? app.state.screen.status : app.state.camera.status;
+  if (!video.isOn(id) && told === 'off') return;
+  video.stop(id);
+  send({ type: 'closeVideo', stream: id });
+}
+
 /** `#devices/pair`, from the tray or Home, is the Devices page with the pairing dialog up. */
 function arrive() {
   const pair = location.hash === '#devices/pair';
@@ -147,6 +175,8 @@ function arrive() {
   // Security is held open only while its page is in front.
   if (current()[0] !== 'devices' && app.state.security.open) send({ type: 'closeSecurity' });
   view.level = null;
+  if (front !== current()[0]) leave(front);
+  front = current()[0];
   app.remember(current()[0]);
   render();
   main.scrollTop = 0;
@@ -212,17 +242,31 @@ dark.addEventListener('change', () => render());
 function hear({ key, value }) {
   if (key === 'strings') useStrings(value.strings, value.rtl);
   else if (key === 'refused') fail(value);
+  else if (key === 'video') video.set(value);
+  else if (key === 'captures') view.captures = value;
+  else if (key === 'finish') video.stopRecording();
   else app.state[key] = value;
+  if (key === 'phone' && !value) {
+    video.stop(2);
+    video.stop(3);
+  }
   render();
 }
 
 await loadStrings('en');
 const early = [];
-app = await connect((update) => {
-  if (!app) return early.push(update);
-  return hear(update);
-});
+// The pictures need the app's host, which is there once connect has answered.
+app = await connect(
+  (update) => (video ? hear(update) : early.push(update)),
+  (unit) => video?.unit(unit),
+);
+video = createVideo({ host: app.host, send, page: () => current()[0], changed: () => render(), fail });
+view.video = video;
+view.captures = app.captures;
+for (const said of app.videos) video.set(said);
 useStrings(app.strings, app.rtl);
 for (const update of early) hear(update);
 if (app.page && !location.hash) history.replaceState(null, '', `#${app.page}`);
 arrive();
+document.addEventListener('fullscreenchange', () => app.host.fullScreen(!!document.fullscreenElement));
+app.start();

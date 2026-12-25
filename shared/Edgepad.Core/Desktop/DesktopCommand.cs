@@ -55,6 +55,9 @@ internal enum DesktopScenario { Connected, Viewed, Attention, Empty, Disconnecte
 [JsonDerivedType(typeof(OpenMacros), "openMacros")]
 [JsonDerivedType(typeof(OpenIntegrations), "openIntegrations")]
 [JsonDerivedType(typeof(OpenDevelopers), "openDevelopers")]
+[JsonDerivedType(typeof(CloseVideo), "closeVideo")]
+[JsonDerivedType(typeof(VideoKeyframe), "videoKeyframe")]
+[JsonDerivedType(typeof(VideoUnsupported), "videoUnsupported")]
 [JsonDerivedType(typeof(Retry), "retry")]
 [JsonDerivedType(typeof(SetScenario), "setScenario")]
 [JsonDerivedType(typeof(SetFacing), "setFacing")]
@@ -147,6 +150,12 @@ internal abstract record DesktopCommand
 
     public sealed record OpenDevelopers : DesktopCommand;
 
+    public sealed record CloseVideo(int Stream) : DesktopCommand;
+
+    public sealed record VideoKeyframe(int Stream) : DesktopCommand;
+
+    public sealed record VideoUnsupported : DesktopCommand;
+
     public sealed record Retry : DesktopCommand;
 
     public sealed record SetScenario(DesktopScenario Scenario) : DesktopCommand;
@@ -212,6 +221,8 @@ internal abstract record DesktopCommand
         CameraLive c => Enum.IsDefined(c.Facing),
         SaveSecurity c => c.Level is >= 1 and <= 3,
         ForgetDevice c => c.Id.Length is > 0 and <= MaxName,
+        CloseVideo c => c.Stream is 2 or 3,
+        VideoKeyframe c => c.Stream is 2 or 3,
         SetScenario c => Enum.IsDefined(c.Scenario),
         SetFacing c => Enum.IsDefined(c.Facing),
         SetQuality c => Enum.IsDefined(c.Quality),
