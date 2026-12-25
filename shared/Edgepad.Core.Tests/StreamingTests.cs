@@ -402,6 +402,36 @@ public sealed class StreamingTests
         Assert.Equal(expected, DesktopLock.Judge(state, flags, defaultDesktop, saver, () => prompt).ToString());
 
     [Fact]
+    public void ACardTheTrayNoLongerSpeaksForComesBack()
+    {
+        var views = new HiddenViews();
+        var back = 0;
+        var view = new ViewNotice("phone", () => { }, () => back++);
+        views.Began(view);
+        Assert.Equal([view], views.Live);
+        Assert.Empty(views.All);
+
+        views.Changed += () =>
+        {
+            foreach (var hidden in views.All)
+            {
+                hidden.TrayShows = true;
+            }
+        };
+        view.TrayShows = false;
+        Assert.Equal(0, back);
+        Assert.True(view.Hide(views));
+
+        view.TrayShows = false;
+        Assert.Equal(1, back);
+        Assert.False(view.Hidden);
+
+        views.Ended(view);
+        Assert.Empty(views.Live);
+        Assert.Empty(views.All);
+    }
+
+    [Fact]
     public void AHiddenCardIsSpokenForByTheTrayOrNothingIsSent()
     {
         var views = new HiddenViews();

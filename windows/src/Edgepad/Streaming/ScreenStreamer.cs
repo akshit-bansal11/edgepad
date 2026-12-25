@@ -94,9 +94,10 @@ internal sealed partial class ScreenStreamer(
             {
                 try
                 {
-                    notice = new ViewNotice(phone, stoppedByOwner);
+                    notice = new ViewNotice(phone, stoppedByOwner, recall: () => { if (bar is { IsDisposed: false }) { bar.Show(); } });
                     bar = new ViewingBar(phone, stoppedByOwner, hidden: () => notice.Hide(HiddenViews.Shared));
                     bar.Show();
+                    HiddenViews.Shared.Began(notice);
                     shown.SetResult();
                 }
                 catch (Exception e)
@@ -150,7 +151,7 @@ internal sealed partial class ScreenStreamer(
 
             if (notice is not null)
             {
-                HiddenViews.Shared.Remove(notice);
+                HiddenViews.Shared.Ended(notice);
             }
 
             // Posted after the one that shows it, so the bar exists by the time this runs.
