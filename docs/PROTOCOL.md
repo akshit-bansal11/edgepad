@@ -28,7 +28,7 @@ The transport is a byte stream: RFCOMM, or the encrypted network link described 
 | `0x03` | PIN_REQUEST | attemptsLeft u8, lockedSeconds u16 | laptop to phone | asks for the PIN, or says the phone is locked out; only between the trust question and HELLO_ACK; see [The PIN](#the-pin) |
 | `0x04` | PIN_ANSWER | six bytes, each 0 to 9 | phone to laptop | the PIN, one digit value per byte (not ASCII); only as the answer to PIN_REQUEST |
 | `0x05` | BULK_HELLO | magic `EDGP`, version u8 | phone to laptop | the first frame of the second socket a phone opens for file transfers; HELLO's shape under its own type; see [The second socket](#the-second-socket) |
-| `0x06` | MEDIA_HELLO | magic `EDGP`, version u8, stream u8 | phone to laptop | the first frame of a media socket; stream 1 is the laptop's screen, 2 the phone's screen, 3 the phone's camera; see [Media sockets](#media-sockets) |
+| `0x06` | MEDIA_HELLO | magic `EDGP`, version u8, stream u8 | phone to laptop | the first frame of a media socket; stream 1 is the laptop's screen, 2 the phone's screen, 3 the phone's camera, 4 the laptop's camera; see [Media sockets](#media-sockets) |
 | `0x14` | POINT | x u16, y u16 | phone to laptop | a touch on the laptop screen the phone is viewing, 0 to 65535 across it; dropped and counted unless a screen view is live |
 | `0x50` | FILE_BEGIN | fileType u8, length u8, size u32, UTF-8 name | laptop to phone | starts a capture file the phone asked for; see [Saving a capture on the phone](#saving-a-capture-on-the-phone) |
 | `0x51` | FILE_CHUNK | seq u8, length u8, up to 255 bytes | laptop to phone | one piece of that file; seq is the piece's index mod 256 |
@@ -451,12 +451,18 @@ After HELLO_ACK the socket carries records, not frames: type u8, length u32 litt
 | 3 | FRAME | seq u32, flags u8 (bit 0 keyframe), delayMs u16 (0xFFFF unknown), Annex B H.264 of at least one byte | source |
 | 4 | ACK | seq u32 | sink, once per FRAME, shown or dropped |
 | 5 | KEYFRAME | none | sink |
-| 6 | STATE | code u8: 1 live, 2 blocked, 3 no encoder, 4 stopped by the owner, 5 busy, 6 failed | source, or the sink: 4 (its window was closed) or 5 (another stream took the window), also before REQUEST. Both of a sink's are final: it closes and the source does not try again by itself |
+| 6 | STATE | code u8: 1 live, 2 blocked, 3 no encoder, 4 stopped by the owner, 5 busy, 6 failed, 7 no camera, 8 denied (7 and 8 from stream 4 only) | source, or the sink: 4 (its window was closed) or 5 (another stream took the window), also before REQUEST. Both of a sink's are final: it closes and the source does not try again by itself |
 | 7 | ALIVE | none | source, every second |
 
 A payload is at most 2,097,152 bytes and a fixed record has exactly its length. An unknown type, a record from the wrong end or a longer one closes the socket. The source has at most 3 frames unacknowledged. The sink closes after 5 s with no record, and removes the picture at once on STATE 2. `protocol/media-vectors.txt` holds the golden records.
 
 A Windows laptop that is showing a permission prompt sends STATE 2, and names `screen:asking` in TEXT 24 on the control link before it; the TEXT 24 that follows without it says the prompt is gone, and the picture comes back by itself. A locked, switched away or unreadable session is STATE 2 alone.
+
+## The laptop's camera
+
+Stream 4 is the laptop's own camera shown on the phone. It runs as stream 1 does: the phone opens the socket and sends REQUEST, the laptop sends CONFIG (at most 1280x720, 30 a second), FRAME, STATE and ALIVE, and KEYFRAME asks for a key frame. A Windows laptop with a camera names the FEATURES token `lapcam` on a network link while its owner's switch, off by default, is on; Linux and Mac laptops do not offer it. FEATURES is sent again when the switch moves.
+
+The camera is open only while a phone watches and the laptop shows a card saying so. STATE 2 is a locked laptop or a Windows prompt: the camera is closed, and the picture comes back by itself. STATE 4 is Stop on the card (for the rest of the connection) or the switch going off. STATE 5 is a camera in use, by another program or another phone. STATE 7 is no camera, or one removed; STATE 8 is Windows' camera privacy settings. STATE 3 and 6 are as for stream 1. After any STATE but 1 and 2 the laptop closes the socket.
 
 ## The direct link
 

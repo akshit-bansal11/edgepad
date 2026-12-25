@@ -578,6 +578,9 @@ internal static class Feature
 
     /// <summary>Network links only: this laptop can show the phone's camera.</summary>
     public const string Camera = "cam";
+
+    /// <summary>This laptop's own camera can be watched on the phone, stream 4. Network links only, and only while its owner allows it.</summary>
+    public const string LaptopCamera = "lapcam";
 }
 
 /// <summary>The first field of a <see cref="TextKind.NetInfo"/>. Tokens, never prose. Mirrors docs/PROTOCOL.md.</summary>

@@ -36,6 +36,12 @@ internal enum MediaCode : byte
     Stopped,
     Busy,
     Failed,
+
+    /// <summary>The laptop's camera only: there is none, or it was removed.</summary>
+    NoCamera,
+
+    /// <summary>The laptop's camera only: its system's privacy settings refuse it.</summary>
+    Denied,
 }
 
 /// <summary>

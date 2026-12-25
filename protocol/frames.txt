@@ -273,9 +273,10 @@ SET 14 1 = 21 0e 01
 SET 14 0 = 21 0e 00
 SET 12 63 = 21 0c 3f
 # Protocol 7: MEDIA_HELLO version stream, the first frame of a media socket (1 laptop screen, 2 phone screen, 3 phone
-# camera), and POINT x y, a touch on the viewed screen.
+# camera, 4 laptop camera), and POINT x y, a touch on the viewed screen.
 MEDIA_HELLO 7 1 = 06 45 44 47 50 07 01
 MEDIA_HELLO 7 3 = 06 45 44 47 50 07 03
+MEDIA_HELLO 7 4 = 06 45 44 47 50 07 04
 POINT 0 0 = 14 00 00 00 00
 POINT 65535 32768 = 14 ff ff 00 80
 # TEXT 64 FEATURES_MORE, sent before TEXT 9.
