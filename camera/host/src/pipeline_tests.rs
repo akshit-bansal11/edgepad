@@ -20,10 +20,12 @@ fn player() -> (Player, Receiver<Vec<u8>>) {
 }
 
 /// Pushes one unit and waits for what comes of it, as a sender no faster than the decoder.
+#[track_caller]
 fn show(player: &Player, frames: &Receiver<Vec<u8>>, unit: &Unit, turn: Turn) -> Vec<u8> {
     assert_eq!(player.push(&unit.data, unit.key, unit.time_us, turn), Need::Nothing);
     // One unit in, one picture out: a decoder that holds pictures back fails here.
-    frames.recv_timeout(Duration::from_secs(5)).expect("a picture")
+    let got = frames.recv_timeout(Duration::from_secs(5));
+    got.expect("a picture")
 }
 
 fn luma(frame: &[u8], x: usize, y: usize) -> u8 {

@@ -11,7 +11,7 @@ use windows::Win32::Media::MediaFoundation::{MF_VERSION, MFSTARTUP_FULL, MFStart
 use windows::Win32::System::Com::{COINIT_MULTITHREADED, CoInitializeEx};
 use windows::core::{Error, Result};
 
-use crate::decode::{Decoder, looks_whole};
+use crate::decode::{Decoder, looks_whole, parameters};
 use crate::fit::{Turn, fit};
 
 const WAITING: usize = 2;
@@ -177,6 +177,7 @@ fn run(
     let mut decoder: Option<Decoder> = None;
     // Given up for good once a picture fails with it.
     let mut hardware = true;
+    let mut sequence = Vec::new();
     loop {
         let (unit, reset) = {
             let mut queue = shared.queue();
@@ -196,6 +197,12 @@ fn run(
         if reset {
             decoder = None;
         }
+        if let Some(new) = parameters(&unit.data)
+            && new != sequence
+        {
+            sequence = new.to_vec();
+            decoder = None;
+        }
         let started = Instant::now();
         let decoded = match &mut decoder {
             Some(decoder) => decoder.decode(&unit.data, unit.time_us),
@@ -212,8 +219,9 @@ fn run(
                 }
                 show(&fit(&picture, unit.turn, width, height), width, height);
             }
-            Ok(None) => {}
-            Err(_) => {
+            Ok(None) => eprintln!("TRACE no picture for {} bytes", unit.data.len()),
+            Err(e) => {
+                eprintln!("TRACE decode failed: {e}");
                 hardware &= !decoder.as_ref().is_some_and(Decoder::hardware);
                 decoder = None;
                 shared.queue().lose();

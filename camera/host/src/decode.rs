@@ -31,6 +31,25 @@ pub fn looks_whole(unit: &[u8]) -> bool {
     headers.all(|header| header.is_some_and(|h| h & 0x80 == 0))
 }
 
+/// The sequence parameters in a unit, if it carries any: size and profile. A decoder is made anew
+/// when they change, as Windows' one does not always show the first picture of a new size.
+pub fn parameters(unit: &[u8]) -> Option<&[u8]> {
+    let start = |from: usize| {
+        unit[from..]
+            .windows(3)
+            .position(|w| w == [0, 0, 1])
+            .map(|at| from + at)
+    };
+    let mut at = start(0)?;
+    loop {
+        let next = start(at + 3);
+        if unit.get(at + 3).is_some_and(|h| h & 0x1f == 7) {
+            return Some(&unit[at + 3..next.unwrap_or(unit.len())]);
+        }
+        at = next?;
+    }
+}
+
 fn graphics_manager() -> Result<IMFDXGIDeviceManager> {
     // SAFETY: plain construction; every out pointer is ours.
     unsafe {
@@ -261,6 +280,14 @@ impl Decoder {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn finds_the_sequence_parameters() {
+        let unit = [0, 0, 0, 1, 9, 0x10, 0, 0, 1, 0x67, 1, 2, 0, 0, 1, 0x68];
+        assert_eq!(parameters(&unit), Some(&[0x67, 1, 2][..]));
+        assert_eq!(parameters(&[0, 0, 1, 0x41, 7]), None);
+        assert_eq!(parameters(&[]), None);
+    }
 
     #[test]
     fn only_annex_b_units_are_whole() {
