@@ -459,6 +459,7 @@ class LaptopConnections(
         val refusedByItself = closure.cause == LaptopLink.Cause.REFUSED && ownLinkMayBeStale(laptop)
         laptop.failed = !quiet
         laptop.lastCause = closure.cause.takeIf { laptop.failed }
+        laptop.lastDetail = closure.detail
         when {
             // A link ended on purpose, or handed over to its replacement, restarts with a full set of attempts.
             quiet -> {

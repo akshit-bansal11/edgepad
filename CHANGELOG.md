@@ -15,7 +15,7 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ### Changed
 
-- **The wire protocol is version 7.** The phone and the laptop must both be 6.0.0 or later; an older half is refused and told which side to update.
+- **The wire protocol is version 7.** The phone and the laptop must both be 6.0.0 or later; an older half is refused and told which side to update. The sentence now stays on the phone's Devices list, and in the Mac's menu, instead of being wiped a moment later.
 
 ## [5.6.1] - 2026-12-25
 

@@ -28,6 +28,16 @@ CFG="$E2E_CONFIG/edgepad"
 LOG="$E2E_DATA/Edgepad/edgepad.log"
 KEYS="$RT/keys.txt" # pairing keys seen while redacting; outside e2e-out, only used to prove none leaked
 
+# The protocol versions of the two builds decide phase A. The same: the new phone pairs with the old laptop. Different,
+# which connects nothing: the old phone pairs with the old laptop, the new phone is refused by it, and phase B upgrades
+# the laptop too.
+protocol_of() { sed -nE 's/.*byte Version = ([0-9]+);.*/\1/p'; }
+PROTOCOL_FILE=shared/Edgepad.Core/Protocol/ProtocolConstants.cs
+NEW_PROTOCOL="$(protocol_of <"$PROTOCOL_FILE")"
+OLD_PROTOCOL="$(gh api -H "Accept: application/vnd.github.raw+json" \
+  "repos/akshit-bansal11/edgepad/contents/$PROTOCOL_FILE?ref=v$OLD_VERSION" | protocol_of)"
+[ -n "$NEW_PROTOCOL" ] && [ -n "$OLD_PROTOCOL" ] || { echo "FAIL protocol-versions: could not read them" >>"$OUT/summary.txt"; exit 1; }
+
 APP_PID=""
 XVFB_PID=""
 WM_PID=""
@@ -148,6 +158,36 @@ phone_launch() {
   adb shell am start -n "$PKG/.MainActivity" >/dev/null
 }
 
+# add_by_address <phase>: from the connection picker, add the laptop by the host's address and connect.
+add_by_address() {
+  local ph="$1"
+  tap_text "More ways to connect" "$ph-more-ways" ||
+    { rec FAIL "$ph-add-by-address" "More ways to connect not found"; return 1; }
+  tap_text "Add by address" "$ph-add-by-address" ||
+    { rec FAIL "$ph-add-by-address" "Add by address not found"; return 1; }
+  tap_edit "$ph-address-field" || { rec FAIL "$ph-add-by-address" "address field not found"; return 1; }
+  type_address 10.0.2.2
+  tap_text "Connect" "$ph-connect" || { rec FAIL "$ph-add-by-address" "Connect button not found"; return 1; }
+  rec PASS "$ph-add-by-address"
+}
+
+# refused_for_version <phase> <log offset>: across a protocol change the laptop must refuse, and the phone must say which
+# half to update and go on saying it.
+refused_for_version() {
+  local ph="$1" off="$2"
+  if wait_log "$off" "Refused link:.*speaks protocol $NEW_PROTOCOL, this laptop $OLD_PROTOCOL" 30 "$ph-refused"; then
+    rec PASS "$ph-refused"
+  else
+    rec FAIL "$ph-refused" "no refusal for protocol $NEW_PROTOCOL in the laptop log in 30 s"
+    return 1
+  fi
+  sleep 5 # the list is drawn again in this time; the sentence must survive it
+  if dump | grep -q "is older than this app. Update Edgepad on the laptop"; then rec PASS "$ph-mismatch-message"; else
+    diag "$ph-mismatch-message"
+    rec FAIL "$ph-mismatch-message" "the phone does not say which half to update (see ui-$ph-mismatch-message.xml)"
+  fi
+}
+
 # pair_flow <phase> <log offset>: add by address on the phone, type the phone's code on the laptop, confirm.
 # Records <phase>-pair-code, <phase>-paired, <phase>-connected. Returns 1 when the phase cannot go on.
 pair_flow() {
@@ -157,14 +197,7 @@ pair_flow() {
   diag "$ph-launch" # first-run screens, if any, show up here
   pass_first_run "$ph" ||
     { rec FAIL "$ph-add-by-address" "stuck before the picker (see ui-$ph-first-run.xml)"; return 1; }
-  tap_text "More ways to connect" "$ph-more-ways" ||
-    { rec FAIL "$ph-add-by-address" "More ways to connect not found"; return 1; }
-  tap_text "Add by address" "$ph-add-by-address" ||
-    { rec FAIL "$ph-add-by-address" "Add by address not found"; return 1; }
-  tap_edit "$ph-address-field" || { rec FAIL "$ph-add-by-address" "address field not found"; return 1; }
-  type_address 10.0.2.2
-  tap_text "Connect" "$ph-connect" || { rec FAIL "$ph-add-by-address" "Connect button not found"; return 1; }
-  rec PASS "$ph-add-by-address"
+  add_by_address "$ph" || return 1
 
   code=""
   for _ in $(seq 1 30); do
@@ -304,6 +337,23 @@ else
   rec FAIL build-apk "gradle assembleDirectDebug failed, see build-apk.txt"
 fi
 
+# The old phone app is built from its tag, not taken from the release: only an APK signed with this runner's debug key
+# can be upgraded to the new one with its data kept.
+PHONE_A_APK="$APK"
+if [ "$OLD_PROTOCOL" != "$NEW_PROTOCOL" ]; then
+  PHONE_A_APK="$RT/oldsrc/android/app/build/outputs/apk/debug/app-debug.apk"
+  if git fetch --depth 1 origin "refs/tags/v$OLD_VERSION" >"$OUT/build-old-apk.txt" 2>&1 &&
+    git worktree add --detach "$RT/oldsrc" FETCH_HEAD >>"$OUT/build-old-apk.txt" 2>&1 &&
+    (cd "$RT/oldsrc/android" && ./gradlew --no-daemon assembleDebug -PversionName="$OLD_VERSION") \
+      >>"$OUT/build-old-apk.txt" 2>&1 && [ -f "$PHONE_A_APK" ]; then
+    rec PASS build-old-apk
+  else
+    tail -n 40 "$OUT/build-old-apk.txt" >&2 || true
+    rec FAIL build-old-apk "gradle assembleDebug of v$OLD_VERSION failed, see build-old-apk.txt"
+    PHONE_A_APK=""
+  fi
+fi
+
 # ---- 5. old build ----
 OLD_BIN=""
 ASSET="Edgepad-$OLD_VERSION-linux-x64.tar.gz"
@@ -342,7 +392,7 @@ if [ -f "$APK" ]; then
       done
     fi
     if [ "$booted" = 1 ]; then
-      if adb install -r "$APK" >/dev/null; then
+      if adb install -r "${PHONE_A_APK:-$APK}" >/dev/null; then
         phone_grant
         adb shell settings put secure immersive_mode_confirmations confirmed || true
         HAVE_PHONE=1
@@ -395,7 +445,7 @@ sleep 2
 
 # ---- 7. phase A: pair with the old release ----
 A_ID=""
-if [ "$HAVE_OLD" = 1 ] && [ "$HAVE_PHONE" = 1 ]; then
+if [ "$HAVE_OLD" = 1 ] && [ "$HAVE_PHONE" = 1 ] && [ -n "$PHONE_A_APK" ]; then
   off=$(log_size)
   start_app "$OLD_BIN" "$OUT/app-old.out"
   if wait_laptop_up a-old-listen; then
@@ -410,6 +460,18 @@ if [ "$HAVE_OLD" = 1 ] && [ "$HAVE_PHONE" = 1 ]; then
         rec FAIL a-old-store "expected paired-links.txt with 1 line and no pairings.txt"
       fi
       shot a-paired
+      # The phone updated first: the old laptop must refuse it, and the phone must say which half to update.
+      if [ "$OLD_PROTOCOL" != "$NEW_PROTOCOL" ]; then
+        off_new=$(log_size)
+        adb shell am force-stop "$PKG" || true
+        if adb install -r -d "$APK" >/dev/null; then
+          phone_launch
+          pass_opening
+          refused_for_version a-new-phone "$off_new" || true
+        else
+          rec FAIL a-new-phone-refused "the new APK did not install over the old one"
+        fi
+      fi
     fi
   else
     rec FAIL a-listener "nothing listened on port $LINK_PORT within 60 s"
@@ -419,6 +481,11 @@ if [ "$HAVE_OLD" = 1 ] && [ "$HAVE_PHONE" = 1 ]; then
 else
   skip_phases "needs the old release and the emulator" a-listener a-add-by-address a-pair-code a-paired a-connected \
     a-old-store
+fi
+
+# Phases B and C run the new phone app, whatever phase A got to.
+if [ "$HAVE_PHONE" = 1 ] && [ "$PHONE_A_APK" != "$APK" ] && [ -f "$APK" ]; then
+  adb install -r -d "$APK" >/dev/null || rec FAIL new-apk "the new APK did not install over the old one"
 fi
 
 # ---- 8. phase B: upgrade, pairing survives ----

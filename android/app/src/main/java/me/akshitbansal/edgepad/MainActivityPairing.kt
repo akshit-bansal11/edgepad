@@ -187,7 +187,7 @@ internal fun MainActivity.refreshPicker() {
                     }
 
                     else -> {
-                        ""
+                        versionRefusal()
                     }
                 },
             )

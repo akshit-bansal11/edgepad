@@ -442,6 +442,22 @@ private fun MainActivity.unexpected(detail: String): String {
     return getString(R.string.link_unexpected)
 }
 
+/**
+ * A refusal for the version, for as long as it is why a laptop is not connected, or empty. It stays on Devices: the row
+ * says only that it could not connect, and nothing but an update changes that.
+ */
+internal fun MainActivity.versionRefusal(): String {
+    val laptop =
+        (listOfNotNull(selected) + manager.laptops).firstOrNull { it.lastCause == LaptopLink.Cause.MISMATCH }
+            ?: return ""
+    val why = mismatch(laptop.lastDetail, laptop)
+    return if (laptop === selected) {
+        getString(R.string.status_closed, why)
+    } else {
+        getString(R.string.status_closed_named, laptop.name, why)
+    }
+}
+
 /** Names the older half when the two protocol numbers say which it is: the higher number is the newer release. */
 private fun MainActivity.mismatch(
     theirs: String,
