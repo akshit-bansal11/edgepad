@@ -27,7 +27,7 @@ pub enum Item {
 #[derive(Debug, PartialEq)]
 pub enum Action {
     /// Shows the window, on this page or where the user last was.
-    Open(Option<'static str>),
+    Open(Option<&'static str>),
     Run(Command),
     OpenAndRun(&'static str, Command),
     Quit,
