@@ -264,6 +264,10 @@ internal sealed partial class TrayContext
             ["tray.showScreen"] = Word(Strings.Tray_ShowScreen),
             ["tray.useCamera"] = Word(Strings.Tray_UseCamera),
             ["tray.stopCamera"] = Word(Strings.Tray_StopCamera),
+            ["camera.laptopAllow"] = Word(Strings.Camera_Allow),
+            ["camera.laptopUser"] = Word(Strings.Viewing_Camera),
+            // Which of the app's own language files goes under these words.
+            ["common.language"] = Program.LanguageCode(Strings.Culture ?? CultureInfo.CurrentUICulture),
         };
     }
 
@@ -418,7 +422,7 @@ internal sealed partial class TrayContext
                 LiveViews.Shared.All is [var viewing, ..] ? DesktopLimit.Cut(viewing.Phone, DesktopLimit.Name) : null,
                 PhoneMediaStatus(2)),
             new DesktopCamera(
-                host.PhoneStream(3) == Protocol.StreamState.Live, PhoneMediaStatus(3), cameraFacing, DesktopQuality.Full, null, [], false),
+                host.PhoneStream(3) == Protocol.StreamState.Live, PhoneMediaStatus(3), cameraFacing, DesktopQuality.Full, null, [], LaptopCamera.In(pin.Folder).Status.Phone),
             new DesktopFiles(
                 Transfers(),
                 [.. recent.All.Select(file => new DesktopFinished(
@@ -665,7 +669,8 @@ internal sealed partial class TrayContext
                 cameraFacing = c.Facing;
                 return SetPhoneMedia(3, c.On, c.Facing == DesktopFacing.Front);
             case DesktopCommand.CloseVideo c:
-                CloseVideo(c.Stream);
+                // The app sends it for the camera only when no webcam goes on without the page.
+                host.StopPhoneStream(c.Stream);
                 return default;
             case DesktopCommand.VideoKeyframe c:
                 app.WantKey(c.Stream);

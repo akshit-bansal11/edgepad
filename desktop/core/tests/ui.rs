@@ -4,7 +4,7 @@ use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use edgepad_core::WebcamState;
+use edgepad_core::{EngineError, WebcamState};
 
 fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("..")
@@ -98,6 +98,74 @@ fn every_webcam_state_has_its_text() {
             "{key} is not on the page"
         );
     }
+}
+
+/// A language file may miss a key, which is then said in English, but may not add one or change what it fills in.
+#[test]
+fn every_language_file_fits_en() {
+    let placeholders = |text: &str| {
+        let mut names: Vec<String> = text
+            .split('{')
+            .skip(1)
+            .filter_map(|part| part.split_once('}').map(|(name, _)| name.to_string()))
+            .collect();
+        names.sort();
+        names
+    };
+    let en: BTreeMap<String, String> = serde_json::from_str(&read("ui/strings/en.json")).unwrap();
+    for entry in fs::read_dir(root().join("ui/strings")).unwrap() {
+        let path = entry.unwrap().path();
+        let text = fs::read_to_string(&path).unwrap();
+        let table: BTreeMap<String, String> =
+            serde_json::from_str(&text).unwrap_or_else(|e| panic!("{path:?}: {e}"));
+        for (key, value) in &table {
+            let Some(english) = en.get(key) else {
+                panic!("{path:?}: {key} is not in en.json");
+            };
+            assert_eq!(
+                placeholders(value),
+                placeholders(english),
+                "{path:?}: {key}"
+            );
+        }
+    }
+}
+
+/// What the engine names, the app knows: its refusals, why a file failed, and the camera's setup file.
+#[test]
+fn the_engines_words_have_a_place_in_the_app() {
+    let shared = "../shared/Edgepad.Core";
+    let messages = read(&format!("{shared}/Desktop/DesktopMessages.cs"));
+    let codes: Vec<&str> = messages
+        .split("class DesktopError")
+        .nth(1)
+        .unwrap()
+        .split('}')
+        .next()
+        .unwrap()
+        .split('"')
+        .skip(1)
+        .step_by(2)
+        .collect();
+    assert_eq!(codes.len(), EngineError::all().count());
+    for code in codes {
+        let key = format!("error.{code}");
+        assert_eq!(EngineError::from_code(code).key(), key);
+    }
+
+    let feed = read(&format!("{shared}/Transfer/TransferFeed.cs"));
+    let failures = feed.split("enum TransferFailure {").nth(1).unwrap();
+    let files = read("ui/pages/files.js");
+    for name in failures.split('}').next().unwrap().split(',') {
+        let name = name.trim();
+        let key = format!("why.{}{}", name[..1].to_lowercase(), &name[1..]);
+        assert!(files.contains(&key), "{key} is not on the page");
+    }
+
+    let unpacked = read("../windows/src/Edgepad/Desktop/AppFiles.cs");
+    assert!(unpacked.contains("\"EdgepadApp.exe\""));
+    assert!(unpacked.contains("\"edgepad-camera-setup.exe\""));
+    assert!(read("app/src/webcam.rs").contains("\"edgepad-camera-setup.exe\""));
 }
 
 #[test]

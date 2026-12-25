@@ -158,8 +158,8 @@ pub struct Camera {
     /// Seconds recorded so far.
     pub recording: Option<u32>,
     pub captures: Vec<Capture>,
-    /// The phone is showing this laptop's camera.
-    pub laptop_in_use: bool,
+    /// The phone showing this laptop's camera.
+    pub laptop_user: Option<String>,
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]

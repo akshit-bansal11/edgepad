@@ -245,7 +245,7 @@ addEventListener('hashchange', arrive);
 dark.addEventListener('change', () => render());
 
 function hear({ key, value }) {
-  if (key === 'strings') useStrings(value.strings, value.rtl);
+  if (key === 'strings') useStrings(value.strings, value.rtl).then(() => render());
   else if (key === 'refused') fail(value);
   else if (key === 'video') video.set(value);
   else if (key === 'captures') view.captures = value;
@@ -277,7 +277,7 @@ view.video = video;
 view.captures = app.captures;
 view.webcam = app.webcam;
 for (const said of app.videos) video.set(said);
-useStrings(app.strings, app.rtl);
+await useStrings(app.strings, app.rtl);
 for (const update of early) hear(update);
 if (app.page && !location.hash) history.replaceState(null, '', `#${app.page}`);
 arrive();

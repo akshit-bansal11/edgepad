@@ -18,7 +18,7 @@
       { "id": 2, "name": "Edgepad video 3.mp4", "kind": "video", "ago": 7200 },
       { "id": 3, "name": "Edgepad photo 13.jpg", "kind": "photo", "ago": 90000 }
     ],
-    "laptopInUse": false
+    "laptopUser": null
   },
   "files": {
     "transfers": [
