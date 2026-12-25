@@ -60,7 +60,7 @@ internal sealed partial class TrayContext
 
     /// <summary>One notice, and what clicking it does. One card at a time, so the last wins.</summary>
     private void Balloon(string text, ToolTipIcon kind, Action? onClick = null, string title = "Edgepad") =>
-        notices.Show(new PhoneNotification("", false, "Edgepad", title, text), _ => { }, CancellationToken.None, onClick);
+        notices.Show(new PhoneNotification("", false, "Edgepad", title, text), _ => { }, onClick, CancellationToken.None);
 
     /// <summary>The first launch of a new exe with the network on: says why Windows is about to ask, then asks.</summary>
     private void FollowExe()

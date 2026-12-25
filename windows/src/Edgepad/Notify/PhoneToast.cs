@@ -36,14 +36,14 @@ internal sealed class PhoneToast : IDisposable
     /// <param name="reply">Sends the typed text as the reply; called on the UI thread.</param>
     /// <param name="sessionEnded">Cancelled when the session that sent it ends.</param>
     public void Show(PhoneNotification notification, Action<string> reply, CancellationToken sessionEnded)
-        => Show(notification, reply, sessionEnded, clicked: null);
+        => Show(notification, reply, clicked: null, sessionEnded);
 
     /// <summary>As above; a click on the card's title or body runs <paramref name="clicked"/> and closes it.</summary>
-    public void Show(PhoneNotification notification, Action<string> reply, CancellationToken sessionEnded, Action? clicked)
+    public void Show(PhoneNotification notification, Action<string> reply, Action? clicked, CancellationToken sessionEnded)
     {
         if (!disposed)
         {
-            ui.Post(_ => Present(notification, reply, sessionEnded, clicked), null);
+            ui.Post(_ => Present(notification, reply, clicked, sessionEnded), null);
         }
     }
 
@@ -67,7 +67,7 @@ internal sealed class PhoneToast : IDisposable
         }
     }
 
-    private void Present(PhoneNotification notification, Action<string> reply, CancellationToken sessionEnded, Action? clicked)
+    private void Present(PhoneNotification notification, Action<string> reply, Action? clicked, CancellationToken sessionEnded)
     {
         if (disposed || sessionEnded.IsCancellationRequested)
         {
@@ -128,7 +128,7 @@ internal sealed class PhoneToast : IDisposable
             waiting = null;
             if (enabled())
             {
-                Present(next.Notification, next.Reply, next.SessionEnded, next.Clicked);
+                Present(next.Notification, next.Reply, next.Clicked, next.SessionEnded);
             }
         }
     }
