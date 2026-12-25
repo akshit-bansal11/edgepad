@@ -31,9 +31,9 @@ struct Slot {
     frame: Option<Arc<([u8; HEADER_LEN], Vec<u8>)>>,
 }
 
-#[derive(Default)]
 type InUse = Box<dyn Fn(bool) + Send + Sync>;
 
+#[derive(Default)]
 struct Shared {
     slot: Mutex<Slot>,
     arrived: Condvar,
