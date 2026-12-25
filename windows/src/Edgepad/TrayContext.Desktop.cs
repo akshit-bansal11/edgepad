@@ -284,8 +284,15 @@ internal sealed partial class TrayContext
         if (showPending)
         {
             showPending = false;
-            app.Send(new ShowMessage(null));
+            ShowWindowOfApp();
         }
+    }
+
+    // Only for a start by the person. Windows lets the app come forward only if a process that may says so first.
+    private void ShowWindowOfApp()
+    {
+        _ = Program.AllowSetForegroundWindow(-1);
+        app.Send(new ShowMessage(null));
     }
 
     // Nobody may view this screen without a sign and a way to stop it, and the sign went with the app.
@@ -336,7 +343,7 @@ internal sealed partial class TrayContext
                     if (appReady)
                     {
                         showPending = false;
-                        app.Send(new ShowMessage(null));
+                        ShowWindowOfApp();
                     }
                 });
             }

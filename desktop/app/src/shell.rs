@@ -11,8 +11,11 @@ use edgepad_core::{
 use tauri::image::Image;
 use tauri::menu::{CheckMenuItem, IsMenuItem, Menu, MenuItem, PredefinedMenuItem, Submenu};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
+#[cfg(windows)]
+use tauri::UserAttentionType;
 use tauri::{
-    AppHandle, DragDropEvent, Manager, WebviewUrl, WebviewWindowBuilder, Window, WindowEvent, Wry,
+    AppHandle, DragDropEvent, Manager, Webview, WebviewUrl, WebviewWindow, WebviewWindowBuilder,
+    Window, WindowEvent, Wry,
 };
 
 use crate::{captures, taskbar, App};
@@ -33,6 +36,7 @@ struct Shown {
 }
 
 /// Shows the window, making it again if it was closed, on `page` or where the user last was.
+/// Only for something the person did: a click in the tray, or starting the app.
 pub fn open(handle: &AppHandle, page: Option<&'static str>) {
     let handle = handle.clone();
     // Building a window inside an event handler deadlocks on Windows.
@@ -41,7 +45,7 @@ pub fn open(handle: &AppHandle, page: Option<&'static str>) {
             // Showing is best effort: a failure leaves the window as it was.
             let _ = window.unminimize();
             let _ = window.show();
-            let _ = window.set_focus();
+            front(&window);
             if let Some(page) = page {
                 let _ = window.eval(format!("location.hash = '{page}'"));
             }
@@ -54,17 +58,43 @@ pub fn open(handle: &AppHandle, page: Option<&'static str>) {
         let mut window = WebviewWindowBuilder::new(&handle, "main", url)
             .title("Edgepad")
             .inner_size(1080.0, 720.0)
-            .min_inner_size(760.0, 520.0);
+            .min_inner_size(760.0, 520.0)
+            // A focused window is forced to the front with a made-up Alt press; see `front`.
+            .focused(false);
         if let Some(data) = handle.state::<App>().data.clone() {
             window = window.data_directory(data);
         }
         match window.build() {
-            Ok(_) => dress(&handle),
+            Ok(window) => {
+                dress(&handle);
+                front(&window);
+            }
             Err(_) => handle.state::<App>().run(Command::Failed {
                 what: Fault::Webview,
             }),
         }
     });
+}
+
+/// Brings the window to the front, with the keyboard in the page. Never with `set_focus` of the
+/// window: when Windows refuses, that sends a left Alt press and release to the whole system, which
+/// breaks Alt+Tab switchers. Refused here, the window stays behind and its taskbar button flashes.
+fn front(window: &WebviewWindow) {
+    #[cfg(windows)]
+    {
+        use windows_sys::Win32::UI::WindowsAndMessaging::SetForegroundWindow;
+        let Ok(handle) = window.hwnd() else {
+            return;
+        };
+        // SAFETY: takes the handle of a window that exists and touches no memory.
+        if unsafe { SetForegroundWindow(handle.0) } == 0 {
+            let _ = window.request_user_attention(Some(UserAttentionType::Informational));
+            return;
+        }
+    }
+    // The web view's own focus, which sends nothing.
+    let webview: &Webview = window.as_ref();
+    let _ = webview.set_focus();
 }
 
 /// Gives the system's title bar the chosen theme, and keeps the window on top if asked.

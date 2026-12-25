@@ -96,7 +96,7 @@ internal static partial class Program
 
     [LibraryImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
-    private static partial bool AllowSetForegroundWindow(int process);
+    internal static partial bool AllowSetForegroundWindow(int process);
 
     /// <summary>
     /// Draws the words in <paramref name="language"/>, one of the fifteen or <see cref="SystemLanguage"/>, from now on; false
