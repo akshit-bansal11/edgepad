@@ -25,6 +25,7 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ### Fixed
 
+- **A permission prompt on the laptop** reads "Answer the prompt on the laptop" on the phone's Displays page instead of "Laptop is locked".
 - **Touching the laptop's screen on the phone** moves the pointer instead of dragging: tap to click, tap twice to double-click, hold to right-click, hold then move (or tap, then touch and move) to drag.
 - **The phone's screen on the laptop** is sharper: up to 1920 px on the long side (an upright phone was sent at about half that), High profile, up to 10 Mbit/s that steps down when the link cannot keep up, and a still screen sharpens.
 - **The lost-link page on Android** names the laptop, not an internal id, counts no attempts while the phone has no network, and shows the connection really in use: a laptop saved as USB and reached over Wi-Fi now reconnects after an outage.

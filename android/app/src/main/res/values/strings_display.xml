@@ -5,6 +5,7 @@
   <string name="display_screen">Laptop screen</string>
   <string name="display_connecting">Connecting…</string>
   <string name="display_locked">Laptop is locked</string>
+    <string name="display_asking">Answer the prompt on the laptop</string>
   <string name="display_no_encoder">This laptop cannot encode video</string>
   <string name="display_no_decoder">This phone cannot play this video</string>
   <string name="display_stopped">Stopped on the laptop</string>

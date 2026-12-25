@@ -99,6 +99,9 @@ class DisplayScreen(
     private var frameHeight = 0
     private var live = false
 
+    /** The note says the laptop is not to be seen for now; why may still arrive, on the other link. */
+    private var blocked = false
+
     /** This phone was shown on the laptop from this page: the view waits to be asked for again. */
     private var mirrored = false
     private var reasonTries = 0
@@ -288,6 +291,7 @@ class DisplayScreen(
         again: Boolean = false,
     ) {
         live = false
+        blocked = false
         pane.removeCallbacks(reasonCheck)
         pane.removeCallbacks(longPress)
         touch.cancel()
@@ -296,6 +300,20 @@ class DisplayScreen(
         retry.visibility = if (again) View.VISIBLE else View.GONE
         note.visibility = View.VISIBLE
         delay.visibility = View.GONE
+    }
+
+    /** A permission prompt on the laptop, or else its lock: the picture comes back by itself from either. */
+    private fun showBlocked() {
+        show(blockedLine())
+        blocked = true
+    }
+
+    private fun blockedLine(): Int =
+        if (reason() == UnavailableReason.ASKING) R.string.display_asking else R.string.display_locked
+
+    /** The laptop named its reasons again. */
+    fun reasonChanged() {
+        if (blocked) message.text = ui.string(blockedLine())
     }
 
     /** The laptop failed: its own reason for not sending its screen says more than "lost", once it has named one. */
@@ -565,6 +583,8 @@ class DisplayScreen(
                         }
                     } else if (code == MediaWire.STATE_FAILED) {
                         tell { failed() }
+                    } else if (code == MediaWire.STATE_BLOCKED) {
+                        tell { showBlocked() }
                     } else if (line != null) {
                         tell { show(line, again = line == R.string.display_lost) }
                     }

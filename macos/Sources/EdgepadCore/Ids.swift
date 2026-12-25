@@ -507,6 +507,7 @@ public enum UnavailableReason: String, CaseIterable {
     case off = "off"
     case noTool = "no-tool"
     case noPermission = "no-permission"
+    case asking = "asking"
 }
 
 /// The whole vocabulary of `TextKind.powerState`'s first field. The raw value is literally the bytes that cross the wire.

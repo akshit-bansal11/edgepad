@@ -5,6 +5,7 @@
   <string name="display_screen">Laptopscherm</string>
   <string name="display_connecting">Verbinden…</string>
   <string name="display_locked">Laptop is vergrendeld</string>
+    <string name="display_asking">Beantwoord de vraag op de laptop</string>
   <string name="display_no_encoder">Deze laptop kan geen video coderen</string>
   <string name="display_no_decoder">Deze telefoon kan deze video niet afspelen</string>
   <string name="display_stopped">Gestopt op de laptop</string>

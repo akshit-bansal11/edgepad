@@ -526,6 +526,7 @@ UNAVAILABLE_REASON unsupported UNSUPPORTED
 UNAVAILABLE_REASON off OFF
 UNAVAILABLE_REASON no-tool NO_TOOL
 UNAVAILABLE_REASON no-permission NO_PERMISSION
+UNAVAILABLE_REASON asking ASKING
 
 # The dashboard token classes, "<token on the wire> <the name both apps call it>". AGENT names whose entry it is, SESSION_STATE
 # a session's state. An unknown token is dropped by the reader.

@@ -144,6 +144,7 @@ internal fun reasonText(reason: UnavailableReason?): Int =
         UnavailableReason.OFF -> R.string.unavailable_off
         UnavailableReason.NO_TOOL -> R.string.unavailable_no_tool
         UnavailableReason.NO_PERMISSION -> R.string.unavailable_no_permission
+        UnavailableReason.ASKING -> R.string.display_asking
         null -> R.string.controls_needs_newer
     }
 

@@ -5,6 +5,7 @@
   <string name="display_screen">Dizüstü ekranı</string>
   <string name="display_connecting">Bağlanıyor…</string>
   <string name="display_locked">Dizüstü kilitli</string>
+    <string name="display_asking">Dizüstü bilgisayardaki istemi yanıtlayın</string>
   <string name="display_no_encoder">Bu dizüstü video kodlayamıyor</string>
   <string name="display_no_decoder">Bu telefon bu videoyu oynatamıyor</string>
   <string name="display_stopped">Dizüstünden durduruldu</string>
