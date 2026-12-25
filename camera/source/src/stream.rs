@@ -199,7 +199,6 @@ impl Stream {
     }
 
     pub fn start(&self, kind: Option<&IMFMediaType>) -> Result<()> {
-        eprintln!("TRACE start");
         let mut state = lock(&self.state);
         if state.shut {
             return Err(error(MF_E_SHUTDOWN));
@@ -218,7 +217,6 @@ impl Stream {
             let _ = allocator.UninitializeSampleAllocator();
             allocator.InitializeSampleAllocator(POOL, &kind)?;
         }
-        eprintln!("TRACE allocator ready");
         state.worker = Some(spawn(
             state.queue.clone(),
             allocator,
@@ -238,7 +236,6 @@ impl Stream {
     }
 
     pub fn stop(&self) -> Result<()> {
-        eprintln!("TRACE stop");
         let mut state = lock(&self.state);
         if state.shut {
             return Err(error(MF_E_SHUTDOWN));
@@ -327,9 +324,7 @@ fn spawn(
                             Err(e) => return Err(e),
                         }
                     };
-                    eprintln!("TRACE allocated");
                     picture::write(&sample, format, picture)?;
-                    eprintln!("TRACE written");
                     // SAFETY: live objects, our own sample.
                     unsafe {
                         time = next_time(time, MFGetSystemTime());
@@ -349,7 +344,6 @@ fn spawn(
                 Ok(())
             })
             .map_err(|e| {
-                eprintln!("TRACE worker failed: {e:?}");
                 // The reader of the camera is told, instead of waiting for frames that never come.
                 // SAFETY: a live or shut down queue; either is fine to call.
                 unsafe {

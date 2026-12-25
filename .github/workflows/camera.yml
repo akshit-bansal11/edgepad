@@ -56,6 +56,16 @@ jobs:
         run: |
           $ver = [Environment]::OSVersion.Version
           Write-Host "Windows $ver"
+          $store = 'Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\webcam'
+          foreach ($hive in 'HKLM:', 'HKCU:') {
+            foreach ($key in "$hive\$store", "$hive\$store\NonPackaged") {
+              Write-Host "$key was $((Get-ItemProperty $key -ErrorAction Ignore).Value)"
+              New-Item $key -Force -ErrorAction Ignore | Out-Null
+              Set-ItemProperty $key Value Allow
+            }
+          }
+          Get-Service FrameServer, FrameServerMonitor | Format-Table Name, Status, StartType | Out-String | Write-Host
+          Write-Host "session $((Get-Process -Id $PID).SessionId) as $(whoami)"
           ./target/release/edgepad-camera-setup.exe install | Out-Host
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           cargo test --release --locked -p edgepad-camera-host --test end_to_end -- --ignored --nocapture virtual_camera
