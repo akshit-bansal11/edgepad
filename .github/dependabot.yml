@@ -100,3 +100,20 @@ updates:
     groups:
       all:
         patterns: ["*"]
+  # The Windows virtual camera (camera/, its own workspace).
+  - package-ecosystem: cargo
+    directory: /camera
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: chore(deps)
+    open-pull-requests-limit: 5
+    groups:
+      all:
+        patterns: ["*"]
+
+  # The desktop app.
+  - package-ecosystem: cargo
+    directory: /desktop
+    schedule:
+      interval: weekly

@@ -8,4 +8,17 @@
   <string name="webcam_call">因来电已停止</string>
   <string name="webcam_no_encoder">这部手机无法编码视频</string>
   <string name="webcam_uses_body">用于扫描二维码（读取笔记本配对时显示的代码）和网络摄像头（在该页面打开时将画面发送到笔记本）。不录制也不保存任何内容，Android 会先征求同意。</string>
+    <string name="camera_ask_title">允许 %1$s 打开此手机的相机吗？</string>
+    <string name="camera_allow">允许</string>
+    <string name="camera_deny">不允许</string>
+    <string name="camera_in_use">%1$s 正在使用相机</string>
+    <string name="camera_stop">停止</string>
+    <string name="camera_wants">%1$s 想使用此手机的相机。点按即可允许。</string>
+    <string name="screen_wants">%1$s 想查看此手机的屏幕。点按即可允许。</string>
+    <string name="camera_channel">相机使用中</string>
+    <string name="camera_ask_channel">笔记本电脑的请求</string>
+    <string name="camera_setting">%1$s 可以使用相机</string>
+    <string name="screen_ask_title">要在 %1$s 上显示此手机的屏幕吗？</string>
+    <string name="screen_show">显示</string>
+    <string name="screen_dont_show">不显示</string>
 </resources>

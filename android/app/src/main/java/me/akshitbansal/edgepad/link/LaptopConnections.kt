@@ -54,6 +54,8 @@ class LaptopConnections(
     var events: Events,
     /** Null, as in most tests, holds no retry back. */
     private val networks: Networks? = null,
+    /** Null, as in most tests, ignores a laptop that asks for this phone's camera or screen. */
+    private val asks: StreamAsks? = null,
 ) {
     /** Stops the network watch; null while no lost laptop is being waited for. */
     private var unwatch: (() -> Unit)? = null
@@ -308,6 +310,7 @@ class LaptopConnections(
         val laptop = find(id) ?: return
         stopRetry(laptop)
         cancelSwitch(laptop)
+        asks?.gone(laptop.id)
         laptop.reconnecting = false
         val attempt = laptop.link
         if (attempt != null && !attempt.connected) {
@@ -326,6 +329,8 @@ class LaptopConnections(
         cause: LaptopLink.Cause,
         goodbye: Boolean = true,
     ) {
+        // This phone is ending them: said first, so that the order the closes arrive in cannot matter.
+        all.forEach { asks?.gone(it.id) }
         all.forEach { it.link?.close(LaptopLink.Closure(cause, goodbye = goodbye)) }
     }
 
@@ -380,6 +385,39 @@ class LaptopConnections(
         if (laptop === selected) all.firstOrNull { it !== laptop && it.connected }?.let(::change)
     }
 
+    // Only a link lost by accident leaves a running camera a short while to come back. Every cause is named, so that a
+    // new one does not get that by default.
+    private fun endStreams(
+        id: String,
+        cause: LaptopLink.Cause,
+        switching: Boolean,
+    ) {
+        val asks = asks ?: return
+        when (cause) {
+            LaptopLink.Cause.LOST,
+            LaptopLink.Cause.UNREACHABLE,
+            LaptopLink.Cause.NO_ANSWER,
+            -> {
+                if (switching) asks.gone(id) else asks.lost(id)
+            }
+
+            LaptopLink.Cause.ENDED,
+            LaptopLink.Cause.REFUSED,
+            LaptopLink.Cause.MISMATCH,
+            LaptopLink.Cause.UNEXPECTED,
+            LaptopLink.Cause.NO_PERMISSION,
+            LaptopLink.Cause.PIN_LOCKED,
+            LaptopLink.Cause.NOT_PAIRED,
+            LaptopLink.Cause.NOT_THIS_LAPTOP,
+            LaptopLink.Cause.PAIRING_FAILED,
+            LaptopLink.Cause.PAIRING_LOCKED,
+            LaptopLink.Cause.QR_GONE,
+            -> {
+                asks.gone(id)
+            }
+        }
+    }
+
     private fun clearAsking(laptop: Laptop) {
         laptop.pinAsked = false
         laptop.pairCode = null
@@ -392,6 +430,7 @@ class LaptopConnections(
         cancelSwitch(laptop)
         laptop.reconnecting = false
         laptop.ending = true
+        asks?.gone(laptop.id)
         laptop.link?.close(LaptopLink.Closure(LaptopLink.Cause.ENDED))
         syncWatch()
     }
@@ -412,6 +451,7 @@ class LaptopConnections(
         val old = laptop.link
         // Cleared first, so the old link's own close is an event for a closed link.
         laptop.link = null
+        if (old != null) asks?.gone(laptop.id)
         old?.close(LaptopLink.Closure(LaptopLink.Cause.ENDED))
         laptop.state.forgetFeatures()
         laptop.state.forgetMacroOpen()
@@ -451,6 +491,7 @@ class LaptopConnections(
             closeReaction(closure.cause == LaptopLink.Cause.ENDED, link.wasConnected, successor != null) ==
                 CloseReaction.QUIET
         if (successor != null && quiet && laptop === selected) change(successor)
+        endStreams(laptop.id, closure.cause, switching = successor != null)
         // Let go with no one's say-so: the switch may still fail, and then this record must get itself back.
         val handedOn = successor?.id.takeIf { quiet && closure.cause != LaptopLink.Cause.ENDED }
         // A record this phone ended for a switch keeps the name of the one it handed to, until that one connects.
@@ -747,6 +788,7 @@ class LaptopConnections(
             laptop.reconnecting = false
             clearAsking(laptop)
             startPinger(laptop)
+            asks?.back(laptop.id)
             // The selected one gave up or never answered: the first laptop to come up takes over.
             if (selected?.idle == true) change(laptop)
             // A switch of transport: this record takes the selection from the one it replaces, which then ends.
@@ -801,6 +843,10 @@ class LaptopConnections(
                 if (PhoneFeatures.on(Feature.PHONE_NOTIFY, laptop.state.features)) {
                     PhoneNotificationRelay.shared.reply(frame.text)
                 }
+                return
+            }
+            if (frame is Frame.Text && frame.kind == TextKind.STREAM_ASK.id) {
+                asks?.asked(streamPeer(laptop), frame.text)
                 return
             }
             val kept = laptop.state.take(frame)

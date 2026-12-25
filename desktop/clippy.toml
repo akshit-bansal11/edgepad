@@ -1,0 +1,5 @@
+# The app may sit in a folder the user can write to and may run as administrator, so a program started
+# by name could be a planted one.
+disallowed-methods = [
+    { path = "std::process::Command::new", reason = "start no program; if one is needed, take its full path from GetSystemDirectoryW" },
+]

@@ -8,4 +8,17 @@
   <string name="webcam_call">Stopped for a call</string>
   <string name="webcam_no_encoder">This phone cannot encode video</string>
   <string name="webcam_uses_body">For Scan QR, to read the code a laptop shows when pairing, and for Webcam, to send the picture to your laptop while that page is open. Nothing is recorded or saved, and Android asks first.</string>
+    <string name="camera_ask_title">Let %1$s turn on this phone’s camera?</string>
+    <string name="camera_allow">Allow</string>
+    <string name="camera_deny">Don’t allow</string>
+    <string name="camera_in_use">%1$s is using the camera</string>
+    <string name="camera_stop">Stop</string>
+    <string name="camera_wants">%1$s wants to use this phone’s camera. Tap to allow.</string>
+    <string name="screen_wants">%1$s wants to see this phone’s screen. Tap to allow.</string>
+    <string name="camera_channel">Camera in use</string>
+    <string name="camera_ask_channel">Laptop requests</string>
+    <string name="camera_setting">%1$s may use the camera</string>
+    <string name="screen_ask_title">Show this phone’s screen on %1$s?</string>
+    <string name="screen_show">Show</string>
+    <string name="screen_dont_show">Don’t show</string>
 </resources>
