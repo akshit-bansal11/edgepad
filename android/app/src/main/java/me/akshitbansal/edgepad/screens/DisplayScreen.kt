@@ -164,7 +164,8 @@ class DisplayScreen(
             )
             // In the corner under Back, where a wide phone leaves the picture black; the picture keeps the full height.
             listOfNotNull(share, unshare).forEach {
-                val at = FrameLayout.LayoutParams(ui.dp(Space.TOUCH), ui.dp(Space.TOUCH), Gravity.BOTTOM or Gravity.START)
+                val size = ui.dp(Space.TOUCH)
+                val at = FrameLayout.LayoutParams(size, size, Gravity.BOTTOM or Gravity.START)
                 at.setMargins(corner, corner, corner, corner)
                 addView(it, at)
             }
