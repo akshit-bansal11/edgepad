@@ -8,4 +8,17 @@
   <string name="webcam_call">Arrêté pour un appel</string>
   <string name="webcam_no_encoder">Ce téléphone ne peut pas encoder de vidéo</string>
   <string name="webcam_uses_body">Pour Scanner le QR, afin de lire le code affiché par un ordinateur lors de l’association, et pour Webcam, afin d’envoyer l’image à votre ordinateur tant que cette page est ouverte. Rien n’est enregistré ni conservé, et Android demande d’abord.</string>
+    <string name="camera_ask_title">Autoriser %1$s à allumer l’appareil photo de ce téléphone ?</string>
+    <string name="camera_allow">Autoriser</string>
+    <string name="camera_deny">Ne pas autoriser</string>
+    <string name="camera_in_use">%1$s utilise l’appareil photo</string>
+    <string name="camera_stop">Arrêter</string>
+    <string name="camera_wants">%1$s veut utiliser l’appareil photo de ce téléphone. Touchez pour autoriser.</string>
+    <string name="screen_wants">%1$s veut voir l’écran de ce téléphone. Touchez pour autoriser.</string>
+    <string name="camera_channel">Appareil photo utilisé</string>
+    <string name="camera_ask_channel">Demandes de l’ordinateur</string>
+    <string name="camera_setting">%1$s peut utiliser l’appareil photo</string>
+    <string name="screen_ask_title">Afficher l’écran de ce téléphone sur %1$s ?</string>
+    <string name="screen_show">Afficher</string>
+    <string name="screen_dont_show">Ne pas afficher</string>
 </resources>

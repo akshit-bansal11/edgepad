@@ -143,4 +143,6 @@
   <string-array name="uses_ai_values">
     <item>सिर्फ़ डेवलपर मोड चालू होने पर। Edgepad Claude Code, Codex, Gemini CLI और OpenCode की लोकल सेशन और उपयोग फ़ाइलें पढ़ता है, और किसी एक को जोड़ने पर उस टूल की अपनी सेटिंग्स में एक छोटा हुक या प्लग-इन जुड़ता है।</item>
   </string-array>
+  <string name="uses_perm_cameraservice_title">बैकग्राउंड में कैमरा</string>
+  <string name="uses_perm_cameraservice_body">आपकी अनुमति वाले लैपटॉप को Edgepad छोटा होने पर भी कैमरा इस्तेमाल करने देता है। कैमरा चालू रहते एक सूचना दिखती है। Android नहीं पूछता।</string>
 </resources>

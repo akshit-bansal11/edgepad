@@ -16,6 +16,8 @@ import android.widget.TextView
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Settings
 import me.akshitbansal.edgepad.Space
+import me.akshitbansal.edgepad.video.CameraConsent
+import me.akshitbansal.edgepad.video.RemoteStreams
 
 /**
  * The pages one level under [SettingsScreen]: Connection, Screens, Appearance, Guide & help, Advanced and About. They
@@ -151,6 +153,17 @@ object SettingsPages {
                     },
                 )
                 add(noAccess.view)
+                // A row for each laptop that was asked about, and none before that.
+                for (answer in CameraConsent.all(ui.context)) {
+                    hairline()
+                    val label = ui.string(R.string.camera_setting, answer.name)
+                    add(
+                        ui.toggle(label, answer.allow, Tiles.CAPTURE) {
+                            RemoteStreams.asks.consentChanged(answer.id, answer.name, it)
+                            onStayConnected()
+                        },
+                    )
+                }
             }
             footnote(ui.string(R.string.clipboard_share_caption))
             footnote(ui.string(R.string.notify_setting_hint))

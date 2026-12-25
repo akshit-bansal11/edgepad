@@ -5,12 +5,14 @@ import me.akshitbansal.edgepad.MainActivity.Companion.REQUEST_BLUETOOTH
 import me.akshitbansal.edgepad.MainActivity.Companion.REQUEST_CAMERA
 import me.akshitbansal.edgepad.MainActivity.Companion.REQUEST_HID
 import me.akshitbansal.edgepad.MainActivity.Companion.REQUEST_LOCAL_NETWORK
+import me.akshitbansal.edgepad.MainActivity.Companion.REQUEST_REMOTE_CAMERA
 import me.akshitbansal.edgepad.MainActivity.Companion.REQUEST_WEBCAM
 import me.akshitbansal.edgepad.MainActivity.Screen
 import me.akshitbansal.edgepad.link.LocalNetwork
 import me.akshitbansal.edgepad.link.TetherProbe
 import me.akshitbansal.edgepad.link.Transport
 import me.akshitbansal.edgepad.link.mergeFound
+import me.akshitbansal.edgepad.video.RemoteStreams
 import kotlin.concurrent.thread
 
 // Looking for laptops while the Devices list is showing, as extensions on the activity.
@@ -22,6 +24,11 @@ internal fun MainActivity.permissionsResult(
 ) {
     // Granted or refused, the page looks for itself; it asks only once.
     if (requestCode == REQUEST_WEBCAM) webcamPage?.start()
+    // Empty when the request was interrupted rather than answered.
+    if (requestCode == REQUEST_REMOTE_CAMERA && grantResults.isNotEmpty()) {
+        RemoteStreams.asks.permissionAnswered(grantResults.first() == PackageManager.PERMISSION_GRANTED)
+        syncService()
+    }
     if (requestCode == REQUEST_CAMERA) {
         // Empty when the request was interrupted rather than answered.
         if (grantResults.isEmpty()) return

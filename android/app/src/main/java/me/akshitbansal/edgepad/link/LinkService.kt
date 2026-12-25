@@ -9,6 +9,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.graphics.drawable.Icon
+import android.os.Build
 import android.os.IBinder
 import android.util.Log
 import me.akshitbansal.edgepad.R
@@ -65,8 +66,38 @@ class LinkService : Service() {
                 intent.getStringExtra(EXTRA_PLAYING).orEmpty(),
                 intent.getStringExtra(EXTRA_APP).orEmpty(),
             )
-        startForeground(NOTICE_ID, build(this, notice), ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE)
+        hold(build(this, notice), intent.getBooleanExtra(EXTRA_CAMERA, false))
         return START_NOT_STICKY
+    }
+
+    override fun onDestroy() {
+        cameraHeld = false
+        super.onDestroy()
+    }
+
+    /**
+     * With [camera] the service also takes the camera type, so a laptop the person allowed may use the camera while
+     * Edgepad is minimized. Android grants that only to a service started while on screen; the camera stays closed
+     * until the laptop asks. Before Android 11 any foreground service may open it.
+     */
+    private fun hold(
+        notification: Notification,
+        camera: Boolean,
+    ) {
+        val typed = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
+        if (camera && typed) {
+            try {
+                val both =
+                    ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE or ServiceInfo.FOREGROUND_SERVICE_TYPE_CAMERA
+                startForeground(NOTICE_ID, notification, both)
+                cameraHeld = true
+                return
+            } catch (e: SecurityException) {
+                Log.w("Edgepad", "The camera type was not allowed", e)
+            }
+        }
+        startForeground(NOTICE_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE)
+        cameraHeld = !typed
     }
 
     companion object {
@@ -78,6 +109,11 @@ class LinkService : Service() {
         private const val EXTRA_SHARING = "sharing"
         private const val EXTRA_PLAYING = "playing"
         private const val EXTRA_APP = "app"
+        private const val EXTRA_CAMERA = "camera"
+
+        /** Whether the running service lets the camera open while Edgepad is not on screen. */
+        var cameraHeld = false
+            private set
 
         /**
          * Starts the service with [notice], or rewrites its notification when it is already running; [running] is the
@@ -89,8 +125,11 @@ class LinkService : Service() {
             context: Context,
             notice: LinkNotice,
             running: Boolean,
+            camera: Boolean,
         ): Boolean {
-            if (running) {
+            // A running service changes its type only by being started again.
+            val typed = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
+            if (running && (!typed || camera == cameraHeld)) {
                 context.getSystemService(NotificationManager::class.java)?.notify(NOTICE_ID, build(context, notice))
                 return true
             }
@@ -102,7 +141,8 @@ class LinkService : Service() {
                         .putExtra(EXTRA_RECONNECTING, notice.reconnecting)
                         .putExtra(EXTRA_SHARING, notice.sharing)
                         .putExtra(EXTRA_PLAYING, notice.playing)
-                        .putExtra(EXTRA_APP, notice.app),
+                        .putExtra(EXTRA_APP, notice.app)
+                        .putExtra(EXTRA_CAMERA, camera),
                 )
                 true
             } catch (e: RuntimeException) {

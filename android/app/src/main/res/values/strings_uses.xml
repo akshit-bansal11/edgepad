@@ -146,4 +146,6 @@
   <string-array name="uses_ai_values">
     <item>Only with Developer mode on. Edgepad reads the local session and usage files of Claude Code, Codex, Gemini CLI and OpenCode, and connecting one adds a small hook or plug-in to that tool’s own settings.</item>
   </string-array>
+  <string name="uses_perm_cameraservice_title">Camera in the background</string>
+  <string name="uses_perm_cameraservice_body">Lets a laptop you allowed use the camera while Edgepad is minimized. A notification shows while it is on. Android does not ask.</string>
 </resources>

@@ -1,0 +1,3 @@
+disallowed-methods = [
+    { path = "std::process::Command::new", reason = "nothing here starts a program: setup runs as administrator, and a bare name can be planted" },
+]
