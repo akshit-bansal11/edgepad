@@ -33,7 +33,7 @@ function groups(state) {
       [t('settings.theme'), select(t('settings.theme'), 'setTheme', 'theme', s.theme, themes)],
       [t('settings.language'), select(t('settings.language'), 'setLanguage', 'language', s.language, languages)],
       row(t('settings.firewall'), s.firewallOpen ? word(t('settings.allowed')) : `<span class="row">${word(t('settings.blocked'))}${button({ label: t('tray.firewall'), cmd: { type: 'allowFirewall' } })}</span>`),
-      ...(state.alerts.canRestartAdmin ? [press('tray.admin', 'tray.admin', 'shield', { type: 'restartAsAdministrator' })] : []),
+      ...(state.alerts.canRestartAdmin ? [press('alert.admin', 'tray.admin', 'shield', { type: 'restartAsAdministrator' })] : []),
     ]],
     ['clipboard', 'tray.clipboardGroup', 'tray.clipboardGroup', [
       sw(state, 'shareClipboard', 'tray.clipboard'),
