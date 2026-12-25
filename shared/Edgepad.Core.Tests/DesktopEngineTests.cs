@@ -95,6 +95,10 @@ public sealed class DesktopEngineTests
                 "DesktopFailedFile.Name", "DesktopFailedFile.Why", "DesktopFinished.Name", "DesktopHealth.Message", "DesktopPairing.Qr",
                 "DesktopPhone.Name", "DesktopScreen.Viewer", "DesktopSettings.Hotkey", "DesktopSettings.Language", "DesktopSettings.Switches",
                 "DesktopSettings.Version", "DesktopStatusLine.Text", "DesktopTransfer.Name", "DesktopUpdate.Label", "DesktopUpdate.Version",
+                // The Macros and Integrations pages: what the owner typed or chose, and what to run by hand.
+                "DesktopAgent.Commands", "DesktopAgent.Id", "DesktopAgent.Name", "DesktopAgent.Steps", "DesktopMacro.Arguments", "DesktopMacro.Folder",
+                "DesktopMacro.Icon", "DesktopMacro.Name", "DesktopMacro.Target", "DesktopPicked.Value", "DesktopPreview.Icon", "DesktopPreview.Png",
+                "DesktopPreview.Target",
             ],
             texts);
 
