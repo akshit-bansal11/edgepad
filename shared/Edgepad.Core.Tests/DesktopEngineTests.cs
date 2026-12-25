@@ -17,7 +17,7 @@ public sealed class DesktopEngineTests
     private DesktopDispatch Dispatch(Func<DesktopCommand, DesktopOutcome> run) =>
         new(run, () => held, (id, error) => answers.Add((id, error)), posted.Enqueue, () => { });
 
-    private static IReadOnlyList<DesktopCommand> EveryCommand() =>
+    private static DesktopCommand[] EveryCommand() =>
         [.. typeof(DesktopCommand).GetCustomAttributes<JsonDerivedTypeAttribute>()
             .Select(type => (DesktopCommand)RuntimeHelpers.GetUninitializedObject(type.DerivedType))];
 

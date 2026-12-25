@@ -14,7 +14,7 @@ internal sealed class DesktopSections
         _ = Changes(snapshot);
     }
 
-    public IReadOnlyList<UpdateMessage> Changes(DesktopSnapshot snapshot)
+    public List<UpdateMessage> Changes(DesktopSnapshot snapshot)
     {
         var changed = new List<UpdateMessage>();
         foreach (var section in JsonSerializer.SerializeToElement(snapshot, DesktopJson.Default.DesktopSnapshot).EnumerateObject())

@@ -6,24 +6,9 @@ using Edgepad.Ui;
 
 namespace Edgepad;
 
-/// <summary>The tray's clipboard rows: Share clipboard, its shortcut and the panel that pastes a phone's copy.</summary>
+/// <summary>The clipboard settings: Share clipboard, its shortcut and the panel that pastes a phone's copy.</summary>
 internal sealed partial class TrayContext
 {
-    /// <summary>The Share clipboard switch and the history row that is off with it. Same two moments as the network rows.</summary>
-    private void RefreshClipboardRows()
-    {
-        clipboardRow.Checked = clipboardSetting.Enabled;
-
-        // The panel only lists what sharing recorded, so it is off with sharing (owner, 2026-11-18).
-        clipHistoryRow.Enabled = clipboardSetting.Enabled;
-        var keyed = hotkey?.Registered == true;
-        var keys = ClipboardHotkeySetting.Display(hotkeySetting.Chord);
-        clipHistoryRow.Hint = keyed ? keys : null;
-        clipHistoryRow.ToolTipText = keyed || !clipboardSetting.Enabled ? Strings.Menu_ClipboardHistoryTip : Strings.Hotkey_Taken.Fill(keys);
-        hotkeyRow.Enabled = clipboardSetting.Enabled;
-        hotkeyRow.Hint = keys;
-    }
-
     /// <summary>
     /// The window that changes the clipboard shortcut. Save takes the new keys before letting go of the old; when another app
     /// owns them the window says so and the old ones stay.
@@ -31,8 +16,7 @@ internal sealed partial class TrayContext
     private void ShowHotkeyWindow()
     {
         using var window = new HotkeyWindow(hotkeySetting.Chord, ApplyHotkey);
-        window.ShowDialog();
-        RefreshClipboardRows();
+        window.ShowDialog(dialogOwner);
     }
 
     private bool ApplyHotkey(IReadOnlyList<ushort> chord)
@@ -66,8 +50,6 @@ internal sealed partial class TrayContext
             history.Clear();
             clipPanel?.Close();
         }
-
-        RefreshClipboardRows();
     }
 
     /// <summary>Win+Alt+V exists only while sharing is on; off, the key goes back to Windows and any other app.</summary>
@@ -92,7 +74,7 @@ internal sealed partial class TrayContext
     }
 
     /// <summary>
-    /// Win+Alt+V (paste) or the tray row (copy only). A second call while the panel is open closes it. The window to paste
+    /// Win+Alt+V (paste) or the app's row (copy only). A second call while the panel is open closes it. The window to paste
     /// into is taken before the panel activates.
     /// </summary>
     private void ShowClipboardPanel(bool paste)

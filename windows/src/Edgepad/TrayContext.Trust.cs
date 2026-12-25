@@ -23,7 +23,7 @@ namespace Edgepad;
 
 internal sealed partial class TrayContext
 {
-    /// <summary>The trusted phones as the Security window lists them, newest knowledge first: a name Windows or a pairing gave.</summary>
+    /// <summary>The trusted phones as the app lists them, newest knowledge first: a name Windows or a pairing gave.</summary>
     private List<PhoneEntry> TrustedPhones()
     {
         var pairings = pairedLinks.List();
@@ -220,37 +220,6 @@ internal sealed partial class TrayContext
     });
 
     /// <summary>
-    /// The Security window, with connections refused while it is open: a connected phone is a keyboard and could
-    /// otherwise answer it, or change the level it is held by. The window says so. This is also where trusted phones are
-    /// listed and forgotten.
-    /// </summary>
-    private void ShowSecurity()
-    {
-        if (securing)
-        {
-            securityWindow?.Activate();
-            return;
-        }
-
-        securing = true;
-        host.HoldOff();
-        network.DropPending();
-        try
-        {
-            var phones = new PhoneActions(TrustedPhones, ForgetPhone, ForgetAllPhones);
-            using var window = new SecurityWindow(pin, trust, phones, ForgetPairedLinks, HangUpForgotten);
-            securityWindow = window;
-            window.ShowDialog();
-        }
-        finally
-        {
-            securityWindow = null;
-            host.Resume();
-            securing = false;
-        }
-    }
-
-    /// <summary>
     /// Asks the owner whether to trust <paramref name="address"/>, and waits for the answer. Called on a session
     /// thread, which holds the phone's HELLO_ACK until this returns; the question itself is shown on this
     /// context's thread, which owns every window the app has. No answer within <see cref="TrustPromptTimeout"/>
@@ -362,6 +331,4 @@ internal sealed partial class TrayContext
             return false;
         }
     }
-
-    // SystemEvents raises on its own thread; the icon is the UI thread's.
 }

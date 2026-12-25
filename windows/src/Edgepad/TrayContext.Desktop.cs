@@ -333,7 +333,7 @@ internal sealed partial class TrayContext
                 !priv && inputBlocked,
                 !priv,
                 announcedDriver,
-                offered is { } version && updateReady ? new DesktopUpdate(version.ToString(), updateLabel, installing) : null),
+                offered is { } version && updateReady ? new DesktopUpdate(version.ToString(), Mnemonic.Plain(updateLabel), installing) : null),
             new DesktopScreen(PhoneViewer.Showing(PhoneStream), mark.Viewer, PhoneMediaStatus(PhoneStream)),
             new DesktopCamera(
                 PhoneViewer.Showing(CameraStream), PhoneMediaStatus(CameraStream), DesktopFacing.Back, DesktopQuality.Full, null, [], false),
@@ -381,7 +381,7 @@ internal sealed partial class TrayContext
         [Camel(DesktopSwitch.MirrorCamera)] = !desktopSettings.Flag("noMirror"),
     };
 
-    private IReadOnlyList<DesktopTransfer> Transfers()
+    private DesktopTransfer[] Transfers()
     {
         var view = feed.View;
         if (view.Phase == TransferPhase.Idle)
