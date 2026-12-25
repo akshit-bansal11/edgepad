@@ -377,6 +377,26 @@ public sealed class StreamingTests
     }
 
     [Fact]
+    public void AStillIsAskedForBeforeAndAfterItIsTaken()
+    {
+        var taken = 0;
+        byte[] Grab()
+        {
+            taken++;
+            return [1];
+        }
+
+        Assert.Equal([1], StillGate.Take(() => true, Grab));
+        Assert.Empty(StillGate.Take(() => false, Grab)!);
+        Assert.Equal(1, taken);
+
+        var asks = 0;
+        Assert.Empty(StillGate.Take(() => asks++ == 0, Grab)!);
+        Assert.Equal(2, taken);
+        Assert.Null(StillGate.Take(() => true, () => null));
+    }
+
+    [Fact]
     public void AnAwayBarTooWideStartsAtTheScreensEdge() =>
         Assert.Equal(100, BarStack.Place(new System.Drawing.Rectangle(100, 0, 500, 400), [new System.Drawing.Size(900, 80)], 10)[0].X);
 
@@ -398,6 +418,8 @@ public sealed class StreamingTests
     [InlineData(0, 0, false, false, true, "Locked")]
     [InlineData(0, 1, false, false, true, "Asking")]
     [InlineData(0, 1, true, false, false, "Open")]
+    // A prompt set not to dim the desktop.
+    [InlineData(0, 1, true, false, true, "Asking")]
     public void TheScreenIsOpenOnlyWhenWindowsSaysSo(int? state, int? flags, bool defaultDesktop, bool saver, bool prompt, string expected) =>
         Assert.Equal(expected, DesktopLock.Judge(state, flags, defaultDesktop, saver, () => prompt).ToString());
 

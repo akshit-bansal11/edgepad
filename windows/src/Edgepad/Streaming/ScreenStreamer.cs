@@ -95,7 +95,7 @@ internal sealed partial class ScreenStreamer(
                 try
                 {
                     notice = new ViewNotice(phone, stoppedByOwner);
-                    bar = new ViewingBar(phone, stoppedByOwner, hidden: () => notice.Hide(HiddenViews.Shared));
+                    bar = new ViewingBar(phone, stoppedByOwner, hidden: () => notice.Hide(HiddenViews.Shared), restored: () => HiddenViews.Shared.Remove(notice));
                     bar.Show();
                     shown.SetResult();
                 }

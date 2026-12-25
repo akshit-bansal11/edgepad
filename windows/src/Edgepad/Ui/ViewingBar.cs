@@ -24,14 +24,19 @@ internal sealed partial class ViewingBar : Form
     private readonly Action onStop;
     private bool dismissed;
     private volatile nint window;
+
+    // The small round mark the card shrinks to; made at the first cross, shown while the card is hidden.
+    private Form? mark;
+    private readonly Action? restored;
     private Rectangle? shownOn;
 
     // The away bar only: the viewing bar is raised by its stream.
     private readonly System.Windows.Forms.Timer? raise;
 
-    public ViewingBar(string phone, Action onStop, bool away = false, Func<bool>? hidden = null)
+    public ViewingBar(string phone, Action onStop, bool away = false, Func<bool>? hidden = null, Action? restored = null)
     {
         this.onStop = onStop;
+        this.restored = restored;
         this.away = away;
         var palette = Palette.Current;
         var watching = string.Format(CultureInfo.CurrentCulture, away ? Connected : Watching, phone);
@@ -61,13 +66,11 @@ internal sealed partial class ViewingBar : Form
             tip = new ToolTip();
             tip.SetToolTip(close, Strings.Viewing_Hide);
 
-            // The view goes on; the card goes only once something else says so.
+            // The view goes on, and the card shrinks to its mark whether or not the tray also takes it up.
             close.Click += (_, _) =>
             {
-                if (hidden())
-                {
-                    Hide();
-                }
+                _ = hidden();
+                Shrink();
             };
             Controls.Add(close);
         }
@@ -87,8 +90,55 @@ internal sealed partial class ViewingBar : Form
     private const uint NoActivate = 0x0010;
     private const uint AsyncPosition = 0x4000;
 
-    /// <summary>The window, for <see cref="Probe"/> from another thread; 0 until it is made.</summary>
+    /// <summary>The window now showing, card or mark, for <see cref="Probe"/> from another thread; 0 until it is made.</summary>
     public nint Window => window;
+
+    /// <summary>The mark, once the card has been shrunk.</summary>
+    internal Form? Mark => mark;
+
+    private const int MarkSide = 28;
+
+    private void Shrink()
+    {
+        if (mark is null)
+        {
+            var side = Theme.Scale(MarkSide, DeviceDpi);
+            var made = new MarkForm(AccessibleName!, Restore, onStop) { RightToLeft = RightToLeft };
+            using (var circle = new System.Drawing.Drawing2D.GraphicsPath())
+            {
+                circle.AddEllipse(0, 0, side, side);
+                made.Region = new Region(circle);
+            }
+
+            made.ClientSize = new Size(side, side);
+            mark = made;
+        }
+
+        PlaceMark();
+        mark.Show();
+        window = mark.Handle;
+        Hide();
+    }
+
+    private void Restore()
+    {
+        Show();
+        window = Handle;
+        mark?.Hide();
+        restored?.Invoke();
+        Raise();
+        Activate();
+        stop.Select();
+    }
+
+    // The card's own corner, the one its cross is in.
+    private void PlaceMark()
+    {
+        if (mark is not null)
+        {
+            mark.Location = new Point(Theme.IsRtl ? Left : Right - mark.Width, Top);
+        }
+    }
 
     /// <summary>An away bar has been sized and waits to be placed among the others.</summary>
     public event Action? Sized;
@@ -116,7 +166,8 @@ internal sealed partial class ViewingBar : Form
     {
         if (!IsDisposed && IsHandleCreated)
         {
-            _ = SetWindowPos(Handle, TopMostWindow, 0, 0, 0, 0, NoSize | NoMove | NoActivate | AsyncPosition);
+            var showing = mark is { Visible: true } ? mark.Handle : Handle;
+            _ = SetWindowPos(showing, TopMostWindow, 0, 0, 0, 0, NoSize | NoMove | NoActivate | AsyncPosition);
         }
     }
 
@@ -134,6 +185,7 @@ internal sealed partial class ViewingBar : Form
     public void Dismiss()
     {
         dismissed = true;
+        mark?.Dispose();
         Close();
         Dispose();
     }
@@ -203,6 +255,51 @@ internal sealed partial class ViewingBar : Form
         else
         {
             Location = new Point(work.Left + ((work.Width - Width) / 2), work.Top + edge);
+            PlaceMark();
+        }
+    }
+
+    /// <summary>A round button with an eye: pointing names who is viewing, a click or Enter brings the card back.</summary>
+    private sealed class MarkForm : Form
+    {
+        private readonly ToolTip tip = new();
+        private readonly Action stop;
+
+        public MarkForm(string watching, Action open, Action stop)
+        {
+            this.stop = stop;
+            FormBorderStyle = FormBorderStyle.None;
+            TopMost = true;
+            StartPosition = FormStartPosition.Manual;
+            Text = "Edgepad";
+            AccessibleName = watching;
+            var button = new FlatButton("", ButtonKind.Primary, Palette.Current, Icons.Eye) { AccessibleName = watching, Dock = DockStyle.Fill };
+            button.Click += (_, _) => open();
+            tip.SetToolTip(button, watching);
+            Controls.Add(button);
+        }
+
+        protected override bool ShowWithoutActivation => true;
+
+        // Closing it from the taskbar is Stop, as closing the card is.
+        protected override void OnFormClosing(FormClosingEventArgs e)
+        {
+            base.OnFormClosing(e);
+            if (e.CloseReason == CloseReason.UserClosing)
+            {
+                e.Cancel = true;
+                stop();
+            }
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+            {
+                tip.Dispose();
+            }
+
+            base.Dispose(disposing);
         }
     }
 

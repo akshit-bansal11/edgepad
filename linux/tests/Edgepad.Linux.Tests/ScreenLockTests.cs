@@ -1,3 +1,5 @@
+using Edgepad.Dispatch;
+using Edgepad.Macros;
 using Edgepad.Platform;
 using Edgepad.Protocol;
 using Edgepad.Streaming;
@@ -45,17 +47,31 @@ public sealed class ScreenLockTests
 
         platform.BeginScreenView();
         Assert.True(platform.InputHeld);
-        Assert.False(platform.Run(ActionId.TaskView));
-        Assert.False(platform.Run(ActionId.AnnotateBegin));
-        Assert.False(platform.Run(0));
-        Assert.False(platform.Close(0));
-        Assert.False(platform.LaunchScene(1));
         locked = false;
         Assert.False(platform.InputHeld);
 
         locked = true;
         platform.EndScreenView();
         Assert.False(platform.InputHeld);
+    }
+
+    [Fact]
+    public void AMacroIsNotRunFromAViewOfALockedScreen()
+    {
+        var locked = true;
+        var macros = new OneMacro();
+        using var platform = new LinuxPlatform(() => locked);
+        var dispatcher = new Dispatcher(platform, macros);
+        platform.BeginScreenView();
+
+        dispatcher.Handle(new RunAction((byte)ActionId.MacroBase));
+        dispatcher.Handle(new Text((byte)TextKind.SceneRun, "1"));
+        Assert.Equal(0, macros.Ran);
+
+        locked = false;
+        dispatcher.Handle(new RunAction((byte)ActionId.MacroBase));
+        dispatcher.Handle(new Text((byte)TextKind.SceneRun, "1"));
+        Assert.Equal(2, macros.Ran);
     }
 
     [Theory]
@@ -69,13 +85,17 @@ public sealed class ScreenLockTests
     }
 
     [Fact]
-    public void OnlyLettingGoPassesALockedScreen()
+    public void AStillOfALockedScreenIsEmpty() => Assert.Empty(LinuxScreenPeek.Capture((0, 0, 800, 600), () => true)!);
+
+    private sealed class OneMacro : IMacroRunner
     {
-        Assert.True(LinuxPlatform.LetsGo(ActionId.AppSwitchEnd));
-        Assert.True(LinuxPlatform.LetsGo(ActionId.CaptureCancel));
-        Assert.True(LinuxPlatform.LetsGo(ActionId.AnnotateEnd));
-        Assert.False(LinuxPlatform.LetsGo(ActionId.AppSwitchBegin));
-        Assert.False(LinuxPlatform.LetsGo(ActionId.Lock));
+        public int Ran { get; private set; }
+
+        public bool Run(int index) => ++Ran > 0;
+
+        public bool Close(int index) => ++Ran > 0;
+
+        public bool LaunchScene(int folder) => ++Ran > 0;
     }
 
     private static Dictionary<string, VariantValue>? Properties(string? state, bool? hint)

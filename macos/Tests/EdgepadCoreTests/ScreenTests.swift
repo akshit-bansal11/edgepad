@@ -466,11 +466,11 @@ final class ScreenViewTests: SessionTestCase {
     func testALockBetweenTwoScreenPicturesStopsTheNextOne() {
         var locked = false
         var captures: [([UInt8]?) -> Void] = []
-        var sent = 0
+        var sent: [[UInt8]] = []
         let peek = ScreenPeek(
             capture: { captures.append($0) },
-            send: { _, done in
-                sent += 1
+            send: { jpeg, done in
+                sent.append(jpeg)
                 done()
             },
             locked: { locked })
@@ -479,8 +479,9 @@ final class ScreenViewTests: SessionTestCase {
         XCTAssertTrue(peek.ask())
         locked = true
         captures[1]([1])
-        XCTAssertFalse(peek.ask())
-        XCTAssertEqual(sent, 1)
+        XCTAssertTrue(peek.ask())
+        XCTAssertEqual(captures.count, 2)
+        XCTAssertEqual(sent, [[1], [], []])
     }
 
     func testStopLastsForTheSessionWhateverTheSocketDoes() throws {

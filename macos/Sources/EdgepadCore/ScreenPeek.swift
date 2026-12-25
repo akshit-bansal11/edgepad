@@ -24,19 +24,28 @@ public final class ScreenPeek {
         self.locked = locked
     }
 
-    /// False, and nothing done, while one is in flight or the Mac is locked. Asked again before the picture is sent.
+    /// False, and nothing done, while one is in flight. A locked Mac is asked before the picture and again after it, and
+    /// is answered with an empty one, on which the phone drops its still and says so.
     public func ask() -> Bool {
-        guard !busy, !locked() else { return false }
+        guard !busy else { return false }
         busy = true
+        guard !locked() else {
+            deliver([])
+            return true
+        }
         capture { [weak self] jpeg in
             guard let self else { return }
-            guard let jpeg, !jpeg.isEmpty, !self.locked() else {
+            guard let jpeg else {
                 self.busy = false
                 return
             }
-            self.send(jpeg) { [weak self] in self?.busy = false }
+            self.deliver(self.locked() ? [] : jpeg)
         }
         return true
+    }
+
+    private func deliver(_ jpeg: [UInt8]) {
+        send(jpeg) { [weak self] in self?.busy = false }
     }
 
     /// `width` by `height` scaled down, keeping its shape, until the long side is at most `maxSide`; never scaled up.

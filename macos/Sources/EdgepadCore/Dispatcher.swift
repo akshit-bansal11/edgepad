@@ -249,6 +249,8 @@ public final class Dispatcher {
             let letsGo: [ActionId] = [
                 .goodbye, .appSwitchEnd, .annotateEnd, .captureCancel, .powerCancel, .padDetach, .macrosWatch,
                 .macrosUnwatch, .appsList, .openAppsList, .appsCancel,
+                // The picture asks about the lock itself and tells the phone.
+                .screenPeek,
             ]
             return !letsGo.contains { $0.rawValue == id }
         default:

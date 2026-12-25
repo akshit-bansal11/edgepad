@@ -154,14 +154,10 @@ internal sealed partial class LinuxPlatform : IPlatform, IMacroRunner, IDisposab
     /// <summary>Direct, unless text or a key is still queued, which a KEY frame (an Enter after the text) must not overtake.</summary>
     public void Key(ushort code, bool down) => InOrder(() => Device.Key(code, down));
 
-    /// <summary>The actions that only let go or call something off, which a locked screen never stops.</summary>
-    internal static bool LetsGo(ActionId id) => id is ActionId.AppSwitchEnd or ActionId.CaptureCancel or ActionId.AnnotateEnd;
-
     public bool Run(ActionId id)
     {
         // A capture is a picture of the screen, so it asks with or without a view.
-        var capturing = id is ActionId.CaptureRegion or ActionId.CaptureScreen or ActionId.CaptureRecord;
-        if (capturing ? locked() : !LetsGo(id) && InputHeld)
+        if (id is ActionId.CaptureRegion or ActionId.CaptureScreen or ActionId.CaptureRecord && locked())
         {
             return false;
         }
@@ -310,8 +306,7 @@ internal sealed partial class LinuxPlatform : IPlatform, IMacroRunner, IDisposab
         }
     }
 
-    /// <summary>While the screen is held every frame is taken as all let go, so nothing on the pad stays down.</summary>
-    public bool Pad(PadState state) => pad.Update(InputHeld ? new PadState(0, 0, 0, 0, 0, 0, 0) : state);
+    public bool Pad(PadState state) => pad.Update(state);
 
     public bool Pen(Pen pen) => annotator.Handle(pen);
 
@@ -324,11 +319,11 @@ internal sealed partial class LinuxPlatform : IPlatform, IMacroRunner, IDisposab
     /// <summary>The PAD_STATUS token sent once after the handshake, before the phone can ask.</summary>
     public string ProbePad() => pad.Probe();
 
-    public bool Run(int index) => !InputHeld && macros.Run(index);
+    public bool Run(int index) => macros.Run(index);
 
-    public bool Close(int index) => !InputHeld && macros.Close(index);
+    public bool Close(int index) => macros.Close(index);
 
-    public bool LaunchScene(int folder) => !InputHeld && macros.LaunchScene(folder);
+    public bool LaunchScene(int folder) => macros.LaunchScene(folder);
 
     /// <summary>The one list every session and the Macros… editor share, so a save reaches the connected phone at once.</summary>
     public static MacroStore Shared => macros;

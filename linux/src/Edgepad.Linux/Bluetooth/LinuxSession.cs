@@ -11,7 +11,6 @@ using Edgepad.Platform;
 using Edgepad.Power;
 using Edgepad.Protocol;
 using Edgepad.Security;
-using Edgepad.Streaming;
 using Edgepad.Transfer;
 using Edgepad.Trust;
 using Edgepad.Ui;
@@ -991,11 +990,10 @@ internal sealed partial class LinuxSession : IDisposable
             try
             {
                 var screen = Annotator.PrimaryBounds ?? (0, 0, 1920, 1080);
+                var jpeg = LinuxScreenPeek.Capture(screen);
 
-                // Asked before the picture is taken and again before it leaves.
-                using var screenLock = new ScreenLock();
-                var jpeg = screenLock.Locked() ? null : LinuxScreenPeek.Capture(screen);
-                if (jpeg is { Length: > 0 } && !screenLock.Locked())
+                // Empty is the locked screen's answer: the phone drops its still and says so.
+                if (jpeg is not null)
                 {
                     sender.Send(BlobKind.ScreenPeek, "", jpeg, () => ended.IsCancellationRequested);
                 }
