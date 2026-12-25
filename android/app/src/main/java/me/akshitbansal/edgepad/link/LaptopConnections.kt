@@ -608,7 +608,7 @@ class LaptopConnections(
         old.lastCause = LaptopLink.Cause.LOST
         reconnectAfterLoss(old)
         // This phone ended it for the switch, it was not lost: it comes back even with Reconnect automatically off.
-        if (old.retryTimer == null && retrying) attemptIn(old, RETRY_DELAY_MS)
+        if (old.retryTimer == null && retrying(old)) attemptIn(old, RETRY_DELAY_MS)
     }
 
     /** [old] has closed for a switch: once every record the new one replaces has, the new one connects. */
@@ -656,7 +656,7 @@ class LaptopConnections(
      * few seconds a camera waits for its own laptop.
      */
     private fun retrying(laptop: Laptop): Boolean =
-        (foreground || keepAlive) && screenOn || asks?.waitsFor(laptop.id) == true
+        ((foreground || keepAlive) && screenOn) || asks?.waitsFor(laptop.id) == true
 
     private fun scheduleRetry(
         laptop: Laptop,

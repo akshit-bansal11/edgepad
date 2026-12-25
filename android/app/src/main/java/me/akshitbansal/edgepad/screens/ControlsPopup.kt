@@ -602,7 +602,6 @@ class ControlsPopup(
             // Either direction; the laptop names them on a network link only.
             Target.DISPLAY -> DISPLAY_FEATURES.any { it in features() }
 
-
             // Any of the developer integrations.
             Target.DEVELOPER -> features().any { it in DEVELOPER_PAGES }
 
