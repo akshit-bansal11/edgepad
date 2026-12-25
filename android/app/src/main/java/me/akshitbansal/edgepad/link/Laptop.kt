@@ -86,6 +86,12 @@ class Laptop(
     var pingTimer: (() -> Unit)? = null
     var retryTimer: (() -> Unit)? = null
 
+    /** A retry is held back until there is a network to make it over. */
+    var networkWait = false
+
+    /** The networks there have been while this record's tries were counted; see [Networks.usable]. */
+    var networks: Set<Long>? = null
+
     /** The records the last connect of this one was to replace: this phone's other links to the same laptop. */
     var siblings: List<String> = emptyList()
 

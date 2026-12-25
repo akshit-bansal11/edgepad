@@ -57,4 +57,4 @@ private fun nameOf(laptop: Laptop): String = laptop.state.laptopName?.takeIf { i
 private fun beingWonBack(laptop: Laptop): Boolean =
     laptop.reconnecting &&
         laptop.attempts < LaptopConnections.MAX_ATTEMPTS &&
-        (laptop.link != null || laptop.retryTimer != null)
+        (laptop.link != null || laptop.retryTimer != null || laptop.networkWait)

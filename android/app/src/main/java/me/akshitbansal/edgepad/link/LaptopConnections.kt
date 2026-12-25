@@ -52,7 +52,12 @@ class LaptopConnections(
     private val links: LinkFactory,
     private val scheduler: Scheduler,
     var events: Events,
+    /** Null, as in most tests, holds no retry back. */
+    private val networks: Networks? = null,
 ) {
+    /** Stops the network watch; null while no lost laptop is being waited for. */
+    private var unwatch: (() -> Unit)? = null
+
     /** A [LinkEvents] with the laptop named, plus what the manager itself decides. */
     interface Events {
         /** An attempt began, whether a [connect] or a retry. */
@@ -309,6 +314,7 @@ class LaptopConnections(
             laptop.link = null
             attempt.close(LaptopLink.Closure(LaptopLink.Cause.ENDED))
         }
+        syncWatch()
         moveOn(laptop)
     }
 
@@ -350,6 +356,7 @@ class LaptopConnections(
         }
         all.clear()
         selected = null
+        syncWatch()
     }
 
     private fun find(id: String): Laptop? = all.firstOrNull { it.id == id }
@@ -386,6 +393,7 @@ class LaptopConnections(
         laptop.reconnecting = false
         laptop.ending = true
         laptop.link?.close(LaptopLink.Closure(LaptopLink.Cause.ENDED))
+        syncWatch()
     }
 
     private fun open(
@@ -507,6 +515,7 @@ class LaptopConnections(
         // Before the event, so a laptop that failed for good is reported as one no longer on screen.
         if (laptop.failed && laptop.idle) moveOn(laptop)
         // A retry on its way reads as a lost link, not as the laptop saying no.
+        syncWatch()
         events.onClosed(laptop, if (refusedByItself) LaptopLink.Closure(LaptopLink.Cause.LOST) else closure)
         resumeSwitch(laptop)
     }
@@ -598,6 +607,7 @@ class LaptopConnections(
             if (!retrying) stopRetry(laptop)
             if (laptop.reconnecting) scheduleRetry(laptop, 0L)
         }
+        syncWatch()
     }
 
     /** Retries run on screen, or in the background while [keepAlive] holds the process. */
@@ -611,6 +621,8 @@ class LaptopConnections(
         // A wait this phone chose for itself is finished even with Reconnect automatically off.
         val wanted = reconnect || laptop.heldUntil != 0L
         if (retrying && wanted && laptop.attempts < MAX_ATTEMPTS) attemptIn(laptop, delay)
+        // Also with the tries used up: a new network earns them again.
+        syncWatch()
     }
 
     private fun attemptIn(
@@ -620,15 +632,71 @@ class LaptopConnections(
         // Whatever asks for a retry, a wait past this phone's own stale link is not cut short.
         val wait = maxOf(delay, laptop.heldUntil - scheduler.now())
         laptop.retryTimer = scheduler.after(wait) { attempt(laptop) }
+        syncWatch()
     }
 
     private fun attempt(laptop: Laptop) {
-        if (retrying && laptop.link == null) open(laptop, laptop.target)
+        laptop.retryTimer = null
+        if (!retrying || laptop.link != null) return
+        val there = if (laptop.reconnecting) usable(laptop) else null
+        if (there != null) {
+            laptop.networks = laptop.networks.orEmpty() + there
+            // With no network the try would only be used up: it waits for [networksChanged].
+            if (there.isEmpty()) {
+                laptop.networkWait = true
+                return
+            }
+        }
+        open(laptop, laptop.target)
+    }
+
+    /** The networks that could reach [laptop]; null when that plays no part: Bluetooth, USB, or not known yet. */
+    private fun usable(laptop: Laptop): Set<Long>? {
+        val target = laptop.target as? Target.Network
+        if (target == null || laptop.kind != Transport.WIFI) return null
+        return networks?.let { it.usable(it.relayed(target.laptopId)) }
+    }
+
+    /** A lost laptop on the network that this phone still means to get back. */
+    private fun awaited(laptop: Laptop): Boolean =
+        laptop.reconnecting &&
+            !laptop.connected &&
+            laptop.kind == Transport.WIFI &&
+            laptop.target is Target.Network &&
+            (reconnect || laptop.heldUntil != 0L) &&
+            retrying
+
+    private fun syncWatch() {
+        val watched = networks ?: return
+        if (all.none(::awaited)) {
+            unwatch?.invoke()
+            unwatch = null
+        } else if (unwatch == null) {
+            unwatch = watched.watch(::networksChanged)
+        }
+    }
+
+    private fun networksChanged() {
+        for (laptop in all.filter(::awaited)) {
+            val there = usable(laptop) ?: continue
+            val seen = laptop.networks
+            laptop.networks = seen.orEmpty() + there
+            val arrived = if (seen == null) laptop.networkWait && there.isNotEmpty() else newNetwork(seen, there)
+            if (!arrived) continue
+            // Its own wait for this phone's stale link still holds; see [attemptIn].
+            laptop.attempts = 0
+            laptop.networkWait = false
+            if (laptop.link == null) {
+                stopRetry(laptop)
+                attemptIn(laptop, 0L)
+            }
+        }
     }
 
     private fun stopRetry(laptop: Laptop) {
         laptop.retryTimer?.invoke()
         laptop.retryTimer = null
+        laptop.networkWait = false
     }
 
     /** The only way a pinger starts: it clears any tick waiting, so one laptop can never have two running. */
@@ -685,6 +753,7 @@ class LaptopConnections(
             val chosen = selected
             if (chosen != null && chosen.id in old) change(laptop)
             for (id in old) if (id != laptop.id) disconnect(id)
+            syncWatch()
             events.onConnected(laptop)
         }
 
@@ -755,6 +824,12 @@ class LaptopConnections(
     }
 
     companion object {
+        /** A network that was not there when the tries were counted earns them all again. */
+        fun newNetwork(
+            seen: Set<Long>,
+            there: Set<Long>,
+        ): Boolean = !seen.containsAll(there)
+
         /** Only a link that dropped or never got through is worth another attempt; null is nothing failed yet. */
         fun retryable(cause: LaptopLink.Cause?): Boolean =
             cause == null ||
