@@ -16,6 +16,9 @@ internal sealed record AppHostEvents(Action<uint, DesktopCommand> Command, Actio
 /// <summary>Runs the desktop app as a child and speaks <see cref="DesktopWire"/> over its standard input and output.</summary>
 internal sealed class AppHost(Func<ProcessStartInfo> start, Func<HelloMessage> hello, SynchronizationContext ui, AppHostEvents events) : IDisposable
 {
+    /// <summary>Commands posted to the UI and not yet handled; one more ends the app.</summary>
+    internal const int PendingLimit = 64;
+
     private const int QueueLimit = 1000;
 
     private readonly Lock gate = new();
@@ -250,7 +253,16 @@ internal sealed class AppHost(Func<ProcessStartInfo> start, Func<HelloMessage> h
 
         if (accepted && command is not null)
         {
-            PostFrom(from, () => events.Command(number, command));
+            if (Interlocked.Increment(ref from.Pending) > PendingLimit)
+            {
+                return false;
+            }
+
+            PostFrom(from, () =>
+            {
+                Interlocked.Decrement(ref from.Pending);
+                events.Command(number, command);
+            });
         }
         else
         {
@@ -282,6 +294,9 @@ internal sealed class AppHost(Func<ProcessStartInfo> start, Func<HelloMessage> h
         private System.Threading.Timer? watchdog;
         private long writingSince;
         private volatile bool ready;
+
+        /// <summary>Changed with <see cref="Interlocked"/> only.</summary>
+        public int Pending;
 
         public Process Process => process;
 

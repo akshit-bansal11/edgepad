@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Diagnostics;
 using Edgepad.DesktopApp;
 using Xunit;
@@ -16,10 +17,12 @@ public sealed class AppHostTests : IDisposable
     private readonly SemaphoreSlim died = new(0);
     private readonly SemaphoreSlim gaveUp = new(0);
     private readonly SemaphoreSlim commands = new(0);
+    private readonly SemaphoreSlim started = new(0);
     private int starts;
 
     public void Dispose()
     {
+        started.Dispose();
         File.Delete(frames);
         ready.Dispose();
         died.Dispose();
@@ -30,18 +33,40 @@ public sealed class AppHostTests : IDisposable
     private AppHost Host(string script, TimeSpan? handshake = null) =>
         Host(() => new ProcessStartInfo(Cmd, $"/d /c {script}"), handshake);
 
-    private AppHost Host(Func<ProcessStartInfo> start, TimeSpan? handshake = null) => new(
+    private AppHost Host(
+        Func<ProcessStartInfo> start, TimeSpan? handshake = null, SynchronizationContext? ui = null, Action? onReady = null) => new(
         () =>
         {
             Interlocked.Increment(ref starts);
+            started.Release();
             return start();
         },
         () => new HelloMessage(DesktopMessage.Protocol, "6.0.0"),
-        new SynchronizationContext(),
-        new AppHostEvents((_, _) => commands.Release(), () => ready.Release(), () => died.Release(), () => gaveUp.Release()))
+        ui ?? new SynchronizationContext(),
+        new AppHostEvents((_, _) => commands.Release(), onReady ?? (() => ready.Release()), () => died.Release(), () => gaveUp.Release()))
     {
         HandshakeTimeout = handshake ?? TimeSpan.FromSeconds(30),
     };
+
+    /// <summary>A UI context that runs nothing until the test does.</summary>
+    private sealed class Held : SynchronizationContext, IDisposable
+    {
+        private readonly BlockingCollection<Action> posted = [];
+
+        public override void Post(SendOrPostCallback d, object? state) => posted.Add(() => d(state));
+
+        /// <summary>Runs the next callback, waiting for it.</summary>
+        public void RunOne()
+        {
+            Assert.True(posted.TryTake(out var next, 30_000, TestContext.Current.CancellationToken));
+            next();
+        }
+
+        /// <summary>Returns once something is waiting to run.</summary>
+        public void AwaitPost() => Assert.True(SpinWait.SpinUntil(() => posted.Count > 0, TimeSpan.FromSeconds(30)));
+
+        public void Dispose() => posted.Dispose();
+    }
 
     private static bool Heard(SemaphoreSlim signal) => signal.Wait(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken);
 
@@ -95,6 +120,26 @@ public sealed class AppHostTests : IDisposable
 
         Assert.True(Heard(gaveUp));
         Assert.Equal(4, starts);
+    }
+
+    [Theory]
+    [InlineData(AppHost.PendingLimit, false)]
+    [InlineData(AppHost.PendingLimit + 1, true)]
+    public void CommandsTheUiHasNotHandledAreCounted(int count, bool ended)
+    {
+        using var ui = new Held();
+        string[] flood =
+        [
+            """{"m":"hello","protocol":1,"version":"6.0.0"}""",
+            .. Enumerable.Repeat("""{"m":"command","id":1,"command":{"type":"refresh"}}""", count),
+        ];
+        var script = Saying(flood);
+        using var host = Host(() => new ProcessStartInfo(Cmd, $"/d /c {script}"), ui: ui);
+
+        host.Start();
+
+        Assert.True(Heard(started));
+        Assert.Equal(ended, started.Wait(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken));
     }
 
     [Fact]
