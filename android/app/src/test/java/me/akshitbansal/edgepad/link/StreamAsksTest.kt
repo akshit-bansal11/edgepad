@@ -378,7 +378,7 @@ class StreamAsksTest {
         assertEquals(true, phone.resumed)
         assertEquals("camera/live", phone.said.last())
         asks.lost(laptop.id)
-        val timer = phone.timers.last()
+        val timer = phone.timers[phone.timers.lastIndex]
         timer()
         phone.done.clear()
         asks.back(laptop.id)
@@ -482,7 +482,7 @@ class StreamAsksTest {
     @Test
     fun aLateAnswerIsThrownAway() {
         val code = screenAsked()
-        val timer = phone.timers.first()
+        val timer = phone.timers[0]
         timer()
         assertEquals("screen/off", phone.said.last())
         assertNull(asks.captured(code, true))

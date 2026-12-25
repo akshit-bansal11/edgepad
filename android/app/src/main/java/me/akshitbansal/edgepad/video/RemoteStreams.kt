@@ -258,24 +258,16 @@ object RemoteStreams : StreamAsks.Host {
                     received: Context,
                     intent: Intent,
                 ) {
-                    when (intent.action) {
-                        STOP_CAMERA -> asks.stopCamera()
-                        SWIPED -> asks.noticeSwiped()
-                        Intent.ACTION_SCREEN_OFF -> asks.displayOff()
-                        else -> asks.noticesChanged()
-                    }
+                    if (intent.action == Intent.ACTION_SCREEN_OFF) asks.displayOff() else asks.noticesChanged()
                 }
             }
-        val filter = IntentFilter(STOP_CAMERA)
-        filter.addAction(SWIPED)
-        filter.addAction(Intent.ACTION_SCREEN_OFF)
+        val filter = IntentFilter(Intent.ACTION_SCREEN_OFF)
         filter.addAction(NotificationManager.ACTION_APP_BLOCK_STATE_CHANGED)
         filter.addAction(NotificationManager.ACTION_NOTIFICATION_CHANNEL_BLOCK_STATE_CHANGED)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             context.registerReceiver(heard, filter, Context.RECEIVER_NOT_EXPORTED)
         } else {
-            // Before Android 13 there is no such flag: a permission only this app and the system hold does the same.
-            context.registerReceiver(heard, filter, "${context.packageName}.OWN_BROADCAST", null)
+            context.registerReceiver(heard, filter)
         }
         watch = heard
     }
@@ -299,7 +291,7 @@ object RemoteStreams : StreamAsks.Host {
         PendingIntent.getBroadcast(
             context,
             0,
-            Intent(action).setPackage(context.packageName),
+            Intent(context, CameraNoticeReceiver::class.java).setAction(action),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
 
@@ -348,4 +340,17 @@ object RemoteStreams : StreamAsks.Host {
     }
 
     private fun ask(kind: StreamKind): Int = if (kind == StreamKind.CAMERA) NOTICE_CAMERA_ASK else NOTICE_SCREEN_ASK
+}
+
+/** Stop and the swipe on the camera's notification. Declared not exported, so no other app can send either. */
+class CameraNoticeReceiver : BroadcastReceiver() {
+    override fun onReceive(
+        context: Context,
+        intent: Intent,
+    ) {
+        when (intent.action) {
+            STOP_CAMERA -> RemoteStreams.asks.stopCamera()
+            SWIPED -> RemoteStreams.asks.noticeSwiped()
+        }
+    }
 }
