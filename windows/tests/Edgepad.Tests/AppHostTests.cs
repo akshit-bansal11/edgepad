@@ -34,11 +34,15 @@ public sealed class AppHostTests : IDisposable
         commands.Dispose();
     }
 
-    private AppHost Host(string script, TimeSpan? handshake = null) =>
-        Host(() => new ProcessStartInfo(Cmd, $"/d /c {script}"), handshake);
+    private AppHost Host(string script, TimeSpan? handshake = null, TimeSpan? signOutWait = null) =>
+        Host(() => new ProcessStartInfo(Cmd, $"/d /c {script}"), handshake, signOutWait: signOutWait);
 
     private AppHost Host(
-        Func<ProcessStartInfo> start, TimeSpan? handshake = null, SynchronizationContext? ui = null, Action? onReady = null) => new(
+        Func<ProcessStartInfo> start,
+        TimeSpan? handshake = null,
+        SynchronizationContext? ui = null,
+        Action? onReady = null,
+        TimeSpan? signOutWait = null) => new(
         () =>
         {
             Interlocked.Increment(ref starts);
@@ -50,6 +54,7 @@ public sealed class AppHostTests : IDisposable
         new AppHostEvents((_, _) => commands.Release(), onReady ?? (() => ready.Release()), () => died.Release(), () => gaveUp.Release()))
         {
             HandshakeTimeout = handshake ?? TimeSpan.FromSeconds(30),
+            SignOutWait = signOutWait ?? TimeSpan.FromSeconds(10),
         };
 
     /// <summary>A UI context that runs nothing until the test does.</summary>
@@ -215,6 +220,59 @@ public sealed class AppHostTests : IDisposable
         Assert.True(app.HasExited);
         Assert.False(died.Wait(TimeSpan.FromSeconds(1), TestContext.Current.CancellationToken));
         Assert.Equal(1, starts);
+    }
+
+    private static void Kill(AppHost host)
+    {
+        using var app = Process.GetProcessById(host.ProcessId!.Value);
+        app.Kill(entireProcessTree: true);
+    }
+
+    [Fact]
+    public void AfterACancelledSignOutACrashStartsTheAppAgain()
+    {
+        using var host = Host(Hang, signOutWait: TimeSpan.FromMilliseconds(200));
+        host.Start();
+        Assert.True(Heard(started));
+        host.SignOutAsked();
+        Thread.Sleep(500);
+
+        Kill(host);
+
+        Assert.True(Heard(died));
+        Assert.True(Heard(started));
+    }
+
+    [Fact]
+    public void ACrashWhileTheSignOutIsStillOpenIsHeardAtOnceAndRestartedAfterTheWait()
+    {
+        using var host = Host(Hang, signOutWait: TimeSpan.FromSeconds(3));
+        host.Start();
+        Assert.True(Heard(started));
+        host.SignOutAsked();
+
+        Kill(host);
+
+        Assert.True(Heard(died));
+        Assert.Equal(1, starts);
+        Assert.True(Heard(started));
+        Assert.Equal(0, died.CurrentCount);
+    }
+
+    [Fact]
+    public void ACrashDuringASignOutIsHeardOnceAndStartsNothing()
+    {
+        using var host = Host(Hang, signOutWait: TimeSpan.FromSeconds(1));
+        host.Start();
+        host.SignOutAsked();
+
+        Kill(host);
+        Assert.True(Heard(died));
+        host.SignedOut();
+
+        Assert.False(died.Wait(TimeSpan.FromSeconds(3), TestContext.Current.CancellationToken));
+        Assert.Equal(1, starts);
+        Assert.Equal(0, gaveUp.CurrentCount);
     }
 
     [Fact]

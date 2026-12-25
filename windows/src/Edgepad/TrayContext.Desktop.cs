@@ -104,6 +104,7 @@ internal sealed partial class TrayContext
         network.Qr.Spent += _ => PostToUi(ClosePairing);
         HiddenViews.Shared.Changed += OnViews;
         SystemEvents.SessionEnding += OnSessionEnding;
+        SystemEvents.SessionEnded += OnSignedOut;
         publishTimer.Tick += (_, _) => Publish();
         publishTimer.Start();
         new Thread(() => WaitForOpen(open)) { IsBackground = true, Name = "edgepad-open" }.Start();
@@ -113,6 +114,7 @@ internal sealed partial class TrayContext
     private void StopDesktop()
     {
         SystemEvents.SessionEnding -= OnSessionEnding;
+        SystemEvents.SessionEnded -= OnSignedOut;
         HiddenViews.Shared.Changed -= OnViews;
         publishTimer.Dispose();
         appReady = false;
@@ -123,8 +125,10 @@ internal sealed partial class TrayContext
         }
     }
 
-    // The dying app is not started again, nor missed.
-    private void OnSessionEnding(object sender, SessionEndingEventArgs e) => app.Stopping = true;
+    // A sign-out can still be cancelled when Windows asks, so only its happening ends the restarts for good.
+    private void OnSessionEnding(object sender, SessionEndingEventArgs e) => app.SignOutAsked();
+
+    private void OnSignedOut(object sender, SessionEndedEventArgs e) => app.SignedOut();
 
     /// <summary>Unpacks the app and says how it is started. Any thread; AppHost calls it one at a time.</summary>
     private ProcessStartInfo StartInfo()
@@ -420,6 +424,8 @@ internal sealed partial class TrayContext
     {
         if (on)
         {
+            // Asked for here: a phone its window was closed on may share again.
+            PhoneViewer.Lift();
             return host.CurrentAddress is null ? new(DesktopError.NoPhone) : StartOnPhone();
         }
 

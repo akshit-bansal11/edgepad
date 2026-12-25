@@ -27,6 +27,12 @@ internal sealed class AppHost(Func<ProcessStartInfo> start, Func<HelloMessage> h
     private readonly SafeFileHandle job = KillOnClose.Create();
     private Child? child;
 
+    // Under the gate. Whether the app may be started again is one question, asked only when one has ended.
+    private bool stopped;
+    private bool signedOut;
+    private long? signOutAsked;
+    private System.Threading.Timer? restartLater;
+
     public TimeSpan HandshakeTimeout { get; init; } = TimeSpan.FromSeconds(10);
 
     public TimeSpan WriteTimeout { get; init; } = TimeSpan.FromSeconds(10);
@@ -43,15 +49,36 @@ internal sealed class AppHost(Func<ProcessStartInfo> start, Func<HelloMessage> h
         }
     }
 
-    /// <summary>Set when the app's end is expected, so that it is not started again.</summary>
-    public bool Stopping { get; set; }
+    /// <summary>How long after Windows asked about signing out the answer may still be out.</summary>
+    public TimeSpan SignOutWait { get; init; } = TimeSpan.FromSeconds(10);
+
+    /// <summary>
+    /// Windows asks about signing out, which may yet be cancelled: an app that ends now is started again only after
+    /// <see cref="SignOutWait"/>, when this is still running.
+    /// </summary>
+    public void SignOutAsked()
+    {
+        lock (gate)
+        {
+            signOutAsked = Environment.TickCount64;
+        }
+    }
+
+    /// <summary>The sign-out really happens: no app is started any more.</summary>
+    public void SignedOut()
+    {
+        lock (gate)
+        {
+            signedOut = true;
+        }
+    }
 
     /// <summary>Starts the app if it is down, with a full restart budget again.</summary>
     public void Start()
     {
         lock (gate)
         {
-            Stopping = false;
+            stopped = false;
             budget.Reset();
             if (child is null)
             {
@@ -66,7 +93,8 @@ internal sealed class AppHost(Func<ProcessStartInfo> start, Func<HelloMessage> h
         Child? ending;
         lock (gate)
         {
-            Stopping = true;
+            stopped = true;
+            restartLater?.Dispose();
             ending = child;
             child = null;
         }
@@ -186,13 +214,31 @@ internal sealed class AppHost(Func<ProcessStartInfo> start, Func<HelloMessage> h
             }
 
             child = null;
-            if (Stopping)
+
+            // Always, for Stop has let go of the child it ends. Posted before the next start, so the clean-up runs before
+            // that one's Ready.
+            Post(events.Died);
+            if (signOutAsked is { } asked && Environment.TickCount64 - asked < SignOutWait.TotalMilliseconds)
+            {
+                restartLater?.Dispose();
+                restartLater = new System.Threading.Timer(_ => Restart(), null, SignOutWait, Timeout.InfiniteTimeSpan);
+            }
+            else
+            {
+                Restart();
+            }
+        }
+    }
+
+    private void Restart()
+    {
+        lock (gate)
+        {
+            if (stopped || signedOut || child is not null)
             {
                 return;
             }
 
-            // Posted before the next start, so the clean-up runs before that one's Ready.
-            Post(events.Died);
             if (budget.TryTake(DateTimeOffset.UtcNow))
             {
                 Launch();
