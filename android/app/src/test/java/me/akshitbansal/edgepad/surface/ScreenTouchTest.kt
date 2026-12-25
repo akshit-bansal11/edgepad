@@ -34,8 +34,11 @@ class ScreenTouchTest {
         touch.move(1, 105f, 100f)
         assertEquals(emptyList<Frame>(), sent)
         touch.move(1, 150f, 100f)
+        // Pressed where the finger landed, and nothing moves it along in the same breath.
+        assertEquals(listOf(at(100f, 100f), down), sent)
+        touch.move(1, 155f, 100f)
         touch.up(1, 160f, 100f)
-        assertEquals(listOf(at(100f, 100f), down, at(150f, 100f), at(160f, 100f), up), sent)
+        assertEquals(listOf(at(100f, 100f), down, at(155f, 100f), at(160f, 100f), up), sent)
     }
 
     @Test
@@ -69,7 +72,7 @@ class ScreenTouchTest {
         touch.down(1, 100f, 300f, 700)
         touch.move(1, 100f, 900f)
         touch.up(1, 100f, 900f)
-        assertEquals(listOf(at(100f, 300f), down, at(100f, 900f), at(100f, 900f), up), sent)
+        assertEquals(listOf(at(100f, 300f), down, at(100f, 900f), up), sent)
     }
 
     @Test

@@ -87,7 +87,8 @@ class ScreenTouch(
                     point(startX, startY)
                     button(LEFT, true)
                     mode = Mode.DRAG
-                    point(x, y)
+                    // The pointer stays on the landing point until the next move: an app reads where the pointer is
+                    // when it gets to the press, and moved along at once it would take hold of the wrong place.
                 }
             }
 
