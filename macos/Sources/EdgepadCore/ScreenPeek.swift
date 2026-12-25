@@ -9,25 +9,28 @@ public final class ScreenPeek {
 
     private let capture: (@escaping ([UInt8]?) -> Void) -> Void
     private let send: ([UInt8], @escaping () -> Void) -> Void
+    private let locked: () -> Bool
     private var busy = false
 
     /// `capture` takes one JPEG and answers on the main thread, nil when it could not; `send` sends it and calls back
     /// once it is gone or given up on.
     public init(
         capture: @escaping (@escaping ([UInt8]?) -> Void) -> Void,
-        send: @escaping ([UInt8], @escaping () -> Void) -> Void
+        send: @escaping ([UInt8], @escaping () -> Void) -> Void,
+        locked: @escaping () -> Bool = { false }
     ) {
         self.capture = capture
         self.send = send
+        self.locked = locked
     }
 
-    /// False, and nothing done, while one is in flight.
+    /// False, and nothing done, while one is in flight or the Mac is locked. Asked again before the picture is sent.
     public func ask() -> Bool {
-        guard !busy else { return false }
+        guard !busy, !locked() else { return false }
         busy = true
         capture { [weak self] jpeg in
             guard let self else { return }
-            guard let jpeg, !jpeg.isEmpty else {
+            guard let jpeg, !jpeg.isEmpty, !self.locked() else {
                 self.busy = false
                 return
             }

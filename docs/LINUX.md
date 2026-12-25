@@ -141,7 +141,7 @@ Over Wi-Fi or USB the phone can show this laptop's primary screen, with touch. A
 
 - an X11 session (Wayland is told to the phone as unsupported);
 - `ffmpeg` on the `PATH`, with `x11grab` and a working hardware H.264 encoder, `h264_vaapi` or `h264_nvenc`. Edgepad does not ship it and has no software encoder;
-- logind's `LockedHint`: while the session is locked, or logind does not answer, nothing is sent. A full-screen locker that never sets it is noticed by its window standing over the bar.
+- an answer about the lock: logind's `LockedHint`, or the screen saver's `GetActive` (`org.freedesktop.ScreenSaver`, `org.gnome.ScreenSaver`). While any of them says locked, while this session is not the active one, or while none answers, nothing is sent, and input from a viewing phone is dropped. A full-screen locker none of them knows of is noticed by its window standing over the bar.
 
 Edgepad tries the encoders once, when the first Wi-Fi or USB phone connects; after installing `ffmpeg`, restart Edgepad.
 

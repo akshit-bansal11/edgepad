@@ -2,6 +2,7 @@ using Edgepad.Dispatch;
 using Edgepad.Input;
 using Edgepad.Macros;
 using Edgepad.Protocol;
+using Edgepad.Streaming;
 using Edgepad.Ui;
 
 namespace Edgepad.Platform;
@@ -68,7 +69,25 @@ internal sealed partial class LinuxPlatform : IPlatform, IMacroRunner, IDisposab
     // is done cannot overtake its own key-down still in the queue.
     private int queued;
 
-    public LinuxPlatform() => worker = new Worker(Apply);
+    // Asked before each input while a view is open, and before each capture. Never remembered.
+    private readonly Func<bool> locked;
+    private readonly ScreenLock? screenLock;
+    private int views;
+
+    public LinuxPlatform(Func<bool>? locked = null)
+    {
+        screenLock = locked is null ? new ScreenLock() : null;
+        this.locked = locked ?? screenLock!.Locked;
+        worker = new Worker(Apply);
+    }
+
+    /// <summary>A view is open and the screen may not be shown. With no view open, a phone can still type the password.</summary>
+    public bool InputHeld => Volatile.Read(ref views) > 0 && locked();
+
+    /// <summary>A screen view began; <see cref="EndScreenView"/> ends it.</summary>
+    public void BeginScreenView() => Interlocked.Increment(ref views);
+
+    public void EndScreenView() => Interlocked.Decrement(ref views);
 
     // No input frame is read before the handshake admits the phone, which is when Open runs.
     private LinuxInput Device => Volatile.Read(ref input) ?? throw new InvalidOperationException("Input arrived before the phone was admitted");
@@ -123,13 +142,30 @@ internal sealed partial class LinuxPlatform : IPlatform, IMacroRunner, IDisposab
     public void Zoom(int delta) => Device.Zoom(delta);
 
     /// <summary>On the worker: typing can wait on localectl, a clipboard tool and the paste's restore.</summary>
-    public void Type(string text) => Queue(() => Device.Type(text));
+    public void Type(string text) => Queue(() =>
+    {
+        // Asked again: the screen may have locked while this waited its turn.
+        if (!InputHeld)
+        {
+            Device.Type(text);
+        }
+    });
 
     /// <summary>Direct, unless text or a key is still queued, which a KEY frame (an Enter after the text) must not overtake.</summary>
     public void Key(ushort code, bool down) => InOrder(() => Device.Key(code, down));
 
+    /// <summary>The actions that only let go or call something off, which a locked screen never stops.</summary>
+    internal static bool LetsGo(ActionId id) => id is ActionId.AppSwitchEnd or ActionId.CaptureCancel or ActionId.AnnotateEnd;
+
     public bool Run(ActionId id)
     {
+        // A capture is a picture of the screen, so it asks with or without a view.
+        var capturing = id is ActionId.CaptureRegion or ActionId.CaptureScreen or ActionId.CaptureRecord;
+        if (capturing ? locked() : !LetsGo(id) && InputHeld)
+        {
+            return false;
+        }
+
         switch (id)
         {
             case ActionId.MuteToggle:
@@ -274,7 +310,8 @@ internal sealed partial class LinuxPlatform : IPlatform, IMacroRunner, IDisposab
         }
     }
 
-    public bool Pad(PadState state) => pad.Update(state);
+    /// <summary>While the screen is held every frame is taken as all let go, so nothing on the pad stays down.</summary>
+    public bool Pad(PadState state) => pad.Update(InputHeld ? new PadState(0, 0, 0, 0, 0, 0, 0) : state);
 
     public bool Pen(Pen pen) => annotator.Handle(pen);
 
@@ -287,11 +324,11 @@ internal sealed partial class LinuxPlatform : IPlatform, IMacroRunner, IDisposab
     /// <summary>The PAD_STATUS token sent once after the handshake, before the phone can ask.</summary>
     public string ProbePad() => pad.Probe();
 
-    public bool Run(int index) => macros.Run(index);
+    public bool Run(int index) => !InputHeld && macros.Run(index);
 
-    public bool Close(int index) => macros.Close(index);
+    public bool Close(int index) => !InputHeld && macros.Close(index);
 
-    public bool LaunchScene(int folder) => macros.LaunchScene(folder);
+    public bool LaunchScene(int folder) => !InputHeld && macros.LaunchScene(folder);
 
     /// <summary>The one list every session and the Macros… editor share, so a save reaches the connected phone at once.</summary>
     public static MacroStore Shared => macros;
@@ -360,6 +397,7 @@ internal sealed partial class LinuxPlatform : IPlatform, IMacroRunner, IDisposab
         }
 
         worker.Dispose();
+        screenLock?.Dispose();
         displayModes.Dispose();
         backlight.Dispose();
         mpris.Dispose();
