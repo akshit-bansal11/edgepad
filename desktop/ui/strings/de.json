@@ -1,4 +1,5 @@
 {
+  "common.language": "de",
   "nav.home": "Start",
   "nav.screen": "Bildschirm",
   "nav.camera": "Kamera",
@@ -123,6 +124,9 @@
   "camera.noSound": "Kein Ton",
   "camera.captures": "Letzte Aufnahmen",
   "camera.none": "Noch keine Aufnahmen",
+  "camera.laptopAllow": "Telefonen die Kamera dieses Laptops erlauben",
+  "camera.laptopHint": "Ein Telefon kann dann die Kamera dieses Laptops unter „Bildschirme“ sehen",
+  "camera.laptopUser": "{name} verwendet die Kamera dieses Laptops",
 
   "webcam.title": "Als Webcam nutzen",
   "webcam.notInstalled": "Windows fragt einmal nach der Erlaubnis",

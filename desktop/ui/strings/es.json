@@ -1,4 +1,5 @@
 {
+  "common.language": "es",
   "nav.home": "Inicio",
   "nav.screen": "Pantalla",
   "nav.camera": "Cámara",
@@ -123,6 +124,9 @@
   "camera.noSound": "Sin sonido",
   "camera.captures": "Últimas capturas",
   "camera.none": "Aún no hay capturas",
+  "camera.laptopAllow": "Permitir que los teléfonos usen la cámara de este portátil",
+  "camera.laptopHint": "Así un teléfono puede ver la cámara de este portátil en Pantallas",
+  "camera.laptopUser": "{name} está usando la cámara de este portátil",
 
   "webcam.title": "Usar como webcam",
   "webcam.notInstalled": "Windows pide permiso una vez",

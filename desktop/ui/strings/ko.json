@@ -1,4 +1,5 @@
 {
+  "common.language": "ko",
   "nav.home": "홈",
   "nav.screen": "화면",
   "nav.camera": "카메라",
@@ -123,6 +124,9 @@
   "camera.noSound": "소리 없음",
   "camera.captures": "최근 촬영 항목",
   "camera.none": "아직 촬영한 항목이 없습니다",
+  "camera.laptopAllow": "휴대전화가 이 노트북의 카메라를 사용하도록 허용",
+  "camera.laptopHint": "그러면 휴대전화의 디스플레이에서 이 노트북의 카메라를 볼 수 있습니다",
+  "camera.laptopUser": "{name}에서 이 노트북의 카메라를 사용 중입니다",
 
   "webcam.title": "웹캠으로 사용",
   "webcam.notInstalled": "Windows에서 한 번 권한을 요청합니다",

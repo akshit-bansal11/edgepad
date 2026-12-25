@@ -1,4 +1,5 @@
 {
+  "common.language": "ja",
   "nav.home": "ホーム",
   "nav.screen": "画面",
   "nav.camera": "カメラ",
@@ -123,6 +124,9 @@
   "camera.noSound": "音声なし",
   "camera.captures": "最近の撮影",
   "camera.none": "まだ撮影はありません",
+  "camera.laptopAllow": "スマートフォンにこのノートPCのカメラの使用を許可",
+  "camera.laptopHint": "スマートフォンの「ディスプレイ」にこのノートPCのカメラが表示できるようになります",
+  "camera.laptopUser": "{name} がこのノートPCのカメラを使用中です",
 
   "webcam.title": "Webカメラとして使う",
   "webcam.notInstalled": "Windowsが一度だけ許可を求めます",

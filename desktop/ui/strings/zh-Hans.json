@@ -1,4 +1,5 @@
 {
+  "common.language": "zh-Hans",
   "nav.home": "主页",
   "nav.screen": "屏幕",
   "nav.camera": "摄像头",
@@ -123,6 +124,9 @@
   "camera.noSound": "无声音",
   "camera.captures": "最近拍摄",
   "camera.none": "暂无拍摄",
+  "camera.laptopAllow": "允许手机使用此笔记本电脑的摄像头",
+  "camera.laptopHint": "之后手机可在“屏幕”中看到此笔记本电脑的摄像头",
+  "camera.laptopUser": "{name} 正在使用此笔记本电脑的摄像头",
 
   "webcam.title": "用作网络摄像头",
   "webcam.notInstalled": "Windows 会请求一次权限",

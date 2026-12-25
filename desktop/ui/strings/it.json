@@ -1,4 +1,5 @@
 {
+  "common.language": "it",
   "nav.home": "Home",
   "nav.screen": "Schermo",
   "nav.camera": "Fotocamera",
@@ -123,6 +124,9 @@
   "camera.noSound": "Senza audio",
   "camera.captures": "Ultime acquisizioni",
   "camera.none": "Ancora nessuna acquisizione",
+  "camera.laptopAllow": "Consenti ai telefoni di usare la fotocamera di questo portatile",
+  "camera.laptopHint": "Così un telefono può vedere la fotocamera di questo portatile in Schermi",
+  "camera.laptopUser": "{name} sta usando la fotocamera di questo portatile",
 
   "webcam.title": "Usa come webcam",
   "webcam.notInstalled": "Windows chiede il permesso una sola volta",

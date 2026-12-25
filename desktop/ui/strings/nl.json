@@ -1,4 +1,5 @@
 {
+  "common.language": "nl",
   "nav.home": "Start",
   "nav.screen": "Scherm",
   "nav.camera": "Camera",
@@ -123,6 +124,9 @@
   "camera.noSound": "Geen geluid",
   "camera.captures": "Laatste opnamen",
   "camera.none": "Nog geen opnamen",
+  "camera.laptopAllow": "Telefoons de camera van deze laptop laten gebruiken",
+  "camera.laptopHint": "Een telefoon kan de camera van deze laptop dan zien bij Schermen",
+  "camera.laptopUser": "{name} gebruikt de camera van deze laptop",
 
   "webcam.title": "Gebruiken als webcam",
   "webcam.notInstalled": "Windows vraagt eenmalig om toestemming",

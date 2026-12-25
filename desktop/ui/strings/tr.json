@@ -1,4 +1,5 @@
 {
+  "common.language": "tr",
   "nav.home": "Ana sayfa",
   "nav.screen": "Ekran",
   "nav.camera": "Kamera",
@@ -123,6 +124,9 @@
   "camera.noSound": "Ses yok",
   "camera.captures": "Son çekimler",
   "camera.none": "Henüz çekim yok",
+  "camera.laptopAllow": "Telefonların bu dizüstü bilgisayarın kamerasını kullanmasına izin ver",
+  "camera.laptopHint": "Böylece bir telefon bu dizüstü bilgisayarın kamerasını Ekranlar bölümünde görebilir",
+  "camera.laptopUser": "{name} bu dizüstü bilgisayarın kamerasını kullanıyor",
 
   "webcam.title": "Web kamerası olarak kullan",
   "webcam.notInstalled": "Windows bir kez izin ister",

@@ -1,4 +1,5 @@
 {
+  "common.language": "ru",
   "nav.home": "Главная",
   "nav.screen": "Экран",
   "nav.camera": "Камера",
@@ -123,6 +124,9 @@
   "camera.noSound": "Без звука",
   "camera.captures": "Снимки и видео",
   "camera.none": "Пока нет снимков и видео",
+  "camera.laptopAllow": "Разрешить телефонам использовать камеру этого ноутбука",
+  "camera.laptopHint": "Тогда телефон сможет видеть камеру этого ноутбука в разделе «Экраны»",
+  "camera.laptopUser": "{name} использует камеру этого ноутбука",
 
   "webcam.title": "Использовать как веб-камеру",
   "webcam.notInstalled": "Windows один раз запросит разрешение",

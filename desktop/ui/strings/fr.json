@@ -1,4 +1,5 @@
 {
+  "common.language": "fr",
   "nav.home": "Accueil",
   "nav.screen": "Écran",
   "nav.camera": "Caméra",
@@ -123,6 +124,9 @@
   "camera.noSound": "Sans son",
   "camera.captures": "Dernières captures",
   "camera.none": "Aucune capture",
+  "camera.laptopAllow": "Autoriser les téléphones à utiliser la caméra de cet ordinateur",
+  "camera.laptopHint": "Un téléphone peut alors voir la caméra de cet ordinateur dans Écrans",
+  "camera.laptopUser": "{name} utilise la caméra de cet ordinateur",
 
   "webcam.title": "Utiliser comme webcam",
   "webcam.notInstalled": "Windows demande l’autorisation une fois",

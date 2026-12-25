@@ -1,4 +1,5 @@
 {
+  "common.language": "pl",
   "nav.home": "Start",
   "nav.screen": "Ekran",
   "nav.camera": "Aparat",
@@ -123,6 +124,9 @@
   "camera.noSound": "Brak dźwięku",
   "camera.captures": "Ostatnie ujęcia",
   "camera.none": "Brak ujęć",
+  "camera.laptopAllow": "Zezwalaj telefonom na korzystanie z kamery tego laptopa",
+  "camera.laptopHint": "Telefon zobaczy wtedy kamerę tego laptopa w sekcji Ekrany",
+  "camera.laptopUser": "{name} korzysta z kamery tego laptopa",
 
   "webcam.title": "Użyj jako kamery",
   "webcam.notInstalled": "Windows raz zapyta o zgodę",

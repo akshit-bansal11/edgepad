@@ -1,4 +1,5 @@
 {
+  "common.language": "pt-BR",
   "nav.home": "Início",
   "nav.screen": "Tela",
   "nav.camera": "Câmera",
@@ -123,6 +124,9 @@
   "camera.noSound": "Sem som",
   "camera.captures": "Últimas capturas",
   "camera.none": "Nenhuma captura ainda",
+  "camera.laptopAllow": "Permitir que celulares usem a câmera deste notebook",
+  "camera.laptopHint": "Assim um celular pode ver a câmera deste notebook em Telas",
+  "camera.laptopUser": "{name} está usando a câmera deste notebook",
 
   "webcam.title": "Usar como webcam",
   "webcam.notInstalled": "O Windows pede permissão uma vez",

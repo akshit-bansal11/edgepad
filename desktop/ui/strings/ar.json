@@ -1,4 +1,5 @@
 {
+  "common.language": "ar",
   "nav.home": "الرئيسية",
   "nav.screen": "الشاشة",
   "nav.camera": "الكاميرا",
@@ -123,6 +124,9 @@
   "camera.noSound": "بلا صوت",
   "camera.captures": "أحدث الالتقاطات",
   "camera.none": "لا التقاطات بعد",
+  "camera.laptopAllow": "السماح للهواتف باستخدام كاميرا هذا الحاسوب",
+  "camera.laptopHint": "يمكن للهاتف عندئذٍ رؤية كاميرا هذا الحاسوب في «الشاشات»",
+  "camera.laptopUser": "{name} يستخدم كاميرا هذا الحاسوب",
 
   "webcam.title": "الاستخدام ككاميرا ويب",
   "webcam.notInstalled": "يطلب Windows الإذن مرة واحدة",

@@ -100,7 +100,7 @@ fn every_webcam_state_has_its_text() {
     }
 }
 
-/// A language file may miss a key, which is then said in English, but may not add one or change what it fills in.
+/// Every language file has every key of en.json, no other, and fills in the same things.
 #[test]
 fn every_language_file_fits_en() {
     let placeholders = |text: &str| {
@@ -118,6 +118,8 @@ fn every_language_file_fits_en() {
         let text = fs::read_to_string(&path).unwrap();
         let table: BTreeMap<String, String> =
             serde_json::from_str(&text).unwrap_or_else(|e| panic!("{path:?}: {e}"));
+        let missing: Vec<_> = en.keys().filter(|k| !table.contains_key(*k)).collect();
+        assert!(missing.is_empty(), "{path:?} lacks {missing:?}");
         for (key, value) in &table {
             let Some(english) = en.get(key) else {
                 panic!("{path:?}: {key} is not in en.json");
