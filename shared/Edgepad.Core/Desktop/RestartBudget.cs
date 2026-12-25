@@ -1,4 +1,4 @@
-namespace Edgepad.Desktop;
+namespace Edgepad.DesktopApp;
 
 /// <summary>At most <paramref name="max"/> takes within any <paramref name="window"/>. Not thread-safe.</summary>
 internal sealed class RestartBudget(int max, TimeSpan window)

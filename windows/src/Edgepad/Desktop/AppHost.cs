@@ -4,7 +4,7 @@ using System.Diagnostics;
 using System.Text.Json;
 using System.Text.Unicode;
 
-namespace Edgepad.Desktop;
+namespace Edgepad.DesktopApp;
 
 /// <summary>
 /// What the engine hears from the app. All but the hello run on the UI context. <paramref name="Ready"/>: the hellos agreed,

@@ -1,7 +1,7 @@
 using System.Diagnostics;
 using System.Security.AccessControl;
 using System.Security.Principal;
-using Edgepad.Desktop;
+using Edgepad.DesktopApp;
 using Xunit;
 
 namespace Edgepad.Tests;

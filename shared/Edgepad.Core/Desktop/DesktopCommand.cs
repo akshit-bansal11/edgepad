@@ -2,7 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Text.Unicode;
 
-namespace Edgepad.Desktop;
+namespace Edgepad.DesktopApp;
 
 [JsonConverter(typeof(CamelEnum<DesktopFault>))]
 internal enum DesktopFault { Webview }

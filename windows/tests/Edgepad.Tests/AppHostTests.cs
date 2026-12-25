@@ -1,5 +1,5 @@
 using System.Diagnostics;
-using Edgepad.Desktop;
+using Edgepad.DesktopApp;
 using Xunit;
 
 namespace Edgepad.Tests;

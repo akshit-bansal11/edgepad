@@ -1,6 +1,6 @@
 using System.Buffers.Binary;
 
-namespace Edgepad.Desktop;
+namespace Edgepad.DesktopApp;
 
 /// <summary>
 /// The frames on the pipe between the engine and the desktop app: kind u8, length u32 little-endian, payload. Kind 1 is one

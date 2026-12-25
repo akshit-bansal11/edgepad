@@ -1,7 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace Edgepad.Desktop;
+namespace Edgepad.DesktopApp;
 
 /// <summary>One JSON frame, picked by its field <c>m</c>.</summary>
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "m")]

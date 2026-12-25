@@ -1,6 +1,6 @@
 using Edgepad.Transfer;
 
-namespace Edgepad.Desktop;
+namespace Edgepad.DesktopApp;
 
 /// <summary>One finished file. <paramref name="Target"/> stays in the engine: the app names a file by its id only.</summary>
 internal sealed record RecentFile(uint Id, string Name, ulong Size, bool Sending, bool Failed, OpenTarget? Target, DateTimeOffset When);

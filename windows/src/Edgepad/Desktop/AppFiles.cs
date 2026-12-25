@@ -2,7 +2,7 @@ using System.Security.AccessControl;
 using System.Security.Cryptography;
 using System.Security.Principal;
 
-namespace Edgepad.Desktop;
+namespace Edgepad.DesktopApp;
 
 /// <summary>
 /// Puts the files carried inside the exe on disk, and holds them open so that what was checked is what runs. An elevated
