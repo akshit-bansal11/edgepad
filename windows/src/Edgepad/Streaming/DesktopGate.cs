@@ -4,7 +4,7 @@ using System.Text;
 
 namespace Edgepad.Streaming;
 
-/// <summary>Asks Windows, now, what <see cref="ScreenLock"/> judges. Any thread.</summary>
+/// <summary>Asks Windows, now, what <see cref="DesktopLock"/> judges. Any thread.</summary>
 internal static partial class DesktopGate
 {
     private const uint DesktopReadSwitch = 0x0101; // DESKTOP_READOBJECTS, DESKTOP_SWITCHDESKTOP
@@ -22,7 +22,7 @@ internal static partial class DesktopGate
     public static LockState Now()
     {
         var info = SessionInfo();
-        return ScreenLock.Judge(
+        return DesktopLock.Judge(
             info is null ? null : BitConverter.ToInt32(info, StateAt),
             info is null ? null : BitConverter.ToInt32(info, FlagsAt),
             OnDefaultDesktop(),

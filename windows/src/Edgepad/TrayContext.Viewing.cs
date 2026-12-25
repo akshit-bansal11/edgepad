@@ -17,7 +17,7 @@ internal sealed partial class TrayContext
     private bool HiddenView => stopRows.Count > 0;
 
     // The tooltip's words: the hidden view comes before the status.
-    private string TooltipFor(string status) => TrayStatus.Tooltip(
+    private static string TooltipFor(string status) => TrayStatus.Tooltip(
         HiddenViews.Shared.All is [var first, ..] ? string.Format(CultureInfo.CurrentCulture, ViewingText, first.Phone) : status,
         MaxTooltipLength);
 

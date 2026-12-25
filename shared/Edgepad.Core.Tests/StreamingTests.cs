@@ -399,7 +399,7 @@ public sealed class StreamingTests
     [InlineData(0, 1, false, false, true, "Asking")]
     [InlineData(0, 1, true, false, false, "Open")]
     public void TheScreenIsOpenOnlyWhenWindowsSaysSo(int? state, int? flags, bool defaultDesktop, bool saver, bool prompt, string expected) =>
-        Assert.Equal(expected, ScreenLock.Judge(state, flags, defaultDesktop, saver, () => prompt).ToString());
+        Assert.Equal(expected, DesktopLock.Judge(state, flags, defaultDesktop, saver, () => prompt).ToString());
 
     [Fact]
     public void AHiddenCardIsSpokenForByTheTrayOrNothingIsSent()

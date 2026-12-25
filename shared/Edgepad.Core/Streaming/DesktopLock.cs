@@ -11,7 +11,7 @@ internal enum LockState
 }
 
 /// <summary>Judges what Windows answers when asked, never from having heard it change. Closed on doubt.</summary>
-internal static class ScreenLock
+internal static class DesktopLock
 {
     // wtsapi32.h: WTSActive, WTS_SESSIONSTATE_UNLOCK.
     private const int Active = 0;
