@@ -48,9 +48,9 @@ public sealed class AppHostTests : IDisposable
         () => new HelloMessage(DesktopMessage.Protocol, "6.0.0"),
         ui ?? new SynchronizationContext(),
         new AppHostEvents((_, _) => commands.Release(), onReady ?? (() => ready.Release()), () => died.Release(), () => gaveUp.Release()))
-    {
-        HandshakeTimeout = handshake ?? TimeSpan.FromSeconds(30),
-    };
+        {
+            HandshakeTimeout = handshake ?? TimeSpan.FromSeconds(30),
+        };
 
     /// <summary>A UI context that runs nothing until the test does.</summary>
     private sealed class Held : SynchronizationContext, IDisposable
