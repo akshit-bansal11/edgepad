@@ -84,13 +84,14 @@ fn brightness(reader: &IMFSourceReader) -> u64 {
     // SAFETY: the buffer is read only while locked, within its current length.
     unsafe {
         loop {
-            let mut sample = None;
+            // A synchronous read fails without somewhere to put the flags.
+            let (mut flags, mut sample) = (0, None);
             reader
                 .ReadSample(
                     MF_SOURCE_READER_FIRST_VIDEO_STREAM.0 as u32,
                     0,
                     None,
-                    None,
+                    Some(&mut flags),
                     None,
                     Some(&mut sample),
                 )
