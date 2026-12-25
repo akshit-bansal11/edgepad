@@ -136,28 +136,22 @@ class DisplayScreen(
             visibility = View.GONE
         }
 
-    private val share: TextView? =
-        onShare?.let { tap -> ui.button(ui.string(R.string.display_share_phone), Ui.Style.FILLED) { tap() } }
+    // Two buttons in one place: the one that fits what is happening is shown.
+    private val share = onShare?.let { tap -> shareButton(Glyph.Shape.PHONE, R.string.display_share_phone, tap) }
+    private val unshare = onShare?.let { tap -> shareButton(Glyph.Shape.STOP, R.string.display_share_stop, tap) }
 
     private val label =
         Runnable {
-            val line = if (ShareService.running) R.string.display_share_stop else R.string.display_share_phone
-            share?.text = ui.string(line)
+            share?.visibility = if (ShareService.running) View.GONE else View.VISIBLE
+            unshare?.visibility = if (ShareService.running) View.VISIBLE else View.GONE
             quiet()
         }
 
     val view: View =
         FrameLayout(ui.context).apply {
             setBackgroundColor(Color.BLACK)
-            // The button has a strip of its own under the picture, so it covers none of the laptop's screen.
-            val strip = if (share == null) 0 else ui.dp(Space.BUTTON + 2 * Space.S)
-            addView(pane, FrameLayout.LayoutParams(MATCH, MATCH).apply { bottomMargin = strip })
-            addView(note, FrameLayout.LayoutParams(MATCH, MATCH).apply { bottomMargin = strip })
-            share?.let {
-                val params = FrameLayout.LayoutParams(WRAP, WRAP, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL)
-                params.bottomMargin = ui.dp(Space.S)
-                addView(it, params)
-            }
+            addView(pane, FrameLayout.LayoutParams(MATCH, MATCH))
+            addView(note, FrameLayout.LayoutParams(MATCH, MATCH))
             val name = ui.string(R.string.back_to_surface)
             val back = ui.icon(Glyph.Shape.CHEVRON_LEFT, name, ThemeColours.DARK_ACCENT, onBack)
             back.background = ui.rounded(BACKING, Space.CARD_RADIUS)
@@ -168,6 +162,12 @@ class DisplayScreen(
                     setMargins(corner, corner, corner, corner)
                 },
             )
+            // In the corner under Back, where a wide phone leaves the picture black; the picture keeps the full height.
+            listOfNotNull(share, unshare).forEach {
+                val at = FrameLayout.LayoutParams(ui.dp(Space.TOUCH), ui.dp(Space.TOUCH), Gravity.BOTTOM or Gravity.START)
+                at.setMargins(corner, corner, corner, corner)
+                addView(it, at)
+            }
             addView(
                 delay,
                 FrameLayout.LayoutParams(WRAP, WRAP, Gravity.TOP or Gravity.END).apply {
@@ -189,6 +189,16 @@ class DisplayScreen(
             )
             ui.padToBars(this)
         }
+
+    private fun shareButton(
+        shape: Glyph.Shape,
+        name: Int,
+        tap: () -> Unit,
+    ): View {
+        val button = ui.icon(shape, ui.string(name), ThemeColours.DARK_ACCENT) { tap() }
+        button.background = ui.rounded(BACKING, Space.CARD_RADIUS)
+        return button
+    }
 
     init {
         show(R.string.display_connecting)
