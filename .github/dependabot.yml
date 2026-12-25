@@ -111,3 +111,9 @@ updates:
     groups:
       all:
         patterns: ["*"]
+
+  # The desktop app.
+  - package-ecosystem: cargo
+    directory: /desktop
+    schedule:
+      interval: weekly
