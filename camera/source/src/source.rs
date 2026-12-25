@@ -59,9 +59,13 @@ pub fn new(activate: &IMFAttributes, feed: Option<Feed>) -> Result<Source> {
         profiles.AddProfile(&legacy)?;
         attributes.SetUnknown(&MF_DEVICEMFT_SENSORPROFILE_COLLECTION, &profiles)?;
 
+        let descriptor = MFCreatePresentationDescriptor(Some(&[Some(stream.descriptor()?)]))?;
+        // Readers start with the streams that are selected here.
+        descriptor.SelectStream(0)?;
+
         State {
             queue: MFCreateEventQueue()?,
-            descriptor: MFCreatePresentationDescriptor(Some(&[Some(stream.descriptor()?)]))?,
+            descriptor,
             attributes,
             stream,
         }
