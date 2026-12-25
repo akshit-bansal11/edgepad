@@ -1,6 +1,7 @@
 //! The webcam's thread, against a stand-in for the camera.
 
 use std::sync::mpsc::{channel, Receiver, Sender};
+use std::thread;
 use std::time::Duration;
 
 use edgepad_core::*;
@@ -19,6 +20,8 @@ enum Did {
 struct Fake {
     did: Sender<Did>,
     ends: Setup,
+    /// A start that does not come back until this is told to.
+    hang: Option<Receiver<()>>,
 }
 
 struct FakeCamera(Sender<Did>);
@@ -49,6 +52,9 @@ impl System for Fake {
 
     fn start(&self, full_hd: bool, _: Box<dyn Fn(bool) + Send + Sync>) -> Option<FakeCamera> {
         let _ = self.did.send(Did::Started { full_hd });
+        if let Some(hang) = &self.hang {
+            let _ = hang.recv();
+        }
         Some(FakeCamera(self.did.clone()))
     }
 
@@ -59,11 +65,18 @@ impl System for Fake {
 }
 
 fn rig(ends: Setup) -> (WebcamHandle, Receiver<Did>, Receiver<WebcamState>) {
+    rig_hanging(ends, None)
+}
+
+fn rig_hanging(
+    ends: Setup,
+    hang: Option<Receiver<()>>,
+) -> (WebcamHandle, Receiver<Did>, Receiver<WebcamState>) {
     let (did, done) = channel();
     let (states, told) = channel();
     let asked = did.clone();
     let webcam = WebcamHandle::start(
-        Fake { did, ends },
+        Fake { did, ends, hang },
         Said {
             keyframe: Box::new(move || {
                 let _ = asked.send(Did::Asked);
@@ -145,6 +158,41 @@ fn stop_and_quit_end_it() {
         all,
         [Did::Started { full_hd: true }, Did::Asked, Did::Stopped]
     );
+}
+
+/// "Stop phone camera" while the webcam is still starting and pictures pile up: whoever says it goes on
+/// at once, to tell the engine, and nothing but pictures is lost.
+#[test]
+fn stop_returns_at_once_while_a_start_hangs() {
+    let (release, hang) = channel();
+    let (webcam, done, _told) = rig_hanging(Setup::Done, Some(hang));
+    webcam.video(video(Stage::Live));
+    assert_eq!(next(&done), Did::Started { full_hd: true });
+    let (said, heard) = channel();
+    thread::spawn(move || {
+        for _ in 0..100 {
+            webcam.unit(&UNIT);
+        }
+        // What the app's dispatch does: the webcam first, then the engine.
+        webcam.stop();
+        let engine = SampleEngine::new(Scenario::Connected);
+        let off = Command::CameraLive {
+            on: false,
+            facing: Facing::Back,
+        };
+        let _ = said.send(engine.dispatch(off));
+    });
+    assert_eq!(heard.recv_timeout(WAIT), Ok(Ok(())));
+    release.send(()).unwrap();
+    let mut pushed = 0;
+    loop {
+        match next(&done) {
+            Did::Stopped => break,
+            Did::Pushed { .. } => pushed += 1,
+            _ => {}
+        }
+    }
+    assert!(pushed <= 16, "{pushed} pictures waited");
 }
 
 #[test]

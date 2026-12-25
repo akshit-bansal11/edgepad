@@ -5,8 +5,8 @@ use std::thread;
 use std::time::Duration;
 
 use edgepad_core::{
-    action, closing, mark_icon, menu, tooltip, Action, Command, Dots, Fault, Item, Snapshot, Switch,
-    Theme, CAMERA_STREAM,
+    action, closing, mark_icon, menu, tooltip, Action, Command, Dots, Fault, Item, Snapshot,
+    Switch, Theme, CAMERA_STREAM,
 };
 use tauri::image::Image;
 use tauri::menu::{CheckMenuItem, IsMenuItem, Menu, MenuItem, PredefinedMenuItem, Submenu};
@@ -223,8 +223,15 @@ pub fn redraw(handle: &AppHandle) {
     refresh(handle);
 }
 
-/// Brings the tray, and the window's frame, up to date with the state.
+/// Brings the tray, and the window's frame, up to date with the state. The work is left for the main
+/// thread and not waited for: a thread the main thread may be waiting for can ask for it.
 pub fn refresh(handle: &AppHandle) {
+    let main = handle.clone();
+    // Refused only while the app is going away. On the main thread itself it runs at once.
+    let _ = handle.run_on_main_thread(move || apply(&main));
+}
+
+fn apply(handle: &AppHandle) {
     let app = handle.state::<App>();
     let (mut state, running): (Snapshot, bool) = {
         let view = app.view();
@@ -270,8 +277,7 @@ pub fn refresh(handle: &AppHandle) {
     }
 }
 
-/// Remembers `next`, and says whether it differs. The lock is not held while the screen is redrawn,
-/// because that waits for the main thread.
+/// Remembers `next`, and says whether it differs.
 fn changed<T: Clone + PartialEq>(last: &Mutex<Option<T>>, next: &T) -> bool {
     let mut last = last.lock().unwrap_or_else(PoisonError::into_inner);
     let differs = last.as_ref() != Some(next);
