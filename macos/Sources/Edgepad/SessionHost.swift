@@ -643,6 +643,8 @@ final class SessionHost {
         candidates.remove(at: index)
         // Another phone's trust question is still open: its Asking line stays.
         guard !candidates.contains(where: { $0.session.isAsking }) else { return }
+        // "Update Edgepad" must not turn into "Waiting" at once: nothing connects until someone does.
+        if ended.refusedVersion && current == nil { return }
         onStatus(
             current.map { StatusText.connected(shown($0.address), over: links[$0.address] ?? "Bluetooth") }
                 ?? Self.waiting)

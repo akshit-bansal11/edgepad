@@ -57,6 +57,8 @@ public final class Session {
     private let display: DisplayRates
     private let identity: LinkIdentity
     private let onStatus: (String) -> Void
+    /// Refused for its protocol version: the line saying so stays up after the session ends.
+    public private(set) var refusedVersion = false
     /// Whether the OS discards this Mac's input right now; nil where the build does not report it.
     private let inputBlocked: (() -> Bool)?
     /// The TEXT 18 payload last sent, so the phone hears only a change.
@@ -420,6 +422,7 @@ public final class Session {
         }
 
         guard version == ProtocolConstants.version else {
+            refusedVersion = true
             // Answered with this Mac's version, so the phone can say which side needs updating.
             send(.helloAck(version: ProtocolConstants.version))
             Log.write("Refused \(address): it speaks protocol \(version), this Mac \(ProtocolConstants.version)")

@@ -70,6 +70,9 @@ class Laptop(
     /** Why the last attempt ended, for the row to offer what fits it; cleared when the next attempt starts. */
     var lastCause: LaptopLink.Cause? = null
 
+    /** What came with [lastCause]; for a version mismatch, the laptop's protocol number. */
+    var lastDetail = ""
+
     /** This phone ended the link and has not opened another: of what it still has queued, only the close counts. */
     var ending = false
 
