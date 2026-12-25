@@ -14,15 +14,10 @@ import android.content.pm.ServiceInfo
 import android.graphics.drawable.Icon
 import android.hardware.display.DisplayManager
 import android.hardware.display.VirtualDisplay
-import android.media.MediaFormat
 import android.media.projection.MediaProjection
 import android.media.projection.MediaProjectionManager
 import android.os.Build
-import android.os.Handler
-import android.os.HandlerThread
 import android.os.IBinder
-import android.os.Looper
-import android.os.SystemClock
 import android.util.Log
 import android.view.Display
 import android.view.Surface
@@ -32,12 +27,6 @@ import me.akshitbansal.edgepad.link.LinkHooks
 import me.akshitbansal.edgepad.link.media.MediaSocket
 import me.akshitbansal.edgepad.openAppIntent
 import me.akshitbansal.edgepad.protocol.MediaWire
-import java.io.IOException
-import java.nio.ByteBuffer
-import java.nio.ByteOrder
-import java.util.concurrent.Semaphore
-import java.util.concurrent.TimeUnit
-import kotlin.concurrent.thread
 
 private const val TAG = "ShareService"
 private const val STOP_ACTION = "me.akshitbansal.edgepad.STOP_SHARE"
@@ -46,13 +35,6 @@ private const val CHANNEL = "share"
 private const val NOTICE_ID = 7
 private const val TICK_MS = 1_000L
 
-/** How long the last STATE may take to leave before the socket is closed under it. */
-private const val LAST_WORD_MS = 300L
-private const val MAX_POSTED = 16
-private const val POSTED_WAIT_S = 5L
-private const val MIN_ASKED = 160
-private const val MAX_ASKED = 4096
-private const val U16 = 0xFFFF
 
 /**
  * This phone's screen, sent to one laptop to look at. It exists only between a tap followed by Android's own capture
@@ -72,7 +54,6 @@ class ShareService : Service() {
         val data: Intent,
     )
 
-    private val main = Handler(Looper.getMainLooper())
     private var share: Share? = null
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -132,7 +113,7 @@ class ShareService : Service() {
                 return
             }
             share = Share(offer, projection, socket)
-            share?.start()
+            share?.begin()
             changed(true)
         } catch (e: SecurityException) {
             Log.w(TAG, "Screen capture was refused", e)
@@ -196,31 +177,19 @@ class ShareService : Service() {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
 
-    /**
-     * One share: the projection, its virtual display, the encoder, the socket and two threads. The main thread starts
-     * and ends it; the encoder and every write are the share thread's.
-     */
+    /** One share: the projection, its virtual display and what watches them; the sending is [MediaSender]'s. */
     private inner class Share(
         val offer: Offer,
         private val projection: MediaProjection,
-        private val socket: MediaSocket,
-    ) {
-        private val worker = HandlerThread("edgepad-share").apply { start() }
-        private val handler = Handler(worker.looper)
-        private val posted = Semaphore(MAX_POSTED)
-        private val window = ShareWindow()
-
-        @Volatile private var ended = false
-
-        @Volatile private var opened = false
-
-        /** Set as soon as the screen goes off or the lock shows: nothing still queued is written after it. */
-        @Volatile private var dark = false
-
+        socket: MediaSocket,
+    ) : MediaSender(
+            socket,
+            getSystemService(KeyguardManager::class.java),
+            "edgepad-share",
+            R.string.display_share_failed,
+            R.string.display_share_no_encoder,
+        ) {
         private var display: VirtualDisplay? = null
-        private var encoder: ScreenEncoder? = null
-        private var maxWidth = 0
-        private var maxHeight = 0
 
         /** The captured area: the screen, or from Android 14 the one app the person chose. */
         private var sourceWidth = 0
@@ -234,7 +203,7 @@ class ShareService : Service() {
                     width: Int,
                     height: Int,
                 ) {
-                    handler.post { resize(width, height) }
+                    handler.post { resized(width, height) }
                 }
             }
 
@@ -259,7 +228,7 @@ class ShareService : Service() {
                 override fun onDisplayChanged(displayId: Int) {
                     if (displayId != Display.DEFAULT_DISPLAY) return
                     val (width, height) = screenSize() ?: return
-                    handler.post { resize(width, height) }
+                    handler.post { resized(width, height) }
                 }
             }
 
@@ -275,12 +244,12 @@ class ShareService : Service() {
                         finish(MediaWire.STATE_STOPPED)
                         return
                     }
-                    handler.post(::beat)
+                    beat()
                     main.postDelayed(this, TICK_MS)
                 }
             }
 
-        fun start() {
+        fun begin() {
             LinkHooks.sharing.incrementAndGet()
             // Registered before the virtual display, as Android 14 requires.
             projection.registerCallback(projectionCallback, main)
@@ -289,42 +258,28 @@ class ShareService : Service() {
                 getSystemService(DisplayManager::class.java)?.registerDisplayListener(rotated, main)
             }
             main.postDelayed(tick, TICK_MS)
-            thread(name = "edgepad-share-read") { read() }
+            start()
         }
 
-        /**
-         * Lets everything go. Capture stops here and now, whatever state the socket is in; the socket is closed once
-         * [state] has left, or after [LAST_WORD_MS] if the link is stalled.
-         */
-        fun end(state: Int?) {
+        /** Capture stops here and now, whatever state the socket is in. */
+        override fun end(state: Int?) {
             if (ended) return
-            ended = true
             main.removeCallbacks(tick)
             unregisterReceiver(screenOff)
             getSystemService(DisplayManager::class.java)?.unregisterDisplayListener(rotated)
             projection.unregisterCallback(projectionCallback)
             projection.stop()
-            if (state != null && opened) {
-                handler.post {
-                    send(MediaWire.STATE, byteArrayOf(state.toByte()))
-                    socket.close()
-                }
-                main.postDelayed(socket::close, LAST_WORD_MS)
-            } else {
-                socket.close()
-            }
-            handler.post {
-                display?.release()
-                display = null
-                encoder?.release()
-                encoder = null
-            }
-            worker.quitSafely()
+            super.end(state)
             LinkHooks.sharing.decrementAndGet()
         }
 
-        /** Said from the share thread: ends this share if it is still the one running. */
-        private fun over(
+        override fun releaseSource() {
+            display?.release()
+            display = null
+        }
+
+        /** Said from any thread: ends this share if it is still the one running. */
+        override fun over(
             state: Int?,
             line: Int?,
         ) {
@@ -335,208 +290,59 @@ class ShareService : Service() {
             }
         }
 
-        private fun read() {
-            try {
-                if (!socket.open()) {
-                    over(null, R.string.display_share_failed)
-                    return
-                }
-                opened = true
-                // The laptop may refuse before asking for anything, with a STATE alone.
-                val first = socket.read(fromSink = true)
-                if (first.type == MediaWire.STATE) return refused(first)
-                if (first.type != MediaWire.REQUEST) throw IOException("No REQUEST")
-                val asked = ByteBuffer.wrap(first.payload).order(ByteOrder.LITTLE_ENDIAN)
-                val width = asked.short.toInt() and U16
-                val height = asked.short.toInt() and U16
-                if (width !in MIN_ASKED..MAX_ASKED || height !in MIN_ASKED..MAX_ASKED) throw IOException("Bad REQUEST")
-                handler.post { capture(width, height) }
-                while (true) {
-                    val next = socket.read(fromSink = true)
-                    if (next.type == MediaWire.STATE) return refused(next)
-                    take(next)
-                }
-            } catch (e: IOException) {
-                // The laptop closed it, or another phone took its place, or it was closed here.
-                socket.close()
-                over(null, null)
-            }
-        }
-
-        /** The laptop's last word: capture ends now, the person is told, and nothing tries again. */
-        private fun refused(record: MediaWire.Record) {
-            val line =
-                when (record.payload[0].toInt()) {
-                    MediaWire.STATE_STOPPED -> R.string.display_stopped
-                    MediaWire.STATE_BUSY -> R.string.display_window_busy
-                    else -> null
-                }
-            socket.close()
-            over(null, line)
-        }
-
-        private fun take(record: MediaWire.Record) {
-            if (!posted.tryAcquire(POSTED_WAIT_S, TimeUnit.SECONDS)) throw IOException("The encoder stopped")
-            val seq =
-                if (record.type == MediaWire.ACK) {
-                    ByteBuffer.wrap(record.payload).order(ByteOrder.LITTLE_ENDIAN).int
-                } else {
-                    null
-                }
-            val type = record.type
-            handler.post {
-                if (seq != null) {
-                    if (window.acknowledge(seq, SystemClock.elapsedRealtime())) keyframe()
-                } else if (type == MediaWire.KEYFRAME) {
-                    window.restart()
-                    keyframe()
-                }
-                posted.release()
-            }
-        }
-
-        private fun capture(
-            width: Int,
-            height: Int,
-        ) {
-            if (ended) return
-            maxWidth = width
-            maxHeight = height
+        override fun sourceSize(): Pair<Int, Int>? {
             if (sourceWidth == 0) {
-                val size = screenSize() ?: return over(MediaWire.STATE_FAILED, R.string.display_share_failed)
+                val size = screenSize() ?: return null
                 sourceWidth = size.first
                 sourceHeight = size.second
             }
-            val next = encoderFor() ?: return noEncoder()
-            encoder = next
+            return sourceWidth to sourceHeight
+        }
+
+        override fun attach(to: ScreenEncoder): Boolean {
             try {
                 display =
                     projection.createVirtualDisplay(
                         "edgepad",
-                        next.width,
-                        next.height,
+                        to.width,
+                        to.height,
                         resources.displayMetrics.densityDpi,
                         DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR,
-                        next.surface,
+                        to.surface,
                         null,
                         handler,
                     )
+                return true
             } catch (e: SecurityException) {
                 Log.w(TAG, "The screen could not be mirrored", e)
-                over(MediaWire.STATE_FAILED, R.string.display_share_failed)
-                return
             } catch (e: IllegalStateException) {
                 Log.w(TAG, "The screen could not be mirrored", e)
-                over(MediaWire.STATE_FAILED, R.string.display_share_failed)
-                return
             }
-            send(MediaWire.STATE, byteArrayOf(MediaWire.STATE_LIVE.toByte()))
-            config(next)
+            over(MediaWire.STATE_FAILED, R.string.display_share_failed)
+            return false
         }
 
-        private fun noEncoder() = over(MediaWire.STATE_NO_ENCODER, R.string.display_share_no_encoder)
-
-        private fun encoderFor(): ScreenEncoder? {
-            val info = ScreenEncoder.hardwareAvc ?: return null
-            val video = info.getCapabilitiesForType(MediaFormat.MIMETYPE_VIDEO_AVC).videoCapabilities ?: return null
-            val (width, height) =
-                shareSize(
-                    sourceWidth,
-                    sourceHeight,
-                    maxWidth,
-                    maxHeight,
-                    video.widthAlignment,
-                    video.heightAlignment,
-                )
-            return ScreenEncoder.create(width, height, handler, ::frame) {
-                over(MediaWire.STATE_FAILED, R.string.display_share_failed)
-            }
-        }
-
-        /** The captured area changed shape: a new encoder of the new size on the same virtual display. */
-        private fun resize(
-            width: Int,
-            height: Int,
-        ) {
-            if (ended || width <= 0 || height <= 0) return
-            if (width == sourceWidth && height == sourceHeight) return
-            sourceWidth = width
-            sourceHeight = height
-            val old = encoder ?: return
-            val next = encoderFor() ?: return noEncoder()
-            encoder = next
-            window.restart()
-            config(next)
-            display?.resize(next.width, next.height, resources.displayMetrics.densityDpi)
-            display?.surface = next.surface
-            old.release()
-        }
-
-        private fun config(of: ScreenEncoder) {
-            val payload = ByteBuffer.allocate(CONFIG_LENGTH).order(ByteOrder.LITTLE_ENDIAN)
-            payload.putShort(of.width.toShort())
-            payload.putShort(of.height.toShort())
-            payload.put(ScreenEncoder.FPS.toByte())
-            send(MediaWire.CONFIG, payload.array())
+        override fun replace(to: ScreenEncoder) {
+            display?.resize(to.width, to.height, resources.displayMetrics.densityDpi)
+            display?.surface = to.surface
         }
 
         // A still screen gives the encoder nothing to answer with, so the display is told to draw onto it again.
-        private fun keyframe() {
-            val current = encoder ?: return
-            if (window.full) return
-            current.requestKeyframe()
-            val surface: Surface = current.surface
+        override fun redraw(to: ScreenEncoder) {
+            val surface: Surface = to.surface
             display?.surface = null
             display?.surface = surface
         }
 
-        private fun beat() {
-            if (ended || encoder == null) return
-            send(MediaWire.ALIVE)
-            // Asked again while one is still owed: the first asking can land before the picture it was meant for.
-            if (window.needsKeyframe) keyframe()
-        }
-
-        private fun frame(
-            payload: ByteArray,
-            key: Boolean,
+        /** The captured area changed shape. */
+        private fun resized(
+            width: Int,
+            height: Int,
         ) {
-            // Nothing of a lock screen or a PIN entry leaves, even if the screen-off broadcast is still on its way.
-            if (stopForLock()) return
-            // More than a record may hold: left out, and the pictures after it wait for a keyframe.
-            if (payload.size > MediaWire.MAX_LENGTH) {
-                window.restart()
-                return
-            }
-            val seq = window.take(key, SystemClock.elapsedRealtime()) ?: return
-            val header = ByteBuffer.wrap(payload).order(ByteOrder.LITTLE_ENDIAN)
-            header.putInt(seq)
-            header.put((if (key) 1 else 0).toByte())
-            header.putShort(window.delayMs.toShort())
-            // Looked at once more, right before the write.
-            if (stopForLock()) return
-            send(MediaWire.FRAME, payload)
-        }
-
-        /** True when this picture must not leave: the share is ending, or the lock shows, which ends it. */
-        private fun stopForLock(): Boolean {
-            if (ended || dark) return true
-            if (!locked()) return false
-            dark = true
-            over(MediaWire.STATE_BLOCKED, null)
-            return true
-        }
-
-        private fun send(
-            type: Int,
-            payload: ByteArray = ByteArray(0),
-        ) {
-            try {
-                socket.send(type, payload)
-            } catch (e: IOException) {
-                // Broken: closing ends the read, which ends the share.
-                socket.close()
-            }
+            if (width <= 0 || height <= 0 || (width == sourceWidth && height == sourceHeight)) return
+            sourceWidth = width
+            sourceHeight = height
+            refit()
         }
 
         // The panel's own pixels, turned as the screen is; the same on every Android version this app runs on.
@@ -554,8 +360,6 @@ class ShareService : Service() {
     }
 
     companion object {
-        private const val CONFIG_LENGTH = 5
-
         // Handed to the service in memory, so a consent is never stored and cannot outlive the process.
         private var offered: Offer? = null
 
