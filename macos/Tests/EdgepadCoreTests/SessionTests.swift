@@ -95,6 +95,7 @@ final class SessionTests: SessionTestCase {
         let annotation = FakeAnnotation()
         annotation.canPeek = true
         dispatcher.annotation = annotation
+        dispatcher.screenShare = FakeShare()
         dispatcher.mediaBlobs = BlobSender(link: .bluetooth, lastInput: { 0 })
         let session = connectedSession()
         XCTAssertTrue(

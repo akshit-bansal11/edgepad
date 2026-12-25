@@ -53,6 +53,29 @@ public sealed class DispatcherTests : IDisposable
     }
 
     [Fact]
+    public void WhileTheScreenIsHeldNothingIsStartedAndThePadRestsOnce()
+    {
+        var pad = new PadState(1, 0, 0, 100, 0, 0, 0);
+        dispatcher.Handle(pad);
+        platform.Calls.Clear();
+
+        platform.InputHeld = true;
+        dispatcher.Handle(new RunAction((byte)ActionId.MacroBase));
+        dispatcher.Handle(new RunAction((byte)ActionId.TaskView));
+        dispatcher.Handle(new Text((byte)TextKind.SceneRun, "1"));
+        dispatcher.Handle(pad);
+        Assert.Equal(["Pad"], platform.Calls);
+        Assert.Empty(macros.Slots);
+
+        dispatcher.Handle(new RunAction((byte)ActionId.AppSwitchEnd));
+        Assert.Equal(["Pad", $"Run {ActionId.AppSwitchEnd}"], platform.Calls);
+
+        platform.InputHeld = false;
+        dispatcher.Handle(new RunAction((byte)ActionId.MacroBase));
+        Assert.Single(macros.Slots);
+    }
+
+    [Fact]
     public void TextIsInputButNotAPhoneInUse()
     {
         dispatcher.Handle(new Text((byte)TextKind.PhoneFeatures, "folders"));

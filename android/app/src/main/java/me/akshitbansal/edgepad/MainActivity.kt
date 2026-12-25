@@ -867,8 +867,11 @@ class MainActivity :
         /** The launch screen's pop, android:windowSplashScreenAnimationDuration in themes.xml. */
         const val SPLASH_MS = 760L
 
-        /** Screens that show a secret (the PIN, a pairing code): FLAG_SECURE, and never carried. */
-        val secure = setOf(Screen.PIN, Screen.PAIR_CODE)
+        /**
+         * Screens that show a secret (the PIN, a pairing code) or a picture of the laptop, which the app switcher would
+         * keep: FLAG_SECURE, and never carried.
+         */
+        val secure = setOf(Screen.PIN, Screen.PAIR_CODE, Screen.DISPLAY, Screen.ANNOTATE)
 
         val immersive =
             setOf(

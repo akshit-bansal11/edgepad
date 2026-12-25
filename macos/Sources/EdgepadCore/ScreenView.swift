@@ -219,6 +219,9 @@ public final class ScreenView {
         }
     }
 
+    /// The view is open and the Mac is locked, so the phone presses nothing.
+    var inputHeld: Bool { !isOver && share.locked }
+
     /// A touch on the viewed screen; false unless a picture of it is live.
     public func point(_ x: UInt16, _ y: UInt16) -> Bool {
         guard live, !isOver, let display = shown, mayLeave() else { return false }

@@ -130,9 +130,6 @@
   <data name="Viewing_Hide" xml:space="preserve">
     <value>Verbergen</value>
   </data>
-  <data name="Viewing_StopName" xml:space="preserve">
-    <value>{0} stoppen</value>
-  </data>
   <data name="Viewing_Stop" xml:space="preserve">
     <value>Stoppen</value>
   </data>

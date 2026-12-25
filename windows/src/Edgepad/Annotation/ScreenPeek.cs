@@ -1,6 +1,7 @@
 using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
 using Edgepad.Capture;
+using Edgepad.Streaming;
 
 namespace Edgepad.Annotation;
 
@@ -11,7 +12,17 @@ namespace Edgepad.Annotation;
 /// </summary>
 internal static class ScreenPeek
 {
-    internal static byte[] Capture(Rectangle screen)
+    /// <summary>
+    /// The picture, or empty while the screen is locked or Windows is asking: asked before it is taken and again after,
+    /// here, so that no caller can leave it out.
+    /// </summary>
+    internal static byte[] Capture(Rectangle screen, Func<LockState>? state = null)
+    {
+        state ??= DesktopGate.Now;
+        return StillGate.Take(() => state() == LockState.Open, () => Grab(screen));
+    }
+
+    private static byte[] Grab(Rectangle screen)
     {
         using var full = new Bitmap(screen.Width, screen.Height, PixelFormat.Format24bppRgb);
         using (var g = Graphics.FromImage(full))

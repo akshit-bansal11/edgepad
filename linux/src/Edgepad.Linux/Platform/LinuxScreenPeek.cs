@@ -1,5 +1,6 @@
 using System.Globalization;
 using Edgepad.Capture;
+using Edgepad.Streaming;
 
 namespace Edgepad.Platform;
 
@@ -41,8 +42,18 @@ internal static class LinuxScreenPeek
         return ["-window", "root", "-crop", offset, "-resize", $"{side}x{side}>", "-quality", quality, file];
     }
 
-    /// <summary>The JPEG of the primary <paramref name="screen"/>, or null when the tool failed. Blocking: never on the session's reader.</summary>
-    public static byte[]? Capture((int X, int Y, int Width, int Height) screen)
+    /// <summary>
+    /// The JPEG of the primary <paramref name="screen"/>: empty while the screen is locked (asked before the picture and
+    /// again after it) and when the tool failed. Blocking: never on the session's reader.
+    /// </summary>
+    public static byte[] Capture((int X, int Y, int Width, int Height) screen, Func<bool>? locked = null)
+    {
+        using var state = locked is null ? new ScreenLock() : null;
+        locked ??= state!.Locked;
+        return StillGate.Take(() => !locked(), () => Grab(screen));
+    }
+
+    private static byte[]? Grab((int X, int Y, int Width, int Height) screen)
     {
         if (Found.Value is not { } tool)
         {

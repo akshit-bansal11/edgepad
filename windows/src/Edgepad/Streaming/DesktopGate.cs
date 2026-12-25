@@ -19,6 +19,9 @@ internal static partial class DesktopGate
     private const int StateAt = 12;
     private const int FlagsAt = 16;
 
+    private static long promptAskedAt = long.MinValue / 2;
+    private static volatile bool prompted;
+
     public static LockState Now()
     {
         var info = SessionInfo();
@@ -75,7 +78,21 @@ internal static partial class DesktopGate
         || (running != 0 && (!SystemParametersInfoW(GetSaverSecure, 0, out var secure, 0) || secure != 0));
 
     // consent.exe is the permission prompt, and runs in the session it asks in.
+    // ponytail: listing processes on every picture and every mouse move is too dear, so the answer is kept 100 ms; a
+    // process-start watch would replace it if that gap matters.
     private static bool PromptUp()
+    {
+        var now = Environment.TickCount64;
+        if (now - promptAskedAt < 100)
+        {
+            return prompted;
+        }
+
+        promptAskedAt = now;
+        return prompted = Prompting();
+    }
+
+    private static bool Prompting()
     {
         using var self = Process.GetCurrentProcess();
         var found = false;

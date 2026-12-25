@@ -818,7 +818,9 @@ public final class Session {
                             return
                         }
                         blobs.send(.screenPeek, label: "", data: jpeg, finished: { _ in sent() })
-                    })
+                    },
+                    // No share to ask is locked.
+                    locked: { [weak self] in self?.dispatcher.screenShare?.locked ?? true })
                 screenPeek = peek
                 // Only while Annotate is open on this Mac: outside it the ask is dropped and counted.
                 dispatcher.screenPeek = { [weak peek, weak annotation] in
@@ -960,9 +962,11 @@ public final class Session {
             guard let self, self.view === opened else { return }
             self.view = nil
             self.dispatcher.pointAt = nil
+            self.dispatcher.inputHeld = nil
         }
         view = opened
         dispatcher.pointAt = { [weak opened] x, y in opened?.point(x, y) ?? false }
+        dispatcher.inputHeld = { [weak opened] in opened?.inputHeld ?? false }
         return opened
     }
 
