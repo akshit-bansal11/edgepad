@@ -17,7 +17,17 @@ public sealed class AppFilesTests : IDisposable
 
     private string File1 => Path.Combine(root, "app", "1", Names[0]);
 
-    public void Dispose() => Directory.Delete(root, recursive: true);
+    /// <summary>A fresh folder, made only by the tests that run elevated.</summary>
+    private readonly string programFiles = Path.Combine(AppFiles.Anchor(elevated: true), $"EdgepadTest-{Guid.NewGuid():N}");
+
+    public void Dispose()
+    {
+        Directory.Delete(root, recursive: true);
+        if (Directory.Exists(programFiles))
+        {
+            Directory.Delete(programFiles, recursive: true);
+        }
+    }
 
     private static MemoryStream Resource(string name) => new("the app"u8.ToArray());
 
@@ -88,15 +98,59 @@ public sealed class AppFilesTests : IDisposable
     }
 
     [Fact]
-    public void AFolderUsersCanWriteToIsRefusedWhenElevated()
+    public void WhatIsMadeWhenElevatedIsLockedToAdministrators()
     {
-        var folder = Directory.CreateDirectory(Path.Combine(root, "open"));
+        SkipUnlessElevated();
+
+        Close(PrepareUnderProgramFiles());
+        var held = PrepareUnderProgramFiles();
+
+        AssertLocked(new DirectoryInfo(programFiles).GetAccessControl());
+        AssertLocked(new DirectoryInfo(Path.Combine(programFiles, "app")).GetAccessControl());
+        AssertLocked(new DirectoryInfo(Path.Combine(programFiles, "app", "1")).GetAccessControl());
+        AssertLocked(Assert.Single(held).GetAccessControl());
+        Close(held);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("app")]
+    [InlineData(@"app\1")]
+    public void AFolderUsersCanWriteToIsRefusedAndNotRepaired(string level)
+    {
+        SkipUnlessElevated();
+        Close(PrepareUnderProgramFiles());
+        var folder = new DirectoryInfo(Path.Combine(programFiles, level));
         var security = folder.GetAccessControl();
         security.AddAccessRule(new FileSystemAccessRule(Users, FileSystemRights.Modify, AccessControlType.Allow));
         folder.SetAccessControl(security);
 
-        Assert.Throws<UnauthorizedAccessException>(() => Prepare(adminOnly: true, relative: "open"));
-        Assert.Empty(folder.GetFiles());
+        Assert.Throws<UnauthorizedAccessException>(() => PrepareUnderProgramFiles());
+
+        Assert.False(AppFiles.OnlyAdminsCanWrite(folder.GetAccessControl()));
+    }
+
+    private static void SkipUnlessElevated() =>
+        Assert.SkipUnless(Environment.IsPrivilegedProcess, "Needs an elevated process, to write under Program Files.");
+
+    private IReadOnlyList<FileStream> PrepareUnderProgramFiles() => AppFiles.Prepare(
+        Resource, Names, AppFiles.Anchor(elevated: true), Path.Combine(Path.GetFileName(programFiles), "app", "1"), adminOnly: true);
+
+    private static void AssertLocked(FileSystemSecurity security)
+    {
+        var rules = security.GetAccessRules(true, true, typeof(SecurityIdentifier)).Cast<FileSystemAccessRule>()
+            .Select(rule => (rule.IdentityReference.Value, rule.FileSystemRights, rule.AccessControlType, rule.IsInherited))
+            .OrderBy(rule => rule.Value, StringComparer.Ordinal);
+
+        Assert.Equal(Administrators, security.GetOwner(typeof(SecurityIdentifier)));
+        Assert.True(security.AreAccessRulesProtected);
+        Assert.Equal(
+            [
+                ("S-1-5-18", FileSystemRights.FullControl, AccessControlType.Allow, false),
+                (Administrators.Value, FileSystemRights.FullControl, AccessControlType.Allow, false),
+                (Users.Value, FileSystemRights.ReadAndExecute | FileSystemRights.Synchronize, AccessControlType.Allow, false),
+            ],
+            rules);
     }
 
     [Theory]

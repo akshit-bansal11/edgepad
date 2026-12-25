@@ -18,10 +18,12 @@ internal static class AppFiles
 
     private static readonly SecurityIdentifier Administrators = new(WellKnownSidType.BuiltinAdministratorsSid, null);
 
+    private static readonly SecurityIdentifier LocalSystem = new(WellKnownSidType.LocalSystemSid, null);
+
     private static readonly SecurityIdentifier[] Trusted =
     [
         Administrators,
-        new(WellKnownSidType.LocalSystemSid, null),
+        LocalSystem,
         // TrustedInstaller, which owns Program Files.
         new("S-1-5-80-956008885-3418522649-1831038044-1853292631-2271478464"),
     ];
@@ -43,25 +45,16 @@ internal static class AppFiles
         foreach (var part in relative.Split(Path.DirectorySeparatorChar, StringSplitOptions.RemoveEmptyEntries))
         {
             path = Path.Combine(path, Plain(part));
-            var folder = new DirectoryInfo(path);
-            var made = !folder.Exists;
-            folder.Create();
+            // One call creates and locks. A folder already there is left as it is, and judged below: never repaired.
+            var folder = adminOnly
+                ? Locked(new DirectorySecurity(), InheritanceFlags.ContainerInherit | InheritanceFlags.ObjectInherit).CreateDirectory(path)
+                : Directory.CreateDirectory(path);
             folder.Refresh();
             RefuseLink(folder.Attributes, path);
-            if (!adminOnly)
+            if (adminOnly)
             {
-                continue;
+                RefuseWritable(folder.GetAccessControl(), path);
             }
-
-            var security = folder.GetAccessControl();
-            if (made)
-            {
-                security.SetOwner(Administrators);
-                folder.SetAccessControl(security);
-                security = folder.GetAccessControl();
-            }
-
-            RefuseWritable(security, path);
         }
 
         return path;
@@ -151,17 +144,9 @@ internal static class AppFiles
         try
         {
             using (var source = resource(name))
-            using (var target = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+            using (var target = Create(temporary, adminOnly))
             {
                 source.CopyTo(target);
-            }
-
-            if (adminOnly)
-            {
-                var file = new FileInfo(temporary);
-                var security = file.GetAccessControl();
-                security.SetOwner(Administrators);
-                file.SetAccessControl(security);
             }
 
             File.Move(temporary, path, overwrite: true);
@@ -179,6 +164,32 @@ internal static class AppFiles
 
         held.Dispose();
         throw new InvalidDataException($"{name} changed while it was written");
+    }
+
+    private static FileStream Create(string path, bool adminOnly) => adminOnly
+        ? new FileInfo(path).Create(
+            FileMode.CreateNew, FileSystemRights.Write, FileShare.None, 4096, FileOptions.None, Locked(new FileSecurity(), InheritanceFlags.None))
+        : new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None);
+
+    /// <summary>
+    /// Owned by Administrators, nothing inherited from above: SYSTEM and Administrators may do all, Users may read and run.
+    /// </summary>
+    private static T Locked<T>(T security, InheritanceFlags inherit)
+        where T : FileSystemSecurity
+    {
+        security.SetOwner(Administrators);
+        security.SetAccessRuleProtection(isProtected: true, preserveInheritance: false);
+        foreach (var (who, rights) in new[]
+        {
+            (LocalSystem, FileSystemRights.FullControl),
+            (Administrators, FileSystemRights.FullControl),
+            (new SecurityIdentifier(WellKnownSidType.BuiltinUsersSid, null), FileSystemRights.ReadAndExecute),
+        })
+        {
+            security.AddAccessRule(new FileSystemAccessRule(who, rights, inherit, PropagationFlags.None, AccessControlType.Allow));
+        }
+
+        return security;
     }
 
     /// <summary>Opens the file so that others can only read it, and checks what was opened.</summary>
