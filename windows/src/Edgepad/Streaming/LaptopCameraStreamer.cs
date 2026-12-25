@@ -153,7 +153,13 @@ internal sealed class LaptopCameraStreamer(
             }
         }
 
-        using var watch = new System.Threading.Timer(_ => Look(), null, SendWatch.Every, SendWatch.Every);
+        using var watch = new ViewWatch(
+            Look,
+            () =>
+            {
+                CloseCamera();
+                close();
+            });
         try
         {
             if (!owner.Enabled || stopped())

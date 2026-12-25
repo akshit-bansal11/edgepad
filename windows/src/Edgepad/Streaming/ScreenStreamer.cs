@@ -122,7 +122,7 @@ internal sealed partial class ScreenStreamer(
             }
         }
 
-        using var watch = new System.Threading.Timer(_ => Look(), null, SendWatch.Every, SendWatch.Every);
+        using var watch = new ViewWatch(Look, close);
         try
         {
             // Touch and keys are refused in the states a picture is, asked as each arrives.
