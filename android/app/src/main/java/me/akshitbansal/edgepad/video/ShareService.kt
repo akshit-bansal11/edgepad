@@ -427,6 +427,8 @@ class ShareService : Service() {
         ) {
             Log.w(TAG, "The share could not start", cause)
             offered = null
+            // A laptop that asked would otherwise stay on "starting".
+            RemoteStreams.asks.shareEnded()
             Toast.makeText(context, R.string.display_share_failed, Toast.LENGTH_LONG).show()
         }
 

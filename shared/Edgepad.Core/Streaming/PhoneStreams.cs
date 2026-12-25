@@ -194,6 +194,50 @@ internal sealed class PhoneAsks
     }
 }
 
+/// <summary>
+/// The end of a picture the app was given. One lost by accident is said lost, then off once when
+/// <paramref name="grace"/> passes with none back; one ended on purpose is off at once.
+/// </summary>
+internal sealed class VideoEnd(TimeSpan grace)
+{
+    private readonly Lock gate = new();
+    private readonly int[] era = new int[4];
+
+    /// <summary>A picture of the stream is coming in again.</summary>
+    public void Arrived(int stream)
+    {
+        lock (gate)
+        {
+            era[stream]++;
+        }
+    }
+
+    public void Gone(int stream, bool onPurpose, IPhoneVideoOut output)
+    {
+        lock (gate)
+        {
+            var mine = ++era[stream];
+            output.State(stream, onPurpose ? DesktopVideoState.Off : DesktopVideoState.Lost, 0, 0);
+            if (!onPurpose)
+            {
+                _ = Later(stream, mine, output);
+            }
+        }
+    }
+
+    private async Task Later(int stream, int mine, IPhoneVideoOut output)
+    {
+        await Task.Delay(grace).ConfigureAwait(false);
+        lock (gate)
+        {
+            if (era[stream] == mine)
+            {
+                output.State(stream, DesktopVideoState.Off, 0, 0);
+            }
+        }
+    }
+}
+
 /// <summary>Where the phone's pictures go. Called on a media socket's thread.</summary>
 internal interface IPhoneVideoOut
 {
