@@ -244,6 +244,17 @@ jobs:
         with:
           node-version: '26.15.1'
       - uses: ./.github/actions/test-plugin
+      # The camera's files travel inside the exe beside the app, so they are built before it. Run from camera/, where its
+      # linker flags are.
+      - name: Build the camera
+        shell: bash
+        working-directory: camera
+        run: |
+          rustup toolchain install
+          cargo build --release --locked -p edgepad-camera-source
+          EDGEPAD_CAMERA_DLL="$(cygpath -w "$PWD/target/release/edgepad_camera.dll")" cargo build --release --locked -p edgepad-camera-setup
+          mkdir -p ../windows/src/Edgepad/Desktop
+          cp target/release/edgepad_camera.dll target/release/edgepad-camera-setup.exe ../windows/src/Edgepad/Desktop/
       # The desktop app travels inside the exe: built first, so the .NET build finds it. Run from desktop/, where its
       # pinned toolchain and linker flags are.
       - name: Build the desktop app
@@ -251,9 +262,13 @@ jobs:
         working-directory: desktop
         run: |
           rustup toolchain install
+          EDGEPAD_CAMERA_SETUP_SHA256=$(sha256sum ../windows/src/Edgepad/Desktop/edgepad-camera-setup.exe | cut -c1-64)
+          export EDGEPAD_CAMERA_SETUP_SHA256
           EDGEPAD_VERSION="${VERSION:-${GITHUB_REF_NAME#v}}" cargo build --release --locked -p edgepad-desktop
           mkdir -p ../windows/src/Edgepad/Desktop
           cp target/release/Edgepad.exe ../windows/src/Edgepad/Desktop/EdgepadApp.exe
+          grep -a -q "$EDGEPAD_CAMERA_SETUP_SHA256" ../windows/src/Edgepad/Desktop/EdgepadApp.exe
+          echo "$EDGEPAD_CAMERA_SETUP_SHA256  ../windows/src/Edgepad/Desktop/edgepad-camera-setup.exe" | sha256sum -c
       - name: Quality gate
         run: pwsh scripts/check.ps1 -Ci -Only windows
       # CD-31: the tag is tested as built, the shared library included.

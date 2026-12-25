@@ -201,7 +201,20 @@ jobs:
           cache-dependency-path: '**/packages.lock.json'
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
-          workspaces: desktop
+          workspaces: |
+            desktop
+            camera
+      # The camera's files travel inside the exe beside the app, so they are built before it. Run from camera/, where its
+      # linker flags are.
+      - name: Build the camera
+        shell: bash
+        working-directory: camera
+        run: |
+          rustup toolchain install
+          cargo build --release --locked -p edgepad-camera-source
+          EDGEPAD_CAMERA_DLL="$(cygpath -w "$PWD/target/release/edgepad_camera.dll")" cargo build --release --locked -p edgepad-camera-setup
+          mkdir -p ../windows/src/Edgepad/Desktop
+          cp target/release/edgepad_camera.dll target/release/edgepad-camera-setup.exe ../windows/src/Edgepad/Desktop/
       # The desktop app travels inside the exe: built first, so the .NET build finds it. Run from desktop/, where its
       # pinned toolchain and linker flags are.
       - name: Build the desktop app
@@ -209,9 +222,13 @@ jobs:
         working-directory: desktop
         run: |
           rustup toolchain install
+          EDGEPAD_CAMERA_SETUP_SHA256=$(sha256sum ../windows/src/Edgepad/Desktop/edgepad-camera-setup.exe | cut -c1-64)
+          export EDGEPAD_CAMERA_SETUP_SHA256
           cargo build --release --locked -p edgepad-desktop
           mkdir -p ../windows/src/Edgepad/Desktop
           cp target/release/Edgepad.exe ../windows/src/Edgepad/Desktop/EdgepadApp.exe
+          grep -a -q "$EDGEPAD_CAMERA_SETUP_SHA256" ../windows/src/Edgepad/Desktop/EdgepadApp.exe
+          echo "$EDGEPAD_CAMERA_SETUP_SHA256  ../windows/src/Edgepad/Desktop/edgepad-camera-setup.exe" | sha256sum -c
       - name: Quality gate
         run: pwsh scripts/check.ps1 -Ci -Only windows
       # PNGs of the Windows surfaces (windows/tests/Edgepad.Tests/DesignGallery.cs), for comparing with the design spec.
@@ -732,7 +749,7 @@ jobs:
           else
             echo "apps=false" >> "$GITHUB_OUTPUT"
           fi
-          if grep -qE '^(desktop/|\.github/workflows/ci\.yml$)' <<< "$files"; then
+          if grep -qE '^(desktop/|camera/|\.github/workflows/ci\.yml$)' <<< "$files"; then
             echo "desktop=true" >> "$GITHUB_OUTPUT"
           else
             echo "desktop=false" >> "$GITHUB_OUTPUT"
@@ -794,6 +811,14 @@ jobs:
           sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev
       # The version in rust-toolchain.toml.
       - run: rustup toolchain install
+      - name: Temporary, write the lock file
+        if: runner.os == 'Windows'
+        run: cargo metadata --format-version 1 > /dev/null
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: runner.os == 'Windows'
+        with:
+          name: desktop-lock
+          path: desktop/Cargo.lock
       - run: cargo fmt --all --check
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
@@ -801,6 +826,33 @@ jobs:
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - run: cargo test --workspace --locked
       - run: cargo build --release --locked
+      # Frames of kind 2 through the engine's pipe into the installed camera, read as an app reads a webcam.
+      - name: The phone as a webcam, through the virtual camera
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $store = 'Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\webcam'
+          foreach ($hive in 'HKLM:', 'HKCU:') {
+            foreach ($key in "$hive\$store", "$hive\$store\NonPackaged") {
+              New-Item $key -Force -ErrorAction Ignore | Out-Null
+              Set-ItemProperty $key Value Allow
+            }
+          }
+          Push-Location ../camera
+          rustup toolchain install
+          cargo build --release --locked -p edgepad-camera-source
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $env:EDGEPAD_CAMERA_DLL = "$PWD/target/release/edgepad_camera.dll"
+          cargo build --release --locked -p edgepad-camera-setup
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $setup = "$PWD/target/release/edgepad-camera-setup.exe"
+          Pop-Location
+          & $setup install | Out-Host
+          if ($LASTEXITCODE -notin 0, 3) { exit 1 }
+          cargo test --release --locked -p edgepad-core --test webcam_real -- --ignored --nocapture
+          $failed = $LASTEXITCODE
+          & $setup remove | Out-Host
+          exit $failed
       - name: Size of the Windows exe
         if: runner.os == 'Windows'
         run: stat -c '%n %s bytes' target/release/Edgepad.exe
@@ -835,6 +887,9 @@ jobs:
             for media in asking starting live denied locked error; do
               shot "screen-$media-$theme" "?theme=$theme&media=$media#screen" 1080,720
               shot "camera-$media-$theme" "?theme=$theme&media=$media#camera" 1080,720
+            done
+            for webcam in notInstalled settingUp refused failed ready inUse otherVersion restart unsupported; do
+              shot "webcam-$webcam-$theme" "?theme=$theme&webcam=$webcam#camera" 1080,1100
             done
           done
           kill "$server"
