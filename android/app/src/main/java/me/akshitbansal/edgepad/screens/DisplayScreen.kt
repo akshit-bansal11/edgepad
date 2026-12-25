@@ -7,6 +7,7 @@ import android.os.HandlerThread
 import android.os.Looper
 import android.os.SystemClock
 import android.view.Gravity
+import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.Surface
 import android.view.SurfaceHolder
@@ -21,6 +22,7 @@ import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.ThemeColours
 import me.akshitbansal.edgepad.Type
+import me.akshitbansal.edgepad.buzz
 import me.akshitbansal.edgepad.link.media.MediaSocket
 import me.akshitbansal.edgepad.protocol.Frame
 import me.akshitbansal.edgepad.protocol.MediaWire
@@ -51,7 +53,7 @@ internal fun pageIsBehind(
 
 private const val MATCH = ViewGroup.LayoutParams.MATCH_PARENT
 private const val WRAP = ViewGroup.LayoutParams.WRAP_CONTENT
-private const val LONG_PRESS_MS = 500L
+private val LONG_PRESS_MS = ViewConfiguration.getLongPressTimeout().toLong()
 private const val DELAY_EVERY_MS = 500L
 private const val UNKNOWN_DELAY = 0xFFFF
 private const val U16 = 0xFFFF
@@ -106,9 +108,11 @@ class DisplayScreen(
         ScreenTouch(
             ViewConfiguration.get(ui.context).scaledTouchSlop.toFloat(),
             LONG_PRESS_MS,
+            ViewConfiguration.getDoubleTapTimeout().toLong(),
+            ViewConfiguration.get(ui.context).scaledDoubleTapSlop.toFloat(),
             TrackpadRecognizer.SCROLL_UNITS_PER_DP / ui.context.resources.displayMetrics.density,
             send,
-        )
+        ) { pane.buzz(HapticFeedbackConstants.CLOCK_TICK) }
     private val longPress = Runnable { touch.tick(SystemClock.uptimeMillis()) }
 
     private val picture = SurfaceView(ui.context)
@@ -376,7 +380,7 @@ class DisplayScreen(
 
             MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP -> {
                 if (action == MotionEvent.ACTION_UP) pane.removeCallbacks(longPress)
-                touch.up(event.getPointerId(at), event.getX(at), event.getY(at))
+                touch.up(event.getPointerId(at), event.getX(at), event.getY(at), SystemClock.uptimeMillis())
             }
         }
     }

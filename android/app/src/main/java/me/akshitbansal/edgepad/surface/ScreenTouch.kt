@@ -4,19 +4,28 @@ import me.akshitbansal.edgepad.protocol.Frame
 import kotlin.math.hypot
 
 /**
- * Fingers on the picture of the laptop's screen, as the frames that do the same there. A tap clicks, a drag drags, a
- * finger held still right-clicks and two fingers moving scroll. The left button goes down only once a finger has
- * passed the slop or lifted, so a second finger never clicks. Pure: the view feeds it pointers and times.
+ * Fingers on the picture of the laptop's screen, as the frames that do the same there, the way remote desktop apps do
+ * it. A finger that moves only takes the pointer along. A tap clicks, and a second one beside it double-clicks. A
+ * finger held still right-clicks when it lifts and drags when it moves instead, as does a finger that moves right
+ * after a tap. Two fingers moving scroll. The left button is down only during a drag. Pure: the view feeds it
+ * pointers and times.
  */
 class ScreenTouch(
     private val slopPx: Float,
     private val longPressMs: Long,
+    /** How soon after a tap, and how near to it, the next touch belongs to it. */
+    private val tapAgainMs: Long,
+    private val tapAgainPx: Float,
     private val scrollUnitsPerPx: Float,
     private val send: (Frame) -> Unit,
+    /** A finger has been still long enough: the person is told before lifting it. */
+    private val onHeld: () -> Unit = {},
 ) {
     private enum class Mode {
         IDLE,
         PENDING,
+        HELD,
+        MOVE,
         DRAG,
         TWO,
         SCROLL,
@@ -24,6 +33,12 @@ class ScreenTouch(
         /** The gesture is over; nothing more happens until every finger is up. */
         SPENT,
     }
+
+    private class Tap(
+        val x: Float,
+        val y: Float,
+        val at: Long,
+    )
 
     private class Finger {
         var id = NONE
@@ -44,6 +59,10 @@ class ScreenTouch(
     private var lastY = 0f
     private var restX = 0f
     private var restY = 0f
+    private var lastTap: Tap? = null
+
+    /** The tap this touch follows closely enough to be its second, or null. */
+    private var follows: Tap? = null
 
     fun down(
         pointer: Int,
@@ -59,8 +78,10 @@ class ScreenTouch(
             startX = x
             startY = y
             startedAt = t
+            follows = lastTap?.takeIf { t - it.at <= tapAgainMs && hypot(x - it.x, y - it.y) <= tapAgainPx }
+            lastTap = null
             mode = Mode.PENDING
-        } else if (mode == Mode.PENDING) {
+        } else if (mode == Mode.PENDING || mode == Mode.HELD || mode == Mode.MOVE) {
             second.set(pointer, x, y)
             startX = midX()
             startY = midY()
@@ -83,16 +104,20 @@ class ScreenTouch(
         finger.y = y
         when (mode) {
             Mode.PENDING -> {
-                if (hypot(x - startX, y - startY) > slopPx) {
-                    point(startX, startY)
-                    button(LEFT, true)
-                    mode = Mode.DRAG
-                    // The pointer stays on the landing point until the next move: an app reads where the pointer is
-                    // when it gets to the press, and moved along at once it would take hold of the wrong place.
+                if (hypot(x - startX, y - startY) <= slopPx) return
+                if (follows == null) {
+                    point(x, y)
+                    mode = Mode.MOVE
+                } else {
+                    drag()
                 }
             }
 
-            Mode.DRAG -> {
+            Mode.HELD -> {
+                if (hypot(x - startX, y - startY) > slopPx) drag()
+            }
+
+            Mode.MOVE, Mode.DRAG -> {
                 if (finger === first) point(x, y)
             }
 
@@ -121,20 +146,30 @@ class ScreenTouch(
         pointer: Int,
         x: Float,
         y: Float,
+        t: Long,
     ) {
         if (pointer != first.id && pointer != second.id) return
         val primary = pointer == first.id
         when (mode) {
             Mode.PENDING -> {
-                point(startX, startY)
+                // A second tap lands where the first did, or the laptop would not take the two for a double click.
+                val earlier = follows
+                point(earlier?.x ?: startX, earlier?.y ?: startY)
                 click(LEFT)
+                if (earlier == null) lastTap = Tap(startX, startY, t)
                 reset()
             }
 
-            Mode.DRAG -> {
+            Mode.HELD -> {
+                point(startX, startY)
+                click(RIGHT)
+                reset()
+            }
+
+            Mode.MOVE, Mode.DRAG -> {
                 if (primary) {
                     point(x, y)
-                    button(LEFT, false)
+                    if (mode == Mode.DRAG) button(LEFT, false)
                     reset()
                 }
             }
@@ -147,12 +182,19 @@ class ScreenTouch(
         }
     }
 
-    /** Call [longPressMs] after a finger lands: one still waiting there right-clicks. */
+    /** Call [longPressMs] after a finger lands: one still waiting there is held. */
     fun tick(t: Long) {
         if (mode != Mode.PENDING || t - startedAt < longPressMs) return
+        mode = Mode.HELD
+        onHeld()
+    }
+
+    // Pressed where the finger landed, and nothing moves the pointer on in the same breath: an app reads where the
+    // pointer is when it gets to the press, and moved along at once it would take hold of the wrong place.
+    private fun drag() {
         point(startX, startY)
-        click(RIGHT)
-        mode = Mode.SPENT
+        button(LEFT, true)
+        mode = Mode.DRAG
     }
 
     /** Every finger is gone, or the view is: a held button is let go. */

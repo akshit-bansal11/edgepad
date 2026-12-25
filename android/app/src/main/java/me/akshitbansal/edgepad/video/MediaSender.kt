@@ -42,6 +42,7 @@ abstract class MediaSender(
     protected val handler = Handler(worker.looper)
     private val posted = Semaphore(MAX_POSTED)
     protected val window = ShareWindow()
+    private val rate = ShareRate()
 
     @Volatile protected var ended = false
         private set
@@ -213,9 +214,22 @@ abstract class MediaSender(
         val (sourceWidth, sourceHeight) = source
         val info = ScreenEncoder.hardwareAvc ?: return null
         val video = info.getCapabilitiesForType(MediaFormat.MIMETYPE_VIDEO_AVC).videoCapabilities ?: return null
-        val (width, height) =
-            shareSize(sourceWidth, sourceHeight, maxWidth, maxHeight, video.widthAlignment, video.heightAlignment)
-        return ScreenEncoder.create(width, height, handler, ::frame) { over(MediaWire.STATE_FAILED, failedLine) }
+        fun at(longSide: Int): ScreenEncoder? {
+            val (width, height) =
+                shareSize(
+                    sourceWidth,
+                    sourceHeight,
+                    maxWidth,
+                    maxHeight,
+                    video.widthAlignment,
+                    video.heightAlignment,
+                    longSide,
+                )
+            return ScreenEncoder.create(width, height, rate.bitsPerSecond, handler, ::frame) {
+                over(MediaWire.STATE_FAILED, failedLine)
+            }
+        }
+        return at(LONG_SIDE) ?: at(SMALL_LONG_SIDE)
     }
 
     private fun config(of: ScreenEncoder) {
@@ -244,7 +258,10 @@ abstract class MediaSender(
             window.restart()
             return
         }
-        val seq = window.take(key, SystemClock.elapsedRealtime()) ?: return
+        val now = SystemClock.elapsedRealtime()
+        val change = if (window.full) rate.waited(now) else rate.sent(now)
+        change?.let { encoder?.bitRate(it) }
+        val seq = window.take(key, now) ?: return
         val header = ByteBuffer.wrap(payload).order(ByteOrder.LITTLE_ENDIAN)
         header.putInt(seq)
         header.put((if (key) 1 else 0).toByte())
