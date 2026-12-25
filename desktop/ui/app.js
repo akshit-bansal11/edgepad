@@ -1,5 +1,5 @@
 import { connect } from './bridge.js';
-import { blank, button, esc, icon, loadStrings, t, useStrings } from './ui.js';
+import { blank, button, esc, icon, isSample, loadStrings, t, useStrings } from './ui.js';
 import { camera } from './pages/camera.js';
 import { devices, dialogContent } from './pages/devices.js';
 import { files } from './pages/files.js';
@@ -69,7 +69,9 @@ function body(page) {
     return `<div class="page" data-key="loading" role="status" aria-live="polite"><h1>${esc(t(page[2]))}</h1><span class="sr">${esc(t('state.loading'))}</span><div class="bone tall"></div><div class="bone line"></div><div class="bone line"></div></div>`;
   }
   if (health.status === 'error') {
-    return `<div class="page" data-key="error"><h1>${esc(t(page[2]))}</h1><div role="alert">${blank('circle-alert', t(health.message), button({ label: t('common.retry'), glyph: 'refresh-cw', cmd: { type: 'retry' }, kind: 'primary' }))}</div></div>`;
+    // Only the sample engine can start over.
+    const again = isSample(app.state) ? button({ label: t('common.retry'), glyph: 'refresh-cw', cmd: { type: 'retry' }, kind: 'primary' }) : '';
+    return `<div class="page" data-key="error"><h1>${esc(t(page[2]))}</h1><div role="alert">${blank('circle-alert', t(health.message), again)}</div></div>`;
   }
   return page[3](app.state, view);
 }
