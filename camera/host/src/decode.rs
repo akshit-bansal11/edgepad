@@ -16,6 +16,9 @@ use crate::fit::Picture;
 pub const MAX_UNIT: usize = 2 * 1024 * 1024;
 /// 1920x1080 either way up, as the decoder rounds it.
 const MAX_PIXELS: usize = 1920 * 1088;
+/// An access unit delimiter. After a unit it tells the decoder the picture is complete, so that it
+/// does not wait for the next one to find out.
+const DELIMITER: [u8; 6] = [0, 0, 0, 1, 9, 0xf0];
 
 /// Cheap checks that a unit is Annex B at all: it starts with a start code and no header in it has
 /// the bit that must be zero. What passes may still be damaged inside; the decoder judges that.
@@ -174,13 +177,15 @@ impl Decoder {
 
     /// Decodes one unit. `None` while the decoder has nothing to show yet.
     pub fn decode(&mut self, unit: &[u8], time_us: u64) -> Result<Option<Picture>> {
-        let len = u32::try_from(unit.len()).map_err(|_| Error::from_hresult(E_INVALIDARG))?;
+        let len = u32::try_from(unit.len() + DELIMITER.len())
+            .map_err(|_| Error::from_hresult(E_INVALIDARG))?;
         // SAFETY: the buffer is at least `len` long while locked.
         unsafe {
             let buffer = MFCreateMemoryBuffer(len)?;
             let mut data = std::ptr::null_mut();
             buffer.Lock(&mut data, None, None)?;
             std::ptr::copy_nonoverlapping(unit.as_ptr(), data, unit.len());
+            std::ptr::copy_nonoverlapping(DELIMITER.as_ptr(), data.add(unit.len()), DELIMITER.len());
             buffer.Unlock()?;
             buffer.SetCurrentLength(len)?;
             let sample = MFCreateSample()?;
