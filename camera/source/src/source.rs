@@ -156,11 +156,12 @@ impl IMFMediaSource_Impl for MediaSource_Impl {
                     } else {
                         MENewStream
                     };
+                    // Started before the reader is told of the stream: it may ask for a frame at once.
+                    let kind = descriptor.GetMediaTypeHandler()?.GetCurrentMediaType()?;
+                    s.stream.start(Some(&kind))?;
                     let stream: IUnknown = s.stream.to_interface();
                     s.queue
                         .QueueEventParamUnk(event.0 as u32, &GUID::zeroed(), S_OK, &stream)?;
-                    let kind = descriptor.GetMediaTypeHandler()?.GetCurrentMediaType()?;
-                    s.stream.start(Some(&kind))?;
                 } else {
                     s.descriptor.DeselectStream(0)?;
                     s.stream.stop()?;
