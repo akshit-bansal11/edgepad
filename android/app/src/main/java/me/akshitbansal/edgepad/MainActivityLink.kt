@@ -35,9 +35,9 @@ import me.akshitbansal.edgepad.protocol.Frame
 import me.akshitbansal.edgepad.protocol.ProtocolConstants
 import me.akshitbansal.edgepad.protocol.TextKind
 import me.akshitbansal.edgepad.screens.DialPreview
-import me.akshitbansal.edgepad.screens.ReconnectingScreen
 import me.akshitbansal.edgepad.screens.SettingsScreen
 import me.akshitbansal.edgepad.screens.pageIsBehind
+import me.akshitbansal.edgepad.screens.reconnectState
 import me.akshitbansal.edgepad.widget.OverlayWidgetHub
 
 // What each link event does to the screens, as extensions on the activity; the overrides in MainActivity call these.
@@ -510,12 +510,7 @@ internal fun MainActivity.updateReconnecting() {
     val lost = reconnecting ?: return
     val laptop = selected ?: return
     val most = LaptopConnections.MAX_ATTEMPTS
-    val status =
-        when {
-            !settings.reconnect && laptop.link == null -> ReconnectingScreen.State.OFF
-            laptop.attempts >= most -> ReconnectingScreen.State.STOPPED
-            else -> ReconnectingScreen.State.TRYING
-        }
+    val status = reconnectState(settings.reconnect, laptop.link != null, laptop.attempts, laptop.networkWait)
     val seconds = (SystemClock.elapsedRealtime() - laptop.lostAt) / MILLIS_PER_SECOND
     lost.update((laptop.attempts + 1).coerceAtMost(most), most, status, seconds)
 }

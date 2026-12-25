@@ -19,6 +19,7 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ### Fixed
 
+- **The lost-link page on Android** names the laptop, not an internal id, counts no attempts while the phone has no network, and shows the connection really in use: a laptop saved as USB and reached over Wi-Fi now reconnects after an outage.
 - **The phone gets a laptop back by itself after a longer Wi-Fi outage.** Tries are no longer used up while there is no network, and a network coming back tries at once.
 
 ## [5.6.1] - 2026-12-25

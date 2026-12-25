@@ -653,7 +653,7 @@ class LaptopConnections(
     /** The networks that could reach [laptop]; null when that plays no part: Bluetooth, USB, or not known yet. */
     private fun usable(laptop: Laptop): Set<Long>? {
         val target = laptop.target as? Target.Network
-        if (target == null || laptop.kind != Transport.WIFI) return null
+        if (target == null || laptop.kind == Transport.BLUETOOTH) return null
         return networks?.let { it.usable(it.relayed(target.laptopId)) }
     }
 
@@ -661,7 +661,7 @@ class LaptopConnections(
     private fun awaited(laptop: Laptop): Boolean =
         laptop.reconnecting &&
             !laptop.connected &&
-            laptop.kind == Transport.WIFI &&
+            laptop.kind != Transport.BLUETOOTH &&
             laptop.target is Target.Network &&
             (reconnect || laptop.heldUntil != 0L) &&
             retrying
@@ -681,7 +681,8 @@ class LaptopConnections(
             val there = usable(laptop) ?: continue
             val seen = laptop.networks
             laptop.networks = seen.orEmpty() + there
-            val arrived = if (seen == null) laptop.networkWait && there.isNotEmpty() else newNetwork(seen, there)
+            // Held for want of a network, anything will do: a tether or a hotspot keeps its name in the set.
+            val arrived = (laptop.networkWait && there.isNotEmpty()) || (seen != null && newNetwork(seen, there))
             if (!arrived) continue
             // Its own wait for this phone's stale link still holds; see [attemptIn].
             laptop.attempts = 0
@@ -741,6 +742,8 @@ class LaptopConnections(
         override fun onConnected() {
             if (!live) return
             laptop.connectedAt = scheduler.now()
+            // The label follows the socket: a laptop saved as tethered is reached over Wi-Fi the next day.
+            link.via?.takeIf { laptop.kind != Transport.BLUETOOTH }?.let { laptop.kind = it }
             laptop.reconnecting = false
             clearAsking(laptop)
             startPinger(laptop)

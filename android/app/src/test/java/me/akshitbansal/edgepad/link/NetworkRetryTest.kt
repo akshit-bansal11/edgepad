@@ -3,6 +3,8 @@ package me.akshitbansal.edgepad.link
 import me.akshitbansal.edgepad.link.LaptopConnectionsFakes.FakeLink
 import me.akshitbansal.edgepad.link.LaptopConnectionsFakes.FakeScheduler
 import me.akshitbansal.edgepad.link.LaptopConnectionsFakes.Recorder
+import me.akshitbansal.edgepad.screens.ReconnectingScreen
+import me.akshitbansal.edgepad.screens.reconnectState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -61,6 +63,54 @@ class NetworkRetryTest {
             scheduler.advance(LaptopConnections.RETRY_DELAY_MS)
             made.last().drop(LaptopLink.Cause.UNREACHABLE)
         }
+    }
+
+    @Test
+    fun aLaptopSavedAsTetheredWaitsForANetworkToo() {
+        manager.connect(target, "Laptop", Transport.USB)
+        made.last().accept()
+        scheduler.advance(LaptopConnections.STABLE_LINK_MS)
+        made.last().drop()
+        networks.become()
+        scheduler.advance(60_000)
+        assertEquals(1, made.size)
+        assertEquals(0, manager.laptops.single().attempts)
+        networks.become(2)
+        scheduler.advance(0)
+        assertEquals(2, made.size)
+    }
+
+    @Test
+    fun theLiveLinkCorrectsAStaleLabel() {
+        manager.connect(target, "Laptop", Transport.USB)
+        made.last().via = Transport.WIFI
+        made.last().accept()
+        assertEquals(Transport.WIFI, manager.laptops.single().kind)
+    }
+
+    @Test
+    fun aBluetoothLinkKeepsItsLabel() {
+        manager.connect(target, "Laptop", Transport.BLUETOOTH)
+        made.last().accept()
+        assertEquals(Transport.BLUETOOTH, manager.laptops.single().kind)
+    }
+
+    @Test
+    fun waitingForANetworkCountsNoAttempt() {
+        assertEquals(
+            ReconnectingScreen.State.WAITING,
+            reconnectState(reconnect = true, hasLink = false, attempts = 1, networkWait = true),
+        )
+        assertEquals(
+            ReconnectingScreen.State.TRYING,
+            reconnectState(reconnect = true, hasLink = false, attempts = 1, networkWait = false),
+        )
+    }
+
+    @Test
+    fun theLaptopIsNamedNeverByItsId() {
+        lose()
+        assertEquals("Laptop", nameOf(manager.laptops.single()))
     }
 
     @Test

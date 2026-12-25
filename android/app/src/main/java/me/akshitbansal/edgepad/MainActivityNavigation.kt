@@ -33,6 +33,7 @@ import me.akshitbansal.edgepad.link.CaptureInbox
 import me.akshitbansal.edgepad.link.Target
 import me.akshitbansal.edgepad.link.TcpTransport
 import me.akshitbansal.edgepad.link.media.MediaSocket
+import me.akshitbansal.edgepad.link.nameOf
 import me.akshitbansal.edgepad.link.net.LinkKeys
 import me.akshitbansal.edgepad.protocol.ActionId
 import me.akshitbansal.edgepad.protocol.CaptureTarget
@@ -750,8 +751,7 @@ internal fun MainActivity.goTo(asked: Screen) {
                 val lost =
                     ReconnectingScreen(
                         ui,
-                        selected?.name.orEmpty(),
-                        selected?.address.orEmpty(),
+                        selected?.let(::nameOf).orEmpty(),
                         onWake = wakeAction(),
                         onRetry = this@goTo::retryNow,
                     ) {

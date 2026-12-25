@@ -1,10 +1,14 @@
 package me.akshitbansal.edgepad.link
 
+import android.content.BroadcastReceiver
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
 import android.net.NetworkRequest
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
@@ -16,9 +20,12 @@ import java.net.NetworkInterface
 /** Android tells of the networks already there within a moment of asking; until then nothing is concluded. */
 private const val SETTLE_MS = 1_000L
 
-/** This phone's own hotspot is no network of its own to Android; it stands in the set as this. */
-private const val HOTSPOT = -1L
-private val HOTSPOT_NAMES = listOf("ap", "swlan", "wlan")
+/** This phone's hotspot and its tethering are no networks of its own to Android; they stand in the set as this. */
+private const val OWN = -1L
+private val OWN_NAMES = listOf("ap", "swlan", "wlan", "rndis", "usb", "ncm")
+
+/** Sent by Android as tethering or the hotspot is switched; heard only while a laptop is waited for. */
+private const val TETHER_CHANGED = "android.net.conn.TETHER_STATE_CHANGED"
 
 /**
  * [Networks] from a network callback, registered only between [watch] and its stop: no polling and no wake lock.
@@ -45,7 +52,7 @@ class PhoneNetworks(
                     it.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) ||
                     (relayed && it.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET))
             }
-        return if (hotspot()) near.keys + HOTSPOT else near.keys.toSet()
+        return if (own()) near.keys + OWN else near.keys.toSet()
     }
 
     override fun watch(changed: () -> Unit): () -> Unit {
@@ -68,17 +75,32 @@ class PhoneNetworks(
         found.clear()
         since = SystemClock.elapsedRealtime()
         manager.registerNetworkCallback(NetworkRequest.Builder().build(), callback, main)
+        val tethering =
+            object : BroadcastReceiver() {
+                override fun onReceive(
+                    received: Context,
+                    intent: Intent,
+                ) = changed()
+            }
+        // Exported: the tethering module sends it under its own user, and the action is one only the system may send.
+        val filter = IntentFilter(TETHER_CHANGED)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            context.registerReceiver(tethering, filter, Context.RECEIVER_EXPORTED)
+        } else {
+            context.registerReceiver(tethering, filter)
+        }
         return {
             since = null
             manager.unregisterNetworkCallback(callback)
+            context.unregisterReceiver(tethering)
         }
     }
 
-    // A hotspot's interface is up with an address while the phone itself is on no Wi-Fi.
-    private fun hotspot(): Boolean =
+    // A hotspot's or a tether's interface is up with an address while the phone itself is on no network.
+    private fun own(): Boolean =
         try {
             NetworkInterface.getNetworkInterfaces()?.asSequence().orEmpty().any { face ->
-                HOTSPOT_NAMES.any(face.name::startsWith) &&
+                OWN_NAMES.any(face.name::startsWith) &&
                     face.isUp &&
                     face.inetAddresses.asSequence().any { it is Inet4Address }
             }
