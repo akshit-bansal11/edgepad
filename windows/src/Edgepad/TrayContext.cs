@@ -176,7 +176,7 @@ internal sealed partial class TrayContext : ApplicationContext
     private long ownHangUpUntil;
 
     // The engine's own notices, as cards: it has no tray icon to hang a balloon on.
-    private PhoneToast notices = null!;
+    private readonly PhoneToast notices;
 
     // What the app's Install row says, and whether Windows is being asked to change the wake setting. UI thread only.
     private string updateLabel = "";

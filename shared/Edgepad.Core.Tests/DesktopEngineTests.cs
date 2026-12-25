@@ -138,6 +138,7 @@ public sealed class DesktopEngineTests
         public readonly HiddenViews All = new();
         public readonly DesktopMark Mark;
         public readonly ViewNotice View;
+        public bool Taskbar = true;
         public int Recalled;
         public int Stopped;
 
@@ -145,7 +146,7 @@ public sealed class DesktopEngineTests
         {
             Mark = new DesktopMark(All);
             View = new ViewNotice("phone", () => Stopped++, () => Recalled++);
-            All.Changed += () => Mark.Apply(taskbar: true);
+            All.Changed += () => Mark.Apply(Taskbar);
             All.Began(View);
             Mark.Published(Mark.Viewer);
         }
@@ -169,10 +170,12 @@ public sealed class DesktopEngineTests
         Assert.False(views.Close());
 
         views.Mark.Marked("phone");
-        views.Mark.Apply(taskbar: false);
+        views.Taskbar = false;
+        views.Mark.Apply(views.Taskbar);
         Assert.False(views.Close());
 
-        views.Mark.Apply(taskbar: true);
+        views.Taskbar = true;
+        views.Mark.Apply(views.Taskbar);
         Assert.True(views.Close());
         Assert.Equal(0, views.Recalled);
     }
