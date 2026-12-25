@@ -76,6 +76,7 @@ import me.akshitbansal.edgepad.screens.SheetRegistry
 import me.akshitbansal.edgepad.screens.SystemHub
 import me.akshitbansal.edgepad.screens.SystemScreen
 import me.akshitbansal.edgepad.screens.Ui
+import me.akshitbansal.edgepad.screens.WebcamScreen
 import me.akshitbansal.edgepad.screens.WhatsNewSheet
 import me.akshitbansal.edgepad.screens.XferCard
 import me.akshitbansal.edgepad.screens.hideBars
@@ -165,6 +166,7 @@ class MainActivity :
         CAPTURE,
         ANNOTATE,
         DISPLAY,
+        WEBCAM,
         PRESENTER,
         SYSTEM,
         DEVELOPER,
@@ -274,6 +276,7 @@ class MainActivity :
     /** The Bluetooth keyboard and mouse page while it is the screen: registered with the system only then. */
     internal var hidPage: HidScreen? = null
     internal var displayPage: DisplayScreen? = null
+    internal var webcamPage: WebcamScreen? = null
 
     /** The page's permissions were refused once: Allow then opens the app's system settings instead. */
     internal var hidRefused = false
@@ -869,6 +872,7 @@ class MainActivity :
                 Screen.CAPTURE,
                 Screen.ANNOTATE,
                 Screen.DISPLAY,
+                Screen.WEBCAM,
                 Screen.PRESENTER,
                 Screen.OVERLAY_LAYOUT,
                 Screen.GAMEPAD_LAYOUT,
@@ -979,6 +983,7 @@ class MainActivity :
                 Screen.CAPTURE,
                 Screen.ANNOTATE,
                 Screen.DISPLAY,
+                Screen.WEBCAM,
                 Screen.PRESENTER,
                 Screen.SYSTEM,
                 Screen.DEVELOPER,
@@ -1000,6 +1005,7 @@ class MainActivity :
         const val REQUEST_DISCOVERABLE = 10
         const val REQUEST_SCREEN_SHARE = 11
         const val REQUEST_SHARE_NOTIFICATIONS = 12
+        const val REQUEST_WEBCAM = 13
 
         /** Most files one pick queues. */
         const val MAX_FILES = 100

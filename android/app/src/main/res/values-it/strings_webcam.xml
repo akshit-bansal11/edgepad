@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="controls_webcam">Webcam</string>
+  <string name="webcam_preview">Fotocamera di questo telefono</string>
+  <string name="webcam_switch">Cambia fotocamera</string>
+  <string name="webcam_no_permission">Edgepad ha bisogno dell’autorizzazione alla fotocamera per inviare l’immagine</string>
+  <string name="webcam_unavailable">La fotocamera non è disponibile</string>
+  <string name="webcam_call">Interrotto per una chiamata</string>
+  <string name="webcam_no_encoder">Questo telefono non può codificare video</string>
+  <string name="webcam_uses_body">Per Scansiona QR, per leggere il codice che il portatile mostra durante l’associazione, e per Webcam, per inviare l’immagine al portatile mentre quella pagina è aperta. Niente viene registrato o salvato, e Android chiede prima.</string>
+</resources>

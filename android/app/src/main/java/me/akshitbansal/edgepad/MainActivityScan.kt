@@ -5,6 +5,7 @@ import me.akshitbansal.edgepad.MainActivity.Companion.REQUEST_BLUETOOTH
 import me.akshitbansal.edgepad.MainActivity.Companion.REQUEST_CAMERA
 import me.akshitbansal.edgepad.MainActivity.Companion.REQUEST_HID
 import me.akshitbansal.edgepad.MainActivity.Companion.REQUEST_LOCAL_NETWORK
+import me.akshitbansal.edgepad.MainActivity.Companion.REQUEST_WEBCAM
 import me.akshitbansal.edgepad.MainActivity.Screen
 import me.akshitbansal.edgepad.link.LocalNetwork
 import me.akshitbansal.edgepad.link.TetherProbe
@@ -19,6 +20,8 @@ internal fun MainActivity.permissionsResult(
     requestCode: Int,
     grantResults: IntArray,
 ) {
+    // Granted or refused, the page looks for itself; it asks only once.
+    if (requestCode == REQUEST_WEBCAM) webcamPage?.start()
     if (requestCode == REQUEST_CAMERA) {
         // Empty when the request was interrupted rather than answered.
         if (grantResults.isEmpty()) return
