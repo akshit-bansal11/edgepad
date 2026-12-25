@@ -28,7 +28,9 @@ CFG="$E2E_CONFIG/edgepad"
 LOG="$E2E_DATA/Edgepad/edgepad.log"
 KEYS="$RT/keys.txt" # pairing keys seen while redacting; outside e2e-out, only used to prove none leaked
 
-# The protocol versions of the two builds decide what phase A must see: the same, a connection; different, a refusal.
+# The protocol versions of the two builds decide phase A. The same: the new phone pairs with the old laptop. Different,
+# which connects nothing: the old phone pairs with the old laptop, the new phone is refused by it, and phase B upgrades
+# the laptop too.
 protocol_of() { sed -nE 's/.*byte Version = ([0-9]+);.*/\1/p'; }
 PROTOCOL_FILE=shared/Edgepad.Core/Protocol/ProtocolConstants.cs
 NEW_PROTOCOL="$(protocol_of <"$PROTOCOL_FILE")"
@@ -228,11 +230,6 @@ pair_flow() {
     rec FAIL "$ph-paired" "no 'Paired link:' in the laptop log in 30 s"
     return 1
   fi
-  # Phase A runs against the released laptop, which a new protocol version must be refused by.
-  if [ "$ph" = a ] && [ "$OLD_PROTOCOL" != "$NEW_PROTOCOL" ]; then
-    refused_for_version "$ph" "$off"
-    return
-  fi
   if wait_log "$off" 'Connected link:' 30 "$ph-connected"; then rec PASS "$ph-connected"; else
     rec FAIL "$ph-connected" "no 'Connected link:' in the laptop log in 30 s"
     return 1
@@ -340,6 +337,23 @@ else
   rec FAIL build-apk "gradle assembleDirectDebug failed, see build-apk.txt"
 fi
 
+# The old phone app is built from its tag, not taken from the release: only an APK signed with this runner's debug key
+# can be upgraded to the new one with its data kept.
+PHONE_A_APK="$APK"
+if [ "$OLD_PROTOCOL" != "$NEW_PROTOCOL" ]; then
+  PHONE_A_APK="$RT/oldsrc/android/app/build/outputs/apk/debug/app-debug.apk"
+  if git fetch --depth 1 origin "refs/tags/v$OLD_VERSION" >"$OUT/build-old-apk.txt" 2>&1 &&
+    git worktree add --detach "$RT/oldsrc" FETCH_HEAD >>"$OUT/build-old-apk.txt" 2>&1 &&
+    (cd "$RT/oldsrc/android" && ./gradlew --no-daemon assembleDebug -PversionName="$OLD_VERSION") \
+      >>"$OUT/build-old-apk.txt" 2>&1 && [ -f "$PHONE_A_APK" ]; then
+    rec PASS build-old-apk
+  else
+    tail -n 40 "$OUT/build-old-apk.txt" >&2 || true
+    rec FAIL build-old-apk "gradle assembleDebug of v$OLD_VERSION failed, see build-old-apk.txt"
+    PHONE_A_APK=""
+  fi
+fi
+
 # ---- 5. old build ----
 OLD_BIN=""
 ASSET="Edgepad-$OLD_VERSION-linux-x64.tar.gz"
@@ -378,7 +392,7 @@ if [ -f "$APK" ]; then
       done
     fi
     if [ "$booted" = 1 ]; then
-      if adb install -r "$APK" >/dev/null; then
+      if adb install -r "${PHONE_A_APK:-$APK}" >/dev/null; then
         phone_grant
         adb shell settings put secure immersive_mode_confirmations confirmed || true
         HAVE_PHONE=1
@@ -431,7 +445,7 @@ sleep 2
 
 # ---- 7. phase A: pair with the old release ----
 A_ID=""
-if [ "$HAVE_OLD" = 1 ] && [ "$HAVE_PHONE" = 1 ]; then
+if [ "$HAVE_OLD" = 1 ] && [ "$HAVE_PHONE" = 1 ] && [ -n "$PHONE_A_APK" ]; then
   off=$(log_size)
   start_app "$OLD_BIN" "$OUT/app-old.out"
   if wait_laptop_up a-old-listen; then
@@ -446,6 +460,18 @@ if [ "$HAVE_OLD" = 1 ] && [ "$HAVE_PHONE" = 1 ]; then
         rec FAIL a-old-store "expected paired-links.txt with 1 line and no pairings.txt"
       fi
       shot a-paired
+      # The phone updated first: the old laptop must refuse it, and the phone must say which half to update.
+      if [ "$OLD_PROTOCOL" != "$NEW_PROTOCOL" ]; then
+        off_new=$(log_size)
+        adb shell am force-stop "$PKG" || true
+        if adb install -r -d "$APK" >/dev/null; then
+          phone_launch
+          pass_opening
+          refused_for_version a-new-phone "$off_new" || true
+        else
+          rec FAIL a-new-phone-refused "the new APK did not install over the old one"
+        fi
+      fi
     fi
   else
     rec FAIL a-listener "nothing listened on port $LINK_PORT within 60 s"
@@ -455,6 +481,11 @@ if [ "$HAVE_OLD" = 1 ] && [ "$HAVE_PHONE" = 1 ]; then
 else
   skip_phases "needs the old release and the emulator" a-listener a-add-by-address a-pair-code a-paired a-connected \
     a-old-store
+fi
+
+# Phases B and C run the new phone app, whatever phase A got to.
+if [ "$HAVE_PHONE" = 1 ] && [ "$PHONE_A_APK" != "$APK" ] && [ -f "$APK" ]; then
+  adb install -r -d "$APK" >/dev/null || rec FAIL new-apk "the new APK did not install over the old one"
 fi
 
 # ---- 8. phase B: upgrade, pairing survives ----
@@ -480,10 +511,6 @@ elif [ -n "$A_ID" ] && [ "$HAVE_NEW" = 1 ]; then
     adb shell am force-stop "$PKG" || true
     phone_launch
     pass_opening
-    # A laptop refused in phase A was never remembered by the phone; its pairing was, so no code is asked for.
-    if [ "$OLD_PROTOCOL" != "$NEW_PROTOCOL" ]; then
-      add_by_address b || true
-    fi
     if wait_log "$off2" "Connected link:$A_ID" 60 b-connected; then rec PASS b-connected; else
       rec FAIL b-connected "phone did not reconnect to the migrated pairing in 60 s (see ui-b-connected.xml)"
     fi
