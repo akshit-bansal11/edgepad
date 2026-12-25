@@ -81,6 +81,7 @@ internal sealed partial class ViewingBar : Form
     }
 
     /// <summary>Whether Windows holds a window back from the desktop in view; a seam for tests.</summary>
+    [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
     internal Func<nint, bool> Cloaked { get; set; } = IsCloaked;
 
     private static bool IsCloaked(nint window) =>
