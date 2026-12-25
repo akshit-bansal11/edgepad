@@ -22,6 +22,7 @@
     <string name="screen_dont_show">표시 안함</string>
     <string name="display_screen_tab">화면</string>
     <string name="display_camera_tab">카메라</string>
+    <string name="camera_remote_stopped">노트북에서 중지했습니다. 다시 보려면 이 휴대전화를 다시 연결하세요.</string>
     <string name="camera_remote_off">노트북에서 중지했습니다. 노트북의 Edgepad, 카메라에서 켠 다음 이 휴대전화를 다시 연결하세요.</string>
     <string name="camera_remote_busy">노트북 카메라가 사용 중입니다</string>
     <string name="camera_remote_none">노트북에 카메라가 없습니다</string>

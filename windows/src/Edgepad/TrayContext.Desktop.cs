@@ -430,7 +430,7 @@ internal sealed partial class TrayContext
                     file.Id, file.Name, file.Size, file.Sending ? DesktopDirection.Send : DesktopDirection.Receive, Ago(file.When), file.Failed))],
                 false),
             Pages.Macros,
-            [.. phones.Select(phone => new DesktopDevice(
+            [.. phones.OrderByDescending(phone => phone.Address == current).ThenByDescending(phone => phone.Last ?? DateTimeOffset.MinValue).Select(phone => new DesktopDevice(
                 phone.Address, phone.Name, phone.Way, phone.Last is { } last ? Ago(last) : null, phone.Address == current))],
             new DesktopSecurity(files.PinLevel, files.PinSet, safety.StagedPin is not null, safety.Held),
             new DesktopPairing(
@@ -476,7 +476,8 @@ internal sealed partial class TrayContext
     private DesktopTransfer[] Transfers()
     {
         var view = feed.View;
-        if (view.Phase == TransferPhase.Idle)
+        // A done one is in the history; one with something left to say or to send again stays.
+        if (view.Phase == TransferPhase.Idle || (view.Phase == TransferPhase.Finished && view.Failed.Count == 0 && queue.FailedItems is not { Count: > 0 }))
         {
             return [];
         }

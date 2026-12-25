@@ -22,6 +22,7 @@
     <string name="screen_dont_show">Gösterme</string>
     <string name="display_screen_tab">Ekran</string>
     <string name="display_camera_tab">Kamera</string>
+    <string name="camera_remote_stopped">Dizüstünde durduruldu. Yeniden görmek için bu telefonu tekrar bağlayın.</string>
     <string name="camera_remote_off">Dizüstünde durduruldu. Dizüstündeki Edgepad’de Kamera bölümünden açın, sonra bu telefonu yeniden bağlayın.</string>
     <string name="camera_remote_busy">Dizüstünün kamerası kullanımda</string>
     <string name="camera_remote_none">Dizüstünde kamera yok</string>
