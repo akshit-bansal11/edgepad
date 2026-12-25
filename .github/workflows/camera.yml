@@ -28,17 +28,6 @@ jobs:
           persist-credentials: false
       - name: Toolchain (rust-toolchain.toml)
         run: rustup show
-      - name: Lock and format (first run only)
-        run: |
-          cargo generate-lockfile
-          cargo fmt --all
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: camera-bootstrap
-          path: |
-            camera/Cargo.lock
-            camera/**/*.rs
-            !camera/target/**
       - name: Format
         run: cargo fmt --all --check
       - name: Lint

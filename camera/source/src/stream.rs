@@ -2,16 +2,18 @@
 //! a real camera does not hand out frames as quickly as they are asked for, and encoders rely on that.
 
 use std::ffi::c_void;
+use std::sync::Arc;
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{self, Sender};
-use std::sync::Arc;
 use std::thread::{self, JoinHandle};
 use std::time::{Duration, Instant};
 
 use edgepad_camera_common::{FPS, FRAME_100NS, SIZES};
 use windows::Win32::Foundation::*;
-use windows::Win32::Media::KernelStreaming::{IKsControl, IKsControl_Impl, KSIDENTIFIER, PINNAME_VIDEO_CAPTURE};
+use windows::Win32::Media::KernelStreaming::{
+    IKsControl, IKsControl_Impl, KSIDENTIFIER, PINNAME_VIDEO_CAPTURE,
+};
 use windows::Win32::Media::MediaFoundation::*;
 use windows::Win32::System::Com::StructuredStorage::PROPVARIANT;
 use windows::core::{GUID, IUnknown, Interface, Ref, Result, implement};
@@ -59,6 +61,11 @@ struct State {
     shut: bool,
 }
 
+// SAFETY: Media Foundation objects are free-threaded; the state is only reached through a Mutex.
+unsafe impl Send for State {}
+unsafe impl Send for Stream {}
+unsafe impl Sync for Stream {}
+
 #[implement(IMFMediaStream2, IKsControl)]
 pub struct Stream {
     descriptor: IMFStreamDescriptor,
@@ -68,12 +75,20 @@ pub struct Stream {
 
 fn formats() -> impl Iterator<Item = Format> {
     [Pixels::Nv12, Pixels::Bgra].into_iter().flat_map(|pixels| {
-        SIZES.into_iter().map(move |(width, height)| Format { pixels, width, height })
+        SIZES.into_iter().map(move |(width, height)| Format {
+            pixels,
+            width,
+            height,
+        })
     })
 }
 
 fn media_type(format: Format) -> Result<IMFMediaType> {
-    let Format { pixels, width, height } = format;
+    let Format {
+        pixels,
+        width,
+        height,
+    } = format;
     let (subtype, stride, size) = match pixels {
         Pixels::Nv12 => (MFVideoFormat_NV12, width, width * height * 3 / 2),
         Pixels::Bgra => (MFVideoFormat_RGB32, width * 4, width * height * 4),
@@ -104,7 +119,12 @@ fn media_type(format: Format) -> Result<IMFMediaType> {
 /// The format a media type asks for, only if it is one this camera offered.
 fn format_of(kind: &IMFMediaType) -> Result<Format> {
     // SAFETY: a live media type.
-    let (subtype, size) = unsafe { (kind.GetGUID(&MF_MT_SUBTYPE)?, kind.GetUINT64(&MF_MT_FRAME_SIZE)?) };
+    let (subtype, size) = unsafe {
+        (
+            kind.GetGUID(&MF_MT_SUBTYPE)?,
+            kind.GetUINT64(&MF_MT_FRAME_SIZE)?,
+        )
+    };
     let pixels = if subtype == MFVideoFormat_NV12 {
         Pixels::Nv12
     } else if subtype == MFVideoFormat_RGB32 {
@@ -126,7 +146,9 @@ impl Stream {
         unsafe {
             let descriptor = MFCreateStreamDescriptor(id, &types)?;
             let first = types[0].as_ref().ok_or_else(|| error(E_UNEXPECTED))?;
-            descriptor.GetMediaTypeHandler()?.SetCurrentMediaType(first)?;
+            descriptor
+                .GetMediaTypeHandler()?
+                .SetCurrentMediaType(first)?;
 
             let mut attributes = None;
             MFCreateAttributes(&mut attributes, 4)?;
@@ -134,7 +156,10 @@ impl Stream {
             attributes.SetGUID(&MF_DEVICESTREAM_STREAM_CATEGORY, &PINNAME_VIDEO_CAPTURE)?;
             attributes.SetUINT32(&MF_DEVICESTREAM_STREAM_ID, id)?;
             attributes.SetUINT32(&MF_DEVICESTREAM_FRAMESERVER_SHARED, 1)?;
-            attributes.SetUINT32(&MF_DEVICESTREAM_ATTRIBUTE_FRAMESOURCE_TYPES, MFFrameSourceTypes_Color.0 as u32)?;
+            attributes.SetUINT32(
+                &MF_DEVICESTREAM_ATTRIBUTE_FRAMESOURCE_TYPES,
+                MFFrameSourceTypes_Color.0 as u32,
+            )?;
 
             Ok(Self {
                 descriptor,
@@ -192,13 +217,21 @@ impl Stream {
             let _ = allocator.UninitializeSampleAllocator();
             allocator.InitializeSampleAllocator(POOL, &kind)?;
         }
-        state.worker = Some(spawn(state.queue.clone(), allocator, state.format, state.feed.clone())?);
+        state.worker = Some(spawn(
+            state.queue.clone(),
+            allocator,
+            state.format,
+            state.feed.clone(),
+        )?);
         state.state = MF_STREAM_STATE_RUNNING;
         // SAFETY: a live queue.
         unsafe {
-            state
-                .queue
-                .QueueEventParamVar(MEStreamStarted.0 as u32, &GUID::zeroed(), S_OK, &PROPVARIANT::default())
+            state.queue.QueueEventParamVar(
+                MEStreamStarted.0 as u32,
+                &GUID::zeroed(),
+                S_OK,
+                &PROPVARIANT::default(),
+            )
         }
     }
 
@@ -211,9 +244,12 @@ impl Stream {
         state.state = MF_STREAM_STATE_STOPPED;
         // SAFETY: a live queue.
         unsafe {
-            state
-                .queue
-                .QueueEventParamVar(MEStreamStopped.0 as u32, &GUID::zeroed(), S_OK, &PROPVARIANT::default())
+            state.queue.QueueEventParamVar(
+                MEStreamStopped.0 as u32,
+                &GUID::zeroed(),
+                S_OK,
+                &PROPVARIANT::default(),
+            )
         }
     }
 
@@ -279,7 +315,10 @@ fn spawn(
                     let sample = loop {
                         match unsafe { allocator.AllocateSample() } {
                             Ok(sample) => break sample,
-                            Err(e) if e.code() == MF_E_SAMPLEALLOCATOR_EMPTY && !stopped.load(Ordering::Relaxed) => {
+                            Err(e)
+                                if e.code() == MF_E_SAMPLEALLOCATOR_EMPTY
+                                    && !stopped.load(Ordering::Relaxed) =>
+                            {
                                 thread::sleep(Duration::from_millis(5));
                             }
                             Err(e) => return Err(e),
@@ -294,7 +333,12 @@ fn spawn(
                         if let Some(token) = &token {
                             sample.SetUnknown(&MFSampleExtension_Token, token)?;
                         }
-                        queue.QueueEventParamUnk(MEMediaSample.0 as u32, &GUID::zeroed(), S_OK, &sample)?;
+                        queue.QueueEventParamUnk(
+                            MEMediaSample.0 as u32,
+                            &GUID::zeroed(),
+                            S_OK,
+                            &sample,
+                        )?;
                     }
                 }
                 Ok(())
@@ -303,16 +347,17 @@ fn spawn(
                 // The reader of the camera is told, instead of waiting for frames that never come.
                 // SAFETY: a live or shut down queue; either is fine to call.
                 unsafe {
-                    queue.QueueEventParamVar(MEError.0 as u32, &GUID::zeroed(), e.code(), &PROPVARIANT::default())
+                    queue.QueueEventParamVar(
+                        MEError.0 as u32,
+                        &GUID::zeroed(),
+                        e.code(),
+                        &PROPVARIANT::default(),
+                    )
                 }
             });
         })
         .map_err(|_| error(E_OUTOFMEMORY))?;
-    Ok(Worker {
-        jobs,
-        stop,
-        thread,
-    })
+    Ok(Worker { jobs, stop, thread })
 }
 
 impl IMFMediaEventGenerator_Impl for Stream_Impl {
@@ -325,7 +370,11 @@ impl IMFMediaEventGenerator_Impl for Stream_Impl {
 
     fn BeginGetEvent(&self, callback: Ref<IMFAsyncCallback>, punk: Ref<IUnknown>) -> Result<()> {
         // SAFETY: as above; a shut down queue answers MF_E_SHUTDOWN itself.
-        guard(|| unsafe { lock(&self.state).queue.BeginGetEvent(callback.as_ref(), punk.as_ref()) })
+        guard(|| unsafe {
+            lock(&self.state)
+                .queue
+                .BeginGetEvent(callback.as_ref(), punk.as_ref())
+        })
     }
 
     fn EndGetEvent(&self, result: Ref<IMFAsyncResult>) -> Result<IMFMediaEvent> {
@@ -333,15 +382,30 @@ impl IMFMediaEventGenerator_Impl for Stream_Impl {
         guard(|| unsafe { lock(&self.state).queue.EndGetEvent(result.as_ref()) })
     }
 
-    fn QueueEvent(&self, kind: u32, extended: *const GUID, status: windows::core::HRESULT, value: *const PROPVARIANT) -> Result<()> {
+    fn QueueEvent(
+        &self,
+        kind: u32,
+        extended: *const GUID,
+        status: windows::core::HRESULT,
+        value: *const PROPVARIANT,
+    ) -> Result<()> {
         // SAFETY: as above.
-        guard(|| unsafe { lock(&self.state).queue.QueueEventParamVar(kind, extended, status, value) })
+        guard(|| unsafe {
+            lock(&self.state)
+                .queue
+                .QueueEventParamVar(kind, extended, status, value)
+        })
     }
 }
 
 impl IMFMediaStream_Impl for Stream_Impl {
     fn GetMediaSource(&self) -> Result<IMFMediaSource> {
-        guard(|| lock(&self.state).source.clone().ok_or_else(|| error(MF_E_SHUTDOWN)))
+        guard(|| {
+            lock(&self.state)
+                .source
+                .clone()
+                .ok_or_else(|| error(MF_E_SHUTDOWN))
+        })
     }
 
     fn GetStreamDescriptor(&self) -> Result<IMFStreamDescriptor> {
@@ -354,7 +418,10 @@ impl IMFMediaStream_Impl for Stream_Impl {
             if state.shut {
                 return Err(error(MF_E_SHUTDOWN));
             }
-            let worker = state.worker.as_ref().ok_or_else(|| error(MF_E_INVALIDREQUEST))?;
+            let worker = state
+                .worker
+                .as_ref()
+                .ok_or_else(|| error(MF_E_INVALIDREQUEST))?;
             worker
                 .jobs
                 .send(Free(Job(token.cloned())))
@@ -389,15 +456,36 @@ impl IMFMediaStream2_Impl for Stream_Impl {
 }
 
 impl IKsControl_Impl for Stream_Impl {
-    fn KsProperty(&self, _: *const KSIDENTIFIER, _: u32, _: *mut c_void, _: u32, _: *mut u32) -> Result<()> {
+    fn KsProperty(
+        &self,
+        _: *const KSIDENTIFIER,
+        _: u32,
+        _: *mut c_void,
+        _: u32,
+        _: *mut u32,
+    ) -> Result<()> {
         no_property()
     }
 
-    fn KsMethod(&self, _: *const KSIDENTIFIER, _: u32, _: *mut c_void, _: u32, _: *mut u32) -> Result<()> {
+    fn KsMethod(
+        &self,
+        _: *const KSIDENTIFIER,
+        _: u32,
+        _: *mut c_void,
+        _: u32,
+        _: *mut u32,
+    ) -> Result<()> {
         no_property()
     }
 
-    fn KsEvent(&self, _: *const KSIDENTIFIER, _: u32, _: *mut c_void, _: u32, _: *mut u32) -> Result<()> {
+    fn KsEvent(
+        &self,
+        _: *const KSIDENTIFIER,
+        _: u32,
+        _: *mut c_void,
+        _: u32,
+        _: *mut u32,
+    ) -> Result<()> {
         no_property()
     }
 }
@@ -426,7 +514,14 @@ mod tests {
     fn offers_nv12_first_at_both_sizes_and_rgb32() {
         let all: Vec<_> = formats().collect();
         assert_eq!(all.len(), 4);
-        assert!(all[0] == Format { pixels: Pixels::Nv12, width: 1280, height: 720 });
+        assert!(
+            all[0]
+                == Format {
+                    pixels: Pixels::Nv12,
+                    width: 1280,
+                    height: 720
+                }
+        );
         for format in all {
             assert!(format_of(&media_type(format).unwrap()).unwrap() == format);
         }

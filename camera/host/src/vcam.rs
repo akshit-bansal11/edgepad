@@ -39,7 +39,8 @@ pub fn is_supported() -> bool {
         let Some(address) = GetProcAddress(library, s!("MFIsVirtualCameraTypeSupported")) else {
             return false;
         };
-        let supported: Supported = std::mem::transmute::<unsafe extern "system" fn() -> isize, Supported>(address);
+        let supported: Supported =
+            std::mem::transmute::<unsafe extern "system" fn() -> isize, Supported>(address);
         let mut yes = BOOL::default();
         GetProcAddress(library, s!("MFCreateVirtualCamera")).is_some()
             && supported(MFVirtualCameraType_SoftwareCameraSource, &mut yes).is_ok()
@@ -72,7 +73,8 @@ impl VirtualCamera {
         let camera = unsafe {
             let address = GetProcAddress(library, s!("MFCreateVirtualCamera"))
                 .ok_or_else(|| Error::from_hresult(E_NOTIMPL))?;
-            let create: Create = std::mem::transmute::<unsafe extern "system" fn() -> isize, Create>(address);
+            let create: Create =
+                std::mem::transmute::<unsafe extern "system" fn() -> isize, Create>(address);
             let mut raw = std::ptr::null_mut();
             create(
                 MFVirtualCameraType_SoftwareCameraSource,

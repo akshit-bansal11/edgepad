@@ -83,7 +83,10 @@ mod tests {
         assert_eq!(parse_header(&[0; HEADER_LEN]), None);
         assert_eq!(parse_header(&[0xff; HEADER_LEN]), None);
         assert_eq!(parse_header(&header(640, 480)), None);
-        assert_eq!(parse_header(&header(u32::from(u16::MAX), u32::from(u16::MAX))), None);
+        assert_eq!(
+            parse_header(&header(u32::from(u16::MAX), u32::from(u16::MAX))),
+            None
+        );
         for byte in 0..HEADER_LEN {
             let mut bad = header(1280, 720);
             bad[byte] ^= 1;
@@ -113,6 +116,9 @@ mod tests {
         let mut key = [0; KEY_LEN];
         key[0] = 0xab;
         key[16..].fill(0xee);
-        assert_eq!(pipe_name(&key), r"\\.\pipe\edgepad-camera-ab000000000000000000000000000000");
+        assert_eq!(
+            pipe_name(&key),
+            r"\\.\pipe\edgepad-camera-ab000000000000000000000000000000"
+        );
     }
 }

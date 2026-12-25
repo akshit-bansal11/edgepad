@@ -59,7 +59,12 @@ pub fn overlapped(
     }
 }
 
-pub fn read_exact(handle: &Handle, buf: &mut [u8], timeout: Duration, stop: &AtomicBool) -> Result<()> {
+pub fn read_exact(
+    handle: &Handle,
+    buf: &mut [u8],
+    timeout: Duration,
+    stop: &AtomicBool,
+) -> Result<()> {
     let mut done = 0;
     while done < buf.len() {
         let rest = &mut buf[done..];
@@ -75,7 +80,12 @@ pub fn read_exact(handle: &Handle, buf: &mut [u8], timeout: Duration, stop: &Ato
     Ok(())
 }
 
-pub fn write_all(handle: &Handle, mut buf: &[u8], timeout: Duration, stop: &AtomicBool) -> Result<()> {
+pub fn write_all(
+    handle: &Handle,
+    mut buf: &[u8],
+    timeout: Duration,
+    stop: &AtomicBool,
+) -> Result<()> {
     while !buf.is_empty() {
         // SAFETY: see `overlapped`.
         let n = overlapped(handle, timeout, stop, |o| unsafe {

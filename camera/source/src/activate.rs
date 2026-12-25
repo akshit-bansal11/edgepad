@@ -19,6 +19,10 @@ struct Activator {
     source: Mutex<Option<Source>>,
 }
 
+// SAFETY: Media Foundation objects are free-threaded, and everything mutable is behind a Mutex.
+unsafe impl Send for Activator {}
+unsafe impl Sync for Activator {}
+
 pub fn new() -> Result<IMFActivate> {
     let mut attributes = None;
     // SAFETY: a fresh attribute store, filled with plain values.
@@ -44,8 +48,12 @@ fn feed(attributes: &IMFAttributes) -> Option<Feed> {
     let mut chars = 0;
     // SAFETY: the buffers are ours and their sizes are passed with them.
     unsafe {
-        attributes.GetBlob(&ATTR_KEY, &mut key, Some(&mut len)).ok()?;
-        attributes.GetAllocatedString(&ATTR_OWNER, &mut text, &mut chars).ok()?;
+        attributes
+            .GetBlob(&ATTR_KEY, &mut key, Some(&mut len))
+            .ok()?;
+        attributes
+            .GetAllocatedString(&ATTR_OWNER, &mut text, &mut chars)
+            .ok()?;
         let owner = text.to_string().ok();
         CoTaskMemFree(Some(text.0.cast()));
         let owner = owner?;

@@ -1,9 +1,9 @@
 //! Pictures: the NV12 one that arrives, the frame shown when none does, and writing either into a sample.
 
 use edgepad_camera_common::nv12_len;
+use windows::Win32::Foundation::E_UNEXPECTED;
 use windows::Win32::Media::MediaFoundation::*;
 use windows::core::{Interface, Result};
-use windows::Win32::Foundation::E_UNEXPECTED;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Pixels {
@@ -84,7 +84,9 @@ fn mark_at(x: f32, y: f32) -> Option<[u8; 3]> {
     let arc = if dx <= 0.0 && dy <= 0.0 {
         (dx.hypot(dy) - 288.0).abs()
     } else {
-        (x - 593.8).hypot(y - 881.8).min((x - 881.8).hypot(y - 593.8))
+        (x - 593.8)
+            .hypot(y - 881.8)
+            .min((x - 881.8).hypot(y - 593.8))
     };
     if arc <= HALF_STROKE {
         return Some(BLUE);
@@ -105,7 +107,10 @@ pub fn idle(width: u32, height: u32) -> Picture {
     // The strokes span 182..926 of the box, so their middle is at 554.
     let shift = 554.0 - 512.0;
     let at = |x: usize, y: usize| {
-        let (mx, my) = ((x as f32 - left) * scale + shift, (y as f32 - top) * scale + shift);
+        let (mx, my) = (
+            (x as f32 - left) * scale + shift,
+            (y as f32 - top) * scale + shift,
+        );
         yuv(mark_at(mx, my).unwrap_or(BACKGROUND))
     };
     let mut data = vec![0; nv12_len(width, height)];
@@ -121,7 +126,11 @@ pub fn idle(width: u32, height: u32) -> Picture {
             out.copy_from_slice(&[u, v]);
         }
     }
-    Picture { width: w, height: h, data }
+    Picture {
+        width: w,
+        height: h,
+        data,
+    }
 }
 
 /// Writes `picture`, scaled to the format, into memory of `pitch` bytes a row. `pitch` is negative
@@ -132,7 +141,9 @@ pub fn idle(width: u32, height: u32) -> Picture {
 unsafe fn paint(picture: &Picture, format: Format, top: *mut u8, pitch: isize) {
     let (w, h) = (format.width as usize, format.height as usize);
     // SAFETY: the caller's promise; `y` stays below the format's row count.
-    let row = |y: usize, len: usize| unsafe { std::slice::from_raw_parts_mut(top.offset(y as isize * pitch), len) };
+    let row = |y: usize, len: usize| unsafe {
+        std::slice::from_raw_parts_mut(top.offset(y as isize * pitch), len)
+    };
     // ponytail: nearest neighbour; both sizes are 16:9, so a filter is only about sharpness.
     let source_x = |x: usize| x * picture.width / w;
     for y in 0..h {
@@ -185,9 +196,17 @@ pub fn write(sample: &IMFSample, format: Format, picture: &Picture) -> Result<()
     unsafe {
         let buffer = sample.GetBufferByIndex(0)?;
         if let Ok(flat) = buffer.cast::<IMF2DBuffer2>() {
-            let (mut top, mut pitch, mut start, mut len) = (std::ptr::null_mut(), 0, std::ptr::null_mut(), 0);
-            flat.Lock2DSize(MF2DBuffer_LockFlags_Write, &mut top, &mut pitch, &mut start, &mut len)?;
-            let fits = pitch.unsigned_abs() as usize >= row && pitch.unsigned_abs() as usize * rows <= len as usize;
+            let (mut top, mut pitch, mut start, mut len) =
+                (std::ptr::null_mut(), 0, std::ptr::null_mut(), 0);
+            flat.Lock2DSize(
+                MF2DBuffer_LockFlags_Write,
+                &mut top,
+                &mut pitch,
+                &mut start,
+                &mut len,
+            )?;
+            let fits = pitch.unsigned_abs() as usize >= row
+                && pitch.unsigned_abs() as usize * rows <= len as usize;
             if fits {
                 paint(picture, format, top, pitch as isize);
             }
@@ -247,7 +266,10 @@ mod tests {
         let picture = idle(1280, 720);
         let background = yuv(BACKGROUND)[0];
         assert_eq!(picture.data[0], background);
-        let lit = picture.data[..1280 * 720].iter().filter(|&&y| y > background + 40).count();
+        let lit = picture.data[..1280 * 720]
+            .iter()
+            .filter(|&&y| y > background + 40)
+            .count();
         assert!(lit > 1000 && lit < 1280 * 720 / 20, "{lit} lit pixels");
     }
 
@@ -259,15 +281,33 @@ mod tests {
         data[w * h..].fill(128);
         let picture = Picture::new(1280, 720, data).unwrap();
 
-        let big = painted(&picture, Format { pixels: Pixels::Nv12, width: 1920, height: 1080 });
+        let big = painted(
+            &picture,
+            Format {
+                pixels: Pixels::Nv12,
+                width: 1920,
+                height: 1080,
+            },
+        );
         assert_eq!(big[0], 235);
         assert_eq!(big[1920 * 1079], 16);
         assert_eq!(big[1920 * 1080], 128);
 
-        let format = Format { pixels: Pixels::Bgra, width: 1280, height: 720 };
+        let format = Format {
+            pixels: Pixels::Bgra,
+            width: 1280,
+            height: 720,
+        };
         let mut flipped = vec![0; w * h * 4];
         // SAFETY: the top row is the last in memory and the pitch walks backwards through it.
-        unsafe { paint(&picture, format, flipped.as_mut_ptr().add(w * 4 * (h - 1)), -(w as isize * 4)) };
+        unsafe {
+            paint(
+                &picture,
+                format,
+                flipped.as_mut_ptr().add(w * 4 * (h - 1)),
+                -(w as isize * 4),
+            )
+        };
         assert_eq!(flipped[..4], [0, 0, 0, 255]);
         assert_eq!(flipped[w * 4 * (h - 1)..][..4], [255, 255, 255, 255]);
     }

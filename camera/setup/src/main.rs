@@ -11,7 +11,9 @@ use windows::Win32::Security::Cryptography::{BCRYPT_SHA256_ALG_HANDLE, BCryptHas
 use windows::Win32::Storage::FileSystem::{MOVEFILE_DELAY_UNTIL_REBOOT, MoveFileExW};
 use windows::Win32::System::Com::CoTaskMemFree;
 use windows::Win32::System::Registry::*;
-use windows::Win32::UI::Shell::{FOLDERID_ProgramFiles, IsUserAnAdmin, KF_FLAG_DEFAULT, SHGetKnownFolderPath};
+use windows::Win32::UI::Shell::{
+    FOLDERID_ProgramFiles, IsUserAnAdmin, KF_FLAG_DEFAULT, SHGetKnownFolderPath,
+};
 use windows::core::{HSTRING, PCWSTR};
 
 const DLL: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/camera.dll"));
@@ -73,7 +75,11 @@ fn retire(file: &Path) -> Outcome {
 }
 
 fn write_value(key: &str, name: Option<&str>, value: &str) -> Outcome {
-    let data: Vec<u8> = value.encode_utf16().chain([0]).flat_map(u16::to_le_bytes).collect();
+    let data: Vec<u8> = value
+        .encode_utf16()
+        .chain([0])
+        .flat_map(u16::to_le_bytes)
+        .collect();
     let name = name.map(HSTRING::from);
     let name = name.as_ref().map_or(PCWSTR::null(), |n| PCWSTR(n.as_ptr()));
     let mut handle = HKEY::default();
@@ -166,7 +172,10 @@ mod tests {
         }
         assert!(class_key().ends_with('}'));
         assert_eq!(all[1].2, r"C:\x.dll");
-        assert_eq!((all[2].1, all[2].2.as_str()), (Some("ThreadingModel"), "Both"));
+        assert_eq!(
+            (all[2].1, all[2].2.as_str()),
+            (Some("ThreadingModel"), "Both")
+        );
     }
 
     #[test]

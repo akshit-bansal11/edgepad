@@ -8,7 +8,8 @@ use std::time::Duration;
 
 use edgepad_camera_common::pipe::{Handle, overlapped, read_exact, write_all};
 use edgepad_camera_common::{
-    ATTR_KEY, ATTR_OWNER, HEADER_LEN, HELLO_LEN, KEY_LEN, SIZES, header, hello_matches, nv12_len, pipe_name,
+    ATTR_KEY, ATTR_OWNER, HEADER_LEN, HELLO_LEN, KEY_LEN, SIZES, header, hello_matches, nv12_len,
+    pipe_name,
 };
 use windows::Win32::Foundation::*;
 use windows::Win32::Media::MediaFoundation::IMFAttributes;
@@ -64,7 +65,12 @@ impl Feed {
         let mut descriptor = PSECURITY_DESCRIPTOR::default();
         // SAFETY: the descriptor is freed once the pipes exist, which copy it.
         unsafe {
-            ConvertStringSecurityDescriptorToSecurityDescriptorW(&sddl, SDDL_REVISION_1, &mut descriptor, None)?;
+            ConvertStringSecurityDescriptorToSecurityDescriptorW(
+                &sddl,
+                SDDL_REVISION_1,
+                &mut descriptor,
+                None,
+            )?;
         }
         let pipes = create_pipes(&HSTRING::from(pipe_name(&key)), descriptor);
         // SAFETY: allocated by the conversion above.

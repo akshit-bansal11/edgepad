@@ -5,7 +5,9 @@ use std::time::{Duration, Instant};
 use edgepad_camera_host::{VirtualCamera, is_supported, test_picture};
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let seconds = std::env::args().nth(1).map_or(Ok(60), |s| s.parse::<u64>())?;
+    let seconds = std::env::args()
+        .nth(1)
+        .map_or(Ok(60), |s| s.parse::<u64>())?;
     if !is_supported() {
         return Err("this Windows has no virtual cameras (Windows 11 is needed)".into());
     }

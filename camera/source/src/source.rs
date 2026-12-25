@@ -5,6 +5,7 @@ use std::sync::Mutex;
 
 use windows::Win32::Foundation::*;
 use windows::Win32::Media::KernelStreaming::{IKsControl, IKsControl_Impl, KSIDENTIFIER};
+use windows::Win32::Media::KernelStreaming::KSCAMERAPROFILE_Legacy;
 use windows::Win32::Media::MediaFoundation::*;
 use windows::Win32::System::Com::StructuredStorage::PROPVARIANT;
 use windows::core::{BOOL, ComObject, GUID, IUnknown, Interface, Ref, Result, implement, w};
@@ -20,6 +21,9 @@ struct State {
     attributes: IMFAttributes,
     stream: ComObject<Stream>,
 }
+
+// SAFETY: Media Foundation objects are free-threaded; the state is only reached through a Mutex.
+unsafe impl Send for State {}
 
 #[implement(IMFMediaSourceEx, IMFGetService, IKsControl, IMFSampleAllocatorControl)]
 pub struct MediaSource {
@@ -96,7 +100,13 @@ impl IMFMediaEventGenerator_Impl for MediaSource_Impl {
         self.with(|s| unsafe { s.queue.EndGetEvent(result.as_ref()) })
     }
 
-    fn QueueEvent(&self, kind: u32, extended: *const GUID, status: windows::core::HRESULT, value: *const PROPVARIANT) -> Result<()> {
+    fn QueueEvent(
+        &self,
+        kind: u32,
+        extended: *const GUID,
+        status: windows::core::HRESULT,
+        value: *const PROPVARIANT,
+    ) -> Result<()> {
         // SAFETY: as above.
         self.with(|s| unsafe { s.queue.QueueEventParamVar(kind, extended, status, value) })
     }
@@ -112,7 +122,12 @@ impl IMFMediaSource_Impl for MediaSource_Impl {
         self.with(|s| unsafe { s.descriptor.Clone() })
     }
 
-    fn Start(&self, wanted: Ref<IMFPresentationDescriptor>, format: *const GUID, position: *const PROPVARIANT) -> Result<()> {
+    fn Start(
+        &self,
+        wanted: Ref<IMFPresentationDescriptor>,
+        format: *const GUID,
+        position: *const PROPVARIANT,
+    ) -> Result<()> {
         self.with(|s| {
             let wanted = wanted.ok()?;
             if position.is_null() {
@@ -133,7 +148,11 @@ impl IMFMediaSource_Impl for MediaSource_Impl {
 
                 if selected.as_bool() {
                     s.descriptor.SelectStream(0)?;
-                    let event = if s.stream.running() { MEUpdatedStream } else { MENewStream };
+                    let event = if s.stream.running() {
+                        MEUpdatedStream
+                    } else {
+                        MENewStream
+                    };
                     let stream: IUnknown = s.stream.to_interface();
                     s.queue
                         .QueueEventParamUnk(event.0 as u32, &GUID::zeroed(), S_OK, &stream)?;
@@ -169,7 +188,9 @@ impl IMFMediaSource_Impl for MediaSource_Impl {
 
     fn Shutdown(&self) -> Result<()> {
         guard(|| {
-            let state = lock(&self.state).take().ok_or_else(|| error(MF_E_SHUTDOWN))?;
+            let state = lock(&self.state)
+                .take()
+                .ok_or_else(|| error(MF_E_SHUTDOWN))?;
             state.stream.shutdown();
             // SAFETY: a live queue.
             unsafe { state.queue.Shutdown() }
@@ -200,7 +221,12 @@ impl IMFMediaSourceEx_Impl for MediaSource_Impl {
 }
 
 impl IMFGetService_Impl for MediaSource_Impl {
-    fn GetService(&self, _service: *const GUID, _iid: *const GUID, out: *mut *mut c_void) -> Result<()> {
+    fn GetService(
+        &self,
+        _service: *const GUID,
+        _iid: *const GUID,
+        out: *mut *mut c_void,
+    ) -> Result<()> {
         if !out.is_null() {
             // SAFETY: the caller's out pointer.
             unsafe { *out = std::ptr::null_mut() };
@@ -220,7 +246,12 @@ impl IMFSampleAllocatorControl_Impl for MediaSource_Impl {
         })
     }
 
-    fn GetAllocatorUsage(&self, id: u32, input: *mut u32, usage: *mut MFSampleAllocatorUsage) -> Result<()> {
+    fn GetAllocatorUsage(
+        &self,
+        id: u32,
+        input: *mut u32,
+        usage: *mut MFSampleAllocatorUsage,
+    ) -> Result<()> {
         self.with(|_| {
             if id != STREAM_ID {
                 return Err(error(MF_E_INVALIDSTREAMNUMBER));
@@ -244,15 +275,36 @@ pub fn no_property() -> Result<()> {
 }
 
 impl IKsControl_Impl for MediaSource_Impl {
-    fn KsProperty(&self, _: *const KSIDENTIFIER, _: u32, _: *mut c_void, _: u32, _: *mut u32) -> Result<()> {
+    fn KsProperty(
+        &self,
+        _: *const KSIDENTIFIER,
+        _: u32,
+        _: *mut c_void,
+        _: u32,
+        _: *mut u32,
+    ) -> Result<()> {
         no_property()
     }
 
-    fn KsMethod(&self, _: *const KSIDENTIFIER, _: u32, _: *mut c_void, _: u32, _: *mut u32) -> Result<()> {
+    fn KsMethod(
+        &self,
+        _: *const KSIDENTIFIER,
+        _: u32,
+        _: *mut c_void,
+        _: u32,
+        _: *mut u32,
+    ) -> Result<()> {
         no_property()
     }
 
-    fn KsEvent(&self, _: *const KSIDENTIFIER, _: u32, _: *mut c_void, _: u32, _: *mut u32) -> Result<()> {
+    fn KsEvent(
+        &self,
+        _: *const KSIDENTIFIER,
+        _: u32,
+        _: *mut c_void,
+        _: u32,
+        _: *mut u32,
+    ) -> Result<()> {
         no_property()
     }
 }

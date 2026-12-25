@@ -35,7 +35,12 @@ fn error(code: HRESULT) -> Error {
 struct Factory;
 
 impl IClassFactory_Impl for Factory_Impl {
-    fn CreateInstance(&self, outer: Ref<IUnknown>, iid: *const GUID, out: *mut *mut c_void) -> Result<()> {
+    fn CreateInstance(
+        &self,
+        outer: Ref<IUnknown>,
+        iid: *const GUID,
+        out: *mut *mut c_void,
+    ) -> Result<()> {
         guard(|| {
             if out.is_null() || iid.is_null() {
                 return Err(error(E_POINTER));
