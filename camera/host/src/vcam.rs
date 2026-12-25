@@ -54,6 +54,10 @@ pub struct VirtualCamera {
     feed: Feed,
 }
 
+// SAFETY: Media Foundation objects are free-threaded, so frames may be pushed from any thread.
+unsafe impl Send for VirtualCamera {}
+unsafe impl Sync for VirtualCamera {}
+
 impl VirtualCamera {
     /// Needs the source to be installed (`edgepad-camera-setup install`). Windows adds
     /// "Windows Virtual Camera" to `name`.
