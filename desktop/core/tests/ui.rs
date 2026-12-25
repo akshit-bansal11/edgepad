@@ -4,6 +4,8 @@ use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 
+use edgepad_core::WebcamState;
+
 fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("..")
 }
@@ -57,7 +59,7 @@ fn every_key_used_exists_and_none_is_left_over() {
     assert!(unused.is_empty(), "never used: {unused:?}");
 }
 
-const COMMANDS: [&str; 10] = [
+const COMMANDS: [&str; 11] = [
     "connect",
     "dispatch",
     "remember_page",
@@ -68,7 +70,31 @@ const COMMANDS: [&str; 10] = [
     "record_write",
     "record_end",
     "show_capture",
+    "webcam_setup",
 ];
+
+/// Every state the webcam can be in has its sentence on the Camera page.
+#[test]
+fn every_webcam_state_has_its_text() {
+    let en: BTreeMap<String, String> = serde_json::from_str(&read("ui/strings/en.json")).unwrap();
+    let page = read("ui/pages/camera.js");
+    for state in [
+        WebcamState::Unsupported,
+        WebcamState::NotInstalled,
+        WebcamState::OtherVersion,
+        WebcamState::SettingUp,
+        WebcamState::Refused,
+        WebcamState::Failed,
+        WebcamState::Restart,
+        WebcamState::Ready,
+        WebcamState::InUse,
+    ] {
+        let name = serde_json::to_value(state).unwrap();
+        let key = format!("webcam.{}", name.as_str().unwrap());
+        assert!(en.contains_key(&key), "{key} is not in en.json");
+        assert!(page.contains(&format!("'{key}'")), "{key} is not on the page");
+    }
+}
 
 #[test]
 fn the_page_may_call_these_commands_and_nothing_else() {
