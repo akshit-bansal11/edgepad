@@ -69,8 +69,11 @@ pub trait System: Send + 'static {
     type Camera: Camera;
     fn installed(&self) -> Installed;
     /// `watched` is told when the first program starts to watch and when the last one stops.
-    fn start(&self, full_hd: bool, watched: Box<dyn Fn(bool) + Send + Sync>)
-        -> Option<Self::Camera>;
+    fn start(
+        &self,
+        full_hd: bool,
+        watched: Box<dyn Fn(bool) + Send + Sync>,
+    ) -> Option<Self::Camera>;
     /// The work of one setup, to be run on a thread of its own: it waits for a person.
     fn setup(&self, remove: bool) -> Box<dyn FnOnce() -> Setup + Send>;
 }
@@ -148,7 +151,11 @@ impl WebcamHandle {
 
     /// One unit of the camera's stream as it came: stream, flags, time, then H.264. Never blocks.
     pub fn unit(&self, payload: &[u8]) {
-        if self.queue.try_send(Message::Unit(payload.to_vec())).is_err() {
+        if self
+            .queue
+            .try_send(Message::Unit(payload.to_vec()))
+            .is_err()
+        {
             self.dropped.store(true, Ordering::Relaxed);
         }
     }

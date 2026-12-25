@@ -51,7 +51,11 @@ impl System for RealSystem {
 
     fn setup(&self, remove: bool) -> Box<dyn FnOnce() -> Setup + Send> {
         let (setup, sha256) = (self.setup.clone(), self.sha256);
-        let order = if remove { Order::Remove } else { Order::Install };
+        let order = if remove {
+            Order::Remove
+        } else {
+            Order::Install
+        };
         Box::new(move || {
             let Some(sha256) = sha256 else {
                 return Setup::Failed;

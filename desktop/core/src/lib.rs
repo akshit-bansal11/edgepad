@@ -21,6 +21,8 @@ pub use state::*;
 pub use strings::{set_strings, text};
 pub use tray::{action, mark_icon, menu, tooltip, Action, Dots, Item};
 pub use video::{Gate, Stage, Verdict, VideoState, VideoUnit};
-pub use webcam::{Camera, Installed, Said, Setup, System, WebcamHandle, WebcamState, CAMERA_STREAM};
+pub use webcam::{
+    Camera, Installed, Said, Setup, System, WebcamHandle, WebcamState, CAMERA_STREAM,
+};
 #[cfg(windows)]
 pub use webcam_windows::{sha256_of, RealSystem};

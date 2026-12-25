@@ -92,7 +92,10 @@ fn every_webcam_state_has_its_text() {
         let name = serde_json::to_value(state).unwrap();
         let key = format!("webcam.{}", name.as_str().unwrap());
         assert!(en.contains_key(&key), "{key} is not in en.json");
-        assert!(page.contains(&format!("'{key}'")), "{key} is not on the page");
+        assert!(
+            page.contains(&format!("'{key}'")),
+            "{key} is not on the page"
+        );
     }
 }
 

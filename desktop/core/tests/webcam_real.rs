@@ -2,6 +2,8 @@
 //! webcam. CI runs it on Windows with the camera installed.
 #![cfg(windows)]
 
+// The camera's own, formatted the way its workspace wants it.
+#[rustfmt::skip]
 #[path = "../../../camera/host/tests/support/encoder.rs"]
 mod encoder;
 
