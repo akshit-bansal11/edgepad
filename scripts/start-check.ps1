@@ -5,6 +5,10 @@ $ErrorActionPreference = 'Stop'
 
 $port = 9333
 $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = "--remote-debugging-port=$port"
+# An elevated process, as on the runner, is not given the variable. The same argument as a policy for this exe's name.
+$policy = 'HKLM:\SOFTWARE\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments'
+New-Item $policy -Force | Out-Null
+Set-ItemProperty $policy (Split-Path $Exe -Leaf) "--remote-debugging-port=$port"
 $data = Join-Path ([IO.Path]::GetTempPath()) "edgepad-start-check-$PID"
 $app = Start-Process -FilePath (Resolve-Path $Exe) -ArgumentList '--data', $data -PassThru
 
@@ -43,10 +47,15 @@ try {
             Write-Host "not yet: $($_.Exception.Message)"
         }
     }
-    if (-not $page) { throw 'no page answered on the debugging port' }
+    if (-not $page) {
+        Get-CimInstance Win32_Process -Filter "Name='msedgewebview2.exe'" |
+            Where-Object CommandLine -Like "*$data*" | ForEach-Object { Write-Host $_.CommandLine }
+        throw 'no page answered on the debugging port'
+    }
     if (-not $text) { throw "#main is empty at $($page.url)" }
     Write-Host "#main at $($page.url):`n$text"
 }
 finally {
     if (-not $app.HasExited) { Stop-Process -Id $app.Id -Force }
+    Remove-ItemProperty $policy (Split-Path $Exe -Leaf) -ErrorAction Ignore
 }
