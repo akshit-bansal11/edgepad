@@ -129,9 +129,6 @@
   <data name="Viewing_Hide" xml:space="preserve">
     <value>Ukryj</value>
   </data>
-  <data name="Viewing_StopName" xml:space="preserve">
-    <value>Zatrzymaj {0}</value>
-  </data>
   <data name="Viewing_Stop" xml:space="preserve">
     <value>Zatrzymaj</value>
   </data>
@@ -1106,5 +1103,14 @@ Zaufane telefony zapomniano, ale nie udało się zresetować PIN: nie można by�
   </data>
   <data name="App_Download" xml:space="preserve">
     <value>Pobierz</value>
+  </data>
+  <data name="Viewing_Camera" xml:space="preserve">
+    <value>{0} korzysta z kamery tego laptopa</value>
+  </data>
+  <data name="Camera_Allow" xml:space="preserve">
+    <value>Zezwalaj telefonom na korzystanie z kamery tego laptopa</value>
+  </data>
+  <data name="Viewing_StopName" xml:space="preserve">
+    <value>Zatrzymaj {0}</value>
   </data>
 </root>

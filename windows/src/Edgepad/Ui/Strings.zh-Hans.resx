@@ -129,9 +129,6 @@
   <data name="Viewing_Hide" xml:space="preserve">
     <value>隐藏</value>
   </data>
-  <data name="Viewing_StopName" xml:space="preserve">
-    <value>停止 {0}</value>
-  </data>
   <data name="Viewing_Stop" xml:space="preserve">
     <value>停止</value>
   </data>
@@ -1106,5 +1103,14 @@ Wi-Fi 和 USB 配对未能忘记：它们的文件无法删除或清空。Edgepa
   </data>
   <data name="App_Download" xml:space="preserve">
     <value>下载</value>
+  </data>
+  <data name="Viewing_Camera" xml:space="preserve">
+    <value>{0} 正在使用此笔记本电脑的摄像头</value>
+  </data>
+  <data name="Camera_Allow" xml:space="preserve">
+    <value>允许手机使用此笔记本电脑的摄像头</value>
+  </data>
+  <data name="Viewing_StopName" xml:space="preserve">
+    <value>停止 {0}</value>
   </data>
 </root>

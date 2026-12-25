@@ -1,5 +1,6 @@
 using System.Buffers.Binary;
 using System.Drawing;
+using Edgepad.Capture;
 using Edgepad.Net;
 using Edgepad.Protocol;
 using Edgepad.Security;
@@ -93,7 +94,7 @@ public sealed class StreamingTests
     [InlineData(true, true, false, true, true)]
     [InlineData(true, true, false, false, false)]
     public void ABarThatIsNotReallyThereStopsTheFrames(bool created, bool visible, bool iconic, bool cloaked, bool onScreen) =>
-        Assert.False(new ViewNotice("phone", () => { }).Told(new BarState(created, visible, iconic, cloaked, onScreen).Shown));
+        Assert.False(ViewGate.MayLeave(stopped: false, replaced: false, locked: false, Primary, new BarState(created, visible, iconic, cloaked, onScreen)));
 
     [Fact]
     public void AnotherMonitorOrOtherBoundsIsAnotherScreen()
@@ -377,6 +378,27 @@ public sealed class StreamingTests
     }
 
     [Fact]
+    public void AStillIsAskedForBeforeAndAfterItIsTaken()
+    {
+        var taken = 0;
+        byte[] Grab()
+        {
+            taken++;
+            return [1];
+        }
+
+        Assert.Equal([1], StillGate.Take(() => true, Grab));
+        Assert.Empty(StillGate.Take(() => false, Grab)!);
+        Assert.Equal(1, taken);
+
+        var asks = 0;
+        Assert.Empty(StillGate.Take(() => asks++ == 0, Grab)!);
+        Assert.Equal(2, taken);
+        Assert.Empty(StillGate.Take(() => true, () => null));
+        Assert.Empty(StillGate.Take(() => true, () => throw new System.ComponentModel.Win32Exception()));
+    }
+
+    [Fact]
     public void AnAwayBarTooWideStartsAtTheScreensEdge() =>
         Assert.Equal(100, BarStack.Place(new System.Drawing.Rectangle(100, 0, 500, 400), [new System.Drawing.Size(900, 80)], 10)[0].X);
 
@@ -398,36 +420,18 @@ public sealed class StreamingTests
     [InlineData(0, 0, false, false, true, "Locked")]
     [InlineData(0, 1, false, false, true, "Asking")]
     [InlineData(0, 1, true, false, false, "Open")]
+    // A prompt set not to dim the desktop.
+    [InlineData(0, 1, true, false, true, "Asking")]
     public void TheScreenIsOpenOnlyWhenWindowsSaysSo(int? state, int? flags, bool defaultDesktop, bool saver, bool prompt, string expected) =>
         Assert.Equal(expected, DesktopLock.Judge(state, flags, defaultDesktop, saver, () => prompt).ToString());
 
+    // The mark is a window like the card: what is probed is whichever of the two is up, and nothing else counts.
     [Fact]
-    public void AHiddenCardIsSpokenForByTheTrayOrNothingIsSent()
+    public void ACardOrMarkLeftOnAnotherDesktopKeepsThePicturesBackUntilItFollows()
     {
-        var views = new HiddenViews();
-        var view = new ViewNotice("phone", () => { });
-        Assert.True(view.Told(cardShown: true));
-        Assert.False(view.Told(cardShown: false));
-
-        // No tray takes it: the card stays.
-        Assert.False(view.Hide(views));
-        Assert.False(view.Hidden);
-
-        views.Changed += () =>
-        {
-            foreach (var hidden in views.All)
-            {
-                hidden.TrayShows = true;
-            }
-        };
-        Assert.True(view.Hide(views));
-        Assert.True(view.Told(cardShown: false));
-        Assert.Equal([view], views.All);
-
-        view.TrayShows = false;
-        Assert.False(view.Told(cardShown: false));
-        views.Remove(view);
-        Assert.Empty(views.All);
+        var away = new BarState(Created: true, Visible: true, Iconic: false, Cloaked: true, OnShownScreen: true);
+        Assert.False(ViewGate.MayLeave(stopped: false, replaced: false, locked: false, Primary, away));
+        Assert.True(ViewGate.MayLeave(stopped: false, replaced: false, locked: false, Primary, away with { Cloaked = false }));
     }
 
     [Theory]

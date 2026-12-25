@@ -3,11 +3,21 @@ using System.Runtime.InteropServices;
 
 namespace Edgepad.Streaming;
 
+/// <summary>What a stream needs of an encoder; a test gives its own.</summary>
+internal interface IPictureEncoder : IDisposable
+{
+    byte[]? Encode(ReadOnlySpan<byte> nv12, long time100ns, bool keyframe);
+
+    byte[]? Collect();
+
+    void SetBitrate(int bitsPerSecond);
+}
+
 /// <summary>
 /// One H.264 encoder fed NV12 from system memory: baseline, no B-frames, low latency, constant bit rate, Annex B out
 /// with the parameter sets in front of every key frame. Used from one MTA thread only.
 /// </summary>
-internal sealed class H264Encoder : IDisposable
+internal sealed class H264Encoder : IPictureEncoder
 {
     private const int GopSeconds = 10;
     private const uint BaselineProfile = 66;

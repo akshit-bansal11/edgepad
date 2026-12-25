@@ -189,6 +189,9 @@ internal sealed partial class TrayContext
         }
     }
 
+    // Raised on the sending thread.
+    private void OnViews() => PostToUi(Publish);
+
     // A sign-out can still be cancelled when Windows asks, so only its happening ends the restarts for good.
     private void OnSessionEnding(object sender, SessionEndingEventArgs e) => app.SignOutAsked();
 

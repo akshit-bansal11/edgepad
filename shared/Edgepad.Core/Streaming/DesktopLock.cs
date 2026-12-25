@@ -21,7 +21,7 @@ internal static class DesktopLock
     /// <param name="sessionFlags">The session's lock flag; null when Windows did not answer.</param>
     /// <param name="defaultDesktop">The input desktop is the user's own.</param>
     /// <param name="secureSaver">A password screensaver runs; true when Windows did not answer.</param>
-    /// <param name="prompt">Asked only when the desktop is another: a permission prompt is up in this session.</param>
+    /// <param name="prompt">A permission prompt is up in this session, on its own desktop or, undimmed, on the user's.</param>
     public static LockState Judge(int? connectState, int? sessionFlags, bool defaultDesktop, bool secureSaver, Func<bool> prompt)
     {
         // A locked screen's first page is drawn on the user's own desktop, so the desktop alone proves nothing.
@@ -30,11 +30,11 @@ internal static class DesktopLock
             return LockState.Locked;
         }
 
-        if (defaultDesktop)
+        if (prompt())
         {
-            return LockState.Open;
+            return LockState.Asking;
         }
 
-        return prompt() ? LockState.Asking : LockState.Locked;
+        return defaultDesktop ? LockState.Open : LockState.Locked;
     }
 }

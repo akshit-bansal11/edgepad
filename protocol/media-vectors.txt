@@ -12,6 +12,9 @@ KEYFRAME = 05 00 00 00 00
 STATE 2 = 06 01 00 00 00 02
 SINK STATE 4 = 06 01 00 00 00 04
 SINK STATE 5 = 06 01 00 00 00 05
+# The laptop's camera only: 7 no camera, 8 refused by its privacy settings.
+STATE 7 = 06 01 00 00 00 07
+STATE 8 = 06 01 00 00 00 08
 ALIVE = 07 00 00 00 00
 
 # Longer than the limit, an unknown type, a fixed record of the wrong length, a frame with no video, and a record the

@@ -129,9 +129,6 @@
   <data name="Viewing_Hide" xml:space="preserve">
     <value>Gizle</value>
   </data>
-  <data name="Viewing_StopName" xml:space="preserve">
-    <value>{0} bağlantısını durdur</value>
-  </data>
   <data name="Viewing_Stop" xml:space="preserve">
     <value>Durdur</value>
   </data>
@@ -1096,5 +1093,14 @@ Güvenilen telefonlar unutuldu ama PIN sıfırlanamadı: bir ayar dosyası kald�
   </data>
   <data name="App_Download" xml:space="preserve">
     <value>İndir</value>
+  </data>
+  <data name="Viewing_Camera" xml:space="preserve">
+    <value>{0} bu dizüstü bilgisayarın kamerasını kullanıyor</value>
+  </data>
+  <data name="Camera_Allow" xml:space="preserve">
+    <value>Telefonların bu dizüstü bilgisayarın kamerasını kullanmasına izin ver</value>
+  </data>
+  <data name="Viewing_StopName" xml:space="preserve">
+    <value>{0} bağlantısını durdur</value>
   </data>
 </root>

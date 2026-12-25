@@ -3,6 +3,7 @@ using Edgepad.Controls;
 using Edgepad.Gamepad;
 using Edgepad.Injection;
 using Edgepad.Protocol;
+using Edgepad.Streaming;
 using Pen = Edgepad.Protocol.Pen; // System.Drawing.Pen is in scope too, through the WinForms implicit usings
 
 namespace Edgepad.Dispatch;
@@ -44,6 +45,9 @@ internal sealed class WindowsPlatform(
     public Func<bool>? Held { get; set; }
 
     public bool InputHeld => Held?.Invoke() == true;
+
+    /// <summary>Asked before each capture, which is a picture of the screen with or without a view.</summary>
+    public Func<bool> Locked { get; init; } = () => DesktopGate.Now() != LockState.Open;
 
     /// <summary>A view ended or was blocked: touch lands nowhere, and no button stays down.</summary>
     public void EndView()
@@ -176,6 +180,11 @@ internal sealed class WindowsPlatform(
             case ActionId.CaptureRegion:
             case ActionId.CaptureScreen:
             case ActionId.CaptureRecord:
+                if (Locked())
+                {
+                    return false;
+                }
+
                 // Region and Record leave a selection overlay open until a drag or Escape. PrtScn is left out: it
                 // opens the Snipping Tool overlay only where that setting is on, and a guess here would send an
                 // Escape into the person's app on every other machine.

@@ -218,6 +218,9 @@ internal sealed class Dispatcher(IPlatform platform, IMacroRunner macros)
     /// <summary>The blob in progress is a phone notification, so its chunks and end go to <see cref="notifications"/>.</summary>
     private bool notificationBlob;
 
+    // The pad has had a frame and has not been put to rest since.
+    private bool padUsed;
+
     /// <summary>The label of the notification blob in progress, held only until its end.</summary>
     private string notificationLabel = "";
 
@@ -265,7 +268,13 @@ internal sealed class Dispatcher(IPlatform platform, IMacroRunner macros)
         try
         {
             // Releases pass, so nothing stays held down.
-            handled = !(Presses(frame) && platform.InputHeld) && Carry(frame);
+            var held = Presses(frame) && platform.InputHeld;
+            if (held)
+            {
+                RestPad();
+            }
+
+            handled = !held && Carry(frame);
         }
         catch (Exception e) when (e is not (IOException or ObjectDisposedException or COMException or OperationCanceledException))
         {
@@ -285,9 +294,29 @@ internal sealed class Dispatcher(IPlatform platform, IMacroRunner macros)
         }
     }
 
-    private static bool Presses(Frame frame) =>
-        frame is Move or Scroll or Zoom or Pen or PointAt or PointerButton { Down: true } or Key { Down: true }
-        || frame is Text { Kind: (byte)TextKind.Type };
+    /// <summary>Whether the frame presses, points, types or starts something. Releases and calling something off do not.</summary>
+    private static bool Presses(Frame frame) => frame switch
+    {
+        Move or Scroll or Zoom or Pen or PointAt or PadState or PointerButton { Down: true } or Key { Down: true } => true,
+        RunAction a => !LetsGo((ActionId)a.Id),
+        Text t => t.Kind is (byte)TextKind.Type or (byte)TextKind.MacroRun or (byte)TextKind.SceneRun,
+        _ => false,
+    };
+
+    // ScreenPeek passes too: the capture asks about the lock itself and tells the phone.
+    private static bool LetsGo(ActionId id) => id is ActionId.Goodbye or ActionId.AppSwitchEnd or ActionId.AnnotateEnd
+        or ActionId.CaptureCancel or ActionId.PowerCancel or ActionId.PadDetach or ActionId.MacrosWatch or ActionId.MacrosUnwatch
+        or ActionId.AppsList or ActionId.AppsCancel or ActionId.OpenAppsList or ActionId.ScreenPeek;
+
+    // Once: a stick held as the screen locked must not stay over.
+    private void RestPad()
+    {
+        if (padUsed)
+        {
+            padUsed = false;
+            _ = platform.Pad(new PadState(0, 0, 0, 0, 0, 0, 0));
+        }
+    }
 
     private bool Carry(Frame frame) => frame switch
     {
@@ -337,7 +366,7 @@ internal sealed class Dispatcher(IPlatform platform, IMacroRunner macros)
         // A pad frame with no pad plugged in is dropped and counted like any other id this laptop
         // cannot act on. The phone is not meant to send one before its PAD_ATTACH was answered
         // "ready", and a laptop that quietly accepted them would look to it exactly like one playing.
-        PadState p => platform.Pad(p),
+        PadState p => padUsed = platform.Pad(p),
         // An absolute point on the laptop screen, which only the annotator reads; outside a session it is dropped.
         Pen p => platform.Pen(p),
         // A touch on the screen the phone is viewing; a laptop that shows none drops it.

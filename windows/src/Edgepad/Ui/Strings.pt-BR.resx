@@ -129,9 +129,6 @@
   <data name="Viewing_Hide" xml:space="preserve">
     <value>Ocultar</value>
   </data>
-  <data name="Viewing_StopName" xml:space="preserve">
-    <value>Parar {0}</value>
-  </data>
   <data name="Viewing_Stop" xml:space="preserve">
     <value>Parar</value>
   </data>
@@ -1106,5 +1103,14 @@ Os celulares confiáveis foram esquecidos, mas não foi possível redefinir o PI
   </data>
   <data name="App_Download" xml:space="preserve">
     <value>Baixar</value>
+  </data>
+  <data name="Viewing_Camera" xml:space="preserve">
+    <value>{0} está usando a câmera deste notebook</value>
+  </data>
+  <data name="Camera_Allow" xml:space="preserve">
+    <value>Permitir que celulares usem a câmera deste notebook</value>
+  </data>
+  <data name="Viewing_StopName" xml:space="preserve">
+    <value>Parar {0}</value>
   </data>
 </root>

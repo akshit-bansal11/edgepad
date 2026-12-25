@@ -129,9 +129,6 @@
   <data name="Viewing_Hide" xml:space="preserve">
     <value>Скрыть</value>
   </data>
-  <data name="Viewing_StopName" xml:space="preserve">
-    <value>Остановить {0}</value>
-  </data>
   <data name="Viewing_Stop" xml:space="preserve">
     <value>Остановить</value>
   </data>
@@ -1106,5 +1103,14 @@
   </data>
   <data name="App_Download" xml:space="preserve">
     <value>Скачать</value>
+  </data>
+  <data name="Viewing_Camera" xml:space="preserve">
+    <value>{0} использует камеру этого ноутбука</value>
+  </data>
+  <data name="Camera_Allow" xml:space="preserve">
+    <value>Разрешить телефонам использовать камеру этого ноутбука</value>
+  </data>
+  <data name="Viewing_StopName" xml:space="preserve">
+    <value>Остановить {0}</value>
   </data>
 </root>

@@ -129,9 +129,6 @@
   <data name="Viewing_Hide" xml:space="preserve">
     <value>숨기기</value>
   </data>
-  <data name="Viewing_StopName" xml:space="preserve">
-    <value>{0} 중지</value>
-  </data>
   <data name="Viewing_Stop" xml:space="preserve">
     <value>중지</value>
   </data>
@@ -1106,5 +1103,14 @@ Wi-Fi 및 USB 페어링을 등록 해제하지 못했어요. 파일을 삭제하
   </data>
   <data name="App_Download" xml:space="preserve">
     <value>다운로드</value>
+  </data>
+  <data name="Viewing_Camera" xml:space="preserve">
+    <value>{0}에서 이 노트북의 카메라를 사용 중입니다</value>
+  </data>
+  <data name="Camera_Allow" xml:space="preserve">
+    <value>휴대전화가 이 노트북의 카메라를 사용하도록 허용</value>
+  </data>
+  <data name="Viewing_StopName" xml:space="preserve">
+    <value>{0} 중지</value>
   </data>
 </root>

@@ -129,9 +129,6 @@
   <data name="Viewing_Hide" xml:space="preserve">
     <value>छिपाएँ</value>
   </data>
-  <data name="Viewing_StopName" xml:space="preserve">
-    <value>{0} को रोकें</value>
-  </data>
   <data name="Viewing_Stop" xml:space="preserve">
     <value>रोकें</value>
   </data>
@@ -1106,5 +1103,14 @@
   </data>
   <data name="App_Download" xml:space="preserve">
     <value>डाउनलोड करें</value>
+  </data>
+  <data name="Viewing_Camera" xml:space="preserve">
+    <value>{0} इस लैपटॉप का कैमरा इस्तेमाल कर रहा है</value>
+  </data>
+  <data name="Camera_Allow" xml:space="preserve">
+    <value>फ़ोन को इस लैपटॉप का कैमरा इस्तेमाल करने दें</value>
+  </data>
+  <data name="Viewing_StopName" xml:space="preserve">
+    <value>{0} को रोकें</value>
   </data>
 </root>

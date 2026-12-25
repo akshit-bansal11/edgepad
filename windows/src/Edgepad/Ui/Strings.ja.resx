@@ -129,9 +129,6 @@
   <data name="Viewing_Hide" xml:space="preserve">
     <value>非表示</value>
   </data>
-  <data name="Viewing_StopName" xml:space="preserve">
-    <value>{0} を停止</value>
-  </data>
   <data name="Viewing_Stop" xml:space="preserve">
     <value>停止</value>
   </data>
@@ -1106,5 +1103,14 @@ Wi-FiとUSBのペアリングの登録を解除できませんでした。ファ
   </data>
   <data name="App_Download" xml:space="preserve">
     <value>ダウンロード</value>
+  </data>
+  <data name="Viewing_Camera" xml:space="preserve">
+    <value>{0} がこのノートPCのカメラを使用中です</value>
+  </data>
+  <data name="Camera_Allow" xml:space="preserve">
+    <value>スマートフォンにこのノートPCのカメラの使用を許可</value>
+  </data>
+  <data name="Viewing_StopName" xml:space="preserve">
+    <value>{0} を停止</value>
   </data>
 </root>

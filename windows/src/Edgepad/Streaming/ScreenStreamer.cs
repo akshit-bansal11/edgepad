@@ -34,7 +34,6 @@ internal sealed partial class ScreenStreamer(
     private const int UnknownDelay = ushort.MaxValue;
 
     private readonly SendWindow window = new();
-    private ViewNotice? notice;
     private volatile bool keyAsked;
     private volatile bool readerDone;
     private volatile int delay = UnknownDelay;
@@ -94,8 +93,7 @@ internal sealed partial class ScreenStreamer(
             {
                 try
                 {
-                    notice = new ViewNotice(phone, stoppedByOwner);
-                    bar = new ViewingBar(phone, stoppedByOwner, hidden: () => notice.Hide(HiddenViews.Shared));
+                    bar = new ViewingBar(phone, stoppedByOwner, cross: true);
                     bar.Show();
                     shown.SetResult();
                 }
@@ -148,11 +146,6 @@ internal sealed partial class ScreenStreamer(
             if (platform is not null && !replaced())
             {
                 platform.Held = null;
-            }
-
-            if (notice is not null)
-            {
-                HiddenViews.Shared.Remove(notice);
             }
 
             // Posted after the one that shows it, so the bar exists by the time this runs.
@@ -399,8 +392,8 @@ internal sealed partial class ScreenStreamer(
     }
 
     // For the log: the lock and the bar, never what is on the screen or a device name.
-    private string WhyBlocked(LockState state, ViewingBar bar, CapturedScreen? screen) =>
-        $"desktop {state}, monitor {screen is not null}, card hidden {notice!.Hidden}, "
+    private static string WhyBlocked(LockState state, ViewingBar bar, CapturedScreen? screen) =>
+        $"desktop {state}, monitor {screen is not null}, "
         + $"bar {(screen is { } shown ? ViewingBar.Probe(bar.Window, shown.Bounds) : default)}";
 
     private bool MayLeave(ViewingBar bar, CapturedScreen? screen, LockState state) => ViewGate.MayLeave(
@@ -408,7 +401,7 @@ internal sealed partial class ScreenStreamer(
         replaced(),
         state,
         screen,
-        notice!.Told(screen is { } shown && ViewingBar.Probe(bar.Window, shown.Bounds).Shown));
+        screen is { } shown && ViewingBar.Probe(bar.Window, shown.Bounds).Shown);
 
     private void SendFrame(uint sequence, byte[] unit)
     {

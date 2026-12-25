@@ -472,6 +472,8 @@ FEATURE phonenotify PHONE_NOTIFY
 FEATURE screen SCREEN
 FEATURE pscreen PHONE_SCREEN
 FEATURE cam CAMERA
+# Network links only, and only while its owner allows it: the laptop's own camera on the phone, MEDIA_HELLO stream 4.
+FEATURE lapcam LAPTOP_CAMERA
 
 # The whole vocabulary of TEXT kind 13's second field, as "<token on the wire> <the name both apps call it>". The phone
 # uses it only to word hints that differ by OS; an unknown token reads as no OS known.

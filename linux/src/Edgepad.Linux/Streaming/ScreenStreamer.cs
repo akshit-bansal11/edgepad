@@ -117,6 +117,9 @@ internal sealed class ScreenStreamer(
     private void Send()
     {
         var bar = new ViewingBar(phone, Stop);
+
+        // While this view is open, a locked screen takes no input from the phone either.
+        platform?.BeginScreenView();
         try
         {
             if (bar.Show().Wait(BarWaitMs, ended))
@@ -143,6 +146,7 @@ internal sealed class ScreenStreamer(
         finally
         {
             platform?.EndView();
+            platform?.EndScreenView();
             bar.Dismiss();
 
             // Ends the reader too.

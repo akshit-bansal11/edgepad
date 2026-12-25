@@ -129,9 +129,6 @@
   <data name="Viewing_Hide" xml:space="preserve">
     <value>إخفاء</value>
   </data>
-  <data name="Viewing_StopName" xml:space="preserve">
-    <value>إيقاف {0}</value>
-  </data>
   <data name="Viewing_Stop" xml:space="preserve">
     <value>إيقاف</value>
   </data>
@@ -1106,5 +1103,14 @@
   </data>
   <data name="App_Download" xml:space="preserve">
     <value>تنزيل</value>
+  </data>
+  <data name="Viewing_Camera" xml:space="preserve">
+    <value>{0} يستخدم كاميرا هذا الحاسوب</value>
+  </data>
+  <data name="Camera_Allow" xml:space="preserve">
+    <value>السماح للهواتف باستخدام كاميرا هذا الحاسوب</value>
+  </data>
+  <data name="Viewing_StopName" xml:space="preserve">
+    <value>إيقاف {0}</value>
   </data>
 </root>
