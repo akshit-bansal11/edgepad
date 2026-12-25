@@ -28,6 +28,14 @@ internal static class AppFiles
         new("S-1-5-80-956008885-3418522649-1831038044-1853292631-2271478464"),
     ];
 
+    private const string App = "EdgepadApp.exe";
+
+    /// <summary>
+    /// What the app needs beside it: the camera's setup, which the app runs only if it hashes to what was built into the app,
+    /// and the camera's DLL.
+    /// </summary>
+    internal static readonly string[] WithApp = ["edgepad-camera-setup.exe", "edgepad_camera.dll"];
+
     /// <summary>The known folder everything goes under: Program Files when elevated, the user's own otherwise.</summary>
     public static string Anchor(bool elevated) => Environment.GetFolderPath(
         elevated ? Environment.SpecialFolder.ProgramFiles : Environment.SpecialFolder.LocalApplicationData);
@@ -62,16 +70,18 @@ internal static class AppFiles
 
     /// <summary>
     /// Makes each of <paramref name="names"/> in the folder equal to its resource, and returns them open so that nothing can
-    /// write, delete or rename them. The caller keeps the streams until the program it started from them has exited.
+    /// write, delete or rename them. The caller keeps the streams until the program it started from them has exited. The
+    /// app never travels without <see cref="WithApp"/>.
     /// </summary>
     public static IReadOnlyList<FileStream> Prepare(
         Func<string, Stream> resource, IReadOnlyList<string> names, string anchor, string relative, bool adminOnly)
     {
         var folder = Folder(anchor, relative, adminOnly);
-        var held = new List<FileStream>(names.Count);
+        IReadOnlyList<string> all = names.Contains(App) ? [.. names, .. WithApp] : names;
+        var held = new List<FileStream>(all.Count);
         try
         {
-            foreach (var name in names)
+            foreach (var name in all)
             {
                 held.Add(Place(resource, name, Path.Combine(folder, Plain(name)), adminOnly));
             }

@@ -56,7 +56,22 @@ public sealed class AppFilesTests : IDisposable
         Close(Prepare());
 
         Assert.Equal("the app", File.ReadAllText(File1));
-        Assert.Single(Directory.GetFiles(Path.GetDirectoryName(File1)!));
+        var written = Directory.GetFiles(Path.GetDirectoryName(File1)!).Select(Path.GetFileName).Order(StringComparer.Ordinal);
+        Assert.Equal(["edgepad-camera-setup.exe", "edgepad_camera.dll", "EdgepadApp.exe"], written);
+    }
+
+    [Fact]
+    public void AChangedSetupFileIsReplacedAndThenHeld()
+    {
+        Close(Prepare());
+        var setup = Path.Combine(root, "app", "1", AppFiles.WithApp[0]);
+        File.WriteAllText(setup, "something else");
+
+        var held = Prepare();
+
+        Assert.Equal("the app", File.ReadAllText(setup));
+        Assert.Throws<IOException>(() => File.WriteAllText(setup, "swapped"));
+        Close(held);
     }
 
     [Fact]
@@ -108,7 +123,7 @@ public sealed class AppFilesTests : IDisposable
         AssertLocked(new DirectoryInfo(programFiles).GetAccessControl());
         AssertLocked(new DirectoryInfo(Path.Combine(programFiles, "app")).GetAccessControl());
         AssertLocked(new DirectoryInfo(Path.Combine(programFiles, "app", "1")).GetAccessControl());
-        AssertLocked(Assert.Single(held).GetAccessControl());
+        Assert.All(held, stream => AssertLocked(stream.GetAccessControl()));
         Close(held);
     }
 
