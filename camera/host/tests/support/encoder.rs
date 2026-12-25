@@ -1,5 +1,7 @@
 //! Makes small H.264 streams with Media Foundation's own encoder, so none is checked in.
 
+#![allow(dead_code, reason = "each test binary uses its own part")]
+
 use std::mem::ManuallyDrop;
 
 use windows::Win32::Media::MediaFoundation::*;
