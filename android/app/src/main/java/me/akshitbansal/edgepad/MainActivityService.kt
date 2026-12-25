@@ -82,7 +82,7 @@ private fun MainActivity.cameraWanted(): Boolean =
     checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED &&
         manager.laptops.any {
             it.connected && !it.state.guest && it.kind != Transport.BLUETOOTH &&
-                CameraConsent.of(applicationContext, it.id) == true
+                CameraConsent.has(applicationContext, it.id)
         }
 
 private fun MainActivity.syncLinkService() {

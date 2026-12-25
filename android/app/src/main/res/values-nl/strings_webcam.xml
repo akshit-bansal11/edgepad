@@ -27,4 +27,6 @@
     <string name="camera_remote_busy">De camera van de laptop is in gebruik</string>
     <string name="camera_remote_none">De laptop heeft geen camera</string>
     <string name="camera_remote_denied">Windows blokkeert de camera. Sta hem toe in de camera-privacy-instellingen van de laptop.</string>
+    <string name="camera_blocked_title">Android blokkeert de camera voor Edgepad</string>
+    <string name="camera_open_settings">App-instellingen openen</string>
 </resources>

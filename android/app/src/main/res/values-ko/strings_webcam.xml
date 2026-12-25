@@ -27,4 +27,6 @@
     <string name="camera_remote_busy">노트북 카메라가 사용 중입니다</string>
     <string name="camera_remote_none">노트북에 카메라가 없습니다</string>
     <string name="camera_remote_denied">Windows가 카메라를 차단합니다. 노트북의 카메라 개인정보 설정에서 허용하세요.</string>
+    <string name="camera_blocked_title">Android가 Edgepad의 카메라를 차단하고 있습니다</string>
+    <string name="camera_open_settings">앱 설정 열기</string>
 </resources>

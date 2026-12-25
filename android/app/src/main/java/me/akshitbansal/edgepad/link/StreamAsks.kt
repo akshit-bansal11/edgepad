@@ -8,6 +8,9 @@ import kotlin.random.Random
 /** How long a question or the notification that asks to be tapped waits. */
 private const val ASK_MS = 60_000L
 
+/** After "Don't allow", how long that laptop's next requests are turned down unasked. */
+private const val REFUSED_MS = 10_000L
+
 /** How long a running camera's job outlives a lost link, to go on if the laptop is straight back. */
 private const val LOST_MS = 10_000L
 
@@ -42,13 +45,12 @@ class StreamAsks(
         /** The laptop as it is now, or null when it is gone. */
         fun peer(id: String): Peer?
 
-        /** What the person answered for this laptop's camera, or null when never asked. */
-        fun consent(id: String): Boolean?
+        /** Whether this laptop was allowed the camera. Only that is ever kept: anything else means ask. */
+        fun allowed(id: String): Boolean
 
         fun remember(
             id: String,
             name: String,
-            allow: Boolean,
         )
 
         fun forget(id: String)
@@ -155,6 +157,9 @@ class StreamAsks(
 
     private val jobs = HashMap<StreamKind, Job>()
 
+    /** Laptops just told "Don't allow", so that one asking again and again cannot keep the dialog up. */
+    private val refused = HashSet<String>()
+
     /** The camera is on, or waiting out a lost link: the link is kept off screen however Stay connected is set. */
     val holdsLink: Boolean get() = camera()?.running == true
 
@@ -203,7 +208,7 @@ class StreamAsks(
                 refuse(peer.id, ask.kind, StreamState.LOCKED)
             }
 
-            ask.kind == StreamKind.CAMERA && host.consent(peer.id) == false -> {
+            ask.kind == StreamKind.CAMERA && peer.id in refused && !host.allowed(peer.id) -> {
                 refuse(peer.id, ask.kind, StreamState.DENIED)
             }
 
@@ -262,13 +267,8 @@ class StreamAsks(
         if (job.running) return
         if (!host.ready()) return end(job, StreamState.LOCKED)
         if (job.kind == StreamKind.SCREEN) return advanceScreen(job)
-        val consent = host.consent(job.peer.id)
         when {
-            consent == false -> {
-                end(job, StreamState.DENIED)
-            }
-
-            consent == null -> {
+            !host.allowed(job.peer.id) -> {
                 if (!host.visible()) return await(job)
                 asking(job)
                 if (!job.consentUp) {
@@ -396,17 +396,25 @@ class StreamAsks(
         peer: Peer,
         allow: Boolean,
     ) {
-        host.remember(peer.id, peer.name, allow)
+        if (allow) host.remember(peer.id, peer.name)
         val job = camera()?.takeIf { it.peer.id == peer.id } ?: return
         job.consentUp = false
-        advance(job)
+        if (allow) advance(job) else turnDown(job)
     }
 
-    /** The question was closed unanswered: nothing is remembered. */
+    /** The question was closed unanswered, which is "Don't allow". */
     fun consentDismissed() {
         val job = camera()?.takeIf { it.consentUp } ?: return
         job.consentUp = false
-        end(job, StreamState.OFF)
+        turnDown(job)
+    }
+
+    // This one request: nothing is stored, and the next one asks again.
+    private fun turnDown(job: Job) {
+        val id = job.peer.id
+        refused.add(id)
+        host.after(REFUSED_MS) { refused.remove(id) }
+        end(job, StreamState.DENIED)
     }
 
     /** The switch in the settings. */
@@ -415,9 +423,9 @@ class StreamAsks(
         name: String,
         allow: Boolean,
     ) {
-        host.remember(id, name, allow)
-        val job = camera()?.takeIf { it.peer.id == id } ?: return
-        if (!allow) end(job, StreamState.DENIED)
+        if (allow) return host.remember(id, name)
+        host.forget(id)
+        camera()?.takeIf { it.peer.id == id }?.let { end(it, StreamState.DENIED) }
     }
 
     fun permissionAnswered(granted: Boolean) {
@@ -572,7 +580,7 @@ class StreamAsks(
 
     private fun resume(job: Job) {
         val now = host.peer(job.peer.id)?.takeIf { it.trusted && it.link != null }
-        if (now == null || host.consent(job.peer.id) != true || !host.canShowCamera()) {
+        if (now == null || !host.allowed(job.peer.id) || !host.canShowCamera()) {
             return end(job, StreamState.OFF)
         }
         job.peer = now

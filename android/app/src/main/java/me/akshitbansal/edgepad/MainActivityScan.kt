@@ -24,7 +24,10 @@ internal fun MainActivity.permissionsResult(
     // Granted or refused, the page looks for itself; it asks only once.
     // Empty when the request was interrupted rather than answered.
     if (requestCode == REQUEST_REMOTE_CAMERA && grantResults.isNotEmpty()) {
-        RemoteStreams.asks.permissionAnswered(grantResults.first() == PackageManager.PERMISSION_GRANTED)
+        val granted = grantResults.first() == PackageManager.PERMISSION_GRANTED
+        RemoteStreams.asks.permissionAnswered(granted)
+        // Refused for good, Android answers without showing anything: said here, with the way to undo it.
+        if (!granted && !shouldShowRequestPermissionRationale(Manifest.permission.CAMERA)) sayCameraBlocked()
         syncService()
     }
     if (requestCode == REQUEST_CAMERA) {

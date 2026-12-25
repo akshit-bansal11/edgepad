@@ -27,4 +27,6 @@
     <string name="camera_remote_busy">电脑的相机正在使用中</string>
     <string name="camera_remote_none">电脑没有相机</string>
     <string name="camera_remote_denied">Windows 阻止了相机。请在电脑的相机隐私设置中允许。</string>
+    <string name="camera_blocked_title">Android 阻止 Edgepad 使用相机</string>
+    <string name="camera_open_settings">打开应用设置</string>
 </resources>

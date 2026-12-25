@@ -27,4 +27,6 @@
     <string name="camera_remote_busy">Die Kamera des Laptops wird gerade benutzt</string>
     <string name="camera_remote_none">Der Laptop hat keine Kamera</string>
     <string name="camera_remote_denied">Windows blockiert die Kamera. Erlaube sie in den Kamera-Datenschutzeinstellungen des Laptops.</string>
+    <string name="camera_blocked_title">Android sperrt die Kamera für Edgepad</string>
+    <string name="camera_open_settings">App-Einstellungen öffnen</string>
 </resources>

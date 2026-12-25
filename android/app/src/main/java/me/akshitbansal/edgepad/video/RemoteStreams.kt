@@ -45,12 +45,17 @@ private const val NOTICE_CAMERA_ASK = 9
 private const val NOTICE_SCREEN_ASK = 10
 private const val CAMERA_STREAM = 3
 
-/** What each laptop was answered about the camera, and its name for the settings page. */
+/**
+ * The name in a stored answer, or null when the answer is not a yes. Builds before this also kept a no ("0"), which
+ * now counts as never asked.
+ */
+internal fun allowedName(stored: Any?): String? = (stored as? String)?.takeIf { it.startsWith('1') }?.drop(1)
+
+/** The laptops allowed the camera, and their names for the settings page. */
 object CameraConsent {
     data class Answer(
         val id: String,
         val name: String,
-        val allow: Boolean,
     )
 
     private fun stored(context: Context) = context.getSharedPreferences("camera_consent", Context.MODE_PRIVATE)
@@ -58,21 +63,31 @@ object CameraConsent {
     fun all(context: Context): List<Answer> =
         stored(context)
             .all
-            .mapNotNull { (id, value) -> (value as? String)?.let { Answer(id, it.drop(1), it.startsWith('1')) } }
+            .keys
+            .toList()
+            .mapNotNull { id -> name(context, id)?.let { Answer(id, it) } }
             .sortedBy { it.name }
 
-    fun of(
+    fun has(
         context: Context,
         id: String,
-    ): Boolean? = stored(context).getString(id, null)?.startsWith('1')
+    ): Boolean = name(context, id) != null
+
+    // An old no is dropped as it is read.
+    private fun name(
+        context: Context,
+        id: String,
+    ): String? {
+        val value = stored(context).all[id] ?: return null
+        return allowedName(value) ?: null.also { remove(context, id) }
+    }
 
     fun put(
         context: Context,
         id: String,
         name: String,
-        allow: Boolean,
     ) {
-        stored(context).edit().putString(id, (if (allow) "1" else "0") + name).apply()
+        stored(context).edit().putString(id, "1$name").apply()
     }
 
     fun remove(
@@ -124,14 +139,13 @@ object RemoteStreams : StreamAsks.Host {
 
     override fun peer(id: String): StreamAsks.Peer? = laptop(id)?.let(::streamPeer)
 
-    override fun consent(id: String): Boolean? = app?.let { CameraConsent.of(it, id) }
+    override fun allowed(id: String): Boolean = app?.let { CameraConsent.has(it, id) } == true
 
     override fun remember(
         id: String,
         name: String,
-        allow: Boolean,
     ) {
-        app?.let { CameraConsent.put(it, id, name, allow) }
+        app?.let { CameraConsent.put(it, id, name) }
     }
 
     override fun forget(id: String) {
