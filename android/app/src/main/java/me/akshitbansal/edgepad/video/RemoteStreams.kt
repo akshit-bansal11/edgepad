@@ -15,14 +15,17 @@ import android.graphics.drawable.Icon
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.os.PowerManager
 import me.akshitbansal.edgepad.MainActivity
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.askCameraConsent
 import me.akshitbansal.edgepad.askCameraPermission
-import me.akshitbansal.edgepad.askCaptureFor
+import me.akshitbansal.edgepad.askCapture
+import me.akshitbansal.edgepad.askShowScreen
 import me.akshitbansal.edgepad.link.LaptopConnections
 import me.akshitbansal.edgepad.link.LinkService
 import me.akshitbansal.edgepad.link.StreamAsks
+import me.akshitbansal.edgepad.link.streamPeer
 import me.akshitbansal.edgepad.mediaSocket
 import me.akshitbansal.edgepad.openAppIntent
 import me.akshitbansal.edgepad.protocol.StreamKind
@@ -31,6 +34,7 @@ import me.akshitbansal.edgepad.protocol.TextKind
 import java.lang.ref.WeakReference
 
 private const val STOP_CAMERA = "me.akshitbansal.edgepad.STOP_CAMERA"
+private const val SWIPED = "me.akshitbansal.edgepad.CAMERA_NOTICE"
 private const val CHANNEL_USE = "camera"
 private const val CHANNEL_ASK = "camera_ask"
 private const val NOTICE_USE = 8
@@ -110,6 +114,8 @@ object RemoteStreams : StreamAsks.Host {
 
     private fun laptop(id: String) = manager?.laptops?.firstOrNull { it.id == id }
 
+    override fun peer(id: String): StreamAsks.Peer? = laptop(id)?.let(::streamPeer)
+
     override fun consent(id: String): Boolean? = app?.let { CameraConsent.of(it, id) }
 
     override fun remember(
@@ -124,8 +130,13 @@ object RemoteStreams : StreamAsks.Host {
         app?.let { CameraConsent.remove(it, id) }
     }
 
-    // Before Edgepad has been on screen nothing is known, so nothing may start.
-    override fun locked(): Boolean = app?.getSystemService(KeyguardManager::class.java)?.isKeyguardLocked != false
+    // Before Edgepad has been on screen nothing is known, so nothing may start. The keyguard can still read unlocked
+    // for a while after the display goes off, so the display is asked too.
+    override fun ready(): Boolean {
+        val context = app ?: return false
+        val locked = context.getSystemService(KeyguardManager::class.java)?.isKeyguardLocked != false
+        return !locked && context.getSystemService(PowerManager::class.java)?.isInteractive == true
+    }
 
     override fun visible(): Boolean = screen != null
 
@@ -146,8 +157,16 @@ object RemoteStreams : StreamAsks.Host {
         screen?.askCameraPermission()
     }
 
-    override fun askCapture(id: String) {
-        screen?.askCaptureFor(id)
+    override fun askShow(peer: StreamAsks.Peer) {
+        screen?.askShowScreen(peer)
+    }
+
+    override fun dismissShow() {
+        screen?.screenDialog?.dismiss()
+    }
+
+    override fun askCapture(code: Int) {
+        screen?.askCapture(code)
     }
 
     override fun sharingWith(): String? = ShareService.owner
@@ -170,19 +189,30 @@ object RemoteStreams : StreamAsks.Host {
         manager?.sendTo(id, TextKind.STREAM_STATE.frame(text))
     }
 
+    override fun canShowCamera(): Boolean {
+        val context = app ?: return false
+        val notices = context.getSystemService(NotificationManager::class.java) ?: return false
+        // Made before it is looked at: a channel not yet there reads as nothing.
+        channel(context, CHANNEL_USE, R.string.camera_channel, NotificationManager.IMPORTANCE_LOW)
+        val importance = notices.getNotificationChannel(CHANNEL_USE)?.importance
+        return notices.areNotificationsEnabled() && importance != NotificationManager.IMPORTANCE_NONE
+    }
+
+    override fun showCamera(name: String) {
+        val context = app ?: return
+        listen(context)
+        context.getSystemService(NotificationManager::class.java)?.notify(NOTICE_USE, inUse(context, name))
+    }
+
     override fun openCamera(
         id: String,
         front: Boolean,
+        resumed: Boolean,
     ): Boolean {
         val context = app ?: return false
         val laptop = laptop(id) ?: return false
         val link = laptop.link ?: return false
-        val notices = context.getSystemService(NotificationManager::class.java) ?: return false
-        // The notification holds Stop: a camera nobody can see or stop is not opened.
-        if (!notices.areNotificationsEnabled()) return false
         val socket = mediaSocket(context, laptop, CAMERA_STREAM)() ?: return false
-        listen(context)
-        notices.notify(NOTICE_USE, inUse(context, laptop.name))
         camera =
             PhoneCamera.start(
                 context,
@@ -191,15 +221,18 @@ object RemoteStreams : StreamAsks.Host {
                 front,
                 { laptop.link === link && link.connected },
                 asks::cameraLive,
-            ) { line ->
-                asks.cameraOver(
-                    when {
-                        locked() -> StreamState.LOCKED
-                        line == null || line == R.string.display_stopped -> StreamState.OFF
-                        else -> StreamState.ERROR
-                    },
-                )
-            }
+                { line ->
+                    asks.cameraOver(
+                        when {
+                            !ready() -> StreamState.LOCKED
+                            line == null || line == R.string.display_stopped -> StreamState.OFF
+                            else -> StreamState.ERROR
+                        },
+                    )
+                },
+                // A camera that was already running goes on behind the lock; a first opening does not.
+                { resumed || ready() },
+            )
         return true
     }
 
@@ -216,7 +249,7 @@ object RemoteStreams : StreamAsks.Host {
         context.getSystemService(NotificationManager::class.java)?.cancel(NOTICE_USE)
     }
 
-    // While the camera is open only: the lock, and the notification's Stop.
+    // While the camera runs only: the display, and the notification with its Stop and its switches.
     private fun listen(context: Context) {
         if (watch != null) return
         val heard =
@@ -225,10 +258,19 @@ object RemoteStreams : StreamAsks.Host {
                     received: Context,
                     intent: Intent,
                 ) {
-                    if (intent.action == STOP_CAMERA) asks.stopCamera() else asks.phoneLocked()
+                    when (intent.action) {
+                        STOP_CAMERA -> asks.stopCamera()
+                        SWIPED -> asks.noticeSwiped()
+                        Intent.ACTION_SCREEN_OFF -> asks.displayOff()
+                        else -> asks.noticesChanged()
+                    }
                 }
             }
-        val filter = IntentFilter(STOP_CAMERA).apply { addAction(Intent.ACTION_SCREEN_OFF) }
+        val filter = IntentFilter(STOP_CAMERA)
+        filter.addAction(SWIPED)
+        filter.addAction(Intent.ACTION_SCREEN_OFF)
+        filter.addAction(NotificationManager.ACTION_APP_BLOCK_STATE_CHANGED)
+        filter.addAction(NotificationManager.ACTION_NOTIFICATION_CHANNEL_BLOCK_STATE_CHANGED)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             context.registerReceiver(heard, filter, Context.RECEIVER_NOT_EXPORTED)
         } else {
@@ -245,30 +287,37 @@ object RemoteStreams : StreamAsks.Host {
     ) {
         val channel = NotificationChannel(id, context.getString(name), importance)
         channel.setShowBadge(false)
+        channel.lockscreenVisibility = Notification.VISIBILITY_PUBLIC
         context.getSystemService(NotificationManager::class.java)?.createNotificationChannel(channel)
     }
+
+    private fun own(
+        context: Context,
+        action: String,
+    ): PendingIntent =
+        PendingIntent.getBroadcast(
+            context,
+            0,
+            Intent(action).setPackage(context.packageName),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
 
     private fun inUse(
         context: Context,
         name: String,
     ): Notification {
-        channel(context, CHANNEL_USE, R.string.camera_channel, NotificationManager.IMPORTANCE_LOW)
-        val tap =
-            PendingIntent.getBroadcast(
-                context,
-                0,
-                Intent(STOP_CAMERA).setPackage(context.packageName),
-                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-            )
         val icon = Icon.createWithResource(context, R.drawable.ic_close)
+        val stop = own(context, STOP_CAMERA)
         return Notification
             .Builder(context, CHANNEL_USE)
             .setSmallIcon(R.drawable.ic_laptop)
             .setContentTitle(context.getString(R.string.camera_in_use, name))
             .setContentIntent(openAppIntent(context))
+            .setDeleteIntent(own(context, SWIPED))
             .setOngoing(true)
             .setOnlyAlertOnce(true)
-            .addAction(Notification.Action.Builder(icon, context.getString(R.string.camera_stop), tap).build())
+            .setVisibility(Notification.VISIBILITY_PUBLIC)
+            .addAction(Notification.Action.Builder(icon, context.getString(R.string.camera_stop), stop).build())
             .build()
     }
 

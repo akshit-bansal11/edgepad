@@ -18,4 +18,7 @@
     <string name="camera_channel">Fotocamera in uso</string>
     <string name="camera_ask_channel">Richieste del portatile</string>
     <string name="camera_setting">%1$s può usare la fotocamera</string>
+    <string name="screen_ask_title">Mostrare lo schermo di questo telefono su %1$s?</string>
+    <string name="screen_show">Mostra</string>
+    <string name="screen_dont_show">Non mostrare</string>
 </resources>

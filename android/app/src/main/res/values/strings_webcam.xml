@@ -18,4 +18,7 @@
     <string name="camera_channel">Camera in use</string>
     <string name="camera_ask_channel">Laptop requests</string>
     <string name="camera_setting">%1$s may use the camera</string>
+    <string name="screen_ask_title">Show this phone’s screen on %1$s?</string>
+    <string name="screen_show">Show</string>
+    <string name="screen_dont_show">Don’t show</string>
 </resources>

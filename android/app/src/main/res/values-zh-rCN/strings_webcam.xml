@@ -18,4 +18,7 @@
     <string name="camera_channel">相机使用中</string>
     <string name="camera_ask_channel">笔记本电脑的请求</string>
     <string name="camera_setting">%1$s 可以使用相机</string>
+    <string name="screen_ask_title">要在 %1$s 上显示此手机的屏幕吗？</string>
+    <string name="screen_show">显示</string>
+    <string name="screen_dont_show">不显示</string>
 </resources>

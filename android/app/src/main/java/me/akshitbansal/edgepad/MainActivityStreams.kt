@@ -31,3 +31,14 @@ private fun MainActivity.answerCamera(
 internal fun MainActivity.askCameraPermission() {
     requestPermissions(arrayOf(Manifest.permission.CAMERA), REQUEST_REMOTE_CAMERA)
 }
+
+internal fun MainActivity.askShowScreen(peer: StreamAsks.Peer) {
+    screenDialog =
+        AlertDialog
+            .Builder(this)
+            .setTitle(getString(R.string.screen_ask_title, peer.name))
+            .setPositiveButton(R.string.screen_show) { _, _ -> RemoteStreams.asks.showAnswered(peer.id, true) }
+            .setNegativeButton(R.string.screen_dont_show) { _, _ -> RemoteStreams.asks.showAnswered(peer.id, false) }
+            .setOnCancelListener { RemoteStreams.asks.showDismissed() }
+            .show()
+}

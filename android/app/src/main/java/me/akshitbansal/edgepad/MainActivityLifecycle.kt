@@ -89,6 +89,7 @@ internal fun MainActivity.afterStop() {
     webcamPage?.stop()
     RemoteStreams.hidden(isChangingConfigurations)
     consentDialog?.dismiss()
+    screenDialog?.dismiss()
     syncDashWatch()
     permSheet.dismiss()
     permNotifier.sync(permSheet.waiting, started)

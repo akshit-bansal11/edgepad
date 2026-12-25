@@ -23,10 +23,11 @@ object PhoneCamera {
         alive: () -> Boolean,
         onLive: () -> Unit,
         private val ended: (Int?) -> Unit,
+        mayOpen: () -> Boolean,
     ) {
         private var turn = held(context)
 
-        private val source = CameraSource(context, socket, preview, front, turn, alive, onLive, ::over)
+        private val source = CameraSource(context, socket, preview, front, turn, alive, onLive, ::over, mayOpen)
 
         // The picture stands up as the phone is held, whatever any page does.
         private val turns =
@@ -72,9 +73,10 @@ object PhoneCamera {
         alive: () -> Boolean,
         onLive: () -> Unit,
         onOver: (Int?) -> Unit,
+        mayOpen: () -> Boolean = { true },
     ): Session {
         current?.over(null)
-        val next = Session(app, socket, preview, front, alive, onLive, onOver)
+        val next = Session(app, socket, preview, front, alive, onLive, onOver, mayOpen)
         current = next
         next.open()
         return next

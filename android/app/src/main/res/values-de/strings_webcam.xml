@@ -18,4 +18,7 @@
     <string name="camera_channel">Kamera in Verwendung</string>
     <string name="camera_ask_channel">Anfragen vom Laptop</string>
     <string name="camera_setting">%1$s darf die Kamera verwenden</string>
+    <string name="screen_ask_title">Bildschirm dieses Handys auf %1$s anzeigen?</string>
+    <string name="screen_show">Anzeigen</string>
+    <string name="screen_dont_show">Nicht anzeigen</string>
 </resources>

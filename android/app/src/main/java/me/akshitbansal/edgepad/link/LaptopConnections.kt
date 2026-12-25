@@ -389,12 +389,6 @@ class LaptopConnections(
         laptop.awaiting = false
     }
 
-    // Only a paired laptop over the encrypted network link, and not one that took this phone as a second player.
-    private fun streamPeer(laptop: Laptop): StreamAsks.Peer {
-        val network = laptop.target is Target.Network && laptop.kind != Transport.BLUETOOTH
-        return StreamAsks.Peer(laptop.id, nameOf(laptop), network && !laptop.state.guest)
-    }
-
     private fun end(laptop: Laptop) {
         stopRetry(laptop)
         cancelSwitch(laptop)
@@ -452,7 +446,7 @@ class LaptopConnections(
         closure: LaptopLink.Closure,
     ) {
         stopPinger(laptop)
-        asks?.gone(laptop.id)
+        asks?.lost(laptop.id)
         // A real player 2 changing transport left no first-phone session behind, so there is nothing to wait out.
         if (link.wasConnected) laptop.endedAt = scheduler.now().takeUnless { laptop.state.guest }
         // The laptop may let go of the old link as the new one comes in: that is the switch, not a drop.
@@ -757,6 +751,7 @@ class LaptopConnections(
             laptop.reconnecting = false
             clearAsking(laptop)
             startPinger(laptop)
+            asks?.back(laptop.id)
             // The selected one gave up or never answered: the first laptop to come up takes over.
             if (selected?.idle == true) change(laptop)
             // A switch of transport: this record takes the selection from the one it replaces, which then ends.

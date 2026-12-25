@@ -53,12 +53,15 @@ class CameraSource(
     private val alive: () -> Boolean,
     private val onLive: () -> Unit,
     private val onOver: (Int?) -> Unit,
+    /** Asked on the main thread right before the camera first opens. */
+    private val mayOpen: () -> Boolean,
 ) : MediaSender(
         socket,
         context.getSystemService(KeyguardManager::class.java),
         "edgepad-camera",
         R.string.webcam_unavailable,
         R.string.webcam_no_encoder,
+        endsOnLock = false,
     ) {
     // The worker's.
     private var gl: CameraGl? = null
@@ -175,6 +178,10 @@ class CameraSource(
         }
         main.post {
             if (done) return@post
+            if (!mayOpen()) {
+                over(MediaWire.STATE_BLOCKED, null)
+                return@post
+            }
             openCamera()
             onLive()
         }

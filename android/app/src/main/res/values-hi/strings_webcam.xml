@@ -18,4 +18,7 @@
     <string name="camera_channel">कैमरा इस्तेमाल में है</string>
     <string name="camera_ask_channel">लैपटॉप के अनुरोध</string>
     <string name="camera_setting">%1$s कैमरा इस्तेमाल कर सकता है</string>
+    <string name="screen_ask_title">इस फ़ोन की स्क्रीन %1$s पर दिखाएँ?</string>
+    <string name="screen_show">दिखाएँ</string>
+    <string name="screen_dont_show">न दिखाएँ</string>
 </resources>

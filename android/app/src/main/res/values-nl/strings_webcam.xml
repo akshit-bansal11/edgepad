@@ -18,4 +18,7 @@
     <string name="camera_channel">Camera in gebruik</string>
     <string name="camera_ask_channel">Verzoeken van de laptop</string>
     <string name="camera_setting">%1$s mag de camera gebruiken</string>
+    <string name="screen_ask_title">Scherm van deze telefoon op %1$s tonen?</string>
+    <string name="screen_show">Tonen</string>
+    <string name="screen_dont_show">Niet tonen</string>
 </resources>

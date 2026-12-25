@@ -18,6 +18,7 @@ import android.media.projection.MediaProjection
 import android.media.projection.MediaProjectionManager
 import android.os.Build
 import android.os.IBinder
+import android.os.PowerManager
 import android.util.Log
 import android.view.Display
 import android.view.Surface
@@ -141,7 +142,10 @@ class ShareService : Service() {
 
     private fun say(line: Int) = Toast.makeText(this, line, Toast.LENGTH_LONG).show()
 
-    private fun locked(): Boolean = getSystemService(KeyguardManager::class.java)?.isKeyguardLocked != false
+    // The keyguard can still read unlocked for a while after the display goes off.
+    private fun locked(): Boolean =
+        getSystemService(KeyguardManager::class.java)?.isKeyguardLocked != false ||
+            getSystemService(PowerManager::class.java)?.isInteractive != true
 
     private fun foreground(offer: Offer) {
         channel(this, getString(R.string.display_share_channel))
@@ -364,9 +368,6 @@ class ShareService : Service() {
         // Handed to the service in memory, so a consent is never stored and cannot outlive the process.
         private var offered: Offer? = null
 
-        /** Which laptop the capture prompt now up was asked for. */
-        var askedFor: String? = null
-
         /** Whether this phone's screen is being sent; [onChange] is told. Main thread only, as both are. */
         var running = false
             private set
@@ -380,7 +381,11 @@ class ShareService : Service() {
             running = on
             val to = owner
             if (!on) owner = null
-            if (on && to != null) RemoteStreams.asks.shareStarted(to) else if (!on) RemoteStreams.asks.shareEnded()
+            if (!on) {
+                RemoteStreams.asks.shareEnded()
+            } else if (to != null) {
+                RemoteStreams.asks.shareStarted(to)
+            }
             onChange?.invoke()
         }
 
