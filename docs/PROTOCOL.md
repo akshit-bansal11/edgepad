@@ -462,7 +462,7 @@ A Windows laptop that is showing a permission prompt sends STATE 2, and names `s
 
 A laptop starts and stops the phone's screen (stream 2) and camera (stream 3) with TEXT 65 STREAM_ASK: `screen/start`, `screen/stop`, `camera/start/front`, `camera/start/back` or `camera/stop`. The phone answers with TEXT 66 STREAM_STATE, `<screen|camera>/<state>`, on every change: `off`, `asking` (a question or a notification is up on the phone), `starting`, `live`, `denied`, `locked` or `error`. Both are network links only; either is at most 32 bytes, and an unknown value is ignored. The video then crosses on its media socket as above, opened by the phone.
 
-The camera is allowed per laptop, asked on the phone the first time and kept until it is changed or the laptop is forgotten. The screen takes Android's own question every time. Neither starts while the phone is locked, and a lock stops both. `protocol/stream-vectors.txt` pins the payloads.
+The camera is allowed per laptop, asked on the phone the first time and kept until it is changed or the laptop is forgotten. The screen takes Android's own question every time. Neither starts unless the phone is unlocked with its display on. A lock stops the screen; a camera already running goes on, so a phone on a stand lasts a meeting, but it cannot be turned round or started again while locked, and a link lost for more than 10 s stops it. `protocol/stream-vectors.txt` pins the payloads.
 
 ## The direct link
 
