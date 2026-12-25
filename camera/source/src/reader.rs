@@ -84,7 +84,8 @@ fn receive(feed: &Feed, latest: &Latest, stop: &AtomicBool) -> Result<()> {
     while !stop.load(Ordering::Relaxed) {
         let mut head = [0; HEADER_LEN];
         read_exact(&pipe, &mut head, TIMEOUT, stop)?;
-        let (width, height, len, pushed) = parse_header(&head).ok_or_else(|| error(E_INVALIDARG))?;
+        let (width, height, len, pushed) =
+            parse_header(&head).ok_or_else(|| error(E_INVALIDARG))?;
         let mut data = vec![0; len];
         read_exact(&pipe, &mut data, TIMEOUT, stop)?;
         let picture = Picture::new(width, height, data).ok_or_else(|| error(E_INVALIDARG))?;

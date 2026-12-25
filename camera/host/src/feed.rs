@@ -9,8 +9,7 @@ use std::time::Duration;
 use edgepad_camera_common::pipe::{Handle, overlapped, read_exact, write_all};
 use edgepad_camera_common::{
     ATTR_KEY, ATTR_OWNER, HEADER_LEN, HELLO_LEN, KEY_LEN, SIZES, header, hello_matches, now_ms,
-    nv12_len,
-    pipe_name,
+    nv12_len, pipe_name,
 };
 use windows::Win32::Foundation::*;
 use windows::Win32::Media::MediaFoundation::IMFAttributes;

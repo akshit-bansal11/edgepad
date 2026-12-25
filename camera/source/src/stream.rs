@@ -315,8 +315,7 @@ fn spawn(
                     let sample = loop {
                         match unsafe { allocator.AllocateSample() } {
                             Ok(sample) => break sample,
-                            Err(e)
-                                if e.code() == MF_E_SAMPLEALLOCATOR_EMPTY => {
+                            Err(e) if e.code() == MF_E_SAMPLEALLOCATOR_EMPTY => {
                                 // Stopping while the reader holds every sample is not a fault.
                                 if stopped.load(Ordering::Relaxed) {
                                     return Ok(());

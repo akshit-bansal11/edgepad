@@ -294,7 +294,10 @@ fn in_process_old_pictures_never_come_back() {
         let again = source(&feed);
         let mut opened = Camera::open(&again, NV12);
         for _ in 0..8 {
-            assert!(DARK(opened.brightness()), "an old picture reached a new reader");
+            assert!(
+                DARK(opened.brightness()),
+                "an old picture reached a new reader"
+            );
             assert!(DARK(watching.brightness()), "an old picture came back");
         }
         drop(opened);
@@ -303,7 +306,8 @@ fn in_process_old_pictures_never_come_back() {
     }
 
     // Stopped altogether, straight after a push.
-    feed.push_frame(&test_picture(1280, 720, 0), 1280, 720).unwrap();
+    feed.push_frame(&test_picture(1280, 720, 0), 1280, 720)
+        .unwrap();
     drop(feed);
     thread::sleep(Duration::from_millis(1500));
     for _ in 0..3 {
@@ -413,7 +417,10 @@ impl Driven {
 fn in_process_stops_with_every_sample_held_and_starts_again() {
     startup();
     let feed = Feed::new().unwrap();
-    let mut camera = Driven { source: source(&feed), stream: None };
+    let mut camera = Driven {
+        source: source(&feed),
+        stream: None,
+    };
     assert!(camera.start(None));
     let held: Vec<IMFSample> = (0..10).map(|_| camera.frame()).collect();
     // One more than the pool holds: the camera is now waiting for a sample.
@@ -433,7 +440,10 @@ fn in_process_stops_with_every_sample_held_and_starts_again() {
 fn in_process_gives_frames_after_every_deselect_stop_and_start() {
     startup();
     let feed = Feed::new().unwrap();
-    let mut camera = Driven { source: source(&feed), stream: None };
+    let mut camera = Driven {
+        source: source(&feed),
+        stream: None,
+    };
     for round in 0..2 {
         assert!(camera.start(Some(true)), "select, round {round}");
         camera.frame();

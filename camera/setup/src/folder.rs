@@ -28,8 +28,7 @@ const TRUSTED: [&str; 3] = [
     "S-1-5-80-956008885-3418522649-1831038044-1853292631-2271478464",
 ];
 /// Every right that changes something, and GENERIC_WRITE and GENERIC_ALL unmapped.
-const WRITES: u32 =
-    0x2 | 0x4 | 0x10 | 0x40 | 0x100 | 0x1_0000 | 0x4_0000 | 0x8_0000 | 0x5000_0000;
+const WRITES: u32 = 0x2 | 0x4 | 0x10 | 0x40 | 0x100 | 0x1_0000 | 0x4_0000 | 0x8_0000 | 0x5000_0000;
 const INHERIT_ONLY: u8 = 0x8;
 const ALLOW: u8 = 0;
 const DENY: u8 = 1;
@@ -87,7 +86,7 @@ pub fn refuse_writable(path: &Path) -> Outcome {
             None,
             Some(&mut acl),
             None,
-            Some(&mut descriptor),
+            &mut descriptor,
         )
         .ok()?;
         let safe = only_admins(owner, acl);
