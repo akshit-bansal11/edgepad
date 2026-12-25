@@ -62,7 +62,7 @@ export const BorderBeam = ({
   className,
   size = 50,
   delay = 0,
-  duration = 6,
+  duration = 5,
   colorFrom = "var(--blue)",
   colorTo = "var(--blue-soft)",
   transition,
@@ -71,17 +71,17 @@ export const BorderBeam = ({
   initialOffset = 0,
   borderWidth = 1,
 }: BorderBeamProps) => {
-  // One loop at a time, and only while it can be seen: off screen, or under reduced
-  // motion, the animation is not running at all.
+  // One lap from the first time it is seen, then it fades and stays gone: nothing moves
+  // for more than 5 s (the caller's duration). Under reduced motion it never starts.
   const ref = useRef<HTMLDivElement>(null);
-  const onScreen = useInView(ref);
+  const onScreen = useInView(ref, { once: true });
   const reduced = useReducedMotion();
   const play = onScreen && !reduced;
 
   return (
     <div
       ref={ref}
-      // A beam that never stops is exactly what prefers-reduced-motion asks to be
+      // A moving beam is exactly what prefers-reduced-motion asks to be
       // spared. Hidden in CSS rather than with a hook, so server and client markup match.
       className="pointer-events-none absolute inset-0 rounded-[inherit] motion-reduce:hidden border-(length:--border-beam-width) border-transparent mask-[linear-gradient(transparent,transparent),linear-gradient(#000,#000)] mask-intersect [mask-clip:padding-box,border-box]"
       style={
@@ -108,15 +108,21 @@ export const BorderBeam = ({
           }
           initial={{ offsetDistance: `${initialOffset}%` }}
           animate={{
+            opacity: [1, 1, 0],
             offsetDistance: reverse
               ? [`${100 - initialOffset}%`, `${-initialOffset}%`]
               : [`${initialOffset}%`, `${100 + initialOffset}%`],
           }}
           transition={{
-            repeat: Infinity,
             ease: "linear",
             duration,
             delay: -delay,
+            opacity: {
+              duration,
+              delay: -delay,
+              ease: "linear",
+              times: [0, 0.85, 1],
+            },
             ...transition,
           }}
         />

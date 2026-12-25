@@ -425,7 +425,7 @@ bash macos/bundle.sh 0.0.0-dev out`}
         />
 
         <Sub>Together</Sub>
-        <ol className="text-dim max-w-[68ch] list-decimal space-y-2 pl-5 text-[0.9375rem] leading-relaxed">
+        <ol className="text-dim max-w-[68ch] list-decimal space-y-2 ps-5 text-[0.9375rem] leading-relaxed">
           <li>Pair the phone with the laptop in its Bluetooth settings.</li>
           <li>
             Start the tray app with <C>dotnet run</C>, or <C>swift run</C> on a Mac.
@@ -565,7 +565,7 @@ cd macos && swift test`}
 cd edgepad
 git remote add upstream https://github.com/akshit-bansal11/edgepad.git`}
         />
-        <ol className="text-dim max-w-[70ch] list-decimal space-y-3 pl-5 text-[0.9375rem] leading-relaxed">
+        <ol className="text-dim max-w-[70ch] list-decimal space-y-3 ps-5 text-[0.9375rem] leading-relaxed">
           <li>
             Bring your fork&apos;s <C>main</C> up to date with <C>upstream/main</C>,
             then branch from it on your fork.
@@ -603,7 +603,7 @@ git remote add upstream https://github.com/akshit-bansal11/edgepad.git`}
         </ol>
 
         <Sub>Style</Sub>
-        <ul className="text-dim max-w-[70ch] list-disc space-y-2 pl-5 text-[0.9375rem] leading-relaxed">
+        <ul className="text-dim max-w-[70ch] list-disc space-y-2 ps-5 text-[0.9375rem] leading-relaxed">
           <li>
             No UI libraries on the phone. No third-party packages in the Windows app
             beyond NAudio, <C>System.Management</C> and <C>Nefarius.ViGEm.Client</C>,

@@ -1,0 +1,265 @@
+import type en from "../en/home";
+
+/** The landing page, its demo video and its two figures. */
+const home = {
+  "hero.pill": "Téléphone · Bluetooth, Wi-Fi, USB · Windows, Mac, Linux",
+  "hero.title": "Votre ordinateur, depuis l’autre bout de la pièce.",
+  "hero.lede":
+    "Edgepad transforme un téléphone Android en pavé tactile, télécommande multimédia et panneau de commande pour un ordinateur Windows, Mac ou Linux, via une connexion Bluetooth directe sans aucun intermédiaire ; le Wi-Fi et l’USB sont facultatifs. Les deux s’associent une fois, comme un casque, puis communiquent directement.",
+  "hero.download": "Télécharger",
+  "hero.docs": "Lire la doc",
+  "hero.source": "Code source",
+  "hero.without": "Ce dont il n’a pas besoin",
+  "hero.noAccount": "Sans compte",
+  "hero.noServer": "Sans serveur",
+  "hero.noTelemetry": "Sans télémétrie",
+  "hero.mit": "Sous licence MIT",
+
+  "facts.transport": "Transport",
+  "facts.transportValue": "Bluetooth, Wi-Fi et USB",
+  "facts.protocol": "Protocole",
+  "facts.protocolValue": "Version {protocol}",
+  "facts.phone": "Téléphone",
+  "facts.phoneValue": "Kotlin, Android 10+",
+  "facts.laptop": "Ordinateur",
+  "facts.laptopValue": "Windows, Mac et Linux",
+
+  "demo.eyebrow": "Démo, 2:35",
+  "demo.title": "Toutes les fonctions, en moins de trois minutes.",
+  "demo.captions": "Anglais (identique aux sous-titres à l’image)",
+  "demo.fallback": "Télécharger la vidéo de démo",
+  "demo.chaptersNav": "Chapitres de la démo",
+  "demo.chapters": "Chapitres",
+  "demo.download": "Télécharger la démo (MP4, 13 MB)",
+  "demo.chapter.what": "Ce que c’est",
+  "demo.chapter.surface": "L’écran principal",
+  "demo.chapter.type": "Saisir et jouer",
+  "demo.chapter.present": "Présenter et capturer",
+  "demo.chapter.move": "Transférer",
+  "demo.chapter.developers": "Pour les développeurs",
+  "demo.chapter.small": "Les détails",
+  "demo.chapter.straight": "En clair",
+  "demo.chapter.next": "Suite",
+  "demo.chapter.get": "Télécharger",
+
+  "setup.eyebrow": "Configuration du développeur",
+  "setup.title": "Le bureau où Edgepad est développé.",
+  "setup.lede":
+    "Le téléphone tient dans l’encoche du clavier avec le volume, le morceau en cours, la charge de l’ordinateur, son débit réseau et les limites d’utilisation de l’IA sur un seul écran.",
+  "setup.deskAlt":
+    "Un bureau sombre avec un écran, un ordinateur, un clavier et une souris. Un téléphone exécutant Edgepad est posé dans l’encoche au-dessus du clavier.",
+  "setup.phoneAlt":
+    "Le téléphone en gros plan, montrant les règles d’angle d’Edgepad, l’horloge, les jauges d’utilisation, le débit réseau, les anneaux CPU et mémoire, et les boutons multimédia.",
+  "setup.screenAlt":
+    "Une capture du même écran Edgepad : volume à 35, règles Zoom, Appli et Onglets dans les coins, et un morceau en cours de lecture au centre.",
+
+  "features.eyebrow": "Ce qu’il fait",
+  "features.title": "Tout l’écran du téléphone devient l’écran principal.",
+  "features.lede":
+    "Un geste est identifié là où le doigt se pose : dans la zone d’un coin, il appartient à cette règle jusqu’au bout ; sur un élément multimédia ou un bouton du haut, c’est un appui ; partout ailleurs, c’est le pavé tactile.",
+  "features.more": "Autres fonctionnalités",
+  "feature.dials.title": "Règles d’angle",
+  "feature.dials.body":
+    "Faites glisser le long d’une règle dans n’importe quel coin pour régler le volume, la luminosité, le zoom et plus encore. Le sens horaire augmente.",
+  "feature.trackpad.title": "Pavé tactile",
+  "feature.trackpad.body":
+    "Tout l’espace entre les coins déplace le pointeur. Un doigt clique, deux font défiler et font un clic droit, trois et quatre exécutent ce que vous choisissez.",
+  "feature.media.title": "Média",
+  "feature.media.body":
+    "Voyez ce qui est en cours de lecture et où en est le morceau. Précédent, lecture/pause et suivant restent là où vous les placez. Si plusieurs lecteurs sont ouverts, balayez la carte pour changer.",
+  "feature.keyboard.title": "Clavier",
+  "feature.keyboard.body":
+    "Un clavier complet à l’écran. Maintenez ou appuyez sur les touches de modification. Il s’ouvre en paysage.",
+  "feature.files.title": "Envoyer des fichiers",
+  "feature.files.body":
+    "Transférez un fichier ou un dossier dans les deux sens, sans limite de taille en Wi-Fi et USB et jusqu’à 2 GB en Bluetooth, depuis Commandes › Envoyer un fichier, la feuille de partage, ou la zone de notification et Envoyer vers sur l’ordinateur. Plusieurs fichiers partent à la suite, et un transfert interrompu reprend.",
+  "feature.presenter.title": "Présentateur et pointeur laser",
+  "feature.presenter.body":
+    "Diapositive suivante et précédente depuis le téléphone, y compris avec les touches de volume. Le pavé laser affiche un point rouge sur l’ordinateur sans rien laisser derrière.",
+  "feature.stats.title": "Statistiques",
+  "feature.stats.body":
+    "Commandes › Statistiques affiche le processeur, la mémoire, les disques et la batterie d’un ordinateur ou de ce téléphone, ainsi que le débit réseau et un test de débit que vous lancez vous-même. Activez les Statistiques système dans la fenêtre Intégrations de l’ordinateur.",
+  "feature.history.title": "Historique du presse-papiers",
+  "feature.history.body":
+    "Les dernières copies de l’ordinateur et du téléphone. Appuyez sur l’une d’elles pour la renvoyer. Windows propose aussi un panneau de presse-papiers avec Win+Alt+V.",
+  "feature.overlays.title": "Surcouches",
+  "feature.overlays.body":
+    "L’horloge, les statistiques, le réseau et Lecture en cours s’affichent derrière le pavé tactile sans jamais intercepter les gestes, chacun avec au moins 10 styles. Paramètres de l’écran principal › Affichage › Surcouches.",
+  "feature.profiles.title": "Profils d’apps",
+  "feature.profiles.body":
+    "Les règles et les gestes changent selon l’application au premier plan sur l’ordinateur. Désactivé par défaut. Windows, Mac et Linux sous X11.",
+  "feature.airMouse.title": "Souris aérienne",
+  "feature.airMouse.body":
+    "Inclinez le téléphone pour déplacer le pointeur tant qu’un doigt repose sur le pavé tactile. Elle s’arrête dès que le doigt se lève.",
+  "feature.floating.title": "Molettes flottantes",
+  "feature.floating.body":
+    "Gardez les règles au-dessus des autres applis sur le téléphone. Nécessite l’autorisation Android d’afficher par-dessus les autres applis et Rester connecté en arrière-plan.",
+  "feature.power.title": "Alimentation",
+  "feature.power.body":
+    "Verrouillez, mettez en veille, mettez en veille prolongée, redémarrez ou éteignez l’ordinateur depuis la fenêtre Commandes. Redémarrer et Éteindre attendent 60 s et peuvent être annulés sur le téléphone ou l’ordinateur. Chaque ordinateur n’affiche que ce qu’il prend en charge.",
+  "feature.tile.title": "Tuile des Paramètres rapides",
+  "feature.tile.body":
+    "Une tuile dans les paramètres rapides d’Android, et les boutons lecture/pause et volume dans la notification Rester connecté en arrière-plan.",
+  "feature.update.title": "Mise à jour intégrée",
+  "feature.update.body":
+    "Le téléphone propose Plus tard et Ignorer cette version. Windows, Mac et Linux vérifient une liste signée d’empreintes de fichiers avant de se remplacer.",
+  "feature.notifications.title": "Notifications de l’ordinateur",
+  "feature.notifications.body":
+    "Affiche les notifications de l’ordinateur sur le téléphone. Désactivé par défaut, et uniquement sous Linux pour l’instant.",
+  "feature.ai.title": "Pour les développeurs : écran IA",
+  "feature.ai.body":
+    "Facultatif, désactivé tant que rien n’est connecté dans la fenêtre Intégrations de l’ordinateur. Consultez les limites et les dépenses des sessions Claude Code, Codex, Gemini CLI et OpenCode et approuvez leurs demandes depuis le téléphone.",
+  "feature.uses.title": "Ce qu’utilise Edgepad",
+  "feature.uses.body":
+    "Une page listant chaque autorisation demandée par les applis et chaque destination réseau, ainsi que leur utilité. Paramètres › À propos et mises à jour.",
+  "feature.gamepad.title": "Manette",
+  "feature.gamepad.body":
+    "Jouez depuis l’autre bout de la pièce. Avec ViGEmBus sous Windows, c’est une véritable manette Xbox ; sans lui, elle envoie des touches de clavier et l’indique.",
+  "feature.bindings.title": "Votre manette, vos assignations",
+  "feature.bindings.body":
+    "Placez, dimensionnez, nommez et assignez chaque commande. Les dispositions sont conservées une par jeu.",
+  "feature.shapes.title": "Formes",
+  "feature.shapes.body":
+    "Appuyez longuement, puis dessinez une forme pour lancer une action ou une macro. Un tracé qui ne correspond à rien ne fait rien.",
+  "feature.macros.title": "Macros",
+  "feature.macros.body":
+    "Des boutons qui ouvrent une appli, un document, un dossier ou une adresse web, exécutent un raccourci, saisissent du texte ou lancent une commande. Regroupez-les dans des dossiers, ou transformez un dossier en scène qui ouvre toutes ses applis d’un appui. Vous les choisissez sur l’ordinateur ; le téléphone ne fait qu’appuyer dessus.",
+  "feature.annotate.title": "Annoter et Signer",
+  "feature.annotate.body":
+    "Dessinez sur l’écran de l’ordinateur avec le téléphone comme stylo, effacez, ou pointez avec un stylo laser éphémère sur une image de l’écran. Ou signez et enregistrez un PNG transparent.",
+  "feature.capture.title": "Capture",
+  "feature.capture.body":
+    "Prenez une capture d’écran ou lancez un enregistrement avec le raccourci propre à l’ordinateur, et tracez la zone depuis le téléphone.",
+  "feature.clipboard.title": "Partager le presse-papiers",
+  "feature.clipboard.body":
+    "Copiez sur l’un, collez sur l’autre : texte et images. Désactivé tant que vous ne l’activez pas au premier lancement.",
+  "feature.laptops.title": "Plusieurs ordinateurs",
+  "feature.laptops.body":
+    "Restez connecté à plusieurs ordinateurs et passez de l’un à l’autre avec la règle Changer d’ordinateur.",
+  "feature.connected.title": "Rester connecté en arrière-plan",
+  "feature.connected.body":
+    "Une notification maintient la connexion quand Edgepad est réduit. Activé par défaut ; désactivez-le dans Paramètres.",
+  "feature.security.title": "Niveaux de sécurité et code PIN",
+  "feature.security.body":
+    "Approuvez un téléphone une fois, ou demandez aussi un code PIN : une fois par téléphone, ou à chaque connexion.",
+  "feature.live.title": "État en direct",
+  "feature.live.body":
+    "Les règles affichent le volume réel, le mode muet et la luminosité de l’ordinateur, et suivent les changements effectués sur l’ordinateur.",
+
+  "how.eyebrow": "Comment ça fonctionne",
+  "how.title": "Deux programmes, une jointure, rien entre les deux.",
+  "how.lede":
+    "Les alternatives sont une appli de télécommande qui n’envoie que des touches multimédia, ou une appli de bureau à distance qui diffuse tout l’écran et demande un compte et un aller-retour réseau juste pour changer le volume. Edgepad n’est ni l’un ni l’autre.",
+  "how.pair.title": "Associez une fois, comme un casque",
+  "how.pair.body":
+    "Associez le téléphone dans les paramètres Bluetooth de l’ordinateur et confirmez le code des deux côtés. Il n’y a aucun compte. Le Wi-Fi et l’USB sont facultatifs, désactivés tant que vous ne les activez pas dans le menu de l’ordinateur, et utilisent un code d’association à usage unique. L’ordinateur demande une fois « Approuver NOM ? » ; vous pourrez oublier un téléphone plus tard dans Sécurité….",
+  "how.send.title": "Le téléphone envoie les gestes, l’ordinateur agit",
+  "how.send.body":
+    "Le téléphone transforme un geste en un court message tel que déplacer, cliquer ou faire défiler. L’ordinateur décide de ce que fait chaque message, de sorte qu’un téléphone peut demander une action mais jamais en inventer une. Un téléphone approuvé est un périphérique d’entrée de confiance : n’approuvez que le vôtre.",
+  "how.report.title": "L’ordinateur renvoie son état",
+  "how.report.body":
+    "Le volume, la luminosité et ce qui est en cours de lecture reviennent vers le téléphone, afin que les règles restent synchronisées avec l’ordinateur. Les détails du protocole sont dans la documentation.",
+  "how.transport.title": "Le transport",
+  "how.transport.body":
+    "Bluetooth Classic RFCOMM par défaut : un flux d’octets ordonné et chiffré entre deux appareils déjà associés, sans serveur ni découverte. Les connexions Wi-Fi et USB facultatives écoutent sur le port 47321 et s’associent une fois avec un code à six chiffres. Les trames font de 2 à 258 octets et partent en une seule écriture par lot ; une file de déplacements du pointeur se fusionne en un seul avant l’envoi, de sorte qu’une connexion lente rattrape son retard au lieu de lagger.",
+  "how.protocol": "Le protocole réseau, octet par octet",
+
+  "beam.phone": "Téléphone",
+  "beam.phoneDetail": "Reconnaît le geste",
+  "beam.link": "Connexion",
+  "beam.linkDetail": "Bluetooth, ou Wi-Fi et USB si activés",
+  "beam.laptop": "Ordinateur",
+  "beam.laptopDetail": "Exécute l’action",
+  "beam.caption":
+    "Les trames partent vers l’ordinateur. Le volume, le mode muet, la luminosité et Lecture en cours reviennent.",
+
+  "figure.label":
+    "L’écran principal du téléphone : une règle enroulée dans chacun des quatre coins, trois boutons en haut, les commandes média au centre, et le pavé tactile qui occupe tout le reste.",
+  "figure.title": "L’écran principal du téléphone",
+  "figure.volume": "VOL",
+  "figure.brightness": "LUM",
+  "figure.scrub": "LECT",
+  "figure.zoom": "ZOOM",
+  "figure.trackpad": "Pavé tactile",
+
+  "limits.eyebrow": "Le compromis",
+  "limits.title": "Ce qu’il ne fera pas.",
+  "limits.lede":
+    "Les limites propres à la connexion Bluetooth par défaut sont le prix à payer pour n’avoir aucun serveur entre les deux. Rien ici n’est caché parce que ce serait gênant.",
+  "limits.link":
+    "La connexion par défaut est le Bluetooth, donc les deux appareils doivent en disposer, et elle ne porte ni dans une autre pièce ni par Internet. Les connexions Wi-Fi et USB sont facultatives, testées avec un téléphone Android et un ordinateur portable Windows, pas avec un Mac ni un portable Linux.",
+  "limits.testing":
+    "Mac et Linux sont encore en phase de test. Utilisez-les à vos risques et périls. La version 5.0.0 a été testée sur un téléphone Android et un ordinateur Windows ; les applis Mac et Linux sont vérifiées par des tests automatisés en CI et ne sont pas confirmées sur un appareil, et la version Linux arm64 n’y a jamais été exécutée.",
+  "limits.release":
+    "Le téléphone et l’ordinateur doivent provenir de la même version. Une moitié 5.x refuse une moitié 4.x et indique quel côté mettre à jour.",
+  "limits.system":
+    "Certaines fonctionnalités dépendent du système : les notifications de l’ordinateur ne fonctionnent que sous Linux, les profils d’apps sous Windows, Mac et Linux sous X11, et le panneau du presse-papiers Win+Alt+V sous Windows.",
+  "limits.requirements":
+    "La partie ordinateur nécessite Windows 10 version 2004 ou ultérieure (64 bits), macOS 13 ou ultérieur, ou un ordinateur Linux 64 bits avec BlueZ. La partie téléphone nécessite Android 10 ou ultérieur.",
+  "limits.unsigned":
+    "Edgepad.exe n’est pas signé numériquement, donc SmartScreen avertit au premier lancement.",
+  "limits.gamepad":
+    "La manette virtuelle nécessite ViGEmBus, un pilote noyau tiers signé que vous installez vous-même. Il a été archivé par son auteur en novembre 2023 et ne reçoit plus de mises à jour, mais il reste signé et fonctionnel. Sans lui, la manette envoie des touches de clavier à la place, et l’ordinateur indique au téléphone dans quel mode elle se trouve.",
+  "limits.elevated":
+    "Le Gestionnaire des tâches, et tout programme exécuté en tant qu’administrateur, ignore le téléphone sauf si Edgepad est aussi exécuté en tant qu’administrateur. L’écran de verrouillage, les invites UAC et Ctrl+Alt+Del sont totalement inaccessibles.",
+  "limits.all": "Toutes les limites connues, répertoriées",
+
+  "proof.eyebrow": "Preuves",
+  "proof.title": "L’avis d’un utilisateur et une vidéo.",
+  "proof.video": "Vidéo sur YouTube",
+  "proof.videoLanguage": "En portugais",
+  "proof.numbers": "Chiffres mesurés",
+  "proof.measure": "Mesure",
+  "proof.response": "Temps de réponse aller-retour (médiane et étendue)",
+  "proof.reconnect": "Reconnexion après un appui (3 essais)",
+  "proof.wifi": "Wi-Fi",
+  "proof.bluetooth": "Bluetooth",
+  "proof.about11": "environ 11 ms",
+  "proof.underHalf": "moins de 0,5 s",
+  "proof.aboutHalf": "environ 0,5 s",
+  "proof.app":
+    "L’appli du téléphone s’ouvre en 0,22 s environ (3 lancements) et utilisait 51 à 65 Mo de mémoire une fois connectée.",
+  "proof.conditions":
+    "Un téléphone (Samsung Galaxy M42 5G, Android 13) en Wi-Fi 2,4 GHz, un ordinateur sous Windows 11, une version de test 5.6.1, le 24 décembre 2026. Vos appareils et votre Wi-Fi différeront.",
+  "review.label": "Avis d’un utilisateur",
+  "review.stars": "5 sur 5",
+  "review.credit":
+    "{author}, qui l’utilise tous les jours, sur GitHub, partagé avec son accord. {source}",
+  "review.source": "Source",
+
+  "get.eyebrow": "Télécharger",
+  "get.title": "Les deux applis, issues de la version {version}.",
+  "get.lede":
+    "Installez toujours les deux à partir de la même version : les deux se refusent lors de l’échange initial si leurs versions de protocole diffèrent, et l’indiquent. Cette version utilise le protocole version {protocol}.",
+  "get.laptop": "Ordinateur",
+  "get.laptopRequirement": "Windows 10 2004+",
+  "get.laptopStep1":
+    "Téléchargez-le. Un seul fichier autonome 64 bits ; l’ordinateur n’a pas besoin de .NET.",
+  "get.laptopStep2":
+    "Lancez-le. SmartScreen demande d’abord : Informations complémentaires, puis Exécuter quand même.",
+  "get.laptopStep3":
+    "Il se place dans la zone de notification. Activez-y les connexions Wi-Fi et USB si vous les voulez : les étapes Wi-Fi et USB sont dans le guide d’installation.",
+  "get.laptopStep4":
+    "Facultatif : installez ViGEmBus si vous voulez que la manette pilote un vrai contrôleur. Tout le reste fonctionne sans.",
+  "get.phone": "Téléphone",
+  "get.phoneRequirement": "Android 10+",
+  "get.phoneStep1":
+    "Téléchargez-le et ouvrez-le. Si le navigateur ou Android avertit, autorisez : Télécharger quand même, puis Paramètres pour autoriser l’installation, puis Installer quand même si Play Protect le demande.",
+  "get.phoneStep2":
+    "Autorisez « Appareils à proximité » au premier lancement. L’appli affiche les ordinateurs déjà associés en Bluetooth et, si vous activez le Wi-Fi et l’USB, détecte les ordinateurs sur votre réseau.",
+  "get.phoneStep3": "Ouvrez-la, appuyez sur l’ordinateur, et l’écran principal est là.",
+  "get.testingTitle":
+    "Mac et Linux sont encore en phase de test. Utilisez-les à vos risques et périls.",
+  "get.testingBody":
+    "L’appli Windows est celle qui a été exécutée sur un véritable ordinateur. L’appli Mac a été compilée et testée unitairement en CI, et l’appli Linux n’a pas encore été vue en fonctionnement sur un ordinateur Linux. Attendez-vous à quelques défauts et signalez ce que vous rencontrez. Sur Mac, la partie ordinateur est {mac} ; macOS la refuse au départ, choisissez donc Ouvrir quand même dans Réglages Système > Confidentialité et sécurité. Sous Linux, c’est {linux}{arm}, à installer avec sudo ./install.sh.",
+  "get.testingArm": " (ou {file} sur une machine ARM)",
+  "get.testingSteps": "Étapes d’installation Mac et Linux",
+  "get.windows": "Télécharger pour Windows",
+  "get.android": "Télécharger pour Android",
+  "get.all": "Tous les téléchargements",
+  "get.guide": "Guide d’installation complet",
+  "get.free":
+    "Gratuit et sous licence MIT. Il n’y a aucun compte à créer, aucun serveur à joindre et rien n’est renvoyé : les deux applis sont dans le dépôt, et la version est compilée à partir de celui-ci par GitHub Actions.",
+} satisfies Record<keyof typeof en, string>;
+
+export default home;

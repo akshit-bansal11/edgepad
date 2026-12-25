@@ -20,25 +20,6 @@
 
 <p align="center"><a href="https://getedgepad.com/#demo"><img src="../../assets/demo-poster.jpg" width="880" alt="Demonstração do Edgepad: um celular como touchpad, réguas e controles para um notebook. Assista no site."></a></p>
 
-## Sumário
-
-- [Por que o Edgepad](#por-que-o-edgepad)
-- [Recursos](#recursos)
-- [Setup do desenvolvedor](#setup-do-desenvolvedor)
-- [O que dizem](#o-que-dizem)
-- [Instalação](#instalação)
-- [Início rápido](#início-rápido)
-- [Como funciona](#como-funciona)
-- [Recursos opcionais](#recursos-opcionais)
-- [Idiomas](#idiomas)
-- [Segurança](#segurança)
-- [Desenvolvimento](#desenvolvimento)
-- [Como contribuir](#como-contribuir)
-- [Apoio](#apoio)
-- [Licença](#licença)
-- [Créditos](#créditos)
-- [Histórico de estrelas](#histórico-de-estrelas)
-
 ## Por que o Edgepad
 
 Ele foi feito para quando o notebook está do outro lado do cômodo em vez de na sua frente: ligado na TV, apoiado em uma mesa onde você não está sentado ou longe do alcance do receptor do mouse. As alternativas são um app de controle remoto que só manda teclas de mídia ou um app de acesso remoto que transmite a tela inteira e pede conta e passagem pela rede só para mudar o volume. O Edgepad não é nenhum dos dois. O celular e o notebook se pareiam uma vez, como um fone de ouvido, e depois conversam diretamente: sem conta, sem serviço intermediário e, por Bluetooth, sem Wi-Fi nenhum. A limitação é a do próprio Bluetooth: os dois lados precisam ter Bluetooth, e o sinal não atravessa outro cômodo nem a internet. As conexões por Wi-Fi e USB são opcionais, ficam desativadas até você ligar e usam um código de uso único.
@@ -47,6 +28,17 @@ Ele foi feito para quando o notebook está do outro lado do cômodo em vez de na
 > **Mac e Linux ainda estão em testes. Use por sua conta e risco.** O app do Windows é o que já foi rodado em um notebook de verdade; o app do Mac foi compilado e passou nos testes unitários no CI, e o app do Linux ainda não foi visto funcionando em um notebook Linux. Espere pequenos problemas e relate o que encontrar.
 
 ## Recursos
+
+- **A superfície de controle:** Réguas de canto · Touchpad e gestos · Mídia · Estado em tempo real
+- **Controles:** Teclado e Digitar texto · Gamepad · Macros · Anotar e assinar · Capturar
+- **Compartilhamento:** Área de transferência compartilhada · Histórico da área de transferência · Compartilhar > Edgepad · Enviar arquivos · Atualização no próprio app
+- **Apresentação e mobilidade:** Apresentador e ponteiro laser · Air mouse · Réguas flutuantes · Perfis de apps
+- **No celular:** Estatísticas · Sobreposições do touchpad · Energia · Bloco nas Configurações rápidas · Notificações do notebook
+- **Para desenvolvedores (opcional, desativado até conectar):** Tela de IA
+- **E mais:** 15 idiomas · O que o Edgepad usa · Níveis de segurança · Claro ou escuro, retrato ou paisagem
+
+<details>
+<summary><b>Todos os recursos</b></summary>
 
 **A superfície de controle**
 
@@ -99,7 +91,10 @@ Ele foi feito para quando o notebook está do outro lado do cômodo em vez de na
 
 Os detalhes de cada recurso estão no [guia do usuário](../USER-GUIDE.md).
 
-## Setup do desenvolvedor
+</details>
+
+<details>
+<summary><b>Setup do desenvolvedor</b></summary>
 
 A mesa onde o Edgepad é desenvolvido. O celular fica apoiado no encaixe do teclado com o volume, a faixa tocando, a carga do notebook, a velocidade da rede e os limites de uso de IA em uma só tela.
 
@@ -109,11 +104,26 @@ A mesa onde o Edgepad é desenvolvido. O celular fica apoiado no encaixe do tecl
 <img src="../../site/public/setup-screen.jpg" width="59%" alt="Captura da mesma tela do Edgepad: volume 35, réguas de zoom, apps e abas nos cantos e uma música tocando no centro.">
 </p>
 
-## O que dizem
+</details>
+
+## Provas
+
+**▶ [Canal WINchester: "MEU CELULAR AGORA CONTROLA TUDO NO MEU PC!"](https://www.youtube.com/watch?v=WMgWtFNndXM)** (YouTube, em português)
 
 > For years I looked for a way to sync the clipboard between my phone and my laptop over Bluetooth, and never found one I was happy with — until Edgepad. It treats the Bluetooth link as a first-class part of the product, and the features built on top of it are inventive, genuinely useful, and put together in a way that feels coherent and looks good. It went far beyond what I expected.
 >
 > ★★★★★ 5/5 — [@HaujetZhao](https://github.com/HaujetZhao), a daily user ([source](https://github.com/akshit-bansal11/edgepad/issues/63#issuecomment-6854915197))
+
+Medido em 24 de dezembro de 2026 com um Samsung Galaxy M42 5G (Android 13) e um notebook com Windows 11, versão de teste 5.6.1, telefone no Wi-Fi de 2,4 GHz.
+
+| | USB | Wi-Fi | Bluetooth |
+| --- | --- | --- | --- |
+| Tempo de resposta de ida e volta, mediana (faixa) | 7 ms (6-7) | ~11 ms (5-27) | 33 ms (29-44) |
+| Reconexão após um toque | menos de 0,5 s | menos de 0,5 s | cerca de 0,5 s |
+
+O app do telefone abre em cerca de 0,22 s e usou 51-65 MB de memória enquanto conectado. Um telefone e um notebook, então os seus números serão diferentes.
+
+**Em destaque em:** [Aura++](https://auraplusplus.com/projects/edgepad) · [ScrollLaunch](https://www.scrolllaunch.com/products/edgepad?ref=badge)
 
 ## Instalação
 
@@ -138,7 +148,8 @@ As versões também trazem `SHA256SUMS.txt`, e `gh attestation verify <file> --r
 
 Mais detalhes sobre conexão, Wi-Fi e USB, e o que fazer quando o notebook ignora o celular estão no [guia do usuário](../USER-GUIDE.md).
 
-## Como funciona
+<details>
+<summary><b>Como funciona</b></summary>
 
 O celular reconhece gestos e envia pequenos quadros semânticos (mover o ponteiro, pressionar um botão, executar a ação 3, ajustar o controle 0 para 55). O notebook mantém a tabela do que cada ação faz, executa usando as APIs da própria plataforma e devolve o estado atualizado para que as réguas mostrem valores reais. A conexão padrão é Bluetooth Classic RFCOMM entre dois aparelhos já pareados; a conexão opcional por Wi-Fi ou USB é criptografada e começa com um código de pareamento de uso único.
 
@@ -197,7 +208,12 @@ sequenceDiagram
 
 Leia mais: [docs/ARCHITECTURE.md](../ARCHITECTURE.md) sobre os apps, suas threads e o modelo de confiança, [docs/PROTOCOL.md](../PROTOCOL.md) sobre o formato na rede e a [documentação online](https://getedgepad.com/docs).
 
-## Recursos opcionais
+</details>
+
+<a id="recursos-opcionais"></a>
+
+<details>
+<summary><b>Recursos opcionais</b></summary>
 
 O Edgepad faz tudo acima sem nada disso. Esses recursos ficam aqui se você quiser, e cada um começa desativado até você ligar. No app do notebook, abra o menu e escolha **Integrações…**. Nada é presumido como instalado.
 
@@ -211,6 +227,8 @@ Para desenvolvedores, há também uma tela de IA. Ela nunca aparece nos Controle
 O que sai do notebook:
 
 - O teste de velocidade, só quando você toca em Testar velocidade na página Estatísticas do celular.
+- A verificação de atualizações: o app do notebook pergunta ao github.com qual é a versão mais nova ao iniciar e depois uma vez por dia, a menos que você desligue **Verificar atualizações diariamente**. A atualização que você escolher é baixada de lá.
+- Para uma macro que abre um endereço web, o notebook busca na internet o ícone desse site.
 - Nada mais. Não existe servidor nem telemetria. Cada destino está listado em [docs/DATA-AND-PERMISSIONS.md](../DATA-AND-PERMISSIONS.md).
 
 O que o notebook lê localmente:
@@ -254,15 +272,10 @@ Conectar o OpenCode:
 
 Antes de desinstalar o Edgepad, clique em **Desconectar** para cada ferramenta de IA na janela Integrações. Senão, sobra uma entrada em cada ferramenta.
 
-## Idiomas
+</details>
 
-O Edgepad fala inglês mais chinês simplificado, espanhol, hindi, alemão, francês, português (Brasil), japonês, árabe, russo, coreano, italiano, holandês, turco e polonês: 15 no total, no app do celular e no app do Windows. Os apps do Mac e do Linux seguem o idioma do sistema em 14 idiomas. O celular segue o idioma do sistema e, no Android 13 e posterior, o Edgepad pode ter um idioma próprio nas configurações de idioma por app do Android. O Windows segue seu idioma de exibição. Para tradutores: veja [docs/i18n/README.md](../i18n/README.md).
-
-## Segurança
-
-Somente um celular pareado com o notebook pode se conectar, e somente um celular para o qual você responde **Confiar** é aceito. Todo celular confiável tem controle no nível de teclado do notebook, então confie apenas nos seus. Um PIN opcional, definido somente no notebook, adiciona um bloqueio contra tentativas repetidas. Não há servidor, conta nem telemetria. Cada permissão, fluxo de dados e host da internet está listado em [docs/DATA-AND-PERMISSIONS.md](../DATA-AND-PERMISSIONS.md). Os limites e restrições conhecidos estão em [SECURITY.md](../../SECURITY.md) (relate falhas em privado, como descrito lá); os níveis e o PIN são explicados no [guia do usuário](../USER-GUIDE.md#security-levels-and-the-pin).
-
-## Desenvolvimento
+<details>
+<summary><b>Desenvolvimento</b></summary>
 
 Você precisa do JDK 17 e do Android SDK para o celular, do SDK do .NET fixado em `global.json` para Windows e Linux, de um Mac com Xcode para o app do Mac, do Node 26.15.1 ou posterior para o site e do PowerShell 7 para as verificações. Instale só o que a parte que você está alterando precisar. Um comando verifica tudo o que consegue rodar:
 
@@ -271,16 +284,30 @@ pwsh scripts/check.ps1                  # formats in place, then checks everythi
 pwsh scripts/check.ps1 -Ci              # what CI runs: fails on unformatted code instead of fixing it
 ```
 
-A estrutura do repositório, as verificações de cada app, como rodar localmente e o que os testes cobrem estão em [docs/DEVELOPING.md](../DEVELOPING.md); como enviar uma alteração está em [CONTRIBUTING.md](../../CONTRIBUTING.md).
+As versões são compiladas e publicadas pelo mantenedor; [CHANGELOG.md](../../CHANGELOG.md) lista o que mudou em cada uma.
+
+</details>
+
+## Documentação
+
+- [docs/USER-GUIDE.md](../USER-GUIDE.md)
+- [docs/ARCHITECTURE.md](../ARCHITECTURE.md)
+- [docs/PROTOCOL.md](../PROTOCOL.md)
+- [docs/DEVELOPING.md](../DEVELOPING.md)
+- [docs/DATA-AND-PERMISSIONS.md](../DATA-AND-PERMISSIONS.md)
+- [getedgepad.com/docs](https://getedgepad.com/docs)
+
+## Segurança
+
+Somente um celular pareado com o notebook pode se conectar, e somente um celular para o qual você responde **Confiar** é aceito. Todo celular confiável tem controle no nível de teclado do notebook, então confie apenas nos seus. Um PIN opcional, definido somente no notebook, adiciona um bloqueio contra tentativas repetidas. Não há servidor, conta nem telemetria. Cada permissão, fluxo de dados e host da internet está listado em [docs/DATA-AND-PERMISSIONS.md](../DATA-AND-PERMISSIONS.md). Os limites e restrições conhecidos estão em [SECURITY.md](../../SECURITY.md) (relate falhas em privado, como descrito lá); os níveis e o PIN são explicados no [guia do usuário](../USER-GUIDE.md#security-levels-and-the-pin).
 
 ## Como contribuir
 
 - **Um bug, ou algo que o Edgepad deveria fazer:** [abra uma issue](https://github.com/akshit-bansal11/edgepad/issues/new/choose). Os modelos de relato de bug e sugestão de recurso pedem as informações necessárias para agir. Abra uma antes de começar algo maior que uma correção, para discutirmos o desenho antes de escrever código.
 - **Uma falha de segurança:** relate em privado, como descrito em [SECURITY.md](../../SECURITY.md), e não em uma issue pública.
 - **Comportamento inadequado:** todos aqui seguem o [código de conduta](../../CODE_OF_CONDUCT.md), que explica como relatar uma violação em privado.
-- **Uma alteração:** faça em uma branch do seu fork, rode as verificações até passar sem erros, envie a branch para o seu fork e abra um pull request para `main` aqui. O CI roda as verificações de todos os apps em cada pull request, e as do site quando o site ou as fixtures do protocolo mudam. [CONTRIBUTING.md](../../CONTRIBUTING.md) traz os detalhes: manter os apps sincronizados, testes, mensagens de commit e estilo.
 
-As versões são compiladas e publicadas pelo mantenedor; [CHANGELOG.md](../../CHANGELOG.md) lista o que mudou em cada uma.
+A estrutura do repositório, as verificações de cada app, como rodar localmente e o que os testes cobrem estão em [docs/DEVELOPING.md](../DEVELOPING.md); como enviar uma alteração está em [CONTRIBUTING.md](../../CONTRIBUTING.md).
 
 ## Apoio
 
@@ -292,10 +319,6 @@ O Edgepad é gratuito e continua gratuito. Se ele é útil para você e quiser a
 
 Uma estrela, um relato de bug ou recomendar para alguém ajuda tanto quanto. Dúvidas, ideias e setups são bem-vindos no [servidor do Discord](https://discord.gg/3TmAEYzX5), e qualquer outro assunto em [support@getedgepad.com](mailto:support@getedgepad.com).
 
-## Em destaque em
-
-[Aura++](https://auraplusplus.com/projects/edgepad) · [ScrollLaunch](https://www.scrolllaunch.com/products/edgepad?ref=badge) · [WINchester Channel no YouTube: "I TURNED MY PHONE INTO A FULL-FUNCTION MOUSE!"](https://www.youtube.com/watch?v=WMgWtFNndXM)
-
 ## Licença
 
 [MIT](../../LICENSE).
@@ -303,11 +326,20 @@ Uma estrela, um relato de bug ou recomendar para alguém ajuda tanto quanto. Dú
 ## Créditos
 
 - Obrigado a [@HaujetZhao](https://github.com/HaujetZhao) por pedir as traduções ([#63](https://github.com/akshit-bansal11/edgepad/issues/63)) e o campo Digitar texto na superfície de controle ([#65](https://github.com/akshit-bansal11/edgepad/issues/65)), ambos descritos com tanta clareza que foram diretos de implementar, e pela avaliação acima.
+
+<details>
+<summary><b>Licenças de terceiros e marcas</b></summary>
+
 - Os ícones do app do celular são do próprio Edgepad, desenhados para ele (grade de 24 px, traço 1,5, pontas arredondadas). Os ícones dos apps desktop são do [Lucide](https://lucide.dev), ISC licence; os poucos que vieram do Feather são MIT. Os apps desktop desenham os próprios caminhos do Lucide, e o texto da licença vai dentro do exe junto com os ícones. O APK também o carrega em `assets/licenses/Lucide-LICENSE.txt`, porque a nota musical do logotipo do app ainda é do Lucide.
 - A fonte é a [Lato](https://www.latofonts.com), de Łukasz Dziedzic, SIL Open Font License 1.1. Os dois apps a incluem, e a licença vai dentro do APK em `assets/licenses/Lato-OFL.txt` e dentro do exe junto com as fontes. O site também exibe código em [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono), sob a mesma licença.
 - Os logotipos dos players de mídia (Spotify, Netflix, YouTube e os demais, em `android/app/src/main/res/raw`) são marcas registradas de seus respectivos donos. O celular exibe um deles apenas para indicar qual app está tocando no notebook; isso não implica endosso nem afiliação com nenhum deles. Os arquivos SVG foram fornecidos pelo mantenedor e são exibidos como foram recebidos.
 - O app do Windows usa [NAudio](https://github.com/naudio/NAudio) (MIT), `System.Management` e [Nefarius.ViGEm.Client](https://github.com/nefarius/ViGEm.NET) (MIT); o app do Linux usa [Avalonia](https://avaloniaui.net), Avalonia.Desktop e Avalonia.Themes.Fluent (12.2.1, MIT) e Tmds.DBus.Protocol (0.95.2, MIT), com cada licença lida do nuspec do pacote; o Avalonia também traz SkiaSharp (3.119.4) e HarfBuzzSharp (8.3.1.3) com seus pacotes `NativeAssets.Linux` (MIT), cujas bibliotecas nativas são empacotadas no app do Linux e compilam Skia, HarfBuzz, FreeType, libpng, zlib e outros códigos sob suas próprias licenças, listadas no `THIRD-PARTY-NOTICES.txt` desses pacotes; o app do celular usa [AndroidSVG](https://github.com/BigBadaboom/androidsvg) (Apache 2.0). Os avisos de todos os pacotes empacotados em cada app desktop e do runtime .NET são gerados por `scripts/notices.sh` na compilação: embutidos no exe como `THIRD-PARTY-NOTICES.txt` e no pacote Linux em `licenses/`. O [ViGEmBus](https://github.com/nefarius/ViGEmBus) (BSD 3-Clause) é uma instalação separada e não é distribuído com o Edgepad.
 
-## Histórico de estrelas
+</details>
+
+<details>
+<summary><b>Histórico de estrelas</b></summary>
 
 [![Gráfico do histórico de estrelas](https://api.star-history.com/svg?repos=akshit-bansal11/edgepad&type=Date)](https://star-history.com/#akshit-bansal11/edgepad&Date)
+
+</details>

@@ -67,8 +67,9 @@ export function LinkBeam({
   const phone = useRef<HTMLDivElement>(null);
   const link = useRef<HTMLDivElement>(null);
   const laptop = useRef<HTMLDivElement>(null);
-  // The beams run only while the figure is on screen.
-  const onScreen = useInView(container);
+  // The beams start the first time the figure is seen, cross once each (the last ends
+  // 4.9 s later) and do not start again.
+  const onScreen = useInView(container, { once: true });
 
   const beam = {
     containerRef: container,

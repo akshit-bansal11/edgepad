@@ -23,10 +23,28 @@ function isChunk(value: unknown): value is Chunk {
   );
 }
 
+/*
+  Chinese and Japanese put no spaces between words, so the browser's own word segmenter
+  splits them, for the text and the query alike. Every other language, English included,
+  keeps MiniSearch's splitting.
+*/
+const UNSPACED = ["ja", "zh-hans"];
+
+function segmenter(lang: string) {
+  if (!UNSPACED.includes(lang)) return undefined;
+  const words = new Intl.Segmenter(lang, { granularity: "word" });
+  return (text: string) =>
+    Array.from(words.segment(text))
+      .filter((part) => part.isWordLike)
+      .map((part) => part.segment);
+}
+
 /** Titles weigh more than body text; every term must match (as a prefix, or within a typo). */
-function searcherFor(chunks: Chunk[]): Searcher {
+function searcherFor(chunks: Chunk[], lang: string): Searcher {
+  const tokenize = segmenter(lang);
   const mini = new MiniSearch<Chunk>({
     idField: "u",
+    ...(tokenize && { tokenize }),
     fields: ["t", "x"],
     searchOptions: {
       boost: { t: 3 },
@@ -46,11 +64,12 @@ function searcherFor(chunks: Chunk[]): Searcher {
   };
 }
 
-/** The built index. A malformed entry is skipped rather than trusted. */
-export async function loadIndex(): Promise<Searcher> {
-  const res = await fetch("/search-index.json", { cache: "force-cache" });
+/** This language's built index. A malformed entry is skipped rather than trusted. */
+export async function loadIndex(lang: string): Promise<Searcher> {
+  const file = lang === "en" ? "/search-index.json" : `/search-index.${lang}.json`;
+  const res = await fetch(file, { cache: "force-cache" });
   if (!res.ok) throw new Error(`search index: ${res.status}`);
   const data: unknown = await res.json();
   if (!Array.isArray(data)) throw new Error("search index: not a list");
-  return searcherFor(data.filter(isChunk));
+  return searcherFor(data.filter(isChunk), lang);
 }

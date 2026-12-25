@@ -1,4 +1,4 @@
-import { C, ExternalLink, Note, P, Section, Sub } from "@/components/section";
+import { ExternalLink, Note, P, Section, Sub } from "@/components/section";
 import {
   Accordion,
   AccordionContent,
@@ -6,238 +6,18 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { Badge } from "@/components/ui/badge";
+import { type DocsDictionary, getDictionary, getDocs } from "@/i18n/dictionaries";
+import type { Lang } from "@/i18n/languages";
+import { md } from "@/i18n/md";
 import { REPO } from "@/lib/nav";
 
-type Decision = { id: string; question: string; answer: string; rejected?: string };
-
-const DECISIONS: Decision[] = [
-  {
-    id: "transport",
-    question: "Why Bluetooth Classic RFCOMM?",
-    answer:
-      "It gives an ordered, encrypted byte stream on both ends between two already-paired devices, with no server and no discovery. Bluetooth was also the requirement. Wi-Fi and USB connections are an optional extra from 4.0.0.",
-    rejected:
-      "BLE GATT: Windows as a GATT server is unreliable across adapters, and GATT is datagram-shaped where an ordered stream is wanted. Wi-Fi or LAN: needs a shared network and a discovery step, so it is an optional extra rather than the default.",
-  },
-  {
-    id: "csharp",
-    question: "Why C# on .NET for the laptop half?",
-    answer:
-      "The Windows Bluetooth (WinRT), SendInput, Core Audio and WMI APIs are all first-class from .NET, and a self-contained single-file exe needs nothing installed on the laptop. The Linux app is C# too, so it shares the protocol, trust and dispatch code with the Windows one.",
-    rejected: "Python, which was left open as a choice.",
-  },
-  {
-    id: "tray",
-    question: "Why a tray app rather than a Windows service?",
-    answer:
-      "Services run in session 0 and can neither inject input into the desktop nor reach the user’s audio session. Edgepad is a per-user tray app that starts at login through the HKCU Run key.",
-  },
-  {
-    id: "binary",
-    question: "Why binary fixed-size frames rather than JSON lines?",
-    answer:
-      "Latency became the priority, so each frame is a 1-byte type plus a payload whose length is fixed by that type. An unknown type closes the connection.",
-  },
-  {
-    id: "semantic",
-    question: "Why does the phone send semantic frames instead of keystrokes?",
-    answer:
-      "The phone recognises gestures; the laptop owns the table of what each action id does. That keeps the two halves independently versionable and makes an unknown id something to drop rather than something to misexecute.",
-  },
-  {
-    id: "fixtures",
-    question: "Why are the protocol tables plain text files?",
-    answer:
-      "Both test suites read protocol/frames.txt and protocol/actions.txt at run time, so one file drives assertions in two codebases and a one-sided codec change fails a test. Plain text rather than JSON because org.json is a stub that throws in JVM unit tests.",
-  },
-  {
-    id: "views",
-    question: "Why platform views on Android rather than Compose?",
-    answer:
-      "AGP 9 compiles Kotlin itself and its migration guide says nothing about the Compose compiler plugin under it. The control surface has to be a custom View either way, for raw MotionEvents and unbuffered dispatch. The result is that JUnit is the app’s only dependency.",
-  },
-  {
-    id: "trust",
-    question: "Why trust on first use rather than a pairing code?",
-    answer:
-      "Bluetooth pairing already happened in the laptop’s own Bluetooth settings, and re-asking for a code at every connection would be a second, weaker version of a step the OS did properly. Each phone is asked about once and remembered by address when the owner says yes; the Security… window lists them, each with Forget, and has Forget all…. Since 4.0.0 the owner can choose level 2 or 3 to add a six-digit PIN on top. It is only a million values, so what stops guessing is the lock-out, and pairing stays the gate.",
-  },
-  {
-    id: "drop",
-    question: "Why are unknown ids dropped rather than refused?",
-    answer:
-      "A malformed frame (bad type, length, magic or flag byte) closes the connection. A well-formed frame naming something this side does not know is dropped and counted. That lets a newer phone talk to an older laptop, and is why new ids do not force a protocol bump.",
-  },
-  {
-    id: "brightness",
-    question: "Why does brightness run on its own thread?",
-    answer:
-      "A WMI call is far slower than a frame. Queueing brightness writes would make a dial drag lag further behind the finger the longer it moved, so the worker keeps only the latest value.",
-  },
-  {
-    id: "release",
-    question: "Why does the injector release everything when a session ends?",
-    answer:
-      "Alt is genuinely held across frames during an app switch. A link dropped mid-gesture would otherwise leave Alt (or a mouse button) stuck down on the laptop.",
-  },
-  {
-    id: "lock",
-    question: "Why does Lock call LockWorkStation instead of sending Win+L?",
-    answer: "Windows ignores an injected Win+L.",
-  },
-  {
-    id: "placement",
-    question: "Why are the dials fixed to corners?",
-    answer:
-      "Dials were freely placeable along the edge for several releases. They are back in the four corners because eleven kinds competing for four named places is a choice a settings screen can present, where an arbitrary position along an edge is a fiddle. The corner arc follows the display’s own rounding.",
-  },
-  {
-    id: "twofinger",
-    question: "Why are two-finger gestures no longer assignable?",
-    answer:
-      "Drag to scroll, pinch to zoom, tap to right-click are what a hand already expects from a trackpad. A phone that answers them differently reads as broken rather than as configured. Three and four fingers stay assignable.",
-  },
-  {
-    id: "vigem",
-    question: "Why does the gamepad need a driver you install yourself?",
-    answer:
-      "Windows has no way for a user-mode program to present a controller. A game that reads XInput reads a device on the bus, so producing one means a kernel driver, and ViGEmBus is the signed one that already exists. Edgepad references its client library, talks to the driver if it is there, and falls back to sending keyboard keys if it is not, which is the state most laptops are in, and the laptop says which state it is in rather than letting the pad fail silently.",
-    rejected:
-      "Shipping or installing the driver from Edgepad: a self-contained exe that quietly installs a kernel driver is not something to do to somebody’s laptop, and the exe is not code-signed. Writing our own: an unsigned driver needs test-signing mode, which is the same reason a virtual Precision Touchpad was rejected. Staying with keys: a stick quantised to eight compass sectors cannot be analog, and a game that only reads controllers sees nothing at all.",
-  },
-  {
-    id: "unistroke",
-    question: "Why does a shape that matches nothing do nothing?",
-    answer:
-      "The matcher scores a stroke against every shape you drew and needs both a good enough score and a wide enough margin over the runner-up before it fires. Below either, nothing runs. The alternative is the nearest binding firing on a scrawl, which is worse than no answer: a wrong macro has already opened something.",
-    rejected:
-      "Always running the nearest match. Also $1's per-axis box fit, which makes a tall I and a round O the same blob, and $1's rotation normalisation, because a C turned around is not a C.",
-  },
-  {
-    id: "layoutnames",
-    question: "Why does a colliding gamepad layout name cost a number?",
-    answer:
-      "Saving a second layout as Elden Ring gives you Elden Ring 2. Overwriting would throw away an arrangement that cannot be got back, and refusing needs somewhere to print an error that a popup over a full-screen canvas does not have. Saving under a built-in name shadows that layout rather than adding a second row of the same name, so Edgepad’s own Xbox can always be got back and can never be renamed away.",
-  },
-  {
-    id: "monogram",
-    question: "Why is the playing app a monogram rather than its icon?",
-    answer:
-      "The laptop sends the app’s name as TEXT kind 1 and the phone draws its first letter in a ring. Sending the icon bitmap means much larger frames over RFCOMM, and Win32 and packaged apps keep their icons in different places. Player logos supplied as SVGs are drawn exactly as given.",
-  },
-  {
-    id: "theme",
-    question: "Why does the theme use the system’s per-app night mode?",
-    answer:
-      "UiModeManager.setApplicationNightMode is remembered by the system, so Edgepad stores no preference of its own for it. The surface is black on white or white on black; there is no accent colour in the product.",
-  },
-  {
-    id: "singleinstance",
-    question: "Why does a new laptop copy ask the old one to quit?",
-    answer:
-      "A named mutex plus a quit event: the new copy sets the event and waits up to ten seconds for the lock, and explains itself if it does not get it. Killing the other process was rejected as heavy-handed, and would also kill a copy you meant to keep.",
-  },
-  {
-    id: "versionednames",
-    question: "Why are the release assets named for their version?",
-    answer:
-      "So several downloads on one phone or laptop can be told apart: Edgepad-4.0.0.apk, not a fourth Edgepad (3).apk. Until September 2026 they had stable names so releases/latest/download/Edgepad.apk always resolved to the newest build, but nothing used that link. CI artifacts were rejected as a distribution channel because they expire and need a GitHub login.",
-  },
-];
-
+type DocsKey = keyof DocsDictionary;
+type Decision = { id: string; question: DocsKey; answer: DocsKey; rejected?: DocsKey };
 type Limit = {
-  title: string;
-  body: string;
+  title: DocsKey;
+  body: DocsKey;
   kind: "not built" | "unverified" | "accepted";
 };
-
-const LIMITS: Limit[] = [
-  {
-    title: "Round trips are measured on one pair of devices",
-    body: "On 17 December 2026 the app’s own readout showed about 8 ms over USB, 15 ms over Wi-Fi and 36 ms over Bluetooth, between one Android 13 phone and one Windows laptop. That is a message there and back, not the time from a touch to the pointer moving, and other devices will differ.",
-    kind: "accepted",
-  },
-  {
-    title: "The feel constants are first guesses",
-    body: "Pointer gain, scroll units per dp, zoom and switch step sizes in TrackpadRecognizer; base units per dp, units per step and the haptic notch size in Dial; the ruler sizes and hit depths in ControlSurface; the stick dead zone in PadAxis. They are tuned by feel rather than measured, so expect to adjust the sensitivity settings to taste.",
-    kind: "unverified",
-  },
-  {
-    title: "No real stroke has been scored against the shape thresholds",
-    body: "MIN_SCORE and MIN_MARGIN in Shapes decide how close is close enough and by how much the best match must beat the runner-up before it fires. Both are unmeasured guesses, like every other feel constant here, and they are the two numbers worth tuning if shapes fire too readily or not readily enough.",
-    kind: "unverified",
-  },
-  {
-    title: "ViGEmBus is archived and unmaintained",
-    body: "The virtual controller is a third-party signed kernel driver its author archived in November 2023; it receives no updates. It remains signed and installs and works today, and nothing about Edgepad can change that. Edgepad neither ships it nor installs it, works without it, and says on the gamepad screen which of the two modes it is in. A Windows release that stopped accepting the driver would take the controller with it and leave keyboard mode.",
-    kind: "accepted",
-  },
-  {
-    title: "A ViGEmBus installed mid-session is not noticed until you reconnect",
-    body: "The driver is looked for once per connection and the answer kept, because the phone sends PAD_ATTACH whenever the gamepad screen opens and retrying an absent driver would be a probe and a log line per press. The cost is one reconnect after an install you are already watching.",
-    kind: "accepted",
-  },
-  {
-    title: "A gamepad layout saved by 2.x is refused, not migrated",
-    body: "A 2.x layout has no controller bindings in it to migrate, so migrating would be a lie; the first built-in layout, now a real controller, takes its place. Dragged positions are lost, once. The old single-layout key is still read once on update, so an arrangement already in the 3.0 encoding becomes the first entry in the library rather than being dropped with it.",
-    kind: "accepted",
-  },
-  {
-    title: "Overlay mode is not built",
-    body: "A mode that draws only the dials over whatever is on screen, kept alive by a foreground service, is planned and does not exist. In overlay mode nothing can be claimed back from Android’s own gestures, so corner drags may be stolen by the assistant gesture or the notification shade.",
-    kind: "not built",
-  },
-  {
-    title: "No keyboard-backlight dial",
-    body: "It was asked for. Windows has no general API for a laptop keyboard backlight: it goes through the maker’s own driver and utility. Windows Dynamic Lighting covers only compliant RGB devices, and whether any given laptop’s keyboard is one has not been checked. Left open rather than guessed at.",
-    kind: "not built",
-  },
-  {
-    title: "Android’s back gesture wins some of the edge",
-    body: "Back-gesture exclusion is requested for every dial, but Android honours at most 200dp per vertical edge and the bottom cannot be claimed at all. With some layouts parts of a ruler will lose to the back gesture under gesture navigation. Immersive mode may soften it; untested.",
-    kind: "accepted",
-  },
-  {
-    title: "Seeking depends on the player",
-    body: "Media position is read from Windows' system media transport controls and seeking uses TryChangePlaybackPositionAsync, which is dropped where the player does not allow it. Browsers vary by site.",
-    kind: "accepted",
-  },
-  {
-    title: "A background browser tab keeps the browser’s name",
-    body: "Only the front tab titles the window, so a stream playing in a background tab is reported as the browser. A packaged app is matched by its own id instead.",
-    kind: "accepted",
-  },
-  {
-    title: "SendInput cannot reach elevated windows",
-    body: "An elevated window, a UAC prompt or the secure desktop silently refuses injected input. That is Windows protecting them. The refusals are counted and logged once per session.",
-    kind: "accepted",
-  },
-  {
-    title: "Edgepad.exe is not code-signed",
-    body: "SmartScreen warns on every download. Acceptable for a small audience; it is the largest drop-off point if traffic is ever driven at it.",
-    kind: "accepted",
-  },
-  {
-    title: "The Mac app is ad hoc signed and not notarised",
-    body: "The project has no Apple Developer ID, so macOS refuses the app on first launch until you choose Open Anyway, and treats every new version as a different app, so the input-control permission has to be granted again after each update. Check the zip against SHA256SUMS.txt.",
-    kind: "accepted",
-  },
-  {
-    title: "The Mac app has not been run on a real Mac",
-    body: "It has been compiled and unit-tested in CI. Nothing that touches Bluetooth, input injection, audio or the display has been exercised on hardware, and it has no now playing, level readout or virtual controller yet.",
-    kind: "accepted",
-  },
-  {
-    title: "The Linux app has not been seen working on a Linux laptop",
-    body: "It is built and unit-tested in CI. Nothing that touches BlueZ, uinput, the sound server, the tray or the annotation overlay has been seen working on a Linux laptop. The shortcuts behind task view, show desktop, search, notifications and switching desktops are chosen per desktop for GNOME and KDE and were written from memory, a desktop that is neither drops them, and on Wayland annotate is best effort because the compositor may ignore the overlay’s always-on-top request. docs/LINUX.md lists every unverified item.",
-    kind: "unverified",
-  },
-  {
-    title: "Artifact sizes",
-    body: "Edgepad.exe is about 58.5 MB as a compressed single file, down from roughly 143 MB uncompressed. Edgepad.apk is about 2.3 MB with R8 off, mostly the Kotlin standard library. Follow-ups, not defects.",
-    kind: "accepted",
-  },
-];
 
 const HISTORY: { version: string; date: string; summary: string }[] = [
   {
@@ -335,28 +115,237 @@ const LIMIT_VARIANT: Record<Limit["kind"], "default" | "outline" | "solid"> = {
  * The reference sections that close /docs: decisions, limits, history, and the licence
  * and credits.
  */
-export function ReferenceSections() {
+export function ReferenceSections({ lang }: { lang: Lang }) {
+  const t = getDocs(lang);
+  const newTab = getDictionary(lang)["link.newTab"];
+
+  const decisions: Decision[] = [
+    {
+      id: "transport",
+      question: "docs.decisions.transportQ",
+      answer: "docs.decisions.transportA",
+      rejected: "docs.decisions.transportR",
+    },
+    {
+      id: "csharp",
+      question: "docs.decisions.csharpQ",
+      answer: "docs.decisions.csharpA",
+      rejected: "docs.decisions.csharpR",
+    },
+    {
+      id: "tray",
+      question: "docs.decisions.trayQ",
+      answer: "docs.decisions.trayA",
+    },
+    {
+      id: "binary",
+      question: "docs.decisions.binaryQ",
+      answer: "docs.decisions.binaryA",
+    },
+    {
+      id: "semantic",
+      question: "docs.decisions.semanticQ",
+      answer: "docs.decisions.semanticA",
+    },
+    {
+      id: "fixtures",
+      question: "docs.decisions.fixturesQ",
+      answer: "docs.decisions.fixturesA",
+    },
+    {
+      id: "views",
+      question: "docs.decisions.viewsQ",
+      answer: "docs.decisions.viewsA",
+    },
+    {
+      id: "trust",
+      question: "docs.decisions.trustQ",
+      answer: "docs.decisions.trustA",
+    },
+    {
+      id: "drop",
+      question: "docs.decisions.dropQ",
+      answer: "docs.decisions.dropA",
+    },
+    {
+      id: "brightness",
+      question: "docs.decisions.brightnessQ",
+      answer: "docs.decisions.brightnessA",
+    },
+    {
+      id: "release",
+      question: "docs.decisions.releaseQ",
+      answer: "docs.decisions.releaseA",
+    },
+    {
+      id: "lock",
+      question: "docs.decisions.lockQ",
+      answer: "docs.decisions.lockA",
+    },
+    {
+      id: "placement",
+      question: "docs.decisions.placementQ",
+      answer: "docs.decisions.placementA",
+    },
+    {
+      id: "twofinger",
+      question: "docs.decisions.twofingerQ",
+      answer: "docs.decisions.twofingerA",
+    },
+    {
+      id: "vigem",
+      question: "docs.decisions.vigemQ",
+      answer: "docs.decisions.vigemA",
+      rejected: "docs.decisions.vigemR",
+    },
+    {
+      id: "unistroke",
+      question: "docs.decisions.unistrokeQ",
+      answer: "docs.decisions.unistrokeA",
+      rejected: "docs.decisions.unistrokeR",
+    },
+    {
+      id: "layoutnames",
+      question: "docs.decisions.layoutnamesQ",
+      answer: "docs.decisions.layoutnamesA",
+    },
+    {
+      id: "monogram",
+      question: "docs.decisions.monogramQ",
+      answer: "docs.decisions.monogramA",
+    },
+    {
+      id: "theme",
+      question: "docs.decisions.themeQ",
+      answer: "docs.decisions.themeA",
+    },
+    {
+      id: "singleinstance",
+      question: "docs.decisions.singleinstanceQ",
+      answer: "docs.decisions.singleinstanceA",
+    },
+    {
+      id: "versionednames",
+      question: "docs.decisions.versionednamesQ",
+      answer: "docs.decisions.versionednamesA",
+    },
+  ];
+
+  const limits: Limit[] = [
+    {
+      title: "docs.limits.rttTitle",
+      body: "docs.limits.rttBody",
+      kind: "accepted",
+    },
+    {
+      title: "docs.limits.feelTitle",
+      body: "docs.limits.feelBody",
+      kind: "unverified",
+    },
+    {
+      title: "docs.limits.shapesTitle",
+      body: "docs.limits.shapesBody",
+      kind: "unverified",
+    },
+    {
+      title: "docs.limits.vigemArchivedTitle",
+      body: "docs.limits.vigemArchivedBody",
+      kind: "accepted",
+    },
+    {
+      title: "docs.limits.vigemReconnectTitle",
+      body: "docs.limits.vigemReconnectBody",
+      kind: "accepted",
+    },
+    {
+      title: "docs.limits.layout2xTitle",
+      body: "docs.limits.layout2xBody",
+      kind: "accepted",
+    },
+    {
+      title: "docs.limits.overlayTitle",
+      body: "docs.limits.overlayBody",
+      kind: "not built",
+    },
+    {
+      title: "docs.limits.backlightTitle",
+      body: "docs.limits.backlightBody",
+      kind: "not built",
+    },
+    {
+      title: "docs.limits.backGestureTitle",
+      body: "docs.limits.backGestureBody",
+      kind: "accepted",
+    },
+    {
+      title: "docs.limits.seekingTitle",
+      body: "docs.limits.seekingBody",
+      kind: "accepted",
+    },
+    {
+      title: "docs.limits.backgroundTabTitle",
+      body: "docs.limits.backgroundTabBody",
+      kind: "accepted",
+    },
+    {
+      title: "docs.limits.elevatedTitle",
+      body: "docs.limits.elevatedBody",
+      kind: "accepted",
+    },
+    {
+      title: "docs.limits.unsignedExeTitle",
+      body: "docs.limits.unsignedExeBody",
+      kind: "accepted",
+    },
+    {
+      title: "docs.limits.macAdHocTitle",
+      body: "docs.limits.macAdHocBody",
+      kind: "accepted",
+    },
+    {
+      title: "docs.limits.macHardwareTitle",
+      body: "docs.limits.macHardwareBody",
+      kind: "accepted",
+    },
+    {
+      title: "docs.limits.linuxHardwareTitle",
+      body: "docs.limits.linuxHardwareBody",
+      kind: "unverified",
+    },
+    {
+      title: "docs.limits.artifactSizesTitle",
+      body: "docs.limits.artifactSizesBody",
+      kind: "accepted",
+    },
+  ];
+
+  const limitLabel: Record<Limit["kind"], string> = {
+    "not built": t["docs.limits.kindNotBuilt"],
+    unverified: t["docs.limits.kindUnverified"],
+    accepted: t["docs.limits.kindAccepted"],
+  };
+
   return (
     <>
       <Section
         id="decisions"
-        eyebrow="Reference"
-        title="Design decisions"
-        lede="Each of these had a real alternative that was considered and rejected. The reason is kept with the rule, because a rule stripped of its reasoning gets re-litigated by the next person who reads it."
+        eyebrow={t["docs.decisions.eyebrow"]}
+        title={t["docs.decisions.title"]}
+        lede={t["docs.decisions.lede"]}
       >
         <Accordion
           type="multiple"
           className="bg-card shadow-card rounded-[var(--radius-panel)] px-5"
         >
-          {DECISIONS.map((decision) => (
+          {decisions.map((decision) => (
             <AccordionItem key={decision.id} value={decision.id}>
-              <AccordionTrigger>{decision.question}</AccordionTrigger>
+              <AccordionTrigger>{t[decision.question]}</AccordionTrigger>
               <AccordionContent>
-                <p>{decision.answer}</p>
+                <p>{t[decision.answer]}</p>
                 {decision.rejected ? (
                   <p className="mt-3">
-                    <span className="label">Rejected</span>{" "}
-                    <span className="ml-1">{decision.rejected}</span>
+                    <span className="label">{t["docs.decisions.rejected"]}</span>{" "}
+                    <span className="ms-1">{t[decision.rejected]}</span>
                   </p>
                 ) : null}
               </AccordionContent>
@@ -367,51 +356,50 @@ export function ReferenceSections() {
 
       <Section
         id="limits"
-        eyebrow="Reference"
-        title="Known limits"
-        lede="What is not built, what is not verified, and what is a deliberate trade. Nothing here is hidden because it is inconvenient."
+        eyebrow={t["docs.limits.eyebrow"]}
+        title={t["docs.limits.title"]}
+        lede={t["docs.limits.lede"]}
       >
         <div className="grid gap-3">
-          {LIMITS.map((limit) => (
+          {limits.map((limit) => (
             <div
               key={limit.title}
               className="bg-card shadow-card rounded-[var(--radius-card)] p-5"
             >
               <div className="flex flex-wrap items-start justify-between gap-3">
-                <p className="text-base font-bold">{limit.title}</p>
-                <Badge variant={LIMIT_VARIANT[limit.kind]}>{limit.kind}</Badge>
+                <p className="text-base font-bold">{t[limit.title]}</p>
+                <Badge variant={LIMIT_VARIANT[limit.kind]}>
+                  {limitLabel[limit.kind]}
+                </Badge>
               </div>
               <p className="text-dim mt-2 max-w-[70ch] text-[0.9375rem] leading-relaxed">
-                {limit.body}
+                {t[limit.body]}
               </p>
             </div>
           ))}
         </div>
 
-        <Sub>Not goals</Sub>
-        <P>
-          No account, no server, no telemetry, and no web deployment: Edgepad ships as
-          native apps from GitHub Releases and there is nothing to host. The default
-          Bluetooth link does not reach another room or the internet, and it is not
-          meant to; the optional Wi-Fi link stays on the local network.
-        </P>
+        <Sub id="not-goals">{t["docs.limits.notGoalsTitle"]}</Sub>
+        <P>{t["docs.limits.notGoalsBody"]}</P>
       </Section>
 
       <Section
         id="history"
-        eyebrow="Reference"
-        title="Version history"
-        lede={
-          <>
-            The full record is{" "}
-            <ExternalLink href={`${REPO}/blob/main/CHANGELOG.md`}>
+        eyebrow={t["docs.history.eyebrow"]}
+        title={t["docs.history.title"]}
+        lede={md(t["docs.history.lede"], {
+          changelog: (
+            <ExternalLink href={`${REPO}/blob/main/CHANGELOG.md`} newTab={newTab}>
               CHANGELOG.md
             </ExternalLink>
-            , which follows Keep a Changelog. Versions follow Semantic Versioning.
-          </>
-        }
+          ),
+        })}
       >
-        <div className="grid gap-3">
+        <div
+          className="grid gap-3"
+          lang={lang === "en" ? undefined : "en"}
+          dir={lang === "en" ? undefined : "ltr"}
+        >
           {HISTORY.map((entry) => (
             <div
               key={entry.version}
@@ -428,79 +416,83 @@ export function ReferenceSections() {
           ))}
         </div>
 
-        <Note label="Both halves, same release">
-          The two apps refuse each other at the handshake when their protocol versions
-          differ, and say so. 1.0.0 through 2.3.0 all speak version 3, so any two of
-          them interoperate, and only the matching pair knows about the newer controls.
-          3.0.0 through 3.5.0 speak version 4, 4.0.0 through 4.2.1 speak version 5 and
-          every 5.x release speaks version 6; each refuses the others outright, which is
-          what a new frame type costs.
-        </Note>
+        <Note label={t["docs.history.noteLabel"]}>{t["docs.history.note"]}</Note>
       </Section>
 
-      <Section id="credits" eyebrow="Reference" title="Licence and credits" lede="MIT.">
-        <ul className="text-dim max-w-[70ch] list-disc space-y-2 pl-5 text-[0.9375rem] leading-relaxed">
+      <Section
+        id="credits"
+        eyebrow={t["docs.credits.eyebrow"]}
+        title={t["docs.credits.title"]}
+        lede={t["docs.credits.lede"]}
+      >
+        <ul className="text-dim max-w-[70ch] list-disc space-y-2 ps-5 text-[0.9375rem] leading-relaxed">
           <li>
-            The phone app&apos;s icons are Edgepad&apos;s own, drawn for it. The desktop
-            apps&apos; icons are{" "}
-            <ExternalLink href="https://lucide.dev">Lucide</ExternalLink>, ISC licence;
-            the few that came from Feather are MIT. The desktop apps draw Lucide&apos;s
-            own paths, and the licence text ships inside the exe beside the icons. The
-            APK also carries it as <C>assets/licenses/Lucide-LICENSE.txt</C>, because
-            the app logo&apos;s music note is still Lucide&apos;s.
+            {md(t["docs.credits.icons"], {
+              lucide: (
+                <ExternalLink href="https://lucide.dev" newTab={newTab}>
+                  Lucide
+                </ExternalLink>
+              ),
+            })}
           </li>
           <li>
-            The typeface is{" "}
-            <ExternalLink href="https://www.latofonts.com">Lato</ExternalLink>, by
-            Łukasz Dziedzic, SIL Open Font License 1.1. Both apps bundle it, and its
-            licence ships inside the APK as <C>assets/licenses/Lato-OFL.txt</C> and
-            inside the exe beside the fonts. This site also sets code in{" "}
-            <ExternalLink href="https://github.com/JetBrains/JetBrainsMono">
-              JetBrains Mono
-            </ExternalLink>
-            , under the same licence.
+            {md(t["docs.credits.typeface"], {
+              lato: (
+                <ExternalLink href="https://www.latofonts.com" newTab={newTab}>
+                  Lato
+                </ExternalLink>
+              ),
+              jetbrainsMono: (
+                <ExternalLink
+                  href="https://github.com/JetBrains/JetBrainsMono"
+                  newTab={newTab}
+                >
+                  JetBrains Mono
+                </ExternalLink>
+              ),
+            })}
+          </li>
+          <li>{t["docs.credits.logos"]}</li>
+          <li>
+            {md(t["docs.credits.deps"], {
+              vigemClient: (
+                <ExternalLink
+                  href="https://github.com/nefarius/ViGEm.NET"
+                  newTab={newTab}
+                >
+                  Nefarius.ViGEm.Client
+                </ExternalLink>
+              ),
+              androidSvg: (
+                <ExternalLink
+                  href="https://github.com/BigBadaboom/androidsvg"
+                  newTab={newTab}
+                >
+                  AndroidSVG
+                </ExternalLink>
+              ),
+            })}
           </li>
           <li>
-            The media players&apos; logos (Spotify, Netflix, YouTube and the rest) are
-            trademarks of their owners. The phone shows one only to say which app is
-            playing on the laptop; that implies no endorsement by, or affiliation with,
-            any of them. The SVG files were supplied by the maintainer and are drawn as
-            supplied.
+            {md(t["docs.credits.linux"], {
+              avalonia: (
+                <ExternalLink href="https://avaloniaui.net" newTab={newTab}>
+                  Avalonia
+                </ExternalLink>
+              ),
+            })}
           </li>
           <li>
-            The Mac app has no third-party dependencies. The Windows laptop app depends
-            on NAudio (for volume, MIT), <C>System.Management</C> (for WMI brightness)
-            and{" "}
-            <ExternalLink href="https://github.com/nefarius/ViGEm.NET">
-              Nefarius.ViGEm.Client
-            </ExternalLink>{" "}
-            (the client for the virtual controller, MIT), and nothing else. The phone
-            app depends on{" "}
-            <ExternalLink href="https://github.com/BigBadaboom/androidsvg">
-              AndroidSVG
-            </ExternalLink>{" "}
-            (to draw the mark and the logos, Apache 2.0), and on JUnit for its tests
-            only.
-          </li>
-          <li>
-            The Linux app depends on{" "}
-            <ExternalLink href="https://avaloniaui.net">Avalonia</ExternalLink>,
-            Avalonia.Desktop and Avalonia.Themes.Fluent (all 12.2.1, for the tray and
-            the windows, MIT) and Tmds.DBus.Protocol (0.95.2, for D-Bus, which BlueZ
-            speaks, MIT). Avalonia in turn brings SkiaSharp (3.119.4) and HarfBuzzSharp
-            (8.3.1.3) with their Linux native libraries, all MIT, which are bundled into
-            the app; those packages&apos; own THIRD-PARTY-NOTICES.txt lists the code
-            compiled into the native libraries (Skia, HarfBuzz, FreeType, libpng, zlib
-            and others) under its own licences. Each licence was read from the
-            package&apos;s own nuspec.
-          </li>
-          <li>
-            The virtual controller itself is{" "}
-            <ExternalLink href="https://github.com/nefarius/ViGEmBus">
-              ViGEmBus
-            </ExternalLink>
-            , BSD 3-Clause licence, by Benjamin Höglinger-Stelzer. It is a separate
-            install and is not distributed with Edgepad.
+            {md(t["docs.credits.vigemBus"], {
+              vigemBus: (
+                <ExternalLink
+                  href="https://github.com/nefarius/ViGEmBus"
+                  newTab={newTab}
+                >
+                  ViGEmBus
+                </ExternalLink>
+              ),
+            })}
           </li>
         </ul>
       </Section>
