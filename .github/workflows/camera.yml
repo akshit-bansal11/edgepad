@@ -52,6 +52,7 @@ jobs:
           $env:EDGEPAD_CAMERA_DLL = "$PWD/target/release/edgepad_camera.dll"
           cargo test --release --locked -p edgepad-camera-host --test end_to_end -- --ignored --nocapture in_process
       - name: Install, and read the virtual camera as an app does
+        id: install
         run: |
           $ver = [Environment]::OSVersion.Version
           Write-Host "Windows $ver"
@@ -59,7 +60,7 @@ jobs:
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           cargo test --release --locked -p edgepad-camera-host --test end_to_end -- --ignored --nocapture virtual_camera
       - name: Remove, and check nothing is left
-        if: always()
+        if: always() && steps.install.outcome != 'skipped'
         run: |
           ./target/release/edgepad-camera-setup.exe remove | Out-Host
           if ($LASTEXITCODE) { exit $LASTEXITCODE }

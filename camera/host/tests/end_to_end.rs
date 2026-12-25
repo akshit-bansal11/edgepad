@@ -8,7 +8,9 @@ use std::time::{Duration, Instant};
 use edgepad_camera_common::CLSID;
 use edgepad_camera_host::{Feed, VirtualCamera, test_picture};
 use windows::Win32::Media::MediaFoundation::*;
-use windows::Win32::System::Com::{COINIT_MULTITHREADED, CoInitializeEx, CoTaskMemFree, IClassFactory};
+use windows::Win32::System::Com::{
+    COINIT_MULTITHREADED, CoInitializeEx, CoTaskMemFree, IClassFactory,
+};
 use windows::Win32::System::LibraryLoader::{GetProcAddress, LoadLibraryW};
 use windows::core::{GUID, HRESULT, HSTRING, Interface, PWSTR, s};
 
@@ -29,7 +31,8 @@ fn source(feed: &Feed) -> IMFMediaSource {
     unsafe {
         let library = LoadLibraryW(&HSTRING::from(path)).unwrap();
         let address = GetProcAddress(library, s!("DllGetClassObject")).unwrap();
-        let get: GetClass = std::mem::transmute::<unsafe extern "system" fn() -> isize, GetClass>(address);
+        let get: GetClass =
+            std::mem::transmute::<unsafe extern "system" fn() -> isize, GetClass>(address);
         let mut raw = std::ptr::null_mut();
         get(&CLSID, &IClassFactory::IID, &mut raw).ok().unwrap();
         let factory = IClassFactory::from_raw(raw);
@@ -46,8 +49,16 @@ struct Want {
     height: u32,
 }
 
-const NV12: Want = Want { subtype: MFVideoFormat_NV12, width: 1280, height: 720 };
-const RGB: Want = Want { subtype: MFVideoFormat_RGB32, width: 1920, height: 1080 };
+const NV12: Want = Want {
+    subtype: MFVideoFormat_NV12,
+    width: 1280,
+    height: 720,
+};
+const RGB: Want = Want {
+    subtype: MFVideoFormat_RGB32,
+    width: 1920,
+    height: 1080,
+};
 
 struct Camera {
     reader: IMFSourceReader,
@@ -62,14 +73,20 @@ impl Camera {
             let reader = MFCreateSourceReaderFromMediaSource(source, None).unwrap();
             let stream = MF_SOURCE_READER_FIRST_VIDEO_STREAM.0 as u32;
             let size = (u64::from(want.width) << 32) | u64::from(want.height);
-            let found = (0..).map_while(|i| reader.GetNativeMediaType(stream, i).ok()).find(|kind| {
-                kind.GetGUID(&MF_MT_SUBTYPE).unwrap() == want.subtype
-                    && kind.GetUINT64(&MF_MT_FRAME_SIZE).unwrap() == size
-            });
+            let found = (0..)
+                .map_while(|i| reader.GetNativeMediaType(stream, i).ok())
+                .find(|kind| {
+                    kind.GetGUID(&MF_MT_SUBTYPE).unwrap() == want.subtype
+                        && kind.GetUINT64(&MF_MT_FRAME_SIZE).unwrap() == size
+                });
             reader
                 .SetCurrentMediaType(stream, None, &found.expect("the camera offers this format"))
                 .unwrap();
-            Self { reader, want, last: 0 }
+            Self {
+                reader,
+                want,
+                last: 0,
+            }
         }
     }
 
@@ -89,7 +106,11 @@ impl Camera {
                         Some(&mut sample),
                     )
                     .unwrap();
-                assert_eq!(flags & MF_SOURCE_READERF_ERROR.0 as u32, 0, "the camera reported an error");
+                assert_eq!(
+                    flags & MF_SOURCE_READERF_ERROR.0 as u32,
+                    0,
+                    "the camera reported an error"
+                );
                 let Some(sample) = sample else { continue };
                 assert!(time >= self.last, "timestamps went backwards");
                 self.last = time;
@@ -101,7 +122,12 @@ impl Camera {
                 let sum: u64 = if self.want.subtype == MFVideoFormat_NV12 {
                     bytes[..pixels].iter().map(|&y| u64::from(y)).sum()
                 } else {
-                    bytes[..pixels * 4].as_chunks::<4>().0.iter().map(|p| u64::from(p[1])).sum()
+                    bytes[..pixels * 4]
+                        .as_chunks::<4>()
+                        .0
+                        .iter()
+                        .map(|p| u64::from(p[1]))
+                        .sum()
                 };
                 buffer.Unlock().unwrap();
                 return sum / pixels as u64;
@@ -167,7 +193,10 @@ fn in_process_frames_arrive_and_never_freeze() {
         }
         let took = started.elapsed();
         println!("45 frames in {took:?}");
-        assert!(took > Duration::from_secs(1), "faster than a camera: {took:?}");
+        assert!(
+            took > Duration::from_secs(1),
+            "faster than a camera: {took:?}"
+        );
     });
 
     // The last picture must not stay.
@@ -189,16 +218,25 @@ fn devices() -> Vec<IMFActivate> {
         MFCreateAttributes(&mut attributes, 1).unwrap();
         let attributes = attributes.unwrap();
         attributes
-            .SetGUID(&MF_DEVSOURCE_ATTRIBUTE_SOURCE_TYPE, &MF_DEVSOURCE_ATTRIBUTE_SOURCE_TYPE_VIDCAP_GUID)
+            .SetGUID(
+                &MF_DEVSOURCE_ATTRIBUTE_SOURCE_TYPE,
+                &MF_DEVSOURCE_ATTRIBUTE_SOURCE_TYPE_VIDCAP_GUID,
+            )
             .unwrap();
         let (mut list, mut count) = (std::ptr::null_mut(), 0);
         MFEnumDeviceSources(&attributes, &mut list, &mut count).unwrap();
         let mut found = Vec::new();
         for index in 0..count as usize {
-            let Some(device) = list.add(index).read() else { continue };
+            let Some(device) = list.add(index).read() else {
+                continue;
+            };
             let (mut name, mut length) = (PWSTR::null(), 0);
             device
-                .GetAllocatedString(&MF_DEVSOURCE_ATTRIBUTE_FRIENDLY_NAME, &mut name, &mut length)
+                .GetAllocatedString(
+                    &MF_DEVSOURCE_ATTRIBUTE_FRIENDLY_NAME,
+                    &mut name,
+                    &mut length,
+                )
                 .unwrap();
             let text = name.to_string().unwrap();
             CoTaskMemFree(Some(name.0.cast()));
