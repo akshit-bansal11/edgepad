@@ -635,6 +635,9 @@ enum class Feature(
 
     /** Network links only: the laptop can show the phone's camera. */
     CAMERA("cam"),
+
+    /** Network links only: the phone can watch the laptop's camera, stream 4. */
+    LAPTOP_CAMERA("lapcam"),
     ;
 
     companion object {
