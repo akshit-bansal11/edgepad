@@ -121,6 +121,10 @@ internal sealed partial class ScreenStreamer(
                 TrySendState(MediaCode.Failed);
             }
         }
+        catch (Exception e) when (e is IOException or ObjectDisposedException)
+        {
+            // The viewer left while a record was on its way; the session says that the view ended.
+        }
         catch (OperationCanceledException)
         {
             // The session ended while the bar was on its way.

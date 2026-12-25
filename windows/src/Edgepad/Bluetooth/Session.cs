@@ -226,7 +226,17 @@ internal sealed partial class Session(
 
             if (outcome == HandshakeOutcome.Media)
             {
-                RunMedia(live!, stream);
+                try
+                {
+                    RunMedia(live!, stream);
+                }
+                // Either end closing the socket is how a view ends: not an error, and not a session. A record that breaks
+                // the protocol is still logged below.
+                catch (Exception e) when (e is IOException or ObjectDisposedException or COMException or OperationCanceledException)
+                {
+                }
+
+                Log.Write(stream == 1 ? "Screen view ended" : "Phone picture view ended");
                 return;
             }
 

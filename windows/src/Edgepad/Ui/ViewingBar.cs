@@ -39,7 +39,9 @@ internal sealed partial class ViewingBar : Form
         MaximizeBox = false;
         TopMost = true;
         StartPosition = FormStartPosition.Manual;
-        Text = watching;
+        // The sentence is in the body only: a caption repeating it said everything twice. Screen readers get it as the name.
+        Text = "Edgepad";
+        AccessibleName = watching;
         BackColor = palette.Card;
         AccessibleRole = AccessibleRole.Alert;
         text.Text = watching;

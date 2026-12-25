@@ -293,9 +293,10 @@ internal sealed class H264Encoder : IDisposable
 
     private static H264Encoder? Try(string name, IMFActivate? activate, Func<IMFTransform> create, int width, int height, int fps, int bitrate)
     {
+        IMFTransform? made = null;
         try
         {
-            var encoder = new H264Encoder(create(), activate, width, height, fps, bitrate);
+            var encoder = new H264Encoder(made = create(), activate, width, height, fps, bitrate);
             Log.Write($"Video encoder \"{name}\" accepted {width}x{height} at {fps} fps");
             return encoder;
         }
@@ -303,6 +304,11 @@ internal sealed class H264Encoder : IDisposable
         {
             Log.Write($"Video encoder \"{name}\" refused {width}x{height} at {fps} fps: 0x{e.HResult:X8} {e.Message}");
             _ = activate?.ShutdownObject();
+            if (made is not null)
+            {
+                Marshal.ReleaseComObject(made);
+            }
+
             return null;
         }
     }
