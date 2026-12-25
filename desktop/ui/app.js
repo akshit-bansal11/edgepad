@@ -20,7 +20,7 @@ const PAGES = [
 ];
 
 // What only the window cares about: searches, the open tab, a half-written macro, the open dialog.
-const view = { search: '', folder: '', macroSearch: '', draft: null, level: null, dialog: null, video: null, captures: [] };
+const view = { search: '', folder: '', macroSearch: '', draft: null, level: null, dialog: null, video: null, captures: [], webcam: null };
 const main = document.getElementById('main');
 const nav = document.getElementById('nav');
 const dialog = document.getElementById('dialog');
@@ -141,6 +141,12 @@ const ACTIONS = {
   photo: () => video.takePhoto(),
   record: () => (video.recorded() === null ? video.record() : video.stopRecording()),
   show: (a) => app.host.show(a.id).catch(fail),
+  // Setup runs only from these two clicks.
+  webcamSetup: () => app.host.webcamSetup(false).catch(fail),
+  webcamRemove: () => {
+    view.dialog = null;
+    return app.host.webcamSetup(true).catch(fail);
+  },
 };
 
 // The code is a secret: it is asked for only while the dialog is up.
@@ -160,6 +166,8 @@ function dropDialog() {
 function leave(page) {
   const id = { screen: 2, camera: 3 }[page];
   if (!id) return;
+  // An installed webcam goes on without its page, which only stops decoding.
+  if (id === 3 && ['ready', 'inUse'].includes(view.webcam)) return video.hide(id);
   const told = id === 2 ? app.state.screen.status : app.state.camera.status;
   if (!video.isOn(id) && told === 'off') return;
   video.stop(id);
@@ -245,6 +253,7 @@ function hear({ key, value }) {
   else if (key === 'video') video.set(value);
   else if (key === 'captures') view.captures = value;
   else if (key === 'finish') video.stopRecording();
+  else if (key === 'webcam') view.webcam = value;
   else app.state[key] = value;
   if (key === 'phone' && !value) {
     video.stop(2);
@@ -263,6 +272,7 @@ app = await connect(
 video = createVideo({ host: app.host, send, page: () => current()[0], changed: () => render(), fail });
 view.video = video;
 view.captures = app.captures;
+view.webcam = app.webcam;
 for (const said of app.videos) video.set(said);
 useStrings(app.strings, app.rtl);
 for (const update of early) hear(update);

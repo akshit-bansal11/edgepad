@@ -4,17 +4,18 @@
 mod captures;
 mod shell;
 mod taskbar;
+mod webcam;
 
 use std::collections::BTreeMap;
 use std::path::PathBuf;
 use std::sync::mpsc::{channel, Receiver, Sender};
-use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+use std::sync::{Arc, Mutex, MutexGuard, OnceLock, PoisonError};
 use std::thread;
 use std::time::Duration;
 
 use edgepad_core::{
     set_strings, Command, Engine, Event, PipeEngine, SampleEngine, Scenario, Snapshot, VideoState,
-    VideoUnit,
+    VideoUnit, WebcamHandle, WebcamState,
 };
 use serde::Serialize;
 use serde_json::{json, Value};
@@ -32,6 +33,8 @@ pub struct App {
     /// The real engine's pictures are queued here; the sample has none.
     pipe: Option<Arc<PipeEngine>>,
     pub captures: captures::Store,
+    /// Only with the real engine, on Windows.
+    pub webcam: OnceLock<WebcamHandle>,
 }
 
 pub struct View {
@@ -45,6 +48,10 @@ pub struct View {
     pub video_link: Option<Channel<InvokeResponseBody>>,
     /// What the engine last said of each stream.
     pub videos: BTreeMap<u8, VideoState>,
+    /// What the Camera page says of the webcam; none hides it.
+    webcam: Option<WebcamState>,
+    /// The phone is a webcam now.
+    pub webcam_running: bool,
 }
 
 impl View {
@@ -58,6 +65,26 @@ impl View {
 }
 
 impl App {
+    /// Stop ends the webcam at once, whoever said it: the page or the tray.
+    fn before(&self, command: &Command) {
+        if matches!(command, Command::CameraLive { on: false, .. }) {
+            if let Some(webcam) = self.webcam.get() {
+                webcam.stop();
+            }
+        }
+    }
+
+    /// Whether the camera's stream goes on without a page.
+    pub fn webcam_installed(&self) -> bool {
+        self.webcam.get().is_some_and(WebcamHandle::installed)
+    }
+
+    pub fn quit_webcam(&self) {
+        if let Some(webcam) = self.webcam.get() {
+            webcam.quit();
+        }
+    }
+
     pub fn video_taken(&self, stream: u8) {
         if let Some(pipe) = &self.pipe {
             pipe.video_taken(stream);
@@ -78,6 +105,7 @@ impl App {
     /// For the tray, the window and the drop target. It returns at once, so that the main thread never
     /// waits for the engine, and commands keep their order.
     pub fn run(&self, command: Command) {
+        self.before(&command);
         // The thread that takes them lives as long as the app.
         let _ = self.commands.send(command);
     }
@@ -91,6 +119,7 @@ struct Hello {
     strings: BTreeMap<String, String>,
     videos: Vec<VideoState>,
     captures: Vec<captures::Shot>,
+    webcam: Option<WebcamState>,
 }
 
 /// The page asks once: the state now; `updates` carries every change after it, and `pictures` the video.
@@ -112,11 +141,13 @@ fn connect(
         strings: view.strings.clone(),
         videos: view.videos.values().copied().collect(),
         captures,
+        webcam: view.webcam,
     }
 }
 
 #[tauri::command]
 async fn dispatch(app: State<'_, App>, command: Command) -> Result<(), String> {
+    app.before(&command);
     let engine = Arc::clone(&app.engine);
     let asked = tauri::async_runtime::spawn_blocking(move || {
         allow_foreground();
@@ -192,6 +223,7 @@ fn listen(handle: &AppHandle, events: Receiver<Event>) {
             Event::Closed => {
                 // There is no page to tell if it fails.
                 let _ = captures::finish(&app);
+                app.quit_webcam();
                 // Gone within two seconds, even if the main thread is stuck.
                 thread::spawn(|| {
                     thread::sleep(Duration::from_secs(1));
@@ -264,10 +296,13 @@ fn main() {
             page_link: None,
             video_link: None,
             videos: BTreeMap::new(),
+            webcam: None,
+            webcam_running: false,
         }),
         commands,
         pipe,
         captures: captures::Store::default(),
+        webcam: OnceLock::new(),
         engine: Arc::clone(&engine),
     };
     // The engine starts the app hidden and says when to show; alone, the app shows itself.
@@ -285,12 +320,14 @@ fn main() {
             captures::record_start,
             captures::record_write,
             captures::record_end,
-            captures::show_capture
+            captures::show_capture,
+            webcam::webcam_setup
         ])
         .on_window_event(shell::window_event)
         .setup(move |tauri_app| {
             let handle = tauri_app.handle().clone();
             shell::create_tray(&handle)?;
+            webcam::start(&handle);
             if show {
                 shell::open(&handle, None);
             }
@@ -319,6 +356,7 @@ fn main() {
         Ok(built) => built.run(|handle, event| {
             if matches!(event, RunEvent::Exit) {
                 let _ = captures::finish(&handle.state::<App>());
+                handle.state::<App>().quit_webcam();
             }
             if let RunEvent::ExitRequested {
                 code: None, api, ..
