@@ -8,7 +8,6 @@ using Edgepad.Macros;
 using Edgepad.Net;
 using Edgepad.Network;
 using Edgepad.Notify;
-using Edgepad.Protocol;
 using Edgepad.Startup;
 using Edgepad.Streaming;
 using Edgepad.Transfer;
@@ -415,11 +414,11 @@ internal sealed partial class TrayContext
                 announcedDriver,
                 offered is { } version && updateReady ? new DesktopUpdate(version.ToString(), Mnemonic.Plain(updateLabel), installing) : null),
             new DesktopScreen(
-                host.PhoneStream(2) == StreamState.Live,
+                host.PhoneStream(2) == Protocol.StreamState.Live,
                 LiveViews.Shared.All is [var viewing, ..] ? DesktopLimit.Cut(viewing.Phone, DesktopLimit.Name) : null,
                 PhoneMediaStatus(2)),
             new DesktopCamera(
-                host.PhoneStream(3) == StreamState.Live, PhoneMediaStatus(3), cameraFacing, DesktopQuality.Full, null, [], false),
+                host.PhoneStream(3) == Protocol.StreamState.Live, PhoneMediaStatus(3), cameraFacing, DesktopQuality.Full, null, [], false),
             new DesktopFiles(
                 Transfers(),
                 [.. recent.All.Select(file => new DesktopFinished(
