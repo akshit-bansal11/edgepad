@@ -7,6 +7,7 @@ using Xunit;
 namespace Edgepad.Tests;
 
 // A fake camera, card, lock and encoder: no real camera is ever opened.
+[Collection("pool")]
 public sealed class LaptopCameraTests : IDisposable
 {
     private readonly string folder = Directory.CreateTempSubdirectory("edgepad-tests-").FullName;
@@ -160,6 +161,54 @@ public sealed class LaptopCameraTests : IDisposable
         }
 
         Assert.True(SpinWait.SpinUntil(() => opened[0].Closed, 1000));
+        await view.Leave();
+    }
+
+    [Theory]
+    [InlineData("stop")]
+    [InlineData("lock")]
+    [InlineData("card")]
+    public async Task AStarvedPoolDoesNotKeepTheCameraOpen(string what)
+    {
+        var view = Watch("Pixel");
+        view.UntilFrame();
+        stall = true;
+        Assert.True(blocked.Wait(5000, TestContext.Current.CancellationToken));
+
+        // Every worker waits, and so does whatever is queued behind them.
+        using (var release = new ManualResetEventSlim())
+        using (var left = new CountdownEvent(2000))
+        {
+            for (var i = 0; i < 2000; i++)
+            {
+                ThreadPool.UnsafeQueueUserWorkItem(
+                    _ =>
+                    {
+                        release.Wait();
+                        left.Signal();
+                    },
+                    null);
+            }
+
+            switch (what)
+            {
+                case "stop":
+                    stop!();
+                    break;
+                case "lock":
+                    desktop = LockState.Locked;
+                    break;
+                default:
+                    inView = false;
+                    break;
+            }
+
+            var closed = SpinWait.SpinUntil(() => opened[0].Closed, 1000);
+            release.Set();
+            Assert.True(left.Wait(30_000, TestContext.Current.CancellationToken));
+            Assert.True(closed);
+        }
+
         await view.Leave();
     }
 
@@ -428,3 +477,7 @@ public sealed class LaptopCameraTests : IDisposable
         }
     }
 }
+
+// Alone: one of its tests takes every thread of the pool.
+[CollectionDefinition("pool", DisableParallelization = true)]
+public sealed class PoolCollection;
