@@ -2,27 +2,27 @@
 
 use std::fs;
 
-use edgepad_core::{Gate, Offer, Writing};
+use edgepad_core::{Gate, Verdict, Writing};
 
 #[test]
 fn nothing_passes_before_a_key_frame_and_it_is_asked_for_once() {
     let mut gate = Gate::default();
-    assert_eq!(gate.offer(false), Offer::Ask);
-    assert_eq!(gate.offer(false), Offer::Drop);
-    assert_eq!(gate.offer(true), Offer::Pass);
+    assert_eq!(gate.offer(false), Verdict::Ask);
+    assert_eq!(gate.offer(false), Verdict::Drop);
+    assert_eq!(gate.offer(true), Verdict::Pass);
 }
 
 #[test]
 fn a_third_unit_is_dropped_and_so_is_all_up_to_the_next_key_frame() {
     let mut gate = Gate::default();
-    assert_eq!(gate.offer(true), Offer::Pass);
-    assert_eq!(gate.offer(false), Offer::Pass);
-    assert_eq!(gate.offer(false), Offer::Ask);
+    assert_eq!(gate.offer(true), Verdict::Pass);
+    assert_eq!(gate.offer(false), Verdict::Pass);
+    assert_eq!(gate.offer(false), Verdict::Ask);
     gate.taken();
-    assert_eq!(gate.offer(false), Offer::Drop);
-    assert_eq!(gate.offer(true), Offer::Pass);
+    assert_eq!(gate.offer(false), Verdict::Drop);
+    assert_eq!(gate.offer(true), Verdict::Pass);
     gate.taken();
-    assert_eq!(gate.offer(false), Offer::Pass);
+    assert_eq!(gate.offer(false), Verdict::Pass);
 }
 
 #[test]

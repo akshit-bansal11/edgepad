@@ -17,4 +17,4 @@ pub use sample::SampleEngine;
 pub use state::*;
 pub use strings::{set_strings, text};
 pub use tray::{action, mark_icon, menu, tooltip, Action, Dots, Item};
-pub use video::{Gate, Offer, Stage, VideoState, VideoUnit};
+pub use video::{Gate, Verdict, Stage, VideoState, VideoUnit};

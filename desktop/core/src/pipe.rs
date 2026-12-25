@@ -8,7 +8,7 @@ use std::thread;
 use std::time::Duration;
 
 use crate::protocol::{page, read_frame, write_json, Frame, Message, PROTOCOL, TO_APP_CAP};
-use crate::video::{Gate, Offer, VideoState, VideoUnit};
+use crate::video::{Gate, Verdict, VideoState, VideoUnit};
 use crate::{Command, Engine, EngineError, Snapshot, Update};
 
 const HANDSHAKE: Duration = Duration::from_secs(10);
@@ -136,13 +136,13 @@ impl PipeEngine {
     fn picture(&self, stream: u8, key: bool, payload: Vec<u8>) {
         match self.gate(stream, |gate| gate.offer(key)) {
             // The app is gone when nobody receives, and then there is nothing to do.
-            Some(Offer::Pass) => {
+            Some(Verdict::Pass) => {
                 let _ = self.videos.send(VideoUnit { stream, payload });
             }
-            Some(Offer::Ask) => {
+            Some(Verdict::Ask) => {
                 let _ = self.events.send(Event::Keyframe(stream));
             }
-            Some(Offer::Drop) | None => {}
+            Some(Verdict::Drop) | None => {}
         }
     }
 

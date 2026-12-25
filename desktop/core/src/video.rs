@@ -48,7 +48,7 @@ pub struct VideoUnit {
 }
 
 #[derive(Debug, PartialEq)]
-pub enum Offer {
+pub enum Verdict {
     Pass,
     Drop,
     /// Dropped, and a key frame has to be asked for.
@@ -64,21 +64,21 @@ pub struct Gate {
 }
 
 impl Gate {
-    pub fn offer(&mut self, key: bool) -> Offer {
+    pub fn offer(&mut self, key: bool) -> Verdict {
         if key {
             self.asked = false;
         }
         if (self.flowing || key) && self.waiting < MOST_WAITING {
             self.waiting += 1;
             self.flowing = true;
-            return Offer::Pass;
+            return Verdict::Pass;
         }
         self.flowing = false;
         if self.asked {
-            return Offer::Drop;
+            return Verdict::Drop;
         }
         self.asked = true;
-        Offer::Ask
+        Verdict::Ask
     }
 
     pub fn taken(&mut self) {
