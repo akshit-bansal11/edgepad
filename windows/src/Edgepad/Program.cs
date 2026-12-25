@@ -121,6 +121,20 @@ internal static partial class Program
         return true;
     }
 
+    /// <summary>The one of <see cref="Languages"/> whose words <paramref name="culture"/> is shown in.</summary>
+    internal static string LanguageCode(CultureInfo culture)
+    {
+        for (var c = culture; c.Name.Length > 0; c = c.Parent)
+        {
+            if (Languages.Contains(c.Name))
+            {
+                return c.Name;
+            }
+        }
+
+        return "en";
+    }
+
     private static int Run(string[] args)
     {
         AppDomain.CurrentDomain.UnhandledException += (_, e) => Log.Unhandled(e.ExceptionObject);

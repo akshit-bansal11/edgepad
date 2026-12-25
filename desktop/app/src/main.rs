@@ -235,7 +235,7 @@ fn listen(handle: &AppHandle, events: Receiver<Event>) {
             }
             Event::Keyframe(stream) => app.run(Command::VideoKeyframe { stream }),
             Event::Strings { rtl, table } => {
-                set_strings(table.clone());
+                set_strings(words(handle, table.clone()));
                 let mut view = app.view();
                 view.tell(json!({ "key": "strings", "value": { "rtl": rtl, "strings": table } }));
                 view.rtl = rtl;
@@ -259,6 +259,18 @@ fn listen(handle: &AppHandle, events: Receiver<Event>) {
         }
         shell::refresh(handle);
     }
+}
+
+/// The tray's words: the app's file for the engine's language, with the engine's own on top.
+fn words(handle: &AppHandle, sent: BTreeMap<String, String>) -> BTreeMap<String, String> {
+    // A language without a file is said in English.
+    let mut table: BTreeMap<String, String> = sent
+        .get("common.language")
+        .and_then(|code| handle.asset_resolver().get(format!("strings/{code}.json")))
+        .and_then(|file| serde_json::from_slice(&file.bytes).ok())
+        .unwrap_or_default();
+    table.extend(sent);
+    table
 }
 
 /// Passes the pictures on to the page. They have their own thread, so that no other message waits for one.

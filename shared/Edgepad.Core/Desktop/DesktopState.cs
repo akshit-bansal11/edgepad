@@ -92,7 +92,7 @@ internal sealed record DesktopSnapshot(
         null,
         new DesktopAlerts(null, false, false, false, false, false, null),
         new DesktopScreen(false, null, DesktopMediaStatus.Off),
-        new DesktopCamera(false, DesktopMediaStatus.Off, DesktopFacing.Back, DesktopQuality.Full, null, [], false),
+        new DesktopCamera(false, DesktopMediaStatus.Off, DesktopFacing.Back, DesktopQuality.Full, null, [], null),
         new DesktopFiles([], [], false),
         DesktopMacroList.Empty,
         [],
@@ -143,7 +143,11 @@ internal sealed record DesktopCamera(
     DesktopQuality Quality,
     uint? Recording,
     IReadOnlyList<DesktopCapture> Captures,
-    bool LaptopInUse);
+    string? LaptopUser)
+{
+    /// <summary>The phone showing this laptop's camera, or null.</summary>
+    public string? LaptopUser { get; } = LaptopUser is null ? null : DesktopLimit.Cut(LaptopUser, DesktopLimit.Name);
+}
 
 internal sealed record DesktopCapture(uint Id, string Name, DesktopCaptureKind Kind, ulong Ago);
 

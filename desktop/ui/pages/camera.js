@@ -24,6 +24,12 @@ function webcam(status) {
   return `<section class="section" aria-labelledby="webcam"><h2 id="webcam">${esc(t('webcam.title'))}</h2><div class="card settings"><div class="switch"><p class="grow" role="status">${esc(t(text))}</p>${action}</div></div></section>`;
 }
 
+/** The other direction: a phone showing this laptop's camera. */
+function laptop(state) {
+  const who = state.camera.laptopUser;
+  return `<div class="card settings">${toggle(state, 'laptopCamera', t('camera.laptopAllow'))}<div class="switch"><span class="dim" role="status">${esc(who ? t('camera.laptopUser', { name: who }) : t('camera.laptopHint'))}</span></div></div>`;
+}
+
 export function camera(state, view) {
   const { phone } = state;
   const { facing, live } = state.camera;
@@ -59,6 +65,6 @@ ${phone && status !== 'off' ? button({ label: t('tray.stopCamera'), glyph: 'x', 
         .join('')}</ul>`
     : blank('image', t('camera.none'));
   return `<div class="page" data-key="camera"><div class="head"><h1>${esc(t('nav.camera'))}</h1></div>
-<div class="section"><div class="stage">${stage}</div>${controls}</div>${options}${webcam(view.webcam)}
+<div class="section"><div class="stage">${stage}</div>${controls}</div>${options}${webcam(view.webcam)}${laptop(state)}
 <section class="section" aria-labelledby="shots"><h2 id="shots">${esc(t('camera.captures'))}</h2>${captures}</section></div>`;
 }

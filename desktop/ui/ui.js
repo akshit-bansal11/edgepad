@@ -11,9 +11,17 @@ export async function loadStrings(language) {
   locale = language;
 }
 
-/** The engine's words, in the user's language, go before the page's English ones. */
-export function useStrings(table, rtl) {
-  strings = { ...own, ...table };
+/**
+ * The engine's words, in the user's language, go before the page's file for that language, and English stands in
+ * for whatever neither has. The engine says which language it is.
+ */
+export async function useStrings(table, rtl) {
+  const code = table['common.language'] ?? 'en';
+  // A language without a file is shown in English.
+  const file = code === 'en' ? {} : await fetch(`strings/${code}.json`).then((r) => r.json()).catch(() => ({}));
+  strings = { ...own, ...file, ...table };
+  locale = code;
+  document.documentElement.lang = code;
   document.documentElement.dir = rtl ? 'rtl' : 'ltr';
 }
 

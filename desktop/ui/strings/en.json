@@ -1,4 +1,5 @@
 {
+  "common.language": "en",
   "nav.home": "Home",
   "nav.screen": "Screen",
   "nav.camera": "Camera",
@@ -123,6 +124,9 @@
   "camera.noSound": "No sound",
   "camera.captures": "Last captures",
   "camera.none": "No captures yet",
+  "camera.laptopAllow": "Let phones use this laptop's camera",
+  "camera.laptopHint": "A phone can then see this laptop's camera in Displays",
+  "camera.laptopUser": "{name} is using this laptop's camera",
 
   "webcam.title": "Use as webcam",
   "webcam.notInstalled": "Windows asks for permission once",

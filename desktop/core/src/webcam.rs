@@ -1,8 +1,8 @@
 //! The phone as a webcam. The phone's camera pictures go to "Edgepad Camera" on a thread of their own,
 //! whether or not there is a window: neither the page nor the webcam ever waits for the other.
 
-use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::mpsc::{channel, sync_channel, Receiver, Sender, SyncSender};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+use std::sync::mpsc::{channel, Receiver, Sender};
 use std::sync::Arc;
 use std::thread;
 use std::time::Duration;
@@ -11,7 +11,7 @@ use serde::Serialize;
 
 use crate::{Stage, VideoState};
 
-/// Messages that may wait for the webcam's thread.
+/// Pictures that may wait for the webcam's thread. Nothing else in its queue is ever held up or dropped.
 const WAITING: usize = 16;
 /// The stream the phone's camera is on.
 pub const CAMERA_STREAM: u8 = 3;
@@ -99,7 +99,9 @@ pub struct Said {
 /// The way to the webcam's thread.
 #[derive(Clone)]
 pub struct WebcamHandle {
-    queue: SyncSender<Message>,
+    queue: Sender<Message>,
+    /// The pictures in the queue.
+    pictures: Arc<AtomicUsize>,
     /// A unit did not fit in the queue.
     dropped: Arc<AtomicBool>,
     installed: Arc<AtomicBool>,
@@ -107,13 +109,15 @@ pub struct WebcamHandle {
 
 impl WebcamHandle {
     pub fn start<S: System>(system: S, said: Said) -> Self {
-        let (queue, messages) = sync_channel(WAITING);
+        let (queue, messages) = channel();
+        let pictures = Arc::new(AtomicUsize::new(0));
         let dropped = Arc::new(AtomicBool::new(false));
         let installed = Arc::new(AtomicBool::new(system.installed() == Installed::Ready));
         let worker = Worker {
             system,
             said,
             queue: queue.clone(),
+            pictures: Arc::clone(&pictures),
             dropped: Arc::clone(&dropped),
             installed: Arc::clone(&installed),
             camera: None,
@@ -128,6 +132,7 @@ impl WebcamHandle {
         thread::spawn(move || worker.run(&messages));
         WebcamHandle {
             queue,
+            pictures,
             dropped,
             installed,
         }
@@ -151,13 +156,12 @@ impl WebcamHandle {
 
     /// One unit of the camera's stream as it came: stream, flags, time, then H.264. Never blocks.
     pub fn unit(&self, payload: &[u8]) {
-        if self
-            .queue
-            .try_send(Message::Unit(payload.to_vec()))
-            .is_err()
-        {
+        if self.pictures.fetch_add(1, Ordering::Relaxed) >= WAITING {
+            self.pictures.fetch_sub(1, Ordering::Relaxed);
             self.dropped.store(true, Ordering::Relaxed);
+            return;
         }
+        self.send(Message::Unit(payload.to_vec()));
     }
 
     pub fn stop(&self) {
@@ -179,7 +183,8 @@ impl WebcamHandle {
 struct Worker<S: System> {
     system: S,
     said: Said,
-    queue: SyncSender<Message>,
+    queue: Sender<Message>,
+    pictures: Arc<AtomicUsize>,
     dropped: Arc<AtomicBool>,
     installed: Arc<AtomicBool>,
     camera: Option<S::Camera>,
@@ -205,7 +210,10 @@ impl<S: System> Worker<S> {
             let unit = matches!(message, Message::Unit(_));
             match message {
                 Message::Video(video) => self.video(video),
-                Message::Unit(payload) => self.unit(&payload),
+                Message::Unit(payload) => {
+                    self.pictures.fetch_sub(1, Ordering::Relaxed);
+                    self.unit(&payload);
+                }
                 Message::Stop => {
                     // The stream is over even before the engine says so.
                     self.video = None;
@@ -258,8 +266,7 @@ impl<S: System> Worker<S> {
         let full_hd = video.width.max(video.height) >= FULL_HD;
         let queue = self.queue.clone();
         let watched = Box::new(move |watched| {
-            // Said from a thread of the camera's: it must not wait.
-            let _ = queue.try_send(Message::Watched(watched));
+            let _ = queue.send(Message::Watched(watched));
         });
         self.camera = self.system.start(full_hd, watched);
         self.failed = self.camera.is_none();

@@ -31,15 +31,6 @@ internal sealed partial class TrayContext
         _ => DesktopMediaStatus.Off,
     };
 
-    /// <summary>A closed screen page stops the screen. The camera flows on: it is the webcam, page or no page.</summary>
-    private void CloseVideo(int stream)
-    {
-        if (stream == 2)
-        {
-            host.StopPhoneStream(stream);
-        }
-    }
-
     // Called on a media socket's thread.
     private sealed class VideoOut(TrayContext tray) : IPhoneVideoOut
     {
