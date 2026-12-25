@@ -152,6 +152,8 @@ internal sealed partial class Session(
     internal void HangUp()
     {
         hungUp = true;
+        // Told before the link closes, or its camera runs on until it notices.
+        phoneStreams?.StopAll();
         Dispose();
     }
 
@@ -282,6 +284,10 @@ internal sealed partial class Session(
                 else if (frame is Text { Kind: (byte)TextKind.DirectAsk })
                 {
                     AnswerDirectAsk();
+                }
+                else if (frame is Text { Kind: (byte)TextKind.StreamState } told)
+                {
+                    Streams.Heard(told.Value);
                 }
                 else if (frame is XferBegin or XferChunk or XferEnd)
                 {

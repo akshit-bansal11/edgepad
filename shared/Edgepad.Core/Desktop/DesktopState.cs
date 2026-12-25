@@ -51,6 +51,7 @@ internal enum DesktopSwitch
     Developer,
     KeepOnTop,
     MirrorCamera,
+    LaptopCamera,
 }
 
 /// <summary>The contract's limits, applied as a section is made, so that none can be written past them.</summary>

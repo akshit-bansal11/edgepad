@@ -1,4 +1,5 @@
 using System.Windows.Forms.Automation;
+using Edgepad.Injection;
 using Edgepad.Ui;
 
 namespace Edgepad.Notify;
@@ -162,6 +163,11 @@ internal sealed class PhoneToast : IDisposable
     {
         public const int HideAfterMs = 8000;
 
+        // Ctrl+Alt+Enter, held only while a card with a button shows: a tool window is in no Alt+Tab.
+        private const int ReachId = 0x45;
+        private const uint ReachModifiers = NativeMethods.ModAlt | NativeMethods.ModControl;
+        private const string ReachName = "Ctrl+Alt+Enter";
+
         // Measurements at 96 dpi.
         private const int WsExToolWindow = 0x00000080;
         private const int CardWidth = 360;
@@ -196,9 +202,7 @@ internal sealed class PhoneToast : IDisposable
             Text = "Edgepad";
             FormBorderStyle = FormBorderStyle.None;
             StartPosition = FormStartPosition.Manual;
-
-            // A card with something to do is in Alt+Tab, which is how the keyboard gets to its button.
-            ShowInTaskbar = actionable;
+            ShowInTaskbar = false;
             TopMost = true;
             AutoScaleMode = AutoScaleMode.None;
             RightToLeft = Theme.Direction;
@@ -247,13 +251,40 @@ internal sealed class PhoneToast : IDisposable
             get
             {
                 var parameters = base.CreateParams;
-                if (!Actionable)
-                {
-                    parameters.ExStyle |= WsExToolWindow;
-                }
-
+                parameters.ExStyle |= WsExToolWindow;
                 return parameters;
             }
+        }
+
+        protected override void OnVisibleChanged(EventArgs e)
+        {
+            base.OnVisibleChanged(e);
+            if (!Actionable)
+            {
+                return;
+            }
+
+            if (Visible)
+            {
+                // Another program may hold the keys; the card is then reached by mouse.
+                _ = NativeMethods.RegisterHotKey(Handle, ReachId, ReachModifiers | NativeMethods.ModNoRepeat, (uint)Keys.Enter);
+            }
+            else if (IsHandleCreated)
+            {
+                _ = NativeMethods.UnregisterHotKey(Handle, ReachId);
+            }
+        }
+
+        protected override void WndProc(ref Message m)
+        {
+            if (m.Msg == NativeMethods.WmHotkey && m.WParam == ReachId)
+            {
+                Activate();
+                action.Focus();
+                return;
+            }
+
+            base.WndProc(ref m);
         }
 
         protected override bool ShowWithoutActivation => true;
@@ -284,7 +315,7 @@ internal sealed class PhoneToast : IDisposable
 
             // Said to a screen reader: the card never takes the focus, so nothing else would tell of it.
             _ = AccessibilityObject.RaiseAutomationNotification(
-                AutomationNotificationKind.Other, AutomationNotificationProcessing.All, $"{AccessibleName}. {body.Text}");
+                AutomationNotificationKind.Other, AutomationNotificationProcessing.All, Actionable ? $"{AccessibleName}. {body.Text}. {action.Text}: {ReachName}" : $"{AccessibleName}. {body.Text}");
         }
 
         protected override void OnHandleCreated(EventArgs e)

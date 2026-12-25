@@ -13,7 +13,9 @@ using Edgepad.Macros;
 using Edgepad.Net;
 using Edgepad.Network;
 using Edgepad.Notify;
+using Edgepad.Protocol;
 using Edgepad.Security;
+using Edgepad.Streaming;
 using Edgepad.Transfer;
 using Edgepad.Trust;
 
@@ -592,6 +594,20 @@ internal sealed class SessionHost(
             session.HangUp();
         }
     }
+
+    /// <summary>Asks the connected phone for its screen (2) or camera (3). Null, or why it cannot be asked.</summary>
+    public string? StartPhoneStream(int stream, bool front) =>
+        Live() is { } session ? session.AskStream(stream, front) : PhoneStreams.Refusal(linked: false, network: false, knowsStreams: false);
+
+    public void StopPhoneStream(int stream) => Live()?.StopStream(stream);
+
+    public void StopPhoneStreams()
+    {
+        StopPhoneStream(2);
+        StopPhoneStream(3);
+    }
+
+    public StreamState PhoneStream(int stream) => Live()?.Streams.State(stream) ?? StreamState.Off;
 
     // Outside the admission lock. Not cleared here: each session's own exit does that, and posts the status when
     // it does.

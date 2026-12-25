@@ -3,6 +3,7 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.Text.Json;
 using System.Text.Unicode;
+using Edgepad.Streaming;
 using Microsoft.Win32.SafeHandles;
 
 namespace Edgepad.DesktopApp;
@@ -146,6 +147,41 @@ internal sealed class AppHost(Func<ProcessStartInfo> start, Func<HelloMessage> h
         job.Dispose();
     }
 
+    /// <summary>
+    /// One framed unit of video for the app, from any thread; dropped while the app is behind or away. True: a key frame
+    /// is to be asked for. It goes out only when no message waits.
+    /// </summary>
+    public bool SendVideo(int stream, bool key, byte[] frame)
+    {
+        Child? to;
+        lock (gate)
+        {
+            to = child;
+        }
+
+        if (to is not { Ready: true })
+        {
+            return false;
+        }
+
+        if (to.Units.Offer(stream, key, frame, out var ask))
+        {
+            // Wakes the writer.
+            to.Queue([]);
+        }
+
+        return ask;
+    }
+
+    /// <summary>The app's decoder asked for a key frame.</summary>
+    public void WantKey(int stream)
+    {
+        lock (gate)
+        {
+            child?.Units.Want(stream);
+        }
+    }
+
     /// <summary>A child gets no console, pipes for both directions, and when elevated no say from the user's environment.</summary>
     internal static ProcessStartInfo Harden(ProcessStartInfo info, bool elevated)
     {
@@ -259,10 +295,15 @@ internal sealed class AppHost(Func<ProcessStartInfo> start, Func<HelloMessage> h
             var input = to.Process.StandardInput.BaseStream;
             foreach (var payload in to.Outgoing.GetConsumingEnumerable())
             {
-                to.WritingSince = Environment.TickCount64;
-                DesktopWire.Write(input, DesktopWire.Json, payload);
-                input.Flush();
-                to.WritingSince = 0;
+                if (payload.Length > 0)
+                {
+                    Put(to, input, DesktopWire.Json, payload);
+                }
+
+                while (to.Outgoing.Count == 0 && to.Units.Take() is { } unit)
+                {
+                    Put(to, input, DesktopWire.Video, unit);
+                }
             }
 
             // The end of its input tells the app to leave.
@@ -272,6 +313,14 @@ internal sealed class AppHost(Func<ProcessStartInfo> start, Func<HelloMessage> h
         {
             to.Kill();
         }
+    }
+
+    private static void Put(Child to, Stream input, byte kind, byte[] payload)
+    {
+        to.WritingSince = Environment.TickCount64;
+        DesktopWire.Write(input, kind, payload);
+        input.Flush();
+        to.WritingSince = 0;
     }
 
     private void Read(Child from)
@@ -372,6 +421,8 @@ internal sealed class AppHost(Func<ProcessStartInfo> start, Func<HelloMessage> h
         public Process Process => process;
 
         public BlockingCollection<byte[]> Outgoing { get; } = new(QueueLimit);
+
+        public VideoQueue Units { get; } = new();
 
         /// <summary>Its hello was accepted.</summary>
         public bool Greeted

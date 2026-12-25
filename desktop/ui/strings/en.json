@@ -33,6 +33,8 @@
   "error.needsPin": "Set a PIN for this level",
   "error.notHeld": "Choose Change before editing security",
   "error.conflict": "It changed elsewhere. Try again",
+  "error.needsNetwork": "Connect over Wi-Fi or USB",
+  "error.oldPhone": "Update Edgepad on your phone",
   "error.capture": "It could not be saved",
   "error.diskFull": "The disk is full",
 
@@ -211,6 +213,7 @@
   "settings.allowed": "Edgepad is allowed",
   "settings.blocked": "Edgepad is blocked",
   "settings.clipboardShortcut": "Clipboard shortcut",
+  "settings.hotkeyTaken": "Another app uses this shortcut",
   "settings.integrations": "Integrations",
   "settings.stats": "Statistics",
   "settings.developers": "For developers",

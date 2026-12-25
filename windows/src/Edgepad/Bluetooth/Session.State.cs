@@ -122,13 +122,7 @@ internal sealed partial class Session
         // Eraser and laser pen, the media card's player switch, and the screen picture.
         features.AddRange([Feature.Annotate2, Feature.MediaSwitch, Feature.ScreenPeek, Feature.BigFiles, Feature.Folders]);
 
-        // The desktop window's note follows which phone is linked.
-        if (Ui is { } tray)
-        {
-            Keep(DesktopWindow.PhoneLinked(tray, OnNetwork));
-        }
-
-        // The phone's screen and camera in a window here: media sockets too.
+        // The phone's screen and camera in the app here: media sockets too.
         if (OnNetwork && Ui is not null)
         {
             features.Add(Feature.PhoneScreen);

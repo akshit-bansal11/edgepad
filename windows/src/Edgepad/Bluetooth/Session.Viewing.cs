@@ -1,3 +1,4 @@
+using Edgepad.DesktopApp;
 using Edgepad.Dispatch;
 using Edgepad.Protocol;
 using Edgepad.Streaming;
@@ -111,12 +112,79 @@ internal sealed partial class Session
     // A media socket's whole life after HELLO_ACK, run on its own session's thread.
     private void RunMedia(Session live, byte kind) => live.ServeMedia(this, kind);
 
+    private PhoneStreams? phoneStreams;
+
+    /// <summary>The phone's own screen and camera, as far as this session knows.</summary>
+    internal PhoneStreams Streams => LazyInitializer.EnsureInitialized(
+        ref phoneStreams,
+        () => new PhoneStreams(text => Guarded(() => Send(new Text((byte)TextKind.StreamAsk, text))), TimeSpan.FromSeconds(1)));
+
+    /// <summary>Why the phone cannot be asked for its picture, or null once it was.</summary>
+    internal string? AskStream(int stream, bool front)
+    {
+        var refusal = PhoneStreams.Refusal(linked: true, OnNetwork, dispatcher.PhoneFeatures.Count > 0);
+        if (refusal is null)
+        {
+            Streams.Ask(stream, front);
+        }
+
+        return refusal;
+    }
+
+    /// <summary>Tells the phone to stop, then closes the stream's socket, so that no video follows.</summary>
+    internal void StopStream(int stream)
+    {
+        if (!Streams.Stop(stream))
+        {
+            return;
+        }
+
+        Session? socket;
+        lock (watchGate)
+        {
+            socket = mediaOwners[stream];
+            mediaOwners[stream] = null;
+        }
+
+        DropMedia(socket);
+        PhoneVideo.Out?.State(stream, DesktopVideoState.Off, 0, 0);
+    }
+
+    // The phone's picture, read on the media socket's thread and passed to the app.
+    private void ShowPhone(Session socket, byte kind)
+    {
+        if (PhoneVideo.Out is not { } output)
+        {
+            return;
+        }
+
+        var picture = new AppPicture(
+            kind,
+            output,
+            () => Holds(socket, kind),
+            () => socket.frames.SendRaw(MediaWire.Encode(MediaType.Keyframe, [])));
+        Streams.Showing(kind, true);
+        try
+        {
+            MediaSink.Run(socket.frames, picture, 2560, 1440, TimeSpan.FromSeconds(5), socket.Dispose);
+        }
+        finally
+        {
+            // A socket another has replaced says nothing about the stream any more.
+            if (Holds(socket, kind))
+            {
+                Streams.Showing(kind, false);
+                output.State(kind, DesktopVideoState.Lost, 0, 0);
+            }
+        }
+    }
+
     // On the live session, run on the media socket's thread until either ends.
     private void ServeMedia(Session socket, byte kind)
     {
-        if (kind is PhoneStream or CameraStream && Ui is { } window)
+        if (kind is PhoneStream or CameraStream)
         {
-            PhoneViewer.Run(socket.frames, window, address, kind, socket.Dispose, socket.ended.Token);
+            ShowPhone(socket, kind);
             return;
         }
 

@@ -279,6 +279,9 @@ pub struct Settings {
     pub hotkey: String,
     pub remote_access: bool,
     pub laptop_notify_available: bool,
+    /// Another program holds the clipboard shortcut.
+    #[serde(default)]
+    pub hotkey_taken: bool,
     /// Only the sample engine has one.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub scenario: Option<Scenario>,
@@ -306,6 +309,7 @@ pub enum Switch {
     SecondPlayer,
     KeepOnTop,
     MirrorCamera,
+    LaptopCamera,
     LaptopNotifications,
     QrPairing,
 }

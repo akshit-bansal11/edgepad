@@ -70,6 +70,8 @@ internal static class DesktopError
     public const string NeedsPin = "needsPin";
     public const string NotHeld = "notHeld";
     public const string Conflict = "conflict";
+    public const string NeedsNetwork = "needsNetwork";
+    public const string OldPhone = "oldPhone";
 }
 
 [JsonSourceGenerationOptions(

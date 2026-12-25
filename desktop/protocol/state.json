@@ -65,7 +65,8 @@
         "autoUpdate": true,
         "developer": false,
         "keepOnTop": false,
-        "mirrorCamera": true
+        "mirrorCamera": true,
+        "laptopCamera": false
       },
       "theme": "system",
       "language": "system",

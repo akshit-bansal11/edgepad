@@ -29,8 +29,6 @@ internal sealed partial class TrayContext
     private const string WebViewUrl = "https://developer.microsoft.com/microsoft-edge/webview2/";
 
     // The phone's own picture on this laptop: the media streams of Session.Viewing.
-    private const byte PhoneStream = 2;
-    private const byte CameraStream = 3;
 
     private readonly RecentFiles recent = new();
     private readonly DesktopSections sections = new();
@@ -86,7 +84,8 @@ internal sealed partial class TrayContext
             () => host.Resume(),
             () => dispatch.SecurityDialogOpen,
             LiveViews.Shared,
-            DesktopWindow.CloseShown,
+            // The app died: its page and its webcam went with it.
+            () => host.StopPhoneStreams(),
             ClosePairing,
             () => Environment.TickCount64);
         WatchFolder();
@@ -124,6 +123,8 @@ internal sealed partial class TrayContext
         };
         network.Qr.Spent += _ => PostToUi(ClosePairing);
         LiveViews.Shared.Changed += OnViews;
+        LaptopCamera.In(pin.Folder).Changed += OnViews;
+        PhoneVideo.Out = new VideoOut(this);
         SystemEvents.SessionEnding += OnSessionEnding;
         SystemEvents.SessionEnded += OnSignedOut;
         publishTimer.Tick += (_, _) =>
@@ -179,6 +180,8 @@ internal sealed partial class TrayContext
         SystemEvents.SessionEnding -= OnSessionEnding;
         SystemEvents.SessionEnded -= OnSignedOut;
         LiveViews.Shared.Changed -= OnViews;
+        LaptopCamera.In(pin.Folder).Changed -= OnViews;
+        PhoneVideo.Out = null;
         publishTimer.Dispose();
         watcher?.Dispose();
         appReady = false;
@@ -411,11 +414,11 @@ internal sealed partial class TrayContext
                 announcedDriver,
                 offered is { } version && updateReady ? new DesktopUpdate(version.ToString(), Mnemonic.Plain(updateLabel), installing) : null),
             new DesktopScreen(
-                PhoneViewer.Showing(PhoneStream),
+                host.PhoneStream(2) == StreamState.Live,
                 LiveViews.Shared.All is [var viewing, ..] ? DesktopLimit.Cut(viewing.Phone, DesktopLimit.Name) : null,
-                PhoneMediaStatus(PhoneStream)),
+                PhoneMediaStatus(2)),
             new DesktopCamera(
-                PhoneViewer.Showing(CameraStream), PhoneMediaStatus(CameraStream), DesktopFacing.Back, DesktopQuality.Full, null, [], false),
+                host.PhoneStream(3) == StreamState.Live, PhoneMediaStatus(3), cameraFacing, DesktopQuality.Full, null, [], false),
             new DesktopFiles(
                 Transfers(),
                 [.. recent.All.Select(file => new DesktopFinished(
@@ -459,6 +462,7 @@ internal sealed partial class TrayContext
         [Camel(DesktopSwitch.Developer)] = integrations.Settings.Flag(IntegrationSettings.Developer),
         [Camel(DesktopSwitch.KeepOnTop)] = desktopSettings.Flag("keepOnTop"),
         [Camel(DesktopSwitch.MirrorCamera)] = !desktopSettings.Flag("noMirror"),
+        [Camel(DesktopSwitch.LaptopCamera)] = LaptopCamera.In(pin.Folder).Enabled,
     };
 
     private DesktopTransfer[] Transfers()
@@ -488,30 +492,6 @@ internal sealed partial class TrayContext
                 queue.FailedItems is { Count: > 0 },
                 [.. view.Failed.Select(failed => new DesktopFailedFile(failed.Name, Camel(failed.Why)))]),
         ];
-    }
-
-    // The two answers the next step fills in: the message by which the laptop asks the phone to start its picture.
-    private static DesktopOutcome StartOnPhone() => new(DesktopError.Unsupported);
-
-    private static DesktopMediaStatus PhoneMediaStatus(byte stream) =>
-        PhoneViewer.Showing(stream) ? DesktopMediaStatus.Live : DesktopMediaStatus.Off;
-
-    private DesktopOutcome SetPhoneMedia(byte stream, bool on)
-    {
-        if (on)
-        {
-            // Asked for here: a phone its window was closed on may share again.
-            PhoneViewer.Lift();
-            return host.CurrentAddress is null ? new(DesktopError.NoPhone) : StartOnPhone();
-        }
-
-        // Closing the window is how the phone's picture is stopped from here.
-        if (PhoneViewer.Showing(stream))
-        {
-            DesktopWindow.CloseShown();
-        }
-
-        return default;
     }
 
     private DesktopOutcome Dialog(Action show) => new(Dialog: () =>
@@ -657,9 +637,19 @@ internal sealed partial class TrayContext
                 FolderOpener.Open(target);
                 return default;
             case DesktopCommand.Mirror c:
-                return SetPhoneMedia(PhoneStream, c.On);
+                return SetPhoneMedia(2, c.On, front: false);
             case DesktopCommand.CameraLive c:
-                return SetPhoneMedia(CameraStream, c.On);
+                cameraFacing = c.Facing;
+                return SetPhoneMedia(3, c.On, c.Facing == DesktopFacing.Front);
+            case DesktopCommand.CloseVideo c:
+                CloseVideo(c.Stream);
+                return default;
+            case DesktopCommand.VideoKeyframe c:
+                app.WantKey(c.Stream);
+                return default;
+            case DesktopCommand.VideoUnsupported:
+                host.StopPhoneStreams();
+                return default;
             case DesktopCommand.ShowClipboard:
                 if (!clipboardSetting.Enabled)
                 {
@@ -758,6 +748,8 @@ internal sealed partial class TrayContext
                 return default;
             case DesktopSwitch.KeepOnTop:
                 return Saved(desktopSettings.SetFlag("keepOnTop", on));
+            case DesktopSwitch.LaptopCamera:
+                return Saved(LaptopCamera.In(pin.Folder).Set(on));
             case DesktopSwitch.MirrorCamera:
                 return Saved(desktopSettings.SetFlag("noMirror", !on));
             default:

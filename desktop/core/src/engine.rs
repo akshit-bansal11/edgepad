@@ -167,9 +167,13 @@ pub enum EngineError {
     NotHeld,
     #[error("it changed elsewhere")]
     Conflict,
+    #[error("Bluetooth carries no video")]
+    NeedsNetwork,
+    #[error("the phone app is too old")]
+    OldPhone,
 }
 
-const ERRORS: [(EngineError, &str, &str); 10] = [
+const ERRORS: [(EngineError, &str, &str); 12] = [
     (EngineError::NoPhone, "noPhone", "error.noPhone"),
     (EngineError::EmptyName, "emptyName", "error.emptyName"),
     (EngineError::NotFound, "notFound", "error.notFound"),
@@ -180,6 +184,8 @@ const ERRORS: [(EngineError, &str, &str); 10] = [
     (EngineError::NeedsPin, "needsPin", "error.needsPin"),
     (EngineError::NotHeld, "notHeld", "error.notHeld"),
     (EngineError::Conflict, "conflict", "error.conflict"),
+    (EngineError::NeedsNetwork, "needsNetwork", "error.needsNetwork"),
+    (EngineError::OldPhone, "oldPhone", "error.oldPhone"),
 ];
 
 impl EngineError {

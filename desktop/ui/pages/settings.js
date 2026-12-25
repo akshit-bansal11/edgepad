@@ -38,7 +38,7 @@ function groups(state) {
     ['clipboard', 'tray.clipboardGroup', 'tray.clipboardGroup', [
       sw(state, 'shareClipboard', 'tray.clipboard'),
       ...(s.switches.shareClipboard ? [press('tray.history', 'common.open', 'clipboard', { type: 'showClipboard' })] : []),
-      row(t('settings.clipboardShortcut'), `<span class="row">${word(s.hotkey)}${button({ label: t('devices.setUp'), cmd: { type: 'changeHotkey' } })}</span>`),
+      row(t('settings.clipboardShortcut'), `<span class="row">${word(s.hotkey)}${s.hotkeyTaken ? `<span class="dim">${esc(t('settings.hotkeyTaken'))}</span>` : ''}${button({ label: t('devices.setUp'), cmd: { type: 'changeHotkey' } })}</span>`),
     ]],
     ['notifications', 'tray.notifications', 'tray.notifications', [
       sw(state, 'phoneNotifications', 'tray.notifyPhone'),
