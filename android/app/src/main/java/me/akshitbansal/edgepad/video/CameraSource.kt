@@ -233,7 +233,8 @@ class CameraSource(
                             Size(LONG_EDGE, SHORT_EDGE),
                             ResolutionStrategy.FALLBACK_RULE_CLOSEST_HIGHER_THEN_LOWER,
                         )
-                    val chosen = ResolutionSelector
+                    val chosen =
+                        ResolutionSelector
                             .Builder()
                             .setAspectRatioStrategy(wide)
                             .setResolutionStrategy(wanted)
