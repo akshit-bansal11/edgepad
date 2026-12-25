@@ -366,6 +366,11 @@ TEXT 63 ROLE
 # Laptop to phone, sent before every TEXT 9 and also when empty: the FEATURE tokens that do not fit TEXT 9, in its form.
 # The phone's features are both together.
 TEXT 64 FEATURES_MORE
+# Laptop to phone, network links only: start or stop one of the phone's streams: screen/start, screen/stop,
+# camera/start/front, camera/start/back or camera/stop. protocol/stream-vectors.txt pins both.
+TEXT 65 STREAM_ASK
+# Phone to laptop, on every change of a stream it was asked for: "<screen|camera>/<off|asking|starting|live|denied|locked|error>".
+TEXT 66 STREAM_STATE
 
 # The bitmask a PAD_STATE frame's "buttons" field carries. These are XInput's own wButtons values, unchanged
 # and in decimal, because the laptop copies the field straight into an XINPUT_GAMEPAD rather than remapping

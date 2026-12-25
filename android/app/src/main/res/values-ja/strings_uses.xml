@@ -143,4 +143,6 @@
   <string-array name="uses_ai_values">
     <item>開発者モードがオンのときだけ。Edgepadは Claude Code、Codex、Gemini CLI、OpenCode のローカルのセッションと使用状況のファイルを読みます。どれかを接続すると、そのツールの設定に小さなフックまたはプラグインが追加されます。</item>
   </string-array>
+  <string name="uses_perm_cameraservice_title">バックグラウンドでのカメラ</string>
+  <string name="uses_perm_cameraservice_body">許可したパソコンが、Edgepad の最小化中もカメラを使えるようにします。使用中は通知が表示されます。Android の確認はありません。</string>
 </resources>

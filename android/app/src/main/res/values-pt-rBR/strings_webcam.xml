@@ -8,4 +8,17 @@
   <string name="webcam_call">Parado por causa de uma chamada</string>
   <string name="webcam_no_encoder">Este telefone não consegue codificar vídeo</string>
   <string name="webcam_uses_body">Para Ler QR, para ler o código que o notebook mostra ao parear, e para Webcam, para enviar a imagem ao notebook enquanto essa página está aberta. Nada é gravado nem salvo, e o Android pergunta antes.</string>
+    <string name="camera_ask_title">Permitir que %1$s ligue a câmera deste celular?</string>
+    <string name="camera_allow">Permitir</string>
+    <string name="camera_deny">Não permitir</string>
+    <string name="camera_in_use">%1$s está usando a câmera</string>
+    <string name="camera_stop">Parar</string>
+    <string name="camera_wants">%1$s quer usar a câmera deste celular. Toque para permitir.</string>
+    <string name="screen_wants">%1$s quer ver a tela deste celular. Toque para permitir.</string>
+    <string name="camera_channel">Câmera em uso</string>
+    <string name="camera_ask_channel">Pedidos do notebook</string>
+    <string name="camera_setting">%1$s pode usar a câmera</string>
+    <string name="screen_ask_title">Mostrar a tela deste celular em %1$s?</string>
+    <string name="screen_show">Mostrar</string>
+    <string name="screen_dont_show">Não mostrar</string>
 </resources>

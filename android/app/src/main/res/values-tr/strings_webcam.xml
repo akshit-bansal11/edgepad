@@ -8,4 +8,17 @@
   <string name="webcam_call">Arama nedeniyle durduruldu</string>
   <string name="webcam_no_encoder">Bu telefon video kodlayamıyor</string>
   <string name="webcam_uses_body">QR tarama için, eşleştirme sırasında dizüstünün gösterdiği kodu okumak; web kamerası için, o sayfa açıkken görüntüyü dizüstünüze göndermek üzere kullanılır. Hiçbir şey kaydedilmez veya saklanmaz ve Android önce sorar.</string>
+    <string name="camera_ask_title">%1$s bu telefonun kamerasını açabilsin mi?</string>
+    <string name="camera_allow">İzin ver</string>
+    <string name="camera_deny">İzin verme</string>
+    <string name="camera_in_use">%1$s kamerayı kullanıyor</string>
+    <string name="camera_stop">Durdur</string>
+    <string name="camera_wants">%1$s bu telefonun kamerasını kullanmak istiyor. İzin vermek için dokunun.</string>
+    <string name="screen_wants">%1$s bu telefonun ekranını görmek istiyor. İzin vermek için dokunun.</string>
+    <string name="camera_channel">Kamera kullanımda</string>
+    <string name="camera_ask_channel">Dizüstü bilgisayar istekleri</string>
+    <string name="camera_setting">%1$s kamerayı kullanabilir</string>
+    <string name="screen_ask_title">Bu telefonun ekranı %1$s üzerinde gösterilsin mi?</string>
+    <string name="screen_show">Göster</string>
+    <string name="screen_dont_show">Gösterme</string>
 </resources>

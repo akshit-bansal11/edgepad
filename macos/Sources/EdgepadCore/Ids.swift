@@ -247,6 +247,10 @@ public enum TextKind: UInt8, CaseIterable {
     case role = 63
     /// Laptop to phone, before every TEXT 9 and also when empty: the features that do not fit it, in its form.
     case featuresMore = 64
+    /// Computer to phone: start or stop one of the phone's streams. Network links only.
+    case streamAsk = 65
+    /// Phone to computer: where an asked stream stands, on every change.
+    case streamState = 66
     /// Computer to phone: 12 lowercase hex digits. Never logged. Network links only.
     case macAddress = 51
     /// Computer to phone: "id", a tab, then the reply text, at most 200 code points.

@@ -46,18 +46,22 @@ private const val QUARTER = 90
 class CameraSource(
     private val context: Context,
     socket: MediaSocket,
-    private val preview: Surface,
+    /** Where the person sees the picture, or null when nothing shows it. */
+    private val preview: Surface?,
     private var front: Boolean,
     @Volatile private var turn: Int,
     private val alive: () -> Boolean,
     private val onLive: () -> Unit,
     private val onOver: (Int?) -> Unit,
+    /** Asked on the main thread right before the camera first opens. */
+    private val mayOpen: () -> Boolean,
 ) : MediaSender(
         socket,
         context.getSystemService(KeyguardManager::class.java),
         "edgepad-camera",
         R.string.webcam_unavailable,
         R.string.webcam_no_encoder,
+        endsOnLock = false,
     ) {
     // The worker's.
     private var gl: CameraGl? = null
@@ -162,18 +166,22 @@ class CameraSource(
         try {
             val made = CameraGl()
             gl = made
-            onScreen = made.window(preview)
+            onScreen = preview?.let(made::window)
             toEncoder = made.window(to.surface)
         } catch (e: IllegalStateException) {
             Log.w(TAG, "The picture cannot be drawn", e)
         }
-        // No preview, nothing sent.
-        if (onScreen == null || toEncoder == null) {
+        // A page that cannot show the picture sends none.
+        if ((preview != null && onScreen == null) || toEncoder == null) {
             over(MediaWire.STATE_FAILED, R.string.webcam_unavailable)
             return false
         }
         main.post {
             if (done) return@post
+            if (!mayOpen()) {
+                over(MediaWire.STATE_BLOCKED, null)
+                return@post
+            }
             openCamera()
             onLive()
         }

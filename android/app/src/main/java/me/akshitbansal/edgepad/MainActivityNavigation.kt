@@ -1,6 +1,7 @@
 package me.akshitbansal.edgepad
 
 import android.Manifest
+import android.content.Context
 import android.content.pm.ActivityInfo
 import android.os.Build
 import android.os.SystemClock
@@ -30,6 +31,7 @@ import me.akshitbansal.edgepad.MainActivity.Screen
 import me.akshitbansal.edgepad.gamepad.GamepadLayout
 import me.akshitbansal.edgepad.hid.HidPairing
 import me.akshitbansal.edgepad.link.CaptureInbox
+import me.akshitbansal.edgepad.link.Laptop
 import me.akshitbansal.edgepad.link.Target
 import me.akshitbansal.edgepad.link.TcpTransport
 import me.akshitbansal.edgepad.link.media.MediaSocket
@@ -102,10 +104,15 @@ private const val MEDIA_CONNECT_MS = 10_000
  * Makes the media socket of [kind] beside the selected laptop's link, or null when that link is not a connected
  * network one. The link's address is read when asked, and nothing is opened here.
  */
-internal fun MainActivity.mediaSocket(kind: Int): () -> MediaSocket? {
-    val laptop = selected
-    val app = applicationContext
-    return {
+internal fun MainActivity.mediaSocket(kind: Int): () -> MediaSocket? = mediaSocket(applicationContext, selected, kind)
+
+/** Opens nothing: the socket is made when asked for, on the link as it is then. */
+internal fun mediaSocket(
+    app: Context,
+    laptop: Laptop?,
+    kind: Int,
+): () -> MediaSocket? =
+    {
         val target = laptop?.target as? Target.Network
         val host = laptop?.link?.peer
         // Only a relayed link has a dial of its own; it has no address to connect to.
@@ -123,7 +130,6 @@ internal fun MainActivity.mediaSocket(kind: Int): () -> MediaSocket? {
             })
         }
     }
-}
 
 internal fun MainActivity.goTo(asked: Screen) {
     val wanted = if (asked == Screen.SURFACE && sharingDue && connected) Screen.SHARING else asked

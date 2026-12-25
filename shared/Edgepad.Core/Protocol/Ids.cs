@@ -402,6 +402,12 @@ internal enum TextKind : byte
 
     /// <summary>Laptop to phone, before every TEXT 9 and also when empty: the features that do not fit it, in its form.</summary>
     FeaturesMore = 64,
+
+    /// <summary>Laptop to phone, network links only: start or stop one of the phone's streams; see StreamMessages.</summary>
+    StreamAsk = 65,
+
+    /// <summary>Phone to laptop: where an asked stream stands, on every change.</summary>
+    StreamState = 66,
 }
 
 /// <summary>

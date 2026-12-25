@@ -36,6 +36,8 @@ abstract class MediaSender(
     name: String,
     private val failedLine: Int,
     private val noEncoderLine: Int,
+    /** A shared screen stops at the lock; a camera already running does not. */
+    private val endsOnLock: Boolean = true,
 ) {
     protected val main = Handler(Looper.getMainLooper())
     private val worker = HandlerThread(name).apply { start() }
@@ -275,6 +277,7 @@ abstract class MediaSender(
     /** True when this picture must not leave: the sending is over, or the lock shows, which ends it. */
     private fun stopForLock(): Boolean {
         if (ended || dark) return true
+        if (!endsOnLock) return false
         if (keyguard?.isKeyguardLocked == false) return false
         dark = true
         over(MediaWire.STATE_BLOCKED, null)
