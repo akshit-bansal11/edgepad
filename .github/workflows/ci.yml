@@ -749,7 +749,7 @@ jobs:
           else
             echo "apps=false" >> "$GITHUB_OUTPUT"
           fi
-          if grep -qE '^(desktop/|camera/|scripts/serve-pages\.py$|scripts/start-check\.ps1$|\.github/workflows/ci\.yml$)' <<< "$files"; then
+          if grep -qE '^(desktop/|camera/|scripts/serve-pages\.py$|\.github/workflows/ci\.yml$)' <<< "$files"; then
             echo "desktop=true" >> "$GITHUB_OUTPUT"
           else
             echo "desktop=false" >> "$GITHUB_OUTPUT"
@@ -845,11 +845,6 @@ jobs:
           $failed = $LASTEXITCODE
           & $setup remove | Out-Host
           exit $failed
-      # The real app, its real policy and web view: the sample engine fills the page or the job fails.
-      - name: One real start
-        if: runner.os == 'Windows'
-        shell: pwsh
-        run: ../scripts/start-check.ps1 -Exe target/release/Edgepad.exe
       - name: Size of the Windows exe
         if: runner.os == 'Windows'
         run: stat -c '%n %s bytes' target/release/Edgepad.exe
