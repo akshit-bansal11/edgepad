@@ -7,8 +7,8 @@ using System.Text.Unicode;
 namespace Edgepad.DesktopApp;
 
 /// <summary>
-/// What the engine hears from the app. All but the hello run on the UI context. <paramref name="Ready"/>: the hellos agreed,
-/// send the state. <paramref name="Died"/>: the app ended on its own; a new one may follow. <paramref name="GaveUp"/>: it
+/// What the engine hears from the app, all on the UI context. <paramref name="Ready"/>: the hellos agreed, send the
+/// <see cref="StateMessage"/>; nothing else goes out before it. <paramref name="Died"/>: the app ended on its own; a new one may follow. <paramref name="GaveUp"/>: it
 /// ended too often and none follows until <see cref="AppHost.Start"/>.
 /// </summary>
 internal sealed record AppHostEvents(Action<uint, DesktopCommand> Command, Action Ready, Action Died, Action GaveUp);
@@ -77,7 +77,10 @@ internal sealed class AppHost(Func<ProcessStartInfo> start, Func<HelloMessage> h
         }
     }
 
-    /// <summary>Queued for the app. Dropped while there is none that has said hello: the state sent on Ready covers it.</summary>
+    /// <summary>
+    /// Queued for the app, from the UI context. Dropped until that app has been given its <see cref="StateMessage"/>,
+    /// which covers whatever was dropped: an update never goes out ahead of the state it changes.
+    /// </summary>
     public void Send(DesktopMessage message)
     {
         Child? to;
@@ -86,9 +89,10 @@ internal sealed class AppHost(Func<ProcessStartInfo> start, Func<HelloMessage> h
             to = child;
         }
 
-        if (to is { Ready: true })
+        if (to is { Greeted: true } && (to.Ready || message is StateMessage))
         {
             to.Queue(message.Encode());
+            to.Ready = true;
         }
     }
 
@@ -230,7 +234,7 @@ internal sealed class AppHost(Func<ProcessStartInfo> start, Func<HelloMessage> h
     /// <summary>False ends the app.</summary>
     private bool Receive(Child from, byte[] payload)
     {
-        if (!from.Ready)
+        if (!from.Greeted)
         {
             var ours = hello();
             if (!Utf8.IsValid(payload)
@@ -240,7 +244,7 @@ internal sealed class AppHost(Func<ProcessStartInfo> start, Func<HelloMessage> h
                 return false;
             }
 
-            from.Ready = true;
+            from.Greeted = true;
             PostFrom(from, events.Ready);
             return true;
         }
@@ -293,7 +297,7 @@ internal sealed class AppHost(Func<ProcessStartInfo> start, Func<HelloMessage> h
         private readonly long started = Environment.TickCount64;
         private System.Threading.Timer? watchdog;
         private long writingSince;
-        private volatile bool ready;
+        private volatile bool greeted;
 
         /// <summary>Changed with <see cref="Interlocked"/> only.</summary>
         public int Pending;
@@ -302,11 +306,15 @@ internal sealed class AppHost(Func<ProcessStartInfo> start, Func<HelloMessage> h
 
         public BlockingCollection<byte[]> Outgoing { get; } = new(QueueLimit);
 
-        public bool Ready
+        /// <summary>Its hello was accepted.</summary>
+        public bool Greeted
         {
-            get => ready;
-            set => ready = value;
+            get => greeted;
+            set => greeted = value;
         }
+
+        /// <summary>The state has been queued for it. UI context only.</summary>
+        public bool Ready { get; set; }
 
         /// <summary>When the write now under way began; 0 while there is none.</summary>
         public long WritingSince
@@ -340,7 +348,7 @@ internal sealed class AppHost(Func<ProcessStartInfo> start, Func<HelloMessage> h
                 {
                     var now = Environment.TickCount64;
                     var since = WritingSince;
-                    if ((!Ready && now - started > handshake.TotalMilliseconds) || (since != 0 && now - since > write.TotalMilliseconds))
+                    if ((!Greeted && now - started > handshake.TotalMilliseconds) || (since != 0 && now - since > write.TotalMilliseconds))
                     {
                         Kill();
                     }

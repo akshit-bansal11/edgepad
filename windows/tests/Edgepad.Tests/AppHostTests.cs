@@ -1,5 +1,8 @@
 using System.Collections.Concurrent;
 using System.Diagnostics;
+using System.Text;
+using System.Text.Json;
+using System.Text.Json.Nodes;
 using Edgepad.DesktopApp;
 using Xunit;
 
@@ -76,7 +79,7 @@ public sealed class AppHostTests : IDisposable
         {
             foreach (var message in messages)
             {
-                DesktopWire.Write(file, DesktopWire.Json, System.Text.Encoding.UTF8.GetBytes(message));
+                DesktopWire.Write(file, DesktopWire.Json, Encoding.UTF8.GetBytes(message));
             }
         }
 
@@ -140,6 +143,62 @@ public sealed class AppHostTests : IDisposable
 
         Assert.True(Heard(started));
         Assert.Equal(ended, started.Wait(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
+    public void NothingGoesOutBeforeTheState()
+    {
+        var received = Path.ChangeExtension(frames, ".in");
+        Saying("""{"m":"hello","protocol":1,"version":"6.0.0"}""");
+        // cmd cannot copy its input byte for byte; PowerShell says the hello, then saves all it is sent.
+        var shell = PowerShell(
+            $"$o = [Console]::OpenStandardOutput(); $b = [IO.File]::ReadAllBytes('{frames}'); $o.Write($b, 0, $b.Length); "
+            + $"$o.Flush(); $f = [IO.File]::Create('{received}'); [Console]::OpenStandardInput().CopyTo($f); $f.Close()");
+        using var ui = new Held();
+        AppHost? running = null;
+        using var host = Host(() => shell, ui: ui, onReady: () => running!.Send(State()));
+        running = host;
+        var update = new ShowMessage(DesktopPage.Home);
+        host.Start();
+        ui.AwaitPost();
+
+        host.Send(update);
+        ui.RunOne();
+        host.Send(update);
+        host.Stop();
+
+        Assert.Equal(["hello", "state", "show", "quit"], Kinds(received));
+        File.Delete(received);
+    }
+
+    private static ProcessStartInfo PowerShell(string script) => new(
+        Path.Combine(Environment.SystemDirectory, "WindowsPowerShell", "v1.0", "powershell.exe"),
+        $"-NoProfile -NonInteractive -EncodedCommand {Convert.ToBase64String(Encoding.Unicode.GetBytes(script))}");
+
+    private static StateMessage State()
+    {
+        for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir is not null; dir = dir.Parent)
+        {
+            var fixture = Path.Combine(dir.FullName, "desktop", "protocol", "state.json");
+            if (File.Exists(fixture))
+            {
+                return (StateMessage)JsonSerializer.Deserialize(File.ReadAllBytes(fixture), DesktopJson.Default.DesktopMessage)!;
+            }
+        }
+
+        throw new FileNotFoundException("desktop/protocol/state.json was not found above the test output directory");
+    }
+
+    private static List<string> Kinds(string path)
+    {
+        using var file = File.OpenRead(path);
+        var kinds = new List<string>();
+        while (file.Position < file.Length)
+        {
+            kinds.Add((string)JsonNode.Parse(DesktopWire.Read(file, DesktopWire.ToAppCap).Payload)!["m"]!);
+        }
+
+        return kinds;
     }
 
     [Fact]
