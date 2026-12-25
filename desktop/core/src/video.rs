@@ -8,6 +8,15 @@ const MAX_SIDE: u32 = 8192;
 const MOST_WAITING: u8 = 2;
 
 /// Where one stream stands.
+/// The pictures a page that is gone had up, which the engine is told to close. The camera's stays where it
+/// goes on to a webcam.
+pub fn closing<'a>(videos: impl Iterator<Item = &'a VideoState>, webcam: bool) -> Vec<u8> {
+    videos
+        .filter(|v| v.state != Stage::Off && !(webcam && v.stream == crate::CAMERA_STREAM))
+        .map(|v| v.stream)
+        .collect()
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub enum Stage {

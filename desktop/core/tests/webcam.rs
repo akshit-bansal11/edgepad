@@ -163,6 +163,21 @@ fn every_way_setup_ends_is_said() {
     }
 }
 
+/// Without a webcam nothing wants the camera once its page is gone, so the engine is told to close it.
+#[test]
+fn only_a_webcam_keeps_the_camera_after_its_page() {
+    let shown = [
+        VideoState {
+            stream: 2,
+            ..video(Stage::Live)
+        },
+        video(Stage::Waiting),
+    ];
+    assert_eq!(closing(shown.iter(), false), [2, 3]);
+    assert_eq!(closing(shown.iter(), true), [2]);
+    assert!(closing([video(Stage::Off)].iter(), false).is_empty());
+}
+
 #[cfg(windows)]
 #[test]
 fn a_setup_file_that_changed_is_not_run() {

@@ -5,7 +5,7 @@ use std::thread;
 use std::time::Duration;
 
 use edgepad_core::{
-    action, mark_icon, menu, tooltip, Action, Command, Dots, Fault, Item, Snapshot, Stage, Switch,
+    action, closing, mark_icon, menu, tooltip, Action, Command, Dots, Fault, Item, Snapshot, Switch,
     Theme, CAMERA_STREAM,
 };
 use tauri::image::Image;
@@ -106,15 +106,10 @@ pub fn window_event(window: &Window, event: &WindowEvent) {
             view.unsaved = false;
             // The webcam's stream goes on without the window.
             let kept = app.webcam_installed();
-            let outlives = |stream| kept && stream == CAMERA_STREAM;
-            let shown = view
-                .videos
-                .values()
-                .filter(|v| v.state != Stage::Off && !outlives(v.stream))
-                .map(|v| v.stream)
-                .collect();
+            let shown = closing(view.videos.values(), kept);
             // The next page starts with nothing up, until the engine says otherwise.
-            view.videos.retain(|stream, _| outlives(*stream));
+            view.videos
+                .retain(|stream, _| kept && *stream == CAMERA_STREAM);
             shown
         };
         app.video_reset();
