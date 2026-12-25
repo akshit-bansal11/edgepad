@@ -899,4 +899,7 @@
   <data name="Xfer_ReadSending" xml:space="preserve">
     <value>Invio di {0} a {1}</value>
   </data>
+  <data name="Viewing_Now" xml:space="preserve">
+    <value>{0} sta guardando questo schermo</value>
+  </data>
 </root>

@@ -39,6 +39,12 @@ internal static class TransferCardText
             return Say.MiddleTruncate(view.Name);
         }
 
+        // Part of the batch arrived, so the reason under this line is about one file: name it, not the batch.
+        if (view.Failed.Count > 0 && view.Done > 0)
+        {
+            return Say.MiddleTruncate(view.Failed[^1].Name);
+        }
+
         if (view.Folder.Length > 0)
         {
             return Say.MiddleTruncate(view.Folder);
@@ -286,7 +292,10 @@ internal sealed class TransferCard
 
         // The reader hears the whole sentence, the file and what became of it.
         AutomationProperties.SetName(
-            title, finished ? TransferCardText.Result(view) : $"{TransferCardText.Read(view, phone)}. {TransferCardText.Status(view)}");
+            title,
+            failed ? $"{TransferCardText.Name(view)}. {TransferCardText.Result(view)}"
+                : finished ? TransferCardText.Result(view)
+                : $"{TransferCardText.Read(view, phone)}. {TransferCardText.Status(view)}");
         if (openButton is not null)
         {
             openButton.IsVisible = opens;
@@ -294,7 +303,8 @@ internal sealed class TransferCard
 
         bar.IsVisible = !finished;
 
-        pauseButton.IsVisible = !finished;
+        // The phone's hold is the phone's to lift.
+        pauseButton.IsVisible = !finished && (!view.Paused || view.HeldHere);
         stopButton.IsVisible = !finished;
         fill.Background = failed ? Look.Current.Danger : Look.Current.Accent;
         var share = Math.Clamp(TransferCardText.Fraction(view), 0, 1);

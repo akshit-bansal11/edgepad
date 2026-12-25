@@ -20,8 +20,12 @@ class PaceGateTest {
     }
 
     @Test
-    fun theFirstPostAndTheOneAfterAnEndGoAtOnce() {
+    fun anOutcomeWaitsItsTurnAndAClearedNotificationStartsOver() {
         assertTrue(gate.pass())
+        now += 100
+        assertEquals(POST_GAP_MS - 100, gate.wait())
+        now += POST_GAP_MS
+        gate.mark()
         assertFalse(gate.pass())
         gate.open()
         assertTrue(gate.pass())

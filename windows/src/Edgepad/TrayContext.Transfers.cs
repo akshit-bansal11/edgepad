@@ -28,9 +28,21 @@ internal sealed partial class TrayContext
         }
     }
 
-    private void PauseTransfer(bool sending) => _ = sending ? queue.Pause() : host.PauseTransfer(sending: false);
+    private void PauseTransfer(bool sending)
+    {
+        // Said first: the hold shows as the card is redrawn.
+        feed.SetHeldHere(true);
+        if (!(sending ? queue.Pause() : host.PauseTransfer(sending: false)))
+        {
+            feed.SetHeldHere(false);
+        }
+    }
 
-    private void ResumeTransfer(bool sending) => _ = sending ? queue.Resume() : host.ResumeTransfer(sending: false);
+    private void ResumeTransfer(bool sending)
+    {
+        feed.SetHeldHere(false);
+        _ = sending ? queue.Resume() : host.ResumeTransfer(sending: false);
+    }
 
     private void StopTransfer(bool sending)
     {

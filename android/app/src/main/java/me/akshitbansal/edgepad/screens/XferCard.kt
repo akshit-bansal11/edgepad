@@ -31,6 +31,10 @@ class XferCard(
     private var window: PopupWindow? = null
     private var lastPhase = XferPhase.IDLE
     private var hidden = false
+    private var settled = false
+    private var closedSettled = false
+    private var closedFailed = 0
+    private var lastFailed = 0
 
     /** Shows [s], opening the window when it is not open; an idle snapshot closes it. */
     fun show(s: XferSnapshot) {
@@ -40,6 +44,9 @@ class XferCard(
         }
         // A new batch brings back a card closed on the one before.
         if (s.phase == XferPhase.RUNNING && lastPhase != XferPhase.RUNNING) hidden = false
+        settled = s.settled
+        if (hidden && !staysHidden(s, closedSettled, closedFailed)) hidden = false
+        lastFailed = s.failed.size
         view.bind(s)
         if (s.phase != lastPhase) {
             lastPhase = s.phase
@@ -67,6 +74,8 @@ class XferCard(
             return
         }
         hidden = true
+        closedSettled = settled
+        closedFailed = lastFailed
         window?.dismiss()
         window = null
     }
@@ -110,3 +119,13 @@ class XferCard(
         const val OPEN_MS = 8_000L
     }
 }
+
+/**
+ * Whether a card the person closed while its batch ran stays closed at [s]. It comes back when it was closed on
+ * "Saved" and another file starts, and for a failure that was not there at the close.
+ */
+internal fun staysHidden(
+    s: XferSnapshot,
+    closedSettled: Boolean,
+    failedAtClose: Int,
+): Boolean = !(closedSettled && !s.settled) && !(s.settled && s.failed.size > failedAtClose)

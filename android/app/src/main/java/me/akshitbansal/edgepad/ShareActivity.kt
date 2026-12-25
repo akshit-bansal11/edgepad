@@ -5,9 +5,12 @@ import android.app.AlertDialog
 import android.content.ContentResolver
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.Process
+import android.provider.MediaStore
 import android.util.Log
 import android.widget.Toast
 import me.akshitbansal.edgepad.link.AndroidClipboard
@@ -71,7 +74,7 @@ class ShareActivity : Activity() {
         val file: Uri?
         val files: List<Uri>
         try {
-            files = if (many) limitShared(streamsOf(intent)?.filter { isShareable(it.scheme) }) else emptyList()
+            files = if (many) limitShared(streamsOf(intent)?.filter(::mayRead)) else emptyList()
             text = if (!many && type == TEXT_TYPE) intent.getCharSequenceExtra(Intent.EXTRA_TEXT) else null
             image = if (!many && type.startsWith(IMAGE_PREFIX)) streamOf(intent) else null
             // Anything else with a stream: a document, a recording, a text file.
@@ -151,7 +154,9 @@ class ShareActivity : Activity() {
     ) {
         if (uri == null) return notice(getString(R.string.share_nothing))
         confirm(getString(R.string.share_image), target) {
-            deliver(target, BlobKind.CLIP_IMAGE) { AndroidClipboard(applicationContext).readImage(uri)?.data }
+            deliver(target, BlobKind.CLIP_IMAGE) {
+                uri.takeIf(::oneItem)?.let { AndroidClipboard(applicationContext).readImage(it)?.data }
+            }
         }
     }
 
@@ -167,7 +172,10 @@ class ShareActivity : Activity() {
         thread(name = "edgepad-share-name") {
             val names =
                 try {
-                    uris.take(NAMES_SHOWN).map { Transfers.displayName(applicationContext, it) }
+                    uris
+                        .takeIf { all -> all.all(::oneItem) }
+                        ?.take(NAMES_SHOWN)
+                        ?.map { Transfers.displayName(applicationContext, it) }
                 } catch (e: RuntimeException) {
                     // A revoked grant or a dead provider comes back across binder as any runtime exception.
                     Log.w("Edgepad", "Could not read the shared file's name", e)
@@ -373,7 +381,18 @@ class ShareActivity : Activity() {
             intent.getParcelableArrayListExtra(Intent.EXTRA_STREAM)
         }
 
-    private fun streamOf(intent: Intent): Uri? = sentStream(intent)?.takeIf { isShareable(it.scheme) }
+    private fun streamOf(intent: Intent): Uri? = sentStream(intent)?.takeIf(::mayRead)
+
+    private fun mayRead(uri: Uri): Boolean {
+        // Explicit grants only: what Edgepad could read by rights of its own does not count.
+        val granted =
+            checkUriPermission(uri, Process.myPid(), Process.myUid(), Intent.FLAG_GRANT_READ_URI_PERMISSION) ==
+                PackageManager.PERMISSION_GRANTED
+        return isShareable(uri.scheme, uri.authority, packageName, granted)
+    }
+
+    // Asks the sharing app's provider: not the main thread for a file.
+    private fun oneItem(uri: Uri): Boolean = isOneItem(uri.authority, uri.lastPathSegment, contentResolver.getType(uri))
 
     private fun sentStream(intent: Intent): Uri? =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -393,9 +412,35 @@ class ShareActivity : Activity() {
 
 /**
  * BE-01: whether a stream another app sent may be opened. Only `content`: a `file` address would be read with
- * Edgepad's own rights, its private files included, and Android 7 and later stop apps sharing one anyway.
+ * Edgepad's own rights, its private files included. Never one of Edgepad's own providers, and only one the sender
+ * [granted] for this share: anything else would be read with Edgepad's rights for an app that may have none.
  */
-internal fun isShareable(scheme: String?): Boolean = scheme == ContentResolver.SCHEME_CONTENT
+internal fun isShareable(
+    scheme: String?,
+    authority: String?,
+    own: String,
+    granted: Boolean,
+): Boolean {
+    val host = authority?.substringAfterLast('@') ?: return false
+    val ours = host == own || host.startsWith("$own.")
+    return scheme == ContentResolver.SCHEME_CONTENT && !ours && granted
+}
+
+/**
+ * A single item, never a collection or a folder: a grant on one of those opens whatever is in it. MediaStore's
+ * items end in their number.
+ */
+internal fun isOneItem(
+    authority: String?,
+    lastSegment: String?,
+    type: String?,
+): Boolean {
+    if (type != null && (type.startsWith("vnd.android.cursor.dir/") || type == "vnd.android.document/directory")) {
+        return false
+    }
+    val media = authority?.substringAfterLast('@') == MediaStore.AUTHORITY
+    return !media || lastSegment?.toLongOrNull() != null
+}
 
 /** The documents a multiple share carries: none for null, no repeats, at most [max], in the order given. */
 internal fun <T> limitShared(

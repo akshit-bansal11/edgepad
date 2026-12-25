@@ -107,6 +107,9 @@ final class SessionHost {
 
     /// Each session's file sender and receiver, for the panel's buttons.
     private var fileTransfers: [ObjectIdentifier: (sender: TransferSender, receiver: TransferReceiver)] = [:]
+    private lazy var again = SendAgain(
+        next: { [weak self] address, old in self?.successor(address, of: old) },
+        later: { delay, work in DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: work) })
 
     private func transferTick(
         _ address: String, sending: Bool, _ name: String, _ done: UInt64, _ size: UInt64, _ active: Bool
@@ -129,6 +132,9 @@ final class SessionHost {
 
     /// Stops the file in flight, and the ones waiting behind it when this Mac is sending.
     func stopTransfer(sending: Bool) {
+        if sending {
+            again.cancel()
+        }
         guard let current, let pair = fileTransfers[ObjectIdentifier(current)] else { return }
         _ = sending ? pair.sender.cancel() : pair.receiver.cancel()
     }
@@ -302,6 +308,8 @@ final class SessionHost {
         // Per connection, like the injector: a phone that goes takes its overlay down with it (Session.end).
         dispatcher.annotation = Annotator()
         dispatcher.macros = macros
+        // Nothing of it runs until this phone opens a view.
+        dispatcher.screenShare = MacScreenShare()
         // Observes nothing until a phone sets FOREGROUND_WATCH to 1.
         dispatcher.foreground = WorkspaceForeground()
         // Per connection too: the phone says where captures go each time it connects.
@@ -425,13 +433,45 @@ final class SessionHost {
         current?.attachBulk(address: address, version: version, transport: transport)
     }
 
+    /// Hands the phone's screen media socket to the phone in use, which takes it only if it is that phone's and live
+    /// on a network link. Nil leaves the socket for the caller to close.
+    func attachScreen(address: String, version: UInt8, stream: UInt8, transport: Transport) -> ScreenView? {
+        current?.attachScreen(
+            address: address, version: version, stream: stream, phone: shown(address), transport: transport)
+    }
+
+    /// The phone watching this Mac's screen, as the owner reads it; nil with none.
+    var viewingPhone: String? {
+        guard let current, current.isViewed else { return nil }
+        return shown(current.address)
+    }
+
+    func stopViewing() {
+        current?.stopViewing()
+    }
+
     /// Sends the file at `path` to the phone in use and says how it ended.
     func sendFile(_ path: String, finished: @escaping (XferCode) -> Void) {
         guard let current else {
             finished(.sessionEnded)
             return
         }
-        current.sendFile(path, finished: finished)
+        current.sendFile(path, finished: sentAgain(path, name: nil, on: current, finished))
+    }
+
+    /// `finished`, but a file whose answer the lost link took along is asked for again on the phone's next one.
+    private func sentAgain(
+        _ path: String, name: String?, on session: Session, _ finished: @escaping (XferCode) -> Void
+    ) -> (XferCode) -> Void {
+        guard let sender = fileTransfers[ObjectIdentifier(session)]?.sender else { return finished }
+        return again.finished(path: path, name: name, address: session.address, sender: sender, finished)
+    }
+
+    private func successor(_ address: String, of old: TransferSender) -> TransferSender? {
+        guard let current, current.address == address, let sender = fileTransfers[ObjectIdentifier(current)]?.sender,
+            sender !== old, sender.tellsStop()
+        else { return nil }
+        return sender
     }
 
     /// Whether the phone in use named FEATURE folders too.
@@ -445,7 +485,10 @@ final class SessionHost {
             }
             return
         }
-        current.sendFolder(plan, finished: finished)
+        let each = plan.items.enumerated().map { index, item in
+            sentAgain(item.path, name: item.wireName, on: current) { finished(index, $0) }
+        }
+        current.sendFolder(plan) { index, code in each[index](code) }
     }
 
     /// Ends the phone in use and every connection still in its handshake, and stops polling. On quit.

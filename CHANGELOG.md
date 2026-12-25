@@ -7,9 +7,9 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 ### Added
 
 - **Remote access**, off by default: a phone paired in person reaches its Windows laptop from another network through a relay you run yourself. Set the relay's address in the laptop's menu under Connections. It is part of the Wi-Fi way of a saved laptop: a laptop picked over Bluetooth stays on Bluetooth.
-- **Two phones, two gamepads** (Windows and Linux): with **Second phone joins as player 2** on in the laptop's Connections menu, a second trusted phone becomes a second gamepad and nothing else, instead of taking over from the first. Off by default. Known limit: the laptop tells phones apart by address, so player 2's other address (its Bluetooth pairing, when it joined over Wi-Fi) can become the first phone while the first is away.
-- **See the Windows laptop's screen on the phone** over Wi-Fi or USB, on the new Displays tile. Tap to click, hold to right-click, drag to drag, two fingers to scroll. A bar on the laptop says who is watching and has Stop; nothing is sent while the laptop is locked.
+- **See the laptop's screen on the phone** (Windows and Mac) over Wi-Fi or USB, on the new Displays tile. Tap to click, hold to right-click, drag to drag, two fingers to scroll. A bar on the laptop says who is watching and has Stop; nothing is sent while the laptop is locked.
 - **The same from a Linux laptop on X11**, with the owner's own `ffmpeg` and a hardware H.264 encoder (VA-API or NVENC). Built, not run on a Linux laptop.
+- **Two phones, two gamepads** (Windows and Linux): with **Second phone joins as player 2** on in the laptop's Connections menu, a second trusted phone becomes a second gamepad and nothing else, instead of taking over from the first. Off by default. Known limit: the laptop tells phones apart by address, so player 2's other address (its Bluetooth pairing, when it joined over Wi-Fi) can become the first phone while the first is away.
 - **See the phone's screen in a window on the Windows laptop** ("Open window" in the menu). The window only shows: nothing typed or clicked there reaches the phone. It starts from the Displays tile and Android's own prompt, shows a notification with Stop, and ends when the phone locks.
 - **Use the phone's camera in that window**, to capture in a meeting or recording app. It starts from the Webcam tile, shows a preview of what is sent, and stops when the page is left, the phone locks or a call comes. One picture at a time: the newest replaces the other. No virtual webcam and nothing installed in Windows.
 
@@ -33,8 +33,11 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ### Fixed
 
-- **A file that arrived is no longer reported as failed** on the laptop or the phone when the connection drops just as it finishes.
+- **A file that arrived is no longer reported as failed** on the laptop or the phone when the connection drops just as it finishes: the sender asks again once the connection is back, within a minute, and then says it was sent. This needs 5.6.1 on both ends, and does not yet cover a file of a folder sent from the phone.
 - **Try again after a lost connection no longer saves a second copy** of a file that had already arrived.
+- **A dropped connection is no longer shown as a file that could not be read** when a send was writing at that moment.
+- **No Resume button that does nothing.** A transfer the other device paused can only be resumed there, so the button is no longer offered on the side that did not pause it.
+- **Phone: a group or folder received ends by saying how many files arrived**, not the last file's name, and a file saved under a numbered name is no longer counted twice with a blank "0 B of 0 B" in between.
 - **A transfer you stop yourself no longer pops up as if it had failed**, on the laptop or on the phone, whichever side you stopped it from. Both need 5.6.1; with an older version on one side, a stop made on the other still shows as cancelled. A real failure still shows, and the phone still offers Try again.
 - **A folder sent with some files left out says so even with transfer notifications off.**
 - **Windows: the card for a finished transfer now closes by itself** even when the mouse is resting where it appears.
@@ -53,6 +56,10 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 - **Mac: Cmd+X, C, V, A and Z now work in text fields.**
 - **Mac: Cancel is the default in the QR pairing question.**
 - **The update check fetches the signed list and its signature at the same time.**
+
+### Security
+
+- **Share to Edgepad only takes what the sharing app handed over.** Another app could make the phone offer a file the app had no access to, such as one Edgepad itself had saved. Edgepad now accepts only a single item the sender granted it for that share, and never one of its own files.
 
 ## [5.6.0] - 2026-12-24
 

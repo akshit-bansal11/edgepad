@@ -457,6 +457,21 @@ public sealed class AdmissionTests
         Assert.Null(admission.Primary(PhoneB));
     }
 
+    // What a file whose answer was lost is asked for on again (SendAgain) is what Primary names for its phone.
+    [Fact]
+    public void APhoneBackFromALostLinkIsPrimaryOnlyWhileItIsNotTheGuest()
+    {
+        var (a, b) = Pair();
+        admission.Ended(a);
+        Assert.Null(admission.Primary(PhoneA));
+        Assert.Null(admission.Primary(PhoneB));
+
+        var back = Connect(PhoneA);
+        Assert.Same(back, admission.Primary(PhoneA));
+        Assert.True(admission.IsGuest(b));
+        Assert.Null(admission.Primary(PhoneB));
+    }
+
     [Fact]
     public void SwitchingTheGuestOffHoldsItsPhoneOutSoTheFirstOneStays()
     {

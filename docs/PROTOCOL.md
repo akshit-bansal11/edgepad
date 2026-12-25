@@ -369,8 +369,6 @@ With `bigfiles` named by both ends, XFER_END's digest is SHA-256 over the concat
 
 The digest is known only once the whole file is hashed, and a resume near the end can send its last chunk long before that. So, while it waits for the hash, the sender sends an XFER_CHUNK of 1 byte at offset 2^64-1 every 10 seconds. No file part can hold that offset. The receiver answers XFER_STATUS PROGRESS with the bytes it holds, and counts the chunk, so it does not drop the file as idle.
 
-### Folders
-
 ### A stop a person made
 
 XFER_STATUS CANCELLED alone does not say why a transfer ended: a person's Stop, a read error, an answer timeout and an idle drop all send it. TEXT 61 XFER_STOP says a person stopped it. Wire version stays 6.
@@ -386,6 +384,8 @@ TEXT 50 and 61 are accepted on the bulk socket as well as on the control link; T
 ### Wake
 
 `wake` is named by the laptop in TEXT 9, only while its wake option is ticked, and by the phone in TEXT 49. A laptop that names it sends TEXT 51 with its adapter address on a network link, never over Bluetooth. The phone keeps the address beside the saved laptop and uses it for the wake signal.
+
+### Folders
 
 A folder is sent as its files, one transfer each, after one TEXT 50. A file's name then carries `/` for its place inside the folder, and the receiver still enforces its own caps. A receiver that does not know TEXT 50 drops it and counts it, and its sender never sends a folder to it, because `folders` is not in force.
 
@@ -440,7 +440,7 @@ A phone on the network may open a second TCP connection to the laptop for file t
 
 ## Media sockets
 
-A screen or a camera crosses on a socket of its own, one per stream per session, over Wi-Fi or USB and never Bluetooth. It runs the same link layer (EDGL1) and its first frame is MEDIA_HELLO, `0x06`: the magic, the protocol version and the stream. Like BULK_HELLO it can only attach: the laptop answers HELLO_ACK only for this version, over the network, when a phone session of the same address is live and the laptop offers that stream, and otherwise closes the socket without a word. It asks no trust question and no PIN. A new socket for a stream replaces the old one, and both end with the session. Opening the socket is the request to view. Stream 1 is offered by Windows, and by Linux on X11 with the owner's own `ffmpeg` and a hardware H.264 encoder.
+A screen or a camera crosses on a socket of its own, one per stream per session, over Wi-Fi or USB and never Bluetooth. It runs the same link layer (EDGL1) and its first frame is MEDIA_HELLO, `0x06`: the magic, the protocol version and the stream. Like BULK_HELLO it can only attach: the laptop answers HELLO_ACK only for this version, over the network, when a phone session of the same address is live and the laptop offers that stream, and otherwise closes the socket without a word. It asks no trust question and no PIN. A new socket for a stream replaces the old one, and both end with the session. Opening the socket is the request to view. Stream 1, the laptop's screen, is offered by Windows, by a Mac, and by Linux on X11 with the owner's own `ffmpeg` and a hardware H.264 encoder, and named with the FEATURES token `screen`; a Windows laptop also offers streams 2 and 3. After the owner presses Stop, a Mac answers a new view with STATE 4 and closes. A Mac without Screen Recording permission says `screen:no-permission` in TEXT UNAVAILABLE and ends the view with STATE 6.
 
 After HELLO_ACK the socket carries records, not frames: type u8, length u32 little-endian, payload. The source makes the video and the sink shows it.
 

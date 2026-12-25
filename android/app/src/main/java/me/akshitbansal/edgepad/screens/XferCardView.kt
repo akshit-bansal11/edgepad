@@ -96,7 +96,9 @@ internal fun buttonsOf(
     // A file too big stays too big, so a batch of only those offers nothing.
     val retry = !running && s.sending && canRetry && s.failed.any { it.why != XferFailure.TOO_BIG }
     val open = !running && !s.sending && s.savedTop != null
-    return CardButtons(running, running && s.paused, running, retry, open)
+    // The laptop's hold is the laptop's to lift: the protocol has no word for it, so no button offers to.
+    val hold = running && (!s.paused || s.heldHere)
+    return CardButtons(hold, running && s.paused, running, retry, open)
 }
 
 /**
