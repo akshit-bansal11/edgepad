@@ -111,12 +111,12 @@ impl PipeEngine {
     fn read(&self, mut input: impl Read, version: &str, greeted: &Sender<()>) {
         let mut next = || -> Option<Message> {
             loop {
-            match read_frame(&mut input, TO_APP_CAP) {
-                Ok(Frame::Json(payload)) => return serde_json::from_slice(&payload).ok(),
-                // The pages show no pictures yet.
-                Ok(Frame::Video { .. }) => {}
-                Err(_) => return None,
-            }
+                match read_frame(&mut input, TO_APP_CAP) {
+                    Ok(Frame::Json(payload)) => return serde_json::from_slice(&payload).ok(),
+                    // The pages show no pictures yet.
+                    Ok(Frame::Video { .. }) => {}
+                    Err(_) => return None,
+                }
             }
         };
 
@@ -179,9 +179,9 @@ impl PipeEngine {
                     if let Some(waiting) = self.shared().waiting.remove(&id) {
                         let result = match ok {
                             true => Ok(()),
-                            false => Err(EngineError::from_code(
-                                error.as_deref().unwrap_or_default(),
-                            )),
+                            false => {
+                                Err(EngineError::from_code(error.as_deref().unwrap_or_default()))
+                            }
                         };
                         let _ = waiting.send(result);
                     }

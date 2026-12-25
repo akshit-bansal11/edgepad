@@ -13,14 +13,29 @@ pub trait Engine: Send + Sync {
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[serde(tag = "type", rename_all = "camelCase", rename_all_fields = "camelCase")]
+#[serde(
+    tag = "type",
+    rename_all = "camelCase",
+    rename_all_fields = "camelCase"
+)]
 pub enum Command {
-    SetSwitch { key: Switch, on: bool },
-    SetTheme { theme: Theme },
-    SetLanguage { language: String },
+    SetSwitch {
+        key: Switch,
+        on: bool,
+    },
+    SetTheme {
+        theme: Theme,
+    },
+    SetLanguage {
+        language: String,
+    },
     Refresh,
-    Marked { viewer: Option<String> },
-    Failed { what: Fault },
+    Marked {
+        viewer: Option<String>,
+    },
+    Failed {
+        what: Fault,
+    },
     Quit,
     CheckUpdates,
     InstallUpdate,
@@ -28,26 +43,46 @@ pub enum Command {
     UpdateSkip,
     RestartAsAdministrator,
     AllowFirewall,
-    OpenLink { what: Target },
+    OpenLink {
+        what: Target,
+    },
     StopViewing,
     /// No paths means: ask which files.
-    SendFiles { paths: Vec<String> },
+    SendFiles {
+        paths: Vec<String>,
+    },
     SendFolder,
-    PauseTransfer { id: u32, paused: bool },
-    StopTransfer { id: u32 },
+    PauseTransfer {
+        id: u32,
+        paused: bool,
+    },
+    StopTransfer {
+        id: u32,
+    },
     RetryTransfer,
     ShowTransfers,
-    Reveal { id: u32 },
-    Mirror { on: bool },
-    CameraLive { on: bool, facing: Facing },
+    Reveal {
+        id: u32,
+    },
+    Mirror {
+        on: bool,
+    },
+    CameraLive {
+        on: bool,
+        facing: Facing,
+    },
     ShowClipboard,
     ChangeHotkey,
     ChangeRemote,
     OpenSecurity,
     CloseSecurity,
     ChoosePin,
-    SaveSecurity { level: u8 },
-    ForgetDevice { id: String },
+    SaveSecurity {
+        level: u8,
+    },
+    ForgetDevice {
+        id: String,
+    },
     ForgetAll,
     ResetSecurity,
     OpenPairing,
@@ -57,15 +92,29 @@ pub enum Command {
     OpenDevelopers,
     // Only the sample engine can do these.
     Retry,
-    SetScenario { scenario: Scenario },
-    SetFacing { facing: Facing },
-    SetQuality { quality: Quality },
+    SetScenario {
+        scenario: Scenario,
+    },
+    SetFacing {
+        facing: Facing,
+    },
+    SetQuality {
+        quality: Quality,
+    },
     TakePhoto,
-    Record { on: bool },
-    SaveMacro { item: Macro },
-    DeleteMacro { id: u32 },
+    Record {
+        on: bool,
+    },
+    SaveMacro {
+        item: Macro,
+    },
+    DeleteMacro {
+        id: u32,
+    },
     /// Never leaves the app.
-    DragOver { over: bool },
+    DragOver {
+        over: bool,
+    },
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
