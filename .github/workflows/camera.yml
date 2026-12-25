@@ -29,9 +29,7 @@ jobs:
       - name: Toolchain (rust-toolchain.toml)
         run: rustup show
       - name: Format
-        run: |
-          cargo fmt --all
-          git diff -- .
+        run: cargo fmt --all --check
       - name: Lint
         run: cargo clippy --all-targets --locked -- -D warnings
       - name: Unit tests

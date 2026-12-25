@@ -302,7 +302,8 @@ fn in_process_old_pictures_never_come_back() {
         }
         drop(opened);
         // SAFETY: a live source.
-        unsafe { again.Shutdown().unwrap() };
+        // Releasing the reader has usually shut it down already.
+        let _ = unsafe { again.Shutdown() };
     }
 
     // Stopped altogether, straight after a push.
