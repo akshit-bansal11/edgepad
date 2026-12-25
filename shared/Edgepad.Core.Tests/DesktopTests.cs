@@ -54,6 +54,59 @@ public sealed class DesktopTests
         Assert.Equal(name.StartsWith("command-", StringComparison.Ordinal), accepted);
     }
 
+    [Theory]
+    [InlineData(200, 64, 20, 80)]
+    [InlineData(201, 65, 21, 81)]
+    public void TextsAreCutAtTheirLimits(int status, int name, int version, int label)
+    {
+        static string Long(int length) => new('a', length);
+
+        var update = new DesktopUpdate(Long(version), Long(label), false);
+
+        Assert.Equal(200, new DesktopStatusLine(Long(status), false, false).Text.Length);
+        Assert.Equal(64, new DesktopPhone(Long(name), DesktopLink.Network, null, null, null).Name.Length);
+        Assert.Equal(64, new DesktopScreen(false, Long(name), DesktopMediaStatus.Off).Viewer?.Length);
+        Assert.Equal(64, new DesktopDevice("id", Long(name), "Wi-Fi", null, false).Name.Length);
+        Assert.Equal(20, update.Version.Length);
+        Assert.Equal(80, update.Label.Length);
+    }
+
+    [Fact]
+    public void ACharacterOfTwoUnitsIsNotSplit()
+    {
+        var name = new string('a', 63) + "\U0001F600";
+
+        var device = new DesktopDevice("id", name, "Wi-Fi", null, false);
+
+        Assert.Equal(new string('a', 63), device.Name);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    public void ListsAreCappedAtTheirLimits(int over)
+    {
+        var state = (StateMessage)JsonSerializer.Deserialize(
+            File.ReadAllBytes(Path.Combine(Folder(), "state.json")), DesktopJson.Default.DesktopMessage)!;
+        var transfer = state.State.Files.Transfers[0];
+        var finished = state.State.Files.History[0];
+
+        var files = new DesktopFiles(
+            [.. Enumerable.Repeat(transfer, 1 + over)], [.. Enumerable.Repeat(finished, 50 + over)], false);
+        var failed = new DesktopTransfer(
+            1, "a", 1, 1, DesktopDirection.Send, false, 1, 1, 100 + over, 0, false, false, false,
+            [.. Enumerable.Repeat(new DesktopFailedFile("a", "busy"), 100 + over)]);
+        var snapshot = new DesktopSnapshot(
+            state.State.Health, state.State.Status, null, state.State.Alerts, state.State.Screen, state.State.Camera, files, [],
+            [.. Enumerable.Repeat(state.State.Devices[0], 100 + over)], state.State.Security, state.State.Pairing, state.State.Settings);
+
+        Assert.Single(files.Transfers);
+        Assert.Equal(50, files.History.Count);
+        Assert.Equal(100, failed.Failed.Count);
+        Assert.Equal(100, failed.Percent);
+        Assert.Equal(100, snapshot.Devices.Count);
+    }
+
     [Fact]
     public void AFrameReadsBackAsWritten()
     {

@@ -53,6 +53,18 @@ internal enum DesktopSwitch
     MirrorCamera,
 }
 
+/// <summary>The contract's limits, applied as a section is made, so that none can be written past them.</summary>
+internal static class DesktopLimit
+{
+    public const int Name = 64;
+
+    /// <summary>At most <paramref name="max"/> UTF-16 units, never half of a character that takes two.</summary>
+    public static string Cut(string text, int max) =>
+        text.Length <= max ? text : text[..(char.IsHighSurrogate(text[max - 1]) ? max - 1 : max)];
+
+    public static IReadOnlyList<T> Cap<T>(IReadOnlyList<T> items, int max) => items.Count <= max ? items : [.. items.Take(max)];
+}
+
 /// <summary>Everything the app shows. Each property is one section, sent whole.</summary>
 internal sealed record DesktopSnapshot(
     DesktopHealth Health,
@@ -66,14 +78,23 @@ internal sealed record DesktopSnapshot(
     IReadOnlyList<DesktopDevice> Devices,
     DesktopSecurity Security,
     DesktopPairing Pairing,
-    DesktopSettings Settings);
+    DesktopSettings Settings)
+{
+    public IReadOnlyList<DesktopDevice> Devices { get; } = DesktopLimit.Cap(Devices, 100);
+}
 
 internal sealed record DesktopHealth(DesktopHealthStatus Status, string? Message);
 
-internal sealed record DesktopStatusLine(string Text, bool Problem, bool Connected);
+internal sealed record DesktopStatusLine(string Text, bool Problem, bool Connected)
+{
+    public string Text { get; } = DesktopLimit.Cut(Text, 200);
+}
 
 /// <summary>Battery, charging and delay are always null: the laptop does not have them.</summary>
-internal sealed record DesktopPhone(string Name, DesktopLink Link, int? Battery, bool? Charging, uint? DelayMs);
+internal sealed record DesktopPhone(string Name, DesktopLink Link, int? Battery, bool? Charging, uint? DelayMs)
+{
+    public string Name { get; } = DesktopLimit.Cut(Name, DesktopLimit.Name);
+}
 
 internal sealed record DesktopAlerts(
     string? NetworkProblem,
@@ -84,9 +105,17 @@ internal sealed record DesktopAlerts(
     bool DriverMissing,
     DesktopUpdate? Update);
 
-internal sealed record DesktopUpdate(string Version, string Label, bool Installing);
+internal sealed record DesktopUpdate(string Version, string Label, bool Installing)
+{
+    public string Version { get; } = DesktopLimit.Cut(Version, 20);
 
-internal sealed record DesktopScreen(bool Mirroring, string? Viewer, DesktopMediaStatus Status);
+    public string Label { get; } = DesktopLimit.Cut(Label, 80);
+}
+
+internal sealed record DesktopScreen(bool Mirroring, string? Viewer, DesktopMediaStatus Status)
+{
+    public string? Viewer { get; } = Viewer is null ? null : DesktopLimit.Cut(Viewer, DesktopLimit.Name);
+}
 
 internal sealed record DesktopCamera(
     bool Live,
@@ -99,7 +128,12 @@ internal sealed record DesktopCamera(
 
 internal sealed record DesktopCapture(uint Id, string Name, DesktopCaptureKind Kind, ulong Ago);
 
-internal sealed record DesktopFiles(IReadOnlyList<DesktopTransfer> Transfers, IReadOnlyList<DesktopFinished> History, bool Dragging);
+internal sealed record DesktopFiles(IReadOnlyList<DesktopTransfer> Transfers, IReadOnlyList<DesktopFinished> History, bool Dragging)
+{
+    public IReadOnlyList<DesktopTransfer> Transfers { get; } = DesktopLimit.Cap(Transfers, 1);
+
+    public IReadOnlyList<DesktopFinished> History { get; } = DesktopLimit.Cap(History, RecentFiles.Max);
+}
 
 internal sealed record DesktopTransfer(
     uint Id,
@@ -115,14 +149,22 @@ internal sealed record DesktopTransfer(
     bool Finished,
     bool Cancelling,
     bool CanRetry,
-    IReadOnlyList<DesktopFailedFile> Failed);
+    IReadOnlyList<DesktopFailedFile> Failed)
+{
+    public int Percent { get; } = Math.Clamp(Percent, 0, 100);
+
+    public IReadOnlyList<DesktopFailedFile> Failed { get; } = DesktopLimit.Cap(Failed, 100);
+}
 
 /// <summary><paramref name="Why"/> is a <see cref="Edgepad.Transfer.TransferFailure"/> in camelCase.</summary>
 internal sealed record DesktopFailedFile(string Name, string Why);
 
 internal sealed record DesktopFinished(uint Id, string Name, ulong Size, DesktopDirection Direction, ulong Ago, bool Failed);
 
-internal sealed record DesktopDevice(string Id, string Name, string Way, ulong? Ago, bool Connected);
+internal sealed record DesktopDevice(string Id, string Name, string Way, ulong? Ago, bool Connected)
+{
+    public string Name { get; } = DesktopLimit.Cut(Name, DesktopLimit.Name);
+}
 
 internal sealed record DesktopSecurity(int Level, bool PinSet, bool PinStaged, bool Open);
 
