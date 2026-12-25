@@ -46,11 +46,11 @@ function groups(state) {
       ...(s.laptopNotifyAvailable ? [sw(state, 'laptopNotifications', 'tray.notifyLaptop')] : []),
     ]],
     ['integrations', 'settings.integrations', 'settings.integrations', [
-      press('settings.stats', 'common.open', 'chart-column', { type: 'openIntegrations' }),
+      row(t('settings.stats'), button({ label: t('common.open'), glyph: 'chart-column', go: 'integrations' })),
     ]],
     ['developers', 'settings.developers', 'settings.developers', [
       sw(state, 'developer', 'settings.developer'),
-      press('settings.developers', 'common.open', 'square-terminal', { type: 'openDevelopers' }),
+      row(t('settings.developers'), button({ label: t('common.open'), glyph: 'square-terminal', go: 'developers' })),
       link('settings.log', 'log', 'file'),
       ...(isSample(state) ? [[t('settings.scene'), select(t('settings.scene'), 'setScenario', 'scenario', s.scenario, SCENES.map(([v, key]) => [v, t(key)]))]] : []),
     ]],

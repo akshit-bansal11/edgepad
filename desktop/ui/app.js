@@ -4,7 +4,8 @@ import { camera } from './pages/camera.js';
 import { devices, dialogContent } from './pages/devices.js';
 import { files } from './pages/files.js';
 import { home } from './pages/home.js';
-import { macros } from './pages/macros.js';
+import { macroDialog, macroPage, macros } from './pages/macros.js';
+import { agentEvents, developers, integrations } from './pages/agents.js';
 import { screen } from './pages/screen.js';
 import { settings } from './pages/settings.js';
 
@@ -15,11 +16,13 @@ const PAGES = [
   ['files', 'folder-up', 'nav.files', files],
   ['macros', 'zap', 'nav.macros', macros],
   ['devices', 'smartphone', 'nav.devices', devices],
+  ['integrations', 'plug', 'nav.integrations', integrations],
+  ['developers', 'code', 'nav.developers', developers],
   ['settings', 'settings', 'nav.settings', settings],
 ];
 
 // What only the window cares about: searches, the open tab, a half-written macro, the open dialog.
-const view = { search: '', folder: '', macroSearch: '', draft: null, level: null, dialog: null };
+const view = { search: '', folder: '', macroSearch: '', draft: null, level: null, dialog: null, how: {} };
 const main = document.getElementById('main');
 const nav = document.getElementById('nav');
 const dialog = document.getElementById('dialog');
@@ -87,13 +90,14 @@ function render() {
       `<a href="#${id}" title="${esc(t(label))}"${id === page[0] ? ' aria-current="page"' : ''}>${icon(glyph)}<span>${esc(t(label))}</span></a>`,
   ).join('')}`);
   paint(main, body(page));
-  const content = view.dialog && dialogContent(app.state, view.dialog);
+  const content = view.dialog && (macroDialog(app.state, view) ?? dialogContent(app.state, view.dialog));
   if (content) {
     paint(dialog, content);
     if (!dialog.open) dialog.showModal();
   } else if (dialog.open) {
     dialog.close();
   }
+  editing.painted(main);
 }
 
 function fail(key) {
@@ -104,23 +108,17 @@ function fail(key) {
 
 const send = (command) => app.send(command).then(() => true, (key) => (fail(key), false));
 
+const editing = macroPage({ state: () => app.state, view, send, render: () => render() });
+agentEvents(view, send, () => render());
+
 const ACTIONS = {
   folder: (a) => (view.folder = a.folder),
-  editMacro: (a) => (view.draft = structuredClone(app.state.macros.find((m) => m.id === a.id))),
-  newMacro: () => (view.draft = { id: 0, name: '', folder: view.folder, steps: [] }),
-  cancelMacro: () => (view.draft = null),
-  saveMacro: async () => {
-    const item = { ...view.draft, steps: view.draft.steps.map((s) => s.trim()).filter(Boolean) };
-    if (await send({ type: 'saveMacro', item })) view.draft = null;
-  },
+  ...editing.actions,
   dialog: (a) => (view.dialog = a.dialog),
   pair: () => openPairing(),
   close: () => dropDialog(),
   confirm: async (a) => {
-    if (await send(a.command)) {
-      view.dialog = null;
-      if (a.command.type === 'deleteMacro') view.draft = null;
-    }
+    if (await send(a.command)) view.dialog = null;
   },
   fullscreen: () => document.getElementById('stage')?.requestFullscreen(),
 };
@@ -148,6 +146,8 @@ function arrive() {
   if (current()[0] !== 'devices' && app.state.security.open) send({ type: 'closeSecurity' });
   view.level = null;
   app.remember(current()[0]);
+  // As the old windows did on opening: a plugin an update left behind is brought up to date.
+  if (['integrations', 'developers'].includes(current()[0])) send({ type: 'refreshAgents' });
   render();
   main.scrollTop = 0;
 }
@@ -187,9 +187,6 @@ document.addEventListener('input', (event) => {
   const name = el.dataset.draft;
   if (!name) return;
   if (name === 'search' || name === 'macroSearch') view[name] = el.value;
-  if (name === 'macroName') view.draft.name = el.value;
-  if (name === 'macroFolder') view.draft.folder = el.value;
-  if (name === 'macroSteps') view.draft.steps = el.value.split('\n');
   render();
 });
 
@@ -213,6 +210,7 @@ function hear({ key, value }) {
   if (key === 'strings') useStrings(value.strings, value.rtl);
   else if (key === 'refused') fail(value);
   else app.state[key] = value;
+  if (key === 'macros') editing.heard();
   render();
 }
 

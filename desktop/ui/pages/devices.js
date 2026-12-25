@@ -50,6 +50,5 @@ export function dialogContent(state, open) {
     else body = `<div class="pair" role="status"><p>${esc(t('devices.codeGone'))}</p>${button({ label: t('devices.newCode'), glyph: 'refresh-cw', cmd: { type: 'openPairing' } })}</div>`;
     return frame(t('tray.pair'), body, close);
   }
-  const item = state.macros.find((m) => m.id === open.id);
-  return item && frame(t('macros.deleteTitle', { name: item.name }), `<p>${esc(t('macros.deleteBody'))}</p>`, button({ label: t('common.cancel'), act: { do: 'close' } }) + button({ label: t('common.delete'), act: { do: 'confirm', command: { type: 'deleteMacro', id: item.id } }, kind: 'danger' }));
+  return null;
 }

@@ -151,3 +151,17 @@ dialog::backdrop { background: var(--scrim); }
 @media (max-width: 599px) {
   .hero { flex-direction: column; align-items: flex-start; gap: var(--space-4); }
 }
+
+/* Macros, Integrations and For developers */
+.macro-list li { display: flex; align-items: center; gap: var(--space-1); }
+.grip { display: grid; place-items: center; width: 32px; min-height: 40px; flex: none; border: 0; border-radius: var(--radius-control); background: transparent; color: var(--dim); cursor: grab; touch-action: none; }
+.grip:hover { background: var(--faint); color: var(--ink); }
+.preview { width: 36px; height: 36px; }
+kbd { padding: var(--space-1) var(--space-3); border-radius: var(--radius-control); background: var(--faint); font: inherit; font-weight: 700; }
+.folder-rows { display: flex; flex-direction: column; gap: var(--space-3); max-height: 50vh; overflow-y: auto; }
+.folder-rows li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-1) var(--space-2); }
+.folder-rows label { grid-column: 1; }
+.folder-rows .btn { grid-column: 2; grid-row: 1; }
+.steps { white-space: pre-line; }
+.commands { overflow-x: auto; padding: var(--space-3); border-radius: var(--radius-control); background: var(--faint); font-size: var(--text-small); user-select: text; direction: ltr; }
+.on-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
