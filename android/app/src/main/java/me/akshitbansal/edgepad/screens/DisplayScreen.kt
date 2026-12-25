@@ -24,12 +24,14 @@ import me.akshitbansal.edgepad.Type
 import me.akshitbansal.edgepad.link.media.MediaSocket
 import me.akshitbansal.edgepad.protocol.Frame
 import me.akshitbansal.edgepad.protocol.MediaWire
+import me.akshitbansal.edgepad.protocol.UnavailableReason
 import me.akshitbansal.edgepad.surface.Letterbox
 import me.akshitbansal.edgepad.surface.ScreenTouch
 import me.akshitbansal.edgepad.surface.TrackpadRecognizer
 import me.akshitbansal.edgepad.video.LatestFrame
 import me.akshitbansal.edgepad.video.NewestWins
 import me.akshitbansal.edgepad.video.ScreenDecoder
+import me.akshitbansal.edgepad.video.ShareService
 import me.akshitbansal.edgepad.video.VideoConfig
 import java.io.IOException
 import java.nio.ByteBuffer
@@ -50,20 +52,27 @@ private const val ASK_HEIGHT = 1080
 /** Frames on their way to the video thread. The source keeps 3 unacknowledged; this bounds one that does not. */
 private const val MAX_POSTED = 4
 
+/** How long, in steps, a failure waits for the laptop to say why: its reason comes on the other link. */
+private const val REASON_TRIES = 6
+private const val REASON_EVERY_MS = 500L
+
 /** Black at 70 %: what keeps the back button and the delay readable over a white picture. */
 private const val BACKING = 0xB3000000.toInt()
 private const val POSTED_WAIT_S = 5L
 
 /**
- * The laptop's screen, live, with touch. [connect] makes the media socket, unopened, or null when there is no
- * network link to open it beside. Nothing exists before [start] or after [stop]: the socket, its reading thread, the
+ * The laptop's screen, live, with touch, and under it the button that shows this phone on the laptop when [onShare]
+ * is given. [connect] makes the media socket, unopened, or null when there is no network link to open it beside; a
+ * null [connect] is a laptop that cannot send its screen. Nothing exists before [start] or after [stop]: the socket, its reading thread, the
  * video thread and the decoder all belong to one [Session].
  *
  * A note lies over the picture whenever it is not live, so an old picture is never taken for the screen now.
  */
 class DisplayScreen(
     private val ui: Ui,
-    private val connect: () -> MediaSocket?,
+    private val connect: (() -> MediaSocket?)?,
+    private val onShare: (() -> Unit)?,
+    private val reason: () -> UnavailableReason?,
     private val send: (Frame) -> Unit,
     onBack: () -> Unit,
 ) {
@@ -73,6 +82,11 @@ class DisplayScreen(
     private var frameWidth = 0
     private var frameHeight = 0
     private var live = false
+
+    /** This phone was shown on the laptop from this page: the view waits to be asked for again. */
+    private var mirrored = false
+    private var reasonTries = 0
+    private val reasonCheck = Runnable { sayWhy() }
 
     private val touch =
         ScreenTouch(
@@ -97,6 +111,7 @@ class DisplayScreen(
         }
     private val retry =
         ui.button(ui.string(R.string.retry_now), Ui.Style.FILLED) {
+            mirrored = false
             stop()
             start()
         }
@@ -121,11 +136,28 @@ class DisplayScreen(
             visibility = View.GONE
         }
 
+    private val share: TextView? =
+        onShare?.let { tap -> ui.button(ui.string(R.string.display_share_phone), Ui.Style.FILLED) { tap() } }
+
+    private val label =
+        Runnable {
+            val line = if (ShareService.running) R.string.display_share_stop else R.string.display_share_phone
+            share?.text = ui.string(line)
+            quiet()
+        }
+
     val view: View =
         FrameLayout(ui.context).apply {
             setBackgroundColor(Color.BLACK)
-            addView(pane, FrameLayout.LayoutParams(MATCH, MATCH))
-            addView(note, FrameLayout.LayoutParams(MATCH, MATCH))
+            // The button has a strip of its own under the picture, so it covers none of the laptop's screen.
+            val strip = if (share == null) 0 else ui.dp(Space.BUTTON + 2 * Space.S)
+            addView(pane, FrameLayout.LayoutParams(MATCH, MATCH).apply { bottomMargin = strip })
+            addView(note, FrameLayout.LayoutParams(MATCH, MATCH).apply { bottomMargin = strip })
+            share?.let {
+                val params = FrameLayout.LayoutParams(WRAP, WRAP, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL)
+                params.bottomMargin = ui.dp(Space.S)
+                addView(it, params)
+            }
             val name = ui.string(R.string.back_to_surface)
             val back = ui.icon(Glyph.Shape.CHEVRON_LEFT, name, ThemeColours.DARK_ACCENT, onBack)
             back.background = ui.rounded(BACKING, Space.CARD_RADIUS)
@@ -144,9 +176,15 @@ class DisplayScreen(
             )
             addOnAttachStateChangeListener(
                 object : View.OnAttachStateChangeListener {
-                    override fun onViewAttachedToWindow(v: View) = Unit
+                    override fun onViewAttachedToWindow(v: View) {
+                        ShareService.onChange = label::run
+                        label.run()
+                    }
 
-                    override fun onViewDetachedFromWindow(v: View) = stop()
+                    override fun onViewDetachedFromWindow(v: View) {
+                        ShareService.onChange = null
+                        stop()
+                    }
                 },
             )
             ui.padToBars(this)
@@ -178,9 +216,17 @@ class DisplayScreen(
 
     /** Opens the view; nothing to do while one is open. */
     fun start() {
-        if (session != null) return
+        val make = connect
+        if (make == null) {
+            note.visibility = View.GONE
+            return
+        }
+        if (session != null || mirrored || ShareService.running) {
+            quiet()
+            return
+        }
         show(R.string.display_connecting)
-        val socket = connect()
+        val socket = make()
         if (socket == null) {
             show(R.string.display_lost, again = true)
             return
@@ -191,6 +237,7 @@ class DisplayScreen(
     /** Lets go of a held button, closes the socket and ends both threads. */
     fun stop() {
         pane.removeCallbacks(longPress)
+        pane.removeCallbacks(reasonCheck)
         touch.cancel()
         session?.close()
         session = null
@@ -207,6 +254,7 @@ class DisplayScreen(
         again: Boolean = false,
     ) {
         live = false
+        pane.removeCallbacks(reasonCheck)
         pane.removeCallbacks(longPress)
         touch.cancel()
         pane.keepScreenOn = false
@@ -214,6 +262,35 @@ class DisplayScreen(
         retry.visibility = if (again) View.VISIBLE else View.GONE
         note.visibility = View.VISIBLE
         delay.visibility = View.GONE
+    }
+
+    /** The laptop failed: its own reason for not sending its screen says more than "lost", once it has named one. */
+    private fun failed() {
+        if (mirrored) return
+        show(R.string.display_lost, again = true)
+        reasonTries = REASON_TRIES
+        sayWhy()
+    }
+
+    private fun sayWhy() {
+        val why = reason()
+        if (why != null) {
+            show(reasonText(why), again = true)
+        } else if (--reasonTries > 0) {
+            pane.postDelayed(reasonCheck, REASON_EVERY_MS)
+        }
+    }
+
+    /** While this phone is being sent the laptop is not watched, or each would film the other. */
+    private fun quiet() {
+        if (connect == null) return
+        if (ShareService.running) {
+            mirrored = true
+            stop()
+            show(R.string.display_sharing)
+        } else if (mirrored) {
+            show(R.string.controls_displays, again = true)
+        }
     }
 
     private fun shown() {
@@ -436,9 +513,10 @@ class DisplayScreen(
                     MediaWire.STATE_BUSY -> R.string.display_busy
                     else -> R.string.display_lost
                 }
-            // Locked passes by itself; a failure offers Try again; the other three are the laptop's last word.
+            // Locked passes by itself. The rest are the laptop's last word, a failure among them, which offers Try again.
             val last =
-                code == MediaWire.STATE_NO_ENCODER || code == MediaWire.STATE_STOPPED || code == MediaWire.STATE_BUSY
+                code == MediaWire.STATE_NO_ENCODER || code == MediaWire.STATE_STOPPED ||
+                    code == MediaWire.STATE_BUSY || code == MediaWire.STATE_FAILED
             if (last) ended = true
             room()
             val newest = states.arrived(always = line != null)
@@ -446,7 +524,11 @@ class DisplayScreen(
             handler.post {
                 if (newest()) {
                     decoder.block(line != null)
-                    if (line != null) tell { show(line, again = line == R.string.display_lost) }
+                    if (code == MediaWire.STATE_FAILED) {
+                        tell { failed() }
+                    } else if (line != null) {
+                        tell { show(line, again = line == R.string.display_lost) }
+                    }
                 }
                 posted.release()
             }

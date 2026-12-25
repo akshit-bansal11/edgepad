@@ -10,4 +10,15 @@
   <string name="display_stopped">Detenido en el portátil</string>
   <string name="display_busy">Otro teléfono está viendo la pantalla</string>
   <string name="display_lost">Conexión perdida</string>
+  <string name="display_share_phone">Mostrar este teléfono en el portátil</string>
+  <string name="display_share_stop">Dejar de compartir</string>
+  <string name="display_sharing">Mostrando este teléfono en el portátil</string>
+  <string name="display_share_channel">Pantalla compartida</string>
+  <string name="display_share_denied">No se permitió compartir la pantalla</string>
+  <string name="display_share_failed">No se pudo compartir la pantalla de este teléfono</string>
+  <string name="display_share_no_encoder">Este teléfono no puede codificar su pantalla</string>
+  <string name="display_share_notifications">Permite las notificaciones para compartir este teléfono</string>
+  <string name="display_uses_title">Mostrar la pantalla de este teléfono</string>
+  <string name="display_uses_body">Envía la pantalla de este teléfono a tu portátil, solo después de que toques el botón y aceptes el aviso de Android, con una notificación para detenerlo.</string>
+  <string name="display_window_busy">La ventana del portátil está mostrando otra cosa</string>
 </resources>

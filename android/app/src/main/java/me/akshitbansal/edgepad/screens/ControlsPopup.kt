@@ -598,8 +598,8 @@ class ControlsPopup(
 
             Target.ANNOTATE -> annotate
 
-            // Named by the laptop on a network link only.
-            Target.DISPLAY -> Feature.SCREEN in features()
+            // Either direction; the laptop names them on a network link only.
+            Target.DISPLAY -> Feature.SCREEN in features() || Feature.PHONE_SCREEN in features()
 
             // Any of the developer integrations.
             Target.DEVELOPER -> features().any { it in DEVELOPER_PAGES }

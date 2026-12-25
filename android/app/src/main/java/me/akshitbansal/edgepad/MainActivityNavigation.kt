@@ -82,6 +82,7 @@ import me.akshitbansal.edgepad.screens.fillCutout
 import me.akshitbansal.edgepad.screens.hideBars
 import me.akshitbansal.edgepad.surface.ControlSurface
 import me.akshitbansal.edgepad.surface.Perimeter
+import me.akshitbansal.edgepad.video.ShareService
 import java.net.InetSocketAddress
 import java.net.Socket
 
@@ -96,7 +97,7 @@ private const val MEDIA_CONNECT_MS = 10_000
  * Makes the media socket of [kind] beside the selected laptop's link, or null when that link is not a connected
  * network one. The link's address is read when asked, and nothing is opened here.
  */
-private fun MainActivity.mediaSocket(kind: Int): () -> MediaSocket? {
+internal fun MainActivity.mediaSocket(kind: Int): () -> MediaSocket? {
     val laptop = selected
     val app = applicationContext
     return {
@@ -558,7 +559,11 @@ internal fun MainActivity.goTo(asked: Screen) {
             }
 
             Screen.DISPLAY -> {
-                val page = DisplayScreen(ui, mediaSocket(SCREEN_STREAM), send) { navigateBack() }
+                val watch = if (Feature.SCREEN in state.features) mediaSocket(SCREEN_STREAM) else null
+                val share: (() -> Unit)? = if (canShare() || ShareService.running) ({ toggleShare() }) else null
+                val laptopState = state
+                val why = { laptopState.unavailable[Feature.SCREEN.token] }
+                val page = DisplayScreen(ui, watch, share, why, send) { navigateBack() }
                 displayPage = page
                 // Not while out of sight: onStart opens it then.
                 if (started) page.start()

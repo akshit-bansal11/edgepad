@@ -10,4 +10,15 @@
   <string name="display_stopped">Dizüstünden durduruldu</string>
   <string name="display_busy">Başka bir telefon izliyor</string>
   <string name="display_lost">Bağlantı kesildi</string>
+  <string name="display_share_phone">Bu telefonu dizüstünde göster</string>
+  <string name="display_share_stop">Paylaşımı durdur</string>
+  <string name="display_sharing">Bu telefon dizüstünde gösteriliyor</string>
+  <string name="display_share_channel">Ekran paylaşımı</string>
+  <string name="display_share_denied">Ekran paylaşımına izin verilmedi</string>
+  <string name="display_share_failed">Bu telefonun ekranı paylaşılamadı</string>
+  <string name="display_share_no_encoder">Bu telefon ekranını kodlayamıyor</string>
+  <string name="display_share_notifications">Bu telefonu paylaşmak için bildirimlere izin verin</string>
+  <string name="display_uses_title">Bu telefonun ekranını gösterme</string>
+  <string name="display_uses_body">Bu telefonun ekranını, yalnızca düğmeye dokunup Android’in sorusuna izin verdikten sonra dizüstünüze gönderir; bildirimde durdurma düğmesi vardır.</string>
+  <string name="display_window_busy">Dizüstündeki pencere başka bir şey gösteriyor</string>
 </resources>

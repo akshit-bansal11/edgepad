@@ -10,4 +10,15 @@
   <string name="display_stopped">Am Laptop beendet</string>
   <string name="display_busy">Ein anderes Telefon sieht gerade zu</string>
   <string name="display_lost">Verbindung verloren</string>
+  <string name="display_share_phone">Dieses Telefon auf dem Laptop zeigen</string>
+  <string name="display_share_stop">Teilen beenden</string>
+  <string name="display_sharing">Dieses Telefon wird auf dem Laptop gezeigt</string>
+  <string name="display_share_channel">Bildschirmfreigabe</string>
+  <string name="display_share_denied">Bildschirmfreigabe wurde nicht erlaubt</string>
+  <string name="display_share_failed">Der Bildschirm dieses Telefons konnte nicht geteilt werden</string>
+  <string name="display_share_no_encoder">Dieses Telefon kann seinen Bildschirm nicht kodieren</string>
+  <string name="display_share_notifications">Benachrichtigungen erlauben, um dieses Telefon zu teilen</string>
+  <string name="display_uses_title">Bildschirm dieses Telefons zeigen</string>
+  <string name="display_uses_body">Sendet den Bildschirm dieses Telefons an deinen Laptop, erst nachdem du die Taste antippst und die Android-Abfrage erlaubst, mit einer Benachrichtigung zum Beenden.</string>
+  <string name="display_window_busy">Das Fenster auf dem Laptop zeigt gerade etwas anderes</string>
 </resources>

@@ -16,18 +16,19 @@ class MediaWireTest {
     private val lines =
         fixture()
             .readLines()
-            // The phone's reader takes a sink's STATE together with the code that handles one.
-            .filter { it.isNotBlank() && !it.startsWith("#") && !it.startsWith("SINK") }
+            .filter { it.isNotBlank() && !it.startsWith("#") }
 
     @Test
     fun roundTripsTheGoldenBytes() {
         val records = lines.filterNot { it.startsWith("REJECT") }
         assertTrue("expected every record type, found ${records.size}", records.size >= 7)
         for (line in records) {
-            val (fields, bytes) = split(line)
-            val (type, payload) = parse(fields)
+            val (words, bytes) = split(line)
+            // A record both ends may send is marked when the sink is the sender.
+            val marked = words.first() == "SINK"
+            val (type, payload) = parse(if (marked) words.drop(1) else words)
             assertArrayEquals(line, bytes, MediaWire.encode(type, payload))
-            val fromSink = type == MediaWire.REQUEST || type == MediaWire.ACK || type == MediaWire.KEYFRAME
+            val fromSink = marked || type == MediaWire.REQUEST || type == MediaWire.ACK || type == MediaWire.KEYFRAME
             val read = MediaWire.read(stream(bytes), fromSink)
             assertEquals(line, type, read.type)
             assertArrayEquals(line, payload, read.payload)

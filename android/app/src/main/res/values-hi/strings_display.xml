@@ -10,4 +10,15 @@
   <string name="display_stopped">लैपटॉप पर रोक दिया गया</string>
   <string name="display_busy">कोई दूसरा फ़ोन देख रहा है</string>
   <string name="display_lost">कनेक्शन टूट गया</string>
+  <string name="display_share_phone">यह फ़ोन लैपटॉप पर दिखाएँ</string>
+  <string name="display_share_stop">शेयर करना रोकें</string>
+  <string name="display_sharing">यह फ़ोन लैपटॉप पर दिख रहा है</string>
+  <string name="display_share_channel">स्क्रीन शेयरिंग</string>
+  <string name="display_share_denied">स्क्रीन शेयर करने की अनुमति नहीं मिली</string>
+  <string name="display_share_failed">इस फ़ोन की स्क्रीन शेयर नहीं हो सकी</string>
+  <string name="display_share_no_encoder">यह फ़ोन अपनी स्क्रीन एन्कोड नहीं कर सकता</string>
+  <string name="display_share_notifications">यह फ़ोन शेयर करने के लिए सूचनाओं की अनुमति दें</string>
+  <string name="display_uses_title">इस फ़ोन की स्क्रीन दिखाना</string>
+  <string name="display_uses_body">इस फ़ोन की स्क्रीन आपके लैपटॉप पर भेजता है, केवल तब जब आप बटन दबाएँ और Android की अनुमति दें; सूचना में रोकने का बटन रहता है।</string>
+  <string name="display_window_busy">लैपटॉप की विंडो कुछ और दिखा रही है</string>
 </resources>
