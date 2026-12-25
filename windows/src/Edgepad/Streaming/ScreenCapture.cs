@@ -48,9 +48,10 @@ internal sealed class ScreenCapture : IDisposable
     /// <summary>Starts capturing the monitor, or null when Windows will not.</summary>
     public static ScreenCapture? TryStart(Screen monitor)
     {
+        IDirect3DDevice? device = null;
         try
         {
-            var device = CreateDevice();
+            device = CreateDevice();
             var middle = new Point(monitor.Bounds.Left + (monitor.Bounds.Width / 2), monitor.Bounds.Top + (monitor.Bounds.Height / 2));
             var interop = GraphicsCaptureItem.As<IGraphicsCaptureItemInterop>();
             var abi = interop.CreateForMonitor(MonitorFromPoint(middle, NearestMonitor), CaptureItem);
@@ -66,6 +67,7 @@ internal sealed class ScreenCapture : IDisposable
         catch (Exception e)
         {
             // WinRT and COM report a refusal as whatever exception matches the HRESULT.
+            device?.Dispose();
             Log.Write($"Screen capture did not start: 0x{e.HResult:X8} {e.Message}");
             return null;
         }
@@ -115,7 +117,9 @@ internal sealed class ScreenCapture : IDisposable
 
         using var frame = waiting;
         waiting = null;
-        using var bitmap = SoftwareBitmap.CreateCopyFromSurfaceAsync(frame.Surface).AsTask().GetAwaiter().GetResult();
+        // The surface is its own reference to the texture and the device: left to the collector it keeps both past the view.
+        using var surface = frame.Surface;
+        using var bitmap = SoftwareBitmap.CreateCopyFromSurfaceAsync(surface).AsTask().GetAwaiter().GetResult();
         using (var locked = bitmap.LockBuffer(BitmapBufferAccessMode.Read))
         {
             stride = locked.GetPlaneDescription(0).Stride;
@@ -134,8 +138,9 @@ internal sealed class ScreenCapture : IDisposable
 
     public void Dispose()
     {
-        waiting?.Dispose();
+        // Capture stops first, so nothing arrives into a pool on its way out.
         session.Dispose();
+        waiting?.Dispose();
         pool.Dispose();
         device.Dispose();
     }
