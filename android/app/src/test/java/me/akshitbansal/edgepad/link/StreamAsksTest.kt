@@ -20,6 +20,8 @@ class StreamAsksTest {
         var onShowCamera: () -> Unit = {}
         var code = 0
         var resumed = false
+        var clock: Scheduler? = null
+        var lookUp: ((String) -> StreamAsks.Peer?)? = null
         var isVisible = true
         var inBackground = false
         var hasPermission = true
@@ -43,7 +45,7 @@ class StreamAsksTest {
             answers.remove(id)
         }
 
-        override fun peer(id: String) = peers[id]
+        override fun peer(id: String) = lookUp?.invoke(id) ?: peers[id]
 
         override fun ready() = !isLocked && displayOn
 
@@ -119,7 +121,8 @@ class StreamAsksTest {
             ms: Long,
             block: () -> Unit,
         ) {
-            timers.add(block)
+            val clock = clock
+            if (clock == null) timers.add(block) else clock.after(ms, block)
         }
 
         override fun report(
@@ -503,5 +506,117 @@ class StreamAsksTest {
         asks.shown()
         assertEquals(code, phone.code)
         assertEquals(laptop, asks.captured(code, true))
+    }
+
+    /** The manager and the controller together, with a camera already live over the network. */
+    private inner class Rig {
+        val made = ArrayList<FakeLink>()
+        val clock = FakeScheduler()
+        val manager =
+            LaptopConnections(
+                { target, events -> FakeLink(target, events).also { made.add(it) } },
+                clock,
+                Recorder(),
+                asks = asks,
+            )
+        val target = Target.Network(ByteArray(16) { 1 }, "Laptop", emptyList(), 47321)
+
+        init {
+            phone.clock = clock
+            phone.lookUp = { id -> manager.laptops.firstOrNull { it.id == id }?.let(::streamPeer) }
+            phone.answers[target.key] = true
+            connect()
+            ask()
+            asks.cameraLive()
+        }
+
+        fun connect(to: Target = target) {
+            manager.connect(to, "Laptop", Transport.WIFI)
+            made.last().accept()
+        }
+
+        fun ask() = made.last().events.onFrame(TextKind.STREAM_ASK.frame("camera/start/front"))
+
+        fun comeBackAfter(ms: Long) {
+            clock.advance(ms)
+            manager.retryNow(target.key)
+            made.last().accept()
+        }
+
+        fun cameras() = phone.done.count { it.startsWith("open") }
+    }
+
+    @Test
+    fun anAccidentalLossGoesOnAfterFiveSeconds() {
+        val rig = Rig()
+        rig.made.last().drop()
+        rig.comeBackAfter(5_000)
+        assertEquals(2, rig.cameras())
+        assertEquals(true, phone.resumed)
+    }
+
+    @Test
+    fun anAccidentalLossIsOverAfterElevenSeconds() {
+        val rig = Rig()
+        rig.made.last().drop()
+        rig.comeBackAfter(11_000)
+        assertEquals(1, rig.cameras())
+    }
+
+    @Test
+    fun disconnectThenAReconnectOpensNothing() {
+        val rig = Rig()
+        rig.manager.disconnect(rig.target.key)
+        rig.connect()
+        assertEquals(1, rig.cameras())
+    }
+
+    @Test
+    fun disconnectAllThenAReconnectOpensNothing() {
+        val rig = Rig()
+        rig.manager.disconnectAll()
+        rig.connect()
+        assertEquals(1, rig.cameras())
+    }
+
+    @Test
+    fun disconnectAllDuringTheGraceEndsIt() {
+        val rig = Rig()
+        rig.made.last().drop()
+        rig.manager.disconnectAll()
+        rig.connect()
+        assertEquals(1, rig.cameras())
+    }
+
+    @Test
+    fun aRefusalDuringTheGraceEndsIt() {
+        val rig = Rig()
+        rig.made.last().drop()
+        rig.manager.retryNow(rig.target.key)
+        rig.made.last().drop(LaptopLink.Cause.NOT_THIS_LAPTOP)
+        rig.connect()
+        assertEquals(1, rig.cameras())
+    }
+
+    @Test
+    fun anotherLaptopInBetweenGetsNothing() {
+        val rig = Rig()
+        rig.made.last().drop()
+        rig.connect(Target.Network(ByteArray(16) { 2 }, "Other", emptyList(), 47321))
+        assertEquals(1, rig.cameras())
+        rig.ask()
+        assertEquals("camera/error", phone.said.last())
+        assertEquals(1, rig.cameras())
+    }
+
+    @Test
+    fun forgettingDuringTheGraceEndsIt() {
+        val rig = Rig()
+        rig.made.last().drop()
+        rig.manager.forget(rig.target.key)
+        asks.forgotten(rig.target.key)
+        rig.connect()
+        assertEquals(1, rig.cameras())
+        assertNull(phone.answers[rig.target.key])
     }
 }

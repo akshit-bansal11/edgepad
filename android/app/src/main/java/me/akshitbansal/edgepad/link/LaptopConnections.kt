@@ -310,6 +310,7 @@ class LaptopConnections(
         val laptop = find(id) ?: return
         stopRetry(laptop)
         cancelSwitch(laptop)
+        asks?.gone(laptop.id)
         laptop.reconnecting = false
         val attempt = laptop.link
         if (attempt != null && !attempt.connected) {
@@ -328,6 +329,8 @@ class LaptopConnections(
         cause: LaptopLink.Cause,
         goodbye: Boolean = true,
     ) {
+        // This phone is ending them: said first, so that the order the closes arrive in cannot matter.
+        all.forEach { asks?.gone(it.id) }
         all.forEach { it.link?.close(LaptopLink.Closure(cause, goodbye = goodbye)) }
     }
 
@@ -382,6 +385,39 @@ class LaptopConnections(
         if (laptop === selected) all.firstOrNull { it !== laptop && it.connected }?.let(::change)
     }
 
+    // Only a link lost by accident leaves a running camera a short while to come back. Every cause is named, so that a
+    // new one does not get that by default.
+    private fun endStreams(
+        id: String,
+        cause: LaptopLink.Cause,
+        switching: Boolean,
+    ) {
+        val asks = asks ?: return
+        when (cause) {
+            LaptopLink.Cause.LOST,
+            LaptopLink.Cause.UNREACHABLE,
+            LaptopLink.Cause.NO_ANSWER,
+            -> {
+                if (switching) asks.gone(id) else asks.lost(id)
+            }
+
+            LaptopLink.Cause.ENDED,
+            LaptopLink.Cause.REFUSED,
+            LaptopLink.Cause.MISMATCH,
+            LaptopLink.Cause.UNEXPECTED,
+            LaptopLink.Cause.NO_PERMISSION,
+            LaptopLink.Cause.PIN_LOCKED,
+            LaptopLink.Cause.NOT_PAIRED,
+            LaptopLink.Cause.NOT_THIS_LAPTOP,
+            LaptopLink.Cause.PAIRING_FAILED,
+            LaptopLink.Cause.PAIRING_LOCKED,
+            LaptopLink.Cause.QR_GONE,
+            -> {
+                asks.gone(id)
+            }
+        }
+    }
+
     private fun clearAsking(laptop: Laptop) {
         laptop.pinAsked = false
         laptop.pairCode = null
@@ -415,6 +451,7 @@ class LaptopConnections(
         val old = laptop.link
         // Cleared first, so the old link's own close is an event for a closed link.
         laptop.link = null
+        if (old != null) asks?.gone(laptop.id)
         old?.close(LaptopLink.Closure(LaptopLink.Cause.ENDED))
         laptop.state.forgetFeatures()
         laptop.state.forgetMacroOpen()
@@ -446,7 +483,6 @@ class LaptopConnections(
         closure: LaptopLink.Closure,
     ) {
         stopPinger(laptop)
-        asks?.lost(laptop.id)
         // A real player 2 changing transport left no first-phone session behind, so there is nothing to wait out.
         if (link.wasConnected) laptop.endedAt = scheduler.now().takeUnless { laptop.state.guest }
         // The laptop may let go of the old link as the new one comes in: that is the switch, not a drop.
@@ -455,6 +491,7 @@ class LaptopConnections(
             closeReaction(closure.cause == LaptopLink.Cause.ENDED, link.wasConnected, successor != null) ==
                 CloseReaction.QUIET
         if (successor != null && quiet && laptop === selected) change(successor)
+        endStreams(laptop.id, closure.cause, switching = successor != null)
         // Let go with no one's say-so: the switch may still fail, and then this record must get itself back.
         val handedOn = successor?.id.takeIf { quiet && closure.cause != LaptopLink.Cause.ENDED }
         // A record this phone ended for a switch keeps the name of the one it handed to, until that one connects.
