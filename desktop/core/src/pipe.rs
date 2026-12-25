@@ -3,13 +3,13 @@
 use std::collections::{BTreeMap, HashMap};
 use std::io::{Read, Write};
 use std::sync::mpsc::{channel, Receiver, Sender};
-use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+use std::sync::{Arc, Mutex, MutexGuard, OnceLock, PoisonError};
 use std::thread;
 use std::time::Duration;
 
 use crate::protocol::{page, read_frame, write_json, Frame, Message, PROTOCOL, TO_APP_CAP};
 use crate::video::{Gate, Verdict, VideoState, VideoUnit};
-use crate::{Command, Engine, EngineError, Snapshot, Update};
+use crate::{Command, Engine, EngineError, Snapshot, Update, CAMERA_STREAM};
 
 const HANDSHAKE: Duration = Duration::from_secs(10);
 const ANSWER: Duration = Duration::from_secs(5);
@@ -38,7 +38,18 @@ pub struct PipeEngine {
     /// One for the screen, one for the camera.
     gates: Mutex<[Gate; 2]>,
     videos: Sender<VideoUnit>,
+    /// The webcam, which takes the camera's stream whatever the page does.
+    tap: OnceLock<Tap>,
 }
+
+/// What the webcam hears, on the reader's thread and in the order it came: it must not block.
+pub enum Tapped<'a> {
+    State(VideoState),
+    /// One unit, as the page takes it.
+    Unit(&'a [u8]),
+}
+
+pub type Tap = Box<dyn Fn(Tapped<'_>) + Send + Sync>;
 
 /// What the app hears: events, and apart from them the pictures, so that neither waits for the other.
 pub type Started = (Arc<PipeEngine>, Receiver<Event>, Receiver<VideoUnit>);
@@ -84,6 +95,7 @@ impl PipeEngine {
             events,
             gates: Mutex::default(),
             videos,
+            tap: OnceLock::new(),
         });
         let (greeted, hello) = channel();
         let reader = Arc::clone(&engine);
@@ -113,6 +125,11 @@ impl PipeEngine {
         write_json(&mut *output, &payload).is_ok()
     }
 
+    /// Set once, right after the start; what came before it is not repeated.
+    pub fn tap(&self, tap: Tap) {
+        let _ = self.tap.set(tap);
+    }
+
     fn gate<T>(&self, stream: u8, f: impl FnOnce(&mut Gate) -> T) -> Option<T> {
         let mut gates = self.gates.lock().unwrap_or_else(PoisonError::into_inner);
         match stream {
@@ -134,6 +151,9 @@ impl PipeEngine {
     }
 
     fn picture(&self, stream: u8, key: bool, payload: Vec<u8>) {
+        if let Some(tap) = self.tap.get().filter(|_| stream == CAMERA_STREAM) {
+            tap(Tapped::Unit(&payload));
+        }
         match self.gate(stream, |gate| gate.offer(key)) {
             // The app is gone when nobody receives, and then there is nothing to do.
             Some(Verdict::Pass) => {
@@ -215,6 +235,9 @@ impl PipeEngine {
                 Message::Video(video) => {
                     if !video.valid() {
                         return;
+                    }
+                    if let Some(tap) = self.tap.get().filter(|_| video.stream == CAMERA_STREAM) {
+                        tap(Tapped::State(video));
                     }
                     let _ = self.events.send(Event::Video(video));
                 }

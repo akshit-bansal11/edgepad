@@ -145,4 +145,6 @@
   </string-array>
   <string name="uses_perm_cameraservice_title">后台相机</string>
   <string name="uses_perm_cameraservice_body">让你允许的笔记本电脑在 Edgepad 最小化时使用相机。开启期间会显示通知。Android 不会询问。</string>
+  <string name="uses_perm_wake_title">短暂唤醒</string>
+  <string name="uses_perm_wake_body">电脑使用相机时如果连接中断，让手机最多保持唤醒十秒以便重新连接。Android 不会询问。</string>
 </resources>

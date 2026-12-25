@@ -42,7 +42,6 @@ internal fun MainActivity.openControls() {
                 ControlsPopup.Target.CAPTURE -> goTo(Screen.CAPTURE)
                 ControlsPopup.Target.ANNOTATE -> goTo(Screen.ANNOTATE)
                 ControlsPopup.Target.DISPLAY -> openDisplays()
-                ControlsPopup.Target.WEBCAM -> goTo(Screen.WEBCAM)
                 ControlsPopup.Target.CLIPBOARD -> openClipboardHistory()
                 ControlsPopup.Target.PRESENTER -> goTo(Screen.PRESENTER)
                 ControlsPopup.Target.SYSTEM -> goTo(Screen.SYSTEM)

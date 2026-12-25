@@ -12,6 +12,7 @@ fn main() {
         "record_write",
         "record_end",
         "show_capture",
+        "webcam_setup",
     ]);
     let attributes = tauri_build::Attributes::new().app_manifest(manifest);
     if let Err(error) = tauri_build::try_build(attributes) {

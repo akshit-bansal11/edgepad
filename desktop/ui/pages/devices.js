@@ -50,5 +50,8 @@ export function dialogContent(state, open) {
     else body = `<div class="pair" role="status"><p>${esc(t('devices.codeGone'))}</p>${button({ label: t('devices.newCode'), glyph: 'refresh-cw', cmd: { type: 'openPairing' } })}</div>`;
     return frame(t('tray.pair'), body, close);
   }
+  if (open.kind === 'removeWebcam') {
+    return frame(t('webcam.removeTitle'), `<p>${esc(t('webcam.removeBody'))}</p>`, button({ label: t('common.cancel'), act: { do: 'close' } }) + button({ label: t('webcam.remove'), act: { do: 'webcamRemove' }, kind: 'danger' }));
+  }
   return null;
 }

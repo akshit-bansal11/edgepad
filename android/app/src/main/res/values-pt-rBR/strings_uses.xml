@@ -145,4 +145,6 @@
   </string-array>
   <string name="uses_perm_cameraservice_title">Câmera em segundo plano</string>
   <string name="uses_perm_cameraservice_body">Permite que um notebook autorizado por você use a câmera com o Edgepad minimizado. Enquanto ela está ligada, há uma notificação. O Android não pergunta.</string>
+  <string name="uses_perm_wake_title">Despertar curto</string>
+  <string name="uses_perm_wake_body">Mantém o celular acordado por até dez segundos se a conexão cair enquanto um notebook usa a câmera, para reconectar. O Android não pergunta.</string>
 </resources>

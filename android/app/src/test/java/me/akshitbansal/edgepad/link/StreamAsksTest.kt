@@ -125,6 +125,21 @@ class StreamAsksTest {
             if (clock == null) timers.add(block) else clock.after(ms, block)
         }
 
+        var awake = false
+        var changes = 0
+
+        override fun stayAwake(ms: Long) {
+            awake = true
+        }
+
+        override fun sleep() {
+            awake = false
+        }
+
+        override fun cameraChanged() {
+            changes++
+        }
+
         override fun report(
             id: String,
             text: String,
@@ -623,5 +638,43 @@ class StreamAsksTest {
         rig.connect()
         assertEquals(1, rig.cameras())
         assertNull(phone.answers[rig.target.key])
+    }
+
+    @Test
+    fun aLiveCameraHoldsTheLinkAndStoppingLetsGo() {
+        assertEquals(false, asks.holdsLink)
+        live()
+        assertEquals(true, asks.holdsLink)
+        val changed = phone.changes
+        asks.stopCamera()
+        assertEquals(false, asks.holdsLink)
+        assertEquals(changed + 1, phone.changes)
+    }
+
+    @Test
+    fun aLostLinkIsRetriedWithTheDisplayOffForTheGraceOnly() {
+        val rig = Rig()
+        rig.manager.screenOn = false
+        rig.made.last().drop()
+        assertEquals(true, phone.awake)
+        val before = rig.made.size
+        rig.clock.advance(5_000)
+        assertEquals(true, rig.made.size > before)
+        rig.made.last().accept()
+        assertEquals(2, rig.cameras())
+        assertEquals(false, phone.awake)
+    }
+
+    @Test
+    fun afterTheGraceNothingIsTriedWithTheDisplayOff() {
+        val rig = Rig()
+        rig.manager.screenOn = false
+        rig.made.last().drop()
+        rig.clock.advance(11_000)
+        assertEquals(false, phone.awake)
+        rig.made.last().drop(LaptopLink.Cause.UNREACHABLE)
+        val before = rig.made.size
+        rig.clock.advance(60_000)
+        assertEquals(before, rig.made.size)
     }
 }

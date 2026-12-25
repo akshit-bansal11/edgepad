@@ -145,4 +145,6 @@
   </string-array>
   <string name="uses_perm_cameraservice_title">Камера в фоне</string>
   <string name="uses_perm_cameraservice_body">Разрешённый вами ноутбук может пользоваться камерой, пока Edgepad свёрнут. Пока камера включена, висит уведомление. Android не спрашивает.</string>
+  <string name="uses_perm_wake_title">Краткое пробуждение</string>
+  <string name="uses_perm_wake_body">Не даёт телефону уснуть до десяти секунд, если связь прервалась, пока ноутбук пользуется камерой, чтобы переподключиться. Android не спрашивает.</string>
 </resources>

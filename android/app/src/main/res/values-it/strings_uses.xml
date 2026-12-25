@@ -145,4 +145,6 @@
   </string-array>
   <string name="uses_perm_cameraservice_title">Fotocamera in background</string>
   <string name="uses_perm_cameraservice_body">Consente a un computer che hai autorizzato di usare la fotocamera mentre Edgepad è ridotto. Finché è accesa resta una notifica. Android non lo chiede.</string>
+  <string name="uses_perm_wake_title">Breve risveglio</string>
+  <string name="uses_perm_wake_body">Tiene sveglio il telefono fino a dieci secondi se il collegamento cade mentre un computer usa la fotocamera, per riconnettersi. Android non lo chiede.</string>
 </resources>

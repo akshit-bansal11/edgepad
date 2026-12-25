@@ -41,6 +41,12 @@ object MediaWire {
     const val STATE_BUSY = 5
     const val STATE_FAILED = 6
 
+    /** The laptop's camera only: there is none, or it was removed. */
+    const val STATE_NO_CAMERA = 7
+
+    /** The laptop's camera only: its system's privacy settings refuse it. */
+    const val STATE_DENIED = 8
+
     private const val HEADER_LENGTH = 5
 
     /** A frame's sequence number, flags and delay, and at least one byte of video. */

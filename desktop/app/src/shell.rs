@@ -6,7 +6,7 @@ use std::time::Duration;
 
 use edgepad_core::{
     action, mark_icon, menu, tooltip, Action, Command, Dots, Fault, Item, Snapshot, Stage, Switch,
-    Theme,
+    Theme, CAMERA_STREAM,
 };
 use tauri::image::Image;
 use tauri::menu::{CheckMenuItem, IsMenuItem, Menu, MenuItem, PredefinedMenuItem, Submenu};
@@ -104,14 +104,17 @@ pub fn window_event(window: &Window, event: &WindowEvent) {
             let mut view = app.view();
             view.video_link = None;
             view.unsaved = false;
+            // The webcam's stream goes on without the window.
+            let kept = app.webcam_installed();
+            let outlives = |stream| kept && stream == CAMERA_STREAM;
             let shown = view
                 .videos
                 .values()
-                .filter(|v| v.state != Stage::Off)
+                .filter(|v| v.state != Stage::Off && !outlives(v.stream))
                 .map(|v| v.stream)
                 .collect();
             // The next page starts with nothing up, until the engine says otherwise.
-            view.videos.clear();
+            view.videos.retain(|stream, _| outlives(*stream));
             shown
         };
         app.video_reset();
@@ -197,7 +200,12 @@ pub fn create_tray(handle: &AppHandle) -> tauri::Result<()> {
 
 fn chosen(handle: &AppHandle, id: &str) {
     let app = handle.state::<App>();
-    let state = app.view().state.clone();
+    let state = {
+        let view = app.view();
+        let mut state = view.state.clone();
+        state.camera.live |= view.webcam_running;
+        state
+    };
     match action(id, &state) {
         Some(Action::Open(page)) => open(handle, page),
         Some(Action::Run(command)) => app.run(command),
@@ -223,7 +231,12 @@ pub fn redraw(handle: &AppHandle) {
 /// Brings the tray, and the window's frame, up to date with the state.
 pub fn refresh(handle: &AppHandle) {
     let app = handle.state::<App>();
-    let state: Snapshot = app.view().state.clone();
+    let (mut state, running): (Snapshot, bool) = {
+        let view = app.view();
+        (view.state.clone(), view.webcam_running)
+    };
+    // The webcam is shown, and can be stopped, even where the engine does not count it.
+    state.camera.live |= running;
     let shown = handle.state::<Shown>();
     let frame = (
         state.settings.theme,
@@ -234,7 +247,7 @@ pub fn refresh(handle: &AppHandle) {
     }
     let dots = Dots {
         connected: state.status.connected,
-        viewed: state.screen.viewer.is_some(),
+        viewed: state.screen.viewer.is_some() || running,
         update: state.alerts.update.is_some(),
     };
     let next = (menu(&state), dots, tooltip(&state));

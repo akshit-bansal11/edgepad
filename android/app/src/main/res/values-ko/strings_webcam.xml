@@ -1,13 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="controls_webcam">웹캠</string>
   <string name="webcam_preview">이 휴대전화의 카메라</string>
   <string name="webcam_switch">카메라 전환</string>
   <string name="webcam_no_permission">영상을 보내려면 Edgepad에 카메라 권한이 필요합니다</string>
   <string name="webcam_unavailable">카메라를 사용할 수 없습니다</string>
   <string name="webcam_call">통화 때문에 중지됨</string>
   <string name="webcam_no_encoder">이 휴대전화는 동영상을 인코딩할 수 없습니다</string>
-  <string name="webcam_uses_body">QR 스캔에서는 페어링할 때 노트북이 보여 주는 코드를 읽고, 웹캠에서는 해당 페이지가 열려 있는 동안 영상을 노트북으로 보냅니다. 아무것도 녹화하거나 저장하지 않으며 Android가 먼저 묻습니다.</string>
+  <string name="webcam_uses_body">QR 스캔은 페어링할 때 노트북에 표시되는 코드를 읽고, 허용한 노트북에는 카메라를 쓰는 동안 화면을 보냅니다. 아무것도 녹화하거나 저장하지 않으며 Android가 먼저 묻습니다.</string>
     <string name="camera_ask_title">%1$s에서 이 휴대전화의 카메라를 켜도록 허용할까요?</string>
     <string name="camera_allow">허용</string>
     <string name="camera_deny">허용 안함</string>
@@ -21,4 +20,10 @@
     <string name="screen_ask_title">이 휴대전화의 화면을 %1$s에 표시할까요?</string>
     <string name="screen_show">표시</string>
     <string name="screen_dont_show">표시 안함</string>
+    <string name="display_screen_tab">화면</string>
+    <string name="display_camera_tab">카메라</string>
+    <string name="camera_remote_off">노트북에서 중지했습니다. 노트북의 Edgepad, 카메라에서 켠 다음 이 휴대전화를 다시 연결하세요.</string>
+    <string name="camera_remote_busy">노트북 카메라가 사용 중입니다</string>
+    <string name="camera_remote_none">노트북에 카메라가 없습니다</string>
+    <string name="camera_remote_denied">Windows가 카메라를 차단합니다. 노트북의 카메라 개인정보 설정에서 허용하세요.</string>
 </resources>

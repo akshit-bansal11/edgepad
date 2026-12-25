@@ -148,4 +148,6 @@
   </string-array>
   <string name="uses_perm_cameraservice_title">Camera in the background</string>
   <string name="uses_perm_cameraservice_body">Lets a laptop you allowed use the camera while Edgepad is minimized. A notification shows while it is on. Android does not ask.</string>
+  <string name="uses_perm_wake_title">Short wake</string>
+  <string name="uses_perm_wake_body">Keeps the phone awake for up to ten seconds when the link drops while a laptop is using the camera, so it can reconnect. Android does not ask.</string>
 </resources>

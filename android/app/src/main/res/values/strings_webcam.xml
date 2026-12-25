@@ -1,13 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="controls_webcam">Webcam</string>
   <string name="webcam_preview">This phone’s camera</string>
   <string name="webcam_switch">Switch camera</string>
   <string name="webcam_no_permission">Edgepad needs the camera permission to send the picture</string>
   <string name="webcam_unavailable">The camera is not available</string>
   <string name="webcam_call">Stopped for a call</string>
   <string name="webcam_no_encoder">This phone cannot encode video</string>
-  <string name="webcam_uses_body">For Scan QR, to read the code a laptop shows when pairing, and for Webcam, to send the picture to your laptop while that page is open. Nothing is recorded or saved, and Android asks first.</string>
+  <string name="webcam_uses_body">For Scan QR, to read the code a laptop shows when pairing, and for a laptop you allowed, to send it the picture while it uses the camera. Nothing is recorded or saved, and Android asks first.</string>
     <string name="camera_ask_title">Let %1$s turn on this phone’s camera?</string>
     <string name="camera_allow">Allow</string>
     <string name="camera_deny">Don’t allow</string>
@@ -21,4 +20,10 @@
     <string name="screen_ask_title">Show this phone’s screen on %1$s?</string>
     <string name="screen_show">Show</string>
     <string name="screen_dont_show">Don’t show</string>
+    <string name="display_screen_tab">Screen</string>
+    <string name="display_camera_tab">Camera</string>
+    <string name="camera_remote_off">Stopped on the laptop. Switch it on in Edgepad on the laptop, Camera, then reconnect this phone.</string>
+    <string name="camera_remote_busy">The laptop’s camera is in use</string>
+    <string name="camera_remote_none">The laptop has no camera</string>
+    <string name="camera_remote_denied">Windows blocks the camera. Allow it in the laptop’s camera privacy settings.</string>
 </resources>

@@ -458,6 +458,11 @@ A payload is at most 2,097,152 bytes and a fixed record has exactly its length. 
 
 A Windows laptop that is showing a permission prompt sends STATE 2, and names `screen:asking` in TEXT 24 on the control link before it; the TEXT 24 that follows without it says the prompt is gone, and the picture comes back by itself. A locked, switched away or unreadable session is STATE 2 alone.
 
+## The laptop's camera
+
+Stream 4 is the laptop's own camera shown on the phone. It runs as stream 1 does: the phone opens the socket and sends REQUEST, the laptop sends CONFIG (at most 1280x720, 30 a second), FRAME, STATE and ALIVE, and KEYFRAME asks for a key frame. A Windows laptop with a camera names the FEATURES token `lapcam` on a network link while its owner's switch, off by default, is on; Linux and Mac laptops do not offer it. FEATURES is sent again when the switch moves.
+
+The camera is open only while a phone watches and the laptop shows a card saying so. STATE 2 is a locked laptop or a Windows prompt: the camera is closed, and the picture comes back by itself. STATE 4 is Stop on the card (for the rest of the connection) or the switch going off. STATE 5 is a camera in use, by another program or another phone. STATE 7 is no camera, or one removed; STATE 8 is Windows' camera privacy settings. STATE 3 and 6 are as for stream 1. After any STATE but 1 and 2 the laptop closes the socket.
 ## Streams the laptop asks for
 
 A laptop starts and stops the phone's screen (stream 2) and camera (stream 3) with TEXT 65 STREAM_ASK: `screen/start`, `screen/stop`, `camera/start/front`, `camera/start/back` or `camera/stop`. The phone answers with TEXT 66 STREAM_STATE, `<screen|camera>/<state>`, on every change: `off`, `asking` (a question or a notification is up on the phone), `starting`, `live`, `denied`, `locked` or `error`. Both are network links only; either is at most 32 bytes, and an unknown value is ignored. The video then crosses on its media socket as above, opened by the phone.

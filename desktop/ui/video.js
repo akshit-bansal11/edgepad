@@ -202,6 +202,9 @@ export function createVideo({ host, send, page, changed, fail }) {
       clear(streams[id]);
     },
 
+    /** Its page is gone but the stream goes on: decoding stops, and starts again at a key frame. */
+    hide: (id) => clear(streams[id]),
+
     /** Asked to start again after giving up. */
     retry(id) {
       streams[id].errors = 0;

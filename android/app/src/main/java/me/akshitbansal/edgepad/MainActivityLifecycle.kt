@@ -43,7 +43,6 @@ internal fun MainActivity.afterStart() {
     // Back on screen with the keyboard and mouse page showing: it registers again, and the last host is asked back.
     hidPage?.start()
     displayPage?.start()
-    webcamPage?.start()
     RemoteStreams.shown(this, manager)
     syncDashWatch()
     // Its "updated" times and expired windows moved while the app was away, with no frame to redraw them.
@@ -85,8 +84,6 @@ internal fun MainActivity.afterStop() {
     hidPage?.stop()
     // Lets go of a button held on the picture and closes its socket.
     displayPage?.stop()
-    // Screen off and lock arrive here too.
-    webcamPage?.stop()
     RemoteStreams.hidden(isChangingConfigurations)
     consentDialog?.dismiss()
     screenDialog?.dismiss()

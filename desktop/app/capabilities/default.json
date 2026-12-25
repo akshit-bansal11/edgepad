@@ -13,6 +13,7 @@
     "allow-record-start",
     "allow-record-write",
     "allow-record-end",
-    "allow-show-capture"
+    "allow-show-capture",
+    "allow-webcam-setup"
   ]
 }

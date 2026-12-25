@@ -1,5 +1,5 @@
 #!/bin/sh
-# Appends the licence notices of every crate built into the desktop app to a notices file.
+# Appends the licence notices of every crate built into the desktop app and the camera to a notices file.
 #
 #   scripts/notices-rust.sh <out file, appended to>
 #
@@ -14,12 +14,16 @@ target=x86_64-pc-windows-msvc
 meta=$(mktemp)
 list=$(mktemp)
 trap 'rm -f "$meta" "$list"' EXIT
-(cd desktop && cargo metadata --format-version 1 --locked --filter-platform "$target") >"$meta"
-# Fields are split by the unit separator: unlike a tab, it keeps an empty field.
-jq -r '[.resolve.nodes[].id] as $ids
+# The desktop app and the camera are two workspaces. A crate in both is listed once.
+for workspace in desktop camera; do
+    (cd "$workspace" && cargo metadata --format-version 1 --locked --filter-platform "$target") >"$meta"
+    # Fields are split by the unit separator: unlike a tab, it keeps an empty field.
+    jq -r '[.resolve.nodes[].id] as $ids
     | .packages[] | select(.source != null and (.id as $id | $ids | index($id)))
     | [.name, .version, (.license // ""), (.manifest_path | gsub("\\\\"; "/")), (.repository // ""), (.authors | join(", "))]
-    | join("\u001f")' "$meta" | tr -d '\r' | sort >"$list"
+    | join("\u001f")' "$meta" | tr -d '\r' >>"$list"
+done
+sort -u -o "$list" "$list"
 
 # The first packaged file of this name among all the crates: for a licence whose text never varies.
 borrow() {
@@ -145,4 +149,5 @@ done <"$list" >>"$out"
     echo
     cat scripts/webview2-loader-license.txt
 } >>"$out"
+cat camera/THIRD-PARTY.md >>"$out"
 echo "notices: $(grep -c '(Rust crate, in the desktop app)' "$out") crates added to $out"

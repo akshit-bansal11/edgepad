@@ -1,13 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="controls_webcam">ウェブカメラ</string>
   <string name="webcam_preview">このスマートフォンのカメラ</string>
   <string name="webcam_switch">カメラを切り替える</string>
   <string name="webcam_no_permission">映像を送るには Edgepad にカメラの権限が必要です</string>
   <string name="webcam_unavailable">カメラを使用できません</string>
   <string name="webcam_call">通話のため停止しました</string>
   <string name="webcam_no_encoder">このスマートフォンは動画をエンコードできません</string>
-  <string name="webcam_uses_body">QR スキャンではペアリング時にノートパソコンが表示するコードの読み取りに、ウェブカメラではそのページを開いている間の映像の送信に使います。何も録画・保存せず、Android が事前に確認します。</string>
+  <string name="webcam_uses_body">QR スキャンではペアリング時にパソコンが表示するコードを読み取り、許可したパソコンにはカメラ使用中の映像を送ります。録画も保存もせず、Android が先に確認します。</string>
     <string name="camera_ask_title">%1$s にこのスマートフォンのカメラの起動を許可しますか？</string>
     <string name="camera_allow">許可</string>
     <string name="camera_deny">許可しない</string>
@@ -21,4 +20,10 @@
     <string name="screen_ask_title">このスマートフォンの画面を %1$s に表示しますか？</string>
     <string name="screen_show">表示</string>
     <string name="screen_dont_show">表示しない</string>
+    <string name="display_screen_tab">画面</string>
+    <string name="display_camera_tab">カメラ</string>
+    <string name="camera_remote_off">パソコンで停止されました。パソコンの Edgepad の「カメラ」でオンにしてから、このスマートフォンを接続し直してください。</string>
+    <string name="camera_remote_busy">パソコンのカメラは使用中です</string>
+    <string name="camera_remote_none">パソコンにカメラがありません</string>
+    <string name="camera_remote_denied">Windows がカメラをブロックしています。パソコンのカメラのプライバシー設定で許可してください。</string>
 </resources>

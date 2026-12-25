@@ -1,13 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="controls_webcam">Webcam</string>
   <string name="webcam_preview">Fotocamera di questo telefono</string>
   <string name="webcam_switch">Cambia fotocamera</string>
   <string name="webcam_no_permission">Edgepad ha bisogno dell’autorizzazione alla fotocamera per inviare l’immagine</string>
   <string name="webcam_unavailable">La fotocamera non è disponibile</string>
   <string name="webcam_call">Interrotto per una chiamata</string>
   <string name="webcam_no_encoder">Questo telefono non può codificare video</string>
-  <string name="webcam_uses_body">Per Scansiona QR, per leggere il codice che il portatile mostra durante l’associazione, e per Webcam, per inviare l’immagine al portatile mentre quella pagina è aperta. Niente viene registrato o salvato, e Android chiede prima.</string>
+  <string name="webcam_uses_body">Per Scansiona QR, per leggere il codice mostrato dal computer durante l’associazione, e per un computer autorizzato, per inviargli l’immagine mentre usa la fotocamera. Nulla viene registrato o salvato, e Android chiede prima.</string>
     <string name="camera_ask_title">Consentire a %1$s di accendere la fotocamera di questo telefono?</string>
     <string name="camera_allow">Consenti</string>
     <string name="camera_deny">Non consentire</string>
@@ -21,4 +20,10 @@
     <string name="screen_ask_title">Mostrare lo schermo di questo telefono su %1$s?</string>
     <string name="screen_show">Mostra</string>
     <string name="screen_dont_show">Non mostrare</string>
+    <string name="display_screen_tab">Schermo</string>
+    <string name="display_camera_tab">Fotocamera</string>
+    <string name="camera_remote_off">Fermata sul computer. Attivala in Edgepad sul computer, Fotocamera, poi ricollega questo telefono.</string>
+    <string name="camera_remote_busy">La fotocamera del computer è in uso</string>
+    <string name="camera_remote_none">Il computer non ha una fotocamera</string>
+    <string name="camera_remote_denied">Windows blocca la fotocamera. Consentila nella privacy della fotocamera del computer.</string>
 </resources>
