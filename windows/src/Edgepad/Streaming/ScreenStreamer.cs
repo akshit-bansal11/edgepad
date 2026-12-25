@@ -1,12 +1,10 @@
 using System.Buffers.Binary;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
-using System.Text;
 using Edgepad.Dispatch;
 using Edgepad.Net;
 using Edgepad.Protocol;
 using Edgepad.Ui;
-using Microsoft.Win32;
 
 namespace Edgepad.Streaming;
 
@@ -24,6 +22,7 @@ internal sealed partial class ScreenStreamer(
     Func<bool> stopped,
     Func<bool> replaced,
     Action close,
+    Action<bool> asking,
     CancellationToken ended)
 {
     private const int Fps = 30;
@@ -33,12 +32,10 @@ internal sealed partial class ScreenStreamer(
     private const int LoggedFrames = 100;
     private const int FrameHeader = 7;
     private const int UnknownDelay = ushort.MaxValue;
-    private const uint DesktopReadSwitch = 0x0101; // DESKTOP_READOBJECTS, DESKTOP_SWITCHDESKTOP
-    private const int UserObjectName = 2; // UOI_NAME
 
     private readonly SendWindow window = new();
+    private ViewNotice? notice;
     private volatile bool keyAsked;
-    private volatile bool sessionLocked;
     private volatile bool readerDone;
     private volatile int delay = UnknownDelay;
     private int maxWidth;
@@ -97,7 +94,8 @@ internal sealed partial class ScreenStreamer(
             {
                 try
                 {
-                    bar = new ViewingBar(phone, stoppedByOwner);
+                    notice = new ViewNotice(phone, stoppedByOwner);
+                    bar = new ViewingBar(phone, stoppedByOwner, hidden: () => notice.Hide(HiddenViews.Shared));
                     bar.Show();
                     shown.SetResult();
                 }
@@ -108,9 +106,14 @@ internal sealed partial class ScreenStreamer(
                 }
             },
             null);
-        SystemEvents.SessionSwitch += OnSwitch;
         try
         {
+            // Touch and keys are refused in the states a picture is, asked as each arrives.
+            if (platform is not null)
+            {
+                platform.Held = () => DesktopGate.Now() != LockState.Open;
+            }
+
             if (shown.Task.Wait(BarWaitMs, ended))
             {
                 Stream(bar!);
@@ -137,8 +140,18 @@ internal sealed partial class ScreenStreamer(
         }
         finally
         {
-            SystemEvents.SessionSwitch -= OnSwitch;
             platform?.EndView();
+
+            // A view that replaced this one has set its own.
+            if (platform is not null && !replaced())
+            {
+                platform.Held = null;
+            }
+
+            if (notice is not null)
+            {
+                HiddenViews.Shared.Remove(notice);
+            }
 
             // Posted after the one that shows it, so the bar exists by the time this runs.
             ui.Post(_ => bar?.Dismiss(), null);
@@ -161,6 +174,7 @@ internal sealed partial class ScreenStreamer(
         var bitrate = SendWindow.StartBitrate;
         bool waiting = false, again = false, wantKey = false, blocked = false, live = false;
         var reason = "";
+        var told = LockState.Open;
         double copyMs = 0, convertMs = 0, encodeMs = 0;
         var timed = 0;
         var pacer = new FramePacer(1000.0 / Fps);
@@ -180,7 +194,7 @@ internal sealed partial class ScreenStreamer(
 
         void Deliver(byte[] unit, long stamp)
         {
-            if (unit.Length > MediaWire.MaxLength - FrameHeader || !MayLeave(bar, screen))
+            if (unit.Length > MediaWire.MaxLength - FrameHeader || !MayLeave(bar, screen, DesktopGate.Now()))
             {
                 // The viewer misses this one, so the next it gets must stand alone.
                 wantKey = true;
@@ -236,9 +250,22 @@ internal sealed partial class ScreenStreamer(
                     }
                 }
 
-                if (!MayLeave(bar, screen))
+                var state = DesktopGate.Now();
+                if ((state == LockState.Asking) != (told == LockState.Asking))
                 {
-                    var why = WhyBlocked(bar, screen);
+                    asking(state == LockState.Asking);
+                }
+
+                // Locked to asking and back is news of its own, so the phone is told again.
+                if (state != told && blocked)
+                {
+                    blocked = false;
+                }
+
+                told = state;
+                if (!MayLeave(bar, screen, state))
+                {
+                    var why = WhyBlocked(state, bar, screen);
                     if (why != reason)
                     {
                         reason = why;
@@ -362,20 +389,24 @@ internal sealed partial class ScreenStreamer(
         finally
         {
             Drop();
+            if (told == LockState.Asking)
+            {
+                asking(false);
+            }
         }
     }
 
     // For the log: the lock and the bar, never what is on the screen or a device name.
-    private string WhyBlocked(ViewingBar bar, CapturedScreen? screen) =>
-        $"session locked {sessionLocked}, input desktop is the user's {OnDefaultDesktop()}, monitor {screen is not null}, "
+    private string WhyBlocked(LockState state, ViewingBar bar, CapturedScreen? screen) =>
+        $"desktop {state}, monitor {screen is not null}, card hidden {notice!.Hidden}, "
         + $"bar {(screen is { } shown ? ViewingBar.Probe(bar.Window, shown.Bounds) : default)}";
 
-    private bool MayLeave(ViewingBar bar, CapturedScreen? screen) => ViewGate.MayLeave(
+    private bool MayLeave(ViewingBar bar, CapturedScreen? screen, LockState state) => ViewGate.MayLeave(
         stopped(),
         replaced(),
-        sessionLocked || !OnDefaultDesktop(),
+        state,
         screen,
-        screen is { } shown ? ViewingBar.Probe(bar.Window, shown.Bounds) : default);
+        notice!.Told(screen is { } shown && ViewingBar.Probe(bar.Window, shown.Bounds).Shown));
 
     private void SendFrame(uint sequence, byte[] unit)
     {
@@ -402,45 +433,4 @@ internal sealed partial class ScreenStreamer(
             Log.Write($"The screen stream's socket was already closed: {e.Message}");
         }
     }
-
-    private void OnSwitch(object? sender, SessionSwitchEventArgs e)
-    {
-        if (e.Reason == SessionSwitchReason.SessionLock)
-        {
-            sessionLocked = true;
-        }
-        else if (e.Reason == SessionSwitchReason.SessionUnlock)
-        {
-            sessionLocked = false;
-        }
-    }
-
-    // UAC's secure desktop never reaches SessionSwitch; only asking sees it. The input desktop must be the user's own.
-    private static bool OnDefaultDesktop()
-    {
-        var desktop = OpenInputDesktop(0, false, DesktopReadSwitch);
-        if (desktop == 0)
-        {
-            return false;
-        }
-
-        var name = new byte[64];
-        var read = GetUserObjectInformationW(desktop, UserObjectName, name, name.Length, out var needed);
-        _ = CloseDesktop(desktop);
-        return read && Encoding.Unicode.GetString(name, 0, Math.Clamp(needed, 0, name.Length)).TrimEnd('\0') == "Default";
-    }
-
-    [LibraryImport("user32.dll")]
-    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
-    private static partial nint OpenInputDesktop(uint flags, [MarshalAs(UnmanagedType.Bool)] bool inherit, uint access);
-
-    [LibraryImport("user32.dll")]
-    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static partial bool GetUserObjectInformationW(nint handle, int index, [Out] byte[] information, int length, out int needed);
-
-    [LibraryImport("user32.dll")]
-    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static partial bool CloseDesktop(nint desktop);
 }

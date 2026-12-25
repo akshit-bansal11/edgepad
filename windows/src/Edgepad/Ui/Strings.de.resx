@@ -126,6 +126,12 @@
   <data name="Viewing_Now" xml:space="preserve">
     <value>{0} sieht diesen Bildschirm</value>
   </data>
+  <data name="Viewing_Hide" xml:space="preserve">
+    <value>Ausblenden</value>
+  </data>
+  <data name="Viewing_StopName" xml:space="preserve">
+    <value>{0} stoppen</value>
+  </data>
   <data name="Viewing_Stop" xml:space="preserve">
     <value>Stoppen</value>
   </data>

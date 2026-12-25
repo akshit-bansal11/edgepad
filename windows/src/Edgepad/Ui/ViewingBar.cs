@@ -19,6 +19,8 @@ internal sealed partial class ViewingBar : Form
     private readonly bool away;
     private readonly Label text = new() { AutoSize = true, UseMnemonic = false };
     private readonly FlatButton stop;
+    private readonly FlatButton? close;
+    private readonly ToolTip? tip;
     private readonly Action onStop;
     private bool dismissed;
     private volatile nint window;
@@ -27,7 +29,7 @@ internal sealed partial class ViewingBar : Form
     // The away bar only: the viewing bar is raised by its stream.
     private readonly System.Windows.Forms.Timer? raise;
 
-    public ViewingBar(string phone, Action onStop, bool away = false)
+    public ViewingBar(string phone, Action onStop, bool away = false, Func<bool>? hidden = null)
     {
         this.onStop = onStop;
         this.away = away;
@@ -53,6 +55,23 @@ internal sealed partial class ViewingBar : Form
         stop.Click += (_, _) => onStop();
         Controls.Add(text);
         Controls.Add(stop);
+        if (hidden is not null)
+        {
+            close = new FlatButton("", ButtonKind.Ghost, palette, Icons.Close) { AccessibleName = Strings.Viewing_Hide };
+            tip = new ToolTip();
+            tip.SetToolTip(close, Strings.Viewing_Hide);
+
+            // The view goes on; the card goes only once something else says so.
+            close.Click += (_, _) =>
+            {
+                if (hidden())
+                {
+                    Hide();
+                }
+            };
+            Controls.Add(close);
+        }
+
         if (away)
         {
             raise = new System.Windows.Forms.Timer { Interval = 1000 };
@@ -141,6 +160,7 @@ internal sealed partial class ViewingBar : Form
     protected override void OnFormClosed(FormClosedEventArgs e)
     {
         raise?.Dispose();
+        tip?.Dispose();
         base.OnFormClosed(e);
     }
 
@@ -164,12 +184,17 @@ internal sealed partial class ViewingBar : Form
         var work = shownOn is { } screen ? Screen.FromRectangle(screen).WorkingArea : Screen.PrimaryScreen?.WorkingArea ?? SystemInformation.WorkingArea;
 
         // A long name wraps rather than push Stop off a small screen.
-        text.MaximumSize = new Size(Math.Max(1, work.Width - (2 * gap) - button.Width - (2 * edge)), 0);
+        var cross = close is null ? 0 : button.Height + edge;
+        text.MaximumSize = new Size(Math.Max(1, work.Width - (2 * gap) - button.Width - cross - (2 * edge)), 0);
         var label = text.PreferredSize;
         var height = Math.Max(label.Height, button.Height) + (2 * edge);
-        ClientSize = new Size(gap + label.Width + gap + button.Width + edge, height);
+        ClientSize = new Size(gap + label.Width + gap + button.Width + cross + edge, height);
         text.Location = new Point(gap, (height - label.Height) / 2);
         stop.Bounds = new Rectangle(new Point(gap + label.Width + gap, (height - button.Height) / 2), button);
+        if (close is not null)
+        {
+            close.Bounds = new Rectangle(stop.Right + edge, stop.Top, button.Height, button.Height);
+        }
 
         if (away)
         {

@@ -203,7 +203,7 @@ internal sealed partial class Session
         // Integrations window: with every switch off nothing is made here and the phone hears what it always heard. A switch
         // changed while connected reaches FEATURES at the next connection, as the clipboard's does.
         var dash = integrations?.Attach(frame => Guarded(() => Send(frame)), blobs);
-        IReadOnlyList<string> unavailable = [];
+        unavailable = [];
         if (dash is not null)
         {
             Keep(dash);

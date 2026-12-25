@@ -921,6 +921,7 @@ enum class UnavailableReason(
     OFF("off"),
     NO_TOOL("no-tool"),
     NO_PERMISSION("no-permission"),
+    ASKING("asking"),
     ;
 
     companion object {

@@ -38,6 +38,21 @@ public sealed class DispatcherTests : IDisposable
 
     // TEXT 49 goes by itself at connect, and must not read as someone holding the phone: auto-lock's countdown stops on use.
     [Fact]
+    public void WhileTheScreenIsHeldNothingIsPressedButReleasesStillArrive()
+    {
+        platform.InputHeld = true;
+        dispatcher.Handle(new PointAt(1, 2));
+        dispatcher.Handle(new Move(1, 1));
+        dispatcher.Handle(new PointerButton(1, true));
+        dispatcher.Handle(new Key(1, true));
+        dispatcher.Handle(new Text((byte)TextKind.Type, "a"));
+        Assert.Empty(platform.Calls);
+
+        dispatcher.Handle(new Key(1, false));
+        Assert.Single(platform.Calls);
+    }
+
+    [Fact]
     public void TextIsInputButNotAPhoneInUse()
     {
         dispatcher.Handle(new Text((byte)TextKind.PhoneFeatures, "folders"));
@@ -872,6 +887,8 @@ public sealed class DispatcherTests : IDisposable
     /// <summary>A platform that does nothing but write each call down, and answers whatever the test set.</summary>
     private sealed class RecordingPlatform : IPlatform
     {
+        public bool InputHeld { get; set; }
+
         public List<string> Calls { get; } = [];
 
         public bool Answer { get; set; } = true;

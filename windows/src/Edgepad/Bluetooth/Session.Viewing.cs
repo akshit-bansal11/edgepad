@@ -50,6 +50,7 @@ internal sealed partial class Session
         }
     }
 
+    private volatile IReadOnlyList<string> unavailable = [];
     private const byte ScreenStream = 1;
     private const byte PhoneStream = 2;
     private const byte CameraStream = 3;
@@ -94,6 +95,18 @@ internal sealed partial class Session
         }
     }
 
+    // TEXT 24 is a whole list each time: what this laptop cannot offer at all, and the prompt while it is up.
+    private void ScreenAsking(bool up) => Guarded(() =>
+    {
+        List<string> entries = [.. unavailable];
+        if (up)
+        {
+            entries.Add($"{Feature.Screen}:{UnavailableReason.Asking}");
+        }
+
+        Send(new Text((byte)TextKind.Unavailable, string.Join('/', entries)));
+    });
+
     // A media socket's whole life after HELLO_ACK, run on its own session's thread.
     private void RunMedia(Session live, byte kind) => live.ServeMedia(this, kind);
 
@@ -128,6 +141,7 @@ internal sealed partial class Session
             () => viewBlocked,
             () => !Holds(socket, kind),
             socket.Dispose,
+            ScreenAsking,
             socket.ended.Token).Run();
     }
 }

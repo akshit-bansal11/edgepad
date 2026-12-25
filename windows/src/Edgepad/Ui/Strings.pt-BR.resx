@@ -126,6 +126,12 @@
   <data name="Viewing_Now" xml:space="preserve">
     <value>{0} está vendo esta tela</value>
   </data>
+  <data name="Viewing_Hide" xml:space="preserve">
+    <value>Ocultar</value>
+  </data>
+  <data name="Viewing_StopName" xml:space="preserve">
+    <value>Parar {0}</value>
+  </data>
   <data name="Viewing_Stop" xml:space="preserve">
     <value>Parar</value>
   </data>
