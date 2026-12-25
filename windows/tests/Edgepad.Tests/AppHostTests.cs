@@ -50,12 +50,28 @@ public sealed class AppHostTests : IDisposable
             return start();
         },
         () => new HelloMessage(DesktopMessage.Protocol, "6.0.0"),
-        ui ?? new SynchronizationContext(),
+        ui ?? new Late(),
         new AppHostEvents((_, _) => commands.Release(), onReady ?? (() => ready.Release()), () => died.Release(), () => gaveUp.Release()))
         {
             HandshakeTimeout = handshake ?? TimeSpan.FromSeconds(30),
             SignOutWait = signOutWait ?? TimeSpan.FromSeconds(10),
         };
+
+    /// <summary>The thread pool, for a callback that may come after its test has ended and let go of its signals.</summary>
+    private sealed class Late : SynchronizationContext
+    {
+        public override void Post(SendOrPostCallback d, object? state) => ThreadPool.QueueUserWorkItem(_ =>
+        {
+            try
+            {
+                d(state);
+            }
+            catch (ObjectDisposedException)
+            {
+                // The test is over; nobody waits for this one.
+            }
+        });
+    }
 
     /// <summary>A UI context that runs nothing until the test does.</summary>
     private sealed class Held : SynchronizationContext, IDisposable
