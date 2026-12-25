@@ -206,7 +206,7 @@ fn listen(handle: &AppHandle, events: Receiver<Event>) {
 }
 
 /// Passes the pictures on to the page. They have their own thread, so that no other message waits for one.
-fn show(handle: &AppHandle, pictures: Receiver<VideoUnit>) {
+fn pass_pictures(handle: &AppHandle, pictures: Receiver<VideoUnit>) {
     let app = handle.state::<App>();
     for unit in pictures {
         let link = app.view().video_link.clone();
@@ -307,7 +307,7 @@ fn main() {
             });
             if let Some(pictures) = pictures.take() {
                 let shown = handle.clone();
-                thread::spawn(move || show(&shown, pictures));
+                thread::spawn(move || pass_pictures(&shown, pictures));
             }
             thread::spawn(move || listen(&handle, events));
             Ok(())
