@@ -6,6 +6,7 @@
     "allow-connect",
     "allow-dispatch",
     "allow-remember-page",
+    "allow-set-unsaved",
     "allow-video-taken",
     "allow-full-screen",
     "allow-save-photo",

@@ -824,7 +824,7 @@ jobs:
               --screenshot="$shots/$1.png" "http://localhost:8765/$2" 2>> "$shots/chrome.log"
           }
           for theme in light dark; do
-            for page in home screen camera files macros devices settings; do
+            for page in home screen camera files macros devices integrations developers settings; do
               shot "$page-$theme" "?theme=$theme#$page" 1080,720
             done
             for state in attention empty loading error; do

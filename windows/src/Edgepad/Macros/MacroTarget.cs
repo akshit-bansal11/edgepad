@@ -21,13 +21,15 @@ internal static class MacroTarget
         }
 
         var path = target.Trim().Trim('"');
-        if (!Path.IsPathFullyQualified(path))
+        // Not fully qualified, or on another machine: asking whether it is there would sign in to that machine, and this is
+        // asked once a second. Such a macro never shows as running; pressing it still opens it.
+        if (!Path.IsPathFullyQualified(path) || !LocalPath.Is(path))
         {
             return null;
         }
 
         var program = Has(path, ".lnk") && exists(path) ? resolve(path) : path;
-        return program is not null && Path.IsPathFullyQualified(program) && Has(program, ".exe") && exists(program)
+        return program is not null && Path.IsPathFullyQualified(program) && LocalPath.Is(program) && Has(program, ".exe") && exists(program)
             ? Path.GetFullPath(program)
             : null;
     }

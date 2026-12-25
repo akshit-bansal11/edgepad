@@ -14,7 +14,7 @@ export async function connect(onUpdate, onPicture) {
     return {
       state: sample.state, page: '', rtl: false, strings: {}, videos: [], captures: sample.state.camera.captures,
       send: sample.send, remember: () => {}, start: sample.start,
-      host: { taken: done, savePhoto: done, recordStart: done, recordWrite: done, recordEnd: done, show: done, fullScreen: done },
+      host: { taken: done, savePhoto: done, recordStart: done, recordWrite: done, recordEnd: done, show: done, fullScreen: done, unsaved: done },
     };
   }
   const { invoke, Channel } = tauri.core;
@@ -36,6 +36,7 @@ export async function connect(onUpdate, onPicture) {
       recordEnd: () => invoke('record_end'),
       show: (id) => invoke('show_capture', { id }),
       fullScreen: (on) => invoke('full_screen', { on }),
+      unsaved: (dirty) => invoke('set_unsaved', { unsaved: dirty }),
     },
   };
 }

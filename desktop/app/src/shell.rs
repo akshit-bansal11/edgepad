@@ -94,6 +94,8 @@ pub fn window_event(window: &Window, event: &WindowEvent) {
         if captures::recording(&app) {
             api.prevent_close();
             end_recording(window.clone());
+        } else if app.hold("close") {
+            api.prevent_close();
         }
         return;
     }
@@ -101,6 +103,7 @@ pub fn window_event(window: &Window, event: &WindowEvent) {
         let shown: Vec<u8> = {
             let mut view = app.view();
             view.video_link = None;
+            view.unsaved = false;
             let shown = view
                 .videos
                 .values()
@@ -202,6 +205,8 @@ fn chosen(handle: &AppHandle, id: &str) {
             open(handle, Some(page));
             app.run(command);
         }
+        // Only the user's own Quit waits for this; the engine's shutdown, an update and sign-out do not.
+        Some(Action::Quit) if app.piped && app.hold("quit") => open(handle, None),
         // The engine asks its own questions first, and then ends the app.
         Some(Action::Quit) if app.piped => app.run(Command::Quit),
         Some(Action::Quit) => handle.exit(0),

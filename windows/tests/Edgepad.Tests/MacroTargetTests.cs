@@ -18,6 +18,15 @@ public sealed class MacroTargetTests
     public void AMissingExeIsNot() => Assert.Null(MacroTarget.Program(App, _ => false, NoShortcut));
 
     [Fact]
+    public void AProgramOnAnotherMachineIsNotLookedFor()
+    {
+        var looked = 0;
+
+        Assert.Null(MacroTarget.Program(@"\\server\share\app.exe", _ => ++looked > 0, NoShortcut));
+        Assert.Equal(0, looked);
+    }
+
+    [Fact]
     public void QuotesAndSpacesAroundThePathAreIgnored() => Assert.Equal(App, Program($" \"{App}\" "));
 
     [Fact]

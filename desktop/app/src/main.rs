@@ -45,6 +45,10 @@ pub struct View {
     pub video_link: Option<Channel<InvokeResponseBody>>,
     /// What the engine last said of each stream.
     pub videos: BTreeMap<u8, VideoState>,
+    /// The page holds something typed and not saved.
+    pub unsaved: bool,
+    /// The page was asked about it and has not answered anything since.
+    asked: bool,
 }
 
 impl View {
@@ -73,6 +77,18 @@ impl App {
 
     pub fn view(&self) -> MutexGuard<'_, View> {
         self.view.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    /// True: the page holds unsaved work and has now been asked, so `then` ("quit" or "close") does not
+    /// happen yet. A page that never reacted is not waited for a second time.
+    pub fn hold(&self, then: &str) -> bool {
+        let mut view = self.view();
+        if !view.unsaved || view.asked {
+            return false;
+        }
+        view.asked = true;
+        view.tell(json!({ "key": "unsaved", "value": then }));
+        true
     }
 
     /// For the tray, the window and the drop target. It returns at once, so that the main thread never
@@ -104,6 +120,7 @@ fn connect(
     let captures = captures::shots(&app);
     let mut view = app.view();
     view.page_link = Some(updates);
+    view.unsaved = false;
     view.video_link = Some(pictures);
     Hello {
         state: view.state.clone(),
@@ -126,6 +143,13 @@ async fn dispatch(app: State<'_, App>, command: Command) -> Result<(), String> {
         Ok(answer) => answer.map_err(|e| e.key().to_string()),
         Err(_) => Err("error.failed".into()),
     }
+}
+
+#[tauri::command]
+fn set_unsaved(app: State<'_, App>, unsaved: bool) {
+    let mut view = app.view();
+    view.unsaved = unsaved;
+    view.asked = false;
 }
 
 #[tauri::command]
@@ -257,6 +281,8 @@ fn main() {
         piped,
         data,
         view: Mutex::new(View {
+            unsaved: false,
+            asked: false,
             state: engine.subscribe().0,
             page: "home".into(),
             strings: BTreeMap::new(),
@@ -279,6 +305,7 @@ fn main() {
             connect,
             dispatch,
             remember_page,
+            set_unsaved,
             video_taken,
             full_screen,
             captures::save_photo,

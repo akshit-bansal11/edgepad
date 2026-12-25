@@ -116,7 +116,7 @@ export function macroDialog(state, view) {
     return item && frame(t('macros.deleteTitle', { name: label(item) }), `<p>${esc(t('macros.deleteBody'))}</p>`, close() + button({ label: t('common.delete'), act: { do: 'deleteMacro' }, kind: 'danger' }));
   }
   if (open.kind === 'unsaved') {
-    return frame(t('macros.unsavedTitle'), `<p>${esc(t('macros.unsavedBody'))}</p>`, close() + button({ label: t('macros.discard'), act: { do: 'discard', next: open.next }, kind: 'danger' }) + button({ label: t('common.save'), act: { do: 'saveMacro', next: open.next }, kind: 'primary' }));
+    return frame(t('macros.unsavedTitle'), `<p>${esc(t('macros.unsavedBody'))}</p>`, close() + button({ label: t('macros.discard'), act: { do: 'discard', next: open.next, then: open.then }, kind: 'danger' }) + button({ label: t('common.save'), act: { do: 'saveMacro', next: open.next, then: open.then }, kind: 'primary' }));
   }
   if (open.kind !== 'folders' || !view.folderDraft) return null;
   if (open.asking) {
@@ -214,14 +214,28 @@ export function macroPage(ctx) {
     else view.folderDraft = view.dialog = view.problem = null;
   }
 
+  /** Saves what is unsaved and then does what the app held back; a save that fails leaves it all on the screen. */
+  async function saveAll(then) {
+    view.dialog = null;
+    if (foldersDirty(ctx.state(), view)) await saveFolders();
+    if (!view.folderDraft && isDirty(view.draft)) await saveDraft();
+    if (foldersDirty(ctx.state(), view) || isDirty(view.draft)) location.hash = 'macros';
+    else if (then === 'quit') await send({ type: 'quit' });
+  }
+
+  /** The app was asked to quit or to close the window: the question comes first. */
+  const ask = (then) => (view.dialog = { kind: 'unsaved', then });
+
   const actions = {
     openMacro: (a) => leave(a.index),
     leaveDraft: () => leave(undefined),
     discard: (a) => {
       view.dialog = view.draft = null;
+      if (a.then) view.folderDraft = null;
+      if (a.then === 'quit') return send({ type: 'quit' });
       if (a.next !== undefined) show(a.next);
     },
-    saveMacro: (a) => saveDraft(a.next),
+    saveMacro: (a) => (a.then ? saveAll(a.then) : saveDraft(a.next)),
     askDelete: () => {
       const at = placeOf(list().items, view.draft);
       if (at >= 0) view.dialog = { kind: 'deleteMacro', index: at };
@@ -336,8 +350,16 @@ export function macroPage(ctx) {
     preview();
   }
 
-  /** After a paint: the preview is drawn and a moved row keeps the focus. */
+  let told;
+  /** After a paint: the app learns of unsaved work, the preview is drawn and a moved row keeps the focus. */
   function painted(root) {
+    const dirty = isDirty(view.draft) || foldersDirty(ctx.state(), view);
+    // Said again when a dialog comes or goes: that is how the app knows the page heard its question.
+    const now = `${dirty} ${view.dialog?.kind}`;
+    if (now !== told) {
+      told = now;
+      ctx.unsaved(dirty);
+    }
     for (const canvas of root.querySelectorAll('canvas[data-png]')) {
       // A patched page loses the canvas's size, and its picture with it.
       if (canvas.drawn === canvas.dataset.png && canvas.hasAttribute('width')) continue;
@@ -357,5 +379,5 @@ export function macroPage(ctx) {
     }
   }
 
-  return { actions, heard, painted };
+  return { actions, ask, heard, painted };
 }

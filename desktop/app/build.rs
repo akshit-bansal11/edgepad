@@ -4,6 +4,7 @@ fn main() {
         "connect",
         "dispatch",
         "remember_page",
+        "set_unsaved",
         "video_taken",
         "full_screen",
         "save_photo",

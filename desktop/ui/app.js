@@ -123,7 +123,7 @@ function send(command) {
   return app.send(command).then(() => true, (key) => (fail(key), false));
 }
 
-const editing = macroPage({ state: () => app.state, view, send, render: () => render() });
+const editing = macroPage({ state: () => app.state, view, send, render: () => render(), unsaved: (dirty) => app.host.unsaved(dirty) });
 agentEvents(view, send, () => render());
 
 const ACTIONS = {
@@ -242,6 +242,11 @@ function hear({ key, value }) {
   else if (key === 'video') video.set(value);
   else if (key === 'captures') view.captures = value;
   else if (key === 'finish') video.stopRecording();
+  // The app holds a quit or a close while something typed here is not saved.
+  else if (key === 'unsaved') {
+    dropDialog();
+    editing.ask(value);
+  }
   else app.state[key] = value;
   if (key === 'phone' && !value) {
     video.stop(2);
