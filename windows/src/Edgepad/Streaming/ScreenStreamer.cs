@@ -94,7 +94,7 @@ internal sealed partial class ScreenStreamer(
             {
                 try
                 {
-                    notice = new ViewNotice(phone, stoppedByOwner, recall: () => { if (bar is { IsDisposed: false }) { bar.Show(); } });
+                    notice = new ViewNotice(phone, stoppedByOwner);
                     bar = new ViewingBar(phone, stoppedByOwner, hidden: () => notice.Hide(HiddenViews.Shared));
                     bar.Show();
                     HiddenViews.Shared.Began(notice);

@@ -2,9 +2,9 @@ namespace Edgepad.Streaming;
 
 /// <summary>
 /// Who is told about one view: the card on the screen, or, once the owner hid it, the tray. Nothing is sent unless one of
-/// the two says it. Knows nothing of how either is drawn. <paramref name="recall"/> puts a hidden card back up.
+/// the two says it. Knows nothing of how either is drawn.
 /// </summary>
-internal sealed class ViewNotice(string phone, Action stop, Action? recall = null)
+internal sealed class ViewNotice(string phone, Action stop)
 {
     private volatile bool hidden;
     private volatile bool trayShows;
@@ -15,22 +15,11 @@ internal sealed class ViewNotice(string phone, Action stop, Action? recall = nul
 
     public bool Hidden => hidden;
 
-    /// <summary>
-    /// Set once the tray's mark and Stop row are up, and taken back when they are not: the card then returns, even one
-    /// the owner had hidden.
-    /// </summary>
+    /// <summary>Set by the tray once its mark, tooltip and Stop row are up.</summary>
     public bool TrayShows
     {
         get => trayShows;
-        set
-        {
-            trayShows = value;
-            if (!value && hidden)
-            {
-                hidden = false;
-                recall?.Invoke();
-            }
-        }
+        set => trayShows = value;
     }
 
     public bool Told(bool cardShown) => cardShown || (hidden && trayShows);

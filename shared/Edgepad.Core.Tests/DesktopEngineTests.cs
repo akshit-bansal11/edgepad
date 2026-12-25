@@ -133,91 +133,18 @@ public sealed class DesktopEngineTests
         Assert.Equal("health", update.Key);
     }
 
-    private sealed class Views
-    {
-        public readonly HiddenViews All = new();
-        public readonly DesktopMark Mark;
-        public readonly ViewNotice View;
-        public bool Taskbar = true;
-        public int Recalled;
-        public int Stopped;
-
-        public Views()
-        {
-            Mark = new DesktopMark(All);
-            View = new ViewNotice("phone", () => Stopped++, () => Recalled++);
-            All.Changed += () => Mark.Apply(Taskbar);
-            All.Began(View);
-            Mark.Published(Mark.Viewer);
-        }
-
-        public bool Close() => View.Hide(All);
-    }
-
     [Fact]
-    public void WithNoAppTheCardCannotBeClosed()
+    public void AnAppThatDiesStopsEveryViewAtOnce()
     {
-        var views = new Views();
-        Assert.False(views.Close());
-    }
+        var views = new HiddenViews();
+        var stopped = 0;
+        views.Began(new ViewNotice("first", () => stopped++));
+        views.Began(new ViewNotice("second", () => stopped++));
+        var mark = new DesktopMark(views);
+        Assert.Equal("first", mark.Viewer);
 
-    [Fact]
-    public void TheCardClosesOnlyOnceTheTrayMarkIsConfirmedForThatViewer()
-    {
-        var views = new Views();
-        views.Mark.Marked("someone else");
-        views.Mark.Apply(taskbar: true);
-        Assert.False(views.Close());
+        mark.Died();
 
-        views.Mark.Marked("phone");
-        views.Taskbar = false;
-        views.Mark.Apply(views.Taskbar);
-        Assert.False(views.Close());
-
-        views.Taskbar = true;
-        views.Mark.Apply(views.Taskbar);
-        Assert.True(views.Close());
-        Assert.Equal(0, views.Recalled);
-    }
-
-    [Fact]
-    public void AMarkTakenBackBringsTheCardBack()
-    {
-        var views = new Views();
-        views.Mark.Marked("phone");
-        views.Mark.Apply(taskbar: true);
-        Assert.True(views.Close());
-
-        views.Mark.Marked(null);
-        views.Mark.Apply(taskbar: true);
-        Assert.Equal(1, views.Recalled);
-        Assert.False(views.View.Told(cardShown: false));
-    }
-
-    [Fact]
-    public void AnAppThatDiesStopsTheViewAtOnce()
-    {
-        var views = new Views();
-        views.Mark.Marked("phone");
-        views.Mark.Apply(taskbar: true);
-        Assert.True(views.Close());
-
-        views.Mark.Died();
-        Assert.Equal(1, views.Stopped);
-        Assert.Equal(1, views.Recalled);
-        Assert.False(views.View.TrayShows);
-    }
-
-    [Fact]
-    public void AnAppGivenUpOnLeavesTheCardUp()
-    {
-        var views = new Views();
-        views.Mark.Marked("phone");
-        views.Mark.Apply(taskbar: true);
-        Assert.True(views.Close());
-
-        views.Mark.Gone();
-        Assert.Equal(1, views.Recalled);
-        Assert.False(views.Close());
+        Assert.Equal(2, stopped);
     }
 }

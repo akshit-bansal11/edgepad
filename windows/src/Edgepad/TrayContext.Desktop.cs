@@ -204,7 +204,6 @@ internal sealed partial class TrayContext
     {
         var snapshot = ReadSnapshot();
         sections.Reset(snapshot);
-        mark.Published(snapshot.Screen.Viewer);
         app.Send(new StateMessage(snapshot));
         appReady = true;
         if (showPending)
@@ -227,7 +226,6 @@ internal sealed partial class TrayContext
     private void OnAppGaveUp()
     {
         appReady = false;
-        mark.Gone();
         if (gaveUpShown)
         {
             return;
@@ -282,8 +280,6 @@ internal sealed partial class TrayContext
         }
 
         var snapshot = ReadSnapshot();
-        mark.Published(snapshot.Screen.Viewer);
-        ApplyMark();
         foreach (var update in sections.Changes(snapshot))
         {
             app.Send(update);
@@ -465,9 +461,8 @@ internal sealed partial class TrayContext
                 return SetLanguage(c.Language);
             case DesktopCommand.Refresh:
                 return default;
-            case DesktopCommand.Marked c:
-                mark.Marked(c.Viewer);
-                ApplyMark();
+            case DesktopCommand.Marked:
+                // Read so that the contract stays valid; the tray icon is no safeguard, so nothing hangs on it.
                 return default;
             case DesktopCommand.Failed:
                 return Dialog(() =>
