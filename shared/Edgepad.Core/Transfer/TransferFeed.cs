@@ -59,7 +59,8 @@ internal sealed record TransferView(
     ulong BatchSize = 0,
     ulong BatchDone = 0,
     string Folder = "",
-    int Floor = 0)
+    int Floor = 0,
+    bool HeldHere = false)
 {
     /// <summary>Whether this is shown as one batch of several files, under one title and one bar.</summary>
     public bool Several => Total > 1 || Folder.Length > 0;
@@ -187,6 +188,7 @@ internal sealed class TransferFeed(Func<long>? clock = null)
     private int skipped;
     private bool cancelling;
     private bool paused;
+    private bool heldHere;
     private ulong batchSize;
     private ulong batchDone;
     private string folder = "";
@@ -350,6 +352,21 @@ internal sealed class TransferFeed(Func<long>? clock = null)
         return true;
     });
 
+    /// <summary>
+    /// Whether this laptop's own hold is among what pauses the batch. Only then does a Resume here do anything: the protocol
+    /// has no word that lifts the peer's hold.
+    /// </summary>
+    public void SetHeldHere(bool value) => Change(() =>
+    {
+        if (heldHere == value)
+        {
+            return false;
+        }
+
+        heldHere = value;
+        return true;
+    });
+
     public void RequestCancel() => Change(() =>
     {
         if (phase != TransferPhase.Running || cancelling)
@@ -414,6 +431,7 @@ internal sealed class TransferFeed(Func<long>? clock = null)
         skipped = 0;
         cancelling = false;
         paused = false;
+        heldHere = false;
         batchSize = 0;
         batchDone = 0;
         folder = "";
@@ -434,7 +452,7 @@ internal sealed class TransferFeed(Func<long>? clock = null)
 
         var view = new TransferView(
             phase, sending, index, total, name, sent, size, meter.BytesPerSecond, done, failed.ToArray(), skipped, cancelling, paused,
-            batchSize, batchDone, folder, floor);
+            batchSize, batchDone, folder, floor, heldHere);
         floor = view.Percent;
         return view;
     }

@@ -715,7 +715,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             host?.sendFile(path) { [weak self] code in
                 self?.transfers.answered()
                 self?.transfers.finished(
-                    Self.sentLine(code), name: name, failed: code != .saved, sending: true,
+                    Self.sentLine(code, path: path), name: name, failed: code != .saved, sending: true,
                     cancelled: code == .cancelled, stopped: code == .stopped)
             }
         }
@@ -747,11 +747,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         transfers.queued(plan.items.count)
         host?.sendFolder(plan) { [weak self] index, code in
             self?.transfers.answered()
-            if code != .saved { failure = code }
+            // A Stop after a real failure does not take its place.
+            if code != .saved && (failure == nil || code != .stopped) { failure = code }
             guard code != .saved || index == plan.items.count - 1 else { return }
             let outcome = failure ?? code
             // A success that left files out says so, switch or no switch: they would go missing unnoticed.
-            var line = Self.sentLine(outcome)
+            var line = Self.sentLine(outcome, path: plan.items[index].path)
             if outcome == .saved, plan.skipped > 0 {
                 line += ". " + tr("Status_FolderSkipped", "Not sent from this folder: %1$@", "\(plan.skipped)")
             }
@@ -775,13 +776,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     /// What became of a send, without the name: the card's first line has it.
-    private static func sentLine(_ code: XferCode) -> String {
+    private static func sentLine(_ code: XferCode, path: String) -> String {
         let reason: String
         switch code {
         case .saved: return tr("Xfer_SentWord", "Sent")
         case .badHash: reason = tr("Xfer_ReasonDamaged", "it arrived damaged")
         case .rejected: reason = tr("Xfer_ReasonRejectedPhone", "the phone could not take it")
-        case .writeFailed: reason = tr("Xfer_ReasonWrite", "it could not be saved")
+        case .writeFailed:
+            // The sender ends a file it cannot read with the same code as a phone that cannot save it.
+            reason =
+                FileManager.default.isReadableFile(atPath: path)
+                ? tr("Xfer_ReasonWrite", "it could not be saved")
+                : tr("Xfer_ReasonUnreadable", "this laptop could not read it")
         case .cancelled, .stopped: reason = tr("Xfer_ReasonCancelled", "it was cancelled")
         case .busy: reason = tr("Xfer_ReasonBusy", "the phone was busy with another file")
         case .timedOut: reason = tr("Xfer_ReasonTimedOut", "the phone stopped answering")

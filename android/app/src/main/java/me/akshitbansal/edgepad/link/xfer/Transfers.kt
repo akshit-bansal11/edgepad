@@ -67,6 +67,11 @@ object Transfers {
     @Volatile private var lastBatch: XferBatcher<SendItem>? = null
 
     @Volatile private var lastIdentity = ""
+
+    // The links as [attach] last left them, for a sending thread; and the one whose batch waits for its next link.
+    @Volatile private var linksNow = emptyList<Link>()
+
+    @Volatile private var waiting: XferBatcher<SendItem>? = null
     private val endReceive = Runnable { closeReceive(null, XferFailure.TIMED_OUT) }
 
     /** Brings the links in line with the laptops: a link that is gone is let go, a new connected one is taken. */
@@ -107,6 +112,7 @@ object Transfers {
             managed.heard = made::heard
             links[managed] = made
         }
+        linksNow = links.values.toList()
         // A card with failures on it may gain or lose Try again as its laptop comes and goes.
         if (lastBatch != null) progress.republish()
     }
@@ -121,6 +127,7 @@ object Transfers {
     /** The Cancel of the notification: stops whatever is moving, in either direction. */
     fun cancel() {
         for (link in links.values.toList()) link.cancel()
+        waiting?.cancel()
     }
 
     /** Whether either end holds the transfer on the card now. */
@@ -130,10 +137,22 @@ object Transfers {
      * Holds whatever is moving, in either direction, after the chunk in flight; the receiving side keeps its part.
      * Asked between the files of a batch it holds the next one. True when a link took it. Main thread, like [cancel].
      */
-    fun pause(): Boolean = links.values.toList().fold(false) { taken, link -> link.pause() || taken }
+    fun pause(): Boolean {
+        // Said first: the hold rebuilds the notification, which reads it.
+        progress.setHeldHere(true)
+        val taken = links.values.toList().fold(false) { taken, link -> link.pause() || taken }
+        if (!taken) progress.setHeldHere(false)
+        return taken
+    }
 
     /** Lets go of this end's hold on whatever is held. True when a link had one to let go. Main thread. */
-    fun resume(): Boolean = links.values.toList().fold(false) { taken, link -> link.resume() || taken }
+    fun resume(): Boolean {
+        progress.setHeldHere(false)
+        val done = links.values.toList().fold(false) { taken, link -> link.resume() || taken }
+        // Still held by the laptop: the notification drops its button.
+        links.values.forEach { it.repost() }
+        return done
+    }
 
     /** Whether [retryLast] has a laptop to send to and something it can send there. Main thread. */
     fun canRetry(): Boolean = retryTarget() != null
@@ -275,8 +294,9 @@ object Transfers {
         name: String,
         top: String,
     ) {
-        // An empty file has no chunk, so it starts here, or it would count the file before it twice.
-        if (synchronized(receiveLock) { name != receiveName }) receiving(link, name, 0, 0)
+        // An empty file has no chunk, so it starts here, or it would count the file before it twice. Only with none
+        // open: an arrival's name can differ from the one it came under (a numbered copy).
+        if (synchronized(receiveLock) { receiveName == null }) receiving(link, name, 0, 0)
         synchronized(receiveLock) {
             if (receiveOwner.heldByAnother(link)) return
             // With no card there is no batch to hold on to.
@@ -525,8 +545,14 @@ object Transfers {
                     unconfirmed = UnconfirmedSaves.shared,
                     arrived = { name ->
                         if (!otherReceives(this)) {
-                            notice.finish(name, true, lastTop)
                             received(this, name, lastTop)
+                            // A group says how many, as the card does, not the last name.
+                            val batch = progress.snapshot.takeIf { !it.sending }
+                            if (batch != null && batch.done > 1) {
+                                notice.gotBatch(batch.done, lastTop)
+                            } else {
+                                notice.finish(name, true, lastTop)
+                            }
                         } else {
                             // Another laptop's receive keeps the card: this one is counted beside it.
                             notice.gotBeside(besideCount())
@@ -575,6 +601,8 @@ object Transfers {
         private val receiver by receiverOnce
 
         internal val connected: Boolean get() = link.connected
+
+        private val takesStop: Boolean get() = link.takesStop
 
         /** Any frame from the laptop, on the link's reading thread. A receiver not built yet has saved nothing. */
         internal fun heard() {
@@ -671,6 +699,8 @@ object Transfers {
             return receiverOnce.isInitialized() && !otherReceives(this) && receiver.pause()
         }
 
+        internal fun repost() = notice.repost()
+
         /** Lets go of this end's hold. True when one was let go. */
         internal fun resume(): Boolean {
             val sent = batcher.busy && sender.resume()
@@ -718,6 +748,30 @@ object Transfers {
             name: String,
             size: Long,
         ): XferCode {
+            val code = sendOnce(item, name, size)
+            // ponytail: a folder's file is not asked again: the laptop names folders per session, so it would be saved
+            // twice. Lift this when its receiver finds a saved copy across sessions.
+            if (code != XferCode.SESSION_ENDED || !sender.unanswered || item.announce != null) return code
+            waiting = batcher
+            try {
+                return sendAgain(
+                    first = this,
+                    next = { last ->
+                        linksNow.firstOrNull { it !== last && it.identity == identity && it.connected && it.takesStop }
+                    },
+                    send = { to -> to.sendVia(item, name, size, null, batcher::cancelled) },
+                    cancelled = batcher::cancelled,
+                )
+            } finally {
+                waiting = null
+            }
+        }
+
+        private fun sendOnce(
+            item: SendItem,
+            name: String,
+            size: Long,
+        ): XferCode {
             val via = directHost(size)
             movedDirect = false
             val started = System.nanoTime()
@@ -750,6 +804,7 @@ object Transfers {
             name: String,
             size: Long,
             via: InetAddress?,
+            cancelled: () -> Boolean = batcher::cancelled,
         ): XferCode {
             val uri = item.uri
             // One second socket for a whole batch: its connect and handshake are paid once, not for every file.
@@ -770,7 +825,8 @@ object Transfers {
                     (bulk ?: link::send)(TextKind.XFER_FOLDER.frame(it.text))
                     it.sent = true
                 }
-                val result = socket?.background { sendOn(uri, name, size) } ?: sendOn(uri, name, size)
+                val result =
+                    socket?.background { sendOn(uri, name, size, cancelled) } ?: sendOn(uri, name, size, cancelled)
                 code = result
                 return result
             } finally {
@@ -805,6 +861,7 @@ object Transfers {
             uri: Uri,
             name: String,
             size: Long,
+            cancelled: () -> Boolean,
         ): XferCode {
             nextId = nextId % MAX_ID + 1
             // Not the id of the file arriving the other way: a status names only an id.
@@ -814,7 +871,7 @@ object Transfers {
                 name = name,
                 size = size,
                 id = nextId,
-                cancelled = batcher::cancelled,
+                cancelled = cancelled,
                 progress = { sent ->
                     if (!batcher.owns) return@send
                     progress.bytes(sent)

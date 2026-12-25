@@ -70,6 +70,9 @@ internal sealed partial class LinuxSession : IDisposable
     private volatile TransferReceiver? receiver;
     private volatile TransferSender? fileSender;
     private volatile SendQueue? queue;
+
+    // The batch whose file may wait for, or be sent on, its session's successor. Internal for the Stop test.
+    internal static volatile SendQueue? Waiting;
     private int transferId;
 
     // The transfer socket this session holds, or is about to: set when it asks, cleared when it ends. Under bulkGate.
@@ -143,6 +146,9 @@ internal sealed partial class LinuxSession : IDisposable
 
     /// <summary>The phone's address, as the log and the trust file name it.</summary>
     public string Address { get; }
+
+    /// <summary>The connected phone's session if the address is its phone, never a guest's (<see cref="Admission{T}.Primary"/>).</summary>
+    public Func<string, LinuxSession?>? Primary { get; set; }
 
     public void Start() => thread.Start();
 
@@ -720,11 +726,47 @@ internal sealed partial class LinuxSession : IDisposable
     {
         if (item.Announce is { Sent: false } announce)
         {
-            SendTransfer(new Text((byte)TextKind.XferFolder, announce.Format()));
+            try
+            {
+                SendTransfer(new Text((byte)TextKind.XferFolder, announce.Format()));
+            }
+            catch (Exception e) when (e is IOException or ObjectDisposedException)
+            {
+                // The link, not the file: the queue would call a thrown write unreadable.
+                return Task.FromResult<XferCode?>(XferCode.SessionEnded);
+            }
+
             announce.Sent = true;
         }
 
-        return Task.Run(() => (XferCode?)SendFile(item, LinuxTransfers.Feed.Bytes, cancel), CancellationToken.None);
+        return Task.Run(() => (XferCode?)SendFileAgain(item, cancel), CancellationToken.None);
+    }
+
+    /// <summary><see cref="SendFile"/>, and again on the phone's next link when only its answer was lost.</summary>
+    private XferCode SendFileAgain(SendItem item, CancellationToken cancel)
+    {
+        var mine = queue;
+
+        // Stop must reach it whether or not a session is live by then (Stop below).
+        Waiting = mine;
+        try
+        {
+            return SendAgain.Run(
+                this,
+                on => (on.SendFile(item, LinuxTransfers.Feed.Bytes, cancel), on.fileSender?.Unanswered == true),
+                old =>
+                {
+                    return Primary?.Invoke(old.Address) is { } now && now != old && now.PhoneTakesStop ? now : null;
+                },
+                cancel);
+        }
+        finally
+        {
+            if (Waiting == mine)
+            {
+                Waiting = null;
+            }
+        }
     }
 
     /// <summary>Sends <paramref name="item"/> to the phone and blocks until it ends; never call it on the read thread.</summary>
@@ -788,10 +830,38 @@ internal sealed partial class LinuxSession : IDisposable
     }
 
     /// <summary>Holds the file moving in the given direction. False when none moves or it is held already.</summary>
-    internal bool PauseTransfer(bool sending) => sending ? queue?.Pause() == true : receiver?.Pause() == true;
+    internal bool PauseTransfer(bool sending)
+    {
+        // Said first: the hold shows as the card is redrawn.
+        LinuxTransfers.Feed.SetHeldHere(true);
+        var taken = sending ? queue?.Pause() == true : receiver?.Pause() == true;
+        if (!taken)
+        {
+            LinuxTransfers.Feed.SetHeldHere(false);
+        }
+
+        return taken;
+    }
 
     /// <summary>Lets go of a hold of this end.</summary>
-    internal bool ResumeTransfer(bool sending) => sending ? queue?.Resume() == true : receiver?.Resume() == true;
+    internal bool ResumeTransfer(bool sending)
+    {
+        LinuxTransfers.Feed.SetHeldHere(false);
+        return sending ? queue?.Resume() == true : receiver?.Resume() == true;
+    }
+
+    /// <summary>The card's Stop. With no session live, a batch waiting for its phone is still stopped.</summary>
+    internal static void Stop(LinuxSession? live, bool sending)
+    {
+        if (live is not null)
+        {
+            live.StopTransfer(sending);
+        }
+        else if (sending)
+        {
+            Waiting?.Cancel();
+        }
+    }
 
     /// <summary>Stops what moves in the given direction: the rest of the batch going out, or the file coming in.</summary>
     internal void StopTransfer(bool sending)
@@ -799,7 +869,7 @@ internal sealed partial class LinuxSession : IDisposable
         if (sending)
         {
             fileSender?.StopByOwner();
-            queue?.Cancel();
+            (Waiting ?? queue)?.Cancel();
         }
         else
         {

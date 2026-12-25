@@ -8,7 +8,6 @@ import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -406,6 +405,20 @@ class XferTest {
         val sender = XferSender({ wire += it }, Transport.WIFI, { 0L }, { false }, 1_000L, clock)
         sender.send({ bytes(10).inputStream() }, "n.bin", 10, 1)
         assertEquals(XferCode.CANCELLED.value, (wire.last() as Frame.XferStatus).status)
+    }
+
+    @Test
+    fun aLinkLostAtTheEndLeavesOnlyTheAnswerUnknown() {
+        for (takes in listOf(true, false)) {
+            lateinit var sender: XferSender
+            val write: (Frame) -> Unit = { frame ->
+                if (frame is Frame.XferBegin) sender.take(Frame.XferStatus(frame.id, XferCode.READY.value, 0uL))
+                if (frame is Frame.XferEnd) throw IOException("cut")
+            }
+            sender = XferSender(write, Transport.WIFI, { 0L }, { false }, tellsStop = { takes })
+            assertEquals(XferCode.SESSION_ENDED, sender.send({ bytes(10).inputStream() }, "n.bin", 10, 1))
+            assertEquals(takes, sender.unanswered)
+        }
     }
 
     @Test
@@ -940,7 +953,7 @@ class XferTest {
                 if (frame is Frame.XferChunk && ++chunks == 5) throw IOException("cut")
                 frame
             }
-        assertThrows(IOException::class.java) { sender.send({ data.inputStream() }, name, data.size.toLong(), 1) }
+        assertEquals(XferCode.SESSION_ENDED, sender.send({ data.inputStream() }, name, data.size.toLong(), 1))
         receiver.close()
     }
 

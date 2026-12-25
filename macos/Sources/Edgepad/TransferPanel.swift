@@ -35,6 +35,7 @@ final class TransferPanel: NSObject {
     private var result: String?
     private var resultFailed = false
     private var resultName = ""
+    private var failure = BatchFailure()
     private let words = NSStackView()
     private let line2 = NSStackView()
     /// What "Open folder" shows for the last receive.
@@ -48,8 +49,7 @@ final class TransferPanel: NSObject {
     private var dismissed = false
     /// The owner asked for the card from the menu, so it shows with the switch off too.
     private var revealed = false
-    /// Which direction the owner pressed Stop in, until the batch is over.
-    private var stoppedSending: Bool?
+    private var stopPress = StopPress()
     /// Moves on with every tick and every result, so a timer armed for an earlier state cannot act on a later one.
     private var token = 0
     private var lastRender: TimeInterval = 0
@@ -117,6 +117,9 @@ final class TransferPanel: NSObject {
     func progress(sending: Bool, phone: String, name: String, done: UInt64, size: UInt64, active: Bool) {
         let now = ProcessInfo.processInfo.systemUptime
         let fresh = !model.running || model.name != name || model.sending != sending
+        if fresh && active {
+            stopPress.fileStarted(sending: sending)
+        }
         model.update(sending: sending, name: name, done: done, size: size, active: active, now: now)
         self.phone = phone
         token += 1
@@ -124,6 +127,7 @@ final class TransferPanel: NSObject {
             settle()
             return
         }
+        failure.fileStarted()
         result = nil
         render(force: fresh)
     }
@@ -142,9 +146,12 @@ final class TransferPanel: NSObject {
     ) {
         // Ended by a person's Stop, here or on the phone: no line, and an open card goes with the batch. A failure
         // already on it stays.
-        let stoppedHere = stopped || (cancelled && stoppedSending == sending)
+        let stoppedHere = stopped || (cancelled && stopPress.matches(sending: sending))
         if stoppedHere && !resultFailed { result = nil }
         if leftOut && !failed { revealed = true }
+        if failed && TransferNotifySetting.shows(failed: true, stoppedHere: stoppedHere, on: false) {
+            failure.note(line, name: name)
+        }
         if !failed || TransferNotifySetting.shows(failed: true, stoppedHere: stoppedHere, on: false) {
             result = line
             resultName = name
@@ -171,6 +178,14 @@ final class TransferPanel: NSObject {
         let mine = token
         DispatchQueue.main.asyncAfter(deadline: .now() + Self.settleSeconds) { [weak self] in
             guard let self, self.token == mine, !self.model.running else { return }
+            if let line = self.failure.line {
+                self.result = line
+                self.resultName = self.failure.name
+                self.resultFailed = true
+                if self.unanswered == 0 {
+                    self.failure.shown()
+                }
+            }
             guard self.result != nil else {
                 self.finishBatch()
                 return
@@ -187,9 +202,11 @@ final class TransferPanel: NSObject {
 
     private func finishBatch() {
         result = nil
+        resultFailed = false
+        failure = BatchFailure()
         dismissed = false
         revealed = false
-        stoppedSending = nil
+        stopPress = StopPress()
         hide()
     }
 
@@ -207,7 +224,8 @@ final class TransferPanel: NSObject {
         }
         openButton.isHidden = result == nil || resultFailed || target == nil
         if let result {
-            title.stringValue = batchName() ?? resultName
+            // A failure names its own file, not the batch.
+            title.stringValue = resultFailed ? resultName : batchName() ?? resultName
             detail.stringValue = result
             bar.isHidden = true
             pauseButton.isHidden = true
@@ -221,7 +239,8 @@ final class TransferPanel: NSObject {
             bar.isHidden = false
             bar.fraction = model.fraction
             bar.failed = false
-            pauseButton.isHidden = false
+            // The phone's hold is the phone's to lift.
+            pauseButton.isHidden = model.held && !model.heldHere
             stopButton.isHidden = false
             let label = model.held ? tr("Xfer_Resume", "Resume") : tr("Xfer_Pause", "Pause")
             pauseButton.image = Self.symbol(model.held ? "play.fill" : "pause.fill")
@@ -336,11 +355,21 @@ final class TransferPanel: NSObject {
 
     @objc private func pauseTapped() {
         let sending = model.sending
-        _ = model.held ? onResume(sending) : onPause(sending)
+        if model.held {
+            model.setHeldHere(false)
+            _ = onResume(sending)
+        } else {
+            // Said first: the hold redraws the card from inside the call.
+            model.setHeldHere(true)
+            if !onPause(sending) {
+                model.setHeldHere(false)
+            }
+        }
+        render(force: true)
     }
 
     @objc private func stopTapped() {
-        stoppedSending = model.sending
+        stopPress.pressed(sending: model.sending)
         onStop(model.sending)
     }
 
