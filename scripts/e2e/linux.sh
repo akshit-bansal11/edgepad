@@ -28,6 +28,14 @@ CFG="$E2E_CONFIG/edgepad"
 LOG="$E2E_DATA/Edgepad/edgepad.log"
 KEYS="$RT/keys.txt" # pairing keys seen while redacting; outside e2e-out, only used to prove none leaked
 
+# The protocol versions of the two builds decide what phase A must see: the same, a connection; different, a refusal.
+protocol_of() { sed -nE 's/.*byte Version = ([0-9]+);.*/\1/p'; }
+PROTOCOL_FILE=shared/Edgepad.Core/Protocol/ProtocolConstants.cs
+NEW_PROTOCOL="$(protocol_of <"$PROTOCOL_FILE")"
+OLD_PROTOCOL="$(gh api -H "Accept: application/vnd.github.raw+json" \
+  "repos/akshit-bansal11/edgepad/contents/$PROTOCOL_FILE?ref=v$OLD_VERSION" | protocol_of)"
+[ -n "$NEW_PROTOCOL" ] && [ -n "$OLD_PROTOCOL" ] || { echo "FAIL protocol-versions: could not read them" >>"$OUT/summary.txt"; exit 1; }
+
 APP_PID=""
 XVFB_PID=""
 WM_PID=""
@@ -148,6 +156,29 @@ phone_launch() {
   adb shell am start -n "$PKG/.MainActivity" >/dev/null
 }
 
+# add_by_address <phase>: from the connection picker, add the laptop by the host's address and connect.
+add_by_address() {
+  local ph="$1"
+  add_by_address "$ph" || return 1
+}
+
+# refused_for_version <phase> <log offset>: across a protocol change the laptop must refuse, and the phone must say which
+# half to update and go on saying it.
+refused_for_version() {
+  local ph="$1" off="$2"
+  if wait_log "$off" "Refused link:.*speaks protocol $NEW_PROTOCOL, this laptop $OLD_PROTOCOL" 30 "$ph-refused"; then
+    rec PASS "$ph-refused"
+  else
+    rec FAIL "$ph-refused" "no refusal for protocol $NEW_PROTOCOL in the laptop log in 30 s"
+    return 1
+  fi
+  sleep 5 # the list is drawn again in this time; the sentence must survive it
+  if dump | grep -q "is older than this app. Update Edgepad on the laptop"; then rec PASS "$ph-mismatch-message"; else
+    diag "$ph-mismatch-message"
+    rec FAIL "$ph-mismatch-message" "the phone does not say which half to update (see ui-$ph-mismatch-message.xml)"
+  fi
+}
+
 # pair_flow <phase> <log offset>: add by address on the phone, type the phone's code on the laptop, confirm.
 # Records <phase>-pair-code, <phase>-paired, <phase>-connected. Returns 1 when the phase cannot go on.
 pair_flow() {
@@ -196,6 +227,11 @@ pair_flow() {
   if wait_log "$off" 'Paired link:' 30 "$ph-paired"; then rec PASS "$ph-paired"; else
     rec FAIL "$ph-paired" "no 'Paired link:' in the laptop log in 30 s"
     return 1
+  fi
+  # Phase A runs against the released laptop, which a new protocol version must be refused by.
+  if [ "$ph" = a ] && [ "$OLD_PROTOCOL" != "$NEW_PROTOCOL" ]; then
+    refused_for_version "$ph" "$off"
+    return
   fi
   if wait_log "$off" 'Connected link:' 30 "$ph-connected"; then rec PASS "$ph-connected"; else
     rec FAIL "$ph-connected" "no 'Connected link:' in the laptop log in 30 s"
@@ -444,6 +480,10 @@ elif [ -n "$A_ID" ] && [ "$HAVE_NEW" = 1 ]; then
     adb shell am force-stop "$PKG" || true
     phone_launch
     pass_opening
+    # A laptop refused in phase A was never remembered by the phone; its pairing was, so no code is asked for.
+    if [ "$OLD_PROTOCOL" != "$NEW_PROTOCOL" ]; then
+      add_by_address b || true
+    fi
     if wait_log "$off2" "Connected link:$A_ID" 60 b-connected; then rec PASS b-connected; else
       rec FAIL b-connected "phone did not reconnect to the migrated pairing in 60 s (see ui-b-connected.xml)"
     fi
