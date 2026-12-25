@@ -9,18 +9,32 @@ import org.junit.Test
 class ShareRulesTest {
     @Test
     fun aPortraitScreenFitsTheLaptopsBox() {
-        assertEquals(486 to 1080, shareSize(1080, 2400, 1920, 1080, 2, 2))
+        assertEquals(864 to 1920, shareSize(1080, 2400, 1920, 1080, 2, 2))
+        assertEquals(576 to 1280, shareSize(1080, 2400, 1920, 1080, 2, 2, SMALL_LONG_SIDE))
     }
 
     @Test
     fun theLongSideIsCappedAndSidesAreAligned() {
-        assertEquals(1280 to 576, shareSize(2400, 1080, 4096, 4096, 16, 16))
+        assertEquals(1920 to 864, shareSize(2400, 1080, 4096, 4096, 16, 16))
     }
 
     @Test
     fun aSmallScreenIsNotScaledUpAndNoSideGoesUnder160() {
         assertEquals(720 to 480, shareSize(720, 480, 1920, 1080, 2, 2))
         assertEquals(160 to 160, shareSize(1080, 2400, 160, 160, 2, 2))
+    }
+
+    @Test
+    fun theRateStepsDownWhilePicturesWaitAndBackUpWhenNoneDo() {
+        val rate = ShareRate()
+        assertNull(rate.sent(0))
+        assertEquals(7_500_000, rate.waited(100))
+        assertNull(rate.waited(200))
+        assertEquals(5_625_000, rate.waited(1_100))
+        assertNull(rate.sent(6_000))
+        assertEquals(7_031_250, rate.sent(6_100))
+        for (i in 1..20) rate.waited(10_000L + i * 1_000)
+        assertEquals(ShareRate.MIN, rate.bitsPerSecond)
     }
 
     @Test

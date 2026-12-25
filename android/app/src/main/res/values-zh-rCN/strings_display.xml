@@ -5,6 +5,7 @@
   <string name="display_screen">笔记本屏幕</string>
   <string name="display_connecting">正在连接…</string>
   <string name="display_locked">笔记本已锁定</string>
+    <string name="display_asking">请在笔记本电脑上回应提示</string>
   <string name="display_no_encoder">这台笔记本无法编码视频</string>
   <string name="display_no_decoder">这部手机无法播放此视频</string>
   <string name="display_stopped">已在笔记本上停止</string>

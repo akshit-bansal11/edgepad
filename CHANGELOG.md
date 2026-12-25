@@ -4,6 +4,13 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+### Fixed
+
+- **A locked Windows laptop is never shown on the phone**, however the view was opened: Windows is asked at every start and before every picture, and no answer means no picture. Touch and keys from a viewing phone are dropped then too.
+- **The "is viewing this screen" card can be hidden** with its cross. The tray icon then carries a red mark, says who is watching and offers Stop first.
+- **A Windows permission prompt is named for what it is** instead of a locked laptop, and the picture returns when it is answered.
+- **The phone's picture in the laptop's window is sharper**: shown pixel for pixel when it fits, scaled with a better filter when not, in the colours the phone says it sends.
+
 ### Added
 
 - **Remote access**, off by default: a phone paired in person reaches its Windows laptop from another network through a relay you run yourself. Set the relay's address in the laptop's menu under Connections. It is part of the Wi-Fi way of a saved laptop: a laptop picked over Bluetooth stays on Bluetooth.
@@ -25,6 +32,9 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ### Fixed
 
+- **A permission prompt on the laptop** reads "Answer the prompt on the laptop" on the phone's Displays page instead of "Laptop is locked".
+- **Touching the laptop's screen on the phone** moves the pointer instead of dragging: tap to click, tap twice to double-click, hold to right-click, hold then move (or tap, then touch and move) to drag.
+- **The phone's screen on the laptop** is sharper: up to 1920 px on the long side (an upright phone was sent at about half that), High profile, up to 10 Mbit/s that steps down when the link cannot keep up, and a still screen sharpens.
 - **The lost-link page on Android** names the laptop, not an internal id, counts no attempts while the phone has no network, and shows the connection really in use: a laptop saved as USB and reached over Wi-Fi now reconnects after an outage.
 - **The phone gets a laptop back by itself after a longer Wi-Fi outage.** Tries are no longer used up while there is no network, and a network coming back tries at once.
 - **A file that arrived is no longer reported as failed** on the laptop or the phone when the connection drops just as it finishes: the sender asks again once the connection is back, within a minute, and then says it was sent. This needs 6.0.0 on both ends, and does not yet cover a file of a folder sent from the phone.

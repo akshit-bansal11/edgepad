@@ -26,6 +26,10 @@ internal sealed class H264Decoder : IDisposable
     private int stride;
     private byte[] nv12 = [];
 
+    // What the stream says of its colours; null where it says nothing.
+    private uint? matrix;
+    private uint? range;
+
     /// <summary>The last picture's layout and times, for the log.</summary>
     public int Stride => stride;
 
@@ -235,6 +239,8 @@ internal sealed class H264Decoder : IDisposable
         }
     }
 
+    private static uint? Read(IMFMediaType type, Guid attribute) => type.GetUINT32(attribute, out var value) >= 0 ? value : null;
+
     private void SetOutput()
     {
         for (uint index = 0; transform!.GetOutputAvailableType(0, index, out var type) >= 0 && type is not null; index++)
@@ -253,6 +259,7 @@ internal sealed class H264Decoder : IDisposable
                 }
 
                 stride = (int)(size >> 32);
+                (matrix, range) = (Read(type, MediaFoundation.YuvMatrix), Read(type, MediaFoundation.NominalRange));
                 return;
             }
             finally
@@ -365,7 +372,7 @@ internal sealed class H264Decoder : IDisposable
 
         Rows = rows;
         var convert = Stopwatch.StartNew();
-        Nv12.ToBgra(nv12.AsSpan(0, (int)length), stride, rows, bgra, width, height);
+        Nv12.ToBgra(nv12.AsSpan(0, (int)length), stride, rows, bgra, width, height, ColourMatrix.Of(matrix, range, height));
         ConvertMs += convert.Elapsed.TotalMilliseconds;
     }
 }

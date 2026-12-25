@@ -79,7 +79,7 @@ internal static class Nv12
     /// <paramref name="stride"/> wide and <paramref name="rows"/> high, as tightly packed BGRA. The same matrices as
     /// <see cref="FromBgra"/>.
     /// </summary>
-    public static unsafe void ToBgra(ReadOnlySpan<byte> nv12, int stride, int rows, Span<byte> bgra, int width, int height)
+    public static unsafe void ToBgra(ReadOnlySpan<byte> nv12, int stride, int rows, Span<byte> bgra, int width, int height, ColourMatrix colour)
     {
         ArgumentOutOfRangeException.ThrowIfGreaterThan(width, stride);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(height, rows);
@@ -87,8 +87,15 @@ internal static class Nv12
         ArgumentOutOfRangeException.ThrowIfLessThan(nv12.Length, stride * rows * 3 / 2);
         ArgumentOutOfRangeException.ThrowIfLessThan(bgra.Length, width * height * 4);
 
-        // V to red, U and V to green, U to blue, times 65536; luma is 1.164.
-        var (redV, greenU, greenV, blueU) = height >= 720 ? (117489, 13975, 34925, 138438) : (104597, 25675, 53279, 132201);
+        // V to red, U and V to green, U to blue, times 65536; then what luma is scaled by and where its black is.
+        var (redV, greenU, greenV, blueU) = colour switch
+        {
+            { Bt709: true, FullRange: false } => (117489, 13975, 34925, 138438),
+            { Bt709: false, FullRange: false } => (104597, 25675, 53279, 132201),
+            { Bt709: true } => (103206, 12276, 30679, 121609),
+            _ => (91881, 22554, 46802, 116130),
+        };
+        var (luminance, black) = colour.FullRange ? (65536, 0) : (76309, 16);
 
         fixed (byte* source = nv12)
         fixed (byte* target = bgra)
@@ -100,7 +107,7 @@ internal static class Nv12
                 var pixel = target + (y * width * 4);
                 for (var x = 0; x < width; x++)
                 {
-                    var l = (76309 * (luma[x] - 16)) + 32768;
+                    var l = (luminance * (luma[x] - black)) + 32768;
                     var u = chroma[x & ~1] - 128;
                     var v = chroma[(x & ~1) + 1] - 128;
                     pixel[0] = Clamp((l + (blueU * u)) >> 16);

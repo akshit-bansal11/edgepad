@@ -181,6 +181,7 @@ public sealed partial class IdsFixtureTests
                 ["OFF"] = UnavailableReason.Off,
                 ["NO_TOOL"] = UnavailableReason.NoTool,
                 ["NO_PERMISSION"] = UnavailableReason.NoPermission,
+                ["ASKING"] = UnavailableReason.Asking,
             },
             Tokens("UNAVAILABLE_REASON"));
         Assert.Equal(

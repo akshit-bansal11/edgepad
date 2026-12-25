@@ -5,6 +5,7 @@
   <string name="display_screen">Écran de l’ordinateur</string>
   <string name="display_connecting">Connexion…</string>
   <string name="display_locked">L’ordinateur est verrouillé</string>
+    <string name="display_asking">Répondez à la demande sur l’ordinateur</string>
   <string name="display_no_encoder">Cet ordinateur ne peut pas encoder de vidéo</string>
   <string name="display_no_decoder">Ce téléphone ne peut pas lire cette vidéo</string>
   <string name="display_stopped">Arrêté depuis l’ordinateur</string>

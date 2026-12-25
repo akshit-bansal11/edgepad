@@ -5,6 +5,7 @@
   <string name="display_screen">Ekran laptopa</string>
   <string name="display_connecting">Łączenie…</string>
   <string name="display_locked">Laptop jest zablokowany</string>
+    <string name="display_asking">Odpowiedz na monit na laptopie</string>
   <string name="display_no_encoder">Ten laptop nie może kodować wideo</string>
   <string name="display_no_decoder">Ten telefon nie może odtworzyć tego wideo</string>
   <string name="display_stopped">Zatrzymano na laptopie</string>

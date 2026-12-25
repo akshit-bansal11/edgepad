@@ -7,6 +7,7 @@ import android.os.HandlerThread
 import android.os.Looper
 import android.os.SystemClock
 import android.view.Gravity
+import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.Surface
 import android.view.SurfaceHolder
@@ -21,6 +22,7 @@ import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.ThemeColours
 import me.akshitbansal.edgepad.Type
+import me.akshitbansal.edgepad.buzz
 import me.akshitbansal.edgepad.link.media.MediaSocket
 import me.akshitbansal.edgepad.protocol.Frame
 import me.akshitbansal.edgepad.protocol.MediaWire
@@ -51,7 +53,6 @@ internal fun pageIsBehind(
 
 private const val MATCH = ViewGroup.LayoutParams.MATCH_PARENT
 private const val WRAP = ViewGroup.LayoutParams.WRAP_CONTENT
-private const val LONG_PRESS_MS = 500L
 private const val DELAY_EVERY_MS = 500L
 private const val UNKNOWN_DELAY = 0xFFFF
 private const val U16 = 0xFFFF
@@ -97,18 +98,25 @@ class DisplayScreen(
     private var frameHeight = 0
     private var live = false
 
+    /** The note says the laptop is not to be seen for now; why may still arrive, on the other link. */
+    private var blocked = false
+
     /** This phone was shown on the laptop from this page: the view waits to be asked for again. */
     private var mirrored = false
     private var reasonTries = 0
     private val reasonCheck = Runnable { sayWhy() }
 
+    private val longPressMs = ViewConfiguration.getLongPressTimeout().toLong()
+
     private val touch =
         ScreenTouch(
             ViewConfiguration.get(ui.context).scaledTouchSlop.toFloat(),
-            LONG_PRESS_MS,
+            longPressMs,
+            ViewConfiguration.getDoubleTapTimeout().toLong(),
+            ViewConfiguration.get(ui.context).scaledDoubleTapSlop.toFloat(),
             TrackpadRecognizer.SCROLL_UNITS_PER_DP / ui.context.resources.displayMetrics.density,
             send,
-        )
+        ) { pane.buzz(HapticFeedbackConstants.CLOCK_TICK) }
     private val longPress = Runnable { touch.tick(SystemClock.uptimeMillis()) }
 
     private val picture = SurfaceView(ui.context)
@@ -284,6 +292,7 @@ class DisplayScreen(
         again: Boolean = false,
     ) {
         live = false
+        blocked = false
         pane.removeCallbacks(reasonCheck)
         pane.removeCallbacks(longPress)
         touch.cancel()
@@ -292,6 +301,20 @@ class DisplayScreen(
         retry.visibility = if (again) View.VISIBLE else View.GONE
         note.visibility = View.VISIBLE
         delay.visibility = View.GONE
+    }
+
+    /** A permission prompt on the laptop, or else its lock: the picture comes back by itself from either. */
+    private fun showBlocked() {
+        show(blockedLine())
+        blocked = true
+    }
+
+    private fun blockedLine(): Int =
+        if (reason() == UnavailableReason.ASKING) R.string.display_asking else R.string.display_locked
+
+    /** The laptop named its reasons again. */
+    fun reasonChanged() {
+        if (blocked) message.text = ui.string(blockedLine())
     }
 
     /** The laptop failed: its own reason for not sending its screen says more than "lost", once it has named one. */
@@ -365,7 +388,7 @@ class DisplayScreen(
         when (action) {
             MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN -> {
                 touch.down(event.getPointerId(at), event.getX(at), event.getY(at), SystemClock.uptimeMillis())
-                if (action == MotionEvent.ACTION_DOWN) pane.postDelayed(longPress, LONG_PRESS_MS)
+                if (action == MotionEvent.ACTION_DOWN) pane.postDelayed(longPress, longPressMs)
             }
 
             MotionEvent.ACTION_MOVE -> {
@@ -376,7 +399,7 @@ class DisplayScreen(
 
             MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP -> {
                 if (action == MotionEvent.ACTION_UP) pane.removeCallbacks(longPress)
-                touch.up(event.getPointerId(at), event.getX(at), event.getY(at))
+                touch.up(event.getPointerId(at), event.getX(at), event.getY(at), SystemClock.uptimeMillis())
             }
         }
     }
@@ -561,6 +584,8 @@ class DisplayScreen(
                         }
                     } else if (code == MediaWire.STATE_FAILED) {
                         tell { failed() }
+                    } else if (code == MediaWire.STATE_BLOCKED) {
+                        tell { showBlocked() }
                     } else if (line != null) {
                         tell { show(line, again = line == R.string.display_lost) }
                     }

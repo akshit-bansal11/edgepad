@@ -339,6 +339,7 @@ internal sealed partial class TrayContext
         relay = new RelayHost(identity, pairedLinks, host.Accept, () => host.IsRefusing, address => trust.Connections.Record(address, DateTimeOffset.UtcNow), Log.Write);
         pairedLinks.Changed = relay.Reconcile;
         relay.Away = ShowAway;
+        HiddenViews.Shared.Changed += OnHiddenViews;
         relay.Use(relaySetting.Load());
         remoteRow.Click += (_, _) => ChangeRemote();
         pairPhoneRow.Click += (_, _) => PairPhoneWindow.Open(network);

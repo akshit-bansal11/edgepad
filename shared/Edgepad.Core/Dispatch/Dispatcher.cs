@@ -264,7 +264,8 @@ internal sealed class Dispatcher(IPlatform platform, IMacroRunner macros)
         bool handled;
         try
         {
-            handled = Carry(frame);
+            // Releases pass, so nothing stays held down.
+            handled = !(Presses(frame) && platform.InputHeld) && Carry(frame);
         }
         catch (Exception e) when (e is not (IOException or ObjectDisposedException or COMException or OperationCanceledException))
         {
@@ -283,6 +284,10 @@ internal sealed class Dispatcher(IPlatform platform, IMacroRunner macros)
             Dropped++;
         }
     }
+
+    private static bool Presses(Frame frame) =>
+        frame is Move or Scroll or Zoom or Pen or PointAt or PointerButton { Down: true } or Key { Down: true }
+        || frame is Text { Kind: (byte)TextKind.Type };
 
     private bool Carry(Frame frame) => frame switch
     {

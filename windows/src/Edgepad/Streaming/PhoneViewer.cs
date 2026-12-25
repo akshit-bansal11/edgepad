@@ -12,8 +12,8 @@ namespace Edgepad.Streaming;
 /// </summary>
 internal sealed class PhoneViewer : ISinkPicture
 {
-    private const int MaxWidth = 1920;
-    private const int MaxHeight = 1080;
+    private const int MaxWidth = 2560;
+    private const int MaxHeight = 1440;
     private const int WindowWaitMs = 5000;
     private const int LoggedPictures = 100;
     private static readonly TimeSpan Silence = TimeSpan.FromSeconds(5);

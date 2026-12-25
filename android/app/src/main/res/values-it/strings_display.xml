@@ -5,6 +5,7 @@
   <string name="display_screen">Schermo del portatile</string>
   <string name="display_connecting">Connessione…</string>
   <string name="display_locked">Il portatile è bloccato</string>
+    <string name="display_asking">Rispondi alla richiesta sul portatile</string>
   <string name="display_no_encoder">Questo portatile non può codificare video</string>
   <string name="display_no_decoder">Questo telefono non può riprodurre questo video</string>
   <string name="display_stopped">Interrotto dal portatile</string>
