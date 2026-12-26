@@ -29,7 +29,7 @@
 
   <ItemGroup>
     <!-- Encodes the pairing QR code the Windows and Linux "Pair a phone" windows draw (QrMatrix). MIT. -->
-    <PackageReference Include="QRCoder" Version="1.9.0" />
+    <PackageReference Include="QRCoder" Version="1.10.0" />
   </ItemGroup>
 
   <ItemGroup>
