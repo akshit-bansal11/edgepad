@@ -111,6 +111,12 @@
   <data name="Window_Lost" xml:space="preserve">
     <value>Bağlantı kesildi</value>
   </data>
+  <data name="Window_AllowControl" xml:space="preserve">
+    <value>Burada tıklamak ve yazmak için telefonda Edgepad ayarlarından “Dizüstünden kontrol” seçeneğini açın.</value>
+  </data>
+  <data name="Window_PasteTooLong" xml:space="preserve">
+    <value>Yapıştırılacak metin çok uzun: en fazla 16 KB.</value>
+  </data>
   <data name="Window_NoDecoder" xml:space="preserve">
     <value>Bu dizüstü bilgisayar telefonun görüntüsünü gösteremiyor</value>
   </data>

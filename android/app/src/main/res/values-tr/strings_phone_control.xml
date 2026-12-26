@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="phone_control">Dizüstünden kontrol</string>
+  <string name="phone_control_about">Eşleştirilen dizüstü bilgisayarın, ekranı gösterirken bu telefonda dokunmasına, kaydırmasına ve yazmasına izin verir. Yalnızca o zaman çalışır ve hiçbir şey kaydedilmez.</string>
+  <string name="phone_control_sheet">Dizüstü bilgisayarınız, ekranı gösterirken bu telefonda dokunabilir, kaydırabilir ve yazabilir. Android bunu Erişilebilirlik bölümünden açmanızı ister.</string>
+  <string name="phone_control_restricted">Android “Kısıtlanmış ayar” derse: Edgepad uygulama bilgisinde menüyü açıp Kısıtlanmış ayarlara izin ver’e dokunun.</string>
+  <string name="phone_control_open">Erişilebilirlik ayarlarını aç</string>
+  <string name="phone_control_reach">Ekran gösterilirken dizüstünü kullanan kişi bu telefonda sizin yapabildiğiniz her şeyi yapabilir.</string>
+  <string name="phone_control_next">Bir sonraki paylaşımda başlar.</string>
+</resources>

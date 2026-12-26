@@ -70,6 +70,8 @@ import me.akshitbansal.edgepad.screens.fillCutout
 import me.akshitbansal.edgepad.screens.hideBars
 import me.akshitbansal.edgepad.surface.ControlSurface
 import me.akshitbansal.edgepad.surface.Perimeter
+import me.akshitbansal.edgepad.video.Consent
+import me.akshitbansal.edgepad.video.Consents
 import me.akshitbansal.edgepad.video.ShareService
 import java.net.InetSocketAddress
 import java.net.Socket
@@ -243,7 +245,10 @@ internal fun MainActivity.goTo(asked: Screen) {
             }
 
             Screen.PAIRING -> {
-                picker.view.also { refreshPicker() }
+                picker.view.also {
+                    refreshPicker()
+                    Consents.guard(it, Consent.DEVICES)
+                }
             }
 
             Screen.HID -> {
@@ -259,26 +264,28 @@ internal fun MainActivity.goTo(asked: Screen) {
                 page.start()
                 // Asked on the way in, and only here: never at app start. Once refused, only the page's Allow asks.
                 if (!HidPairing.granted(this) && !hidRefused) askHid()
-                page.view
+                page.view.also { Consents.guard(it, Consent.BLUETOOTH_PAIRING) }
             }
 
             Screen.SHARING -> {
-                SharingScreen.build(
-                    ui,
-                    settings,
-                    onChanged = {
-                        shareClipboard()
-                        syncService()
-                    },
-                    onContinue = {
-                        // Written even if untouched, and first: see [SharingMigration].
-                        settings.stayConnected = settings.stayConnected
-                        settings.sharingAsked = true
-                        goTo(if (connected) Screen.SURFACE else Screen.PAIRING)
-                        // Held back until the question was answered; see askNotifications.
-                        if (serviceUp) askNotifications()
-                    },
-                )
+                val page =
+                    SharingScreen.build(
+                        ui,
+                        settings,
+                        onChanged = {
+                            shareClipboard()
+                            syncService()
+                        },
+                        onContinue = {
+                            // Written even if untouched, and first: see [SharingMigration].
+                            settings.stayConnected = settings.stayConnected
+                            settings.sharingAsked = true
+                            goTo(if (connected) Screen.SURFACE else Screen.PAIRING)
+                            // Held back until the question was answered; see askNotifications.
+                            if (serviceUp) askNotifications()
+                        },
+                    )
+                page.also { Consents.guard(it, Consent.SHARING_QUESTIONS) }
             }
 
             Screen.SETTINGS -> {
@@ -564,7 +571,7 @@ internal fun MainActivity.goTo(asked: Screen) {
                         }
                     },
                     onCancel = { navigateBack() },
-                ).view
+                ).view.also { Consents.guard(it, Consent.PIN) }
             }
 
             Screen.PAIR_CODE -> {
@@ -584,7 +591,7 @@ internal fun MainActivity.goTo(asked: Screen) {
                             connect(target, laptop.kind, tapped = true)
                         }
                     },
-                ).view
+                ).view.also { Consents.guard(it, Consent.PAIR_CODE) }
             }
 
             Screen.SURFACE -> {

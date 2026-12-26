@@ -111,6 +111,12 @@
   <data name="Window_Lost" xml:space="preserve">
     <value>连接已断开</value>
   </data>
+  <data name="Window_AllowControl" xml:space="preserve">
+    <value>要在这里点击和输入，请在手机上 Edgepad 的设置中打开“从电脑控制”。</value>
+  </data>
+  <data name="Window_PasteTooLong" xml:space="preserve">
+    <value>粘贴内容过多：最多 16 KB。</value>
+  </data>
   <data name="Window_NoDecoder" xml:space="preserve">
     <value>此电脑无法显示手机画面</value>
   </data>

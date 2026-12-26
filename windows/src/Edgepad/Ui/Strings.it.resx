@@ -111,6 +111,12 @@
   <data name="Window_Lost" xml:space="preserve">
     <value>Connessione persa</value>
   </data>
+  <data name="Window_AllowControl" xml:space="preserve">
+    <value>Per fare clic e scrivere qui, attiva «Controllo dal computer» nelle Impostazioni di Edgepad sul telefono.</value>
+  </data>
+  <data name="Window_PasteTooLong" xml:space="preserve">
+    <value>Troppo da incollare: al massimo 16 KB.</value>
+  </data>
   <data name="Window_NoDecoder" xml:space="preserve">
     <value>Questo computer non può mostrare l’immagine del telefono</value>
   </data>

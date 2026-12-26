@@ -453,7 +453,14 @@ After HELLO_ACK the socket carries records, not frames: type u8, length u32 litt
 | 5 | KEYFRAME | none | sink |
 | 6 | STATE | code u8: 1 live, 2 blocked, 3 no encoder, 4 stopped by the owner, 5 busy, 6 failed, 7 no camera, 8 denied (7 and 8 from stream 4 only) | source, or the sink: 4 (its window was closed) or 5 (another stream took the window), also before REQUEST. Both of a sink's are final: it closes and the source does not try again by itself |
 | 7 | ALIVE | none | source, every second |
+| 8 | POINTER | state u8 (0 up, 1 down, 2 move, 3 cancel), x u16, y u16, 0 to 65535 across the picture | sink, stream 2 only |
+| 9 | SCROLL | x u16, y u16, dx i16, dy i16; 120 is one wheel notch; positive dy is the wheel turned away from the user (the content moves down), positive dx is to the right | sink, stream 2 only |
+| 10 | TEXT | 1 to 1,024 bytes of UTF-8 with no control character but line feed and tab | sink, stream 2 only |
+| 11 | KEY | key u8, mods u8 (bit 0 shift, bit 1 ctrl, the rest 0). Keys: 1 Back, 2 Home, 3 Recents, 4 Enter, 5 Backspace, 6 Delete, 7 Left, 8 Right, 9 Up, 10 Down, 11 Tab, 12 LineStart, 13 LineEnd, 14 SelectAll, 15 Copy, 16 Cut | sink, stream 2 only |
+| 12 | CONTROL | u8: 0 the phone does not allow control, 1 it does | source, stream 2 only: after the first CONFIG and on every change |
 | 13 | RATE | maxFps u8 (24 to 120), fixed u8 (0 flexible, 1 fixed) | a screen's sink (streams 1 and 2), right after REQUEST and on every change |
+
+Records 8 to 12 control the phone from the window that shows its screen. They exist only inside a live screen share the person allowed on the phone, with the paired laptop, never a guest link, and end with the share, the phone's lock and its own switch. The laptop sends nothing before CONTROL 1 and stops at CONTROL 0. A record of these on another stream or with a value out of range closes the socket. Neither end logs, stores or sends on what is typed, clicked or read.
 
 A payload is at most 2,097,152 bytes and a fixed record has exactly its length. An unknown type, a record from the wrong end or a longer one closes the socket. The source of a camera has at most 3 frames unacknowledged, the source of a screen 3 to 12: [Frame rate](#frame-rate). The sink closes after 5 s with no record, and removes the picture at once on STATE 2. `protocol/media-vectors.txt` holds the golden records.
 

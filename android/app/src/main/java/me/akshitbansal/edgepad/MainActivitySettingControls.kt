@@ -4,16 +4,22 @@ import android.app.Activity
 import android.app.AlertDialog
 import android.app.LocaleManager
 import android.app.UiModeManager
+import android.content.ActivityNotFoundException
+import android.content.ComponentName
+import android.content.Intent
 import android.content.res.Configuration
 import android.content.res.Resources
 import android.net.Uri
 import android.os.Build
+import android.os.Bundle
 import android.os.LocaleList
+import android.util.Log
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewTreeObserver
 import android.widget.LinearLayout
+import android.widget.Switch
 import android.widget.TextView
 import me.akshitbansal.edgepad.MainActivity.Companion.DISCORD_URL
 import me.akshitbansal.edgepad.MainActivity.Companion.GITHUB_URL
@@ -41,6 +47,7 @@ import me.akshitbansal.edgepad.screens.ThemeReveal
 import me.akshitbansal.edgepad.screens.Tiles
 import me.akshitbansal.edgepad.screens.TipCard
 import me.akshitbansal.edgepad.screens.choices
+import me.akshitbansal.edgepad.screens.givesMore
 import me.akshitbansal.edgepad.screens.openOver
 import me.akshitbansal.edgepad.screens.segmented
 import me.akshitbansal.edgepad.screens.slider
@@ -51,10 +58,16 @@ import me.akshitbansal.edgepad.surface.Profiles
 import me.akshitbansal.edgepad.surface.Shapes
 import me.akshitbansal.edgepad.surface.Strokes
 import me.akshitbansal.edgepad.video.CameraConsent
+import me.akshitbansal.edgepad.video.Consent
+import me.akshitbansal.edgepad.video.Consents
+import me.akshitbansal.edgepad.video.LaptopControlService
 import me.akshitbansal.edgepad.video.MIN_RATE
 import me.akshitbansal.edgepad.video.RemoteStreams
+import me.akshitbansal.edgepad.video.ShareService
+import me.akshitbansal.edgepad.video.controlSwitchShown
 import me.akshitbansal.edgepad.video.screenMaxRate
 import kotlin.math.roundToInt
+import android.provider.Settings as SystemSettings
 
 // The one definition of every setting's control, used by its page and by the search alike.
 
@@ -84,6 +97,8 @@ internal fun MainActivity.settingView(
     hooks: SettingHooks,
 ): View? {
     val control = settingControl(def, hooks) ?: return null
+    // The one place a setting's control is built, for its page and the search alike.
+    if (givesMore(def.key)) Consents.guard(control, Consent.SETTING)
     val reason = (if (def.needsLaptop) missing(def.key) else null) ?: return control
     ui.enable(control, false)
     return LinearLayout(this).apply {
@@ -191,6 +206,10 @@ private fun MainActivity.settingControl(
 
         SettingKey.FRAME_RATE -> {
             frameRate(label)
+        }
+
+        SettingKey.PHONE_CONTROL -> {
+            phoneControl(label)
         }
 
         SettingKey.HOLD -> {
@@ -716,6 +735,86 @@ private fun MainActivity.frameRate(label: String): View {
             slider.visibility = if (it) View.GONE else View.VISIBLE
         }
     return column(toggle, slider)
+}
+
+/**
+ * On only while Android's own Accessibility switch is on too, looked at again when the window has the focus back.
+ * Turning it on without Android's switch opens a sheet that leads there.
+ */
+private fun MainActivity.phoneControl(label: String): View {
+    var syncing = false
+    var toggle: Switch? = null
+
+    fun show() {
+        syncing = true
+        toggle?.isChecked = controlSwitchShown(settings.phoneControl, LaptopControlService.enabled(this))
+        syncing = false
+    }
+    val made =
+        ui.toggle(label, false, Tiles.POINTER) { on ->
+            if (!syncing) {
+                settings.phoneControl = on
+                ShareService.controlSwitched()
+                if (on && !LaptopControlService.enabled(this)) {
+                    askControl()
+                    show()
+                }
+            }
+        }
+    toggle = made
+    val focus =
+        ViewTreeObserver.OnWindowFocusChangeListener {
+            if (it) {
+                show()
+                ShareService.controlSwitched()
+            }
+        }
+    made.addOnAttachStateChangeListener(
+        object : View.OnAttachStateChangeListener {
+            override fun onViewAttachedToWindow(v: View) = v.viewTreeObserver.addOnWindowFocusChangeListener(focus)
+
+            override fun onViewDetachedFromWindow(v: View) = v.viewTreeObserver.removeOnWindowFocusChangeListener(focus)
+        },
+    )
+    // Only what Android was asked for at the time is controllable, so a share already running may have to end first.
+    val next = ui.secondary(ui.string(R.string.phone_control_next))
+    next.visibility = if (ShareService.controlWaits) View.VISIBLE else View.GONE
+    show()
+    return column(made, next)
+}
+
+/** What it allows and where Android asks for it. Leaving without going there leaves the switch off. */
+private fun MainActivity.askControl() {
+    var text = ui.string(R.string.phone_control_sheet) + "\n\n" + ui.string(R.string.phone_control_reach)
+    // Android 13 and later may refuse the switch to an app installed from a file.
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        text += "\n\n" + ui.string(R.string.phone_control_restricted)
+    }
+    AlertDialog
+        .Builder(this)
+        .setTitle(R.string.phone_control)
+        .setMessage(text)
+        .setPositiveButton(R.string.phone_control_open) { _, _ -> openControlSettings() }
+        .setNegativeButton(android.R.string.cancel) { _, _ -> settings.phoneControl = false }
+        .setOnCancelListener { settings.phoneControl = false }
+        .show()
+        .also { Consents.guard(it, Consent.CONTROL_SHEET) }
+}
+
+// The two extras make Android's settings scroll to Edgepad and mark it, where they are understood.
+private fun MainActivity.openControlSettings() {
+    val key = ":settings:fragment_args_key"
+    val service = ComponentName(this, LaptopControlService::class.java).flattenToString()
+    val intent =
+        Intent(SystemSettings.ACTION_ACCESSIBILITY_SETTINGS)
+            .putExtra(key, service)
+            .putExtra(":settings:show_fragment_args", Bundle().apply { putString(key, service) })
+    try {
+        startActivity(intent)
+    } catch (e: ActivityNotFoundException) {
+        Log.w("Edgepad", "No Accessibility settings on this phone", e)
+        openAppSettings()
+    }
 }
 
 /** Steps 1 to 5, with the glow beside the slider at the size it is on. */

@@ -17,6 +17,8 @@ import me.akshitbansal.edgepad.link.PermAsk
 import me.akshitbansal.edgepad.link.PermQueue
 import me.akshitbansal.edgepad.link.allowEnabled
 import me.akshitbansal.edgepad.protocol.AgentToken
+import me.akshitbansal.edgepad.video.Consent
+import me.akshitbansal.edgepad.video.Consents
 
 private const val MAX_WIDTH_DP = 420f
 private const val SHORT_OWNER_DP = 360f
@@ -180,6 +182,7 @@ class PermissionSheet(
                 .setCancelable(false)
                 .openOver(owner)
         dialog = opened
+        Consents.guard(opened, Consent.AGENT_PERMISSION)
         shownId = ask.id
         opened.window?.apply {
             setTitle(title)

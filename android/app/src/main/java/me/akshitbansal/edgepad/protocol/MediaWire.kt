@@ -4,6 +4,7 @@ import java.io.DataInputStream
 import java.io.StreamCorruptedException
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
+import java.nio.charset.CharacterCodingException
 
 /**
  * The records of a media socket, after HELLO_ACK: type u8, length u32 little-endian, payload. The source makes video
@@ -34,6 +35,31 @@ object MediaWire {
     /** Source, every second. */
     const val ALIVE = 7
 
+    // Records 8 to 12 are the phone's screen stream alone: the sink's input, and the source's word on taking it.
+
+    /** Sink: state u8 (0 up, 1 down, 2 move, 3 cancel), x u16, y u16, across the picture. */
+    const val POINTER = 8
+
+    /** Sink: x u16, y u16, dx i16, dy i16; 120 is one wheel notch. */
+    const val SCROLL = 9
+
+    /** Sink: 1 to [MAX_TEXT] bytes of UTF-8, no control characters but line feed and tab. */
+    const val TEXT = 10
+
+    /** Sink: key u8, mods u8 (bit 0 shift, bit 1 ctrl). */
+    const val KEY = 11
+
+    /** Source: u8, 1 when the phone takes input from the laptop. */
+    const val CONTROL = 12
+
+    /** Sink, screens only, after REQUEST and on every change: maxFps u8 (24..120), fixed u8 (0 flexible, 1 fixed). */
+    const val RATE = 13
+
+    const val MAX_TEXT = 1024
+    private const val MAX_POINTER_STATE = 3
+    private const val MAX_KEY = 16
+    private const val MAX_MODS = 3
+
     const val STATE_LIVE = 1
     const val STATE_BLOCKED = 2
     const val STATE_NO_ENCODER = 3
@@ -46,9 +72,6 @@ object MediaWire {
 
     /** The laptop's camera only: its system's privacy settings refuse it. */
     const val STATE_DENIED = 8
-
-    /** Sink, screens only, after REQUEST and on every change: maxFps u8 (24..120), fixed u8 (0 flexible, 1 fixed). */
-    const val RATE = 13
 
     private val RATES = 24..120
     private const val HEADER_LENGTH = 5
@@ -88,9 +111,9 @@ object MediaWire {
         val length = Integer.reverseBytes(input.readInt())
         val fromThere =
             when (type) {
-                REQUEST, ACK, KEYFRAME, RATE -> fromSink
+                REQUEST, ACK, KEYFRAME, RATE, POINTER, SCROLL, TEXT, KEY -> fromSink
 
-                CONFIG, FRAME, ALIVE -> !fromSink
+                CONFIG, FRAME, ALIVE, CONTROL -> !fromSink
 
                 // Either end: a sink says why it is ending the stream.
                 STATE -> true
@@ -102,8 +125,12 @@ object MediaWire {
                 REQUEST, ACK -> 4..4
                 CONFIG -> 5..5
                 FRAME -> MIN_FRAME_LENGTH..MAX_LENGTH
-                STATE -> 1..1
+                STATE, CONTROL -> 1..1
                 RATE -> 2..2
+                POINTER -> 5..5
+                SCROLL -> 8..8
+                TEXT -> 1..MAX_TEXT
+                KEY -> 2..2
                 else -> 0..0
             }
         if (!fromThere || length !in lengths) {
@@ -111,9 +138,28 @@ object MediaWire {
         }
         val payload = ByteArray(length)
         input.readFully(payload)
-        if (type == RATE && (payload[0].toInt() and 0xFF !in RATES || payload[1].toInt() !in 0..1)) {
-            throw StreamCorruptedException("Bad rate")
-        }
+        if (!inRange(type, payload)) throw StreamCorruptedException("Media record $type has a value out of range")
         return Record(type, payload)
     }
+
+    private fun inRange(
+        type: Int,
+        payload: ByteArray,
+    ): Boolean =
+        when (type) {
+            POINTER -> payload[0].toInt() in 0..MAX_POINTER_STATE
+            KEY -> payload[0].toInt() in 1..MAX_KEY && payload[1].toInt() in 0..MAX_MODS
+            CONTROL -> payload[0].toInt() in 0..1
+            TEXT -> isText(payload)
+            else -> true
+        }
+
+    private fun isText(payload: ByteArray): Boolean =
+        try {
+            // A new decoder reports bad bytes instead of replacing them.
+            val decoder = Charsets.UTF_8.newDecoder()
+            decoder.decode(ByteBuffer.wrap(payload)).all { it == '\n' || it == '\t' || !it.isISOControl() }
+        } catch (e: CharacterCodingException) {
+            false
+        }
 }

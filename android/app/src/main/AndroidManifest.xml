@@ -123,6 +123,21 @@
       </intent-filter>
     </service>
 
+    <!-- Control from the laptop (video/LaptopControlService.kt): taps and keys while the screen is shown. Off until
+         the person turns on both Edgepad's switch and Android's own under Accessibility; the system alone may bind it. -->
+    <service
+      android:name=".video.LaptopControlService"
+      android:exported="true"
+      android:label="@string/app_name"
+      android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+      <intent-filter>
+        <action android:name="android.accessibilityservice.AccessibilityService" />
+      </intent-filter>
+      <meta-data
+        android:name="android.accessibilityservice"
+        android:resource="@xml/laptop_control" />
+    </service>
+
     <!-- The Quick Settings tile (link/EdgepadTile.kt): play or pause on the laptop, or open the app. -->
     <service
       android:name=".link.EdgepadTile"

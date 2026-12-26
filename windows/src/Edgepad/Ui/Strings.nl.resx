@@ -112,6 +112,12 @@
   <data name="Window_Lost" xml:space="preserve">
     <value>Verbinding verbroken</value>
   </data>
+  <data name="Window_AllowControl" xml:space="preserve">
+    <value>Zet “Bediening vanaf de laptop” aan in de instellingen van Edgepad op de telefoon om hier te klikken en te typen.</value>
+  </data>
+  <data name="Window_PasteTooLong" xml:space="preserve">
+    <value>Te veel om te plakken: maximaal 16 KB.</value>
+  </data>
   <data name="Window_NoDecoder" xml:space="preserve">
     <value>Deze laptop kan het beeld van de telefoon niet tonen</value>
   </data>

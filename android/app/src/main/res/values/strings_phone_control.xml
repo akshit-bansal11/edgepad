@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="phone_control">Control from the laptop</string>
+  <string name="phone_control_about">Lets your paired laptop tap, scroll and type on this phone while it shows the screen. It works only then, and nothing is saved.</string>
+  <string name="phone_control_sheet">Your laptop can tap, scroll and type on this phone while it shows the screen. Android asks you to turn this on under Accessibility.</string>
+  <string name="phone_control_restricted">If Android says “Restricted setting”: in App info for Edgepad, open the menu and tap Allow restricted settings.</string>
+  <string name="phone_control_open">Open Accessibility settings</string>
+  <string name="phone_control_reach">Whoever uses the laptop can do on this phone what you can, while its screen is shown.</string>
+  <string name="phone_control_next">Starts with the next share.</string>
+</resources>

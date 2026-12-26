@@ -199,6 +199,9 @@ class Settings(
     var frameRate: Int by
         pref({ prefs.getInt("frameRate", DEFAULT_RATE).coerceIn(MIN_RATE, MAX_RATE) }) { putInt("frameRate", it) }
 
+    /** Taps and keys from the laptop while it shows this screen. Takes Android's Accessibility switch too. */
+    var phoneControl by flag("phoneControl", false)
+
     /** A tick on taps, buttons and dial steps at the Media volume (the Accessibility page); [Sounds.on] mirrors it. */
     var sounds by flag("sounds", false)
 

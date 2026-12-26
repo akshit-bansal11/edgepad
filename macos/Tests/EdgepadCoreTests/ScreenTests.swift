@@ -42,6 +42,12 @@ final class MediaWireTests: XCTestCase {
             }
             // A leading SINK: a record the sink sends that a source also may.
             let bySink = fields[0] == "SINK"
+            // Control of the phone's screen: a Mac has no window for it, so it refuses these as any record not its own.
+            if ["POINTER", "SCROLL", "TEXT", "KEY", "CONTROL"].contains(fields[bySink ? 1 : 0]) {
+                XCTAssertThrowsError(try MediaWire.next(&bytes, fromSink: bySink), line)
+                continue
+            }
+
             var expected = try record(bySink ? Array(fields.dropFirst()) : fields)
             if bySink {
                 expected.fromSink = true

@@ -15,6 +15,11 @@ internal interface ISinkPicture
 
     /// <summary>The source's state. Anything but live takes the picture away at once.</summary>
     void State(MediaCode code);
+
+    /// <summary>Whether the phone allows control. Only the phone's screen says.</summary>
+    void Control(bool allowed)
+    {
+    }
 }
 
 /// <summary>
@@ -35,7 +40,8 @@ internal static class MediaSink
 
     private const int FrameHeader = 7;
 
-    public static void Run(FrameStream frames, ISinkPicture picture, int maxWidth, int maxHeight, TimeSpan patience, Action close)
+    public static void Run(
+        FrameStream frames, ISinkPicture picture, int maxWidth, int maxHeight, TimeSpan patience, Action close, bool phoneScreen = false)
     {
         var request = new byte[4];
         BinaryPrimitives.WriteUInt16LittleEndian(request, (ushort)maxWidth);
@@ -49,7 +55,7 @@ internal static class MediaSink
         var (second, records, restarts) = (Environment.TickCount64, 0, 0);
         while (true)
         {
-            var (type, payload) = MediaWire.Read(frames.Input, fromSink: false);
+            var (type, payload) = MediaWire.Read(frames.Input, fromSink: false, phoneScreen);
             silence.Change(patience, Timeout.InfiniteTimeSpan);
             if (Environment.TickCount64 - second >= 1000)
             {
@@ -113,6 +119,10 @@ internal static class MediaSink
 
                     needKey |= code != MediaCode.Live;
                     picture.State(code);
+                    break;
+
+                case MediaType.Control:
+                    picture.Control(payload[0] == 1);
                     break;
             }
         }
