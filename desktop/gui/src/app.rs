@@ -10,7 +10,8 @@ use edgepad_core::{
     action, mark_icon, menu, text, tooltip, Action, Command, Dots, Engine, Event, Item, PipeEngine,
     SampleEngine, Scenario, Theme, VideoUnit,
 };
-use edgepad_gui::pages::{self, Act, Model, View, PAGES};
+use edgepad_gui::pages::macros::After;
+use edgepad_gui::pages::{self, Act, Dialog, Model, View, PAGES};
 use edgepad_gui::{gpu, text as fonts, video};
 use egui::{TextureOptions, ViewportId};
 use egui_winit::accesskit_winit;
@@ -239,6 +240,17 @@ impl App {
             wake: None,
         });
         self.dress();
+    }
+
+    /// True: something typed is not saved, and the question about it is up instead of `then`.
+    fn held(&mut self, event_loop: &ActiveEventLoop, then: After) -> bool {
+        if self.shown.is_none() || !self.view.macros.hold(&self.model.state.macros, then) {
+            return false;
+        }
+        self.open(event_loop, Some("macros"));
+        self.view.dialog = Some(Dialog::Unsaved);
+        self.redraw();
+        true
     }
 
     /// Drops the window with its surface, its textures and egui.
@@ -475,6 +487,7 @@ impl App {
                 self.open(event_loop, Some(page));
                 self.run_command(command);
             }
+            Some(Action::Quit) if self.held(event_loop, After::Quit) => {}
             // The engine asks its own questions first, and then ends the app.
             Some(Action::Quit) if self.piped.is_some() => self.run_command(Command::Quit),
             Some(Action::Quit) => event_loop.exit(),
@@ -540,7 +553,7 @@ impl ApplicationHandler<Wake> for App {
         }
     }
 
-    fn window_event(&mut self, _: &ActiveEventLoop, id: WindowId, event: WindowEvent) {
+    fn window_event(&mut self, event_loop: &ActiveEventLoop, id: WindowId, event: WindowEvent) {
         let Some(shown) = &mut self.shown else {
             return;
         };
@@ -568,7 +581,11 @@ impl ApplicationHandler<Wake> for App {
                 let path = path.to_string_lossy().into_owned();
                 self.view.files.drops.dropped(path);
             }
-            WindowEvent::CloseRequested => self.close(),
+            WindowEvent::CloseRequested => {
+                if !self.held(event_loop, After::Window) {
+                    self.close();
+                }
+            }
             WindowEvent::RedrawRequested => self.paint(),
             WindowEvent::Resized(size) => {
                 if let (Some(width), Some(height)) = (
