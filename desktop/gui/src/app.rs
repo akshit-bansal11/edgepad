@@ -552,7 +552,22 @@ impl ApplicationHandler<Wake> for App {
         if response.repaint {
             self.trace.one("repaint-for", &event);
         }
+        let takes_files = matches!(self.model.page, "home" | "files");
         match event {
+            WindowEvent::HoveredFile(_) if takes_files => {
+                if let Some(command) = self.view.files.drops.hover() {
+                    self.run_command(command);
+                }
+            }
+            WindowEvent::HoveredFileCancelled => {
+                if let Some(command) = self.view.files.drops.cancel() {
+                    self.run_command(command);
+                }
+            }
+            WindowEvent::DroppedFile(path) if takes_files => {
+                let path = path.to_string_lossy().into_owned();
+                self.view.files.drops.dropped(path);
+            }
             WindowEvent::CloseRequested => self.close(),
             WindowEvent::RedrawRequested => self.paint(),
             WindowEvent::Resized(size) => {
@@ -576,6 +591,10 @@ impl ApplicationHandler<Wake> for App {
     }
 
     fn about_to_wait(&mut self, event_loop: &ActiveEventLoop) {
+        // Every file of one drop has arrived by now.
+        for command in self.view.files.drops.take() {
+            self.run_command(command);
+        }
         let wake = self.shown.as_ref().and_then(|s| s.wake);
         match wake {
             Some(at) if at <= Instant::now() => {

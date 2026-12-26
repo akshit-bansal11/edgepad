@@ -49,12 +49,19 @@ impl Page<'_> {
     /// Buttons at the end of the line, going on to further lines where one is too narrow. Gives the
     /// place in `buttons` of the one that was pressed.
     pub fn end(&self, ui: &mut Ui, buttons: &[Btn]) -> Option<usize> {
-        self.end_responses(ui, buttons)
+        self.row(ui, buttons, Align::Max)
+    }
+
+    /// As `end`, with each line at the start, in the middle or at the end.
+    pub fn row(&self, ui: &mut Ui, buttons: &[Btn], at: Align) -> Option<usize> {
+        self.responses(ui, buttons, at)
             .iter()
             .position(Response::clicked)
     }
 
-    fn end_responses(&self, ui: &mut Ui, buttons: &[Btn]) -> Vec<Response> {
+    fn responses(&self, ui: &mut Ui, buttons: &[Btn], at: Align) -> Vec<Response> {
+        // ui/app.css: 8 between a dialog's buttons at its end, 12 in a row.
+        let gap = if at == Align::Max { 8.0 } else { 12.0 };
         let wide = ui.available_width();
         let widths: Vec<f32> = buttons
             .iter()
@@ -65,18 +72,22 @@ impl Page<'_> {
         while first < buttons.len() {
             let mut used = widths[first];
             let mut last = first + 1;
-            while last < buttons.len() && used + 8.0 + widths[last] <= wide {
-                used += 8.0 + widths[last];
+            while last < buttons.len() && used + gap + widths[last] <= wide {
+                used += gap + widths[last];
                 last += 1;
             }
             if first > 0 {
                 ui.add_space(8.0);
             }
             let (row, _) = ui.allocate_exact_size(vec2(wide, 40.0), Sense::hover());
-            let mut x = row.right() - used;
+            let mut x = match at {
+                Align::Min => row.left(),
+                Align::Center => row.center().x - used / 2.0,
+                Align::Max => row.right() - used,
+            };
             for (b, width) in buttons[first..last].iter().zip(&widths[first..last]) {
                 let rect = Rect::from_min_size(pos2(x, row.top()), vec2(*width, 40.0));
-                x += width + 8.0;
+                x += width + gap;
                 let rect = self.flip(rect, row);
                 let look = (b.label.as_str(), b.glyph, b.kind);
                 responses.push(self.button_response(ui, rect, look, b.enabled, false));
@@ -412,7 +423,7 @@ impl Page<'_> {
                     .max_height((screen.height() - 220.0).max(120.0))
                     .show(ui, |ui| body(self, ui));
                 ui.add_space(16.0);
-                let responses = self.end_responses(ui, buttons);
+                let responses = self.responses(ui, buttons, Align::Max);
                 if fresh {
                     if let Some(first) = responses.first() {
                         first.request_focus();
