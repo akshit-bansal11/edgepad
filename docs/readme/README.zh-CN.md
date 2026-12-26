@@ -132,7 +132,7 @@ Edgepad 适合电脑不在手边、而在房间另一头的场景：连在电视
 | 设备 | 系统要求 | 下载文件 | 说明 |
 | --- | --- | --- | --- |
 | 手机 | Android 10 或更高版本 | `Edgepad-<version>.apk` | 需允许从此来源安装应用。后续版本可直接覆盖安装，应用自身也能下载更新。 |
-| Windows 电脑 | Windows 10 2004 或更高版本（64 位） | `Edgepad-<version>.exe` | 单个独立可执行文件。未进行代码签名，因此 SmartScreen 会提示：先点**更多信息**，再点**仍要运行**。 |
+| Windows 电脑 | Windows 10 2004 或更高版本（64 位） | `Edgepad-<version>-setup.exe` | 安装程序，无需管理员权限。`Edgepad-<version>.exe` 是同一应用的单文件便携版。未进行代码签名，因此 SmartScreen 会提示：先点**更多信息**，再点**仍要运行**。|
 | Mac 电脑 | macOS 13 或更高版本 | `Edgepad-<version>-mac.zip` | 支持 Apple Silicon 和 Intel。仅做临时签名，未公证：请在“系统设置”中点击**仍要打开**。测试中。 |
 | Linux 电脑 | 64 位、BlueZ、systemd-logind | `Edgepad-<version>-linux-x64.tar.gz`，ARM 电脑用 `-linux-arm64.tar.gz` | 以 root 身份运行 `install.sh`，然后注销并重新登录一次。测试中；arm64 构建版本尚未在实机上运行过。 |
 

@@ -132,7 +132,7 @@ Edgepadを開発しているデスクです。キーボードの溝に立てた�
 | 端末 | 必要な環境 | ダウンロード | 備考 |
 | --- | --- | --- | --- |
 | スマホ | Android 10以降 | `Edgepad-<version>.apk` | この提供元からのインストールを許可してください。以降のリリースは上書きでインストールでき、アプリ自身からも取得できます。 |
-| WindowsノートPC | Windows 10 バージョン2004以降（64ビット） | `Edgepad-<version>.exe` | 単体の自己完結型ファイルです。コード署名がないためSmartScreenが表示されます。**詳細情報**を押してから**実行**を選んでください。 |
+| WindowsノートPC | Windows 10 バージョン2004以降（64ビット） | `Edgepad-<version>-setup.exe` | インストーラーです。管理者権限は不要です。`Edgepad-<version>.exe` は同じアプリのポータブル版（単一ファイル）です。コード署名がないためSmartScreenが表示されます。**詳細情報**を押してから**実行**を選んでください。|
 | MacノートPC | macOS 13以降 | `Edgepad-<version>-mac.zip` | Apple SiliconとIntelに対応しています。アドホック署名のみで公証は受けていないため、システム設定で**このまま開く**を選んでください。テスト中です。 |
 | LinuxノートPC | 64ビット、BlueZ、systemd-logind | `Edgepad-<version>-linux-x64.tar.gz`、ARMノートPCでは`-linux-arm64.tar.gz` | root権限で`install.sh`を実行し、一度ログアウトしてログインし直してください。テスト中で、arm64ビルドは実機での動作確認ができていません。 |
 

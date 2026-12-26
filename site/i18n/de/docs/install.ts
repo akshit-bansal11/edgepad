@@ -16,6 +16,8 @@ const install = {
   "docs.install.windowsArchBadge": "64-Bit",
   "docs.install.windowsStep1":
     "Lade {file} herunter. Sie ist eine einzelne eigenständige Datei; sonst muss nichts installiert werden, und der Laptop braucht kein .NET.",
+  "docs.install.windowsStep1Setup":
+    "Lade {file} herunter und führe sie aus: Sie installiert Edgepad für dein Konto, ohne Administratorrechte und ohne .NET. Ohne Installation: Lade stattdessen {portable} herunter, dieselbe App als eine portable Datei.",
   "docs.install.windowsStep2":
     "Führe sie aus. Sie ist nicht codesigniert, deshalb fragt SmartScreen zuerst: Wähle **Weitere Informationen** und dann **Trotzdem ausführen**.",
   "docs.install.windowsStep3":

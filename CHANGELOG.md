@@ -6,6 +6,7 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ### Added
 
+- **A Windows installer**, `Edgepad-<version>-setup.exe`, beside the portable `Edgepad-<version>.exe`: it installs for your account without administrator rights, updates itself and uninstalls from Windows Settings.
 - **The Windows tray menu is grouped by what you are doing**: what needs attention, then things to do (Show phone screen, Send, Clipboard history, Macros), then what is shared with the phone, phones, and setup. A row that cannot be used is dimmed and says why.
 - **The phone as a webcam** (Windows 11), on by default: choose Edgepad Camera in Zoom, Meet, Teams or the Camera app. Windows asks for permission once. The tray menu's Cameras switches it off, and a row on top stops it while it is in use. A camera you stop stays off until you ask for it again.
 - **The laptop's camera on the phone**: Displays offers Screen and Camera when the laptop allows it. Allow it under Cameras in the tray menu; it is off until you do.

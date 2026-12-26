@@ -39,12 +39,17 @@ const asset = (file: string) => ({
 // The arm64 build is published from 5.0.0 on.
 const hasArm = Number(RELEASE_VERSION.split(".")[0]) >= 5;
 
+// The Windows installer is published from 6.0.0 on; before it, the portable exe is the only Windows file.
+const hasSetup = Number(RELEASE_VERSION.split(".")[0]) >= 6;
+
 /**
- * The download link of each platform's file in that release. `linuxArm` is null before
- * 5.0.0, which had no arm64 build.
+ * The download link of each platform's file in that release. `windows` is the installer
+ * and `windowsPortable` the same app as one file; `windowsPortable` is null before 6.0.0,
+ * when `windows` is that file. `linuxArm` is null before 5.0.0, which had no arm64 build.
  */
 export const DOWNLOADS = {
-  windows: asset(`Edgepad-${RELEASE_VERSION}.exe`),
+  windows: asset(`Edgepad-${RELEASE_VERSION}${hasSetup ? "-setup" : ""}.exe`),
+  windowsPortable: hasSetup ? asset(`Edgepad-${RELEASE_VERSION}.exe`) : null,
   mac: asset(`Edgepad-${RELEASE_VERSION}-mac.zip`),
   linux: asset(`Edgepad-${RELEASE_VERSION}-linux-x64.tar.gz`),
   linuxArm: hasArm ? asset(`Edgepad-${RELEASE_VERSION}-linux-arm64.tar.gz`) : null,

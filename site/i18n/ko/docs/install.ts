@@ -16,6 +16,8 @@ const install = {
   "docs.install.windowsArchBadge": "64비트",
   "docs.install.windowsStep1":
     "{file} 내려받으세요. 필요한 것이 모두 들어 있는 단일 파일이라 다른 것을 설치할 필요가 없고, 노트북에 .NET도 필요 없어요.",
+  "docs.install.windowsStep1Setup":
+    "{file}을(를) 내려받아 실행하면 관리자 권한과 .NET 없이 내 계정에 Edgepad가 설치돼요. 설치 없이 쓰려면 {portable}을(를) 내려받으세요. 같은 앱을 파일 하나로 담은 휴대용 버전이에요.",
   "docs.install.windowsStep2":
     "실행하세요. 코드 서명이 되어 있지 않아 SmartScreen이 먼저 물어봐요. **추가 정보**를 선택한 다음 **그래도 실행**을 선택하세요.",
   "docs.install.windowsStep3":

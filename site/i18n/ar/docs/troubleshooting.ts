@@ -48,6 +48,8 @@ const troubleshooting = {
   "docs.troubleshooting.removeHeading": "إزالة Edgepad",
   "docs.troubleshooting.removeWindows":
     "على **Windows:** أوقف **التشغيل مع Windows**، واختر **إنهاء Edgepad**، ثم احذف ملف \u2066.exe\u2069. وتبقى الإعدادات في `%APPDATA%\\Edgepad` حتى تحذف ذلك المجلد.",
+  "docs.troubleshooting.removeWindowsSetup":
+    "**Windows، النسخة المثبَّتة:** أزل تثبيت Edgepad من **الإعدادات > التطبيقات > التطبيقات المثبَّتة**. تبقى إعداداتك محفوظة.",
   "docs.troubleshooting.removeMac":
     "على **Mac:** أوقف **البدء عند تسجيل الدخول**، وأنهِ Edgepad من شريط القوائم، واحذف `Edgepad.app`.",
   "docs.troubleshooting.removeLinux":

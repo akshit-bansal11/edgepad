@@ -50,6 +50,8 @@ const troubleshooting = {
   "docs.troubleshooting.removeHeading": "Edgepad हटाएं",
   "docs.troubleshooting.removeWindows":
     "**Windows:** **Windows के साथ शुरू करें** बंद करें, **Edgepad बंद करें** चुनें, फिर .exe मिटाएं. सेटिंग्स `%APPDATA%\\Edgepad` में तब तक रहती हैं जब तक आप वह फ़ोल्डर न मिटाएं.",
+  "docs.troubleshooting.removeWindowsSetup":
+    "**Windows, इंस्टॉल किया हुआ:** **Settings > Apps > Installed apps** में Edgepad अनइंस्टॉल करें. आपकी सेटिंग्स बनी रहती हैं.",
   "docs.troubleshooting.removeMac":
     "**Mac:** **लॉगिन पर शुरू करें** बंद करें, मेन्यू बार से Edgepad बंद करें और `Edgepad.app` मिटाएं.",
   "docs.troubleshooting.removeLinux":

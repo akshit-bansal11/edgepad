@@ -193,16 +193,34 @@ export function ProductSections({ lang }: { lang: Lang }) {
               <Badge variant="solid">{t["docs.install.windowsVersionBadge"]}</Badge>
               <Badge variant="outline">{t["docs.install.windowsArchBadge"]}</Badge>
               <Badge variant="outline">{DOWNLOADS.windows.file}</Badge>
+              {DOWNLOADS.windowsPortable && (
+                <Badge variant="outline">{DOWNLOADS.windowsPortable.file}</Badge>
+              )}
             </div>
             <ol className="text-dim max-w-[68ch] list-decimal space-y-3 ps-5 text-[0.9375rem] leading-relaxed">
               <li>
-                {md(t["docs.install.windowsStep1"], {
-                  file: (
-                    <ExternalLink href={DOWNLOADS.windows.href} newTab={newTab}>
-                      {DOWNLOADS.windows.file}
-                    </ExternalLink>
-                  ),
-                })}
+                {md(
+                  t[
+                    DOWNLOADS.windowsPortable
+                      ? "docs.install.windowsStep1Setup"
+                      : "docs.install.windowsStep1"
+                  ],
+                  {
+                    file: (
+                      <ExternalLink href={DOWNLOADS.windows.href} newTab={newTab}>
+                        {DOWNLOADS.windows.file}
+                      </ExternalLink>
+                    ),
+                    portable: DOWNLOADS.windowsPortable && (
+                      <ExternalLink
+                        href={DOWNLOADS.windowsPortable.href}
+                        newTab={newTab}
+                      >
+                        {DOWNLOADS.windowsPortable.file}
+                      </ExternalLink>
+                    ),
+                  },
+                )}
               </li>
               <li>{md(t["docs.install.windowsStep2"])}</li>
               <li>{md(t["docs.install.windowsStep3"])}</li>

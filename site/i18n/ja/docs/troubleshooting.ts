@@ -55,6 +55,8 @@ const troubleshooting = {
   "docs.troubleshooting.removeHeading": "Edgepadを削除する",
   "docs.troubleshooting.removeWindows":
     "**Windows：**「**Windowsの起動時に開始**」をオフにし、**Edgepadを終了**を選んでから、.exeを削除します。設定は、そのフォルダを削除するまで`%APPDATA%\\Edgepad`に残ります。",
+  "docs.troubleshooting.removeWindowsSetup":
+    "**Windows（インストール版）:** **設定 > アプリ > インストールされているアプリ**で Edgepad をアンインストールします。設定は残ります。",
   "docs.troubleshooting.removeMac":
     "**Mac：**「**ログイン時に起動**」をオフにし、メニューバーからEdgepadを終了して、`Edgepad.app`を削除します。",
   "docs.troubleshooting.removeLinux":

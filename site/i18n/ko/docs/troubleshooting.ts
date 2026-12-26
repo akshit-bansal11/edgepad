@@ -53,6 +53,8 @@ const troubleshooting = {
   "docs.troubleshooting.removeHeading": "Edgepad 제거",
   "docs.troubleshooting.removeWindows":
     "**Windows:** **Windows 시작 시 실행**을 끄고 **Edgepad 종료**를 선택한 다음 .exe 파일을 삭제하세요. 설정은 그 폴더를 삭제할 때까지 `%APPDATA%\\Edgepad`에 남아 있어요.",
+  "docs.troubleshooting.removeWindowsSetup":
+    "**Windows(설치한 경우):** **설정 > 앱 > 설치된 앱**에서 Edgepad를 제거하세요. 설정은 그대로 남아요.",
   "docs.troubleshooting.removeMac":
     "**Mac:** **로그인 시 시작**을 끄고 메뉴 막대에서 Edgepad를 종료한 다음 `Edgepad.app`을 삭제하세요.",
   "docs.troubleshooting.removeLinux":

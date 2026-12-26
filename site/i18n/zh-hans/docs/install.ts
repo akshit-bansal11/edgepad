@@ -15,6 +15,8 @@ const install = {
   "docs.install.windowsArchBadge": "64 位",
   "docs.install.windowsStep1":
     "下载 {file}。它是独立的单文件程序，无需安装其他组件，电脑也无需安装 .NET。",
+  "docs.install.windowsStep1Setup":
+    "下载 {file} 并运行：它会为你的账户安装 Edgepad，无需管理员权限，也无需 .NET。如果不想安装，请改为下载 {portable}：同一个应用的单文件便携版。",
   "docs.install.windowsStep2":
     "运行该文件。由于未进行代码签名，SmartScreen 会先弹出提示：选择**更多信息**，然后选择**仍要运行**。",
   "docs.install.windowsStep3":
