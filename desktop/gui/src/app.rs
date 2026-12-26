@@ -22,7 +22,8 @@ use tray_icon::menu::{
 };
 use tray_icon::{Icon, MouseButton, MouseButtonState, TrayIcon, TrayIconBuilder, TrayIconEvent};
 use windows_sys::Win32::UI::WindowsAndMessaging::{
-    AllowSetForegroundWindow, GetSystemMetrics, SetForegroundWindow, SM_CXSMICON,
+    AllowSetForegroundWindow, GetSystemMetrics, MessageBoxW, SetForegroundWindow, MB_ICONWARNING,
+    MB_OK, SM_CXSMICON,
 };
 use winit::application::ApplicationHandler;
 use winit::dpi::LogicalSize;
@@ -307,6 +308,21 @@ impl App {
         }
     }
 
+    /// The window cannot be shown: no Direct3D device, or a surface is refused. The engine logs it and
+    /// the user is told, on a thread of its own so that the tray keeps answering.
+    fn no_window(&mut self) {
+        self.run_command(Command::Failed {
+            what: Fault::Webview,
+        });
+        let wide = |key: &str| -> Vec<u16> { text(key, "").encode_utf16().chain([0]).collect() };
+        let (title, body) = (wide("common.app"), wide("error.failed"));
+        thread::spawn(move || {
+            let (title, body) = (title.as_ptr(), body.as_ptr());
+            // SAFETY: both texts end in a zero and live until the box is closed.
+            unsafe { MessageBoxW(std::ptr::null_mut(), body, title, MB_OK | MB_ICONWARNING) };
+        });
+    }
+
     fn open(&mut self, event_loop: &ActiveEventLoop, page: Option<&'static str>) {
         if let Some(page) = page {
             self.go(page);
@@ -331,10 +347,7 @@ impl App {
             // AccessKit has to be in place before the window is first seen.
             .with_visible(false);
         let Ok(window) = event_loop.create_window(attributes) else {
-            // The engine tells the user.
-            self.run_command(Command::Failed {
-                what: Fault::Webview,
-            });
+            self.no_window();
             return;
         };
         let window = Arc::new(window);
@@ -347,9 +360,7 @@ impl App {
             egui_wgpu::RendererOptions::default(),
         ));
         if gpu::wait(painter.set_window(ViewportId::ROOT, Some(Arc::clone(&window)))).is_err() {
-            self.run_command(Command::Failed {
-                what: Fault::Webview,
-            });
+            self.no_window();
             return;
         }
         let mut input = egui_winit::State::new(

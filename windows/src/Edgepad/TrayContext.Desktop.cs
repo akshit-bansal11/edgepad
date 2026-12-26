@@ -561,8 +561,12 @@ internal sealed partial class TrayContext
                 return SetLanguage(c.Language);
             case DesktopCommand.Refresh:
                 return default;
-            case DesktopCommand.Marked or DesktopCommand.Failed:
-                // Read so that the contract stays valid. Nothing hangs on the tray icon's mark, and no window of this app fails so.
+            case DesktopCommand.Marked:
+                // Read so that the contract stays valid: the tray icon is no safeguard, so nothing hangs on it.
+                return default;
+            case DesktopCommand.Failed c:
+                // The app tells the user itself. The contract's one fault is named after the WebView it once was.
+                Log.Write($"The app's window could not be opened ({c.What})");
                 return default;
             case DesktopCommand.Quit:
                 return new(Dialog: () =>
