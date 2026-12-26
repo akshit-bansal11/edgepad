@@ -856,18 +856,22 @@ jobs:
           if-no-files-found: error
       - name: Pictures, size and memory of the egui window
         if: runner.os == 'Windows'
+        timeout-minutes: 8
         shell: pwsh
         run: |
           $shots = "$env:RUNNER_TEMP/egui"
           New-Item $shots -ItemType Directory | Out-Null
           $env:EDGEPAD_UNITS = "$env:RUNNER_TEMP/units.bin"
-          cargo test --release --locked -p edgepad-gui --test units
+          cargo test --locked -p edgepad-gui --test units
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           $exe = "$PWD/target/release/edgepad-gui.exe"
           Add-Type -AssemblyName System.Drawing
           function Shot($name, [string[]] $more) {
             $bmp = "$shots/$name.bmp"
-            $run = Start-Process $exe -ArgumentList (@('--shot', $bmp) + $more) -Wait -PassThru -NoNewWindow
+            Write-Host "drawing $name"
+            $run = Start-Process $exe -ArgumentList (@('--shot', $bmp) + $more) -PassThru -NoNewWindow
+            $null = $run.Handle
+            if (-not $run.WaitForExit(60000)) { Stop-Process -Id $run.Id; throw "stuck drawing: $name" }
             if ($run.ExitCode) { throw "no picture: $name" }
             $image = [System.Drawing.Image]::FromFile($bmp)
             $image.Save("$shots/$name.png", [System.Drawing.Imaging.ImageFormat]::Png)
