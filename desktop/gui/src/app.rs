@@ -1,0 +1,626 @@
+//! The tray icon, the window when there is one, and the engine.
+
+use std::collections::{BTreeMap, HashMap};
+use std::sync::mpsc::{channel, Receiver, Sender};
+use std::sync::{Arc, Mutex, PoisonError};
+use std::thread;
+use std::time::Instant;
+
+use edgepad_core::{
+    action, mark_icon, menu, text, tooltip, Action, Command, Dots, Engine, Event, Item, PipeEngine,
+    SampleEngine, Scenario, Theme, VideoUnit,
+};
+use edgepad_gui::pages::{self, Act, Model, PAGES};
+use edgepad_gui::{gpu, text as fonts, video};
+use egui::{TextureOptions, ViewportId};
+use egui_winit::accesskit_winit;
+use tray_icon::menu::{
+    CheckMenuItem, IsMenuItem, Menu, MenuEvent, MenuItem, PredefinedMenuItem, Submenu,
+};
+use tray_icon::{Icon, MouseButton, MouseButtonState, TrayIcon, TrayIconBuilder, TrayIconEvent};
+use windows_sys::Win32::UI::WindowsAndMessaging::SetForegroundWindow;
+use winit::application::ApplicationHandler;
+use winit::dpi::LogicalSize;
+use winit::event::WindowEvent;
+use winit::event_loop::{ActiveEventLoop, ControlFlow, EventLoop, EventLoopProxy};
+use winit::raw_window_handle::{HasWindowHandle, RawWindowHandle};
+use winit::window::{Theme as Frame, Window, WindowId};
+
+use crate::taskbar;
+
+enum Wake {
+    Engine(Box<Event>),
+    Tray(TrayIconEvent),
+    Menu(MenuEvent),
+    /// A new picture is waiting.
+    Picture,
+    /// The taskbar changed its shade.
+    Taskbar,
+    Access(accesskit_winit::Event),
+}
+
+impl From<accesskit_winit::Event> for Wake {
+    fn from(event: accesskit_winit::Event) -> Self {
+        Wake::Access(event)
+    }
+}
+
+/// Everything that exists only while the window is open.
+struct Shown {
+    window: Arc<Window>,
+    context: egui::Context,
+    input: egui_winit::State,
+    painter: egui_wgpu::winit::Painter,
+    /// When egui next wants to draw by itself: a running animation.
+    wake: Option<Instant>,
+}
+
+struct App {
+    proxy: EventLoopProxy<Wake>,
+    engine: Arc<dyn Engine>,
+    piped: Option<Arc<PipeEngine>>,
+    commands: Sender<Command>,
+    newest: video::Newest,
+    model: Model,
+    sent: BTreeMap<String, String>,
+    tray: Option<TrayIcon>,
+    tray_shows: Option<(Vec<Item>, Dots, String, bool)>,
+    shown: Option<Shown>,
+    /// The window is to be opened as soon as the loop runs.
+    open_at_start: bool,
+    /// An icon with 32 pixels a side for each shade of taskbar.
+    icons: [Vec<u8>; 2],
+}
+
+const ICON: u32 = 32;
+
+/// The app's mark, drawn rather than decoded from the .ico files.
+// ponytail: a plain rounded square with the needle; the shipped .ico is read before app/ goes.
+fn mark(dark: bool) -> Vec<u8> {
+    let tile: [u8; 3] = if dark { [242, 243, 245] } else { [27, 28, 32] };
+    let needle = [77, 163, 255];
+    (0..ICON * ICON)
+        .flat_map(|i| {
+            let (x, y) = ((i % ICON) as f32 + 0.5, (i / ICON) as f32 + 0.5);
+            let corner = |v: f32| (v.max(ICON as f32 - v) - (ICON as f32 - 9.0)).max(0.0);
+            let outside = corner(x).hypot(corner(y)) > 9.0;
+            let on_needle = (x - y).abs() < 2.5 && (10.0..26.0).contains(&x);
+            let [r, g, b] = if on_needle { needle } else { tile };
+            [r, g, b, if outside { 0 } else { 255 }]
+        })
+        .collect()
+}
+
+fn entries(items: &[Item]) -> Result<Vec<Box<dyn IsMenuItem>>, tray_icon::menu::Error> {
+    let mut built: Vec<Box<dyn IsMenuItem>> = Vec::new();
+    for item in items {
+        built.push(match item {
+            Item::Status(label) => Box::new(MenuItem::new(label, false, None)),
+            Item::Button { id, label, enabled } => {
+                Box::new(MenuItem::with_id(*id, label, *enabled, None))
+            }
+            Item::Check {
+                id,
+                label,
+                enabled,
+                on,
+            } => Box::new(CheckMenuItem::with_id(*id, label, *enabled, *on, None)),
+            Item::Submenu { label, items } => {
+                let submenu = Submenu::new(label, true);
+                for entry in entries(items)? {
+                    submenu.append(entry.as_ref())?;
+                }
+                Box::new(submenu)
+            }
+            Item::Separator => Box::new(PredefinedMenuItem::separator()),
+        });
+    }
+    Ok(built)
+}
+
+/// Brings the window to the front only where Windows allows it, and otherwise flashes the taskbar.
+/// Never winit's `focus_window`: it makes up an Alt press, which breaks the user's Alt+Tab.
+fn front(window: &Window) {
+    let Ok(RawWindowHandle::Win32(handle)) = window.window_handle().map(|h| h.as_raw()) else {
+        return;
+    };
+    // SAFETY: takes the handle of a window that exists and touches no memory.
+    if unsafe { SetForegroundWindow(handle.hwnd.get() as _) } == 0 {
+        window.request_user_attention(Some(winit::window::UserAttentionType::Informational));
+    }
+}
+
+impl App {
+    fn run_command(&self, command: Command) {
+        // Refused only while the app is going away.
+        let _ = self.commands.send(command);
+    }
+
+    fn open(&mut self, event_loop: &ActiveEventLoop, page: Option<&'static str>) {
+        if let Some(page) = page {
+            self.model.page = page;
+        }
+        if let Some(shown) = &self.shown {
+            shown.window.set_minimized(false);
+            front(&shown.window);
+            shown.window.request_redraw();
+            return;
+        }
+        let attributes = Window::default_attributes()
+            .with_title("Edgepad")
+            .with_inner_size(LogicalSize::new(1080.0, 720.0))
+            .with_min_inner_size(LogicalSize::new(760.0, 520.0))
+            // Built unfocused: `front` alone decides.
+            .with_active(false)
+            // AccessKit has to be in place before the window is first seen.
+            .with_visible(false);
+        let Ok(window) = event_loop.create_window(attributes) else {
+            return;
+        };
+        let window = Arc::new(window);
+        let context = egui::Context::default();
+        context.set_fonts(fonts::fonts(&self.model.language));
+        let mut painter = gpu::wait(egui_wgpu::winit::Painter::new(
+            context.clone(),
+            gpu::configuration(),
+            false,
+            egui_wgpu::RendererOptions::default(),
+        ));
+        if gpu::wait(painter.set_window(ViewportId::ROOT, Some(Arc::clone(&window)))).is_err() {
+            return;
+        }
+        let mut input = egui_winit::State::new(
+            context.clone(),
+            ViewportId::ROOT,
+            event_loop,
+            Some(window.scale_factor() as f32),
+            window.theme(),
+            painter.max_texture_side(),
+        );
+        input.init_accesskit(event_loop, &window, self.proxy.clone());
+        window.set_visible(true);
+        front(&window);
+        window.request_redraw();
+        self.shown = Some(Shown {
+            window,
+            context,
+            input,
+            painter,
+            wake: None,
+        });
+        self.dress();
+    }
+
+    /// Drops the window with its surface, its textures and egui.
+    fn close(&mut self) {
+        self.shown = None;
+        self.model.pictures = [None, None];
+        let webcam = self.model.webcam == Some(edgepad_core::WebcamState::InUse);
+        for stream in edgepad_core::closing(&self.model.videos, webcam) {
+            self.run_command(Command::CloseVideo { stream });
+        }
+        self.run_command(Command::CloseSecurity);
+        self.run_command(Command::ClosePairing);
+    }
+
+    /// The title bar's shade and whether the window stays on top.
+    fn dress(&mut self) {
+        let theme = self.model.state.settings.theme;
+        let top = self
+            .model
+            .state
+            .settings
+            .is_on(edgepad_core::Switch::KeepOnTop);
+        let Some(shown) = &self.shown else {
+            return;
+        };
+        shown.window.set_theme(match theme {
+            Theme::System => None,
+            Theme::Light => Some(Frame::Light),
+            Theme::Dark => Some(Frame::Dark),
+        });
+        shown.window.set_window_level(if top {
+            winit::window::WindowLevel::AlwaysOnTop
+        } else {
+            winit::window::WindowLevel::Normal
+        });
+        self.model.dark = match theme {
+            Theme::System => shown.window.theme() == Some(Frame::Dark),
+            Theme::Light => false,
+            Theme::Dark => true,
+        };
+    }
+
+    fn refresh_tray(&mut self) {
+        let state = &self.model.state;
+        let dots = Dots {
+            connected: state.status.connected,
+            viewed: state.screen.viewer.is_some(),
+            update: state.alerts.update.is_some(),
+        };
+        let dark = taskbar::is_dark();
+        let next = (menu(state), dots, tooltip(state), dark);
+        if self.tray_shows.as_ref() == Some(&next) {
+            return;
+        }
+        let Some(tray) = &self.tray else {
+            return;
+        };
+        let mut rgba = self.icons[usize::from(dark)].clone();
+        mark_icon(&mut rgba, ICON, dots, dark);
+        let built = Menu::new();
+        let applied = entries(&next.0).is_ok_and(|list| {
+            list.iter().all(|e| built.append(e.as_ref()).is_ok())
+        }) && Icon::from_rgba(rgba, ICON, ICON)
+            .is_ok_and(|icon| tray.set_icon(Some(icon)).is_ok());
+        if applied {
+            tray.set_menu(Some(Box::new(built)));
+        }
+        // A tooltip that cannot be set is not worth a message.
+        let _ = tray.set_tooltip(Some(&next.2));
+        // The engine counts a view as announced only while the row that stops it is really there.
+        let viewer = self.model.state.screen.viewer.clone().filter(|_| applied);
+        let before = self.tray_shows.as_ref().map(|shown| shown.1.viewed);
+        if before != Some(dots.viewed) {
+            self.run_command(Command::Marked { viewer });
+        }
+        self.tray_shows = applied.then_some(next);
+    }
+
+    fn redraw(&self) {
+        if let Some(shown) = &self.shown {
+            shown.window.request_redraw();
+        }
+    }
+
+    /// Puts the newest pictures into the one texture each stream keeps.
+    fn take_pictures(&mut self) {
+        let Some(shown) = &self.shown else {
+            return;
+        };
+        let taken = std::mem::take(&mut *self.newest.lock().unwrap_or_else(PoisonError::into_inner));
+        for (at, image) in taken.into_iter().enumerate() {
+            let Some(image) = image else {
+                continue;
+            };
+            match &mut self.model.pictures[at] {
+                Some(texture) => texture.set(image, TextureOptions::LINEAR),
+                empty => {
+                    let name = format!("picture{at}");
+                    *empty = Some(shown.context.load_texture(name, image, TextureOptions::LINEAR));
+                }
+            }
+        }
+    }
+
+    fn paint(&mut self) {
+        self.take_pictures();
+        let Some(shown) = &mut self.shown else {
+            return;
+        };
+        let input = shown.input.take_egui_input(&shown.window);
+        let mut acts = Vec::new();
+        let model = &self.model;
+        let mut output = shown.context.run_ui(input, |ui| {
+            acts = pages::draw(ui, model);
+        });
+        shown
+            .input
+            .handle_platform_output(&shown.window, output.platform_output);
+        let primitives = shown
+            .context
+            .tessellate(output.shapes, output.pixels_per_point);
+        shown.painter.paint_and_update_textures(
+            ViewportId::ROOT,
+            output.pixels_per_point,
+            [0.0, 0.0, 0.0, 1.0],
+            &primitives,
+            &mut output.textures_delta,
+            Vec::new(),
+            &shown.window,
+        );
+        let delay = output
+            .viewport_output
+            .get(&ViewportId::ROOT)
+            .map(|v| v.repaint_delay);
+        shown.wake = match delay {
+            Some(delay) if delay.is_zero() => {
+                shown.window.request_redraw();
+                None
+            }
+            Some(delay) => Instant::now().checked_add(delay),
+            None => None,
+        };
+        for act in acts {
+            match act {
+                Act::Send(command) => self.run_command(command),
+                Act::Go(page) => {
+                    self.model.page = page;
+                    self.redraw();
+                }
+                // The webcam is set up by desktop/app until it goes.
+                Act::WebcamSetup | Act::WebcamRemove => {}
+            }
+        }
+    }
+
+    fn engine_said(&mut self, event_loop: &ActiveEventLoop, event: Event) {
+        match event {
+            Event::Update(update) => {
+                self.model.state.apply(update);
+                self.language();
+                self.dress();
+                self.refresh_tray();
+            }
+            Event::Video(video) => {
+                self.model.videos.insert(video.stream, video);
+            }
+            Event::Keyframe(stream) => self.run_command(Command::VideoKeyframe { stream }),
+            Event::Strings { rtl, table } => {
+                self.model.rtl = rtl;
+                self.sent = table;
+                self.translate();
+                self.tray_shows = None;
+                self.refresh_tray();
+            }
+            Event::Show(page) => self.open(event_loop, page),
+            Event::Closed => event_loop.exit(),
+        }
+        self.redraw();
+    }
+
+    fn language(&mut self) {
+        let code = &self.model.state.settings.language;
+        // The sample engine sends no table: its setting is the language.
+        if self.piped.is_none() && !code.is_empty() && *code != self.model.language {
+            self.model.rtl = code == "ar";
+            self.translate();
+        }
+    }
+
+    fn translate(&mut self) {
+        let code = self
+            .sent
+            .get("common.language")
+            .cloned()
+            .unwrap_or_else(|| self.model.state.settings.language.clone());
+        self.model.strings = pages::table(&code, &self.sent);
+        self.model.language = code;
+        edgepad_core::set_strings(self.model.strings.clone());
+        if let Some(shown) = &self.shown {
+            shown.context.set_fonts(fonts::fonts(&self.model.language));
+        }
+    }
+
+    fn chosen(&mut self, event_loop: &ActiveEventLoop, id: &str) {
+        match action(id, &self.model.state) {
+            Some(Action::Open(page)) => self.open(event_loop, page),
+            Some(Action::Run(command)) => self.run_command(command),
+            Some(Action::OpenAndRun(page, command)) => {
+                self.open(event_loop, Some(page));
+                self.run_command(command);
+            }
+            // The engine asks its own questions first, and then ends the app.
+            Some(Action::Quit) if self.piped.is_some() => self.run_command(Command::Quit),
+            Some(Action::Quit) => event_loop.exit(),
+            None => {}
+        }
+    }
+}
+
+impl ApplicationHandler<Wake> for App {
+    fn resumed(&mut self, event_loop: &ActiveEventLoop) {
+        if self.tray.is_none() {
+            self.tray = TrayIconBuilder::new()
+                .with_tooltip(text("common.app", ""))
+                .with_menu_on_left_click(false)
+                .build()
+                .ok();
+            self.refresh_tray();
+        }
+        if std::mem::take(&mut self.open_at_start) {
+            self.open(event_loop, None);
+        }
+    }
+
+    fn user_event(&mut self, event_loop: &ActiveEventLoop, wake: Wake) {
+        match wake {
+            Wake::Engine(event) => self.engine_said(event_loop, *event),
+            Wake::Tray(TrayIconEvent::Click {
+                button: MouseButton::Left,
+                button_state: MouseButtonState::Up,
+                ..
+            }) => self.open(event_loop, None),
+            Wake::Tray(_) => {}
+            Wake::Menu(event) => self.chosen(event_loop, &event.id.0),
+            Wake::Picture => self.redraw(),
+            Wake::Taskbar => {
+                self.refresh_tray();
+                self.redraw();
+            }
+            Wake::Access(event) => {
+                let Some(shown) = &mut self.shown else {
+                    return;
+                };
+                if event.window_id != shown.window.id() {
+                    return;
+                }
+                match event.window_event {
+                    accesskit_winit::WindowEvent::InitialTreeRequested => {
+                        shown.context.enable_accesskit();
+                    }
+                    accesskit_winit::WindowEvent::ActionRequested(request) => {
+                        shown.input.on_accesskit_action_request(request);
+                    }
+                    accesskit_winit::WindowEvent::AccessibilityDeactivated => {
+                        shown.context.disable_accesskit();
+                    }
+                }
+                shown.window.request_redraw();
+            }
+        }
+    }
+
+    fn window_event(&mut self, event_loop: &ActiveEventLoop, id: WindowId, event: WindowEvent) {
+        let Some(shown) = &mut self.shown else {
+            return;
+        };
+        if id != shown.window.id() {
+            return;
+        }
+        let response = shown.input.on_window_event(&shown.window, &event);
+        match event {
+            WindowEvent::CloseRequested => self.close(),
+            WindowEvent::RedrawRequested => self.paint(),
+            WindowEvent::Resized(size) => {
+                if let (Some(width), Some(height)) = (
+                    std::num::NonZeroU32::new(size.width),
+                    std::num::NonZeroU32::new(size.height),
+                ) {
+                    shown
+                        .painter
+                        .on_window_resized(ViewportId::ROOT, width, height);
+                }
+                shown.window.request_redraw();
+            }
+            WindowEvent::ThemeChanged(_) => {
+                self.dress();
+                self.redraw();
+            }
+            _ if response.repaint => shown.window.request_redraw(),
+            _ => {}
+        }
+    }
+
+    fn about_to_wait(&mut self, event_loop: &ActiveEventLoop) {
+        let wake = self.shown.as_ref().and_then(|s| s.wake);
+        match wake {
+            Some(at) if at <= Instant::now() => {
+                if let Some(shown) = &mut self.shown {
+                    shown.wake = None;
+                    shown.window.request_redraw();
+                }
+                event_loop.set_control_flow(ControlFlow::Wait);
+            }
+            Some(at) => event_loop.set_control_flow(ControlFlow::WaitUntil(at)),
+            None => event_loop.set_control_flow(ControlFlow::Wait),
+        }
+    }
+}
+
+/// The sample engine's updates as the pipe's events.
+fn sample() -> (Arc<dyn Engine>, Receiver<Event>) {
+    let sample = SampleEngine::new(Scenario::Connected);
+    sample.start_clock();
+    let (_, updates) = sample.subscribe();
+    let (sender, events) = channel();
+    thread::spawn(move || {
+        for update in updates {
+            if sender.send(Event::Update(update)).is_err() {
+                return;
+            }
+        }
+    });
+    (Arc::new(sample), events)
+}
+
+pub fn run(args: &[String]) -> Result<(), String> {
+    let mut piped = None;
+    let mut units: Option<Receiver<VideoUnit>> = None;
+    let (engine, events): (Arc<dyn Engine>, _) = if args.iter().any(|a| a == "--engine") {
+        let (started, events, video) = PipeEngine::start(
+            std::io::stdin(),
+            std::io::stdout(),
+            // The exe's own version, set by CI: the engine refuses another.
+            option_env!("EDGEPAD_VERSION").unwrap_or(env!("CARGO_PKG_VERSION")),
+        );
+        piped = Some(Arc::clone(&started));
+        units = Some(video);
+        (started, events)
+    } else {
+        sample()
+    };
+    let event_loop = EventLoop::<Wake>::with_user_event()
+        .build()
+        .map_err(|e| e.to_string())?;
+    let proxy = event_loop.create_proxy();
+
+    let (commands, queued) = channel::<Command>();
+    let dispatcher = Arc::clone(&engine);
+    thread::spawn(move || {
+        for command in queued {
+            // A refusal is shown by the toast, which comes with the other pages.
+            let _ = dispatcher.dispatch(command);
+        }
+    });
+    let to_loop = proxy.clone();
+    thread::spawn(move || {
+        for event in events {
+            if to_loop.send_event(Wake::Engine(Box::new(event))).is_err() {
+                return;
+            }
+        }
+    });
+    let newest = video::Newest::default();
+    if let (Some(units), Some(pipe)) = (units, piped.clone()) {
+        let to_loop = Mutex::new(proxy.clone());
+        video::decode(
+            units,
+            Arc::clone(&newest),
+            move |stream| pipe.video_taken(stream),
+            move || {
+                let to_loop = to_loop.lock().unwrap_or_else(PoisonError::into_inner);
+                let _ = to_loop.send_event(Wake::Picture);
+            },
+        );
+    }
+    let to_loop = proxy.clone();
+    TrayIconEvent::set_event_handler(Some(move |event| {
+        let _ = to_loop.send_event(Wake::Tray(event));
+    }));
+    let to_loop = proxy.clone();
+    MenuEvent::set_event_handler(Some(move |event| {
+        let _ = to_loop.send_event(Wake::Menu(event));
+    }));
+    let to_loop = proxy.clone();
+    thread::spawn(move || {
+        taskbar::watch(|| {
+            let _ = to_loop.send_event(Wake::Taskbar);
+        });
+    });
+
+    let state = engine.subscribe().0;
+    let page = args
+        .iter()
+        .position(|a| a == "--page")
+        .and_then(|at| args.get(at + 1))
+        .and_then(|name| PAGES.iter().find(|p| p.0 == name))
+        .map_or("home", |p| p.0);
+    let mut app = App {
+        // The engine starts the app hidden and says when to show; alone, the app shows itself.
+        open_at_start: piped.is_none() && !args.iter().any(|a| a == "--tray"),
+        proxy,
+        engine,
+        piped,
+        commands,
+        newest,
+        model: Model {
+            strings: pages::table("en", &BTreeMap::new()),
+            language: "en".into(),
+            rtl: false,
+            page,
+            dark: false,
+            pictures: [None, None],
+            videos: HashMap::new(),
+            webcam: None,
+            state,
+        },
+        sent: BTreeMap::new(),
+        tray: None,
+        tray_shows: None,
+        shown: None,
+        icons: [mark(false), mark(true)],
+    };
+    app.language();
+    event_loop.run_app(&mut app).map_err(|e| e.to_string())
+}

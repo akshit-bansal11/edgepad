@@ -1,0 +1,41 @@
+# The window drawn with egui. A proof beside app/ until all its pages are here; then it takes app/'s place.
+[package]
+name = "edgepad-gui"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version = "1.95"
+
+[dependencies]
+edgepad-core = { path = "../core" }
+serde_json.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+edgepad-h264 = { path = "../../camera/h264" }
+egui = "0.38.1"
+egui-winit = { version = "0.38.1", default-features = false, features = ["accesskit", "clipboard"] }
+egui-wgpu = { version = "0.38.1", default-features = false, features = ["winit"] }
+wgpu = { version = "30.0", default-features = false, features = ["dx12", "std", "wgsl"] }
+winit = { version = "0.30.13", default-features = false, features = ["rwh_06"] }
+tray-icon = "0.29.0"
+unicode-bidi = "0.3.18"
+windows-sys = { version = "0.61.2", features = [
+    "Win32_Foundation",
+    "Win32_Globalization",
+    "Win32_System_Registry",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+[target.'cfg(windows)'.dependencies.windows]
+version = "0.101.0"
+features = ["Win32_Media_MediaFoundation", "Win32_System_Com"]
+
+[target.'cfg(windows)'.dev-dependencies.windows]
+version = "0.101.0"
+features = [
+    "Win32_Foundation",
+    "Win32_Media_MediaFoundation",
+    "Win32_System_Com",
+    "Win32_System_Com_StructuredStorage",
+    "Win32_System_Variant",
+]

@@ -811,6 +811,17 @@ jobs:
           sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev
       # The version in rust-toolchain.toml.
       - run: rustup toolchain install
+      - name: Format and lock file, to take into the branch
+        if: runner.os == 'Windows'
+        run: |
+          cargo metadata --format-version 1 >/dev/null
+          cargo fmt --all
+          git diff --relative > "$RUNNER_TEMP/fix.patch"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: runner.os == 'Windows'
+        with:
+          name: egui-fix
+          path: ${{ runner.temp }}/fix.patch
       - run: cargo fmt --all --check
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
@@ -854,6 +865,59 @@ jobs:
           name: edgepad-desktop-windows
           path: desktop/target/release/Edgepad.exe
           if-no-files-found: error
+      - name: Pictures, size and memory of the egui window
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $shots = "$env:RUNNER_TEMP/egui"
+          New-Item $shots -ItemType Directory | Out-Null
+          $env:EDGEPAD_UNITS = "$env:RUNNER_TEMP/units.bin"
+          cargo test --release --locked -p edgepad-gui --test units
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $exe = "$PWD/target/release/edgepad-gui.exe"
+          Add-Type -AssemblyName System.Drawing
+          function Shot($name, [string[]] $more) {
+            $bmp = "$shots/$name.bmp"
+            $run = Start-Process $exe -ArgumentList (@('--shot', $bmp) + $more) -Wait -PassThru -NoNewWindow
+            if ($run.ExitCode) { throw "no picture: $name" }
+            $image = [System.Drawing.Image]::FromFile($bmp)
+            $image.Save("$shots/$name.png", [System.Drawing.Imaging.ImageFormat]::Png)
+            $image.Dispose()
+            Remove-Item $bmp
+          }
+          Shot home-en-light @('--page', 'home')
+          Shot home-en-dark @('--page', 'home', '--dark')
+          foreach ($lang in 'ar', 'hi', 'zh-Hans', 'ja', 'ko') {
+            Shot "home-$lang" @('--page', 'home', '--lang', $lang)
+          }
+          Shot camera-off @('--page', 'camera')
+          Shot camera-live @('--page', 'camera', '--units', $env:EDGEPAD_UNITS)
+          Shot camera-live-ar @('--page', 'camera', '--lang', 'ar', '--units', $env:EDGEPAD_UNITS)
+
+          "exe: $((Get-Item $exe).Length) bytes"
+          function Measure-It($p, $label) {
+            $p.Refresh()
+            $cpu = $p.TotalProcessorTime.TotalMilliseconds
+            Start-Sleep 10
+            $p.Refresh()
+            "$label: private $([math]::Round($p.PrivateMemorySize64 / 1MB, 1)) MB, processor $([math]::Round($p.TotalProcessorTime.TotalMilliseconds - $cpu)) ms in 10 s"
+          }
+          $p = Start-Process $exe -PassThru
+          Start-Sleep 8
+          Measure-It $p 'window open'
+          if (-not $p.CloseMainWindow()) { 'the window did not take the close' }
+          Start-Sleep 5
+          Measure-It $p 'window closed again'
+          Stop-Process -Id $p.Id
+          $p = Start-Process $exe -ArgumentList '--tray' -PassThru
+          Start-Sleep 8
+          Measure-It $p 'tray only'
+          Stop-Process -Id $p.Id
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always() && runner.os == 'Windows'
+        with:
+          name: edgepad-egui-pictures
+          path: ${{ runner.temp }}/egui
       # The pages in a plain browser, for a person to look at. A script error fails the step.
       - name: Pictures of the pages
         if: runner.os == 'Linux'
