@@ -393,6 +393,7 @@ class Ui(
             minHeight = dp(Space.BUTTON)
             setPadding(dp(Space.L), 0, dp(Space.L), 0)
             background = rounded(fill, Space.CARD_RADIUS)
+            pressScales(this)
             tappable(this, Space.CARD_RADIUS, onClick)
         }
     }
@@ -424,6 +425,7 @@ class Ui(
             gravity = Gravity.CENTER
             minHeight = dp(Space.TOUCH)
             fillChip(this, danger, accent)
+            pressScales(this)
             tappable(this, CHIP_DP / 2, onClick)
         }
 
@@ -481,6 +483,7 @@ class Ui(
                 onChange(this, on)
             }
             quietPlatformClick(this)
+            pressScales(this)
         }
 
     /**
@@ -809,6 +812,7 @@ class Ui(
                 Glyph(context, Glyph.Shape.CHEVRON_RIGHT, palette.dim),
                 LinearLayout.LayoutParams(dp(Space.XL), dp(Space.XL)),
             )
+            pressScales(this)
             tappable(this, onOpen)
         }
 
