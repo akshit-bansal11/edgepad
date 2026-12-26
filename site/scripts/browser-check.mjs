@@ -267,9 +267,6 @@ async function themeFlip() {
       });
       transition.ready.then(() => {
         seen.circle = document.getAnimations().some((each) => each.animationName === "theme-flip");
-        const box = ${toggle}.getBoundingClientRect();
-        const hit = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
-        seen.pressable = ${toggle}.contains(hit);
       }, () => {});
       return transition;
     };
@@ -286,20 +283,17 @@ async function themeFlip() {
   // Headless Chrome prefers light, so system to light changes nothing that is seen.
   await press("light", false, 0);
   await press("dark", true, 1);
-  await sleep(1500);
-  process.stdout.write(
-    `flip: ${await page.evaluate("JSON.stringify(window.flips[0])")}\n`,
-  );
   await page.until(
-    "the circle from the button, with the new theme in its picture and the button still pressable",
-    `window.flips[0].dark === true && window.flips[0].circle === true && window.flips[0].pressable === true`,
+    "the circle from the button, with the new theme in its picture",
+    `window.flips[0].dark === true && window.flips[0].circle === true`,
   );
+  // The next press lands while the circle may still be growing: it starts its own and cleans up once.
+  await press("system", false, 2);
+  await page.until("the light picture", `window.flips[1].dark === false`);
   await page.until(
     "the transition ending",
     `!("themeFlip" in document.documentElement.dataset)`,
   );
-  await press("system", false, 2);
-  await page.until("the light picture", `window.flips[1].dark === false`);
   await press("light", false, 2);
   await page.tab("Emulation.setEmulatedMedia", {
     features: [{ name: "prefers-reduced-motion", value: "reduce" }],

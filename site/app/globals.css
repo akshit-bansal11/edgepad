@@ -333,13 +333,9 @@ details[data-closing] > .menu-panel {
 /*
   Theme change (components/theme-toggle.tsx): the new theme opens as a circle from the
   pressed button. Scoped to data-theme-flip, so the route cross-fade above keeps its
-  look. The old picture stays still underneath, and clicks pass through to the page, so
-  the button can be pressed again while the circle grows.
+  look. The old picture stays still underneath. While the circle grows the browser gives
+  clicks to no element, so a click then does nothing; a key press starts the next change.
 */
-html[data-theme-flip]::view-transition {
-  pointer-events: none;
-}
-
 html[data-theme-flip]::view-transition-group(root),
 html[data-theme-flip]::view-transition-old(root) {
   animation: none;
