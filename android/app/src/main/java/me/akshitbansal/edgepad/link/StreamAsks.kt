@@ -418,10 +418,13 @@ class StreamAsks(
 
     // This one request: nothing is stored, and the next one asks again.
     private fun turnDown(job: Job) {
-        val id = job.peer.id
+        holdOff(job.peer.id)
+        end(job, StreamState.DENIED)
+    }
+
+    private fun holdOff(id: String) {
         refused.add(id)
         host.after(REFUSED_MS) { refused.remove(id) }
-        end(job, StreamState.DENIED)
     }
 
     /** The phone's camera switch went off: a request or a running camera ends, and the laptop is told. */
@@ -526,9 +529,15 @@ class StreamAsks(
         refuse(job.peer.id, job.kind, state)
     }
 
-    /** Stop on the camera's notification. */
+    /**
+     * Stop on the camera's notification. That laptop's yes is taken back, so its next request asks here; and as with
+     * "Don't allow", one that comes straight away, after a link that dropped before the stop was told, is turned down.
+     */
     fun stopCamera() {
-        camera()?.let { end(it, StreamState.OFF) }
+        val job = camera() ?: return
+        host.forget(job.peer.id)
+        holdOff(job.peer.id)
+        end(job, StreamState.OFF)
     }
 
     /** The display went off: a camera already live goes on, one still starting does not. A share ends by itself. */

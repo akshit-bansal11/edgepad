@@ -281,6 +281,34 @@ class StreamAsksTest {
     }
 
     @Test
+    fun stopOnThePhoneTakesTheYesBackAndTheNextRequestAsks() {
+        live()
+        asks.stopCamera()
+        assertNull(phone.answers[laptop.id])
+        phone.done.clear()
+        // Straight back, as a video program restarting its stream makes the laptop ask.
+        start()
+        assertEquals("camera/denied", phone.said.last())
+        assertEquals(emptyList<String>(), phone.done)
+        val timer = phone.timers[phone.timers.lastIndex]
+        timer()
+        start()
+        assertEquals(listOf("consent?"), phone.done)
+    }
+
+    @Test
+    fun stopWhileTheLinkIsDownHoldsWhenTheLaptopComesBack() {
+        live()
+        asks.lost(laptop.id)
+        asks.stopCamera()
+        phone.done.clear()
+        asks.back(laptop.id)
+        start()
+        assertEquals("camera/denied", phone.said.last())
+        assertEquals(emptyList<String>(), phone.done)
+    }
+
+    @Test
     fun aForgottenLaptopIsAskedAboutAfresh() {
         live()
         asks.forgotten(laptop.id)
