@@ -12,7 +12,7 @@ namespace Edgepad.Streaming;
 /// thread may call. Nothing of it is logged.
 /// </summary>
 /// <param name="send">Writes one record, on a thread of this object's own; null for a test that takes them itself.</param>
-internal sealed class PhoneControl(Action<byte[]>? send) : IDisposable
+internal sealed class PhoneControl(Action<byte[]>? send)
 {
     internal const int MoveEveryMs = 8;
     internal const int ScrollEveryMs = 16;
@@ -231,7 +231,7 @@ internal sealed class PhoneControl(Action<byte[]>? send) : IDisposable
         }
     }
 
-    public void Dispose()
+    public void Stop()
     {
         lock (gate)
         {

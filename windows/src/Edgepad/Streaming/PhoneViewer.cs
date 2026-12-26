@@ -282,7 +282,7 @@ internal sealed class PhoneViewer : ISinkPicture
         }
 
         turn?.Dispose();
-        control.Dispose();
+        control.Stop();
     }
 
     private void Forget()

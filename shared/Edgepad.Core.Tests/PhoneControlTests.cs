@@ -31,7 +31,7 @@ public sealed class PhoneControlTests
     [Fact]
     public void NothingIsTakenBeforeThePhoneAllowsIt()
     {
-        using var control = new PhoneControl(null);
+        var control = new PhoneControl(null);
         control.Press(1, 1);
         control.Move(2, 2);
         control.Release(2, 2);
@@ -45,7 +45,7 @@ public sealed class PhoneControlTests
     [Fact]
     public void TheNewestMoveWinsAndDownAndUpKeepTheirPlace()
     {
-        using var control = Allowed();
+        var control = Allowed();
         control.Press(1, 1);
         control.Move(2, 2);
         control.Move(3, 3);
@@ -57,7 +57,7 @@ public sealed class PhoneControlTests
     [Fact]
     public void ALoneMoveWaitsForItsTurn()
     {
-        using var control = Allowed();
+        var control = Allowed();
         control.Press(1, 1);
         control.Next(0, out _);
         control.Move(2, 2);
@@ -72,7 +72,7 @@ public sealed class PhoneControlTests
     [Fact]
     public void ScrollingIsSummed()
     {
-        using var control = Allowed();
+        var control = Allowed();
         control.Scroll(1, 1, 0, -30);
         control.Scroll(2, 2, 10, -90);
 
@@ -87,7 +87,7 @@ public sealed class PhoneControlTests
     [Fact]
     public void ACancelEndsARunningPressOnce()
     {
-        using var control = Allowed();
+        var control = Allowed();
         control.Cancel();
         control.Press(1, 1);
         control.Cancel();
@@ -100,7 +100,7 @@ public sealed class PhoneControlTests
     [Fact]
     public void ARefusalDropsThePress()
     {
-        using var control = Allowed();
+        var control = Allowed();
         control.Press(1, 1);
         control.Allow(false);
         control.Release(1, 1);
@@ -113,7 +113,7 @@ public sealed class PhoneControlTests
     [Fact]
     public void AFullQueueGivesUpMovesAndScrollsFirstAndNeverAnUp()
     {
-        using var control = Allowed();
+        var control = Allowed();
         control.Press(1, 1);
         control.Move(2, 2);
         for (var i = 0; i < PhoneControl.Limit; i++)
