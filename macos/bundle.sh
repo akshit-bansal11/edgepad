@@ -55,6 +55,8 @@ case "$appearances" in
     *) echo "bundle.sh: Assets.car has no dark rendition of the icon" >&2; exit 1 ;;
 esac
 cp Resources/edgepad.icns "$app/Contents/Resources/edgepad.icns" || { echo "bundle.sh: macos/Resources/edgepad.icns is missing; run scripts/icons.sh (CI job icons) and commit it" >&2; exit 1; }
+# The drop circle draws a Lucide icon, so its licence (ISC, with Feather's MIT part) ships too.
+cp ../windows/src/Edgepad/Ui/Lucide-LICENSE.txt "$app/Contents/Resources/Lucide-LICENSE.txt"
 
 # SwiftPM puts the app's and the core's translated words in <target>.bundle folders beside the executable;
 # Bundle.module finds them in Contents/Resources. They hold the <lang>.lproj folders that
