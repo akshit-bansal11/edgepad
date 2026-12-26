@@ -617,6 +617,9 @@
   <data name="Balloon_UpdateUnverified" xml:space="preserve">
     <value>Edgepad {0} की जाँच नहीं हो सकी, इसलिए इसे इंस्टॉल नहीं किया गया।</value>
   </data>
+  <data name="Balloon_UpdateElevated" xml:space="preserve">
+    <value>Edgepad {0} इंस्टॉल नहीं हुआ क्योंकि Edgepad एडमिनिस्ट्रेटर के रूप में चल रहा है. Edgepad बंद करें, उसे सामान्य रूप से शुरू करें और फिर अपडेट करें.</value>
+  </data>
   <data name="Balloon_UpdateFailed" xml:space="preserve">
     <value>Edgepad {0} इंस्टॉल नहीं हो सका। रिलीज़ पेज खोलने के लिए क्लिक करें।</value>
   </data>

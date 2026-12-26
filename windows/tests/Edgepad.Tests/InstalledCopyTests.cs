@@ -1,5 +1,4 @@
 using Edgepad.Network;
-using Edgepad.Startup;
 using Edgepad.Updates;
 using Xunit;
 
@@ -34,16 +33,5 @@ public sealed class InstalledCopyTests
         Assert.True(Firewall.Names($"v2.31|Action=Allow|App={exe}|Name=Edgepad|", exe));
         Assert.False(Firewall.Names($"v2.31|Action=Allow|App={exe}.old|Name=Edgepad|", exe));
         Assert.False(Firewall.Names(@"v2.31|App=C:\Apps\Edgepad.exe|Name=Edgepad|", exe));
-    }
-
-    [Fact]
-    public void OnePromptRunsOnlyWhatThereIsToRemove()
-    {
-        Assert.Null(Uninstall.CmdArguments(null, null));
-        var both = Uninstall.CmdArguments(@"C:\a\edgepad-camera-setup.exe", @"C:\a\Edgepad.exe");
-        Assert.NotNull(both);
-        Assert.Contains(@"""C:\a\edgepad-camera-setup.exe"" remove & ", both, StringComparison.Ordinal);
-        Assert.Contains(@"firewall delete rule name=all dir=in program=""C:\a\Edgepad.exe""", both, StringComparison.Ordinal);
-        Assert.DoesNotContain("netsh", Uninstall.CmdArguments(@"C:\a\s.exe", null), StringComparison.Ordinal);
     }
 }

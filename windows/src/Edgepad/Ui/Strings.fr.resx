@@ -617,6 +617,9 @@ Les téléphones approuvés ont été oubliés, mais le code PIN n’a pas pu ê
   <data name="Balloon_UpdateUnverified" xml:space="preserve">
     <value>Edgepad {0} n’a pas pu être vérifié, donc il n’a pas été installé.</value>
   </data>
+  <data name="Balloon_UpdateElevated" xml:space="preserve">
+    <value>Edgepad {0} n'a pas été installé, car Edgepad s'exécute en tant qu'administrateur. Quittez Edgepad, lancez-le normalement, puis relancez la mise à jour.</value>
+  </data>
   <data name="Balloon_UpdateFailed" xml:space="preserve">
     <value>Edgepad {0} n’a pas pu être installé. Cliquez pour ouvrir la page de la version.</value>
   </data>

@@ -617,6 +617,9 @@ Wi-Fi 和 USB 配对未能忘记：它们的文件无法删除或清空。Edgepa
   <data name="Balloon_UpdateUnverified" xml:space="preserve">
     <value>无法验证 Edgepad {0}，因此未安装。</value>
   </data>
+  <data name="Balloon_UpdateElevated" xml:space="preserve">
+    <value>由于 Edgepad 正以管理员身份运行，未安装 Edgepad {0}。请退出 Edgepad，正常启动后再更新。</value>
+  </data>
   <data name="Balloon_UpdateFailed" xml:space="preserve">
     <value>无法安装 Edgepad {0}。点击打开发布页面。</value>
   </data>

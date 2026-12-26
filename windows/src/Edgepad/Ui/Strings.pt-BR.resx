@@ -617,6 +617,9 @@ Os celulares confiáveis foram esquecidos, mas não foi possível redefinir o PI
   <data name="Balloon_UpdateUnverified" xml:space="preserve">
     <value>Não foi possível verificar o Edgepad {0}, então ele não foi instalado.</value>
   </data>
+  <data name="Balloon_UpdateElevated" xml:space="preserve">
+    <value>O Edgepad {0} não foi instalado porque o Edgepad está sendo executado como administrador. Saia do Edgepad, inicie-o normalmente e atualize de novo.</value>
+  </data>
   <data name="Balloon_UpdateFailed" xml:space="preserve">
     <value>Não foi possível instalar o Edgepad {0}. Clique para abrir a página da versão.</value>
   </data>

@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Text;
+using Edgepad.DesktopApp;
 
 namespace Edgepad.Updates;
 
@@ -14,6 +15,9 @@ internal enum UpdateOutcome
 
     /// <summary>The network, the disk or the start failed. Nothing was installed.</summary>
     Failed,
+
+    /// <summary>An installed copy running as administrator: its per-user setup is never run with that token.</summary>
+    Elevated,
 }
 
 /// <summary>
@@ -38,7 +42,9 @@ internal static class WindowsUpdater
             ? UpdatePaths.FallbackDirectory()
             : UpdatePaths.ChooseDirectory(
                 Path.GetDirectoryName(runningPath) ?? string.Empty, UpdatePaths.FallbackDirectory(), UpdatePaths.IsWritable);
-        return InstallAsync(version, runningPath, installed, directory, UpdateKey.Spki(), null, RunSetupAsync, progress, ct);
+        return InstallAsync(
+            version, runningPath, installed, Environment.IsPrivilegedProcess, directory, UpdateKey.Spki(), null, RunSetupAsync,
+            progress, ct);
     }
 
     /// <summary>
@@ -49,6 +55,7 @@ internal static class WindowsUpdater
         Version version,
         string runningPath,
         bool installed,
+        bool elevated,
         string directory,
         byte[] spki,
         HttpMessageHandler? handler,
@@ -56,6 +63,13 @@ internal static class WindowsUpdater
         IProgress<int>? progress,
         CancellationToken ct)
     {
+        // The setup and the Edgepad it starts again are files the user's own programs can write: neither gets this token.
+        if (installed && elevated)
+        {
+            Log.Write($"Edgepad {version}: not installed while Edgepad runs as administrator");
+            return UpdateOutcome.Elevated;
+        }
+
         string? partial = null;
         var name = installed ? UpdateCheck.SetupName(version) : UpdateCheck.ExeName(version);
         try
@@ -79,6 +93,12 @@ internal static class WindowsUpdater
             }
 
             Directory.CreateDirectory(directory);
+            if (installed && IsLink(directory))
+            {
+                Log.Write($"Edgepad {version}: the download folder is a link; nothing was installed");
+                return UpdateOutcome.Unverified;
+            }
+
             var target = Path.Combine(directory, name);
             partial = target + ".download";
 
@@ -99,15 +119,16 @@ internal static class WindowsUpdater
             partial = null;
             if (installed)
             {
-                // Held so that nothing can change it between this check and its end.
+                // Held from before the check until the setup ends, so that nothing can change it. A setup that asks this
+                // copy to quit is running by then, and Windows lets nobody write a running program.
                 await using var held = new FileStream(target, FileMode.Open, FileAccess.Read, FileShare.Read);
-                if (!UpdateVerifier.HashesMatch(UpdateVerifier.HashFile(held), expected))
+                if (CheckedPath(held, target, expected) is not { } checkedPath)
                 {
-                    Log.Write($"Edgepad {version}: the setup changed after its download; it was not run");
+                    Log.Write($"Edgepad {version}: the setup is not the file that was downloaded; it was not run");
                     return UpdateOutcome.Unverified;
                 }
 
-                var setup = new ProcessStartInfo(target) { UseShellExecute = false };
+                var setup = new ProcessStartInfo(checkedPath) { UseShellExecute = false };
                 foreach (var argument in SilentSetup)
                 {
                     setup.ArgumentList.Add(argument);
@@ -148,6 +169,30 @@ internal static class WindowsUpdater
             }
         }
     }
+
+    /// <summary>
+    /// The path to start <paramref name="held"/> by: the one Windows gives the open file, when that is
+    /// <paramref name="target"/> with no link in it and the file still has the signed list's digest. Else null.
+    /// </summary>
+    internal static string? CheckedPath(FileStream held, string target, byte[] expected)
+    {
+        if (IsLink(target) || Path.GetDirectoryName(target) is not { } folder || IsLink(folder))
+        {
+            return null;
+        }
+
+        try
+        {
+            var path = AppFiles.RealPath(held, target);
+            return UpdateVerifier.HashesMatch(UpdateVerifier.HashFile(held), expected) ? path : null;
+        }
+        catch (InvalidDataException)
+        {
+            return null;
+        }
+    }
+
+    private static bool IsLink(string path) => File.GetAttributes(path).HasFlag(FileAttributes.ReparsePoint);
 
     private static async Task<int> RunSetupAsync(ProcessStartInfo start, CancellationToken ct)
     {

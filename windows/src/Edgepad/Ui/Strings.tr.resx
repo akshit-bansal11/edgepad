@@ -607,6 +607,9 @@ Güvenilen telefonlar unutuldu ama PIN sıfırlanamadı: bir ayar dosyası kald�
   <data name="Balloon_UpdateUnverified" xml:space="preserve">
     <value>Edgepad {0} doğrulanamadı, bu yüzden yüklenmedi.</value>
   </data>
+  <data name="Balloon_UpdateElevated" xml:space="preserve">
+    <value>Edgepad yönetici olarak çalıştığı için Edgepad {0} kurulmadı. Edgepad’den çıkın, normal şekilde başlatın ve yeniden güncelleyin.</value>
+  </data>
   <data name="Balloon_UpdateFailed" xml:space="preserve">
     <value>Edgepad {0} yüklenemedi. Sürüm sayfasını açmak için tıklayın.</value>
   </data>

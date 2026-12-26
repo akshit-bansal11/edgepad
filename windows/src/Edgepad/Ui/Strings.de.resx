@@ -617,6 +617,9 @@ Die vertrauten Handys wurden vergessen, aber die PIN konnte nicht zurückgesetzt
   <data name="Balloon_UpdateUnverified" xml:space="preserve">
     <value>Edgepad {0} konnte nicht geprüft werden und wurde deshalb nicht installiert.</value>
   </data>
+  <data name="Balloon_UpdateElevated" xml:space="preserve">
+    <value>Edgepad {0} wurde nicht installiert, weil Edgepad als Administrator läuft. Beende Edgepad, starte es normal und aktualisiere erneut.</value>
+  </data>
   <data name="Balloon_UpdateFailed" xml:space="preserve">
     <value>Edgepad {0} konnte nicht installiert werden. Klicken, um die Release-Seite zu öffnen.</value>
   </data>
