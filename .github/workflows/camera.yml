@@ -111,6 +111,13 @@ jobs:
         run: |
           ./target/release/edgepad-camera-setup.exe remove | Out-Host
           if ($LASTEXITCODE -notin 0, 3) { exit 1 }
+          # Built as ci.yml builds the app's copy, one package at a time: a build of the whole workspace can relink the DLL
+          # after setup has taken it in, and the app would then not know what setup installed for its own.
+          cargo build --release --locked -p edgepad-camera-source
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $env:EDGEPAD_CAMERA_DLL = "$PWD/target/release/edgepad_camera.dll"
+          cargo build --release --locked -p edgepad-camera-setup
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
           New-Item ../windows/src/Edgepad/Desktop -ItemType Directory -Force | Out-Null
           Copy-Item target/release/edgepad_camera.dll, target/release/edgepad-camera-setup.exe, target/release/edgepad-camera-host.exe ../windows/src/Edgepad/Desktop/
           Set-Location ..
