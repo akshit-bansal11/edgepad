@@ -755,8 +755,8 @@ private fun MainActivity.phoneControl(label: String): View {
             if (!syncing) {
                 settings.phoneControl = on
                 ShareService.controlSwitched()
-                if (on && !LaptopControlService.enabled(this)) {
-                    askControl()
+                if (on) {
+                    askControl(LaptopControlService.enabled(this))
                     show()
                 }
             }
@@ -783,18 +783,26 @@ private fun MainActivity.phoneControl(label: String): View {
     return column(made, next)
 }
 
-/** What it allows and where Android asks for it. Leaving without going there leaves the switch off. */
-private fun MainActivity.askControl() {
-    var text = ui.string(R.string.phone_control_sheet) + "\n\n" + ui.string(R.string.phone_control_reach)
-    // Android 13 and later may refuse the switch to an app installed from a file.
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-        text += "\n\n" + ui.string(R.string.phone_control_restricted)
+/**
+ * What it allows, at every turn-on, and where Android asks for it while its switch is not yet [granted]. Leaving
+ * without agreeing leaves the switch off.
+ */
+private fun MainActivity.askControl(granted: Boolean) {
+    var text = ui.string(R.string.phone_control_reach)
+    if (!granted) {
+        text = ui.string(R.string.phone_control_sheet) + "\n\n" + text
+        // Android 13 and later may refuse the switch to an app installed from a file.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            text += "\n\n" + ui.string(R.string.phone_control_restricted)
+        }
     }
     AlertDialog
         .Builder(this)
         .setTitle(R.string.phone_control)
         .setMessage(text)
-        .setPositiveButton(R.string.phone_control_open) { _, _ -> openControlSettings() }
+        .setPositiveButton(if (granted) android.R.string.ok else R.string.phone_control_open) { _, _ ->
+            if (!granted) openControlSettings()
+        }
         .setNegativeButton(android.R.string.cancel) { _, _ -> settings.phoneControl = false }
         .setOnCancelListener { settings.phoneControl = false }
         .show()
