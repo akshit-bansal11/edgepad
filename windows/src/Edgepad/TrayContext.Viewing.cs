@@ -1,4 +1,3 @@
-using System.Globalization;
 using Edgepad.Streaming;
 using Edgepad.Ui;
 
@@ -14,7 +13,7 @@ internal sealed partial class TrayContext
     private bool HiddenView => stopRows.Count > 0;
 
     private string TooltipFor(string status) => TrayStatus.Tooltip(
-        viewer is null ? status : string.Format(CultureInfo.CurrentCulture, Strings.Viewing_Now, viewer),
+        viewer is null ? status : Strings.Viewing_Now.Fill(viewer),
         MaxTooltipLength);
 
     // Raised on any thread.
@@ -37,7 +36,7 @@ internal sealed partial class TrayContext
         var names = TrayRows.Viewers(LiveViews.Shared.All.Select(view => view.Phone), LaptopCamera.In(pin.Folder).Status.Phone);
         foreach (var name in names)
         {
-            var label = string.Format(CultureInfo.CurrentCulture, Strings.Viewing_StopName, name);
+            var label = Strings.Viewing_StopName.Fill(name);
             stopRows.Add(Row(label.Replace("&", "&&", StringComparison.Ordinal), Icons.Close, () => StopViewing(name)));
         }
 
