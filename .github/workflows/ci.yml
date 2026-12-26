@@ -820,7 +820,7 @@ jobs:
       - run: cargo build --release --locked
       # Frames of kind 2 through the engine's pipe into the installed camera, read as an app reads a webcam.
       - name: The phone as a webcam, through the virtual camera
-        if: false # back before the lane merges
+        if: runner.os == 'Windows'
         shell: pwsh
         run: |
           $store = 'Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\webcam'
@@ -895,7 +895,6 @@ jobs:
             $p.Refresh()
             "${label}: private $([math]::Round($p.PrivateMemorySize64 / 1MB, 1)) MB, processor $([math]::Round($p.TotalProcessorTime.TotalMilliseconds - $cpu)) ms in 10 s"
           }
-          $env:EDGEPAD_TRACE = '1'
           $p = Start-Process $exe -PassThru -RedirectStandardError "$shots/trace.txt"
           Start-Sleep 8
           Measure-It $p 'window open'

@@ -302,13 +302,9 @@ impl App {
         let Some(shown) = &mut self.shown else {
             return;
         };
-        if std::env::var_os("EDGEPAD_TRACE").is_some() {
-            eprintln!("frame {:?}", shown.context.repaint_causes());
-        }
         let input = shown.input.take_egui_input(&shown.window);
         let mut acts = Vec::new();
         let model = &self.model;
-        let started = Instant::now();
         let mut output = shown.context.run_ui(input, |ui| {
             acts = pages::draw(ui, model);
         });
@@ -327,9 +323,6 @@ impl App {
             Vec::new(),
             &shown.window,
         );
-        if std::env::var_os("EDGEPAD_TRACE").is_some() {
-            eprintln!("painted in {} ms", started.elapsed().as_millis());
-        }
         let delay = output
             .viewport_output
             .get(&ViewportId::ROOT)
@@ -473,9 +466,6 @@ impl ApplicationHandler<Wake> for App {
     }
 
     fn window_event(&mut self, _: &ActiveEventLoop, id: WindowId, event: WindowEvent) {
-        if std::env::var_os("EDGEPAD_TRACE").is_some() {
-            eprintln!("event {event:?}");
-        }
         let Some(shown) = &mut self.shown else {
             return;
         };
