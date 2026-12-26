@@ -669,7 +669,7 @@ Die vertrauten Handys wurden vergessen, aber die PIN konnte nicht zurückgesetzt
     <value>Weiter herunterladen</value>
   </data>
   <data name="Menu_ClipboardHistory" xml:space="preserve">
-    <value>Zwischenablage-&amp;Historie</value>
+    <value>Zwischenabla&amp;ge-Historie</value>
   </data>
   <data name="Menu_ClipboardHistoryTip" xml:space="preserve">
     <value>Letzte Kopien von diesem Laptop und vom Handy. Nur im Arbeitsspeicher gehalten.</value>
