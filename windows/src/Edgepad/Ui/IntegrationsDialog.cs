@@ -1,6 +1,5 @@
 using System.Globalization;
 using Edgepad.Dashboard;
-using Edgepad.DesktopApp;
 
 namespace Edgepad.Ui;
 

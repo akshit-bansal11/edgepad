@@ -73,8 +73,36 @@ internal sealed partial class TrayContext
     private void AnnounceMacro(string name) =>
         ui.Post(_ => Balloon(Strings.Balloon_MacroAdded.Fill(name), ToolTipIcon.Info), null);
 
+    /// <summary>
+    /// Restart as administrator: in the menu only while input is being refused, since that is when it is the answer; in
+    /// Settings the rest of the time. Never offered to a copy that already has the rights.
+    /// </summary>
+    private void RefreshAdminRows()
+    {
+        var offer = !Environment.IsPrivilegedProcess;
+        restartAdminRow.Available = offer && inputBlocked;
+        restartAdminSettingsRow.Available = offer && !inputBlocked;
+        restartSeparator.Available = restartAdminSettingsRow.Available;
+        RestyleIfOpen();
+    }
+
     /// <summary>From a session's thread: the injector started or stopped being refused.</summary>
-    private void OnInputBlocked(bool blocked) => ui.Post(_ => inputBlocked = blocked, null);
+    private void OnInputBlocked(bool blocked) => ui.Post(
+        _ =>
+        {
+            inputBlocked = blocked;
+            RefreshAdminRows();
+        },
+        null);
+
+    /// <summary>A row shown or hidden while the menu is open changes its height, so it is measured again.</summary>
+    private void RestyleIfOpen()
+    {
+        if (menu.Visible)
+        {
+            menu.Restyle();
+        }
+    }
 
     private string PhoneLabel()
     {
@@ -107,7 +135,7 @@ internal sealed partial class TrayContext
 
     private void SetStatus(LaptopStatus status) => ui.Post(_ => ApplyStatus(status), null);
 
-    /// <summary>The app's status line and the connect/drop notice, for one status. On the UI thread only.</summary>
+    /// <summary>The header, the tooltip, the icon's dot and the connect/drop notice, for one status. On the UI thread only.</summary>
     private void ApplyStatus(LaptopStatus status)
     {
         // A phone's name may have changed with it.
@@ -121,7 +149,9 @@ internal sealed partial class TrayContext
 
         var shown = statusMemory.Resolve(status, now);
         shownNow = shown;
+        menu.Header.SetStatus(shown);
         Publish();
+        icon.Text = TooltipFor(shown.Text);
 
         var connected = shown.IsConnected;
         if (connected == wasConnected)
@@ -135,8 +165,10 @@ internal sealed partial class TrayContext
         {
             // The refusal belonged to the session that just ended.
             inputBlocked = false;
+            RefreshAdminRows();
         }
 
+        ApplyTrayIcon();
         if (now - startedAt < SettleMs)
         {
             return;

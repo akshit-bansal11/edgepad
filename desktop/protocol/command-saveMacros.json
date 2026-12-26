@@ -1,1 +1,0 @@
-{ "m": "command", "id": 60, "command": { "type": "saveMacros", "revision": 3, "items": [{ "name": "Notes", "kind": "open", "target": "notepad.exe", "arguments": null, "icon": null, "folder": "Work" }], "folders": [{ "name": "Work", "scene": true, "closeOthers": false }] } }

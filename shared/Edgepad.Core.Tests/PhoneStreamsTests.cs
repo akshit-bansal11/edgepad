@@ -1,4 +1,3 @@
-using Edgepad.DesktopApp;
 using Edgepad.Protocol;
 using Edgepad.Streaming;
 using Xunit;
@@ -7,9 +6,6 @@ namespace Edgepad.Tests;
 
 public class PhoneStreamsTests
 {
-    private static readonly byte[] KeyUnit = [0, 0, 0, 1, 0x67, 1, 2, 3];
-    private static readonly byte[] DeltaUnit = [0, 0, 0, 1, 0x41, 1, 2, 3];
-
     private readonly List<string> sent = [];
 
     private PhoneStreams Streams() => new(sent.Add, TimeSpan.FromSeconds(5));
@@ -142,32 +138,6 @@ public class PhoneStreamsTests
     }
 
     [Fact]
-    public async Task APictureLostForGoodIsLostThenOffOnce()
-    {
-        var output = new Output();
-        var ends = new VideoEnd(TimeSpan.FromMilliseconds(50));
-
-        ends.Gone(3, onPurpose: false, output);
-        ends.Gone(3, onPurpose: false, output);
-        await Task.Delay(500, TestContext.Current.CancellationToken);
-
-        Assert.Equal([DesktopVideoState.Lost, DesktopVideoState.Lost, DesktopVideoState.Off], output.Said);
-    }
-
-    [Fact]
-    public async Task APictureBackInTimeIsNeverSaidOff()
-    {
-        var output = new Output();
-        var ends = new VideoEnd(TimeSpan.FromMilliseconds(200));
-
-        ends.Gone(3, onPurpose: false, output);
-        ends.Arrived(3);
-        await Task.Delay(600, TestContext.Current.CancellationToken);
-
-        Assert.Equal([DesktopVideoState.Lost], output.Said);
-    }
-
-    [Fact]
     public void LeavingThePageWhileLiveIsOffAtOnceAndStartWorksAgain()
     {
         var streams = Streams();
@@ -217,68 +187,11 @@ public class PhoneStreamsTests
     }
 
     [Fact]
-    public void EveryRefusalHasItsOwnError()
+    public void EveryRefusalHasItsOwnReason()
     {
-        Assert.Equal(DesktopError.NoPhone, PhoneStreams.Refusal(false, false, false));
-        Assert.Equal(DesktopError.NeedsNetwork, PhoneStreams.Refusal(true, false, true));
-        Assert.Equal(DesktopError.OldPhone, PhoneStreams.Refusal(true, true, false));
+        Assert.Equal(StreamRefusal.NoPhone, PhoneStreams.Refusal(false, false, false));
+        Assert.Equal(StreamRefusal.NeedsNetwork, PhoneStreams.Refusal(true, false, true));
+        Assert.Equal(StreamRefusal.OldPhone, PhoneStreams.Refusal(true, true, false));
         Assert.Null(PhoneStreams.Refusal(true, true, true));
-    }
-
-    [Fact]
-    public void ThirdUnitIsDroppedAndAllUpToTheNextKeyFrame()
-    {
-        var queue = new VideoQueue();
-
-        Assert.False(queue.Offer(2, false, DeltaUnit, out var ask));
-        Assert.True(ask);
-        Assert.True(queue.Offer(2, true, KeyUnit, out _));
-        Assert.True(queue.Offer(2, false, DeltaUnit, out _));
-        Assert.False(queue.Offer(2, false, DeltaUnit, out ask));
-        Assert.True(ask);
-        Assert.NotNull(queue.Take());
-        Assert.False(queue.Offer(2, false, DeltaUnit, out ask));
-        Assert.False(ask);
-        Assert.True(queue.Offer(2, true, KeyUnit, out _));
-    }
-
-    [Fact]
-    public void AStoppedStreamPassesNothingOn()
-    {
-        var output = new Output();
-        var live = true;
-        var picture = new AppPicture(3, output, () => live, () => { });
-        picture.Configure(1280, 720);
-        picture.Show(KeyUnit);
-        live = false;
-
-        picture.Show(KeyUnit);
-        picture.State(MediaCode.Live);
-
-        Assert.Equal(1, output.States);
-        var frame = Assert.Single(output.Frames);
-        Assert.Equal((3, 1), (frame[0], frame[1]));
-        Assert.Equal(KeyUnit, frame[10..]);
-    }
-
-    private sealed class Output : IPhoneVideoOut
-    {
-        public int States { get; private set; }
-
-        public List<byte[]> Frames { get; } = [];
-
-        public List<DesktopVideoState> Said { get; } = [];
-
-        public void State(int stream, DesktopVideoState state, int width, int height)
-        {
-            States++;
-            Said.Add(state);
-        }
-
-        public bool Unit(int stream, bool key, byte[] frame)
-        {
-            Frames.Add(frame);
-            return false;
-        }
     }
 }

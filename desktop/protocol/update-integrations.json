@@ -1,1 +1,0 @@
-{ "m": "update", "key": "integrations", "value": { "stats": true, "developer": true, "agents": [{ "id": "codex", "name": "Codex", "state": "manualSteps", "connected": false, "busy": false, "restart": false, "commands": ["codex plugin add edgepad"], "steps": "1. Install Codex.", "lastHeard": null }] } }

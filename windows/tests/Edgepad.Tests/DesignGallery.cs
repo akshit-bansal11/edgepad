@@ -2,7 +2,6 @@ using System.Drawing.Imaging;
 using System.Reflection;
 using Edgepad.Annotation;
 using Edgepad.Dashboard;
-using Edgepad.DesktopApp;
 using Edgepad.Net;
 using Edgepad.Transfer;
 using Edgepad.Ui;

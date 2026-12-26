@@ -1,6 +1,5 @@
 using System.Runtime.InteropServices;
 using Edgepad.Blob;
-using Edgepad.DesktopApp;
 using Edgepad.Hooks;
 using Edgepad.Protocol;
 using Edgepad.Ui;

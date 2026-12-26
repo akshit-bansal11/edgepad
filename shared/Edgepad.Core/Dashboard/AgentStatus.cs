@@ -1,4 +1,4 @@
-namespace Edgepad.DesktopApp;
+namespace Edgepad.Dashboard;
 
 /// <summary>Where an AI tool stands with Edgepad, as Edgepad shows it.</summary>
 internal enum AgentState

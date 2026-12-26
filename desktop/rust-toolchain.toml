@@ -1,5 +1,0 @@
-# The compiler that builds the app inside the Windows exe. The same one camera/ pins.
-[toolchain]
-channel = "1.101.0"
-components = ["clippy", "rustfmt"]
-profile = "minimal"

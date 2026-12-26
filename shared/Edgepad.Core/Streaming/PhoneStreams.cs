@@ -1,9 +1,18 @@
-using System.Buffers.Binary;
-using System.Diagnostics;
-using Edgepad.DesktopApp;
 using Edgepad.Protocol;
 
 namespace Edgepad.Streaming;
+
+/// <summary>Why the phone cannot be asked for its picture.</summary>
+internal enum StreamRefusal
+{
+    NoPhone,
+
+    /// <summary>The phone is linked by Bluetooth.</summary>
+    NeedsNetwork,
+
+    /// <summary>The Edgepad on the phone does not hear asks.</summary>
+    OldPhone,
+}
 
 /// <summary>
 /// The phone's screen (2) and camera (3) as one session knows them: what it asked for, what the phone said, and whether
@@ -30,8 +39,8 @@ internal sealed class PhoneStreams(Action<string> send, TimeSpan limit, ShareCoo
     private readonly bool[] showing = new bool[4];
 
     /// <summary>Why a start cannot be asked for, or null.</summary>
-    public static string? Refusal(bool linked, bool network, bool knowsStreams) =>
-        !linked ? DesktopError.NoPhone : !network ? DesktopError.NeedsNetwork : !knowsStreams ? DesktopError.OldPhone : null;
+    public static StreamRefusal? Refusal(bool linked, bool network, bool knowsStreams) =>
+        !linked ? StreamRefusal.NoPhone : !network ? StreamRefusal.NeedsNetwork : !knowsStreams ? StreamRefusal.OldPhone : null;
 
     /// <summary>The phone's word for it, or live while its picture arrives without one.</summary>
     public StreamState State(int stream)
@@ -237,208 +246,6 @@ internal sealed class PhoneAsks
         lock (gate)
         {
             return until.TryGetValue(key, out var end) && nowMs < end;
-        }
-    }
-}
-
-/// <summary>
-/// The end of a picture the app was given. One lost by accident is said lost, then off once when
-/// <paramref name="grace"/> passes with none back; one ended on purpose is off at once.
-/// </summary>
-internal sealed class VideoEnd(TimeSpan grace)
-{
-    private readonly Lock gate = new();
-    private readonly int[] era = new int[4];
-
-    /// <summary>A picture of the stream is coming in again.</summary>
-    public void Arrived(int stream)
-    {
-        lock (gate)
-        {
-            era[stream]++;
-        }
-    }
-
-    public void Gone(int stream, bool onPurpose, IPhoneVideoOut output)
-    {
-        lock (gate)
-        {
-            var mine = ++era[stream];
-            output.State(stream, onPurpose ? DesktopVideoState.Off : DesktopVideoState.Lost, 0, 0);
-            if (!onPurpose)
-            {
-                _ = Later(stream, mine, output);
-            }
-        }
-    }
-
-    private async Task Later(int stream, int mine, IPhoneVideoOut output)
-    {
-        await Task.Delay(grace).ConfigureAwait(false);
-        lock (gate)
-        {
-            if (era[stream] == mine)
-            {
-                output.State(stream, DesktopVideoState.Off, 0, 0);
-            }
-        }
-    }
-}
-
-/// <summary>Where the phone's pictures go. Called on a media socket's thread.</summary>
-internal interface IPhoneVideoOut
-{
-    void State(int stream, DesktopVideoState state, int width, int height);
-
-    /// <summary>One unit, framed for the app. True: the phone is to send a key frame.</summary>
-    bool Unit(int stream, bool key, byte[] frame);
-}
-
-/// <summary>The one way out for the phone's pictures: the desktop app.</summary>
-internal static class PhoneVideo
-{
-    public static IPhoneVideoOut? Out { get; set; }
-}
-
-/// <summary>
-/// One media socket's records as the app takes them. <paramref name="current"/> is false once the stream was stopped or
-/// taken over, and nothing is passed on from then.
-/// </summary>
-internal sealed class AppPicture(int stream, IPhoneVideoOut output, Func<bool> current, Action askKey) : ISinkPicture
-{
-    private const int Header = 10;
-
-    private readonly Stopwatch clock = Stopwatch.StartNew();
-    private int width;
-    private int height;
-
-    public void Configure(int width, int height)
-    {
-        (this.width, this.height) = (width, height);
-        Tell(DesktopVideoState.Live);
-    }
-
-    public void Show(byte[] unit)
-    {
-        if (!current())
-        {
-            return;
-        }
-
-        var key = IsKey(unit);
-        var frame = new byte[Header + unit.Length];
-        frame[0] = (byte)stream;
-        frame[1] = key ? (byte)1 : (byte)0;
-        BinaryPrimitives.WriteUInt64LittleEndian(frame.AsSpan(2), (ulong)clock.Elapsed.TotalMicroseconds);
-        unit.CopyTo(frame, Header);
-        if (output.Unit(stream, key, frame))
-        {
-            askKey();
-        }
-    }
-
-    public void State(MediaCode code)
-    {
-        if (code != MediaCode.Live)
-        {
-            Tell(code switch
-            {
-                MediaCode.Blocked => DesktopVideoState.Locked,
-                MediaCode.Stopped => DesktopVideoState.Waiting,
-                _ => DesktopVideoState.Lost,
-            });
-        }
-        else if (width > 0)
-        {
-            Tell(DesktopVideoState.Live);
-        }
-    }
-
-    // An IDR picture (5), or the parameters the phone puts before one (7).
-    private static bool IsKey(ReadOnlySpan<byte> unit)
-    {
-        for (var i = 0; i + 3 < unit.Length; i++)
-        {
-            if (unit[i] == 0 && unit[i + 1] == 0 && unit[i + 2] == 1 && (unit[i + 3] & 0x1f) is 5 or 7)
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    private void Tell(DesktopVideoState state)
-    {
-        if (current())
-        {
-            var live = state == DesktopVideoState.Live;
-            output.State(stream, state, live ? width : 0, live ? height : 0);
-        }
-    }
-}
-
-/// <summary>
-/// The units waiting for the app: at most two a stream, then none until the next key frame, which is asked for once. A
-/// stream starts at a key frame. Never blocks.
-/// </summary>
-internal sealed class VideoQueue
-{
-    private const int MostWaiting = 2;
-
-    private readonly Lock gate = new();
-    private readonly Queue<(int Stream, byte[] Frame)> units = new();
-    private readonly int[] waiting = new int[4];
-    private readonly bool[] flowing = new bool[4];
-    private readonly bool[] asked = new bool[4];
-
-    /// <summary>Whether the unit was taken; <paramref name="ask"/> when a key frame is to be asked for.</summary>
-    public bool Offer(int stream, bool key, byte[] frame, out bool ask)
-    {
-        lock (gate)
-        {
-            ask = false;
-            if (waiting[stream] < MostWaiting && (key || flowing[stream]))
-            {
-                flowing[stream] = true;
-                if (key)
-                {
-                    asked[stream] = false;
-                }
-
-                waiting[stream]++;
-                units.Enqueue((stream, frame));
-                return true;
-            }
-
-            flowing[stream] = false;
-            ask = !asked[stream];
-            asked[stream] = true;
-            return false;
-        }
-    }
-
-    public byte[]? Take()
-    {
-        lock (gate)
-        {
-            if (!units.TryDequeue(out var next))
-            {
-                return null;
-            }
-
-            waiting[next.Stream]--;
-            return next.Frame;
-        }
-    }
-
-    /// <summary>The app's decoder needs a key frame: the next unit that is not one asks for it.</summary>
-    public void Want(int stream)
-    {
-        lock (gate)
-        {
-            flowing[stream] = false;
-            asked[stream] = false;
         }
     }
 }

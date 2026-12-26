@@ -7,7 +7,7 @@ using Microsoft.Win32;
 
 namespace Edgepad;
 
-/// <summary>The Wi-Fi and USB settings: the switch, its question, the firewall step, QR pairing and listening.</summary>
+/// <summary>The tray's Wi-Fi and USB rows: the switch, its question, the firewall step, QR pairing and listening.</summary>
 internal sealed partial class TrayContext
 {
     /// <summary>
@@ -18,13 +18,16 @@ internal sealed partial class TrayContext
         // The question or the elevation prompt is still open: a second toggle would start a second AllowThenListen.
         if (allowingNetwork)
         {
+            networkRow.Checked = !on;
             return;
         }
 
         var answer = on ? AskNetwork(firstRun: false, dialogOwner) : null;
         if (on && answer is not { On: true })
         {
-            // The question could not be shown: say so, or nothing would happen without a word.
+            networkRow.Checked = false;
+
+            // The question could not be shown: say so, or the switch would untick itself without a word.
             if (answer is null)
             {
                 Balloon(Strings.Error_SettingNotSaved, ToolTipIcon.Warning);
@@ -83,8 +86,9 @@ internal sealed partial class TrayContext
     {
         if (!networkSettings.SetEnabled(on))
         {
+            networkRow.Checked = !on;
             Ask.Message(
-                dialogOwner,
+                null,
                 Strings.Error_SettingNotSaved,
                 Strings.Network_Title,
                 MessageBoxIcon.Error);
@@ -114,7 +118,7 @@ internal sealed partial class TrayContext
 
     /// <summary>
     /// Every way to the firewall step. The exe is remembered whatever the answer, so a no is not asked again at the next
-    /// launch; the app's firewall row, shown after a no, is the way back.
+    /// launch; the menu's Allow row, shown after a no, is the way back.
     /// </summary>
     private void AllowFirewall(Action<bool> done)
     {
@@ -133,12 +137,29 @@ internal sealed partial class TrayContext
     private void ReportFirewall(bool allowed)
     {
         firewallRefused = !allowed;
+        RefreshNetworkRows();
         if (!allowed)
         {
             Balloon(
                 Strings.Balloon_FirewallNotChanged,
                 ToolTipIcon.Warning);
         }
+    }
+
+    /// <summary>
+    /// The network switch and the rows that hang off it. Run as the menu opens and again whenever the switch, the firewall
+    /// step or the listener changes, so an open menu never shows the old answer.
+    /// </summary>
+    private void RefreshNetworkRows()
+    {
+        networkRow.Checked = networkSettings.Load().Enabled;
+        networkRow.Enabled = !allowingNetwork;
+        pairPhoneRow.Available = network.Port is not null && qrSetting.Enabled;
+        qrPairRow.Checked = qrSetting.Enabled;
+        networkProblem.Text = Mnemonic.Escape(networkTrouble ?? string.Empty);
+        networkProblem.Available = networkRow.Checked && networkTrouble is not null;
+        firewallRow.Available = networkRow.Checked && firewallRefused && !allowingNetwork;
+        RestyleIfOpen();
     }
 
     /// <summary>The second-player switch. It holds from this moment whether or not it could be saved; off ends the guest.</summary>
@@ -172,8 +193,10 @@ internal sealed partial class TrayContext
         network.Qr.Allowed = on;
         if (!on)
         {
-            ClosePairing();
+            PairPhoneWindow.CloseShown();
         }
+
+        RefreshNetworkRows();
     }
 
     /// <summary>
@@ -185,13 +208,14 @@ internal sealed partial class TrayContext
     {
         if (on && !Ask.Confirm(dialogOwner, Strings.Wake_Explain, "Edgepad", MessageBoxIcon.Information, Strings.Dialog_TurnOn, Strings.Common_Cancel))
         {
+            wakeRow.Checked = false;
             return;
         }
 
-        wakeApplying = true;
+        wakeRow.Enabled = false;
         WakeAdapters.Apply(on, pin.Folder, done =>
         {
-            wakeApplying = false;
+            wakeRow.Enabled = true;
             if (done == true)
             {
                 SaveSwitch(wakeSetting, on);
@@ -203,6 +227,7 @@ internal sealed partial class TrayContext
                 return;
             }
 
+            wakeRow.Checked = !on;
             if (done == false)
             {
                 Balloon(Strings.Wake_Failed, ToolTipIcon.Warning);
@@ -211,7 +236,7 @@ internal sealed partial class TrayContext
     }
 
     /// <summary>
-    /// Remote access: one field for the relay's address. Empty turns it off, which ends every wait and every
+    /// The Remote access row: one field for the relay's address. Empty turns it off, which ends every wait and every
     /// connection through the relay at once. The connected phone is told either way, over its own link.
     /// </summary>
     private void ChangeRemote()
@@ -259,6 +284,8 @@ internal sealed partial class TrayContext
         {
             networkTrouble = NetworkStatus.Problem(network.Start(config.Port), network.IsAnnounced);
         }
+
+        RefreshNetworkRows();
     }
 
     // Sockets opened before sleep may not survive it. Raised on SystemEvents' thread; the listener is the UI thread's.

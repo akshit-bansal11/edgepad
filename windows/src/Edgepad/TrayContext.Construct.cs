@@ -23,6 +23,7 @@ internal sealed partial class TrayContext
 {
     public TrayContext(EventWaitHandle quit, EventWaitHandle open, bool show)
     {
+        // First, because the menu's Opening handler below reads it.
         networkSettings = NetworkSettings.ForCurrentUser(pin.Folder);
         firewallMemory = FirewallMemory.ForCurrentUser(pin.Folder);
         clipboardSetting = ClipboardSetting.ForCurrentUser(pin.Folder);
@@ -39,7 +40,7 @@ internal sealed partial class TrayContext
         updateSetting = UpdateSetting.ForCurrentUser(pin.Folder);
         updateChoice = new UpdateChoice(Path.Combine(pin.Folder, "update-choice.txt"));
 
-        // Made here; its events and Start() wait for the UI thread further down.
+        // Made here, before the menu rows below capture it; its events and Start() wait for the UI thread further down.
         integrations = new WindowsIntegrations(pin.Folder, Program.Version);
 
         // An install from before the first-run question asked about the clipboard had it on without a file. It keeps
@@ -49,19 +50,166 @@ internal sealed partial class TrayContext
             clipboardSetting.Set(true);
         }
 
+        // Click, not CheckedChanged: the menu sets Checked from the registry each time it opens, and that must
+        // read the key without writing it back — least of all deleting it after a failed read.
+        startWithWindows.Click += (_, _) => SaveStartWithWindows(startWithWindows.Checked);
+        dropCircleRow.Click += (_, _) => SaveDropCircle(dropCircleRow.Checked);
+        sendMenuRow.Click += (_, _) => SaveSendMenu(sendMenuRow.Checked);
+        sendFileRow.Click += (_, _) => PickAndSendFile();
+        transfersRow.Click += (_, _) => RevealTransfers();
+        macrosRow.Click += (_, _) => MacroEditor.Show(macros);
+        securityRow.Click += (_, _) => ShowSecurity();
+        integrationsRow.Click += (_, _) => ShowIntegrations();
+        developerRow.Click += (_, _) => integrations.SetDeveloper(developerRow.Checked);
+        developerIntegrationsRow.Click += (_, _) => ShowDevelopers();
+        networkRow.Click += (_, _) => ToggleNetwork(networkRow.Checked);
+        firewallRow.Click += (_, _) => AllowFirewall(ReportFirewall);
+        restartAdminRow.Click += (_, _) => RestartAsAdministrator();
+        restartAdminSettingsRow.Click += (_, _) => RestartAsAdministrator();
+        clipboardRow.Click += (_, _) => SaveClipboard(clipboardRow.Checked);
+        clipHistoryRow.Click += (_, _) => ShowClipboardPanel(paste: false);
+        phoneNotifyRow.Click += (_, _) => SaveSwitch(phoneNotifySetting, phoneNotifyRow.Checked);
+        transferNotifyRow.Click += (_, _) => SaveSwitch(transferNotifySetting, transferNotifyRow.Checked);
+        laptopNotifyRow.Click += (_, _) => _ = SaveLaptopNotifyAsync(laptopNotifyRow.Checked);
+        hotkeyRow.Click += (_, _) => ShowHotkeyWindow();
+        checkUpdates.Click += (_, _) => SaveCheckUpdates(checkUpdates.Checked);
+        documentationRow.Click += (_, _) => Open(DocumentationUrl, Strings.What_Documentation);
+        discordRow.Click += (_, _) => Open(DiscordUrl, Strings.What_Discord);
+        supportRow.Click += (_, _) => Open("mailto:" + SupportEmail, Strings.What_Support);
+        installRow.Click += (_, _) => _ = InstallUpdateAsync();
+        laterRow.Click += (_, _) => LaterUpdate();
+        skipRow.Click += (_, _) => SkipUpdate();
+        bluetoothRow.Click += (_, _) => Open("ms-settings:bluetooth", Strings.What_Bluetooth);
+        networkProblem.Click += (_, _) => OpenLog();
+        openLog.Click += (_, _) => OpenLog();
         VirtualPad.DriverMissing += OnDriverMissing;
         Session.InputBlocked += OnInputBlocked;
 
-        // The WinForms context for this thread, installed before anything posts to it: status updates arrive from
+        // The rows set once and left alone live one level down, so the menu itself is the things used every day.
+        // Three groups: the switches, the update rows, the links; then, only when it can be used, the elevation row.
+        settingsMenu.Items.Add(startWithWindows);
+        settingsMenu.Items.Add(dropCircleRow);
+        settingsMenu.Items.Add(sendMenuRow);
+        settingsMenu.Items.Add(new MenuSeparator());
+        settingsMenu.Items.Add(checkUpdates);
+        settingsMenu.Items.Add(Row(Strings.Menu_CheckUpdatesNow, Icons.Refresh, () => _ = CheckNowAsync()));
+        settingsMenu.Items.Add(new MenuSeparator());
+        settingsMenu.Items.Add(openLog);
+        settingsMenu.Items.Add(documentationRow);
+        settingsMenu.Items.Add(discordRow);
+        settingsMenu.Items.Add(supportRow);
+        settingsMenu.Items.Add(restartSeparator);
+        settingsMenu.Items.Add(restartAdminSettingsRow);
+        settingsRow.DropDown = settingsMenu;
+        settingsMenu.Opening += (_, _) => settingsMenu.Restyle();
+
+        clipboardMenu.Items.Add(clipboardRow);
+        clipboardMenu.Items.Add(clipHistoryRow);
+        clipboardMenu.Items.Add(hotkeyRow);
+        clipboardGroup.DropDown = clipboardMenu;
+        clipboardMenu.Opening += (_, _) => clipboardMenu.Restyle();
+
+        notificationsMenu.Items.Add(phoneNotifyRow);
+        notificationsMenu.Items.Add(transferNotifyRow);
+        notificationsMenu.Items.Add(laptopNotifyRow);
+        notificationsGroup.DropDown = notificationsMenu;
+        notificationsMenu.Opening += (_, _) => notificationsMenu.Restyle();
+
+        connectionsMenu.Items.Add(networkRow);
+        connectionsMenu.Items.Add(securityRow);
+        connectionsMenu.Items.Add(qrPairRow);
+        connectionsMenu.Items.Add(wakeRow);
+        connectionsMenu.Items.Add(remoteRow);
+        connectionsMenu.Items.Add(guestRow);
+        connectionsGroup.DropDown = connectionsMenu;
+        connectionsMenu.Opening += (_, _) => connectionsMenu.Restyle();
+
+        integrationsMenu.Items.Add(integrationsRow);
+        integrationsMenu.Items.Add(developerRow);
+        integrationsMenu.Items.Add(developerIntegrationsRow);
+        integrationsGroup.DropDown = integrationsMenu;
+        integrationsMenu.Opening += (_, _) => integrationsMenu.Restyle();
+
+        // The header is the menu's own. Under it, in the order the plan fixes: the update, then whatever is wrong or
+        // needs doing (rows that stay hidden while all is well), then the switches, the windows, the help, and Quit.
+        menu.Items.Add(transfersRow);
+        updateMenu.Items.Add(installRow);
+        updateMenu.Items.Add(laterRow);
+        updateMenu.Items.Add(skipRow);
+        updateMenu.Opening += (_, _) => updateMenu.Restyle();
+
+        menu.Items.Add(update);
+        menu.Items.Add(bluetoothRow);
+        menu.Items.Add(networkProblem);
+        menu.Items.Add(firewallRow);
+        menu.Items.Add(restartAdminRow);
+        menu.Items.Add(new MenuSeparator());
+        menu.Items.Add(sendFileRow);
+        menu.Items.Add(pairPhoneRow);
+        menu.Items.Add(macrosRow);
+        menu.Items.Add(clipboardGroup);
+        menu.Items.Add(notificationsGroup);
+        menu.Items.Add(new MenuSeparator());
+        menu.Items.Add(connectionsGroup);
+        menu.Items.Add(integrationsGroup);
+        menu.Items.Add(settingsRow);
+        menu.Items.Add(Row(Strings.Menu_Window, Icons.Smartphone, () =>
+        {
+            PhoneViewer.Lift();
+            DesktopWindow.Open(activate: true);
+        }));
+        menu.Items.Add(new MenuSeparator());
+        menu.Items.Add(Row(Strings.Menu_Quit, Icons.Close, QuitFromMenu));
+
+        // Read the settings each time the menu opens, so it never shows a stale state.
+        menu.Opening += (_, _) =>
+        {
+            startWithWindows.Checked = RunAtLogin.IsEnabled;
+            dropCircleRow.Checked = dropCircleSetting.Enabled;
+            sendMenuRow.Checked = sendMenuSetting.Enabled;
+            wakeRow.Checked = wakeSetting.Enabled;
+            guestRow.Checked = guestSetting.Enabled;
+            transfersRow.Available = toast?.CanReveal == true;
+            developerRow.Checked = integrations.Settings.Flag(IntegrationSettings.Developer);
+            securityRow.Hint = SecurityWindow.LevelName(pin.Level);
+            RefreshAdminRows();
+            RefreshNetworkRows();
+            bluetoothRow.Available = trust.TrustedPhones.Count == 0;
+            RefreshClipboardRows();
+            RefreshNotifyRows();
+            checkUpdates.Checked = updateSetting.Enabled;
+            openLog.Enabled = File.Exists(Log.FilePath);
+            macrosRow.Hint = Strings.Menu_MacrosCount.Fill(macros.Macros.Count, MacroStore.MaxMacros);
+            menu.Restyle();
+        };
+
+        // The exe's own icon (ApplicationIcon in the project), so the tray shows the Edgepad mark.
+        var mark = ExeIcon();
+        icon = new NotifyIcon { Icon = mark ?? SystemIcons.Application, Text = "Edgepad", ContextMenuStrip = menu, Visible = true };
+
+        // A right-click opens the menu through ContextMenuStrip. A left click opens the same one: the tray app
+        // has no window for it to show instead, and one menu for both keeps a single keyboard-reachable path.
+        icon.MouseUp += (_, e) =>
+        {
+            if (e.Button == MouseButtons.Left)
+            {
+                ShowMenu();
+            }
+        };
+
+        // Creating the menu installed the WinForms context on this thread; status updates arrive from
         // Bluetooth threads and are marshalled back here.
         ui = SynchronizationContext.Current ?? new WindowsFormsSynchronizationContext();
-        SynchronizationContext.SetSynchronizationContext(ui);
         notices = new PhoneToast(() => true);
 
         // A pairing key this account cannot open: that phone pairs again, and the owner is told once.
         pairedLinks.KeyUnreadable = name =>
             ui.Post(_ => Balloon(Strings.Balloon_PairAgain.Fill(name), ToolTipIcon.Warning), null);
         SetHotkey(clipboardSetting.Enabled);
+
+        // The taskbar's tile, light or dark, now and whenever Windows' theme changes (that arrives as General).
+        ApplyTrayIcon();
+        SystemEvents.UserPreferenceChanged += OnPreferenceChanged;
 
         // Built here and nowhere else: the overlay captures this thread's synchronisation context, and the
         // frames that ask it to show something arrive on a Bluetooth thread that has none of its own.
@@ -174,9 +322,15 @@ internal sealed partial class TrayContext
         relay = new RelayHost(identity, pairedLinks, host.Accept, () => host.IsRefusing, address => trust.Connections.Record(address, DateTimeOffset.UtcNow), Log.Write);
         pairedLinks.Changed = relay.Reconcile;
         relay.Away = ShowAway;
+        HiddenViews.Shared.Changed += OnHiddenViews;
         relay.Use(relaySetting.Load());
+        remoteRow.Click += (_, _) => ChangeRemote();
+        pairPhoneRow.Click += (_, _) => PairPhoneWindow.Open(network);
         qrSetting = QrSetting.In(pin.Folder);
         network.Qr.Allowed = qrSetting.Enabled;
+        qrPairRow.Click += (_, _) => SaveQrPairing(qrPairRow.Checked);
+        wakeRow.Click += (_, _) => ToggleWake(wakeRow.Checked);
+        guestRow.Click += (_, _) => SaveGuest(guestRow.Checked);
         SystemEvents.PowerModeChanged += OnPowerModeChanged;
 
         // An update is a new exe with no rule. Held before the first listen, or Windows' own alert would come first.
@@ -185,14 +339,14 @@ internal sealed partial class TrayContext
         ApplyNetwork();
         if (followExe)
         {
-            // Posted, for the same reason as the question below: the firewall step needs the message loop running.
+            // Posted, for the same reason as the question below: the firewall step needs the tray running.
             ui.Post(_ => FollowExe(), null);
         }
 
         updateTimer.Tick += (_, _) => _ = CheckForUpdateAsync();
         if (!networkSettings.HasChoice)
         {
-            // Posted, so it waits for the message loop rather than holding up this constructor. The update
+            // Posted, so it waits for the tray to be up and running rather than holding up this constructor. The update
             // check waits for the answer: its balloon must not be the first thing a new owner sees.
             askingFirstRun = true;
             ui.Post(
