@@ -1,4 +1,4 @@
-//! The pages, drawn as ui/pages/*.js and ui/app.css draw them. A right-to-left language mirrors every
+//! The pages. A right-to-left language mirrors every
 //! rectangle and aligns every line to the right.
 
 use std::collections::{BTreeMap, HashMap};
@@ -189,7 +189,7 @@ impl View {
 
 const TOAST: f64 = 6.0;
 
-/// Goes to a page as app.js `arrive` and `leave` do, and gives what the engine is to be told.
+/// Goes to a page, and gives what the engine is to be told about arriving and leaving.
 /// `devices/pair` is the Devices page with the pairing dialog up.
 pub fn arrive(model: &mut Model, view: &mut View, to: &str) -> Vec<Command> {
     let pair = to == "devices/pair";
@@ -1502,7 +1502,7 @@ impl Model {
     }
 }
 
-/// ui/logo.svg: a dark rounded square with the needle and its scale, on a grid of 1024.
+/// The logo: a dark rounded square with the needle and its scale, on a grid of 1024.
 fn logo(ui: &mut Ui, rect: Rect) {
     let painter = ui.painter();
     let scale = rect.width() / 1024.0;

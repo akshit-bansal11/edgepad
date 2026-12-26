@@ -1,4 +1,4 @@
-//! The Screen page, as ui/pages/screen.js draws it.
+//! The Screen page.
 
 use edgepad_core::{Command, Switch};
 use egui::{pos2, vec2, Align, Rect, Sense, Ui, Vec2};

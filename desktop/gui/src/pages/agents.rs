@@ -1,4 +1,4 @@
-//! The Integrations and For developers pages, as ui/pages/agents.js draws them. Both show the AI tools;
+//! The Integrations and For developers pages. Both show the AI tools;
 //! developer mode decides whether they can be used.
 
 use std::collections::HashSet;

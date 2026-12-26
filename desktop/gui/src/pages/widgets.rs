@@ -1,4 +1,4 @@
-//! The controls the pages share, looking as ui/app.css draws them and mirrored for right to left.
+//! The controls the pages share, mirrored for right to left.
 //!
 //! A page that edits something of its own takes its state out while it draws, so that the widgets can
 //! borrow the page and the value at once:
@@ -60,7 +60,7 @@ impl Page<'_> {
     }
 
     fn responses(&self, ui: &mut Ui, buttons: &[Btn], at: Align) -> Vec<Response> {
-        // ui/app.css: 8 between a dialog's buttons at its end, 12 in a row.
+        // 8 between a dialog's buttons at its end, 12 in a row.
         let gap = if at == Align::Max { 8.0 } else { 12.0 };
         let wide = ui.available_width();
         let widths: Vec<f32> = buttons

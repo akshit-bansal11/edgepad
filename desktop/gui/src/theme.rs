@@ -1,4 +1,4 @@
-//! The colours of ui/tokens.css, light and dark.
+//! The colours, light and dark.
 
 use egui::Color32;
 

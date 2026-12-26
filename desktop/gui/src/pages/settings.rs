@@ -1,4 +1,4 @@
-//! The Settings page, as ui/pages/settings.js draws it.
+//! The Settings page.
 
 use edgepad_core::{Command, Scenario, Snapshot, Switch, Target, Theme};
 use egui::{pos2, vec2, Rect, Ui};

@@ -358,12 +358,12 @@ fn sample_qr() -> Vec<String> {
         sample_qr: Vec<String>,
     }
     serde_json::from_str::<Extra>(SAMPLE)
-        .expect("ui/sample.json")
+        .expect("gui/sample.json")
         .sample_qr
 }
 
 fn scene(scenario: Scenario) -> Snapshot {
-    let mut state: Snapshot = serde_json::from_str(SAMPLE).expect("ui/sample.json");
+    let mut state: Snapshot = serde_json::from_str(SAMPLE).expect("gui/sample.json");
     state.settings.scenario = Some(scenario);
     let phone = state.phone.as_ref().map(|p| p.name.clone());
     match scenario {

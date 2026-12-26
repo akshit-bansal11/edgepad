@@ -1,4 +1,4 @@
-//! The Devices page, as ui/pages/devices.js draws it.
+//! The Devices page.
 
 use edgepad_core::{Command, Device, Switch};
 use egui::epaint::Mesh;

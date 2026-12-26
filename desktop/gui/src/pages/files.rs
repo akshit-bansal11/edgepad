@@ -1,4 +1,4 @@
-//! The Files page, as ui/pages/files.js draws it.
+//! The Files page.
 
 use edgepad_core::{Command, Direction, Transfer};
 use egui::{pos2, vec2, Align, Color32, Pos2, Rect, Sense, Shape, Stroke, Ui, UiBuilder, Vec2};

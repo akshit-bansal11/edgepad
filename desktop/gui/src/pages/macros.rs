@@ -1,4 +1,4 @@
-//! The Macros page, as ui/pages/macros.js draws it: the list, the editor beside it, the folders
+//! The Macros page: the list, the editor beside it, the folders
 //! dialog. Nothing here runs a macro. The engine checks every value again, and a save says which
 //! list it started from.
 //!

@@ -1,4 +1,4 @@
-//! The desktop app drawn with egui. A proof beside desktop/app until all its pages are here. One process
+//! The desktop app drawn with egui. One process
 //! and one event loop that live as long as the tray icon; the window, its Direct3D surface and egui are
 //! made when it is opened and dropped when it is closed.
 
