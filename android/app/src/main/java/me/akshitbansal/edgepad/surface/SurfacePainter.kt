@@ -8,7 +8,6 @@ import android.graphics.drawable.Drawable
 import me.akshitbansal.edgepad.ALPHA_SHIFT
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.RGB_MASK
-import me.akshitbansal.edgepad.protocol.ActionId
 import kotlin.math.roundToInt
 
 /**
@@ -198,7 +197,6 @@ class SurfacePainter(
         transport: Float,
     ) {
         kit.setScales(now, transport)
-        this.transport.rescale()
     }
 
     /**
@@ -268,9 +266,8 @@ class SurfacePainter(
     }
 
     /**
-     * Seek back, previous, play or pause, next, seek forward, in [look]'s style, without the buttons it hides;
-     * [pressed] is the one whose button is held, if any. The seek buttons draw only when their rects are given;
-     * [seekPressed] is -1 for back, 1 for forward, else 0.
+     * Seek back, previous, play or pause, next, seek forward, in [look]'s style, without the buttons it hides.
+     * The seek buttons draw only when their rects are given; the buttons move only with a [motion], at [now].
      */
     fun drawTransport(
         canvas: Canvas,
@@ -278,11 +275,11 @@ class SurfacePainter(
         playHit: RectF,
         nextHit: RectF,
         playing: Boolean,
-        pressed: ActionId?,
         seekBackHit: RectF? = null,
         seekForwardHit: RectF? = null,
-        seekPressed: Int = 0,
         look: OverlayLook,
+        motion: TransportMotion? = null,
+        now: Long = 0L,
     ) {
         val rects = transportRects
         rects.play.set(playHit)
@@ -291,7 +288,7 @@ class SurfacePainter(
         val seeks = seekBackHit != null && seekForwardHit != null
         if (seekBackHit != null) rects.seekBack.set(seekBackHit) else rects.seekBack.setEmpty()
         if (seekForwardHit != null) rects.seekForward.set(seekForwardHit) else rects.seekForward.setEmpty()
-        transport.draw(canvas, look.style, look, rects, playing, pressed, seekPressed, seeks)
+        transport.draw(canvas, look.style, look, rects, playing, seeks, motion, now)
     }
 
     /** One top button: its press disc, the lit lock's tint with the accent copy of the lock icon, or [icon]. */

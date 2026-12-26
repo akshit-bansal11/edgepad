@@ -79,6 +79,7 @@ internal fun ControlSurface.down(event: MotionEvent) {
 
         button != null -> {
             buttonDown = button
+            transportMotion.press(TransportMotion.buttonOf(button), SystemClock.uptimeMillis())
             haptic()
             Sounds.click(context)
             send(button.frame())
@@ -86,6 +87,7 @@ internal fun ControlSurface.down(event: MotionEvent) {
 
         seek != 0 -> {
             seekDown = seek
+            transportMotion.press(if (seek < 0) 0 else TransportTiles.BUTTONS - 1, SystemClock.uptimeMillis())
             haptic()
             Sounds.click(context)
             send(Seek.frame(if (seek < 0) -settings.seekBack else settings.seekForward))

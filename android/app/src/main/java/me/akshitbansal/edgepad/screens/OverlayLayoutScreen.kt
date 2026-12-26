@@ -693,7 +693,6 @@ object OverlayLayoutScreen {
                 playHit,
                 nextHit,
                 false,
-                null,
                 if (seekShown) seekBackHit else null,
                 if (seekShown) seekForwardHit else null,
                 look = look,

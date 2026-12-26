@@ -470,6 +470,9 @@ class ControlSurface(
     /** The held seek button: -1 back, 1 forward, 0 none. */
     internal var seekDown = 0
 
+    /** The transport buttons' press and play-state motion. */
+    internal val transportMotion = TransportMotion()
+
     /** The top button the finger went down on, until it lifts or the touch is cancelled. */
     internal var pressedTop: TopButton? = null
     private val originRect = RectF()
