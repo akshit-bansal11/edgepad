@@ -57,35 +57,7 @@ struct Shown {
     wake: Option<Instant>,
 }
 
-// Temporary: what paints the ticking window.
-#[derive(Default)]
-struct Trace {
-    since: Option<Instant>,
-    counts: BTreeMap<String, u128>,
-}
-
-impl Trace {
-    fn add(&mut self, key: String, n: u128) {
-        *self.counts.entry(key).or_default() += n;
-        let since = *self.since.get_or_insert_with(Instant::now);
-        if since.elapsed().as_secs() >= 10 {
-            eprintln!("--- trace over {} ms", since.elapsed().as_millis());
-            for (key, n) in std::mem::take(&mut self.counts) {
-                eprintln!("{n:>10} {key}");
-            }
-            self.since = None;
-        }
-    }
-
-    fn one<T: std::fmt::Debug>(&mut self, kind: &str, what: &T) {
-        let text = format!("{what:?}");
-        let name = text.split(['(', ' ', '{']).next().unwrap_or_default();
-        self.add(format!("{kind} {name}"), 1);
-    }
-}
-
 struct App {
-    trace: Trace,
     proxy: EventLoopProxy<Wake>,
     piped: Option<Arc<PipeEngine>>,
     commands: Sender<Command>,
@@ -356,27 +328,16 @@ impl App {
         };
         let input = shown.input.take_egui_input(&shown.window);
         let mut acts = Vec::new();
-        let start = Instant::now();
         let (model, view) = (&self.model, &mut self.view);
         let mut output = shown.context.run_ui(input, |ui| {
             acts = pages::draw(ui, model, view);
         });
-        self.trace.add("frames".into(), 1);
-        self.trace
-            .add("us run_ui".into(), start.elapsed().as_micros());
-        for cause in shown.context.repaint_causes() {
-            self.trace.add(format!("cause {cause}"), 1);
-        }
-        let start = Instant::now();
         shown
             .input
             .handle_platform_output(&shown.window, output.platform_output);
         let primitives = shown
             .context
             .tessellate(output.shapes, output.pixels_per_point);
-        self.trace
-            .add("us tessellate".into(), start.elapsed().as_micros());
-        let start = Instant::now();
         shown.painter.paint_and_update_textures(
             ViewportId::ROOT,
             output.pixels_per_point,
@@ -386,15 +347,12 @@ impl App {
             Vec::new(),
             &shown.window,
         );
-        self.trace
-            .add("us present".into(), start.elapsed().as_micros());
         let delay = output
             .viewport_output
             .get(&ViewportId::ROOT)
             .map(|v| v.repaint_delay);
         shown.wake = match delay {
             Some(delay) if delay.is_zero() => {
-                self.trace.add("ask egui-zero".into(), 1);
                 shown.window.request_redraw();
                 None
             }
@@ -413,11 +371,6 @@ impl App {
     }
 
     fn engine_said(&mut self, event_loop: &ActiveEventLoop, event: Event) {
-        let start = Instant::now();
-        if let Event::Update(update) = &event {
-            self.trace.one("update", update);
-        }
-        self.trace.one("event", &event);
         match event {
             Event::Update(update) => {
                 self.model.state.apply(update);
@@ -440,8 +393,6 @@ impl App {
             Event::Closed => event_loop.exit(),
         }
         self.redraw();
-        self.trace
-            .add("us engine_said".into(), start.elapsed().as_micros());
     }
 
     fn language(&mut self) {
@@ -548,10 +499,6 @@ impl ApplicationHandler<Wake> for App {
             return;
         }
         let response = shown.input.on_window_event(&shown.window, &event);
-        self.trace.one("window", &event);
-        if response.repaint {
-            self.trace.one("repaint-for", &event);
-        }
         match event {
             WindowEvent::CloseRequested => self.close(),
             WindowEvent::RedrawRequested => self.paint(),
@@ -579,7 +526,6 @@ impl ApplicationHandler<Wake> for App {
         let wake = self.shown.as_ref().and_then(|s| s.wake);
         match wake {
             Some(at) if at <= Instant::now() => {
-                self.trace.add("ask wake".into(), 1);
                 if let Some(shown) = &mut self.shown {
                     shown.wake = None;
                     shown.window.request_redraw();
@@ -708,7 +654,6 @@ pub fn run(args: &[String]) -> Result<(), String> {
         sent: BTreeMap::new(),
         tray: None,
         tray_shows: None,
-        trace: Trace::default(),
         shown: None,
         icons: [mark(false), mark(true)],
     };
