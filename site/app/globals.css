@@ -331,6 +331,39 @@ details[data-closing] > .menu-panel {
 }
 
 /*
+  Theme change (components/theme-toggle.tsx): the new theme opens as a circle from the
+  pressed button. Scoped to data-theme-flip, so the route cross-fade above keeps its
+  look. The old picture stays still underneath, and clicks pass through to the page, so
+  the button can be pressed again while the circle grows.
+*/
+html[data-theme-flip]::view-transition {
+  pointer-events: none;
+}
+
+html[data-theme-flip]::view-transition-group(root),
+html[data-theme-flip]::view-transition-old(root) {
+  animation: none;
+}
+
+html[data-theme-flip]::view-transition-old(root),
+html[data-theme-flip]::view-transition-new(root) {
+  mix-blend-mode: normal;
+}
+
+html[data-theme-flip]::view-transition-new(root) {
+  animation: theme-flip var(--duration-reveal) var(--ease-out);
+}
+
+@keyframes theme-flip {
+  from {
+    clip-path: circle(0 at var(--flip-x) var(--flip-y));
+  }
+  to {
+    clip-path: circle(var(--flip-r) at var(--flip-x) var(--flip-y));
+  }
+}
+
+/*
   DES-D26: a horizontal scroller fades the edge where content continues, and only that
   edge. A scroll-driven animation moves the two fade widths with the scroll position,
   so the left edge is sharp at the start and the right edge is sharp at the end. Where

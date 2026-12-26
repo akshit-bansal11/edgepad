@@ -246,6 +246,72 @@ async function check(path, { search = false, copy = false, status = 200 } = {}) 
   await page.close();
 }
 
+// The theme button: the circle runs only when the page will look different, the new theme is in place when the
+// browser takes its picture, and without View Transitions or with reduced motion the theme still changes.
+async function themeFlip() {
+  const page = await open("/");
+  const toggle = `document.querySelector("button[data-theme-choice]")`;
+  await page.until(
+    "the theme toggle loading",
+    `document.readyState === "complete" && Boolean(self.__next_f) && Boolean(${toggle})`,
+  );
+  await page.evaluate(`(() => {
+    const native = document.startViewTransition.bind(document);
+    window.flips = [];
+    document.startViewTransition = (change) => {
+      const seen = {};
+      window.flips.push(seen);
+      const transition = native(() => {
+        change();
+        seen.dark = document.documentElement.classList.contains("dark");
+      });
+      transition.ready.then(() => {
+        seen.circle = document.getAnimations().some((each) => each.animationName === "theme-flip");
+        const box = ${toggle}.getBoundingClientRect();
+        const hit = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+        seen.pressable = ${toggle}.contains(hit);
+      }, () => {});
+      return transition;
+    };
+  })()`);
+  const press = async (choice, dark, flips) => {
+    await page.evaluate(`${toggle}.focus(); ${toggle}.click()`);
+    await page.until(
+      `the ${choice} theme with ${flips} transitions`,
+      `${toggle}.dataset.themeChoice === "${choice}" &&
+        document.documentElement.classList.contains("dark") === ${dark} &&
+        window.flips.length === ${flips} && document.activeElement === ${toggle}`,
+    );
+  };
+  // Headless Chrome prefers light, so system to light changes nothing that is seen.
+  await press("light", false, 0);
+  await press("dark", true, 1);
+  await page.until(
+    "the circle from the button, with the new theme in its picture and the button still pressable",
+    `window.flips[0].dark === true && window.flips[0].circle === true && window.flips[0].pressable === true`,
+  );
+  await page.until(
+    "the transition ending",
+    `!("themeFlip" in document.documentElement.dataset)`,
+  );
+  await press("system", false, 2);
+  await page.until("the light picture", `window.flips[1].dark === false`);
+  await press("light", false, 2);
+  await page.tab("Emulation.setEmulatedMedia", {
+    features: [{ name: "prefers-reduced-motion", value: "reduce" }],
+  });
+  await press("dark", true, 2);
+  await page.tab("Emulation.setEmulatedMedia", { features: [] });
+  await page.evaluate(`document.startViewTransition = undefined`);
+  await press("system", false, 2);
+  await sleep(500);
+  if (errors.length > 0) {
+    throw new Error(`theme:\n${errors.map((each) => each.text).join("\n")}`);
+  }
+  process.stdout.write("ok theme toggle\n");
+  await page.close();
+}
+
 // What the full-page shot cannot show: the header, lazy images and anything past 9000 px, as a visitor sees them.
 async function viewportShots(page, code, width) {
   const save = async (part) => {
@@ -294,6 +360,7 @@ try {
   await check("/docs/developers", { search: true, copy: true });
   await check("/planned");
   await check("/no-such-page", { status: 404 });
+  await themeFlip();
 
   // Every published language, the home page and the user guide, on a phone and on a laptop: the right language and
   // direction, no sideways scrolling, the language menu opens, and a search in that language finds something.
