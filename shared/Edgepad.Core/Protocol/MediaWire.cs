@@ -1,6 +1,7 @@
 using System.Buffers.Binary;
 using System.Text;
 using System.Text.Unicode;
+using Edgepad.Streaming;
 
 namespace Edgepad.Protocol;
 
@@ -42,6 +43,9 @@ internal enum MediaType : byte
 
     /// <summary>Source: u8, whether the phone allows control.</summary>
     Control,
+
+    /// <summary>A screen's sink, after REQUEST and on every change: maxFps u8 (24 to 120), fixed u8 (0 flexible, 1 fixed).</summary>
+    Rate = 13,
 }
 
 /// <summary>The state of a <see cref="MediaType.Pointer"/> record.</summary>
@@ -148,6 +152,7 @@ internal static class MediaWire
             MediaType.Text when phoneScreen => (true, 1, MaxText),
             MediaType.Key when phoneScreen => (true, 2, 2),
             MediaType.Control when phoneScreen => (false, 1, 1),
+            MediaType.Rate => (true, 2, 2),
             _ => throw new InvalidDataException($"Unknown media record {header[0]}"),
         };
         if (rule.Sink != fromSink || length < rule.Min || length > rule.Max)
@@ -163,9 +168,16 @@ internal static class MediaWire
             MediaType.Text => Typeable(payload),
             MediaType.Key => payload[0] is >= (byte)PhoneKey.Back and <= (byte)PhoneKey.Cut && payload[1] <= 3,
             MediaType.Control => payload[0] <= 1,
+            MediaType.Config => payload[4] is >= 1 and <= RateControl.MaxFps,
+            MediaType.Rate => payload[0] is >= RateControl.MinFps and <= RateControl.MaxFps && payload[1] <= 1,
             _ => true,
         };
-        return inRange ? (type, payload) : throw new InvalidDataException($"Media record {header[0]} is out of range");
+        if (!inRange)
+        {
+            throw new InvalidDataException($"Media record {header[0]} holds a value out of range");
+        }
+
+        return (type, payload);
     }
 
     private static bool Typeable(byte[] text) =>

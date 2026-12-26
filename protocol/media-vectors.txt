@@ -16,6 +16,10 @@ SINK STATE 5 = 06 01 00 00 00 05
 STATE 7 = 06 01 00 00 00 07
 STATE 8 = 06 01 00 00 00 08
 ALIVE = 07 00 00 00 00
+# A screen's sink says how fast its source may go: maxFps, then 1 for fixed.
+SINK RATE 60 0 = 0d 02 00 00 00 3c 00
+SINK RATE 120 1 = 0d 02 00 00 00 78 01
+CONFIG 1280 720 120 = 02 05 00 00 00 00 05 d0 02 78
 
 # The phone's screen only: control. POINTER state x y; SCROLL x y dx dy; TEXT as its UTF-8 in hex; KEY key mods.
 SINK POINTER 1 32768 65535 = 08 05 00 00 00 01 00 80 ff ff
@@ -42,3 +46,11 @@ REJECT source = 04 03 00 00 00 01 00 00
 REJECT sink = 03 07 00 00 00 01 00 00 00 00 00 00
 REJECT sink = 05 00 00 00 00
 REJECT source = 07 00 00 00 00
+
+# RATE below 24, above 120, neither flexible nor fixed, and cut short; a source's RATE; a CONFIG of 121 a second.
+REJECT source = 0d 02 00 00 00 17 00
+REJECT source = 0d 02 00 00 00 79 00
+REJECT source = 0d 02 00 00 00 3c 02
+REJECT source = 0d 01 00 00 00 3c
+REJECT sink = 0d 02 00 00 00 3c 00
+REJECT sink = 02 05 00 00 00 00 05 d0 02 79

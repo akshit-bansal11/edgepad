@@ -33,7 +33,7 @@ internal interface IMFAttributes
     void SetDouble();
     void SetGUID(in Guid key, in Guid value);
     void SetString();
-    void SetBlob();
+    void SetBlob(in Guid key, [In, MarshalAs(UnmanagedType.LPArray)] byte[] value, uint size);
     void SetUnknown();
     void LockStore();
     void UnlockStore();
@@ -321,6 +321,8 @@ internal static class MediaFoundation
     public static readonly Guid CategoryVideoDecoder = new("d6c02d4b-6833-45b4-971a-05a4b04bab91");
     public static readonly Guid D3D11Aware = new("206b4fc8-fcf9-4c51-afe3-9764369e33a0");
     public static readonly Guid DxgiBuffer = new("e7174cfa-1c9e-48b1-8866-626226bfc258");
+    public static readonly Guid Texture2D = new("6f15aaf2-d208-4e89-9ab4-489535d34f9c");
+    public static readonly Guid EnumAdapterLuid = new("1d39518c-e220-4da8-a07f-ba172552d6b1");
     public static readonly Guid MediaTypeVideo = new("73646976-0000-0010-8000-00aa00389b71");
 
     // DEFINE_MEDIATYPE_GUID: the FourCC in the first field of MFVideoFormat_Base.
@@ -361,6 +363,18 @@ internal static class MediaFoundation
     [DllImport("mfplat.dll", PreserveSig = false)]
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     public static extern void MFTEnumEx(Guid category, uint flags, nint inputType, in RegisterTypeInfo outputType, out nint activates, out uint count);
+
+    [DllImport("mfplat.dll", PreserveSig = false)]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    public static extern void MFTEnum2(Guid category, uint flags, nint inputType, in RegisterTypeInfo outputType, IMFAttributes attributes, out nint activates, out uint count);
+
+    [DllImport("mfplat.dll", PreserveSig = false)]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    public static extern void MFCreateAttributes(out IMFAttributes attributes, uint initialSize);
+
+    [DllImport("mfplat.dll", PreserveSig = false)]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    public static extern void MFCreateDXGISurfaceBuffer(in Guid iid, nint surface, uint subresource, [MarshalAs(UnmanagedType.Bool)] bool bottomUp, out IMFMediaBuffer buffer);
 
     [DllImport("mfplat.dll", PreserveSig = false)]
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]

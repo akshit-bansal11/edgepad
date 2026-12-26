@@ -74,6 +74,14 @@ internal sealed partial class DisplayModes : IDisposable
     /// <summary>One mode from the driver's list, or the live one for <c>uint.MaxValue</c>. False past the end.</summary>
     internal delegate bool ModeQuery(uint index, out DisplayMode mode);
 
+    /// <summary>The refresh rate a monitor runs at, in Hz; 0 when Windows does not say.</summary>
+    internal static int RateOf(string device)
+    {
+        var mode = Empty();
+        // 0 and 1 mean the hardware's default rate.
+        return EnumDisplaySettingsExW(device, CurrentSettings, ref mode, 0) && mode.DisplayFrequency > 1 ? (int)mode.DisplayFrequency : 0;
+    }
+
     /// <summary>The primary display's distinct refresh rates in Hz, ascending. Empty when they cannot be read.</summary>
     public IReadOnlyList<int> Rates => state.Rates;
 
