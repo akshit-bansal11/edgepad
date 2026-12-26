@@ -313,14 +313,12 @@ internal interface IPhoneVideoOut
     bool Unit(int stream, bool key, byte[] frame);
 }
 
-/// <summary>Where the phone's pictures go: the camera's to the webcam, the screen's to whatever shows it.</summary>
+/// <summary>Where the phone's camera goes: to the webcam. Its screen is shown by the laptop's own window instead.</summary>
 internal static class PhoneVideo
 {
-    public static IPhoneVideoOut? Out { get; set; }
-
     public static IPhoneVideoOut? Camera { get; set; }
 
-    public static IPhoneVideoOut? For(int stream) => stream == 3 ? Camera : Out;
+    public static IPhoneVideoOut? For(int stream) => stream == 3 ? Camera : null;
 }
 
 /// <summary>

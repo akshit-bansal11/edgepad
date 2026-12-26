@@ -24,12 +24,11 @@ internal sealed class HotkeyWindow : Form
     private readonly FlatButton cancel;
     private readonly FlatButton save;
 
-    public HotkeyWindow(IReadOnlyList<ushort> current, Func<IReadOnlyList<ushort>, bool> apply, bool forMacro = false)
+    public HotkeyWindow(IReadOnlyList<ushort> current, Func<IReadOnlyList<ushort>, bool> apply)
     {
         this.apply = apply;
 
-        // A macro may be one key on its own, and has no default to go back to.
-        recorder = new() { NeedsModifier = !forMacro };
+        recorder = new() { NeedsModifier = true };
 
         Text = Strings.Macro_KindShortcut;
         RightToLeft = Theme.Direction;
@@ -44,7 +43,7 @@ internal sealed class HotkeyWindow : Form
         BackColor = palette.Card;
 
         recorderFrame = new Framed(recorder, palette, radius: 8, inset: 12);
-        reset = new FlatButton(Strings.Hotkey_Reset, ButtonKind.Ghost, palette) { Visible = !forMacro };
+        reset = new FlatButton(Strings.Hotkey_Reset, ButtonKind.Ghost, palette);
         cancel = new FlatButton(Strings.Common_Cancel, ButtonKind.Outline, palette) { DialogResult = DialogResult.Cancel };
         save = new FlatButton(Strings.Common_Save, ButtonKind.Primary, palette) { DialogResult = DialogResult.OK };
         recorder.Chord = current;
