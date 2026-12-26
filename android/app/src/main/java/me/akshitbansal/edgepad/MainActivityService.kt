@@ -79,7 +79,8 @@ internal fun MainActivity.syncFloating() {
 
 // Some connected laptop is allowed the camera, and Android has granted it to Edgepad.
 private fun MainActivity.cameraWanted(): Boolean =
-    checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED &&
+    settings.phoneCamera &&
+        checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED &&
         manager.laptops.any {
             it.connected && !it.state.guest && it.kind != Transport.BLUETOOTH &&
                 CameraConsent.has(applicationContext, it.id)

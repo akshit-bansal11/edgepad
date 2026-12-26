@@ -1,8 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="webcam_preview">Камера этого телефона</string>
-  <string name="webcam_switch">Сменить камеру</string>
-  <string name="webcam_no_permission">Чтобы передавать изображение, Edgepad нужно разрешение на камеру</string>
   <string name="webcam_unavailable">Камера недоступна</string>
   <string name="webcam_call">Остановлено из-за звонка</string>
   <string name="webcam_no_encoder">Этот телефон не может кодировать видео</string>
@@ -16,6 +13,7 @@
     <string name="screen_wants">%1$s хочет видеть экран этого телефона. Нажмите, чтобы разрешить.</string>
     <string name="camera_channel">Камера используется</string>
     <string name="camera_ask_channel">Запросы ноутбука</string>
+    <string name="camera_use_setting">Использовать камеру этого телефона на ноутбуке</string>
     <string name="camera_setting">%1$s может использовать камеру</string>
     <string name="screen_ask_title">Показать экран этого телефона на %1$s?</string>
     <string name="screen_show">Показать</string>
@@ -23,7 +21,7 @@
     <string name="display_screen_tab">Экран</string>
     <string name="display_camera_tab">Камера</string>
     <string name="camera_remote_stopped">Остановлена на ноутбуке. Переподключите этот телефон, чтобы увидеть её снова.</string>
-    <string name="camera_remote_off">Остановлена на ноутбуке. Включите её в Edgepad на ноутбуке, раздел «Камера», и переподключите этот телефон.</string>
+    <string name="camera_remote_off">Камера на ноутбуке выключена. Включите её в Edgepad на ноутбуке и переподключите этот телефон.</string>
     <string name="camera_remote_busy">Камера ноутбука занята</string>
     <string name="camera_remote_none">В ноутбуке нет камеры</string>
     <string name="camera_remote_denied">Windows блокирует камеру. Разрешите её в настройках конфиденциальности камеры на ноутбуке.</string>

@@ -16,6 +16,7 @@ class StreamAsksTest {
         var isLocked = false
         var displayOn = true
         var notices = true
+        var switchOn = true
         val peers = HashMap<String, StreamAsks.Peer>()
         var onShowCamera: () -> Unit = {}
         var code = 0
@@ -30,6 +31,8 @@ class StreamAsksTest {
         val done = ArrayList<String>()
         val said = ArrayList<String>()
         val timers = ArrayList<() -> Unit>()
+
+        override fun cameraOn() = switchOn
 
         override fun allowed(id: String) = answers[id] == true
 
@@ -172,6 +175,28 @@ class StreamAsksTest {
         phone.answers[laptop.id] = true
         start()
         asks.cameraLive()
+    }
+
+    @Test
+    fun withTheCameraSwitchOffEveryLaptopIsTurnedDownUnasked() {
+        phone.switchOn = false
+        phone.answers[laptop.id] = true
+        start()
+        assertEquals("camera/denied", phone.said.last())
+        start(other)
+        assertEquals("camera/denied", phone.said.last())
+        assertEquals(emptyList<String>(), phone.done)
+    }
+
+    @Test
+    fun switchingTheCameraOffStopsARunningOneAndTellsTheLaptop() {
+        live()
+        phone.switchOn = false
+        asks.switchedOff()
+        assertEquals("close", phone.done.last())
+        assertEquals("camera/denied", phone.said.last())
+        assertEquals(false, asks.holdsLink)
+        assertEquals(true, phone.answers[laptop.id])
     }
 
     @Test

@@ -45,6 +45,9 @@ class StreamAsks(
         /** The laptop as it is now, or null when it is gone. */
         fun peer(id: String): Peer?
 
+        /** The phone's own switch for its camera: off, no laptop gets it and none is asked about. */
+        fun cameraOn(): Boolean
+
         /** Whether this laptop was allowed the camera. Only that is ever kept: anything else means ask. */
         fun allowed(id: String): Boolean
 
@@ -196,6 +199,10 @@ class StreamAsks(
         val job = jobs[ask.kind]
         val sharing = host.sharingWith().takeIf { ask.kind == StreamKind.SCREEN }
         when {
+            ask.kind == StreamKind.CAMERA && !host.cameraOn() -> {
+                refuse(peer.id, ask.kind, StreamState.DENIED)
+            }
+
             job != null && job.peer.id != peer.id -> {
                 refuse(peer.id, ask.kind, StreamState.ERROR)
             }
@@ -417,7 +424,12 @@ class StreamAsks(
         end(job, StreamState.DENIED)
     }
 
-    /** The switch in the settings. */
+    /** The phone's camera switch went off: a request or a running camera ends, and the laptop is told. */
+    fun switchedOff() {
+        camera()?.let { end(it, StreamState.DENIED) }
+    }
+
+    /** A laptop's own switch in the settings. */
     fun consentChanged(
         id: String,
         name: String,

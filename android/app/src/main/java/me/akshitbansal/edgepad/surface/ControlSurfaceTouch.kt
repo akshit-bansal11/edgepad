@@ -20,8 +20,6 @@ import me.akshitbansal.edgepad.surface.ControlSurface.Companion.TRAIL
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
-private const val HIT_SLACK_DP = 12f
-
 /** The ring a hold leaves (#104): its radius, and how much wider the second ring of a stroke is. */
 private const val BURST_RING_DP = 34f
 private const val BURST_STEP_DP = 14f
@@ -511,19 +509,21 @@ internal fun ControlSurface.dialAt(
     // Focus does not draw them, so nothing here may claim a touch for them either.
     if (dialsHidden) return -1
     perimeter.project(x, y, hit)
-    var best = -1
-    var bestGap = Float.MAX_VALUE
-    for (i in dials.indices) {
-        if (hit[1] > depths[i]) continue
-        val delta = perimeter.delta(centres[i], hit[0])
-        val reach = reachOf(dials[i], delta >= 0, if (delta >= 0) after[i] else before[i])
-        val gap = abs(delta)
-        if (gap < reach + dp(HIT_SLACK_DP) && gap < bestGap) {
-            best = i
-            bestGap = gap
-        }
+    return DialHit.pick(perimeter, hit[0], hit[1], centres, dialOwn, dialWide, onMedia(x, y)) { i, clockwise ->
+        reachOf(dials[i], clockwise, if (clockwise) after[i] else before[i])
     }
-    return best
+}
+
+/** Whether ([x], [y]) is on a media control, which a dial's margin never takes a touch from. */
+private fun ControlSurface.onMedia(
+    x: Float,
+    y: Float,
+): Boolean {
+    if (!mediaShown()) return false
+    if (transportOn && (transportAt(x, y) != null || seekAt(x, y) != 0)) return true
+    if (!nowPlayingOn) return false
+    if (swipeable() && nowPlayingBox.contains(x, y)) return true
+    return !scrubOnADial && state.duration > 0 && onThumb(x, y)
 }
 
 /** Fills [touchXs]/[touchYs] with every finger but [exclude], capped as [fingers] already caps. */

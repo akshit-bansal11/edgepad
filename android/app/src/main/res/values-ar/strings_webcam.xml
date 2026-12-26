@@ -1,8 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="webcam_preview">كاميرا هذا الهاتف</string>
-  <string name="webcam_switch">تبديل الكاميرا</string>
-  <string name="webcam_no_permission">يحتاج Edgepad إلى إذن الكاميرا لإرسال الصورة</string>
   <string name="webcam_unavailable">الكاميرا غير متاحة</string>
   <string name="webcam_call">توقّف بسبب مكالمة</string>
   <string name="webcam_no_encoder">لا يستطيع هذا الهاتف ترميز الفيديو</string>
@@ -16,6 +13,7 @@
     <string name="screen_wants">%1$s يريد رؤية شاشة هذا الهاتف. اضغط للسماح.</string>
     <string name="camera_channel">الكاميرا قيد الاستخدام</string>
     <string name="camera_ask_channel">طلبات الكمبيوتر المحمول</string>
+    <string name="camera_use_setting">استخدام كاميرا هذا الهاتف على الحاسوب المحمول</string>
     <string name="camera_setting">يمكن لـ %1$s استخدام الكاميرا</string>
     <string name="screen_ask_title">عرض شاشة هذا الهاتف على %1$s؟</string>
     <string name="screen_show">عرض</string>
@@ -23,7 +21,7 @@
     <string name="display_screen_tab">الشاشة</string>
     <string name="display_camera_tab">الكاميرا</string>
     <string name="camera_remote_stopped">أُوقفت على الحاسوب المحمول. أعد توصيل هذا الهاتف لرؤيتها مجددًا.</string>
-    <string name="camera_remote_off">أُوقفت على الحاسوب المحمول. شغّلها من Edgepad على الحاسوب، الكاميرا، ثم أعد توصيل هذا الهاتف.</string>
+    <string name="camera_remote_off">الكاميرا متوقفة على الحاسوب المحمول. شغّلها من Edgepad على الحاسوب، ثم أعد توصيل هذا الهاتف.</string>
     <string name="camera_remote_busy">كاميرا الحاسوب المحمول قيد الاستخدام</string>
     <string name="camera_remote_none">لا توجد كاميرا في الحاسوب المحمول</string>
     <string name="camera_remote_denied">يحظر Windows الكاميرا. اسمح بها من إعدادات خصوصية الكاميرا على الحاسوب.</string>

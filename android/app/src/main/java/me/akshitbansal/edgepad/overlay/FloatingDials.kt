@@ -21,6 +21,7 @@ import me.akshitbansal.edgepad.protocol.Frame
 import me.akshitbansal.edgepad.surface.CornerSlots
 import me.akshitbansal.edgepad.surface.DeviceSwitch
 import me.akshitbansal.edgepad.surface.Dial
+import me.akshitbansal.edgepad.surface.DialHit
 import me.akshitbansal.edgepad.surface.DialKind
 import me.akshitbansal.edgepad.surface.DialSpan
 import me.akshitbansal.edgepad.surface.Perimeter
@@ -110,11 +111,17 @@ class FloatingDials(
         DialSpan.compute(centres, half, perimeter.length, FloatArray(0), DIAL_GAP_DP * density, after, before)
         applyState()
         val depth = (RulerGeometry.reach(settings.dialHeight) + labelRoomDp(fontScale)) * density
+        // The window is the whole band, so only along the edge does the margin make it grow. It draws as before.
+        val thickness = RulerGeometry.indicatorEnd(settings.dialHeight, armed = false) * density
+        val area = DialHit.Area(Float.MAX_VALUE, DialHit.wide(thickness, density).slack)
+        val pick = picker(perimeter, centres, area)
         for (i in dials.indices) {
-            val bounds = DialBounds.of(perimeter, centres[i], before[i], after[i], depth)
+            val bounds =
+                DialBounds.of(perimeter, centres[i], before[i] + area.slack, after[i] + area.slack, depth)
             dials[i].sign = dialSign(settings, perimeter, dials[i].kind, centres[i])
             val window = DialWindow(app)
             window.onTurned = rebuild
+            window.pick = pick
             window.bind(dials[i], perimeter, painter, centres[i], before[i], after[i], bounds, colors, ::valueText)
             if (!add(window, bounds)) {
                 hide()
@@ -123,10 +130,27 @@ class FloatingDials(
         }
     }
 
+    private fun picker(
+        perimeter: Perimeter,
+        centres: FloatArray,
+        area: DialHit.Area,
+    ): (Float, Float) -> DialWindow? {
+        val hit = FloatArray(2)
+        return { x, y ->
+            perimeter.project(x, y, hit)
+            val found =
+                DialHit.pick(perimeter, hit[0], hit[1], centres, area, area, false) { i, clockwise ->
+                    windows[i].reach(clockwise)
+                }
+            windows.getOrNull(found)
+        }
+    }
+
     /** Takes every window down and lets go of the dials. */
     fun hide() {
         for (window in windows) {
             window.onTurned = null
+            window.pick = null
             try {
                 windowManager.removeView(window)
             } catch (e: IllegalArgumentException) {

@@ -1,8 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="webcam_preview">Camera van deze telefoon</string>
-  <string name="webcam_switch">Van camera wisselen</string>
-  <string name="webcam_no_permission">Edgepad heeft toestemming voor de camera nodig om het beeld te sturen</string>
   <string name="webcam_unavailable">De camera is niet beschikbaar</string>
   <string name="webcam_call">Gestopt voor een oproep</string>
   <string name="webcam_no_encoder">Deze telefoon kan geen video coderen</string>
@@ -16,6 +13,7 @@
     <string name="screen_wants">%1$s wil het scherm van deze telefoon zien. Tik om toe te staan.</string>
     <string name="camera_channel">Camera in gebruik</string>
     <string name="camera_ask_channel">Verzoeken van de laptop</string>
+    <string name="camera_use_setting">Camera van deze telefoon op de laptop gebruiken</string>
     <string name="camera_setting">%1$s mag de camera gebruiken</string>
     <string name="screen_ask_title">Scherm van deze telefoon op %1$s tonen?</string>
     <string name="screen_show">Tonen</string>
@@ -23,7 +21,7 @@
     <string name="display_screen_tab">Scherm</string>
     <string name="display_camera_tab">Camera</string>
     <string name="camera_remote_stopped">Gestopt op de laptop. Verbind deze telefoon opnieuw om hem weer te zien.</string>
-    <string name="camera_remote_off">Gestopt op de laptop. Zet hem aan in Edgepad op de laptop, Camera, en verbind deze telefoon opnieuw.</string>
+    <string name="camera_remote_off">De camera staat uit op de laptop. Zet hem aan in Edgepad op de laptop en verbind deze telefoon opnieuw.</string>
     <string name="camera_remote_busy">De camera van de laptop is in gebruik</string>
     <string name="camera_remote_none">De laptop heeft geen camera</string>
     <string name="camera_remote_denied">Windows blokkeert de camera. Sta hem toe in de camera-privacy-instellingen van de laptop.</string>

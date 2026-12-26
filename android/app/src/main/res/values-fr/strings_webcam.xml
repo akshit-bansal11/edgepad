@@ -1,8 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="webcam_preview">Caméra de ce téléphone</string>
-  <string name="webcam_switch">Changer de caméra</string>
-  <string name="webcam_no_permission">Edgepad a besoin de l’autorisation d’accès à la caméra pour envoyer l’image</string>
   <string name="webcam_unavailable">La caméra n’est pas disponible</string>
   <string name="webcam_call">Arrêté pour un appel</string>
   <string name="webcam_no_encoder">Ce téléphone ne peut pas encoder de vidéo</string>
@@ -16,6 +13,7 @@
     <string name="screen_wants">%1$s veut voir l’écran de ce téléphone. Touchez pour autoriser.</string>
     <string name="camera_channel">Appareil photo utilisé</string>
     <string name="camera_ask_channel">Demandes de l’ordinateur</string>
+    <string name="camera_use_setting">Utiliser la caméra de ce téléphone sur l’ordinateur</string>
     <string name="camera_setting">%1$s peut utiliser l’appareil photo</string>
     <string name="screen_ask_title">Afficher l’écran de ce téléphone sur %1$s ?</string>
     <string name="screen_show">Afficher</string>
@@ -23,7 +21,7 @@
     <string name="display_screen_tab">Écran</string>
     <string name="display_camera_tab">Caméra</string>
     <string name="camera_remote_stopped">Arrêtée sur l’ordinateur. Reconnectez ce téléphone pour la revoir.</string>
-    <string name="camera_remote_off">Arrêtée sur l’ordinateur. Activez-la dans Edgepad sur l’ordinateur, Caméra, puis reconnectez ce téléphone.</string>
+    <string name="camera_remote_off">La caméra est désactivée sur l’ordinateur. Activez-la dans Edgepad sur l’ordinateur, puis reconnectez ce téléphone.</string>
     <string name="camera_remote_busy">La caméra de l’ordinateur est utilisée</string>
     <string name="camera_remote_none">L’ordinateur n’a pas de caméra</string>
     <string name="camera_remote_denied">Windows bloque la caméra. Autorisez-la dans la confidentialité de la caméra de l’ordinateur.</string>

@@ -12,6 +12,7 @@ import android.os.LocaleList
 import android.view.Gravity
 import android.view.View
 import android.view.ViewTreeObserver
+import android.widget.LinearLayout
 import android.widget.TextView
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Settings
@@ -153,17 +154,34 @@ object SettingsPages {
                     },
                 )
                 add(noAccess.view)
-                // A row for each laptop allowed the camera. Switched off it forgets, so the next request asks.
+                hairline()
+                // A row for each laptop allowed the camera, shown while the camera switch is on. Switched off, a row
+                // forgets its laptop, so the next request asks.
+                val allowed =
+                    LinearLayout(ui.context).apply {
+                        orientation = LinearLayout.VERTICAL
+                        visibility = if (settings.phoneCamera) View.VISIBLE else View.GONE
+                    }
+                val rows = Column(ui, allowed)
                 for (answer in CameraConsent.all(ui.context)) {
-                    hairline()
+                    rows.hairline()
                     val label = ui.string(R.string.camera_setting, answer.name)
-                    add(
+                    rows.add(
                         ui.toggle(label, true, Tiles.CAPTURE) {
                             RemoteStreams.asks.consentChanged(answer.id, answer.name, it)
                             onStayConnected()
                         },
                     )
                 }
+                add(
+                    ui.toggle(ui.string(R.string.camera_use_setting), settings.phoneCamera, Tiles.CAPTURE) {
+                        settings.phoneCamera = it
+                        allowed.visibility = if (it) View.VISIBLE else View.GONE
+                        if (!it) RemoteStreams.asks.switchedOff()
+                        onStayConnected()
+                    },
+                )
+                add(allowed)
             }
             footnote(ui.string(R.string.clipboard_share_caption))
             footnote(ui.string(R.string.notify_setting_hint))

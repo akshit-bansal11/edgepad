@@ -367,7 +367,8 @@ class ControlSurface(
     // Geometry, all set in onSizeChanged so nothing is measured or allocated while drawing.
     internal var perimeter = Perimeter(1f, 1f, 1f)
     internal val centres = FloatArray(dials.size)
-    internal val depths = FloatArray(dials.size)
+    internal var dialOwn = DialHit.Area(0f, 0f)
+    internal var dialWide = DialHit.Area(0f, 0f)
     internal val after = FloatArray(dials.size)
     internal val before = FloatArray(dials.size)
     internal val keepOut = FloatArray(2)

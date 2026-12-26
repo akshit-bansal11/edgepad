@@ -1,8 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="webcam_preview">Aparat tego telefonu</string>
-  <string name="webcam_switch">Przełącz aparat</string>
-  <string name="webcam_no_permission">Edgepad potrzebuje dostępu do aparatu, aby wysyłać obraz</string>
   <string name="webcam_unavailable">Aparat jest niedostępny</string>
   <string name="webcam_call">Zatrzymano z powodu połączenia</string>
   <string name="webcam_no_encoder">Ten telefon nie może kodować wideo</string>
@@ -16,6 +13,7 @@
     <string name="screen_wants">%1$s chce zobaczyć ekran tego telefonu. Dotknij, aby zezwolić.</string>
     <string name="camera_channel">Aparat w użyciu</string>
     <string name="camera_ask_channel">Prośby z laptopa</string>
+    <string name="camera_use_setting">Używaj aparatu tego telefonu na laptopie</string>
     <string name="camera_setting">%1$s może używać aparatu</string>
     <string name="screen_ask_title">Pokazać ekran tego telefonu na %1$s?</string>
     <string name="screen_show">Pokaż</string>
@@ -23,7 +21,7 @@
     <string name="display_screen_tab">Ekran</string>
     <string name="display_camera_tab">Aparat</string>
     <string name="camera_remote_stopped">Zatrzymano na laptopie. Połącz ten telefon ponownie, aby znów ją zobaczyć.</string>
-    <string name="camera_remote_off">Zatrzymano na laptopie. Włącz w Edgepad na laptopie, Kamera, i połącz ten telefon ponownie.</string>
+    <string name="camera_remote_off">Kamera jest wyłączona na laptopie. Włącz ją w Edgepad na laptopie i połącz ten telefon ponownie.</string>
     <string name="camera_remote_busy">Kamera laptopa jest używana</string>
     <string name="camera_remote_none">Laptop nie ma kamery</string>
     <string name="camera_remote_denied">Windows blokuje kamerę. Zezwól na nią w ustawieniach prywatności kamery na laptopie.</string>

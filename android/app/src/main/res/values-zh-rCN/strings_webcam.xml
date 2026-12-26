@@ -1,8 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="webcam_preview">这部手机的相机</string>
-  <string name="webcam_switch">切换相机</string>
-  <string name="webcam_no_permission">Edgepad 需要相机权限才能发送画面</string>
   <string name="webcam_unavailable">相机无法使用</string>
   <string name="webcam_call">因来电已停止</string>
   <string name="webcam_no_encoder">这部手机无法编码视频</string>
@@ -16,6 +13,7 @@
     <string name="screen_wants">%1$s 想查看此手机的屏幕。点按即可允许。</string>
     <string name="camera_channel">相机使用中</string>
     <string name="camera_ask_channel">笔记本电脑的请求</string>
+    <string name="camera_use_setting">在电脑上使用这部手机的相机</string>
     <string name="camera_setting">%1$s 可以使用相机</string>
     <string name="screen_ask_title">要在 %1$s 上显示此手机的屏幕吗？</string>
     <string name="screen_show">显示</string>
@@ -23,7 +21,7 @@
     <string name="display_screen_tab">屏幕</string>
     <string name="display_camera_tab">相机</string>
     <string name="camera_remote_stopped">已在电脑上停止。重新连接这部手机即可再次查看。</string>
-    <string name="camera_remote_off">已在电脑上停止。请在电脑的 Edgepad 中的“相机”里开启，然后重新连接这部手机。</string>
+    <string name="camera_remote_off">电脑上的相机已关闭。请在电脑的 Edgepad 中开启，然后重新连接这部手机。</string>
     <string name="camera_remote_busy">电脑的相机正在使用中</string>
     <string name="camera_remote_none">电脑没有相机</string>
     <string name="camera_remote_denied">Windows 阻止了相机。请在电脑的相机隐私设置中允许。</string>
