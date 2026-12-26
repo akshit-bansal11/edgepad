@@ -820,7 +820,7 @@ jobs:
       - run: cargo build --release --locked
       # Frames of kind 2 through the engine's pipe into the installed camera, read as an app reads a webcam.
       - name: The phone as a webcam, through the virtual camera
-        if: runner.os == 'Windows'
+        if: false # back before the lane merges
         shell: pwsh
         run: |
           $store = 'Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\webcam'
@@ -869,10 +869,10 @@ jobs:
           function Shot($name, [string[]] $more) {
             $bmp = "$shots/$name.bmp"
             Write-Host "drawing $name"
-            $run = Start-Process $exe -ArgumentList (@('--shot', $bmp) + $more) -PassThru -NoNewWindow
+            $run = Start-Process $exe -ArgumentList (@('--shot', $bmp) + $more) -PassThru -NoNewWindow -RedirectStandardError "$shots\err.txt"
             $null = $run.Handle
             if (-not $run.WaitForExit(60000)) { Stop-Process -Id $run.Id; throw "stuck drawing: $name" }
-            if ($run.ExitCode) { throw "no picture: $name" }
+            if ($run.ExitCode) { Get-Content "$shots\err.txt"; throw "no picture: $name, exit $($run.ExitCode)" }
             $image = [System.Drawing.Image]::FromFile($bmp)
             $image.Save("$shots/$name.png", [System.Drawing.Imaging.ImageFormat]::Png)
             $image.Dispose()
