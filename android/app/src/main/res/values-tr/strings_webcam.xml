@@ -27,4 +27,6 @@
     <string name="camera_remote_busy">Dizüstünün kamerası kullanımda</string>
     <string name="camera_remote_none">Dizüstünde kamera yok</string>
     <string name="camera_remote_denied">Windows kamerayı engelliyor. Dizüstünün kamera gizlilik ayarlarından izin verin.</string>
+    <string name="camera_blocked_title">Android, Edgepad için kamerayı engelliyor</string>
+    <string name="camera_open_settings">Uygulama ayarlarını aç</string>
 </resources>

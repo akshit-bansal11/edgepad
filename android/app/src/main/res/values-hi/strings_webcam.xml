@@ -27,4 +27,6 @@
     <string name="camera_remote_busy">लैपटॉप का कैमरा इस्तेमाल में है</string>
     <string name="camera_remote_none">लैपटॉप में कैमरा नहीं है</string>
     <string name="camera_remote_denied">Windows कैमरा रोक रहा है। लैपटॉप की कैमरा गोपनीयता सेटिंग में अनुमति दें।</string>
+    <string name="camera_blocked_title">Android ने Edgepad के लिए कैमरा रोक रखा है</string>
+    <string name="camera_open_settings">ऐप सेटिंग खोलें</string>
 </resources>

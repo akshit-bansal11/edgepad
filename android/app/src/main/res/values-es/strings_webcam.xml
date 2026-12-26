@@ -27,4 +27,6 @@
     <string name="camera_remote_busy">La cámara del portátil está en uso</string>
     <string name="camera_remote_none">El portátil no tiene cámara</string>
     <string name="camera_remote_denied">Windows bloquea la cámara. Permítela en la privacidad de la cámara del portátil.</string>
+    <string name="camera_blocked_title">Android bloquea la cámara para Edgepad</string>
+    <string name="camera_open_settings">Abrir ajustes de la app</string>
 </resources>

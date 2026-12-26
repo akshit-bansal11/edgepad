@@ -27,4 +27,6 @@
     <string name="camera_remote_busy">パソコンのカメラは使用中です</string>
     <string name="camera_remote_none">パソコンにカメラがありません</string>
     <string name="camera_remote_denied">Windows がカメラをブロックしています。パソコンのカメラのプライバシー設定で許可してください。</string>
+    <string name="camera_blocked_title">Android が Edgepad のカメラをブロックしています</string>
+    <string name="camera_open_settings">アプリの設定を開く</string>
 </resources>

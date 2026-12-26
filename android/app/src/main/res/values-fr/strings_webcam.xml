@@ -27,4 +27,6 @@
     <string name="camera_remote_busy">La caméra de l’ordinateur est utilisée</string>
     <string name="camera_remote_none">L’ordinateur n’a pas de caméra</string>
     <string name="camera_remote_denied">Windows bloque la caméra. Autorisez-la dans la confidentialité de la caméra de l’ordinateur.</string>
+    <string name="camera_blocked_title">Android bloque l’appareil photo pour Edgepad</string>
+    <string name="camera_open_settings">Ouvrir les paramètres de l’appli</string>
 </resources>

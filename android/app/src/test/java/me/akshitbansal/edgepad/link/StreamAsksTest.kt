@@ -31,14 +31,13 @@ class StreamAsksTest {
         val said = ArrayList<String>()
         val timers = ArrayList<() -> Unit>()
 
-        override fun consent(id: String) = answers[id]
+        override fun allowed(id: String) = answers[id] == true
 
         override fun remember(
             id: String,
             name: String,
-            allow: Boolean,
         ) {
-            answers[id] = allow
+            answers[id] = true
         }
 
         override fun forget(id: String) {
@@ -189,16 +188,63 @@ class StreamAsksTest {
     }
 
     @Test
-    fun aNoIsNotAskedAgainUntilItIsChanged() {
+    fun aNoStoresNothingAndTheNextRequestAsksAgain() {
+        start()
+        asks.consented(laptop, false)
+        assertEquals("camera/denied", phone.said.last())
+        assertNull(phone.answers[laptop.id])
+        val timer = phone.timers[0]
+        timer()
+        phone.done.clear()
+        start()
+        assertEquals(listOf("consent?"), phone.done)
+    }
+
+    @Test
+    fun closingTheQuestionIsANo() {
+        start()
+        asks.consentDismissed()
+        assertEquals("camera/denied", phone.said.last())
+        assertNull(phone.answers[laptop.id])
+    }
+
+    @Test
+    fun rightAfterANoThatLaptopAloneIsTurnedDownUnasked() {
         start()
         asks.consented(laptop, false)
         phone.done.clear()
         start()
         assertEquals("camera/denied", phone.said.last())
         assertEquals(emptyList<String>(), phone.done)
-        asks.consentChanged(laptop.id, laptop.name, true)
+        start(other)
+        assertEquals(listOf("consent?"), phone.done)
+    }
+
+    @Test
+    fun switchedOffInTheSettingsItAsksNextTimeAndOnAgainItAllows() {
+        phone.answers[laptop.id] = true
+        asks.consentChanged(laptop.id, laptop.name, false)
+        assertNull(phone.answers[laptop.id])
         start()
-        assertEquals(listOf("notify use", "open front"), phone.done)
+        assertEquals(listOf("consent?"), phone.done)
+        asks.consentChanged(laptop.id, laptop.name, true)
+        assertEquals(true, phone.answers[laptop.id])
+    }
+
+    @Test
+    fun outOfSightTheNotificationComesFirstTimeAndAfterANoAndItsTapAsks() {
+        repeat(2) {
+            phone.isVisible = false
+            phone.done.clear()
+            start()
+            assertEquals(listOf("notice"), phone.done)
+            phone.isVisible = true
+            asks.shown()
+            assertEquals(listOf("notice", "consent?"), phone.done)
+            asks.consented(laptop, false)
+            val timer = phone.timers[phone.timers.lastIndex]
+            timer()
+        }
     }
 
     @Test

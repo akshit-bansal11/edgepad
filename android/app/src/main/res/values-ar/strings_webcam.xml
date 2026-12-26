@@ -27,4 +27,6 @@
     <string name="camera_remote_busy">كاميرا الحاسوب المحمول قيد الاستخدام</string>
     <string name="camera_remote_none">لا توجد كاميرا في الحاسوب المحمول</string>
     <string name="camera_remote_denied">يحظر Windows الكاميرا. اسمح بها من إعدادات خصوصية الكاميرا على الحاسوب.</string>
+    <string name="camera_blocked_title">يحظر Android الكاميرا على Edgepad</string>
+    <string name="camera_open_settings">فتح إعدادات التطبيق</string>
 </resources>
