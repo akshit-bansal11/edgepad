@@ -4,30 +4,35 @@ use std::collections::{BTreeMap, HashMap};
 use std::sync::mpsc::{channel, Receiver, Sender};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::thread;
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 use edgepad_core::{
-    action, mark_icon, menu, text, tooltip, Action, Command, Dots, Engine, Event, Item, PipeEngine,
-    SampleEngine, Scenario, Theme, VideoUnit,
+    action, mark_icon, menu, text, tooltip, Action, Command, Dots, Engine, Event, Fault, Item,
+    PipeEngine, SampleEngine, Scenario, Stage, Theme, VideoUnit, WebcamHandle, WebcamState,
+    CAMERA_STREAM,
 };
+use edgepad_gui::capture::{self, Captures, Shape};
 use edgepad_gui::pages::macros::After;
 use edgepad_gui::pages::{self, Act, Dialog, Model, View, PAGES};
-use edgepad_gui::{gpu, text as fonts, video};
-use egui::{TextureOptions, ViewportId};
+use edgepad_gui::{gpu, ico, text as fonts, video};
+use egui::{ColorImage, TextureOptions, ViewportId};
 use egui_winit::accesskit_winit;
 use tray_icon::menu::{
     CheckMenuItem, IsMenuItem, Menu, MenuEvent, MenuItem, PredefinedMenuItem, Submenu,
 };
 use tray_icon::{Icon, MouseButton, MouseButtonState, TrayIcon, TrayIconBuilder, TrayIconEvent};
-use windows_sys::Win32::UI::WindowsAndMessaging::SetForegroundWindow;
+use windows_sys::Win32::UI::WindowsAndMessaging::{
+    AllowSetForegroundWindow, GetSystemMetrics, SetForegroundWindow, SM_CXSMICON,
+};
 use winit::application::ApplicationHandler;
 use winit::dpi::LogicalSize;
 use winit::event::WindowEvent;
 use winit::event_loop::{ActiveEventLoop, ControlFlow, EventLoop, EventLoopProxy};
+use winit::platform::windows::{IconExtWindows, WindowAttributesExtWindows};
 use winit::raw_window_handle::{HasWindowHandle, RawWindowHandle};
 use winit::window::{Fullscreen, Theme as Frame, Window, WindowId};
 
-use crate::taskbar;
+use crate::{taskbar, webcam};
 
 enum Wake {
     Engine(Box<Event>),
@@ -37,6 +42,11 @@ enum Wake {
     Picture,
     /// The taskbar changed its shade.
     Taskbar,
+    /// The webcam's state, and whether it is running.
+    Webcam(WebcamState, bool),
+    Trouble(video::Trouble),
+    /// The list of captures or the recording changed.
+    Captured,
     /// The engine refused a command: the key of the sentence that says why.
     Refused(&'static str),
     Access(accesskit_winit::Event),
@@ -96,30 +106,39 @@ struct App {
     sent: BTreeMap<String, String>,
     tray: Option<TrayIcon>,
     tray_shows: Option<(Vec<Item>, Dots, String, bool)>,
+    /// Who the engine was last told is marked in the tray.
+    marked: Option<String>,
+    captures: Captures,
+    /// The newest picture of the camera, which a photo is made of.
+    still: Option<Arc<ColorImage>>,
+    /// The picture the recording began with.
+    began: Shape,
+    window_only: bool,
+    broken: [bool; 2],
+    /// The way to the decoder's thread, to have it try a stream again.
+    decoder: Option<Sender<VideoUnit>>,
+    /// Only with the real engine.
+    webcam: Option<WebcamHandle>,
+    /// The phone's camera is going to the webcam now.
+    webcam_running: bool,
     shown: Option<Shown>,
     /// The window is to be opened as soon as the loop runs.
     open_at_start: bool,
-    /// An icon with 32 pixels a side for each shade of taskbar.
-    icons: [Vec<u8>; 2],
 }
 
-const ICON: u32 = 32;
+/// The shipped tray icons, for a light and a dark taskbar.
+const ICONS: [&[u8]; 2] = [
+    include_bytes!("../../../windows/src/Edgepad/Assets/tray-light.ico"),
+    include_bytes!("../../../windows/src/Edgepad/Assets/tray-dark.ico"),
+];
 
-/// The app's mark, drawn rather than decoded from the .ico files.
-// ponytail: a plain rounded square with the needle; the shipped .ico is read before app/ goes.
-fn mark(dark: bool) -> Vec<u8> {
-    let tile: [u8; 3] = if dark { [242, 243, 245] } else { [27, 28, 32] };
-    let needle = [77, 163, 255];
-    (0..ICON * ICON)
-        .flat_map(|i| {
-            let (x, y) = ((i % ICON) as f32 + 0.5, (i / ICON) as f32 + 0.5);
-            let corner = |v: f32| (v.max(ICON as f32 - v) - (ICON as f32 - 9.0)).max(0.0);
-            let outside = corner(x).hypot(corner(y)) > 9.0;
-            let on_needle = (x - y).abs() < 2.5 && (10.0..26.0).contains(&x);
-            let [r, g, b] = if on_needle { needle } else { tile };
-            [r, g, b, if outside { 0 } else { 255 }]
-        })
-        .collect()
+/// The tile that matches the taskbar at the tray's own size, with its marks.
+fn mark(dots: Dots, dark: bool) -> Option<Icon> {
+    // SAFETY: takes a number and touches no memory.
+    let wanted = unsafe { GetSystemMetrics(SM_CXSMICON) };
+    let (mut rgba, side) = ico::rgba(ICONS[usize::from(dark)], u32::try_from(wanted).ok()?)?;
+    mark_icon(&mut rgba, side, dots, dark);
+    Icon::from_rgba(rgba, side, side).ok()
 }
 
 fn entries(items: &[Item]) -> Result<Vec<Box<dyn IsMenuItem>>, tray_icon::menu::Error> {
@@ -162,9 +181,112 @@ fn front(window: &Window) {
 }
 
 impl App {
-    fn run_command(&self, command: Command) {
+    fn run_command(&mut self, command: Command) {
+        match command {
+            // Stop ends the webcam and a recording at once, whoever said it: the page or the tray.
+            Command::CameraLive { on: false, .. } => {
+                if let Some(webcam) = &self.webcam {
+                    webcam.stop();
+                }
+                self.captures.stop();
+            }
+            // Asked to start again, after the decoder gave up too.
+            Command::CameraLive { on: true, .. } => self.retry(CAMERA_STREAM),
+            Command::Mirror { on: true } => self.retry(2),
+            _ => {}
+        }
         // Refused only while the app is going away.
         let _ = self.commands.send(command);
+    }
+
+    /// Has the decoder try a stream again.
+    fn retry(&mut self, stream: u8) {
+        self.broken[video::slot(stream)] = false;
+        if let Some(decoder) = &self.decoder {
+            // The decoder's thread lives as long as the app does.
+            let _ = decoder.send(VideoUnit {
+                stream,
+                payload: Vec::new(),
+            });
+        }
+    }
+
+    fn trouble(&mut self, trouble: video::Trouble) {
+        match trouble {
+            video::Trouble::Unsupported => {
+                self.window_only = true;
+                self.run_command(Command::VideoUnsupported);
+            }
+            video::Trouble::Keyframe(stream) => {
+                self.run_command(Command::VideoKeyframe { stream });
+            }
+            video::Trouble::Broken(stream) => {
+                self.broken[video::slot(stream)] = true;
+                self.model.pictures[video::slot(stream)] = None;
+                if stream == CAMERA_STREAM {
+                    self.still = None;
+                }
+            }
+        }
+        self.redraw();
+    }
+
+    /// The camera's picture, if it is live: what one photo or video has one of.
+    fn shape(&self) -> Option<Shape> {
+        let video = self.model.videos.get(&CAMERA_STREAM)?;
+        let live = video.state == Stage::Live
+            && self.model.state.phone.is_some()
+            && !self.broken[video::slot(CAMERA_STREAM)];
+        live.then_some((video.width, video.height, video.turn))
+    }
+
+    /// A recording ends when its page is left, the window goes or the picture changes.
+    fn settle_recording(&mut self) {
+        if self.captures.since().is_none() {
+            return;
+        }
+        let in_front = self.model.page == "camera"
+            && self
+                .shown
+                .as_ref()
+                .is_some_and(|s| s.window.is_minimized() != Some(true));
+        if !capture::goes_on(in_front, self.shape(), self.began) {
+            self.captures.stop();
+            self.redraw();
+        }
+    }
+
+    fn photo(&mut self) {
+        match (&self.still, self.shape()) {
+            (Some(still), Some((_, _, turn))) => self.captures.photo(Arc::clone(still), turn),
+            _ => self.view.fail("error.capture"),
+        }
+        self.redraw();
+    }
+
+    fn record(&mut self) {
+        let size = self.still.as_ref().map(|still| still.size);
+        if self.captures.since().is_some() {
+            self.captures.stop();
+        } else if let (Some(size), Some(shape)) = (size, self.shape()) {
+            self.began = shape;
+            self.captures.record(size, shape.2);
+            // A recording begins at a key frame.
+            self.run_command(Command::VideoKeyframe {
+                stream: CAMERA_STREAM,
+            });
+        } else {
+            self.view.fail("error.capture");
+        }
+        self.redraw();
+    }
+
+    /// Ends what has to be ended before the app does.
+    fn finish(&self) {
+        self.captures.quit();
+        if let Some(webcam) = &self.webcam {
+            webcam.quit();
+        }
     }
 
     /// Arrives at a page, telling the engine what that and leaving the last one mean.
@@ -203,9 +325,16 @@ impl App {
             .with_min_inner_size(LogicalSize::new(760.0, 520.0))
             // Built unfocused: `front` alone decides.
             .with_active(false)
+            // The exe's own icon (build.rs).
+            .with_window_icon(winit::window::Icon::from_resource(1, None).ok())
+            .with_taskbar_icon(winit::window::Icon::from_resource(1, None).ok())
             // AccessKit has to be in place before the window is first seen.
             .with_visible(false);
         let Ok(window) = event_loop.create_window(attributes) else {
+            // The engine tells the user.
+            self.run_command(Command::Failed {
+                what: Fault::Webview,
+            });
             return;
         };
         let window = Arc::new(window);
@@ -218,6 +347,9 @@ impl App {
             egui_wgpu::RendererOptions::default(),
         ));
         if gpu::wait(painter.set_window(ViewportId::ROOT, Some(Arc::clone(&window)))).is_err() {
+            self.run_command(Command::Failed {
+                what: Fault::Webview,
+            });
             return;
         }
         let mut input = egui_winit::State::new(
@@ -258,7 +390,9 @@ impl App {
         self.shown = None;
         self.model.pictures = [None, None];
         self.view = View::default();
-        let webcam = self.model.webcam == Some(edgepad_core::WebcamState::InUse);
+        self.still = None;
+        // The webcam's stream goes on without the window.
+        let webcam = self.webcam.as_ref().is_some_and(WebcamHandle::installed);
         for stream in edgepad_core::closing(self.model.videos.values(), webcam) {
             self.run_command(Command::CloseVideo { stream });
         }
@@ -295,39 +429,39 @@ impl App {
     }
 
     fn refresh_tray(&mut self) {
-        let state = &self.model.state;
+        // The webcam is shown, and can be stopped, even where the engine does not count it.
+        let mut state = self.model.state.clone();
+        state.camera.live |= self.webcam_running;
         let dots = Dots {
             connected: state.status.connected,
-            viewed: state.screen.viewer.is_some(),
+            viewed: state.screen.viewer.is_some() || self.webcam_running,
             update: state.alerts.update.is_some(),
         };
         let dark = taskbar::is_dark();
-        let next = (menu(state), dots, tooltip(state), dark);
+        let next = (menu(&state), dots, tooltip(&state), dark);
         if self.tray_shows.as_ref() == Some(&next) {
             return;
         }
         let Some(tray) = &self.tray else {
             return;
         };
-        let mut rgba = self.icons[usize::from(dark)].clone();
-        mark_icon(&mut rgba, ICON, dots, dark);
         let built = Menu::new();
         let applied = entries(&next.0)
             .is_ok_and(|list| list.iter().all(|e| built.append(e.as_ref()).is_ok()))
-            && Icon::from_rgba(rgba, ICON, ICON)
-                .is_ok_and(|icon| tray.set_icon(Some(icon)).is_ok());
+            && mark(dots, dark)
+                .is_some_and(|icon| tray.set_icon(Some(icon)).is_ok());
         if applied {
             tray.set_menu(Some(Box::new(built)));
         }
         // A tooltip that cannot be set is not worth a message.
         let _ = tray.set_tooltip(Some(&next.2));
         // The engine counts a view as announced only while the row that stops it is really there.
-        let viewer = self.model.state.screen.viewer.clone().filter(|_| applied);
-        let before = self.tray_shows.as_ref().map(|shown| shown.1.viewed);
-        if before != Some(dots.viewed) {
+        let viewer = state.screen.viewer.filter(|_| applied);
+        self.tray_shows = applied.then_some(next);
+        if self.marked != viewer {
+            self.marked.clone_from(&viewer);
             self.run_command(Command::Marked { viewer });
         }
-        self.tray_shows = applied.then_some(next);
     }
 
     fn redraw(&self) {
@@ -344,9 +478,13 @@ impl App {
         let taken =
             std::mem::take(&mut *self.newest.lock().unwrap_or_else(PoisonError::into_inner));
         for (at, image) in taken.into_iter().enumerate() {
-            let Some(image) = image else {
+            let Some(image) = image.filter(|_| !self.broken[at]) else {
                 continue;
             };
+            let image = Arc::new(image);
+            if at == video::slot(CAMERA_STREAM) {
+                self.still = Some(Arc::clone(&image));
+            }
             match &mut self.model.pictures[at] {
                 Some(texture) => texture.set(image, TextureOptions::LINEAR),
                 empty => {
@@ -363,6 +501,14 @@ impl App {
 
     fn paint(&mut self) {
         self.take_pictures();
+        self.model.state.camera.captures = self.captures.shots();
+        self.model.state.camera.recording = self
+            .captures
+            .since()
+            .map(|at| u32::try_from(at.elapsed().as_secs()).unwrap_or(u32::MAX));
+        self.view.window_only = self.window_only;
+        self.view.screen.in_window = self.window_only;
+        self.view.broken = self.broken;
         let Some(shown) = &mut self.shown else {
             return;
         };
@@ -418,8 +564,15 @@ impl App {
                 Act::Send(command) => self.run_command(command),
                 Act::Go(page) => self.go(page),
                 Act::FullScreen(on) => self.full_screen(on),
-                // The webcam is set up by desktop/app until it goes.
-                Act::WebcamSetup | Act::WebcamRemove => {}
+                Act::Photo => self.photo(),
+                Act::Record => self.record(),
+                Act::ShowCapture(id) => self.captures.show(id),
+                // Only ever from a click on the Camera page.
+                Act::WebcamSetup | Act::WebcamRemove => {
+                    if let Some(webcam) = &self.webcam {
+                        webcam.setup(act == Act::WebcamRemove);
+                    }
+                }
             }
         }
     }
@@ -438,7 +591,16 @@ impl App {
                 self.refresh_tray();
             }
             Event::Video(video) => {
-                self.model.videos.insert(video.stream, video);
+                let before = self.model.videos.insert(video.stream, video);
+                // A picture is only up while its stream is live.
+                if video.state != Stage::Live {
+                    self.model.pictures[video::slot(video.stream)] = None;
+                    if video.stream == CAMERA_STREAM {
+                        self.still = None;
+                    }
+                } else if before.is_none_or(|b| b.state != Stage::Live) {
+                    self.retry(video.stream);
+                }
             }
             Event::Keyframe(stream) => self.run_command(Command::VideoKeyframe { stream }),
             Event::Strings { rtl, table } => {
@@ -449,7 +611,15 @@ impl App {
                 self.refresh_tray();
             }
             Event::Show(page) => self.open(event_loop, page),
-            Event::Closed => event_loop.exit(),
+            Event::Closed => {
+                self.finish();
+                // Gone within two seconds, even if the loop is stuck.
+                thread::spawn(|| {
+                    thread::sleep(Duration::from_secs(1));
+                    std::process::exit(0);
+                });
+                event_loop.exit();
+            }
         }
         self.redraw();
         self.trace
@@ -480,7 +650,9 @@ impl App {
     }
 
     fn chosen(&mut self, event_loop: &ActiveEventLoop, id: &str) {
-        match action(id, &self.model.state) {
+        let mut state = self.model.state.clone();
+        state.camera.live |= self.webcam_running;
+        match action(id, &state) {
             Some(Action::Open(page)) => self.open(event_loop, page),
             Some(Action::Run(command)) => self.run_command(command),
             Some(Action::OpenAndRun(page, command)) => {
@@ -522,6 +694,15 @@ impl ApplicationHandler<Wake> for App {
             Wake::Tray(_) => {}
             Wake::Menu(event) => self.chosen(event_loop, &event.id.0),
             Wake::Picture => self.redraw(),
+            Wake::Captured => self.redraw(),
+            Wake::Webcam(state, running) => {
+                self.model.webcam = Some(state);
+                self.webcam_running = running;
+                // The dot, and the row that stops it, come and go with the webcam.
+                self.refresh_tray();
+                self.redraw();
+            }
+            Wake::Trouble(trouble) => self.trouble(trouble),
             Wake::Refused(key) => {
                 self.view.fail(key);
                 self.redraw();
@@ -612,6 +793,7 @@ impl ApplicationHandler<Wake> for App {
         for command in self.view.files.drops.take() {
             self.run_command(command);
         }
+        self.settle_recording();
         let wake = self.shown.as_ref().and_then(|s| s.wake);
         match wake {
             Some(at) if at <= Instant::now() => {
@@ -673,6 +855,10 @@ pub fn run(args: &[String]) -> Result<(), String> {
     let to_loop = proxy.clone();
     thread::spawn(move || {
         for command in queued {
+            // Lets the engine's dialogs come to the front: only the process the user just clicked in
+            // may say so.
+            // SAFETY: takes a number and touches no memory; u32::MAX is "any process".
+            unsafe { AllowSetForegroundWindow(u32::MAX) };
             if let Err(error) = dispatcher.dispatch(command) {
                 // Refused only while the app is going away.
                 let _ = to_loop.send_event(Wake::Refused(error.key()));
@@ -687,16 +873,48 @@ pub fn run(args: &[String]) -> Result<(), String> {
             }
         }
     });
-    let newest = video::Newest::default();
-    if let (Some(units), Some(pipe)) = (units, piped.clone()) {
+    let to_loop = Mutex::new(proxy.clone());
+    let captures = Captures::start(move |wrong| {
+        let to_loop = to_loop.lock().unwrap_or_else(PoisonError::into_inner);
+        let _ = to_loop.send_event(wrong.map_or(Wake::Captured, Wake::Refused));
+    });
+    let webcam = piped.as_ref().and_then(|pipe| {
         let to_loop = Mutex::new(proxy.clone());
+        webcam::start(pipe, commands.clone(), move |state, running| {
+            let to_loop = to_loop.lock().unwrap_or_else(PoisonError::into_inner);
+            let _ = to_loop.send_event(Wake::Webcam(state, running));
+        })
+    });
+    let newest = video::Newest::default();
+    let mut decoder = None;
+    if let (Some(units), Some(pipe)) = (units, piped.clone()) {
+        // A recording takes the camera's units as they came, on their way to the decoder.
+        let (sender, passed) = channel();
+        decoder = Some(sender.clone());
+        let recorder = captures.clone();
+        thread::spawn(move || {
+            for unit in units {
+                if unit.stream == CAMERA_STREAM {
+                    recorder.unit(&unit.payload);
+                }
+                if sender.send(unit).is_err() {
+                    return;
+                }
+            }
+        });
+        let to_loop = Mutex::new(proxy.clone());
+        let troubled = Mutex::new(proxy.clone());
         video::decode(
-            units,
+            passed,
             Arc::clone(&newest),
             move |stream| pipe.video_taken(stream),
             move || {
                 let to_loop = to_loop.lock().unwrap_or_else(PoisonError::into_inner);
                 let _ = to_loop.send_event(Wake::Picture);
+            },
+            move |trouble| {
+                let troubled = troubled.lock().unwrap_or_else(PoisonError::into_inner);
+                let _ = troubled.send_event(Wake::Trouble(trouble));
             },
         );
     }
@@ -744,10 +962,20 @@ pub fn run(args: &[String]) -> Result<(), String> {
         sent: BTreeMap::new(),
         tray: None,
         tray_shows: None,
+        marked: None,
+        captures,
+        still: None,
+        began: (0, 0, 0),
+        window_only: false,
+        broken: [false; 2],
+        decoder,
+        webcam,
+        webcam_running: false,
         trace: Trace::default(),
         shown: None,
-        icons: [mark(false), mark(true)],
     };
     app.language();
-    event_loop.run_app(&mut app).map_err(|e| e.to_string())
+    let ran = event_loop.run_app(&mut app).map_err(|e| e.to_string());
+    app.finish();
+    ran
 }

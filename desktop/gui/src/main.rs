@@ -1,6 +1,6 @@
-//! The desktop app drawn with egui. A proof beside desktop/app: its Home and Camera pages, the tray and
-//! live video. One process and one event loop that live as long as the tray icon; the window, its
-//! Direct3D surface and egui are made when it is opened and dropped when it is closed.
+//! The desktop app drawn with egui. A proof beside desktop/app until all its pages are here. One process
+//! and one event loop that live as long as the tray icon; the window, its Direct3D surface and egui are
+//! made when it is opened and dropped when it is closed.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
@@ -10,6 +10,8 @@ mod app;
 mod shot;
 #[cfg(windows)]
 mod taskbar;
+#[cfg(windows)]
+mod webcam;
 
 #[cfg(windows)]
 fn main() {

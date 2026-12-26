@@ -47,6 +47,11 @@ pub enum Act {
     Go(&'static str),
     /// The screen's picture alone, or back.
     FullScreen(bool),
+    /// A photo of the camera's picture.
+    Photo,
+    /// Start recording the camera, or stop.
+    Record,
+    ShowCapture(u32),
     WebcamSetup,
     WebcamRemove,
 }
@@ -159,6 +164,10 @@ pub struct View {
     pub dialog: Option<Dialog>,
     /// The window shows the screen's picture alone.
     pub full: bool,
+    /// There is no decoder here: the engine is told, and a live picture is said to be elsewhere.
+    pub window_only: bool,
+    /// The decoder gave up on the screen's stream, or the camera's.
+    pub broken: [bool; 2],
     /// The key of the sentence in the toast, and when by egui's clock it goes.
     toast: Option<(&'static str, Option<f64>)>,
     /// The dialog on screen and what had the keyboard before it.
@@ -1050,7 +1059,11 @@ impl Page<'_> {
         } else {
             self.model.state.camera.status
         };
-        match self.model.videos.get(&stream).map(|v| v.state) {
+        // Where the pictures cannot be decoded the engine shows them itself.
+        let window = self.view.window_only;
+        let video = self.model.videos.get(&stream).map(|v| v.state);
+        match video.filter(|_| !window) {
+            Some(Stage::Live) if self.view.broken[usize::from(stream == 3)] => return "broken",
             Some(Stage::Live) => return "live",
             Some(Stage::Waiting) => return "waiting",
             Some(Stage::Locked) => return "locked",
@@ -1061,6 +1074,7 @@ impl Page<'_> {
         match told {
             MediaStatus::Off => "off",
             MediaStatus::Asking => "asking",
+            MediaStatus::Live if window => "window",
             MediaStatus::Starting | MediaStatus::Live => "starting",
             MediaStatus::Denied => "denied",
             MediaStatus::Locked => "locked",
@@ -1088,6 +1102,8 @@ impl Page<'_> {
             ("unplug", m.t("state.noPhone"), go)
         } else if status == "live" {
             ("smartphone", m.t("media.starting"), None)
+        } else if status == "window" {
+            ("video", m.t("media.window"), None)
         } else if status != "off" {
             self.waiting(status, start, stop)
         } else if !self.can_show() {
@@ -1120,7 +1136,17 @@ impl Page<'_> {
             (m.t("common.cancel"), None, Kind::Plain, Some(stop))
         };
         let glyph = if failed { "circle-alert" } else { "smartphone" };
-        (glyph, m.t(&format!("media.{status}")), Some(button))
+        let title = match status {
+            "waiting" => "media.waiting",
+            "locked" => "media.locked",
+            "asking" => "media.asking",
+            "lost" => "media.lost",
+            "denied" => "media.denied",
+            "error" => "media.error",
+            "broken" => "media.broken",
+            _ => "media.starting",
+        };
+        (glyph, m.t(title), Some(button))
     }
 
     /// The words and the button in the middle of a stage.
@@ -1149,14 +1175,43 @@ impl Page<'_> {
         let (row, _) = ui.allocate_exact_size(vec2(ui.available_width(), 40.0), Sense::hover());
         let mut x = row.left();
         if m.state.phone.is_some() && status == "live" {
-            for (key, glyph) in [("camera.record", "circle-dot"), ("camera.photo", "image")] {
-                let label = m.t(key);
-                let width = self.button_width(ui, &label, Some(glyph), false);
-                let rect = Rect::from_min_size(pos2(x, row.top()), vec2(width, 40.0));
-                x += width + 12.0;
-                let rect = self.flip(rect, row);
-                // ponytail: recording and photos come with the MF encoder, before app/ goes.
-                self.button(ui, rect, &label, Some(glyph), Kind::Plain, false, false);
+            let seconds = camera.recording;
+            let (key, glyph, kind) = match seconds {
+                Some(_) => ("camera.stopRecording", "square", Kind::Danger),
+                None => ("camera.record", "circle-dot", Kind::Plain),
+            };
+            let label = m.t(key);
+            let width = self.button_width(ui, &label, Some(glyph), false);
+            let rect = Rect::from_min_size(pos2(x, row.top()), vec2(width, 40.0));
+            x += width + 12.0;
+            let rect = self.flip(rect, row);
+            if self.button(ui, rect, &label, Some(glyph), kind, true, false) {
+                self.acts.push(Act::Record);
+            }
+            if let Some(seconds) = seconds {
+                // The running time moves once a second.
+                ui.ctx()
+                    .request_repaint_after(std::time::Duration::from_secs(1));
+                let dot = Rect::from_min_size(pos2(x, row.center().y - 4.0), Vec2::splat(8.0));
+                ui.painter().rect_filled(self.flip(dot, row), 4.0, c.danger);
+                x += 16.0;
+                for (text, colour) in [
+                    (format::clock(u64::from(seconds)), c.ink),
+                    (m.t("camera.noSound"), c.dim),
+                ] {
+                    let style = self.style(BODY, Weight::Regular, colour);
+                    let wide = self.width(ui, &text, style);
+                    let at = Rect::from_min_size(pos2(x, row.top()), vec2(wide, 40.0));
+                    self.put(ui, self.flip(at, row), &text, style);
+                    x += wide + 12.0;
+                }
+            }
+            let label = m.t("camera.photo");
+            let width = self.button_width(ui, &label, Some("image"), false);
+            let rect = Rect::from_min_size(pos2(x, row.top()), vec2(width, 40.0));
+            let rect = self.flip(rect, row);
+            if self.button(ui, rect, &label, Some("image"), Kind::Plain, true, false) {
+                self.acts.push(Act::Photo);
             }
         }
         let facing = camera.facing;
@@ -1290,7 +1345,7 @@ impl Page<'_> {
             let salt = egui::UiBuilder::new().id_salt(("shot", &shot.id));
             let mut keyed = ui.new_child(salt.max_rect(item));
             if self.button(&mut keyed, show, &name, Some("folder"), Kind::Plain, true, true) {
-                self.acts.push(Act::Send(Command::Reveal { id: shot.id }));
+                self.acts.push(Act::ShowCapture(shot.id));
             }
         }
     }
