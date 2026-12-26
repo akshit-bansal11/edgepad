@@ -57,7 +57,8 @@ internal object ThemeReveal {
 
     private var pending: Shot? = null
     private var running: Animator? = null
-    private val main = Handler(Looper.getMainLooper())
+    // Lazy: the pure rules here are unit tested, where there is no main looper to ask for.
+    private val main by lazy { Handler(Looper.getMainLooper()) }
     private val giveUp = Runnable { drop() }
 
     /** Takes the picture, before the theme is changed to one that is [dark] or not. */
