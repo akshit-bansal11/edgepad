@@ -57,6 +57,8 @@ function Get-Rules([string]$Program) {
 # A portable copy that starts with Windows, as before the setup existed.
 $null = New-Item -ItemType Directory -Force -Path (Split-Path $portable), $settings
 $null = New-Item -ItemType File -Force -Path $portable, (Join-Path $settings 'keep-me.txt')
+# A fresh runner account has no Run key yet.
+if (-not (Test-Path $runKey)) { $null = New-Item -Path $runKey -Force }
 $null = New-ItemProperty -Path $runKey -Name Edgepad -Value "`"$portable`" --background" -Force
 
 Invoke-Silent $Setup
