@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="settings_group_touch">Dokunmatik yüzey ve kadranlar</string>
+  <string name="settings_group_screens">Ekranlar ve araçlar</string>
+  <string name="settings_group_look">Görünüm ve his</string>
+  <string name="settings_group_help">Yardım</string>
+  <string name="settings_sharing">Paylaşım</string>
+  <string name="settings_gestures">Hareketler</string>
+  <string name="settings_capture_annotate">Ekran yakalama ve çizim</string>
+  <string name="settings_search_label">Ayarlarda ara</string>
+  <string name="settings_search_example">Tema, işaretçi hızı, titreşim…</string>
+  <string name="settings_search_none">Eşleşen ayar yok. Başka bir sözcük deneyin.</string>
+  <plurals name="settings_search_results">
+    <item quantity="one">%1$d sonuç</item>
+    <item quantity="other">%1$d sonuç</item>
+  </plurals>
+</resources>

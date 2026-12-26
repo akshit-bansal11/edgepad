@@ -280,11 +280,8 @@
   <string name="shape_target_lock_pad">锁定触控板</string>
 
   <string name="settings_surface">操控区</string>
-  <string name="settings_display">显示</string>
   <string name="settings_controls">控件颜色</string>
   <string name="settings_system">设置</string>
-  <string name="keyboard_settings_title">键盘设置</string>
-  <string name="gamepad_settings_title">手柄设置</string>
   <string name="updates_title">更新</string>
   <string name="updates_notice_text">点按以完成 Edgepad 更新</string>
   <string name="updates_auto">每天检查更新</string>
@@ -432,7 +429,6 @@
   <string name="controls_per_page_value">%1$d</string>
   <string name="controls_rows">行数</string>
   <string name="controls_rows_auto">自动</string>
-  <string name="controls_settings_open">控制设置</string>
   <string name="power_lock">锁定</string>
   <string name="power_sleep">睡眠</string>
   <string name="power_hibernate">休眠</string>
@@ -483,7 +479,6 @@
   <string name="capture_unavailable">这台电脑没有表明支持截取。请更新其 Edgepad，然后重新连接。</string>
   <string name="macros_run">运行%1$s</string>
   <string name="macros_close">关闭%1$s</string>
-  <string name="macros_settings">宏设置</string>
   <string name="macros_labels">宏名称</string>
   <string name="macros_icons_title">图标</string>
   <string name="macros_icon_size">图标大小</string>
@@ -532,7 +527,6 @@
   <string name="battery_spoken_low">%1$s %2$s，电量低</string>
   <string name="battery_more_low">%1$s，电量低</string>
   <string name="list_separator">"、"</string>
-  <string name="appearance_summary">%1$s，%2$s</string>
   <string name="sentences_joined">%1$s%2$s</string>
   <string name="battery_percent">%1$d%%</string>
   <string name="battery_more">+%1$d</string>
@@ -545,8 +539,8 @@
   <string name="unavailable_no_tool">笔记本缺少所需的程序。</string>
   <string name="unavailable_no_permission">笔记本尚未允许此操作。</string>
   <string name="capture_recording_laptop">正在笔记本上录制</string>
-  <string name="xfer_send">发送文件</string>
-  <string name="xfer_send_folder">发送文件夹</string>
+  <string name="send_files">文件</string>
+  <string name="send_folder">文件夹</string>
   <string name="xfer_folders_need_both">子文件夹需要两台设备都安装 Edgepad 5.5。</string>
   <string name="xfer_folder_skipped">此文件夹中未发送的项目：%1$d（无法读取或路径过长）</string>
   <string name="xfer_folder_empty">此文件夹中没有可发送的文件</string>

@@ -28,7 +28,7 @@ internal fun MainActivity.afterStart() {
     syncService()
     // Notification access may have been granted or taken away in the system settings while the app was away.
     syncPhoneNotify()
-    if (screen == Screen.SETTINGS_CONNECTION && settings.phoneNotify) goTo(Screen.SETTINGS_CONNECTION)
+    if (screen == Screen.SETTINGS_SHARING && settings.phoneNotify) goTo(Screen.SETTINGS_SHARING)
     phoneWatch?.close()
     phoneWatch = phoneBattery.watch(this::refreshBatteries)
     // Rising, so the tick waiting, which may be a slow one from the background, does not hold it up.
@@ -75,8 +75,9 @@ internal fun MainActivity.afterStop() {
     UpdateJob.onChange = null
     clipboard.bridge.stop()
     releaseHeldInput()
-    // The laptop drops its overlay when told; a rotation rebuild begins a fresh session in onCreate.
-    endAnnotate()
+    // The laptop drops its overlay when told; a rotation rebuild begins a fresh session in onCreate. A rebuild under
+    // Settings, such as a theme change, keeps the session and its drawing for the way back.
+    if (!(isChangingConfigurations && annotateTrip())) endAnnotate()
     unwatchMacros()
     cancelApps()
     systemHub?.setActive(false)
@@ -96,6 +97,7 @@ internal fun MainActivity.afterStop() {
     phoneWatch = null
     batterySheet?.dismiss()
     clipboardSheet?.dismiss()
+    sendSheet?.dismiss()
     whatsNewSheet?.dismiss()
     handler.removeCallbacks(ticker)
     stopScan()
@@ -107,6 +109,8 @@ internal fun MainActivity.afterStop() {
 internal fun MainActivity.afterDestroy() {
     // A rebuilt activity's waiting ticks go with it; the new one starts its own in onStart.
     handler.removeCallbacksAndMessages(null)
+    ThemeReveal.stop(isChangingConfigurations)
+    sendSheet?.dismiss()
     apps.events = null
     apps.onMediaIcon = null
     apps.onPermAsk = null

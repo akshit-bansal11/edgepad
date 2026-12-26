@@ -20,7 +20,6 @@
   <string name="presenter_title">Apresentador</string>
   <string name="presenter_next">Próximo slide</string>
   <string name="presenter_previous">Slide anterior</string>
-  <string name="presenter_settings">Configurações do apresentador</string>
   <string name="presenter_laser_title">Laser</string>
   <string name="presenter_size_label">Tamanho</string>
   <string name="presenter_laser_trail">Mostrar rastro</string>

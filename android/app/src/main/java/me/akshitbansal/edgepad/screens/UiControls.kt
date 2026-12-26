@@ -1,11 +1,11 @@
 package me.akshitbansal.edgepad.screens
 
+import android.graphics.Color
 import android.graphics.drawable.ClipDrawable
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.InsetDrawable
 import android.graphics.drawable.LayerDrawable
-import android.graphics.drawable.StateListDrawable
 import android.text.TextPaint
 import android.util.TypedValue
 import android.view.Gravity
@@ -22,8 +22,11 @@ import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.Type
 import me.akshitbansal.edgepad.stateDescriptionCompat
 
-private const val KNOB_DP = 26f
-private const val KNOB_GAP_DP = 2f
+private const val SWITCH_WIDTH_DP = 52f
+private const val SWITCH_HEIGHT_DP = 32f
+private const val KNOB_DP = 24f
+private const val KNOB_HELD_DP = 30f
+private const val KNOB_GAP_DP = 4f
 private const val TRACK_DP = 4f
 private const val TICK_DP = 3f
 private const val TICK_BELOW_DP = 18f
@@ -66,8 +69,11 @@ internal fun Ui.toggle(
         setTextColor(palette.ink)
         typeface = Type.face
         isChecked = checked
-        thumbDrawable = knob()
-        trackDrawable = track()
+        // The track draws the knob too; the platform's thumb only gives the switch its width.
+        thumbDrawable = clearThumb()
+        trackDrawable = switchArt()
+        switchMinWidth = dp(SWITCH_WIDTH_DP)
+        splitTrack = false
         thumbTintList = null
         trackTintList = null
         minHeight = dp(Space.ROW)
@@ -210,6 +216,7 @@ private fun Ui.segmentedControl(
                 .animate()
                 .translationX(x)
                 .setDuration(Motion.ms(Motion.PRESS))
+                .setInterpolator(controlEase)
                 .start()
         } else {
             fill.animate().cancel()
@@ -285,13 +292,7 @@ internal fun Ui.ruler(
                 0,
                 0,
             )
-        thumb =
-            GradientDrawable().apply {
-                shape = GradientDrawable.OVAL
-                setColor(Ui.KNOB_COLOR)
-                setStroke(dp(Space.HAIR), palette.line)
-                setSize(dp(THUMB_DP), dp(THUMB_DP))
-            }
+        thumb = HandleArt(dp(THUMB_DP), Ui.KNOB_COLOR, palette.line, dp(Space.HAIR).toFloat())
         progressTintList = null
         progressBackgroundTintList = null
         thumbTintList = null
@@ -390,6 +391,7 @@ internal fun Ui.choices(
             row.addView(check, LinearLayout.LayoutParams(dp(CHECK_DP), dp(CHECK_DP)))
             rows += row
             checks += check
+            pressScales(row)
             tappable(row) {
                 current = i
                 paint()
@@ -400,31 +402,26 @@ internal fun Ui.choices(
         paint()
     }
 
-private fun Ui.track(): Drawable =
-    StateListDrawable().apply {
-        addState(intArrayOf(android.R.attr.state_checked), pill(palette.accent))
-        addState(intArrayOf(), pill(palette.track))
-    }
+private fun Ui.switchArt(): Drawable =
+    SwitchArt(
+        width = dp(SWITCH_WIDTH_DP),
+        height = dp(SWITCH_HEIGHT_DP),
+        gap = dp(KNOB_GAP_DP).toFloat(),
+        knob = dp(KNOB_DP).toFloat(),
+        wide = dp(KNOB_HELD_DP).toFloat(),
+        off = palette.track,
+        on = palette.accent,
+        dot = Ui.KNOB_COLOR,
+        rim = if (palette.dark) null else palette.line,
+        rimWidth = dp(Space.HAIR).toFloat(),
+        rtl = context.resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL,
+    )
 
-// The platform Switch is twice its thumb wide and slides the thumb by one thumb width, so the track is
-// drawn at that size: a 60 by 30 pill whose knob keeps the same 2 dp gap from every edge at both ends.
-private fun Ui.pill(color: Int): Drawable =
-    rounded(color, (KNOB_DP + 2 * KNOB_GAP_DP) / 2).apply {
-        val size = dp(KNOB_DP + 2 * KNOB_GAP_DP)
-        setSize(2 * size, size)
+private fun Ui.clearThumb(): Drawable =
+    GradientDrawable().apply {
+        setColor(Color.TRANSPARENT)
+        setSize(dp(SWITCH_WIDTH_DP) / 2, dp(SWITCH_HEIGHT_DP))
     }
-
-private fun Ui.knob(): Drawable {
-    val dot =
-        GradientDrawable().apply {
-            shape = GradientDrawable.OVAL
-            setColor(Ui.KNOB_COLOR)
-            if (!palette.dark) setStroke(dp(Space.HAIR), palette.line)
-            setSize(dp(KNOB_DP), dp(KNOB_DP))
-        }
-    val gap = dp(KNOB_GAP_DP)
-    return InsetDrawable(dot, gap, gap, gap, gap)
-}
 
 /** The track: a rounded line in the track colour, with the part up to the thumb in the accent. */
 private fun Ui.sliderTrack(): Drawable {

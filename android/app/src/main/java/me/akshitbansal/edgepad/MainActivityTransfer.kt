@@ -224,8 +224,8 @@ internal fun MainActivity.activityResult(
             if (isDestroyed) return@runOnUiThread
             if (refusal != 0) {
                 imageRefused(refusal)
-            } else if (screen == Screen.APPEARANCE) {
-                goTo(Screen.APPEARANCE)
+            } else if (screen == Screen.SETTINGS_APPEARANCE || screen == Screen.SETTINGS) {
+                goTo(screen)
             }
         }
     }

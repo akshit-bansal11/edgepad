@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="settings_group_touch">Pavé tactile et règles</string>
+  <string name="settings_group_screens">Écrans et outils</string>
+  <string name="settings_group_look">Apparence et ressenti</string>
+  <string name="settings_group_help">Aide</string>
+  <string name="settings_sharing">Partage</string>
+  <string name="settings_gestures">Gestes</string>
+  <string name="settings_capture_annotate">Capture et annotation</string>
+  <string name="settings_search_label">Rechercher dans les réglages</string>
+  <string name="settings_search_example">Thème, vitesse du pointeur, vibration…</string>
+  <string name="settings_search_none">Aucun réglage ne correspond. Essayez un autre mot.</string>
+  <plurals name="settings_search_results">
+    <item quantity="one">%1$d résultat</item>
+    <item quantity="many">%1$d résultats</item>
+    <item quantity="other">%1$d résultats</item>
+  </plurals>
+</resources>

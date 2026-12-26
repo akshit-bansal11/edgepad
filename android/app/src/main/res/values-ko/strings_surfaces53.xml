@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="annotate_pen_settings">펜 기본값</string>
   <string name="clip_tap_hint">복사본을 탭하면 다시 보냅니다.</string>
   <string name="controls_edit_hint">끌어서 순서를 바꿉니다. 탭하면 숨기거나 표시합니다.</string>
   <string name="corner_kind_name">%1$s · %2$s</string>

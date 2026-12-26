@@ -20,7 +20,6 @@
   <string name="presenter_title">Präsentation</string>
   <string name="presenter_next">Nächste Folie</string>
   <string name="presenter_previous">Vorherige Folie</string>
-  <string name="presenter_settings">Präsentationseinstellungen</string>
   <string name="presenter_laser_title">Laser</string>
   <string name="presenter_size_label">Größe</string>
   <string name="presenter_laser_trail">Spur anzeigen</string>

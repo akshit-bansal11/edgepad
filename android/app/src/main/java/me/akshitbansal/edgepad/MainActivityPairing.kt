@@ -57,6 +57,7 @@ import me.akshitbansal.edgepad.screens.PickerScreen
 import me.akshitbansal.edgepad.screens.QrScanScreen
 import me.akshitbansal.edgepad.screens.onEdited
 import me.akshitbansal.edgepad.screens.openOver
+import me.akshitbansal.edgepad.screens.submitsWith
 import java.io.IOException
 import kotlin.concurrent.thread
 
@@ -164,6 +165,8 @@ internal fun MainActivity.refreshPicker() {
             if (paired.isEmpty()) {
                 // The short answer, and the way to the long one: the Guide's Connect step.
                 picker.setMessage(getString(R.string.no_paired), getString(R.string.how_to_connect)) {
+                    // Not a trip from a laptop's screen, whatever Settings was last opened from.
+                    settingsReturn = Screen.PAIRING
                     openFrom(Screen.PAIRING, Screen.GUIDE)
                 }
             } else {
@@ -583,6 +586,7 @@ internal fun MainActivity.askAddress() {
             probeManual(parseHostPort(typed) ?: return@setOnClickListener, typed)
         }
     }
+    field.submitsWith(dialog.getButton(AlertDialog.BUTTON_POSITIVE))
 }
 
 internal fun MainActivity.probeManual(

@@ -80,7 +80,7 @@ class GamepadScreen(
                         },
                     )
                     addView(
-                        ui.button(ui.string(R.string.gamepad_settings_title), Ui.Style.QUIET) {
+                        ui.button(ui.string(R.string.settings_title), Ui.Style.QUIET) {
                             close()
                             onSettings()
                         },

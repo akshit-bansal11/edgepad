@@ -20,7 +20,6 @@
   <string name="presenter_title">Презентация</string>
   <string name="presenter_next">Следующий слайд</string>
   <string name="presenter_previous">Предыдущий слайд</string>
-  <string name="presenter_settings">Настройки презентации</string>
   <string name="presenter_laser_title">Лазер</string>
   <string name="presenter_size_label">Размер</string>
   <string name="presenter_laser_trail">Показывать след</string>

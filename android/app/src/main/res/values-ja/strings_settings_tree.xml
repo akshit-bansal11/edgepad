@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="settings_group_touch">トラックパッドとダイヤル</string>
+  <string name="settings_group_screens">画面とツール</string>
+  <string name="settings_group_look">見た目と操作感</string>
+  <string name="settings_group_help">ヘルプ</string>
+  <string name="settings_sharing">共有</string>
+  <string name="settings_gestures">ジェスチャー</string>
+  <string name="settings_capture_annotate">キャプチャと書き込み</string>
+  <string name="settings_search_label">設定を検索</string>
+  <string name="settings_search_example">テーマ、ポインターの速さ、振動…</string>
+  <string name="settings_search_none">該当する設定はありません。別の言葉をお試しください。</string>
+  <plurals name="settings_search_results">
+    <item quantity="other">%1$d件</item>
+  </plurals>
+</resources>

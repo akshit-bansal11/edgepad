@@ -1,18 +1,23 @@
 package me.akshitbansal.edgepad.screens
 
+import android.view.Gravity
 import android.view.View
+import android.view.ViewGroup
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.Type
 import me.akshitbansal.edgepad.link.Transport
 
+private const val SEARCH_ICON_DP = 20f
+
 /**
- * The app's settings, as a hierarchy. The top shows what is connected and how well; under it, one row for each place a
- * setting lives: Devices and Connection, then Screens, Appearance and Feedback & input, then Guide & help, Advanced and
- * About. Each row opens its own page ([SettingsPages]), so no page is one long scroll. A setting here and the same
- * setting on a feature's own screen or sheet edit the same stored value. Opened from the Devices list's gear and from
- * the surface's settings. Every change is saved as it is made. Sideways, the groups sit in two columns.
+ * The app's one Settings: a search that stays at the top, what is connected and how well, then the groups, each a
+ * card of rows. While there is something in the search field its results take the groups' place. Every settings
+ * button in the app opens this page. Sideways, the groups sit in two columns.
  */
 object SettingsScreen {
     /** A connected laptop, as the status card lists it. [rttMs] is NaN until the app has measured one. */
@@ -23,66 +28,148 @@ object SettingsScreen {
         val rttMs: Double,
     )
 
-    /** Where the rows lead. */
-    class Routes(
-        val devices: () -> Unit,
-        val connection: () -> Unit,
-        val screens: () -> Unit,
-        val appearance: () -> Unit,
-        val accessibility: () -> Unit,
-        val guide: () -> Unit,
-        val advanced: () -> Unit,
-        val about: () -> Unit,
-        val back: () -> Unit,
+    /** A group of rows under its [label]. */
+    class Group(
+        val label: CharSequence,
+        val fill: Column.() -> Unit,
     )
 
     /**
-     * [backLabel] names the screen the back link returns to: Devices, the surface or the surface's settings.
-     * [linked] are the connected laptops; [known] is how many laptops the phone knows, connected or not.
-     * [tags] is filled with each connected laptop's detail line, so a measured round trip can be written into it as it
-     * arrives, with no polling of its own.
+     * The search: [query] is what the field holds as the page is built, [onQuery] hears every edit, and [results]
+     * makes a card for each setting that matches.
+     */
+    class Search(
+        val query: String,
+        val onQuery: (String) -> Unit,
+        val results: (String) -> List<View>,
+    )
+
+    /**
+     * [backLabel] names the screen the back link returns to. [linked] are the connected laptops. [tags] is filled with
+     * each one's detail line, so a measured round trip can be written into it as it arrives, with no polling of its
+     * own. Sideways, the first [split] groups take the first column.
      */
     fun build(
         ui: Ui,
         backLabel: String,
         linked: List<Linked>,
-        known: Int,
         tags: MutableMap<String, TextView>,
-        routes: Routes,
-    ): View =
-        // The nav bar draws no title: the large title under it is the screen's name, and says so to a screen reader.
-        ui.page(ui.bar("", routes.back, backLabel = backLabel)) {
-            largeTitle(ui.string(R.string.settings_system))
+        onDevices: () -> Unit,
+        groups: List<Group>,
+        split: Int,
+        search: Search,
+        onBack: () -> Unit,
+    ): View {
+        val list = LinearLayout(ui.context).apply { orientation = LinearLayout.VERTICAL }
+        val found = LinearLayout(ui.context).apply { orientation = LinearLayout.VERTICAL }
+        Column(ui, list).apply {
             columns(
                 {
-                    statusCard(linked, tags, routes.devices)
-                    card(Space.XL) {
-                        val count = SettingsStatus.count(known)
-                        val plural = ui.context.resources
-                        val value = count?.let { plural.getQuantityString(R.plurals.settings_laptops_count, it, it) }
-                        add(ui.link(ui.string(R.string.pairing_title), value, routes.devices, tile = Tiles.DEVICES))
-                        hairline()
-                        add(row(R.string.settings_connection, Tiles.CONNECTION, routes.connection))
-                    }
-                    card(Space.XL) {
-                        add(row(R.string.settings_screens, Tiles.SCREENS, routes.screens))
-                        hairline()
-                        add(row(R.string.settings_appearance, Tiles.APPEARANCE, routes.appearance))
-                        hairline()
-                        add(row(R.string.accessibility_title, Tiles.FEEDBACK, routes.accessibility))
-                    }
+                    statusCard(linked, tags, onDevices)
+                    groups.take(split).forEach { group(it) }
                 },
-                {
-                    card(if (ui.landscape) 0f else Space.XL) {
-                        add(row(R.string.settings_guide_help, Tiles.GUIDE, routes.guide))
-                        hairline()
-                        add(row(R.string.settings_advanced, Tiles.ADVANCED, routes.advanced))
-                        hairline()
-                        add(row(R.string.settings_about, Tiles.ABOUT, routes.about))
-                    }
-                },
+                { groups.drop(split).forEach { group(it) } },
             )
         }
+        val count =
+            ui.secondary("").apply {
+                accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+                setPadding(ui.dp(Space.CARD_PAD), ui.dp(Space.S), ui.dp(Space.CARD_PAD), 0)
+                visibility = View.GONE
+            }
+        // The nav bar draws no title: the large title under it is the screen's name, and says so to a screen reader.
+        val top =
+            LinearLayout(ui.context).apply { orientation = LinearLayout.VERTICAL }
+        top.addView(ui.bar("", onBack, backLabel = backLabel))
+        val page =
+            ui.page(top) {
+                largeTitle(ui.string(R.string.settings_system))
+                add(count)
+                add(found)
+                add(list)
+            }
+        val scroll = page.getChildAt(1) as ScrollView
+        // Where the groups were when a search began, so clearing the field brings the page back there.
+        var left = 0
+        var searching = false
+
+        fun show(query: String) {
+            search.onQuery(query)
+            found.removeAllViews()
+            if (query.isBlank()) {
+                count.visibility = View.GONE
+                if (!searching) return
+                searching = false
+                list.visibility = View.VISIBLE
+                scroll.post { scroll.scrollTo(0, left) }
+                return
+            }
+            if (!searching) {
+                searching = true
+                left = scroll.scrollY
+                list.visibility = View.GONE
+            }
+            val results = search.results(query)
+            results.forEach { found.addView(it) }
+            count.text =
+                if (results.isEmpty()) {
+                    ui.string(R.string.settings_search_none)
+                } else {
+                    ui.context.resources.getQuantityString(
+                        R.plurals.settings_search_results,
+                        results.size,
+                        results.size,
+                    )
+                }
+            count.visibility = View.VISIBLE
+            scroll.scrollTo(0, 0)
+        }
+
+        top.addView(field(ui, search.query, ::show))
+        if (search.query.isNotEmpty()) show(search.query)
+        return page
+    }
+
+    private fun field(
+        ui: Ui,
+        query: String,
+        onText: (String) -> Unit,
+    ): View {
+        val field = searchField(ui, ui.string(R.string.settings_search_example), onText)
+        field.id = View.generateViewId()
+        if (query.isNotEmpty()) field.setText(query)
+        // The magnifier is the field's label: the placeholder is only an example of what it finds.
+        val icon =
+            ImageView(ui.context).apply {
+                setImageResource(R.drawable.ic_search)
+                setColorFilter(ui.palette.dim)
+                contentDescription = ui.string(R.string.settings_search_label)
+                labelFor = field.id
+            }
+        val box =
+            LinearLayout(ui.context).apply {
+                gravity = Gravity.CENTER_VERTICAL
+                background = ui.rounded(ui.palette.card, Space.CARD_RADIUS)
+                setPadding(ui.dp(Space.CARD_PAD), 0, ui.dp(Space.CARD_PAD), 0)
+                addView(
+                    icon,
+                    LinearLayout.LayoutParams(ui.dp(SEARCH_ICON_DP), ui.dp(SEARCH_ICON_DP)).apply {
+                        marginEnd = ui.dp(Space.M)
+                    },
+                )
+                addView(field, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            }
+        return LinearLayout(ui.context).apply {
+            setPadding(ui.dp(Space.PAGE), 0, ui.dp(Space.PAGE), ui.dp(Space.S))
+            val wide = ViewGroup.LayoutParams.MATCH_PARENT
+            addView(box, LinearLayout.LayoutParams(wide, ViewGroup.LayoutParams.WRAP_CONTENT))
+        }
+    }
+
+    private fun Column.group(group: Group) {
+        section(group.label)
+        card(fill = group.fill)
+    }
 
     /**
      * How a laptop is reached, then the round trip the app measured when there is one: written when the page is built
@@ -97,13 +184,6 @@ object SettingsScreen {
         val rtt = SettingsStatus.measured(rttMs) { ui.string(R.string.device_rtt, it) } ?: return name
         return ui.string(R.string.settings_status_join, name, rtt)
     }
-
-    /** A top-level row: its name, its own tile and a chevron, with no value because it states nothing. */
-    private fun Column.row(
-        label: Int,
-        tile: Tile,
-        open: () -> Unit,
-    ): View = ui.link(ui.string(label), null, open, tile = tile)
 
     /**
      * What is connected, first on the page: a line for each laptop with how it is reached and the round trip the app

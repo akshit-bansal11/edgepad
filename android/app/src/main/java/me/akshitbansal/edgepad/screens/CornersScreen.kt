@@ -60,7 +60,7 @@ object CornersScreen {
     fun build(
         ui: Ui,
         settings: Settings,
-        onChanged: () -> Unit,
+        splitControl: View,
         onBack: () -> Unit,
     ): View {
         val split = settings.splitCorners
@@ -106,15 +106,7 @@ object CornersScreen {
         return ui.page(
             ui.bar(ui.string(R.string.corners_title), onBack, backLabel = ui.string(R.string.settings_dials)),
         ) {
-            card {
-                add(
-                    ui.toggle(ui.string(R.string.corner_split), split, Tiles.SPLIT) {
-                        if (it) settings.seedSlotsOnce()
-                        settings.splitCorners = it
-                        onChanged()
-                    },
-                )
-            }
+            card { add(splitControl) }
             columns(
                 {
                     section(ui.string(R.string.corners_pick))

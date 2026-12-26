@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="settings_screens">Ekranlar</string>
-  <string name="settings_screens_offline">Gri sayfalar, bir dizüstü bilgisayar bağlanınca açılır.</string>
   <string name="remove_animations">Animasyonları kaldır</string>
   <string name="controls_section_icons">Simgeler</string>
   <string name="controls_section_pages">Sayfalar</string>

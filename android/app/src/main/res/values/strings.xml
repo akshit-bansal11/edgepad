@@ -292,11 +292,8 @@
   <string name="shape_target_lock_pad">Lock the pad</string>
 
   <string name="settings_surface">Surface</string>
-  <string name="settings_display">Display</string>
   <string name="settings_controls">Control colour</string>
   <string name="settings_system">Settings</string>
-  <string name="keyboard_settings_title">Keyboard settings</string>
-  <string name="gamepad_settings_title">Gamepad settings</string>
   <string name="updates_title">Updates</string>
   <string name="updates_notice_text">Tap to finish updating Edgepad</string>
   <string name="updates_auto">Check for updates daily</string>
@@ -451,7 +448,6 @@
   <string name="controls_per_page_value">%1$d</string>
   <string name="controls_rows">Rows</string>
   <string name="controls_rows_auto">Auto</string>
-  <string name="controls_settings_open">Controls settings</string>
   <string name="power_lock">Lock</string>
   <string name="power_sleep">Sleep</string>
   <string name="power_hibernate">Hibernate</string>
@@ -503,7 +499,6 @@
   <string name="capture_unavailable">This laptop has not said it can capture. Update Edgepad on it, then reconnect.</string>
   <string name="macros_run">Run %1$s</string>
   <string name="macros_close">Close %1$s</string>
-  <string name="macros_settings">Macro settings</string>
   <string name="macros_labels">Macro labels</string>
   <string name="macros_icons_title">Icons</string>
   <string name="macros_icon_size">Icon size</string>
@@ -552,7 +547,6 @@
   <string name="battery_spoken_low">%1$s %2$s, low</string>
   <string name="battery_more_low">%1$s, low</string>
   <string name="list_separator">", "</string>
-  <string name="appearance_summary">%1$s, %2$s</string>
   <string name="sentences_joined">%1$s %2$s</string>
   <string name="battery_percent">%1$d%%</string>
   <string name="battery_more">+%1$d</string>
@@ -565,8 +559,8 @@
   <string name="unavailable_no_tool">The laptop is missing a program this needs.</string>
   <string name="unavailable_no_permission">The laptop has not allowed this yet.</string>
   <string name="capture_recording_laptop">Recording on the laptop</string>
-  <string name="xfer_send">Send a file</string>
-  <string name="xfer_send_folder">Send a folder</string>
+  <string name="send_files">Files</string>
+  <string name="send_folder">Folder</string>
   <string name="xfer_folders_need_both">Sub-folders need Edgepad 5.5 on both devices.</string>
   <string name="xfer_folder_skipped">Not sent from this folder: %1$d (cannot be read, or a path too long)</string>
   <string name="xfer_folder_empty">This folder has no files to send</string>

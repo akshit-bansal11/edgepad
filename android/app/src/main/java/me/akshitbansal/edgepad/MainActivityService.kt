@@ -147,7 +147,7 @@ internal fun MainActivity.developerReported() {
     val on = Feature.DEVELOPER in state.features
     if (on == settings.developerMode) return
     settings.developerMode = on
-    if (screen == Screen.SETTINGS_ADVANCED || screen == Screen.OVERLAYS) goTo(screen)
+    if (screen == Screen.SETTINGS || screen == Screen.OVERLAYS) goTo(screen)
 }
 
 // [forced] is the user's own tap, which asks again even when the service already did once.

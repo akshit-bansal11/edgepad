@@ -6,6 +6,8 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ### Fixed
 
+- **The keyboard no longer covers what you type in on Android.** A field under it scrolls into view, the search results in the app list stay on screen sideways, and in Type text, Add by address and a gamepad layout’s name the keyboard’s own key sends, connects or saves.
+
 - **A locked Windows laptop is never shown on the phone**, however the view was opened: Windows is asked at every start and before every picture, and no answer means no picture. Touch and keys from a viewing phone are dropped then too.
 - **The "is viewing this screen" card can be hidden** with its cross. It shrinks to a small round mark with an eye, which names the phone and brings the card back; Only the card or that mark says the view is on, the tray icon no longer does: both follow to the virtual desktop you switch to, and while neither can be shown there, no picture is sent.
 - **A locked laptop takes nothing from a viewing phone** and is never pictured, stills behind Annotate included: keys, text, buttons, scrolling, macros, actions, the gamepad and drawing are dropped, and releases still arrive. A release Windows refuses is sent again. Linux also asks the screen saver, for desktops that do not report their lock.
@@ -29,6 +31,12 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 - **Show file transfer notifications**, a switch in the laptop's menu on Windows, Mac and Linux. On by default. Off hides the card for a transfer in progress or finished; a transfer that fails still shows why.
 
 ### Changed
+
+- **The phone's controls show what they do.** A switch slides and its knob widens while held, a slider's handle grows, and buttons, rows and tiles give way a little when pressed. With animations off, everything changes at once.
+- **A theme you choose on the phone opens as a circle** from the button you pressed. Changing the theme from Settings while annotating keeps your drawing.
+- **Send replaces Send a file and Send a folder** on the phone: it asks for Files or Folder. A saved Controls layout keeps the tile where the first of the two stood.
+- **The AI screen on the phone is now called Developer.**
+- **One Settings on Android, with a search.** Every settings button opens it, and Back returns to the screen you were on. The settings of each screen sit in it, grouped, in place of a page behind each button. Search finds a setting by its name, page or group, and it can be changed in the result.
 
 - **The wire protocol is version 7.** The phone and the laptop must both be 6.0.0 or later; an older half is refused and told which side to update. The sentence now stays on the phone's Devices list, and in the Mac's menu, instead of being wiped a moment later.
 - **File transfers on Wi-Fi and USB no longer wait on a fixed pace**, cost less processor time, and send a batch of files over one connection.

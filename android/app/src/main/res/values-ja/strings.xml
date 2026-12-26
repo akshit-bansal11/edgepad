@@ -281,11 +281,8 @@
   <string name="shape_target_lock_pad">パッドをロック</string>
 
   <string name="settings_surface">操作画面</string>
-  <string name="settings_display">表示</string>
   <string name="settings_controls">操作部の色</string>
   <string name="settings_system">設定</string>
-  <string name="keyboard_settings_title">キーボードの設定</string>
-  <string name="gamepad_settings_title">ゲームパッドの設定</string>
   <string name="updates_title">アップデート</string>
   <string name="updates_notice_text">タップするとEdgepadのアップデートを完了します</string>
   <string name="updates_auto">アップデートを毎日確認</string>
@@ -435,7 +432,6 @@
   <string name="controls_per_page_value">%1$d</string>
   <string name="controls_rows">行数</string>
   <string name="controls_rows_auto">自動</string>
-  <string name="controls_settings_open">コントロールの設定</string>
   <string name="power_lock">ロック</string>
   <string name="power_sleep">スリープ</string>
   <string name="power_hibernate">休止状態</string>
@@ -486,7 +482,6 @@
   <string name="capture_unavailable">このノートPCがキャプチャに対応しているか確認できません。ノートPCのEdgepadをアップデートしてから、もう一度接続してください。</string>
   <string name="macros_run">%1$sを実行</string>
   <string name="macros_close">%1$sを閉じる</string>
-  <string name="macros_settings">マクロの設定</string>
   <string name="macros_labels">マクロのラベル</string>
   <string name="macros_icons_title">アイコン</string>
   <string name="macros_icon_size">アイコンのサイズ</string>
@@ -535,7 +530,6 @@
   <string name="battery_spoken_low">%1$s %2$s、残りわずか</string>
   <string name="battery_more_low">%1$s、残りわずか</string>
   <string name="list_separator">"、"</string>
-  <string name="appearance_summary">%1$s、%2$s</string>
   <string name="sentences_joined">%1$s%2$s</string>
   <string name="battery_percent">%1$d%%</string>
   <string name="battery_more">+%1$d</string>
@@ -548,8 +542,8 @@
   <string name="unavailable_no_tool">必要なプログラムがノートPCにありません。</string>
   <string name="unavailable_no_permission">ノートPCがまだ許可していません。</string>
   <string name="capture_recording_laptop">ノートPCで録画中</string>
-  <string name="xfer_send">ファイルを送信</string>
-  <string name="xfer_send_folder">フォルダーを送信</string>
+  <string name="send_files">ファイル</string>
+  <string name="send_folder">フォルダー</string>
   <string name="xfer_folders_need_both">サブフォルダーには、両方の端末で Edgepad 5.5 が必要です。</string>
   <string name="xfer_folder_skipped">このフォルダーから送信されなかった項目: %1$d（読み取れないか、パスが長すぎます）</string>
   <string name="xfer_folder_empty">このフォルダーには送信できるファイルがありません</string>

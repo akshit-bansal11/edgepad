@@ -292,11 +292,8 @@
   <string name="shape_target_lock_pad">Verrouiller le pavé</string>
 
   <string name="settings_surface">Écran principal</string>
-  <string name="settings_display">Affichage</string>
   <string name="settings_controls">Couleur des règles</string>
   <string name="settings_system">Paramètres</string>
-  <string name="keyboard_settings_title">Paramètres du clavier</string>
-  <string name="gamepad_settings_title">Paramètres de la manette</string>
   <string name="updates_title">Mises à jour</string>
   <string name="updates_notice_text">Touchez pour terminer la mise à jour d’Edgepad</string>
   <string name="updates_auto">Rechercher les mises à jour chaque jour</string>
@@ -444,7 +441,6 @@
   <string name="controls_per_page_value">%1$d</string>
   <string name="controls_rows">Lignes</string>
   <string name="controls_rows_auto">Auto</string>
-  <string name="controls_settings_open">Réglages des commandes</string>
   <string name="power_lock">Verrouiller</string>
   <string name="power_sleep">Veille</string>
   <string name="power_hibernate">Hibernation</string>
@@ -495,7 +491,6 @@
   <string name="capture_unavailable">Cet ordinateur n’a pas indiqué pouvoir faire des captures. Mettez Edgepad à jour dessus, puis reconnectez-vous.</string>
   <string name="macros_run">Lancer %1$s</string>
   <string name="macros_close">Fermer %1$s</string>
-  <string name="macros_settings">Paramètres des macros</string>
   <string name="macros_labels">Noms des macros</string>
   <string name="macros_icons_title">Icônes</string>
   <string name="macros_icon_size">Taille des icônes</string>
@@ -544,7 +539,6 @@
   <string name="battery_spoken_low">%1$s %2$s, faible</string>
   <string name="battery_more_low">%1$s, faible</string>
   <string name="list_separator">", "</string>
-  <string name="appearance_summary">%1$s, %2$s</string>
   <string name="sentences_joined">%1$s %2$s</string>
   <string name="battery_percent">%1$d %%</string>
   <string name="battery_more">+%1$d</string>
@@ -557,8 +551,8 @@
   <string name="unavailable_no_tool">Il manque à l’ordinateur un programme nécessaire.</string>
   <string name="unavailable_no_permission">L’ordinateur ne l’a pas encore autorisé.</string>
   <string name="capture_recording_laptop">Enregistrement sur l’ordinateur</string>
-  <string name="xfer_send">Envoyer un fichier</string>
-  <string name="xfer_send_folder">Envoyer un dossier</string>
+  <string name="send_files">Fichiers</string>
+  <string name="send_folder">Dossier</string>
   <string name="xfer_folders_need_both">Les sous-dossiers demandent Edgepad 5.5 sur les deux appareils.</string>
   <string name="xfer_folder_skipped">Non envoyés depuis ce dossier : %1$d (illisibles ou chemin trop long)</string>
   <string name="xfer_folder_empty">Ce dossier ne contient aucun fichier à envoyer</string>

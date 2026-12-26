@@ -292,11 +292,8 @@
   <string name="shape_target_lock_pad">Bloquear o touchpad</string>
 
   <string name="settings_surface">Superfície</string>
-  <string name="settings_display">Exibição</string>
   <string name="settings_controls">Cor dos controles</string>
   <string name="settings_system">Configurações</string>
-  <string name="keyboard_settings_title">Configurações do teclado</string>
-  <string name="gamepad_settings_title">Configurações do gamepad</string>
   <string name="updates_title">Atualizações</string>
   <string name="updates_notice_text">Toque para concluir a atualização do Edgepad</string>
   <string name="updates_auto">Verificar atualizações diariamente</string>
@@ -444,7 +441,6 @@
   <string name="controls_per_page_value">%1$d</string>
   <string name="controls_rows">Linhas</string>
   <string name="controls_rows_auto">Auto</string>
-  <string name="controls_settings_open">Configurações dos controles</string>
   <string name="power_lock">Bloquear</string>
   <string name="power_sleep">Suspender</string>
   <string name="power_hibernate">Hibernar</string>
@@ -495,7 +491,6 @@
   <string name="capture_unavailable">Este notebook não informou que pode capturar. Atualize o Edgepad nele e reconecte.</string>
   <string name="macros_run">Executar %1$s</string>
   <string name="macros_close">Fechar %1$s</string>
-  <string name="macros_settings">Configurações de macros</string>
   <string name="macros_labels">Nomes das macros</string>
   <string name="macros_icons_title">Ícones</string>
   <string name="macros_icon_size">Tamanho do ícone</string>
@@ -544,7 +539,6 @@
   <string name="battery_spoken_low">%1$s %2$s, baixa</string>
   <string name="battery_more_low">%1$s, baixa</string>
   <string name="list_separator">", "</string>
-  <string name="appearance_summary">%1$s, %2$s</string>
   <string name="sentences_joined">%1$s %2$s</string>
   <string name="battery_percent">%1$d%%</string>
   <string name="battery_more">+%1$d</string>
@@ -557,8 +551,8 @@
   <string name="unavailable_no_tool">Falta no notebook um programa necessário.</string>
   <string name="unavailable_no_permission">O notebook ainda não permitiu isso.</string>
   <string name="capture_recording_laptop">Gravando no notebook</string>
-  <string name="xfer_send">Enviar um arquivo</string>
-  <string name="xfer_send_folder">Enviar uma pasta</string>
+  <string name="send_files">Arquivos</string>
+  <string name="send_folder">Pasta</string>
   <string name="xfer_folders_need_both">Subpastas exigem o Edgepad 5.5 nos dois aparelhos.</string>
   <string name="xfer_folder_skipped">Não enviados desta pasta: %1$d (ilegíveis ou caminho longo demais)</string>
   <string name="xfer_folder_empty">Esta pasta não tem arquivos para enviar</string>

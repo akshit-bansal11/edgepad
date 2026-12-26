@@ -4,6 +4,7 @@ import android.app.AlertDialog
 import android.content.Context
 import android.content.res.Configuration
 import android.graphics.Color
+import android.graphics.Rect
 import android.graphics.Typeface
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
@@ -20,6 +21,7 @@ import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.Button
 import android.widget.CheckBox
 import android.widget.CompoundButton
+import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -158,9 +160,27 @@ class Ui(
             } else {
                 pinned.setPadding(side, 0, side, dp(Space.S) + bottom)
             }
+            // Room alone does not move the field being typed in out from under the keyboard.
+            if (bottom > bars.bottom) {
+                val covered = if (pinned == null) bottom else 0
+                scroll.post { showTyped(scroll, covered) }
+            }
             insets
         }
         return root
+    }
+
+    /** Scrolls the field being typed in above the [covered] bottom of [scroll], when it is under it. */
+    private fun showTyped(
+        scroll: ScrollView,
+        covered: Int,
+    ) {
+        val field = scroll.findFocus() as? EditText ?: return
+        val at = Rect()
+        field.getDrawingRect(at)
+        scroll.offsetDescendantRectToMyCoords(field, at)
+        val under = at.bottom - (scroll.scrollY + scroll.height - covered)
+        if (under > 0) scroll.scrollBy(0, under)
     }
 
     /** Drops the remembered scroll of the page named [key], so it opens at the top next time. */
@@ -373,6 +393,7 @@ class Ui(
             minHeight = dp(Space.BUTTON)
             setPadding(dp(Space.L), 0, dp(Space.L), 0)
             background = rounded(fill, Space.CARD_RADIUS)
+            pressScales(this)
             tappable(this, Space.CARD_RADIUS, onClick)
         }
     }
@@ -404,6 +425,7 @@ class Ui(
             gravity = Gravity.CENTER
             minHeight = dp(Space.TOUCH)
             fillChip(this, danger, accent)
+            pressScales(this)
             tappable(this, CHIP_DP / 2, onClick)
         }
 
@@ -461,6 +483,7 @@ class Ui(
                 onChange(this, on)
             }
             quietPlatformClick(this)
+            pressScales(this)
         }
 
     /**
@@ -789,6 +812,7 @@ class Ui(
                 Glyph(context, Glyph.Shape.CHEVRON_RIGHT, palette.dim),
                 LinearLayout.LayoutParams(dp(Space.XL), dp(Space.XL)),
             )
+            pressScales(this)
             tappable(this, onOpen)
         }
 

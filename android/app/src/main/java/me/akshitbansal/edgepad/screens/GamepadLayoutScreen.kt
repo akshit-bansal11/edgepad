@@ -684,6 +684,7 @@ object GamepadLayoutScreen {
                     .openOver(this)
             // AND-A-24: OK waits for a usable name, and the empty field says what is wanted.
             val ok = dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+            field.submitsWith(ok)
             ok.isEnabled = GamepadLayout.clean(field.text.toString(), max) != null
             field.onEdited { text ->
                 ok.isEnabled = GamepadLayout.clean(text.toString(), max) != null

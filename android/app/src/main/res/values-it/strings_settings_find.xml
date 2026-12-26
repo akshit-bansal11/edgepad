@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="settings_screens">Schermate</string>
-  <string name="settings_screens_offline">Le pagine in grigio si aprono quando un portatile è connesso.</string>
   <string name="remove_animations">Rimuovi animazioni</string>
   <string name="controls_section_icons">Icone</string>
   <string name="controls_section_pages">Pagine</string>

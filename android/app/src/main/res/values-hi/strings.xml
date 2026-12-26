@@ -285,11 +285,8 @@
   <string name="shape_target_lock_pad">पैड लॉक करें</string>
 
   <string name="settings_surface">कंट्रोल स्क्रीन</string>
-  <string name="settings_display">डिस्प्ले</string>
   <string name="settings_controls">कंट्रोल का रंग</string>
   <string name="settings_system">सेटिंग्स</string>
-  <string name="keyboard_settings_title">कीबोर्ड सेटिंग्स</string>
-  <string name="gamepad_settings_title">गेमपैड सेटिंग्स</string>
   <string name="updates_title">अपडेट</string>
   <string name="updates_notice_text">Edgepad का अपडेट पूरा करने के लिए टैप करें</string>
   <string name="updates_auto">रोज़ अपडेट जांचें</string>
@@ -437,7 +434,6 @@
   <string name="controls_per_page_value">%1$d</string>
   <string name="controls_rows">पंक्तियाँ</string>
   <string name="controls_rows_auto">स्वचालित</string>
-  <string name="controls_settings_open">नियंत्रण सेटिंग</string>
   <string name="power_lock">लॉक</string>
   <string name="power_sleep">स्लीप</string>
   <string name="power_hibernate">हाइबरनेट</string>
@@ -488,7 +484,6 @@
   <string name="capture_unavailable">इस लैपटॉप ने नहीं बताया कि वह कैप्चर कर सकता है। उस पर Edgepad अपडेट करें, फिर दोबारा कनेक्ट करें।</string>
   <string name="macros_run">%1$s चलाएं</string>
   <string name="macros_close">%1$s बंद करें</string>
-  <string name="macros_settings">मैक्रो सेटिंग्स</string>
   <string name="macros_labels">मैक्रो के नाम</string>
   <string name="macros_icons_title">आइकन</string>
   <string name="macros_icon_size">आइकन का साइज़</string>
@@ -537,7 +532,6 @@
   <string name="battery_spoken_low">%1$s %2$s, कम</string>
   <string name="battery_more_low">%1$s, कम</string>
   <string name="list_separator">", "</string>
-  <string name="appearance_summary">%1$s, %2$s</string>
   <string name="sentences_joined">%1$s %2$s</string>
   <string name="battery_percent">%1$d%%</string>
   <string name="battery_more">+%1$d</string>
@@ -550,8 +544,8 @@
   <string name="unavailable_no_tool">लैपटॉप में इसके लिए ज़रूरी प्रोग्राम नहीं है।</string>
   <string name="unavailable_no_permission">लैपटॉप ने अभी इसकी अनुमति नहीं दी है।</string>
   <string name="capture_recording_laptop">लैपटॉप पर रिकॉर्डिंग</string>
-  <string name="xfer_send">फ़ाइल भेजें</string>
-  <string name="xfer_send_folder">फ़ोल्डर भेजें</string>
+  <string name="send_files">फ़ाइलें</string>
+  <string name="send_folder">फ़ोल्डर</string>
   <string name="xfer_folders_need_both">सबफ़ोल्डर के लिए दोनों डिवाइस पर Edgepad 5.5 चाहिए।</string>
   <string name="xfer_folder_skipped">इस फ़ोल्डर से नहीं भेजे गए: %1$d (पढ़े नहीं जा सकते या पाथ बहुत लंबा है)</string>
   <string name="xfer_folder_empty">इस फ़ोल्डर में भेजने लायक कोई फ़ाइल नहीं है</string>

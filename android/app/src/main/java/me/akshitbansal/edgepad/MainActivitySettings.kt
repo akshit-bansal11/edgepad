@@ -1,0 +1,244 @@
+package me.akshitbansal.edgepad
+
+import android.os.Build
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import android.widget.LinearLayout
+import me.akshitbansal.edgepad.MainActivity.Companion.settingsHub
+import me.akshitbansal.edgepad.MainActivity.Screen
+import me.akshitbansal.edgepad.screens.AppearanceScreen
+import me.akshitbansal.edgepad.screens.Column
+import me.akshitbansal.edgepad.screens.SettingDef
+import me.akshitbansal.edgepad.screens.SettingGroup
+import me.akshitbansal.edgepad.screens.SettingKey
+import me.akshitbansal.edgepad.screens.SettingPage
+import me.akshitbansal.edgepad.screens.SettingsCatalogue
+import me.akshitbansal.edgepad.screens.SettingsScreen
+import me.akshitbansal.edgepad.screens.SettingsSearch
+import me.akshitbansal.edgepad.screens.SettingsStatus
+import me.akshitbansal.edgepad.screens.Tile
+import me.akshitbansal.edgepad.screens.Tiles
+
+// Settings and its pages: the rows, the search, and the way in from every settings button.
+
+/** The groups in the first of the two columns a phone held sideways shows. */
+private const val FIRST_COLUMN_GROUPS = 2
+
+/** Opens Settings at its top, from any screen; Back returns to that screen. */
+internal fun MainActivity.openSettings(fromControls: Boolean = false) {
+    if (screen != Screen.SETTINGS) settingsReturn = screen
+    settingsFromControls = fromControls
+    settingsQuery = ""
+    childFrom = null
+    settingsHub.forEach { ui.forgetScroll(it.name) }
+    goTo(Screen.SETTINGS)
+}
+
+/** Opens a screen under Settings. Opened from Settings itself, a row or a search result, Back returns there. */
+internal fun MainActivity.openSettingsPage(target: Screen) {
+    childFrom = if (screen == Screen.SETTINGS) Screen.SETTINGS else null
+    goTo(target)
+}
+
+private fun pageTile(page: SettingPage): Tile =
+    when (page) {
+        SettingPage.CONNECTION -> Tiles.CONNECTION
+        SettingPage.SHARING -> Tiles.CLIPBOARD
+        SettingPage.TRACKPAD -> Tiles.TRACKPAD
+        SettingPage.DIALS -> Tiles.DIALS
+        SettingPage.CORNERS -> Tiles.CORNERS
+        SettingPage.DIAL_FEEL -> Tiles.DIAL_FEEL
+        SettingPage.WIDGETS -> Tiles.WIDGETS
+        SettingPage.CONTROLS -> Tiles.CONTROLS
+        SettingPage.KEYBOARD -> Tiles.KEYBOARD
+        SettingPage.MACROS -> Tiles.MACROS
+        SettingPage.CAPTURE -> Tiles.CAPTURE
+        SettingPage.PRESENTER -> Tiles.PRESENTER
+        SettingPage.APPEARANCE -> Tiles.APPEARANCE
+        SettingPage.ACCESSIBILITY -> Tiles.FEEDBACK
+        SettingPage.HELP -> Tiles.GUIDE
+        SettingPage.ABOUT -> Tiles.ABOUT
+    }
+
+/** The rows of one group: its pages, and the settings that sit on Settings itself, in the group's own order. */
+private fun MainActivity.groupRows(
+    group: SettingGroup,
+    hooks: SettingHooks,
+): List<() -> View?> {
+    fun page(page: SettingPage): () -> View =
+        {
+            ui.link(ui.string(page.title), null, { openSettingsPage(screenOf(page)) }, tile = pageTile(page))
+        }
+
+    fun setting(key: SettingKey): () -> View? = { settingView(SettingsCatalogue.of(key), hooks) }
+    return when (group) {
+        SettingGroup.CONNECTION -> {
+            listOf(setting(SettingKey.DEVICES), page(SettingPage.CONNECTION), page(SettingPage.SHARING))
+        }
+
+        SettingGroup.TOUCH -> {
+            listOf(page(SettingPage.TRACKPAD), page(SettingPage.DIALS), setting(SettingKey.PROFILES))
+        }
+
+        SettingGroup.SCREENS -> {
+            listOf(
+                page(SettingPage.CONTROLS),
+                page(SettingPage.KEYBOARD),
+                setting(SettingKey.GAMEPAD_EDIT),
+                page(SettingPage.MACROS),
+                page(SettingPage.CAPTURE),
+                page(SettingPage.PRESENTER),
+            )
+        }
+
+        SettingGroup.LOOK -> {
+            listOf(page(SettingPage.APPEARANCE), page(SettingPage.ACCESSIBILITY))
+        }
+
+        SettingGroup.HELP -> {
+            listOf(page(SettingPage.HELP), setting(SettingKey.DEVELOPER), page(SettingPage.ABOUT))
+        }
+    }
+}
+
+/** The page of Settings: the status, the five groups and the search. */
+internal fun MainActivity.settingsRoot(): View {
+    settingsDrawn = settingsKey()
+    val hooks = SettingHooks()
+    val linked =
+        manager.laptops.filter { it.connected }.map {
+            SettingsScreen.Linked(it.id, it.name, it.kind, it.rtt.median())
+        }
+    val groups =
+        SettingGroup.entries.map { group ->
+            SettingsScreen.Group(ui.string(group.label)) {
+                groupRows(group, hooks).mapNotNull { it() }.forEachIndexed { i, view ->
+                    if (i > 0) hairline()
+                    add(view)
+                }
+            }
+        }
+    return SettingsScreen.build(
+        ui,
+        ui.string(screenTitle(settingsBack())),
+        linked,
+        settingsRtt,
+        onDevices = this::openDevicesFromSettings,
+        groups = groups,
+        split = FIRST_COLUMN_GROUPS,
+        search = settingsSearch(),
+    ) { navigateBack() }
+}
+
+internal fun MainActivity.openDevicesFromSettings() {
+    devicesFromSettings = true
+    goTo(Screen.PAIRING)
+}
+
+/** The number of laptops the phone knows, for the Devices row. */
+internal fun MainActivity.laptopCount(): String? =
+    SettingsStatus.count(manager.laptops.size)?.let {
+        resources.getQuantityString(R.plurals.settings_laptops_count, it, it)
+    }
+
+private fun MainActivity.settingsSearch(): SettingsScreen.Search {
+    // Both made at the first search and dropped with the page.
+    var index: List<SettingsSearch.Entry<SettingDef>>? = null
+    val built = HashMap<SettingDef, View?>()
+    val hooks = SettingHooks()
+
+    fun entries(): List<SettingsSearch.Entry<SettingDef>> =
+        index ?: SettingsCatalogue
+            .all()
+            .map { def ->
+                val words =
+                    listOfNotNull(def.page?.title, def.group.label) + def.key.also
+                SettingsSearch.Entry(def, settingName(def), words.joinToString(" ") { ui.string(it) })
+            }.also { index = it }
+
+    return SettingsScreen.Search(settingsQuery, onQuery = { settingsQuery = it }) { query ->
+        SettingsSearch.find(query, entries()).mapNotNull { def ->
+            val control = built.getOrPut(def) { settingView(def, hooks) } ?: return@mapNotNull null
+            (control.parent as? ViewGroup)?.removeView(control)
+            resultCard(def, control)
+        }
+    }
+}
+
+/** Controls that do not show the setting's name themselves, so a result writes it over them. */
+private val UNNAMED =
+    setOf(SettingKey.KEY_LAYOUT, SettingKey.CONTROL_COLOUR, SettingKey.BACKGROUND, SettingKey.PATTERN)
+
+/** A search result: the setting's own control, over its place, which opens its page. */
+private fun MainActivity.resultCard(
+    def: SettingDef,
+    control: View,
+): View {
+    val holder = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+    Column(ui, holder).card(Space.M) {
+        if (def.key in UNNAMED) add(AppearanceScreen.header(ui, settingName(def)))
+        add(control)
+        val page = def.page
+        val group = ui.string(def.group.label)
+        val place =
+            if (page == null) group else ui.string(R.string.settings_status_join, ui.string(page.title), group)
+        val line =
+            ui.secondary(place, Type.SMALL, if (page == null) ui.palette.dim else ui.palette.accent).apply {
+                minimumHeight = ui.dp(Space.TOUCH)
+                gravity = Gravity.CENTER_VERTICAL
+            }
+        if (page != null) ui.tappable(line) { openSettingsPage(screenOf(page)) }
+        hairline()
+        add(line)
+    }
+    return holder
+}
+
+/** A page's settings, in its cards, each with its header and the lines under it. */
+internal fun MainActivity.settingCards(
+    column: Column,
+    page: SettingPage,
+    hooks: SettingHooks,
+) {
+    SettingsCatalogue.on(page).groupBy { it.card }.entries.forEachIndexed { at, (_, defs) ->
+        val shown = defs.mapNotNull { def -> settingView(def, hooks)?.let { def to it } }
+        if (shown.isEmpty()) return@forEachIndexed
+        val head = defs.firstNotNullOfOrNull { it.head }
+        if (head != null) column.section(ui.string(head))
+        column.card(if (head == null && at > 0) Space.XL else 0f) {
+            shown.forEachIndexed { i, (_, view) ->
+                if (i > 0) hairline()
+                add(view)
+            }
+        }
+        shown.mapNotNull { it.first.note }.forEach { column.footnote(ui.string(it)) }
+    }
+}
+
+/** A plain page of Settings: its name over its cards. */
+internal fun MainActivity.settingsPage(page: SettingPage): View {
+    val hooks = SettingHooks()
+    return ui.page(ui.bar("", { navigateBack() }, backLabel = ui.string(R.string.settings_system))) {
+        largeTitle(ui.string(page.title))
+        settingCards(this, page, hooks)
+    }
+}
+
+/** Appearance: the same cards, with the preview of the trackpad's look over its three. */
+internal fun MainActivity.appearancePage(): View {
+    val preview = AppearanceScreen.Preview(this, settings)
+    val hooks = SettingHooks(preview = preview)
+    return ui.page(ui.bar("", { navigateBack() }, backLabel = ui.string(R.string.settings_system))) {
+        largeTitle(ui.string(R.string.settings_appearance))
+        add(AppearanceScreen.previewPanel(ui, preview), Space.M)
+        settingCards(this, SettingPage.APPEARANCE, hooks)
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+            footnote(ui.string(R.string.language_follows_phone))
+        }
+    }
+}
+
+/** The setting's name. The string that names a dial takes its name, so it is not read through [Ui.string]. */
+internal fun MainActivity.settingName(def: SettingDef): String =
+    def.name({ getString(it) }, { id, dial -> getString(id, dial) })

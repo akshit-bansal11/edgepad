@@ -20,7 +20,6 @@
   <string name="presenter_title">演示</string>
   <string name="presenter_next">下一张幻灯片</string>
   <string name="presenter_previous">上一张幻灯片</string>
-  <string name="presenter_settings">演示设置</string>
   <string name="presenter_laser_title">激光</string>
   <string name="presenter_size_label">大小</string>
   <string name="presenter_laser_trail">显示拖尾</string>
