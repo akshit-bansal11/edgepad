@@ -13,6 +13,7 @@ import java.io.StreamCorruptedException
 
 /** Runs protocol/media-vectors.txt, the same records the Windows suite runs. */
 class MediaWireTest {
+    private val sinkOnly = listOf(MediaWire.REQUEST, MediaWire.ACK, MediaWire.KEYFRAME, MediaWire.RATE)
     private val lines =
         fixture()
             .readLines()
@@ -28,7 +29,7 @@ class MediaWireTest {
             val marked = words.first() == "SINK"
             val (type, payload) = parse(if (marked) words.drop(1) else words)
             assertArrayEquals(line, bytes, MediaWire.encode(type, payload))
-            val fromSink = marked || type == MediaWire.REQUEST || type == MediaWire.ACK || type == MediaWire.KEYFRAME
+            val fromSink = marked || type in sinkOnly
             val read = MediaWire.read(stream(bytes), fromSink)
             assertEquals(line, type, read.type)
             assertArrayEquals(line, payload, read.payload)
@@ -44,6 +45,17 @@ class MediaWireTest {
                 MediaWire.read(stream(bytes), fields[1] == "source")
             }
         }
+    }
+
+    @Test
+    fun aRateIsTheSinksAndOnlyInItsRange() {
+        fun rate(vararg bytes: Int) = stream(MediaWire.encode(MediaWire.RATE, bytes.map { it.toByte() }.toByteArray()))
+        assertEquals(MediaWire.RATE, MediaWire.read(rate(24, 0), true).type)
+        assertEquals(MediaWire.RATE, MediaWire.read(rate(120, 1), true).type)
+        for (bad in listOf(rate(23, 0), rate(121, 0), rate(60, 2), rate(60))) {
+            assertThrows(StreamCorruptedException::class.java) { MediaWire.read(bad, true) }
+        }
+        assertThrows(StreamCorruptedException::class.java) { MediaWire.read(rate(60, 0), false) }
     }
 
     @Test(expected = EOFException::class)
@@ -74,6 +86,7 @@ class MediaWireTest {
             "KEYFRAME" -> MediaWire.KEYFRAME to ByteArray(0)
             "STATE" -> MediaWire.STATE to byteArrayOf(int(1).toByte())
             "ALIVE" -> MediaWire.ALIVE to ByteArray(0)
+            "RATE" -> MediaWire.RATE to byteArrayOf(int(1).toByte(), int(2).toByte())
             else -> error("Unknown fixture record ${fields[0]}")
         }
     }

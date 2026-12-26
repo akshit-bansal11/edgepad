@@ -15,12 +15,12 @@ class VideoConfig private constructor(
     companion object {
         const val MIN_SIDE = 160
         const val MAX_SIDE = 4096
-        private const val MAX_FPS = 60
+        private const val MAX_FPS = 120
         private const val LENGTH = 5
         private const val U16 = 0xFFFF
         private const val U8 = 0xFF
 
-        /** Null unless both sides are even and 160..4096 and the rate is 1..60. */
+        /** Null unless both sides are even and 160..4096 and the rate is 1..120. */
         fun parse(payload: ByteArray): VideoConfig? {
             if (payload.size != LENGTH) return null
             val bytes = ByteBuffer.wrap(payload).order(ByteOrder.LITTLE_ENDIAN)

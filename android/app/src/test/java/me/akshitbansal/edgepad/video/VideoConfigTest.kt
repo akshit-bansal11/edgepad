@@ -22,7 +22,7 @@ class VideoConfigTest {
     @Test
     fun theLimitsThemselvesAreTaken() {
         checkNotNull(VideoConfig.parse(payload(160, 4096, 1)))
-        checkNotNull(VideoConfig.parse(payload(4096, 160, 60)))
+        checkNotNull(VideoConfig.parse(payload(4096, 160, 120)))
     }
 
     @Test
@@ -33,7 +33,7 @@ class VideoConfigTest {
         assertNull(VideoConfig.parse(payload(1280, 719, 30)))
         assertNull(VideoConfig.parse(payload(65535, 720, 30)))
         assertNull(VideoConfig.parse(payload(1280, 720, 0)))
-        assertNull(VideoConfig.parse(payload(1280, 720, 61)))
+        assertNull(VideoConfig.parse(payload(1280, 720, 121)))
         assertNull(VideoConfig.parse(payload(1280, 720, 255)))
         assertNull(VideoConfig.parse(ByteArray(4)))
     }

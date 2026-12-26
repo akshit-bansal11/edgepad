@@ -47,6 +47,10 @@ object MediaWire {
     /** The laptop's camera only: its system's privacy settings refuse it. */
     const val STATE_DENIED = 8
 
+    /** Sink, screens only, after REQUEST and on every change: maxFps u8 (24..120), fixed u8 (0 flexible, 1 fixed). */
+    const val RATE = 13
+
+    private val RATES = 24..120
     private const val HEADER_LENGTH = 5
 
     /** A frame's sequence number, flags and delay, and at least one byte of video. */
@@ -84,7 +88,7 @@ object MediaWire {
         val length = Integer.reverseBytes(input.readInt())
         val fromThere =
             when (type) {
-                REQUEST, ACK, KEYFRAME -> fromSink
+                REQUEST, ACK, KEYFRAME, RATE -> fromSink
 
                 CONFIG, FRAME, ALIVE -> !fromSink
 
@@ -99,6 +103,7 @@ object MediaWire {
                 CONFIG -> 5..5
                 FRAME -> MIN_FRAME_LENGTH..MAX_LENGTH
                 STATE -> 1..1
+                RATE -> 2..2
                 else -> 0..0
             }
         if (!fromThere || length !in lengths) {
@@ -106,6 +111,9 @@ object MediaWire {
         }
         val payload = ByteArray(length)
         input.readFully(payload)
+        if (type == RATE && (payload[0].toInt() and 0xFF !in RATES || payload[1].toInt() !in 0..1)) {
+            throw StreamCorruptedException("Bad rate")
+        }
         return Record(type, payload)
     }
 }
