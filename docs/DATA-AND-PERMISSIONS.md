@@ -22,6 +22,8 @@ Everything Edgepad takes or needs, however big or small, so you know what access
 | `VIBRATE` | Only for Haptic feedback, which you can turn off on the Accessibility page. | Granted with the app; Android never asks |
 | `CAMERA` | Only for Scan QR on the Devices page, to read the code a laptop shows when pairing. The camera runs only while the scanner is open; nothing is saved or sent. | Android asks the first time you open Scan QR |
 
+**Accessibility** is not a permission in this table either. It is a switch in Android's own settings (the service is bound with `BIND_ACCESSIBILITY_SERVICE`), used for Control from the laptop. It is off until you turn it on, both there and in Edgepad, and Edgepad taps, scrolls and types only while the laptop shows this screen. **Android 10 to 12:** it can retrieve window content, of which Edgepad reads only the focused text field, to edit it; password fields are left alone, so typing in them does not work. **Android 13 and later:** it reads no window content and types through its own input method. Nothing typed, clicked or read is logged, saved or sent anywhere.
+
 **Notification access** is not a permission in this table. It is a special access that Android keeps in its own settings page, and Edgepad uses it only while you have turned on Send phone notifications to laptop. Android 13 and later can block it for an app installed from a file; tap the three dots on Edgepad's App info page and choose Allow restricted settings.
 
 **The store build** has no updater: no Updates row, no update check, and neither of the two install permissions above. F-Droid or IzzyOnDroid updates it.
