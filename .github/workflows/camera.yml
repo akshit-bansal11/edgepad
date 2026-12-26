@@ -6,12 +6,15 @@ on:
   push:
     paths: [camera/**, .github/workflows/camera.yml]
   workflow_dispatch:
+  # ci.yml calls this for a change under camera/, so that its ci-ok fails with it.
+  workflow_call:
 
 permissions:
   contents: read
 
 concurrency:
-  group: camera-${{ github.ref }}
+  # The workflow's name is the caller's when ci.yml runs this, so the two runs of one push do not cancel each other.
+  group: camera-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -67,6 +70,21 @@ jobs:
           ./target/release/edgepad-camera-setup.exe install | Out-Host
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           cargo test --release --locked -p edgepad-camera-host --test end_to_end -- --ignored --nocapture --test-threads=1 virtual_camera
+      - name: The phone as a webcam, through the camera program
+        run: cargo test --release --locked -p edgepad-camera-host --test end_to_end -- --ignored --nocapture --test-threads=1 host_program
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          cache: true
+          cache-dependency-path: '**/packages.lock.json'
+      - name: Setup as the app runs it
+        run: |
+          ./target/release/edgepad-camera-setup.exe remove | Out-Host
+          if ($LASTEXITCODE -notin 0, 3) { exit 1 }
+          New-Item ../windows/src/Edgepad/Desktop -ItemType Directory -Force | Out-Null
+          Copy-Item target/release/edgepad_camera.dll, target/release/edgepad-camera-setup.exe, target/release/edgepad-camera-host.exe ../windows/src/Edgepad/Desktop/
+          Set-Location ..
+          dotnet test --project windows/tests/Edgepad.Tests -c Release --filter-class "*CameraSetupRunTests" --explicit only
       - name: A loaded DLL is reported, and nothing is left
         if: always() && steps.install.outcome != 'skipped'
         run: |
