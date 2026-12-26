@@ -30,3 +30,12 @@ fn a_left_to_right_line_is_one_piece() {
         ["Received \u{B7} 12 kB"]
     );
 }
+
+#[test]
+fn a_number_in_arabic_digits_is_never_turned_around() {
+    // Alone, the line reads left to right or right to left; the digits keep their order both ways.
+    for rtl in [false, true] {
+        let got = pieces("\u{661}\u{668}\u{662}", rtl);
+        assert_eq!(got, ["\u{661}", "\u{668}", "\u{662}"]);
+    }
+}

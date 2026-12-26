@@ -162,15 +162,23 @@ pub fn pieces(text: &str, rtl: bool) -> Vec<String> {
             let seen: String = text[run].chars().filter(|c| !is_control(*c)).collect();
             if level.is_rtl() {
                 pieces.extend(words(&seen).into_iter().rev());
-            } else if seen.chars().any(is_arabic_digit) {
-                pieces.extend(seen.chars().map(String::from));
             } else {
                 pieces.push(seen);
             }
         }
     }
     pieces.retain(|p| !p.is_empty());
-    pieces
+    pieces.into_iter().flat_map(number_apart).collect()
+}
+
+/// A number in Arabic digits, one digit at a time, whatever run it came in.
+fn number_apart(piece: String) -> Vec<String> {
+    let digits = piece.chars().any(is_arabic_digit);
+    let letters = piece.chars().any(|c| c.is_alphabetic() && !is_arabic_digit(c));
+    if digits && !letters {
+        return piece.chars().map(String::from).collect();
+    }
+    vec![piece]
 }
 
 fn is_arabic_digit(c: char) -> bool {
