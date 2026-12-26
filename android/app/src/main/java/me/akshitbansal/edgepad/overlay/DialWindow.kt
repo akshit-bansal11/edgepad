@@ -14,7 +14,6 @@ import me.akshitbansal.edgepad.surface.Perimeter
 import me.akshitbansal.edgepad.surface.RulerGeometry
 import me.akshitbansal.edgepad.surface.RulerPainter
 import me.akshitbansal.edgepad.surface.TrackpadRecognizer
-import kotlin.math.abs
 
 /**
  * One dial's window over other apps: a small view the size of its ruler band (see [DialBounds]) that draws
@@ -47,6 +46,10 @@ class DialWindow(
     private var lastS = 0f
     private var key = Int.MIN_VALUE
     private var number = ""
+
+    /** The window whose dial a touch at a screen point belongs to, or null: where two meet, the nearer dial's. */
+    var pick: ((Float, Float) -> DialWindow?)? = null
+    private var held: DialWindow? = null
 
     /** Run once on the main thread when the screen turns, so the owner can lay the windows out again. */
     var onTurned: Runnable? = null
@@ -142,9 +145,13 @@ class DialWindow(
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
         if (!isBound) return false
+        if (event.actionMasked == MotionEvent.ACTION_DOWN) held = pick?.invoke(event.rawX, event.rawY)
+        val target = held ?: return false
+        // The touch is read in screen pixels, so the other window takes it as it is.
+        if (target !== this) return target.onTouchEvent(event)
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
-                if (!onRuler(event.rawX, event.rawY)) return false
+                perimeter.project(event.rawX, event.rawY, hit)
                 dial.down()
                 lastS = hit[0]
             }
@@ -182,16 +189,8 @@ class DialWindow(
         return true
     }
 
-    /** Whether the screen point is on this dial's ruler; leaves its position along the edge in [hit]. */
-    private fun onRuler(
-        x: Float,
-        y: Float,
-    ): Boolean {
-        perimeter.project(x, y, hit)
-        val delta = perimeter.delta(centre, hit[0])
-        val room = if (delta >= 0) after else before
-        return abs(delta) < minOf(room, drawn(delta >= 0)) + HIT_SLACK_DP * density
-    }
+    /** How far from its centre this dial's ruler runs on one side, in pixels. */
+    fun reach(clockwise: Boolean): Float = minOf(if (clockwise) after else before, drawn(clockwise))
 
     // A level dial's notches stop at 0 and at its maximum, and so does its touch; a stepper's ruler has no ends.
     private fun drawn(clockwise: Boolean): Float {
@@ -207,8 +206,6 @@ class DialWindow(
     }
 
     private companion object {
-        /** Past the ruler's end a finger still counts, as on the control surface. */
-        const val HIT_SLACK_DP = 12f
         const val KEY_PRIME = 31
     }
 }
