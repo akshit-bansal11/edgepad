@@ -21,6 +21,11 @@ internal interface ISinkPicture
     /// <summary>The source's state. Anything but live takes the picture away at once.</summary>
     void State(MediaCode code);
 
+    /// <summary>The source's once-a-second sign of life.</summary>
+    void Alive()
+    {
+    }
+
     /// <summary>Whether the phone allows control. Only the phone's screen says.</summary>
     void Control(bool allowed)
     {
@@ -125,6 +130,10 @@ internal static class MediaSink
 
                     needKey |= code != MediaCode.Live;
                     picture.State(code);
+                    break;
+
+                case MediaType.Alive:
+                    picture.Alive();
                     break;
 
                 case MediaType.Control:

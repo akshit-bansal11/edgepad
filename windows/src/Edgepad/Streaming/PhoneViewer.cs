@@ -61,7 +61,8 @@ internal sealed class PhoneViewer : ISinkPicture, IDisposable
         closed = OnClosed;
         control = new PhoneControl(record => frames.SendRaw(record));
         rate = new RateTeller(Send);
-        chain = new ViewChain(OnCard, OnProcessor, () => Send(MediaWire.Encode(MediaType.Keyframe, [])));
+        chain = new ViewChain(
+            OnCard, OnProcessor, () => Send(MediaWire.Encode(MediaType.Keyframe, [])), GraphicsTrial.For("viewer-graphics"));
     }
 
     /// <summary>Whether a picture of this stream is coming in.</summary>
@@ -148,6 +149,8 @@ internal sealed class PhoneViewer : ISinkPicture, IDisposable
     }
 
     public void Control(bool allowed) => control.Allow(allowed);
+
+    public void Alive() => chain.Check();
 
     public void State(MediaCode code)
     {

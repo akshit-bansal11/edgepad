@@ -103,6 +103,29 @@ public sealed class ScreenPathTests
         Assert.False(File.Exists(file));
     }
 
+    [Fact]
+    public void ThePhonesPictureKeepsOffACardThatNeverCameBack()
+    {
+        var file = Path.Combine(Path.GetTempPath(), $"edgepad-{Guid.NewGuid():N}.mark");
+        GraphicsTrial Trial() => new(file, () => "1", () => 0);
+        Assert.True(Trial().Begin(out _));
+
+        var asked = false;
+        using var chain = new ViewChain(
+            () =>
+            {
+                asked = true;
+                return null;
+            },
+            () => null,
+            () => { },
+            Trial());
+
+        Assert.Throws<NotSupportedException>(() => chain.Show([0, 0, 1, 0x65], 0));
+        Assert.False(asked);
+        File.Delete(file);
+    }
+
     private sealed class Fake(int maxFps) : IPicturePath
     {
         public bool Broken { get; set; }

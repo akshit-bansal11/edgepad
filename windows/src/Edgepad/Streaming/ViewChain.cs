@@ -24,9 +24,10 @@ internal interface IViewPath : IDisposable
 /// The graphics card's way while it works, else the processor's. A way that does not start or fails in the middle is
 /// freed, and a way made in the middle of a stream waits for a key frame, which it asks for. A card that was removed or
 /// reset (sleep, a driver update) is taken again a few times; any other failure leaves the processor until the window
-/// moves to another monitor. The reason is logged once each time the card is given up.
+/// moves to another monitor. The reason is logged once each time the card is given up. A <see cref="GraphicsTrial"/>
+/// watches for the failure that ends the app instead.
 /// </summary>
-internal sealed class ViewChain(Func<IViewPath?> card, Func<IViewPath?> processor, Action askKey) : IDisposable
+internal sealed class ViewChain(Func<IViewPath?> card, Func<IViewPath?> processor, Action askKey, GraphicsTrial? trial = null) : IDisposable
 {
     internal const int MaxLost = 3;
 
@@ -63,7 +64,14 @@ internal sealed class ViewChain(Func<IViewPath?> card, Func<IViewPath?> processo
         Path ??= Make();
         try
         {
-            return Path.Show(unit, time100ns);
+            var shown = Path.Show(unit, time100ns);
+            if (shown && Path.OnCard)
+            {
+                trial?.Made();
+            }
+
+            Check();
+            return shown;
         }
         catch (Exception e) when (Path.OnCard)
         {
@@ -83,10 +91,21 @@ internal sealed class ViewChain(Func<IViewPath?> card, Func<IViewPath?> processo
     /// <summary>Frees the way in use; the next picture makes one. For a new size, whose first unit is a key frame.</summary>
     public void Reset()
     {
-        Path?.Dispose();
+        try
+        {
+            Path?.Dispose();
+        }
+        finally
+        {
+            trial?.End();
+        }
+
         Path = null;
         needKey = false;
     }
+
+    /// <summary>Takes the trial's mark away once the card's way has run long enough; a still screen shows nothing new.</summary>
+    public void Check() => trial?.Check();
 
     /// <summary>The same in the middle of a stream: a key frame is asked for and waited for.</summary>
     public void Restart()
@@ -107,6 +126,13 @@ internal sealed class ViewChain(Func<IViewPath?> card, Func<IViewPath?> processo
 
     private IViewPath Make()
     {
+        var why = "";
+        if (!cardOff && trial is not null && !trial.Begin(out why))
+        {
+            cardOff = true;
+            Log.Write($"The phone's picture is drawn by the processor: {why}");
+        }
+
         if (!cardOff)
         {
             try
@@ -124,6 +150,8 @@ internal sealed class ViewChain(Func<IViewPath?> card, Func<IViewPath?> processo
                 cardOff = true;
                 Log.Write($"The phone's picture is drawn by the processor: 0x{e.HResult:X8} {e.Message}");
             }
+
+            trial?.End();
         }
 
         return processor() ?? throw new NotSupportedException("This laptop cannot show the phone's picture");
