@@ -215,7 +215,8 @@ class ScreenTouchTest {
         val byHand = turned()
         assertEquals(200, byHand)
         var t = 50L
-        var last = Int.MAX_VALUE
+        // Room for the whole unit a carried remainder adds.
+        var last = 1_000
         while (touch.coasting) {
             t += 16
             val before = turned()
