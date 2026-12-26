@@ -74,6 +74,11 @@ class MediaWireTest {
             "KEYFRAME" -> MediaWire.KEYFRAME to ByteArray(0)
             "STATE" -> MediaWire.STATE to byteArrayOf(int(1).toByte())
             "ALIVE" -> MediaWire.ALIVE to ByteArray(0)
+            "POINTER" -> MediaWire.POINTER to byteArrayOf(int(1).toByte()) + words(int(2), int(3))
+            "SCROLL" -> MediaWire.SCROLL to words(int(1), int(2), int(3), int(4))
+            "TEXT" -> MediaWire.TEXT to hex(fields[1])
+            "KEY" -> MediaWire.KEY to byteArrayOf(int(1).toByte(), int(2).toByte())
+            "CONTROL" -> MediaWire.CONTROL to byteArrayOf(int(1).toByte())
             else -> error("Unknown fixture record ${fields[0]}")
         }
     }
@@ -90,9 +95,10 @@ class MediaWireTest {
         delayMs: Int,
         video: String,
     ): ByteArray {
-        val bytes = video.chunked(2).map { it.toInt(16).toByte() }.toByteArray()
-        return number(seq) + flags.toByte() + words(delayMs) + bytes
+        return number(seq) + flags.toByte() + words(delayMs) + hex(video)
     }
+
+    private fun hex(digits: String): ByteArray = digits.chunked(2).map { it.toInt(16).toByte() }.toByteArray()
 
     private fun fixture(): File {
         var dir: File? = File("").absoluteFile

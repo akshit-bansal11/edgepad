@@ -27,6 +27,7 @@ import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.link.LinkHooks
 import me.akshitbansal.edgepad.link.media.MediaSocket
 import me.akshitbansal.edgepad.openAppIntent
+import me.akshitbansal.edgepad.openControlIntent
 import me.akshitbansal.edgepad.protocol.MediaWire
 
 private const val TAG = "ShareService"
@@ -51,6 +52,8 @@ class ShareService : Service() {
         val laptopName: String,
         val connect: () -> MediaSocket?,
         val alive: () -> Boolean,
+        /** A paired laptop over the encrypted network link, not as a guest: the only one whose input is taken. */
+        val trusted: () -> Boolean,
         val resultCode: Int,
         val data: Intent,
     )
@@ -58,6 +61,11 @@ class ShareService : Service() {
     private var share: Share? = null
 
     override fun onBind(intent: Intent?): IBinder? = null
+
+    override fun onCreate() {
+        super.onCreate()
+        controlListener = ::controlChanged
+    }
 
     override fun onStartCommand(
         intent: Intent?,
@@ -93,6 +101,7 @@ class ShareService : Service() {
     override fun onTaskRemoved(rootIntent: Intent?) = finish(MediaWire.STATE_STOPPED)
 
     override fun onDestroy() {
+        controlListener = null
         share?.end(null)
         share = null
         changed(false)
@@ -140,6 +149,16 @@ class ShareService : Service() {
         stopSelf()
     }
 
+    /** The switch, here or Android's own, changed while the screen is being sent. */
+    private fun controlChanged() {
+        val current = share ?: return
+        if (!LaptopControlService.allowed(this)) LaptopControlService.live?.release()
+        current.sayControl()
+        if (canNotify(this)) {
+            getSystemService(NotificationManager::class.java)?.notify(NOTICE_ID, notice(current.offer))
+        }
+    }
+
     private fun say(line: Int) = Toast.makeText(this, line, Toast.LENGTH_LONG).show()
 
     // The keyguard can still read unlocked for a while after the display goes off.
@@ -167,6 +186,10 @@ class ShareService : Service() {
                 .setOnlyAlertOnce(true)
                 .setCategory(Notification.CATEGORY_SERVICE)
                 .addAction(Notification.Action.Builder(icon, getString(R.string.display_share_stop), stop).build())
+        if (!LaptopControlService.allowed(this)) {
+            val name = getString(R.string.phone_control)
+            builder.addAction(Notification.Action.Builder(icon, name, openControlIntent(this)).build())
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             // Shown at once, not after Android's ten-second grace.
             builder.setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)
@@ -197,8 +220,9 @@ class ShareService : Service() {
         private var display: VirtualDisplay? = null
 
         /** The captured area: the screen, or from Android 14 the one app the person chose. */
-        private var sourceWidth = 0
-        private var sourceHeight = 0
+        @Volatile private var sourceWidth = 0
+
+        @Volatile private var sourceHeight = 0
 
         private val projectionCallback =
             object : MediaProjection.Callback() {
@@ -254,6 +278,21 @@ class ShareService : Service() {
                 }
             }
 
+        override fun controlAllowed(): Boolean = offer.trusted() && LaptopControlService.allowed(this@ShareService)
+
+        override fun input(record: MediaWire.Record) {
+            val service = LaptopControlService.live ?: return
+            val gate =
+                ControlGate(
+                    switchOn = LaptopControlService.allowed(this@ShareService),
+                    shareLive = !ended && !dark,
+                    ownSocket = share === this,
+                    trusted = offer.trusted(),
+                    unlocked = !locked(),
+                )
+            if (gate.open) service.act(ControlInput.of(record), sourceWidth to sourceHeight)
+        }
+
         fun begin() {
             LinkHooks.sharing.incrementAndGet()
             // Registered before the virtual display, as Android 14 requires.
@@ -274,6 +313,7 @@ class ShareService : Service() {
             getSystemService(DisplayManager::class.java)?.unregisterDisplayListener(rotated)
             projection.unregisterCallback(projectionCallback)
             projection.stop()
+            LaptopControlService.live?.release()
             super.end(state)
             LinkHooks.sharing.decrementAndGet()
         }
@@ -355,12 +395,7 @@ class ShareService : Service() {
             val screen =
                 getSystemService(DisplayManager::class.java)?.getDisplay(Display.DEFAULT_DISPLAY) ?: return null
             val mode = screen.mode
-            val sideways = screen.rotation == Surface.ROTATION_90 || screen.rotation == Surface.ROTATION_270
-            return if (sideways) {
-                mode.physicalHeight to mode.physicalWidth
-            } else {
-                mode.physicalWidth to mode.physicalHeight
-            }
+            return turned(mode.physicalWidth, mode.physicalHeight, screen.rotation)
         }
     }
 
@@ -376,6 +411,14 @@ class ShareService : Service() {
         var owner: String? = null
             private set
         var onChange: (() -> Unit)? = null
+
+        // Set while the service lives, so a change of the control switch reaches the share that is running.
+        private var controlListener: (() -> Unit)? = null
+
+        /** Main thread only. Does nothing while no screen is being sent. */
+        fun controlSwitched() {
+            controlListener?.invoke()
+        }
 
         private fun changed(on: Boolean) {
             running = on

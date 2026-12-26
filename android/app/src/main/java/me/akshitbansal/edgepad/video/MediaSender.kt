@@ -94,6 +94,22 @@ abstract class MediaSender(
         thread(name = "edgepad-media-read") { read() }
     }
 
+    /** Whether this stream takes input from the laptop right now, or null for a stream that never does. */
+    protected open fun controlAllowed(): Boolean? = null
+
+    /** One input record from this socket, on the main thread. Only asked of a stream that takes input. */
+    protected open fun input(record: MediaWire.Record) = Unit
+
+    /** Tells the laptop again, after [controlAllowed] changed. The first word follows the first CONFIG. */
+    fun sayControl() {
+        handler.post { if (!ended && encoder != null) control() }
+    }
+
+    private fun control() {
+        val allowed = controlAllowed() ?: return
+        send(MediaWire.CONTROL, byteArrayOf(if (allowed) 1 else 0))
+    }
+
     /** The worker's part of the once-a-second sign of life. */
     fun beat() {
         handler.post {
@@ -160,7 +176,7 @@ abstract class MediaSender(
             while (true) {
                 val next = socket.read(fromSink = true)
                 if (next.type == MediaWire.STATE) return refused(next)
-                take(next)
+                if (next.type in MediaWire.POINTER..MediaWire.KEY) hand(next) else take(next)
             }
         } catch (e: IOException) {
             // The laptop closed it, or another phone took its place, or it was closed here.
@@ -179,6 +195,15 @@ abstract class MediaSender(
             }
         socket.close()
         over(null, line)
+    }
+
+    private fun hand(record: MediaWire.Record) {
+        if (controlAllowed() == null) throw IOException("No input on this stream")
+        if (!posted.tryAcquire(POSTED_WAIT_S, TimeUnit.SECONDS)) throw IOException("The phone stopped taking input")
+        main.post {
+            input(record)
+            posted.release()
+        }
     }
 
     private fun take(record: MediaWire.Record) {
@@ -213,6 +238,7 @@ abstract class MediaSender(
         if (!attach(next)) return
         send(MediaWire.STATE, byteArrayOf(MediaWire.STATE_LIVE.toByte()))
         config(next)
+        control()
     }
 
     private fun noEncoder() = over(MediaWire.STATE_NO_ENCODER, noEncoderLine)

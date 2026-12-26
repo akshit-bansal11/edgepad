@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="phone_control">Управление с ноутбука</string>
+  <string name="phone_control_about">Позволяет сопряжённому ноутбуку нажимать, прокручивать и печатать на этом телефоне, пока он показывает экран. Только в это время, ничего не сохраняется.</string>
+  <string name="phone_control_sheet">Ноутбук может нажимать, прокручивать и печатать на этом телефоне, пока он показывает экран. Android требует включить это в специальных возможностях.</string>
+  <string name="phone_control_restricted">Если Android пишет «Настройка с ограничениями»: в сведениях о приложении Edgepad откройте меню и нажмите «Разрешить ограниченные настройки».</string>
+  <string name="phone_control_open">Открыть специальные возможности</string>
+</resources>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 10 to 12. No accessibility events are asked for. Window content is what reaches the focused text field,
+     which is all that is read. Android 13 and later use xml-v33, which needs none. -->
+<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+  xmlns:tools="http://schemas.android.com/tools"
+  android:accessibilityFeedbackType="feedbackGeneric"
+  android:canPerformGestures="true"
+  android:canRetrieveWindowContent="true"
+  android:description="@string/phone_control_about"
+  android:isAccessibilityTool="false"
+  tools:targetApi="s" />

@@ -1,0 +1,294 @@
+package me.akshitbansal.edgepad.video
+
+import android.accessibilityservice.AccessibilityService
+import android.accessibilityservice.GestureDescription
+import android.content.Context
+import android.content.Intent
+import android.graphics.Path
+import android.hardware.display.DisplayManager
+import android.os.Build
+import android.os.Bundle
+import android.os.SystemClock
+import android.view.Display
+import android.view.KeyEvent
+import android.view.ViewConfiguration
+import android.view.WindowManager
+import android.view.accessibility.AccessibilityEvent
+import android.view.accessibility.AccessibilityNodeInfo
+import me.akshitbansal.edgepad.Settings
+import android.provider.Settings as SystemSettings
+
+/** How far one wheel notch drags, and how far from the edges a scroll stays, in dp. */
+private const val NOTCH_DP = 64f
+private const val EDGE_DP = 48f
+private const val NOTCH = 120f
+
+/**
+ * Puts the laptop's input on this phone, the only way Android allows without root. It takes no accessibility events
+ * and keeps nothing: it acts when [ShareService] hands it a record that passed [ControlGate]. Android 13 and later
+ * type through the service's input method and see no window content; before that the one focused text field is read
+ * to be edited, and nothing else.
+ */
+class LaptopControlService : AccessibilityService() {
+    private val finger = Finger(::stroke)
+    private var last: GestureDescription.StrokeDescription? = null
+
+    override fun onServiceConnected() {
+        live = this
+        ShareService.controlSwitched()
+    }
+
+    override fun onUnbind(intent: Intent?): Boolean {
+        gone()
+        return false
+    }
+
+    override fun onDestroy() {
+        gone()
+        super.onDestroy()
+    }
+
+    private fun gone() {
+        if (live !== this) return
+        live = null
+        finger.lost()
+        ShareService.controlSwitched()
+    }
+
+    override fun onAccessibilityEvent(event: AccessibilityEvent?) = Unit
+
+    override fun onInterrupt() = Unit
+
+    fun release() = finger.release()
+
+    /** [captured] is the size of what the share captures. */
+    fun act(
+        input: ControlInput,
+        captured: Pair<Int, Int>,
+    ) {
+        when (input) {
+            is ControlInput.Pointer -> {
+                val (width, height) = screen(captured) ?: return finger.release()
+                finger.pointer(input.press, screenDot(input.x, input.y, width, height))
+            }
+
+            is ControlInput.Scroll -> {
+                val (width, height) = screen(captured) ?: return
+                val density = resources.displayMetrics.density
+                val pixels = NOTCH_DP * density / NOTCH
+                val slop = ViewConfiguration.get(this).scaledTouchSlop.toFloat()
+                // Wheel away moves the content down, as a finger going down does; wheel right, a finger going left.
+                finger.scroll(
+                    screenDot(input.x, input.y, width, height),
+                    -input.dx * pixels,
+                    input.dy * pixels,
+                    Area(width, height, EDGE_DP * density, slop),
+                )
+            }
+
+            is ControlInput.Text -> {
+                type(input.text)
+            }
+
+            is ControlInput.Key -> {
+                key(input)
+            }
+        }
+    }
+
+    // The display as it is now, cutouts included, or null when the picture is not of all of it.
+    private fun screen(captured: Pair<Int, Int>): Pair<Int, Int>? {
+        val size =
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                val bounds = getSystemService(WindowManager::class.java).maximumWindowMetrics.bounds
+                bounds.width() to bounds.height()
+            } else {
+                val display =
+                    getSystemService(DisplayManager::class.java).getDisplay(Display.DEFAULT_DISPLAY) ?: return null
+                turned(display.mode.physicalWidth, display.mode.physicalHeight, display.rotation)
+            }
+        return size.takeIf { samePicture(captured, it) }
+    }
+
+    private fun stroke(
+        from: Dot,
+        to: Dot,
+        ms: Long,
+        first: Boolean,
+        lift: Boolean,
+    ): Boolean {
+        val path = Path()
+        path.moveTo(from.x, from.y)
+        if (to != from) path.lineTo(to.x, to.y)
+        val next =
+            if (first) {
+                GestureDescription.StrokeDescription(path, 0, ms, !lift)
+            } else {
+                last?.continueStroke(path, 0, ms, !lift) ?: return false
+            }
+        last = next
+        val gesture = GestureDescription.Builder().addStroke(next).build()
+        val result =
+            object : GestureResultCallback() {
+                // A callback for a piece that was given up on changes nothing.
+                override fun onCompleted(gestureDescription: GestureDescription?) {
+                    if (last === next) finger.done()
+                }
+
+                // The person touched the phone, or Android took the screen for itself.
+                override fun onCancelled(gestureDescription: GestureDescription?) {
+                    if (last === next) finger.lost()
+                }
+            }
+        return dispatchGesture(gesture, result, null)
+    }
+
+    private fun type(text: String) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            inputMethod?.currentInputConnection?.commitText(text, 1, null)
+            return
+        }
+        val node = field() ?: return
+        val now = read(node) ?: return
+        write(node, now.type(text))
+    }
+
+    private fun key(input: ControlInput.Key) {
+        when (input.key) {
+            LaptopKey.BACK -> performGlobalAction(GLOBAL_ACTION_BACK)
+            LaptopKey.HOME -> performGlobalAction(GLOBAL_ACTION_HOME)
+            LaptopKey.RECENTS -> performGlobalAction(GLOBAL_ACTION_RECENTS)
+            else -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) editorKey(input) else fieldKey(input)
+        }
+    }
+
+    private fun editorKey(input: ControlInput.Key) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+        val method = inputMethod ?: return
+        val to = method.currentInputConnection ?: return
+
+        fun press(code: Int) {
+            var meta = 0
+            if (input.shift) meta = meta or KeyEvent.META_SHIFT_ON or KeyEvent.META_SHIFT_LEFT_ON
+            if (input.ctrl) meta = meta or KeyEvent.META_CTRL_ON or KeyEvent.META_CTRL_LEFT_ON
+            val now = SystemClock.uptimeMillis()
+            to.sendKeyEvent(KeyEvent(now, now, KeyEvent.ACTION_DOWN, code, 0, meta))
+            to.sendKeyEvent(KeyEvent(now, now, KeyEvent.ACTION_UP, code, 0, meta))
+        }
+        // Shift asks for a new line whatever the field would do.
+        val action = method.currentInputEditorInfo?.let { enterAction(it.imeOptions) }?.takeUnless { input.shift }
+        when (input.key) {
+            LaptopKey.ENTER -> if (action == null) to.commitText("\n", 1, null) else to.performEditorAction(action)
+            LaptopKey.BACKSPACE -> press(KeyEvent.KEYCODE_DEL)
+            LaptopKey.DELETE -> press(KeyEvent.KEYCODE_FORWARD_DEL)
+            LaptopKey.LEFT -> press(KeyEvent.KEYCODE_DPAD_LEFT)
+            LaptopKey.RIGHT -> press(KeyEvent.KEYCODE_DPAD_RIGHT)
+            LaptopKey.UP -> press(KeyEvent.KEYCODE_DPAD_UP)
+            LaptopKey.DOWN -> press(KeyEvent.KEYCODE_DPAD_DOWN)
+            LaptopKey.TAB -> press(KeyEvent.KEYCODE_TAB)
+            LaptopKey.LINE_START -> press(KeyEvent.KEYCODE_MOVE_HOME)
+            LaptopKey.LINE_END -> press(KeyEvent.KEYCODE_MOVE_END)
+            LaptopKey.SELECT_ALL -> to.performContextMenuAction(android.R.id.selectAll)
+            LaptopKey.COPY -> to.performContextMenuAction(android.R.id.copy)
+            LaptopKey.CUT -> to.performContextMenuAction(android.R.id.cut)
+            LaptopKey.BACK, LaptopKey.HOME, LaptopKey.RECENTS -> Unit
+        }
+    }
+
+    // Before Android 13. Tab is not offered there, nor anything that would rewrite a password.
+    private fun fieldKey(input: ControlInput.Key) {
+        val node = field() ?: return
+        val character = AccessibilityNodeInfo.MOVEMENT_GRANULARITY_CHARACTER
+        val across = if (input.ctrl) AccessibilityNodeInfo.MOVEMENT_GRANULARITY_WORD else character
+        val line = AccessibilityNodeInfo.MOVEMENT_GRANULARITY_LINE
+        val back = AccessibilityNodeInfo.ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY
+        val on = AccessibilityNodeInfo.ACTION_NEXT_AT_MOVEMENT_GRANULARITY
+
+        fun move(
+            action: Int,
+            by: Int,
+        ) {
+            val with = Bundle()
+            with.putInt(AccessibilityNodeInfo.ACTION_ARGUMENT_MOVEMENT_GRANULARITY_INT, by)
+            with.putBoolean(AccessibilityNodeInfo.ACTION_ARGUMENT_EXTEND_SELECTION_BOOLEAN, input.shift)
+            node.performAction(action, with)
+        }
+        when (input.key) {
+            LaptopKey.ENTER -> enter(node, input.shift)
+            LaptopKey.BACKSPACE -> read(node)?.erase(false)?.let { write(node, it) }
+            LaptopKey.DELETE -> read(node)?.erase(true)?.let { write(node, it) }
+            LaptopKey.LEFT -> move(back, across)
+            LaptopKey.RIGHT -> move(on, across)
+            LaptopKey.UP -> move(back, line)
+            LaptopKey.DOWN -> move(on, line)
+            LaptopKey.LINE_START -> read(node)?.let { select(node, it.lineEdge(false, input.shift)) }
+            LaptopKey.LINE_END -> read(node)?.let { select(node, it.lineEdge(true, input.shift)) }
+            LaptopKey.SELECT_ALL -> read(node)?.let { select(node, Field(it.text, 0, it.text.length)) }
+            LaptopKey.COPY -> node.performAction(AccessibilityNodeInfo.ACTION_COPY)
+            LaptopKey.CUT -> node.performAction(AccessibilityNodeInfo.ACTION_CUT)
+            LaptopKey.TAB, LaptopKey.BACK, LaptopKey.HOME, LaptopKey.RECENTS -> Unit
+        }
+    }
+
+    private fun enter(
+        node: AccessibilityNodeInfo,
+        shift: Boolean,
+    ) {
+        if (node.isMultiLine) {
+            read(node)?.let { write(node, it.type("\n")) }
+        } else if (!shift && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            node.performAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_IME_ENTER.id)
+        }
+    }
+
+    private fun field(): AccessibilityNodeInfo? =
+        findFocus(AccessibilityNodeInfo.FOCUS_INPUT)?.takeIf { it.refresh() && it.isEditable }
+
+    // A password reads as dots, so setting the text would replace it with dots: it is left alone.
+    private fun read(node: AccessibilityNodeInfo): Field? {
+        if (node.isPassword) return null
+        val text = if (node.isShowingHintText) "" else node.text?.toString().orEmpty()
+        val start = node.textSelectionStart
+        val end = node.textSelectionEnd
+        return if (start < 0 || end < 0) Field(text, text.length, text.length) else Field(text, start, end)
+    }
+
+    private fun write(
+        node: AccessibilityNodeInfo,
+        next: Field,
+    ) {
+        val with = Bundle()
+        with.putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, next.text)
+        if (node.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, with)) select(node, next)
+    }
+
+    private fun select(
+        node: AccessibilityNodeInfo,
+        to: Field,
+    ) {
+        val with = Bundle()
+        with.putInt(AccessibilityNodeInfo.ACTION_ARGUMENT_SELECTION_START_INT, to.start)
+        with.putInt(AccessibilityNodeInfo.ACTION_ARGUMENT_SELECTION_END_INT, to.end)
+        node.performAction(AccessibilityNodeInfo.ACTION_SET_SELECTION, with)
+    }
+
+    companion object {
+        /** The bound service, which exists only while Android's switch for it is on. */
+        @Volatile var live: LaptopControlService? = null
+            private set
+
+        /** Android's own switch. */
+        fun enabled(context: Context): Boolean =
+            serviceListed(
+                SystemSettings.Secure.getString(
+                    context.contentResolver,
+                    SystemSettings.Secure.ENABLED_ACCESSIBILITY_SERVICES,
+                ),
+                context.packageName,
+                LaptopControlService::class.java.name,
+            )
+
+        /** Both switches on and the service there to act. */
+        fun allowed(context: Context): Boolean = controlSwitchShown(Settings(context).phoneControl, live != null)
+    }
+}

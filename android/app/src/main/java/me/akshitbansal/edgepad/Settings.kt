@@ -190,6 +190,9 @@ class Settings(
     /** Use this phone's camera on the laptop. Off turns every laptop down without a question. */
     var phoneCamera by flag("phoneCamera", true)
 
+    /** Taps and keys from the laptop while it shows this screen. Takes Android's Accessibility switch too. */
+    var phoneControl by flag("phoneControl", false)
+
     /** A tick on taps, buttons and dial steps at the Media volume (the Accessibility page); [Sounds.on] mirrors it. */
     var sounds by flag("sounds", false)
 

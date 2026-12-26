@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="phone_control">Bedienen vanaf de laptop</string>
+  <string name="phone_control_about">Laat je gekoppelde laptop op deze telefoon tikken, scrollen en typen terwijl die het scherm toont. Alleen dan, en er wordt niets opgeslagen.</string>
+  <string name="phone_control_sheet">Je laptop kan op deze telefoon tikken, scrollen en typen terwijl die het scherm toont. Android vraagt je dit aan te zetten bij Toegankelijkheid.</string>
+  <string name="phone_control_restricted">Zegt Android “Beperkte instelling”: open bij de app-info van Edgepad het menu en tik op Beperkte instellingen toestaan.</string>
+  <string name="phone_control_open">Toegankelijkheid openen</string>
+</resources>

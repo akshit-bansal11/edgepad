@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="phone_control">ノートパソコンから操作</string>
+  <string name="phone_control_about">画面を表示している間、ペア設定したノートパソコンからこのスマートフォンをタップ、スクロール、入力できます。その間だけ動作し、何も保存しません。</string>
+  <string name="phone_control_sheet">画面を表示している間、ノートパソコンからこのスマートフォンをタップ、スクロール、入力できます。Android の「ユーザー補助」でオンにする必要があります。</string>
+  <string name="phone_control_restricted">「制限付き設定」と表示されたら、Edgepad のアプリ情報でメニューを開き、「制限付き設定を許可」をタップします。</string>
+  <string name="phone_control_open">ユーザー補助の設定を開く</string>
+</resources>

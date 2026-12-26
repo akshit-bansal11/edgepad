@@ -77,6 +77,7 @@ internal fun MainActivity.captureAnswered(
             laptop.name,
             mediaSocket(applicationContext, laptop, PHONE_SCREEN_STREAM),
             { laptop.link === link && link.connected },
+            { streamPeer(laptop).trusted },
             resultCode,
             data,
         ),

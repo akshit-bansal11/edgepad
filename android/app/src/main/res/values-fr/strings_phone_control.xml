@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="phone_control">Contrôle depuis l’ordinateur</string>
+  <string name="phone_control_about">Permet à l’ordinateur associé de toucher, faire défiler et saisir sur ce téléphone pendant qu’il affiche l’écran. Seulement alors, et rien n’est enregistré.</string>
+  <string name="phone_control_sheet">L’ordinateur peut toucher, faire défiler et saisir sur ce téléphone pendant qu’il affiche l’écran. Android demande de l’activer dans Accessibilité.</string>
+  <string name="phone_control_restricted">Si Android indique « Paramètre restreint » : dans les infos de l’appli Edgepad, ouvrez le menu et touchez Autoriser les paramètres restreints.</string>
+  <string name="phone_control_open">Ouvrir les réglages d’accessibilité</string>
+</resources>

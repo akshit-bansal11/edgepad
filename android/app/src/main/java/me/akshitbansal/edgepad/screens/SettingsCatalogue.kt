@@ -56,6 +56,7 @@ internal enum class SettingKey(
     LAPTOP_NOTIFICATIONS(R.string.notify_setting),
     PHONE_NOTIFICATIONS(R.string.phone_notify_setting),
     PHONE_CAMERA(R.string.camera_use_setting),
+    PHONE_CONTROL(R.string.phone_control),
     HOLD(R.string.hold_title, listOf(R.string.hold_drag, R.string.hold_shape)),
     POINTER_SPEED(R.string.pointer_speed),
     SCROLL_SPEED(R.string.scroll_speed),
@@ -180,6 +181,7 @@ internal object SettingsCatalogue {
             on(SettingPage.SHARING, SettingKey.LAPTOP_NOTIFICATIONS, note = R.string.notify_setting_hint)
             on(SettingPage.SHARING, SettingKey.PHONE_NOTIFICATIONS)
             on(SettingPage.SHARING, SettingKey.PHONE_CAMERA, card = 1)
+            on(SettingPage.SHARING, SettingKey.PHONE_CONTROL, card = 1)
 
             on(SettingPage.TRACKPAD, SettingKey.HOLD)
             on(SettingPage.TRACKPAD, SettingKey.GESTURES)

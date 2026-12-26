@@ -723,6 +723,20 @@ class MainActivity :
     override fun onStart() {
         super.onStart()
         afterStart()
+        openControlPage()
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+    }
+
+    // The share notification's way to the switch. Once: a rebuild must not jump there again.
+    private fun openControlPage() {
+        if (!intent.getBooleanExtra(EXTRA_OPEN_CONTROL, false)) return
+        intent.removeExtra(EXTRA_OPEN_CONTROL)
+        openSettings()
+        openSettingsPage(Screen.SETTINGS_SHARING)
     }
 
     /** Not over the guide: a first-time user has not been told yet that the app ever goes online. */

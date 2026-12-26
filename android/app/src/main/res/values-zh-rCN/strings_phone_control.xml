@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="phone_control">从笔记本电脑控制</string>
+  <string name="phone_control_about">在笔记本电脑显示屏幕期间，让已配对的电脑在本手机上点按、滚动和输入。仅在此期间有效，不保存任何内容。</string>
+  <string name="phone_control_sheet">在笔记本电脑显示屏幕期间，它可以在本手机上点按、滚动和输入。Android 要求您在“无障碍”中开启。</string>
+  <string name="phone_control_restricted">如果 Android 提示“受限制的设置”：在 Edgepad 的应用信息中打开菜单，点按“允许受限制的设置”。</string>
+  <string name="phone_control_open">打开无障碍设置</string>
+</resources>

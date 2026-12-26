@@ -620,6 +620,11 @@ class DisplayScreen(
                     }
                 }
 
+                // The laptop's screen and camera take no input, so it has no say about it here.
+                MediaWire.CONTROL -> {
+                    throw IOException("Not a phone screen record")
+                }
+
                 MediaWire.STATE -> {
                     state(payload[0].toInt())
                 }
