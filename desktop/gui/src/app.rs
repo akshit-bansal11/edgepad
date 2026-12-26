@@ -57,7 +57,6 @@ struct Shown {
 
 struct App {
     proxy: EventLoopProxy<Wake>,
-    engine: Arc<dyn Engine>,
     piped: Option<Arc<PipeEngine>>,
     commands: Sender<Command>,
     newest: video::Newest,
@@ -605,7 +604,6 @@ pub fn run(args: &[String]) -> Result<(), String> {
         // The engine starts the app hidden and says when to show; alone, the app shows itself.
         open_at_start: piped.is_none() && !args.iter().any(|a| a == "--tray"),
         proxy,
-        engine,
         piped,
         commands,
         newest,

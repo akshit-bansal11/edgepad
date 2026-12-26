@@ -70,7 +70,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
     let mut webcam = None;
     if let Some(path) = option(args, "--units") {
         let image = decoded(path)?;
-        let [width, height] = image.size();
+        let [width, height] = image.resolution();
         state.camera.live = true;
         state.camera.status = MediaStatus::Live;
         videos.insert(
@@ -221,7 +221,7 @@ fn bmp(rgba: &[u8], row: usize) -> Vec<u8> {
         out.extend_from_slice(&u32::to_le_bytes(value));
     }
     for line in rgba.chunks_exact(row) {
-        for pixel in line[..WIDTH as usize * 4].chunks_exact(4) {
+        for pixel in line[..WIDTH as usize * 4].as_chunks::<4>().0 {
             out.extend_from_slice(&[pixel[2], pixel[1], pixel[0], pixel[3]]);
         }
     }
