@@ -5,4 +5,6 @@
   <string name="phone_control_sheet">画面を表示している間、ノートパソコンからこのスマートフォンをタップ、スクロール、入力できます。Android の「ユーザー補助」でオンにする必要があります。</string>
   <string name="phone_control_restricted">「制限付き設定」と表示されたら、Edgepad のアプリ情報でメニューを開き、「制限付き設定を許可」をタップします。</string>
   <string name="phone_control_open">ユーザー補助の設定を開く</string>
+  <string name="phone_control_reach">画面の表示中は、ノートパソコンを使う人がこのスマートフォンであなたと同じ操作をできます。</string>
+  <string name="phone_control_next">次回の共有から有効になります。</string>
 </resources>

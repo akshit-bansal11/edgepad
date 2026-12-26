@@ -15,15 +15,78 @@ import java.io.DataInputStream
 import java.io.StreamCorruptedException
 
 class ControlRulesTest {
+    private val gate =
+        ControlGate(
+            switchOn = true,
+            shareLive = true,
+            ownSocket = true,
+            trusted = true,
+            unlocked = true,
+            wholeScreen = true,
+            visible = true,
+            noQuestion = true,
+        )
+
+    private val inputs =
+        listOf(
+            ControlInput.Pointer(Press.DOWN, 0, 0),
+            ControlInput.Scroll(0, 0, 0, 120),
+            ControlInput.Text("a"),
+            ControlInput.Key(LaptopKey.ENTER, shift = false, ctrl = false),
+        )
+
     @Test
     fun theGateNeedsEveryCondition() {
-        val all = ControlGate(switchOn = true, shareLive = true, ownSocket = true, trusted = true, unlocked = true)
-        assertTrue(all.open)
-        assertFalse(all.copy(switchOn = false).open)
-        assertFalse(all.copy(shareLive = false).open)
-        assertFalse(all.copy(ownSocket = false).open)
-        assertFalse(all.copy(trusted = false).open)
-        assertFalse(all.copy(unlocked = false).open)
+        val closed =
+            listOf(
+                gate.copy(switchOn = false),
+                gate.copy(shareLive = false),
+                gate.copy(ownSocket = false),
+                gate.copy(trusted = false),
+                gate.copy(unlocked = false),
+                gate.copy(wholeScreen = false),
+                gate.copy(visible = false),
+            )
+        for (input in inputs) {
+            assertTrue(gate.allows(input))
+            closed.forEach { assertFalse("$it $input", it.allows(input)) }
+        }
+    }
+
+    @Test
+    fun aQuestionLeavesOnlyBackHomeAndRecents() {
+        val asking = gate.copy(noQuestion = false)
+        val away = listOf(LaptopKey.BACK, LaptopKey.HOME, LaptopKey.RECENTS)
+        for (key in LaptopKey.entries) {
+            assertEquals(key in away, asking.allows(ControlInput.Key(key, shift = false, ctrl = false)))
+        }
+        val others = inputs.filterNot { it is ControlInput.Key }
+        others.forEach { assertFalse(asking.allows(it)) }
+    }
+
+    @Test
+    fun aShareStartedBeforeTheSwitchIsNeverControllable() {
+        assertFalse(asksWholeScreen(34, controlOn = false))
+        assertTrue(asksWholeScreen(34, controlOn = true))
+        assertTrue(asksWholeScreen(33, controlOn = false))
+    }
+
+    @Test
+    fun losingThePictureInTheMiddleOfADragLiftsTheFinger() {
+        val lifts = mutableListOf<Boolean>()
+        val finger =
+            Finger { _, _, _, _, last ->
+                lifts.add(last)
+                true
+            }
+        val act = { input: ControlInput ->
+            val pointer = input as ControlInput.Pointer
+            finger.pointer(pointer.press, Dot(pointer.x.toFloat(), pointer.y.toFloat()))
+        }
+        gate.pass(ControlInput.Pointer(Press.DOWN, 1, 1), act, finger::release)
+        finger.done()
+        gate.copy(visible = false).pass(ControlInput.Pointer(Press.MOVE, 9, 9), act, finger::release)
+        assertEquals(listOf(false, true), lifts)
     }
 
     @Test

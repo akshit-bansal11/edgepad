@@ -5,6 +5,7 @@ import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.media.projection.MediaProjectionConfig
 import android.media.projection.MediaProjectionManager
 import android.os.Build
 import android.util.Log
@@ -12,10 +13,15 @@ import android.widget.Toast
 import me.akshitbansal.edgepad.link.Transport
 import me.akshitbansal.edgepad.link.streamPeer
 import me.akshitbansal.edgepad.protocol.Feature
+import me.akshitbansal.edgepad.video.LaptopControlService
 import me.akshitbansal.edgepad.video.RemoteStreams
 import me.akshitbansal.edgepad.video.ShareService
+import me.akshitbansal.edgepad.video.asksWholeScreen
 
 private const val PHONE_SCREEN_STREAM = 2
+
+// What the capture question last asked for. Here, so that it survives the activity being rebuilt under the question.
+private var askedWholeScreen = false
 
 // Showing this phone on the laptop: from the tap on the Displays screen, or a laptop's request, to the service, and
 // nothing without it. Which request an answer belongs to is [me.akshitbansal.edgepad.link.StreamAsks]'s to say.
@@ -78,6 +84,7 @@ internal fun MainActivity.captureAnswered(
             mediaSocket(applicationContext, laptop, PHONE_SCREEN_STREAM),
             { laptop.link === link && link.connected },
             { streamPeer(laptop).trusted },
+            askedWholeScreen,
             resultCode,
             data,
         ),
@@ -88,7 +95,15 @@ internal fun MainActivity.captureAnswered(
 private fun MainActivity.putCaptureQuestion(code: Int) {
     val manager = getSystemService(MediaProjectionManager::class.java) ?: return
     try {
-        startForResult(manager.createScreenCaptureIntent(), code)
+        val whole = asksWholeScreen(Build.VERSION.SDK_INT, LaptopControlService.allowed(this))
+        askedWholeScreen = whole
+        val question =
+            if (whole && Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                manager.createScreenCaptureIntent(MediaProjectionConfig.createConfigForDefaultDisplay())
+            } else {
+                manager.createScreenCaptureIntent()
+            }
+        startForResult(question, code)
     } catch (e: ActivityNotFoundException) {
         Log.w("Edgepad", "No screen capture prompt on this phone", e)
         note(R.string.display_share_failed)

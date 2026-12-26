@@ -5,4 +5,6 @@
   <string name="phone_control_sheet">Ноутбук может нажимать, прокручивать и печатать на этом телефоне, пока он показывает экран. Android требует включить это в специальных возможностях.</string>
   <string name="phone_control_restricted">Если Android пишет «Настройка с ограничениями»: в сведениях о приложении Edgepad откройте меню и нажмите «Разрешить ограниченные настройки».</string>
   <string name="phone_control_open">Открыть специальные возможности</string>
+  <string name="phone_control_reach">Тот, кто пользуется ноутбуком, может делать на этом телефоне то же, что и вы, пока показывается экран.</string>
+  <string name="phone_control_next">Заработает со следующей демонстрации.</string>
 </resources>

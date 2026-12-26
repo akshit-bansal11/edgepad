@@ -54,6 +54,8 @@ class ShareService : Service() {
         val alive: () -> Boolean,
         /** A paired laptop over the encrypted network link, not as a guest: the only one whose input is taken. */
         val trusted: () -> Boolean,
+        /** Asked for as the whole screen ([asksWholeScreen]); only such a share is ever controllable. */
+        val wholeScreen: Boolean,
         val resultCode: Int,
         val data: Intent,
     )
@@ -123,6 +125,7 @@ class ShareService : Service() {
                 return
             }
             share = Share(offer, projection, socket)
+            wholeShare = offer.wholeScreen
             share?.begin()
             owner = offer.laptopId
             changed(true)
@@ -228,6 +231,11 @@ class ShareService : Service() {
             object : MediaProjection.Callback() {
                 override fun onStop() = finish(MediaWire.STATE_STOPPED)
 
+                override fun onCapturedContentVisibilityChanged(isVisible: Boolean) {
+                    visible = isVisible
+                    if (!isVisible) LaptopControlService.live?.release()
+                }
+
                 override fun onCapturedContentResize(
                     width: Int,
                     height: Int,
@@ -278,7 +286,10 @@ class ShareService : Service() {
                 }
             }
 
-        override fun controlAllowed(): Boolean = offer.trusted() && LaptopControlService.allowed(this@ShareService)
+        private var visible = true
+
+        override fun controlAllowed(): Boolean =
+            offer.wholeScreen && offer.trusted() && LaptopControlService.allowed(this@ShareService)
 
         override fun input(record: MediaWire.Record) {
             val service = LaptopControlService.live ?: return
@@ -289,8 +300,11 @@ class ShareService : Service() {
                     ownSocket = share === this,
                     trusted = offer.trusted(),
                     unlocked = !locked(),
+                    wholeScreen = offer.wholeScreen,
+                    visible = visible,
+                    noQuestion = !Consents.showing(),
                 )
-            if (gate.open) service.act(ControlInput.of(record), sourceWidth to sourceHeight)
+            gate.pass(ControlInput.of(record), { service.act(it, sourceWidth to sourceHeight) }, service::release)
         }
 
         fun begin() {
@@ -414,6 +428,11 @@ class ShareService : Service() {
 
         // Set while the service lives, so a change of the control switch reaches the share that is running.
         private var controlListener: (() -> Unit)? = null
+
+        private var wholeShare = true
+
+        /** The running share was not asked for as the whole screen, so control starts with the next one. */
+        val controlWaits: Boolean get() = running && !wholeShare
 
         /** Main thread only. Does nothing while no screen is being sent. */
         fun controlSwitched() {

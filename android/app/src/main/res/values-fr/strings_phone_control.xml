@@ -5,4 +5,6 @@
   <string name="phone_control_sheet">L’ordinateur peut toucher, faire défiler et saisir sur ce téléphone pendant qu’il affiche l’écran. Android demande de l’activer dans Accessibilité.</string>
   <string name="phone_control_restricted">Si Android indique « Paramètre restreint » : dans les infos de l’appli Edgepad, ouvrez le menu et touchez Autoriser les paramètres restreints.</string>
   <string name="phone_control_open">Ouvrir les réglages d’accessibilité</string>
+  <string name="phone_control_reach">La personne qui utilise l’ordinateur peut faire sur ce téléphone tout ce que vous pouvez faire, tant que l’écran est affiché.</string>
+  <string name="phone_control_next">Actif à partir du prochain partage.</string>
 </resources>

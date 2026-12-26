@@ -27,6 +27,8 @@ import com.google.zxing.qrcode.QRCodeReader
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.link.net.QrText
+import me.akshitbansal.edgepad.video.Consent
+import me.akshitbansal.edgepad.video.Consents
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
@@ -120,6 +122,7 @@ class QrScanScreen(
             }
         dialog = window
         window.show()
+        Consents.guard(window, Consent.QR)
         window.window?.setLayout(match, match)
         start(preview, root)
     }

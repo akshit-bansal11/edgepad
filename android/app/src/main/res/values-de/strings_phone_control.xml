@@ -5,4 +5,6 @@
   <string name="phone_control_sheet">Dein Laptop kann auf diesem Telefon tippen, scrollen und schreiben, während er den Bildschirm anzeigt. Android verlangt, dass du das unter Bedienungshilfen einschaltest.</string>
   <string name="phone_control_restricted">Meldet Android „Eingeschränkte Einstellung“: In der App-Info von Edgepad das Menü öffnen und auf „Eingeschränkte Einstellungen zulassen“ tippen.</string>
   <string name="phone_control_open">Bedienungshilfen öffnen</string>
+  <string name="phone_control_reach">Wer den Laptop bedient, kann auf diesem Telefon alles tun, was du kannst, solange der Bildschirm angezeigt wird.</string>
+  <string name="phone_control_next">Gilt ab der nächsten Freigabe.</string>
 </resources>

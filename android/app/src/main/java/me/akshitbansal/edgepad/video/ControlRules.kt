@@ -1,5 +1,6 @@
 package me.akshitbansal.edgepad.video
 
+import android.os.Build
 import android.view.Surface
 import android.view.inputmethod.EditorInfo
 import me.akshitbansal.edgepad.protocol.MediaWire
@@ -97,9 +98,41 @@ data class ControlGate(
     val ownSocket: Boolean,
     val trusted: Boolean,
     val unlocked: Boolean,
+    /** The share was asked for as the whole screen, so nothing typed reaches what is not shown. */
+    val wholeScreen: Boolean,
+    /** Android says the captured content is on the screen. */
+    val visible: Boolean,
+    /** Edgepad shows no consent surface ([Consents]). */
+    val noQuestion: Boolean,
 ) {
-    val open: Boolean get() = switchOn && shareLive && ownSocket && trusted && unlocked
+    private val open: Boolean
+        get() = switchOn && shareLive && ownSocket && trusted && unlocked && wholeScreen && visible
+
+    fun allows(input: ControlInput): Boolean = open && (noQuestion || leaves(input))
+
+    /** Acts on [input], or ends what is running: a finger is never left down behind a closed gate. */
+    fun pass(
+        input: ControlInput,
+        act: (ControlInput) -> Unit,
+        release: () -> Unit,
+    ) {
+        if (allows(input)) act(input) else release()
+    }
+
+    // Back, Home and Recents only take the phone away from a question.
+    private fun leaves(input: ControlInput): Boolean =
+        input is ControlInput.Key &&
+            (input.key == LaptopKey.BACK || input.key == LaptopKey.HOME || input.key == LaptopKey.RECENTS)
 }
+
+/**
+ * Whether a share asked for now is of the whole screen. Before Android 14 every share is; from 14 it is asked for as
+ * one only while control is on, since a person may otherwise choose one app.
+ */
+fun asksWholeScreen(
+    sdk: Int,
+    controlOn: Boolean,
+): Boolean = sdk < Build.VERSION_CODES.UPSIDE_DOWN_CAKE || controlOn
 
 /** The switch shows on only when Edgepad's [wanted] and Android's own switch [granted] both are. */
 fun controlSwitchShown(

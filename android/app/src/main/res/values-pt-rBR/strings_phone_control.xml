@@ -5,4 +5,6 @@
   <string name="phone_control_sheet">O notebook pode tocar, rolar e digitar neste telefone enquanto mostra a tela. O Android pede que você ative isso em Acessibilidade.</string>
   <string name="phone_control_restricted">Se o Android mostrar “Configuração restrita”: nas informações do app Edgepad, abra o menu e toque em Permitir configurações restritas.</string>
   <string name="phone_control_open">Abrir acessibilidade</string>
+  <string name="phone_control_reach">Quem usa o notebook pode fazer neste telefone o mesmo que você, enquanto a tela estiver sendo mostrada.</string>
+  <string name="phone_control_next">Começa no próximo compartilhamento.</string>
 </resources>

@@ -5,4 +5,6 @@
   <string name="phone_control_sheet">Il portatile può toccare, scorrere e scrivere su questo telefono mentre ne mostra lo schermo. Android chiede di attivarlo in Accessibilità.</string>
   <string name="phone_control_restricted">Se Android dice “Impostazione con limitazioni”: nelle informazioni app di Edgepad apri il menu e tocca Consenti impostazioni con limitazioni.</string>
   <string name="phone_control_open">Apri impostazioni di accessibilità</string>
+  <string name="phone_control_reach">Chi usa il portatile può fare su questo telefono quello che puoi fare tu, finché lo schermo è mostrato.</string>
+  <string name="phone_control_next">Parte dalla prossima condivisione.</string>
 </resources>

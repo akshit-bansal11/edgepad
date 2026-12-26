@@ -5,4 +5,6 @@
   <string name="phone_control_sheet">El portátil puede tocar, desplazar y escribir en este teléfono mientras muestra la pantalla. Android pide activarlo en Accesibilidad.</string>
   <string name="phone_control_restricted">Si Android dice «Ajustes restringidos»: en Información de la aplicación de Edgepad, abre el menú y toca Permitir ajustes restringidos.</string>
   <string name="phone_control_open">Abrir ajustes de accesibilidad</string>
+  <string name="phone_control_reach">Quien use el portátil puede hacer en este teléfono lo mismo que tú, mientras se muestre la pantalla.</string>
+  <string name="phone_control_next">Empieza la próxima vez que compartas.</string>
 </resources>

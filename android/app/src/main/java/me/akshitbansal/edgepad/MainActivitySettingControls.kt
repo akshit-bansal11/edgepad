@@ -57,6 +57,8 @@ import me.akshitbansal.edgepad.surface.Profiles
 import me.akshitbansal.edgepad.surface.Shapes
 import me.akshitbansal.edgepad.surface.Strokes
 import me.akshitbansal.edgepad.video.CameraConsent
+import me.akshitbansal.edgepad.video.Consent
+import me.akshitbansal.edgepad.video.Consents
 import me.akshitbansal.edgepad.video.LaptopControlService
 import me.akshitbansal.edgepad.video.RemoteStreams
 import me.akshitbansal.edgepad.video.ShareService
@@ -703,7 +705,7 @@ private fun MainActivity.phoneCamera(label: String): View {
             if (!it) RemoteStreams.asks.switchedOff()
             syncService()
         }
-    return column(toggle, allowed)
+    return column(toggle, allowed).also { Consents.guard(it, Consent.CAMERA_SETTING) }
 }
 
 /**
@@ -713,6 +715,7 @@ private fun MainActivity.phoneCamera(label: String): View {
 private fun MainActivity.phoneControl(label: String): View {
     var syncing = false
     var toggle: Switch? = null
+
     fun show() {
         syncing = true
         toggle?.isChecked = controlSwitchShown(settings.phoneControl, LaptopControlService.enabled(this))
@@ -744,13 +747,17 @@ private fun MainActivity.phoneControl(label: String): View {
             override fun onViewDetachedFromWindow(v: View) = v.viewTreeObserver.removeOnWindowFocusChangeListener(focus)
         },
     )
+    Consents.guard(made, Consent.CONTROL_SETTING)
+    // Only what Android was asked for at the time is controllable, so a share already running may have to end first.
+    val next = ui.secondary(ui.string(R.string.phone_control_next))
+    next.visibility = if (ShareService.controlWaits) View.VISIBLE else View.GONE
     show()
-    return made
+    return column(made, next)
 }
 
 /** What it allows and where Android asks for it. Leaving without going there leaves the switch off. */
 private fun MainActivity.askControl() {
-    var text = ui.string(R.string.phone_control_sheet)
+    var text = ui.string(R.string.phone_control_sheet) + "\n\n" + ui.string(R.string.phone_control_reach)
     // Android 13 and later may refuse the switch to an app installed from a file.
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
         text += "\n\n" + ui.string(R.string.phone_control_restricted)
@@ -763,6 +770,7 @@ private fun MainActivity.askControl() {
         .setNegativeButton(android.R.string.cancel) { _, _ -> settings.phoneControl = false }
         .setOnCancelListener { settings.phoneControl = false }
         .show()
+        .also { Consents.guard(it, Consent.CONTROL_SHEET) }
 }
 
 // The two extras make Android's settings scroll to Edgepad and mark it, where they are understood.

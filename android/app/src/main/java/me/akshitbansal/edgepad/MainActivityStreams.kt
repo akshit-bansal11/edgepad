@@ -4,6 +4,8 @@ import android.Manifest
 import android.app.AlertDialog
 import me.akshitbansal.edgepad.MainActivity.Companion.REQUEST_REMOTE_CAMERA
 import me.akshitbansal.edgepad.link.StreamAsks
+import me.akshitbansal.edgepad.video.Consent
+import me.akshitbansal.edgepad.video.Consents
 import me.akshitbansal.edgepad.video.RemoteStreams
 
 // What a laptop's request for the camera asks of the person, which only an activity can.
@@ -17,6 +19,7 @@ internal fun MainActivity.askCameraConsent(peer: StreamAsks.Peer) {
             .setNegativeButton(R.string.camera_deny) { _, _ -> answerCamera(peer, false) }
             .setOnCancelListener { RemoteStreams.asks.consentDismissed() }
             .show()
+            .also { Consents.guard(it, Consent.CAMERA) }
 }
 
 // The service takes the camera type while Edgepad is still on screen, or it could not later.
@@ -41,6 +44,7 @@ internal fun MainActivity.askShowScreen(peer: StreamAsks.Peer) {
             .setNegativeButton(R.string.screen_dont_show) { _, _ -> RemoteStreams.asks.showAnswered(peer.id, false) }
             .setOnCancelListener { RemoteStreams.asks.showDismissed() }
             .show()
+            .also { Consents.guard(it, Consent.SHOW_SCREEN) }
 }
 
 internal fun MainActivity.sayCameraBlocked() {

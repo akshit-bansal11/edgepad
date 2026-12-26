@@ -94,9 +94,7 @@ class MediaWireTest {
         flags: Int,
         delayMs: Int,
         video: String,
-    ): ByteArray {
-        return number(seq) + flags.toByte() + words(delayMs) + hex(video)
-    }
+    ): ByteArray = number(seq) + flags.toByte() + words(delayMs) + hex(video)
 
     private fun hex(digits: String): ByteArray = digits.chunked(2).map { it.toInt(16).toByte() }.toByteArray()
 
