@@ -285,6 +285,11 @@ class ShareActivity : Activity() {
         heard(Transfers.progress.snapshot)
     }
 
+    override fun onResume() {
+        super.onResume()
+        Consents.returned()
+    }
+
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         watchedName?.let { outState.putString(KEY_TARGET, it) }
@@ -325,6 +330,7 @@ class ShareActivity : Activity() {
             }.setNegativeButton(android.R.string.cancel, null)
             .setOnDismissListener { if (!tapped) finish() }
             .show()
+            .also { Consents.guard(it, Consent.SHARE_SEND) }
     }
 
     /** Reads on a worker, sends there too (a transfer is paced), and answers on the main thread. */

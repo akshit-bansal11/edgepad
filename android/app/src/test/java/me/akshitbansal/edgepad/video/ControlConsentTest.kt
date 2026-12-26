@@ -23,6 +23,7 @@ class ControlConsentTest {
             Consent.BLUETOOTH_PAIRING to "MainActivityNavigation.kt",
             Consent.SHARING_QUESTIONS to "MainActivityNavigation.kt",
             Consent.CONTROL_SHEET to "MainActivitySettingControls.kt",
+            Consent.SHARE_SEND to "ShareActivity.kt",
             Consent.SETTING to "MainActivitySettingControls.kt",
         )
 
