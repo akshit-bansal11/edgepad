@@ -6,9 +6,10 @@ using Edgepad.Ui;
 namespace Edgepad.Streaming;
 
 /// <summary>
-/// The phone's screen or camera arriving on its media socket, shown in the desktop window, one at a time: the newest
-/// replaces the other, which is told BUSY; closing the window tells it STOPPED and keeps that phone out for a while. The
-/// window opens at the first valid CONFIG, never before. Run on the socket's own thread. Nothing of the picture is logged.
+/// The phone's screen arriving on its media socket, shown in the desktop window, one at a time: the newest replaces the
+/// other, which is told BUSY; closing the window tells it STOPPED and keeps that phone out for a while. The window opens
+/// at the first valid CONFIG, never before. What is clicked and typed there goes back on the same socket once the phone
+/// allows it. Run on the socket's own thread. Nothing of the picture or of the input is logged.
 /// </summary>
 internal sealed class PhoneViewer : ISinkPicture
 {
@@ -31,6 +32,7 @@ internal sealed class PhoneViewer : ISinkPicture
     private readonly Action close;
     private readonly CancellationToken ended;
     private readonly FormClosedEventHandler closed;
+    private readonly PhoneControl control;
 
     private volatile DesktopWindow? window;
     private Task<DesktopWindow>? asked;
@@ -54,6 +56,7 @@ internal sealed class PhoneViewer : ISinkPicture
     {
         (this.frames, this.ui, this.phone, this.close, this.ended) = (frames, ui, phone, close, ended);
         closed = OnClosed;
+        control = new PhoneControl(record => frames.SendRaw(record));
     }
 
     /// <summary>Whether a picture of this stream is coming in.</summary>
@@ -77,7 +80,7 @@ internal sealed class PhoneViewer : ISinkPicture
         Interlocked.Increment(ref Running[stream]);
         try
         {
-            MediaSink.Run(frames, viewer, MaxWidth, MaxHeight, Silence, viewer.GiveUp);
+            MediaSink.Run(frames, viewer, MaxWidth, MaxHeight, Silence, viewer.GiveUp, phoneScreen: true);
         }
         finally
         {
@@ -151,6 +154,8 @@ internal sealed class PhoneViewer : ISinkPicture
         }
     }
 
+    public void Control(bool allowed) => control.Allow(allowed);
+
     public void State(MediaCode code)
     {
         if (code == MediaCode.Live)
@@ -210,6 +215,7 @@ internal sealed class PhoneViewer : ISinkPicture
 
                     var shown = DesktopWindow.Open(activate: false);
                     shown.Attach(phone);
+                    shown.Drive(control);
                     shown.FormClosed += closed;
                     opened.SetResult(shown);
                 }
@@ -268,6 +274,7 @@ internal sealed class PhoneViewer : ISinkPicture
                     if (opening.IsCompletedSuccessfully)
                     {
                         opening.Result.FormClosed -= closed;
+                        opening.Result.Release(control);
                         opening.Result.Detach();
                     }
                 },
@@ -275,6 +282,7 @@ internal sealed class PhoneViewer : ISinkPicture
         }
 
         turn?.Dispose();
+        control.Dispose();
     }
 
     private void Forget()

@@ -111,6 +111,12 @@
   <data name="Window_Lost" xml:space="preserve">
     <value>कनेक्शन टूट गया</value>
   </data>
+  <data name="Window_AllowControl" xml:space="preserve">
+    <value>यहाँ क्लिक और टाइप करने के लिए फ़ोन पर Edgepad की सेटिंग में “लैपटॉप से कंट्रोल” चालू करें।</value>
+  </data>
+  <data name="Window_PasteTooLong" xml:space="preserve">
+    <value>पेस्ट करने के लिए बहुत ज़्यादा: अधिकतम 16 KB।</value>
+  </data>
   <data name="Window_NoDecoder" xml:space="preserve">
     <value>यह लैपटॉप फ़ोन की तस्वीर नहीं दिखा सकता</value>
   </data>

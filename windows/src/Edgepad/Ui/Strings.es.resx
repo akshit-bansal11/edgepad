@@ -111,6 +111,12 @@
   <data name="Window_Lost" xml:space="preserve">
     <value>Conexión perdida</value>
   </data>
+  <data name="Window_AllowControl" xml:space="preserve">
+    <value>Para hacer clic y escribir aquí, activa «Control desde el portátil» en los Ajustes de Edgepad en el teléfono.</value>
+  </data>
+  <data name="Window_PasteTooLong" xml:space="preserve">
+    <value>Demasiado para pegar: 16 KB como máximo.</value>
+  </data>
   <data name="Window_NoDecoder" xml:space="preserve">
     <value>Este portátil no puede mostrar la imagen del teléfono</value>
   </data>

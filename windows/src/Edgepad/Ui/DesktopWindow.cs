@@ -4,16 +4,17 @@ using System.Drawing.Imaging;
 using System.Runtime.InteropServices;
 using System.Windows.Forms.Automation;
 using Edgepad.Controls;
+using Edgepad.Protocol;
 using Edgepad.Streaming;
 
 namespace Edgepad.Ui;
 
 /// <summary>
 /// The phone's screen or camera in a window of its own, or a note saying why there is none. While a picture is live the
-/// client area holds nothing else, and the title never changes, so another app can find and capture it. It only shows:
-/// nothing typed or clicked in it goes to the phone. One at a time; closing it ends the sharing and frees it, and the
-/// tray stays. Made and closed on the UI thread; <see cref="Present"/>, <see cref="Note"/> and <see cref="Rest"/> may
-/// come from any.
+/// client area holds nothing else (but for a few seconds a note over it), and the title never changes, so another app can
+/// find and capture it. Clicks, scrolling and typing over a live picture go to the phone once it allows that. One at a
+/// time; closing it ends the sharing and frees it, and the tray stays. Made and closed on the UI thread;
+/// <see cref="Present"/>, <see cref="Note"/> and <see cref="Rest"/> may come from any.
 /// </summary>
 internal sealed class DesktopWindow : Form
 {
@@ -21,6 +22,8 @@ internal sealed class DesktopWindow : Form
     private const int StartHeight = 720;
     private const int Least = 240;
     private const int LingerMs = 10_000;
+    private const int HintMs = 6000;
+    private const int WheelSideways = 0x020E;
 
     // UI thread only.
     private static DesktopWindow? current;
@@ -31,6 +34,14 @@ internal sealed class DesktopWindow : Form
     private readonly Label note = new() { Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleCenter, UseMnemonic = false };
     private readonly Canvas canvas;
     private readonly SynchronizationContext ui;
+
+    // The note over a live picture.
+    private readonly Label hint = new() { Dock = DockStyle.Bottom, TextAlign = ContentAlignment.MiddleCenter, UseMnemonic = false, Visible = false };
+    private readonly System.Windows.Forms.Timer hintTimer = new() { Interval = HintMs };
+
+    // Set on the UI thread, cancelled from any.
+    private volatile PhoneControl? input;
+    private char highSurrogate;
 
     // 1 while a picture waits to be painted: newer ones replace it and queue nothing.
     private int pending;
@@ -72,6 +83,11 @@ internal sealed class DesktopWindow : Form
         canvas = new Canvas(this) { Dock = DockStyle.Fill, Visible = false };
         Controls.Add(note);
         Controls.Add(canvas);
+        hint.ForeColor = palette.Ink;
+        hint.BackColor = palette.Card;
+        hint.RightToLeft = Theme.Direction;
+        canvas.Controls.Add(hint);
+        hintTimer.Tick += (_, _) => HideHint();
         linger.Tick += (_, _) =>
         {
             closingItself = true;
@@ -129,6 +145,22 @@ internal sealed class DesktopWindow : Form
         if (--streams == 0 && !kept && !IsDisposed)
         {
             linger.Start();
+        }
+    }
+
+    /// <summary>What clicks, scrolling and keys over this window's picture go to. UI thread.</summary>
+    public void Drive(PhoneControl control)
+    {
+        input?.Cancel();
+        input = control;
+    }
+
+    /// <summary><paramref name="control"/>'s stream ended. UI thread.</summary>
+    public void Release(PhoneControl control)
+    {
+        if (input == control)
+        {
+            input = null;
         }
     }
 
@@ -204,13 +236,79 @@ internal sealed class DesktopWindow : Form
         note.Font = Theme.Font(Theme.Scale(14f, DeviceDpi), Weight.Regular);
     }
 
-    protected override void OnKeyDown(KeyEventArgs e)
+    // Taken here, before the form's own use of Tab and the arrows; a key taken makes no character. With Alt it is
+    // Windows's (Alt+F4) or AltGr's, which types. Escape is Back while the phone takes control, and closes otherwise.
+    protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
     {
-        base.OnKeyDown(e);
-        if (e.KeyCode == Keys.Escape)
+        var key = keyData & Keys.KeyCode;
+        if ((keyData & Keys.Alt) == 0)
         {
-            Close();
+            var ctrl = (keyData & Keys.Control) != 0;
+            if (canvas.Visible && input is { Allowed: true } control)
+            {
+                if (ctrl && key == Keys.V)
+                {
+                    Paste(control);
+                    return true;
+                }
+
+                if (PhoneKeyOf(key, ctrl) is { } phoneKey)
+                {
+                    control.Key(phoneKey, (keyData & Keys.Shift) != 0, ctrl);
+                    return true;
+                }
+            }
+
+            if (key == Keys.Escape)
+            {
+                Close();
+                return true;
+            }
         }
+
+        return base.ProcessCmdKey(ref msg, keyData);
+    }
+
+    // What the keyboard writes, composed by an input method, a dead key or the emoji panel included.
+    protected override void OnKeyPress(KeyPressEventArgs e)
+    {
+        base.OnKeyPress(e);
+        e.Handled = true;
+        var typed = e.KeyChar;
+        if (char.IsHighSurrogate(typed))
+        {
+            highSurrogate = typed;
+            return;
+        }
+
+        if (!char.IsControl(typed) && canvas.Visible)
+        {
+            _ = input?.Type(char.IsLowSurrogate(typed) ? $"{highSurrogate}{typed}" : typed.ToString());
+        }
+    }
+
+    protected override void OnMouseWheel(MouseEventArgs e)
+    {
+        base.OnMouseWheel(e);
+        ScrollPhone(0, e.Delta);
+    }
+
+    protected override void WndProc(ref Message m)
+    {
+        // WinForms has no event for a sideways wheel; positive is to the right.
+        if (m.Msg == WheelSideways)
+        {
+            ScrollPhone((short)(m.WParam.ToInt64() >> 16), 0);
+            return;
+        }
+
+        base.WndProc(ref m);
+    }
+
+    protected override void OnDeactivate(EventArgs e)
+    {
+        base.OnDeactivate(e);
+        input?.Cancel();
     }
 
     protected override void OnFormClosed(FormClosedEventArgs e)
@@ -228,6 +326,8 @@ internal sealed class DesktopWindow : Form
         }
 
         linger.Dispose();
+        hintTimer.Dispose();
+        input?.Cancel();
         if (e.CloseReason == CloseReason.UserClosing && !closingItself && phone is { } from)
         {
             PhoneViewer.ClosedByOwner(from);
@@ -252,8 +352,131 @@ internal sealed class DesktopWindow : Form
         }
     }
 
+    private static PhoneKey? PhoneKeyOf(Keys key, bool ctrl) => key switch
+    {
+        Keys.Escape => PhoneKey.Back,
+        Keys.Enter => PhoneKey.Enter,
+        Keys.Back => PhoneKey.Backspace,
+        Keys.Delete => PhoneKey.Delete,
+        Keys.Left => PhoneKey.Left,
+        Keys.Right => PhoneKey.Right,
+        Keys.Up => PhoneKey.Up,
+        Keys.Down => PhoneKey.Down,
+        Keys.Tab => PhoneKey.Tab,
+        Keys.Home => PhoneKey.LineStart,
+        Keys.End => PhoneKey.LineEnd,
+        Keys.A when ctrl => PhoneKey.SelectAll,
+        Keys.C when ctrl => PhoneKey.Copy,
+        Keys.X when ctrl => PhoneKey.Cut,
+        _ => null,
+    };
+
+    // Where the picture is drawn in an area: all of it, as large as it goes, in the middle.
+    private static Rectangle Fitted(Size area, Size picture)
+    {
+        var scale = Math.Min((float)area.Width / picture.Width, (float)area.Height / picture.Height);
+        var size = new SizeF(picture.Width * scale, picture.Height * scale);
+        return Rectangle.Round(new RectangleF((area.Width - size.Width) / 2, (area.Height - size.Height) / 2, size.Width, size.Height));
+    }
+
+    private Rectangle Target()
+    {
+        lock (gate)
+        {
+            return picture is null ? Rectangle.Empty : Fitted(canvas.ClientSize, picture.Size);
+        }
+    }
+
+    private void Pressed(MouseEventArgs e)
+    {
+        if (input is not { } control || PhoneControl.Map(e.Location, Target(), clamp: false) is not { } at)
+        {
+            return;
+        }
+
+        if (!control.Allowed)
+        {
+            ShowHint(Strings.Window_AllowControl);
+        }
+        else if (e.Button == MouseButtons.Left)
+        {
+            control.Press(at.X, at.Y);
+        }
+        else if (e.Button == MouseButtons.Right)
+        {
+            control.Key(PhoneKey.Back);
+        }
+        else if (e.Button == MouseButtons.Middle)
+        {
+            control.Key(PhoneKey.Home);
+        }
+    }
+
+    private void Moved(MouseEventArgs e)
+    {
+        if ((e.Button & MouseButtons.Left) != 0 && PhoneControl.Map(e.Location, Target(), clamp: true) is { } at)
+        {
+            input?.Move(at.X, at.Y);
+        }
+    }
+
+    private void Released(MouseEventArgs e)
+    {
+        if (e.Button == MouseButtons.Left && PhoneControl.Map(e.Location, Target(), clamp: true) is { } at)
+        {
+            input?.Release(at.X, at.Y);
+        }
+    }
+
+    private void ScrollPhone(int dx, int dy)
+    {
+        if (canvas.Visible && PhoneControl.Map(canvas.PointToClient(Cursor.Position), Target(), clamp: false) is { } at)
+        {
+            input?.Scroll(at.X, at.Y, dx, dy);
+        }
+    }
+
+    private void Paste(PhoneControl control)
+    {
+        string text;
+        try
+        {
+            text = Clipboard.GetText();
+        }
+        catch (ExternalException)
+        {
+            // Another program holds the clipboard; pressing again reads it.
+            return;
+        }
+
+        if (!control.Type(text))
+        {
+            ShowHint(Strings.Window_PasteTooLong);
+        }
+    }
+
+    private void ShowHint(string text)
+    {
+        hint.Font = note.Font;
+        hint.Text = text;
+        var room = new Size(canvas.ClientSize.Width, 0);
+        hint.Height = TextRenderer.MeasureText(text, hint.Font, room, TextFormatFlags.WordBreak).Height + Theme.Scale(24, DeviceDpi);
+        hint.Visible = true;
+        hintTimer.Stop();
+        hintTimer.Start();
+        _ = hint.AccessibilityObject.RaiseAutomationNotification(
+            AutomationNotificationKind.ActionCompleted, AutomationNotificationProcessing.ImportantMostRecent, text);
+    }
+
+    private void HideHint()
+    {
+        hintTimer.Stop();
+        hint.Visible = false;
+    }
+
     private void Replace(Func<string> text)
     {
+        input?.Cancel();
         lock (gate)
         {
             picture?.Dispose();
@@ -294,6 +517,7 @@ internal sealed class DesktopWindow : Form
         note.Text = said;
         note.Visible = true;
         canvas.Visible = false;
+        HideHint();
         Interlocked.Exchange(ref pending, 0);
         AccessibleName = said;
 
@@ -361,16 +585,14 @@ internal sealed class DesktopWindow : Form
                 return;
             }
 
-            var scale = Math.Min((float)area.Width / picture.Width, (float)area.Height / picture.Height);
-            var size = new SizeF(picture.Width * scale, picture.Height * scale);
+            var target = Fitted(area, picture.Size);
             // ClientSize and the graphics are physical pixels (PerMonitorV2). Exact when it fits, else the best filter.
-            graphics.InterpolationMode = scale == 1 ? InterpolationMode.NearestNeighbor : InterpolationMode.HighQualityBicubic;
+            graphics.InterpolationMode = target.Size == picture.Size ? InterpolationMode.NearestNeighbor : InterpolationMode.HighQualityBicubic;
             graphics.PixelOffsetMode = PixelOffsetMode.HighQuality;
 
             // Without this the filter blends the picture's edge with the black behind it.
             using var edges = new ImageAttributes();
             edges.SetWrapMode(WrapMode.TileFlipXY);
-            var target = Rectangle.Round(new RectangleF((area.Width - size.Width) / 2, (area.Height - size.Height) / 2, size.Width, size.Height));
             graphics.DrawImage(picture, target, 0, 0, picture.Width, picture.Height, GraphicsUnit.Pixel, edges);
             paintMs += clock.Elapsed.TotalMilliseconds;
             paints++;
@@ -392,5 +614,31 @@ internal sealed class DesktopWindow : Form
         }
 
         protected override void OnPaint(PaintEventArgs e) => window.Draw(e.Graphics, ClientSize);
+
+        // Windows holds the mouse to this window while a button is down, so a drag that leaves it still ends here.
+        protected override void OnMouseDown(MouseEventArgs e)
+        {
+            base.OnMouseDown(e);
+            window.Pressed(e);
+        }
+
+        protected override void OnMouseMove(MouseEventArgs e)
+        {
+            base.OnMouseMove(e);
+            window.Moved(e);
+        }
+
+        protected override void OnMouseUp(MouseEventArgs e)
+        {
+            base.OnMouseUp(e);
+            window.Released(e);
+        }
+
+        // After an up there is no press left to cancel.
+        protected override void OnMouseCaptureChanged(EventArgs e)
+        {
+            base.OnMouseCaptureChanged(e);
+            window.input?.Cancel();
+        }
     }
 }

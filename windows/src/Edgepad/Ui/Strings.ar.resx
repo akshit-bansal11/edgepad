@@ -111,6 +111,12 @@
   <data name="Window_Lost" xml:space="preserve">
     <value>انقطع الاتصال</value>
   </data>
+  <data name="Window_AllowControl" xml:space="preserve">
+    <value>للنقر والكتابة هنا، شغّل «التحكم من الحاسوب المحمول» في إعدادات Edgepad على الهاتف.</value>
+  </data>
+  <data name="Window_PasteTooLong" xml:space="preserve">
+    <value>النص المراد لصقه طويل جدًا: 16 كيلوبايت على الأكثر.</value>
+  </data>
   <data name="Window_NoDecoder" xml:space="preserve">
     <value>لا يمكن لهذا الحاسوب عرض صورة الهاتف</value>
   </data>

@@ -111,6 +111,12 @@
   <data name="Window_Lost" xml:space="preserve">
     <value>Connexion perdue</value>
   </data>
+  <data name="Window_AllowControl" xml:space="preserve">
+    <value>Pour cliquer et écrire ici, activez « Contrôle depuis l’ordinateur » dans les Paramètres d’Edgepad sur le téléphone.</value>
+  </data>
+  <data name="Window_PasteTooLong" xml:space="preserve">
+    <value>Trop de texte à coller : 16 Ko au maximum.</value>
+  </data>
   <data name="Window_NoDecoder" xml:space="preserve">
     <value>Cet ordinateur ne peut pas afficher l’image du téléphone</value>
   </data>
