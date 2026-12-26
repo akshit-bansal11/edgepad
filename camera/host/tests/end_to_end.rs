@@ -517,3 +517,85 @@ fn virtual_camera_shows_decoded_h264_and_says_when_it_is_watched() {
     }
     webcam.stop().unwrap();
 }
+
+/// One frame of the program's pipe: kind, length little endian, payload.
+fn framed(kind: u8, payload: &[u8]) -> Vec<u8> {
+    let mut out = vec![kind];
+    out.extend_from_slice(&u32::try_from(payload.len()).unwrap().to_le_bytes());
+    out.extend_from_slice(payload);
+    out
+}
+
+/// The next thing the program says, failing the test when it says nothing more.
+fn told(from: &mut impl std::io::Read) -> Option<String> {
+    let mut header = [0u8; 5];
+    from.read_exact(&mut header).ok()?;
+    let [_, a, b, c, d] = header;
+    let mut payload = vec![0; u32::from_le_bytes([a, b, c, d]) as usize];
+    from.read_exact(&mut payload).ok()?;
+    String::from_utf8(payload).ok()
+}
+
+#[test]
+#[ignore = "needs the source installed (edgepad-camera-setup install) and Windows 11"]
+fn host_program_shows_piped_h264() {
+    use std::io::Write;
+    use std::process::{Command, Stdio};
+
+    startup();
+    let units = encoder::encode(encoder::BASELINE, 1280, 720, 30).unwrap();
+    let mut program = Command::new(env!("CARGO_BIN_EXE_edgepad-camera-host"))
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .spawn()
+        .unwrap();
+    let mut input = program.stdin.take().unwrap();
+    let mut output = program.stdout.take().unwrap();
+    assert_eq!(told(&mut output).as_deref(), Some(r#"{"type":"ready"}"#));
+    // Read on, so that the program never waits on a full pipe.
+    let said = thread::spawn(move || std::iter::from_fn(|| told(&mut output)).collect::<Vec<_>>());
+
+    let device = devices().into_iter().next().expect("the camera is listed");
+    // SAFETY: a live activation object.
+    let source: IMFMediaSource = unsafe { device.ActivateObject().unwrap() };
+    let mut reader = Camera::open(&source, NV12);
+    let stop = AtomicBool::new(false);
+    thread::scope(|scope| {
+        scope.spawn(|| {
+            // The stream over and over, from its key frame each time.
+            for unit in units.iter().cycle() {
+                if stop.load(Ordering::Relaxed) {
+                    break;
+                }
+                // Stream 3, flags, time in microseconds, one H.264 unit.
+                let mut payload = vec![3, u8::from(unit.key)];
+                payload.extend_from_slice(&unit.time_us.to_le_bytes());
+                payload.extend_from_slice(&unit.data);
+                if input.write_all(&framed(2, &payload)).is_err() {
+                    break;
+                }
+                thread::sleep(Duration::from_millis(33));
+            }
+        });
+        let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            reader.wait_for("piped", |mean| mean > 100);
+        }));
+        stop.store(true, Ordering::Relaxed);
+        if let Err(panic) = result {
+            std::panic::resume_unwind(panic);
+        }
+    });
+
+    drop(reader);
+    // SAFETY: a live source.
+    let _ = unsafe { source.Shutdown() };
+    // The end of its input is how it is told to leave.
+    drop(input);
+    assert!(program.wait().unwrap().success());
+    let said = said.join().unwrap();
+    assert!(
+        said.iter().any(|line| line == r#"{"type":"inUse","on":true}"#),
+        "never told that the camera is watched: {said:?}"
+    );
+    assert!(devices().is_empty(), "the camera is still listed");
+}
