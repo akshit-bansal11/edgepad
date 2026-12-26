@@ -628,8 +628,14 @@ Güvenilen telefonlar unutuldu ama PIN sıfırlanamadı: bir ayar dosyası kald�
   <data name="Power_Cancel" xml:space="preserve">
     <value>İptal</value>
   </data>
-  <data name="Menu_SendFile" xml:space="preserve">
-    <value>Telefona &amp;dosya gönder…</value>
+  <data name="Menu_Send" xml:space="preserve">
+    <value>Gönder (&amp;D)</value>
+  </data>
+  <data name="Menu_SendFiles" xml:space="preserve">
+    <value>&amp;Dosyalar…</value>
+  </data>
+  <data name="Menu_SendFolder" xml:space="preserve">
+    <value>&amp;Klasör…</value>
   </data>
   <data name="Balloon_FileReceived" xml:space="preserve">
     <value>{0} telefondan geldi.</value>
@@ -755,7 +761,7 @@ Güvenilen telefonlar unutuldu ama PIN sıfırlanamadı: bir ayar dosyası kald�
     <value>Önce Edgepad'i başlatın, sonra dosyaları yeniden gönderin.</value>
   </data>
   <data name="SendTo_Elevated" xml:space="preserve">
-    <value>Edgepad yönetici olarak çalışıyor; dosyaları tepsi menüsünden (Telefona dosya gönder) gönderin veya normal şekilde yeniden başlatın.</value>
+    <value>Edgepad yönetici olarak çalışıyor; dosyaları tepsi menüsünden (Gönder) gönderin veya normal şekilde yeniden başlatın.</value>
   </data>
   <data name="Pair_NoAddress" xml:space="preserve">
     <value>Bu dizüstü bilgisayarın ağ adresi yok. Wi-Fi'ye bağlayıp yeniden deneyin.</value>

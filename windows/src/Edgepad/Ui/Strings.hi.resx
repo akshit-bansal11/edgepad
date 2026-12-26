@@ -638,8 +638,14 @@
   <data name="Power_Cancel" xml:space="preserve">
     <value>रद्द करें</value>
   </data>
-  <data name="Menu_SendFile" xml:space="preserve">
-    <value>फ़ोन पर फ़ाइल भेजें… (&amp;S)</value>
+  <data name="Menu_Send" xml:space="preserve">
+    <value>भेजें (&amp;S)</value>
+  </data>
+  <data name="Menu_SendFiles" xml:space="preserve">
+    <value>फ़ाइलें… (&amp;F)</value>
+  </data>
+  <data name="Menu_SendFolder" xml:space="preserve">
+    <value>फ़ोल्डर… (&amp;O)</value>
   </data>
   <data name="Balloon_FileReceived" xml:space="preserve">
     <value>{0} फ़ोन से आ गई।</value>
@@ -765,7 +771,7 @@
     <value>पहले Edgepad शुरू करें, फिर फ़ाइलें दोबारा भेजें।</value>
   </data>
   <data name="SendTo_Elevated" xml:space="preserve">
-    <value>Edgepad व्यवस्थापक के रूप में चल रहा है, इसलिए उसके ट्रे मेनू से फ़ाइलें भेजें (फ़ोन पर फ़ाइल भेजें) या उसे सामान्य रूप से फिर शुरू करें।</value>
+    <value>Edgepad व्यवस्थापक के रूप में चल रहा है, इसलिए उसके ट्रे मेनू से फ़ाइलें भेजें (भेजें) या उसे सामान्य रूप से फिर शुरू करें।</value>
   </data>
   <data name="Pair_NoAddress" xml:space="preserve">
     <value>इस लैपटॉप का कोई नेटवर्क पता नहीं है। इसे Wi-Fi से जोड़ें और फिर कोशिश करें।</value>

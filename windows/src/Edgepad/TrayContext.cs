@@ -121,7 +121,11 @@ internal sealed partial class TrayContext : ApplicationContext
     // Registered only while Share clipboard is on, so the key is not swallowed while the panel cannot open. UI thread only.
     private ClipboardHotkey? hotkey;
 
-    private readonly MenuRow sendFileRow = new(Strings.Menu_SendFile, Icons.Download);
+    // Files or a folder, one level down: Windows has no one picker for both.
+    private readonly MenuRow sendRow = new(Strings.Menu_Send, Icons.Download);
+    private readonly TrayMenu sendTrayMenu = new(withHeader: false);
+    private readonly MenuRow sendFilesRow = new(Strings.Menu_SendFiles, Icons.FileText);
+    private readonly MenuRow sendFolderRow = new(Strings.Menu_SendFolder, Icons.FolderOpen);
 
     private readonly MenuRow showScreenRow = new(Strings.Tray_ShowScreen, Icons.Eye);
     private readonly MenuRow driverRow = new(Strings.Menu_Driver, Icons.Plug) { Available = false };
@@ -321,7 +325,10 @@ internal sealed partial class TrayContext : ApplicationContext
             dropCircleRow.Dispose();
             sendMenuRow.Dispose();
             dragWatch.Dispose();
-            sendFileRow.Dispose();
+            sendRow.Dispose();
+            sendTrayMenu.Dispose();
+            sendFilesRow.Dispose();
+            sendFolderRow.Dispose();
             showScreenRow.Dispose();
             driverRow.Dispose();
             camerasGroup.Dispose();

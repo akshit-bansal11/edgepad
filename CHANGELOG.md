@@ -16,7 +16,7 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ### Added
 
-- **The Windows tray menu is grouped by what you are doing**: what needs attention, then things to do (Show phone screen, Send a file, Clipboard history, Macros), then what is shared with the phone, phones, and setup. A row that cannot be used is dimmed and says why.
+- **The Windows tray menu is grouped by what you are doing**: what needs attention, then things to do (Show phone screen, Send, Clipboard history, Macros), then what is shared with the phone, phones, and setup. A row that cannot be used is dimmed and says why.
 - **The phone as a webcam** (Windows 11), on by default: choose Edgepad Camera in Zoom, Meet, Teams or the Camera app. Windows asks for permission once. The tray menu's Cameras switches it off, and a row on top stops it while it is in use.
 - **The laptop's camera on the phone**: Displays offers Screen and Camera when the laptop allows it. Allow it under Cameras in the tray menu; it is off until you do.
 - A phone on a stand lasts a meeting: a live camera keeps its link off screen and finds its way back after a short drop. The Webcam page is gone; the laptop starts the camera.
@@ -34,7 +34,7 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 - **The phone's controls show what they do.** A switch slides and its knob widens while held, a slider's handle grows, and buttons, rows and tiles give way a little when pressed. With animations off, everything changes at once.
 - **A theme you choose on the phone opens as a circle** from the button you pressed. Changing the theme from Settings while annotating keeps your drawing.
-- **Send replaces Send a file and Send a folder** on the phone: it asks for Files or Folder. A saved Controls layout keeps the tile where the first of the two stood.
+- **Send replaces Send a file and Send a folder** on the phone and in the Windows tray menu: it asks for Files or Folder. A saved Controls layout keeps the tile where the first of the two stood.
 - **The AI screen on the phone is now called Developer.**
 - **One Settings on Android, with a search.** Every settings button opens it, and Back returns to the screen you were on. The settings of each screen sit in it, grouped, in place of a page behind each button. Search finds a setting by its name, page or group, and it can be changed in the result.
 

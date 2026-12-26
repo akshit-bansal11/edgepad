@@ -638,8 +638,14 @@ Os celulares confiáveis foram esquecidos, mas não foi possível redefinir o PI
   <data name="Power_Cancel" xml:space="preserve">
     <value>Cancelar</value>
   </data>
-  <data name="Menu_SendFile" xml:space="preserve">
-    <value>E&amp;nviar um arquivo para o celular…</value>
+  <data name="Menu_Send" xml:space="preserve">
+    <value>E&amp;nviar</value>
+  </data>
+  <data name="Menu_SendFiles" xml:space="preserve">
+    <value>&amp;Arquivos…</value>
+  </data>
+  <data name="Menu_SendFolder" xml:space="preserve">
+    <value>&amp;Pasta…</value>
   </data>
   <data name="Balloon_FileReceived" xml:space="preserve">
     <value>{0} chegou do celular.</value>
@@ -765,7 +771,7 @@ Os celulares confiáveis foram esquecidos, mas não foi possível redefinir o PI
     <value>Abra o Edgepad primeiro e envie os arquivos de novo.</value>
   </data>
   <data name="SendTo_Elevated" xml:space="preserve">
-    <value>O Edgepad está sendo executado como administrador. Envie arquivos pelo menu na bandeja (Enviar um arquivo para o celular) ou reinicie-o normalmente.</value>
+    <value>O Edgepad está sendo executado como administrador. Envie arquivos pelo menu na bandeja (Enviar) ou reinicie-o normalmente.</value>
   </data>
   <data name="Pair_NoAddress" xml:space="preserve">
     <value>Este notebook não tem endereço de rede. Conecte-o ao Wi-Fi e tente novamente.</value>

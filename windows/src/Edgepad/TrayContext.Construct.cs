@@ -36,7 +36,7 @@ internal sealed partial class TrayContext
         wakeSetting = WakeSetting.In(pin.Folder);
         relaySetting = RelaySetting.In(pin.Folder, new DpapiKeyProtector());
         guestSetting = GuestSetting.In(pin.Folder);
-        dragWatch = new DragWatch(SendDropped);
+        dragWatch = new DragWatch(SendPicked);
         updateSetting = UpdateSetting.ForCurrentUser(pin.Folder);
         updateChoice = new UpdateChoice(Path.Combine(pin.Folder, "update-choice.txt"));
 
@@ -55,7 +55,8 @@ internal sealed partial class TrayContext
         startWithWindows.Click += (_, _) => SaveStartWithWindows(startWithWindows.Checked);
         dropCircleRow.Click += (_, _) => SaveDropCircle(dropCircleRow.Checked);
         sendMenuRow.Click += (_, _) => SaveSendMenu(sendMenuRow.Checked);
-        sendFileRow.Click += (_, _) => PickAndSendFile();
+        sendFilesRow.Click += (_, _) => PickAndSendFiles();
+        sendFolderRow.Click += (_, _) => PickAndSendFolder();
         transfersRow.Click += (_, _) => RevealTransfers();
         macrosRow.Click += (_, _) => MacroEditor.Show(macros);
         securityRow.Click += (_, _) => ShowSecurity();
@@ -141,6 +142,11 @@ internal sealed partial class TrayContext
         updateMenu.Items.Add(skipRow);
         updateMenu.Opening += (_, _) => updateMenu.Restyle();
 
+        sendTrayMenu.Items.Add(sendFilesRow);
+        sendTrayMenu.Items.Add(sendFolderRow);
+        sendRow.DropDown = sendTrayMenu;
+        sendTrayMenu.Opening += (_, _) => sendTrayMenu.Restyle();
+
         camerasMenu.Items.Add(phoneCameraRow);
         camerasMenu.Items.Add(laptopCameraRow);
         camerasMenu.Items.Add(cameraSetupRow);
@@ -156,7 +162,7 @@ internal sealed partial class TrayContext
             [TrayRow.RestartAdmin] = restartAdminRow,
             [TrayRow.Driver] = driverRow,
             [TrayRow.ShowScreen] = showScreenRow,
-            [TrayRow.SendFile] = sendFileRow,
+            [TrayRow.SendFile] = sendRow,
             [TrayRow.Transfers] = transfersRow,
             [TrayRow.ClipboardHistory] = clipHistoryRow,
             [TrayRow.Macros] = macrosRow,

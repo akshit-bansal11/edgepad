@@ -644,8 +644,14 @@ The trusted phones were forgotten, but the PIN could not be reset: a settings fi
   <data name="Power_Cancel" xml:space="preserve">
     <value>Cancel</value>
   </data>
-  <data name="Menu_SendFile" xml:space="preserve">
-    <value>&amp;Send a file to the phone…</value>
+  <data name="Menu_Send" xml:space="preserve">
+    <value>&amp;Send</value>
+  </data>
+  <data name="Menu_SendFiles" xml:space="preserve">
+    <value>&amp;Files…</value>
+  </data>
+  <data name="Menu_SendFolder" xml:space="preserve">
+    <value>F&amp;older…</value>
   </data>
   <data name="Balloon_FileReceived" xml:space="preserve">
     <value>{0} arrived from the phone.</value>
@@ -771,7 +777,7 @@ The trusted phones were forgotten, but the PIN could not be reset: a settings fi
     <value>Start Edgepad first, then send the files again.</value>
   </data>
   <data name="SendTo_Elevated" xml:space="preserve">
-    <value>Edgepad is running as administrator, so send files from its tray menu (Send a file) or restart it normally.</value>
+    <value>Edgepad is running as administrator, so send files from its tray menu (Send) or restart it normally.</value>
   </data>
   <data name="Pair_NoAddress" xml:space="preserve">
     <value>This laptop has no network address. Connect it to Wi-Fi and try again.</value>

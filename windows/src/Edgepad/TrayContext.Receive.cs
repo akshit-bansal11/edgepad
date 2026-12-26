@@ -14,7 +14,7 @@ internal sealed partial class TrayContext
     // The names the folders of the batch running were sent under. UI thread.
     private readonly HashSet<string> folderNames = new(StringComparer.OrdinalIgnoreCase);
 
-    private void PickAndSendFile()
+    private void PickAndSendFiles()
     {
         if (NoPhone())
         {
@@ -24,13 +24,26 @@ internal sealed partial class TrayContext
         using var dialog = new OpenFileDialog { CheckFileExists = true, Multiselect = true };
         if (dialog.ShowDialog() == DialogResult.OK)
         {
-            var (valid, skipped, over) = SendPipe.ValidateAll(dialog.FileNames);
-            SendFiles(valid, skipped, over);
+            SendPicked(dialog.FileNames);
         }
     }
 
-    /// <summary>Files and folders dropped on the drop circle: the same checks and queue as Send a file.</summary>
-    private void SendDropped(IReadOnlyList<string> paths)
+    private void PickAndSendFolder()
+    {
+        if (NoPhone())
+        {
+            return;
+        }
+
+        using var dialog = new FolderBrowserDialog { ShowNewFolderButton = false };
+        if (dialog.ShowDialog() == DialogResult.OK)
+        {
+            SendPicked([dialog.SelectedPath]);
+        }
+    }
+
+    /// <summary>Picked in the menu or dropped on the drop circle: the same checks and queue as Explorer's Send to phone.</summary>
+    private void SendPicked(IReadOnlyList<string> paths)
     {
         var (valid, skipped, over) = SendPipe.ValidateAll(paths);
         SendFiles(valid, skipped, over);

@@ -192,7 +192,7 @@ public sealed class DesignGallery
         settingsMenu.Items.Add(new MenuRow(Strings.Menu_Documentation, Icons.BookOpen) { Hint = "getedgepad.com" });
 
         main.Items.Add(new MenuRow(Strings.Tray_ShowScreen, Icons.Eye));
-        main.Items.Add(new MenuRow(Strings.Menu_SendFile, Icons.Download));
+        main.Items.Add(new MenuRow(Strings.Menu_Send, Icons.Download));
         main.Items.Add(new MenuRow(Strings.Menu_Transfers, Icons.FileText));
         main.Items.Add(new MenuRow(Strings.Menu_ClipboardHistory, Icons.Clipboard) { Hint = "Ctrl+Alt+V" });
         main.Items.Add(new MenuRow(Strings.Menu_Macros, Icons.Macro) { Hint = Strings.Menu_MacrosCount.Fill(3, 20) });

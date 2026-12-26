@@ -638,8 +638,14 @@
   <data name="Power_Cancel" xml:space="preserve">
     <value>إلغاء</value>
   </data>
-  <data name="Menu_SendFile" xml:space="preserve">
-    <value>إرسال ملف إلى الهاتف… (&amp;S)</value>
+  <data name="Menu_Send" xml:space="preserve">
+    <value>إرسال (&amp;S)</value>
+  </data>
+  <data name="Menu_SendFiles" xml:space="preserve">
+    <value>ملفات… (&amp;F)</value>
+  </data>
+  <data name="Menu_SendFolder" xml:space="preserve">
+    <value>مجلد… (&amp;O)</value>
   </data>
   <data name="Balloon_FileReceived" xml:space="preserve">
     <value>وصل {0} من الهاتف.</value>
@@ -765,7 +771,7 @@
     <value>شغّل Edgepad أولًا، ثم أرسل الملفات مرة أخرى.</value>
   </data>
   <data name="SendTo_Elevated" xml:space="preserve">
-    <value>يعمل Edgepad بصلاحيات المسؤول، لذا أرسل الملفات من قائمته في منطقة الإشعارات (إرسال ملف إلى الهاتف) أو أعد تشغيله بشكل عادي.</value>
+    <value>يعمل Edgepad بصلاحيات المسؤول، لذا أرسل الملفات من قائمته في منطقة الإشعارات (إرسال) أو أعد تشغيله بشكل عادي.</value>
   </data>
   <data name="Pair_NoAddress" xml:space="preserve">
     <value>ليس لهذا الحاسوب عنوان شبكة. اتصل بشبكة Wi-Fi وحاول مرة أخرى.</value>

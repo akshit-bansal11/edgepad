@@ -638,8 +638,14 @@ Wi-FiとUSBのペアリングの登録を解除できませんでした。ファ
   <data name="Power_Cancel" xml:space="preserve">
     <value>キャンセル</value>
   </data>
-  <data name="Menu_SendFile" xml:space="preserve">
-    <value>スマートフォンにファイルを送信(&amp;S)…</value>
+  <data name="Menu_Send" xml:space="preserve">
+    <value>送信(&amp;S)</value>
+  </data>
+  <data name="Menu_SendFiles" xml:space="preserve">
+    <value>ファイル(&amp;F)…</value>
+  </data>
+  <data name="Menu_SendFolder" xml:space="preserve">
+    <value>フォルダー(&amp;O)…</value>
   </data>
   <data name="Balloon_FileReceived" xml:space="preserve">
     <value>{0} をスマートフォンから受信しました。</value>
@@ -765,7 +771,7 @@ Wi-FiとUSBのペアリングの登録を解除できませんでした。ファ
     <value>先に Edgepad を起動してから、もう一度ファイルを送ってください。</value>
   </data>
   <data name="SendTo_Elevated" xml:space="preserve">
-    <value>Edgepad は管理者として実行されています。通知領域のメニュー（スマートフォンにファイルを送信）から送るか、通常の権限で再起動してください。</value>
+    <value>Edgepad は管理者として実行されています。通知領域のメニュー（送信）から送るか、通常の権限で再起動してください。</value>
   </data>
   <data name="Pair_NoAddress" xml:space="preserve">
     <value>このノートPCにはネットワークアドレスがありません。Wi-Fi に接続して、もう一度お試しください。</value>

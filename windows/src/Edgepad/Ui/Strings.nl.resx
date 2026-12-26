@@ -619,8 +619,14 @@
   <data name="Power_Cancel" xml:space="preserve">
     <value>Annuleren</value>
   </data>
-  <data name="Menu_SendFile" xml:space="preserve">
-    <value>Een bestand naar de telefoon &amp;sturen…</value>
+  <data name="Menu_Send" xml:space="preserve">
+    <value>&amp;Sturen</value>
+  </data>
+  <data name="Menu_SendFiles" xml:space="preserve">
+    <value>&amp;Bestanden…</value>
+  </data>
+  <data name="Menu_SendFolder" xml:space="preserve">
+    <value>&amp;Map…</value>
   </data>
   <data name="Balloon_FileReceived" xml:space="preserve">
     <value>{0} is van de telefoon aangekomen.</value>
@@ -746,7 +752,7 @@
     <value>Start eerst Edgepad en stuur de bestanden daarna opnieuw.</value>
   </data>
   <data name="SendTo_Elevated" xml:space="preserve">
-    <value>Edgepad draait als administrator. Stuur bestanden via het menu in het systeemvak (Een bestand naar de telefoon sturen) of start het normaal opnieuw.</value>
+    <value>Edgepad draait als administrator. Stuur bestanden via het menu in het systeemvak (Sturen) of start het normaal opnieuw.</value>
   </data>
   <data name="Pair_NoAddress" xml:space="preserve">
     <value>Deze laptop heeft geen netwerkadres. Verbind hem met wifi en probeer het opnieuw.</value>

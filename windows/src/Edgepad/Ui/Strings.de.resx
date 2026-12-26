@@ -638,8 +638,14 @@ Die vertrauten Handys wurden vergessen, aber die PIN konnte nicht zurückgesetzt
   <data name="Power_Cancel" xml:space="preserve">
     <value>Abbrechen</value>
   </data>
-  <data name="Menu_SendFile" xml:space="preserve">
-    <value>&amp;Datei an das Handy senden…</value>
+  <data name="Menu_Send" xml:space="preserve">
+    <value>Senden (&amp;D)</value>
+  </data>
+  <data name="Menu_SendFiles" xml:space="preserve">
+    <value>&amp;Dateien…</value>
+  </data>
+  <data name="Menu_SendFolder" xml:space="preserve">
+    <value>&amp;Ordner…</value>
   </data>
   <data name="Balloon_FileReceived" xml:space="preserve">
     <value>{0} ist vom Handy angekommen.</value>
@@ -765,7 +771,7 @@ Die vertrauten Handys wurden vergessen, aber die PIN konnte nicht zurückgesetzt
     <value>Starte zuerst Edgepad und sende die Dateien dann erneut.</value>
   </data>
   <data name="SendTo_Elevated" xml:space="preserve">
-    <value>Edgepad läuft als Administrator. Sende Dateien über sein Menü im Infobereich (Datei an das Handy senden) oder starte es normal neu.</value>
+    <value>Edgepad läuft als Administrator. Sende Dateien über sein Menü im Infobereich (Senden) oder starte es normal neu.</value>
   </data>
   <data name="Pair_NoAddress" xml:space="preserve">
     <value>Dieser Laptop hat keine Netzwerkadresse. Verbinde ihn mit dem WLAN und versuche es erneut.</value>
