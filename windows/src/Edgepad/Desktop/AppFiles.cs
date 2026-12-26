@@ -100,14 +100,38 @@ internal static partial class AppFiles
             : throw new InvalidDataException("The real path of a camera file is unknown");
     }
 
+    /// <summary>
+    /// The path Windows itself gives a folder: every junction, subst drive and mapped drive in it followed, a network
+    /// share as <c>\\server\share</c>.
+    /// </summary>
+    public static string RealFolder(string folder)
+    {
+        // No access asked, shared with everyone; FILE_FLAG_BACKUP_SEMANTICS is what lets a folder be opened.
+        using var handle = CreateFile(folder, 0, 7, 0, 3, 0x02000000, 0);
+        var buffer = new char[1024];
+        var length = handle.IsInvalid ? 0 : (int)GetFinalPathNameByHandle(handle, buffer, (uint)buffer.Length, 0);
+        return length > 0 && length < buffer.Length
+            ? Unprefixed(new string(buffer, 0, length))
+            : throw new IOException($"The real path of {folder} is unknown");
+    }
+
+    /// <summary>A final path without its <c>\\?\</c>; <c>\\?\UNC\server\share</c> becomes <c>\\server\share</c>.</summary>
+    internal static string Unprefixed(string final) =>
+        final.StartsWith(@"\\?\UNC\", StringComparison.OrdinalIgnoreCase) ? @"\\" + final[8..]
+        : final.StartsWith(@"\\?\", StringComparison.Ordinal) ? final[4..]
+        : final;
+
     /// <summary>Takes <paramref name="final"/> without its <c>\\?\</c> when it names <paramref name="expected"/>, in any case.</summary>
     internal static string Same(string final, string expected)
     {
-        var path = final.StartsWith(@"\\?\", StringComparison.Ordinal) ? final[4..] : final;
+        var path = Unprefixed(final);
         return string.Equals(path, Path.GetFullPath(expected), StringComparison.OrdinalIgnoreCase)
             ? path
             : throw new InvalidDataException("A camera file is not where it was put");
     }
+
+    [LibraryImport("kernel32.dll", EntryPoint = "CreateFileW", StringMarshalling = StringMarshalling.Utf16, SetLastError = true)]
+    private static partial SafeFileHandle CreateFile(string name, uint access, uint share, nint security, uint disposition, uint flags, nint template);
 
     [LibraryImport("kernel32.dll", EntryPoint = "GetFinalPathNameByHandleW", StringMarshalling = StringMarshalling.Utf16, SetLastError = true)]
     private static partial uint GetFinalPathNameByHandle(SafeFileHandle file, [Out] char[] path, uint length, uint flags);

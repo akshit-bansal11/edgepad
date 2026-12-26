@@ -95,6 +95,16 @@ internal static class WindowsUpdater
             }
 
             Directory.CreateDirectory(directory);
+            // A junction, a subst drive or a mapped drive on the way here is followed now, once: every check below holds
+            // the file to this real path, so one that moves afterwards is refused.
+            var real = AppFiles.RealFolder(directory);
+            if (string.Equals(Path.GetDirectoryName(runningPath), directory, StringComparison.OrdinalIgnoreCase))
+            {
+                // The new copy may delete the old one only when both are named in the same folder.
+                runningPath = Path.Combine(real, Path.GetFileName(runningPath));
+            }
+
+            directory = real;
             if (IsLink(directory))
             {
                 Log.Write($"Edgepad {version}: the download folder is a link; nothing was installed");

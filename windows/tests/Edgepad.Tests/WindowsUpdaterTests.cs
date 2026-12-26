@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Net;
 using System.Security.Cryptography;
 using System.Text;
+using Edgepad.DesktopApp;
 using Edgepad.Updates;
 using Xunit;
 
@@ -98,12 +99,7 @@ public sealed class WindowsUpdaterTests : IDisposable
         var real = Directory.CreateDirectory(Path.Combine(directory, "real")).FullName;
         var link = Path.Combine(directory, "link");
         File.WriteAllBytes(Path.Combine(real, "setup.exe"), Setup);
-        var cmd = Path.Combine(Environment.SystemDirectory, "cmd.exe");
-        using (var mklink = Process.Start(new ProcessStartInfo(cmd, $"/d /c mklink /J \"{link}\" \"{real}\"") { CreateNoWindow = true })!)
-        {
-            mklink.WaitForExit();
-            Assert.Equal(0, mklink.ExitCode);
-        }
+        Junction(link, real);
 
         try
         {
@@ -118,20 +114,98 @@ public sealed class WindowsUpdaterTests : IDisposable
         }
     }
 
+    [Fact]
+    public async Task ADownloadFolderBehindAJunctionIsFollowedOnce()
+    {
+        var real = Directory.CreateDirectory(Path.Combine(directory, "real")).FullName;
+        var link = Path.Combine(directory, "link");
+        Junction(link, real);
+        try
+        {
+            Assert.Equal(UpdateOutcome.Started, await Install(Setup, key, 0, installed: false, folder: link));
+            var start = Assert.Single(run);
+            Assert.Equal(Path.Combine(real, "Edgepad-6.0.1.exe"), start.FileName, ignoreCase: true);
+            Assert.Equal(Path.Combine(real, "Edgepad.exe"), start.ArgumentList[1], ignoreCase: true);
+        }
+        finally
+        {
+            Directory.Delete(link);
+        }
+    }
+
+    [Fact]
+    public async Task AFolderSwappedForAJunctionAfterItWasResolvedIsRefused()
+    {
+        var folder = Directory.CreateDirectory(Path.Combine(directory, "updates")).FullName;
+        var elsewhere = Directory.CreateDirectory(Path.Combine(directory, "elsewhere")).FullName;
+        try
+        {
+            var outcome = await Install(
+                Setup,
+                key,
+                0,
+                folder: folder,
+                onAsset: () =>
+                {
+                    Directory.Delete(folder);
+                    Junction(folder, elsewhere);
+                });
+
+            Assert.Equal(UpdateOutcome.Unverified, outcome);
+            Assert.Empty(run);
+        }
+        finally
+        {
+            Directory.Delete(folder);
+        }
+    }
+
+    [Fact]
+    public void ALinkAtTheFileItselfIsRefused()
+    {
+        var real = Path.Combine(directory, "real.exe");
+        var link = Path.Combine(directory, "setup.exe");
+        File.WriteAllBytes(real, Setup);
+        File.CreateSymbolicLink(link, real);
+        using var held = new FileStream(link, FileMode.Open, FileAccess.Read, FileShare.Read);
+        Assert.Null(WindowsUpdater.CheckedPath(held, link, SHA256.HashData(Setup)));
+    }
+
+    [Theory]
+    [InlineData(@"\\?\C:\Users\a\x", @"C:\Users\a\x")]
+    [InlineData(@"\\?\UNC\server\share\x", @"\\server\share\x")]
+    [InlineData(@"C:\x", @"C:\x")]
+    public void AFinalPathLosesItsPrefix(string final, string expected) => Assert.Equal(expected, AppFiles.Unprefixed(final));
+
+    private static void Junction(string link, string real)
+    {
+        var cmd = Path.Combine(Environment.SystemDirectory, "cmd.exe");
+        using var mklink = Process.Start(new ProcessStartInfo(cmd, $"/d /c mklink /J \"{link}\" \"{real}\"") { CreateNoWindow = true })!;
+        mklink.WaitForExit();
+        Assert.Equal(0, mklink.ExitCode);
+    }
+
     // The list names the digest of Setup and is signed by signer; the download answers with served.
     private async Task<UpdateOutcome> Install(
-        byte[] served, ECDsa signer, int exitCode, bool elevated = false, bool installed = true)
+        byte[] served,
+        ECDsa signer,
+        int exitCode,
+        bool elevated = false,
+        bool installed = true,
+        string? folder = null,
+        Action? onAsset = null)
     {
         var name = installed ? UpdateCheck.SetupName(Next) : UpdateCheck.ExeName(Next);
         var sums = Encoding.UTF8.GetBytes($"{Convert.ToHexStringLower(SHA256.HashData(Setup))}  {name}\n");
         var signature = signer.SignData(sums, HashAlgorithmName.SHA256, DSASignatureFormat.Rfc3279DerSequence);
-        using var release = new Release(sums, signature, served, () => requests++);
+        folder ??= directory;
+        using var release = new Release(sums, signature, served, () => requests++, onAsset);
         return await WindowsUpdater.InstallAsync(
             Next,
-            Path.Combine(directory, "Edgepad.exe"),
+            Path.Combine(folder, "Edgepad.exe"),
             installed,
             elevated,
-            directory,
+            folder,
             key.ExportSubjectPublicKeyInfo(),
             release,
             (start, _) =>
@@ -143,7 +217,7 @@ public sealed class WindowsUpdaterTests : IDisposable
             TestContext.Current.CancellationToken);
     }
 
-    private sealed class Release(byte[] sums, byte[] signature, byte[] asset, Action asked) : HttpMessageHandler
+    private sealed class Release(byte[] sums, byte[] signature, byte[] asset, Action asked, Action? onAsset) : HttpMessageHandler
     {
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
@@ -152,6 +226,11 @@ public sealed class WindowsUpdaterTests : IDisposable
             var body = path.EndsWith(".sig", StringComparison.Ordinal) ? signature
                 : path.EndsWith("SHA256SUMS.txt", StringComparison.Ordinal) ? sums
                 : asset;
+            if (body == asset)
+            {
+                onAsset?.Invoke();
+            }
+
             return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent(body) });
         }
     }
