@@ -182,7 +182,11 @@ internal sealed partial class TrayContext
             }
             else if (outcome == UpdateOutcome.Elevated)
             {
-                Balloon(Strings.Balloon_UpdateElevated.Fill(version.ToString()), ToolTipIcon.Warning);
+                // With account control off there is no "start it normally": the release page is the way left.
+                Balloon(
+                    Strings.Balloon_UpdateElevated.Fill(version.ToString()),
+                    ToolTipIcon.Warning,
+                    () => Open(UpdateCheck.LatestUrl, Strings.What_ReleasePage));
             }
             else if (outcome == UpdateOutcome.Failed)
             {
