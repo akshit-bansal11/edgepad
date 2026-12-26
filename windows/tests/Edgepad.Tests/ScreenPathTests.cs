@@ -1,4 +1,3 @@
-using System.Runtime.InteropServices;
 using Edgepad.Streaming;
 using Xunit;
 
@@ -31,7 +30,7 @@ public sealed class ScreenPathTests
     public void ACardThatDoesNotStartLeavesTheProcessor()
     {
         using var missing = FallbackPath.Start(() => null, () => new Fake(30));
-        using var failing = FallbackPath.Start(() => throw new COMException("no device"), () => new Fake(30));
+        using var failing = FallbackPath.Start(() => throw new InvalidOperationException("no device"), () => new Fake(30));
 
         Assert.False(missing!.OnCard);
         Assert.False(failing!.OnCard);
@@ -88,7 +87,7 @@ public sealed class ScreenPathTests
 
         public bool Open(int width, int height, int fps, int bitrate) => !NoEncoder;
 
-        public byte[]? Encode(long time100ns, bool keyframe) => Broken ? throw new COMException("device removed") : [1];
+        public byte[]? Encode(long time100ns, bool keyframe) => Broken ? throw new InvalidOperationException("device removed") : [1];
 
         public byte[]? Collect() => null;
 
