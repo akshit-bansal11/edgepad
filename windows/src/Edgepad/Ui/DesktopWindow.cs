@@ -461,6 +461,7 @@ internal sealed partial class DesktopWindow : Form
         {
             return shown.IsEmpty ? Rectangle.Empty : Fitted(canvas.ClientSize, shown);
         }
+    }
 
     private void LookAtScreen(bool again)
     {
