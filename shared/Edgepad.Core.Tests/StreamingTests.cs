@@ -281,7 +281,7 @@ public sealed class StreamingTests
     [InlineData(721, 1280, 30)]
     [InlineData(720, 4098, 30)]
     [InlineData(720, 1280, 0)]
-    [InlineData(720, 1280, 61)]
+    [InlineData(720, 1280, 121)]
     public void ASinkRefusesAConfigOutOfRange(int width, int height, byte fps)
     {
         var (shown, _, end) = Sink(MediaWire.Encode(MediaType.Config, [(byte)width, (byte)(width >> 8), (byte)height, (byte)(height >> 8), fps]));

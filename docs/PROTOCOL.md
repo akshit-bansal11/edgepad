@@ -447,16 +447,25 @@ After HELLO_ACK the socket carries records, not frames: type u8, length u32 litt
 | Type | Name | Payload | Sender |
 | --- | --- | --- | --- |
 | 1 | REQUEST | maxWidth u16, maxHeight u16, each 160 to 4096 | sink, first |
-| 2 | CONFIG | width u16, height u16 (even, 160 to 4096), fps u8 (1 to 60) | source, before the first FRAME and on every size change; the next FRAME is a keyframe |
+| 2 | CONFIG | width u16, height u16 (even, 160 to 4096), fps u8 (1 to 120) | source, before the first FRAME and on every size or rate change; the next FRAME is a keyframe |
 | 3 | FRAME | seq u32, flags u8 (bit 0 keyframe), delayMs u16 (0xFFFF unknown), Annex B H.264 of at least one byte | source |
 | 4 | ACK | seq u32 | sink, once per FRAME, shown or dropped |
 | 5 | KEYFRAME | none | sink |
 | 6 | STATE | code u8: 1 live, 2 blocked, 3 no encoder, 4 stopped by the owner, 5 busy, 6 failed, 7 no camera, 8 denied (7 and 8 from stream 4 only) | source, or the sink: 4 (its window was closed) or 5 (another stream took the window), also before REQUEST. Both of a sink's are final: it closes and the source does not try again by itself |
 | 7 | ALIVE | none | source, every second |
+| 13 | RATE | maxFps u8 (24 to 120), fixed u8 (0 flexible, 1 fixed) | a screen's sink (streams 1 and 2), right after REQUEST and on every change |
 
-A payload is at most 2,097,152 bytes and a fixed record has exactly its length. An unknown type, a record from the wrong end or a longer one closes the socket. The source has at most 3 frames unacknowledged. The sink closes after 5 s with no record, and removes the picture at once on STATE 2. `protocol/media-vectors.txt` holds the golden records.
+A payload is at most 2,097,152 bytes and a fixed record has exactly its length. An unknown type, a record from the wrong end or a longer one closes the socket. The source of a camera has at most 3 frames unacknowledged, the source of a screen 3 to 12: [Frame rate](#frame-rate). The sink closes after 5 s with no record, and removes the picture at once on STATE 2. `protocol/media-vectors.txt` holds the golden records.
 
 A Windows laptop that is showing a permission prompt sends STATE 2, and names `screen:asking` in TEXT 24 on the control link before it; the TEXT 24 that follows without it says the prompt is gone, and the picture comes back by itself. A locked, switched away or unreadable session is STATE 2 alone.
+
+### Frame rate
+
+A screen's source follows RATE; until one arrives it behaves as for `60, flexible`. It never goes above its own screen's rate, nor what its way of making pictures can hold (30 on Windows without the graphics card's path). A change of rate is a new CONFIG, and the next FRAME is a keyframe.
+
+Flexible, the rate moves between the steps 24, 30, 45, 60, 90 and 120, cut at the cap, which is a step itself, and starts at 60 or the cap. Once a second the source judges from the ACKs. Trouble is more than 10 % of the pictures due not sent because the window was full, a round trip more than 40 ms over the lowest of the last 10 s, or more than 85 % of a picture's time spent making it. Trouble on the way lowers the bit rate, and two seconds of it at a bit rate low for the rate (a quarter of the highest) goes down a step; work goes down a step at once. 5 calm seconds go up a step; a step up that fails within 5 s doubles that wait, up to 60 s. Fixed, the rate stays and only the bit rate moves; a picture that does not fit is left out, never queued.
+
+The highest bit rate is 12 Mbit/s up to 30 pictures a second, 20 up to 60 and 30 above. In flight are the rate times the round trip and one, at least 3 and at most 12; a round trip far over the lowest shrinks it. A still screen sends nothing.
 
 ## The laptop's camera
 

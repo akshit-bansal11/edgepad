@@ -1,7 +1,7 @@
 namespace Edgepad.Streaming;
 
 /// <summary>
-/// At most <see cref="Size"/> frames on the way to the viewer, and the bit rate that follows from how often that limit
+/// At most <see cref="Limit"/> frames on the way to the viewer, and the bit rate that follows from how often that limit
 /// is hit. The sending thread and the reading thread both use it.
 /// </summary>
 internal sealed class SendWindow
@@ -16,7 +16,8 @@ internal sealed class SendWindow
     private const long CalmBeforeRaise = 4000;
 
     private readonly Lock gate = new();
-    private readonly Dictionary<uint, long> unacked = [];
+    private readonly Dictionary<uint, (long Captured, long Sent)> unacked = [];
+    private int limit = Size;
     private uint sequence;
     private int bitrate = StartBitrate;
     private long periodStart = -1;
@@ -24,24 +25,39 @@ internal sealed class SendWindow
     private long fullSince = -1;
     private long fullFor;
 
+    /// <summary><see cref="Size"/> unless a <see cref="RateControl"/> says more.</summary>
+    public int Limit
+    {
+        set
+        {
+            lock (gate)
+            {
+                limit = value;
+            }
+        }
+    }
+
     public bool CanSend
     {
         get
         {
             lock (gate)
             {
-                return unacked.Count < Size;
+                return unacked.Count < limit;
             }
         }
     }
 
     /// <summary>Takes a place in the window for a frame captured at <paramref name="nowMs"/>; its sequence number.</summary>
-    public uint Sent(long nowMs)
+    public uint Sent(long nowMs) => Sent(nowMs, nowMs);
+
+    /// <summary>The same for a picture that leaves later than it was captured, so the round trip is timed from the leaving.</summary>
+    public uint Sent(long capturedMs, long nowMs)
     {
         lock (gate)
         {
-            unacked[++sequence] = nowMs;
-            if (unacked.Count == Size)
+            unacked[++sequence] = (capturedMs, nowMs);
+            if (unacked.Count >= limit)
             {
                 fullSince = nowMs;
             }
@@ -51,17 +67,21 @@ internal sealed class SendWindow
     }
 
     /// <summary>Frees the frame's place; false for a number that is not waiting.</summary>
-    public bool Ack(uint seq, long nowMs, out int delayMs)
+    public bool Ack(uint seq, long nowMs, out int delayMs) => Ack(seq, nowMs, out delayMs, out _);
+
+    /// <summary><paramref name="delayMs"/> runs from the capture, <paramref name="roundTripMs"/> from the sending.</summary>
+    public bool Ack(uint seq, long nowMs, out int delayMs, out int roundTripMs)
     {
         lock (gate)
         {
-            delayMs = 0;
-            if (!unacked.Remove(seq, out var captured))
+            (delayMs, roundTripMs) = (0, 0);
+            if (!unacked.Remove(seq, out var times))
             {
                 return false;
             }
 
-            delayMs = (int)Math.Clamp(nowMs - captured, 0, int.MaxValue);
+            delayMs = (int)Math.Clamp(nowMs - times.Captured, 0, int.MaxValue);
+            roundTripMs = (int)Math.Clamp(nowMs - times.Sent, 0, int.MaxValue);
             if (fullSince >= 0)
             {
                 fullFor += Math.Max(0, nowMs - fullSince);

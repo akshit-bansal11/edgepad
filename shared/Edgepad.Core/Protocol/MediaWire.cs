@@ -1,4 +1,5 @@
 using System.Buffers.Binary;
+using Edgepad.Streaming;
 
 namespace Edgepad.Protocol;
 
@@ -25,6 +26,9 @@ internal enum MediaType : byte
 
     /// <summary>Source, every second.</summary>
     Alive,
+
+    /// <summary>A screen's sink, after REQUEST and on every change: maxFps u8 (24 to 120), fixed u8 (0 flexible, 1 fixed).</summary>
+    Rate = 13,
 }
 
 /// <summary>The code of a <see cref="MediaType.State"/> record.</summary>
@@ -92,6 +96,7 @@ internal static class MediaWire
             // Either end: a sink says why it is ending the stream.
             MediaType.State => (fromSink, 1, 1),
             MediaType.Alive => (false, 0, 0),
+            MediaType.Rate => (true, 2, 2),
             _ => throw new InvalidDataException($"Unknown media record {header[0]}"),
         };
         if (rule.Sink != fromSink || length < rule.Min || length > rule.Max)
@@ -101,6 +106,17 @@ internal static class MediaWire
 
         var payload = new byte[length];
         input.ReadExactly(payload);
+        var inRange = type switch
+        {
+            MediaType.Config => payload[4] is >= 1 and <= RateControl.MaxFps,
+            MediaType.Rate => payload[0] is >= RateControl.MinFps and <= RateControl.MaxFps && payload[1] <= 1,
+            _ => true,
+        };
+        if (!inRange)
+        {
+            throw new InvalidDataException($"Media record {header[0]} holds a value out of range");
+        }
+
         return (type, payload);
     }
 }
