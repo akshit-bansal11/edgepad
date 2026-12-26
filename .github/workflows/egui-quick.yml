@@ -1,0 +1,32 @@
+# Temporary: format and lint the egui window alone while it is being built. Remove before merging into
+# feat/6.0.0; ci.yml stays the gate.
+name: egui quick
+on:
+  push:
+    branches: ['lane/6.0.0-egui*']
+permissions:
+  contents: read
+concurrency:
+  group: egui-quick-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  quick:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The version in rust-toolchain.toml.
+      - run: rustup toolchain install
+      - run: cargo fmt --all --check
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        if: ${{ !cancelled() }}
+        with:
+          workspaces: desktop
+      - run: cargo clippy -p edgepad-gui --all-targets --locked -- -D warnings
+        if: ${{ !cancelled() }}
