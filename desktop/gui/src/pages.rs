@@ -18,6 +18,13 @@ use crate::text::{line, wrap, Style, Weight};
 use crate::theme::{colours, Colours};
 use crate::{format, icons};
 
+pub mod agents;
+pub mod devices;
+pub mod files;
+pub mod macros;
+pub mod screen;
+pub mod settings;
+
 pub const PAGES: [(&str, &str, &str); 9] = [
     ("home", "house", "nav.home"),
     ("screen", "monitor-smartphone", "nav.screen"),
@@ -1338,11 +1345,14 @@ pub fn draw(ui: &mut Ui, model: &Model) -> Vec<Act> {
             match model.page {
                 "home" => page.home(&mut inner),
                 "camera" => page.camera(&mut inner),
-                other => {
-                    // The other seven pages are drawn next.
-                    let key = PAGES.iter().find(|p| p.0 == other).map_or("", |p| p.2);
-                    page.heading(&mut inner, &model.t(key), 36.0);
-                }
+                "screen" => page.screen(&mut inner),
+                "files" => page.files(&mut inner),
+                "macros" => page.macros(&mut inner),
+                "devices" => page.devices(&mut inner),
+                "integrations" => page.integrations(&mut inner),
+                "developers" => page.developers(&mut inner),
+                "settings" => page.settings(&mut inner),
+                _ => {}
             }
             let used = inner.min_rect().bottom() + 48.0 - ui.cursor().top();
             ui.allocate_space(vec2(ui.available_width(), used));
