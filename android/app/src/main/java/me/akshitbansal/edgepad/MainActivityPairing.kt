@@ -57,6 +57,7 @@ import me.akshitbansal.edgepad.screens.PickerScreen
 import me.akshitbansal.edgepad.screens.QrScanScreen
 import me.akshitbansal.edgepad.screens.onEdited
 import me.akshitbansal.edgepad.screens.openOver
+import me.akshitbansal.edgepad.screens.submitsWith
 import java.io.IOException
 import kotlin.concurrent.thread
 
@@ -585,6 +586,7 @@ internal fun MainActivity.askAddress() {
             probeManual(parseHostPort(typed) ?: return@setOnClickListener, typed)
         }
     }
+    field.submitsWith(dialog.getButton(AlertDialog.BUTTON_POSITIVE))
 }
 
 internal fun MainActivity.probeManual(

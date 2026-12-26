@@ -6,6 +6,8 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ### Fixed
 
+- **The keyboard no longer covers what you type in on Android.** A field under it scrolls into view, the search results in the app list stay on screen sideways, and in Type text, Add by address and a gamepad layout’s name the keyboard’s own key sends, connects or saves.
+
 - **A locked Windows laptop is never shown on the phone**, however the view was opened: Windows is asked at every start and before every picture, and no answer means no picture. Touch and keys from a viewing phone are dropped then too.
 - **The "is viewing this screen" card can be hidden** with its cross. It shrinks to a small round mark with an eye, which names the phone and brings the card back; Only the card or that mark says the view is on, the tray icon no longer does: both follow to the virtual desktop you switch to, and while neither can be shown there, no picture is sent.
 - **A locked laptop takes nothing from a viewing phone** and is never pictured, stills behind Annotate included: keys, text, buttons, scrolling, macros, actions, the gamepad and drawing are dropped, and releases still arrive. A release Windows refuses is sent again. Linux also asks the screen saver, for desktops that do not report their lock.
