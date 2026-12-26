@@ -35,12 +35,28 @@ fn rgba(picture: &Picture) -> ColorImage {
     ColorImage::from_rgba_premultiplied([width, height], &pixels)
 }
 
-/// Decodes until the sender is gone. `taken` says a unit is done with, `arrived` that a picture is new.
+/// Decoder errors in a row before a stream is given up on.
+const GIVE_UP: u8 = 3;
+
+/// What the window has to do about a picture that cannot be shown.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Trouble {
+    /// Windows has no decoder here: the engine is told that the window cannot show pictures.
+    Unsupported,
+    /// The stream can only go on from a new key frame.
+    Keyframe(u8),
+    /// The decoder failed again and again: the stream is left alone until it is tried again.
+    Broken(u8),
+}
+
+/// Decodes until the sender is gone. `taken` says a unit is done with, `arrived` that a picture is new. A
+/// unit with nothing in it is the window's own: that stream is to be tried again.
 pub fn decode(
     units: Receiver<VideoUnit>,
     newest: Newest,
     taken: impl Fn(u8) + Send + 'static,
     arrived: impl Fn() + Send + 'static,
+    trouble: impl Fn(Trouble) + Send + 'static,
 ) {
     thread::spawn(move || {
         // SAFETY: plain initialisation of this thread; repeats are counted.
@@ -48,26 +64,62 @@ pub fn decode(
             let _ = CoInitializeEx(None, COINIT_MULTITHREADED);
             MFStartup(MF_VERSION, MFSTARTUP_FULL)
         };
-        if started.is_err() {
-            return;
-        }
         let mut decoders: [Option<Decoder>; 2] = [None, None];
+        // A key frame is on its way.
+        let mut asked = [false; 2];
+        let mut errors = [0u8; 2];
+        let mut unsupported = false;
         for unit in units {
+            let at = slot(unit.stream);
+            if unit.payload.is_empty() {
+                errors[at] = 0;
+                asked[at] = false;
+                continue;
+            }
+            if started.is_err() {
+                if !unsupported {
+                    unsupported = true;
+                    trouble(Trouble::Unsupported);
+                }
+                taken(unit.stream);
+                continue;
+            }
             // Stream, flags and time come before the H.264.
-            if let Some(data) = unit.payload.get(10..).filter(|d| looks_whole(d)) {
-                let at = slot(unit.stream);
-                if decoders[at].is_none() && unit.payload[1] & 1 == 1 {
+            let data = unit.payload.get(10..).filter(|d| looks_whole(d));
+            if let Some(data) = data.filter(|_| errors[at] < GIVE_UP) {
+                let key = unit.payload[1] & 1 == 1;
+                if key {
+                    asked[at] = false;
+                }
+                if decoders[at].is_none() && key {
                     decoders[at] = Decoder::new(true).or_else(|_| Decoder::new(false)).ok();
+                    if decoders[at].is_none() && !unsupported {
+                        unsupported = true;
+                        trouble(Trouble::Unsupported);
+                    }
+                } else if decoders[at].is_none() && !asked[at] {
+                    asked[at] = true;
+                    trouble(Trouble::Keyframe(unit.stream));
                 }
                 if let Some(decoder) = &mut decoders[at] {
                     match decoder.decode(data, 0) {
                         Ok(Some(picture)) => {
+                            errors[at] = 0;
                             let image = rgba(&picture);
                             newest.lock().unwrap_or_else(PoisonError::into_inner)[at] = Some(image);
                             arrived();
                         }
                         Ok(None) => {}
-                        Err(_) => decoders[at] = None,
+                        Err(_) => {
+                            decoders[at] = None;
+                            errors[at] += 1;
+                            if errors[at] < GIVE_UP {
+                                asked[at] = true;
+                                trouble(Trouble::Keyframe(unit.stream));
+                            } else {
+                                trouble(Trouble::Broken(unit.stream));
+                            }
+                        }
                     }
                 }
             }

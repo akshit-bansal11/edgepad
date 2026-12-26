@@ -31,7 +31,8 @@ pub struct Writing {
     stem: String,
     ext: &'static str,
     temporary: PathBuf,
-    file: File,
+    /// None once another writer has the temporary file.
+    file: Option<File>,
     written: u64,
 }
 
@@ -44,20 +45,32 @@ impl Writing {
             stem: stem.into(),
             ext,
             temporary,
-            file,
+            file: Some(file),
             written: 0,
         })
     }
 
     pub fn write(&mut self, data: &[u8]) -> io::Result<()> {
-        self.file.write_all(data)?;
+        let file = self.file.as_mut().ok_or(io::ErrorKind::Unsupported)?;
+        file.write_all(data)?;
         self.written += data.len() as u64;
         Ok(())
     }
 
+    /// Closes this side's handle and gives the temporary file to a writer that opens it by name.
+    pub fn hand_over(&mut self) -> &Path {
+        self.file = None;
+        &self.temporary
+    }
+
     /// Gives what was written its own name. With nothing written there is no file to keep.
     pub fn finish(self) -> io::Result<PathBuf> {
-        if self.written == 0 {
+        // A file that was handed over is as long as it is on the disk.
+        let written = match &self.file {
+            Some(_) => self.written,
+            None => fs::metadata(&self.temporary)?.len(),
+        };
+        if written == 0 {
             self.discard();
             return Err(io::ErrorKind::UnexpectedEof.into());
         }

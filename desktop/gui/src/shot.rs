@@ -45,6 +45,7 @@ fn decoded(path: &str) -> Result<egui::ColorImage, String> {
             let _ = &done;
         },
         || {},
+        |_| {},
     );
     while finished.recv().is_ok() {}
     let image = newest.lock().map_err(|e| e.to_string())?[1].take();
