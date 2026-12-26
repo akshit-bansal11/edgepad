@@ -552,8 +552,8 @@
   <string name="unavailable_no_tool">Al portatile manca un programma necessario.</string>
   <string name="unavailable_no_permission">Il portatile non l’ha ancora consentito.</string>
   <string name="capture_recording_laptop">Registrazione sul portatile</string>
-  <string name="xfer_send">Invia un file</string>
-  <string name="xfer_send_folder">Invia una cartella</string>
+  <string name="send_files">File</string>
+  <string name="send_folder">Cartella</string>
   <string name="xfer_folders_need_both">Le sottocartelle richiedono Edgepad 5.5 su entrambi i dispositivi.</string>
   <string name="xfer_folder_skipped">Non inviati da questa cartella: %1$d (illeggibili o percorso troppo lungo)</string>
   <string name="xfer_folder_empty">Questa cartella non ha file da inviare</string>

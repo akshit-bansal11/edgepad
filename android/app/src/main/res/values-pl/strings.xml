@@ -558,8 +558,8 @@
   <string name="unavailable_no_tool">Laptopowi brakuje wymaganego programu.</string>
   <string name="unavailable_no_permission">Laptop jeszcze tego nie zezwolił.</string>
   <string name="capture_recording_laptop">Nagrywanie na laptopie</string>
-  <string name="xfer_send">Wyślij plik</string>
-  <string name="xfer_send_folder">Wyślij folder</string>
+  <string name="send_files">Pliki</string>
+  <string name="send_folder">Folder</string>
   <string name="xfer_folders_need_both">Podfoldery wymagają Edgepad 5.5 na obu urządzeniach.</string>
   <string name="xfer_folder_skipped">Niewysłane z tego folderu: %1$d (nie można odczytać lub zbyt długa ścieżka)</string>
   <string name="xfer_folder_empty">Ten folder nie ma plików do wysłania</string>

@@ -94,6 +94,18 @@ object DeckLayout {
         return placed + keys.indices.filter { it !in placed }
     }
 
+    /**
+     * A Controls order saved when files and folders had a tile each, "send" and "sendfolder": the one Send tile takes
+     * the place of whichever came first.
+     */
+    fun mergedSend(stored: List<String>): List<String> = stored.map { if (it == "sendfolder") "send" else it }.distinct()
+
+    /**
+     * The hidden tiles saved then: Send is hidden where the file tile was. A hidden folder tile alone does not hide
+     * it, for the person still had the other on show.
+     */
+    fun mergedSendHidden(stored: Set<String>): Set<String> = stored - "sendfolder"
+
     /** [order] with the entry at [from] moved to [to]; unchanged if either is out of range. */
     fun move(
         order: List<Int>,

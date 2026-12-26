@@ -543,8 +543,8 @@
   <string name="unavailable_no_tool">Dem Laptop fehlt ein Programm, das dafür nötig ist.</string>
   <string name="unavailable_no_permission">Der Laptop hat das noch nicht erlaubt.</string>
   <string name="capture_recording_laptop">Aufnahme auf dem Laptop</string>
-  <string name="xfer_send">Datei senden</string>
-  <string name="xfer_send_folder">Ordner senden</string>
+  <string name="send_files">Dateien</string>
+  <string name="send_folder">Ordner</string>
   <string name="xfer_folders_need_both">Unterordner brauchen Edgepad 5.5 auf beiden Geräten.</string>
   <string name="xfer_folder_skipped">Aus diesem Ordner nicht gesendet: %1$d (nicht lesbar oder Pfad zu lang)</string>
   <string name="xfer_folder_empty">Dieser Ordner hat keine Dateien zum Senden</string>

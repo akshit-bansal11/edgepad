@@ -75,8 +75,9 @@ internal fun MainActivity.afterStop() {
     UpdateJob.onChange = null
     clipboard.bridge.stop()
     releaseHeldInput()
-    // The laptop drops its overlay when told; a rotation rebuild begins a fresh session in onCreate.
-    endAnnotate()
+    // The laptop drops its overlay when told; a rotation rebuild begins a fresh session in onCreate. A rebuild under
+    // Settings, such as a theme change, keeps the session and its drawing for the way back.
+    if (!(isChangingConfigurations && annotateTrip())) endAnnotate()
     unwatchMacros()
     cancelApps()
     systemHub?.setActive(false)
@@ -96,6 +97,7 @@ internal fun MainActivity.afterStop() {
     phoneWatch = null
     batterySheet?.dismiss()
     clipboardSheet?.dismiss()
+    sendSheet?.dismiss()
     whatsNewSheet?.dismiss()
     handler.removeCallbacks(ticker)
     stopScan()
@@ -107,6 +109,8 @@ internal fun MainActivity.afterStop() {
 internal fun MainActivity.afterDestroy() {
     // A rebuilt activity's waiting ticks go with it; the new one starts its own in onStart.
     handler.removeCallbacksAndMessages(null)
+    ThemeReveal.stop(isChangingConfigurations)
+    sendSheet?.dismiss()
     apps.events = null
     apps.onMediaIcon = null
     apps.onPermAsk = null

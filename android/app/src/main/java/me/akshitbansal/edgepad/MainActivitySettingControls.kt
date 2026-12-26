@@ -37,6 +37,7 @@ import me.akshitbansal.edgepad.screens.MacroGrid
 import me.akshitbansal.edgepad.screens.SettingDef
 import me.akshitbansal.edgepad.screens.SettingKey
 import me.akshitbansal.edgepad.screens.StepRange
+import me.akshitbansal.edgepad.screens.ThemeReveal
 import me.akshitbansal.edgepad.screens.Tiles
 import me.akshitbansal.edgepad.screens.TipCard
 import me.akshitbansal.edgepad.screens.choices
@@ -808,6 +809,8 @@ private fun MainActivity.chosenTheme(): Settings.Theme {
 }
 
 private fun MainActivity.setTheme(theme: Settings.Theme) {
+    // Taken before anything changes: the new theme opens over a picture of the old one.
+    ThemeReveal.capture(this, darkAfter(theme))
     settings.theme = theme
     // Below Android 12 there is no per-app night mode to hand the choice to, so the activity is rebuilt with it as a
     // configuration override (see [withAppTheme]).
@@ -823,6 +826,23 @@ private fun MainActivity.setTheme(theme: Settings.Theme) {
         (this as Activity).recreate()
     }
 }
+
+/** Whether [theme] draws the app dark: System follows the phone. */
+private fun darkAfter(theme: Settings.Theme): Boolean =
+    when (theme) {
+        Settings.Theme.DARK -> {
+            true
+        }
+
+        Settings.Theme.LIGHT -> {
+            false
+        }
+
+        Settings.Theme.SYSTEM -> {
+            val night = Resources.getSystem().configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
+            night == Configuration.UI_MODE_NIGHT_YES
+        }
+    }
 
 /** The corners were split or joined: their page is drawn again for it. */
 private fun MainActivity.splitChanged() {

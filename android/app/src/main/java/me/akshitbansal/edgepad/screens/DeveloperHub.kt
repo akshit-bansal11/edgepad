@@ -20,7 +20,7 @@ class DeveloperHub(
         AiScreen(
             ui,
             state,
-            ui.hubBar(ui.string(R.string.dev_ai), DeviceChip(ui, laptopName(), false, ::openMenu), onBack),
+            ui.hubBar(ui.string(R.string.dev_title), DeviceChip(ui, laptopName(), false, ::openMenu), onBack),
         )
     val view: View = ai.view
 

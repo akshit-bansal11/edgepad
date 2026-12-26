@@ -60,6 +60,8 @@ import me.akshitbansal.edgepad.screens.AnnotateScreen
 import me.akshitbansal.edgepad.screens.AppListScreen
 import me.akshitbansal.edgepad.screens.BatterySheet
 import me.akshitbansal.edgepad.screens.ClipboardSheet
+import me.akshitbansal.edgepad.screens.SendSheet
+import me.akshitbansal.edgepad.screens.ThemeReveal
 import me.akshitbansal.edgepad.screens.ControlsPopup
 import me.akshitbansal.edgepad.screens.DeviceRef
 import me.akshitbansal.edgepad.screens.DeviceSource
@@ -198,6 +200,9 @@ class MainActivity :
         val dialsHidden: Boolean,
         val mediaHidden: Boolean,
         val mediaFromFocus: Boolean,
+        /** An Annotate session kept open behind Settings, and its drawing. */
+        val annotating: Boolean,
+        val annotateStrokes: Strokes?,
     )
 
     internal val handler = Handler(Looper.getMainLooper())
@@ -344,6 +349,7 @@ class MainActivity :
     internal var batterySheet: BatterySheet? = null
     internal var whatsNewSheet: WhatsNewSheet? = null
     internal var clipboardSheet: ClipboardSheet? = null
+    internal var sendSheet: SendSheet? = null
 
     /** Everything open that is bound to the selected laptop; a switch of laptop closes all of it. */
     internal val sheets = SheetRegistry()
@@ -648,6 +654,8 @@ class MainActivity :
             dialsHidden = retained.dialsHidden
             mediaHidden = retained.mediaHidden
             mediaFromFocus = retained.mediaFromFocus
+            annotating = retained.annotating
+            annotateStrokes = retained.annotateStrokes
             // Or a rotation on Reconnecting forgets the screen to go back to, and returns to the surface instead.
             resumeScreen = retained.resumeScreen
             // Carried over, or the readout would stand blank after a rotation and then restart from one sample.
@@ -663,6 +671,7 @@ class MainActivity :
                 else -> Screen.PAIRING
             },
         )
+        ThemeReveal.play(this, root)
     }
 
     /** Keeps the Android 12 launch screen up for its whole pop (760 ms, themes.xml), only on the opening's open. */
@@ -698,6 +707,8 @@ class MainActivity :
             dialsHidden,
             mediaHidden,
             mediaFromFocus,
+            annotating,
+            annotateStrokes,
         )
 
     override fun onStart() {

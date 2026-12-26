@@ -525,8 +525,8 @@
   <string name="unavailable_no_tool">노트북에 필요한 프로그램이 없습니다.</string>
   <string name="unavailable_no_permission">노트북이 아직 허용하지 않았습니다.</string>
   <string name="capture_recording_laptop">노트북에서 녹화 중</string>
-  <string name="xfer_send">파일 보내기</string>
-  <string name="xfer_send_folder">폴더 보내기</string>
+  <string name="send_files">파일</string>
+  <string name="send_folder">폴더</string>
   <string name="xfer_folders_need_both">하위 폴더는 두 기기 모두 Edgepad 5.5가 필요합니다.</string>
   <string name="xfer_folder_skipped">이 폴더에서 보내지 않은 항목: %1$d(읽을 수 없거나 경로가 너무 김)</string>
   <string name="xfer_folder_empty">이 폴더에 보낼 파일이 없습니다</string>

@@ -559,8 +559,8 @@
   <string name="unavailable_no_tool">The laptop is missing a program this needs.</string>
   <string name="unavailable_no_permission">The laptop has not allowed this yet.</string>
   <string name="capture_recording_laptop">Recording on the laptop</string>
-  <string name="xfer_send">Send a file</string>
-  <string name="xfer_send_folder">Send a folder</string>
+  <string name="send_files">Files</string>
+  <string name="send_folder">Folder</string>
   <string name="xfer_folders_need_both">Sub-folders need Edgepad 5.5 on both devices.</string>
   <string name="xfer_folder_skipped">Not sent from this folder: %1$d (cannot be read, or a path too long)</string>
   <string name="xfer_folder_empty">This folder has no files to send</string>

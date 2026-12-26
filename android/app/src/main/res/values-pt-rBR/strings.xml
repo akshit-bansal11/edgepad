@@ -551,8 +551,8 @@
   <string name="unavailable_no_tool">Falta no notebook um programa necessário.</string>
   <string name="unavailable_no_permission">O notebook ainda não permitiu isso.</string>
   <string name="capture_recording_laptop">Gravando no notebook</string>
-  <string name="xfer_send">Enviar um arquivo</string>
-  <string name="xfer_send_folder">Enviar uma pasta</string>
+  <string name="send_files">Arquivos</string>
+  <string name="send_folder">Pasta</string>
   <string name="xfer_folders_need_both">Subpastas exigem o Edgepad 5.5 nos dois aparelhos.</string>
   <string name="xfer_folder_skipped">Não enviados desta pasta: %1$d (ilegíveis ou caminho longo demais)</string>
   <string name="xfer_folder_empty">Esta pasta não tem arquivos para enviar</string>

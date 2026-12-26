@@ -544,8 +544,8 @@
   <string name="unavailable_no_tool">लैपटॉप में इसके लिए ज़रूरी प्रोग्राम नहीं है।</string>
   <string name="unavailable_no_permission">लैपटॉप ने अभी इसकी अनुमति नहीं दी है।</string>
   <string name="capture_recording_laptop">लैपटॉप पर रिकॉर्डिंग</string>
-  <string name="xfer_send">फ़ाइल भेजें</string>
-  <string name="xfer_send_folder">फ़ोल्डर भेजें</string>
+  <string name="send_files">फ़ाइलें</string>
+  <string name="send_folder">फ़ोल्डर</string>
   <string name="xfer_folders_need_both">सबफ़ोल्डर के लिए दोनों डिवाइस पर Edgepad 5.5 चाहिए।</string>
   <string name="xfer_folder_skipped">इस फ़ोल्डर से नहीं भेजे गए: %1$d (पढ़े नहीं जा सकते या पाथ बहुत लंबा है)</string>
   <string name="xfer_folder_empty">इस फ़ोल्डर में भेजने लायक कोई फ़ाइल नहीं है</string>
