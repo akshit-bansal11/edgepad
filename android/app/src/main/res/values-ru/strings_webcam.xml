@@ -27,4 +27,6 @@
     <string name="camera_remote_busy">Камера ноутбука занята</string>
     <string name="camera_remote_none">В ноутбуке нет камеры</string>
     <string name="camera_remote_denied">Windows блокирует камеру. Разрешите её в настройках конфиденциальности камеры на ноутбуке.</string>
+    <string name="camera_blocked_title">Android блокирует камеру для Edgepad</string>
+    <string name="camera_open_settings">Настройки приложения</string>
 </resources>

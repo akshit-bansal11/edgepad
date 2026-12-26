@@ -153,12 +153,12 @@ object SettingsPages {
                     },
                 )
                 add(noAccess.view)
-                // A row for each laptop that was asked about, and none before that.
+                // A row for each laptop allowed the camera. Switched off it forgets, so the next request asks.
                 for (answer in CameraConsent.all(ui.context)) {
                     hairline()
                     val label = ui.string(R.string.camera_setting, answer.name)
                     add(
-                        ui.toggle(label, answer.allow, Tiles.CAPTURE) {
+                        ui.toggle(label, true, Tiles.CAPTURE) {
                             RemoteStreams.asks.consentChanged(answer.id, answer.name, it)
                             onStayConnected()
                         },

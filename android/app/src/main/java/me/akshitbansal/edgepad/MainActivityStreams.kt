@@ -42,3 +42,12 @@ internal fun MainActivity.askShowScreen(peer: StreamAsks.Peer) {
             .setOnCancelListener { RemoteStreams.asks.showDismissed() }
             .show()
 }
+
+internal fun MainActivity.sayCameraBlocked() {
+    AlertDialog
+        .Builder(this)
+        .setTitle(R.string.camera_blocked_title)
+        .setPositiveButton(R.string.camera_open_settings) { _, _ -> openAppSettings() }
+        .setNegativeButton(android.R.string.cancel, null)
+        .show()
+}

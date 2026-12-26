@@ -6,6 +6,7 @@ import android.hardware.display.DisplayManager
 import android.media.AudioManager
 import android.opengl.EGLSurface
 import android.util.Log
+import android.util.Range
 import android.util.Size
 import android.view.Display
 import android.view.Surface
@@ -30,6 +31,7 @@ private const val SHORT_EDGE = 720
 
 /** Looked at twice a second, so that a call or a lost link ends the camera within one. */
 private const val TICK_MS = 500L
+private const val TICKS_A_MINUTE = 120
 
 /** This many looks without a new picture, three seconds: the camera has gone to someone else or never came. */
 private const val SILENT_TICKS = 6
@@ -79,6 +81,10 @@ class CameraSource(
 
     @Volatile private var pictures = 0
 
+    /** Pictures not encoded because three were still on their way. */
+    @Volatile private var skipped = 0
+    private var ticks = 0
+
     // The main thread's.
     private var provider: ProcessCameraProvider? = null
     private var use: Preview? = null
@@ -93,6 +99,7 @@ class CameraSource(
                 val mode = context.getSystemService(AudioManager::class.java)?.mode
                 val now = pictures
                 previewTurn = pageTurn()
+                if (++ticks % TICKS_A_MINUTE == 0) count()
                 silent = if (now == seen && owner != null) silent + 1 else 0
                 seen = now
                 when {
@@ -126,8 +133,15 @@ class CameraSource(
         if (ended) return
         done = true
         main.removeCallbacks(tick)
+        count()
         closeCamera()
         super.end(state)
+    }
+
+    // Where pictures get lost, in numbers alone.
+    private fun count() {
+        val dropped = skipped + encoded - sent
+        Log.i(TAG, "Pictures: $pictures from the camera, $encoded encoded, $sent sent, $dropped dropped")
     }
 
     /** The other camera, on the same socket. */
@@ -211,7 +225,10 @@ class CameraSource(
             drawing.draw(it, previewTurn, facingFront, wide, high)
         }
         // With three on their way the next would be thrown away after encoding, so it is not encoded at all.
-        if (window.full) return
+        if (window.full) {
+            skipped++
+            return
+        }
         toEncoder?.let {
             val (wide, high) = sourceSize()
             drawing.draw(it, turn, facingFront, wide, high)
@@ -247,7 +264,12 @@ class CameraSource(
                             .setAspectRatioStrategy(wide)
                             .setResolutionStrategy(wanted)
                             .build()
-                    val picture = Preview.Builder().setResolutionSelector(chosen).build()
+                    val shape = Preview.Builder().setResolutionSelector(chosen)
+                    // Without it a phone lengthens the exposure in the dark, and sends fewer pictures.
+                    val info = selector.filter(cameras.availableCameraInfos).firstOrNull()
+                    val offered = info?.supportedFrameRateRanges.orEmpty().map { it.lower to it.upper }
+                    steadyRange(offered)?.let { shape.setTargetFrameRate(Range(it.first, it.second)) }
+                    val picture = shape.build()
                     use = picture
                     stand.run(Lifecycle.State.STARTED)
                     picture.setSurfaceProvider(context.mainExecutor, ::give)

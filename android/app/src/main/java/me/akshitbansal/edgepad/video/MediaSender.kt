@@ -58,6 +58,13 @@ abstract class MediaSender(
     protected var encoder: ScreenEncoder? = null
         private set
 
+    /** Pictures the encoder gave, and those of them that left: the worker writes, anyone reads. */
+    @Volatile protected var encoded = 0
+        private set
+
+    @Volatile protected var sent = 0
+        private set
+
     private var builtFor: Pair<Int, Int>? = null
     private var maxWidth = 0
     private var maxHeight = 0
@@ -256,6 +263,7 @@ abstract class MediaSender(
     ) {
         // Nothing from behind a lock leaves, even if the news of the lock is still on its way.
         if (stopForLock()) return
+        encoded++
         // More than a record may hold: left out, and the pictures after it wait for a keyframe.
         if (payload.size > MediaWire.MAX_LENGTH) {
             window.restart()
@@ -272,6 +280,7 @@ abstract class MediaSender(
         // Looked at once more, right before the write.
         if (stopForLock()) return
         send(MediaWire.FRAME, payload)
+        sent++
     }
 
     /** True when this picture must not leave: the sending is over, or the lock shows, which ends it. */

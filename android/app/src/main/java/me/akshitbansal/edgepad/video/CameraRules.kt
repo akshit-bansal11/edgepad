@@ -67,3 +67,16 @@ fun uprightSize(
     sensor: Int,
     turn: Int,
 ): Pair<Int, Int> = if ((sensor + turn) / QUARTER % 2 == 0) width to height else height to width
+
+private const val STEADY_FPS = 30
+private const val THOUSANDS = 1000
+
+/**
+ * The exposure range, of those the camera offers as lower to upper, that keeps 30 pictures a second in the dark: the
+ * one topping out at 30 with the highest floor, or null to leave the camera's default. Some old phones give the same
+ * numbers times a thousand; the range is returned as it was given.
+ */
+fun steadyRange(ranges: List<Pair<Int, Int>>): Pair<Int, Int>? {
+    fun perSecond(value: Int) = if (value >= THOUSANDS) value / THOUSANDS else value
+    return ranges.filter { perSecond(it.second) == STEADY_FPS }.maxByOrNull { perSecond(it.first) }
+}
