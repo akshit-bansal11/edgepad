@@ -13,8 +13,7 @@ internal static class Icons
     public const string Smartphone = "M9 2.5H15A2.5 2.5 0 0 1 17.5 5V19A2.5 2.5 0 0 1 15 21.5H9A2.5 2.5 0 0 1 6.5 19V5A2.5 2.5 0 0 1 9 2.5Z"
         + "M11 18.5H13";
     public const string Power = "M17.7 6.5A8.5 8.5 0 1 1 6.3 6.5M12 2.5V11.5";
-    public const string Macro = "M6.5 3H17.5A3.5 3.5 0 0 1 21 6.5V17.5A3.5 3.5 0 0 1 17.5 21H6.5A3.5 3.5 0 0 1 3 17.5V6.5A3.5 3.5 0 0 1 6.5 3Z"
-        + "M3.5 16.5H20.5M9.75 7V12.5L14.75 9.75Z";
+    public const string Macro = "M21 5H3M10 12H3M10 19H3M15 12a1 1 0 0 1 1.52 -.86l5 3a1 1 0 0 1 0 1.72l-5 3a1 1 0 0 1 -1.52 -.86Z";
     public const string FileText = "M7 3H14L19 8V19A2 2 0 0 1 17 21H7A2 2 0 0 1 5 19V5A2 2 0 0 1 7 3ZM14 3V8H19";
     public const string Docs = "M6 3H14L19 8V19A2 2 0 0 1 17 21H6A2 2 0 0 1 4 19V5A2 2 0 0 1 6 3ZM14 3V8H19M8 13H15M8 17H13";
     public const string Unlink = "m18.84 12.25 1.72 -1.71h-.02a5.004 5.004 0 0 0 -.12 -7.07 5.006 5.006 0 0 0 -6.95 0l-1.72 1.71"
