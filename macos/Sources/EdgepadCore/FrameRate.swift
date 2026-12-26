@@ -23,7 +23,7 @@ public struct FrameRate {
     /// The last judged second's mean round trip, milliseconds.
     public private(set) var roundTrip = 0
     private var maxFps = usual
-    private var screen = usual
+    private var screen = highest
 
     private var periodStart: Int?
     private var sentCount = 0
@@ -36,7 +36,6 @@ public struct FrameRate {
     private var lows: [(at: Int, ms: Int)] = []
     private var low: Int?
     private var shrink = 0
-    private var troubleSeconds = 0
     private var lowSeconds = 0
     private var stepCalm = 0
     private var rateCalm = 0
@@ -52,33 +51,33 @@ public struct FrameRate {
     /// Never above what this screen shows.
     public var cap: Int { max(Self.lowest, min(maxFps, screen, Self.highest)) }
 
-    /// Frames on the way at most: the rate times the round trip plus one, shrunk by trouble.
+    /// Frames on the way at most: the rate times the round trip and one, shrunk while the round trip is late.
     public var inFlight: Int {
-        let need = (fps * (low ?? 0) + 999) / 1000 + 1
-        return max(Self.minInFlight, min(Self.maxInFlight, need) - shrink)
+        guard let low else { return Self.minInFlight }
+        // A round trip far over the lowest is a queue, and a queue earns no room.
+        let trip = shrink > 0 || roundTrip == 0 ? low : min(roundTrip, low + Self.slackMs)
+        let fits = (fps * trip + 999) / 1000 + 1
+        return max(Self.minInFlight, min(Self.maxInFlight, fits) - shrink)
     }
 
     public mutating func choose(maxFps: Int, fixed: Bool) {
-        guard maxFps != self.maxFps || fixed != self.fixed else { return }
         self.maxFps = maxFps
         self.fixed = fixed
-        restart()
+        fps = fixed ? cap : min(fps, cap)
+        bitrate = min(bitrate, Self.ceiling(fps))
     }
 
     public mutating func limit(screen hz: Int) {
         guard hz != screen else { return }
+        let before = cap
         screen = hz
-        restart()
-    }
-
-    private mutating func restart() {
-        fps = fixed ? cap : min(Self.usual, cap)
+        if fixed || fps > cap {
+            fps = cap
+        } else if before < Self.usual && fps == before {
+            // The rate was held by the old screen, not by the connection.
+            fps = min(Self.usual, cap)
+        }
         bitrate = min(bitrate, Self.ceiling(fps))
-        wait = Self.calmMs
-        raisedAt = nil
-        troubleSeconds = 0
-        lowSeconds = 0
-        stepCalm = 0
     }
 
     public mutating func sent() { sentCount += 1 }
@@ -113,14 +112,15 @@ public struct FrameRate {
         lows.removeAll { now - $0.at > Self.memoryMs }
         low = lows.map(\.ms).min()
         let pictures = sentCount + missedCount
-        if pictures > 0 {
+        if pictures > 0 || trips > 0 {
             let trip = trips > 0 ? tripSum / trips : nil
             roundTrip = trip ?? roundTrip
             let slow = trip.map { $0 > (low ?? $0) + Self.slackMs } ?? false
             // Above 85 % of the picture's time.
             let heavy = works > 0 && workSum * fps * 100 > works * 85 * 1000
-            if missedCount * 10 > pictures || slow || heavy {
-                trouble(now, heavy: heavy)
+            let full = missedCount * 10 > pictures
+            if full || slow || heavy {
+                trouble(now, full: full, late: slow, heavy: heavy)
             } else {
                 calm(now, elapsed)
             }
@@ -134,38 +134,34 @@ public struct FrameRate {
         works = 0
     }
 
-    private mutating func trouble(_ now: Int, heavy: Bool) {
+    private mutating func trouble(_ now: Int, full: Bool, late: Bool, heavy: Bool) {
         stepCalm = 0
         rateCalm = 0
-        shrink = min(shrink + 1, Self.maxInFlight)
+        if late {
+            shrink = min(shrink + 1, Self.maxInFlight - Self.minInFlight)
+        }
         if heavy {
             stepDown(now)
-            return
         }
-        troubleSeconds += 1
-        if bitrate <= Self.ceiling(fps) / 4 {
-            lowSeconds += 1
-            if lowSeconds >= 2 {
-                stepDown(now)
-            }
-        }
-        // Every other second, as fast as the phone can answer for the last cut.
-        if troubleSeconds % 2 == 1 {
-            bitrate = max(Self.minBitrate, bitrate / 4 * 3)
+        guard full || late else { return }
+        // Counted on the bit rate this second ran at, before it is lowered for the next.
+        lowSeconds = bitrate <= Self.ceiling(fps) / 4 ? lowSeconds + 1 : 0
+        bitrate = max(Self.minBitrate, bitrate / 4 * 3)
+        if lowSeconds >= 2 {
+            stepDown(now)
         }
     }
 
     private mutating func calm(_ now: Int, _ elapsed: Int) {
-        troubleSeconds = 0
         lowSeconds = 0
-        shrink = max(0, shrink - 1)
+        shrink = 0
         rateCalm += elapsed
         if rateCalm >= Self.raiseMs {
             rateCalm = 0
             bitrate = min(Self.ceiling(fps), bitrate / 10 * 11)
         }
         guard !fixed else { return }
-        if let raised = raisedAt, now - raised > Self.calmMs {
+        if let raised = raisedAt, now - raised >= Self.calmMs {
             raisedAt = nil
             wait = Self.calmMs
         }
@@ -180,7 +176,7 @@ public struct FrameRate {
         lowSeconds = 0
         guard !fixed, let lower = Self.steps.last(where: { $0 < fps }) else { return }
         // A step up that did not hold makes the next one wait longer, so that the rate does not swing.
-        if let raised = raisedAt, now - raised <= Self.calmMs {
+        if let raised = raisedAt, now - raised < Self.calmMs {
             wait = min(Self.maxWaitMs, wait * 2)
         }
         raisedAt = nil

@@ -95,7 +95,7 @@ final class FrameRateTests: XCTestCase {
         rate.limit(screen: 120)
         rate.choose(maxFps: 90, fixed: true)
         for _ in 0..<10 {
-            second(missed: 10, work: 30)
+            second(work: 30)
         }
         XCTAssertEqual(rate.fps, 90)
         XCTAssertEqual(rate.bitrate, FrameRate.startBitrate)
@@ -112,7 +112,7 @@ final class FrameRateTests: XCTestCase {
         XCTAssertEqual(rate.inFlight, FrameRate.minInFlight)
         second(trip: 100)
         XCTAssertEqual(rate.inFlight, 7)
-        second(missed: 10, trip: 100)
+        second(trip: 200)
         XCTAssertEqual(rate.inFlight, 6)
     }
 
