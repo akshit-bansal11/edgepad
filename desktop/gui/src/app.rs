@@ -302,6 +302,9 @@ impl App {
         let Some(shown) = &mut self.shown else {
             return;
         };
+        if std::env::var_os("EDGEPAD_TRACE").is_some() {
+            eprintln!("frame {:?}", shown.context.repaint_causes());
+        }
         let input = shown.input.take_egui_input(&shown.window);
         let mut acts = Vec::new();
         let model = &self.model;
@@ -466,6 +469,9 @@ impl ApplicationHandler<Wake> for App {
     }
 
     fn window_event(&mut self, _: &ActiveEventLoop, id: WindowId, event: WindowEvent) {
+        if std::env::var_os("EDGEPAD_TRACE").is_some() {
+            eprintln!("event {event:?}");
+        }
         let Some(shown) = &mut self.shown else {
             return;
         };

@@ -130,21 +130,66 @@ pub struct Style {
 /// One line, ready to paint.
 pub fn line(painter: &Painter, text: &str, style: Style, rtl: bool) -> Arc<Galley> {
     let mut job = LayoutJob::default();
-    let base = rtl.then(Level::rtl);
-    let bidi = BidiInfo::new(text, base);
-    for paragraph in &bidi.paragraphs {
-        let (_, runs) = bidi.visual_runs(paragraph, paragraph.range.clone());
-        for run in runs {
-            let piece = &text[run];
-            let format = TextFormat {
-                font_id: FontId::new(style.size, family(script(piece), style.weight)),
-                color: style.colour,
-                ..TextFormat::default()
-            };
-            job.append(piece, 0.0, format);
-        }
+    for piece in pieces(text, rtl) {
+        let format = TextFormat {
+            font_id: FontId::new(style.size, family(script(&piece), style.weight)),
+            color: style.colour,
+            ..TextFormat::default()
+        };
+        job.append(&piece, 0.0, format);
     }
     painter.layout_job(job)
+}
+
+/// Marks that steer the order and are never seen. The order is taken from them first; left in the text
+/// they can come from another font and cut a run in two.
+fn is_control(c: char) -> bool {
+    matches!(c, '\u{061C}' | '\u{200E}' | '\u{200F}' | '\u{202A}'..='\u{202E}' | '\u{2066}'..='\u{2069}')
+}
+
+/// The line in the pieces to shape one by one, left to right as seen.
+///
+/// A right-to-left run is handed over word by word, last word first: egui lays the parts of a run it has
+/// to cut (another font, a neutral mark) left to right. Arabic digits are handed over one by one, since
+/// the shaper would take them for Arabic writing and turn the number around.
+pub fn pieces(text: &str, rtl: bool) -> Vec<String> {
+    let bidi = BidiInfo::new(text, rtl.then(Level::rtl));
+    let mut pieces = Vec::new();
+    for paragraph in &bidi.paragraphs {
+        let (levels, runs) = bidi.visual_runs(paragraph, paragraph.range.clone());
+        for run in runs {
+            let level = levels[run.start];
+            let seen: String = text[run].chars().filter(|c| !is_control(*c)).collect();
+            if level.is_rtl() {
+                pieces.extend(words(&seen).into_iter().rev());
+            } else if seen.chars().any(is_arabic_digit) {
+                pieces.extend(seen.chars().map(String::from));
+            } else {
+                pieces.push(seen);
+            }
+        }
+    }
+    pieces.retain(|p| !p.is_empty());
+    pieces
+}
+
+fn is_arabic_digit(c: char) -> bool {
+    matches!(c, '\u{0660}'..='\u{0669}' | '\u{06F0}'..='\u{06F9}')
+}
+
+/// The words, and between them each space or dot on its own.
+fn words(run: &str) -> Vec<String> {
+    let mut words = vec![String::new()];
+    for c in run.chars() {
+        if c.is_whitespace() || c == '\u{B7}' {
+            words.push(c.to_string());
+            words.push(String::new());
+        } else if let Some(word) = words.last_mut() {
+            word.push(c);
+        }
+    }
+    words.retain(|w| !w.is_empty());
+    words
 }
 
 /// Lines no wider than `width`, broken in the order the text is written, so that the first line holds
