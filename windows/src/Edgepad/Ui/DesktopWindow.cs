@@ -16,7 +16,7 @@ namespace Edgepad.Ui;
 /// time; closing it ends the sharing and frees it, and the tray stays. Made and closed on the UI thread;
 /// <see cref="Present"/>, <see cref="Note"/> and <see cref="Rest"/> may come from any.
 /// </summary>
-internal sealed class DesktopWindow : Form
+internal sealed partial class DesktopWindow : Form
 {
     private const int StartWidth = 360;
     private const int StartHeight = 720;
@@ -24,6 +24,10 @@ internal sealed class DesktopWindow : Form
     private const int LingerMs = 10_000;
     private const int HintMs = 6000;
     private const int WheelSideways = 0x020E;
+    private const int DisplayChanged = 0x007E;
+    private const int HitTest = 0x0084;
+    private const nint ThroughToBelow = -1; // HTTRANSPARENT
+    private const uint NearestMonitor = 2;
 
     // UI thread only.
     private static DesktopWindow? current;
@@ -43,11 +47,17 @@ internal sealed class DesktopWindow : Form
     private volatile PhoneControl? input;
     private char highSurrogate;
 
+    // The window the graphics card draws into, over the canvas and as large; UI thread only.
+    private Surface? surface;
+    private nint monitor;
+    private int rate;
+
     // 1 while a picture waits to be painted: newer ones replace it and queue nothing.
     private int pending;
 
     // Under gate.
     private Bitmap? picture;
+    private Size shown; // The live picture's size, whichever way it is drawn; empty with none.
     private bool gone;
     private double paintMs;
     private int paints;
@@ -87,6 +97,7 @@ internal sealed class DesktopWindow : Form
         hint.BackColor = palette.Card;
         hint.RightToLeft = Theme.Direction;
         canvas.Controls.Add(hint);
+        canvas.Resize += (_, _) => FillSurface();
         hintTimer.Tick += (_, _) => HideHint();
         linger.Tick += (_, _) =>
         {
@@ -164,6 +175,56 @@ internal sealed class DesktopWindow : Form
         }
     }
 
+    /// <summary>The monitor the window is on, its HMONITOR. Any thread.</summary>
+    public nint Monitor => Volatile.Read(ref monitor);
+
+    /// <summary>That monitor's refresh rate in Hz; 0 when Windows does not say. Any thread.</summary>
+    public int Rate => Volatile.Read(ref rate);
+
+    /// <summary>The window is on another monitor, or its monitor's rate changed. Raised on the UI thread.</summary>
+    public event Action? ScreenChanged;
+
+    /// <summary>
+    /// A new child window for the graphics card to draw into, any older one gone: a window takes one swap chain.
+    /// <paramref name="resized"/> runs on the UI thread when it needs drawing again, so it must not block. UI thread.
+    /// </summary>
+    public nint NewSurface(Action resized)
+    {
+        DropSurface();
+        surface = new Surface { Bounds = canvas.ClientRectangle };
+        canvas.Controls.Add(surface);
+        hint.BringToFront();
+        var made = surface.Handle;
+        surface.SizeChanged += (_, _) => resized();
+        surface.Redraw = resized;
+        return made;
+    }
+
+    /// <summary>The surface now holds a picture of this size, unless another stream has taken the window.</summary>
+    public void Presented(int width, int height, PictureSlot.Turn owner)
+    {
+        lock (gate)
+        {
+            if (gone || owner.Replaced)
+            {
+                return;
+            }
+
+            // The card draws it: no bitmap of an earlier picture is kept.
+            picture?.Dispose();
+            picture = null;
+            var same = shown == new Size(width, height);
+            shown = new Size(width, height);
+            if (same)
+            {
+                // Already on screen: nothing for the window's thread to do.
+                return;
+            }
+        }
+
+        ui.Post(_ => Reveal(), null);
+    }
+
     protected override bool ShowWithoutActivation => true;
 
     /// <summary>The note of a window with no sharing going on.</summary>
@@ -188,6 +249,8 @@ internal sealed class DesktopWindow : Form
                 picture?.Dispose();
                 picture = new Bitmap(width, height, PixelFormat.Format32bppRgb);
             }
+
+            shown = new Size(width, height);
 
             var bits = picture.LockBits(new Rectangle(0, 0, width, height), ImageLockMode.WriteOnly, PixelFormat.Format32bppRgb);
             Marshal.Copy(bgra, 0, bits.Scan0, width * height * 4);
@@ -220,6 +283,12 @@ internal sealed class DesktopWindow : Form
         Theme.IconicOnly(Handle);
     }
 
+    protected override void OnLocationChanged(EventArgs e)
+    {
+        base.OnLocationChanged(e);
+        LookAtScreen(again: false);
+    }
+
     protected override void OnLoad(EventArgs e)
     {
         base.OnLoad(e);
@@ -234,6 +303,7 @@ internal sealed class DesktopWindow : Form
     {
         base.OnDpiChanged(e);
         note.Font = Theme.Font(Theme.Scale(14f, DeviceDpi), Weight.Regular);
+        LookAtScreen(again: false);
     }
 
     // Taken here, before the form's own use of Tab and the arrows; a key taken makes no character. With Alt it is
@@ -303,6 +373,12 @@ internal sealed class DesktopWindow : Form
         }
 
         base.WndProc(ref m);
+
+        if (m.Msg == DisplayChanged)
+        {
+            // The same monitor may run at another rate now.
+            LookAtScreen(again: true);
+        }
     }
 
     protected override void OnDeactivate(EventArgs e)
@@ -372,7 +448,7 @@ internal sealed class DesktopWindow : Form
     };
 
     // Where the picture is drawn in an area: all of it, as large as it goes, in the middle.
-    private static Rectangle Fitted(Size area, Size picture)
+    internal static Rectangle Fitted(Size area, Size picture)
     {
         var scale = Math.Min((float)area.Width / picture.Width, (float)area.Height / picture.Height);
         var size = new SizeF(picture.Width * scale, picture.Height * scale);
@@ -383,8 +459,41 @@ internal sealed class DesktopWindow : Form
     {
         lock (gate)
         {
-            return picture is null ? Rectangle.Empty : Fitted(canvas.ClientSize, picture.Size);
+            return shown.IsEmpty ? Rectangle.Empty : Fitted(canvas.ClientSize, shown);
         }
+    }
+
+    private void LookAtScreen(bool again)
+    {
+        if (!IsHandleCreated)
+        {
+            return;
+        }
+
+        var now = MonitorFromWindow(Handle, NearestMonitor);
+        if (!again && now == Monitor)
+        {
+            return;
+        }
+
+        Volatile.Write(ref rate, DisplayModes.RateOf(Screen.FromHandle(Handle).DeviceName));
+        Volatile.Write(ref monitor, now);
+        ScreenChanged?.Invoke();
+    }
+
+    // Not docked or anchored: a hidden canvas is not laid out, and the hint must not shrink it.
+    private void FillSurface()
+    {
+        if (surface is not null)
+        {
+            surface.Bounds = canvas.ClientRectangle;
+        }
+    }
+
+    private void DropSurface()
+    {
+        surface?.Dispose();
+        surface = null;
     }
 
     private void Pressed(MouseEventArgs e)
@@ -481,6 +590,7 @@ internal sealed class DesktopWindow : Form
         {
             picture?.Dispose();
             picture = null;
+            shown = Size.Empty;
         }
 
         ui.Post(
@@ -489,7 +599,7 @@ internal sealed class DesktopWindow : Form
                 bool newer;
                 lock (gate)
                 {
-                    newer = picture is not null;
+                    newer = !shown.IsEmpty;
                 }
 
                 // A note asked for before the picture now waiting must not cover it.
@@ -517,6 +627,7 @@ internal sealed class DesktopWindow : Form
         note.Text = said;
         note.Visible = true;
         canvas.Visible = false;
+        DropSurface();
         HideHint();
         Interlocked.Exchange(ref pending, 0);
         AccessibleName = said;
@@ -540,13 +651,25 @@ internal sealed class DesktopWindow : Form
         lock (gate)
         {
             // A note that came after this picture has already taken it away.
-            if (picture is null)
+            if (shown.IsEmpty)
             {
                 Interlocked.Exchange(ref pending, 0);
                 return;
             }
 
-            size = picture.Size;
+            size = shown;
+        }
+
+        // A bitmap means the processor draws: the card's window would cover it.
+        bool painted;
+        lock (gate)
+        {
+            painted = picture is not null;
+        }
+
+        if (painted)
+        {
+            DropSurface();
         }
 
         Shape(size);
@@ -554,6 +677,8 @@ internal sealed class DesktopWindow : Form
         canvas.Visible = true;
         AccessibleName = Strings.Window_Picture;
         canvas.Invalidate();
+        FillSurface();
+        surface?.Redraw?.Invoke();
     }
 
     // The window takes the picture's shape once for each new size, so an app capturing it gets the picture and no bars;
@@ -596,6 +721,35 @@ internal sealed class DesktopWindow : Form
             graphics.DrawImage(picture, target, 0, 0, picture.Width, picture.Height, GraphicsUnit.Pixel, edges);
             paintMs += clock.Elapsed.TotalMilliseconds;
             paints++;
+        }
+    }
+
+    [LibraryImport("user32.dll")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    private static partial nint MonitorFromWindow(nint window, uint flags);
+
+    // The card's window. The mouse goes through it to the canvas below, so what is clicked maps as it always did.
+    private sealed class Surface : System.Windows.Forms.Control
+    {
+        public Surface()
+        {
+            SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.Opaque, true);
+            SetStyle(ControlStyles.Selectable, false);
+            TabStop = false;
+        }
+
+        // A field: a property of a control would ask the designer what to do with it.
+        public Action? Redraw;
+
+        protected override void WndProc(ref Message m)
+        {
+            if (m.Msg == HitTest)
+            {
+                m.Result = ThroughToBelow;
+                return;
+            }
+
+            base.WndProc(ref m);
         }
     }
 

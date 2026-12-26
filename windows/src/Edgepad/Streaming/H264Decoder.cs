@@ -5,7 +5,7 @@ namespace Edgepad.Streaming;
 
 /// <summary>
 /// Windows' H.264 decoder on the video card (DXVA through a D3D11 device manager), pictures copied to system memory as
-/// BGRA. Used from one MTA thread only.
+/// BGRA, or handed over as the card's own texture. Used from one MTA thread only.
 /// </summary>
 internal sealed class H264Decoder : IDisposable
 {
@@ -19,6 +19,7 @@ internal sealed class H264Decoder : IDisposable
     private const int MaxOutputsPerInput = 8;
 
     private readonly bool hardware;
+    private readonly GraphicsCard? card;
     private IMFActivate? activate;
     private IMFTransform? transform;
     private IMFDXGIDeviceManager? manager;
@@ -39,13 +40,14 @@ internal sealed class H264Decoder : IDisposable
 
     public double ConvertMs { get; private set; }
 
-    private H264Decoder(bool hardware) => this.hardware = hardware;
+    private H264Decoder(bool hardware, GraphicsCard? card) => (this.hardware, this.card) = (hardware, card);
 
     /// <summary>
     /// A decoder for pictures of about this size, or null when this laptop cannot decode on its video card.
     /// <paramref name="software"/> decodes without one: for tests only.
+    /// <paramref name="card"/> is the graphics card to decode on; without it, the default one.
     /// </summary>
-    public static H264Decoder? TryCreate(int width, int height, bool software = false)
+    public static H264Decoder? TryCreate(int width, int height, bool software = false, GraphicsCard? card = null)
     {
         try
         {
@@ -57,7 +59,7 @@ internal sealed class H264Decoder : IDisposable
             return null;
         }
 
-        var decoder = new H264Decoder(!software);
+        var decoder = new H264Decoder(!software, card);
         var started = false;
         try
         {
@@ -84,7 +86,17 @@ internal sealed class H264Decoder : IDisposable
     /// Decodes one access unit; true when a picture of <paramref name="width"/> by <paramref name="height"/> was written
     /// to <paramref name="bgra"/>. A stream smaller than it claims throws.
     /// </summary>
-    public bool Decode(byte[] unit, long time100ns, int width, int height, byte[] bgra)
+    public bool Decode(byte[] unit, long time100ns, int width, int height, byte[] bgra) =>
+        Run(unit, time100ns, buffer => Copy(buffer, width, height, bgra));
+
+    /// <summary>
+    /// The same, the picture left on the card: <paramref name="show"/> gets the decoder's texture, the slice in it and
+    /// the stream's colours, and must be done with them when it returns. <see cref="ConvertMs"/> is its time.
+    /// </summary>
+    public bool Decode(byte[] unit, long time100ns, int width, int height, Action<nint, uint, ColourMatrix> show) =>
+        Run(unit, time100ns, buffer => Hand(buffer, width, height, show));
+
+    private bool Run(byte[] unit, long time100ns, Action<IMFMediaBuffer> take)
     {
         var clock = Stopwatch.StartNew();
         ConvertMs = 0;
@@ -107,7 +119,7 @@ internal sealed class H264Decoder : IDisposable
         var shown = false;
         for (var i = 0; i < MaxOutputsPerInput; i++)
         {
-            var (more, picture) = Take(width, height, bgra);
+            var (more, picture) = Take(take);
             shown |= picture;
             if (!more)
             {
@@ -213,7 +225,16 @@ internal sealed class H264Decoder : IDisposable
 
     private void UseVideoCard()
     {
-        ScreenCapture.D3D11CreateDevice(0, HardwareDriver, 0, DeviceFlags, 0, 0, SdkVersion, out device, 0, 0);
+        if (card is null)
+        {
+            ScreenCapture.D3D11CreateDevice(0, HardwareDriver, 0, DeviceFlags, 0, 0, SdkVersion, out device, 0, 0);
+        }
+        else
+        {
+            device = card.Device;
+            _ = Marshal.AddRef(device);
+        }
+
         var direct3d = Marshal.GetObjectForIUnknown(device);
         try
         {
@@ -272,7 +293,7 @@ internal sealed class H264Decoder : IDisposable
     }
 
     // One ProcessOutput: whether to ask again, and whether a picture was written.
-    private (bool More, bool Picture) Take(int width, int height, byte[] bgra)
+    private (bool More, bool Picture) Take(Action<IMFMediaBuffer> take)
     {
         transform!.GetOutputStreamInfo(0, out var info);
         var output = new OutputDataBuffer();
@@ -303,7 +324,7 @@ internal sealed class H264Decoder : IDisposable
             sample.ConvertToContiguousBuffer(out var buffer);
             try
             {
-                Copy(buffer, width, height, bgra);
+                take(buffer);
             }
             finally
             {
@@ -329,6 +350,44 @@ internal sealed class H264Decoder : IDisposable
             {
                 Marshal.ReleaseComObject(ours);
             }
+        }
+    }
+
+    private unsafe void Hand(IMFMediaBuffer buffer, int width, int height, Action<nint, uint, ColourMatrix> show)
+    {
+        var unknown = Marshal.GetIUnknownForObject(buffer);
+        nint surface = 0;
+        nint texture = 0;
+        try
+        {
+            if (Marshal.QueryInterface(unknown, in MediaFoundation.DxgiBuffer, out surface) < 0)
+            {
+                throw new NotSupportedException("The video card does not decode this stream");
+            }
+
+            var wanted = MediaFoundation.Texture2D;
+            uint slice = 0;
+            // IMFDXGIBuffer::GetResource and GetSubresourceIndex
+            Marshal.ThrowExceptionForHR(((delegate* unmanaged<nint, Guid*, nint*, int>)Com.Method(surface, 3))(surface, &wanted, &texture));
+            Marshal.ThrowExceptionForHR(((delegate* unmanaged<nint, uint*, int>)Com.Method(surface, 4))(surface, &slice));
+
+            // D3D11_TEXTURE2D_DESC starts with the width and the height. ID3D11Texture2D::GetDesc
+            var description = stackalloc uint[11];
+            ((delegate* unmanaged<nint, uint*, void>)Com.Method(texture, 10))(texture, description);
+            if (width > description[0] || height > description[1])
+            {
+                throw new InvalidDataException("The video is smaller than it was announced");
+            }
+
+            var convert = Stopwatch.StartNew();
+            show(texture, slice, ColourMatrix.Of(matrix, range, height));
+            ConvertMs += convert.Elapsed.TotalMilliseconds;
+        }
+        finally
+        {
+            Com.Release(ref texture);
+            Com.Release(ref surface);
+            Marshal.Release(unknown);
         }
     }
 
