@@ -811,17 +811,6 @@ jobs:
           sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev
       # The version in rust-toolchain.toml.
       - run: rustup toolchain install
-      - name: Format and lock file, to take into the branch
-        if: runner.os == 'Windows'
-        run: |
-          cargo metadata --format-version 1 >/dev/null
-          cargo fmt --all
-          git diff --relative > "$RUNNER_TEMP/fix.patch"
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: runner.os == 'Windows'
-        with:
-          name: egui-fix
-          path: ${{ runner.temp }}/fix.patch
       - run: cargo fmt --all --check
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
@@ -900,7 +889,7 @@ jobs:
             $cpu = $p.TotalProcessorTime.TotalMilliseconds
             Start-Sleep 10
             $p.Refresh()
-            "$label: private $([math]::Round($p.PrivateMemorySize64 / 1MB, 1)) MB, processor $([math]::Round($p.TotalProcessorTime.TotalMilliseconds - $cpu)) ms in 10 s"
+            "${label}: private $([math]::Round($p.PrivateMemorySize64 / 1MB, 1)) MB, processor $([math]::Round($p.TotalProcessorTime.TotalMilliseconds - $cpu)) ms in 10 s"
           }
           $p = Start-Process $exe -PassThru
           Start-Sleep 8
