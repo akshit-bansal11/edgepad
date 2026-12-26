@@ -396,7 +396,7 @@ impl Page<'_> {
             .corner_radius(24)
             .inner_margin(24);
         let fresh = self.view.fresh;
-        let shown = egui::Modal::new(Id::new("dialog"))
+        let shown = egui::Modal::new(Id::unique("dialog"))
             .backdrop_color(c.scrim)
             .frame(frame)
             .show(ui.ctx(), |ui| {
@@ -431,7 +431,7 @@ impl Page<'_> {
         let c = self.c;
         let screen = ui.ctx().content_rect();
         let style = self.style(BODY, Weight::Regular, c.ink);
-        let id = Id::new("toast");
+        let id = Id::unique("toast");
         let area = egui::Area::new(id)
             .order(egui::Order::Tooltip)
             .interactable(false)
@@ -521,7 +521,7 @@ impl Page<'_> {
         let wide = self.width(ui, &label, style) + 24.0;
         let rect = Rect::from_min_size(screen.min + vec2(12.0, 12.0), vec2(wide, 36.0));
         let rect = self.flip(rect, screen);
-        let id = Id::new("skip");
+        let id = Id::unique("skip");
         let focused = ui.memory(|m| m.has_focus(id));
         let sense = if focused {
             Sense::click()
@@ -536,7 +536,7 @@ impl Page<'_> {
         if response.has_focus() {
             let painter = ui.ctx().layer_painter(egui::LayerId::new(
                 egui::Order::Foreground,
-                Id::new("skip-layer"),
+                Id::unique("skip-layer"),
             ));
             painter.rect(
                 rect,
@@ -552,7 +552,7 @@ impl Page<'_> {
 
     /// Where the skip link leads: the start of the page, from which Tab goes on.
     pub(super) fn main_start(&mut self, ui: &mut Ui) {
-        let id = Id::new("main-start");
+        let id = Id::unique("main-start");
         let wanted = std::mem::take(&mut self.view.skip);
         if wanted || ui.memory(|m| m.has_focus(id)) {
             let rect = Rect::from_min_size(ui.cursor().min, vec2(1.0, 1.0));
