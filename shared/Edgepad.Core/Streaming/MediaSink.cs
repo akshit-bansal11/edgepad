@@ -25,7 +25,7 @@ internal static class MediaSink
 {
     private const int MinSide = 160;
     private const int MaxSide = 4096;
-    private const int MaxFps = 60;
+    private const int MaxFps = RateControl.MaxFps;
 
     /// <summary>Sixty pictures, the once-a-second ALIVE and the odd CONFIG or STATE fit well under it.</summary>
     internal const int MaxRecordsPerSecond = 200;
