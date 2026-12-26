@@ -266,7 +266,11 @@ impl Page<'_> {
             (first, self.row(ui, &kept, Align::Max))
         };
         ui.add_space(4.0);
-        let gone = first.and_then(|i| [Command::ForgetAll, Command::ResetSecurity].into_iter().nth(i));
+        let gone = first.and_then(|i| {
+            [Command::ForgetAll, Command::ResetSecurity]
+                .into_iter()
+                .nth(i)
+        });
         let kept = second.and_then(|i| {
             [Command::SaveSecurity { level }, Command::CloseSecurity]
                 .into_iter()

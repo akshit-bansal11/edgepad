@@ -248,7 +248,7 @@ impl Page<'_> {
             pos2(outer.right() - end, f32::INFINITY),
         );
         let column = self.flip(column, outer);
-        let mut child = ui.new_child(UiBuilder::new().id_salt(item.id).max_rect(column));
+        let mut child = ui.new_child(UiBuilder::new().id_salt(("transfer", item.id)).max_rect(column));
         let style = self.style(BODY, Weight::Regular, c.ink);
         self.paragraph(&mut child, &item.name, style, false);
         child.add_space(4.0);
