@@ -31,6 +31,16 @@ pub fn configuration() -> WgpuConfiguration {
             .cloned()
             .ok_or_else(|| "no Direct3D 12 device".to_string())
     }));
+    // The default sets device memory aside in blocks of 256 MB for games; a window of text needs few.
+    setup.device_descriptor = Arc::new(|_| wgpu::DeviceDescriptor {
+        label: Some("edgepad"),
+        required_limits: wgpu::Limits {
+            max_texture_dimension_2d: 8192,
+            ..wgpu::Limits::default()
+        },
+        memory_hints: wgpu::MemoryHints::MemoryUsage,
+        ..wgpu::DeviceDescriptor::default()
+    });
     WgpuConfiguration {
         wgpu_setup: WgpuSetup::CreateNew(setup),
         ..WgpuConfiguration::default()

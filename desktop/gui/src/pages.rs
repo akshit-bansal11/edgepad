@@ -2,6 +2,7 @@
 //! rectangle and aligns every line to the right.
 
 use std::collections::{BTreeMap, HashMap};
+use std::sync::Arc;
 
 use edgepad_core::{
     CaptureKind, Command, Direction, Facing, Link, MediaStatus, Snapshot, Stage, Switch,
@@ -10,7 +11,7 @@ use edgepad_core::{
 use egui::epaint::{Mesh, Vertex};
 use egui::{
     pos2, vec2, Align2, Color32, CursorIcon, Id, Rect, Response, Role, Sense, Stroke, StrokeKind,
-    TextureHandle, Ui, Vec2, WidgetInfo,
+    Galley, TextureHandle, Ui, Vec2, WidgetInfo,
 };
 
 use crate::text::{line, wrap, Style, Weight};
@@ -130,21 +131,33 @@ impl Page<'_> {
         Rect::from_min_size(pos2(left, rect.top()), rect.size())
     }
 
-    /// One line in `rect` at its start, centred on its height, and known to screen readers.
+    /// Text in `rect` from its start, centred on its height, and known to screen readers. What does not
+    /// fit the width goes on the next line: nothing runs past its padding.
     fn put(&self, ui: &mut Ui, rect: Rect, text: &str, style: Style) {
-        let galley = line(ui.painter(), text, style, self.model.rtl);
-        let x = if self.model.rtl {
-            rect.right() - galley.size().x
-        } else {
-            rect.left()
-        };
-        let at = pos2(x, rect.center().y - galley.size().y / 2.0);
-        ui.painter()
-            .with_clip_rect(rect.expand(2.0).intersect(ui.clip_rect()))
-            .galley(at, galley, style.colour);
-        let id = ui.scope_id().with(("text", at.x as i32, at.y as i32, text));
+        let lines = wrap(ui.painter(), text, style, self.model.rtl, rect.width());
+        let step = style.size * 1.35;
+        let top = rect.center().y - step * lines.len() as f32 / 2.0;
+        self.lines(ui, rect, top, lines, style);
+        let id = ui
+            .scope_id()
+            .with(("text", rect.left() as i32, rect.top() as i32, text));
         ui.interact(rect, id, Sense::hover())
             .widget_info(|| WidgetInfo::labeled(Role::Label, true, text));
+    }
+
+    /// Lines already broken, down from `top`, each at the start side of `rect`.
+    fn lines(&self, ui: &Ui, rect: Rect, top: f32, lines: Vec<Arc<Galley>>, style: Style) {
+        let step = style.size * 1.35;
+        for (i, galley) in lines.into_iter().enumerate() {
+            let x = if self.model.rtl {
+                rect.right() - galley.size().x
+            } else {
+                rect.left()
+            };
+            let middle = top + step * (i as f32 + 0.5);
+            let at = pos2(x, middle - galley.size().y / 2.0);
+            ui.painter().galley(at, galley, style.colour);
+        }
     }
 
     fn width(&self, ui: &Ui, text: &str, style: Style) -> f32 {
@@ -334,27 +347,17 @@ impl Page<'_> {
     /// A row of a card: a label and, at its far end, the switch.
     fn switch(&mut self, ui: &mut Ui, key: Switch, label: &str) {
         let on = self.model.state.settings.is_on(key);
-        let (row, _) = ui.allocate_exact_size(vec2(ui.available_width(), 48.0), Sense::hover());
+        let style = self.style(BODY, Weight::Regular, self.c.ink);
+        let wide = ui.available_width();
+        let lines = wrap(ui.painter(), label, style, self.model.rtl, wide - 60.0);
+        let words = BODY * 1.35 * lines.len() as f32;
+        let (row, _) =
+            ui.allocate_exact_size(vec2(wide, (words + 8.0).max(48.0)), Sense::hover());
         let response = ui.interact(row, ui.scope_id().with(label), Sense::click());
         response.widget_info(|| WidgetInfo::selected(Role::Switch, true, on, label));
         let text = Rect::from_min_max(row.min, pos2(row.right() - 60.0, row.bottom()));
-        let galley = line(
-            ui.painter(),
-            label,
-            self.style(BODY, Weight::Regular, self.c.ink),
-            self.model.rtl,
-        );
-        let area = self.flip(text, row);
-        let x = if self.model.rtl {
-            area.right() - galley.size().x
-        } else {
-            area.left()
-        };
-        ui.painter().galley(
-            pos2(x, row.center().y - galley.size().y / 2.0),
-            galley,
-            self.c.ink,
-        );
+        let text = self.flip(text, row);
+        self.lines(ui, text, row.center().y - words / 2.0, lines, style);
         let track = Rect::from_min_size(
             pos2(row.right() - 44.0, row.center().y - 13.0),
             vec2(44.0, 26.0),
@@ -627,16 +630,24 @@ impl Page<'_> {
         };
         let rows = actions.len().div_ceil(columns);
         let each = (ui.available_width() - 12.0 * (columns - 1) as f32) / columns as f32;
+        let style = self.style(BODY, Weight::Bold, c.ink);
+        let labels = actions
+            .iter()
+            .map(|a| wrap(ui.painter(), &m.t(a.1), style, m.rtl, each - 32.0).len())
+            .max()
+            .unwrap_or(1);
+        // Padding, the icon, the space under it and the longest label.
+        let tall = (80.0 + labels as f32 * BODY * 1.35).max(112.0);
         let (grid, _) = ui.allocate_exact_size(
-            vec2(ui.available_width(), rows as f32 * 124.0 - 12.0),
+            vec2(ui.available_width(), rows as f32 * (tall + 12.0) - 12.0),
             Sense::hover(),
         );
         for (i, (glyph, key, page, command, enabled)) in actions.into_iter().enumerate() {
             let at = vec2(
                 (i % columns) as f32 * (each + 12.0),
-                (i / columns) as f32 * 124.0,
+                (i / columns) as f32 * (tall + 12.0),
             );
-            let rect = self.flip(Rect::from_min_size(grid.min + at, vec2(each, 112.0)), grid);
+            let rect = self.flip(Rect::from_min_size(grid.min + at, vec2(each, tall)), grid);
             let label = m.t(key);
             let response = self.press(ui, rect, ui.scope_id().with(key), &label, enabled);
             let fill = if enabled && response.hovered() {
@@ -654,19 +665,10 @@ impl Page<'_> {
                 (c.dim, c.dim)
             };
             icons::icon(ui.painter(), glyph, icon, tint);
-            let galley = line(
-                ui.painter(),
-                &label,
-                self.style(BODY, Weight::Bold, ink),
-                m.rtl,
-            );
-            let x = if m.rtl {
-                inner.right() - galley.size().x
-            } else {
-                inner.left()
-            };
-            ui.painter()
-                .galley(pos2(x, inner.bottom() - galley.size().y), galley, ink);
+            let style = self.style(BODY, Weight::Bold, ink);
+            let lines = wrap(ui.painter(), &label, style, m.rtl, inner.width());
+            let top = inner.bottom() - BODY * 1.35 * lines.len() as f32;
+            self.lines(ui, inner, top, lines, style);
             if response.clicked() {
                 if let Some(command) = command {
                     self.acts.push(Act::Send(command));

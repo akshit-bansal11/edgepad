@@ -1,6 +1,7 @@
 //! The pages, drawn with egui.
 #![cfg(windows)]
 
+pub mod fontfile;
 pub mod format;
 pub mod gpu;
 pub mod icons;

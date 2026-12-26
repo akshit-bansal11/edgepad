@@ -4,12 +4,13 @@
 //! egui has no bidirectional text (emilk/egui#8577). So each line is cut into its bidi runs, the runs are
 //! put in the order they are seen, and each is handed over as written, as a section of its own.
 
-use std::path::PathBuf;
 use std::sync::Arc;
 
 use egui::text::{LayoutJob, TextFormat};
 use egui::{Color32, FontData, FontDefinitions, FontFamily, FontId, Galley, Painter};
 use unicode_bidi::{BidiInfo, Level};
+
+use crate::fontfile;
 
 #[derive(Clone, Copy, PartialEq)]
 pub enum Weight {
@@ -54,13 +55,14 @@ fn family(script: Script, weight: Weight) -> FontFamily {
     FontFamily::Name(format!("{script}{weight}").into())
 }
 
-/// The first of the files that Windows has, by name in its font folder.
-fn system(names: &[&str]) -> Option<FontData> {
-    let folder = PathBuf::from(std::env::var_os("SystemRoot")?).join("Fonts");
-    names
-        .iter()
-        .find_map(|name| std::fs::read(folder.join(name)).ok())
-        .map(FontData::from_owned)
+/// The first of the files that Windows has, at the face nearest to the weight.
+fn system(names: &[&'static str], weight: u16) -> Option<FontData> {
+    names.iter().find_map(|name| {
+        let bytes = fontfile::mapped(name)?;
+        let mut data = FontData::from_static(bytes);
+        data.index = fontfile::face(bytes, weight);
+        Some(data)
+    })
 }
 
 /// Lato as shipped; the system's own for what Lato has no letters for. `language` decides whose
@@ -77,10 +79,11 @@ pub fn fonts(language: &str) -> FontDefinitions {
             .font_data
             .insert(name.into(), Arc::new(FontData::from_static(bytes)));
     }
-    let mut cjk = vec![
-        ("chinese", ["msyh.ttc", "simsun.ttc"]),
-        ("japanese", ["YuGothM.ttc", "msgothic.ttc"]),
-        ("korean", ["malgun.ttf", "gulim.ttc"]),
+    // The name, the regular files and the bold ones.
+    let mut cjk: Vec<(&str, [&'static str; 2], [&'static str; 2])> = vec![
+        ("chinese", ["msyh.ttc", "simsun.ttc"], ["msyhbd.ttc", "msyh.ttc"]),
+        ("japanese", ["YuGothM.ttc", "msgothic.ttc"], ["YuGothB.ttc", "msgothic.ttc"]),
+        ("korean", ["malgun.ttf", "gulim.ttc"], ["malgunbd.ttf", "malgun.ttf"]),
     ];
     match language {
         "ja" => cjk.swap(0, 1),
@@ -88,13 +91,17 @@ pub fn fonts(language: &str) -> FontDefinitions {
         _ => {}
     }
     let mut others = Vec::new();
-    let wanted = [
-        ("arabic", ["segoeui.ttf", "tahoma.ttf"]),
-        ("devanagari", ["Nirmala.ttc", "Nirmala.ttf"]),
+    let wanted: [(&str, [&'static str; 2], [&'static str; 2]); 2] = [
+        ("arabic", ["segoeui.ttf", "tahoma.ttf"], ["segoeuib.ttf", "tahomabd.ttf"]),
+        ("devanagari", ["Nirmala.ttc", "Nirmala.ttf"], ["NirmalaB.ttf", "Nirmala.ttc"]),
     ];
-    for (name, files) in wanted.into_iter().chain(cjk) {
-        if let Some(data) = system(&files) {
+    for (name, regular, bold) in wanted.into_iter().chain(cjk) {
+        if let Some(data) = system(&regular, 400) {
             fonts.font_data.insert(name.into(), Arc::new(data));
+            let data = system(&bold, 700).or_else(|| system(&regular, 700));
+            if let Some(data) = data {
+                fonts.font_data.insert(format!("{name}-bold"), Arc::new(data));
+            }
             others.push(name.to_string());
         }
     }
@@ -109,11 +116,16 @@ pub fn fonts(language: &str) -> FontDefinitions {
             (Weight::Bold, 700),
             (Weight::Black, 900),
         ] {
+            let bold = |name: &String| match weight {
+                Weight::Regular => name.clone(),
+                _ => format!("{name}-bold"),
+            };
             let mut list = vec![format!("lato{number}")];
-            list.extend(others.iter().cloned());
-            if others.iter().any(|n| n == own) {
-                list.insert(0, own.to_string());
+            list.extend(others.iter().map(bold));
+            if let Some(first) = others.iter().find(|n| *n == own) {
+                list.insert(0, bold(first));
             }
+            list.retain(|name| fonts.font_data.contains_key(name));
             fonts.families.insert(family(kind, weight), list);
         }
     }
