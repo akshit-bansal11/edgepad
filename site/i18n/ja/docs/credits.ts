@@ -6,7 +6,7 @@ const credits = {
   "docs.credits.title": "ライセンスとクレジット",
   "docs.credits.lede": "MIT。",
   "docs.credits.icons":
-    "スマホアプリのアイコンはEdgepadのために描かれた同アプリ独自のものです。デスクトップアプリのアイコンは{lucide}（ISCライセンス）で、Feather由来の数点はMITです。デスクトップアプリはLucide本来のパスを描いており、ライセンス文はアイコンのそばに、exeの中に同梱されています。APKにも`assets/licenses/Lucide-LICENSE.txt`として入っています。アプリのロゴにある音符が今もLucideのものだからです。",
+    "スマホアプリのアイコンの多くは{lucide}（ISCライセンス、一部はFeather由来でMIT）を手本に描かれ、残りはEdgepad独自のものです。デスクトップアプリのアイコンは、一部がLucide本来のパス、一部がEdgepadが描いたもので、ライセンス文はアイコンのそばに、exeの中に同梱されています。APKにも`assets/licenses/Lucide-LICENSE.txt`として入っています。",
   "docs.credits.typeface":
     "書体はŁukasz Dziedzic作の{lato}（SIL Open Font License 1.1）です。両方のアプリがこれを同梱しており、そのライセンスはAPKの中に`assets/licenses/Lato-OFL.txt`として、exeの中にはフォントのそばに含まれています。本サイトも同じライセンスのもと、コードを{jetbrainsMono}で組んでいます。",
   "docs.credits.logos":

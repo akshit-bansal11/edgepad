@@ -6,7 +6,7 @@ const credits = {
   "docs.credits.title": "लाइसेंस और क्रेडिट",
   "docs.credits.lede": "MIT.",
   "docs.credits.icons":
-    "फ़ोन ऐप के आइकन Edgepad के अपने हैं, उसी के लिए बनाए गए. डेस्कटॉप ऐप्स के आइकन {lucide} के हैं, ISC लाइसेंस; जो कुछ Feather से आए हैं वे MIT हैं. डेस्कटॉप ऐप्स Lucide के अपने पाथ बनाते हैं, और लाइसेंस का टेक्स्ट exe के अंदर आइकन के बगल में आता है. APK भी इसे `assets/licenses/Lucide-LICENSE.txt` के रूप में साथ रखता है, क्योंकि ऐप लोगो का संगीत का नोट अब भी Lucide का ही है.",
+    "फ़ोन ऐप के कई आइकन {lucide} को देखकर बनाए गए हैं, ISC लाइसेंस, कुछ हिस्से Feather से MIT के तहत; बाकी Edgepad के अपने हैं. डेस्कटॉप ऐप्स के आइकन में कुछ Lucide के अपने पाथ हैं और कुछ Edgepad ने बनाए हैं, और लाइसेंस का टेक्स्ट exe के अंदर आइकन के बगल में आता है. APK भी इसे `assets/licenses/Lucide-LICENSE.txt` के रूप में साथ रखता है.",
   "docs.credits.typeface":
     "टाइपफ़ेस {lato} है, Łukasz Dziedzic का, SIL Open Font License 1.1. दोनों ऐप इसे बंडल करते हैं, और इसका लाइसेंस APK के अंदर `assets/licenses/Lato-OFL.txt` के रूप में और exe के अंदर फ़ॉन्ट के बगल में आता है. यह साइट भी कोड {jetbrainsMono} में सेट करती है, उसी लाइसेंस के तहत.",
   "docs.credits.logos":

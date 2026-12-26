@@ -6,7 +6,7 @@ const credits = {
   "docs.credits.title": "许可与致谢",
   "docs.credits.lede": "MIT。",
   "docs.credits.icons":
-    "手机应用的图标由 Edgepad 自行绘制。桌面应用的图标来自 {lucide}（ISC 许可），少数来自 Feather（MIT 许可）。桌面应用直接绘制 Lucide 的路径，许可文本随图标一起内置在 exe 中。APK 也在 `assets/licenses/Lucide-LICENSE.txt` 中附带了该许可，因为应用标志中的音符仍来自 Lucide。",
+    "手机应用的许多图标参照 {lucide} 绘制（ISC 许可，部分来自 Feather，MIT 许可），其余由 Edgepad 自行设计。桌面应用的图标一部分直接使用 Lucide 的路径，一部分由 Edgepad 绘制，许可文本随图标一起内置在 exe 中。APK 也在 `assets/licenses/Lucide-LICENSE.txt` 中附带了该许可。",
   "docs.credits.typeface":
     "字体采用 Łukasz Dziedzic 设计的 {lato}，使用 SIL Open Font License 1.1 许可。两端应用均内置了该字体，许可文件随 APK 位于 `assets/licenses/Lato-OFL.txt`，在 exe 中则位于字体旁。本站的代码也使用同一许可下的 {jetbrainsMono}。",
   "docs.credits.logos":

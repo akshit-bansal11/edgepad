@@ -6,7 +6,7 @@ const credits = {
   "docs.credits.title": "الرخصة والاعتمادات",
   "docs.credits.lede": "MIT.",
   "docs.credits.icons":
-    "أيقونات تطبيق الهاتف خاصة بـEdgepad، رُسمت من أجله. وأيقونات تطبيقات سطح المكتب هي {lucide}، برخصة ISC؛ والقليل منها جاء من Feather تحت رخصة MIT. وترسم تطبيقات سطح المكتب مسارات Lucide نفسها، ويأتي نص الرخصة داخل ملف exe بجانب الأيقونات. ويحمله ملف APK أيضًا كـ`assets/licenses/Lucide-LICENSE.txt`، لأن النوتة الموسيقية في شعار التطبيق لا تزال من Lucide.",
+    "كثير من أيقونات تطبيق الهاتف مرسوم على غرار {lucide}، برخصة ISC، وأجزاء من Feather تحت رخصة MIT؛ والباقي خاص بـEdgepad. أما أيقونات تطبيقات سطح المكتب فبعضها مسارات Lucide نفسها وبعضها من رسم Edgepad، ويأتي نص الرخصة داخل ملف exe بجانب الأيقونات. ويحمله ملف APK أيضًا كـ`assets/licenses/Lucide-LICENSE.txt`.",
   "docs.credits.typeface":
     "الخط هو {lato}، من تصميم Łukasz Dziedzic، برخصة SIL Open Font License 1.1. ويضمّنه التطبيقان كلاهما، وتأتي رخصته داخل ملف APK كـ`assets/licenses/Lato-OFL.txt` وداخل ملف exe بجانب الخطوط. ويعرض هذا الموقع الشيفرة أيضًا بخط {jetbrainsMono}، تحت الرخصة نفسها.",
   "docs.credits.logos":

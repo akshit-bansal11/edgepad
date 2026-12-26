@@ -6,7 +6,7 @@ const credits = {
   "docs.credits.title": "Licentie en verantwoording",
   "docs.credits.lede": "MIT.",
   "docs.credits.icons":
-    "De pictogrammen van de telefoonapp zijn van Edgepad zelf, ervoor getekend. De pictogrammen van de desktopapps komen van {lucide}, ISC-licentie; de paar die van Feather kwamen, zijn MIT. De desktopapps tekenen de eigen paden van Lucide, en de licentietekst wordt meegeleverd in de exe naast de pictogrammen. De APK bevat hem ook als `assets/licenses/Lucide-LICENSE.txt`, omdat de muzieknoot in het logo van de app nog steeds van Lucide is.",
+    "Veel pictogrammen van de telefoonapp zijn getekend naar {lucide}, ISC-licentie, met delen uit Feather onder MIT; de rest is van Edgepad zelf. De pictogrammen van de desktopapps zijn deels de eigen paden van Lucide en deels door Edgepad getekend, en de licentietekst wordt meegeleverd in de exe naast de pictogrammen. De APK bevat hem ook als `assets/licenses/Lucide-LICENSE.txt`.",
   "docs.credits.typeface":
     "Het lettertype is {lato}, van Łukasz Dziedzic, SIL Open Font License 1.1. Beide apps bundelen het, en de licentie wordt meegeleverd in de APK als `assets/licenses/Lato-OFL.txt` en in de exe naast de lettertypen. Deze site zet code ook in {jetbrainsMono}, onder dezelfde licentie.",
   "docs.credits.logos":
