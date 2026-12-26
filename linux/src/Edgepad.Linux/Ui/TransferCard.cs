@@ -136,10 +136,12 @@ internal sealed class TransferCard
     private const double Width = 380;
     private const double Margin = 16;
 
-    private const string PauseGlyph = "M3,2 H6 V12 H3 Z M8,2 H11 V12 H8 Z";
-    private const string PlayGlyph = "M3,1.5 L12,7 L3,12.5 Z";
-    private const string StopGlyph = "M3,3 H11 V11 H3 Z";
-    private const string CloseGlyph = "M3,3 L11,11 M11,3 L3,11";
+    private const string PauseGlyph =
+        "M7.5 5H9.5A1 1 0 0 1 10.5 6V18A1 1 0 0 1 9.5 19H7.5A1 1 0 0 1 6.5 18V6A1 1 0 0 1 7.5 5Z"
+        + "M14.5 5H16.5A1 1 0 0 1 17.5 6V18A1 1 0 0 1 16.5 19H14.5A1 1 0 0 1 13.5 18V6A1 1 0 0 1 14.5 5Z";
+    private const string PlayGlyph = "M8 5.5V18.5L19 12Z";
+    private const string StopGlyph = "M8 6H16A2 2 0 0 1 18 8V16A2 2 0 0 1 16 18H8A2 2 0 0 1 6 16V8A2 2 0 0 1 8 6Z";
+    private const string CloseGlyph = "M6 6L18 18M18 6L6 18";
 
     private static readonly TimeSpan LingerDone = TimeSpan.FromSeconds(3);
 
@@ -312,7 +314,7 @@ internal sealed class TransferCard
         bar.ColumnDefinitions[1].Width = new GridLength(1 - share, GridUnitType.Star);
 
         var label = view.Paused ? LinuxStrings.Xfer_Resume : LinuxStrings.Xfer_Pause;
-        pauseButton.Content = Glyph(view.Paused ? PlayGlyph : PauseGlyph, Look.Current.Ink, stroke: false);
+        pauseButton.Content = Glyph(view.Paused ? PlayGlyph : PauseGlyph, Look.Current.Ink);
         AutomationProperties.SetName(pauseButton, label);
         ToolTip.SetTip(pauseButton, label);
     }
@@ -382,17 +384,17 @@ internal sealed class TransferCard
         detail.VerticalAlignment = VerticalAlignment.Center;
         detail.Margin = new Thickness(0, 0, 4, 0);
 
-        pauseButton = IconButton(look, LinuxStrings.Xfer_Pause, Glyph(PauseGlyph, look.Ink, stroke: false), () =>
+        pauseButton = IconButton(look, LinuxStrings.Xfer_Pause, Glyph(PauseGlyph, look.Ink), () =>
         {
             var sending = view.Sending;
             _ = view.Paused ? resume(sending) : pause(sending);
         });
-        stopButton = IconButton(look, LinuxStrings.Xfer_Stop, Glyph(StopGlyph, look.Danger, stroke: false), () =>
+        stopButton = IconButton(look, LinuxStrings.Xfer_Stop, Glyph(StopGlyph, look.Danger), () =>
         {
             stoppedHere = true;
             stop(view.Sending);
         });
-        var close = IconButton(look, LinuxStrings.Common_Close, Glyph(CloseGlyph, look.Dim, stroke: true), CloseTapped);
+        var close = IconButton(look, LinuxStrings.Common_Close, Glyph(CloseGlyph, look.Dim), CloseTapped);
 
         fill = new Border { Background = look.Accent, CornerRadius = new CornerRadius(2) };
         bar = new Grid
@@ -501,16 +503,27 @@ internal sealed class TransferCard
         }
     }
 
-    private static GlyphPath Glyph(string data, IBrush brush, bool stroke) => new()
+    // Line icons on the set's 24 unit grid: the box scales the drawing and its pen together.
+    private static Viewbox Glyph(string data, IBrush brush) => new()
     {
-        Data = Geometry.Parse(data),
-        Width = 14,
-        Height = 14,
-        Stretch = Stretch.Uniform,
-        Fill = stroke ? null : brush,
-        Stroke = stroke ? brush : null,
-        StrokeThickness = 1.6,
-        StrokeLineCap = PenLineCap.Round,
+        Width = 18,
+        Height = 18,
+        Child = new Canvas
+        {
+            Width = 24,
+            Height = 24,
+            Children =
+            {
+                new GlyphPath
+                {
+                    Data = Geometry.Parse(data),
+                    Stroke = brush,
+                    StrokeThickness = 1.75,
+                    StrokeLineCap = PenLineCap.Round,
+                    StrokeJoin = PenLineJoin.Round,
+                },
+            },
+        },
     };
 
     private static Button Link(Look look, Action click)
