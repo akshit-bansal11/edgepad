@@ -22,6 +22,9 @@ import me.akshitbansal.edgepad.surface.Profile
 import me.akshitbansal.edgepad.surface.Seek
 import me.akshitbansal.edgepad.surface.Strokes
 import me.akshitbansal.edgepad.surface.resolveStoredDial
+import me.akshitbansal.edgepad.video.DEFAULT_RATE
+import me.akshitbansal.edgepad.video.MAX_RATE
+import me.akshitbansal.edgepad.video.MIN_RATE
 import java.io.File
 import kotlin.properties.ReadWriteProperty
 import kotlin.reflect.KProperty
@@ -189,6 +192,12 @@ class Settings(
 
     /** Use this phone's camera on the laptop. Off turns every laptop down without a question. */
     var phoneCamera by flag("phoneCamera", true)
+
+    /** Screens are sent as fast as the connection allows; off holds them at [frameRate]. */
+    var flexibleRate by flag("flexibleRate", true)
+
+    var frameRate: Int by
+        pref({ prefs.getInt("frameRate", DEFAULT_RATE).coerceIn(MIN_RATE, MAX_RATE) }) { putInt("frameRate", it) }
 
     /** A tick on taps, buttons and dial steps at the Media volume (the Accessibility page); [Sounds.on] mirrors it. */
     var sounds by flag("sounds", false)

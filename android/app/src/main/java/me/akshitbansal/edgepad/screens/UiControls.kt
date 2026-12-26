@@ -275,6 +275,7 @@ private fun Ui.segmentedControl(
 internal fun Ui.ruler(
     max: Int,
     progress: Int,
+    dots: Boolean = true,
     onChange: (Int) -> Unit,
 ): SeekBar =
     SeekBar(context).apply {
@@ -294,7 +295,7 @@ internal fun Ui.ruler(
                 dp(TICK_BELOW_DP),
                 0,
                 0,
-            )
+            ).takeIf { dots }
         thumb = HandleArt(dp(THUMB_DP), Ui.KNOB_COLOR, palette.line, dp(Space.HAIR).toFloat())
         progressTintList = null
         progressBackgroundTintList = null
@@ -329,6 +330,8 @@ internal fun Ui.slider(
     progress: Int,
     valueOf: (Int) -> CharSequence,
     tile: Tile? = null,
+    /** A dot under each step; off where there are too many to tell apart. */
+    dots: Boolean = true,
     onChange: (Int) -> Unit,
 ): LinearLayout =
     LinearLayout(context).apply {
@@ -346,7 +349,7 @@ internal fun Ui.slider(
         // percent" says nothing about a key size of 1.4x. It is told what the row shows instead.
         lateinit var track: SeekBar
         track =
-            ruler(steps, progress) { step ->
+            ruler(steps, progress, dots) { step ->
                 val now = valueOf(step)
                 value.text = now
                 track.stateDescriptionCompat = now

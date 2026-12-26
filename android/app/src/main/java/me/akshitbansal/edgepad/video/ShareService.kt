@@ -24,6 +24,7 @@ import android.view.Display
 import android.view.Surface
 import android.widget.Toast
 import me.akshitbansal.edgepad.R
+import me.akshitbansal.edgepad.Settings
 import me.akshitbansal.edgepad.link.LinkHooks
 import me.akshitbansal.edgepad.link.media.MediaSocket
 import me.akshitbansal.edgepad.openAppIntent
@@ -195,6 +196,12 @@ class ShareService : Service() {
             R.string.display_share_no_encoder,
         ) {
         private var display: VirtualDisplay? = null
+
+        override val flex = FlexRate()
+        private val settings = Settings(this@ShareService)
+
+        /** Read every second, so a change in Settings reaches a running share. */
+        override fun ownLimit(): RateLimit = ownRate(settings)
 
         /** The captured area: the screen, or from Android 14 the one app the person chose. */
         private var sourceWidth = 0

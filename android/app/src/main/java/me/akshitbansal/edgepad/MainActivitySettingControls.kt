@@ -51,7 +51,9 @@ import me.akshitbansal.edgepad.surface.Profiles
 import me.akshitbansal.edgepad.surface.Shapes
 import me.akshitbansal.edgepad.surface.Strokes
 import me.akshitbansal.edgepad.video.CameraConsent
+import me.akshitbansal.edgepad.video.MIN_RATE
 import me.akshitbansal.edgepad.video.RemoteStreams
+import me.akshitbansal.edgepad.video.screenMaxRate
 import kotlin.math.roundToInt
 
 // The one definition of every setting's control, used by its page and by the search alike.
@@ -185,6 +187,10 @@ private fun MainActivity.settingControl(
 
         SettingKey.PHONE_CAMERA -> {
             phoneCamera(label)
+        }
+
+        SettingKey.FRAME_RATE -> {
+            frameRate(label)
         }
 
         SettingKey.HOLD -> {
@@ -690,6 +696,26 @@ private fun MainActivity.phoneCamera(label: String): View {
             syncService()
         }
     return column(toggle, allowed)
+}
+
+/** The switch, and while it is off the rate to hold, up to what this screen does. A running share reads both. */
+private fun MainActivity.frameRate(label: String): View {
+    val max = screenMaxRate()
+    val slider =
+        ui.slider(
+            ui.string(R.string.frame_rate),
+            max - MIN_RATE,
+            minOf(settings.frameRate, max) - MIN_RATE,
+            { at -> ui.string(R.string.frame_rate_value, at + MIN_RATE) },
+            dots = false,
+        ) { at -> settings.frameRate = at + MIN_RATE }
+    slider.visibility = if (settings.flexibleRate) View.GONE else View.VISIBLE
+    val toggle =
+        ui.toggle(label, settings.flexibleRate, Tiles.DIAL_FEEL) {
+            settings.flexibleRate = it
+            slider.visibility = if (it) View.GONE else View.VISIBLE
+        }
+    return column(toggle, slider)
 }
 
 /** Steps 1 to 5, with the glow beside the slider at the size it is on. */

@@ -20,6 +20,8 @@ import java.io.IOException
  */
 class ScreenDecoder(
     private val handler: Handler,
+    /** The most pictures a second this view asked for. */
+    private val rate: () -> Int,
     private val ack: (Int) -> Unit,
     private val askKeyframe: () -> Unit,
     private val onShown: () -> Unit,
@@ -37,6 +39,10 @@ class ScreenDecoder(
     private var errors = 0
     private var givenUp = false
 
+    /** Pictures put on the surface since the view opened; any thread may read it. */
+    @Volatile var drawn = 0
+        private set
+
     // What the first device test asks of this phone's decoder; counts only, said once when the view ends.
     private var inside = 0
     private var held = 0
@@ -49,11 +55,15 @@ class ScreenDecoder(
         if (open()) askKeyframe()
     }
 
-    /** A new size is a new codec; the source sends a keyframe after it, so none is asked for. */
+    /**
+     * A new size is a new codec; the source sends a keyframe after it, so none is asked for. The same size is a new
+     * rate, and the codec takes it as it is.
+     */
     fun config(
         nextWidth: Int,
         nextHeight: Int,
     ) {
+        if (codec != null && nextWidth == width && nextHeight == height) return
         close()
         width = nextWidth
         height = nextHeight
@@ -90,6 +100,12 @@ class ScreenDecoder(
         if (givenUp || blocked || width == 0 || !target.isValid) return false
         val format = MediaFormat.createVideoFormat(MediaFormat.MIMETYPE_VIDEO_AVC, width, height)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) format.setInteger(MediaFormat.KEY_LOW_LATENCY, 1)
+        // Only above the usual rate: a decoder run flat out costs power.
+        val wanted = rate()
+        if (wanted > ScreenEncoder.FPS) {
+            format.setInteger(MediaFormat.KEY_OPERATING_RATE, wanted)
+            format.setInteger(MediaFormat.KEY_PRIORITY, 0)
+        }
         return try {
             val next = MediaCodec.createByCodecName(name)
             codec = next
@@ -213,6 +229,7 @@ class ScreenDecoder(
                 }
                 ledger.output(info.presentationTimeUs.toInt(), SystemClock.uptimeMillis())
                 inside--
+                drawn++
                 watch()
                 errors = 0
                 if (!shown) {
@@ -241,6 +258,24 @@ class ScreenDecoder(
         const val VIDEO_AT = 7
 
         private const val MAX_ERRORS = 3
+
+        /** Whether that decoder does [width] by [height] at [rate]; true when it will not say. */
+        fun keepsUp(
+            width: Int,
+            height: Int,
+            rate: Int,
+        ): Boolean {
+            val video =
+                MediaCodecList(MediaCodecList.REGULAR_CODECS)
+                    .codecInfos
+                    .firstOrNull { it.name == hardwareAvc }
+                    ?.getCapabilitiesForType(MediaFormat.MIMETYPE_VIDEO_AVC)
+                    ?.videoCapabilities ?: return true
+            val wide = width / video.widthAlignment * video.widthAlignment
+            val high = height / video.heightAlignment * video.heightAlignment
+            if (!video.isSizeSupported(wide, high)) return true
+            return video.areSizeAndRateSupported(wide, high, rate.toDouble())
+        }
 
         /** The phone's hardware H.264 decoder, or null when it has none. Looked up once; not for the main thread. */
         val hardwareAvc: String? by lazy {
