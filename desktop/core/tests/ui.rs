@@ -15,7 +15,11 @@ fn read(path: &str) -> String {
 }
 
 fn sources(folder: &Path, out: &mut Vec<String>) {
-    for entry in fs::read_dir(folder).unwrap() {
+    // A folder that has been removed has nothing to add.
+    let Ok(entries) = fs::read_dir(folder) else {
+        return;
+    };
+    for entry in entries {
         let path = entry.unwrap().path();
         let ext = path.extension().and_then(|e| e.to_str()).unwrap_or("");
         if path.is_dir() {
@@ -35,6 +39,7 @@ fn every_key_used_exists_and_none_is_left_over() {
     sources(&root().join("ui"), &mut files);
     sources(&root().join("core/src"), &mut files);
     sources(&root().join("app/src"), &mut files);
+    sources(&root().join("gui/src"), &mut files);
 
     let mut used = Vec::new();
     for source in &files {
@@ -78,7 +83,7 @@ const COMMANDS: [&str; 12] = [
 #[test]
 fn every_webcam_state_has_its_text() {
     let en: BTreeMap<String, String> = serde_json::from_str(&read("ui/strings/en.json")).unwrap();
-    let page = read("ui/pages/camera.js");
+    let page = read("gui/src/pages.rs");
     for state in [
         WebcamState::Unsupported,
         WebcamState::NotInstalled,
@@ -94,7 +99,7 @@ fn every_webcam_state_has_its_text() {
         let key = format!("webcam.{}", name.as_str().unwrap());
         assert!(en.contains_key(&key), "{key} is not in en.json");
         assert!(
-            page.contains(&format!("'{key}'")),
+            page.contains(&format!("\"{key}\"")),
             "{key} is not on the page"
         );
     }
@@ -157,7 +162,7 @@ fn the_engines_words_have_a_place_in_the_app() {
 
     let feed = read(&format!("{shared}/Transfer/TransferFeed.cs"));
     let failures = feed.split("enum TransferFailure {").nth(1).unwrap();
-    let files = read("ui/pages/files.js");
+    let files = read("gui/src/pages/files.rs");
     for name in failures.split('}').next().unwrap().split(',') {
         let name = name.trim();
         let key = format!("why.{}{}", name[..1].to_lowercase(), &name[1..]);
@@ -167,15 +172,15 @@ fn the_engines_words_have_a_place_in_the_app() {
     let unpacked = read("../windows/src/Edgepad/Desktop/AppFiles.cs");
     assert!(unpacked.contains("\"EdgepadApp.exe\""));
     assert!(unpacked.contains("\"edgepad-camera-setup.exe\""));
-    assert!(read("app/src/webcam.rs").contains("\"edgepad-camera-setup.exe\""));
+    assert!(read("gui/src/webcam.rs").contains("\"edgepad-camera-setup.exe\""));
 }
 
 /// A window built focused is forced forward the same way `set_focus` is (clippy.toml bans that).
 #[test]
 fn the_window_is_built_unfocused() {
-    let shell = read("app/src/shell.rs");
-    assert_eq!(shell.matches("WebviewWindowBuilder::new(").count(), 1);
-    assert!(shell.contains(".focused(false);"));
+    let app = read("gui/src/app.rs");
+    assert_eq!(app.matches(".create_window(").count(), 1);
+    assert!(app.contains(".with_active(false)"));
 }
 
 #[test]
