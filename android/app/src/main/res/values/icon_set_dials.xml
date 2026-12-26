@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The shape of ic_set_dials, a stand-in: a new one is a change to this file alone. A line's colour is only its strength. -->
+<!-- The shape of ic_set_dials: the ticks of Edgepad's logo. Another shape is a change to this file alone. A line's colour
+     is only its strength. -->
 <resources>
   <color name="ic_set_dials_line">#FF000000</color>
-  <string name="ic_set_dials_solid" translatable="false">M5.5 12.5a6.5 6.5 0 1 0 13 0a6.5 6.5 0 1 0 -13 0Z</string>
-  <string name="ic_set_dials_line" translatable="false">M12 2.5h0.01M19.07 5.43h0.01M4.93 5.43h0.01M22 12.5h0.01M2 12.5h0.01M19.07 19.57h0.01M4.93 19.57h0.01</string>
-  <string name="ic_set_dials_accent" translatable="false">M12 12.5L15.75 8.75</string>
+  <string name="ic_set_dials_solid" translatable="false">M0 0</string>
+  <string name="ic_set_dials_line" translatable="false">M9.4 21H3M10.25 16.55L4.37 14.11M16.55 10.25L14.11 4.37M21 9.4V3</string>
+  <string name="ic_set_dials_accent" translatable="false">M12.78 12.78L7.03 7.03</string>
 </resources>
