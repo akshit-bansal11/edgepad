@@ -106,7 +106,10 @@ fn groups(state: &Snapshot) -> [(&'static str, Rows); 7] {
         ("settings.general", general),
         ("tray.clipboardGroup", clipboard),
         ("tray.notifications", notifications),
-        ("settings.integrations", vec![("settings.stats", Item::Stats)]),
+        (
+            "settings.integrations",
+            vec![("settings.stats", Item::Stats)],
+        ),
         ("settings.developers", developers),
         (
             "settings.updates",

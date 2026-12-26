@@ -856,8 +856,7 @@ impl Page<'_> {
             } else {
                 format!("{kind}: {}", item.target)
             };
-            let (row, _) =
-                ui.allocate_exact_size(vec2(ui.available_width(), 56.0), Sense::hover());
+            let (row, _) = ui.allocate_exact_size(vec2(ui.available_width(), 56.0), Sense::hover());
             rows.push((row, index));
             let grip = Rect::from_min_size(pos2(row.left(), row.top() + 8.0), vec2(32.0, 40.0));
             let grip = self.flip(grip, row);
@@ -883,9 +882,7 @@ impl Page<'_> {
             icons::icon(ui.painter(), "grip", at, c.dim);
             self.ring(ui, &response, grip, 10.0);
             if response.drag_stopped() {
-                dropped = ui
-                    .input(|i| i.pointer.interact_pos())
-                    .map(|at| (index, at));
+                dropped = ui.input(|i| i.pointer.interact_pos()).map(|at| (index, at));
             }
             let mut step = self.arrows(ui, &response, Modifiers::NONE);
             if response.dragged() {
@@ -899,8 +896,7 @@ impl Page<'_> {
             let response = self.press(ui, body, id, &spoken, true);
             let current = open == Some(index);
             if current {
-                response
-                    .widget_info(|| WidgetInfo::selected(Role::Button, true, true, &spoken));
+                response.widget_info(|| WidgetInfo::selected(Role::Button, true, true, &spoken));
                 ui.painter().rect_filled(body, 10.0, c.accent_soft);
             } else if response.hovered() {
                 ui.painter().rect_filled(body, 10.0, c.faint);
@@ -1050,7 +1046,13 @@ impl Page<'_> {
                     item.target.clone()
                 };
                 let style = self.style(BODY, Weight::Bold, c.ink);
-                let lines = wrap(ui.painter(), &keys, style, m.rtl, ui.available_width() - 24.0);
+                let lines = wrap(
+                    ui.painter(),
+                    &keys,
+                    style,
+                    m.rtl,
+                    ui.available_width() - 24.0,
+                );
                 let tall = lines.len() as f32 * BODY * 1.35 + 8.0;
                 let wide = lines.iter().map(|l| l.size().x).fold(0.0, f32::max) + 24.0;
                 let (row, _) =

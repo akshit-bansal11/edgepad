@@ -1344,7 +1344,15 @@ impl Page<'_> {
             let name = m.t("files.reveal");
             let salt = egui::UiBuilder::new().id_salt(("shot", &shot.id));
             let mut keyed = ui.new_child(salt.max_rect(item));
-            if self.button(&mut keyed, show, &name, Some("folder"), Kind::Plain, true, true) {
+            if self.button(
+                &mut keyed,
+                show,
+                &name,
+                Some("folder"),
+                Kind::Plain,
+                true,
+                true,
+            ) {
                 self.acts.push(Act::ShowCapture(shot.id));
             }
         }

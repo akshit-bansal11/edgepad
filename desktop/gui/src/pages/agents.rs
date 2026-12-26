@@ -135,8 +135,7 @@ impl Page<'_> {
             let label = self.model.t("agents.copy");
             if self.start_button(ui, &label, Some("clipboard"), developer) {
                 let id = agent.id.clone();
-                self.acts
-                    .push(Act::Send(Command::CopyAgentCommands { id }));
+                self.acts.push(Act::Send(Command::CopyAgentCommands { id }));
             }
         }
         ui.add_space(8.0);
@@ -270,7 +269,8 @@ impl Page<'_> {
         let tall = galley.size().y + 24.0;
         let (rect, _) = ui.allocate_exact_size(vec2(all, tall), Sense::hover());
         ui.painter().rect_filled(rect, 10.0, self.c.faint);
-        ui.painter().galley(rect.min + vec2(12.0, 12.0), galley, ink);
+        ui.painter()
+            .galley(rect.min + vec2(12.0, 12.0), galley, ink);
         ui.interact(rect, ui.scope_id().with("commands"), Sense::hover())
             .widget_info(|| WidgetInfo::labeled(Role::Label, true, text));
     }

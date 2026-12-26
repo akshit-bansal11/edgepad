@@ -349,7 +349,10 @@ impl Worker {
             return;
         }
         let key = flags & 1 == 1;
-        let written = match recording.timeline.push(key, u64::from_le_bytes(*time), data) {
+        let written = match recording
+            .timeline
+            .push(key, u64::from_le_bytes(*time), data)
+        {
             Step::Nothing => Ok(()),
             Step::Open(header) => open(&recording.path, recording.size, recording.turn, &header)
                 .map(|file| recording.file = Some(file)),

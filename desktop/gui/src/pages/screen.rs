@@ -66,7 +66,12 @@ impl Page<'_> {
                 "window" => ("monitor", m.t("media.window"), None),
                 "off" if !self.can_show() => ("wifi", m.t("state.needNetwork"), None),
                 "off" => {
-                    let button = (m.t("screen.start"), Some("play"), Kind::Primary, Some(start));
+                    let button = (
+                        m.t("screen.start"),
+                        Some("play"),
+                        Kind::Primary,
+                        Some(start),
+                    );
                     ("monitor", m.t("screen.off"), Some(button))
                 }
                 _ => self.waiting(status, start, stop),

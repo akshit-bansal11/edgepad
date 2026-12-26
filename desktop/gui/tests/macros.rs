@@ -70,7 +70,10 @@ fn folders_have_a_limit_and_names_of_their_own() {
         folders.add("Folder");
     }
     assert_eq!(folders.rows.len(), 12);
-    assert_eq!(folders.rows.get(2).map(|f| f.name.as_str()), Some("Folder 2"));
+    assert_eq!(
+        folders.rows.get(2).map(|f| f.name.as_str()),
+        Some("Folder 2")
+    );
     assert!(folders.is_dirty(&list().folders));
 }
 

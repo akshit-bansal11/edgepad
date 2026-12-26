@@ -122,7 +122,8 @@ fn check(items: &[Item], state: &Snapshot, pages: &str, switches: &mut u32) {
                 assert!(action(id, state).is_some(), "{id}");
                 // The camera is a button on its page, not a stored setting.
                 if *id != "camera" {
-                    let Some(Action::Run(Command::SetSwitch { key, .. })) = action(id, state) else {
+                    let Some(Action::Run(Command::SetSwitch { key, .. })) = action(id, state)
+                    else {
                         panic!("{id} is not a switch");
                     };
                     let name = format!("Switch::{key:?}");

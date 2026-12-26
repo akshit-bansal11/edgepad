@@ -459,8 +459,7 @@ impl App {
         let built = Menu::new();
         let applied = entries(&next.0)
             .is_ok_and(|list| list.iter().all(|e| built.append(e.as_ref()).is_ok()))
-            && mark(dots, dark)
-                .is_some_and(|icon| tray.set_icon(Some(icon)).is_ok());
+            && mark(dots, dark).is_some_and(|icon| tray.set_icon(Some(icon)).is_ok());
         if applied {
             tray.set_menu(Some(Box::new(built)));
         }

@@ -165,10 +165,11 @@ impl Page<'_> {
         let m = self.model;
         let c = self.c;
         let off = m.state.phone.is_none();
-        let title = m.state.phone.as_ref().map_or_else(
-            || m.t("state.noPhone"),
-            |p| m.named("files.drop", &p.name),
-        );
+        let title = m
+            .state
+            .phone
+            .as_ref()
+            .map_or_else(|| m.t("state.noPhone"), |p| m.named("files.drop", &p.name));
         let background = ui.painter().add(Shape::Noop);
         let outer = ui.available_rect_before_wrap();
         let content = outer.shrink2(vec2(24.0, 0.0)).translate(vec2(0.0, 48.0));
@@ -220,7 +221,13 @@ impl Page<'_> {
         let mut controls = Vec::new();
         if item.can_retry {
             let label = m.t("files.retry");
-            controls.push((label, "refresh-cw", Kind::Plain, false, Command::RetryTransfer));
+            controls.push((
+                label,
+                "refresh-cw",
+                Kind::Plain,
+                false,
+                Command::RetryTransfer,
+            ));
         }
         if !item.finished {
             let (key, glyph) = if item.paused {
@@ -248,7 +255,11 @@ impl Page<'_> {
             pos2(outer.right() - end, f32::INFINITY),
         );
         let column = self.flip(column, outer);
-        let mut child = ui.new_child(UiBuilder::new().id_salt(("transfer", item.id)).max_rect(column));
+        let mut child = ui.new_child(
+            UiBuilder::new()
+                .id_salt(("transfer", item.id))
+                .max_rect(column),
+        );
         let style = self.style(BODY, Weight::Regular, c.ink);
         self.paragraph(&mut child, &item.name, style, false);
         child.add_space(4.0);
@@ -264,12 +275,9 @@ impl Page<'_> {
             let all = child.available_width();
             let wide = self.width(&child, &why, bad).min(all / 2.0);
             let room = all - wide - 12.0;
-            let tall = (wrap(child.painter(), &file.name, name, m.rtl, room).len() as f32
-                * BODY
-                * 1.35)
-                .max(
-                    wrap(child.painter(), &why, bad, m.rtl, wide).len() as f32 * SMALL * 1.35,
-                );
+            let tall =
+                (wrap(child.painter(), &file.name, name, m.rtl, room).len() as f32 * BODY * 1.35)
+                    .max(wrap(child.painter(), &why, bad, m.rtl, wide).len() as f32 * SMALL * 1.35);
             let (row, _) = child.allocate_exact_size(vec2(all, tall + 2.0), Sense::hover());
             let left = Rect::from_min_size(row.min, vec2(room, row.height()));
             self.put(&mut child, self.flip(left, row), &file.name, name);

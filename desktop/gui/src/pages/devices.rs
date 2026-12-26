@@ -54,7 +54,15 @@ impl Page<'_> {
             vec2(width, 40.0),
         );
         let rect = self.flip(rect, head);
-        if self.button(ui, rect, &label, Some("qr-code"), Kind::Primary, true, false) {
+        if self.button(
+            ui,
+            rect,
+            &label,
+            Some("qr-code"),
+            Kind::Primary,
+            true,
+            false,
+        ) {
             self.open_dialog(Dialog::Pair);
         }
         ui.add_space(GAP);
@@ -171,7 +179,15 @@ impl Page<'_> {
         // Its own id, by the device and not by its place.
         let salt = UiBuilder::new().id_salt(("forget", &device.id));
         let mut keyed = ui.new_child(salt.max_rect(row));
-        if self.button(&mut keyed, at, &label, Some("trash"), Kind::GhostDanger, true, true) {
+        if self.button(
+            &mut keyed,
+            at,
+            &label,
+            Some("trash"),
+            Kind::GhostDanger,
+            true,
+            true,
+        ) {
             let id = device.id.clone();
             self.acts.push(Act::Send(Command::ForgetDevice { id }));
         }
