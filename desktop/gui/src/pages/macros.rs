@@ -1121,7 +1121,7 @@ impl Page<'_> {
                     }
                 }
                 let texture = preview
-                    .and_then(|_| state.picture.as_ref())
+                    .and(state.picture.as_ref())
                     .and_then(|p| p.1.as_ref());
                 if let Some(texture) = texture {
                     let uv = Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0));
