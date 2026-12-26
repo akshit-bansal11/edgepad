@@ -362,7 +362,8 @@ impl App {
             acts = pages::draw(ui, model, view);
         });
         self.trace.add("frames".into(), 1);
-        self.trace.add("us run_ui".into(), start.elapsed().as_micros());
+        self.trace
+            .add("us run_ui".into(), start.elapsed().as_micros());
         for cause in shown.context.repaint_causes() {
             self.trace.add(format!("cause {cause}"), 1);
         }
@@ -373,7 +374,8 @@ impl App {
         let primitives = shown
             .context
             .tessellate(output.shapes, output.pixels_per_point);
-        self.trace.add("us tessellate".into(), start.elapsed().as_micros());
+        self.trace
+            .add("us tessellate".into(), start.elapsed().as_micros());
         let start = Instant::now();
         shown.painter.paint_and_update_textures(
             ViewportId::ROOT,
@@ -384,7 +386,8 @@ impl App {
             Vec::new(),
             &shown.window,
         );
-        self.trace.add("us present".into(), start.elapsed().as_micros());
+        self.trace
+            .add("us present".into(), start.elapsed().as_micros());
         let delay = output
             .viewport_output
             .get(&ViewportId::ROOT)

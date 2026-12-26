@@ -4,11 +4,11 @@
 //! borrow the page and the value at once:
 //! `let mut state = std::mem::take(&mut self.view.macros); ...; self.view.macros = state;`
 
-use egui::{
-    pos2, vec2, Align, Align2, Color32, CursorIcon, FontId, Frame, Id, Margin, Rect, Response, Role,
-    ScrollArea, Sense, Stroke, StrokeKind, TextEdit, Ui, UiBuilder, Vec2, WidgetInfo,
-};
 use edgepad_core::Command;
+use egui::{
+    pos2, vec2, Align, Align2, Color32, CursorIcon, FontId, Frame, Id, Margin, Rect, Response,
+    Role, ScrollArea, Sense, Stroke, StrokeKind, TextEdit, Ui, UiBuilder, Vec2, WidgetInfo,
+};
 
 use super::{Act, Page, BODY, SMALL, TITLE};
 use crate::text::{regular, wrap, Weight};
@@ -58,10 +58,7 @@ impl Page<'_> {
         let wide = ui.available_width();
         let widths: Vec<f32> = buttons
             .iter()
-            .map(|b| {
-                self.button_width(ui, &b.label, b.glyph, false)
-                    .min(wide)
-            })
+            .map(|b| self.button_width(ui, &b.label, b.glyph, false).min(wide))
             .collect();
         let mut responses = Vec::new();
         let mut first = 0;
@@ -91,7 +88,12 @@ impl Page<'_> {
 
     /// A word of less weight than what is around it.
     pub fn word(&self, ui: &mut Ui, rect: Rect, text: &str) {
-        self.put(ui, rect, text, self.style(BODY, Weight::Regular, self.c.dim));
+        self.put(
+            ui,
+            rect,
+            text,
+            self.style(BODY, Weight::Regular, self.c.dim),
+        );
     }
 
     /// A row of a card: a label, and at its far end what `content` draws into a rectangle `wide`
@@ -117,7 +119,10 @@ impl Page<'_> {
             words + 56.0
         };
         let (row, _) = ui.allocate_exact_size(vec2(all, height), Sense::hover());
-        let text = Rect::from_min_size(row.min, vec2(room, if beside { height } else { words + 8.0 }));
+        let text = Rect::from_min_size(
+            row.min,
+            vec2(room, if beside { height } else { words + 8.0 }),
+        );
         let text = self.flip(text, row);
         self.lines(ui, text, text.center().y - words / 2.0, lines, style);
         ui.interact(text, ui.scope_id().with(("setting", label)), Sense::hover())
@@ -185,9 +190,7 @@ impl Page<'_> {
             .rect_filled(self.flip(bar, rect), 3.0, self.c.accent);
         let id = ui.scope_id().with(("progress", name));
         let response = ui.interact(rect, id, Sense::hover());
-        response.widget_info(|| {
-            WidgetInfo::labeled(Role::ProgressIndicator, true, name)
-        });
+        response.widget_info(|| WidgetInfo::labeled(Role::ProgressIndicator, true, name));
         ui.ctx().accesskit_node_builder(id, |node| {
             node.set_numeric_value(f64::from(percent));
             node.set_min_numeric_value(0.0);
@@ -300,13 +303,7 @@ impl Page<'_> {
         response
     }
 
-    fn field_ring(
-        &self,
-        ui: &Ui,
-        at: egui::layers::ShapeIdx,
-        response: &Response,
-        rect: Rect,
-    ) {
+    fn field_ring(&self, ui: &Ui, at: egui::layers::ShapeIdx, response: &Response, rect: Rect) {
         if response.has_focus() {
             let stroke = Stroke::new(2.0, self.c.accent);
             ui.painter().set(
@@ -456,7 +453,13 @@ impl Page<'_> {
                 Stroke::new(1.0, c.line),
                 StrokeKind::Inside,
             );
-            self.lines(ui, rect.shrink2(vec2(16.0, 0.0)), rect.top() + 12.0, lines, style);
+            self.lines(
+                ui,
+                rect.shrink2(vec2(16.0, 0.0)),
+                rect.top() + 12.0,
+                lines,
+                style,
+            );
             let said = ui.scope_id().with("said");
             ui.interact(rect, said, Sense::hover())
                 .widget_info(|| WidgetInfo::labeled(Role::Status, true, text));
@@ -489,7 +492,9 @@ impl Page<'_> {
             });
             return;
         }
-        let message = self.model.t(health.message.as_deref().unwrap_or("error.engine"));
+        let message = self
+            .model
+            .t(health.message.as_deref().unwrap_or("error.engine"));
         self.blank(ui, "circle-alert", &message);
         ui.ctx().accesskit_node_builder(ui.unique_id(), |node| {
             node.set_role(Role::Alert);
@@ -497,7 +502,12 @@ impl Page<'_> {
         });
         // Only the sample engine can start over.
         if self.model.state.settings.scenario.is_some()
-            && self.lone_button(ui, &self.model.t("common.retry"), Some("refresh-cw"), Kind::Primary)
+            && self.lone_button(
+                ui,
+                &self.model.t("common.retry"),
+                Some("refresh-cw"),
+                Kind::Primary,
+            )
         {
             self.acts.push(Act::Send(Command::Retry));
         }
@@ -557,6 +567,12 @@ impl Page<'_> {
 
     /// Small print under a row.
     pub fn note(&self, ui: &mut Ui, text: &str) {
-        self.paragraph(ui, text, self.style(SMALL, Weight::Regular, self.c.dim), false);
+        self.paragraph(
+            ui,
+            text,
+            self.style(SMALL, Weight::Regular, self.c.dim),
+            false,
+        );
     }
 }
+

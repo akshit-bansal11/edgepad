@@ -5,8 +5,8 @@ use std::collections::{BTreeMap, HashMap};
 use std::sync::Arc;
 
 use edgepad_core::{
-    CaptureKind, Command, Direction, Facing, Link, MediaStatus, Snapshot, Stage, Switch,
-    Status, VideoState, WebcamState,
+    CaptureKind, Command, Direction, Facing, Link, MediaStatus, Snapshot, Stage, Status, Switch,
+    VideoState, WebcamState,
 };
 use egui::epaint::{Mesh, Vertex};
 use egui::{
@@ -217,10 +217,7 @@ fn leave(model: &mut Model) -> Option<Command> {
         _ => return None,
     };
     // An installed webcam goes on without its page.
-    let webcam = matches!(
-        model.webcam,
-        Some(WebcamState::Ready | WebcamState::InUse)
-    );
+    let webcam = matches!(model.webcam, Some(WebcamState::Ready | WebcamState::InUse));
     if stream == 3 && webcam {
         return None;
     }
