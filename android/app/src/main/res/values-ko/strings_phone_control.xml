@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="phone_control">노트북에서 제어</string>
+  <string name="phone_control">노트북에서 조작</string>
   <string name="phone_control_about">화면을 표시하는 동안 페어링한 노트북이 이 휴대전화를 탭, 스크롤, 입력할 수 있게 합니다. 그때만 작동하며 아무것도 저장하지 않습니다.</string>
   <string name="phone_control_sheet">화면을 표시하는 동안 노트북이 이 휴대전화를 탭, 스크롤, 입력할 수 있습니다. Android의 접근성에서 켜야 합니다.</string>
   <string name="phone_control_restricted">‘제한된 설정’이 표시되면 Edgepad 앱 정보에서 메뉴를 열고 ‘제한된 설정 허용’을 탭하세요.</string>

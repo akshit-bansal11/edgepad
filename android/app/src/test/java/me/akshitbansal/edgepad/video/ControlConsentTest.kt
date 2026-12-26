@@ -1,6 +1,10 @@
 package me.akshitbansal.edgepad.video
 
+import me.akshitbansal.edgepad.screens.SettingKey
+import me.akshitbansal.edgepad.screens.SettingsCatalogue
+import me.akshitbansal.edgepad.screens.givesMore
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
@@ -19,17 +23,36 @@ class ControlConsentTest {
             Consent.BLUETOOTH_PAIRING to "MainActivityNavigation.kt",
             Consent.SHARING_QUESTIONS to "MainActivityNavigation.kt",
             Consent.CONTROL_SHEET to "MainActivitySettingControls.kt",
-            Consent.CAMERA_SETTING to "MainActivitySettingControls.kt",
-            Consent.CONTROL_SETTING to "MainActivitySettingControls.kt",
+            Consent.SETTING to "MainActivitySettingControls.kt",
         )
 
     @Test
     fun everySurfaceIsListedAndGuarded() {
         assertEquals(Consent.entries.toSet(), surfaces.keys)
         for ((consent, path) in surfaces) {
-            val source = File("src/main/java/me/akshitbansal/edgepad/$path").readText()
+            val source = source(path)
             val guarded = Regex("""Consents\.guard\(\w+, Consent\.${consent.name}\)""")
             assertTrue("$path does not guard ${consent.name}", guarded.containsMatchIn(source))
         }
     }
+
+    @Test
+    fun everyGuardedSettingIsBuiltThroughTheGuard() {
+        val controls = source("MainActivitySettingControls.kt")
+        assertTrue("if (givesMore(def.key)) Consents.guard(control, Consent.SETTING)" in controls)
+        // The pages and the search both build through settingView.
+        val pages = source("MainActivitySettings.kt")
+        assertTrue("settingView(SettingsCatalogue.of(key), hooks)" in pages)
+        assertTrue("settingView(def, hooks)" in pages)
+        val listed = SettingsCatalogue.all().map { it.key }.toSet()
+        for (key in SettingKey.entries.filter(::givesMore)) {
+            assertTrue(key.name, key in listed)
+        }
+        assertTrue(givesMore(SettingKey.CLIPBOARD))
+        assertTrue(givesMore(SettingKey.PHONE_NOTIFICATIONS))
+        assertTrue(givesMore(SettingKey.STAY_CONNECTED))
+        assertFalse(givesMore(SettingKey.THEME))
+    }
+
+    private fun source(path: String): String = File("src/main/java/me/akshitbansal/edgepad/$path").readText()
 }

@@ -17,8 +17,8 @@ enum class Consent {
     BLUETOOTH_PAIRING,
     SHARING_QUESTIONS,
     CONTROL_SHEET,
-    CAMERA_SETTING,
-    CONTROL_SETTING,
+    /** A setting that [me.akshitbansal.edgepad.screens.givesMore]. */
+    SETTING,
 }
 
 /**

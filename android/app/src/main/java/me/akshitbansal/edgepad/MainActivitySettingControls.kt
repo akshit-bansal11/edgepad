@@ -47,6 +47,7 @@ import me.akshitbansal.edgepad.screens.ThemeReveal
 import me.akshitbansal.edgepad.screens.Tiles
 import me.akshitbansal.edgepad.screens.TipCard
 import me.akshitbansal.edgepad.screens.choices
+import me.akshitbansal.edgepad.screens.givesMore
 import me.akshitbansal.edgepad.screens.openOver
 import me.akshitbansal.edgepad.screens.segmented
 import me.akshitbansal.edgepad.screens.slider
@@ -94,6 +95,8 @@ internal fun MainActivity.settingView(
     hooks: SettingHooks,
 ): View? {
     val control = settingControl(def, hooks) ?: return null
+    // The one place a setting's control is built, for its page and the search alike.
+    if (givesMore(def.key)) Consents.guard(control, Consent.SETTING)
     val reason = (if (def.needsLaptop) missing(def.key) else null) ?: return control
     ui.enable(control, false)
     return LinearLayout(this).apply {
@@ -705,7 +708,7 @@ private fun MainActivity.phoneCamera(label: String): View {
             if (!it) RemoteStreams.asks.switchedOff()
             syncService()
         }
-    return column(toggle, allowed).also { Consents.guard(it, Consent.CAMERA_SETTING) }
+    return column(toggle, allowed)
 }
 
 /**
@@ -747,7 +750,6 @@ private fun MainActivity.phoneControl(label: String): View {
             override fun onViewDetachedFromWindow(v: View) = v.viewTreeObserver.removeOnWindowFocusChangeListener(focus)
         },
     )
-    Consents.guard(made, Consent.CONTROL_SETTING)
     // Only what Android was asked for at the time is controllable, so a share already running may have to end first.
     val next = ui.secondary(ui.string(R.string.phone_control_next))
     next.visibility = if (ShareService.controlWaits) View.VISIBLE else View.GONE

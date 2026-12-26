@@ -24,6 +24,8 @@ import me.akshitbansal.edgepad.protocol.Feature
 import me.akshitbansal.edgepad.protocol.FileStatus
 import me.akshitbansal.edgepad.protocol.Frame
 import me.akshitbansal.edgepad.surface.ControlSurface
+import me.akshitbansal.edgepad.video.Consent
+import me.akshitbansal.edgepad.video.Consents
 
 private const val MATCH = ViewGroup.LayoutParams.MATCH_PARENT
 private const val SIDE_DP = 200f
@@ -213,11 +215,15 @@ class CaptureScreen(
     private fun destination(): View {
         CaptureInbox.install(ui.context, target())
         if (available) send(target().frame())
-        return ui.toggleChip(ui.string(R.string.capture_to_phone), settings.captureToPhone) { _, on ->
-            settings.captureToPhone = on
-            CaptureInbox.target = target()
-            send(target().frame())
-        }
+        val chip =
+            ui.toggleChip(ui.string(R.string.capture_to_phone), settings.captureToPhone) { _, on ->
+                settings.captureToPhone = on
+                CaptureInbox.target = target()
+                send(target().frame())
+            }
+        // The same setting as in Settings, where it is not the laptop's to change either.
+        Consents.guard(chip, Consent.SETTING)
+        return chip
     }
 
     /**

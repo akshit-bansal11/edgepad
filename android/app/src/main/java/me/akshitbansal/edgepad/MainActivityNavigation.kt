@@ -268,22 +268,24 @@ internal fun MainActivity.goTo(asked: Screen) {
             }
 
             Screen.SHARING -> {
-                SharingScreen.build(
-                    ui,
-                    settings,
-                    onChanged = {
-                        shareClipboard()
-                        syncService()
-                    },
-                    onContinue = {
-                        // Written even if untouched, and first: see [SharingMigration].
-                        settings.stayConnected = settings.stayConnected
-                        settings.sharingAsked = true
-                        goTo(if (connected) Screen.SURFACE else Screen.PAIRING)
-                        // Held back until the question was answered; see askNotifications.
-                        if (serviceUp) askNotifications()
-                    },
-                ).also { Consents.guard(it, Consent.SHARING_QUESTIONS) }
+                val page =
+                    SharingScreen.build(
+                        ui,
+                        settings,
+                        onChanged = {
+                            shareClipboard()
+                            syncService()
+                        },
+                        onContinue = {
+                            // Written even if untouched, and first: see [SharingMigration].
+                            settings.stayConnected = settings.stayConnected
+                            settings.sharingAsked = true
+                            goTo(if (connected) Screen.SURFACE else Screen.PAIRING)
+                            // Held back until the question was answered; see askNotifications.
+                            if (serviceUp) askNotifications()
+                        },
+                    )
+                page.also { Consents.guard(it, Consent.SHARING_QUESTIONS) }
             }
 
             Screen.SETTINGS -> {
