@@ -1,5 +1,6 @@
 package me.akshitbansal.edgepad
 
+import android.Manifest
 import android.content.pm.PackageManager
 import me.akshitbansal.edgepad.MainActivity.Companion.REQUEST_BLUETOOTH
 import me.akshitbansal.edgepad.MainActivity.Companion.REQUEST_CAMERA
