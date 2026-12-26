@@ -22,7 +22,6 @@ import me.akshitbansal.edgepad.MainActivity.Companion.laptopScreens
 import me.akshitbansal.edgepad.MainActivity.Companion.secure
 import me.akshitbansal.edgepad.MainActivity.Companion.settingsHub
 import me.akshitbansal.edgepad.MainActivity.Companion.showsRtt
-import me.akshitbansal.edgepad.MainActivity.Companion.tripStarts
 import me.akshitbansal.edgepad.MainActivity.Screen
 import me.akshitbansal.edgepad.gamepad.GamepadLayout
 import me.akshitbansal.edgepad.hid.HidPairing
@@ -157,15 +156,14 @@ internal fun MainActivity.goTo(asked: Screen) {
     // Any way onto a screen other than Devices, or onto Devices from somewhere that is not Settings' Laptops row, ends the trip.
     if (next != Screen.PAIRING) devicesFromSettings = false
     picker.showBack(devicesFromSettings)
-    // Cleared at the screens that start a trip of their own.
-    if (next in tripStarts) childFrom = null
+    childFrom = childFromAfter(childFrom, next)
     screen = next
     // The laptop reports the app in front while the Profiles screen is open, even before there is a profile.
     if ((previous == Screen.PROFILES) != (next == Screen.PROFILES)) syncForegroundWatch()
     if (previous != Screen.PROFILES) pickingProfileApp = false
     // A screen under Settings names the one Back leads to; so does the guide opened from the Devices list.
     ui.backOverride =
-        if (inSettings(next) && next != Screen.SETTINGS && next != Screen.APPS && settings.onboarded) {
+        if (inSettings(next) && next != Screen.SETTINGS && settings.onboarded) {
             getString(screenTitle(childFrom ?: settingsParent(next)))
         } else {
             null
@@ -769,7 +767,7 @@ internal fun MainActivity.stepBack(): Boolean {
         Screen.ACCESSIBILITY, Screen.GESTURES, Screen.SHAPES, Screen.CORNERS, Screen.DIAL_FEEL, Screen.PROFILES,
         Screen.OVERLAYS, Screen.OVERLAY_LAYOUT, Screen.GAMEPAD_LAYOUT, Screen.GUIDE,
         -> {
-            goTo(childFrom ?: settingsParent(screen))
+            goTo(childBackTo(screen, childFrom))
         }
 
         Screen.RECONNECTING -> {
@@ -784,18 +782,18 @@ internal fun MainActivity.stepBack(): Boolean {
 
         // Reached from the first run's guide, or from Settings once that is over.
         Screen.USES -> {
-            goTo(if (settings.onboarded) childFrom ?: settingsParent(screen) else Screen.ONBOARDING)
+            goTo(if (settings.onboarded) childBackTo(screen, childFrom) else Screen.ONBOARDING)
         }
 
         // The picker's steps first, as its on-screen back takes them: a system back went straight to Shapes and
         // threw the drawn stroke away (5.4.3, Galaxy M42).
         Screen.SHAPE_DRAW -> {
-            if (shapeBack?.invoke() != true) goTo(Screen.SHAPES)
+            if (shapeBack?.invoke() != true) goTo(childBackTo(screen, childFrom))
         }
 
         // Opened from the macros or their settings, which are only there while the link holds.
         Screen.APPS -> {
-            goTo(if (connected) childFrom ?: Screen.MACROS else Screen.PAIRING)
+            goTo(if (connected) childBackTo(screen, childFrom) else Screen.PAIRING)
         }
 
         // Back is Cancel: the attempt ends, and onClosed takes the screen to Devices.

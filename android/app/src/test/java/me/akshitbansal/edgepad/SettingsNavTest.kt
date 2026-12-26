@@ -3,6 +3,7 @@ package me.akshitbansal.edgepad
 import me.akshitbansal.edgepad.MainActivity.Screen
 import me.akshitbansal.edgepad.screens.SettingPage
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Test
 
 class SettingsNavTest {
@@ -27,6 +28,35 @@ class SettingsNavTest {
     @Test
     fun withoutALaptopBackLeadsToDevices() {
         buttons.forEach { assertEquals(Screen.PAIRING, settingsBackTo(it, connected = false)) }
+    }
+
+    /** Presses Back from [start] until Settings, failing if a press stays on its page or Settings never comes. */
+    private fun walkBack(
+        start: Screen,
+        openedBy: Screen?,
+    ) {
+        var at = start
+        var childFrom = openedBy
+        repeat(MainActivity.settingsHub.size) {
+            if (at == Screen.SETTINGS) return
+            val next = childBackTo(at, childFrom)
+            assertNotEquals("$start opened by $openedBy", at, next)
+            childFrom = childFromAfter(childFrom, next)
+            at = next
+        }
+        assertEquals("$start opened by $openedBy", Screen.SETTINGS, at)
+    }
+
+    @Test
+    fun backFromEveryPageEndsAtSettings() {
+        (MainActivity.settingsHub - Screen.SETTINGS).forEach { page ->
+            // By a row on the page above it, then by a search result on Settings.
+            walkBack(page, null)
+            walkBack(page, Screen.SETTINGS)
+        }
+        // "Add from laptop", on the Macros page and as a search result.
+        walkBack(Screen.APPS, Screen.SETTINGS_MACROS)
+        walkBack(Screen.APPS, Screen.SETTINGS)
     }
 
     @Test

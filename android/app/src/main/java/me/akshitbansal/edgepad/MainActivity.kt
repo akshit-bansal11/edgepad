@@ -196,6 +196,7 @@ class MainActivity :
         val childFrom: Screen?,
         val settingsFromControls: Boolean,
         val settingsQuery: String,
+        val settingsLeft: Int,
         val scrolled: Map<String, Int>,
         val devicesFromSettings: Boolean,
         val dialsHidden: Boolean,
@@ -363,6 +364,9 @@ class MainActivity :
 
     /** What the Settings search field holds, kept while a result's page is open. */
     internal var settingsQuery = ""
+
+    /** How far down the groups of Settings were when the search began. */
+    internal var settingsLeft = 0
 
     /** What opened a screen under Settings, when it was not the page above it; null otherwise. */
     internal var childFrom: Screen? = null
@@ -650,6 +654,7 @@ class MainActivity :
             childFrom = retained.childFrom
             settingsFromControls = retained.settingsFromControls
             settingsQuery = retained.settingsQuery
+            settingsLeft = retained.settingsLeft
             ui.scrolled.putAll(retained.scrolled)
             // And a rotation on Devices opened from Settings keeps Back going to Settings.
             devicesFromSettings = retained.devicesFromSettings
@@ -705,6 +710,7 @@ class MainActivity :
             childFrom,
             settingsFromControls,
             settingsQuery,
+            settingsLeft,
             ui.scrolled,
             devicesFromSettings,
             dialsHidden,

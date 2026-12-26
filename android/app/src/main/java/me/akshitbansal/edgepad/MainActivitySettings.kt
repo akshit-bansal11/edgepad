@@ -157,13 +157,20 @@ private fun MainActivity.settingsSearch(): SettingsScreen.Search {
                 SettingsSearch.Entry(def, settingName(def), words.joinToString(" ") { ui.string(it) })
             }.also { index = it }
 
-    return SettingsScreen.Search(settingsQuery, onQuery = { settingsQuery = it }) { query ->
+    fun results(query: String): List<View> =
         SettingsSearch.find(query, entries()).mapNotNull { def ->
             val control = built.getOrPut(def) { settingView(def, hooks) } ?: return@mapNotNull null
             (control.parent as? ViewGroup)?.removeView(control)
             resultCard(def, control)
         }
-    }
+
+    return SettingsScreen.Search(
+        settingsQuery,
+        onQuery = { settingsQuery = it },
+        results = ::results,
+        left = settingsLeft,
+        onLeft = { settingsLeft = it },
+    )
 }
 
 /** Controls that do not show the setting's name themselves, so a result writes it over them. */

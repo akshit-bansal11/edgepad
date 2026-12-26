@@ -1,6 +1,7 @@
 package me.akshitbansal.edgepad
 
 import me.akshitbansal.edgepad.MainActivity.Companion.laptopScreens
+import me.akshitbansal.edgepad.MainActivity.Companion.tripStarts
 import me.akshitbansal.edgepad.MainActivity.Screen
 import me.akshitbansal.edgepad.screens.SettingPage
 
@@ -38,6 +39,29 @@ internal fun settingsParent(screen: Screen): Screen =
         Screen.USES -> Screen.SETTINGS_ABOUT
         else -> Screen.SETTINGS
     }
+
+/**
+ * Where Back leads from a screen under Settings, and from the app list: what opened it, or else the page above it.
+ * The shape picker always steps back to the shapes.
+ */
+internal fun childBackTo(
+    screen: Screen,
+    childFrom: Screen?,
+): Screen =
+    when (screen) {
+        Screen.SHAPE_DRAW -> settingsParent(screen)
+        Screen.APPS -> childFrom ?: Screen.MACROS
+        else -> childFrom ?: settingsParent(screen)
+    }
+
+/**
+ * What [childFrom] still holds once [next] is on show: nothing at a screen that starts a trip of its own, and nothing
+ * once Back has arrived there, or the next Back would lead to the same page for ever.
+ */
+internal fun childFromAfter(
+    childFrom: Screen?,
+    next: Screen,
+): Screen? = childFrom.takeUnless { next in tripStarts || next == it }
 
 /**
  * Where Back from Settings leads: the screen it was opened from, or the Devices list when that screen needs a laptop

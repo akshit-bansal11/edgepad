@@ -36,12 +36,15 @@ object SettingsScreen {
 
     /**
      * The search: [query] is what the field holds as the page is built, [onQuery] hears every edit, and [results]
-     * makes a card for each setting that matches.
+     * makes a card for each setting that matches. [left] is where the groups were when the search began, and [onLeft]
+     * hears it, so it outlives a rebuild of the page.
      */
     class Search(
         val query: String,
         val onQuery: (String) -> Unit,
         val results: (String) -> List<View>,
+        val left: Int,
+        val onLeft: (Int) -> Unit,
     )
 
     /**
@@ -90,8 +93,9 @@ object SettingsScreen {
             }
         val scroll = page.getChildAt(1) as ScrollView
         // Where the groups were when a search began, so clearing the field brings the page back there.
-        var left = 0
-        var searching = false
+        var left = search.left
+        // A page rebuilt with a search showing already has that position: its own scroll is not the groups'.
+        var searching = search.query.isNotBlank()
 
         fun show(query: String) {
             search.onQuery(query)
@@ -107,8 +111,9 @@ object SettingsScreen {
             if (!searching) {
                 searching = true
                 left = scroll.scrollY
-                list.visibility = View.GONE
+                search.onLeft(left)
             }
+            list.visibility = View.GONE
             val results = search.results(query)
             results.forEach { found.addView(it) }
             count.text =
