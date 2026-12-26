@@ -353,9 +353,11 @@ impl Page<'_> {
         let step = style.size * 1.35;
         let top = rect.center().y - step * lines.len() as f32 / 2.0;
         self.lines(ui, rect, top, lines, style);
+        // Where it lies inside its own `ui`: the same after scrolling.
+        let at = (rect.min - ui.max_rect().min).round();
         let id = ui
             .scope_id()
-            .with(("text", rect.left() as i32, rect.top() as i32, text));
+            .with(("text", at.x.to_bits(), at.y.to_bits(), text));
         ui.interact(rect, id, Sense::hover())
             .widget_info(|| WidgetInfo::labeled(Role::Label, true, text));
     }
@@ -460,7 +462,7 @@ impl Page<'_> {
         enabled: bool,
         icon_only: bool,
     ) -> Response {
-        let id = ui.scope_id().with(("button", label, rect.top() as i32));
+        let id = ui.scope_id().with(("button", label));
         let response = self.press(ui, rect, id, label, enabled);
         let c = self.c;
         let hovered = enabled && response.hovered();
@@ -949,8 +951,11 @@ impl Page<'_> {
         );
         let reveal = self.flip(reveal, row);
         let name = m.t("files.reveal");
+        // Its own ids, by the row and not by its place.
+        let salt = egui::UiBuilder::new().id_salt(("sent", item.id));
+        let mut keyed = ui.new_child(salt.max_rect(row));
         if self.button(
-            ui,
+            &mut keyed,
             reveal,
             &name,
             Some("folder-open"),
@@ -1282,7 +1287,9 @@ impl Page<'_> {
             );
             let show = self.flip(show, inner);
             let name = m.t("files.reveal");
-            if self.button(ui, show, &name, Some("folder"), Kind::Plain, true, true) {
+            let salt = egui::UiBuilder::new().id_salt(("shot", &shot.id));
+            let mut keyed = ui.new_child(salt.max_rect(item));
+            if self.button(&mut keyed, show, &name, Some("folder"), Kind::Plain, true, true) {
                 self.acts.push(Act::Send(Command::Reveal { id: shot.id }));
             }
         }

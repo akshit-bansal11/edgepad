@@ -286,13 +286,16 @@ impl Page<'_> {
             Direction::Receive => "download",
         };
         self.tile(ui, self.flip(tile, row), glyph);
+        // Their own ids, by the transfer and not by its place.
+        let salt = UiBuilder::new().id_salt(("controls", item.id));
+        let mut keyed = ui.new_child(salt.max_rect(row));
         let mut x = row.right() - end + 12.0;
         for ((label, glyph, kind, round, command), width) in controls.into_iter().zip(widths) {
             let at = Rect::from_min_size(pos2(x, row.center().y - 20.0), vec2(width, 40.0));
             x += width + 12.0;
             let at = self.flip(at, row);
             let enabled = !round || !item.cancelling;
-            if self.button(ui, at, &label, Some(glyph), kind, enabled, round) {
+            if self.button(&mut keyed, at, &label, Some(glyph), kind, enabled, round) {
                 self.acts.push(super::Act::Send(command));
             }
         }

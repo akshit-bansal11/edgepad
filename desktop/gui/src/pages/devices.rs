@@ -168,7 +168,10 @@ impl Page<'_> {
         );
         let at = self.flip(at, row);
         let label = m.t("devices.forget");
-        if self.button(ui, at, &label, Some("trash"), Kind::GhostDanger, true, true) {
+        // Its own id, by the device and not by its place.
+        let salt = UiBuilder::new().id_salt(("forget", &device.id));
+        let mut keyed = ui.new_child(salt.max_rect(row));
+        if self.button(&mut keyed, at, &label, Some("trash"), Kind::GhostDanger, true, true) {
             let id = device.id.clone();
             self.acts.push(Act::Send(Command::ForgetDevice { id }));
         }
