@@ -16,6 +16,8 @@ const install = {
   "docs.install.windowsArchBadge": "64 بت",
   "docs.install.windowsStep1":
     "نزّل {file}. فهو ملف واحد مكتفٍ بذاته؛ ولا شيء آخر يحتاج إلى تثبيت، ولا يحتاج اللابتوب إلى \u2066.NET\u2069.",
+  "docs.install.windowsStep1Setup":
+    "نزّل {file} وشغّله: يثبّت Edgepad لحسابك، دون صلاحيات المسؤول ودون الحاجة إلى ‎.NET. ولتشغيله دون تثبيت، نزّل {portable} بدلاً منه: التطبيق نفسه في ملف محمول واحد.",
   "docs.install.windowsStep2":
     "شغّله. وهو غير موقّع رقميًا، لذا يسأل SmartScreen أولًا: اختر **مزيد من المعلومات**، ثم **التشغيل على أي حال**.",
   "docs.install.windowsStep3":

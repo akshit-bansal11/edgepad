@@ -617,6 +617,9 @@
   <data name="Balloon_UpdateUnverified" xml:space="preserve">
     <value>تعذر التحقق من الإصدار {0} من Edgepad، لذلك لم يُثبَّت.</value>
   </data>
+  <data name="Balloon_UpdateElevated" xml:space="preserve">
+    <value>لم يُثبَّت Edgepad {0} لأن Edgepad يعمل بصلاحيات المسؤول. أنهِ Edgepad وشغّله بالطريقة العادية ثم أعد التحديث.</value>
+  </data>
   <data name="Balloon_UpdateFailed" xml:space="preserve">
     <value>تعذر تثبيت الإصدار {0} من Edgepad. انقر لفتح صفحة الإصدار.</value>
   </data>

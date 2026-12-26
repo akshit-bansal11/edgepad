@@ -55,6 +55,8 @@ const troubleshooting = {
   "docs.troubleshooting.removeHeading": "Supprimer Edgepad",
   "docs.troubleshooting.removeWindows":
     "**Windows :** désactivez **Démarrer avec Windows**, choisissez **Quitter Edgepad**, puis supprimez le .exe. Les paramètres restent dans `%APPDATA%\\Edgepad` jusqu'à ce que vous supprimiez ce dossier.",
+  "docs.troubleshooting.removeWindowsSetup":
+    "**Windows, installé :** désinstallez Edgepad dans **Paramètres > Applications > Applications installées**. Vos réglages sont conservés.",
   "docs.troubleshooting.removeMac":
     "**Mac :** désactivez **Démarrer à l'ouverture de session**, quittez Edgepad depuis la barre des menus et supprimez `Edgepad.app`.",
   "docs.troubleshooting.removeLinux":

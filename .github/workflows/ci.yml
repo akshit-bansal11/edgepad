@@ -260,6 +260,31 @@ jobs:
             windows/src/Edgepad/THIRD-PARTY-NOTICES.txt
           if-no-files-found: error
 
+  # The Windows installer, built from the exe above, then installed, upgraded and uninstalled on this throwaway runner.
+  installer:
+    needs: [changes, windows]
+    if: needs.changes.outputs.apps == 'true'
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: edgepad-windows
+          path: windows-build
+      # Two of them, for the upgrade: the same exe under two versions.
+      - name: Build the setups
+        shell: pwsh
+        run: |
+          $exe = 'windows-build/publish/Edgepad.exe'
+          ./packaging/windows/build.ps1 -Exe $exe -Version 1.0.0 -Out setup
+          ./packaging/windows/build.ps1 -Exe $exe -Version 1.0.1 -Out setup
+      - name: Install, upgrade, uninstall
+        shell: pwsh
+        run: ./packaging/windows/test.ps1 -Setup setup/Edgepad-1.0.0-setup.exe -Upgrade setup/Edgepad-1.0.1-setup.exe
+
   # Produces the packages.lock.json files the locked-mode restore needs. GitHub runs a workflow_dispatch only
   # from the default branch, so this is an ordinary job: download the artifact with `gh run download`, commit
   # the files, push again. Locked mode is switched off on the command line because CI=true would otherwise
@@ -781,7 +806,7 @@ jobs:
 
   ci-ok:
     if: always()
-    needs: [android, core, linux, linux-arm64, windows, lockfiles, macos, macos-app, plugin, design-doc, icons, secrets, video-sound, video-render, video, changes, site, dependency-review, pr-title, camera]
+    needs: [android, core, linux, linux-arm64, windows, installer, lockfiles, macos, macos-app, plugin, design-doc, icons, secrets, video-sound, video-render, video, changes, site, dependency-review, pr-title, camera]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

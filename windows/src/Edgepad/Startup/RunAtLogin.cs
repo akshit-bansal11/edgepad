@@ -46,6 +46,23 @@ internal static class RunAtLogin
     /// <summary>What the Run key runs: at sign-in Edgepad starts with no window.</summary>
     internal static string Command(string exe) => $"\"{exe}\" {SingleInstance.BackgroundOption}";
 
+    /// <summary>Removes the value only when it starts <paramref name="exe"/>: another copy's stays.</summary>
+    public static void RemoveFor(string exe)
+    {
+        try
+        {
+            using var key = Registry.CurrentUser.OpenSubKey(KeyPath, writable: true);
+            if (key is not null && string.Equals(key.GetValue(ValueName) as string, Command(exe), StringComparison.OrdinalIgnoreCase))
+            {
+                key.DeleteValue(ValueName, throwOnMissingValue: false);
+            }
+        }
+        catch (Exception e) when (e is System.Security.SecurityException or UnauthorizedAccessException or IOException)
+        {
+            Log.Write($"Start with Windows could not be removed: {e.Message}");
+        }
+    }
+
     /// <summary>True when the setting was written (or already was); false, logged, when policy or the disk refused it.</summary>
     public static bool Set(bool enabled)
     {

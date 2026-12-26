@@ -180,6 +180,10 @@ internal sealed partial class TrayContext
             {
                 Balloon(Strings.Balloon_UpdateUnverified.Fill(version.ToString()), ToolTipIcon.Warning);
             }
+            else if (outcome == UpdateOutcome.Elevated)
+            {
+                Balloon(Strings.Balloon_UpdateElevated.Fill(version.ToString()), ToolTipIcon.Warning);
+            }
             else if (outcome == UpdateOutcome.Failed)
             {
                 Balloon(

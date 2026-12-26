@@ -598,6 +598,9 @@
   <data name="Balloon_UpdateUnverified" xml:space="preserve">
     <value>Edgepad {0} kon niet worden gecontroleerd en is daarom niet geïnstalleerd.</value>
   </data>
+  <data name="Balloon_UpdateElevated" xml:space="preserve">
+    <value>Edgepad {0} is niet geïnstalleerd omdat Edgepad als administrator draait. Sluit Edgepad af, start het normaal en werk opnieuw bij.</value>
+  </data>
   <data name="Balloon_UpdateFailed" xml:space="preserve">
     <value>Edgepad {0} kon niet worden geïnstalleerd. Klik om de releasepagina te openen.</value>
   </data>

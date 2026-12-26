@@ -75,6 +75,9 @@ internal static class UpdateCheck
 
     public static string ExeName(Version version) => $"Edgepad-{version}.exe";
 
+    /// <summary>The Windows installer, what an installed copy updates with.</summary>
+    public static string SetupName(Version version) => $"Edgepad-{version}-setup.exe";
+
     /// <summary>The Linux archive for this machine's CPU; null when it is neither x64 nor arm64, so nothing is installed.</summary>
     public static string? LinuxName(Version version) => LinuxName(version, RuntimeInformation.OSArchitecture);
 

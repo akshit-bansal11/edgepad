@@ -16,6 +16,8 @@ const install = {
   "docs.install.windowsArchBadge": "64 bits",
   "docs.install.windowsStep1":
     "Baixe {file}. É um único arquivo autossuficiente; nada mais precisa ser instalado, e o notebook não precisa do .NET.",
+  "docs.install.windowsStep1Setup":
+    "Baixe {file} e execute: ele instala o Edgepad na sua conta, sem direitos de administrador e sem precisar do .NET. Para usar sem instalar, baixe {portable}: o mesmo aplicativo em um único arquivo portátil.",
   "docs.install.windowsStep2":
     "Execute-o. Ele não tem assinatura de código, então o SmartScreen pergunta primeiro: escolha **Mais informações** e depois **Executar assim mesmo**.",
   "docs.install.windowsStep3":

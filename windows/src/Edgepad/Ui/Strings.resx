@@ -623,6 +623,9 @@ The trusted phones were forgotten, but the PIN could not be reset: a settings fi
   <data name="Balloon_UpdateUnverified" xml:space="preserve">
     <value>Edgepad {0} could not be checked, so it was not installed.</value>
   </data>
+  <data name="Balloon_UpdateElevated" xml:space="preserve">
+    <value>Edgepad {0} was not installed because Edgepad is running as administrator. Quit Edgepad, start it normally, then update again.</value>
+  </data>
   <data name="Balloon_UpdateFailed" xml:space="preserve">
     <value>Edgepad {0} could not be installed. Click to open the release page.</value>
   </data>

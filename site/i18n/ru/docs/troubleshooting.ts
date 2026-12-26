@@ -53,6 +53,8 @@ const troubleshooting = {
   "docs.troubleshooting.removeHeading": "Удаление Edgepad",
   "docs.troubleshooting.removeWindows":
     "**Windows:** выключите **Автозапуск с Windows**, выберите **Выйти из Edgepad**, затем удалите файл .exe. Настройки остаются в `%APPDATA%\\Edgepad`, пока вы не удалите эту папку.",
+  "docs.troubleshooting.removeWindowsSetup":
+    "**Windows, установленная версия:** удалите Edgepad в разделе **Параметры > Приложения > Установленные приложения**. Настройки сохраняются.",
   "docs.troubleshooting.removeMac":
     "**Mac:** выключите **Запускать при входе**, нажмите Выйти из Edgepad в строке меню и удалите `Edgepad.app`.",
   "docs.troubleshooting.removeLinux":

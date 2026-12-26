@@ -617,6 +617,9 @@ Zaufane telefony zapomniano, ale nie udało się zresetować PIN: nie można by�
   <data name="Balloon_UpdateUnverified" xml:space="preserve">
     <value>Nie udało się sprawdzić Edgepad {0}, więc go nie zainstalowano.</value>
   </data>
+  <data name="Balloon_UpdateElevated" xml:space="preserve">
+    <value>Edgepad {0} nie został zainstalowany, ponieważ Edgepad działa jako administrator. Zakończ Edgepad, uruchom go normalnie i zaktualizuj ponownie.</value>
+  </data>
   <data name="Balloon_UpdateFailed" xml:space="preserve">
     <value>Nie udało się zainstalować Edgepad {0}. Kliknij, aby otworzyć stronę wydania.</value>
   </data>

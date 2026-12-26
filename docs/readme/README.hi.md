@@ -132,7 +132,7 @@
 | कहां | क्या चाहिए | डाउनलोड | नोट |
 | --- | --- | --- | --- |
 | फ़ोन | Android 10 या नया | `Edgepad-<version>.apk` | इस स्रोत से इंस्टॉल करने की अनुमति दें. बाद की रिलीज़ इसी के ऊपर इंस्टॉल हो जाती हैं, और ऐप उन्हें खुद भी डाउनलोड कर सकता है. |
-| Windows लैपटॉप | Windows 10 वर्ज़न 2004 या नया, 64-बिट | `Edgepad-<version>.exe` | एक ही सेल्फ़-कंटेन्ड फ़ाइल. यह कोड-साइन नहीं है, इसलिए SmartScreen पूछता है: **More info**, फिर **Run anyway**. |
+| Windows लैपटॉप | Windows 10 वर्ज़न 2004 या नया, 64-बिट | `Edgepad-<version>-setup.exe` | इंस्टॉलर, एडमिन अधिकार नहीं चाहिए. `Edgepad-<version>.exe` वही ऐप एक पोर्टेबल फ़ाइल में है. यह कोड-साइन नहीं है, इसलिए SmartScreen पूछता है: **More info**, फिर **Run anyway**. |
 | Mac लैपटॉप | macOS 13 या नया | `Edgepad-<version>-mac.zip` | Apple Silicon और Intel. Ad hoc साइन किया हुआ है, नोटराइज़ नहीं है: System Settings में **Open Anyway** चुनें. अभी टेस्टिंग में है. |
 | Linux लैपटॉप | 64-बिट, BlueZ, systemd-logind | `Edgepad-<version>-linux-x64.tar.gz`, या ARM लैपटॉप पर `-linux-arm64.tar.gz` | `install.sh` को root के तौर पर चलाएं, फिर एक बार लॉग आउट करके वापस लॉग इन करें. अभी टेस्टिंग में है; arm64 बिल्ड अभी किसी डिवाइस पर नहीं चलाया गया है. |
 

@@ -132,7 +132,7 @@ Lade beide Apps aus dem [neuesten Release](https://github.com/akshit-bansal11/ed
 | Gerät | Voraussetzung | Download | Hinweis |
 | --- | --- | --- | --- |
 | Handy | Android 10 oder neuer | `Edgepad-<version>.apk` | Installation aus dieser Quelle erlauben. Spätere Releases installieren sich darüber, und die App kann sie selbst herunterladen. |
-| Windows-Laptop | Windows 10 Version 2004 oder neuer, 64-Bit | `Edgepad-<version>.exe` | Eine eigenständige Datei. Nicht code-signiert, daher fragt SmartScreen: **Weitere Informationen**, dann **Trotzdem ausführen**. |
+| Windows-Laptop | Windows 10 Version 2004 oder neuer, 64-Bit | `Edgepad-<version>-setup.exe` | Installationsprogramm, ohne Administratorrechte. `Edgepad-<version>.exe` ist dieselbe App als eine portable Datei. Nicht code-signiert, daher fragt SmartScreen: **Weitere Informationen**, dann **Trotzdem ausführen**. |
 | Mac-Laptop | macOS 13 oder neuer | `Edgepad-<version>-mac.zip` | Apple Silicon und Intel. Ad-hoc-signiert, nicht notarisiert: **Dennoch öffnen** in den Systemeinstellungen. In der Testphase. |
 | Linux-Laptop | 64-Bit, BlueZ, systemd-logind | `Edgepad-<version>-linux-x64.tar.gz`, oder `-linux-arm64.tar.gz` auf einem ARM-Laptop | `install.sh` als root ausführen, dann einmal ab- und wieder anmelden. In der Testphase; der arm64-Build wurde noch auf keinem Gerät ausgeführt. |
 

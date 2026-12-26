@@ -23,8 +23,9 @@ internal sealed partial class TrayContext
             return;
         }
 
-        Log.Write("A newer Edgepad asked this one to quit");
-        ui.Post(_ => ExitThread(), null);
+        Log.Write("A newer Edgepad, or its setup, asked this one to quit");
+        // As the tray's Quit, without its question: dialogs close and a download stops first.
+        ui.Post(_ => QuitWhenIdle(), null);
     }
 
     private async Task StartMediaAsync()

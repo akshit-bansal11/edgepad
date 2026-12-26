@@ -54,6 +54,8 @@ const troubleshooting = {
   "docs.troubleshooting.removeHeading": "Edgepad verwijderen",
   "docs.troubleshooting.removeWindows":
     "**Windows:** zet **Starten met Windows** uit, kies **Edgepad afsluiten** en verwijder het .exe-bestand. Instellingen blijven staan in `%APPDATA%\\Edgepad` totdat je die map verwijdert.",
+  "docs.troubleshooting.removeWindowsSetup":
+    "**Windows, geïnstalleerd:** verwijder Edgepad via **Instellingen > Apps > Geïnstalleerde apps**. Je instellingen blijven bewaard.",
   "docs.troubleshooting.removeMac":
     "**Mac:** zet **Starten bij inloggen** uit, sluit Edgepad af via de menubalk en verwijder `Edgepad.app`.",
   "docs.troubleshooting.removeLinux":

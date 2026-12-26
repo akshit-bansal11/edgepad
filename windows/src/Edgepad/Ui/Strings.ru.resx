@@ -617,6 +617,9 @@
   <data name="Balloon_UpdateUnverified" xml:space="preserve">
     <value>Edgepad {0} не удалось проверить, поэтому он не установлен.</value>
   </data>
+  <data name="Balloon_UpdateElevated" xml:space="preserve">
+    <value>Edgepad {0} не установлен, потому что Edgepad запущен от имени администратора. Выйдите из Edgepad, запустите его обычным образом и обновите снова.</value>
+  </data>
   <data name="Balloon_UpdateFailed" xml:space="preserve">
     <value>Не удалось установить Edgepad {0}. Нажмите, чтобы открыть страницу релиза.</value>
   </data>

@@ -132,7 +132,7 @@ Téléchargez les deux applis depuis la [dernière version](https://github.com/a
 | Où | Prérequis | Téléchargement | Remarque |
 | --- | --- | --- | --- |
 | Téléphone | Android 10 ou plus récent | `Edgepad-<version>.apk` | Autorisez l'installation depuis cette source. Les versions suivantes s'installent par-dessus, et l'appli peut les récupérer elle-même. |
-| Ordinateur Windows | Windows 10 version 2004 ou plus récent, 64 bits | `Edgepad-<version>.exe` | Un seul fichier autonome. Non signé, donc SmartScreen demande : **Informations complémentaires**, puis **Exécuter quand même**. |
+| Ordinateur Windows | Windows 10 version 2004 ou plus récent, 64 bits | `Edgepad-<version>-setup.exe` | Programme d'installation, sans droits d'administrateur. `Edgepad-<version>.exe` est la même application en un seul fichier portable. Non signé, donc SmartScreen demande : **Informations complémentaires**, puis **Exécuter quand même**. |
 | Ordinateur Mac | macOS 13 ou plus récent | `Edgepad-<version>-mac.zip` | Apple Silicon et Intel. Signature ad hoc, non notarié : **Ouvrir quand même** dans Réglages Système. En phase de test. |
 | Ordinateur Linux | 64 bits, BlueZ, systemd-logind | `Edgepad-<version>-linux-x64.tar.gz`, ou `-linux-arm64.tar.gz` sur un ordinateur ARM | Exécutez `install.sh` en tant que root, puis fermez et rouvrez votre session une fois. En phase de test ; la version arm64 n'a pas été testée sur un appareil. |
 

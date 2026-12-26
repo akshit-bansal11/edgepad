@@ -52,6 +52,22 @@ internal static class CameraSetup
         }
     }
 
+    /// <summary>Whether Windows has an Edgepad Camera, of any build.</summary>
+    public static bool IsPresent()
+    {
+        try
+        {
+            using var machine = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry64);
+            using var key = machine.OpenSubKey(Class);
+            return key is not null;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Security.SecurityException)
+        {
+            Log.Write($"The camera's installation could not be read: {e.GetType().Name}");
+            return false;
+        }
+    }
+
     /// <summary>Whether Windows has the camera of this build. False for none, or another build's.</summary>
     public static bool IsCurrent()
     {
@@ -93,34 +109,16 @@ internal static class CameraSetup
 
         try
         {
-            var (folder, files) = Unpack();
-            try
+            var code = await RunElevatedAsync("install").ConfigureAwait(false);
+            var done = code is 0 or Restart;
+            refused.Set(!done);
+            if (done)
             {
-                var path = AppFiles.RealPath(files[1], Path.Combine(folder, Setup));
-                using var setup = Process.Start(new ProcessStartInfo(path, "install")
-                {
-                    UseShellExecute = true,
-                    Verb = "runas",
-                    WindowStyle = ProcessWindowStyle.Hidden,
-                }) ?? throw new InvalidOperationException("Setup did not start");
-                await setup.WaitForExitAsync().ConfigureAwait(false);
-                var done = setup.ExitCode is 0 or Restart;
-                refused.Set(!done);
-                if (done)
-                {
-                    return CameraSetupResult.Done;
-                }
+                return CameraSetupResult.Done;
+            }
 
-                Log.Write($"The camera's setup ended with {setup.ExitCode}");
-                return CameraSetupResult.Failed;
-            }
-            finally
-            {
-                foreach (var file in files)
-                {
-                    file.Dispose();
-                }
-            }
+            Log.Write($"The camera's setup ended with {code}");
+            return CameraSetupResult.Failed;
         }
         catch (Win32Exception e) when (e.NativeErrorCode == Cancelled)
         {
@@ -135,6 +133,46 @@ internal static class CameraSetup
             return CameraSetupResult.Failed;
         }
     });
+
+    /// <summary>For the uninstaller: asks Windows for administrator rights and takes the camera away. A no leaves it.</summary>
+    public static async Task RemoveAsync()
+    {
+        try
+        {
+            var code = await RunElevatedAsync("remove").ConfigureAwait(false);
+            Log.Write($"The camera's removal ended with {code}");
+        }
+        catch (Exception e) when (e is Win32Exception or IOException or InvalidDataException or InvalidOperationException
+            or UnauthorizedAccessException)
+        {
+            Log.Write($"The camera stayed: {e.GetType().Name}");
+        }
+    }
+
+    // The one way the camera's setup is started as administrator: unpacked, checked and held until it ends.
+    private static async Task<int> RunElevatedAsync(string verb)
+    {
+        var (folder, files) = Unpack();
+        try
+        {
+            var path = AppFiles.RealPath(files[1], Path.Combine(folder, Setup));
+            using var setup = Process.Start(new ProcessStartInfo(path, verb)
+            {
+                UseShellExecute = true,
+                Verb = "runas",
+                WindowStyle = ProcessWindowStyle.Hidden,
+            }) ?? throw new InvalidOperationException("Setup did not start");
+            await setup.WaitForExitAsync().ConfigureAwait(false);
+            return setup.ExitCode;
+        }
+        finally
+        {
+            foreach (var file in files)
+            {
+                file.Dispose();
+            }
+        }
+    }
 
     private static Stream Resource(string name) => typeof(CameraSetup).Assembly.GetManifestResourceStream("app/" + name)
         ?? throw new IOException("This build carries no camera");

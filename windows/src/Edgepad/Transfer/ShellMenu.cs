@@ -54,6 +54,31 @@ internal static class ShellMenu
         return true;
     }
 
+    /// <summary>Takes away only the verbs that start <paramref name="exe"/>: another copy's stay.</summary>
+    public static void RemoveFor(string exe)
+    {
+        try
+        {
+            foreach (var path in Keys)
+            {
+                bool ours;
+                using (var command = Registry.CurrentUser.OpenSubKey(path + @"\command"))
+                {
+                    ours = string.Equals(command?.GetValue(null) as string, Command(exe), StringComparison.OrdinalIgnoreCase);
+                }
+
+                if (ours)
+                {
+                    Registry.CurrentUser.DeleteSubKeyTree(path, throwOnMissingSubKey: false);
+                }
+            }
+        }
+        catch (Exception e) when (e is System.Security.SecurityException or UnauthorizedAccessException or IOException)
+        {
+            Log.Write($"Context menu item not removed: {e.Message}");
+        }
+    }
+
     /// <summary>Writes the two verbs, or repoints them when an update moved the exe, and takes the old shortcut away.</summary>
     public static void Ensure()
     {
