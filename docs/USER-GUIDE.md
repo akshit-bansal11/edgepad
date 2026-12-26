@@ -288,11 +288,20 @@ If the phone says the laptop hung up before the handshake (an older phone app sh
 
 **Task Manager, and anything run as administrator, ignores the phone** unless Edgepad itself runs as administrator: Windows blocks input from an ordinary program into an elevated one. Quit Edgepad from its tray icon, then right-click the exe › **Run as administrator**. Macros then open programs as administrator too. **The lock screen, UAC prompts and Ctrl+Alt+Del cannot be reached at all:** they run on Windows' secure desktop, which no program can send input to, elevated or not.
 
+### Frame rate of a screen view
+
+**Settings › Connection › Sharing › Flexible frame rate** on the phone is for both directions: the laptop's screen on the phone, and the phone's screen on a Windows laptop.
+
+- **On** (the default): the rate moves between 24 and 120 pictures a second with the connection and with how busy the sending machine is.
+- **Off**: a slider holds one rate, from 24 up to what the phone's screen does, at most 120. Only the picture quality then follows the connection.
+
+What limits it: the screen being shown (a 60 Hz screen gives at most 60), the screen it is shown on, the phone's video chip, and the connection (USB and 5 GHz Wi-Fi carry more than 2.4 GHz). A still screen sends nothing. From the phone: at most 30 while it is hot or saving its battery. From Windows: at most 30 if the graphics card cannot make the video itself. From a Mac: as above. From Linux: the rate changes less often, as `ffmpeg` has to be started again for it.
+
 ### Settings
 
 Settings holds only app-wide settings. Each screen's own settings live on that screen's page, reached from its gear or from the Screens group.
 
-1. **Connection**: Laptops, Reconnect automatically, Stay connected in the background (on by default), Share clipboard, Show laptop notifications, Send phone notifications to laptop and Lock laptop when the phone drops.
+1. **Connection**: Laptops, Reconnect automatically, Stay connected in the background (on by default), Share clipboard, Show laptop notifications, Send phone notifications to laptop, Flexible frame rate (under Sharing) and Lock laptop when the phone drops.
 2. **Screens**: Surface, Controls, Keyboard, Gamepad, Macros, Presenter and Capture & annotate. Each opens that screen's settings.
    - **Surface** (also the surface's gear), in three groups. **Dials**: Corners and Split corners, App profiles, Dial feel, Floating dials, Hide dials and Hide media. **Trackpad**: the gesture map, pointer and scroll speed, natural scrolling, Air mouse (with its sensitivity and dead zone) and on-screen hints, which are off by default; Shapes (every stroke you have drawn, with what it runs). **Surface**: Widgets, Media layout, Look (a colour, gradient or image behind the surface, and a grid, dots or checker over it) and Black out when idle.
    - **Dial feel**: slide sensitivity, dial length and height, haptic ticks and snapping to round numbers, a Simple direction switch and a Reverse switch per dial, with a live preview. Trackpad gestures also has a switch for one-finger shape hold.
