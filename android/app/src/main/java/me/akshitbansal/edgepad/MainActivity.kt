@@ -141,31 +141,27 @@ class MainActivity :
         SHARING,
         SETTINGS,
         SETTINGS_CONNECTION,
-        SETTINGS_SCREENS,
+        SETTINGS_SHARING,
+        SETTINGS_TRACKPAD,
+        SETTINGS_DIALS,
+        SETTINGS_CONTROLS,
+        SETTINGS_KEYBOARD,
+        SETTINGS_MACROS,
+        SETTINGS_CAPTURE,
+        SETTINGS_PRESENTER,
         SETTINGS_APPEARANCE,
         SETTINGS_HELP,
-        SETTINGS_ADVANCED,
         SETTINGS_ABOUT,
-        SURFACE_SETTINGS,
-        SURFACE_DIALS,
-        SURFACE_DISPLAY,
         CORNERS,
         GESTURES,
         SHAPES,
         SHAPE_DRAW,
         DIAL_FEEL,
-        APPEARANCE,
         PROFILES,
         OVERLAYS,
         OVERLAY_LAYOUT,
         GAMEPAD_LAYOUT,
-        KEYBOARD_SETTINGS,
-        GAMEPAD_SETTINGS,
-        MACRO_SETTINGS,
-        CONTROLS_SETTINGS,
         ACCESSIBILITY,
-        CAPTURE_SETTINGS,
-        PRESENTER_SETTINGS,
         CAPTURE,
         ANNOTATE,
         DISPLAY,
@@ -196,6 +192,8 @@ class MainActivity :
         val settingsReturn: Screen,
         val resumeScreen: Screen?,
         val childFrom: Screen?,
+        val settingsFromControls: Boolean,
+        val settingsQuery: String,
         val devicesFromSettings: Boolean,
         val dialsHidden: Boolean,
         val mediaHidden: Boolean,
@@ -353,7 +351,13 @@ class MainActivity :
     internal var screen = Screen.PAIRING
     internal var settingsReturn = Screen.PAIRING
 
-    /** Set to Settings while a page reached from its rows is open, so back returns there; null otherwise. */
+    /** Settings was opened from the Controls popup over the surface, so back opens it again. */
+    internal var settingsFromControls = false
+
+    /** What the Settings search field holds, kept while a result's page is open. */
+    internal var settingsQuery = ""
+
+    /** What opened a screen under Settings, when it was not the page above it; null otherwise. */
     internal var childFrom: Screen? = null
 
     /** True while the Devices list was opened from Settings' Laptops row, so back returns there instead of leaving the app. */
@@ -521,7 +525,7 @@ class MainActivity :
                 onPairAgain = { device -> connectTo(device.row, device.row.via, pairAgain = true) },
                 onOpenControls = { goTo(Screen.SURFACE) },
                 onBluetoothSettings = this::openBluetoothSettings,
-                onSettings = this::openSettings,
+                onSettings = { openSettings() },
                 onBack = { navigateBack() },
                 onRefresh = {
                     // The one thing that asks the Wi-Fi to be searched again; see [probeTether].
@@ -637,6 +641,8 @@ class MainActivity :
             settingsReturn = retained.settingsReturn
             // Or a rotation on a page opened from Settings sends back to the feature screen, which needs the link.
             childFrom = retained.childFrom
+            settingsFromControls = retained.settingsFromControls
+            settingsQuery = retained.settingsQuery
             // And a rotation on Devices opened from Settings keeps Back going to Settings.
             devicesFromSettings = retained.devicesFromSettings
             dialsHidden = retained.dialsHidden
@@ -686,6 +692,8 @@ class MainActivity :
             settingsReturn,
             resumeScreen,
             childFrom,
+            settingsFromControls,
+            settingsQuery,
             devicesFromSettings,
             dialsHidden,
             mediaHidden,
@@ -907,10 +915,6 @@ class MainActivity :
                 Screen.ANNOTATE,
                 // The laptop's screen is wider than tall.
                 Screen.DISPLAY,
-                // Their settings pages too: a form reached from a sideways screen stays sideways rather than
-                // turning the phone upright and back. They show the bars, unlike the screens they came from.
-                Screen.KEYBOARD_SETTINGS,
-                Screen.GAMEPAD_SETTINGS,
             )
 
         /** Pages that only read: they turn with the phone, whatever the Orientation setting says. */
@@ -927,50 +931,40 @@ class MainActivity :
                 Screen.PAIR_CODE,
             )
 
-        /** Settings and the pages under it. */
+        /** Settings and every screen under it: what a trip from another screen into its settings passes through. */
         val settingsHub =
             setOf(
                 Screen.SETTINGS,
                 Screen.SETTINGS_CONNECTION,
-                Screen.SETTINGS_SCREENS,
+                Screen.SETTINGS_SHARING,
+                Screen.SETTINGS_TRACKPAD,
+                Screen.SETTINGS_DIALS,
+                Screen.SETTINGS_CONTROLS,
+                Screen.SETTINGS_KEYBOARD,
+                Screen.SETTINGS_MACROS,
+                Screen.SETTINGS_CAPTURE,
+                Screen.SETTINGS_PRESENTER,
                 Screen.SETTINGS_APPEARANCE,
                 Screen.SETTINGS_HELP,
-                Screen.SETTINGS_ADVANCED,
                 Screen.SETTINGS_ABOUT,
-            )
-
-        /** The pages that need the link: with it gone they go back to Devices, as the screens they belong to do. */
-        val settingsOfControls = setOf(Screen.KEYBOARD_SETTINGS, Screen.GAMEPAD_SETTINGS, Screen.MACRO_SETTINGS)
-
-        /** The pages a row of Settings opens; the pages they open in turn are not here. */
-        val settingsPages =
-            setOf(
                 Screen.ACCESSIBILITY,
+                Screen.GESTURES,
+                Screen.SHAPES,
+                Screen.SHAPE_DRAW,
+                Screen.CORNERS,
+                Screen.DIAL_FEEL,
+                Screen.PROFILES,
+                Screen.OVERLAYS,
+                Screen.OVERLAY_LAYOUT,
+                Screen.GAMEPAD_LAYOUT,
                 Screen.GUIDE,
                 Screen.USES,
-                Screen.SURFACE_SETTINGS,
-                Screen.KEYBOARD_SETTINGS,
-                Screen.GAMEPAD_SETTINGS,
-                Screen.MACRO_SETTINGS,
-                Screen.CAPTURE_SETTINGS,
-                Screen.PRESENTER_SETTINGS,
-                Screen.CONTROLS_SETTINGS,
             )
 
-        /**
-         * Where a trip out of Settings ends: arriving at any of these forgets which page it began from. The surface's
-         * settings are not one: opened from Settings they keep the origin for the pages they open in turn, and the
-         * surface's gear clears it itself.
-         */
+        /** Arriving at any of these forgets what opened the last screen under Settings. */
         val tripStarts =
             setOf(
                 Screen.SETTINGS,
-                Screen.SETTINGS_CONNECTION,
-                Screen.SETTINGS_SCREENS,
-                Screen.SETTINGS_APPEARANCE,
-                Screen.SETTINGS_HELP,
-                Screen.SETTINGS_ADVANCED,
-                Screen.SETTINGS_ABOUT,
                 Screen.SURFACE,
                 Screen.KEYBOARD,
                 Screen.GAMEPAD,

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="settings_group_touch">Touchpad i suwaki</string>
+  <string name="settings_group_screens">Ekrany i narzędzia</string>
+  <string name="settings_group_look">Wygląd i działanie</string>
+  <string name="settings_group_help">Pomoc</string>
+  <string name="settings_sharing">Udostępnianie</string>
+  <string name="settings_gestures">Gesty</string>
+  <string name="settings_capture_annotate">Przechwytywanie i adnotacje</string>
+  <string name="settings_search_label">Szukaj w ustawieniach</string>
+  <string name="settings_search_example">Motyw, szybkość wskaźnika, wibracje…</string>
+  <string name="settings_search_none">Brak pasujących ustawień. Spróbuj innego słowa.</string>
+  <plurals name="settings_search_results">
+    <item quantity="one">%1$d wynik</item>
+    <item quantity="few">%1$d wyniki</item>
+    <item quantity="many">%1$d wyników</item>
+    <item quantity="other">%1$d wyniku</item>
+  </plurals>
+</resources>

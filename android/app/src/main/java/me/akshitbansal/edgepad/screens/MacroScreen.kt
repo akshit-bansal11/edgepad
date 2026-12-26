@@ -53,9 +53,9 @@ private const val GLYPH_INSET = 0.28f
  * once for each picture that arrived. [openChanged] does the same for the crosses on open macros.
  *
  * [onAddFromLaptop] is null unless the laptop can list its apps; the empty state then offers it, and so does
- * [MacroSettingsScreen]. What it opens is [AppListScreen].
+ * [MacroGrid]. What it opens is [AppListScreen].
  *
- * Arranging the grid (pressing and holding a tile to drag it, the gear for [MacroSettingsScreen]) is
+ * Arranging the grid (pressing and holding a tile to drag it, the gear for [MacroGrid]) is
  * [DeckPage]'s. It is all phone-side drawing: a tile's [DeckTile.tag] is the laptop's slot index, so a tap
  * hands back the slot and never the tile's place on screen, and the order can be anything without a macro
  * running the wrong thing.

@@ -30,6 +30,8 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ### Changed
 
+- **One Settings on Android, with a search.** Every settings button opens it, and Back returns to the screen you were on. The settings of each screen sit in it, grouped, in place of a page behind each button. Search finds a setting by its name, page or group, and it can be changed in the result.
+
 - **The wire protocol is version 7.** The phone and the laptop must both be 6.0.0 or later; an older half is refused and told which side to update. The sentence now stays on the phone's Devices list, and in the Mac's menu, instead of being wiped a moment later.
 - **File transfers on Wi-Fi and USB no longer wait on a fixed pace**, cost less processor time, and send a batch of files over one connection.
 - **Files from the laptop to the phone on Wi-Fi and USB now use the second connection**, so they arrive much faster.

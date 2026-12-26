@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="settings_screens">화면</string>
-  <string name="settings_screens_offline">노트북을 연결하면 회색 페이지를 열 수 있어요.</string>
   <string name="remove_animations">애니메이션 제거</string>
   <string name="controls_section_icons">아이콘</string>
   <string name="controls_section_pages">페이지</string>

@@ -298,11 +298,8 @@
   <string name="shape_target_lock_pad">Заблокировать тачпад</string>
 
   <string name="settings_surface">Пульт</string>
-  <string name="settings_display">Отображение</string>
   <string name="settings_controls">Цвет элементов</string>
   <string name="settings_system">Настройки</string>
-  <string name="keyboard_settings_title">Настройки клавиатуры</string>
-  <string name="gamepad_settings_title">Настройки геймпада</string>
   <string name="updates_title">Обновления</string>
   <string name="updates_notice_text">Нажмите, чтобы завершить обновление Edgepad</string>
   <string name="updates_auto">Проверять обновления ежедневно</string>
@@ -450,7 +447,6 @@
   <string name="controls_per_page_value">%1$d</string>
   <string name="controls_rows">Строки</string>
   <string name="controls_rows_auto">Авто</string>
-  <string name="controls_settings_open">Настройки управления</string>
   <string name="power_lock">Заблокировать</string>
   <string name="power_sleep">Спящий режим</string>
   <string name="power_hibernate">Гибернация</string>
@@ -501,7 +497,6 @@
   <string name="capture_unavailable">Этот ноутбук не сообщил, что умеет делать захват. Обновите на нём Edgepad и подключитесь снова.</string>
   <string name="macros_run">Запустить: %1$s</string>
   <string name="macros_close">Закрыть: %1$s</string>
-  <string name="macros_settings">Настройки макросов</string>
   <string name="macros_labels">Названия макросов</string>
   <string name="macros_icons_title">Значки</string>
   <string name="macros_icon_size">Размер значка</string>
@@ -550,7 +545,6 @@
   <string name="battery_spoken_low">%1$s %2$s, низкий заряд</string>
   <string name="battery_more_low">%1$s, низкий заряд</string>
   <string name="list_separator">", "</string>
-  <string name="appearance_summary">%1$s, %2$s</string>
   <string name="sentences_joined">%1$s %2$s</string>
   <string name="battery_percent">%1$d&#160;%%</string>
   <string name="battery_more">+%1$d</string>

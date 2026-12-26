@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="settings_group_touch">Touchpad en regelaars</string>
+  <string name="settings_group_screens">Schermen en hulpmiddelen</string>
+  <string name="settings_group_look">Uiterlijk en gevoel</string>
+  <string name="settings_group_help">Help</string>
+  <string name="settings_sharing">Delen</string>
+  <string name="settings_gestures">Gebaren</string>
+  <string name="settings_capture_annotate">Vastleggen en annoteren</string>
+  <string name="settings_search_label">Instellingen zoeken</string>
+  <string name="settings_search_example">Thema, aanwijzersnelheid, trillen…</string>
+  <string name="settings_search_none">Geen instelling gevonden. Probeer een ander woord.</string>
+  <plurals name="settings_search_results">
+    <item quantity="one">%1$d resultaat</item>
+    <item quantity="other">%1$d resultaten</item>
+  </plurals>
+</resources>

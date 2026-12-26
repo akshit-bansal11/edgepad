@@ -33,7 +33,7 @@ internal fun MainActivity.openControls() {
             bluetooth = { selected?.kind == Transport.BLUETOOTH },
             onSendFile = this::pickFile,
             onSendFolder = this::pickFolder,
-            onSettings = { goTo(Screen.CONTROLS_SETTINGS) },
+            onSettings = { openSettings(fromControls = true) },
         ) { target ->
             when (target) {
                 ControlsPopup.Target.KEYBOARD -> goTo(Screen.KEYBOARD)

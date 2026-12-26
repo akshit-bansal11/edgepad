@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="settings_group_touch">触控板和标尺</string>
+  <string name="settings_group_screens">屏幕和工具</string>
+  <string name="settings_group_look">外观和手感</string>
+  <string name="settings_group_help">帮助</string>
+  <string name="settings_sharing">共享</string>
+  <string name="settings_gestures">手势</string>
+  <string name="settings_capture_annotate">截取和标注</string>
+  <string name="settings_search_label">搜索设置</string>
+  <string name="settings_search_example">主题、指针速度、振动…</string>
+  <string name="settings_search_none">没有匹配的设置。换个词试试。</string>
+  <plurals name="settings_search_results">
+    <item quantity="other">%1$d 条结果</item>
+  </plurals>
+</resources>

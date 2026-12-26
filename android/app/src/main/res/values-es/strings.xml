@@ -292,11 +292,8 @@
   <string name="shape_target_lock_pad">Bloquear el panel</string>
 
   <string name="settings_surface">Superficie</string>
-  <string name="settings_display">Pantalla</string>
   <string name="settings_controls">Color de los controles</string>
   <string name="settings_system">Configuración</string>
-  <string name="keyboard_settings_title">Configuración del teclado</string>
-  <string name="gamepad_settings_title">Configuración del gamepad</string>
   <string name="updates_title">Actualizaciones</string>
   <string name="updates_notice_text">Toca para terminar de actualizar Edgepad</string>
   <string name="updates_auto">Buscar actualizaciones a diario</string>
@@ -446,7 +443,6 @@
   <string name="controls_per_page_value">%1$d</string>
   <string name="controls_rows">Filas</string>
   <string name="controls_rows_auto">Auto</string>
-  <string name="controls_settings_open">Ajustes de controles</string>
   <string name="power_lock">Bloquear</string>
   <string name="power_sleep">Suspender</string>
   <string name="power_hibernate">Hibernar</string>
@@ -497,7 +493,6 @@
   <string name="capture_unavailable">Esta laptop no ha indicado que pueda capturar. Actualiza Edgepad en ella y vuelve a conectar.</string>
   <string name="macros_run">Ejecutar %1$s</string>
   <string name="macros_close">Cerrar %1$s</string>
-  <string name="macros_settings">Configuración de macros</string>
   <string name="macros_labels">Nombres de macros</string>
   <string name="macros_icons_title">Iconos</string>
   <string name="macros_icon_size">Tamaño del icono</string>
@@ -546,7 +541,6 @@
   <string name="battery_spoken_low">%1$s %2$s, baja</string>
   <string name="battery_more_low">%1$s, baja</string>
   <string name="list_separator">", "</string>
-  <string name="appearance_summary">%1$s, %2$s</string>
   <string name="sentences_joined">%1$s %2$s</string>
   <string name="battery_percent">%1$d%%</string>
   <string name="battery_more">+%1$d</string>

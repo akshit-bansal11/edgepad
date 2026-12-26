@@ -164,6 +164,8 @@ internal fun MainActivity.refreshPicker() {
             if (paired.isEmpty()) {
                 // The short answer, and the way to the long one: the Guide's Connect step.
                 picker.setMessage(getString(R.string.no_paired), getString(R.string.how_to_connect)) {
+                    // Not a trip from a laptop's screen, whatever Settings was last opened from.
+                    settingsReturn = Screen.PAIRING
                     openFrom(Screen.PAIRING, Screen.GUIDE)
                 }
             } else {

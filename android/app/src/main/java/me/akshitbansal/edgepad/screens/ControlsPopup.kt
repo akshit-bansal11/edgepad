@@ -267,7 +267,7 @@ class ControlsPopup(
 
     /** The popup's settings, a gear on its own 48 dp touch target, left of the pencil. */
     private val gear =
-        ui.icon(Glyph.Shape.GEAR, ui.string(R.string.controls_settings_open), ui.palette.ink) {
+        ui.icon(Glyph.Shape.GEAR, ui.string(R.string.settings_title), ui.palette.ink) {
             dismiss()
             onSettings()
         }

@@ -310,11 +310,8 @@
   <string name="shape_target_lock_pad">قفل لوحة اللمس</string>
 
   <string name="settings_surface">سطح التحكم</string>
-  <string name="settings_display">العرض</string>
   <string name="settings_controls">لون عناصر التحكم</string>
   <string name="settings_system">الإعدادات</string>
-  <string name="keyboard_settings_title">إعدادات لوحة المفاتيح</string>
-  <string name="gamepad_settings_title">إعدادات ذراع الألعاب</string>
   <string name="updates_title">التحديثات</string>
   <string name="updates_notice_text">المس لإنهاء تحديث Edgepad</string>
   <string name="updates_auto">التحقق من التحديثات يوميًا</string>
@@ -463,7 +460,6 @@
   <string name="controls_per_page_value">%1$d</string>
   <string name="controls_rows">الصفوف</string>
   <string name="controls_rows_auto">تلقائي</string>
-  <string name="controls_settings_open">إعدادات عناصر التحكم</string>
   <string name="power_lock">قفل</string>
   <string name="power_sleep">سكون</string>
   <string name="power_hibernate">إسبات</string>
@@ -514,7 +510,6 @@
   <string name="capture_unavailable">لم يُعلن هذا اللابتوب أنه قادر على الالتقاط. حدّث Edgepad عليه ثم أعد الاتصال.</string>
   <string name="macros_run">تشغيل %1$s</string>
   <string name="macros_close">إغلاق %1$s</string>
-  <string name="macros_settings">إعدادات الماكرو</string>
   <string name="macros_labels">تسميات الماكرو</string>
   <string name="macros_icons_title">الأيقونات</string>
   <string name="macros_icon_size">حجم الأيقونة</string>
@@ -563,7 +558,6 @@
   <string name="battery_spoken_low">%1$s %2$s، منخفضة</string>
   <string name="battery_more_low">%1$s، منخفضة</string>
   <string name="list_separator">"، "</string>
-  <string name="appearance_summary">%1$s، %2$s</string>
   <string name="sentences_joined">%1$s %2$s</string>
   <string name="battery_percent">%1$d%%</string>
   <string name="battery_more">+%1$d</string>

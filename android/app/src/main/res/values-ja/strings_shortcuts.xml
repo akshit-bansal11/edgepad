@@ -20,7 +20,6 @@
   <string name="presenter_title">プレゼンター</string>
   <string name="presenter_next">次のスライド</string>
   <string name="presenter_previous">前のスライド</string>
-  <string name="presenter_settings">プレゼンター設定</string>
   <string name="presenter_laser_title">レーザー</string>
   <string name="presenter_size_label">サイズ</string>
   <string name="presenter_laser_trail">軌跡を表示</string>

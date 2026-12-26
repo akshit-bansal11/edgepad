@@ -329,7 +329,7 @@ class AnnotateScreen(
             )
             signButton = glyph(R.drawable.ic_sign, ui.string(R.string.annotate_sign)) { switchSign() }
             addView(signButton)
-            addView(glyph(R.drawable.ic_settings, ui.string(R.string.annotate_pen_settings), onTap = onSettings))
+            addView(glyph(R.drawable.ic_settings, ui.string(R.string.settings_title), onTap = onSettings))
         }
 
     /** Shows [panel] in the card beside the toolbar, or with null closes it. */

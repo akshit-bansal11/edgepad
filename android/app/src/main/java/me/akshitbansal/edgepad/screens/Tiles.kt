@@ -27,7 +27,6 @@ object Tiles {
     // The top level of Settings.
     val DEVICES = Tile(R.drawable.ic_laptop, Tone.BLUE)
     val CONNECTION = Tile(R.drawable.ic_set_link, Tone.GREEN)
-    val SCREENS = Tile(R.drawable.ic_set_grid, Tone.PURPLE)
     val APPEARANCE = Tile(R.drawable.ic_set_palette, Tone.ORANGE)
     val FEEDBACK = Tile(R.drawable.ic_set_hand, Tone.TEAL)
     val GUIDE = Tile(R.drawable.ic_set_book, Tone.AMBER)
@@ -98,9 +97,7 @@ object Tiles {
     val VOLUME_KEYS = Tile(R.drawable.ic_volume_up, Tone.PURPLE)
     val AUTO_PROFILES = Tile(R.drawable.ic_set_user, Tone.BLUE)
     val AIR_MOUSE = Tile(R.drawable.ic_set_cube, Tone.PURPLE)
-    val ALL_SETTINGS = Tile(R.drawable.ic_settings, Tone.GREY)
     val DIALS = Tile(R.drawable.ic_set_gauge, Tone.ORANGE)
-    val DISPLAY = Tile(R.drawable.ic_set_widgets, Tone.PURPLE)
     val FN_KEYS = Tile(R.drawable.ic_set_keyboard, Tone.BLUE)
     val TEXT_SIZE = Tile(R.drawable.ic_set_type, Tone.TEAL)
     val LASER_SIZE = Tile(R.drawable.ic_set_size, Tone.AMBER)

@@ -20,7 +20,6 @@
   <string name="presenter_title">Prezenter</string>
   <string name="presenter_next">Następny slajd</string>
   <string name="presenter_previous">Poprzedni slajd</string>
-  <string name="presenter_settings">Ustawienia prezentera</string>
   <string name="presenter_laser_title">Laser</string>
   <string name="presenter_size_label">Rozmiar</string>
   <string name="presenter_laser_trail">Pokaż smugę</string>

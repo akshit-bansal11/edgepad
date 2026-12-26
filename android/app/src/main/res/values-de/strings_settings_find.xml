@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="settings_screens">Bildschirme</string>
-  <string name="settings_screens_offline">Ausgegraute Seiten lassen sich öffnen, sobald ein Laptop verbunden ist.</string>
   <string name="remove_animations">Animationen entfernen</string>
   <string name="controls_section_icons">Symbole</string>
   <string name="controls_section_pages">Seiten</string>

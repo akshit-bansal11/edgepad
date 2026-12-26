@@ -282,11 +282,8 @@
   <string name="shape_target_lock_pad">Dokunmatik yüzeyi kilitle</string>
 
   <string name="settings_surface">Kumanda alanı</string>
-  <string name="settings_display">Görüntü</string>
   <string name="settings_controls">Kontrol rengi</string>
   <string name="settings_system">Ayarlar</string>
-  <string name="keyboard_settings_title">Klavye ayarları</string>
-  <string name="gamepad_settings_title">Oyun kumandası ayarları</string>
   <string name="updates_title">Güncellemeler</string>
   <string name="updates_notice_text">Edgepad güncellemesini tamamlamak için dokunun</string>
   <string name="updates_auto">Güncellemeleri günlük denetle</string>
@@ -432,7 +429,6 @@
   <string name="controls_per_page_value">%1$d</string>
   <string name="controls_rows">Satırlar</string>
   <string name="controls_rows_auto">Otomatik</string>
-  <string name="controls_settings_open">Denetim ayarları</string>
   <string name="power_lock">Kilitle</string>
   <string name="power_sleep">Uyut</string>
   <string name="power_hibernate">Hazırda beklet</string>
@@ -483,7 +479,6 @@
   <string name="capture_unavailable">Bu bilgisayar ekran yakalayabildiğini bildirmedi. Üzerindeki Edgepad’i güncelleyin, sonra yeniden bağlanın.</string>
   <string name="macros_run">Çalıştır: %1$s</string>
   <string name="macros_close">Kapat: %1$s</string>
-  <string name="macros_settings">Makro ayarları</string>
   <string name="macros_labels">Makro etiketleri</string>
   <string name="macros_icons_title">Simgeler</string>
   <string name="macros_icon_size">Simge boyutu</string>
@@ -532,7 +527,6 @@
   <string name="battery_spoken_low">%1$s %2$s, düşük</string>
   <string name="battery_more_low">%1$s, düşük</string>
   <string name="list_separator">", "</string>
-  <string name="appearance_summary">%1$s, %2$s</string>
   <string name="sentences_joined">%1$s %2$s</string>
   <string name="battery_percent">%%%1$d</string>
   <string name="battery_more">+%1$d</string>

@@ -11,7 +11,6 @@ import me.akshitbansal.edgepad.MainActivity.Companion.MILLIS_PER_SECOND
 import me.akshitbansal.edgepad.MainActivity.Companion.RESUMABLE
 import me.akshitbansal.edgepad.MainActivity.Companion.SECONDS_PER_MINUTE
 import me.akshitbansal.edgepad.MainActivity.Companion.laptopScreens
-import me.akshitbansal.edgepad.MainActivity.Companion.settingsOfControls
 import me.akshitbansal.edgepad.MainActivity.Screen
 import me.akshitbansal.edgepad.gamepad.GamepadLayout
 import me.akshitbansal.edgepad.link.BluetoothTransport
@@ -98,8 +97,8 @@ internal fun MainActivity.linkConnected(laptop: Laptop) {
             refreshDevices()
         }
 
-        // What is connected, and which pages are dimmed, changed under the page.
-        Screen.SETTINGS_SCREENS, Screen.SETTINGS_ADVANCED -> {
+        // What is connected, and which rows are dimmed, changed under the page.
+        Screen.SETTINGS_CONNECTION, Screen.SETTINGS_DIALS, Screen.SETTINGS_MACROS -> {
             sharingDue = !settings.sharingAsked
             goTo(screen)
         }
@@ -302,17 +301,17 @@ internal fun MainActivity.linkClosed(
     when {
         closure.cause == LaptopLink.Cause.ENDED -> {
             if (screen in laptopScreens || screen == Screen.RECONNECTING || screen == Screen.SHARING ||
-                screen == Screen.APPS || screen in settingsOfControls || annotateTrip()
+                screen == Screen.APPS || annotateTrip()
             ) {
                 goTo(Screen.PAIRING)
             }
             if (screen == Screen.SETTINGS) {
-                if (settingsReturn == Screen.SURFACE || settingsReturn in settingsOfControls) {
+                if (settingsReturn in laptopScreens) {
                     settingsReturn = Screen.PAIRING
                 }
                 goTo(Screen.SETTINGS)
             }
-            if (screen == Screen.SETTINGS_SCREENS || screen == Screen.SETTINGS_ADVANCED) goTo(screen)
+            if (screen in LAPTOP_AWARE_PAGES) goTo(screen)
             refreshPicker()
             // Cancelled by the user; the row is the way back in, and the screen they left says so.
             when (answering) {
@@ -391,7 +390,7 @@ internal fun MainActivity.linkSelected(laptop: Laptop?) {
     refreshBatteries()
     picker.setRtt(laptop?.rtt?.median() ?: Double.NaN)
     laptop?.let { saved = promoted(saved, setOf(it.id)) }
-    val needsLink = screen in laptopScreens || screen in settingsOfControls || screen == Screen.RECONNECTING
+    val needsLink = screen in laptopScreens || screen == Screen.RECONNECTING
     when {
         screen == Screen.PIN || screen == Screen.PAIR_CODE || (needsLink && !connected) || annotateTrip() -> {
             goTo(Screen.PAIRING)

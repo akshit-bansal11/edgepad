@@ -84,7 +84,7 @@ internal fun MainActivity.macroScreen(): View =
         labels = settings.macroLabels,
         onRun = this::runMacro,
         onClose = this::closeMacro,
-        onSettings = { goTo(Screen.MACRO_SETTINGS) },
+        onSettings = { openSettings() },
         onIconSide = this::requestIcons,
         onAddFromLaptop = addFromLaptop(),
         info = { slot -> state.macroInfo.getOrNull(slot)?.takeIf { macroFolders() } },
@@ -110,7 +110,7 @@ internal fun MainActivity.macroListScreen(): View {
         askIcons = { indexes -> askMacroIcons(send, indexes) },
         onRun = { index -> send(TextKind.MACRO_RUN.frame(MacroPages.runText(index, false))) },
         onClose = { index -> send(TextKind.MACRO_RUN.frame(MacroPages.runText(index, true))) },
-        onSettings = { goTo(Screen.MACRO_SETTINGS) },
+        onSettings = { openSettings() },
         onIconSide = this::requestIcons,
         folders = this::shownFolders,
         onScene = this::runScene,
@@ -130,4 +130,10 @@ private fun MainActivity.askMacroIcons(
 /** Opens the macro grid. Its pictures are already cached: the link asks for them as each macro list arrives. */
 internal fun MainActivity.openMacros() {
     goTo(Screen.MACROS)
+}
+
+/** The app list from a page of Settings, which back returns to. */
+internal fun MainActivity.openAppsFromSettings() {
+    childFrom = if (screen == Screen.SETTINGS) Screen.SETTINGS else screen
+    openApps()
 }

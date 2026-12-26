@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="settings_screens">Pantallas</string>
-  <string name="settings_screens_offline">Las páginas en gris se abren cuando hay un portátil conectado.</string>
   <string name="remove_animations">Quitar animaciones</string>
   <string name="controls_section_icons">Iconos</string>
   <string name="controls_section_pages">Páginas</string>

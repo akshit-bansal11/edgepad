@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="settings_screens">Telas</string>
-  <string name="settings_screens_offline">As páginas em cinza abrem quando um notebook estiver conectado.</string>
   <string name="remove_animations">Remover animações</string>
   <string name="controls_section_icons">Ícones</string>
   <string name="controls_section_pages">Páginas</string>

@@ -81,7 +81,7 @@ object KeyboardScreen {
                         null
                     },
                     ui.icon(Glyph.Shape.KEYBOARD, typeText) { askText(ui.context, this, send) },
-                    ui.icon(Glyph.Shape.GEAR, ui.string(R.string.keyboard_settings_title), onSettings),
+                    ui.icon(Glyph.Shape.GEAR, ui.string(R.string.settings_title), onSettings),
                 )
             addView(
                 ui.bar(

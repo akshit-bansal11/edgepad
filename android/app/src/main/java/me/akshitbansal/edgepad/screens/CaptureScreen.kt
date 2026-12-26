@@ -91,7 +91,7 @@ class CaptureScreen(
                     ui.string(R.string.controls_capture),
                     onBack,
                     destination(),
-                    ui.icon(Glyph.Shape.GEAR, ui.string(R.string.settings_capture), onSettings),
+                    ui.icon(Glyph.Shape.GEAR, ui.string(R.string.settings_title), onSettings),
                     backLabel = ui.string(R.string.back_to_surface),
                 ),
             )

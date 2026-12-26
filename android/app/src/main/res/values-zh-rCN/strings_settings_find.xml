@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="settings_screens">界面</string>
-  <string name="settings_screens_offline">连接笔记本电脑后，灰色的页面即可打开。</string>
   <string name="remove_animations">移除动画</string>
   <string name="controls_section_icons">图标</string>
   <string name="controls_section_pages">页面</string>

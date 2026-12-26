@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="settings_group_touch">لوحة اللمس والمقاييس</string>
+  <string name="settings_group_screens">الشاشات والأدوات</string>
+  <string name="settings_group_look">المظهر والإحساس</string>
+  <string name="settings_group_help">المساعدة</string>
+  <string name="settings_sharing">المشاركة</string>
+  <string name="settings_gestures">الإيماءات</string>
+  <string name="settings_capture_annotate">الالتقاط والرسم</string>
+  <string name="settings_search_label">البحث في الإعدادات</string>
+  <string name="settings_search_example">المظهر، سرعة المؤشر، الاهتزاز…</string>
+  <string name="settings_search_none">لا يوجد إعداد مطابق. جرّب كلمة أخرى.</string>
+  <plurals name="settings_search_results">
+    <item quantity="zero">لا نتائج</item>
+    <item quantity="one">نتيجة واحدة</item>
+    <item quantity="two">نتيجتان</item>
+    <item quantity="few">%1$d نتائج</item>
+    <item quantity="many">%1$d نتيجة</item>
+    <item quantity="other">%1$d نتيجة</item>
+  </plurals>
+</resources>

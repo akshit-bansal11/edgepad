@@ -286,11 +286,8 @@
   <string name="shape_target_lock_pad">Touchpad vergrendelen</string>
 
   <string name="settings_surface">Bedieningsvlak</string>
-  <string name="settings_display">Weergave</string>
   <string name="settings_controls">Kleur van bediening</string>
   <string name="settings_system">Instellingen</string>
-  <string name="keyboard_settings_title">Toetsenbordinstellingen</string>
-  <string name="gamepad_settings_title">Gamepad-instellingen</string>
   <string name="updates_title">Updates</string>
   <string name="updates_notice_text">Tik om het bijwerken van Edgepad af te ronden</string>
   <string name="updates_auto">Dagelijks controleren op updates</string>
@@ -437,7 +434,6 @@
   <string name="controls_per_page_value">%1$d</string>
   <string name="controls_rows">Rijen</string>
   <string name="controls_rows_auto">Auto</string>
-  <string name="controls_settings_open">Instellingen voor bediening</string>
   <string name="power_lock">Vergrendelen</string>
   <string name="power_sleep">Slaapstand</string>
   <string name="power_hibernate">Sluimerstand</string>
@@ -488,7 +484,6 @@
   <string name="capture_unavailable">Deze laptop heeft niet gemeld dat hij kan vastleggen. Werk Edgepad erop bij en verbind opnieuw.</string>
   <string name="macros_run">%1$s uitvoeren</string>
   <string name="macros_close">%1$s sluiten</string>
-  <string name="macros_settings">Macro-instellingen</string>
   <string name="macros_labels">Macronamen</string>
   <string name="macros_icons_title">Pictogrammen</string>
   <string name="macros_icon_size">Pictogramgrootte</string>
@@ -537,7 +532,6 @@
   <string name="battery_spoken_low">%1$s %2$s, bijna leeg</string>
   <string name="battery_more_low">%1$s, bijna leeg</string>
   <string name="list_separator">", "</string>
-  <string name="appearance_summary">%1$s, %2$s</string>
   <string name="sentences_joined">%1$s %2$s</string>
   <string name="battery_percent">%1$d%%</string>
   <string name="battery_more">+%1$d</string>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="settings_group_touch">트랙패드와 다이얼</string>
+  <string name="settings_group_screens">화면과 도구</string>
+  <string name="settings_group_look">모양과 느낌</string>
+  <string name="settings_group_help">도움말</string>
+  <string name="settings_sharing">공유</string>
+  <string name="settings_gestures">제스처</string>
+  <string name="settings_capture_annotate">캡처와 필기</string>
+  <string name="settings_search_label">설정 검색</string>
+  <string name="settings_search_example">테마, 포인터 속도, 진동…</string>
+  <string name="settings_search_none">일치하는 설정이 없어요. 다른 단어로 찾아보세요.</string>
+  <plurals name="settings_search_results">
+    <item quantity="other">결과 %1$d개</item>
+  </plurals>
+</resources>

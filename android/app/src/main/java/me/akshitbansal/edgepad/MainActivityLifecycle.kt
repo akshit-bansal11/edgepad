@@ -28,7 +28,7 @@ internal fun MainActivity.afterStart() {
     syncService()
     // Notification access may have been granted or taken away in the system settings while the app was away.
     syncPhoneNotify()
-    if (screen == Screen.SETTINGS_CONNECTION && settings.phoneNotify) goTo(Screen.SETTINGS_CONNECTION)
+    if (screen == Screen.SETTINGS_SHARING && settings.phoneNotify) goTo(Screen.SETTINGS_SHARING)
     phoneWatch?.close()
     phoneWatch = phoneBattery.watch(this::refreshBatteries)
     // Rising, so the tick waiting, which may be a slow one from the background, does not hold it up.

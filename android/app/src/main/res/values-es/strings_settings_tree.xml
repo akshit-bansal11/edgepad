@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="settings_group_touch">Panel táctil y reglas</string>
+  <string name="settings_group_screens">Pantallas y herramientas</string>
+  <string name="settings_group_look">Aspecto y tacto</string>
+  <string name="settings_group_help">Ayuda</string>
+  <string name="settings_sharing">Compartir</string>
+  <string name="settings_gestures">Gestos</string>
+  <string name="settings_capture_annotate">Captura y anotación</string>
+  <string name="settings_search_label">Buscar en los ajustes</string>
+  <string name="settings_search_example">Tema, velocidad del puntero, vibración…</string>
+  <string name="settings_search_none">Ningún ajuste coincide. Prueba con otra palabra.</string>
+  <plurals name="settings_search_results">
+    <item quantity="one">%1$d resultado</item>
+    <item quantity="many">%1$d resultados</item>
+    <item quantity="other">%1$d resultados</item>
+  </plurals>
+</resources>
