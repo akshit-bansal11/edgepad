@@ -196,6 +196,7 @@ class MainActivity :
         val childFrom: Screen?,
         val settingsFromControls: Boolean,
         val settingsQuery: String,
+        val scrolled: Map<String, Int>,
         val devicesFromSettings: Boolean,
         val dialsHidden: Boolean,
         val mediaHidden: Boolean,
@@ -649,6 +650,7 @@ class MainActivity :
             childFrom = retained.childFrom
             settingsFromControls = retained.settingsFromControls
             settingsQuery = retained.settingsQuery
+            ui.scrolled.putAll(retained.scrolled)
             // And a rotation on Devices opened from Settings keeps Back going to Settings.
             devicesFromSettings = retained.devicesFromSettings
             dialsHidden = retained.dialsHidden
@@ -703,6 +705,7 @@ class MainActivity :
             childFrom,
             settingsFromControls,
             settingsQuery,
+            ui.scrolled,
             devicesFromSettings,
             dialsHidden,
             mediaHidden,

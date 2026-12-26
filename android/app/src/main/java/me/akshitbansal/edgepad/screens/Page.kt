@@ -70,7 +70,9 @@ class Ui(
 
     /** Names the screen being built, so [page] keeps a scroll position per screen; null remembers nothing. */
     var pageKey: String? = null
-    private val scrolled = HashMap<String, Int>()
+
+    /** Each page's scroll by [pageKey]; carried across a rebuilt activity, or a theme change jumps to the top. */
+    internal val scrolled = HashMap<String, Int>()
 
     enum class Style {
         /** The one main action on a page: an accent fill. */
