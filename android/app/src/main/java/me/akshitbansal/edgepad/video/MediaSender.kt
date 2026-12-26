@@ -61,6 +61,7 @@ abstract class MediaSender(
     /** Pictures the encoder gave, and those of them that left: the worker writes, anyone reads. */
     @Volatile protected var encoded = 0
         private set
+
     @Volatile protected var sent = 0
         private set
 
