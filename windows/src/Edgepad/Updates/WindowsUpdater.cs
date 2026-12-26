@@ -16,14 +16,14 @@ internal enum UpdateOutcome
     /// <summary>The network, the disk or the start failed. Nothing was installed.</summary>
     Failed,
 
-    /// <summary>An installed copy running as administrator: its per-user setup is never run with that token.</summary>
+    /// <summary>Edgepad runs as administrator: nothing a user's own program can write is downloaded to be run with that token.</summary>
     Elevated,
 }
 
 /// <summary>
 /// Replaces the running exe with a newer release: a portable copy with the new exe, an installed one with the new setup,
 /// run silently. The order is <see cref="UpdateVerifier"/>'s: nothing is renamed to its final name, let alone started,
-/// before the signature and the hash both pass. With no key embedded it does nothing.
+/// before the signature and the hash both pass. With no key embedded, or as administrator, it does nothing.
 /// </summary>
 internal static class WindowsUpdater
 {
@@ -43,13 +43,14 @@ internal static class WindowsUpdater
             : UpdatePaths.ChooseDirectory(
                 Path.GetDirectoryName(runningPath) ?? string.Empty, UpdatePaths.FallbackDirectory(), UpdatePaths.IsWritable);
         return InstallAsync(
-            version, runningPath, installed, Environment.IsPrivilegedProcess, directory, UpdateKey.Spki(), null, RunSetupAsync,
-            progress, ct);
+            version, runningPath, installed, Environment.IsPrivilegedProcess, directory, UpdateKey.Spki(), null,
+            installed ? RunSetupAsync : StartAsync, progress, ct);
     }
 
     /// <summary>
-    /// The same, with everything it asks of the machine passed in. <paramref name="runSetup"/> returns the setup's exit code;
-    /// a setup that succeeds asks this copy to quit first, so an answer of anything but 0 is a failed update.
+    /// The same, with everything it asks of the machine passed in. <paramref name="run"/> starts a program: a setup's exit
+    /// code is returned, and a setup that succeeds asks this copy to quit first, so anything but 0 is a failed update; a
+    /// new portable exe is not waited for.
     /// </summary>
     internal static async Task<UpdateOutcome> InstallAsync(
         Version version,
@@ -59,12 +60,13 @@ internal static class WindowsUpdater
         string directory,
         byte[] spki,
         HttpMessageHandler? handler,
-        Func<ProcessStartInfo, CancellationToken, Task<int>> runSetup,
+        Func<ProcessStartInfo, CancellationToken, Task<int>> run,
         IProgress<int>? progress,
         CancellationToken ct)
     {
-        // The setup and the Edgepad it starts again are files the user's own programs can write: neither gets this token.
-        if (installed && elevated)
+        // Which copy this is, where it goes and what gets started all rest on what the user's own programs can write (HKCU,
+        // the folder, the file): none of it gets this token.
+        if (elevated)
         {
             Log.Write($"Edgepad {version}: not installed while Edgepad runs as administrator");
             return UpdateOutcome.Elevated;
@@ -93,7 +95,7 @@ internal static class WindowsUpdater
             }
 
             Directory.CreateDirectory(directory);
-            if (installed && IsLink(directory))
+            if (IsLink(directory))
             {
                 Log.Write($"Edgepad {version}: the download folder is a link; nothing was installed");
                 return UpdateOutcome.Unverified;
@@ -117,24 +119,24 @@ internal static class WindowsUpdater
 
             File.Move(partial, target, overwrite: true);
             partial = null;
+            // Held from before the check until the new program has started, a setup until it ends, so that nothing can
+            // change it. One that asks this copy to quit is running by then, and Windows lets nobody write a running program.
+            await using var held = new FileStream(target, FileMode.Open, FileAccess.Read, FileShare.Read);
+            if (CheckedPath(held, target, expected) is not { } checkedPath)
+            {
+                Log.Write($"Edgepad {version}: the file to start is not the one that was downloaded; it was not run");
+                return UpdateOutcome.Unverified;
+            }
+
             if (installed)
             {
-                // Held from before the check until the setup ends, so that nothing can change it. A setup that asks this
-                // copy to quit is running by then, and Windows lets nobody write a running program.
-                await using var held = new FileStream(target, FileMode.Open, FileAccess.Read, FileShare.Read);
-                if (CheckedPath(held, target, expected) is not { } checkedPath)
-                {
-                    Log.Write($"Edgepad {version}: the setup is not the file that was downloaded; it was not run");
-                    return UpdateOutcome.Unverified;
-                }
-
                 var setup = new ProcessStartInfo(checkedPath) { UseShellExecute = false };
                 foreach (var argument in SilentSetup)
                 {
                     setup.ArgumentList.Add(argument);
                 }
 
-                var code = await runSetup(setup, ct);
+                var code = await run(setup, ct);
                 if (code != 0)
                 {
                     Log.Write($"Edgepad {version}: its setup ended with {code}");
@@ -143,10 +145,10 @@ internal static class WindowsUpdater
                 return code == 0 ? UpdateOutcome.Started : UpdateOutcome.Failed;
             }
 
-            var start = new ProcessStartInfo(target) { UseShellExecute = false };
+            var start = new ProcessStartInfo(checkedPath) { UseShellExecute = false };
             start.ArgumentList.Add(UpdatePaths.ReplacesOption);
             start.ArgumentList.Add(runningPath);
-            using var started = Process.Start(start);
+            _ = await run(start, ct);
             return UpdateOutcome.Started;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or Win32Exception or InvalidOperationException)
@@ -192,7 +194,15 @@ internal static class WindowsUpdater
         }
     }
 
-    private static bool IsLink(string path) => File.GetAttributes(path).HasFlag(FileAttributes.ReparsePoint);
+    // A junction or a symbolic link. Not every reparse point: a OneDrive folder is one and leads nowhere else.
+    private static bool IsLink(string path) =>
+        (Directory.Exists(path) ? (FileSystemInfo)new DirectoryInfo(path) : new FileInfo(path)).LinkTarget is not null;
+
+    private static Task<int> StartAsync(ProcessStartInfo start, CancellationToken ct)
+    {
+        using var started = Process.Start(start);
+        return Task.FromResult(0);
+    }
 
     private static async Task<int> RunSetupAsync(ProcessStartInfo start, CancellationToken ct)
     {

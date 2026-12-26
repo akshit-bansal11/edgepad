@@ -17,6 +17,7 @@ public sealed class WindowsUpdaterTests : IDisposable
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), $"edgepad-setup-{Guid.NewGuid():N}")).FullName;
     private readonly ECDsa key = ECDsa.Create(ECCurve.NamedCurves.nistP256);
     private readonly List<ProcessStartInfo> run = [];
+    private int requests;
 
     public void Dispose()
     {
@@ -51,12 +52,24 @@ public sealed class WindowsUpdaterTests : IDisposable
         Assert.Empty(run);
     }
 
-    [Fact]
-    public async Task AnElevatedInstalledCopyNeverStartsAnything()
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task AsAdministratorNothingIsDownloadedOrStarted(bool installed)
     {
-        Assert.Equal(UpdateOutcome.Elevated, await Install(Setup, key, 0, elevated: true));
+        Assert.Equal(UpdateOutcome.Elevated, await Install(Setup, key, 0, elevated: true, installed));
+        Assert.Equal(0, requests);
         Assert.Empty(run);
         Assert.Empty(Directory.GetFiles(directory));
+    }
+
+    [Fact]
+    public async Task AVerifiedPortableExeIsStartedToReplaceThisOne()
+    {
+        Assert.Equal(UpdateOutcome.Started, await Install(Setup, key, 0, installed: false));
+        var start = Assert.Single(run);
+        Assert.Equal(Path.Combine(directory, "Edgepad-6.0.1.exe"), start.FileName, ignoreCase: true);
+        Assert.Equal(new[] { UpdatePaths.ReplacesOption, Path.Combine(directory, "Edgepad.exe") }, start.ArgumentList);
     }
 
     [Fact]
@@ -106,15 +119,17 @@ public sealed class WindowsUpdaterTests : IDisposable
     }
 
     // The list names the digest of Setup and is signed by signer; the download answers with served.
-    private async Task<UpdateOutcome> Install(byte[] served, ECDsa signer, int exitCode, bool elevated = false)
+    private async Task<UpdateOutcome> Install(
+        byte[] served, ECDsa signer, int exitCode, bool elevated = false, bool installed = true)
     {
-        var sums = Encoding.UTF8.GetBytes($"{Convert.ToHexStringLower(SHA256.HashData(Setup))}  {UpdateCheck.SetupName(Next)}\n");
+        var name = installed ? UpdateCheck.SetupName(Next) : UpdateCheck.ExeName(Next);
+        var sums = Encoding.UTF8.GetBytes($"{Convert.ToHexStringLower(SHA256.HashData(Setup))}  {name}\n");
         var signature = signer.SignData(sums, HashAlgorithmName.SHA256, DSASignatureFormat.Rfc3279DerSequence);
-        using var release = new Release(sums, signature, served);
+        using var release = new Release(sums, signature, served, () => requests++);
         return await WindowsUpdater.InstallAsync(
             Next,
             Path.Combine(directory, "Edgepad.exe"),
-            installed: true,
+            installed,
             elevated,
             directory,
             key.ExportSubjectPublicKeyInfo(),
@@ -128,10 +143,11 @@ public sealed class WindowsUpdaterTests : IDisposable
             TestContext.Current.CancellationToken);
     }
 
-    private sealed class Release(byte[] sums, byte[] signature, byte[] asset) : HttpMessageHandler
+    private sealed class Release(byte[] sums, byte[] signature, byte[] asset, Action asked) : HttpMessageHandler
     {
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
+            asked();
             var path = request.RequestUri?.AbsolutePath ?? string.Empty;
             var body = path.EndsWith(".sig", StringComparison.Ordinal) ? signature
                 : path.EndsWith("SHA256SUMS.txt", StringComparison.Ordinal) ? sums

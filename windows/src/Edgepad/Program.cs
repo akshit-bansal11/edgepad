@@ -178,13 +178,18 @@ internal static partial class Program
             UserFolder.Migrate(UserFolder.Legacy, UserFolder.Current, Log.Write);
 
             // The exe an update replaced stays until Windows restarts, for agent sessions whose hooks still name it.
-            if (Environment.ProcessPath is { } self && System.Version.TryParse(Version.Split('-')[0], out var selfVersion))
+            // Never as administrator: what to delete comes from files and folders the user's own programs can write.
+            if (!Environment.IsPrivilegedProcess && Environment.ProcessPath is { } self
+                && System.Version.TryParse(Version.Split('-')[0], out var selfVersion))
             {
                 _ = WindowsUpdater.CleanReplacedAsync(
                     UpdatePaths.ReplacesArgument(args), Path.Combine(UserFolder.Current, "replaced.txt"), self, selfVersion);
             }
 
-            WindowsUpdater.DeleteSetups(UpdatePaths.FallbackDirectory());
+            if (!Environment.IsPrivilegedProcess)
+            {
+                WindowsUpdater.DeleteSetups(UpdatePaths.FallbackDirectory());
+            }
 
             // Each release is its own file, Edgepad-<version>.exe, so the Run key can still name whichever copy
             // was running when Start with Windows was ticked. Point it at this one: the version last run is the
