@@ -1,0 +1,50 @@
+# Temporary: format and lint the workspace on Windows while the egui window is being joined. Remove before
+# merging into feat/6.0.0; ci.yml stays the gate.
+name: egui quick
+on:
+  push:
+    branches: ['lane/6.0.0-egui*']
+permissions:
+  contents: read
+concurrency:
+  group: egui-quick-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  quick:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The version in rust-toolchain.toml.
+      - run: rustup toolchain install
+      # Changes only what the manifests force: the laptop has no cargo to do it with.
+      - run: cargo update --workspace
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: cargo-lock
+          path: desktop/Cargo.lock
+          if-no-files-found: error
+      - name: Format
+        run: |
+          cargo fmt --all --check && exit 0
+          cargo fmt --all
+          git diff -- . ':!Cargo.lock' > "$RUNNER_TEMP/fmt.patch"
+          exit 1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: fmt-patch
+          path: ${{ runner.temp }}/fmt.patch
+          if-no-files-found: ignore
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        if: ${{ !cancelled() }}
+        with:
+          workspaces: desktop
+      - run: cargo clippy --workspace --all-targets --locked --keep-going -- -D warnings
+        if: ${{ !cancelled() }}
