@@ -923,6 +923,19 @@ jobs:
           Start-Sleep 8
           foreach ($i in 1..5) { Measure-It $p "window open, sample ticking, $i" }
           Get-Content "$shots/trace.txt"
+          # Temporary: the loop comes and goes between runs, so look for what brings it.
+          Add-Type -AssemblyName System.Windows.Forms
+          $i = 0
+          foreach ($at in @(@(0, 0), @(512, 384), @(1000, 200), @(100, 300), @(600, 700))) {
+            $i++
+            [System.Windows.Forms.Cursor]::Position = [System.Drawing.Point]::new($at[0], $at[1])
+            $p = Start-Process $exe -PassThru -RedirectStandardError "$shots\probe$i.txt"
+            Start-Sleep 8
+            Measure-It $p "probe $i, cursor $($at -join ',')"
+            Start-Sleep 3
+            Stop-Process -Id $p.Id
+            Get-Content "$shots\probe$i.txt"
+          }
           if (-not $p.CloseMainWindow()) { 'the window did not take the close' }
           Start-Sleep 5
           Measure-It $p 'window closed again'
