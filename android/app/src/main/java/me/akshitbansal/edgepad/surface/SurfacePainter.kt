@@ -269,7 +269,7 @@ class SurfacePainter(
      * Seek back, previous, play or pause, next, seek forward, in [look]'s style, without the buttons it hides.
      * The seek buttons draw only when their rects are given; the buttons move only with a [motion], at [now].
      */
-    fun drawTransport(
+    internal fun drawTransport(
         canvas: Canvas,
         prevHit: RectF,
         playHit: RectF,
