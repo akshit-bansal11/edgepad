@@ -182,8 +182,8 @@ internal sealed class AppHost(Func<ProcessStartInfo> start, Func<HelloMessage> h
         }
     }
 
-    /// <summary>A child gets no console, pipes for both directions, and when elevated no say from the user's environment.</summary>
-    internal static ProcessStartInfo Harden(ProcessStartInfo info, bool elevated)
+    /// <summary>A child gets no console and pipes for both directions.</summary>
+    internal static ProcessStartInfo Harden(ProcessStartInfo info)
     {
         if (!Path.IsPathFullyQualified(info.FileName))
         {
@@ -195,14 +195,6 @@ internal sealed class AppHost(Func<ProcessStartInfo> start, Func<HelloMessage> h
         info.RedirectStandardInput = true;
         info.RedirectStandardOutput = true;
         info.WorkingDirectory = Path.GetDirectoryName(info.FileName);
-        if (elevated)
-        {
-            foreach (var name in info.Environment.Keys.Where(k => k.StartsWith("WEBVIEW2_", StringComparison.OrdinalIgnoreCase)).ToList())
-            {
-                info.Environment.Remove(name);
-            }
-        }
-
         return info;
     }
 
@@ -214,7 +206,7 @@ internal sealed class AppHost(Func<ProcessStartInfo> start, Func<HelloMessage> h
             Process? process = null;
             try
             {
-                process = new Process { StartInfo = Harden(start(), Environment.IsPrivilegedProcess), EnableRaisingEvents = true };
+                process = new Process { StartInfo = Harden(start()), EnableRaisingEvents = true };
                 var next = new Child(process);
                 process.Exited += (_, _) => Exited(next);
                 process.Start();

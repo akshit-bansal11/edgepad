@@ -299,7 +299,7 @@ public sealed class AppHostTests : IDisposable
             "$null = [Console]::ReadLine(); $i = New-Object Diagnostics.ProcessStartInfo("
             + $"'{Path.Combine(Environment.SystemDirectory, "ping.exe")}', '-n 60 127.0.0.1'); $i.UseShellExecute = $false; "
             + "$i.RedirectStandardOutput = $true; [Console]::Out.WriteLine([Diagnostics.Process]::Start($i).Id); Start-Sleep 60");
-        using var app = Process.Start(AppHost.Harden(shell, elevated: false))!;
+        using var app = Process.Start(AppHost.Harden(shell))!;
         var job = KillOnClose.Create();
         KillOnClose.Add(job, app);
         app.StandardInput.WriteLine();
@@ -359,17 +359,6 @@ public sealed class AppHostTests : IDisposable
     }
 
     [Fact]
-    public void AnElevatedChildGetsNoWebViewSettings()
-    {
-        var info = new ProcessStartInfo(Cmd);
-        info.Environment["WEBVIEW2_BROWSER_EXECUTABLE_FOLDER"] = @"C:\x";
-
-        AppHost.Harden(info, elevated: true);
-
-        Assert.DoesNotContain(info.Environment.Keys, key => key.StartsWith("WEBVIEW2_", StringComparison.OrdinalIgnoreCase));
-    }
-
-    [Fact]
     public void ABareProgramNameIsRefused() =>
-        Assert.Throws<ArgumentException>(() => AppHost.Harden(new ProcessStartInfo("cmd.exe"), elevated: false));
+        Assert.Throws<ArgumentException>(() => AppHost.Harden(new ProcessStartInfo("cmd.exe")));
 }
