@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="flexible_rate">लचीला फ़्रेम रेट</string>
+    <string name="frame_rate">फ़्रेम रेट</string>
+</resources>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="flexible_rate">灵活帧率</string>
+    <string name="frame_rate">帧率</string>
+</resources>

@@ -1,13 +1,16 @@
 package me.akshitbansal.edgepad.surface
 
 import me.akshitbansal.edgepad.protocol.Frame
+import kotlin.math.exp
 import kotlin.math.hypot
+import kotlin.math.min
 
 /**
  * Fingers on the picture of the laptop's screen, as the frames that do the same there, the way remote desktop apps do
  * it. A finger that moves only takes the pointer along. A tap clicks, and a second one beside it double-clicks. A
  * finger held still right-clicks when it lifts and drags when it moves instead, as does a finger that moves right
- * after a tap. Two fingers moving scroll. The left button is down only during a drag. Pure: the view feeds it
+ * after a tap. Two fingers moving scroll, and lifted while moving they
+ * let the scroll run out. The left button is down only during a drag. Pure: the view feeds it
  * pointers and times.
  */
 class ScreenTouch(
@@ -40,6 +43,13 @@ class ScreenTouch(
         val at: Long,
     )
 
+    /** Wheel units one move turned, for the speed at the lift. */
+    private class Turn(
+        val at: Long,
+        val x: Float,
+        val y: Float,
+    )
+
     private class Finger {
         var id = NONE
         var x = 0f
@@ -63,6 +73,19 @@ class ScreenTouch(
 
     /** The tap this touch follows closely enough to be its second, or null. */
     private var follows: Tap? = null
+
+    private val turns = ArrayDeque<Turn>()
+
+    // Wheel units a millisecond while a lifted scroll runs out, and when it was last stepped.
+    private var speedX = 0f
+    private var speedY = 0f
+    private var coastedAt = 0L
+
+    /** This touch stopped a running scroll, so lifting it clicks nothing. */
+    private var caught = false
+
+    /** A lifted scroll is still running: [coast] is to be called each time the screen refreshes. */
+    val coasting: Boolean get() = speedX != 0f || speedY != 0f
 
     fun down(
         pointer: Int,
@@ -93,6 +116,7 @@ class ScreenTouch(
         pointer: Int,
         x: Float,
         y: Float,
+        t: Long = 0,
     ) {
         val finger =
             when (pointer) {
@@ -129,13 +153,14 @@ class ScreenTouch(
                     lastY = startY
                     restX = 0f
                     restY = 0f
+                    turns.clear()
                     mode = Mode.SCROLL
-                    scroll()
+                    scroll(t)
                 }
             }
 
             Mode.SCROLL -> {
-                scroll()
+                scroll(t)
             }
 
             Mode.IDLE, Mode.SPENT -> {}
@@ -154,6 +179,7 @@ class ScreenTouch(
             Mode.PENDING -> {
                 // A second tap lands where the first did, or the laptop would not take the two for a double click.
                 val earlier = follows
+                if (caught) return reset()
                 point(earlier?.x ?: startX, earlier?.y ?: startY)
                 click(LEFT)
                 if (earlier == null) lastTap = Tap(startX, startY, t)
@@ -175,11 +201,44 @@ class ScreenTouch(
             }
 
             Mode.TWO, Mode.SCROLL -> {
+                if (mode == Mode.SCROLL) letGo(t)
                 mode = Mode.SPENT
             }
 
             Mode.IDLE, Mode.SPENT -> {}
         }
+    }
+
+    // The speed over the last moments; a finger that rested before lifting leaves none.
+    private fun letGo(t: Long) {
+        val from = turns.firstOrNull()?.at ?: return
+        val over = turns.last().at - from
+        if (over <= 0 || t - turns.last().at > RESTED_MS) return
+        // The first turn was made before the time counted began.
+        val moved = turns.filter { it.at > from }
+        val x = moved.sumOf { it.x.toDouble() }.toFloat() / over
+        val y = moved.sumOf { it.y.toDouble() }.toFloat() / over
+        val speed = hypot(x, y)
+        if (speed < FLING_FROM) return
+        val held = min(1f, FLING_MOST / speed)
+        speedX = x * held
+        speedY = y * held
+        coastedAt = t
+    }
+
+    /** One step of a lifted scroll, slower each time; false once it has ended, and then there is nothing left to do. */
+    fun coast(t: Long): Boolean {
+        if (!coasting) return false
+        val left = exp(-(t - coastedAt) / SLOWING_MS)
+        coastedAt = t
+        wheel(speedX * SLOWING_MS * (1 - left), speedY * SLOWING_MS * (1 - left))
+        speedX *= left
+        speedY *= left
+        if (hypot(speedX, speedY) < FLING_END) {
+            speedX = 0f
+            speedY = 0f
+        }
+        return coasting
     }
 
     /** Call [longPressMs] after a finger lands: one still waiting there is held. */
@@ -197,8 +256,11 @@ class ScreenTouch(
         mode = Mode.DRAG
     }
 
-    /** Every finger is gone, or the view is: a held button is let go. */
+    /** A new touch, or the view is gone: a held button is let go and a running scroll stops. */
     fun cancel() {
+        caught = coasting
+        speedX = 0f
+        speedY = 0f
         if (mode == Mode.DRAG) button(LEFT, false)
         reset()
     }
@@ -224,11 +286,22 @@ class ScreenTouch(
     private fun midY(): Float = (first.y + second.y) / 2f
 
     // Content follows the fingers, as on any touch screen: down turns the wheel forward, right turns it left.
-    private fun scroll() {
-        restX -= (midX() - lastX) * scrollUnitsPerPx
-        restY += (midY() - lastY) * scrollUnitsPerPx
+    private fun scroll(t: Long) {
+        val turn = Turn(t, -(midX() - lastX) * scrollUnitsPerPx, (midY() - lastY) * scrollUnitsPerPx)
+        turns.addLast(turn)
+        while (t - turns.first().at > SPEED_OVER_MS) turns.removeFirst()
         lastX = midX()
         lastY = midY()
+        wheel(turn.x, turn.y)
+    }
+
+    // What does not make a whole unit is carried to the next step, so nothing small is lost.
+    private fun wheel(
+        x: Float,
+        y: Float,
+    ) {
+        restX += x
+        restY += y
         val dx = restX.toInt()
         val dy = restY.toInt()
         restX -= dx
@@ -258,5 +331,16 @@ class ScreenTouch(
         const val NONE = -1
         const val LEFT = 0
         const val RIGHT = 1
+
+        const val SPEED_OVER_MS = 80L
+        const val RESTED_MS = 50L
+
+        // Wheel units a millisecond: what starts a fling, its most, and where it ends.
+        const val FLING_FROM = 0.3f
+        const val FLING_MOST = 15f
+        const val FLING_END = 0.03f
+
+        /** The speed falls to a third in this long. */
+        const val SLOWING_MS = 325f
     }
 }

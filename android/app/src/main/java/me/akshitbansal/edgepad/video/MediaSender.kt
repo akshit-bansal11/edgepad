@@ -23,6 +23,7 @@ private const val POSTED_WAIT_S = 5L
 private const val MIN_ASKED = 160
 private const val MAX_ASKED = 4096
 private const val U16 = 0xFFFF
+private const val U8 = 0xFF
 private const val CONFIG_LENGTH = 5
 
 /**
@@ -45,6 +46,17 @@ abstract class MediaSender(
     private val posted = Semaphore(MAX_POSTED)
     protected val window = ShareWindow()
     private val rate = ShareRate()
+
+    /** The rate rules of a screen; null for a camera, which keeps one rate and takes no RATE. */
+    protected open val flex: FlexRate? = null
+
+    /** This end's own choice and state. On the worker. */
+    protected open fun ownLimit(): RateLimit = RateLimit(DEFAULT_RATE, fixed = false)
+
+    // The worker's alone: what the sink asked for, and the step the encoder was built for.
+    private var sinkLimit = RateLimit(DEFAULT_RATE, fixed = false)
+    private var builtStep = 0
+    private var builtBits = 0
 
     @Volatile protected var ended = false
         private set
@@ -99,6 +111,7 @@ abstract class MediaSender(
         handler.post {
             if (ended || encoder == null) return@post
             send(MediaWire.ALIVE)
+            judge()
             // Asked again while one is still owed: the first asking can land before the picture it was meant for.
             if (window.needsKeyframe) keyframe()
         }
@@ -133,12 +146,43 @@ abstract class MediaSender(
         if (ended) return
         val old = encoder ?: return
         if (sourceSize() == builtFor) return
+        rebuild(old)
+    }
+
+    private fun rebuild(old: ScreenEncoder) {
         val next = encoderFor() ?: return noEncoder()
         encoder = next
         window.restart()
         config(next)
         replace(next)
         old.release()
+    }
+
+    /** Once a second: what this end allows now, then how the last second went. */
+    private fun judge() {
+        val flex = flex ?: return
+        pace()
+        flex.tick(SystemClock.elapsedRealtime())
+        follow()
+    }
+
+    private fun pace() {
+        val flex = flex ?: return
+        val own = ownLimit()
+        flex.limit(minOf(own.max, sinkLimit.max), own.fixed || sinkLimit.fixed, own.hot)
+    }
+
+    /** Brings the encoder and the window to what the rules now say. A new step needs a new encoder. */
+    private fun follow() {
+        val flex = flex ?: return
+        window.size = flex.inFlight
+        val current = encoder ?: return
+        if (flex.step != builtStep) {
+            rebuild(current)
+        } else if (flex.bitsPerSecond != builtBits) {
+            builtBits = flex.bitsPerSecond
+            current.bitRate(builtBits)
+        }
     }
 
     private fun read() {
@@ -190,9 +234,17 @@ abstract class MediaSender(
                 null
             }
         val type = record.type
+        // A camera's rate is its own.
+        if (type == MediaWire.RATE && flex == null) throw IOException("No rate for this stream")
         handler.post {
             if (seq != null) {
-                if (window.acknowledge(seq, SystemClock.elapsedRealtime())) keyframe()
+                val owed = window.acknowledge(seq, SystemClock.elapsedRealtime())
+                if (window.delayMs != ShareWindow.UNKNOWN_DELAY) flex?.acknowledged(window.delayMs)
+                if (owed) keyframe()
+            } else if (type == MediaWire.RATE) {
+                sinkLimit = RateLimit(record.payload[0].toInt() and U8, record.payload[1].toInt() == 1)
+                pace()
+                follow()
             } else if (type == MediaWire.KEYFRAME) {
                 window.restart()
                 keyframe()
@@ -208,6 +260,7 @@ abstract class MediaSender(
         if (ended) return
         maxWidth = width
         maxHeight = height
+        pace()
         val next = encoderFor() ?: return noEncoder()
         encoder = next
         if (!attach(next)) return
@@ -235,7 +288,16 @@ abstract class MediaSender(
                     video.heightAlignment,
                     longSide,
                 )
-            return ScreenEncoder.create(width, height, rate.bitsPerSecond, handler, ::frame) {
+            val flex = flex
+            builtStep = flex?.step ?: ScreenEncoder.FPS
+            builtBits = flex?.bitsPerSecond ?: rate.bitsPerSecond
+            val fps =
+                if (flex == null) {
+                    builtStep
+                } else {
+                    supportedRate(builtStep) { video.areSizeAndRateSupported(width, height, it.toDouble()) }
+                }
+            return ScreenEncoder.create(width, height, builtBits, fps, handler, ::frame) {
                 over(MediaWire.STATE_FAILED, failedLine)
             }
         }
@@ -246,7 +308,7 @@ abstract class MediaSender(
         val payload = ByteBuffer.allocate(CONFIG_LENGTH).order(ByteOrder.LITTLE_ENDIAN)
         payload.putShort(of.width.toShort())
         payload.putShort(of.height.toShort())
-        payload.put(ScreenEncoder.FPS.toByte())
+        payload.put(of.fps.toByte())
         send(MediaWire.CONFIG, payload.array())
     }
 
@@ -270,8 +332,13 @@ abstract class MediaSender(
             return
         }
         val now = SystemClock.elapsedRealtime()
-        val change = if (window.full) rate.waited(now) else rate.sent(now)
-        change?.let { encoder?.bitRate(it) }
+        val flex = flex
+        if (flex == null) {
+            val change = if (window.full) rate.waited(now) else rate.sent(now)
+            change?.let { encoder?.bitRate(it) }
+        } else {
+            flex.picture(left = !window.full)
+        }
         val seq = window.take(key, now) ?: return
         val header = ByteBuffer.wrap(payload).order(ByteOrder.LITTLE_ENDIAN)
         header.putInt(seq)
@@ -281,6 +348,7 @@ abstract class MediaSender(
         if (stopForLock()) return
         send(MediaWire.FRAME, payload)
         sent++
+        flex?.worked(SystemClock.elapsedRealtime() - now)
     }
 
     /** True when this picture must not leave: the sending is over, or the lock shows, which ends it. */

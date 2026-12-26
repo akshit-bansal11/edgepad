@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="flexible_rate">Fréquence d’images flexible</string>
+    <string name="frame_rate">Fréquence d’images</string>
+</resources>

@@ -2,6 +2,7 @@ package me.akshitbansal.edgepad.screens
 
 import android.content.Context
 import android.graphics.Color
+import android.os.Build
 import android.os.Handler
 import android.os.HandlerThread
 import android.os.Looper
@@ -19,6 +20,7 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
 import me.akshitbansal.edgepad.R
+import me.akshitbansal.edgepad.Settings
 import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.ThemeColours
 import me.akshitbansal.edgepad.Type
@@ -35,6 +37,8 @@ import me.akshitbansal.edgepad.video.NewestWins
 import me.akshitbansal.edgepad.video.ScreenDecoder
 import me.akshitbansal.edgepad.video.ShareService
 import me.akshitbansal.edgepad.video.VideoConfig
+import me.akshitbansal.edgepad.video.ownRate
+import me.akshitbansal.edgepad.video.supportedRate
 import java.io.IOException
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
@@ -87,12 +91,13 @@ internal fun isLastWord(
 private const val MATCH = ViewGroup.LayoutParams.MATCH_PARENT
 private const val WRAP = ViewGroup.LayoutParams.WRAP_CONTENT
 private const val DELAY_EVERY_MS = 500L
+private const val COUNT_EVERY_MS = 1_000L
 private const val UNKNOWN_DELAY = 0xFFFF
 private const val U16 = 0xFFFF
 private const val ASK_WIDTH = 1920
 private const val ASK_HEIGHT = 1080
 
-/** Frames on their way to the video thread. The source keeps 3 unacknowledged; this bounds one that does not. */
+/** Frames on their way to the video thread; a source that sends faster than they are taken waits here. */
 private const val MAX_POSTED = 4
 
 /** How long, in steps, a failure waits for the laptop to say why: its reason comes on the other link. */
@@ -160,6 +165,7 @@ class DisplayScreen(
             send,
         ) { pane.buzz(HapticFeedbackConstants.CLOCK_TICK) }
     private val longPress = Runnable { touch.tick(SystemClock.uptimeMillis()) }
+    private val coast = Runnable { coastOn() }
 
     private val picture = SurfaceView(ui.context)
     private val pane =
@@ -352,9 +358,24 @@ class DisplayScreen(
     fun stop() {
         pane.removeCallbacks(longPress)
         pane.removeCallbacks(reasonCheck)
+        pane.removeCallbacks(coast)
         touch.cancel()
+        askScreen(0)
         session?.close()
         session = null
+    }
+
+    /** One step of a scroll running out, at most one for each refresh of this screen, and none once it has ended. */
+    private fun coastOn() {
+        if (touch.coast(SystemClock.uptimeMillis())) pane.postOnAnimation(coast)
+    }
+
+    /** Asks the panel to refresh [rate] times a second while the picture is up, or gives the choice back with 0. */
+    private fun askScreen(rate: Int) {
+        val target = surface ?: return
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && target.isValid) {
+            target.setFrameRate(rate.toFloat(), Surface.FRAME_RATE_COMPATIBILITY_DEFAULT)
+        }
     }
 
     private fun surfaceIs(next: Surface?) {
@@ -429,6 +450,7 @@ class DisplayScreen(
         // Said before the surface went, and arriving after: there is no picture to uncover.
         if (surface == null) return
         live = true
+        if (!lens) askScreen(session?.asked ?: 0)
         pane.keepScreenOn = true
         note.visibility = View.GONE
     }
@@ -437,7 +459,8 @@ class DisplayScreen(
         width: Int,
         height: Int,
     ) {
-        touch.cancel()
+        // A CONFIG of the same size is a new rate only, and stops no gesture.
+        if (width != frameWidth || height != frameHeight) touch.cancel()
         frameWidth = width
         frameHeight = height
         fit()
@@ -460,10 +483,13 @@ class DisplayScreen(
         val action = event.actionMasked
         if (action == MotionEvent.ACTION_DOWN || action == MotionEvent.ACTION_CANCEL) {
             pane.removeCallbacks(longPress)
+            pane.removeCallbacks(coast)
             touch.cancel()
         }
         // Nothing to point at in a camera picture.
         if (!live || lens) return
+        // Moves as the panel reports them, not held back for this screen's next refresh.
+        if (action == MotionEvent.ACTION_DOWN) pane.requestUnbufferedDispatch(event)
         val at = event.actionIndex
         when (action) {
             MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN -> {
@@ -473,13 +499,17 @@ class DisplayScreen(
 
             MotionEvent.ACTION_MOVE -> {
                 for (i in 0 until event.pointerCount) {
-                    touch.move(event.getPointerId(i), event.getX(i), event.getY(i))
+                    touch.move(event.getPointerId(i), event.getX(i), event.getY(i), event.eventTime)
                 }
             }
 
             MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP -> {
                 if (action == MotionEvent.ACTION_UP) pane.removeCallbacks(longPress)
                 touch.up(event.getPointerId(at), event.getX(at), event.getY(at), SystemClock.uptimeMillis())
+                if (touch.coasting) {
+                    pane.removeCallbacks(coast)
+                    pane.postOnAnimation(coast)
+                }
             }
         }
     }
@@ -500,6 +530,7 @@ class DisplayScreen(
         private val decoder =
             ScreenDecoder(
                 handler,
+                rate = { asked },
                 ack = ::acknowledge,
                 askKeyframe = { write(MediaWire.KEYFRAME) },
                 onShown = { tell { shown() } },
@@ -515,6 +546,19 @@ class DisplayScreen(
         @Volatile private var ended = false
 
         private var delayAt = 0L
+
+        /** The most pictures a second asked of the laptop; 0 for its camera. */
+        @Volatile var asked = 0
+            private set
+
+        /** The laptop's present step, from its last CONFIG. The reading thread's, as the counting below is. */
+        private var step = 0
+        private var countedAt = SystemClock.elapsedRealtime()
+        private var counted = 0
+        private var perSecond = 0
+
+        // Read here, on the main thread; the reading thread only measures it against the decoder.
+        private val own = if (filming) null else ui.context.ownRate(Settings(ui.context))
 
         fun open(first: Surface?) {
             surface(first)
@@ -571,6 +615,11 @@ class DisplayScreen(
                     request.putShort(width.toShort())
                     request.putShort(height.toShort())
                     socket.send(MediaWire.REQUEST, request.array())
+                    own?.let { limit ->
+                        asked = supportedRate(limit.max) { ScreenDecoder.keepsUp(width, height, it) }
+                        val fixed = if (limit.fixed) 1 else 0
+                        socket.send(MediaWire.RATE, byteArrayOf(asked.toByte(), fixed.toByte()))
+                    }
                     while (true) take(socket.read(fromSink = false))
                 }
             } catch (e: IOException) {
@@ -597,6 +646,7 @@ class DisplayScreen(
             when (record.type) {
                 MediaWire.CONFIG -> {
                     val config = VideoConfig.parse(payload) ?: throw IOException("Bad video size")
+                    step = config.fps
                     room()
                     val newest = configs.arrived()
                     handler.post {
@@ -630,8 +680,16 @@ class DisplayScreen(
             val now = SystemClock.elapsedRealtime()
             if (ms == UNKNOWN_DELAY || now - delayAt < DELAY_EVERY_MS) return
             delayAt = now
+            if (now - countedAt >= COUNT_EVERY_MS) {
+                val drawn = decoder.drawn
+                perSecond = ((drawn - counted) * COUNT_EVERY_MS / (now - countedAt)).toInt()
+                counted = drawn
+                countedAt = now
+            }
+            val pictures = perSecond
+            val of = step
             tell {
-                delay.text = ui.string(R.string.net_ms, ms)
+                delay.text = ui.string(R.string.display_readout, ms, pictures, of)
                 delay.visibility = if (live) View.VISIBLE else View.GONE
             }
         }
