@@ -194,6 +194,7 @@ internal sealed partial class ScreenStreamer(
     private void Stream(ViewingBar bar)
     {
         FallbackPath? path = null;
+        var trial = GraphicsTrial.For("screen-graphics");
         CapturedScreen? screen = null;
         Screen? monitor = null;
         var size = (W: 0, H: 0);
@@ -318,7 +319,7 @@ internal sealed partial class ScreenStreamer(
                 if (path is null)
                 {
                     var shown = monitor!;
-                    path = FallbackPath.Start(() => GraphicsPath.TryStart(shown), () => ProcessorPath.TryStart(shown));
+                    path = FallbackPath.Start(() => GraphicsPath.TryStart(shown), () => ProcessorPath.TryStart(shown), trial);
                     if (path is null)
                     {
                         SendState(MediaCode.Failed);

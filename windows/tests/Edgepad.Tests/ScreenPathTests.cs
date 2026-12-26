@@ -65,6 +65,44 @@ public sealed class ScreenPathTests
         Assert.False(path.Open(1280, 720, 30, 6_000_000));
     }
 
+    [Fact]
+    public void AStartThatNeverCameBackKeepsTheCardOffUntilAVersionChanges()
+    {
+        var file = Path.Combine(Path.GetTempPath(), $"edgepad-{Guid.NewGuid():N}.mark");
+        var now = 0L;
+        GraphicsTrial Trial(string versions) => new(file, () => versions, () => now);
+
+        // The app ends inside the path: nothing takes the mark away.
+        Assert.True(Trial("1").Begin(out _));
+        using (var after = FallbackPath.Start(() => new Fake(120), () => new Fake(30), Trial("1")))
+        {
+            Assert.False(after!.OnCard);
+        }
+
+        Assert.True(File.Exists(file));
+
+        // Another version tries again, and a few seconds of pictures take the mark away.
+        using (var path = FallbackPath.Start(() => new Fake(120), () => new Fake(30), Trial("2")))
+        {
+            Assert.True(path!.OnCard);
+            path.Encode(0, keyframe: true);
+            now = 4999;
+            path.Poll();
+            Assert.True(File.Exists(file));
+            now = 5000;
+            path.Poll();
+            Assert.False(File.Exists(file));
+        }
+
+        // An end in order takes it away at once.
+        using (FallbackPath.Start(() => new Fake(120), () => new Fake(30), Trial("2")))
+        {
+            Assert.True(File.Exists(file));
+        }
+
+        Assert.False(File.Exists(file));
+    }
+
     private sealed class Fake(int maxFps) : IPicturePath
     {
         public bool Broken { get; set; }

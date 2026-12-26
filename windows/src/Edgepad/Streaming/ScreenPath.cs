@@ -36,15 +36,18 @@ internal interface IPicturePath : IDisposable
 
 /// <summary>
 /// The graphics card's way while it works, else the processor's: a graphics path that does not start, has no encoder or
-/// fails in the middle is freed, the reason logged, and the other takes over for the rest of this capture.
+/// fails in the middle is freed, the reason logged, and the other takes over for the rest of this capture. A
+/// <see cref="GraphicsTrial"/> watches for the failure that ends the app instead.
 /// </summary>
 internal sealed class FallbackPath : IPicturePath
 {
     private readonly Func<IPicturePath?> processor;
     private IPicturePath path;
+    private readonly GraphicsTrial? trial;
     private bool onCard;
 
-    private FallbackPath(IPicturePath path, bool onCard, Func<IPicturePath?> processor) => (this.path, this.onCard, this.processor) = (path, onCard, processor);
+    private FallbackPath(IPicturePath path, bool onCard, Func<IPicturePath?> processor, GraphicsTrial? trial) =>
+        (this.path, this.onCard, this.processor, this.trial) = (path, onCard, processor, trial);
 
     public bool OnCard => onCard;
 
@@ -57,25 +60,39 @@ internal sealed class FallbackPath : IPicturePath
     public double ConvertMs => path.ConvertMs;
 
     /// <summary>Null when neither way can capture. A factory returns null or throws when its way cannot start.</summary>
-    public static FallbackPath? Start(Func<IPicturePath?> graphics, Func<IPicturePath?> processor)
+    public static FallbackPath? Start(Func<IPicturePath?> graphics, Func<IPicturePath?> processor, GraphicsTrial? trial = null)
     {
-        try
+        var why = "";
+        if (trial is null || trial.Begin(out why))
         {
-            if (graphics() is { } card)
+            try
             {
-                return new FallbackPath(card, onCard: true, processor);
+                if (graphics() is { } card)
+                {
+                    return new FallbackPath(card, onCard: true, processor, trial);
+                }
             }
+            catch (Exception e)
+            {
+                // Drivers report a refusal as whatever exception matches the HRESULT.
+                Log.Write($"The screen view uses the processor: the graphics path did not start: 0x{e.HResult:X8} {e.Message}");
+            }
+
+            trial?.End();
         }
-        catch (Exception e)
+        else
         {
-            // Drivers report a refusal as whatever exception matches the HRESULT.
-            Log.Write($"The screen view uses the processor: the graphics path did not start: 0x{e.HResult:X8} {e.Message}");
+            Log.Write($"The screen view uses the processor: {why}");
         }
 
-        return processor() is { } plain ? new FallbackPath(plain, onCard: false, processor) : null;
+        return processor() is { } plain ? new FallbackPath(plain, onCard: false, processor, trial: null) : null;
     }
 
-    public bool Poll() => Run(p => p.Poll(), false);
+    public bool Poll()
+    {
+        trial?.Check();
+        return Run(p => p.Poll(), false);
+    }
 
     public bool Take() => Run(p => p.Take(), false);
 
@@ -95,7 +112,16 @@ internal sealed class FallbackPath : IPicturePath
         return true;
     }
 
-    public byte[]? Encode(long time100ns, bool keyframe) => Run(p => p.Encode(time100ns, keyframe), null);
+    public byte[]? Encode(long time100ns, bool keyframe)
+    {
+        var unit = Run(p => p.Encode(time100ns, keyframe), null);
+        if (onCard)
+        {
+            trial?.Made();
+        }
+
+        return unit;
+    }
 
     public byte[]? Collect() => Run(p => p.Collect(), null);
 
@@ -107,7 +133,17 @@ internal sealed class FallbackPath : IPicturePath
         },
         true);
 
-    public void Dispose() => path.Dispose();
+    public void Dispose()
+    {
+        try
+        {
+            path.Dispose();
+        }
+        finally
+        {
+            trial?.End();
+        }
+    }
 
     private T Run<T>(Func<IPicturePath, T> call, T otherwise)
     {
@@ -134,6 +170,8 @@ internal sealed class FallbackPath : IPicturePath
         {
             Log.Write($"The graphics path did not free cleanly: 0x{e.HResult:X8} {e.Message}");
         }
+
+        trial?.End();
 
         path = processor() ?? throw new InvalidOperationException("No way to capture the screen is left");
     }
