@@ -707,6 +707,7 @@ jobs:
     outputs:
       site: ${{ steps.diff.outputs.site }}
       apps: ${{ steps.diff.outputs.apps }}
+      camera: ${{ steps.diff.outputs.camera }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -717,7 +718,7 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha }}
         run: |
           if [ -z "$BASE" ]; then
-            printf 'site=true\napps=true\n' >> "$GITHUB_OUTPUT"
+            printf 'site=true\napps=true\ncamera=true\n' >> "$GITHUB_OUTPUT"
             exit 0
           fi
           # --no-renames: a renamed file is listed at both paths, so moving code to a .md name cannot skip the app jobs.
@@ -732,6 +733,11 @@ jobs:
             echo "apps=true" >> "$GITHUB_OUTPUT"
           else
             echo "apps=false" >> "$GITHUB_OUTPUT"
+          fi
+          if grep -qE '^(camera/|\.github/workflows/camera\.yml$)' <<< "$files"; then
+            echo "camera=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "camera=false" >> "$GITHUB_OUTPUT"
           fi
 
   site:
@@ -767,9 +773,15 @@ jobs:
 
   # The one check branch protection waits for, so adding or renaming a job above never needs a settings change.
   # It fails if any job failed or was cancelled; a job skipped on purpose passes.
+  # The virtual camera's own checks, so that ci-ok fails when they do.
+  camera:
+    needs: changes
+    if: needs.changes.outputs.camera == 'true'
+    uses: ./.github/workflows/camera.yml
+
   ci-ok:
     if: always()
-    needs: [android, core, linux, linux-arm64, windows, lockfiles, macos, macos-app, plugin, design-doc, icons, secrets, video-sound, video-render, video, changes, site, dependency-review, pr-title]
+    needs: [android, core, linux, linux-arm64, windows, lockfiles, macos, macos-app, plugin, design-doc, icons, secrets, video-sound, video-render, video, changes, site, dependency-review, pr-title, camera]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

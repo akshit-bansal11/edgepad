@@ -517,3 +517,37 @@ fn virtual_camera_shows_decoded_h264_and_says_when_it_is_watched() {
     }
     webcam.stop().unwrap();
 }
+
+/// What camera.yml pipes into `edgepad-camera-host.exe`: one video frame of its pipe per unit, that
+/// is kind 2, length little endian, then stream, flags, time in microseconds and the H.264 unit.
+/// The workflow starts the program, since nothing here may start one.
+#[test]
+#[ignore = "writes a file for the workflow; CI only"]
+fn piped_input_is_written() {
+    startup();
+    let path = std::env::var("EDGEPAD_CAMERA_INPUT").expect("EDGEPAD_CAMERA_INPUT names the file");
+    let mut all = Vec::new();
+    for unit in encoder::encode(encoder::BASELINE, 1280, 720, 30).unwrap() {
+        let mut payload = vec![3, u8::from(unit.key)];
+        payload.extend_from_slice(&unit.time_us.to_le_bytes());
+        payload.extend_from_slice(&unit.data);
+        all.push(2);
+        all.extend_from_slice(&u32::try_from(payload.len()).unwrap().to_le_bytes());
+        all.extend_from_slice(&payload);
+    }
+    std::fs::write(path, all).unwrap();
+}
+
+#[test]
+#[ignore = "needs edgepad-camera-host running with pictures piped in; camera.yml does both"]
+fn piped_camera_shows_the_picture() {
+    startup();
+    let device = devices().into_iter().next().expect("the camera is listed");
+    // SAFETY: a live activation object.
+    let source: IMFMediaSource = unsafe { device.ActivateObject().unwrap() };
+    let mut reader = Camera::open(&source, NV12);
+    reader.wait_for("piped", |mean| mean > 100);
+    drop(reader);
+    // SAFETY: a live source.
+    let _ = unsafe { source.Shutdown() };
+}

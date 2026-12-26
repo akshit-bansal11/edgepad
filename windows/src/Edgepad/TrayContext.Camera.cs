@@ -29,7 +29,7 @@ internal sealed partial class TrayContext
         phoneCameraRow.Enabled = !unsupported;
         phoneCameraRow.Hint = unsupported ? Strings.Menu_CameraUnsupported : null;
         laptopCameraRow.Checked = LaptopCamera.In(pin.Folder).Enabled;
-        cameraSetupRow.Available = !unsupported && !CameraSetup.IsCurrent();
+        cameraSetupRow.Available = !unsupported && CameraSetup.Supported && !CameraSetup.IsCurrent();
     }
 
     // At sign-in no Windows prompt comes out of nowhere: the next start by hand asks, or the menu's row.

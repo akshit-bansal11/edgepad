@@ -50,6 +50,7 @@ internal sealed class PhoneStreams(Action<string> send, TimeSpan limit, ShareCoo
     /// <summary>The phone's word for it, or live while its picture arrives without one.</summary>
     public StreamState State(int stream)
     {
+        StreamState ended;
         lock (gate)
         {
             if (showing[stream] || !Pending(said[stream]) || now() < due[stream])
@@ -57,14 +58,16 @@ internal sealed class PhoneStreams(Action<string> send, TimeSpan limit, ShareCoo
                 return said[stream] == StreamState.Off && showing[stream] ? StreamState.Live : said[stream];
             }
 
-            // A start that got no answer or no picture ends here, with a reason, and the phone is told.
-            said[stream] = StreamState.Error;
+            // A start that got no answer or no picture ends here, with a reason, and the phone is told, which closes its
+            // question. A camera question nobody answered is a no, so that it is not put again and again.
+            said[stream] = stream == 3 && said[stream] == StreamState.Asking ? StreamState.Denied : StreamState.Error;
             running[stream] = false;
+            ended = said[stream];
         }
 
         asked.Close(Key(stream));
         Post(StreamMessages.Ask(Kind(stream), start: false));
-        return StreamState.Error;
+        return ended;
     }
 
     public void Ask(int stream, bool front = false)
@@ -162,7 +165,7 @@ internal sealed class PhoneStreams(Action<string> send, TimeSpan limit, ShareCoo
                 showing[stream] = false;
 
                 // The phone's off, answering the stop of a start that ran out, does not take the reason away.
-                if (state != StreamState.Off || said[stream] != StreamState.Error)
+                if (state != StreamState.Off || said[stream] is not (StreamState.Error or StreamState.Denied))
                 {
                     said[stream] = state;
                 }
