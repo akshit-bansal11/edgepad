@@ -4,6 +4,10 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+### Changed
+
+- **New icons in the Android app**: two colours in Settings with no tile behind them, ink and blue on Controls, and a few that move once.
+
 ### Fixed
 
 - **The keyboard no longer covers what you type in on Android.** A field under it scrolls into view, the search results in the app list stay on screen sideways, and in Type text, Add by address and a gamepad layout’s name the keyboard’s own key sends, connects or saves.

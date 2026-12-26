@@ -308,7 +308,7 @@
   <string name="updates_release_notes">Sürüm notları</string>
   <string name="update_available">Güncelleme var</string>
   <string name="licences_title">Lisanslar</string>
-  <string name="licences_body">Lato, yazı tipi: SIL Open Font License 1.1.\nLucide, simgeler: ISC License.\nAndroidSVG, oynatıcı logolarını çizer: Apache License 2.0.\nZXing, QR kodunu okur: Apache License 2.0.\nCameraX, kamera: Apache License 2.0.</string>
+  <string name="licences_body">Lato, yazı tipi: SIL Open Font License 1.1.\nLucide, simgeler: ISC License.\nFeather: MIT License.\nAndroidSVG, oynatıcı logolarını çizer: Apache License 2.0.\nZXing, QR kodunu okur: Apache License 2.0.\nCameraX, kamera: Apache License 2.0.</string>
   <string name="about_sends">Bu telefon yalnızca github.com’a güncelleme denetimi ve indirmeyi seçtiğiniz bir güncellemeyi gönderir. Laptop uygulamasının nelere ve ne zaman eriştiği Edgepad’in kullandıkları bölümünde listelenir.</string>
   <string name="updates_install_failed">Güncelleme yüklenemedi. Sürüm sayfasından indirip elle yükleyin.</string>
   <string name="settings_version">Edgepad %1$s · protokol %2$d</string>
