@@ -70,7 +70,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
     let mut webcam = None;
     if let Some(path) = option(args, "--units") {
         let image = decoded(path)?;
-        let [width, height] = image.size;
+        let [width, height] = image.size();
         state.camera.live = true;
         state.camera.status = MediaStatus::Live;
         videos.insert(
@@ -205,7 +205,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
     device
         .poll(wgpu::PollType::wait_indefinitely())
         .map_err(|e| e.to_string())?;
-    let pixels = buffer.get_mapped_range(..);
+    let pixels = buffer.get_mapped_range(..).map_err(|e| e.to_string())?;
     std::fs::write(out, bmp(&pixels, row as usize)).map_err(|e| e.to_string())
 }
 

@@ -196,7 +196,7 @@ impl App {
         self.shown = None;
         self.model.pictures = [None, None];
         let webcam = self.model.webcam == Some(edgepad_core::WebcamState::InUse);
-        for stream in edgepad_core::closing(&self.model.videos, webcam) {
+        for stream in edgepad_core::closing(self.model.videos.values(), webcam) {
             self.run_command(Command::CloseVideo { stream });
         }
         self.run_command(Command::CloseSecurity);
@@ -466,7 +466,7 @@ impl ApplicationHandler<Wake> for App {
         }
     }
 
-    fn window_event(&mut self, event_loop: &ActiveEventLoop, id: WindowId, event: WindowEvent) {
+    fn window_event(&mut self, _: &ActiveEventLoop, id: WindowId, event: WindowEvent) {
         let Some(shown) = &mut self.shown else {
             return;
         };
@@ -584,9 +584,9 @@ pub fn run(args: &[String]) -> Result<(), String> {
         let _ = to_loop.send_event(Wake::Tray(event));
     }));
     let to_loop = proxy.clone();
-    MenuEvent::set_event_handler(Some(move |event| {
+    MenuEvent::set_event_handler(Some(Arc::new(move |event| {
         let _ = to_loop.send_event(Wake::Menu(event));
-    }));
+    })));
     let to_loop = proxy.clone();
     thread::spawn(move || {
         taskbar::watch(|| {
