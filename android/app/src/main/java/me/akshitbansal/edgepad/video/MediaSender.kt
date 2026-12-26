@@ -162,11 +162,13 @@ abstract class MediaSender(
         if (ended) return
         val old = encoder ?: return
         if (sourceSize() == builtFor) return
-        rebuild(old)
+        rebuild(old, encoderFor() ?: return noEncoder())
     }
 
-    private fun rebuild(old: ScreenEncoder) {
-        val next = encoderFor() ?: return noEncoder()
+    private fun rebuild(
+        old: ScreenEncoder,
+        next: ScreenEncoder,
+    ) {
         encoder = next
         window.restart()
         config(next)
@@ -194,7 +196,8 @@ abstract class MediaSender(
         window.size = flex.inFlight
         val current = encoder ?: return
         if (flex.step != builtStep) {
-            rebuild(current)
+            // A phone that will not make a second encoder keeps the one it has: a new rate never ends a share.
+            rebuild(current, encoderFor() ?: return)
         } else if (flex.bitsPerSecond != builtBits) {
             builtBits = flex.bitsPerSecond
             current.bitRate(builtBits)

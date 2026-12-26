@@ -74,6 +74,8 @@ object MediaWire {
     const val STATE_DENIED = 8
 
     private val RATES = 24..120
+    private const val U8 = 0xFF
+    private const val CONFIG_RATE_AT = 4
     private const val HEADER_LENGTH = 5
 
     /** A frame's sequence number, flags and delay, and at least one byte of video. */
@@ -151,6 +153,8 @@ object MediaWire {
             KEY -> payload[0].toInt() in 1..MAX_KEY && payload[1].toInt() in 0..MAX_MODS
             CONTROL -> payload[0].toInt() in 0..1
             TEXT -> isText(payload)
+            RATE -> payload[0].toInt() and U8 in RATES && payload[1].toInt() in 0..1
+            CONFIG -> payload[CONFIG_RATE_AT].toInt() and U8 in 1..RATES.last
             else -> true
         }
 
