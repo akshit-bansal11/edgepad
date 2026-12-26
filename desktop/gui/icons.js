@@ -1,4 +1,4 @@
-// Lucide 1.96.0 icons (ISC), https://lucide.dev. Licence: ui/LUCIDE-LICENSE.txt. Generated; do not edit by hand.
+// Lucide 1.96.0 icons (ISC), https://lucide.dev. Licence: gui/LUCIDE-LICENSE.txt. Generated; do not edit by hand.
 export const ICONS = {
   grip: '<circle cx="9" cy="5" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="9" cy="19" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="19" r="1"/>',
   'house': '<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />',

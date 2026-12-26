@@ -1,10 +1,14 @@
-# The window drawn with egui. A proof beside app/ until all its pages are here; then it takes app/'s place.
+# The app's window and tray icon, drawn with egui. The engine carries the built Edgepad.exe inside its own.
 [package]
 name = "edgepad-gui"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 rust-version = "1.95"
+
+[[bin]]
+name = "Edgepad"
+path = "src/main.rs"
 
 [dependencies]
 edgepad-core = { path = "../core" }

@@ -1098,12 +1098,6 @@ Wi-Fi 和 USB 配对未能忘记：它们的文件无法删除或清空。Edgepa
   <data name="App_Quit" xml:space="preserve">
     <value>退出 Edgepad</value>
   </data>
-  <data name="App_WebViewMissing" xml:space="preserve">
-    <value>Edgepad 的窗口需要 Microsoft Edge WebView2，而这台笔记本电脑未安装。要下载吗？</value>
-  </data>
-  <data name="App_Download" xml:space="preserve">
-    <value>下载</value>
-  </data>
   <data name="Viewing_Camera" xml:space="preserve">
     <value>{0} 正在使用此笔记本电脑的摄像头</value>
   </data>

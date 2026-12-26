@@ -168,10 +168,14 @@ done <"$list" >>"$out"
     echo
     cat "$apache"
     echo "================================================================================"
-    echo "WebView2 loader (Microsoft.Web.WebView2 SDK, linked into the desktop app)"
-    echo "Licence: BSD-3-Clause"
+    echo "Lucide icons (drawn by the desktop app)"
+    echo "https://lucide.dev"
     echo
-    cat scripts/webview2-loader-license.txt
+    cat desktop/gui/LUCIDE-LICENSE.txt
+    echo "================================================================================"
+    echo "Lato font (in the desktop app)"
+    echo
+    cat desktop/gui/fonts/OFL.txt
 } >>"$out"
 cat camera/THIRD-PARTY.md >>"$out"
 echo "notices: $(grep -c '(Rust crate, in the desktop app)' "$out") crates added to $out"

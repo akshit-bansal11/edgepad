@@ -122,7 +122,11 @@ fn check(items: &[Item], state: &Snapshot, pages: &str, switches: &mut u32) {
                 assert!(action(id, state).is_some(), "{id}");
                 // The camera is a button on its page, not a stored setting.
                 if *id != "camera" {
-                    assert!(pages.contains(&format!("'{id}'")), "{id} is not in the app");
+                    let Some(Action::Run(Command::SetSwitch { key, .. })) = action(id, state) else {
+                        panic!("{id} is not a switch");
+                    };
+                    let name = format!("Switch::{key:?}");
+                    assert!(pages.contains(&name), "{id} is not in the app");
                     *switches += 1;
                 }
             }
@@ -134,10 +138,12 @@ fn check(items: &[Item], state: &Snapshot, pages: &str, switches: &mut u32) {
 
 #[test]
 fn every_row_does_something_and_every_switch_is_in_the_app_too() {
-    let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join("../ui/pages");
-    let pages: String = ["settings.js", "devices.js"]
-        .iter()
-        .map(|name| fs::read_to_string(folder.join(name)).unwrap())
+    let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join("../gui/src");
+    let pages: String = fs::read_dir(folder.join("pages"))
+        .unwrap()
+        .map(|entry| entry.unwrap().path())
+        .chain([folder.join("pages.rs")])
+        .map(|path| fs::read_to_string(path).unwrap())
         .collect();
     let state = state(Scenario::Attention);
     let mut switches = 0;

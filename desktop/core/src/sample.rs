@@ -5,8 +5,8 @@ use std::time::Duration;
 
 use crate::*;
 
-/// The same data the browser copy of the app reads.
-const SAMPLE: &str = include_str!("../../ui/sample.json");
+/// What the sample engine starts from.
+const SAMPLE: &str = include_str!("../../gui/sample.json");
 
 /// A believable phone that is not there.
 #[derive(Clone)]

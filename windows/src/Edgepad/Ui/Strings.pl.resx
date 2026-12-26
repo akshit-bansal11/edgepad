@@ -1098,12 +1098,6 @@ Zaufane telefony zapomniano, ale nie udało się zresetować PIN: nie można by�
   <data name="App_Quit" xml:space="preserve">
     <value>Zamknij Edgepad</value>
   </data>
-  <data name="App_WebViewMissing" xml:space="preserve">
-    <value>Okno Edgepad wymaga Microsoft Edge WebView2, którego nie ma na tym laptopie. Pobrać?</value>
-  </data>
-  <data name="App_Download" xml:space="preserve">
-    <value>Pobierz</value>
-  </data>
   <data name="Viewing_Camera" xml:space="preserve">
     <value>{0} korzysta z kamery tego laptopa</value>
   </data>

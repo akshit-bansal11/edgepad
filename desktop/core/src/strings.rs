@@ -2,7 +2,7 @@ use std::collections::BTreeMap;
 use std::sync::{OnceLock, PoisonError, RwLock};
 
 /// The same file the pages read; what is said when the engine has sent nothing for a key.
-const EN: &str = include_str!("../../ui/strings/en.json");
+const EN: &str = include_str!("../../gui/strings/en.json");
 
 fn sent() -> &'static RwLock<BTreeMap<String, String>> {
     static SENT: OnceLock<RwLock<BTreeMap<String, String>>> = OnceLock::new();

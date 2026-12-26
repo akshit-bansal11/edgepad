@@ -1098,12 +1098,6 @@ Les téléphones approuvés ont été oubliés, mais le code PIN n’a pas pu ê
   <data name="App_Quit" xml:space="preserve">
     <value>Quitter Edgepad</value>
   </data>
-  <data name="App_WebViewMissing" xml:space="preserve">
-    <value>La fenêtre d'Edgepad nécessite Microsoft Edge WebView2, absent de cet ordinateur portable. Le télécharger ?</value>
-  </data>
-  <data name="App_Download" xml:space="preserve">
-    <value>Télécharger</value>
-  </data>
   <data name="Viewing_Camera" xml:space="preserve">
     <value>{0} utilise la caméra de cet ordinateur</value>
   </data>

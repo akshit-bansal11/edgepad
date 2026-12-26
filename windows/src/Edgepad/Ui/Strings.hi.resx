@@ -1098,12 +1098,6 @@
   <data name="App_Quit" xml:space="preserve">
     <value>Edgepad बंद करें</value>
   </data>
-  <data name="App_WebViewMissing" xml:space="preserve">
-    <value>Edgepad की विंडो को Microsoft Edge WebView2 चाहिए, जो इस लैपटॉप में नहीं है। डाउनलोड करें?</value>
-  </data>
-  <data name="App_Download" xml:space="preserve">
-    <value>डाउनलोड करें</value>
-  </data>
   <data name="Viewing_Camera" xml:space="preserve">
     <value>{0} इस लैपटॉप का कैमरा इस्तेमाल कर रहा है</value>
   </data>

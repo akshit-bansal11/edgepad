@@ -40,7 +40,7 @@ internal static class AppFiles
     public static string Anchor(bool elevated) => Environment.GetFolderPath(
         elevated ? Environment.SpecialFolder.ProgramFiles : Environment.SpecialFolder.LocalApplicationData);
 
-    /// <summary>Edgepad's folder below <see cref="Anchor"/>; the app's files go in <c>app\version</c>, WebView2's in <c>webview</c>.</summary>
+    /// <summary>Edgepad's folder below <see cref="Anchor"/>; the app's files go in <c>app\version</c>.</summary>
     public static string Root(bool elevated) => Path.Combine(Anchor(elevated), "Edgepad");
 
     /// <summary>

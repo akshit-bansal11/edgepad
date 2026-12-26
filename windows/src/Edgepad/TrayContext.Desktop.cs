@@ -27,8 +27,6 @@ internal sealed partial class TrayContext
 {
     private const string AppExe = "EdgepadApp.exe";
 
-    private const string WebViewUrl = "https://developer.microsoft.com/microsoft-edge/webview2/";
-
     // The phone's own picture on this laptop: the media streams of Session.Viewing.
 
     private readonly RecentFiles recent = new();
@@ -224,8 +222,6 @@ internal sealed partial class TrayContext
         var info = new ProcessStartInfo(Path.Combine(anchor, folder, AppExe));
         info.ArgumentList.Add("--engine");
         info.ArgumentList.Add("--tray");
-        info.ArgumentList.Add("--data");
-        info.ArgumentList.Add(AppFiles.Folder(anchor, Path.Combine("Edgepad", "webview"), elevated));
         return info;
     }
 
@@ -565,17 +561,9 @@ internal sealed partial class TrayContext
                 return SetLanguage(c.Language);
             case DesktopCommand.Refresh:
                 return default;
-            case DesktopCommand.Marked:
-                // Read so that the contract stays valid; the tray icon is no safeguard, so nothing hangs on it.
+            case DesktopCommand.Marked or DesktopCommand.Failed:
+                // Read so that the contract stays valid. Nothing hangs on the tray icon's mark, and no window of this app fails so.
                 return default;
-            case DesktopCommand.Failed:
-                return Dialog(() =>
-                {
-                    if (Ask.Confirm(dialogOwner, Strings.App_WebViewMissing, "Edgepad", MessageBoxIcon.Warning, Strings.App_Download, Strings.Common_Close))
-                    {
-                        Open(WebViewUrl, "WebView2");
-                    }
-                });
             case DesktopCommand.Quit:
                 return new(Dialog: () =>
                 {

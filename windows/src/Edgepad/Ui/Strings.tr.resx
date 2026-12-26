@@ -1088,12 +1088,6 @@ Güvenilen telefonlar unutuldu ama PIN sıfırlanamadı: bir ayar dosyası kald�
   <data name="App_Quit" xml:space="preserve">
     <value>Edgepad'den çık</value>
   </data>
-  <data name="App_WebViewMissing" xml:space="preserve">
-    <value>Edgepad penceresi Microsoft Edge WebView2 gerektiriyor ve bu dizüstü bilgisayarda yok. İndirilsin mi?</value>
-  </data>
-  <data name="App_Download" xml:space="preserve">
-    <value>İndir</value>
-  </data>
   <data name="Viewing_Camera" xml:space="preserve">
     <value>{0} bu dizüstü bilgisayarın kamerasını kullanıyor</value>
   </data>

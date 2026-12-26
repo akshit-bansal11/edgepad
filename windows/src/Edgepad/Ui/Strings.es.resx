@@ -1098,12 +1098,6 @@ Se olvidaron los teléfonos de confianza, pero no se pudo restablecer el PIN: no
   <data name="App_Quit" xml:space="preserve">
     <value>Salir de Edgepad</value>
   </data>
-  <data name="App_WebViewMissing" xml:space="preserve">
-    <value>La ventana de Edgepad necesita Microsoft Edge WebView2, que este portátil no tiene. ¿Descargarlo?</value>
-  </data>
-  <data name="App_Download" xml:space="preserve">
-    <value>Descargar</value>
-  </data>
   <data name="Viewing_Camera" xml:space="preserve">
     <value>{0} está usando la cámara de este portátil</value>
   </data>

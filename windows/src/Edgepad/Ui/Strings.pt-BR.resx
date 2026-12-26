@@ -1098,12 +1098,6 @@ Os celulares confiáveis foram esquecidos, mas não foi possível redefinir o PI
   <data name="App_Quit" xml:space="preserve">
     <value>Sair do Edgepad</value>
   </data>
-  <data name="App_WebViewMissing" xml:space="preserve">
-    <value>A janela do Edgepad precisa do Microsoft Edge WebView2, que este notebook não tem. Baixar?</value>
-  </data>
-  <data name="App_Download" xml:space="preserve">
-    <value>Baixar</value>
-  </data>
   <data name="Viewing_Camera" xml:space="preserve">
     <value>{0} está usando a câmera deste notebook</value>
   </data>

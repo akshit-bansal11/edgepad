@@ -1,10 +1,10 @@
-//! The pages' icons (ui/icons.js, Lucide) stroked by egui, read from the same file.
+//! The pages' icons (gui/icons.js, Lucide) stroked by egui, read from the same file.
 
 use std::f32::consts::TAU;
 
 use egui::{pos2, vec2, Color32, Painter, Pos2, Rect, Shape, Stroke};
 
-const ICONS: &str = include_str!("../../ui/icons.js");
+const ICONS: &str = include_str!("../icons.js");
 const CURVE_STEPS: usize = 8;
 
 /// One SVG attribute of an element.

@@ -1,11 +1,8 @@
 # The app may sit in a folder the user can write to and may run as administrator, so a program started
 # by name could be a planted one.
 disallowed-methods = [
-    # tao forces a refused window forward with a left Alt press sent to the whole system, which breaks
-    # Alt+Tab switchers. app/src/shell.rs `front` does without.
-    { path = "tauri::WebviewWindow::set_focus", reason = "it can send a made-up Alt press; use shell::front" },
-    { path = "tauri::Window::set_focus", reason = "it can send a made-up Alt press; use shell::front" },
-    # winit does the same as tao. gui/src/app.rs `front` does without.
+    # winit forces a refused window forward with a left Alt press sent to the whole system, which breaks
+    # Alt+Tab switchers. gui/src/app.rs `front` does without.
     { path = "winit::window::Window::focus_window", reason = "it sends a made-up Alt press; use app::front" },
     { path = "std::process::Command::new", reason = "start no program; if one is needed, take its full path from GetSystemDirectoryW" },
 ]

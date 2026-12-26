@@ -75,9 +75,9 @@ fn system(names: &[&'static str], weight: u16) -> Option<FontData> {
 pub fn fonts(language: &str) -> FontDefinitions {
     let mut fonts = FontDefinitions::default();
     let lato: [(&str, &[u8]); 3] = [
-        ("lato400", include_bytes!("../../ui/fonts/Lato-Regular.ttf")),
-        ("lato700", include_bytes!("../../ui/fonts/Lato-Bold.ttf")),
-        ("lato900", include_bytes!("../../ui/fonts/Lato-Black.ttf")),
+        ("lato400", include_bytes!("../fonts/Lato-Regular.ttf")),
+        ("lato700", include_bytes!("../fonts/Lato-Bold.ttf")),
+        ("lato900", include_bytes!("../fonts/Lato-Black.ttf")),
     ];
     for (name, bytes) in lato {
         fonts

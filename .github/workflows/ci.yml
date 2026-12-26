@@ -224,7 +224,7 @@ jobs:
           rustup toolchain install
           EDGEPAD_CAMERA_SETUP_SHA256=$(sha256sum ../windows/src/Edgepad/Desktop/edgepad-camera-setup.exe | cut -c1-64)
           export EDGEPAD_CAMERA_SETUP_SHA256
-          cargo build --release --locked -p edgepad-desktop
+          cargo build --release --locked -p edgepad-gui
           mkdir -p ../windows/src/Edgepad/Desktop
           cp target/release/Edgepad.exe ../windows/src/Edgepad/Desktop/EdgepadApp.exe
           grep -a -q "$EDGEPAD_CAMERA_SETUP_SHA256" ../windows/src/Edgepad/Desktop/EdgepadApp.exe
@@ -749,7 +749,7 @@ jobs:
           else
             echo "apps=false" >> "$GITHUB_OUTPUT"
           fi
-          if grep -qE '^(desktop/|camera/|scripts/serve-pages\.py$|\.github/workflows/ci\.yml$)' <<< "$files"; then
+          if grep -qE '^(desktop/|camera/|\.github/workflows/ci\.yml$)' <<< "$files"; then
             echo "desktop=true" >> "$GITHUB_OUTPUT"
           else
             echo "desktop=false" >> "$GITHUB_OUTPUT"
@@ -804,11 +804,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Install the web view and tray libraries
-        if: runner.os == 'Linux'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev
       # The version in rust-toolchain.toml.
       - run: rustup toolchain install
       - run: cargo fmt --all --check
@@ -862,9 +857,12 @@ jobs:
           $shots = "$env:RUNNER_TEMP/egui"
           New-Item $shots -ItemType Directory | Out-Null
           $env:EDGEPAD_UNITS = "$env:RUNNER_TEMP/units.bin"
-          cargo test --locked -p edgepad-gui --test units
+          cargo test --locked -p edgepad-gui
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          $exe = "$PWD/target/release/edgepad-gui.exe"
+          $exe = "$PWD/target/release/Edgepad.exe"
+          # desktop/gui/build.rs writes these; Explorer and Task Manager show them.
+          $about = (Get-Item $exe).VersionInfo
+          if ($about.ProductName -ne 'Edgepad' -or -not $about.ProductVersion) { throw 'the exe carries no version information' }
           Add-Type -AssemblyName System.Drawing
           # Drawn a few at a time: the runner has no graphics card, and each picture is a process of its own.
           $wanted = [System.Collections.Generic.List[object]]::new()
@@ -953,53 +951,6 @@ jobs:
         with:
           name: edgepad-egui-pictures
           path: ${{ runner.temp }}/egui
-      # The pages in a plain browser, for a person to look at. A script error fails the step.
-      - name: Pictures of the pages
-        if: runner.os == 'Linux'
-        run: |
-          shots="$RUNNER_TEMP/shots"
-          mkdir -p "$shots"
-          # Under the app's own content policy: without it a page that is blank in the app looks fine here.
-          python3 ../scripts/serve-pages.py >/dev/null 2>&1 &
-          server=$!
-          sleep 2
-          blank=0
-          shot() {
-            google-chrome --headless=new --enable-logging=stderr --window-size="$3" --virtual-time-budget=4000 \
-              --screenshot="$shots/$1.png" "http://localhost:8765/$2" 2>> "$shots/chrome.log"
-            dom=$(google-chrome --headless=new --window-size="$3" --virtual-time-budget=4000 \
-              --dump-dom "http://localhost:8765/$2" 2>/dev/null)
-            if ! grep -q '<main id="main"' <<<"$dom" || grep -q '<main id="main"[^>]*></main>' <<<"$dom"; then
-              echo "empty page: $1"
-              blank=1
-            fi
-          }
-          for theme in light dark; do
-            for page in home screen camera files macros devices integrations developers settings; do
-              shot "$page-$theme" "?theme=$theme#$page" 1080,720
-            done
-            for state in attention empty loading error; do
-              shot "home-$state-$theme" "?theme=$theme&state=$state" 1080,720
-            done
-            shot "home-small-$theme" "?theme=$theme" 760,520
-            shot "pair-$theme" "?theme=$theme#devices/pair" 1080,720
-            for media in asking starting live denied locked error; do
-              shot "screen-$media-$theme" "?theme=$theme&media=$media#screen" 1080,720
-              shot "camera-$media-$theme" "?theme=$theme&media=$media#camera" 1080,720
-            done
-            for webcam in notInstalled settingUp refused failed ready inUse otherVersion restart unsupported; do
-              shot "webcam-$webcam-$theme" "?theme=$theme&webcam=$webcam#camera" 1080,1100
-            done
-          done
-          kill "$server"
-          if grep -E 'Uncaught|Refused to|violates the following|Failed to fetch' "$shots/chrome.log"; then exit 1; fi
-          [ "$blank" = 0 ]
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: always() && runner.os == 'Linux'
-        with:
-          name: edgepad-desktop-pages
-          path: ${{ runner.temp }}/shots
-
 
   # The one check branch protection waits for, so adding or renaming a job above never needs a settings change.
   # It fails if any job failed or was cancelled; a job skipped on purpose passes.

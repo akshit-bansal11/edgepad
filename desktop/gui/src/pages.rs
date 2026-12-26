@@ -53,7 +53,7 @@ pub enum Act {
 
 macro_rules! languages {
     ($($code:literal),*) => {
-        [$(($code, include_str!(concat!("../../ui/strings/", $code, ".json")))),*]
+        [$(($code, include_str!(concat!("../strings/", $code, ".json")))),*]
     };
 }
 

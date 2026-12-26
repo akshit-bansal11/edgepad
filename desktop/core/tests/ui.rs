@@ -1,4 +1,4 @@
-//! Checks on files the compiler does not read: the texts the pages use and what the page may call.
+//! Checks on files the compiler does not read: the texts the pages use.
 
 use std::collections::BTreeMap;
 use std::fs;
@@ -29,12 +29,11 @@ fn sources(folder: &Path, out: &mut Vec<String>) {
 /// Every quoted `section.name` in the pages and the tray, where `section` is one en.json has.
 #[test]
 fn every_key_used_exists_and_none_is_left_over() {
-    let en: BTreeMap<String, String> = serde_json::from_str(&read("ui/strings/en.json")).unwrap();
+    let en: BTreeMap<String, String> = serde_json::from_str(&read("gui/strings/en.json")).unwrap();
     let sections: Vec<&str> = en.keys().filter_map(|k| k.split('.').next()).collect();
     let mut files = Vec::new();
-    sources(&root().join("ui"), &mut files);
+    sources(&root().join("gui/src"), &mut files);
     sources(&root().join("core/src"), &mut files);
-    sources(&root().join("app/src"), &mut files);
 
     let mut used = Vec::new();
     for source in &files {
@@ -59,25 +58,10 @@ fn every_key_used_exists_and_none_is_left_over() {
     assert!(unused.is_empty(), "never used: {unused:?}");
 }
 
-const COMMANDS: [&str; 12] = [
-    "connect",
-    "dispatch",
-    "remember_page",
-    "set_unsaved",
-    "video_taken",
-    "full_screen",
-    "save_photo",
-    "record_start",
-    "record_write",
-    "record_end",
-    "show_capture",
-    "webcam_setup",
-];
-
 /// Every state the webcam can be in has its sentence on the Camera page.
 #[test]
 fn every_webcam_state_has_its_text() {
-    let en: BTreeMap<String, String> = serde_json::from_str(&read("ui/strings/en.json")).unwrap();
+    let en: BTreeMap<String, String> = serde_json::from_str(&read("gui/strings/en.json")).unwrap();
     let page = read("ui/pages/camera.js");
     for state in [
         WebcamState::Unsupported,
@@ -112,8 +96,8 @@ fn every_language_file_fits_en() {
         names.sort();
         names
     };
-    let en: BTreeMap<String, String> = serde_json::from_str(&read("ui/strings/en.json")).unwrap();
-    for entry in fs::read_dir(root().join("ui/strings")).unwrap() {
+    let en: BTreeMap<String, String> = serde_json::from_str(&read("gui/strings/en.json")).unwrap();
+    for entry in fs::read_dir(root().join("gui/strings")).unwrap() {
         let path = entry.unwrap().path();
         let text = fs::read_to_string(&path).unwrap();
         let table: BTreeMap<String, String> =
@@ -167,30 +151,4 @@ fn the_engines_words_have_a_place_in_the_app() {
     let unpacked = read("../windows/src/Edgepad/Desktop/AppFiles.cs");
     assert!(unpacked.contains("\"EdgepadApp.exe\""));
     assert!(unpacked.contains("\"edgepad-camera-setup.exe\""));
-    assert!(read("app/src/webcam.rs").contains("\"edgepad-camera-setup.exe\""));
-}
-
-/// A window built focused is forced forward the same way `set_focus` is (clippy.toml bans that).
-#[test]
-fn the_window_is_built_unfocused() {
-    let shell = read("app/src/shell.rs");
-    assert_eq!(shell.matches("WebviewWindowBuilder::new(").count(), 1);
-    assert!(shell.contains(".focused(false);"));
-}
-
-#[test]
-fn the_page_may_call_these_commands_and_nothing_else() {
-    let capability: serde_json::Value =
-        serde_json::from_str(&read("app/capabilities/default.json")).unwrap();
-    let allowed: Vec<String> = COMMANDS
-        .iter()
-        .map(|c| format!("allow-{}", c.replace('_', "-")))
-        .collect();
-    assert_eq!(capability["permissions"], serde_json::json!(allowed));
-    let build = read("app/build.rs");
-    let main = read("app/src/main.rs");
-    for command in COMMANDS {
-        assert!(build.contains(&format!("\"{command}\"")), "{command}");
-        assert!(main.contains(command), "{command}");
-    }
 }

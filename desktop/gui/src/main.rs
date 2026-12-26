@@ -9,8 +9,6 @@ mod app;
 #[cfg(windows)]
 mod shot;
 #[cfg(windows)]
-#[rustfmt::skip]
-#[path = "../../app/src/taskbar.rs"]
 mod taskbar;
 
 #[cfg(windows)]

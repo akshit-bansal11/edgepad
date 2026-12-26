@@ -264,7 +264,7 @@ jobs:
           rustup toolchain install
           EDGEPAD_CAMERA_SETUP_SHA256=$(sha256sum ../windows/src/Edgepad/Desktop/edgepad-camera-setup.exe | cut -c1-64)
           export EDGEPAD_CAMERA_SETUP_SHA256
-          EDGEPAD_VERSION="${VERSION:-${GITHUB_REF_NAME#v}}" cargo build --release --locked -p edgepad-desktop
+          EDGEPAD_VERSION="${VERSION:-${GITHUB_REF_NAME#v}}" cargo build --release --locked -p edgepad-gui
           mkdir -p ../windows/src/Edgepad/Desktop
           cp target/release/Edgepad.exe ../windows/src/Edgepad/Desktop/EdgepadApp.exe
           grep -a -q "$EDGEPAD_CAMERA_SETUP_SHA256" ../windows/src/Edgepad/Desktop/EdgepadApp.exe

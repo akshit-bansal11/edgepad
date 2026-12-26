@@ -1098,12 +1098,6 @@
   <data name="App_Quit" xml:space="preserve">
     <value>إنهاء Edgepad</value>
   </data>
-  <data name="App_WebViewMissing" xml:space="preserve">
-    <value>تحتاج نافذة Edgepad إلى Microsoft Edge WebView2، وهو غير موجود على هذا الحاسوب المحمول. هل تريد تنزيله؟</value>
-  </data>
-  <data name="App_Download" xml:space="preserve">
-    <value>تنزيل</value>
-  </data>
   <data name="Viewing_Camera" xml:space="preserve">
     <value>{0} يستخدم كاميرا هذا الحاسوب</value>
   </data>

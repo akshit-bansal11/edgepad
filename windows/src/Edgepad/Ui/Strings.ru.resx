@@ -1098,12 +1098,6 @@
   <data name="App_Quit" xml:space="preserve">
     <value>Выйти из Edgepad</value>
   </data>
-  <data name="App_WebViewMissing" xml:space="preserve">
-    <value>Для окна Edgepad нужен Microsoft Edge WebView2, которого нет на этом ноутбуке. Скачать?</value>
-  </data>
-  <data name="App_Download" xml:space="preserve">
-    <value>Скачать</value>
-  </data>
   <data name="Viewing_Camera" xml:space="preserve">
     <value>{0} использует камеру этого ноутбука</value>
   </data>

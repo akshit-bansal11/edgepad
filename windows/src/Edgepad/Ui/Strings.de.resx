@@ -1098,12 +1098,6 @@ Die vertrauten Handys wurden vergessen, aber die PIN konnte nicht zurückgesetzt
   <data name="App_Quit" xml:space="preserve">
     <value>Edgepad beenden</value>
   </data>
-  <data name="App_WebViewMissing" xml:space="preserve">
-    <value>Das Fenster von Edgepad benötigt Microsoft Edge WebView2, das auf diesem Laptop fehlt. Herunterladen?</value>
-  </data>
-  <data name="App_Download" xml:space="preserve">
-    <value>Herunterladen</value>
-  </data>
   <data name="Viewing_Camera" xml:space="preserve">
     <value>{0} verwendet die Kamera dieses Laptops</value>
   </data>
