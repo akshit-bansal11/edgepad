@@ -14,6 +14,8 @@ public enum MediaType: UInt8 {
     case state
     /// Source, every second.
     case alive
+    /// Sink, streams 1 and 2: maxFps u8 (24...120), fixed u8 (0 flexible, 1 fixed). After REQUEST and on a change.
+    case rate = 13
 }
 
 /// The code of a `MediaType.state` record.
@@ -72,10 +74,19 @@ public enum MediaWire {
         // Either end: a sink says why it is ending the stream.
         case .state: rule = (fromSink, 1, 1)
         case .alive: rule = (false, 0, 0)
+        case .rate: rule = (true, 2, 2)
         }
         guard rule.sink == fromSink, length >= rule.min, length <= rule.max else { throw Refused() }
         guard buffer.count >= headerLength + length else { return nil }
         let record = MediaRecord(type: type, payload: Array(buffer[headerLength..<(headerLength + length)]))
+        switch type {
+        case .rate:
+            guard (24...120).contains(record.payload[0]), record.payload[1] <= 1 else { throw Refused() }
+        case .config:
+            guard (1...120).contains(record.payload[4]) else { throw Refused() }
+        default:
+            break
+        }
         buffer.removeFirst(headerLength + length)
         return record
     }

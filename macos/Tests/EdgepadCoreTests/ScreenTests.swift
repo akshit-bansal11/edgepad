@@ -26,6 +26,7 @@ final class MediaWireTests: XCTestCase {
         case "KEYFRAME": return (.keyframe, [], true)
         case "STATE": return (.state, [UInt8(try number(1))], false)
         case "ALIVE": return (.alive, [], false)
+        case "RATE": return (.rate, [UInt8(try number(1)), UInt8(try number(2))], true)
         default: throw MediaWire.Refused()
         }
     }
@@ -81,41 +82,15 @@ final class ScreenRulesTests: XCTestCase {
         }
     }
 
-    func testAFourthFrameWaitsForAnAck() {
+    func testAFrameHoldsItsPlaceUntilItsAck() {
         var window = SendWindow()
-        let first = window.sent(0)
-        _ = window.sent(10)
-        _ = window.sent(20)
-        XCTAssertFalse(window.canSend)
+        let first = window.sent(captured: 0, now: 5)
+        _ = window.sent(captured: 10, now: 10)
         XCTAssertNil(window.ack(99, 30))
-        XCTAssertFalse(window.canSend)
-        XCTAssertEqual(window.ack(first, 45), 45)
-        XCTAssertTrue(window.canSend)
+        XCTAssertEqual(window.inFlight, 2)
+        XCTAssertEqual(window.ack(first, 45)?.delay, 45)
+        XCTAssertEqual(window.inFlight, 1)
         XCTAssertNil(window.ack(first, 46))
-    }
-
-    func testTheRateFallsWhileTheWindowStaysFullAndStopsAtTheFloor() {
-        var window = SendWindow()
-        XCTAssertEqual(window.nextBitrate(0), SendWindow.startBitrate)
-        for _ in 0..<SendWindow.size {
-            _ = window.sent(0)
-        }
-        XCTAssertEqual(window.nextBitrate(2000), 4_500_000)
-        for now in stride(from: 4000, through: 40_000, by: 2000) {
-            _ = window.nextBitrate(now)
-        }
-        XCTAssertEqual(window.nextBitrate(42_000), SendWindow.minBitrate)
-    }
-
-    func testTheRateRisesAfterFourCalmSecondsAndStopsAtTheCeiling() {
-        var window = SendWindow()
-        _ = window.nextBitrate(0)
-        XCTAssertEqual(window.nextBitrate(2000), SendWindow.startBitrate)
-        XCTAssertEqual(window.nextBitrate(4000), 6_600_000)
-        for now in stride(from: 6000, through: 100_000, by: 2000) {
-            _ = window.nextBitrate(now)
-        }
-        XCTAssertEqual(window.nextBitrate(102_000), SendWindow.maxBitrate)
     }
 
     private let display = ScreenDisplay(
@@ -187,6 +162,7 @@ final class FakeCapture: ScreenCapturing {
     var hasPicture = true
     var changed = true
     var encodes: [Bool] = []
+    var rates: [Int] = []
     var stopped = false
     var events: (CaptureEvent) -> Void = { _ in }
 
@@ -198,6 +174,7 @@ final class FakeCapture: ScreenCapturing {
     }
 
     func setBitrate(_ bitsPerSecond: Int) {}
+    func setFps(_ fps: Int) { rates.append(fps) }
     func stop() { stopped = true }
 }
 
@@ -229,11 +206,12 @@ final class FakeShare: ScreenShare {
     }
 
     func capture(
-        _ display: ScreenDisplay, width: Int, height: Int, bitrate: Int,
+        _ display: ScreenDisplay, width: Int, height: Int, fps: Int, bitrate: Int,
         events: @escaping (CaptureEvent) -> Void
     ) -> ScreenCapturing {
         let capture = FakeCapture()
         capture.events = events
+        capture.rates = [fps]
         captures.append(capture)
         return capture
     }
@@ -372,6 +350,18 @@ final class ScreenViewTests: SessionTestCase {
         capture.changed = true
         tick(view)
         XCTAssertEqual(capture.encodes.count, 4)
+    }
+
+    func testANewRateIsAnnouncedBeforeAKeyframeWithoutANewCapture() throws {
+        let view = try watching(live())
+        view.receive(MediaWire.encode(.rate, [30, 1]))
+        tick(view)
+        share.captures[0].events(.unit(key, capturedAt: share.time))
+        XCTAssertEqual(share.captures.count, 1)
+        XCTAssertEqual(share.captures[0].rates, [60, 30])
+        XCTAssertEqual(share.captures[0].encodes, [true, true])
+        XCTAssertEqual(try records().filter { $0.type == .config }.map { $0.payload[4] }, [60, 30])
+        XCTAssertEqual(try states(), [.live])
     }
 
     func testAKeyframeAskOnAStillScreenIsAnsweredAtOnce() throws {
