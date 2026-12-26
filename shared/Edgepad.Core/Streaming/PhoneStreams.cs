@@ -294,10 +294,14 @@ internal interface IPhoneVideoOut
     bool Unit(int stream, bool key, byte[] frame);
 }
 
-/// <summary>The one way out for the phone's pictures: the desktop app.</summary>
+/// <summary>Where the phone's pictures go: the camera's to the webcam, the screen's to whatever shows it.</summary>
 internal static class PhoneVideo
 {
     public static IPhoneVideoOut? Out { get; set; }
+
+    public static IPhoneVideoOut? Camera { get; set; }
+
+    public static IPhoneVideoOut? For(int stream) => stream == 3 ? Camera : Out;
 }
 
 /// <summary>

@@ -99,7 +99,7 @@ internal sealed partial class Session
         // Their own threads no longer hold them, so it is said here: off at once when hung up on purpose.
         foreach (var stream in new[] { PhoneStream, CameraStream })
         {
-            if (held[stream] is not null && PhoneVideo.Out is { } output)
+            if (held[stream] is not null && PhoneVideo.For(stream) is { } output)
             {
                 Ends.Gone(stream, hungUp, output);
             }
@@ -154,7 +154,7 @@ internal sealed partial class Session
 
         // The socket goes whatever the phone last said: this end never takes its word for it.
         DropStream(stream);
-        if (PhoneVideo.Out is { } output)
+        if (PhoneVideo.For(stream) is { } output)
         {
             Ends.Gone(stream, onPurpose: true, output);
         }
@@ -176,16 +176,16 @@ internal sealed partial class Session
     /// <summary>TEXT 66: a stream the phone says is over loses its socket too.</summary>
     internal void HeardStream(string text)
     {
-        if (Streams.Heard(text) is { } over && DropStream(over) && PhoneVideo.Out is { } output)
+        if (Streams.Heard(text) is { } over && DropStream(over) && PhoneVideo.For(over) is { } output)
         {
             Ends.Gone(over, onPurpose: true, output);
         }
     }
 
-    // The phone's picture, read on the media socket's thread and passed to the app.
+    // The phone's picture, read on the media socket's thread and passed on.
     private void ShowPhone(Session socket, byte kind)
     {
-        if (PhoneVideo.Out is not { } output)
+        if (PhoneVideo.For(kind) is not { } output)
         {
             return;
         }

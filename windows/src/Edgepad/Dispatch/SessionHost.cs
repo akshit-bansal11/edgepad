@@ -601,6 +601,9 @@ internal sealed class SessionHost(
 
     public void StopPhoneStream(int stream) => Live()?.StopStream(stream);
 
+    /// <summary>Stands for the connected phone's link: another one after a reconnect, null with no phone.</summary>
+    public object? PhoneLink => Live();
+
     public void StopPhoneStreams()
     {
         StopPhoneStream(2);
