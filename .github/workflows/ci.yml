@@ -897,7 +897,7 @@ jobs:
           }
           $p = Start-Process $exe -PassThru
           Start-Sleep 8
-          Measure-It $p 'window open'
+          foreach ($i in 1..5) { Measure-It $p "window open, sample ticking, $i" }
           if (-not $p.CloseMainWindow()) { 'the window did not take the close' }
           Start-Sleep 5
           Measure-It $p 'window closed again'
