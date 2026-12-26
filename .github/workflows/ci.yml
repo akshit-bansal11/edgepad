@@ -866,26 +866,50 @@ jobs:
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           $exe = "$PWD/target/release/edgepad-gui.exe"
           Add-Type -AssemblyName System.Drawing
-          function Shot($name, [string[]] $more) {
-            $bmp = "$shots/$name.bmp"
-            Write-Host "drawing $name"
-            $run = Start-Process $exe -ArgumentList (@('--shot', $bmp) + $more) -PassThru -NoNewWindow -RedirectStandardError "$shots\err.txt"
-            $null = $run.Handle
-            if (-not $run.WaitForExit(60000)) { Stop-Process -Id $run.Id; throw "stuck drawing: $name" }
-            if ($run.ExitCode) { Get-Content "$shots\err.txt"; throw "no picture: $name, exit $($run.ExitCode)" }
-            $image = [System.Drawing.Image]::FromFile($bmp)
-            $image.Save("$shots/$name.png", [System.Drawing.Imaging.ImageFormat]::Png)
-            $image.Dispose()
-            Remove-Item $bmp
+          # Drawn a few at a time: the runner has no graphics card, and each picture is a process of its own.
+          $wanted = [System.Collections.Generic.List[object]]::new()
+          function Shot($name, [string[]] $more) { $wanted.Add(@{ name = $name; more = $more }) }
+          foreach ($page in 'home', 'screen', 'camera', 'files', 'macros', 'devices', 'integrations', 'developers', 'settings') {
+            Shot "$page-en-light" @('--page', $page)
+            Shot "$page-en-dark" @('--page', $page, '--dark')
+            Shot "$page-ar" @('--page', $page, '--lang', 'ar')
+            Shot "$page-hi" @('--page', $page, '--lang', 'hi')
           }
-          Shot home-en-light @('--page', 'home')
-          Shot home-en-dark @('--page', 'home', '--dark')
-          foreach ($lang in 'ar', 'hi', 'zh-Hans', 'ja', 'ko') {
-            Shot "home-$lang" @('--page', 'home', '--lang', $lang)
-          }
-          Shot camera-off @('--page', 'camera')
+          foreach ($lang in 'zh-Hans', 'ja', 'ko') { Shot "home-$lang" @('--page', 'home', '--lang', $lang) }
           Shot camera-live @('--page', 'camera', '--units', $env:EDGEPAD_UNITS)
           Shot camera-live-ar @('--page', 'camera', '--lang', 'ar', '--units', $env:EDGEPAD_UNITS)
+          foreach ($scene in 'attention', 'empty', 'loading', 'error') { Shot "home-$scene" @('--page', 'home', '--scene', $scene) }
+          foreach ($lang in 'en', 'ar') {
+            Shot "dialog-pair-$lang" @('--page', 'devices', '--dialog', 'pair', '--lang', $lang)
+            Shot "dialog-removeWebcam-$lang" @('--page', 'camera', '--dialog', 'removeWebcam', '--lang', $lang)
+          }
+          $running = @()
+          $next = 0
+          while ($next -lt $wanted.Count -or $running.Count) {
+            while ($next -lt $wanted.Count -and $running.Count -lt 4) {
+              $name = $wanted[$next].name
+              $more = @('--shot', "$shots/$name.bmp") + $wanted[$next].more
+              $run = Start-Process $exe -ArgumentList $more -PassThru -NoNewWindow -RedirectStandardError "$shots/$name.err"
+              $null = $run.Handle
+              $running += @{ name = $name; run = $run; since = [DateTime]::Now }
+              $next++
+            }
+            Start-Sleep -Milliseconds 200
+            foreach ($one in $running) {
+              $name = $one.name
+              if (-not $one.run.HasExited) {
+                if (([DateTime]::Now - $one.since).TotalSeconds -gt 90) { Stop-Process -Id $one.run.Id; throw "stuck drawing: $name" }
+                continue
+              }
+              if ($one.run.ExitCode) { Get-Content "$shots/$name.err"; throw "no picture: $name, exit $($one.run.ExitCode)" }
+              $image = [System.Drawing.Image]::FromFile("$shots/$name.bmp")
+              $image.Save("$shots/$name.png", [System.Drawing.Imaging.ImageFormat]::Png)
+              $image.Dispose()
+              Remove-Item "$shots/$name.bmp", "$shots/$name.err"
+              Write-Host "drew $name"
+            }
+            $running = @($running | Where-Object { Test-Path "$shots/$($_.name).err" })
+          }
 
           "exe: $((Get-Item $exe).Length) bytes"
           function Measure-It($p, $label) {
