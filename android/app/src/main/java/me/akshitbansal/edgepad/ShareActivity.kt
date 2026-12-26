@@ -28,6 +28,8 @@ import me.akshitbansal.edgepad.screens.Ui
 import me.akshitbansal.edgepad.screens.XferCard
 import me.akshitbansal.edgepad.screens.XferCardView
 import me.akshitbansal.edgepad.screens.titleKind
+import me.akshitbansal.edgepad.video.Consent
+import me.akshitbansal.edgepad.video.Consents
 import java.io.IOException
 import kotlin.concurrent.thread
 
