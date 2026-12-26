@@ -895,11 +895,9 @@ jobs:
             $p.Refresh()
             "${label}: private $([math]::Round($p.PrivateMemorySize64 / 1MB, 1)) MB, processor $([math]::Round($p.TotalProcessorTime.TotalMilliseconds - $cpu)) ms in 10 s"
           }
-          $p = Start-Process $exe -PassThru -RedirectStandardError "$shots/trace.txt"
+          $p = Start-Process $exe -PassThru
           Start-Sleep 8
           Measure-It $p 'window open'
-          Remove-Item Env:EDGEPAD_TRACE
-          Get-Content "$shots/trace.txt" | ForEach-Object { $_.Substring(0, [math]::Min(160, $_.Length)) } | Group-Object | Sort-Object Count -Descending | Select-Object -First 15 | ForEach-Object { "$($_.Count)x $($_.Name)" }
           if (-not $p.CloseMainWindow()) { 'the window did not take the close' }
           Start-Sleep 5
           Measure-It $p 'window closed again'
