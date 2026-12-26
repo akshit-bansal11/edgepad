@@ -12,7 +12,8 @@ internal enum CameraStep
 
 /// <summary>
 /// When the phone is asked for its camera: while a program watches "Edgepad Camera", once on each link, and stopped when
-/// none has watched for <see cref="IdleMs"/>. A refusal or a stop holds until the camera is opened anew. Not thread-safe.
+/// none has watched for <see cref="IdleMs"/>. A refusal or a stop holds until the camera has been unwatched that long, so
+/// that a program restarting its stream asks nothing, or until the owner switches the camera on anew. Not thread-safe.
 /// </summary>
 internal sealed class CameraDemand
 {
@@ -42,16 +43,18 @@ internal sealed class CameraDemand
         }
 
         Watched = on;
-        if (on)
-        {
-            barred = false;
-            asked = null;
-        }
-        else
+        if (!on)
         {
             unwatchedAt = now;
         }
+        else if (now - unwatchedAt >= IdleMs)
+        {
+            Reopen();
+        }
     }
+
+    /// <summary>An earlier stop or refusal is over.</summary>
+    public void Reopen() => (barred, asked) = (false, null);
 
     /// <summary>The owner stopped the camera while <paramref name="link"/> was the phone's, null in a gap.</summary>
     public void Stopped(object? link)

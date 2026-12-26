@@ -180,11 +180,13 @@ public class PhoneStreamsTests
         time = limit - 1;
         Assert.NotEqual(StreamState.Error, streams.State(stream));
         time = limit;
-        Assert.Equal(StreamState.Error, streams.State(stream));
-        Assert.Equal(StreamState.Error, streams.State(stream));
+        // A camera question nobody answered is a no.
+        var end = stream == 3 && limit == PhoneStreams.AnswerMs ? StreamState.Denied : StreamState.Error;
+        Assert.Equal(end, streams.State(stream));
+        Assert.Equal(end, streams.State(stream));
         Assert.Equal(2, sent.Count);
         streams.Heard(stream == 2 ? "screen/off" : "camera/off");
-        Assert.Equal(StreamState.Error, streams.State(stream));
+        Assert.Equal(end, streams.State(stream));
         streams.Stop(stream);
         Assert.Equal(StreamState.Off, streams.State(stream));
     }

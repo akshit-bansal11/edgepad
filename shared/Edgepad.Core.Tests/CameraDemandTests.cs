@@ -51,20 +51,53 @@ public class CameraDemandTests
     [Theory]
     [InlineData((int)StreamState.Denied)]
     [InlineData((int)StreamState.Off)]
-    public void ARefusalOrThePhonesStopHoldsUntilTheCameraIsOpenedAnew(int state)
+    public void ARefusalOrThePhonesStopHoldsUntilTheCameraWasLeftAlone(int state)
     {
         var said = (StreamState)state;
         OpenAndAsk();
         Assert.Equal(CameraStep.None, demand.Next(link, said, 500));
         Assert.Equal(CameraStep.None, demand.Next(new object(), StreamState.Off, 1000));
 
+        // A program that only restarts its stream asks nothing.
         demand.Watch(false, 2000);
         demand.Watch(true, 3000);
-        Assert.Equal(CameraStep.Ask, demand.Next(link, said, 3000));
+        Assert.Equal(CameraStep.None, demand.Next(link, said, 3000));
+
+        demand.Watch(false, 4000);
+        demand.Watch(true, 9000);
+        Assert.Equal(CameraStep.Ask, demand.Next(link, said, 9000));
     }
 
     [Fact]
-    public void TheOwnersStopHoldsUntilTheCameraIsOpenedAnew()
+    public void AStopNotYetSeenHereStillHoldsWhenTheStreamRestarts()
+    {
+        OpenAndAsk();
+        demand.Watch(false, 100);
+        demand.Watch(true, 200);
+        Assert.Equal(CameraStep.None, demand.Next(link, StreamState.Off, 500));
+    }
+
+    [Fact]
+    public void TheOwnersStopHoldsThroughAStreamRestart()
+    {
+        OpenAndAsk();
+        demand.Stopped(link);
+        demand.Watch(false, 1000);
+        demand.Watch(true, 2000);
+        Assert.Equal(CameraStep.None, demand.Next(link, StreamState.Off, 2000));
+    }
+
+    [Fact]
+    public void SwitchingTheCameraOnAgainEndsAStop()
+    {
+        OpenAndAsk();
+        demand.Stopped(link);
+        demand.Reopen();
+        Assert.Equal(CameraStep.Ask, demand.Next(link, StreamState.Off, 500));
+    }
+
+    [Fact]
+    public void TheOwnersStopHoldsUntilTheCameraWasLeftAlone()
     {
         demand.Watch(true, 0);
         demand.Stopped(null);
