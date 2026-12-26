@@ -141,6 +141,9 @@ object Carry {
         markedAt = SystemClock.uptimeMillis()
     }
 
+    /** Where on the screen the tap being handled landed: the pressed view's rectangle, or null. */
+    fun origin() = freshMark()
+
     private fun freshMark() = mark?.takeIf { CarryMath.fresh(markedAt, SystemClock.uptimeMillis()) }
 
     /**

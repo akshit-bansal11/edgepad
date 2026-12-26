@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="settings_group_touch">Touchpad e righelli</string>
+  <string name="settings_group_screens">Schermate e strumenti</string>
+  <string name="settings_group_look">Aspetto e sensazioni</string>
+  <string name="settings_group_help">Guida</string>
+  <string name="settings_sharing">Condivisione</string>
+  <string name="settings_gestures">Gesti</string>
+  <string name="settings_capture_annotate">Cattura e annotazione</string>
+  <string name="settings_search_label">Cerca nelle impostazioni</string>
+  <string name="settings_search_example">Tema, velocità del puntatore, vibrazione…</string>
+  <string name="settings_search_none">Nessuna impostazione corrisponde. Prova un\'altra parola.</string>
+  <plurals name="settings_search_results">
+    <item quantity="one">%1$d risultato</item>
+    <item quantity="many">%1$d risultati</item>
+    <item quantity="other">%1$d risultati</item>
+  </plurals>
+</resources>

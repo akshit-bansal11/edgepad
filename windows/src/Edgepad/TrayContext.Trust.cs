@@ -350,21 +350,9 @@ internal sealed partial class TrayContext
         };
         timeout.Start();
 
-        // A tray app cannot take the foreground, so the dialog gets a topmost, invisible owner: a dialog stays above
-        // its owner, and the question is no longer opened behind whatever has focus while its clock runs.
-        using var owner = new Form
-        {
-            TopMost = true,
-            ShowInTaskbar = false,
-            FormBorderStyle = FormBorderStyle.None,
-            Opacity = 0,
-            StartPosition = FormStartPosition.Manual,
-            Location = new Point(-32000, -32000),
-            Size = new Size(1, 1),
-        };
         try
         {
-            owner.Show();
+            using var owner = Front.Owner();
             return TaskDialog.ShowDialog(owner, page, TaskDialogStartupLocation.CenterScreen) == yes;
         }
         catch (Exception e) when (e is InvalidOperationException or Win32Exception)

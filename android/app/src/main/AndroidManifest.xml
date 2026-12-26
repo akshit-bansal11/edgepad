@@ -28,6 +28,14 @@
   <!-- Staying connected while minimized: a foreground service of type connectedDevice (link/LinkService.kt) and its notification. -->
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
+  <!-- A laptop the person allowed may use the camera while Edgepad is minimized (link/LinkService.kt). -->
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CAMERA" />
+  <!-- Ten seconds at most, while a running camera waits for its laptop's lost link (video/RemoteStreams.kt). -->
+  <uses-permission android:name="android.permission.WAKE_LOCK" />
+
+  <!-- Showing this phone on the laptop: a foreground service of type mediaProjection (video/ShareService.kt), started
+       only after a tap on the Displays screen, or a yes to a laptop's request, and Android's own capture prompt. -->
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
   <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
   <!-- Floating dials over other apps (overlay/FloatingDials.kt). Granted by the user in system settings, from a tap, never by default. -->
   <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
@@ -96,7 +104,12 @@
     <service
       android:name=".link.LinkService"
       android:exported="false"
-      android:foregroundServiceType="connectedDevice" />
+      android:foregroundServiceType="connectedDevice|camera" />
+
+    <service
+      android:name=".video.ShareService"
+      android:exported="false"
+      android:foregroundServiceType="mediaProjection" />
 
     <!-- Send phone notifications to laptop (link/notify/PhoneNotificationService.kt). Off until the owner turns the
          switch on and grants notification access; the system alone may bind it. -->
@@ -231,6 +244,9 @@
       android:exported="false"
       android:grantUriPermissions="true" />
 
+    <receiver
+      android:name=".video.CameraNoticeReceiver"
+      android:exported="false" />
   </application>
 
 </manifest>

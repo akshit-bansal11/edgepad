@@ -36,7 +36,6 @@
   <string name="uses_perm_vibrate_title">진동 제어</string>
   <string name="uses_perm_vibrate_body">햅틱 피드백에만 사용해요. 접근성 페이지에서 끌 수 있어요. Android가 앱과 함께 허용하며 따로 묻지 않아요.</string>
   <string name="uses_perm_camera_title">카메라 사용</string>
-  <string name="uses_perm_camera_body">기기 페이지의 QR 스캔에만 사용하며, 페어링할 때 노트북이 보여 주는 코드를 읽습니다. 카메라는 스캐너가 열려 있는 동안에만 작동하고, 아무것도 저장하거나 보내지 않으며, Android가 먼저 묻습니다.</string>
 
   <string-array name="uses_out_keys">
     <item>내 입력</item>
@@ -144,4 +143,8 @@
   <string-array name="uses_ai_values">
     <item>개발자 모드를 켰을 때만. Edgepad는 Claude Code, Codex, Gemini CLI, OpenCode의 로컬 세션과 사용 파일을 읽어요. 하나를 연결하면 그 도구의 설정에 작은 훅이나 플러그인이 추가돼요.</item>
   </string-array>
+  <string name="uses_perm_cameraservice_title">백그라운드 카메라</string>
+  <string name="uses_perm_cameraservice_body">허용한 노트북이 Edgepad가 최소화된 동안에도 카메라를 쓸 수 있게 합니다. 켜져 있는 동안 알림이 표시됩니다. Android는 묻지 않습니다.</string>
+  <string name="uses_perm_wake_title">잠깐 깨우기</string>
+  <string name="uses_perm_wake_body">노트북이 카메라를 쓰는 중에 연결이 끊기면 다시 연결하도록 최대 10초 동안 휴대전화를 깨워 둡니다. Android는 묻지 않습니다.</string>
 </resources>

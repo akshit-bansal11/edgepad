@@ -70,6 +70,9 @@ class Laptop(
     /** Why the last attempt ended, for the row to offer what fits it; cleared when the next attempt starts. */
     var lastCause: LaptopLink.Cause? = null
 
+    /** What came with [lastCause]; for a version mismatch, the laptop's protocol number. */
+    var lastDetail = ""
+
     /** This phone ended the link and has not opened another: of what it still has queued, only the close counts. */
     var ending = false
 
@@ -82,6 +85,27 @@ class Laptop(
     /** Cancels the waiting ping or next attempt. */
     var pingTimer: (() -> Unit)? = null
     var retryTimer: (() -> Unit)? = null
+
+    /** A retry is held back until there is a network to make it over. */
+    var networkWait = false
+
+    /** The networks there have been while this record's tries were counted; see [Networks.usable]. */
+    var networks: Set<Long>? = null
+
+    /** The records the last connect of this one was to replace: this phone's other links to the same laptop. */
+    var siblings: List<String> = emptyList()
+
+    /** When a working link of this record last ended; null if none has. */
+    var endedAt: Long? = null
+
+    /** How often this record has dropped a link on which the laptop took it for player 2 beside itself. */
+    var guestRetries = 0
+
+    /** When this record last left a laptop that had taken it for player 2 beside itself; null if it never did. */
+    var leftGuestAt: Long? = null
+
+    /** No automatic retry runs before this; 0 when none is being waited out. */
+    var heldUntil = 0L
 
     val connected: Boolean get() = link?.connected == true
 

@@ -6,7 +6,7 @@ namespace Edgepad.Injection;
 /// Sends input into the user's desktop and remembers what it is holding down, so a dropped connection
 /// can never leave a key or a mouse button stuck: <see cref="Dispose"/> releases everything, whether it
 /// was pressed as a typed <see cref="Keys"/> or as a raw virtual-key code the phone named.
-/// Used from one session thread only.
+/// Used from one session thread only, but for <see cref="ReleaseButtons"/>.
 /// </summary>
 internal sealed class InputInjector : IDisposable
 {
@@ -14,6 +14,9 @@ internal sealed class InputInjector : IDisposable
 
     private readonly HashSet<Keys> heldKeys = [];
     private readonly HashSet<byte> heldButtons = [];
+
+    // The one set another thread empties (ReleaseButtons).
+    private readonly Lock buttonGate = new();
 
     /// <summary>
     /// Keys the phone is holding by raw virtual-key code, which is every key the on-screen keyboard and
@@ -28,7 +31,42 @@ internal sealed class InputInjector : IDisposable
     // Set by Dispose: releasing held keys as the session ends says nothing to a phone that is going away.
     private bool releasing;
 
-    public InputInjector() => blocked = new(() => Environment.TickCount64, state => BlockedChanged?.Invoke(state));
+    private readonly Func<NativeInput[], bool> send;
+
+    // Releases Windows refused, sent again until it takes them.
+    private readonly OwedReleases owed;
+
+    public InputInjector()
+        : this(SendToWindows, OwedReleases.Shared)
+    {
+    }
+
+    internal InputInjector(Func<NativeInput[], bool> send, OwedReleases owed)
+    {
+        this.send = send;
+        this.owed = owed;
+        blocked = new(() => Environment.TickCount64, state => BlockedChanged?.Invoke(state));
+    }
+
+    internal static bool SendToWindows(NativeInput[] batch) => NativeMethods.SendInput((uint)batch.Length, batch, InputSize) == batch.Length;
+
+    // A press cancels what is still owed for that key, or the retry would lift it again.
+    private void Press(int id, NativeInput down)
+    {
+        owed.Forget(id);
+        Send([down]);
+    }
+
+    private void LetGo(int id, NativeInput up)
+    {
+        NativeInput[] batch = [up];
+        if (!Send(batch))
+        {
+            owed.Owe(id, up);
+        }
+    }
+
+    private static int ButtonId(byte id) => 0x10000 + id;
 
     /// <summary>
     /// Batches Windows refused. SendInput is silently blocked when an elevated window has focus (UIPI),
@@ -41,19 +79,43 @@ internal sealed class InputInjector : IDisposable
 
     public void Move(int dx, int dy) => Send([InputBuilder.Mouse(NativeMethods.MouseMove, dx, dy)]);
 
+    /// <summary>Puts the pointer on this pixel of the desktop, every monitor together.</summary>
+    public void MoveTo(int pixelX, int pixelY) => Send([InputBuilder.MoveTo(pixelX, pixelY, SystemInformation.VirtualScreen)]);
+
     public void Button(byte id, bool down)
     {
         var (downFlag, upFlag) = InputBuilder.ButtonFlags(id);
-        if (down)
+        lock (buttonGate)
         {
-            heldButtons.Add(id);
+            if (down)
+            {
+                heldButtons.Add(id);
+                Press(ButtonId(id), InputBuilder.Mouse(downFlag));
+            }
+            else
+            {
+                heldButtons.Remove(id);
+                LetGo(ButtonId(id), InputBuilder.Mouse(upFlag));
+            }
         }
-        else
-        {
-            heldButtons.Remove(id);
-        }
+    }
 
-        Send([InputBuilder.Mouse(down ? downFlag : upFlag)]);
+    /// <summary>Lets go of every mouse button held. Safe from any thread, so it keeps no count of what Windows refused.</summary>
+    public void ReleaseButtons()
+    {
+        lock (buttonGate)
+        {
+            foreach (var id in heldButtons)
+            {
+                var up = InputBuilder.Mouse(InputBuilder.ButtonFlags(id).Up);
+                if (!send([up]))
+                {
+                    owed.Owe(ButtonId(id), up);
+                }
+            }
+
+            heldButtons.Clear();
+        }
     }
 
     public void SideClick(bool back) => Send(InputBuilder.SideClick(back));
@@ -112,13 +174,13 @@ internal sealed class InputInjector : IDisposable
         if (down)
         {
             heldCodes.Add(code);
+            Press(code, InputBuilder.VirtualKey(code, up: false));
         }
         else
         {
             heldCodes.Remove(code);
+            LetGo(code, InputBuilder.VirtualKey(code, up: true));
         }
-
-        Send([InputBuilder.VirtualKey(code, up: !down)]);
     }
 
     public bool IsHeld(Keys key) => heldKeys.Contains(key);
@@ -127,7 +189,7 @@ internal sealed class InputInjector : IDisposable
     {
         if (heldKeys.Add(key))
         {
-            Send([InputBuilder.Key(key, up: false)]);
+            Press((int)key, InputBuilder.Key(key, up: false));
         }
     }
 
@@ -135,7 +197,7 @@ internal sealed class InputInjector : IDisposable
     {
         if (heldKeys.Remove(key))
         {
-            Send([InputBuilder.Key(key, up: true)]);
+            LetGo((int)key, InputBuilder.Key(key, up: true));
         }
     }
 
@@ -144,30 +206,42 @@ internal sealed class InputInjector : IDisposable
         releasing = true;
         foreach (var key in heldKeys)
         {
-            Send([InputBuilder.Key(key, up: true)]);
+            LetGo((int)key, InputBuilder.Key(key, up: true));
         }
 
         foreach (var code in heldCodes)
         {
-            Send([InputBuilder.VirtualKey(code, up: true)]);
-        }
-
-        foreach (var id in heldButtons)
-        {
-            Send([InputBuilder.Mouse(InputBuilder.ButtonFlags(id).Up)]);
+            LetGo(code, InputBuilder.VirtualKey(code, up: true));
         }
 
         heldKeys.Clear();
         heldCodes.Clear();
-        heldButtons.Clear();
+        lock (buttonGate)
+        {
+            foreach (var id in heldButtons)
+            {
+                LetGo(ButtonId(id), InputBuilder.Mouse(InputBuilder.ButtonFlags(id).Up));
+            }
+
+            heldButtons.Clear();
+        }
     }
 
-    private void Send(NativeInput[] batch)
+    private bool Send(NativeInput[] batch)
     {
-        if (batch.Length > 0)
+        if (batch.Length == 0)
         {
-            Counted(NativeMethods.SendInput((uint)batch.Length, batch, InputSize) == batch.Length);
+            return true;
         }
+
+        var taken = send(batch);
+        Counted(taken);
+        if (taken)
+        {
+            owed.Retry();
+        }
+
+        return taken;
     }
 
     private void Counted(bool taken)

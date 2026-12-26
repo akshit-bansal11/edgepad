@@ -10,7 +10,9 @@ import me.akshitbansal.edgepad.link.xfer.Transfers
 import me.akshitbansal.edgepad.link.xfer.XferPhase
 import me.akshitbansal.edgepad.protocol.ControlId
 import me.akshitbansal.edgepad.protocol.Feature
+import me.akshitbansal.edgepad.screens.ThemeReveal
 import me.akshitbansal.edgepad.update.UpdateJob
+import me.akshitbansal.edgepad.video.RemoteStreams
 import me.akshitbansal.edgepad.widget.OverlayWidgetHub
 
 // What the activity does after the platform's own part of onStart, onStop and onDestroy, as extensions on it.
@@ -27,7 +29,7 @@ internal fun MainActivity.afterStart() {
     syncService()
     // Notification access may have been granted or taken away in the system settings while the app was away.
     syncPhoneNotify()
-    if (screen == Screen.SETTINGS_CONNECTION && settings.phoneNotify) goTo(Screen.SETTINGS_CONNECTION)
+    if (screen == Screen.SETTINGS_SHARING && settings.phoneNotify) goTo(Screen.SETTINGS_SHARING)
     phoneWatch?.close()
     phoneWatch = phoneBattery.watch(this::refreshBatteries)
     // Rising, so the tick waiting, which may be a slow one from the background, does not hold it up.
@@ -41,6 +43,8 @@ internal fun MainActivity.afterStart() {
     systemHub?.setActive(true)
     // Back on screen with the keyboard and mouse page showing: it registers again, and the last host is asked back.
     hidPage?.start()
+    displayPage?.start()
+    RemoteStreams.shown(this, manager)
     syncDashWatch()
     // Its "updated" times and expired windows moved while the app was away, with no frame to redraw them.
     aiScreen?.refresh()
@@ -72,13 +76,19 @@ internal fun MainActivity.afterStop() {
     UpdateJob.onChange = null
     clipboard.bridge.stop()
     releaseHeldInput()
-    // The laptop drops its overlay when told; a rotation rebuild begins a fresh session in onCreate.
-    endAnnotate()
+    // The laptop drops its overlay when told; a rotation rebuild begins a fresh session in onCreate. A rebuild under
+    // Settings, such as a theme change, keeps the session and its drawing for the way back.
+    if (!(isChangingConfigurations && annotateTrip())) endAnnotate()
     unwatchMacros()
     cancelApps()
     systemHub?.setActive(false)
     // Out of sight, which includes the screen going off: the host loses its keyboard and mouse until the page is back.
     hidPage?.stop()
+    // Lets go of a button held on the picture and closes its socket.
+    displayPage?.stop()
+    RemoteStreams.hidden(isChangingConfigurations)
+    consentDialog?.dismiss()
+    screenDialog?.dismiss()
     syncDashWatch()
     permSheet.dismiss()
     permNotifier.sync(permSheet.waiting, started)
@@ -88,6 +98,7 @@ internal fun MainActivity.afterStop() {
     phoneWatch = null
     batterySheet?.dismiss()
     clipboardSheet?.dismiss()
+    sendSheet?.dismiss()
     whatsNewSheet?.dismiss()
     handler.removeCallbacks(ticker)
     stopScan()
@@ -99,6 +110,8 @@ internal fun MainActivity.afterStop() {
 internal fun MainActivity.afterDestroy() {
     // A rebuilt activity's waiting ticks go with it; the new one starts its own in onStart.
     handler.removeCallbacksAndMessages(null)
+    ThemeReveal.stop(isChangingConfigurations)
+    sendSheet?.dismiss()
     apps.events = null
     apps.onMediaIcon = null
     apps.onPermAsk = null

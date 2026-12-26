@@ -34,7 +34,8 @@ import kotlin.concurrent.thread
  * @param onFrame Takes what the laptop sends on this socket (any XFER frame), on the reading thread.
  */
 class BulkSocket(
-    private val host: InetAddress,
+    // Null with [relay], which needs no address.
+    private val host: InetAddress?,
     private val transport: Transport,
     private val laptopId: ByteArray,
     private val keys: () -> PairingKeys,
@@ -45,6 +46,8 @@ class BulkSocket(
     private val ackTimeoutMs: Int = ACK_TIMEOUT_MS,
     // Told on the reading thread once the socket has ended, however it did.
     private val onClosed: () -> Unit = {},
+    // Dials through the relay instead, for a control link that came through it.
+    private val relay: ((opened: (Socket) -> Unit) -> Socket)? = null,
 ) : Closeable {
     private val lock = Any()
 
@@ -74,14 +77,8 @@ class BulkSocket(
         if (transport == Transport.BLUETOOTH) return false
         val stored = keys()
         val key = stored.pairingKey(laptopId) ?: return false
-        val s = Socket()
         try {
-            socket = s
-            s.connect(InetSocketAddress(host, port), connectTimeoutMs)
-            s.tcpNoDelay = true
-            // As on the control link, so a laptop that sleeps fails a blocked write instead of holding it for minutes.
-            s.keepAlive = true
-            TcpTransport.shortenKeepAlive(s)
+            val s = relay?.invoke { socket = it } ?: direct()
             s.soTimeout = ackTimeoutMs
             val input = s.getInputStream()
             val output = s.getOutputStream()
@@ -200,6 +197,17 @@ class BulkSocket(
             }
         }
         socket = null
+    }
+
+    private fun direct(): Socket {
+        val s = Socket()
+        socket = s
+        s.connect(InetSocketAddress(host, port), connectTimeoutMs)
+        s.tcpNoDelay = true
+        // As on the control link, so a laptop that sleeps fails a blocked write instead of holding it for minutes.
+        s.keepAlive = true
+        TcpTransport.shortenKeepAlive(s)
+        return s
     }
 
     private fun fail(): Boolean {

@@ -6,7 +6,7 @@ const credits = {
   "docs.credits.title": "라이선스 및 크레딧",
   "docs.credits.lede": "MIT.",
   "docs.credits.icons":
-    "휴대전화 앱의 아이콘은 Edgepad가 직접 그린 자체 아이콘이에요. 데스크톱 앱의 아이콘은 {lucide}이며 ISC 라이선스이고, Feather에서 가져온 몇 개는 MIT예요. 데스크톱 앱은 Lucide의 경로를 그대로 그리고, 라이선스 문구는 아이콘 옆에 exe 안에 함께 들어 있어요. APK에도 `assets/licenses/Lucide-LICENSE.txt`로 함께 들어 있는데, 앱 로고의 음표가 아직 Lucide의 것이기 때문이에요.",
+    "휴대전화 앱의 아이콘 중 상당수는 {lucide}를 본떠 그렸으며 ISC 라이선스이고, Feather에서 온 부분은 MIT예요. 나머지는 Edgepad의 자체 아이콘이에요. 데스크톱 앱의 아이콘은 일부는 Lucide의 경로 그대로이고 일부는 Edgepad가 그렸으며, 라이선스 문구는 아이콘 옆에 exe 안에 함께 들어 있어요. APK에도 `assets/licenses/Lucide-LICENSE.txt`로 함께 들어 있어요.",
   "docs.credits.typeface":
     "서체는 Łukasz Dziedzic이 만든 {lato}이며 SIL Open Font License 1.1이에요. 두 앱 모두 이 서체를 포함하고 있으며, 라이선스는 APK 안에 `assets/licenses/Lato-OFL.txt`로, exe 안에는 폰트 옆에 함께 들어 있어요. 이 사이트의 코드도 같은 라이선스의 {jetbrainsMono}로 표시해요.",
   "docs.credits.logos":

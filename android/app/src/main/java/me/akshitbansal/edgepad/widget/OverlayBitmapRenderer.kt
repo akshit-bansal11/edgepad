@@ -288,7 +288,6 @@ class OverlayBitmapRenderer(
                 play,
                 next,
                 playing,
-                null,
                 if (seeks) seekBack else null,
                 if (seeks) seekForward else null,
                 look = look,

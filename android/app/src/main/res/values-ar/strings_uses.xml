@@ -36,7 +36,6 @@
   <string name="uses_perm_vibrate_title">التحكم في الاهتزاز</string>
   <string name="uses_perm_vibrate_body">فقط للاستجابة اللمسية، ويمكنك إيقافها من صفحة إمكانية الوصول. يمنحه Android مع التطبيق ولا يسأل أبدًا.</string>
   <string name="uses_perm_camera_title">استخدام الكاميرا</string>
-  <string name="uses_perm_camera_body">فقط لميزة مسح رمز QR في صفحة الأجهزة، لقراءة الرمز الذي يعرضه الحاسوب المحمول عند الإقران. لا تعمل الكاميرا إلا والماسح مفتوح، ولا يُحفظ أو يُرسل أي شيء، ويسأل Android أولاً.</string>
 
   <string-array name="uses_out_keys">
     <item>إدخالك</item>
@@ -144,4 +143,8 @@
   <string-array name="uses_ai_values">
     <item>فقط مع تفعيل وضع المطوّر. يقرأ Edgepad ملفات الجلسة والاستخدام المحلية لـ Claude Code وCodex وGemini CLI وOpenCode، وربط إحداها يضيف خطافًا أو إضافة صغيرة إلى إعدادات تلك الأداة.</item>
   </string-array>
+  <string name="uses_perm_cameraservice_title">الكاميرا في الخلفية</string>
+  <string name="uses_perm_cameraservice_body">يتيح لحاسوب محمول سمحت له استخدام الكاميرا أثناء تصغير Edgepad. يظهر إشعار ما دامت تعمل. لا يطلب Android إذنًا.</string>
+  <string name="uses_perm_wake_title">إيقاظ قصير</string>
+  <string name="uses_perm_wake_body">يُبقي الهاتف مستيقظًا لمدة تصل إلى عشر ثوانٍ إذا انقطع الاتصال أثناء استخدام حاسوب محمول للكاميرا، ليعيد الاتصال. لا يطلب Android إذنًا.</string>
 </resources>

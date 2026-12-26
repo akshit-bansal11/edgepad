@@ -214,7 +214,7 @@ object Installer {
             val notice =
                 Notification
                     .Builder(context, CHANNEL)
-                    .setSmallIcon(R.drawable.ic_laptop)
+                    .setSmallIcon(R.drawable.ic_notification)
                     .setContentTitle(name)
                     .setContentText(context.getString(R.string.updates_notice_text))
                     .setContentIntent(open)

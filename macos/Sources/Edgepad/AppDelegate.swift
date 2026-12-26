@@ -431,6 +431,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.removeAllItems()
         menuSeen = true
         menu.addItem(statusRow())
+        if let phone = host?.viewingPhone {
+            menu.addItem(disabled(tr("Viewing_Now", "%1$@ is viewing this screen", phone)))
+            menu.addItem(item(tr("Xfer_Stop", "Stop"), #selector(stopViewing)))
+        }
         if let version = newerVersion, updateChoice.shouldShow(version, now: Date()) {
             menu.addItem(updateRow(version))
         }
@@ -689,6 +693,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     @objc private func showTransfers() {
         transfers.showAgain()
+    }
+
+    @objc private func stopViewing() {
+        host?.stopViewing()
     }
 
     /// Queues each file, and each file of a folder, for the phone in use; the sender takes them one at a time.

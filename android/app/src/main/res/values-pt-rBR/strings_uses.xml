@@ -36,7 +36,6 @@
   <string name="uses_perm_vibrate_title">Controlar a vibração</string>
   <string name="uses_perm_vibrate_body">Só para a resposta tátil, que você desativa na página Acessibilidade. O Android concede com o app e nunca pergunta.</string>
   <string name="uses_perm_camera_title">Usar a câmera</string>
-  <string name="uses_perm_camera_body">Só para Escanear QR na página Dispositivos, para ler o código que um notebook mostra ao parear. A câmera só funciona enquanto o leitor está aberto, nada é salvo nem enviado, e o Android pergunta antes.</string>
 
   <string-array name="uses_out_keys">
     <item>Sua entrada</item>
@@ -144,4 +143,8 @@
   <string-array name="uses_ai_values">
     <item>Somente com o Modo desenvolvedor ativado. O Edgepad lê os arquivos locais de sessão e de uso do Claude Code, Codex, Gemini CLI e OpenCode, e conectar uma delas adiciona um pequeno hook ou plug-in às configurações dessa própria ferramenta.</item>
   </string-array>
+  <string name="uses_perm_cameraservice_title">Câmera em segundo plano</string>
+  <string name="uses_perm_cameraservice_body">Permite que um notebook autorizado por você use a câmera com o Edgepad minimizado. Enquanto ela está ligada, há uma notificação. O Android não pergunta.</string>
+  <string name="uses_perm_wake_title">Despertar curto</string>
+  <string name="uses_perm_wake_body">Mantém o celular acordado por até dez segundos se a conexão cair enquanto um notebook usa a câmera, para reconectar. O Android não pergunta.</string>
 </resources>

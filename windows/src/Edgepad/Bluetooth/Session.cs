@@ -62,7 +62,9 @@ internal sealed partial class Session(
     Func<bool>? wakeOn = null,
     Action<FolderAnnouncement>? onFolder = null,
     Action? onFileSaving = null,
-    DirectHost? direct = null) : IDisposable
+    DirectHost? direct = null,
+    Func<Session, byte, Session?>? liveForMedia = null,
+    Func<string>? relayAddress = null) : IDisposable
 {
     private const byte MutedFlag = 1;
     private const byte PlayingFlag = 1;
@@ -80,6 +82,9 @@ internal sealed partial class Session(
     private bool disposed;
     // Which icon run may still send: each WANT_ICONS and Dispose move it on, and a run that sees it moved stops.
     private int iconRun;
+
+    // Frames a guest sent that a guest may not.
+    private int guestDropped;
     private MediaState lastMedia = MediaSessions.Nothing;
     private string lastTimeline = "";
     // What the phone holds as TEXT 26: the uncleaned title, or empty when the cleaned one is the whole line.
@@ -131,8 +136,14 @@ internal sealed partial class Session(
     /// <summary>This laptop ended the session on purpose (<see cref="HangUp"/>), so its end is never a lost link.</summary>
     internal bool HungUp => hungUp;
 
+    /// <summary>Admitted as player 2: set at admission, on this session's thread, before HELLO_ACK.</summary>
+    internal bool Guest { get; set; }
+
     /// <summary>Wi-Fi or USB carries the session, not Bluetooth.</summary>
     internal bool OnNetwork => link.Kind == LinkKind.Network;
+
+    /// <summary>The session came through the relay.</summary>
+    internal bool Remote => link is RelayLink;
 
     /// <summary>The laptop address a network link came in on; null on Bluetooth.</summary>
     internal System.Net.IPAddress? LocalAddress => (link as Edgepad.Network.NetworkLink)?.LocalAddress;
@@ -141,6 +152,8 @@ internal sealed partial class Session(
     internal void HangUp()
     {
         hungUp = true;
+        // Told before the link closes, or its camera runs on until it notices.
+        phoneStreams?.StopAll();
         Dispose();
     }
 
@@ -150,9 +163,31 @@ internal sealed partial class Session(
     /// </summary>
     public static event Action<bool>? InputBlocked;
 
+    /// <summary>
+    /// Player 2's whole session: told it is a guest and whether a pad can be made, then nothing but what
+    /// <see cref="GuestGate"/> lets through. No state, clipboard, watches, macros or files are set up for it.
+    /// </summary>
+    private void RunGuest()
+    {
+        Send(new Text((byte)TextKind.Role, "guest"));
+        dispatcher.PadStatusReply = status => Send(new Text((byte)TextKind.PadStatus, status));
+        Send(new Text((byte)TextKind.PadStatus, pad.Probe()));
+        using var silence = new SilenceWatch(SilenceWatch.PhoneSilence, () => { Log.Write($"Session with {address} ended: no frame for 30 s"); Dispose(); }, every: TimeSpan.FromSeconds(5));
+        while (true)
+        {
+            var frame = frames.ReadFrame();
+            silence.Touch();
+            if (!GuestGate.Handle(frame, dispatcher, Send))
+            {
+                guestDropped++;
+            }
+        }
+    }
+
     public void Run()
     {
         Session? live = null;
+        byte stream = 0;
         try
         {
             // A refusal comes back here and the finally below closes the socket; a phone gone silent mid-handshake
@@ -166,12 +201,20 @@ internal sealed partial class Session(
                 pin,
                 askTrust,
                 () => onAdmitted(this),
-                onStatus,
+                // The status line is the connected phone's; a guest never changes it.
+                status =>
+                {
+                    if (!Guest)
+                    {
+                        onStatus(status);
+                    }
+                },
                 Log.Write,
                 Dispose,
                 ended.Token,
                 hasLiveSession: () => (live = liveFor(this)) is not null,
-                linkKind: link.Kind);
+                linkKind: link.Kind,
+                attachMedia: kind => (live = liveForMedia?.Invoke(this, stream = kind)) is not null);
             if (outcome == HandshakeOutcome.Refused)
             {
                 return;
@@ -180,6 +223,28 @@ internal sealed partial class Session(
             if (outcome == HandshakeOutcome.Bulk)
             {
                 RunBulk(live!);
+                return;
+            }
+
+            if (outcome == HandshakeOutcome.Media)
+            {
+                try
+                {
+                    RunMedia(live!, stream);
+                }
+                // Either end closing the socket is how a view ends: not an error, and not a session. A record that breaks
+                // the protocol is still logged below.
+                catch (Exception e) when (e is IOException or ObjectDisposedException or COMException or OperationCanceledException)
+                {
+                }
+
+                Log.Write(stream == 1 ? "Screen view ended" : "Phone picture view ended");
+                return;
+            }
+
+            if (Guest)
+            {
+                RunGuest();
                 return;
             }
 
@@ -220,6 +285,10 @@ internal sealed partial class Session(
                 {
                     AnswerDirectAsk();
                 }
+                else if (frame is Text { Kind: (byte)TextKind.StreamState } told)
+                {
+                    HeardStream(told.Value);
+                }
                 else if (frame is XferBegin or XferChunk or XferEnd)
                 {
                     DropTransferSocket();
@@ -248,6 +317,7 @@ internal sealed partial class Session(
         {
             // A transfer socket gives its place back to the session it was attached to, ended or never attached.
             live?.ReleaseBulk(this);
+            live?.ReleaseMedia(this);
 
             // Nested, so a pad or an annotation layer that throws on the way down still leaves the keys released, the
             // link closed and the host told: a session that never reported its end would hold its phone's place.
@@ -274,9 +344,9 @@ internal sealed partial class Session(
                     Log.Write($"Pointer frames from {address} over {link.Kind}: {cadence}");
                 }
 
-                if (dispatcher.Dropped > 0 || injector.RefusedBatches > 0)
+                if (dispatcher.Dropped + guestDropped > 0 || injector.RefusedBatches > 0)
                 {
-                    Log.Write($"Session with {address}: {dispatcher.Dropped} frames dropped, "
+                    Log.Write($"Session with {address}: {dispatcher.Dropped + guestDropped} frames dropped, "
                         + $"{injector.RefusedBatches} input batches refused by Windows (an elevated window had focus?)");
                 }
             }
@@ -315,6 +385,7 @@ internal sealed partial class Session(
         }
 
         ended.Cancel();
+        phoneStreams?.Lost();
         Interlocked.Increment(ref iconRun);
 
         // The link first, before the watches and outside the send lock. A Send blocked in a write to a phone that
@@ -329,6 +400,7 @@ internal sealed partial class Session(
 
         // The transfer socket goes with the session it belongs to.
         transferSocket?.Dispose();
+        DisposeMedia();
         foreach (var watch in ending)
         {
             // One watch that throws must not leave the others running or skip the release below.

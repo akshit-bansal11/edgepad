@@ -128,11 +128,8 @@ private const val CLOSE_SCALE = 0.85f
 /** The gear while the tiles are being arranged. */
 private const val GEAR_WAITING_ALPHA = 0.35f
 
-/** The tag of the "Send a file" tile, past every [ControlsPopup.Target] ordinal. */
+/** The tag of the Send tile, past every [ControlsPopup.Target] ordinal. */
 private const val SEND_TAG = 1000
-
-/** The tag of the "Send a folder" tile, beside [SEND_TAG]. */
-private const val SEND_FOLDER_TAG = 1001
 
 /**
  * The string that says why a dimmed tile does nothing: the laptop's own reason when it gave one (TEXT 24), and the
@@ -144,6 +141,7 @@ internal fun reasonText(reason: UnavailableReason?): Int =
         UnavailableReason.OFF -> R.string.unavailable_off
         UnavailableReason.NO_TOOL -> R.string.unavailable_no_tool
         UnavailableReason.NO_PERMISSION -> R.string.unavailable_no_permission
+        UnavailableReason.ASKING -> R.string.display_locked
         null -> R.string.controls_needs_newer
     }
 
@@ -173,12 +171,12 @@ class ControlsPopup(
     private val features: () -> Set<Feature> = { emptySet() },
     /** Whether Developer mode is on: the Developer tile is drawn only then. */
     private val developer: () -> Boolean = { false },
-    /** AU6: whether a laptop is connected now; without one the "Send a file" tile says so instead of opening. */
+    /** AU6: whether a laptop is connected now; without one the Send tile says so instead of opening. */
     private val laptopConnected: () -> Boolean = { true },
-    /** AU6: "Send a file" was tapped on a connected laptop; the callback's owner opens the system picker. */
-    private val onSendFile: () -> Unit = {},
-    /** "Send a folder" was tapped with `folders` in force; the callback's owner opens the system's folder picker. */
-    private val onSendFolder: () -> Unit = {},
+    /** The link in use is Bluetooth, which cannot carry the laptop's screen. */
+    private val bluetooth: () -> Boolean = { false },
+    /** AU6: Send was tapped on a connected laptop; the callback's owner asks what to send. */
+    private val onSend: () -> Unit = {},
     /** The gear was tapped: the popup is closed and its settings page is the owner's to open. */
     private val onSettings: () -> Unit = {},
     private val onOpen: (Target) -> Unit,
@@ -186,24 +184,25 @@ class ControlsPopup(
     /** The controls a tile can open. The order here is the order of a deck nobody has arranged. */
     enum class Target(
         val label: Int,
-        val icon: StencilIcon.Kind,
+        val icon: ControlArt,
     ) {
-        KEYBOARD(R.string.controls_keyboard, StencilIcon.Kind.KEYBOARD),
-        GAMEPAD(R.string.controls_gamepad, StencilIcon.Kind.GAMEPAD),
-        MACROS(R.string.controls_macros, StencilIcon.Kind.MACROS),
-        PRESENTER(R.string.controls_presenter, StencilIcon.Kind.PRESENTER),
-        CAPTURE(R.string.controls_capture, StencilIcon.Kind.CAPTURE),
-        ANNOTATE(R.string.controls_annotate, StencilIcon.Kind.ANNOTATE),
-        CLIPBOARD(R.string.controls_clipboard, StencilIcon.Kind.CLIPBOARD),
+        KEYBOARD(R.string.controls_keyboard, ControlArt.KEYBOARD),
+        GAMEPAD(R.string.controls_gamepad, ControlArt.GAMEPAD),
+        MACROS(R.string.controls_macros, ControlArt.MACROS),
+        PRESENTER(R.string.controls_presenter, ControlArt.PRESENTER),
+        CAPTURE(R.string.controls_capture, ControlArt.CAPTURE),
+        ANNOTATE(R.string.controls_annotate, ControlArt.ANNOTATE),
+        DISPLAY(R.string.controls_displays, ControlArt.DISPLAY),
+        CLIPBOARD(R.string.controls_clipboard, ControlArt.CLIPBOARD),
 
         /** Stats: the System and Network pages. Its key stays "system", so a stored place is kept. */
-        SYSTEM(R.string.sys_title, StencilIcon.Kind.SYSTEM),
+        SYSTEM(R.string.sys_title, ControlArt.SYSTEM),
 
         /** Developer: the AI page. Drawn only with Developer mode on. */
-        DEVELOPER(R.string.dev_ai, StencilIcon.Kind.DEVELOPER),
+        DEVELOPER(R.string.dev_title, ControlArt.DEVELOPER),
 
         /** Power: lock, sleep, hibernate, restart and shut down. Always drawn, for the page names what it can do. */
-        POWER(R.string.controls_power, StencilIcon.Kind.POWER),
+        POWER(R.string.controls_power, ControlArt.POWER),
     }
 
     private var dialog: AlertDialog? = null
@@ -263,7 +262,7 @@ class ControlsPopup(
 
     /** The popup's settings, a gear on its own 48 dp touch target, left of the pencil. */
     private val gear =
-        ui.icon(Glyph.Shape.GEAR, ui.string(R.string.controls_settings_open), ui.palette.ink) {
+        ui.icon(Glyph.Shape.GEAR, ui.string(R.string.settings_title), ui.palette.ink) {
             dismiss()
             onSettings()
         }
@@ -304,7 +303,7 @@ class ControlsPopup(
         across = popupWidth - 2 * pad
         page = 0
         editing = false
-        hidden = settings.deckHidden(DECK)
+        hidden = DeckLayout.mergedSendHidden(settings.deckHidden(DECK))
         holder.orientation = LinearLayout.VERTICAL
         deck = Deck(ui, holder)
         tileNote.setPadding(0, 0, 0, ui.dp(Space.S))
@@ -427,20 +426,19 @@ class ControlsPopup(
         capture: Boolean,
         annotate: Boolean,
     ) {
-        // Every tile shows; one the laptop cannot offer is dimmed with a reason. Send a file sits second, on page 1.
+        // Every tile shows; one the laptop cannot offer is dimmed with a reason. Send sits second, on page 1.
         tiles =
             buildList {
                 for (target in Target.entries) {
                     if (!tileDrawn(target, developer())) continue
                     if (target == Target.GAMEPAD) {
                         add(sendTile())
-                        add(sendFolderTile())
                     }
                     add(tile(target, available(target, capture, annotate)))
                 }
             }
         keys = tiles.map { it.key }
-        shown = DeckLayout.order(settings.deckOrder(DECK), keys)
+        shown = DeckLayout.order(DeckLayout.mergedSend(settings.deckOrder(DECK)), keys)
         drawShown()
     }
 
@@ -552,12 +550,7 @@ class ControlsPopup(
 
             tile.tag == SEND_TAG -> {
                 dismiss()
-                onSendFile()
-            }
-
-            tile.tag == SEND_FOLDER_TAG -> {
-                dismiss()
-                onSendFolder()
+                onSend()
             }
 
             else -> {
@@ -595,6 +588,9 @@ class ControlsPopup(
 
             Target.ANNOTATE -> annotate
 
+            // Either direction; the laptop names them on a network link only.
+            Target.DISPLAY -> DISPLAY_FEATURES.any { it in features() }
+
             // Any of the developer integrations.
             Target.DEVELOPER -> features().any { it in DEVELOPER_PAGES }
 
@@ -604,44 +600,25 @@ class ControlsPopup(
     private fun tile(
         target: Target,
         available: Boolean,
-    ): DeckTile {
-        // Power acts on the laptop and cannot be taken back from here, so it wears the danger colour.
-        val ink = if (target == Target.POWER) ui.palette.danger else ui.palette.ink
-        return DeckTile(
+    ): DeckTile =
+        DeckTile(
             key = target.name.lowercase(),
             label = ui.string(target.label),
             tag = target.ordinal,
-            picture = StencilIcon(target.icon, ink, ui.palette.accent),
+            picture = controlIcon(ui.context, target.icon, ui.palette.ink, ui.palette.accent),
             spoken = R.string.controls_open,
             note = if (available) null else ui.string(unavailableNote(target)),
         )
-    }
 
-    // Not a [Target]: those open MainActivity's screens, and a send opens the system picker.
+    // Not a [Target]: those open MainActivity's screens, and Send asks what and opens the system picker.
     private fun sendTile(): DeckTile =
         DeckTile(
             key = "send",
-            label = ui.string(R.string.xfer_send),
+            label = ui.string(R.string.share_send),
             tag = SEND_TAG,
-            picture = StencilIcon(StencilIcon.Kind.SEND, ui.palette.ink, ui.palette.accent),
+            picture = controlIcon(ui.context, ControlArt.SEND, ui.palette.ink, ui.palette.accent),
             spoken = R.string.controls_open,
             note = if (laptopConnected()) null else ui.string(R.string.xfer_no_laptop),
-        )
-
-    // Dimmed, with the reason, until a laptop that names `folders` is connected.
-    private fun sendFolderTile(): DeckTile =
-        DeckTile(
-            key = "sendfolder",
-            label = ui.string(R.string.xfer_send_folder),
-            tag = SEND_FOLDER_TAG,
-            picture = StencilIcon(StencilIcon.Kind.FOLDER, ui.palette.ink, ui.palette.accent),
-            spoken = R.string.controls_open,
-            note =
-                when {
-                    !laptopConnected() -> ui.string(R.string.xfer_no_laptop)
-                    Feature.FOLDERS !in features() -> ui.string(R.string.xfer_folders_need_both)
-                    else -> null
-                },
         )
 
     // The laptop's own reason when it gave one; the dashboard tile says how to turn it on when it gave none.
@@ -650,10 +627,14 @@ class ControlsPopup(
         return when (target) {
             Target.CAPTURE -> reasonText(reason[Feature.CAPTURE.token])
             Target.ANNOTATE -> reasonText(reason[Feature.ANNOTATE.token])
+            Target.DISPLAY -> displayNote(reason[Feature.SCREEN.token])
             Target.DEVELOPER -> dashNote(reason[Feature.CLAUDE.token])
             else -> reasonText(null)
         }
     }
+
+    private fun displayNote(reason: UnavailableReason?): Int =
+        if (bluetooth()) R.string.display_needs_network else reasonText(reason ?: UnavailableReason.UNSUPPORTED)
 
     private fun dashNote(reason: UnavailableReason?): Int =
         if (reason == null) R.string.controls_dash_off else reasonText(reason)
@@ -664,6 +645,9 @@ internal fun tileDrawn(
     target: ControlsPopup.Target,
     developerMode: Boolean,
 ): Boolean = target != ControlsPopup.Target.DEVELOPER || developerMode
+
+/** What the Displays tile needs one of, either direction. */
+private val DISPLAY_FEATURES = setOf(Feature.SCREEN, Feature.PHONE_SCREEN, Feature.LAPTOP_CAMERA)
 
 /** What the Developer tile needs one of: a developer integration that is on and usable. */
 private val DEVELOPER_PAGES = setOf(Feature.CLAUDE, Feature.CODEX)

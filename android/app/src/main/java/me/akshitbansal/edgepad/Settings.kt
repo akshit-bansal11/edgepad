@@ -187,6 +187,9 @@ class Settings(
     /** Every buzz in the app (the Accessibility page); [Haptics.on] mirrors it. */
     var haptics by flag("haptics", true)
 
+    /** Use this phone's camera on the laptop. Off turns every laptop down without a question. */
+    var phoneCamera by flag("phoneCamera", true)
+
     /** A tick on taps, buttons and dial steps at the Media volume (the Accessibility page); [Sounds.on] mirrors it. */
     var sounds by flag("sounds", false)
 

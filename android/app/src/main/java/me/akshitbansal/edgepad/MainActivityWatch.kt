@@ -20,7 +20,7 @@ import me.akshitbansal.edgepad.surface.SurfaceWidget
 internal fun MainActivity.padStrokes() = Strokes(settings.penRgb, settings.penWidth, settings.penOpacity)
 
 // On the pen settings with an Annotate session kept open: a link that ends or changes ends that session too.
-internal fun MainActivity.annotateTrip() = screen == Screen.CAPTURE_SETTINGS && annotating
+internal fun MainActivity.annotateTrip() = annotating && settingsReturn == Screen.ANNOTATE && inSettings(screen)
 
 /** Tells the laptop to take its overlay down, once per session, and not at all when there is no link to tell. */
 internal fun MainActivity.endAnnotate() {

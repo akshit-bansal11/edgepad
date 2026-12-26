@@ -105,7 +105,7 @@ object OverlayLayoutScreen {
                 canvas.layoutParams = params
             }
         }
-        TipCard.show(root, settings, "layout_overlays", StencilIcon.Kind.SYSTEM, R.string.widgets_layout_hint)
+        TipCard.show(root, settings, "layout_overlays", R.drawable.ic_system, R.string.widgets_layout_hint)
         return root
     }
 
@@ -302,7 +302,7 @@ object OverlayLayoutScreen {
 
         // The rest of the surface at 38 %: the four top buttons with their icons, and the battery strip.
         private val topIcons =
-            listOf(R.drawable.ic_controls, R.drawable.ic_battery_keyboard, R.drawable.ic_settings, R.drawable.ic_lock)
+            listOf(R.drawable.ic_controls, R.drawable.ic_set_keyboard, R.drawable.ic_settings, R.drawable.ic_lock)
                 .map { id -> checkNotNull(context.getDrawable(id)).mutate().apply { setTint(faded(palette.dim)) } }
         private val strip =
             BatteryStrip(
@@ -693,7 +693,6 @@ object OverlayLayoutScreen {
                 playHit,
                 nextHit,
                 false,
-                null,
                 if (seekShown) seekBackHit else null,
                 if (seekShown) seekForwardHit else null,
                 look = look,

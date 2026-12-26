@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="settings_group_touch">Touchpad und Regler</string>
+  <string name="settings_group_screens">Bildschirme und Werkzeuge</string>
+  <string name="settings_group_look">Aussehen und Bedienung</string>
+  <string name="settings_group_help">Hilfe</string>
+  <string name="settings_sharing">Teilen</string>
+  <string name="settings_gestures">Gesten</string>
+  <string name="settings_capture_annotate">Aufnahme und Zeichnen</string>
+  <string name="settings_search_label">Einstellungen suchen</string>
+  <string name="settings_search_example">Design, Zeigergeschwindigkeit, Vibration…</string>
+  <string name="settings_search_none">Keine passende Einstellung. Probiere ein anderes Wort.</string>
+  <plurals name="settings_search_results">
+    <item quantity="one">%1$d Treffer</item>
+    <item quantity="other">%1$d Treffer</item>
+  </plurals>
+</resources>

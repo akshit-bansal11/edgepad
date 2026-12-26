@@ -1,15 +1,18 @@
 package me.akshitbansal.edgepad
 
+import android.Manifest
 import android.content.pm.PackageManager
 import me.akshitbansal.edgepad.MainActivity.Companion.REQUEST_BLUETOOTH
 import me.akshitbansal.edgepad.MainActivity.Companion.REQUEST_CAMERA
 import me.akshitbansal.edgepad.MainActivity.Companion.REQUEST_HID
 import me.akshitbansal.edgepad.MainActivity.Companion.REQUEST_LOCAL_NETWORK
+import me.akshitbansal.edgepad.MainActivity.Companion.REQUEST_REMOTE_CAMERA
 import me.akshitbansal.edgepad.MainActivity.Screen
 import me.akshitbansal.edgepad.link.LocalNetwork
 import me.akshitbansal.edgepad.link.TetherProbe
 import me.akshitbansal.edgepad.link.Transport
 import me.akshitbansal.edgepad.link.mergeFound
+import me.akshitbansal.edgepad.video.RemoteStreams
 import kotlin.concurrent.thread
 
 // Looking for laptops while the Devices list is showing, as extensions on the activity.
@@ -19,6 +22,15 @@ internal fun MainActivity.permissionsResult(
     requestCode: Int,
     grantResults: IntArray,
 ) {
+    // Granted or refused, the page looks for itself; it asks only once.
+    // Empty when the request was interrupted rather than answered.
+    if (requestCode == REQUEST_REMOTE_CAMERA && grantResults.isNotEmpty()) {
+        val granted = grantResults.first() == PackageManager.PERMISSION_GRANTED
+        RemoteStreams.asks.permissionAnswered(granted)
+        // Refused for good, Android answers without showing anything: said here, with the way to undo it.
+        if (!granted && !shouldShowRequestPermissionRationale(Manifest.permission.CAMERA)) sayCameraBlocked()
+        syncService()
+    }
     if (requestCode == REQUEST_CAMERA) {
         // Empty when the request was interrupted rather than answered.
         if (grantResults.isEmpty()) return

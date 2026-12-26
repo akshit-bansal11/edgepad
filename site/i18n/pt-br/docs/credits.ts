@@ -6,7 +6,7 @@ const credits = {
   "docs.credits.title": "Licença e créditos",
   "docs.credits.lede": "MIT.",
   "docs.credits.icons":
-    "Os ícones do app para celular são do próprio Edgepad, desenhados para ele. Os ícones dos apps para desktop são do {lucide}, licença ISC; os poucos que vieram do Feather são MIT. Os apps para desktop desenham os próprios caminhos do Lucide, e o texto da licença vai dentro do exe ao lado dos ícones. O APK também o traz como `assets/licenses/Lucide-LICENSE.txt`, porque a nota musical do logotipo do app ainda é do Lucide.",
+    "Muitos ícones do app para celular são desenhados a partir do {lucide}, licença ISC, com partes do Feather sob MIT; os demais são do próprio Edgepad. Os ícones dos apps para desktop são em parte os próprios caminhos do Lucide e em parte desenhados pelo Edgepad, e o texto da licença vai dentro do exe ao lado dos ícones. O APK também o traz como `assets/licenses/Lucide-LICENSE.txt`.",
   "docs.credits.typeface":
     "A fonte é a {lato}, de Łukasz Dziedzic, SIL Open Font License 1.1. Os dois apps a incluem, e a licença dela vai dentro do APK como `assets/licenses/Lato-OFL.txt` e dentro do exe ao lado das fontes. Este site também compõe código em {jetbrainsMono}, sob a mesma licença.",
   "docs.credits.logos":

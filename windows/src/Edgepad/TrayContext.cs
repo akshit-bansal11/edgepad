@@ -14,6 +14,7 @@ using Edgepad.Network;
 using Edgepad.Notify;
 using Edgepad.Power;
 using Edgepad.Startup;
+using Edgepad.Streaming;
 using Edgepad.Transfer;
 using Edgepad.Trust;
 using Edgepad.Ui;
@@ -64,14 +65,14 @@ internal sealed partial class TrayContext : ApplicationContext
     // Drop circle, on by default: armed only while a phone is connected (M9).
     private readonly MenuRow dropCircleRow = new(Strings.Menu_DropCircle, Icons.Download) { CheckOnClick = true, Switch = true };
     private readonly DropCircleSetting dropCircleSetting;
-    private readonly MenuRow sendMenuRow = new(Strings.Menu_SendToPhoneMenu, Icons.FileText) { CheckOnClick = true, Switch = true };
+    private readonly MenuRow sendMenuRow = new(Strings.Menu_SendToPhoneMenu, Icons.Send) { CheckOnClick = true, Switch = true };
     private readonly SwitchFile sendMenuSetting;
     private readonly DragWatch dragWatch;
 
     private readonly MenuRow macrosRow = new(Strings.Menu_Macros, Icons.Macro);
     private readonly MenuRow securityRow = new(Strings.Menu_Security, Icons.Smartphone);
-    private readonly MenuRow integrationsRow = new(Strings.Menu_Stats, Icons.ChartColumn);
-    private readonly MenuRow developerRow = new(Strings.Menu_DeveloperMode, Icons.Terminal) { CheckOnClick = true, Switch = true };
+    private readonly MenuRow integrationsRow = new(Strings.Menu_Stats, Icons.Stats);
+    private readonly MenuRow developerRow = new(Strings.Menu_DeveloperMode, Icons.Code) { CheckOnClick = true, Switch = true };
     private readonly MenuRow developerIntegrationsRow = new(Strings.Menu_ForDevelopers, Icons.Code);
     private readonly MenuRow networkRow = new(Strings.Menu_Network, Icons.Wifi) { CheckOnClick = true, Switch = true };
     private readonly MenuRow networkProblem = new(Strings.Network_Title, Icons.Wifi) { Danger = true, Available = false };
@@ -102,7 +103,7 @@ internal sealed partial class TrayContext : ApplicationContext
     };
 
     // Notifications, one switch each way, both off by default. The laptop's row is shown only where Windows lets this exe read them.
-    private readonly MenuRow phoneNotifyRow = new(Strings.Menu_ShowPhoneNotifications, Icons.Bell) { CheckOnClick = true, Switch = true };
+    private readonly MenuRow phoneNotifyRow = new(Strings.Menu_ShowPhoneNotifications, Icons.PhoneNotification) { CheckOnClick = true, Switch = true };
     private readonly MenuRow laptopNotifyRow = new(Strings.Menu_SendLaptopNotifications, Icons.Bell) { CheckOnClick = true, Switch = true, Available = false };
     private readonly PhoneNotifySetting phoneNotifySetting;
     private readonly MenuRow transferNotifyRow = new(Strings.Menu_ShowTransferNotifications, Icons.Bell) { CheckOnClick = true, Switch = true };
@@ -111,7 +112,7 @@ internal sealed partial class TrayContext : ApplicationContext
     private readonly PhoneToast phoneToast;
 
     private readonly MenuRow clipHistoryRow = new(Strings.Menu_ClipboardHistory, Icons.Clipboard) { ToolTipText = Strings.Menu_ClipboardHistoryTip };
-    private readonly MenuRow hotkeyRow = new(Strings.Macro_KindShortcut, Icons.Sliders);
+    private readonly MenuRow hotkeyRow = new(Strings.Macro_KindShortcut, Icons.Keyboard);
 
     // In memory only, and only while Share clipboard is on. UI thread only.
     private readonly ClipboardHistory history = new();
@@ -120,22 +121,45 @@ internal sealed partial class TrayContext : ApplicationContext
     // Registered only while Share clipboard is on, so the key is not swallowed while the panel cannot open. UI thread only.
     private ClipboardHotkey? hotkey;
 
-    private readonly MenuRow sendFileRow = new(Strings.Menu_SendFile, Icons.Download);
+    // Files or a folder, one level down: Windows has no one picker for both.
+    private readonly MenuRow sendRow = new(Strings.Menu_Send, Icons.Send);
+    private readonly TrayMenu sendTrayMenu = new(withHeader: false);
+    private readonly MenuRow sendFilesRow = new(Strings.Menu_SendFiles, Icons.FileText);
+    private readonly MenuRow sendFolderRow = new(Strings.Menu_SendFolder, Icons.FolderOpen);
 
-    // Shown only while the Wi-Fi and USB listener is up: a QR code a phone pairs by.
-    private readonly MenuRow pairPhoneRow = new(Strings.Pair_Title, Icons.Smartphone) { Available = false };
+    private readonly MenuRow showScreenRow = new(Strings.Tray_ShowScreen, Icons.Eye);
+    private readonly MenuRow driverRow = new(Strings.Menu_Driver, Icons.Plug) { Available = false };
+
+    // The two cameras, one level down.
+    private readonly MenuRow camerasGroup = new(Strings.Menu_Group_Cameras, Icons.Camera);
+    private readonly TrayMenu camerasMenu = new(withHeader: false);
+    private readonly MenuRow phoneCameraRow = new(Strings.Menu_PhoneCamera, Icons.Camera) { CheckOnClick = true, Switch = true };
+    private readonly MenuRow laptopCameraRow = new(Strings.Camera_Allow, Icons.Camera) { CheckOnClick = true, Switch = true };
+    private readonly MenuRow cameraSetupRow = new(Strings.Menu_CameraSetup, Icons.Download) { Available = false };
+    private readonly CameraHost phoneCamera;
+
+    // A QR code a phone pairs by; dimmed while the listener is down or QR pairing is off.
+    private readonly MenuRow pairPhoneRow = new(Strings.Pair_Title, Icons.Smartphone);
 
     // "Pair with a QR code", off by default (5.4.2): while off, Pair a phone is gone and the laptop refuses QR pairings.
-    private readonly MenuRow qrPairRow = new(Strings.Menu_QrPairing, Icons.Smartphone) { CheckOnClick = true, Switch = true };
+    private readonly MenuRow qrPairRow = new(Strings.Menu_QrPairing, Icons.QrCode) { CheckOnClick = true, Switch = true };
     private readonly QrSetting qrSetting;
 
     // "Let your phone wake this laptop from sleep", off by default: ticking asks Windows (UAC) to turn on the adapters' wake.
     private readonly MenuRow wakeRow = new(Strings.Menu_Wake, Icons.Power) { CheckOnClick = true, Switch = true };
     private readonly WakeSetting wakeSetting;
+
+    // Remote access, through the owner's own relay: off until an address is typed.
+    private readonly MenuRow remoteRow = new(Strings.Menu_Remote, Icons.Wifi);
+    private readonly RelaySetting relaySetting;
+    private readonly RelayHost relay;
+    // "Second phone joins as player 2", off by default.
+    private readonly MenuRow guestRow = new(Strings.Menu_SecondPlayer, Icons.Smartphone) { CheckOnClick = true, Switch = true };
+    private readonly GuestSetting guestSetting;
     private readonly SendPipe? sendPipe;
 
     // Brings the transfer card back after Close; in the menu only while a batch runs.
-    private readonly MenuRow transfersRow = new(Strings.Menu_Transfers, Icons.FileText) { Available = false };
+    private readonly MenuRow transfersRow = new(Strings.Menu_Transfers, Icons.Send) { Available = false };
 
     // The phone's name as the card last read it, for the title once the session is gone.
     private string lastPhone = string.Empty;
@@ -176,10 +200,10 @@ internal sealed partial class TrayContext : ApplicationContext
     private readonly MenuRow notificationsGroup = new(Strings.Menu_Group_Notifications, Icons.Bell);
     private readonly MenuRow connectionsGroup = new(Strings.Menu_Group_Connections, Icons.Wifi);
     private readonly MenuRow integrationsGroup = new(Strings.Menu_Group_Integrations, Icons.Plug);
-    private readonly MenuRow documentationRow = new(Strings.Menu_Documentation, Icons.BookOpen);
+    private readonly MenuRow documentationRow = new(Strings.Menu_Documentation, Icons.Docs);
     private readonly MenuRow discordRow = new(Strings.Menu_Discord, Icons.MessageCircle);
     private readonly MenuRow supportRow = new(Strings.Menu_Support, Icons.Mail);
-    private readonly MenuRow settingsRow = new(Strings.Menu_Settings, Icons.Sliders);
+    private readonly MenuRow settingsRow = new(Strings.Menu_Settings, Icons.Settings);
     private readonly MenuRow update = new(Strings.Menu_Update, Icons.Download) { Available = false };
     private readonly MenuRow installRow = new(Strings.Menu_UpdateInstall, Icons.Download) { Available = false };
     private readonly MenuRow laterRow = new(Strings.Menu_UpdateLater, Icons.Download) { Available = false };
@@ -249,8 +273,8 @@ internal sealed partial class TrayContext : ApplicationContext
     // Until when a phone dropping is the owner's own doing (a Forget, the Security window), so it is not announced.
     private long ownHangUpUntil;
 
-    // What clicking the balloon on screen does. UI thread only.
-    private Action? balloonAction;
+    // The engine's own notices, as cards: it has no tray icon to hang a balloon on.
+    private readonly PhoneToast notices;
 
     // The menu stays clickable under the Security window, and a second one would lift the hold while the first was
     // still open. All of this runs on the UI thread, so a plain bool is enough.
@@ -274,6 +298,11 @@ internal sealed partial class TrayContext : ApplicationContext
         disposed = true;
         if (disposing)
         {
+            // First: the phone camera asks the sessions, which end further down.
+            LiveViews.Shared.Changed -= OnViews;
+            LaptopCamera.In(pin.Folder).Changed -= OnViews;
+            phoneCamera.Dispose();
+            notices.Dispose();
             SystemEvents.UserPreferenceChanged -= OnPreferenceChanged;
             SystemEvents.PowerModeChanged -= OnPowerModeChanged;
             VirtualPad.DriverMissing -= OnDriverMissing;
@@ -296,10 +325,22 @@ internal sealed partial class TrayContext : ApplicationContext
             dropCircleRow.Dispose();
             sendMenuRow.Dispose();
             dragWatch.Dispose();
-            sendFileRow.Dispose();
+            sendRow.Dispose();
+            sendTrayMenu.Dispose();
+            sendFilesRow.Dispose();
+            sendFolderRow.Dispose();
+            showScreenRow.Dispose();
+            driverRow.Dispose();
+            camerasGroup.Dispose();
+            camerasMenu.Dispose();
+            phoneCameraRow.Dispose();
+            laptopCameraRow.Dispose();
+            cameraSetupRow.Dispose();
             pairPhoneRow.Dispose();
             qrPairRow.Dispose();
             wakeRow.Dispose();
+            remoteRow.Dispose();
+            guestRow.Dispose();
             transfersRow.Dispose();
             sendPipe?.Dispose();
             macrosRow.Dispose();
@@ -333,6 +374,7 @@ internal sealed partial class TrayContext : ApplicationContext
             phoneToast.Dispose();
             server.Dispose();
             network.Dispose();
+            relay.Dispose();
 
             // After both servers, so no connection arrives once the sessions are ended.
             host.Dispose();

@@ -1,0 +1,21 @@
+[workspace]
+resolver = "3"
+members = ["common", "source", "host", "setup"]
+
+[workspace.package]
+version = "6.0.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[workspace.dependencies]
+windows = "0.101.0"
+# `#[implement]` writes paths into windows-core, so whoever uses it names it.
+windows-core = "0.101.0"
+edgepad-camera-common = { path = "common" }
+
+[profile.release]
+# Never "abort": the DLL runs inside a Windows service, and a caught panic must stay caught.
+panic = "unwind"
+lto = true
+strip = true

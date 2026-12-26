@@ -14,6 +14,7 @@ import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
+import android.widget.Toast
 import me.akshitbansal.edgepad.LaserSizes
 import me.akshitbansal.edgepad.OPAQUE
 import me.akshitbansal.edgepad.R
@@ -130,6 +131,7 @@ class AnnotateScreen(
     // The laptop's screen behind the ink.
     private val asks = PeekAsks()
     private var peeking = false
+    private var saidLocked = false
     private val peekButton =
         glyph(R.drawable.ic_set_image, ui.string(R.string.annotate_peek)) { peekOn(!peeking) }
     private val refreshButton =
@@ -163,7 +165,7 @@ class AnnotateScreen(
             )
             ui.padToBars(this)
             // Clear of the toolbar on the right edge.
-            val kind = StencilIcon.Kind.ANNOTATE
+            val kind = R.drawable.ic_annotate
             TipCard.show(this, settings, "annotate", kind, R.string.tip_annotate, Space.M, endDp = MENU_CLEAR_DP)
             addOnAttachStateChangeListener(
                 object : View.OnAttachStateChangeListener {
@@ -193,6 +195,14 @@ class AnnotateScreen(
     fun peek(data: ByteArray) {
         asks.answered()
         if (!peeking || canvas.width == 0 || canvas.height == 0) return
+        // No picture at all is the laptop saying it is locked: the still goes, and it is said once.
+        if (data.isEmpty()) {
+            canvas.showPeek(null)
+            if (!saidLocked) Toast.makeText(ui.context, R.string.display_locked, Toast.LENGTH_SHORT).show()
+            saidLocked = true
+            return
+        }
+        saidLocked = false
         // ponytail: decoded on the main thread, one picture every 2 s; move to a worker if it shows as jank.
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeByteArray(data, 0, data.size, bounds)
@@ -314,12 +324,24 @@ class AnnotateScreen(
 
     private fun actions(): View =
         row().apply {
-            addView(
-                glyph(R.drawable.ic_clear, ui.string(R.string.annotate_clear)) { clearInk() },
-            )
+            val bin =
+                MovingIcon(
+                    ui.context.tinted(R.drawable.ic_clear_still, ui.palette.ink),
+                    ui.context.tinted(R.drawable.ic_clear_accent, ui.palette.ink),
+                    Move.LID,
+                    ui.palette.ink,
+                    ui.palette.accent,
+                )
+            val clear =
+                glyph(R.drawable.ic_clear, ui.string(R.string.annotate_clear)) {
+                    clearInk()
+                    bin.play()
+                }
+            clear.setImageDrawable(bin)
+            addView(clear)
             signButton = glyph(R.drawable.ic_sign, ui.string(R.string.annotate_sign)) { switchSign() }
             addView(signButton)
-            addView(glyph(R.drawable.ic_settings, ui.string(R.string.annotate_pen_settings), onTap = onSettings))
+            addView(glyph(R.drawable.ic_settings, ui.string(R.string.settings_title), onTap = onSettings))
         }
 
     /** Shows [panel] in the card beside the toolbar, or with null closes it. */

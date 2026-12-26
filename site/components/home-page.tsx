@@ -159,12 +159,14 @@ const INSTALL = [
     half: "laptop",
     Icon: Laptop,
     download: DOWNLOADS.windows,
+    portable: DOWNLOADS.windowsPortable,
     steps: ["get.laptopStep1", "get.laptopStep2", "get.laptopStep3", "get.laptopStep4"],
   },
   {
     half: "phone",
     Icon: Smartphone,
     download: DOWNLOADS.phone,
+    portable: null,
     steps: ["get.phoneStep1", "get.phoneStep2", "get.phoneStep3"],
   },
 ] as const;
@@ -679,7 +681,7 @@ export function HomePage({ lang }: { lang: Lang }) {
           </Heading>
 
           <div className="mt-10 grid gap-4 md:grid-cols-2">
-            {INSTALL.map(({ half, Icon, download, steps }) => (
+            {INSTALL.map(({ half, Icon, download, portable, steps }) => (
               <Card key={half} className="h-full">
                 <CardHeader className="flex items-center gap-4 px-6">
                   <span className="bg-accent-soft text-primary grid size-12 shrink-0 place-items-center rounded-2xl">
@@ -701,6 +703,16 @@ export function HomePage({ lang }: { lang: Lang }) {
                           {download.file}
                         </a>
                       </Badge>
+                      {portable && (
+                        <Badge variant="outline" asChild>
+                          <a
+                            href={portable.href}
+                            className="relative after:absolute after:inset-x-0 after:-inset-y-1.5"
+                          >
+                            {portable.file}
+                          </a>
+                        </Badge>
+                      )}
                     </div>
                   </div>
                 </CardHeader>

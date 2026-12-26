@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="settings_screens">Écrans</string>
-  <string name="settings_screens_offline">Les pages grisées s’ouvrent une fois un ordinateur connecté.</string>
   <string name="remove_animations">Supprimer les animations</string>
   <string name="controls_section_icons">Icônes</string>
   <string name="controls_section_pages">Pages</string>

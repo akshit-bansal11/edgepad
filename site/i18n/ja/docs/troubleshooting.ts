@@ -54,7 +54,9 @@ const troubleshooting = {
     "メニューバーのメニューで**Edgepad にこの Mac の操作を許可…**を選び、開いた画面でEdgepadを有効にしてください。macOSはアップデートのたびにEdgepadを新しいアプリとして扱うため、もう一度許可してから、Edgepadを終了して開き直してください。",
   "docs.troubleshooting.removeHeading": "Edgepadを削除する",
   "docs.troubleshooting.removeWindows":
-    "**Windows：**「**Windowsの起動時に開始**」をオフにし、**Edgepadを終了**を選んでから、.exeを削除します。設定は、そのフォルダを削除するまで`%APPDATA%\\Edgepad`に残ります。",
+    "**Windows：**「**Windowsの起動時に開始**」をオフにし、**Edgepadを終了**を選んでから、.exeを削除します。設定は、そのフォルダを削除するまで`%LOCALAPPDATA%\\Edgepad`に残ります。",
+  "docs.troubleshooting.removeWindowsSetup":
+    "**Windows（インストール版）:** **設定 > アプリ > インストールされているアプリ**で Edgepad をアンインストールします。設定は残ります。",
   "docs.troubleshooting.removeMac":
     "**Mac：**「**ログイン時に起動**」をオフにし、メニューバーからEdgepadを終了して、`Edgepad.app`を削除します。",
   "docs.troubleshooting.removeLinux":

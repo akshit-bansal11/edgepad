@@ -20,7 +20,6 @@
   <string name="presenter_title">Presentador</string>
   <string name="presenter_next">Diapositiva siguiente</string>
   <string name="presenter_previous">Diapositiva anterior</string>
-  <string name="presenter_settings">Ajustes del presentador</string>
   <string name="presenter_laser_title">Láser</string>
   <string name="presenter_size_label">Tamaño</string>
   <string name="presenter_laser_trail">Mostrar estela</string>

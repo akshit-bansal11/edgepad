@@ -18,7 +18,7 @@ internal sealed class HotkeyWindow : Form
     private readonly Palette palette = Palette.Current;
     private readonly Label heading = new() { AutoSize = false, Text = Strings.Macro_KindShortcut };
     private readonly Label problem = new() { AutoSize = false, Visible = false };
-    private readonly KeyRecorder recorder = new() { NeedsModifier = true };
+    private readonly KeyRecorder recorder;
     private readonly Framed recorderFrame;
     private readonly FlatButton reset;
     private readonly FlatButton cancel;
@@ -27,6 +27,8 @@ internal sealed class HotkeyWindow : Form
     public HotkeyWindow(IReadOnlyList<ushort> current, Func<IReadOnlyList<ushort>, bool> apply)
     {
         this.apply = apply;
+
+        recorder = new() { NeedsModifier = true };
 
         Text = Strings.Macro_KindShortcut;
         RightToLeft = Theme.Direction;

@@ -14,7 +14,7 @@ internal sealed partial class TrayContext
     // The names the folders of the batch running were sent under. UI thread.
     private readonly HashSet<string> folderNames = new(StringComparer.OrdinalIgnoreCase);
 
-    private void PickAndSendFile()
+    private void PickAndSendFiles()
     {
         if (NoPhone())
         {
@@ -24,13 +24,26 @@ internal sealed partial class TrayContext
         using var dialog = new OpenFileDialog { CheckFileExists = true, Multiselect = true };
         if (dialog.ShowDialog() == DialogResult.OK)
         {
-            var (valid, skipped, over) = SendPipe.ValidateAll(dialog.FileNames);
-            SendFiles(valid, skipped, over);
+            SendPicked(dialog.FileNames);
         }
     }
 
-    /// <summary>Files and folders dropped on the drop circle: the same checks and queue as Send a file.</summary>
-    private void SendDropped(IReadOnlyList<string> paths)
+    private void PickAndSendFolder()
+    {
+        if (NoPhone())
+        {
+            return;
+        }
+
+        using var dialog = new FolderBrowserDialog { ShowNewFolderButton = false };
+        if (dialog.ShowDialog() == DialogResult.OK)
+        {
+            SendPicked([dialog.SelectedPath]);
+        }
+    }
+
+    /// <summary>Picked in the menu or dropped on the drop circle: the same checks and queue as Explorer's Send to phone.</summary>
+    private void SendPicked(IReadOnlyList<string> paths)
     {
         var (valid, skipped, over) = SendPipe.ValidateAll(paths);
         SendFiles(valid, skipped, over);
@@ -148,14 +161,15 @@ internal sealed partial class TrayContext
     // Queue thread, one file at a time. The first file of a folder to go announces it (TEXT 50), once: the phone starts a new folder at each
     // announcement, and what Try again sends belongs in the first. A retried file carries an announcement already Sent on
     // purpose: the phone keeps its folder map per laptop across links, so announcing again would make a second folder.
-    private Task<XferCode?> SendOneItem(SendItem item, CancellationToken cancel)
+    private async Task<XferCode?> SendOneItem(SendItem item, CancellationToken cancel)
     {
         if (item.Announce is { Sent: false } announced)
         {
             announced.Sent = host.AnnounceFolder(announced.Format());
         }
 
-        return host.SendFile(item.Path, sent => feed.Bytes(sent), item.WireName, cancel);
+        var code = await host.SendFile(item.Path, sent => feed.Bytes(sent), item.WireName, cancel);
+        return code;
     }
 
     /// <summary>No phone: the queue would end at once with every file unsent; a notice is kinder than a toast flash.</summary>
@@ -334,6 +348,7 @@ internal sealed partial class TrayContext
     private void OnReceived(string path)
     {
         var name = Path.GetFileName(path);
+        var size = new FileInfo(path) is { Exists: true } saved ? (ulong)saved.Length : 0;
         if (ReceiveHidden() || toast.Stopped)
         {
             hiddenReceived++;

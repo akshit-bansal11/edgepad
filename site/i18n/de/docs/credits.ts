@@ -6,7 +6,7 @@ const credits = {
   "docs.credits.title": "Lizenz und Danksagungen",
   "docs.credits.lede": "MIT.",
   "docs.credits.icons":
-    "Die Symbole der Handy-App sind Edgepads eigene, eigens dafür gezeichnet. Die Symbole der Desktop-Apps sind {lucide}, ISC-Lizenz; die wenigen, die von Feather kamen, stehen unter MIT. Die Desktop-Apps zeichnen Lucides eigene Pfade, und der Lizenztext liegt in der exe neben den Symbolen. Die APK trägt ihn ebenfalls als `assets/licenses/Lucide-LICENSE.txt` mit, weil die Note im App-Logo immer noch von Lucide ist.",
+    "Viele Symbole der Handy-App sind nach {lucide} gezeichnet, ISC-Lizenz, mit Teilen von Feather unter MIT; die übrigen sind Edgepads eigene. Die Symbole der Desktop-Apps sind teils Lucides eigene Pfade und teils von Edgepad gezeichnet, und der Lizenztext liegt in der exe neben den Symbolen. Die APK trägt ihn ebenfalls als `assets/licenses/Lucide-LICENSE.txt` mit.",
   "docs.credits.typeface":
     "Die Schrift ist {lato} von Łukasz Dziedzic, SIL Open Font License 1.1. Beide Apps liefern sie mit, und ihre Lizenz liegt in der APK als `assets/licenses/Lato-OFL.txt` und in der exe neben den Schriften. Diese Website setzt außerdem Code in {jetbrainsMono}, unter derselben Lizenz.",
   "docs.credits.logos":

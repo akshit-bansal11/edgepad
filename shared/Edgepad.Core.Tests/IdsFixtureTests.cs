@@ -93,6 +93,10 @@ public sealed partial class IdsFixtureTests
             ["AUTO_LOCK"] = Feature.AutoLock,
             ["WAKE"] = Feature.Wake,
             ["PHONE_NOTIFY"] = Feature.PhoneNotify,
+            ["SCREEN"] = Feature.Screen,
+            ["PHONE_SCREEN"] = Feature.PhoneScreen,
+            ["CAMERA"] = Feature.Camera,
+            ["LAPTOP_CAMERA"] = Feature.LaptopCamera,
         };
 
         Assert.Equal(expected, actual);
@@ -178,6 +182,7 @@ public sealed partial class IdsFixtureTests
                 ["OFF"] = UnavailableReason.Off,
                 ["NO_TOOL"] = UnavailableReason.NoTool,
                 ["NO_PERMISSION"] = UnavailableReason.NoPermission,
+                ["ASKING"] = UnavailableReason.Asking,
             },
             Tokens("UNAVAILABLE_REASON"));
         Assert.Equal(

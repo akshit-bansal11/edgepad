@@ -22,6 +22,8 @@ internal static partial class NativeMethods
     public const uint MouseXUp = 0x0100;
     public const uint MouseWheel = 0x0800;
     public const uint MouseHorizontalWheel = 0x1000;
+    public const uint MouseVirtualDesk = 0x4000;
+    public const uint MouseAbsolute = 0x8000;
 
     public const uint KeyExtended = 0x0001;
     public const uint KeyUp = 0x0002;

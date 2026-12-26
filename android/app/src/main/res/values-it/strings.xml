@@ -292,11 +292,8 @@
   <string name="shape_target_lock_pad">Blocca il touchpad</string>
 
   <string name="settings_surface">Area di controllo</string>
-  <string name="settings_display">Schermo</string>
   <string name="settings_controls">Colore dei controlli</string>
   <string name="settings_system">Impostazioni</string>
-  <string name="keyboard_settings_title">Impostazioni della tastiera</string>
-  <string name="gamepad_settings_title">Impostazioni del gamepad</string>
   <string name="updates_title">Aggiornamenti</string>
   <string name="updates_notice_text">Tocca per terminare l’aggiornamento di Edgepad</string>
   <string name="updates_auto">Controlla gli aggiornamenti ogni giorno</string>
@@ -321,7 +318,7 @@
   <string name="updates_release_notes">Note di rilascio</string>
   <string name="update_available">Aggiornamento disponibile</string>
   <string name="licences_title">Licenze</string>
-  <string name="licences_body">Lato, il carattere: SIL Open Font License 1.1.\nLucide, le icone: ISC License.\nAndroidSVG, che disegna i loghi dei lettori: Apache License 2.0.\nZXing, che legge il codice QR: Apache License 2.0.\nCameraX, la fotocamera: Apache License 2.0.</string>
+  <string name="licences_body">Lato, il carattere: SIL Open Font License 1.1.\nLucide, le icone: ISC License.\nFeather: MIT License.\nAndroidSVG, che disegna i loghi dei lettori: Apache License 2.0.\nZXing, che legge il codice QR: Apache License 2.0.\nCameraX, la fotocamera: Apache License 2.0.</string>
   <string name="about_sends">Questo telefono invia solo il controllo degli aggiornamenti a github.com e un aggiornamento che scegli di scaricare. A cosa si collega l\'app del portatile, e quando, è elencato in Cosa usa Edgepad.</string>
   <string name="updates_install_failed">Impossibile installare l’aggiornamento. Scaricalo dalla pagina di rilascio e installalo a mano.</string>
   <string name="settings_version">Edgepad %1$s · protocollo %2$d</string>
@@ -445,7 +442,6 @@
   <string name="controls_per_page_value">%1$d</string>
   <string name="controls_rows">Righe</string>
   <string name="controls_rows_auto">Auto</string>
-  <string name="controls_settings_open">Impostazioni dei controlli</string>
   <string name="power_lock">Blocca</string>
   <string name="power_sleep">Sospendi</string>
   <string name="power_hibernate">Iberna</string>
@@ -496,7 +492,6 @@
   <string name="capture_unavailable">Questo portatile non ha indicato di poter catturare. Aggiorna Edgepad sul portatile, poi riconnetti.</string>
   <string name="macros_run">Esegui %1$s</string>
   <string name="macros_close">Chiudi %1$s</string>
-  <string name="macros_settings">Impostazioni delle macro</string>
   <string name="macros_labels">Etichette delle macro</string>
   <string name="macros_icons_title">Icone</string>
   <string name="macros_icon_size">Dimensione delle icone</string>
@@ -545,7 +540,6 @@
   <string name="battery_spoken_low">%1$s %2$s, bassa</string>
   <string name="battery_more_low">%1$s, bassa</string>
   <string name="list_separator">", "</string>
-  <string name="appearance_summary">%1$s, %2$s</string>
   <string name="sentences_joined">%1$s %2$s</string>
   <string name="battery_percent">%1$d%%</string>
   <string name="battery_more">+%1$d</string>
@@ -558,8 +552,8 @@
   <string name="unavailable_no_tool">Al portatile manca un programma necessario.</string>
   <string name="unavailable_no_permission">Il portatile non l’ha ancora consentito.</string>
   <string name="capture_recording_laptop">Registrazione sul portatile</string>
-  <string name="xfer_send">Invia un file</string>
-  <string name="xfer_send_folder">Invia una cartella</string>
+  <string name="send_files">File</string>
+  <string name="send_folder">Cartella</string>
   <string name="xfer_folders_need_both">Le sottocartelle richiedono Edgepad 5.5 su entrambi i dispositivi.</string>
   <string name="xfer_folder_skipped">Non inviati da questa cartella: %1$d (illeggibili o percorso troppo lungo)</string>
   <string name="xfer_folder_empty">Questa cartella non ha file da inviare</string>

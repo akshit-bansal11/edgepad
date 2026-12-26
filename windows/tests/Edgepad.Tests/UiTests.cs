@@ -99,7 +99,7 @@ public sealed class UiTests
     }
 
     /// <summary>
-    /// The power symbol's arc takes the long way round a circle of radius 9 whose centre sits just below the
+    /// The power symbol's arc takes the long way round a circle of radius 8.5 whose centre sits just below the
     /// grid's, near (12, 13). With the flags misread it would take the short way over the top instead, round a
     /// centre near (12, 0), and never come near the bottom of the grid.
     /// </summary>
@@ -110,8 +110,8 @@ public sealed class UiTests
         path.Flatten();
         var bounds = path.GetBounds();
 
-        Assert.InRange(bounds.Bottom, 21.8f, 22.1f);
-        Assert.InRange(bounds.Left, 2.9f, 3.2f);
+        Assert.InRange(bounds.Bottom, 21.2f, 21.45f);
+        Assert.InRange(bounds.Left, 3.4f, 3.6f);
     }
 
     [Fact]

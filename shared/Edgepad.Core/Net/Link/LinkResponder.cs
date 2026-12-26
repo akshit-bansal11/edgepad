@@ -246,6 +246,38 @@ internal static class LinkResponder
         }
     }
 
+    /// <summary>
+    /// <see cref="Accept"/> for a connection from the relay: a RESUME of a pairing already made, and nothing else.
+    /// INFO and PAIR, by code or by QR, are refused here without ever reaching the code that would answer them, so no
+    /// one can pair or ask who this laptop is from away.
+    /// </summary>
+    public static LinkResult? AcceptResume(Stream raw, LinkIdentity self, PairedLinks paired, string expected, Action<string> log, Action giveUp, TimeSpan? messageTimeout = null)
+    {
+        var wait = messageTimeout ?? MessageTimeout;
+        var body = ReadWithin(raw, wait, "request", log, giveUp);
+        if (body is null)
+        {
+            return null;
+        }
+
+        var request = LinkWire.DecodeRequest(body);
+        if (request is ResumeRequest resume)
+        {
+            // Not a byte back: an answer to any other phone id would tell the relay's operator which ids are paired.
+            if (!string.Equals(AddressOf(resume.PhoneId), expected, StringComparison.Ordinal))
+            {
+                log("Remote access: dropped a phone that is not the one this connection waited for");
+                return null;
+            }
+
+            return Resume(raw, resume, self, paired, log, giveUp, wait);
+        }
+
+        LinkWire.Write(raw, LinkWire.Status(LinkWire.StatusUnsupported));
+        log("Refused a phone from away that asked for something else than to resume its pairing");
+        return null;
+    }
+
     private static LinkResult? Pair(
         Stream raw,
         PairRequest request,

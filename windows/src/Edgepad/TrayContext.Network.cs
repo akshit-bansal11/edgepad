@@ -22,7 +22,7 @@ internal sealed partial class TrayContext
             return;
         }
 
-        var answer = on ? AskNetwork(firstRun: false) : null;
+        var answer = on ? AskNetwork(firstRun: false, null) : null;
         if (on && answer is not { On: true })
         {
             networkRow.Checked = false;
@@ -43,7 +43,7 @@ internal sealed partial class TrayContext
     /// The Wi-Fi and USB question, as one dialog wherever it is asked from. First run adds where Edgepad lives and the
     /// clipboard choice; null means the dialog could not be shown.
     /// </summary>
-    private static (bool On, bool Share)? AskNetwork(bool firstRun)
+    private static (bool On, bool Share)? AskNetwork(bool firstRun, IWin32Window? owner = null)
     {
         var allow = new TaskDialogButton(firstRun ? Strings.Dialog_Allow : Strings.Dialog_TurnOn);
         var notNow = new TaskDialogButton(firstRun ? Strings.Common_NotNow : Strings.Common_Cancel);
@@ -65,7 +65,10 @@ internal sealed partial class TrayContext
 
         try
         {
-            var on = TaskDialog.ShowDialog(page, TaskDialogStartupLocation.CenterScreen) == allow;
+            var pressed = owner is null
+                ? TaskDialog.ShowDialog(page, TaskDialogStartupLocation.CenterScreen)
+                : TaskDialog.ShowDialog(owner, page, TaskDialogStartupLocation.CenterScreen);
+            var on = pressed == allow;
             return (on, share?.Checked ?? false);
         }
         catch (Exception e) when (e is InvalidOperationException or Win32Exception)
@@ -151,12 +154,24 @@ internal sealed partial class TrayContext
     {
         networkRow.Checked = networkSettings.Load().Enabled;
         networkRow.Enabled = !allowingNetwork;
-        pairPhoneRow.Available = network.Port is not null && qrSetting.Enabled;
+        pairPhoneRow.Enabled = network.Port is not null && qrSetting.Enabled;
+        pairPhoneRow.Hint = pairPhoneRow.Enabled ? null : Mnemonic.Plain(qrSetting.Enabled ? Strings.Menu_Network : Strings.Menu_QrPairing);
         qrPairRow.Checked = qrSetting.Enabled;
         networkProblem.Text = Mnemonic.Escape(networkTrouble ?? string.Empty);
         networkProblem.Available = networkRow.Checked && networkTrouble is not null;
         firewallRow.Available = networkRow.Checked && firewallRefused && !allowingNetwork;
         RestyleIfOpen();
+    }
+
+    /// <summary>The second-player switch. It holds from this moment whether or not it could be saved; off ends the guest.</summary>
+    private void SaveGuest(bool on)
+    {
+        // The setting first: an admission that ran before it is found by EndGuest, one after it reads it.
+        SaveSwitch(guestSetting, on);
+        if (!on)
+        {
+            host.EndGuest();
+        }
     }
 
     /// <summary>
@@ -221,6 +236,35 @@ internal sealed partial class TrayContext
         });
     }
 
+    /// <summary>
+    /// The Remote access row: one field for the relay's address. Empty turns it off, which ends every wait and every
+    /// connection through the relay at once. The connected phone is told either way, over its own link.
+    /// </summary>
+    private void ChangeRemote()
+    {
+        if (Ask.Address(relaySetting.Load()?.Text ?? "") is not { } typed)
+        {
+            return;
+        }
+
+        var next = RelayAddress.Parse(typed);
+        if (!relaySetting.Save(next))
+        {
+            Balloon(Strings.Error_SettingNotSaved, ToolTipIcon.Warning);
+            return;
+        }
+
+        // Told while the link it may be on still stands, then hung up from here, then switched. Off this thread: telling
+        // waits behind whatever is being written to a phone that has vanished.
+        _ = relay.Change(
+            () =>
+            {
+                host.AnnounceRelay(next?.Text ?? "");
+                host.HangUpRemote();
+            },
+            next);
+    }
+
     /// <summary>Listens or stops as network.txt says, and notes why not if it cannot. On the UI thread only.</summary>
     private void ApplyNetwork()
     {
@@ -250,7 +294,13 @@ internal sealed partial class TrayContext
     {
         if (e.Mode == PowerModes.Resume)
         {
-            ui.Post(_ => ApplyNetwork(), null);
+            ui.Post(
+                _ =>
+                {
+                    ApplyNetwork();
+                    relay.Restart();
+                },
+                null);
         }
     }
 }

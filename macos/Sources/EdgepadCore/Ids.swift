@@ -241,6 +241,16 @@ public enum TextKind: UInt8, CaseIterable {
     case xferFolder = 50
     /// Both ways: a person stopped the transfer it names; empty from the Mac, it understands that.
     case xferStop = 61
+    /// Laptop to phone, network links only: the relay as "https://host[:port]"; empty means remote is off.
+    case relayAddress = 62
+    /// Laptop to phone: "guest", the first frame after HELLO_ACK to a guest.
+    case role = 63
+    /// Laptop to phone, before every TEXT 9 and also when empty: the features that do not fit it, in its form.
+    case featuresMore = 64
+    /// Computer to phone: start or stop one of the phone's streams. Network links only.
+    case streamAsk = 65
+    /// Phone to computer: where an asked stream stands, on every change.
+    case streamState = 66
     /// Computer to phone: 12 lowercase hex digits. Never logged. Network links only.
     case macAddress = 51
     /// Computer to phone: "id", a tab, then the reply text, at most 200 code points.
@@ -303,6 +313,12 @@ public enum Feature: String, CaseIterable {
     case autoLock = "autolock"
     case wake = "wake"
     case phoneNotify = "phonenotify"
+    /// Network links only: this computer can show its screen, the phone's screen, or the phone's camera.
+    case screen = "screen"
+    case phoneScreen = "pscreen"
+    case camera = "cam"
+    /// Network links only: the phone can watch the computer's camera, stream 4. A Mac does not offer it.
+    case laptopCamera = "lapcam"
 }
 
 /// The first field of a `TextKind.netInfo`: a token the phone matches on, never prose. The raw value is literally the
@@ -497,6 +513,7 @@ public enum UnavailableReason: String, CaseIterable {
     case off = "off"
     case noTool = "no-tool"
     case noPermission = "no-permission"
+    case asking = "asking"
 }
 
 /// The whole vocabulary of `TextKind.powerState`'s first field. The raw value is literally the bytes that cross the wire.

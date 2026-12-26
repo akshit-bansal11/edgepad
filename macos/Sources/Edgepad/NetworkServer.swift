@@ -420,12 +420,14 @@ final class NetworkServer {
             case .needMore:
                 break
             case .invalid:
-                Log.write("Refused \(address): its first frame is not a HELLO or a BULK_HELLO")
+                Log.write("Refused \(address): its first frame is not a HELLO, a BULK_HELLO or a MEDIA_HELLO")
                 link.close()
             case .other:
                 self.startSession(link, secure, address: address, shownAs: shownAs, first: first)
             case .bulk(let version, let rest):
                 self.attachTransferSocket(link, secure, address: address, version: version, rest: rest)
+            case .media(let version, let stream, let rest):
+                self.attachScreenSocket(link, secure, address: address, version: version, stream: stream, rest: rest)
             }
         }
         if !leftover.isEmpty {
@@ -488,6 +490,39 @@ final class NetworkServer {
     }
 }
 
+extension NetworkServer {
+    /// A MEDIA_HELLO's connection, handed to the phone in use as a transfer socket is. Its queue takes a whole window
+    /// of pictures, and on closing it is given 1 s to empty, so nothing lingers after a view.
+    fileprivate func attachScreenSocket(
+        _ link: NetworkTransport, _ secure: SecureTransport, address: String, version: UInt8, stream: UInt8,
+        rest: [UInt8]
+    ) {
+        link.queueLimit = (SendWindow.size + 1) * MediaWire.maxLength
+        link.drainSeconds = 1
+        guard let view = host.attachScreen(address: address, version: version, stream: stream, transport: secure)
+        else {
+            Log.write("Refused \(address): no connected phone or no such stream for its media socket")
+            link.close()
+            return
+        }
+        link.onBytes = { [weak view, weak secure] bytes in
+            guard let view, let secure else { return }
+            guard let plain = secure.open(bytes) else {
+                Log.write("Media socket of \(address) closed: a record failed its check, or was too long")
+                view.end()
+                return
+            }
+            if !plain.isEmpty {
+                view.receive(plain)
+            }
+        }
+        link.onClosed = { [weak view] in view?.end() }
+        if !rest.isEmpty {
+            view.receive(rest)
+        }
+    }
+}
+
 /// One TCP connection from a phone, first carrying EDGL1's cleartext messages and then its records. Writes queue in
 /// Network.framework; past 64 KiB queued the phone has stopped reading and the link is treated as dead, as over
 /// RFCOMM. Closing lets what is queued go out first, so a refused phone still reads the status byte that says why.
@@ -496,7 +531,7 @@ final class NetworkTransport: Transport {
     private static let maxQueuedBytes = 64 * 1024
     /// Long enough for what is queued to leave over a healthy link, short enough that a stalled phone does not keep
     /// the connection open.
-    private static let drainSeconds: TimeInterval = 2
+    private static let defaultDrainSeconds: TimeInterval = 2
     private static let readSize = 64 * 1024
 
     var onBytes: (([UInt8]) -> Void)?
@@ -505,6 +540,9 @@ final class NetworkTransport: Transport {
     /// Set once nothing more may be sent.
     private(set) var isClosed = false
 
+    /// Raised, and the drain shortened, for a media socket, whose pictures are larger than any frame.
+    var queueLimit = NetworkTransport.maxQueuedBytes
+    var drainSeconds = NetworkTransport.defaultDrainSeconds
     private let connection: NWConnection
     private var queuedBytes = 0
     /// Set once the connection itself is cancelled.
@@ -566,7 +604,7 @@ final class NetworkTransport: Transport {
 
     /// False means the link is dead, or so far behind that it may as well be.
     func send(_ bytes: [UInt8]) -> Bool {
-        guard !isClosed, queuedBytes + bytes.count <= Self.maxQueuedBytes else { return false }
+        guard !isClosed, queuedBytes + bytes.count <= queueLimit else { return false }
         queuedBytes += bytes.count
         connection.send(
             content: Data(bytes),
@@ -590,7 +628,7 @@ final class NetworkTransport: Transport {
             completion: .contentProcessed { [weak self] _ in self?.hangUp() })
         // Strong on purpose: the session and the server drop their references the moment the session ends, so this is
         // what keeps the transport alive until the connection is really closed.
-        DispatchQueue.main.asyncAfter(deadline: .now() + Self.drainSeconds) { self.hangUp() }
+        DispatchQueue.main.asyncAfter(deadline: .now() + drainSeconds) { self.hangUp() }
     }
 
     private func hangUp() {

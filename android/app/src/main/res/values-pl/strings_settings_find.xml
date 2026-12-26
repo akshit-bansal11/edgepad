@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="settings_screens">Ekrany</string>
-  <string name="settings_screens_offline">Wyszarzone strony otworzą się po połączeniu z laptopem.</string>
   <string name="remove_animations">Usuń animacje</string>
   <string name="controls_section_icons">Ikony</string>
   <string name="controls_section_pages">Strony</string>

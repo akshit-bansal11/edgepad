@@ -4,6 +4,7 @@ import android.app.AlertDialog
 import android.content.Context
 import android.content.res.Configuration
 import android.graphics.Color
+import android.graphics.Rect
 import android.graphics.Typeface
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
@@ -20,6 +21,7 @@ import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.Button
 import android.widget.CheckBox
 import android.widget.CompoundButton
+import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -44,8 +46,8 @@ private const val BACK_ICON_DP = 26f
 private const val LEAD_DP = 24f
 
 // A settings row's icon: a rounded square, and the white glyph inside it.
-private const val TILE_DP = 36f
-private const val TILE_GLYPH_DP = 20f
+private const val ROW_ICON_DP = 24f
+private const val TWO_TONE_ALPHA = 71
 
 // A laptop's row: the Devices list's, and the larger one that heads the Settings hub.
 private const val EMPTY_TILE_DP = 56f
@@ -68,7 +70,9 @@ class Ui(
 
     /** Names the screen being built, so [page] keeps a scroll position per screen; null remembers nothing. */
     var pageKey: String? = null
-    private val scrolled = HashMap<String, Int>()
+
+    /** Each page's scroll by [pageKey]; carried across a rebuilt activity, or a theme change jumps to the top. */
+    internal val scrolled = HashMap<String, Int>()
 
     enum class Style {
         /** The one main action on a page: an accent fill. */
@@ -158,9 +162,27 @@ class Ui(
             } else {
                 pinned.setPadding(side, 0, side, dp(Space.S) + bottom)
             }
+            // Room alone does not move the field being typed in out from under the keyboard.
+            if (bottom > bars.bottom) {
+                val covered = if (pinned == null) bottom else 0
+                scroll.post { showTyped(scroll, covered) }
+            }
             insets
         }
         return root
+    }
+
+    /** Scrolls the field being typed in above the [covered] bottom of [scroll], when it is under it. */
+    private fun showTyped(
+        scroll: ScrollView,
+        covered: Int,
+    ) {
+        val field = scroll.findFocus() as? EditText ?: return
+        val at = Rect()
+        field.getDrawingRect(at)
+        scroll.offsetDescendantRectToMyCoords(field, at)
+        val under = at.bottom - (scroll.scrollY + scroll.height - covered)
+        if (under > 0) scroll.scrollBy(0, under)
     }
 
     /** Drops the remembered scroll of the page named [key], so it opens at the top next time. */
@@ -373,6 +395,7 @@ class Ui(
             minHeight = dp(Space.BUTTON)
             setPadding(dp(Space.L), 0, dp(Space.L), 0)
             background = rounded(fill, Space.CARD_RADIUS)
+            pressScales(this)
             tappable(this, Space.CARD_RADIUS, onClick)
         }
     }
@@ -404,6 +427,7 @@ class Ui(
             gravity = Gravity.CENTER
             minHeight = dp(Space.TOUCH)
             fillChip(this, danger, accent)
+            pressScales(this)
             tappable(this, CHIP_DP / 2, onClick)
         }
 
@@ -461,6 +485,7 @@ class Ui(
                 onChange(this, on)
             }
             quietPlatformClick(this)
+            pressScales(this)
         }
 
     /**
@@ -706,17 +731,19 @@ class Ui(
         }
 
     /**
-     * A settings row's icon: a white glyph on a rounded square of the row's colour, [TILE_DP] across, with its bounds
-     * set so it can also be a switch's start drawable.
+     * A settings row's icon, [ROW_ICON_DP] across with its bounds set so it can also be a switch's start drawable: two
+     * tones of the row's colour, the light fill under the lines, with nothing behind them.
      */
     fun tileIcon(tile: Tile): Drawable {
-        val side = dp(TILE_DP)
-        val glyph = checkNotNull(context.getDrawable(tile.icon)).mutate().apply { setTint(Color.WHITE) }
-        return LayerDrawable(arrayOf(rounded(context.getColor(tile.tone.colour), Space.TILE_RADIUS), glyph)).apply {
-            setLayerSize(1, dp(TILE_GLYPH_DP), dp(TILE_GLYPH_DP))
-            setLayerGravity(1, Gravity.CENTER)
-            setBounds(0, 0, side, side)
-        }
+        val tone = context.getColor(tile.tone.colour)
+        val layers = ArrayList<Drawable>()
+        if (tile.fill != 0) layers += context.tinted(tile.fill, tone).apply { alpha = TWO_TONE_ALPHA }
+        layers += context.tinted(tile.icon, tone)
+        val art = LayerDrawable(layers.toTypedArray())
+        val icon = if (tile.rings) MovingIcon(null, art, Move.RING, tone, palette.accent) else art
+        val side = dp(ROW_ICON_DP)
+        icon.setBounds(0, 0, side, side)
+        return icon
     }
 
     /** Puts the row's own icon at the start of this row. */
@@ -726,7 +753,7 @@ class Ui(
                 background = tileIcon(tile)
                 importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             },
-            LinearLayout.LayoutParams(dp(TILE_DP), dp(TILE_DP)).apply { marginEnd = dp(Space.M) },
+            LinearLayout.LayoutParams(dp(ROW_ICON_DP), dp(ROW_ICON_DP)).apply { marginEnd = dp(Space.M) },
         )
     }
 
@@ -789,6 +816,7 @@ class Ui(
                 Glyph(context, Glyph.Shape.CHEVRON_RIGHT, palette.dim),
                 LinearLayout.LayoutParams(dp(Space.XL), dp(Space.XL)),
             )
+            pressScales(this)
             tappable(this, onOpen)
         }
 

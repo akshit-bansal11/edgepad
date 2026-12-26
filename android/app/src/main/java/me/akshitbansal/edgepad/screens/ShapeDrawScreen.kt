@@ -83,7 +83,7 @@ object ShapeDrawScreen {
                     },
                 )
                 // Above the line that reports a stroke that came out wrong, which sits at the bottom.
-                TipCard.show(root, settings, "shapes", StencilIcon.Kind.ANNOTATE, R.string.tip_shapes, TIP_BOTTOM_DP)
+                TipCard.show(root, settings, "shapes", R.drawable.ic_annotate, R.string.tip_shapes, TIP_BOTTOM_DP)
                 return
             }
             val redraw = {

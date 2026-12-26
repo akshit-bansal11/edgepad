@@ -58,7 +58,7 @@ It is for the times the laptop is across the room rather than under your hands: 
 - **Shared clipboard.** Text and images copied on the laptop arrive on the phone; the phone's copy is sent when you return to Edgepad.
 - **Clipboard history.** Controls > Clipboard lists the last copies from the laptop and the phone; tap one to send it again. On Windows, Win+Alt+V opens the same history as a panel.
 - **Share > Edgepad.** Send one text or image from any Android app, after a confirm screen that names the laptop.
-- **Send files.** Move one or many files, or a whole folder, either way: Controls > Send a file on the phone, the tray or menu-bar row on the laptop. No size limit over Wi-Fi and USB, 2 GB over Bluetooth. Checked by SHA-256, and an interrupted transfer resumes.
+- **Send files.** Move one or many files, or a whole folder, either way: Controls > Send on the phone, the tray or menu-bar row on the laptop. No size limit over Wi-Fi and USB, 2 GB over Bluetooth. Checked by SHA-256, and an interrupted transfer resumes.
 - **Update in place.** The phone and the laptop apps update themselves from a signed release. See [docs/UPDATES.md](docs/UPDATES.md).
 
 **Presenting and moving**
@@ -130,7 +130,7 @@ Get both apps from the [latest release](https://github.com/akshit-bansal11/edgep
 | Where | Needs | Download | Note |
 | --- | --- | --- | --- |
 | Phone | Android 10 or later | `Edgepad-<version>.apk` | Allow installing from this source. Later releases install over it, and the app can fetch them itself. |
-| Windows laptop | Windows 10 version 2004 or later, 64-bit | `Edgepad-<version>.exe` | One self-contained file. Not code-signed, so SmartScreen asks: **More info**, then **Run anyway**. |
+| Windows laptop | Windows 10 version 2004 or later, 64-bit | `Edgepad-<version>-setup.exe` | Installer, no administrator rights needed. `Edgepad-<version>.exe` is the same app as one portable file. Not code-signed, so SmartScreen asks: **More info**, then **Run anyway**. |
 | Mac laptop | macOS 13 or later | `Edgepad-<version>-mac.zip` | Apple Silicon and Intel. Ad hoc signed, not notarised: **Open Anyway** in System Settings. In testing. |
 | Linux laptop | 64-bit, BlueZ, systemd-logind | `Edgepad-<version>-linux-x64.tar.gz`, or `-linux-arm64.tar.gz` on an ARM laptop | Run `install.sh` as root, then log out and back in once. In testing; the arm64 build has not been run on a device. |
 
@@ -328,7 +328,7 @@ A star, a bug report or telling someone about it helps as much. Questions, ideas
 <details>
 <summary><b>Third-party licences and trademarks</b></summary>
 
-- The phone app's icons are Edgepad's own, drawn for it (24 px grid, 1.5 stroke, round caps). The desktop apps' icons are [Lucide](https://lucide.dev), ISC licence; the few that came from Feather are MIT. The desktop apps draw Lucide's own paths, and the licence text ships inside the exe beside the icons. The APK also carries it as `assets/licenses/Lucide-LICENSE.txt`, because the app logo's music note is still Lucide's.
+- The phone app's icons are drawn on a 24 px grid (1.75 stroke, round caps): many are drawn after [Lucide](https://lucide.dev) (ISC, parts from Feather under MIT), the rest are Edgepad's own. The desktop apps' icons are partly [Lucide](https://lucide.dev)'s own paths (ISC, parts from Feather under MIT) and partly drawn by Edgepad; the licence text ships inside the exe beside the icons. The APK also carries it as `assets/licenses/Lucide-LICENSE.txt`.
 - The typeface is [Lato](https://www.latofonts.com), by Łukasz Dziedzic, SIL Open Font License 1.1. Both apps bundle it, and its licence ships inside the APK as `assets/licenses/Lato-OFL.txt` and inside the exe beside the fonts. The website also sets code in [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono), under the same licence.
 - The media players' logos (Spotify, Netflix, YouTube and the rest, in `android/app/src/main/res/raw`) are trademarks of their owners. The phone shows one only to say which app is playing on the laptop; that implies no endorsement by, or affiliation with, any of them. The SVG files were supplied by the maintainer and are drawn as supplied.
 - The Windows app uses [NAudio](https://github.com/naudio/NAudio) (MIT), `System.Management` and [Nefarius.ViGEm.Client](https://github.com/nefarius/ViGEm.NET) (MIT); the Linux app uses [Avalonia](https://avaloniaui.net), Avalonia.Desktop and Avalonia.Themes.Fluent (12.2.1, MIT) and Tmds.DBus.Protocol (0.95.2, MIT), each licence read from the package's nuspec; Avalonia also brings SkiaSharp (3.119.4) and HarfBuzzSharp (8.3.1.3) with their `NativeAssets.Linux` packages (MIT), whose native libraries are bundled into the Linux app and compile in Skia, HarfBuzz, FreeType, libpng, zlib and other code under its own licences, listed in those packages' `THIRD-PARTY-NOTICES.txt`; the phone app uses [AndroidSVG](https://github.com/BigBadaboom/androidsvg) (Apache 2.0). The notices of every package each desktop app bundles, and of the .NET runtime, are written by `scripts/notices.sh` at build time: embedded in the exe as `THIRD-PARTY-NOTICES.txt`, and in the Linux archive under `licenses/`. [ViGEmBus](https://github.com/nefarius/ViGEmBus) (BSD 3-Clause) is a separate install and is not distributed with Edgepad.

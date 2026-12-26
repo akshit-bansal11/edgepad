@@ -64,6 +64,39 @@ final class InputInjector: InputSink {
         event.post(tap: .cghidEventTap)
     }
 
+    func moveTo(x: Double, y: Double) {
+        let type: CGEventType
+        let button: CGMouseButton
+        if heldButtons.contains(0) {
+            (type, button) = (.leftMouseDragged, .left)
+        } else if heldButtons.contains(1) {
+            (type, button) = (.rightMouseDragged, .right)
+        } else if heldButtons.contains(2) {
+            (type, button) = (.otherMouseDragged, .center)
+        } else {
+            (type, button) = (.mouseMoved, .left)
+        }
+        let target = CGPoint(x: x, y: y)
+        // Kept as move() keeps it, so a click right after lands here and not where the live cursor still lags.
+        tracked = target
+        displayBounds = Self.activeDisplayBounds()
+        lastMove = ProcessInfo.processInfo.systemUptime
+        guard
+            let event = CGEvent(
+                mouseEventSource: source, mouseType: type, mouseCursorPosition: target, mouseButton: button)
+        else { return }
+        event.flags = currentFlags()
+        event.post(tap: .cghidEventTap)
+    }
+
+    func releaseButtons() {
+        let buttons = heldButtons
+        heldButtons.removeAll()
+        for id in buttons {
+            button(id, down: false)
+        }
+    }
+
     func button(_ id: UInt8, down: Bool) {
         let types: (down: CGEventType, up: CGEventType, button: CGMouseButton)
         switch id {
@@ -179,11 +212,7 @@ final class InputInjector: InputSink {
         for key in keys {
             post(key, down: false)
         }
-        let buttons = heldButtons
-        heldButtons.removeAll()
-        for id in buttons {
-            button(id, down: false)
-        }
+        releaseButtons()
     }
 
     /// The event's modifier flags and the state field of its data1 carry the same bits, so one value serves both.

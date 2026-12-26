@@ -213,6 +213,8 @@ class FrameFixtureTest {
                 "PAD_STATE" -> Frame.PadState(int(1), int(2), int(3), int(4), int(5), int(6), int(7))
                 "PIN_REQUEST" -> Frame.PinRequest(int(1), int(2))
                 "PEN" -> Frame.Pen(int(1), int(2), int(3))
+                "MEDIA_HELLO" -> Frame.MediaHello(int(1), int(2))
+                "POINT" -> Frame.PointAt(int(1), int(2))
                 "PIN_ANSWER" -> Frame.PinAnswer(Pin(fields.drop(1).joinToString("")))
                 "FILE_BEGIN" -> Frame.FileBegin(int(1), field(2), fields[3])
                 "FILE_CHUNK" -> Frame.FileChunk(int(1), hex(fields[2]))

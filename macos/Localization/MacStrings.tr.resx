@@ -899,4 +899,7 @@
   <data name="Xfer_ReadSending" xml:space="preserve">
     <value>{1} cihazına {0} gönderiliyor</value>
   </data>
+  <data name="Viewing_Now" xml:space="preserve">
+    <value>{0} bu ekranı görüntülüyor</value>
+  </data>
 </root>

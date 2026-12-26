@@ -22,12 +22,12 @@
   <color name="level_yellow">#FFD60A</color>
   <color name="level_orange">#FF9F0A</color>
   <color name="level_red">#FF6961</color>
-  <!-- Settings icon tiles: each carries a white glyph, which needs 3:1 on it (PaletteContrastTest) -->
-  <color name="tile_blue">#2F7FE0</color>
-  <color name="tile_green">#2E9E4F</color>
-  <color name="tile_purple">#8E5BD9</color>
-  <color name="tile_orange">#D9690F</color>
-  <color name="tile_teal">#109488</color>
-  <color name="tile_amber">#B87400</color>
-  <color name="tile_grey">#7C8594</color>
+  <!-- Settings icons, two-tone on the card: each needs 3:1 on it (PaletteContrastTest) -->
+  <color name="tile_blue">#6CB2FF</color>
+  <color name="tile_green">#55CF7E</color>
+  <color name="tile_purple">#BC9BF5</color>
+  <color name="tile_orange">#FFA062</color>
+  <color name="tile_teal">#45CDBE</color>
+  <color name="tile_amber">#EDB44A</color>
+  <color name="tile_grey">#AAB2C0</color>
 </resources>

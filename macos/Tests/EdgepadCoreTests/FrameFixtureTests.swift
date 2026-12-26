@@ -301,6 +301,12 @@ final class FrameFixtureTests: XCTestCase {
                 throw FixtureError.malformed(line)
             }
             return (.blobEnd(sha256: try hex(fields[1], line)), bytes)
+        case "MEDIA_HELLO":
+            let version = UInt8(truncatingIfNeeded: try field(1))
+            return (.mediaHello(version: version, kind: UInt8(truncatingIfNeeded: try field(2))), bytes)
+        case "POINT":
+            let x = UInt16(truncatingIfNeeded: try field(1))
+            return (.pointAt(x: x, y: UInt16(truncatingIfNeeded: try field(2))), bytes)
         case "BULK_HELLO":
             return (.bulkHello(version: UInt8(truncatingIfNeeded: try field(1))), bytes)
         case "XFER_BEGIN":

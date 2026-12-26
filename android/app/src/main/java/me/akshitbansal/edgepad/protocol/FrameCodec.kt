@@ -48,6 +48,8 @@ object FrameCodec {
     private const val XFER_CHUNK = 0x58
     private const val XFER_END = 0x59
     private const val XFER_STATUS = 0x5A
+    private const val MEDIA_HELLO = 0x06
+    private const val POINT = 0x14
 
     /** XFER_BEGIN's size and XFER_CHUNK's offset: a u64, ahead of the name or the data in the length-prefixed part. */
     private const val XFER_NUMBER_BYTES = 8
@@ -91,6 +93,8 @@ object FrameCodec {
             XFER_STATUS -> 2 + XFER_NUMBER_BYTES
             PIN_REQUEST -> 3
             PEN -> 5
+            MEDIA_HELLO -> 6
+            POINT -> 4
             PIN_ANSWER -> Pin.LENGTH
             BUTTON, ZOOM, SET_VALUE -> 2
             STATE, KEY -> 3
@@ -249,6 +253,18 @@ object FrameCodec {
                 b.type(BULK_HELLO).put(magicBytes).u8(frame.version)
             }
 
+            is Frame.MediaHello -> {
+                b
+                    .type(MEDIA_HELLO)
+                    .put(magicBytes)
+                    .u8(frame.version)
+                    .u8(frame.kind)
+            }
+
+            is Frame.PointAt -> {
+                b.type(POINT).u16(frame.x).u16(frame.y)
+            }
+
             // TEXT's header again: the id, then one length byte counting the u64 and the name together.
             is Frame.XferBegin -> {
                 val name = truncate(frame.name, MAX_XFER_NAME_BYTES).toByteArray(Charsets.UTF_8)
@@ -380,6 +396,8 @@ object FrameCodec {
             PAD_STATE -> decodePadState(b)
             PIN_REQUEST -> Frame.PinRequest(b.u8(), b.u16())
             PEN -> Frame.Pen(b.u16(), b.u16(), b.u8())
+            MEDIA_HELLO -> Frame.MediaHello(decodeMagicAndVersion(b), b.u8())
+            POINT -> Frame.PointAt(b.u16(), b.u16())
             PIN_ANSWER -> decodePinAnswer(b)
             FILE_END -> Frame.FileEnd(payload.copyOf())
             BLOB_END -> Frame.BlobEnd(payload.copyOf())

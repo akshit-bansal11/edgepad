@@ -54,7 +54,8 @@ class ClipboardLinks(
         laptops: List<Laptop>,
         selected: Laptop?,
     ) {
-        val live = laptops.filter { it.connected && Feature.CLIPBOARD in it.state.features }
+        // A guest is a gamepad and nothing else: the laptop drops what it sends.
+        val live = laptops.filter { it.connected && !it.state.guest && Feature.CLIPBOARD in it.state.features }
         val iterator = shares.iterator()
         while (iterator.hasNext()) {
             val share = iterator.next()
@@ -79,7 +80,7 @@ class ClipboardLinks(
 
     /** The sync that is sharing with [laptop] right now, or null when it is not the one being shared with. */
     fun activeSync(laptop: Laptop): ClipboardSync? =
-        shares.firstOrNull { it.link === laptop.link && it.on == true }?.sync
+        shares.firstOrNull { !laptop.state.guest && it.link === laptop.link && it.on == true }?.sync
 
     private fun shareOf(laptop: Laptop): Share? {
         val link = laptop.link ?: return null

@@ -358,6 +358,19 @@ TEXT 60 DIRECT_OFFER
 # Both ways, "id" from 1 to 255: a person stopped that transfer, sent just before its XFER_STATUS CANCELLED on the same stream.
 # Laptop to phone, empty: it understands the first form. Only between two that named xferstop. See docs/PROTOCOL.md.
 TEXT 61 XFER_STOP
+# Laptop to phone, on a network link only: the relay as "https://host[:port]/key", ASCII, at most 200 bytes; empty means
+# remote access is off. The key makes the address a secret: never logged. See docs/PROTOCOL.md.
+TEXT 62 RELAY_ADDRESS
+# Laptop to phone: "guest", the first frame after HELLO_ACK to a phone admitted as a guest.
+TEXT 63 ROLE
+# Laptop to phone, sent before every TEXT 9 and also when empty: the FEATURE tokens that do not fit TEXT 9, in its form.
+# The phone's features are both together.
+TEXT 64 FEATURES_MORE
+# Laptop to phone, network links only: start or stop one of the phone's streams: screen/start, screen/stop,
+# camera/start/front, camera/start/back or camera/stop. protocol/stream-vectors.txt pins both.
+TEXT 65 STREAM_ASK
+# Phone to laptop, on every change of a stream it was asked for: "<screen|camera>/<off|asking|starting|live|denied|locked|error>".
+TEXT 66 STREAM_STATE
 
 # The bitmask a PAD_STATE frame's "buttons" field carries. These are XInput's own wButtons values, unchanged
 # and in decimal, because the laptop copies the field straight into an XINPUT_GAMEPAD rather than remapping
@@ -455,6 +468,12 @@ FEATURE wake WAKE
 # Laptop and phone: phone notifications flow (BLOB_KIND 9, TEXT 52). The laptop names it only while its own "Show phone notifications"
 # switch is on; the phone names it only while its own switch is on and access is granted. In force only when both name it.
 FEATURE phonenotify PHONE_NOTIFY
+# Named only on network links, and only by a laptop that can do it: show its screen, the phone's screen, or the phone's camera.
+FEATURE screen SCREEN
+FEATURE pscreen PHONE_SCREEN
+FEATURE cam CAMERA
+# Network links only, and only while its owner allows it: the laptop's own camera on the phone, MEDIA_HELLO stream 4.
+FEATURE lapcam LAPTOP_CAMERA
 
 # The whole vocabulary of TEXT kind 13's second field, as "<token on the wire> <the name both apps call it>". The phone
 # uses it only to word hints that differ by OS; an unknown token reads as no OS known.
@@ -514,6 +533,7 @@ UNAVAILABLE_REASON unsupported UNSUPPORTED
 UNAVAILABLE_REASON off OFF
 UNAVAILABLE_REASON no-tool NO_TOOL
 UNAVAILABLE_REASON no-permission NO_PERMISSION
+UNAVAILABLE_REASON asking ASKING
 
 # The dashboard token classes, "<token on the wire> <the name both apps call it>". AGENT names whose entry it is, SESSION_STATE
 # a session's state. An unknown token is dropped by the reader.
@@ -593,5 +613,5 @@ PALETTE 5 GREEN 34C759
 PALETTE 6 BLUE 0068D6
 PALETTE 7 PURPLE AF52DE
 
-HANDSHAKE 6 VERSION
+HANDSHAKE 7 VERSION
 HANDSHAKE 758bb618-7b72-4cd3-9aa2-c9b88e54d555 SERVICE_ID

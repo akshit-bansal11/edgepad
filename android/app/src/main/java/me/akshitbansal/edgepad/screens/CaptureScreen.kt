@@ -91,7 +91,7 @@ class CaptureScreen(
                     ui.string(R.string.controls_capture),
                     onBack,
                     destination(),
-                    ui.icon(Glyph.Shape.GEAR, ui.string(R.string.settings_capture), onSettings),
+                    ui.icon(Glyph.Shape.GEAR, ui.string(R.string.settings_title), onSettings),
                     backLabel = ui.string(R.string.back_to_surface),
                 ),
             )
@@ -135,7 +135,7 @@ class CaptureScreen(
                 // Clear of the action row under the pad (portrait) or the column beside it (landscape).
                 val bottom = if (landscape) Space.L else ACTIONS_DP
                 val end = if (landscape) SIDE_DP + Space.L else Space.L
-                val kind = StencilIcon.Kind.CAPTURE
+                val kind = R.drawable.ic_set_camera
                 TipCard.show(this, settings, TIP_KEY, kind, R.string.tip_capture, bottom, endDp = end)
             }
         }

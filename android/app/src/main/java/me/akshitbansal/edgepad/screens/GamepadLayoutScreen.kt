@@ -95,6 +95,7 @@ object GamepadLayoutScreen {
     fun build(
         ui: Ui,
         store: GamepadStore,
+        guest: Boolean,
         onBack: () -> Unit,
     ): View {
         val canvas = Editor(ui.context, store)
@@ -124,7 +125,7 @@ object GamepadLayoutScreen {
                     ),
                 )
                 addView(
-                    layouts(ui, store.all.map { it.name }, store.current.name) { name ->
+                    layouts(ui, GamepadLayout.offered(store.all, guest), store.current.name) { name ->
                         store.choose(name)
                         canvas.reload()
                         close()
@@ -683,6 +684,7 @@ object GamepadLayoutScreen {
                     .openOver(this)
             // AND-A-24: OK waits for a usable name, and the empty field says what is wanted.
             val ok = dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+            field.submitsWith(ok)
             ok.isEnabled = GamepadLayout.clean(field.text.toString(), max) != null
             field.onEdited { text ->
                 ok.isEnabled = GamepadLayout.clean(text.toString(), max) != null

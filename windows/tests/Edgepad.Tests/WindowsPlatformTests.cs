@@ -52,6 +52,16 @@ public sealed class WindowsPlatformTests : IDisposable
     }
 
     [Theory]
+    [InlineData((int)ActionId.CaptureRegion)]
+    [InlineData((int)ActionId.CaptureScreen)]
+    [InlineData((int)ActionId.CaptureRecord)]
+    public void ALockedScreenIsNeverCaptured(int id)
+    {
+        var platform = new WindowsPlatform(input, pad, speakers, microphone, brightness, media, display, overlay, annotator) { Locked = () => true };
+        Assert.False(platform.Run((ActionId)id));
+    }
+
+    [Theory]
     [InlineData(64)]
     [InlineData(70)]
     [InlineData(78)]

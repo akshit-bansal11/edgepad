@@ -170,6 +170,8 @@ public sealed class FrameFixtureTests
             "ACTION" => new RunAction((byte)Field(1)),
             "SET" => new SetValue((byte)Field(1), (byte)Field(2)),
             "PING" => new Ping(Field(1)),
+            "MEDIA_HELLO" => new MediaHello((byte)Field(1), (byte)Field(2)),
+            "POINT" => new PointAt((ushort)Field(1), (ushort)Field(2)),
             "PONG" => new Pong(Field(1)),
             "STATE" => new StateReport((byte)Field(1), (byte)Field(2), (byte)Field(3)),
             "TEXT" => new Text((byte)Field(1), fields.Length > 2 ? fields[2] : ""),

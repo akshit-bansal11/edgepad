@@ -714,6 +714,9 @@
   <data name="Menu_Wake" xml:space="preserve">
     <value>スマートフォンからこのノートPCをスリープ解除</value>
   </data>
+  <data name="Menu_SecondPlayer" xml:space="preserve">
+    <value>2台目のスマートフォンはプレーヤー2として参加</value>
+  </data>
   <data name="Wake_Off" xml:space="preserve">
     <value>{0} の Wake-on-LAN はオフです。オンにするには、ターミナルで次を実行してください: {1}</value>
   </data>
@@ -764,5 +767,11 @@
   </data>
   <data name="Xfer_ReadSending" xml:space="preserve">
     <value>{1} へ {0} を送信中</value>
+  </data>
+  <data name="Viewing_Now" xml:space="preserve">
+    <value>{0} がこの画面を表示しています</value>
+  </data>
+  <data name="Viewing_Stop" xml:space="preserve">
+    <value>停止</value>
   </data>
 </root>

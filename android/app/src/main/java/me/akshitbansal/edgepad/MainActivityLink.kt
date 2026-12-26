@@ -11,7 +11,6 @@ import me.akshitbansal.edgepad.MainActivity.Companion.MILLIS_PER_SECOND
 import me.akshitbansal.edgepad.MainActivity.Companion.RESUMABLE
 import me.akshitbansal.edgepad.MainActivity.Companion.SECONDS_PER_MINUTE
 import me.akshitbansal.edgepad.MainActivity.Companion.laptopScreens
-import me.akshitbansal.edgepad.MainActivity.Companion.settingsOfControls
 import me.akshitbansal.edgepad.MainActivity.Screen
 import me.akshitbansal.edgepad.gamepad.GamepadLayout
 import me.akshitbansal.edgepad.link.BluetoothTransport
@@ -35,8 +34,9 @@ import me.akshitbansal.edgepad.protocol.Frame
 import me.akshitbansal.edgepad.protocol.ProtocolConstants
 import me.akshitbansal.edgepad.protocol.TextKind
 import me.akshitbansal.edgepad.screens.DialPreview
-import me.akshitbansal.edgepad.screens.ReconnectingScreen
 import me.akshitbansal.edgepad.screens.SettingsScreen
+import me.akshitbansal.edgepad.screens.pageIsBehind
+import me.akshitbansal.edgepad.screens.reconnectState
 import me.akshitbansal.edgepad.widget.OverlayWidgetHub
 
 // What each link event does to the screens, as extensions on the activity; the overrides in MainActivity call these.
@@ -97,8 +97,8 @@ internal fun MainActivity.linkConnected(laptop: Laptop) {
             refreshDevices()
         }
 
-        // What is connected, and which pages are dimmed, changed under the page.
-        Screen.SETTINGS_SCREENS, Screen.SETTINGS_ADVANCED -> {
+        // What is connected, and which rows are dimmed, changed under the page.
+        Screen.SETTINGS_CONNECTION, Screen.SETTINGS_DIALS, Screen.SETTINGS_MACROS -> {
             sharingDue = !settings.sharingAsked
             goTo(screen)
         }
@@ -106,6 +106,12 @@ internal fun MainActivity.linkConnected(laptop: Laptop) {
         else -> {}
     }
 }
+
+/** Whether what this link says of the wake address is kept: only Wi-Fi's, and not from a laptop reached from away. */
+internal fun keepsWakeAddress(
+    kind: Transport,
+    relayed: Boolean,
+): Boolean = kind == Transport.WIFI && !relayed
 
 internal fun MainActivity.linkFrame(
     laptop: Laptop,
@@ -129,8 +135,9 @@ internal fun MainActivity.linkFrame(
     }
     // The address to wake a laptop by is kept only from one reached over Wi-Fi that names wake: over USB it is the
     // tether adapter's, which nothing wakes. A TEXT 9 without wake takes it away again.
+    // Through the relay the laptop sends none, so what was saved at home stays.
     val wakeNews = frame is Frame.Text && (frame.kind == TextKind.MAC_ADDRESS.id || frame.kind == TextKind.FEATURES.id)
-    if (wakeNews && laptop.kind == Transport.WIFI) {
+    if (wakeNews && keepsWakeAddress(laptop.kind, relayed = laptop.link?.relayDial != null)) {
         val mac = if (Feature.WAKE in laptop.state.features) laptop.state.mac.orEmpty() else ""
         saved = saved.map { if (it.id == laptop.target.key) it.copy(mac = mac) else it }
     }
@@ -147,6 +154,8 @@ internal fun MainActivity.linkFrame(
     // The widget and the lock screen follow what plays; both skip a redraw that would show the same thing.
     val titled = frame is Frame.Text && (frame.kind == TextKind.NOW_PLAYING.id || frame.kind == TextKind.APP.id)
     if (titled || (frame is Frame.StateReport && frame.control == ControlId.MEDIA_POSITION.id)) nowPlayingChanged()
+    // Admitted as player 2: straight to the gamepad, which goTo keeps it on.
+    if (frame is Frame.Text && frame.kind == TextKind.ROLE.id && state.guest) goTo(Screen.GAMEPAD)
     if (frame is Frame.Text && frame.kind == TextKind.FEATURES.id) syncForegroundWatch()
     if (frame is Frame.Text && frame.kind == TextKind.FEATURES.id) developerReported()
     if (frame is Frame.Text && frame.kind == TextKind.FEATURES.id) syncDashWatch()
@@ -170,6 +179,24 @@ internal fun MainActivity.linkFrame(
     // lands while it is open rebuilds it rather than leaving it saying "none". The Controls popup is redrawn.
     val sized = frame is Frame.Text && (frame.kind == TextKind.FEATURES.id || frame.kind == TextKind.SCREEN_SIZE.id)
     if (screen == Screen.CAPTURE && sized) goTo(screen)
+    // The same for Displays, which a reconnect builds before the laptop has named anything.
+    val named = frame is Frame.Text && frame.kind == TextKind.FEATURES.id
+    val page = displayPage.takeIf { screen == Screen.DISPLAY && named }
+    val behind =
+        page != null &&
+            pageIsBehind(
+                page.watches,
+                page.shares,
+                Feature.SCREEN in state.features,
+                canShare(),
+                page.films,
+                Feature.LAPTOP_CAMERA in state.features,
+            )
+    if (named) displayPage?.cameraOffered(Feature.LAPTOP_CAMERA in state.features)
+    if (behind) {
+        goTo(screen)
+    }
+    if (frame is Frame.Text && frame.kind == TextKind.UNAVAILABLE.id) displayPage?.reasonChanged()
     // The grid can be open before the laptop has named what it can do.
     if (screen == Screen.MACROS && frame is Frame.Text && frame.kind == TextKind.FEATURES.id) {
         watchMacros()
@@ -200,7 +227,7 @@ internal fun MainActivity.linkFrame(
     if (frame is Frame.Text && frame.kind == TextKind.PAD_STATUS.id) {
         gamepad?.setStatus(state.padStatus)
         // A laptop with no controller driver gets the keyboard preset; the screen is rebuilt once, not each time.
-        val wanted = GamepadLayout.forStatus(gamepads.current, state.padStatus).name
+        val wanted = GamepadLayout.forStatus(gamepads.current, state.padStatus, state.guest).name
         if (screen == Screen.GAMEPAD && wanted != playedLayout) goTo(Screen.GAMEPAD)
     }
     // The macro grid is handed what changed rather than built again, which would throw away where
@@ -274,17 +301,17 @@ internal fun MainActivity.linkClosed(
     when {
         closure.cause == LaptopLink.Cause.ENDED -> {
             if (screen in laptopScreens || screen == Screen.RECONNECTING || screen == Screen.SHARING ||
-                screen == Screen.APPS || screen in settingsOfControls || annotateTrip()
+                screen == Screen.APPS || annotateTrip()
             ) {
                 goTo(Screen.PAIRING)
             }
             if (screen == Screen.SETTINGS) {
-                if (settingsReturn == Screen.SURFACE || settingsReturn in settingsOfControls) {
+                if (settingsReturn in laptopScreens) {
                     settingsReturn = Screen.PAIRING
                 }
                 goTo(Screen.SETTINGS)
             }
-            if (screen == Screen.SETTINGS_SCREENS || screen == Screen.SETTINGS_ADVANCED) goTo(screen)
+            if (screen in LAPTOP_AWARE_PAGES) goTo(screen)
             refreshPicker()
             // Cancelled by the user; the row is the way back in, and the screen they left says so.
             when (answering) {
@@ -363,7 +390,7 @@ internal fun MainActivity.linkSelected(laptop: Laptop?) {
     refreshBatteries()
     picker.setRtt(laptop?.rtt?.median() ?: Double.NaN)
     laptop?.let { saved = promoted(saved, setOf(it.id)) }
-    val needsLink = screen in laptopScreens || screen in settingsOfControls || screen == Screen.RECONNECTING
+    val needsLink = screen in laptopScreens || screen == Screen.RECONNECTING
     when {
         screen == Screen.PIN || screen == Screen.PAIR_CODE || (needsLink && !connected) || annotateTrip() -> {
             goTo(Screen.PAIRING)
@@ -426,6 +453,22 @@ private fun MainActivity.unexpected(detail: String): String {
     return getString(R.string.link_unexpected)
 }
 
+/**
+ * A refusal for the version, for as long as it is why a laptop is not connected, or empty. It stays on Devices: the row
+ * says only that it could not connect, and nothing but an update changes that.
+ */
+internal fun MainActivity.versionRefusal(): String {
+    val laptop =
+        (listOfNotNull(selected) + manager.laptops).firstOrNull { it.lastCause == LaptopLink.Cause.MISMATCH }
+            ?: return ""
+    val why = mismatch(laptop.lastDetail, laptop)
+    return if (laptop === selected) {
+        getString(R.string.status_closed, why)
+    } else {
+        getString(R.string.status_closed_named, laptop.name, why)
+    }
+}
+
 /** Names the older half when the two protocol numbers say which it is: the higher number is the newer release. */
 private fun MainActivity.mismatch(
     theirs: String,
@@ -478,12 +521,7 @@ internal fun MainActivity.updateReconnecting() {
     val lost = reconnecting ?: return
     val laptop = selected ?: return
     val most = LaptopConnections.MAX_ATTEMPTS
-    val status =
-        when {
-            !settings.reconnect && laptop.link == null -> ReconnectingScreen.State.OFF
-            laptop.attempts >= most -> ReconnectingScreen.State.STOPPED
-            else -> ReconnectingScreen.State.TRYING
-        }
+    val status = reconnectState(settings.reconnect, laptop.link != null, laptop.attempts, laptop.networkWait)
     val seconds = (SystemClock.elapsedRealtime() - laptop.lostAt) / MILLIS_PER_SECOND
     lost.update((laptop.attempts + 1).coerceAtMost(most), most, status, seconds)
 }

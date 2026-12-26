@@ -33,6 +33,23 @@ internal sealed class FirewallMemory(string path)
         }
     }
 
+    /// <summary>Forgets the exe, so the step is due again. A failure is logged and left.</summary>
+    public void Forget()
+    {
+        try
+        {
+            File.Delete(path);
+        }
+        catch (DirectoryNotFoundException)
+        {
+            // Nothing was ever remembered.
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            Log.Write($"The firewall step could not be forgotten in {path}: {e.Message}");
+        }
+    }
+
     /// <summary>Remembers <paramref name="exe"/>. A failure is logged and costs one more prompt next launch.</summary>
     public void Remember(string exe)
     {

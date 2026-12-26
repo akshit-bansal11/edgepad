@@ -66,6 +66,7 @@ class SessionTestCase: XCTestCase {
 
     func makeSession(
         address: String? = nil,
+        link: String = "Bluetooth",
         ask: @escaping (String) -> Bool = { _ in true },
         inputBlocked: (() -> Bool)? = nil,
         power: PowerSource? = nil,
@@ -76,6 +77,7 @@ class SessionTestCase: XCTestCase {
     ) -> Session {
         Session(
             address: address ?? phone,
+            link: link,
             transport: transport,
             trust: trust,
             pin: pins,

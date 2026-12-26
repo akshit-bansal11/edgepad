@@ -50,77 +50,7 @@ object AppearanceScreen {
             Settings.Pattern.CHECKER to R.string.pattern_checker,
         )
 
-    /** The surface settings row's one-line summary, read as a phrase: the background, then the pattern. */
-    fun summary(
-        ui: Ui,
-        settings: Settings,
-    ): String =
-        ui.string(
-            R.string.appearance_summary,
-            ui.string(backgroundNames.getValue(settings.background)),
-            ui.string(patternNames.getValue(settings.pattern)),
-        )
-
-    fun build(
-        ui: Ui,
-        settings: Settings,
-        onPickImage: () -> Unit,
-        onBack: () -> Unit,
-    ): View {
-        val preview = Preview(ui.context, settings)
-        val bar = ui.bar("", onBack, backLabel = ui.string(R.string.settings_display))
-        val sections: Column.() -> Unit = {
-            add(panel(ui, ui.string(R.string.settings_controls), controlColor(ui, settings)), Space.M)
-            add(panel(ui, ui.string(R.string.background), background(ui, settings, preview, onPickImage)), Space.L)
-            add(panel(ui, ui.string(R.string.pattern), pattern(ui, settings, preview)), Space.L)
-        }
-        if (!ui.landscape) {
-            // Upright: the preview first, so every change below it can be seen without scrolling back up.
-            return ui.page(bar) {
-                largeTitle(ui.string(R.string.appearance_title))
-                add(previewPanel(ui, preview, false), Space.M)
-                sections()
-            }
-        }
-        // Sideways: the settings scroll on the left and the preview holds still, large, on the right.
-        val right =
-            FrameLayout(ui.context).apply {
-                ui.padToBars(this)
-                addView(
-                    previewPanel(ui, preview, true),
-                    FrameLayout.LayoutParams(MATCH, MATCH).apply {
-                        topMargin = ui.dp(Space.BAR + Space.M)
-                        bottomMargin = ui.dp(Space.L)
-                        marginEnd = ui.dp(Space.PAGE)
-                    },
-                )
-            }
-        return LinearLayout(ui.context).apply {
-            setBackgroundColor(ui.palette.background)
-            val left: Column.() -> Unit = {
-                largeTitle(ui.string(R.string.appearance_title))
-                sections()
-            }
-            addView(ui.page(bar, fill = left), LinearLayout.LayoutParams(0, MATCH, 1f))
-            addView(right, LinearLayout.LayoutParams(0, MATCH, 1f))
-        }
-    }
-
-    /** One section in one rounded container: its name over its controls, spaced by the card's own padding. */
-    private fun panel(
-        ui: Ui,
-        title: String,
-        content: View,
-    ): View =
-        LinearLayout(ui.context).apply {
-            orientation = LinearLayout.VERTICAL
-            background = ui.rounded(ui.palette.card, Space.CARD_RADIUS)
-            setPadding(ui.dp(Space.CARD_PAD), 0, ui.dp(Space.CARD_PAD), 0)
-            addView(header(ui, title))
-            addView(content)
-        }
-
-    private fun header(
+    fun header(
         ui: Ui,
         title: String,
     ): TextView =
@@ -129,14 +59,10 @@ object AppearanceScreen {
             setPadding(0, ui.dp(Space.M), 0, ui.dp(Space.XS))
         }
 
-    /**
-     * The preview in a container of its own, its picture rounded a step tighter than the card round it. [tall]
-     * fills the height it is given, which is how the sideways page makes it large; upright it is a strip.
-     */
-    private fun previewPanel(
+    /** The preview in a container of its own, its picture rounded a step tighter than the card round it. */
+    fun previewPanel(
         ui: Ui,
         preview: Preview,
-        tall: Boolean,
     ): View =
         LinearLayout(ui.context).apply {
             orientation = LinearLayout.VERTICAL
@@ -145,17 +71,11 @@ object AppearanceScreen {
             preview.background = ui.rounded(ui.palette.background, Space.TILE_RADIUS)
             preview.clipToOutline = true
             addView(header(ui, ui.string(R.string.appearance_preview)))
-            val at =
-                if (tall) {
-                    LinearLayout.LayoutParams(MATCH, 0, 1f)
-                } else {
-                    LinearLayout.LayoutParams(MATCH, ui.dp(PREVIEW_DP))
-                }
-            addView(preview, at)
+            addView(preview, LinearLayout.LayoutParams(MATCH, ui.dp(PREVIEW_DP)))
         }
 
     /** Auto follows the background; custom shows a picker whose colour every control shares. */
-    private fun controlColor(
+    fun controlColor(
         ui: Ui,
         settings: Settings,
     ): View =
@@ -186,7 +106,7 @@ object AppearanceScreen {
         }
 
     /** The kind of background, then the rows that kind needs. */
-    private fun background(
+    fun background(
         ui: Ui,
         settings: Settings,
         preview: Preview,
@@ -276,7 +196,7 @@ object AppearanceScreen {
     }
 
     /** The pattern over the background, and while there is one, its size, strength and colour. */
-    private fun pattern(
+    fun pattern(
         ui: Ui,
         settings: Settings,
         preview: Preview,

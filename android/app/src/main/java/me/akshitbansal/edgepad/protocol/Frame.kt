@@ -196,6 +196,18 @@ sealed interface Frame {
         override fun toString(): String = "BlobEnd(${sha256.joinToString("") { "%02x".format(it) }})"
     }
 
+    /** The first frame of a media socket: stream 1 the laptop's screen, 2 the phone's screen, 3 the phone's camera. */
+    data class MediaHello(
+        val version: Int,
+        val kind: Int,
+    ) : Frame
+
+    /** POINT: a touch on the viewed screen, [x] and [y] 0..65535 across it. */
+    data class PointAt(
+        val x: Int,
+        val y: Int,
+    ) : Frame
+
     /**
      * The first frame of the second socket the phone opens for transfers, HELLO's shape: the magic and the protocol
      * version. The laptop closes that socket on a version it does not speak.

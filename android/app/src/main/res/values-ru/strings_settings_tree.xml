@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="settings_group_touch">Тачпад и шкалы</string>
+  <string name="settings_group_screens">Экраны и инструменты</string>
+  <string name="settings_group_look">Вид и отклик</string>
+  <string name="settings_group_help">Помощь</string>
+  <string name="settings_sharing">Обмен</string>
+  <string name="settings_gestures">Жесты</string>
+  <string name="settings_capture_annotate">Захват и пометки</string>
+  <string name="settings_search_label">Поиск настроек</string>
+  <string name="settings_search_example">Тема, скорость указателя, вибрация…</string>
+  <string name="settings_search_none">Таких настроек нет. Попробуйте другое слово.</string>
+  <plurals name="settings_search_results">
+    <item quantity="one">%1$d результат</item>
+    <item quantity="few">%1$d результата</item>
+    <item quantity="many">%1$d результатов</item>
+    <item quantity="other">%1$d результата</item>
+  </plurals>
+</resources>

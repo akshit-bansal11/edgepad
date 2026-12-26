@@ -53,7 +53,9 @@ const troubleshooting = {
     "Menü çubuğu menüsünden **Edgepad’in bu Mac’i denetlemesine izin ver…** seçeneğini seçin ve açılan bölmede Edgepad’i etkinleştirin. Her güncellemeden sonra macOS, Edgepad’i yeni bir uygulama olarak gördüğü için izni yeniden verin, ardından Edgepad’den çıkıp yeniden açın.",
   "docs.troubleshooting.removeHeading": "Edgepad’i kaldırma",
   "docs.troubleshooting.removeWindows":
-    "**Windows:** **Windows ile başlat** seçeneğini kapatın, **Edgepad’den çık** seçeneğini seçin, ardından .exe dosyasını silin. Ayarlar siz klasörü silene kadar `%APPDATA%\\Edgepad` içinde kalır.",
+    "**Windows:** **Windows ile başlat** seçeneğini kapatın, **Edgepad’den çık** seçeneğini seçin, ardından .exe dosyasını silin. Ayarlar siz klasörü silene kadar `%LOCALAPPDATA%\\Edgepad` içinde kalır.",
+  "docs.troubleshooting.removeWindowsSetup":
+    "**Windows, kurulu sürüm:** Edgepad'i **Ayarlar > Uygulamalar > Yüklü uygulamalar** bölümünden kaldırın. Ayarlarınız korunur.",
   "docs.troubleshooting.removeMac":
     "**Mac:** **Oturum açıldığında başlat** seçeneğini kapatın, Edgepad’i menü çubuğundan kapatın ve `Edgepad.app` dosyasını silin.",
   "docs.troubleshooting.removeLinux":

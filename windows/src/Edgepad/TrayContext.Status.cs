@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Diagnostics;
 using Edgepad.Dashboard;
 using Edgepad.Net;
+using Edgepad.Notify;
 using Edgepad.Startup;
 using Edgepad.Transfer;
 using Edgepad.Ui;
@@ -22,8 +23,9 @@ internal sealed partial class TrayContext
             return;
         }
 
-        Log.Write("A newer Edgepad asked this one to quit");
-        ui.Post(_ => ExitThread(), null);
+        Log.Write("A newer Edgepad, or its setup, asked this one to quit");
+        // As the tray's Quit, without its question: dialogs close and a download stops first.
+        ui.Post(_ => QuitWhenIdle(), null);
     }
 
     private async Task StartMediaAsync()
@@ -57,12 +59,9 @@ internal sealed partial class TrayContext
     // end once the server has started, after the constructor.
     private void OnSessionEnded(Func<bool> end) => server.OnSessionEnded(end);
 
-    /// <summary>One notice, and what clicking it does. The Windows shell shows one balloon at a time, so the last wins.</summary>
-    private void Balloon(string text, ToolTipIcon kind, Action? onClick = null, string title = "Edgepad")
-    {
-        balloonAction = onClick;
-        icon.ShowBalloonTip(0, title, text, kind);
-    }
+    /// <summary>One notice, and what clicking it does. One card at a time, so the last wins.</summary>
+    private void Balloon(string text, ToolTipIcon kind, Action? onClick = null, string title = "Edgepad") =>
+        notices.Show(new PhoneNotification("", false, "Edgepad", title, text), _ => { }, onClick, CancellationToken.None);
 
     /// <summary>The first launch of a new exe with the network on: says why Windows is about to ask, then asks.</summary>
     private void FollowExe()
@@ -100,6 +99,7 @@ internal sealed partial class TrayContext
     /// <summary>A row shown or hidden while the menu is open changes its height, so it is measured again.</summary>
     private void RestyleIfOpen()
     {
+        TrayRows.Trim(menu.Items);
         if (menu.Visible)
         {
             menu.Restyle();
@@ -131,6 +131,8 @@ internal sealed partial class TrayContext
             }
 
             announcedDriver = true;
+            driverRow.Available = true;
+            RestyleIfOpen();
             Balloon(Strings.Balloon_DriverMissing, ToolTipIcon.Info, () => Open(DriverUrl, Strings.What_DriverPage));
         },
         null);
@@ -149,7 +151,7 @@ internal sealed partial class TrayContext
         var shown = statusMemory.Resolve(status, now);
         shownNow = shown;
         menu.Header.SetStatus(shown);
-        icon.Text = TrayStatus.Tooltip(shown.Text, MaxTooltipLength);
+        icon.Text = TooltipFor(shown.Text);
 
         var connected = shown.IsConnected;
         if (connected == wasConnected)

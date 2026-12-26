@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="settings_group_touch">टचपैड और डायल</string>
+  <string name="settings_group_screens">स्क्रीन और टूल</string>
+  <string name="settings_group_look">रूप और अनुभव</string>
+  <string name="settings_group_help">सहायता</string>
+  <string name="settings_sharing">साझा करना</string>
+  <string name="settings_gestures">जेस्चर</string>
+  <string name="settings_capture_annotate">कैप्चर और एनोटेट</string>
+  <string name="settings_search_label">सेटिंग खोजें</string>
+  <string name="settings_search_example">थीम, पॉइंटर की गति, कंपन…</string>
+  <string name="settings_search_none">कोई सेटिंग नहीं मिली। कोई और शब्द आज़माएँ।</string>
+  <plurals name="settings_search_results">
+    <item quantity="one">%1$d नतीजा</item>
+    <item quantity="other">%1$d नतीजे</item>
+  </plurals>
+</resources>

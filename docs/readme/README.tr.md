@@ -132,7 +132,7 @@ Her iki uygulamayı da [en son sürümden](https://github.com/akshit-bansal11/ed
 | Nerede | Gereksinim | İndirme | Not |
 | --- | --- | --- | --- |
 | Telefon | Android 10 veya üzeri | `Edgepad-<version>.apk` | Bu kaynaktan yüklemeye izin verin. Sonraki sürümler üzerine kurulur ve uygulama bunları kendisi indirebilir. |
-| Windows bilgisayar | Windows 10 sürüm 2004 veya üzeri, 64 bit | `Edgepad-<version>.exe` | Tek bir bağımsız dosya. Kod imzalı değildir, bu yüzden SmartScreen sorar: **Ek bilgi**, ardından **Yine de çalıştır**. |
+| Windows bilgisayar | Windows 10 sürüm 2004 veya üzeri, 64 bit | `Edgepad-<version>-setup.exe` | Kurulum programı, yönetici hakkı gerektirmez. `Edgepad-<version>.exe` aynı uygulamanın tek dosyalık taşınabilir sürümüdür. Kod imzalı değildir, bu yüzden SmartScreen sorar: **Ek bilgi**, ardından **Yine de çalıştır**. |
 | Mac bilgisayar | macOS 13 veya üzeri | `Edgepad-<version>-mac.zip` | Apple Silicon ve Intel. Geçici (ad hoc) imzalı, noter onaylı değil: Sistem Ayarları’nda **Yine de Aç**. Test aşamasında. |
 | Linux bilgisayar | 64 bit, BlueZ, systemd-logind | `Edgepad-<version>-linux-x64.tar.gz`, ARM bilgisayarda `-linux-arm64.tar.gz` | `install.sh` betiğini root olarak çalıştırın, ardından bir kez oturumu kapatıp tekrar açın. Test aşamasında; arm64 derlemesi henüz bir cihazda çalıştırılmadı. |
 

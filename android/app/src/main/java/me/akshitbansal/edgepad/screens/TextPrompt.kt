@@ -80,6 +80,7 @@ fun askText(
         TextChunks.split(field.text.toString()).forEach { send(Frame.Text(TextKind.TYPE.id, it)) }
         dialog.dismiss()
     }
+    field.submitsWith(dialog.getButton(AlertDialog.BUTTON_POSITIVE))
     dialog.window?.setSoftInputMode(
         WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE or
             // Keep openOver's resize on Android 10 (see WindowDialogs); setting the state alone clears it.

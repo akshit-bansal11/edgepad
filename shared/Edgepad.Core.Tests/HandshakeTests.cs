@@ -141,7 +141,13 @@ public sealed class HandshakeTests : IDisposable
     private HandshakeOutcome Attach(PinStore pin, Func<bool> hasLiveSession, params Frame[] phone) =>
         Attach(pin, hasLiveSession, LinkKind.Network, phone);
 
-    private HandshakeOutcome Attach(PinStore pin, Func<bool> hasLiveSession, LinkKind kind, params Frame[] phone)
+    private HandshakeOutcome Attach(PinStore pin, Func<bool> hasLiveSession, LinkKind kind, params Frame[] phone) =>
+        Open(pin, hasLiveSession, null, kind, phone);
+
+    private HandshakeOutcome AttachMedia(PinStore pin, LinkKind kind, MediaHello hello, Func<byte, bool> attachMedia) =>
+        Open(pin, null, attachMedia, kind, hello);
+
+    private HandshakeOutcome Open(PinStore pin, Func<bool>? hasLiveSession, Func<byte, bool>? attachMedia, LinkKind kind, params Frame[] phone)
     {
         output.SetLength(0);
         using var said = new MemoryStream();
@@ -171,7 +177,8 @@ public sealed class HandshakeTests : IDisposable
             () => { },
             ended.Token,
             hasLiveSession: hasLiveSession,
-            linkKind: kind);
+            linkKind: kind,
+            attachMedia: attachMedia);
         Assert.Equal(said.Length, said.Position);
         return outcome;
     }
@@ -263,6 +270,32 @@ public sealed class HandshakeTests : IDisposable
     public void ABulkSocketThatFailsBeforeAnyFrameDecidesNothing()
     {
         Assert.Throws<EndOfStreamException>(() => Attach(PinAtLevel(1), () => true));
+        AssertNothingWasDecidedAboutTheOwner();
+    }
+
+    [Fact]
+    public void AMediaHelloAttachesWithoutTrustPinOrAdmissionWhenTheHostSaysSo()
+    {
+        var outcome = AttachMedia(PinAtLevel(3), LinkKind.Network, new MediaHello(ProtocolConstants.Version, 1), stream => stream == 1);
+
+        Assert.Equal(HandshakeOutcome.Media, outcome);
+        Assert.Equal([Ack], Sent());
+        AssertNothingWasDecidedAboutTheOwner();
+    }
+
+    [Theory]
+    [InlineData(1, false, false)]
+    [InlineData(1, true, true)]
+    [InlineData(0, false, true)]
+    public void AMediaHelloIsRefusedAndSentNothing(int versionOffset, bool bluetooth, bool hostSaysYes)
+    {
+        // Offset 1 is this version; 0 is the one before it.
+        var hello = new MediaHello((byte)(ProtocolConstants.Version - 1 + versionOffset), 1);
+
+        var outcome = AttachMedia(PinAtLevel(1), bluetooth ? LinkKind.Bluetooth : LinkKind.Network, hello, _ => hostSaysYes);
+
+        Assert.Equal(HandshakeOutcome.Refused, outcome);
+        Assert.Empty(Sent());
         AssertNothingWasDecidedAboutTheOwner();
     }
 

@@ -54,11 +54,11 @@ class PaletteContrastTest {
     }
 
     @Test
-    fun theWhiteGlyphPassesOnEverySettingsTileInBothThemes() {
-        val white = 0xFFFFFF
+    fun everySettingsIconColourPassesOnTheCardInBothThemes() {
         for (folder in listOf("values", "values-night")) {
+            val card = colour(folder, "card")
             for (name in listOf("blue", "green", "purple", "orange", "teal", "amber", "grey")) {
-                val r = ratio(white, colour(folder, "tile_$name"))
+                val r = ratio(colour(folder, "tile_$name"), card)
                 assertTrue("$folder $name $r", r >= 3.0)
             }
         }

@@ -444,11 +444,6 @@ internal sealed class TransferToast : IDisposable
         private const int HideAfterMs = 4000;
         private const string Separator = " · ";
 
-        // 14 x 14 glyphs, filled: the transport icons the Linux card and the Mac panel draw.
-        private const string PauseGlyph = "M3,2 H6 V12 H3 Z M8,2 H11 V12 H8 Z";
-        private const string PlayGlyph = "M3,1.5 L12,7 L3,12.5 Z";
-        private const string StopGlyph = "M3,3 H11 V11 H3 Z";
-        private const float GlyphGrid = 14f;
 
         // Longer when there is something to press.
         private const int HideWithLinkMs = 8000;
@@ -504,6 +499,7 @@ internal sealed class TransferToast : IDisposable
         public ToastWindow(TransferToast owner)
         {
             this.owner = owner;
+            Name = Notify.PhoneToast.CornerCard;
             FormBorderStyle = FormBorderStyle.None;
             StartPosition = FormStartPosition.Manual;
             ShowInTaskbar = false;
@@ -1149,15 +1145,15 @@ internal sealed class TransferToast : IDisposable
             }
 
             var dpi = CardDpi;
-            var glyph = Theme.Scale(kind == Button.Stop ? 14 : 16, dpi);
+            var glyph = Theme.Scale(kind == Button.Close ? 14 : 18, dpi);
             var box = new RectangleF(area.X + ((area.Width - glyph) / 2f), area.Y + ((area.Height - glyph) / 2f), glyph, glyph);
             switch (kind)
             {
                 case Button.Pause:
-                    Icons.Fill(g, view.Paused ? PlayGlyph : PauseGlyph, box, palette.Ink, GlyphGrid);
+                    Icons.Draw(g, view.Paused ? Icons.Play : Icons.Pause, box, palette.Ink);
                     break;
                 case Button.Stop:
-                    Icons.Fill(g, StopGlyph, box, palette.Danger, GlyphGrid);
+                    Icons.Draw(g, Icons.Stop, box, palette.Danger);
                     break;
                 default:
                     Icons.Draw(g, Icons.Close, box, palette.Dim);

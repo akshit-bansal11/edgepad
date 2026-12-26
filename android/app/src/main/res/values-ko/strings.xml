@@ -271,11 +271,8 @@
   <string name="shape_target_lock_pad">트랙패드 잠금</string>
 
   <string name="settings_surface">조작 화면</string>
-  <string name="settings_display">디스플레이</string>
   <string name="settings_controls">컨트롤 색상</string>
   <string name="settings_system">설정</string>
-  <string name="keyboard_settings_title">키보드 설정</string>
-  <string name="gamepad_settings_title">게임패드 설정</string>
   <string name="updates_title">업데이트</string>
   <string name="updates_notice_text">탭해서 Edgepad 업데이트를 마무리하세요</string>
   <string name="updates_auto">매일 업데이트 확인</string>
@@ -300,7 +297,7 @@
   <string name="updates_release_notes">릴리스 노트</string>
   <string name="update_available">업데이트 가능</string>
   <string name="licences_title">라이선스</string>
-  <string name="licences_body">Lato (서체): SIL Open Font License 1.1\nLucide (아이콘): ISC License\nAndroidSVG (플레이어 로고 표시): Apache License 2.0\nZXing (QR 코드 읽기): Apache License 2.0\nCameraX (카메라): Apache License 2.0</string>
+  <string name="licences_body">Lato (서체): SIL Open Font License 1.1\nLucide (아이콘): ISC License\nFeather: MIT License.\nAndroidSVG (플레이어 로고 표시): Apache License 2.0\nZXing (QR 코드 읽기): Apache License 2.0\nCameraX (카메라): Apache License 2.0</string>
   <string name="about_sends">이 휴대전화가 보내는 것은 github.com의 업데이트 확인과 직접 선택한 업데이트 다운로드뿐이에요. 노트북 앱이 연결하는 대상과 시점은 Edgepad가 사용하는 것에 나와 있어요.</string>
   <string name="updates_install_failed">업데이트를 설치하지 못했어요. 릴리스 페이지에서 다운로드해 직접 설치하세요.</string>
   <string name="settings_version">Edgepad %1$s · 프로토콜 %2$d</string>
@@ -419,7 +416,6 @@
   <string name="controls_per_page_value">%1$d</string>
   <string name="controls_rows">행 수</string>
   <string name="controls_rows_auto">자동</string>
-  <string name="controls_settings_open">컨트롤 설정</string>
   <string name="power_lock">잠금</string>
   <string name="power_sleep">절전</string>
   <string name="power_hibernate">최대 절전</string>
@@ -470,7 +466,6 @@
   <string name="capture_unavailable">이 노트북은 캡처를 지원한다고 알려주지 않았어요. 노트북의 Edgepad를 업데이트한 뒤 다시 연결하세요.</string>
   <string name="macros_run">%1$s 실행</string>
   <string name="macros_close">%1$s 닫기</string>
-  <string name="macros_settings">매크로 설정</string>
   <string name="macros_labels">매크로 이름</string>
   <string name="macros_icons_title">아이콘</string>
   <string name="macros_icon_size">아이콘 크기</string>
@@ -518,7 +513,6 @@
   <string name="battery_spoken_low">%1$s %2$s, 부족</string>
   <string name="battery_more_low">%1$s, 부족</string>
   <string name="list_separator">", "</string>
-  <string name="appearance_summary">%1$s, %2$s</string>
   <string name="sentences_joined">%1$s %2$s</string>
   <string name="battery_percent">%1$d%%</string>
   <string name="battery_more">+%1$d</string>
@@ -531,8 +525,8 @@
   <string name="unavailable_no_tool">노트북에 필요한 프로그램이 없습니다.</string>
   <string name="unavailable_no_permission">노트북이 아직 허용하지 않았습니다.</string>
   <string name="capture_recording_laptop">노트북에서 녹화 중</string>
-  <string name="xfer_send">파일 보내기</string>
-  <string name="xfer_send_folder">폴더 보내기</string>
+  <string name="send_files">파일</string>
+  <string name="send_folder">폴더</string>
   <string name="xfer_folders_need_both">하위 폴더는 두 기기 모두 Edgepad 5.5가 필요합니다.</string>
   <string name="xfer_folder_skipped">이 폴더에서 보내지 않은 항목: %1$d(읽을 수 없거나 경로가 너무 김)</string>
   <string name="xfer_folder_empty">이 폴더에 보낼 파일이 없습니다</string>

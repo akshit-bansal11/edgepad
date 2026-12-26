@@ -21,7 +21,7 @@ import kotlin.math.abs
  * A page that is a [Deck] under a nav bar, with everything the macro grid and the Controls grid share:
  * tiles pressed and held, then dragged (or moved by a screen reader's actions) into the owner's order, an
  * optional settings button in the bar, and the measuring of the room the grid is drawn in. The order and
- * the grid ([MacroSettingsScreen]) are phone-side drawing choices kept per [deckId]. A tap hands back the
+ * the grid ([MacroGrid]) are phone-side drawing choices kept per [deckId]. A tap hands back the
  * [DeckTile] it was given, never its place on screen, so a screen whose tiles stand for something on the
  * laptop (a macro slot) puts that in [DeckTile.tag] and can be arranged freely without running the wrong thing.
  *
@@ -63,7 +63,7 @@ class DeckPage(
 
     // The nav bar every sub-screen has, back with the name centred. It costs the grid no row: the title sits
     // in the bar's own height, which [measureRoom] takes off the page.
-    private val gear = onSettings?.let { ui.icon(Glyph.Shape.GEAR, ui.string(R.string.macros_settings), it) }
+    private val gear = onSettings?.let { ui.icon(Glyph.Shape.GEAR, ui.string(R.string.settings_title), it) }
     private val bar = ui.bar(title, onBack, *listOfNotNull(gear).toTypedArray(), backLabel = backLabel)
     private lateinit var holder: LinearLayout
 

@@ -113,6 +113,22 @@ internal sealed partial class TrayContext
         }
     }
 
+    private void LaterUpdate()
+    {
+        updateChoice.Later(DateTimeOffset.UtcNow);
+        HideUpdateRows();
+    }
+
+    private void SkipUpdate()
+    {
+        if (offered is { } version)
+        {
+            updateChoice.Skip(version);
+        }
+
+        HideUpdateRows();
+    }
+
     private void HideUpdateRows()
     {
         update.Available = false;
@@ -164,6 +180,14 @@ internal sealed partial class TrayContext
             {
                 Balloon(Strings.Balloon_UpdateUnverified.Fill(version.ToString()), ToolTipIcon.Warning);
             }
+            else if (outcome == UpdateOutcome.Elevated)
+            {
+                // With account control off there is no "start it normally": the release page is the way left.
+                Balloon(
+                    Strings.Balloon_UpdateElevated.Fill(version.ToString()),
+                    ToolTipIcon.Warning,
+                    () => Open(UpdateCheck.LatestUrl, Strings.What_ReleasePage));
+            }
             else if (outcome == UpdateOutcome.Failed)
             {
                 Balloon(
@@ -214,9 +238,11 @@ internal sealed partial class TrayContext
     /// </summary>
     private void QuitWhenIdle()
     {
+        // As Cancel would: nothing left on screen may hold the loop, and the exit waits for them to go.
+        Dialogs.CloseAll();
         if (!installing)
         {
-            ExitThread();
+            PostToUi(ExitThread);
             return;
         }
 

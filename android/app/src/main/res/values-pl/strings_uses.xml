@@ -36,7 +36,6 @@
   <string name="uses_perm_vibrate_title">Sterowanie wibracjami</string>
   <string name="uses_perm_vibrate_body">Tylko dla reakcji haptycznej, którą można wyłączyć na stronie Dostępność. Android przyznaje to razem z aplikacją i nigdy nie pyta.</string>
   <string name="uses_perm_camera_title">Używanie aparatu</string>
-  <string name="uses_perm_camera_body">Tylko do funkcji Skanuj QR na stronie Urządzenia, aby odczytać kod, który laptop pokazuje podczas parowania. Aparat działa tylko, gdy skaner jest otwarty, nic nie jest zapisywane ani wysyłane, a Android najpierw pyta.</string>
 
   <string-array name="uses_out_keys">
     <item>Twoje wejście</item>
@@ -144,4 +143,8 @@
   <string-array name="uses_ai_values">
     <item>Tylko przy włączonym Trybie programisty. Edgepad odczytuje lokalne pliki sesji i użycia Claude Code, Codex, Gemini CLI i OpenCode, a podłączenie narzędzia dodaje do jego własnych ustawień mały hook lub wtyczkę.</item>
   </string-array>
+  <string name="uses_perm_cameraservice_title">Aparat w tle</string>
+  <string name="uses_perm_cameraservice_body">Pozwala dozwolonemu przez Ciebie laptopowi używać aparatu, gdy Edgepad jest zminimalizowany. Gdy aparat działa, widać powiadomienie. Android nie pyta.</string>
+  <string name="uses_perm_wake_title">Krótkie wybudzenie</string>
+  <string name="uses_perm_wake_body">Utrzymuje telefon wybudzony do dziesięciu sekund, gdy połączenie zerwie się podczas użycia aparatu przez laptop, aby połączyć się ponownie. Android nie pyta.</string>
 </resources>

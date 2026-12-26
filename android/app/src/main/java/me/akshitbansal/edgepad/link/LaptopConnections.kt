@@ -52,7 +52,14 @@ class LaptopConnections(
     private val links: LinkFactory,
     private val scheduler: Scheduler,
     var events: Events,
+    /** Null, as in most tests, holds no retry back. */
+    private val networks: Networks? = null,
+    /** Null, as in most tests, ignores a laptop that asks for this phone's camera or screen. */
+    private val asks: StreamAsks? = null,
 ) {
+    /** Stops the network watch; null while no lost laptop is being waited for. */
+    private var unwatch: (() -> Unit)? = null
+
     /** A [LinkEvents] with the laptop named, plus what the manager itself decides. */
     interface Events {
         /** An attempt began, whether a [connect] or a retry. */
@@ -228,6 +235,9 @@ class LaptopConnections(
         laptop.kind = kind
         laptop.reconnecting = false
         laptop.replacing = replacing
+        laptop.siblings = replacing
+        laptop.guestRetries = 0
+        laptop.heldUntil = 0
         laptop.handedTo = null
         if (tapped) laptop.attempts = 0
         if (selected == null || (select && laptop !== selected)) change(laptop)
@@ -292,7 +302,7 @@ class LaptopConnections(
         stopRetry(laptop)
         if (laptop.link != null) return
         if (laptop.attempts >= MAX_ATTEMPTS) laptop.attempts = 0
-        if (retrying) open(laptop, laptop.target)
+        if (retrying(laptop)) open(laptop, laptop.target)
     }
 
     /** The reconnect screen left: no more attempts, and one in flight ends with no event. */
@@ -300,12 +310,14 @@ class LaptopConnections(
         val laptop = find(id) ?: return
         stopRetry(laptop)
         cancelSwitch(laptop)
+        asks?.gone(laptop.id)
         laptop.reconnecting = false
         val attempt = laptop.link
         if (attempt != null && !attempt.connected) {
             laptop.link = null
             attempt.close(LaptopLink.Closure(LaptopLink.Cause.ENDED))
         }
+        syncWatch()
         moveOn(laptop)
     }
 
@@ -317,6 +329,8 @@ class LaptopConnections(
         cause: LaptopLink.Cause,
         goodbye: Boolean = true,
     ) {
+        // This phone is ending them: said first, so that the order the closes arrive in cannot matter.
+        all.forEach { asks?.gone(it.id) }
         all.forEach { it.link?.close(LaptopLink.Closure(cause, goodbye = goodbye)) }
     }
 
@@ -347,6 +361,7 @@ class LaptopConnections(
         }
         all.clear()
         selected = null
+        syncWatch()
     }
 
     private fun find(id: String): Laptop? = all.firstOrNull { it.id == id }
@@ -370,6 +385,39 @@ class LaptopConnections(
         if (laptop === selected) all.firstOrNull { it !== laptop && it.connected }?.let(::change)
     }
 
+    // Only a link lost by accident leaves a running camera a short while to come back. Every cause is named, so that a
+    // new one does not get that by default.
+    private fun endStreams(
+        id: String,
+        cause: LaptopLink.Cause,
+        switching: Boolean,
+    ) {
+        val asks = asks ?: return
+        when (cause) {
+            LaptopLink.Cause.LOST,
+            LaptopLink.Cause.UNREACHABLE,
+            LaptopLink.Cause.NO_ANSWER,
+            -> {
+                if (switching) asks.gone(id) else asks.lost(id)
+            }
+
+            LaptopLink.Cause.ENDED,
+            LaptopLink.Cause.REFUSED,
+            LaptopLink.Cause.MISMATCH,
+            LaptopLink.Cause.UNEXPECTED,
+            LaptopLink.Cause.NO_PERMISSION,
+            LaptopLink.Cause.PIN_LOCKED,
+            LaptopLink.Cause.NOT_PAIRED,
+            LaptopLink.Cause.NOT_THIS_LAPTOP,
+            LaptopLink.Cause.PAIRING_FAILED,
+            LaptopLink.Cause.PAIRING_LOCKED,
+            LaptopLink.Cause.QR_GONE,
+            -> {
+                asks.gone(id)
+            }
+        }
+    }
+
     private fun clearAsking(laptop: Laptop) {
         laptop.pinAsked = false
         laptop.pairCode = null
@@ -382,7 +430,9 @@ class LaptopConnections(
         cancelSwitch(laptop)
         laptop.reconnecting = false
         laptop.ending = true
+        asks?.gone(laptop.id)
         laptop.link?.close(LaptopLink.Closure(LaptopLink.Cause.ENDED))
+        syncWatch()
     }
 
     private fun open(
@@ -394,12 +444,14 @@ class LaptopConnections(
         laptop.quickRetryLeft = false
         laptop.failed = false
         laptop.ending = false
+        if (scheduler.now() >= laptop.heldUntil) laptop.heldUntil = 0
         laptop.lastCause = null
         clearAsking(laptop)
         laptop.pinSentOnLink = false
         val old = laptop.link
         // Cleared first, so the old link's own close is an event for a closed link.
         laptop.link = null
+        if (old != null) asks?.gone(laptop.id)
         old?.close(LaptopLink.Closure(LaptopLink.Cause.ENDED))
         laptop.state.forgetFeatures()
         laptop.state.forgetMacroOpen()
@@ -431,12 +483,15 @@ class LaptopConnections(
         closure: LaptopLink.Closure,
     ) {
         stopPinger(laptop)
+        // A real player 2 changing transport left no first-phone session behind, so there is nothing to wait out.
+        if (link.wasConnected) laptop.endedAt = scheduler.now().takeUnless { laptop.state.guest }
         // The laptop may let go of the old link as the new one comes in: that is the switch, not a drop.
         val successor = all.firstOrNull { it !== laptop && laptop.id in it.replacing && it.link != null }
         val quiet =
             closeReaction(closure.cause == LaptopLink.Cause.ENDED, link.wasConnected, successor != null) ==
                 CloseReaction.QUIET
         if (successor != null && quiet && laptop === selected) change(successor)
+        endStreams(laptop.id, closure.cause, switching = successor != null)
         // Let go with no one's say-so: the switch may still fail, and then this record must get itself back.
         val handedOn = successor?.id.takeIf { quiet && closure.cause != LaptopLink.Cause.ENDED }
         // A record this phone ended for a switch keeps the name of the one it handed to, until that one connects.
@@ -449,13 +504,24 @@ class LaptopConnections(
         laptop.state.forgetInputBlocked()
         laptop.state.forgetPower()
         clearAsking(laptop)
+        // With player 2 seated, this phone changing transport is refused while the laptop still holds its old link.
+        val refusedByItself = closure.cause == LaptopLink.Cause.REFUSED && ownLinkMayBeStale(laptop)
         laptop.failed = !quiet
         laptop.lastCause = closure.cause.takeIf { laptop.failed }
+        laptop.lastDetail = closure.detail
         when {
             // A link ended on purpose, or handed over to its replacement, restarts with a full set of attempts.
             quiet -> {
                 laptop.attempts = 0
                 laptop.reconnecting = false
+            }
+
+            refusedByItself -> {
+                laptop.failed = false
+                laptop.lastCause = null
+                // The switch goes on: the record it replaces is not given back until the trying ends.
+                laptop.replacing = handed
+                retryPastOwnLink(laptop, GUEST_RETRY_MS)
             }
 
             // The laptop said no, or cannot be asked: another attempt would only hear the same, so retrying ends.
@@ -482,15 +548,57 @@ class LaptopConnections(
         // A switch that never connected gives back the record it was to replace, if that one dropped meanwhile:
         // however the attempt ended, even cancelled (ENDED), since handedTo is cleared once a successor connects.
         // Disconnect all stops every record's retries after closing them, so it still leaves nothing retrying.
-        for (id in handed) {
+        for (id in handed.takeUnless { refusedByItself }.orEmpty()) {
             val old = find(id)?.takeIf { it.handedTo == laptop.id && it.link == null } ?: continue
             giveBack(old)
             if (laptop === selected) change(old)
         }
         // Before the event, so a laptop that failed for good is reported as one no longer on screen.
         if (laptop.failed && laptop.idle) moveOn(laptop)
-        events.onClosed(laptop, closure)
+        // A retry on its way reads as a lost link, not as the laptop saying no.
+        syncWatch()
+        events.onClosed(laptop, if (refusedByItself) LaptopLink.Closure(LaptopLink.Cause.LOST) else closure)
         resumeSwitch(laptop)
+    }
+
+    /**
+     * Whether the laptop most likely still holds this phone's own link over another transport: one ended under
+     * [OWN_STALE_MS] ago and the laptop may not have noticed yet, so it takes this link for player 2 or refuses it.
+     * Judged only on what this phone did itself, never on a device id, which anyone can claim.
+     */
+    private fun ownLinkMayBeStale(laptop: Laptop): Boolean {
+        if (laptop.guestRetries >= GUEST_RETRIES) return false
+        val now = scheduler.now()
+        // A try by hand soon after leaving meets the laptop still holding this phone as player 2.
+        if (laptop.leftGuestAt?.let { now - it < GUEST_HELD_MS } == true) return true
+        return laptop.siblings.any { id -> find(id)?.endedAt?.let { now - it < OWN_STALE_MS } == true }
+    }
+
+    /**
+     * Drops the link with a GOODBYE and tries once more after [LEAVE_GUEST_MS], when the old link has died on the
+     * laptop and it no longer holds this address as player 2. The laptop takes no word of the phone's for that.
+     */
+    private fun leaveOwnStaleLink(laptop: Laptop) {
+        stopPinger(laptop)
+        val link = laptop.link
+        // Cleared first, as in [open], so its close is an event for a closed link.
+        laptop.link = null
+        link?.close(LaptopLink.Closure(LaptopLink.Cause.ENDED))
+        laptop.leftGuestAt = scheduler.now()
+        retryPastOwnLink(laptop, LEAVE_GUEST_MS)
+        events.onClosed(laptop, LaptopLink.Closure(LaptopLink.Cause.LOST))
+    }
+
+    /** One more try, counted, for a link the laptop read as a second phone's. */
+    private fun retryPastOwnLink(
+        laptop: Laptop,
+        delayMs: Long,
+    ) {
+        laptop.guestRetries++
+        laptop.lostAt = scheduler.now()
+        laptop.heldUntil = scheduler.now() + delayMs
+        laptop.reconnecting = true
+        attemptIn(laptop, delayMs)
     }
 
     /** The old record of a switch that did not happen gets itself back, as after any loss. */
@@ -500,7 +608,7 @@ class LaptopConnections(
         old.lastCause = LaptopLink.Cause.LOST
         reconnectAfterLoss(old)
         // This phone ended it for the switch, it was not lost: it comes back even with Reconnect automatically off.
-        if (old.retryTimer == null && retrying) attemptIn(old, RETRY_DELAY_MS)
+        if (old.retryTimer == null && retrying(old)) attemptIn(old, RETRY_DELAY_MS)
     }
 
     /** [old] has closed for a switch: once every record the new one replaces has, the new one connects. */
@@ -537,36 +645,104 @@ class LaptopConnections(
 
     private fun refreshRetries() {
         for (laptop in all) {
-            if (!retrying) stopRetry(laptop)
+            if (!retrying(laptop)) stopRetry(laptop)
             if (laptop.reconnecting) scheduleRetry(laptop, 0L)
         }
+        syncWatch()
     }
 
-    /** Retries run on screen, or in the background while [keepAlive] holds the process. */
-    private val retrying: Boolean get() = (foreground || keepAlive) && screenOn
+    /**
+     * Retries run on screen, or in the background while [keepAlive] holds the process; and, display off too, for the
+     * few seconds a camera waits for its own laptop.
+     */
+    private fun retrying(laptop: Laptop): Boolean =
+        ((foreground || keepAlive) && screenOn) || asks?.waitsFor(laptop.id) == true
 
     private fun scheduleRetry(
         laptop: Laptop,
         delay: Long,
     ) {
         stopRetry(laptop)
-        if (retrying && reconnect && laptop.attempts < MAX_ATTEMPTS) attemptIn(laptop, delay)
+        // A wait this phone chose for itself is finished even with Reconnect automatically off.
+        val wanted = reconnect || laptop.heldUntil != 0L || asks?.waitsFor(laptop.id) == true
+        if (retrying(laptop) && wanted && laptop.attempts < MAX_ATTEMPTS) attemptIn(laptop, delay)
+        // Also with the tries used up: a new network earns them again.
+        syncWatch()
     }
 
     private fun attemptIn(
         laptop: Laptop,
         delay: Long,
     ) {
-        laptop.retryTimer = scheduler.after(delay) { attempt(laptop) }
+        // Whatever asks for a retry, a wait past this phone's own stale link is not cut short.
+        val wait = maxOf(delay, laptop.heldUntil - scheduler.now())
+        laptop.retryTimer = scheduler.after(wait) { attempt(laptop) }
+        syncWatch()
     }
 
     private fun attempt(laptop: Laptop) {
-        if (retrying && laptop.link == null) open(laptop, laptop.target)
+        laptop.retryTimer = null
+        if (!retrying(laptop) || laptop.link != null) return
+        val there = if (laptop.reconnecting) usable(laptop) else null
+        if (there != null) {
+            laptop.networks = laptop.networks.orEmpty() + there
+            // With no network the try would only be used up: it waits for [networksChanged].
+            if (there.isEmpty()) {
+                laptop.networkWait = true
+                return
+            }
+        }
+        open(laptop, laptop.target)
+    }
+
+    /** The networks that could reach [laptop]; null when that plays no part: Bluetooth, USB, or not known yet. */
+    private fun usable(laptop: Laptop): Set<Long>? {
+        val target = laptop.target as? Target.Network
+        if (target == null || laptop.kind == Transport.BLUETOOTH) return null
+        return networks?.let { it.usable(it.relayed(target.laptopId)) }
+    }
+
+    /** A lost laptop on the network that this phone still means to get back. */
+    private fun awaited(laptop: Laptop): Boolean =
+        laptop.reconnecting &&
+            !laptop.connected &&
+            laptop.kind != Transport.BLUETOOTH &&
+            laptop.target is Target.Network &&
+            (reconnect || laptop.heldUntil != 0L) &&
+            retrying(laptop)
+
+    private fun syncWatch() {
+        val watched = networks ?: return
+        if (all.none(::awaited)) {
+            unwatch?.invoke()
+            unwatch = null
+        } else if (unwatch == null) {
+            unwatch = watched.watch(::networksChanged)
+        }
+    }
+
+    private fun networksChanged() {
+        for (laptop in all.filter(::awaited)) {
+            val there = usable(laptop) ?: continue
+            val seen = laptop.networks
+            laptop.networks = seen.orEmpty() + there
+            // Held for want of a network, anything will do: a tether or a hotspot keeps its name in the set.
+            val arrived = (laptop.networkWait && there.isNotEmpty()) || (seen != null && newNetwork(seen, there))
+            if (!arrived) continue
+            // Its own wait for this phone's stale link still holds; see [attemptIn].
+            laptop.attempts = 0
+            laptop.networkWait = false
+            if (laptop.link == null) {
+                stopRetry(laptop)
+                attemptIn(laptop, 0L)
+            }
+        }
     }
 
     private fun stopRetry(laptop: Laptop) {
         laptop.retryTimer?.invoke()
         laptop.retryTimer = null
+        laptop.networkWait = false
     }
 
     /** The only way a pinger starts: it clears any tick waiting, so one laptop can never have two running. */
@@ -611,9 +787,12 @@ class LaptopConnections(
         override fun onConnected() {
             if (!live) return
             laptop.connectedAt = scheduler.now()
+            // The label follows the socket: a laptop saved as tethered is reached over Wi-Fi the next day.
+            link.via?.takeIf { laptop.kind != Transport.BLUETOOTH }?.let { laptop.kind = it }
             laptop.reconnecting = false
             clearAsking(laptop)
             startPinger(laptop)
+            asks?.back(laptop.id)
             // The selected one gave up or never answered: the first laptop to come up takes over.
             if (selected?.idle == true) change(laptop)
             // A switch of transport: this record takes the selection from the one it replaces, which then ends.
@@ -623,6 +802,7 @@ class LaptopConnections(
             val chosen = selected
             if (chosen != null && chosen.id in old) change(laptop)
             for (id in old) if (id != laptop.id) disconnect(id)
+            syncWatch()
             events.onConnected(laptop)
         }
 
@@ -669,7 +849,16 @@ class LaptopConnections(
                 }
                 return
             }
+            if (frame is Frame.Text && frame.kind == TextKind.STREAM_ASK.id) {
+                asks?.asked(streamPeer(laptop), frame.text)
+                return
+            }
             val kept = laptop.state.take(frame)
+            val told = frame is Frame.Text && frame.kind == TextKind.ROLE.id && laptop.state.guest
+            if (told && ownLinkMayBeStale(laptop)) {
+                leaveOwnStaleLink(laptop)
+                return
+            }
             if (frame is Frame.Text && frame.kind == TextKind.FEATURES.id) sendAutoLock(laptop)
             if (kept) events.onFrame(laptop, frame)
         }
@@ -688,6 +877,12 @@ class LaptopConnections(
     }
 
     companion object {
+        /** A network that was not there when the tries were counted earns them all again. */
+        fun newNetwork(
+            seen: Set<Long>,
+            there: Set<Long>,
+        ): Boolean = !seen.containsAll(there)
+
         /** Only a link that dropped or never got through is worth another attempt; null is nothing failed yet. */
         fun retryable(cause: LaptopLink.Cause?): Boolean =
             cause == null ||
@@ -700,6 +895,19 @@ class LaptopConnections(
 
         /** Long enough for the laptop to finish whatever made the first connect miss, short enough to go unnoticed. */
         const val QUICK_RETRY_MS = 1_500L
+
+        /** The laptop ends a silent session at most 35 s after its last frame: 30 s of silence, checked every 5 s. */
+        const val OWN_STALE_MS = 35_000L
+        const val GUEST_RETRY_MS = 5_000L
+
+        /** Past [OWN_STALE_MS], and past the 30 s the laptop keeps a guest that left as player 2. */
+        const val LEAVE_GUEST_MS = 36_000L
+
+        /** Told player 2 this soon after leaving, the laptop still holds what was left: the 30 s and a margin. */
+        const val GUEST_HELD_MS = 31_000L
+
+        /** More than fit in [OWN_STALE_MS], and an end to the trying whatever the clock says. */
+        const val GUEST_RETRIES = 8
 
         /** A link that lasted less than this did not really come back, so it does not earn a fresh set of attempts. */
         const val STABLE_LINK_MS = 5_000L

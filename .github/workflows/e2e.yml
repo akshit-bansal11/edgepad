@@ -35,7 +35,7 @@ concurrency:
 jobs:
   e2e-linux:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 35
     # A runner without KVM fails with a readable reason in the E2E step instead of a silent hang.
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

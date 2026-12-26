@@ -116,7 +116,7 @@ The site follows the Edgepad 2.0 design system: calm, rounded, one blue.
 
 **Motion.** One reveal (`Reveal`: opacity and a short lift, once, over the `--duration-base` token) on whole sections, never on each card; a BorderBeam around the hero phone and an AnimatedBeam on the "How it works" figure, each running only while on screen. Durations are the `--duration-*` tokens in `app/globals.css`, read by `lib/motion.ts`; all are 0 under `prefers-reduced-motion`. Reveal hides content only after hydration and only below the fold, so nothing is invisible without JavaScript. Reduced motion is also handled **in CSS** (`motion-reduce:` utilities), never by rendering different markup from `useReducedMotion`: the server cannot know the preference, and React does not repair a mismatched `style` on hydration. The hero headline and the docs title have no entrance at all.
 
-**Theme toggle.** `next-themes` with `attribute="class"`, three states (light / dark / system). The dark variant follows the class rather than the media query, so the toggle wins over the OS in both directions.
+**Theme toggle.** `next-themes` with `attribute="class"`, three states (light / dark / system). The dark variant follows the class rather than the media query, so the toggle wins over the OS in both directions. A press that changes what is seen opens the new theme as a circle from the button (View Transitions); it is instant under reduced motion or without the API.
 
 ## Two things done by hand
 

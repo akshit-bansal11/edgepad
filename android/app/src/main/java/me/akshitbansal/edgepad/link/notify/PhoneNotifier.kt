@@ -27,7 +27,7 @@ class PhoneNotifier(
         val notice =
             Notification
                 .Builder(context, CHANNEL)
-                .setSmallIcon(R.drawable.ic_laptop)
+                .setSmallIcon(R.drawable.ic_notification)
                 .setSubText(app)
                 .setContentTitle(title)
                 .setContentText(body)

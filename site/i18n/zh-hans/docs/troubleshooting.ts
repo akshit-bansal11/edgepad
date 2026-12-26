@@ -46,7 +46,9 @@ const troubleshooting = {
     "在菜单栏菜单中选择**允许 Edgepad 控制这台 Mac…**，然后在打开的面板中启用 Edgepad。每次更新后 macOS 都会把 Edgepad 当作新应用，因此请重新授权，然后退出并重新打开 Edgepad。",
   "docs.troubleshooting.removeHeading": "卸载 Edgepad",
   "docs.troubleshooting.removeWindows":
-    "**Windows：**关闭**开机时启动**，选择**退出 Edgepad**，然后删除 exe 文件。设置会保留在 `%APPDATA%\\Edgepad` 中，直到你手动删除该文件夹。",
+    "**Windows：**关闭**开机时启动**，选择**退出 Edgepad**，然后删除 exe 文件。设置会保留在 `%LOCALAPPDATA%\\Edgepad` 中，直到你手动删除该文件夹。",
+  "docs.troubleshooting.removeWindowsSetup":
+    "**Windows（安装版）：** 在**设置 > 应用 > 安装的应用**中卸载 Edgepad。你的设置会保留。",
   "docs.troubleshooting.removeMac":
     "**Mac：**关闭**登录时启动**，从菜单栏退出 Edgepad，然后删除 `Edgepad.app`。",
   "docs.troubleshooting.removeLinux":

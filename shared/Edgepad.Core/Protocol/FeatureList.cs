@@ -3,31 +3,28 @@ using System.Text;
 namespace Edgepad.Protocol;
 
 /// <summary>
-/// TEXT 9 is one frame that replaces the last one, so the features must fit <see cref="FrameCodec.MaxTextBytes"/>. With everything
-/// on they do not; whole tokens are then left out, least needed first, never part of one.
+/// The features go out in two frames, TEXT 64 FEATURES_MORE and then TEXT 9, because with everything on they pass
+/// <see cref="FrameCodec.MaxTextBytes"/>. The phone's features are both together, so which frame a token is in means nothing.
 /// </summary>
 internal static class FeatureList
 {
-    // Left out first is last here. No phone reads qrpair.
-    private static readonly string[] Shed = [Feature.MediaSwitch, Feature.Running, Feature.ScreenPeek, Feature.Hibernate, Feature.QrPair];
-
-    /// <summary>A "/"-joined list as it is when it fits; else the tokens of <see cref="Shed"/> go to its end and it is cut at a whole token.</summary>
-    public static string Fit(string joined)
+    /// <summary>
+    /// The pair to send, in this order, for a "/"-joined list: TEXT 64 with the whole tokens that do not fit TEXT 9, sent empty
+    /// too so that it replaces the last one, then TEXT 9. The tests hold every token there is to these two frames.
+    /// </summary>
+    public static Text[] Frames(string joined)
     {
-        if (Encoding.UTF8.GetByteCount(joined) <= FrameCodec.MaxTextBytes)
+        List<string> first = [];
+        List<string> more = [];
+        var room = FrameCodec.MaxTextBytes + 1;
+        foreach (var token in joined.Split('/', StringSplitOptions.RemoveEmptyEntries))
         {
-            return joined;
+            // Each token costs itself and a slash; the first has none, which the one spare byte of room covers.
+            var cost = Encoding.UTF8.GetByteCount(token) + 1;
+            (cost <= room ? first : more).Add(token);
+            room -= cost <= room ? cost : 0;
         }
 
-        List<string> kept = [.. joined.Split('/').OrderBy(token => Array.IndexOf(Shed, token))];
-        List<string> dropped = [];
-        while (Encoding.UTF8.GetByteCount(string.Join('/', kept)) > FrameCodec.MaxTextBytes)
-        {
-            dropped.Add(kept[^1]);
-            kept.RemoveAt(kept.Count - 1);
-        }
-
-        Log.Write($"Features: no room in one frame for {string.Join(", ", dropped)}");
-        return string.Join('/', kept);
+        return [new Text((byte)TextKind.FeaturesMore, string.Join('/', more)), new Text((byte)TextKind.Features, string.Join('/', first))];
     }
 }

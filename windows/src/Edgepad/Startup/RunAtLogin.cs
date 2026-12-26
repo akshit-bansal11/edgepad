@@ -15,6 +15,9 @@ internal static class RunAtLogin
     private const string KeyPath = @"Software\Microsoft\Windows\CurrentVersion\Run";
     private const string ValueName = "Edgepad";
 
+    // The same failure is logged once.
+    private static string? readFailure;
+
     /// <summary>Whether this app starts at sign-in. False when the key cannot be read.</summary>
     public static bool IsEnabled
     {
@@ -23,13 +26,40 @@ internal static class RunAtLogin
             try
             {
                 using var key = Registry.CurrentUser.OpenSubKey(KeyPath);
-                return key?.GetValue(ValueName) is string;
+                var enabled = key?.GetValue(ValueName) is string;
+                readFailure = null;
+                return enabled;
             }
             catch (Exception e) when (e is System.Security.SecurityException or UnauthorizedAccessException or IOException)
             {
-                Log.Write($"Start with Windows could not be read: {e.Message}");
+                if (readFailure != e.Message)
+                {
+                    readFailure = e.Message;
+                    Log.Write($"Start with Windows could not be read: {e.Message}");
+                }
+
                 return false;
             }
+        }
+    }
+
+    /// <summary>What the Run key runs: at sign-in Edgepad starts with no window.</summary>
+    internal static string Command(string exe) => $"\"{exe}\" {SingleInstance.BackgroundOption}";
+
+    /// <summary>Removes the value only when it starts <paramref name="exe"/>: another copy's stays.</summary>
+    public static void RemoveFor(string exe)
+    {
+        try
+        {
+            using var key = Registry.CurrentUser.OpenSubKey(KeyPath, writable: true);
+            if (key is not null && string.Equals(key.GetValue(ValueName) as string, Command(exe), StringComparison.OrdinalIgnoreCase))
+            {
+                key.DeleteValue(ValueName, throwOnMissingValue: false);
+            }
+        }
+        catch (Exception e) when (e is System.Security.SecurityException or UnauthorizedAccessException or IOException)
+        {
+            Log.Write($"Start with Windows could not be removed: {e.Message}");
         }
     }
 
@@ -42,7 +72,7 @@ internal static class RunAtLogin
             if (enabled)
             {
                 var exe = Environment.ProcessPath ?? throw new InvalidOperationException("The running executable has no path");
-                key.SetValue(ValueName, $"\"{exe}\"");
+                key.SetValue(ValueName, Command(exe));
             }
             else
             {

@@ -40,7 +40,7 @@ object UpdateNotice {
         val notice =
             Notification
                 .Builder(context, CHANNEL)
-                .setSmallIcon(R.drawable.ic_laptop)
+                .setSmallIcon(R.drawable.ic_notification)
                 .setContentTitle(name)
                 .setContentText(context.getString(R.string.updates_notify_text, version))
                 .setContentIntent(open)

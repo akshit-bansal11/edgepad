@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="controls_displays">Ekranlar</string>
+  <string name="display_needs_network">Wi-Fi veya USB gerekli</string>
+  <string name="display_screen">Dizüstü ekranı</string>
+  <string name="display_connecting">Bağlanıyor…</string>
+  <string name="display_locked">Dizüstü kilitli</string>
+    <string name="display_asking">Dizüstü bilgisayardaki istemi yanıtlayın</string>
+  <string name="display_no_encoder">Bu dizüstü video kodlayamıyor</string>
+  <string name="display_no_decoder">Bu telefon bu videoyu oynatamıyor</string>
+  <string name="display_stopped">Dizüstünden durduruldu</string>
+  <string name="display_busy">Başka bir telefon izliyor</string>
+  <string name="display_lost">Bağlantı kesildi</string>
+  <string name="display_share_phone">Bu telefonu dizüstünde göster</string>
+  <string name="display_share_stop">Paylaşımı durdur</string>
+  <string name="display_sharing">Bu telefon dizüstünde gösteriliyor</string>
+  <string name="display_share_channel">Ekran paylaşımı</string>
+  <string name="display_share_denied">Ekran paylaşımına izin verilmedi</string>
+  <string name="display_share_failed">Bu telefonun ekranı paylaşılamadı</string>
+  <string name="display_share_no_encoder">Bu telefon ekranını kodlayamıyor</string>
+  <string name="display_share_notifications">Bu telefonu paylaşmak için bildirimlere izin verin</string>
+  <string name="display_uses_title">Bu telefonun ekranını gösterme</string>
+  <string name="display_uses_body">Bu telefonun ekranını, yalnızca düğmeye dokunup Android’in sorusuna izin verdikten sonra dizüstünüze gönderir; bildirimde durdurma düğmesi vardır.</string>
+  <string name="display_window_busy">Dizüstündeki pencere başka bir şey gösteriyor</string>
+</resources>

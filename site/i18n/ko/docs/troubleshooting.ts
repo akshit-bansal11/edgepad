@@ -52,7 +52,9 @@ const troubleshooting = {
     "메뉴 막대 메뉴에서 **Edgepad가 이 Mac을 제어하도록 허용…**을 선택하고 열린 창에서 Edgepad를 켜세요. 업데이트할 때마다 macOS가 Edgepad를 새 앱으로 취급하므로 다시 허용한 다음 Edgepad를 종료하고 다시 여세요.",
   "docs.troubleshooting.removeHeading": "Edgepad 제거",
   "docs.troubleshooting.removeWindows":
-    "**Windows:** **Windows 시작 시 실행**을 끄고 **Edgepad 종료**를 선택한 다음 .exe 파일을 삭제하세요. 설정은 그 폴더를 삭제할 때까지 `%APPDATA%\\Edgepad`에 남아 있어요.",
+    "**Windows:** **Windows 시작 시 실행**을 끄고 **Edgepad 종료**를 선택한 다음 .exe 파일을 삭제하세요. 설정은 그 폴더를 삭제할 때까지 `%LOCALAPPDATA%\\Edgepad`에 남아 있어요.",
+  "docs.troubleshooting.removeWindowsSetup":
+    "**Windows(설치한 경우):** **설정 > 앱 > 설치된 앱**에서 Edgepad를 제거하세요. 설정은 그대로 남아요.",
   "docs.troubleshooting.removeMac":
     "**Mac:** **로그인 시 시작**을 끄고 메뉴 막대에서 Edgepad를 종료한 다음 `Edgepad.app`을 삭제하세요.",
   "docs.troubleshooting.removeLinux":

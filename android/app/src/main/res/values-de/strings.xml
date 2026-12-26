@@ -285,11 +285,8 @@
   <string name="shape_target_lock_pad">Touchpad sperren</string>
 
   <string name="settings_surface">Steuerfläche</string>
-  <string name="settings_display">Anzeige</string>
   <string name="settings_controls">Reglerfarbe</string>
   <string name="settings_system">Einstellungen</string>
-  <string name="keyboard_settings_title">Tastatureinstellungen</string>
-  <string name="gamepad_settings_title">Gamepad-Einstellungen</string>
   <string name="updates_title">Updates</string>
   <string name="updates_notice_text">Tippe, um die Aktualisierung von Edgepad abzuschließen</string>
   <string name="updates_auto">Täglich nach Updates suchen</string>
@@ -314,7 +311,7 @@
   <string name="updates_release_notes">Versionshinweise</string>
   <string name="update_available">Update verfügbar</string>
   <string name="licences_title">Lizenzen</string>
-  <string name="licences_body">Lato, die Schrift: SIL Open Font License 1.1.\nLucide, die Symbole: ISC License.\nAndroidSVG, das die Player-Logos zeichnet: Apache License 2.0.\nZXing, das den QR-Code liest: Apache License 2.0.\nCameraX, die Kamera: Apache License 2.0.</string>
+  <string name="licences_body">Lato, die Schrift: SIL Open Font License 1.1.\nLucide, die Symbole: ISC License.\nFeather: MIT License.\nAndroidSVG, das die Player-Logos zeichnet: Apache License 2.0.\nZXing, das den QR-Code liest: Apache License 2.0.\nCameraX, die Kamera: Apache License 2.0.</string>
   <string name="about_sends">Dieses Handy sendet nur die Update-Abfrage an github.com und ein Update, das du herunterladen willst. Welche Ziele die Laptop-App erreicht und wann, steht unter Was Edgepad verwendet.</string>
   <string name="updates_install_failed">Das Update konnte nicht installiert werden. Lade es von der Release-Seite herunter und installiere es von Hand.</string>
   <string name="settings_version">Edgepad %1$s · Protokoll %2$d</string>
@@ -436,7 +433,6 @@
   <string name="controls_per_page_value">%1$d</string>
   <string name="controls_rows">Zeilen</string>
   <string name="controls_rows_auto">Automatisch</string>
-  <string name="controls_settings_open">Steuerungseinstellungen</string>
   <string name="power_lock">Sperren</string>
   <string name="power_sleep">Standby</string>
   <string name="power_hibernate">Ruhezustand</string>
@@ -487,7 +483,6 @@
   <string name="capture_unavailable">Dieser Laptop hat nicht gemeldet, dass er aufnehmen kann. Aktualisiere Edgepad darauf und verbinde dich erneut.</string>
   <string name="macros_run">%1$s ausführen</string>
   <string name="macros_close">%1$s schließen</string>
-  <string name="macros_settings">Makro-Einstellungen</string>
   <string name="macros_labels">Makrobeschriftungen</string>
   <string name="macros_icons_title">Symbole</string>
   <string name="macros_icon_size">Symbolgröße</string>
@@ -536,7 +531,6 @@
   <string name="battery_spoken_low">%1$s %2$s, niedrig</string>
   <string name="battery_more_low">%1$s, niedrig</string>
   <string name="list_separator">", "</string>
-  <string name="appearance_summary">%1$s, %2$s</string>
   <string name="sentences_joined">%1$s %2$s</string>
   <string name="battery_percent">%1$d %%</string>
   <string name="battery_more">+%1$d</string>
@@ -549,8 +543,8 @@
   <string name="unavailable_no_tool">Dem Laptop fehlt ein Programm, das dafür nötig ist.</string>
   <string name="unavailable_no_permission">Der Laptop hat das noch nicht erlaubt.</string>
   <string name="capture_recording_laptop">Aufnahme auf dem Laptop</string>
-  <string name="xfer_send">Datei senden</string>
-  <string name="xfer_send_folder">Ordner senden</string>
+  <string name="send_files">Dateien</string>
+  <string name="send_folder">Ordner</string>
   <string name="xfer_folders_need_both">Unterordner brauchen Edgepad 5.5 auf beiden Geräten.</string>
   <string name="xfer_folder_skipped">Aus diesem Ordner nicht gesendet: %1$d (nicht lesbar oder Pfad zu lang)</string>
   <string name="xfer_folder_empty">Dieser Ordner hat keine Dateien zum Senden</string>

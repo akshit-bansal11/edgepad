@@ -132,7 +132,7 @@ Edgepad가 만들어지는 책상이에요. 키보드 위 거치대에 세워 �
 | 위치 | 요구 사항 | 다운로드 | 참고 |
 | --- | --- | --- | --- |
 | 휴대전화 | Android 10 이상 | `Edgepad-<version>.apk` | 이 출처에서 앱 설치를 허용하세요. 이후 릴리스는 덮어써서 설치되며, 앱이 직접 내려받을 수도 있어요. |
-| Windows 노트북 | Windows 10 버전 2004 이상, 64비트 | `Edgepad-<version>.exe` | 단일 실행 파일이에요. 코드 서명이 되어 있지 않아 SmartScreen이 물을 수 있어요. **추가 정보**를 누른 뒤 **실행**을 선택하세요. |
+| Windows 노트북 | Windows 10 버전 2004 이상, 64비트 | `Edgepad-<version>-setup.exe` | 설치 프로그램이며 관리자 권한이 필요 없어요. `Edgepad-<version>.exe`는 같은 앱의 휴대용 단일 파일이에요. 코드 서명이 되어 있지 않아 SmartScreen이 물을 수 있어요. **추가 정보**를 누른 뒤 **실행**을 선택하세요. |
 | Mac 노트북 | macOS 13 이상 | `Edgepad-<version>-mac.zip` | Apple Silicon과 Intel을 지원해요. Ad hoc 서명만 되어 있고 공증되지 않았으므로, 시스템 설정에서 **확인 없이 열기**를 선택하세요. 테스트 중이에요. |
 | Linux 노트북 | 64비트, BlueZ, systemd-logind | `Edgepad-<version>-linux-x64.tar.gz`, ARM 노트북은 `-linux-arm64.tar.gz` | root 권한으로 `install.sh`를 실행한 뒤 한 번 로그아웃했다가 다시 로그인하세요. 테스트 중이며, arm64 빌드는 아직 실제 기기에서 실행해 보지 않았어요. |
 

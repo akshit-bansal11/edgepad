@@ -504,6 +504,7 @@ class Deck(
             gravity = Gravity.CENTER
             minHeight = ui.dp(Space.BUTTON)
             fixed?.let { background = tileBackground(it.editing) }
+            pressScales(this)
             ui.tappable(this, if (fixed != null) Space.CARD_RADIUS else Space.PANEL_RADIUS) { launch(tile, this) }
             reorderable(this, tile, position)
             // A long name is cut rather than wrapped, so every button in the grid stays one row tall.

@@ -10,6 +10,7 @@ using Edgepad.Network;
 using Edgepad.Notify;
 using Edgepad.Power;
 using Edgepad.Startup;
+using Edgepad.Streaming;
 using Edgepad.Transfer;
 using Edgepad.Trust;
 using Edgepad.Ui;
@@ -20,7 +21,7 @@ namespace Edgepad;
 
 internal sealed partial class TrayContext
 {
-    public TrayContext(EventWaitHandle quit)
+    public TrayContext(EventWaitHandle quit, bool atSignIn)
     {
         // First, because the menu's Opening handler below reads it.
         networkSettings = NetworkSettings.ForCurrentUser(pin.Folder);
@@ -33,7 +34,9 @@ internal sealed partial class TrayContext
         dropCircleSetting = DropCircleSetting.In(pin.Folder);
         sendMenuSetting = ShellMenu.SettingIn(pin.Folder);
         wakeSetting = WakeSetting.In(pin.Folder);
-        dragWatch = new DragWatch(SendDropped);
+        relaySetting = RelaySetting.In(pin.Folder, new DpapiKeyProtector());
+        guestSetting = GuestSetting.In(pin.Folder);
+        dragWatch = new DragWatch(SendPicked);
         updateSetting = UpdateSetting.ForCurrentUser(pin.Folder);
         updateChoice = new UpdateChoice(Path.Combine(pin.Folder, "update-choice.txt"));
 
@@ -52,7 +55,8 @@ internal sealed partial class TrayContext
         startWithWindows.Click += (_, _) => SaveStartWithWindows(startWithWindows.Checked);
         dropCircleRow.Click += (_, _) => SaveDropCircle(dropCircleRow.Checked);
         sendMenuRow.Click += (_, _) => SaveSendMenu(sendMenuRow.Checked);
-        sendFileRow.Click += (_, _) => PickAndSendFile();
+        sendFilesRow.Click += (_, _) => PickAndSendFiles();
+        sendFolderRow.Click += (_, _) => PickAndSendFolder();
         transfersRow.Click += (_, _) => RevealTransfers();
         macrosRow.Click += (_, _) => MacroEditor.Show(macros);
         securityRow.Click += (_, _) => ShowSecurity();
@@ -74,20 +78,8 @@ internal sealed partial class TrayContext
         discordRow.Click += (_, _) => Open(DiscordUrl, Strings.What_Discord);
         supportRow.Click += (_, _) => Open("mailto:" + SupportEmail, Strings.What_Support);
         installRow.Click += (_, _) => _ = InstallUpdateAsync();
-        laterRow.Click += (_, _) =>
-        {
-            updateChoice.Later(DateTimeOffset.UtcNow);
-            HideUpdateRows();
-        };
-        skipRow.Click += (_, _) =>
-        {
-            if (offered is { } version)
-            {
-                updateChoice.Skip(version);
-            }
-
-            HideUpdateRows();
-        };
+        laterRow.Click += (_, _) => LaterUpdate();
+        skipRow.Click += (_, _) => SkipUpdate();
         bluetoothRow.Click += (_, _) => Open("ms-settings:bluetooth", Strings.What_Bluetooth);
         networkProblem.Click += (_, _) => OpenLog();
         openLog.Click += (_, _) => OpenLog();
@@ -110,10 +102,13 @@ internal sealed partial class TrayContext
         settingsMenu.Items.Add(restartSeparator);
         settingsMenu.Items.Add(restartAdminSettingsRow);
         settingsRow.DropDown = settingsMenu;
-        settingsMenu.Opening += (_, _) => settingsMenu.Restyle();
+        settingsMenu.Opening += (_, _) =>
+        {
+            TrayRows.Trim(settingsMenu.Items);
+            settingsMenu.Restyle();
+        };
 
         clipboardMenu.Items.Add(clipboardRow);
-        clipboardMenu.Items.Add(clipHistoryRow);
         clipboardMenu.Items.Add(hotkeyRow);
         clipboardGroup.DropDown = clipboardMenu;
         clipboardMenu.Opening += (_, _) => clipboardMenu.Restyle();
@@ -125,9 +120,13 @@ internal sealed partial class TrayContext
         notificationsMenu.Opening += (_, _) => notificationsMenu.Restyle();
 
         connectionsMenu.Items.Add(networkRow);
+        connectionsMenu.Items.Add(remoteRow);
+        connectionsMenu.Items.Add(wakeRow);
+        connectionsMenu.Items.Add(new MenuSeparator());
         connectionsMenu.Items.Add(securityRow);
         connectionsMenu.Items.Add(qrPairRow);
-        connectionsMenu.Items.Add(wakeRow);
+        connectionsMenu.Items.Add(new MenuSeparator());
+        connectionsMenu.Items.Add(guestRow);
         connectionsGroup.DropDown = connectionsMenu;
         connectionsMenu.Opening += (_, _) => connectionsMenu.Restyle();
 
@@ -137,31 +136,64 @@ internal sealed partial class TrayContext
         integrationsGroup.DropDown = integrationsMenu;
         integrationsMenu.Opening += (_, _) => integrationsMenu.Restyle();
 
-        // The header is the menu's own. Under it, in the order the plan fixes: the update, then whatever is wrong or
-        // needs doing (rows that stay hidden while all is well), then the switches, the windows, the help, and Quit.
-        menu.Items.Add(transfersRow);
+        // The header is the menu's own. Under it, the groups in TrayRows' order.
         updateMenu.Items.Add(installRow);
         updateMenu.Items.Add(laterRow);
         updateMenu.Items.Add(skipRow);
         updateMenu.Opening += (_, _) => updateMenu.Restyle();
 
-        menu.Items.Add(update);
-        menu.Items.Add(bluetoothRow);
-        menu.Items.Add(networkProblem);
-        menu.Items.Add(firewallRow);
-        menu.Items.Add(restartAdminRow);
-        menu.Items.Add(new MenuSeparator());
-        menu.Items.Add(sendFileRow);
-        menu.Items.Add(pairPhoneRow);
-        menu.Items.Add(macrosRow);
-        menu.Items.Add(clipboardGroup);
-        menu.Items.Add(notificationsGroup);
-        menu.Items.Add(new MenuSeparator());
-        menu.Items.Add(connectionsGroup);
-        menu.Items.Add(integrationsGroup);
-        menu.Items.Add(settingsRow);
-        menu.Items.Add(new MenuSeparator());
-        menu.Items.Add(Row(Strings.Menu_Quit, Icons.Close, QuitFromMenu));
+        sendTrayMenu.Items.Add(sendFilesRow);
+        sendTrayMenu.Items.Add(sendFolderRow);
+        sendRow.DropDown = sendTrayMenu;
+        sendTrayMenu.Opening += (_, _) => sendTrayMenu.Restyle();
+
+        camerasMenu.Items.Add(phoneCameraRow);
+        camerasMenu.Items.Add(laptopCameraRow);
+        camerasMenu.Items.Add(cameraSetupRow);
+        camerasGroup.DropDown = camerasMenu;
+        camerasMenu.Opening += (_, _) => camerasMenu.Restyle();
+
+        var rows = new Dictionary<TrayRow, ToolStripItem>
+        {
+            [TrayRow.Update] = update,
+            [TrayRow.NetworkProblem] = networkProblem,
+            [TrayRow.Firewall] = firewallRow,
+            [TrayRow.Bluetooth] = bluetoothRow,
+            [TrayRow.RestartAdmin] = restartAdminRow,
+            [TrayRow.Driver] = driverRow,
+            [TrayRow.ShowScreen] = showScreenRow,
+            [TrayRow.SendFile] = sendRow,
+            [TrayRow.Transfers] = transfersRow,
+            [TrayRow.ClipboardHistory] = clipHistoryRow,
+            [TrayRow.Macros] = macrosRow,
+            [TrayRow.Cameras] = camerasGroup,
+            [TrayRow.Clipboard] = clipboardGroup,
+            [TrayRow.Notifications] = notificationsGroup,
+            [TrayRow.PairPhone] = pairPhoneRow,
+            [TrayRow.Connections] = connectionsGroup,
+            [TrayRow.Integrations] = integrationsGroup,
+            [TrayRow.Settings] = settingsRow,
+            [TrayRow.Quit] = Row(Strings.Menu_Quit, Icons.Close, QuitFromMenu),
+        };
+        foreach (var group in TrayRows.Groups)
+        {
+            menu.Items.Add(new MenuSeparator());
+
+            // The viewer and camera rows come and go: ApplyViews puts them in.
+            foreach (var row in group)
+            {
+                if (rows.TryGetValue(row, out var item))
+                {
+                    menu.Items.Add(item);
+                }
+            }
+        }
+
+        showScreenRow.Click += (_, _) => ToggleShowScreen();
+        driverRow.Click += (_, _) => Open(DriverUrl, Strings.What_DriverPage);
+        phoneCameraRow.Click += (_, _) => SetPhoneCamera(phoneCameraRow.Checked);
+        laptopCameraRow.Click += (_, _) => SetLaptopCamera(laptopCameraRow.Checked);
+        cameraSetupRow.Click += (_, _) => _ = SetUpCameraAsync();
 
         // Read the settings each time the menu opens, so it never shows a stale state.
         menu.Opening += (_, _) =>
@@ -170,6 +202,7 @@ internal sealed partial class TrayContext
             dropCircleRow.Checked = dropCircleSetting.Enabled;
             sendMenuRow.Checked = sendMenuSetting.Enabled;
             wakeRow.Checked = wakeSetting.Enabled;
+            guestRow.Checked = guestSetting.Enabled;
             transfersRow.Available = toast?.CanReveal == true;
             developerRow.Checked = integrations.Settings.Flag(IntegrationSettings.Developer);
             securityRow.Hint = SecurityWindow.LevelName(pin.Level);
@@ -181,18 +214,16 @@ internal sealed partial class TrayContext
             checkUpdates.Checked = updateSetting.Enabled;
             openLog.Enabled = File.Exists(Log.FilePath);
             macrosRow.Hint = Strings.Menu_MacrosCount.Fill(macros.Macros.Count, MacroStore.MaxMacros);
+            RefreshScreenRow();
+            RefreshCameraRows();
+            ApplyViews();
+            TrayRows.Trim(menu.Items);
             menu.Restyle();
         };
 
         // The exe's own icon (ApplicationIcon in the project), so the tray shows the Edgepad mark.
         var mark = ExeIcon();
         icon = new NotifyIcon { Icon = mark ?? SystemIcons.Application, Text = "Edgepad", ContextMenuStrip = menu, Visible = true };
-        icon.BalloonTipClicked += (_, _) =>
-        {
-            var act = balloonAction;
-            balloonAction = null;
-            act?.Invoke();
-        };
 
         // A right-click opens the menu through ContextMenuStrip. A left click opens the same one: the tray app
         // has no window for it to show instead, and one menu for both keeps a single keyboard-reachable path.
@@ -207,6 +238,7 @@ internal sealed partial class TrayContext
         // Creating the menu installed the WinForms context on this thread; status updates arrive from
         // Bluetooth threads and are marshalled back here.
         ui = SynchronizationContext.Current ?? new WindowsFormsSynchronizationContext();
+        notices = new PhoneToast(() => true);
 
         // A pairing key this account cannot open: that phone pairs again, and the owner is told once.
         pairedLinks.KeyUnreadable = name =>
@@ -266,7 +298,9 @@ internal sealed partial class TrayContext
             onTransferPaused: OnTransferPaused,
             notify: new NotifyHooks(() => phoneNotifySetting.Enabled, phoneToast.Show, () => laptopNotifySetting.Enabled && WindowsNotificationMonitor.Offered),
             wakeOn: () => wakeSetting.Enabled,
-            onFolder: folder => PostReceiveEnd(() => OnFolderAnnounced(folder)));
+            onFolder: folder => PostReceiveEnd(() => OnFolderAnnounced(folder)),
+            relayAddress: () => relay?.AddressText ?? "",
+            takesGuest: () => guestSetting.Enabled);
         AskNotificationAccessAtStart();
 
         // A paused batch held between files would wait out its cap when the phone is gone; ending it is what the session ending does.
@@ -321,11 +355,23 @@ internal sealed partial class TrayContext
             host.Accept,
             name => SetStatus(LaptopStatus.Paired(name)),
             () => host.IsRefusing);
+
+        // Off, and connecting nowhere, until the owner has typed a relay address. It hands phones to the same host.
+        relay = new RelayHost(identity, pairedLinks, host.Accept, () => host.IsRefusing, address => trust.Connections.Record(address, DateTimeOffset.UtcNow), Log.Write);
+        pairedLinks.Changed = relay.Reconcile;
+        relay.Away = ShowAway;
+        LiveViews.Shared.Changed += OnViews;
+        LaptopCamera.In(pin.Folder).Changed += OnViews;
+        phoneCamera = new CameraHost(host, pin.Folder);
+        phoneCamera.StateChanged += OnViews;
+        relay.Use(relaySetting.Load());
+        remoteRow.Click += (_, _) => ChangeRemote();
         pairPhoneRow.Click += (_, _) => PairPhoneWindow.Open(network);
         qrSetting = QrSetting.In(pin.Folder);
         network.Qr.Allowed = qrSetting.Enabled;
         qrPairRow.Click += (_, _) => SaveQrPairing(qrPairRow.Checked);
         wakeRow.Click += (_, _) => ToggleWake(wakeRow.Checked);
+        guestRow.Click += (_, _) => SaveGuest(guestRow.Checked);
         SystemEvents.PowerModeChanged += OnPowerModeChanged;
 
         // An update is a new exe with no rule. Held before the first listen, or Windows' own alert would come first.
@@ -348,17 +394,18 @@ internal sealed partial class TrayContext
                 {
                     AskFirstRun();
                     StartUpdateChecks();
+                    _ = StartCameraAsync(atSignIn);
                 },
                 null);
         }
         else
         {
             StartUpdateChecks();
+            _ = StartCameraAsync(atSignIn);
         }
 
         _ = StartMediaAsync();
 
-        // A newer Edgepad asks this one to quit through the event, so running an update takes over cleanly.
         new Thread(() => WaitForQuit(quit)) { IsBackground = true, Name = "edgepad-quit" }.Start();
     }
 }

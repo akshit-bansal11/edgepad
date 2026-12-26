@@ -326,6 +326,7 @@ internal sealed partial class Shell : IDisposable
             () => updateSetting.Enabled,
             () => qrSetting.Enabled,
             () => WakeSetting.Shared.Enabled,
+            () => server?.GuestOn == true,
             () => DropCircleSetting.Shared.Enabled,
             () => _ = Guard(ShowSecurityAsync),
             () => _ = Guard(ShowMacrosAsync),
@@ -346,6 +347,7 @@ internal sealed partial class Shell : IDisposable
             PairPhone,
             () => _ = Guard(ToggleQrAsync),
             () => _ = Guard(ToggleWakeAsync),
+            () => _ = Guard(ToggleGuestAsync),
             () => _ = Guard(ToggleDropCircleAsync),
             () => _ = Guard(QuitFromMenuAsync));
         if (LinuxDashboard.Shared is { } shared)
@@ -615,6 +617,17 @@ internal sealed partial class Shell : IDisposable
         if (WakeSetting.Shared.Enabled && await Task.Run(WakeAdvice) is { } advice)
         {
             await Dialogs.Inform(null, advice);
+        }
+    }
+
+    /// <summary>The second-player switch. It acts at once, whether or not it could be saved; off ends the guest.</summary>
+    private async Task ToggleGuestAsync()
+    {
+        var saved = server?.FlipGuest() ?? true;
+        RefreshViews();
+        if (!saved)
+        {
+            await Dialogs.Inform(null, LinuxStrings.Error_NotSavedAfterRestart);
         }
     }
 

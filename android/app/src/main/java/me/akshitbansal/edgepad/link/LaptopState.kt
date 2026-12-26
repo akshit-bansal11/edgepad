@@ -67,6 +67,13 @@ class LaptopState(
     var app = ""
         private set
 
+    /** The laptop's Stop on the view of its screen: only a tap opens it again, also after a reconnect. */
+    var viewStopped = false
+
+    /** The laptop admitted this phone as player 2 (TEXT ROLE): a gamepad and nothing else. Per connection. */
+    var guest = false
+        private set
+
     // The last player that was named: what the icons held belong to, kept across the empty text of a pause.
     private var player = ""
 
@@ -141,12 +148,17 @@ class LaptopState(
     var features: Set<Feature> = emptySet()
         private set
 
+    // TEXT 64: what did not fit the TEXT 9 that follows it.
+    private var moreFeatures: Set<Feature> = emptySet()
+
     /**
      * Forgets [features] for a new connection. They are said once a connection and never withdrawn, so the same
      * laptop updated to a build without one, or older than TEXT 9, would otherwise keep offering what it last had.
      */
     fun forgetFeatures() {
         features = emptySet()
+        guest = false
+        moreFeatures = emptySet()
         padStatus = null
         macroCap = MACRO_SLOTS
         macroPages.forget()
@@ -404,7 +416,8 @@ class LaptopState(
                     TextKind.MACRO_OPEN_MORE -> return openMore(frame.text)
                     TextKind.MACRO_ICON -> return iconChunk(frame.text)
                     TextKind.PAD_STATUS -> padStatus = PadStatus.of(frame.text)
-                    TextKind.FEATURES -> features = features(frame.text)
+                    TextKind.FEATURES_MORE -> moreFeatures = features(frame.text)
+                    TextKind.FEATURES -> features = features(frame.text) + moreFeatures
                     TextKind.SCREEN_SIZE -> screenSize = size(frame.text) ?: return false
                     TextKind.SIGN_STATUS -> signStatus = SignStatus.of(frame.text)
                     TextKind.DEVICE -> return device(frame.text)
@@ -433,6 +446,7 @@ class LaptopState(
                     TextKind.MACRO_FOLDERS -> macroFolders = MacroMeta.folders(frame.text)
                     TextKind.MEDIA_PLAYERS -> if (!heardPlayers(frame.text)) return false
                     TextKind.MACRO_PAGE -> return macroPages.take(frame.text)
+                    TextKind.ROLE -> guest = frame.text == GUEST_ROLE
                     null -> return dropText()
                     else -> return false
                 }
@@ -660,6 +674,7 @@ class LaptopState(
 
         private const val INPUT_BLOCKED = "blocked"
         private const val INPUT_OK = "ok"
+        private const val GUEST_ROLE = "guest"
 
         /** "idhex/os/name". */
         private const val DEVICE_FIELDS = 3

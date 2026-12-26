@@ -6,7 +6,7 @@ const credits = {
   "docs.credits.title": "Lisans ve teşekkürler",
   "docs.credits.lede": "MIT.",
   "docs.credits.icons":
-    "Telefon uygulamasının simgeleri Edgepad’in kendi için çizilmiş simgeleridir. Masaüstü uygulamalarının simgeleri ISC lisanslı {lucide} simgeleridir; Feather’dan alınan birkaç simge ise MIT lisanslıdır. Masaüstü uygulamaları Lucide’in kendi yollarını çizer ve lisans metni exe dosyasının içinde simgelerin yanında yer alır. Uygulama logosundaki müzik notası hâlâ Lucide’e ait olduğu için APK dosyası da bu metni `assets/licenses/Lucide-LICENSE.txt` olarak taşır.",
+    "Telefon uygulamasının simgelerinin çoğu ISC lisanslı {lucide} simgelerine göre çizilmiştir, Feather’dan gelen kısımlar MIT lisanslıdır; geri kalanı Edgepad’in kendi simgeleridir. Masaüstü uygulamalarının simgeleri kısmen Lucide’in kendi yolları, kısmen Edgepad’in çizimleridir ve lisans metni exe dosyasının içinde simgelerin yanında yer alır. APK dosyası da bu metni `assets/licenses/Lucide-LICENSE.txt` olarak taşır.",
   "docs.credits.typeface":
     "Yazı tipi, Łukasz Dziedzic tarafından tasarlanan ve SIL Open Font License 1.1 lisansına sahip {lato} yazı tipidir. Her iki uygulama da bu yazı tipini içerir ve lisansı APK içinde `assets/licenses/Lato-OFL.txt` olarak, exe içinde ise yazı tiplerinin yanında yer alır. Bu site kodu aynı lisans altındaki {jetbrainsMono} yazı tipiyle gösterir.",
   "docs.credits.logos":

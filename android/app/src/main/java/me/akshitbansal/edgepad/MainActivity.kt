@@ -1,6 +1,7 @@
 package me.akshitbansal.edgepad
 
 import android.app.Activity
+import android.app.AlertDialog
 import android.content.Context
 import android.content.Intent
 import android.os.Build
@@ -32,7 +33,9 @@ import me.akshitbansal.edgepad.link.LinkNotice
 import me.akshitbansal.edgepad.link.LinkSession
 import me.akshitbansal.edgepad.link.MainScheduler
 import me.akshitbansal.edgepad.link.PhoneBattery
+import me.akshitbansal.edgepad.link.PhoneNetworks
 import me.akshitbansal.edgepad.link.ShareTarget
+import me.akshitbansal.edgepad.link.StreamAsks
 import me.akshitbansal.edgepad.link.Sweep
 import me.akshitbansal.edgepad.link.TetherProbe
 import me.akshitbansal.edgepad.link.TileStatus
@@ -60,6 +63,7 @@ import me.akshitbansal.edgepad.screens.ClipboardSheet
 import me.akshitbansal.edgepad.screens.ControlsPopup
 import me.akshitbansal.edgepad.screens.DeviceRef
 import me.akshitbansal.edgepad.screens.DeviceSource
+import me.akshitbansal.edgepad.screens.DisplayScreen
 import me.akshitbansal.edgepad.screens.GamepadScreen
 import me.akshitbansal.edgepad.screens.HidScreen
 import me.akshitbansal.edgepad.screens.LiveBatteries
@@ -71,9 +75,11 @@ import me.akshitbansal.edgepad.screens.PowerBanner
 import me.akshitbansal.edgepad.screens.PresenterScreen
 import me.akshitbansal.edgepad.screens.QrScanScreen
 import me.akshitbansal.edgepad.screens.ReconnectingScreen
+import me.akshitbansal.edgepad.screens.SendSheet
 import me.akshitbansal.edgepad.screens.SheetRegistry
 import me.akshitbansal.edgepad.screens.SystemHub
 import me.akshitbansal.edgepad.screens.SystemScreen
+import me.akshitbansal.edgepad.screens.ThemeReveal
 import me.akshitbansal.edgepad.screens.Ui
 import me.akshitbansal.edgepad.screens.WhatsNewSheet
 import me.akshitbansal.edgepad.screens.XferCard
@@ -84,6 +90,7 @@ import me.akshitbansal.edgepad.surface.ControlSurface
 import me.akshitbansal.edgepad.surface.Strokes
 import me.akshitbansal.edgepad.update.UpdateChoice
 import me.akshitbansal.edgepad.update.Updates
+import me.akshitbansal.edgepad.video.RemoteStreams
 
 /**
  * One activity for every screen: the guide on the first run and from Settings, the Devices list, the
@@ -136,33 +143,30 @@ class MainActivity :
         SHARING,
         SETTINGS,
         SETTINGS_CONNECTION,
-        SETTINGS_SCREENS,
+        SETTINGS_SHARING,
+        SETTINGS_TRACKPAD,
+        SETTINGS_DIALS,
+        SETTINGS_CONTROLS,
+        SETTINGS_KEYBOARD,
+        SETTINGS_MACROS,
+        SETTINGS_CAPTURE,
+        SETTINGS_PRESENTER,
         SETTINGS_APPEARANCE,
         SETTINGS_HELP,
-        SETTINGS_ADVANCED,
         SETTINGS_ABOUT,
-        SURFACE_SETTINGS,
-        SURFACE_DIALS,
-        SURFACE_DISPLAY,
         CORNERS,
         GESTURES,
         SHAPES,
         SHAPE_DRAW,
         DIAL_FEEL,
-        APPEARANCE,
         PROFILES,
         OVERLAYS,
         OVERLAY_LAYOUT,
         GAMEPAD_LAYOUT,
-        KEYBOARD_SETTINGS,
-        GAMEPAD_SETTINGS,
-        MACRO_SETTINGS,
-        CONTROLS_SETTINGS,
         ACCESSIBILITY,
-        CAPTURE_SETTINGS,
-        PRESENTER_SETTINGS,
         CAPTURE,
         ANNOTATE,
+        DISPLAY,
         PRESENTER,
         SYSTEM,
         DEVELOPER,
@@ -190,10 +194,17 @@ class MainActivity :
         val settingsReturn: Screen,
         val resumeScreen: Screen?,
         val childFrom: Screen?,
+        val settingsFromControls: Boolean,
+        val settingsQuery: String,
+        val settingsLeft: Int,
+        val scrolled: Map<String, Int>,
         val devicesFromSettings: Boolean,
         val dialsHidden: Boolean,
         val mediaHidden: Boolean,
         val mediaFromFocus: Boolean,
+        /** An Annotate session kept open behind Settings, and its drawing. */
+        val annotating: Boolean,
+        val annotateStrokes: Strokes?,
     )
 
     internal val handler = Handler(Looper.getMainLooper())
@@ -271,6 +282,13 @@ class MainActivity :
 
     /** The Bluetooth keyboard and mouse page while it is the screen: registered with the system only then. */
     internal var hidPage: HidScreen? = null
+    internal var displayPage: DisplayScreen? = null
+
+    /** The "Let this laptop turn on the camera?" question while it is up. */
+    internal var consentDialog: AlertDialog? = null
+
+    /** The "Show this phone's screen on this laptop?" question while it is up. */
+    internal var screenDialog: AlertDialog? = null
 
     /** The page's permissions were refused once: Allow then opens the app's system settings instead. */
     internal var hidRefused = false
@@ -333,6 +351,7 @@ class MainActivity :
     internal var batterySheet: BatterySheet? = null
     internal var whatsNewSheet: WhatsNewSheet? = null
     internal var clipboardSheet: ClipboardSheet? = null
+    internal var sendSheet: SendSheet? = null
 
     /** Everything open that is bound to the selected laptop; a switch of laptop closes all of it. */
     internal val sheets = SheetRegistry()
@@ -340,7 +359,16 @@ class MainActivity :
     internal var screen = Screen.PAIRING
     internal var settingsReturn = Screen.PAIRING
 
-    /** Set to Settings while a page reached from its rows is open, so back returns there; null otherwise. */
+    /** Settings was opened from the Controls popup over the surface, so back opens it again. */
+    internal var settingsFromControls = false
+
+    /** What the Settings search field holds, kept while a result's page is open. */
+    internal var settingsQuery = ""
+
+    /** How far down the groups of Settings were when the search began. */
+    internal var settingsLeft = 0
+
+    /** What opened a screen under Settings, when it was not the page above it; null otherwise. */
     internal var childFrom: Screen? = null
 
     /** True while the Devices list was opened from Settings' Laptops row, so back returns there instead of leaving the app. */
@@ -459,7 +487,9 @@ class MainActivity :
     internal val linger =
         object : Runnable {
             override fun run() {
-                when (lingerAction(LinkHooks.sharing.get())) {
+                // A live camera holds the link as a share does; once it stops, the usual wait ends it.
+                val camera = if (RemoteStreams.asks.holdsLink) 1 else 0
+                when (lingerAction(LinkHooks.sharing.get() + camera)) {
                     LingerAction.WAIT -> handler.postDelayed(this, SHARE_RECHECK_MS)
                     LingerAction.CLOSE -> manager.closeAll(LaptopLink.Cause.ENDED, goodbye = false)
                 }
@@ -506,7 +536,7 @@ class MainActivity :
                 onPairAgain = { device -> connectTo(device.row, device.row.via, pairAgain = true) },
                 onOpenControls = { goTo(Screen.SURFACE) },
                 onBluetoothSettings = this::openBluetoothSettings,
-                onSettings = this::openSettings,
+                onSettings = { openSettings() },
                 onBack = { navigateBack() },
                 onRefresh = {
                     // The one thing that asks the Wi-Fi to be searched again; see [probeTether].
@@ -549,7 +579,13 @@ class MainActivity :
         LinkSession.kept = null
         manager =
             kept?.manager?.also { it.events = this }
-                ?: LaptopConnections(laptopLinks(transports(applicationContext)), MainScheduler(), this)
+                ?: LaptopConnections(
+                    laptopLinks(transports(applicationContext)),
+                    MainScheduler(),
+                    this,
+                    PhoneNetworks(applicationContext),
+                    RemoteStreams.asks,
+                )
         // The toggle is read through a Settings of its own, so the retained clipboard never holds this activity.
         val owner = Settings(applicationContext)
         // The service ends every link through this and holds nothing of the activity: only the manager, which survives
@@ -587,7 +623,7 @@ class MainActivity :
         // As above, over the retained pieces alone: what another app shares goes to the selected, connected laptop.
         val shares = clipboard.links
         LinkHooks.shareTarget = {
-            links.selected?.takeIf { it.connected }?.let { laptop ->
+            links.selected?.takeIf { it.connected && !it.state.guest }?.let { laptop ->
                 val file = Transfers.link(laptop)
                 ShareTarget(
                     laptop.name,
@@ -598,12 +634,12 @@ class MainActivity :
         }
         // The tile and the notification's actions, over the manager alone: the selected laptop if it is connected.
         LinkHooks.sendToSelected = { frame ->
-            val link = links.selected?.takeIf { it.connected }?.link
+            val link = links.selected?.takeIf { it.connected && !it.state.guest }?.link
             link?.send(frame)
             link != null
         }
         LinkHooks.tileStatus = {
-            links.selected?.takeIf { it.connected }?.let { TileStatus(it.name) }
+            links.selected?.takeIf { it.connected && !it.state.guest }?.let { TileStatus(it.name) }
         }
         LinkHooks.selectedState = { links.selected?.takeIf { it.connected }?.state }
         apps.events =
@@ -616,11 +652,17 @@ class MainActivity :
             settingsReturn = retained.settingsReturn
             // Or a rotation on a page opened from Settings sends back to the feature screen, which needs the link.
             childFrom = retained.childFrom
+            settingsFromControls = retained.settingsFromControls
+            settingsQuery = retained.settingsQuery
+            settingsLeft = retained.settingsLeft
+            ui.scrolled.putAll(retained.scrolled)
             // And a rotation on Devices opened from Settings keeps Back going to Settings.
             devicesFromSettings = retained.devicesFromSettings
             dialsHidden = retained.dialsHidden
             mediaHidden = retained.mediaHidden
             mediaFromFocus = retained.mediaFromFocus
+            annotating = retained.annotating
+            annotateStrokes = retained.annotateStrokes
             // Or a rotation on Reconnecting forgets the screen to go back to, and returns to the surface instead.
             resumeScreen = retained.resumeScreen
             // Carried over, or the readout would stand blank after a rotation and then restart from one sample.
@@ -636,6 +678,7 @@ class MainActivity :
                 else -> Screen.PAIRING
             },
         )
+        ThemeReveal.play(this, root)
     }
 
     /** Keeps the Android 12 launch screen up for its whole pop (760 ms, themes.xml), only on the opening's open. */
@@ -665,10 +708,16 @@ class MainActivity :
             settingsReturn,
             resumeScreen,
             childFrom,
+            settingsFromControls,
+            settingsQuery,
+            settingsLeft,
+            ui.scrolled,
             devicesFromSettings,
             dialsHidden,
             mediaHidden,
             mediaFromFocus,
+            annotating,
+            annotateStrokes,
         )
 
     override fun onStart() {
@@ -752,7 +801,11 @@ class MainActivity :
         grantResults: IntArray,
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        permissionsResult(requestCode, grantResults)
+        if (requestCode >= StreamAsks.FIRST_CODE) {
+            shareNotificationsAnswered(requestCode)
+        } else {
+            permissionsResult(requestCode, grantResults)
+        }
     }
 
     @Deprecated("The platform result API; the app has no library that wraps it.")
@@ -763,7 +816,11 @@ class MainActivity :
     ) {
         @Suppress("DEPRECATION")
         super.onActivityResult(requestCode, resultCode, data)
-        activityResult(requestCode, resultCode, data)
+        if (requestCode >= StreamAsks.FIRST_CODE) {
+            captureAnswered(requestCode, resultCode, data)
+        } else {
+            activityResult(requestCode, resultCode, data)
+        }
     }
 
     override fun onConnecting(laptop: Laptop) {
@@ -834,6 +891,7 @@ class MainActivity :
     ) {
         saved = forgotten(saved, keys)
         laptops.forEach { manager.forget(it.id) }
+        keys.forEach(RemoteStreams.asks::forgotten)
         keys.forEach(settings.sceneIcons::forget)
         dropPairingKeys(keys)
         syncService()
@@ -847,8 +905,11 @@ class MainActivity :
         /** The launch screen's pop, android:windowSplashScreenAnimationDuration in themes.xml. */
         const val SPLASH_MS = 760L
 
-        /** Screens that show a secret (the PIN, a pairing code): FLAG_SECURE, and never carried. */
-        val secure = setOf(Screen.PIN, Screen.PAIR_CODE)
+        /**
+         * Screens that show a secret (the PIN, a pairing code) or a picture of the laptop, which the app switcher would
+         * keep: FLAG_SECURE, and never carried.
+         */
+        val secure = setOf(Screen.PIN, Screen.PAIR_CODE, Screen.DISPLAY, Screen.ANNOTATE)
 
         val immersive =
             setOf(
@@ -857,6 +918,7 @@ class MainActivity :
                 Screen.GAMEPAD,
                 Screen.CAPTURE,
                 Screen.ANNOTATE,
+                Screen.DISPLAY,
                 Screen.PRESENTER,
                 Screen.OVERLAY_LAYOUT,
                 Screen.GAMEPAD_LAYOUT,
@@ -871,10 +933,8 @@ class MainActivity :
                 Screen.GAMEPAD_LAYOUT,
                 // The pad is the laptop's screen in its own shape, so it is widest sideways (5.4.0).
                 Screen.ANNOTATE,
-                // Their settings pages too: a form reached from a sideways screen stays sideways rather than
-                // turning the phone upright and back. They show the bars, unlike the screens they came from.
-                Screen.KEYBOARD_SETTINGS,
-                Screen.GAMEPAD_SETTINGS,
+                // The laptop's screen is wider than tall.
+                Screen.DISPLAY,
             )
 
         /** Pages that only read: they turn with the phone, whatever the Orientation setting says. */
@@ -891,50 +951,40 @@ class MainActivity :
                 Screen.PAIR_CODE,
             )
 
-        /** Settings and the pages under it. */
+        /** Settings and every screen under it: what a trip from another screen into its settings passes through. */
         val settingsHub =
             setOf(
                 Screen.SETTINGS,
                 Screen.SETTINGS_CONNECTION,
-                Screen.SETTINGS_SCREENS,
+                Screen.SETTINGS_SHARING,
+                Screen.SETTINGS_TRACKPAD,
+                Screen.SETTINGS_DIALS,
+                Screen.SETTINGS_CONTROLS,
+                Screen.SETTINGS_KEYBOARD,
+                Screen.SETTINGS_MACROS,
+                Screen.SETTINGS_CAPTURE,
+                Screen.SETTINGS_PRESENTER,
                 Screen.SETTINGS_APPEARANCE,
                 Screen.SETTINGS_HELP,
-                Screen.SETTINGS_ADVANCED,
                 Screen.SETTINGS_ABOUT,
-            )
-
-        /** The pages that need the link: with it gone they go back to Devices, as the screens they belong to do. */
-        val settingsOfControls = setOf(Screen.KEYBOARD_SETTINGS, Screen.GAMEPAD_SETTINGS, Screen.MACRO_SETTINGS)
-
-        /** The pages a row of Settings opens; the pages they open in turn are not here. */
-        val settingsPages =
-            setOf(
                 Screen.ACCESSIBILITY,
+                Screen.GESTURES,
+                Screen.SHAPES,
+                Screen.SHAPE_DRAW,
+                Screen.CORNERS,
+                Screen.DIAL_FEEL,
+                Screen.PROFILES,
+                Screen.OVERLAYS,
+                Screen.OVERLAY_LAYOUT,
+                Screen.GAMEPAD_LAYOUT,
                 Screen.GUIDE,
                 Screen.USES,
-                Screen.SURFACE_SETTINGS,
-                Screen.KEYBOARD_SETTINGS,
-                Screen.GAMEPAD_SETTINGS,
-                Screen.MACRO_SETTINGS,
-                Screen.CAPTURE_SETTINGS,
-                Screen.PRESENTER_SETTINGS,
-                Screen.CONTROLS_SETTINGS,
             )
 
-        /**
-         * Where a trip out of Settings ends: arriving at any of these forgets which page it began from. The surface's
-         * settings are not one: opened from Settings they keep the origin for the pages they open in turn, and the
-         * surface's gear clears it itself.
-         */
+        /** Arriving at any of these forgets what opened the last screen under Settings. */
         val tripStarts =
             setOf(
                 Screen.SETTINGS,
-                Screen.SETTINGS_CONNECTION,
-                Screen.SETTINGS_SCREENS,
-                Screen.SETTINGS_APPEARANCE,
-                Screen.SETTINGS_HELP,
-                Screen.SETTINGS_ADVANCED,
-                Screen.SETTINGS_ABOUT,
                 Screen.SURFACE,
                 Screen.KEYBOARD,
                 Screen.GAMEPAD,
@@ -949,6 +999,7 @@ class MainActivity :
                 Screen.GAMEPAD,
                 Screen.MACROS,
                 Screen.CAPTURE,
+                Screen.DISPLAY,
                 Screen.SYSTEM,
                 Screen.DEVELOPER,
                 Screen.POWER,
@@ -963,6 +1014,7 @@ class MainActivity :
                 Screen.MACROS,
                 Screen.CAPTURE,
                 Screen.ANNOTATE,
+                Screen.DISPLAY,
                 Screen.PRESENTER,
                 Screen.SYSTEM,
                 Screen.DEVELOPER,
@@ -982,6 +1034,7 @@ class MainActivity :
         const val REQUEST_FOLDER = 8
         const val REQUEST_HID = 9
         const val REQUEST_DISCOVERABLE = 10
+        const val REQUEST_REMOTE_CAMERA = 14
 
         /** Most files one pick queues. */
         const val MAX_FILES = 100

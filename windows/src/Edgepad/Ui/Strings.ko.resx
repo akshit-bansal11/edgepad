@@ -54,6 +54,24 @@
   <data name="Menu_CheckUpdatesNow" xml:space="preserve">
     <value>지금 업데이트 확인(&amp;U)</value>
   </data>
+  <data name="Menu_Remote" xml:space="preserve">
+    <value>원격 액세스(&amp;R)…</value>
+  </data>
+  <data name="Remote_Title" xml:space="preserve">
+    <value>원격 액세스</value>
+  </data>
+  <data name="Remote_Field" xml:space="preserve">
+    <value>릴레이 주소</value>
+  </data>
+  <data name="Remote_Invalid" xml:space="preserve">
+    <value>https://부터 키까지 전체 주소를 입력하세요.</value>
+  </data>
+  <data name="Remote_Connected" xml:space="preserve">
+    <value>{0}이(가) 외부에서 연결되어 있습니다</value>
+  </data>
+  <data name="Remote_Show" xml:space="preserve">
+    <value>주소 표시</value>
+  </data>
   <data name="Balloon_UpToDate" xml:space="preserve">
     <value>Edgepad {0}은(는) 최신 버전입니다.</value>
   </data>
@@ -78,8 +96,38 @@
   <data name="Menu_Support" xml:space="preserve">
     <value>지원팀에 이메일(&amp;E)</value>
   </data>
+  <data name="Window_NoPhone" xml:space="preserve">
+    <value>연결된 휴대전화가 없습니다</value>
+  </data>
+  <data name="Window_NeedsNetwork" xml:space="preserve">
+    <value>Wi-Fi 또는 USB가 필요합니다</value>
+  </data>
+  <data name="Window_Waiting" xml:space="preserve">
+    <value>휴대전화 화면 또는 카메라를 기다리는 중</value>
+  </data>
+  <data name="Window_Locked" xml:space="preserve">
+    <value>휴대전화가 잠겨 있습니다</value>
+  </data>
+  <data name="Window_Lost" xml:space="preserve">
+    <value>연결이 끊어졌습니다</value>
+  </data>
+  <data name="Window_NoDecoder" xml:space="preserve">
+    <value>이 노트북에서는 휴대전화 영상을 표시할 수 없습니다</value>
+  </data>
+  <data name="Window_Picture" xml:space="preserve">
+    <value>휴대전화 영상</value>
+  </data>
   <data name="Menu_Quit" xml:space="preserve">
     <value>Edgepad 종료(&amp;Q)</value>
+  </data>
+  <data name="Viewing_Now" xml:space="preserve">
+    <value>{0}에서 이 화면을 보고 있습니다</value>
+  </data>
+  <data name="Viewing_Hide" xml:space="preserve">
+    <value>숨기기</value>
+  </data>
+  <data name="Viewing_Stop" xml:space="preserve">
+    <value>중지</value>
   </data>
   <data name="Menu_MacrosCount" xml:space="preserve">
     <value>{1}개 중 {0}개</value>
@@ -569,6 +617,9 @@ Wi-Fi 및 USB 페어링을 등록 해제하지 못했어요. 파일을 삭제하
   <data name="Balloon_UpdateUnverified" xml:space="preserve">
     <value>Edgepad {0}을(를) 확인할 수 없어 설치하지 않았습니다.</value>
   </data>
+  <data name="Balloon_UpdateElevated" xml:space="preserve">
+    <value>Edgepad가 관리자 권한으로 실행 중이라 Edgepad {0}을(를) 설치하지 않았어요. Edgepad를 종료하고 평소처럼 시작한 다음 다시 업데이트하세요.</value>
+  </data>
   <data name="Balloon_UpdateFailed" xml:space="preserve">
     <value>Edgepad {0}을(를) 설치할 수 없습니다. 클릭하여 릴리스 페이지를 여세요.</value>
   </data>
@@ -590,8 +641,14 @@ Wi-Fi 및 USB 페어링을 등록 해제하지 못했어요. 파일을 삭제하
   <data name="Power_Cancel" xml:space="preserve">
     <value>취소</value>
   </data>
-  <data name="Menu_SendFile" xml:space="preserve">
-    <value>휴대폰으로 파일 보내기(&amp;S)…</value>
+  <data name="Menu_Send" xml:space="preserve">
+    <value>보내기(&amp;S)</value>
+  </data>
+  <data name="Menu_SendFiles" xml:space="preserve">
+    <value>파일(&amp;F)…</value>
+  </data>
+  <data name="Menu_SendFolder" xml:space="preserve">
+    <value>폴더(&amp;O)…</value>
   </data>
   <data name="Balloon_FileReceived" xml:space="preserve">
     <value>{0}을(를) 휴대폰에서 받았습니다.</value>
@@ -717,7 +774,7 @@ Wi-Fi 및 USB 페어링을 등록 해제하지 못했어요. 파일을 삭제하
     <value>먼저 Edgepad를 실행한 다음 파일을 다시 보내세요.</value>
   </data>
   <data name="SendTo_Elevated" xml:space="preserve">
-    <value>Edgepad가 관리자 권한으로 실행 중입니다. 트레이 메뉴(휴대폰으로 파일 보내기)에서 보내거나 일반 권한으로 다시 시작하세요.</value>
+    <value>Edgepad가 관리자 권한으로 실행 중입니다. 트레이 메뉴(보내기)에서 보내거나 일반 권한으로 다시 시작하세요.</value>
   </data>
   <data name="Pair_NoAddress" xml:space="preserve">
     <value>이 노트북에 네트워크 주소가 없습니다. Wi-Fi에 연결한 뒤 다시 시도하세요.</value>
@@ -972,6 +1029,9 @@ Wi-Fi 및 USB 페어링을 등록 해제하지 못했어요. 파일을 삭제하
   <data name="Menu_Wake" xml:space="preserve">
     <value>휴대폰으로 이 노트북을 절전 모드에서 깨우기(&amp;L)</value>
   </data>
+  <data name="Menu_SecondPlayer" xml:space="preserve">
+    <value>두 번째 휴대폰은 플레이어 2로 참여(&amp;P)</value>
+  </data>
   <data name="Wake_Explain" xml:space="preserve">
     <value>휴대폰이 Wi-Fi 또는 이더넷으로 이 노트북을 절전 모드에서 깨울 수 있게 됩니다. 이 노트북의 네트워크 어댑터에서 Wake on Magic Packet을 켜기 위해 Windows가 관리자 권한을 요청합니다. 끄면 원래 설정으로 돌아갑니다.</value>
   </data>
@@ -1022,5 +1082,41 @@ Wi-Fi 및 USB 페어링을 등록 해제하지 못했어요. 파일을 삭제하
   </data>
   <data name="Xfer_ReadSending" xml:space="preserve">
     <value>{1}(으)로 {0} 보내는 중</value>
+  </data>
+  <data name="Tray_StopCamera" xml:space="preserve">
+    <value>휴대폰 카메라 중지</value>
+  </data>
+  <data name="Viewing_Camera" xml:space="preserve">
+    <value>{0}에서 이 노트북의 카메라를 사용 중입니다</value>
+  </data>
+  <data name="Viewing_StopName" xml:space="preserve">
+    <value>{0} 중지</value>
+  </data>
+  <data name="Tray_ShowScreen" xml:space="preserve">
+    <value>휴대폰 화면 보기(&amp;P)</value>
+  </data>
+  <data name="Menu_StopScreen" xml:space="preserve">
+    <value>휴대폰 화면 보기 중지(&amp;P)</value>
+  </data>
+  <data name="Menu_Group_Cameras" xml:space="preserve">
+    <value>카메라(&amp;E)</value>
+  </data>
+  <data name="Menu_PhoneCamera" xml:space="preserve">
+    <value>이 노트북에서 휴대폰 카메라 사용(&amp;U)</value>
+  </data>
+  <data name="Camera_Allow" xml:space="preserve">
+    <value>휴대전화가 이 노트북의 카메라를 사용하도록 허용(&amp;L)</value>
+  </data>
+  <data name="Menu_CameraSetup" xml:space="preserve">
+    <value>웹캠 설정(&amp;W)</value>
+  </data>
+  <data name="Menu_CameraUnsupported" xml:space="preserve">
+    <value>웹캠에는 Windows 11이 필요합니다</value>
+  </data>
+  <data name="Menu_OldPhone" xml:space="preserve">
+    <value>휴대전화의 Edgepad를 업데이트하세요</value>
+  </data>
+  <data name="Menu_Driver" xml:space="preserve">
+    <value>컨트롤러 드라이버 받기(&amp;D)</value>
   </data>
 </root>

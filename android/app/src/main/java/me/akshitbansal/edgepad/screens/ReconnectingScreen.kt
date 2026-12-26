@@ -13,7 +13,22 @@ import me.akshitbansal.edgepad.Motion
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.Type
+import me.akshitbansal.edgepad.link.LaptopConnections
 import me.akshitbansal.edgepad.surface.Clock
+
+/** What the lost-link page says it is doing about it. */
+internal fun reconnectState(
+    reconnect: Boolean,
+    hasLink: Boolean,
+    attempts: Int,
+    networkWait: Boolean,
+): ReconnectingScreen.State =
+    when {
+        !reconnect && !hasLink -> ReconnectingScreen.State.OFF
+        !hasLink && networkWait -> ReconnectingScreen.State.WAITING
+        attempts >= LaptopConnections.MAX_ATTEMPTS -> ReconnectingScreen.State.STOPPED
+        else -> ReconnectingScreen.State.TRYING
+    }
 
 /**
  * The link dropped on its own. Says so, counts the attempts to get it back, and offers the two ways out.
@@ -25,13 +40,13 @@ import me.akshitbansal.edgepad.surface.Clock
  */
 class ReconnectingScreen(
     private val ui: Ui,
-    laptop: String,
-    private val address: String,
+    private val laptop: String,
     private val onWake: (() -> Unit)?,
     onRetry: () -> Unit,
     onStop: () -> Unit,
 ) {
-    enum class State { TRYING, STOPPED, OFF }
+    /** WAITING is for a network: nothing is tried, so no attempt is counted out. */
+    enum class State { TRYING, WAITING, STOPPED, OFF }
 
     // Only when the laptop shared a hardware address and the phone is on Wi-Fi: see [startWake].
     private var wake: TextView? = null
@@ -138,6 +153,7 @@ class ReconnectingScreen(
         val line =
             when (state) {
                 State.TRYING -> ui.string(R.string.lost_attempt, attempt, max)
+                State.WAITING -> ""
                 State.STOPPED -> ui.string(R.string.lost_stopped)
                 State.OFF -> ui.string(R.string.lost_off)
             }
@@ -151,10 +167,12 @@ class ReconnectingScreen(
             wakeNote?.visibility = View.VISIBLE
         }
         // Trying, the way out is to stop; stopped or off there is nothing left to stop, only Devices to go to.
-        stop.text = ui.string(if (state == State.TRYING) R.string.lost_stop else R.string.lost_devices)
-        progress.layoutParams.width = ui.dp(TRACK_WIDTH_DP) * attempt.coerceIn(0, max) / max
+        val waiting = state == State.TRYING || state == State.WAITING
+        stop.text = ui.string(if (waiting) R.string.lost_stop else R.string.lost_devices)
+        val counted = if (state == State.WAITING) 0 else attempt.coerceIn(0, max)
+        progress.layoutParams.width = ui.dp(TRACK_WIDTH_DP) * counted / max
         progress.requestLayout()
-        lastSeen.text = ui.string(R.string.lost_last_seen, Clock.ago(ui.context, secondsSinceSeen.toInt()), address)
+        lastSeen.text = ui.string(R.string.lost_last_seen, Clock.ago(ui.context, secondsSinceSeen.toInt()), laptop)
         trying = state == State.TRYING
         updateBlink()
     }

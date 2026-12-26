@@ -110,6 +110,7 @@ internal static partial class Theme
     /// <summary>Every measurement in the UI is written for 96 dpi and scaled from it, as the design is drawn.</summary>
     private const double BaselineDpi = 96.0;
 
+    private const int DwmForceIconic = 7; // DWMWA_FORCE_ICONIC_REPRESENTATION
     private const int DwmUseImmersiveDarkMode = 20;
     private const int DwmWindowCornerPreference = 33;
     private const int DwmBorderColour = 34;
@@ -146,7 +147,7 @@ internal static partial class Theme
         LatoLoaded = loaded && BlackCollection.Families.Length > 0;
 
         // Lato has no glyphs for these scripts, so their language gets the Windows face that does.
-        var system = SystemFace(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName);
+        var system = SystemFace(Words.TwoLetterISOLanguageName);
         if (system is null && loaded)
         {
             Family = Collection.Families.First(family => family.Name == "Lato");
@@ -159,7 +160,10 @@ internal static partial class Theme
     }
 
     /// <summary>True when the UI language reads right to left (Arabic).</summary>
-    public static bool IsRtl => CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    public static bool IsRtl => Words.TextInfo.IsRightToLeft;
+
+    // The language of the words: the one chosen in the app, or Windows'.
+    private static CultureInfo Words => Strings.Culture ?? CultureInfo.CurrentUICulture;
 
     /// <summary>What a form sets as its RightToLeft: its labels and boxes then read and align from the right.</summary>
     public static RightToLeft Direction => IsRtl ? RightToLeft.Yes : RightToLeft.No;
@@ -352,6 +356,13 @@ internal static partial class Theme
 
     /// <summary>Frees an icon handle made with GetHicon, which the Icon built from it does not own.</summary>
     public static void DestroyIcon(nint handle) => _ = Native.DestroyIcon(handle);
+
+    /// <summary>The taskbar shows this window's icon, never a picture of what is in it.</summary>
+    public static void IconicOnly(nint window)
+    {
+        var on = 1;
+        _ = Native.DwmSetWindowAttribute(window, DwmForceIconic, ref on, sizeof(int));
+    }
 
     /// <summary>Dark scroll bars for a list in a dark dialog, from the theme Explorer uses for the same thing.</summary>
     public static void DarkScrollbars(nint window) => _ = Native.SetWindowTheme(window, "DarkMode_Explorer", null);

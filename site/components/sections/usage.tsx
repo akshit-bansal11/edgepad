@@ -11,6 +11,7 @@ import {
 import { type DocsDictionary, getDocs } from "@/i18n/dictionaries";
 import type { Lang } from "@/i18n/languages";
 import { md } from "@/i18n/md";
+import { DOWNLOADS } from "@/lib/release";
 
 type DocsKey = keyof DocsDictionary;
 
@@ -407,6 +408,9 @@ export function UsageSections({ lang }: { lang: Lang }) {
 
         <Sub id="remove-edgepad">{t["docs.troubleshooting.removeHeading"]}</Sub>
         <ul className="text-dim max-w-[68ch] list-disc space-y-2 ps-5 text-[0.9375rem] leading-relaxed">
+          {DOWNLOADS.windowsPortable && (
+            <li>{md(t["docs.troubleshooting.removeWindowsSetup"])}</li>
+          )}
           <li>{md(t["docs.troubleshooting.removeWindows"])}</li>
           <li>{md(t["docs.troubleshooting.removeMac"])}</li>
           <li>{md(t["docs.troubleshooting.removeLinux"])}</li>

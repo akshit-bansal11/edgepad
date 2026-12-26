@@ -35,7 +35,7 @@ internal struct Wheel
 /// ending under a frame never writes to a destroyed device. <see cref="Type"/> alone runs on another thread and takes
 /// the lock per key, not for the whole text.
 /// </summary>
-internal sealed class LinuxInput : IDisposable
+internal sealed partial class LinuxInput : IDisposable
 {
     private const string DeviceName = "Edgepad";
 

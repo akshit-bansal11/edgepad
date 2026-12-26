@@ -1,9 +1,10 @@
 package me.akshitbansal.edgepad
 
+import android.Manifest
+import android.content.Context
 import android.content.pm.ActivityInfo
 import android.os.Build
 import android.os.SystemClock
-import android.view.Gravity
 import android.view.View
 import android.view.WindowInsetsController
 import android.view.WindowManager
@@ -17,81 +18,121 @@ import me.akshitbansal.edgepad.MainActivity.Companion.WHATS_NEW_DELAY_MS
 import me.akshitbansal.edgepad.MainActivity.Companion.alwaysSideways
 import me.akshitbansal.edgepad.MainActivity.Companion.followsPhone
 import me.akshitbansal.edgepad.MainActivity.Companion.immersive
+import me.akshitbansal.edgepad.MainActivity.Companion.laptopScreens
 import me.akshitbansal.edgepad.MainActivity.Companion.secure
 import me.akshitbansal.edgepad.MainActivity.Companion.settingsHub
-import me.akshitbansal.edgepad.MainActivity.Companion.settingsOfControls
-import me.akshitbansal.edgepad.MainActivity.Companion.settingsPages
 import me.akshitbansal.edgepad.MainActivity.Companion.showsRtt
-import me.akshitbansal.edgepad.MainActivity.Companion.tripStarts
 import me.akshitbansal.edgepad.MainActivity.Screen
 import me.akshitbansal.edgepad.gamepad.GamepadLayout
 import me.akshitbansal.edgepad.hid.HidPairing
-import me.akshitbansal.edgepad.link.CaptureInbox
+import me.akshitbansal.edgepad.link.Laptop
 import me.akshitbansal.edgepad.link.Target
+import me.akshitbansal.edgepad.link.TcpTransport
+import me.akshitbansal.edgepad.link.media.MediaSocket
+import me.akshitbansal.edgepad.link.nameOf
+import me.akshitbansal.edgepad.link.net.LinkKeys
 import me.akshitbansal.edgepad.protocol.ActionId
-import me.akshitbansal.edgepad.protocol.CaptureTarget
 import me.akshitbansal.edgepad.protocol.ControlId
 import me.akshitbansal.edgepad.protocol.Feature
 import me.akshitbansal.edgepad.protocol.Frame
 import me.akshitbansal.edgepad.protocol.TextKind
-import me.akshitbansal.edgepad.screens.AccessibilityScreen
 import me.akshitbansal.edgepad.screens.AnnotateScreen
 import me.akshitbansal.edgepad.screens.AppListScreen
-import me.akshitbansal.edgepad.screens.AppearanceScreen
 import me.akshitbansal.edgepad.screens.CaptureScreen
-import me.akshitbansal.edgepad.screens.CaptureSettingsScreen
 import me.akshitbansal.edgepad.screens.Carry
-import me.akshitbansal.edgepad.screens.ControlsSettingsScreen
 import me.akshitbansal.edgepad.screens.CornersScreen
 import me.akshitbansal.edgepad.screens.DataUsesScreen
 import me.akshitbansal.edgepad.screens.DeveloperHub
 import me.akshitbansal.edgepad.screens.DialFeelScreen
+import me.akshitbansal.edgepad.screens.DisplayScreen
 import me.akshitbansal.edgepad.screens.GamepadLayoutScreen
 import me.akshitbansal.edgepad.screens.GamepadScreen
-import me.akshitbansal.edgepad.screens.GamepadSettingsScreen
 import me.akshitbansal.edgepad.screens.GestureScreen
 import me.akshitbansal.edgepad.screens.GuideScreen
 import me.akshitbansal.edgepad.screens.HidScreen
 import me.akshitbansal.edgepad.screens.KeyboardScreen
-import me.akshitbansal.edgepad.screens.KeyboardSettingsScreen
-import me.akshitbansal.edgepad.screens.MacroSettingsScreen
 import me.akshitbansal.edgepad.screens.OpeningScreen
 import me.akshitbansal.edgepad.screens.OverlayLayoutScreen
-import me.akshitbansal.edgepad.screens.OverlaysScreen
 import me.akshitbansal.edgepad.screens.PairCodeScreen
 import me.akshitbansal.edgepad.screens.PinScreen
 import me.akshitbansal.edgepad.screens.PowerScreen
 import me.akshitbansal.edgepad.screens.PresenterScreen
-import me.akshitbansal.edgepad.screens.PresenterSettingsScreen
 import me.akshitbansal.edgepad.screens.ProfilesScreen
 import me.akshitbansal.edgepad.screens.ReconnectingScreen
-import me.akshitbansal.edgepad.screens.SettingsPages
-import me.akshitbansal.edgepad.screens.SettingsScreen
+import me.akshitbansal.edgepad.screens.SettingKey
+import me.akshitbansal.edgepad.screens.SettingPage
+import me.akshitbansal.edgepad.screens.SettingsCatalogue
 import me.akshitbansal.edgepad.screens.ShapeDrawScreen
 import me.akshitbansal.edgepad.screens.ShapesScreen
 import me.akshitbansal.edgepad.screens.SharingScreen
-import me.akshitbansal.edgepad.screens.SurfaceSettingsScreen
 import me.akshitbansal.edgepad.screens.SystemHub
-import me.akshitbansal.edgepad.screens.TipCard
 import me.akshitbansal.edgepad.screens.fillCutout
 import me.akshitbansal.edgepad.screens.hideBars
 import me.akshitbansal.edgepad.surface.ControlSurface
 import me.akshitbansal.edgepad.surface.Perimeter
+import me.akshitbansal.edgepad.video.ShareService
+import java.net.InetSocketAddress
+import java.net.Socket
 
 // Screen routing: building each screen, the way back, and the window it sits in.
+
+/** MEDIA_HELLO's stream number for the laptop's screen. */
+private const val SCREEN_STREAM = 1
+private const val LAPTOP_CAMERA_STREAM = 4
+
+private const val MEDIA_CONNECT_MS = 10_000
+
+/**
+ * Makes the media socket of [kind] beside the selected laptop's link, or null when that link is not a connected
+ * network one. The link's address is read when asked, and nothing is opened here.
+ */
+internal fun MainActivity.mediaSocket(kind: Int): () -> MediaSocket? = mediaSocket(applicationContext, selected, kind)
+
+/** Opens nothing: the socket is made when asked for, on the link as it is then. */
+internal fun mediaSocket(
+    app: Context,
+    laptop: Laptop?,
+    kind: Int,
+): () -> MediaSocket? =
+    {
+        val target = laptop?.target as? Target.Network
+        val host = laptop?.link?.peer
+        // Only a relayed link has a dial of its own; it has no address to connect to.
+        val away = laptop?.link?.relayDial
+        if (target == null || (host == null && away == null)) {
+            null
+        } else {
+            MediaSocket(target.laptopId, { LinkKeys.open(app) }, kind, {
+                away?.invoke("media") {} ?: Socket().apply {
+                    connect(InetSocketAddress(checkNotNull(host), target.port), MEDIA_CONNECT_MS)
+                    // As on the control link, so a laptop that sleeps fails a blocked write.
+                    keepAlive = true
+                    TcpTransport.shortenKeepAlive(this)
+                }
+            })
+        }
+    }
+
 internal fun MainActivity.goTo(asked: Screen) {
-    val next = if (asked == Screen.SURFACE && sharingDue && connected) Screen.SHARING else asked
+    val wanted = if (asked == Screen.SURFACE && sharingDue && connected) Screen.SHARING else asked
+    // Player 2 has the gamepad, its settings and its layout: every other screen that drives the laptop is the gamepad.
+    val driving = wanted == Screen.SHARING || (wanted in laptopScreens && wanted != Screen.GAMEPAD)
+    // The editor draws the saved layout, so one with keys is not opened for player 2.
+    val barred = driving || (wanted == Screen.GAMEPAD_LAYOUT && gamepads.current.hasKeys)
+    val next = if (barred && connected && state.guest) Screen.GAMEPAD else wanted
     // Once: leaving the question unanswered goes on to the controls.
     if (next == Screen.SHARING) sharingDue = false
-    // The virtual controller is plugged in for exactly as long as the gamepad is on screen. Asked for
-    // here rather than inside the screen because leaving it is also a way of arriving somewhere else,
-    // and because a preset change rebuilds the same screen: that is not a trip out and back.
-    if (screen == Screen.GAMEPAD && next != Screen.GAMEPAD) manager.send(ActionId.PAD_DETACH.frame())
-    if (next == Screen.GAMEPAD && screen != Screen.GAMEPAD) manager.send(ActionId.PAD_ATTACH.frame())
-    // Annotating is a session on the laptop: begun on the way in, ended on the way out by any route.
-    // The gear's trip to the pen defaults and back keeps the session; leaving them for anything else ends it.
-    if (screen == Screen.ANNOTATE && next != Screen.ANNOTATE && next != Screen.CAPTURE_SETTINGS) endAnnotate()
-    if (screen == Screen.CAPTURE_SETTINGS && next != Screen.ANNOTATE) endAnnotate()
+    // Settings is a trip from a screen and back: what that screen holds on the laptop is kept while the trip lasts, and
+    // let go when the trip ends anywhere else.
+    val was = if (inSettings(screen)) settingsReturn else screen
+    val willBe = if (inSettings(next)) settingsReturn else next
+    // The virtual controller is plugged in for exactly as long as the gamepad is on screen or its settings are. Asked
+    // for here rather than inside the screen because leaving it is also a way of arriving somewhere else, and because a
+    // preset change rebuilds the same screen: that is not a trip out and back.
+    if (was == Screen.GAMEPAD && willBe != Screen.GAMEPAD) manager.send(ActionId.PAD_DETACH.frame())
+    if (willBe == Screen.GAMEPAD && was != Screen.GAMEPAD) manager.send(ActionId.PAD_ATTACH.frame())
+    // Annotating is a session on the laptop: begun on the way in, ended on the way out by any route but Settings.
+    if (was == Screen.ANNOTATE && willBe != Screen.ANNOTATE) endAnnotate()
     // The Presenter's laser is the same session, begun by its switch and ended here by any route out.
     if (screen == Screen.PRESENTER && next != Screen.PRESENTER) endAnnotate()
     if (screen == Screen.MACROS && next != Screen.MACROS) unwatchMacros()
@@ -115,20 +156,17 @@ internal fun MainActivity.goTo(asked: Screen) {
     // Any way onto a screen other than Devices, or onto Devices from somewhere that is not Settings' Laptops row, ends the trip.
     if (next != Screen.PAIRING) devicesFromSettings = false
     picker.showBack(devicesFromSettings)
-    // A page opened from Settings goes back there; clearing it at the pages that start a trip of their own.
-    if (next in tripStarts) childFrom = null
+    childFrom = childFromAfter(childFrom, next)
     screen = next
     // The laptop reports the app in front while the Profiles screen is open, even before there is a profile.
     if ((previous == Screen.PROFILES) != (next == Screen.PROFILES)) syncForegroundWatch()
     if (previous != Screen.PROFILES) pickingProfileApp = false
-    // The bars on a page opened from a row of Settings say so; deeper pages keep their own labels.
-    val fromHub = if (next in settingsPages) hubName(childFrom) else null
-    val fromDevices = childFrom == Screen.PAIRING && next == Screen.GUIDE
+    // A screen under Settings names the one Back leads to; so does the guide opened from the Devices list.
     ui.backOverride =
-        when {
-            fromHub != null -> getString(fromHub)
-            fromDevices -> getString(R.string.pairing_title)
-            else -> null
+        if (inSettings(next) && next != Screen.SETTINGS && settings.onboarded) {
+            getString(screenTitle(childFrom ?: settingsParent(next)))
+        } else {
+            null
         }
     // Each screen's list keeps its scroll position, so a trip into a sub-page and back lands where it left.
     // A page opened from the surface starts at the top; only a trip into a sub-page and back keeps its place.
@@ -146,6 +184,10 @@ internal fun MainActivity.goTo(asked: Screen) {
     // The phone stops being a keyboard and mouse the moment its page is left, by any route.
     hidPage?.stop()
     hidPage = null
+    // The view of the laptop's screen lasts exactly as long as its page.
+    displayPage?.stop()
+    displayPage = null
+    // And the camera: it runs only while its own page is open.
     macros = null
     macroList?.stop()
     macroList = null
@@ -240,139 +282,19 @@ internal fun MainActivity.goTo(asked: Screen) {
             }
 
             Screen.SETTINGS -> {
-                val backLabel =
-                    when (settingsBack()) {
-                        Screen.SURFACE -> R.string.settings_surface
-                        Screen.SURFACE_SETTINGS -> R.string.gestures_title
-                        Screen.KEYBOARD_SETTINGS -> R.string.keyboard_title
-                        Screen.GAMEPAD_SETTINGS -> R.string.controls_gamepad
-                        Screen.MACRO_SETTINGS -> R.string.macros_title
-                        Screen.CONTROLS_SETTINGS -> R.string.controls_title
-                        else -> R.string.pairing_title
-                    }
-                settingsDrawn = settingsKey()
-                val linked =
-                    manager.laptops.filter { it.connected }.map {
-                        SettingsScreen.Linked(it.id, it.name, it.kind, it.rtt.median())
-                    }
-                SettingsScreen.build(
-                    ui,
-                    getString(backLabel),
-                    linked,
-                    manager.laptops.size,
-                    settingsRtt,
-                    SettingsScreen.Routes(
-                        devices = {
-                            devicesFromSettings = true
-                            goTo(Screen.PAIRING)
-                        },
-                        connection = { goTo(Screen.SETTINGS_CONNECTION) },
-                        screens = { goTo(Screen.SETTINGS_SCREENS) },
-                        appearance = { goTo(Screen.SETTINGS_APPEARANCE) },
-                        accessibility = { openFrom(Screen.SETTINGS, Screen.ACCESSIBILITY) },
-                        guide = { goTo(Screen.SETTINGS_HELP) },
-                        advanced = { goTo(Screen.SETTINGS_ADVANCED) },
-                        about = { goTo(Screen.SETTINGS_ABOUT) },
-                        back = { navigateBack() },
-                    ),
-                )
+                settingsRoot()
             }
 
-            Screen.SETTINGS_CONNECTION -> {
-                SettingsPages.connection(
-                    ui,
-                    settings,
-                    onClipboard = {
-                        shareClipboard()
-                        syncService()
-                    },
-                    onStayConnected = this@goTo::syncService,
-                    onNotify = this@goTo::notifyChanged,
-                    phoneNotifyAccess = this@goTo::phoneNotifyAccess,
-                    onPhoneNotify = this@goTo::phoneNotifyChanged,
-                    notificationsBlocked = this@goTo::notificationsBlocked,
-                    onNotificationSettings = this@goTo::openNotificationSettings,
-                    onListenerSettings = this@goTo::openListenerSettings,
-                    autoLockAvailable = manager.laptops.any { it.connected && Feature.AUTO_LOCK in it.state.features },
-                    onAutoLock = { manager.autoLock = it },
-                ) { navigateBack() }
-            }
-
-            Screen.SETTINGS_SCREENS -> {
-                SettingsPages.screens(ui, settingsScreens(), connected) { navigateBack() }
+            Screen.SETTINGS_CONNECTION, Screen.SETTINGS_SHARING, Screen.SETTINGS_TRACKPAD, Screen.SETTINGS_DIALS,
+            Screen.SETTINGS_CONTROLS, Screen.SETTINGS_KEYBOARD, Screen.SETTINGS_MACROS, Screen.SETTINGS_CAPTURE,
+            Screen.SETTINGS_PRESENTER, Screen.SETTINGS_HELP, Screen.SETTINGS_ABOUT, Screen.ACCESSIBILITY,
+            Screen.OVERLAYS,
+            -> {
+                settingsPage(SettingPage.entries.first { screenOf(it) == next })
             }
 
             Screen.SETTINGS_APPEARANCE -> {
-                SettingsPages.appearance(
-                    ui,
-                    settings,
-                    onSideways = { on ->
-                        settings.landscape = on
-                        applyOrientation()
-                    },
-                ) { navigateBack() }
-            }
-
-            Screen.SETTINGS_HELP -> {
-                SettingsPages.guide(
-                    ui,
-                    onGuide = { openFrom(Screen.SETTINGS_HELP, Screen.GUIDE) },
-                    onDocumentation = { open(getString(R.string.documentation_url)) },
-                    onDiscord = { open(DISCORD_URL) },
-                    onSupport = { open("mailto:" + getString(R.string.support_email)) },
-                ) { navigateBack() }
-            }
-
-            Screen.SETTINGS_ADVANCED -> {
-                SettingsPages.advanced(
-                    ui,
-                    developer = developerOn(),
-                    editable = connected,
-                    onDeveloper = this@goTo::developerChanged,
-                ) { navigateBack() }
-            }
-
-            Screen.SETTINGS_ABOUT -> {
-                SettingsPages.about(
-                    ui,
-                    settings,
-                    versionLine(),
-                    SettingsPages.Update(updateSummary()) { view ->
-                        // The summary changes with nobody touching it, so a screen reader is told when it does.
-                        view.accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
-                        updateSummaryView = view
-                    },
-                    SettingsPages.AboutRoutes(
-                        update = this@goTo::openUpdate,
-                        whatsNew = this@goTo::showWhatsNewFrom,
-                        uses = { openFrom(Screen.SETTINGS_ABOUT, Screen.USES) },
-                        licences = this@goTo::showLicences,
-                        source = { open(GITHUB_URL) },
-                        crashTime = CrashLog.time(this),
-                        copyCrash = this@goTo::copyCrashLog,
-                    ),
-                ) { navigateBack() }
-            }
-
-            Screen.SURFACE_SETTINGS -> {
-                SurfaceSettingsScreen.build(ui, settings, getString(R.string.settings_surface), surfaceRoutes())
-            }
-
-            Screen.SURFACE_DIALS -> {
-                SurfaceSettingsScreen.dials(ui, settings, surfaceRoutes())
-            }
-
-            Screen.SURFACE_DISPLAY -> {
-                SurfaceSettingsScreen.display(ui, settings, surfaceRoutes())
-            }
-
-            Screen.OVERLAYS -> {
-                OverlaysScreen.build(
-                    ui,
-                    settings,
-                    developerOn(),
-                    OverlaysScreen.Routes(layout = { goTo(Screen.OVERLAY_LAYOUT) }, back = { navigateBack() }),
-                )
+                appearancePage()
             }
 
             Screen.OVERLAY_LAYOUT -> {
@@ -421,22 +343,8 @@ internal fun MainActivity.goTo(asked: Screen) {
             }
 
             Screen.CORNERS -> {
-                CornersScreen.build(
-                    ui,
-                    settings,
-                    {
-                        goTo(Screen.CORNERS)
-                        syncForegroundWatch()
-                        if (settings.splitCorners && settings.profilesOn) {
-                            TipCard.notice(
-                                stage,
-                                null,
-                                R.string.profiles_split_off,
-                                gravity = Gravity.BOTTOM or Gravity.END,
-                            )
-                        }
-                    },
-                ) { navigateBack() }
+                val split = checkNotNull(settingView(SettingsCatalogue.of(SettingKey.CORNER_SPLIT), SettingHooks()))
+                CornersScreen.build(ui, settings, split) { navigateBack() }
             }
 
             Screen.GESTURES -> {
@@ -469,25 +377,17 @@ internal fun MainActivity.goTo(asked: Screen) {
             }
 
             Screen.DIAL_FEEL -> {
-                DialFeelScreen.build(ui, settings, state.level(ControlId.VOLUME)) { navigateBack() }
-            }
-
-            Screen.APPEARANCE -> {
-                AppearanceScreen.build(ui, settings, this@goTo::pickImage) { navigateBack() }
+                DialFeelScreen.build(ui, settings, state.level(ControlId.VOLUME), { navigateBack() }) { resized ->
+                    settingCards(this, SettingPage.DIAL_FEEL, SettingHooks(dialsResized = resized))
+                }
             }
 
             Screen.GAMEPAD_LAYOUT -> {
-                GamepadLayoutScreen.build(ui, gamepads) { navigateBack() }
+                GamepadLayoutScreen.build(ui, gamepads, state.guest) { navigateBack() }
             }
 
             Screen.CAPTURE -> {
-                CaptureScreen(
-                    ui,
-                    settings,
-                    state,
-                    send,
-                    onSettings = { openFrom(Screen.CAPTURE, Screen.CAPTURE_SETTINGS) },
-                ) { navigateBack() }.view
+                CaptureScreen(ui, settings, state, send, onSettings = { openSettings() }) { navigateBack() }.view
             }
 
             Screen.ANNOTATE -> {
@@ -498,15 +398,29 @@ internal fun MainActivity.goTo(asked: Screen) {
                     send,
                     strokes =
                         (annotateStrokes ?: padStrokes().also { annotateStrokes = it }).also { pen ->
-                            // The gear edits the stored pen while the session is kept; the stored values win.
+                            // Settings edits the stored pen while the session is kept; the stored values win.
                             pen.selectRgb(settings.penRgb)
                             pen.selectWidth(settings.penWidth)
                             pen.selectOpacity(settings.penOpacity)
                         },
-                    onSettings = { openFrom(Screen.ANNOTATE, Screen.CAPTURE_SETTINGS) },
+                    onSettings = { openSettings() },
                 ) { navigateBack() }
                     .also { annotate = it }
                     .view
+            }
+
+            Screen.DISPLAY -> {
+                val watch = if (Feature.SCREEN in state.features) mediaSocket(SCREEN_STREAM) else null
+                val share: (() -> Unit)? = if (canShare() || ShareService.running) ({ toggleShare() }) else null
+                val laptopState = state
+                val why = { laptopState.unavailable[Feature.SCREEN.token] }
+                val held = laptopState::viewStopped
+                val film = if (Feature.LAPTOP_CAMERA in state.features) mediaSocket(LAPTOP_CAMERA_STREAM) else null
+                val page = DisplayScreen(ui, watch, film, share, why, held, send) { navigateBack() }
+                displayPage = page
+                // Not while out of sight: onStart opens it then.
+                if (started) page.start()
+                page.view
             }
 
             Screen.PRESENTER -> {
@@ -517,7 +431,7 @@ internal fun MainActivity.goTo(asked: Screen) {
                     send,
                     onLaser = this@goTo::presenterLaser,
                     screenSize = { state.screenSize },
-                    onSettings = { goTo(Screen.PRESENTER_SETTINGS) },
+                    onSettings = { openSettings() },
                 ) { navigateBack() }
                     .also { presenter = it }
                     .view
@@ -532,81 +446,39 @@ internal fun MainActivity.goTo(asked: Screen) {
                     state.os,
                     onKey = sendKey,
                     onAction = { send(it.frame()) },
-                    onSettings = { goTo(Screen.KEYBOARD_SETTINGS) },
+                    onSettings = { openSettings() },
                     send = send,
                 ) { navigateBack() }
             }
 
-            Screen.KEYBOARD_SETTINGS -> {
-                KeyboardSettingsScreen.build(ui, settings, settingsRoute()) { navigateBack() }
-            }
-
             Screen.GAMEPAD -> {
-                val played = GamepadLayout.forStatus(gamepads.current, state.padStatus)
+                val played = GamepadLayout.forStatus(gamepads.current, state.padStatus, state.guest)
                 playedLayout = played.name
                 GamepadScreen(
                     ui,
                     played,
                     state.padStatus,
                     state.os,
-                    gamepads.all.map { it.name },
+                    GamepadLayout.offered(gamepads.all, state.guest),
                     onPick = { name ->
                         gamepads.choose(name)
                         goTo(Screen.GAMEPAD)
                     },
-                    onEdit = { goTo(Screen.GAMEPAD_LAYOUT) },
+                    onEdit = {
+                        // Part of the trip on the gamepad: the pad stays plugged in while the layout is edited.
+                        settingsReturn = Screen.GAMEPAD
+                        openFrom(Screen.GAMEPAD, Screen.GAMEPAD_LAYOUT)
+                    },
                     onKey = sendKey,
                     onPad = send,
                     onBack = { navigateBack() },
-                    onSettings = { goTo(Screen.GAMEPAD_SETTINGS) },
+                    onSettings = { openSettings() },
+                    guest = state.guest,
                 ).also { gamepad = it }.view
-            }
-
-            Screen.GAMEPAD_SETTINGS -> {
-                GamepadSettingsScreen.build(
-                    ui,
-                    gamepads.current.name,
-                    onEdit = { goTo(Screen.GAMEPAD_LAYOUT) },
-                    system = settingsRoute(),
-                ) { navigateBack() }
             }
 
             Screen.MACROS -> {
                 if (macroListOn()) macroListScreen() else macroScreen()
-            }
-
-            Screen.CONTROLS_SETTINGS -> {
-                ControlsSettingsScreen.build(ui, settings, settingsRoute()) { navigateBack() }
-            }
-
-            Screen.ACCESSIBILITY -> {
-                AccessibilityScreen.build(
-                    ui,
-                    settings,
-                ) { navigateBack() }
-            }
-
-            Screen.CAPTURE_SETTINGS -> {
-                CaptureSettingsScreen.build(
-                    ui,
-                    settings,
-                    onToPhone = { toPhone ->
-                        val target = if (toPhone) CaptureTarget.PHONE else CaptureTarget.LAPTOP
-                        CaptureInbox.install(applicationContext, target)
-                        if (connected) manager.send(target.frame())
-                    },
-                    backLabel =
-                        if (childFrom == Screen.ANNOTATE) R.string.controls_annotate else R.string.controls_capture,
-                    system = settingsRoute(),
-                ) { navigateBack() }
-            }
-
-            Screen.PRESENTER_SETTINGS -> {
-                PresenterSettingsScreen.build(ui, settings, settingsRoute()) { navigateBack() }
-            }
-
-            Screen.MACRO_SETTINGS -> {
-                MacroSettingsScreen.build(ui, settings, addFromLaptop(), settingsRoute()) { navigateBack() }
             }
 
             Screen.APPS -> {
@@ -665,8 +537,7 @@ internal fun MainActivity.goTo(asked: Screen) {
                 val lost =
                     ReconnectingScreen(
                         ui,
-                        selected?.name.orEmpty(),
-                        selected?.address.orEmpty(),
+                        selected?.let(::nameOf).orEmpty(),
                         onWake = wakeAction(),
                         onRetry = this@goTo::retryNow,
                     ) {
@@ -722,10 +593,7 @@ internal fun MainActivity.goTo(asked: Screen) {
                     settings,
                     state,
                     send,
-                    {
-                        childFrom = null
-                        goTo(Screen.SURFACE_SETTINGS)
-                    },
+                    { openSettings() },
                     onOpenControls = this@goTo::openControls,
                     devices = deviceSwitch,
                     batteries = liveBatteries,
@@ -815,7 +683,7 @@ internal fun MainActivity.showScreen(
  * link survives it.
  */
 internal fun MainActivity.applyOrientation() {
-    val sideways = screen in alwaysSideways || (screen in settingsHub && settingsReturn in alwaysSideways)
+    val sideways = screen in alwaysSideways || (inSettings(screen) && settingsReturn in alwaysSideways)
     requestedOrientation =
         when {
             sideways || (settings.landscape && screen !in followsPhone) -> {
@@ -886,40 +754,25 @@ internal fun MainActivity.stepBack(): Boolean {
         }
 
         Screen.SETTINGS -> {
-            goTo(settingsBack())
+            val to = settingsBack()
+            goTo(to)
+            // Opened from the Controls popup's gear: back lands where the user came from, so it opens again.
+            if (to == Screen.SURFACE && settingsFromControls) surface?.post { openControls() }
         }
 
-        // The pages under Settings go back to it.
-        Screen.SETTINGS_CONNECTION, Screen.SETTINGS_SCREENS, Screen.SETTINGS_APPEARANCE, Screen.SETTINGS_HELP,
-        Screen.SETTINGS_ADVANCED, Screen.SETTINGS_ABOUT,
+        // Every screen under Settings goes back to what opened it: Settings itself, or the page above it.
+        Screen.SETTINGS_CONNECTION, Screen.SETTINGS_SHARING, Screen.SETTINGS_TRACKPAD, Screen.SETTINGS_DIALS,
+        Screen.SETTINGS_CONTROLS, Screen.SETTINGS_KEYBOARD, Screen.SETTINGS_MACROS, Screen.SETTINGS_CAPTURE,
+        Screen.SETTINGS_PRESENTER, Screen.SETTINGS_APPEARANCE, Screen.SETTINGS_HELP, Screen.SETTINGS_ABOUT,
+        Screen.ACCESSIBILITY, Screen.GESTURES, Screen.SHAPES, Screen.CORNERS, Screen.DIAL_FEEL, Screen.PROFILES,
+        Screen.OVERLAYS, Screen.OVERLAY_LAYOUT, Screen.GAMEPAD_LAYOUT, Screen.GUIDE,
         -> {
-            goTo(Screen.SETTINGS)
+            goTo(childBackTo(screen, childFrom))
         }
 
         Screen.RECONNECTING -> {
             stopRetrying()
             goTo(Screen.PAIRING)
-        }
-
-        // The surface's own pages go back to the surface's settings, which they are reached from.
-        Screen.GESTURES, Screen.SHAPES, Screen.SURFACE_DIALS, Screen.SURFACE_DISPLAY -> {
-            goTo(Screen.SURFACE_SETTINGS)
-        }
-
-        Screen.CORNERS, Screen.DIAL_FEEL, Screen.PROFILES -> {
-            goTo(Screen.SURFACE_DIALS)
-        }
-
-        Screen.APPEARANCE, Screen.OVERLAYS -> {
-            goTo(Screen.SURFACE_DISPLAY)
-        }
-
-        Screen.OVERLAY_LAYOUT -> {
-            goTo(Screen.OVERLAYS)
-        }
-
-        Screen.GUIDE -> {
-            goTo(childFrom ?: Screen.SETTINGS)
         }
 
         // Opened from the Devices list's More ways.
@@ -929,55 +782,18 @@ internal fun MainActivity.stepBack(): Boolean {
 
         // Reached from the first run's guide, or from Settings once that is over.
         Screen.USES -> {
-            goTo(if (settings.onboarded) childFrom ?: Screen.SETTINGS else Screen.ONBOARDING)
+            goTo(if (settings.onboarded) childBackTo(screen, childFrom) else Screen.ONBOARDING)
         }
 
         // The picker's steps first, as its on-screen back takes them: a system back went straight to Shapes and
         // threw the drawn stroke away (5.4.3, Galaxy M42).
         Screen.SHAPE_DRAW -> {
-            if (shapeBack?.invoke() != true) goTo(Screen.SHAPES)
+            if (shapeBack?.invoke() != true) goTo(childBackTo(screen, childFrom))
         }
 
-        Screen.GAMEPAD_LAYOUT -> {
-            goTo(Screen.GAMEPAD_SETTINGS)
-        }
-
-        Screen.KEYBOARD_SETTINGS -> {
-            goTo(childFrom ?: Screen.KEYBOARD)
-        }
-
-        Screen.GAMEPAD_SETTINGS -> {
-            goTo(childFrom ?: Screen.GAMEPAD)
-        }
-
-        Screen.MACRO_SETTINGS -> {
-            goTo(childFrom ?: Screen.MACROS)
-        }
-
-        Screen.PRESENTER_SETTINGS -> {
-            goTo(childFrom ?: Screen.PRESENTER)
-        }
-
-        // Accessibility opens from Settings, Capture's settings from the Capture screen's gear.
-        Screen.ACCESSIBILITY, Screen.CAPTURE_SETTINGS -> {
-            goTo(childFrom ?: Screen.SETTINGS)
-        }
-
-        // From the Controls popup's gear it returns there; from Settings, to Settings.
-        Screen.CONTROLS_SETTINGS -> {
-            val from = childFrom
-            if (from != null) {
-                goTo(from)
-            } else {
-                goTo(if (connected) Screen.SURFACE else Screen.PAIRING)
-                // AND-A-32: back lands where the user came from, so the popup opens again over the surface.
-                if (connected) surface?.post { openControls() }
-            }
-        }
-
-        // Opened from the macros, which are only there while the link holds.
+        // Opened from the macros or their settings, which are only there while the link holds.
         Screen.APPS -> {
-            goTo(if (connected) Screen.MACROS else Screen.PAIRING)
+            goTo(if (connected) childBackTo(screen, childFrom) else Screen.PAIRING)
         }
 
         // Back is Cancel: the attempt ends, and onClosed takes the screen to Devices.
@@ -991,18 +807,19 @@ internal fun MainActivity.stepBack(): Boolean {
         }
 
         // These are opened from the Controls popup over the surface, so back returns to it.
-        Screen.KEYBOARD, Screen.GAMEPAD, Screen.MACROS, Screen.CAPTURE, Screen.ANNOTATE, Screen.PRESENTER,
+        Screen.KEYBOARD, Screen.GAMEPAD, Screen.MACROS, Screen.CAPTURE, Screen.ANNOTATE, Screen.DISPLAY,
+        Screen.PRESENTER,
         Screen.SYSTEM, Screen.DEVELOPER, Screen.POWER,
         -> {
+            // Player 2 has no surface behind the gamepad: back leaves the laptop.
+            if (screen == Screen.GAMEPAD && state.guest) {
+                selected?.let { manager.disconnect(it.id) }
+                goTo(Screen.PAIRING)
+                return true
+            }
             goTo(if (connected) Screen.SURFACE else Screen.PAIRING)
             // AND-A-32: back lands where the user came from, so the popup opens again over the surface.
             if (connected) surface?.post { openControls() }
-        }
-
-        // From the Settings page's Surface row it goes back there; from the surface's gear, to the surface, which
-        // is only there while the link holds.
-        Screen.SURFACE_SETTINGS -> {
-            goTo(childFrom ?: if (connected) Screen.SURFACE else Screen.PAIRING)
         }
 
         // Left unanswered, so the question comes again at the next connection.
@@ -1017,14 +834,9 @@ internal fun MainActivity.stepBack(): Boolean {
     return true
 }
 
-/**
- * Where back from Settings leads, which its back link is also named for: the surface's settings or the
- * Devices list it was opened from, or the surface once a link made from there holds, and the Devices
- * list once it no longer does.
- */
-internal fun MainActivity.settingsBack(): Screen =
-    if ((settingsReturn == Screen.SURFACE || settingsReturn in settingsOfControls) && !connected) {
-        Screen.PAIRING
-    } else {
-        settingsReturn
-    }
+/** Where back from Settings leads, which its back link is also named for. */
+internal fun MainActivity.settingsBack(): Screen = settingsBackTo(settingsReturn, connected)
+
+/** A screen under Settings, or the app list opened from one of its pages. */
+internal fun MainActivity.inSettings(at: Screen): Boolean =
+    at in settingsHub || (at == Screen.APPS && childFrom != null)

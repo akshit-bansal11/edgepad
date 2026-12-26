@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="settings_screens">स्क्रीन</string>
-  <string name="settings_screens_offline">लैपटॉप कनेक्ट होने पर धूसर पेज खुल जाते हैं।</string>
   <string name="remove_animations">एनिमेशन हटाएं</string>
   <string name="controls_section_icons">आइकन</string>
   <string name="controls_section_pages">पेज</string>

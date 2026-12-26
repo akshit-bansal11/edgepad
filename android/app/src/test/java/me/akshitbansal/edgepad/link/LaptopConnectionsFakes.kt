@@ -21,6 +21,7 @@ internal object LaptopConnectionsFakes {
         override var iconPx = 128
         override var blobs: ((Frame) -> Unit)? = null
         override val queued = 0
+        override var via: Transport? = null
         override val lastInputMs = 0L
 
         var silent = 0L

@@ -95,7 +95,7 @@ internal sealed class SessionWatch : IDisposable
             WaitHandle[] wake = [stopping.Token.WaitHandle, changed];
             while (!stopping.IsCancellationRequested)
             {
-                var properties = Read();
+                var properties = Read(bus);
                 if (LockedOf(properties) is { } now && now != locked)
                 {
                     locked = now;
@@ -177,7 +177,7 @@ internal sealed class SessionWatch : IDisposable
     }
 
     /// <summary>This session's properties, null when logind did not say.</summary>
-    private Dictionary<string, VariantValue>? Read()
+    internal static Dictionary<string, VariantValue>? Read(Bus bus)
     {
         var read = bus.Call(
             c =>

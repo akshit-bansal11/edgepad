@@ -10,6 +10,7 @@ import android.text.TextUtils
 import android.view.MotionEvent
 import android.widget.Toast
 import me.akshitbansal.edgepad.ALPHA_SHIFT
+import me.akshitbansal.edgepad.Motion
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.RGB_MASK
 import me.akshitbansal.edgepad.Space
@@ -98,18 +99,21 @@ internal fun ControlSurface.drawSurface(canvas: Canvas) {
         if (transportOn) {
             val seek = seeking()
             if (seek) surfacePainter.setSeekSeconds(settings.seekBack, settings.seekForward)
+            transportMotion.animate = Motion.enabled()
+            val now = SystemClock.uptimeMillis()
             surfacePainter.drawTransport(
                 canvas,
                 prevHit,
                 playHit,
                 nextHit,
                 state.flag(ControlId.MEDIA_POSITION),
-                buttonDown,
                 if (seek) seekBackHit else null,
                 if (seek) seekForwardHit else null,
-                seekDown,
                 transportLook,
+                transportMotion,
+                now,
             )
+            if (transportMotion.running(now)) postInvalidateOnAnimation()
         }
     }
     if (!airMode) {

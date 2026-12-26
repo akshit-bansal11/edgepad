@@ -298,11 +298,8 @@
   <string name="shape_target_lock_pad">Zablokuj touchpad</string>
 
   <string name="settings_surface">Powierzchnia sterowania</string>
-  <string name="settings_display">Wyświetlanie</string>
   <string name="settings_controls">Kolor elementów sterujących</string>
   <string name="settings_system">Ustawienia</string>
-  <string name="keyboard_settings_title">Ustawienia klawiatury</string>
-  <string name="gamepad_settings_title">Ustawienia gamepada</string>
   <string name="updates_title">Aktualizacje</string>
   <string name="updates_notice_text">Dotknij, aby dokończyć aktualizację Edgepad</string>
   <string name="updates_auto">Sprawdzaj aktualizacje codziennie</string>
@@ -327,7 +324,7 @@
   <string name="updates_release_notes">Informacje o wydaniu</string>
   <string name="update_available">Dostępna aktualizacja</string>
   <string name="licences_title">Licencje</string>
-  <string name="licences_body">Lato, krój pisma: SIL Open Font License 1.1.\nLucide, ikony: ISC License.\nAndroidSVG, rysujące logo odtwarzaczy: Apache License 2.0.\nZXing, odczytujące kod QR: Apache License 2.0.\nCameraX, aparat: Apache License 2.0.</string>
+  <string name="licences_body">Lato, krój pisma: SIL Open Font License 1.1.\nLucide, ikony: ISC License.\nFeather: MIT License.\nAndroidSVG, rysujące logo odtwarzaczy: Apache License 2.0.\nZXing, odczytujące kod QR: Apache License 2.0.\nCameraX, aparat: Apache License 2.0.</string>
   <string name="about_sends">Ten telefon wysyła tylko sprawdzenie aktualizacji do github.com oraz aktualizację, którą sam wybierzesz do pobrania. Z czym łączy się aplikacja na laptopa i kiedy, jest wymienione w sekcji Z czego korzysta Edgepad.</string>
   <string name="updates_install_failed">Nie udało się zainstalować aktualizacji. Pobierz ją ze strony wydania i zainstaluj ręcznie.</string>
   <string name="settings_version">Edgepad %1$s · protokół %2$d</string>
@@ -451,7 +448,6 @@
   <string name="controls_per_page_value">%1$d</string>
   <string name="controls_rows">Wiersze</string>
   <string name="controls_rows_auto">Auto</string>
-  <string name="controls_settings_open">Ustawienia sterowania</string>
   <string name="power_lock">Zablokuj</string>
   <string name="power_sleep">Uśpij</string>
   <string name="power_hibernate">Hibernuj</string>
@@ -502,7 +498,6 @@
   <string name="capture_unavailable">Ten laptop nie zgłosił, że potrafi przechwytywać. Zaktualizuj na nim Edgepad i połącz ponownie.</string>
   <string name="macros_run">Uruchom: %1$s</string>
   <string name="macros_close">Zamknij: %1$s</string>
-  <string name="macros_settings">Ustawienia makr</string>
   <string name="macros_labels">Etykiety makr</string>
   <string name="macros_icons_title">Ikony</string>
   <string name="macros_icon_size">Rozmiar ikon</string>
@@ -551,7 +546,6 @@
   <string name="battery_spoken_low">%1$s %2$s, niski poziom</string>
   <string name="battery_more_low">%1$s, niski poziom</string>
   <string name="list_separator">", "</string>
-  <string name="appearance_summary">%1$s, %2$s</string>
   <string name="sentences_joined">%1$s %2$s</string>
   <string name="battery_percent">%1$d%%</string>
   <string name="battery_more">+%1$d</string>
@@ -564,8 +558,8 @@
   <string name="unavailable_no_tool">Laptopowi brakuje wymaganego programu.</string>
   <string name="unavailable_no_permission">Laptop jeszcze tego nie zezwolił.</string>
   <string name="capture_recording_laptop">Nagrywanie na laptopie</string>
-  <string name="xfer_send">Wyślij plik</string>
-  <string name="xfer_send_folder">Wyślij folder</string>
+  <string name="send_files">Pliki</string>
+  <string name="send_folder">Folder</string>
   <string name="xfer_folders_need_both">Podfoldery wymagają Edgepad 5.5 na obu urządzeniach.</string>
   <string name="xfer_folder_skipped">Niewysłane z tego folderu: %1$d (nie można odczytać lub zbyt długa ścieżka)</string>
   <string name="xfer_folder_empty">Ten folder nie ma plików do wysłania</string>

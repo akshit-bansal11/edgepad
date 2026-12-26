@@ -53,7 +53,9 @@ const troubleshooting = {
     "Kies **Edgepad toestaan deze Mac te bedienen…** in het menubalkmenu en schakel Edgepad in het venster in dat opent. Na elke update behandelt macOS Edgepad als een nieuwe app, dus geef de toestemming opnieuw, sluit Edgepad daarna af en open de app opnieuw.",
   "docs.troubleshooting.removeHeading": "Edgepad verwijderen",
   "docs.troubleshooting.removeWindows":
-    "**Windows:** zet **Starten met Windows** uit, kies **Edgepad afsluiten** en verwijder het .exe-bestand. Instellingen blijven staan in `%APPDATA%\\Edgepad` totdat je die map verwijdert.",
+    "**Windows:** zet **Starten met Windows** uit, kies **Edgepad afsluiten** en verwijder het .exe-bestand. Instellingen blijven staan in `%LOCALAPPDATA%\\Edgepad` totdat je die map verwijdert.",
+  "docs.troubleshooting.removeWindowsSetup":
+    "**Windows, geïnstalleerd:** verwijder Edgepad via **Instellingen > Apps > Geïnstalleerde apps**. Je instellingen blijven bewaard.",
   "docs.troubleshooting.removeMac":
     "**Mac:** zet **Starten bij inloggen** uit, sluit Edgepad af via de menubalk en verwijder `Edgepad.app`.",
   "docs.troubleshooting.removeLinux":

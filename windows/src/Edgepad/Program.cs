@@ -20,7 +20,7 @@ namespace Edgepad;
 /// </summary>
 internal static partial class Program
 {
-    /// <summary>A newer copy sets this to ask the running one to quit.</summary>
+    /// <summary>A newer copy, or Edgepad's setup and uninstaller, set this to ask the running one to quit.</summary>
     private const string QuitEventName = @"Local\Edgepad.Quit";
 
     /// <summary>How long a new copy waits for the running one to hand over.</summary>
@@ -77,7 +77,6 @@ internal static partial class Program
 
     [LibraryImport("user32.dll", StringMarshalling = StringMarshalling.Utf16)]
     private static partial int MessageBoxW(nint window, string text, string caption, uint type);
-
     private static int Run(string[] args)
     {
         AppDomain.CurrentDomain.UnhandledException += (_, e) => Log.Unhandled(e.ExceptionObject);
@@ -94,6 +93,13 @@ internal static partial class Program
                 SayNotSent(sent);
             }
 
+            return 0;
+        }
+
+        // The uninstaller, with the running copy already closed: take back what this copy added, and leave.
+        if (args is [Uninstall.Option])
+        {
+            Uninstall.Run();
             return 0;
         }
 
@@ -158,7 +164,6 @@ internal static partial class Program
             return 0;
         }
 
-
         try
         {
             using var quit = new EventWaitHandle(initialState: false, EventResetMode.AutoReset, QuitEventName);
@@ -173,10 +178,17 @@ internal static partial class Program
             UserFolder.Migrate(UserFolder.Legacy, UserFolder.Current, Log.Write);
 
             // The exe an update replaced stays until Windows restarts, for agent sessions whose hooks still name it.
-            if (Environment.ProcessPath is { } self && System.Version.TryParse(Version.Split('-')[0], out var selfVersion))
+            // Never as administrator: what to delete comes from files and folders the user's own programs can write.
+            if (!Environment.IsPrivilegedProcess && Environment.ProcessPath is { } self
+                && System.Version.TryParse(Version.Split('-')[0], out var selfVersion))
             {
                 _ = WindowsUpdater.CleanReplacedAsync(
                     UpdatePaths.ReplacesArgument(args), Path.Combine(UserFolder.Current, "replaced.txt"), self, selfVersion);
+            }
+
+            if (!Environment.IsPrivilegedProcess)
+            {
+                WindowsUpdater.DeleteSetups(UpdatePaths.FallbackDirectory());
             }
 
             // Each release is its own file, Edgepad-<version>.exe, so the Run key can still name whichever copy
@@ -187,7 +199,7 @@ internal static partial class Program
                 RunAtLogin.Set(true);
             }
 
-            var tray = new TrayContext(quit);
+            var tray = new TrayContext(quit, launch.Background);
             try
             {
                 running = true;

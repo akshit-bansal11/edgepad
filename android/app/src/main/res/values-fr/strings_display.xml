@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="controls_displays">Écrans</string>
+  <string name="display_needs_network">Wi-Fi ou USB requis</string>
+  <string name="display_screen">Écran de l’ordinateur</string>
+  <string name="display_connecting">Connexion…</string>
+  <string name="display_locked">L’ordinateur est verrouillé</string>
+    <string name="display_asking">Répondez à la demande sur l’ordinateur</string>
+  <string name="display_no_encoder">Cet ordinateur ne peut pas encoder de vidéo</string>
+  <string name="display_no_decoder">Ce téléphone ne peut pas lire cette vidéo</string>
+  <string name="display_stopped">Arrêté depuis l’ordinateur</string>
+  <string name="display_busy">Un autre téléphone regarde l’écran</string>
+  <string name="display_lost">Connexion perdue</string>
+  <string name="display_share_phone">Afficher ce téléphone sur l’ordinateur</string>
+  <string name="display_share_stop">Arrêter le partage</string>
+  <string name="display_sharing">Ce téléphone est affiché sur l’ordinateur</string>
+  <string name="display_share_channel">Partage d’écran</string>
+  <string name="display_share_denied">Le partage d’écran n’a pas été autorisé</string>
+  <string name="display_share_failed">Impossible de partager l’écran de ce téléphone</string>
+  <string name="display_share_no_encoder">Ce téléphone ne peut pas encoder son écran</string>
+  <string name="display_share_notifications">Autorisez les notifications pour partager ce téléphone</string>
+  <string name="display_uses_title">Afficher l’écran de ce téléphone</string>
+  <string name="display_uses_body">Envoie l’écran de ce téléphone à votre ordinateur, seulement après que vous avez touché le bouton et accepté la demande d’Android, avec une notification pour arrêter.</string>
+  <string name="display_window_busy">La fenêtre de l’ordinateur affiche autre chose</string>
+</resources>

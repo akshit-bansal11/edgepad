@@ -2,6 +2,9 @@ package me.akshitbansal.edgepad.screens
 
 import android.text.Editable
 import android.text.TextWatcher
+import android.view.inputmethod.EditorInfo
+import android.widget.Button
+import android.widget.EditText
 import android.widget.TextView
 
 /**
@@ -28,4 +31,18 @@ fun TextView.onEdited(action: (Editable?) -> Unit) {
             override fun afterTextChanged(text: Editable?) = action(text)
         },
     )
+}
+
+/**
+ * Has the keyboard's own action key press [button], under its name. Sideways the keyboard takes the whole screen and
+ * shows the field with that key beside it, while the box's button is behind it.
+ */
+fun EditText.submitsWith(button: Button) {
+    imeOptions = imeOptions or EditorInfo.IME_ACTION_DONE
+    setImeActionLabel(button.text, EditorInfo.IME_ACTION_DONE)
+    setOnEditorActionListener { _, action, _ ->
+        val done = action == EditorInfo.IME_ACTION_DONE
+        if (done && button.isEnabled) button.performClick()
+        done
+    }
 }

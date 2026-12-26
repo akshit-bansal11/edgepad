@@ -65,6 +65,7 @@ final class SessionTests: SessionTestCase {
                 .text(kind: TextKind.refreshRates.rawValue, value: "60/120"),
                 .state(control: ControlId.refreshRate.rawValue, value: 1, flags: 0),
                 .text(kind: TextKind.padStatus.rawValue, value: "no-driver"),
+                .text(kind: TextKind.featuresMore.rawValue, value: ""),
                 .text(kind: TextKind.features.rawValue, value: "capture/qrpair"),
                 .text(kind: TextKind.macroCap.rawValue, value: "1000"),
                 .text(kind: TextKind.captureState.rawValue, value: "idle"),
@@ -94,6 +95,7 @@ final class SessionTests: SessionTestCase {
         let annotation = FakeAnnotation()
         annotation.canPeek = true
         dispatcher.annotation = annotation
+        dispatcher.screenShare = FakeShare()
         dispatcher.mediaBlobs = BlobSender(link: .bluetooth, lastInput: { 0 })
         let session = connectedSession()
         XCTAssertTrue(

@@ -8,8 +8,13 @@ import ScreenCaptureKit
 enum ScreenPeekCapture {
     private static let quality = 0.7
 
-    /// `done` is told the JPEG, or nil, on whatever queue the system answered on.
+    /// `done` is told the JPEG, empty while the Mac is locked, or nil, on whatever queue the system answered on. The
+    /// lock is asked here, before and after, so that no caller can leave it out.
     static func capture(_ done: @escaping ([UInt8]?) -> Void) {
+        guard !MacScreenShare().locked else {
+            done([])
+            return
+        }
         SCShareableContent.getExcludingDesktopWindows(false, onScreenWindowsOnly: true) { content, error in
             let displays = content?.displays ?? []
             let main = displays.first(where: { $0.displayID == CGMainDisplayID() }) ?? displays.first
@@ -34,7 +39,7 @@ enum ScreenPeekCapture {
                 }
                 let jpeg = NSBitmapImageRep(cgImage: image).representation(
                     using: .jpeg, properties: [.compressionFactor: Self.quality])
-                done(jpeg.map { [UInt8]($0) })
+                done(MacScreenShare().locked ? [] : jpeg.map { [UInt8]($0) })
             }
         }
     }

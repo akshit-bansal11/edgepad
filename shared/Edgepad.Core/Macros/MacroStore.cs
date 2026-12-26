@@ -199,6 +199,34 @@ internal sealed class MacroStore : IMacroRunner
     }
 
     /// <summary>
+    /// <see cref="Save(IReadOnlyList{Macro}, IReadOnlyList{MacroFolder})"/>, but only while <see cref="Macros"/> is still
+    /// <paramref name="seen"/>: false means the list moved, and nothing was written. A macro the phone adds between the
+    /// caller's look and its write is therefore never lost.
+    /// </summary>
+    public bool TrySave(IReadOnlyList<Macro> seen, IReadOnlyList<Macro> macros, IReadOnlyList<MacroFolder> folders, out string? failure)
+    {
+        var cleanFolders = CleanFolders(folders);
+        var clean = Clean(macros, cleanFolders);
+        failure = null;
+        lock (gate)
+        {
+            if (!ReferenceEquals(this.macros, seen))
+            {
+                return false;
+            }
+
+            failure = Commit(clean, cleanFolders);
+        }
+
+        if (failure is null)
+        {
+            Published();
+        }
+
+        return true;
+    }
+
+    /// <summary>
     /// Appends one macro from the phone's pick, as an <see cref="AppAddStatus"/> token. The list is checked and written
     /// under one lock, so an editor saving at the same moment cannot be raced past the cap. Only
     /// <see cref="AppAddStatus.Added"/> changed anything; every other answer leaves the file and the list alone.

@@ -297,7 +297,7 @@ class ControlSurface(
             painter,
         )
 
-    // Lucide icons, tinted once: the buttons in the dim ink. The painter holds the lock's accent copy, drawn on a
+    // Icons tinted once: the buttons in the dim ink. The painter holds the lock's accent copy, drawn on a
     // round accent tint whenever the pad is out of normal. Focus announces itself — the dials and the media are
     // simply gone — but a locked pad looks exactly like a working one, and a surface that silently swallows every
     // touch reads as a crash rather than as a mode. Tinted once because onDraw may not make a Drawable.
@@ -311,7 +311,7 @@ class ControlSurface(
         } else {
             listOf(
                 TopButton(icon(R.drawable.ic_controls, dim), side = -1.5f, open = onOpenControls),
-                TopButton(icon(R.drawable.ic_battery_keyboard, dim), side = -0.5f, open = ::typeText),
+                TopButton(icon(R.drawable.ic_set_keyboard, dim), side = -0.5f, open = ::typeText),
                 // The gear next to the keyboard and the lock last, away from it: a reach for Settings no longer locks.
                 TopButton(icon(R.drawable.ic_settings, dim), side = 0.5f, open = onOpenSettings),
                 lockButton,
@@ -367,7 +367,8 @@ class ControlSurface(
     // Geometry, all set in onSizeChanged so nothing is measured or allocated while drawing.
     internal var perimeter = Perimeter(1f, 1f, 1f)
     internal val centres = FloatArray(dials.size)
-    internal val depths = FloatArray(dials.size)
+    internal var dialOwn = DialHit.Area(0f, 0f)
+    internal var dialWide = DialHit.Area(0f, 0f)
     internal val after = FloatArray(dials.size)
     internal val before = FloatArray(dials.size)
     internal val keepOut = FloatArray(2)
@@ -468,6 +469,9 @@ class ControlSurface(
 
     /** The held seek button: -1 back, 1 forward, 0 none. */
     internal var seekDown = 0
+
+    /** The transport buttons' press and play-state motion. */
+    internal val transportMotion = TransportMotion()
 
     /** The top button the finger went down on, until it lifts or the touch is cancelled. */
     internal var pressedTop: TopButton? = null

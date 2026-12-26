@@ -6,7 +6,6 @@ import android.graphics.Path
 import android.graphics.RectF
 import me.akshitbansal.edgepad.ALPHA_SHIFT
 import me.akshitbansal.edgepad.RGB_MASK
-import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.Type
 import me.akshitbansal.edgepad.protocol.ActionId
 import kotlin.math.roundToInt
@@ -59,6 +58,8 @@ object TransportTiles {
 
     private const val MASKS = 32
     private const val PAD = 4f
+    private const val SEEK_TEXT = 13f
+    private const val SEEK_TEXT3 = 9.5f
     private const val LAYOUTS = 2
 
     /** x, y per button from play's centre, in a row; seek back, previous, play, next, seek forward. */
@@ -230,6 +231,9 @@ object TransportTiles {
         hidden: Int,
     ): Int = if (style == JUST_THREE) hidden or SEEK_BITS else hidden
 
+    /** The size of the seconds inside a seek arrow: three digits are set smaller, to stay inside the ring. */
+    internal fun seekTextSize(text: String): Float = if (text.length > 2) SEEK_TEXT3 else SEEK_TEXT
+
     /** Whether [style] has seek buttons at all. */
     fun hasSeek(style: Int): Boolean = style != JUST_THREE
 
@@ -355,20 +359,19 @@ internal class TransportRects {
 internal class TransportStyles(
     private val kit: MediaKit,
 ) {
-    // Plain's play disc casts a soft glow downward in its own colour, the one control on the surface that is lifted.
-    private val glowPaint = Paint(Paint.ANTI_ALIAS_FLAG)
-    private var glowColour = kit.accent
-    private val prevShape = skipShape(-1f)
-    private val nextShape = skipShape(1f)
-    private val seekBackShape = seekShape(true)
-    private val seekForwardShape = seekShape(false)
-    private val playShape =
-        Path().apply {
-            moveTo(-PLAY_TRI_BACK, -PAUSE_HALF_H)
-            lineTo(-PLAY_TRI_BACK, PAUSE_HALF_H)
-            lineTo(PLAY_TRI_TIP, 0f)
-            close()
+    // Filled and stroked at once, so the solid glyphs get their round corners.
+    private val solidPaint =
+        Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.FILL_AND_STROKE
+            strokeJoin = Paint.Join.ROUND
+            strokeCap = Paint.Cap.ROUND
         }
+    private val skipTriangle = skipShape()
+    private val seekRing = seekRingShape()
+    private val seekHead = seekHeadShape()
+    private val glyph = Path()
+    private val corners = FloatArray(TransportMotion.POINTS)
+    private var glyphAt = -1f
     private var seekBack = Seek.DEFAULT_BACK
     private var seekForward = Seek.DEFAULT_FORWARD
     private var seekBackText = ""
@@ -389,17 +392,6 @@ internal class TransportStyles(
 
     init {
         cut()
-        rescale()
-    }
-
-    /** Follows the transport's size into the glow; called when the size changes, never while drawing. */
-    fun rescale() {
-        glowPaint.setShadowLayer(
-            kit.transportPx(PLAY_GLOW_DP),
-            0f,
-            kit.transportPx(PLAY_GLOW_DROP_DP),
-            SurfacePainter.withAlpha(glowColour, PLAY_GLOW_ALPHA),
-        )
     }
 
     /** Seek back and forward's seconds, as the numbers drawn in their arrows; cut once, here, not while drawing. */
@@ -420,16 +412,16 @@ internal class TransportStyles(
         chipForwardText = "+$seekForward s"
     }
 
-    /** [seekPressed] is -1 for back, 1 for forward, else 0; the seek buttons draw only when [seeks]. */
+    /** The seek buttons draw only when [seeks]; with no [motion] the buttons stand still. */
     fun draw(
         canvas: Canvas,
         index: Int,
         look: OverlayLook,
         rects: TransportRects,
         playing: Boolean,
-        pressed: ActionId?,
-        seekPressed: Int,
         seeks: Boolean,
+        motion: TransportMotion?,
+        now: Long,
     ) {
         style = if (index in 0 until TransportTiles.STYLES) index else TransportTiles.PLAIN
         unit = kit.transportPx(TransportTiles.UNIT_DP)
@@ -444,15 +436,11 @@ internal class TransportStyles(
         val back = TransportTiles.backShown(gone)
         val forward = TransportTiles.forwardShown(gone)
         frame(canvas, rects.play, back, forward)
-        if (gone and TransportTiles.BIT_SEEK_BACK == 0) side(canvas, rects.seekBack, SEEK_BACK, seekPressed < 0)
-        if (gone and TransportTiles.BIT_PREVIOUS == 0) {
-            side(canvas, rects.previous, PREVIOUS, pressed == ActionId.PREVIOUS_TRACK)
-        }
-        if (gone and TransportTiles.BIT_NEXT == 0) side(canvas, rects.next, NEXT, pressed == ActionId.NEXT_TRACK)
-        if (gone and TransportTiles.BIT_SEEK_FORWARD == 0) {
-            side(canvas, rects.seekForward, SEEK_FORWARD, seekPressed > 0)
-        }
-        play(canvas, rects.play, playing, pressed == ActionId.PLAY_PAUSE, back, forward)
+        if (gone and TransportTiles.BIT_SEEK_BACK == 0) side(canvas, rects.seekBack, SEEK_BACK, motion, now)
+        if (gone and TransportTiles.BIT_PREVIOUS == 0) side(canvas, rects.previous, PREVIOUS, motion, now)
+        if (gone and TransportTiles.BIT_NEXT == 0) side(canvas, rects.next, NEXT, motion, now)
+        if (gone and TransportTiles.BIT_SEEK_FORWARD == 0) side(canvas, rects.seekForward, SEEK_FORWARD, motion, now)
+        play(canvas, rects.play, playing, back, forward, motion, now)
     }
 
     /** [look]'s colour for part [index], else [fallback]; a picked colour keeps the part's own strength. */
@@ -515,20 +503,27 @@ internal class TransportStyles(
         canvas.restore()
     }
 
-    /** A side button: its press disc, its container where the style has one, and its glyph. */
+    /** A side button: its container where the style has one, and its glyph. */
     private fun side(
         canvas: Canvas,
         hit: RectF,
         button: Int,
-        held: Boolean,
+        motion: TransportMotion?,
+        now: Long,
     ) {
         val cx = hit.centerX()
         val cy = hit.centerY()
-        if (held) kit.pressDisc(canvas, cx, cy, minOf(kit.dp(Space.TOUCH) / 2, OUTER_R * unit))
         val seek = button == SEEK_BACK || button == SEEK_FORWARD
+        // The icon alone takes the held fade, so the colours are put back for the next button.
+        val icon = iconColour
+        val text = textColour
+        val opacity = motion?.opacity(button) ?: 1f
+        iconColour = soft(icon, opacity)
+        textColour = soft(text, opacity)
         canvas.save()
         canvas.translate(cx, cy)
-        canvas.scale(unit, unit)
+        val size = unit * (motion?.dip(button, now) ?: 1f)
+        canvas.scale(size, size)
         if (seek && style == TransportTiles.TWO_ROWS) {
             chip(canvas, button == SEEK_BACK)
         } else {
@@ -536,14 +531,14 @@ internal class TransportStyles(
             val scale = GLYPH_SCALE[style]
             canvas.scale(scale, scale)
             if (seek) {
-                seekGlyph(canvas, button == SEEK_BACK)
+                seekGlyph(canvas, button, motion, now)
             } else {
-                if (stacked) canvas.rotate(QUARTER)
-                stroke(iconColour, SKIP_STROKE, Paint.Cap.BUTT)
-                canvas.drawPath(if (button == PREVIOUS) prevShape else nextShape, kit.tStroke)
+                skipGlyph(canvas, button, motion, now)
             }
         }
         canvas.restore()
+        iconColour = icon
+        textColour = text
     }
 
     /** Circles' ring, Squares' outline and Soft keys' filled key behind a side glyph. */
@@ -567,20 +562,67 @@ internal class TransportStyles(
         }
     }
 
-    /** A seek button's open ring with its head, and its seconds upright in the middle. */
+    /** A seek button's open ring with its solid head, mirrored for forward, and its seconds upright in the middle. */
     private fun seekGlyph(
         canvas: Canvas,
-        back: Boolean,
+        button: Int,
+        motion: TransportMotion?,
+        now: Long,
     ) {
+        val back = button == SEEK_BACK
+        val turned = TransportMotion.peak(motion?.move(button, now) ?: 0f, TURN_AT)
+        canvas.save()
+        if (!back) canvas.scale(-1f, 1f)
+        canvas.rotate(-TURN_DEG * turned, 0f, SEEK_RING_Y)
         stroke(iconColour, SEEK_STROKE, Paint.Cap.ROUND)
-        canvas.drawPath(if (back) seekBackShape else seekForwardShape, kit.tStroke)
+        canvas.drawPath(seekRing, kit.tStroke)
+        solid(iconColour, SEEK_HEAD_STROKE)
+        canvas.drawPath(seekHead, solidPaint)
+        canvas.restore()
         val text = if (back) seekBackText else seekForwardText
-        val paint = kit.tText
-        paint.typeface = Type.black
-        paint.color = textColour
-        paint.textAlign = Paint.Align.CENTER
-        paint.textSize = (if (text.length > 2) SEEK_TILE_TEXT3 else SEEK_TILE_TEXT) * fontSize
-        canvas.drawText(text, 0f, SEEK_TEXT_DROP, paint)
+        kit.fitText(
+            canvas,
+            text,
+            0f,
+            SEEK_TEXT_DROP,
+            TransportTiles.seekTextSize(text) * fontSize,
+            SEEK_TEXT_ROOM,
+            Type.black,
+            textColour,
+            Paint.Align.CENTER,
+        )
+    }
+
+    /**
+     * Previous or next: a filled triangle and its bar. Pressed, the triangle slides out while a new one follows it in,
+     * clipped, and the bar gives.
+     */
+    private fun skipGlyph(
+        canvas: Canvas,
+        button: Int,
+        motion: TransportMotion?,
+        now: Long,
+    ) {
+        val moved = motion?.move(button, now) ?: 0f
+        canvas.save()
+        if (stacked) canvas.rotate(QUARTER)
+        if (button == PREVIOUS) canvas.scale(-1f, 1f)
+        solid(iconColour, SKIP_STROKE)
+        if (moved > 0f) {
+            canvas.save()
+            canvas.clipRect(CLIP_LEFT, -CLIP_HALF_H, CLIP_RIGHT, CLIP_HALF_H)
+            canvas.translate(SKIP_SLIDE * moved, 0f)
+            canvas.drawPath(skipTriangle, solidPaint)
+            canvas.translate(-SKIP_SLIDE, 0f)
+            canvas.drawPath(skipTriangle, solidPaint)
+            canvas.restore()
+        } else {
+            canvas.drawPath(skipTriangle, solidPaint)
+        }
+        val x = BAR_X + BAR_GIVE * TransportMotion.peak(moved, BAR_AT)
+        stroke(iconColour, BAR_STROKE, Paint.Cap.ROUND)
+        canvas.drawLine(x, -BAR_HALF_H, x, BAR_HALF_H, kit.tStroke)
+        canvas.restore()
     }
 
     /** Two rows' seek: a soft chip with its signed seconds, upright in either layout. */
@@ -610,44 +652,46 @@ internal class TransportStyles(
         canvas: Canvas,
         hit: RectF,
         playing: Boolean,
-        held: Boolean,
         back: Int,
         forward: Int,
+        motion: TransportMotion?,
+        now: Long,
     ) {
-        val radius = TransportTiles.playRadius(style)
+        val size = unit * (motion?.dip(TransportTiles.PLAY, now) ?: 1f)
         canvas.save()
         canvas.translate(hit.centerX(), hit.centerY())
-        if (style == TransportTiles.PLAIN) {
-            if (glowColour != playColour) {
-                glowColour = playColour
-                rescale()
-            }
-            glowPaint.color = playColour
-            canvas.drawCircle(0f, 0f, radius * unit, glowPaint)
-        }
-        canvas.scale(unit, unit)
+        canvas.scale(size, size)
         canvas.save()
         if (stacked) canvas.rotate(QUARTER)
         body(canvas, back, forward)
         canvas.restore()
-        if (held) kit.pressDisc(canvas, 0f, 0f, radius)
-        kit.tFill.color =
+        val colour =
             when (style) {
                 TransportTiles.OUTLINED, TransportTiles.BLUE_ICONS, TransportTiles.JUST_THREE -> playColour
                 else -> glyphColour
             }
         val scale = PLAY_GLYPH_SCALE[style]
         canvas.scale(scale, scale)
-        if (playing) {
-            bar(canvas, PAUSE_LEFT)
-            bar(canvas, PAUSE_RIGHT)
-        } else {
-            canvas.drawPath(playShape, kit.tFill)
-        }
+        cutGlyph(motion?.shape(playing, now) ?: if (playing) 1f else 0f)
+        solid(soft(colour, motion?.opacity(TransportTiles.PLAY) ?: 1f), PLAY_STROKE)
+        canvas.drawPath(glyph, solidPaint)
         canvas.restore()
     }
 
-    /** Play's own shape, in a row's orientation: Plain's glowing disc is drawn before, Blue icons has none. */
+    /** The glyph's path at [fraction] of the way from play to pause; cut again only when that changes. */
+    private fun cutGlyph(fraction: Float) {
+        if (fraction == glyphAt) return
+        glyphAt = fraction
+        TransportMotion.points(fraction, corners)
+        glyph.rewind()
+        for (half in 0 until TransportMotion.POINTS step HALF_POINTS) {
+            glyph.moveTo(corners[half], corners[half + 1])
+            for (i in half + 2 until half + HALF_POINTS step 2) glyph.lineTo(corners[i], corners[i + 1])
+            glyph.close()
+        }
+    }
+
+    /** Play's own shape, in a row's orientation: Plain's disc, and Blue icons has none. */
     private fun body(
         canvas: Canvas,
         back: Int,
@@ -655,7 +699,7 @@ internal class TransportStyles(
     ) {
         val hw = TransportTiles.half(style, TransportTiles.PLAY, false, false)
         val hh = TransportTiles.half(style, TransportTiles.PLAY, false, true)
-        if (style == TransportTiles.PLAIN || style == TransportTiles.BLUE_ICONS) return
+        if (style == TransportTiles.BLUE_ICONS) return
         kit.tFill.color = playColour
         when (style) {
             TransportTiles.OUTLINED -> {
@@ -693,12 +737,13 @@ internal class TransportStyles(
         }
     }
 
-    /** One bar of the pause glyph, from [left] in tile units. */
-    private fun bar(
-        canvas: Canvas,
-        left: Float,
+    /** The solid glyph paint in [color], its outline [width] tile units. */
+    private fun solid(
+        color: Int,
+        width: Float,
     ) {
-        canvas.drawRoundRect(left, -PAUSE_HALF_H, left + PAUSE_W, PAUSE_HALF_H, PAUSE_RX, PAUSE_RX, kit.tFill)
+        solidPaint.color = color
+        solidPaint.strokeWidth = width
     }
 
     /** The tile stroke paint set to [color], [width] tile units and [cap]; the join stays round. */
@@ -713,11 +758,6 @@ internal class TransportStyles(
     }
 
     companion object {
-        /** The play disc's glow: how soft, how far down it falls, and how strong. */
-        private const val PLAY_GLOW_DP = 14f
-        private const val PLAY_GLOW_DROP_DP = 6f
-        private const val PLAY_GLOW_ALPHA = 0.35f
-
         // The colour parts, in [OverlayCatalogue.colours]' order for the transport.
         private const val PART_PLAY = 0
         private const val PART_PLAY_ICON = 1
@@ -749,29 +789,40 @@ internal class TransportStyles(
         private const val SQUARE_PLAY_RX = 12f
         private const val KEY_PLAY_RX = 16f
         private const val FRAME_STROKE = 2f
-        private const val SKIP_STROKE = 2.4f
-        private const val SEEK_STROKE = 2.2f
+        private const val SKIP_STROKE = 2f
+        private const val SKIP_BACK = -7f
+        private const val SKIP_TIP = 5f
+        private const val SKIP_HALF_H = 8f
+        private const val SKIP_SLIDE = 16f
+        private const val CLIP_LEFT = -9f
+        private const val CLIP_RIGHT = 7.5f
+        private const val CLIP_HALF_H = 12f
+        private const val BAR_X = 8.5f
+        private const val BAR_HALF_H = 8f
+        private const val BAR_STROKE = 2.5f
+        private const val BAR_GIVE = 2f
+        private const val BAR_AT = 0.5f
+        private const val SEEK_STROKE = 2.25f
+        private const val SEEK_HEAD_STROKE = 2f
+        private const val SEEK_RING_R = 13f
+        private const val SEEK_RING_Y = 2f
+        private const val RING_FROM_DEG = -90f
+        private const val RING_SWEEP_DEG = 270f
+        private const val HEAD_TIP_X = -7f
+        private const val HEAD_TOP = -16.5f
+        private const val HEAD_BOTTOM = -5.5f
+        private const val SEEK_TEXT_DROP = 6.4f
+        private const val SEEK_TEXT_ROOM = 20f
+        private const val TURN_DEG = 50f
+        private const val TURN_AT = 0.4f
+        private const val PLAY_STROKE = 1.5f
+        private const val HALF_POINTS = 8
         private const val PLAY_RING_STROKE = 3f
         private const val SEG_RX = 12f
         private const val SEG_DIVIDER = 82f
         private const val CHIP_TEXT = 12f
         private const val CHIP_TEXT_DROP = 4f
         private const val CHIP_PAD = 4f
-        private const val PAUSE_LEFT = -6f
-        private const val PAUSE_RIGHT = 1.5f
-        private const val PAUSE_W = 4.5f
-        private const val PAUSE_HALF_H = 9f
-        private const val PAUSE_RX = 1.5f
-        private const val PLAY_TRI_BACK = 5f
-        private const val PLAY_TRI_TIP = 8f
-        private const val SEEK_RING_R = 13f
-        private const val SEEK_HEAD = 6f
-        private const val SEEK_TILE_TEXT = 10f
-        private const val SEEK_TILE_TEXT3 = 8f
-        private const val SEEK_TEXT_DROP = 4f
-        private const val RING_SHOULDER = 0.7f
-        private const val SKIP_BAR = 8f
-        private const val SKIP_TIP = 4f
 
         /** [color] with its strength cut to [fraction] of what it was. */
         private fun soft(
@@ -779,30 +830,29 @@ internal class TransportStyles(
             fraction: Float,
         ): Int = (color and RGB_MASK) or (((color ushr ALPHA_SHIFT) * fraction).roundToInt() shl ALPHA_SHIFT)
 
-        /** Previous ([side] -1) or next (1): a bar on the [side] edge and a triangle pointing away from it. */
-        private fun skipShape(side: Float): Path =
+        /** The next button's triangle, its point to the right; previous is its mirror image. */
+        private fun skipShape(): Path =
             Path().apply {
-                moveTo(side * SKIP_BAR, -PAUSE_HALF_H)
-                lineTo(side * SKIP_BAR, PAUSE_HALF_H)
-                moveTo(-side * SKIP_BAR, -PAUSE_HALF_H)
-                lineTo(side * SKIP_TIP, 0f)
-                lineTo(-side * SKIP_BAR, PAUSE_HALF_H)
+                moveTo(SKIP_BACK, -SKIP_HALF_H)
+                lineTo(SKIP_TIP, 0f)
+                lineTo(SKIP_BACK, SKIP_HALF_H)
                 close()
             }
 
-        /** A seek button's ring, open at the top, with its arrow head at the cut, around the origin. */
-        private fun seekShape(back: Boolean): Path {
-            val side = if (back) -1f else 1f
-            val r = SEEK_RING_R
-            val shoulderX = side * r * RING_SHOULDER
-            val shoulderY = -r * RING_SHOULDER
-            return Path().apply {
-                moveTo(shoulderX, shoulderY)
-                arcTo(RectF(-r, -r, r, r), if (back) -135f else -45f, if (back) -315f else 315f)
-                moveTo(shoulderX, shoulderY - SEEK_HEAD)
-                lineTo(shoulderX, shoulderY)
-                lineTo(shoulderX - side * SEEK_HEAD, shoulderY)
+        /** Seek back's ring: three quarters round from the top, clockwise; forward is its mirror image. */
+        private fun seekRingShape(): Path =
+            Path().apply {
+                val r = SEEK_RING_R
+                arcTo(RectF(-r, SEEK_RING_Y - r, r, SEEK_RING_Y + r), RING_FROM_DEG, RING_SWEEP_DEG, true)
             }
-        }
+
+        /** The solid arrowhead where seek back's ring starts. */
+        private fun seekHeadShape(): Path =
+            Path().apply {
+                moveTo(HEAD_TIP_X, SEEK_RING_Y - SEEK_RING_R)
+                lineTo(0f, HEAD_TOP)
+                lineTo(0f, HEAD_BOTTOM)
+                close()
+            }
     }
 }

@@ -3,11 +3,14 @@ package me.akshitbansal.edgepad
 import android.view.View
 import android.widget.Toast
 import me.akshitbansal.edgepad.MainActivity.Screen
+import me.akshitbansal.edgepad.link.Transport
+import me.akshitbansal.edgepad.link.xfer.Transfers
 import me.akshitbansal.edgepad.protocol.BlobKind
 import me.akshitbansal.edgepad.protocol.Feature
 import me.akshitbansal.edgepad.screens.BatterySheet
 import me.akshitbansal.edgepad.screens.ClipboardSheet
 import me.akshitbansal.edgepad.screens.ControlsPopup
+import me.akshitbansal.edgepad.screens.SendSheet
 import me.akshitbansal.edgepad.screens.WhatsNewSheet
 import kotlin.concurrent.thread
 
@@ -29,9 +32,9 @@ internal fun MainActivity.openControls() {
             features = { state.features },
             developer = this::developerOn,
             laptopConnected = { connected },
-            onSendFile = this::pickFile,
-            onSendFolder = this::pickFolder,
-            onSettings = { goTo(Screen.CONTROLS_SETTINGS) },
+            bluetooth = { selected?.kind == Transport.BLUETOOTH },
+            onSend = this::openSend,
+            onSettings = { openSettings(fromControls = true) },
         ) { target ->
             when (target) {
                 ControlsPopup.Target.KEYBOARD -> goTo(Screen.KEYBOARD)
@@ -39,6 +42,7 @@ internal fun MainActivity.openControls() {
                 ControlsPopup.Target.MACROS -> openMacros()
                 ControlsPopup.Target.CAPTURE -> goTo(Screen.CAPTURE)
                 ControlsPopup.Target.ANNOTATE -> goTo(Screen.ANNOTATE)
+                ControlsPopup.Target.DISPLAY -> openDisplays()
                 ControlsPopup.Target.CLIPBOARD -> openClipboardHistory()
                 ControlsPopup.Target.PRESENTER -> goTo(Screen.PRESENTER)
                 ControlsPopup.Target.SYSTEM -> goTo(Screen.SYSTEM)
@@ -47,6 +51,15 @@ internal fun MainActivity.openControls() {
             }
         }.also { it.show(owner, controlsCapture(), controlsAnnotate()) }
     sheets.add("controls") { controls?.dismiss() }
+}
+
+/** Send: files or a folder, each with its own system picker. */
+private fun MainActivity.openSend() {
+    val owner = surface ?: return
+    sendSheet?.dismiss()
+    val folders = selected?.takeIf { it.connected }?.let(Transfers::link)?.foldersOn == true
+    sendSheet = SendSheet(ui, folders, onFiles = this::pickFile, onFolder = this::pickFolder).also { it.show(owner) }
+    sheets.add("send") { sendSheet?.dismiss() }
 }
 
 /** The laptop's recent copies over the surface; a tap on one sends it to the laptop again. */
@@ -102,4 +115,10 @@ internal fun MainActivity.openBatteries() {
 internal fun MainActivity.refreshBatteries() {
     surface?.refreshBatteries()
     batterySheet?.refresh()
+}
+
+/** The tap on the Displays tile, which also lets a view the laptop stopped be asked for again. */
+private fun MainActivity.openDisplays() {
+    state.viewStopped = false
+    goTo(Screen.DISPLAY)
 }

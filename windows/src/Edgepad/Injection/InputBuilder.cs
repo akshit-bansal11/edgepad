@@ -14,6 +14,15 @@ internal static class InputBuilder
         Data = new NativeInputData { Mouse = new MouseInput { Dx = dx, Dy = dy, MouseData = data, Flags = flags } },
     };
 
+    /// <summary>An absolute move to a pixel of <paramref name="desktop"/>, which SendInput counts from 0 to 65535 each way.</summary>
+    public static NativeInput MoveTo(int pixelX, int pixelY, Rectangle desktop) => Mouse(
+        MouseMove | MouseAbsolute | MouseVirtualDesk,
+        Absolute(pixelX - desktop.Left, desktop.Width),
+        Absolute(pixelY - desktop.Top, desktop.Height));
+
+    private static int Absolute(int offset, int length) =>
+        (int)(((Math.Clamp(offset, 0, length - 1) * 65535L) + ((length - 1) / 2)) / Math.Max(1, length - 1));
+
     public static NativeInput Key(Keys key, bool up) => new()
     {
         Type = InputKeyboard,

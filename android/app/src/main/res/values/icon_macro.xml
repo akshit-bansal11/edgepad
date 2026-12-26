@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The shape of ic_macro: a list that plays (Lucide list-video, ISC). Another shape is a change to this file alone. A line's colour
+     is only its strength. -->
+<resources>
+  <color name="ic_macro_line">#FF000000</color>
+  <string name="ic_macro_solid" translatable="false">M15 12a1 1 0 0 1 1.52-.86l5 3a1 1 0 0 1 0 1.72l-5 3a1 1 0 0 1-1.52-.86Z</string>
+  <string name="ic_macro_line" translatable="false">M21 5H3M10 12H3M10 19H3</string>
+  <string name="ic_macro_accent" translatable="false">M15 12a1 1 0 0 1 1.52-.86l5 3a1 1 0 0 1 0 1.72l-5 3a1 1 0 0 1-1.52-.86Z</string>
+</resources>

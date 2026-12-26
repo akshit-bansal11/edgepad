@@ -9,6 +9,15 @@ internal sealed record Hello(byte Version) : Frame;
 /// <summary>HELLO_ACK, laptop to phone: accepts the session; on a version mismatch it carries the laptop's version, then closes.</summary>
 internal sealed record HelloAck(byte Version) : Frame;
 
+/// <summary>
+/// The first frame of a media socket, HELLO's shape with a stream after it: 1 the laptop's screen, 2 the phone's screen,
+/// 3 the phone's camera. <c>Kind</c> is data here; the handshake refuses a stream this laptop does not offer.
+/// </summary>
+internal sealed record MediaHello(byte Version, byte Kind) : Frame;
+
+/// <summary>POINT: a touch on the viewed screen, 0..65535 across it, so no pixel count crosses the link.</summary>
+internal sealed record PointAt(ushort X, ushort Y) : Frame;
+
 /// <summary>MOVE: moves the pointer by this many laptop pixels, before the OS's acceleration.</summary>
 internal sealed record Move(short Dx, short Dy) : Frame;
 

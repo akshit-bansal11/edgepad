@@ -103,6 +103,18 @@ interface PairingKeys {
     fun forget(laptopId: ByteArray)
 
     /**
+     * The relay address for [laptopId], as TEXT 62 gave it, or null. It is a secret: stored as the pairing key is, and
+     * never logged.
+     */
+    fun relayAddress(laptopId: ByteArray): String? = null
+
+    /** Keeps [address] for [laptopId]; empty deletes it. */
+    fun saveRelayAddress(
+        laptopId: ByteArray,
+        address: String,
+    ) {}
+
+    /**
      * This install's device id as [laptopId] is told it, 32 lowercase hex characters, sent as TEXT 43 once per network
      * link: the same every time to that laptop, a different one to every other, so no laptop can replay or track
      * another's. Null where there is none to send. Never logged.
@@ -132,7 +144,25 @@ class LinkKeys(
         pairingKey: ByteArray,
     ) = commit(prefs.edit().putString(entry(laptopId), seal(wrapper, laptopId, pairingKey)))
 
-    override fun forget(laptopId: ByteArray) = commit(prefs.edit().remove(entry(laptopId)))
+    override fun forget(laptopId: ByteArray) {
+        commit(prefs.edit().remove(entry(laptopId)).remove(relayEntry(laptopId)))
+    }
+
+    override fun relayAddress(laptopId: ByteArray): String? =
+        unseal(wrapper, relayAad(laptopId), prefs.getString(relayEntry(laptopId), null))?.toString(Charsets.US_ASCII)
+
+    // Written only on a change: the laptop sends it on every connect.
+    override fun saveRelayAddress(
+        laptopId: ByteArray,
+        address: String,
+    ) {
+        if (address.isEmpty()) {
+            if (prefs.contains(relayEntry(laptopId))) commit(prefs.edit().remove(relayEntry(laptopId)))
+        } else if (relayAddress(laptopId) != address) {
+            val sealed = seal(wrapper, relayAad(laptopId), address.toByteArray(Charsets.US_ASCII))
+            commit(prefs.edit().putString(relayEntry(laptopId), sealed))
+        }
+    }
 
     /**
      * The phone's ANDROID_ID: one value per phone, user and app signing key, that a reinstall or Clear data keeps
@@ -226,6 +256,11 @@ class LinkKeys(
 
         /** The preference that holds [laptopId]'s key. */
         internal fun entry(laptopId: ByteArray): String = "pk." + Base64.getUrlEncoder().encodeToString(laptopId)
+
+        private fun relayEntry(laptopId: ByteArray): String = "relay." + Base64.getUrlEncoder().encodeToString(laptopId)
+
+        // What the address is sealed under: it opens under no key's entry, and no other laptop's.
+        private fun relayAad(laptopId: ByteArray): ByteArray = "relay".toByteArray(Charsets.US_ASCII) + laptopId
 
         internal fun seal(
             wrapper: Wrapper,

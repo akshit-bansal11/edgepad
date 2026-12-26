@@ -63,6 +63,11 @@ internal sealed class Annotator : IDisposable
     /// <summary>Only touched on the UI thread.</summary>
     private static AnnotationOverlay? overlay;
 
+    private static nuint overlayWindow;
+
+    /// <summary>The overlay's X window, which covers the screen but hides nothing; 0 before it is built.</summary>
+    internal static nuint OverlayWindow => Volatile.Read(ref overlayWindow);
+
     /// <summary>The session whose strokes the overlay shows, so a replaced session cannot hide the new one's. UI thread only.</summary>
     private static Annotator? owner;
 
@@ -140,6 +145,11 @@ internal sealed class Annotator : IDisposable
             }
 
             var refusal = window.Prepare();
+            if (window.TryGetPlatformHandle() is { HandleDescriptor: "XID" } handle)
+            {
+                Volatile.Write(ref overlayWindow, (nuint)handle.Handle);
+            }
+
             annotating = refusal is null;
             Log.Write(refusal is null
                 ? $"Annotate is offered ({session} session, through X11)"

@@ -286,11 +286,8 @@
   <string name="shape_target_lock_pad">Touchpad vergrendelen</string>
 
   <string name="settings_surface">Bedieningsvlak</string>
-  <string name="settings_display">Weergave</string>
   <string name="settings_controls">Kleur van bediening</string>
   <string name="settings_system">Instellingen</string>
-  <string name="keyboard_settings_title">Toetsenbordinstellingen</string>
-  <string name="gamepad_settings_title">Gamepad-instellingen</string>
   <string name="updates_title">Updates</string>
   <string name="updates_notice_text">Tik om het bijwerken van Edgepad af te ronden</string>
   <string name="updates_auto">Dagelijks controleren op updates</string>
@@ -315,7 +312,7 @@
   <string name="updates_release_notes">Releaseopmerkingen</string>
   <string name="update_available">Update beschikbaar</string>
   <string name="licences_title">Licenties</string>
-  <string name="licences_body">Lato, het lettertype: SIL Open Font License 1.1.\nLucide, de pictogrammen: ISC License.\nAndroidSVG, dat de logo’s van de spelers tekent: Apache License 2.0.\nZXing, dat de QR-code leest: Apache License 2.0.\nCameraX, de camera: Apache License 2.0.</string>
+  <string name="licences_body">Lato, het lettertype: SIL Open Font License 1.1.\nLucide, de pictogrammen: ISC License.\nFeather: MIT License.\nAndroidSVG, dat de logo’s van de spelers tekent: Apache License 2.0.\nZXing, dat de QR-code leest: Apache License 2.0.\nCameraX, de camera: Apache License 2.0.</string>
   <string name="about_sends">Deze telefoon stuurt alleen de updatecontrole naar github.com en een update die je zelf kiest om te downloaden. Waar de laptopapp verbinding mee maakt, en wanneer, staat onder Wat Edgepad gebruikt.</string>
   <string name="updates_install_failed">De update kon niet worden geïnstalleerd. Download hem van de releasepagina en installeer hem handmatig.</string>
   <string name="settings_version">Edgepad %1$s · protocol %2$d</string>
@@ -437,7 +434,6 @@
   <string name="controls_per_page_value">%1$d</string>
   <string name="controls_rows">Rijen</string>
   <string name="controls_rows_auto">Auto</string>
-  <string name="controls_settings_open">Instellingen voor bediening</string>
   <string name="power_lock">Vergrendelen</string>
   <string name="power_sleep">Slaapstand</string>
   <string name="power_hibernate">Sluimerstand</string>
@@ -488,7 +484,6 @@
   <string name="capture_unavailable">Deze laptop heeft niet gemeld dat hij kan vastleggen. Werk Edgepad erop bij en verbind opnieuw.</string>
   <string name="macros_run">%1$s uitvoeren</string>
   <string name="macros_close">%1$s sluiten</string>
-  <string name="macros_settings">Macro-instellingen</string>
   <string name="macros_labels">Macronamen</string>
   <string name="macros_icons_title">Pictogrammen</string>
   <string name="macros_icon_size">Pictogramgrootte</string>
@@ -537,7 +532,6 @@
   <string name="battery_spoken_low">%1$s %2$s, bijna leeg</string>
   <string name="battery_more_low">%1$s, bijna leeg</string>
   <string name="list_separator">", "</string>
-  <string name="appearance_summary">%1$s, %2$s</string>
   <string name="sentences_joined">%1$s %2$s</string>
   <string name="battery_percent">%1$d%%</string>
   <string name="battery_more">+%1$d</string>
@@ -550,8 +544,8 @@
   <string name="unavailable_no_tool">De laptop mist een programma dat hiervoor nodig is.</string>
   <string name="unavailable_no_permission">De laptop heeft dit nog niet toegestaan.</string>
   <string name="capture_recording_laptop">Opnemen op de laptop</string>
-  <string name="xfer_send">Bestand verzenden</string>
-  <string name="xfer_send_folder">Map verzenden</string>
+  <string name="send_files">Bestanden</string>
+  <string name="send_folder">Map</string>
   <string name="xfer_folders_need_both">Submappen vragen Edgepad 5.5 op beide apparaten.</string>
   <string name="xfer_folder_skipped">Niet verzonden uit deze map: %1$d (niet te lezen of pad te lang)</string>
   <string name="xfer_folder_empty">Deze map heeft geen bestanden om te verzenden</string>

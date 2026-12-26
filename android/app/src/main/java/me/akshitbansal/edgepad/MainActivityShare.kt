@@ -1,0 +1,98 @@
+package me.akshitbansal.edgepad
+
+import android.Manifest
+import android.app.Activity
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.media.projection.MediaProjectionManager
+import android.os.Build
+import android.util.Log
+import android.widget.Toast
+import me.akshitbansal.edgepad.link.Transport
+import me.akshitbansal.edgepad.link.streamPeer
+import me.akshitbansal.edgepad.protocol.Feature
+import me.akshitbansal.edgepad.video.RemoteStreams
+import me.akshitbansal.edgepad.video.ShareService
+
+private const val PHONE_SCREEN_STREAM = 2
+
+// Showing this phone on the laptop: from the tap on the Displays screen, or a laptop's request, to the service, and
+// nothing without it. Which request an answer belongs to is [me.akshitbansal.edgepad.link.StreamAsks]'s to say.
+
+/** The selected laptop can show this phone: it said so, over a network link, at home or through a relay. */
+internal fun MainActivity.canShare(): Boolean {
+    val link = selected?.link
+    val network = selected?.kind != Transport.BLUETOOTH && (link?.peer != null || link?.relayDial != null)
+    return Feature.PHONE_SCREEN in state.features && network
+}
+
+/** The Displays screen's button. */
+internal fun MainActivity.toggleShare() {
+    if (ShareService.running) return ShareService.stop(this)
+    val laptop = selected ?: return
+    if (canShare()) RemoteStreams.asks.shareTapped(streamPeer(laptop))
+}
+
+/** Android's capture question, or first the notification permission the share needs; answered under [code]. */
+internal fun MainActivity.askCapture(code: Int) {
+    if (ShareService.canNotify(this)) {
+        putCaptureQuestion(code)
+    } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+        checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+    ) {
+        requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), code)
+    } else {
+        note(R.string.display_share_notifications)
+        RemoteStreams.asks.captureFailed(code)
+    }
+}
+
+internal fun MainActivity.shareNotificationsAnswered(code: Int) {
+    if (!ShareService.canNotify(this)) {
+        note(R.string.display_share_notifications)
+        RemoteStreams.asks.captureFailed(code)
+        return
+    }
+    RemoteStreams.asks.recode(code)?.let(::putCaptureQuestion)
+}
+
+internal fun MainActivity.captureAnswered(
+    code: Int,
+    resultCode: Int,
+    data: Intent?,
+) {
+    val allowed = resultCode == Activity.RESULT_OK && data != null
+    // Null for a no, and for an answer nothing waits for any more.
+    val asked = RemoteStreams.asks.captured(code, allowed)
+    if (!allowed) note(R.string.display_share_denied)
+    if (asked == null || data == null) return
+    val laptop = manager.laptops.firstOrNull { it.id == asked.id }
+    val link = laptop?.link
+    if (laptop == null || link == null) return
+    ShareService.start(
+        applicationContext,
+        ShareService.Offer(
+            laptop.id,
+            laptop.name,
+            mediaSocket(applicationContext, laptop, PHONE_SCREEN_STREAM),
+            { laptop.link === link && link.connected },
+            resultCode,
+            data,
+        ),
+    )
+}
+
+// Android asks every time; a yes is used once and never kept.
+private fun MainActivity.putCaptureQuestion(code: Int) {
+    val manager = getSystemService(MediaProjectionManager::class.java) ?: return
+    try {
+        startForResult(manager.createScreenCaptureIntent(), code)
+    } catch (e: ActivityNotFoundException) {
+        Log.w("Edgepad", "No screen capture prompt on this phone", e)
+        note(R.string.display_share_failed)
+        RemoteStreams.asks.captureFailed(code)
+    }
+}
+
+private fun MainActivity.note(line: Int) = Toast.makeText(this, line, Toast.LENGTH_LONG).show()

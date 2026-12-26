@@ -135,6 +135,16 @@ A saved signature goes to `Edgepad/` in your Pictures folder: `$XDG_PICTURES_DIR
 | A second monitor, or a change of resolution | The layer follows the primary screen and is resized on each stroke; Avalonia's screen-change event is believed to fire on a resolution change. | Change the resolution or the primary monitor while connected, then annotate: the strokes land where the phone puts them, and the phone's surface takes the new shape. |
 | A PNG on the clipboard on Wayland | Avalonia offers the image as X11 `image/png`; whether Mutter and KWin pass that to Wayland apps is not known, and `wl-copy` on GNOME has the problem described under Typing. | Sign on the phone and save, then paste into a native Wayland app that takes images (LibreOffice, GIMP): a transparent signature appears. The file in `~/Pictures/Edgepad/` is there either way. |
 
+## The screen on the phone (built, not run on a Linux laptop)
+
+Over Wi-Fi or USB the phone can show this laptop's primary screen, with touch. A bar on the laptop says which phone is watching and has **Stop**, which holds until that phone reconnects. It needs:
+
+- an X11 session (Wayland is told to the phone as unsupported);
+- `ffmpeg` on the `PATH`, with `x11grab` and a working hardware H.264 encoder, `h264_vaapi` or `h264_nvenc`. Edgepad does not ship it and has no software encoder;
+- an answer about the lock: logind's `LockedHint`, or the screen saver's `GetActive` (`org.freedesktop.ScreenSaver`, `org.gnome.ScreenSaver`). While any of them says locked, while this session is not the active one, or while none answers, nothing is sent, and input from a viewing phone is dropped. A full-screen locker none of them knows of is noticed by its window standing over the bar.
+
+Edgepad tries the encoders once, when the first Wi-Fi or USB phone connects; after installing `ffmpeg`, restart Edgepad.
+
 ## Unverified
 
 | What | Why it is unknown | How to check |

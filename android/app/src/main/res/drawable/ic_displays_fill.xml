@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Edgepad's own icon: 24 grid, 1.75 stroke, round caps and joins -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+  android:width="24dp"
+  android:height="24dp"
+  android:viewportWidth="24"
+  android:viewportHeight="24"
+  android:tint="#000000">
+  <path
+    android:fillColor="#FF000000"
+    android:pathData="M10.45 9.8H20.25A1.75 1.75 0 0 1 22 11.55V16.95A1.75 1.75 0 0 1 20.25 18.7H10.45A1.75 1.75 0 0 1 8.7 16.95V11.55A1.75 1.75 0 0 1 10.45 9.8Z" />
+</vector>
