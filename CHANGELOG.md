@@ -21,7 +21,7 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 - **A locked laptop is never shown on the phone and takes nothing from it** while you view its screen; a release of a held key or button still arrives. A Windows permission prompt blocks the view too, and the phone says to answer it on the laptop.
 - **The "is viewing this screen" card can be hidden** with its cross. It shrinks to a small round mark with an eye, which names the phone and brings the card back. No picture is sent while neither can be shown.
 - **Two phones, two gamepads** (Windows and Linux): with **Second phone joins as player 2** on in the laptop's Connections menu, a second trusted phone becomes a second gamepad and nothing else, instead of taking over from the first. Off by default. Known limit: the laptop tells phones apart by address, so player 2's other address (its Bluetooth pairing, when it joined over Wi-Fi) can become the first phone while the first is away.
-- **See the phone's screen on the Windows laptop**: start it with Show phone screen in the tray menu, or on the phone. It only shows: nothing typed or clicked there reaches the phone. It ends when the phone locks.
+- **See the phone's screen on the Windows laptop**: start it with Show phone screen in the tray menu, or on the phone. Turn on Control from the laptop in Edgepad's Settings on the phone and you can use it from that window: click, drag, scroll and type, right-click for Back, middle-click for Home, Ctrl+V to paste up to 16 KB. It ends when the phone locks.
 - **Show file transfer notifications**, a switch in the laptop's menu on Windows, Mac and Linux. On by default. Off hides the card for a transfer in progress or finished; a transfer that fails still shows why.
 
 ### Changed

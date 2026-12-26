@@ -111,6 +111,12 @@
   <data name="Window_Lost" xml:space="preserve">
     <value>Соединение потеряно</value>
   </data>
+  <data name="Window_AllowControl" xml:space="preserve">
+    <value>Чтобы нажимать и печатать здесь, включите «Управление с ноутбука» в настройках Edgepad на телефоне.</value>
+  </data>
+  <data name="Window_PasteTooLong" xml:space="preserve">
+    <value>Слишком много для вставки: не больше 16 КБ.</value>
+  </data>
   <data name="Window_NoDecoder" xml:space="preserve">
     <value>Этот ноутбук не может показать изображение с телефона</value>
   </data>

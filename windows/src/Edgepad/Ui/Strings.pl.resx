@@ -111,6 +111,12 @@
   <data name="Window_Lost" xml:space="preserve">
     <value>Utracono połączenie</value>
   </data>
+  <data name="Window_AllowControl" xml:space="preserve">
+    <value>Aby tu klikać i pisać, włącz „Sterowanie z laptopa” w ustawieniach Edgepad na telefonie.</value>
+  </data>
+  <data name="Window_PasteTooLong" xml:space="preserve">
+    <value>Za dużo do wklejenia: najwyżej 16 KB.</value>
+  </data>
   <data name="Window_NoDecoder" xml:space="preserve">
     <value>Ten laptop nie może wyświetlić obrazu z telefonu</value>
   </data>

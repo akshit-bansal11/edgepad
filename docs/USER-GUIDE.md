@@ -234,6 +234,10 @@ In the laptop picker, **Use as Bluetooth keyboard and mouse** makes the phone a 
 
 Add **Edgepad** from your phone's Quick Settings edit screen. The stay-connected notification has play/pause and volume buttons.
 
+#### The phone's screen on the laptop
+
+On a Windows laptop, **Show phone screen** in the tray menu (or starting it on the phone) shows the phone in a window, over Wi-Fi or USB. To use the phone from that window, turn on **Control from the laptop** in Edgepad's Settings on the phone. Then click and drag, scroll with the wheel or touchpad, and type. A right click is Back and a middle click is Home. Escape is Back; close the window with its cross or Alt+F4. Ctrl+V types the laptop's clipboard text, up to 16 KB. It ends with the share, when the phone locks and when you turn the switch off.
+
 #### Edit Controls
 
 Tap **Edit**, the first chip under the tiles in the Controls popup. Tap a tile to hide it or show it again; hidden tiles are dimmed and say **Hidden**. Hold and drag a tile to move it. Tap **Done** when finished. If every tile is hidden, the popup says so and **Edit** brings them back.
