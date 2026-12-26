@@ -1,4 +1,6 @@
 using System.Buffers.Binary;
+using System.Text;
+using System.Text.Unicode;
 
 namespace Edgepad.Protocol;
 
@@ -25,6 +27,51 @@ internal enum MediaType : byte
 
     /// <summary>Source, every second.</summary>
     Alive,
+
+    /// <summary>Sink, the phone's screen only: state u8 (<see cref="PointerState"/>), x u16, y u16 across the picture.</summary>
+    Pointer,
+
+    /// <summary>Sink: x u16, y u16, dx i16, dy i16; 120 is one wheel notch.</summary>
+    Scroll,
+
+    /// <summary>Sink: UTF-8 text to type.</summary>
+    Text,
+
+    /// <summary>Sink: a <see cref="PhoneKey"/> u8, mods u8 (bit 0 shift, bit 1 ctrl).</summary>
+    Key,
+
+    /// <summary>Source: u8, whether the phone allows control.</summary>
+    Control,
+}
+
+/// <summary>The state of a <see cref="MediaType.Pointer"/> record.</summary>
+internal enum PointerState : byte
+{
+    Up,
+    Down,
+    Move,
+    Cancel,
+}
+
+/// <summary>The key of a <see cref="MediaType.Key"/> record.</summary>
+internal enum PhoneKey : byte
+{
+    Back = 1,
+    Home,
+    Recents,
+    Enter,
+    Backspace,
+    Delete,
+    Left,
+    Right,
+    Up,
+    Down,
+    Tab,
+    LineStart,
+    LineEnd,
+    SelectAll,
+    Copy,
+    Cut,
 }
 
 /// <summary>The code of a <see cref="MediaType.State"/> record.</summary>
@@ -52,6 +99,9 @@ internal static class MediaWire
 {
     public const int MaxLength = 2 * 1024 * 1024;
 
+    /// <summary>The longest <see cref="MediaType.Text"/>.</summary>
+    public const int MaxText = 1024;
+
     private const int HeaderLength = 5;
 
     /// <summary>A frame's sequence number, flags and delay, and at least one byte of video.</summary>
@@ -74,9 +124,10 @@ internal static class MediaWire
 
     /// <summary>
     /// Reads one record from the sink or from the source. An unknown type, a type that end does not send or a wrong
-    /// length throws <see cref="InvalidDataException"/> before anything is allocated, and the caller closes the socket.
+    /// length throws <see cref="InvalidDataException"/> before anything is allocated, and so does a control record with a
+    /// value out of range; the caller closes the socket. The control records cross only on the phone's screen's socket.
     /// </summary>
-    public static (MediaType Type, byte[] Payload) Read(Stream input, bool fromSink)
+    public static (MediaType Type, byte[] Payload) Read(Stream input, bool fromSink, bool phoneScreen = false)
     {
         Span<byte> header = stackalloc byte[HeaderLength];
         input.ReadExactly(header);
@@ -92,6 +143,11 @@ internal static class MediaWire
             // Either end: a sink says why it is ending the stream.
             MediaType.State => (fromSink, 1, 1),
             MediaType.Alive => (false, 0, 0),
+            MediaType.Pointer when phoneScreen => (true, 5, 5),
+            MediaType.Scroll when phoneScreen => (true, 8, 8),
+            MediaType.Text when phoneScreen => (true, 1, MaxText),
+            MediaType.Key when phoneScreen => (true, 2, 2),
+            MediaType.Control when phoneScreen => (false, 1, 1),
             _ => throw new InvalidDataException($"Unknown media record {header[0]}"),
         };
         if (rule.Sink != fromSink || length < rule.Min || length > rule.Max)
@@ -101,6 +157,17 @@ internal static class MediaWire
 
         var payload = new byte[length];
         input.ReadExactly(payload);
-        return (type, payload);
+        var inRange = type switch
+        {
+            MediaType.Pointer => payload[0] <= (byte)PointerState.Cancel,
+            MediaType.Text => Typeable(payload),
+            MediaType.Key => payload[0] is >= (byte)PhoneKey.Back and <= (byte)PhoneKey.Cut && payload[1] <= 3,
+            MediaType.Control => payload[0] <= 1,
+            _ => true,
+        };
+        return inRange ? (type, payload) : throw new InvalidDataException($"Media record {header[0]} is out of range");
     }
+
+    private static bool Typeable(byte[] text) =>
+        Utf8.IsValid(text) && !Encoding.UTF8.GetString(text).Any(c => char.IsControl(c) && c is not ('\n' or '\t'));
 }

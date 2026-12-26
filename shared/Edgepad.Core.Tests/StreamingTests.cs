@@ -241,6 +241,8 @@ public sealed class StreamingTests
         public void Show(byte[] unit) => Said.Add($"show {unit.Length}");
 
         public void State(MediaCode code) => Said.Add($"state {code}");
+
+        public void Control(bool allowed) => Said.Add($"control {allowed}");
     }
 
     private static readonly byte[] Config = MediaWire.Encode(MediaType.Config, [0xD0, 2, 0, 5, 30]);
@@ -249,12 +251,15 @@ public sealed class StreamingTests
         MediaWire.Encode(MediaType.Frame, [sequence, 0, 0, 0, key ? (byte)1 : (byte)0, 0xFF, 0xFF, 0, 0, 0, 1, 0x65]);
 
     // Everything the source says is written first; the sink then reads it until the socket runs out.
-    private static (Picture Shown, List<MediaType> Answered, Exception End) Sink(params byte[][] said)
+    private static (Picture Shown, List<MediaType> Answered, Exception End) Sink(params byte[][] said) => Sink(false, said);
+
+    private static (Picture Shown, List<MediaType> Answered, Exception End) Sink(bool phoneScreen, byte[][] said)
     {
         using var input = new MemoryStream([.. said.SelectMany(record => record)]);
         using var output = new MemoryStream();
         var picture = new Picture();
-        var end = Record.Exception(() => MediaSink.Run(new FrameStream(input, output), picture, 1920, 1080, TimeSpan.FromMinutes(1), () => { }));
+        var end = Record.Exception(() => MediaSink.Run(
+            new FrameStream(input, output), picture, 1920, 1080, TimeSpan.FromMinutes(1), () => { }, phoneScreen));
 
         using var sent = new MemoryStream(output.ToArray());
         var answered = new List<MediaType>();
@@ -274,6 +279,15 @@ public sealed class StreamingTests
         Assert.IsType<EndOfStreamException>(end);
         Assert.Equal(["config 720x1280", "show 5", "state Blocked"], shown.Said);
         Assert.Equal([MediaType.Request, MediaType.Keyframe, MediaType.Ack, MediaType.Ack, MediaType.Keyframe, MediaType.Ack], answered);
+    }
+
+    [Fact]
+    public void OnlyThePhonesScreenSaysWhetherItIsControlled()
+    {
+        var control = MediaWire.Encode(MediaType.Control, [1]);
+
+        Assert.Equal(["config 720x1280", "control True"], Sink(true, [Config, control]).Shown.Said);
+        Assert.IsType<InvalidDataException>(Sink(Config, control).End);
     }
 
     [Theory]

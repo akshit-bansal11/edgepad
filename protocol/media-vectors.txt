@@ -17,6 +17,23 @@ STATE 7 = 06 01 00 00 00 07
 STATE 8 = 06 01 00 00 00 08
 ALIVE = 07 00 00 00 00
 
+# The phone's screen only: control. POINTER state x y; SCROLL x y dx dy; TEXT as its UTF-8 in hex; KEY key mods.
+SINK POINTER 1 32768 65535 = 08 05 00 00 00 01 00 80 ff ff
+SINK SCROLL 100 200 0 -120 = 09 08 00 00 00 64 00 c8 00 00 00 88 ff
+SINK TEXT 6869 = 0a 02 00 00 00 68 69
+SINK KEY 5 2 = 0b 02 00 00 00 05 02
+CONTROL 1 = 0c 01 00 00 00 01
+
+# POINTER state 4, an empty TEXT, a TEXT of 1025 bytes, KEY 0, KEY 17, KEY mods 4; CONTROL 2 and a POINTER to a sink.
+REJECT source = 08 05 00 00 00 04 00 00 00 00
+REJECT source = 0a 00 00 00 00
+REJECT source = 0a 01 04 00 00
+REJECT source = 0b 02 00 00 00 00 00
+REJECT source = 0b 02 00 00 00 11 00
+REJECT source = 0b 02 00 00 00 05 04
+REJECT sink = 0c 01 00 00 00 02
+REJECT sink = 08 05 00 00 00 01 00 80 ff ff
+
 # Longer than the limit, an unknown type, a fixed record of the wrong length, a frame with no video, and a record the
 # other end does not send.
 REJECT sink = 03 01 00 20 00
