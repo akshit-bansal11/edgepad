@@ -70,8 +70,38 @@ jobs:
           ./target/release/edgepad-camera-setup.exe install | Out-Host
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           cargo test --release --locked -p edgepad-camera-host --test end_to_end -- --ignored --nocapture --test-threads=1 virtual_camera
+      # The built program as the app drives it: its own frames on its input, its camera read as an app reads a webcam.
       - name: The phone as a webcam, through the camera program
-        run: cargo test --release --locked -p edgepad-camera-host --test end_to_end -- --ignored --nocapture --test-threads=1 host_program
+        run: |
+          $env:EDGEPAD_CAMERA_INPUT = "$env:RUNNER_TEMP\camera-input.bin"
+          cargo test --release --locked -p edgepad-camera-host --test end_to_end -- --ignored --nocapture piped_input
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $info = [Diagnostics.ProcessStartInfo]::new("$PWD\target\release\edgepad-camera-host.exe")
+          $info.UseShellExecute = $false
+          $info.RedirectStandardInput = $true
+          $info.RedirectStandardOutput = $true
+          $program = [Diagnostics.Process]::Start($info)
+          $said = $program.StandardOutput.ReadToEndAsync()
+          $bytes = [IO.File]::ReadAllBytes($env:EDGEPAD_CAMERA_INPUT)
+          $pipe = $program.StandardInput.BaseStream
+          $reader = Start-Process cargo -NoNewWindow -PassThru -ArgumentList 'test --release --locked -p edgepad-camera-host --test end_to_end -- --ignored --nocapture piped_camera'
+          $null = $reader.Handle # Without it the exit code is lost.
+          $end = (Get-Date).AddMinutes(3)
+          # The units over and over, from the key frame each time, at about 30 a second.
+          while (-not $reader.HasExited -and (Get-Date) -lt $end) {
+            for ($at = 0; $at -lt $bytes.Length; $at += 5 + [BitConverter]::ToUInt32($bytes, $at + 1)) {
+              $pipe.Write($bytes, $at, 5 + [BitConverter]::ToUInt32($bytes, $at + 1))
+              $pipe.Flush()
+              Start-Sleep -Milliseconds 33
+            }
+          }
+          $program.StandardInput.Close()
+          if (-not $program.WaitForExit(20000)) { $program.Kill(); throw 'the program did not end with its input' }
+          Write-Host $said.Result
+          if (-not $reader.HasExited) { $reader.Kill(); throw 'the camera was never read' }
+          if ($reader.ExitCode) { exit $reader.ExitCode }
+          if ($program.ExitCode) { exit $program.ExitCode }
+          if ($said.Result -notmatch '"inUse","on":true') { throw 'never told that the camera is watched' }
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
