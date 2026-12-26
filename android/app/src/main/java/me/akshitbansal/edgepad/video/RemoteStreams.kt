@@ -139,6 +139,8 @@ object RemoteStreams : StreamAsks.Host {
 
     override fun peer(id: String): StreamAsks.Peer? = laptop(id)?.let(::streamPeer)
 
+    override fun cameraOn(): Boolean = app?.let { Settings(it).phoneCamera } != false
+
     override fun allowed(id: String): Boolean = app?.let { CameraConsent.has(it, id) } == true
 
     override fun remember(

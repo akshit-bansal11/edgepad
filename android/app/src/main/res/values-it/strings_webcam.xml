@@ -1,8 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="webcam_preview">Fotocamera di questo telefono</string>
-  <string name="webcam_switch">Cambia fotocamera</string>
-  <string name="webcam_no_permission">Edgepad ha bisogno dell’autorizzazione alla fotocamera per inviare l’immagine</string>
   <string name="webcam_unavailable">La fotocamera non è disponibile</string>
   <string name="webcam_call">Interrotto per una chiamata</string>
   <string name="webcam_no_encoder">Questo telefono non può codificare video</string>
@@ -16,6 +13,7 @@
     <string name="screen_wants">%1$s vuole vedere lo schermo di questo telefono. Tocca per consentire.</string>
     <string name="camera_channel">Fotocamera in uso</string>
     <string name="camera_ask_channel">Richieste del portatile</string>
+    <string name="camera_use_setting">Usa la fotocamera di questo telefono sul computer</string>
     <string name="camera_setting">%1$s può usare la fotocamera</string>
     <string name="screen_ask_title">Mostrare lo schermo di questo telefono su %1$s?</string>
     <string name="screen_show">Mostra</string>
@@ -23,7 +21,7 @@
     <string name="display_screen_tab">Schermo</string>
     <string name="display_camera_tab">Fotocamera</string>
     <string name="camera_remote_stopped">Fermata sul computer. Ricollega questo telefono per vederla di nuovo.</string>
-    <string name="camera_remote_off">Fermata sul computer. Attivala in Edgepad sul computer, Fotocamera, poi ricollega questo telefono.</string>
+    <string name="camera_remote_off">La fotocamera è disattivata sul computer. Attivala in Edgepad sul computer, poi ricollega questo telefono.</string>
     <string name="camera_remote_busy">La fotocamera del computer è in uso</string>
     <string name="camera_remote_none">Il computer non ha una fotocamera</string>
     <string name="camera_remote_denied">Windows blocca la fotocamera. Consentila nella privacy della fotocamera del computer.</string>

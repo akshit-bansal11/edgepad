@@ -1,8 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="webcam_preview">Bu telefonun kamerası</string>
-  <string name="webcam_switch">Kamerayı değiştir</string>
-  <string name="webcam_no_permission">Görüntüyü göndermek için Edgepad’in kamera iznine ihtiyacı var</string>
   <string name="webcam_unavailable">Kamera kullanılamıyor</string>
   <string name="webcam_call">Arama nedeniyle durduruldu</string>
   <string name="webcam_no_encoder">Bu telefon video kodlayamıyor</string>
@@ -16,6 +13,7 @@
     <string name="screen_wants">%1$s bu telefonun ekranını görmek istiyor. İzin vermek için dokunun.</string>
     <string name="camera_channel">Kamera kullanımda</string>
     <string name="camera_ask_channel">Dizüstü bilgisayar istekleri</string>
+    <string name="camera_use_setting">Bu telefonun kamerasını dizüstünde kullan</string>
     <string name="camera_setting">%1$s kamerayı kullanabilir</string>
     <string name="screen_ask_title">Bu telefonun ekranı %1$s üzerinde gösterilsin mi?</string>
     <string name="screen_show">Göster</string>
@@ -23,7 +21,7 @@
     <string name="display_screen_tab">Ekran</string>
     <string name="display_camera_tab">Kamera</string>
     <string name="camera_remote_stopped">Dizüstünde durduruldu. Yeniden görmek için bu telefonu tekrar bağlayın.</string>
-    <string name="camera_remote_off">Dizüstünde durduruldu. Dizüstündeki Edgepad’de Kamera bölümünden açın, sonra bu telefonu yeniden bağlayın.</string>
+    <string name="camera_remote_off">Kamera dizüstünde kapalı. Dizüstündeki Edgepad’den açın, sonra bu telefonu yeniden bağlayın.</string>
     <string name="camera_remote_busy">Dizüstünün kamerası kullanımda</string>
     <string name="camera_remote_none">Dizüstünde kamera yok</string>
     <string name="camera_remote_denied">Windows kamerayı engelliyor. Dizüstünün kamera gizlilik ayarlarından izin verin.</string>
