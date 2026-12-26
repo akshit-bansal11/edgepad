@@ -19,7 +19,7 @@ internal interface IPictureEncoder : IDisposable
 /// </summary>
 internal sealed class H264Encoder : IPictureEncoder
 {
-    private const int GopSeconds = 10;
+    private const int DefaultGopSeconds = 10;
     private const uint BaselineProfile = 66;
     private const uint Progressive = 2;
     private const uint Bt709 = 1;
@@ -37,6 +37,7 @@ internal sealed class H264Encoder : IPictureEncoder
     private readonly uint outputStream;
     private readonly int frameBytes;
     private readonly long duration;
+    private PreciseWait? pause;
 
     private byte[] parameterSets = [];
     private int rate;
@@ -44,7 +45,7 @@ internal sealed class H264Encoder : IPictureEncoder
     private int needInput;
     private int haveOutput;
 
-    private H264Encoder(IMFTransform transform, IMFActivate? activate, int width, int height, int fps, int bitrate)
+    private H264Encoder(IMFTransform transform, IMFActivate? activate, int width, int height, int fps, int bitrate, int gopSeconds, IMFDXGIDeviceManager? manager)
     {
         this.transform = transform;
         this.activate = activate;
@@ -72,13 +73,26 @@ internal sealed class H264Encoder : IPictureEncoder
         }
 
         codec = (ICodecAPI)transform;
+        if (manager is not null)
+        {
+            // Before the types: the pictures to come are textures on this card.
+            var pointer = Marshal.GetComInterfaceForObject<IMFDXGIDeviceManager, IMFDXGIDeviceManager>(manager);
+            try
+            {
+                transform.ProcessMessage(MediaFoundation.MessageSetD3DManager, (nuint)pointer);
+            }
+            finally
+            {
+                Marshal.Release(pointer);
+            }
+        }
 
         // Some encoders take these only before the output type. One that refuses a property still encodes.
         Set(MediaFoundation.RateControlMode, 0u); // eAVEncCommonRateControlMode_CBR
         Set(MediaFoundation.MeanBitRate, (uint)bitrate);
         Set(MediaFoundation.LowLatency, true);
         Set(MediaFoundation.BPictureCount, 0u);
-        Set(MediaFoundation.GopSize, (uint)(fps * GopSeconds));
+        Set(MediaFoundation.GopSize, (uint)(fps * gopSeconds));
 
         var output = NewType(MediaFoundation.VideoFormatH264, width, height, fps);
         output.SetUINT32(MediaFoundation.AverageBitrate, (uint)bitrate);
@@ -100,8 +114,10 @@ internal sealed class H264Encoder : IPictureEncoder
     /// <summary>
     /// The first hardware encoder that takes these types, or null when none does. <paramref name="software"/> asks for
     /// Microsoft's software encoder instead: for tests only, since the product never encodes in software.
+    /// <paramref name="card"/> asks for an encoder of that adapter, fed textures of its device.
     /// </summary>
-    public static H264Encoder? TryCreate(int width, int height, int fps, int bitrate, bool software = false)
+    public static H264Encoder? TryCreate(
+        int width, int height, int fps, int bitrate, bool software = false, (long Luid, IMFDXGIDeviceManager Manager)? card = null, int gopSeconds = DefaultGopSeconds)
     {
         try
         {
@@ -114,8 +130,8 @@ internal sealed class H264Encoder : IPictureEncoder
         }
 
         var encoder = software
-            ? Try("Microsoft software H.264", null, () => (IMFTransform)Activator.CreateInstance(Type.GetTypeFromCLSID(MediaFoundation.SoftwareH264Encoder)!)!, width, height, fps, bitrate)
-            : TryHardware(width, height, fps, bitrate);
+            ? Try("Microsoft software H.264", null, () => (IMFTransform)Activator.CreateInstance(Type.GetTypeFromCLSID(MediaFoundation.SoftwareH264Encoder)!)!, width, height, fps, bitrate, gopSeconds, null)
+            : TryHardware(width, height, fps, bitrate, gopSeconds, card);
 
         if (encoder is null)
         {
@@ -130,7 +146,18 @@ internal sealed class H264Encoder : IPictureEncoder
     {
         ArgumentOutOfRangeException.ThrowIfNotEqual(nv12.Length, frameBytes);
         forceNext |= keyframe;
+        return Ready() ? Feed(NewSample(nv12, time100ns)) : null;
+    }
 
+    /// <summary>The same for an NV12 texture on the encoder's card, which is not copied out.</summary>
+    public byte[]? Encode(nint texture, long time100ns, bool keyframe)
+    {
+        forceNext |= keyframe;
+        return Ready() ? Feed(NewSample(texture, time100ns)) : null;
+    }
+
+    private bool Ready()
+    {
         if (events is not null)
         {
             // A picture the encoder has no room for is dropped here, before it can be a reference; a forced key frame stays asked for.
@@ -138,19 +165,23 @@ internal sealed class H264Encoder : IPictureEncoder
             if (!Pump(() => needInput > 0, InputWait))
             {
                 stall.Waited(waited.Elapsed);
-                return null;
+                return false;
             }
 
             needInput--;
         }
 
+        return true;
+    }
+
+    private byte[]? Feed(IMFSample sample)
+    {
         if (forceNext)
         {
             Set(MediaFoundation.ForceKeyFrame, 1u);
             forceNext = false;
         }
 
-        var sample = NewSample(nv12, time100ns);
         try
         {
             transform.ProcessInput(inputStream, sample, 0);
@@ -212,6 +243,7 @@ internal sealed class H264Encoder : IPictureEncoder
         }
 
         Marshal.ReleaseComObject(transform);
+        pause?.Dispose();
         _ = MediaFoundation.MFShutdown();
     }
 
@@ -259,16 +291,27 @@ internal sealed class H264Encoder : IPictureEncoder
         }
     }
 
-    private static H264Encoder? TryHardware(int width, int height, int fps, int bitrate)
+    private static H264Encoder? TryHardware(int width, int height, int fps, int bitrate, int gopSeconds, (long Luid, IMFDXGIDeviceManager Manager)? card)
     {
         nint list = 0;
         uint count = 0;
         try
         {
             var output = new RegisterTypeInfo { Major = MediaFoundation.MediaTypeVideo, Subtype = MediaFoundation.VideoFormatH264 };
-            MediaFoundation.MFTEnumEx(MediaFoundation.CategoryVideoEncoder, MediaFoundation.EnumHardware | MediaFoundation.EnumSortAndFilter, 0, output, out list, out count);
+            const uint Hardware = MediaFoundation.EnumHardware | MediaFoundation.EnumSortAndFilter;
+            if (card is { } on)
+            {
+                MediaFoundation.MFCreateAttributes(out var wanted, 1);
+                wanted.SetBlob(MediaFoundation.EnumAdapterLuid, BitConverter.GetBytes(on.Luid), sizeof(long));
+                MediaFoundation.MFTEnum2(MediaFoundation.CategoryVideoEncoder, Hardware, 0, output, wanted, out list, out count);
+                Marshal.ReleaseComObject(wanted);
+            }
+            else
+            {
+                MediaFoundation.MFTEnumEx(MediaFoundation.CategoryVideoEncoder, Hardware, 0, output, out list, out count);
+            }
         }
-        catch (Exception e) when (IsMediaError(e))
+        catch (Exception e) when (IsMediaError(e) || e is EntryPointNotFoundException)
         {
             Log.Write($"The video encoders could not be listed: {e.Message}");
         }
@@ -284,7 +327,7 @@ internal sealed class H264Encoder : IPictureEncoder
             {
                 activate.ActivateObject(typeof(IMFTransform).GUID, out var activated);
                 return (IMFTransform)activated;
-            }, width, height, fps, bitrate);
+            }, width, height, fps, bitrate, gopSeconds, card?.Manager);
 
             if (encoder?.activate != activate)
             {
@@ -301,12 +344,13 @@ internal sealed class H264Encoder : IPictureEncoder
         return encoder;
     }
 
-    private static H264Encoder? Try(string name, IMFActivate? activate, Func<IMFTransform> create, int width, int height, int fps, int bitrate)
+    private static H264Encoder? Try(
+        string name, IMFActivate? activate, Func<IMFTransform> create, int width, int height, int fps, int bitrate, int gopSeconds, IMFDXGIDeviceManager? manager)
     {
         IMFTransform? made = null;
         try
         {
-            var encoder = new H264Encoder(made = create(), activate, width, height, fps, bitrate);
+            var encoder = new H264Encoder(made = create(), activate, width, height, fps, bitrate, gopSeconds, manager);
             Log.Write($"Video encoder \"{name}\" accepted {width}x{height} at {fps} fps");
             return encoder;
         }
@@ -378,9 +422,21 @@ internal sealed class H264Encoder : IPictureEncoder
         return sample;
     }
 
+    private IMFSample NewSample(nint texture, long time100ns)
+    {
+        MediaFoundation.MFCreateDXGISurfaceBuffer(MediaFoundation.Texture2D, texture, 0, false, out var buffer);
+        MediaFoundation.MFCreateSample(out var sample);
+        buffer.SetCurrentLength((uint)frameBytes);
+        sample.AddBuffer(buffer);
+        Marshal.ReleaseComObject(buffer);
+        sample.SetSampleTime(time100ns);
+        sample.SetSampleDuration(duration);
+        return sample;
+    }
+
     private void Set(in Guid property, object value) => _ = codec.SetValue(property, ref value);
 
-    // ponytail: polls with a 1 ms sleep (up to a timer tick); a blocking GetEvent could hang on a stuck driver.
+    // ponytail: polls with a 1 ms wait; a blocking GetEvent could hang on a stuck driver.
     private bool Pump(Func<bool> done, TimeSpan budget)
     {
         var clock = Stopwatch.StartNew();
@@ -394,7 +450,7 @@ internal sealed class H264Encoder : IPictureEncoder
                     return false;
                 }
 
-                Thread.Sleep(1);
+                (pause ??= new()).Sleep(1);
                 continue;
             }
 
