@@ -523,9 +523,12 @@ impl ApplicationHandler<Wake> for App {
 }
 
 /// The sample engine's updates as the pipe's events.
-fn sample() -> (Arc<dyn Engine>, Receiver<Event>) {
+fn sample(still: bool) -> (Arc<dyn Engine>, Receiver<Event>) {
     let sample = SampleEngine::new(Scenario::Connected);
-    sample.start_clock();
+    // Still, nothing changes by itself, which is how idle cost is measured.
+    if !still {
+        sample.start_clock();
+    }
     let (_, updates) = sample.subscribe();
     let (sender, events) = channel();
     thread::spawn(move || {
@@ -552,7 +555,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
         units = Some(video);
         (started, events)
     } else {
-        sample()
+        sample(args.iter().any(|a| a == "--still"))
     };
     let event_loop = EventLoop::<Wake>::with_user_event()
         .build()

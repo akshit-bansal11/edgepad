@@ -136,7 +136,9 @@ pub fn line(painter: &Painter, text: &str, style: Style, rtl: bool) -> Arc<Galle
             color: style.colour,
             ..TextFormat::default()
         };
-        job.append(&piece, 0.0, format);
+        // Any leading space at all keeps the piece a section of its own: egui merges sections that look
+        // alike, and would shape them as one again.
+        job.append(&piece, f32::MIN_POSITIVE, format);
     }
     painter.layout_job(job)
 }

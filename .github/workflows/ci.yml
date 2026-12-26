@@ -905,6 +905,10 @@ jobs:
           Start-Sleep 5
           Measure-It $p 'window closed again'
           Stop-Process -Id $p.Id
+          $p = Start-Process $exe -ArgumentList '--still' -PassThru
+          Start-Sleep 15
+          Measure-It $p 'window open, nothing changing'
+          Stop-Process -Id $p.Id
           $p = Start-Process $exe -ArgumentList '--tray' -PassThru
           Start-Sleep 8
           Measure-It $p 'tray only'
