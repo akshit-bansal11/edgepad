@@ -213,8 +213,9 @@ jobs:
           rustup toolchain install
           cargo build --release --locked -p edgepad-camera-source
           EDGEPAD_CAMERA_DLL="$(cygpath -w "$PWD/target/release/edgepad_camera.dll")" cargo build --release --locked -p edgepad-camera-setup
+          cargo build --release --locked -p edgepad-camera-host --bin edgepad-camera-host
           mkdir -p ../windows/src/Edgepad/Desktop
-          cp target/release/edgepad_camera.dll target/release/edgepad-camera-setup.exe ../windows/src/Edgepad/Desktop/
+          cp target/release/edgepad_camera.dll target/release/edgepad-camera-setup.exe target/release/edgepad-camera-host.exe ../windows/src/Edgepad/Desktop/
       # The desktop app travels inside the exe: built first, so the .NET build finds it. Run from desktop/, where its
       # pinned toolchain and linker flags are.
       - name: Build the desktop app

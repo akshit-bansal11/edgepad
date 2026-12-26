@@ -62,8 +62,9 @@
     <!-- The files the exe puts on disk and runs, each named app/<file>; DesktopApp.AppFiles checks each against the SHA-256
          of the resource itself. The list is open: the camera's setup and DLL come in here. CI builds them before .NET. -->
     <EmbeddedResource Include="desktop\EdgepadApp.exe" LogicalName="app/EdgepadApp.exe" Condition="Exists('desktop\EdgepadApp.exe')" />
-    <EmbeddedResource Include="desktop\edgepad-camera-setup.exe" LogicalName="app/edgepad-camera-setup.exe" Condition="Exists('desktop\EdgepadApp.exe')" />
-    <EmbeddedResource Include="desktop\edgepad_camera.dll" LogicalName="app/edgepad_camera.dll" Condition="Exists('desktop\EdgepadApp.exe')" WithCulture="false" />
+    <EmbeddedResource Include="desktop\edgepad-camera-host.exe" LogicalName="app/edgepad-camera-host.exe" Condition="Exists('desktop\edgepad-camera-host.exe')" />
+    <EmbeddedResource Include="desktop\edgepad-camera-setup.exe" LogicalName="app/edgepad-camera-setup.exe" Condition="Exists('desktop\edgepad-camera-host.exe')" />
+    <EmbeddedResource Include="desktop\edgepad_camera.dll" LogicalName="app/edgepad_camera.dll" Condition="Exists('desktop\edgepad-camera-host.exe')" WithCulture="false" />
     <!-- The notices of every package and of the .NET runtime that the self-contained exe bundles, written by
          scripts/notices.sh in the release job just before the publish. Not committed: it follows the lock file. -->
     <EmbeddedResource Include="THIRD-PARTY-NOTICES.txt" LogicalName="Edgepad.THIRD-PARTY-NOTICES.txt" Condition="Exists('THIRD-PARTY-NOTICES.txt')" />
@@ -74,8 +75,8 @@
   </ItemGroup>
 
   <!-- An app without its camera files would fail on a user's laptop, so it fails here. -->
-  <Target Name="CheckCameraFiles" BeforeTargets="BeforeBuild" Condition="Exists('desktop\EdgepadApp.exe')">
-    <Error Condition="!Exists('desktop\edgepad-camera-setup.exe') Or !Exists('desktop\edgepad_camera.dll')" Text="The camera's setup and DLL are missing beside desktop\EdgepadApp.exe." />
+  <Target Name="CheckCameraFiles" BeforeTargets="BeforeBuild" Condition="Exists('desktop\edgepad-camera-host.exe')">
+    <Error Condition="!Exists('desktop\edgepad-camera-setup.exe') Or !Exists('desktop\edgepad_camera.dll')" Text="The camera's setup and DLL are missing beside desktop\edgepad-camera-host.exe." />
   </Target>
 
   <ItemGroup>

@@ -119,6 +119,10 @@ impl VirtualCamera {
         self.feed.push_frame(nv12, width, height)
     }
 
+    pub(crate) fn push_owned(&self, nv12: Vec<u8>, width: u32, height: u32) -> Result<()> {
+        self.feed.push_owned(nv12, width, height)
+    }
+
     /// Removes the camera. Dropping does the same without saying whether it worked.
     pub fn stop(self) -> Result<()> {
         // SAFETY: a live camera.

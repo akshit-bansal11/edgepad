@@ -13,7 +13,7 @@ use crate::player::{Need, Player};
 fn player() -> (Player, Receiver<Vec<u8>>) {
     let (send, frames) = channel();
     let player = Player::new(1280, 720, move |frame, _, _| {
-        let _ = send.send(frame.to_vec());
+        let _ = send.send(frame);
     })
     .unwrap();
     (player, frames)

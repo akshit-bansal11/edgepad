@@ -5,12 +5,14 @@ mod decode;
 mod feed;
 mod fit;
 mod player;
+mod serve;
 mod vcam;
 
 pub use app::{Order, SetupResult, Size, Status, Webcam, run_setup, status};
 pub use feed::Feed;
 pub use fit::Turn;
 pub use player::Need;
+pub use serve::serve;
 pub use vcam::{VirtualCamera, is_supported};
 
 use edgepad_camera_common::nv12_len;

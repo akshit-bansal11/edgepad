@@ -124,10 +124,15 @@ impl Feed {
 
     /// Hands an NV12 picture, 1280x720 or 1920x1080, to everyone watching. Never blocks on them.
     pub fn push_frame(&self, nv12: &[u8], width: u32, height: u32) -> Result<()> {
+        self.push_owned(nv12.to_vec(), width, height)
+    }
+
+    /// As `push_frame`, keeping the picture it is given: no copy.
+    pub(crate) fn push_owned(&self, nv12: Vec<u8>, width: u32, height: u32) -> Result<()> {
         if !SIZES.contains(&(width, height)) || nv12.len() != nv12_len(width, height) {
             return Err(Error::from_hresult(E_INVALIDARG));
         }
-        let frame = Arc::new((header(width, height, now_ms()), nv12.to_vec()));
+        let frame = Arc::new((header(width, height, now_ms()), nv12));
         let mut slot = self.shared.slot();
         slot.number += 1;
         slot.frame = Some(frame);

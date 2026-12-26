@@ -7,6 +7,8 @@ use std::os::windows::ffi::OsStrExt;
 use std::os::windows::fs::OpenOptionsExt;
 use std::os::windows::io::AsRawHandle;
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::thread::{self, JoinHandle};
 
 use edgepad_camera_common::{CLSID_TEXT, VERSION, VERSION_VALUE};
@@ -24,7 +26,7 @@ use windows::Win32::UI::Shell::{
 use windows::Win32::UI::WindowsAndMessaging::SW_HIDE;
 use windows::core::{Error, HSTRING, PCWSTR, Result, w};
 
-use crate::fit::Turn;
+use crate::fit::{Turn, mirror};
 use crate::player::{Need, Player};
 use crate::{VirtualCamera, is_supported};
 
@@ -91,22 +93,58 @@ pub fn status() -> Status {
 pub struct Webcam {
     // Dropped first, so that nothing is pushed into a camera that has gone.
     player: Player,
-    camera: std::sync::Arc<VirtualCamera>,
+    camera: Arc<VirtualCamera>,
+    mirrored: Arc<AtomicBool>,
+    /// Pictures shown since `take_shown`.
+    shown: Arc<AtomicU64>,
 }
 
 impl Webcam {
     /// Makes "Edgepad Camera" appear. `in_use` is told when the first program starts to watch and
     /// when the last one stops, from a thread of the camera's: do not call back into it from there.
     pub fn start(size: Size, in_use: impl Fn(bool) + Send + Sync + 'static) -> Result<Self> {
-        let camera = std::sync::Arc::new(VirtualCamera::create_watched("Edgepad Camera", in_use)?);
+        Self::open(Some(size), in_use)
+    }
+
+    /// As `start`, in the size that suits each picture: for a camera that is there before any is.
+    pub fn by_picture(in_use: impl Fn(bool) + Send + Sync + 'static) -> Result<Self> {
+        Self::open(None, in_use)
+    }
+
+    fn open(size: Option<Size>, in_use: impl Fn(bool) + Send + Sync + 'static) -> Result<Self> {
+        let camera = Arc::new(VirtualCamera::create_watched("Edgepad Camera", in_use)?);
         camera.start()?;
-        let (width, height) = size.pixels();
-        let shown = camera.clone();
-        let player = Player::new(width, height, move |frame, width, height| {
+        let mirrored = Arc::new(AtomicBool::new(false));
+        let shown = Arc::new(AtomicU64::new(0));
+        let (into, flip, count) = (camera.clone(), mirrored.clone(), shown.clone());
+        let show = move |mut frame: Vec<u8>, width, height| {
+            if flip.load(Ordering::Relaxed) {
+                mirror(&mut frame, width);
+            }
+            count.fetch_add(1, Ordering::Relaxed);
             // Only a wrong size can fail, and these are the camera's own.
-            let _ = shown.push_frame(frame, width, height);
-        })?;
-        Ok(Self { player, camera })
+            let _ = into.push_owned(frame, width, height);
+        };
+        let player = match size.map(Size::pixels) {
+            Some((width, height)) => Player::new(width, height, show)?,
+            None => Player::by_picture(show)?,
+        };
+        Ok(Self {
+            player,
+            camera,
+            mirrored,
+            shown,
+        })
+    }
+
+    /// Whether the picture is shown left to right swapped.
+    pub fn mirror(&self, on: bool) {
+        self.mirrored.store(on, Ordering::Relaxed);
+    }
+
+    /// How many pictures were shown since this was last asked.
+    pub fn take_shown(&self) -> u64 {
+        self.shown.swap(0, Ordering::Relaxed)
     }
 
     /// One Annex B unit. `turn` is clockwise to upright; Edgepad's phone sends it upright already.
@@ -121,9 +159,9 @@ impl Webcam {
 
     /// Removes the camera.
     pub fn stop(self) -> Result<()> {
-        let Self { player, camera } = self;
+        let Self { player, camera, .. } = self;
         drop(player);
-        std::sync::Arc::into_inner(camera).map_or(Ok(()), VirtualCamera::stop)
+        Arc::into_inner(camera).map_or(Ok(()), VirtualCamera::stop)
     }
 }
 

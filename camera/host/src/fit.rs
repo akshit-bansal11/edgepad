@@ -1,5 +1,5 @@
-//! Fits a decoded picture into the camera's size: turned upright, in proportion, on black. Never
-//! mirrored: the apps mirror the person's own view themselves.
+//! Fits a decoded picture into the camera's size: turned upright, in proportion, on black.
+//! Mirrored only when Edgepad asks for it.
 
 use edgepad_camera_common::nv12_len;
 
@@ -111,6 +111,19 @@ pub fn fit(picture: &Picture, turn: Turn, width: u32, height: u32) -> Vec<u8> {
     out
 }
 
+/// Flips a `width` wide NV12 frame left to right, in place.
+pub fn mirror(frame: &mut [u8], width: u32) {
+    let width = width as usize;
+    let (luma, chroma) = frame.split_at_mut(frame.len() / 3 * 2);
+    for row in luma.chunks_exact_mut(width) {
+        row.reverse();
+    }
+    // Chroma is in pairs, which keep their own order.
+    for row in chroma.chunks_exact_mut(width) {
+        row.as_chunks_mut::<2>().0.reverse();
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -161,6 +174,13 @@ mod tests {
             assert_eq!(bright_corner(&out, 438, 0, 404, 720), corner, "{turn:?}");
             assert_eq!((out[437], out[438 + 404]), (16, 16), "bars {turn:?}");
         }
+    }
+
+    #[test]
+    fn mirroring_swaps_left_and_right_and_keeps_each_colour_pair() {
+        let mut frame = vec![1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13];
+        mirror(&mut frame, 4);
+        assert_eq!(frame, [4, 3, 2, 1, 8, 7, 6, 5, 12, 13, 10, 11]);
     }
 
     #[test]
