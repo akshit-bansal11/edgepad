@@ -1,5 +1,6 @@
 using System.Buffers.Binary;
 using System.Drawing;
+using Edgepad.Native;
 using Edgepad.Net;
 using Edgepad.Platform;
 using Edgepad.Protocol;
@@ -11,7 +12,8 @@ namespace Edgepad.Streaming;
 /// One phone watching the primary screen over its media socket, by the rules of the Windows streamer.
 /// <see cref="Run"/> reads the phone's records on the caller's thread while a second thread reads ffmpeg and sends; only
 /// those two touch the socket. Nothing is captured until the bar saying who is watching is on screen, nor while the
-/// screen is locked. ffmpeg cannot be asked for a key frame or another bit rate, so both start it again.
+/// screen is locked. ffmpeg cannot be asked for a key frame, another bit rate or another frame rate, so each starts it
+/// again; the phone keeps its last picture meanwhile.
 /// </summary>
 internal sealed class ScreenStreamer(
     FrameStream frames,
@@ -35,10 +37,12 @@ internal sealed class ScreenStreamer(
     private const int MaxFailedStarts = 3;
     private const int RestartMs = 2000;
     private const int MaxBehindMs = 500;
+    private const int LogMs = 5000;
     private const int FrameHeader = 7;
     private const int UnknownDelay = ushort.MaxValue;
 
     private readonly SendWindow window = new();
+    private readonly RateControl rate = new();
     private readonly Lock childGate = new();
     private ChildStream? child;
     private bool ending;
@@ -69,10 +73,15 @@ internal sealed class ScreenStreamer(
                 (type, payload) = MediaWire.Read(frames.Input, fromSink: true);
                 if (type == MediaType.Ack)
                 {
-                    if (window.Ack(BinaryPrimitives.ReadUInt32LittleEndian(payload), Environment.TickCount64, out var milliseconds))
+                    if (window.Ack(BinaryPrimitives.ReadUInt32LittleEndian(payload), Environment.TickCount64, out var milliseconds, out var roundTrip))
                     {
                         delay = Math.Min(milliseconds, UnknownDelay - 1);
+                        rate.Acked(roundTrip);
                     }
+                }
+                else if (type == MediaType.Rate)
+                {
+                    rate.Ask(payload[0], payload[1] == 1);
                 }
                 else if (type == MediaType.Keyframe)
                 {
@@ -176,10 +185,14 @@ internal sealed class ScreenStreamer(
         var size = (W: 0, H: 0);
         var bitrate = SendWindow.StartBitrate;
         long nextAlive = 0, lastUnit = 0, lastStart = 0;
-        var rate = new CaptureRate();
-        var clock = new CaptureClock(rate.Fps);
+        var lag = new LagLimit();
+        var running = new RunningRate();
+        var clock = new CaptureClock(FfmpegTool.Fps);
         var configuredFps = 0;
+        var screenHz = 0;
         var failedStarts = 0;
+        long loggedAt = 0, behindMs = 0, heldMs = 0;
+        var pictures = 0;
         bool blocked = false, live = false, delivered = false;
 
         bool MayLeave() => ViewGate.MayLeave(
@@ -229,6 +242,8 @@ internal sealed class ScreenStreamer(
                 {
                     nextAlive = now + AliveMs;
                     bar.Raise();
+                    // Unknown is taken as 60.
+                    screenHz = X11.RefreshRate() is > 0 and var hz ? hz : RateControl.StartFps;
                     SendRecord(MediaType.Alive, []);
                 }
 
@@ -258,11 +273,26 @@ internal sealed class ScreenStreamer(
                 }
 
                 blocked = false;
+                rate.Bound(screenHz, lag.Fps);
+                rate.Tick(now);
+                window.Limit = rate.InFlight;
+                if (now - loggedAt >= LogMs)
+                {
+                    if (pictures > 0)
+                    {
+                        Log.Write($"Screen view: {pictures * 1000 / (now - loggedAt)} pictures a second, step {rate.Fps} (ffmpeg {running.Fps}), {bitrate / 1000} kbit/s, "
+                            + $"round trip {rate.RoundTripMs} ms, capture and encode lag {behindMs / pictures} ms, wait for the window {heldMs / pictures} ms");
+                    }
+
+                    (loggedAt, pictures, behindMs, heldMs) = (now, 0, 0, 0);
+                }
+
                 // ffmpeg started again is a key frame and a new rate, so whatever the phone asks does it only this often.
                 var mayRestart = now - lastStart >= RestartMs;
 
                 // A higher rate waits for a start that happens anyway.
-                if (source is not null && mayRestart && window.NextBitrate(now) < bitrate)
+                var rateDue = running.Due(rate.Fps, now);
+                if (source is not null && mayRestart && (rate.Bitrate < bitrate || rateDue))
                 {
                     Restart();
                 }
@@ -287,18 +317,19 @@ internal sealed class ScreenStreamer(
                     }
 
                     var fit = FrameFit.Fit(bounds.Width, bounds.Height, maxWidth, maxHeight);
-                    if (fit != size || rate.Fps != configuredFps)
+                    var fps = running.Start(rate.Fps, now);
+                    if (fit != size || fps != configuredFps)
                     {
-                        (size, configuredFps) = (fit, rate.Fps);
+                        (size, configuredFps) = (fit, fps);
                         var config = new byte[5];
                         BinaryPrimitives.WriteUInt16LittleEndian(config, (ushort)size.W);
                         BinaryPrimitives.WriteUInt16LittleEndian(config.AsSpan(2), (ushort)size.H);
-                        config[4] = (byte)rate.Fps;
+                        config[4] = (byte)fps;
                         SendRecord(MediaType.Config, config);
                     }
 
-                    bitrate = window.NextBitrate(now);
-                    var arguments = FfmpegTool.CaptureArguments(offer.Encoder!, Environment.GetEnvironmentVariable("DISPLAY")!, bounds, size, bitrate, rate.Fps);
+                    bitrate = rate.Bitrate;
+                    var arguments = FfmpegTool.CaptureArguments(offer.Encoder!, Environment.GetEnvironmentVariable("DISPLAY")!, bounds, size, bitrate, fps);
                     lock (childGate)
                     {
                         if (ending)
@@ -320,7 +351,7 @@ internal sealed class ScreenStreamer(
 
                     units = new AccessUnits(MediaWire.MaxLength - FrameHeader);
                     lastUnit = lastStart = Environment.TickCount64;
-                    clock = new CaptureClock(rate.Fps);
+                    clock = new CaptureClock(fps);
                 }
 
                 // Every time round, so a view that replaced this one and ended it cannot leave touch with nowhere to go.
@@ -334,6 +365,11 @@ internal sealed class ScreenStreamer(
                     var arrived = lastUnit = Environment.TickCount64;
                     var captured = clock.Captured(arrived);
                     failedStarts = 0;
+                    if (!window.CanSend)
+                    {
+                        rate.Missed();
+                    }
+
                     while (!window.CanSend && !Over && !stopped() && Environment.TickCount64 - arrived < HoldMs)
                     {
                         Thread.Sleep(4);
@@ -344,7 +380,8 @@ internal sealed class ScreenStreamer(
                     var behind = arrived - captured > MaxBehindMs && arrived - lastStart >= RestartMs;
                     if (behind)
                     {
-                        rate.RestartedForLag(arrived);
+                        lag.RestartedForLag(arrived, running.Fps);
+                        running.Forget();
                     }
 
                     if (behind || !window.CanSend || Over || !MayLeave())
@@ -359,7 +396,12 @@ internal sealed class ScreenStreamer(
                         live = true;
                     }
 
-                    SendFrame(window.Sent(captured), unit);
+                    var leaving = Environment.TickCount64;
+                    rate.Sent();
+                    pictures++;
+                    behindMs += arrived - captured;
+                    heldMs += leaving - arrived;
+                    SendFrame(window.Sent(captured, leaving), unit);
                     delivered = true;
                 }
 

@@ -167,17 +167,33 @@ public sealed class ScreenViewTests
     }
 
     [Fact]
-    public void ASecondStartForLagWithinTwentySecondsHalvesTheRate()
+    public void ASecondStartForLagWithinTwentySecondsTakesOneStepOff()
     {
-        var rate = new CaptureRate();
-        rate.RestartedForLag(1_000);
-        Assert.Equal(30, rate.Fps);
-        rate.RestartedForLag(22_000);
-        Assert.Equal(30, rate.Fps);
-        rate.RestartedForLag(42_000);
-        Assert.Equal(15, rate.Fps);
-        rate.RestartedForLag(200_000);
-        Assert.Equal(15, rate.Fps);
+        var lag = new LagLimit();
+        lag.RestartedForLag(1_000, 60);
+        Assert.Equal(120, lag.Fps);
+        lag.RestartedForLag(22_000, 60);
+        Assert.Equal(120, lag.Fps);
+        lag.RestartedForLag(42_000, 60);
+        Assert.Equal(45, lag.Fps);
+        lag.RestartedForLag(43_000, 24);
+        Assert.Equal(15, lag.Fps);
+    }
+
+    [Fact]
+    public void FfmpegTakesANewRateOnlyOnceItHoldsAndNotWithinTenSeconds()
+    {
+        var running = new RunningRate();
+        Assert.Equal(60, running.Start(60, 100_000));
+        Assert.False(running.Due(90, 101_000));
+        Assert.False(running.Due(90, 109_000));
+        Assert.True(running.Due(90, 110_000));
+        Assert.Equal(90, running.Start(90, 110_000));
+        Assert.False(running.Due(45, 121_000));
+        Assert.False(running.Due(45, 123_000));
+        Assert.True(running.Due(45, 124_000));
+        running.Forget();
+        Assert.Equal(30, running.Start(30, 124_500));
     }
 
     [Fact]
