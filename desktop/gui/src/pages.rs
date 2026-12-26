@@ -5,8 +5,8 @@ use std::collections::{BTreeMap, HashMap};
 use std::sync::Arc;
 
 use edgepad_core::{
-    CaptureKind, Command, Direction, Facing, Link, MediaStatus, Snapshot, Stage, Status, Switch,
-    VideoState, WebcamState,
+    CaptureKind, Command, Direction, Facing, Finished, Link, MediaStatus, Snapshot, Stage, Status,
+    Switch, VideoState, WebcamState,
 };
 use egui::epaint::{Mesh, Vertex};
 use egui::{
@@ -105,6 +105,14 @@ impl Model {
 
 /// An alert: its icon, its sentence and its buttons.
 type Notice = (&'static str, String, Vec<(String, Command, Kind, bool)>);
+
+/// What a stage with no picture says: its icon, its sentence, and a button with its label, icon, look and
+/// command. A button without a command goes to pairing.
+type StageSays = (
+    &'static str,
+    String,
+    Option<(String, Option<&'static str>, Kind, Option<Command>)>,
+);
 
 /// What every part of a page needs: where it mirrors, in which colours, and what only the window knows.
 pub struct Page<'a> {
@@ -894,59 +902,64 @@ impl Page<'_> {
                 if i > 0 {
                     page.rule(ui);
                 }
-                let (row, _) =
-                    ui.allocate_exact_size(vec2(ui.available_width(), 56.0), Sense::hover());
-                let sent = item.direction == Direction::Send;
-                let tile =
-                    Rect::from_min_size(pos2(row.left(), row.center().y - 18.0), Vec2::splat(36.0));
-                let glyph = if sent { "upload" } else { "download" };
-                page.tile(ui, page.flip(tile, row), glyph);
-                let text = Rect::from_min_max(
-                    pos2(row.left() + 48.0, row.top()),
-                    pos2(row.right() - 52.0, row.bottom()),
-                );
-                let text = page.flip(text, row);
-                let mut top = text.shrink2(vec2(0.0, 7.0));
-                top.set_height(22.0);
-                page.put(
-                    ui,
-                    top,
-                    &item.name,
-                    page.style(BODY, Weight::Regular, c.ink),
-                );
-                let what = match (item.failed, sent) {
-                    (true, _) => "files.failed",
-                    (false, true) => "files.sent",
-                    (false, false) => "files.received",
-                };
-                let note = format!(
-                    "{} · {} · {}",
-                    m.t(what),
-                    format::size(&m.language, item.size),
-                    format::ago(&m.language, item.ago)
-                );
-                let under = top.translate(vec2(0.0, 22.0));
-                let colour = if item.failed { c.danger } else { c.dim };
-                page.put(ui, under, &note, page.style(SMALL, Weight::Regular, colour));
-                let reveal = Rect::from_min_size(
-                    pos2(row.right() - 40.0, row.center().y - 20.0),
-                    Vec2::splat(40.0),
-                );
-                let reveal = page.flip(reveal, row);
-                let name = m.t("files.reveal");
-                if page.button(
-                    ui,
-                    reveal,
-                    &name,
-                    Some("folder-open"),
-                    Kind::Ghost,
-                    !item.failed,
-                    true,
-                ) {
-                    page.acts.push(Act::Send(Command::Reveal { id: item.id }));
-                }
+                page.history_row(ui, item);
             }
         });
+    }
+
+    /// One finished transfer, on Home and on Files.
+    fn history_row(&mut self, ui: &mut Ui, item: &Finished) {
+        let m = self.model;
+        let c = self.c;
+        let (row, _) = ui.allocate_exact_size(vec2(ui.available_width(), 56.0), Sense::hover());
+        let sent = item.direction == Direction::Send;
+        let tile = Rect::from_min_size(pos2(row.left(), row.center().y - 18.0), Vec2::splat(36.0));
+        let glyph = if sent { "upload" } else { "download" };
+        self.tile(ui, self.flip(tile, row), glyph);
+        let text = Rect::from_min_max(
+            pos2(row.left() + 48.0, row.top()),
+            pos2(row.right() - 52.0, row.bottom()),
+        );
+        let text = self.flip(text, row);
+        let mut top = text.shrink2(vec2(0.0, 7.0));
+        top.set_height(22.0);
+        self.put(
+            ui,
+            top,
+            &item.name,
+            self.style(BODY, Weight::Regular, c.ink),
+        );
+        let what = match (item.failed, sent) {
+            (true, _) => "files.failed",
+            (false, true) => "files.sent",
+            (false, false) => "files.received",
+        };
+        let note = format!(
+            "{} · {} · {}",
+            m.t(what),
+            format::size(&m.language, item.size),
+            format::ago(&m.language, item.ago)
+        );
+        let under = top.translate(vec2(0.0, 22.0));
+        let colour = if item.failed { c.danger } else { c.dim };
+        self.put(ui, under, &note, self.style(SMALL, Weight::Regular, colour));
+        let reveal = Rect::from_min_size(
+            pos2(row.right() - 40.0, row.center().y - 20.0),
+            Vec2::splat(40.0),
+        );
+        let reveal = self.flip(reveal, row);
+        let name = m.t("files.reveal");
+        if self.button(
+            ui,
+            reveal,
+            &name,
+            Some("folder-open"),
+            Kind::Ghost,
+            !item.failed,
+            true,
+        ) {
+            self.acts.push(Act::Send(Command::Reveal { id: item.id }));
+        }
     }
 
     /// A stand-in for the phone's picture until the engine supplies one.
@@ -983,8 +996,8 @@ impl Page<'_> {
     }
 
     /// The picture, turned as the phone says and fitted into `area`.
-    fn picture(&self, ui: &mut Ui, area: Rect, texture: &TextureHandle, name: &str) {
-        let turn = self.model.videos.get(&3).map_or(0, |v| v.turn) / 90 % 4;
+    fn picture(&self, ui: &mut Ui, area: Rect, stream: u8, texture: &TextureHandle, name: &str) {
+        let turn = self.model.videos.get(&stream).map_or(0, |v| v.turn) / 90 % 4;
         let mut size = texture.resolution_vec2();
         if turn % 2 == 1 {
             size = vec2(size.y, size.x);
@@ -1003,7 +1016,8 @@ impl Page<'_> {
             pos2(1.0, 1.0),
             pos2(0.0, 1.0),
         ];
-        let mirrored = self.model.state.settings.is_on(Switch::MirrorCamera);
+        // Only the camera is mirrored.
+        let mirrored = stream == 3 && self.model.state.settings.is_on(Switch::MirrorCamera);
         let mut mesh = Mesh::with_texture(texture.id());
         for (i, pos) in corners.into_iter().enumerate() {
             // Which corner of the picture lands on corner `i` of the screen after the turn.
@@ -1025,9 +1039,13 @@ impl Page<'_> {
     }
 
     /// What the stage shows: the engine's status until it sends a picture's state.
-    fn status(&self) -> &'static str {
-        let told = self.model.state.camera.status;
-        match self.model.videos.get(&3).map(|v| v.state) {
+    fn status(&self, stream: u8) -> &'static str {
+        let told = if stream == 2 {
+            self.model.state.screen.status
+        } else {
+            self.model.state.camera.status
+        };
+        match self.model.videos.get(&stream).map(|v| v.state) {
             Some(Stage::Live) => return "live",
             Some(Stage::Waiting) => return "waiting",
             Some(Stage::Locked) => return "locked",
@@ -1050,35 +1068,23 @@ impl Page<'_> {
         let height = (ui.ctx().content_rect().height() * 0.56).clamp(280.0, 520.0);
         let (stage, _) = ui.allocate_exact_size(vec2(ui.available_width(), height), Sense::hover());
         ui.painter().rect_filled(stage, 24.0, self.c.card);
-        let status = self.status();
+        let status = self.status(3);
         let facing = m.state.camera.facing;
         let start = Command::CameraLive { on: true, facing };
         let stop = Command::CameraLive { on: false, facing };
         if m.phone_is_live(status) {
             if let Some(texture) = &m.pictures[1] {
-                self.picture(ui, stage, texture, &m.t("camera.preview"));
+                self.picture(ui, stage, 3, texture, &m.t("camera.preview"));
                 return status;
             }
         }
-        let (glyph, title, button) = if m.state.phone.is_none() {
+        let says: StageSays = if m.state.phone.is_none() {
             let go = Some((m.t("tray.pair"), None, Kind::Primary, None));
             ("unplug", m.t("state.noPhone"), go)
         } else if status == "live" {
             ("smartphone", m.t("media.starting"), None)
         } else if status != "off" {
-            let failed = ["denied", "locked", "error", "lost", "broken"].contains(&status);
-            let button = if failed {
-                (
-                    m.t("common.retry"),
-                    Some("refresh-cw"),
-                    Kind::Primary,
-                    Some(start),
-                )
-            } else {
-                (m.t("common.cancel"), None, Kind::Plain, Some(stop))
-            };
-            let glyph = if failed { "circle-alert" } else { "smartphone" };
-            (glyph, m.t(&format!("media.{status}")), Some(button))
+            self.waiting(status, start, stop)
         } else if !self.can_show() {
             ("wifi", m.t("state.needNetwork"), None)
         } else {
@@ -1090,6 +1096,30 @@ impl Page<'_> {
             );
             ("camera", m.t("camera.off"), Some(button))
         };
+        self.stage_says(ui, stage, says);
+        status
+    }
+
+    /// Every state of a picture that is neither off nor live, with the way on.
+    fn waiting(&self, status: &str, start: Command, stop: Command) -> StageSays {
+        let m = self.model;
+        let failed = ["denied", "locked", "error", "lost", "broken"].contains(&status);
+        let button = if failed {
+            (
+                m.t("common.retry"),
+                Some("refresh-cw"),
+                Kind::Primary,
+                Some(start),
+            )
+        } else {
+            (m.t("common.cancel"), None, Kind::Plain, Some(stop))
+        };
+        let glyph = if failed { "circle-alert" } else { "smartphone" };
+        (glyph, m.t(&format!("media.{status}")), Some(button))
+    }
+
+    /// The words and the button in the middle of a stage.
+    fn stage_says(&mut self, ui: &mut Ui, stage: Rect, (glyph, title, button): StageSays) {
         let inner = Rect::from_center_size(stage.center(), vec2(stage.width() - 48.0, 200.0));
         let mut child = ui.new_child(egui::UiBuilder::new().max_rect(inner));
         self.blank(&mut child, glyph, &title);
@@ -1099,7 +1129,6 @@ impl Page<'_> {
                     .push(command.map_or(Act::Go("devices/pair"), Act::Send));
             }
         }
-        status
     }
 
     fn camera(&mut self, ui: &mut Ui) {
