@@ -9,6 +9,10 @@ publish.workspace = true
 name = "edgepad-camera-test"
 path = "src/main.rs"
 
+[[bin]]
+name = "edgepad-camera-host"
+path = "src/host.rs"
+
 [dependencies]
 edgepad-camera-common.workspace = true
 

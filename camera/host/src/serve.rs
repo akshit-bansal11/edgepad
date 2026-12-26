@@ -190,7 +190,10 @@ mod tests {
 
     #[test]
     fn only_the_three_messages_are_heard() {
-        assert_eq!(told(br#"{"type":"mirror","on":true}"#), Some(Told::Mirror(true)));
+        assert_eq!(
+            told(br#"{"type":"mirror","on":true}"#),
+            Some(Told::Mirror(true))
+        );
         assert_eq!(told(br#"{"type":"off"}"#), Some(Told::Off));
         assert_eq!(told(br#"{"type":"quit"}"#), None);
     }

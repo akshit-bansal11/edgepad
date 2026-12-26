@@ -7,8 +7,7 @@ use std::time::{Duration, Instant};
 
 use edgepad_camera_common::CLSID;
 use edgepad_camera_host::{
-    Feed, Need, Size, Status, Turn, VirtualCamera, Webcam, status,
-    test_picture,
+    Feed, Need, Size, Status, Turn, VirtualCamera, Webcam, status, test_picture,
 };
 use windows::Win32::Media::MediaFoundation::*;
 use windows::Win32::System::Com::StructuredStorage::PROPVARIANT;
