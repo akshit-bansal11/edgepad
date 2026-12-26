@@ -32,6 +32,9 @@ internal static class CameraSetup
 
     private static readonly Lock Gate = new();
 
+    /// <summary>Virtual cameras came with Windows 11: below it nothing is installed and nobody is asked.</summary>
+    public static bool Supported => OperatingSystem.IsWindowsVersionAtLeast(10, 0, 22000);
+
     /// <summary>
     /// Puts the camera's files on disk, checked, and returns where, with each held so that nothing can change it until the
     /// caller disposes of it.
@@ -71,11 +74,17 @@ internal static class CameraSetup
     }
 
     /// <summary>
-    /// Asks Windows once for administrator rights and installs. A no is remembered in <paramref name="settings"/>: after it
+    /// Asks Windows once for administrator rights and installs. A no, or a setup that failed, is
+    /// remembered in <paramref name="settings"/>: after it
     /// only <paramref name="byOwner"/>, a click of the owner's, asks again.
     /// </summary>
     public static Task<CameraSetupResult> InstallAsync(string settings, bool byOwner) => Task.Run(async () =>
     {
+        if (!Supported)
+        {
+            return CameraSetupResult.Failed;
+        }
+
         var refused = new RefusedSetting(Path.Combine(settings, "camera-setup-refused.txt"));
         if (!byOwner && refused.Enabled)
         {
@@ -95,8 +104,9 @@ internal static class CameraSetup
                     WindowStyle = ProcessWindowStyle.Hidden,
                 }) ?? throw new InvalidOperationException("Setup did not start");
                 await setup.WaitForExitAsync().ConfigureAwait(false);
-                refused.Set(false);
-                if (setup.ExitCode is 0 or Restart)
+                var done = setup.ExitCode is 0 or Restart;
+                refused.Set(!done);
+                if (done)
                 {
                     return CameraSetupResult.Done;
                 }
@@ -120,6 +130,7 @@ internal static class CameraSetup
         catch (Exception e) when (e is Win32Exception or IOException or InvalidDataException or InvalidOperationException
             or UnauthorizedAccessException)
         {
+            refused.Set(true);
             Log.Write($"The camera could not be installed: {e.GetType().Name}");
             return CameraSetupResult.Failed;
         }

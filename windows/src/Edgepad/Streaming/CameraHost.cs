@@ -5,6 +5,7 @@ using System.Diagnostics;
 using System.Text.Json;
 using Edgepad.DesktopApp;
 using Edgepad.Dispatch;
+using Edgepad.Protocol;
 using Edgepad.Trust;
 using Microsoft.Win32.SafeHandles;
 
@@ -20,6 +21,13 @@ internal enum CameraHostState
     Live,
     Failed,
 }
+
+/// <summary>What <see cref="CameraHost"/> needs of the connected phone.</summary>
+/// <param name="Link">Stands for the phone's link; null with no phone.</param>
+/// <param name="State">The phone's camera as that link knows it.</param>
+/// <param name="Ask">Asks for the camera; false when it could not be asked.</param>
+/// <param name="Stop">Tells the phone to stop its camera.</param>
+internal sealed record CameraPhone(Func<object?> Link, Func<StreamState> State, Func<bool> Ask, Action Stop);
 
 /// <summary>
 /// The phone's camera as this laptop's webcam. Runs <c>edgepad-camera-host.exe</c>, which holds "Edgepad Camera" for as long
@@ -40,7 +48,8 @@ internal sealed class CameraHost : IPhoneVideoOut, IDisposable
 
     private static readonly byte[] OffMessage = """{"type":"off"}"""u8.ToArray();
 
-    private readonly SessionHost sessions;
+    private readonly CameraPhone phone;
+    private readonly Func<ProcessStartInfo>? program;
     private readonly WebcamSetting setting;
     private readonly Lock gate = new();
     private readonly CameraDemand demand = new();
@@ -63,8 +72,23 @@ internal sealed class CameraHost : IPhoneVideoOut, IDisposable
     /// <param name="sessions">The connected phone.</param>
     /// <param name="settings">The settings folder, for <c>webcam.txt</c>.</param>
     public CameraHost(SessionHost sessions, string settings)
+        : this(
+            new CameraPhone(
+                () => sessions.PhoneLink,
+                () => sessions.PhoneStream(CameraStream),
+                () => sessions.StartPhoneStream(CameraStream, front: false) is null,
+                () => sessions.StopPhoneStream(CameraStream, always: true)),
+            settings)
     {
-        this.sessions = sessions;
+    }
+
+    /// <param name="phone">The connected phone.</param>
+    /// <param name="settings">The settings folder, for <c>webcam.txt</c>.</param>
+    /// <param name="program">What to run in place of the camera program; tests only.</param>
+    internal CameraHost(CameraPhone phone, string settings, Func<ProcessStartInfo>? program = null)
+    {
+        this.phone = phone;
+        this.program = program;
         setting = new WebcamSetting(Path.Combine(settings, "webcam.txt"));
         tick = new System.Threading.Timer(_ => Tick());
         PhoneVideo.Camera = this;
@@ -113,6 +137,18 @@ internal sealed class CameraHost : IPhoneVideoOut, IDisposable
     public bool SetEnabled(bool on)
     {
         var saved = setting.Set(on);
+        if (on)
+        {
+            lock (gate)
+            {
+                demand.Reopen();
+            }
+        }
+        else
+        {
+            Stop();
+        }
+
         Start();
         return saved;
     }
@@ -127,15 +163,15 @@ internal sealed class CameraHost : IPhoneVideoOut, IDisposable
         }
     }
 
-    /// <summary>The owner's Stop: the phone's camera stays stopped until a program opens "Edgepad Camera" anew.</summary>
+    /// <summary>The owner's Stop: the phone's camera stays stopped until no program has watched for a while.</summary>
     public void Stop()
     {
         lock (gate)
         {
-            demand.Stopped(sessions.PhoneLink);
+            demand.Stopped(phone.Link());
         }
 
-        sessions.StopPhoneStream(CameraStream, always: true);
+        phone.Stop();
     }
 
     public void Dispose()
@@ -225,10 +261,10 @@ internal sealed class CameraHost : IPhoneVideoOut, IDisposable
     // One at a time: the timer is set again only when this is done.
     private void Tick()
     {
-        var link = sessions.PhoneLink;
-        var phone = sessions.PhoneStream(CameraStream);
+        var link = phone.Link();
+        var state = phone.State();
         // One link's state is never judged as another's.
-        if (!ReferenceEquals(link, sessions.PhoneLink))
+        if (!ReferenceEquals(link, phone.Link()))
         {
             link = null;
         }
@@ -241,15 +277,15 @@ internal sealed class CameraHost : IPhoneVideoOut, IDisposable
                 return;
             }
 
-            step = demand.Next(link, phone, Environment.TickCount64);
+            step = demand.Next(link, state, Environment.TickCount64);
             Count();
         }
 
         if (step == CameraStep.Stop)
         {
-            sessions.StopPhoneStream(CameraStream, always: true);
+            phone.Stop();
         }
-        else if (step == CameraStep.Ask && link is not null && sessions.StartPhoneStream(CameraStream, front: false) is null)
+        else if (step == CameraStep.Ask && link is not null && phone.Ask())
         {
             bool wanted;
             lock (gate)
@@ -259,7 +295,7 @@ internal sealed class CameraHost : IPhoneVideoOut, IDisposable
 
             if (!wanted)
             {
-                sessions.StopPhoneStream(CameraStream, always: true);
+                phone.Stop();
             }
         }
 
@@ -297,25 +333,13 @@ internal sealed class CameraHost : IPhoneVideoOut, IDisposable
             Process? process = null;
             try
             {
-                var (folder, held) = CameraSetup.Unpack();
-                foreach (var file in files)
-                {
-                    file.Dispose();
-                }
-
-                files = held;
-                process = new Process
-                {
-                    StartInfo = new ProcessStartInfo(AppFiles.RealPath(held[0], Path.Combine(folder, CameraSetup.Host)))
-                    {
-                        UseShellExecute = false,
-                        CreateNoWindow = true,
-                        RedirectStandardInput = true,
-                        RedirectStandardOutput = true,
-                        RedirectStandardError = true,
-                        WorkingDirectory = folder,
-                    },
-                };
+                var start = program?.Invoke() ?? Unpacked();
+                start.UseShellExecute = false;
+                start.CreateNoWindow = true;
+                start.RedirectStandardInput = true;
+                start.RedirectStandardOutput = true;
+                start.RedirectStandardError = true;
+                process = new Process { StartInfo = start };
                 process.ErrorDataReceived += (_, e) =>
                 {
                     if (!string.IsNullOrEmpty(e.Data))
@@ -347,6 +371,19 @@ internal sealed class CameraHost : IPhoneVideoOut, IDisposable
         while (budget.TryTake(DateTimeOffset.UtcNow));
 
         broken = CameraHostState.Failed;
+    }
+
+    // Under the gate. The camera program this exe carries, held so that nothing can change it while it runs.
+    private ProcessStartInfo Unpacked()
+    {
+        var (folder, held) = CameraSetup.Unpack();
+        foreach (var file in files)
+        {
+            file.Dispose();
+        }
+
+        files = held;
+        return new ProcessStartInfo(AppFiles.RealPath(held[0], Path.Combine(folder, CameraSetup.Host))) { WorkingDirectory = folder };
     }
 
     // Closing its input tells the program to leave.
