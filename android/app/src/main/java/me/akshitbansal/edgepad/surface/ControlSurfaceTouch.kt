@@ -295,10 +295,12 @@ internal fun ControlSurface.up(event: MotionEvent): Boolean {
 
         buttonDown != null -> {
             buttonDown = null
+            transportMotion.release()
         }
 
         seekDown != 0 -> {
             seekDown = 0
+            transportMotion.release()
         }
 
         scrubbing -> {
@@ -350,6 +352,7 @@ internal fun ControlSurface.cancelTouches(time: Long) {
     activeDial = -1
     buttonDown = null
     seekDown = 0
+    transportMotion.release()
     pressedTop = null
     pressedStrip = false
     pressedPill = false

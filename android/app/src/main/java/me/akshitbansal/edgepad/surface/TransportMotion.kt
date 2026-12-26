@@ -13,6 +13,7 @@ internal class TransportMotion {
     private var from = 0f
     private var to = 0f
     private var seen = false
+    private var held = NO_BUTTON
 
     /** False under Remove animations: every picture changes at once. */
     var animate = true
@@ -22,7 +23,16 @@ internal class TransportMotion {
         now: Long,
     ) {
         pressedAt[button] = now
+        held = button
     }
+
+    /** The finger is up, or the touch was taken away. */
+    fun release() {
+        held = NO_BUTTON
+    }
+
+    /** How strongly [button]'s icon is drawn: under Remove animations it fades while the finger is down. */
+    fun opacity(button: Int): Float = if (!animate && button == held) HELD_OPACITY else 1f
 
     /** The play glyph, 0 for play and 1 for pause, on its way to the one [playing] asks for. */
     fun shape(
@@ -85,6 +95,8 @@ internal class TransportMotion {
         const val POINTS = 16
 
         private const val NEVER = Long.MIN_VALUE
+        private const val NO_BUTTON = -1
+        private const val HELD_OPACITY = 0.6f
         private const val DIP = 0.1f
         private const val DIP_AT = 0.4f
 

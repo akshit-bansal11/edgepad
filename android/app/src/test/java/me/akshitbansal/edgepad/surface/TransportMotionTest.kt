@@ -66,6 +66,17 @@ class TransportMotionTest {
     }
 
     @Test
+    fun `a held button fades only when animations are removed`() {
+        motion.press(1, 1_000)
+        assertEquals(1f, motion.opacity(1), EPS)
+        motion.animate = false
+        assertEquals(0.6f, motion.opacity(1), EPS)
+        assertEquals(1f, motion.opacity(3), EPS)
+        motion.release()
+        assertEquals(1f, motion.opacity(1), EPS)
+    }
+
+    @Test
     fun `seconds of three digits are set smaller`() {
         assertEquals(13f, TransportTiles.seekTextSize(5.toString()), EPS)
         assertEquals(13f, TransportTiles.seekTextSize(30.toString()), EPS)

@@ -514,6 +514,12 @@ internal class TransportStyles(
         val cx = hit.centerX()
         val cy = hit.centerY()
         val seek = button == SEEK_BACK || button == SEEK_FORWARD
+        // The icon alone takes the held fade, so the colours are put back for the next button.
+        val icon = iconColour
+        val text = textColour
+        val opacity = motion?.opacity(button) ?: 1f
+        iconColour = soft(icon, opacity)
+        textColour = soft(text, opacity)
         canvas.save()
         canvas.translate(cx, cy)
         val size = unit * (motion?.dip(button, now) ?: 1f)
@@ -531,6 +537,8 @@ internal class TransportStyles(
             }
         }
         canvas.restore()
+        iconColour = icon
+        textColour = text
     }
 
     /** Circles' ring, Squares' outline and Soft keys' filled key behind a side glyph. */
@@ -665,7 +673,7 @@ internal class TransportStyles(
         val scale = PLAY_GLYPH_SCALE[style]
         canvas.scale(scale, scale)
         cutGlyph(motion?.shape(playing, now) ?: if (playing) 1f else 0f)
-        solid(colour, PLAY_STROKE)
+        solid(soft(colour, motion?.opacity(TransportTiles.PLAY) ?: 1f), PLAY_STROKE)
         canvas.drawPath(glyph, solidPaint)
         canvas.restore()
     }
