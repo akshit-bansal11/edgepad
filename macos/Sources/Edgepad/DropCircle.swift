@@ -121,12 +121,33 @@ final class DropCircle: NSView {
         effectiveAppearance.performAsCurrentDrawingAppearance {
             self.disc.backgroundColor = TransferColors.accent.cgColor
         }
-        let config = NSImage.SymbolConfiguration(pointSize: 22, weight: .semibold)
-            .applying(NSImage.SymbolConfiguration(paletteColors: [.white]))
-        let arrow = NSImage(systemSymbolName: "arrow.down", accessibilityDescription: nil)?
-            .withSymbolConfiguration(config)
         icon.contentsScale = scale
-        icon.contents = arrow?.layerContents(forContentsScale: scale)
+        icon.contents = Self.downloadIcon().layerContents(forContentsScale: scale)
+    }
+
+    /// The set's download icon on its 24 unit grid, as the Windows circle draws it (Lucide, ISC).
+    private static func downloadIcon() -> NSImage {
+        NSImage(size: NSSize(width: 22, height: 22), flipped: true) { _ in
+            let unit: CGFloat = 22 / 24
+            func point(_ x: CGFloat, _ y: CGFloat) -> NSPoint { NSPoint(x: x * unit, y: y * unit) }
+            let path = NSBezierPath()
+            path.move(to: point(4, 15))
+            path.appendArc(from: point(4, 21), to: point(6, 21), radius: 2 * unit)
+            path.appendArc(from: point(20, 21), to: point(20, 19), radius: 2 * unit)
+            path.line(to: point(20, 15))
+            path.close()
+            path.move(to: point(12, 3))
+            path.line(to: point(12, 14))
+            path.move(to: point(7.5, 9.5))
+            path.line(to: point(12, 14))
+            path.line(to: point(16.5, 9.5))
+            path.lineWidth = 1.75 * unit
+            path.lineCapStyle = .round
+            path.lineJoinStyle = .round
+            NSColor.white.setStroke()
+            path.stroke()
+            return true
+        }
     }
 
     private func setGrown(_ grow: Bool) {

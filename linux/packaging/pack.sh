@@ -29,6 +29,8 @@ lic="$dir/licenses"
 mkdir "$lic"
 install -m 644 "$root/LICENSE" "$lic/edgepad-LICENSE.txt"
 install -m 644 "$root/windows/src/Edgepad/Fonts/OFL.txt" "$lic/Lato-OFL.txt"
+# The cards draw Lucide's icons, so its licence (ISC, with Feather's MIT part) ships too.
+install -m 644 "$root/windows/src/Edgepad/Ui/Lucide-LICENSE.txt" "$lic/Lucide-LICENSE.txt"
 sh "$root/scripts/notices.sh" "$root/linux/src/Edgepad.Linux/packages.lock.json" "$rid" "$stage/notices.txt"
 install -m 644 "$stage/notices.txt" "$lic/THIRD-PARTY-NOTICES.txt"
 

@@ -29,10 +29,9 @@ internal sealed class DropCircle(Action<List<string>> onDrop)
     private const string Rest = "scale(1)";
     private const string Grown = "scale(1.3)";
 
-    // Icons.Download on Windows: an 18 unit drawing with a 2 unit pen on a 24 unit grid, drawn at 22.
-    private const string DownloadGlyph = "M12 15V3M21 15v4a2 2 0 0 1 -2 2H5a2 2 0 0 1 -2 -2v-4M7 10l5 5 5 -5";
-    private const double GlyphSize = 20 * 22 / 24.0;
-    private const double GlyphPen = 2 * 22 / 24.0;
+    // Icons.Download on Windows: path data and a 1.75 unit pen on a 24 unit grid, drawn at 22.
+    private const string DownloadGlyph = "M4 15V19A2 2 0 0 0 6 21H18A2 2 0 0 0 20 19V15ZM12 3V14M7.5 9.5L12 14L16.5 9.5";
+    private const double GlyphSize = 22;
 
     private static readonly Lazy<bool> OfferedOnce = new(() => LinuxForeground.Offered && X11DragWatch.Supported());
 
@@ -115,17 +114,28 @@ internal sealed class DropCircle(Action<List<string>> onDrop)
             Children =
             {
                 disc,
-                new GlyphPath
+                // The 24 unit canvas keeps the design's margins and pen; the box scales both together.
+                new Viewbox
                 {
-                    Data = Geometry.Parse(DownloadGlyph),
                     Width = GlyphSize,
                     Height = GlyphSize,
-                    Stretch = Stretch.Uniform,
-                    Stroke = look.OnAccent,
-                    StrokeThickness = GlyphPen,
-                    StrokeLineCap = PenLineCap.Round,
-                    StrokeJoin = PenLineJoin.Round,
                     IsHitTestVisible = false,
+                    Child = new Canvas
+                    {
+                        Width = 24,
+                        Height = 24,
+                        Children =
+                        {
+                            new GlyphPath
+                            {
+                                Data = Geometry.Parse(DownloadGlyph),
+                                Stroke = look.OnAccent,
+                                StrokeThickness = 1.75,
+                                StrokeLineCap = PenLineCap.Round,
+                                StrokeJoin = PenLineJoin.Round,
+                            },
+                        },
+                    },
                 },
             },
         };
