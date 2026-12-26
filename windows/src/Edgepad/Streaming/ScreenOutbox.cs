@@ -37,7 +37,7 @@ internal sealed class ScreenOutbox : IDisposable
         thread.Start();
     }
 
-    public void Add(byte[] record, Func<bool>? mayLeave = null)
+    public void Add(byte[] record, Func<bool>? mayLeave)
     {
         if (!records.IsAddingCompleted)
         {

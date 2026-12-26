@@ -40,7 +40,8 @@ internal sealed partial class ScreenStreamer(
     private readonly SendWindow window = new();
     private readonly SendWatch sends = new();
     private readonly RateControl rate = new();
-    private ScreenOutbox? outbox;
+    // The outbox's Add, set by the sending thread, which owns the outbox.
+    private Action<byte[], Func<bool>?>? post;
 
     // A send this long with the view no longer allowed is not waited for.
     private const long HeldMs = 500;
@@ -134,9 +135,11 @@ internal sealed partial class ScreenStreamer(
         }
 
         using var watch = new ViewWatch(Look, close);
+        ScreenOutbox? outbox = null;
         try
         {
             outbox = new ScreenOutbox(frames, sends, close);
+            post = outbox.Add;
             // Touch and keys are refused in the states a picture is, asked as each arrives.
             if (platform is not null)
             {
@@ -507,7 +510,7 @@ internal sealed partial class ScreenStreamer(
         });
     }
 
-    private void SendRecord(MediaType type, byte[] payload, Func<bool>? mayLeave = null) => outbox?.Add(MediaWire.Encode(type, payload), mayLeave);
+    private void SendRecord(MediaType type, byte[] payload, Func<bool>? mayLeave = null) => post?.Invoke(MediaWire.Encode(type, payload), mayLeave);
 
     private void SendState(MediaCode code) => SendRecord(MediaType.State, [(byte)code]);
 
