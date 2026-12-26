@@ -87,6 +87,9 @@ foreach ($verb in $verbs) { Check "the app wrote $verb" (Test-Path -LiteralPath 
 netsh advfirewall firewall add rule name=Edgepad dir=in action=allow "program=$exe" | Out-Null
 netsh advfirewall firewall add rule name=Other dir=in action=allow "program=$portable" | Out-Null
 $null = New-Item -Path "$camera\InprocServer32" -Force -Value 'C:\nothing.dll'
+# The app remembers that it asked for the rule; a reinstall must ask again.
+$asked = Join-Path $settings 'firewall.txt'
+Set-Content -LiteralPath $asked -Value $exe
 
 Invoke-Silent (Join-Path $app 'unins000.exe')
 foreach ($try in 1..30) { if (-not (Test-Path $app)) { break }; Start-Sleep 1 }
@@ -97,6 +100,7 @@ Check 'the Start menu entry is gone' (-not (Test-Path (Join-Path $env:APPDATA 'M
 Check 'the Run value is gone' ($null -eq (Get-ItemProperty $runKey).Edgepad)
 foreach ($verb in $verbs) { Check "$verb is gone" (-not (Test-Path -LiteralPath $verb)) }
 Check 'the firewall rule is gone' (-not (Get-Rules $exe))
+Check 'the firewall step is forgotten' (-not (Test-Path -LiteralPath $asked))
 Check "another path's rule stays" ([bool](Get-Rules $portable))
 Check 'the camera is gone' (-not (Test-Path -LiteralPath $camera))
 Check 'the settings are kept' (Test-Path (Join-Path $settings 'keep-me.txt'))
