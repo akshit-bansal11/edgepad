@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using Edgepad.Controls;
 using Edgepad.Net;
 using Edgepad.Protocol;
 using Edgepad.Ui;
@@ -11,12 +12,12 @@ namespace Edgepad.Streaming;
 /// at the first valid CONFIG, never before. What is clicked and typed there goes back on the same socket once the phone
 /// allows it. Run on the socket's own thread. Nothing of the picture or of the input is logged.
 /// </summary>
-internal sealed class PhoneViewer : ISinkPicture
+internal sealed class PhoneViewer : ISinkPicture, IDisposable
 {
     private const int MaxWidth = 2560;
     private const int MaxHeight = 1440;
     private const int WindowWaitMs = 5000;
-    private const int LoggedPictures = 100;
+    private const int LogMs = 5000;
     private static readonly TimeSpan Silence = TimeSpan.FromSeconds(5);
     private static readonly TimeSpan DecoderWait = TimeSpan.FromSeconds(2);
     private static readonly TimeSpan TellPatience = TimeSpan.FromSeconds(1);
@@ -40,14 +41,16 @@ internal sealed class PhoneViewer : ISinkPicture
 
     // The socket was given up on while this thread may still be inside the decoder.
     private volatile bool dead;
-    private H264Decoder? decoder;
-    private byte[] bgra = [];
+    private readonly ViewChain chain;
+    private readonly RateTeller rate;
     private int width;
     private int height;
     private long pictures;
-    private int timed;
+    private int counted;
+    private long logged;
     private double decodeMs;
     private double convertMs;
+    private double presentMs;
 
     // The note that stays once the stream has ended.
     private string left = Strings.Window_Lost;
@@ -57,6 +60,8 @@ internal sealed class PhoneViewer : ISinkPicture
         (this.frames, this.ui, this.phone, this.close, this.ended) = (frames, ui, phone, close, ended);
         closed = OnClosed;
         control = new PhoneControl(record => frames.SendRaw(record));
+        rate = new RateTeller(Send);
+        chain = new ViewChain(OnCard, OnProcessor, () => Send(MediaWire.Encode(MediaType.Keyframe, [])));
     }
 
     /// <summary>Whether a picture of this stream is coming in.</summary>
@@ -76,7 +81,7 @@ internal sealed class PhoneViewer : ISinkPicture
             return;
         }
 
-        var viewer = new PhoneViewer(frames, ui, phone, close, ended);
+        using var viewer = new PhoneViewer(frames, ui, phone, close, ended);
         Interlocked.Increment(ref Running[stream]);
         try
         {
@@ -89,10 +94,16 @@ internal sealed class PhoneViewer : ISinkPicture
         }
     }
 
+    public void Dispose() => chain.Dispose();
+
+    // Right after REQUEST, before there is a window: it opens on the main monitor, or is already somewhere.
+    public void Requested() => rate.Tell(() => window?.Rate ?? DisplayModes.RateOf(Screen.PrimaryScreen?.DeviceName ?? string.Empty));
+
     public void Configure(int width, int height)
     {
-        Forget();
-        (this.width, this.height, bgra) = (width, height, []);
+        // A decoder and its buffers are made for one size; the next picture makes them again.
+        chain.Reset();
+        (this.width, this.height) = (width, height);
         if (window is null)
         {
             Open();
@@ -117,40 +128,22 @@ internal sealed class PhoneViewer : ISinkPicture
             throw new InvalidDataException("The decoder is still busy with the stream before");
         }
 
-        if (decoder is null)
+        if (chain.Path is { } way && way.Monitor != window!.Monitor)
         {
-            decoder = H264Decoder.TryCreate(width, height);
-            if (decoder is null)
-            {
-                Refuse();
-            }
-        }
-
-        if (bgra.Length == 0)
-        {
-            bgra = new byte[width * height * 4];
+            chain.Moved();
         }
 
         try
         {
-            if (!decoder!.Decode(unit, pictures++ * (TimeSpan.TicksPerSecond / 30), width, height, bgra) || mine.Replaced || dead)
+            if (chain.Show(unit, pictures++ * (TimeSpan.TicksPerSecond / 30)))
             {
-                return;
+                Count(chain.Path!);
             }
         }
         catch (NotSupportedException e)
         {
             Log.Write(e.Message);
             Refuse();
-        }
-
-        window!.Present(bgra, width, height, turn);
-        decodeMs += decoder!.DecodeMs;
-        convertMs += decoder.ConvertMs;
-        if (++timed == LoggedPictures)
-        {
-            Log.Write($"Phone picture {width}x{height}, stride {decoder.Stride}, rows {decoder.Rows}, {LoggedPictures} pictures: decode {decodeMs / timed:F1} ms, convert {convertMs / timed:F1} ms, paint {window.TakePaintMs():F1} ms on average");
-            (decodeMs, convertMs, timed) = (0, 0, 0);
         }
     }
 
@@ -165,7 +158,7 @@ internal sealed class PhoneViewer : ISinkPicture
         }
 
         // Nothing of the phone's picture is kept: the decoder's pictures go too.
-        Forget();
+        chain.Reset();
         left = code switch
         {
             MediaCode.Blocked => Strings.Window_Locked,
@@ -217,6 +210,7 @@ internal sealed class PhoneViewer : ISinkPicture
                     shown.Attach(phone);
                     shown.Drive(control);
                     shown.FormClosed += closed;
+                    shown.ScreenChanged += OnScreenChanged;
                     opened.SetResult(shown);
                 }
                 catch (Exception e)
@@ -231,6 +225,7 @@ internal sealed class PhoneViewer : ISinkPicture
         }
 
         window = opened.Task.Result;
+        OnScreenChanged();
         turn = Slot.Take(() => Tell(frames, MediaCode.Busy, close));
 
         // The other stream's last picture goes at once.
@@ -244,6 +239,21 @@ internal sealed class PhoneViewer : ISinkPicture
     {
         // Off the UI thread: a socket that stalls must not hold the window, and ending a session is not for it.
         _ = Task.Run(() => Tell(frames, MediaCode.Stopped, close));
+    }
+
+    // From the window's thread or the socket's: sent from neither, so a stalled socket holds nothing.
+    private void OnScreenChanged() => _ = Task.Run(() => rate.Tell(() => window?.Rate ?? 0));
+
+    private void Send(byte[] record)
+    {
+        try
+        {
+            frames.SendRaw(record);
+        }
+        catch (Exception e) when (e is IOException or ObjectDisposedException or COMException or OperationCanceledException)
+        {
+            Log.Write($"A media socket closed before a record could be sent: {e.Message}");
+        }
     }
 
     // The source went silent, or the decoder hangs on this thread: the picture goes now, from the timer's thread.
@@ -264,7 +274,7 @@ internal sealed class PhoneViewer : ISinkPicture
 
     private void End()
     {
-        Forget();
+        chain.Reset();
         Say(left);
         if (asked is { } opening)
         {
@@ -274,6 +284,7 @@ internal sealed class PhoneViewer : ISinkPicture
                     if (opening.IsCompletedSuccessfully)
                     {
                         opening.Result.FormClosed -= closed;
+                        opening.Result.ScreenChanged -= OnScreenChanged;
                         opening.Result.Release(control);
                         opening.Result.Detach();
                     }
@@ -285,11 +296,96 @@ internal sealed class PhoneViewer : ISinkPicture
         control.Stop();
     }
 
-    private void Forget()
+    // The card's way, or null when the window cannot give it a surface.
+    private CardView? OnCard()
     {
-        decoder?.Dispose();
-        decoder = null;
-        Array.Clear(bgra);
+        var shownIn = window!;
+        var monitor = shownIn.Monitor;
+        CardPicture? picture = null;
+        var made = new TaskCompletionSource<nint>(TaskCreationOptions.RunContinuationsAsynchronously);
+        ui.Post(
+            _ =>
+            {
+                try
+                {
+                    // Drawn again off the window's thread: it never waits for the card.
+                    made.SetResult(shownIn.NewSurface(() => _ = Task.Run(() => Volatile.Read(ref picture)?.Redraw())));
+                }
+                catch (Exception e)
+                {
+                    made.SetException(e);
+                }
+            },
+            null);
+        if (!made.Task.Wait(WindowWaitMs, ended))
+        {
+            return null;
+        }
+
+        var card = new CardPicture(made.Task.Result, monitor);
+        H264Decoder? decoder = null;
+        try
+        {
+            decoder = H264Decoder.TryCreate(width, height, card: card.Card);
+        }
+        finally
+        {
+            if (decoder is null)
+            {
+                card.Dispose();
+            }
+        }
+
+        if (decoder is null)
+        {
+            return null;
+        }
+
+        Volatile.Write(ref picture, card);
+        var (across, down, mine) = (width, height, turn!);
+        return new CardView(monitor, decoder, card, across, down, () =>
+        {
+            if (!dead)
+            {
+                shownIn.Presented(across, down, mine);
+            }
+        });
+    }
+
+    private ProcessorView? OnProcessor()
+    {
+        var (shownIn, mine, across, down) = (window!, turn!, width, height);
+        return H264Decoder.TryCreate(width, height) is { } decoder
+            ? new ProcessorView(shownIn.Monitor, decoder, width, height, bgra =>
+            {
+                if (!dead && !mine.Replaced)
+                {
+                    shownIn.Present(bgra, across, down, mine);
+                }
+            })
+            : null;
+    }
+
+    // Every five seconds of pictures: how many were shown and what each stage took.
+    private void Count(IViewPath way)
+    {
+        var now = Environment.TickCount64;
+        if (logged == 0)
+        {
+            logged = now;
+        }
+
+        counted++;
+        decodeMs += way.DecodeMs;
+        convertMs += way.ConvertMs;
+        presentMs += way.OnCard ? way.PresentMs : window!.TakePaintMs();
+        if (now - logged >= LogMs)
+        {
+            Log.Write($"Phone picture {width}x{height} by the {(way.OnCard ? "graphics card" : "processor")}: "
+                + $"{counted * 1000.0 / (now - logged):F1} pictures a second, decode {decodeMs / counted:F1} ms, "
+                + $"convert {convertMs / counted:F1} ms, present {presentMs / counted:F1} ms");
+            (logged, counted, decodeMs, convertMs, presentMs) = (now, 0, 0, 0, 0);
+        }
     }
 
     private void Refuse()

@@ -6,6 +6,7 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ### Added
 
+- **The phone's screen in the Windows window at up to 120 pictures a second**, as far as the monitor it is on goes: the graphics card decodes, scales and shows each picture. A laptop whose card cannot do that draws it with the processor as before.
 - **The laptop's screen on the phone at up to 120 pictures a second** from a Windows laptop: the picture stays on the graphics card, and the rate follows the connection. A laptop whose card cannot do that sends 30.
 - **A Windows installer**, `Edgepad-<version>-setup.exe`, beside the portable `Edgepad-<version>.exe`: it installs for your account without administrator rights, updates itself and uninstalls from Windows Settings.
 - Updates are no longer installed while Edgepad runs as administrator on Windows: start it normally and update again.

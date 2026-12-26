@@ -7,6 +7,11 @@ namespace Edgepad.Streaming;
 /// <summary>What shows the video a sink receives. Called on the sink's reading thread only.</summary>
 internal interface ISinkPicture
 {
+    /// <summary>REQUEST has gone out: the moment for what a sink says next, RATE.</summary>
+    void Requested()
+    {
+    }
+
     /// <summary>The size of the pictures that follow; the next one is a key frame.</summary>
     void Configure(int width, int height);
 
@@ -47,6 +52,7 @@ internal static class MediaSink
         BinaryPrimitives.WriteUInt16LittleEndian(request, (ushort)maxWidth);
         BinaryPrimitives.WriteUInt16LittleEndian(request.AsSpan(2), (ushort)maxHeight);
         frames.SendRaw(MediaWire.Encode(MediaType.Request, request));
+        picture.Requested();
 
         using var silence = new Timer(_ => close(), null, patience, Timeout.InfiniteTimeSpan);
         var configured = false;
