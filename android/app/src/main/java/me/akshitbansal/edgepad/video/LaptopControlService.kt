@@ -5,6 +5,7 @@ import android.accessibilityservice.GestureDescription
 import android.content.Context
 import android.content.Intent
 import android.graphics.Path
+import android.graphics.Point
 import android.hardware.display.DisplayManager
 import android.os.Build
 import android.os.Bundle
@@ -23,6 +24,9 @@ private const val NOTCH_DP = 64f
 private const val EDGE_DP = 48f
 private const val NOTCH = 120f
 
+/** Far past any screen: a touch there reaches no window. */
+private const val AWAY = 100_000f
+
 /**
  * Puts the laptop's input on this phone, the only way Android allows without root. It takes no accessibility events
  * and keeps nothing: it acts when [ShareService] hands it a record that passed [ControlGate]. Android 13 and later
@@ -30,7 +34,9 @@ private const val NOTCH = 120f
  * to be edited, and nothing else.
  */
 class LaptopControlService : AccessibilityService() {
-    private val finger = Finger(::stroke)
+    /** The share's gate, asked again before every piece of a stroke. */
+    private var open: () -> Boolean = { false }
+    private val finger = Finger(::cancelStroke, { open() }, ::stroke)
     private var last: GestureDescription.StrokeDescription? = null
 
     override fun onServiceConnected() {
@@ -65,7 +71,9 @@ class LaptopControlService : AccessibilityService() {
     fun act(
         input: ControlInput,
         captured: Pair<Int, Int>,
+        stillOpen: () -> Boolean,
     ) {
+        open = stillOpen
         when (input) {
             is ControlInput.Pointer -> {
                 val (width, height) = screen(captured) ?: return finger.release()
@@ -105,7 +113,10 @@ class LaptopControlService : AccessibilityService() {
             } else {
                 val display =
                     getSystemService(DisplayManager::class.java).getDisplay(Display.DEFAULT_DISPLAY) ?: return null
-                turned(display.mode.physicalWidth, display.mode.physicalHeight, display.rotation)
+                // The size gestures use, which a lowered resolution makes smaller than the panel's mode.
+                @Suppress("DEPRECATION")
+                val real = Point().also(display::getRealSize)
+                real.x to real.y
             }
         return size.takeIf { samePicture(captured, it) }
     }
@@ -141,6 +152,15 @@ class LaptopControlService : AccessibilityService() {
                 }
             }
         return dispatchGesture(gesture, result, null)
+    }
+
+    // A new gesture that does not continue the old one is how Android cancels it: the app gets ACTION_CANCEL.
+    private fun cancelStroke() {
+        last = null
+        val away = Path()
+        away.moveTo(AWAY, AWAY)
+        val gesture = GestureDescription.Builder().addStroke(GestureDescription.StrokeDescription(away, 0, 1)).build()
+        dispatchGesture(gesture, null, null)
     }
 
     private fun type(text: String) {

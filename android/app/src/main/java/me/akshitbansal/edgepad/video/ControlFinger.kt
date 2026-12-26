@@ -6,8 +6,12 @@ import kotlin.math.sign
 private const val TAP_MS = 10L
 private const val MOVE_MS = 16L
 
-/** How long a scroll holds still before it lifts, so that it does not fling. */
+/** How long a scroll holds still before it lifts, so that it does not fling; in pieces short enough to move on. */
 private const val REST_MS = 120L
+
+/** The most presses that wait for the screen, and how many screens of scrolling. */
+internal const val MAX_WAITING = 32
+private const val MAX_SCROLL_SCREENS = 3f
 
 /** The display a scroll stays on: [margin] keeps it clear of the edge gestures, [slop] is lost to Android's own. */
 data class Area(
@@ -41,8 +45,13 @@ fun interface Hand {
 /**
  * The one finger the laptop moves: its pointer, and scrolling as short drags. Android takes one piece of a stroke at a
  * time, so what arrives meanwhile waits, moves and scrolls joined into the newest. Main thread only.
+ *
+ * [open] is asked right before every piece: closed lifts nothing into a click, and forgets what waits. [cancel] ends
+ * the running stroke without one, as a finger moved or lifted in place would not.
  */
 class Finger(
+    private val cancel: () -> Unit = {},
+    private val open: () -> Boolean = { true },
     private val hand: Hand,
 ) {
     private val waiting = ArrayDeque<Pair<Press, Dot>>()
@@ -51,7 +60,7 @@ class Finger(
     private var flying = false
 
     private var scrolling = false
-    private var rested = false
+    private var restedMs = 0L
     private var leftX = 0f
     private var leftY = 0f
     private var from = Dot(0f, 0f)
@@ -61,8 +70,8 @@ class Finger(
         press: Press,
         dot: Dot,
     ) {
-        // A move or an up with no button held is nothing to the screen, and leaves a scroll alone.
-        val held = waiting.isNotEmpty() || (down && !scrolling)
+        // A move or an up with no press held is nothing to the screen, and leaves a scroll alone.
+        val held = waiting.lastOrNull { it.first != Press.MOVE }?.let { it.first == Press.DOWN } ?: (down && !scrolling)
         if ((press == Press.MOVE || press == Press.UP) && !held) return
         leftX = 0f
         leftY = 0f
@@ -71,6 +80,15 @@ class Finger(
             return
         }
         if (press == Press.MOVE && waiting.lastOrNull()?.first == Press.MOVE) waiting.removeLast()
+        if (waiting.size >= MAX_WAITING) {
+            // Moves go first and a lift never does; a press that does not fit takes its lift with it.
+            val move = waiting.indexOfFirst { it.first == Press.MOVE }
+            if (move >= 0) {
+                waiting.removeAt(move)
+            } else if (press != Press.UP) {
+                return
+            }
+        }
         waiting.addLast(press to dot)
         pump()
     }
@@ -83,20 +101,20 @@ class Finger(
         on: Area,
     ) {
         if (waiting.isNotEmpty() || (down && !scrolling)) return
-        leftX += dx
-        leftY += dy
+        val widest = on.width * MAX_SCROLL_SCREENS
+        val highest = on.height * MAX_SCROLL_SCREENS
+        leftX = (leftX + dx).coerceIn(-widest, widest)
+        leftY = (leftY + dy).coerceIn(-highest, highest)
         from = dot
         area = on
         pump()
     }
 
-    /** Ends what is running and forgets what waits. */
+    /** Ends what is running, without a click, and forgets what waits. */
     fun release() {
-        waiting.clear()
-        leftX = 0f
-        leftY = 0f
-        if (down) waiting.addLast(Press.UP to at)
-        pump()
+        val held = down
+        lost()
+        if (held) cancel()
     }
 
     /** The piece sent is on the screen. */
@@ -117,6 +135,11 @@ class Finger(
 
     private fun pump() {
         while (!flying) {
+            val busy = down || waiting.isNotEmpty() || leftX != 0f || leftY != 0f
+            if (busy && !open()) {
+                release()
+                return
+            }
             if (!step()) return
         }
     }
@@ -172,7 +195,7 @@ class Finger(
         // The first stretch Android takes to tell a drag from a press is added, along the longer way.
         if (abs(leftX) > abs(leftY)) leftX += sign(leftX) * area.slop else leftY += sign(leftY) * area.slop
         scrolling = true
-        rested = false
+        restedMs = 0
         send(at, TAP_MS, first = true)
         return true
     }
@@ -188,13 +211,13 @@ class Finger(
             to != at -> {
                 leftX -= to.x - at.x
                 leftY -= to.y - at.y
-                rested = false
+                restedMs = 0
                 send(to, MOVE_MS)
             }
 
-            !rested -> {
-                rested = true
-                send(at, REST_MS)
+            restedMs < REST_MS -> {
+                restedMs += MOVE_MS
+                send(at, MOVE_MS)
             }
 
             // At rest; travel left over at an edge starts a new drag after this.

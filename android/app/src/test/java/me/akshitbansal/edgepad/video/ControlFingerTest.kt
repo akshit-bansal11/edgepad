@@ -13,8 +13,10 @@ class ControlFingerTest {
     )
 
     private val pieces = mutableListOf<Piece>()
+    private var cancels = 0
+    private var open = true
     private val finger =
-        Finger { from, to, _, first, last ->
+        Finger(cancel = { cancels++ }, open = { open }) { from, to, _, first, last ->
             pieces.add(Piece(from, to, first, last))
             true
         }
@@ -63,12 +65,69 @@ class ControlFingerTest {
         finger.pointer(Press.DOWN, a)
         finger.pointer(Press.MOVE, b)
         finger.pointer(Press.CANCEL, c)
+        // Cancelled at once: no lift is sent, which would click.
         finger.done()
-        assertEquals(Piece(a, a, first = false, last = true), pieces.last())
-        settle()
+        assertEquals(1, cancels)
+        assertEquals(1, pieces.size)
         finger.pointer(Press.DOWN, a)
         finger.release()
+        assertEquals(2, cancels)
+        finger.done()
+        assertTrue(pieces.none { it.last })
+    }
+
+    @Test
+    fun aQuestionOpeningDropsWaitingTapsAndDrags() {
+        finger.pointer(Press.DOWN, a)
+        finger.pointer(Press.MOVE, b)
+        repeat(3) {
+            finger.pointer(Press.UP, b)
+            finger.pointer(Press.DOWN, c)
+        }
+        open = false
+        finger.done()
+        assertEquals(1, pieces.size)
+        assertEquals(1, cancels)
+        // Nothing was kept for when the question has gone.
+        open = true
+        finger.done()
+        assertEquals(1, pieces.size)
+    }
+
+    @Test
+    fun aQuestionOpeningDropsAScrollBacklog() {
+        finger.scroll(a, 0f, 100f, area)
+        finger.scroll(a, 0f, 500f, area)
+        open = false
         settle()
+        assertEquals(1, pieces.size)
+        assertEquals(1, cancels)
+    }
+
+    @Test
+    fun comingBackToAQuestionEmptiesTheQueue() {
+        finger.pointer(Press.DOWN, a)
+        finger.pointer(Press.UP, a)
+        finger.pointer(Press.DOWN, b)
+        // What Consents.returned does.
+        finger.release()
+        settle()
+        assertEquals(1, pieces.size)
+        assertEquals(1, cancels)
+    }
+
+    @Test
+    fun aFullQueueDropsMovesFirstAndNeverALift() {
+        finger.pointer(Press.DOWN, a)
+        finger.pointer(Press.MOVE, b)
+        repeat(100) {
+            finger.pointer(Press.UP, a)
+            finger.pointer(Press.DOWN, a)
+        }
+        finger.pointer(Press.UP, a)
+        settle()
+        assertTrue(pieces.size <= MAX_WAITING + 2)
+        assertEquals(pieces.count { it.first }, pieces.count { it.last })
         assertTrue(pieces.last().last)
     }
 

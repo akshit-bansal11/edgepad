@@ -104,9 +104,14 @@ data class ControlGate(
     val visible: Boolean,
     /** Edgepad shows no consent surface ([Consents]). */
     val noQuestion: Boolean,
+    /** The link the share belongs to still stands. */
+    val alive: Boolean,
+    /** The first CONFIG has been sent: before it the laptop has seen no picture. */
+    val configured: Boolean,
 ) {
     private val open: Boolean
-        get() = switchOn && shareLive && ownSocket && trusted && unlocked && wholeScreen && visible
+        get() =
+            switchOn && shareLive && ownSocket && trusted && unlocked && wholeScreen && visible && alive && configured
 
     fun allows(input: ControlInput): Boolean = open && (noQuestion || leaves(input))
 

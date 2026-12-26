@@ -25,6 +25,8 @@ class ControlRulesTest {
             wholeScreen = true,
             visible = true,
             noQuestion = true,
+            alive = true,
+            configured = true,
         )
 
     private val inputs =
@@ -46,6 +48,8 @@ class ControlRulesTest {
                 gate.copy(unlocked = false),
                 gate.copy(wholeScreen = false),
                 gate.copy(visible = false),
+                gate.copy(alive = false),
+                gate.copy(configured = false),
             )
         for (input in inputs) {
             assertTrue(gate.allows(input))
@@ -74,8 +78,9 @@ class ControlRulesTest {
     @Test
     fun losingThePictureInTheMiddleOfADragLiftsTheFinger() {
         val lifts = mutableListOf<Boolean>()
+        var cancelled = 0
         val finger =
-            Finger { _, _, _, _, last ->
+            Finger(cancel = { cancelled++ }) { _, _, _, _, last ->
                 lifts.add(last)
                 true
             }
@@ -86,7 +91,9 @@ class ControlRulesTest {
         gate.pass(ControlInput.Pointer(Press.DOWN, 1, 1), act, finger::release)
         finger.done()
         gate.copy(visible = false).pass(ControlInput.Pointer(Press.MOVE, 9, 9), act, finger::release)
-        assertEquals(listOf(false, true), lifts)
+        // Cancelled, never lifted: a lift in place would click.
+        assertEquals(listOf(false), lifts)
+        assertEquals(1, cancelled)
     }
 
     @Test

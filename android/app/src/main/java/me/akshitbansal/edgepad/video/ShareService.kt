@@ -300,19 +300,26 @@ class ShareService : Service() {
 
         override fun input(record: MediaWire.Record) {
             val service = LaptopControlService.live ?: return
-            val gate =
-                ControlGate(
-                    switchOn = LaptopControlService.allowed(this@ShareService),
-                    shareLive = !ended && !dark,
-                    ownSocket = share === this,
-                    trusted = offer.trusted(),
-                    unlocked = !locked(),
-                    wholeScreen = offer.wholeScreen,
-                    visible = visible,
-                    noQuestion = !Consents.showing(),
-                )
-            gate.pass(ControlInput.of(record), { service.act(it, sourceWidth to sourceHeight) }, service::release)
+            // A stroke goes on piece by piece after its record, so each piece asks again, as a press would.
+            val piece = ControlInput.Pointer(Press.DOWN, 0, 0)
+            val stillOpen = { gate().allows(piece) }
+            val act = { input: ControlInput -> service.act(input, sourceWidth to sourceHeight, stillOpen) }
+            gate().pass(ControlInput.of(record), act, service::release)
         }
+
+        private fun gate(): ControlGate =
+            ControlGate(
+                switchOn = LaptopControlService.allowed(this@ShareService),
+                shareLive = !ended && !dark,
+                ownSocket = share === this,
+                trusted = offer.trusted(),
+                unlocked = !locked(),
+                wholeScreen = offer.wholeScreen,
+                visible = visible,
+                noQuestion = !Consents.showing(),
+                alive = offer.alive(),
+                configured = configured,
+            )
 
         fun begin() {
             LinkHooks.sharing.incrementAndGet()

@@ -49,6 +49,12 @@ object Consents {
         dialog.window?.let { guard(it.decorView, consent) }
     }
 
+    /** Edgepad is back in front: what waited behind a question that is still up is dropped. */
+    fun returned() {
+        // Not the window's visibility, which may not be back yet.
+        if (views.keys.any { it.isAttachedToWindow && it.isShown }) LaptopControlService.live?.release()
+    }
+
     fun showing(): Boolean =
         views.keys.any { it.isAttachedToWindow && it.windowVisibility == View.VISIBLE && it.isShown }
 }

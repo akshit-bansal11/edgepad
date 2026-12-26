@@ -61,6 +61,10 @@ abstract class MediaSender(
     @Volatile protected var ended = false
         private set
 
+    /** Whether a CONFIG has left. */
+    @Volatile protected var configured = false
+        private set
+
     @Volatile private var opened = false
 
     /** Set as soon as the screen goes off or the lock shows: nothing still queued is written after it. */
@@ -339,6 +343,7 @@ abstract class MediaSender(
         payload.putShort(of.height.toShort())
         payload.put(of.fps.toByte())
         send(MediaWire.CONFIG, payload.array())
+        configured = true
     }
 
     private fun keyframe() {
