@@ -98,6 +98,7 @@ internal sealed partial class TrayContext
     /// <summary>A row shown or hidden while the menu is open changes its height, so it is measured again.</summary>
     private void RestyleIfOpen()
     {
+        TrayRows.Trim(menu.Items);
         if (menu.Visible)
         {
             menu.Restyle();
@@ -129,6 +130,8 @@ internal sealed partial class TrayContext
             }
 
             announcedDriver = true;
+            driverRow.Available = true;
+            RestyleIfOpen();
             Balloon(Strings.Balloon_DriverMissing, ToolTipIcon.Info, () => Open(DriverUrl, Strings.What_DriverPage));
         },
         null);
@@ -138,9 +141,6 @@ internal sealed partial class TrayContext
     /// <summary>The header, the tooltip, the icon's dot and the connect/drop notice, for one status. On the UI thread only.</summary>
     private void ApplyStatus(LaptopStatus status)
     {
-        // A phone's name may have changed with it.
-        stored.Invalidate();
-
         var now = Environment.TickCount64;
         if (statusMemory.ShouldAnnounce(status, now))
         {
@@ -150,7 +150,6 @@ internal sealed partial class TrayContext
         var shown = statusMemory.Resolve(status, now);
         shownNow = shown;
         menu.Header.SetStatus(shown);
-        Publish();
         icon.Text = TooltipFor(shown.Text);
 
         var connected = shown.IsConnected;
@@ -179,7 +178,7 @@ internal sealed partial class TrayContext
         {
             overlay.ShowNotice(Strings.Phone_Connected);
         }
-        else if (!safety.Held && now >= ownHangUpUntil)
+        else if (!securing && now >= ownHangUpUntil)
         {
             overlay.ShowNotice(Strings.Phone_Disconnected, dropped: true);
         }

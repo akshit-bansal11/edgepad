@@ -1,4 +1,3 @@
-using Edgepad.DesktopApp;
 using Edgepad.Dispatch;
 using Edgepad.Protocol;
 using Edgepad.Streaming;
@@ -99,7 +98,7 @@ internal sealed partial class Session
         // Their own threads no longer hold them, so it is said here: off at once when hung up on purpose.
         foreach (var stream in new[] { PhoneStream, CameraStream })
         {
-            if (held[stream] is not null && PhoneVideo.Out is { } output)
+            if (held[stream] is not null && PhoneVideo.For(stream) is { } output)
             {
                 Ends.Gone(stream, hungUp, output);
             }
@@ -134,10 +133,13 @@ internal sealed partial class Session
     private static readonly ShareCooldown Stopped = new();
     private static readonly PhoneAsks Asked = new();
 
-    /// <summary>Why the phone cannot be asked for its picture, or null once it was.</summary>
-    internal string? AskStream(int stream, bool front)
+    /// <summary>Why the phone cannot be asked for its picture, or null.</summary>
+    internal StreamRefusal? StreamRefusal => PhoneStreams.Refusal(linked: true, OnNetwork, dispatcher.PhoneFeatures.Count > 0);
+
+    /// <summary>Asks, and says null; or says why it cannot.</summary>
+    internal StreamRefusal? AskStream(int stream, bool front)
     {
-        var refusal = PhoneStreams.Refusal(linked: true, OnNetwork, dispatcher.PhoneFeatures.Count > 0);
+        var refusal = StreamRefusal;
         if (refusal is null)
         {
             Streams.Ask(stream, front);
@@ -146,15 +148,18 @@ internal sealed partial class Session
         return refusal;
     }
 
+    /// <summary>A stop with no session to tell: the ask is closed and the phone's picture refused for a while.</summary>
+    internal static void BarStream(string phone, int stream) => PhoneStreams.Bar(Asked, Stopped, phone, stream, Environment.TickCount64);
+
     /// <summary>Tells the phone to stop, then closes the stream's socket, so that no video follows.</summary>
-    internal void StopStream(int stream)
+    internal void StopStream(int stream, bool always = false)
     {
         Streams.Block(stream);
-        Streams.Stop(stream);
+        Streams.Stop(stream, always);
 
         // The socket goes whatever the phone last said: this end never takes its word for it.
         DropStream(stream);
-        if (PhoneVideo.Out is { } output)
+        if (PhoneVideo.For(stream) is { } output)
         {
             Ends.Gone(stream, onPurpose: true, output);
         }
@@ -176,16 +181,16 @@ internal sealed partial class Session
     /// <summary>TEXT 66: a stream the phone says is over loses its socket too.</summary>
     internal void HeardStream(string text)
     {
-        if (Streams.Heard(text) is { } over && DropStream(over) && PhoneVideo.Out is { } output)
+        if (Streams.Heard(text) is { } over && DropStream(over) && PhoneVideo.For(over) is { } output)
         {
             Ends.Gone(over, onPurpose: true, output);
         }
     }
 
-    // The phone's picture, read on the media socket's thread and passed to the app.
+    // The phone's picture, read on the media socket's thread and passed on.
     private void ShowPhone(Session socket, byte kind)
     {
-        if (PhoneVideo.Out is not { } output)
+        if (PhoneVideo.For(kind) is not { } output)
         {
             return;
         }
@@ -218,10 +223,45 @@ internal sealed partial class Session
         }
     }
 
+    // The phone's screen, shown in a window of its own.
+    private void ShowScreen(Session socket)
+    {
+        if (Ui is not { } ui)
+        {
+            return;
+        }
+
+        if (!Streams.Accepts(PhoneStream, dispatcher.PhoneFeatures.Count > 0))
+        {
+            MediaRefusal.Tell(socket.frames, MediaCode.Stopped, RefusalPatience, socket.Dispose);
+            return;
+        }
+
+        Streams.Showing(PhoneStream, true);
+        try
+        {
+            PhoneViewer.Run(socket.frames, ui, address, PhoneStream, socket.Dispose, socket.ended.Token);
+        }
+        finally
+        {
+            // A socket another has replaced says nothing about the stream any more.
+            if (Holds(socket, PhoneStream))
+            {
+                Streams.Showing(PhoneStream, false);
+            }
+        }
+    }
+
     // On the live session, run on the media socket's thread until either ends.
     private void ServeMedia(Session socket, byte kind)
     {
-        if (kind is PhoneStream or CameraStream)
+        if (kind == PhoneStream)
+        {
+            ShowScreen(socket);
+            return;
+        }
+
+        if (kind == CameraStream)
         {
             ShowPhone(socket, kind);
             return;

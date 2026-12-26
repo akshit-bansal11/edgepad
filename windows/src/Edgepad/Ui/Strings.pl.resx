@@ -96,9 +96,6 @@
   <data name="Menu_Support" xml:space="preserve">
     <value>&amp;Napisz do pomocy</value>
   </data>
-  <data name="Menu_Window" xml:space="preserve">
-    <value>Otwórz o&amp;kno</value>
-  </data>
   <data name="Window_NoPhone" xml:space="preserve">
     <value>Brak połączonego telefonu</value>
   </data>
@@ -1077,40 +1074,40 @@ Zaufane telefony zapomniano, ale nie udało się zresetować PIN: nie można by�
   <data name="Xfer_ReadSending" xml:space="preserve">
     <value>Wysyłanie {0} do {1}</value>
   </data>
-  <data name="Tray_Open" xml:space="preserve">
-    <value>Otwórz Edgepad</value>
-  </data>
-  <data name="Tray_ShowScreen" xml:space="preserve">
-    <value>Pokaż ekran telefonu</value>
-  </data>
-  <data name="Tray_UseCamera" xml:space="preserve">
-    <value>Użyj aparatu telefonu</value>
-  </data>
   <data name="Tray_StopCamera" xml:space="preserve">
     <value>Zatrzymaj aparat telefonu</value>
-  </data>
-  <data name="App_GaveUp" xml:space="preserve">
-    <value>Nie udało się uruchomić okna Edgepad. Telefony nadal działają. Zamknąć Edgepad?</value>
-  </data>
-  <data name="App_KeepRunning" xml:space="preserve">
-    <value>Pozostaw włączony</value>
-  </data>
-  <data name="App_Quit" xml:space="preserve">
-    <value>Zamknij Edgepad</value>
-  </data>
-  <data name="App_WebViewMissing" xml:space="preserve">
-    <value>Okno Edgepad wymaga Microsoft Edge WebView2, którego nie ma na tym laptopie. Pobrać?</value>
-  </data>
-  <data name="App_Download" xml:space="preserve">
-    <value>Pobierz</value>
   </data>
   <data name="Viewing_Camera" xml:space="preserve">
     <value>{0} korzysta z kamery tego laptopa</value>
   </data>
-  <data name="Camera_Allow" xml:space="preserve">
-    <value>Zezwalaj telefonom na korzystanie z kamery tego laptopa</value>
-  </data>
   <data name="Viewing_StopName" xml:space="preserve">
     <value>Zatrzymaj {0}</value>
+  </data>
+  <data name="Tray_ShowScreen" xml:space="preserve">
+    <value>Pokaż &amp;ekran telefonu</value>
+  </data>
+  <data name="Menu_StopScreen" xml:space="preserve">
+    <value>Przestań pokazywać &amp;ekran telefonu</value>
+  </data>
+  <data name="Menu_Group_Cameras" xml:space="preserve">
+    <value>&amp;Kamery</value>
+  </data>
+  <data name="Menu_PhoneCamera" xml:space="preserve">
+    <value>&amp;Używaj aparatu telefonu na tym laptopie</value>
+  </data>
+  <data name="Camera_Allow" xml:space="preserve">
+    <value>&amp;Zezwalaj telefonom na korzystanie z kamery tego laptopa</value>
+  </data>
+  <data name="Menu_CameraSetup" xml:space="preserve">
+    <value>Skonfiguruj kamerę &amp;internetową</value>
+  </data>
+  <data name="Menu_CameraUnsupported" xml:space="preserve">
+    <value>Kamera wymaga Windows 11</value>
+  </data>
+  <data name="Menu_OldPhone" xml:space="preserve">
+    <value>Zaktualizuj Edgepad na telefonie</value>
+  </data>
+  <data name="Menu_Driver" xml:space="preserve">
+    <value>Pobierz sterownik kontro&amp;lera</value>
   </data>
 </root>

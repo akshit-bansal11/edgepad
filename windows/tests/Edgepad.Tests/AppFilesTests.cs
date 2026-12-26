@@ -8,7 +8,7 @@ namespace Edgepad.Tests;
 
 public sealed class AppFilesTests : IDisposable
 {
-    private static readonly string[] Names = ["EdgepadApp.exe"];
+    private static readonly string[] Names = ["edgepad-camera-host.exe", "edgepad-camera-setup.exe", "edgepad_camera.dll"];
 
     private static readonly SecurityIdentifier Administrators = new(WellKnownSidType.BuiltinAdministratorsSid, null);
     private static readonly SecurityIdentifier Users = new(WellKnownSidType.BuiltinUsersSid, null);
@@ -27,6 +27,27 @@ public sealed class AppFilesTests : IDisposable
         {
             Directory.Delete(programFiles, recursive: true);
         }
+    }
+
+    [Theory]
+    [InlineData(@"C:\other\setup.exe")]
+    // Where a link on the way would really lead.
+    [InlineData(@"\\?\D:\real\app\setup.exe")]
+    public void AFileThatIsNotWhereItWasPutIsRefused(string final) =>
+        Assert.Throws<InvalidDataException>(() => AppFiles.Same(final, @"C:\app\setup.exe"));
+
+    [Fact]
+    public void TheSamePathPassesInAnyCaseWithoutItsPrefix() =>
+        Assert.Equal(@"C:\APP\Setup.exe", AppFiles.Same(@"\\?\C:\APP\Setup.exe", @"C:\app\setup.exe"));
+
+    [Fact]
+    public void WindowsNamesAHeldFileByItsRealPath()
+    {
+        var path = Path.Combine(root, "held.bin");
+        File.WriteAllText(path, "x");
+        using var held = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+
+        Assert.EndsWith("held.bin", AppFiles.RealPath(held, path), StringComparison.OrdinalIgnoreCase);
     }
 
     private static MemoryStream Resource(string name) => new("the app"u8.ToArray());
@@ -57,14 +78,14 @@ public sealed class AppFilesTests : IDisposable
 
         Assert.Equal("the app", File.ReadAllText(File1));
         var written = Directory.GetFiles(Path.GetDirectoryName(File1)!).Select(Path.GetFileName).Order(StringComparer.Ordinal);
-        Assert.Equal(["EdgepadApp.exe", "edgepad-camera-setup.exe", "edgepad_camera.dll"], written);
+        Assert.Equal(Names, written);
     }
 
     [Fact]
     public void AChangedSetupFileIsReplacedAndThenHeld()
     {
         Close(Prepare());
-        var setup = Path.Combine(root, "app", "1", AppFiles.WithApp[0]);
+        var setup = Path.Combine(root, "app", "1", Names[1]);
         File.WriteAllText(setup, "something else");
 
         var held = Prepare();

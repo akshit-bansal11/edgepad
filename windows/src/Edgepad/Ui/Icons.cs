@@ -31,6 +31,8 @@ internal static class Icons
     public const string Terminal = "M4 17l6 -6 -6 -6M12 19h8";
     public const string Code = "M16 18l6 -6 -6 -6M8 6l-6 6 6 6";
     public const string Close = "M18 6L6 18M6 6l12 12";
+    public const string Camera = "M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z M15 13a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z";
+
     public const string Eye = "M2.062 12.348a1 1 0 0 1 0 -.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1 -19.876 0"
         + "M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0";
     public const string Wifi = "M12 20h.01M2 8.82a15 15 0 0 1 20 0M5 12.859a10 10 0 0 1 14 0M8.5 16.429a5 5 0 0 1 7 0";

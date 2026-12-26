@@ -12,7 +12,7 @@ use windows::Win32::System::Com::{COINIT_MULTITHREADED, CoInitializeEx};
 use windows::core::{Error, Result};
 
 use crate::decode::{Decoder, looks_whole, parameters};
-use crate::fit::{Turn, fit};
+use crate::fit::{Picture, Turn, fit};
 
 const WAITING: usize = 2;
 
@@ -101,7 +101,16 @@ pub struct Figures {
     pub hardware: bool,
 }
 
-/// Decodes what is pushed and hands each fitted `width` by `height` NV12 frame to `show`.
+/// Full HD for a picture with a side that long, HD otherwise.
+fn size_for(picture: &Picture) -> (u32, u32) {
+    if picture.width.max(picture.height) >= 1920 {
+        (1920, 1080)
+    } else {
+        (1280, 720)
+    }
+}
+
+/// Decodes what is pushed and hands each fitted NV12 frame to `show`.
 pub struct Player {
     shared: Arc<Shared>,
     #[cfg_attr(not(test), allow(dead_code, reason = "read by the tests"))]
@@ -110,16 +119,29 @@ pub struct Player {
 }
 
 impl Player {
+    /// Frames of `width` by `height`.
     pub fn new(
         width: u32,
         height: u32,
-        show: impl Fn(&[u8], u32, u32) + Send + 'static,
+        show: impl Fn(Vec<u8>, u32, u32) + Send + 'static,
+    ) -> Result<Self> {
+        Self::open(Some((width, height)), show)
+    }
+
+    /// Frames of the size that suits each picture.
+    pub fn by_picture(show: impl Fn(Vec<u8>, u32, u32) + Send + 'static) -> Result<Self> {
+        Self::open(None, show)
+    }
+
+    fn open(
+        size: Option<(u32, u32)>,
+        show: impl Fn(Vec<u8>, u32, u32) + Send + 'static,
     ) -> Result<Self> {
         let shared = Arc::new(Shared::default());
         let figures = Arc::new(Mutex::new(Figures::default()));
         let (queue, counted) = (shared.clone(), figures.clone());
         let thread = thread::Builder::new()
-            .spawn(move || run(&queue, &counted, width, height, &show))
+            .spawn(move || run(&queue, &counted, size, &show))
             .map_err(|_| Error::from_hresult(E_OUTOFMEMORY))?;
         Ok(Self {
             shared,
@@ -165,9 +187,8 @@ impl Drop for Player {
 fn run(
     shared: &Shared,
     figures: &Mutex<Figures>,
-    width: u32,
-    height: u32,
-    show: &dyn Fn(&[u8], u32, u32),
+    size: Option<(u32, u32)>,
+    show: &dyn Fn(Vec<u8>, u32, u32),
 ) {
     // SAFETY: plain initialisation of this thread; repeats are counted.
     unsafe {
@@ -227,7 +248,8 @@ fn run(
                     figures.decode_time += started.elapsed();
                     figures.hardware = decoder.as_ref().is_some_and(Decoder::hardware);
                 }
-                show(&fit(&picture, unit.turn, width, height), width, height);
+                let (width, height) = size.unwrap_or_else(|| size_for(&picture));
+                show(fit(&picture, unit.turn, width, height), width, height);
             }
             Ok(None) => {}
             Err(_) => {

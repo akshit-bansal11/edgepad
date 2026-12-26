@@ -58,8 +58,8 @@ macos/Sources/*/Resources/*.lproj/
 # Local instructions for coding agents. They name private places, so they stay on the machine.
 /.claude/
 
-# The desktop app, copied here by CI to be embedded in the exe. The file, not the folder: the C# sources in Desktop/ sit
-# beside it, and Windows does not tell the two names apart.
-windows/src/Edgepad/desktop/EdgepadApp.exe
+# The camera's files, copied here by CI to be embedded in the exe. The files, not the folder: the C# sources in Desktop/
+# sit beside them, and Windows does not tell the two names apart.
+windows/src/Edgepad/desktop/edgepad-camera-host.exe
 windows/src/Edgepad/desktop/edgepad-camera-setup.exe
 windows/src/Edgepad/desktop/edgepad_camera.dll

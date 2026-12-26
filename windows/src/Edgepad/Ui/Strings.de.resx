@@ -96,9 +96,6 @@
   <data name="Menu_Support" xml:space="preserve">
     <value>Support per &amp;E-Mail</value>
   </data>
-  <data name="Menu_Window" xml:space="preserve">
-    <value>Fenster &amp;öffnen</value>
-  </data>
   <data name="Window_NoPhone" xml:space="preserve">
     <value>Kein Telefon verbunden</value>
   </data>
@@ -1077,40 +1074,40 @@ Die vertrauten Handys wurden vergessen, aber die PIN konnte nicht zurückgesetzt
   <data name="Xfer_ReadSending" xml:space="preserve">
     <value>{0} wird an {1} gesendet</value>
   </data>
-  <data name="Tray_Open" xml:space="preserve">
-    <value>Edgepad öffnen</value>
-  </data>
-  <data name="Tray_ShowScreen" xml:space="preserve">
-    <value>Handy-Bildschirm anzeigen</value>
-  </data>
-  <data name="Tray_UseCamera" xml:space="preserve">
-    <value>Handykamera verwenden</value>
-  </data>
   <data name="Tray_StopCamera" xml:space="preserve">
     <value>Handykamera beenden</value>
-  </data>
-  <data name="App_GaveUp" xml:space="preserve">
-    <value>Das Fenster von Edgepad konnte nicht gestartet werden. Deine Handys funktionieren weiterhin. Edgepad beenden?</value>
-  </data>
-  <data name="App_KeepRunning" xml:space="preserve">
-    <value>Weiter ausführen</value>
-  </data>
-  <data name="App_Quit" xml:space="preserve">
-    <value>Edgepad beenden</value>
-  </data>
-  <data name="App_WebViewMissing" xml:space="preserve">
-    <value>Das Fenster von Edgepad benötigt Microsoft Edge WebView2, das auf diesem Laptop fehlt. Herunterladen?</value>
-  </data>
-  <data name="App_Download" xml:space="preserve">
-    <value>Herunterladen</value>
   </data>
   <data name="Viewing_Camera" xml:space="preserve">
     <value>{0} verwendet die Kamera dieses Laptops</value>
   </data>
-  <data name="Camera_Allow" xml:space="preserve">
-    <value>Telefonen die Kamera dieses Laptops erlauben</value>
-  </data>
   <data name="Viewing_StopName" xml:space="preserve">
     <value>{0} stoppen</value>
+  </data>
+  <data name="Tray_ShowScreen" xml:space="preserve">
+    <value>Handy-Bild&amp;schirm anzeigen</value>
+  </data>
+  <data name="Menu_StopScreen" xml:space="preserve">
+    <value>Anzeige des Handy-Bild&amp;schirms beenden</value>
+  </data>
+  <data name="Menu_Group_Cameras" xml:space="preserve">
+    <value>&amp;Kameras</value>
+  </data>
+  <data name="Menu_PhoneCamera" xml:space="preserve">
+    <value>Handykamera an diesem Laptop &amp;verwenden</value>
+  </data>
+  <data name="Camera_Allow" xml:space="preserve">
+    <value>&amp;Telefonen die Kamera dieses Laptops erlauben</value>
+  </data>
+  <data name="Menu_CameraSetup" xml:space="preserve">
+    <value>&amp;Webcam einrichten</value>
+  </data>
+  <data name="Menu_CameraUnsupported" xml:space="preserve">
+    <value>Die Webcam benötigt Windows 11</value>
+  </data>
+  <data name="Menu_OldPhone" xml:space="preserve">
+    <value>Aktualisiere Edgepad auf deinem Handy</value>
+  </data>
+  <data name="Menu_Driver" xml:space="preserve">
+    <value>Controller-Treiber &amp;laden</value>
   </data>
 </root>

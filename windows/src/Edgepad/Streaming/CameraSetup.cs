@@ -1,0 +1,132 @@
+using System.ComponentModel;
+using System.Diagnostics;
+using System.Security.Cryptography;
+using Edgepad.DesktopApp;
+using Edgepad.Trust;
+using Microsoft.Win32;
+
+namespace Edgepad.Streaming;
+
+/// <summary>How asking to install the camera ended.</summary>
+internal enum CameraSetupResult
+{
+    Done,
+    Refused,
+    Failed,
+}
+
+/// <summary>
+/// The camera's files as the exe carries them, and the one step that needs an administrator: putting "Edgepad Camera" into
+/// Windows, for every user. The installer does it for installed copies; a portable one asks here.
+/// </summary>
+internal static class CameraSetup
+{
+    public const string Host = "edgepad-camera-host.exe";
+    private const string Setup = "edgepad-camera-setup.exe";
+    private const string Dll = "edgepad_camera.dll";
+
+    // camera/common/src/lib.rs CLSID_TEXT.
+    private const string Class = @"SOFTWARE\Classes\CLSID\{7A1F3C52-9D0E-4B8A-A6C4-2F5B8E91D7C3}\InprocServer32";
+    private const int Cancelled = 1223; // ERROR_CANCELLED
+    private const int Restart = 3; // setup's "done, restart Windows"
+
+    private static readonly Lock Gate = new();
+
+    /// <summary>
+    /// Puts the camera's files on disk, checked, and returns where, with each held so that nothing can change it until the
+    /// caller disposes of it.
+    /// </summary>
+    public static (string Folder, IReadOnlyList<FileStream> Files) Unpack()
+    {
+        lock (Gate)
+        {
+            var elevated = Environment.IsPrivilegedProcess;
+            var anchor = AppFiles.Anchor(elevated);
+            var relative = Path.Combine("Edgepad", "app", Program.Version);
+            var files = AppFiles.Prepare(Resource, [Host, Setup, Dll], anchor, relative, elevated);
+            AppFiles.Prune(Path.Combine(AppFiles.Root(elevated), "app"), Program.Version);
+            return (Path.Combine(anchor, relative), files);
+        }
+    }
+
+    /// <summary>Whether Windows has the camera of this build. False for none, or another build's.</summary>
+    public static bool IsCurrent()
+    {
+        try
+        {
+            using var dll = Resource(Dll);
+            // The name camera/setup gives the DLL: its content's hash.
+            var wanted = $"edgepad_camera-{Convert.ToHexStringLower(SHA256.HashData(dll).AsSpan(0, 8))}.dll";
+            using var machine = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry64);
+            using var key = machine.OpenSubKey(Class);
+            return key?.GetValue(null) is string path
+                && string.Equals(Path.GetFileName(path), wanted, StringComparison.OrdinalIgnoreCase)
+                && File.Exists(path);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Security.SecurityException)
+        {
+            Log.Write($"The camera's installation could not be read: {e.GetType().Name}");
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// Asks Windows once for administrator rights and installs. A no is remembered in <paramref name="settings"/>: after it
+    /// only <paramref name="byOwner"/>, a click of the owner's, asks again.
+    /// </summary>
+    public static Task<CameraSetupResult> InstallAsync(string settings, bool byOwner) => Task.Run(async () =>
+    {
+        var refused = new RefusedSetting(Path.Combine(settings, "camera-setup-refused.txt"));
+        if (!byOwner && refused.Enabled)
+        {
+            return CameraSetupResult.Refused;
+        }
+
+        try
+        {
+            var (folder, files) = Unpack();
+            try
+            {
+                var path = AppFiles.RealPath(files[1], Path.Combine(folder, Setup));
+                using var setup = Process.Start(new ProcessStartInfo(path, "install")
+                {
+                    UseShellExecute = true,
+                    Verb = "runas",
+                    WindowStyle = ProcessWindowStyle.Hidden,
+                }) ?? throw new InvalidOperationException("Setup did not start");
+                await setup.WaitForExitAsync().ConfigureAwait(false);
+                refused.Set(false);
+                if (setup.ExitCode is 0 or Restart)
+                {
+                    return CameraSetupResult.Done;
+                }
+
+                Log.Write($"The camera's setup ended with {setup.ExitCode}");
+                return CameraSetupResult.Failed;
+            }
+            finally
+            {
+                foreach (var file in files)
+                {
+                    file.Dispose();
+                }
+            }
+        }
+        catch (Win32Exception e) when (e.NativeErrorCode == Cancelled)
+        {
+            refused.Set(true);
+            return CameraSetupResult.Refused;
+        }
+        catch (Exception e) when (e is Win32Exception or IOException or InvalidDataException or InvalidOperationException
+            or UnauthorizedAccessException)
+        {
+            Log.Write($"The camera could not be installed: {e.GetType().Name}");
+            return CameraSetupResult.Failed;
+        }
+    });
+
+    private static Stream Resource(string name) => typeof(CameraSetup).Assembly.GetManifestResourceStream("app/" + name)
+        ?? throw new IOException("This build carries no camera");
+
+    private sealed class RefusedSetting(string path) : SwitchFile(path, "camera setup refusal", whenUnset: false);
+}

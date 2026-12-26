@@ -156,14 +156,6 @@ internal sealed partial class TrayContext
         }
 
         var code = await host.SendFile(item.Path, sent => feed.Bytes(sent), item.WireName, cancel);
-        var file = new FileInfo(item.Path);
-        _ = recent.Add(
-            file.Name,
-            file.Exists ? (ulong)file.Length : 0,
-            sending: true,
-            failed: code != XferCode.Saved,
-            new OpenTarget(item.Path, Select: true),
-            DateTimeOffset.UtcNow);
         return code;
     }
 
@@ -344,7 +336,6 @@ internal sealed partial class TrayContext
     {
         var name = Path.GetFileName(path);
         var size = new FileInfo(path) is { Exists: true } saved ? (ulong)saved.Length : 0;
-        _ = recent.Add(name, size, sending: false, failed: false, OpenTarget.Received(WindowsTransfers.Destination(), path), DateTimeOffset.UtcNow);
         if (ReceiveHidden() || toast.Stopped)
         {
             hiddenReceived++;
@@ -367,7 +358,6 @@ internal sealed partial class TrayContext
     private void OnReceiveFailed(string name, XferCode code)
     {
         Log.Write($"Receive from phone: {code}");
-        _ = recent.Add(name, 0, sending: false, failed: true, null, DateTimeOffset.UtcNow);
         if (ReceiveHidden())
         {
             // A file the phone's user stopped is not one to report.

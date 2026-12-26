@@ -96,9 +96,6 @@
   <data name="Menu_Support" xml:space="preserve">
     <value>&amp;Scrivi all’assistenza</value>
   </data>
-  <data name="Menu_Window" xml:space="preserve">
-    <value>Apri fine&amp;stra</value>
-  </data>
   <data name="Window_NoPhone" xml:space="preserve">
     <value>Nessun telefono connesso</value>
   </data>
@@ -1077,40 +1074,40 @@ I telefoni autorizzati sono stati dimenticati, ma non è stato possibile reimpos
   <data name="Xfer_ReadSending" xml:space="preserve">
     <value>Invio di {0} a {1}</value>
   </data>
-  <data name="Tray_Open" xml:space="preserve">
-    <value>Apri Edgepad</value>
-  </data>
-  <data name="Tray_ShowScreen" xml:space="preserve">
-    <value>Mostra lo schermo del telefono</value>
-  </data>
-  <data name="Tray_UseCamera" xml:space="preserve">
-    <value>Usa la fotocamera del telefono</value>
-  </data>
   <data name="Tray_StopCamera" xml:space="preserve">
     <value>Ferma la fotocamera del telefono</value>
-  </data>
-  <data name="App_GaveUp" xml:space="preserve">
-    <value>Impossibile avviare la finestra di Edgepad. I tuoi telefoni funzionano ancora. Uscire da Edgepad?</value>
-  </data>
-  <data name="App_KeepRunning" xml:space="preserve">
-    <value>Continua a eseguire</value>
-  </data>
-  <data name="App_Quit" xml:space="preserve">
-    <value>Esci da Edgepad</value>
-  </data>
-  <data name="App_WebViewMissing" xml:space="preserve">
-    <value>La finestra di Edgepad richiede Microsoft Edge WebView2, che questo portatile non ha. Scaricarlo?</value>
-  </data>
-  <data name="App_Download" xml:space="preserve">
-    <value>Scarica</value>
   </data>
   <data name="Viewing_Camera" xml:space="preserve">
     <value>{0} sta usando la fotocamera di questo portatile</value>
   </data>
-  <data name="Camera_Allow" xml:space="preserve">
-    <value>Consenti ai telefoni di usare la fotocamera di questo portatile</value>
-  </data>
   <data name="Viewing_StopName" xml:space="preserve">
     <value>Interrompi {0}</value>
+  </data>
+  <data name="Tray_ShowScreen" xml:space="preserve">
+    <value>Mo&amp;stra lo schermo del telefono</value>
+  </data>
+  <data name="Menu_StopScreen" xml:space="preserve">
+    <value>Non mo&amp;strare più lo schermo del telefono</value>
+  </data>
+  <data name="Menu_Group_Cameras" xml:space="preserve">
+    <value>F&amp;otocamere</value>
+  </data>
+  <data name="Menu_PhoneCamera" xml:space="preserve">
+    <value>&amp;Usa la fotocamera del telefono su questo portatile</value>
+  </data>
+  <data name="Camera_Allow" xml:space="preserve">
+    <value>&amp;Consenti ai telefoni di usare la fotocamera di questo portatile</value>
+  </data>
+  <data name="Menu_CameraSetup" xml:space="preserve">
+    <value>Configura &amp;webcam</value>
+  </data>
+  <data name="Menu_CameraUnsupported" xml:space="preserve">
+    <value>La webcam richiede Windows 11</value>
+  </data>
+  <data name="Menu_OldPhone" xml:space="preserve">
+    <value>Aggiorna Edgepad sul telefono</value>
+  </data>
+  <data name="Menu_Driver" xml:space="preserve">
+    <value>Scarica il &amp;driver del controller</value>
   </data>
 </root>

@@ -96,9 +96,6 @@
   <data name="Menu_Support" xml:space="preserve">
     <value>지원팀에 이메일(&amp;E)</value>
   </data>
-  <data name="Menu_Window" xml:space="preserve">
-    <value>창 열기(&amp;W)</value>
-  </data>
   <data name="Window_NoPhone" xml:space="preserve">
     <value>연결된 휴대전화가 없습니다</value>
   </data>
@@ -1077,40 +1074,40 @@ Wi-Fi 및 USB 페어링을 등록 해제하지 못했어요. 파일을 삭제하
   <data name="Xfer_ReadSending" xml:space="preserve">
     <value>{1}(으)로 {0} 보내는 중</value>
   </data>
-  <data name="Tray_Open" xml:space="preserve">
-    <value>Edgepad 열기</value>
-  </data>
-  <data name="Tray_ShowScreen" xml:space="preserve">
-    <value>휴대폰 화면 보기</value>
-  </data>
-  <data name="Tray_UseCamera" xml:space="preserve">
-    <value>휴대폰 카메라 사용</value>
-  </data>
   <data name="Tray_StopCamera" xml:space="preserve">
     <value>휴대폰 카메라 중지</value>
-  </data>
-  <data name="App_GaveUp" xml:space="preserve">
-    <value>Edgepad 창을 시작할 수 없습니다. 휴대폰은 계속 작동합니다. Edgepad를 종료할까요?</value>
-  </data>
-  <data name="App_KeepRunning" xml:space="preserve">
-    <value>계속 실행</value>
-  </data>
-  <data name="App_Quit" xml:space="preserve">
-    <value>Edgepad 종료</value>
-  </data>
-  <data name="App_WebViewMissing" xml:space="preserve">
-    <value>Edgepad 창에는 Microsoft Edge WebView2가 필요하지만 이 노트북에는 없습니다. 다운로드할까요?</value>
-  </data>
-  <data name="App_Download" xml:space="preserve">
-    <value>다운로드</value>
   </data>
   <data name="Viewing_Camera" xml:space="preserve">
     <value>{0}에서 이 노트북의 카메라를 사용 중입니다</value>
   </data>
-  <data name="Camera_Allow" xml:space="preserve">
-    <value>휴대전화가 이 노트북의 카메라를 사용하도록 허용</value>
-  </data>
   <data name="Viewing_StopName" xml:space="preserve">
     <value>{0} 중지</value>
+  </data>
+  <data name="Tray_ShowScreen" xml:space="preserve">
+    <value>휴대폰 화면 보기(&amp;P)</value>
+  </data>
+  <data name="Menu_StopScreen" xml:space="preserve">
+    <value>휴대폰 화면 보기 중지(&amp;P)</value>
+  </data>
+  <data name="Menu_Group_Cameras" xml:space="preserve">
+    <value>카메라(&amp;E)</value>
+  </data>
+  <data name="Menu_PhoneCamera" xml:space="preserve">
+    <value>이 노트북에서 휴대폰 카메라 사용(&amp;U)</value>
+  </data>
+  <data name="Camera_Allow" xml:space="preserve">
+    <value>휴대전화가 이 노트북의 카메라를 사용하도록 허용(&amp;L)</value>
+  </data>
+  <data name="Menu_CameraSetup" xml:space="preserve">
+    <value>웹캠 설정(&amp;W)</value>
+  </data>
+  <data name="Menu_CameraUnsupported" xml:space="preserve">
+    <value>웹캠에는 Windows 11이 필요합니다</value>
+  </data>
+  <data name="Menu_OldPhone" xml:space="preserve">
+    <value>휴대전화의 Edgepad를 업데이트하세요</value>
+  </data>
+  <data name="Menu_Driver" xml:space="preserve">
+    <value>컨트롤러 드라이버 받기(&amp;D)</value>
   </data>
 </root>

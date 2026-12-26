@@ -168,11 +168,16 @@ public sealed class DesignGallery
         using var connectionsMenu = new TrayMenu(withHeader: false);
         using var integrationsMenu = new TrayMenu(withHeader: false);
         using var settingsMenu = new TrayMenu(withHeader: false);
+        using var camerasMenu = new TrayMenu(withHeader: false);
+        var camerasGroup = new MenuRow(Strings.Menu_Group_Cameras, Icons.Camera) { DropDown = camerasMenu };
+        camerasMenu.Items.Add(new MenuRow(Strings.Menu_PhoneCamera, Icons.Camera) { Switch = true, Checked = true });
+        camerasMenu.Items.Add(new MenuRow(Strings.Camera_Allow, Icons.Camera) { Switch = true });
+        camerasMenu.Items.Add(new MenuRow(Strings.Menu_CameraSetup, Icons.Download));
         main.Header.SetStatus(LaptopStatus.Paired("Pixel 8"));
 
         var clipboardGroup = new MenuRow(Strings.Menu_Group_Clipboard, Icons.Clipboard) { DropDown = clipboardMenu };
         clipboardMenu.Items.Add(new MenuRow(Strings.Menu_ShareClipboard, Icons.Clipboard) { Switch = true, Checked = true });
-        clipboardMenu.Items.Add(new MenuRow(Strings.Menu_ClipboardHistory, Icons.Clipboard) { Hint = "Ctrl+Alt+V" });
+
         var connectionsGroup = new MenuRow(Strings.Menu_Group_Connections, Icons.Wifi) { DropDown = connectionsMenu };
         connectionsMenu.Items.Add(new MenuRow(Strings.Menu_Network, Icons.Wifi) { Switch = true, Checked = true });
         connectionsMenu.Items.Add(new MenuRow(Strings.Menu_Security, Icons.Smartphone) { Hint = "PIN" });
@@ -186,13 +191,18 @@ public sealed class DesignGallery
         settingsMenu.Items.Add(new MenuRow(Strings.Menu_OpenLog, Icons.FileText));
         settingsMenu.Items.Add(new MenuRow(Strings.Menu_Documentation, Icons.BookOpen) { Hint = "getedgepad.com" });
 
-        main.Items.Add(new MenuRow(Strings.Menu_Transfers, Icons.FileText));
-        main.Items.Add(new MenuSeparator());
+        main.Items.Add(new MenuRow(Strings.Tray_ShowScreen, Icons.Eye));
         main.Items.Add(new MenuRow(Strings.Menu_SendFile, Icons.Download));
+        main.Items.Add(new MenuRow(Strings.Menu_Transfers, Icons.FileText));
+        main.Items.Add(new MenuRow(Strings.Menu_ClipboardHistory, Icons.Clipboard) { Hint = "Ctrl+Alt+V" });
         main.Items.Add(new MenuRow(Strings.Menu_Macros, Icons.Macro) { Hint = Strings.Menu_MacrosCount.Fill(3, 20) });
+        main.Items.Add(new MenuSeparator());
+        main.Items.Add(camerasGroup);
         main.Items.Add(clipboardGroup);
         main.Items.Add(new MenuSeparator());
+        main.Items.Add(new MenuRow(Strings.Pair_Title, Icons.Smartphone));
         main.Items.Add(connectionsGroup);
+        main.Items.Add(new MenuSeparator());
         main.Items.Add(integrationsGroup);
         main.Items.Add(settingsRow);
         main.Items.Add(new MenuSeparator());

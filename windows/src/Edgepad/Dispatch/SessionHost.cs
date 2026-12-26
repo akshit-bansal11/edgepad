@@ -372,6 +372,9 @@ internal sealed class SessionHost(
     /// <summary>A notification switch moved: the connected phone is told now.</summary>
     public void NotifyChanged() => Live()?.NotifyChanged();
 
+    // The phone a stream was last asked of.
+    private volatile string? askedOf;
+
     private Session? Live()
     {
         lock (gate)
@@ -596,10 +599,37 @@ internal sealed class SessionHost(
     }
 
     /// <summary>Asks the connected phone for its screen (2) or camera (3). Null, or why it cannot be asked.</summary>
-    public string? StartPhoneStream(int stream, bool front) =>
-        Live() is { } session ? session.AskStream(stream, front) : PhoneStreams.Refusal(linked: false, network: false, knowsStreams: false);
+    public StreamRefusal? StartPhoneStream(int stream, bool front)
+    {
+        if (Live() is not { } session)
+        {
+            return StreamRefusal.NoPhone;
+        }
 
-    public void StopPhoneStream(int stream) => Live()?.StopStream(stream);
+        askedOf = session.Address;
+        return session.AskStream(stream, front);
+    }
+
+    /// <summary>Why the phone cannot be asked for its picture now, or null.</summary>
+    public StreamRefusal? PhoneStreamRefusal => Live() is { } session ? session.StreamRefusal : StreamRefusal.NoPhone;
+
+    /// <param name="stream">2 the phone's screen, 3 its camera.</param>
+    /// <param name="always">Tells the phone to stop even when this link knows of no stream: one stopped in a gap.</param>
+    public void StopPhoneStream(int stream, bool always = false)
+    {
+        if (Live() is { } session)
+        {
+            session.StopStream(stream, always);
+        }
+        else if (askedOf is { } phone)
+        {
+            // Stopped with no link: a socket that comes back after the gap is refused.
+            Session.BarStream(phone, stream);
+        }
+    }
+
+    /// <summary>Stands for the connected phone's link: another one after a reconnect, null with no phone.</summary>
+    public object? PhoneLink => Live();
 
     public void StopPhoneStreams()
     {

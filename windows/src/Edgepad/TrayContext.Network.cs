@@ -22,7 +22,7 @@ internal sealed partial class TrayContext
             return;
         }
 
-        var answer = on ? AskNetwork(firstRun: false, dialogOwner) : null;
+        var answer = on ? AskNetwork(firstRun: false, null) : null;
         if (on && answer is not { On: true })
         {
             networkRow.Checked = false;
@@ -154,7 +154,8 @@ internal sealed partial class TrayContext
     {
         networkRow.Checked = networkSettings.Load().Enabled;
         networkRow.Enabled = !allowingNetwork;
-        pairPhoneRow.Available = network.Port is not null && qrSetting.Enabled;
+        pairPhoneRow.Enabled = network.Port is not null && qrSetting.Enabled;
+        pairPhoneRow.Hint = pairPhoneRow.Enabled ? null : Mnemonic.Plain(qrSetting.Enabled ? Strings.Menu_Network : Strings.Menu_QrPairing);
         qrPairRow.Checked = qrSetting.Enabled;
         networkProblem.Text = Mnemonic.Escape(networkTrouble ?? string.Empty);
         networkProblem.Available = networkRow.Checked && networkTrouble is not null;
@@ -180,7 +181,7 @@ internal sealed partial class TrayContext
     /// </summary>
     private void SaveQrPairing(bool on)
     {
-        if (on && !Ask.Confirm(dialogOwner, CoreStrings.Qr_Risks, CoreStrings.Qr_Setting, MessageBoxIcon.Warning, Strings.Dialog_TurnOn, Strings.Common_Cancel))
+        if (on && !Ask.Confirm(null, CoreStrings.Qr_Risks, CoreStrings.Qr_Setting, MessageBoxIcon.Warning, Strings.Dialog_TurnOn, Strings.Common_Cancel))
         {
             on = false;
         }
@@ -206,7 +207,7 @@ internal sealed partial class TrayContext
     /// </summary>
     private void ToggleWake(bool on)
     {
-        if (on && !Ask.Confirm(dialogOwner, Strings.Wake_Explain, "Edgepad", MessageBoxIcon.Information, Strings.Dialog_TurnOn, Strings.Common_Cancel))
+        if (on && !Ask.Confirm(null, Strings.Wake_Explain, "Edgepad", MessageBoxIcon.Information, Strings.Dialog_TurnOn, Strings.Common_Cancel))
         {
             wakeRow.Checked = false;
             return;

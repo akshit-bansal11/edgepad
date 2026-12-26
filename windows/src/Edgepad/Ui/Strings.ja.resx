@@ -96,9 +96,6 @@
   <data name="Menu_Support" xml:space="preserve">
     <value>サポートにメール(&amp;E)</value>
   </data>
-  <data name="Menu_Window" xml:space="preserve">
-    <value>ウィンドウを開く(&amp;W)</value>
-  </data>
   <data name="Window_NoPhone" xml:space="preserve">
     <value>接続中のスマートフォンはありません</value>
   </data>
@@ -1077,40 +1074,40 @@ Wi-FiとUSBのペアリングの登録を解除できませんでした。ファ
   <data name="Xfer_ReadSending" xml:space="preserve">
     <value>{1} へ {0} を送信中</value>
   </data>
-  <data name="Tray_Open" xml:space="preserve">
-    <value>Edgepad を開く</value>
-  </data>
-  <data name="Tray_ShowScreen" xml:space="preserve">
-    <value>スマホの画面を表示</value>
-  </data>
-  <data name="Tray_UseCamera" xml:space="preserve">
-    <value>スマホのカメラを使う</value>
-  </data>
   <data name="Tray_StopCamera" xml:space="preserve">
     <value>スマホのカメラを停止</value>
-  </data>
-  <data name="App_GaveUp" xml:space="preserve">
-    <value>Edgepad のウィンドウを起動できませんでした。スマホは引き続き使えます。Edgepad を終了しますか？</value>
-  </data>
-  <data name="App_KeepRunning" xml:space="preserve">
-    <value>実行し続ける</value>
-  </data>
-  <data name="App_Quit" xml:space="preserve">
-    <value>Edgepad を終了</value>
-  </data>
-  <data name="App_WebViewMissing" xml:space="preserve">
-    <value>Edgepad のウィンドウには Microsoft Edge WebView2 が必要ですが、このノートパソコンにはありません。ダウンロードしますか？</value>
-  </data>
-  <data name="App_Download" xml:space="preserve">
-    <value>ダウンロード</value>
   </data>
   <data name="Viewing_Camera" xml:space="preserve">
     <value>{0} がこのノートPCのカメラを使用中です</value>
   </data>
-  <data name="Camera_Allow" xml:space="preserve">
-    <value>スマートフォンにこのノートPCのカメラの使用を許可</value>
-  </data>
   <data name="Viewing_StopName" xml:space="preserve">
     <value>{0} を停止</value>
+  </data>
+  <data name="Tray_ShowScreen" xml:space="preserve">
+    <value>スマホの画面を表示(&amp;P)</value>
+  </data>
+  <data name="Menu_StopScreen" xml:space="preserve">
+    <value>スマホの画面の表示を停止(&amp;P)</value>
+  </data>
+  <data name="Menu_Group_Cameras" xml:space="preserve">
+    <value>カメラ(&amp;E)</value>
+  </data>
+  <data name="Menu_PhoneCamera" xml:space="preserve">
+    <value>このノートPCでスマホのカメラを使う(&amp;U)</value>
+  </data>
+  <data name="Camera_Allow" xml:space="preserve">
+    <value>スマートフォンにこのノートPCのカメラの使用を許可(&amp;L)</value>
+  </data>
+  <data name="Menu_CameraSetup" xml:space="preserve">
+    <value>Webカメラを設定(&amp;W)</value>
+  </data>
+  <data name="Menu_CameraUnsupported" xml:space="preserve">
+    <value>WebカメラにはWindows 11が必要です</value>
+  </data>
+  <data name="Menu_OldPhone" xml:space="preserve">
+    <value>スマホのEdgepadを更新してください</value>
+  </data>
+  <data name="Menu_Driver" xml:space="preserve">
+    <value>コントローラードライバーを入手(&amp;D)</value>
   </data>
 </root>

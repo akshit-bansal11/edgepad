@@ -102,9 +102,6 @@
   <data name="Menu_Support" xml:space="preserve">
     <value>&amp;Email support</value>
   </data>
-  <data name="Menu_Window" xml:space="preserve">
-    <value>Open &amp;window</value>
-  </data>
   <data name="Window_NoPhone" xml:space="preserve">
     <value>No phone connected</value>
   </data>
@@ -1083,40 +1080,40 @@ The trusted phones were forgotten, but the PIN could not be reset: a settings fi
   <data name="Xfer_ReadSending" xml:space="preserve">
     <value>Sending {0} to {1}</value>
   </data>
-  <data name="Tray_Open" xml:space="preserve">
-    <value>Open Edgepad</value>
-  </data>
-  <data name="Tray_ShowScreen" xml:space="preserve">
-    <value>Show phone screen</value>
-  </data>
-  <data name="Tray_UseCamera" xml:space="preserve">
-    <value>Use phone camera</value>
-  </data>
   <data name="Tray_StopCamera" xml:space="preserve">
     <value>Stop phone camera</value>
-  </data>
-  <data name="App_GaveUp" xml:space="preserve">
-    <value>Edgepad's window could not start. Your phones still work. Quit Edgepad?</value>
-  </data>
-  <data name="App_KeepRunning" xml:space="preserve">
-    <value>Keep running</value>
-  </data>
-  <data name="App_Quit" xml:space="preserve">
-    <value>Quit Edgepad</value>
-  </data>
-  <data name="App_WebViewMissing" xml:space="preserve">
-    <value>Edgepad's window needs Microsoft Edge WebView2, which this laptop does not have. Download it?</value>
-  </data>
-  <data name="App_Download" xml:space="preserve">
-    <value>Download</value>
   </data>
   <data name="Viewing_Camera" xml:space="preserve">
     <value>{0} is using this laptop's camera</value>
   </data>
-  <data name="Camera_Allow" xml:space="preserve">
-    <value>Let phones use this laptop's camera</value>
-  </data>
   <data name="Viewing_StopName" xml:space="preserve">
     <value>Stop {0}</value>
+  </data>
+  <data name="Tray_ShowScreen" xml:space="preserve">
+    <value>Show &amp;phone screen</value>
+  </data>
+  <data name="Menu_StopScreen" xml:space="preserve">
+    <value>Stop showing &amp;phone screen</value>
+  </data>
+  <data name="Menu_Group_Cameras" xml:space="preserve">
+    <value>Cam&amp;eras</value>
+  </data>
+  <data name="Menu_PhoneCamera" xml:space="preserve">
+    <value>&amp;Use the phone's camera on this laptop</value>
+  </data>
+  <data name="Camera_Allow" xml:space="preserve">
+    <value>&amp;Let phones use this laptop's camera</value>
+  </data>
+  <data name="Menu_CameraSetup" xml:space="preserve">
+    <value>Set up &amp;webcam</value>
+  </data>
+  <data name="Menu_CameraUnsupported" xml:space="preserve">
+    <value>The webcam needs Windows 11</value>
+  </data>
+  <data name="Menu_OldPhone" xml:space="preserve">
+    <value>Update Edgepad on your phone</value>
+  </data>
+  <data name="Menu_Driver" xml:space="preserve">
+    <value>Get the controller &amp;driver</value>
   </data>
 </root>

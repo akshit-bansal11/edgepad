@@ -97,9 +97,6 @@
   <data name="Menu_Support" xml:space="preserve">
     <value>&amp;Mail de support</value>
   </data>
-  <data name="Menu_Window" xml:space="preserve">
-    <value>Venster &amp;openen</value>
-  </data>
   <data name="Window_NoPhone" xml:space="preserve">
     <value>Geen telefoon verbonden</value>
   </data>
@@ -1058,40 +1055,40 @@
   <data name="Xfer_ReadSending" xml:space="preserve">
     <value>{0} verzenden naar {1}</value>
   </data>
-  <data name="Tray_Open" xml:space="preserve">
-    <value>Edgepad openen</value>
-  </data>
-  <data name="Tray_ShowScreen" xml:space="preserve">
-    <value>Telefoonscherm tonen</value>
-  </data>
-  <data name="Tray_UseCamera" xml:space="preserve">
-    <value>Telefooncamera gebruiken</value>
-  </data>
   <data name="Tray_StopCamera" xml:space="preserve">
     <value>Telefooncamera stoppen</value>
-  </data>
-  <data name="App_GaveUp" xml:space="preserve">
-    <value>Het venster van Edgepad kon niet worden gestart. Je telefoons werken nog steeds. Edgepad afsluiten?</value>
-  </data>
-  <data name="App_KeepRunning" xml:space="preserve">
-    <value>Actief houden</value>
-  </data>
-  <data name="App_Quit" xml:space="preserve">
-    <value>Edgepad afsluiten</value>
-  </data>
-  <data name="App_WebViewMissing" xml:space="preserve">
-    <value>Het venster van Edgepad heeft Microsoft Edge WebView2 nodig, en dat ontbreekt op deze laptop. Downloaden?</value>
-  </data>
-  <data name="App_Download" xml:space="preserve">
-    <value>Downloaden</value>
   </data>
   <data name="Viewing_Camera" xml:space="preserve">
     <value>{0} gebruikt de camera van deze laptop</value>
   </data>
-  <data name="Camera_Allow" xml:space="preserve">
-    <value>Telefoons de camera van deze laptop laten gebruiken</value>
-  </data>
   <data name="Viewing_StopName" xml:space="preserve">
     <value>{0} stoppen</value>
+  </data>
+  <data name="Tray_ShowScreen" xml:space="preserve">
+    <value>Telefoonscherm t&amp;onen</value>
+  </data>
+  <data name="Menu_StopScreen" xml:space="preserve">
+    <value>Telefoonscherm niet meer t&amp;onen</value>
+  </data>
+  <data name="Menu_Group_Cameras" xml:space="preserve">
+    <value>&amp;Camera's</value>
+  </data>
+  <data name="Menu_PhoneCamera" xml:space="preserve">
+    <value>Telefooncamera op deze laptop &amp;gebruiken</value>
+  </data>
+  <data name="Camera_Allow" xml:space="preserve">
+    <value>&amp;Telefoons de camera van deze laptop laten gebruiken</value>
+  </data>
+  <data name="Menu_CameraSetup" xml:space="preserve">
+    <value>&amp;Webcam instellen</value>
+  </data>
+  <data name="Menu_CameraUnsupported" xml:space="preserve">
+    <value>De webcam vereist Windows 11</value>
+  </data>
+  <data name="Menu_OldPhone" xml:space="preserve">
+    <value>Werk Edgepad op je telefoon bij</value>
+  </data>
+  <data name="Menu_Driver" xml:space="preserve">
+    <value>Stuurprogramma do&amp;wnloaden</value>
   </data>
 </root>

@@ -7,7 +7,7 @@ use std::time::{Duration, Instant};
 
 use edgepad_camera_common::CLSID;
 use edgepad_camera_host::{
-    Feed, Need, Order, SetupResult, Size, Status, Turn, VirtualCamera, Webcam, run_setup, status,
+    Feed, Need, Size, Status, Turn, VirtualCamera, Webcam, status,
     test_picture,
 };
 use windows::Win32::Media::MediaFoundation::*;
@@ -517,24 +517,4 @@ fn virtual_camera_shows_decoded_h264_and_says_when_it_is_watched() {
         thread::sleep(Duration::from_millis(100));
     }
     webcam.stop().unwrap();
-}
-
-#[test]
-#[ignore = "runs setup as administrator; CI only"]
-fn setup_through_the_app_installs_and_removes() {
-    let setup = std::path::PathBuf::from(std::env::var("EDGEPAD_CAMERA_SETUP").unwrap());
-    let hash: Vec<u8> = std::env::var("EDGEPAD_CAMERA_SETUP_SHA256")
-        .unwrap()
-        .as_bytes()
-        .chunks(2)
-        .map(|pair| u8::from_str_radix(std::str::from_utf8(pair).unwrap(), 16).unwrap())
-        .collect();
-    let hash: [u8; 32] = hash.try_into().unwrap();
-    let run = |order| run_setup(setup.clone(), hash, order).join().unwrap();
-    // An old DLL that Windows still holds from the tests before is a "restart needed", not a fault.
-    let finished = |result| matches!(result, SetupResult::Done | SetupResult::RestartNeeded);
-    assert!(finished(run(Order::Install)));
-    assert_eq!(status(), Status::Ready);
-    assert!(finished(run(Order::Remove)));
-    assert_eq!(status(), Status::NotInstalled);
 }

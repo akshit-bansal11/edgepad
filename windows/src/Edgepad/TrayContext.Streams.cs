@@ -1,45 +1,30 @@
-using Edgepad.DesktopApp;
 using Edgepad.Protocol;
 using Edgepad.Streaming;
+using Edgepad.Ui;
 
 namespace Edgepad;
 
-/// <summary>The phone's screen and camera as the desktop app asks for them and takes them.</summary>
+/// <summary>The phone's screen, shown in a window of its own.</summary>
 internal sealed partial class TrayContext
 {
-    private DesktopFacing cameraFacing = DesktopFacing.Back;
+    private const int PhoneScreen = 2;
 
-    private DesktopOutcome SetPhoneMedia(int stream, bool on, bool front)
+    private bool ShowingPhoneScreen => host.PhoneStream(PhoneScreen) is StreamState.Asking or StreamState.Starting or StreamState.Live;
+
+    private void ToggleShowScreen()
     {
-        if (!on)
+        if (ShowingPhoneScreen)
         {
-            host.StopPhoneStream(stream);
-            return default;
+            host.StopPhoneStream(PhoneScreen);
+            DesktopWindow.CloseShown();
+            return;
         }
 
-        return new(host.StartPhoneStream(stream, front));
+        PhoneViewer.Lift();
+        DesktopWindow.Open(activate: true);
+        host.StartPhoneStream(PhoneScreen, front: false);
     }
 
-    private DesktopMediaStatus PhoneMediaStatus(int stream) => host.PhoneStream(stream) switch
-    {
-        StreamState.Asking => DesktopMediaStatus.Asking,
-        StreamState.Starting => DesktopMediaStatus.Starting,
-        StreamState.Live => DesktopMediaStatus.Live,
-        StreamState.Denied => DesktopMediaStatus.Denied,
-        StreamState.Locked => DesktopMediaStatus.Locked,
-        StreamState.Error => DesktopMediaStatus.Error,
-        _ => DesktopMediaStatus.Off,
-    };
-
-    // Called on a media socket's thread.
-    private sealed class VideoOut(TrayContext tray) : IPhoneVideoOut
-    {
-        public void State(int stream, DesktopVideoState state, int width, int height) => tray.PostToUi(() =>
-        {
-            tray.app.Send(new VideoMessage(stream, state, width, height, 0));
-            tray.Publish();
-        });
-
-        public bool Unit(int stream, bool key, byte[] frame) => tray.app.SendVideo(stream, key, frame);
-    }
+    private void RefreshScreenRow() =>
+        (showScreenRow.Text, showScreenRow.Enabled, showScreenRow.Hint) = TrayRows.Screen(ShowingPhoneScreen, host.PhoneStreamRefusal);
 }

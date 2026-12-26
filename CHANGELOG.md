@@ -14,16 +14,16 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ### Added
 
-- **Edgepad has a window on Windows**: the phone's screen and camera live, with photos and video saved to the laptop, and files, devices, settings, macros and the Claude Code and Codex integrations in one place. It comes in your language, and the tray menu stays for quick things.
-- **The phone as a webcam** (Windows 11): set it up once from the Camera page, then choose Edgepad Camera in Zoom, Meet, Teams or the Camera app. It goes on with the window closed.
-- **The laptop's camera on the phone**: Displays offers Screen and Camera when the laptop allows it. Turn it on from the Camera page; it is off until you do.
+- **The Windows tray menu is grouped by what you are doing**: what needs attention, then things to do (Show phone screen, Send a file, Clipboard history, Macros), then what is shared with the phone, phones, and setup. A row that cannot be used is dimmed and says why.
+- **The phone as a webcam** (Windows 11), on by default: choose Edgepad Camera in Zoom, Meet, Teams or the Camera app. Windows asks for permission once. The tray menu's Cameras switches it off, and a row on top stops it while it is in use.
+- **The laptop's camera on the phone**: Displays offers Screen and Camera when the laptop allows it. Allow it under Cameras in the tray menu; it is off until you do.
 - A phone on a stand lasts a meeting: a live camera keeps its link off screen and finds its way back after a short drop. The Webcam page is gone; the laptop starts the camera.
 - **A laptop can ask for the phone's camera or screen** (protocol 7): the camera is allowed per laptop, asked on the phone the first time, with a notification that has Stop; the screen takes Android's own question every time.
 - **Remote access**, off by default: a phone paired in person reaches its Windows laptop from another network through a relay you run yourself. Set the relay's address in the laptop's menu under Connections. It is part of the Wi-Fi way of a saved laptop: a laptop picked over Bluetooth stays on Bluetooth.
 - **See the laptop's screen on the phone** (Windows and Mac) over Wi-Fi or USB, on the new Displays tile. Tap to click, hold to right-click, drag to drag, two fingers to scroll. A bar on the laptop says who is watching and has Stop; nothing is sent while the laptop is locked.
 - **The same from a Linux laptop on X11**, with the owner's own `ffmpeg` and a hardware H.264 encoder (VA-API or NVENC). Built, not run on a Linux laptop.
 - **Two phones, two gamepads** (Windows and Linux): with **Second phone joins as player 2** on in the laptop's Connections menu, a second trusted phone becomes a second gamepad and nothing else, instead of taking over from the first. Off by default. Known limit: the laptop tells phones apart by address, so player 2's other address (its Bluetooth pairing, when it joined over Wi-Fi) can become the first phone while the first is away.
-- **See the phone's screen on the Windows laptop**, on the app's Screen page: start it there or on the phone. It only shows: nothing typed or clicked there reaches the phone. It ends when the phone locks.
+- **See the phone's screen on the Windows laptop**: start it with Show phone screen in the tray menu, or on the phone. It only shows: nothing typed or clicked there reaches the phone. It ends when the phone locks.
 - **Show file transfer notifications**, a switch in the laptop's menu on Windows, Mac and Linux. On by default. Off hides the card for a transfer in progress or finished; a transfer that fails still shows why.
 
 ### Changed

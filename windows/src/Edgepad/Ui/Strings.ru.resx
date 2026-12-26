@@ -96,9 +96,6 @@
   <data name="Menu_Support" xml:space="preserve">
     <value>&amp;Написать в поддержку</value>
   </data>
-  <data name="Menu_Window" xml:space="preserve">
-    <value>Открыть о&amp;кно</value>
-  </data>
   <data name="Window_NoPhone" xml:space="preserve">
     <value>Телефон не подключён</value>
   </data>
@@ -1077,40 +1074,40 @@
   <data name="Xfer_ReadSending" xml:space="preserve">
     <value>Отправка {0} на {1}</value>
   </data>
-  <data name="Tray_Open" xml:space="preserve">
-    <value>Открыть Edgepad</value>
-  </data>
-  <data name="Tray_ShowScreen" xml:space="preserve">
-    <value>Показать экран телефона</value>
-  </data>
-  <data name="Tray_UseCamera" xml:space="preserve">
-    <value>Использовать камеру телефона</value>
-  </data>
   <data name="Tray_StopCamera" xml:space="preserve">
     <value>Остановить камеру телефона</value>
-  </data>
-  <data name="App_GaveUp" xml:space="preserve">
-    <value>Не удалось запустить окно Edgepad. Телефоны продолжают работать. Выйти из Edgepad?</value>
-  </data>
-  <data name="App_KeepRunning" xml:space="preserve">
-    <value>Продолжить работу</value>
-  </data>
-  <data name="App_Quit" xml:space="preserve">
-    <value>Выйти из Edgepad</value>
-  </data>
-  <data name="App_WebViewMissing" xml:space="preserve">
-    <value>Для окна Edgepad нужен Microsoft Edge WebView2, которого нет на этом ноутбуке. Скачать?</value>
-  </data>
-  <data name="App_Download" xml:space="preserve">
-    <value>Скачать</value>
   </data>
   <data name="Viewing_Camera" xml:space="preserve">
     <value>{0} использует камеру этого ноутбука</value>
   </data>
-  <data name="Camera_Allow" xml:space="preserve">
-    <value>Разрешить телефонам использовать камеру этого ноутбука</value>
-  </data>
   <data name="Viewing_StopName" xml:space="preserve">
     <value>Остановить {0}</value>
+  </data>
+  <data name="Tray_ShowScreen" xml:space="preserve">
+    <value>По&amp;казать экран телефона</value>
+  </data>
+  <data name="Menu_StopScreen" xml:space="preserve">
+    <value>Перестать по&amp;казывать экран телефона</value>
+  </data>
+  <data name="Menu_Group_Cameras" xml:space="preserve">
+    <value>К&amp;амеры</value>
+  </data>
+  <data name="Menu_PhoneCamera" xml:space="preserve">
+    <value>&amp;Использовать камеру телефона на этом ноутбуке</value>
+  </data>
+  <data name="Camera_Allow" xml:space="preserve">
+    <value>&amp;Разрешить телефонам использовать камеру этого ноутбука</value>
+  </data>
+  <data name="Menu_CameraSetup" xml:space="preserve">
+    <value>Настроить &amp;веб-камеру</value>
+  </data>
+  <data name="Menu_CameraUnsupported" xml:space="preserve">
+    <value>Для веб-камеры нужна Windows 11</value>
+  </data>
+  <data name="Menu_OldPhone" xml:space="preserve">
+    <value>Обновите Edgepad на телефоне</value>
+  </data>
+  <data name="Menu_Driver" xml:space="preserve">
+    <value>Загрузить драйв&amp;ер геймпада</value>
   </data>
 </root>

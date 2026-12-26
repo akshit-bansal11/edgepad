@@ -174,6 +174,7 @@ internal sealed class LaptopCameraStreamer(
                 return;
             }
 
+            owner.StopWith(this, stoppedByOwner);
             card = seams.ShowCard(stoppedByOwner);
             if (card is null)
             {

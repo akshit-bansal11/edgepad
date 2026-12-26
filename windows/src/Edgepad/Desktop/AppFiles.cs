@@ -1,6 +1,8 @@
+using System.Runtime.InteropServices;
 using System.Security.AccessControl;
 using System.Security.Cryptography;
 using System.Security.Principal;
+using Microsoft.Win32.SafeHandles;
 
 namespace Edgepad.DesktopApp;
 
@@ -8,7 +10,7 @@ namespace Edgepad.DesktopApp;
 /// Puts the files carried inside the exe on disk, and holds them open so that what was checked is what runs. An elevated
 /// engine starts them with its own rights, so there they must sit where only administrators can write.
 /// </summary>
-internal static class AppFiles
+internal static partial class AppFiles
 {
     private const FileSystemRights Writes = FileSystemRights.WriteData | FileSystemRights.AppendData
         | FileSystemRights.WriteExtendedAttributes | FileSystemRights.DeleteSubdirectoriesAndFiles | FileSystemRights.WriteAttributes
@@ -28,19 +30,11 @@ internal static class AppFiles
         new("S-1-5-80-956008885-3418522649-1831038044-1853292631-2271478464"),
     ];
 
-    private const string App = "EdgepadApp.exe";
-
-    /// <summary>
-    /// What the app needs beside it: the camera's setup, which the app runs only if it hashes to what was built into the app,
-    /// and the camera's DLL.
-    /// </summary>
-    internal static readonly string[] WithApp = ["edgepad-camera-setup.exe", "edgepad_camera.dll"];
-
     /// <summary>The known folder everything goes under: Program Files when elevated, the user's own otherwise.</summary>
     public static string Anchor(bool elevated) => Environment.GetFolderPath(
         elevated ? Environment.SpecialFolder.ProgramFiles : Environment.SpecialFolder.LocalApplicationData);
 
-    /// <summary>Edgepad's folder below <see cref="Anchor"/>; the app's files go in <c>app\version</c>, WebView2's in <c>webview</c>.</summary>
+    /// <summary>Edgepad's folder below <see cref="Anchor"/>; the camera's files go in <c>app\version</c>.</summary>
     public static string Root(bool elevated) => Path.Combine(Anchor(elevated), "Edgepad");
 
     /// <summary>
@@ -70,18 +64,16 @@ internal static class AppFiles
 
     /// <summary>
     /// Makes each of <paramref name="names"/> in the folder equal to its resource, and returns them open so that nothing can
-    /// write, delete or rename them. The caller keeps the streams until the program it started from them has exited. The
-    /// app never travels without <see cref="WithApp"/>.
+    /// write, delete or rename them. The caller keeps the streams until the program it started from them has exited.
     /// </summary>
     public static IReadOnlyList<FileStream> Prepare(
         Func<string, Stream> resource, IReadOnlyList<string> names, string anchor, string relative, bool adminOnly)
     {
         var folder = Folder(anchor, relative, adminOnly);
-        IReadOnlyList<string> all = names.Contains(App) ? [.. names, .. WithApp] : names;
-        var held = new List<FileStream>(all.Count);
+        var held = new List<FileStream>(names.Count);
         try
         {
-            foreach (var name in all)
+            foreach (var name in names)
             {
                 held.Add(Place(resource, name, Path.Combine(folder, Plain(name)), adminOnly));
             }
@@ -94,6 +86,31 @@ internal static class AppFiles
             throw;
         }
     }
+
+    /// <summary>
+    /// The path Windows itself gives the held file, with no link left in it, and refused unless it is
+    /// <paramref name="expected"/>. That path is the one to start: the held file is what was checked.
+    /// </summary>
+    public static string RealPath(FileStream held, string expected)
+    {
+        var buffer = new char[1024];
+        var length = (int)GetFinalPathNameByHandle(held.SafeFileHandle, buffer, (uint)buffer.Length, 0);
+        return length > 0 && length < buffer.Length
+            ? Same(new string(buffer, 0, length), expected)
+            : throw new InvalidDataException("The real path of a camera file is unknown");
+    }
+
+    /// <summary>Takes <paramref name="final"/> without its <c>\\?\</c> when it names <paramref name="expected"/>, in any case.</summary>
+    internal static string Same(string final, string expected)
+    {
+        var path = final.StartsWith(@"\\?\", StringComparison.Ordinal) ? final[4..] : final;
+        return string.Equals(path, Path.GetFullPath(expected), StringComparison.OrdinalIgnoreCase)
+            ? path
+            : throw new InvalidDataException("A camera file is not where it was put");
+    }
+
+    [LibraryImport("kernel32.dll", EntryPoint = "GetFinalPathNameByHandleW", StringMarshalling = StringMarshalling.Utf16, SetLastError = true)]
+    private static partial uint GetFinalPathNameByHandle(SafeFileHandle file, [Out] char[] path, uint length, uint flags);
 
     /// <summary>Removes every version folder but <paramref name="keep"/>. One still in use stays.</summary>
     public static void Prune(string appRoot, string keep)

@@ -14,6 +14,7 @@ using Edgepad.Network;
 using Edgepad.Notify;
 using Edgepad.Power;
 using Edgepad.Startup;
+using Edgepad.Streaming;
 using Edgepad.Transfer;
 using Edgepad.Trust;
 using Edgepad.Ui;
@@ -122,8 +123,19 @@ internal sealed partial class TrayContext : ApplicationContext
 
     private readonly MenuRow sendFileRow = new(Strings.Menu_SendFile, Icons.Download);
 
-    // Shown only while the Wi-Fi and USB listener is up: a QR code a phone pairs by.
-    private readonly MenuRow pairPhoneRow = new(Strings.Pair_Title, Icons.Smartphone) { Available = false };
+    private readonly MenuRow showScreenRow = new(Strings.Tray_ShowScreen, Icons.Eye);
+    private readonly MenuRow driverRow = new(Strings.Menu_Driver, Icons.Plug) { Available = false };
+
+    // The two cameras, one level down.
+    private readonly MenuRow camerasGroup = new(Strings.Menu_Group_Cameras, Icons.Camera);
+    private readonly TrayMenu camerasMenu = new(withHeader: false);
+    private readonly MenuRow phoneCameraRow = new(Strings.Menu_PhoneCamera, Icons.Camera) { CheckOnClick = true, Switch = true };
+    private readonly MenuRow laptopCameraRow = new(Strings.Camera_Allow, Icons.Camera) { CheckOnClick = true, Switch = true };
+    private readonly MenuRow cameraSetupRow = new(Strings.Menu_CameraSetup, Icons.Download) { Available = false };
+    private readonly CameraHost phoneCamera;
+
+    // A QR code a phone pairs by; dimmed while the listener is down or QR pairing is off.
+    private readonly MenuRow pairPhoneRow = new(Strings.Pair_Title, Icons.Smartphone);
 
     // "Pair with a QR code", off by default (5.4.2): while off, Pair a phone is gone and the laptop refuses QR pairings.
     private readonly MenuRow qrPairRow = new(Strings.Menu_QrPairing, Icons.Smartphone) { CheckOnClick = true, Switch = true };
@@ -282,8 +294,10 @@ internal sealed partial class TrayContext : ApplicationContext
         disposed = true;
         if (disposing)
         {
-            // First, so that nothing is asked of an engine that is going.
-            StopDesktop();
+            // First: the phone camera asks the sessions, which end further down.
+            LiveViews.Shared.Changed -= OnViews;
+            LaptopCamera.In(pin.Folder).Changed -= OnViews;
+            phoneCamera.Dispose();
             notices.Dispose();
             SystemEvents.UserPreferenceChanged -= OnPreferenceChanged;
             SystemEvents.PowerModeChanged -= OnPowerModeChanged;
@@ -308,6 +322,13 @@ internal sealed partial class TrayContext : ApplicationContext
             sendMenuRow.Dispose();
             dragWatch.Dispose();
             sendFileRow.Dispose();
+            showScreenRow.Dispose();
+            driverRow.Dispose();
+            camerasGroup.Dispose();
+            camerasMenu.Dispose();
+            phoneCameraRow.Dispose();
+            laptopCameraRow.Dispose();
+            cameraSetupRow.Dispose();
             pairPhoneRow.Dispose();
             qrPairRow.Dispose();
             wakeRow.Dispose();

@@ -21,7 +21,7 @@ namespace Edgepad;
 
 internal sealed partial class TrayContext
 {
-    public TrayContext(EventWaitHandle quit, EventWaitHandle open, bool show)
+    public TrayContext(EventWaitHandle quit, bool atSignIn)
     {
         // First, because the menu's Opening handler below reads it.
         networkSettings = NetworkSettings.ForCurrentUser(pin.Folder);
@@ -101,10 +101,13 @@ internal sealed partial class TrayContext
         settingsMenu.Items.Add(restartSeparator);
         settingsMenu.Items.Add(restartAdminSettingsRow);
         settingsRow.DropDown = settingsMenu;
-        settingsMenu.Opening += (_, _) => settingsMenu.Restyle();
+        settingsMenu.Opening += (_, _) =>
+        {
+            TrayRows.Trim(settingsMenu.Items);
+            settingsMenu.Restyle();
+        };
 
         clipboardMenu.Items.Add(clipboardRow);
-        clipboardMenu.Items.Add(clipHistoryRow);
         clipboardMenu.Items.Add(hotkeyRow);
         clipboardGroup.DropDown = clipboardMenu;
         clipboardMenu.Opening += (_, _) => clipboardMenu.Restyle();
@@ -116,10 +119,12 @@ internal sealed partial class TrayContext
         notificationsMenu.Opening += (_, _) => notificationsMenu.Restyle();
 
         connectionsMenu.Items.Add(networkRow);
+        connectionsMenu.Items.Add(remoteRow);
+        connectionsMenu.Items.Add(wakeRow);
+        connectionsMenu.Items.Add(new MenuSeparator());
         connectionsMenu.Items.Add(securityRow);
         connectionsMenu.Items.Add(qrPairRow);
-        connectionsMenu.Items.Add(wakeRow);
-        connectionsMenu.Items.Add(remoteRow);
+        connectionsMenu.Items.Add(new MenuSeparator());
         connectionsMenu.Items.Add(guestRow);
         connectionsGroup.DropDown = connectionsMenu;
         connectionsMenu.Opening += (_, _) => connectionsMenu.Restyle();
@@ -130,36 +135,59 @@ internal sealed partial class TrayContext
         integrationsGroup.DropDown = integrationsMenu;
         integrationsMenu.Opening += (_, _) => integrationsMenu.Restyle();
 
-        // The header is the menu's own. Under it, in the order the plan fixes: the update, then whatever is wrong or
-        // needs doing (rows that stay hidden while all is well), then the switches, the windows, the help, and Quit.
-        menu.Items.Add(transfersRow);
+        // The header is the menu's own. Under it, the groups in TrayRows' order.
         updateMenu.Items.Add(installRow);
         updateMenu.Items.Add(laterRow);
         updateMenu.Items.Add(skipRow);
         updateMenu.Opening += (_, _) => updateMenu.Restyle();
 
-        menu.Items.Add(update);
-        menu.Items.Add(bluetoothRow);
-        menu.Items.Add(networkProblem);
-        menu.Items.Add(firewallRow);
-        menu.Items.Add(restartAdminRow);
-        menu.Items.Add(new MenuSeparator());
-        menu.Items.Add(sendFileRow);
-        menu.Items.Add(pairPhoneRow);
-        menu.Items.Add(macrosRow);
-        menu.Items.Add(clipboardGroup);
-        menu.Items.Add(notificationsGroup);
-        menu.Items.Add(new MenuSeparator());
-        menu.Items.Add(connectionsGroup);
-        menu.Items.Add(integrationsGroup);
-        menu.Items.Add(settingsRow);
-        menu.Items.Add(Row(Strings.Menu_Window, Icons.Smartphone, () =>
+        camerasMenu.Items.Add(phoneCameraRow);
+        camerasMenu.Items.Add(laptopCameraRow);
+        camerasMenu.Items.Add(cameraSetupRow);
+        camerasGroup.DropDown = camerasMenu;
+        camerasMenu.Opening += (_, _) => camerasMenu.Restyle();
+
+        var rows = new Dictionary<TrayRow, ToolStripItem>
         {
-            PhoneViewer.Lift();
-            DesktopWindow.Open(activate: true);
-        }));
-        menu.Items.Add(new MenuSeparator());
-        menu.Items.Add(Row(Strings.Menu_Quit, Icons.Close, QuitFromMenu));
+            [TrayRow.Update] = update,
+            [TrayRow.NetworkProblem] = networkProblem,
+            [TrayRow.Firewall] = firewallRow,
+            [TrayRow.Bluetooth] = bluetoothRow,
+            [TrayRow.RestartAdmin] = restartAdminRow,
+            [TrayRow.Driver] = driverRow,
+            [TrayRow.ShowScreen] = showScreenRow,
+            [TrayRow.SendFile] = sendFileRow,
+            [TrayRow.Transfers] = transfersRow,
+            [TrayRow.ClipboardHistory] = clipHistoryRow,
+            [TrayRow.Macros] = macrosRow,
+            [TrayRow.Cameras] = camerasGroup,
+            [TrayRow.Clipboard] = clipboardGroup,
+            [TrayRow.Notifications] = notificationsGroup,
+            [TrayRow.PairPhone] = pairPhoneRow,
+            [TrayRow.Connections] = connectionsGroup,
+            [TrayRow.Integrations] = integrationsGroup,
+            [TrayRow.Settings] = settingsRow,
+            [TrayRow.Quit] = Row(Strings.Menu_Quit, Icons.Close, QuitFromMenu),
+        };
+        foreach (var group in TrayRows.Groups)
+        {
+            menu.Items.Add(new MenuSeparator());
+
+            // The viewer and camera rows come and go: ApplyViews puts them in.
+            foreach (var row in group)
+            {
+                if (rows.TryGetValue(row, out var item))
+                {
+                    menu.Items.Add(item);
+                }
+            }
+        }
+
+        showScreenRow.Click += (_, _) => ToggleShowScreen();
+        driverRow.Click += (_, _) => Open(DriverUrl, Strings.What_DriverPage);
+        phoneCameraRow.Click += (_, _) => SetPhoneCamera(phoneCameraRow.Checked);
+        laptopCameraRow.Click += (_, _) => SetLaptopCamera(laptopCameraRow.Checked);
+        cameraSetupRow.Click += (_, _) => _ = SetUpCameraAsync();
 
         // Read the settings each time the menu opens, so it never shows a stale state.
         menu.Opening += (_, _) =>
@@ -180,6 +208,10 @@ internal sealed partial class TrayContext
             checkUpdates.Checked = updateSetting.Enabled;
             openLog.Enabled = File.Exists(Log.FilePath);
             macrosRow.Hint = Strings.Menu_MacrosCount.Fill(macros.Macros.Count, MacroStore.MaxMacros);
+            RefreshScreenRow();
+            RefreshCameraRows();
+            ApplyViews();
+            TrayRows.Trim(menu.Items);
             menu.Restyle();
         };
 
@@ -322,7 +354,10 @@ internal sealed partial class TrayContext
         relay = new RelayHost(identity, pairedLinks, host.Accept, () => host.IsRefusing, address => trust.Connections.Record(address, DateTimeOffset.UtcNow), Log.Write);
         pairedLinks.Changed = relay.Reconcile;
         relay.Away = ShowAway;
-        HiddenViews.Shared.Changed += OnHiddenViews;
+        LiveViews.Shared.Changed += OnViews;
+        LaptopCamera.In(pin.Folder).Changed += OnViews;
+        phoneCamera = new CameraHost(host, pin.Folder);
+        phoneCamera.StateChanged += OnViews;
         relay.Use(relaySetting.Load());
         remoteRow.Click += (_, _) => ChangeRemote();
         pairPhoneRow.Click += (_, _) => PairPhoneWindow.Open(network);
@@ -348,28 +383,23 @@ internal sealed partial class TrayContext
         {
             // Posted, so it waits for the tray to be up and running rather than holding up this constructor. The update
             // check waits for the answer: its balloon must not be the first thing a new owner sees.
-            askingFirstRun = true;
             ui.Post(
                 _ =>
                 {
                     AskFirstRun();
                     StartUpdateChecks();
-                    askingFirstRun = false;
-                    app.Start();
+                    _ = StartCameraAsync(atSignIn);
                 },
                 null);
         }
         else
         {
             StartUpdateChecks();
+            _ = StartCameraAsync(atSignIn);
         }
 
         _ = StartMediaAsync();
 
-        // After the first-run question was posted, so that it is asked first.
-        SetUpDesktop(open, show);
-
-        // A newer Edgepad asks this one to quit through the event, so running an update takes over cleanly.
         new Thread(() => WaitForQuit(quit)) { IsBackground = true, Name = "edgepad-quit" }.Start();
     }
 }

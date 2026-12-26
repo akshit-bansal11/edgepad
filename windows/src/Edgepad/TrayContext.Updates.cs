@@ -163,7 +163,7 @@ internal sealed partial class TrayContext
             }
 
             if (decision == UpdateDecision.InstallNeedsMajorConfirm
-                && !Ask.Confirm(dialogOwner, Strings.Update_MajorWarning, "Edgepad", MessageBoxIcon.Question, Strings.Update_Install, Strings.Update_NotNow))
+                && !Ask.Confirm(null, Strings.Update_MajorWarning, "Edgepad", MessageBoxIcon.Question, Strings.Update_Install, Strings.Update_NotNow))
             {
                 return;
             }
@@ -223,7 +223,7 @@ internal sealed partial class TrayContext
     /// </summary>
     private bool ConfirmQuit() =>
         !installing
-        || Ask.Confirm(dialogOwner, Strings.Update_QuitWhileDownloading, "Edgepad", MessageBoxIcon.Question, Strings.Update_QuitAnyway, Strings.Update_KeepDownloading);
+        || Ask.Confirm(null, Strings.Update_QuitWhileDownloading, "Edgepad", MessageBoxIcon.Question, Strings.Update_QuitAnyway, Strings.Update_KeepDownloading);
 
     /// <summary>
     /// Exits now. With an install running, stops it instead: its cleanup removes the partial download and then ends the app.

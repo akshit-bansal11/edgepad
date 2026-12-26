@@ -1,12 +1,12 @@
 #!/bin/sh
-# Appends the licence notices of every crate built into the desktop app and the camera to a notices file.
+# Appends the licence notices of every crate built into the camera to a notices file.
 #
 #   scripts/notices-rust.sh <out file, appended to>
 #
 # Every crate cargo resolves for the Windows target, build tools included (a notice too many costs nothing):
 # its licence, authors and source, then the licence files its package carries. A package with none gets the
-# standard text of its licence. The MPL-2.0 crates are unchanged from crates.io, where their source is, and
-# each entry says where. A crate whose text cannot be had fails the script. Needs jq and cargo.
+# standard text of its licence.
+# A crate whose text cannot be had fails the script. Needs jq and cargo.
 set -eu
 
 out=$1
@@ -14,8 +14,7 @@ target=x86_64-pc-windows-msvc
 meta=$(mktemp)
 list=$(mktemp)
 trap 'rm -f "$meta" "$list"' EXIT
-# The desktop app and the camera are two workspaces. A crate in both is listed once.
-for workspace in desktop camera; do
+for workspace in camera; do
     (cd "$workspace" && cargo metadata --format-version 1 --locked --filter-platform "$target") >"$meta"
     # Fields are split by the unit separator: unlike a tab, it keeps an empty field.
     jq -r '[.resolve.nodes[].id] as $ids
@@ -37,9 +36,8 @@ borrow() {
     done
 }
 apache=$(borrow 'licen[cs]e*' 'TERMS AND CONDITIONS FOR USE, REPRODUCTION')
-mpl=$(borrow 'licen[cs]e*' 'Mozilla Public License Version 2.0')
-[ -n "$apache" ] && [ -n "$mpl" ] || {
-    echo "notices-rust.sh: no crate carries the Apache-2.0 or the MPL-2.0 text" >&2
+[ -n "$apache" ] || {
+    echo "notices-rust.sh: no crate carries the Apache-2.0 text" >&2
     exit 1
 }
 
@@ -97,16 +95,11 @@ count=0
 while IFS=$(printf '\037') read -r name ver licence manifest repo authors; do
     dir=$(dirname "$(cygpath -u "$manifest" 2>/dev/null || printf '%s' "$manifest")")
     echo "================================================================================"
-    echo "$name $ver (Rust crate, in the desktop app)"
+    echo "$name $ver (Rust crate, in the camera)"
     echo "Licence: ${licence:-see below}"
     [ -z "$authors" ] || echo "$authors"
     echo "https://crates.io/crates/$name/$ver"
     [ -z "$repo" ] || echo "$repo"
-    case $licence in
-    *MPL-2.0*)
-        echo "Used unchanged. Source code: https://crates.io/api/v1/crates/$name/$ver/download"
-        ;;
-    esac
     echo
     files=$(find "$dir" -maxdepth 1 -type f \( -iname 'licen[cs]e*' -o -iname 'copying*' -o -iname '*notice*' -o -iname 'unlicense*' \) | sort)
     if [ -n "$files" ]; then
@@ -118,7 +111,6 @@ while IFS=$(printf '\037') read -r name ver licence manifest repo authors; do
         case $licence in
         *Apache-2.0*) cat "$apache" ;;
         *MIT*) mit "$authors" ;;
-        *MPL-2.0*) cat "$mpl" ;;
         *BSD-3-Clause*) bsd3 "$authors" ;;
         # All of them are named at once, after the loop.
         *) missing="$missing $name-$ver($licence)" ;;
@@ -132,22 +124,17 @@ done <"$list" >>"$out"
     exit 1
 }
 
-[ "$(grep -c '(Rust crate, in the desktop app)' "$out")" -gt 100 ] || {
-    echo "notices-rust.sh: fewer crates than the app is built from" >&2
+[ "$(grep -c '(Rust crate, in the camera)' "$out")" -gt 0 ] || {
+    echo "notices-rust.sh: no crate of the camera" >&2
     exit 1
 }
 {
     echo "================================================================================"
-    echo "Rust standard library (in the desktop app)"
+    echo "Rust standard library (in the camera)"
     echo "Licence: MIT OR Apache-2.0"
     echo "https://github.com/rust-lang/rust"
     echo
     cat "$apache"
-    echo "================================================================================"
-    echo "WebView2 loader (Microsoft.Web.WebView2 SDK, linked into the desktop app)"
-    echo "Licence: BSD-3-Clause"
-    echo
-    cat scripts/webview2-loader-license.txt
 } >>"$out"
 cat camera/THIRD-PARTY.md >>"$out"
-echo "notices: $(grep -c '(Rust crate, in the desktop app)' "$out") crates added to $out"
+echo "notices: $(grep -c '(Rust crate, in the camera)' "$out") crates added to $out"

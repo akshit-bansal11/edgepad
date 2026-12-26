@@ -96,9 +96,6 @@
   <data name="Menu_Support" xml:space="preserve">
     <value>Écrire au su&amp;pport</value>
   </data>
-  <data name="Menu_Window" xml:space="preserve">
-    <value>Ou&amp;vrir la fenêtre</value>
-  </data>
   <data name="Window_NoPhone" xml:space="preserve">
     <value>Aucun téléphone connecté</value>
   </data>
@@ -1077,40 +1074,40 @@ Les téléphones approuvés ont été oubliés, mais le code PIN n’a pas pu ê
   <data name="Xfer_ReadSending" xml:space="preserve">
     <value>Envoi de {0} vers {1}</value>
   </data>
-  <data name="Tray_Open" xml:space="preserve">
-    <value>Ouvrir Edgepad</value>
-  </data>
-  <data name="Tray_ShowScreen" xml:space="preserve">
-    <value>Afficher l'écran du téléphone</value>
-  </data>
-  <data name="Tray_UseCamera" xml:space="preserve">
-    <value>Utiliser la caméra du téléphone</value>
-  </data>
   <data name="Tray_StopCamera" xml:space="preserve">
     <value>Arrêter la caméra du téléphone</value>
-  </data>
-  <data name="App_GaveUp" xml:space="preserve">
-    <value>La fenêtre d'Edgepad n'a pas pu démarrer. Vos téléphones fonctionnent toujours. Quitter Edgepad ?</value>
-  </data>
-  <data name="App_KeepRunning" xml:space="preserve">
-    <value>Laisser en marche</value>
-  </data>
-  <data name="App_Quit" xml:space="preserve">
-    <value>Quitter Edgepad</value>
-  </data>
-  <data name="App_WebViewMissing" xml:space="preserve">
-    <value>La fenêtre d'Edgepad nécessite Microsoft Edge WebView2, absent de cet ordinateur portable. Le télécharger ?</value>
-  </data>
-  <data name="App_Download" xml:space="preserve">
-    <value>Télécharger</value>
   </data>
   <data name="Viewing_Camera" xml:space="preserve">
     <value>{0} utilise la caméra de cet ordinateur</value>
   </data>
-  <data name="Camera_Allow" xml:space="preserve">
-    <value>Autoriser les téléphones à utiliser la caméra de cet ordinateur</value>
-  </data>
   <data name="Viewing_StopName" xml:space="preserve">
     <value>Arrêter {0}</value>
+  </data>
+  <data name="Tray_ShowScreen" xml:space="preserve">
+    <value>&amp;Voir l'écran du téléphone</value>
+  </data>
+  <data name="Menu_StopScreen" xml:space="preserve">
+    <value>Ne plus &amp;voir l'écran du téléphone</value>
+  </data>
+  <data name="Menu_Group_Cameras" xml:space="preserve">
+    <value>Caméra&amp;s</value>
+  </data>
+  <data name="Menu_PhoneCamera" xml:space="preserve">
+    <value>&amp;Utiliser la caméra du téléphone sur cet ordinateur</value>
+  </data>
+  <data name="Camera_Allow" xml:space="preserve">
+    <value>&amp;Autoriser les téléphones à utiliser la caméra de cet ordinateur</value>
+  </data>
+  <data name="Menu_CameraSetup" xml:space="preserve">
+    <value>Configurer la &amp;webcam</value>
+  </data>
+  <data name="Menu_CameraUnsupported" xml:space="preserve">
+    <value>La webcam nécessite Windows 11</value>
+  </data>
+  <data name="Menu_OldPhone" xml:space="preserve">
+    <value>Mettez Edgepad à jour sur votre téléphone</value>
+  </data>
+  <data name="Menu_Driver" xml:space="preserve">
+    <value>Télécharger le pi&amp;lote de manette</value>
   </data>
 </root>

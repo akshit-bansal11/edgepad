@@ -31,6 +31,7 @@ internal sealed class LaptopCamera
     private string? address;
     private string? phone;
     private MediaCode? reason;
+    private Action? stop;
 
     private LaptopCamera(string path) => setting = new Setting(path);
 
@@ -89,6 +90,30 @@ internal sealed class LaptopCamera
         return true;
     }
 
+    /// <summary>How the owner stops the view <paramref name="who"/> holds.</summary>
+    internal void StopWith(object who, Action action)
+    {
+        lock (gate)
+        {
+            if (holder == who)
+            {
+                stop = action;
+            }
+        }
+    }
+
+    /// <summary>Stops the view that holds the camera, as its card's Stop does.</summary>
+    public void StopHolder()
+    {
+        Action? action;
+        lock (gate)
+        {
+            action = stop;
+        }
+
+        action?.Invoke();
+    }
+
     internal void Report(object who, MediaCode code)
     {
         lock (gate)
@@ -113,7 +138,7 @@ internal sealed class LaptopCamera
                 return;
             }
 
-            (holder, address, phone) = (null, null, null);
+            (holder, address, phone, stop) = (null, null, null, null);
             Monitor.PulseAll(gate);
         }
 
