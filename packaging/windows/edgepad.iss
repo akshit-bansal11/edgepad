@@ -90,8 +90,10 @@ Name: "{autoprograms}\Edgepad"; Filename: "{app}\Edgepad.exe"
 Name: "{autodesktop}\Edgepad"; Filename: "{app}\Edgepad.exe"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\Edgepad.exe"; Description: "{cm:LaunchProgram,Edgepad}"; Flags: nowait postinstall skipifsilent
-; A silent run (an update from inside the app, winget) starts again what it closed.
+; A setup run as administrator starts nothing: Edgepad would inherit that token.
+Filename: "{app}\Edgepad.exe"; Description: "{cm:LaunchProgram,Edgepad}"; Flags: nowait postinstall skipifsilent; Check: not IsAdmin
+; A silent run (an update from inside the app, winget) starts again what it closed. No administrator check here: the CI
+; runner is an administrator and tests this restart.
 Filename: "{app}\Edgepad.exe"; Parameters: "--background"; Flags: nowait; Check: RestartAfterSilent
 
 [Code]
@@ -149,11 +151,9 @@ begin
   Result := '';
   if IsRunning() then
     WasRunning := True;
+  { WasRunning stays: a copy slow to quit may still go, and DeinitializeSetup then starts it again. }
   if not CloseEdgepad() then
-  begin
-    WasRunning := False;
     Result := CustomMessage('StillRunning');
-  end;
 end;
 
 procedure CurStepChanged(CurStep: TSetupStep);
@@ -172,12 +172,21 @@ begin
   Result := WasRunning and WizardSilent();
 end;
 
-{ A setup that closed Edgepad and then did not install it starts the old copy again. }
+{ A setup that asked Edgepad to quit and then did not install it starts the old copy again. }
 procedure DeinitializeSetup();
 var
-  Code: Integer;
+  Code, Tries: Integer;
 begin
-  if WasRunning and not Installed and FileExists(ExpandConstant('{app}\Edgepad.exe')) then
+  if not WasRunning or Installed or IsAdmin() then
+    Exit;
+  { One that took longer than CloseEdgepad waited is given another minute to go. }
+  Tries := 0;
+  while IsRunning() and (Tries < 120) do
+  begin
+    Sleep(500);
+    Tries := Tries + 1;
+  end;
+  if not IsRunning() and FileExists(ExpandConstant('{app}\Edgepad.exe')) then
     Exec(ExpandConstant('{app}\Edgepad.exe'), '--background', '', SW_SHOWNORMAL, ewNoWait, Code);
 end;
 
