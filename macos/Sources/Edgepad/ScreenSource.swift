@@ -25,9 +25,13 @@ final class MacScreenShare: ScreenShare {
         let id = CGMainDisplayID()
         guard CGDisplayIsActive(id) != 0, let mode = CGDisplayCopyDisplayMode(id) else { return nil }
         let bounds = CGDisplayBounds(id)
+        // Some built-in panels report 0 for their mode's rate; AppKit's first screen is the main display.
+        let hz =
+            mode.refreshRate > 0
+            ? Int(mode.refreshRate.rounded()) : NSScreen.screens.first?.maximumFramesPerSecond ?? 60
         return ScreenDisplay(
             id: id, x: bounds.minX, y: bounds.minY, width: bounds.width, height: bounds.height,
-            pixelWidth: mode.pixelWidth, pixelHeight: mode.pixelHeight)
+            pixelWidth: mode.pixelWidth, pixelHeight: mode.pixelHeight, fps: hz)
     }
 
     func now() -> Int {
@@ -46,18 +50,17 @@ final class MacScreenShare: ScreenShare {
     }
 
     func capture(
-        _ display: ScreenDisplay, width: Int, height: Int, bitrate: Int,
+        _ display: ScreenDisplay, width: Int, height: Int, fps: Int, bitrate: Int,
         events: @escaping (CaptureEvent) -> Void
     ) -> ScreenCapturing {
-        ScreenSource(display: display.id, width: width, height: height, bitrate: bitrate, events: events)
+        ScreenSource(
+            display: display.id, width: width, height: height, fps: fps, bitrate: bitrate, events: events)
     }
 }
 
 /// ScreenCaptureKit into a hardware H.264 encoder. The stream's queue leaves the newest picture here; the view takes
 /// it when the window has room, so nothing queues. `events` are delivered on the main thread.
 private final class ScreenSource: NSObject, ScreenCapturing, SCStreamOutput, SCStreamDelegate, @unchecked Sendable {
-    private static let fps: Int32 = 30
-
     private let events: (CaptureEvent) -> Void
     private let queue = DispatchQueue(label: "edgepad.screen", qos: .userInteractive)
     /// Waits for the encoder, so neither the main thread nor the stream does.
@@ -71,8 +74,12 @@ private final class ScreenSource: NSObject, ScreenCapturing, SCStreamOutput, SCS
     /// Main thread only.
     private var stream: SCStream?
     private var encoder: VTCompressionSession?
+    private let configuration = SCStreamConfiguration()
 
-    init(display: UInt32, width: Int, height: Int, bitrate: Int, events: @escaping (CaptureEvent) -> Void) {
+    init(
+        display: UInt32, width: Int, height: Int, fps: Int, bitrate: Int,
+        events: @escaping (CaptureEvent) -> Void
+    ) {
         self.events = events
         super.init()
         guard let encoder = Self.makeEncoder(width: width, height: height) else {
@@ -81,6 +88,7 @@ private final class ScreenSource: NSObject, ScreenCapturing, SCStreamOutput, SCS
         }
         self.encoder = encoder
         setBitrate(bitrate)
+        setFps(fps)
         SCShareableContent.getExcludingDesktopWindows(false, onScreenWindowsOnly: true) { [weak self] content, error in
             DispatchQueue.main.async {
                 self?.start(content, error, display: display, width: width, height: height)
@@ -103,7 +111,6 @@ private final class ScreenSource: NSObject, ScreenCapturing, SCStreamOutput, SCS
             (kVTCompressionPropertyKey_RealTime, kCFBooleanTrue),
             (kVTCompressionPropertyKey_AllowFrameReordering, kCFBooleanFalse),
             (kVTCompressionPropertyKey_ProfileLevel, kVTProfileLevel_H264_Baseline_AutoLevel),
-            (kVTCompressionPropertyKey_ExpectedFrameRate, NSNumber(value: fps)),
             (kVTCompressionPropertyKey_MaxKeyFrameIntervalDuration, NSNumber(value: 10)),
         ]
         for (key, value) in settings {
@@ -125,14 +132,12 @@ private final class ScreenSource: NSObject, ScreenCapturing, SCStreamOutput, SCS
             report(Self.failure(error))
             return
         }
-        let configuration = SCStreamConfiguration()
         configuration.width = width
         configuration.height = height
         configuration.scalesToFit = true
         configuration.pixelFormat = kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange
         configuration.colorMatrix =
             height >= 720 ? kCVImageBufferYCbCrMatrix_ITU_R_709_2 : kCVImageBufferYCbCrMatrix_ITU_R_601_4
-        configuration.minimumFrameInterval = CMTime(value: 1, timescale: Self.fps)
         configuration.queueDepth = 5
         configuration.showsCursor = true
         configuration.colorSpaceName = CGColorSpace.sRGB
@@ -177,6 +182,12 @@ private final class ScreenSource: NSObject, ScreenCapturing, SCStreamOutput, SCS
             guard let self, !self.isStopped else { return }
             self.events(event)
         }
+    }
+
+    var changed: Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        return fresh && latest != nil
     }
 
     var hasPicture: Bool {
@@ -256,6 +267,22 @@ private final class ScreenSource: NSObject, ScreenCapturing, SCStreamOutput, SCS
         }
         guard copied == noErr else { return nil }
         return AnnexB.convert(data, lengthSize: Int(lengthSize), parameterSets: sets)
+    }
+
+    /// Before the stream starts, only the configuration it will start with changes.
+    func setFps(_ fps: Int) {
+        configuration.minimumFrameInterval = CMTime(value: 1, timescale: CMTimeScale(fps))
+        stream?.updateConfiguration(configuration) { error in
+            if let error {
+                Log.write("The screen capture kept its rate: \(error.localizedDescription)")
+            }
+        }
+        guard let encoder else { return }
+        let status = VTSessionSetProperty(
+            encoder, key: kVTCompressionPropertyKey_ExpectedFrameRate, value: fps as CFNumber)
+        if status != noErr {
+            Log.write("The video encoder kept its expected rate: status \(status)")
+        }
     }
 
     func setBitrate(_ bitsPerSecond: Int) {
