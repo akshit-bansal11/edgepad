@@ -802,8 +802,7 @@ private fun MainActivity.askControl(granted: Boolean) {
         .setMessage(text)
         .setPositiveButton(if (granted) android.R.string.ok else R.string.phone_control_open) { _, _ ->
             if (!granted) openControlSettings()
-        }
-        .setNegativeButton(android.R.string.cancel) { _, _ -> settings.phoneControl = false }
+        }.setNegativeButton(android.R.string.cancel) { _, _ -> settings.phoneControl = false }
         .setOnCancelListener { settings.phoneControl = false }
         .show()
         .also { Consents.guard(it, Consent.CONTROL_SHEET) }

@@ -113,6 +113,7 @@ class LaptopControlService : AccessibilityService() {
             } else {
                 val display =
                     getSystemService(DisplayManager::class.java).getDisplay(Display.DEFAULT_DISPLAY) ?: return null
+
                 // The size gestures use, which a lowered resolution makes smaller than the panel's mode.
                 @Suppress("DEPRECATION")
                 val real = Point().also(display::getRealSize)
