@@ -144,7 +144,7 @@ impl Timeline {
 
 /// The picture turned clockwise by `turn` degrees, as blue, green and red, and its new size.
 pub fn turned(image: &ColorImage, turn: u16) -> (Vec<u8>, usize, usize) {
-    let [width, height] = image.size;
+    let [width, height] = image.size();
     let (across, down) = if turn % 180 == 0 {
         (width, height)
     } else {
@@ -159,7 +159,7 @@ pub fn turned(image: &ColorImage, turn: u16) -> (Vec<u8>, usize, usize) {
                 270 => (width - 1 - y, x),
                 _ => (x, y),
             };
-            let pixel = image.pixels[from_y * width + from_x];
+            let pixel = image.pixels()[from_y * width + from_x];
             out.extend_from_slice(&[pixel.b(), pixel.g(), pixel.r()]);
         }
     }
