@@ -46,7 +46,9 @@ class FlexRate {
 
     /** The fastest round trip of each of the last seconds that had one. */
     private val floors = ArrayDeque<Pair<Long, Int>>()
-    private var bad = 0
+    private var lowSeconds = 0
+    private var shrink = 0
+    private var trip = 0
     private var calm = 0
     private var wait = UP_AFTER_S
     private var steppedUpAt: Long? = null
@@ -92,14 +94,9 @@ class FlexRate {
         while (floors.isNotEmpty() && now - floors.first().first > FLOOR_MS) floors.removeFirst()
         if (roundTrips > 0) floors.addLast(now to fastest)
         val floor = floors.minOfOrNull { it.second }
-        if (due > 0) {
-            val slow = floor != null && roundTrips > 0 && roundTripSum / roundTrips > floor + SLOW_MS
-            val busy = works > 0 && workSum * step * PERCENT > works * SECOND_MS * BUSY_PERCENT
-            val trouble = missed * MISSED_ONE_IN > due || slow || busy
-            if (trouble) troubled(now, busy) else calmer(now)
-            val wanted = floor?.let { ceil(step * it / SECOND_MS.toDouble()).toInt() + 1 } ?: MIN_IN_FLIGHT
-            val room = if (trouble) minOf(wanted, inFlight - 1) else wanted
-            inFlight = room.coerceIn(MIN_IN_FLIGHT, MAX_IN_FLIGHT)
+        if (due > 0 || roundTrips > 0) {
+            judge(now, floor)
+            inFlight = room(floor)
         }
         due = 0
         missed = 0
@@ -110,34 +107,51 @@ class FlexRate {
         workSum = 0
     }
 
-    private fun troubled(
+    private fun judge(
         now: Long,
-        busy: Boolean,
+        floor: Int?,
     ) {
+        if (roundTrips > 0) trip = (roundTripSum / roundTrips).toInt()
+        val late = floor != null && roundTrips > 0 && trip > floor + SLOW_MS
+        val full = missed * MISSED_ONE_IN > due
+        val busy = works > 0 && workSum * step * PERCENT > works * SECOND_MS * BUSY_PERCENT
+        if (!late && !full && !busy) {
+            calmer(now)
+            return
+        }
         calm = 0
-        bad++
-        val failed = steppedUpAt?.let { now - it <= PROVE_MS } == true
-        if (failed) {
-            wait = minOf(wait * 2, MAX_WAIT_S)
-            steppedUpAt = null
-        }
-        val low = bitsPerSecond <= most(step) / LOW_PART
-        if (!fixed && (failed || busy || (bad >= BAD_S && low))) {
-            stepDown()
-        } else {
-            bitsPerSecond = maxOf(MIN_BITS, bitsPerSecond / 4 * 3)
-        }
+        if (late) shrink = minOf(shrink + 1, MAX_IN_FLIGHT - MIN_IN_FLIGHT)
+        if (busy) stepDown(now)
+        if (!late && !full) return
+        // Counted on the bit rate this second ran at, before it is lowered for the next.
+        lowSeconds = if (bitsPerSecond <= most(step) / LOW_PART) lowSeconds + 1 else 0
+        bitsPerSecond = maxOf(MIN_BITS, bitsPerSecond / 4 * 3)
+        if (lowSeconds >= BAD_S) stepDown(now)
     }
 
-    private fun stepDown() {
-        step = STEPS.lastOrNull { it < step } ?: step
+    /** The rate times the round trip, and one. A round trip far over the lowest is a queue, and a queue earns no room. */
+    private fun room(floor: Int?): Int {
+        if (floor == null) return MIN_IN_FLIGHT
+        val used = if (shrink > 0 || trip == 0) floor else minOf(trip, floor + SLOW_MS)
+        val fits = ceil(step * used / SECOND_MS.toDouble()).toInt() + 1
+        return (minOf(fits, MAX_IN_FLIGHT) - shrink).coerceIn(MIN_IN_FLIGHT, MAX_IN_FLIGHT)
+    }
+
+    private fun stepDown(now: Long) {
+        lowSeconds = 0
+        if (fixed) return
+        val below = STEPS.lastOrNull { it < step } ?: return
+        // A step up that did not hold makes the next one wait longer, so that the rate does not swing.
+        if (steppedUpAt?.let { now - it < PROVE_MS } == true) wait = minOf(wait * 2, MAX_WAIT_S)
+        steppedUpAt = null
+        step = below
         bitsPerSecond = minOf(bitsPerSecond, most(step))
-        bad = 0
     }
 
     private fun calmer(now: Long) {
-        bad = 0
-        if (steppedUpAt?.let { now - it > PROVE_MS } == true) {
+        lowSeconds = 0
+        shrink = 0
+        if (steppedUpAt?.let { now - it >= PROVE_MS } == true) {
             steppedUpAt = null
             wait = UP_AFTER_S
         }
@@ -166,7 +180,7 @@ class FlexRate {
         private const val UP_AFTER_S = 5
         private const val MAX_WAIT_S = 60
         private const val BAD_S = 2
-        private const val LOW_PART = 3
+        private const val LOW_PART = 4
 
         /** The highest bit rate at [rate] pictures a second. */
         fun most(rate: Int): Int =

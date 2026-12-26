@@ -43,7 +43,7 @@ class FrameRateTest {
         second(missed = 10)
         assertEquals(60, rate.step)
         assertEquals(7_500_000, rate.bitsPerSecond)
-        repeat(3) { second(roundTripMs = 100) }
+        repeat(4) { second(roundTripMs = 100) }
         assertTrue(rate.step < 60)
         repeat(20) { second(missed = 10) }
         assertEquals(24, rate.step)
@@ -62,7 +62,7 @@ class FrameRateTest {
         rate.limit(90, fixed = false, hot = false)
         repeat(5) { second() }
         assertEquals(90, rate.step)
-        second(missed = 10)
+        second(workMs = 15)
         assertEquals(60, rate.step)
         repeat(9) { second() }
         assertEquals(60, rate.step)
@@ -108,7 +108,7 @@ class FrameRateTest {
         rate.limit(60, fixed = true, hot = false)
         second(roundTripMs = 100)
         assertEquals(7, rate.inFlight)
-        second(roundTripMs = 100, missed = 10)
+        second(roundTripMs = 200, missed = 10)
         assertEquals(6, rate.inFlight)
         rate.limit(120, fixed = true, hot = false)
         repeat(12) { second(roundTripMs = 500) }
