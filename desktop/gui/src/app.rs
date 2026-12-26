@@ -10,7 +10,7 @@ use edgepad_core::{
     action, mark_icon, menu, text, tooltip, Action, Command, Dots, Engine, Event, Item, PipeEngine,
     SampleEngine, Scenario, Theme, VideoUnit,
 };
-use edgepad_gui::pages::{self, Act, Model, PAGES};
+use edgepad_gui::pages::{self, Act, Model, View, PAGES};
 use edgepad_gui::{gpu, text as fonts, video};
 use egui::{TextureOptions, ViewportId};
 use egui_winit::accesskit_winit;
@@ -24,7 +24,7 @@ use winit::dpi::LogicalSize;
 use winit::event::WindowEvent;
 use winit::event_loop::{ActiveEventLoop, ControlFlow, EventLoop, EventLoopProxy};
 use winit::raw_window_handle::{HasWindowHandle, RawWindowHandle};
-use winit::window::{Theme as Frame, Window, WindowId};
+use winit::window::{Fullscreen, Theme as Frame, Window, WindowId};
 
 use crate::taskbar;
 
@@ -36,6 +36,8 @@ enum Wake {
     Picture,
     /// The taskbar changed its shade.
     Taskbar,
+    /// The engine refused a command: the key of the sentence that says why.
+    Refused(&'static str),
     Access(accesskit_winit::Event),
 }
 
@@ -61,6 +63,7 @@ struct App {
     commands: Sender<Command>,
     newest: video::Newest,
     model: Model,
+    view: View,
     sent: BTreeMap<String, String>,
     tray: Option<TrayIcon>,
     tray_shows: Option<(Vec<Item>, Dots, String, bool)>,
@@ -135,9 +138,29 @@ impl App {
         let _ = self.commands.send(command);
     }
 
+    /// Arrives at a page, telling the engine what that and leaving the last one mean.
+    fn go(&mut self, page: &str) {
+        for command in pages::arrive(&mut self.model, &mut self.view, page) {
+            self.run_command(command);
+        }
+        self.full_screen(self.view.full);
+    }
+
+    fn full_screen(&mut self, on: bool) {
+        self.view.full = on;
+        if let Some(shown) = &self.shown {
+            shown
+                .window
+                .set_fullscreen(on.then_some(Fullscreen::Borderless(None)));
+            shown.window.request_redraw();
+        }
+    }
+
     fn open(&mut self, event_loop: &ActiveEventLoop, page: Option<&'static str>) {
         if let Some(page) = page {
-            self.model.page = page;
+            self.go(page);
+        } else if self.shown.is_none() {
+            self.go(self.model.page);
         }
         if let Some(shown) = &self.shown {
             shown.window.set_minimized(false);
@@ -194,6 +217,7 @@ impl App {
     fn close(&mut self) {
         self.shown = None;
         self.model.pictures = [None, None];
+        self.view = View::default();
         let webcam = self.model.webcam == Some(edgepad_core::WebcamState::InUse);
         for stream in edgepad_core::closing(self.model.videos.values(), webcam) {
             self.run_command(Command::CloseVideo { stream });
@@ -304,9 +328,9 @@ impl App {
         };
         let input = shown.input.take_egui_input(&shown.window);
         let mut acts = Vec::new();
-        let model = &self.model;
+        let (model, view) = (&self.model, &mut self.view);
         let mut output = shown.context.run_ui(input, |ui| {
-            acts = pages::draw(ui, model);
+            acts = pages::draw(ui, model, view);
         });
         shown
             .input
@@ -338,10 +362,8 @@ impl App {
         for act in acts {
             match act {
                 Act::Send(command) => self.run_command(command),
-                Act::Go(page) => {
-                    self.model.page = page;
-                    self.redraw();
-                }
+                Act::Go(page) => self.go(page),
+                Act::FullScreen(on) => self.full_screen(on),
                 // The webcam is set up by desktop/app until it goes.
                 Act::WebcamSetup | Act::WebcamRemove => {}
             }
@@ -438,6 +460,10 @@ impl ApplicationHandler<Wake> for App {
             Wake::Tray(_) => {}
             Wake::Menu(event) => self.chosen(event_loop, &event.id.0),
             Wake::Picture => self.redraw(),
+            Wake::Refused(key) => {
+                self.view.fail(key);
+                self.redraw();
+            }
             Wake::Taskbar => {
                 self.refresh_tray();
                 self.redraw();
@@ -554,10 +580,13 @@ pub fn run(args: &[String]) -> Result<(), String> {
 
     let (commands, queued) = channel::<Command>();
     let dispatcher = Arc::clone(&engine);
+    let to_loop = proxy.clone();
     thread::spawn(move || {
         for command in queued {
-            // A refusal is shown by the toast, which comes with the other pages.
-            let _ = dispatcher.dispatch(command);
+            if let Err(error) = dispatcher.dispatch(command) {
+                // Refused only while the app is going away.
+                let _ = to_loop.send_event(Wake::Refused(error.key()));
+            }
         }
     });
     let to_loop = proxy.clone();
@@ -621,6 +650,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
             webcam: None,
             state,
         },
+        view: View::default(),
         sent: BTreeMap::new(),
         tray: None,
         tray_shows: None,

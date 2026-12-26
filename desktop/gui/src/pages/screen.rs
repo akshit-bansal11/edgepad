@@ -13,4 +13,7 @@ impl Page<'_> {
         self.heading(ui, &self.model.t("nav.screen"), 36.0);
         ui.add_space(GAP);
     }
+
+    /// The picture alone, over the whole screen; Esc leaves.
+    pub(super) fn full_screen(&mut self, _ui: &mut Ui) {}
 }

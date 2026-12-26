@@ -15,6 +15,8 @@ pub struct Colours {
     pub line: Color32,
     pub edge: Color32,
     pub danger: Color32,
+    pub raised: Color32,
+    pub scrim: Color32,
 }
 
 const fn rgb(hex: u32) -> Color32 {
@@ -35,6 +37,8 @@ pub fn colours(dark: bool) -> Colours {
             line: rgb(0x2B2C30),
             edge: rgb(0x6B6D75),
             danger: rgb(0xFF6961),
+            raised: rgb(0x222328),
+            scrim: Color32::from_black_alpha(128),
         }
     } else {
         Colours {
@@ -49,6 +53,8 @@ pub fn colours(dark: bool) -> Colours {
             line: rgb(0xDEDFE3),
             edge: rgb(0x878A92),
             danger: rgb(0xD70015),
+            raised: rgb(0xFBFBFD),
+            scrim: Color32::from_black_alpha(102),
         }
     }
 }

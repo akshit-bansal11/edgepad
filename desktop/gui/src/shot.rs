@@ -1,5 +1,5 @@
-//! `--shot out.bmp --page home --lang ar [--dark] [--units file]`: draws one page of the sample into a
-//! picture, with no window. For CI, which looks at what the pages look like.
+//! `--shot out.bmp --page home --lang ar [--dark] [--units file] [--scene name] [--dialog name]`: draws
+//! one page of the sample into a picture, with no window. For CI, which looks at what the pages look like.
 
 use std::collections::{BTreeMap, HashMap};
 use std::sync::mpsc::channel;
@@ -7,7 +7,7 @@ use std::sync::mpsc::channel;
 use edgepad_core::{
     Engine, MediaStatus, SampleEngine, Scenario, Stage, VideoState, VideoUnit, WebcamState,
 };
-use edgepad_gui::pages::{self, Model, PAGES};
+use edgepad_gui::pages::{self, Dialog, Model, View, PAGES};
 use edgepad_gui::{gpu, text, video};
 use egui::{pos2, vec2, TextureOptions};
 use egui_wgpu::{RendererOptions, ScreenDescriptor};
@@ -57,7 +57,16 @@ pub fn run(args: &[String]) -> Result<(), String> {
     let page = option(args, "--page")
         .and_then(|name| PAGES.iter().find(|p| p.0 == name))
         .map_or("home", |p| p.0);
-    let mut state = SampleEngine::new(Scenario::Connected).subscribe().0;
+    let scene = match option(args, "--scene") {
+        Some(name) => serde_json::from_value(name.into()).map_err(|e| e.to_string())?,
+        None => Scenario::Connected,
+    };
+    let dialog = match option(args, "--dialog") {
+        Some(name) => Some(Dialog::named(name).ok_or("no such dialog")?),
+        None => None,
+    };
+    let engine = SampleEngine::new(scene);
+    let mut state = engine.subscribe().0;
     state.settings.language = language.to_string();
     let strings = pages::table(language, &BTreeMap::new());
     edgepad_core::set_strings(strings.clone());
@@ -86,17 +95,31 @@ pub fn run(args: &[String]) -> Result<(), String> {
         pictures[1] = Some(context.load_texture("picture1", image, TextureOptions::LINEAR));
         webcam = Some(WebcamState::Ready);
     }
-    let model = Model {
+    let mut model = Model {
         state,
         strings,
         language: language.to_string(),
         rtl: language == "ar",
-        page,
+        page: "home",
         dark: args.iter().any(|a| a == "--dark"),
         pictures,
         videos,
         webcam,
     };
+    // As the window arrives there, with what it tells the engine.
+    let mut view = View::default();
+    let to = if dialog == Some(Dialog::Pair) {
+        "devices/pair"
+    } else {
+        page
+    };
+    for command in pages::arrive(&mut model, &mut view, to) {
+        // A refusal leaves the picture as the sample was.
+        let _ = engine.dispatch(command);
+    }
+    let now = engine.subscribe().0;
+    model.state.pairing = now.pairing;
+    view.dialog = dialog;
 
     let instance = wgpu::Instance::new(wgpu::InstanceDescriptor {
         backends: wgpu::Backends::DX12,
@@ -127,7 +150,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
             ..egui::RawInput::default()
         };
         let mut drawn = context.run_ui(input, |ui| {
-            pages::draw(ui, &model);
+            pages::draw(ui, &model, &mut view);
         });
         textures.push(std::mem::take(&mut drawn.textures_delta));
         output = Some(drawn);

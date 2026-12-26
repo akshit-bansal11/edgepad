@@ -6,7 +6,7 @@ use std::sync::Arc;
 
 use edgepad_core::{
     CaptureKind, Command, Direction, Facing, Link, MediaStatus, Snapshot, Stage, Switch,
-    VideoState, WebcamState,
+    Status, VideoState, WebcamState,
 };
 use egui::epaint::{Mesh, Vertex};
 use egui::{
@@ -24,6 +24,9 @@ pub mod files;
 pub mod macros;
 pub mod screen;
 pub mod settings;
+pub mod widgets;
+
+pub use widgets::{Btn, Kind};
 
 pub const PAGES: [(&str, &str, &str); 9] = [
     ("home", "house", "nav.home"),
@@ -42,6 +45,8 @@ pub const PAGES: [(&str, &str, &str); 9] = [
 pub enum Act {
     Send(Command),
     Go(&'static str),
+    /// The screen's picture alone, or back.
+    FullScreen(bool),
     WebcamSetup,
     WebcamRemove,
 }
@@ -98,21 +103,219 @@ impl Model {
     }
 }
 
-#[derive(Clone, Copy, PartialEq)]
-enum Kind {
-    Plain,
-    Primary,
-    Ghost,
-}
-
 /// An alert: its icon, its sentence and its buttons.
 type Notice = (&'static str, String, Vec<(String, Command, Kind, bool)>);
 
-/// What every part of a page needs: where it mirrors and in which colours.
-struct Page<'a> {
+/// What every part of a page needs: where it mirrors, in which colours, and what only the window knows.
+pub struct Page<'a> {
     model: &'a Model,
+    view: &'a mut View,
     c: Colours,
     acts: Vec<Act>,
+}
+
+/// The dialog that is open. There is only ever one.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Dialog {
+    Pair,
+    RemoveWebcam,
+    /// The macro's place in the list.
+    DeleteMacro(usize),
+    Unsaved,
+    Folders,
+}
+
+impl Dialog {
+    /// The dialog of that name, for the pictures CI takes.
+    pub fn named(name: &str) -> Option<Self> {
+        match name {
+            "pair" => Some(Dialog::Pair),
+            "removeWebcam" => Some(Dialog::RemoveWebcam),
+            "deleteMacro" => Some(Dialog::DeleteMacro(0)),
+            "unsaved" => Some(Dialog::Unsaved),
+            "folders" => Some(Dialog::Folders),
+            _ => None,
+        }
+    }
+}
+
+/// What only the window knows. It goes when the window does.
+#[derive(Default)]
+pub struct View {
+    pub screen: screen::State,
+    pub files: files::State,
+    pub macros: macros::State,
+    pub devices: devices::State,
+    pub agents: agents::State,
+    pub settings: settings::State,
+    pub dialog: Option<Dialog>,
+    /// The window shows the screen's picture alone.
+    pub full: bool,
+    /// The key of the sentence in the toast, and when by egui's clock it goes.
+    toast: Option<(&'static str, Option<f64>)>,
+    /// The dialog on screen and what had the keyboard before it.
+    held: Option<(Dialog, Option<Id>)>,
+    /// The dialog was not there a frame ago.
+    fresh: bool,
+    /// The page is to be shown from its top.
+    top: bool,
+    /// The skip link was pressed.
+    skip: bool,
+}
+
+impl View {
+    /// Says for six seconds why a command was refused.
+    pub fn fail(&mut self, key: &'static str) {
+        self.toast = Some((key, None));
+    }
+}
+
+const TOAST: f64 = 6.0;
+
+/// Goes to a page as app.js `arrive` and `leave` do, and gives what the engine is to be told.
+/// `devices/pair` is the Devices page with the pairing dialog up.
+pub fn arrive(model: &mut Model, view: &mut View, to: &str) -> Vec<Command> {
+    let pair = to == "devices/pair";
+    let to = if pair { "devices" } else { to };
+    let page = PAGES.iter().find(|p| p.0 == to).map_or("home", |p| p.0);
+    let mut told = Vec::new();
+    // Whatever way the dialog goes, the pairing code goes with it.
+    if view.dialog.take() == Some(Dialog::Pair) {
+        told.push(Command::ClosePairing);
+    }
+    if pair {
+        view.dialog = Some(Dialog::Pair);
+        // The code is a secret: it is asked for only while the dialog is up.
+        let pairing = &model.state.pairing;
+        if pairing.qr_allowed && pairing.listening {
+            told.push(Command::OpenPairing);
+        }
+    }
+    // Security is held open only while its page is in front.
+    if page != "devices" && model.state.security.open {
+        told.push(Command::CloseSecurity);
+    }
+    view.devices.arrive();
+    if model.page != page {
+        told.extend(leave(model));
+        view.full = false;
+    }
+    model.page = page;
+    view.top = true;
+    // A plugin an update left behind is brought up to date.
+    if matches!(page, "integrations" | "developers") {
+        told.push(Command::RefreshAgents);
+    }
+    told
+}
+
+/// A picture goes with its page: it is cleared, and the engine hears that nobody shows it.
+fn leave(model: &mut Model) -> Option<Command> {
+    let (stream, told) = match model.page {
+        "screen" => (2, model.state.screen.status),
+        "camera" => (3, model.state.camera.status),
+        _ => return None,
+    };
+    // An installed webcam goes on without its page.
+    let webcam = matches!(
+        model.webcam,
+        Some(WebcamState::Ready | WebcamState::InUse)
+    );
+    if stream == 3 && webcam {
+        return None;
+    }
+    let on = model
+        .videos
+        .get(&stream)
+        .is_some_and(|v| v.state != Stage::Off);
+    if !on && told == MediaStatus::Off {
+        return None;
+    }
+    model.videos.remove(&stream);
+    model.pictures[usize::from(stream) - 2] = None;
+    Some(Command::CloseVideo { stream })
+}
+
+impl Page<'_> {
+    /// Opens a dialog. The pairing code is asked for as its dialog opens.
+    pub fn open_dialog(&mut self, dialog: Dialog) {
+        let pairing = &self.model.state.pairing;
+        if dialog == Dialog::Pair && pairing.qr_allowed && pairing.listening {
+            self.acts.push(Act::Send(Command::OpenPairing));
+        }
+        self.view.dialog = Some(dialog);
+    }
+
+    pub fn close_dialog(&mut self, ui: &Ui) {
+        if self.view.dialog.take() == Some(Dialog::Pair) {
+            self.acts.push(Act::Send(Command::ClosePairing));
+        }
+        // The next frame gives the keyboard back.
+        ui.ctx().request_repaint();
+    }
+
+    /// Moves the keyboard into a dialog that came and back from one that went, and draws it.
+    fn dialogs(&mut self, ui: &mut Ui) {
+        let view = &mut *self.view;
+        view.fresh = false;
+        match (view.dialog, view.held) {
+            (Some(now), None) => {
+                view.held = Some((now, ui.memory(egui::Memory::focused)));
+                view.fresh = true;
+            }
+            (Some(now), Some((before, back))) if now != before => {
+                view.held = Some((now, back));
+                view.fresh = true;
+            }
+            (None, Some((_, back))) => {
+                view.held = None;
+                if let Some(back) = back {
+                    ui.memory_mut(|m| m.request_focus(back));
+                }
+            }
+            _ => {}
+        }
+        match self.view.dialog {
+            Some(Dialog::Pair) => self.pair_dialog(ui),
+            Some(Dialog::RemoveWebcam) => self.webcam_dialog(ui),
+            Some(dialog) => self.macro_dialog(ui, dialog),
+            None => {}
+        }
+    }
+
+    fn webcam_dialog(&mut self, ui: &mut Ui) {
+        let m = self.model;
+        let buttons = [
+            Btn::new(m.t("common.cancel"), Kind::Plain),
+            Btn::new(m.t("webcam.remove"), Kind::Danger),
+        ];
+        let body = |page: &mut Self, ui: &mut Ui| {
+            let style = page.style(BODY, Weight::Regular, page.c.ink);
+            page.paragraph(ui, &m.t("webcam.removeBody"), style, false);
+        };
+        if let Some(pressed) = self.modal(ui, &m.t("webcam.removeTitle"), body, &buttons) {
+            if pressed == 1 {
+                self.acts.push(Act::WebcamRemove);
+            }
+            self.close_dialog(ui);
+        }
+    }
+
+    fn toast(&mut self, ui: &Ui) {
+        let Some((key, until)) = self.view.toast else {
+            return;
+        };
+        let now = ui.input(|i| i.time);
+        let until = until.unwrap_or(now + TOAST);
+        if now >= until {
+            self.view.toast = None;
+            return;
+        }
+        self.view.toast = Some((key, Some(until)));
+        ui.ctx()
+            .request_repaint_after(std::time::Duration::from_secs_f64(until - now));
+        self.toast_box(ui, &self.model.t(key));
+    }
 }
 
 const GAP: f32 = 32.0;
@@ -121,7 +324,7 @@ const BODY: f32 = 15.0;
 const TITLE: f32 = 20.0;
 
 impl Page<'_> {
-    fn style(&self, size: f32, weight: Weight, colour: Color32) -> Style {
+    pub fn style(&self, size: f32, weight: Weight, colour: Color32) -> Style {
         Style {
             size,
             weight,
@@ -130,7 +333,7 @@ impl Page<'_> {
     }
 
     /// `rect` as it lies in a right-to-left language inside `within`.
-    fn flip(&self, rect: Rect, within: Rect) -> Rect {
+    pub fn flip(&self, rect: Rect, within: Rect) -> Rect {
         if !self.model.rtl {
             return rect;
         }
@@ -140,7 +343,7 @@ impl Page<'_> {
 
     /// Text in `rect` from its start, centred on its height, and known to screen readers. What does not
     /// fit the width goes on the next line: nothing runs past its padding.
-    fn put(&self, ui: &mut Ui, rect: Rect, text: &str, style: Style) {
+    pub fn put(&self, ui: &mut Ui, rect: Rect, text: &str, style: Style) {
         let lines = wrap(ui.painter(), text, style, self.model.rtl, rect.width());
         let step = style.size * 1.35;
         let top = rect.center().y - step * lines.len() as f32 / 2.0;
@@ -153,7 +356,7 @@ impl Page<'_> {
     }
 
     /// Lines already broken, down from `top`, each at the start side of `rect`.
-    fn lines(&self, ui: &Ui, rect: Rect, top: f32, lines: Vec<Arc<Galley>>, style: Style) {
+    pub fn lines(&self, ui: &Ui, rect: Rect, top: f32, lines: Vec<Arc<Galley>>, style: Style) {
         let step = style.size * 1.35;
         for (i, galley) in lines.into_iter().enumerate() {
             let x = if self.model.rtl {
@@ -167,12 +370,12 @@ impl Page<'_> {
         }
     }
 
-    fn width(&self, ui: &Ui, text: &str, style: Style) -> f32 {
+    pub fn width(&self, ui: &Ui, text: &str, style: Style) -> f32 {
         line(ui.painter(), text, style, self.model.rtl).size().x
     }
 
     /// Lines of text down the page, in the width there is.
-    fn paragraph(&self, ui: &mut Ui, text: &str, style: Style, centred: bool) {
+    pub fn paragraph(&self, ui: &mut Ui, text: &str, style: Style, centred: bool) {
         let width = ui.available_width();
         for galley in wrap(ui.painter(), text, style, self.model.rtl, width) {
             let height = style.size * 1.5;
@@ -193,7 +396,7 @@ impl Page<'_> {
     }
 
     /// The ring around whatever the keyboard is on.
-    fn ring(&self, ui: &Ui, response: &Response, rect: Rect, radius: f32) {
+    pub fn ring(&self, ui: &Ui, response: &Response, rect: Rect, radius: f32) {
         if response.has_focus() {
             ui.painter().rect_stroke(
                 rect.expand(2.0),
@@ -205,7 +408,7 @@ impl Page<'_> {
     }
 
     /// Something that can be pressed: named for screen readers, reachable by keyboard.
-    fn press(&self, ui: &mut Ui, rect: Rect, id: Id, name: &str, enabled: bool) -> Response {
+    pub fn press(&self, ui: &mut Ui, rect: Rect, id: Id, name: &str, enabled: bool) -> Response {
         let sense = if enabled {
             Sense::click()
         } else {
@@ -219,7 +422,7 @@ impl Page<'_> {
         response
     }
 
-    fn button_width(&self, ui: &Ui, label: &str, glyph: Option<&str>, icon_only: bool) -> f32 {
+    pub fn button_width(&self, ui: &Ui, label: &str, glyph: Option<&str>, icon_only: bool) -> f32 {
         if icon_only {
             return 40.0;
         }
@@ -229,7 +432,7 @@ impl Page<'_> {
     }
 
     #[allow(clippy::too_many_arguments)]
-    fn button(
+    pub fn button(
         &self,
         ui: &mut Ui,
         rect: Rect,
@@ -239,6 +442,19 @@ impl Page<'_> {
         enabled: bool,
         icon_only: bool,
     ) -> bool {
+        let look = (label, glyph, kind);
+        self.button_response(ui, rect, look, enabled, icon_only)
+            .clicked()
+    }
+
+    fn button_response(
+        &self,
+        ui: &mut Ui,
+        rect: Rect,
+        (label, glyph, kind): (&str, Option<&str>, Kind),
+        enabled: bool,
+        icon_only: bool,
+    ) -> Response {
         let id = ui.scope_id().with(("button", label, rect.top() as i32));
         let response = self.press(ui, rect, id, label, enabled);
         let c = self.c;
@@ -249,8 +465,15 @@ impl Page<'_> {
             Kind::Primary => (c.faint, c.ink),
             Kind::Ghost if hovered => (c.faint, c.ink),
             Kind::Ghost => (Color32::TRANSPARENT, c.ink),
+            Kind::Danger => (c.faint, c.danger),
+            Kind::GhostDanger if hovered => (c.faint, c.danger),
+            Kind::GhostDanger => (Color32::TRANSPARENT, c.danger),
+            Kind::Pressed => (c.accent_soft, c.accent),
         };
-        if hovered && kind != Kind::Ghost {
+        if kind == Kind::Pressed {
+            response.widget_info(|| WidgetInfo::selected(Role::Button, enabled, true, label));
+        }
+        if hovered && !matches!(kind, Kind::Ghost | Kind::GhostDanger) {
             fill = fill.gamma_multiply(0.92);
         }
         if !enabled {
@@ -284,11 +507,11 @@ impl Page<'_> {
             let place = Align2::CENTER_CENTER.anchor_size(area.center(), galley.size());
             ui.painter().galley(place.min, galley, ink);
         }
-        response.clicked()
+        response
     }
 
     /// A button on a line of its own, centred.
-    fn lone_button(&self, ui: &mut Ui, label: &str, glyph: Option<&str>, kind: Kind) -> bool {
+    pub fn lone_button(&self, ui: &mut Ui, label: &str, glyph: Option<&str>, kind: Kind) -> bool {
         let width = self.button_width(ui, label, glyph, false);
         let (row, _) = ui.allocate_exact_size(vec2(ui.available_width(), 40.0), Sense::hover());
         let rect = Rect::from_center_size(row.center(), vec2(width, 40.0));
@@ -296,7 +519,7 @@ impl Page<'_> {
     }
 
     /// A heading with what may be done about it at its far end.
-    fn heading(&self, ui: &mut Ui, text: &str, size: f32) -> Rect {
+    pub fn heading(&self, ui: &mut Ui, text: &str, size: f32) -> Rect {
         let (rect, _) = ui.allocate_exact_size(
             vec2(ui.available_width(), (size * 1.25).max(40.0)),
             Sense::hover(),
@@ -305,7 +528,7 @@ impl Page<'_> {
         rect
     }
 
-    fn blank(&self, ui: &mut Ui, glyph: &str, title: &str) {
+    pub fn blank(&self, ui: &mut Ui, glyph: &str, title: &str) {
         ui.add_space(48.0);
         let (rect, _) = ui.allocate_exact_size(vec2(ui.available_width(), 40.0), Sense::hover());
         let at = Rect::from_center_size(rect.center(), Vec2::splat(40.0));
@@ -321,7 +544,7 @@ impl Page<'_> {
     }
 
     /// A card drawn behind what `inside` lays out.
-    fn card(&mut self, ui: &mut Ui, inside: impl FnOnce(&mut Self, &mut Ui)) {
+    pub fn card(&mut self, ui: &mut Ui, inside: impl FnOnce(&mut Self, &mut Ui)) {
         let background = ui.painter().add(egui::Shape::Noop);
         let outer = ui.available_rect_before_wrap();
         let mut content = outer.shrink2(vec2(24.0, 0.0));
@@ -340,60 +563,21 @@ impl Page<'_> {
     }
 
     /// A line between two rows of a card.
-    fn rule(&self, ui: &mut Ui) {
+    pub fn rule(&self, ui: &mut Ui) {
         let (rect, _) = ui.allocate_exact_size(vec2(ui.available_width(), 1.0), Sense::hover());
         ui.painter().rect_filled(rect, 0.0, self.c.line);
     }
 
-    fn tile(&self, ui: &Ui, rect: Rect, glyph: &str) {
+    pub fn tile(&self, ui: &Ui, rect: Rect, glyph: &str) {
         ui.painter().rect_filled(rect, 10.0, self.c.faint);
         let at = Rect::from_center_size(rect.center(), Vec2::splat(20.0));
         icons::icon(ui.painter(), glyph, at, self.c.dim);
     }
 
-    /// A row of a card: a label and, at its far end, the switch.
-    fn switch(&mut self, ui: &mut Ui, key: Switch, label: &str) {
+    /// A switch of the settings.
+    pub fn switch(&mut self, ui: &mut Ui, key: Switch, label: &str) {
         let on = self.model.state.settings.is_on(key);
-        let style = self.style(BODY, Weight::Regular, self.c.ink);
-        let wide = ui.available_width();
-        let lines = wrap(ui.painter(), label, style, self.model.rtl, wide - 60.0);
-        let words = BODY * 1.35 * lines.len() as f32;
-        let (row, _) = ui.allocate_exact_size(vec2(wide, (words + 8.0).max(48.0)), Sense::hover());
-        let response = ui.interact(row, ui.scope_id().with(label), Sense::click());
-        response.widget_info(|| WidgetInfo::selected(Role::Switch, true, on, label));
-        let text = Rect::from_min_max(row.min, pos2(row.right() - 60.0, row.bottom()));
-        let text = self.flip(text, row);
-        self.lines(ui, text, row.center().y - words / 2.0, lines, style);
-        let track = Rect::from_min_size(
-            pos2(row.right() - 44.0, row.center().y - 13.0),
-            vec2(44.0, 26.0),
-        );
-        let track = self.flip(track, row);
-        let (fill, edge, knob) = if on {
-            (self.c.accent, self.c.accent, self.c.on_accent)
-        } else {
-            (self.c.card, self.c.edge, self.c.edge)
-        };
-        ui.painter().rect(
-            track,
-            13.0,
-            fill,
-            Stroke::new(1.0, edge),
-            StrokeKind::Inside,
-        );
-        let from_start = if on { 31.0 } else { 13.0 };
-        let x = if self.model.rtl {
-            track.right() - from_start
-        } else {
-            track.left() + from_start
-        };
-        ui.painter()
-            .circle_filled(pos2(x, track.center().y), 9.0, knob);
-        self.ring(ui, &response, track, 13.0);
-        if response.on_hover_cursor(CursorIcon::PointingHand).clicked() {
-            self.acts
-                .push(Act::Send(Command::SetSwitch { key, on: !on }));
-        }
+        self.toggle(ui, label, on, Command::SetSwitch { key, on: !on });
     }
 
     fn can_show(&self) -> bool {
@@ -536,7 +720,7 @@ impl Page<'_> {
             }
             self.blank(ui, "qr-code", &m.state.status.text);
             if self.lone_button(ui, &m.t("tray.pair"), Some("qr-code"), Kind::Primary) {
-                self.acts.push(Act::Go("devices"));
+                self.acts.push(Act::Go("devices/pair"));
             }
             return;
         };
@@ -627,7 +811,7 @@ impl Page<'_> {
                 Some(Command::SendFiles { paths: Vec::new() }),
                 true,
             ),
-            ("qr-code", "tray.pair", "devices", None, true),
+            ("qr-code", "tray.pair", "devices/pair", None, true),
         ];
         let columns = if ui.ctx().content_rect().width() < 900.0 {
             2
@@ -915,7 +1099,7 @@ impl Page<'_> {
         if let Some((label, glyph, kind, command)) = button {
             if self.lone_button(&mut child, &label, glyph, kind) {
                 self.acts
-                    .push(command.map_or(Act::Go("devices"), Act::Send));
+                    .push(command.map_or(Act::Go("devices/pair"), Act::Send));
             }
         }
         status
@@ -996,7 +1180,18 @@ impl Page<'_> {
                 pos2(row.right() - 240.0, row.center().y - 20.0),
                 vec2(240.0, 40.0),
             );
-            page.facing(ui, page.flip(field, row));
+            let options = [
+                (Facing::Back, m.t("camera.back")),
+                (Facing::Front, m.t("camera.front")),
+            ];
+            let field = page.flip(field, row);
+            let picked = page.drop_down(ui, field, &m.t("camera.facing"), &options, facing);
+            if let Some(facing) = picked {
+                page.acts.push(Act::Send(Command::CameraLive {
+                    on: camera.live,
+                    facing,
+                }));
+            }
         });
         ui.add_space(GAP);
 
@@ -1067,67 +1262,6 @@ impl Page<'_> {
         }
     }
 
-    /// Back or front, as a list that drops from the field.
-    fn facing(&mut self, ui: &mut Ui, rect: Rect) {
-        let m = self.model;
-        let c = self.c;
-        let facing = m.state.camera.facing;
-        let live = m.state.camera.live;
-        let word = |f: Facing| match f {
-            Facing::Back => m.t("camera.back"),
-            Facing::Front => m.t("camera.front"),
-        };
-        let name = format!("{}: {}", m.t("camera.facing"), word(facing));
-        let response = self.press(ui, rect, ui.scope_id().with("facing"), &name, true);
-        ui.painter().rect(
-            rect,
-            10.0,
-            c.card,
-            Stroke::new(1.0, c.edge),
-            StrokeKind::Inside,
-        );
-        self.ring(ui, &response, rect, 10.0);
-        let text = Rect::from_min_max(
-            pos2(rect.left() + 12.0, rect.top()),
-            pos2(rect.right() - 36.0, rect.bottom()),
-        );
-        let text = self.flip(text, rect);
-        self.put(
-            ui,
-            text,
-            &word(facing),
-            self.style(BODY, Weight::Regular, c.ink),
-        );
-        let chevron = Rect::from_min_size(
-            pos2(rect.right() - 28.0, rect.center().y - 8.0),
-            Vec2::splat(16.0),
-        );
-        let at = self.flip(chevron, rect).center();
-        let stroke = Stroke::new(1.5, c.ink);
-        ui.painter()
-            .line_segment([at + vec2(-4.0, -2.0), at + vec2(0.0, 2.0)], stroke);
-        ui.painter()
-            .line_segment([at + vec2(0.0, 2.0), at + vec2(4.0, -2.0)], stroke);
-        egui::Popup::menu(&response).show(|ui| {
-            ui.set_width(rect.width() - 16.0);
-            for f in [Facing::Back, Facing::Front] {
-                let (row, _) =
-                    ui.allocate_exact_size(vec2(ui.available_width(), 36.0), Sense::hover());
-                let kind = if f == facing {
-                    Kind::Plain
-                } else {
-                    Kind::Ghost
-                };
-                if self.button(ui, row, &word(f), None, kind, true, false) {
-                    self.acts.push(Act::Send(Command::CameraLive {
-                        on: live,
-                        facing: f,
-                    }));
-                }
-            }
-        });
-    }
-
     fn webcam(&mut self, ui: &mut Ui) {
         let m = self.model;
         let Some(state) = m.webcam else {
@@ -1166,7 +1300,11 @@ impl Page<'_> {
                 let rect = Rect::from_min_max(pos2(row.right() - width, row.top()), row.max);
                 let rect = page.flip(rect, row);
                 if page.button(ui, rect, &label, None, kind, true, false) {
-                    page.acts.push(act);
+                    if act == Act::WebcamRemove {
+                        page.view.dialog = Some(Dialog::RemoveWebcam);
+                    } else {
+                        page.acts.push(act);
+                    }
                 }
             }
             ui.add_space(8.0);
@@ -1307,16 +1445,29 @@ fn logo(ui: &mut Ui, rect: Rect) {
 }
 
 /// Draws the whole window and says what was asked for.
-pub fn draw(ui: &mut Ui, model: &Model) -> Vec<Act> {
+pub fn draw(ui: &mut Ui, model: &Model, view: &mut View) -> Vec<Act> {
     let mut page = Page {
         model,
+        view,
         c: colours(model.dark),
         acts: Vec::new(),
     };
     ui.style_mut().spacing.item_spacing = Vec2::ZERO;
-    ui.visuals_mut().widgets.inactive.fg_stroke.color = page.c.ink;
+    let visuals = ui.visuals_mut();
+    visuals.widgets.inactive.fg_stroke.color = page.c.ink;
+    visuals.selection.bg_fill = page.c.accent.gamma_multiply(0.3);
+    visuals.text_cursor.stroke = Stroke::new(2.0, page.c.ink);
     let window = ui.ctx().content_rect();
     ui.painter().rect_filled(window, 0.0, page.c.panel);
+    if page.view.full && model.page == "screen" {
+        if ui.input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::Escape)) {
+            page.acts.push(Act::FullScreen(false));
+        }
+        page.full_screen(ui);
+        return page.acts;
+    }
+    // Drawn first, so that Tab reaches it first.
+    page.skip_link(ui);
     let narrow = window.width() < 900.0;
     let side = if narrow { 68.0 } else { 220.0 };
     let nav = Rect::from_min_size(window.min, vec2(side, window.height()));
@@ -1330,18 +1481,23 @@ pub fn draw(ui: &mut Ui, model: &Model) -> Vec<Act> {
     let main = page.flip(main, window);
     let mut child = ui.new_child(egui::UiBuilder::new().id_salt("main").max_rect(main));
     child.set_clip_rect(main);
-    egui::ScrollArea::vertical()
+    let mut scroll = egui::ScrollArea::vertical()
         .id_salt(model.page)
-        .auto_shrink(false)
-        .show(&mut child, |ui| {
-            let (sides, top) = if narrow { (24.0, 24.0) } else { (48.0, 32.0) };
-            let width = (ui.available_width() - 2.0 * sides).min(960.0);
-            let left = ui.cursor().left() + (ui.available_width() - width) / 2.0;
-            let column = Rect::from_min_size(
-                pos2(left, ui.cursor().top() + top),
-                vec2(width, f32::INFINITY),
-            );
-            let mut inner = ui.new_child(egui::UiBuilder::new().max_rect(column));
+        .auto_shrink(false);
+    if std::mem::take(&mut page.view.top) {
+        scroll = scroll.vertical_scroll_offset(0.0);
+    }
+    scroll.show(&mut child, |ui| {
+        let (sides, top) = if narrow { (24.0, 24.0) } else { (48.0, 32.0) };
+        let width = (ui.available_width() - 2.0 * sides).min(960.0);
+        let left = ui.cursor().left() + (ui.available_width() - width) / 2.0;
+        let column = Rect::from_min_size(
+            pos2(left, ui.cursor().top() + top),
+            vec2(width, f32::INFINITY),
+        );
+        let mut inner = ui.new_child(egui::UiBuilder::new().max_rect(column));
+        page.main_start(&mut inner);
+        if model.state.health.status == Status::Ready {
             match model.page {
                 "home" => page.home(&mut inner),
                 "camera" => page.camera(&mut inner),
@@ -1354,8 +1510,14 @@ pub fn draw(ui: &mut Ui, model: &Model) -> Vec<Act> {
                 "settings" => page.settings(&mut inner),
                 _ => {}
             }
-            let used = inner.min_rect().bottom() + 48.0 - ui.cursor().top();
-            ui.allocate_space(vec2(ui.available_width(), used));
-        });
+        } else {
+            let key = PAGES.iter().find(|p| p.0 == model.page).map_or("", |p| p.2);
+            page.body(&mut inner, key);
+        }
+        let used = inner.min_rect().bottom() + 48.0 - ui.cursor().top();
+        ui.allocate_space(vec2(ui.available_width(), used));
+    });
+    page.dialogs(ui);
+    page.toast(ui);
     page.acts
 }

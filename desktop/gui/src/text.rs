@@ -55,6 +55,11 @@ fn family(script: Script, weight: Weight) -> FontFamily {
     FontFamily::Name(format!("{script}{weight}").into())
 }
 
+/// The family for text that is typed, which egui lays out itself.
+pub fn regular() -> FontFamily {
+    family(Script::Latin, Weight::Regular)
+}
+
 /// The first of the files that Windows has, at the face nearest to the weight.
 fn system(names: &[&'static str], weight: u16) -> Option<FontData> {
     names.iter().find_map(|name| {
