@@ -22,7 +22,7 @@ internal enum CameraSetupResult
 internal static class CameraSetup
 {
     public const string Host = "edgepad-camera-host.exe";
-    private const string Setup = "edgepad-camera-setup.exe";
+    public const string Setup = "edgepad-camera-setup.exe";
     private const string Dll = "edgepad_camera.dll";
 
     // camera/common/src/lib.rs CLSID_TEXT.
@@ -49,6 +49,22 @@ internal static class CameraSetup
             var files = AppFiles.Prepare(Resource, [Host, Setup, Dll], anchor, relative, elevated);
             AppFiles.Prune(Path.Combine(AppFiles.Root(elevated), "app"), Program.Version);
             return (Path.Combine(anchor, relative), files);
+        }
+    }
+
+    /// <summary>Whether Windows has an Edgepad Camera, of any build.</summary>
+    public static bool IsPresent()
+    {
+        try
+        {
+            using var machine = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry64);
+            using var key = machine.OpenSubKey(Class);
+            return key is not null;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Security.SecurityException)
+        {
+            Log.Write($"The camera's installation could not be read: {e.GetType().Name}");
+            return false;
         }
     }
 

@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Diagnostics;
+using Microsoft.Win32;
 
 namespace Edgepad.Network;
 
@@ -62,7 +63,26 @@ internal static class Firewall
     public static void Allow(Action<bool> done) =>
         _ = Task.Run(RunElevated).ContinueWith(task => done(task.Result), TaskScheduler.FromCurrentSynchronizationContext());
 
-    private static string Quotable(string exe) =>
+    /// <summary>Whether a rule in Windows' stored list names <paramref name="exe"/>. Pure.</summary>
+    internal static bool Names(string rule, string exe) => rule.Contains($"|App={exe}|", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>Whether Windows Firewall has any rule for <paramref name="exe"/>. Reading needs no rights; true when unreadable.</summary>
+    public static bool HasRuleFor(string exe)
+    {
+        try
+        {
+            using var rules = Registry.LocalMachine.OpenSubKey(
+                @"SYSTEM\CurrentControlSet\Services\SharedAccess\Parameters\FirewallPolicy\FirewallRules");
+            return rules is null || rules.GetValueNames().Any(name => rules.GetValue(name) is string rule && Names(rule, exe));
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Security.SecurityException)
+        {
+            Log.Write($"The firewall rules could not be read: {e.GetType().Name}");
+            return true;
+        }
+    }
+
+    internal static string Quotable(string exe) =>
         exe.Contains('"', StringComparison.Ordinal) || exe.Contains('%', StringComparison.Ordinal)
             ? throw new ArgumentException("An exe path with a quote or a percent sign in it", nameof(exe))
             : exe;

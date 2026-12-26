@@ -1,7 +1,7 @@
 name: Release
 
 # Push a tag such as v0.1.0 to publish. All four apps pass their quality gates, then a signed APK, a
-# self-contained exe, a zipped Mac app and a Linux tar.gz are attached to a GitHub Release named for the
+# self-contained exe, a Windows installer of that exe (Edgepad-0.1.0-setup.exe), a zipped Mac app and a Linux tar.gz are attached to a GitHub Release named for the
 # version, Edgepad-0.1.0.apk, Edgepad-0.1.0.exe, Edgepad-0.1.0-mac.zip, Edgepad-0.1.0-linux-x64.tar.gz and Edgepad-0.1.0-linux-arm64.tar.gz, so
 # several downloads on one phone or laptop can be told apart. Edgepad-0.1.0-store.apk is the same app with
 # no updater and no install permission, for F-Droid and IzzyOnDroid. That gave up the
@@ -360,9 +360,33 @@ jobs:
             Edgepad-linux-arm64.tar.gz
           if-no-files-found: error
 
+  # The installer, from the very exe that is released: after the sign job, which replaces it when SignPath signs it.
+  setup:
+    needs: sign
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: exe
+          path: exe
+      - name: Build the setup
+        shell: pwsh
+        run: |
+          $version = if ($env:VERSION) { $env:VERSION } else { $env:GITHUB_REF_NAME.TrimStart('v') }
+          ./packaging/windows/build.ps1 -Exe exe/Edgepad.exe -Version $version -Out setup
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: setup
+          path: setup/*-setup.exe
+          if-no-files-found: error
+
   # Names the files and takes their sums. Holds no key and publishes nothing.
   stage:
-    needs: [sign, windows, macos, linux]
+    needs: [sign, windows, setup, macos, linux]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -374,6 +398,11 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: exe
+          path: dist
+      # Already named for the version, and listed in SHA256SUMS.txt by the Edgepad-*.exe below.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: setup
           path: dist
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:

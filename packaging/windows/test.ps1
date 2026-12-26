@@ -1,0 +1,101 @@
+# CI only: installs, upgrades and uninstalls the setup on a throwaway Windows runner and checks each step.
+#
+#   pwsh packaging/windows/test.ps1 -Setup setup\Edgepad-1.0.0-setup.exe -Upgrade setup\Edgepad-1.0.1-setup.exe
+param(
+    [Parameter(Mandatory)][string]$Setup,
+    [Parameter(Mandatory)][string]$Upgrade
+)
+
+$ErrorActionPreference = 'Stop'
+if (-not $env:CI) { throw 'This test installs and removes Edgepad: it runs on a CI runner only.' }
+
+$app = Join-Path $env:LOCALAPPDATA 'Programs\Edgepad'
+$exe = Join-Path $app 'Edgepad.exe'
+$uninstallKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\{C9E1B2A4-6F3D-4E7B-9A51-2D8C0F4A7B16}_is1'
+$runKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
+$verbs = 'HKCU:\Software\Classes\*\shell\Edgepad', 'HKCU:\Software\Classes\Directory\shell\Edgepad'
+$camera = 'HKLM:\SOFTWARE\Classes\CLSID\{7A1F3C52-9D0E-4B8A-A6C4-2F5B8E91D7C3}'
+$settings = Join-Path $env:LOCALAPPDATA 'Edgepad'
+$portable = Join-Path $env:RUNNER_TEMP 'portable\Edgepad-1.0.0.exe'
+
+function Check([string]$What, [bool]$Holds) {
+    if (-not $Holds) {
+        Get-Content (Join-Path $settings 'edgepad.log') -ErrorAction SilentlyContinue
+        throw "Not so: $What"
+    }
+    Write-Host "ok: $What"
+}
+
+function Invoke-Silent([string]$File, [string[]]$More = @()) {
+    $log = Join-Path $env:RUNNER_TEMP ([IO.Path]::GetRandomFileName() + '.log')
+    $process = Start-Process -FilePath $File -PassThru -ArgumentList (@('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/LOG=$log") + $More)
+    if (-not $process.WaitForExit(180000)) {
+        $process.Kill($true)
+        Get-Content $log -ErrorAction SilentlyContinue
+        throw "$File did not end"
+    }
+    if ($process.ExitCode -ne 0) {
+        Get-Content $log -ErrorAction SilentlyContinue
+        throw "$File ended with $($process.ExitCode)"
+    }
+}
+
+function Get-Installed { Get-Process -Name Edgepad -ErrorAction SilentlyContinue | Where-Object Path -EQ $exe }
+
+function Wait-Installed {
+    foreach ($try in 1..30) {
+        $found = Get-Installed
+        if ($found) { Start-Sleep 5; return Get-Installed }
+        Start-Sleep 1
+    }
+}
+
+function Get-Rules([string]$Program) {
+    Get-NetFirewallApplicationFilter -Program $Program -ErrorAction SilentlyContinue
+}
+
+# A portable copy that starts with Windows, as before the setup existed.
+$null = New-Item -ItemType Directory -Force -Path (Split-Path $portable), $settings
+$null = New-Item -ItemType File -Force -Path $portable, (Join-Path $settings 'keep-me.txt')
+$null = New-ItemProperty -Path $runKey -Name Edgepad -Value "`"$portable`" --background" -Force
+
+Invoke-Silent $Setup
+Check 'the exe is installed' (Test-Path $exe)
+Check 'the Start menu entry is there' (Test-Path (Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\Edgepad.lnk'))
+Check 'no desktop shortcut without the choice' (-not (Test-Path (Join-Path ([Environment]::GetFolderPath('Desktop')) 'Edgepad.lnk')))
+Check 'the uninstall entry records the folder' ((Get-ItemProperty -LiteralPath $uninstallKey).InstallLocation -eq "$app\")
+Check 'the uninstall entry has the version' ((Get-ItemProperty -LiteralPath $uninstallKey).DisplayVersion -eq '1.0.0')
+Check 'the Run value moved to the installed copy' ((Get-ItemProperty $runKey).Edgepad -eq "`"$exe`" --background")
+Check 'the portable copy is left alone' (Test-Path $portable)
+Check 'a silent install of a stopped app starts nothing' (-not (Get-Installed))
+
+$null = Start-Process -FilePath $exe -ArgumentList '--background'
+$before = Wait-Installed
+Check 'the installed Edgepad runs' ($null -ne $before)
+
+Invoke-Silent $Upgrade
+$after = Wait-Installed
+Check 'the upgrade closed the running copy' (-not (Get-Process -Id $before.Id -ErrorAction SilentlyContinue))
+Check 'the upgrade started it again' ($null -ne $after)
+Check 'the upgrade is recorded' ((Get-ItemProperty -LiteralPath $uninstallKey).DisplayVersion -eq '1.0.1')
+
+# What a copy in use adds: the verbs the app writes itself, a firewall rule, the camera. The camera is only its registry
+# key here, which its own setup program removes.
+foreach ($verb in $verbs) { Check "the app wrote $verb" (Test-Path -LiteralPath $verb) }
+netsh advfirewall firewall add rule name=Edgepad dir=in action=allow "program=$exe" | Out-Null
+netsh advfirewall firewall add rule name=Other dir=in action=allow "program=$portable" | Out-Null
+$null = New-Item -Path "$camera\InprocServer32" -Force -Value 'C:\nothing.dll'
+
+Invoke-Silent (Join-Path $app 'unins000.exe')
+foreach ($try in 1..30) { if (-not (Test-Path $app)) { break }; Start-Sleep 1 }
+Check 'the program folder is gone' (-not (Test-Path $app))
+Check 'the app is not running' (-not (Get-Process -Name Edgepad -ErrorAction SilentlyContinue))
+Check 'the uninstall entry is gone' (-not (Test-Path -LiteralPath $uninstallKey))
+Check 'the Start menu entry is gone' (-not (Test-Path (Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\Edgepad.lnk')))
+Check 'the Run value is gone' ($null -eq (Get-ItemProperty $runKey).Edgepad)
+foreach ($verb in $verbs) { Check "$verb is gone" (-not (Test-Path -LiteralPath $verb)) }
+Check 'the firewall rule is gone' (-not (Get-Rules $exe))
+Check "another path's rule stays" ([bool](Get-Rules $portable))
+Check 'the camera is gone' (-not (Test-Path -LiteralPath $camera))
+Check 'the settings are kept' (Test-Path (Join-Path $settings 'keep-me.txt'))
+Check 'the portable copy is kept' (Test-Path $portable)

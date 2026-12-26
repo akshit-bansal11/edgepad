@@ -20,7 +20,7 @@ namespace Edgepad;
 /// </summary>
 internal static partial class Program
 {
-    /// <summary>A newer copy sets this to ask the running one to quit.</summary>
+    /// <summary>A newer copy, or Edgepad's setup and uninstaller, set this to ask the running one to quit.</summary>
     private const string QuitEventName = @"Local\Edgepad.Quit";
 
     /// <summary>How long a new copy waits for the running one to hand over.</summary>
@@ -93,6 +93,13 @@ internal static partial class Program
                 SayNotSent(sent);
             }
 
+            return 0;
+        }
+
+        // The uninstaller, with the running copy already closed: take back what this copy added, and leave.
+        if (args is [Uninstall.Option])
+        {
+            Uninstall.Run();
             return 0;
         }
 
@@ -176,6 +183,8 @@ internal static partial class Program
                 _ = WindowsUpdater.CleanReplacedAsync(
                     UpdatePaths.ReplacesArgument(args), Path.Combine(UserFolder.Current, "replaced.txt"), self, selfVersion);
             }
+
+            WindowsUpdater.DeleteSetups(UpdatePaths.FallbackDirectory());
 
             // Each release is its own file, Edgepad-<version>.exe, so the Run key can still name whichever copy
             // was running when Start with Windows was ticked. Point it at this one: the version last run is the
