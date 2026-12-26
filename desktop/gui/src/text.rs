@@ -149,7 +149,13 @@ pub fn line(painter: &Painter, text: &str, style: Style, rtl: bool) -> Arc<Galle
 
 /// Lines no wider than `width`, broken in the order the text is written, so that the first line holds
 /// the first words in every language.
-pub fn wrap(painter: &Painter, text: &str, style: Style, rtl: bool, width: f32) -> Vec<Arc<Galley>> {
+pub fn wrap(
+    painter: &Painter,
+    text: &str,
+    style: Style,
+    rtl: bool,
+    width: f32,
+) -> Vec<Arc<Galley>> {
     let fits = |s: &str| line(painter, s, style, rtl).size().x <= width;
     if fits(text) {
         return vec![line(painter, text, style, rtl)];
@@ -172,8 +178,5 @@ pub fn wrap(painter: &Painter, text: &str, style: Style, rtl: bool, width: f32) 
     if !held.is_empty() {
         lines.push(held);
     }
-    lines
-        .iter()
-        .map(|l| line(painter, l, style, rtl))
-        .collect()
+    lines.iter().map(|l| line(painter, l, style, rtl)).collect()
 }

@@ -1,9 +1,10 @@
 //! Sizes and times in the reader's words, from Windows' own ICU, which is what the web view's Intl used.
 
 use windows_sys::Win32::Globalization::{
-    unumf_close, unumf_closeResult, unumf_formatDouble, unumf_openForSkeletonAndLocale, unumf_openResult, unumf_resultToString,
-    ureldatefmt_close, ureldatefmt_format, ureldatefmt_open, UDAT_REL_UNIT_DAY, UDAT_REL_UNIT_HOUR,
-    UDAT_REL_UNIT_MINUTE, UDAT_STYLE_LONG, UDISPCTX_CAPITALIZATION_NONE, U_ZERO_ERROR,
+    unumf_close, unumf_closeResult, unumf_formatDouble, unumf_openForSkeletonAndLocale,
+    unumf_openResult, unumf_resultToString, ureldatefmt_close, ureldatefmt_format,
+    ureldatefmt_open, UDAT_REL_UNIT_DAY, UDAT_REL_UNIT_HOUR, UDAT_REL_UNIT_MINUTE, UDAT_STYLE_LONG,
+    UDISPCTX_CAPITALIZATION_NONE, U_ZERO_ERROR,
 };
 
 fn locale_z(locale: &str) -> Vec<u8> {
@@ -43,8 +44,12 @@ pub fn size(locale: &str, bytes: u64) -> String {
             return format!("{value:.1} {}", units[unit]);
         }
         unumf_formatDouble(formatter, value, result, &mut status);
-        let length =
-            unumf_resultToString(result, buffer.as_mut_ptr(), buffer.len() as i32, &mut status);
+        let length = unumf_resultToString(
+            result,
+            buffer.as_mut_ptr(),
+            buffer.len() as i32,
+            &mut status,
+        );
         unumf_closeResult(result);
         unumf_close(formatter);
         length

@@ -105,7 +105,10 @@ pub fn run(args: &[String]) -> Result<(), String> {
     let adapter = gpu::wait(instance.request_adapter(&wgpu::RequestAdapterOptions::default()))
         .map_err(|e| e.to_string())?;
     let info = adapter.get_info();
-    println!("adapter: {} ({:?}, {:?})", info.name, info.device_type, info.backend);
+    println!(
+        "adapter: {} ({:?}, {:?})",
+        info.name, info.device_type, info.backend
+    );
     let (device, queue) = gpu::wait(adapter.request_device(&wgpu::DeviceDescriptor::default()))
         .map_err(|e| e.to_string())?;
     let format = wgpu::TextureFormat::Rgba8Unorm;

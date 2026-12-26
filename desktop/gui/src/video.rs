@@ -29,12 +29,7 @@ fn rgba(picture: &Picture) -> ColorImage {
             let u = i32::from(row[x & !1]) - 128;
             let v = i32::from(row[x | 1]) - 128;
             let part = |value: i32| ((c + value + 128) >> 8).clamp(0, 255) as u8;
-            pixels.extend_from_slice(&[
-                part(459 * v),
-                part(-55 * u - 136 * v),
-                part(541 * u),
-                255,
-            ]);
+            pixels.extend_from_slice(&[part(459 * v), part(-55 * u - 136 * v), part(541 * u), 255]);
         }
     }
     ColorImage::from_rgba_premultiplied([width, height], &pixels)

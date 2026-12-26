@@ -124,7 +124,7 @@ pub fn path(data: &str) -> Vec<(Vec<Pos2>, bool)> {
         } else {
             egui::Vec2::ZERO
         };
-        let mut point = |scan: &mut Scan<'_>| pos2(scan.value(), scan.value()) + base;
+        let point = |scan: &mut Scan<'_>| pos2(scan.value(), scan.value()) + base;
         let kind = command.to_ascii_uppercase();
         match kind {
             b'M' => {

@@ -249,10 +249,10 @@ impl App {
         let mut rgba = self.icons[usize::from(dark)].clone();
         mark_icon(&mut rgba, ICON, dots, dark);
         let built = Menu::new();
-        let applied = entries(&next.0).is_ok_and(|list| {
-            list.iter().all(|e| built.append(e.as_ref()).is_ok())
-        }) && Icon::from_rgba(rgba, ICON, ICON)
-            .is_ok_and(|icon| tray.set_icon(Some(icon)).is_ok());
+        let applied = entries(&next.0)
+            .is_ok_and(|list| list.iter().all(|e| built.append(e.as_ref()).is_ok()))
+            && Icon::from_rgba(rgba, ICON, ICON)
+                .is_ok_and(|icon| tray.set_icon(Some(icon)).is_ok());
         if applied {
             tray.set_menu(Some(Box::new(built)));
         }
@@ -278,7 +278,8 @@ impl App {
         let Some(shown) = &self.shown else {
             return;
         };
-        let taken = std::mem::take(&mut *self.newest.lock().unwrap_or_else(PoisonError::into_inner));
+        let taken =
+            std::mem::take(&mut *self.newest.lock().unwrap_or_else(PoisonError::into_inner));
         for (at, image) in taken.into_iter().enumerate() {
             let Some(image) = image else {
                 continue;
@@ -287,7 +288,11 @@ impl App {
                 Some(texture) => texture.set(image, TextureOptions::LINEAR),
                 empty => {
                     let name = format!("picture{at}");
-                    *empty = Some(shown.context.load_texture(name, image, TextureOptions::LINEAR));
+                    *empty = Some(
+                        shown
+                            .context
+                            .load_texture(name, image, TextureOptions::LINEAR),
+                    );
                 }
             }
         }

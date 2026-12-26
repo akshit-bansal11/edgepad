@@ -4,8 +4,8 @@
 use std::collections::{BTreeMap, HashMap};
 
 use edgepad_core::{
-    CaptureKind, Command, Direction, Facing, Link, MediaStatus, Snapshot, Stage, Switch, VideoState,
-    WebcamState,
+    CaptureKind, Command, Direction, Facing, Link, MediaStatus, Snapshot, Stage, Switch,
+    VideoState, WebcamState,
 };
 use egui::epaint::{Mesh, Vertex};
 use egui::{
@@ -97,6 +97,9 @@ enum Kind {
     Ghost,
 }
 
+/// An alert: its icon, its sentence and its buttons.
+type Notice = (&'static str, String, Vec<(String, Command, Kind, bool)>);
+
 /// What every part of a page needs: where it mirrors and in which colours.
 struct Page<'a> {
     model: &'a Model,
@@ -139,7 +142,7 @@ impl Page<'_> {
         ui.painter()
             .with_clip_rect(rect.expand(2.0).intersect(ui.clip_rect()))
             .galley(at, galley, style.colour);
-        let id = ui.id().with(("text", at.x as i32, at.y as i32, text));
+        let id = ui.scope_id().with(("text", at.x as i32, at.y as i32, text));
         ui.interact(rect, id, Sense::hover())
             .widget_info(|| WidgetInfo::labeled(Role::Label, true, text));
     }
@@ -164,7 +167,7 @@ impl Page<'_> {
             let at = pos2(x, rect.center().y - galley.size().y / 2.0);
             ui.painter().galley(at, galley, style.colour);
         }
-        let id = ui.id().with(("paragraph", text));
+        let id = ui.scope_id().with(("paragraph", text));
         ui.interact(ui.min_rect(), id, Sense::hover())
             .widget_info(|| WidgetInfo::labeled(Role::Label, true, text));
     }
@@ -216,7 +219,7 @@ impl Page<'_> {
         enabled: bool,
         icon_only: bool,
     ) -> bool {
-        let id = ui.id().with(("button", label, rect.top() as i32));
+        let id = ui.scope_id().with(("button", label, rect.top() as i32));
         let response = self.press(ui, rect, id, label, enabled);
         let c = self.c;
         let hovered = enabled && response.hovered();
@@ -288,7 +291,12 @@ impl Page<'_> {
         let at = Rect::from_center_size(rect.center(), Vec2::splat(40.0));
         icons::icon(ui.painter(), glyph, at, self.c.dim);
         ui.add_space(12.0);
-        self.paragraph(ui, title, self.style(TITLE, Weight::Black, self.c.ink), true);
+        self.paragraph(
+            ui,
+            title,
+            self.style(TITLE, Weight::Black, self.c.ink),
+            true,
+        );
         ui.add_space(12.0);
     }
 
@@ -304,8 +312,10 @@ impl Page<'_> {
             outer.min,
             pos2(outer.right(), child.min_rect().bottom() + 8.0),
         );
-        ui.painter()
-            .set(background, egui::Shape::rect_filled(used, 16.0, self.c.card));
+        ui.painter().set(
+            background,
+            egui::Shape::rect_filled(used, 16.0, self.c.card),
+        );
         ui.allocate_rect(used, Sense::hover());
     }
 
@@ -325,7 +335,7 @@ impl Page<'_> {
     fn switch(&mut self, ui: &mut Ui, key: Switch, label: &str) {
         let on = self.model.state.settings.is_on(key);
         let (row, _) = ui.allocate_exact_size(vec2(ui.available_width(), 48.0), Sense::hover());
-        let response = ui.interact(row, ui.id().with(label), Sense::click());
+        let response = ui.interact(row, ui.scope_id().with(label), Sense::click());
         response.widget_info(|| WidgetInfo::selected(Role::Switch, true, on, label));
         let text = Rect::from_min_max(row.min, pos2(row.right() - 60.0, row.bottom()));
         let galley = line(
@@ -340,8 +350,11 @@ impl Page<'_> {
         } else {
             area.left()
         };
-        ui.painter()
-            .galley(pos2(x, row.center().y - galley.size().y / 2.0), galley, self.c.ink);
+        ui.painter().galley(
+            pos2(x, row.center().y - galley.size().y / 2.0),
+            galley,
+            self.c.ink,
+        );
         let track = Rect::from_min_size(
             pos2(row.right() - 44.0, row.center().y - 13.0),
             vec2(44.0, 26.0),
@@ -352,8 +365,13 @@ impl Page<'_> {
         } else {
             (self.c.card, self.c.edge, self.c.edge)
         };
-        ui.painter()
-            .rect(track, 13.0, fill, Stroke::new(1.0, edge), StrokeKind::Inside);
+        ui.painter().rect(
+            track,
+            13.0,
+            fill,
+            Stroke::new(1.0, edge),
+            StrokeKind::Inside,
+        );
         let from_start = if on { 31.0 } else { 13.0 };
         let x = if self.model.rtl {
             track.right() - from_start
@@ -381,28 +399,52 @@ impl Page<'_> {
     fn notices(&mut self, ui: &mut Ui) {
         let a = &self.model.state.alerts;
         let m = self.model;
-        let mut rows: Vec<(&str, String, Vec<(String, Command, Kind, bool)>)> = Vec::new();
+        let mut rows: Vec<Notice> = Vec::new();
         let mut fix = |what: String, label: &str, cmd: Command| {
-            rows.push(("circle-alert", what, vec![(m.t(label), cmd, Kind::Plain, true)]));
+            rows.push((
+                "circle-alert",
+                what,
+                vec![(m.t(label), cmd, Kind::Plain, true)],
+            ));
         };
         use edgepad_core::Target;
         if let Some(problem) = &a.network_problem {
             let what = Target::Log;
-            fix(problem.clone(), "alert.networkFix", Command::OpenLink { what });
+            fix(
+                problem.clone(),
+                "alert.networkFix",
+                Command::OpenLink { what },
+            );
         }
         if a.firewall {
-            fix(m.t("alert.firewall"), "tray.firewall", Command::AllowFirewall);
+            fix(
+                m.t("alert.firewall"),
+                "tray.firewall",
+                Command::AllowFirewall,
+            );
         }
         if a.bluetooth_hint {
             let what = Target::Bluetooth;
-            fix(m.t("alert.bluetooth"), "tray.bluetooth", Command::OpenLink { what });
+            fix(
+                m.t("alert.bluetooth"),
+                "tray.bluetooth",
+                Command::OpenLink { what },
+            );
         }
         if a.restart_admin {
-            fix(m.t("alert.admin"), "tray.admin", Command::RestartAsAdministrator);
+            fix(
+                m.t("alert.admin"),
+                "tray.admin",
+                Command::RestartAsAdministrator,
+            );
         }
         if a.driver_missing {
             let what = Target::Drivers;
-            fix(m.t("alert.driver"), "alert.getDriver", Command::OpenLink { what });
+            fix(
+                m.t("alert.driver"),
+                "alert.getDriver",
+                Command::OpenLink { what },
+            );
         }
         if let Some(offer) = &a.update {
             let on = !offer.installing;
@@ -414,7 +456,12 @@ impl Page<'_> {
                     vec![
                         (m.t("tray.skip"), Command::UpdateSkip, Kind::Ghost, on),
                         (m.t("tray.later"), Command::UpdateLater, Kind::Ghost, on),
-                        (offer.label.clone(), Command::InstallUpdate, Kind::Primary, on),
+                        (
+                            offer.label.clone(),
+                            Command::InstallUpdate,
+                            Kind::Primary,
+                            on,
+                        ),
                     ],
                 ),
             );
@@ -433,13 +480,16 @@ impl Page<'_> {
                     page.c.danger
                 };
                 ui.add_space(8.0);
-                page.paragraph(ui, &what, page.style(BODY, Weight::Regular, page.c.ink), false);
+                page.paragraph(
+                    ui,
+                    &what,
+                    page.style(BODY, Weight::Regular, page.c.ink),
+                    false,
+                );
                 let (row, _) =
                     ui.allocate_exact_size(vec2(ui.available_width(), 40.0), Sense::hover());
-                let at = Rect::from_min_size(
-                    pos2(row.left(), row.center().y - 10.0),
-                    Vec2::splat(20.0),
-                );
+                let at =
+                    Rect::from_min_size(pos2(row.left(), row.center().y - 10.0), Vec2::splat(20.0));
                 icons::icon(ui.painter(), glyph, page.flip(at, row), colour);
                 let mut right = row.right();
                 for (label, command, kind, enabled) in buttons.into_iter().rev() {
@@ -468,7 +518,12 @@ impl Page<'_> {
         let Some(phone) = &m.state.phone else {
             self.heading(ui, &m.t("home.pairTitle"), 36.0);
             if let Some(problem) = problem {
-                self.paragraph(ui, &problem, self.style(BODY, Weight::Regular, c.danger), false);
+                self.paragraph(
+                    ui,
+                    &problem,
+                    self.style(BODY, Weight::Regular, c.danger),
+                    false,
+                );
             }
             self.blank(ui, "qr-code", &m.state.status.text);
             if self.lone_button(ui, &m.t("tray.pair"), Some("qr-code"), Kind::Primary) {
@@ -488,8 +543,14 @@ impl Page<'_> {
             hero,
         );
         let middle = words.center().y;
-        let name = Rect::from_min_size(pos2(words.left(), middle - 56.0), vec2(words.width(), 64.0));
-        self.put(ui, name, &phone.name, self.style(48.0, Weight::Black, c.ink));
+        let name =
+            Rect::from_min_size(pos2(words.left(), middle - 56.0), vec2(words.width(), 64.0));
+        self.put(
+            ui,
+            name,
+            &phone.name,
+            self.style(48.0, Weight::Black, c.ink),
+        );
         let (glyph, link) = match phone.link {
             Link::Network => ("wifi", "conn.network"),
             Link::Bluetooth => ("bluetooth", "conn.bluetooth"),
@@ -523,7 +584,12 @@ impl Page<'_> {
         }
         ui.add_space(16.0);
         if let Some(problem) = problem {
-            self.paragraph(ui, &problem, self.style(BODY, Weight::Regular, c.danger), false);
+            self.paragraph(
+                ui,
+                &problem,
+                self.style(BODY, Weight::Regular, c.danger),
+                false,
+            );
         }
         ui.add_space(GAP);
 
@@ -572,7 +638,7 @@ impl Page<'_> {
             );
             let rect = self.flip(Rect::from_min_size(grid.min + at, vec2(each, 112.0)), grid);
             let label = m.t(key);
-            let response = self.press(ui, rect, ui.id().with(key), &label, enabled);
+            let response = self.press(ui, rect, ui.scope_id().with(key), &label, enabled);
             let fill = if enabled && response.hovered() {
                 c.accent_soft
             } else {
@@ -617,7 +683,15 @@ impl Page<'_> {
             let width = self.button_width(ui, &label, Some("clipboard"), false);
             let rect = Rect::from_min_max(pos2(head.right() - width, head.top()), head.max);
             let rect = self.flip(rect, head);
-            if self.button(ui, rect, &label, Some("clipboard"), Kind::Ghost, true, false) {
+            if self.button(
+                ui,
+                rect,
+                &label,
+                Some("clipboard"),
+                Kind::Ghost,
+                true,
+                false,
+            ) {
                 self.acts.push(Act::Send(Command::ShowClipboard));
             }
         }
@@ -634,10 +708,8 @@ impl Page<'_> {
                 let (row, _) =
                     ui.allocate_exact_size(vec2(ui.available_width(), 56.0), Sense::hover());
                 let sent = item.direction == Direction::Send;
-                let tile = Rect::from_min_size(
-                    pos2(row.left(), row.center().y - 18.0),
-                    Vec2::splat(36.0),
-                );
+                let tile =
+                    Rect::from_min_size(pos2(row.left(), row.center().y - 18.0), Vec2::splat(36.0));
                 let glyph = if sent { "upload" } else { "download" };
                 page.tile(ui, page.flip(tile, row), glyph);
                 let text = Rect::from_min_max(
@@ -647,7 +719,12 @@ impl Page<'_> {
                 let text = page.flip(text, row);
                 let mut top = text.shrink2(vec2(0.0, 7.0));
                 top.set_height(22.0);
-                page.put(ui, top, &item.name, page.style(BODY, Weight::Regular, c.ink));
+                page.put(
+                    ui,
+                    top,
+                    &item.name,
+                    page.style(BODY, Weight::Regular, c.ink),
+                );
                 let what = match (item.failed, sent) {
                     (true, _) => "files.failed",
                     (false, true) => "files.sent",
@@ -712,21 +789,31 @@ impl Page<'_> {
             part(x, y, 14.0, 14.0, 4.0, colour);
         }
         part(10.0, 182.0, 80.0, 18.0, 9.0, c.card);
-        ui.interact(rect, ui.id().with("handset"), Sense::hover())
+        ui.interact(rect, ui.scope_id().with("handset"), Sense::hover())
             .widget_info(|| WidgetInfo::labeled(Role::Image, true, name));
     }
 
     /// The picture, turned as the phone says and fitted into `area`.
     fn picture(&self, ui: &mut Ui, area: Rect, texture: &TextureHandle, name: &str) {
         let turn = self.model.videos.get(&3).map_or(0, |v| v.turn) / 90 % 4;
-        let mut size = texture.size_vec2();
+        let mut size = texture.resolution_vec2();
         if turn % 2 == 1 {
             size = vec2(size.y, size.x);
         }
         let scale = (area.width() / size.x).min(area.height() / size.y);
         let at = Rect::from_center_size(area.center(), size * scale);
-        let corners = [at.left_top(), at.right_top(), at.right_bottom(), at.left_bottom()];
-        let uv = [pos2(0.0, 0.0), pos2(1.0, 0.0), pos2(1.0, 1.0), pos2(0.0, 1.0)];
+        let corners = [
+            at.left_top(),
+            at.right_top(),
+            at.right_bottom(),
+            at.left_bottom(),
+        ];
+        let uv = [
+            pos2(0.0, 0.0),
+            pos2(1.0, 0.0),
+            pos2(1.0, 1.0),
+            pos2(0.0, 1.0),
+        ];
         let mirrored = self.model.state.settings.is_on(Switch::MirrorCamera);
         let mut mesh = Mesh::with_texture(texture.id());
         for (i, pos) in corners.into_iter().enumerate() {
@@ -744,7 +831,7 @@ impl Page<'_> {
         }
         mesh.indices = vec![0, 1, 2, 0, 2, 3];
         ui.painter().add(mesh);
-        ui.interact(at, ui.id().with("picture"), Sense::hover())
+        ui.interact(at, ui.scope_id().with("picture"), Sense::hover())
             .widget_info(|| WidgetInfo::labeled(Role::Image, true, name));
     }
 
@@ -772,8 +859,7 @@ impl Page<'_> {
     fn stage(&mut self, ui: &mut Ui) -> &'static str {
         let m = self.model;
         let height = (ui.ctx().content_rect().height() * 0.56).clamp(280.0, 520.0);
-        let (stage, _) =
-            ui.allocate_exact_size(vec2(ui.available_width(), height), Sense::hover());
+        let (stage, _) = ui.allocate_exact_size(vec2(ui.available_width(), height), Sense::hover());
         ui.painter().rect_filled(stage, 24.0, self.c.card);
         let status = self.status();
         let facing = m.state.camera.facing;
@@ -793,7 +879,12 @@ impl Page<'_> {
         } else if status != "off" {
             let failed = ["denied", "locked", "error", "lost", "broken"].contains(&status);
             let button = if failed {
-                (m.t("common.retry"), Some("refresh-cw"), Kind::Primary, Some(start))
+                (
+                    m.t("common.retry"),
+                    Some("refresh-cw"),
+                    Kind::Primary,
+                    Some(start),
+                )
             } else {
                 (m.t("common.cancel"), None, Kind::Plain, Some(stop))
             };
@@ -802,7 +893,12 @@ impl Page<'_> {
         } else if !self.can_show() {
             ("wifi", m.t("state.needNetwork"), None)
         } else {
-            let button = (m.t("camera.start"), Some("play"), Kind::Primary, Some(start));
+            let button = (
+                m.t("camera.start"),
+                Some("play"),
+                Kind::Primary,
+                Some(start),
+            );
             ("camera", m.t("camera.off"), Some(button))
         };
         let inner = Rect::from_center_size(stage.center(), vec2(stage.width() - 48.0, 200.0));
@@ -882,7 +978,12 @@ impl Page<'_> {
             let (row, _) = ui.allocate_exact_size(vec2(ui.available_width(), 48.0), Sense::hover());
             let text = Rect::from_min_max(row.min, pos2(row.right() - 252.0, row.bottom()));
             let text = page.flip(text, row);
-            page.put(ui, text, &m.t("camera.facing"), page.style(BODY, Weight::Regular, c.ink));
+            page.put(
+                ui,
+                text,
+                &m.t("camera.facing"),
+                page.style(BODY, Weight::Regular, c.ink),
+            );
             let field = Rect::from_min_size(
                 pos2(row.right() - 240.0, row.center().y - 20.0),
                 vec2(240.0, 40.0),
@@ -940,7 +1041,12 @@ impl Page<'_> {
                 pos2(inner.right() - 52.0, inner.bottom()),
             );
             let text = self.flip(text, inner);
-            self.put(ui, text, &shot.name, self.style(BODY, Weight::Regular, c.ink));
+            self.put(
+                ui,
+                text,
+                &shot.name,
+                self.style(BODY, Weight::Regular, c.ink),
+            );
             let show = Rect::from_min_size(
                 pos2(inner.right() - 40.0, inner.center().y - 20.0),
                 Vec2::splat(40.0),
@@ -964,7 +1070,7 @@ impl Page<'_> {
             Facing::Front => m.t("camera.front"),
         };
         let name = format!("{}: {}", m.t("camera.facing"), word(facing));
-        let response = self.press(ui, rect, ui.id().with("facing"), &name, true);
+        let response = self.press(ui, rect, ui.scope_id().with("facing"), &name, true);
         ui.painter().rect(
             rect,
             10.0,
@@ -978,7 +1084,12 @@ impl Page<'_> {
             pos2(rect.right() - 36.0, rect.bottom()),
         );
         let text = self.flip(text, rect);
-        self.put(ui, text, &word(facing), self.style(BODY, Weight::Regular, c.ink));
+        self.put(
+            ui,
+            text,
+            &word(facing),
+            self.style(BODY, Weight::Regular, c.ink),
+        );
         let chevron = Rect::from_min_size(
             pos2(rect.right() - 28.0, rect.center().y - 8.0),
             Vec2::splat(16.0),
@@ -994,10 +1105,16 @@ impl Page<'_> {
             for f in [Facing::Back, Facing::Front] {
                 let (row, _) =
                     ui.allocate_exact_size(vec2(ui.available_width(), 36.0), Sense::hover());
-                let kind = if f == facing { Kind::Plain } else { Kind::Ghost };
+                let kind = if f == facing {
+                    Kind::Plain
+                } else {
+                    Kind::Ghost
+                };
                 if self.button(ui, row, &word(f), None, kind, true, false) {
-                    self.acts
-                        .push(Act::Send(Command::CameraLive { on: live, facing: f }));
+                    self.acts.push(Act::Send(Command::CameraLive {
+                        on: live,
+                        facing: f,
+                    }));
                 }
             }
         });
@@ -1023,10 +1140,15 @@ impl Page<'_> {
         ui.add_space(12.0);
         self.card(ui, |page, ui| {
             ui.add_space(8.0);
-            page.paragraph(ui, &m.t(text), page.style(BODY, Weight::Regular, page.c.ink), false);
+            page.paragraph(
+                ui,
+                &m.t(text),
+                page.style(BODY, Weight::Regular, page.c.ink),
+                false,
+            );
             let action = match set_up {
                 Some(key) => Some((key, Kind::Primary, Act::WebcamSetup)),
-                None => remove.then(|| ("webcam.remove", Kind::Plain, Act::WebcamRemove)),
+                None => remove.then_some(("webcam.remove", Kind::Plain, Act::WebcamRemove)),
             };
             if let Some((key, kind, act)) = action {
                 let label = m.t(key);
@@ -1068,7 +1190,12 @@ impl Page<'_> {
                 vec2(inner.width() - 52.0, 28.0),
             );
             let name = self.flip(name, area);
-            self.put(ui, name, &m.t("common.app"), self.style(TITLE, Weight::Black, c.ink));
+            self.put(
+                ui,
+                name,
+                &m.t("common.app"),
+                self.style(TITLE, Weight::Black, c.ink),
+            );
         }
         let mut y = inner.top() + 56.0;
         for (id, glyph, key) in PAGES {
@@ -1076,7 +1203,7 @@ impl Page<'_> {
             let rect = self.flip(rect, area);
             y += 44.0;
             let label = m.t(key);
-            let response = self.press(ui, rect, ui.id().with(id), &label, true);
+            let response = self.press(ui, rect, ui.scope_id().with(id), &label, true);
             let current = id == m.page;
             if current {
                 ui.painter().rect(
@@ -1102,7 +1229,12 @@ impl Page<'_> {
             };
             let icon = Rect::from_min_size(pos2(x, rect.center().y - 10.0), Vec2::splat(20.0));
             let icon = if narrow { icon } else { self.flip(icon, rect) };
-            icons::icon(ui.painter(), glyph, icon, if current { c.accent } else { ink });
+            icons::icon(
+                ui.painter(),
+                glyph,
+                icon,
+                if current { c.accent } else { ink },
+            );
             if !narrow {
                 let text = Rect::from_min_max(pos2(rect.left() + 44.0, rect.top()), rect.max);
                 let galley = line(
@@ -1117,8 +1249,11 @@ impl Page<'_> {
                 } else {
                     text.left()
                 };
-                ui.painter()
-                    .galley(pos2(x, rect.center().y - galley.size().y / 2.0), galley, ink);
+                ui.painter().galley(
+                    pos2(x, rect.center().y - galley.size().y / 2.0),
+                    galley,
+                    ink,
+                );
             }
             if response.clicked() {
                 self.acts.push(Act::Go(id));
@@ -1181,11 +1316,8 @@ pub fn draw(ui: &mut Ui, model: &Model) -> Vec<Act> {
     let mut child = ui.new_child(egui::UiBuilder::new().id_salt("side").max_rect(nav));
     page.side(&mut child, nav);
     let line_at = if model.rtl { nav.left() } else { nav.right() };
-    ui.painter().vline(
-        line_at,
-        window.y_range(),
-        Stroke::new(1.0, page.c.line),
-    );
+    ui.painter()
+        .vline(line_at, window.y_range(), Stroke::new(1.0, page.c.line));
     let main = Rect::from_min_max(pos2(window.left() + side, window.top()), window.max);
     let main = page.flip(main, window);
     let mut child = ui.new_child(egui::UiBuilder::new().id_salt("main").max_rect(main));
