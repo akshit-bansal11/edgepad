@@ -1,9 +1,9 @@
-//! The Macros page, as ui/pages/macros.js draws it: the list, the editor beside it, the folders dialog.
-//! Nothing here runs a macro. The engine checks every value again, and a save says which list it
-//! started from.
+//! The Macros page, as ui/pages/macros.js draws it: the list, the editor beside it, the folders
+//! dialog. Nothing here runs a macro. The engine checks every value again, and a save says which
+//! list it started from.
 //!
-//! A command has no answer here, so a save is done when the list arrives as it was sent. A refused one
-//! leaves everything as it was typed.
+//! A command has no answer here, so a save is done when the list arrives as it was sent. A refused
+//! one leaves everything as it was typed.
 
 use std::collections::HashMap;
 
@@ -254,7 +254,7 @@ pub struct State {
     search: String,
     folder: String,
     pub draft: Option<Draft>,
-    /// Goes up with every macro opened, so that the fields and a late choice know which one they are of.
+    /// Goes up with every macro opened: the fields and a late choice know which one they are of.
     draft_id: u32,
     pub folders: Option<Folders>,
     after: After,
@@ -282,7 +282,7 @@ impl State {
                 .is_some_and(|f| f.is_dirty(&list.folders))
     }
 
-    /// The app is to quit or the window to close. True: something is unsaved, and the app is to put the
+    /// The app is to quit or the window to close. True: something is unsaved, and the app puts the
     /// question up instead.
     pub fn hold(&mut self, list: &MacroList, then: After) -> bool {
         if !self.unsaved(list) {
