@@ -15,7 +15,7 @@ internal enum class SceneIcon(
     CODE("code", R.drawable.ic_set_code, R.string.scene_icon_code),
     GAMEPAD("gamepad", R.drawable.ic_set_gamepad, R.string.controls_gamepad),
     MUSIC("music", R.drawable.ic_music, R.string.scene_icon_music),
-    MEDIA("media", R.drawable.ic_set_media, R.string.guide_art_media),
+    MEDIA("media", R.drawable.ic_set_transport, R.string.guide_art_media),
     CAMERA("camera", R.drawable.ic_set_camera, R.string.scene_icon_camera),
     PRESENTER("presenter", R.drawable.ic_set_presenter, R.string.controls_presenter),
     BROWSER("web", R.drawable.ic_set_globe, R.string.auto_kind_browser),
@@ -24,7 +24,7 @@ internal enum class SceneIcon(
     DAY("day", R.drawable.ic_set_sun, R.string.scene_icon_day),
     NIGHT("night", R.drawable.ic_set_moon, R.string.theme_dark),
     KEYBOARD("keyboard", R.drawable.ic_set_keyboard, R.string.controls_keyboard),
-    AI("ai", R.drawable.ic_set_sparkles, R.string.dev_ai),
+    AI("ai", R.drawable.ic_set_ai_usage, R.string.dev_ai),
     IMAGE("image", R.drawable.ic_set_image, R.string.background_image),
     SHAPES("shapes", R.drawable.ic_set_shapes, R.string.shapes_title),
     ;

@@ -60,12 +60,12 @@ class PermNotifier(
         val lockScreen =
             Notification
                 .Builder(context, CHANNEL)
-                .setSmallIcon(R.drawable.ic_laptop)
+                .setSmallIcon(R.drawable.ic_notification)
                 .setContentTitle(title)
                 .build()
         return Notification
             .Builder(context, CHANNEL)
-            .setSmallIcon(R.drawable.ic_laptop)
+            .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(title)
             .setCategory(Notification.CATEGORY_REMINDER)
             .setVisibility(Notification.VISIBILITY_PRIVATE)

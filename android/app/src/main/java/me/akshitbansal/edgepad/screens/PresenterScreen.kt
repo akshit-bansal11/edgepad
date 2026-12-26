@@ -114,7 +114,7 @@ class PresenterScreen(
             addView(page, FrameLayout.LayoutParams(MATCH, MATCH))
             // Above the Previous / Next row in portrait; on the pad in landscape, between its Previous / Next columns.
             val clear = if (landscape) Space.L else BOTTOM_ROW_DP + Space.L + Space.S
-            TipCard.show(this, settings, TIP_KEY, StencilIcon.Kind.PRESENTER, R.string.tip_presenter, clear)
+            TipCard.show(this, settings, TIP_KEY, R.drawable.ic_set_presenter, R.string.tip_presenter, clear)
         }
 
     /** Previous column, laser pad, Next column: the side columns are full height and a fraction of the width. */

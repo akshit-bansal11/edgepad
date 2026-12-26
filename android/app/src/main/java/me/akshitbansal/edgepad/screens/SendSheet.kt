@@ -22,13 +22,13 @@ class SendSheet(
 ) : ListSheet(ui, R.string.share_send, reveal = true) {
     override fun fill() {
         list.removeAllViews()
-        list.addView(row(StencilIcon.Kind.SEND, R.string.send_files, null, onFiles))
+        list.addView(row(R.drawable.ic_send, R.string.send_files, null, onFiles))
         val why = if (folders) null else R.string.xfer_folders_need_both
-        list.addView(row(StencilIcon.Kind.FOLDER, R.string.send_folder, why, onFolder))
+        list.addView(row(R.drawable.ic_folder, R.string.send_folder, why, onFolder))
     }
 
     private fun row(
-        icon: StencilIcon.Kind,
+        icon: Int,
         label: Int,
         why: Int?,
         run: () -> Unit,
@@ -37,7 +37,7 @@ class SendSheet(
             gravity = Gravity.CENTER_VERTICAL
             minHeight = ui.dp(Space.ROW)
             val side = ui.dp(Space.XL)
-            val picture = StencilIcon(icon, ui.palette.ink, ui.palette.accent)
+            val picture = ui.context.tinted(icon, ui.palette.ink)
             picture.setBounds(0, 0, side, side)
             setCompoundDrawablesRelative(picture, null, null, null)
             compoundDrawablePadding = ui.dp(Space.M)

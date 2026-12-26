@@ -175,7 +175,7 @@ private fun MainActivity.settingControl(
                     settings.phoneNotify && !phoneNotifyAccess()
                 }
             val toggle =
-                ui.toggle(label, settings.phoneNotify, Tiles.PHONE) {
+                ui.toggle(label, settings.phoneNotify, Tiles.PHONE_NOTIFY) {
                     settings.phoneNotify = it
                     phoneNotifyChanged(it)
                     noAccess.refresh()
@@ -224,7 +224,7 @@ private fun MainActivity.settingControl(
         }
 
         SettingKey.HIDE_MEDIA -> {
-            ui.toggle(label, mediaHidden, Tiles.HIDE) {
+            ui.toggle(label, mediaHidden, Tiles.HIDE_MEDIA) {
                 mediaHidden = it
                 mediaFromFocus = false
                 surface?.setMediaHidden(it)
@@ -297,7 +297,7 @@ private fun MainActivity.settingControl(
 
         SettingKey.REVERSE_DIAL -> {
             def.dial?.takeIf { it in DialFeelScreen.placedDials(settings) }?.let { kind ->
-                ui.toggle(label, settings.reversedDial(kind), Tiles.DIAL_FEEL) { settings.setReversedDial(kind, it) }
+                ui.toggle(label, settings.reversedDial(kind), Tiles.REVERSE) { settings.setReversedDial(kind, it) }
             }
         }
 
@@ -429,7 +429,7 @@ private fun MainActivity.settingControl(
 
         // The capture inbox is set up and the laptop hears it.
         SettingKey.CAPTURE_TO_PHONE -> {
-            ui.toggle(label, settings.captureToPhone, Tiles.PHONE) {
+            ui.toggle(label, settings.captureToPhone, Tiles.TO_PHONE) {
                 settings.captureToPhone = it
                 val target = if (it) CaptureTarget.PHONE else CaptureTarget.LAPTOP
                 CaptureInbox.install(applicationContext, target)
@@ -676,14 +676,14 @@ private fun MainActivity.phoneCamera(label: String): View {
     for (answer in CameraConsent.all(this)) {
         rows.hairline()
         rows.add(
-            ui.toggle(ui.string(R.string.camera_setting, answer.name), true, Tiles.CAPTURE) {
+            ui.toggle(ui.string(R.string.camera_setting, answer.name), true, Tiles.WEBCAM) {
                 RemoteStreams.asks.consentChanged(answer.id, answer.name, it)
                 syncService()
             },
         )
     }
     val toggle =
-        ui.toggle(label, settings.phoneCamera, Tiles.CAPTURE) {
+        ui.toggle(label, settings.phoneCamera, Tiles.WEBCAM) {
             settings.phoneCamera = it
             allowed.visibility = if (it) View.VISIBLE else View.GONE
             if (!it) RemoteStreams.asks.switchedOff()

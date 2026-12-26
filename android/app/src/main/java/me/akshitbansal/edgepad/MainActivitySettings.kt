@@ -44,7 +44,7 @@ internal fun MainActivity.openSettingsPage(target: Screen) {
 private fun pageTile(page: SettingPage): Tile =
     when (page) {
         SettingPage.CONNECTION -> Tiles.CONNECTION
-        SettingPage.SHARING -> Tiles.CLIPBOARD
+        SettingPage.SHARING -> Tiles.SHARING
         SettingPage.TRACKPAD -> Tiles.TRACKPAD
         SettingPage.DIALS -> Tiles.DIALS
         SettingPage.CORNERS -> Tiles.CORNERS

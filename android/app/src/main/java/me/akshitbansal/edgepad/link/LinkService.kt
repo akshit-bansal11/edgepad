@@ -212,7 +212,7 @@ class LinkService : Service() {
             val builder =
                 Notification
                     .Builder(context, CHANNEL)
-                    .setSmallIcon(R.drawable.ic_laptop)
+                    .setSmallIcon(R.drawable.ic_notification)
                     .setContentTitle(title)
                     .setContentText(text)
                     .setContentIntent(open)

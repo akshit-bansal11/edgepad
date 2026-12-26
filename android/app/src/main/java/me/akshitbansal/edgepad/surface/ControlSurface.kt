@@ -297,7 +297,7 @@ class ControlSurface(
             painter,
         )
 
-    // Lucide icons, tinted once: the buttons in the dim ink. The painter holds the lock's accent copy, drawn on a
+    // Icons tinted once: the buttons in the dim ink. The painter holds the lock's accent copy, drawn on a
     // round accent tint whenever the pad is out of normal. Focus announces itself — the dials and the media are
     // simply gone — but a locked pad looks exactly like a working one, and a surface that silently swallows every
     // touch reads as a crash rather than as a mode. Tinted once because onDraw may not make a Drawable.
@@ -311,7 +311,7 @@ class ControlSurface(
         } else {
             listOf(
                 TopButton(icon(R.drawable.ic_controls, dim), side = -1.5f, open = onOpenControls),
-                TopButton(icon(R.drawable.ic_battery_keyboard, dim), side = -0.5f, open = ::typeText),
+                TopButton(icon(R.drawable.ic_set_keyboard, dim), side = -0.5f, open = ::typeText),
                 // The gear next to the keyboard and the lock last, away from it: a reach for Settings no longer locks.
                 TopButton(icon(R.drawable.ic_settings, dim), side = 0.5f, open = onOpenSettings),
                 lockButton,

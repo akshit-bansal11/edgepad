@@ -75,8 +75,8 @@ class BatteryStrip(
     /** How far below its own place a display cutout pushed the strip, in px; see [layout]. */
     private var shift = 0f
     private var baseline = 0f
-    private val laptopIcon = icon(R.drawable.ic_battery_laptop, dim)
-    private val phoneIcon = icon(R.drawable.ic_battery_phone, dim)
+    private val laptopIcon = icon(R.drawable.ic_laptop, dim)
+    private val phoneIcon = icon(R.drawable.ic_smartphone, dim)
     private val widths = FloatArray(MAX_CHIPS)
 
     private val outline =

@@ -2,6 +2,7 @@ package me.akshitbansal.edgepad.screens
 
 import android.content.Context
 import android.graphics.drawable.ClipDrawable
+import android.graphics.drawable.Drawable
 import android.text.StaticLayout
 import android.text.format.Formatter
 import android.view.Gravity
@@ -120,7 +121,6 @@ class XferCardView(
     private val p = ui.palette
     private val icon =
         ImageView(ui.context).apply {
-            setImageResource(R.drawable.ic_file)
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         }
 
@@ -144,10 +144,14 @@ class XferCardView(
     private val open =
         ui.button(ui.string(R.string.xfer_open_folder), Ui.Style.QUIET) { openReceivedFolder(ui.context, savedTop) }
     private var held = false
-    private val pause = iconButton(R.drawable.ic_pause, p.ink, ICON_DP) { if (held) onResume() else onPause() }
+    private val pause =
+        iconButton(ui.context.tinted(R.drawable.ic_pause, p.ink), ICON_DP) { if (held) onResume() else onPause() }
     private val stop =
-        iconButton(R.drawable.ic_stop, p.danger, STOP_DP, ui.string(R.string.xfer_stop)) { onCancel() }
-    private val close = iconButton(R.drawable.ic_close, p.ink, ICON_DP, ui.string(R.string.xfer_close)) { onClose() }
+        iconButton(ui.context.tinted(R.drawable.ic_stop, p.danger), STOP_DP, ui.string(R.string.xfer_stop)) {
+            onCancel()
+        }
+    private val close =
+        iconButton(ui.context.tinted(R.drawable.ic_close, p.ink), ICON_DP, ui.string(R.string.xfer_close)) { onClose() }
 
     private var lastKind: CardTitle? = null
     private var lastHeld: Boolean? = null
@@ -188,21 +192,23 @@ class XferCardView(
         val buttons = buttonsOf(s, canRetry = s.phase == XferPhase.FINISHED && Transfers.canRetry())
         val hold = buttons.resume
         if (kind != lastKind || hold != lastHeld) {
+            val changed = kind != lastKind
+            val before = lastKind
             lastKind = kind
             lastHeld = hold
             held = hold
             val bad = kind == CardTitle.FAILED_ONE || kind == CardTitle.FAILED_MANY || kind == CardTitle.DONE_SOME
-            icon.setColorFilter(
+            val tone =
                 if (bad) {
                     p.danger
                 } else if (hold) {
                     p.dim
                 } else {
                     p.accent
-                },
-            )
+                }
+            showHead(kind, tone, changed, before != null)
             fillShape.setColor(if (hold) p.track else p.accent)
-            pause.setImageResource(if (hold) R.drawable.ic_play else R.drawable.ic_pause)
+            pause.setImageDrawable(ui.context.tinted(if (hold) R.drawable.ic_play else R.drawable.ic_pause, p.ink))
             pause.contentDescription = ui.string(if (hold) R.string.xfer_resume else R.string.xfer_pause)
         }
         // The words follow every percent, but only the end is read aloud.
@@ -227,6 +233,40 @@ class XferCardView(
         pause.isEnabled = !s.cancelling
         stop.isEnabled = !s.cancelling
         if (running) fill.level = s.percent * LEVEL_PER_PERCENT
+    }
+
+    // The head icon: the arrow coming down for a file being received, the tick drawn when the batch is done, else
+    // the file. A new [kind] plays once; a tick only where the card saw the transfer before it ended.
+    private fun showHead(
+        kind: CardTitle,
+        tone: Int,
+        changed: Boolean,
+        seen: Boolean,
+    ) {
+        if (!changed) {
+            val shown = icon.drawable
+            if (shown is MovingIcon) shown.recolour(tone) else shown?.setTint(tone)
+            return
+        }
+        val context = ui.context
+        val art =
+            when (kind) {
+                CardTitle.RUNNING_RECEIVE -> {
+                    val tray = context.tinted(R.drawable.ic_set_download_still, tone)
+                    val arrow = context.tinted(R.drawable.ic_set_download_accent, tone)
+                    MovingIcon(tray, arrow, Move.DROP, tone, p.accent)
+                }
+
+                CardTitle.DONE_ALL -> {
+                    MovingIcon(null, context.tinted(R.drawable.ic_check, tone), Move.DRAW, tone, p.accent)
+                }
+
+                else -> {
+                    context.tinted(R.drawable.ic_file, tone)
+                }
+            }
+        icon.setImageDrawable(art)
+        if (art is MovingIcon && (kind == CardTitle.RUNNING_RECEIVE || seen)) art.play()
     }
 
     // Fitted once for each title and width, so a progress update costs nothing more.
@@ -280,14 +320,12 @@ class XferCardView(
 
     /** A button 48 dp wide in a 48 dp tall touch target, its [icon] [sizeDp] square in [color]. */
     private fun iconButton(
-        drawable: Int,
-        color: Int,
+        art: Drawable,
         sizeDp: Float,
         description: String? = null,
         onTap: () -> Unit,
     ) = ImageView(ui.context).apply {
-        setImageResource(drawable)
-        setColorFilter(color)
+        setImageDrawable(art)
         scaleType = ImageView.ScaleType.CENTER_INSIDE
         val side = ui.dp((BUTTON_W_DP - sizeDp) / 2)
         val top = ui.dp((Space.TOUCH - sizeDp) / 2)

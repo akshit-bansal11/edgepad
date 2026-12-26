@@ -79,7 +79,10 @@ internal fun Ui.toggle(
         minHeight = dp(Space.ROW)
         // A label that wraps keeps clear of the dividers: the height is a minimum, the padding is what it grows by.
         setPaddingRelative(0, dp(Space.S), 0, dp(Space.S))
-        setOnCheckedChangeListener { _, on -> onChange(on) }
+        setOnCheckedChangeListener { row, on ->
+            onChange(on)
+            if (on) (row.compoundDrawablesRelative[0] as? MovingIcon)?.play()
+        }
         quietPlatformClick(this)
     }
 

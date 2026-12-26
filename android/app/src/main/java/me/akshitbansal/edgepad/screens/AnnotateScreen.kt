@@ -165,7 +165,7 @@ class AnnotateScreen(
             )
             ui.padToBars(this)
             // Clear of the toolbar on the right edge.
-            val kind = StencilIcon.Kind.ANNOTATE
+            val kind = R.drawable.ic_annotate
             TipCard.show(this, settings, "annotate", kind, R.string.tip_annotate, Space.M, endDp = MENU_CLEAR_DP)
             addOnAttachStateChangeListener(
                 object : View.OnAttachStateChangeListener {
@@ -324,9 +324,21 @@ class AnnotateScreen(
 
     private fun actions(): View =
         row().apply {
-            addView(
-                glyph(R.drawable.ic_clear, ui.string(R.string.annotate_clear)) { clearInk() },
-            )
+            val bin =
+                MovingIcon(
+                    ui.context.tinted(R.drawable.ic_clear_still, ui.palette.ink),
+                    ui.context.tinted(R.drawable.ic_clear_accent, ui.palette.ink),
+                    Move.LID,
+                    ui.palette.ink,
+                    ui.palette.accent,
+                )
+            val clear =
+                glyph(R.drawable.ic_clear, ui.string(R.string.annotate_clear)) {
+                    clearInk()
+                    bin.play()
+                }
+            clear.setImageDrawable(bin)
+            addView(clear)
             signButton = glyph(R.drawable.ic_sign, ui.string(R.string.annotate_sign)) { switchSign() }
             addView(signButton)
             addView(glyph(R.drawable.ic_settings, ui.string(R.string.settings_title), onTap = onSettings))

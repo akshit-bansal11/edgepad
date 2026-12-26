@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Settings icon: 24 x 24 grid, 1.5 stroke, round caps and joins; drawn white on a coloured tile -->
+<!-- Lucide pin (assets/licenses/Lucide-LICENSE.txt): 24 grid, 1.75 stroke, round caps and joins -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
   android:width="24dp"
   android:height="24dp"
@@ -8,9 +8,23 @@
   android:tint="#000000">
   <path
     android:fillColor="#00000000"
-    android:strokeColor="#000000"
-    android:strokeWidth="1.5"
+    android:strokeColor="#FF000000"
+    android:strokeWidth="1.75"
     android:strokeLineCap="round"
     android:strokeLineJoin="round"
-    android:pathData="M12 17v5M9 3h6M9 3v6l-3 4h12l-3-4V3" />
+    android:pathData="M9 3H15L14.5 10L18 14H6L9.5 10Z" />
+  <path
+    android:fillColor="#00000000"
+    android:strokeColor="#FF000000"
+    android:strokeWidth="1.75"
+    android:strokeLineCap="round"
+    android:strokeLineJoin="round"
+    android:pathData="M7.5 3H16.5" />
+  <path
+    android:fillColor="#00000000"
+    android:strokeColor="#FF000000"
+    android:strokeWidth="1.75"
+    android:strokeLineCap="round"
+    android:strokeLineJoin="round"
+    android:pathData="M12 14V21" />
 </vector>

@@ -121,12 +121,12 @@ class BatterySheet(
 
 private fun iconOf(r: BatteryRow): Int =
     if (r.isPhone) {
-        R.drawable.ic_battery_phone
+        R.drawable.ic_smartphone
     } else {
         when (r.kind) {
-            BatteryKind.LAPTOP -> R.drawable.ic_battery_laptop
+            BatteryKind.LAPTOP -> R.drawable.ic_laptop
             BatteryKind.HEADPHONES -> R.drawable.ic_battery_headphones
-            BatteryKind.KEYBOARD -> R.drawable.ic_battery_keyboard
+            BatteryKind.KEYBOARD -> R.drawable.ic_set_keyboard
             BatteryKind.MOUSE -> R.drawable.ic_battery_mouse
             BatteryKind.SPEAKER -> R.drawable.ic_battery_speaker
             else -> R.drawable.ic_battery_other

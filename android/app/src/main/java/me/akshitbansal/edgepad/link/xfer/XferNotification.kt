@@ -212,7 +212,7 @@ class XferNotification(
         val builder =
             Notification
                 .Builder(context, CHANNEL)
-                .setSmallIcon(R.drawable.ic_laptop)
+                .setSmallIcon(R.drawable.ic_notification)
                 .setContentTitle(title)
                 .setOnlyAlertOnce(true)
                 .setOngoing(ongoing)

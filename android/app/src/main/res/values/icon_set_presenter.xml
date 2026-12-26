@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The shape of ic_set_presenter, a stand-in: a new one is a change to this file alone. A line's colour is only its strength. -->
+<resources>
+  <color name="ic_set_presenter_line">#FF000000</color>
+  <string name="ic_set_presenter_solid" translatable="false">M12.5 3.5H20.5A1.5 1.5 0 0 1 22 5V13A1.5 1.5 0 0 1 20.5 14.5H12.5A1.5 1.5 0 0 1 11 13V5A1.5 1.5 0 0 1 12.5 3.5Z M3 8a2.75 2.75 0 1 0 5.5 0a2.75 2.75 0 1 0 -5.5 0Z</string>
+  <string name="ic_set_presenter_line" translatable="false">M2 21V17.5A3.75 3.75 0 0 1 9.5 17.5V21</string>
+  <string name="ic_set_presenter_accent" translatable="false">M9 15.5L15.5 9.5</string>
+</resources>

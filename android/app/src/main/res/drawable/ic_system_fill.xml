@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lucide monitor, redrawn (assets/licenses/Lucide-LICENSE.txt): 24 grid, 1.75 stroke, round caps and joins -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+  android:width="24dp"
+  android:height="24dp"
+  android:viewportWidth="24"
+  android:viewportHeight="24"
+  android:tint="#000000">
+  <path
+    android:fillColor="#FF000000"
+    android:pathData="M4.5 4H19.5A2.5 2.5 0 0 1 22 6.5V14.5A2.5 2.5 0 0 1 19.5 17H4.5A2.5 2.5 0 0 1 2 14.5V6.5A2.5 2.5 0 0 1 4.5 4Z" />
+</vector>

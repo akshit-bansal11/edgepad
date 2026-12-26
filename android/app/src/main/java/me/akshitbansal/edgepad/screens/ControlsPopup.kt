@@ -184,25 +184,25 @@ class ControlsPopup(
     /** The controls a tile can open. The order here is the order of a deck nobody has arranged. */
     enum class Target(
         val label: Int,
-        val icon: StencilIcon.Kind,
+        val icon: ControlArt,
     ) {
-        KEYBOARD(R.string.controls_keyboard, StencilIcon.Kind.KEYBOARD),
-        GAMEPAD(R.string.controls_gamepad, StencilIcon.Kind.GAMEPAD),
-        MACROS(R.string.controls_macros, StencilIcon.Kind.MACROS),
-        PRESENTER(R.string.controls_presenter, StencilIcon.Kind.PRESENTER),
-        CAPTURE(R.string.controls_capture, StencilIcon.Kind.CAPTURE),
-        ANNOTATE(R.string.controls_annotate, StencilIcon.Kind.ANNOTATE),
-        DISPLAY(R.string.controls_displays, StencilIcon.Kind.DISPLAY),
-        CLIPBOARD(R.string.controls_clipboard, StencilIcon.Kind.CLIPBOARD),
+        KEYBOARD(R.string.controls_keyboard, ControlArt.KEYBOARD),
+        GAMEPAD(R.string.controls_gamepad, ControlArt.GAMEPAD),
+        MACROS(R.string.controls_macros, ControlArt.MACROS),
+        PRESENTER(R.string.controls_presenter, ControlArt.PRESENTER),
+        CAPTURE(R.string.controls_capture, ControlArt.CAPTURE),
+        ANNOTATE(R.string.controls_annotate, ControlArt.ANNOTATE),
+        DISPLAY(R.string.controls_displays, ControlArt.DISPLAY),
+        CLIPBOARD(R.string.controls_clipboard, ControlArt.CLIPBOARD),
 
         /** Stats: the System and Network pages. Its key stays "system", so a stored place is kept. */
-        SYSTEM(R.string.sys_title, StencilIcon.Kind.SYSTEM),
+        SYSTEM(R.string.sys_title, ControlArt.SYSTEM),
 
         /** Developer: the AI page. Drawn only with Developer mode on. */
-        DEVELOPER(R.string.dev_title, StencilIcon.Kind.DEVELOPER),
+        DEVELOPER(R.string.dev_title, ControlArt.DEVELOPER),
 
         /** Power: lock, sleep, hibernate, restart and shut down. Always drawn, for the page names what it can do. */
-        POWER(R.string.controls_power, StencilIcon.Kind.POWER),
+        POWER(R.string.controls_power, ControlArt.POWER),
     }
 
     private var dialog: AlertDialog? = null
@@ -601,13 +601,11 @@ class ControlsPopup(
         target: Target,
         available: Boolean,
     ): DeckTile {
-        // Power acts on the laptop and cannot be taken back from here, so it wears the danger colour.
-        val ink = if (target == Target.POWER) ui.palette.danger else ui.palette.ink
         return DeckTile(
             key = target.name.lowercase(),
             label = ui.string(target.label),
             tag = target.ordinal,
-            picture = StencilIcon(target.icon, ink, ui.palette.accent),
+            picture = controlIcon(ui.context, target.icon, ui.palette.ink, ui.palette.accent),
             spoken = R.string.controls_open,
             note = if (available) null else ui.string(unavailableNote(target)),
         )
@@ -619,7 +617,7 @@ class ControlsPopup(
             key = "send",
             label = ui.string(R.string.share_send),
             tag = SEND_TAG,
-            picture = StencilIcon(StencilIcon.Kind.SEND, ui.palette.ink, ui.palette.accent),
+            picture = controlIcon(ui.context, ControlArt.SEND, ui.palette.ink, ui.palette.accent),
             spoken = R.string.controls_open,
             note = if (laptopConnected()) null else ui.string(R.string.xfer_no_laptop),
         )

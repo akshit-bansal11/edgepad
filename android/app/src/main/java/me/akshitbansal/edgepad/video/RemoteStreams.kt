@@ -354,7 +354,7 @@ object RemoteStreams : StreamAsks.Host {
         val stop = own(context, STOP_CAMERA)
         return Notification
             .Builder(context, CHANNEL_USE)
-            .setSmallIcon(R.drawable.ic_laptop)
+            .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(context.getString(R.string.camera_in_use, name))
             .setContentIntent(openAppIntent(context))
             .setDeleteIntent(own(context, SWIPED))
@@ -376,7 +376,7 @@ object RemoteStreams : StreamAsks.Host {
         val notice =
             Notification
                 .Builder(context, CHANNEL_ASK)
-                .setSmallIcon(R.drawable.ic_laptop)
+                .setSmallIcon(R.drawable.ic_notification)
                 .setContentTitle(text)
                 .setStyle(Notification.BigTextStyle().setBigContentTitle(peer.name).bigText(text))
                 .setContentIntent(openAppIntent(context))

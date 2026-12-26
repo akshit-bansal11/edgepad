@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Edgepad's own icon: 24 x 24 grid, 20 x 20 live area, 1.5 stroke, round caps and joins, 1 to 1.5 unit corners -->
+<!-- Lucide laptop, redrawn (assets/licenses/Lucide-LICENSE.txt): 24 grid, 1.75 stroke, round caps and joins -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
   android:width="24dp"
   android:height="24dp"
@@ -8,9 +8,16 @@
   android:tint="#000000">
   <path
     android:fillColor="#00000000"
-    android:strokeColor="#000000"
-    android:strokeWidth="1.5"
+    android:strokeColor="#FF000000"
+    android:strokeWidth="1.75"
     android:strokeLineCap="round"
     android:strokeLineJoin="round"
-    android:pathData="M5.5 5H18.5A1 1 0 0 1 19.5 6V15.5H4.5V6A1 1 0 0 1 5.5 5ZM2.5 18.5H21.5" />
+    android:pathData="M6 5H18A1.5 1.5 0 0 1 19.5 6.5V14A1.5 1.5 0 0 1 18 15.5H6A1.5 1.5 0 0 1 4.5 14V6.5A1.5 1.5 0 0 1 6 5Z" />
+  <path
+    android:fillColor="#00000000"
+    android:strokeColor="#FF000000"
+    android:strokeWidth="1.75"
+    android:strokeLineCap="round"
+    android:strokeLineJoin="round"
+    android:pathData="M2 19H22" />
 </vector>

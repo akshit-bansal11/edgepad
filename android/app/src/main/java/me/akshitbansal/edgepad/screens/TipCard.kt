@@ -32,7 +32,7 @@ object TipCard {
         host: FrameLayout,
         settings: Settings,
         key: String,
-        icon: StencilIcon.Kind,
+        icon: Int,
         text: Int,
         bottomDp: Float = Space.L,
         startDp: Float = Space.L,
@@ -51,7 +51,7 @@ object TipCard {
      */
     fun notice(
         host: FrameLayout,
-        icon: StencilIcon.Kind?,
+        icon: Int?,
         text: Int,
         bottomDp: Float = Space.L,
         startDp: Float = Space.L,
@@ -95,7 +95,7 @@ object TipCard {
         if (icon != null) {
             val picture =
                 ImageView(host.context).apply {
-                    setImageDrawable(StencilIcon(icon, p.ink, p.accent))
+                    setImageDrawable(host.context.tinted(icon, p.ink))
                     importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
                 }
             val size = ui.dp(PICTURE_DP)

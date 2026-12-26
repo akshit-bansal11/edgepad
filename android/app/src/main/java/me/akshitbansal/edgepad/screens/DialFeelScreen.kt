@@ -121,7 +121,7 @@ object DialFeelScreen {
             }
         }
         val toggle =
-            ui.toggle(ui.string(R.string.dial_feel_each), settings.eachDialSpeed, Tiles.DIAL_FEEL) { on ->
+            ui.toggle(ui.string(R.string.dial_feel_each), settings.eachDialSpeed, Tiles.EACH_DIAL) { on ->
                 settings.eachDialSpeed = on
                 each.visibility = if (on) View.VISIBLE else View.GONE
             }

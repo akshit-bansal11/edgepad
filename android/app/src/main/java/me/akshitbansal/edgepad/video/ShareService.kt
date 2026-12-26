@@ -158,7 +158,7 @@ class ShareService : Service() {
         val builder =
             Notification
                 .Builder(this, CHANNEL)
-                .setSmallIcon(R.drawable.ic_laptop)
+                .setSmallIcon(R.drawable.ic_notification)
                 .setContentTitle(getString(R.string.display_sharing))
                 .setContentText(offer.laptopName)
                 .setContentIntent(openAppIntent(this))

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Settings icon: 24 x 24 grid, 1.5 stroke, round caps and joins; drawn white on a coloured tile -->
+<!-- Lucide gamepad-2, redrawn (assets/licenses/Lucide-LICENSE.txt): 24 grid, 1.75 stroke, round caps and joins -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
   android:width="24dp"
   android:height="24dp"
@@ -8,9 +8,23 @@
   android:tint="#000000">
   <path
     android:fillColor="#00000000"
-    android:strokeColor="#000000"
-    android:strokeWidth="1.5"
+    android:strokeColor="#FF000000"
+    android:strokeWidth="1.75"
     android:strokeLineCap="round"
     android:strokeLineJoin="round"
-    android:pathData="M6 8h12a4 4 0 0 1 4 4v1.5a3.5 3.5 0 0 1-6.3 2.1L15 15H9l-.7.6A3.5 3.5 0 0 1 2 13.5V12a4 4 0 0 1 4-4ZM7 10.5v3M5.5 12h3M16 11h.01M18 13h.01" />
+    android:pathData="M7.5 6H16.5C19 6 20.4 7.6 20.9 10.2L21.9 15.8C22.3 18 21.2 19.5 19.6 19.5C18.4 19.5 17.6 18.8 16.8 17.6L15.6 15.8H8.4L7.2 17.6C6.4 18.8 5.6 19.5 4.4 19.5C2.8 19.5 1.7 18 2.1 15.8L3.1 10.2C3.6 7.6 5 6 7.5 6Z" />
+  <path
+    android:fillColor="#00000000"
+    android:strokeColor="#FF000000"
+    android:strokeWidth="1.75"
+    android:strokeLineCap="round"
+    android:strokeLineJoin="round"
+    android:pathData="M8 8.75V12.25M6.25 10.5H9.75" />
+  <path
+    android:fillColor="#00000000"
+    android:strokeColor="#FF000000"
+    android:strokeWidth="1.75"
+    android:strokeLineCap="round"
+    android:strokeLineJoin="round"
+    android:pathData="M15 12h0.01 M17.5 9.5h0.01" />
 </vector>

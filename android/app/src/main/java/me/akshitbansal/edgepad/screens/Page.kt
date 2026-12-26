@@ -46,8 +46,8 @@ private const val BACK_ICON_DP = 26f
 private const val LEAD_DP = 24f
 
 // A settings row's icon: a rounded square, and the white glyph inside it.
-private const val TILE_DP = 36f
-private const val TILE_GLYPH_DP = 20f
+private const val ROW_ICON_DP = 24f
+private const val TWO_TONE_ALPHA = 71
 
 // A laptop's row: the Devices list's, and the larger one that heads the Settings hub.
 private const val EMPTY_TILE_DP = 56f
@@ -731,17 +731,19 @@ class Ui(
         }
 
     /**
-     * A settings row's icon: a white glyph on a rounded square of the row's colour, [TILE_DP] across, with its bounds
-     * set so it can also be a switch's start drawable.
+     * A settings row's icon, [ROW_ICON_DP] across with its bounds set so it can also be a switch's start drawable: two
+     * tones of the row's colour, the light fill under the lines, with nothing behind them.
      */
     fun tileIcon(tile: Tile): Drawable {
-        val side = dp(TILE_DP)
-        val glyph = checkNotNull(context.getDrawable(tile.icon)).mutate().apply { setTint(Color.WHITE) }
-        return LayerDrawable(arrayOf(rounded(context.getColor(tile.tone.colour), Space.TILE_RADIUS), glyph)).apply {
-            setLayerSize(1, dp(TILE_GLYPH_DP), dp(TILE_GLYPH_DP))
-            setLayerGravity(1, Gravity.CENTER)
-            setBounds(0, 0, side, side)
-        }
+        val tone = context.getColor(tile.tone.colour)
+        val layers = ArrayList<Drawable>()
+        if (tile.fill != 0) layers += context.tinted(tile.fill, tone).apply { alpha = TWO_TONE_ALPHA }
+        layers += context.tinted(tile.icon, tone)
+        val art = LayerDrawable(layers.toTypedArray())
+        val icon = if (tile.rings) MovingIcon(null, art, Move.RING, tone, palette.accent) else art
+        val side = dp(ROW_ICON_DP)
+        icon.setBounds(0, 0, side, side)
+        return icon
     }
 
     /** Puts the row's own icon at the start of this row. */
@@ -751,7 +753,7 @@ class Ui(
                 background = tileIcon(tile)
                 importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             },
-            LinearLayout.LayoutParams(dp(TILE_DP), dp(TILE_DP)).apply { marginEnd = dp(Space.M) },
+            LinearLayout.LayoutParams(dp(ROW_ICON_DP), dp(ROW_ICON_DP)).apply { marginEnd = dp(Space.M) },
         )
     }
 
