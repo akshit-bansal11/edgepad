@@ -17,6 +17,7 @@ import me.akshitbansal.edgepad.MainActivity.Screen
 import me.akshitbansal.edgepad.link.LaptopConnections
 import me.akshitbansal.edgepad.link.LinkService
 import me.akshitbansal.edgepad.link.PhoneFeatures
+import me.akshitbansal.edgepad.link.Transport
 import me.akshitbansal.edgepad.link.blob.BlobSender
 import me.akshitbansal.edgepad.link.linkNotice
 import me.akshitbansal.edgepad.link.notify.PhoneNotificationRelay
@@ -26,6 +27,8 @@ import me.akshitbansal.edgepad.overlay.FloatingDials
 import me.akshitbansal.edgepad.protocol.BlobKind
 import me.akshitbansal.edgepad.protocol.ControlId
 import me.akshitbansal.edgepad.protocol.Feature
+import me.akshitbansal.edgepad.video.CameraConsent
+import me.akshitbansal.edgepad.video.RemoteStreams
 import me.akshitbansal.edgepad.widget.OverlayWidgetHub
 import android.provider.Settings as SystemSettings
 
@@ -74,9 +77,17 @@ internal fun MainActivity.syncFloating() {
     dials.show()
 }
 
+// Some connected laptop is allowed the camera, and Android has granted it to Edgepad.
+private fun MainActivity.cameraWanted(): Boolean =
+    checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED &&
+        manager.laptops.any {
+            it.connected && !it.state.guest && it.kind != Transport.BLUETOOTH &&
+                CameraConsent.has(applicationContext, it.id)
+        }
+
 private fun MainActivity.syncLinkService() {
-    val notice =
-        if (settings.stayConnected) linkNotice(manager.laptops, manager.selected, settings.clipboardSync) else null
+    val kept = settings.stayConnected || RemoteStreams.asks.holdsLink
+    val notice = if (kept) linkNotice(manager.laptops, manager.selected, settings.clipboardSync) else null
     if (notice == null) {
         if (!serviceUp) return
         serviceUp = false
@@ -88,12 +99,15 @@ private fun MainActivity.syncLinkService() {
         return
     }
     if (!started && !serviceUp) return
-    if (serviceUp && notice == shownNotice) return
+    // Asked for only from the screen; in the background the service keeps what it has.
+    val camera = if (started) cameraWanted() else LinkService.cameraHeld
+    val retype = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && camera != LinkService.cameraHeld
+    if (serviceUp && notice == shownNotice && !retype) return
     // Asked for when the service is first needed. A denial costs only the notification: the service runs anyway.
     if (!serviceUp) askNotifications()
     // Refused, the links get the usual linger and the next onStart tries again.
     val starting = !serviceUp
-    if (!LinkService.show(applicationContext, notice, serviceUp)) return
+    if (!LinkService.show(applicationContext, notice, serviceUp, camera)) return
     serviceUp = true
     // A start carries no cover (see LinkService), so the next word from the laptop rewrites it with one.
     shownNotice = if (starting) notice.copy(cover = null) else notice
@@ -224,7 +238,10 @@ internal fun syncPhoneNotify(
             if (laptop.connected) laptop.link?.send(PhoneFeatures.frame())
         }
     }
-    val wanted = manager.laptops.filter { it.connected && PhoneFeatures.on(Feature.PHONE_NOTIFY, it.state.features) }
+    val wanted =
+        manager.laptops.filter {
+            it.connected && !it.state.guest && PhoneFeatures.on(Feature.PHONE_NOTIFY, it.state.features)
+        }
     PhoneNotificationRelay.shared.targets =
         wanted.mapNotNull { laptop ->
             val link = laptop.link ?: return@mapNotNull null

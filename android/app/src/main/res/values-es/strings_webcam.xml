@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="webcam_preview">Cámara de este teléfono</string>
+  <string name="webcam_switch">Cambiar de cámara</string>
+  <string name="webcam_no_permission">Edgepad necesita el permiso de cámara para enviar la imagen</string>
+  <string name="webcam_unavailable">La cámara no está disponible</string>
+  <string name="webcam_call">Detenido por una llamada</string>
+  <string name="webcam_no_encoder">Este teléfono no puede codificar vídeo</string>
+  <string name="webcam_uses_body">Para Escanear QR, para leer el código que muestra un portátil al emparejar, y para un portátil autorizado, para enviarle la imagen mientras usa la cámara. No se graba ni se guarda nada, y Android pregunta antes.</string>
+    <string name="camera_ask_title">¿Permitir que %1$s encienda la cámara de este teléfono?</string>
+    <string name="camera_allow">Permitir</string>
+    <string name="camera_deny">No permitir</string>
+    <string name="camera_in_use">%1$s está usando la cámara</string>
+    <string name="camera_stop">Detener</string>
+    <string name="camera_wants">%1$s quiere usar la cámara de este teléfono. Toca para permitir.</string>
+    <string name="screen_wants">%1$s quiere ver la pantalla de este teléfono. Toca para permitir.</string>
+    <string name="camera_channel">Cámara en uso</string>
+    <string name="camera_ask_channel">Solicitudes del portátil</string>
+    <string name="camera_setting">%1$s puede usar la cámara</string>
+    <string name="screen_ask_title">¿Mostrar la pantalla de este teléfono en %1$s?</string>
+    <string name="screen_show">Mostrar</string>
+    <string name="screen_dont_show">No mostrar</string>
+    <string name="display_screen_tab">Pantalla</string>
+    <string name="display_camera_tab">Cámara</string>
+    <string name="camera_remote_stopped">Detenida en el portátil. Vuelve a conectar este teléfono para verla de nuevo.</string>
+    <string name="camera_remote_off">Detenida en el portátil. Actívala en Edgepad en el portátil, Cámara, y vuelve a conectar este teléfono.</string>
+    <string name="camera_remote_busy">La cámara del portátil está en uso</string>
+    <string name="camera_remote_none">El portátil no tiene cámara</string>
+    <string name="camera_remote_denied">Windows bloquea la cámara. Permítela en la privacidad de la cámara del portátil.</string>
+    <string name="camera_blocked_title">Android bloquea la cámara para Edgepad</string>
+    <string name="camera_open_settings">Abrir ajustes de la app</string>
+</resources>

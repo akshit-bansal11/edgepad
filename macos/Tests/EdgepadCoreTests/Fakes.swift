@@ -12,6 +12,14 @@ final class FakeInput: InputSink {
         calls.append("button \(id) \(down)")
     }
 
+    func moveTo(x: Double, y: Double) {
+        calls.append("moveTo \(Int(x)) \(Int(y))")
+    }
+
+    func releaseButtons() {
+        calls.append("releaseButtons")
+    }
+
     func scroll(dx: Int, dy: Int) {
         calls.append("scroll \(dx) \(dy)")
     }

@@ -21,6 +21,29 @@ import org.junit.Test
 import java.util.Base64
 
 class LaptopStateTest {
+    @Test
+    fun featuresAreBothFramesTogetherAndTheSecondReplacesTheLast() {
+        val state = LaptopState()
+
+        fun named(
+            more: String,
+            first: String,
+        ): Set<Feature> {
+            state.take(Frame.Text(TextKind.FEATURES_MORE.id, more))
+            state.take(Frame.Text(TextKind.FEATURES.id, first))
+            return state.features
+        }
+
+        assertEquals(setOf(Feature.CAPTURE, Feature.APPS), named("apps", "capture"))
+        assertEquals(setOf(Feature.CAPTURE, Feature.SEEK), named("seek", "capture"))
+        assertEquals(setOf(Feature.CAPTURE), named("", "capture"))
+
+        state.take(Frame.Text(TextKind.FEATURES_MORE.id, "apps"))
+        state.forgetFeatures()
+        state.take(Frame.Text(TextKind.FEATURES.id, "capture"))
+        assertEquals(setOf(Feature.CAPTURE), state.features)
+    }
+
     private val state = LaptopState(clock = { 1_000L })
 
     @Test
@@ -527,6 +550,17 @@ class LaptopStateTest {
         state.forgetFeatures()
         assertEquals(LaptopState.MACRO_SLOTS, state.macroCap)
         assertNull(state.power)
+    }
+
+    @Test
+    fun theGuestRoleLastsUntilTheNextConnection() {
+        assertFalse(state.guest)
+        state.take(Frame.Text(TextKind.ROLE.id, "owner"))
+        assertFalse(state.guest)
+        state.take(Frame.Text(TextKind.ROLE.id, "guest"))
+        assertTrue(state.guest)
+        state.forgetFeatures()
+        assertFalse(state.guest)
     }
 
     @Test

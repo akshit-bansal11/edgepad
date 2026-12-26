@@ -3,6 +3,7 @@ package me.akshitbansal.edgepad
 import android.view.View
 import android.widget.Toast
 import me.akshitbansal.edgepad.MainActivity.Screen
+import me.akshitbansal.edgepad.link.Transport
 import me.akshitbansal.edgepad.protocol.BlobKind
 import me.akshitbansal.edgepad.protocol.Feature
 import me.akshitbansal.edgepad.screens.BatterySheet
@@ -29,6 +30,7 @@ internal fun MainActivity.openControls() {
             features = { state.features },
             developer = this::developerOn,
             laptopConnected = { connected },
+            bluetooth = { selected?.kind == Transport.BLUETOOTH },
             onSendFile = this::pickFile,
             onSendFolder = this::pickFolder,
             onSettings = { goTo(Screen.CONTROLS_SETTINGS) },
@@ -39,6 +41,7 @@ internal fun MainActivity.openControls() {
                 ControlsPopup.Target.MACROS -> openMacros()
                 ControlsPopup.Target.CAPTURE -> goTo(Screen.CAPTURE)
                 ControlsPopup.Target.ANNOTATE -> goTo(Screen.ANNOTATE)
+                ControlsPopup.Target.DISPLAY -> openDisplays()
                 ControlsPopup.Target.CLIPBOARD -> openClipboardHistory()
                 ControlsPopup.Target.PRESENTER -> goTo(Screen.PRESENTER)
                 ControlsPopup.Target.SYSTEM -> goTo(Screen.SYSTEM)
@@ -102,4 +105,10 @@ internal fun MainActivity.openBatteries() {
 internal fun MainActivity.refreshBatteries() {
     surface?.refreshBatteries()
     batterySheet?.refresh()
+}
+
+/** The tap on the Displays tile, which also lets a view the laptop stopped be asked for again. */
+private fun MainActivity.openDisplays() {
+    state.viewStopped = false
+    goTo(Screen.DISPLAY)
 }

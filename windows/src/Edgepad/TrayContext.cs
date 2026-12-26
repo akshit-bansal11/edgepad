@@ -23,12 +23,12 @@ using NAudio.CoreAudioApi;
 
 namespace Edgepad;
 
-/// <summary>The whole UI: a tray icon whose menu shows connection status and the few settings there are.</summary>
+/// <summary>
+/// The engine: the servers, the sessions, the settings and the windows that stay its own. The tray icon and the window are
+/// the desktop app's, which it runs and serves (TrayContext.Desktop.cs).
+/// </summary>
 internal sealed partial class TrayContext : ApplicationContext
 {
-    // NotifyIcon.Text is capped by the shell; stay under the oldest limit.
-    private const int MaxTooltipLength = 63;
-
     // The documentation site. The phone's Settings › Help offers the same link, so the
     // two halves point at one page rather than each explaining itself.
     private const string DocumentationUrl = "https://getedgepad.com/docs";
@@ -58,60 +58,19 @@ internal sealed partial class TrayContext : ApplicationContext
     /// </summary>
     private static readonly TimeSpan QuietAfterForget = TimeSpan.FromSeconds(30);
 
-    // An ampersand marks the row's access key (Windows menu convention); each letter is used once.
-    private readonly MenuRow startWithWindows = new(Strings.Menu_StartWithWindows, Icons.Power) { CheckOnClick = true, Switch = true };
-
     // Drop circle, on by default: armed only while a phone is connected (M9).
-    private readonly MenuRow dropCircleRow = new(Strings.Menu_DropCircle, Icons.Download) { CheckOnClick = true, Switch = true };
     private readonly DropCircleSetting dropCircleSetting;
-    private readonly MenuRow sendMenuRow = new(Strings.Menu_SendToPhoneMenu, Icons.FileText) { CheckOnClick = true, Switch = true };
     private readonly SwitchFile sendMenuSetting;
     private readonly DragWatch dragWatch;
 
-    private readonly MenuRow macrosRow = new(Strings.Menu_Macros, Icons.Macro);
-    private readonly MenuRow securityRow = new(Strings.Menu_Security, Icons.Smartphone);
-    private readonly MenuRow integrationsRow = new(Strings.Menu_Stats, Icons.ChartColumn);
-    private readonly MenuRow developerRow = new(Strings.Menu_DeveloperMode, Icons.Terminal) { CheckOnClick = true, Switch = true };
-    private readonly MenuRow developerIntegrationsRow = new(Strings.Menu_ForDevelopers, Icons.Code);
-    private readonly MenuRow networkRow = new(Strings.Menu_Network, Icons.Wifi) { CheckOnClick = true, Switch = true };
-    private readonly MenuRow networkProblem = new(Strings.Network_Title, Icons.Wifi) { Danger = true, Available = false };
-    private readonly MenuRow firewallRow = new(Strings.Menu_Firewall, Icons.Shield) { Available = false };
-
-    // Up in the menu only while input was refused (a window that outranks this copy); the rest of the time it is in Settings.
-    private readonly MenuRow restartAdminRow = new(Strings.Menu_RestartAdmin, Icons.Shield)
-    {
-        Available = false,
-        ToolTipText = Strings.Menu_RestartAdminTip,
-    };
-
-    private readonly MenuRow restartAdminSettingsRow = new(Strings.Menu_RestartAdmin, Icons.Shield)
-    {
-        Available = !Environment.IsPrivilegedProcess,
-        ToolTipText = Strings.Menu_RestartAdminTip,
-    };
-
-    private readonly MenuSeparator restartSeparator = new() { Available = !Environment.IsPrivilegedProcess };
+    // True while input is refused: a window that outranks this copy.
     private bool inputBlocked;
 
-    private readonly MenuRow bluetoothRow = new(Strings.Menu_BluetoothSettings, Icons.Smartphone) { Available = false };
-    private readonly MenuRow clipboardRow = new(Strings.Menu_ShareClipboard, Icons.Clipboard)
-    {
-        CheckOnClick = true,
-        Switch = true,
-        ToolTipText = Strings.Menu_ShareClipboardTip,
-    };
-
-    // Notifications, one switch each way, both off by default. The laptop's row is shown only where Windows lets this exe read them.
-    private readonly MenuRow phoneNotifyRow = new(Strings.Menu_ShowPhoneNotifications, Icons.Bell) { CheckOnClick = true, Switch = true };
-    private readonly MenuRow laptopNotifyRow = new(Strings.Menu_SendLaptopNotifications, Icons.Bell) { CheckOnClick = true, Switch = true, Available = false };
+    // Notifications, one switch each way, both off by default.
     private readonly PhoneNotifySetting phoneNotifySetting;
-    private readonly MenuRow transferNotifyRow = new(Strings.Menu_ShowTransferNotifications, Icons.Bell) { CheckOnClick = true, Switch = true };
     private readonly TransferNotifySetting transferNotifySetting;
     private readonly LaptopNotifySetting laptopNotifySetting;
     private readonly PhoneToast phoneToast;
-
-    private readonly MenuRow clipHistoryRow = new(Strings.Menu_ClipboardHistory, Icons.Clipboard) { ToolTipText = Strings.Menu_ClipboardHistoryTip };
-    private readonly MenuRow hotkeyRow = new(Strings.Macro_KindShortcut, Icons.Sliders);
 
     // In memory only, and only while Share clipboard is on. UI thread only.
     private readonly ClipboardHistory history = new();
@@ -120,22 +79,18 @@ internal sealed partial class TrayContext : ApplicationContext
     // Registered only while Share clipboard is on, so the key is not swallowed while the panel cannot open. UI thread only.
     private ClipboardHotkey? hotkey;
 
-    private readonly MenuRow sendFileRow = new(Strings.Menu_SendFile, Icons.Download);
-
-    // Shown only while the Wi-Fi and USB listener is up: a QR code a phone pairs by.
-    private readonly MenuRow pairPhoneRow = new(Strings.Pair_Title, Icons.Smartphone) { Available = false };
-
     // "Pair with a QR code", off by default (5.4.2): while off, Pair a phone is gone and the laptop refuses QR pairings.
-    private readonly MenuRow qrPairRow = new(Strings.Menu_QrPairing, Icons.Smartphone) { CheckOnClick = true, Switch = true };
     private readonly QrSetting qrSetting;
 
     // "Let your phone wake this laptop from sleep", off by default: ticking asks Windows (UAC) to turn on the adapters' wake.
-    private readonly MenuRow wakeRow = new(Strings.Menu_Wake, Icons.Power) { CheckOnClick = true, Switch = true };
     private readonly WakeSetting wakeSetting;
-    private readonly SendPipe? sendPipe;
 
-    // Brings the transfer card back after Close; in the menu only while a batch runs.
-    private readonly MenuRow transfersRow = new(Strings.Menu_Transfers, Icons.FileText) { Available = false };
+    // Remote access, through the owner's own relay: off until an address is typed.
+    private readonly RelaySetting relaySetting;
+    private readonly RelayHost relay;
+    // "Second phone joins as player 2", off by default.
+    private readonly GuestSetting guestSetting;
+    private readonly SendPipe? sendPipe;
 
     // The phone's name as the card last read it, for the title once the session is gone.
     private string lastPhone = string.Empty;
@@ -163,37 +118,8 @@ internal sealed partial class TrayContext : ApplicationContext
     // the UI thread gets one post per update it shows, not one per chunk. An arrival or a failure closes it. Under receiveGate.
     private readonly Lock receiveGate = new();
     private ReceiveTick? openTick;
-    private readonly MenuRow checkUpdates = new(Strings.Menu_CheckUpdates, Icons.Download) { CheckOnClick = true, Switch = true };
-    private readonly MenuRow openLog = new(Strings.Menu_OpenLog, Icons.FileText);
-    private readonly TrayMenu settingsMenu = new(withHeader: false);
-
-    // The groups one level down (owner-approved structure, 2026-11-22); each reuses the Settings submenu mechanism.
-    private readonly TrayMenu clipboardMenu = new(withHeader: false);
-    private readonly TrayMenu notificationsMenu = new(withHeader: false);
-    private readonly TrayMenu connectionsMenu = new(withHeader: false);
-    private readonly TrayMenu integrationsMenu = new(withHeader: false);
-    private readonly MenuRow clipboardGroup = new(Strings.Menu_Group_Clipboard, Icons.Clipboard);
-    private readonly MenuRow notificationsGroup = new(Strings.Menu_Group_Notifications, Icons.Bell);
-    private readonly MenuRow connectionsGroup = new(Strings.Menu_Group_Connections, Icons.Wifi);
-    private readonly MenuRow integrationsGroup = new(Strings.Menu_Group_Integrations, Icons.Plug);
-    private readonly MenuRow documentationRow = new(Strings.Menu_Documentation, Icons.BookOpen);
-    private readonly MenuRow discordRow = new(Strings.Menu_Discord, Icons.MessageCircle);
-    private readonly MenuRow supportRow = new(Strings.Menu_Support, Icons.Mail);
-    private readonly MenuRow settingsRow = new(Strings.Menu_Settings, Icons.Sliders);
-    private readonly MenuRow update = new(Strings.Menu_Update, Icons.Download) { Available = false };
-    private readonly MenuRow installRow = new(Strings.Menu_UpdateInstall, Icons.Download) { Available = false };
-    private readonly MenuRow laterRow = new(Strings.Menu_UpdateLater, Icons.Download) { Available = false };
-    private readonly MenuRow skipRow = new(Strings.Menu_UpdateSkip, Icons.Download) { Available = false };
-    private readonly TrayMenu updateMenu = new(withHeader: false);
     private readonly System.Windows.Forms.Timer updateTimer = new() { Interval = (int)UpdateCheck.Every.TotalMilliseconds };
-    private readonly TrayMenu menu = new();
-    private readonly NotifyIcon icon;
     private readonly SynchronizationContext ui;
-    private Icon? themed;
-
-    // The tray icon with its "connected" dot, and the handle GetHicon made for it, which nothing else frees.
-    private Icon? dotted;
-    private nint dottedHandle;
 
     private readonly TrustStore trust = TrustStore.ForCurrentUser();
     private readonly PinStore pin = PinStore.ForCurrentUser();
@@ -220,7 +146,7 @@ internal sealed partial class TrayContext : ApplicationContext
     private readonly UpdateSetting updateSetting;
     private readonly UpdateChoice updateChoice;
 
-    // The release the update rows offer, whether the tray icon carries the update dot, and whether an install is under way. UI thread only.
+    // The release the app offers, whether it says so, and whether an install is under way. UI thread only.
     private Version? offered;
     private bool updateReady;
     private bool installing;
@@ -249,19 +175,12 @@ internal sealed partial class TrayContext : ApplicationContext
     // Until when a phone dropping is the owner's own doing (a Forget, the Security window), so it is not announced.
     private long ownHangUpUntil;
 
-    // What clicking the balloon on screen does. UI thread only.
-    private Action? balloonAction;
+    // The engine's own notices, as cards: it has no tray icon to hang a balloon on.
+    private readonly PhoneToast notices;
 
-    // The menu stays clickable under the Security window, and a second one would lift the hold while the first was
-    // still open. All of this runs on the UI thread, so a plain bool is enough.
-    private bool securing;
-    private SecurityWindow? securityWindow;
-
-    protected override void ExitThreadCore()
-    {
-        icon.Visible = false;
-        base.ExitThreadCore();
-    }
+    // What the app's Install row says, and whether Windows is being asked to change the wake setting. UI thread only.
+    private string updateLabel = "";
+    private bool wakeApplying;
 
     protected override void Dispose(bool disposing)
     {
@@ -274,58 +193,19 @@ internal sealed partial class TrayContext : ApplicationContext
         disposed = true;
         if (disposing)
         {
-            SystemEvents.UserPreferenceChanged -= OnPreferenceChanged;
+            // First, so that nothing is asked of an engine that is going.
+            StopDesktop();
+            notices.Dispose();
             SystemEvents.PowerModeChanged -= OnPowerModeChanged;
             VirtualPad.DriverMissing -= OnDriverMissing;
             Session.InputBlocked -= OnInputBlocked;
             hotkey?.Dispose();
             clipPanel?.Dispose();
             history.Clear();
-            clipHistoryRow.Dispose();
-            hotkeyRow.Dispose();
-            icon.Dispose();
-            themed?.Dispose();
-            dotted?.Dispose();
-            if (dottedHandle != 0)
-            {
-                Theme.DestroyIcon(dottedHandle);
-            }
-
-            menu.Dispose();
-            startWithWindows.Dispose();
-            dropCircleRow.Dispose();
-            sendMenuRow.Dispose();
             dragWatch.Dispose();
-            sendFileRow.Dispose();
-            pairPhoneRow.Dispose();
-            qrPairRow.Dispose();
-            wakeRow.Dispose();
-            transfersRow.Dispose();
             sendPipe?.Dispose();
-            macrosRow.Dispose();
-            securityRow.Dispose();
             integrationsWindow?.Dispose();
             developersWindow?.Dispose();
-            integrationsRow.Dispose();
-            developerRow.Dispose();
-            developerIntegrationsRow.Dispose();
-            networkRow.Dispose();
-            networkProblem.Dispose();
-            firewallRow.Dispose();
-            restartAdminRow.Dispose();
-            restartAdminSettingsRow.Dispose();
-            restartSeparator.Dispose();
-            bluetoothRow.Dispose();
-            clipboardRow.Dispose();
-            phoneNotifyRow.Dispose();
-            transferNotifyRow.Dispose();
-            laptopNotifyRow.Dispose();
-            checkUpdates.Dispose();
-            openLog.Dispose();
-            update.Dispose();
-            installRow.Dispose();
-            laterRow.Dispose();
-            skipRow.Dispose();
             updateTimer.Dispose();
             receiveEnd.Dispose();
             hiddenEnd.Dispose();
@@ -333,6 +213,7 @@ internal sealed partial class TrayContext : ApplicationContext
             phoneToast.Dispose();
             server.Dispose();
             network.Dispose();
+            relay.Dispose();
 
             // After both servers, so no connection arrives once the sessions are ended.
             host.Dispose();

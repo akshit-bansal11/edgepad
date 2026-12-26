@@ -44,6 +44,12 @@ internal interface IPlatform
     /// <summary>One PEN frame for the annotate layer. False outside an annotate or sign session.</summary>
     bool Pen(Pen pen);
 
+    /// <summary>A touch on the viewed screen, 0..65535 across it. False unless a screen view is live.</summary>
+    bool PointAt(ushort x, ushort y) => false;
+
+    /// <summary>A view is open and the screen may not be shown: what the phone presses or points is dropped too.</summary>
+    bool InputHeld => false;
+
     /// <summary>
     /// The stroke colour as 0xRRGGBB, from a TEXT PEN_RGB the dispatcher has already held to six hex digits. False when
     /// this laptop has no annotate layer.

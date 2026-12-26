@@ -144,6 +144,7 @@ internal fun reasonText(reason: UnavailableReason?): Int =
         UnavailableReason.OFF -> R.string.unavailable_off
         UnavailableReason.NO_TOOL -> R.string.unavailable_no_tool
         UnavailableReason.NO_PERMISSION -> R.string.unavailable_no_permission
+        UnavailableReason.ASKING -> R.string.display_locked
         null -> R.string.controls_needs_newer
     }
 
@@ -175,6 +176,8 @@ class ControlsPopup(
     private val developer: () -> Boolean = { false },
     /** AU6: whether a laptop is connected now; without one the "Send a file" tile says so instead of opening. */
     private val laptopConnected: () -> Boolean = { true },
+    /** The link in use is Bluetooth, which cannot carry the laptop's screen. */
+    private val bluetooth: () -> Boolean = { false },
     /** AU6: "Send a file" was tapped on a connected laptop; the callback's owner opens the system picker. */
     private val onSendFile: () -> Unit = {},
     /** "Send a folder" was tapped with `folders` in force; the callback's owner opens the system's folder picker. */
@@ -194,6 +197,7 @@ class ControlsPopup(
         PRESENTER(R.string.controls_presenter, StencilIcon.Kind.PRESENTER),
         CAPTURE(R.string.controls_capture, StencilIcon.Kind.CAPTURE),
         ANNOTATE(R.string.controls_annotate, StencilIcon.Kind.ANNOTATE),
+        DISPLAY(R.string.controls_displays, StencilIcon.Kind.DISPLAY),
         CLIPBOARD(R.string.controls_clipboard, StencilIcon.Kind.CLIPBOARD),
 
         /** Stats: the System and Network pages. Its key stays "system", so a stored place is kept. */
@@ -595,6 +599,9 @@ class ControlsPopup(
 
             Target.ANNOTATE -> annotate
 
+            // Either direction; the laptop names them on a network link only.
+            Target.DISPLAY -> DISPLAY_FEATURES.any { it in features() }
+
             // Any of the developer integrations.
             Target.DEVELOPER -> features().any { it in DEVELOPER_PAGES }
 
@@ -650,10 +657,14 @@ class ControlsPopup(
         return when (target) {
             Target.CAPTURE -> reasonText(reason[Feature.CAPTURE.token])
             Target.ANNOTATE -> reasonText(reason[Feature.ANNOTATE.token])
+            Target.DISPLAY -> displayNote(reason[Feature.SCREEN.token])
             Target.DEVELOPER -> dashNote(reason[Feature.CLAUDE.token])
             else -> reasonText(null)
         }
     }
+
+    private fun displayNote(reason: UnavailableReason?): Int =
+        if (bluetooth()) R.string.display_needs_network else reasonText(reason ?: UnavailableReason.UNSUPPORTED)
 
     private fun dashNote(reason: UnavailableReason?): Int =
         if (reason == null) R.string.controls_dash_off else reasonText(reason)
@@ -664,6 +675,9 @@ internal fun tileDrawn(
     target: ControlsPopup.Target,
     developerMode: Boolean,
 ): Boolean = target != ControlsPopup.Target.DEVELOPER || developerMode
+
+/** What the Displays tile needs one of, either direction. */
+private val DISPLAY_FEATURES = setOf(Feature.SCREEN, Feature.PHONE_SCREEN, Feature.LAPTOP_CAMERA)
 
 /** What the Developer tile needs one of: a developer integration that is on and usable. */
 private val DEVELOPER_PAGES = setOf(Feature.CLAUDE, Feature.CODEX)

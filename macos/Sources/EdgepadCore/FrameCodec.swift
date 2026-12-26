@@ -60,6 +60,8 @@ public enum FrameCodec {
     private static let xferChunkType: UInt8 = 0x58
     private static let xferEndType: UInt8 = 0x59
     private static let xferStatusType: UInt8 = 0x5A
+    private static let mediaHelloType: UInt8 = 0x06
+    private static let pointType: UInt8 = 0x14
 
     /// FILE_BEGIN's size field, ahead of the name in the length-prefixed part.
     private static let fileSizeBytes = 4
@@ -100,6 +102,10 @@ public enum FrameCodec {
             return .fixed(12)
         case penType:
             return .fixed(5)
+        case mediaHelloType:
+            return .fixed(6)
+        case pointType:
+            return .fixed(4)
         case fileEndType, blobEndType:
             return .fixed(sha256Bytes)
         case textType, fileBeginType, fileChunkType, blobBeginType, blobChunkType, xferBeginType, xferChunkType:
@@ -195,6 +201,11 @@ public enum FrameCodec {
         case .blobEnd(let sha256):
             precondition(sha256.count == sha256Bytes, "A SHA-256 is \(sha256Bytes) bytes")
             return [blobEndType] + sha256
+        case .mediaHello(let version, let kind):
+            return [mediaHelloType] + ProtocolConstants.magic + [version, kind]
+        case .pointAt(let x, let y):
+            return [pointType, UInt8(truncatingIfNeeded: x), UInt8(truncatingIfNeeded: x >> 8)]
+                + [UInt8(truncatingIfNeeded: y), UInt8(truncatingIfNeeded: y >> 8)]
         case .bulkHello(let version):
             return [bulkHelloType] + ProtocolConstants.magic + [version]
         case .xferBegin(let id, let size, let name):
@@ -242,6 +253,13 @@ public enum FrameCodec {
                 throw ProtocolError.badMagic
             }
             return type == helloType ? .hello(version: payload[4]) : .bulkHello(version: payload[4])
+        case mediaHelloType:
+            guard Array(payload[0..<4]) == ProtocolConstants.magic else {
+                throw ProtocolError.badMagic
+            }
+            return .mediaHello(version: payload[4], kind: payload[5])
+        case pointType:
+            return .pointAt(x: uint16(payload, 0), y: uint16(payload, 2))
         case xferEndType:
             return .xferEnd(id: try transferId(payload[0]), sha256: Array(payload[1...]))
         case xferStatusType:

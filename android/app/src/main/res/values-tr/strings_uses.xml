@@ -36,7 +36,6 @@
   <string name="uses_perm_vibrate_title">Titreşimi kontrol etme</string>
   <string name="uses_perm_vibrate_body">Yalnızca Erişilebilirlik sayfasında kapatabileceğiniz dokunsal geri bildirim için. Android bunu uygulamayla birlikte verir ve hiç sormaz.</string>
   <string name="uses_perm_camera_title">Kamerayı kullanma</string>
-  <string name="uses_perm_camera_body">Yalnızca Cihazlar sayfasındaki QR tara için, eşleştirirken dizüstü bilgisayarın gösterdiği kodu okumak üzere. Kamera yalnızca tarayıcı açıkken çalışır, hiçbir şey kaydedilmez veya gönderilmez ve Android önce sorar.</string>
 
   <string-array name="uses_out_keys">
     <item>Girişleriniz</item>
@@ -144,4 +143,8 @@
   <string-array name="uses_ai_values">
     <item>Yalnızca Geliştirici modu açıkken. Edgepad, Claude Code, Codex, Gemini CLI ve OpenCode’un yerel oturum ve kullanım dosyalarını okur; birini bağlamak, o aracın kendi ayarlarına küçük bir kanca ya da eklenti ekler.</item>
   </string-array>
+  <string name="uses_perm_cameraservice_title">Arka planda kamera</string>
+  <string name="uses_perm_cameraservice_body">İzin verdiğiniz dizüstü, Edgepad küçültülmüşken kamerayı kullanabilir. Kamera açıkken bir bildirim görünür. Android sormaz.</string>
+  <string name="uses_perm_wake_title">Kısa uyanık kalma</string>
+  <string name="uses_perm_wake_body">Bir dizüstü kamerayı kullanırken bağlantı koparsa, yeniden bağlanmak için telefonu en fazla on saniye uyanık tutar. Android sormaz.</string>
 </resources>

@@ -1,0 +1,261 @@
+using Edgepad.DesktopApp;
+using Edgepad.Dispatch;
+using Edgepad.Protocol;
+using Edgepad.Streaming;
+
+namespace Edgepad.Bluetooth;
+
+/// <summary>
+/// The media sockets of a connected phone: one per stream, held by its session and ended with it. Stream 1, this
+/// screen on the phone, streams 2 and 3, the phone's screen and camera here, and stream 4, this camera on the phone, are
+/// served.
+/// </summary>
+internal sealed partial class Session
+{
+    // Under watchGate, indexed by stream: the media socket this session holds for it.
+    private readonly Session?[] mediaOwners = new Session?[5];
+
+    /// <summary>The tray's thread, for what a stream shows on screen.</summary>
+    internal SynchronizationContext? Ui { get; set; }
+
+    /// <summary>
+    /// Makes <paramref name="socket"/> this session's media socket for <paramref name="kind"/>; false when the session has
+    /// ended or does not offer the stream. One already held is closed.
+    /// </summary>
+    internal bool ReserveMedia(Session socket, byte kind)
+    {
+        Session? replaced;
+        lock (watchGate)
+        {
+            if (disposed || kind >= mediaOwners.Length || !Offers(kind))
+            {
+                return false;
+            }
+
+            replaced = mediaOwners[kind];
+            mediaOwners[kind] = socket;
+        }
+
+        DropMedia(replaced);
+        return true;
+    }
+
+    internal void ReleaseMedia(Session socket)
+    {
+        lock (watchGate)
+        {
+            var held = Array.IndexOf(mediaOwners, socket);
+            if (held >= 0)
+            {
+                mediaOwners[held] = null;
+            }
+        }
+    }
+
+    private volatile IReadOnlyList<string> unavailable = [];
+    private const byte ScreenStream = 1;
+    private const byte PhoneStream = 2;
+    private const byte CameraStream = 3;
+    private static readonly TimeSpan RefusalPatience = TimeSpan.FromSeconds(3);
+
+    // The owner pressed Stop: this session is shown the screen no more. A viewer that asks again is told so.
+    private volatile bool viewBlocked;
+
+    private bool Offers(byte kind) =>
+        OnNetwork && ((kind == ScreenStream && ScreenCapture.Supported) || (kind is PhoneStream or CameraStream or LaptopCameraStream && Ui is not null));
+
+    // False once another socket took the stream, or this session ended.
+    private bool Holds(Session socket, byte kind)
+    {
+        lock (watchGate)
+        {
+            return mediaOwners[kind] == socket;
+        }
+    }
+
+    // Off the caller's thread, as a transfer socket is dropped.
+    private static void DropMedia(Session? socket)
+    {
+        if (socket is not null)
+        {
+            _ = Task.Run(socket.Dispose);
+        }
+    }
+
+    private void DisposeMedia()
+    {
+        Session?[] held;
+        lock (watchGate)
+        {
+            held = [.. mediaOwners];
+            Array.Clear(mediaOwners);
+        }
+
+        foreach (var socket in held)
+        {
+            DropMedia(socket);
+        }
+
+        // Their own threads no longer hold them, so it is said here: off at once when hung up on purpose.
+        foreach (var stream in new[] { PhoneStream, CameraStream })
+        {
+            if (held[stream] is not null && PhoneVideo.Out is { } output)
+            {
+                Ends.Gone(stream, hungUp, output);
+            }
+        }
+    }
+
+    private static readonly VideoEnd Ends = new(TimeSpan.FromMilliseconds(PhoneAsks.Grace));
+
+    // TEXT 24 is a whole list each time: what this laptop cannot offer at all, and the prompt while it is up.
+    private void ScreenAsking(bool up) => Guarded(() =>
+    {
+        List<string> entries = [.. unavailable];
+        if (up)
+        {
+            entries.Add($"{Feature.Screen}:{UnavailableReason.Asking}");
+        }
+
+        Send(new Text((byte)TextKind.Unavailable, string.Join('/', entries)));
+    });
+
+    // A media socket's whole life after HELLO_ACK, run on its own session's thread.
+    private void RunMedia(Session live, byte kind) => live.ServeMedia(this, kind);
+
+    private PhoneStreams? phoneStreams;
+
+    /// <summary>The phone's own screen and camera, as far as this session knows.</summary>
+    internal PhoneStreams Streams => LazyInitializer.EnsureInitialized(
+        ref phoneStreams,
+        () => new PhoneStreams(text => Guarded(() => Send(new Text((byte)TextKind.StreamAsk, text))), TimeSpan.FromSeconds(1), Stopped, address, asks: Asked));
+
+    // Kept past a session, so that a phone cannot reconnect around a stop.
+    private static readonly ShareCooldown Stopped = new();
+    private static readonly PhoneAsks Asked = new();
+
+    /// <summary>Why the phone cannot be asked for its picture, or null once it was.</summary>
+    internal string? AskStream(int stream, bool front)
+    {
+        var refusal = PhoneStreams.Refusal(linked: true, OnNetwork, dispatcher.PhoneFeatures.Count > 0);
+        if (refusal is null)
+        {
+            Streams.Ask(stream, front);
+        }
+
+        return refusal;
+    }
+
+    /// <summary>Tells the phone to stop, then closes the stream's socket, so that no video follows.</summary>
+    internal void StopStream(int stream)
+    {
+        Streams.Block(stream);
+        Streams.Stop(stream);
+
+        // The socket goes whatever the phone last said: this end never takes its word for it.
+        DropStream(stream);
+        if (PhoneVideo.Out is { } output)
+        {
+            Ends.Gone(stream, onPurpose: true, output);
+        }
+    }
+
+    private bool DropStream(int stream)
+    {
+        Session? socket;
+        lock (watchGate)
+        {
+            socket = mediaOwners[stream];
+            mediaOwners[stream] = null;
+        }
+
+        DropMedia(socket);
+        return socket is not null;
+    }
+
+    /// <summary>TEXT 66: a stream the phone says is over loses its socket too.</summary>
+    internal void HeardStream(string text)
+    {
+        if (Streams.Heard(text) is { } over && DropStream(over) && PhoneVideo.Out is { } output)
+        {
+            Ends.Gone(over, onPurpose: true, output);
+        }
+    }
+
+    // The phone's picture, read on the media socket's thread and passed to the app.
+    private void ShowPhone(Session socket, byte kind)
+    {
+        if (PhoneVideo.Out is not { } output)
+        {
+            return;
+        }
+
+        if (!Streams.Accepts(kind, dispatcher.PhoneFeatures.Count > 0))
+        {
+            MediaRefusal.Tell(socket.frames, MediaCode.Stopped, RefusalPatience, socket.Dispose);
+            return;
+        }
+
+        var picture = new AppPicture(
+            kind,
+            output,
+            () => Holds(socket, kind),
+            () => socket.frames.SendRaw(MediaWire.Encode(MediaType.Keyframe, [])));
+        Streams.Showing(kind, true);
+        Ends.Arrived(kind);
+        try
+        {
+            MediaSink.Run(socket.frames, picture, 2560, 1440, TimeSpan.FromSeconds(5), socket.Dispose);
+        }
+        finally
+        {
+            // A socket another has replaced says nothing about the stream any more.
+            if (Holds(socket, kind))
+            {
+                Streams.Showing(kind, false);
+                Ends.Gone(kind, onPurpose: false, output);
+            }
+        }
+    }
+
+    // On the live session, run on the media socket's thread until either ends.
+    private void ServeMedia(Session socket, byte kind)
+    {
+        if (kind is PhoneStream or CameraStream)
+        {
+            ShowPhone(socket, kind);
+            return;
+        }
+
+        if (kind == LaptopCameraStream && Ui is { } cards)
+        {
+            ServeLaptopCamera(socket, cards);
+            return;
+        }
+
+        // With nowhere to show the bar there is no view.
+        if (kind != ScreenStream || Ui is not { } ui)
+        {
+            Log.Write($"Media socket of {socket.address}: stream {kind} has no server for {address}");
+            return;
+        }
+
+        if (viewBlocked)
+        {
+            MediaRefusal.Answer(socket.frames, MediaCode.Stopped, RefusalPatience, socket.Dispose);
+            return;
+        }
+
+        new ScreenStreamer(
+            socket.frames,
+            link.Label,
+            ui,
+            dispatcher.Platform as WindowsPlatform,
+            () => viewBlocked = true,
+            () => viewBlocked,
+            () => !Holds(socket, kind),
+            socket.Dispose,
+            ScreenAsking,
+            socket.ended.Token).Run();
+    }
+}

@@ -7,21 +7,30 @@ public enum FirstFrame: Equatable {
     case needMore
     /// BULK_HELLO of `version`, and whatever followed it in the same read.
     case bulk(version: UInt8, rest: [UInt8])
+    /// MEDIA_HELLO of `version` for `stream`, and whatever followed it.
+    case media(version: UInt8, stream: UInt8, rest: [UInt8])
     /// Anything else: the bytes go to a session, which refuses what is not a HELLO.
     case other
     /// Opens like BULK_HELLO and is not one.
     case invalid
 
     public static func classify(_ bytes: [UInt8]) -> FirstFrame {
-        let sample = FrameCodec.encode(.bulkHello(version: 0))
+        let bulk = FrameCodec.encode(.bulkHello(version: 0))
+        let media = FrameCodec.encode(.mediaHello(version: 0, kind: 0))
         guard let first = bytes.first else { return .needMore }
-        guard first == sample[0] else { return .other }
+        guard let sample = [bulk, media].first(where: { $0[0] == first }) else { return .other }
         guard bytes.count >= sample.count else { return .needMore }
         var reader = FrameReader()
-        guard let frames = try? reader.append(Array(bytes[..<sample.count])),
-            case .bulkHello(let version)? = frames.first
-        else { return .invalid }
-        return .bulk(version: version, rest: Array(bytes[sample.count...]))
+        guard let frames = try? reader.append(Array(bytes[..<sample.count])) else { return .invalid }
+        let rest = Array(bytes[sample.count...])
+        switch frames.first {
+        case .bulkHello(let version)?:
+            return .bulk(version: version, rest: rest)
+        case .mediaHello(let version, let stream)?:
+            return .media(version: version, stream: stream, rest: rest)
+        default:
+            return .invalid
+        }
     }
 }
 

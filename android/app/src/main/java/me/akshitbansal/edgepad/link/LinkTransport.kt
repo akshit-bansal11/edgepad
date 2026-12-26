@@ -1,6 +1,7 @@
 package me.akshitbansal.edgepad.link
 
 import android.bluetooth.BluetoothDevice
+import me.akshitbansal.edgepad.link.net.RelayDial
 import me.akshitbansal.edgepad.link.net.Sas
 import java.io.IOException
 import java.io.InputStream
@@ -39,6 +40,9 @@ interface LinkTransport {
     /** The address of the laptop this transport is connected to, or null (Bluetooth, or not connected yet). */
     val peer: InetAddress? get() = null
 
+    /** What the live link really runs over, when this phone can tell; null leaves the saved label. */
+    val via: Transport? get() = null
+
     /** The device id to send as TEXT 43 once the laptop has taken this phone; null on a link that sends none. */
     val deviceId: String? get() = null
 
@@ -47,6 +51,15 @@ interface LinkTransport {
      * network link, whose address already is that id. Read on the link thread: the first one ever is written to disk.
      */
     fun linkId(): String? = null
+
+    /**
+     * TEXT 62 from the laptop: its relay address, empty for none. Only a network transport, which has proved which
+     * paired laptop it talks to, keeps it.
+     */
+    fun relayAddress(address: String) {}
+
+    /** Dials more sockets the way this one came, when it came through the relay; null when it did not. */
+    val relayDial: RelayDial? get() = null
 
     fun close()
 }

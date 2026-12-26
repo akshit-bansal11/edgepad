@@ -57,6 +57,8 @@ public final class Session {
     private let display: DisplayRates
     private let identity: LinkIdentity
     private let onStatus: (String) -> Void
+    /// Refused for its protocol version: the line saying so stays up after the session ends.
+    public private(set) var refusedVersion = false
     /// Whether the OS discards this Mac's input right now; nil where the build does not report it.
     private let inputBlocked: (() -> Bool)?
     /// The TEXT 18 payload last sent, so the phone hears only a change.
@@ -137,6 +139,12 @@ public final class Session {
     private var screenPeek: ScreenPeek?
     /// The phone's transfer socket, while it has one. It is this session's and nobody else's: see `attachBulk`.
     private var bulk: BulkLink?
+    /// The phone's screen media socket, while it has one: this session's and nobody else's.
+    private var view: ScreenView?
+    /// The owner pressed Stop: this session is shown the screen no more.
+    private var viewStopped = false
+    /// macOS refused Screen Recording when the phone asked to view; told in TEXT UNAVAILABLE.
+    private var screenDenied = false
     /// Cancelled by `end()`, so the owner's question about this phone is never put, or is withdrawn if it is open.
     private let ended = Cancellation()
     /// Makes this phone's side of the dashboard once it is live, handed the session's own way to send; nil where the app
@@ -358,6 +366,7 @@ public final class Session {
         dispatcher.transfers?.end()
         dispatcher.sending?.end()
         bulk?.close()
+        view?.end()
         dispatcher.apps?.end()
         dispatcher.appAddReply = nil
         dispatcher.dashWatch = nil
@@ -413,6 +422,7 @@ public final class Session {
         }
 
         guard version == ProtocolConstants.version else {
+            refusedVersion = true
             // Answered with this Mac's version, so the phone can say which side needs updating.
             send(.helloAck(version: ProtocolConstants.version))
             Log.write("Refused \(address): it speaks protocol \(version), this Mac \(ProtocolConstants.version)")
@@ -608,7 +618,7 @@ public final class Session {
         send(.text(kind: TextKind.inputState.rawValue, value: state))
         // Auto-lock types the lock shortcut, so a grant or a revoke changes whether autolock is named.
         if changed, dispatcher.autoLock != nil, !isEnded {
-            send(.text(kind: TextKind.features.rawValue, value: FeatureList.fit(liveFeatures())))
+            sendFeatures(liveFeatures())
         }
     }
 
@@ -733,7 +743,7 @@ public final class Session {
             dispatcher.developer = setDeveloper
             dispatcher.permAnswer = { [weak link] wire in link?.answer(wire) ?? false }
         }
-        send(.text(kind: TextKind.features.rawValue, value: FeatureList.fit(features)))
+        sendFeatures(features)
         // TEXT 51, once: this admitted phone, a network link only (nil on Bluetooth), never logged.
         if features.contains(Feature.wake.rawValue), let mac = macAddress() {
             send(.text(kind: TextKind.macAddress.rawValue, value: mac))
@@ -742,9 +752,8 @@ public final class Session {
             send(.text(kind: TextKind.powerState.rawValue, value: state))
         }
         if let link = dashboard, !isEnded {
-            let unavailable = link.unavailable()
-            if !unavailable.isEmpty {
-                send(.text(kind: TextKind.unavailable.rawValue, value: unavailable.joined(separator: "/")))
+            if !unavailableTokens().isEmpty {
+                sendUnavailable()
             }
             link.start()
         }
@@ -809,7 +818,9 @@ public final class Session {
                             return
                         }
                         blobs.send(.screenPeek, label: "", data: jpeg, finished: { _ in sent() })
-                    })
+                    },
+                    // No share to ask is locked.
+                    locked: { [weak self] in self?.dispatcher.screenShare?.locked ?? true })
                 screenPeek = peek
                 // Only while Annotate is open on this Mac: outside it the ask is dropped and counted.
                 dispatcher.screenPeek = { [weak peek, weak annotation] in
@@ -843,6 +854,10 @@ public final class Session {
                 return true
             }
         }
+        // This screen on the phone: a media socket, so never over Bluetooth.
+        if dispatcher.screenShare != nil && self.link != "Bluetooth" {
+            features.append(Feature.screen.rawValue)
+        }
         // The menu's "Pair a phone" shows a QR code a phone can pair by.
         features.append(Feature.qrPair.rawValue)
         // Only while "Show phone notifications" is on: the app sets the handler then and clears it when it goes off.
@@ -865,7 +880,7 @@ public final class Session {
         if show != nil {
             baseFeatures.append(Feature.phoneNotify.rawValue)
         }
-        send(.text(kind: TextKind.features.rawValue, value: FeatureList.fit(liveFeatures())))
+        sendFeatures(liveFeatures())
     }
 
     /// TEXT 51 now, for a wake switch turned on while this phone is linked: a network link only, never logged.
@@ -879,6 +894,11 @@ public final class Session {
     public func replyToPhone(id: String, text: String) {
         guard isLive, !isEnded, dispatcher.phoneNotifyOn else { return }
         send(.text(kind: TextKind.notifyReply.rawValue, value: PhoneNotification.reply(id: id, text: text)))
+    }
+
+    /// TEXT 64 and TEXT 9, the pair that names what this Mac has.
+    private func sendFeatures(_ tokens: [String]) {
+        FeatureList.frames(tokens).forEach(send)
     }
 
     /// FEATURES as they stand now: the power tokens follow what is allowed now (a denied restart or shutdown goes), not
@@ -895,9 +915,59 @@ public final class Session {
     public func dashboardChanged() {
         guard isLive, !isEnded, let link = dashboard else { return }
         link.rebuild()
-        send(.text(kind: TextKind.features.rawValue, value: FeatureList.fit(liveFeatures())))
+        sendFeatures(liveFeatures())
         guard !isEnded else { return }
-        send(.text(kind: TextKind.unavailable.rawValue, value: link.unavailable().joined(separator: "/")))
+        sendUnavailable()
+    }
+
+    /// TEXT UNAVAILABLE replaces the last one, so the dashboard's and the screen's go together.
+    private func unavailableTokens() -> [String] {
+        let screen = Feature.screen.rawValue + ":" + UnavailableReason.noPermission.rawValue
+        return (dashboard?.unavailable() ?? []) + (screenDenied ? [screen] : [])
+    }
+
+    private func sendUnavailable() {
+        send(.text(kind: TextKind.unavailable.rawValue, value: unavailableTokens().joined(separator: "/")))
+    }
+
+    /// Whether this phone's view has its panel up.
+    public var isViewed: Bool { view?.isShowing ?? false }
+
+    /// The menu's Stop: the panel's, for a keyboard, which cannot reach a panel that never takes focus.
+    public func stopViewing() {
+        view?.stopPressed()
+    }
+
+    /// Takes the phone's screen media socket, answering HELLO_ACK on it: only for this version, this live session's
+    /// address, over the network, and only stream 1. It never asks trust, takes a PIN or admits. A view already open is
+    /// ended and replaced. Nil, with the socket left for the caller to close, in every other case.
+    public func attachScreen(
+        address from: String, version: UInt8, stream: UInt8, phone: String, transport socket: Transport
+    ) -> ScreenView? {
+        guard isLive, !isEnded, version == ProtocolConstants.version, stream == 1, link != "Bluetooth",
+            from.caseInsensitiveCompare(address) == .orderedSame, let share = dispatcher.screenShare
+        else { return nil }
+        view?.end()
+        guard socket.send(FrameCodec.encode(.helloAck(version: ProtocolConstants.version))) else { return nil }
+        let opened = ScreenView(
+            share: share, transport: socket, input: input, phone: phone,
+            stopped: { [weak self] in self?.viewStopped ?? true },
+            stop: { [weak self] in self?.viewStopped = true },
+            permission: { [weak self] granted in
+                guard let self, self.screenDenied == granted else { return }
+                self.screenDenied = !granted
+                self.sendUnavailable()
+            })
+        opened.onEnded = { [weak self, weak opened] in
+            guard let self, self.view === opened else { return }
+            self.view = nil
+            self.dispatcher.pointAt = nil
+            self.dispatcher.inputHeld = nil
+        }
+        view = opened
+        dispatcher.pointAt = { [weak opened] x, y in opened?.point(x, y) ?? false }
+        dispatcher.inputHeld = { [weak opened] in opened?.inputHeld ?? false }
+        return opened
     }
 
     /// The phone started or stopped hearing the app in front. The source is asked only now, so a Mac nobody watches runs

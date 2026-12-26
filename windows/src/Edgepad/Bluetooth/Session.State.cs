@@ -11,8 +11,10 @@ using Edgepad.Net;
 using Edgepad.Notify;
 using Edgepad.Power;
 using Edgepad.Protocol;
+using Edgepad.Streaming;
 using Edgepad.Transfer;
 using Edgepad.Trust;
+using Edgepad.Ui;
 using Edgepad.Wake;
 using Microsoft.Win32;
 
@@ -120,6 +122,19 @@ internal sealed partial class Session
         // Eraser and laser pen, the media card's player switch, and the screen picture.
         features.AddRange([Feature.Annotate2, Feature.MediaSwitch, Feature.ScreenPeek, Feature.BigFiles, Feature.Folders]);
 
+        // The phone's screen and camera in the app here: media sockets too.
+        if (OnNetwork && Ui is not null)
+        {
+            features.Add(Feature.PhoneScreen);
+            features.Add(Feature.Camera);
+        }
+
+        // This screen on the phone: a media socket, so a network link only.
+        if (OnNetwork && ScreenCapture.Supported)
+        {
+            features.Add(Feature.Screen);
+        }
+
         // Up to 1000 macros, paged by TEXT 53 to 56 when the phone names it too; else the first-15 grid.
         features.Add(Feature.MacroList);
         dispatcher.OffersMacroList = true;
@@ -182,7 +197,7 @@ internal sealed partial class Session
         // Integrations window: with every switch off nothing is made here and the phone hears what it always heard. A switch
         // changed while connected reaches FEATURES at the next connection, as the clipboard's does.
         var dash = integrations?.Attach(frame => Guarded(() => Send(frame)), blobs);
-        IReadOnlyList<string> unavailable = [];
+        unavailable = [];
         if (dash is not null)
         {
             Keep(dash);
@@ -208,19 +223,42 @@ internal sealed partial class Session
                 named.Add(Feature.Notify);
             }
 
+            if (OffersLaptopCamera)
+            {
+                named.Add(Feature.LaptopCamera);
+            }
+
             if (dash is not null)
             {
                 named.AddRange(dash.Host.Features());
             }
 
-            Send(new Text((byte)TextKind.Features, FeatureList.Fit(string.Join('/', named))));
+            // Held together, so two threads naming features cannot cross their pairs.
+            lock (frames.SendGate)
+            {
+                foreach (var part in FeatureList.Frames(string.Join('/', named)))
+                {
+                    Send(part);
+                }
+            }
         }
 
         SendFeatures();
 
+        // After FEATURES: where this phone can reach the laptop from away.
+        AnnounceRelay();
+
         // From here a notification switch moved in the tray, or an agent that starts working with Edgepad (first hook
         // heard, Codex trusted), is named at once.
         resendFeatures = () => Guarded(SendFeatures);
+        if (OnNetwork && Ui is not null)
+        {
+            var lens = Lens;
+            var moved = resendFeatures;
+            lens.Switched += moved;
+            Keep(new Subscription(() => lens.Switched -= moved));
+        }
+
         if (dash is not null)
         {
             dash.FeaturesChanged = resendFeatures;

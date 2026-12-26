@@ -1,5 +1,7 @@
 package me.akshitbansal.edgepad
 
+import android.Manifest
+import android.content.Context
 import android.content.pm.ActivityInfo
 import android.os.Build
 import android.os.SystemClock
@@ -17,6 +19,7 @@ import me.akshitbansal.edgepad.MainActivity.Companion.WHATS_NEW_DELAY_MS
 import me.akshitbansal.edgepad.MainActivity.Companion.alwaysSideways
 import me.akshitbansal.edgepad.MainActivity.Companion.followsPhone
 import me.akshitbansal.edgepad.MainActivity.Companion.immersive
+import me.akshitbansal.edgepad.MainActivity.Companion.laptopScreens
 import me.akshitbansal.edgepad.MainActivity.Companion.secure
 import me.akshitbansal.edgepad.MainActivity.Companion.settingsHub
 import me.akshitbansal.edgepad.MainActivity.Companion.settingsOfControls
@@ -27,7 +30,12 @@ import me.akshitbansal.edgepad.MainActivity.Screen
 import me.akshitbansal.edgepad.gamepad.GamepadLayout
 import me.akshitbansal.edgepad.hid.HidPairing
 import me.akshitbansal.edgepad.link.CaptureInbox
+import me.akshitbansal.edgepad.link.Laptop
 import me.akshitbansal.edgepad.link.Target
+import me.akshitbansal.edgepad.link.TcpTransport
+import me.akshitbansal.edgepad.link.media.MediaSocket
+import me.akshitbansal.edgepad.link.nameOf
+import me.akshitbansal.edgepad.link.net.LinkKeys
 import me.akshitbansal.edgepad.protocol.ActionId
 import me.akshitbansal.edgepad.protocol.CaptureTarget
 import me.akshitbansal.edgepad.protocol.ControlId
@@ -46,6 +54,7 @@ import me.akshitbansal.edgepad.screens.CornersScreen
 import me.akshitbansal.edgepad.screens.DataUsesScreen
 import me.akshitbansal.edgepad.screens.DeveloperHub
 import me.akshitbansal.edgepad.screens.DialFeelScreen
+import me.akshitbansal.edgepad.screens.DisplayScreen
 import me.akshitbansal.edgepad.screens.GamepadLayoutScreen
 import me.akshitbansal.edgepad.screens.GamepadScreen
 import me.akshitbansal.edgepad.screens.GamepadSettingsScreen
@@ -77,10 +86,56 @@ import me.akshitbansal.edgepad.screens.fillCutout
 import me.akshitbansal.edgepad.screens.hideBars
 import me.akshitbansal.edgepad.surface.ControlSurface
 import me.akshitbansal.edgepad.surface.Perimeter
+import me.akshitbansal.edgepad.video.ShareService
+import java.net.InetSocketAddress
+import java.net.Socket
 
 // Screen routing: building each screen, the way back, and the window it sits in.
+
+/** MEDIA_HELLO's stream number for the laptop's screen. */
+private const val SCREEN_STREAM = 1
+private const val LAPTOP_CAMERA_STREAM = 4
+
+private const val MEDIA_CONNECT_MS = 10_000
+
+/**
+ * Makes the media socket of [kind] beside the selected laptop's link, or null when that link is not a connected
+ * network one. The link's address is read when asked, and nothing is opened here.
+ */
+internal fun MainActivity.mediaSocket(kind: Int): () -> MediaSocket? = mediaSocket(applicationContext, selected, kind)
+
+/** Opens nothing: the socket is made when asked for, on the link as it is then. */
+internal fun mediaSocket(
+    app: Context,
+    laptop: Laptop?,
+    kind: Int,
+): () -> MediaSocket? =
+    {
+        val target = laptop?.target as? Target.Network
+        val host = laptop?.link?.peer
+        // Only a relayed link has a dial of its own; it has no address to connect to.
+        val away = laptop?.link?.relayDial
+        if (target == null || (host == null && away == null)) {
+            null
+        } else {
+            MediaSocket(target.laptopId, { LinkKeys.open(app) }, kind, {
+                away?.invoke("media") {} ?: Socket().apply {
+                    connect(InetSocketAddress(checkNotNull(host), target.port), MEDIA_CONNECT_MS)
+                    // As on the control link, so a laptop that sleeps fails a blocked write.
+                    keepAlive = true
+                    TcpTransport.shortenKeepAlive(this)
+                }
+            })
+        }
+    }
+
 internal fun MainActivity.goTo(asked: Screen) {
-    val next = if (asked == Screen.SURFACE && sharingDue && connected) Screen.SHARING else asked
+    val wanted = if (asked == Screen.SURFACE && sharingDue && connected) Screen.SHARING else asked
+    // Player 2 has the gamepad, its settings and its layout: every other screen that drives the laptop is the gamepad.
+    val driving = wanted == Screen.SHARING || (wanted in laptopScreens && wanted != Screen.GAMEPAD)
+    // The editor draws the saved layout, so one with keys is not opened for player 2.
+    val barred = driving || (wanted == Screen.GAMEPAD_LAYOUT && gamepads.current.hasKeys)
+    val next = if (barred && connected && state.guest) Screen.GAMEPAD else wanted
     // Once: leaving the question unanswered goes on to the controls.
     if (next == Screen.SHARING) sharingDue = false
     // The virtual controller is plugged in for exactly as long as the gamepad is on screen. Asked for
@@ -146,6 +201,10 @@ internal fun MainActivity.goTo(asked: Screen) {
     // The phone stops being a keyboard and mouse the moment its page is left, by any route.
     hidPage?.stop()
     hidPage = null
+    // The view of the laptop's screen lasts exactly as long as its page.
+    displayPage?.stop()
+    displayPage = null
+    // And the camera: it runs only while its own page is open.
     macros = null
     macroList?.stop()
     macroList = null
@@ -477,7 +536,7 @@ internal fun MainActivity.goTo(asked: Screen) {
             }
 
             Screen.GAMEPAD_LAYOUT -> {
-                GamepadLayoutScreen.build(ui, gamepads) { navigateBack() }
+                GamepadLayoutScreen.build(ui, gamepads, state.guest) { navigateBack() }
             }
 
             Screen.CAPTURE -> {
@@ -507,6 +566,20 @@ internal fun MainActivity.goTo(asked: Screen) {
                 ) { navigateBack() }
                     .also { annotate = it }
                     .view
+            }
+
+            Screen.DISPLAY -> {
+                val watch = if (Feature.SCREEN in state.features) mediaSocket(SCREEN_STREAM) else null
+                val share: (() -> Unit)? = if (canShare() || ShareService.running) ({ toggleShare() }) else null
+                val laptopState = state
+                val why = { laptopState.unavailable[Feature.SCREEN.token] }
+                val held = laptopState::viewStopped
+                val film = if (Feature.LAPTOP_CAMERA in state.features) mediaSocket(LAPTOP_CAMERA_STREAM) else null
+                val page = DisplayScreen(ui, watch, film, share, why, held, send) { navigateBack() }
+                displayPage = page
+                // Not while out of sight: onStart opens it then.
+                if (started) page.start()
+                page.view
             }
 
             Screen.PRESENTER -> {
@@ -542,14 +615,14 @@ internal fun MainActivity.goTo(asked: Screen) {
             }
 
             Screen.GAMEPAD -> {
-                val played = GamepadLayout.forStatus(gamepads.current, state.padStatus)
+                val played = GamepadLayout.forStatus(gamepads.current, state.padStatus, state.guest)
                 playedLayout = played.name
                 GamepadScreen(
                     ui,
                     played,
                     state.padStatus,
                     state.os,
-                    gamepads.all.map { it.name },
+                    GamepadLayout.offered(gamepads.all, state.guest),
                     onPick = { name ->
                         gamepads.choose(name)
                         goTo(Screen.GAMEPAD)
@@ -559,13 +632,14 @@ internal fun MainActivity.goTo(asked: Screen) {
                     onPad = send,
                     onBack = { navigateBack() },
                     onSettings = { goTo(Screen.GAMEPAD_SETTINGS) },
+                    guest = state.guest,
                 ).also { gamepad = it }.view
             }
 
             Screen.GAMEPAD_SETTINGS -> {
                 GamepadSettingsScreen.build(
                     ui,
-                    gamepads.current.name,
+                    GamepadLayout.forStatus(gamepads.current, null, state.guest).name,
                     onEdit = { goTo(Screen.GAMEPAD_LAYOUT) },
                     system = settingsRoute(),
                 ) { navigateBack() }
@@ -665,8 +739,7 @@ internal fun MainActivity.goTo(asked: Screen) {
                 val lost =
                     ReconnectingScreen(
                         ui,
-                        selected?.name.orEmpty(),
-                        selected?.address.orEmpty(),
+                        selected?.let(::nameOf).orEmpty(),
                         onWake = wakeAction(),
                         onRetry = this@goTo::retryNow,
                     ) {
@@ -991,9 +1064,16 @@ internal fun MainActivity.stepBack(): Boolean {
         }
 
         // These are opened from the Controls popup over the surface, so back returns to it.
-        Screen.KEYBOARD, Screen.GAMEPAD, Screen.MACROS, Screen.CAPTURE, Screen.ANNOTATE, Screen.PRESENTER,
+        Screen.KEYBOARD, Screen.GAMEPAD, Screen.MACROS, Screen.CAPTURE, Screen.ANNOTATE, Screen.DISPLAY,
+        Screen.PRESENTER,
         Screen.SYSTEM, Screen.DEVELOPER, Screen.POWER,
         -> {
+            // Player 2 has no surface behind the gamepad: back leaves the laptop.
+            if (screen == Screen.GAMEPAD && state.guest) {
+                selected?.let { manager.disconnect(it.id) }
+                goTo(Screen.PAIRING)
+                return true
+            }
             goTo(if (connected) Screen.SURFACE else Screen.PAIRING)
             // AND-A-32: back lands where the user came from, so the popup opens again over the surface.
             if (connected) surface?.post { openControls() }

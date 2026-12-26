@@ -393,6 +393,21 @@ internal enum TextKind : byte
     /// the same stream. From the laptop, empty: it understands the first form. Only between two that named <see cref="Feature.XferStop"/>.
     /// </summary>
     XferStop = 61,
+
+    /// <summary>Laptop to phone, network links only: the relay as "https://host[:port]", at most 200 ASCII bytes; empty means remote is off.</summary>
+    RelayAddress = 62,
+
+    /// <summary>Laptop to phone: "guest", the first frame after HELLO_ACK to a phone admitted as a guest.</summary>
+    Role = 63,
+
+    /// <summary>Laptop to phone, before every TEXT 9 and also when empty: the features that do not fit it, in its form.</summary>
+    FeaturesMore = 64,
+
+    /// <summary>Laptop to phone, network links only: start or stop one of the phone's streams; see StreamMessages.</summary>
+    StreamAsk = 65,
+
+    /// <summary>Phone to laptop: where an asked stream stands, on every change.</summary>
+    StreamState = 66,
 }
 
 /// <summary>
@@ -560,6 +575,18 @@ internal static class Feature
 
     /// <summary>Laptop and phone: phone notifications flow when both name it.</summary>
     public const string PhoneNotify = "phonenotify";
+
+    /// <summary>Network links only: this laptop can show its screen on the phone.</summary>
+    public const string Screen = "screen";
+
+    /// <summary>Network links only: this laptop can show the phone's screen.</summary>
+    public const string PhoneScreen = "pscreen";
+
+    /// <summary>Network links only: this laptop can show the phone's camera.</summary>
+    public const string Camera = "cam";
+
+    /// <summary>This laptop's own camera can be watched on the phone, stream 4. Network links only, and only while its owner allows it.</summary>
+    public const string LaptopCamera = "lapcam";
 }
 
 /// <summary>The first field of a <see cref="TextKind.NetInfo"/>. Tokens, never prose. Mirrors docs/PROTOCOL.md.</summary>
@@ -919,6 +946,7 @@ internal static class UnavailableReason
     public const string Off = "off";
     public const string NoTool = "no-tool";
     public const string NoPermission = "no-permission";
+    public const string Asking = "asking";
 }
 
 /// <summary>The whole vocabulary of <see cref="TextKind.PowerState"/>'s first field. Mirrors protocol/actions.txt.</summary>

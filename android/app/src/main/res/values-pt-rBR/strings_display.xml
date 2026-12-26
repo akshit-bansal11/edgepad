@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="controls_displays">Telas</string>
+  <string name="display_needs_network">Requer Wi-Fi ou USB</string>
+  <string name="display_screen">Tela do notebook</string>
+  <string name="display_connecting">Conectando…</string>
+  <string name="display_locked">O notebook está bloqueado</string>
+    <string name="display_asking">Responda ao aviso no notebook</string>
+  <string name="display_no_encoder">Este notebook não consegue codificar vídeo</string>
+  <string name="display_no_decoder">Este telefone não consegue reproduzir este vídeo</string>
+  <string name="display_stopped">Interrompido no notebook</string>
+  <string name="display_busy">Outro telefone está vendo a tela</string>
+  <string name="display_lost">Conexão perdida</string>
+  <string name="display_share_phone">Mostrar este telefone no notebook</string>
+  <string name="display_share_stop">Parar de compartilhar</string>
+  <string name="display_sharing">Mostrando este telefone no notebook</string>
+  <string name="display_share_channel">Compartilhamento de tela</string>
+  <string name="display_share_denied">O compartilhamento de tela não foi permitido</string>
+  <string name="display_share_failed">Não foi possível compartilhar a tela deste telefone</string>
+  <string name="display_share_no_encoder">Este telefone não consegue codificar a própria tela</string>
+  <string name="display_share_notifications">Permita as notificações para compartilhar este telefone</string>
+  <string name="display_uses_title">Mostrar a tela deste telefone</string>
+  <string name="display_uses_body">Envia a tela deste telefone ao notebook, somente depois que você toca no botão e aceita o aviso do Android, com uma notificação para parar.</string>
+  <string name="display_window_busy">A janela do notebook está mostrando outra coisa</string>
+</resources>

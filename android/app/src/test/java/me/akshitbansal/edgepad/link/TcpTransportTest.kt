@@ -11,6 +11,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
 import java.io.DataInputStream
@@ -222,6 +223,120 @@ class TcpTransportTest {
      * A whole pairing against the vector laptop, which confirms as if its owner typed the code. The laptop gets the
      * phone's confirmation and sends a record only when [ownerSaysYes]; otherwise it sees the phone hang up.
      */
+    private val relayUrl = "https://relay.example.com/abcdefghijklmnopqrstuvwxyz012345"
+
+    @Test(timeout = TIMEOUT_MS)
+    fun theHomeNetworkComesFirstAndTheRelayIsThenLeftAlone() {
+        val keys = relayed()
+        ServerSocket(0, 1, loopback).use { server ->
+            val laptopDone = respond { server.accept().use(::answerResume) }
+            var dialled = 0
+            resumeAndExchange(server.localPort, keys, listOf(loopback)) { _, _, _, _ ->
+                dialled++
+                throw IOException("Not this time")
+            }
+            laptopDone()
+            assertEquals(0, dialled)
+        }
+    }
+
+    @Test(timeout = TIMEOUT_MS)
+    fun withNoAnswerAtHomeThePairingResumesThroughTheRelay() {
+        val keys = relayed()
+        val closedPort = ServerSocket(0, 1, loopback).use { it.localPort }
+        ServerSocket(0, 1, loopback).use { server ->
+            val laptopDone = respond { server.accept().use(::answerResume) }
+            resumeAndExchange(closedPort, keys, listOf(loopback)) { address, _, kind, opened ->
+                assertEquals(relayUrl, address)
+                assertEquals("main", kind)
+                Socket(loopback, server.localPort).also(opened)
+            }
+            laptopDone()
+        }
+    }
+
+    @Test(timeout = TIMEOUT_MS)
+    fun aSilentHomeAddressGivesWayToTheRelayInAboutFiveSeconds() {
+        val keys = relayed()
+        // The kernel takes the connection; nothing ever answers it.
+        ServerSocket(0, 1, loopback).use { server ->
+            var dialled = 0
+            val transport =
+                transport(server.localPort, keys, LinkInitiator()) { _, _, _, _ ->
+                    dialled++
+                    throw IOException("No relay here")
+                }
+            val started = System.nanoTime()
+            assertThrows(IOException::class.java) { transport.open(showCode = {}, confirmed = { true }) }
+            assertEquals(1, dialled)
+            assertTrue((System.nanoTime() - started) / 1_000_000 < 8_000)
+        }
+    }
+
+    @Test(timeout = TIMEOUT_MS)
+    fun homeAddressesTheBudgetSkippedAreTriedInFullOnceTheRelayFails() {
+        val keys = relayed()
+        ServerSocket(0, 1, loopback).use { server ->
+            val laptopDone = respond { server.accept().use(::answerResume) }
+            var dialled = 0
+            // A budget already spent stands in for silent addresses that used it all up.
+            resumeAndExchange(server.localPort, keys, listOf(loopback), budgetMs = 0) { _, _, _, _ ->
+                dialled++
+                throw IOException("No relay here")
+            }
+            laptopDone()
+            assertEquals(1, dialled)
+        }
+    }
+
+    @Test(timeout = TIMEOUT_MS)
+    fun withNoRelayAddressNothingElseIsDialled() {
+        val keys = FakeKeys().apply { save(laptopId, Vectors.bytes("RESUME_INPUT", "pk")) }
+        val closedPort = ServerSocket(0, 1, loopback).use { it.localPort }
+        var dialled = 0
+        val transport =
+            transport(closedPort, keys, LinkInitiator()) { _, _, _, _ ->
+                dialled++
+                throw IOException("No address")
+            }
+        assertThrows(IOException::class.java) { transport.open(showCode = {}, confirmed = { true }) }
+        assertEquals(0, dialled)
+    }
+
+    @Test(timeout = TIMEOUT_MS)
+    fun aRelayAddressIsKeptOnlyFromALaptopThatProvedItself() {
+        val keys = FakeKeys().apply { save(laptopId, Vectors.bytes("RESUME_INPUT", "pk")) }
+        ServerSocket(0, 1, loopback).use { server ->
+            val laptopDone = respond { server.accept().use(::answerResume) }
+            val resumer = LinkInitiator({ phone }, { Vectors.bytes("RESUME_INPUT", "nP") })
+            val transport = transport(server.localPort, keys, resumer)
+
+            transport.relayAddress(relayUrl)
+            assertNull(keys.relayAddress(laptopId))
+
+            val streams = transport.open(showCode = {}, confirmed = { true })
+            transport.relayAddress("http://relay.example.com")
+            assertNull(keys.relayAddress(laptopId))
+            transport.relayAddress(relayUrl)
+            assertEquals(relayUrl, keys.relayAddress(laptopId))
+            transport.relayAddress("")
+            assertNull(keys.relayAddress(laptopId))
+
+            streams.output.write(plain)
+            streams.output.write(plain)
+            streams.output.flush()
+            assertArrayEquals(plain, readBytes(DataInputStream(streams.input), plain.size))
+            transport.close()
+            laptopDone()
+        }
+    }
+
+    private fun relayed() =
+        FakeKeys().apply {
+            save(laptopId, Vectors.bytes("RESUME_INPUT", "pk"))
+            saveRelayAddress(laptopId, relayUrl)
+        }
+
     private fun pairing(
         keys: FakeKeys,
         ownerSaysYes: Boolean,
@@ -289,9 +404,11 @@ class TcpTransportTest {
         port: Int,
         keys: FakeKeys,
         hosts: List<InetAddress>,
+        budgetMs: Int = 5_000,
+        relay: (String, ByteArray, String, (Socket) -> Unit) -> Socket = noRelay,
     ) {
         val resumer = LinkInitiator({ phone }, { Vectors.bytes("RESUME_INPUT", "nP") })
-        val transport = transport(port, keys, resumer, hosts = hosts)
+        val transport = transport(port, keys, resumer, hosts = hosts, relay = relay, budgetMs = budgetMs)
         val streams =
             transport.open(
                 showCode = { fail("A resume shows no code") },
@@ -337,7 +454,22 @@ class TcpTransportTest {
         expected: ByteArray = laptopId,
         forcePair: Boolean = false,
         hosts: List<InetAddress> = listOf(loopback),
-    ) = TcpTransport(hosts, port, expected, { keys }, { "Phone" }, forcePair, null, initiator, { }) { emptyList() }
+        budgetMs: Int = 5_000,
+        relay: (String, ByteArray, String, (Socket) -> Unit) -> Socket = noRelay,
+    ) = TcpTransport(
+        hosts,
+        port,
+        expected,
+        { keys },
+        { "Phone" },
+        forcePair,
+        null,
+        initiator,
+        {},
+        relay,
+        { emptyList() },
+        budgetMs,
+    )
 
     private fun laptopChannel(
         input: DataInputStream,
@@ -376,6 +508,17 @@ class TcpTransportTest {
     private class FakeKeys : PairingKeys {
         private val saved = HashMap<List<Byte>, ByteArray>()
 
+        private val relays = HashMap<List<Byte>, String>()
+
+        override fun relayAddress(laptopId: ByteArray): String? = relays[laptopId.toList()]
+
+        override fun saveRelayAddress(
+            laptopId: ByteArray,
+            address: String,
+        ) {
+            if (address.isEmpty()) relays.remove(laptopId.toList()) else relays[laptopId.toList()] = address
+        }
+
         override val phoneId: ByteArray = Vectors.bytes("PAIR_INPUT", "phoneId")
 
         override fun pairingKey(laptopId: ByteArray): ByteArray? = saved[laptopId.toList()]?.copyOf()
@@ -394,5 +537,7 @@ class TcpTransportTest {
 
     private companion object {
         const val TIMEOUT_MS = 10_000L
+
+        val noRelay: (String, ByteArray, String, (Socket) -> Unit) -> Socket = { _, _, _, _ -> throw IOException() }
     }
 }

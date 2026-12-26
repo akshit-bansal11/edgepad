@@ -1,3 +1,5 @@
+using System.Windows.Forms.Automation;
+using Edgepad.Injection;
 using Edgepad.Ui;
 
 namespace Edgepad.Notify;
@@ -12,12 +14,15 @@ namespace Edgepad.Notify;
 /// </summary>
 internal sealed class PhoneToast : IDisposable
 {
+    /// <summary>The name of a window that sits in the bottom-right corner, so that these cards stack over it.</summary>
+    internal const string CornerCard = "edgepadCornerCard";
+
     private readonly SynchronizationContext ui;
     private Card? card;
     private volatile bool disposed;
 
     // The newest notification that arrived while a reply was being written; shown when that card closes. UI thread.
-    private (PhoneNotification Notification, Action<string> Reply, CancellationToken SessionEnded)? waiting;
+    private (PhoneNotification Notification, Action<string> Reply, CancellationToken SessionEnded, Action? Clicked)? waiting;
 
     // The session the card on screen came from; its end takes the card down, since a reply could no longer reach that phone.
     private CancellationToken shownFrom;
@@ -36,10 +41,14 @@ internal sealed class PhoneToast : IDisposable
     /// <param name="reply">Sends the typed text as the reply; called on the UI thread.</param>
     /// <param name="sessionEnded">Cancelled when the session that sent it ends.</param>
     public void Show(PhoneNotification notification, Action<string> reply, CancellationToken sessionEnded)
+        => Show(notification, reply, clicked: null, sessionEnded);
+
+    /// <summary>As above; a click on the card's title or body runs <paramref name="clicked"/> and closes it.</summary>
+    public void Show(PhoneNotification notification, Action<string> reply, Action? clicked, CancellationToken sessionEnded)
     {
         if (!disposed)
         {
-            ui.Post(_ => Present(notification, reply, sessionEnded), null);
+            ui.Post(_ => Present(notification, reply, clicked, sessionEnded), null);
         }
     }
 
@@ -63,7 +72,7 @@ internal sealed class PhoneToast : IDisposable
         }
     }
 
-    private void Present(PhoneNotification notification, Action<string> reply, CancellationToken sessionEnded)
+    private void Present(PhoneNotification notification, Action<string> reply, Action? clicked, CancellationToken sessionEnded)
     {
         if (disposed || sessionEnded.IsCancellationRequested)
         {
@@ -74,7 +83,7 @@ internal sealed class PhoneToast : IDisposable
         // to the wrong person.
         if (card is { Replying: true })
         {
-            waiting = (notification, reply, sessionEnded);
+            waiting = (notification, reply, sessionEnded, clicked);
             return;
         }
 
@@ -89,7 +98,7 @@ internal sealed class PhoneToast : IDisposable
         });
 
         // A card built for the other theme is thrown away: its buttons hold the palette they were made with.
-        if (card is { } stale && stale.Palette != Palette.Current)
+        if (card is { } stale && (stale.Palette != Palette.Current || stale.Actionable != clicked is not null))
         {
             card = null;
             stale.Dispose();
@@ -99,13 +108,13 @@ internal sealed class PhoneToast : IDisposable
         {
             if (card is null)
             {
-                card = new Card(Palette.Current);
+                card = new Card(Palette.Current, actionable: clicked is not null);
 
                 // Posted: the card is still closing when it says so.
                 card.Cleared += () => ui.Post(_ => ShowWaiting(), null);
             }
 
-            card.Present(notification, reply);
+            card.Present(notification, reply, clicked);
         }
         catch (Exception e) when (e is InvalidOperationException or ArgumentException or ObjectDisposedException or System.ComponentModel.Win32Exception)
         {
@@ -117,6 +126,18 @@ internal sealed class PhoneToast : IDisposable
         }
     }
 
+    /// <summary><paramref name="wanted"/>, moved up until it covers none of <paramref name="others"/>.</summary>
+    internal static Rectangle Stacked(Rectangle wanted, IReadOnlyList<Rectangle> others, int gap)
+    {
+        var box = wanted;
+        while (others.FirstOrDefault(box.IntersectsWith) is { IsEmpty: false } under)
+        {
+            box.Y = under.Top - gap - box.Height;
+        }
+
+        return box;
+    }
+
     private void ShowWaiting()
     {
         if (waiting is { } next)
@@ -124,7 +145,7 @@ internal sealed class PhoneToast : IDisposable
             waiting = null;
             if (enabled())
             {
-                Present(next.Notification, next.Reply, next.SessionEnded);
+                Present(next.Notification, next.Reply, next.Clicked, next.SessionEnded);
             }
         }
     }
@@ -142,6 +163,11 @@ internal sealed class PhoneToast : IDisposable
     {
         public const int HideAfterMs = 8000;
 
+        // Ctrl+Alt+Enter, held only while a card with a button shows: a tool window is in no Alt+Tab.
+        private const int ReachId = 0x45;
+        private const uint ReachModifiers = NativeMethods.ModAlt | NativeMethods.ModControl;
+        private const string ReachName = "Ctrl+Alt+Enter";
+
         // Measurements at 96 dpi.
         private const int WsExToolWindow = 0x00000080;
         private const int CardWidth = 360;
@@ -158,12 +184,22 @@ internal sealed class PhoneToast : IDisposable
         private readonly Framed replyFrame;
         private readonly FlatButton send;
         private readonly FlatButton close;
+        private readonly FlatButton action;
         private readonly System.Windows.Forms.Timer hide = new() { Interval = HideAfterMs };
-        private Action<string>? reply;
 
-        public Card(Palette palette)
+        // ponytail: looked at while shown, as the transfer card may come or grow at any time; an event if it shows.
+        private readonly System.Windows.Forms.Timer stack = new() { Interval = 250 };
+        private Rectangle home;
+        private long shownAt;
+        private Action<string>? reply;
+        private Action? clicked;
+
+        public Card(Palette palette, bool actionable)
         {
             Palette = palette;
+            Actionable = actionable;
+            Name = CornerCard;
+            Text = "Edgepad";
             FormBorderStyle = FormBorderStyle.None;
             StartPosition = FormStartPosition.Manual;
             ShowInTaskbar = false;
@@ -186,15 +222,22 @@ internal sealed class PhoneToast : IDisposable
             replyFrame = new Framed(replyBox, palette, radius: 8, inset: 10);
             send = new FlatButton(Strings.Notify_Send, ButtonKind.Primary, palette);
             close = new FlatButton(Strings.Common_Close, ButtonKind.Ghost, palette);
+            action = new FlatButton(Strings.Macro_KindOpen, ButtonKind.Primary, palette) { Visible = actionable };
+            action.Click += (_, _) => Clicked();
+            stack.Tick += (_, _) => Restack();
             send.Click += (_, _) => Send();
             close.Click += (_, _) => Clear();
             hide.Tick += (_, _) => HideIfIdle();
-            AcceptButton = send;
+            title.Click += (_, _) => Clicked();
+            body.Click += (_, _) => Clicked();
+            AcceptButton = actionable ? action : send;
             CancelButton = close;
-            Controls.AddRange([app, title, body, replyFrame, send, close]);
+            Controls.AddRange([app, title, body, action, replyFrame, send, close]);
         }
 
         public Palette Palette { get; }
+
+        public bool Actionable { get; }
 
         /// <summary>The card has the keyboard, which it never takes by itself, or holds a typed reply.</summary>
         public bool Replying => Visible && (ContainsFocus || replyBox.TextLength > 0);
@@ -213,10 +256,43 @@ internal sealed class PhoneToast : IDisposable
             }
         }
 
+        protected override void OnVisibleChanged(EventArgs e)
+        {
+            base.OnVisibleChanged(e);
+            if (!Actionable)
+            {
+                return;
+            }
+
+            if (Visible)
+            {
+                // Another program may hold the keys; the card is then reached by mouse.
+                _ = NativeMethods.RegisterHotKey(Handle, ReachId, ReachModifiers | NativeMethods.ModNoRepeat, (uint)Keys.Enter);
+            }
+            else if (IsHandleCreated)
+            {
+                _ = NativeMethods.UnregisterHotKey(Handle, ReachId);
+            }
+        }
+
+        protected override void WndProc(ref Message m)
+        {
+            if (m.Msg == NativeMethods.WmHotkey && m.WParam == ReachId)
+            {
+                Activate();
+                action.Focus();
+                return;
+            }
+
+            base.WndProc(ref m);
+        }
+
         protected override bool ShowWithoutActivation => true;
 
-        public void Present(PhoneNotification notification, Action<string> sendReply)
+        public void Present(PhoneNotification notification, Action<string> sendReply, Action? onClick)
         {
+            clicked = onClick;
+            title.Cursor = body.Cursor = onClick is null ? Cursors.Default : Cursors.Hand;
             reply = notification.CanReply ? sendReply : null;
             app.Text = notification.App;
             title.Text = notification.Title;
@@ -228,11 +304,18 @@ internal sealed class PhoneToast : IDisposable
             Relayout();
             if (!Visible)
             {
+                shownAt = Environment.TickCount64;
                 Show();
             }
 
+            Restack();
+            stack.Start();
             hide.Stop();
             hide.Start();
+
+            // Said to a screen reader: the card never takes the focus, so nothing else would tell of it.
+            _ = AccessibilityObject.RaiseAutomationNotification(
+                AutomationNotificationKind.Other, AutomationNotificationProcessing.All, Actionable ? $"{AccessibleName}. {body.Text}. {action.Text}: {ReachName}" : $"{AccessibleName}. {body.Text}");
         }
 
         protected override void OnHandleCreated(EventArgs e)
@@ -246,6 +329,7 @@ internal sealed class PhoneToast : IDisposable
             if (disposing)
             {
                 hide.Dispose();
+                stack.Dispose();
             }
 
             base.Dispose(disposing);
@@ -287,10 +371,27 @@ internal sealed class PhoneToast : IDisposable
             }
 
             // The primary screen's work area: above the taskbar, in the bottom-right corner, as the transfer card.
-            // ponytail: shares that corner with the transfer card; stack them if both showing at once proves common.
             var work = Screen.PrimaryScreen?.WorkingArea ?? SystemInformation.WorkingArea;
             var margin = Theme.Scale(EdgeMargin, dpi);
-            Bounds = new Rectangle(work.Right - width - margin, work.Bottom - y - margin, width, y);
+            if (Actionable)
+            {
+                var actionWidth = action.FitWidth(dpi);
+                action.Bounds = Theme.Flip(new Rectangle(width - pad - actionWidth, y, actionWidth, buttonHeight), new Rectangle(0, 0, width, 0));
+                y += buttonHeight + pad;
+            }
+
+            home = new Rectangle(work.Right - width - margin, work.Bottom - y - margin, width, y);
+            Restack();
+        }
+
+        // Over the cards already there: the transfer card, and a phone's card shown before this one.
+        private void Restack()
+        {
+            var others = Application.OpenForms.Cast<Form>()
+                .Where(form => form != this && form.Visible && form.Name == CornerCard && (form is not Card earlier || earlier.shownAt < shownAt))
+                .Select(form => form.Bounds)
+                .ToList();
+            Bounds = Stacked(home, others, Theme.Scale(Gap, DeviceDpi));
         }
 
         private void Send()
@@ -312,10 +413,21 @@ internal sealed class PhoneToast : IDisposable
         }
 
         /// <summary>Hides the card and lets go of everything it showed.</summary>
+        private void Clicked()
+        {
+            if (clicked is { } run)
+            {
+                Clear();
+                run();
+            }
+        }
+
         public void Clear()
         {
             hide.Stop();
+            stack.Stop();
             reply = null;
+            clicked = null;
             app.Text = "";
             title.Text = "";
             body.Text = "";

@@ -714,6 +714,9 @@
   <data name="Menu_Wake" xml:space="preserve">
     <value>Разрешить телефону будить этот ноутбук</value>
   </data>
+  <data name="Menu_SecondPlayer" xml:space="preserve">
+    <value>Второй телефон подключается как игрок 2</value>
+  </data>
   <data name="Wake_Off" xml:space="preserve">
     <value>Wake-on-LAN для {0} выключен. Чтобы включить, выполните в терминале: {1}</value>
   </data>
@@ -764,5 +767,11 @@
   </data>
   <data name="Xfer_ReadSending" xml:space="preserve">
     <value>Отправка {0} на {1}</value>
+  </data>
+  <data name="Viewing_Now" xml:space="preserve">
+    <value>{0} просматривает этот экран</value>
+  </data>
+  <data name="Viewing_Stop" xml:space="preserve">
+    <value>Остановить</value>
   </data>
 </root>

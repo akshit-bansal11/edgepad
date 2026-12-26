@@ -52,6 +52,22 @@ public sealed class DeviceIdTapTests
     }
 
     [Fact]
+    public void AfterAMediaHelloTheBytesPassThroughUnread()
+    {
+        var (phone, tap, laptop) = Open();
+        Send(phone, new MediaHello(ProtocolConstants.Version, 1));
+        Assert.Equal(new MediaHello(ProtocolConstants.Version, 1), laptop.ReadFrame());
+
+        // A KEYFRAME record: as a frame, its first byte would be BULK_HELLO.
+        byte[] record = [5, 0, 0, 0, 0];
+        phone.Write(record);
+        var read = new byte[record.Length];
+        tap.ReadExactly(read);
+
+        Assert.Equal(record, read);
+    }
+
+    [Fact]
     public void OnATransferSocketADeviceIdPassesThroughForTheHostToRefuse()
     {
         var (phone, tap, laptop) = Open();

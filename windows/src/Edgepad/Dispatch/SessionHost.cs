@@ -13,7 +13,9 @@ using Edgepad.Macros;
 using Edgepad.Net;
 using Edgepad.Network;
 using Edgepad.Notify;
+using Edgepad.Protocol;
 using Edgepad.Security;
+using Edgepad.Streaming;
 using Edgepad.Transfer;
 using Edgepad.Trust;
 
@@ -52,12 +54,14 @@ internal sealed class SessionHost(
     Action<bool, bool>? onTransferPaused = null,
     NotifyHooks? notify = null,
     Func<bool>? wakeOn = null,
-    Action<FolderAnnouncement>? onFolder = null) : IDisposable
+    Action<FolderAnnouncement>? onFolder = null,
+    Func<string>? relayAddress = null,
+    Func<bool>? takesGuest = null) : IDisposable
 {
     // Joined at exit so the session's own cleanup, which releases held keys and buttons, gets to run.
     private static readonly TimeSpan ExitGrace = TimeSpan.FromSeconds(2);
 
-    private readonly Admission<Session> admission = new();
+    private readonly Admission<Session> admission = new() { TakesGuest = takesGuest ?? (() => false) };
 
     // The one Wi-Fi Direct group this laptop hosts for a big transfer. Holds nothing until a phone asks.
     private readonly DirectHost direct = new(new WindowsDirectRadio());
@@ -85,11 +89,14 @@ internal sealed class SessionHost(
     public string? CurrentAddress => admission.CurrentAddress;
 
     /// <summary>
-    /// The connected phone's address when it came over Bluetooth, the only link a restart of the RFCOMM service cuts;
-    /// null when no phone is connected or it came over Wi-Fi or USB.
+    /// The address of a phone on Bluetooth, the only link a restart of the RFCOMM service cuts: the connected one, else
+    /// the guest;
+    /// null when neither is on Bluetooth.
     /// </summary>
-    public string? CurrentBluetoothAddress =>
-        CurrentAddress is { } live && ShouldDefer(shown.TryGetValue(live, out var phone) ? phone.Way : null) ? live : null;
+    public string? CurrentBluetoothAddress => OverBluetooth(CurrentAddress) ?? OverBluetooth(admission.GuestAddress);
+
+    private string? OverBluetooth(string? address) =>
+        address is not null && ShouldDefer(shown.TryGetValue(address, out var phone) ? phone.Way : null) ? address : null;
 
     /// <summary>Whether a restart of the Bluetooth service waits for a phone connected this way.</summary>
     internal static bool ShouldDefer(PhoneWay? way) => way == PhoneWay.Bluetooth;
@@ -190,7 +197,8 @@ internal sealed class SessionHost(
             var platform = new WindowsPlatform(injector, pad, speakers, microphone, brightness, media, display, overlay, annotator);
             var dispatcher = new Dispatcher(platform, macros);
             session = new Session(
-                link, trust, pin, askTrust, injector, pad, dispatcher, annotator, speakers, microphone, brightness, media, display, macros, foreground, identity, clipboard, shareClipboard, onMacroAdded, StatusFor(link), OnAdmitted, OnSessionEnded, LiveFor, path => onFileArrived?.Invoke(path), onFileProgress, onFileFailed, integrations, onTransferPaused, notify, wakeOn, onFolder, onFileSaving, direct);
+                link, trust, pin, askTrust, injector, pad, dispatcher, annotator, speakers, microphone, brightness, media, display, macros, foreground, identity, clipboard, shareClipboard, onMacroAdded, StatusFor(link), OnAdmitted, OnSessionEnded, LiveFor, path => onFileArrived?.Invoke(path), onFileProgress, onFileFailed, integrations, onTransferPaused, notify, wakeOn, onFolder, onFileSaving, direct, LiveForMedia, relayAddress);
+            session.Ui = ui;
             platform.NotifyRequested = session.SetNotify;
 
             // CONTROL 15 counts only from the connected phone, never from a candidate or a replaced one still unwinding.
@@ -288,9 +296,8 @@ internal sealed class SessionHost(
         lock (gate)
         {
             live = connected;
-            if (live is null
-                || !string.Equals(admission.CurrentAddress, bulk.Address, StringComparison.OrdinalIgnoreCase)
-                || !string.Equals(live.Address, bulk.Address, StringComparison.OrdinalIgnoreCase))
+            // Primary, so a socket from the guest's phone attaches to nothing.
+            if (live is null || !ReferenceEquals(admission.Primary(bulk.Address), live))
             {
                 return null;
             }
@@ -298,6 +305,24 @@ internal sealed class SessionHost(
 
         // A session that ended is disposed before it is cleared here, and a disposed one refuses.
         return live.ReserveBulk(bulk) ? live : null;
+    }
+
+    /// <summary>The session a media socket may attach to, found as <see cref="LiveFor"/> finds one; that session holds the stream for the caller.</summary>
+    private Session? LiveForMedia(Session socket, byte kind)
+    {
+        _ = awaiting.TryRemove(socket, out _);
+        Session? live;
+        lock (gate)
+        {
+            live = connected;
+            // Primary, so a socket from the guest's phone attaches to nothing.
+            if (live is null || !ReferenceEquals(admission.Primary(socket.Address), live))
+            {
+                return null;
+            }
+        }
+
+        return live.ReserveMedia(socket, kind) ? live : null;
     }
 
     /// <summary>
@@ -323,11 +348,11 @@ internal sealed class SessionHost(
                 CancellationToken.None);
     }
 
-    // The same phone's link after `old`, once it has said what it takes.
+    // The same phone's link after `old`, once it has said what it takes. Primary, so never a guest's: a guest gets no file.
     private Session? Successor(Session old)
     {
-        var now = Live();
-        return now is not null && now != old && now.Address == old.Address && now.PhoneTakesStop ? now : null;
+        var now = admission.Primary(old.Address);
+        return now is not null && now != old && now.PhoneTakesStop ? now : null;
     }
 
     /// <summary>True when the connected phone named FEATURE folders; false with no phone.</summary>
@@ -393,19 +418,24 @@ internal sealed class SessionHost(
     {
         _ = awaiting.TryRemove(session, out _);
         bool admitted;
-        Session? previous;
+        List<Session> replaced;
         string refusal;
         lock (gate)
         {
-            admitted = admission.Admit(session, out previous, out refusal);
+            admitted = admission.Admit(session, out replaced, out refusal);
             if (admitted)
             {
-                connected = session;
+                session.Guest = admission.IsGuest(session);
                 // The handshake asks from the session's own thread, the one Dispose waits for.
                 sessionThreads[session] = Thread.CurrentThread;
-                WatchNetwork();
-                // With the admission, so no other session's end can come between the two.
-                autoLock.Admitted(session.Address);
+                // A guest is never the connected phone: no transfer or media socket, no auto-lock, nothing the owner sends.
+                if (!session.Guest)
+                {
+                    connected = session;
+                    WatchNetwork();
+                    // With the admission, so no other session's end can come between the two.
+                    autoLock.Admitted(session.Address);
+                }
             }
         }
 
@@ -416,7 +446,7 @@ internal sealed class SessionHost(
         }
 
         // Outside the lock, like every other Dispose here: the replaced session's exit calls OnSessionEnded.
-        if (previous is not null)
+        foreach (var previous in replaced)
         {
             Log.Write($"{session.Address} replaced the connection with {previous.Address}");
             previous.Dispose();
@@ -447,7 +477,13 @@ internal sealed class SessionHost(
             }
         }
 
-        onEnded(() => admission.Ended(session));
+        // A Bluetooth guest's end frees a restart put off for it as the connected phone's does; the restart then looks
+        // again for whoever else is still on Bluetooth.
+        onEnded(() =>
+        {
+            var bluetoothGuest = admission.IsGuest(session) && !session.OnNetwork;
+            return admission.Ended(session) || bluetoothGuest;
+        });
         if (wasConnected)
         {
             ConnectedEnded?.Invoke();
@@ -465,6 +501,9 @@ internal sealed class SessionHost(
         : hungUp ? SessionEnd.Refused
         : silent ? SessionEnd.Silent
         : SessionEnd.Lost;
+
+    /// <summary>Ends the guest, if there is one: the second-player switch was turned off.</summary>
+    public void EndGuest() => admission.GuestToEnd()?.HangUp();
 
     /// <summary>
     /// Hangs up on the connected phone and refuses every new connection for <paramref name="quiet"/>, never
@@ -529,6 +568,21 @@ internal sealed class SessionHost(
     }
     /// <summary>Tells the connected phone this laptop's wake address (TEXT 51) now, after the wake switch was turned on while it was linked.</summary>
     public void AnnounceWake() => Live()?.AnnounceWake();
+
+    /// <summary>Tells the connected phone the relay address (TEXT 62) the owner is about to switch to.</summary>
+    public void AnnounceRelay(string next) => Live()?.AnnounceRelay(next);
+
+    /// <summary>
+    /// Hangs up on a phone connected through the relay, before the owner changes or clears its address: ended from this
+    /// side, so auto-lock does not take it for a lost phone.
+    /// </summary>
+    public void HangUpRemote(string? address = null)
+    {
+        if (Live() is { Remote: true } session && (address is null || session.Address == address))
+        {
+            session.HangUp();
+        }
+    }
     /// <summary>
     /// Hangs up on the connected phone if Wi-Fi or USB carries it. Called before the network server stops or starts again, which
     /// closes those links: from here the owner is at this laptop, and auto-lock must not take it for a lost phone.
@@ -540,6 +594,20 @@ internal sealed class SessionHost(
             session.HangUp();
         }
     }
+
+    /// <summary>Asks the connected phone for its screen (2) or camera (3). Null, or why it cannot be asked.</summary>
+    public string? StartPhoneStream(int stream, bool front) =>
+        Live() is { } session ? session.AskStream(stream, front) : PhoneStreams.Refusal(linked: false, network: false, knowsStreams: false);
+
+    public void StopPhoneStream(int stream) => Live()?.StopStream(stream);
+
+    public void StopPhoneStreams()
+    {
+        StopPhoneStream(2);
+        StopPhoneStream(3);
+    }
+
+    public StreamState PhoneStream(int stream) => Live()?.Streams.State(stream) ?? StreamState.Off;
 
     // Outside the admission lock. Not cleared here: each session's own exit does that, and posts the status when
     // it does.

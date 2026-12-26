@@ -1,0 +1,106 @@
+package me.akshitbansal.edgepad.protocol
+
+import org.junit.Assert.assertArrayEquals
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.ByteArrayInputStream
+import java.io.DataInputStream
+import java.io.EOFException
+import java.io.File
+import java.io.StreamCorruptedException
+
+/** Runs protocol/media-vectors.txt, the same records the Windows suite runs. */
+class MediaWireTest {
+    private val lines =
+        fixture()
+            .readLines()
+            .filter { it.isNotBlank() && !it.startsWith("#") }
+
+    @Test
+    fun roundTripsTheGoldenBytes() {
+        val records = lines.filterNot { it.startsWith("REJECT") }
+        assertTrue("expected every record type, found ${records.size}", records.size >= 7)
+        for (line in records) {
+            val (words, bytes) = split(line)
+            // A record both ends may send is marked when the sink is the sender.
+            val marked = words.first() == "SINK"
+            val (type, payload) = parse(if (marked) words.drop(1) else words)
+            assertArrayEquals(line, bytes, MediaWire.encode(type, payload))
+            val fromSink = marked || type == MediaWire.REQUEST || type == MediaWire.ACK || type == MediaWire.KEYFRAME
+            val read = MediaWire.read(stream(bytes), fromSink)
+            assertEquals(line, type, read.type)
+            assertArrayEquals(line, payload, read.payload)
+        }
+    }
+
+    @Test
+    fun refusesTheRejectedRecords() {
+        for (line in lines.filter { it.startsWith("REJECT") }) {
+            val (fields, bytes) = split(line)
+            // The word names the end that reads, so the record came from the other one.
+            assertThrows(line, StreamCorruptedException::class.java) {
+                MediaWire.read(stream(bytes), fields[1] == "source")
+            }
+        }
+    }
+
+    @Test(expected = EOFException::class)
+    fun aCutRecordEndsTheStream() {
+        MediaWire.read(stream(byteArrayOf(4, 4, 0, 0, 0, 1)), true)
+    }
+
+    private fun stream(bytes: ByteArray) = DataInputStream(ByteArrayInputStream(bytes))
+
+    private fun split(line: String): Pair<List<String>, ByteArray> {
+        val (left, right) = line.split("=")
+        return left.trim().split(" ") to
+            right
+                .trim()
+                .split(" ")
+                .map { it.toInt(16).toByte() }
+                .toByteArray()
+    }
+
+    private fun parse(fields: List<String>): Pair<Int, ByteArray> {
+        fun int(i: Int): Int = fields[i].toInt()
+
+        return when (fields[0]) {
+            "REQUEST" -> MediaWire.REQUEST to words(int(1), int(2))
+            "CONFIG" -> MediaWire.CONFIG to words(int(1), int(2)) + int(3).toByte()
+            "FRAME" -> MediaWire.FRAME to frame(int(1), int(2), int(3), fields[4])
+            "ACK" -> MediaWire.ACK to number(int(1))
+            "KEYFRAME" -> MediaWire.KEYFRAME to ByteArray(0)
+            "STATE" -> MediaWire.STATE to byteArrayOf(int(1).toByte())
+            "ALIVE" -> MediaWire.ALIVE to ByteArray(0)
+            else -> error("Unknown fixture record ${fields[0]}")
+        }
+    }
+
+    // Little-endian u16 and u32, as the records carry them.
+    private fun words(vararg values: Int): ByteArray =
+        values.fold(ByteArray(0)) { all, v -> all + byteArrayOf(v.toByte(), (v shr 8).toByte()) }
+
+    private fun number(value: Int): ByteArray = words(value and 0xFFFF, value ushr 16)
+
+    private fun frame(
+        seq: Int,
+        flags: Int,
+        delayMs: Int,
+        video: String,
+    ): ByteArray {
+        val bytes = video.chunked(2).map { it.toInt(16).toByte() }.toByteArray()
+        return number(seq) + flags.toByte() + words(delayMs) + bytes
+    }
+
+    private fun fixture(): File {
+        var dir: File? = File("").absoluteFile
+        while (dir != null) {
+            val candidate = File(dir, "protocol/media-vectors.txt")
+            if (candidate.isFile) return candidate
+            dir = dir.parentFile
+        }
+        error("protocol/media-vectors.txt was not found above ${File("").absolutePath}")
+    }
+}

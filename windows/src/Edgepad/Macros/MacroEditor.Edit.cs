@@ -212,10 +212,12 @@ internal sealed partial class MacroWindow
     /// </summary>
     private bool Save()
     {
-        // A macro the phone added while this window was open is not in the working copy, and saving the copy would
-        // drop it without a word. It is kept, after the owner's own.
-        var arrived = store.Macros.Where(macro => !opened.Contains(macro) && !working.Contains(macro)).ToList();
-        if (working.Count + arrived.Count > MacroStore.MaxMacros)
+        if (MacroSave.Save(store, opened, working, folders) is not { } refused)
+        {
+            return true;
+        }
+
+        if (refused.Fault == MacroSaveFault.NoRoom)
         {
             DialogResult = DialogResult.None;
             Ask.Message(
@@ -226,23 +228,19 @@ internal sealed partial class MacroWindow
             return false;
         }
 
-        var missing = MacroStore.WithoutTarget(working);
-        if (missing < 0)
+        if (refused.Fault == MacroSaveFault.Failed)
         {
-            if (store.Save([.. working, .. arrived], folders) is not { } failure)
-            {
-                return true;
-            }
-
             // The edits stay in the dialog, so the owner can fix the cause and press OK again, or cancel.
             DialogResult = DialogResult.None;
             Ask.Message(
                 this,
-                Strings.Macro_SaveFailed.Fill(store.FilePath, failure),
+                Strings.Macro_SaveFailed.Fill(store.FilePath, refused.Reason!),
                 Strings.Macro_Title,
                 MessageBoxIcon.Warning);
             return false;
         }
+
+        var missing = refused.Index;
 
         // Save is the dialog's OK button, which has already set the result that closes it.
         DialogResult = DialogResult.None;

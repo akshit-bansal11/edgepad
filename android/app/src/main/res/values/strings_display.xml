@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="controls_displays">Displays</string>
+  <string name="display_needs_network">Needs Wi-Fi or USB</string>
+  <string name="display_screen">Laptop screen</string>
+  <string name="display_connecting">Connecting…</string>
+  <string name="display_locked">Laptop is locked</string>
+    <string name="display_asking">Answer the prompt on the laptop</string>
+  <string name="display_no_encoder">This laptop cannot encode video</string>
+  <string name="display_no_decoder">This phone cannot play this video</string>
+  <string name="display_stopped">Stopped on the laptop</string>
+  <string name="display_busy">Another phone is viewing</string>
+  <string name="display_lost">Connection lost</string>
+  <string name="display_share_phone">Show this phone on the laptop</string>
+  <string name="display_share_stop">Stop sharing</string>
+  <string name="display_sharing">Showing this phone on the laptop</string>
+  <string name="display_share_channel">Screen sharing</string>
+  <string name="display_share_denied">Screen sharing was not allowed</string>
+  <string name="display_share_failed">Could not share this phone’s screen</string>
+  <string name="display_share_no_encoder">This phone cannot encode its screen</string>
+  <string name="display_share_notifications">Allow notifications to share this phone</string>
+  <string name="display_uses_title">Show this phone’s screen</string>
+  <string name="display_uses_body">Sends this phone’s screen to your laptop, only after you tap the button and allow Android’s prompt, with a notification that has Stop.</string>
+  <string name="display_window_busy">The laptop’s window is showing something else</string>
+</resources>

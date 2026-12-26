@@ -11,6 +11,7 @@ import me.akshitbansal.edgepad.link.xfer.XferPhase
 import me.akshitbansal.edgepad.protocol.ControlId
 import me.akshitbansal.edgepad.protocol.Feature
 import me.akshitbansal.edgepad.update.UpdateJob
+import me.akshitbansal.edgepad.video.RemoteStreams
 import me.akshitbansal.edgepad.widget.OverlayWidgetHub
 
 // What the activity does after the platform's own part of onStart, onStop and onDestroy, as extensions on it.
@@ -41,6 +42,8 @@ internal fun MainActivity.afterStart() {
     systemHub?.setActive(true)
     // Back on screen with the keyboard and mouse page showing: it registers again, and the last host is asked back.
     hidPage?.start()
+    displayPage?.start()
+    RemoteStreams.shown(this, manager)
     syncDashWatch()
     // Its "updated" times and expired windows moved while the app was away, with no frame to redraw them.
     aiScreen?.refresh()
@@ -79,6 +82,11 @@ internal fun MainActivity.afterStop() {
     systemHub?.setActive(false)
     // Out of sight, which includes the screen going off: the host loses its keyboard and mouse until the page is back.
     hidPage?.stop()
+    // Lets go of a button held on the picture and closes its socket.
+    displayPage?.stop()
+    RemoteStreams.hidden(isChangingConfigurations)
+    consentDialog?.dismiss()
+    screenDialog?.dismiss()
     syncDashWatch()
     permSheet.dismiss()
     permNotifier.sync(permSheet.waiting, started)

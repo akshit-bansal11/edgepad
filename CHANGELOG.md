@@ -4,23 +4,45 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
-## [5.6.1] - 2026-12-25
+### Fixed
+
+- **A locked Windows laptop is never shown on the phone**, however the view was opened: Windows is asked at every start and before every picture, and no answer means no picture. Touch and keys from a viewing phone are dropped then too.
+- **The "is viewing this screen" card can be hidden** with its cross. It shrinks to a small round mark with an eye, which names the phone and brings the card back; Only the card or that mark says the view is on, the tray icon no longer does: both follow to the virtual desktop you switch to, and while neither can be shown there, no picture is sent.
+- **A locked laptop takes nothing from a viewing phone** and is never pictured, stills behind Annotate included: keys, text, buttons, scrolling, macros, actions, the gamepad and drawing are dropped, and releases still arrive. A release Windows refuses is sent again. Linux also asks the screen saver, for desktops that do not report their lock.
+- **A Windows permission prompt is named for what it is** instead of a locked laptop, and the picture returns when it is answered.
+- **The phone's picture in the laptop's window is sharper**: shown pixel for pixel when it fits, scaled with a better filter when not, in the colours the phone says it sends.
 
 ### Added
 
+- **Edgepad has a window on Windows**: the phone's screen and camera live, with photos and video saved to the laptop, and files, devices, settings, macros and the Claude Code and Codex integrations in one place. It comes in your language, and the tray menu stays for quick things.
+- **The phone as a webcam** (Windows 11): set it up once from the Camera page, then choose Edgepad Camera in Zoom, Meet, Teams or the Camera app. It goes on with the window closed.
+- **The laptop's camera on the phone**: Displays offers Screen and Camera when the laptop allows it. Turn it on from the Camera page; it is off until you do.
+- A phone on a stand lasts a meeting: a live camera keeps its link off screen and finds its way back after a short drop. The Webcam page is gone; the laptop starts the camera.
+- **A laptop can ask for the phone's camera or screen** (protocol 7): the camera is allowed per laptop, asked on the phone the first time, with a notification that has Stop; the screen takes Android's own question every time.
+- **Remote access**, off by default: a phone paired in person reaches its Windows laptop from another network through a relay you run yourself. Set the relay's address in the laptop's menu under Connections. It is part of the Wi-Fi way of a saved laptop: a laptop picked over Bluetooth stays on Bluetooth.
+- **See the laptop's screen on the phone** (Windows and Mac) over Wi-Fi or USB, on the new Displays tile. Tap to click, hold to right-click, drag to drag, two fingers to scroll. A bar on the laptop says who is watching and has Stop; nothing is sent while the laptop is locked.
+- **The same from a Linux laptop on X11**, with the owner's own `ffmpeg` and a hardware H.264 encoder (VA-API or NVENC). Built, not run on a Linux laptop.
+- **Two phones, two gamepads** (Windows and Linux): with **Second phone joins as player 2** on in the laptop's Connections menu, a second trusted phone becomes a second gamepad and nothing else, instead of taking over from the first. Off by default. Known limit: the laptop tells phones apart by address, so player 2's other address (its Bluetooth pairing, when it joined over Wi-Fi) can become the first phone while the first is away.
+- **See the phone's screen on the Windows laptop**, on the app's Screen page: start it there or on the phone. It only shows: nothing typed or clicked there reaches the phone. It ends when the phone locks.
 - **Show file transfer notifications**, a switch in the laptop's menu on Windows, Mac and Linux. On by default. Off hides the card for a transfer in progress or finished; a transfer that fails still shows why.
 
 ### Changed
 
+- **The wire protocol is version 7.** The phone and the laptop must both be 6.0.0 or later; an older half is refused and told which side to update. The sentence now stays on the phone's Devices list, and in the Mac's menu, instead of being wiped a moment later.
 - **File transfers on Wi-Fi and USB no longer wait on a fixed pace**, cost less processor time, and send a batch of files over one connection.
-- **Files from the laptop to the phone on Wi-Fi and USB now use the second connection**, so they arrive much faster, also from a laptop that has not been updated.
+- **Files from the laptop to the phone on Wi-Fi and USB now use the second connection**, so they arrive much faster.
 - **The transfer card is only as tall as what it says**, with no empty rows, and the same space above and below (Windows, Mac and Linux).
 - **The transfer card names the file, then says what became of it**, and the name and buttons stay in one place while it runs (Windows, Mac and Linux).
 - **A finished send no longer offers "Open folder"**, which only opened the folder the file came from. A received file still does, directly under its name.
 
 ### Fixed
 
-- **A file that arrived is no longer reported as failed** on the laptop or the phone when the connection drops just as it finishes: the sender asks again once the connection is back, within a minute, and then says it was sent. This needs 5.6.1 on both ends, and does not yet cover a file of a folder sent from the phone.
+- **A permission prompt on the laptop** reads "Answer the prompt on the laptop" on the phone's Displays page instead of "Laptop is locked".
+- **Touching the laptop's screen on the phone** moves the pointer instead of dragging: tap to click, tap twice to double-click, hold to right-click, hold then move (or tap, then touch and move) to drag.
+- **The phone's screen on the laptop** is sharper: up to 1920 px on the long side (an upright phone was sent at about half that), High profile, up to 10 Mbit/s that steps down when the link cannot keep up, and a still screen sharpens.
+- **The lost-link page on Android** names the laptop, not an internal id, counts no attempts while the phone has no network, and shows the connection really in use: a laptop saved as USB and reached over Wi-Fi now reconnects after an outage.
+- **The phone gets a laptop back by itself after a longer Wi-Fi outage.** Tries are no longer used up while there is no network, and a network coming back tries at once.
+- **A file that arrived is no longer reported as failed** on the laptop or the phone when the connection drops just as it finishes: the sender asks again once the connection is back, within a minute, and then says it was sent. This needs 6.0.0 on both ends, and does not yet cover a file of a folder sent from the phone.
 - **Try again after a lost connection no longer saves a second copy** of a file that had already arrived.
 - **A dropped connection is no longer shown as a file that could not be read** when a send was writing at that moment.
 - **A speed that is no longer true is taken off the card.** With nothing moving
@@ -32,7 +54,7 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 - **The phone's card shows the name a numbered copy was saved under.**
 - **No Resume button that does nothing.** A transfer the other device paused can only be resumed there, so the button is no longer offered on the side that did not pause it.
 - **Phone: a group or folder received ends by saying how many files arrived**, not the last file's name, and a file saved under a numbered name is no longer counted twice with a blank "0 B of 0 B" in between.
-- **A transfer you stop yourself no longer pops up as if it had failed**, on the laptop or on the phone, whichever side you stopped it from. Both need 5.6.1; with an older version on one side, a stop made on the other still shows as cancelled. A real failure still shows, and the phone still offers Try again.
+- **A transfer you stop yourself no longer pops up as if it had failed**, on the laptop or on the phone, whichever side you stopped it from. Both need 6.0.0. A real failure still shows, and the phone still offers Try again.
 - **A folder sent with some files left out says so even with transfer notifications off.**
 - **Windows: the card for a finished transfer now closes by itself** even when the mouse is resting where it appears.
 - **Windows: the transfer card no longer cuts file names and reasons short with "…".**
@@ -1734,8 +1756,7 @@ Superseded by 0.4.0 before it was tagged; its fixes are listed there.
 - The laptop's action layer: a dispatcher for every frame, input injection that releases held keys when a session ends, Core Audio volume and microphone, WMI brightness, trust on first use, start with Windows.
 - CI for both apps and a tag-triggered release with a signed APK and a self-contained exe.
 
-[Unreleased]: https://github.com/akshit-bansal11/edgepad/compare/v5.6.1...HEAD
-[5.6.1]: https://github.com/akshit-bansal11/edgepad/compare/v5.6.0...v5.6.1
+[Unreleased]: https://github.com/akshit-bansal11/edgepad/compare/v5.6.0...HEAD
 [5.6.0]: https://github.com/akshit-bansal11/edgepad/compare/v5.5.1...v5.6.0
 [5.5.1]: https://github.com/akshit-bansal11/edgepad/compare/v5.5.0...v5.5.1
 [5.5.0]: https://github.com/akshit-bansal11/edgepad/compare/v5.4.4...v5.5.0

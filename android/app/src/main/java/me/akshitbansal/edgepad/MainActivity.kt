@@ -1,6 +1,7 @@
 package me.akshitbansal.edgepad
 
 import android.app.Activity
+import android.app.AlertDialog
 import android.content.Context
 import android.content.Intent
 import android.os.Build
@@ -32,7 +33,9 @@ import me.akshitbansal.edgepad.link.LinkNotice
 import me.akshitbansal.edgepad.link.LinkSession
 import me.akshitbansal.edgepad.link.MainScheduler
 import me.akshitbansal.edgepad.link.PhoneBattery
+import me.akshitbansal.edgepad.link.PhoneNetworks
 import me.akshitbansal.edgepad.link.ShareTarget
+import me.akshitbansal.edgepad.link.StreamAsks
 import me.akshitbansal.edgepad.link.Sweep
 import me.akshitbansal.edgepad.link.TetherProbe
 import me.akshitbansal.edgepad.link.TileStatus
@@ -60,6 +63,7 @@ import me.akshitbansal.edgepad.screens.ClipboardSheet
 import me.akshitbansal.edgepad.screens.ControlsPopup
 import me.akshitbansal.edgepad.screens.DeviceRef
 import me.akshitbansal.edgepad.screens.DeviceSource
+import me.akshitbansal.edgepad.screens.DisplayScreen
 import me.akshitbansal.edgepad.screens.GamepadScreen
 import me.akshitbansal.edgepad.screens.HidScreen
 import me.akshitbansal.edgepad.screens.LiveBatteries
@@ -84,6 +88,7 @@ import me.akshitbansal.edgepad.surface.ControlSurface
 import me.akshitbansal.edgepad.surface.Strokes
 import me.akshitbansal.edgepad.update.UpdateChoice
 import me.akshitbansal.edgepad.update.Updates
+import me.akshitbansal.edgepad.video.RemoteStreams
 
 /**
  * One activity for every screen: the guide on the first run and from Settings, the Devices list, the
@@ -163,6 +168,7 @@ class MainActivity :
         PRESENTER_SETTINGS,
         CAPTURE,
         ANNOTATE,
+        DISPLAY,
         PRESENTER,
         SYSTEM,
         DEVELOPER,
@@ -271,6 +277,13 @@ class MainActivity :
 
     /** The Bluetooth keyboard and mouse page while it is the screen: registered with the system only then. */
     internal var hidPage: HidScreen? = null
+    internal var displayPage: DisplayScreen? = null
+
+    /** The "Let this laptop turn on the camera?" question while it is up. */
+    internal var consentDialog: AlertDialog? = null
+
+    /** The "Show this phone's screen on this laptop?" question while it is up. */
+    internal var screenDialog: AlertDialog? = null
 
     /** The page's permissions were refused once: Allow then opens the app's system settings instead. */
     internal var hidRefused = false
@@ -459,7 +472,9 @@ class MainActivity :
     internal val linger =
         object : Runnable {
             override fun run() {
-                when (lingerAction(LinkHooks.sharing.get())) {
+                // A live camera holds the link as a share does; once it stops, the usual wait ends it.
+                val camera = if (RemoteStreams.asks.holdsLink) 1 else 0
+                when (lingerAction(LinkHooks.sharing.get() + camera)) {
                     LingerAction.WAIT -> handler.postDelayed(this, SHARE_RECHECK_MS)
                     LingerAction.CLOSE -> manager.closeAll(LaptopLink.Cause.ENDED, goodbye = false)
                 }
@@ -549,7 +564,13 @@ class MainActivity :
         LinkSession.kept = null
         manager =
             kept?.manager?.also { it.events = this }
-                ?: LaptopConnections(laptopLinks(transports(applicationContext)), MainScheduler(), this)
+                ?: LaptopConnections(
+                    laptopLinks(transports(applicationContext)),
+                    MainScheduler(),
+                    this,
+                    PhoneNetworks(applicationContext),
+                    RemoteStreams.asks,
+                )
         // The toggle is read through a Settings of its own, so the retained clipboard never holds this activity.
         val owner = Settings(applicationContext)
         // The service ends every link through this and holds nothing of the activity: only the manager, which survives
@@ -587,7 +608,7 @@ class MainActivity :
         // As above, over the retained pieces alone: what another app shares goes to the selected, connected laptop.
         val shares = clipboard.links
         LinkHooks.shareTarget = {
-            links.selected?.takeIf { it.connected }?.let { laptop ->
+            links.selected?.takeIf { it.connected && !it.state.guest }?.let { laptop ->
                 val file = Transfers.link(laptop)
                 ShareTarget(
                     laptop.name,
@@ -598,12 +619,12 @@ class MainActivity :
         }
         // The tile and the notification's actions, over the manager alone: the selected laptop if it is connected.
         LinkHooks.sendToSelected = { frame ->
-            val link = links.selected?.takeIf { it.connected }?.link
+            val link = links.selected?.takeIf { it.connected && !it.state.guest }?.link
             link?.send(frame)
             link != null
         }
         LinkHooks.tileStatus = {
-            links.selected?.takeIf { it.connected }?.let { TileStatus(it.name) }
+            links.selected?.takeIf { it.connected && !it.state.guest }?.let { TileStatus(it.name) }
         }
         LinkHooks.selectedState = { links.selected?.takeIf { it.connected }?.state }
         apps.events =
@@ -752,7 +773,11 @@ class MainActivity :
         grantResults: IntArray,
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        permissionsResult(requestCode, grantResults)
+        if (requestCode >= StreamAsks.FIRST_CODE) {
+            shareNotificationsAnswered(requestCode)
+        } else {
+            permissionsResult(requestCode, grantResults)
+        }
     }
 
     @Deprecated("The platform result API; the app has no library that wraps it.")
@@ -763,7 +788,11 @@ class MainActivity :
     ) {
         @Suppress("DEPRECATION")
         super.onActivityResult(requestCode, resultCode, data)
-        activityResult(requestCode, resultCode, data)
+        if (requestCode >= StreamAsks.FIRST_CODE) {
+            captureAnswered(requestCode, resultCode, data)
+        } else {
+            activityResult(requestCode, resultCode, data)
+        }
     }
 
     override fun onConnecting(laptop: Laptop) {
@@ -834,6 +863,7 @@ class MainActivity :
     ) {
         saved = forgotten(saved, keys)
         laptops.forEach { manager.forget(it.id) }
+        keys.forEach(RemoteStreams.asks::forgotten)
         keys.forEach(settings.sceneIcons::forget)
         dropPairingKeys(keys)
         syncService()
@@ -847,8 +877,11 @@ class MainActivity :
         /** The launch screen's pop, android:windowSplashScreenAnimationDuration in themes.xml. */
         const val SPLASH_MS = 760L
 
-        /** Screens that show a secret (the PIN, a pairing code): FLAG_SECURE, and never carried. */
-        val secure = setOf(Screen.PIN, Screen.PAIR_CODE)
+        /**
+         * Screens that show a secret (the PIN, a pairing code) or a picture of the laptop, which the app switcher would
+         * keep: FLAG_SECURE, and never carried.
+         */
+        val secure = setOf(Screen.PIN, Screen.PAIR_CODE, Screen.DISPLAY, Screen.ANNOTATE)
 
         val immersive =
             setOf(
@@ -857,6 +890,7 @@ class MainActivity :
                 Screen.GAMEPAD,
                 Screen.CAPTURE,
                 Screen.ANNOTATE,
+                Screen.DISPLAY,
                 Screen.PRESENTER,
                 Screen.OVERLAY_LAYOUT,
                 Screen.GAMEPAD_LAYOUT,
@@ -871,6 +905,8 @@ class MainActivity :
                 Screen.GAMEPAD_LAYOUT,
                 // The pad is the laptop's screen in its own shape, so it is widest sideways (5.4.0).
                 Screen.ANNOTATE,
+                // The laptop's screen is wider than tall.
+                Screen.DISPLAY,
                 // Their settings pages too: a form reached from a sideways screen stays sideways rather than
                 // turning the phone upright and back. They show the bars, unlike the screens they came from.
                 Screen.KEYBOARD_SETTINGS,
@@ -949,6 +985,7 @@ class MainActivity :
                 Screen.GAMEPAD,
                 Screen.MACROS,
                 Screen.CAPTURE,
+                Screen.DISPLAY,
                 Screen.SYSTEM,
                 Screen.DEVELOPER,
                 Screen.POWER,
@@ -963,6 +1000,7 @@ class MainActivity :
                 Screen.MACROS,
                 Screen.CAPTURE,
                 Screen.ANNOTATE,
+                Screen.DISPLAY,
                 Screen.PRESENTER,
                 Screen.SYSTEM,
                 Screen.DEVELOPER,
@@ -982,6 +1020,7 @@ class MainActivity :
         const val REQUEST_FOLDER = 8
         const val REQUEST_HID = 9
         const val REQUEST_DISCOVERABLE = 10
+        const val REQUEST_REMOTE_CAMERA = 14
 
         /** Most files one pick queues. */
         const val MAX_FILES = 100

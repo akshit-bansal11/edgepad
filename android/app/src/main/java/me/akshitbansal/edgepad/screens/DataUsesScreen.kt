@@ -51,10 +51,21 @@ object DataUses {
                 R.string.uses_perm_servicetype_title,
                 R.string.uses_perm_servicetype_body,
             ),
+            Permission(
+                "FOREGROUND_SERVICE_CAMERA",
+                R.string.uses_perm_cameraservice_title,
+                R.string.uses_perm_cameraservice_body,
+            ),
+            Permission("WAKE_LOCK", R.string.uses_perm_wake_title, R.string.uses_perm_wake_body),
             Permission("POST_NOTIFICATIONS", R.string.uses_perm_notify_title, R.string.uses_perm_notify_body),
             Permission("SYSTEM_ALERT_WINDOW", R.string.uses_perm_overlay_title, R.string.uses_perm_overlay_body),
             Permission("VIBRATE", R.string.uses_perm_vibrate_title, R.string.uses_perm_vibrate_body),
-            Permission("CAMERA", R.string.uses_perm_camera_title, R.string.uses_perm_camera_body),
+            Permission("CAMERA", R.string.uses_perm_camera_title, R.string.webcam_uses_body),
+            Permission(
+                "FOREGROUND_SERVICE_MEDIA_PROJECTION",
+                R.string.display_uses_title,
+                R.string.display_uses_body,
+            ),
         )
 }
 

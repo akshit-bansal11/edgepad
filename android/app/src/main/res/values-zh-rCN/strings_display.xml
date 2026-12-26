@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="controls_displays">屏幕</string>
+  <string name="display_needs_network">需要 Wi-Fi 或 USB</string>
+  <string name="display_screen">笔记本屏幕</string>
+  <string name="display_connecting">正在连接…</string>
+  <string name="display_locked">笔记本已锁定</string>
+    <string name="display_asking">请在笔记本电脑上回应提示</string>
+  <string name="display_no_encoder">这台笔记本无法编码视频</string>
+  <string name="display_no_decoder">这部手机无法播放此视频</string>
+  <string name="display_stopped">已在笔记本上停止</string>
+  <string name="display_busy">另一部手机正在查看</string>
+  <string name="display_lost">连接已断开</string>
+  <string name="display_share_phone">在笔记本上显示这部手机</string>
+  <string name="display_share_stop">停止共享</string>
+  <string name="display_sharing">正在笔记本上显示这部手机</string>
+  <string name="display_share_channel">屏幕共享</string>
+  <string name="display_share_denied">未允许屏幕共享</string>
+  <string name="display_share_failed">无法共享这部手机的屏幕</string>
+  <string name="display_share_no_encoder">这部手机无法编码自己的屏幕</string>
+  <string name="display_share_notifications">请允许通知以共享这部手机</string>
+  <string name="display_uses_title">显示这部手机的屏幕</string>
+  <string name="display_uses_body">仅在您点按按钮并允许 Android 的提示后，才将这部手机的屏幕发送到笔记本，并显示带停止按钮的通知。</string>
+  <string name="display_window_busy">笔记本上的窗口正在显示其他内容</string>
+</resources>

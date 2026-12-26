@@ -1,0 +1,27 @@
+# TEXT 65 (ask) and TEXT 66 (state). Each line: a verdict, which of the two, then the payload. The Android and the
+# Windows suites read this: every "ok" parses, every "bad" is ignored.
+ok ask screen/start
+ok ask screen/stop
+ok ask camera/start/front
+ok ask camera/start/back
+ok ask camera/stop
+bad ask camera/start
+bad ask camera/start/side
+bad ask camera/stop/front
+bad ask screen/start/front
+bad ask microphone/start
+bad ask Screen/start
+ok state screen/off
+ok state screen/asking
+ok state screen/starting
+ok state screen/live
+ok state screen/denied
+ok state screen/locked
+ok state screen/error
+ok state camera/live
+ok state camera/asking
+bad state camera
+bad state camera/
+bad state camera/paused
+bad state camera/live/front
+bad state microphone/live

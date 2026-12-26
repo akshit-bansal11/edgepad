@@ -36,7 +36,6 @@
   <string name="uses_perm_vibrate_title">控制振动</string>
   <string name="uses_perm_vibrate_body">仅用于触感反馈，你可以在“无障碍”页面关闭。Android 随应用一并授予，从不询问。</string>
   <string name="uses_perm_camera_title">使用相机</string>
-  <string name="uses_perm_camera_body">仅用于“设备”页面上的“扫描二维码”，读取笔记本电脑配对时显示的代码。相机只在扫描器打开时运行，不会保存或发送任何内容，并且 Android 会先询问。</string>
 
   <string-array name="uses_out_keys">
     <item>你的输入</item>
@@ -144,4 +143,8 @@
   <string-array name="uses_ai_values">
     <item>仅在开启开发者模式时。Edgepad 读取 Claude Code、Codex、Gemini CLI 和 OpenCode 的本地会话与用量文件；连接其中任一工具，会向该工具自己的设置中添加一个小型钩子或插件。</item>
   </string-array>
+  <string name="uses_perm_cameraservice_title">后台相机</string>
+  <string name="uses_perm_cameraservice_body">让你允许的笔记本电脑在 Edgepad 最小化时使用相机。开启期间会显示通知。Android 不会询问。</string>
+  <string name="uses_perm_wake_title">短暂唤醒</string>
+  <string name="uses_perm_wake_body">电脑使用相机时如果连接中断，让手机最多保持唤醒十秒以便重新连接。Android 不会询问。</string>
 </resources>

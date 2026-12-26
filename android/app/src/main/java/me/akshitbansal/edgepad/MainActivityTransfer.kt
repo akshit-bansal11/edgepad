@@ -48,8 +48,15 @@ internal fun MainActivity.pickImage() {
             addCategory(Intent.CATEGORY_OPENABLE)
             type = "image/*"
         }
+    startForResult(intent, REQUEST_IMAGE)
+}
+
+internal fun MainActivity.startForResult(
+    intent: Intent,
+    requestCode: Int,
+) {
     @Suppress("DEPRECATION")
-    startActivityForResult(intent, REQUEST_IMAGE)
+    startActivityForResult(intent, requestCode)
 }
 
 /** Asks the system's picker for any file to send to the laptop. Nothing is read until the user has chosen one. */

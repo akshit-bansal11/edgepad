@@ -899,4 +899,7 @@
   <data name="Xfer_ReadSending" xml:space="preserve">
     <value>{1}(으)로 {0} 보내는 중</value>
   </data>
+  <data name="Viewing_Now" xml:space="preserve">
+    <value>{0}에서 이 화면을 보고 있습니다</value>
+  </data>
 </root>

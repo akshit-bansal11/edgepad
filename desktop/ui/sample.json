@@ -1,0 +1,88 @@
+{
+  "health": { "status": "ready", "message": null },
+  "status": { "text": "Connected to Pixel 8", "problem": false, "connected": true },
+  "phone": { "name": "Pixel 8", "link": "network", "battery": 82, "charging": false, "delayMs": 15 },
+  "alerts": {
+    "networkProblem": null, "firewall": false, "bluetoothHint": false, "restartAdmin": false,
+    "canRestartAdmin": true, "driverMissing": false, "update": null
+  },
+  "screen": { "mirroring": false, "viewer": null, "status": "off" },
+  "camera": {
+    "live": false,
+    "status": "off",
+    "facing": "back",
+    "quality": "full",
+    "recording": null,
+    "captures": [
+      { "id": 1, "name": "Edgepad photo 14.jpg", "kind": "photo", "ago": 900 },
+      { "id": 2, "name": "Edgepad video 3.mp4", "kind": "video", "ago": 7200 },
+      { "id": 3, "name": "Edgepad photo 13.jpg", "kind": "photo", "ago": 90000 }
+    ],
+    "laptopUser": null
+  },
+  "files": {
+    "transfers": [
+      {
+        "id": 10, "name": "Holiday clips.zip", "size": 734003200, "done": 214958080, "direction": "send",
+        "paused": false, "index": 1, "total": 1, "percent": 29, "bytesPerSecond": 7500000,
+        "finished": false, "cancelling": false, "canRetry": false, "failed": []
+      }
+    ],
+    "history": [
+      { "id": 11, "name": "Boarding pass.pdf", "size": 182044, "direction": "receive", "ago": 240, "failed": false },
+      { "id": 12, "name": "IMG_20261220_184512.jpg", "size": 4613734, "direction": "receive", "ago": 5400, "failed": false },
+      { "id": 13, "name": "Quarterly report final.docx", "size": 1258291, "direction": "send", "ago": 93000, "failed": false },
+      { "id": 14, "name": "Recording 07.m4a", "size": 9437184, "direction": "send", "ago": 180000, "failed": true }
+    ],
+    "dragging": false
+  },
+  "macros": {
+    "revision": 1,
+    "max": 1000,
+    "folders": [
+      { "name": "Work", "scene": true, "closeOthers": false },
+      { "name": "Everyday", "scene": false, "closeOthers": false }
+    ],
+    "items": [
+      { "name": "Daily notes", "kind": "open", "target": "C:\\Windows\\notepad.exe", "arguments": null, "icon": null, "folder": "Work" },
+      { "name": "Lock", "kind": "command", "target": "rundll32.exe user32.dll,LockWorkStation", "arguments": null, "icon": null, "folder": "Work" },
+      { "name": "Screenshot", "kind": "shortcut", "target": "Win+Shift+S", "arguments": null, "icon": null, "folder": "Everyday" },
+      { "name": "<b>Signature</b>", "kind": "text", "target": "<img src=x onerror=alert(1)> \"Kind regards\"", "arguments": null, "icon": null, "folder": null }
+    ],
+    "picked": null,
+    "preview": null
+  },
+  "integrations": {
+    "stats": false,
+    "developer": false,
+    "agents": [
+      { "id": "claude", "name": "Claude Code", "state": "notConnected", "connected": false, "busy": false, "restart": false, "commands": [], "steps": "1. Install Claude Code on this computer if you have not.\n2. Choose Connect.", "lastHeard": null },
+      { "id": "codex", "name": "Codex", "state": "awaitingTrust", "connected": true, "busy": false, "restart": false, "commands": [], "steps": "1. Install Codex.\n2. Choose Connect.", "lastHeard": null },
+      { "id": "gemini", "name": "Gemini CLI", "state": "manualSteps", "connected": false, "busy": false, "restart": false, "commands": ["gemini hooks install edgepad"], "steps": "Choose Connect.", "lastHeard": null },
+      { "id": "opencode", "name": "OpenCode", "state": "connected", "connected": true, "busy": false, "restart": true, "commands": [], "steps": "Choose Connect.", "lastHeard": 1766660000 }
+    ]
+  },
+  "devices": [
+    { "id": "AA:BB:CC:DD:EE:01", "name": "Pixel 8", "way": "Wi-Fi", "ago": null, "connected": true },
+    { "id": "AA:BB:CC:DD:EE:02", "name": "Galaxy Tab S9", "way": "Bluetooth", "ago": 260000, "connected": false }
+  ],
+  "security": { "level": 1, "pinSet": false, "pinStaged": false, "open": false },
+  "pairing": { "qrAllowed": true, "listening": true, "qr": [], "expiresIn": null },
+  "settings": {
+    "switches": {
+      "startWithWindows": true, "dropCircle": true, "contextMenu": true, "wifiUsb": true, "shareClipboard": true,
+      "phoneNotifications": true, "transferNotices": true, "laptopNotifications": false, "secondPlayer": true,
+      "wake": true, "qrPairing": true, "autoUpdate": true, "developer": false, "keepOnTop": false,
+      "mirrorCamera": true
+    },
+    "theme": "system",
+    "language": "system",
+    "firewallOpen": true,
+    "version": "6.0.0",
+    "hotkey": "Ctrl + Shift + V",
+    "remoteAccess": false,
+    "laptopNotifyAvailable": true,
+    "scenario": "connected"
+  },
+  "sampleQr": ["1111111010100101001111111","1000001010101101001000001","1011101011010110101011101","1011101010010100101011101","1011101011001110001011101","1000001010100101001000001","1111111010101101001111111","0000000011010110100000000","0101001010010100101001010","0011100111001110011100111","1001010010100101001010010","1011010110101101011010110","0101101011010110101101011","0101001010010100101001010","0011100111001110011100111","1001010010100101001010010","1011010110101101011010110","0000000011010110101101011","1111111010010100101001010","1000001011001110011100111","1011101010100101001010010","1011101010101101011010110","1011101011010110101101011","1000001010010100101001010","1111111011001110011100111"]
+}

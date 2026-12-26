@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="controls_displays">Schermi</string>
+  <string name="display_needs_network">Serve Wi-Fi o USB</string>
+  <string name="display_screen">Schermo del portatile</string>
+  <string name="display_connecting">Connessione…</string>
+  <string name="display_locked">Il portatile è bloccato</string>
+    <string name="display_asking">Rispondi alla richiesta sul portatile</string>
+  <string name="display_no_encoder">Questo portatile non può codificare video</string>
+  <string name="display_no_decoder">Questo telefono non può riprodurre questo video</string>
+  <string name="display_stopped">Interrotto dal portatile</string>
+  <string name="display_busy">Un altro telefono sta guardando</string>
+  <string name="display_lost">Connessione persa</string>
+  <string name="display_share_phone">Mostra questo telefono sul portatile</string>
+  <string name="display_share_stop">Interrompi condivisione</string>
+  <string name="display_sharing">Questo telefono è mostrato sul portatile</string>
+  <string name="display_share_channel">Condivisione schermo</string>
+  <string name="display_share_denied">Condivisione dello schermo non consentita</string>
+  <string name="display_share_failed">Impossibile condividere lo schermo di questo telefono</string>
+  <string name="display_share_no_encoder">Questo telefono non può codificare il proprio schermo</string>
+  <string name="display_share_notifications">Consenti le notifiche per condividere questo telefono</string>
+  <string name="display_uses_title">Mostrare lo schermo di questo telefono</string>
+  <string name="display_uses_body">Invia lo schermo di questo telefono al portatile, solo dopo che tocchi il pulsante e accetti la richiesta di Android, con una notifica per interrompere.</string>
+  <string name="display_window_busy">La finestra del portatile sta mostrando altro</string>
+</resources>

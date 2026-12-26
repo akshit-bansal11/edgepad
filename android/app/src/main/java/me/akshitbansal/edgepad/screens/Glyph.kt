@@ -33,6 +33,7 @@ class Glyph(
         KEYBOARD(R.drawable.ic_battery_keyboard),
         SCAN_QR(R.drawable.ic_scan_qr_code),
         MIC(R.drawable.ic_mic),
+        STOP(R.drawable.ic_stop),
     }
 
     private val density = resources.displayMetrics.density

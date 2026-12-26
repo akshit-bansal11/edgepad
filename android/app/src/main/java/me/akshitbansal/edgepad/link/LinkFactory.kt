@@ -1,5 +1,6 @@
 package me.akshitbansal.edgepad.link
 
+import me.akshitbansal.edgepad.link.net.RelayDial
 import me.akshitbansal.edgepad.link.net.Sas
 import me.akshitbansal.edgepad.protocol.Frame
 import me.akshitbansal.edgepad.protocol.Pin
@@ -56,6 +57,12 @@ interface ManagedLink {
 
     /** [LaptopLink.peer]. */
     val peer: InetAddress? get() = null
+
+    /** [LaptopLink.via]. */
+    val via: Transport? get() = null
+
+    /** [LaptopLink.relayDial]. */
+    val relayDial: RelayDial? get() = null
 
     /** [LaptopLink.takesStop]. */
     val takesStop: Boolean get() = false
@@ -128,6 +135,8 @@ private class TransportLink(
             laptopLink.heard = value
         }
     override val peer: InetAddress? get() = laptopLink.peer
+    override val via: Transport? get() = laptopLink.via
+    override val relayDial: RelayDial? get() = laptopLink.relayDial
     override val queued: Int get() = laptopLink.queued
     override val lastInputMs: Long get() = laptopLink.lastInputMs
     override val silentMs: Long get() = laptopLink.silentMs

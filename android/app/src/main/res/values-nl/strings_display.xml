@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="controls_displays">Schermen</string>
+  <string name="display_needs_network">Wifi of USB nodig</string>
+  <string name="display_screen">Laptopscherm</string>
+  <string name="display_connecting">Verbinden…</string>
+  <string name="display_locked">Laptop is vergrendeld</string>
+    <string name="display_asking">Beantwoord de vraag op de laptop</string>
+  <string name="display_no_encoder">Deze laptop kan geen video coderen</string>
+  <string name="display_no_decoder">Deze telefoon kan deze video niet afspelen</string>
+  <string name="display_stopped">Gestopt op de laptop</string>
+  <string name="display_busy">Een andere telefoon kijkt mee</string>
+  <string name="display_lost">Verbinding verbroken</string>
+  <string name="display_share_phone">Deze telefoon op de laptop tonen</string>
+  <string name="display_share_stop">Delen stoppen</string>
+  <string name="display_sharing">Deze telefoon wordt op de laptop getoond</string>
+  <string name="display_share_channel">Scherm delen</string>
+  <string name="display_share_denied">Scherm delen is niet toegestaan</string>
+  <string name="display_share_failed">Kon het scherm van deze telefoon niet delen</string>
+  <string name="display_share_no_encoder">Deze telefoon kan zijn scherm niet coderen</string>
+  <string name="display_share_notifications">Sta meldingen toe om deze telefoon te delen</string>
+  <string name="display_uses_title">Het scherm van deze telefoon tonen</string>
+  <string name="display_uses_body">Stuurt het scherm van deze telefoon naar je laptop, alleen nadat je op de knop tikt en de vraag van Android toestaat, met een melding om te stoppen.</string>
+  <string name="display_window_busy">Het venster op de laptop toont iets anders</string>
+</resources>

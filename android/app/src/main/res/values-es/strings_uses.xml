@@ -36,7 +36,6 @@
   <string name="uses_perm_vibrate_title">Controlar la vibración</string>
   <string name="uses_perm_vibrate_body">Solo para la respuesta háptica, que puedes desactivar en la página Accesibilidad. Android la concede con la app y nunca pregunta.</string>
   <string name="uses_perm_camera_title">Usar la cámara</string>
-  <string name="uses_perm_camera_body">Solo para Escanear QR en la página Dispositivos, para leer el código que muestra un portátil al vincularse. La cámara solo funciona mientras el escáner está abierto, no se guarda ni se envía nada y Android pregunta antes.</string>
 
   <string-array name="uses_out_keys">
     <item>Tu entrada</item>
@@ -144,4 +143,8 @@
   <string-array name="uses_ai_values">
     <item>Solo con el modo desarrollador activado. Edgepad lee los archivos locales de sesión y de uso de Claude Code, Codex, Gemini CLI y OpenCode, y conectar una de ellas añade un pequeño hook o complemento a la configuración de esa herramienta.</item>
   </string-array>
+  <string name="uses_perm_cameraservice_title">Cámara en segundo plano</string>
+  <string name="uses_perm_cameraservice_body">Permite que un portátil que autorizaste use la cámara con Edgepad minimizado. Mientras está encendida se ve una notificación. Android no lo pregunta.</string>
+  <string name="uses_perm_wake_title">Activación breve</string>
+  <string name="uses_perm_wake_body">Mantiene el teléfono despierto hasta diez segundos si se corta el enlace mientras un portátil usa la cámara, para volver a conectar. Android no lo pregunta.</string>
 </resources>

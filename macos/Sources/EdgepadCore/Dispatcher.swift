@@ -144,6 +144,18 @@ public final class Dispatcher {
     /// a Mac that can; without one, the action is dropped and counted.
     public var screenPeek: (() -> Bool)?
 
+    /// This Mac's screen for the phone. Set by the app per connection; without one, FEATURE screen is not listed and a
+    /// screen's media socket is refused.
+    public var screenShare: ScreenShare?
+
+    /// A touch on the screen the phone is viewing. Set by the session while a view is open; false, and the frame is
+    /// dropped and counted, unless its picture is live.
+    public var pointAt: ((UInt16, UInt16) -> Bool)?
+
+    /// A view is open and the screen is locked: what the phone presses, points or starts is dropped; releases pass. Set
+    /// by the session while a view is open, and asked before each such frame.
+    public var inputHeld: (() -> Bool)?
+
     /// Sleep, hibernate, restart and shut down, with the restart and shut down countdown. Set by the app per
     /// connection; without one, those ids are dropped and counted and the features are not listed.
     public var power: PowerControl?
@@ -211,7 +223,7 @@ public final class Dispatcher {
 
     public func handle(_ frame: Frame) {
         switch frame {
-        case .move, .scroll, .pointerButton, .zoom, .key, .pen:
+        case .move, .scroll, .pointerButton, .zoom, .key, .pen, .pointAt:
             lastInput = ProcessInfo.processInfo.systemUptime
             lastUsed = lastInput
         case .text:
@@ -219,8 +231,30 @@ public final class Dispatcher {
         default:
             break
         }
-        if !carry(frame) {
+        if (presses(frame) && inputHeld?() == true) || !carry(frame) {
             dropped += 1
+        }
+    }
+
+    /// Whether the frame presses, points, types or starts something. Releases and calling something off do not.
+    private func presses(_ frame: Frame) -> Bool {
+        switch frame {
+        case .move, .scroll, .zoom, .pen, .pointAt:
+            return true
+        case .pointerButton(_, let down), .key(_, let down):
+            return down
+        case .text(let kind, _):
+            return [TextKind.type, .macroRun, .sceneRun].contains { $0.rawValue == kind }
+        case .runAction(let id):
+            let letsGo: [ActionId] = [
+                .goodbye, .appSwitchEnd, .annotateEnd, .captureCancel, .powerCancel, .padDetach, .macrosWatch,
+                .macrosUnwatch, .appsList, .openAppsList, .appsCancel,
+                // The picture asks about the lock itself and tells the phone.
+                .screenPeek,
+            ]
+            return !letsGo.contains { $0.rawValue == id }
+        default:
+            return false
         }
     }
 
@@ -348,8 +382,10 @@ public final class Dispatcher {
             let answered = sending?.take(status: status, id: id, offset: offset) ?? false
             let cancelled = transfers?.take(status: status, id: id) ?? false
             return answered || cancelled
+        case .pointAt(let x, let y):
+            return pointAt?(x, y) ?? false
         case .hello, .helloAck, .ping, .pong, .state, .padState, .pinRequest, .pinAnswer, .fileBegin, .fileChunk,
-            .fileEnd, .bulkHello:
+            .fileEnd, .bulkHello, .mediaHello:
             // A Mac has no virtual controller to give a pad frame to, and the rest are not the phone's to send
             // once the session is live.
             return false

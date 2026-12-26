@@ -308,6 +308,8 @@ final class SessionHost {
         // Per connection, like the injector: a phone that goes takes its overlay down with it (Session.end).
         dispatcher.annotation = Annotator()
         dispatcher.macros = macros
+        // Nothing of it runs until this phone opens a view.
+        dispatcher.screenShare = MacScreenShare()
         // Observes nothing until a phone sets FOREGROUND_WATCH to 1.
         dispatcher.foreground = WorkspaceForeground()
         // Per connection too: the phone says where captures go each time it connects.
@@ -429,6 +431,23 @@ final class SessionHost {
     /// none yet. Nil leaves the socket for the caller to close; nothing here creates, replaces or admits a session.
     func attachBulk(address: String, version: UInt8, transport: Transport) -> BulkLink? {
         current?.attachBulk(address: address, version: version, transport: transport)
+    }
+
+    /// Hands the phone's screen media socket to the phone in use, which takes it only if it is that phone's and live
+    /// on a network link. Nil leaves the socket for the caller to close.
+    func attachScreen(address: String, version: UInt8, stream: UInt8, transport: Transport) -> ScreenView? {
+        current?.attachScreen(
+            address: address, version: version, stream: stream, phone: shown(address), transport: transport)
+    }
+
+    /// The phone watching this Mac's screen, as the owner reads it; nil with none.
+    var viewingPhone: String? {
+        guard let current, current.isViewed else { return nil }
+        return shown(current.address)
+    }
+
+    func stopViewing() {
+        current?.stopViewing()
     }
 
     /// Sends the file at `path` to the phone in use and says how it ended.
@@ -624,6 +643,8 @@ final class SessionHost {
         candidates.remove(at: index)
         // Another phone's trust question is still open: its Asking line stays.
         guard !candidates.contains(where: { $0.session.isAsking }) else { return }
+        // "Update Edgepad" must not turn into "Waiting" at once: nothing connects until someone does.
+        if ended.refusedVersion && current == nil { return }
         onStatus(
             current.map { StatusText.connected(shown($0.address), over: links[$0.address] ?? "Bluetooth") }
                 ?? Self.waiting)

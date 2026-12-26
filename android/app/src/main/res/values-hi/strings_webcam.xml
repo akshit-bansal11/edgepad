@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="webcam_preview">इस फ़ोन का कैमरा</string>
+  <string name="webcam_switch">कैमरा बदलें</string>
+  <string name="webcam_no_permission">तस्वीर भेजने के लिए Edgepad को कैमरे की अनुमति चाहिए</string>
+  <string name="webcam_unavailable">कैमरा उपलब्ध नहीं है</string>
+  <string name="webcam_call">कॉल के कारण रोका गया</string>
+  <string name="webcam_no_encoder">यह फ़ोन वीडियो एन्कोड नहीं कर सकता</string>
+  <string name="webcam_uses_body">QR स्कैन के लिए, पेयरिंग के समय लैपटॉप पर दिखा कोड पढ़ने को, और आपकी अनुमति वाले लैपटॉप के लिए, कैमरा इस्तेमाल करते समय उसे तस्वीर भेजने को। कुछ रिकॉर्ड या सेव नहीं होता, और Android पहले पूछता है।</string>
+    <string name="camera_ask_title">%1$s को इस फ़ोन का कैमरा चालू करने दें?</string>
+    <string name="camera_allow">अनुमति दें</string>
+    <string name="camera_deny">अनुमति न दें</string>
+    <string name="camera_in_use">%1$s कैमरा इस्तेमाल कर रहा है</string>
+    <string name="camera_stop">रोकें</string>
+    <string name="camera_wants">%1$s इस फ़ोन का कैमरा इस्तेमाल करना चाहता है। अनुमति देने के लिए टैप करें।</string>
+    <string name="screen_wants">%1$s इस फ़ोन की स्क्रीन देखना चाहता है। अनुमति देने के लिए टैप करें।</string>
+    <string name="camera_channel">कैमरा इस्तेमाल में है</string>
+    <string name="camera_ask_channel">लैपटॉप के अनुरोध</string>
+    <string name="camera_setting">%1$s कैमरा इस्तेमाल कर सकता है</string>
+    <string name="screen_ask_title">इस फ़ोन की स्क्रीन %1$s पर दिखाएँ?</string>
+    <string name="screen_show">दिखाएँ</string>
+    <string name="screen_dont_show">न दिखाएँ</string>
+    <string name="display_screen_tab">स्क्रीन</string>
+    <string name="display_camera_tab">कैमरा</string>
+    <string name="camera_remote_stopped">लैपटॉप पर रोका गया। इसे फिर देखने के लिए यह फ़ोन दोबारा जोड़ें।</string>
+    <string name="camera_remote_off">लैपटॉप पर रोका गया। लैपटॉप पर Edgepad में, कैमरा से चालू करें, फिर यह फ़ोन दोबारा जोड़ें।</string>
+    <string name="camera_remote_busy">लैपटॉप का कैमरा इस्तेमाल में है</string>
+    <string name="camera_remote_none">लैपटॉप में कैमरा नहीं है</string>
+    <string name="camera_remote_denied">Windows कैमरा रोक रहा है। लैपटॉप की कैमरा गोपनीयता सेटिंग में अनुमति दें।</string>
+    <string name="camera_blocked_title">Android ने Edgepad के लिए कैमरा रोक रखा है</string>
+    <string name="camera_open_settings">ऐप सेटिंग खोलें</string>
+</resources>

@@ -594,6 +594,123 @@ class LaptopConnectionsTest {
         assertFalse(laptop(1).pinSentOnLink)
     }
 
+    private fun toldGuest(link: FakeLink) = link.events.onFrame(Frame.Text(TextKind.ROLE.id, "guest"))
+
+    /** Record 1 stands for this phone's link over one transport, record 2 for the other to the same laptop. */
+    private fun switchTransport(): FakeLink {
+        up(1)
+        manager.connect(net(2), "Laptop 2", Transport.BLUETOOTH, true, false, listOf(id(1)))
+        return made.last().also { it.accept() }
+    }
+
+    @Test
+    fun toldPlayer2BesideItsOwnStaleLinkThePhoneLeavesAndReturnsOnceTheLaptopHasForgottenBoth() {
+        val link = switchTransport()
+        toldGuest(link)
+        assertEquals(LaptopLink.Cause.ENDED, link.closedWith)
+
+        // Not before: the laptop holds the old session for up to 35 s and a guest that left for 30 s.
+        scheduler.advance(LaptopConnections.LEAVE_GUEST_MS - 1)
+        assertSame(link, made.last())
+        scheduler.advance(1)
+        val back = made.last()
+        assertNotSame(link, back)
+
+        // Told it is the guest even now, it is a real one and stays.
+        back.accept()
+        toldGuest(back)
+        assertNull(back.closedWith)
+        assertTrue(laptop(2).state.guest)
+    }
+
+    @Test
+    fun theWaitAfterLeavingIsNotCutShortByTheServiceOrByReturningToTheApp() {
+        val link = switchTransport()
+        toldGuest(link)
+        assertEquals(scheduler.now(), laptop(2).lostAt)
+
+        // What the Stay connected service does on hearing of the drop, then the app left and returned to.
+        manager.keepAlive = true
+        manager.foreground = false
+        manager.keepAlive = true
+        scheduler.advance(1_000L)
+        manager.foreground = true
+        manager.screenOn = false
+        manager.screenOn = true
+        scheduler.advance(LaptopConnections.LEAVE_GUEST_MS - 1_001L)
+        assertSame(link, made.last())
+        scheduler.advance(1L)
+        assertNotSame(link, made.last())
+    }
+
+    @Test
+    fun tryNowPastTheStaleWindowButSoonAfterLeavingLeavesAgain() {
+        val link = switchTransport()
+        scheduler.advance(20_000L)
+        toldGuest(link)
+        scheduler.advance(16_000L)
+        manager.retryNow(id(2))
+        val early = made.last().also { it.accept() }
+        assertNotSame(link, early)
+        toldGuest(early)
+
+        assertEquals(LaptopLink.Cause.ENDED, early.closedWith)
+    }
+
+    @Test
+    fun toldPlayer2WithNoLinkOfItsOwnJustEndedThePhoneStaysPlayer2() {
+        val alone = up(3)
+        toldGuest(alone)
+        assertNull(alone.closedWith)
+
+        val link = switchTransport()
+        scheduler.advance(LaptopConnections.OWN_STALE_MS)
+        toldGuest(link)
+        assertNull(link.closedWith)
+    }
+
+    @Test
+    fun refusedBesideItsOwnStaleLinkThePhoneRetriesBeforeGivingTheOldLinkBack() {
+        switchTransport()
+        // And back again, now with player 2 seated, so the laptop refuses while it holds the old link.
+        manager.connect(net(1), "Laptop 1", Transport.WIFI, true, false, listOf(id(2)))
+        var link = made.last()
+        repeat(7) {
+            val before = linksTo(2)
+            link.drop(LaptopLink.Cause.REFUSED)
+            scheduler.advance(LaptopConnections.GUEST_RETRY_MS)
+            assertEquals(before, linksTo(2))
+            assertNotSame(link, made.last())
+            link = made.last()
+        }
+        link.accept()
+        assertTrue(laptop(1).connected)
+        assertNull(laptop(2).link)
+    }
+
+    @Test
+    fun stillRefusedPastItsStaleLinkThePhoneGivesUpAndTakesTheOldLinkBack() {
+        up(1)
+        manager.connect(net(2), "Laptop 2", Transport.BLUETOOTH, true, false, listOf(id(1)))
+        scheduler.advance(LaptopConnections.OWN_STALE_MS)
+        made.last().drop(LaptopLink.Cause.REFUSED)
+        scheduler.advance(LaptopConnections.RETRY_DELAY_MS)
+
+        assertEquals(2, linksTo(1))
+        assertEquals(1, linksTo(2))
+    }
+
+    @Test
+    fun aRealPlayer2ChangingTransportDoesNotRetry() {
+        val first = up(1)
+        toldGuest(first)
+        manager.connect(net(2), "Laptop 2", Transport.BLUETOOTH, true, false, listOf(id(1)))
+        val second = made.last().also { it.accept() }
+        toldGuest(second)
+
+        assertNull(second.closedWith)
+    }
+
     @Test
     fun aPairingCodeWaitsOnItsLaptopWithItsOwnDeadline() {
         up(1)

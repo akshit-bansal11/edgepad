@@ -504,6 +504,7 @@ internal sealed class TransferToast : IDisposable
         public ToastWindow(TransferToast owner)
         {
             this.owner = owner;
+            Name = Notify.PhoneToast.CornerCard;
             FormBorderStyle = FormBorderStyle.None;
             StartPosition = FormStartPosition.Manual;
             ShowInTaskbar = false;
