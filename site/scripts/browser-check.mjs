@@ -287,7 +287,9 @@ async function themeFlip() {
   await press("light", false, 0);
   await press("dark", true, 1);
   await sleep(1500);
-  process.stdout.write(`flip: ${await page.evaluate("JSON.stringify(window.flips[0])")}\n`);
+  process.stdout.write(
+    `flip: ${await page.evaluate("JSON.stringify(window.flips[0])")}\n`,
+  );
   await page.until(
     "the circle from the button, with the new theme in its picture and the button still pressable",
     `window.flips[0].dark === true && window.flips[0].circle === true && window.flips[0].pressable === true`,
