@@ -112,7 +112,7 @@
     <value>Bağlantı kesildi</value>
   </data>
   <data name="Window_AllowControl" xml:space="preserve">
-    <value>Burada tıklamak ve yazmak için telefonda Edgepad ayarlarından “Dizüstünden kontrol” seçeneğini açın.</value>
+    <value>Burada tıklamak ve yazmak için telefonda Edgepad ayarlarından “Dizüstünden kontrol” seçeneğini açın. Ardından ekranı yeniden gösterin.</value>
   </data>
   <data name="Window_PasteTooLong" xml:space="preserve">
     <value>Yapıştırılacak metin çok uzun: en fazla 16 KB.</value>

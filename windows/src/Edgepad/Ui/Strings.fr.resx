@@ -112,7 +112,7 @@
     <value>Connexion perdue</value>
   </data>
   <data name="Window_AllowControl" xml:space="preserve">
-    <value>Pour cliquer et écrire ici, activez « Contrôle depuis l’ordinateur » dans les Paramètres d’Edgepad sur le téléphone.</value>
+    <value>Pour cliquer et écrire ici, activez « Contrôle depuis l’ordinateur » dans les Paramètres d’Edgepad sur le téléphone. Puis affichez de nouveau l’écran.</value>
   </data>
   <data name="Window_PasteTooLong" xml:space="preserve">
     <value>Trop de texte à coller : 16 Ko au maximum.</value>

@@ -112,7 +112,7 @@
     <value>Connessione persa</value>
   </data>
   <data name="Window_AllowControl" xml:space="preserve">
-    <value>Per fare clic e scrivere qui, attiva «Controllo dal computer» nelle Impostazioni di Edgepad sul telefono.</value>
+    <value>Per fare clic e scrivere qui, attiva «Controllo dal computer» nelle Impostazioni di Edgepad sul telefono. Poi mostra di nuovo lo schermo.</value>
   </data>
   <data name="Window_PasteTooLong" xml:space="preserve">
     <value>Troppo da incollare: al massimo 16 KB.</value>

@@ -112,7 +112,7 @@
     <value>接続が切れました</value>
   </data>
   <data name="Window_AllowControl" xml:space="preserve">
-    <value>ここでクリックや入力をするには、スマートフォンの Edgepad の設定で「パソコンから操作」をオンにしてください。</value>
+    <value>ここでクリックや入力をするには、スマートフォンの Edgepad の設定で「パソコンから操作」をオンにしてください。その後、画面をもう一度表示してください。</value>
   </data>
   <data name="Window_PasteTooLong" xml:space="preserve">
     <value>貼り付ける内容が多すぎます。16 KB までです。</value>

@@ -113,7 +113,7 @@
     <value>Verbinding verbroken</value>
   </data>
   <data name="Window_AllowControl" xml:space="preserve">
-    <value>Zet “Bediening vanaf de laptop” aan in de instellingen van Edgepad op de telefoon om hier te klikken en te typen.</value>
+    <value>Zet “Bediening vanaf de laptop” aan in de instellingen van Edgepad op de telefoon om hier te klikken en te typen. Toon daarna het scherm opnieuw.</value>
   </data>
   <data name="Window_PasteTooLong" xml:space="preserve">
     <value>Te veel om te plakken: maximaal 16 KB.</value>

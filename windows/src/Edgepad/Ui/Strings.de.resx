@@ -112,7 +112,7 @@
     <value>Verbindung verloren</value>
   </data>
   <data name="Window_AllowControl" xml:space="preserve">
-    <value>Zum Klicken und Tippen hier „Vom Laptop steuern“ in den Edgepad-Einstellungen auf dem Telefon einschalten.</value>
+    <value>Zum Klicken und Tippen hier „Vom Laptop steuern“ in den Edgepad-Einstellungen auf dem Telefon einschalten. Dann den Bildschirm erneut anzeigen.</value>
   </data>
   <data name="Window_PasteTooLong" xml:space="preserve">
     <value>Zu viel zum Einfügen: höchstens 16 KB.</value>

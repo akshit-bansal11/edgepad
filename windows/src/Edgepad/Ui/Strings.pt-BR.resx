@@ -112,7 +112,7 @@
     <value>Conexão perdida</value>
   </data>
   <data name="Window_AllowControl" xml:space="preserve">
-    <value>Para clicar e digitar aqui, ative “Controle pelo notebook” nas Configurações do Edgepad no celular.</value>
+    <value>Para clicar e digitar aqui, ative “Controle pelo notebook” nas Configurações do Edgepad no celular. Depois, mostre a tela novamente.</value>
   </data>
   <data name="Window_PasteTooLong" xml:space="preserve">
     <value>Texto grande demais para colar: no máximo 16 KB.</value>

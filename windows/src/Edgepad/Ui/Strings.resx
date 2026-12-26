@@ -118,7 +118,7 @@
     <value>Connection lost</value>
   </data>
   <data name="Window_AllowControl" xml:space="preserve">
-    <value>To click and type here, turn on “Control from the laptop” in Edgepad’s Settings on the phone.</value>
+    <value>To click and type here, turn on “Control from the laptop” in Edgepad’s Settings on the phone. Then show the screen again.</value>
   </data>
   <data name="Window_PasteTooLong" xml:space="preserve">
     <value>Too much to paste: 16 KB at most.</value>

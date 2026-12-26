@@ -236,7 +236,7 @@ Add **Edgepad** from your phone's Quick Settings edit screen. The stay-connected
 
 #### The phone's screen on the laptop
 
-On a Windows laptop, **Show phone screen** in the tray menu (or starting it on the phone) shows the phone in a window, over Wi-Fi or USB. To use the phone from that window, turn on **Control from the laptop** in Edgepad's Settings on the phone. Then click and drag, scroll with the wheel or touchpad, and type. A right click is Back and a middle click is Home. Escape is Back; close the window with its cross or Alt+F4. Ctrl+V types the laptop's clipboard text, up to 16 KB. It ends with the share, when the phone locks and when you turn the switch off. On Android 10 to 12, typing in password fields does not work.
+On a Windows laptop, **Show phone screen** in the tray menu (or starting it on the phone) shows the phone in a window, over Wi-Fi or USB. To use the phone from that window, turn on **Control from the laptop** in Edgepad's Settings on the phone. Then click and drag, scroll with the wheel or touchpad, and type. A right click is Back and a middle click is Home. Escape is Back; close the window with its cross or Alt+F4. Ctrl+V types the laptop's clipboard text, up to 16 KB. It ends with the share, when the phone locks and when you turn the switch off. On Android 14 and later the switch must be on before the screen is shared: turn it on, then show the screen again. On Android 10 to 12, typing in password fields does not work.
 
 #### Edit Controls
 

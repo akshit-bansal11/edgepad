@@ -112,7 +112,7 @@
     <value>连接已断开</value>
   </data>
   <data name="Window_AllowControl" xml:space="preserve">
-    <value>要在这里点击和输入，请在手机上 Edgepad 的设置中打开“从电脑控制”。</value>
+    <value>要在这里点击和输入，请在手机上 Edgepad 的设置中打开“从电脑控制”。然后重新显示屏幕。</value>
   </data>
   <data name="Window_PasteTooLong" xml:space="preserve">
     <value>粘贴内容过多：最多 16 KB。</value>
