@@ -10,8 +10,8 @@ use edgepad_core::{
 };
 use egui::epaint::{Mesh, Vertex};
 use egui::{
-    pos2, vec2, Align2, Color32, CursorIcon, Id, Rect, Response, Role, Sense, Stroke, StrokeKind,
-    Galley, TextureHandle, Ui, Vec2, WidgetInfo,
+    pos2, vec2, Align2, Color32, CursorIcon, Galley, Id, Rect, Response, Role, Sense, Stroke,
+    StrokeKind, TextureHandle, Ui, Vec2, WidgetInfo,
 };
 
 use crate::text::{line, wrap, Style, Weight};
@@ -351,8 +351,7 @@ impl Page<'_> {
         let wide = ui.available_width();
         let lines = wrap(ui.painter(), label, style, self.model.rtl, wide - 60.0);
         let words = BODY * 1.35 * lines.len() as f32;
-        let (row, _) =
-            ui.allocate_exact_size(vec2(wide, (words + 8.0).max(48.0)), Sense::hover());
+        let (row, _) = ui.allocate_exact_size(vec2(wide, (words + 8.0).max(48.0)), Sense::hover());
         let response = ui.interact(row, ui.scope_id().with(label), Sense::click());
         response.widget_info(|| WidgetInfo::selected(Role::Switch, true, on, label));
         let text = Rect::from_min_max(row.min, pos2(row.right() - 60.0, row.bottom()));

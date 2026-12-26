@@ -81,9 +81,21 @@ pub fn fonts(language: &str) -> FontDefinitions {
     }
     // The name, the regular files and the bold ones.
     let mut cjk: Vec<(&str, [&'static str; 2], [&'static str; 2])> = vec![
-        ("chinese", ["msyh.ttc", "simsun.ttc"], ["msyhbd.ttc", "msyh.ttc"]),
-        ("japanese", ["YuGothM.ttc", "msgothic.ttc"], ["YuGothB.ttc", "msgothic.ttc"]),
-        ("korean", ["malgun.ttf", "gulim.ttc"], ["malgunbd.ttf", "malgun.ttf"]),
+        (
+            "chinese",
+            ["msyh.ttc", "simsun.ttc"],
+            ["msyhbd.ttc", "msyh.ttc"],
+        ),
+        (
+            "japanese",
+            ["YuGothM.ttc", "msgothic.ttc"],
+            ["YuGothB.ttc", "msgothic.ttc"],
+        ),
+        (
+            "korean",
+            ["malgun.ttf", "gulim.ttc"],
+            ["malgunbd.ttf", "malgun.ttf"],
+        ),
     ];
     match language {
         "ja" => cjk.swap(0, 1),
@@ -92,15 +104,25 @@ pub fn fonts(language: &str) -> FontDefinitions {
     }
     let mut others = Vec::new();
     let wanted: [(&str, [&'static str; 2], [&'static str; 2]); 2] = [
-        ("arabic", ["segoeui.ttf", "tahoma.ttf"], ["segoeuib.ttf", "tahomabd.ttf"]),
-        ("devanagari", ["Nirmala.ttc", "Nirmala.ttf"], ["NirmalaB.ttf", "Nirmala.ttc"]),
+        (
+            "arabic",
+            ["segoeui.ttf", "tahoma.ttf"],
+            ["segoeuib.ttf", "tahomabd.ttf"],
+        ),
+        (
+            "devanagari",
+            ["Nirmala.ttc", "Nirmala.ttf"],
+            ["NirmalaB.ttf", "Nirmala.ttc"],
+        ),
     ];
     for (name, regular, bold) in wanted.into_iter().chain(cjk) {
         if let Some(data) = system(&regular, 400) {
             fonts.font_data.insert(name.into(), Arc::new(data));
             let data = system(&bold, 700).or_else(|| system(&regular, 700));
             if let Some(data) = data {
-                fonts.font_data.insert(format!("{name}-bold"), Arc::new(data));
+                fonts
+                    .font_data
+                    .insert(format!("{name}-bold"), Arc::new(data));
             }
             others.push(name.to_string());
         }
