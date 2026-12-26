@@ -254,7 +254,7 @@ internal enum class NoticeAction(
     ),
     PLAY_PAUSE(
         "me.akshitbansal.edgepad.PLAY_PAUSE",
-        R.drawable.ic_play,
+        R.drawable.ic_media_play,
         R.string.notice_play_pause,
         ActionId.PLAY_PAUSE.frame(),
     ),
