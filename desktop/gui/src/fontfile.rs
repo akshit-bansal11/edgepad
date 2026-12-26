@@ -12,9 +12,11 @@ use windows_sys::Win32::System::Memory::{
     CreateFileMappingW, MapViewOfFile, FILE_MAP_READ, PAGE_READONLY,
 };
 
+type Mapped = HashMap<&'static str, Option<&'static [u8]>>;
+
 /// The bytes of a file in Windows' font folder, for as long as the process lives.
 pub fn mapped(name: &'static str) -> Option<&'static [u8]> {
-    static MAPPED: OnceLock<Mutex<HashMap<&'static str, Option<&'static [u8]>>>> = OnceLock::new();
+    static MAPPED: OnceLock<Mutex<Mapped>> = OnceLock::new();
     let mut all = MAPPED
         .get_or_init(Mutex::default)
         .lock()
