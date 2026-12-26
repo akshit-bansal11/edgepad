@@ -54,5 +54,14 @@ class ControlConsentTest {
         assertFalse(givesMore(SettingKey.THEME))
     }
 
+    @Test
+    fun comingBackDropsWhatWaitedAndTheNoticeOpensThePageOnce() {
+        val activity = source("MainActivity.kt")
+        assertTrue("Consents.returned()" in activity)
+        assertTrue("if (started) openControlPage()" in activity)
+        // The extra is taken before the page opens, so the second caller finds none.
+        assertTrue("intent.removeExtra(EXTRA_OPEN_CONTROL)" in activity)
+    }
+
     private fun source(path: String): String = File("src/main/java/me/akshitbansal/edgepad/$path").readText()
 }

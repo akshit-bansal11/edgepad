@@ -90,6 +90,7 @@ import me.akshitbansal.edgepad.surface.ControlSurface
 import me.akshitbansal.edgepad.surface.Strokes
 import me.akshitbansal.edgepad.update.UpdateChoice
 import me.akshitbansal.edgepad.update.Updates
+import me.akshitbansal.edgepad.video.Consents
 import me.akshitbansal.edgepad.video.RemoteStreams
 
 /**
@@ -726,9 +727,16 @@ class MainActivity :
         openControlPage()
     }
 
+    override fun onResume() {
+        super.onResume()
+        Consents.returned()
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        // Already in front, so no onStart follows; else onStart does it.
+        if (started) openControlPage()
     }
 
     // The share notification's way to the switch. Once: a rebuild must not jump there again.
@@ -762,6 +770,7 @@ class MainActivity :
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
         if (hasFocus) {
+            Consents.returned()
             window.hideBars()
             clipboard.bridge.focused()
         }
