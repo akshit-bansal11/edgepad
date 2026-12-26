@@ -164,6 +164,8 @@ internal static class MediaWire
         input.ReadExactly(payload);
         var inRange = type switch
         {
+            MediaType.Config => payload[4] is >= 1 and <= RateControl.MaxFps,
+            MediaType.Rate => payload[0] is >= RateControl.MinFps and <= RateControl.MaxFps && payload[1] <= 1,
             MediaType.Pointer => payload[0] <= (byte)PointerState.Cancel,
             MediaType.Text => Typeable(payload),
             MediaType.Key => payload[0] is >= (byte)PhoneKey.Back and <= (byte)PhoneKey.Cut && payload[1] <= 3,
