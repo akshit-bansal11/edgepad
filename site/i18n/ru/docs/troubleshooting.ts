@@ -52,7 +52,7 @@ const troubleshooting = {
     "Выберите **Разрешить Edgepad управлять этим Mac…** в строке меню и включите Edgepad в открывшемся разделе. После каждого обновления macOS считает Edgepad новым приложением, поэтому выдайте разрешение заново, затем выйдите из Edgepad и откройте его снова.",
   "docs.troubleshooting.removeHeading": "Удаление Edgepad",
   "docs.troubleshooting.removeWindows":
-    "**Windows:** выключите **Автозапуск с Windows**, выберите **Выйти из Edgepad**, затем удалите файл .exe. Настройки остаются в `%APPDATA%\\Edgepad`, пока вы не удалите эту папку.",
+    "**Windows:** выключите **Автозапуск с Windows**, выберите **Выйти из Edgepad**, затем удалите файл .exe. Настройки остаются в `%LOCALAPPDATA%\\Edgepad`, пока вы не удалите эту папку.",
   "docs.troubleshooting.removeWindowsSetup":
     "**Windows, установленная версия:** удалите Edgepad в разделе **Параметры > Приложения > Установленные приложения**. Настройки сохраняются.",
   "docs.troubleshooting.removeMac":

@@ -17,7 +17,7 @@ internal enum CameraSetupResult
 
 /// <summary>
 /// The camera's files as the exe carries them, and the one step that needs an administrator: putting "Edgepad Camera" into
-/// Windows, for every user. The installer does it for installed copies; a portable one asks here.
+/// Windows, for every user. Setup does not install it: every copy, installed or portable, asks here.
 /// </summary>
 internal static class CameraSetup
 {

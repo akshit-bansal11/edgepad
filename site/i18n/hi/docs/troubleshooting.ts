@@ -49,7 +49,7 @@ const troubleshooting = {
     "मेन्यू-बार मेन्यू में **Edgepad को इस Mac को नियंत्रित करने दें…** चुनें और जो पैन खुलता है उसमें Edgepad चालू करें. हर अपडेट के बाद macOS Edgepad को नया ऐप मानता है, इसलिए उसे फिर अनुमति दें, फिर Edgepad बंद करके दोबारा खोलें.",
   "docs.troubleshooting.removeHeading": "Edgepad हटाएं",
   "docs.troubleshooting.removeWindows":
-    "**Windows:** **Windows के साथ शुरू करें** बंद करें, **Edgepad बंद करें** चुनें, फिर .exe मिटाएं. सेटिंग्स `%APPDATA%\\Edgepad` में तब तक रहती हैं जब तक आप वह फ़ोल्डर न मिटाएं.",
+    "**Windows:** **Windows के साथ शुरू करें** बंद करें, **Edgepad बंद करें** चुनें, फिर .exe मिटाएं. सेटिंग्स `%LOCALAPPDATA%\\Edgepad` में तब तक रहती हैं जब तक आप वह फ़ोल्डर न मिटाएं.",
   "docs.troubleshooting.removeWindowsSetup":
     "**Windows, इंस्टॉल किया हुआ:** **Settings > Apps > Installed apps** में Edgepad अनइंस्टॉल करें. आपकी सेटिंग्स बनी रहती हैं.",
   "docs.troubleshooting.removeMac":

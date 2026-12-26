@@ -52,7 +52,7 @@ const troubleshooting = {
     "Wähle **Edgepad erlauben, diesen Mac zu steuern …** im Menü in der Menüleiste und aktiviere Edgepad im Bereich, der sich öffnet. Nach jedem Update behandelt macOS Edgepad als neue App, erteile die Berechtigung also erneut, und beende Edgepad dann und öffne es neu.",
   "docs.troubleshooting.removeHeading": "Edgepad entfernen",
   "docs.troubleshooting.removeWindows":
-    "**Windows:** schalte **Mit Windows starten** aus, wähle **Edgepad beenden** und lösche dann die .exe. Die Einstellungen bleiben in `%APPDATA%\\Edgepad`, bis du diesen Ordner löschst.",
+    "**Windows:** schalte **Mit Windows starten** aus, wähle **Edgepad beenden** und lösche dann die .exe. Die Einstellungen bleiben in `%LOCALAPPDATA%\\Edgepad`, bis du diesen Ordner löschst.",
   "docs.troubleshooting.removeWindowsSetup":
     "**Windows, installiert:** Deinstalliere Edgepad unter **Einstellungen > Apps > Installierte Apps**. Deine Einstellungen bleiben erhalten.",
   "docs.troubleshooting.removeMac":

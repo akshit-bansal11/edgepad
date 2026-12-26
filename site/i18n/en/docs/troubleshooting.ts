@@ -56,7 +56,7 @@ const troubleshooting = {
 
   "docs.troubleshooting.removeHeading": "Remove Edgepad",
   "docs.troubleshooting.removeWindows":
-    "**Windows:** turn off **Start with Windows**, choose **Quit Edgepad**, then delete the .exe. Settings stay in `%APPDATA%\\Edgepad` until you delete that folder.",
+    "**Windows:** turn off **Start with Windows**, choose **Quit Edgepad**, then delete the .exe. Settings stay in `%LOCALAPPDATA%\\Edgepad` until you delete that folder.",
   "docs.troubleshooting.removeWindowsSetup":
     "**Windows, installed:** uninstall Edgepad in **Settings > Apps > Installed apps**. Your settings are kept.",
   "docs.troubleshooting.removeMac":
