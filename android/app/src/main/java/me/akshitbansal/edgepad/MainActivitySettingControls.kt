@@ -746,8 +746,7 @@ private fun MainActivity.blockedLine(
         object : View.OnAttachStateChangeListener {
             override fun onViewAttachedToWindow(v: View) = v.viewTreeObserver.addOnWindowFocusChangeListener(focus)
 
-            override fun onViewDetachedFromWindow(v: View) =
-                v.viewTreeObserver.removeOnWindowFocusChangeListener(focus)
+            override fun onViewDetachedFromWindow(v: View) = v.viewTreeObserver.removeOnWindowFocusChangeListener(focus)
         },
     )
     refresh()

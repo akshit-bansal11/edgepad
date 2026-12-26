@@ -60,8 +60,6 @@ import me.akshitbansal.edgepad.screens.AnnotateScreen
 import me.akshitbansal.edgepad.screens.AppListScreen
 import me.akshitbansal.edgepad.screens.BatterySheet
 import me.akshitbansal.edgepad.screens.ClipboardSheet
-import me.akshitbansal.edgepad.screens.SendSheet
-import me.akshitbansal.edgepad.screens.ThemeReveal
 import me.akshitbansal.edgepad.screens.ControlsPopup
 import me.akshitbansal.edgepad.screens.DeviceRef
 import me.akshitbansal.edgepad.screens.DeviceSource
@@ -77,9 +75,11 @@ import me.akshitbansal.edgepad.screens.PowerBanner
 import me.akshitbansal.edgepad.screens.PresenterScreen
 import me.akshitbansal.edgepad.screens.QrScanScreen
 import me.akshitbansal.edgepad.screens.ReconnectingScreen
+import me.akshitbansal.edgepad.screens.SendSheet
 import me.akshitbansal.edgepad.screens.SheetRegistry
 import me.akshitbansal.edgepad.screens.SystemHub
 import me.akshitbansal.edgepad.screens.SystemScreen
+import me.akshitbansal.edgepad.screens.ThemeReveal
 import me.akshitbansal.edgepad.screens.Ui
 import me.akshitbansal.edgepad.screens.WhatsNewSheet
 import me.akshitbansal.edgepad.screens.XferCard

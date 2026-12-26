@@ -10,6 +10,7 @@ import me.akshitbansal.edgepad.link.xfer.Transfers
 import me.akshitbansal.edgepad.link.xfer.XferPhase
 import me.akshitbansal.edgepad.protocol.ControlId
 import me.akshitbansal.edgepad.protocol.Feature
+import me.akshitbansal.edgepad.screens.ThemeReveal
 import me.akshitbansal.edgepad.update.UpdateJob
 import me.akshitbansal.edgepad.video.RemoteStreams
 import me.akshitbansal.edgepad.widget.OverlayWidgetHub
