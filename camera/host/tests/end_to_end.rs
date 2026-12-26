@@ -594,7 +594,8 @@ fn host_program_shows_piped_h264() {
     assert!(program.wait().unwrap().success());
     let said = said.join().unwrap();
     assert!(
-        said.iter().any(|line| line == r#"{"type":"inUse","on":true}"#),
+        said.iter()
+            .any(|line| line == r#"{"type":"inUse","on":true}"#),
         "never told that the camera is watched: {said:?}"
     );
     assert!(devices().is_empty(), "the camera is still listed");
