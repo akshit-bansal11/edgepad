@@ -118,7 +118,6 @@ object Tiles {
     val LASER = Tile(R.drawable.ic_set_laser, Tone.GREEN, R.drawable.ic_set_laser_fill)
     val VOLUME_KEYS = Tile(R.drawable.ic_set_volume_keys, Tone.PURPLE, R.drawable.ic_set_volume_keys_fill)
 
-
     /** One icon for each overlay switch, so no two rows of the Overlays page show the same one. */
     fun overlay(overlay: Overlay): Tile =
         when (overlay) {

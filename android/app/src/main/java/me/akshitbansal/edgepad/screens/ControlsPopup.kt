@@ -600,8 +600,8 @@ class ControlsPopup(
     private fun tile(
         target: Target,
         available: Boolean,
-    ): DeckTile {
-        return DeckTile(
+    ): DeckTile =
+        DeckTile(
             key = target.name.lowercase(),
             label = ui.string(target.label),
             tag = target.ordinal,
@@ -609,7 +609,6 @@ class ControlsPopup(
             spoken = R.string.controls_open,
             note = if (available) null else ui.string(unavailableNote(target)),
         )
-    }
 
     // Not a [Target]: those open MainActivity's screens, and Send asks what and opens the system picker.
     private fun sendTile(): DeckTile =
