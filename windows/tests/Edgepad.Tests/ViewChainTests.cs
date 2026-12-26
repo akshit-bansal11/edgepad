@@ -33,7 +33,7 @@ public sealed class ViewChainTests
     {
         var plain = new Way(onCard: false);
         var tries = 0;
-        using var chain = new ViewChain(() => { tries++; throw new COMException("no"); }, () => plain, () => asked++);
+        using var chain = new ViewChain(() => { tries++; throw new InvalidOperationException("no"); }, () => plain, () => asked++);
 
         Assert.True(chain.Show(Key, 0));
         chain.Reset();
