@@ -96,6 +96,9 @@ class Finger(
     private var from = Dot(0f, 0f)
     private var area = Area(0, 0, 0f, 0f)
 
+    /** Whether a touch on this phone's screen now may be this one. */
+    val touching: Boolean get() = down || flying
+
     fun pointer(
         press: Press,
         dot: Dot,

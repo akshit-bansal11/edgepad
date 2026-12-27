@@ -17,6 +17,7 @@ import me.akshitbansal.edgepad.surface.ControlSurface.Companion.ALPHA_OPAQUE
 import me.akshitbansal.edgepad.surface.ControlSurface.Companion.HOLD_RING_WIDTH_DP
 import me.akshitbansal.edgepad.surface.ControlSurface.Companion.MAX_POINTERS
 import me.akshitbansal.edgepad.surface.ControlSurface.Companion.TRAIL
+import me.akshitbansal.edgepad.video.LaptopControlService
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -50,6 +51,8 @@ internal fun ControlSurface.down(event: MotionEvent) {
     val seek = if (media && transportOn && dial < 0) seekAt(x, y) else 0
     // Air mouse hides the top row and the strip, so they take no touch either.
     val top = if (airMode) null else topButtons.firstOrNull { it.hit.contains(x, y) }
+    // The pad would move the very cursor that is dragging here.
+    val laptop = LaptopControlService.live?.touching == true
     when {
         top != null -> {
             pressedTop = top
@@ -61,6 +64,10 @@ internal fun ControlSurface.down(event: MotionEvent) {
 
         captionUndoable() && captionHit.contains(x, y) -> {
             pressedCaption = true
+        }
+
+        airMode && laptop && !locked && (leftHit.contains(x, y) || rightHit.contains(x, y)) -> {
+            laptopOnPad = true
         }
 
         // Only a finger on a button holds it, and only on an unlocked pad: a resting finger elsewhere just aims.
@@ -125,6 +132,10 @@ internal fun ControlSurface.down(event: MotionEvent) {
                 // A locked pad refuses the touch here too, not only on the samples that follow: the
                 // finger never reaches the recogniser and no dot is drawn for it, so the surface does
                 // not spend the gesture pretending to listen.
+                onTrackpad() && laptop -> {
+                    laptopOnPad = true
+                }
+
                 onTrackpad() -> {
                     feed(TrackpadRecognizer.Action.DOWN, event, exclude = -1)
                     trailLength = 0

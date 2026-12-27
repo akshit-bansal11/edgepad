@@ -99,6 +99,9 @@ class LaptopControlService : AccessibilityService() {
 
     fun release() = finger.release()
 
+    /** Whether the laptop's own press is on the screen. */
+    val touching: Boolean get() = finger.touching
+
     /** [captured] is the size of what the share captures. */
     fun act(
         input: ControlInput,

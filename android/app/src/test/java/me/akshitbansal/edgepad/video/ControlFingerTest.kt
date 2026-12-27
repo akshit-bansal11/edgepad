@@ -358,6 +358,18 @@ class ControlFingerTest {
     }
 
     @Test
+    fun aTouchIsItsOwnFromTheDownToTheLiftsCallback() {
+        assertTrue(!finger.touching)
+        finger.pointer(Press.DOWN, a)
+        finger.done()
+        assertTrue(finger.touching)
+        finger.pointer(Press.UP, a)
+        assertTrue(finger.touching)
+        finger.done()
+        assertTrue(!finger.touching)
+    }
+
+    @Test
     fun magnifiedBesideASettingNothingIsSent() {
         magnified = true
         finger.pointer(Press.DOWN, a)

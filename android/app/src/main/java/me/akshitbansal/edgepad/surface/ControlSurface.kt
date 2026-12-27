@@ -187,6 +187,9 @@ class ControlSurface(
     internal var dragSide = -1
     internal var pressedPill = false
 
+    /** The laptop's mouse is down on the pad or a drag button: there it does nothing until it lifts. */
+    internal var laptopOnPad = false
+
     /** The "hidden" or "locked" pill as a tap target, and a finger down on it: a tap puts the pad back (#23). */
     internal val captionHit = RectF()
     internal var pressedCaption = false
@@ -661,6 +664,13 @@ class ControlSurface(
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
+        if (laptopOnPad && event.actionMasked != MotionEvent.ACTION_DOWN) {
+            if (event.actionMasked == MotionEvent.ACTION_UP || event.actionMasked == MotionEvent.ACTION_CANCEL) {
+                laptopOnPad = false
+                idleLater()
+            }
+            return true
+        }
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 // A blacked-out surface wakes on this touch and still acts on it, so a dial or gesture works blind.
@@ -669,8 +679,9 @@ class ControlSurface(
                 // With the air mouse on, a resting finger is its clutch and must not also grip the button.
                 trackpad.holdGrips = air()?.works != true
                 trackpad.shapeHold = settings.shapeHold && !trackpadOnly
+                laptopOnPad = false
                 down(event)
-                if (onTrackpad()) air()?.clutchDown()
+                if (!laptopOnPad && onTrackpad()) air()?.clutchDown()
             }
 
             MotionEvent.ACTION_POINTER_DOWN -> {
