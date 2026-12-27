@@ -51,16 +51,22 @@ class LaptopControlService : AccessibilityService() {
             now = SystemClock::uptimeMillis,
             clear = { from, to -> Consents.settingBoxes().none { it.crosses(from, to) } },
             // Magnified, a box is not where it is seen.
-            shut = { Consents.settingShown() && magnified() },
+            shut = { Consents.settingShown() && magnified(magnifierScale()) },
             later = { ms, run -> main.postDelayed(run, ms) },
             note = ::note,
             hand = ::stroke,
         )
     private var last: GestureDescription.StrokeDescription? = null
 
-    // Reading the scale asks no capability; the newer call for it starts at Android 13.
+    // Reading asks no capability. From Android 13 this is either magnifier; before it, the full-screen one only.
+    // Gap: Android 12 and 12L have a window magnifier that no public call reads.
     @Suppress("DEPRECATION")
-    private fun magnified(): Boolean = magnificationController.scale > 1f
+    private fun magnifierScale(): Float? =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            magnificationController.magnificationConfig?.scale
+        } else {
+            magnificationController.scale
+        }
 
     /** The cancel on its way; a stroke sent before it lands would take its place. */
     private var cancelling: GestureDescription? = null

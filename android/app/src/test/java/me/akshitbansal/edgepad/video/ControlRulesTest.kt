@@ -101,6 +101,14 @@ class ControlRulesTest {
     }
 
     @Test
+    fun aMagnifierAboveOneOrNotToldIsMagnified() {
+        assertFalse(magnified(1f))
+        assertTrue(magnified(1.1f))
+        assertTrue(magnified(8f))
+        assertTrue(magnified(null))
+    }
+
+    @Test
     fun aReasonIsLoggedOnceASecond() {
         var now = 0L
         val quiet = Quiet { now }

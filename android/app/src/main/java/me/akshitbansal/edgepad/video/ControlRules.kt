@@ -184,6 +184,9 @@ data class Box(
     }
 }
 
+/** Whether a magnifier at [scale] moves what is seen. Null, a scale Android did not tell, counts as one that does. */
+fun magnified(scale: Float?): Boolean = scale == null || scale > 1f
+
 private const val QUIET_MS = 1000L
 
 /** At most one line a second for each reason. */
