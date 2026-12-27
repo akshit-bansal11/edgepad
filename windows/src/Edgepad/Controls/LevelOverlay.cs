@@ -238,7 +238,7 @@ internal sealed class LevelOverlay : IDisposable
     /// The window itself: a borderless, click-through, never-activated pill that paints an icon, a label, a value
     /// and a bar, then fades out.
     /// </summary>
-    private sealed class OverlayWindow : Form
+    private sealed class OverlayWindow : TopmostForm
     {
         private const int WsExTransparent = 0x00000020;
         private const int WsExToolWindow = 0x00000080;
@@ -297,7 +297,6 @@ internal sealed class LevelOverlay : IDisposable
             FormBorderStyle = FormBorderStyle.None;
             StartPosition = FormStartPosition.Manual;
             ShowInTaskbar = false;
-            TopMost = true;
             BackColor = Colours.Card;
             DoubleBuffered = true;
             Opacity = Solid;
@@ -323,9 +322,6 @@ internal sealed class LevelOverlay : IDisposable
                 return parameters;
             }
         }
-
-        /// <summary>The other half of not stealing focus: WinForms shows this with SW_SHOWNOACTIVATE.</summary>
-        protected override bool ShowWithoutActivation => true;
 
         public void Present(LevelKind level, string value, int fill)
         {

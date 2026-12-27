@@ -16,6 +16,9 @@ public sealed class ViewingBarTests
                 var stops = 0;
                 var bar = new ViewingBar("Pixel", () => stops++, cross: true);
                 bar.Show();
+                // Topmost by its style: Form.TopMost would have WinForms give it the keyboard when shown.
+                Assert.IsAssignableFrom<TopmostForm>(bar);
+                Assert.False(bar.TopMost);
                 bar.Controls.OfType<Button>().Single(b => b.AccessibleName == Strings.Viewing_Hide).PerformClick();
 
                 Assert.False(bar.Visible);

@@ -159,7 +159,7 @@ internal sealed class PhoneToast : IDisposable
         }
     }
 
-    private sealed class Card : Form
+    private sealed class Card : TopmostForm
     {
         public const int HideAfterMs = 8000;
 
@@ -203,7 +203,6 @@ internal sealed class PhoneToast : IDisposable
             FormBorderStyle = FormBorderStyle.None;
             StartPosition = FormStartPosition.Manual;
             ShowInTaskbar = false;
-            TopMost = true;
             AutoScaleMode = AutoScaleMode.None;
             RightToLeft = Theme.Direction;
             AccessibleRole = AccessibleRole.Alert;
@@ -286,8 +285,6 @@ internal sealed class PhoneToast : IDisposable
 
             base.WndProc(ref m);
         }
-
-        protected override bool ShowWithoutActivation => true;
 
         public void Present(PhoneNotification notification, Action<string> sendReply, Action? onClick)
         {

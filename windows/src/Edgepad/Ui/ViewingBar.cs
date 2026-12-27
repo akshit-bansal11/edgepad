@@ -10,7 +10,7 @@ namespace Edgepad.Ui;
 /// keyboard, and reachable by it from the taskbar. Closing it is Stop: it never goes while the picture is still sent.
 /// Made, used and closed on the UI thread.
 /// </summary>
-internal sealed partial class ViewingBar : Form
+internal sealed partial class ViewingBar : TopmostForm
 {
     private static readonly CompositeFormat Watching = CompositeFormat.Parse(Strings.Viewing_Now);
 
@@ -47,7 +47,6 @@ internal sealed partial class ViewingBar : Form
         ControlBox = false;
         MinimizeBox = false;
         MaximizeBox = false;
-        TopMost = true;
         StartPosition = FormStartPosition.Manual;
         // The sentence is in the body only: a caption repeating it said everything twice. Screen readers get it as the name.
         Text = "Edgepad";
@@ -125,9 +124,15 @@ internal sealed partial class ViewingBar : Form
     {
         mark ??= new MarkForm(AccessibleName!, Restore, onStop) { RightToLeft = RightToLeft };
         PlaceMark();
+        // Pressed from the keyboard, the mark takes it on: Enter there brings the card back.
+        var held = ContainsFocus;
         mark.Show();
         window = mark.Handle;
         Hide();
+        if (held)
+        {
+            mark.Activate();
+        }
     }
 
     private void Restore()
@@ -153,8 +158,6 @@ internal sealed partial class ViewingBar : Form
 
     /// <summary>An away bar has been sized and waits to be placed among the others.</summary>
     public event Action? Sized;
-
-    protected override bool ShowWithoutActivation => true;
 
     /// <summary>
     /// What Windows says of the bar, from any thread: there, not minimised, not cloaked (another virtual desktop) and on
@@ -271,7 +274,7 @@ internal sealed partial class ViewingBar : Form
     }
 
     /// <summary>A round button with an eye: pointing names who is viewing, a click or Enter brings the card back.</summary>
-    private sealed class MarkForm : Form
+    private sealed class MarkForm : TopmostForm
     {
         private readonly ToolTip tip = new();
         private readonly Action stop;
@@ -280,7 +283,6 @@ internal sealed partial class ViewingBar : Form
         {
             this.stop = stop;
             FormBorderStyle = FormBorderStyle.None;
-            TopMost = true;
             StartPosition = FormStartPosition.Manual;
             Text = "Edgepad";
             AccessibleName = watching;
@@ -289,8 +291,6 @@ internal sealed partial class ViewingBar : Form
             tip.SetToolTip(button, watching);
             Controls.Add(button);
         }
-
-        protected override bool ShowWithoutActivation => true;
 
         /// <summary>A round <see cref="MarkSide"/> at this scale.</summary>
         public void Fit(int dpi)

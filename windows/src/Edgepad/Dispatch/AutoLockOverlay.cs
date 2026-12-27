@@ -176,7 +176,7 @@ internal sealed class AutoLock : IDisposable
 /// or the keyboard from what the owner is doing, and with no animation. Any mouse or keyboard input on this laptop cancels
 /// it, as Cancel does.
 /// </summary>
-internal sealed partial class AutoLockOverlay : Form
+internal sealed partial class AutoLockOverlay : TopmostForm
 {
     private const int WsExToolWindow = 0x00000080;
     private const int WsExNoActivate = 0x08000000;
@@ -198,7 +198,6 @@ internal sealed partial class AutoLockOverlay : Form
         RightToLeftLayout = Theme.IsRtl;
         FormBorderStyle = FormBorderStyle.FixedToolWindow;
         ControlBox = false;
-        TopMost = true;
         ShowInTaskbar = false;
         StartPosition = FormStartPosition.Manual;
         AutoSize = true;
@@ -226,8 +225,6 @@ internal sealed partial class AutoLockOverlay : Form
             return parameters;
         }
     }
-
-    protected override bool ShowWithoutActivation => true;
 
     public static void Run(AutoLock owner)
     {

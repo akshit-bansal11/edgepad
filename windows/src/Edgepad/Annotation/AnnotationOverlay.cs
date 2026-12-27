@@ -3,6 +3,7 @@ using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
 using System.Numerics;
 using Edgepad.Injection;
+using Edgepad.Ui;
 
 namespace Edgepad.Annotation;
 
@@ -12,7 +13,7 @@ namespace Edgepad.Annotation;
 /// UpdateLayeredWindow, because WinForms' Opacity and TransparencyKey are all-or-nothing per window or per
 /// colour and cannot show the highlighter's partial alpha over what is underneath.
 /// </summary>
-internal sealed class AnnotationOverlay : Form
+internal sealed class AnnotationOverlay : TopmostForm
 {
     private const int WsExTransparent = 0x00000020;
     private const int WsExToolWindow = 0x00000080;
@@ -26,7 +27,6 @@ internal sealed class AnnotationOverlay : Form
         FormBorderStyle = FormBorderStyle.None;
         StartPosition = FormStartPosition.Manual;
         ShowInTaskbar = false;
-        TopMost = true;
 
         // The layer is sized in pixels from the screen's own bounds; WinForms scaling would only fight that.
         AutoScaleMode = AutoScaleMode.None;
@@ -46,9 +46,6 @@ internal sealed class AnnotationOverlay : Form
             return parameters;
         }
     }
-
-    /// <summary>The other half of not stealing focus: WinForms shows this with SW_SHOWNOACTIVATE.</summary>
-    protected override bool ShowWithoutActivation => true;
 
     /// <summary>Repaints the whole layer with <paramref name="strokes"/> and the laser, and shows it if it is not up yet.</summary>
     public void Present(IReadOnlyList<Stroke> strokes, LaserFrame? laser, IReadOnlyList<PenLine> pens, Rectangle screen)

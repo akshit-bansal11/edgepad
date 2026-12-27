@@ -427,9 +427,8 @@ internal sealed class TransferToast : IDisposable
 
     private enum Button { Pause, Stop, Close }
 
-    private sealed class ToastWindow : Form
+    private sealed class ToastWindow : TopmostForm
     {
-        private const int WsExTopMost = 0x00000008;
         private const int WsExToolWindow = 0x00000080;
         private const int WsExNoActivate = 0x08000000;
         private const int Corner = 12;
@@ -516,19 +515,15 @@ internal sealed class TransferToast : IDisposable
         }
 
         // The toast is clickable (the buttons, Try again) but must never take the foreground from what the owner is doing.
-        // Above other windows by its style, never by Form.TopMost: showing a TopMost form, WinForms gives it the focus,
-        // which takes the keyboard from another Edgepad window in front, ShowWithoutActivation or not.
         protected override CreateParams CreateParams
         {
             get
             {
                 var parameters = base.CreateParams;
-                parameters.ExStyle |= WsExNoActivate | WsExToolWindow | WsExTopMost;
+                parameters.ExStyle |= WsExNoActivate | WsExToolWindow;
                 return parameters;
             }
         }
-
-        protected override bool ShowWithoutActivation => true;
 
         protected override AccessibleObject CreateAccessibilityInstance() => new CardAccessible(this);
 
