@@ -411,15 +411,21 @@ internal sealed partial class DesktopWindow : Form
     protected override void OnDeactivate(EventArgs e)
     {
         base.OnDeactivate(e);
-        DropPress();
+
+        // A window of Edgepad's own coming up is not the person leaving.
+        _ = GetWindowThreadProcessId(NativeMethods.GetForegroundWindow(), out var owner);
+        if (owner != (uint)Environment.ProcessId)
+        {
+            DropPress("focus");
+        }
     }
 
     // Either of focus and mouse capture may go first; only the one that ends the press says so.
-    private void DropPress()
+    private void DropPress(string lost)
     {
         if (input?.Cancel() == true)
         {
-            Log.Write("Phone screen window: press cancelled, it lost focus or the mouse");
+            Log.Write($"Phone screen window: press cancelled, it lost the {lost}");
         }
     }
 
@@ -768,6 +774,10 @@ internal sealed partial class DesktopWindow : Form
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     private static partial nint GetMessageExtraInfo();
 
+    [LibraryImport("user32.dll")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    private static partial uint GetWindowThreadProcessId(nint window, out uint process);
+
     // The card's window. The mouse goes through it to the canvas below, so what is clicked maps as it always did.
     private sealed class Surface : System.Windows.Forms.Control
     {
@@ -832,7 +842,12 @@ internal sealed partial class DesktopWindow : Form
         protected override void OnMouseCaptureChanged(EventArgs e)
         {
             base.OnMouseCaptureChanged(e);
-            window.DropPress();
+
+            // Windows says so as well when this window takes the mouse again, which loses nothing.
+            if (!Capture)
+            {
+                window.DropPress("mouse");
+            }
         }
     }
 }
