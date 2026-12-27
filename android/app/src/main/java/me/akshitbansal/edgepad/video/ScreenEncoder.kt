@@ -114,10 +114,24 @@ class ScreenEncoder private constructor(
                 if (!released) broke(e)
             }
 
+            // What the encoder made of what was asked: what a later change to its speed has to start from.
             override fun onOutputFormatChanged(
                 from: MediaCodec,
                 format: MediaFormat,
-            ) = Unit
+            ) {
+                if (released) return
+                val latency =
+                    if (format.containsKey(MediaFormat.KEY_LATENCY)) {
+                        format.getInteger(MediaFormat.KEY_LATENCY).toString()
+                    } else {
+                        "not told"
+                    }
+                val can = from.codecInfo.getCapabilitiesForType(MediaFormat.MIMETYPE_VIDEO_AVC)
+                Log.i(
+                    TAG,
+                    "Encoder ${from.name}: latency $latency, complexity ${can.encoderCapabilities?.complexityRange}",
+                )
+            }
         }
 
     companion object {
