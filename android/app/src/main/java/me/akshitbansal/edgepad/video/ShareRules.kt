@@ -114,7 +114,9 @@ class ShareWindow {
     var delayMs = UNKNOWN_DELAY
         private set
 
-    val full: Boolean get() = sent.size >= size
+    val unacknowledged: Int get() = sent.size
+
+    val full: Boolean get() = unacknowledged >= size
 
     /** The sequence number to send this picture under, or null to leave it out. */
     fun take(

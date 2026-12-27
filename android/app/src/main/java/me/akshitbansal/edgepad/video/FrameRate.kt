@@ -21,7 +21,8 @@ fun supportedRate(
 ): Int = if (can(wanted)) wanted else STEPS.lastOrNull { it < wanted && can(it) } ?: MIN_RATE
 
 /**
- * How many pictures a second to send, at what bit rate and how many may be unacknowledged, judged once a second.
+ * How many pictures a second to send, at what bit rate and how many should be unacknowledged at most, judged once a
+ * second.
  * The same rules in every source. Not thread-safe: the share thread alone uses it.
  */
 class FlexRate {
@@ -71,7 +72,7 @@ class FlexRate {
         bitsPerSecond = minOf(bitsPerSecond, most(step))
     }
 
-    /** A picture was due: it left, or found no room. */
+    /** A picture was due: it had room, or found none under [inFlight]. */
     fun picture(left: Boolean) {
         due++
         if (!left) missed++

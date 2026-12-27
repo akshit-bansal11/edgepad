@@ -205,7 +205,6 @@ abstract class MediaSender(
     /** Brings the encoder and the window to what the rules now say. A new step needs a new encoder. */
     private fun follow() {
         val flex = flex ?: return
-        window.size = flex.inFlight
         val current = encoder ?: return
         if (flex.step != builtStep) {
             // A phone that will not make a second encoder keeps the one it has: a new rate never ends a share.
@@ -300,6 +299,9 @@ abstract class MediaSender(
         if (ended) return
         maxWidth = width
         maxHeight = height
+        // A screen's picture is encoded by now, and leaving it out costs a keyframe: the rules' own number is only a
+        // target, and this is the limit.
+        if (flex != null) window.size = FlexRate.MAX_IN_FLIGHT
         pace()
         val next = encoderFor() ?: return noEncoder()
         encoder = next
@@ -377,14 +379,16 @@ abstract class MediaSender(
         }
         val now = SystemClock.elapsedRealtime()
         val flex = flex
+        // Over the target the picture still leaves, and counts for the rules as one that found no room.
+        val over = flex != null && window.unacknowledged >= flex.inFlight
         if (flex == null) {
             val change = if (window.full) rate.waited(now) else rate.sent(now)
             change?.let { encoder?.bitRate(it) }
         } else {
-            flex.picture(left = !window.full)
+            flex.picture(left = !over)
         }
         val seq = window.take(key, now)
-        if (flex != null) stats.picture(payload.size, seq != null)
+        if (flex != null) stats.picture(payload.size, seq != null, over)
         if (seq == null) return
         val header = ByteBuffer.wrap(payload).order(ByteOrder.LITTLE_ENDIAN)
         header.putInt(seq)

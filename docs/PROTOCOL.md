@@ -472,7 +472,7 @@ A screen's source follows RATE; until one arrives it behaves as for `60, flexibl
 
 Flexible, the rate moves between the steps 24, 30, 45, 60, 90 and 120, cut at the cap, which is a step itself, and starts at 60 or the cap. Once a second the source judges from the ACKs. Trouble is more than 10 % of the pictures due not sent because the window was full, a round trip more than 40 ms over the lowest of the last 10 s, or more than 85 % of a picture's time spent making it. A second with fewer than 10 pictures sent and none missed says nothing about the way, as the gaps alone slow the round trips: it is neither calm nor late, and only the time spent making pictures can lower the rate in it. Trouble on the way lowers the bit rate, and two seconds of it at a bit rate low for the rate (a quarter of the highest) goes down a step; work goes down a step at once. 5 calm seconds go up a step; a step up that fails within 5 s doubles that wait, up to 60 s. Fixed, the rate stays and only the bit rate moves; a picture that does not fit is left out, never queued.
 
-The highest bit rate is 12 Mbit/s up to 30 pictures a second, 20 up to 60 and 30 above. In flight are the rate times the round trip and one, at least 3 and at most 12; a round trip far over the lowest shrinks it. A still screen sends nothing.
+The highest bit rate is 12 Mbit/s up to 30 pictures a second, 20 up to 60 and 30 above. In flight are the rate times the round trip and one, at least 3 and at most 12; a round trip far over the lowest shrinks it. The phone takes that number for its screen as a target: a picture over it still leaves, counted as one that did not fit, and is left out only at 12 unacknowledged. A still screen sends nothing.
 
 ## The laptop's camera
 
