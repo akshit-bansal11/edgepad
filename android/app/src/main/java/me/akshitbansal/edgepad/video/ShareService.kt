@@ -317,6 +317,7 @@ class ShareService : Service() {
                 wholeScreen = offer.wholeScreen,
                 visible = visible,
                 noQuestion = !Consents.showing(),
+                settingShown = Consents.settingShown(),
                 alive = offer.alive(),
                 configured = configured,
             )

@@ -53,12 +53,16 @@ fun interface Hand {
  * the running stroke without one, as a finger moved or lifted in place would not; after a true, [done] or [lost]
  * follows it too, and nothing is sent until then. A scroll up or down ends that way, so it never clicks, and is down
  * for [holdMs] at most, on the clock [now].
+ *
+ * A piece that is not [clear] from its start to its end is not sent, and ends the stroke the same way; a scroll up or
+ * down is not asked.
  */
 class Finger(
     private val cancel: () -> Boolean = { false },
     private val open: () -> Boolean = { true },
     private val holdMs: Long = SCROLL_HOLD_MS,
     private val now: () -> Long = { System.nanoTime() / 1_000_000 },
+    private val clear: (from: Dot, to: Dot) -> Boolean = { _, _ -> true },
     private val hand: Hand,
 ) {
     private val waiting = ArrayDeque<Pair<Press, Dot>>()
@@ -276,6 +280,11 @@ class Finger(
         first: Boolean = false,
         last: Boolean = false,
     ) {
+        // Up or down ends in a cancel, so it may pass over anything.
+        if (!(scrolling && !sideways) && !clear(at, to)) {
+            release()
+            return
+        }
         if (!hand.stroke(at, to, ms, first, last)) {
             lost()
             return

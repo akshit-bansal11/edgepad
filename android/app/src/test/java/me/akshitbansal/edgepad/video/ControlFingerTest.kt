@@ -16,6 +16,7 @@ class ControlFingerTest {
     private var cancels = 0
     private var open = true
     private var time = 0L
+    private var guarded: Box? = null
     private val finger =
         Finger(
             cancel = {
@@ -24,6 +25,7 @@ class ControlFingerTest {
             },
             open = { open },
             now = { time },
+            clear = { from, to -> guarded?.crosses(from, to) != true },
         ) { from, to, ms, first, last ->
             time += ms
             pieces.add(Piece(from, to, first, last))
@@ -190,6 +192,54 @@ class ControlFingerTest {
         finger.done()
         assertEquals(Piece(b, b, first = true, last = false), pieces.last())
         assertTrue(pieces.none { it.last })
+    }
+
+    private val row = Box(0f, 600f, 1000f, 700f)
+
+    @Test
+    fun aPressOnAGuardedRowIsNotSentAndOneBesideItIs() {
+        guarded = row
+        finger.pointer(Press.DOWN, Dot(500f, 650f))
+        finger.pointer(Press.UP, Dot(500f, 650f))
+        settle()
+        assertTrue(pieces.isEmpty())
+        finger.pointer(Press.DOWN, a)
+        assertEquals(1, pieces.size)
+    }
+
+    @Test
+    fun aDragOntoAGuardedRowIsCancelledThere() {
+        guarded = row
+        finger.pointer(Press.DOWN, a)
+        finger.done()
+        finger.pointer(Press.MOVE, Dot(500f, 900f))
+        finger.pointer(Press.UP, Dot(500f, 900f))
+        settle()
+        assertEquals(1, cancels)
+        assertEquals(1, pieces.size)
+    }
+
+    @Test
+    fun aRowThatMovedUnderAHeldFingerIsNeverLiftedOn() {
+        finger.pointer(Press.DOWN, a)
+        finger.done()
+        guarded = Box(0f, 400f, 1000f, 600f)
+        finger.pointer(Press.UP, a)
+        assertEquals(1, cancels)
+        assertTrue(pieces.none { it.last })
+    }
+
+    @Test
+    fun aVerticalScrollCrossesAGuardedRowAndAHorizontalOneDoesNot() {
+        guarded = row
+        finger.scroll(Dot(500f, 650f), 0f, 300f, area)
+        settle()
+        assertEquals(Dot(500f, 970f), pieces.last().to)
+        pieces.clear()
+        cancels = 0
+        finger.scroll(Dot(500f, 650f), 300f, 0f, area)
+        settle()
+        assertTrue(pieces.isEmpty())
     }
 
     @Test

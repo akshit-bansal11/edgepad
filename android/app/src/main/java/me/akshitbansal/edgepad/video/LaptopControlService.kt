@@ -43,6 +43,7 @@ class LaptopControlService : AccessibilityService() {
             open = { open() },
             holdMs = min(SCROLL_HOLD_MS, ViewConfiguration.getLongPressTimeout() - 100L),
             now = SystemClock::uptimeMillis,
+            clear = { from, to -> Consents.settingBoxes().none { it.crosses(from, to) } },
             hand = ::stroke,
         )
     private var last: GestureDescription.StrokeDescription? = null

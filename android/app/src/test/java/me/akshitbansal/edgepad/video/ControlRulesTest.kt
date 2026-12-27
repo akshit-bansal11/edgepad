@@ -25,6 +25,7 @@ class ControlRulesTest {
             wholeScreen = true,
             visible = true,
             noQuestion = true,
+            settingShown = false,
             alive = true,
             configured = true,
         )
@@ -69,6 +70,37 @@ class ControlRulesTest {
     }
 
     @Test
+    fun aShownSettingLeavesTouchesTextAndTheKeysThatOnlyEdit() {
+        val shown = gate.copy(settingShown = true)
+        inputs.forEach { assertTrue("$it", shown.allows(it)) }
+        val kept =
+            listOf(LaptopKey.BACK, LaptopKey.HOME, LaptopKey.RECENTS, LaptopKey.ENTER, LaptopKey.BACKSPACE)
+        for (key in LaptopKey.entries) {
+            assertEquals("$key", key in kept, shown.allows(ControlInput.Key(key, shift = false, ctrl = false)))
+        }
+        // A question on top still stops everything.
+        assertFalse(shown.copy(noQuestion = false).allows(ControlInput.Pointer(Press.DOWN, 0, 0)))
+        assertEquals("locked", shown.copy(unlocked = false).closedBy(ControlInput.Text("a")))
+    }
+
+    @Test
+    fun aBoxIsCrossedFromInsideOnItsEdgeAndThroughIt() {
+        val box = Box(100f, 100f, 200f, 200f)
+
+        fun at(
+            x: Float,
+            y: Float,
+        ) = box.crosses(Dot(x, y), Dot(x, y))
+        assertTrue(at(150f, 150f))
+        assertTrue(at(100f, 200f))
+        assertFalse(at(99f, 150f))
+        assertFalse(at(150f, 201f))
+        assertTrue(box.crosses(Dot(0f, 150f), Dot(300f, 150f)))
+        assertFalse(box.crosses(Dot(0f, 0f), Dot(300f, 0f)))
+        assertFalse(box.crosses(Dot(0f, 150f), Dot(90f, 150f)))
+    }
+
+    @Test
     fun aShareStartedBeforeTheSwitchIsNeverControllable() {
         assertFalse(asksWholeScreen(34, controlOn = false))
         assertTrue(asksWholeScreen(34, controlOn = true))
@@ -80,7 +112,7 @@ class ControlRulesTest {
         val lifts = mutableListOf<Boolean>()
         var cancelled = 0
         val finger =
-            Finger(cancel = { cancelled++ }) { _, _, _, _, last ->
+            Finger(cancel = { ++cancelled > 0 }) { _, _, _, _, last ->
                 lifts.add(last)
                 true
             }

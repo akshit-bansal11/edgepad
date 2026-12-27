@@ -102,18 +102,34 @@ data class ControlGate(
     val wholeScreen: Boolean,
     /** Android says the captured content is on the screen. */
     val visible: Boolean,
-    /** Edgepad shows no consent surface ([Consents]). */
+    /** Edgepad shows no consent surface ([Consents]) that takes the whole screen. */
     val noQuestion: Boolean,
+    /** A setting that gives a laptop more is shown. Touches on it are [Box.crosses]'s to refuse; keys are here. */
+    val settingShown: Boolean,
     /** The link the share belongs to still stands. */
     val alive: Boolean,
     /** The first CONFIG has been sent: before it the laptop has seen no picture. */
     val configured: Boolean,
 ) {
-    private val open: Boolean
-        get() =
-            switchOn && shareLive && ownSocket && trusted && unlocked && wholeScreen && visible && alive && configured
+    /** The name of what refuses [input], for the log; null when nothing does. */
+    fun closedBy(input: ControlInput): String? =
+        when {
+            !switchOn -> "switch off"
+            !shareLive -> "share not live"
+            !ownSocket -> "other socket"
+            !trusted -> "not trusted"
+            !unlocked -> "locked"
+            !wholeScreen -> "not the whole screen"
+            !visible -> "not visible"
+            !alive -> "link gone"
+            !configured -> "not configured"
+            leaves(input) -> null
+            !noQuestion -> "question"
+            settingShown && !edits(input) -> "setting key"
+            else -> null
+        }
 
-    fun allows(input: ControlInput): Boolean = open && (noQuestion || leaves(input))
+    fun allows(input: ControlInput): Boolean = closedBy(input) == null
 
     /** Acts on [input], or ends what is running: a finger is never left down behind a closed gate. */
     fun pass(
@@ -128,6 +144,44 @@ data class ControlGate(
     private fun leaves(input: ControlInput): Boolean =
         input is ControlInput.Key &&
             (input.key == LaptopKey.BACK || input.key == LaptopKey.HOME || input.key == LaptopKey.RECENTS)
+
+    // Beside a setting: what only touches and edits the focused field, so the settings search can be typed in. No
+    // guarded setting is a field, and no other key may reach a focused switch.
+    private fun edits(input: ControlInput): Boolean =
+        input !is ControlInput.Key || input.key == LaptopKey.ENTER || input.key == LaptopKey.BACKSPACE
+}
+
+/** A rectangle on the display, in its pixels. */
+data class Box(
+    val left: Float,
+    val top: Float,
+    val right: Float,
+    val bottom: Float,
+) {
+    /** Whether a finger going straight [from] one place [to] another touches this, edges included. */
+    fun crosses(
+        from: Dot,
+        to: Dot,
+    ): Boolean {
+        var near = 0f
+        var far = 1f
+
+        fun clip(
+            start: Float,
+            end: Float,
+            low: Float,
+            high: Float,
+        ): Boolean {
+            val run = end - start
+            if (run == 0f) return start in low..high
+            val a = (low - start) / run
+            val b = (high - start) / run
+            near = maxOf(near, minOf(a, b))
+            far = minOf(far, maxOf(a, b))
+            return near <= far
+        }
+        return clip(from.x, to.x, left, right) && clip(from.y, to.y, top, bottom)
+    }
 }
 
 /**
