@@ -58,18 +58,18 @@
       },
       "NAudio.Core": {
         "type": "Transitive",
-        "resolved": "3.3.0",
-        "contentHash": "xU3f1/5jBTfdjauhcPbjo0O1Ow+PVTPnjMo0KbV7twkWRcoY3GnVmA3mbUXxAePtJ2eUbWgteHWfFjOAvGovLg==",
+        "resolved": "3.4.0",
+        "contentHash": "O3zk7vTHEqe1escA5HSZKf8AxLVnlJd53MHrfYVsq6ejnveksW7Yg4PJzb4T1tfiNBabAY75Xng1Bfa+XOXdMQ==",
         "dependencies": {
           "System.Numerics.Tensors": "9.0.0"
         }
       },
       "NAudio.Wasapi": {
         "type": "Transitive",
-        "resolved": "3.3.0",
-        "contentHash": "wUFqmyrTHde79yzt68g/akvtVG9KDnOVFJ0Aawr07zlbwcGOQo/IWO/NTw9YJTuESl9WGgncZitx/Q7JWQaaBA==",
+        "resolved": "3.4.0",
+        "contentHash": "h7i7uyPSCQoYpI8rjmIeNRqmYNBVyhMERIXmkxvqbI8Sla82vIq6OsDmgZw8Zj3si1iutgIzyk/gCr+Pj9aM2A==",
         "dependencies": {
-          "NAudio.Core": "3.3.0"
+          "NAudio.Core": "3.4.0"
         }
       },
       "Nefarius.ViGEm.Client": {
@@ -79,8 +79,8 @@
       },
       "QRCoder": {
         "type": "Transitive",
-        "resolved": "1.9.0",
-        "contentHash": "5hLj/PNkFnIcSk9VOJzhBgspByhSkBtF0tAJpWyLOXqZ0c2WE2H8YTWEEOArLkjwXZh5LHfpoqjDwomrJq0mGA=="
+        "resolved": "1.10.0",
+        "contentHash": "y8TWCkL9pa0vQs/kPxqc/SRhhjIUicgI4qtqKiYF4lQgw8+BDyysTZtTddGrrYT4A4gF9W3wk5QBXvPgwgFiKQ=="
       },
       "System.CodeDom": {
         "type": "Transitive",
@@ -177,7 +177,7 @@
         "type": "Project",
         "dependencies": {
           "Edgepad.Core": "[1.0.0, )",
-          "NAudio.Wasapi": "[3.3.0, )",
+          "NAudio.Wasapi": "[3.4.0, )",
           "Nefarius.ViGEm.Client": "[1.21.256, )",
           "System.Management": "[11.0.1, )"
         }
@@ -185,7 +185,7 @@
       "edgepad.core": {
         "type": "Project",
         "dependencies": {
-          "QRCoder": "[1.9.0, )"
+          "QRCoder": "[1.10.0, )"
         }
       }
     }
