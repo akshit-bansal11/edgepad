@@ -26,6 +26,7 @@ private const val MAX_ASKED = 4096
 private const val U16 = 0xFFFF
 private const val U8 = 0xFF
 private const val CONFIG_LENGTH = 5
+private const val NANOS_PER_US = 1_000
 
 /** How long without a picture before a screen counts as still. */
 private const val STILL_MS = 200L
@@ -367,10 +368,13 @@ abstract class MediaSender(
     private fun frame(
         payload: ByteArray,
         key: Boolean,
+        picturedUs: Long,
     ) {
         // Nothing from behind a lock leaves, even if the news of the lock is still on its way.
         if (stopForLock()) return
         encoded++
+        // A screen's alone: a camera's pictures are timed by another clock.
+        if (flex != null) stats.captured(picturedUs, System.nanoTime() / NANOS_PER_US)
         encodedAt = SystemClock.elapsedRealtime()
         // More than a record may hold: left out, and the pictures after it wait for a keyframe.
         if (payload.size > MediaWire.MAX_LENGTH) {

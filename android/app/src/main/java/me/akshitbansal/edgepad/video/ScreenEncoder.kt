@@ -15,14 +15,15 @@ import java.nio.ByteBuffer
 /**
  * The phone's hardware H.264 encoder taking its pictures from [surface], so none is ever copied into the app. There is
  * no software fallback. Every callback runs on the handler it was made with; [onFrame] gets a whole FRAME payload with
- * the video from [ScreenDecoder.VIDEO_AT] on and the header before it left to fill.
+ * the video from [ScreenDecoder.VIDEO_AT] on, the header before it left to fill, and the time its picture came with
+ * (the display's, in microseconds on [System.nanoTime]'s clock).
  */
 class ScreenEncoder private constructor(
     private val codec: MediaCodec,
     val width: Int,
     val height: Int,
     val fps: Int,
-    private val onFrame: (ByteArray, Boolean) -> Unit,
+    private val onFrame: (ByteArray, Boolean, Long) -> Unit,
     private val onError: () -> Unit,
 ) {
     lateinit var surface: Surface
@@ -81,7 +82,7 @@ class ScreenEncoder private constructor(
             payload.copyInto(whole, ScreenDecoder.VIDEO_AT + parameters.size, ScreenDecoder.VIDEO_AT)
             payload = whole
         }
-        onFrame(payload, key)
+        onFrame(payload, key, info.presentationTimeUs)
     }
 
     private val callbacks =
@@ -157,7 +158,7 @@ class ScreenEncoder private constructor(
             fps: Int,
             screen: Boolean,
             handler: Handler,
-            onFrame: (ByteArray, Boolean) -> Unit,
+            onFrame: (ByteArray, Boolean, Long) -> Unit,
             onError: () -> Unit,
         ): ScreenEncoder? {
             val info = hardwareAvc ?: return null
@@ -202,7 +203,7 @@ class ScreenEncoder private constructor(
             height: Int,
             fps: Int,
             handler: Handler,
-            onFrame: (ByteArray, Boolean) -> Unit,
+            onFrame: (ByteArray, Boolean, Long) -> Unit,
             onError: () -> Unit,
         ): ScreenEncoder? {
             var made: ScreenEncoder? = null
