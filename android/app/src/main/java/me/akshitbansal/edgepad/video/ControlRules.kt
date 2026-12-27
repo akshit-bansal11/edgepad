@@ -184,6 +184,23 @@ data class Box(
     }
 }
 
+private const val QUIET_MS = 1000L
+
+/** At most one line a second for each reason. */
+class Quiet(
+    private val now: () -> Long,
+) {
+    private val last = HashMap<String, Long>()
+
+    fun due(reason: String): Boolean {
+        val at = now()
+        val before = last[reason]
+        if (before != null && at - before < QUIET_MS) return false
+        last[reason] = at
+        return true
+    }
+}
+
 /**
  * Whether a share asked for now is of the whole screen. Before Android 14 every share is; from 14 it is asked for as
  * one only while control is on, since a person may otherwise choose one app.

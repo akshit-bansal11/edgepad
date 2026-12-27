@@ -88,9 +88,9 @@ public sealed class PhoneControlTests
     public void ACancelEndsARunningPressOnce()
     {
         var control = Allowed();
-        control.Cancel();
+        Assert.False(control.Cancel());
         control.Press(1, 1);
-        control.Cancel();
+        Assert.True(control.Cancel());
         control.Release(2, 2);
         control.Move(2, 2);
 

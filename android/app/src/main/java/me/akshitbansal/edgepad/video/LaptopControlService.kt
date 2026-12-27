@@ -9,7 +9,10 @@ import android.graphics.Point
 import android.hardware.display.DisplayManager
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.os.SystemClock
+import android.util.Log
 import android.view.Display
 import android.view.KeyEvent
 import android.view.ViewConfiguration
@@ -21,6 +24,8 @@ import kotlin.math.min
 import android.provider.Settings as SystemSettings
 
 /** How far one wheel notch drags, and how far from the edges a scroll stays, in dp. */
+private const val TAG = "Edgepad"
+
 private const val NOTCH_DP = 64f
 private const val EDGE_DP = 48f
 private const val NOTCH = 120f
@@ -37,6 +42,7 @@ private const val AWAY = 100_000f
 class LaptopControlService : AccessibilityService() {
     /** The share's gate, asked again before every piece of a stroke. */
     private var open: () -> Boolean = { false }
+    private val main = Handler(Looper.getMainLooper())
     private val finger =
         Finger(
             cancel = ::cancelStroke,
@@ -44,6 +50,8 @@ class LaptopControlService : AccessibilityService() {
             holdMs = min(SCROLL_HOLD_MS, ViewConfiguration.getLongPressTimeout() - 100L),
             now = SystemClock::uptimeMillis,
             clear = { from, to -> Consents.settingBoxes().none { it.crosses(from, to) } },
+            later = { ms, run -> main.postDelayed(run, ms) },
+            note = ::note,
             hand = ::stroke,
         )
     private var last: GestureDescription.StrokeDescription? = null
@@ -162,7 +170,9 @@ class LaptopControlService : AccessibilityService() {
 
                 // The person touched the phone, or Android took the screen for itself.
                 override fun onCancelled(gestureDescription: GestureDescription?) {
-                    if (last === next) finger.lost()
+                    if (last !== next) return
+                    note("Android cancelled the stroke")
+                    finger.lost()
                 }
             }
         return dispatchGesture(gesture, result, null)
@@ -182,10 +192,14 @@ class LaptopControlService : AccessibilityService() {
                 }
 
                 override fun onCancelled(gestureDescription: GestureDescription?) {
-                    if (cancelling === gesture) finger.lost()
+                    if (cancelling !== gesture) return
+                    note("Android cancelled the cancel")
+                    finger.lost()
                 }
             }
-        return dispatchGesture(gesture, result, null)
+        val sent = dispatchGesture(gesture, result, null)
+        if (!sent) note("cancel not taken")
+        return sent
     }
 
     private fun type(text: String) {
@@ -321,6 +335,13 @@ class LaptopControlService : AccessibilityService() {
         /** The bound service, which exists only while Android's switch for it is on. */
         @Volatile var live: LaptopControlService? = null
             private set
+
+        private val quiet = Quiet { SystemClock.uptimeMillis() }
+
+        /** Why input from the laptop was dropped: a reason only, never a place or a text. Main thread only. */
+        fun note(reason: String) {
+            if (quiet.due(reason)) Log.w(TAG, "Phone control: $reason")
+        }
 
         /** Android's own switch. */
         fun enabled(context: Context): Boolean =

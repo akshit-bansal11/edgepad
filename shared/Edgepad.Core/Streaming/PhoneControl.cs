@@ -135,7 +135,8 @@ internal sealed class PhoneControl(Action<byte[]>? send)
     public void Release(ushort x, ushort y) => End(PointerState.Up, x, y);
 
     /// <summary>The press is not to count: capture, focus or the picture went.</summary>
-    public void Cancel() => End(PointerState.Cancel, 0, 0);
+    /// <returns>Whether a press was running.</returns>
+    public bool Cancel() => End(PointerState.Cancel, 0, 0);
 
     public void Scroll(ushort x, ushort y, int dx, int dy)
     {
@@ -242,15 +243,18 @@ internal sealed class PhoneControl(Action<byte[]>? send)
 
     private static Item Pointer(PointerState state, ushort x, ushort y) => new(MediaType.Pointer, State: state, X: x, Y: y);
 
-    private void End(PointerState state, ushort x, ushort y)
+    private bool End(PointerState state, ushort x, ushort y)
     {
         lock (gate)
         {
-            if (held)
+            if (!held)
             {
-                held = false;
-                Add(Pointer(state, x, y));
+                return false;
             }
+
+            held = false;
+            Add(Pointer(state, x, y));
+            return true;
         }
     }
 

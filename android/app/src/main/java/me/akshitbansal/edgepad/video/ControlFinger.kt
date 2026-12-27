@@ -12,6 +12,9 @@ private const val REST_MS = 120L
 /** The longest a scroll up or down stays down; past Android's long press it would pick up what is under it. */
 internal const val SCROLL_HOLD_MS = 300L
 
+/** How long past a piece's own time its callback may take before the finger is given up on. */
+internal const val CALLBACK_GRACE_MS = 500L
+
 /** The most presses that wait for the screen, and how many screens of scrolling. */
 internal const val MAX_WAITING = 32
 private const val MAX_SCROLL_SCREENS = 3f
@@ -55,7 +58,7 @@ fun interface Hand {
  * for [holdMs] at most, on the clock [now].
  *
  * A piece that is not [clear] from its start to its end is not sent, and ends the stroke the same way; a scroll up or
- * down is not asked.
+ * down is not asked. A callback [later] does not see in time is given up on. [note] is told why, for the log.
  */
 class Finger(
     private val cancel: () -> Boolean = { false },
@@ -63,6 +66,8 @@ class Finger(
     private val holdMs: Long = SCROLL_HOLD_MS,
     private val now: () -> Long = { System.nanoTime() / 1_000_000 },
     private val clear: (from: Dot, to: Dot) -> Boolean = { _, _ -> true },
+    private val later: (ms: Long, run: () -> Unit) -> Unit = { _, _ -> },
+    private val note: (String) -> Unit = {},
     private val hand: Hand,
 ) {
     private val waiting = ArrayDeque<Pair<Press, Dot>>()
@@ -76,6 +81,7 @@ class Finger(
     private var turned = false
     private var moved = false
     private var downAt = 0L
+    private var sent = 0
     private var restedMs = 0L
     private var leftX = 0f
     private var leftY = 0f
@@ -140,7 +146,7 @@ class Finger(
         val held = down
         val ending = cancelling
         lost()
-        cancelling = if (held) cancel() else ending
+        if (held) sendCancel() else cancelling = ending
     }
 
     /** The piece sent is on the screen. */
@@ -270,7 +276,24 @@ class Finger(
         } else {
             down = false
             scrolling = false
-            cancelling = cancel()
+            sendCancel()
+        }
+    }
+
+    private fun sendCancel() {
+        cancelling = cancel()
+        if (cancelling) watch(TAP_MS)
+    }
+
+    // Without this a callback that never comes would leave the finger flying, and every press after it waiting.
+    private fun watch(ms: Long) {
+        val mine = ++sent
+        later(ms + CALLBACK_GRACE_MS) {
+            if (mine == sent && (flying || cancelling)) {
+                note("no callback")
+                // A cancel that never landed is not sent again.
+                if (cancelling) lost() else release()
+            }
         }
     }
 
@@ -282,10 +305,12 @@ class Finger(
     ) {
         // Up or down ends in a cancel, so it may pass over anything.
         if (!(scrolling && !sideways) && !clear(at, to)) {
+            note("guarded setting")
             release()
             return
         }
         if (!hand.stroke(at, to, ms, first, last)) {
+            note("stroke not taken")
             lost()
             return
         }
@@ -293,5 +318,6 @@ class Finger(
         at = to
         down = !last
         if (last) scrolling = false
+        watch(ms)
     }
 }

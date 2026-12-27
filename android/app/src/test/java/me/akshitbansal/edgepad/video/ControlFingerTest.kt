@@ -17,6 +17,8 @@ class ControlFingerTest {
     private var open = true
     private var time = 0L
     private var guarded: Box? = null
+    private val timers = mutableListOf<() -> Unit>()
+    private val notes = mutableListOf<String>()
     private val finger =
         Finger(
             cancel = {
@@ -26,6 +28,8 @@ class ControlFingerTest {
             open = { open },
             now = { time },
             clear = { from, to -> guarded?.crosses(from, to) != true },
+            later = { _, run -> timers.add(run) },
+            note = { notes.add(it) },
         ) { from, to, ms, first, last ->
             time += ms
             pieces.add(Piece(from, to, first, last))
@@ -240,6 +244,27 @@ class ControlFingerTest {
         finger.scroll(Dot(500f, 650f), 300f, 0f, area)
         settle()
         assertTrue(pieces.isEmpty())
+    }
+
+    @Test
+    fun aCallbackThatNeverComesDoesNotStopTheNextPress() {
+        finger.pointer(Press.DOWN, a)
+        timers.last()()
+        assertEquals("no callback", notes.single())
+        assertEquals(1, cancels)
+        // The cancel never lands either.
+        timers.last()()
+        finger.pointer(Press.DOWN, b)
+        assertEquals(Piece(b, b, first = true, last = false), pieces.last())
+    }
+
+    @Test
+    fun aTimerOfAFinishedPieceChangesNothing() {
+        finger.pointer(Press.DOWN, a)
+        finger.done()
+        timers.first()()
+        assertTrue(notes.isEmpty())
+        assertEquals(0, cancels)
     }
 
     @Test

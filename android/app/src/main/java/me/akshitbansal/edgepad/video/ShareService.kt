@@ -302,9 +302,16 @@ class ShareService : Service() {
             val service = LaptopControlService.live ?: return
             // A stroke goes on piece by piece after its record, so each piece asks again, as a press would.
             val piece = ControlInput.Pointer(Press.DOWN, 0, 0)
-            val stillOpen = { gate().allows(piece) }
+            val stillOpen = {
+                val closed = gate().closedBy(piece)
+                closed?.let(LaptopControlService::note)
+                closed == null
+            }
             val act = { input: ControlInput -> service.act(input, sourceWidth to sourceHeight, stillOpen) }
-            gate().pass(ControlInput.of(record), act, service::release)
+            val said = ControlInput.of(record)
+            val gate = gate()
+            gate.closedBy(said)?.let(LaptopControlService::note)
+            gate.pass(said, act, service::release)
         }
 
         private fun gate(): ControlGate =

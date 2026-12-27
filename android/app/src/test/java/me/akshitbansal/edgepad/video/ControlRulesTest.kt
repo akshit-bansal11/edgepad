@@ -101,6 +101,17 @@ class ControlRulesTest {
     }
 
     @Test
+    fun aReasonIsLoggedOnceASecond() {
+        var now = 0L
+        val quiet = Quiet { now }
+        assertTrue(quiet.due("a"))
+        assertFalse(quiet.due("a"))
+        assertTrue(quiet.due("b"))
+        now = 1000
+        assertTrue(quiet.due("a"))
+    }
+
+    @Test
     fun aShareStartedBeforeTheSwitchIsNeverControllable() {
         assertFalse(asksWholeScreen(34, controlOn = false))
         assertTrue(asksWholeScreen(34, controlOn = true))

@@ -411,7 +411,16 @@ internal sealed partial class DesktopWindow : Form
     protected override void OnDeactivate(EventArgs e)
     {
         base.OnDeactivate(e);
-        input?.Cancel();
+        DropPress();
+    }
+
+    // Either of focus and mouse capture may go first; only the one that ends the press says so.
+    private void DropPress()
+    {
+        if (input?.Cancel() == true)
+        {
+            Log.Write("Phone screen window: press cancelled, it lost focus or the mouse");
+        }
     }
 
     protected override void OnFormClosed(FormClosedEventArgs e)
@@ -823,7 +832,7 @@ internal sealed partial class DesktopWindow : Form
         protected override void OnMouseCaptureChanged(EventArgs e)
         {
             base.OnMouseCaptureChanged(e);
-            window.input?.Cancel();
+            window.DropPress();
         }
     }
 }
