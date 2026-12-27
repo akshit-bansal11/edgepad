@@ -4,6 +4,7 @@ import android.media.MediaCodec
 import android.media.MediaCodecInfo
 import android.media.MediaCodecList
 import android.media.MediaFormat
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.util.Log
@@ -125,6 +126,12 @@ class ScreenEncoder private constructor(
         const val FPS = 30
         private const val KEYFRAME_EVERY_S = 10
 
+        /** A picture a little early for the rate is kept, not dropped: the panel's own beat is never quite even. */
+        private const val EARLY = 1.1f
+
+        /** How coarse a moving screen may get; above this text turns to blocks. */
+        private const val WORST_QP = 34
+
         /** A screen that stops drawing is encoded again this much later, each time sharper; the codec gives up soon. */
         private const val REPEAT_AFTER_US = 100_000L
 
@@ -139,29 +146,61 @@ class ScreenEncoder private constructor(
                 }
         }
 
-        /** A started encoder of [width] by [height] at [fps], or null when the phone's will not do it. */
+        /**
+         * A started encoder of [width] by [height] at [fps], or null when the phone's will not do it. A [screen] is
+         * asked for a steady bit rate, a bound on coarseness and the least delay, and goes without where refused.
+         */
         fun create(
             width: Int,
             height: Int,
             bitRate: Int,
             fps: Int,
+            screen: Boolean,
             handler: Handler,
             onFrame: (ByteArray, Boolean) -> Unit,
             onError: () -> Unit,
         ): ScreenEncoder? {
-            val name = hardwareAvc?.name ?: return null
+            val info = hardwareAvc ?: return null
+
+            fun attempt(
+                high: Boolean,
+                tuned: Boolean,
+            ): ScreenEncoder? {
+                val format = format(width, height, bitRate, fps, high)
+                if (screen) format.setFloat(MediaFormat.KEY_MAX_FPS_TO_ENCODER, fps * EARLY)
+                if (tuned) tune(format, info)
+                return start(info.name, format, width, height, fps, handler, onFrame, onError)
+            }
             // High keeps text sharper for its bits; an encoder that will not take the profile picks its own.
-            return start(name, width, height, bitRate, fps, true, handler, onFrame, onError)
-                ?: start(name, width, height, bitRate, fps, false, handler, onFrame, onError)
+            return (if (screen) attempt(high = true, tuned = true) else null)
+                ?: attempt(high = true, tuned = false)
+                ?: attempt(high = false, tuned = false)
+        }
+
+        private fun tune(
+            format: MediaFormat,
+            info: MediaCodecInfo,
+        ) {
+            val can = info.getCapabilitiesForType(MediaFormat.MIMETYPE_VIDEO_AVC)
+            // Without this a moving screen is given a fraction of what it is allowed.
+            val steady = MediaCodecInfo.EncoderCapabilities.BITRATE_MODE_CBR
+            if (can.encoderCapabilities?.isBitrateModeSupported(steady) == true) {
+                format.setInteger(MediaFormat.KEY_BITRATE_MODE, steady)
+            }
+            format.setInteger(MediaFormat.KEY_LATENCY, 1)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+                can.isFeatureSupported(MediaCodecInfo.CodecCapabilities.FEATURE_QpBounds)
+            ) {
+                format.setInteger(MediaFormat.KEY_VIDEO_QP_MAX, WORST_QP)
+            }
         }
 
         private fun start(
             name: String,
+            format: MediaFormat,
             width: Int,
             height: Int,
-            bitRate: Int,
             fps: Int,
-            high: Boolean,
             handler: Handler,
             onFrame: (ByteArray, Boolean) -> Unit,
             onError: () -> Unit,
@@ -172,7 +211,7 @@ class ScreenEncoder private constructor(
                 val encoder = ScreenEncoder(codec, width, height, fps, onFrame, onError)
                 made = encoder
                 codec.setCallback(encoder.callbacks, handler)
-                codec.configure(format(width, height, bitRate, fps, high), null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
+                codec.configure(format, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
                 encoder.surface = codec.createInputSurface()
                 codec.start()
                 encoder

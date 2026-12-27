@@ -48,6 +48,8 @@ internal sealed class PhoneViewer : ISinkPicture, IDisposable
     private long pictures;
     private int counted;
     private long logged;
+    private int told;
+    private int delay;
     private double decodeMs;
     private double convertMs;
     private double presentMs;
@@ -99,6 +101,10 @@ internal sealed class PhoneViewer : ISinkPicture, IDisposable
 
     // Right after REQUEST, before there is a window: it opens on the main monitor, or is already somewhere.
     public void Requested() => rate.Tell(() => window?.Rate ?? DisplayModes.RateOf(Screen.PrimaryScreen?.DeviceName ?? string.Empty));
+
+    public void Rate(int fps) => told = fps;
+
+    public void Delay(int ms) => delay = ms;
 
     public void Configure(int width, int height)
     {
@@ -386,7 +392,8 @@ internal sealed class PhoneViewer : ISinkPicture, IDisposable
         {
             Log.Write($"Phone picture {width}x{height} by the {(way.OnCard ? "graphics card" : "processor")}: "
                 + $"{counted * 1000.0 / (now - logged):F1} pictures a second, decode {decodeMs / counted:F1} ms, "
-                + $"convert {convertMs / counted:F1} ms, present {presentMs / counted:F1} ms");
+                + $"convert {convertMs / counted:F1} ms, present {presentMs / counted:F1} ms, "
+                + $"told {told} a second, delay {(delay == ushort.MaxValue ? "unknown" : $"{delay} ms")}");
             (logged, counted, decodeMs, convertMs, presentMs) = (now, 0, 0, 0, 0);
         }
     }

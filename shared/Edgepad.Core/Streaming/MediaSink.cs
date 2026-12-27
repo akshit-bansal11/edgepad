@@ -15,6 +15,16 @@ internal interface ISinkPicture
     /// <summary>The size of the pictures that follow; the next one is a key frame.</summary>
     void Configure(int width, int height);
 
+    /// <summary>The pictures a second the source said with the size.</summary>
+    void Rate(int fps)
+    {
+    }
+
+    /// <summary>How long the source says its last picture took to be acknowledged, in ms; 65535 when it does not know.</summary>
+    void Delay(int ms)
+    {
+    }
+
     /// <summary>One access unit, Annex B.</summary>
     void Show(byte[] unit);
 
@@ -91,6 +101,7 @@ internal static class MediaSink
                     }
 
                     Restarted(ref restarts);
+                    picture.Rate(payload[4]);
                     picture.Configure(width, height);
                     (configured, needKey, asked) = (true, true, false);
                     break;
@@ -101,6 +112,7 @@ internal static class MediaSink
                         throw new InvalidDataException("A media source's FRAME came before CONFIG or is not Annex B");
                     }
 
+                    picture.Delay(BinaryPrimitives.ReadUInt16LittleEndian(payload.AsSpan(5)));
                     if (!needKey || (payload[4] & 1) != 0)
                     {
                         needKey = asked = false;

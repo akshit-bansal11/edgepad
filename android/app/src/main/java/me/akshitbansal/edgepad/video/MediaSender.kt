@@ -6,6 +6,7 @@ import android.os.Handler
 import android.os.HandlerThread
 import android.os.Looper
 import android.os.SystemClock
+import android.util.Log
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.link.media.MediaSocket
 import me.akshitbansal.edgepad.protocol.MediaWire
@@ -25,6 +26,9 @@ private const val MAX_ASKED = 4096
 private const val U16 = 0xFFFF
 private const val U8 = 0xFF
 private const val CONFIG_LENGTH = 5
+
+/** How long without a picture before a screen counts as still. */
+private const val STILL_MS = 200L
 
 /**
  * The sending end of one media socket, whatever the pictures come from: the encoder, the socket and two threads. The
@@ -82,6 +86,8 @@ abstract class MediaSender(
         private set
 
     private var builtFor: Pair<Int, Int>? = null
+    private val stats = ShareStats()
+    private var encodedAt = 0L
     private var maxWidth = 0
     private var maxHeight = 0
 
@@ -184,8 +190,10 @@ abstract class MediaSender(
     private fun judge() {
         val flex = flex ?: return
         pace()
-        flex.tick(SystemClock.elapsedRealtime())
+        val now = SystemClock.elapsedRealtime()
+        flex.tick(now)
         follow()
+        stats.line(now, flex.step, flex.bitsPerSecond, window.delayMs)?.let { Log.i("Edgepad", it) }
     }
 
     private fun pace() {
@@ -330,7 +338,7 @@ abstract class MediaSender(
                 } else {
                     supportedRate(builtStep) { video.areSizeAndRateSupported(width, height, it.toDouble()) }
                 }
-            return ScreenEncoder.create(width, height, builtBits, fps, handler, ::frame) {
+            return ScreenEncoder.create(width, height, builtBits, fps, flex != null, handler, ::frame) {
                 over(MediaWire.STATE_FAILED, failedLine)
             }
         }
@@ -350,7 +358,8 @@ abstract class MediaSender(
         val current = encoder ?: return
         if (window.full) return
         current.requestKeyframe()
-        redraw(current)
+        // Only a still screen needs drawing again: taking the surface away from a moving one makes it stutter.
+        if (SystemClock.elapsedRealtime() - encodedAt > STILL_MS) redraw(current)
     }
 
     private fun frame(
@@ -360,6 +369,7 @@ abstract class MediaSender(
         // Nothing from behind a lock leaves, even if the news of the lock is still on its way.
         if (stopForLock()) return
         encoded++
+        encodedAt = SystemClock.elapsedRealtime()
         // More than a record may hold: left out, and the pictures after it wait for a keyframe.
         if (payload.size > MediaWire.MAX_LENGTH) {
             window.restart()
@@ -373,16 +383,19 @@ abstract class MediaSender(
         } else {
             flex.picture(left = !window.full)
         }
-        val seq = window.take(key, now) ?: return
+        val seq = window.take(key, now)
+        if (flex != null) stats.picture(payload.size, seq != null)
+        if (seq == null) return
         val header = ByteBuffer.wrap(payload).order(ByteOrder.LITTLE_ENDIAN)
         header.putInt(seq)
         header.put((if (key) 1 else 0).toByte())
         header.putShort(window.delayMs.toShort())
+        // This phone's own work only: a write waits for the link, which the round trips and the window judge.
+        flex?.worked(SystemClock.elapsedRealtime() - now)
         // Looked at once more, right before the write.
         if (stopForLock()) return
         send(MediaWire.FRAME, payload)
         sent++
-        flex?.worked(SystemClock.elapsedRealtime() - now)
     }
 
     /** True when this picture must not leave: the sending is over, or the lock shows, which ends it. */
