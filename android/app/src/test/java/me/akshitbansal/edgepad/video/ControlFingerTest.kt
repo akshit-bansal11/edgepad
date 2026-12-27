@@ -3,6 +3,7 @@ package me.akshitbansal.edgepad.video
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlin.random.Random
 
 class ControlFingerTest {
     private data class Piece(
@@ -327,6 +328,32 @@ class ControlFingerTest {
                 assertTrue("$order $finishing", pieces.none { it.last })
                 pieces.clear()
             }
+        }
+    }
+
+    @Test
+    fun everyPieceIsInWholePixelsAndStartsWhereTheLastEnded() {
+        val random = Random(1)
+
+        fun place() = Dot(random.nextFloat() * 999, random.nextFloat() * 1999)
+        repeat(500) {
+            when (random.nextInt(5)) {
+                0 -> finger.pointer(Press.DOWN, place())
+                1 -> finger.pointer(Press.MOVE, place())
+                2 -> finger.pointer(Press.UP, place())
+                else -> finger.scroll(place(), random.nextFloat() * 90 - 45, random.nextFloat() * 90 - 45, area)
+            }
+            if (random.nextBoolean()) finger.done()
+        }
+        repeat(2000) { finger.done() }
+        var end: Dot? = null
+        for (piece in pieces) {
+            for (dot in listOf(piece.from, piece.to)) {
+                assertEquals(dot.x.toInt().toFloat(), dot.x, 0f)
+                assertEquals(dot.y.toInt().toFloat(), dot.y, 0f)
+            }
+            if (!piece.first && end != null) assertEquals(end, piece.from)
+            end = piece.to
         }
     }
 

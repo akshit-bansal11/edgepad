@@ -1,10 +1,11 @@
 package me.akshitbansal.edgepad.video
 
 import kotlin.math.abs
+import kotlin.math.roundToInt
 import kotlin.math.sign
 
 private const val TAP_MS = 10L
-private const val MOVE_MS = 16L
+private const val MOVE_MS = 8L
 
 /** How long a scroll holds still before it lifts, so that it does not fling; in pieces short enough to move on. */
 private const val REST_MS = 120L
@@ -14,6 +15,8 @@ internal const val SCROLL_HOLD_MS = 300L
 
 /** How long past a piece's own time its callback may take before the finger is given up on. */
 internal const val CALLBACK_GRACE_MS = 500L
+
+private const val HALF_PIXEL = 0.5f
 
 /** The most presses that wait for the screen, and how many screens of scrolling. */
 internal const val MAX_WAITING = 32
@@ -32,6 +35,10 @@ data class Area(
             dot.y.coerceIn(margin, maxOf(margin, height - margin)),
         )
 }
+
+// Android goes on with a stroke only from the very place the last piece ended, which it reads back from the path: that
+// is exact for whole pixels alone, and a place a fraction off cancels the stroke.
+private fun Dot.whole(): Dot = Dot(x.roundToInt().toFloat(), y.roundToInt().toFloat())
 
 /** Puts one piece of a stroke on the screen. */
 fun interface Hand {
@@ -112,7 +119,7 @@ class Finger(
                 return
             }
         }
-        waiting.addLast(press to dot)
+        waiting.addLast(press to dot.whole())
         pump()
     }
 
@@ -226,7 +233,7 @@ class Finger(
                 else -> at
             }
         }
-        at = area.clamp(Dot(start(from.x, leftX, area.width), start(from.y, leftY, area.height)))
+        at = area.clamp(Dot(start(from.x, leftX, area.width), start(from.y, leftY, area.height))).whole()
         // The first stretch Android takes to tell a drag from a press is added, along the longer way.
         sideways = abs(leftX) > abs(leftY)
         if (sideways) leftX += sign(leftX) * area.slop else leftY += sign(leftY) * area.slop
@@ -235,12 +242,20 @@ class Finger(
         moved = false
         downAt = now()
         restedMs = 0
-        send(at, TAP_MS, first = true)
+        // Down and on past the slop in one piece: nothing rests where it started.
+        val slop = Dot(if (sideways) sign(leftX) * area.slop else 0f, if (sideways) 0f else sign(leftY) * area.slop)
+        val to = area.clamp(Dot(at.x + slop.x, at.y + slop.y)).whole()
+        leftX -= to.x - at.x
+        leftY -= to.y - at.y
+        send(to, TAP_MS, first = true)
         return true
     }
 
     private fun drag(): Boolean {
-        val to = area.clamp(Dot(at.x + leftX, at.y + leftY))
+        // Less than half a pixel moves nothing, and would ask for another drag after this one.
+        if (abs(leftX) < HALF_PIXEL) leftX = 0f
+        if (abs(leftY) < HALF_PIXEL) leftY = 0f
+        val to = area.clamp(Dot(at.x + leftX, at.y + leftY)).whole()
         // Time for one more piece is all that is left. A drag moves once first, or a slow screen would never scroll.
         val late = !sideways && now() - downAt >= holdMs - MOVE_MS && (moved || to == at)
         when {
