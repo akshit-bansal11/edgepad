@@ -28,6 +28,9 @@ class ControlFingerTest {
     private var still = 0
     private var refuse = false
     private var ran = 0
+
+    /** When each piece was sent. */
+    private val times = mutableListOf<Long>()
     private val notes = mutableListOf<String>()
     private val finger =
         Finger(
@@ -45,6 +48,7 @@ class ControlFingerTest {
             note = { notes.add(it) },
         ) { from, to, ms, first, last ->
             if (refuse) return@Finger false
+            times.add(time)
             time += ms
             pieces.add(Piece(from, to, first, last))
             // As Android: a continued piece where nothing moves makes no event, is answered as cancelled, and the
@@ -485,6 +489,72 @@ class ControlFingerTest {
         finger.pointer(Press.MOVE, b)
         assertEquals(1, cancels)
         assertTrue(!finger.touching)
+    }
+
+    // A wheel turned steadily for three seconds: a notch of 128 px every 90 ms, answered as it goes.
+    private fun scrollThreeSeconds() {
+        repeat(34) {
+            finger.scroll(a, 0f, 128f, area)
+            while (answers.isNotEmpty()) answer()
+            time += 90
+        }
+    }
+
+    @Test
+    fun aLongSteadyScrollIsAFewDragsEachToTheEndOfTheArea() {
+        scrollThreeSeconds()
+        // 4352 px of wheel, and 1380 of them fit between the pointer and the edge.
+        assertEquals(4, pieces.count { it.first })
+        assertEquals(3, cancels)
+        val travelled = travel().sumOf { (it.to.y - it.from.y).toDouble() }
+        assertEquals(4352.0 + 4 * area.slop, travelled, 1.0)
+        settle()
+        assertEquals(4, cancels)
+        assertTrue(!pressed && !finger.touching && pieces.none { it.last })
+    }
+
+    @Test
+    fun aPauseAfterALongScrollEndsTheTouch() {
+        repeat(5) {
+            finger.scroll(a, 0f, 128f, area)
+            while (answers.isNotEmpty()) answer()
+            time += 90
+        }
+        assertEquals(0, cancels)
+        assertTrue(finger.touching)
+        assertEquals(REST_MS, timers.last().first)
+        settle()
+        assertEquals(1, cancels)
+        assertTrue(!finger.touching)
+    }
+
+    @Test
+    fun aDragThatHasNotGoneFarByTheLongPressGoesNoFurther() {
+        // Every pace from a crawl to a flick: a press is moved on after the limit only if it was far away before it.
+        for (notch in listOf(2f, 10f, 20f, 40f, 80f, 200f)) {
+            repeat(60) {
+                finger.scroll(a, 0f, notch, area)
+                while (answers.isNotEmpty()) answer()
+                time += 40
+            }
+            settle()
+        }
+        var down = 0
+        var far = 0f
+        pieces.forEachIndexed { i, piece ->
+            if (piece.first) {
+                down = i
+                far = 0f
+            }
+            val gone = abs(piece.to.y - pieces[down].from.y)
+            val step = !piece.first && abs(piece.to.y - piece.from.y) == 1f
+            if (times[i] - times[down] < SCROLL_HOLD_MS) {
+                far = maxOf(far, gone)
+            } else if (!step) {
+                assertTrue("piece $i", far >= 2 * area.margin)
+            }
+        }
+        assertTrue(pieces.none { it.last })
     }
 
     @Test

@@ -134,7 +134,8 @@ class LaptopControlService : AccessibilityService() {
                 val (width, height) = screen(captured) ?: return
                 val density = resources.displayMetrics.density
                 val pixels = NOTCH_DP * density / NOTCH
-                val slop = ViewConfiguration.get(this).scaledTouchSlop.toFloat()
+                // A pixel more: Android calls it a drag only past the slop, and the first piece should be one.
+                val slop = ViewConfiguration.get(this).scaledTouchSlop + 1f
                 val at = screenDot(input.x, input.y, width, height)
                 // Over Edgepad's own screens a wheel stays a wheel; elsewhere Android only lets a finger do it.
                 if (wheelOwnWindow(at, input.dx / NOTCH, input.dy / NOTCH)) return
