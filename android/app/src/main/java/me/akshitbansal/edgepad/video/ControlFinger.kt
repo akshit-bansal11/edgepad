@@ -9,6 +9,9 @@ private const val MOVE_MS = 16L
 /** How long a scroll holds still before it lifts, so that it does not fling; in pieces short enough to move on. */
 private const val REST_MS = 120L
 
+/** The longest a scroll up or down stays down; past Android's long press it would pick up what is under it. */
+internal const val SCROLL_HOLD_MS = 300L
+
 /** The most presses that wait for the screen, and how many screens of scrolling. */
 internal const val MAX_WAITING = 32
 private const val MAX_SCROLL_SCREENS = 3f
@@ -47,19 +50,28 @@ fun interface Hand {
  * time, so what arrives meanwhile waits, moves and scrolls joined into the newest. Main thread only.
  *
  * [open] is asked right before every piece: closed lifts nothing into a click, and forgets what waits. [cancel] ends
- * the running stroke without one, as a finger moved or lifted in place would not.
+ * the running stroke without one, as a finger moved or lifted in place would not; after a true, [done] or [lost]
+ * follows it too, and nothing is sent until then. A scroll up or down ends that way, so it never clicks, and is down
+ * for [holdMs] at most, on the clock [now].
  */
 class Finger(
-    private val cancel: () -> Unit = {},
+    private val cancel: () -> Boolean = { false },
     private val open: () -> Boolean = { true },
+    private val holdMs: Long = SCROLL_HOLD_MS,
+    private val now: () -> Long = { System.nanoTime() / 1_000_000 },
     private val hand: Hand,
 ) {
     private val waiting = ArrayDeque<Pair<Press, Dot>>()
     private var at = Dot(0f, 0f)
     private var down = false
     private var flying = false
+    private var cancelling = false
 
     private var scrolling = false
+    private var sideways = false
+    private var turned = false
+    private var moved = false
+    private var downAt = 0L
     private var restedMs = 0L
     private var leftX = 0f
     private var leftY = 0f
@@ -101,6 +113,15 @@ class Finger(
         on: Area,
     ) {
         if (waiting.isNotEmpty() || (down && !scrolling)) return
+        if (dx != 0f || dy != 0f) {
+            // The other way ends the drag first, and what was left of the old way goes.
+            val was = if (scrolling && !turned) sideways else abs(leftX) > abs(leftY)
+            if ((abs(dx) > abs(dy)) != was) {
+                leftX = 0f
+                leftY = 0f
+                turned = scrolling
+            }
+        }
         val widest = on.width * MAX_SCROLL_SCREENS
         val highest = on.height * MAX_SCROLL_SCREENS
         leftX = (leftX + dx).coerceIn(-widest, widest)
@@ -113,13 +134,15 @@ class Finger(
     /** Ends what is running, without a click, and forgets what waits. */
     fun release() {
         val held = down
+        val ending = cancelling
         lost()
-        if (held) cancel()
+        cancelling = if (held) cancel() else ending
     }
 
     /** The piece sent is on the screen. */
     fun done() {
         flying = false
+        cancelling = false
         pump()
     }
 
@@ -130,11 +153,12 @@ class Finger(
         leftY = 0f
         down = false
         flying = false
+        cancelling = false
         scrolling = false
     }
 
     private fun pump() {
-        while (!flying) {
+        while (!flying && !cancelling) {
             val busy = down || waiting.isNotEmpty() || leftX != 0f || leftY != 0f
             if (busy && !open()) {
                 release()
@@ -193,8 +217,12 @@ class Finger(
         }
         at = area.clamp(Dot(start(from.x, leftX, area.width), start(from.y, leftY, area.height)))
         // The first stretch Android takes to tell a drag from a press is added, along the longer way.
-        if (abs(leftX) > abs(leftY)) leftX += sign(leftX) * area.slop else leftY += sign(leftY) * area.slop
+        sideways = abs(leftX) > abs(leftY)
+        if (sideways) leftX += sign(leftX) * area.slop else leftY += sign(leftY) * area.slop
         scrolling = true
+        turned = false
+        moved = false
+        downAt = now()
         restedMs = 0
         send(at, TAP_MS, first = true)
         return true
@@ -202,16 +230,19 @@ class Finger(
 
     private fun drag(): Boolean {
         val to = area.clamp(Dot(at.x + leftX, at.y + leftY))
+        // Time for one more piece is all that is left. A drag moves once first, or a slow screen would never scroll.
+        val late = !sideways && now() - downAt >= holdMs - MOVE_MS && (moved || to == at)
         when {
-            // The pointer has something to say: the scroll lifts first.
-            waiting.isNotEmpty() -> {
-                send(at, TAP_MS, last = true)
+            // The pointer has something to say, the scroll turned, or the finger has been down long enough.
+            waiting.isNotEmpty() || turned || late -> {
+                end()
             }
 
             to != at -> {
                 leftX -= to.x - at.x
                 leftY -= to.y - at.y
                 restedMs = 0
+                moved = true
                 send(to, MOVE_MS)
             }
 
@@ -222,10 +253,21 @@ class Finger(
 
             // At rest; travel left over at an edge starts a new drag after this.
             else -> {
-                send(at, TAP_MS, last = true)
+                end()
             }
         }
         return true
+    }
+
+    // Sideways lifts, since a pager snaps back on a cancel. Up or down cancels: no click, no long press, no fling.
+    private fun end() {
+        if (sideways) {
+            send(at, TAP_MS, last = true)
+        } else {
+            down = false
+            scrolling = false
+            cancelling = cancel()
+        }
     }
 
     private fun send(

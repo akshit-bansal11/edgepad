@@ -15,8 +15,17 @@ class ControlFingerTest {
     private val pieces = mutableListOf<Piece>()
     private var cancels = 0
     private var open = true
+    private var time = 0L
     private val finger =
-        Finger(cancel = { cancels++ }, open = { open }) { from, to, _, first, last ->
+        Finger(
+            cancel = {
+                cancels++
+                true
+            },
+            open = { open },
+            now = { time },
+        ) { from, to, ms, first, last ->
+            time += ms
             pieces.add(Piece(from, to, first, last))
             true
         }
@@ -28,7 +37,8 @@ class ControlFingerTest {
     // Lets every piece sent finish, and those that follow from it.
     private fun settle() {
         var finished = 0
-        while (finished < pieces.size) {
+        // A cancel finishes like a piece does.
+        while (finished < pieces.size + cancels) {
             finished++
             finger.done()
             assertTrue("never comes to rest", pieces.size < 100)
@@ -144,7 +154,7 @@ class ControlFingerTest {
     }
 
     @Test
-    fun scrollingJoinsKeepsTheDistanceAndRestsBeforeLifting() {
+    fun scrollingJoinsKeepsTheDistanceAndRestsBeforeEnding() {
         finger.scroll(a, 0f, 100f, area)
         finger.scroll(a, 0f, 50f, area)
         finger.scroll(a, 0f, 50f, area)
@@ -152,9 +162,10 @@ class ControlFingerTest {
         // The first stretch is what Android takes to see a drag.
         assertEquals(Dot(500f, 720f), pieces.last().to)
         assertEquals(1, pieces.count { it.first })
-        val rest = pieces[pieces.size - 2]
+        val rest = pieces.last()
         assertEquals(rest.from, rest.to)
-        assertTrue(pieces.last().last)
+        assertEquals(1, cancels)
+        assertTrue(pieces.none { it.last })
     }
 
     @Test
@@ -169,11 +180,73 @@ class ControlFingerTest {
     }
 
     @Test
-    fun aClickDuringAScrollLiftsFirst() {
+    fun aClickDuringAScrollCancelsFirst() {
         finger.scroll(a, 0f, 100f, area)
         finger.pointer(Press.DOWN, b)
+        finger.done()
+        assertEquals(1, cancels)
+        // Nothing goes out until the cancel has landed.
+        assertEquals(1, pieces.size)
+        finger.done()
+        assertEquals(Piece(b, b, first = true, last = false), pieces.last())
+        assertTrue(pieces.none { it.last })
+    }
+
+    @Test
+    fun aVerticalScrollIsNeverDownAsLongAsALongPress() {
+        var downAt = 0L
+        var longest = 0L
+        var drags = 0
+        finger.scroll(a, 0f, 10f, area)
+        // Notches that keep coming would hold one drag down for good.
+        repeat(100) {
+            if (pieces.size > drags && pieces.last().first) {
+                drags = pieces.size
+                downAt = time
+            }
+            val before = cancels
+            finger.scroll(a, 0f, 2f, area)
+            finger.done()
+            if (cancels > before) longest = maxOf(longest, time - downAt)
+        }
+        assertTrue(cancels > 1)
+        assertTrue(longest <= SCROLL_HOLD_MS)
+        assertTrue(pieces.none { it.last })
+    }
+
+    @Test
+    fun aHorizontalScrollLiftsAndHasNoLimit() {
+        finger.scroll(a, 100f, 0f, area)
+        time += 10_000
         settle()
-        assertEquals(listOf(true, false, true), pieces.map { it.first })
-        assertTrue(pieces[1].last)
+        assertEquals(1, pieces.count { it.first })
+        assertTrue(pieces.last().last)
+        assertEquals(0, cancels)
+    }
+
+    @Test
+    fun turningEndsTheDragBeforeTheNextOne() {
+        finger.scroll(a, 0f, 100f, area)
+        finger.scroll(a, 100f, 0f, area)
+        finger.scroll(a, 50f, 0f, area)
+        settle()
+        assertEquals(1, cancels)
+        assertEquals(2, pieces.count { it.first })
+        assertEquals(Dot(670f, 500f), pieces.last().to)
+        assertTrue(pieces.last().last)
+    }
+
+    @Test
+    fun aPressAndAScrollWorkAfterACancel() {
+        finger.scroll(a, 0f, 100f, area)
+        settle()
+        finger.pointer(Press.DOWN, b)
+        finger.pointer(Press.UP, b)
+        settle()
+        assertTrue(pieces.last().last)
+        finger.scroll(a, 0f, 100f, area)
+        settle()
+        assertEquals(2, cancels)
+        assertEquals(3, pieces.count { it.first })
     }
 }

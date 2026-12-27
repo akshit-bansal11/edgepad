@@ -17,6 +17,7 @@ import android.view.WindowManager
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import me.akshitbansal.edgepad.Settings
+import kotlin.math.min
 import android.provider.Settings as SystemSettings
 
 /** How far one wheel notch drags, and how far from the edges a scroll stays, in dp. */
@@ -36,8 +37,18 @@ private const val AWAY = 100_000f
 class LaptopControlService : AccessibilityService() {
     /** The share's gate, asked again before every piece of a stroke. */
     private var open: () -> Boolean = { false }
-    private val finger = Finger(::cancelStroke, { open() }, ::stroke)
+    private val finger =
+        Finger(
+            cancel = ::cancelStroke,
+            open = { open() },
+            holdMs = min(SCROLL_HOLD_MS, ViewConfiguration.getLongPressTimeout() - 100L),
+            now = SystemClock::uptimeMillis,
+            hand = ::stroke,
+        )
     private var last: GestureDescription.StrokeDescription? = null
+
+    /** The cancel on its way; a stroke sent before it lands would take its place. */
+    private var cancelling: GestureDescription? = null
 
     override fun onServiceConnected() {
         live = this
@@ -139,6 +150,7 @@ class LaptopControlService : AccessibilityService() {
                 last?.continueStroke(path, 0, ms, !lift) ?: return false
             }
         last = next
+        cancelling = null
         val gesture = GestureDescription.Builder().addStroke(next).build()
         val result =
             object : GestureResultCallback() {
@@ -156,12 +168,23 @@ class LaptopControlService : AccessibilityService() {
     }
 
     // A new gesture that does not continue the old one is how Android cancels it: the app gets ACTION_CANCEL.
-    private fun cancelStroke() {
+    private fun cancelStroke(): Boolean {
         last = null
         val away = Path()
         away.moveTo(AWAY, AWAY)
         val gesture = GestureDescription.Builder().addStroke(GestureDescription.StrokeDescription(away, 0, 1)).build()
-        dispatchGesture(gesture, null, null)
+        cancelling = gesture
+        val result =
+            object : GestureResultCallback() {
+                override fun onCompleted(gestureDescription: GestureDescription?) {
+                    if (cancelling === gesture) finger.done()
+                }
+
+                override fun onCancelled(gestureDescription: GestureDescription?) {
+                    if (cancelling === gesture) finger.lost()
+                }
+            }
+        return dispatchGesture(gesture, result, null)
     }
 
     private fun type(text: String) {
