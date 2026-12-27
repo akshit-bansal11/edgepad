@@ -4,6 +4,7 @@ using System.Drawing.Imaging;
 using System.Runtime.InteropServices;
 using System.Windows.Forms.Automation;
 using Edgepad.Controls;
+using Edgepad.Injection;
 using Edgepad.Protocol;
 using Edgepad.Streaming;
 
@@ -310,6 +311,12 @@ internal sealed partial class DesktopWindow : Form
     // Windows's (Alt+F4) or AltGr's, which types. Escape is Back while the phone takes control, and closes otherwise.
     protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
     {
+        // Taken and dropped: it makes no character either.
+        if (Injected())
+        {
+            return true;
+        }
+
         var key = keyData & Keys.KeyCode;
         if ((keyData & Keys.Alt) == 0)
         {
@@ -344,6 +351,11 @@ internal sealed partial class DesktopWindow : Form
     {
         base.OnKeyPress(e);
         e.Handled = true;
+        if (Injected())
+        {
+            return;
+        }
+
         var typed = e.KeyChar;
         if (char.IsHighSurrogate(typed))
         {
@@ -360,15 +372,30 @@ internal sealed partial class DesktopWindow : Form
     protected override void OnMouseWheel(MouseEventArgs e)
     {
         base.OnMouseWheel(e);
-        ScrollPhone(0, e.Delta);
+        if (!Injected())
+        {
+            var (dx, dy) = WheelScroll(e.Delta, (ModifierKeys & Keys.Shift) != 0);
+            ScrollPhone(dx, dy);
+        }
     }
+
+    // As in browsers: with Shift, wheel up is left and wheel down is right.
+    internal static (int Dx, int Dy) WheelScroll(int delta, bool shift) => shift ? (-delta, 0) : (0, delta);
+
+    // Edgepad's own input (a phone's trackpad, dials, media keys) must not go back to the phone shown here. Holds for
+    // the input message being handled.
+    private static bool Injected() => GetMessageExtraInfo() == NativeMethods.OwnInput;
 
     protected override void WndProc(ref Message m)
     {
         // WinForms has no event for a sideways wheel; positive is to the right.
         if (m.Msg == WheelSideways)
         {
-            ScrollPhone((short)(m.WParam.ToInt64() >> 16), 0);
+            if (!Injected())
+            {
+                ScrollPhone((short)(m.WParam.ToInt64() >> 16), 0);
+            }
+
             return;
         }
 
@@ -498,7 +525,7 @@ internal sealed partial class DesktopWindow : Form
 
     private void Pressed(MouseEventArgs e)
     {
-        if (input is not { } control || PhoneControl.Map(e.Location, Target(), clamp: false) is not { } at)
+        if (Injected() || input is not { } control || PhoneControl.Map(e.Location, Target(), clamp: false) is not { } at)
         {
             return;
         }
@@ -523,7 +550,7 @@ internal sealed partial class DesktopWindow : Form
 
     private void Moved(MouseEventArgs e)
     {
-        if ((e.Button & MouseButtons.Left) != 0 && PhoneControl.Map(e.Location, Target(), clamp: true) is { } at)
+        if (!Injected() && (e.Button & MouseButtons.Left) != 0 && PhoneControl.Map(e.Location, Target(), clamp: true) is { } at)
         {
             input?.Move(at.X, at.Y);
         }
@@ -531,7 +558,7 @@ internal sealed partial class DesktopWindow : Form
 
     private void Released(MouseEventArgs e)
     {
-        if (e.Button == MouseButtons.Left && PhoneControl.Map(e.Location, Target(), clamp: true) is { } at)
+        if (!Injected() && e.Button == MouseButtons.Left && PhoneControl.Map(e.Location, Target(), clamp: true) is { } at)
         {
             input?.Release(at.X, at.Y);
         }
@@ -727,6 +754,10 @@ internal sealed partial class DesktopWindow : Form
     [LibraryImport("user32.dll")]
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     private static partial nint MonitorFromWindow(nint window, uint flags);
+
+    [LibraryImport("user32.dll")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    private static partial nint GetMessageExtraInfo();
 
     // The card's window. The mouse goes through it to the canvas below, so what is clicked maps as it always did.
     private sealed class Surface : System.Windows.Forms.Control

@@ -25,6 +25,9 @@ internal static partial class NativeMethods
     public const uint MouseVirtualDesk = 0x4000;
     public const uint MouseAbsolute = 0x8000;
 
+    /// <summary>The ExtraInfo of every event Edgepad injects, so its phone-screen window can tell them from a person's.</summary>
+    public const nint OwnInput = 0x45504144;
+
     public const uint KeyExtended = 0x0001;
     public const uint KeyUp = 0x0002;
     public const uint KeyUnicode = 0x0004;
