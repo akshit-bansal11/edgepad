@@ -270,7 +270,8 @@ class Finger(
         if (abs(leftX) < HALF_PIXEL) leftX = 0f
         if (abs(leftY) < HALF_PIXEL) leftY = 0f
         val to = area.clamp(Dot(at.x + leftX, at.y + leftY)).whole()
-        // Time for one more piece and the step that may follow it is all that is left. A drag moves once first, or a slow screen would never scroll.
+        // Time for one more piece, and the step that may follow it, is all that is left.
+        // A drag moves once first, or a slow screen would never scroll.
         val late = !sideways && now() - downAt >= holdMs - 2 * MOVE_MS && (moved || to == at)
         when {
             // The pointer has something to say, the scroll turned, or the finger has rested or been down long enough.
