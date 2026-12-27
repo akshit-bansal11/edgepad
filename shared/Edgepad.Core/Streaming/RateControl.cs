@@ -22,6 +22,9 @@ internal sealed class RateControl
     private const int LongestUpWait = 60;
     private const long UpOnTrialMs = 5000;
     private const int RoundTripsKept = 10;
+
+    // Fewer sent and none missed: the gaps between them slow the round trips, which then say nothing of the connection.
+    private const int SparsePictures = 10;
     private static readonly int[] Steps = [MinFps, 30, 45, StartFps, 90, MaxFps];
 
     private readonly Lock gate = new();
@@ -222,7 +225,8 @@ internal sealed class RateControl
     private void Judge(long now)
     {
         var floor = Lowest();
-        lowest.Enqueue(best);
+        var sparse = sent < SparsePictures && missed == 0;
+        lowest.Enqueue(sparse ? int.MaxValue : best);
         while (lowest.Count > RoundTripsKept)
         {
             lowest.Dequeue();
@@ -240,12 +244,16 @@ internal sealed class RateControl
             roundTrip = average;
         }
 
-        var late = acks > 0 && average - floor > LateMs;
+        var late = !sparse && acks > 0 && average - floor > LateMs;
         var full = missed > (sent + missed) * LateShare;
         var busy = worked > 0 && work / worked > BusyShare * 1000 / fps;
         if (!late && !full && !busy)
         {
-            Calm(now);
+            if (!sparse)
+            {
+                Calm(now);
+            }
+
             return;
         }
 

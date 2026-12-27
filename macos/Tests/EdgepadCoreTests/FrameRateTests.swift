@@ -124,4 +124,46 @@ final class FrameRateTests: XCTestCase {
         XCTAssertEqual(rate.fps, 60)
         XCTAssertEqual(rate.bitrate, FrameRate.startBitrate)
     }
+
+    private func few(_ pictures: Int, trip: Int, missed: Int = 0, work: Int = 2) {
+        for _ in 0..<pictures {
+            rate.sent()
+            rate.acked(roundTrip: trip)
+            rate.worked(work)
+        }
+        for _ in 0..<missed {
+            rate.missed()
+        }
+        now += 1000
+        rate.judge(now)
+    }
+
+    func testANearlyStillScreenWithSlowRoundTripsKeepsItsStepAndBitRate() {
+        second(trip: 14)
+        for i in 0..<60 {
+            few(3, trip: i % 2 == 0 ? 31 : 77)
+        }
+        XCTAssertEqual(rate.fps, 60)
+        XCTAssertEqual(rate.bitrate, FrameRate.startBitrate)
+        second(trip: 14)
+        second(trip: 14)
+        XCTAssertEqual(rate.fps, 60)
+        XCTAssertEqual(rate.bitrate, FrameRate.startBitrate)
+    }
+
+    func testFewPicturesWithAMissedOneStillLowerTheBitRate() {
+        few(3, trip: 20, missed: 1)
+        XCTAssertLessThan(rate.bitrate, FrameRate.startBitrate)
+    }
+
+    func testFewPicturesThatTakeTooLongStillStepDown() {
+        few(3, trip: 20, work: 500)
+        XCTAssertEqual(rate.fps, 45)
+    }
+
+    func testTenLatePicturesASecondStillLowerTheBitRate() {
+        second(trip: 14)
+        few(10, trip: 77)
+        XCTAssertLessThan(rate.bitrate, FrameRate.startBitrate)
+    }
 }

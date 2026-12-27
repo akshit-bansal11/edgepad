@@ -148,4 +148,57 @@ public sealed class RateControlTests
 
         Assert.Equal((60, SendWindow.StartBitrate), (rate.Fps, rate.Bitrate));
     }
+
+    [Fact]
+    public void ANearlyStillScreenWithSlowRoundTripsKeepsItsRateAndBitrate()
+    {
+        Seconds(1, roundTrip: 14);
+        for (var i = 0; i < 60; i++)
+        {
+            Few(3, i % 2 == 0 ? 31 : 77);
+        }
+
+        Assert.Equal((60, SendWindow.StartBitrate), (rate.Fps, rate.Bitrate));
+        Seconds(2, roundTrip: 14);
+        Assert.Equal((60, SendWindow.StartBitrate), (rate.Fps, rate.Bitrate));
+    }
+
+    [Fact]
+    public void FewPicturesWithAMissedOneStillLowerTheBitrate()
+    {
+        Few(3, 20, missed: 1);
+        Assert.True(rate.Bitrate < SendWindow.StartBitrate);
+    }
+
+    [Fact]
+    public void FewPicturesThatTakeTooLongToMakeStillStepDown()
+    {
+        Few(3, 20, work: 500);
+        Assert.Equal(45, rate.Fps);
+    }
+
+    [Fact]
+    public void TenLatePicturesASecondStillLowerTheBitrate()
+    {
+        Seconds(1, roundTrip: 14);
+        Few(10, 77);
+        Assert.True(rate.Bitrate < SendWindow.StartBitrate);
+    }
+
+    private void Few(int pictures, int roundTrip, int missed = 0, double work = 5)
+    {
+        for (var n = 0; n < pictures; n++)
+        {
+            rate.Sent();
+            rate.Acked(roundTrip);
+            rate.Worked(work);
+        }
+
+        for (var n = 0; n < missed; n++)
+        {
+            rate.Missed();
+        }
+
+        rate.Tick(now += 1000);
+    }
 }

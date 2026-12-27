@@ -12,6 +12,8 @@ public struct FrameRate {
     private static let usual = 60
     private static let period = 1000
     private static let slackMs = 40
+    // Fewer sent and none missed: the gaps between them slow the round trips, which then say nothing of the link.
+    private static let sparsePictures = 10
     private static let memoryMs = 10_000
     private static let calmMs = 5000
     private static let maxWaitMs = 60_000
@@ -109,19 +111,20 @@ public struct FrameRate {
         }
         let elapsed = now - start
         guard elapsed >= Self.period else { return }
-        lows.removeAll { now - $0.at > Self.memoryMs }
+        let sparse = missedCount == 0 && sentCount < Self.sparsePictures
+        lows.removeAll { now - $0.at > Self.memoryMs || (sparse && $0.at == start) }
         low = lows.map(\.ms).min()
         let pictures = sentCount + missedCount
         if pictures > 0 || trips > 0 {
             let trip = trips > 0 ? tripSum / trips : nil
             roundTrip = trip ?? roundTrip
-            let slow = trip.map { $0 > (low ?? $0) + Self.slackMs } ?? false
+            let slow = !sparse && (trip.map { $0 > (low ?? $0) + Self.slackMs } ?? false)
             // Above 85 % of the picture's time.
             let heavy = works > 0 && workSum * fps * 100 > works * 85 * 1000
             let full = missedCount * 10 > pictures
             if full || slow || heavy {
                 trouble(now, full: full, late: slow, heavy: heavy)
-            } else {
+            } else if !sparse {
                 calm(now, elapsed)
             }
         }

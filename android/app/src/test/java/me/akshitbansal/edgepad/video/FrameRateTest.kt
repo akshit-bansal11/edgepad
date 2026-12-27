@@ -130,4 +130,53 @@ class FrameRateTest {
         assertEquals(60, supportedRate(120) { it <= 60 })
         assertEquals(24, supportedRate(120) { false })
     }
+
+    private fun few(
+        pictures: Int,
+        roundTripMs: Int,
+        missed: Int = 0,
+        workMs: Long = 1,
+    ) {
+        repeat(pictures) {
+            rate.picture(left = true)
+            rate.acknowledged(roundTripMs)
+            rate.worked(workMs)
+        }
+        repeat(missed) { rate.picture(left = false) }
+        now += 1_000
+        rate.tick(now)
+    }
+
+    @Test
+    fun aNearlyStillScreenWithSlowRoundTripsKeepsItsStepAndBits() {
+        second(roundTripMs = 14)
+        val bits = rate.bitsPerSecond
+        repeat(60) { few(3, if (it % 2 == 0) 31 else 77) }
+        assertEquals(60, rate.step)
+        assertEquals(bits, rate.bitsPerSecond)
+        repeat(2) { second(roundTripMs = 14) }
+        assertEquals(60, rate.step)
+        assertEquals(bits, rate.bitsPerSecond)
+    }
+
+    @Test
+    fun fewPicturesWithAMissedOneStillLoseBits() {
+        val bits = rate.bitsPerSecond
+        few(3, 20, missed = 1)
+        assertTrue(rate.bitsPerSecond < bits)
+    }
+
+    @Test
+    fun fewPicturesThatTakeTooLongStillStepDown() {
+        few(3, 20, workMs = 500)
+        assertEquals(45, rate.step)
+    }
+
+    @Test
+    fun tenLatePicturesASecondStillLoseBits() {
+        second(roundTripMs = 14)
+        val bits = rate.bitsPerSecond
+        few(10, 77)
+        assertTrue(rate.bitsPerSecond < bits)
+    }
 }

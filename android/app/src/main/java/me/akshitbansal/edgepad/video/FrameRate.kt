@@ -92,11 +92,12 @@ class FlexRate {
     /** Once a second. A screen that drew nothing says nothing about the link, so it changes nothing. */
     fun tick(now: Long) {
         while (floors.isNotEmpty() && now - floors.first().first > FLOOR_MS) floors.removeFirst()
-        if (roundTrips > 0) floors.addLast(now to fastest)
+        val sparse = missed == 0 && due < SPARSE_PICTURES
+        if (roundTrips > 0 && !sparse) floors.addLast(now to fastest)
         val floor = floors.minOfOrNull { it.second }
         if (due > 0 || roundTrips > 0) {
-            judge(now, floor)
-            inFlight = room(floor)
+            judge(now, floor, sparse)
+            if (!sparse) inFlight = room(floor)
         }
         due = 0
         missed = 0
@@ -110,13 +111,14 @@ class FlexRate {
     private fun judge(
         now: Long,
         floor: Int?,
+        sparse: Boolean,
     ) {
         if (roundTrips > 0) trip = (roundTripSum / roundTrips).toInt()
-        val late = floor != null && roundTrips > 0 && trip > floor + SLOW_MS
+        val late = !sparse && floor != null && roundTrips > 0 && trip > floor + SLOW_MS
         val full = missed * MISSED_ONE_IN > due
         val busy = works > 0 && workSum * step * PERCENT > works * SECOND_MS * BUSY_PERCENT
         if (!late && !full && !busy) {
-            calmer(now)
+            if (!sparse) calmer(now)
             return
         }
         calm = 0
@@ -172,6 +174,9 @@ class FlexRate {
         const val MAX_IN_FLIGHT = 12
         private const val MISSED_ONE_IN = 10
         private const val SLOW_MS = 40
+
+        // Fewer sent and none missed: the gaps between them slow the round trips, which then say nothing of the link.
+        private const val SPARSE_PICTURES = 10
         private const val BUSY_PERCENT = 85L
         private const val PERCENT = 100L
         private const val SECOND_MS = 1_000L
