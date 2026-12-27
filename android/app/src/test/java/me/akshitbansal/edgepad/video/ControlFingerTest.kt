@@ -441,17 +441,17 @@ class ControlFingerTest {
     }
 
     @Test
-    fun tenQuickNotchesAreOneDragUntilTheHoldLimit() {
-        var cancelledAt = -1L
+    fun tenQuickNotchesAreOneDrag() {
         repeat(10) {
-            finger.scroll(a, 0f, 30f, area)
+            finger.scroll(a, 0f, 64f, area)
             while (answers.isNotEmpty()) answer()
-            if (cancels > 0 && cancelledAt < 0) cancelledAt = time
-            if (cancelledAt < 0) assertEquals(1, pieces.count { it.first })
             time += 45
         }
-        assertTrue(cancelledAt >= SCROLL_HOLD_MS - 50)
+        assertTrue(time > SCROLL_HOLD_MS)
+        assertEquals(1, pieces.count { it.first })
+        assertEquals(0, cancels)
         settle()
+        assertEquals(1, cancels)
     }
 
     @Test
