@@ -50,11 +50,17 @@ class LaptopControlService : AccessibilityService() {
             holdMs = min(SCROLL_HOLD_MS, ViewConfiguration.getLongPressTimeout() - 100L),
             now = SystemClock::uptimeMillis,
             clear = { from, to -> Consents.settingBoxes().none { it.crosses(from, to) } },
+            // Magnified, a box is not where it is seen.
+            shut = { Consents.settingShown() && magnified() },
             later = { ms, run -> main.postDelayed(run, ms) },
             note = ::note,
             hand = ::stroke,
         )
     private var last: GestureDescription.StrokeDescription? = null
+
+    // Reading the scale asks no capability; the newer call for it starts at Android 13.
+    @Suppress("DEPRECATION")
+    private fun magnified(): Boolean = magnificationController.scale > 1f
 
     /** The cancel on its way; a stroke sent before it lands would take its place. */
     private var cancelling: GestureDescription? = null

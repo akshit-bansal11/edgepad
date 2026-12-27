@@ -17,6 +17,7 @@ class ControlFingerTest {
     private var open = true
     private var time = 0L
     private var guarded: Box? = null
+    private var magnified = false
     private val timers = mutableListOf<() -> Unit>()
     private val notes = mutableListOf<String>()
     private val finger =
@@ -28,6 +29,7 @@ class ControlFingerTest {
             open = { open },
             now = { time },
             clear = { from, to -> guarded?.crosses(from, to) != true },
+            shut = { magnified },
             later = { _, run -> timers.add(run) },
             note = { notes.add(it) },
         ) { from, to, ms, first, last ->
@@ -290,13 +292,13 @@ class ControlFingerTest {
     }
 
     @Test
-    fun aHorizontalScrollLiftsAndHasNoLimit() {
+    fun aHorizontalScrollEndsInACancelAndHasNoLimit() {
         finger.scroll(a, 100f, 0f, area)
         time += 10_000
         settle()
         assertEquals(1, pieces.count { it.first })
-        assertTrue(pieces.last().last)
-        assertEquals(0, cancels)
+        assertEquals(1, cancels)
+        assertTrue(pieces.none { it.last })
     }
 
     @Test
@@ -305,10 +307,36 @@ class ControlFingerTest {
         finger.scroll(a, 100f, 0f, area)
         finger.scroll(a, 50f, 0f, area)
         settle()
-        assertEquals(1, cancels)
+        assertEquals(2, cancels)
         assertEquals(2, pieces.count { it.first })
         assertEquals(Dot(670f, 500f), pieces.last().to)
-        assertTrue(pieces.last().last)
+    }
+
+    @Test
+    fun noRunOfScrollsAndTurnsEverLifts() {
+        val notches = listOf(0f to 40f, 0f to -40f, 40f to 0f, -40f to 0f)
+        // Every run of three, with the piece in flight finished or not between notches.
+        for (run in 0 until 64) {
+            for (finishing in 0 until 4) {
+                val order = listOf(run % 4, run / 4 % 4, run / 16)
+                order.forEachIndexed { index, notch ->
+                    finger.scroll(a, notches[notch].first, notches[notch].second, area)
+                    if (index < 2 && finishing and (1 shl index) != 0) finger.done()
+                }
+                repeat(100) { finger.done() }
+                assertTrue("$order $finishing", pieces.none { it.last })
+                pieces.clear()
+            }
+        }
+    }
+
+    @Test
+    fun magnifiedBesideASettingNothingIsSent() {
+        magnified = true
+        finger.pointer(Press.DOWN, a)
+        finger.scroll(a, 0f, 100f, area)
+        finger.scroll(a, 100f, 0f, area)
+        assertTrue(pieces.isEmpty())
     }
 
     @Test

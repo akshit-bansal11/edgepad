@@ -54,11 +54,11 @@ fun interface Hand {
  *
  * [open] is asked right before every piece: closed lifts nothing into a click, and forgets what waits. [cancel] ends
  * the running stroke without one, as a finger moved or lifted in place would not; after a true, [done] or [lost]
- * follows it too, and nothing is sent until then. A scroll up or down ends that way, so it never clicks, and is down
- * for [holdMs] at most, on the clock [now].
+ * follows it too, and nothing is sent until then. Every scroll ends that way, never with a lift, so it never clicks;
+ * one up or down is down for [holdMs] at most, on the clock [now].
  *
  * A piece that is not [clear] from its start to its end is not sent, and ends the stroke the same way; a scroll up or
- * down is not asked. A callback [later] does not see in time is given up on. [note] is told why, for the log.
+ * down is not asked, unless [shut], which refuses every piece. A callback [later] does not see in time is given up on. [note] is told why, for the log.
  */
 class Finger(
     private val cancel: () -> Boolean = { false },
@@ -66,6 +66,7 @@ class Finger(
     private val holdMs: Long = SCROLL_HOLD_MS,
     private val now: () -> Long = { System.nanoTime() / 1_000_000 },
     private val clear: (from: Dot, to: Dot) -> Boolean = { _, _ -> true },
+    private val shut: () -> Boolean = { false },
     private val later: (ms: Long, run: () -> Unit) -> Unit = { _, _ -> },
     private val note: (String) -> Unit = {},
     private val hand: Hand,
@@ -269,15 +270,11 @@ class Finger(
         return true
     }
 
-    // Sideways lifts, since a pager snaps back on a cancel. Up or down cancels: no click, no long press, no fling.
+    // Cancelled, never lifted: no click, no long press, no fling. A pager settles on its nearest page.
     private fun end() {
-        if (sideways) {
-            send(at, TAP_MS, last = true)
-        } else {
-            down = false
-            scrolling = false
-            sendCancel()
-        }
+        down = false
+        scrolling = false
+        sendCancel()
     }
 
     private fun sendCancel() {
@@ -303,8 +300,8 @@ class Finger(
         first: Boolean = false,
         last: Boolean = false,
     ) {
-        // Up or down ends in a cancel, so it may pass over anything.
-        if (!(scrolling && !sideways) && !clear(at, to)) {
+        // Up or down ends in a cancel before anything can be picked up, so it may pass over a setting.
+        if (shut() || (!(scrolling && !sideways) && !clear(at, to))) {
             note("guarded setting")
             release()
             return
