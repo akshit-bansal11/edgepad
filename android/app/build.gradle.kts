@@ -110,7 +110,7 @@ dependencies {
     // Renders the player logos from their SVGs in their own colours; the platform has no SVG renderer.
     implementation("com.caverock:androidsvg-aar:1.4")
     // Reads the QR code the laptop shows when pairing: the decoder only, no camera and no UI.
-    implementation("com.google.zxing:core:3.5.4")
+    implementation("com.google.zxing:core:3.6.0")
     // The camera for the Scan QR screen: a preview and a frame analyser, bound only while the scanner is open.
     implementation("androidx.camera:camera-camera2:1.7.0")
     implementation("androidx.camera:camera-lifecycle:1.7.0")
