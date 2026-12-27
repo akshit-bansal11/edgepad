@@ -15,6 +15,7 @@ import android.os.Bundle
 import android.os.SystemClock
 import android.text.StaticLayout
 import android.text.TextPaint
+import android.util.Log
 import android.util.TypedValue
 import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
@@ -45,6 +46,9 @@ import me.akshitbansal.edgepad.protocol.Frame
 import me.akshitbansal.edgepad.screens.Carry
 import me.akshitbansal.edgepad.screens.askText
 import me.akshitbansal.edgepad.stateDescriptionCompat
+import me.akshitbansal.edgepad.video.Quiet
+
+private val dialCancelled = Quiet { SystemClock.uptimeMillis() }
 
 /**
  * The control surface: a ruler at each corner that holds a dial, the media pieces wherever the user put
@@ -739,6 +743,8 @@ class ControlSurface(
             }
 
             MotionEvent.ACTION_CANCEL -> {
+                // Something took the touch away mid-slide: an edge swipe of Android's, or the screen going.
+                if (activeDial >= 0 && dialCancelled.due("dial")) Log.w("Edgepad", "Surface: dial cancelled")
                 idleLater()
                 airMouse?.clutchUp()
                 cancelTouches(event.eventTime)
