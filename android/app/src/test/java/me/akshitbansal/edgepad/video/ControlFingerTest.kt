@@ -3,6 +3,7 @@ package me.akshitbansal.edgepad.video
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlin.math.abs
 import kotlin.random.Random
 
 class ControlFingerTest {
@@ -19,23 +20,39 @@ class ControlFingerTest {
     private var time = 0L
     private var guarded: Box? = null
     private var magnified = false
-    private val timers = mutableListOf<() -> Unit>()
+    private val timers = mutableListOf<Pair<Long, () -> Unit>>()
+
+    /** What Android will answer each thing sent, oldest first: false for cancelled. */
+    private val answers = ArrayDeque<Boolean>()
+    private var pressed = false
+    private var still = 0
+    private var refuse = false
+    private var ran = 0
     private val notes = mutableListOf<String>()
     private val finger =
         Finger(
             cancel = {
                 cancels++
+                pressed = false
+                answers.addLast(true)
                 true
             },
             open = { open },
             now = { time },
             clear = { from, to -> guarded?.crosses(from, to) != true },
             shut = { magnified },
-            later = { _, run -> timers.add(run) },
+            later = { ms, run -> timers.add(ms to run) },
             note = { notes.add(it) },
         ) { from, to, ms, first, last ->
+            if (refuse) return@Finger false
             time += ms
             pieces.add(Piece(from, to, first, last))
+            // As Android: a continued piece where nothing moves makes no event, is answered as cancelled, and the
+            // touch stays down.
+            val empty = !first && !last && from == to
+            if (empty) still++
+            pressed = empty || !last
+            answers.addLast(!empty)
             true
         }
     private val area = Area(1000, 2000, margin = 100f, slop = 20f)
@@ -43,16 +60,31 @@ class ControlFingerTest {
     private val b = Dot(510f, 500f)
     private val c = Dot(520f, 500f)
 
-    // Lets every piece sent finish, and those that follow from it.
-    private fun settle() {
-        var finished = 0
-        // A cancel finishes like a piece does.
-        while (finished < pieces.size + cancels) {
-            finished++
-            finger.done()
-            assertTrue("never comes to rest", pieces.size < 100)
-        }
+    private fun answer() {
+        if (answers.removeFirst()) finger.done() else finger.lost()
     }
+
+    // Lets every piece sent finish and every rest run out, and what follows from them.
+    private fun settle() {
+        var turns = 0
+        while (answers.isNotEmpty() || ran < timers.size) {
+            if (answers.isNotEmpty()) {
+                answer()
+            } else {
+                val (ms, run) = timers[ran++]
+                // The longer ones give up on a callback, and every callback here comes.
+                if (ms <= REST_MS) {
+                    time += ms
+                    run()
+                }
+            }
+            assertTrue("never comes to rest", ++turns < 10_000)
+        }
+        assertEquals("a still piece", 0, still)
+    }
+
+    // The pieces that carry travel, without the single steps that ask whether the touch is still there.
+    private fun travel() = pieces.filter { it.first || abs(it.to.x - it.from.x) + abs(it.to.y - it.from.y) != 1f }
 
     @Test
     fun aDragWaitsForEachPieceAndTakesTheNewestPoint() {
@@ -169,10 +201,8 @@ class ControlFingerTest {
         finger.scroll(a, 0f, 50f, area)
         settle()
         // The first stretch is what Android takes to see a drag.
-        assertEquals(Dot(500f, 720f), pieces.last().to)
+        assertEquals(Dot(500f, 720f), travel().last().to)
         assertEquals(1, pieces.count { it.first })
-        val rest = pieces.last()
-        assertEquals(rest.from, rest.to)
         assertEquals(1, cancels)
         assertTrue(pieces.none { it.last })
     }
@@ -181,7 +211,7 @@ class ControlFingerTest {
     fun aScrollLongerThanTheScreenIsSeveralDrags() {
         finger.scroll(Dot(500f, 1900f), 0f, 3000f, area)
         settle()
-        val travelled = pieces.sumOf { (it.to.y - it.from.y).toDouble() }
+        val travelled = travel().sumOf { (it.to.y - it.from.y).toDouble() }
         val drags = pieces.count { it.first }
         assertTrue(drags > 1)
         assertEquals(3000.0 + drags * area.slop, travelled, 1.0)
@@ -241,7 +271,7 @@ class ControlFingerTest {
         guarded = row
         finger.scroll(Dot(500f, 650f), 0f, 300f, area)
         settle()
-        assertEquals(Dot(500f, 970f), pieces.last().to)
+        assertEquals(Dot(500f, 970f), travel().last().to)
         pieces.clear()
         cancels = 0
         finger.scroll(Dot(500f, 650f), 300f, 0f, area)
@@ -252,11 +282,11 @@ class ControlFingerTest {
     @Test
     fun aCallbackThatNeverComesDoesNotStopTheNextPress() {
         finger.pointer(Press.DOWN, a)
-        timers.last()()
+        timers.last().second()
         assertEquals("no callback", notes.single())
         assertEquals(1, cancels)
         // The cancel never lands either.
-        timers.last()()
+        timers.last().second()
         finger.pointer(Press.DOWN, b)
         assertEquals(Piece(b, b, first = true, last = false), pieces.last())
     }
@@ -265,7 +295,7 @@ class ControlFingerTest {
     fun aTimerOfAFinishedPieceChangesNothing() {
         finger.pointer(Press.DOWN, a)
         finger.done()
-        timers.first()()
+        timers.first().second()
         assertTrue(notes.isEmpty())
         assertEquals(0, cancels)
     }
@@ -310,7 +340,7 @@ class ControlFingerTest {
         settle()
         assertEquals(2, cancels)
         assertEquals(2, pieces.count { it.first })
-        assertEquals(Dot(670f, 500f), pieces.last().to)
+        assertEquals(Dot(670f, 500f), travel().last().to)
     }
 
     @Test
@@ -324,8 +354,8 @@ class ControlFingerTest {
                     finger.scroll(a, notches[notch].first, notches[notch].second, area)
                     if (index < 2 && finishing and (1 shl index) != 0) finger.done()
                 }
-                repeat(100) { finger.done() }
-                assertTrue("$order $finishing", pieces.none { it.last })
+                settle()
+                assertTrue("$order $finishing", !pressed && pieces.none { it.last })
                 pieces.clear()
             }
         }
@@ -345,7 +375,7 @@ class ControlFingerTest {
             }
             if (random.nextBoolean()) finger.done()
         }
-        repeat(2000) { finger.done() }
+        settle()
         var end: Dot? = null
         for (piece in pieces) {
             for (dot in listOf(piece.from, piece.to)) {
@@ -376,6 +406,85 @@ class ControlFingerTest {
         finger.scroll(a, 0f, 100f, area)
         finger.scroll(a, 100f, 0f, area)
         assertTrue(pieces.isEmpty())
+    }
+
+    @Test
+    fun oneNotchEndsByItself() {
+        finger.scroll(a, 0f, 64f, area)
+        settle()
+        assertTrue(!pressed && !finger.touching)
+        assertEquals(1, pieces.count { it.first })
+        assertEquals(1, cancels)
+        assertTrue(time <= REST_MS + 50)
+    }
+
+    @Test
+    fun aRestSendsNothingAndKeepsTheFingerDown() {
+        finger.scroll(a, 0f, 64f, area)
+        while (answers.isNotEmpty()) answer()
+        assertEquals(2, pieces.size)
+        assertEquals(0, cancels)
+        assertTrue(finger.touching)
+        val rest = timers.last()
+        // New travel carries the same drag on, and the old rest is of nothing.
+        finger.scroll(a, 0f, 64f, area)
+        rest.second()
+        assertEquals(3, pieces.size)
+        assertEquals(0, cancels)
+        settle()
+        assertEquals(1, pieces.count { it.first })
+        assertEquals(1, cancels)
+    }
+
+    @Test
+    fun tenQuickNotchesAreOneDragUntilTheHoldLimit() {
+        var cancelledAt = -1L
+        repeat(10) {
+            finger.scroll(a, 0f, 30f, area)
+            while (answers.isNotEmpty()) answer()
+            if (cancels > 0 && cancelledAt < 0) cancelledAt = time
+            if (cancelledAt < 0) assertEquals(1, pieces.count { it.first })
+            time += 45
+        }
+        assertTrue(cancelledAt >= SCROLL_HOLD_MS - 50)
+        settle()
+    }
+
+    @Test
+    fun aTouchTakenDuringARestIsNeverCancelled() {
+        finger.scroll(a, 0f, 64f, area)
+        while (answers.isNotEmpty()) answer()
+        timers.last().second()
+        // The single step is refused, as it is when a person has touched the phone.
+        finger.lost()
+        assertEquals(0, cancels)
+        assertTrue(!finger.touching)
+    }
+
+    @Test
+    fun aRestsTimerAfterAReleaseAndANewPressChangesNothing() {
+        finger.scroll(a, 0f, 64f, area)
+        while (answers.isNotEmpty()) answer()
+        val rest = timers.last()
+        finger.release()
+        finger.done()
+        finger.pointer(Press.DOWN, b)
+        finger.done()
+        val count = pieces.size
+        rest.second()
+        assertEquals(count, pieces.size)
+        assertEquals(1, cancels)
+        assertTrue(finger.touching)
+    }
+
+    @Test
+    fun aContinuedPieceThatCannotBeSentEndsTheTouch() {
+        finger.pointer(Press.DOWN, a)
+        finger.done()
+        refuse = true
+        finger.pointer(Press.MOVE, b)
+        assertEquals(1, cancels)
+        assertTrue(!finger.touching)
     }
 
     @Test

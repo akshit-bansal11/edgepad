@@ -7,8 +7,8 @@ import kotlin.math.sign
 private const val TAP_MS = 10L
 private const val MOVE_MS = 8L
 
-/** How long a scroll holds still before it lifts, so that it does not fling; in pieces short enough to move on. */
-private const val REST_MS = 120L
+/** How long a scroll holds still before it ends, so that more travel carries the same drag on. */
+internal const val REST_MS = 120L
 
 /** The longest a scroll up or down stays down; past Android's long press it would pick up what is under it. */
 internal const val SCROLL_HOLD_MS = 300L
@@ -64,6 +64,9 @@ fun interface Hand {
  * follows it too, and nothing is sent until then. Every scroll ends that way, never with a lift, so it never clicks;
  * one up or down is down for [holdMs] at most, on the clock [now].
  *
+ * A piece that goes on with a stroke always moves, or lifts: Android makes nothing of a still one, answers it as
+ * cancelled and keeps the touch down. A rest is therefore waited out on [later], with the finger down and nothing sent.
+ *
  * A piece that is not [clear] from its start to its end is not sent, and ends the stroke the same way; a scroll up or
  * down is not asked, unless [shut], which refuses every piece. A callback [later] does not see in time is given up on. [note] is told why, for the log.
  */
@@ -90,7 +93,11 @@ class Finger(
     private var moved = false
     private var downAt = 0L
     private var sent = 0
-    private var restedMs = 0L
+
+    /** A rest is being waited out; it has run out; nothing has gone since it began. */
+    private var resting = false
+    private var rested = false
+    private var stale = false
     private var leftX = 0f
     private var leftY = 0f
     private var from = Dot(0f, 0f)
@@ -176,6 +183,10 @@ class Finger(
         flying = false
         cancelling = false
         scrolling = false
+        resting = false
+        stale = false
+        // What a rest or a piece still has on the clock is of nothing now.
+        sent++
     }
 
     private fun pump() {
@@ -244,7 +255,7 @@ class Finger(
         turned = false
         moved = false
         downAt = now()
-        restedMs = 0
+        rested = false
         // Down and on past the slop in one piece: nothing rests where it started.
         val slop = Dot(if (sideways) sign(leftX) * area.slop else 0f, if (sideways) 0f else sign(leftY) * area.slop)
         val to = area.clamp(Dot(at.x + slop.x, at.y + slop.y)).whole()
@@ -259,39 +270,60 @@ class Finger(
         if (abs(leftX) < HALF_PIXEL) leftX = 0f
         if (abs(leftY) < HALF_PIXEL) leftY = 0f
         val to = area.clamp(Dot(at.x + leftX, at.y + leftY)).whole()
-        // Time for one more piece is all that is left. A drag moves once first, or a slow screen would never scroll.
-        val late = !sideways && now() - downAt >= holdMs - MOVE_MS && (moved || to == at)
+        // Time for one more piece and the step that may follow it is all that is left. A drag moves once first, or a slow screen would never scroll.
+        val late = !sideways && now() - downAt >= holdMs - 2 * MOVE_MS && (moved || to == at)
         when {
-            // The pointer has something to say, the scroll turned, or the finger has been down long enough.
-            waiting.isNotEmpty() || turned || late -> {
-                end()
+            // The pointer has something to say, the scroll turned, or the finger has rested or been down long enough.
+            waiting.isNotEmpty() || turned || late || rested -> {
+                // After a rest a person may have taken the touch without a word, and a cancel would then end theirs.
+                // A step of one pixel finds out first: Android refuses it, and nothing more is sent.
+                val step = nudge()
+                if (stale && step != at) send(step, MOVE_MS) else end()
             }
 
             to != at -> {
                 leftX -= to.x - at.x
                 leftY -= to.y - at.y
-                restedMs = 0
                 moved = true
                 send(to, MOVE_MS)
             }
 
-            restedMs < REST_MS -> {
-                restedMs += MOVE_MS
-                send(at, MOVE_MS)
-            }
-
             // At rest; travel left over at an edge starts a new drag after this.
             else -> {
-                end()
+                rest()
+                return false
             }
         }
         return true
+    }
+
+    // One pixel along the drag, or back where the area ends.
+    private fun nudge(): Dot {
+        val x = if (sideways) 1f else 0f
+        val on = area.clamp(Dot(at.x + x, at.y + 1 - x)).whole()
+        return if (on != at) on else area.clamp(Dot(at.x - x, at.y - 1 + x)).whole()
+    }
+
+    private fun rest() {
+        if (resting) return
+        resting = true
+        stale = true
+        val held = if (sideways) REST_MS else minOf(REST_MS, holdMs - 2 * MOVE_MS - (now() - downAt))
+        val mine = ++sent
+        later(maxOf(0L, held)) {
+            if (mine == sent) {
+                rested = true
+                pump()
+            }
+        }
     }
 
     // Cancelled, never lifted: no click, no long press, no fling. A pager settles on its nearest page.
     private fun end() {
         down = false
         scrolling = false
+        resting = false
+        sent++
         sendCancel()
     }
 
@@ -326,9 +358,12 @@ class Finger(
         }
         if (!hand.stroke(at, to, ms, first, last)) {
             note("stroke not taken")
-            lost()
+            // Nothing reached Android, so what was down still is, and only this app put it there.
+            if (first) lost() else release()
             return
         }
+        resting = false
+        stale = false
         flying = true
         at = to
         down = !last
