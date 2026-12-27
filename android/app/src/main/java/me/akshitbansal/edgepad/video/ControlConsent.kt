@@ -56,9 +56,10 @@ object Consents {
     /** Edgepad is back in front: what waited behind a question that is still up is dropped. */
     fun returned() {
         // Not the window's visibility, which may not be back yet.
-        val asking = held().any { (view, consent) ->
-            consent != Consent.SETTING && view.isAttachedToWindow && view.isShown
-        }
+        val asking =
+            held().any { (view, consent) ->
+                consent != Consent.SETTING && view.isAttachedToWindow && view.isShown
+            }
         if (asking) LaptopControlService.live?.release()
     }
 
