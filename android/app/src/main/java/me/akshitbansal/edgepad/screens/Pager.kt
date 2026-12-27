@@ -1,6 +1,7 @@
 package me.akshitbansal.edgepad.screens
 
 import android.content.Context
+import android.os.SystemClock
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
@@ -30,6 +31,7 @@ class Pager(
     val row = LinearLayout(context)
     private var page = 0
     private var flung = false
+    private val wheel = WheelPages(SystemClock::uptimeMillis)
 
     init {
         isHorizontalScrollBarEnabled = false
@@ -83,6 +85,17 @@ class Pager(
             page = now
             onPage(now)
         }
+    }
+
+    // A scroll view would slide part of a page by a sideways wheel and rest there.
+    override fun onGenericMotionEvent(event: MotionEvent): Boolean {
+        val across = event.getAxisValue(MotionEvent.AXIS_HSCROLL)
+        if (event.actionMasked != MotionEvent.ACTION_SCROLL || across == 0f || row.childCount == 0) {
+            return super.onGenericMotionEvent(event)
+        }
+        val way = wheel.add(across)
+        if (way != 0) settle(page + if (rtl) -way else way)
+        return true
     }
 
     override fun fling(velocityX: Int) {
