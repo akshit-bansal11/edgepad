@@ -56,7 +56,9 @@ object Consents {
     /** Edgepad is back in front: what waited behind a question that is still up is dropped. */
     fun returned() {
         // Not the window's visibility, which may not be back yet.
-        val asking = views.entries.any { it.value != Consent.SETTING && it.key.isAttachedToWindow && it.key.isShown }
+        val asking = held().any { (view, consent) ->
+            consent != Consent.SETTING && view.isAttachedToWindow && view.isShown
+        }
         if (asking) LaptopControlService.live?.release()
     }
 
@@ -78,8 +80,16 @@ object Consents {
         }
 
     private fun onScreen(setting: Boolean): List<View> =
-        views.entries
-            .filter { (it.value == Consent.SETTING) == setting }
-            .map { it.key }
-            .filter { it.isAttachedToWindow && it.windowVisibility == View.VISIBLE && it.isShown }
+        held()
+            .filter { (view, consent) ->
+                (consent == Consent.SETTING) == setting &&
+                    view.isAttachedToWindow && view.windowVisibility == View.VISIBLE && view.isShown
+            }.map { it.first }
+
+    // One pass that keeps each view it takes: a view collected on the way reads as null and is left out.
+    private fun held(): List<Pair<View, Consent>> =
+        views.entries.mapNotNull { entry ->
+            val view: View? = entry.key
+            view?.let { it to entry.value }
+        }
 }
