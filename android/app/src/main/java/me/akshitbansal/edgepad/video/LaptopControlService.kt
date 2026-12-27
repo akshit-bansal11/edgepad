@@ -56,6 +56,15 @@ class LaptopControlService : AccessibilityService() {
             note = ::note,
             hand = ::stroke,
         )
+    private val own: OwnPress =
+        OwnPress { at ->
+            // Where Android's gestures are refused or a finger of theirs is down, the press is left to that way.
+            if (finger.touching || Consents.settingShown() || magnified(magnifierScale())) {
+                null
+            } else {
+                ownDial(at) { own.end() }
+            }
+        }
     private var last: GestureDescription.StrokeDescription? = null
 
     // Reading asks no capability. From Android 13 this is either magnifier; before it, the full-screen one only.
@@ -89,6 +98,7 @@ class LaptopControlService : AccessibilityService() {
     private fun gone() {
         if (live !== this) return
         live = null
+        own.end()
         finger.lost()
         ShareService.controlSwitched()
     }
@@ -97,10 +107,13 @@ class LaptopControlService : AccessibilityService() {
 
     override fun onInterrupt() = Unit
 
-    fun release() = finger.release()
+    fun release() {
+        own.end()
+        finger.release()
+    }
 
     /** Whether the laptop's own press is on the screen. */
-    val touching: Boolean get() = finger.touching
+    val touching: Boolean get() = own.down || finger.touching
 
     /** [captured] is the size of what the share captures. */
     fun act(
@@ -111,8 +124,10 @@ class LaptopControlService : AccessibilityService() {
         open = stillOpen
         when (input) {
             is ControlInput.Pointer -> {
-                val (width, height) = screen(captured) ?: return finger.release()
-                finger.pointer(input.press, screenDot(input.x, input.y, width, height))
+                val (width, height) = screen(captured) ?: return release()
+                val at = screenDot(input.x, input.y, width, height)
+                // A setting that has appeared since ends it, as a press on one is never given from here.
+                if (!own.take(input.press, at) { open() && !Consents.settingShown() }) finger.pointer(input.press, at)
             }
 
             is ControlInput.Scroll -> {

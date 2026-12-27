@@ -470,6 +470,9 @@ class ControlSurface(
     internal var mediaFromFocus = false
 
     // The touch in progress.
+
+    /** The down time of the newest touch, so that a press of the laptop's can tell a finger has taken over. */
+    internal var touchDownTime = 0L
     internal var activeDial = -1
     internal var lastS = 0f
     internal var buttonDown: ActionId? = null
@@ -673,6 +676,7 @@ class ControlSurface(
         }
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
+                touchDownTime = event.downTime
                 // A blacked-out surface wakes on this touch and still acts on it, so a dial or gesture works blind.
                 wake()
                 requestUnbufferedDispatch(event)
