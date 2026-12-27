@@ -46,6 +46,7 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 ### Fixed
 
 - **The keyboard no longer covers what you type in on Android.** A field under it scrolls into view, the search results in the app list stay on screen sideways, and in Type text, Add by address and a gamepad layout’s name the keyboard’s own key sends, connects or saves.
+- **The transfer card on Windows no longer takes the keyboard** from another Edgepad window when it appears, and a finished one closes by itself.
 - **The lost-link page on Android** names the laptop, not an internal id, counts no attempts while the phone has no network, and shows the connection really in use: a laptop saved as USB and reached over Wi-Fi now reconnects after an outage.
 - **The phone gets a laptop back by itself after a longer Wi-Fi outage.** Tries are no longer used up while there is no network, and a network coming back tries at once.
 - **A file that arrived is no longer reported as failed** on the laptop or the phone when the connection drops just as it finishes: the sender asks again once the connection is back, within a minute, and then says it was sent. This needs 6.0.0 on both ends, and does not yet cover a file of a folder sent from the phone.

@@ -177,16 +177,16 @@ internal enum ToastHeld { No, Pointer, Focus }
 /// <summary>
 /// Whether a finished card stays. A pointer that only rests where the card appeared holds nothing: it has to have moved over
 /// the card since the result appeared, and lets go <see cref="PointerMs"/> after its last movement. The keyboard holds it
-/// while the card is the active window. Pure.
+/// while the card is the active window and the owner asked for it there. Pure.
 /// </summary>
 internal static class ToastHold
 {
     public const int PointerMs = 30_000;
 
     /// <summary>The time to hide at from now on: <paramref name="hideAt"/>, or <paramref name="linger"/> from now while held.</summary>
-    public static (long HideAt, ToastHeld Held) Step(long now, long hideAt, bool inside, long? movedAt, bool active, int linger)
+    public static (long HideAt, ToastHeld Held) Step(long now, long hideAt, bool inside, long? movedAt, bool active, bool asked, int linger)
     {
-        var held = active ? ToastHeld.Focus
+        var held = active && asked ? ToastHeld.Focus
             : inside && movedAt is { } at && now - at <= PointerMs ? ToastHeld.Pointer
             : ToastHeld.No;
         return (held == ToastHeld.No ? hideAt : now + linger, held);
@@ -429,6 +429,7 @@ internal sealed class TransferToast : IDisposable
 
     private sealed class ToastWindow : Form
     {
+        private const int WsExTopMost = 0x00000008;
         private const int WsExToolWindow = 0x00000080;
         private const int WsExNoActivate = 0x08000000;
         private const int Corner = 12;
@@ -468,6 +469,9 @@ internal sealed class TransferToast : IDisposable
 
         private bool cancelClicked;
         private bool userHidden;
+
+        // The owner asked for the keyboard here (Reveal); a card Windows made active by itself is not held by it.
+        private bool asked;
         private long hideAt;
         // The words as laid out, and where: worked out by Relayout, drawn by OnPaint.
         private List<string> titleRows = [];
@@ -503,7 +507,6 @@ internal sealed class TransferToast : IDisposable
             FormBorderStyle = FormBorderStyle.None;
             StartPosition = FormStartPosition.Manual;
             ShowInTaskbar = false;
-            TopMost = true;
             DoubleBuffered = true;
             AutoScaleMode = AutoScaleMode.None;
             KeyPreview = true;
@@ -513,12 +516,14 @@ internal sealed class TransferToast : IDisposable
         }
 
         // The toast is clickable (the buttons, Try again) but must never take the foreground from what the owner is doing.
+        // Above other windows by its style, never by Form.TopMost: showing a TopMost form, WinForms gives it the focus,
+        // which takes the keyboard from another Edgepad window in front, ShowWithoutActivation or not.
         protected override CreateParams CreateParams
         {
             get
             {
                 var parameters = base.CreateParams;
-                parameters.ExStyle |= WsExNoActivate | WsExToolWindow;
+                parameters.ExStyle |= WsExNoActivate | WsExToolWindow | WsExTopMost;
                 return parameters;
             }
         }
@@ -648,6 +653,7 @@ internal sealed class TransferToast : IDisposable
             }
 
             userHidden = false;
+            asked = true;
             Relayout();
             Opacity = 1;
             if (!Visible)
@@ -668,6 +674,7 @@ internal sealed class TransferToast : IDisposable
             built = false;
             cancelClicked = false;
             userHidden = false;
+            asked = false;
             focused = -1;
             if (Visible)
             {
@@ -852,7 +859,7 @@ internal sealed class TransferToast : IDisposable
                 movedAt = inside ? now : movedAt;
             }
 
-            (hideAt, var held) = ToastHold.Step(now, hideAt, inside, movedAt, ActiveForm == this, HideAfterMs);
+            (hideAt, var held) = ToastHold.Step(now, hideAt, inside, movedAt, ActiveForm == this, asked, HideAfterMs);
             if (held != ToastHeld.No)
             {
                 if (!heldLogged && now - shownAt >= ToastHold.PointerMs)
@@ -1032,6 +1039,7 @@ internal sealed class TransferToast : IDisposable
         protected override void OnDeactivate(EventArgs e)
         {
             base.OnDeactivate(e);
+            asked = false;
             if (focused >= 0)
             {
                 focused = -1;
