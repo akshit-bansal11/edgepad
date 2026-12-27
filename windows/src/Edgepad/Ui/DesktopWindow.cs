@@ -311,8 +311,8 @@ internal sealed partial class DesktopWindow : Form
     // Windows's (Alt+F4) or AltGr's, which types. Escape is Back while the phone takes control, and closes otherwise.
     protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
     {
-        // Taken and dropped: it makes no character either.
-        if (Injected())
+        // Taken and dropped: it makes no character either. With Alt it is for Windows, as Alt+F4 is.
+        if ((keyData & Keys.Alt) == 0 && Injected())
         {
             return true;
         }
