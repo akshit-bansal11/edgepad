@@ -41,6 +41,20 @@ class GamepadPlacesTest {
     }
 
     @Test
+    fun theDefaultPlacesLeaveTheTopMiddleToTheHeader() {
+        // The header of the pad and of its editor: at most 328 dp across and 56 dp down.
+        for ((w, h) in screens) {
+            for (layout in GamepadLayout.presets.take(2)) {
+                for (control in layout.fitted(w, h).controls) {
+                    if (control.y * h - ControlGeometry.height(control) / 2 >= 56f) continue
+                    val clear = abs(control.x - 0.5f) * w - ControlGeometry.width(control) / 2
+                    assertTrue("${layout.name} $w x $h ${control.id}", clear >= 163.9f)
+                }
+            }
+        }
+    }
+
+    @Test
     fun aChangedLayoutKeepsItsPlacesAndSizes() {
         val xbox = GamepadLayout.presets.first()
         val moved = xbox.copy(controls = xbox.controls.map { it.copy(x = 0.5f) })

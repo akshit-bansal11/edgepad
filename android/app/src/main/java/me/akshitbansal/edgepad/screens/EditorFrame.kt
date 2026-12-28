@@ -36,6 +36,7 @@ object EditorFrame {
     private const val TOP_DP = 6f
     private const val TITLE_TOP_DP = 15f
     private const val NAME_MAX_DP = 200f
+    private const val EDIT_NAME_MAX_DP = 150f
     private const val UNDERLINE_DP = 28f
     private const val UNDERLINE_TALL_DP = 3f
 
@@ -160,7 +161,7 @@ object EditorFrame {
                 ),
             )
         } else if (centred) {
-            val row = header(ui, title, onBack, open.view)
+            val row = header(ui, title, onBack, open.view, done, onRetitle)
             open.holder = row
             root.addView(
                 row,
@@ -213,30 +214,38 @@ object EditorFrame {
         title: CharSequence,
         onLeave: () -> Unit,
         options: View,
+        done: (() -> Unit)?,
+        onRetitle: (((CharSequence) -> Unit) -> Unit)?,
     ): View =
         LinearLayout(ui.context).apply {
             gravity = Gravity.CENTER_VERTICAL
-            val leave = round(ui, Glyph.Shape.CHEVRON_LEFT, ui.string(R.string.gamepad_leave), onLeave, plain = true)
+            // An editor, which has a Done, goes back; the pad being played is left.
+            val back = ui.string(if (done == null) R.string.gamepad_leave else R.string.back)
+            val leave = round(ui, Glyph.Shape.CHEVRON_LEFT, back, onLeave, plain = true)
             addView(leave, LinearLayout.LayoutParams(ui.dp(Space.TOUCH), ui.dp(Space.TOUCH)))
             val name =
                 ui.text(title, Type.LABEL, ui.palette.ink, face = Type.black).apply {
                     isAccessibilityHeading = true
                     maxLines = 1
                     ellipsize = TextUtils.TruncateAt.END
-                    maxWidth = ui.dp(NAME_MAX_DP)
+                    // Short enough beside Done to pass between the bumpers of a 640 dp screen.
+                    maxWidth = ui.dp(if (done == null) NAME_MAX_DP else EDIT_NAME_MAX_DP)
                 }
+            onRetitle?.invoke { name.text = it }
             val column =
                 LinearLayout(ui.context).apply {
                     orientation = LinearLayout.VERTICAL
                     gravity = Gravity.CENTER_HORIZONTAL
                     setPaddingRelative(ui.dp(Space.S), 0, ui.dp(Space.S), 0)
-                    addView(name)
+                    // Its own width: a vertical layout's default would give it the underline's.
+                    addView(name, LinearLayout.LayoutParams(WRAP, WRAP))
                     addView(
                         View(ui.context).apply { setBackgroundColor(ui.palette.accent) },
                         LinearLayout.LayoutParams(ui.dp(UNDERLINE_DP), ui.dp(UNDERLINE_TALL_DP)),
                     )
                 }
             addView(column)
+            done?.let { addView(doneLink(ui, it)) }
             addView(options, LinearLayout.LayoutParams(ui.dp(Space.TOUCH), ui.dp(Space.TOUCH)))
         }
 

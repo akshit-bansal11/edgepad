@@ -106,6 +106,8 @@ object GamepadLayoutScreen {
             canvas,
             onBack,
             done = onBack,
+            // In a corner, Done sat on the right bumper.
+            centred = true,
             onRetitle = { set ->
                 canvas.named = { set(ui.string(R.string.gamepad_layout_editing, layoutLabel(ui.context, it))) }
             },
