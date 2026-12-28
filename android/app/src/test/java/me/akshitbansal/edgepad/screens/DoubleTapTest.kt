@@ -5,6 +5,12 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class DoubleTapTest {
+    @Test
+    fun `only a finger past the slop is a drag`() {
+        assertFalse(movedPast(12f, -12f, slop = 12f))
+        assertTrue(movedPast(0f, -13f, slop = 12f))
+    }
+
     private fun twice(
         same: Boolean = true,
         gapMs: Long = 100,

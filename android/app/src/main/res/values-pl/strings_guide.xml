@@ -94,7 +94,7 @@
     <item>Ikona Sterowania u góry powierzchni, potem Gamepad. Otwiera się poziomo.</item>
     <item>Xbox, Xbox (klawisze), Platformówka, Wyścigi i Strzelanka, wybierane w ustawieniach gamepada, za kołem zębatym na gamepadzie.</item>
     <item>Przytrzymaj i przesuń gałkę, stukaj przyciski. Działa kilka palców naraz.</item>
-    <item>Ustawienia gamepada › Edytuj układ. Przeciągaj elementy tam, gdzie lądują kciuki; przytrzymaj jeden, aby zmienić jego rozmiar.</item>
+    <item>Ustawienia gamepada › Edytuj układ. Przeciągaj elementy tam, gdzie lądują kciuki; stuknij dwukrotnie jeden, aby zmienić jego rozmiar.</item>
   </string-array>
 
   <string name="guide_connect_kicker">1 · Połączenie</string>

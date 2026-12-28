@@ -93,7 +93,7 @@
     <item>Kumanda alanının üstündeki Kontroller simgesi, sonra Oyun kumandası. Yatay açılır.</item>
     <item>Xbox, Xbox (tuşlar), Platform, Yarış ve Nişancı; oyun kumandasındaki dişlinin arkasında, Oyun kumandası ayarlarından seçilir.</item>
     <item>Bir çubuğu basılı tutup kaydırın, düğmelere dokunun. Aynı anda birkaç parmak çalışır.</item>
-    <item>Oyun kumandası ayarları › Düzeni düzenle. Kontrolleri başparmaklarınızın geldiği yere sürükleyin; yeniden boyutlandırmak için birine uzun basın.</item>
+    <item>Oyun kumandası ayarları › Düzeni düzenle. Kontrolleri başparmaklarınızın geldiği yere sürükleyin; yeniden boyutlandırmak için birine iki kez dokunun.</item>
   </string-array>
 
   <string name="guide_connect_kicker">1 · Bağlan</string>

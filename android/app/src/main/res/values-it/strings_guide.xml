@@ -94,7 +94,7 @@
     <item>L’icona Controlli in alto nell’area di controllo, poi Gamepad. Si apre in orizzontale.</item>
     <item>Xbox, Xbox (tasti), Platform, Corse e Sparatutto, da scegliere in Impostazioni del gamepad, dietro l’ingranaggio sul gamepad.</item>
     <item>Tieni premuto e fai scorrere uno stick, tocca i pulsanti. Funzionano più dita insieme.</item>
-    <item>Impostazioni del gamepad › Modifica layout. Trascina i controlli dove arrivano i pollici; tieni premuto un controllo per ridimensionarlo.</item>
+    <item>Impostazioni del gamepad › Modifica layout. Trascina i controlli dove arrivano i pollici; tocca due volte un controllo per ridimensionarlo.</item>
   </string-array>
 
   <string name="guide_connect_kicker">1 · Connessione</string>

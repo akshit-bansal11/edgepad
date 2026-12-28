@@ -94,7 +94,7 @@
     <item>Das Steuerungssymbol oben auf der Steuerfläche, dann Gamepad. Es öffnet sich im Querformat.</item>
     <item>Xbox, Xbox-Tasten, Jump’n’Run, Rennspiel und Shooter, ausgewählt in den Gamepad-Einstellungen hinter dem Zahnrad auf dem Gamepad.</item>
     <item>Halte einen Stick und wische, tippe die Tasten. Mehrere Finger gleichzeitig funktionieren.</item>
-    <item>Gamepad-Einstellungen › Layout bearbeiten. Zieh die Elemente dorthin, wo deine Daumen landen; drücke eines lange, um seine Größe zu ändern.</item>
+    <item>Gamepad-Einstellungen › Layout bearbeiten. Zieh die Elemente dorthin, wo deine Daumen landen; tippe eines doppelt an, um seine Größe zu ändern.</item>
   </string-array>
 
   <string name="guide_connect_kicker">1 · Verbinden</string>

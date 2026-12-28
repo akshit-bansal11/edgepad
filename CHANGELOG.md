@@ -31,7 +31,7 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ### Changed
 
-- **Phone: Overlays has its own row in Settings**, under Look and feel, and a double tap (no longer a hold) opens an overlay's panel in its layout.
+- **Phone: Overlays has its own row in Settings**, under Look and feel, and in both layout editors a double tap, no longer a hold, opens the options.
 - **Phone: coming back to Controls, the tile you came from acts out its tool once**, in half a second, and rests as before. Nothing plays with animations off.
 - **One macro grid on the phone**: scenes, folders and single macros share it, up to 15 to a page. A folder opens in place, a scene runs with a tap, and the search button is beside the gear.
 - **One page shows no page dot**, in every grid.

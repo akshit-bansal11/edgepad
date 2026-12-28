@@ -94,7 +94,7 @@
     <item>Het pictogram Bediening boven aan het bedieningsvlak, dan Gamepad. Het opent liggend.</item>
     <item>Xbox, Xbox-toetsen, Platformer, Racen en Shooter, te kiezen in de Gamepad-instellingen, achter het tandwiel op de gamepad.</item>
     <item>Houd een stick vast en schuif, tik op de knoppen. Meerdere vingers tegelijk werken.</item>
-    <item>Gamepad-instellingen › Indeling bewerken. Sleep elementen naar waar je duimen landen; houd er een ingedrukt om de grootte te wijzigen.</item>
+    <item>Gamepad-instellingen › Indeling bewerken. Sleep elementen naar waar je duimen landen; dubbeltik op een element om de grootte te wijzigen.</item>
   </string-array>
 
   <string name="guide_connect_kicker">1 · Verbinden</string>

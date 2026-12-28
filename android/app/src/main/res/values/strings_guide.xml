@@ -94,7 +94,7 @@
     <item>The Controls icon at the top of the surface, then Gamepad. It opens sideways.</item>
     <item>Xbox, Xbox keys, Platformer, Racing and Shooter, picked in Gamepad settings, behind the gear on the gamepad.</item>
     <item>Hold and slide a stick, tap the buttons. Several fingers at once work.</item>
-    <item>Gamepad settings › Edit layout. Drag controls where your thumbs land; long press one to resize it.</item>
+    <item>Gamepad settings › Edit layout. Drag controls where your thumbs land; double-tap one to resize it.</item>
   </string-array>
 
   <string name="guide_connect_kicker">1 · Connect</string>

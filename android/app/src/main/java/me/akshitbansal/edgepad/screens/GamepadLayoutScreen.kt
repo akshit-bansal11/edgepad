@@ -28,14 +28,13 @@ import me.akshitbansal.edgepad.gamepad.InputNames
 import me.akshitbansal.edgepad.gamepad.layoutLabel
 import me.akshitbansal.edgepad.gamepad.layoutLabels
 import me.akshitbansal.edgepad.protocol.PadButton
-import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /**
  * Builds the pad the player uses, on a full-size canvas with a snapping grid like [OverlayLayoutScreen]'s
  * editor: a control near the middle snaps to it, and the centre lines light up to say so.
  *
- * Drag moves a control and a long press opens its menu — what it drives, how big it is, what is written
+ * Drag moves a control and a double tap opens its menu — what it drives, how big it is, what is written
  * on it, and whether it stays at all. The options popup switches between layouts, adds a control, and
  * keeps the named layouts themselves: save as, rename, delete. Everything but a name is picked from a
  * list, because a list is the only kind of input this app draws; see [Editor.askName] for the one
@@ -267,6 +266,8 @@ object GamepadLayoutScreen {
         private var dragging: Control? = null
         private var downX = 0f
         private var downY = 0f
+        private var moved = false
+        private val taps = DoubleTap(context)
 
         init {
             contentDescription = context.getString(R.string.gamepad_layout_title)
@@ -370,47 +371,43 @@ object GamepadLayoutScreen {
                 MotionEvent.ACTION_DOWN -> {
                     downX = event.x
                     downY = event.y
-                    dragging =
+                    val control =
                         layout.controls.lastOrNull {
                             bounds(it, box)
                             box.contains(event.x, event.y)
-                        } ?: return false
-                    postDelayed(holdTick, LONG_PRESS_MS)
+                        }
+                    taps.touched(control?.id)
+                    dragging = control ?: return false
+                    moved = false
                 }
 
                 MotionEvent.ACTION_MOVE -> {
                     val control = dragging ?: return false
-                    if (abs(event.x - downX) > LONG_PRESS_SLOP_DP * density ||
-                        abs(event.y - downY) > LONG_PRESS_SLOP_DP * density
-                    ) {
-                        removeCallbacks(holdTick)
-                    }
-                    val moved = control.copy(x = snap(event.x, width), y = snap(event.y, height))
-                    replace(control, moved)
-                    dragging = moved
-                    setOnCentre(moved.x, moved.y)
+                    // Nothing moves until the finger has, so a tap never shifts a control.
+                    if (!moved && !movedPast(event.x - downX, event.y - downY, TAP_SLOP_DP * density)) return true
+                    moved = true
+                    val to = control.copy(x = snap(event.x, width), y = snap(event.y, height))
+                    replace(control, to)
+                    dragging = to
+                    setOnCentre(to.x, to.y)
                 }
 
                 MotionEvent.ACTION_UP -> {
-                    removeCallbacks(holdTick)
                     val control = dragging
                     dragging = null
                     clearOnCentre()
-                    if (control != null) {
-                        val moved =
-                            abs(event.x - downX) > LONG_PRESS_SLOP_DP * density ||
-                                abs(event.y - downY) > LONG_PRESS_SLOP_DP * density
-                        if (!moved && event.eventTime - event.downTime >= LONG_PRESS_MS) {
-                            showControlMenu(currentControl(control.id) ?: control)
-                        } else {
-                            store.save(layout)
-                        }
+                    if (control != null && moved) {
+                        taps.reset()
+                        store.save(layout)
+                    } else if (control != null && taps.tap(control.id, downX, downY, event.downTime, event.eventTime)) {
+                        buzz(HapticFeedbackConstants.LONG_PRESS)
+                        showControlMenu(control)
                     }
                     performClick()
                 }
 
                 MotionEvent.ACTION_CANCEL -> {
-                    removeCallbacks(holdTick)
+                    taps.reset()
                     dragging = null
                     clearOnCentre()
                 }
@@ -422,8 +419,6 @@ object GamepadLayoutScreen {
             invalidate()
             return true
         }
-
-        private fun currentControl(id: String): Control? = layout.controls.firstOrNull { it.id == id }
 
         private fun replace(
             old: Control,
@@ -691,12 +686,8 @@ object GamepadLayoutScreen {
             }
         }
 
-        /** AND-A-23: a tick when a hold reaches the long press, so it no longer looks like a tap until release. */
-        private val holdTick = Runnable { buzz(HapticFeedbackConstants.LONG_PRESS) }
-
         private companion object {
-            const val LONG_PRESS_MS = 500L
-            const val LONG_PRESS_SLOP_DP = 12f
+            const val TAP_SLOP_DP = 12f
             const val NO_NODES = -1
         }
     }

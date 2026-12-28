@@ -94,7 +94,7 @@
     <item>O ícone Controles no alto da superfície e depois Gamepad. Ele abre em paisagem.</item>
     <item>Xbox, Xbox (teclas), Plataforma, Corrida e Tiro. Você escolhe nas Configurações do gamepad, que abrem pela engrenagem.</item>
     <item>Segure e deslize um analógico, toque nos botões. Vários dedos ao mesmo tempo funcionam.</item>
-    <item>Configurações do gamepad › Editar layout. Arraste os controles para onde seus polegares alcançam; mantenha um pressionado para redimensioná-lo.</item>
+    <item>Configurações do gamepad › Editar layout. Arraste os controles para onde seus polegares alcançam; toque duas vezes em um para redimensioná-lo.</item>
   </string-array>
 
   <string name="guide_connect_kicker">1 · Conectar</string>

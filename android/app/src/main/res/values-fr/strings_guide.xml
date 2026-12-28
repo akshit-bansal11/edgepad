@@ -94,7 +94,7 @@
     <item>L’icône Commandes en haut de l’écran principal, puis Manette. Elle s’ouvre en paysage.</item>
     <item>Xbox, Xbox (touches), Plateforme, Course et Tir, à choisir dans les paramètres de la manette, derrière l’engrenage.</item>
     <item>Maintenez et faites glisser un joystick, appuyez sur les boutons. Plusieurs doigts à la fois fonctionnent.</item>
-    <item>Paramètres de la manette › Modifier la disposition. Placez les commandes là où tombent vos pouces ; appuyez longuement sur l’une d’elles pour la redimensionner.</item>
+    <item>Paramètres de la manette › Modifier la disposition. Placez les commandes là où tombent vos pouces ; touchez deux fois l’une d’elles pour la redimensionner.</item>
   </string-array>
 
   <string name="guide_connect_kicker">1 · Connexion</string>

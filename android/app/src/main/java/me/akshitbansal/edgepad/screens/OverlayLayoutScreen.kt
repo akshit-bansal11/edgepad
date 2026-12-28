@@ -7,7 +7,6 @@ import android.graphics.RectF
 import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
-import android.view.ViewConfiguration
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeProvider
 import android.widget.FrameLayout
@@ -200,12 +199,7 @@ object OverlayLayoutScreen {
         private var downY = 0f
         private var moved = false
 
-        // The last tap that may turn out to be the first of two.
-        private var tapped: OverlayItem? = null
-        private var tappedAt = 0L
-        private var tappedX = 0f
-        private var tappedY = 0f
-        private val taps = ViewConfiguration.get(context)
+        private val taps = DoubleTap(context)
         private val corner = CORNER_DP * density
         private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
         private val fontScale = context.resources.configuration.fontScale
@@ -727,7 +721,7 @@ object OverlayLayoutScreen {
         }
 
         private fun movedFar(event: MotionEvent): Boolean =
-            abs(event.x - downX) > TAP_SLOP_DP * density || abs(event.y - downY) > TAP_SLOP_DP * density
+            movedPast(event.x - downX, event.y - downY, TAP_SLOP_DP * density)
 
         override fun onTouchEvent(event: MotionEvent): Boolean {
             // The open side panel is a window of its own and takes the touches; none reach the canvas under it.
@@ -737,8 +731,7 @@ object OverlayLayoutScreen {
                     downX = event.x
                     downY = event.y
                     val item = items.lastOrNull { hit(it, event.x, event.y) }
-                    // A touch anywhere else in between ends the wait for a second tap.
-                    if (item !== tapped) tapped = null
+                    taps.touched(item?.overlay)
                     dragging = item ?: return false
                     moved = false
                 }
@@ -760,16 +753,17 @@ object OverlayLayoutScreen {
                     dragging = null
                     clearOnCentre()
                     if (moved) {
-                        tapped = null
+                        taps.reset()
                         settings.setOverlayAt(item.overlay, item.at.first, item.at.second)
-                    } else {
-                        tap(item, event)
+                    } else if (taps.tap(item.overlay, downX, downY, event.downTime, event.eventTime)) {
+                        buzz(HapticFeedbackConstants.LONG_PRESS)
+                        openPanel(item)
                     }
                     performClick()
                 }
 
                 MotionEvent.ACTION_CANCEL -> {
-                    tapped = null
+                    taps.reset()
                     dragging?.let { it.at = settings.overlayAt(it.overlay) }
                     dragging = null
                     clearOnCentre()
@@ -781,32 +775,6 @@ object OverlayLayoutScreen {
             }
             invalidate()
             return true
-        }
-
-        /** A finger lifted off [item] without moving: the second tap in time opens its side panel. */
-        private fun tap(
-            item: OverlayItem,
-            up: MotionEvent,
-        ) {
-            val twice =
-                isDoubleTap(
-                    same = item === tapped,
-                    gapMs = up.downTime - tappedAt,
-                    timeoutMs = ViewConfiguration.getDoubleTapTimeout(),
-                    dx = downX - tappedX,
-                    dy = downY - tappedY,
-                    slop = taps.scaledDoubleTapSlop,
-                )
-            if (twice) {
-                tapped = null
-                buzz(HapticFeedbackConstants.LONG_PRESS)
-                openPanel(item)
-                return
-            }
-            tapped = item
-            tappedAt = up.eventTime
-            tappedX = downX
-            tappedY = downY
         }
 
         private companion object {
@@ -854,16 +822,3 @@ internal class OverlayItem(
     var look: OverlayLook,
     var at: Pair<Float, Float>,
 )
-
-/**
- * Whether a tap is the second of a double tap: on the [same] overlay as the first, going down [gapMs] after that one
- * lifted, no later than [timeoutMs], and [dx], [dy] px from where that one went down, within [slop].
- */
-internal fun isDoubleTap(
-    same: Boolean,
-    gapMs: Long,
-    timeoutMs: Int,
-    dx: Float,
-    dy: Float,
-    slop: Int,
-): Boolean = same && gapMs in 0..timeoutMs && dx * dx + dy * dy <= slop * slop

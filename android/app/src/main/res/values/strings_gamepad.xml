@@ -22,7 +22,7 @@
   <string name="gamepad_switch_to_confirm">Switch to %1$s? Yours stays saved. Tap again</string>
   <string name="gamepad_layouts">Layouts</string>
 
-  <!-- One control's menu, opened by a long press. The title is its label and what it drives. -->
+  <!-- One control's menu, opened by a double tap. The title is its label and what it drives. -->
   <string name="gamepad_control_title">%1$s · %2$s</string>
   <string name="gamepad_bind">Binding</string>
   <string name="gamepad_label">Label</string>

@@ -94,7 +94,7 @@
     <item>El icono de Controles, arriba en la superficie, y luego Gamepad. Se abre en horizontal.</item>
     <item>Xbox, Xbox (teclas), Plataformas, Carreras y Disparos. Se eligen en la configuración del gamepad, que se abre con el engranaje.</item>
     <item>Mantén y desliza un stick, toca los botones. Puedes usar varios dedos a la vez.</item>
-    <item>Configuración del gamepad › Editar diseño. Arrastra los controles adonde lleguen tus pulgares; mantén pulsado uno para cambiar su tamaño.</item>
+    <item>Configuración del gamepad › Editar diseño. Arrastra los controles adonde lleguen tus pulgares; toca uno dos veces para cambiar su tamaño.</item>
   </string-array>
 
   <string name="guide_connect_kicker">1 · Conectar</string>
