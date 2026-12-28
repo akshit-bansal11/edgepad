@@ -52,6 +52,7 @@ internal sealed class CodexWatcher : IDisposable
     private readonly Dictionary<string, Tracked> tracked = [];
     private readonly Dictionary<string, (long Size, long Ticks, RolloutTail Tail)> tails = [];
     private readonly Dictionary<string, CacheEntry> cache = [];
+    private readonly Dictionary<string, (DateOnly Day, RolloutTotals Totals)> midnight = [];
     private IDisposable? timer;
     private int watch;
     private int usageIn;
@@ -346,6 +347,19 @@ internal sealed class CodexWatcher : IDisposable
                     tokDay += totals.Tokens;
                     centsDay += cents;
                 }
+                else if (SinceMidnight(file, totals, today) is { } since)
+                {
+                    // A session begun on an earlier day and still going: what it used today, by each event's own time.
+                    // ponytail: a session begun over 30 days ago is not looked at.
+                    var sinceCents = OpenAiPrices.TryGet(totals.Model, out var rate) ? OpenAiPrices.Cents(rate, since) : 0L;
+                    tokDay += since.Tokens;
+                    centsDay += sinceCents;
+                    if (day < start7)
+                    {
+                        tokWeek += since.Tokens;
+                        centsWeek += sinceCents;
+                    }
+                }
             }
         }
 
@@ -395,6 +409,40 @@ internal sealed class CodexWatcher : IDisposable
         cache[key] = new CacheEntry(size, ticks, totals.Model, totals.Input, totals.CachedInput, totals.Output);
         cacheDirty = true;
         return totals;
+    }
+
+    /// <summary>Today's share of a file written today, or null. What it held at midnight is read once a day.</summary>
+    private RolloutTotals? SinceMidnight(FileInfo file, RolloutTotals totals, DateOnly today)
+    {
+        if (DateOnly.FromDateTime(file.LastWriteTimeUtc.ToLocalTime()) < today)
+        {
+            return null;
+        }
+
+        if (!midnight.TryGetValue(file.FullName, out var held) || held.Day != today)
+        {
+            try
+            {
+                using var stream = open(file.FullName);
+                if (CodexRollout.Before(stream, new DateTimeOffset(today.ToDateTime(TimeOnly.MinValue, DateTimeKind.Local))) is not { } before)
+                {
+                    return null;
+                }
+
+                held = (today, before);
+                midnight[file.FullName] = held;
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                return null;
+            }
+        }
+
+        return new RolloutTotals(
+            totals.Model,
+            Math.Max(0, totals.Input - held.Totals.Input),
+            Math.Max(0, totals.CachedInput - held.Totals.CachedInput),
+            Math.Max(0, totals.Output - held.Totals.Output));
     }
 
     // ---- files

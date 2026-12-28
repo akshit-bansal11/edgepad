@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json;
 using Edgepad.Protocol;
 
@@ -96,6 +97,45 @@ internal static class CodexRollout
         return (usage ?? default) with { Model = lastModel };
     }
 
+    /// <summary>
+    /// The cumulative usage as it stood before <paramref name="moment"/>, by each line's own time; null when no usage is stamped
+    /// at or after it, so there is nothing to take apart.
+    /// </summary>
+    public static RolloutTotals? Before(Stream stream, DateTimeOffset moment)
+    {
+        RolloutTotals before = default;
+        var after = false;
+        ForEachLine(stream, dropFirst: false, line =>
+        {
+            if (!Has(line, "total_token_usage"u8))
+            {
+                return;
+            }
+
+            using var doc = Parse(line);
+            if (doc is null || !Str(doc.RootElement, "timestamp", out var stamp)
+                || !DateTimeOffset.TryParse(stamp, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var at)
+                || !Payload(doc.RootElement, out var type, out var payload) || type != "token_count"
+                || !Child(payload, "info", out var info) || !Child(info, "total_token_usage", out var total))
+            {
+                return;
+            }
+
+            if (at < moment)
+            {
+                before = Usage(total);
+            }
+            else
+            {
+                after = true;
+            }
+        });
+        return after ? before : null;
+    }
+
+    private static RolloutTotals Usage(JsonElement total) =>
+        new(null, Count(total, "input_tokens"), Count(total, "cached_input_tokens"), Count(total, "output_tokens"));
+
     private static (string? Model, RolloutTotals? Usage) ScanTotals(Stream stream, bool dropFirst)
     {
         string? model = null;
@@ -119,7 +159,7 @@ internal static class CodexRollout
             }
             else if (type == "token_count" && Child(payload, "info", out var info) && Child(info, "total_token_usage", out var total))
             {
-                usage = new RolloutTotals(null, Count(total, "input_tokens"), Count(total, "cached_input_tokens"), Count(total, "output_tokens"));
+                usage = Usage(total);
             }
         });
         return (model, usage);

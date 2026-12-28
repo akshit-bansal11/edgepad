@@ -323,6 +323,21 @@ public sealed class CodexWatcherTests : IDisposable
     }
 
     [Fact]
+    public void TodayCountsWhatAnEarlierSessionUsedSinceMidnight()
+    {
+        string At(DateTimeOffset at, long input) => RolloutText.Count("null", input).Replace(
+            "\"timestamp\":\"x\"", $"\"timestamp\":\"{at.UtcDateTime.ToString("o", CultureInfo.InvariantCulture)}\"", StringComparison.Ordinal);
+        var yesterday = now - TimeSpan.FromDays(1);
+        Rollout(yesterday, "rollout-long.jsonl", RolloutText.Join(RolloutText.Meta, At(yesterday, 100), At(now, 250)));
+        Watcher.SetWatch(CodexWatcher.AiBit);
+
+        Watcher.Poll();
+
+        var spend = Assert.Single(Spend.Snapshot());
+        Assert.Equal((150L, 250L), (spend.TokToday, spend.TokWeek));
+    }
+
+    [Fact]
     public void SpendBucketsFilesByTheirFolderDate()
     {
         Today("rollout-today.jsonl", Fixture, TimeSpan.FromHours(3));
