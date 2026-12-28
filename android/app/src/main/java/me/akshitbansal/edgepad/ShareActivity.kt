@@ -287,14 +287,13 @@ class ShareActivity : Activity() {
         val heard = watching ?: return
         Transfers.progress.addListener(heard)
         heard(Transfers.progress.snapshot)
-''' + '')
-sub(H, '''    // Try again on the link''', '''    override fun finish() {
+    }
+
+    override fun finish() {
         // Before the window goes, so the app's own card is there when this one leaves.
         showingCard(false)
         super.finish()
     }
-
-    // Try again on the link    }
 
     override fun onStop() {
         showingCard(false)
