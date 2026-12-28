@@ -24,6 +24,7 @@ internal sealed partial class ViewingBar : TopmostForm
     private readonly ToolTip? tip;
     private readonly Action onStop;
     private bool dismissed;
+    private bool crossByMouse;
     private volatile nint window;
 
     // The small round mark the card shrinks to; made at the first cross, shown while the card is hidden.
@@ -66,6 +67,8 @@ internal sealed partial class ViewingBar : TopmostForm
             tip.SetToolTip(close, Strings.Viewing_Hide);
 
             // The view goes on, and the card shrinks to its mark.
+            close.MouseDown += (_, _) => crossByMouse = true;
+            close.KeyDown += (_, _) => crossByMouse = false;
             close.Click += (_, _) => Shrink();
             Controls.Add(close);
         }
@@ -124,8 +127,9 @@ internal sealed partial class ViewingBar : TopmostForm
     {
         mark ??= new MarkForm(AccessibleName!, Restore, onStop) { RightToLeft = RightToLeft };
         PlaceMark();
-        // Pressed from the keyboard, the mark takes it on: Enter there brings the card back.
-        var held = ContainsFocus;
+        // Pressed from the keyboard, the mark takes it on: Enter there brings the card back. A click gives it nothing.
+        var held = ContainsFocus && !crossByMouse;
+        crossByMouse = false;
         mark.Show();
         window = mark.Handle;
         Hide();
