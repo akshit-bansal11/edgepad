@@ -43,7 +43,7 @@ final class AnnotationOverlay {
         // must still reach the apps underneath.
         window.level = .screenSaver
         window.ignoresMouseEvents = true
-        window.collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle]
+        window.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary, .ignoresCycle]
         window.isReleasedWhenClosed = false
         // Not makeKeyAndOrderFront: showing the overlay must not take focus from the owner's app.
         window.orderFrontRegardless()
