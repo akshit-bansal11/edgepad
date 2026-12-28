@@ -126,6 +126,9 @@ class DeckPage(
     // showLazy's: how many places, the tile at each one (null while it has not arrived), the pages, and those drawn.
     private var lazyTile: ((Int) -> DeckTile?)? = null
     private var lazyCount = 0
+
+    /** The list holds a folder or a scene, so every page is planned with a label line. */
+    private var lazyLevel = false
     private var lazyPages: List<IntRange> = emptyList()
     private val filled = HashSet<Int>()
 
@@ -139,7 +142,9 @@ class DeckPage(
         count: Int,
         tileAt: (Int) -> DeckTile?,
         at: Int = 0,
+        level: Boolean = false,
     ) {
+        lazyLevel = level
         lazyTile = tileAt
         lazyCount = count
         page = at
@@ -305,6 +310,7 @@ class DeckPage(
         // ponytail: a tile cannot be dragged onto another page; edge-hover paging would need the pager to scroll
         // under a held tile. Within a page it moves as on a single one, and the pager is held still meanwhile.
         deck.clear()
+        val level = ordered.any { it.named || it.group }
         page =
             drawPager(ui, holder, across, pages, page, { page = it }) { pageHolder, range ->
                 pageDecks.add(pageHolder.deck)
@@ -319,6 +325,7 @@ class DeckPage(
                     rows = rows,
                     onClose = onClose,
                     iconZoom = settings.macroIconZoom,
+                    level = level,
                 )
             }
     }
@@ -367,6 +374,7 @@ class DeckPage(
                 rows = rows.takeUnless { keyboardUp },
                 onClose = onClose,
                 iconZoom = settings.macroIconZoom,
+                level = lazyLevel,
             )
         }
         val side = pageDecks.maxOfOrNull { it.iconSide } ?: 0
