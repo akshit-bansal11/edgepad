@@ -67,7 +67,7 @@
     <value>Wi-Fi lub USB</value>
   </data>
   <data name="Pairing_Mismatched" xml:space="preserve">
-    <value>Ten kod parowania nie pasował. Nic nie zostało sparowane.</value>
+    <value>Ten kod parowania nie pasował. Nic nie zostało sparowane. Zacznij od nowa na telefonie.</value>
   </data>
   <data name="Pairing_TimedOut" xml:space="preserve">
     <value>Czas minął. Nic nie zostało sparowane. Zacznij od nowa na telefonie.</value>

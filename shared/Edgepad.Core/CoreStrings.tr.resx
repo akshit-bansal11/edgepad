@@ -67,7 +67,7 @@
     <value>Wi-Fi veya USB</value>
   </data>
   <data name="Pairing_Mismatched" xml:space="preserve">
-    <value>Eşleştirme kodu uyuşmadı. Hiçbir şey eşleştirilmedi.</value>
+    <value>Eşleştirme kodu uyuşmadı. Hiçbir şey eşleştirilmedi. Telefonda yeniden başlayın.</value>
   </data>
   <data name="Pairing_TimedOut" xml:space="preserve">
     <value>Süre doldu. Hiçbir şey eşleştirilmedi. Telefonda yeniden başlayın.</value>

@@ -67,7 +67,7 @@
     <value>Wi-Fi o USB</value>
   </data>
   <data name="Pairing_Mismatched" xml:space="preserve">
-    <value>Il codice di associazione non corrispondeva. Non è stato associato nulla.</value>
+    <value>Il codice di associazione non corrispondeva. Non è stato associato nulla. Ricomincia dal telefono.</value>
   </data>
   <data name="Pairing_TimedOut" xml:space="preserve">
     <value>Tempo scaduto. Non è stato associato nulla. Ricomincia dal telefono.</value>

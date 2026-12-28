@@ -67,7 +67,7 @@
     <value>Wi-Fi или USB</value>
   </data>
   <data name="Pairing_Mismatched" xml:space="preserve">
-    <value>Код сопряжения не совпал. Сопряжение не выполнено.</value>
+    <value>Код сопряжения не совпал. Сопряжение не выполнено. Начните заново на телефоне.</value>
   </data>
   <data name="Pairing_TimedOut" xml:space="preserve">
     <value>Время вышло. Сопряжение не выполнено. Начните заново на телефоне.</value>

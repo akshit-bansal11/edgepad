@@ -68,7 +68,7 @@
     <value>Wi-Fi of USB</value>
   </data>
   <data name="Pairing_Mismatched" xml:space="preserve">
-    <value>Die koppelcode klopte niet. Er is niets gekoppeld.</value>
+    <value>Die koppelcode klopte niet. Er is niets gekoppeld. Begin opnieuw op de telefoon.</value>
   </data>
   <data name="Pairing_TimedOut" xml:space="preserve">
     <value>De tijd is om. Er is niets gekoppeld. Begin opnieuw op de telefoon.</value>

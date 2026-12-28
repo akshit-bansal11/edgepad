@@ -67,7 +67,7 @@
     <value>Wi-Fi 或 USB</value>
   </data>
   <data name="Pairing_Mismatched" xml:space="preserve">
-    <value>配对码不一致。没有进行任何配对。</value>
+    <value>配对码不一致。没有进行任何配对。请在手机上重新开始。</value>
   </data>
   <data name="Pairing_TimedOut" xml:space="preserve">
     <value>已超时。没有进行任何配对。请在手机上重新开始。</value>

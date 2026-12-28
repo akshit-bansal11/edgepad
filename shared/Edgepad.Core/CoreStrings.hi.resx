@@ -67,7 +67,7 @@
     <value>वाई-फ़ाई या USB</value>
   </data>
   <data name="Pairing_Mismatched" xml:space="preserve">
-    <value>वह पेयरिंग कोड मेल नहीं खाया। कुछ भी पेयर नहीं हुआ।</value>
+    <value>वह पेयरिंग कोड मेल नहीं खाया। कुछ भी पेयर नहीं हुआ। फ़ोन पर फिर से शुरू करें।</value>
   </data>
   <data name="Pairing_TimedOut" xml:space="preserve">
     <value>समय खत्म हो गया। कुछ भी पेयर नहीं हुआ। फ़ोन पर फिर से शुरू करें।</value>

@@ -67,7 +67,7 @@
     <value>Wi-Fi ou USB</value>
   </data>
   <data name="Pairing_Mismatched" xml:space="preserve">
-    <value>Esse código de pareamento não conferiu. Nada foi pareado.</value>
+    <value>Esse código de pareamento não conferiu. Nada foi pareado. Comece de novo no celular.</value>
   </data>
   <data name="Pairing_TimedOut" xml:space="preserve">
     <value>O tempo acabou. Nada foi pareado. Comece de novo no celular.</value>

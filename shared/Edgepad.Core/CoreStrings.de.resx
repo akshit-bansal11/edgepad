@@ -67,7 +67,7 @@
     <value>WLAN oder USB</value>
   </data>
   <data name="Pairing_Mismatched" xml:space="preserve">
-    <value>Der Kopplungscode stimmte nicht überein. Es wurde nichts gekoppelt.</value>
+    <value>Der Kopplungscode stimmte nicht überein. Es wurde nichts gekoppelt. Beginnen Sie am Telefon erneut.</value>
   </data>
   <data name="Pairing_TimedOut" xml:space="preserve">
     <value>Die Zeit ist abgelaufen. Es wurde nichts gekoppelt. Beginne am Handy von vorn.</value>

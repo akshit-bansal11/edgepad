@@ -73,7 +73,7 @@
     <value>Wi-Fi or USB</value>
   </data>
   <data name="Pairing_Mismatched" xml:space="preserve">
-    <value>That pairing code did not match. Nothing was paired.</value>
+    <value>That pairing code did not match. Nothing was paired. Start again on the phone.</value>
   </data>
   <data name="Pairing_TimedOut" xml:space="preserve">
     <value>Time ran out. Nothing was paired. Start again on the phone.</value>

@@ -67,7 +67,7 @@
     <value>عبر Wi-Fi أو USB</value>
   </data>
   <data name="Pairing_Mismatched" xml:space="preserve">
-    <value>رمز الإقران غير مطابق. لم يتم إقران أي شيء.</value>
+    <value>رمز الإقران غير مطابق. لم يتم إقران أي شيء. ابدأ من جديد على الهاتف.</value>
   </data>
   <data name="Pairing_TimedOut" xml:space="preserve">
     <value>انتهى الوقت. لم يتم إقران أي شيء. ابدأ من جديد على الهاتف.</value>

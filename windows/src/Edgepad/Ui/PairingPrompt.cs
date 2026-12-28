@@ -194,7 +194,7 @@ internal sealed class PairingWindow : Form
         Relayout();
     }
 
-    /// <summary>Takes the window down without an answer: the pairing ended, or stopped waiting for one.</summary>
+    /// <summary>The pairing ended, or stopped waiting for an answer: the window says so and stays until it is closed.</summary>
     public void Withdraw()
     {
         if (told)
@@ -202,16 +202,10 @@ internal sealed class PairingWindow : Form
             return;
         }
 
-        // Out of time, not called off: the owner who was reading the phone's code is told nothing was paired, rather
-        // than watching the window vanish and wondering.
-        if (!answered && PairingPrompt.SecondsLeft(deadline, Environment.TickCount64) == 0)
-        {
-            Tell(PairingText.TimedOut, Outcome.Bad);
-            return;
-        }
-
-        answered = true;
-        Close();
+        // Out of time, or called off by the phone: the owner who was reading its code is told nothing was paired, rather than
+        // watching the window vanish and wondering.
+        var timedOut = !answered && PairingPrompt.SecondsLeft(deadline, Environment.TickCount64) == 0;
+        Tell(timedOut ? PairingText.TimedOut : PairingText.NotFinished, Outcome.Bad);
     }
 
     /// <summary>

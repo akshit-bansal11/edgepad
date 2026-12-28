@@ -67,7 +67,7 @@
     <value>Wi-Fi 또는 USB</value>
   </data>
   <data name="Pairing_Mismatched" xml:space="preserve">
-    <value>페어링 코드가 일치하지 않아요. 아무것도 페어링되지 않았어요.</value>
+    <value>페어링 코드가 일치하지 않아요. 아무것도 페어링되지 않았어요. 휴대전화에서 다시 시작하세요.</value>
   </data>
   <data name="Pairing_TimedOut" xml:space="preserve">
     <value>시간이 지났어요. 아무것도 페어링되지 않았어요. 휴대전화에서 다시 시작하세요.</value>

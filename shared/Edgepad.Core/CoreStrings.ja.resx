@@ -67,7 +67,7 @@
     <value>Wi-FiまたはUSB</value>
   </data>
   <data name="Pairing_Mismatched" xml:space="preserve">
-    <value>ペアリングコードが一致しませんでした。ペアリングは行われていません。</value>
+    <value>ペアリングコードが一致しませんでした。ペアリングは行われていません。スマートフォンでやり直してください。</value>
   </data>
   <data name="Pairing_TimedOut" xml:space="preserve">
     <value>時間切れです。ペアリングは行われていません。スマホからやり直してください。</value>
