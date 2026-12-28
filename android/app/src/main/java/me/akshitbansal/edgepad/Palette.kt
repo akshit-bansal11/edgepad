@@ -134,14 +134,15 @@ object Type {
 }
 
 /**
- * The motion durations, in ms, none over 400: press, reveal, scene (UX-27, DES-D07). Every animator takes one of
- * these through [ms] and every ambient loop starts only when [enabled]. Both are the one switch for Remove
+ * The motion durations, in ms: press, reveal, scene. Faster than the house ceilings of UX-27 (160, 300, 400) by the
+ * owner's decision of 2026-12-28. What is not a move between places keeps a length of its own. Every animator takes
+ * one of these through [ms] and every ambient loop starts only when [enabled]. Both are the one switch for Remove
  * animations (the Accessibility page, mirrored into [removed]) and for the system's animation scale at 0.
  */
 object Motion {
-    const val PRESS = 160L
-    const val REVEAL = 300L
-    const val SCENE = 400L
+    const val PRESS = 120L
+    const val REVEAL = 180L
+    const val SCENE = 220L
 
     /** Remove animations: nothing in the app moves, fades or grows. */
     @Volatile var removed = false

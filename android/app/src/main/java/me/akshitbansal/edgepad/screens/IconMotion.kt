@@ -17,21 +17,25 @@ internal fun Context.tinted(
     color: Int,
 ): Drawable = checkNotNull(getDrawable(res)).mutate().apply { setTint(color) }
 
+// An icon's move is a picture to be read, not a change of place, so it does not follow Motion's faster lengths.
+private const val SWING_MS = 400L
+private const val DRAW_MS = 300L
+
 /** How an icon's moving part moves, once, and for how long. */
 internal enum class Move(
     val ms: Long,
 ) {
     /** Something being received: the arrow comes down into the tray. */
-    DROP(Motion.SCENE),
+    DROP(SWING_MS),
 
     /** Done: the tick is drawn from left to right. */
-    DRAW(Motion.REVEAL),
+    DRAW(DRAW_MS),
 
     /** The bell swings from its top. */
-    RING(Motion.SCENE),
+    RING(SWING_MS),
 
     /** The trash can's lid lifts and closes. */
-    LID(Motion.SCENE),
+    LID(SWING_MS),
 }
 
 /** The turns of the moving icons, free of Android types so a JVM test can run them. */
