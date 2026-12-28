@@ -151,27 +151,40 @@ internal sealed class WindowsNotificationMonitor : IDisposable
             try
             {
                 var listener = UserNotificationListener.Current;
+                string? failed = null;
                 while (true)
                 {
-                    // Switched off: nothing is read, and switching on again starts from what is there then.
-                    if (!setting())
+                    try
                     {
-                        seen = null;
-                    }
-                    else
-                    {
-                        var shown = await listener.GetNotificationsAsync(NotificationKinds.Toast);
-                        var now = new HashSet<uint>(shown.Count);
-                        foreach (var notification in shown)
+                        // Switched off: nothing is read, and switching on again starts from what is there then.
+                        if (!setting())
                         {
-                            now.Add(notification.Id);
-                            if (seen is not null && !seen.Contains(notification.Id))
-                            {
-                                Forward(notification);
-                            }
+                            seen = null;
                         }
+                        else
+                        {
+                            var shown = await listener.GetNotificationsAsync(NotificationKinds.Toast);
+                            var now = new HashSet<uint>(shown.Count);
+                            foreach (var notification in shown)
+                            {
+                                now.Add(notification.Id);
+                                if (seen is not null && !seen.Contains(notification.Id))
+                                {
+                                    Forward(notification);
+                                }
+                            }
 
-                        seen = now;
+                            seen = now;
+                        }
+                    }
+                    catch (Exception e) when (e is not OperationCanceledException)
+                    {
+                        // One bad read or toast does not end forwarding; said once while it stays the same.
+                        if (failed != e.GetType().Name)
+                        {
+                            failed = e.GetType().Name;
+                            Log.Write($"Notification forwarding failed and goes on: {failed}");
+                        }
                     }
 
                     await Task.Delay(PollMs, stop);
