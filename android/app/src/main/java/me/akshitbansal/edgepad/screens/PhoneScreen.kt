@@ -81,6 +81,7 @@ class PhoneScreen(
                 add(ui.text(none, Type.LARGE_TITLE, ui.palette.ink, Type.TRACKING_TIGHT, Type.black), Space.S)
             val charging =
                 add(ui.text(ui.string(R.string.phone_charging), Type.SMALL, ui.palette.accent, face = Type.bold))
+            add(View(ui.context), height = ui.dp(Space.S))
             val bar = meter(ui.string(R.string.phone_battery), 0)
             add(View(ui.context), height = ui.dp(Space.S))
             val heat = kv(ui.string(R.string.phone_temperature), none)

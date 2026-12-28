@@ -88,7 +88,7 @@ object GestureScreen {
         Column(ui, box).apply {
             add(air)
             // One line on how it is held, so the switch is not a guess (UX-21).
-            secondary(ui.string(R.string.air_mouse_hint))
+            secondary(ui.string(R.string.air_mouse_hint)).setPadding(0, 0, 0, ui.dp(Space.M))
             add(tuning)
         }
         Column(ui, tuning).apply {
@@ -111,7 +111,7 @@ object GestureScreen {
                     },
                 ) { step -> settings.airDeadZone = deadZoneRange.valueAt(step) },
             )
-            secondary(ui.string(R.string.air_caption))
+            secondary(ui.string(R.string.air_caption)).setPadding(0, 0, 0, ui.dp(Space.M))
         }
         val tune = { on: Boolean -> tuning.visibility = if (on) View.VISIBLE else View.GONE }
         tune(armed)

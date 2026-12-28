@@ -153,7 +153,7 @@ class SystemScreen(
         val grid = StatGridView(ui, if (ui.landscape) LANDSCAPE_COLUMNS else PORTRAIT_COLUMNS, fmt)
         updaters.add { grid.set(it.stats) }
         if (Feature.NETINFO !in s.features) {
-            add(grid)
+            add(grid, Space.M)
             return
         }
         val test = ui.chip(ui.string(R.string.net_speed_start)) { onSpeed(!SpeedStrip.running(state().speed)) }
@@ -173,7 +173,7 @@ class SystemScreen(
                     ),
                 )
             }
-        add(frame)
+        add(frame, Space.M)
         val result = secondary("", topDp = Space.S)
         updaters.add {
             val speed = it.speed

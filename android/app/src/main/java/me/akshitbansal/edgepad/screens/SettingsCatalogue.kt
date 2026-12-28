@@ -265,6 +265,13 @@ internal object SettingsCatalogue {
 
 /** Finds settings by words, ignoring case and accents. */
 internal object SettingsSearch {
+    /** Where a result sits: its page and [group], joined, or the group alone when there is no page or one name. */
+    fun place(
+        page: String?,
+        group: String,
+        join: (String, String) -> String,
+    ): String = if (page == null || page == group) group else join(page, group)
+
     // Latin accents and Arabic vowel marks only: other scripts' marks, such as the Japanese voicing marks, change
     // the letter.
     private val marks = Regex("[\\u0300-\\u036F\\u0610-\\u061A\\u064B-\\u065F\\u0670]")

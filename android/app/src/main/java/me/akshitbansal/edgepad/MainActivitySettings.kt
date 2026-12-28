@@ -189,7 +189,9 @@ private fun MainActivity.resultCard(
         val page = def.page
         val group = ui.string(def.group.label)
         val place =
-            if (page == null) group else ui.string(R.string.settings_status_join, ui.string(page.title), group)
+            SettingsSearch.place(page?.let { ui.string(it.title) }, group) { title, under ->
+                ui.string(R.string.settings_status_join, title, under)
+            }
         val line =
             ui.secondary(place, Type.SMALL, if (page == null) ui.palette.dim else ui.palette.accent).apply {
                 minimumHeight = ui.dp(Space.TOUCH)
@@ -239,6 +241,7 @@ internal fun MainActivity.appearancePage(): View {
     return ui.page(ui.bar("", { navigateBack() }, backLabel = ui.string(R.string.settings_system))) {
         largeTitle(ui.string(R.string.settings_appearance))
         add(AppearanceScreen.previewPanel(ui, preview), Space.M)
+        add(View(ui.context), height = ui.dp(Space.M))
         settingCards(this, SettingPage.APPEARANCE, hooks)
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
             footnote(ui.string(R.string.language_follows_phone))
