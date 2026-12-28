@@ -8,6 +8,7 @@ namespace Edgepad;
 internal sealed partial class TrayContext
 {
     private readonly List<ToolStripItem> stopRows = [];
+    private readonly List<ToolStripItem> allowRows = [];
     private string? viewer;
 
     private bool HiddenView => stopRows.Count > 0;
@@ -33,6 +34,13 @@ internal sealed partial class TrayContext
         }
 
         stopRows.Clear();
+        foreach (var row in allowRows)
+        {
+            menu.Items.Remove(row);
+            row.Dispose();
+        }
+
+        allowRows.Clear();
         var names = TrayRows.Viewers(LiveViews.Shared.All.Select(view => view.Phone), LaptopCamera.In(pin.Folder).Status.Phone);
         foreach (var name in names)
         {
@@ -49,6 +57,15 @@ internal sealed partial class TrayContext
         for (var i = 0; i < stopRows.Count; i++)
         {
             menu.Items.Insert(i + 2, stopRows[i]);
+        }
+
+        // Under them, the way back for each phone that was stopped.
+        foreach (var (address, name) in ViewBlocks.Shared.All)
+        {
+            var label = Strings.Viewing_AllowName.Fill(name);
+            var row = Row(label.Replace("&", "&&", StringComparison.Ordinal), Icons.Eye, () => ViewBlocks.Shared.Allow(address));
+            menu.Items.Insert(stopRows.Count + 2 + allowRows.Count, row);
+            allowRows.Add(row);
         }
 
         viewer = names.Count > 0 ? names[0] : null;

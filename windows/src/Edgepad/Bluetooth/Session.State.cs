@@ -445,7 +445,7 @@ internal sealed partial class Session
     /// </summary>
     private bool StartScreenPeek()
     {
-        if (blobSender is not { } blobs || Interlocked.CompareExchange(ref screenPeekBusy, 1, 0) != 0)
+        if (ViewBlocked || blobSender is not { } blobs || Interlocked.CompareExchange(ref screenPeekBusy, 1, 0) != 0)
         {
             return false;
         }

@@ -57,8 +57,11 @@ internal sealed partial class Session
     private const byte CameraStream = 3;
     private static readonly TimeSpan RefusalPatience = TimeSpan.FromSeconds(3);
 
-    // The owner pressed Stop: this session is shown the screen no more. A viewer that asks again is told so.
-    private volatile bool viewBlocked;
+
+    // The owner pressed Stop: this phone is shown no screen and no camera, on this link or a new one, until allowed again.
+    private bool ViewBlocked => ViewBlocks.Shared.Blocked(address);
+
+    private void BlockViews() => ViewBlocks.Shared.Block(address, link.Label);
 
     private bool Offers(byte kind) =>
         OnNetwork && ((kind == ScreenStream && ScreenCapture.Supported) || (kind is PhoneStream or CameraStream or LaptopCameraStream && Ui is not null));
@@ -280,7 +283,7 @@ internal sealed partial class Session
             return;
         }
 
-        if (viewBlocked)
+        if (ViewBlocked)
         {
             MediaRefusal.Answer(socket.frames, MediaCode.Stopped, RefusalPatience, socket.Dispose);
             return;
@@ -291,8 +294,8 @@ internal sealed partial class Session
             link.Label,
             ui,
             dispatcher.Platform as WindowsPlatform,
-            () => viewBlocked = true,
-            () => viewBlocked,
+            BlockViews,
+            () => ViewBlocked,
             () => !Holds(socket, kind),
             socket.Dispose,
             ScreenAsking,

@@ -11,9 +11,6 @@ internal sealed partial class Session
 {
     private const byte LaptopCameraStream = 4;
 
-    // The owner pressed Stop on the camera's card: this session is shown it no more.
-    private volatile bool cameraBlocked;
-
     private LaptopCamera Lens => LaptopCamera.In(pin.Folder);
 
     // Named only while it can be used: a network link, a window for the card, the switch on and a camera there.
@@ -30,8 +27,8 @@ internal sealed partial class Session
                 stop => CameraCard.Show(ui, link.Label, stop),
                 CameraCapture.Open,
                 (width, height, bitrate) => H264Encoder.TryCreate(width, height, 30, bitrate)),
-            () => cameraBlocked = true,
-            () => cameraBlocked,
+            BlockViews,
+            () => ViewBlocked,
             () => !Holds(socket, LaptopCameraStream),
             socket.Dispose,
             socket.ended.Token).Run();

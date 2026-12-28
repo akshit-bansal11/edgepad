@@ -1125,4 +1125,7 @@ Se olvidaron los teléfonos de confianza, pero no se pudo restablecer el PIN: no
   <data name="Menu_Driver" xml:space="preserve">
     <value>Descargar el &amp;driver del mando</value>
   </data>
+  <data name="Viewing_AllowName" xml:space="preserve">
+    <value>Permitir que {0} vuelva a mirar</value>
+  </data>
 </root>

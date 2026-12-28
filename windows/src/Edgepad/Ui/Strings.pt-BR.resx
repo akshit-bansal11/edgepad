@@ -1125,4 +1125,7 @@ Os celulares confiáveis foram esquecidos, mas não foi possível redefinir o PI
   <data name="Menu_Driver" xml:space="preserve">
     <value>Baixar o driver do contro&amp;le</value>
   </data>
+  <data name="Viewing_AllowName" xml:space="preserve">
+    <value>Permitir que {0} veja novamente</value>
+  </data>
 </root>

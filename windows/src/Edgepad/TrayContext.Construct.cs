@@ -361,6 +361,7 @@ internal sealed partial class TrayContext
         pairedLinks.Changed = relay.Reconcile;
         relay.Away = ShowAway;
         LiveViews.Shared.Changed += OnViews;
+        ViewBlocks.Shared.Changed += OnViews;
         LaptopCamera.In(pin.Folder).Changed += OnViews;
         phoneCamera = new CameraHost(host, pin.Folder);
         phoneCamera.StateChanged += OnViews;
