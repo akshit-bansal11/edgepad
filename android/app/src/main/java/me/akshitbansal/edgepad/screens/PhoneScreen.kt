@@ -104,7 +104,8 @@ class PhoneScreen(
 
     /** Memory and storage, each a title, what is used of the total and a bar. */
     private fun Column.usageCard() {
-        card(Space.M) {
+        // Sideways it heads the second column, level with the first column's first card.
+        card(if (ui.landscape) 0f else Space.M) {
             add(View(ui.context), height = ui.dp(Space.S))
             usage(ui.string(R.string.sys_ram)) { it.memory }
             add(View(ui.context), height = ui.dp(Space.M))

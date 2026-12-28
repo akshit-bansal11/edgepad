@@ -68,6 +68,13 @@ object SettingsScreen {
         Column(ui, list).apply {
             columns(
                 {
+                    // Sideways the second column starts with a header: an unseen one here levels the first cards.
+                    groups.getOrNull(split)?.takeIf { ui.landscape }?.let {
+                        add(ui.section(it.label)).apply {
+                            visibility = View.INVISIBLE
+                            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+                        }
+                    }
                     statusCard(linked, tags, onDevices)
                     groups.take(split).forEach { group(it) }
                 },

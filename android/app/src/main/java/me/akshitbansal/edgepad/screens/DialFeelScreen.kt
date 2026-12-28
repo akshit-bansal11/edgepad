@@ -60,7 +60,8 @@ object DialFeelScreen {
             largeTitle(ui.string(R.string.dial_feel_title))
             columns(
                 { fill { preview.show(settings.dialLength, settings.dialHeight) } },
-                { add(frame, Space.L, ui.dp(PREVIEW_DP)) },
+                // Sideways the preview starts level with the first card.
+                { add(frame, if (ui.landscape) 0f else Space.L, ui.dp(PREVIEW_DP)) },
             )
         }
     }
