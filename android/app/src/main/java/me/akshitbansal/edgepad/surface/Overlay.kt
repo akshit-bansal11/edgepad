@@ -211,6 +211,21 @@ object OverlayPlacement {
         out[1] = (fy * h).coerceIn(halfH, maxOf(h - halfH, halfH))
     }
 
+    /**
+     * The centre's height for a row centred at ([x], [y]) that keeps off the two bottom corners' words: when its
+     * ends reach within [side] of either edge, its bottom stays [tall] above the surface's.
+     */
+    fun aboveCorners(
+        x: Float,
+        y: Float,
+        halfW: Float,
+        halfH: Float,
+        w: Float,
+        h: Float,
+        side: Float,
+        tall: Float,
+    ): Float = if (x - halfW >= side && x + halfW <= w - side) y else minOf(y, h - tall - halfH)
+
     /** As [clampCentre], written as fractions of the surface, for a drag or a nudge to store. */
     fun clampFractions(
         fx: Float,

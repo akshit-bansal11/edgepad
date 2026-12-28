@@ -228,6 +228,10 @@ internal fun ControlSurface.topButtonOffsetDp(
     h: Float,
 ): Float = if (w > h) TOP_BUTTON_OFFSET_LANDSCAPE_DP else TOP_BUTTON_OFFSET_PORTRAIT_DP
 
+// ponytail: how far the bottom corners' words reach, as measured on a 360 dp phone; ask the painter if it varies.
+private const val CORNER_WORDS_WIDE_DP = 68f
+private const val CORNER_WORDS_TALL_DP = 70f
+
 internal fun ControlSurface.layoutPieces(
     w: Float,
     h: Float,
@@ -248,7 +252,23 @@ internal fun ControlSurface.layoutPieces(
         seek = true,
         look = transportLook,
     )
-    OverlayPlacement.clampFractions(tx, ty, (box[2] - box[0]) / 2, (box[3] - box[1]) / 2, w, h, placed)
+    val halfW = (box[2] - box[0]) / 2
+    val halfH = (box[3] - box[1]) / 2
+    OverlayPlacement.clampFractions(tx, ty, halfW, halfH, w, h, placed)
+    // Upright a row with five buttons cannot pass between ZOOM and TABS at 48 dp each, so it goes above them.
+    if (h > w) {
+        placed[1] =
+            OverlayPlacement.aboveCorners(
+                placed[0] * w,
+                placed[1] * h,
+                halfW,
+                maxOf(halfH, touch),
+                w,
+                h,
+                dp(CORNER_WORDS_WIDE_DP + Space.S),
+                dp(CORNER_WORDS_TALL_DP + Space.S),
+            ) / h
+    }
     PieceGeometry.transport(
         w,
         h,
