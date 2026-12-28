@@ -84,6 +84,30 @@ internal class NavBar(
     /** The back link's written name, hidden when it will not fit beside the title. */
     var label: View? = null
 
+    /** The centred title shrinks into what the ends leave, so the back link keeps its words. */
+    private var shrinks = false
+
+    /** Puts a moving page's [title] in the centre, in place of any there, and [line] along the bottom edge. */
+    fun collapse(
+        title: View,
+        line: View,
+        thickness: Int,
+    ) {
+        centred?.visibility = View.GONE
+        val wide = LayoutParams.MATCH_PARENT
+        addView(title, LayoutParams(wide, LayoutParams.WRAP_CONTENT, Gravity.CENTER_VERTICAL))
+        centred = title
+        shrinks = true
+        clipToPadding = false
+        addView(
+            line,
+            LayoutParams(wide, thickness, Gravity.BOTTOM).apply {
+                marginStart = -paddingStart
+                marginEnd = -paddingEnd
+            },
+        )
+    }
+
     // DEV-13 (unproven cause): the last action's box was seen 45 px past the window edge, so half its glyph could
     // not be tapped. Whatever overhangs the right edge is pulled back inside, so the box stays whole and centred.
     override fun onLayout(
@@ -120,14 +144,14 @@ internal class NavBar(
                     it.layoutParams.width = it.measuredWidth
                 }
                 // The same room on both sides, so the title stays centred on the bar and not between its ends.
-                return (ends.maxOfOrNull { it.measuredWidth } ?: 0) + gap
+                return (ends.maxOfOrNull { if (it.visibility == View.GONE) 0 else it.measuredWidth } ?: 0) + gap
             }
-            title.measure(atMost, MeasureSpec.UNSPECIFIED)
+            if (!shrinks) title.measure(atMost, MeasureSpec.UNSPECIFIED)
             label?.visibility = View.VISIBLE
             var side = clear()
             // When the back label and the title cannot both fit, the label gives way to the chevron alone. The
             // back link keeps its full name for TalkBack.
-            if (label != null && title.measuredWidth + 2 * side > room) {
+            if (!shrinks && label != null && title.measuredWidth + 2 * side > room) {
                 label?.visibility = View.GONE
                 side = clear()
             }

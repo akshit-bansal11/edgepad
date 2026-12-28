@@ -39,8 +39,7 @@ object LicencesScreen {
         backLabel: String,
         onBack: () -> Unit,
     ): View =
-        ui.page(ui.bar("", onBack, backLabel = backLabel)) {
-            largeTitle(ui.string(R.string.licences_title))
+        ui.page(ui.bar("", onBack, backLabel = backLabel), title = ui.string(R.string.licences_title)) {
             val half = (WORKS.size + 1) / 2
             columns(
                 { works(ui, WORKS.take(half)) },

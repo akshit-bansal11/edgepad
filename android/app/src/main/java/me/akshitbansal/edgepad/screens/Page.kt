@@ -44,6 +44,7 @@ const val FADE_EDGE_DP = 24f
 private const val CHIP_DP = 32f
 private const val BACK_ICON_DP = 26f
 private const val LEAD_DP = 24f
+private const val MARK_DP = 34f
 
 // A settings row's icon: a rounded square, and the white glyph inside it.
 private const val ROW_ICON_DP = 24f
@@ -108,6 +109,8 @@ class Ui(
         centred: Boolean = false,
         footer: (Column.() -> Unit)? = null,
         scrollBar: Boolean = false,
+        title: CharSequence? = null,
+        mark: View? = null,
         fill: Column.() -> Unit,
     ): LinearLayout {
         val column =
@@ -115,6 +118,7 @@ class Ui(
                 orientation = LinearLayout.VERTICAL
                 if (centred) gravity = Gravity.CENTER_HORIZONTAL
             }
+        if (title != null) column.addView(largeTitle(title, mark))
         Column(this, column).fill()
         val side = dp(Space.PAGE)
         val end = dp(if (footer == null) Space.XL else Space.M)
@@ -130,8 +134,10 @@ class Ui(
         // The padding is the column's, not the scroll view's: a scroll view draws its fades inside its own padding,
         // so padding there put the bottom fade well above the screen's edge as a band with a hard line under it.
         column.setPadding(side, top, side, end)
+        // A title moves only under a bar it can end up in.
+        val moves = title?.let { TitleScroll(context, dp(Space.BAR), collapse(bar as NavBar, it)) }
         val scroll =
-            ScrollView(context).apply {
+            (moves ?: ScrollView(context)).apply {
                 isFillViewport = true
                 isVerticalScrollBarEnabled = scrollBar
                 isScrollbarFadingEnabled = !scrollBar
@@ -173,6 +179,57 @@ class Ui(
             insets
         }
         return root
+    }
+
+    /** A page's name, large at the top of what scrolls, as tall as the bar it slides under. */
+    private fun largeTitle(
+        title: CharSequence,
+        mark: View?,
+    ): View =
+        LinearLayout(context).apply {
+            gravity = Gravity.CENTER_VERTICAL
+            minimumHeight = dp(Space.BAR)
+            setPaddingRelative(dp(Space.XS), 0, 0, 0)
+            if (mark != null) {
+                val side = dp(MARK_DP)
+                addView(mark, LinearLayout.LayoutParams(side, side).apply { marginEnd = dp(Space.M) })
+            }
+            val name =
+                FitTitle(context, Type.LARGE_TITLE, Type.TITLE, true).apply {
+                    text = title
+                    setTextColor(palette.ink)
+                    isAccessibilityHeading = true
+                    onLayoutSide()
+                }
+            addView(name, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        }
+
+    /**
+     * Gives [nav] the small form of [title] and its hairline, both unseen, and returns what brings them in as the
+     * large title leaves: alpha and translation only.
+     */
+    private fun collapse(
+        nav: NavBar,
+        title: CharSequence,
+    ): (Float) -> Unit {
+        val small =
+            FitTitle(context, Type.SMALL_TITLE, Type.TITLE_MIN, false).apply {
+                text = title
+                setTextColor(palette.ink)
+                gravity = Gravity.CENTER
+                // The large title is the page's one heading; this is its picture.
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+                alpha = 0f
+            }
+        val line = hairline().apply { alpha = 0f }
+        nav.collapse(small, line, dp(Space.HAIR))
+        val rise = dp(Space.S)
+        return { progress ->
+            val shown = TitleRules.smallShown(progress)
+            small.alpha = shown
+            small.translationY = (1f - shown) * rise
+            line.alpha = shown
+        }
     }
 
     /** Scrolls the field being typed in above the [covered] bottom of [scroll], when it is under it. */

@@ -113,6 +113,10 @@ object Type {
     /** A top-level screen's large title. */
     const val LARGE_TITLE = 32f
 
+    /** A moving title's small form in the bar, and the least it shrinks to before an ellipsis. */
+    const val SMALL_TITLE = 18f
+    const val TITLE_MIN = 12f
+
     /** The value beside a row. */
     const val VALUE = 15f
 

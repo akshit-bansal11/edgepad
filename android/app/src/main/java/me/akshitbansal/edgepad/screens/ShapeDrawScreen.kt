@@ -120,7 +120,11 @@ object ShapeDrawScreen {
                 }
             // Redraw and Save are pinned below the scrolling list, so they are reachable without scrolling.
             root.addView(
-                ui.page(bar, footer = { add(row, Space.S) }) {
+                ui.page(
+                    bar,
+                    footer = { add(row, Space.S) },
+                    title = ui.string(open?.nameRes ?: R.string.shapes_target_title),
+                ) {
                     card(Space.M) {
                         if (open == null) {
                             groups(ui, targets, chosen, macros) {

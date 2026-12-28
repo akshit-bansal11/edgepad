@@ -65,6 +65,7 @@ object GestureScreen {
             }
         return ui.page(
             ui.bar(ui.string(R.string.settings_gestures), onBack, backLabel = ui.string(R.string.gestures_title)),
+            title = ui.string(R.string.settings_gestures),
         ) {
             add(tabs, Space.M)
             add(rows, Space.M)

@@ -43,7 +43,7 @@ object ShapesScreen {
         val bar =
             ui.bar(ui.string(R.string.shapes_title), onBack, backLabel = ui.string(R.string.gestures_title))
         if (shapes.isEmpty()) {
-            return ui.page(bar, centred = true) {
+            return ui.page(bar, centred = true, title = ui.string(R.string.shapes_title)) {
                 grow()
                 headline(ui.string(R.string.shapes_empty_title), Type.TITLE).gravity = Gravity.CENTER
                 body(ui.string(R.string.shapes_empty_body), Space.L).gravity = Gravity.CENTER
@@ -51,7 +51,7 @@ object ShapesScreen {
                 add(ui.button(ui.string(R.string.shapes_add), Ui.Style.FILLED, onDraw), Space.XL)
             }
         }
-        return ui.page(bar) {
+        return ui.page(bar, title = ui.string(R.string.shapes_title)) {
             card(Space.M) {
                 shapes.forEachIndexed { index, shape ->
                     if (index > 0) hairline()

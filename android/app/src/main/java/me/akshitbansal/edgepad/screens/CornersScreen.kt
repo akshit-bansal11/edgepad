@@ -105,6 +105,7 @@ object CornersScreen {
         fillAssign()
         return ui.page(
             ui.bar(ui.string(R.string.corners_title), onBack, backLabel = ui.string(R.string.settings_dials)),
+            title = ui.string(R.string.corners_title),
         ) {
             card { add(splitControl) }
             columns(

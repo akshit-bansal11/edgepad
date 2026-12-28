@@ -67,6 +67,7 @@ class AppListScreen(
                 ui.icon(Glyph.Shape.REFRESH, ui.string(R.string.refresh), onRefresh),
                 backLabel = ui.string(R.string.macros_title),
             ),
+            title = ui.string(R.string.apps_title),
         ) {
             card { add(searchField(ui, ui.string(R.string.apps_search_hint), ::searched)) }
             list = card(Space.M) {}

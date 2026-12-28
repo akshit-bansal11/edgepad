@@ -84,9 +84,8 @@ object DataUsesScreen {
         backLabel: String,
         onBack: () -> Unit,
     ): View =
-        ui.page(ui.bar("", onBack, backLabel = backLabel)) {
+        ui.page(ui.bar("", onBack, backLabel = backLabel), title = ui.string(R.string.uses_title)) {
             // Flush with the intro under it.
-            largeTitle(ui.string(R.string.uses_title)).setPaddingRelative(0, 0, 0, ui.dp(Space.S))
             body(ui.string(R.string.uses_intro), Space.XS)
             columns(
                 {

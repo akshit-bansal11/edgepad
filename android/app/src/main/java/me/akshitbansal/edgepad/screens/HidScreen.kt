@@ -51,8 +51,10 @@ class HidScreen(
     private val body = LinearLayout(ui.context).apply { orientation = LinearLayout.VERTICAL }
 
     val view: View =
-        ui.page(ui.bar("", onBack, backLabel = ui.string(R.string.pairing_title))) {
-            largeTitle(ui.string(R.string.hid_title))
+        ui.page(
+            ui.bar("", onBack, backLabel = ui.string(R.string.pairing_title)),
+            title = ui.string(R.string.hid_title),
+        ) {
             add(body)
         }
 

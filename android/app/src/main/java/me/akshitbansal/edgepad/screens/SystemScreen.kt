@@ -55,7 +55,7 @@ class SystemScreen(
     private var onPhone = false
 
     val view: View =
-        ui.page(bar) {
+        ui.page(bar, title = ui.string(R.string.sys_title)) {
             add(holder)
             add(phone.body)
         }

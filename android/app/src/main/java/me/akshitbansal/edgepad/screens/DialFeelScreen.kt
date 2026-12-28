@@ -56,8 +56,8 @@ object DialFeelScreen {
                 clipToOutline = true
                 addView(preview)
             }
-        return ui.page(ui.bar("", onBack, backLabel = ui.string(R.string.settings_dials))) {
-            largeTitle(ui.string(R.string.dial_feel_title))
+        val bar = ui.bar("", onBack, backLabel = ui.string(R.string.settings_dials))
+        return ui.page(bar, title = ui.string(R.string.dial_feel_title)) {
             columns(
                 { fill { preview.show(settings.dialLength, settings.dialHeight) } },
                 // Sideways the preview starts level with the first card.

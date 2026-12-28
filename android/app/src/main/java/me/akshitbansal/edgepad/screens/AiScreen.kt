@@ -43,7 +43,7 @@ class AiScreen(
     private val decimal = DecimalFormatSymbols.getInstance().decimalSeparator
     private val holder = LinearLayout(ui.context).apply { orientation = LinearLayout.VERTICAL }
 
-    val view: View = ui.page(bar) { add(holder) }
+    val view: View = ui.page(bar, title = ui.context.getString(R.string.dev_title)) { add(holder) }
 
     init {
         refresh()

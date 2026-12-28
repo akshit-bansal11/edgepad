@@ -228,8 +228,8 @@ internal fun MainActivity.settingCards(
 /** A plain page of Settings: its name over its cards. */
 internal fun MainActivity.settingsPage(page: SettingPage): View {
     val hooks = SettingHooks()
-    return ui.page(ui.bar("", { navigateBack() }, backLabel = ui.string(R.string.settings_system))) {
-        largeTitle(ui.string(page.title))
+    val bar = ui.bar("", { navigateBack() }, backLabel = ui.string(R.string.settings_system))
+    return ui.page(bar, title = ui.string(page.title)) {
         settingCards(this, page, hooks)
     }
 }
@@ -238,8 +238,8 @@ internal fun MainActivity.settingsPage(page: SettingPage): View {
 internal fun MainActivity.appearancePage(): View {
     val preview = AppearanceScreen.Preview(this, settings)
     val hooks = SettingHooks(preview = preview)
-    return ui.page(ui.bar("", { navigateBack() }, backLabel = ui.string(R.string.settings_system))) {
-        largeTitle(ui.string(R.string.settings_appearance))
+    val bar = ui.bar("", { navigateBack() }, backLabel = ui.string(R.string.settings_system))
+    return ui.page(bar, title = ui.string(R.string.settings_appearance)) {
         add(AppearanceScreen.previewPanel(ui, preview), Space.M)
         add(View(ui.context), height = ui.dp(Space.M))
         settingCards(this, SettingPage.APPEARANCE, hooks)
