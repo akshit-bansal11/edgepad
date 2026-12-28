@@ -858,7 +858,8 @@ TEXT 6, the macro icons, arrive only after the phone asks with TEXT 7.`}
             No server, no account, no telemetry. The two devices talk to each other,
             over the local network too when Wi-Fi is on. The apps contact the network
             otherwise only for the daily update check, an update you choose, and the
-            feature you turn on (the speed test). What Edgepad uses lists each
+            feature you turn on (the speed test, remote access through your own relay, and the
+            icon of a macro that opens a web address). What Edgepad uses lists each
             destination. The laptop writes a local log of connections and errors and
             nothing else.
           </li>

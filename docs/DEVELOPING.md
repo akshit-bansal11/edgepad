@@ -37,6 +37,22 @@ Either half can be worked on alone, so install only what the part you are changi
 - **Site:** Node 26.15.1 or later.
 - **The gate:** PowerShell 7 (`pwsh`), which runs `scripts/check.ps1`.
 
+### The Windows webcam
+
+`camera/` is a Rust workspace with its own toolchain file and its own CI gate, `.github/workflows/camera.yml`. `scripts/check.ps1` does not build it.
+
+### CI secrets
+
+Names only; the values live in the repository's Actions secrets.
+
+| Secret | Read by | What it is for |
+| --- | --- | --- |
+| `EDGEPAD_KEYSTORE_BASE64`, `EDGEPAD_KEYSTORE_PASSWORD` | `release.yml` | Signing the APK |
+| `EDGEPAD_UPDATE_KEY_PEM` | `release.yml` | Signing `SHA256SUMS.txt` for updates |
+| `SIGNPATH_API_TOKEN` | `release.yml` | Signing the Windows exe; the steps are skipped without it |
+| `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID` | `site-release.yml` | Deploying the site |
+| `CLAUDE_CODE_OAUTH_TOKEN` | the `claude*.yml` workflows | The Claude jobs |
+
 ### Quality gate
 
 One script checks every app. It formats, lints, builds and tests; CI runs the same script in its non-mutating mode, so the local gate and CI cannot disagree.
