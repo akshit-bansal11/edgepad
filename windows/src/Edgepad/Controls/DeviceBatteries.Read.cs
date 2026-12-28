@@ -32,6 +32,8 @@ internal sealed partial class DeviceBatteries
     private const uint PropertyTypeGuid = 0x0D;
     private const uint PropertyTypeBoolean = 0x11;
     private const uint MaxInterfaceList = 1 << 20;
+    private const int BufferSmall = 26; // CR_BUFFER_SMALL
+    private const int ListTries = 3;
     private const int HeliosReportLength = 65;
     private const ushort HeliosUsagePage = 0xFF01;
 
@@ -57,21 +59,33 @@ internal sealed partial class DeviceBatteries
     private static unsafe List<string> HidPaths()
     {
         HidD_GetHidGuid(out var hid);
-        if (CM_Get_Device_Interface_List_SizeW(out var length, in hid, null, 0) != 0 || length is 0 or > MaxInterfaceList)
+        // An interface that arrives between the size and the list call makes the buffer too small: ask again.
+        for (var attempt = 0; attempt < ListTries; attempt++)
         {
-            return [];
-        }
-
-        var list = new char[length];
-        fixed (char* buffer = list)
-        {
-            if (CM_Get_Device_Interface_ListW(in hid, null, buffer, length, 0) != 0)
+            if (CM_Get_Device_Interface_List_SizeW(out var length, in hid, null, 0) != 0 || length is 0 or > MaxInterfaceList)
             {
-                return [];
+                break;
+            }
+
+            var list = new char[length];
+            int result;
+            fixed (char* buffer = list)
+            {
+                result = CM_Get_Device_Interface_ListW(in hid, null, buffer, length, 0);
+            }
+
+            if (result == 0)
+            {
+                return new string(list).Split('\0', StringSplitOptions.RemoveEmptyEntries).Where(p => UsbHidPath().IsMatch(p)).ToList();
+            }
+
+            if (result != BufferSmall)
+            {
+                break;
             }
         }
 
-        return new string(list).Split('\0', StringSplitOptions.RemoveEmptyEntries).Where(p => UsbHidPath().IsMatch(p)).ToList();
+        return [];
     }
 
     /// <summary>Addresses of the connected Bluetooth LE devices, as X12; a paired one that is not connected is not listed.</summary>
@@ -342,8 +356,12 @@ internal sealed partial class DeviceBatteries
             _ = CancelIoEx(handle, &overlapped);
         }
 
-        return GetOverlappedResult(handle, &overlapped, out moved, true);
+        var completed = GetOverlappedResult(handle, &overlapped, out moved, true);
+        return Answered(completed, moved);
     }
+
+    /// <summary>A request that succeeds and moves nothing is no answer: its empty buffer would read as 0 %.</summary>
+    internal static bool Answered(bool completed, uint moved) => completed && moved > 0;
 
     /// <summary>A connected device's name, kind and level; null when it has no Battery Service to read.</summary>
     private static async Task<Device?> ReadLeAsync(string address, CancellationToken stop)
@@ -353,13 +371,15 @@ internal sealed partial class DeviceBatteries
         var token = limit.Token;
 
         var number = ulong.Parse(address, NumberStyles.HexNumber, CultureInfo.InvariantCulture);
-        using var device = await BluetoothLEDevice.FromBluetoothAddressAsync(number).AsTask(token).WaitAsync(token).ConfigureAwait(false);
+        using var device = await Bounded(
+            BluetoothLEDevice.FromBluetoothAddressAsync(number).AsTask(token), late => late?.Dispose(), token).ConfigureAwait(false);
         if (device is null || device.ConnectionStatus != BluetoothConnectionStatus.Connected)
         {
             return null;
         }
 
-        var services = await device.GetGattServicesForUuidAsync(GattServiceUuids.Battery).AsTask(token).WaitAsync(token).ConfigureAwait(false);
+        var services = await Bounded(
+            device.GetGattServicesForUuidAsync(GattServiceUuids.Battery).AsTask(token), Release, token).ConfigureAwait(false);
         int? level = null;
         try
         {
@@ -382,10 +402,7 @@ internal sealed partial class DeviceBatteries
         }
         finally
         {
-            foreach (var service in services.Services)
-            {
-                service.Dispose();
-            }
+            Release(services);
         }
 
         var appearance = device.Appearance;
@@ -397,6 +414,35 @@ internal sealed partial class DeviceBatteries
             _ => BatteryKind.Other,
         };
         return new Device(BlePrefix + address, [BlePrefix + address], address, kind, device.Name, level);
+    }
+
+    private static void Release(GattDeviceServicesResult result)
+    {
+        foreach (var service in result.Services)
+        {
+            service.Dispose();
+        }
+    }
+
+    /// <summary>
+    /// Waits for <paramref name="task"/> until <paramref name="token"/>. A result that arrives after that goes to
+    /// <paramref name="release"/>, so a late one does not leave the device held.
+    /// </summary>
+    internal static async Task<T> Bounded<T>(Task<T> task, Action<T> release, CancellationToken token)
+    {
+        try
+        {
+            return await task.WaitAsync(token).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException)
+        {
+            _ = task.ContinueWith(
+                late => release(late.Result),
+                CancellationToken.None,
+                TaskContinuationOptions.OnlyOnRanToCompletion,
+                TaskScheduler.Default);
+            throw;
+        }
     }
 
     [LibraryImport("hid.dll")]

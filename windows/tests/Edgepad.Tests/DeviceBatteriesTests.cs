@@ -141,6 +141,43 @@ public class DeviceBatteriesTests
         Assert.Empty(fake.Append("AABBCCDDEEFF"));
     }
 
+    [Theory]
+    [InlineData(true, 4u, true)]
+    [InlineData(true, 0u, false)]
+    [InlineData(false, 4u, false)]
+    public void ARequestThatMovedNothingIsNoAnswer(bool completed, uint moved, bool expected) =>
+        Assert.Equal(expected, DeviceBatteries.Answered(completed, moved));
+
+    [Fact]
+    public async Task AResultThatArrivesTooLateIsReleased()
+    {
+        var pending = new TaskCompletionSource<int>();
+        var released = new TaskCompletionSource<int>();
+        using var limit = new CancellationTokenSource();
+        var bounded = DeviceBatteries.Bounded(pending.Task, released.SetResult, limit.Token);
+
+        await limit.CancelAsync();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => bounded);
+        pending.SetResult(7);
+
+        Assert.Equal(7, await released.Task.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
+    public async Task AReadEndedByTheSessionClosingIsNotLogged()
+    {
+        var pending = new TaskCompletionSource<List<Device>>();
+        List<string> logged = [];
+        using var batteries = new DeviceBatteries(() => ["a"], _ => pending.Task, () => 0, () => { }, logged.Add);
+
+        batteries.Append([], new HashSet<string>());
+        batteries.Dispose();
+        pending.SetCanceled();
+        await batteries.Refreshing;
+
+        Assert.Empty(logged);
+    }
+
     /// <summary>One connected device whose answer and whose presence the test sets.</summary>
     private sealed class Fake : IDisposable
     {

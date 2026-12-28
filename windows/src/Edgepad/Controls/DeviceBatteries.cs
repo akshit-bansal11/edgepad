@@ -140,6 +140,10 @@ internal sealed partial class DeviceBatteries : IDisposable
                 changed();
             }
         }
+        catch (Exception) when (stopped.IsCancellationRequested)
+        {
+            // The phone left during the read: nothing went wrong.
+        }
         catch (Exception e)
         {
             // Top-level boundary of the background read: the last list stays.
