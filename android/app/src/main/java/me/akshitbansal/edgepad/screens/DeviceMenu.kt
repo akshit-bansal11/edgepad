@@ -79,12 +79,12 @@ internal class MenuLine(
     val pick: () -> Unit,
 )
 
-/** A menu of words under [anchor], in the dropdown's look. */
+/** A menu of words under [anchor], in the dropdown's look, its end lined up with that of the card [anchor] sits in. */
 internal fun Ui.showMenu(
     anchor: View,
     lines: List<MenuLine>,
 ) {
-    popup(anchor) { close ->
+    popup(anchor, past = dp(Space.S)) { close ->
         lines.forEachIndexed { i, line ->
             if (line.danger && i > 0) addView(hairline(), ViewGroup.LayoutParams.MATCH_PARENT, dp(Space.HAIR))
             val ink = if (line.danger) palette.danger else palette.ink
@@ -105,9 +105,14 @@ internal fun Ui.showMenu(
     }
 }
 
-/** A popup column under [anchor], right edges lined up, closed by a tap outside it or by what [fill] is handed. */
+/**
+ * A popup column under [anchor], end edges lined up, closed by a tap outside it or by what [fill] is handed. With
+ * [past], the column ends that many pixels beyond the anchor's end, and is given its width before it is placed:
+ * a popup that only wraps its content is placed without one, and ends at the screen's edge.
+ */
 private fun Ui.popup(
     anchor: View,
+    past: Int? = null,
     fill: LinearLayout.(close: () -> Unit) -> Unit,
 ) {
     val window = PopupWindow(context)
@@ -124,7 +129,14 @@ private fun Ui.popup(
     window.isOutsideTouchable = true
     window.setBackgroundDrawable(rounded(palette.card, Space.PANEL_RADIUS))
     window.elevation = dp(ELEVATION_DP).toFloat()
-    window.showAsDropDown(anchor, 0, dp(Space.XS), Gravity.END)
+    var shift = 0
+    if (past != null) {
+        val free = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+        window.contentView.measure(free, free)
+        window.width = window.contentView.measuredWidth
+        shift = if (anchor.layoutDirection == View.LAYOUT_DIRECTION_RTL) -past else past
+    }
+    window.showAsDropDown(anchor, shift, dp(Space.XS), Gravity.END)
     // A rotation or a theme change rebuilds the page under the popup, which would be left holding a dead anchor.
     val closer =
         object : View.OnAttachStateChangeListener {
