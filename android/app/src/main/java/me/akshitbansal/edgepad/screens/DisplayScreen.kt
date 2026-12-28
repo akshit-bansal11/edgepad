@@ -250,7 +250,8 @@ class DisplayScreen(
             )
             if (connect != null && camera != null) {
                 val names = listOf(ui.string(R.string.display_screen_tab), ui.string(R.string.display_camera_tab))
-                val both = ui.segmented(names, 0) { look(it == 1) }
+                // The backing is dark in both themes, so the unchosen label is light in both.
+                val both = ui.segmented(names, 0, ThemeColours.DARK_INK) { look(it == 1) }
                 both.background = ui.rounded(BACKING, Space.CARD_RADIUS)
                 choice = both
                 addView(
