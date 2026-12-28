@@ -23,12 +23,16 @@ internal sealed class PromptGate
         return new Closer(this);
     }
 
-    /// <summary>Held until <paramref name="window"/> is closed or disposed, however that comes about.</summary>
-    public void While(Form window)
+    /// <summary>
+    /// Held until <paramref name="window"/> is closed or disposed, however that comes about, or until the result is disposed
+    /// by a window whose question ended while it stays up.
+    /// </summary>
+    public IDisposable While(Form window)
     {
         var hold = Open();
         window.FormClosed += (_, _) => hold.Dispose();
         window.Disposed += (_, _) => hold.Dispose();
+        return hold;
     }
 
     private sealed class Closer(PromptGate gate) : IDisposable

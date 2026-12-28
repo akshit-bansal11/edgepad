@@ -28,6 +28,17 @@ public sealed class PromptGateTests
     }
 
     [Fact]
+    public void InputComesBackOnceTheQuestionEndsThoughTheWindowStays()
+    {
+        var gate = new PromptGate();
+        using var window = new Form();
+
+        gate.While(window).Dispose();
+
+        Assert.False(gate.Held);
+    }
+
+    [Fact]
     public void InputComesBackHoweverTheWindowCloses()
     {
         var gate = new PromptGate();

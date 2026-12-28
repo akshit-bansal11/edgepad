@@ -61,7 +61,7 @@ internal sealed class PairingPrompt(SynchronizationContext ui, Action<string, Ac
             phone = phoneName;
             window = new PairingWindow(phoneName, source, deadline, onTyped, onOwnerCancelled);
             window.FormClosed += (_, _) => window = null;
-            Injection.PromptGate.Shared.While(window);
+            window.Settled += Injection.PromptGate.Shared.While(window).Dispose;
 
             // Not modal, and not activated: a phone on the same Wi-Fi must not be able to take the keyboard from what the
             // owner is typing. The notification says it is there, and the window waits, on top, until it is clicked.
@@ -187,6 +187,9 @@ internal sealed class PairingWindow : TopmostForm
         Relayout();
     }
 
+    /// <summary>Raised once nothing is asked any more, though the window stays up to say how it went.</summary>
+    public event Action? Settled;
+
     public void Allows(string sentence)
     {
         access.Text = sentence;
@@ -217,6 +220,7 @@ internal sealed class PairingWindow : TopmostForm
         this.outcome = outcome;
         answered = true;
         told = true;
+        Settled?.Invoke();
         tick.Stop();
         countdown.Text = message;
         countdown.AccessibleName = message;
