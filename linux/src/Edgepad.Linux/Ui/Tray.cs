@@ -5,6 +5,7 @@ using Avalonia.Platform;
 using Avalonia.Threading;
 using Edgepad.Dashboard;
 using Edgepad.Platform;
+using Edgepad.Streaming;
 using Edgepad.Updates;
 
 namespace Edgepad.Ui;
@@ -75,6 +76,10 @@ internal sealed class Tray : IDisposable
     private readonly NativeMenu updateMenu = new();
     private bool installable;
     private readonly NativeMenuItem problemRow = new("") { IsEnabled = false, IsVisible = false };
+
+    // The way back for each phone that was stopped, under the problem row.
+    private readonly List<NativeMenuItem> allowRows = [];
+    private readonly NativeMenu menu = new();
     private readonly NativeMenuItem networkRow = Toggle(LinuxStrings.Menu_Network);
     private readonly NativeMenuItem clipboardRow = Toggle(LinuxStrings.Menu_ShareClipboard);
     private readonly NativeMenuItem notifyRow = Toggle(LinuxStrings.Menu_Notifications);
@@ -157,7 +162,6 @@ internal sealed class Tray : IDisposable
         var integrationsGroup = Group(LinuxStrings.Menu_Group_Integrations, integrationsRow, developerRow, developerIntegrationsRow);
         integrationsGroup.IsVisible = LinuxDashboard.Shared is not null;
 
-        var menu = new NativeMenu();
         menu.Add(statusRow);
         menu.Add(updateRow);
         menu.Add(problemRow);
@@ -277,6 +281,24 @@ internal sealed class Tray : IDisposable
     {
         problemRow.Header = text ?? "";
         problemRow.IsVisible = text is not null;
+    }
+
+    /// <summary>One "Allow NAME to view again" row for each stopped phone.</summary>
+    public void SetBlocked(IReadOnlyList<(string Address, string Name)> blocked)
+    {
+        foreach (var row in allowRows)
+        {
+            _ = menu.Items.Remove(row);
+        }
+
+        allowRows.Clear();
+        foreach (var (address, name) in blocked)
+        {
+            var row = new NativeMenuItem(Say.Format(LinuxStrings.Viewing_AllowName, name));
+            row.Click += (_, _) => Safe(() => ViewBlocks.Shared.Allow(address), "Allow viewing");
+            menu.Items.Insert(menu.Items.IndexOf(problemRow) + 1 + allowRows.Count, row);
+            allowRows.Add(row);
+        }
     }
 
     /// <summary>Shows the "Transfers" row, which brings the card back, only while a file moves.</summary>

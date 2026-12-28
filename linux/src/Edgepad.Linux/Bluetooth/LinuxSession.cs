@@ -980,7 +980,7 @@ internal sealed partial class LinuxSession : IDisposable
     /// </summary>
     private bool StartScreenPeek(BlobSender sender)
     {
-        if (!LinuxScreenPeek.Available || Interlocked.CompareExchange(ref screenPeekBusy, 1, 0) != 0)
+        if (ViewBlocked || !LinuxScreenPeek.Available || Interlocked.CompareExchange(ref screenPeekBusy, 1, 0) != 0)
         {
             return false;
         }

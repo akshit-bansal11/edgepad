@@ -780,4 +780,7 @@
   <data name="Macro_FolderClash" xml:space="preserve">
     <value>{0}(이)라는 폴더가 두 개 있습니다. 폴더마다 다른 이름을 지정하세요.</value>
   </data>
+  <data name="Viewing_AllowName" xml:space="preserve">
+    <value>{0}의 보기를 다시 허용</value>
+  </data>
 </root>

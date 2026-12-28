@@ -308,13 +308,10 @@ internal sealed class MacroEditorWindow
         rebuilding = true;
         shown.Clear();
         labels.Clear();
-        for (var index = 0; index < working.Count; index++)
+        foreach (var index in Matches([.. working.Select(Label)], query))
         {
-            if (Label(working[index]).Contains(query, StringComparison.CurrentCultureIgnoreCase))
-            {
-                shown.Add(index);
-                labels.Add(Label(working[index]));
-            }
+            shown.Add(index);
+            labels.Add(Label(working[index]));
         }
 
         var at = shown.IndexOf(select);
@@ -328,6 +325,14 @@ internal sealed class MacroEditorWindow
         }
 
         Refresh();
+    }
+
+    /// <summary>The places of the names that hold the query; of the near ones only when none does.</summary>
+    internal static List<int> Matches(IReadOnlyList<string> names, string query)
+    {
+        var every = Enumerable.Range(0, names.Count).ToList();
+        var found = every.FindAll(index => names[index].Contains(query, StringComparison.CurrentCultureIgnoreCase));
+        return found.Count > 0 ? found : every.FindAll(index => NearName.Holds(names[index], query));
     }
 
     private void Add(Macro macro)

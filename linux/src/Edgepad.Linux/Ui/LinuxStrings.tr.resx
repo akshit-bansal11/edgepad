@@ -776,4 +776,7 @@ Güvenilen telefonlar unutuldu ama PIN sıfırlanamadı: bir ayar dosyası kald�
   <data name="Macro_FolderClash" xml:space="preserve">
     <value>İki klasörün adı {0}. Her klasöre ayrı bir ad verin.</value>
   </data>
+  <data name="Viewing_AllowName" xml:space="preserve">
+    <value>{0} yeniden görüntüleyebilsin</value>
+  </data>
 </root>
