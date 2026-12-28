@@ -647,4 +647,5 @@
   <string name="link_qr_gone">此二维码已被使用或已过期。请在笔记本电脑上显示新的二维码。</string>
   <string name="qr_other_address">此二维码给出的地址与已配对的笔记本电脑不同，未被使用。</string>
   <string name="camera_denied">Edgepad 的相机权限已关闭。请在 Android 设置中允许，或输入代码。</string>
+  <string name="clipboard_too_large">复制的文字超过 %1$d MB，因此未发送。</string>
 </resources>

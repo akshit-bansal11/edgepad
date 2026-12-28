@@ -633,4 +633,5 @@
   <string name="link_qr_gone">이 QR 코드는 이미 사용되었거나 만료되었어요. 노트북에서 새 코드를 표시하세요.</string>
   <string name="qr_other_address">이 QR 코드는 이미 페어링한 노트북의 다른 주소를 알려 줘요. 사용하지 않았어요.</string>
   <string name="camera_denied">Edgepad의 카메라 접근이 꺼져 있어요. Android 설정에서 허용하거나 코드를 입력하세요.</string>
+  <string name="clipboard_too_large">복사한 텍스트가 %1$d MB를 넘어 보내지 않았어요.</string>
 </resources>

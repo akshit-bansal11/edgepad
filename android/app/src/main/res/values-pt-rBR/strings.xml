@@ -681,4 +681,5 @@
   <string name="link_qr_gone">Este código QR já foi usado ou expirou. Mostre um novo no laptop.</string>
   <string name="qr_other_address">Este código QR mostra outro endereço para um laptop já pareado. Ele não foi usado.</string>
   <string name="camera_denied">O acesso à câmera está desativado para o Edgepad. Permita nas configurações do Android ou digite o código.</string>
+  <string name="clipboard_too_large">O texto copiado tem mais de %1$d MB, por isso não foi enviado.</string>
 </resources>

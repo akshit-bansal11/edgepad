@@ -663,4 +663,5 @@
   <string name="link_qr_gone">यह QR कोड पहले इस्तेमाल हो चुका है या खत्म हो गया है। लैपटॉप पर नया दिखाएँ।</string>
   <string name="qr_other_address">यह QR कोड पहले से पेयर किए गए लैपटॉप का अलग पता बताता है। इसका इस्तेमाल नहीं किया गया।</string>
   <string name="camera_denied">Edgepad के लिए कैमरा बंद है। Android की सेटिंग में इसे अनुमति दें, या कोड डालें।</string>
+  <string name="clipboard_too_large">कॉपी किया गया टेक्स्ट %1$d MB से बड़ा है, इसलिए नहीं भेजा गया।</string>
 </resources>

@@ -8,7 +8,11 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.ImageDecoder
 import android.net.Uri
+import android.os.Handler
+import android.os.Looper
 import android.util.Log
+import android.widget.Toast
+import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.link.blob.ClipboardContent
 import me.akshitbansal.edgepad.link.blob.ClipboardSurface
 import me.akshitbansal.edgepad.link.blob.ClipboardSync
@@ -81,6 +85,20 @@ class ClipboardBridge(
     override fun write(content: ClipboardContent) = device.write(content)
 }
 
+/** Calls [show] once for each copied item, told apart by the time Android stamped it with. */
+internal class OncePerClip(
+    private val show: () -> Unit,
+) {
+    private var last: Long? = null
+
+    @Synchronized
+    fun say(stamp: Long) {
+        if (stamp == last) return
+        last = stamp
+        show()
+    }
+}
+
 /**
  * The real clipboard. Built on the application context, since it outlives the activity. Never reads a clip flagged
  * sensitive. An image travels as a PNG of at most [ClipboardSync.MAX_IMAGE_BYTES], so a larger one is sent smaller.
@@ -91,6 +109,7 @@ class AndroidClipboard(
     private val manager = context.getSystemService(ClipboardManager::class.java)
     private val resolver = context.contentResolver
     private val listener = ClipboardManager.OnPrimaryClipChangedListener { callback?.invoke() }
+    private val tooLarge = OncePerClip(::sayTooLarge)
 
     @Volatile private var callback: (() -> Unit)? = null
 
@@ -126,7 +145,7 @@ class AndroidClipboard(
         val uri = item.uri
         return when {
             uri != null && (description.hasMimeType(IMAGE_ANY) || isImage(uri)) -> readImage(uri)
-            description.hasMimeType(TEXT_ANY) -> readText(item)?.let(::textOf)
+            description.hasMimeType(TEXT_ANY) -> sharedText(item, description.timestamp)
             else -> null
         }
     }
@@ -157,6 +176,24 @@ class AndroidClipboard(
     private fun textOf(text: String): ClipboardContent? =
         if (text.isEmpty()) null else ClipboardContent(BlobKind.CLIP_TEXT, text.toByteArray())
 
+    // Text over the cap is still handed on, for ClipboardSync to refuse; a file over it is never read whole.
+    private fun sharedText(
+        item: ClipData.Item,
+        stamp: Long,
+    ): ClipboardContent? {
+        var over = false
+        val content = readText(item) { over = true }?.let(::textOf)
+        if (over || (content != null && content.data.size > ClipboardSync.MAX_TEXT_BYTES)) tooLarge.say(stamp)
+        return content
+    }
+
+    private fun sayTooLarge() {
+        val megabytes = (ClipboardSync.MAX_TEXT_BYTES / (1024 * 1024)).toInt()
+        Handler(Looper.getMainLooper()).post {
+            Toast.makeText(context, context.getString(R.string.clipboard_too_large, megabytes), Toast.LENGTH_LONG).show()
+        }
+    }
+
     // Some apps put an image on the clipboard as a bare URI, which describes itself as text/uri-list.
     private fun isImage(uri: Uri): Boolean = resolver.getType(uri)?.startsWith(IMAGE_PREFIX) == true
 
@@ -184,14 +221,19 @@ class AndroidClipboard(
 
     // A clip that names a text file is that file's content, which may be any size: it is read through the cap, never
     // whole. Anything else is in memory already, or is only its own address.
-    private fun readText(item: ClipData.Item): String? {
+    private fun readText(
+        item: ClipData.Item,
+        onTooLarge: () -> Unit,
+    ): String? {
         val uri = item.uri
         if (item.text != null || uri?.scheme != ContentResolver.SCHEME_CONTENT) {
             return item.coerceToText(context).toString()
         }
         return try {
             resolver.openTypedAssetFileDescriptor(uri, TEXT_ANY, null)?.use { file ->
-                file.createInputStream().use { readCapped(it, ClipboardSync.MAX_TEXT_BYTES) }?.decodeToString()
+                val bytes = file.createInputStream().use { readCapped(it, ClipboardSync.MAX_TEXT_BYTES) }
+                if (bytes == null) onTooLarge()
+                bytes?.decodeToString()
             }
         } catch (e: IOException) {
             Log.w(TAG, "Clipboard: the text could not be read: ${e.javaClass.simpleName}")

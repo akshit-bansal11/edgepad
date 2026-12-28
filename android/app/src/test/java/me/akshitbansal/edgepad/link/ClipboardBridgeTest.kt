@@ -156,6 +156,17 @@ class ClipboardBridgeTest {
         assertNull(readCapped(ByteArray(4).inputStream(), 3))
     }
 
+    @Test
+    fun aClipThatIsTooLargeIsSaidOnce() {
+        var said = 0
+        val once = OncePerClip { said++ }
+        once.say(1L)
+        once.say(1L)
+        assertEquals(1, said)
+        once.say(2L)
+        assertEquals(2, said)
+    }
+
     private class FakeDevice : ClipboardDevice {
         var current: ClipboardContent? = null
         val writes = ArrayList<ClipboardContent>()
