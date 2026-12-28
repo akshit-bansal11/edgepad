@@ -106,7 +106,7 @@ const home = {
   "feature.notifications.title": "Notifiche del portatile",
   "feature.notifications.body":
     "Mostra sul telefono le notifiche di un portatile Windows o Linux, e sul portatile quelle del telefono. Entrambe sono disattivate finché non le attivi.",
-  "feature.ai.title": "Per sviluppatori: schermata IA",
+  "feature.ai.title": "Per sviluppatori: schermata Sviluppatore",
   "feature.ai.body":
     "Facoltativa, spenta finché non la colleghi nella finestra Integrazioni del portatile. Vedi limiti e spesa per sessioni di Claude Code, Codex, Gemini CLI e OpenCode e approva le loro richieste dal telefono.",
   "feature.uses.title": "Cosa usa Edgepad",

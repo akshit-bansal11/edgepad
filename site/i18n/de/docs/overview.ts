@@ -91,9 +91,9 @@ const overview = {
   "docs.overview.featureLaptopNotificationsTitle": "Laptop-Benachrichtigungen",
   "docs.overview.featureLaptopNotificationsBody":
     "Benachrichtigungen eines Windows- oder Linux-Laptops auf dem Handy und die des Handys auf dem Laptop anzeigen. Beides ist aus, bis Sie es einschalten.",
-  "docs.overview.featureAiTitle": "Für Entwickler: KI-Bildschirm",
+  "docs.overview.featureAiTitle": "Für Entwickler: Entwicklerbildschirm",
   "docs.overview.featureAiBody":
-    "Optional und aus, bis es im Fenster Integrationen des Laptops verbunden wird. Der KI-Bildschirm zeigt Nutzungsgrenzen (Claude Code und Codex), Ausgaben und offene Sitzungen von Claude Code, Codex, Gemini CLI und OpenCode und lässt dich eine Freigabeanfrage vom Handy aus beantworten.",
+    "Optional und aus, bis es im Fenster Integrationen des Laptops verbunden wird. Der Entwicklerbildschirm zeigt Nutzungsgrenzen (Claude Code und Codex), Ausgaben und offene Sitzungen von Claude Code, Codex, Gemini CLI und OpenCode und lässt dich eine Freigabeanfrage vom Handy aus beantworten.",
   "docs.overview.featureDataTitle": "Was Edgepad verwendet",
   "docs.overview.featureDataBody":
     "Eine Seite, die jede Berechtigung auflistet, die die Apps verlangen, und jedes Ziel im Netzwerk, jeweils mit dem, wofür es ist. Öffne sie auf dem Handy unter Einstellungen > Info und Updates.",

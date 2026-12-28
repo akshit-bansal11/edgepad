@@ -104,7 +104,7 @@ const home = {
   "feature.notifications.title": "笔记本通知",
   "feature.notifications.body":
     "在手机上显示 Windows 或 Linux 电脑的通知，在电脑上显示手机的通知。两项在开启前均为关闭。",
-  "feature.ai.title": "开发者：AI 界面",
+  "feature.ai.title": "开发者：开发者界面",
   "feature.ai.body":
     "可选项，在电脑的“集成”窗口中连接后才会开启。可在手机上查看 Claude Code、Codex、Gemini CLI 和 OpenCode 会话的用量上限与花费，并直接审批请求。",
   "feature.uses.title": "Edgepad 的用途",

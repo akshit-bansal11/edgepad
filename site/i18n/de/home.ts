@@ -106,7 +106,7 @@ const home = {
   "feature.notifications.title": "Laptop-Benachrichtigungen",
   "feature.notifications.body":
     "Benachrichtigungen eines Windows- oder Linux-Laptops auf dem Handy anzeigen und die des Handys auf dem Laptop. Beides ist aus, bis Sie es einschalten.",
-  "feature.ai.title": "Für Entwickler: KI-Bildschirm",
+  "feature.ai.title": "Für Entwickler: Entwicklerbildschirm",
   "feature.ai.body":
     "Optional, aus bis zur Verbindung im Fenster „Integrationen“ des Laptops. Sieh Limits und Ausgaben für Sitzungen von Claude Code, Codex, Gemini CLI und OpenCode und gib ihre Anfragen vom Handy aus frei.",
   "feature.uses.title": "Was Edgepad verwendet",

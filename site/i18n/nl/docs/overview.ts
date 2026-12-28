@@ -91,9 +91,9 @@ const overview = {
   "docs.overview.featureLaptopNotificationsTitle": "Laptopmeldingen",
   "docs.overview.featureLaptopNotificationsBody":
     "Toon de meldingen van een Windows- of Linux-laptop op de telefoon, en die van de telefoon op de laptop. Beide staan uit tot je ze aanzet.",
-  "docs.overview.featureAiTitle": "Voor ontwikkelaars: AI-scherm",
+  "docs.overview.featureAiTitle": "Voor ontwikkelaars: Ontwikkelaarsscherm",
   "docs.overview.featureAiBody":
-    "Optioneel, en uit tot je het verbindt in het venster Integraties van de laptop. Het AI-scherm toont gebruikslimieten (Claude Code en Codex), uitgaven, en open sessies van Claude Code, Codex, Gemini CLI en OpenCode, en laat je vanaf de telefoon een goedkeuringsverzoek beantwoorden.",
+    "Optioneel, en uit tot je het verbindt in het venster Integraties van de laptop. Het Ontwikkelaarsscherm toont gebruikslimieten (Claude Code en Codex), uitgaven, en open sessies van Claude Code, Codex, Gemini CLI en OpenCode, en laat je vanaf de telefoon een goedkeuringsverzoek beantwoorden.",
   "docs.overview.featureDataTitle": "Wat Edgepad gebruikt",
   "docs.overview.featureDataBody":
     "Een pagina met elke machtiging die de apps vragen en elke netwerkbestemming, met waarvoor elk dient. Je opent hem via Instellingen > Over en updates op de telefoon.",

@@ -104,7 +104,7 @@ const home = {
   "feature.notifications.title": "Laptop notifications",
   "feature.notifications.body":
     "Show a Windows or Linux laptop’s notifications on the phone, and the phone’s on the laptop. Both are off until you turn them on.",
-  "feature.ai.title": "For developers: AI screen",
+  "feature.ai.title": "For developers: Developer screen",
   "feature.ai.body":
     "Optional, off until connected in the laptop’s Integrations window. See limits and spend for Claude Code, Codex, Gemini CLI and OpenCode sessions and approve their requests from the phone.",
   "feature.uses.title": "What Edgepad uses",

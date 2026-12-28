@@ -91,9 +91,9 @@ const overview = {
   "docs.overview.featureLaptopNotificationsTitle": "Notificações do notebook",
   "docs.overview.featureLaptopNotificationsBody":
     "Mostre no celular os avisos de um notebook Windows ou Linux, e no notebook os do celular. Os dois ficam desligados até você ligar.",
-  "docs.overview.featureAiTitle": "Para desenvolvedores: tela de IA",
+  "docs.overview.featureAiTitle": "Para desenvolvedores: tela de desenvolvedor",
   "docs.overview.featureAiBody":
-    "Opcional, e desligado até ser conectado na janela Integrações do notebook. A tela de IA mostra limites de uso (Claude Code e Codex), gastos e sessões abertas do Claude Code, do Codex, do Gemini CLI e do OpenCode, e permite responder a um pedido de aprovação pelo celular.",
+    "Opcional, e desligado até ser conectado na janela Integrações do notebook. A tela de desenvolvedor mostra limites de uso (Claude Code e Codex), gastos e sessões abertas do Claude Code, do Codex, do Gemini CLI e do OpenCode, e permite responder a um pedido de aprovação pelo celular.",
   "docs.overview.featureDataTitle": "O que o Edgepad usa",
   "docs.overview.featureDataBody":
     "Uma página que lista todas as permissões que os apps pedem e todos os destinos de rede, com a finalidade de cada um. Abra-a em Configurações > Sobre e atualizações no celular.",

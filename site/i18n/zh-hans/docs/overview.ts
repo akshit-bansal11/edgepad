@@ -91,9 +91,9 @@ const overview = {
   "docs.overview.featureLaptopNotificationsTitle": "笔记本通知",
   "docs.overview.featureLaptopNotificationsBody":
     "在手机上显示 Windows 或 Linux 电脑的通知，在电脑上显示手机的通知。两项在开启前均为关闭。",
-  "docs.overview.featureAiTitle": "开发者：AI 界面",
+  "docs.overview.featureAiTitle": "开发者：开发者界面",
   "docs.overview.featureAiBody":
-    "可选功能，在电脑的“集成”窗口中连接前保持关闭。AI 界面显示用量上限（Claude Code 和 Codex）、消费金额，以及 Claude Code、Codex、Gemini CLI 和 OpenCode 的当前会话，并允许你在手机上回应审批请求。",
+    "可选功能，在电脑的“集成”窗口中连接前保持关闭。开发者界面显示用量上限（Claude Code 和 Codex）、消费金额，以及 Claude Code、Codex、Gemini CLI 和 OpenCode 的当前会话，并允许你在手机上回应审批请求。",
   "docs.overview.featureDataTitle": "Edgepad 的用途",
   "docs.overview.featureDataBody":
     "该页面列出应用请求的每项权限和每个网络目标，并说明各自用途。可在手机的“设置 > 关于和更新”中打开。",

@@ -91,9 +91,9 @@ const overview = {
   "docs.overview.featureLaptopNotificationsTitle": "लैपटॉप सूचनाएँ",
   "docs.overview.featureLaptopNotificationsBody":
     "Windows या Linux लैपटॉप की सूचनाएँ फ़ोन पर और फ़ोन की सूचनाएँ लैपटॉप पर दिखाएँ। दोनों तब तक बंद हैं जब तक आप चालू न करें।",
-  "docs.overview.featureAiTitle": "डेवलपर्स के लिए: AI स्क्रीन",
+  "docs.overview.featureAiTitle": "डेवलपर्स के लिए: डेवलपर स्क्रीन",
   "docs.overview.featureAiBody":
-    "वैकल्पिक, और लैपटॉप की इंटीग्रेशन विंडो में कनेक्ट होने तक बंद. AI स्क्रीन में उपयोग की सीमाएं (Claude Code और Codex), खर्च, और Claude Code, Codex, Gemini CLI और OpenCode के खुले सेशन दिखते हैं, और आप फ़ोन से मंज़ूरी के अनुरोध का जवाब भी दे सकते हैं.",
+    "वैकल्पिक, और लैपटॉप की इंटीग्रेशन विंडो में कनेक्ट होने तक बंद. डेवलपर स्क्रीन में उपयोग की सीमाएं (Claude Code और Codex), खर्च, और Claude Code, Codex, Gemini CLI और OpenCode के खुले सेशन दिखते हैं, और आप फ़ोन से मंज़ूरी के अनुरोध का जवाब भी दे सकते हैं.",
   "docs.overview.featureDataTitle": "Edgepad क्या इस्तेमाल करता है",
   "docs.overview.featureDataBody":
     "एक पेज जिसमें ऐप्स जो भी अनुमतियां मांगते हैं और जो भी नेटवर्क डेस्टिनेशन इस्तेमाल करते हैं, सबकी सूची है, साथ में यह भी कि हर एक किस लिए है. फ़ोन पर इसे सेटिंग्स > ऐप के बारे में और अपडेट से खोलें.",

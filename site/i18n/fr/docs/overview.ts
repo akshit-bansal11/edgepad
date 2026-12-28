@@ -91,9 +91,9 @@ const overview = {
   "docs.overview.featureLaptopNotificationsTitle": "Notifications de l'ordinateur",
   "docs.overview.featureLaptopNotificationsBody":
     "Affichez sur le téléphone les notifications d’un portable Windows ou Linux, et sur le portable celles du téléphone. Les deux restent désactivés tant que vous ne les activez pas.",
-  "docs.overview.featureAiTitle": "Pour les développeurs : écran IA",
+  "docs.overview.featureAiTitle": "Pour les développeurs : écran Développeur",
   "docs.overview.featureAiBody":
-    "Facultatif, et désactivé tant qu'un outil n'est pas connecté dans la fenêtre Intégrations de l'ordinateur. L'écran IA affiche les limites d'utilisation (Claude Code et Codex), les dépenses, et les sessions ouvertes de Claude Code, Codex, Gemini CLI et OpenCode, et vous permet de répondre à une demande d'approbation depuis le téléphone.",
+    "Facultatif, et désactivé tant qu'un outil n'est pas connecté dans la fenêtre Intégrations de l'ordinateur. L'écran Développeur affiche les limites d'utilisation (Claude Code et Codex), les dépenses, et les sessions ouvertes de Claude Code, Codex, Gemini CLI et OpenCode, et vous permet de répondre à une demande d'approbation depuis le téléphone.",
   "docs.overview.featureDataTitle": "Ce qu'utilise Edgepad",
   "docs.overview.featureDataBody":
     "Une page qui liste chaque autorisation demandée par les applis et chaque destination réseau, avec ce à quoi sert chacune. Ouvrez-la depuis Paramètres > À propos et mises à jour sur le téléphone.",

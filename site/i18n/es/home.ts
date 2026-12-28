@@ -106,7 +106,7 @@ const home = {
   "feature.notifications.title": "Notificaciones del portátil",
   "feature.notifications.body":
     "Muestra en el teléfono las notificaciones de un portátil Windows o Linux, y en el portátil las del teléfono. Ambas están desactivadas hasta que las actives.",
-  "feature.ai.title": "Para desarrolladores: pantalla de IA",
+  "feature.ai.title": "Para desarrolladores: pantalla de desarrollador",
   "feature.ai.body":
     "Opcional, desactivada hasta conectarla en la ventana Integraciones de la laptop. Consulta límites y gasto de sesiones de Claude Code, Codex, Gemini CLI y OpenCode, y aprueba sus solicitudes desde el teléfono.",
   "feature.uses.title": "Lo que usa Edgepad",

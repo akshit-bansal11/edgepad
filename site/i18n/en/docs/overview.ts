@@ -92,9 +92,9 @@ const overview = {
   "docs.overview.featureLaptopNotificationsTitle": "Laptop notifications",
   "docs.overview.featureLaptopNotificationsBody":
     "Show a Windows or Linux laptop’s notifications on the phone, and the phone’s notifications on the laptop. Both are off until you turn them on.",
-  "docs.overview.featureAiTitle": "For developers: AI screen",
+  "docs.overview.featureAiTitle": "For developers: Developer screen",
   "docs.overview.featureAiBody":
-    "Optional, and off until connected in the laptop’s Integrations window. The AI screen shows usage limits (Claude Code and Codex), spend, and open sessions from Claude Code, Codex, Gemini CLI and OpenCode, and lets you answer an approval request from the phone.",
+    "Optional, and off until connected in the laptop’s Integrations window. The Developer screen shows usage limits (Claude Code and Codex), spend, and open sessions from Claude Code, Codex, Gemini CLI and OpenCode, and lets you answer an approval request from the phone.",
   "docs.overview.featureDataTitle": "What Edgepad uses",
   "docs.overview.featureDataBody":
     "A page listing every permission the apps ask for and every network destination, with what each is for. Open it from Settings > About and updates on the phone.",

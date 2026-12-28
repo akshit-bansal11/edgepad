@@ -106,7 +106,7 @@ const home = {
   "feature.notifications.title": "Notifications de l’ordinateur",
   "feature.notifications.body":
     "Affichez sur le téléphone les notifications d’un portable Windows ou Linux, et sur le portable celles du téléphone. Les deux restent désactivés tant que vous ne les activez pas.",
-  "feature.ai.title": "Pour les développeurs : écran IA",
+  "feature.ai.title": "Pour les développeurs : écran Développeur",
   "feature.ai.body":
     "Facultatif, désactivé tant que rien n’est connecté dans la fenêtre Intégrations de l’ordinateur. Consultez les limites et les dépenses des sessions Claude Code, Codex, Gemini CLI et OpenCode et approuvez leurs demandes depuis le téléphone.",
   "feature.uses.title": "Ce qu’utilise Edgepad",

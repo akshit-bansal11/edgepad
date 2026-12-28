@@ -106,7 +106,7 @@ const home = {
   "feature.notifications.title": "Notificações do notebook",
   "feature.notifications.body":
     "Mostre no celular os avisos de um notebook Windows ou Linux, e no notebook os do celular. Os dois ficam desligados até você ligar.",
-  "feature.ai.title": "Para desenvolvedores: tela de IA",
+  "feature.ai.title": "Para desenvolvedores: tela de desenvolvedor",
   "feature.ai.body":
     "Opcional, desativada até conectar na janela Integrações do notebook. Veja limites e gastos de sessões do Claude Code, Codex, Gemini CLI e OpenCode e aprove pedidos pelo celular.",
   "feature.uses.title": "O que o Edgepad usa",

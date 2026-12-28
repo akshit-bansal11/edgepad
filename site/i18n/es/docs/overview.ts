@@ -91,9 +91,9 @@ const overview = {
   "docs.overview.featureLaptopNotificationsTitle": "Notificaciones del portátil",
   "docs.overview.featureLaptopNotificationsBody":
     "Muestra en el teléfono las notificaciones de un portátil Windows o Linux, y en el portátil las del teléfono. Ambas están desactivadas hasta que las actives.",
-  "docs.overview.featureAiTitle": "Para desarrolladores: pantalla de IA",
+  "docs.overview.featureAiTitle": "Para desarrolladores: pantalla de desarrollador",
   "docs.overview.featureAiBody":
-    "Opcional, y desactivado hasta que se conecta en la ventana Integraciones de la laptop. La pantalla de IA muestra los límites de uso (Claude Code y Codex), el gasto y las sesiones abiertas de Claude Code, Codex, Gemini CLI y OpenCode, y te permite responder una solicitud de aprobación desde el teléfono.",
+    "Opcional, y desactivado hasta que se conecta en la ventana Integraciones de la laptop. La pantalla de desarrollador muestra los límites de uso (Claude Code y Codex), el gasto y las sesiones abiertas de Claude Code, Codex, Gemini CLI y OpenCode, y te permite responder una solicitud de aprobación desde el teléfono.",
   "docs.overview.featureDataTitle": "Lo que usa Edgepad",
   "docs.overview.featureDataBody":
     "Una página que enumera todos los permisos que piden las apps y todos los destinos de red, con para qué sirve cada uno. Ábrela desde Configuración > Acerca de y actualizaciones en el teléfono.",

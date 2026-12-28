@@ -91,9 +91,9 @@ const overview = {
   "docs.overview.featureLaptopNotificationsTitle": "Notifiche del portatile",
   "docs.overview.featureLaptopNotificationsBody":
     "Mostra sul telefono le notifiche di un portatile Windows o Linux, e sul portatile quelle del telefono. Entrambe sono disattivate finché non le attivi.",
-  "docs.overview.featureAiTitle": "Per sviluppatori: schermata IA",
+  "docs.overview.featureAiTitle": "Per sviluppatori: schermata Sviluppatore",
   "docs.overview.featureAiBody":
-    "Facoltativa, e disattivata finché non la colleghi nella finestra Integrazioni del portatile. La schermata IA mostra i limiti di utilizzo (Claude Code e Codex), la spesa e le sessioni aperte di Claude Code, Codex, Gemini CLI e OpenCode, e ti permette di rispondere a una richiesta di approvazione dal telefono.",
+    "Facoltativa, e disattivata finché non la colleghi nella finestra Integrazioni del portatile. La schermata Sviluppatore mostra i limiti di utilizzo (Claude Code e Codex), la spesa e le sessioni aperte di Claude Code, Codex, Gemini CLI e OpenCode, e ti permette di rispondere a una richiesta di approvazione dal telefono.",
   "docs.overview.featureDataTitle": "Cosa usa Edgepad",
   "docs.overview.featureDataBody":
     "Una pagina che elenca ogni autorizzazione richiesta dalle app e ogni destinazione di rete, con lo scopo di ciascuna. Aprila da Impostazioni > Informazioni e aggiornamenti sul telefono.",

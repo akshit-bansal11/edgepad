@@ -91,9 +91,9 @@ const overview = {
   "docs.overview.featureLaptopNotificationsTitle": "إشعارات اللابتوب",
   "docs.overview.featureLaptopNotificationsBody":
     "اعرض إشعارات حاسوب Windows أو Linux على الهاتف، وإشعارات الهاتف على الحاسوب. كلاهما متوقف حتى تشغّله.",
-  "docs.overview.featureAiTitle": "للمطورين: شاشة الذكاء الاصطناعي",
+  "docs.overview.featureAiTitle": "للمطورين: شاشة المطوّر",
   "docs.overview.featureAiBody":
-    "اختياري، ويبقى متوقفًا حتى يتم الاتصال به من نافذة التكاملات في اللابتوب. وتعرض شاشة الذكاء الاصطناعي حدود الاستخدام (Claude Code وCodex) والمصروف والجلسات المفتوحة من Claude Code وCodex وGemini CLI وOpenCode، وتتيح الرد على طلب موافقة من الهاتف.",
+    "اختياري، ويبقى متوقفًا حتى يتم الاتصال به من نافذة التكاملات في اللابتوب. وتعرض شاشة المطوّر حدود الاستخدام (Claude Code وCodex) والمصروف والجلسات المفتوحة من Claude Code وCodex وGemini CLI وOpenCode، وتتيح الرد على طلب موافقة من الهاتف.",
   "docs.overview.featureDataTitle": "ما الذي يستخدمه Edgepad",
   "docs.overview.featureDataBody":
     "صفحة تسرد كل إذن تطلبه التطبيقات وكل وجهة شبكة، وماذا يخدم كل منها. تُفتح من «الإعدادات» > «حول والتحديثات» في الهاتف.",

@@ -106,7 +106,7 @@ const home = {
   "feature.notifications.title": "Laptopmeldingen",
   "feature.notifications.body":
     "Toon de meldingen van een Windows- of Linux-laptop op de telefoon, en die van de telefoon op de laptop. Beide staan uit tot je ze aanzet.",
-  "feature.ai.title": "Voor ontwikkelaars: AI-scherm",
+  "feature.ai.title": "Voor ontwikkelaars: Ontwikkelaarsscherm",
   "feature.ai.body":
     "Optioneel, staat uit tot je het koppelt in het venster Integraties op de laptop. Bekijk limieten en uitgaven voor Claude Code-, Codex-, Gemini CLI- en OpenCode-sessies en keur hun verzoeken goed vanaf de telefoon.",
   "feature.uses.title": "Wat Edgepad gebruikt",

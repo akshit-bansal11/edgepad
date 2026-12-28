@@ -106,7 +106,7 @@ const home = {
   "feature.notifications.title": "लैपटॉप सूचनाएँ",
   "feature.notifications.body":
     "Windows या Linux लैपटॉप की सूचनाएँ फ़ोन पर और फ़ोन की सूचनाएँ लैपटॉप पर दिखाएँ। दोनों तब तक बंद हैं जब तक आप चालू न करें।",
-  "feature.ai.title": "डेवलपर के लिए: AI स्क्रीन",
+  "feature.ai.title": "डेवलपर के लिए: डेवलपर स्क्रीन",
   "feature.ai.body":
     "वैकल्पिक, लैपटॉप की इंटीग्रेशन विंडो में कनेक्ट करने तक बंद रहती है. Claude Code, Codex, Gemini CLI और OpenCode सेशन की सीमाएं और खर्च देखें और फ़ोन से उनके अनुरोधों को मंज़ूरी दें.",
   "feature.uses.title": "Edgepad क्या इस्तेमाल करता है",

@@ -106,7 +106,7 @@ const home = {
   "feature.notifications.title": "Powiadomienia z laptopa",
   "feature.notifications.body":
     "Pokazuj na telefonie powiadomienia laptopa z Windows lub Linuksem, a na laptopie powiadomienia telefonu. Oba są wyłączone, dopóki ich nie włączysz.",
-  "feature.ai.title": "Dla programistów: ekran AI",
+  "feature.ai.title": "Dla programistów: ekran dewelopera",
   "feature.ai.body":
     "Opcjonalny, wyłączony do czasu połączenia w oknie Integracje na laptopie. Sprawdzaj limity i wydatki dla sesji Claude Code, Codex, Gemini CLI i OpenCode oraz zatwierdzaj ich prośby z telefonu.",
   "feature.uses.title": "Z czego korzysta Edgepad",

@@ -91,9 +91,9 @@ const overview = {
   "docs.overview.featureLaptopNotificationsTitle": "Dizüstü bildirimleri",
   "docs.overview.featureLaptopNotificationsBody":
     "Windows veya Linux dizüstünün bildirimlerini telefonda, telefonunkileri dizüstünde gösterin. İkisi de siz açana kadar kapalıdır.",
-  "docs.overview.featureAiTitle": "Geliştiriciler için: Yapay zeka ekranı",
+  "docs.overview.featureAiTitle": "Geliştiriciler için: Geliştirici ekranı",
   "docs.overview.featureAiBody":
-    "İsteğe bağlıdır ve bilgisayarın Entegrasyonlar penceresinde bağlanana kadar kapalıdır. Yapay zeka ekranı kullanım sınırlarını (Claude Code ve Codex), harcamayı ve Claude Code, Codex, Gemini CLI ile OpenCode’daki açık oturumları gösterir ve bir onay isteğini telefondan yanıtlamanızı sağlar.",
+    "İsteğe bağlıdır ve bilgisayarın Entegrasyonlar penceresinde bağlanana kadar kapalıdır. Geliştirici ekranı kullanım sınırlarını (Claude Code ve Codex), harcamayı ve Claude Code, Codex, Gemini CLI ile OpenCode’daki açık oturumları gösterir ve bir onay isteğini telefondan yanıtlamanızı sağlar.",
   "docs.overview.featureDataTitle": "Edgepad’in kullandıkları",
   "docs.overview.featureDataBody":
     "Uygulamaların istediği tüm izinleri ve her ağ hedefini, her birinin ne amaçla kullanıldığıyla birlikte listeleyen bir sayfadır. Telefonda Ayarlar > Hakkında ve güncellemeler bölümünden açın.",

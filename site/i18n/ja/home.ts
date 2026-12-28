@@ -106,7 +106,7 @@ const home = {
   "feature.notifications.title": "ノートPCの通知",
   "feature.notifications.body":
     "WindowsやLinuxのノートPCの通知をスマホに、スマホの通知をノートPCに表示します。どちらもオンにするまでオフです。",
-  "feature.ai.title": "開発者向け：AI画面",
+  "feature.ai.title": "開発者向け：開発者画面",
   "feature.ai.body":
     "任意機能で、ノートPCの「連携」ウィンドウで接続するまでオフになっています。Claude Code、Codex、Gemini CLI、OpenCodeのセッションにおける使用量や支出を確認し、承認リクエストにスマホから応答できます。",
   "feature.uses.title": "Edgepadが使うもの",

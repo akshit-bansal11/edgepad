@@ -91,9 +91,9 @@ const overview = {
   "docs.overview.featureLaptopNotificationsTitle": "노트북 알림",
   "docs.overview.featureLaptopNotificationsBody":
     "Windows나 Linux 노트북의 알림을 휴대전화에, 휴대전화의 알림을 노트북에 표시해요. 둘 다 켜기 전까지는 꺼져 있어요.",
-  "docs.overview.featureAiTitle": "개발자용: AI 화면",
+  "docs.overview.featureAiTitle": "개발자용: 개발자 화면",
   "docs.overview.featureAiBody":
-    "선택 사항이며, 노트북의 연동 창에서 연결하기 전까지는 꺼져 있어요. AI 화면은 사용 한도(Claude Code, Codex), 지출, 그리고 Claude Code, Codex, Gemini CLI, OpenCode의 열린 세션을 보여 주고, 휴대전화에서 승인 요청에 답할 수 있게 해요.",
+    "선택 사항이며, 노트북의 연동 창에서 연결하기 전까지는 꺼져 있어요. 개발자 화면은 사용 한도(Claude Code, Codex), 지출, 그리고 Claude Code, Codex, Gemini CLI, OpenCode의 열린 세션을 보여 주고, 휴대전화에서 승인 요청에 답할 수 있게 해요.",
   "docs.overview.featureDataTitle": "Edgepad가 사용하는 것",
   "docs.overview.featureDataBody":
     "앱이 요청하는 모든 권한과 모든 네트워크 대상, 그리고 각각의 용도를 나열한 페이지예요. 휴대전화에서는 설정 > 정보 및 업데이트에서 열 수 있어요.",

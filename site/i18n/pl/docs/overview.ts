@@ -91,9 +91,9 @@ const overview = {
   "docs.overview.featureLaptopNotificationsTitle": "Powiadomienia z laptopa",
   "docs.overview.featureLaptopNotificationsBody":
     "Pokazuj na telefonie powiadomienia laptopa z Windows lub Linuksem, a na laptopie powiadomienia telefonu. Oba są wyłączone, dopóki ich nie włączysz.",
-  "docs.overview.featureAiTitle": "Dla programistów: ekran AI",
+  "docs.overview.featureAiTitle": "Dla programistów: ekran dewelopera",
   "docs.overview.featureAiBody":
-    "Opcjonalny i wyłączony, dopóki nie połączysz go w oknie „Integracje” na laptopie. Ekran AI pokazuje limity użycia (Claude Code i Codex), wydatki oraz otwarte sesje z Claude Code, Codex, Gemini CLI i OpenCode, i pozwala odpowiedzieć na prośbę o zgodę z telefonu.",
+    "Opcjonalny i wyłączony, dopóki nie połączysz go w oknie „Integracje” na laptopie. Ekran dewelopera pokazuje limity użycia (Claude Code i Codex), wydatki oraz otwarte sesje z Claude Code, Codex, Gemini CLI i OpenCode, i pozwala odpowiedzieć na prośbę o zgodę z telefonu.",
   "docs.overview.featureDataTitle": "Z czego korzysta Edgepad",
   "docs.overview.featureDataBody":
     "Strona wymieniająca każde uprawnienie, o które proszą aplikacje, i każdy cel sieciowy, wraz z tym, do czego służy. Otwórz ją z Ustawienia > O aplikacji i aktualizacje na telefonie.",

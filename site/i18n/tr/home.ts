@@ -106,7 +106,7 @@ const home = {
   "feature.notifications.title": "Dizüstü bildirimleri",
   "feature.notifications.body":
     "Windows veya Linux dizüstünün bildirimlerini telefonda, telefonunkileri dizüstünde gösterin. İkisi de siz açana kadar kapalıdır.",
-  "feature.ai.title": "Geliştiriciler için: YZ ekranı",
+  "feature.ai.title": "Geliştiriciler için: Geliştirici ekranı",
   "feature.ai.body":
     "İsteğe bağlıdır, bilgisayarın Entegrasyonlar penceresinde bağlanana kadar kapalıdır. Claude Code, Codex, Gemini CLI ve OpenCode oturumları için sınırları ve harcamaları görün, isteklerini telefondan onaylayın.",
   "feature.uses.title": "Edgepad’in kullandıkları",

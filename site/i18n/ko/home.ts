@@ -106,7 +106,7 @@ const home = {
   "feature.notifications.title": "노트북 알림",
   "feature.notifications.body":
     "Windows나 Linux 노트북의 알림을 휴대전화에, 휴대전화의 알림을 노트북에 표시해요. 둘 다 켜기 전까지는 꺼져 있어요.",
-  "feature.ai.title": "개발자용: AI 화면",
+  "feature.ai.title": "개발자용: 개발자 화면",
   "feature.ai.body":
     "선택 사항이며 노트북의 연동 창에서 연결하기 전까지 꺼져 있어요. Claude Code, Codex, Gemini CLI, OpenCode 세션의 한도와 지출을 보고 휴대전화에서 요청을 승인할 수 있어요.",
   "feature.uses.title": "Edgepad가 사용하는 것",

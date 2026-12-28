@@ -91,9 +91,9 @@ const overview = {
   "docs.overview.featureLaptopNotificationsTitle": "ノートPCの通知",
   "docs.overview.featureLaptopNotificationsBody":
     "WindowsやLinuxのノートPCの通知をスマホに、スマホの通知をノートPCに表示します。どちらもオンにするまでオフです。",
-  "docs.overview.featureAiTitle": "開発者向け：AI画面",
+  "docs.overview.featureAiTitle": "開発者向け：開発者画面",
   "docs.overview.featureAiBody":
-    "任意の機能で、ノートPCの「連携」ウィンドウで接続するまでオフです。AI画面には、使用上限（Claude CodeとCodex）、支出、Claude Code、Codex、Gemini CLI、OpenCodeの開いているセッションが表示され、スマホから承認リクエストに答えられます。",
+    "任意の機能で、ノートPCの「連携」ウィンドウで接続するまでオフです。開発者画面には、使用上限（Claude CodeとCodex）、支出、Claude Code、Codex、Gemini CLI、OpenCodeの開いているセッションが表示され、スマホから承認リクエストに答えられます。",
   "docs.overview.featureDataTitle": "Edgepadが使うもの",
   "docs.overview.featureDataBody":
     "アプリが求めるすべての許可と、すべてのネットワーク接続先を、それぞれの目的とともに一覧するページです。スマホでは「設定」>「アプリ情報とアップデート」から開けます。",

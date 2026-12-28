@@ -106,7 +106,7 @@ const home = {
   "feature.notifications.title": "إشعارات اللابتوب",
   "feature.notifications.body":
     "اعرض إشعارات حاسوب Windows أو Linux على الهاتف، وإشعارات الهاتف على الحاسوب. كلاهما متوقف حتى تشغّله.",
-  "feature.ai.title": "للمطورين: شاشة الذكاء الاصطناعي",
+  "feature.ai.title": "للمطورين: شاشة المطوّر",
   "feature.ai.body":
     "اختيارية، وتبقى متوقفة حتى يتم التوصيل من نافذة «التكاملات» على اللابتوب. اعرض الحدود والإنفاق لجلسات Claude Code وCodex وGemini CLI وOpenCode ووافق على طلباتها من الهاتف.",
   "feature.uses.title": "ما الذي يستخدمه Edgepad",
