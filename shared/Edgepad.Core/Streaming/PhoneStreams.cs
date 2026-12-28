@@ -403,18 +403,25 @@ internal sealed class AppPicture(int stream, IPhoneVideoOut output, Func<bool> c
 }
 
 /// <summary>
-/// The units waiting for the app: at most two a stream, then none until the next key frame, which is asked for once. A
+/// The units waiting for the app: at most two a stream, then none until the next key frame, which is asked for. A
 /// stream starts at a key frame. Never blocks.
 /// </summary>
-internal sealed class VideoQueue
+internal sealed class VideoQueue(Func<long>? clock = null)
 {
     private const int MostWaiting = 2;
+
+    // A key frame asked for and not seen is asked for again, a few times; the phone sends one by itself only every 10 s.
+    internal const long AskAgainMs = 500;
+    internal const int MostAsks = 5;
+
+    private readonly Func<long> now = clock ?? (() => Environment.TickCount64);
+    private readonly long[] askedAt = new long[4];
 
     private readonly Lock gate = new();
     private readonly Queue<(int Stream, byte[] Frame)> units = new();
     private readonly int[] waiting = new int[4];
     private readonly bool[] flowing = new bool[4];
-    private readonly bool[] asked = new bool[4];
+    private readonly int[] asks = new int[4];
 
     /// <summary>Whether the unit was taken; <paramref name="ask"/> when a key frame is to be asked for.</summary>
     public bool Offer(int stream, bool key, byte[] frame, out bool ask)
@@ -427,7 +434,7 @@ internal sealed class VideoQueue
                 flowing[stream] = true;
                 if (key)
                 {
-                    asked[stream] = false;
+                    asks[stream] = 0;
                 }
 
                 waiting[stream]++;
@@ -436,8 +443,13 @@ internal sealed class VideoQueue
             }
 
             flowing[stream] = false;
-            ask = !asked[stream];
-            asked[stream] = true;
+            ask = asks[stream] == 0 || (asks[stream] < MostAsks && now() - askedAt[stream] >= AskAgainMs);
+            if (ask)
+            {
+                asks[stream]++;
+                askedAt[stream] = now();
+            }
+
             return false;
         }
     }
@@ -462,7 +474,7 @@ internal sealed class VideoQueue
         lock (gate)
         {
             flowing[stream] = false;
-            asked[stream] = false;
+            asks[stream] = 0;
         }
     }
 }

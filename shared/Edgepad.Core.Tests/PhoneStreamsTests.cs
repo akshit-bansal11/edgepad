@@ -241,6 +241,22 @@ public class PhoneStreamsTests
     }
 
     [Fact]
+    public void AKeyFrameThatDoesNotComeIsAskedForAgainAFewTimes()
+    {
+        var time = 0L;
+        var queue = new VideoQueue(() => time);
+        var asks = 0;
+        for (var i = 0; i < 100; i++)
+        {
+            queue.Offer(3, false, DeltaUnit, out var ask);
+            asks += ask ? 1 : 0;
+            time += 100;
+        }
+
+        Assert.Equal(VideoQueue.MostAsks, asks);
+    }
+
+    [Fact]
     public void ThirdUnitIsDroppedAndAllUpToTheNextKeyFrame()
     {
         var queue = new VideoQueue();
