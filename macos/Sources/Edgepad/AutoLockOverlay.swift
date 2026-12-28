@@ -25,6 +25,8 @@ final class AutoLockOverlay: NSObject {
         contentRect: NSRect(x: 0, y: 0, width: AutoLockOverlay.width, height: AutoLockOverlay.height),
         styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
     private let label = NSTextField(labelWithString: "")
+    /// The card stays, saying this Mac could not be locked, until Cancel or the next countdown.
+    private var failed = false
 
     override init() {
         super.init()
@@ -132,9 +134,16 @@ final class AutoLockOverlay: NSObject {
         guard watch.machine.state == .counting else {
             timer?.invalidate()
             timer = nil
-            panel.orderOut(nil)
+            if failed {
+                label.stringValue = tr("AutoLock_Failed", "Could not lock this Mac")
+                place()
+                panel.orderFrontRegardless()
+            } else {
+                panel.orderOut(nil)
+            }
             return
         }
+        failed = false
         let seconds = watch.machine.secondsLeft(nowMs: Self.nowMs())
         label.stringValue = tr("AutoLock_Countdown", "Locking this Mac in %1$@ s", "\(seconds)")
         guard timer == nil else { return }
@@ -159,6 +168,7 @@ final class AutoLockOverlay: NSObject {
             if AXIsProcessTrusted() && CGPreflightPostEventAccess() {
                 InputInjector().chord(Dispatcher.lockChord)
             } else {
+                failed = true
                 Log.write("Auto-lock could not lock this Mac: Accessibility or event posting is not allowed")
             }
         }
@@ -171,6 +181,7 @@ final class AutoLockOverlay: NSObject {
     }
 
     @objc private func cancelTapped() {
+        failed = false
         watch.machine.onLocalInput()
         update()
     }
