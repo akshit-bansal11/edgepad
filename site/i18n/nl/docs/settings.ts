@@ -36,9 +36,9 @@ const settings = {
   "docs.settings.filesTitle": "Laptopbestanden",
   "docs.settings.filesCaption":
     "Het logboek staat ook in het menu van het meldingsgebied, onder Logboek openen.",
-  "docs.settings.filesCode": `%APPDATA%\\Edgepad\\trusted-phone.txt   de Bluetooth-adressen van de vertrouwde telefoons, één per regel
-%LOCALAPPDATA%\\Edgepad\\edgepad.log    verbindingen, weigeringen, weggevallen frames
-                                      en invoerbatches die Windows heeft geweigerd
+  "docs.settings.filesCode": `%LOCALAPPDATA%\\Edgepad\\trusted-phone.txt   de Bluetooth-adressen van de vertrouwde telefoons, één per regel
+%LOCALAPPDATA%\\Edgepad\\edgepad.log         verbindingen, weigeringen, weggevallen frames
+                                           en invoerbatches die Windows heeft geweigerd
 ~/Library/Application Support/Edgepad/trusted-phone.txt   hetzelfde, op een Mac
 ~/Library/Logs/Edgepad/edgepad.log                        het logboek, op een Mac
 ~/.config/edgepad/trusted-phone.txt                       hetzelfde, op Linux

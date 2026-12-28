@@ -35,9 +35,9 @@ const settings = {
   "docs.settings.filesHeading": "ما يحفظه اللابتوب وأين",
   "docs.settings.filesTitle": "ملفات اللابتوب",
   "docs.settings.filesCaption": "والسجل أيضًا في قائمة منطقة الإعلام، تحت «فتح السجل».",
-  "docs.settings.filesCode": `%APPDATA%\\Edgepad\\trusted-phone.txt   عناوين بلوتوث الهواتف الموثوقة، واحد في كل سطر
-%LOCALAPPDATA%\\Edgepad\\edgepad.log    الاتصالات، والرفض، والإطارات المفقودة،
-                                      وحزم الإدخال التي رفضها Windows
+  "docs.settings.filesCode": `%LOCALAPPDATA%\\Edgepad\\trusted-phone.txt   عناوين بلوتوث الهواتف الموثوقة، واحد في كل سطر
+%LOCALAPPDATA%\\Edgepad\\edgepad.log         الاتصالات، والرفض، والإطارات المفقودة،
+                                           وحزم الإدخال التي رفضها Windows
 ~/Library/Application Support/Edgepad/trusted-phone.txt   الشيء نفسه، على Mac
 ~/Library/Logs/Edgepad/edgepad.log                        السجل، على Mac
 ~/.config/edgepad/trusted-phone.txt                       الشيء نفسه، على Linux

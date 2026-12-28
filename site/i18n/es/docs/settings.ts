@@ -36,9 +36,9 @@ const settings = {
   "docs.settings.filesTitle": "Archivos de la laptop",
   "docs.settings.filesCaption":
     "El registro también está en el menú del área de notificaciones, en Abrir registro.",
-  "docs.settings.filesCode": `%APPDATA%\\Edgepad\\trusted-phone.txt   las direcciones Bluetooth de los teléfonos de confianza, una por línea
-%LOCALAPPDATA%\\Edgepad\\edgepad.log    conexiones, rechazos, tramas perdidas,
-                                      y lotes de entrada que Windows rechazó
+  "docs.settings.filesCode": `%LOCALAPPDATA%\\Edgepad\\trusted-phone.txt   las direcciones Bluetooth de los teléfonos de confianza, una por línea
+%LOCALAPPDATA%\\Edgepad\\edgepad.log         conexiones, rechazos, tramas perdidas,
+                                           y lotes de entrada que Windows rechazó
 ~/Library/Application Support/Edgepad/trusted-phone.txt   lo mismo, en un Mac
 ~/Library/Logs/Edgepad/edgepad.log                        el registro, en un Mac
 ~/.config/edgepad/trusted-phone.txt                       lo mismo, en Linux

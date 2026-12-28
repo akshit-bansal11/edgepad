@@ -35,9 +35,9 @@ const settings = {
   "docs.settings.filesHeading": "电脑端文件位置",
   "docs.settings.filesTitle": "电脑端文件",
   "docs.settings.filesCaption": "日志也可在系统托盘菜单中的“打开日志”找到。",
-  "docs.settings.filesCode": `%APPDATA%\\Edgepad\\trusted-phone.txt   受信任的手机的蓝牙地址，每行一个
-%LOCALAPPDATA%\\Edgepad\\edgepad.log    连接、拒绝、丢弃的帧，
-                                      以及 Windows 拒绝的输入批次
+  "docs.settings.filesCode": `%LOCALAPPDATA%\\Edgepad\\trusted-phone.txt   受信任的手机的蓝牙地址，每行一个
+%LOCALAPPDATA%\\Edgepad\\edgepad.log         连接、拒绝、丢弃的帧，
+                                           以及 Windows 拒绝的输入批次
 ~/Library/Application Support/Edgepad/trusted-phone.txt   同上（Mac）
 ~/Library/Logs/Edgepad/edgepad.log                        日志（Mac）
 ~/.config/edgepad/trusted-phone.txt                       同上（Linux）

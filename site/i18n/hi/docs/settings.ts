@@ -35,9 +35,9 @@ const settings = {
   "docs.settings.filesHeading": "लैपटॉप कहां चीज़ें रखता है",
   "docs.settings.filesTitle": "लैपटॉप की फ़ाइलें",
   "docs.settings.filesCaption": "लॉग ट्रे मेन्यू में भी है, लॉग खोलें के नीचे.",
-  "docs.settings.filesCode": `%APPDATA%\\Edgepad\\trusted-phone.txt   भरोसेमंद फ़ोन के ब्लूटूथ एड्रेस, हर पंक्ति में एक
-%LOCALAPPDATA%\\Edgepad\\edgepad.log    कनेक्शन, मना किए गए कनेक्शन, छूटे फ़्रेम,
-                                      और वे इनपुट बैच जो Windows ने मना किए
+  "docs.settings.filesCode": `%LOCALAPPDATA%\\Edgepad\\trusted-phone.txt   भरोसेमंद फ़ोन के ब्लूटूथ एड्रेस, हर पंक्ति में एक
+%LOCALAPPDATA%\\Edgepad\\edgepad.log         कनेक्शन, मना किए गए कनेक्शन, छूटे फ़्रेम,
+                                           और वे इनपुट बैच जो Windows ने मना किए
 ~/Library/Application Support/Edgepad/trusted-phone.txt   वही, Mac पर
 ~/Library/Logs/Edgepad/edgepad.log                        लॉग, Mac पर
 ~/.config/edgepad/trusted-phone.txt                       वही, Linux पर

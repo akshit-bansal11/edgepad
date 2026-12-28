@@ -36,9 +36,9 @@ const settings = {
   "docs.settings.filesTitle": "Файлы на ноутбуке",
   "docs.settings.filesCaption":
     "Журнал также доступен в меню области уведомлений под пунктом «Открыть журнал».",
-  "docs.settings.filesCode": `%APPDATA%\\Edgepad\\trusted-phone.txt   Bluetooth-адреса (доверенные телефоны), по одному на строку
-%LOCALAPPDATA%\\Edgepad\\edgepad.log    подключения, отказы, отброшенные кадры
-                                      и пакеты ввода, отклонённые Windows
+  "docs.settings.filesCode": `%LOCALAPPDATA%\\Edgepad\\trusted-phone.txt   Bluetooth-адреса (доверенные телефоны), по одному на строку
+%LOCALAPPDATA%\\Edgepad\\edgepad.log         подключения, отказы, отброшенные кадры
+                                           и пакеты ввода, отклонённые Windows
 ~/Library/Application Support/Edgepad/trusted-phone.txt   то же на Mac
 ~/Library/Logs/Edgepad/edgepad.log                        журнал на Mac
 ~/.config/edgepad/trusted-phone.txt                       то же на Linux

@@ -36,9 +36,9 @@ const settings = {
   "docs.settings.filesTitle": "Fichiers de l'ordinateur",
   "docs.settings.filesCaption":
     "Le journal se trouve aussi dans le menu d'Edgepad dans la zone de notification, sous Ouvrir le journal.",
-  "docs.settings.filesCode": `%APPDATA%\\Edgepad\\trusted-phone.txt   les adresses Bluetooth des téléphones approuvés, une par ligne
-%LOCALAPPDATA%\\Edgepad\\edgepad.log    connexions, refus, images perdues,
-                                      et lots de saisie que Windows a refusés
+  "docs.settings.filesCode": `%LOCALAPPDATA%\\Edgepad\\trusted-phone.txt   les adresses Bluetooth des téléphones approuvés, une par ligne
+%LOCALAPPDATA%\\Edgepad\\edgepad.log         connexions, refus, images perdues,
+                                           et lots de saisie que Windows a refusés
 ~/Library/Application Support/Edgepad/trusted-phone.txt   la même chose, sur un Mac
 ~/Library/Logs/Edgepad/edgepad.log                        le journal, sur un Mac
 ~/.config/edgepad/trusted-phone.txt                       la même chose, sous Linux

@@ -36,9 +36,9 @@ const settings = {
   "docs.settings.filesTitle": "File del portatile",
   "docs.settings.filesCaption":
     "Il log è anche nel menu dell’area di notifica, sotto Apri il log.",
-  "docs.settings.filesCode": `%APPDATA%\\Edgepad\\trusted-phone.txt   gli indirizzi Bluetooth dei telefoni autorizzati, uno per riga
-%LOCALAPPDATA%\\Edgepad\\edgepad.log    connessioni, rifiuti, frame persi,
-                                      e i lotti di input che Windows ha rifiutato
+  "docs.settings.filesCode": `%LOCALAPPDATA%\\Edgepad\\trusted-phone.txt   gli indirizzi Bluetooth dei telefoni autorizzati, uno per riga
+%LOCALAPPDATA%\\Edgepad\\edgepad.log         connessioni, rifiuti, frame persi,
+                                           e i lotti di input che Windows ha rifiutato
 ~/Library/Application Support/Edgepad/trusted-phone.txt   lo stesso, su un Mac
 ~/Library/Logs/Edgepad/edgepad.log                        il log, su un Mac
 ~/.config/edgepad/trusted-phone.txt                       lo stesso, su Linux

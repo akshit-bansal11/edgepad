@@ -41,9 +41,9 @@ const settings = {
   "docs.settings.filesTitle": "Laptop files",
   "docs.settings.filesCaption": "The log is also in the tray menu, under Open log.",
   // Paths stay as they are; only the descriptions beside them are translated.
-  "docs.settings.filesCode": `%APPDATA%\\Edgepad\\trusted-phone.txt   the trusted phones' Bluetooth addresses, one per line
-%LOCALAPPDATA%\\Edgepad\\edgepad.log    connections, refusals, dropped frames,
-                                      and input batches Windows refused
+  "docs.settings.filesCode": `%LOCALAPPDATA%\\Edgepad\\trusted-phone.txt   the trusted phones' Bluetooth addresses, one per line
+%LOCALAPPDATA%\\Edgepad\\edgepad.log         connections, refusals, dropped frames,
+                                           and input batches Windows refused
 ~/Library/Application Support/Edgepad/trusted-phone.txt   the same, on a Mac
 ~/Library/Logs/Edgepad/edgepad.log                        the log, on a Mac
 ~/.config/edgepad/trusted-phone.txt                       the same, on Linux

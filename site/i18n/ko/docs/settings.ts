@@ -36,9 +36,9 @@ const settings = {
   "docs.settings.filesTitle": "노트북 파일",
   "docs.settings.filesCaption":
     "로그는 알림 영역 메뉴의 ‘로그 열기’에서도 볼 수 있어요.",
-  "docs.settings.filesCode": `%APPDATA%\\Edgepad\\trusted-phone.txt   신뢰한 휴대전화의 블루투스 주소, 줄마다 하나
-%LOCALAPPDATA%\\Edgepad\\edgepad.log    연결, 거부, 누락된 프레임,
-                                      그리고 Windows가 거부한 입력 묶음
+  "docs.settings.filesCode": `%LOCALAPPDATA%\\Edgepad\\trusted-phone.txt   신뢰한 휴대전화의 블루투스 주소, 줄마다 하나
+%LOCALAPPDATA%\\Edgepad\\edgepad.log         연결, 거부, 누락된 프레임,
+                                           그리고 Windows가 거부한 입력 묶음
 ~/Library/Application Support/Edgepad/trusted-phone.txt   Mac에서 같은 파일
 ~/Library/Logs/Edgepad/edgepad.log                        Mac에서의 로그
 ~/.config/edgepad/trusted-phone.txt                       Linux에서 같은 파일

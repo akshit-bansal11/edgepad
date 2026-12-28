@@ -36,9 +36,9 @@ const settings = {
   "docs.settings.filesTitle": "Dateien des Laptops",
   "docs.settings.filesCaption":
     "Das Protokoll steht auch im Edgepad-Menü, unter Logdatei öffnen.",
-  "docs.settings.filesCode": `%APPDATA%\\Edgepad\\trusted-phone.txt   die Bluetooth-Adressen der vertrauten Handys, eine pro Zeile
-%LOCALAPPDATA%\\Edgepad\\edgepad.log    Verbindungen, Ablehnungen, verworfene Frames,
-                                      und Eingabebatches, die Windows abgelehnt hat
+  "docs.settings.filesCode": `%LOCALAPPDATA%\\Edgepad\\trusted-phone.txt   die Bluetooth-Adressen der vertrauten Handys, eine pro Zeile
+%LOCALAPPDATA%\\Edgepad\\edgepad.log         Verbindungen, Ablehnungen, verworfene Frames,
+                                           und Eingabebatches, die Windows abgelehnt hat
 ~/Library/Application Support/Edgepad/trusted-phone.txt   dasselbe, auf einem Mac
 ~/Library/Logs/Edgepad/edgepad.log                        das Protokoll, auf einem Mac
 ~/.config/edgepad/trusted-phone.txt                       dasselbe, auf Linux

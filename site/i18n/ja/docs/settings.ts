@@ -36,9 +36,9 @@ const settings = {
   "docs.settings.filesTitle": "ノートPCのファイル",
   "docs.settings.filesCaption":
     "ログはタスクトレイのメニューのログを開くからも開けます。",
-  "docs.settings.filesCode": `%APPDATA%\\Edgepad\\trusted-phone.txt   信頼済みのスマホのBluetoothアドレスが1行に1つ
-%LOCALAPPDATA%\\Edgepad\\edgepad.log    接続、拒否、落ちたフレーム、
-                                      Windowsが拒否した入力バッチ
+  "docs.settings.filesCode": `%LOCALAPPDATA%\\Edgepad\\trusted-phone.txt   信頼済みのスマホのBluetoothアドレスが1行に1つ
+%LOCALAPPDATA%\\Edgepad\\edgepad.log         接続、拒否、落ちたフレーム、
+                                           Windowsが拒否した入力バッチ
 ~/Library/Application Support/Edgepad/trusted-phone.txt   同じ内容（Macの場合）
 ~/Library/Logs/Edgepad/edgepad.log                        ログ（Macの場合）
 ~/.config/edgepad/trusted-phone.txt                       同じ内容（Linuxの場合）

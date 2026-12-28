@@ -36,9 +36,9 @@ const settings = {
   "docs.settings.filesTitle": "Bilgisayar dosyaları",
   "docs.settings.filesCaption":
     "Günlük, bildirim alanı menüsünde Günlüğü aç altında da bulunur.",
-  "docs.settings.filesCode": `%APPDATA%\\Edgepad\\trusted-phone.txt   güvenilen telefonların Bluetooth adresleri, her satırda bir tane
-%LOCALAPPDATA%\\Edgepad\\edgepad.log    bağlantılar, reddedilen istekler, düşürülen çerçeveler
-                                      ve Windows’un reddettiği giriş grupları
+  "docs.settings.filesCode": `%LOCALAPPDATA%\\Edgepad\\trusted-phone.txt   güvenilen telefonların Bluetooth adresleri, her satırda bir tane
+%LOCALAPPDATA%\\Edgepad\\edgepad.log         bağlantılar, reddedilen istekler, düşürülen çerçeveler
+                                           ve Windows’un reddettiği giriş grupları
 ~/Library/Application Support/Edgepad/trusted-phone.txt   Mac’te aynı dosya
 ~/Library/Logs/Edgepad/edgepad.log                        Mac’te Günlük
 ~/.config/edgepad/trusted-phone.txt                       Linux’ta aynı dosya

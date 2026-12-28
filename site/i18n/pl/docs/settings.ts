@@ -36,9 +36,9 @@ const settings = {
   "docs.settings.filesTitle": "Pliki na laptopie",
   "docs.settings.filesCaption":
     "Dziennik jest też dostępny w menu w obszarze powiadomień pod pozycją „Otwórz dziennik”.",
-  "docs.settings.filesCode": `%APPDATA%\\Edgepad\\trusted-phone.txt   adresy Bluetooth zaufanych telefonów, po jednym w wierszu
-%LOCALAPPDATA%\\Edgepad\\edgepad.log    połączenia, odmowy, odrzucone ramki
-                                      oraz pakiety zdarzeń wejścia odrzucone przez Windows
+  "docs.settings.filesCode": `%LOCALAPPDATA%\\Edgepad\\trusted-phone.txt   adresy Bluetooth zaufanych telefonów, po jednym w wierszu
+%LOCALAPPDATA%\\Edgepad\\edgepad.log         połączenia, odmowy, odrzucone ramki
+                                           oraz pakiety zdarzeń wejścia odrzucone przez Windows
 ~/Library/Application Support/Edgepad/trusted-phone.txt   to samo na Macu
 ~/Library/Logs/Edgepad/edgepad.log                        dziennik na Macu
 ~/.config/edgepad/trusted-phone.txt                       to samo na Linuksie
