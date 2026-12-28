@@ -148,6 +148,8 @@ class FloatingDials(
 
     /** Takes every window down and lets go of the dials. */
     fun hide() {
+        // First, so that a slide going on lets go of the Ctrl or Alt it holds on the laptop.
+        for (dial in dials) dial.cancel()
         for (window in windows) {
             window.onTurned = null
             window.pick = null

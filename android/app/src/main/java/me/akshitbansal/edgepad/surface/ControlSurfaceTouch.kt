@@ -324,7 +324,7 @@ internal fun ControlSurface.up(event: MotionEvent): Boolean {
 
         swipingCard -> {
             swipingCard = false
-            val step = playerSwipe(cardShift, event.y - swipeY, dp(Space.TOUCH))
+            val step = playerSwipe(cardShift, event.getY(event.actionIndex) - swipeY, dp(Space.TOUCH))
             if (step == null) {
                 slideCard(0f)
             } else {

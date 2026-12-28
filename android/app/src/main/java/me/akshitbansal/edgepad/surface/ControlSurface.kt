@@ -473,6 +473,12 @@ class ControlSurface(
 
     /** The down time of the newest touch, so that a press of the laptop's can tell a finger has taken over. */
     internal var touchDownTime = 0L
+
+    /** The pointer the touch began with: it alone holds a dial or a button. */
+    internal var leader = 0
+
+    /** A finger is on the surface, so a laptop press on a dial is not given to it. */
+    internal var fingerDown = false
     internal var activeDial = -1
     internal var lastS = 0f
     internal var buttonDown: ActionId? = null
@@ -667,6 +673,10 @@ class ControlSurface(
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
+        when (event.actionMasked) {
+            MotionEvent.ACTION_DOWN -> fingerDown = true
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> fingerDown = false
+        }
         if (laptopOnPad && event.actionMasked != MotionEvent.ACTION_DOWN) {
             if (event.actionMasked == MotionEvent.ACTION_UP || event.actionMasked == MotionEvent.ACTION_CANCEL) {
                 laptopOnPad = false
@@ -677,6 +687,7 @@ class ControlSurface(
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 touchDownTime = event.downTime
+                leader = event.getPointerId(0)
                 // A blacked-out surface wakes on this touch and still acts on it, so a dial or gesture works blind.
                 wake()
                 requestUnbufferedDispatch(event)
@@ -700,14 +711,22 @@ class ControlSurface(
                 move(event)
             }
 
-            MotionEvent.ACTION_POINTER_UP -> {
-                if (onTrackpad()) {
-                    feed(TrackpadRecognizer.Action.UP, event, exclude = event.actionIndex)
-                    fingers(event, exclude = event.actionIndex)
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP -> {
+                val index = event.actionIndex
+                if (event.actionMasked == MotionEvent.ACTION_POINTER_UP) {
+                    if (onTrackpad()) {
+                        feed(TrackpadRecognizer.Action.UP, event, exclude = index)
+                        fingers(event, exclude = index)
+                    }
+                    // A dial or a button ends with the finger that began it; the rest of the touch does nothing.
+                    if (onTrackpad() || event.getPointerId(index) != leader) {
+                        invalidate()
+                        return true
+                    }
+                    laptopOnPad = true
                 }
-            }
-
-            MotionEvent.ACTION_UP -> {
+                val x = event.getX(index)
+                val y = event.getY(index)
                 idleLater()
                 airMouse?.clutchUp()
                 val top = pressedTop
@@ -720,21 +739,21 @@ class ControlSurface(
                 pressedCaption = false
                 when {
                     onCaption -> {
-                        if (captionHit.contains(event.x, event.y)) {
+                        if (captionHit.contains(x, y)) {
                             performClick()
                             undoCaption()
                         }
                     }
 
                     onPill -> {
-                        if (pillHit.contains(event.x, event.y)) {
+                        if (pillHit.contains(x, y)) {
                             performClick()
                             airOff()
                         }
                     }
 
                     onStrip -> {
-                        if (strip.hit.contains(event.x, event.y)) {
+                        if (strip.hit.contains(x, y)) {
                             performClick()
                             markOrigin(strip.hit)
                             onOpenBatteries()
@@ -744,7 +763,7 @@ class ControlSurface(
                     // performClick() is called from here rather than from up(): Android lint wants it
                     // lexically inside onTouchEvent. A finger that slid off a button opens nothing.
                     top != null -> {
-                        if (top.hit.contains(event.x, event.y)) {
+                        if (top.hit.contains(x, y)) {
                             performClick()
                             markOrigin(top.hit)
                             top.open()

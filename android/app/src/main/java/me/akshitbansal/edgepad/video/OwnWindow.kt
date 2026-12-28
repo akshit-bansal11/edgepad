@@ -53,7 +53,7 @@ internal fun ownDial(
     lost: () -> Unit,
 ): OwnTarget? {
     val window = ownWindow(at)?.takeIf(View::hasWindowFocus) ?: return null
-    val surface = surfaceIn(window) ?: return null
+    val surface = surfaceIn(window)?.takeUnless { it.fingerDown } ?: return null
     val on = within(surface, at)
     return if (surface.dialAt(on.x, on.y) < 0) null else DialPress(window, surface, lost)
 }

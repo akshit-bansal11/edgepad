@@ -44,6 +44,7 @@ class DialWindow(
     private var accent = 0
     private var dim = 0
     private var lastS = 0f
+    private var leader = 0
     private var key = Int.MIN_VALUE
     private var number = ""
 
@@ -151,6 +152,7 @@ class DialWindow(
         if (target !== this) return target.onTouchEvent(event)
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
+                leader = event.getPointerId(0)
                 perimeter.project(event.rawX, event.rawY, hit)
                 dial.down()
                 lastS = hit[0]
@@ -174,6 +176,12 @@ class DialWindow(
             }
 
             MotionEvent.ACTION_UP -> {
+                if (dial.up()) performClick()
+            }
+
+            // The finger that began the slide has lifted: a second one never takes it over.
+            MotionEvent.ACTION_POINTER_UP -> {
+                if (event.getPointerId(event.actionIndex) != leader) return true
                 if (dial.up()) performClick()
             }
 
