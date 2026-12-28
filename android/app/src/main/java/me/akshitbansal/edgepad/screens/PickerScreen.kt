@@ -2,6 +2,9 @@ package me.akshitbansal.edgepad.screens
 
 import android.app.AlertDialog
 import android.content.Context
+import android.graphics.drawable.ColorDrawable
+import android.graphics.drawable.Drawable
+import android.graphics.drawable.LayerDrawable
 import android.text.TextUtils
 import android.view.Gravity
 import android.view.View
@@ -289,16 +292,19 @@ class PickerScreen(
         LinearLayout(ui.context).apply {
             gravity = Gravity.CENTER_VERTICAL
             background = ui.rounded(ui.palette.accentSoft, Space.CARD_RADIUS)
-            setPaddingRelative(ui.dp(Space.L), 0, ui.dp(Space.S), 0)
+            // The action ends where the rows' buttons do: short of the dots sideways, at the row's edge upright.
+            val end = if (ui.landscape) Space.S + Space.TOUCH + Space.L else Space.L
+            setPaddingRelative(ui.dp(Space.L), 0, ui.dp(end), 0)
             accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
             addView(
                 ui.text(ui.string(R.string.usb_cable_tether_off), Type.VALUE, ui.palette.ink),
                 LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f),
             )
-            addView(
-                ui.button(ui.string(R.string.usb_tether_on), Ui.Style.QUIET, onUsbHelp),
-                LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f),
-            )
+            val action = ui.button(ui.string(R.string.usb_tether_on), Ui.Style.QUIET, onUsbHelp)
+            action.setPadding(ui.dp(Space.S), 0, 0, 0)
+            action.gravity = Gravity.CENTER_VERTICAL or Gravity.END
+            action.maxWidth = ui.dp(ACTION_MAX_DP)
+            addView(action)
         }
 
     /**
@@ -392,15 +398,18 @@ class PickerScreen(
                 },
             )
         }
-        return FrameLayout(ui.context).apply {
-            addView(content, match, wrap)
-            if (active) {
-                val edge = View(ui.context).apply { setBackgroundColor(ui.palette.accent) }
-                addView(edge, FrameLayout.LayoutParams(ui.dp(Space.XS), match, Gravity.START))
-            }
-            ui.tappable(this) { onTap(fresh(device)) }
-        }
+        // Part of the row's own background: a match-height child would take all the room a tall screen offers.
+        if (active) content.background = accentEdge()
+        ui.tappable(content) { onTap(fresh(device)) }
+        return content
     }
+
+    /** A bar down the start side of the active laptop's row, inside the card's round corner. */
+    private fun accentEdge(): Drawable =
+        LayerDrawable(arrayOf(ColorDrawable(ui.palette.accent))).apply {
+            setLayerWidth(0, ui.dp(Space.XS))
+            setLayerGravity(0, Gravity.START or Gravity.FILL_VERTICAL)
+        }
 
     /** The line under a name: a dot while a link is up or being made, and the state in words. */
     private fun state(
@@ -648,6 +657,7 @@ class PickerScreen(
 
         /** The sideways row's connection and button columns. */
         const val LINK_DP = 160f
+        const val ACTION_MAX_DP = 200f
         const val BUTTON_DP = 144f
 
         /** The dot is drawn 6 dp across; the rest of its box is room for the ring it sends out while connecting. */
