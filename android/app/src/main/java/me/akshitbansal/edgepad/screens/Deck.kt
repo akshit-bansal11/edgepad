@@ -130,6 +130,8 @@ class Deck(
         val cell: Int,
         /** No label row anywhere: the labels are off and every tile has its picture. */
         val bare: Boolean,
+        /** How many lines a name may take, [line] being the height of them all. */
+        val rows: Int = 1,
     )
 
     private var tiles: List<DeckTile> = emptyList()
@@ -388,7 +390,11 @@ class Deck(
         val labelSp = (minOf(width, height) / metrics.density * LABEL_SCALE).coerceIn(Type.LABEL, LABEL_MAX_SP)
         // One line of label, reserved for every button in the grid or for none of them, so that a row
         // holding one picture and one name does not stand at two heights.
-        val line = if (bare) 0 else lineHeight(metrics, labelSp)
+        val one = if (bare) 0 else lineHeight(metrics, labelSp)
+        // Upright, a name may take two lines where the cell still leaves its picture room.
+        val rows =
+            if (!ui.landscape && one > 0 && height - pad - 2 * one - ui.dp(Space.XS) >= ui.dp(ICON_MIN_DP)) 2 else 1
+        val line = one * rows
         // No ceiling: the picture takes whatever the cell has left, so a short list draws large pictures and
         // a full one draws small. There was a 64 dp cap while the laptop sent 48px squares, because past
         // that the blur was what the eye read rather than the icon. The laptop sends 128 from 3.0.1, which
@@ -396,7 +402,7 @@ class Deck(
         // empty rather than the thing keeping it honest.
         val box = minOf(width - pad, height - pad - line - ui.dp(Space.XS))
         val icon = DeckLayout.iconSide(box, iconZoom, ui.dp(ICON_MIN_DP))
-        return Grid(chosen, height, labelSp, line, icon, width, bare)
+        return Grid(chosen, height, labelSp, line, icon, width, bare, rows)
     }
 
     /** How tall one line of label stands at [sp], measured in the face and size the button draws it in. */
@@ -546,8 +552,7 @@ class Deck(
             pressScales(this)
             ui.tappable(this, if (fixed != null) Space.CARD_RADIUS else Space.PANEL_RADIUS) { launch(tile, this) }
             reorderable(this, tile, position)
-            // A long name is cut rather than wrapped, so every button in the grid stays one row tall.
-            maxLines = 1
+            // [dress] says how many lines a name may take, the same for the whole grid; past them it is cut.
             ellipsize = TextUtils.TruncateAt.END
             // Spoken as the laptop spells it, and named the same way when the label is not drawn at all.
             contentDescription = ui.string(tile.spoken, tile.label)
@@ -867,12 +872,19 @@ class Deck(
         val metrics = ui.context.resources.displayMetrics
         val labelPx = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, grid.labelSp, metrics)
         val floor = DeckLayout.labelFloor(grid.labelSp)
-        val fitted =
-            fitText(shown, (grid.cell - 2 * side).toFloat(), labelPx, floor) { s, size ->
-                paint.textSize = size
+        val room = (grid.cell - 2 * side).toFloat()
+        paint.textSize = labelPx
+        // On two lines it is the longest word that has to fit one, so a name wraps at its spaces.
+        val measured = if (grid.rows == 1) shown else shown.split(' ').maxBy { paint.measureText(it) }
+        var size =
+            fitText(measured, room, labelPx, floor) { s, at ->
+                paint.textSize = at
                 paint.measureText(s)
-            }
-        button.setTextSize(TypedValue.COMPLEX_UNIT_PX, fitted.size)
+            }.size
+        paint.textSize = size
+        if (grid.rows > 1 && paint.measureText(shown) > grid.rows * room) size = labelPx * floor
+        button.maxLines = grid.rows
+        button.setTextSize(TypedValue.COMPLEX_UNIT_PX, size)
         // A vector is drawn at the cell's full size and stays sharp at any of them. A laptop's picture is a
         // bitmap of a fixed size, and stretched past a little over that it reads as a blur rather than as
         // an icon, so on a big tile it is never drawn larger than its own pixels, centred.
