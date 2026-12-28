@@ -58,7 +58,7 @@
   <string name="link_unreachable_network">ノートPCが応答しませんでした。ノートPCでEdgepadが動作していて、Edgepadメニューの「Wi-FiおよびUSB接続」がオンになっていることを確認してください。</string>
   <string name="link_mismatch">%1$sのEdgepadとこのアプリは、リリースが異なります。どちらも同じリリースのものをインストールしてください。</string>
   <string name="link_mismatch_laptop_older">%1$sのEdgepadは、このアプリより古いバージョンです。ノートPCのEdgepadをアップデートしてください。両方を同じリリースにする必要があります。</string>
-  <string name="link_mismatch_phone_older">このアプリは、%1$sのEdgepadより古いバージョンです。システム設定 › アップデートで、このアプリをアップデートしてください。両方を同じリリースにする必要があります。</string>
+  <string name="link_mismatch_phone_older">このアプリは、%1$sのEdgepadより古いバージョンです。設定 › Edgepadについて › アップデートで、このアプリをアップデートしてください。両方を同じリリースにする必要があります。</string>
   <string name="link_unexpected">ノートPCが、Edgepadのハンドシェイクとは異なる応答を返しました。</string>
   <string name="link_no_permission">「付近のデバイス」の許可がオフになりました。</string>
   <string name="link_no_answer">ノートPCは接続を受け付けましたが、応答がありませんでした。ノートPCでEdgepadが動作していることを確認して、もう一度お試しください。</string>
@@ -136,7 +136,7 @@
   <string name="clipboard_share">クリップボードを共有</string>
   <string name="clipboard_share_caption">一方でコピーして、もう一方で貼り付けます。テキストと画像に対応しています。このスマホから送るには、コピーしてからEdgepadに戻ってください。</string>
   <string name="sharing_title">はじめに</string>
-  <string name="sharing_body">クリップボードの共有はオフ、接続の維持はオンです。あとからシステム設定で変更できます。</string>
+  <string name="sharing_body">クリップボードの共有はオフ、接続の維持はオンです。あとから設定で変更できます。</string>
   <string name="sharing_continue">開始</string>
   <string name="corner_top_left">左上</string>
   <string name="corner_top_right">右上</string>

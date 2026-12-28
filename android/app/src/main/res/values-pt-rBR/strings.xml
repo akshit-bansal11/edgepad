@@ -57,7 +57,7 @@
   <string name="link_unreachable_network">O notebook não respondeu. Confira se o Edgepad está em execução nele e se “Conexões Wi-Fi e USB” está ativada no menu do Edgepad.</string>
   <string name="link_mismatch">O Edgepad em %1$s e este app são de versões diferentes. Instale os dois da mesma versão.</string>
   <string name="link_mismatch_laptop_older">O Edgepad em %1$s é mais antigo que este app. Atualize o Edgepad no notebook. Os dois lados precisam ser da mesma versão.</string>
-  <string name="link_mismatch_phone_older">Este app é mais antigo que o Edgepad em %1$s. Atualize este app em Configurações do sistema › Atualizações. Os dois lados precisam ser da mesma versão.</string>
+  <string name="link_mismatch_phone_older">Este app é mais antigo que o Edgepad em %1$s. Atualize este app em Configurações › Sobre o Edgepad › Atualizações. Os dois lados precisam ser da mesma versão.</string>
   <string name="link_unexpected">O notebook respondeu com algo diferente da verificação inicial do Edgepad.</string>
   <string name="link_no_permission">A permissão Dispositivos por perto foi desativada.</string>
   <string name="link_no_answer">O notebook aceitou a conexão e nunca respondeu. Confira se o Edgepad está em execução nele e tente de novo.</string>
@@ -143,7 +143,7 @@
   <string name="clipboard_share">Compartilhar área de transferência</string>
   <string name="clipboard_share_caption">Copie em um e cole no outro: texto e imagens. Para enviar deste celular, copie e volte ao Edgepad.</string>
   <string name="sharing_title">Antes de começar</string>
-  <string name="sharing_body">O compartilhamento da área de transferência fica desativado e a conexão em segundo plano, ativada. Você pode mudar depois nas Configurações do sistema.</string>
+  <string name="sharing_body">O compartilhamento da área de transferência fica desativado e a conexão em segundo plano, ativada. Você pode mudar depois nas Configurações.</string>
   <string name="sharing_continue">Começar</string>
   <string name="corner_top_left">Superior esquerdo</string>
   <string name="corner_top_right">Superior direito</string>

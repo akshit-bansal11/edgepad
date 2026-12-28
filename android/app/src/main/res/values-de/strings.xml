@@ -57,7 +57,7 @@
   <string name="link_unreachable_network">Der Laptop hat nicht geantwortet. Prüfe, ob Edgepad darauf läuft und im Edgepad-Menü „WLAN- und USB-Verbindungen“ eingeschaltet ist.</string>
   <string name="link_mismatch">Edgepad auf %1$s und diese App stammen aus verschiedenen Versionen. Installiere beide aus derselben Version.</string>
   <string name="link_mismatch_laptop_older">Edgepad auf %1$s ist älter als diese App. Aktualisiere Edgepad auf dem Laptop. Beide Teile müssen aus derselben Version stammen.</string>
-  <string name="link_mismatch_phone_older">Diese App ist älter als Edgepad auf %1$s. Aktualisiere sie unter Systemeinstellungen › Updates. Beide Teile müssen aus derselben Version stammen.</string>
+  <string name="link_mismatch_phone_older">Diese App ist älter als Edgepad auf %1$s. Aktualisiere sie unter Einstellungen › Über Edgepad › Updates. Beide Teile müssen aus derselben Version stammen.</string>
   <string name="link_unexpected">Der Laptop hat mit etwas anderem als dem Edgepad-Handshake geantwortet.</string>
   <string name="link_no_permission">Die Berechtigung „Geräte in der Nähe“ wurde ausgeschaltet.</string>
   <string name="link_no_answer">Der Laptop hat die Verbindung angenommen, aber nie geantwortet. Prüfe, ob Edgepad dort läuft, und versuch es dann erneut.</string>
@@ -138,7 +138,7 @@
   <string name="clipboard_share">Zwischenablage teilen</string>
   <string name="clipboard_share_caption">Auf dem einen Gerät kopieren, auf dem anderen einfügen: Text und Bilder. Um vom Handy zu senden, kopiere und kehre dann zu Edgepad zurück.</string>
   <string name="sharing_title">Vor dem Start</string>
-  <string name="sharing_body">Das Teilen der Zwischenablage ist aus, Verbunden bleiben ist an. Du kannst beides später in den Systemeinstellungen ändern.</string>
+  <string name="sharing_body">Das Teilen der Zwischenablage ist aus, Verbunden bleiben ist an. Du kannst beides später in den Einstellungen ändern.</string>
   <string name="sharing_continue">Starten</string>
   <string name="corner_top_left">Oben links</string>
   <string name="corner_top_right">Oben rechts</string>

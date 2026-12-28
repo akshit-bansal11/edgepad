@@ -57,7 +57,7 @@
   <string name="link_unreachable_network">لم يردّ اللابتوب. تأكد من تشغيل Edgepad عليه ومن تفعيل اتصالات Wi-Fi وUSB في قائمة Edgepad.</string>
   <string name="link_mismatch">إصدار Edgepad على %1$s يختلف عن إصدار هذا التطبيق. ثبّت الاثنين من الإصدار نفسه.</string>
   <string name="link_mismatch_laptop_older">إصدار Edgepad على %1$s أقدم من هذا التطبيق. حدّث Edgepad على اللابتوب. يجب أن يكون الطرفان من الإصدار نفسه.</string>
-  <string name="link_mismatch_phone_older">هذا التطبيق أقدم من Edgepad على %1$s. حدّثه من إعدادات النظام › التحديثات. يجب أن يكون الطرفان من الإصدار نفسه.</string>
+  <string name="link_mismatch_phone_older">هذا التطبيق أقدم من Edgepad على %1$s. حدّثه من الإعدادات › حول Edgepad › التحديثات. يجب أن يكون الطرفان من الإصدار نفسه.</string>
   <string name="link_unexpected">ردّ اللابتوب بشيء غير رسالة بدء الاتصال الخاصة بـ Edgepad.</string>
   <string name="link_no_permission">تم إيقاف إذن «الأجهزة المجاورة».</string>
   <string name="link_no_answer">قبل اللابتوب الاتصال ولم يردّ. تأكد من تشغيل Edgepad هناك، ثم أعد المحاولة.</string>
@@ -155,7 +155,7 @@
   <string name="clipboard_share">مشاركة الحافظة</string>
   <string name="clipboard_share_caption">انسخ على أحد الجهازين والصق على الآخر: نصوصًا وصورًا. للإرسال من هذا الهاتف، انسخ ثم عُد إلى Edgepad.</string>
   <string name="sharing_title">قبل أن تبدأ</string>
-  <string name="sharing_body">مشاركة الحافظة متوقفة والبقاء متصلًا مفعّل. يمكنك تغييرهما لاحقًا من إعدادات النظام.</string>
+  <string name="sharing_body">مشاركة الحافظة متوقفة والبقاء متصلًا مفعّل. يمكنك تغييرهما لاحقًا من الإعدادات.</string>
   <string name="sharing_continue">ابدأ</string>
   <string name="corner_top_left">أعلى اليسار</string>
   <string name="corner_top_right">أعلى اليمين</string>

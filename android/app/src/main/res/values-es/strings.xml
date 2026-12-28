@@ -57,7 +57,7 @@
   <string name="link_unreachable_network">La laptop no respondió. Comprueba que Edgepad esté abierto en ella y que «Conexiones Wi-Fi y USB» esté activado en su menú de Edgepad.</string>
   <string name="link_mismatch">Edgepad en %1$s y esta app son de versiones distintas. Instala las dos de la misma versión.</string>
   <string name="link_mismatch_laptop_older">Edgepad en %1$s es más antiguo que esta app. Actualiza Edgepad en la laptop. Los dos deben ser de la misma versión.</string>
-  <string name="link_mismatch_phone_older">Esta app es más antigua que Edgepad en %1$s. Actualízala en Configuración del sistema › Actualizaciones. Los dos deben ser de la misma versión.</string>
+  <string name="link_mismatch_phone_older">Esta app es más antigua que Edgepad en %1$s. Actualízala en Configuración › Acerca de Edgepad › Actualizaciones. Los dos deben ser de la misma versión.</string>
   <string name="link_unexpected">La laptop respondió con algo que no es el saludo inicial de Edgepad.</string>
   <string name="link_no_permission">Se desactivó el permiso de Dispositivos cercanos.</string>
   <string name="link_no_answer">La laptop aceptó la conexión y nunca respondió. Comprueba que Edgepad esté abierto allí e inténtalo de nuevo.</string>
@@ -143,7 +143,7 @@
   <string name="clipboard_share">Compartir portapapeles</string>
   <string name="clipboard_share_caption">Copia en uno y pega en el otro: texto e imágenes. Para enviar desde este teléfono, copia y vuelve a Edgepad.</string>
   <string name="sharing_title">Antes de empezar</string>
-  <string name="sharing_body">Compartir portapapeles está desactivado y mantener la conexión está activado. Puedes cambiarlos más tarde en la configuración del sistema.</string>
+  <string name="sharing_body">Compartir portapapeles está desactivado y mantener la conexión está activado. Puedes cambiarlos más tarde en Configuración.</string>
   <string name="sharing_continue">Empezar</string>
   <string name="corner_top_left">Arriba a la izquierda</string>
   <string name="corner_top_right">Arriba a la derecha</string>

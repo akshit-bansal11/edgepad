@@ -57,7 +57,7 @@
   <string name="link_unreachable_network">लैपटॉप ने जवाब नहीं दिया। देखें कि उस पर Edgepad चल रहा है और उसके Edgepad मेन्यू में “वाई-फ़ाई और USB कनेक्शन” चालू है।</string>
   <string name="link_mismatch">%1$s पर Edgepad और यह ऐप अलग-अलग रिलीज़ के हैं। दोनों एक ही रिलीज़ से इंस्टॉल करें।</string>
   <string name="link_mismatch_laptop_older">%1$s पर Edgepad इस ऐप से पुराना है। लैपटॉप पर Edgepad अपडेट करें। दोनों एक ही रिलीज़ के होने चाहिए।</string>
-  <string name="link_mismatch_phone_older">यह ऐप %1$s पर Edgepad से पुराना है। इस ऐप को सिस्टम सेटिंग्स › अपडेट में अपडेट करें। दोनों एक ही रिलीज़ के होने चाहिए।</string>
+  <string name="link_mismatch_phone_older">यह ऐप %1$s पर Edgepad से पुराना है। इस ऐप को सेटिंग्स › Edgepad के बारे में › अपडेट में अपडेट करें। दोनों एक ही रिलीज़ के होने चाहिए।</string>
   <string name="link_unexpected">लैपटॉप ने Edgepad के हैंडशेक की जगह कुछ और जवाब दिया।</string>
   <string name="link_no_permission">“आस-पास के डिवाइस” की अनुमति बंद कर दी गई थी।</string>
   <string name="link_no_answer">लैपटॉप ने कनेक्शन तो लिया, पर जवाब नहीं दिया। देखें कि वहां Edgepad चल रहा है, फिर दोबारा कोशिश करें।</string>
@@ -138,7 +138,7 @@
   <string name="clipboard_share">क्लिपबोर्ड शेयर करें</string>
   <string name="clipboard_share_caption">एक पर कॉपी करें, दूसरे पर पेस्ट करें: टेक्स्ट और इमेज। इस फ़ोन से भेजने के लिए कॉपी करें, फिर Edgepad में लौटें।</string>
   <string name="sharing_title">शुरू करने से पहले</string>
-  <string name="sharing_body">क्लिपबोर्ड शेयरिंग बंद है और कनेक्ट रखना चालू है। इन्हें बाद में सिस्टम सेटिंग्स में बदल सकते हैं।</string>
+  <string name="sharing_body">क्लिपबोर्ड शेयरिंग बंद है और कनेक्ट रखना चालू है। इन्हें बाद में सेटिंग्स में बदल सकते हैं।</string>
   <string name="sharing_continue">शुरू करें</string>
   <string name="corner_top_left">ऊपर बाएं</string>
   <string name="corner_top_right">ऊपर दाएं</string>

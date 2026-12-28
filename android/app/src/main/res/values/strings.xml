@@ -63,7 +63,7 @@
   <string name="link_unreachable_network">The laptop did not answer. Check that Edgepad is running on it and that Wi-Fi and USB connections are on in its Edgepad menu.</string>
   <string name="link_mismatch">Edgepad on %1$s and this app come from different releases. Install both from the same release.</string>
   <string name="link_mismatch_laptop_older">Edgepad on %1$s is older than this app. Update Edgepad on the laptop. Both halves must come from the same release.</string>
-  <string name="link_mismatch_phone_older">This app is older than Edgepad on %1$s. Update this app in System settings › Updates. Both halves must come from the same release.</string>
+  <string name="link_mismatch_phone_older">This app is older than Edgepad on %1$s. Update this app in Settings › About Edgepad › Updates. Both halves must come from the same release.</string>
   <string name="link_unexpected">The laptop answered with something other than Edgepad’s handshake.</string>
   <string name="link_no_permission">The Nearby devices permission was turned off.</string>
   <string name="link_no_answer">The laptop took the connection and never answered. Check that Edgepad is running there, then try again.</string>
@@ -145,7 +145,7 @@
   <string name="clipboard_share">Share clipboard</string>
   <string name="clipboard_share_caption">Copy on one, paste on the other: text and images. To send from this phone, copy, then return to Edgepad.</string>
   <string name="sharing_title">Before you start</string>
-  <string name="sharing_body">Clipboard sharing is off and Stay connected is on. You can change them later in System settings.</string>
+  <string name="sharing_body">Clipboard sharing is off and Stay connected is on. You can change them later in Settings.</string>
   <string name="sharing_continue">Start</string>
   <string name="corner_top_left">Top left</string>
   <string name="corner_top_right">Top right</string>

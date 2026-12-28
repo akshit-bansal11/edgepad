@@ -57,7 +57,7 @@
   <string name="link_unreachable_network">Ноутбук не ответил. Проверьте, что на нём запущен Edgepad и в его меню включены «Подключения по Wi-Fi и USB».</string>
   <string name="link_mismatch">Edgepad на ноутбуке «%1$s» и это приложение из разных выпусков. Установите оба из одного выпуска.</string>
   <string name="link_mismatch_laptop_older">На ноутбуке «%1$s» установлена более старая версия Edgepad, чем это приложение. Обновите Edgepad на ноутбуке. Обе части должны быть из одного выпуска.</string>
-  <string name="link_mismatch_phone_older">Это приложение устарело по сравнению с Edgepad на ноутбуке «%1$s». Обновите его: Системные настройки › Обновления. Обе части должны быть из одного выпуска.</string>
+  <string name="link_mismatch_phone_older">Это приложение устарело по сравнению с Edgepad на ноутбуке «%1$s». Обновите его: Настройки › Об Edgepad › Обновления. Обе части должны быть из одного выпуска.</string>
   <string name="link_unexpected">Ноутбук ответил не так, как Edgepad отвечает при подтверждении.</string>
   <string name="link_no_permission">Разрешение «Устройства поблизости» отключено.</string>
   <string name="link_no_answer">Ноутбук принял подключение, но так и не ответил. Проверьте, что на нём запущен Edgepad, и повторите попытку.</string>
@@ -147,7 +147,7 @@
   <string name="clipboard_share">Общий буфер обмена</string>
   <string name="clipboard_share_caption">Копируйте на одном устройстве, вставляйте на другом: текст и изображения. Чтобы отправить с телефона, скопируйте и вернитесь в Edgepad.</string>
   <string name="sharing_title">Прежде чем начать</string>
-  <string name="sharing_body">Общий буфер обмена выключен, а подключение в фоне включено. Позже это можно изменить в системных настройках.</string>
+  <string name="sharing_body">Общий буфер обмена выключен, а подключение в фоне включено. Позже это можно изменить в настройках.</string>
   <string name="sharing_continue">Начать</string>
   <string name="corner_top_left">Вверху слева</string>
   <string name="corner_top_right">Вверху справа</string>

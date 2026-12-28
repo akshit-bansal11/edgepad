@@ -57,7 +57,7 @@
   <string name="link_unreachable_network">De laptop reageerde niet. Controleer of Edgepad erop draait en of Wi-Fi- en USB-verbindingen aanstaan in het Edgepad-menu.</string>
   <string name="link_mismatch">Edgepad op %1$s en deze app komen uit verschillende versies. Installeer beide uit dezelfde versie.</string>
   <string name="link_mismatch_laptop_older">Edgepad op %1$s is ouder dan deze app. Werk Edgepad op de laptop bij. Beide kanten moeten uit dezelfde versie komen.</string>
-  <string name="link_mismatch_phone_older">Deze app is ouder dan Edgepad op %1$s. Werk deze app bij via Systeeminstellingen › Updates. Beide kanten moeten uit dezelfde versie komen.</string>
+  <string name="link_mismatch_phone_older">Deze app is ouder dan Edgepad op %1$s. Werk deze app bij via Instellingen › Over Edgepad › Updates. Beide kanten moeten uit dezelfde versie komen.</string>
   <string name="link_unexpected">De laptop antwoordde met iets anders dan de handshake van Edgepad.</string>
   <string name="link_no_permission">De toestemming Apparaten in de buurt is uitgezet.</string>
   <string name="link_no_answer">De laptop nam de verbinding aan maar antwoordde nooit. Controleer of Edgepad daar draait en probeer het opnieuw.</string>
@@ -139,7 +139,7 @@
   <string name="clipboard_share">Klembord delen</string>
   <string name="clipboard_share_caption">Kopieer op het ene apparaat, plak op het andere: tekst en afbeeldingen. Om vanaf deze telefoon te versturen kopieer je en ga je terug naar Edgepad.</string>
   <string name="sharing_title">Voor je begint</string>
-  <string name="sharing_body">Klembord delen staat uit en verbonden blijven staat aan. Je kunt dit later wijzigen in Systeeminstellingen.</string>
+  <string name="sharing_body">Klembord delen staat uit en verbonden blijven staat aan. Je kunt dit later wijzigen in Instellingen.</string>
   <string name="sharing_continue">Starten</string>
   <string name="corner_top_left">Linksboven</string>
   <string name="corner_top_right">Rechtsboven</string>

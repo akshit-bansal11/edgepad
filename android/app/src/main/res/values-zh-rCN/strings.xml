@@ -57,7 +57,7 @@
   <string name="link_unreachable_network">电脑没有回应。请确认电脑上的 Edgepad 正在运行，且其菜单中已开启“Wi-Fi 和 USB 连接”。</string>
   <string name="link_mismatch">%1$s上的 Edgepad 与这个应用版本不一致。请将两端安装为同一版本。</string>
   <string name="link_mismatch_laptop_older">%1$s上的 Edgepad 比这个应用旧。请更新电脑上的 Edgepad。两端必须是同一版本。</string>
-  <string name="link_mismatch_phone_older">这个应用比%1$s上的 Edgepad 旧。请在“系统设置 › 更新”中更新此应用。两端必须是同一版本。</string>
+  <string name="link_mismatch_phone_older">这个应用比%1$s上的 Edgepad 旧。请在“设置 › 关于 Edgepad › 更新”中更新此应用。两端必须是同一版本。</string>
   <string name="link_unexpected">电脑返回的不是 Edgepad 的握手信息。</string>
   <string name="link_no_permission">“附近的设备”权限已被关闭。</string>
   <string name="link_no_answer">电脑接受了连接，却一直没有回应。请确认电脑上的 Edgepad 正在运行，然后重试。</string>
@@ -135,7 +135,7 @@
   <string name="clipboard_share">共享剪贴板</string>
   <string name="clipboard_share_caption">在一台设备上复制，在另一台上粘贴，支持文字和图片。要从这部手机发送，请先复制，再回到 Edgepad。</string>
   <string name="sharing_title">开始之前</string>
-  <string name="sharing_body">剪贴板共享已关闭，保持连接已开启。之后可在系统设置中更改。</string>
+  <string name="sharing_body">剪贴板共享已关闭，保持连接已开启。之后可在设置中更改。</string>
   <string name="sharing_continue">开始</string>
   <string name="corner_top_left">左上</string>
   <string name="corner_top_right">右上</string>

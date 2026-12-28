@@ -57,7 +57,7 @@
   <string name="link_unreachable_network">L’ordinateur n’a pas répondu. Vérifiez qu’Edgepad y est ouvert et que les connexions Wi-Fi et USB sont activées dans son menu Edgepad.</string>
   <string name="link_mismatch">Edgepad sur %1$s et cette appli ne viennent pas de la même version. Installez les deux à partir de la même version.</string>
   <string name="link_mismatch_laptop_older">Edgepad sur %1$s est plus ancien que cette appli. Mettez Edgepad à jour sur l’ordinateur. Les deux doivent venir de la même version.</string>
-  <string name="link_mismatch_phone_older">Cette appli est plus ancienne qu’Edgepad sur %1$s. Mettez-la à jour dans Paramètres système › Mises à jour. Les deux doivent venir de la même version.</string>
+  <string name="link_mismatch_phone_older">Cette appli est plus ancienne qu’Edgepad sur %1$s. Mettez-la à jour dans Paramètres › À propos d\'Edgepad › Mises à jour. Les deux doivent venir de la même version.</string>
   <string name="link_unexpected">La réponse de l’ordinateur ne correspond pas à l’échange initial d’Edgepad.</string>
   <string name="link_no_permission">L’autorisation « Appareils à proximité » a été désactivée.</string>
   <string name="link_no_answer">L’ordinateur a accepté la connexion sans jamais répondre. Vérifiez qu’Edgepad y est ouvert, puis réessayez.</string>
@@ -143,7 +143,7 @@
   <string name="clipboard_share">Partager le presse-papiers</string>
   <string name="clipboard_share_caption">Copiez sur l’un, collez sur l’autre : texte et images. Pour envoyer depuis ce téléphone, copiez, puis revenez dans Edgepad.</string>
   <string name="sharing_title">Avant de commencer</string>
-  <string name="sharing_body">Le partage du presse-papiers est désactivé et Rester connecté est activé. Vous pourrez les modifier plus tard dans les paramètres système.</string>
+  <string name="sharing_body">Le partage du presse-papiers est désactivé et Rester connecté est activé. Vous pourrez les modifier plus tard dans les Paramètres.</string>
   <string name="sharing_continue">Commencer</string>
   <string name="corner_top_left">En haut à gauche</string>
   <string name="corner_top_right">En haut à droite</string>

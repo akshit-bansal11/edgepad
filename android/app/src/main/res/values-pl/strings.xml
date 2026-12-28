@@ -57,7 +57,7 @@
   <string name="link_unreachable_network">Laptop nie odpowiedział. Sprawdź, czy działa na nim Edgepad i czy w jego menu Edgepad włączone są „Połączenia Wi-Fi i USB”.</string>
   <string name="link_mismatch">Laptop: %1$s. Jego Edgepad i ta aplikacja pochodzą z różnych wydań. Zainstaluj obie części z tego samego wydania.</string>
   <string name="link_mismatch_laptop_older">Laptop: %1$s. Jego Edgepad jest starszy niż ta aplikacja. Zaktualizuj Edgepad na laptopie. Obie części muszą pochodzić z tego samego wydania.</string>
-  <string name="link_mismatch_phone_older">Laptop: %1$s. Ta aplikacja jest starsza niż jego Edgepad. Zaktualizuj ją w „Ustawienia systemu” › „Aktualizacje”. Obie części muszą pochodzić z tego samego wydania.</string>
+  <string name="link_mismatch_phone_older">Laptop: %1$s. Ta aplikacja jest starsza niż jego Edgepad. Zaktualizuj ją w „Ustawienia” › „O aplikacji Edgepad” › „Aktualizacje”. Obie części muszą pochodzić z tego samego wydania.</string>
   <string name="link_unexpected">Laptop odpowiedział czymś innym niż uzgodnienie połączenia Edgepad.</string>
   <string name="link_no_permission">Uprawnienie „Urządzenia w pobliżu” zostało wyłączone.</string>
   <string name="link_no_answer">Laptop przyjął połączenie, ale nigdy nie odpowiedział. Sprawdź, czy działa tam Edgepad, i spróbuj ponownie.</string>
@@ -147,7 +147,7 @@
   <string name="clipboard_share">Udostępnij schowek</string>
   <string name="clipboard_share_caption">Kopiuj na jednym urządzeniu, wklejaj na drugim: tekst i obrazy. Aby wysłać z tego telefonu, skopiuj, a potem wróć do Edgepad.</string>
   <string name="sharing_title">Zanim zaczniesz</string>
-  <string name="sharing_body">Udostępnianie schowka jest wyłączone, a utrzymywanie połączenia włączone. Możesz to później zmienić w ustawieniach systemu.</string>
+  <string name="sharing_body">Udostępnianie schowka jest wyłączone, a utrzymywanie połączenia włączone. Możesz to później zmienić w ustawieniach.</string>
   <string name="sharing_continue">Zacznij</string>
   <string name="corner_top_left">Lewy górny róg</string>
   <string name="corner_top_right">Prawy górny róg</string>

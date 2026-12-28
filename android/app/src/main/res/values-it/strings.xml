@@ -57,7 +57,7 @@
   <string name="link_unreachable_network">Il portatile non ha risposto. Controlla che Edgepad sia in esecuzione e che Connessioni Wi-Fi e USB siano attive nel menu di Edgepad.</string>
   <string name="link_mismatch">Edgepad su %1$s e questa app provengono da versioni diverse. Installa entrambi dalla stessa versione.</string>
   <string name="link_mismatch_laptop_older">Edgepad su %1$s è più vecchio di questa app. Aggiorna Edgepad sul portatile. Le due parti devono provenire dalla stessa versione.</string>
-  <string name="link_mismatch_phone_older">Questa app è più vecchia di Edgepad su %1$s. Aggiornala in Impostazioni di sistema › Aggiornamenti. Le due parti devono provenire dalla stessa versione.</string>
+  <string name="link_mismatch_phone_older">Questa app è più vecchia di Edgepad su %1$s. Aggiornala in Impostazioni › Informazioni su Edgepad › Aggiornamenti. Le due parti devono provenire dalla stessa versione.</string>
   <string name="link_unexpected">Il portatile ha risposto con qualcosa di diverso dallo scambio iniziale di Edgepad.</string>
   <string name="link_no_permission">L’autorizzazione Dispositivi nelle vicinanze è stata disattivata.</string>
   <string name="link_no_answer">Il portatile ha accettato la connessione ma non ha mai risposto. Controlla che Edgepad sia in esecuzione lì, poi riprova.</string>
@@ -143,7 +143,7 @@
   <string name="clipboard_share">Condividi appunti</string>
   <string name="clipboard_share_caption">Copia su un dispositivo, incolla sull’altro: testo e immagini. Per inviare da questo telefono, copia e poi torna su Edgepad.</string>
   <string name="sharing_title">Prima di iniziare</string>
-  <string name="sharing_body">La condivisione degli appunti è disattivata e Resta connesso è attivato. Puoi cambiarle in seguito in Impostazioni di sistema.</string>
+  <string name="sharing_body">La condivisione degli appunti è disattivata e Resta connesso è attivato. Puoi cambiarle in seguito in Impostazioni.</string>
   <string name="sharing_continue">Inizia</string>
   <string name="corner_top_left">In alto a sinistra</string>
   <string name="corner_top_right">In alto a destra</string>

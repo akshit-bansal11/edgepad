@@ -57,7 +57,7 @@
   <string name="link_unreachable_network">Bilgisayar yanıt vermedi. Üzerinde Edgepad’in çalıştığını ve Edgepad menüsünde Wi-Fi ve USB bağlantılarının açık olduğunu kontrol edin.</string>
   <string name="link_mismatch">%1$s üzerindeki Edgepad ile bu uygulama farklı sürümlerden. İkisini de aynı sürümden yükleyin.</string>
   <string name="link_mismatch_laptop_older">%1$s üzerindeki Edgepad bu uygulamadan daha eski. Bilgisayardaki Edgepad’i güncelleyin. İki yarı da aynı sürümden olmalı.</string>
-  <string name="link_mismatch_phone_older">Bu uygulama, %1$s üzerindeki Edgepad’den daha eski. Bu uygulamayı Sistem ayarları › Güncellemeler bölümünden güncelleyin. İki yarı da aynı sürümden olmalı.</string>
+  <string name="link_mismatch_phone_older">Bu uygulama, %1$s üzerindeki Edgepad’den daha eski. Bu uygulamayı Ayarlar › Edgepad hakkında › Güncellemeler bölümünden güncelleyin. İki yarı da aynı sürümden olmalı.</string>
   <string name="link_unexpected">Bilgisayar, Edgepad’in el sıkışması yerine başka bir yanıt verdi.</string>
   <string name="link_no_permission">Yakındaki cihazlar izni kapatıldı.</string>
   <string name="link_no_answer">Bilgisayar bağlantıyı kabul etti ama hiç yanıt vermedi. Orada Edgepad’in çalıştığını kontrol edip tekrar deneyin.</string>
@@ -136,7 +136,7 @@
   <string name="clipboard_share">Panoyu paylaş</string>
   <string name="clipboard_share_caption">Birinde kopyalayın, ötekine yapıştırın: metin ve resimler. Bu telefondan göndermek için kopyalayın, sonra Edgepad’e dönün.</string>
   <string name="sharing_title">Başlamadan önce</string>
-  <string name="sharing_body">Pano paylaşımı kapalı, bağlı kalma açık. Daha sonra Sistem ayarlarından değiştirebilirsiniz.</string>
+  <string name="sharing_body">Pano paylaşımı kapalı, bağlı kalma açık. Daha sonra Ayarlardan değiştirebilirsiniz.</string>
   <string name="sharing_continue">Başla</string>
   <string name="corner_top_left">Sol üst</string>
   <string name="corner_top_right">Sağ üst</string>

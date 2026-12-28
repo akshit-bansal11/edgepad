@@ -56,7 +56,7 @@
   <string name="link_unreachable_network">노트북이 응답하지 않았어요. 노트북에서 Edgepad가 실행 중이고 Edgepad 메뉴에서 Wi-Fi 및 USB 연결이 켜져 있는지 확인하세요.</string>
   <string name="link_mismatch">노트북(%1$s)의 Edgepad와 이 앱의 릴리스가 서로 달라요. 둘 다 같은 릴리스로 설치하세요.</string>
   <string name="link_mismatch_laptop_older">노트북(%1$s)의 Edgepad가 이 앱보다 오래되었어요. 노트북의 Edgepad를 업데이트하세요. 양쪽 모두 같은 릴리스여야 해요.</string>
-  <string name="link_mismatch_phone_older">이 앱이 노트북(%1$s)의 Edgepad보다 오래되었어요. 시스템 설정 › 업데이트에서 이 앱을 업데이트하세요. 양쪽 모두 같은 릴리스여야 해요.</string>
+  <string name="link_mismatch_phone_older">이 앱이 노트북(%1$s)의 Edgepad보다 오래되었어요. 설정 › Edgepad 정보 › 업데이트에서 이 앱을 업데이트하세요. 양쪽 모두 같은 릴리스여야 해요.</string>
   <string name="link_unexpected">노트북이 Edgepad의 연결 확인 신호가 아닌 다른 응답을 보냈어요.</string>
   <string name="link_no_permission">근처 기기 권한이 꺼졌어요.</string>
   <string name="link_no_answer">노트북이 연결은 받았지만 응답이 없어요. 노트북에서 Edgepad가 실행 중인지 확인한 뒤 다시 시도하세요.</string>
@@ -129,7 +129,7 @@
   <string name="clipboard_share">클립보드 공유</string>
   <string name="clipboard_share_caption">한쪽에서 복사해 다른 쪽에 붙여넣어요. 텍스트와 이미지를 지원해요. 이 휴대전화에서 보내려면 복사한 뒤 Edgepad로 돌아오세요.</string>
   <string name="sharing_title">시작하기 전에</string>
-  <string name="sharing_body">클립보드 공유는 꺼져 있고 연결 유지는 켜져 있어요. 나중에 시스템 설정에서 바꿀 수 있어요.</string>
+  <string name="sharing_body">클립보드 공유는 꺼져 있고 연결 유지는 켜져 있어요. 나중에 설정에서 바꿀 수 있어요.</string>
   <string name="sharing_continue">시작</string>
   <string name="corner_top_left">왼쪽 위</string>
   <string name="corner_top_right">오른쪽 위</string>
