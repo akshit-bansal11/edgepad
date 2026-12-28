@@ -14,6 +14,7 @@ import me.akshitbansal.edgepad.Settings
 import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.surface.DialKind
 import me.akshitbansal.edgepad.surface.Perimeter
+import me.akshitbansal.edgepad.video.Consents
 import kotlin.math.roundToInt
 import android.provider.Settings as SystemSettings
 
@@ -172,6 +173,7 @@ object DialFeelScreen {
             Intent(SystemSettings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + context.packageName))
         try {
             context.startActivity(intent)
+            Consents.systemAsked()
         } catch (e: ActivityNotFoundException) {
             Log.w("DialFeelScreen", "no screen for the overlay permission", e)
         }

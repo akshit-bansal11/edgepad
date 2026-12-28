@@ -14,6 +14,7 @@ import android.widget.Toast
 import me.akshitbansal.edgepad.Notifications
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Settings
+import me.akshitbansal.edgepad.video.Consents
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URI
@@ -169,6 +170,7 @@ object Installer {
                 PackageInstaller.STATUS_PENDING_USER_ACTION -> {
                     confirmation(intent)?.let {
                         context.startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                        Consents.systemAsked()
                         offer(context, it)
                     }
                 }
