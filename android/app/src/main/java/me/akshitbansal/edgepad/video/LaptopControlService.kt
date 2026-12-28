@@ -110,6 +110,8 @@ class LaptopControlService : AccessibilityService() {
     fun release() {
         own.end()
         finger.release()
+        // It holds the share it was asked through, which may be ending.
+        open = { false }
     }
 
     /** Whether the laptop's own press is on the screen. */
