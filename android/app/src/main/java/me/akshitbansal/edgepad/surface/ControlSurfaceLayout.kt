@@ -9,7 +9,6 @@ import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.cornerRadius
 import me.akshitbansal.edgepad.fitText
-import me.akshitbansal.edgepad.link.OutputName
 import me.akshitbansal.edgepad.protocol.OutputKind
 import me.akshitbansal.edgepad.surface.ControlSurface.Companion.CAPTION_PAD_X_DP
 import me.akshitbansal.edgepad.surface.ControlSurface.Companion.TOP_BUTTON_OFFSET_LANDSCAPE_DP
@@ -331,6 +330,51 @@ internal fun ControlSurface.layoutNowPlaying(
 }
 
 /**
+ * Tells the ruler painter what the speaker's name must stay clear of and lays it out, before the player card is
+ * sized round it: the battery strip, the top buttons, the transport, the card as designed and the widgets.
+ */
+private fun ControlSurface.placeSpeaker(
+    w: Float,
+    h: Float,
+) {
+    val blocks = ArrayList<Float>()
+
+    fun block(r: RectF) {
+        blocks.addAll(listOf(r.left, r.top, r.right, r.bottom))
+    }
+    block(strip.hit)
+    for (button in topButtons) block(button.hit)
+    if (transportOn) {
+        block(prevHit)
+        block(playHit)
+        block(nextHit)
+        if (seeking()) {
+            block(seekBackHit)
+            block(seekForwardHit)
+        }
+    }
+    if (nowPlayingOn) {
+        val (x, y) = pieces.getValue(MediaPiece.NOW_PLAYING)
+        val bounds = NowPlayingTiles.bounds(nowLook)
+        val unit = NowPlayingTiles.UNIT_DP * density * nowLook.scale
+        val half = bounds.width * unit / 2
+        val tall = bounds.height * unit / 2
+        OverlayPlacement.clampCentre(x, y, half, tall, w, h, placed)
+        block(RectF(placed[0] - half, placed[1] - tall, placed[0] + half, placed[1] + tall))
+    }
+    if (widgets.active) widgets.forEachBox(::block)
+    painter.keepClear(blocks.toFloatArray())
+}
+
+/** The speaker's name as laid out by each volume dial. */
+private fun ControlSurface.speakerBoxes(): List<FloatArray> {
+    val name = outputName ?: return emptyList()
+    return dials.indices
+        .filter { dials[it].kind == DialKind.VOLUME }
+        .mapNotNull { painter.speaker(perimeter, centres[it], name)?.box }
+}
+
+/**
  * Half the now-playing box's width for the text it shows, [half] as designed: it never reaches over a dial, the
  * transport, a button, the battery strip or a widget. The time's digits are measured as noughts, so the card does
  * not move as the seconds pass.
@@ -361,6 +405,7 @@ private fun ControlSurface.grownHalf(
     for (button in topButtons) block(button.hit)
     block(strip.hit)
     if (widgets.active) widgets.forEachBox(::block)
+    for (box in speakerBoxes()) room.block(box[0], box[1], box[2], box[3])
     return room.half(half + wanted * unit / 2)
 }
 
@@ -368,7 +413,7 @@ internal fun ControlSurface.rebuildText() {
     val output = state.output
     if (output != shownOutput) {
         shownOutput = output
-        outputName = output?.let { OutputName.short(it.name) }
+        outputName = output?.name?.trim()
         outputIcon =
             output?.let {
                 when (it.kind) {

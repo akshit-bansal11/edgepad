@@ -61,13 +61,4 @@ class BatteriesTest {
         assertNull(Output.parse("speaker"))
         assertNull(Output.parse("speaker/"))
     }
-
-    @Test
-    fun shortensNamesToWholeWords() {
-        assertEquals("AirPods", OutputName.short("AirPods Pro"))
-        assertEquals("Speakers", OutputName.short("Speakers"))
-        assertEquals("Sony", OutputName.short("Sony WH-1000XM5"))
-        assertEquals("ABCDEFGHI…", OutputName.short("ABCDEFGHIJKLMNOP"))
-        assertEquals("", OutputName.short(""))
-    }
 }
