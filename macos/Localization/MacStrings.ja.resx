@@ -902,4 +902,13 @@
   <data name="Viewing_Now" xml:space="preserve">
     <value>{0} がこの画面を表示しています</value>
   </data>
+  <data name="Pair_NoAddress" xml:space="preserve">
+    <value>このノートPCにはネットワークアドレスがありません。Wi-Fi に接続して、もう一度お試しください。</value>
+  </data>
+  <data name="AutoLock_Failed" xml:space="preserve">
+    <value>この Mac をロックできませんでした</value>
+  </data>
+  <data name="Integrations_CouldNotConnect" xml:space="preserve">
+    <value>接続できませんでした</value>
+  </data>
 </root>

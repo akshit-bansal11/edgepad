@@ -902,4 +902,13 @@
   <data name="Viewing_Now" xml:space="preserve">
     <value>{0} просматривает этот экран</value>
   </data>
+  <data name="Pair_NoAddress" xml:space="preserve">
+    <value>У этого ноутбука нет сетевого адреса. Подключите его к Wi-Fi и повторите попытку.</value>
+  </data>
+  <data name="AutoLock_Failed" xml:space="preserve">
+    <value>Не удалось заблокировать этот Mac</value>
+  </data>
+  <data name="Integrations_CouldNotConnect" xml:space="preserve">
+    <value>Не удалось подключиться</value>
+  </data>
 </root>

@@ -908,4 +908,13 @@
   <data name="Viewing_Now" xml:space="preserve">
     <value>{0} is viewing this screen</value>
   </data>
+  <data name="Pair_NoAddress" xml:space="preserve">
+    <value>This laptop has no network address. Connect it to Wi-Fi and try again.</value>
+  </data>
+  <data name="AutoLock_Failed" xml:space="preserve">
+    <value>Could not lock this Mac</value>
+  </data>
+  <data name="Integrations_CouldNotConnect" xml:space="preserve">
+    <value>Could not connect</value>
+  </data>
 </root>

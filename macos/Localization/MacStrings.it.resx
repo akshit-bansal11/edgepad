@@ -902,4 +902,13 @@
   <data name="Viewing_Now" xml:space="preserve">
     <value>{0} sta guardando questo schermo</value>
   </data>
+  <data name="Pair_NoAddress" xml:space="preserve">
+    <value>Questo portatile non ha un indirizzo di rete. Collegalo al Wi-Fi e riprova.</value>
+  </data>
+  <data name="AutoLock_Failed" xml:space="preserve">
+    <value>Impossibile bloccare questo Mac</value>
+  </data>
+  <data name="Integrations_CouldNotConnect" xml:space="preserve">
+    <value>Impossibile connettersi</value>
+  </data>
 </root>

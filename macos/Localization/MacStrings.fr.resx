@@ -902,4 +902,13 @@
   <data name="Viewing_Now" xml:space="preserve">
     <value>{0} regarde cet écran</value>
   </data>
+  <data name="Pair_NoAddress" xml:space="preserve">
+    <value>Cet ordinateur n’a pas d’adresse réseau. Connectez-le au Wi-Fi et réessayez.</value>
+  </data>
+  <data name="AutoLock_Failed" xml:space="preserve">
+    <value>Impossible de verrouiller ce Mac</value>
+  </data>
+  <data name="Integrations_CouldNotConnect" xml:space="preserve">
+    <value>Connexion impossible</value>
+  </data>
 </root>

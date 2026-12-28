@@ -902,4 +902,13 @@
   <data name="Viewing_Now" xml:space="preserve">
     <value>{0} यह स्क्रीन देख रहा है</value>
   </data>
+  <data name="Pair_NoAddress" xml:space="preserve">
+    <value>इस लैपटॉप का कोई नेटवर्क पता नहीं है। इसे Wi-Fi से जोड़ें और फिर कोशिश करें।</value>
+  </data>
+  <data name="AutoLock_Failed" xml:space="preserve">
+    <value>यह Mac लॉक नहीं हो सका</value>
+  </data>
+  <data name="Integrations_CouldNotConnect" xml:space="preserve">
+    <value>कनेक्ट नहीं हो सका</value>
+  </data>
 </root>

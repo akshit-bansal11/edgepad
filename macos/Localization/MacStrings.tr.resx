@@ -902,4 +902,13 @@
   <data name="Viewing_Now" xml:space="preserve">
     <value>{0} bu ekranı görüntülüyor</value>
   </data>
+  <data name="Pair_NoAddress" xml:space="preserve">
+    <value>Bu dizüstü bilgisayarın ağ adresi yok. Wi-Fi'ye bağlayıp yeniden deneyin.</value>
+  </data>
+  <data name="AutoLock_Failed" xml:space="preserve">
+    <value>Bu Mac kilitlenemedi</value>
+  </data>
+  <data name="Integrations_CouldNotConnect" xml:space="preserve">
+    <value>Bağlanılamadı</value>
+  </data>
 </root>
