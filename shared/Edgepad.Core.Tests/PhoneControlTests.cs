@@ -131,6 +131,19 @@ public sealed class PhoneControlTests
     }
 
     [Fact]
+    public void APasteWithNoRoomForAllOfItSendsNone()
+    {
+        var control = Allowed();
+        for (var i = 0; i < PhoneControl.Limit - 1; i++)
+        {
+            control.Key(PhoneKey.Left);
+        }
+
+        Assert.False(control.Type(new string('a', MediaWire.MaxText * 2)));
+        Assert.Equal(PhoneControl.Limit - 1, Drain(control).Count);
+    }
+
+    [Fact]
     public void PastedTextIsCutBetweenCharactersAndRefusedPastItsLimit()
     {
         var pieces = PhoneControl.Cut("a" + new string('é', 600))!;

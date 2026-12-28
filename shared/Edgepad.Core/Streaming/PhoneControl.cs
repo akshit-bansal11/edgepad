@@ -181,6 +181,12 @@ internal sealed class PhoneControl(Action<byte[]>? send)
         {
             if (allowed)
             {
+                // All of it or none: moves and scrolls give way, nothing else does.
+                if (queue.Count(queued => !queued.IsMove && queued.Type != MediaType.Scroll) + pieces.Count > Limit)
+                {
+                    return false;
+                }
+
                 foreach (var piece in pieces)
                 {
                     Add(new Item(MediaType.Text, piece));
