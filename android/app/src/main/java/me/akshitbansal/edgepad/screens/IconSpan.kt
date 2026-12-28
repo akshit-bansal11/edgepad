@@ -9,7 +9,7 @@ import android.text.style.ImageSpan
 /** How far under the line's middle an icon sits, in dp, so it is centred on the lower-case letters beside it. */
 private const val X_HEIGHT_DROP_DP = 1f
 
-/** [words] after [icon] drawn [sizeDp] square, [gapDp] apart, as one run of text so a button centres the two together. */
+/** [words] after [icon] drawn [sizeDp] square, [gapDp] apart, as one run of text, so a button centres both. */
 internal fun Ui.withIcon(
     icon: Drawable,
     words: CharSequence,

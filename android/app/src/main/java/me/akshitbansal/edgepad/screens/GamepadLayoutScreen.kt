@@ -443,7 +443,8 @@ object GamepadLayoutScreen {
 
         /**
          * Everything one control can have done to it, in the side panel Overlay layout uses. Delete control is
-         * missing while the layout is down to its last control: a layout with nothing on it cannot be stored — [GamepadLayout.decode] refuses one
+         * missing while the layout is down to its last control:
+         * a layout with nothing on it cannot be stored — [GamepadLayout.decode] refuses one
          * — and a menu entry that would fail is worse than one that is not there.
          */
         private fun showControlMenu(control: Control) {
