@@ -563,6 +563,15 @@ internal static class LinkResponder
                 return Forgotten();
             }
 
+            // Before the stored key is touched: the id is the phone's own choice, so a player 2 naming a full-control
+            // phone's must not replace that phone's key or take its trust.
+            if (playerTwoOnly && !trust.CanPairAsPlayerTwo(address))
+            {
+                outcome = PairingOutcome.Abandoned;
+                log($"Refused to pair {address} as player 2: it is already trusted with full control, or the trusted phones cannot be read");
+                return null;
+            }
+
             var idHex = Convert.ToHexStringLower(request.PhoneId);
             var key = LinkCrypto.PairingKey(keys);
             var added = false;
@@ -600,7 +609,7 @@ internal static class LinkResponder
 
                 // An unreadable disk is not the phone's fault: not counted against it.
                 outcome = PairingOutcome.Abandoned;
-                log($"Did not pair {address}: the trusted phones cannot be read");
+                log($"Did not pair {address}: the trusted phones cannot be read, or it is already trusted with full control");
                 return null;
             }
 

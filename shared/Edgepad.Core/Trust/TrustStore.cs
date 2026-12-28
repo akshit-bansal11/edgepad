@@ -96,20 +96,33 @@ internal sealed class TrustStore(string path, Func<long>? clock = null)
     }
 
     /// <summary>
-    /// What <paramref name="address"/> would get from a pairing now: a trusted phone keeps what it has, any other gets
-    /// what <see cref="JoinsAsPlayerTwo"/> says.
+    /// What a pairing under <paramref name="address"/> may get now: player 2 only when it is marked, or when any phone is
+    /// the connected one with the switch on. The id is the pairing phone's own say, so one naming the connected phone, or
+    /// any trusted one, is not taken for it.
     /// </summary>
     public bool WouldBePlayerTwoOnly(string address)
     {
         lock (gate)
         {
-            if (TryRead(out var trusted) && Holds(trusted, address))
+            if (TryRead(out var trusted) && Marked(trusted, address))
             {
-                return Marked(trusted, address);
+                return true;
             }
         }
 
-        return JoinsAsPlayerTwo(address);
+        return JoinsAsPlayerTwo(null);
+    }
+
+    /// <summary>
+    /// Whether a player-2-only pairing may take <paramref name="address"/>: not one already trusted with full control,
+    /// and none while the trust file cannot be read.
+    /// </summary>
+    public bool CanPairAsPlayerTwo(string address)
+    {
+        lock (gate)
+        {
+            return TryRead(out var trusted) && (!Holds(trusted, address) || Marked(trusted, address));
+        }
     }
 
     /// <summary>
@@ -254,6 +267,13 @@ internal sealed class TrustStore(string path, Func<long>? clock = null)
             {
                 Save(trusted, address, playerTwoOnly);
             }
+            else if (playerTwoOnly && !Marked(trusted, address))
+            {
+                // Trusted with full control while the owner was being asked about a player 2: whoever asked is not let
+                // in on that.
+                Log.Write($"Did not admit {address}: it was asked about as player 2 and is already trusted with full control");
+                return false;
+            }
 
             return true;
         }
@@ -300,6 +320,11 @@ internal sealed class TrustStore(string path, Func<long>? clock = null)
             if (!Holds(trusted, address))
             {
                 Save(trusted, address, playerTwoOnly);
+            }
+            else if (playerTwoOnly && !Marked(trusted, address))
+            {
+                Log.Write($"Did not trust {address} as player 2: it is already trusted with full control");
+                return false;
             }
 
             // A new pairing is the owner's later word over a ForgetOne that did not reach the disk.

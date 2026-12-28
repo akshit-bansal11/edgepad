@@ -154,6 +154,24 @@ public sealed class LinkResponderTests : IDisposable
     }
 
     [Fact]
+    public async Task APlayerTwoCodePairingNeverTakesATrustedPhonesId()
+    {
+        var (owners, _) = await PairAsync();
+        var file = Path.Combine(dir, "trusted-phone.txt");
+        var before = File.ReadAllBytes(file);
+        trust.JoinsAsPlayerTwo = _ => true;
+
+        var (phoneEnd, laptopEnd) = Duplex.Create();
+        var laptopSide = Laptop(laptopEnd);
+        _ = LinkInitiator.Pair(phoneEnd, PhoneId, PhoneName, ShowOnPhone);
+
+        Assert.Null(await laptopSide);
+        Assert.True(paired.TryGet(Convert.ToHexStringLower(PhoneId), out var key, out _));
+        Assert.Equal(owners.PairingKey, key);
+        Assert.Equal(before, File.ReadAllBytes(file));
+    }
+
+    [Fact]
     public async Task AWrongCodeIsRefusedCountedAndNeverConfirmed()
     {
         owner.Types = NotThe;

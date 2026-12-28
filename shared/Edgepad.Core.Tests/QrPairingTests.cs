@@ -146,6 +146,22 @@ public sealed class QrPairingTests : IDisposable
     }
 
     [Fact]
+    public async Task APlayerTwoQrPairingNeverTakesATrustedPhonesId()
+    {
+        var (owners, result) = await ScanAsync(qr.Issue());
+        Assert.NotNull(result);
+        var file = Path.Combine(dir, "trusted-phone.txt");
+        var before = File.ReadAllBytes(file);
+
+        var (_, refused) = await ScanAsync(qr.Issue(playerTwoOnly: true));
+
+        Assert.Null(refused);
+        Assert.True(paired.TryGet(Convert.ToHexStringLower(PhoneId), out var key, out _, out _));
+        Assert.Equal(owners.PairingKey, key);
+        Assert.Equal(before, File.ReadAllBytes(file));
+    }
+
+    [Fact]
     public async Task AScannedCodePairsWithoutTypingAndIsSpent()
     {
         var secret = qr.Issue();

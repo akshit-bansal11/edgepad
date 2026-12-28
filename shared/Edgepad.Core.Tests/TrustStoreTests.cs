@@ -555,6 +555,41 @@ public sealed class TrustStoreTests : IDisposable
         Assert.True(store.IsPlayerTwoOnly(Friends));
     }
 
+    [Fact]
+    public void GrantNeverGivesAPlayerTwoAFullControlEntry()
+    {
+        var file = Path.Combine(dir, "trusted-phone.txt");
+        var store = NewStore();
+        Assert.True(store.Grant(Owners));
+        var before = File.ReadAllBytes(file);
+
+        Assert.False(store.Grant(Owners, playerTwoOnly: true));
+
+        Assert.Equal(before, File.ReadAllBytes(file));
+        Assert.False(store.IsPlayerTwoOnly(Owners));
+    }
+
+    [Fact]
+    public void AYesToAPlayerTwoNeverAdmitsAPhoneTrustedMeanwhileWithFullControl()
+    {
+        var store = NewStore();
+        store.JoinsAsPlayerTwo = _ => true;
+
+        Assert.False(store.Admit(Owners, () => store.Grant(Owners)));
+        Assert.False(store.IsPlayerTwoOnly(Owners));
+    }
+
+    [Fact]
+    public void AFullPairingOfAMarkedPhoneLeavesItMarked()
+    {
+        var store = NewStore();
+        Assert.True(store.Grant(Friends, playerTwoOnly: true));
+
+        Assert.True(store.Grant(Friends));
+
+        Assert.True(store.IsPlayerTwoOnly(Friends));
+    }
+
     private static bool Yes() => true;
 
     private static bool No() => false;
