@@ -87,13 +87,16 @@ internal static class WakeAdapters
         exit 0
         """;
 
+    /// <summary>Where what the adapters had before is kept.</summary>
+    public static string SavedIn(string folder) => Path.Combine(folder, "wake-before.txt");
+
     /// <summary>
     /// Asks Windows to turn wake on or off, off the UI thread, and tells <paramref name="done"/> on the UI thread: true when
     /// it was done, false when it failed, null when the owner declined the prompt. Call it on the UI thread.
     /// </summary>
     public static void Apply(bool on, string folder, Action<bool?> done)
     {
-        var saved = Path.Combine(folder, "wake-before.txt");
+        var saved = SavedIn(folder);
         var script = on ? EnableScript(Names(), saved) : RestoreScript(saved);
         _ = Task.Run(() => RunElevated(script)).ContinueWith(task => done(task.Result), TaskScheduler.FromCurrentSynchronizationContext());
     }
@@ -109,7 +112,7 @@ internal static class WakeAdapters
     /// System32's Windows PowerShell, never one found on the path, with no profile (it would run elevated too) and the
     /// script as an encoded command, so no shell quoting stands between the script and PowerShell.
     /// </summary>
-    private static bool? RunElevated(string script)
+    internal static bool? RunElevated(string script)
     {
         try
         {

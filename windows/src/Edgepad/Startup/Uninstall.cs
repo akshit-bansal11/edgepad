@@ -1,5 +1,6 @@
 using Edgepad.Dashboard;
 using Edgepad.Network;
+using Edgepad.Power;
 using Edgepad.Protocol;
 using Edgepad.Streaming;
 using Edgepad.Transfer;
@@ -41,6 +42,17 @@ internal static class Uninstall
         }
 
         TakeRule(Firewall.HasRuleFor(exe), () => Firewall.Remove(exe), FirewallMemory.ForCurrentUser(UserFolder.Current));
+        TakeWake(UserFolder.Current, script => _ = WakeAdapters.RunElevated(script));
+    }
+
+    /// <summary>Puts the network adapters' wake back, behind Windows' prompt, when the wake switch had changed them.</summary>
+    internal static void TakeWake(string folder, Action<string> run)
+    {
+        var saved = WakeAdapters.SavedIn(folder);
+        if (File.Exists(saved))
+        {
+            run(WakeAdapters.RestoreScript(saved));
+        }
     }
 
     /// <summary>

@@ -12,6 +12,19 @@ public sealed class UninstallTests : IDisposable
 
     private readonly string dir = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), "edgepad-tests-" + Guid.NewGuid().ToString("N"))).FullName;
 
+    [Fact]
+    public void TheWakeSettingIsPutBackOnlyWhenItWasChanged()
+    {
+        var scripts = new List<string>();
+
+        Uninstall.TakeWake(dir, scripts.Add);
+        Assert.Empty(scripts);
+
+        File.WriteAllText(Path.Combine(dir, "wake-before.txt"), "Ethernet\tDisabled\t0");
+        Uninstall.TakeWake(dir, scripts.Add);
+        Assert.Contains("wake-before.txt", Assert.Single(scripts), StringComparison.Ordinal);
+    }
+
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
