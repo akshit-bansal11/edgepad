@@ -105,7 +105,7 @@ internal sealed class PairingPrompt(SynchronizationContext ui, Action<string, Ac
 /// withdrawn or runs out, which the pairing's own timer then settles. After the digits it stays up to say how they
 /// went (<see cref="Tell"/>), until the owner closes it, or by itself a moment after a pairing that worked.
 /// </summary>
-internal sealed class PairingWindow : Form
+internal sealed class PairingWindow : TopmostForm
 {
     private const int DialogWidth = 400;
     private const int Pad = 24;
@@ -163,7 +163,6 @@ internal sealed class PairingWindow : Form
         MinimizeBox = false;
         ShowIcon = false;
         ShowInTaskbar = true;
-        TopMost = true;
         StartPosition = FormStartPosition.CenterScreen;
         AutoScaleMode = AutoScaleMode.None;
         BackColor = palette.Card;
@@ -277,9 +276,6 @@ internal sealed class PairingWindow : Form
         Theme.DarkTitleBar(Handle, palette.IsDark);
         Relayout();
     }
-
-    /// <summary>Shown without taking the foreground, so stray keystrokes meant for another window do not land in the code box.</summary>
-    protected override bool ShowWithoutActivation => true;
 
     protected override void OnShown(EventArgs e)
     {
