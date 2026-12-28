@@ -214,16 +214,18 @@ final class MacroStoreTests: XCTestCase {
         XCTAssertEqual(newStore().macros, [])
     }
 
-    func testAnAddNeverWritesOverAFileThatCannotBeReadOrIsEmpty() throws {
+    func testAnAddNeverWritesOverAFileThatCannotBeRead() throws {
         try FileManager.default.createDirectory(atPath: macrosPath, withIntermediateDirectories: true)
         let store = newStore()
 
         XCTAssertEqual(store.tryAdd(Macro(name: "Code", target: "Code.app")), .failed)
         XCTAssertNotNil(store.save([]))
+    }
 
-        try FileManager.default.removeItem(atPath: macrosPath)
+    func testAnEmptyFileIsAnEmptyListThatTakesAnAdd() throws {
         try writeFile([])
-        XCTAssertEqual(newStore().tryAdd(Macro(name: "Code", target: "Code.app")), .failed)
+
+        XCTAssertEqual(newStore().tryAdd(Macro(name: "Code", target: "Code.app")), .added)
     }
 
     func testAClearedListStillTakesAnAdd() {

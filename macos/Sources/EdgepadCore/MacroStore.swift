@@ -135,8 +135,6 @@ public final class MacroStore {
     private var changes = 0
     /// Why the last read of the file failed, nil when it worked or there is no file. While set, nothing is written.
     private var unreadable: String?
-    /// The last read found an empty file, which Edgepad never writes, so it counts as damaged.
-    private var blank = false
     /// One scene at a time: a second launch while one is opening its apps is refused.
     private var sceneRunning = false
 
@@ -159,7 +157,7 @@ public final class MacroStore {
         self.delay = delay
         let found = MacroStore.read(path)
         (list, folderList) = (found.macros, found.folders)
-        (unreadable, blank) = (found.unreadable, found.blank)
+        unreadable = found.unreadable
     }
 
     public static func forCurrentUser(
@@ -188,7 +186,7 @@ public final class MacroStore {
     /// Re-reads from disk, and tells anyone watching what came back.
     public func reload() {
         let found = MacroStore.read(path)
-        locked { (unreadable, blank) = (found.unreadable, found.blank) }
+        locked { unreadable = found.unreadable }
         publish(replacing: found.macros, folders: found.folders)
     }
 
@@ -223,9 +221,9 @@ public final class MacroStore {
         writing.lock()
         defer { writing.unlock() }
         // Appending to a list that was never read would write over the file: read again, and refuse until that works.
-        if locked({ unreadable != nil || blank }) {
+        if locked({ unreadable != nil }) {
             reload()
-            if locked({ unreadable != nil || blank }) {
+            if locked({ unreadable != nil }) {
                 return .failed
             }
         }
@@ -251,12 +249,11 @@ public final class MacroStore {
     /// success, otherwise why not, with the list in use and the one the phone was told left as they were.
     private func commit(_ clean: [Macro], _ folders: [MacroFolder]) -> String? {
         let text = MacroStore.text(clean, folders)
-        // An empty list is written as one empty line, so that an empty file only ever means a damaged one.
-        if let failure = writePrivately(text.isEmpty ? "\n" : text, to: path) {
+        if let failure = writePrivately(text, to: path) {
             Log.write("Macros could not be saved to \(path): \(failure)")
             return failure
         }
-        locked { (unreadable, blank) = (nil, false) }
+        locked { unreadable = nil }
         publish(replacing: clean, folders: folders)
         return nil
     }
@@ -668,21 +665,19 @@ public final class MacroStore {
         return body()
     }
 
-    private static func read(_ path: String) -> (
-        macros: [Macro], folders: [MacroFolder], unreadable: String?, blank: Bool
-    ) {
+    private static func read(_ path: String) -> (macros: [Macro], folders: [MacroFolder], unreadable: String?) {
         let text: String
         do {
             text = try String(contentsOfFile: path, encoding: .utf8)
         } catch {
             if isAbsent(error, at: path) {
-                return ([], [], nil, false)
+                return ([], [], nil)
             }
             Log.write("Macros could not be read from \(path): \(error.localizedDescription)")
-            return ([], [], error.localizedDescription, false)
+            return ([], [], error.localizedDescription)
         }
         let (macros, folders) = parse(text)
-        return (macros, folders, nil, text.isEmpty)
+        return (macros, folders, nil)
     }
 
     /// A target as the log may have it: a link's host alone, because the rest of an address can carry a token.
