@@ -44,6 +44,7 @@ object OpeningScreen {
     private const val GRID_ALPHA = 14
     private const val NAME_SP = 34f
     private const val SMALL_SP = 14f
+
     // A first greeting, not a move between places: it keeps its length.
     private const val FADE_IN_MS = 300L
     private const val NAME_AT = 600L

@@ -207,6 +207,9 @@ class PinScreen(
         private const val KEY_DP = 56f
         private const val SHAKE_DP = 8f
 
+        /** A refusal, not a move between places: it keeps its length. */
+        private const val SHAKE_MS = 160L
+
         /** The keypad is held to this width rather than stretched across a wide screen. */
         private const val KEYPAD_DP = 300f
 
