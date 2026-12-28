@@ -555,10 +555,8 @@
   <string name="apps_failed">تعذّرت الإضافة على اللابتوب.</string>
   <string name="input_blocked">لا يستطيع %1$s استقبال الإدخال بعد. اسمح لـ Edgepad على اللابتوب؛ وسيعمل فور ذلك.</string>
   <string name="battery_title">البطاريات</string>
-  <string name="battery_in_use">قيد الاستخدام</string>
   <string name="battery_this_phone">هذا الهاتف</string>
   <string name="battery_charging">قيد الشحن</string>
-  <string name="battery_low">منخفضة</string>
   <string name="battery_spoken">%1$s %2$s</string>
   <string name="battery_spoken_charging">%1$s %2$s، قيد الشحن</string>
   <string name="battery_spoken_low">%1$s %2$s، منخفضة</string>

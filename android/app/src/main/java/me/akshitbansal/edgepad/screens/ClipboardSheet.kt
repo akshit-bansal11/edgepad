@@ -41,7 +41,7 @@ internal fun isJustNow(ageMs: Long): Boolean = ageMs < JUST_NOW_MS
 
 /**
  * The recent copies from the laptop and this phone as a modal over the surface: same card and window as
- * [BatterySheet], growing from [show]'s owner. A tap on a card runs [onSend] with the full text and closes the sheet.
+ * [ListSheet], growing from [show]'s owner. A tap on a card runs [onSend] with the full text and closes the sheet.
  * The text is shown, never logged.
  */
 class ClipboardSheet(

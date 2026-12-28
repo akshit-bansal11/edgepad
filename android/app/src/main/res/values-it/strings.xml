@@ -537,10 +537,8 @@
   <string name="apps_failed">Il portatile non è riuscito ad aggiungerla.</string>
   <string name="input_blocked">%1$s non può ancora ricevere input. Consenti Edgepad sul portatile; funziona non appena lo fai.</string>
   <string name="battery_title">Batterie</string>
-  <string name="battery_in_use">In uso</string>
   <string name="battery_this_phone">Questo telefono</string>
   <string name="battery_charging">in carica</string>
-  <string name="battery_low">bassa</string>
   <string name="battery_spoken">%1$s %2$s</string>
   <string name="battery_spoken_charging">%1$s %2$s, in carica</string>
   <string name="battery_spoken_low">%1$s %2$s, bassa</string>

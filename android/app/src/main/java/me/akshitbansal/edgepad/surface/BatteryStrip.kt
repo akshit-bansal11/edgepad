@@ -70,10 +70,12 @@ class BatteryStrip(
     private var centreX = 0f
 
     /** The most width the strip may take, in px. */
-    private var roomPx = 0f
+    internal var roomPx = 0f
+        private set
 
     /** How far below its own place a display cutout pushed the strip, in px; see [layout]. */
-    private var shift = 0f
+    internal var shift = 0f
+        private set
     private var baseline = 0f
     private val laptopIcon = icon(R.drawable.ic_laptop, dim)
     private val phoneIcon = icon(R.drawable.ic_smartphone, dim)
@@ -190,6 +192,26 @@ class BatteryStrip(
             // The default floor shrinks the label a little in its room rather than cutting "100%" down to "10…".
             text.drawFitted(canvas, chip.label, chip.textX, baseline, chip.textWidth + HAIR_PX)
         }
+    }
+
+    /** Where one device's chip draws its icon (null when icons are left out), its percent and its battery body. */
+    internal class Spot(
+        val icon: RectF?,
+        val label: RectF,
+        val body: RectF,
+    )
+
+    /** The phone's chip, or not [phone] the laptop's; null when the strip shows none. */
+    internal fun spot(phone: Boolean): Spot? {
+        val wanted = if (phone) phoneIcon else laptopIcon
+        val chip = chips.take(count).firstOrNull { it.icon === wanted } ?: return null
+        val cy = dp(CENTRE_DP) + shift
+        val half = text.textSize / 2
+        return Spot(
+            if (iconsShown) RectF(wanted.bounds) else null,
+            RectF(chip.textX, cy - half, chip.textX + chip.textWidth, cy + half),
+            RectF(chip.body),
+        )
     }
 
     /** Fills [chip] from [row] and returns what is said for it. */

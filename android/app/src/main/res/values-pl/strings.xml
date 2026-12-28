@@ -543,10 +543,8 @@
   <string name="apps_failed">Laptop nie mógł jej dodać.</string>
   <string name="input_blocked">Laptop %1$s nie może jeszcze przyjmować sterowania. Zezwól Edgepad na laptopie; zadziała od razu po tym.</string>
   <string name="battery_title">Baterie</string>
-  <string name="battery_in_use">W użyciu</string>
   <string name="battery_this_phone">Ten telefon</string>
   <string name="battery_charging">ładowanie</string>
-  <string name="battery_low">niski poziom</string>
   <string name="battery_spoken">%1$s %2$s</string>
   <string name="battery_spoken_charging">%1$s %2$s, ładowanie</string>
   <string name="battery_spoken_low">%1$s %2$s, niski poziom</string>

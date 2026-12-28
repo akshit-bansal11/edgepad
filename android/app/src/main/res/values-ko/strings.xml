@@ -510,10 +510,8 @@
   <string name="apps_failed">노트북에서 추가하지 못했어요.</string>
   <string name="input_blocked">%1$s에서 아직 입력을 받을 수 없어요. 노트북에서 Edgepad를 허용하면 바로 작동해요.</string>
   <string name="battery_title">배터리</string>
-  <string name="battery_in_use">사용 중</string>
   <string name="battery_this_phone">이 휴대전화</string>
   <string name="battery_charging">충전 중</string>
-  <string name="battery_low">부족</string>
   <string name="battery_spoken">%1$s %2$s</string>
   <string name="battery_spoken_charging">%1$s %2$s, 충전 중</string>
   <string name="battery_spoken_low">%1$s %2$s, 부족</string>

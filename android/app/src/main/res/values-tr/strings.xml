@@ -524,10 +524,8 @@
   <string name="apps_failed">Bilgisayar ekleyemedi.</string>
   <string name="input_blocked">%1$s henüz girişi kabul edemiyor. Bilgisayarda Edgepad’e izin verin; izin verir vermez çalışır.</string>
   <string name="battery_title">Piller</string>
-  <string name="battery_in_use">Kullanımda</string>
   <string name="battery_this_phone">Bu telefon</string>
   <string name="battery_charging">şarj oluyor</string>
-  <string name="battery_low">düşük</string>
   <string name="battery_spoken">%1$s %2$s</string>
   <string name="battery_spoken_charging">%1$s %2$s, şarj oluyor</string>
   <string name="battery_spoken_low">%1$s %2$s, düşük</string>

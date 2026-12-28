@@ -536,10 +536,8 @@
   <string name="apps_failed">O notebook não conseguiu adicioná-lo.</string>
   <string name="input_blocked">%1$s ainda não pode receber comandos. Permita o Edgepad no notebook; funciona assim que você permitir.</string>
   <string name="battery_title">Baterias</string>
-  <string name="battery_in_use">Em uso</string>
   <string name="battery_this_phone">Este celular</string>
   <string name="battery_charging">carregando</string>
-  <string name="battery_low">baixa</string>
   <string name="battery_spoken">%1$s %2$s</string>
   <string name="battery_spoken_charging">%1$s %2$s, carregando</string>
   <string name="battery_spoken_low">%1$s %2$s, baixa</string>

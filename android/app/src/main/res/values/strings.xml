@@ -545,10 +545,8 @@
   <string name="apps_failed">The laptop could not add it.</string>
   <string name="input_blocked">%1$s cannot take input yet. Allow Edgepad on the laptop; it works as soon as you do.</string>
   <string name="battery_title">Batteries</string>
-  <string name="battery_in_use">In use</string>
   <string name="battery_this_phone">This phone</string>
   <string name="battery_charging">charging</string>
-  <string name="battery_low">low</string>
   <string name="battery_spoken">%1$s %2$s</string>
   <string name="battery_spoken_charging">%1$s %2$s, charging</string>
   <string name="battery_spoken_low">%1$s %2$s, low</string>

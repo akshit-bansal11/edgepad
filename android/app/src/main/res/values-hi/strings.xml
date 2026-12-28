@@ -529,10 +529,8 @@
   <string name="apps_failed">लैपटॉप उसे जोड़ नहीं सका।</string>
   <string name="input_blocked">%1$s अभी इनपुट नहीं ले सकता। लैपटॉप पर Edgepad को अनुमति दें; अनुमति देते ही यह काम करने लगेगा।</string>
   <string name="battery_title">बैटरी</string>
-  <string name="battery_in_use">इस्तेमाल में</string>
   <string name="battery_this_phone">यह फ़ोन</string>
   <string name="battery_charging">चार्ज हो रही है</string>
-  <string name="battery_low">कम</string>
   <string name="battery_spoken">%1$s %2$s</string>
   <string name="battery_spoken_charging">%1$s %2$s, चार्ज हो रही है</string>
   <string name="battery_spoken_low">%1$s %2$s, कम</string>

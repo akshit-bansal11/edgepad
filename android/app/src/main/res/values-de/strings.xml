@@ -528,10 +528,8 @@
   <string name="apps_failed">Der Laptop konnte es nicht hinzufügen.</string>
   <string name="input_blocked">%1$s kann noch keine Eingaben annehmen. Erlaube Edgepad auf dem Laptop; danach funktioniert es sofort.</string>
   <string name="battery_title">Akkus</string>
-  <string name="battery_in_use">In Benutzung</string>
   <string name="battery_this_phone">Dieses Handy</string>
   <string name="battery_charging">lädt</string>
-  <string name="battery_low">niedrig</string>
   <string name="battery_spoken">%1$s %2$s</string>
   <string name="battery_spoken_charging">%1$s %2$s, lädt</string>
   <string name="battery_spoken_low">%1$s %2$s, niedrig</string>

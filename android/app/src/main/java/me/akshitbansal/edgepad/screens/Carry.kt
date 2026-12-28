@@ -164,7 +164,7 @@ object Carry {
     private val decelerate = DecelerateInterpolator()
 
     // The One UI curve: starts quickly and settles gently.
-    private val smooth = PathInterpolator(0.22f, 0.25f, 0f, 1f)
+    internal val smooth = PathInterpolator(0.22f, 0.25f, 0f, 1f)
     private var mark: CarryMath.Box? = null
     private var markedAt = 0L
 

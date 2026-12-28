@@ -15,8 +15,7 @@ private const val MAX_WIDTH_DP = 360f
 /**
  * A scrolling list of rows as a modal over the surface, on the same card and window as [ControlsPopup]: centred, at
  * most [MAX_WIDTH_DP] wide and never wider than the screen between its system bars, less a page margin each side.
- * Back or a tap outside closes it. [BatterySheet] and [ClipboardSheet] are the two, and each only says what its rows
- * are, in [fill].
+ * Back or a tap outside closes it. Each kind, such as [ClipboardSheet], only says what its rows are, in [fill].
  *
  * @param title the string resource of the window title, which is what a screen reader announces when the sheet opens.
  * @param reveal whether the window grows out of [show]'s owner through [Carry.reveal] rather than just appearing.

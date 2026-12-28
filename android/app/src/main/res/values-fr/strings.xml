@@ -536,10 +536,8 @@
   <string name="apps_failed">L’ordinateur n’a pas pu l’ajouter.</string>
   <string name="input_blocked">%1$s ne peut pas encore recevoir de saisie. Autorisez Edgepad sur l’ordinateur ; cela fonctionnera dès que ce sera fait.</string>
   <string name="battery_title">Batteries</string>
-  <string name="battery_in_use">Utilisé</string>
   <string name="battery_this_phone">Ce téléphone</string>
   <string name="battery_charging">en charge</string>
-  <string name="battery_low">faible</string>
   <string name="battery_spoken">%1$s %2$s</string>
   <string name="battery_spoken_charging">%1$s %2$s, en charge</string>
   <string name="battery_spoken_low">%1$s %2$s, faible</string>

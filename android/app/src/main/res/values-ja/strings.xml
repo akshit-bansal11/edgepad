@@ -527,10 +527,8 @@
   <string name="apps_failed">ノートPCが追加できませんでした。</string>
   <string name="input_blocked">%1$sはまだ入力を受け付けられません。ノートPCでEdgepadを許可してください。許可するとすぐに使えるようになります。</string>
   <string name="battery_title">バッテリー</string>
-  <string name="battery_in_use">使用中</string>
   <string name="battery_this_phone">このスマホ</string>
   <string name="battery_charging">充電中</string>
-  <string name="battery_low">残りわずか</string>
   <string name="battery_spoken">%1$s %2$s</string>
   <string name="battery_spoken_charging">%1$s %2$s、充電中</string>
   <string name="battery_spoken_low">%1$s %2$s、残りわずか</string>

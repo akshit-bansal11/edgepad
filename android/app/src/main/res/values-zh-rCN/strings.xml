@@ -524,10 +524,8 @@
   <string name="apps_failed">电脑无法添加。</string>
   <string name="input_blocked">%1$s暂时无法接收输入。请在电脑上允许 Edgepad，允许后即可使用。</string>
   <string name="battery_title">电量</string>
-  <string name="battery_in_use">使用中</string>
   <string name="battery_this_phone">这部手机</string>
   <string name="battery_charging">充电中</string>
-  <string name="battery_low">电量低</string>
   <string name="battery_spoken">%1$s %2$s</string>
   <string name="battery_spoken_charging">%1$s %2$s，充电中</string>
   <string name="battery_spoken_low">%1$s %2$s，电量低</string>

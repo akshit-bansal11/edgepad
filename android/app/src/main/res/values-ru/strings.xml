@@ -542,10 +542,8 @@
   <string name="apps_failed">Ноутбуку не удалось добавить приложение.</string>
   <string name="input_blocked">Ноутбук «%1$s» пока не принимает ввод. Разрешите это Edgepad на ноутбуке; после этого всё заработает.</string>
   <string name="battery_title">Батареи</string>
-  <string name="battery_in_use">Используется</string>
   <string name="battery_this_phone">Этот телефон</string>
   <string name="battery_charging">заряжается</string>
-  <string name="battery_low">низкий заряд</string>
   <string name="battery_spoken">%1$s %2$s</string>
   <string name="battery_spoken_charging">%1$s %2$s, заряжается</string>
   <string name="battery_spoken_low">%1$s %2$s, низкий заряд</string>

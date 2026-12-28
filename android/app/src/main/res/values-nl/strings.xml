@@ -529,10 +529,8 @@
   <string name="apps_failed">De laptop kon hem niet toevoegen.</string>
   <string name="input_blocked">%1$s kan nog geen invoer ontvangen. Sta Edgepad toe op de laptop; het werkt zodra je dat doet.</string>
   <string name="battery_title">Accu’s</string>
-  <string name="battery_in_use">In gebruik</string>
   <string name="battery_this_phone">Deze telefoon</string>
   <string name="battery_charging">laadt op</string>
-  <string name="battery_low">bijna leeg</string>
   <string name="battery_spoken">%1$s %2$s</string>
   <string name="battery_spoken_charging">%1$s %2$s, laadt op</string>
   <string name="battery_spoken_low">%1$s %2$s, bijna leeg</string>
