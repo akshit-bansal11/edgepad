@@ -214,6 +214,30 @@ final class MacroStoreTests: XCTestCase {
         XCTAssertEqual(newStore().macros, [])
     }
 
+    func testAnAddNeverWritesOverAFileThatCannotBeReadOrIsEmpty() throws {
+        try FileManager.default.createDirectory(atPath: macrosPath, withIntermediateDirectories: true)
+        let store = newStore()
+
+        XCTAssertEqual(store.tryAdd(Macro(name: "Code", target: "Code.app")), .failed)
+        XCTAssertNotNil(store.save([]))
+
+        try FileManager.default.removeItem(atPath: macrosPath)
+        try writeFile([])
+        XCTAssertEqual(newStore().tryAdd(Macro(name: "Code", target: "Code.app")), .failed)
+    }
+
+    func testAClearedListStillTakesAnAdd() {
+        newStore().save([])
+
+        XCTAssertEqual(newStore().tryAdd(Macro(name: "Code", target: "Code.app")), .added)
+    }
+
+    func testALoggedLinkKeepsOnlyItsHost() {
+        XCTAssertEqual(MacroStore.loggable("https://example.com/a?token=secret"), "example.com")
+        XCTAssertEqual(MacroStore.loggable("mailto:me@example.com"), "mailto:")
+        XCTAssertEqual(MacroStore.loggable("/Applications/Code.app"), "/Applications/Code.app")
+    }
+
     func testAMissingFileIsAnEmptyList() {
         XCTAssertEqual(newStore().macros, [])
         XCTAssertEqual(newStore().names(), "")
