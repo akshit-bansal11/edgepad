@@ -86,7 +86,7 @@ Volume up, volume down and mute press the keyboard's volume keys, so the desktop
 
 ### Macros
 
-Macros are edited under **Macros…** in the tray menu (or the fallback window), and a save reaches a connected phone. The editor writes a plain text file, `~/.config/edgepad/macros.txt` (`$XDG_CONFIG_HOME/edgepad/macros.txt`), which you may still edit by hand; it is read when a phone connects. One macro per line, fields separated by a **tab**: name, target, arguments (optional). At most 15; a name is cut at 16 bytes and `/` in it becomes `-`. For example (tabs between the fields):
+Macros are edited under **Macros…** in the tray menu (or the fallback window), and a save reaches a connected phone. The editor writes a plain text file, `~/.config/edgepad/macros.txt` (`$XDG_CONFIG_HOME/edgepad/macros.txt`), which you may still edit by hand; it is read when a phone connects. One macro per line, fields separated by a **tab**: name, target, arguments (optional). At most 1000; a name is cut at 16 bytes and `/` in it becomes `-`. For example (tabs between the fields):
 
 ```
 Browser	https://example.com
