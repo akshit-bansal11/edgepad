@@ -295,7 +295,6 @@ internal sealed class MacroStore : IMacroRunner
             // What the file holds was never on screen, so it stays, and what is new goes after it.
             cleanFolders = CleanFolders([.. fileFolders, .. cleanFolders]);
             clean = Clean([.. fileMacros, .. clean.Except(fileMacros)], cleanFolders);
-            unread = false;
         }
 
         try
@@ -311,6 +310,8 @@ internal sealed class MacroStore : IMacroRunner
             return e.Message;
         }
 
+        // Only now: after a failed write the file's macros are still not on screen, and the next save must keep them too.
+        unread = false;
         folders = cleanFolders;
         macros = clean;
         return null;
