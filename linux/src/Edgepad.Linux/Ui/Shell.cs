@@ -363,7 +363,11 @@ internal sealed partial class Shell : IDisposable
             sending => server?.PauseTransfer(sending) == true,
             sending => server?.ResumeTransfer(sending) == true,
             sending => server?.StopTransfer(sending));
-        LinuxTransfers.Feed.Changed += view => Dispatcher.UIThread.Post(() => tray?.SetTransfers(view.Phase == TransferPhase.Running));
+        LinuxTransfers.Feed.Changed += view => Dispatcher.UIThread.Post(() =>
+        {
+            tray?.SetTransfers(view.Phase == TransferPhase.Running);
+            fallback?.SetTransfers(view.Phase == TransferPhase.Running);
+        });
         dropCircle = new DropCircle(paths => _ = Task.Run(() => SendCapped(paths)));
         menu.SetStatus(status);
         menu.Attach(app);
