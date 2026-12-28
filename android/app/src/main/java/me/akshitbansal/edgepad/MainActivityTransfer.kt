@@ -257,7 +257,8 @@ internal fun MainActivity.showCard(s: XferSnapshot) {
                 },
                 onDone = { Transfers.progress.dismiss() },
             ).also { xferCard = it }
-    card.show(s)
+    // One card at a time: the share screen's own, over this one, stands for both.
+    if (ShareActivity.showsCard) card.cover() else card.show(s)
 }
 
 /**
