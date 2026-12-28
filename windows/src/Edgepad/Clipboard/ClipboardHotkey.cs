@@ -128,7 +128,14 @@ internal static class HotkeyKeys
             keys++;
         }
 
-        return keys == 1 && modifiers != 0;
+        if (keys != 1 || modifiers == 0)
+        {
+            return false;
+        }
+
+        // Shift with a letter is how a capital is typed, and Ctrl with C or V is copy and paste.
+        return !(modifiers == NativeMethods.ModShift && key is >= 0x41 and <= 0x5A)
+            && !(modifiers == NativeMethods.ModControl && key is 0x43 or 0x56);
     }
 }
 

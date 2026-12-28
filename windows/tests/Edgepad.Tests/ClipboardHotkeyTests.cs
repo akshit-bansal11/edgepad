@@ -34,6 +34,9 @@ public sealed class ClipboardHotkeyTests
     [InlineData(new ushort[] { 0x11, 0x10 })]
     [InlineData(new ushort[] { 0x11, 0x41, 0x42 })]
     [InlineData(new ushort[] { })]
+    [InlineData(new ushort[] { 0x10, 0x41 })]
+    [InlineData(new ushort[] { 0x11, 0x43 })]
+    [InlineData(new ushort[] { 0x11, 0x56 })]
     public void ChordWithoutOneKeyAndAModifierIsRefused(ushort[] chord) => Assert.False(HotkeyKeys.TryFlags(chord, out _, out _));
 
     [Fact]
