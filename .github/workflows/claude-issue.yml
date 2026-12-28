@@ -118,24 +118,29 @@ jobs:
           if ! g diff --cached --quiet -- .github .git; then
             echo "::error::The change touches .github/; not opened."; exit 1
           fi
-          # An outsider's issue steers the change, so the build, packaging and release machinery and what steers an
-          # agent are as off limits as CI: those files run with more trust than the app's own code does.
-          if [ "$OURS" != true ] && ! g diff --cached --quiet -- scripts packaging android/gradle android/gradlew android/gradlew.bat linux/packaging macos/bundle.sh \
-              site/scripts site/next.config.ts site/postcss.config.mjs .claude \
-              ':(glob,icase)**/CLAUDE.md' ':(glob,icase)**/AGENTS.md' ':(glob,icase)**/.mcp.json' \
-              ':(glob,icase)**/.gitattributes' ':(glob,icase)**/.npmrc' ':(glob,icase)**/*.csproj' \
-              ':(glob,icase)**/*.props' ':(glob,icase)**/*.targets' ':(glob,icase)**/nuget.config' \
-              ':(glob,icase)**/global.json' ':(glob,icase)**/*.gradle' ':(glob,icase)**/*.gradle.kts' \
-              ':(glob,icase)**/gradle.properties' ':(glob,icase)**/Package.swift' \
-              ':(glob,icase)**/Package.resolved' ':(glob,icase)**/build.rs' ':(glob,icase)**/Cargo.toml' \
-              ':(glob,icase)**/Cargo.lock' ':(glob,icase)**/rust-toolchain*' ':(glob,icase)**/clippy.toml' \
-              ':(glob,icase)**/packages.lock.json' ':(glob,icase)**/package.json' \
-              ':(glob,icase)**/package-lock.json' ':(glob,icase)**/pnpm-lock.yaml' ':(glob,icase)**/yarn.lock' \
-              ':(glob,icase)**/vercel.json' ':(glob,icase)**/.claude/**' ':(glob,icase)**/.cargo/**'; then
-            echo "::error::The change touches build or release files; not opened."; exit 1
+          # An outsider's issue steers the change, so only source and docs may be in it: every path must match, both
+          # sides of a rename included, and no path component starts with a dot. A list git cannot give refuses.
+          if [ "$OURS" != true ]; then
+            dirs='([^./][^/]*/)*'
+            name='[^./][^/]*'
+            allow="^(android/app/src/$dirs$name\.(kt|xml)"
+            allow+="|((windows|linux)/(src|tests)|shared/Edgepad\.Core(\.Tests)?)/$dirs$name\.(cs|resx|axaml)"
+            allow+="|macos/(Sources|Tests)/$dirs$name\.(swift|strings)"
+            allow+="|camera/(common|host|setup|source)/(src|tests)/$dirs$name\.rs"
+            allow+="|site/(app|components|lib|i18n)/$dirs$name\.(ts|tsx|css)"
+            allow+="|docs/$dirs$name\.md)\$"
+            deny='(^|/)(androidmanifest\.xml|(claude|agents|gemini)[^/]*\.md)$'
+            g diff --cached --name-only -z --no-renames > /tmp/paths.txt || exit 1
+            [ -s /tmp/paths.txt ] || exit 1
+            while IFS= read -r -d '' path; do
+              if ! [[ $path =~ $allow ]] || [[ ${path,,} =~ $deny ]]; then
+                printf '::error::An outside change may not touch %q; not opened.\n' "$path"; exit 1
+              fi
+            done < /tmp/paths.txt
           fi
-          if g diff --cached --summary | grep -q ' mode 120000 '; then
-            echo "::error::The change adds a symlink; not opened."; exit 1
+          g diff --cached --raw --no-renames > /tmp/modes.txt || exit 1
+          if grep -Eq '^:[0-7]{6} 1[26]0000 ' /tmp/modes.txt; then
+            echo "::error::The change adds a symlink or a submodule; not opened."; exit 1
           fi
           title=$(printf '%s' "$OUTPUT" | jq -r '.title // ""' | tr -d '\r\n' | head -c 70)
           [ -n "$title" ] || title="fix: issue #$NUMBER"
