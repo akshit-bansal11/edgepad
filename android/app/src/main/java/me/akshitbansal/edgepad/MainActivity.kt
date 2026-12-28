@@ -73,6 +73,7 @@ import me.akshitbansal.edgepad.screens.MacroListScreen
 import me.akshitbansal.edgepad.screens.MacroScreen
 import me.akshitbansal.edgepad.screens.PermissionSheet
 import me.akshitbansal.edgepad.screens.PickerScreen
+import me.akshitbansal.edgepad.screens.PopupKey
 import me.akshitbansal.edgepad.screens.PowerBanner
 import me.akshitbansal.edgepad.screens.PresenterScreen
 import me.akshitbansal.edgepad.screens.QrScanScreen
@@ -360,6 +361,10 @@ class MainActivity :
 
     /** Controls, waiting to open again after Back. */
     internal var reopen: Runnable? = null
+
+    /** The popup Back will show, built ahead while a screen opened from a tile is up, and the wait to build it. */
+    internal var controlsAhead: Pair<PopupKey, ControlsPopup>? = null
+    internal var controlsAheadDue: Runnable? = null
     internal val phoneBattery by lazy { PhoneBattery(this) }
     internal val liveBatteries by lazy { LiveBatteries(manager, phoneBattery, getString(R.string.battery_this_phone)) }
     internal var batterySheet: BatterySheet? = null
@@ -802,6 +807,11 @@ class MainActivity :
             Carry.endGrow()
         }
         return super.dispatchTouchEvent(event)
+    }
+
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        dropControlsAhead()
     }
 
     override fun onDestroy() {

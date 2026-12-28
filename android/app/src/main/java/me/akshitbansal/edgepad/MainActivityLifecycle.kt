@@ -69,6 +69,7 @@ internal fun MainActivity.afterStart() {
 
 internal fun MainActivity.afterStop() {
     started = false
+    dropControlsAhead()
     Transfers.progress.removeListener(cardListener)
     xferCard?.hide()
     // Nothing ticks while the app is out of sight; onStart draws it again.

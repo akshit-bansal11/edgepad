@@ -665,22 +665,30 @@ internal class GrownFrom(
     val height: Int,
 )
 
-/** Opens Controls again after Back: at once, or near the end of the shrink into the tile. */
+/**
+ * Opens Controls again after Back: with the shrink into the tile, to come in under it, or with no shrink on the next
+ * turn of the main thread.
+ */
 private fun MainActivity.reopenControls() {
     val returned = cameBack
-    val wait = if (shrinking) Motion.ms(Motion.SCENE) - Carry.LANDING_MS else 0L
+    if (shrinking) {
+        openControls(returned, arriving = true)
+        return
+    }
     val run =
         Runnable {
             reopen = null
             if (surface?.isAttachedToWindow == true) openControls(returned)
         }
     reopen = run
-    handler.postDelayed(run, wait)
+    handler.post(run)
 }
 
 internal fun MainActivity.cancelReopen() {
-    reopen?.let(handler::removeCallbacks)
+    val waiting = reopen ?: return
+    handler.removeCallbacks(waiting)
     reopen = null
+    dropControlsAhead()
 }
 
 /**
@@ -733,6 +741,8 @@ internal fun MainActivity.showScreen(
     if (root.parent == null) setContentView(root)
     refreshPowerBanner()
     val tile = carriedTile(previous, next)
+    // Back to the surface keeps the popup built ahead, for reopenControls to show; any other change drops it.
+    if (!(backing && next == Screen.SURFACE)) dropControlsAhead()
     // A secret screen never animates in or out: a carry would keep the PIN or code drawn while FLAG_SECURE flips.
     if (next == previous || previous in secure || next in secure) {
         stage.removeAllViews()
@@ -748,6 +758,7 @@ internal fun MainActivity.showScreen(
         tile = tile,
     )
     shrinking = backing && tile != null && Motion.enabled()
+    buildControlsAhead()
 }
 
 /**
@@ -808,9 +819,11 @@ internal fun MainActivity.stepBack(): Boolean {
         // AND-A-18: a stray edge swipe while sliding a dial must not drop the user on Devices;
         // the second back does.
         Screen.SURFACE -> {
-            // Back while a screen is still shrinking into its tile is Back on Controls: it does not open.
-            if (reopen != null) {
+            // Back while a screen is still shrinking into its tile is Back on Controls: it closes, or does not open.
+            val arriving = controls?.takeIf { it.arriving }
+            if (reopen != null || arriving != null) {
                 cancelReopen()
+                arriving?.dismiss()
                 Carry.cancel()
                 return true
             }

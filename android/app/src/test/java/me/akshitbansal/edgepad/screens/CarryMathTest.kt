@@ -9,6 +9,14 @@ class CarryMathTest {
     private val delta = 0.001f
 
     @Test
+    fun theArrivingPopupIsUnseenForAThirdAndWholeAtTheEnd() {
+        assertEquals(0f, CarryMath.arriveAlpha(0f), delta)
+        assertEquals(0f, CarryMath.arriveAlpha(1f / 3f), delta)
+        assertEquals(0.5f, CarryMath.arriveAlpha(2f / 3f), delta)
+        assertEquals(1f, CarryMath.arriveAlpha(1f), delta)
+    }
+
+    @Test
     fun theCoveredPageKeepsAThirdOfTheWidthTowardTheStartEdge() {
         assertEquals(-300f, CarryMath.behindX(1f, 1000f, false), delta)
         assertEquals(300f, CarryMath.behindX(1f, 1000f, true), delta)

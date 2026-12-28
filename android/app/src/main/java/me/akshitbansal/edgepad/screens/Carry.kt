@@ -85,6 +85,12 @@ object CarryMath {
     fun shrinkAlpha(elapsed: Float) = ((1f - elapsed) * SHRINK_PARTS).coerceIn(0f, 1f)
 
     /**
+     * The alpha of the Controls popup arriving under a page shrinking into one of its tiles, [elapsed] of the way:
+     * nothing for the first third, then in evenly, whole when the shrink ends.
+     */
+    fun arriveAlpha(elapsed: Float) = ((elapsed * SHRINK_PARTS - 1f) / (SHRINK_PARTS - 1f)).coerceIn(0f, 1f)
+
+    /**
      * Whether a tile remembered in a stage [wasWidth] by [wasHeight] still stands where it did in one [width] by
      * [height]: the same size, and the tile inside it.
      */
@@ -154,9 +160,6 @@ object Carry {
 
     /** How long the Controls popup takes to fade out of the way of a growing page, and back in over a shrinking one. */
     const val POPUP_FADE_MS = 90L
-
-    /** The popup opens this long before the screen shrinking into its tile is gone. */
-    const val LANDING_MS = 80L
 
     private val decelerate = DecelerateInterpolator()
 
