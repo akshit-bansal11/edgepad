@@ -50,6 +50,15 @@ internal fun parseTxt(attributes: Map<String, ByteArray?>): Txt? {
     return Txt(id, name, version)
 }
 
+/** The most laptops browsing keeps: anything on the network can announce one. */
+private const val MAX_SERVICES = 32
+
+/** Whether [name] may join [held]: what is there already is always updated. */
+internal fun admits(
+    held: Collection<String>,
+    name: String,
+): Boolean = name in held || held.size < MAX_SERVICES
+
 /** The longest laptop name shown, however it was learned: anything on the network can announce one. */
 internal const val MAX_LAPTOP_NAME = 64
 
@@ -192,7 +201,7 @@ class Discovery(
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             val name = info.serviceName
             val manager = nsd
-            if (name in watching || manager == null) return
+            if (name in watching || manager == null || !admits(watching.keys, name)) return
             val callback =
                 object : NsdManager.ServiceInfoCallback {
                     override fun onServiceInfoCallbackRegistrationFailed(errorCode: Int) {
@@ -214,7 +223,7 @@ class Discovery(
                 Log.w("Edgepad", "Could not watch $name", e)
             }
         } else {
-            queue.addLast(info)
+            if (queue.size < MAX_SERVICES) queue.addLast(info)
             resolveNext()
         }
     }
@@ -258,6 +267,7 @@ class Discovery(
         val snapshot =
             synchronized(this) {
                 if (listener == null || (begunIn != null && begunIn != browse)) return
+                if (!admits(services.keys, info.serviceName)) return
                 services[info.serviceName] =
                     Found(txt.laptopId, txt.name ?: info.serviceName, hosts, info.port, Transport.WIFI, txt.version)
                 services.values.toList()

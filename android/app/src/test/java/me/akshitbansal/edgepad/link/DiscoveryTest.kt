@@ -2,7 +2,9 @@ package me.akshitbansal.edgepad.link
 
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.net.InetAddress
 
@@ -84,5 +86,13 @@ class DiscoveryTest {
                 ),
             )
         assertEquals(listOf("Alpha", "zed"), rows.map { it.name })
+    }
+
+    @Test
+    fun aFloodOfAnnouncementsStopsAtTheCapAndKnownOnesStillUpdate() {
+        val held = List(32) { "s$it" }
+        assertFalse(admits(held, "new"))
+        assertTrue(admits(held, "s0"))
+        assertTrue(admits(held.drop(1), "new"))
     }
 }
