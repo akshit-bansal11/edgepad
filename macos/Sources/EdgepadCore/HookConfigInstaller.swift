@@ -509,14 +509,16 @@ public final class HookConfigInstaller {
             throw Refused(reason: "The edited Gemini settings would not be valid JSON")
         }
         let manager = FileManager.default
-        let mode = (try manager.attributesOfItem(atPath: file))[.posixPermissions] as? NSNumber
+        // A linked settings file is edited where it lives: the link stays, and the mode read is the file's own.
+        let real = URL(fileURLWithPath: file).resolvingSymlinksInPath().path
+        let mode = (try manager.attributesOfItem(atPath: real))[.posixPermissions] as? NSNumber
         let backup = file + Self.backupSuffix
         if !manager.fileExists(atPath: backup) {
-            try manager.copyItem(atPath: file, toPath: backup)
+            try manager.copyItem(atPath: real, toPath: backup)
         }
-        if let why = writePrivately(String(decoding: bytes, as: UTF8.self), to: file) { throw Refused(reason: why) }
+        if let why = writePrivately(String(decoding: bytes, as: UTF8.self), to: real) { throw Refused(reason: why) }
         if let mode {
-            try manager.setAttributes([.posixPermissions: mode], ofItemAtPath: file)
+            try manager.setAttributes([.posixPermissions: mode], ofItemAtPath: real)
         }
     }
 
