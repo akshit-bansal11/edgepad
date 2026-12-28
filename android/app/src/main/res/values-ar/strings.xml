@@ -699,9 +699,11 @@
   <string name="auto_lock_unavailable">اتصل بحاسوب يمكنه قفل نفسه.</string>
   <string name="whats_new_title">ما الجديد</string>
   <string name="whats_new_done">إغلاق</string>
-  <string name="whats_new_542_looks">لكل تراكب أنماط جديدة، بخط وحجم وتخطيط وألوان خاصة به.</string>
-  <string name="whats_new_542_widgets">يمكن وضع التراكبات على شاشتك الرئيسية كأدوات، ولكل منها إعداداتها الخاصة.</string>
-  <string name="whats_new_542_qr">للإقران برمز QR، فعّل أولًا “الإقران برمز QR” على اللابتوب.</string>
+  <string name="whats_new_600_screens">اعرض شاشة اللابتوب على الهاتف، أو شاشة هاتفك على لابتوب Windows.</string>
+  <string name="whats_new_600_webcam">استخدم هاتفك ككاميرا ويب على Windows 11.</string>
+  <string name="whats_new_600_gamepads">يمكن لهاتفين أن يعملا كذراعي تحكم على Windows وLinux.</string>
+  <string name="whats_new_600_transfers">تنتقل الملفات أسرع عبر Wi-Fi وUSB.</string>
+  <string name="whats_new_600_settings">كل الإعدادات في مكان واحد، مع بحث.</string>
   <string name="macros_all">الكل</string>
   <string name="macros_scene_launch">تشغيل الكل</string>
   <string name="macros_scene_show">عرض وحدات الماكرو</string>

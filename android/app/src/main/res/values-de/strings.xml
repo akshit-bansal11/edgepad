@@ -628,9 +628,11 @@
   <string name="auto_lock_unavailable">Verbinde einen Laptop, der sich selbst sperren kann.</string>
   <string name="whats_new_title">Neuigkeiten</string>
   <string name="whats_new_done">Schließen</string>
-  <string name="whats_new_542_looks">Jedes Overlay hat neue Stile, mit eigener Schrift, Größe, Anordnung und Farben.</string>
-  <string name="whats_new_542_widgets">Overlays können als Widgets auf deinem Startbildschirm liegen, jeweils mit eigenen Einstellungen.</string>
-  <string name="whats_new_542_qr">Um per QR-Code zu koppeln, schalte zuerst am Laptop „Mit QR-Code koppeln“ ein.</string>
+  <string name="whats_new_600_screens">Sieh den Bildschirm deines Laptops auf dem Handy oder den deines Handys auf einem Windows-Laptop.</string>
+  <string name="whats_new_600_webcam">Nutze dein Handy als Webcam unter Windows 11.</string>
+  <string name="whats_new_600_gamepads">Zwei Handys können unter Windows und Linux zwei Gamepads sein.</string>
+  <string name="whats_new_600_transfers">Dateien werden über WLAN und USB schneller übertragen.</string>
+  <string name="whats_new_600_settings">Alle Einstellungen sind an einem Ort, mit Suche.</string>
   <string name="macros_all">Alle</string>
   <string name="macros_scene_launch">Alle starten</string>
   <string name="macros_scene_show">Makros anzeigen</string>

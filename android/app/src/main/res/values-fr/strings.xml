@@ -647,9 +647,11 @@
   <string name="auto_lock_unavailable">Connectez un ordinateur portable capable de se verrouiller.</string>
   <string name="whats_new_title">Nouveautés</string>
   <string name="whats_new_done">Fermer</string>
-  <string name="whats_new_542_looks">Chaque superposition a de nouveaux styles, avec sa propre police, taille, mise en page et couleurs.</string>
-  <string name="whats_new_542_widgets">Les superpositions peuvent aller sur votre écran d’accueil sous forme de widgets, chacune avec ses propres réglages.</string>
-  <string name="whats_new_542_qr">Pour associer par code QR, activez d’abord « Associer avec un code QR » sur l’ordinateur.</string>
+  <string name="whats_new_600_screens">Voyez l’écran de votre ordinateur sur le téléphone, ou celui du téléphone sur un ordinateur Windows.</string>
+  <string name="whats_new_600_webcam">Utilisez votre téléphone comme webcam sous Windows 11.</string>
+  <string name="whats_new_600_gamepads">Deux téléphones peuvent servir de deux manettes sous Windows et Linux.</string>
+  <string name="whats_new_600_transfers">Les fichiers sont transférés plus vite en Wi-Fi et en USB.</string>
+  <string name="whats_new_600_settings">Tous les réglages sont au même endroit, avec une recherche.</string>
   <string name="macros_all">Toutes</string>
   <string name="macros_scene_launch">Tout lancer</string>
   <string name="macros_scene_show">Afficher les macros</string>

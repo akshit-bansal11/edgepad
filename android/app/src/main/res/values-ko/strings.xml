@@ -599,9 +599,11 @@
   <string name="auto_lock_unavailable">스스로 잠글 수 있는 노트북을 연결하세요.</string>
   <string name="whats_new_title">새로운 기능</string>
   <string name="whats_new_done">닫기</string>
-  <string name="whats_new_542_looks">모든 오버레이에 새 스타일이 생겼습니다. 글꼴, 크기, 레이아웃, 색을 각각 정할 수 있어요.</string>
-  <string name="whats_new_542_widgets">오버레이를 홈 화면에 위젯으로 둘 수 있으며, 각각 설정을 따로 가질 수 있어요.</string>
-  <string name="whats_new_542_qr">QR 코드로 페어링하려면 먼저 노트북에서 “QR 코드로 페어링”을 켜세요.</string>
+  <string name="whats_new_600_screens">휴대전화에서 노트북 화면을, Windows 노트북에서 휴대전화 화면을 볼 수 있어요.</string>
+  <string name="whats_new_600_webcam">Windows 11에서 휴대전화를 웹캠으로 사용하세요.</string>
+  <string name="whats_new_600_gamepads">Windows와 Linux에서 휴대전화 두 대를 게임패드 두 개로 쓸 수 있어요.</string>
+  <string name="whats_new_600_transfers">Wi-Fi와 USB에서 파일 전송이 더 빨라졌어요.</string>
+  <string name="whats_new_600_settings">모든 설정이 한곳에 있고 검색도 할 수 있어요.</string>
   <string name="macros_all">전체</string>
   <string name="macros_scene_launch">모두 실행</string>
   <string name="macros_scene_show">매크로 보기</string>

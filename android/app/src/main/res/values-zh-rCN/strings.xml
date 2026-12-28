@@ -613,9 +613,11 @@
   <string name="auto_lock_unavailable">请连接可以自行锁定的笔记本电脑。</string>
   <string name="whats_new_title">新功能</string>
   <string name="whats_new_done">关闭</string>
-  <string name="whats_new_542_looks">每个浮层都有了新样式，可分别设置字体、大小、布局和颜色。</string>
-  <string name="whats_new_542_widgets">浮层可以作为小组件放到主屏幕上，每个都有自己的设置。</string>
-  <string name="whats_new_542_qr">要用二维码配对，请先在笔记本电脑上打开「使用二维码配对」。</string>
+  <string name="whats_new_600_screens">在手机上查看电脑屏幕，或在 Windows 电脑上查看手机屏幕。</string>
+  <string name="whats_new_600_webcam">在 Windows 11 上把手机当作网络摄像头。</string>
+  <string name="whats_new_600_gamepads">在 Windows 和 Linux 上，两部手机可以当作两个手柄。</string>
+  <string name="whats_new_600_transfers">通过 Wi-Fi 和 USB 传输文件更快了。</string>
+  <string name="whats_new_600_settings">所有设置集中在一处，并支持搜索。</string>
   <string name="macros_all">全部</string>
   <string name="macros_scene_launch">全部启动</string>
   <string name="macros_scene_show">显示宏</string>

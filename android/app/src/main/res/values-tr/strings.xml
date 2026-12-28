@@ -624,9 +624,11 @@
   <string name="auto_lock_unavailable">Kendini kilitleyebilen bir dizüstü bilgisayar bağlayın.</string>
   <string name="whats_new_title">Yenilikler</string>
   <string name="whats_new_done">Kapat</string>
-  <string name="whats_new_542_looks">Her katmanın kendi yazı tipi, boyutu, düzeni ve renkleriyle yeni stilleri var.</string>
-  <string name="whats_new_542_widgets">Katmanlar ana ekranınıza, her biri kendi ayarlarıyla, widget olarak eklenebilir.</string>
-  <string name="whats_new_542_qr">QR kodla eşleştirmek için önce dizüstü bilgisayarda “QR koduyla eşleştir” seçeneğini açın.</string>
+  <string name="whats_new_600_screens">Bilgisayarının ekranını telefonda, telefonunun ekranını Windows bilgisayarda gör.</string>
+  <string name="whats_new_600_webcam">Windows 11’de telefonunu web kamerası olarak kullan.</string>
+  <string name="whats_new_600_gamepads">Windows ve Linux’ta iki telefon iki oyun kumandası olabilir.</string>
+  <string name="whats_new_600_transfers">Dosyalar Wi-Fi ve USB ile daha hızlı aktarılır.</string>
+  <string name="whats_new_600_settings">Tüm ayarlar tek yerde, aramayla birlikte.</string>
   <string name="macros_all">Tümü</string>
   <string name="macros_scene_launch">Tümünü başlat</string>
   <string name="macros_scene_show">Makroları göster</string>

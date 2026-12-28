@@ -665,9 +665,11 @@
   <string name="auto_lock_unavailable">Połącz laptop, który potrafi sam się zablokować.</string>
   <string name="whats_new_title">Co nowego</string>
   <string name="whats_new_done">Zamknij</string>
-  <string name="whats_new_542_looks">Każda nakładka ma nowe style, z własną czcionką, rozmiarem, układem i kolorami.</string>
-  <string name="whats_new_542_widgets">Nakładki mogą być na ekranie głównym jako widżety, każdy z własnymi ustawieniami.</string>
-  <string name="whats_new_542_qr">Aby sparować kodem QR, najpierw włącz na laptopie „Parowanie kodem QR”.</string>
+  <string name="whats_new_600_screens">Zobacz ekran laptopa na telefonie albo ekran telefonu na laptopie z Windows.</string>
+  <string name="whats_new_600_webcam">Używaj telefonu jako kamery internetowej w Windows 11.</string>
+  <string name="whats_new_600_gamepads">Dwa telefony mogą być dwoma padami w Windows i Linuxie.</string>
+  <string name="whats_new_600_transfers">Pliki przesyłają się szybciej przez Wi-Fi i USB.</string>
+  <string name="whats_new_600_settings">Wszystkie ustawienia są w jednym miejscu, z wyszukiwarką.</string>
   <string name="macros_all">Wszystkie</string>
   <string name="macros_scene_launch">Uruchom wszystkie</string>
   <string name="macros_scene_show">Pokaż makra</string>
