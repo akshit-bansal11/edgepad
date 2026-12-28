@@ -462,8 +462,15 @@ class PickerScreen(
                     RowButton.CANCEL -> android.R.string.cancel
                 },
             )
+        val spoken =
+            when (button) {
+                RowButton.CONNECT -> ui.string(R.string.device_connect_named, row.name)
+                RowButton.MAKE_ACTIVE -> ui.string(R.string.device_make_active_named, row.name)
+                RowButton.PAIR_AGAIN -> ui.string(R.string.pair_again_named, row.name)
+                else -> ui.string(R.string.settings_status_join, label, row.name)
+            }
         return ui.chip(label, false, button == RowButton.OPEN_CONTROLS) { press(button, device) }.apply {
-            contentDescription = ui.string(R.string.settings_status_join, label, row.name)
+            contentDescription = spoken
         }
     }
 
@@ -500,18 +507,23 @@ class PickerScreen(
                     }
                 MenuLine(label, danger = entry.action == RowAction.FORGET) {
                     when (entry.action) {
-                        RowAction.CONNECT, RowAction.USE -> over?.let { onVia(fresh(device), it) }
+                        RowAction.CONNECT, RowAction.USE -> {
+                            over?.let { onVia(fresh(device), it) }
+                        }
 
-                        RowAction.DISCONNECT -> onDisconnect(fresh(device))
+                        RowAction.DISCONNECT -> {
+                            onDisconnect(fresh(device))
+                        }
 
                         // Over the list and not the dots: a rescan rebuilds the rows, and the question would go.
-                        RowAction.FORGET ->
+                        RowAction.FORGET -> {
                             ui.confirm(
                                 list,
                                 ui.string(R.string.forget_laptop_title, name),
                                 ui.string(R.string.forget_laptop_body),
                                 ui.string(R.string.forget),
                             ) { onForget(fresh(device)) }
+                        }
                     }
                 }
             }
