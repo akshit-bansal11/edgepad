@@ -330,7 +330,7 @@ internal sealed class LinuxDisplayModes : IDisposable
         props.TryGetValue(key, out var v) && v.Type == VariantValueType.Bool && v.GetBool();
 
     /// <summary>
-    /// ApplyMonitorsConfig, <c>ua(iiduba(ssa{sv}))a{sv}</c>, method 1 (temporary: nothing is saved, so a restart of the
+    /// ApplyMonitorsConfig, <see cref="ApplySignature"/>, method 1 (temporary: nothing is saved, so a restart of the
     /// session goes back to the saved layout). Every logical monitor is sent as it is, the primary's mode swapped.
     /// A synchronous helper because a message writer cannot live across an await (CS4007).
     /// </summary>
