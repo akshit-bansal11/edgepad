@@ -36,6 +36,17 @@ class MacroPagingTest {
         assertTrue("vectors ran: $ran", ran > 20)
     }
 
+    @Test
+    fun aKindOutlivesItsPageButNotItsList() {
+        val pages = MacroPages()
+        pages.ask(0..0)
+        assertTrue(pages.take("0/1/k0/7\tCopy"))
+        pages.choose(1)
+        assertEquals(MacroKind.of('k'), pages.kindOf(7))
+        pages.forget()
+        assertNull(pages.kindOf(7))
+    }
+
     /** The laptop's page, taken by the phone: every entry lands at its place with its index in the whole list. */
     private fun pageCase(
         line: String,

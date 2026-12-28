@@ -35,8 +35,14 @@ class MacroPages {
 
     private val entries = HashMap<Int, MacroEntry>()
 
-    /** The kind of macro [index], if a page holding it is here. */
-    fun kindOf(index: Int): MacroKind? = entries.values.firstOrNull { it.index == index }?.kind
+    // Every kind read from this list: a folder's members keep theirs after their page is let go.
+    private val kinds = HashMap<Int, MacroKind>()
+
+    /** The kind of macro [index], if a page holding it has been here. */
+    fun kindOf(index: Int): MacroKind? = kinds[index]
+
+    /** The indexes of the macros at the places held now. */
+    fun indexes(): List<Int> = entries.values.map { it.index }
 
     // The folder and query of each ask not answered yet, oldest first. The laptop answers in order, so a page whose ask
     // was for another filter is told apart and dropped.
@@ -53,6 +59,7 @@ class MacroPages {
 
     /** A new link, or a changed list: every place fetched is stale. The search and the folder stay. */
     fun forget() {
+        kinds.clear()
         entries.clear()
         total = -1
         waiting.clear()
@@ -112,7 +119,10 @@ class MacroPages {
         // One unreadable entry would shift every later one onto the wrong place, so the page goes whole or not at all.
         if (read.size != lines.size) return false
         total = count
-        read.forEachIndexed { at, entry -> entries[start + at] = entry }
+        read.forEachIndexed { at, entry ->
+            entries[start + at] = entry
+            kinds[entry.index] = entry.kind
+        }
         return true
     }
 
