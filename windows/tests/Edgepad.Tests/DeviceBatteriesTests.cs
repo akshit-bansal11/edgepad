@@ -172,7 +172,7 @@ public class DeviceBatteriesTests
 
         batteries.Append([], new HashSet<string>());
         batteries.Dispose();
-        pending.SetCanceled();
+        pending.SetCanceled(TestContext.Current.CancellationToken);
         await batteries.Refreshing;
 
         Assert.Empty(logged);
