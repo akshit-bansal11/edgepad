@@ -196,6 +196,22 @@ const FRAME_DOCS: Record<
     meaning:
       "The phone’s answer: 0 saved, 1 bad hash, 2 rejected, 3 write failed. Only 0 lets the laptop delete its copy.",
   },
+  BLOB_BEGIN: {
+    payload: "kind u8, length u8, size u32, UTF-8 label",
+    direction: "both",
+    meaning:
+      "Starts a blob, such as clipboard contents, an app list or an app icon. FILE_BEGIN’s shape on a lane of its own, so it never waits behind a file.",
+  },
+  BLOB_CHUNK: {
+    payload: "seq u8, length u8, up to 255 bytes",
+    direction: "both",
+    meaning: "One piece of that blob. seq is the piece’s index mod 256.",
+  },
+  BLOB_END: {
+    payload: "sha256, 32 bytes",
+    direction: "both",
+    meaning: "The SHA-256 of the whole blob.",
+  },
   BULK_HELLO: {
     payload: "magic EDGP, version u8",
     direction: "phone-to-laptop",
