@@ -6,7 +6,7 @@
   <string name="developer_mode_title">Tryb programisty</string>
   <string name="developer_mode_offline">Połącz się z laptopem, aby to zmienić. Laptop to zapamiętuje.</string>
   <string name="widgets_layout_title">Układ nakładek</string>
-  <string name="widgets_layout_hint">Przeciągnij nakładkę, aby ją przesunąć. Przytrzymaj, aby ją edytować.</string>
+  <string name="widgets_layout_hint">Przeciągnij nakładkę, aby ją przesunąć. Stuknij dwukrotnie, aby ją edytować.</string>
   <string name="widget_clock">Zegar</string>
   <string name="widget_system">CPU, GPU, RAM</string>
   <string name="widget_ai">Użycie AI</string>

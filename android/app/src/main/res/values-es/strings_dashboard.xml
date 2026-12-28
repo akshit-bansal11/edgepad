@@ -6,7 +6,7 @@
   <string name="developer_mode_title">Modo desarrollador</string>
   <string name="developer_mode_offline">Conéctate a un portátil para cambiarlo. El portátil lo guarda.</string>
   <string name="widgets_layout_title">Diseño de superposiciones</string>
-  <string name="widgets_layout_hint">Arrastra una superposición para moverla. Mantenla pulsada para editarla.</string>
+  <string name="widgets_layout_hint">Arrastra una superposición para moverla. Tócala dos veces para editarla.</string>
   <string name="widget_clock">Reloj</string>
   <string name="widget_system">CPU, GPU, RAM</string>
   <string name="widget_ai">Uso de IA</string>

@@ -6,7 +6,7 @@
   <string name="developer_mode_title">开发者模式</string>
   <string name="developer_mode_offline">连接笔记本电脑后才能更改。该设置由笔记本电脑保存。</string>
   <string name="widgets_layout_title">叠加层布局</string>
-  <string name="widgets_layout_hint">拖动叠加层即可移动。长按可编辑。</string>
+  <string name="widgets_layout_hint">拖动叠加层即可移动。双击可编辑。</string>
   <string name="widget_clock">时钟</string>
   <string name="widget_system">CPU, GPU, RAM</string>
   <string name="widget_ai">AI 用量</string>

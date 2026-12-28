@@ -6,7 +6,7 @@
   <string name="developer_mode_title">開発者モード</string>
   <string name="developer_mode_offline">変更するにはノートパソコンに接続してください。設定はノートパソコンが保持します。</string>
   <string name="widgets_layout_title">オーバーレイのレイアウト</string>
-  <string name="widgets_layout_hint">オーバーレイをドラッグして動かします。長押しで編集します。</string>
+  <string name="widgets_layout_hint">オーバーレイをドラッグして動かします。ダブルタップで編集します。</string>
   <string name="widget_clock">時計</string>
   <string name="widget_system">CPU, GPU, RAM</string>
   <string name="widget_ai">AI の使用状況</string>

@@ -6,7 +6,7 @@
   <string name="developer_mode_title">Developer mode</string>
   <string name="developer_mode_offline">Connect to a laptop to change this. The laptop keeps it.</string>
   <string name="widgets_layout_title">Overlay layout</string>
-  <string name="widgets_layout_hint">Drag an overlay to move it. Hold it to edit it.</string>
+  <string name="widgets_layout_hint">Drag an overlay to move it. Double-tap it to edit it.</string>
   <string name="widget_clock">Clock</string>
   <string name="widget_system">CPU, GPU, RAM</string>
   <string name="widget_ai">AI usage</string>

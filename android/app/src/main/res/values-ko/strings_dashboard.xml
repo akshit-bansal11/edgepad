@@ -6,7 +6,7 @@
   <string name="developer_mode_title">개발자 모드</string>
   <string name="developer_mode_offline">변경하려면 노트북에 연결하세요. 설정은 노트북이 기억합니다.</string>
   <string name="widgets_layout_title">오버레이 레이아웃</string>
-  <string name="widgets_layout_hint">오버레이를 드래그해 옮기세요. 길게 눌러 편집하세요.</string>
+  <string name="widgets_layout_hint">오버레이를 드래그해 옮기세요. 두 번 탭해 편집하세요.</string>
   <string name="widget_clock">시계</string>
   <string name="widget_system">CPU, GPU, RAM</string>
   <string name="widget_ai">AI 사용량</string>

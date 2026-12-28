@@ -6,7 +6,7 @@
   <string name="developer_mode_title">Entwicklermodus</string>
   <string name="developer_mode_offline">Verbinde dich mit einem Laptop, um das zu ändern. Der Laptop merkt es sich.</string>
   <string name="widgets_layout_title">Overlay-Layout</string>
-  <string name="widgets_layout_hint">Zum Verschieben ein Overlay ziehen. Zum Bearbeiten gedrückt halten.</string>
+  <string name="widgets_layout_hint">Zum Verschieben ein Overlay ziehen. Zum Bearbeiten doppelt antippen.</string>
   <string name="widget_clock">Uhr</string>
   <string name="widget_system">CPU, GPU, RAM</string>
   <string name="widget_ai">KI-Nutzung</string>

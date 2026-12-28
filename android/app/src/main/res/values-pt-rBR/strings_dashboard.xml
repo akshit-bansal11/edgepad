@@ -6,7 +6,7 @@
   <string name="developer_mode_title">Modo desenvolvedor</string>
   <string name="developer_mode_offline">Conecte a um notebook para alterar isso. O notebook guarda a escolha.</string>
   <string name="widgets_layout_title">Layout das sobreposições</string>
-  <string name="widgets_layout_hint">Arraste uma sobreposição para movê-la. Mantenha pressionada para editá-la.</string>
+  <string name="widgets_layout_hint">Arraste uma sobreposição para movê-la. Toque duas vezes para editá-la.</string>
   <string name="widget_clock">Relógio</string>
   <string name="widget_system">CPU, GPU, RAM</string>
   <string name="widget_ai">Uso de IA</string>

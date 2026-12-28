@@ -7,6 +7,7 @@ import android.graphics.RectF
 import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewConfiguration
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeProvider
 import android.widget.FrameLayout
@@ -51,8 +52,8 @@ import kotlin.math.roundToInt
 
 /**
  * Drag every overlay that is switched on, on a full-size canvas with a snapping grid; where they land is where the
- * surface draws them. One near the middle snaps to it, and the centre line it sits on turns accent to say so. Holding
- * one and letting go opens its side panel: size, style and parts.
+ * surface draws them. One near the middle snaps to it, and the centre line it sits on turns accent to say so. A double tap
+ * on one opens its side panel: size, style and parts.
  */
 object OverlayLayoutScreen {
     private const val DIM_SWITCH = 0.38f
@@ -186,7 +187,7 @@ object OverlayLayoutScreen {
         // Whether the preview draws the two seek buttons: the switch is on and the laptop seeks.
         private var seekShown = seek && settings.seekBySeconds
 
-        // Every overlay that is switched on (AI only in developer mode): all are dragged, nudged and held the same way.
+        // Every overlay that is switched on (AI only in developer mode): all are dragged, nudged and tapped the same way.
         private val items: MutableList<OverlayItem> =
             Overlay
                 .shown(developer)
@@ -197,7 +198,14 @@ object OverlayLayoutScreen {
         private var dragging: OverlayItem? = null
         private var downX = 0f
         private var downY = 0f
-        private val holdTick = Runnable { buzz(HapticFeedbackConstants.LONG_PRESS) }
+        private var moved = false
+
+        // The last tap that may turn out to be the first of two.
+        private var tapped: OverlayItem? = null
+        private var tappedAt = 0L
+        private var tappedX = 0f
+        private var tappedY = 0f
+        private val taps = ViewConfiguration.get(context)
         private val corner = CORNER_DP * density
         private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
         private val fontScale = context.resources.configuration.fontScale
@@ -719,7 +727,7 @@ object OverlayLayoutScreen {
         }
 
         private fun movedFar(event: MotionEvent): Boolean =
-            abs(event.x - downX) > LONG_PRESS_SLOP_DP * density || abs(event.y - downY) > LONG_PRESS_SLOP_DP * density
+            abs(event.x - downX) > TAP_SLOP_DP * density || abs(event.y - downY) > TAP_SLOP_DP * density
 
         override fun onTouchEvent(event: MotionEvent): Boolean {
             // The open side panel is a window of its own and takes the touches; none reach the canvas under it.
@@ -728,14 +736,18 @@ object OverlayLayoutScreen {
                 MotionEvent.ACTION_DOWN -> {
                     downX = event.x
                     downY = event.y
-                    val item = items.lastOrNull { hit(it, event.x, event.y) } ?: return false
-                    dragging = item
-                    postDelayed(holdTick, LONG_PRESS_MS)
+                    val item = items.lastOrNull { hit(it, event.x, event.y) }
+                    // A touch anywhere else in between ends the wait for a second tap.
+                    if (item !== tapped) tapped = null
+                    dragging = item ?: return false
+                    moved = false
                 }
 
                 MotionEvent.ACTION_MOVE -> {
                     val item = dragging ?: return false
-                    if (movedFar(event)) removeCallbacks(holdTick)
+                    // Nothing moves until the finger has, so a tap never shifts an overlay.
+                    if (!moved && !movedFar(event)) return true
+                    moved = true
                     // Kept above the same floor the surface keeps it above, so the drag stops where the surface would.
                     val at = clamped(item, snap(event.x, width), snap(event.y, height))
                     // Anywhere on the screen, over a dial or a button too: where to put it is the owner's call.
@@ -744,23 +756,20 @@ object OverlayLayoutScreen {
                 }
 
                 MotionEvent.ACTION_UP -> {
-                    removeCallbacks(holdTick)
                     val item = dragging ?: return false
                     dragging = null
                     clearOnCentre()
-                    val held = !movedFar(event) && event.eventTime - event.downTime >= LONG_PRESS_MS
-                    if (held) {
-                        // A hold is not a move: the overlay stays where it was stored, and its side panel opens.
-                        item.at = settings.overlayAt(item.overlay)
-                        openPanel(item)
-                    } else {
+                    if (moved) {
+                        tapped = null
                         settings.setOverlayAt(item.overlay, item.at.first, item.at.second)
+                    } else {
+                        tap(item, event)
                     }
                     performClick()
                 }
 
                 MotionEvent.ACTION_CANCEL -> {
-                    removeCallbacks(holdTick)
+                    tapped = null
                     dragging?.let { it.at = settings.overlayAt(it.overlay) }
                     dragging = null
                     clearOnCentre()
@@ -772,6 +781,32 @@ object OverlayLayoutScreen {
             }
             invalidate()
             return true
+        }
+
+        /** A finger lifted off [item] without moving: the second tap in time opens its side panel. */
+        private fun tap(
+            item: OverlayItem,
+            up: MotionEvent,
+        ) {
+            val twice =
+                isDoubleTap(
+                    same = item === tapped,
+                    gapMs = up.downTime - tappedAt,
+                    timeoutMs = ViewConfiguration.getDoubleTapTimeout(),
+                    dx = downX - tappedX,
+                    dy = downY - tappedY,
+                    slop = taps.scaledDoubleTapSlop,
+                )
+            if (twice) {
+                tapped = null
+                buzz(HapticFeedbackConstants.LONG_PRESS)
+                openPanel(item)
+                return
+            }
+            tapped = item
+            tappedAt = up.eventTime
+            tappedX = downX
+            tappedY = downY
         }
 
         private companion object {
@@ -800,8 +835,7 @@ object OverlayLayoutScreen {
                     CornerPosition.BOTTOM_RIGHT,
                     CornerPosition.BOTTOM_LEFT,
                 )
-            const val LONG_PRESS_MS = 500L
-            const val LONG_PRESS_SLOP_DP = 12f
+            const val TAP_SLOP_DP = 12f
 
             /** Below this, in fractions, a nudge has not moved the overlay. */
             const val SAME = 1e-4f
@@ -820,3 +854,16 @@ internal class OverlayItem(
     var look: OverlayLook,
     var at: Pair<Float, Float>,
 )
+
+/**
+ * Whether a tap is the second of a double tap: on the [same] overlay as the first, going down [gapMs] after that one
+ * lifted, no later than [timeoutMs], and [dx], [dy] px from where that one went down, within [slop].
+ */
+internal fun isDoubleTap(
+    same: Boolean,
+    gapMs: Long,
+    timeoutMs: Int,
+    dx: Float,
+    dy: Float,
+    slop: Int,
+): Boolean = same && gapMs in 0..timeoutMs && dx * dx + dy * dy <= slop * slop
