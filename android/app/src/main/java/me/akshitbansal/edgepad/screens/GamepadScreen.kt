@@ -31,7 +31,6 @@ import me.akshitbansal.edgepad.protocol.PadButton
 import me.akshitbansal.edgepad.protocol.PadStatus
 import me.akshitbansal.edgepad.stateDescriptionCompat
 import kotlin.math.abs
-import kotlin.math.hypot
 import kotlin.math.atan2
 import kotlin.math.hypot
 import kotlin.math.roundToInt
