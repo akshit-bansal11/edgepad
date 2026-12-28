@@ -217,6 +217,7 @@ public final class CaptureToPhone {
     public func run(_ capture: ActionId, press: () -> Bool) -> Bool {
         guard toPhone, !ended else { return press() }
         let watched = folders.folders(for: capture)
+        let refused = Self.refused(watched)
         let seen = Self.stamps(watched)
         let before = CapturePick.before(list(watched))
         // Not for a recording, which leaves nothing on the clipboard.
@@ -226,9 +227,15 @@ public final class CaptureToPhone {
         generation += 1
         startedAt = clock()
         deadline = startedAt + (recording ? Self.recordingWindow : Self.screenshotWindow)
+        // With no clipboard to watch, a folder macOS will not open leaves nothing to wait for.
+        if refused && clipboard == nil {
+            status(.failed)
+            return true
+        }
         let settled = recording ? Self.recordingSettledPolls : Self.screenshotSettledPolls
-        let state = Watch(
+        var state = Watch(
             folders: watched, before: before, settled: settled, seen: seen, listedAt: startedAt, clipboard: clipboard)
+        state.refused = refused
         watch(generation, state)
         return true
     }
@@ -301,6 +308,8 @@ public final class CaptureToPhone {
         /// The clipboard's stamp when the watch began, nil for none; and when a poll first saw it differ.
         var clipboard: Int?
         var clipboardSince: TimeInterval?
+        /// A watched folder could not be listed, so finding nothing is a failure and not "no capture".
+        var refused = false
 
         init(
             folders: [CaptureFolder], before: Set<String>, settled: Int, seen: [Date?], listedAt: TimeInterval,
@@ -319,7 +328,7 @@ public final class CaptureToPhone {
         schedule(Self.poll) { [weak self] in
             guard let self, id == self.generation, !self.ended else { return }
             if self.clock() > self.deadline {
-                self.status(.notFound)
+                self.status(state.refused ? .failed : .notFound)
                 return
             }
             var state = state
@@ -514,6 +523,21 @@ public final class CaptureToPhone {
             return false
         }
         return true
+    }
+
+    /// Whether a folder that is there cannot be listed, macOS's answer when the owner refused it. Logged.
+    private static func refused(_ watched: [CaptureFolder]) -> Bool {
+        var refused = false
+        for folder in watched {
+            do {
+                _ = try FileManager.default.contentsOfDirectory(atPath: folder.path)
+            } catch {
+                guard !isAbsent(error, at: folder.path) else { continue }
+                Log.write("Capture: \(folder.path) cannot be read: \(error.localizedDescription)")
+                refused = true
+            }
+        }
+        return refused
     }
 
     /// The top level of each folder, skipping one that is missing or unreadable.
