@@ -423,6 +423,11 @@ internal sealed class ClipboardPanel : Form
                 var row = new ClipRow(entry, Meta(entry), palette, connected, tip);
                 row.Picked += (_, _) => host.Paste(row.Entry);
                 row.SendRequested += (_, _) => _ = host.SendToPhone(row.Entry);
+                row.RemoveRequested += (_, _) =>
+                {
+                    SelectRow(side, rows[side].IndexOf(row));
+                    RemoveSelected();
+                };
                 row.Hovered += (_, _) =>
                 {
                     keyboard = false;
@@ -659,6 +664,7 @@ internal sealed class ClipboardPanel : Form
         private bool selected;
         private bool ring;
         private bool overSend;
+        private bool overBin;
 
         public ClipRow(ClipEntry entry, string meta, Palette palette, bool canSend, ToolTip tip)
         {
@@ -679,6 +685,8 @@ internal sealed class ClipboardPanel : Form
         public event EventHandler? Picked;
 
         public event EventHandler? SendRequested;
+
+        public event EventHandler? RemoveRequested;
 
         public event EventHandler? Hovered;
 
@@ -755,7 +763,7 @@ internal sealed class ClipboardPanel : Form
         private static TextFormatFlags TextFlags => TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix | TextFormatFlags.WordBreak | TextFormatFlags.EndEllipsis | Theme.Start;
 
         private int TextWidth(int width, int dpi) =>
-            width - (2 * Theme.Scale(PadX, dpi)) - (canSend ? Theme.Scale(SendSize + SendGap, dpi) : 0);
+            width - (2 * Theme.Scale(PadX, dpi)) - ((canSend ? 2 : 1) * Theme.Scale(SendSize + SendGap, dpi));
 
         /// <summary>Sizes the row for <paramref name="width"/> and returns its height: the text's lines, its meta line, and the padding.</summary>
         public int Fit(int width)
@@ -771,6 +779,14 @@ internal sealed class ClipboardPanel : Form
         {
             var size = Theme.Scale(SendSize, dpi);
             return Theme.Flip(new Rectangle(Width - Theme.Scale(PadX, dpi) - size, (Height - size) / 2, size, size), ClientRectangle);
+        }
+
+        // Before the send button, or in its place while there is no phone to send to.
+        private Rectangle BinRect(int dpi)
+        {
+            var size = Theme.Scale(SendSize, dpi);
+            var right = Width - Theme.Scale(PadX, dpi) - (canSend ? Theme.Scale(SendSize + SendGap, dpi) : 0);
+            return Theme.Flip(new Rectangle(right - size, (Height - size) / 2, size, size), ClientRectangle);
         }
 
         protected override void Dispose(bool disposing)
@@ -828,38 +844,48 @@ internal sealed class ClipboardPanel : Form
                 graphics, meta, metaFont, Theme.Flip(metaBox, ClientRectangle), palette.Dim,
                 TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis | Theme.Start);
 
-            if (selected && canSend)
+            if (selected)
             {
-                var button = SendRect(dpi);
-                if (overSend)
+                DrawButton(graphics, BinRect(dpi), Icons.Trash, overBin);
+                if (canSend)
                 {
-                    using var path = Theme.Rounded(button, radius);
-                    using var fill = new SolidBrush(Theme.Mix(palette.Faint, palette.Ink, 0.12f));
-                    graphics.FillPath(fill, path);
+                    DrawButton(graphics, SendRect(dpi), Icons.Smartphone, overSend);
                 }
-
-                var icon = Theme.Scale(16, dpi);
-                Icons.Draw(
-                    graphics, Icons.Smartphone,
-                    new RectangleF(button.Left + ((button.Width - icon) / 2f), button.Top + ((button.Height - icon) / 2f), icon, icon),
-                    overSend ? palette.Ink : palette.Dim);
             }
         }
 
-        private void SetOverSend(bool value)
+        private void DrawButton(Graphics graphics, Rectangle button, string glyph, bool over)
         {
-            if (overSend == value)
+            var dpi = DeviceDpi;
+            if (over)
+            {
+                using var path = Theme.Rounded(button, Theme.Scale(8f, dpi));
+                using var fill = new SolidBrush(Theme.Mix(palette.Faint, palette.Ink, 0.12f));
+                graphics.FillPath(fill, path);
+            }
+
+            var icon = Theme.Scale(16, dpi);
+            Icons.Draw(
+                graphics, glyph,
+                new RectangleF(button.Left + ((button.Width - icon) / 2f), button.Top + ((button.Height - icon) / 2f), icon, icon),
+                over ? palette.Ink : palette.Dim);
+        }
+
+        private void SetOver(bool send, bool bin)
+        {
+            if (overSend == send && overBin == bin)
             {
                 return;
             }
 
-            overSend = value;
-            Cursor = value ? Cursors.Hand : Cursors.Default;
+            overSend = send;
+            overBin = bin;
+            Cursor = send || bin ? Cursors.Hand : Cursors.Default;
             Invalidate();
-            if (value)
+            if (send || bin)
             {
-                var button = SendRect(DeviceDpi);
-                tip.Show(Strings.Clip_SendToPhone, this, button.Left, button.Bottom + 2);
+                var button = send ? SendRect(DeviceDpi) : BinRect(DeviceDpi);
+                tip.Show(send ? Strings.Clip_SendToPhone : Mnemonic.Plain(Strings.Macro_Remove), this, button.Left, button.Bottom + 2);
             }
             else
             {
@@ -876,13 +902,15 @@ internal sealed class ClipboardPanel : Form
         protected override void OnMouseMove(MouseEventArgs e)
         {
             base.OnMouseMove(e);
-            SetOverSend(selected && canSend && SendRect(DeviceDpi).Contains(e.Location));
+            SetOver(
+                send: selected && canSend && SendRect(DeviceDpi).Contains(e.Location),
+                bin: selected && BinRect(DeviceDpi).Contains(e.Location));
         }
 
         protected override void OnMouseLeave(EventArgs e)
         {
             base.OnMouseLeave(e);
-            SetOverSend(false);
+            SetOver(send: false, bin: false);
         }
 
         protected override void OnMouseUp(MouseEventArgs e)
@@ -896,6 +924,10 @@ internal sealed class ClipboardPanel : Form
             if (selected && canSend && SendRect(DeviceDpi).Contains(e.Location))
             {
                 SendRequested?.Invoke(this, EventArgs.Empty);
+            }
+            else if (selected && BinRect(DeviceDpi).Contains(e.Location))
+            {
+                RemoveRequested?.Invoke(this, EventArgs.Empty);
             }
             else
             {
