@@ -53,6 +53,13 @@ internal static class LinuxScreenPeek
         return StillGate.Take(() => !locked(), () => Grab(screen));
     }
 
+    /// <summary>
+    /// The session's runtime folder, which only its owner can read; null when the session names none, and then no
+    /// picture is taken: a folder others can read is no fallback.
+    /// </summary>
+    internal static string? PrivateFolder(string? runtime) =>
+        !string.IsNullOrEmpty(runtime) && Path.IsPathRooted(runtime) && Directory.Exists(runtime) ? runtime : null;
+
     private static byte[]? Grab((int X, int Y, int Width, int Height) screen)
     {
         if (Found.Value is not { } tool || PrivateFolder(Environment.GetEnvironmentVariable("XDG_RUNTIME_DIR")) is not { } folder)
