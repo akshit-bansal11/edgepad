@@ -283,9 +283,8 @@ public final class CodexWatcher {
                 if day == today {
                     tokDay += totals.tokens
                     centsDay += cents
-                } else if file.mtime >= today {
+                } else if file.mtime >= today, let before = totalsBefore(file, today) {
                     // Started on an earlier day and used today: today also gets what was used since midnight.
-                    let before = totalsBefore(file, today)
                     let tokens = max(0, totals.tokens - before.tokens)
                     let price = OpenAiPrices.price(totals.model)
                     let spent = price.map { max(0, cents - OpenAiPrices.cents($0, before)) } ?? 0
@@ -338,7 +337,7 @@ public final class CodexWatcher {
     }
 
     /// Kept by size, time and day, so a resumed file is read through only when it changed.
-    private func totalsBefore(_ file: Rollout, _ day: Date) -> RolloutTotals {
+    private func totalsBefore(_ file: Rollout, _ day: Date) -> RolloutTotals? {
         if let hit = earlier[file.path], hit.size == file.size, hit.stamp == file.stamp, hit.day == day {
             return hit.totals
         }
@@ -346,7 +345,7 @@ public final class CodexWatcher {
         format.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
         guard let source = try? open(file.path),
             let totals = try? CodexRollout.totals(source, before: format.string(from: day))
-        else { return .zero }
+        else { return nil }
         earlier[file.path] = (file.size, file.stamp, day, totals)
         return totals
     }

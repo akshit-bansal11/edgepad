@@ -164,10 +164,18 @@ public enum CodexRollout {
         var cached: Int64 = 0
         var output: Int64 = 0
         var found = false
+        var after = false
         try forEachLine(source, dropFirst: dropFirst) { line in
             guard has(line, "turn_context") || has(line, "total_token_usage") else { return }
             guard let root = JsonRead.object(line, maxDepth: maxDepth), let hit = payloadOf(root) else { return }
-            if let cutoff, (root["timestamp"] as? String).map({ $0 < cutoff }) != true { return }
+            if let cutoff {
+                // A line with no readable time counts on neither side.
+                guard let stamp = root["timestamp"] as? String, stamp.first?.isNumber == true else { return }
+                if stamp >= cutoff {
+                    if hit.type == "token_count" { after = true }
+                    return
+                }
+            }
             let payload = hit.payload
             if hit.type == "turn_context", let m = payload["model"] as? String {
                 model = short(m)
@@ -180,7 +188,7 @@ public enum CodexRollout {
                 found = true
             }
         }
-        return (model, input, cached, output, found)
+        return (model, input, cached, output, found, after)
     }
 
     /// The window of a rate-limit object (`used_percent`, `window_minutes`, `resets_at`), or nil when it does not read.
