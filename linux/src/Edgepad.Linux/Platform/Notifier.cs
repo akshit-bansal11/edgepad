@@ -172,6 +172,9 @@ internal static class Notifier
     /// <summary>Escapes <paramref name="text"/> for the body markup servers parse; a Bluetooth name is the phone's to choose.</summary>
     internal static string Markup(string text) => System.Security.SecurityElement.Escape(text) ?? "";
 
+    /// <summary>The summary is plain text to every server, so it goes as it is; only the body is parsed for markup.</summary>
+    internal static (string Summary, string Body) Texts(string summary, string body) => (summary, Markup(body));
+
     private static MessageBuffer Build(DBusConnection c, string app, string summary, string body, (string Key, string Label)? action)
     {
         using var writer = c.GetMessageWriter();
