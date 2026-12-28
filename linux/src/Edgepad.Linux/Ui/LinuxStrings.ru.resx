@@ -774,4 +774,7 @@
   <data name="Viewing_Stop" xml:space="preserve">
     <value>Остановить</value>
   </data>
+  <data name="Pair_NoAddress" xml:space="preserve">
+    <value>У этого ноутбука нет сетевого адреса. Подключите его к Wi-Fi и повторите попытку.</value>
+  </data>
 </root>

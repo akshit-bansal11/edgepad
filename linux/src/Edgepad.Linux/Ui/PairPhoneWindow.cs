@@ -85,6 +85,7 @@ internal sealed class PairPhoneWindow
         if (text is null)
         {
             Log.Write("Pair a phone: no code, since the network is not listening or has no address.");
+            _ = Dialogs.Inform(null, LinuxStrings.Pair_NoAddress);
             return;
         }
 

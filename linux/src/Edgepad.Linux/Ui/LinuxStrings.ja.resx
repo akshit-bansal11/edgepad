@@ -774,4 +774,7 @@
   <data name="Viewing_Stop" xml:space="preserve">
     <value>停止</value>
   </data>
+  <data name="Pair_NoAddress" xml:space="preserve">
+    <value>このノートPCにはネットワークアドレスがありません。Wi-Fi に接続して、もう一度お試しください。</value>
+  </data>
 </root>

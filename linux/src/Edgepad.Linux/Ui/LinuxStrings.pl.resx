@@ -774,4 +774,7 @@ Zaufane telefony zapomniano, ale nie udało się zresetować PIN: nie można by�
   <data name="Viewing_Stop" xml:space="preserve">
     <value>Zatrzymaj</value>
   </data>
+  <data name="Pair_NoAddress" xml:space="preserve">
+    <value>Ten laptop nie ma adresu sieciowego. Połącz go z Wi-Fi i spróbuj ponownie.</value>
+  </data>
 </root>

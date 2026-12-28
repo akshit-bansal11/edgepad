@@ -774,4 +774,7 @@ Les téléphones approuvés ont été oubliés, mais le code PIN n’a pas pu ê
   <data name="Viewing_Stop" xml:space="preserve">
     <value>Arrêter</value>
   </data>
+  <data name="Pair_NoAddress" xml:space="preserve">
+    <value>Cet ordinateur n’a pas d’adresse réseau. Connectez-le au Wi-Fi et réessayez.</value>
+  </data>
 </root>

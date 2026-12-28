@@ -774,4 +774,7 @@ Die vertrauten Handys wurden vergessen, aber die PIN konnte nicht zurückgesetzt
   <data name="Viewing_Stop" xml:space="preserve">
     <value>Stoppen</value>
   </data>
+  <data name="Pair_NoAddress" xml:space="preserve">
+    <value>Dieser Laptop hat keine Netzwerkadresse. Verbinde ihn mit dem WLAN und versuche es erneut.</value>
+  </data>
 </root>
