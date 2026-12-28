@@ -311,10 +311,11 @@ internal sealed class DevelopersWindow : Form
         developerSwitch.ForeColor = palette.Ink;
         developerSwitch.BackColor = palette.Card;
         var switchWidth = TextRenderer.MeasureText(developerSwitch.Text, developerSwitch.Font, Size.Empty, TextFormatFlags.NoPadding).Width + S(52);
-        Place(heading, left, top, width - switchWidth - S(8), S(32));
-        Place(developerSwitch, left + width - switchWidth, top, switchWidth, S(32));
+        var headingHeight = Math.Max(S(32), Math.Max(heading.Font.Height, developerSwitch.Font.Height));
+        Place(heading, left, top, width - switchWidth - S(8), headingHeight);
+        Place(developerSwitch, left + width - switchWidth, top, switchWidth, headingHeight);
         order.Add(developerSwitch);
-        top += S(36);
+        top += headingHeight + S(4);
         Put(subtitle, left, width, 13f, Weight.Regular, palette.Dim, palette.Card, S(developerOn ? 14 : 6));
         if (!developerOn)
         {
@@ -389,7 +390,9 @@ internal sealed class DevelopersWindow : Form
         row.Name.Font = Theme.Font(Theme.Scale(14f, DeviceDpi), Weight.Bold);
         row.Name.ForeColor = palette.Ink;
         row.Name.BackColor = palette.Card;
-        Place(row.Name, textX, rowTop + S(6), textWidth, S(20));
+        var nameHeight = Math.Max(S(20), row.Name.Font.Height);
+        Place(row.Name, textX, rowTop + S(6), textWidth, nameHeight);
+        var lineTop = rowTop + S(6) + nameHeight;
 
         var statusX = textX + (view.Dot ? S(14) : 0);
         row.Line.Font = Theme.Font(Theme.Scale(12f, DeviceDpi), Weight.Regular);
@@ -411,17 +414,18 @@ internal sealed class DevelopersWindow : Form
         var room = Math.Max(textWidth - (statusX - textX) - howToWidth, S(80));
         var natural = TextRenderer.MeasureText(lineText, row.Line.Font, Size.Empty, TextFormatFlags.NoPadding).Width + S(8);
         var statusWidth = Math.Min(natural, room);
-        var statusHeight = Math.Max(S(18), Measure(lineText, row.Line.Font, statusWidth));
+        var lineHeight = Math.Max(S(18), row.Line.Font.Height);
+        var statusHeight = Math.Max(lineHeight, Measure(lineText, row.Line.Font, statusWidth));
         if (view.Dot)
         {
             row.Dot.BackColor = palette.Card;
-            Place(row.Dot, textX, rowTop + S(26) + ((S(18) - S(8)) / 2), S(8), S(8));
+            Place(row.Dot, textX, lineTop + ((lineHeight - S(8)) / 2), S(8), S(8));
         }
 
-        Place(row.Line, statusX, rowTop + S(26), statusWidth, statusHeight);
+        Place(row.Line, statusX, lineTop, statusWidth, statusHeight);
         if (view.CanHowTo)
         {
-            Place(row.HowTo, statusX + statusWidth, rowTop + S(26), howToWidth, S(18));
+            Place(row.HowTo, statusX + statusWidth, lineTop, howToWidth, lineHeight);
             order.Add(row.HowTo);
         }
 
@@ -431,7 +435,8 @@ internal sealed class DevelopersWindow : Form
             order.Add(button);
         }
 
-        top = rowTop + S(RowHeight) + Math.Max(0, statusHeight - S(18));
+        // The row's own height, grown by whatever the two lines take past their design sizes.
+        top = rowTop + S(RowHeight) + (nameHeight - S(20)) + (statusHeight - S(18));
 
         var detailX = left + S(TextIndent);
         var detailWidth = width - S(TextIndent);
