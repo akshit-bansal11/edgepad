@@ -137,6 +137,8 @@ class MacroListScreen(
 
     /** The laptop finished sending macro [index]'s picture. */
     fun iconArrived(index: Int) {
+        // It is here: were it dropped from the cache later, it is asked for again.
+        asked.remove(index)
         iconDrawable(ui, icon(index))?.let { page.setPicture(index, it) }
         groups().filter { index in members(it) }.forEach { page.setPicture(-it, picture(it)) }
         if (index == lastAsked) askMissing()
