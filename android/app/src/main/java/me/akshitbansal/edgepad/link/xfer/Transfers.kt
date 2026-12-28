@@ -108,6 +108,7 @@ object Transfers {
                     places = folderPlaces.getOrPut(laptop.address) { FolderPlaces() },
                     identity = provenIdentity(laptop),
                     laptopWindows = { state.os == DeviceOs.WINDOWS },
+                    guest = { state.guest },
                 )
             managed.xfer = made::take
             managed.heard = made::heard
@@ -392,6 +393,8 @@ object Transfers {
         // What the link proved about the laptop; see [provenIdentity]. Never anything the laptop says about itself.
         internal val identity: String,
         private val laptopWindows: () -> Boolean,
+        // The laptop let this phone in only as a guest, so it may not write files here.
+        private val guest: () -> Boolean,
     ) {
         // The direct link is not in this version: nothing here joins the laptop's group, so no route is built and every file
         // goes the router's way.
@@ -625,6 +628,7 @@ object Transfers {
 
         /** Takes an XFER frame on the link's reading thread: the laptop's answer to a file sent, else a file arriving. */
         internal fun take(frame: Frame) {
+            if (guest()) return
             if (frame is Frame.Text && frame.kind == TextKind.DIRECT_OFFER.id) {
                 direct?.offered(frame.text)
                 return
