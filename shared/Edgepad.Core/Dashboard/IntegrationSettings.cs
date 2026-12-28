@@ -9,7 +9,7 @@ namespace Edgepad.Dashboard;
 /// reads as all off, and only the value <c>1</c> is "on". No secret is ever stored here. A change takes effect at once whatever the disk says; the return value says only whether it will survive a
 /// restart. Keys this version does not know are kept when the file is written, so a newer build's settings are not lost.
 /// </summary>
-internal sealed class IntegrationSettings(string path)
+internal sealed class IntegrationSettings
 {
     public const string FileName = "integrations.txt";
 
@@ -24,7 +24,22 @@ internal sealed class IntegrationSettings(string path)
     private const int MaxKeyLength = 40;
 
     private readonly Lock gate = new();
-    private readonly Dictionary<string, string> values = Load(path);
+    private readonly Dictionary<string, string> values;
+    private readonly string path;
+
+    // Keys cleared while the file could not be read, so that reading it later does not bring them back.
+    private readonly HashSet<string> removed = [];
+
+    // The file is there and has not been read: it is not written over until it has.
+    private bool unread;
+
+    public IntegrationSettings(string path)
+    {
+        this.path = path;
+        var loaded = Load(path);
+        unread = loaded is null;
+        values = loaded ?? [];
+    }
 
     public static string PluginVersionKey(string agent) => "pluginVersion." + agent;
 
@@ -71,10 +86,28 @@ internal sealed class IntegrationSettings(string path)
             if (clean.Length == 0)
             {
                 values.Remove(key);
+                removed.Add(key);
             }
             else
             {
                 values[key] = clean;
+                removed.Remove(key);
+            }
+
+            if (unread)
+            {
+                if (Load(path) is not { } file)
+                {
+                    Log.Write("The integration settings still cannot be read, so the change is kept until Edgepad quits.");
+                    return false;
+                }
+
+                foreach (var (name, stored) in file.Where(pair => !removed.Contains(pair.Key)))
+                {
+                    values.TryAdd(name, stored);
+                }
+
+                unread = false;
             }
 
             // Written under the lock, so two changes at once cannot land on disk out of order.
@@ -123,7 +156,7 @@ internal sealed class IntegrationSettings(string path)
         return kept.ToString().TrimEnd();
     }
 
-    private static Dictionary<string, string> Load(string file)
+    private static Dictionary<string, string>? Load(string file)
     {
         var loaded = new Dictionary<string, string>();
         try
@@ -137,7 +170,7 @@ internal sealed class IntegrationSettings(string path)
             if (info.Length > MaxFileBytes)
             {
                 Log.Write("The integration settings file is too large, so every integration is off.");
-                return loaded;
+                return null;
             }
 
             foreach (var raw in File.ReadAllText(file).Split('\n'))
@@ -160,7 +193,7 @@ internal sealed class IntegrationSettings(string path)
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or DecoderFallbackException)
         {
             Log.Write($"The integration settings could not be read, so every integration is off: {e.GetType().Name}");
-            loaded.Clear();
+            return null;
         }
 
         return loaded;
