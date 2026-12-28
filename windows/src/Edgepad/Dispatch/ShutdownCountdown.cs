@@ -53,8 +53,9 @@ internal sealed partial class ShutdownCountdown : Form
     private readonly CountdownClock clock;
     private readonly PowerKind kind;
     private readonly CompositeFormat format;
+    private readonly Palette palette = Palette.Current;
     private readonly Label text = new() { AutoSize = true };
-    private readonly Button cancel = new() { Text = Strings.Power_Cancel, AutoSize = true, DialogResult = DialogResult.Cancel };
+    private readonly FlatButton cancel;
     private readonly System.Windows.Forms.Timer tick = new() { Interval = 250 };
     private bool reachedZero;
     private long lastTick = Environment.TickCount64;
@@ -64,6 +65,8 @@ internal sealed partial class ShutdownCountdown : Form
     {
         this.clock = clock;
         this.kind = kind;
+        BackColor = palette.Card;
+        cancel = new FlatButton(Strings.Power_Cancel, ButtonKind.Outline, palette) { DialogResult = DialogResult.Cancel };
         format = kind == PowerKind.Restart ? RestartText : ShutdownText;
         Text = kind == PowerKind.Restart ? Strings.Power_RestartTitle : Strings.Power_ShutdownTitle;
         RightToLeft = Theme.Direction;
@@ -134,6 +137,7 @@ internal sealed partial class ShutdownCountdown : Form
     protected override void OnHandleCreated(EventArgs e)
     {
         base.OnHandleCreated(e);
+        Theme.DarkTitleBar(Handle, palette.IsDark);
         Relayout();
     }
 
@@ -219,9 +223,13 @@ internal sealed partial class ShutdownCountdown : Form
     /// </summary>
     private void Relayout()
     {
+        text.Font = Theme.Font(Theme.Scale(14f, DeviceDpi), Weight.Regular);
+        text.ForeColor = palette.Ink;
+        text.BackColor = palette.Card;
+        cancel.Size = new Size(cancel.FitWidth(DeviceDpi), S(36));
         text.MaximumSize = new Size(S(360), 0);
         text.Location = new Point(S(16), S(16));
-        cancel.Location = new Point(S(280), Math.Max(S(64), text.Bottom + S(16)));
+        cancel.Location = new Point(Math.Max(S(16), S(376) - cancel.Width), Math.Max(S(64), text.Bottom + S(16)));
         Padding = new Padding(0, 0, S(16), S(16));
     }
 

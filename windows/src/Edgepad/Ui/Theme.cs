@@ -133,7 +133,8 @@ internal static partial class Theme
     /// </summary>
     private static readonly PrivateFontCollection BlackCollection = new();
 
-    private static readonly Dictionary<(float Size, Weight Weight), Font> Fonts = [];
+    // Concurrent: the countdown windows draw from threads of their own.
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<(float Size, Weight Weight), Font> Fonts = new();
 
     private static readonly FontFamily Family;
 

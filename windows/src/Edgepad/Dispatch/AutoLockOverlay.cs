@@ -183,8 +183,9 @@ internal sealed partial class AutoLockOverlay : TopmostForm
     private static readonly CompositeFormat Format = CompositeFormat.Parse(Strings.AutoLock_Text);
 
     private readonly AutoLock owner;
+    private readonly Palette palette = Palette.Current;
     private readonly Label text = new() { AutoSize = true };
-    private readonly Button cancel = new() { Text = Strings.Power_Cancel, AutoSize = true };
+    private readonly FlatButton cancel;
     private readonly System.Windows.Forms.Timer clock = new() { Interval = 250 };
     private readonly uint firstInput = LastInput();
     private long lastTick = Environment.TickCount64;
@@ -194,6 +195,8 @@ internal sealed partial class AutoLockOverlay : TopmostForm
     private AutoLockOverlay(AutoLock owner)
     {
         this.owner = owner;
+        BackColor = palette.Card;
+        cancel = new FlatButton(Strings.Power_Cancel, ButtonKind.Outline, palette);
         RightToLeft = Theme.Direction;
         RightToLeftLayout = Theme.IsRtl;
         FormBorderStyle = FormBorderStyle.FixedToolWindow;
@@ -235,6 +238,7 @@ internal sealed partial class AutoLockOverlay : TopmostForm
     protected override void OnHandleCreated(EventArgs e)
     {
         base.OnHandleCreated(e);
+        Theme.DarkTitleBar(Handle, palette.IsDark);
         Relayout();
     }
 
@@ -275,6 +279,10 @@ internal sealed partial class AutoLockOverlay : TopmostForm
 
     private void Relayout()
     {
+        text.Font = Theme.Font(Theme.Scale(14f, DeviceDpi), Weight.Regular);
+        text.ForeColor = palette.Ink;
+        text.BackColor = palette.Card;
+        cancel.Size = new Size(cancel.FitWidth(DeviceDpi), S(36));
         text.MaximumSize = new Size(S(320), 0);
         text.Location = new Point(S(16), S(16));
         cancel.Location = new Point(S(16), text.Bottom + S(12));
