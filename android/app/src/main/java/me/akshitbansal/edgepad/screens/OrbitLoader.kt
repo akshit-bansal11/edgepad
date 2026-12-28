@@ -9,7 +9,7 @@ import android.graphics.drawable.Drawable
 import kotlin.math.PI
 import kotlin.math.cos
 
-/** What the reconnecting page's loader does: nothing, its head turns, or with animations removed it dims and brightens. */
+/** The reconnecting page's loader: still, its head turning, or with animations removed dimming and brightening. */
 internal enum class LoaderMode { STILL, TURNING, BREATHING }
 
 /** Only a page on screen that is trying moves at all; [motion] picks the turn or its reduced version. */
@@ -24,7 +24,7 @@ internal fun loaderMode(
         else -> LoaderMode.BREATHING
     }
 
-/** The reduced version's alpha [ms] after it began: full, down to [BREATH_LOW] halfway through [BREATH_MS], and back. */
+/** The reduced version's alpha [ms] after it began: full, [BREATH_LOW] halfway through [BREATH_MS], full again. */
 internal fun breathAlpha(ms: Long): Float {
     val turn = 2 * PI * (ms % BREATH_MS) / BREATH_MS
     return (1 - (1 - BREATH_LOW) * (1 - cos(turn)) / 2).toFloat()

@@ -52,8 +52,8 @@ import kotlin.math.roundToInt
 
 /**
  * Drag every overlay that is switched on, on a full-size canvas with a snapping grid; where they land is where the
- * surface draws them. One near the middle snaps to it, and the centre line it sits on turns accent to say so. A double tap
- * on one opens its side panel: size, style and parts.
+ * surface draws them. One near the middle snaps to it, and the centre line it sits on turns accent to say so. A double
+ * tap on one opens its side panel: size, style and parts.
  */
 object OverlayLayoutScreen {
     private const val DIM_SWITCH = 0.38f
@@ -187,7 +187,7 @@ object OverlayLayoutScreen {
         // Whether the preview draws the two seek buttons: the switch is on and the laptop seeks.
         private var seekShown = seek && settings.seekBySeconds
 
-        // Every overlay that is switched on (AI only in developer mode): all are dragged, nudged and tapped the same way.
+        // Every overlay that is switched on (AI only in developer mode): all are dragged, nudged and tapped alike.
         private val items: MutableList<OverlayItem> =
             Overlay
                 .shown(developer)
