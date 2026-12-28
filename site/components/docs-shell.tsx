@@ -46,13 +46,9 @@ export function DocsShell({
   };
   return (
     <div id="top" className="min-h-dvh">
-      <script
-        type="application/ld+json"
-        // biome-ignore lint/security/noDangerouslySetInnerHtml: JSON built from this file\x27s own props
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(breadcrumbs).replaceAll("<", "\\u003c"),
-        }}
-      />
+      <script type="application/ld+json">
+        {JSON.stringify(breadcrumbs).replaceAll("<", "\\u003c")}
+      </script>
       <SiteHeader variant="docs" groups={groups} lang={lang} path={path} />
 
       <main id="main" className="mx-auto scroll-mt-16 max-w-[90rem] px-4 md:px-6">

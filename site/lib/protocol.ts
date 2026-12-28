@@ -717,7 +717,9 @@ function assertParsed(tables: Omit<ProtocolTables, "undescribedInFixture">): voi
     ].flatMap((rows) => rows.filter((row) => !row.documented)),
   ];
   if (gaps.length > 0) {
-    problems.push(`not described in site/lib/protocol.ts: ${gaps.map((row) => row.name).join(", ")}`);
+    problems.push(
+      `not described in site/lib/protocol.ts: ${gaps.map((row) => row.name).join(", ")}`,
+    );
   }
   const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   if (!uuid.test(tables.serviceId)) {
