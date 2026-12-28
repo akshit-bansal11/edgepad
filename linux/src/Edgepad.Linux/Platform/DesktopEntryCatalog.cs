@@ -50,7 +50,7 @@ internal sealed class DesktopEntryCatalog(IReadOnlyList<string> folders, IReadOn
     /// so it still equals what earlier versions saved.
     /// </summary>
     internal static string Quote(string path) =>
-        path.AsSpan().IndexOfAny(" \"'") < 0
+        !path.Any(c => c is ' ' or '"' or '\'')
             ? path
             : $"\"{path.Replace("\\", "\\\\", StringComparison.Ordinal).Replace("\"", "\\\"", StringComparison.Ordinal)}\"";
 
