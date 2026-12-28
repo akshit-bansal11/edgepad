@@ -67,9 +67,11 @@ final class HookProtocolTests: XCTestCase {
     }
 
     func testOnlyClaudesTrueSandboxFlagIsSent() throws {
-        let cases = [("claude", "true", true), ("claude", "false", false), ("claude", "1", false), ("codex", "true", false)]
+        let cases = [
+            ("claude", "true", true), ("claude", "false", false), ("claude", "1", false), ("codex", "true", false),
+        ]
         for (agent, flag, sent) in cases {
-            let input = "{\"tool_name\":\"Bash\",\"tool_input\":{\"command\":\"ls\",\"dangerouslyDisableSandbox\":\(flag)}}"
+            let input = #"{"tool_name":"Bash","tool_input":{"dangerouslyDisableSandbox":\#(flag)}}"#
             let built = try XCTUnwrap(HookClient.request(agent: agent, kind: "perm", input: Data(input.utf8)))
             let d = try XCTUnwrap(built["d"] as? [String: Any])
             XCTAssertEqual(d["unsandboxed"] != nil, sent, "\(agent) \(flag)")
