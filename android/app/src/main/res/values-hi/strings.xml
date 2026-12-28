@@ -2,14 +2,17 @@
 <resources>
   <!-- Finding the laptop -->
   <string name="pairing_title">डिवाइस</string>
-  <string name="paired_laptops">लैपटॉप</string>
-  <string name="device_connected_via">%1$s से कनेक्टेड</string>
+  <string name="device_connected">कनेक्टेड</string>
+  <string name="device_active_connected">सक्रिय · कनेक्टेड</string>
+  <string name="device_use">%1$s इस्तेमाल करें</string>
+  <string name="device_answer">जवाब दें</string>
+  <string name="device_add_or_find">जोड़ें या खोजें</string>
+  <string name="usb_tether_on">USB टेदरिंग चालू करें</string>
   <string name="device_remembered">सेव किया हुआ</string>
   <string name="device_connecting">कनेक्ट हो रहा है…</string>
   <string name="device_reconnecting">दोबारा कनेक्ट हो रहा है…</string>
   <string name="device_failed">कनेक्ट नहीं हो सका</string>
   <string name="device_asking">आपके जवाब का इंतज़ार है। जवाब देने के लिए टैप करें।</string>
-  <string name="device_active">सक्रिय</string>
   <string name="device_make_active">सक्रिय करें</string>
   <string name="device_disconnect">डिस्कनेक्ट करें</string>
   <string name="device_disconnect_all">सब डिस्कनेक्ट करें</string>
@@ -19,7 +22,6 @@
   <string name="more_ways">कनेक्ट करने के और तरीके</string>
   <string name="not_now">अभी नहीं</string>
   <string name="device_connect">कनेक्ट करें</string>
-  <string name="connect_via">%1$s से %2$s कनेक्ट करें</string>
   <string name="device_rtt">%1$.0f ms</string>
   <string name="add_by_address">पता डालकर जोड़ें</string>
   <string name="address_connect">कनेक्ट करें</string>
@@ -35,7 +37,7 @@
   <string name="bluetooth_tap_off">ब्लूटूथ बंद है। इस लैपटॉप से जुड़ने के लिए इसे चालू करें।</string>
   <string name="refresh">सूची रीफ़्रेश करें</string>
   <string name="bluetooth_off">ब्लूटूथ बंद है। इसे चालू करें, फिर लैपटॉप जोड़ें।</string>
-  <string name="usb_cable_tether_off">केबल जुड़ी है। USB टेदरिंग चालू करें।</string>
+  <string name="usb_cable_tether_off">केबल जुड़ी है।</string>
   <string name="status_no_wifi">वाई-फ़ाई से कनेक्ट नहीं है।</string>
   <string name="status_searched_wifi">आपके वाई-फ़ाई नेटवर्क में खोजा, पर किसी लैपटॉप ने जवाब नहीं दिया।</string>
   <string name="status_searched_usb">USB टेदरिंग में खोजा, पर किसी लैपटॉप ने जवाब नहीं दिया।</string>
@@ -91,7 +93,6 @@
   <string name="pair_title">पेयरिंग कोड</string>
   <string name="pair_body">यह कोड %1$s पर Edgepad में डालें। लैपटॉप पर एक विंडो खुलेगी; न खुले, तो वहां Edgepad का मेन्यू खोलें।</string>
   <string name="pair_new_code">नया कोड लें</string>
-  <string name="device_more">ज़्यादा</string>
   <string name="device_more_named">%1$s के लिए ज़्यादा विकल्प</string>
   <string name="pair_cancelled">पेयरिंग रद्द हुई। फिर कोशिश करने के लिए लैपटॉप पर टैप करें।</string>
   <string name="pair_code_spoken">पेयरिंग कोड: %1$s</string>

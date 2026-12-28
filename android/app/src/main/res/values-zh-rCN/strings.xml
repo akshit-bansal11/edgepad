@@ -2,14 +2,17 @@
 <resources>
   <!-- Finding the laptop -->
   <string name="pairing_title">设备</string>
-  <string name="paired_laptops">电脑</string>
-  <string name="device_connected_via">已通过%1$s连接</string>
+  <string name="device_connected">已连接</string>
+  <string name="device_active_connected">当前 · 已连接</string>
+  <string name="device_use">使用%1$s</string>
+  <string name="device_answer">回应</string>
+  <string name="device_add_or_find">添加或查找</string>
+  <string name="usb_tether_on">打开 USB 网络共享</string>
   <string name="device_remembered">已记住</string>
   <string name="device_connecting">正在连接…</string>
   <string name="device_reconnecting">正在重新连接…</string>
   <string name="device_failed">无法连接</string>
   <string name="device_asking">等你操作，点按即可回应。</string>
-  <string name="device_active">当前</string>
   <string name="device_make_active">设为当前</string>
   <string name="device_disconnect">断开连接</string>
   <string name="device_disconnect_all">全部断开</string>
@@ -19,7 +22,6 @@
   <string name="more_ways">更多连接方式</string>
   <string name="not_now">暂不</string>
   <string name="device_connect">连接</string>
-  <string name="connect_via">通过%1$s连接%2$s</string>
   <string name="device_rtt">%1$.0f ms</string>
   <string name="add_by_address">按地址添加</string>
   <string name="address_connect">连接</string>
@@ -35,7 +37,7 @@
   <string name="bluetooth_tap_off">蓝牙已关闭。请打开蓝牙以连接这台电脑。</string>
   <string name="refresh">刷新列表</string>
   <string name="bluetooth_off">蓝牙已关闭。请打开蓝牙，然后配对笔记本电脑。</string>
-  <string name="usb_cable_tether_off">已连接数据线。请打开 USB 网络共享。</string>
+  <string name="usb_cable_tether_off">已连接数据线。</string>
   <string name="status_no_wifi">未连接 Wi-Fi。</string>
   <string name="status_searched_wifi">已扫描 Wi-Fi 网络，没有电脑回应。</string>
   <string name="status_searched_usb">已扫描 USB 网络共享，没有电脑回应。</string>
@@ -89,7 +91,6 @@
   <string name="pair_title">配对码</string>
   <string name="pair_body">请在%1$s的 Edgepad 中输入此配对码。电脑上会弹出窗口；若未弹出，请打开电脑上的 Edgepad 菜单。</string>
   <string name="pair_new_code">获取新配对码</string>
-  <string name="device_more">更多</string>
   <string name="device_more_named">%1$s的更多操作</string>
   <string name="pair_cancelled">已取消配对。点按该电脑重试。</string>
   <string name="pair_code_spoken">配对码：%1$s</string>

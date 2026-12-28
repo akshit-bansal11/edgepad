@@ -2,14 +2,17 @@
 <resources>
   <!-- Finding the laptop -->
   <string name="pairing_title">Geräte</string>
-  <string name="paired_laptops">Laptops</string>
-  <string name="device_connected_via">Verbunden über %1$s</string>
+  <string name="device_connected">Verbunden</string>
+  <string name="device_active_connected">Aktiv · verbunden</string>
+  <string name="device_use">%1$s verwenden</string>
+  <string name="device_answer">Antworten</string>
+  <string name="device_add_or_find">Hinzufügen oder suchen</string>
+  <string name="usb_tether_on">USB-Tethering einschalten</string>
   <string name="device_remembered">Gemerkt</string>
   <string name="device_connecting">Verbindet…</string>
   <string name="device_reconnecting">Verbindet erneut…</string>
   <string name="device_failed">Verbindung fehlgeschlagen</string>
   <string name="device_asking">Wartet auf dich. Zum Antworten tippen.</string>
-  <string name="device_active">Aktiv</string>
   <string name="device_make_active">Aktivieren</string>
   <string name="device_disconnect">Trennen</string>
   <string name="device_disconnect_all">Alle trennen</string>
@@ -19,7 +22,6 @@
   <string name="more_ways">Weitere Möglichkeiten</string>
   <string name="not_now">Nicht jetzt</string>
   <string name="device_connect">Verbinden</string>
-  <string name="connect_via">%2$s über %1$s verbinden</string>
   <string name="device_rtt">%1$.0f ms</string>
   <string name="add_by_address">Per Adresse hinzufügen</string>
   <string name="address_connect">Verbinden</string>
@@ -35,7 +37,7 @@
   <string name="bluetooth_tap_off">Bluetooth ist aus. Schalte es ein, um dich mit diesem Laptop zu verbinden.</string>
   <string name="refresh">Liste aktualisieren</string>
   <string name="bluetooth_off">Bluetooth ist aus. Schalte es ein und koppel dann deinen Laptop.</string>
-  <string name="usb_cable_tether_off">Kabel verbunden. Schalte USB-Tethering ein.</string>
+  <string name="usb_cable_tether_off">Kabel verbunden.</string>
   <string name="status_no_wifi">Nicht mit WLAN verbunden.</string>
   <string name="status_searched_wifi">Dein WLAN-Netzwerk wurde durchsucht, aber kein Laptop hat geantwortet.</string>
   <string name="status_searched_usb">USB-Tethering wurde durchsucht, aber kein Laptop hat geantwortet.</string>
@@ -91,7 +93,6 @@
   <string name="pair_title">Kopplungscode</string>
   <string name="pair_body">Gib diesen Code in Edgepad auf %1$s ein. Auf dem Laptop öffnet sich ein Fenster; wenn nicht, öffne dort das Edgepad-Menü.</string>
   <string name="pair_new_code">Neuen Code holen</string>
-  <string name="device_more">Mehr</string>
   <string name="device_more_named">Weitere Aktionen für %1$s</string>
   <string name="pair_cancelled">Kopplung abgebrochen. Tippe auf den Laptop, um es erneut zu versuchen.</string>
   <string name="pair_code_spoken">Kopplungscode: %1$s</string>

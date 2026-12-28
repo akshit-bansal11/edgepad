@@ -4,14 +4,17 @@
 
   <!-- Finding the laptop -->
   <string name="pairing_title">Devices</string>
-  <string name="paired_laptops">Laptops</string>
-  <string name="device_connected_via">Connected via %1$s</string>
+  <string name="device_connected">Connected</string>
+  <string name="device_active_connected">Active · connected</string>
+  <string name="device_use">Use %1$s</string>
+  <string name="device_answer">Answer</string>
+  <string name="device_add_or_find">Add or find</string>
+  <string name="usb_tether_on">Turn on USB tethering</string>
   <string name="device_remembered">Remembered</string>
   <string name="device_connecting">Connecting…</string>
   <string name="device_reconnecting">Reconnecting…</string>
   <string name="device_failed">Could not connect</string>
   <string name="device_asking">Waiting for you. Tap to answer.</string>
-  <string name="device_active">Active</string>
   <string name="device_make_active">Make active</string>
   <string name="device_disconnect">Disconnect</string>
   <string name="device_disconnect_all">Disconnect all</string>
@@ -21,7 +24,6 @@
   <string name="more_ways">More ways to connect</string>
   <string name="not_now">Not now</string>
   <string name="device_connect">Connect</string>
-  <string name="connect_via">Connect %2$s over %1$s</string>
   <string name="device_rtt">%1$.0f ms</string>
   <string name="transport_bluetooth" translatable="false">Bluetooth</string>
   <string name="transport_wifi" translatable="false">Wi-Fi</string>
@@ -41,7 +43,7 @@
   <string name="bluetooth_tap_off">Bluetooth is off. Turn it on to connect to this laptop.</string>
   <string name="refresh">Refresh the list</string>
   <string name="bluetooth_off">Bluetooth is off. Turn it on, then pair your laptop.</string>
-  <string name="usb_cable_tether_off">Cable connected. Turn on USB tethering.</string>
+  <string name="usb_cable_tether_off">Cable connected.</string>
   <string name="status_no_wifi">Not connected to Wi-Fi.</string>
   <string name="status_searched_wifi">Searched your Wi-Fi network; no laptop answered.</string>
   <string name="status_searched_usb">Searched USB tethering; no laptop answered.</string>
@@ -98,7 +100,6 @@
   <string name="pair_title">Pairing code</string>
   <string name="pair_body">Type this code in Edgepad on %1$s. A window opens on the laptop; if not, open Edgepad’s menu there.</string>
   <string name="pair_new_code">Get a new code</string>
-  <string name="device_more">More</string>
   <string name="device_more_named">More actions for %1$s</string>
   <string name="pair_cancelled">Pairing cancelled. Tap the laptop to try again.</string>
   <string name="pair_code_spoken">Pairing code: %1$s</string>

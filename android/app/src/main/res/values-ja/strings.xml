@@ -3,14 +3,17 @@
 
   <!-- Finding the laptop -->
   <string name="pairing_title">デバイス</string>
-  <string name="paired_laptops">ノートPC</string>
-  <string name="device_connected_via">%1$sで接続中</string>
+  <string name="device_connected">接続中</string>
+  <string name="device_active_connected">操作中 · 接続中</string>
+  <string name="device_use">%1$sを使う</string>
+  <string name="device_answer">応答する</string>
+  <string name="device_add_or_find">追加と検索</string>
+  <string name="usb_tether_on">USBテザリングをオンにする</string>
   <string name="device_remembered">登録済み</string>
   <string name="device_connecting">接続中…</string>
   <string name="device_reconnecting">再接続中…</string>
   <string name="device_failed">接続できませんでした</string>
   <string name="device_asking">確認を待っています。タップして応答してください。</string>
-  <string name="device_active">操作中</string>
   <string name="device_make_active">操作先にする</string>
   <string name="device_disconnect">切断</string>
   <string name="device_disconnect_all">すべて切断</string>
@@ -20,7 +23,6 @@
   <string name="more_ways">ほかの接続方法</string>
   <string name="not_now">あとで</string>
   <string name="device_connect">接続</string>
-  <string name="connect_via">%2$sに%1$sで接続</string>
   <string name="device_rtt">%1$.0fms</string>
   <string name="add_by_address">アドレスで追加</string>
   <string name="address_connect">接続</string>
@@ -36,7 +38,7 @@
   <string name="bluetooth_tap_off">Bluetoothがオフです。このノートPCに接続するには、オンにしてください。</string>
   <string name="refresh">リストを更新</string>
   <string name="bluetooth_off">Bluetooth がオフです。オンにしてからノートPCをペア設定してください。</string>
-  <string name="usb_cable_tether_off">ケーブルを接続しました。USBテザリングをオンにしてください。</string>
+  <string name="usb_cable_tether_off">ケーブルを接続しました。</string>
   <string name="status_no_wifi">Wi-Fiに接続されていません。</string>
   <string name="status_searched_wifi">Wi-Fiネットワークを検索しましたが、応答したノートPCはありませんでした。</string>
   <string name="status_searched_usb">USBテザリングを検索しましたが、応答したノートPCはありませんでした。</string>
@@ -90,7 +92,6 @@
   <string name="pair_title">ペアリングコード</string>
   <string name="pair_body">このコードを%1$sのEdgepadに入力してください。ノートPCにウィンドウが開きます。開かない場合は、ノートPCのEdgepadメニューを開いてください。</string>
   <string name="pair_new_code">新しいコードを取得</string>
-  <string name="device_more">その他</string>
   <string name="device_more_named">%1$sのその他の操作</string>
   <string name="pair_cancelled">ペアリングをキャンセルしました。ノートPCをタップして、もう一度お試しください。</string>
   <string name="pair_code_spoken">ペアリングコード：%1$s</string>

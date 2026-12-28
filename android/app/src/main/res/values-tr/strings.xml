@@ -2,14 +2,17 @@
 <resources>
   <!-- Finding the laptop -->
   <string name="pairing_title">Cihazlar</string>
-  <string name="paired_laptops">Bilgisayarlar</string>
-  <string name="device_connected_via">%1$s ile bağlı</string>
+  <string name="device_connected">Bağlı</string>
+  <string name="device_active_connected">Etkin · bağlı</string>
+  <string name="device_use">%1$s kullan</string>
+  <string name="device_answer">Yanıtla</string>
+  <string name="device_add_or_find">Ekle veya bul</string>
+  <string name="usb_tether_on">USB ile internet paylaşımını aç</string>
   <string name="device_remembered">Kayıtlı</string>
   <string name="device_connecting">Bağlanıyor…</string>
   <string name="device_reconnecting">Yeniden bağlanıyor…</string>
   <string name="device_failed">Bağlanılamadı</string>
   <string name="device_asking">Yanıtınız bekleniyor. Yanıtlamak için dokunun.</string>
-  <string name="device_active">Etkin</string>
   <string name="device_make_active">Etkin yap</string>
   <string name="device_disconnect">Bağlantıyı kes</string>
   <string name="device_disconnect_all">Tüm bağlantıları kes</string>
@@ -19,7 +22,6 @@
   <string name="more_ways">Diğer bağlanma yolları</string>
   <string name="not_now">Şimdi değil</string>
   <string name="device_connect">Bağlan</string>
-  <string name="connect_via">%2$s: %1$s ile bağlan</string>
   <string name="device_rtt">%1$.0f ms</string>
   <string name="add_by_address">Adresle ekle</string>
   <string name="address_connect">Bağlan</string>
@@ -35,7 +37,7 @@
   <string name="bluetooth_tap_off">Bluetooth kapalı. Bu bilgisayara bağlanmak için açın.</string>
   <string name="refresh">Listeyi yenile</string>
   <string name="bluetooth_off">Bluetooth kapalı. Aç, sonra bilgisayarını eşle.</string>
-  <string name="usb_cable_tether_off">Kablo bağlı. USB ile internet paylaşımını aç.</string>
+  <string name="usb_cable_tether_off">Kablo bağlı.</string>
   <string name="status_no_wifi">Wi-Fi’ye bağlı değil.</string>
   <string name="status_searched_wifi">Wi-Fi ağınız tarandı; hiçbir bilgisayar yanıt vermedi.</string>
   <string name="status_searched_usb">USB ile internet paylaşımı tarandı; hiçbir bilgisayar yanıt vermedi.</string>
@@ -89,7 +91,6 @@
   <string name="pair_title">Eşleştirme kodu</string>
   <string name="pair_body">Bu kodu %1$s üzerindeki Edgepad’e yazın. Bilgisayarda bir pencere açılır; açılmazsa oradaki Edgepad menüsünü açın.</string>
   <string name="pair_new_code">Yeni kod al</string>
-  <string name="device_more">Diğer</string>
   <string name="device_more_named">%1$s için diğer işlemler</string>
   <string name="pair_cancelled">Eşleştirme iptal edildi. Yeniden denemek için bilgisayara dokunun.</string>
   <string name="pair_code_spoken">Eşleştirme kodu: %1$s</string>

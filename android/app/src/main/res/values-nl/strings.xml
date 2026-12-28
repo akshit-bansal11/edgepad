@@ -2,14 +2,17 @@
 <resources>
   <!-- Finding the laptop -->
   <string name="pairing_title">Apparaten</string>
-  <string name="paired_laptops">Laptops</string>
-  <string name="device_connected_via">Verbonden via %1$s</string>
+  <string name="device_connected">Verbonden</string>
+  <string name="device_active_connected">Actief · verbonden</string>
+  <string name="device_use">%1$s gebruiken</string>
+  <string name="device_answer">Antwoorden</string>
+  <string name="device_add_or_find">Toevoegen of zoeken</string>
+  <string name="usb_tether_on">USB-tethering aanzetten</string>
   <string name="device_remembered">Onthouden</string>
   <string name="device_connecting">Verbinden…</string>
   <string name="device_reconnecting">Opnieuw verbinden…</string>
   <string name="device_failed">Verbinden mislukt</string>
   <string name="device_asking">Wachten op jou. Tik om te antwoorden.</string>
-  <string name="device_active">Actief</string>
   <string name="device_make_active">Actief maken</string>
   <string name="device_disconnect">Verbinding verbreken</string>
   <string name="device_disconnect_all">Alles verbreken</string>
@@ -19,7 +22,6 @@
   <string name="more_ways">Andere manieren om te verbinden</string>
   <string name="not_now">Niet nu</string>
   <string name="device_connect">Verbinden</string>
-  <string name="connect_via">%2$s verbinden via %1$s</string>
   <string name="device_rtt">%1$.0f ms</string>
   <string name="add_by_address">Toevoegen via adres</string>
   <string name="address_connect">Verbinden</string>
@@ -35,7 +37,7 @@
   <string name="bluetooth_tap_off">Bluetooth staat uit. Zet het aan om verbinding te maken met deze laptop.</string>
   <string name="refresh">Lijst vernieuwen</string>
   <string name="bluetooth_off">Bluetooth staat uit. Zet het aan en koppel dan je laptop.</string>
-  <string name="usb_cable_tether_off">Kabel aangesloten. Zet USB-tethering aan.</string>
+  <string name="usb_cable_tether_off">Kabel aangesloten.</string>
   <string name="status_no_wifi">Niet verbonden met Wi-Fi.</string>
   <string name="status_searched_wifi">Je Wi-Fi-netwerk is doorzocht; er reageerde geen laptop.</string>
   <string name="status_searched_usb">USB-tethering is doorzocht; er reageerde geen laptop.</string>
@@ -92,7 +94,6 @@
   <string name="pair_title">Koppelcode</string>
   <string name="pair_body">Typ deze code in Edgepad op %1$s. Er opent een venster op de laptop; zo niet, open dan daar het Edgepad-menu.</string>
   <string name="pair_new_code">Nieuwe code ophalen</string>
-  <string name="device_more">Meer</string>
   <string name="device_more_named">Meer acties voor %1$s</string>
   <string name="pair_cancelled">Koppelen geannuleerd. Tik op de laptop om het opnieuw te proberen.</string>
   <string name="pair_code_spoken">Koppelcode: %1$s</string>

@@ -2,14 +2,17 @@
 <resources>
   <!-- Finding the laptop -->
   <string name="pairing_title">Dispositivos</string>
-  <string name="paired_laptops">Laptops</string>
-  <string name="device_connected_via">Conectada por %1$s</string>
+  <string name="device_connected">Conectada</string>
+  <string name="device_active_connected">Activa · conectada</string>
+  <string name="device_use">Usar %1$s</string>
+  <string name="device_answer">Responder</string>
+  <string name="device_add_or_find">Añadir o buscar</string>
+  <string name="usb_tether_on">Activar la conexión USB compartida</string>
   <string name="device_remembered">Recordada</string>
   <string name="device_connecting">Conectando…</string>
   <string name="device_reconnecting">Reconectando…</string>
   <string name="device_failed">No se pudo conectar</string>
   <string name="device_asking">Te está esperando. Toca para responder.</string>
-  <string name="device_active">Activa</string>
   <string name="device_make_active">Activar</string>
   <string name="device_disconnect">Desconectar</string>
   <string name="device_disconnect_all">Desconectar todas</string>
@@ -19,7 +22,6 @@
   <string name="more_ways">Más formas de conectar</string>
   <string name="not_now">Ahora no</string>
   <string name="device_connect">Conectar</string>
-  <string name="connect_via">Conectar %2$s por %1$s</string>
   <string name="device_rtt">%1$.0f ms</string>
   <string name="add_by_address">Añadir por dirección</string>
   <string name="address_connect">Conectar</string>
@@ -35,7 +37,7 @@
   <string name="bluetooth_tap_off">El Bluetooth está desactivado. Actívalo para conectarte a esta laptop.</string>
   <string name="refresh">Actualizar la lista</string>
   <string name="bluetooth_off">El Bluetooth está desactivado. Actívalo y vincula tu portátil.</string>
-  <string name="usb_cable_tether_off">Cable conectado. Activa la conexión USB compartida.</string>
+  <string name="usb_cable_tether_off">Cable conectado.</string>
   <string name="status_no_wifi">Sin conexión a una red Wi-Fi.</string>
   <string name="status_searched_wifi">Se buscó en tu red Wi-Fi y ninguna laptop respondió.</string>
   <string name="status_searched_usb">Se buscó por USB y ninguna laptop respondió.</string>
@@ -95,7 +97,6 @@
   <string name="pair_title">Código de vinculación</string>
   <string name="pair_body">Escribe este código en Edgepad, en %1$s. Se abrirá una ventana en la laptop; si no, abre allí el menú de Edgepad.</string>
   <string name="pair_new_code">Obtener un código nuevo</string>
-  <string name="device_more">Más</string>
   <string name="device_more_named">Más acciones para %1$s</string>
   <string name="pair_cancelled">Vinculación cancelada. Toca la laptop para intentarlo de nuevo.</string>
   <string name="pair_code_spoken">Código de vinculación: %1$s</string>

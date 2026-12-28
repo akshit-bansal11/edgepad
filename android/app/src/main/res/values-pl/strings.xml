@@ -2,14 +2,17 @@
 <resources>
   <!-- Finding the laptop -->
   <string name="pairing_title">Urządzenia</string>
-  <string name="paired_laptops">Laptopy</string>
-  <string name="device_connected_via">Połączono przez %1$s</string>
+  <string name="device_connected">Połączony</string>
+  <string name="device_active_connected">Aktywny · połączony</string>
+  <string name="device_use">Użyj %1$s</string>
+  <string name="device_answer">Odpowiedz</string>
+  <string name="device_add_or_find">Dodaj lub znajdź</string>
+  <string name="usb_tether_on">Włącz tethering USB</string>
   <string name="device_remembered">Zapamiętany</string>
   <string name="device_connecting">Łączenie…</string>
   <string name="device_reconnecting">Ponowne łączenie…</string>
   <string name="device_failed">Nie udało się połączyć</string>
   <string name="device_asking">Czeka na Twoją odpowiedź. Stuknij, aby odpowiedzieć.</string>
-  <string name="device_active">Aktywny</string>
   <string name="device_make_active">Ustaw jako aktywny</string>
   <string name="device_disconnect">Rozłącz</string>
   <string name="device_disconnect_all">Rozłącz wszystkie</string>
@@ -19,7 +22,6 @@
   <string name="more_ways">Inne sposoby połączenia</string>
   <string name="not_now">Nie teraz</string>
   <string name="device_connect">Połącz</string>
-  <string name="connect_via">Połącz: %2$s przez %1$s</string>
   <string name="device_rtt">%1$.0f ms</string>
   <string name="add_by_address">Dodaj według adresu</string>
   <string name="address_connect">Połącz</string>
@@ -35,7 +37,7 @@
   <string name="bluetooth_tap_off">Bluetooth jest wyłączony. Włącz go, aby połączyć się z tym laptopem.</string>
   <string name="refresh">Odśwież listę</string>
   <string name="bluetooth_off">Bluetooth jest wyłączony. Włącz go i sparuj laptopa.</string>
-  <string name="usb_cable_tether_off">Kabel podłączony. Włącz tethering USB.</string>
+  <string name="usb_cable_tether_off">Kabel podłączony.</string>
   <string name="status_no_wifi">Brak połączenia z Wi-Fi.</string>
   <string name="status_searched_wifi">Przeszukano Twoją sieć Wi-Fi; żaden laptop nie odpowiedział.</string>
   <string name="status_searched_usb">Przeszukano tethering USB; żaden laptop nie odpowiedział.</string>
@@ -98,7 +100,6 @@
   <string name="pair_title">Kod parowania</string>
   <string name="pair_body">Wpisz ten kod w Edgepad na laptopie: %1$s. Na laptopie otworzy się okno; jeśli nie, otwórz tam menu Edgepad.</string>
   <string name="pair_new_code">Pobierz nowy kod</string>
-  <string name="device_more">Więcej</string>
   <string name="device_more_named">Więcej działań: %1$s</string>
   <string name="pair_cancelled">Anulowano parowanie. Stuknij laptop, aby spróbować ponownie.</string>
   <string name="pair_code_spoken">Kod parowania: %1$s</string>

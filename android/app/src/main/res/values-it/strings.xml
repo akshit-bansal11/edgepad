@@ -2,14 +2,17 @@
 <resources>
   <!-- Finding the laptop -->
   <string name="pairing_title">Dispositivi</string>
-  <string name="paired_laptops">Portatili</string>
-  <string name="device_connected_via">Connesso tramite %1$s</string>
+  <string name="device_connected">Connesso</string>
+  <string name="device_active_connected">Attivo · connesso</string>
+  <string name="device_use">Usa %1$s</string>
+  <string name="device_answer">Rispondi</string>
+  <string name="device_add_or_find">Aggiungi o trova</string>
+  <string name="usb_tether_on">Attiva il tethering USB</string>
   <string name="device_remembered">Memorizzato</string>
   <string name="device_connecting">Connessione in corso…</string>
   <string name="device_reconnecting">Riconnessione in corso…</string>
   <string name="device_failed">Impossibile connettersi</string>
   <string name="device_asking">In attesa di una tua risposta. Tocca per rispondere.</string>
-  <string name="device_active">Attivo</string>
   <string name="device_make_active">Rendi attivo</string>
   <string name="device_disconnect">Disconnetti</string>
   <string name="device_disconnect_all">Disconnetti tutti</string>
@@ -19,7 +22,6 @@
   <string name="more_ways">Altri modi per connettersi</string>
   <string name="not_now">Non ora</string>
   <string name="device_connect">Connetti</string>
-  <string name="connect_via">Connetti %2$s tramite %1$s</string>
   <string name="device_rtt">%1$.0f ms</string>
   <string name="add_by_address">Aggiungi tramite indirizzo</string>
   <string name="address_connect">Connetti</string>
@@ -35,7 +37,7 @@
   <string name="bluetooth_tap_off">Il Bluetooth è spento. Accendilo per connetterti a questo portatile.</string>
   <string name="refresh">Aggiorna l’elenco</string>
   <string name="bluetooth_off">Il Bluetooth è spento. Accendilo e associa il portatile.</string>
-  <string name="usb_cable_tether_off">Cavo collegato. Attiva il tethering USB.</string>
+  <string name="usb_cable_tether_off">Cavo collegato.</string>
   <string name="status_no_wifi">Non connesso al Wi-Fi.</string>
   <string name="status_searched_wifi">Ricerca nella rete Wi-Fi completata; nessun portatile ha risposto.</string>
   <string name="status_searched_usb">Ricerca nel tethering USB completata; nessun portatile ha risposto.</string>
@@ -95,7 +97,6 @@
   <string name="pair_title">Codice di associazione</string>
   <string name="pair_body">Digita questo codice in Edgepad su %1$s. Sul portatile si apre una finestra; se non succede, apri lì il menu di Edgepad.</string>
   <string name="pair_new_code">Ottieni un nuovo codice</string>
-  <string name="device_more">Altro</string>
   <string name="device_more_named">Altre azioni per %1$s</string>
   <string name="pair_cancelled">Associazione annullata. Tocca il portatile per riprovare.</string>
   <string name="pair_code_spoken">Codice di associazione: %1$s</string>

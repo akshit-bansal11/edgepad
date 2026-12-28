@@ -2,14 +2,17 @@
 <resources>
   <!-- Finding the laptop -->
   <string name="pairing_title">Appareils</string>
-  <string name="paired_laptops">Ordinateurs</string>
-  <string name="device_connected_via">Connecté par %1$s</string>
+  <string name="device_connected">Connecté</string>
+  <string name="device_active_connected">Actif · connecté</string>
+  <string name="device_use">Utiliser %1$s</string>
+  <string name="device_answer">Répondre</string>
+  <string name="device_add_or_find">Ajouter ou rechercher</string>
+  <string name="usb_tether_on">Activer le partage de connexion par USB</string>
   <string name="device_remembered">Enregistré</string>
   <string name="device_connecting">Connexion…</string>
   <string name="device_reconnecting">Reconnexion…</string>
   <string name="device_failed">Connexion impossible</string>
   <string name="device_asking">En attente de votre réponse. Appuyez pour répondre.</string>
-  <string name="device_active">Actif</string>
   <string name="device_make_active">Activer</string>
   <string name="device_disconnect">Déconnecter</string>
   <string name="device_disconnect_all">Tout déconnecter</string>
@@ -19,7 +22,6 @@
   <string name="more_ways">Autres moyens de connexion</string>
   <string name="not_now">Plus tard</string>
   <string name="device_connect">Connecter</string>
-  <string name="connect_via">Connecter %2$s par %1$s</string>
   <string name="device_rtt">%1$.0f ms</string>
   <string name="add_by_address">Ajouter par adresse</string>
   <string name="address_connect">Connecter</string>
@@ -35,7 +37,7 @@
   <string name="bluetooth_tap_off">Le Bluetooth est désactivé. Activez-le pour vous connecter à cet ordinateur.</string>
   <string name="refresh">Actualiser la liste</string>
   <string name="bluetooth_off">Le Bluetooth est désactivé. Activez-le, puis associez votre ordinateur.</string>
-  <string name="usb_cable_tether_off">Câble branché. Activez le partage de connexion par USB.</string>
+  <string name="usb_cable_tether_off">Câble branché.</string>
   <string name="status_no_wifi">Pas de connexion Wi-Fi.</string>
   <string name="status_searched_wifi">Aucun ordinateur n’a répondu sur votre réseau Wi-Fi.</string>
   <string name="status_searched_usb">Aucun ordinateur n’a répondu via le partage de connexion par USB.</string>
@@ -95,7 +97,6 @@
   <string name="pair_title">Code d’association</string>
   <string name="pair_body">Saisissez ce code dans Edgepad sur %1$s. Une fenêtre s’ouvre sur l’ordinateur ; sinon, ouvrez le menu d’Edgepad.</string>
   <string name="pair_new_code">Nouveau code</string>
-  <string name="device_more">Plus</string>
   <string name="device_more_named">Autres actions pour %1$s</string>
   <string name="pair_cancelled">Association annulée. Appuyez sur l’ordinateur pour réessayer.</string>
   <string name="pair_code_spoken">Code d’association : %1$s</string>

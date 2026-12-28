@@ -2,14 +2,17 @@
 <resources>
   <!-- Finding the laptop -->
   <string name="pairing_title">Устройства</string>
-  <string name="paired_laptops">Ноутбуки</string>
-  <string name="device_connected_via">Подключено через %1$s</string>
+  <string name="device_connected">Подключён</string>
+  <string name="device_active_connected">Активен · подключён</string>
+  <string name="device_use">Использовать %1$s</string>
+  <string name="device_answer">Ответить</string>
+  <string name="device_add_or_find">Добавить или найти</string>
+  <string name="usb_tether_on">Включить USB-модем</string>
   <string name="device_remembered">Сохранён</string>
   <string name="device_connecting">Подключение…</string>
   <string name="device_reconnecting">Повторное подключение…</string>
   <string name="device_failed">Не удалось подключиться</string>
   <string name="device_asking">Нужен ваш ответ. Нажмите, чтобы ответить.</string>
-  <string name="device_active">Активен</string>
   <string name="device_make_active">Сделать активным</string>
   <string name="device_disconnect">Отключить</string>
   <string name="device_disconnect_all">Отключить все</string>
@@ -19,7 +22,6 @@
   <string name="more_ways">Другие способы подключения</string>
   <string name="not_now">Не сейчас</string>
   <string name="device_connect">Подключить</string>
-  <string name="connect_via">%2$s: подключить через %1$s</string>
   <string name="device_rtt">%1$.0f ms</string>
   <string name="add_by_address">Добавить по адресу</string>
   <string name="address_connect">Подключить</string>
@@ -35,7 +37,7 @@
   <string name="bluetooth_tap_off">Bluetooth выключен. Включите его, чтобы подключиться к этому ноутбуку.</string>
   <string name="refresh">Обновить список</string>
   <string name="bluetooth_off">Bluetooth выключен. Включите его и свяжите ноутбук.</string>
-  <string name="usb_cable_tether_off">Кабель подключён. Включите USB-модем.</string>
+  <string name="usb_cable_tether_off">Кабель подключён.</string>
   <string name="status_no_wifi">Нет подключения к Wi-Fi.</string>
   <string name="status_searched_wifi">Сеть Wi-Fi проверена, ноутбук не ответил.</string>
   <string name="status_searched_usb">USB-модем проверен, ноутбук не ответил.</string>
@@ -98,7 +100,6 @@
   <string name="pair_title">Код сопряжения</string>
   <string name="pair_body">Введите этот код в Edgepad на ноутбуке «%1$s». На ноутбуке откроется окно; если этого не произошло, откройте там меню Edgepad.</string>
   <string name="pair_new_code">Получить новый код</string>
-  <string name="device_more">Ещё</string>
   <string name="device_more_named">Другие действия: %1$s</string>
   <string name="pair_cancelled">Сопряжение отменено. Нажмите на ноутбук, чтобы повторить.</string>
   <string name="pair_code_spoken">Код сопряжения: %1$s</string>

@@ -114,10 +114,10 @@ internal fun MainActivity.refreshPicker() {
         )
     picker.showDevices(
         rows.map { row -> PickerScreen.Device(row, row.laptops.any { it === selected }) },
-        connected,
         hidden = paired.size - laptops.size,
         showingAll = showAllDevices,
     )
+    picker.setCable(hint == PickerHint.USB_TETHER_OFF)
     when (hint) {
         // First, because Wi-Fi and USB laptops cannot be found without it.
         PickerHint.LOCAL_NETWORK -> {
@@ -136,10 +136,9 @@ internal fun MainActivity.refreshPicker() {
             }
         }
 
+        // Said over the list, not under it.
         PickerHint.USB_TETHER_OFF -> {
-            picker.setMessage(getString(R.string.usb_cable_tether_off), getString(R.string.usb_tethering)) {
-                openTetherSettings()
-            }
+            picker.setMessage("")
         }
 
         PickerHint.BLUETOOTH_OFF -> {

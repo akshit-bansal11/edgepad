@@ -2,14 +2,17 @@
 <resources>
   <!-- Finding the laptop -->
   <string name="pairing_title">الأجهزة</string>
-  <string name="paired_laptops">أجهزة اللابتوب</string>
-  <string name="device_connected_via">متصل عبر %1$s</string>
+  <string name="device_connected">متصل</string>
+  <string name="device_active_connected">نشط · متصل</string>
+  <string name="device_use">استخدم %1$s</string>
+  <string name="device_answer">ردّ</string>
+  <string name="device_add_or_find">إضافة أو بحث</string>
+  <string name="usb_tether_on">شغّل التوصيل عبر USB</string>
   <string name="device_remembered">محفوظ</string>
   <string name="device_connecting">جارٍ الاتصال…</string>
   <string name="device_reconnecting">جارٍ إعادة الاتصال…</string>
   <string name="device_failed">تعذّر الاتصال</string>
   <string name="device_asking">في انتظار ردّك. انقر للرد.</string>
-  <string name="device_active">نشط</string>
   <string name="device_make_active">تعيين كنشط</string>
   <string name="device_disconnect">قطع الاتصال</string>
   <string name="device_disconnect_all">قطع اتصال الكل</string>
@@ -19,7 +22,6 @@
   <string name="more_ways">طرق اتصال أخرى</string>
   <string name="not_now">ليس الآن</string>
   <string name="device_connect">اتصال</string>
-  <string name="connect_via">الاتصال بـ %2$s عبر %1$s</string>
   <string name="device_rtt">%1$.0f ms</string>
   <string name="add_by_address">إضافة بالعنوان</string>
   <string name="address_connect">اتصال</string>
@@ -35,7 +37,7 @@
   <string name="bluetooth_tap_off">البلوتوث متوقف. شغّله للاتصال بهذا اللابتوب.</string>
   <string name="refresh">تحديث القائمة</string>
   <string name="bluetooth_off">البلوتوث متوقف. شغّله ثم اقرن اللابتوب.</string>
-  <string name="usb_cable_tether_off">الكبل متصل. شغّل التوصيل عبر USB.</string>
+  <string name="usb_cable_tether_off">الكبل متصل.</string>
   <string name="status_no_wifi">غير متصل بشبكة Wi-Fi.</string>
   <string name="status_searched_wifi">تم البحث في شبكة Wi-Fi ولم يردّ أي لابتوب.</string>
   <string name="status_searched_usb">تم البحث في التوصيل عبر USB ولم يردّ أي لابتوب.</string>
@@ -104,7 +106,6 @@
   <string name="pair_title">رمز الإقران</string>
   <string name="pair_body">اكتب هذا الرمز في Edgepad على %1$s. ستُفتح نافذة على اللابتوب؛ وإن لم تُفتح، فافتح قائمة Edgepad هناك.</string>
   <string name="pair_new_code">الحصول على رمز جديد</string>
-  <string name="device_more">المزيد</string>
   <string name="device_more_named">مزيد من الإجراءات لـ %1$s</string>
   <string name="pair_cancelled">تم إلغاء الإقران. انقر على اللابتوب للمحاولة مجددًا.</string>
   <string name="pair_code_spoken">رمز الإقران: %1$s</string>

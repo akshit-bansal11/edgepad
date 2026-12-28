@@ -60,22 +60,64 @@ internal fun Ui.showDeviceMenu(
     choices: List<DeviceChoice>,
     onPick: (DeviceChoice) -> Unit,
 ) {
+    popup(anchor) { close ->
+        for (choice in choices) {
+            addView(
+                deviceRow(choice) {
+                    close()
+                    onPick(choice)
+                },
+            )
+        }
+    }
+}
+
+/** One line of a [showMenu]; a [danger] one is red and set apart from those above it. */
+internal class MenuLine(
+    val label: CharSequence,
+    val danger: Boolean = false,
+    val pick: () -> Unit,
+)
+
+/** A menu of words under [anchor], in the dropdown's look. */
+internal fun Ui.showMenu(
+    anchor: View,
+    lines: List<MenuLine>,
+) {
+    popup(anchor) { close ->
+        lines.forEachIndexed { i, line ->
+            if (line.danger && i > 0) addView(hairline(), ViewGroup.LayoutParams.MATCH_PARENT, dp(Space.HAIR))
+            val ink = if (line.danger) palette.danger else palette.ink
+            addView(
+                text(line.label, Type.BODY, ink).apply {
+                    gravity = Gravity.CENTER_VERTICAL
+                    minHeight = dp(Space.TOUCH)
+                    setPaddingRelative(dp(Space.L), 0, dp(Space.L), 0)
+                    tappable(this) {
+                        close()
+                        line.pick()
+                    }
+                },
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+            )
+        }
+    }
+}
+
+/** A popup column under [anchor], right edges lined up, closed by a tap outside it or by what [fill] is handed. */
+private fun Ui.popup(
+    anchor: View,
+    fill: LinearLayout.(close: () -> Unit) -> Unit,
+) {
     val window = PopupWindow(context)
-    val list =
+    window.contentView =
         LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             minimumWidth = dp(MIN_WIDTH_DP)
             setPadding(0, dp(Space.XS), 0, dp(Space.XS))
-            for (choice in choices) {
-                addView(
-                    deviceRow(choice) {
-                        window.dismiss()
-                        onPick(choice)
-                    },
-                )
-            }
+            fill { window.dismiss() }
         }
-    window.contentView = list
     window.width = ViewGroup.LayoutParams.WRAP_CONTENT
     window.height = ViewGroup.LayoutParams.WRAP_CONTENT
     window.isFocusable = true

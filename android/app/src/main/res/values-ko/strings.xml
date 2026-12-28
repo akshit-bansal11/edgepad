@@ -1,14 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="pairing_title">기기</string>
-  <string name="paired_laptops">노트북</string>
-  <string name="device_connected_via">%1$s로 연결됨</string>
+  <string name="device_connected">연결됨</string>
+  <string name="device_active_connected">제어 중 · 연결됨</string>
+  <string name="device_use">%1$s 사용</string>
+  <string name="device_answer">응답</string>
+  <string name="device_add_or_find">추가 또는 찾기</string>
+  <string name="usb_tether_on">USB 테더링 켜기</string>
   <string name="device_remembered">저장됨</string>
   <string name="device_connecting">연결 중…</string>
   <string name="device_reconnecting">다시 연결 중…</string>
   <string name="device_failed">연결할 수 없음</string>
   <string name="device_asking">응답을 기다리고 있어요. 탭해서 답하세요.</string>
-  <string name="device_active">제어 중</string>
   <string name="device_make_active">제어하기</string>
   <string name="device_disconnect">연결 해제</string>
   <string name="device_disconnect_all">모두 연결 해제</string>
@@ -18,7 +21,6 @@
   <string name="more_ways">다른 연결 방법</string>
   <string name="not_now">나중에</string>
   <string name="device_connect">연결</string>
-  <string name="connect_via">%1$s로 %2$s 연결</string>
   <string name="device_rtt">%1$.0f ms</string>
   <string name="add_by_address">주소로 추가</string>
   <string name="address_connect">연결</string>
@@ -34,7 +36,7 @@
   <string name="bluetooth_tap_off">블루투스가 꺼져 있어요. 켜서 이 노트북에 연결하세요.</string>
   <string name="refresh">목록 새로고침</string>
   <string name="bluetooth_off">블루투스가 꺼져 있어요. 켠 뒤 노트북을 페어링하세요.</string>
-  <string name="usb_cable_tether_off">케이블이 연결됐어요. USB 테더링을 켜세요.</string>
+  <string name="usb_cable_tether_off">케이블이 연결됐어요.</string>
   <string name="status_no_wifi">Wi-Fi에 연결되어 있지 않아요.</string>
   <string name="status_searched_wifi">Wi-Fi 네트워크를 검색했지만 응답한 노트북이 없어요.</string>
   <string name="status_searched_usb">USB 테더링을 검색했지만 응답한 노트북이 없어요.</string>
@@ -85,7 +87,6 @@
   <string name="pair_title">페어링 코드</string>
   <string name="pair_body">%1$s의 Edgepad에 이 코드를 입력하세요. 노트북에 창이 열려요. 열리지 않으면 노트북의 Edgepad 메뉴를 여세요.</string>
   <string name="pair_new_code">새 코드 받기</string>
-  <string name="device_more">더보기</string>
   <string name="device_more_named">%1$s 추가 작업</string>
   <string name="pair_cancelled">페어링이 취소되었어요. 노트북을 탭해서 다시 시도하세요.</string>
   <string name="pair_code_spoken">페어링 코드: %1$s</string>

@@ -2,14 +2,17 @@
 <resources>
   <!-- Finding the laptop -->
   <string name="pairing_title">Dispositivos</string>
-  <string name="paired_laptops">Notebooks</string>
-  <string name="device_connected_via">Conectado por %1$s</string>
+  <string name="device_connected">Conectado</string>
+  <string name="device_active_connected">Ativo · conectado</string>
+  <string name="device_use">Usar %1$s</string>
+  <string name="device_answer">Responder</string>
+  <string name="device_add_or_find">Adicionar ou procurar</string>
+  <string name="usb_tether_on">Ativar o tethering USB</string>
   <string name="device_remembered">Lembrado</string>
   <string name="device_connecting">Conectando…</string>
   <string name="device_reconnecting">Reconectando…</string>
   <string name="device_failed">Não foi possível conectar</string>
   <string name="device_asking">Aguardando você. Toque para responder.</string>
-  <string name="device_active">Ativo</string>
   <string name="device_make_active">Tornar ativo</string>
   <string name="device_disconnect">Desconectar</string>
   <string name="device_disconnect_all">Desconectar todos</string>
@@ -19,7 +22,6 @@
   <string name="more_ways">Outras formas de conectar</string>
   <string name="not_now">Agora não</string>
   <string name="device_connect">Conectar</string>
-  <string name="connect_via">Conectar %2$s por %1$s</string>
   <string name="device_rtt">%1$.0f ms</string>
   <string name="add_by_address">Adicionar por endereço</string>
   <string name="address_connect">Conectar</string>
@@ -35,7 +37,7 @@
   <string name="bluetooth_tap_off">O Bluetooth está desativado. Ative-o para se conectar a este notebook.</string>
   <string name="refresh">Atualizar a lista</string>
   <string name="bluetooth_off">O Bluetooth está desativado. Ative-o e pareie o notebook.</string>
-  <string name="usb_cable_tether_off">Cabo conectado. Ative o tethering USB.</string>
+  <string name="usb_cable_tether_off">Cabo conectado.</string>
   <string name="status_no_wifi">Sem conexão com o Wi-Fi.</string>
   <string name="status_searched_wifi">Busca feita na sua rede Wi-Fi; nenhum notebook respondeu.</string>
   <string name="status_searched_usb">Busca feita via “Tethering USB”; nenhum notebook respondeu.</string>
@@ -95,7 +97,6 @@
   <string name="pair_title">Código de pareamento</string>
   <string name="pair_body">Digite este código no Edgepad em %1$s. Uma janela abre no notebook; se não abrir, abra o menu do Edgepad lá.</string>
   <string name="pair_new_code">Gerar novo código</string>
-  <string name="device_more">Mais</string>
   <string name="device_more_named">Mais ações para %1$s</string>
   <string name="pair_cancelled">Pareamento cancelado. Toque no notebook para tentar de novo.</string>
   <string name="pair_code_spoken">Código de pareamento: %1$s</string>
