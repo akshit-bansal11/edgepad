@@ -81,11 +81,10 @@ data class DeckTile(
     val note: String? = null,
     /** The picture is a glyph standing in for one (a Shortcut or Text macro): its name shows even with labels off. */
     val named: Boolean = false,
-    /**
-     * A folder or a scene: a tap acts at once with no "Opening" wait, and every picture in its deck stands level with
-     * it, whether or not it shows a name.
-     */
+    /** A folder or a scene: every picture in its deck stands level with it, whether or not it shows a name. */
     val group: Boolean = false,
+    /** A tap changes what is drawn rather than opening something: it acts at once, with no "Opening" wait. */
+    val instant: Boolean = false,
     /** A hold offers more: it is taken instead of the drag, and a screen reader lists it. */
     val onHold: ((View) -> Unit)? = null,
 )
@@ -505,7 +504,8 @@ class Deck(
         tile: DeckTile,
         view: View,
     ) {
-        if (!opens || tile.group) {
+        // A tile with a note says why it does nothing, at once, and is never "Opening".
+        if (!opens || tile.instant || tile.note != null) {
             view.buzz(hapticConfirm)
             onTap(tile)
             return

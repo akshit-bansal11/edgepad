@@ -277,6 +277,7 @@ class MacroListScreen(
             spoken = label(folder),
             named = true,
             group = true,
+            instant = !folder.scene,
             onHold = if (folder.scene) { owner -> hold(owner, number, folder.name) } else null,
         )
     }
