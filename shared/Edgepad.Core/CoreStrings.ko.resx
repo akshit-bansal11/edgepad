@@ -152,4 +152,7 @@
   <data name="Plugin_Rename" xml:space="preserve">
     <value>Edgepad 파일 이름에 문자, 숫자, 공백, 마침표, 하이픈만 남도록 바꾼 다음 다시 연결하세요.</value>
   </data>
+  <data name="Approval_OutsideSandbox" xml:space="preserve">
+    <value>샌드박스 밖에서 실행하도록 요청합니다</value>
+  </data>
 </root>

@@ -152,4 +152,7 @@
   <data name="Plugin_Rename" xml:space="preserve">
     <value>أعد تسمية ملف Edgepad بحيث لا يحتوي اسمه إلا على أحرف وأرقام ومسافات ونقاط وشرطات، ثم أعد الاتصال.</value>
   </data>
+  <data name="Approval_OutsideSandbox" xml:space="preserve">
+    <value>يطلب التشغيل خارج بيئة العزل</value>
+  </data>
 </root>

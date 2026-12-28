@@ -193,9 +193,12 @@ internal static class HookClient
                 w.WriteString("cwd", cwd);
                 w.WriteString("tool_name", tool);
                 var truncated = false;
+                var unsandboxed = false;
                 w.WriteStartObject("tool_input");
                 if (hook.TryGetProperty("tool_input", out var raw) && raw.ValueKind == JsonValueKind.Object)
                 {
+                    // Claude Code only: no field of Codex's for this is documented.
+                    unsandboxed = agent == "claude" && raw.TryGetProperty("dangerouslyDisableSandbox", out var off) && off.ValueKind == JsonValueKind.True;
                     foreach (var key in InputFields)
                     {
                         if (raw.TryGetProperty(key, out var value))
@@ -211,6 +214,11 @@ internal static class HookClient
                 if (truncated)
                 {
                     w.WriteBoolean("truncated", true);
+                }
+
+                if (unsandboxed)
+                {
+                    w.WriteBoolean("unsandboxed", true);
                 }
 
                 w.WriteEndObject();

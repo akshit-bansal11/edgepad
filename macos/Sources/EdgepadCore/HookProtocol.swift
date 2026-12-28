@@ -11,16 +11,18 @@ public struct ToolInput: Equatable {
     public let url: String?
     public let commandSafe: Bool
     public let truncated: Bool
+    public let unsandboxed: Bool
 
     public init(
         command: String? = nil, filePath: String? = nil, url: String? = nil, commandSafe: Bool = true,
-        truncated: Bool = false
+        truncated: Bool = false, unsandboxed: Bool = false
     ) {
         self.command = command
         self.filePath = filePath
         self.url = url
         self.commandSafe = commandSafe
         self.truncated = truncated
+        self.unsandboxed = unsandboxed
     }
 }
 
@@ -181,7 +183,13 @@ public enum HookProtocol {
             truncated = flag.boolValue
         }
 
-        var input = ToolInput(truncated: truncated)
+        var unsandboxed = false
+        if let raw = d["unsandboxed"] {
+            guard let flag = raw as? NSNumber, CFGetTypeID(flag) == CFBooleanGetTypeID() else { return nil }
+            unsandboxed = flag.boolValue
+        }
+
+        var input = ToolInput(truncated: truncated, unsandboxed: unsandboxed)
         if let raw = d["tool_input"] {
             guard let fields = raw as? [String: Any],
                 let file = optStr(fields, "file_path", maxTextLength),
@@ -191,7 +199,7 @@ public enum HookProtocol {
             let cutHere = command.cut || isLong(fields["file_path"]) || isLong(fields["url"])
             input = ToolInput(
                 command: command.text, filePath: file, url: url, commandSafe: command.safe,
-                truncated: truncated || cutHere)
+                truncated: truncated || cutHere, unsandboxed: unsandboxed)
         }
         return PermRequest(token: token, agent: agent, session: session ?? "", cwd: cwd ?? "", tool: tool, input: input)
     }

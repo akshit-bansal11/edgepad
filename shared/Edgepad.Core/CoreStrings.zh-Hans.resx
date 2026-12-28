@@ -152,4 +152,7 @@
   <data name="Plugin_Rename" xml:space="preserve">
     <value>请重命名 Edgepad 文件，使名称只包含字母、数字、空格、点和连字符，然后重新连接。</value>
   </data>
+  <data name="Approval_OutsideSandbox" xml:space="preserve">
+    <value>请求在沙盒外运行</value>
+  </data>
 </root>

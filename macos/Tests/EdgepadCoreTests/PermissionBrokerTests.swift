@@ -163,6 +163,23 @@ final class PermissionBrokerTests: XCTestCase {
         XCTAssertEqual(DashWire.permLabel(asked[0].id, complete: false), asked[0].id + "/0")
     }
 
+    func testTheSandboxWarningLeadsTheTextAndCountsInTheLimit() throws {
+        let broker = newBroker()
+        let warning = "Asks to run outside the sandbox\n"
+        let long = String(repeating: "x", count: 4080)
+        let inputs = [
+            ToolInput(command: "ls", unsandboxed: true), ToolInput(command: "ls"),
+            ToolInput(command: long, unsandboxed: true), ToolInput(command: long),
+        ]
+        for input in inputs {
+            _ = ask(broker, PermRequest(token: "T", agent: "claude", session: "s", cwd: "", tool: "Bash", input: input))
+        }
+
+        XCTAssertEqual(asked.map(\.complete), [true, true, false, true])
+        let texts = try asked.map { try XCTUnwrap(PermAskBody.parse($0.body)).text }
+        XCTAssertEqual(texts, [warning + "ls", "ls", "", long])
+    }
+
     func testABidiOverrideIsShownAsAMarker() throws {
         let broker = newBroker()
         _ = ask(broker, bash("ls \u{202E}txt.exe"))

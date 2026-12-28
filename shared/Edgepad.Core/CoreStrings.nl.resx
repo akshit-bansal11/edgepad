@@ -153,4 +153,7 @@ Scan alleen een code die je op je eigen laptop zag verschijnen.</value>
   <data name="Plugin_Rename" xml:space="preserve">
     <value>Hernoem het Edgepad-bestand zodat de naam alleen letters, cijfers, spaties, punten en koppeltekens bevat en verbind opnieuw.</value>
   </data>
+  <data name="Approval_OutsideSandbox" xml:space="preserve">
+    <value>Vraagt om buiten de sandbox te worden uitgevoerd</value>
+  </data>
 </root>

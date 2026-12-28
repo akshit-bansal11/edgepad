@@ -152,4 +152,7 @@ Scanne nur einen Code, den du auf deinem eigenen Laptop hast erscheinen sehen.</
   <data name="Plugin_Rename" xml:space="preserve">
     <value>Benennen Sie die Edgepad-Datei um, sodass ihr Name nur Buchstaben, Zahlen, Leerzeichen, Punkte und Bindestriche enthält, und verbinden Sie erneut.</value>
   </data>
+  <data name="Approval_OutsideSandbox" xml:space="preserve">
+    <value>Soll außerhalb der Sandbox ausgeführt werden</value>
+  </data>
 </root>

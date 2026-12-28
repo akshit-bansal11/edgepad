@@ -152,4 +152,7 @@ Escanea solo un código que hayas visto aparecer en tu propio portátil.</value>
   <data name="Plugin_Rename" xml:space="preserve">
     <value>Cambia el nombre del archivo de Edgepad para que solo tenga letras, números, espacios, puntos y guiones, y vuelve a conectar.</value>
   </data>
+  <data name="Approval_OutsideSandbox" xml:space="preserve">
+    <value>Pide ejecutarse fuera del entorno aislado</value>
+  </data>
 </root>

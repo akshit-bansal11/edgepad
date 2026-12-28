@@ -152,4 +152,7 @@ Skanuj tylko kod, który widziałeś na ekranie własnego laptopa.</value>
   <data name="Plugin_Rename" xml:space="preserve">
     <value>Zmień nazwę pliku Edgepad tak, aby zawierała tylko litery, cyfry, spacje, kropki i łączniki, a potem połącz ponownie.</value>
   </data>
+  <data name="Approval_OutsideSandbox" xml:space="preserve">
+    <value>Prosi o uruchomienie poza piaskownicą</value>
+  </data>
 </root>

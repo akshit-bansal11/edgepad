@@ -152,4 +152,7 @@ Ne scannez qu’un code que vous avez vu apparaître sur votre propre ordinateur
   <data name="Plugin_Rename" xml:space="preserve">
     <value>Renommez le fichier Edgepad pour que son nom ne contienne que des lettres, des chiffres, des espaces, des points et des traits d’union, puis reconnectez.</value>
   </data>
+  <data name="Approval_OutsideSandbox" xml:space="preserve">
+    <value>Demande à s’exécuter hors du bac à sable</value>
+  </data>
 </root>

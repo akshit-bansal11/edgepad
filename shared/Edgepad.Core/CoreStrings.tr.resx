@@ -152,4 +152,7 @@ Yalnızca kendi dizüstünüzde belirdiğini gördüğünüz bir kodu tarayın.<
   <data name="Plugin_Rename" xml:space="preserve">
     <value>Edgepad dosyasının adında yalnızca harf, rakam, boşluk, nokta ve tire kalacak şekilde yeniden adlandırın, sonra tekrar bağlanın.</value>
   </data>
+  <data name="Approval_OutsideSandbox" xml:space="preserve">
+    <value>Korumalı alanın dışında çalışmak istiyor</value>
+  </data>
 </root>

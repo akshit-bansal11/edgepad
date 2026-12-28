@@ -106,9 +106,12 @@ public final class PermissionBroker {
         }
 
         // Complete only when nothing was cut on the way and the whole body fits; else the text stays off the phone
-        // and it offers Deny only.
+        // and it offers Deny only. The sandbox line comes first and counts in that limit.
+        let shown =
+            request.input.unsandboxed
+            ? tr("Approval_OutsideSandbox", "Asks to run outside the sandbox") + "\n" + text : text
         var (body, complete) = PermAskBody.encode(
-            agent: request.agent, tool: request.tool, text: text, truncated: request.input.truncated)
+            agent: request.agent, tool: request.tool, text: shown, truncated: request.input.truncated)
         if complete && !request.input.commandSafe && request.input.command == text {
             body = PermAskBody.encode(agent: request.agent, tool: request.tool, text: "").body
             complete = false

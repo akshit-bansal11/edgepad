@@ -87,7 +87,9 @@ internal sealed class PermissionBroker(SessionBoard board, Func<bool> phoneLinke
             return PermDecision.Defer;
         }
 
-        var body = PermAskBody.Encode(request.Agent, request.Tool, text, out var complete, request.Input.Truncated);
+        // First, and counted in the size limit: a body that does not fit goes without any text and offers Deny only.
+        var shown = request.Input.Unsandboxed ? $"{CoreStrings.Approval_OutsideSandbox}\n{text}" : text;
+        var body = PermAskBody.Encode(request.Agent, request.Tool, shown, out var complete, request.Input.Truncated);
         if (complete && !request.Input.CommandSafe && request.Input.Command is { } command && text == command)
         {
             body = PermAskBody.Encode(request.Agent, request.Tool, string.Empty, out _);

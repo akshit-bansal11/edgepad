@@ -152,4 +152,7 @@
   <data name="Plugin_Rename" xml:space="preserve">
     <value>Переименуйте файл Edgepad так, чтобы в имени были только буквы, цифры, пробелы, точки и дефисы, и подключитесь снова.</value>
   </data>
+  <data name="Approval_OutsideSandbox" xml:space="preserve">
+    <value>Запрашивает запуск вне песочницы</value>
+  </data>
 </root>

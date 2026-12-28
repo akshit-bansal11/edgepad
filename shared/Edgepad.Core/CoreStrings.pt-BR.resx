@@ -152,4 +152,7 @@ Só escaneie um código que você viu aparecer no seu próprio notebook.</value>
   <data name="Plugin_Rename" xml:space="preserve">
     <value>Renomeie o arquivo do Edgepad para que o nome tenha apenas letras, números, espaços, pontos e hifens e conecte novamente.</value>
   </data>
+  <data name="Approval_OutsideSandbox" xml:space="preserve">
+    <value>Pede para ser executado fora do sandbox</value>
+  </data>
 </root>
