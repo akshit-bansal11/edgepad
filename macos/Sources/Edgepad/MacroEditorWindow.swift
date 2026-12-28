@@ -135,6 +135,7 @@ final class MacroEditorWindow: NSObject, NSSearchFieldDelegate, NSTableViewDataS
     private func makeBody() -> NSView {
         let column = NSTableColumn(identifier: NSUserInterfaceItemIdentifier("name"))
         column.width = 160
+        column.isEditable = false
         table.addTableColumn(column)
         table.headerView = nil
         table.dataSource = self
@@ -615,6 +616,7 @@ private final class FolderEditor: NSObject, NSTextFieldDelegate, NSTableViewData
     private func makeBody() -> NSView {
         let column = NSTableColumn(identifier: NSUserInterfaceItemIdentifier("folder"))
         column.width = 160
+        column.isEditable = false
         table.addTableColumn(column)
         table.headerView = nil
         table.dataSource = self
