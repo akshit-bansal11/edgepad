@@ -98,6 +98,9 @@ class BatteryStrip(
     /** Where a tap opens the batteries; empty when there are no chips. */
     val hit = RectF()
 
+    /** The pressed highlight: it hugs what is drawn, well inside [hit]; empty when there are no chips. */
+    val pill = RectF()
+
     /** The strip's accessibility action label, empty when there are no chips. Never announced on change. */
     var summary = ""
         private set
@@ -241,6 +244,7 @@ class BatteryStrip(
     private fun place() {
         if (count == 0) {
             hit.setEmpty()
+            pill.setEmpty()
             return
         }
         // Past the floor the text cannot shrink any more, so each label gets its share of what is left and is cut.
@@ -298,6 +302,22 @@ class BatteryStrip(
         }
         val pad = dp(Space.S)
         hit.set(centreX - span / 2 - pad, dp(HIT_TOP_DP) + shift, centreX + span / 2 + pad, dp(HIT_BOTTOM_DP) + shift)
+        // The tallest thing drawn: the device icon or the label.
+        val content = maxOf(dp(BatteryShape.ICON_DP), text.textSize)
+        val buttons = dp(ControlSurface.TOP_DP - Space.TOUCH / 2) + shift
+        val box =
+            StripFit.pill(
+                centreX - span / 2,
+                centreX + span / 2,
+                cy,
+                content,
+                pad,
+                dp(Space.XS),
+                shift,
+                buttons,
+                centreX * 2,
+            )
+        pill.set(box[0], box[1], box[2], box[3])
     }
 
     private fun bounds(

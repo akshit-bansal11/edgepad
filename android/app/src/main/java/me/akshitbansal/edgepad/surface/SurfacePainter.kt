@@ -326,9 +326,9 @@ class SurfacePainter(
     ) {
         strip.draw(canvas)
         if (pressed) {
-            val radius = strip.hit.height() / 2
+            val radius = strip.pill.height() / 2
             kit.fill.color = faint
-            canvas.drawRoundRect(strip.hit, radius, radius, kit.fill)
+            canvas.drawRoundRect(strip.pill, radius, radius, kit.fill)
         }
     }
 
