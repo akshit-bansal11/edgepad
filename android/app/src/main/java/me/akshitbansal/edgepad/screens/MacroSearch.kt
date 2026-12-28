@@ -21,13 +21,12 @@ private const val PILL_DP = 40f
 private const val GLYPH_DP = 24f
 
 /**
- * The row over the paged macro grid: the folder [chips] and a magnifier button at the end. A tap grows a search
- * pill out of the button over the chips; its X clears the text, or closes the pill when there is none. The pill is
+ * The paged macro grid's search: a magnifier [button] for the bar, just before the gear. A tap grows a search pill
+ * out of the button over the bar ([attach]); its X clears the text, or closes the pill when there is none. The pill is
  * laid out at full width all along: growing only moves its clip and its leading icon, so no frame runs a layout.
  */
 internal class MacroSearch(
     private val ui: Ui,
-    chips: View,
     query: String,
     onText: (String) -> Unit,
     /** The pill closed: the search is over at once, not after the typing wait. */
@@ -37,9 +36,10 @@ internal class MacroSearch(
     private var shownAt = 0f
     private var animator: ValueAnimator? = null
 
-    private val chipHolder = FrameLayout(ui.context).apply { addView(chips) }
+    /** What the pill grows over: the back link and the title. */
+    private var covered: List<View> = emptyList()
 
-    private val button =
+    val button: View =
         glyph(R.drawable.ic_search).apply {
             contentDescription = ui.string(R.string.macros_search_hint)
             tooltipText = contentDescription
@@ -61,7 +61,7 @@ internal class MacroSearch(
         LinearLayout(ui.context).apply {
             gravity = Gravity.CENTER_VERTICAL
             setBackgroundColor(ui.palette.card)
-            // Swallows the touches the chips under it would otherwise take while it grows.
+            // Swallows the touches the bar under it would otherwise take while it grows.
             isClickable = true
             isFocusable = false
             outlineProvider =
@@ -89,16 +89,16 @@ internal class MacroSearch(
             addView(clear, LinearLayout.LayoutParams(touch, touch))
         }
 
-    val view: View =
-        FrameLayout(ui.context).apply {
-            setPadding(0, 0, 0, ui.dp(Space.M))
-            val touch = ui.dp(Space.TOUCH)
-            val chipRoom = FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, touch)
-            chipRoom.marginEnd = touch + ui.dp(Space.S)
-            addView(chipHolder, chipRoom)
-            addView(button, FrameLayout.LayoutParams(touch, touch, Gravity.END))
-            addView(pill, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, touch))
-        }
+    /** Puts the pill over [bar], ending where the button does; the gear stays beside it. */
+    fun attach(bar: NavBar) {
+        covered = listOfNotNull(bar.ends.firstOrNull(), bar.centred)
+        val touch = ui.dp(Space.TOUCH)
+        val place = FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, touch, Gravity.CENTER_VERTICAL)
+        place.marginEnd = touch
+        bar.addView(pill, place)
+        draw(shownAt)
+        settle()
+    }
 
     init {
         field.imeOptions =
@@ -109,8 +109,7 @@ internal class MacroSearch(
         labelClear(query)
         // A search kept from the last visit comes back open, without the keyboard.
         if (open) field.setText(query)
-        draw(if (open) 1f else 0f)
-        settle()
+        shownAt = if (open) 1f else 0f
     }
 
     /** Closes the pill if it is open; false when it was not, so Back goes on to leave the screen. */
@@ -135,7 +134,7 @@ internal class MacroSearch(
         open = true
         pill.visibility = View.VISIBLE
         button.visibility = View.INVISIBLE
-        chipHolder.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+        hideCovered()
         field.requestFocus()
         field.post { if (open) keyboard()?.showSoftInput(field, 0) }
         grow(1f)
@@ -148,7 +147,7 @@ internal class MacroSearch(
             settle()
             return
         }
-        chipHolder.visibility = View.VISIBLE
+        covered.forEach { it.visibility = View.VISIBLE }
         animator =
             ValueAnimator.ofFloat(shownAt, to).apply {
                 duration = Motion.ms(Motion.REVEAL)
@@ -170,25 +169,29 @@ internal class MacroSearch(
         lead.translationX = (if (rtl) -hidden(pill) else hidden(pill)).toFloat()
         field.alpha = at
         clear.alpha = at
-        chipHolder.alpha = 1f - at
+        covered.forEach { it.alpha = 1f - at }
         pill.invalidateOutline()
     }
 
     /** The end of a change, either way: what is not showing stops taking touches and screen-reader focus. */
     private fun settle() {
         pill.visibility = if (open) View.VISIBLE else View.INVISIBLE
-        chipHolder.visibility = if (open) View.INVISIBLE else View.VISIBLE
+        covered.forEach { it.visibility = if (open) View.INVISIBLE else View.VISIBLE }
         if (open) {
             button.visibility = View.INVISIBLE
-            chipHolder.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+            hideCovered()
             return
         }
-        chipHolder.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
+        covered.forEach { it.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_AUTO }
         val returning = button.visibility == View.INVISIBLE
         button.visibility = View.VISIBLE
         if (!returning) return
         button.requestFocus()
         button.sendAccessibilityEvent(AccessibilityEvent.TYPE_VIEW_FOCUSED)
+    }
+
+    private fun hideCovered() {
+        covered.forEach { it.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS }
     }
 
     private fun labelClear(text: String) {

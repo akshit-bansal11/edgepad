@@ -671,6 +671,7 @@
   <string name="macros_scene_launch">Uruchom wszystkie</string>
   <string name="macros_scene_show">Pokaż makra</string>
   <string name="macros_scene_chip">Scena %1$s</string>
+  <string name="macros_folder_tile">Folder %1$s</string>
   <string name="macros_search_hint">Szukaj makr</string>
   <string name="macros_scene_icon">Zmień ikonę</string>
   <string name="scene_icon_code">Kod</string>

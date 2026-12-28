@@ -113,6 +113,7 @@ internal fun MainActivity.macroListScreen(): View {
         onSettings = { openSettings() },
         onIconSide = this::requestIcons,
         folders = this::shownFolders,
+        preview = { state.macroPreview },
         onScene = this::runScene,
         onAddFromLaptop = addFromLaptop(),
     ) { navigateBack() }.also { macroList = it }.view

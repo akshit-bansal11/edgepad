@@ -723,7 +723,7 @@ internal fun MainActivity.updateBack() {
 }
 
 /** The system's Back, not a bar's: an open macro search closes first. */
-internal fun MainActivity.systemBack(): Boolean = macroList?.closeSearch() == true || navigateBack()
+internal fun MainActivity.systemBack(): Boolean = macroList?.goBack() == true || navigateBack()
 
 /** One step back through the app. False at the first screen, where back leaves the app as usual. */
 internal fun MainActivity.navigateBack(): Boolean {

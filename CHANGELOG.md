@@ -29,6 +29,8 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ### Changed
 
+- **One macro grid on the phone**: scenes, folders and single macros share it, up to 15 to a page. A folder opens in place, a scene runs with a tap, and the search button is beside the gear.
+- **One page shows no page dot**, in every grid.
 - **New icons on the phone and the laptop.** In the Android app: two colours in Settings with no tile behind them, ink and blue on Controls, and a few that move once. New icons too in the Windows tray menu and cards, and on the Mac and Linux drop circle and Linux transfer card.
 - **New media button icons**, with press animations on the touchpad screen. With animations removed, a held button's icon fades instead.
 - **The phone's controls show what they do.** A switch slides and its knob widens while held, a slider's handle grows, and buttons, rows and tiles give way a little when pressed. With animations off, everything changes at once.

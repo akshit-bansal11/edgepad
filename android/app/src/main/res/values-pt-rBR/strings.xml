@@ -653,6 +653,7 @@
   <string name="macros_scene_launch">Abrir todas</string>
   <string name="macros_scene_show">Mostrar macros</string>
   <string name="macros_scene_chip">Cena %1$s</string>
+  <string name="macros_folder_tile">Pasta %1$s</string>
   <string name="macros_search_hint">Pesquisar macros</string>
   <string name="macros_scene_icon">Mudar ícone</string>
   <string name="scene_icon_code">Código</string>

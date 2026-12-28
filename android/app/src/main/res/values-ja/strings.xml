@@ -622,6 +622,7 @@
   <string name="macros_scene_launch">すべて起動</string>
   <string name="macros_scene_show">マクロを表示</string>
   <string name="macros_scene_chip">シーン %1$s</string>
+  <string name="macros_folder_tile">フォルダ %1$s</string>
   <string name="macros_search_hint">マクロを検索</string>
   <string name="macros_scene_icon">アイコンを変更</string>
   <string name="scene_icon_code">コード</string>

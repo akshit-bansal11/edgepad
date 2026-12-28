@@ -22,7 +22,7 @@ private const val SCENE_PLAY_DP = 20f
 private const val SCENE_PLAY_INSET = 0.24f
 
 /**
- * The folder chips over a macro grid, the first-15 one ([MacroScreen]) and the paged one ([MacroListScreen]) alike:
+ * The folder chips over the first-15 macro grid ([MacroScreen]):
  * All, then each folder in the laptop's order, a scene's with a play button. Gone while the laptop names no folder,
  * so a laptop without them draws the grid exactly as before. A tap on a folder chip chooses it and tells [onSelect]
  * its number, 0 for All; a tap on a scene chip runs the scene by [onScene], and a hold offers Launch all, Change icon
@@ -35,11 +35,9 @@ internal class FolderChips(
     /** Where each scene's chosen icon is kept, and the laptop these folders are. */
     private val icons: SceneIconStore,
     private val laptop: String,
-    /** The chip chosen at first: a paged list keeps its folder from one visit to the next. */
-    selected: Int = 0,
 ) {
     /** The chip chosen: 0 is All, else the folder's number, 1 up. */
-    var selected = selected
+    var selected = 0
         private set
 
     /** The folders the chips were drawn for. */

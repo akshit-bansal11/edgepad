@@ -720,7 +720,7 @@ class Settings(
         val DEFAULT_KEYBOARD_SIZE = KeyboardSize.SEVENTY_FIVE
         val DEFAULT_FUNCTION_KEYS = FnMode.WITH_FN
         const val MIN_MACROS_PER_PAGE = 2
-        const val MAX_MACROS_PER_PAGE = 10
+        const val MAX_MACROS_PER_PAGE = 15
         const val AUTO_MACRO_ROWS = 0
         const val MIN_ICON_ZOOM = 0.4f
         const val MAX_ICON_ZOOM = 1f

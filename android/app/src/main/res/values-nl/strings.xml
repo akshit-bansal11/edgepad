@@ -635,6 +635,7 @@
   <string name="macros_scene_launch">Alles starten</string>
   <string name="macros_scene_show">Macro’s tonen</string>
   <string name="macros_scene_chip">Scène %1$s</string>
+  <string name="macros_folder_tile">Map %1$s</string>
   <string name="macros_search_hint">Macro’s zoeken</string>
   <string name="macros_scene_icon">Pictogram wijzigen</string>
   <string name="scene_icon_code">Code</string>

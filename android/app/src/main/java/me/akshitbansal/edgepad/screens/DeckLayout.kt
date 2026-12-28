@@ -56,6 +56,9 @@ object DeckLayout {
         minPx: Int,
     ): Int = maxOf(minPx, (box * zoom).toInt())
 
+    /** One page has nothing to slide to, so no dot is drawn and the grid has its height. */
+    fun hasDots(pages: Int): Boolean = pages > 1
+
     /**
      * The pages [count] tiles fall on when a page holds [perPage]: each is the range of display positions it
      * shows. Every page is planned as a grid of [perPage] cells, so only the last can be short, and it leaves

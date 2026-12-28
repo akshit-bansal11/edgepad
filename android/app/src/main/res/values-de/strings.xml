@@ -634,6 +634,7 @@
   <string name="macros_scene_launch">Alle starten</string>
   <string name="macros_scene_show">Makros anzeigen</string>
   <string name="macros_scene_chip">Szene %1$s</string>
+  <string name="macros_folder_tile">Ordner %1$s</string>
   <string name="macros_search_hint">Makros durchsuchen</string>
   <string name="macros_scene_icon">Symbol ändern</string>
   <string name="scene_icon_code">Code</string>

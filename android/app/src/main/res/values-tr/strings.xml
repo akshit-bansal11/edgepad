@@ -630,6 +630,7 @@
   <string name="macros_scene_launch">Tümünü başlat</string>
   <string name="macros_scene_show">Makroları göster</string>
   <string name="macros_scene_chip">Sahne %1$s</string>
+  <string name="macros_folder_tile">Klasör %1$s</string>
   <string name="macros_search_hint">Makro ara</string>
   <string name="macros_scene_icon">Simgeyi değiştir</string>
   <string name="scene_icon_code">Kod</string>

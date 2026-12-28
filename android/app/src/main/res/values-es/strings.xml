@@ -655,6 +655,7 @@
   <string name="macros_scene_launch">Abrir todas</string>
   <string name="macros_scene_show">Ver macros</string>
   <string name="macros_scene_chip">Escena %1$s</string>
+  <string name="macros_folder_tile">Carpeta %1$s</string>
   <string name="macros_search_hint">Buscar macros</string>
   <string name="macros_scene_icon">Cambiar icono</string>
   <string name="scene_icon_code">Código</string>

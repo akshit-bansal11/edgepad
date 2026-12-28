@@ -705,6 +705,7 @@
   <string name="macros_scene_launch">تشغيل الكل</string>
   <string name="macros_scene_show">عرض وحدات الماكرو</string>
   <string name="macros_scene_chip">مشهد %1$s</string>
+  <string name="macros_folder_tile">مجلد %1$s</string>
   <string name="macros_search_hint">البحث في الماكرو</string>
   <string name="macros_scene_icon">تغيير الأيقونة</string>
   <string name="scene_icon_code">برمجة</string>

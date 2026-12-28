@@ -241,6 +241,8 @@ internal fun macroEmpty(
 internal fun iconDrawable(
     ui: Ui,
     png: ByteArray?,
+    /** The side it is drawn at, to decode it no larger than that needs; 0 decodes it whole. */
+    side: Int = 0,
 ): BitmapDrawable? {
     val bytes = png ?: return null
     // The header first: a few kilobytes of PNG can claim any size, and decoding a claimed 30000px square
@@ -248,8 +250,12 @@ internal fun iconDrawable(
     val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
     BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
     if (bounds.outWidth !in 1..MAX_ICON_PX || bounds.outHeight !in 1..MAX_ICON_PX) return null
-    val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size) ?: return null
-    // Decoded at full size and scaled once, by the tile, to its final bounds with filtering on. A full
+    val sized = BitmapFactory.Options()
+    while (side > 0 && bounds.outWidth / (sized.inSampleSize.coerceAtLeast(1) * 2) >= side) {
+        sized.inSampleSize = sized.inSampleSize.coerceAtLeast(1) * 2
+    }
+    val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size, sized) ?: return null
+    // Scaled once, by the tile, to its final bounds with filtering on. A full
     // grid draws the picture smaller than it was sent, and a mip chain keeps that from aliasing.
     bitmap.setHasMipMap(true)
     return BitmapDrawable(ui.context.resources, bitmap).apply { isFilterBitmap = true }

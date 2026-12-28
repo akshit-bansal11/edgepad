@@ -619,6 +619,7 @@
   <string name="macros_scene_launch">全部启动</string>
   <string name="macros_scene_show">显示宏</string>
   <string name="macros_scene_chip">场景 %1$s</string>
+  <string name="macros_folder_tile">文件夹 %1$s</string>
   <string name="macros_search_hint">搜索宏</string>
   <string name="macros_scene_icon">更换图标</string>
   <string name="scene_icon_code">代码</string>

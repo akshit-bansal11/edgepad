@@ -605,6 +605,7 @@
   <string name="macros_scene_launch">모두 실행</string>
   <string name="macros_scene_show">매크로 보기</string>
   <string name="macros_scene_chip">장면 %1$s</string>
+  <string name="macros_folder_tile">폴더 %1$s</string>
   <string name="macros_search_hint">매크로 검색</string>
   <string name="macros_scene_icon">아이콘 변경</string>
   <string name="scene_icon_code">코드</string>

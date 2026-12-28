@@ -651,6 +651,7 @@
   <string name="macros_scene_launch">Launch all</string>
   <string name="macros_scene_show">Show macros</string>
   <string name="macros_scene_chip">Scene %1$s</string>
+  <string name="macros_folder_tile">Folder %1$s</string>
   <string name="macros_search_hint">Search macros</string>
   <string name="macros_scene_icon">Change icon</string>
   <string name="scene_icon_code">Code</string>

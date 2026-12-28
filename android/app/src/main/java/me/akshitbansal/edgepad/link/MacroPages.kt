@@ -27,7 +27,16 @@ class MacroPages {
     var total = -1
         private set
 
+    /** The folder or scene open on the macro screen, 1 up; 0 for none. Kept here so a redrawn screen keeps it. */
+    var openFolder = 0
+
+    /** The page of the macro screen, outside any folder or search, to return to. */
+    var homePage = 0
+
     private val entries = HashMap<Int, MacroEntry>()
+
+    /** The kind of macro [index], if a page holding it is here. */
+    fun kindOf(index: Int): MacroKind? = entries.values.firstOrNull { it.index == index }?.kind
 
     // The folder and query of each ask not answered yet, oldest first. The laptop answers in order, so a page whose ask
     // was for another filter is told apart and dropped.

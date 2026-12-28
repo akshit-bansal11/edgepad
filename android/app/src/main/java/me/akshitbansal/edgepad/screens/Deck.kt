@@ -13,6 +13,7 @@ import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.animation.DecelerateInterpolator
 import android.widget.Button
@@ -80,6 +81,13 @@ data class DeckTile(
     val note: String? = null,
     /** The picture is a glyph standing in for one (a Shortcut or Text macro): its name shows even with labels off. */
     val named: Boolean = false,
+    /**
+     * A folder or a scene: a tap acts at once with no "Opening" wait, and every picture in its deck stands level with
+     * it, whether or not it shows a name.
+     */
+    val group: Boolean = false,
+    /** A hold offers more: it is taken instead of the drag, and a screen reader lists it. */
+    val onHold: ((View) -> Unit)? = null,
 )
 
 /**
@@ -245,6 +253,13 @@ class Deck(
                 },
             )
         }
+    }
+
+    /** Gives [tag]'s tile the screen reader's and the keyboard's focus, if it is drawn here. */
+    fun focus(tag: Int) {
+        val button = buttons[tag] ?: return
+        button.requestFocus()
+        button.sendAccessibilityEvent(AccessibilityEvent.TYPE_VIEW_FOCUSED)
     }
 
     /** Takes every tile away, for an owner that has an empty state to put in the holder instead. */
@@ -470,7 +485,7 @@ class Deck(
         tile: DeckTile,
         view: View,
     ) {
-        if (!opens) {
+        if (!opens || tile.group) {
             view.buzz(hapticConfirm)
             onTap(tile)
             return
@@ -546,7 +561,20 @@ class Deck(
         position: Int,
     ) {
         // With nothing to move or close, the long press is not taken and the release runs the tile.
-        button.setOnLongClickListener { (onMove != null || isClosable(tile.tag)) && pickUp(it, position) }
+        button.setOnLongClickListener {
+            val hold = tile.onHold
+            if (hold != null) {
+                hold(it)
+                true
+            } else {
+                (onMove != null || isClosable(tile.tag)) && pickUp(it, position)
+            }
+        }
+        val options =
+            AccessibilityNodeInfo.AccessibilityAction(
+                AccessibilityNodeInfo.ACTION_LONG_CLICK,
+                ui.string(R.string.editor_options),
+            )
         val earlier =
             AccessibilityNodeInfo.AccessibilityAction(
                 R.id.action_move_earlier,
@@ -573,6 +601,7 @@ class Deck(
                     if (onMove != null && position > 0) info.addAction(earlier)
                     if (onMove != null && position < tiles.size - 1) info.addAction(later)
                     if (isClosable(tile.tag)) info.addAction(dismiss)
+                    if (tile.onHold != null) info.addAction(options)
                 }
 
                 override fun performAccessibilityAction(
@@ -802,10 +831,12 @@ class Deck(
         val picture = tile.picture
         val shown = if (picture != null && !labels && !tile.named) "" else tile.label
         val side = ui.dp(Space.S)
+        // A deck with a folder or scene keeps the line under every picture, so a row's pictures stand level.
+        val level = tiles.any { it.group }
         // A button with nothing to read reserves neither the gap under the picture nor the line under that,
         // whether it is alone in a grid of pictures or the one tile in a named grid whose picture arrived.
-        val gap = if (shown.isEmpty()) 0 else fixed?.gap ?: ui.dp(Space.XS)
-        val reserved = if (shown.isEmpty()) 0 else grid.line
+        val gap = if (shown.isEmpty() && !level) 0 else fixed?.gap ?: ui.dp(Space.XS)
+        val reserved = if (shown.isEmpty() && !level) 0 else grid.line
         button.text = shown
         // A long name in a narrow cell shrinks toward a floor before the end of it is cut with an ellipsis.
         val paint = TextPaint().apply { typeface = Type.bold }
