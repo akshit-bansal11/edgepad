@@ -24,6 +24,12 @@ public sealed class TypingTests
         Plans("a\b\n", true, TypingStep.Press(A), TypingStep.Press(KeyMap.Backspace), TypingStep.Press(KeyMap.Enter));
 
     [Fact]
+    public void CapsLockTurnsShiftRoundForLettersOnly() =>
+        Assert.Equal(
+            [TypingStep.Press(A, shift: true), TypingStep.Press(A), TypingStep.Press(One)],
+            Typing.Plan("aA1", true, capsLock: true));
+
+    [Fact]
     public void NonAsciiIsPasted() => Plans("é", true, TypingStep.PasteText("é"));
 
     [Fact]

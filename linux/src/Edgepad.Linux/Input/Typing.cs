@@ -29,7 +29,7 @@ internal static class Typing
     /// The keys and pastes for <paramref name="text"/>, in order. Backspace, Enter and Tab are always keys (no layout
     /// moves them); everything else is a key only on a US layout, and runs of what is not are joined into one paste.
     /// </summary>
-    public static List<TypingStep> Plan(string text, bool usLayout)
+    public static List<TypingStep> Plan(string text, bool usLayout, bool capsLock = false)
     {
         var steps = new List<TypingStep>();
         var paste = new StringBuilder();
@@ -40,7 +40,10 @@ internal static class Typing
                 '\b' => TypingStep.Press(KeyMap.Backspace),
                 '\n' => TypingStep.Press(KeyMap.Enter),
                 '\t' => TypingStep.Press(KeyMap.Tab),
-                _ when usLayout && rune.IsAscii => UsKey((char)rune.Value),
+                // Caps Lock turns a letter's key round, so Shift goes the other way for letters only.
+                _ when usLayout && rune.IsAscii => UsKey((char)rune.Value) is { } key && capsLock && char.IsAsciiLetter((char)rune.Value)
+                    ? key with { Shift = !key.Shift }
+                    : UsKey((char)rune.Value),
                 _ => (TypingStep?)null,
             };
 
@@ -64,6 +67,23 @@ internal static class Typing
                 steps.Add(TypingStep.PasteText(paste.ToString()));
                 paste.Clear();
             }
+        }
+    }
+
+    /// <summary>
+    /// Whether any keyboard's Caps Lock light is on, as the kernel lists it under <paramref name="leds"/>. False when
+    /// it cannot be read.
+    /// </summary>
+    public static bool CapsLockOn(string leds = "/sys/class/leds")
+    {
+        try
+        {
+            return Directory.EnumerateFileSystemEntries(leds, "*capslock")
+                .Any(led => File.ReadAllText(Path.Combine(led, "brightness")).Trim() != "0");
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            return false;
         }
     }
 

@@ -184,7 +184,7 @@ internal sealed partial class LinuxInput : IDisposable
             }
         }
 
-        var steps = Typing.Plan(text, UsLayout.Value).ToArray();
+        var steps = Typing.Plan(text, UsLayout.Value, Typing.CapsLockOn()).ToArray();
         var first = Array.FindIndex(steps, s => s.Paste is not null);
         if (first < 0)
         {
