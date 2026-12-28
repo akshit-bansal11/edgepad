@@ -149,4 +149,7 @@
   <data name="Pairing_ReplacesNamed" xml:space="preserve">
     <value>ペアリング済みのスマホと置き換わります：{0}。</value>
   </data>
+  <data name="Plugin_Rename" xml:space="preserve">
+    <value>Edgepad のファイル名を文字、数字、スペース、ピリオド、ハイフンだけにしてから、もう一度接続してください。</value>
+  </data>
 </root>

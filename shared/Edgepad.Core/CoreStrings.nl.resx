@@ -150,4 +150,7 @@ Scan alleen een code die je op je eigen laptop zag verschijnen.</value>
   <data name="Pairing_ReplacesNamed" xml:space="preserve">
     <value>Dit vervangt de al gekoppelde telefoon: {0}.</value>
   </data>
+  <data name="Plugin_Rename" xml:space="preserve">
+    <value>Hernoem het Edgepad-bestand zodat de naam alleen letters, cijfers, spaties, punten en koppeltekens bevat en verbind opnieuw.</value>
+  </data>
 </root>

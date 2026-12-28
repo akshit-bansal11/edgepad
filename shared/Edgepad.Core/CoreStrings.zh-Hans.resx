@@ -149,4 +149,7 @@
   <data name="Pairing_ReplacesNamed" xml:space="preserve">
     <value>这将替换已配对的手机：{0}。</value>
   </data>
+  <data name="Plugin_Rename" xml:space="preserve">
+    <value>请重命名 Edgepad 文件，使名称只包含字母、数字、空格、点和连字符，然后重新连接。</value>
+  </data>
 </root>

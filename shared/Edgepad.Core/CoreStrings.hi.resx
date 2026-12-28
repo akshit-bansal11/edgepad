@@ -149,4 +149,7 @@
   <data name="Pairing_ReplacesNamed" xml:space="preserve">
     <value>यह पहले से पेयर किए गए फ़ोन की जगह लेगा: {0}।</value>
   </data>
+  <data name="Plugin_Rename" xml:space="preserve">
+    <value>Edgepad फ़ाइल का नाम बदलें ताकि उसमें केवल अक्षर, अंक, स्पेस, बिंदु और हाइफ़न हों, फिर दोबारा कनेक्ट करें।</value>
+  </data>
 </root>

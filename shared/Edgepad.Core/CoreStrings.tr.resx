@@ -149,4 +149,7 @@ Yalnızca kendi dizüstünüzde belirdiğini gördüğünüz bir kodu tarayın.<
   <data name="Pairing_ReplacesNamed" xml:space="preserve">
     <value>Bu, zaten eşleştirilmiş telefonun yerini alır: {0}.</value>
   </data>
+  <data name="Plugin_Rename" xml:space="preserve">
+    <value>Edgepad dosyasının adında yalnızca harf, rakam, boşluk, nokta ve tire kalacak şekilde yeniden adlandırın, sonra tekrar bağlanın.</value>
+  </data>
 </root>

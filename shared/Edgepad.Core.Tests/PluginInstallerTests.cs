@@ -133,6 +133,15 @@ public sealed class PluginInstallerTests : IDisposable
     }
 
     [Fact]
+    public async Task AnAppFileNameAShellWouldReadAsksForARename()
+    {
+        var result = await New(app: Path.Combine(dir.FullName, "Edgepad (1).exe")).ConnectAsync(AgentToken.Claude, Ct);
+        Assert.True(result.Rename);
+        Assert.Single(result.Commands);
+        Assert.Empty(runner.Calls);
+    }
+
+    [Fact]
     public async Task NoNodeIsNeededOrLookedFor()
     {
         var result = await New(path: Bin).ConnectAsync(AgentToken.Claude, Ct);

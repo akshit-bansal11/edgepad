@@ -149,4 +149,7 @@ Scansiona solo un codice che hai visto comparire sul tuo portatile.</value>
   <data name="Pairing_ReplacesNamed" xml:space="preserve">
     <value>Sostituisce il telefono già associato: {0}.</value>
   </data>
+  <data name="Plugin_Rename" xml:space="preserve">
+    <value>Rinomina il file di Edgepad in modo che il nome contenga solo lettere, numeri, spazi, punti e trattini, poi ricollega.</value>
+  </data>
 </root>

@@ -149,4 +149,7 @@ Ne scannez qu’un code que vous avez vu apparaître sur votre propre ordinateur
   <data name="Pairing_ReplacesNamed" xml:space="preserve">
     <value>Ceci remplace le téléphone déjà associé : {0}.</value>
   </data>
+  <data name="Plugin_Rename" xml:space="preserve">
+    <value>Renommez le fichier Edgepad pour que son nom ne contienne que des lettres, des chiffres, des espaces, des points et des traits d’union, puis reconnectez.</value>
+  </data>
 </root>

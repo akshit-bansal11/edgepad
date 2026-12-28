@@ -149,4 +149,7 @@
   <data name="Pairing_ReplacesNamed" xml:space="preserve">
     <value>يحل هذا محل الهاتف المقترن سابقًا: {0}.</value>
   </data>
+  <data name="Plugin_Rename" xml:space="preserve">
+    <value>أعد تسمية ملف Edgepad بحيث لا يحتوي اسمه إلا على أحرف وأرقام ومسافات ونقاط وشرطات، ثم أعد الاتصال.</value>
+  </data>
 </root>

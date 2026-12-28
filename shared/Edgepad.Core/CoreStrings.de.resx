@@ -149,4 +149,7 @@ Scanne nur einen Code, den du auf deinem eigenen Laptop hast erscheinen sehen.</
   <data name="Pairing_ReplacesNamed" xml:space="preserve">
     <value>Dies ersetzt das bereits gekoppelte Handy: {0}.</value>
   </data>
+  <data name="Plugin_Rename" xml:space="preserve">
+    <value>Benennen Sie die Edgepad-Datei um, sodass ihr Name nur Buchstaben, Zahlen, Leerzeichen, Punkte und Bindestriche enthält, und verbinden Sie erneut.</value>
+  </data>
 </root>

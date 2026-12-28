@@ -155,4 +155,7 @@ Only scan a code you watched appear on your own laptop.</value>
   <data name="Pairing_ReplacesNamed" xml:space="preserve">
     <value>This replaces the phone already paired: {0}.</value>
   </data>
+  <data name="Plugin_Rename" xml:space="preserve">
+    <value>Rename the Edgepad file so its name has only letters, numbers, spaces, dots and hyphens, then connect again.</value>
+  </data>
 </root>
