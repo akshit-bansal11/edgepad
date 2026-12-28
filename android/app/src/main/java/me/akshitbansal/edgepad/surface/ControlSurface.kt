@@ -954,7 +954,6 @@ class ControlSurface(
         private const val CAPTION_TINT_ALPHA = 0.14f
         internal const val CAPTION_PAD_X_DP = 14f
 
-
         /** How long region select waits for its drag before the pad goes back to clicking on taps. */
         private const val SELECT_MS = 30_000L
 
