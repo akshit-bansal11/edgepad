@@ -18,6 +18,7 @@ import me.akshitbansal.edgepad.RGB_MASK
 import me.akshitbansal.edgepad.Settings
 import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.Type
+import me.akshitbansal.edgepad.protocol.PenColor
 import me.akshitbansal.edgepad.stateDescriptionCompat
 import java.util.Locale
 
@@ -46,7 +47,8 @@ object ColorPicker {
             Settings.DEFAULT_PATTERN_COLOR to R.string.color_grey,
             0xFF3A3A40.toInt() to R.string.color_dark_grey,
             Color.BLACK to R.string.color_black,
-            0xFFE53935.toInt() to R.string.color_red,
+            // The stock pen's red, so that it shows as chosen.
+            (OPAQUE or PenColor.RED.rgb) to R.string.color_red,
             0xFFFB8C00.toInt() to R.string.color_orange,
             0xFFFDD835.toInt() to R.string.color_yellow,
             0xFF43A047.toInt() to R.string.color_green,
@@ -149,7 +151,7 @@ object ColorPicker {
         }
     }
 
-    /** A round swatch of [color], with a hairline round it so white on a white card still shows its edge. */
+    /** A round swatch of [color], with an ink ring so white on a white card and black on a black one still show. */
     private fun circle(
         ui: Ui,
         color: Int,
@@ -157,7 +159,7 @@ object ColorPicker {
         GradientDrawable().apply {
             shape = GradientDrawable.OVAL
             setColor(color)
-            setStroke(ui.dp(Space.HAIR), ui.palette.line)
+            setStroke(ui.dp(Space.HAIR), ui.palette.ink)
         }
 
     /** The chosen swatch's ring is drawn in the accent; the others' is there but clear, so nothing shifts. */

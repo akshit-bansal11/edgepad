@@ -1,6 +1,7 @@
 package me.akshitbansal.edgepad.screens
 
 import android.content.res.Configuration
+import android.text.TextUtils
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
@@ -36,6 +37,9 @@ private const val TIP_KEY = "capture"
 /** How long a button reads Sent. */
 private const val SENT_MS = 2000L
 
+/** The room kept for the line that says how the last capture went. */
+private const val STATUS_LINES = 2
+
 /**
  * Asking the laptop to take a screenshot or a recording, with the pad under the buttons. The laptop's own
  * tool does the capturing; a region capture waits for the pointer to drag out an area, which is why the
@@ -63,7 +67,9 @@ class CaptureScreen(
     private val status: TextView =
         ui.secondary("").apply {
             accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
-            visibility = View.GONE
+            // Its place is kept from the start, so a button never moves under a finger.
+            setLines(STATUS_LINES)
+            ellipsize = TextUtils.TruncateAt.END
         }
 
     private val onStep: (FileInbox.Progress) -> Unit = { show(it) }
@@ -205,10 +211,9 @@ class CaptureScreen(
             }
         }
 
-    /** The line above the buttons. It takes no room while there is nothing to say. */
+    /** The line above the buttons. */
     private fun say(line: CharSequence) {
         status.text = line
-        status.visibility = if (line.isEmpty()) View.GONE else View.VISIBLE
     }
 
     /**

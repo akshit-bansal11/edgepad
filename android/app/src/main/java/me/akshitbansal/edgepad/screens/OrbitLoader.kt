@@ -55,7 +55,8 @@ internal class OrbitDrawable(
     override fun draw(canvas: Canvas) {
         val saved = canvas.save()
         canvas.translate(bounds.left.toFloat(), bounds.top.toFloat())
-        canvas.scale(bounds.width() / GRID, bounds.height() / GRID)
+        canvas.scale(bounds.width() / (GRID * ROOM), bounds.height() / (GRID * ROOM))
+        canvas.translate(MARGIN, MARGIN)
         if (head) {
             canvas.drawArc(ring, TAIL_FROM, TAIL_SWEEP, false, stroke)
             canvas.drawCircle(CENTRE, CENTRE - RADIUS, DOT_RADIUS, fill)
@@ -76,8 +77,14 @@ internal class OrbitDrawable(
     @Deprecated("Deprecated in Java")
     override fun getOpacity(): Int = PixelFormat.TRANSLUCENT
 
-    private companion object {
-        const val GRID = 24f
+    companion object {
+        private const val GRID = 24f
+
+        /** Kept clear on every side, since the dot reaches past the grid and was cut flat there. */
+        private const val MARGIN = 1f
+
+        /** How much larger than the grid the drawing's view must be to hold it at the grid's size. */
+        const val ROOM = (GRID + 2 * MARGIN) / GRID
         const val CENTRE = 12f
         const val RADIUS = 9.7f
         const val STROKE = 2.3f

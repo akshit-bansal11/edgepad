@@ -84,7 +84,7 @@ class ReconnectingScreen(
             val sideways = ui.landscape
             val gap = if (sideways) Space.L else GAP_DP
             grow()
-            val side = ui.dp(if (sideways) RING_SIDEWAYS_DP else RING_DP)
+            val side = ui.dp((if (sideways) RING_SIDEWAYS_DP else RING_DP) * OrbitDrawable.ROOM)
             add(loader, height = side, width = side)
             headline(ui.string(R.string.lost_title), Type.TITLE, gap).gravity = Gravity.CENTER
             body(ui.string(R.string.lost_body, laptop), BODY_GAP_DP).gravity = Gravity.CENTER
