@@ -547,12 +547,32 @@ public sealed class TrustStoreTests : IDisposable
         var store = NewStore();
         Assert.True(store.Grant(Friends));
 
-        using (new Blocked(Path.Combine(dir, "trusted-phone.txt")))
-        {
-            _ = store.SetPlayerTwoOnly(Friends, true);
-        }
+        var file = Path.Combine(dir, "trusted-phone.txt");
+        var before = File.ReadAllBytes(file);
 
+        // A folder where the temporary file goes: the trust file still reads and cannot be replaced.
+        Directory.CreateDirectory(file + ".tmp");
+
+        Assert.False(store.SetPlayerTwoOnly(Friends, true));
         Assert.True(store.IsPlayerTwoOnly(Friends));
+        Assert.False(store.SetPlayerTwoOnly(Friends, false));
+        Assert.True(store.IsPlayerTwoOnly(Friends));
+        Assert.Equal(before, File.ReadAllBytes(file));
+    }
+
+    [Fact]
+    public void NothingGivesAReservedAddressFullControl()
+    {
+        var store = NewStore();
+        Assert.True(store.TryReservePlayerTwo(Owners));
+
+        Assert.False(store.Grant(Owners));
+        Assert.False(store.Admit(Owners, Yes));
+        Assert.Empty(store.TrustedPhones);
+
+        store.Release(Owners);
+        Assert.True(store.Grant(Owners));
+        Assert.False(store.TryReservePlayerTwo(Owners));
     }
 
     [Fact]

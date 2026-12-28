@@ -140,4 +140,13 @@
   <data name="Access_NotSaved" xml:space="preserve">
     <value>无法将更改保存到受信任手机的文件中。</value>
   </data>
+  <data name="Pairing_FullControl" xml:space="preserve">
+    <value>未配对。这部手机已以完全控制方式配对。</value>
+  </data>
+  <data name="Pairing_Replaces" xml:space="preserve">
+    <value>这将替换已配对的手机。</value>
+  </data>
+  <data name="Pairing_ReplacesNamed" xml:space="preserve">
+    <value>这将替换已配对的手机：{0}。</value>
+  </data>
 </root>

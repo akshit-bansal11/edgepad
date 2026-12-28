@@ -43,6 +43,11 @@ internal interface IPairingQuestion : IDisposable
     {
     }
 
+    /// <summary>The code matched and the pairing is refused all the same, for the reason given.</summary>
+    void Refused(string reason)
+    {
+    }
+
     /// <summary>The code typed is not the one the phone shows; nothing was paired.</summary>
     void Mismatched();
 
@@ -63,6 +68,12 @@ internal static class PairingText
     public static string Warning => CoreStrings.Pairing_Warning;
 
     public static string NotFinished => CoreStrings.Pairing_NotFinished;
+
+    public static string FullControl => CoreStrings.Pairing_FullControl;
+
+    /// <summary>Says that the pairing takes the place of one already there, under its name when it has one.</summary>
+    public static string Replaces(string name) =>
+        name.Length > 0 ? CoreStrings.Pairing_ReplacesNamed.Fill(name) : CoreStrings.Pairing_Replaces;
 
     public static string Matched(string phoneName) => CoreStrings.Pairing_Matched.Fill(phoneName);
 
@@ -337,6 +348,33 @@ internal static class LinkResponder
         var matched = false;
         var name = PhoneLabel.Shown(request.Name);
 
+        // Set once the trust store has promised this pairing that the address gets no full control meanwhile.
+        var reserved = false;
+
+        // Asked before anything is sent that makes the phone keep a key: refused later, the phone would hold a key this
+        // laptop does not, and its old one would be gone.
+        bool MayKeep()
+        {
+            if (!playerTwoOnly)
+            {
+                return true;
+            }
+
+            reserved = trust.TryReservePlayerTwo(address);
+            if (!reserved)
+            {
+                outcome = PairingOutcome.Abandoned;
+                log($"Refused to pair {address} as player 2: it is already trusted with full control, or the trusted phones cannot be read");
+                // Not marked means it is the full control, not the file, that stands in the way.
+                if (!trust.IsPlayerTwoOnly(address))
+                {
+                    question?.Refused(PairingText.FullControl);
+                }
+            }
+
+            return reserved;
+        }
+
         bool ForgottenSince() => trust.Generation != trustGeneration || paired.Generation != pairedGeneration;
 
         LinkResult? Forgotten()
@@ -432,6 +470,11 @@ internal static class LinkResponder
                         return Forgotten();
                     }
 
+                    if (!MayKeep())
+                    {
+                        return null;
+                    }
+
                     LinkWire.Write(raw, LinkWire.Tag(LinkCrypto.QrLaptopProof(secret, transcript)));
                 }
                 finally
@@ -444,7 +487,11 @@ internal static class LinkResponder
 
             var asked = new TaskCompletionSource<string?>(TaskCreationOptions.RunContinuationsAsynchronously);
             question = prompt.Show(name, PairingText.SourceOf(remote), digits => asked.TrySetResult(digits), () => asked.TrySetResult(null));
-            question.Allows(PairingText.Access(playerTwoOnly));
+            // The id is one already paired: pairing again takes that entry's place, and the owner is told before typing.
+            var idPairing = Convert.ToHexStringLower(request.PhoneId);
+            var old = paired.List().Where(pairing => string.Equals(pairing.Id, idPairing, StringComparison.OrdinalIgnoreCase)).ToList();
+            var access = PairingText.Access(playerTwoOnly);
+            question.Allows(old.Count == 0 ? access : $"{access}\n{PairingText.Replaces(old[0].Name)}");
 
             // From here the prompt is up: any end not named below (a read that fails or times out after the code) is an
             // unanswered prompt and holds this host off, or a phone could raise the prompt, drop out and raise it again.
@@ -494,6 +541,11 @@ internal static class LinkResponder
                 return null;
             }
 
+            if (!MayKeep())
+            {
+                return null;
+            }
+
             matched = true;
             LinkWire.Write(raw, LinkWire.Tag(LinkCrypto.LaptopTag(prk, transcript, pairing: true)));
             question.Matched();
@@ -540,6 +592,11 @@ internal static class LinkResponder
             if (prk is not null)
             {
                 CryptographicOperations.ZeroMemory(prk);
+            }
+
+            if (reserved)
+            {
+                trust.Release(address);
             }
 
             if (matched)

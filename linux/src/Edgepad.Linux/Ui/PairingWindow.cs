@@ -200,6 +200,8 @@ internal static class PairingWindow
     {
         public void Allows(string sentence) => allows(sentence);
 
+        public void Refused(string reason) => tell(reason, false);
+
         public void Matched() => tell(PairingText.Matched(phone), false);
 
         public void Mismatched() => tell(PairingText.Mismatched, false);

@@ -140,4 +140,13 @@
   <data name="Access_NotSaved" xml:space="preserve">
     <value>신뢰하는 휴대전화 파일에 변경 사항을 저장할 수 없어요.</value>
   </data>
+  <data name="Pairing_FullControl" xml:space="preserve">
+    <value>페어링하지 않았어요. 이 휴대전화는 이미 전체 제어로 페어링되어 있어요.</value>
+  </data>
+  <data name="Pairing_Replaces" xml:space="preserve">
+    <value>이미 페어링된 휴대전화를 대체해요.</value>
+  </data>
+  <data name="Pairing_ReplacesNamed" xml:space="preserve">
+    <value>이미 페어링된 휴대전화를 대체해요: {0}.</value>
+  </data>
 </root>

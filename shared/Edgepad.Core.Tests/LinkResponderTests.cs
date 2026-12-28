@@ -163,12 +163,21 @@ public sealed class LinkResponderTests : IDisposable
 
         var (phoneEnd, laptopEnd) = Duplex.Create();
         var laptopSide = Laptop(laptopEnd);
-        _ = LinkInitiator.Pair(phoneEnd, PhoneId, PhoneName, ShowOnPhone);
+        var refused = LinkInitiator.Pair(phoneEnd, PhoneId, PhoneName, ShowOnPhone);
 
+        // The phone was given nothing to keep a key on, and the one it has still resumes.
         Assert.Null(await laptopSide);
+        Assert.Null(refused.Secure);
+        Assert.Contains("refused", owner.Told);
         Assert.True(paired.TryGet(Convert.ToHexStringLower(PhoneId), out var key, out _));
         Assert.Equal(owners.PairingKey, key);
         Assert.Equal(before, File.ReadAllBytes(file));
+
+        var (againEnd, resumeEnd) = Duplex.Create();
+        var resumeSide = Laptop(resumeEnd);
+        var again = LinkInitiator.Resume(againEnd, PhoneId, LaptopId, owners.PairingKey);
+        Assert.NotNull(again.Secure);
+        Assert.NotNull(await resumeSide);
     }
 
     [Fact]
@@ -858,6 +867,8 @@ public sealed class LinkResponderTests : IDisposable
             public void Matched() => owner.told.Enqueue("matched");
 
             public void Mismatched() => owner.told.Enqueue("mismatched");
+
+            public void Refused(string reason) => owner.told.Enqueue("refused");
 
             public void Finished(bool paired) => owner.told.Enqueue($"finished:{paired}");
 

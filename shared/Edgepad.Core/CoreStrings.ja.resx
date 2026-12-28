@@ -140,4 +140,13 @@
   <data name="Access_NotSaved" xml:space="preserve">
     <value>信頼済みスマホのファイルに変更を保存できませんでした。</value>
   </data>
+  <data name="Pairing_FullControl" xml:space="preserve">
+    <value>ペアリングできませんでした。このスマホはすでにフルコントロールでペアリングされています。</value>
+  </data>
+  <data name="Pairing_Replaces" xml:space="preserve">
+    <value>ペアリング済みのスマホと置き換わります。</value>
+  </data>
+  <data name="Pairing_ReplacesNamed" xml:space="preserve">
+    <value>ペアリング済みのスマホと置き換わります：{0}。</value>
+  </data>
 </root>

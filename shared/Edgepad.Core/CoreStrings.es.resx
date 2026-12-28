@@ -140,4 +140,13 @@ Escanea solo un código que hayas visto aparecer en tu propio portátil.</value>
   <data name="Access_NotSaved" xml:space="preserve">
     <value>No se pudo guardar el cambio en el archivo de teléfonos de confianza.</value>
   </data>
+  <data name="Pairing_FullControl" xml:space="preserve">
+    <value>No se vinculó. Este teléfono ya está vinculado con control total.</value>
+  </data>
+  <data name="Pairing_Replaces" xml:space="preserve">
+    <value>Esto sustituye al teléfono ya vinculado.</value>
+  </data>
+  <data name="Pairing_ReplacesNamed" xml:space="preserve">
+    <value>Esto sustituye al teléfono ya vinculado: {0}.</value>
+  </data>
 </root>

@@ -1,4 +1,5 @@
 using Edgepad.Net;
+using Edgepad.Trust;
 using Xunit;
 
 namespace Edgepad.Tests;
@@ -696,6 +697,33 @@ public sealed class AdmissionTests
         Assert.True(admission.JoinsAsPlayerTwo(PhoneB));
         Assert.True(admission.JoinsAsPlayerTwo(null));
         Assert.False(admission.JoinsAsPlayerTwo(PhoneA));
+    }
+
+    [Fact]
+    public void MakingTheConnectedPhonePlayerTwoEndsItsSession()
+    {
+        var dir = Path.Combine(Path.GetTempPath(), "edgepad-tests-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var trust = new TrustStore(Path.Combine(dir, "trusted-phone.txt"));
+            var ended = new List<Session>();
+            var rules = Admission<Session>.For(trust, () => true, ended.Add);
+            Assert.True(trust.Grant(PhoneA));
+            var a = new Session();
+            Assert.True(rules.AddCandidate(a, PhoneA));
+            Assert.True(rules.Admit(a, out _, out _));
+            Assert.True(trust.JoinsAsPlayerTwo(PhoneB));
+            Assert.False(rules.PlayerTwoOnly(PhoneA));
+
+            Assert.True(trust.SetPlayerTwoOnly(PhoneA, true));
+
+            Assert.Equal([a], ended);
+            Assert.True(rules.PlayerTwoOnly(PhoneA));
+        }
+        finally
+        {
+            Directory.Delete(dir, recursive: true);
+        }
     }
 
     private Session Connect(string address)

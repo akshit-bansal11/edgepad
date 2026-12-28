@@ -140,4 +140,13 @@ Ne scannez qu’un code que vous avez vu apparaître sur votre propre ordinateur
   <data name="Access_NotSaved" xml:space="preserve">
     <value>La modification n’a pas pu être enregistrée dans le fichier des téléphones approuvés.</value>
   </data>
+  <data name="Pairing_FullControl" xml:space="preserve">
+    <value>Non associé. Ce téléphone est déjà associé avec le contrôle total.</value>
+  </data>
+  <data name="Pairing_Replaces" xml:space="preserve">
+    <value>Ceci remplace le téléphone déjà associé.</value>
+  </data>
+  <data name="Pairing_ReplacesNamed" xml:space="preserve">
+    <value>Ceci remplace le téléphone déjà associé : {0}.</value>
+  </data>
 </root>

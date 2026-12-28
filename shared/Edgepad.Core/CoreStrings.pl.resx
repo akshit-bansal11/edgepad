@@ -140,4 +140,13 @@ Skanuj tylko kod, który widziałeś na ekranie własnego laptopa.</value>
   <data name="Access_NotSaved" xml:space="preserve">
     <value>Nie udało się zapisać zmiany w pliku zaufanych telefonów.</value>
   </data>
+  <data name="Pairing_FullControl" xml:space="preserve">
+    <value>Nie sparowano. Ten telefon jest już sparowany z pełną kontrolą.</value>
+  </data>
+  <data name="Pairing_Replaces" xml:space="preserve">
+    <value>To zastąpi już sparowany telefon.</value>
+  </data>
+  <data name="Pairing_ReplacesNamed" xml:space="preserve">
+    <value>To zastąpi już sparowany telefon: {0}.</value>
+  </data>
 </root>

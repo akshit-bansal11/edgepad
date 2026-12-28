@@ -140,4 +140,13 @@ Só escaneie um código que você viu aparecer no seu próprio notebook.</value>
   <data name="Access_NotSaved" xml:space="preserve">
     <value>Não foi possível salvar a alteração no arquivo de celulares confiáveis.</value>
   </data>
+  <data name="Pairing_FullControl" xml:space="preserve">
+    <value>Não pareado. Este celular já está pareado com controle total.</value>
+  </data>
+  <data name="Pairing_Replaces" xml:space="preserve">
+    <value>Isto substitui o celular já pareado.</value>
+  </data>
+  <data name="Pairing_ReplacesNamed" xml:space="preserve">
+    <value>Isto substitui o celular já pareado: {0}.</value>
+  </data>
 </root>

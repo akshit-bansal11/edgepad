@@ -141,4 +141,13 @@ Scan alleen een code die je op je eigen laptop zag verschijnen.</value>
   <data name="Access_NotSaved" xml:space="preserve">
     <value>De wijziging kon niet worden opgeslagen in het bestand met vertrouwde telefoons.</value>
   </data>
+  <data name="Pairing_FullControl" xml:space="preserve">
+    <value>Niet gekoppeld. Deze telefoon is al gekoppeld met volledige bediening.</value>
+  </data>
+  <data name="Pairing_Replaces" xml:space="preserve">
+    <value>Dit vervangt de al gekoppelde telefoon.</value>
+  </data>
+  <data name="Pairing_ReplacesNamed" xml:space="preserve">
+    <value>Dit vervangt de al gekoppelde telefoon: {0}.</value>
+  </data>
 </root>

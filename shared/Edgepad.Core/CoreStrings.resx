@@ -146,4 +146,13 @@ Only scan a code you watched appear on your own laptop.</value>
   <data name="Access_NotSaved" xml:space="preserve">
     <value>The change could not be saved to the trusted phones’ file.</value>
   </data>
+  <data name="Pairing_FullControl" xml:space="preserve">
+    <value>Not paired. This phone is already paired with full control.</value>
+  </data>
+  <data name="Pairing_Replaces" xml:space="preserve">
+    <value>This replaces the phone already paired.</value>
+  </data>
+  <data name="Pairing_ReplacesNamed" xml:space="preserve">
+    <value>This replaces the phone already paired: {0}.</value>
+  </data>
 </root>

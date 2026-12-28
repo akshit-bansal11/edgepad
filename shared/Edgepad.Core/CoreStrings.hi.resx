@@ -140,4 +140,13 @@
   <data name="Access_NotSaved" xml:space="preserve">
     <value>यह बदलाव भरोसेमंद फ़ोन की फ़ाइल में सेव नहीं हो सका।</value>
   </data>
+  <data name="Pairing_FullControl" xml:space="preserve">
+    <value>पेयर नहीं हुआ। यह फ़ोन पहले से पूरे नियंत्रण के साथ पेयर है।</value>
+  </data>
+  <data name="Pairing_Replaces" xml:space="preserve">
+    <value>यह पहले से पेयर किए गए फ़ोन की जगह लेगा।</value>
+  </data>
+  <data name="Pairing_ReplacesNamed" xml:space="preserve">
+    <value>यह पहले से पेयर किए गए फ़ोन की जगह लेगा: {0}।</value>
+  </data>
 </root>

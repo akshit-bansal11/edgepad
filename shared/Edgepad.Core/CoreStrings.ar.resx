@@ -140,4 +140,13 @@
   <data name="Access_NotSaved" xml:space="preserve">
     <value>تعذر حفظ التغيير في ملف الهواتف الموثوقة.</value>
   </data>
+  <data name="Pairing_FullControl" xml:space="preserve">
+    <value>لم يتم الاقتران. هذا الهاتف مقترن بالفعل بتحكم كامل.</value>
+  </data>
+  <data name="Pairing_Replaces" xml:space="preserve">
+    <value>يحل هذا محل الهاتف المقترن سابقًا.</value>
+  </data>
+  <data name="Pairing_ReplacesNamed" xml:space="preserve">
+    <value>يحل هذا محل الهاتف المقترن سابقًا: {0}.</value>
+  </data>
 </root>

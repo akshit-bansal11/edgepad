@@ -140,4 +140,13 @@ Scansiona solo un codice che hai visto comparire sul tuo portatile.</value>
   <data name="Access_NotSaved" xml:space="preserve">
     <value>Non è stato possibile salvare la modifica nel file dei telefoni autorizzati.</value>
   </data>
+  <data name="Pairing_FullControl" xml:space="preserve">
+    <value>Non associato. Questo telefono è già associato con il controllo completo.</value>
+  </data>
+  <data name="Pairing_Replaces" xml:space="preserve">
+    <value>Sostituisce il telefono già associato.</value>
+  </data>
+  <data name="Pairing_ReplacesNamed" xml:space="preserve">
+    <value>Sostituisce il telefono già associato: {0}.</value>
+  </data>
 </root>

@@ -140,4 +140,13 @@ Yalnızca kendi dizüstünüzde belirdiğini gördüğünüz bir kodu tarayın.<
   <data name="Access_NotSaved" xml:space="preserve">
     <value>Değişiklik güvenilen telefonlar dosyasına kaydedilemedi.</value>
   </data>
+  <data name="Pairing_FullControl" xml:space="preserve">
+    <value>Eşleştirilmedi. Bu telefon zaten tam denetimle eşleştirilmiş.</value>
+  </data>
+  <data name="Pairing_Replaces" xml:space="preserve">
+    <value>Bu, zaten eşleştirilmiş telefonun yerini alır.</value>
+  </data>
+  <data name="Pairing_ReplacesNamed" xml:space="preserve">
+    <value>Bu, zaten eşleştirilmiş telefonun yerini alır: {0}.</value>
+  </data>
 </root>

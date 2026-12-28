@@ -79,6 +79,8 @@ internal sealed class PairingPrompt(SynchronizationContext ui, Action<string, Ac
 
         public void Allows(string sentence) => Post(() => window?.Allows(sentence));
 
+        public void Refused(string reason) => Post(() => window?.Tell(reason, Outcome.Bad));
+
         public void Matched() => Post(() => window?.Tell(PairingText.Matched(phone), Outcome.Neutral));
 
         public void Mismatched() => Post(() => window?.Tell(PairingText.Mismatched, Outcome.Bad));

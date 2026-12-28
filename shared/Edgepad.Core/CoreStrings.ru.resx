@@ -140,4 +140,13 @@
   <data name="Access_NotSaved" xml:space="preserve">
     <value>Не удалось сохранить изменение в файле доверенных телефонов.</value>
   </data>
+  <data name="Pairing_FullControl" xml:space="preserve">
+    <value>Не сопряжено. Этот телефон уже сопряжён с полным доступом.</value>
+  </data>
+  <data name="Pairing_Replaces" xml:space="preserve">
+    <value>Это заменит уже сопряжённый телефон.</value>
+  </data>
+  <data name="Pairing_ReplacesNamed" xml:space="preserve">
+    <value>Это заменит уже сопряжённый телефон: {0}.</value>
+  </data>
 </root>

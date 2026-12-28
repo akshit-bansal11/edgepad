@@ -332,23 +332,15 @@ internal sealed class NetworkServer(
     /// </summary>
     private void OnDeviceId(string address, string deviceId)
     {
-        if (PairedLinks.IdOf(address) is not { } id)
+        // A player 2's word about which phone it is removes nobody's pairing: it could name the owner's.
+        if (PairedLinks.IdOf(address) is not { } id || trust.IsPlayerTwoOnly(address))
         {
             return;
         }
 
-        // A phone that was player 2 only stays that under its new pairing.
-        var marked = false;
         foreach (var (older, _) in paired.SetDeviceId(id, deviceId))
         {
-            var gone = PairedLinks.AddressOf(older);
-            marked |= trust.IsPlayerTwoOnly(gone);
-            _ = trust.ForgetOne(gone, closeQuestions: false);
-        }
-
-        if (marked)
-        {
-            _ = trust.SetPlayerTwoOnly(address, true);
+            _ = trust.ForgetOne(PairedLinks.AddressOf(older), closeQuestions: false);
         }
     }
 }

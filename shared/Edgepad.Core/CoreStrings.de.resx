@@ -140,4 +140,13 @@ Scanne nur einen Code, den du auf deinem eigenen Laptop hast erscheinen sehen.</
   <data name="Access_NotSaved" xml:space="preserve">
     <value>Die Änderung konnte nicht in der Datei der vertrauten Handys gespeichert werden.</value>
   </data>
+  <data name="Pairing_FullControl" xml:space="preserve">
+    <value>Nicht gekoppelt. Dieses Handy ist bereits mit voller Kontrolle gekoppelt.</value>
+  </data>
+  <data name="Pairing_Replaces" xml:space="preserve">
+    <value>Dies ersetzt das bereits gekoppelte Handy.</value>
+  </data>
+  <data name="Pairing_ReplacesNamed" xml:space="preserve">
+    <value>Dies ersetzt das bereits gekoppelte Handy: {0}.</value>
+  </data>
 </root>

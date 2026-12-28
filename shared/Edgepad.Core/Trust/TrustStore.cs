@@ -52,6 +52,9 @@ internal sealed class TrustStore(string path, Func<long>? clock = null)
     // Marked phones whose mark did not reach the disk: held for this run all the same.
     private readonly HashSet<string> unsavedMarks = new(StringComparer.OrdinalIgnoreCase);
 
+    // Addresses a player-2 pairing under way has been promised: nothing may give them full control until it is over.
+    private readonly HashSet<string> reserved = new(StringComparer.OrdinalIgnoreCase);
+
     // Set while the owner is being asked about one phone. A second phone arriving then is refused unasked
     // rather than stacking a second question on the first, which the owner could answer for the wrong phone.
     private bool asking;
@@ -126,6 +129,33 @@ internal sealed class TrustStore(string path, Func<long>? clock = null)
     }
 
     /// <summary>
+    /// <see cref="CanPairAsPlayerTwo"/>, held until <see cref="Release"/>: asked before the phone is told anything that
+    /// makes it keep a key, so that the answer cannot change under it.
+    /// </summary>
+    public bool TryReservePlayerTwo(string address)
+    {
+        lock (gate)
+        {
+            if (!CanPairAsPlayerTwo(address))
+            {
+                return false;
+            }
+
+            reserved.Add(address);
+            return true;
+        }
+    }
+
+    /// <summary>Ends a <see cref="TryReservePlayerTwo"/>.</summary>
+    public void Release(string address)
+    {
+        lock (gate)
+        {
+            reserved.Remove(address);
+        }
+    }
+
+    /// <summary>
     /// The owner's choice for a trusted phone. False when it could not be written down: a mark being set then still
     /// holds for this run, and a mark being lifted stays.
     /// </summary>
@@ -135,7 +165,7 @@ internal sealed class TrustStore(string path, Func<long>? clock = null)
         lock (gate)
         {
             var read = TryRead(out var trusted);
-            if (read && !Holds(trusted, address))
+            if ((read && !Holds(trusted, address)) || (!playerTwoOnly && reserved.Contains(address)))
             {
                 return false;
             }
@@ -258,7 +288,7 @@ internal sealed class TrustStore(string path, Func<long>? clock = null)
             }
 
             // Settled again after the wait: a file edited by hand in that minute is still the one that counts.
-            if (!TryRead(out var trusted))
+            if (!TryRead(out var trusted) || (!playerTwoOnly && reserved.Contains(address)))
             {
                 return false;
             }
@@ -314,6 +344,12 @@ internal sealed class TrustStore(string path, Func<long>? clock = null)
             if (!TryRead(out var trusted))
             {
                 Log.Write($"Did not trust {address}: the trusted phones cannot be read");
+                return false;
+            }
+
+            if (!playerTwoOnly && reserved.Contains(address))
+            {
+                Log.Write($"Did not trust {address}: it is pairing as player 2");
                 return false;
             }
 
