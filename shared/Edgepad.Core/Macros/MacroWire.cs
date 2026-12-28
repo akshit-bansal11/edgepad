@@ -53,16 +53,21 @@ internal static class MacroWire
     /// </summary>
     public static string Page(IReadOnlyList<Macro> macros, IReadOnlyList<MacroFolder> folders, int start, int folder, string query)
     {
-        var matches = new List<int>();
+        var shown = new List<int>();
         for (var index = 0; index < macros.Count; index++)
         {
             var number = Number(folders, macros[index].Folder);
-            var inFolder = folder == 0
-                || (folder == HomeFolder ? number == 0 || folders[number - 1].Scene : number == folder);
-            if (inFolder && macros[index].Name.Contains(query, StringComparison.OrdinalIgnoreCase))
+            if (folder == 0 || (folder == HomeFolder ? number == 0 || folders[number - 1].Scene : number == folder))
             {
-                matches.Add(index);
+                shown.Add(index);
             }
+        }
+
+        // Near names only when no name holds the query as typed.
+        var matches = shown.FindAll(index => macros[index].Name.Contains(query, StringComparison.OrdinalIgnoreCase));
+        if (matches.Count == 0)
+        {
+            matches = shown.FindAll(index => NearName.Holds(macros[index].Name, query));
         }
 
         var page = new StringBuilder(string.Create(CultureInfo.InvariantCulture, $"{start}/{matches.Count}/"));
