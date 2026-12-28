@@ -33,7 +33,7 @@ internal sealed class PairPhoneWindow
     private bool closed;
 
     // The phone's input is held while the code is on screen.
-    private IDisposable? held;
+    private readonly IDisposable held;
 
     private PairPhoneWindow(QrPairing qr, string text)
     {

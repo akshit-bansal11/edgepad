@@ -1,4 +1,5 @@
 using System.Windows.Forms.Automation;
+using Edgepad.Injection;
 using Edgepad.Net;
 
 namespace Edgepad.Ui;

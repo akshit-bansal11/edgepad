@@ -24,7 +24,9 @@ public final class PromptGate: @unchecked Sendable {
         open += 1
         let run = Array(watchers.values)
         lock.unlock()
-        run.forEach { $0() }
+        for body in run {
+            body()
+        }
         return Hold(self)
     }
 
