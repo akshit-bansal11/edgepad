@@ -184,8 +184,9 @@ internal static class Notifier
         writer.WriteString(app);
         writer.WriteUInt32(0);
         writer.WriteString(OwnIcon);
-        writer.WriteString(Markup(summary));
-        writer.WriteString(Markup(body));
+        var shown = Texts(summary, body);
+        writer.WriteString(shown.Summary);
+        writer.WriteString(shown.Body);
         var actions = writer.WriteArrayStart(DBusType.String);
         if (action is { } offered)
         {
