@@ -569,7 +569,7 @@ class Ui(
                 addState(
                     intArrayOf(android.R.attr.state_pressed),
                     GradientDrawable().apply {
-                        setColor(palette.faint)
+                        setColor(palette.ink)
                         alpha = PRESS_ALPHA
                         cornerRadius = corner
                     },
@@ -867,8 +867,8 @@ class Ui(
         /** Switch knobs and slider thumbs are white in both themes, as on iOS. */
         const val KNOB_COLOR = Color.WHITE
 
-        /** A press darkens by the faint colour at this alpha, so it shows on a card and on the ground alike. */
-        const val PRESS_ALPHA = 200
+        /** A press lays ink over the control at this alpha: it shows on a card and the ground, and the label reads. */
+        const val PRESS_ALPHA = 31
 
         const val TICK_ALPHA = 128
 
