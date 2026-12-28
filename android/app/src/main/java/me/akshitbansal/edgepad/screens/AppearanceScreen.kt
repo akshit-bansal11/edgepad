@@ -16,6 +16,7 @@ import me.akshitbansal.edgepad.Settings
 import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.Type
 import me.akshitbansal.edgepad.surface.Backdrop
+import me.akshitbansal.edgepad.surface.SurfaceInks
 import java.util.Date
 import kotlin.math.roundToInt
 
@@ -298,7 +299,7 @@ object AppearanceScreen {
 
         private val density = resources.displayMetrics.density
         private val palette = Palette.of(context)
-        private var backdrop = Backdrop(settings, density, palette.background).also { it.load(this) }
+        private var backdrop = Backdrop(settings, density, palette.background)
         private val clock = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
         private val caption = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
         private val corner = context.getString(R.string.dial_volume_short)
@@ -307,22 +308,33 @@ object AppearanceScreen {
         init {
             contentDescription = context.getString(R.string.background_preview_description)
             dress()
+            load()
         }
 
-        /** The hub's own colours over the background: the control colour when one is chosen, else the theme's ink. */
+        // A picture proves dark or light only once decoded.
+        private fun load() {
+            backdrop.load(this) {
+                dress()
+                invalidate()
+            }
+        }
+
+        /** The hub's own colours over the background, the ones the surface draws with there. */
         private fun dress() {
-            clock.color = settings.controlColor ?: palette.ink
+            val inks = SurfaceInks(palette, backdrop, settings.controlColor)
+            clock.color = inks.ink
             clock.typeface = Type.black
             clock.textSize = sp(CLOCK_SP)
-            caption.color = settings.controlColor ?: palette.dim
+            caption.color = if (backdrop.themed) settings.controlColor ?: palette.dim else inks.dim
             caption.typeface = Type.bold
             caption.textSize = sp(CAPTION_SP)
         }
 
         /** Re-reads the settings; the backdrop reads them once, when it is made. */
         fun update() {
+            backdrop = Backdrop(settings, density, palette.background)
             dress()
-            backdrop = Backdrop(settings, density, palette.background).also { it.load(this) }
+            load()
             // Before the first layout there is no size, and an image cannot be cropped to nothing.
             if (width > 0 && height > 0) backdrop.resize(width, height)
             invalidate()

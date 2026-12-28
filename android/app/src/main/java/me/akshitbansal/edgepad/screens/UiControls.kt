@@ -300,7 +300,9 @@ internal fun Ui.ruler(
                 0,
                 0,
             ).takeIf { dots }
-        thumb = HandleArt(dp(THUMB_DP), Ui.KNOB_COLOR, palette.line, dp(Space.HAIR).toFloat())
+        // A white thumb on the light theme's white card needs a rim that shows: the track's ink, 3:1 on the card.
+        val rim = if (palette.dark) palette.line else palette.track
+        thumb = HandleArt(dp(THUMB_DP), Ui.KNOB_COLOR, rim, dp(Space.HAIR).toFloat())
         progressTintList = null
         progressBackgroundTintList = null
         thumbTintList = null

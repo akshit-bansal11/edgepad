@@ -95,34 +95,13 @@ class ControlSurface(
     internal val backdrop =
         Backdrop(settings, density, palette.background).also { it.load(this) { (context as? Activity)?.recreate() } }
 
-    // The colour the controls are drawn in, its dimmed forms, and the accent for what is live. On the theme's
-    // own background they are the theme's; on a colour, gradient or image, whichever of white or black and of
-    // the two themes' accents reads on it. A control colour the user chose is both ink and accent.
-    private val controlColor = settings.controlColor
-    internal val ink =
-        controlColor ?: when {
-            backdrop.themed -> palette.ink
-            backdrop.isDark -> Color.WHITE
-            else -> Color.BLACK
-        }
-    internal val accent =
-        controlColor ?: when {
-            backdrop.themed -> palette.accent
-
-            // The palette holds only the theme in use; a colour, gradient or image picks by its own lightness.
-            backdrop.isDark -> ThemeColours.DARK_ACCENT
-
-            else -> ThemeColours.LIGHT_ACCENT
-        }
-    internal val onAccent =
-        when {
-            controlColor != null -> if (backdrop.isDark) Color.BLACK else Color.WHITE
-            backdrop.themed -> palette.onAccent
-            backdrop.isDark -> ThemeColours.DARK_ON_ACCENT
-            else -> Color.WHITE
-        }
-    internal val dim = ink and RGB_MASK or DIM_ALPHA
-    internal val faint = ink and RGB_MASK or FAINT_ALPHA
+    // What the controls are drawn in over that background: see [SurfaceInks].
+    private val inks = SurfaceInks(palette, backdrop, settings.controlColor)
+    internal val ink = inks.ink
+    internal val accent = inks.accent
+    internal val onAccent = inks.onAccent
+    internal val dim = inks.dim
+    internal val faint = inks.faint
 
     /**
      * The shapes the user has drawn, decoded once here rather than on every touch. A stored set that
@@ -975,7 +954,6 @@ class ControlSurface(
         private const val CAPTION_TINT_ALPHA = 0.14f
         internal const val CAPTION_PAD_X_DP = 14f
 
-        private const val FAINT_ALPHA = 0x40000000
 
         /** How long region select waits for its drag before the pad goes back to clicking on taps. */
         private const val SELECT_MS = 30_000L
@@ -1033,4 +1011,44 @@ enum class PadMode {
 
     /** The trackpad refuses every touch, so a palm or a pocket does nothing. Dials and media stay live. */
     PAD_LOCKED,
+}
+
+/**
+ * The colour the controls are drawn in over [backdrop], its dimmed forms, and the accent for what is live. On the
+ * theme's own background they are the theme's; on a colour, gradient or image, whichever of white or black and of the
+ * two themes' accents reads on it. A control colour the user chose is both ink and accent.
+ */
+internal class SurfaceInks(
+    palette: Palette,
+    backdrop: Backdrop,
+    control: Int?,
+) {
+    val ink =
+        control ?: when {
+            backdrop.themed -> palette.ink
+            backdrop.isDark -> Color.WHITE
+            else -> Color.BLACK
+        }
+    val accent =
+        control ?: when {
+            backdrop.themed -> palette.accent
+
+            // The palette holds only the theme in use; a colour, gradient or image picks by its own lightness.
+            backdrop.isDark -> ThemeColours.DARK_ACCENT
+
+            else -> ThemeColours.LIGHT_ACCENT
+        }
+    val onAccent =
+        when {
+            control != null -> if (backdrop.isDark) Color.BLACK else Color.WHITE
+            backdrop.themed -> palette.onAccent
+            backdrop.isDark -> ThemeColours.DARK_ON_ACCENT
+            else -> Color.WHITE
+        }
+    val dim = ink and RGB_MASK or DIM_ALPHA
+    val faint = ink and RGB_MASK or FAINT_ALPHA
+
+    private companion object {
+        const val FAINT_ALPHA = 0x40000000
+    }
 }

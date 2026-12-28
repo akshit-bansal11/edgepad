@@ -27,6 +27,7 @@ import me.akshitbansal.edgepad.overlayScale
 import me.akshitbansal.edgepad.protocol.BatteryKind
 import me.akshitbansal.edgepad.resetOverlays
 import me.akshitbansal.edgepad.setOverlayAt
+import me.akshitbansal.edgepad.surface.Backdrop
 import me.akshitbansal.edgepad.surface.BatteryChips
 import me.akshitbansal.edgepad.surface.BatteryRow
 import me.akshitbansal.edgepad.surface.BatteryStrip
@@ -44,6 +45,7 @@ import me.akshitbansal.edgepad.surface.PieceGeometry
 import me.akshitbansal.edgepad.surface.RulerGeometry
 import me.akshitbansal.edgepad.surface.RulerPainter
 import me.akshitbansal.edgepad.surface.Seek
+import me.akshitbansal.edgepad.surface.SurfaceInks
 import me.akshitbansal.edgepad.surface.SurfacePainter
 import me.akshitbansal.edgepad.surface.WidgetPainter
 import kotlin.math.abs
@@ -218,7 +220,10 @@ object OverlayLayoutScreen {
                 pathEffect = DashPathEffect(floatArrayOf(DASH_DP * density, DASH_GAP_DP * density), 0f)
             }
 
-        // The real surface behind the pieces, with made-up content: the same painters the surface draws with.
+        // The real surface behind the pieces, with made-up content: the same background, inks and painters. Drawn
+        // on the theme's ground instead, colours chosen for a dark background were white on white.
+        private val backdrop = Backdrop(settings, density, palette.background).also { it.load(this) }
+        private val inks = SurfaceInks(palette, backdrop, settings.controlColor)
         private val ruler = RulerPainter(resources.displayMetrics, settings.dialLength, settings.dialHeight)
         private val surfacePainter = newPainter(false)
 
@@ -283,35 +288,35 @@ object OverlayLayoutScreen {
             fun c(color: Int) = if (dimmed) faded(color) else color
             return SurfacePainter(
                 context,
-                c(palette.ink),
-                c(palette.accent),
-                c(palette.dim),
-                c(palette.faint),
-                c(palette.onAccent),
-                palette.dark,
+                c(inks.ink),
+                c(inks.accent),
+                c(inks.dim),
+                c(inks.faint),
+                c(inks.onAccent),
+                backdrop.isDark,
                 settings.overlayScale(Overlay.NOW_PLAYING),
                 settings.overlayScale(Overlay.TRANSPORT),
                 ruler,
             ).also {
-                it.titlePaint.color = c(palette.ink)
-                it.subPaint.color = c(palette.dim)
+                it.titlePaint.color = c(inks.ink)
+                it.subPaint.color = c(inks.dim)
             }
         }
 
         // The widgets are drawn by the painter the surface uses, with made-up values, so what is dragged is what the
         // surface shows, at the size and in the style chosen for it.
-        private val painter = WidgetPainter(context, settings, palette.ink, palette.accent, true).also { it.sample() }
+        private val painter = WidgetPainter(context, settings, inks.ink, inks.accent, true, backdrop.isDark).also { it.sample() }
 
         // The rest of the surface at 38 %: the four top buttons with their icons, and the battery strip.
         private val topIcons =
             listOf(R.drawable.ic_controls, R.drawable.ic_set_keyboard, R.drawable.ic_settings, R.drawable.ic_lock)
-                .map { id -> checkNotNull(context.getDrawable(id)).mutate().apply { setTint(faded(palette.dim)) } }
+                .map { id -> checkNotNull(context.getDrawable(id)).mutate().apply { setTint(faded(inks.dim)) } }
         private val strip =
             BatteryStrip(
                 context,
-                faded(palette.ink),
-                faded(palette.accent),
-                faded(palette.dim),
+                faded(inks.ink),
+                faded(inks.accent),
+                faded(inks.dim),
                 faded(palette.danger),
             )
         private var topShift = 0f
@@ -338,6 +343,7 @@ object OverlayLayoutScreen {
             oldh: Int,
         ) {
             super.onSizeChanged(w, h, oldw, oldh)
+            backdrop.resize(w, h)
             layoutSurface(w, h)
             ghosts.clear()
             val touch = Space.TOUCH * density
@@ -570,6 +576,7 @@ object OverlayLayoutScreen {
 
         // Under the grid: the surface at 38 % where it cannot be moved, then the overlays at full strength.
         override fun drawBelow(canvas: Canvas) {
+            backdrop.draw(canvas)
             strip.draw(canvas)
             for (i in topIcons.indices) dimPainter.drawTopButton(canvas, ghosts[i], topIcons[i], false, false)
             for (i in dials.indices) {
@@ -628,6 +635,8 @@ object OverlayLayoutScreen {
             val hh = half[1]
             if (hw <= 0f || hh <= 0f) return
             val s = minOf(PREVIEW_FILL * pw / (2 * hw), PREVIEW_FILL * ph / (2 * hh), PREVIEW_MAX)
+            // The same ground as behind the canvas, or the inks have nothing to read on.
+            backdrop.draw(canvas)
             canvas.save()
             canvas.translate(pw / 2f, ph / 2f)
             canvas.scale(s, s)
