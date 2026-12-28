@@ -598,6 +598,7 @@ internal fun MainActivity.probeManual(
     thread(name = "edgepad-probe-address") {
         val found = probeAddress(address)
         handler.post {
+            if (isFinishing || isDestroyed) return@post
             if (found == null) {
                 picker.setMessage(getString(R.string.address_no_laptop))
             } else {
