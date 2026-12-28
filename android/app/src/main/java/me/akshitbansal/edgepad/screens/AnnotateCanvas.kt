@@ -105,6 +105,9 @@ class AnnotateCanvas(
     private var lastSent: WirePoint? = null
     private var fingerDown = false
 
+    // The pointer the stroke began with: it alone draws and ends it.
+    private var leader = 0
+
     // Where the laser dot is drawn, in view pixels, while a finger is down on a laser pad.
     private var dotX = 0f
     private var dotY = 0f
@@ -422,6 +425,7 @@ class AnnotateCanvas(
                 requestUnbufferedDispatch(event)
                 parent?.requestDisallowInterceptTouchEvent(true)
                 fingerDown = true
+                leader = event.getPointerId(0)
                 dotX = event.x
                 dotY = event.y
                 trailCount = 0
@@ -447,13 +451,16 @@ class AnnotateCanvas(
                 }
             }
 
-            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
-                if (fingerDown) {
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP, MotionEvent.ACTION_CANCEL -> {
+                val index = event.actionIndex
+                val lifted = event.actionMasked != MotionEvent.ACTION_POINTER_UP || event.getPointerId(index) == leader
+                if (fingerDown && lifted) {
                     fingerDown = false
                     removeCallbacks(beat)
                     // The up is always sent, even on a cancel: a stroke the laptop never sees end stays open.
-                    emit(box.toWire(event.x, event.y), Strokes.STATE_UP, force = true)
-                    if (event.actionMasked == MotionEvent.ACTION_UP) performClick()
+                    val at = box.toWire(event.getX(index), event.getY(index))
+                    emit(at, Strokes.STATE_UP, force = true)
+                    if (event.actionMasked != MotionEvent.ACTION_CANCEL) performClick()
                 }
             }
 
@@ -509,6 +516,8 @@ class AnnotateCanvas(
         }
 
     override fun onDetachedFromWindow() {
+        // A rotation under a finger sends no up: the laptop must not be left drawing.
+        endStroke()
         removeCallbacks(beat)
         showPeek(null)
         super.onDetachedFromWindow()
