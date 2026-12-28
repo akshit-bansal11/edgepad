@@ -41,6 +41,8 @@ internal class MacroSearch(
 
     val button: View =
         glyph(R.drawable.ic_search).apply {
+            // The same tint as the gear beside it.
+            imageTintList = ColorStateList.valueOf(ui.palette.accent)
             contentDescription = ui.string(R.string.macros_search_hint)
             tooltipText = contentDescription
             ui.tappable(this, Space.TOUCH / 2) { open() }
