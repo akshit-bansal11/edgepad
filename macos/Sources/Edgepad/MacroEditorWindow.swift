@@ -385,10 +385,7 @@ final class MacroEditorWindow: NSObject, NSSearchFieldDelegate, NSTableViewDataS
     /// The search selects the first macro whose name holds what is typed, ignoring case, so the list keeps its order
     /// while the owner jumps through a long one.
     private func find() {
-        let query = search.stringValue
-        guard !query.isEmpty,
-            let found = working.firstIndex(where: { $0.name.range(of: query, options: .caseInsensitive) != nil })
-        else { return }
+        guard let found = MacroSearch.first(search.stringValue, in: working.map(\.name)) else { return }
         select(found)
         table.scrollRowToVisible(found)
     }
