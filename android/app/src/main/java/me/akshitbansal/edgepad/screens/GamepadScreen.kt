@@ -5,23 +5,22 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.RectF
 import android.text.TextPaint
-import android.util.TypedValue
 import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewGroup
 import android.view.accessibility.AccessibilityNodeProvider
 import android.widget.LinearLayout
 import me.akshitbansal.edgepad.FIT_FLOOR
+import me.akshitbansal.edgepad.Motion
 import me.akshitbansal.edgepad.Palette
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.Type
 import me.akshitbansal.edgepad.buzz
-import me.akshitbansal.edgepad.drawFitted
 import me.akshitbansal.edgepad.fitText
 import me.akshitbansal.edgepad.gamepad.Binding
 import me.akshitbansal.edgepad.gamepad.Control
-import me.akshitbansal.edgepad.gamepad.ControlGeometry
 import me.akshitbansal.edgepad.gamepad.ControlKind
 import me.akshitbansal.edgepad.gamepad.GamepadLayout
 import me.akshitbansal.edgepad.gamepad.PadAxis
@@ -64,7 +63,14 @@ class GamepadScreen(
     // The options sheet: the layouts to switch between in place, the editor, and the gamepad's settings page.
     val view: View =
         EditorFrame
-            .build(ui, layoutLabel(ui.context, layout.name), pad, onBack, onOpener = { openOptions = it }) { close ->
+            .build(
+                ui,
+                layoutLabel(ui.context, layout.name),
+                pad,
+                onBack,
+                onOpener = { openOptions = it },
+                centred = true,
+            ) { close ->
                 LinearLayout(ui.context).apply {
                     orientation = LinearLayout.VERTICAL
                     addView(
@@ -131,7 +137,7 @@ class GamepadScreen(
         private val onPad: (state: Frame.PadState) -> Unit,
         /** AND-A-11: the keyboard-mode pill was tapped; the options sheet lists the layouts. */
         private val onPill: () -> Unit,
-    ) : View(context) {
+    ) : ViewGroup(context) {
         /** Android lint requires a (Context) constructor on every custom View; nothing inflates this one. */
         constructor(context: Context) :
             this(context, GamepadLayout("", emptyList()), null, false, { _, _ -> }, { }, { })
@@ -170,11 +176,43 @@ class GamepadScreen(
         // Which control (index into [controls], or -1) each pointer id currently holds.
         private val pointerToControl = IntArray(MAX_POINTERS) { NONE }
 
-        private val box = RectF()
         private val pillBox = RectF()
         private var pillPointer = NONE
         private val waited = Runnable { showMode(null, waitedOut = true) }
         private val painter = PadPainter(context)
+
+        // One child view per control, so a press redraws that control alone. They only draw: touches and the screen
+        // reader's nodes stay with this view.
+        private var faces: List<PadFace> = emptyList()
+        private val states = Array(controls.size) { PadLook() }
+        private val pieces = List(controls.size) { piece(it) }
+
+        private fun piece(i: Int): View =
+            object : View(context) {
+                override fun onDraw(canvas: Canvas) {
+                    val face = faces.getOrNull(i) ?: return
+                    painter.draw(canvas, face, states[i], width / 2f, height / 2f)
+                }
+            }.apply { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO }
+
+        /** Hands control [i]'s live state to its drawing: the only one redrawn, and pressed sinks it a little. */
+        private fun refresh(i: Int) {
+            val state = states[i]
+            val trigger = controls[i].binding is Binding.Trigger
+            state.on = pressed[i]
+            state.held = isHeld(i)
+            state.pull = if (trigger) pull[i] else 0
+            state.bits = dirBits[i]
+            val reach = travel(i)
+            state.stickX = if (reach > 0f) thumbOffX[i] / reach else 0f
+            state.stickY = if (reach > 0f) thumbOffY[i] / reach else 0f
+            val view = pieces[i]
+            view.invalidate()
+            val sinks = controls[i].kind == ControlKind.BUTTON || controls[i].kind == ControlKind.SHOULDER
+            if (!sinks || faces.getOrNull(i)?.ruler == true) return
+            val scale = if (pressed[i]) SUNK else 1f
+            view.animate().scaleX(scale).scaleY(scale).setDuration(Motion.ms(if (pressed[i]) PRESS_IN else PRESS_OUT))
+        }
 
         // The keyboard-mode line: bold dim text on a card pill, with the same soft line under it on the
         // light ground as every control.
@@ -192,6 +230,8 @@ class GamepadScreen(
 
         init {
             contentDescription = context.getString(R.string.gamepad_description)
+            setWillNotDraw(false)
+            pieces.forEach(::addView)
         }
 
         // AND-A-8: every control is its own node for a screen reader; sticks and the d-pad are touch-only, just named.
@@ -221,7 +261,6 @@ class GamepadScreen(
             if (padMode) sendPad()
             release(i)
             if (padMode) sendPad()
-            invalidate()
         }
 
         /** Takes the laptop's last word on its controller and settles which of the two modes this pad is in. */
@@ -267,55 +306,43 @@ class GamepadScreen(
             oldh: Int,
         ) {
             super.onSizeChanged(w, h, oldw, oldh)
+            val fitted = layout.fitted(w / density, h / density).controls
+            faces = fitted.map(painter::face)
             for (i in controls.indices) {
-                val control = controls[i]
+                val control = fitted[i]
                 centerX[i] = control.x * w
                 centerY[i] = control.y * h
                 sizePx[i] = control.size * density
-                halfW[i] = sizePx[i] / 2f
-                halfH[i] = ControlGeometry.halfHeight(control.kind, halfW[i])
+                halfW[i] = faces[i].halfW
+                halfH[i] = faces[i].halfH
+                refresh(i)
+            }
+        }
+
+        override fun onLayout(
+            changed: Boolean,
+            l: Int,
+            t: Int,
+            r: Int,
+            b: Int,
+        ) {
+            for (i in faces.indices) {
+                val margin = faces[i].margin
+                val left = (centerX[i] - halfW[i] - margin).roundToInt()
+                val top = (centerY[i] - halfH[i] - margin).roundToInt()
+                val width = (2 * (halfW[i] + margin)).roundToInt()
+                val height = (2 * (halfH[i] + margin)).roundToInt()
+                pieces[i].measure(
+                    MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY),
+                    MeasureSpec.makeMeasureSpec(height, MeasureSpec.EXACTLY),
+                )
+                pieces[i].layout(left, top, left + width, top + height)
             }
         }
 
         override fun onDraw(canvas: Canvas) {
             super.onDraw(canvas)
-            for (i in controls.indices) {
-                box.set(centerX[i] - halfW[i], centerY[i] - halfH[i], centerX[i] + halfW[i], centerY[i] + halfH[i])
-                val control = controls[i]
-                // A trigger shows how far it is pulled rather than lighting up whole, because a trigger that
-                // looks identical at a tenth and at full is an analog control the player has no way to aim.
-                val trigger = control.binding is Binding.Trigger
-                val on = pressed[i] && !trigger
-                when (control.kind) {
-                    ControlKind.BUTTON, ControlKind.SHOULDER -> {
-                        painter.body(canvas, control.kind, box, on, if (trigger) pull[i] else 0)
-                    }
-
-                    ControlKind.DPAD -> {
-                        val bits = dirBits[i]
-                        painter.dpad(
-                            canvas,
-                            box,
-                            bits and Dir.UP != 0,
-                            bits and Dir.DOWN != 0,
-                            bits and Dir.LEFT != 0,
-                            bits and Dir.RIGHT != 0,
-                        )
-                    }
-
-                    ControlKind.STICK -> {
-                        painter.body(canvas, control.kind, box, false)
-                        painter.thumb(
-                            canvas,
-                            centerX[i] + thumbOffX[i],
-                            centerY[i] + thumbOffY[i],
-                            thumbRadius(i),
-                            isHeld(i),
-                        )
-                    }
-                }
-                painter.label(canvas, control.label, control.kind, box, on)
-            }
+            painter.ground(canvas, width, height)
             // The middle of the screen is the one place every preset leaves empty, and a pad that has
             // fallen back to the keyboard has to say so somewhere the player is already looking.
             mode?.let { drawMode(canvas, it) }
@@ -438,7 +465,6 @@ class GamepadScreen(
             // Once per event, after every control the event touched has been taken in: one frame carries the
             // whole pad, so two fingers landing together are one frame and not two.
             if (padMode) sendPad()
-            invalidate()
             return true
         }
 
@@ -485,6 +511,7 @@ class GamepadScreen(
                     val down = pressed[i]
                     pressed[i] = true
                     pull[i] = PadAxis.trigger(y - centerY[i], halfH[i])
+                    refresh(i)
                     // A second finger on a control already down presses nothing again.
                     if (down) return
                     keys(i)?.let { onKey(it[0], true) }
@@ -500,6 +527,7 @@ class GamepadScreen(
                     stickKeys(i, x, y)
                 }
             }
+            refresh(i)
         }
 
         private fun move(
@@ -519,13 +547,16 @@ class GamepadScreen(
 
                 ControlKind.SHOULDER -> {
                     // A trigger is squeezed further by sliding down it, so a held finger keeps reporting.
-                    pull[i] = PadAxis.trigger(y - centerY[i], halfH[i])
+                    val now = PadAxis.trigger(y - centerY[i], halfH[i])
+                    if (now == pull[i]) return
+                    pull[i] = now
                 }
 
                 ControlKind.BUTTON -> {
-                    Unit
+                    return
                 }
             }
+            refresh(i)
         }
 
         /** Lets go of every control a pointer still holds. */
@@ -554,6 +585,7 @@ class GamepadScreen(
                     thumbOffY[i] = 0f
                 }
             }
+            refresh(i)
         }
 
         /** The keyboard codes this control presses, or null when it drives the controller instead. */
@@ -748,6 +780,11 @@ class GamepadScreen(
              */
             const val STICK_AXIS_DEAD_ZONE = 0.15f
             const val STICK_THUMB_RATIO = 0.35f
+
+            // A pressed key sinks this far, this fast in and out. The signal never waits for either.
+            const val SUNK = 0.94f
+            const val PRESS_IN = 60L
+            const val PRESS_OUT = 140L
             const val FULL_TURN = 360f
             const val SECTOR_DEGREES = 45f
             const val SECTOR_COUNT = 8
@@ -759,203 +796,6 @@ class GamepadScreen(
             const val PILL_SLOP_DP = 12f
             const val WAIT_MS = 8_000L
         }
-    }
-}
-
-/**
- * How a gamepad control looks, shared by the live pad and its layout editor so a control cannot look one
- * way in the editor and another under the player's thumbs. After the design: a rounded card fill with no
- * outline, a soft line under it on the light ground where a shadow would fall, a bold label, and the
- * accent with on-accent text for whatever is held.
- */
-internal class PadPainter(
-    context: Context,
-) {
-    private val palette = Palette.of(context)
-    private val metrics = context.resources.displayMetrics
-    private val density = metrics.density
-    private val corner = ControlGeometry.CORNER_DP * density
-    private val drop = Space.HAIR * density
-    private val narrow = NARROW_DP * density
-    private val smallText = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, Type.SMALL, metrics)
-    private val largeText = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, Type.VALUE, metrics)
-    private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
-    private val ring =
-        Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            style = Paint.Style.STROKE
-            strokeWidth = RING_DP * density
-            color = palette.accent
-        }
-    private val text: TextPaint = Type.pieceLabel(metrics)
-    private val cell = RectF()
-
-    /**
-     * A round button, a stick's base or a shoulder, in the accent while [on]. A trigger's [pull] fills it
-     * from the bottom in the tinted accent rather than the accent itself, so the label stays readable over it.
-     */
-    fun body(
-        canvas: Canvas,
-        kind: ControlKind,
-        box: RectF,
-        on: Boolean,
-        pull: Int = 0,
-    ) {
-        if (!palette.dark) {
-            box.offset(0f, drop)
-            shape(canvas, kind, box, palette.line)
-            box.offset(0f, -drop)
-        }
-        shape(canvas, kind, box, if (on) palette.accent else palette.card)
-        if (pull > 0) {
-            canvas.save()
-            canvas.clipRect(box.left, box.bottom - box.height() * pull / PadAxis.TRIGGER_MAX, box.right, box.bottom)
-            shape(canvas, kind, box, palette.accentSoft)
-            canvas.restore()
-        }
-    }
-
-    private fun shape(
-        canvas: Canvas,
-        kind: ControlKind,
-        box: RectF,
-        color: Int,
-    ) {
-        fill.color = color
-        if (kind == ControlKind.SHOULDER) {
-            canvas.drawRoundRect(box, corner, corner, fill)
-        } else {
-            canvas.drawOval(box, fill)
-        }
-    }
-
-    /** A d-pad: five cells meeting as a plus, only each arm's outer corners rounded, a held arm in the accent. */
-    fun dpad(
-        canvas: Canvas,
-        box: RectF,
-        up: Boolean,
-        down: Boolean,
-        left: Boolean,
-        right: Boolean,
-    ) {
-        if (!palette.dark) {
-            // The whole plus one step lower; the cells drawn over it leave only the line under each arm.
-            val line = palette.line
-            box.offset(0f, drop)
-            plus(canvas, box, line, line, line, line, line)
-            box.offset(0f, -drop)
-        }
-        plus(canvas, box, palette.card, arm(up), arm(down), arm(left), arm(right))
-    }
-
-    private fun arm(held: Boolean): Int = if (held) palette.accent else palette.card
-
-    /** The plus, each cell in the colour given. */
-    private fun plus(
-        canvas: Canvas,
-        box: RectF,
-        centre: Int,
-        up: Int,
-        down: Int,
-        left: Int,
-        right: Int,
-    ) {
-        val third = box.width() / ControlGeometry.DPAD_CELLS
-        val radius = minOf(corner, third / 2)
-        // The centre reaches a pixel under each arm, so no hairline of ground shows where the cells meet.
-        fill.color = centre
-        place(box, 1, 1, third)
-        cell.inset(-1f, -1f)
-        canvas.drawRect(cell, fill)
-        // Each arm is a rounded cell with its inner half squared off again, which leaves only the two corners
-        // on the outside of the plus rounded.
-        fill.color = up
-        place(box, 0, 1, third)
-        canvas.drawRoundRect(cell, radius, radius, fill)
-        canvas.drawRect(cell.left, cell.centerY(), cell.right, cell.bottom, fill)
-        fill.color = down
-        place(box, 2, 1, third)
-        canvas.drawRoundRect(cell, radius, radius, fill)
-        canvas.drawRect(cell.left, cell.top, cell.right, cell.centerY(), fill)
-        fill.color = left
-        place(box, 1, 0, third)
-        canvas.drawRoundRect(cell, radius, radius, fill)
-        canvas.drawRect(cell.centerX(), cell.top, cell.right, cell.bottom, fill)
-        fill.color = right
-        place(box, 1, 2, third)
-        canvas.drawRoundRect(cell, radius, radius, fill)
-        canvas.drawRect(cell.left, cell.top, cell.centerX(), cell.bottom, fill)
-    }
-
-    /** Sets [cell] to ([row], [col]) of the d-pad's 3x3 grid inside [box]. */
-    private fun place(
-        box: RectF,
-        row: Int,
-        col: Int,
-        third: Float,
-    ) {
-        cell.set(
-            box.left + col * third,
-            box.top + row * third,
-            box.left + (col + 1) * third,
-            box.top + (row + 1) * third,
-        )
-    }
-
-    /** A stick's thumb: the off grey at rest, the accent while a finger holds it. */
-    fun thumb(
-        canvas: Canvas,
-        cx: Float,
-        cy: Float,
-        radius: Float,
-        held: Boolean,
-    ) {
-        fill.color = if (held) palette.accent else palette.off
-        canvas.drawCircle(cx, cy, radius, fill)
-    }
-
-    /**
-     * What is written on a control, bold, at 13 sp on a small one and 15 sp otherwise: on-accent while [on],
-     * dim on a d-pad or a stick, whose label names the control rather than sitting on the part pressed, and
-     * ink on the rest.
-     */
-    fun label(
-        canvas: Canvas,
-        value: String,
-        kind: ControlKind,
-        box: RectF,
-        on: Boolean,
-    ) {
-        text.textSize = if (box.width() < narrow) smallText else largeText
-        text.color =
-            when {
-                on -> palette.onAccent
-                kind == ControlKind.DPAD || kind == ControlKind.STICK -> palette.dim
-                else -> palette.ink
-            }
-        val y = box.centerY() + text.textSize * Type.CAP_CENTRE
-        text.drawFitted(canvas, value, box.centerX(), y, box.width() - Space.S * density)
-    }
-
-    /** The accent ring round the control the editor has lifted, just outside its edge. */
-    fun ring(
-        canvas: Canvas,
-        kind: ControlKind,
-        box: RectF,
-    ) {
-        val out = ring.strokeWidth / 2
-        box.inset(-out, -out)
-        when (kind) {
-            ControlKind.BUTTON, ControlKind.STICK -> canvas.drawOval(box, ring)
-            ControlKind.SHOULDER -> canvas.drawRoundRect(box, corner + out, corner + out, ring)
-            ControlKind.DPAD -> canvas.drawRect(box, ring)
-        }
-        box.inset(out, out)
-    }
-
-    private companion object {
-        /** Narrower than this, a control's label drops from 15 sp to 13. */
-        const val NARROW_DP = 56f
-        const val RING_DP = 2f
     }
 }
 

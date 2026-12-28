@@ -1,0 +1,49 @@
+package me.akshitbansal.edgepad.gamepad
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertSame
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import kotlin.math.abs
+
+class GamepadPlacesTest {
+    /** Sideways phones from 16:9 to 21:9, in dp. */
+    private val screens = listOf(640f to 360f, 720f to 360f, 780f to 360f, 840f to 360f, 914f to 411f, 960f to 411f)
+
+    @Test
+    fun theControllerLayoutsStayOnTheScreenWithoutOverlaps() {
+        val layouts = GamepadLayout.presets.take(2)
+        for ((w, h) in screens) {
+            for (layout in layouts) {
+                val controls = layout.fitted(w, h).controls
+                controls.forEachIndexed { i, a ->
+                    val halfW = ControlGeometry.width(a) / 2
+                    val halfH = ControlGeometry.height(a) / 2
+                    val where = "${layout.name} $w x $h ${a.id}"
+                    assertTrue(where, halfW >= 24f)
+                    assertTrue(where, a.x * w - halfW >= 0f && a.x * w + halfW <= w)
+                    assertTrue(where, a.y * h - halfH >= 0f && a.y * h + halfH <= h)
+                    for (b in controls.drop(i + 1)) {
+                        val apartX = abs(a.x - b.x) * w >= halfW + ControlGeometry.width(b) / 2
+                        val apartY = abs(a.y - b.y) * h >= halfH + ControlGeometry.height(b) / 2
+                        assertTrue("$where ${b.id}", apartX || apartY)
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
+    fun aChangedLayoutKeepsItsPlacesAndSizes() {
+        val xbox = GamepadLayout.presets.first()
+        val moved = xbox.copy(controls = xbox.controls.map { it.copy(x = 0.5f) })
+        assertSame(moved, moved.fitted(640f, 360f))
+    }
+
+    @Test
+    fun aStandingRulerSurvivesBeingStored() {
+        val xbox = GamepadLayout.presets.first()
+        assertEquals(xbox, GamepadLayout.decode(xbox.encode()))
+        assertTrue(xbox.controls.first { it.id == "lt" }.tall)
+    }
+}

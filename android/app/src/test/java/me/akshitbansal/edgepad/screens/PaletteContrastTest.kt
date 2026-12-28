@@ -77,4 +77,15 @@ class PaletteContrastTest {
             }
         }
     }
+
+    @Test
+    fun theGamepadsKeysStandOutAndTheirLettersReadInBothThemes() {
+        for (folder in listOf("values", "values-night")) {
+            val key = colour(folder, "pad_solid", "colors_gamepad")
+            val ground = ratio(key, colour(folder, "panel"))
+            assertTrue("$folder key $ground", ground >= 3.0)
+            val letters = ratio(colour(folder, "pad_on_solid", "colors_gamepad"), key)
+            assertTrue("$folder letters $letters", letters >= 4.5)
+        }
+    }
 }

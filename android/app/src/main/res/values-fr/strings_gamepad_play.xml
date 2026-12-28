@@ -7,4 +7,5 @@
   <string name="gamepad_mode_no_driver_windows">Mode clavier · installez ViGEmBus sur l’ordinateur pour avoir une manette</string>
   <string name="gamepad_mode_no_driver_mac">Mode clavier · un Mac n’a pas de mode manette</string>
   <string name="gamepad_mode_attach_failed">Mode clavier · l’ordinateur n’a pas pu brancher la manette</string>
+  <string name="gamepad_leave">Quitter la manette</string>
 </resources>

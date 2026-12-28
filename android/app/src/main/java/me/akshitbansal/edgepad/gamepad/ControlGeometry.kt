@@ -1,19 +1,25 @@
 package me.akshitbansal.edgepad.gamepad
 
-/**
- * The gamepad's own shape rules, shared by the layout editor and the live surface so a control looks
- * and hit-tests the same in both: how tall a shoulder button is relative to its width, how big its
- * rounded corner is (also the most a d-pad arm's outer corners are rounded), and how many cells a d-pad's
- * grid has on a side.
- */
+/** How big a control is, in dp, the same for the layout editor and the live surface. */
 internal object ControlGeometry {
-    const val SHOULDER_ASPECT = 0.42f
-    const val CORNER_DP = 10f
-    const val DPAD_CELLS = 3f
+    private const val SHOULDER_ASPECT = 0.42f
 
-    /** A control's half-height given its half-width: shoulders are flattened, everything else is square. */
-    fun halfHeight(
-        kind: ControlKind,
-        halfWidth: Float,
-    ): Float = if (kind == ControlKind.SHOULDER) halfWidth * SHOULDER_ASPECT else halfWidth
+    /** A standing ruler's width against its height, never narrower than a touch target. */
+    private const val RULER_ASPECT = 0.192f
+    private const val MIN_WIDTH = 48f
+
+    fun width(control: Control): Float =
+        if (control.kind == ControlKind.SHOULDER && control.tall) {
+            maxOf(control.size * RULER_ASPECT, MIN_WIDTH)
+        } else {
+            control.size
+        }
+
+    /** Shoulders are flattened or stood up as rulers, everything else is square. */
+    fun height(control: Control): Float =
+        when {
+            control.kind != ControlKind.SHOULDER -> control.size
+            control.tall -> maxOf(control.size, width(control))
+            else -> control.size * SHOULDER_ASPECT
+        }
 }

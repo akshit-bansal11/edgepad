@@ -42,7 +42,7 @@ import kotlin.math.roundToInt
  * exception and why it is one.
  */
 object GamepadLayoutScreen {
-    private val SIZES_DP = listOf(44, 56, 64, 80, 110, 150, 200)
+    private val SIZES_DP = listOf(44, 56, 64, 80, 110, 150, 170, 200, 280)
     private const val ICON_DP = 18f
 
     /**
@@ -264,6 +264,10 @@ object GamepadLayoutScreen {
         private val store: GamepadStore,
     ) : LayoutCanvas(context) {
         private var layout = store.current
+
+        // The controls' shapes, made again whenever the layout or the canvas changes, never while drawing.
+        private var faces: List<PadFace> = emptyList()
+        private val rest = PadLook()
         private val painter = PadPainter(context)
         private var dragging: Control? = null
         private var downX = 0f
@@ -278,8 +282,29 @@ object GamepadLayoutScreen {
         /** AND-A-23: told the name of the layout being edited whenever it is loaded again, for the title. */
         var named: (String) -> Unit = {}
 
-        fun reload() {
+        /** The stored layout as this canvas shows it: an untouched Edgepad one is sized to the screen. */
+        private fun load() {
             layout = store.current
+            if (width > 0) layout = layout.fitted(width / density, height / density)
+            remake()
+        }
+
+        private fun remake() {
+            faces = layout.controls.map(painter::face)
+        }
+
+        override fun onSizeChanged(
+            w: Int,
+            h: Int,
+            oldw: Int,
+            oldh: Int,
+        ) {
+            super.onSizeChanged(w, h, oldw, oldh)
+            load()
+        }
+
+        fun reload() {
+            load()
             named(layout.name)
             invalidate()
         }
@@ -330,34 +355,26 @@ object GamepadLayoutScreen {
         ) {
             val cx = control.x * width
             val cy = control.y * height
-            val w = control.size * density
-            val h = ControlGeometry.halfHeight(control.kind, w / 2) * 2
+            val w = ControlGeometry.width(control) * density
+            val h = ControlGeometry.height(control) * density
             out.set(cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2)
         }
 
         override fun onDraw(canvas: Canvas) {
             super.onDraw(canvas)
-            for (control in layout.controls) {
+            for (i in faces.indices) {
+                val control = layout.controls[i]
+                val face = faces[i]
                 bounds(control, box)
                 // The control being dragged lifts off the grid on a shadow and wears an accent ring.
                 val lifted = control == dragging
                 if (lifted) {
-                    if (control.kind == ControlKind.BUTTON || control.kind == ControlKind.STICK) {
-                        canvas.drawOval(box, lift)
-                    } else {
-                        val corner = ControlGeometry.CORNER_DP * density
-                        canvas.drawRoundRect(box, corner, corner, lift)
-                    }
+                    val round = if (control.kind == ControlKind.DPAD) 0f else minOf(box.width(), box.height()) / 2
+                    canvas.drawRoundRect(box, round, round, lift)
                 }
-                // Drawn at rest, as the pad shows it before a finger lands: nothing held, the stick's thumb
-                // left out so its label reads.
-                if (control.kind == ControlKind.DPAD) {
-                    painter.dpad(canvas, box, up = false, down = false, left = false, right = false)
-                } else {
-                    painter.body(canvas, control.kind, box, false)
-                }
-                painter.label(canvas, control.label, control.kind, box, false)
-                if (lifted) painter.ring(canvas, control.kind, box)
+                // Drawn at rest, as the pad shows it before a finger lands.
+                painter.draw(canvas, face, rest, box.centerX(), box.centerY())
+                if (lifted) painter.ring(canvas, face, box)
             }
         }
 
@@ -427,6 +444,8 @@ object GamepadLayoutScreen {
             new: Control,
         ) {
             layout = layout.copy(controls = layout.controls.map { if (it.id == old.id) new else it })
+            // A move keeps the shapes; anything else makes them again.
+            if (new != old.copy(x = new.x, y = new.y)) remake()
         }
 
         /** Replaces [old] with [new], stores the layout it belongs to, and redraws. */
@@ -606,12 +625,17 @@ object GamepadLayoutScreen {
                             addable.label,
                             HALF,
                             HALF,
-                            Control.sizeOf(addable.kind),
+                            sizeOfNew(addable),
                             addable.binding,
+                            tall = addable.binding is Binding.Trigger,
                         )
                     commitLayout(layout.copy(controls = layout.controls + control))
                 }.showOver(this)
         }
+
+        /** A fresh control's size in dp: a trigger is a ruler, sized by its length. */
+        private fun sizeOfNew(addable: Addable): Float =
+            if (addable.binding is Binding.Trigger) Control.RULER_SIZE_DP else Control.sizeOf(addable.kind)
 
         /** An id nothing in this layout already answers to; ids are the store's, never the player's. */
         private fun freeId(): String {
@@ -673,6 +697,7 @@ object GamepadLayoutScreen {
 
         private fun commitLayout(updated: GamepadLayout) {
             layout = updated
+            remake()
             store.save(layout)
             invalidate()
         }

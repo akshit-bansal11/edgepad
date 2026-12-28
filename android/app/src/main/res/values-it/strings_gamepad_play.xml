@@ -7,4 +7,5 @@
   <string name="gamepad_mode_no_driver_windows">Modalità tastiera · installa ViGEmBus sul portatile per avere un controller</string>
   <string name="gamepad_mode_no_driver_mac">Modalità tastiera · un Mac non ha la modalità controller</string>
   <string name="gamepad_mode_attach_failed">Modalità tastiera · il portatile non è riuscito a collegare il controller</string>
+  <string name="gamepad_leave">Esci dal gamepad</string>
 </resources>

@@ -7,4 +7,5 @@
   <string name="gamepad_mode_no_driver_windows">키보드 모드 · 컨트롤러를 쓰려면 노트북에 ViGEmBus를 설치하세요</string>
   <string name="gamepad_mode_no_driver_mac">키보드 모드 · Mac은 컨트롤러 모드를 지원하지 않아요</string>
   <string name="gamepad_mode_attach_failed">키보드 모드 · 노트북에서 컨트롤러를 연결하지 못했어요</string>
+  <string name="gamepad_leave">게임패드 나가기</string>
 </resources>

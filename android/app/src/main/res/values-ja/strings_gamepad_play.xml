@@ -7,4 +7,5 @@
   <string name="gamepad_mode_no_driver_windows">キーボードモード · コントローラーを使うには、ノートPCにViGEmBusをインストールしてください</string>
   <string name="gamepad_mode_no_driver_mac">キーボードモード · Macにはコントローラーモードがありません</string>
   <string name="gamepad_mode_attach_failed">キーボードモード · ノートPCがコントローラーを接続できませんでした</string>
+  <string name="gamepad_leave">ゲームパッドを閉じる</string>
 </resources>
