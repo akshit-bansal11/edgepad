@@ -35,7 +35,7 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 - **New icons on the phone and the laptop.** In the Android app: two colours in Settings with no tile behind them, ink and blue on Controls, and a few that move once. New icons too in the Windows tray menu and cards, and on the Mac and Linux drop circle and Linux transfer card.
 - **New media button icons**, with press animations on the touchpad screen. With animations removed, a held button's icon fades instead.
 - **The phone's controls show what they do.** A switch slides and its knob widens while held, a slider's handle grows, and buttons, rows and tiles give way a little when pressed. With animations off, everything changes at once.
-- **Moving between screens is faster.**
+- **Moving between screens is faster**, and a screen opened from Controls grows out of its button and goes back into it.
 - **A theme you choose on the phone opens as a circle** from the button you pressed. Changing the theme from Settings while annotating keeps your drawing.
 - **Send replaces Send a file and Send a folder** on the phone and in the Windows tray menu: it asks for Files or Folder. A saved Controls layout keeps the tile where the first of the two stood.
 - **The AI screen on the phone is now called Developer.**

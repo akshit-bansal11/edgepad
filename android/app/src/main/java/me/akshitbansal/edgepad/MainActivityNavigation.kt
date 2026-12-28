@@ -40,6 +40,8 @@ import me.akshitbansal.edgepad.screens.AnnotateScreen
 import me.akshitbansal.edgepad.screens.AppListScreen
 import me.akshitbansal.edgepad.screens.CaptureScreen
 import me.akshitbansal.edgepad.screens.Carry
+import me.akshitbansal.edgepad.screens.CarryMath
+import me.akshitbansal.edgepad.screens.ControlsPopup
 import me.akshitbansal.edgepad.screens.CornersScreen
 import me.akshitbansal.edgepad.screens.DataUsesScreen
 import me.akshitbansal.edgepad.screens.DeveloperHub
@@ -654,10 +656,74 @@ internal fun MainActivity.goTo(asked: Screen) {
     updateBack()
 }
 
+/** A screen that was opened from a Controls tile: which tile, where it was, and the size of the stage then. */
+internal class GrownFrom(
+    val target: ControlsPopup.Target,
+    val screen: Screen,
+    val tile: CarryMath.Box,
+    val width: Int,
+    val height: Int,
+)
+
+/** The popup opens this long before the screen shrinking into its tile is gone. */
+private const val REOPEN_OVERLAP_MS = 80L
+
+/** Opens Controls again after Back: at once, or near the end of the shrink into the tile. */
+private fun MainActivity.reopenControls() {
+    val returned = cameBack
+    val wait = if (shrinking) Motion.ms(Motion.SCENE) - REOPEN_OVERLAP_MS else 0L
+    val run =
+        Runnable {
+            reopen = null
+            if (surface?.isAttachedToWindow == true) openControls(returned)
+        }
+    reopen = run
+    handler.postDelayed(run, wait)
+}
+
+internal fun MainActivity.cancelReopen() {
+    reopen?.let(handler::removeCallbacks)
+    reopen = null
+}
+
 /**
- * Puts [view] on the stage. A rebuild of the same screen is instant. A control screen on either side of the change
- * only cross-fades, so its touch grid is exact from the first frame (UX-28). Any other change slides in from the
- * end edge, and Back slides it away again.
+ * The tile this change of screen grows from or shrinks into, in the stage's coordinates, else null. It also keeps
+ * the memory of the tile: set when a tile opens a screen, spent when the surface is reached again.
+ */
+private fun MainActivity.carriedTile(
+    previous: Screen,
+    next: Screen,
+): CarryMath.Box? {
+    val tap = tileTap
+    tileTap = null
+    cameBack = null
+    val from =
+        if (tap != null && previous == Screen.SURFACE) {
+            val at = IntArray(2)
+            stage.getLocationOnScreen(at)
+            val box = tap.first
+            val inStage = CarryMath.Box(box.l - at[0], box.t - at[1], box.r - at[0], box.b - at[1])
+            GrownFrom(tap.second, next, inStage, stage.width, stage.height).also { grownFrom = it }
+        } else if (next == Screen.SURFACE || next == Screen.PAIRING) {
+            val kept = grownFrom?.takeIf { it.screen == previous && next == Screen.SURFACE && backing }
+            grownFrom = null
+            cameBack = kept?.target
+            kept
+        } else {
+            null
+        }
+    // A screen that is about to turn the phone sideways will not have this stage.
+    val turns = next in alwaysSideways && stage.width < stage.height
+    return from
+        ?.takeIf { !turns && CarryMath.fits(it.tile, it.width, it.height, stage.width, stage.height) }
+        ?.tile
+}
+
+/**
+ * Puts [view] on the stage. A rebuild of the same screen is instant. A screen opened from a Controls tile grows out
+ * of it, and Back shrinks it in again. A control screen on either side of any other change only cross-fades, so its
+ * touch grid is exact from the first frame (UX-28). Any other change slides in from the end edge, and Back slides it
+ * away again.
  */
 internal fun MainActivity.showScreen(
     view: View,
@@ -665,8 +731,11 @@ internal fun MainActivity.showScreen(
     next: Screen,
 ) {
     Carry.cancel()
+    cancelReopen()
+    shrinking = false
     if (root.parent == null) setContentView(root)
     refreshPowerBanner()
+    val tile = carriedTile(previous, next)
     // A secret screen never animates in or out: a carry would keep the PIN or code drawn while FLAG_SECURE flips.
     if (next == previous || previous in secure || next in secure) {
         stage.removeAllViews()
@@ -679,7 +748,9 @@ internal fun MainActivity.showScreen(
         stage.getChildAt(stage.childCount - 1),
         forward = !backing,
         crossFadeOnly = next in immersive || previous in immersive,
+        tile = tile,
     )
+    shrinking = backing && tile != null && Motion.enabled()
 }
 
 /**
@@ -740,6 +811,12 @@ internal fun MainActivity.stepBack(): Boolean {
         // AND-A-18: a stray edge swipe while sliding a dial must not drop the user on Devices;
         // the second back does.
         Screen.SURFACE -> {
+            // Back while a screen is still shrinking into its tile is Back on Controls: it does not open.
+            if (reopen != null) {
+                cancelReopen()
+                Carry.cancel()
+                return true
+            }
             val now = SystemClock.uptimeMillis()
             if (now - lastSurfaceBack <= BACK_AGAIN_MS) {
                 lastSurfaceBack = 0L
@@ -826,7 +903,7 @@ internal fun MainActivity.stepBack(): Boolean {
             }
             goTo(if (connected) Screen.SURFACE else Screen.PAIRING)
             // AND-A-32: back lands where the user came from, so the popup opens again over the surface.
-            if (connected) surface?.post { openControls() }
+            if (connected) reopenControls()
         }
 
         // Left unanswered, so the question comes again at the next connection.

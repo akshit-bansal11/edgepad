@@ -59,6 +59,8 @@ import me.akshitbansal.edgepad.screens.AiScreen
 import me.akshitbansal.edgepad.screens.AnnotateScreen
 import me.akshitbansal.edgepad.screens.AppListScreen
 import me.akshitbansal.edgepad.screens.BatterySheet
+import me.akshitbansal.edgepad.screens.Carry
+import me.akshitbansal.edgepad.screens.CarryMath
 import me.akshitbansal.edgepad.screens.ClipboardSheet
 import me.akshitbansal.edgepad.screens.ControlsPopup
 import me.akshitbansal.edgepad.screens.DeviceRef
@@ -347,6 +349,17 @@ class MainActivity :
 
     /** The Controls popup over the surface, while it is open. */
     internal var controls: ControlsPopup? = null
+
+    /** The tile tapped in Controls, its rectangle on screen, until the screen it opens is put up. */
+    internal var tileTap: Pair<CarryMath.Box, ControlsPopup.Target>? = null
+
+    /** The tile the screen grew from, for Back; the control Back last came from; and whether it is shrinking. */
+    internal var grownFrom: GrownFrom? = null
+    internal var cameBack: ControlsPopup.Target? = null
+    internal var shrinking = false
+
+    /** Controls, waiting to open again after Back. */
+    internal var reopen: Runnable? = null
     internal val phoneBattery by lazy { PhoneBattery(this) }
     internal val liveBatteries by lazy { LiveBatteries(manager, phoneBattery, getString(R.string.battery_this_phone)) }
     internal var batterySheet: BatterySheet? = null
@@ -774,6 +787,15 @@ class MainActivity :
             window.hideBars()
             clipboard.bridge.focused()
         }
+    }
+
+    // A finger on the page ends a grow into or out of a tile at once, and drops the popup still to open.
+    override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        if (event.actionMasked == MotionEvent.ACTION_DOWN) {
+            cancelReopen()
+            Carry.endGrow()
+        }
+        return super.dispatchTouchEvent(event)
     }
 
     override fun onDestroy() {

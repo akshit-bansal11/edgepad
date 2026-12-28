@@ -282,13 +282,21 @@ class ControlsPopup(
 
     val isOpen: Boolean get() = dialog?.isShowing == true
 
-    /** Opens the popup over [owner], centred on the screen, which closes it if it leaves the window. */
+    /** The control the user has just come back from, else null. */
+    private var returned: Target? = null
+
+    /**
+     * Opens the popup over [owner], centred on the screen, which closes it if it leaves the window. [returned] is the
+     * control Back came from: the popup fades in on that tile's page, for the leaving screen to land in it.
+     */
     fun show(
         owner: View,
         capture: Boolean,
         annotate: Boolean,
+        returned: Target? = null,
     ) {
         dismiss()
+        this.returned = returned
         val insets = owner.rootWindowInsets
         val bars = insets?.barsAndCutout()
         val left = bars?.left ?: 0
@@ -338,11 +346,12 @@ class ControlsPopup(
                 addView(body)
             }
         draw(capture, annotate)
+        showPageOfReturned()
         val shownDialog =
             AlertDialog
                 .Builder(ui.context)
                 .setView(root)
-                .openOver(owner)
+                .openOver(owner, grow = returned == null)
         dialog = shownDialog
         shownDialog.window?.apply {
             // The window's own title is what a screen reader announces when it opens.
@@ -391,8 +400,22 @@ class ControlsPopup(
         if (isOpen) draw(capture, annotate)
     }
 
-    /** Closes the popup, shrinking it back toward the point it grew from unless animations are off. */
-    fun dismiss() {
+    /** Turns the deck to the page that holds the tile of [returned]. */
+    private fun showPageOfReturned() {
+        val tag = returned?.ordinal ?: return
+        val at = visible.indexOfFirst { tiles[it].tag == tag }
+        if (at < 0) return
+        val holding = at / settings.controlsPerPage
+        if (holding == page) return
+        page = holding
+        drawShown()
+    }
+
+    /**
+     * Closes the popup, shrinking it back toward the point it grew from unless animations are off. [toScreen], for a
+     * tapped tile, only fades it out quickly, so that the screen growing from the tile is seen.
+     */
+    fun dismiss(toScreen: Boolean = false) {
         val closing = dialog ?: return
         dialog = null
         val window = closing.window
@@ -415,9 +438,9 @@ class ControlsPopup(
         decor
             .animate()
             .alpha(0f)
-            .scaleX(CLOSE_SCALE)
-            .scaleY(CLOSE_SCALE)
-            .setDuration(Motion.ms(Motion.REVEAL))
+            .scaleX(if (toScreen) 1f else CLOSE_SCALE)
+            .scaleY(if (toScreen) 1f else CLOSE_SCALE)
+            .setDuration(Motion.ms(if (toScreen) Carry.POPUP_FADE_MS else Motion.REVEAL))
             .withEndAction { if (closing.isShowing && decor.isAttachedToWindow) closing.dismiss() }
             .start()
     }
@@ -554,7 +577,7 @@ class ControlsPopup(
             }
 
             else -> {
-                dismiss()
+                dismiss(toScreen = true)
                 onOpen(Target.entries[tile.tag])
             }
         }

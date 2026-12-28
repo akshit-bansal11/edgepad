@@ -8,6 +8,7 @@ import me.akshitbansal.edgepad.link.xfer.Transfers
 import me.akshitbansal.edgepad.protocol.BlobKind
 import me.akshitbansal.edgepad.protocol.Feature
 import me.akshitbansal.edgepad.screens.BatterySheet
+import me.akshitbansal.edgepad.screens.Carry
 import me.akshitbansal.edgepad.screens.ClipboardSheet
 import me.akshitbansal.edgepad.screens.ControlsPopup
 import me.akshitbansal.edgepad.screens.SendSheet
@@ -21,7 +22,7 @@ internal fun MainActivity.controlsCapture() = Feature.CAPTURE in state.features
 internal fun MainActivity.controlsAnnotate() = Feature.ANNOTATE in state.features && state.screenSize != null
 
 /** Opens the Controls popup over the surface. A tile closes it and opens that control. */
-internal fun MainActivity.openControls() {
+internal fun MainActivity.openControls(returned: ControlsPopup.Target? = null) {
     val owner = surface ?: return
     controls?.dismiss()
     controls =
@@ -36,6 +37,8 @@ internal fun MainActivity.openControls() {
             onSend = this::openSend,
             onSettings = { openSettings(fromControls = true) },
         ) { target ->
+            // Read by the showScreen that the line below leads to; the mark is the tapped tile's rectangle.
+            tileTap = Carry.origin()?.let { it to target }
             when (target) {
                 ControlsPopup.Target.KEYBOARD -> goTo(Screen.KEYBOARD)
                 ControlsPopup.Target.GAMEPAD -> goTo(Screen.GAMEPAD)
@@ -49,7 +52,9 @@ internal fun MainActivity.openControls() {
                 ControlsPopup.Target.DEVELOPER -> goTo(Screen.DEVELOPER)
                 ControlsPopup.Target.POWER -> goTo(Screen.POWER)
             }
-        }.also { it.show(owner, controlsCapture(), controlsAnnotate()) }
+            // A tile that opened a sheet and no screen.
+            tileTap = null
+        }.also { it.show(owner, controlsCapture(), controlsAnnotate(), returned) }
     sheets.add("controls") { controls?.dismiss() }
 }
 
