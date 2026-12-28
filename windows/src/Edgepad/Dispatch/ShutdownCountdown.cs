@@ -4,6 +4,7 @@ using System.Text;
 using Edgepad.Power;
 using Edgepad.Protocol;
 using Edgepad.Ui;
+using Palette = Edgepad.Ui.Palette;
 
 namespace Edgepad.Dispatch;
 

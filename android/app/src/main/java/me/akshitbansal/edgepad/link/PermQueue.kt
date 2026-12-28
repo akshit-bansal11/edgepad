@@ -30,9 +30,7 @@ class PermQueue {
     fun answer(
         id: String,
         allow: Boolean,
-    ): String? {
-        return if (close(id)) PermAnswer.text(id, allow) else null
-    }
+    ): String? = if (close(id)) PermAnswer.text(id, allow) else null
 
     /** Puts [id] away unanswered: the laptop goes on asking in its own terminal. False when it is not waiting. */
     fun close(id: String): Boolean {

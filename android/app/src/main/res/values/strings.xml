@@ -512,6 +512,7 @@
   <string name="macros_layout_grid_description">Rows: %1$d, columns: %2$d</string>
   <string name="macros_per_page">Macros on screen</string>
   <string name="macros_page_of">Page %1$d of %2$d</string>
+  <string name="page_position" translatable="false">%1$d / %2$d</string>
   <string name="macros_empty_title">No macros yet</string>
   <string name="macros_loading">Loading macros…</string>
 

@@ -146,6 +146,7 @@ class XferCardView(
     private var held = false
     private val pause =
         iconButton(ui.context.tinted(R.drawable.ic_pause, p.ink), ICON_DP) { if (held) onResume() else onPause() }
+
     // Stop asks first, in the card: the first tap arms it, the second within [CONFIRM_MS] ends the transfer.
     private val guard = ConfirmTap()
     private var shown: XferSnapshot? = null

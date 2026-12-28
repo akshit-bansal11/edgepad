@@ -23,16 +23,6 @@ public sealed class ScreenViewTests
         Assert.Equal(folder, LinuxScreenPeek.PrivateFolder(folder));
     }
 
-    [Fact]
-    public void APeekIsWrittenOnlyToAnExistingRuntimeFolder()
-    {
-        Assert.Null(LinuxScreenPeek.PrivateFolder(null));
-        Assert.Null(LinuxScreenPeek.PrivateFolder(""));
-        Assert.Null(LinuxScreenPeek.PrivateFolder("relative"));
-        var folder = Path.GetTempPath();
-        Assert.Equal(folder, LinuxScreenPeek.PrivateFolder(folder));
-    }
-
     // AUD, SPS, PPS, IDR with a four byte and a three byte start code; then AUD and a P slice twice.
     private static readonly byte[] Key = [0, 0, 0, 1, 0x09, 0x10, 0, 0, 0, 1, 0x67, 0x42, 0xC0, 0, 0, 0, 1, 0x68, 0xCE, 0, 0, 1, 0x65, 0x88, 0x84];
     private static readonly byte[] Delta = [0, 0, 0, 1, 0x09, 0x30, 0, 0, 1, 0x41, 0x9A, 0x00, 0x00, 0x03, 0x01, 0x22];
