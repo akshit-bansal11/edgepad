@@ -1,6 +1,7 @@
 using Edgepad.Controls;
 using Edgepad.Power;
 using Edgepad.Protocol;
+using Xunit;
 using Device = Edgepad.Controls.DeviceBatteries.Device;
 using HidNode = Edgepad.Controls.DeviceBatteries.HidNode;
 
