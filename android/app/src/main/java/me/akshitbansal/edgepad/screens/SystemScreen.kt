@@ -19,14 +19,14 @@ import me.akshitbansal.edgepad.link.StatsFormat
 import me.akshitbansal.edgepad.link.StatsRing
 import me.akshitbansal.edgepad.link.StripKind
 import me.akshitbansal.edgepad.protocol.BatteryKind
-import me.akshitbansal.edgepad.protocol.DeviceOs
 import me.akshitbansal.edgepad.protocol.Feature
 import me.akshitbansal.edgepad.surface.StatCards
 import me.akshitbansal.edgepad.surface.StatMetric
+import kotlin.math.ceil
 
 /**
  * The System page of Stats, under the [bar] the hub draws; [showPhone] swaps it to this phone's own [phone] numbers.
- * The laptop's name and system, then its processor, graphics and memory as rounded cards with a graph of the last
+ * Its processor, graphics and memory as rounded cards with a graph of the last
  * minute (the same cards the widgets draw), their details, the disks with what is used and free, and the batteries
  * of the laptop and what is paired to it. Upright it is one column of two cards a row; sideways the cards (four a
  * row) and their details are on the left and the disks and batteries on the right. A graphics card the laptop does
@@ -97,14 +97,12 @@ class SystemScreen(
 
     private fun Column.render(s: LaptopState) {
         if (Feature.STATS !in s.features) {
-            deviceCard(s)
             card { body(ui.string(R.string.sys_off)).setPadding(0, ui.dp(Space.M), 0, ui.dp(Space.M)) }
             batteryCard(s)
             return
         }
         columns(
             first = {
-                deviceCard(s)
                 grid(s)
                 detailsCard(s)
             },
@@ -153,10 +151,19 @@ class SystemScreen(
         val grid = StatGridView(ui, if (ui.landscape) LANDSCAPE_COLUMNS else PORTRAIT_COLUMNS, fmt)
         updaters.add { grid.set(it.stats) }
         if (Feature.NETINFO !in s.features) {
-            add(grid, Space.M)
+            add(grid)
             return
         }
         val test = ui.chip(ui.string(R.string.net_speed_start)) { onSpeed(!SpeedStrip.running(state().speed)) }
+        val spinner = SpeedSpinner(test, ui.palette.ink, ui.dp(SPINNER_DP).toFloat())
+        val busy = ui.withIcon(spinner, ui.string(R.string.net_speed_running), SPINNER_DP, Space.S)
+        // As wide as its wider face from the start, so it does not jump when a test begins or ends.
+        val widest =
+            maxOf(
+                test.paint.measureText(ui.string(R.string.net_speed_start)),
+                test.paint.measureText(ui.string(R.string.net_speed_running)) + ui.dp(SPINNER_DP + Space.S),
+            )
+        test.minWidth = ceil(widest).toInt() + test.paddingStart + test.paddingEnd
         // The chip's touch target is taller than the speeds row; its pill stays centred on the row.
         test.translationY = ui.dp((Space.TOUCH - StatGridView.NET_ROW_DP) / 2).toFloat()
         val frame =
@@ -173,11 +180,15 @@ class SystemScreen(
                     ),
                 )
             }
-        add(frame, Space.M)
+        add(frame)
         val result = secondary("", topDp = Space.S)
         updaters.add {
             val speed = it.speed
-            test.text = ui.string(if (SpeedStrip.running(speed)) R.string.net_speed_stop else R.string.net_speed_start)
+            val running = SpeedStrip.running(speed)
+            test.text = if (running) busy else ui.string(R.string.net_speed_start)
+            // A tap while it runs still stops it, which a screen reader is told.
+            test.contentDescription = if (running) ui.string(R.string.net_speed_stop) else null
+            spinner.run(running)
             val line = speedLine(speed)
             result.text = line
             result.visibility = if (line.isEmpty()) View.GONE else View.VISIBLE
@@ -187,8 +198,8 @@ class SystemScreen(
     /** "85.2 Mbps down · 40.1 Mbps up · 12 ms" after a test, a word while one runs or failed, empty before any. */
     private fun speedLine(speed: SpeedResult?): String =
         when (SpeedStrip.kind(speed)) {
-            StripKind.IDLE -> ""
-            StripKind.RUNNING -> ui.string(R.string.net_speed_running)
+            // The button says it, with the spinner.
+            StripKind.IDLE, StripKind.RUNNING -> ""
             StripKind.FAILED -> ui.string(R.string.net_speed_failed)
             StripKind.STOPPED -> ui.string(R.string.net_speed_stopped)
             StripKind.DONE -> speed?.let(::doneLine).orEmpty()
@@ -268,20 +279,6 @@ class SystemScreen(
         totalMiB: Int,
     ): String = if (totalMiB < 0 || pct < 0) none else "${fmt.gib(totalMiB * pct / FULL)} / ${fmt.gib(totalMiB)}"
 
-    /** The laptop's name and its operating system, each a dash when the laptop has not said. */
-    private fun Column.deviceCard(s: LaptopState) {
-        val os =
-            when (s.os) {
-                DeviceOs.WINDOWS -> "Windows"
-                DeviceOs.MACOS -> "macOS"
-                DeviceOs.LINUX -> "Linux"
-                null -> none
-            }
-        val shown = s.laptopName?.ifEmpty { none } ?: none
-        val name = ui.text(shown, Type.BODY, ui.palette.ink, face = Type.bold).onLayoutSide()
-        card { add(ui.row(name, ui.secondary(os, Type.VALUE))) }
-    }
-
     private fun Column.disksCard(count: Int) {
         if (count == 0) return
         section(ui.string(R.string.sys_disks))
@@ -297,6 +294,22 @@ class SystemScreen(
     private fun Column.disk(index: Int) {
         val name = ui.text("", Type.BODY, ui.palette.ink).onLayoutSide()
         val free = ui.secondary("", Type.VALUE)
+        val warning = ui.text("", Type.SMALL, ui.palette.danger).apply { visibility = View.GONE }
+        ui.context.getDrawable(R.drawable.ic_circle_alert)?.mutate()?.let {
+            it.setTint(ui.palette.danger)
+            warning.text = ui.withIcon(it, ui.string(R.string.sys_nearly_full), WARNING_DP, Space.XS)
+        }
+        val start =
+            LinearLayout(ui.context).apply {
+                gravity = Gravity.CENTER_VERTICAL
+                addView(name)
+                addView(
+                    warning,
+                    LinearLayout
+                        .LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+                        .apply { marginStart = ui.dp(Space.M) },
+                )
+            }
         val used = View(ui.context)
         val rest = View(ui.context)
         val track =
@@ -306,7 +319,7 @@ class SystemScreen(
                 addView(used, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 0f))
                 addView(rest, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, FULL.toFloat()))
             }
-        add(ui.row(name, free))
+        add(ui.row(start, free))
         add(track, height = ui.dp(BAR_DP))
         add(View(ui.context), height = ui.dp(Space.M))
         var shown = -1
@@ -319,6 +332,7 @@ class SystemScreen(
             // The bar is laid out again only when its share moved, not on every DISKS frame.
             if (pct == shown) return@add
             shown = pct
+            warning.visibility = if (pct >= DANGER_FROM) View.VISIBLE else View.GONE
             used.background =
                 ui.rounded(if (pct >= DANGER_FROM) ui.palette.danger else ui.palette.accent, Space.CARD_RADIUS)
             (used.layoutParams as LinearLayout.LayoutParams).weight = pct.toFloat()
@@ -343,6 +357,8 @@ class SystemScreen(
         const val DANGER_FROM = 90
         const val LOW = 20
         const val BAR_DP = 6f
+        const val WARNING_DP = 14f
+        const val SPINNER_DP = 16f
         const val PORTRAIT_COLUMNS = 2
         const val LANDSCAPE_COLUMNS = 4
         const val KBPS_PER_MBPS = 1000.0

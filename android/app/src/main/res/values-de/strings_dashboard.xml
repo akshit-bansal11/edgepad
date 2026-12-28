@@ -19,6 +19,7 @@
   <string name="sys_down">Download</string>
   <string name="sys_up">Upload</string>
   <string name="sys_free">%1$s frei</string>
+  <string name="sys_nearly_full">Fast voll</string>
   <string name="sys_off">Schalte die System-Statistiken im Edgepad-Menü auf deinem Laptop ein.</string>
   <!-- Not translated: a dash in every locale. -->
   <string name="ai_win_week">Woche</string>

@@ -19,6 +19,7 @@
   <string name="sys_down">ダウンロード</string>
   <string name="sys_up">アップロード</string>
   <string name="sys_free">%1$s の空き</string>
+  <string name="sys_nearly_full">空き容量わずか</string>
   <string name="sys_off">ノートパソコンの Edgepad メニューでシステム統計をオンにしてください。</string>
   <!-- Not translated: a dash in every locale. -->
   <string name="ai_win_week">週</string>
