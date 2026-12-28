@@ -144,7 +144,10 @@ object Motion {
     const val REVEAL = 180L
     const val SCENE = 220L
 
-    /** Remove animations: nothing in the app moves, fades or grows. */
+    /**
+     * Remove animations: nothing in the app moves or grows. The one thing that still fades is the reconnecting
+     * loader's slow dim and brighten, which is its reduced version.
+     */
     @Volatile var removed = false
 
     /** Whether anything may animate at all. */
