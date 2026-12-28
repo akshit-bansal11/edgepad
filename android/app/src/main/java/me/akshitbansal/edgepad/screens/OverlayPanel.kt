@@ -88,6 +88,34 @@ internal class OverlayPanel {
             )
         }
         fill()
+        // Away from the held overlay, so it stays in sight behind the panel.
+        open(root, ui, popup, column, atEnd = item.at.first < HALF)
+    }
+
+    /** Closes the panel, if one is open. */
+    fun dismiss() {
+        window?.dismiss()
+    }
+
+    /** Opens a panel holding [column], as [show] does, for an editor with rows of its own. */
+    fun showRows(
+        root: View,
+        ui: Ui,
+        column: View,
+        atEnd: Boolean,
+    ) {
+        if (window != null) return
+        open(root, ui, PopupWindow(ui.context), column, atEnd)
+    }
+
+    /** Puts [column] on screen as the panel in [popup]: at the side [atEnd] names when sideways, else the bottom. */
+    private fun open(
+        root: View,
+        ui: Ui,
+        popup: PopupWindow,
+        column: View,
+        atEnd: Boolean,
+    ) {
         val scroll = ScrollView(ui.context).apply { addView(column) }
         popup.contentView = scroll
         val sideways = root.width > root.height
@@ -95,8 +123,7 @@ internal class OverlayPanel {
         if (sideways) {
             popup.width = (root.width * SIDE_SHARE).toInt()
             popup.height = root.height
-            // Away from the held overlay, so it stays in sight behind the panel.
-            gravity = if (item.at.first < HALF) Gravity.END else Gravity.START
+            gravity = if (atEnd) Gravity.END else Gravity.START
         } else {
             popup.width = root.width - 2 * ui.dp(Space.M)
             popup.height = (root.height * UPRIGHT_SHARE).toInt()

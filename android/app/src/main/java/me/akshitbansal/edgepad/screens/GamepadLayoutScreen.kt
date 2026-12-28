@@ -4,6 +4,7 @@ import android.app.AlertDialog
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.RectF
+import android.view.Gravity
 import android.text.InputFilter
 import android.text.InputType
 import android.view.HapticFeedbackConstants
@@ -42,6 +43,7 @@ import kotlin.math.roundToInt
  */
 object GamepadLayoutScreen {
     private val SIZES_DP = listOf(44, 56, 64, 80, 110, 150, 200)
+    private const val ICON_DP = 18f
 
     /**
      * How tall the list of layouts may grow inside the popup. The editor is held sideways, so there is
@@ -437,30 +439,72 @@ object GamepadLayoutScreen {
             invalidate()
         }
 
+        private val panel = OverlayPanel()
+
         /**
-         * Everything one control can have done to it. Delete control is missing while the layout is down to its
-         * last control: a layout with nothing on it cannot be stored — [GamepadLayout.decode] refuses one
+         * Everything one control can have done to it, in the side panel Overlay layout uses. Delete control is
+         * missing while the layout is down to its last control: a layout with nothing on it cannot be stored — [GamepadLayout.decode] refuses one
          * — and a menu entry that would fail is worse than one that is not there.
          */
         private fun showControlMenu(control: Control) {
-            val actions = mutableListOf(R.string.gamepad_bind, R.string.gamepad_size, R.string.gamepad_label)
-            if (layout.controls.size > 1) actions += R.string.gamepad_delete_control
-            AlertDialog
-                .Builder(context)
-                .setTitle(
-                    context.getString(
-                        R.string.gamepad_control_title,
-                        control.label,
-                        bindingName(context, control.binding),
-                    ),
-                ).setItems(actions.map { context.getString(it) }.toTypedArray()) { _, which ->
-                    when (actions[which]) {
-                        R.string.gamepad_bind -> showBindPicker(control)
-                        R.string.gamepad_size -> showSizePicker(control)
-                        R.string.gamepad_label -> showLabelPicker(control)
-                        else -> confirmDelete(control)
-                    }
-                }.showOver(this)
+            val ui = Ui(context)
+            val column =
+                LinearLayout(context).apply {
+                    orientation = LinearLayout.VERTICAL
+                    setPadding(ui.dp(Space.L), ui.dp(Space.S), ui.dp(Space.L), ui.dp(Space.L))
+                }
+            val binding = bindingName(context, control.binding)
+            val title =
+                ui.text(
+                    ControlTitle.of(control.label, binding, context.getString(R.string.gamepad_control_title)),
+                    Type.VALUE,
+                    ui.palette.ink,
+                    face = Type.bold,
+                )
+            title.isAccessibilityHeading = true
+            title.minHeight = ui.dp(Space.TOUCH)
+            title.gravity = Gravity.CENTER_VERTICAL
+            column.addView(title)
+            val rows =
+                listOf(
+                    R.string.gamepad_bind to { showBindPicker(control) },
+                    R.string.gamepad_size to { showSizePicker(control) },
+                    R.string.gamepad_label to { showLabelPicker(control) },
+                )
+            for ((name, run) in rows) {
+                val open = {
+                    panel.dismiss()
+                    run()
+                }
+                column.addView(ui.link(context.getString(name), null, open))
+            }
+            if (layout.controls.size > 1) {
+                val spaced =
+                    LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT,
+                    )
+                spaced.topMargin = ui.dp(Space.XL)
+                column.addView(deleteButton(ui, control), spaced)
+            }
+            panel.showRows(this, ui, column, atEnd = control.x < HALF)
+        }
+
+        private fun deleteButton(
+            ui: Ui,
+            control: Control,
+        ): View {
+            val words = context.getString(R.string.gamepad_delete_control)
+            val button =
+                ui.button(words, Ui.Style.DANGER) {
+                    panel.dismiss()
+                    confirmDelete(control)
+                }
+            context.getDrawable(R.drawable.ic_clear)?.mutate()?.let {
+                it.setTint(ui.palette.onAccent)
+                button.text = ui.withIcon(it, words, ICON_DP, Space.S)
+            }
+            return button
         }
 
         /** AND-A-24: a mis-tap in the menu must not remove a control; it asks first. */

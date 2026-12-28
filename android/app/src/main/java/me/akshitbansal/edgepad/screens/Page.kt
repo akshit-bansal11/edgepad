@@ -83,6 +83,9 @@ class Ui(
 
         /** A way out or aside: accent text alone. */
         QUIET,
+
+        /** Something that cannot be taken back: a fill in the danger colour. */
+        DANGER,
     }
 
     val palette = Palette.of(context)
@@ -389,6 +392,7 @@ class Ui(
                 Style.FILLED -> palette.accent to palette.onAccent
                 Style.OUTLINED -> palette.accentSoft to palette.accent
                 Style.QUIET -> Color.TRANSPARENT to palette.accent
+                Style.DANGER -> palette.danger to palette.onAccent
             }
         return text(label, Type.LABEL, ink, face = Type.bold).apply {
             gravity = Gravity.CENTER
