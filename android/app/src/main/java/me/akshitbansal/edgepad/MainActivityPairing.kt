@@ -501,15 +501,12 @@ internal fun MainActivity.connectQr(code: QrText) {
     val name = code.name.ifBlank { first.hostAddress.orEmpty() }
     val scanned = Target.Network(code.laptopId, name, code.hosts, code.port, qrSecret = code.secret)
     // A laptop already paired here is only dialled at the addresses known for it; a code naming none is refused.
-    val known =
-        saved
-            .firstOrNull { scanned.key in it.keys }
-            ?.networkTarget()
-            ?.hosts
-            .orEmpty()
+    val row = saved.firstOrNull { scanned.key in it.keys }
+    val known = row?.networkTarget()?.hosts.orEmpty()
     // The key lookup reads storage and the Keystore, so it runs off the main thread.
     thread(name = "edgepad-qr") {
-        val paired = LinkKeys.open(applicationContext).pairingKey(code.laptopId) != null
+        // A key left behind with no row on the list is no pairing: the code is taken as a new laptop's.
+        val paired = row != null && LinkKeys.open(applicationContext).pairingKey(code.laptopId) != null
         val hosts = code.dialable(known, paired)
         handler.post {
             if (hosts == null) {
