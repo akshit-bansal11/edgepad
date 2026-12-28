@@ -161,7 +161,7 @@ class ScreenDecoder(
         inputs.clear()
         inside = 0
         latest.reset()
-        ledger.flush()
+        ledger.reset()
         handler.removeCallbacks(stall)
         old?.release()
     }
