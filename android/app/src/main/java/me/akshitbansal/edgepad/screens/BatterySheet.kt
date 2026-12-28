@@ -165,10 +165,12 @@ class BatterySheet(
                     sign.setImageResource(R.drawable.ic_battery_bolt)
                     sign.setColorFilter(p.accent)
                 }
+
                 row.low -> {
                     sign.setImageResource(R.drawable.ic_circle_alert)
                     sign.setColorFilter(p.danger)
                 }
+
                 else -> {
                     sign.setImageDrawable(null)
                 }
@@ -450,9 +452,11 @@ class BatterySheet(
                         line.shown.row.isPhone -> {
                             headStrip.spot(true)
                         }
+
                         line === lines.firstOrNull() && line.shown.row.kind == BatteryKind.LAPTOP -> {
                             headStrip.spot(false)
                         }
+
                         else -> {
                             null
                         }

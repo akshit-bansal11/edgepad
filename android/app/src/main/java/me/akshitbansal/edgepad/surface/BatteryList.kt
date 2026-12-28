@@ -25,9 +25,10 @@ object BatteryList {
         groups: BatteryGroups,
         laptop: String,
     ): List<BatteryLine> {
-        val own = groups.inUse?.rows?.firstOrNull { it.kind == BatteryKind.LAPTOP }
+        val used = groups.inUse?.rows.orEmpty()
+        val own = used.firstOrNull { it.kind == BatteryKind.LAPTOP }
         val rest =
-            (groups.inUse?.rows.orEmpty().filter { it !== own } + groups.others.flatMap { it.rows })
+            (used.filter { it !== own } + groups.others.flatMap { it.rows })
                 .map { BatteryLine(if (it.kind == BatteryKind.LAPTOP) it.group else it.name, it) }
                 .sortedWith(compareBy<BatteryLine>({ !it.row.low }, { it.row.level }))
         return listOfNotNull(own?.let { BatteryLine(laptop, it) }, groups.phone?.let { BatteryLine(it.name, it) }) +
