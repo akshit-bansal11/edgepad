@@ -190,7 +190,8 @@ class AndroidClipboard(
     private fun sayTooLarge() {
         val megabytes = (ClipboardSync.MAX_TEXT_BYTES / (1024 * 1024)).toInt()
         Handler(Looper.getMainLooper()).post {
-            Toast.makeText(context, context.getString(R.string.clipboard_too_large, megabytes), Toast.LENGTH_LONG).show()
+            val text = context.getString(R.string.clipboard_too_large, megabytes)
+            Toast.makeText(context, text, Toast.LENGTH_LONG).show()
         }
     }
 
