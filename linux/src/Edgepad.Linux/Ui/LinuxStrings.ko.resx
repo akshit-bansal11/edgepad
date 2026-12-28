@@ -777,4 +777,7 @@
   <data name="Pair_NoAddress" xml:space="preserve">
     <value>이 노트북에 네트워크 주소가 없습니다. Wi-Fi에 연결한 뒤 다시 시도하세요.</value>
   </data>
+  <data name="Macro_FolderClash" xml:space="preserve">
+    <value>{0}(이)라는 폴더가 두 개 있습니다. 폴더마다 다른 이름을 지정하세요.</value>
+  </data>
 </root>

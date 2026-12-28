@@ -777,4 +777,7 @@ Os celulares confiáveis foram esquecidos, mas não foi possível redefinir o PI
   <data name="Pair_NoAddress" xml:space="preserve">
     <value>Este notebook não tem endereço de rede. Conecte-o ao Wi-Fi e tente novamente.</value>
   </data>
+  <data name="Macro_FolderClash" xml:space="preserve">
+    <value>Há duas pastas chamadas {0}. Dê um nome diferente a cada pasta.</value>
+  </data>
 </root>

@@ -777,4 +777,7 @@
   <data name="Pair_NoAddress" xml:space="preserve">
     <value>此笔记本电脑没有网络地址。请连接 Wi-Fi 后重试。</value>
   </data>
+  <data name="Macro_FolderClash" xml:space="preserve">
+    <value>有两个文件夹都叫 {0}。请给每个文件夹起不同的名称。</value>
+  </data>
 </root>

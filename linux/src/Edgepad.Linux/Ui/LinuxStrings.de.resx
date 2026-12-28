@@ -777,4 +777,7 @@ Die vertrauten Handys wurden vergessen, aber die PIN konnte nicht zurückgesetzt
   <data name="Pair_NoAddress" xml:space="preserve">
     <value>Dieser Laptop hat keine Netzwerkadresse. Verbinde ihn mit dem WLAN und versuche es erneut.</value>
   </data>
+  <data name="Macro_FolderClash" xml:space="preserve">
+    <value>Zwei Ordner heißen {0}. Gib jedem Ordner einen eigenen Namen.</value>
+  </data>
 </root>

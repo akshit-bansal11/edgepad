@@ -777,4 +777,7 @@
   <data name="Pair_NoAddress" xml:space="preserve">
     <value>このノートPCにはネットワークアドレスがありません。Wi-Fi に接続して、もう一度お試しください。</value>
   </data>
+  <data name="Macro_FolderClash" xml:space="preserve">
+    <value>{0} という名前のフォルダーが2つあります。フォルダーごとに別の名前を付けてください。</value>
+  </data>
 </root>

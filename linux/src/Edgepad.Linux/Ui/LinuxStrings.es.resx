@@ -777,4 +777,7 @@ Se olvidaron los teléfonos de confianza, pero no se pudo restablecer el PIN: no
   <data name="Pair_NoAddress" xml:space="preserve">
     <value>Este portátil no tiene dirección de red. Conéctalo a una red Wi-Fi e inténtalo de nuevo.</value>
   </data>
+  <data name="Macro_FolderClash" xml:space="preserve">
+    <value>Hay dos carpetas llamadas {0}. Ponle a cada carpeta un nombre distinto.</value>
+  </data>
 </root>

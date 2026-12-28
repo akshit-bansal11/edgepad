@@ -769,4 +769,7 @@
   <data name="Pair_NoAddress" xml:space="preserve">
     <value>Deze laptop heeft geen netwerkadres. Verbind hem met wifi en probeer het opnieuw.</value>
   </data>
+  <data name="Macro_FolderClash" xml:space="preserve">
+    <value>Twee mappen heten {0}. Geef elke map een eigen naam.</value>
+  </data>
 </root>

@@ -777,4 +777,7 @@
   <data name="Pair_NoAddress" xml:space="preserve">
     <value>У этого ноутбука нет сетевого адреса. Подключите его к Wi-Fi и повторите попытку.</value>
   </data>
+  <data name="Macro_FolderClash" xml:space="preserve">
+    <value>Две папки называются {0}. Дайте каждой папке своё имя.</value>
+  </data>
 </root>

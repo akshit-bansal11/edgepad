@@ -777,4 +777,7 @@
   <data name="Pair_NoAddress" xml:space="preserve">
     <value>इस लैपटॉप का कोई नेटवर्क पता नहीं है। इसे Wi-Fi से जोड़ें और फिर कोशिश करें।</value>
   </data>
+  <data name="Macro_FolderClash" xml:space="preserve">
+    <value>दो फ़ोल्डरों का नाम {0} है। हर फ़ोल्डर को अलग नाम दें।</value>
+  </data>
 </root>

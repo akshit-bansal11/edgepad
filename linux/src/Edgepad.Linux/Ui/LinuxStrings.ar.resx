@@ -777,4 +777,7 @@
   <data name="Pair_NoAddress" xml:space="preserve">
     <value>ليس لهذا الحاسوب عنوان شبكة. اتصل بشبكة Wi-Fi وحاول مرة أخرى.</value>
   </data>
+  <data name="Macro_FolderClash" xml:space="preserve">
+    <value>يوجد مجلدان بالاسم نفسه {0}. أعطِ كل مجلد اسمًا خاصًا به.</value>
+  </data>
 </root>

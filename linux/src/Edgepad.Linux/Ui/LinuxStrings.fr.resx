@@ -777,4 +777,7 @@ Les téléphones approuvés ont été oubliés, mais le code PIN n’a pas pu ê
   <data name="Pair_NoAddress" xml:space="preserve">
     <value>Cet ordinateur n’a pas d’adresse réseau. Connectez-le au Wi-Fi et réessayez.</value>
   </data>
+  <data name="Macro_FolderClash" xml:space="preserve">
+    <value>Deux dossiers s’appellent {0}. Donnez à chaque dossier son propre nom.</value>
+  </data>
 </root>

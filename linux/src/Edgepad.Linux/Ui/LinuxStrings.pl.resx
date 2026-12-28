@@ -777,4 +777,7 @@ Zaufane telefony zapomniano, ale nie udało się zresetować PIN: nie można by�
   <data name="Pair_NoAddress" xml:space="preserve">
     <value>Ten laptop nie ma adresu sieciowego. Połącz go z Wi-Fi i spróbuj ponownie.</value>
   </data>
+  <data name="Macro_FolderClash" xml:space="preserve">
+    <value>Dwa foldery mają nazwę {0}. Nadaj każdemu folderowi osobną nazwę.</value>
+  </data>
 </root>

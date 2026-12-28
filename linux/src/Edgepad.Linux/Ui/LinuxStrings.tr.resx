@@ -773,4 +773,7 @@ Güvenilen telefonlar unutuldu ama PIN sıfırlanamadı: bir ayar dosyası kald�
   <data name="Pair_NoAddress" xml:space="preserve">
     <value>Bu dizüstü bilgisayarın ağ adresi yok. Wi-Fi'ye bağlayıp yeniden deneyin.</value>
   </data>
+  <data name="Macro_FolderClash" xml:space="preserve">
+    <value>İki klasörün adı {0}. Her klasöre ayrı bir ad verin.</value>
+  </data>
 </root>
