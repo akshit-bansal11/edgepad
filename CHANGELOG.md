@@ -6,6 +6,7 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ### Added
 
+- **Small signs that something is happening**: the reconnecting page has a turning loader that only dims and brightens with animations removed, a capture button reads Sent, macros load as still tiles, and a first pairing shows a drawn tick.
 - **More device batteries on the phone, from a Windows laptop**: besides Bluetooth devices Windows keeps a level for, it lists connected USB and 2.4 GHz devices with a standard battery field, Bluetooth Low Energy devices and the Cosmic Byte Helios mouse. A device that does not tell its level is not listed.
 - **Screen views at 24 to 120 pictures a second, both ways.** **Flexible frame rate**, in the phone's Settings under Sharing, is on: the rate starts at 60, climbs on a good connection and drops on a poor one or a busy machine. Turn it off to hold one rate from 24 up to what the phone's screen does, at most 120. A view never goes above the screen it shows, and a still screen sends nothing. A hot phone, or one saving its battery, sends at most 30 of its own screen. A Windows laptop keeps the picture on the graphics card; where it cannot, it sends at most 30, and if that way once ends Edgepad it stays off until Edgepad or a graphics driver is updated. A Mac follows the same rules. A Linux laptop changes rate less often and does not measure its encoding time.
 - **Two fingers scroll the laptop's screen more smoothly**, and a quick flick keeps going.

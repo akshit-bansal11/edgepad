@@ -6,7 +6,6 @@ import android.os.SystemClock
 import android.provider.Settings.Global
 import android.util.Log
 import android.view.ViewGroup
-import android.widget.Toast
 import me.akshitbansal.edgepad.MainActivity.Companion.MILLIS_PER_SECOND
 import me.akshitbansal.edgepad.MainActivity.Companion.RESUMABLE
 import me.akshitbansal.edgepad.MainActivity.Companion.SECONDS_PER_MINUTE
@@ -34,6 +33,7 @@ import me.akshitbansal.edgepad.protocol.Frame
 import me.akshitbansal.edgepad.protocol.ProtocolConstants
 import me.akshitbansal.edgepad.protocol.TextKind
 import me.akshitbansal.edgepad.screens.DialPreview
+import me.akshitbansal.edgepad.screens.PairedPill
 import me.akshitbansal.edgepad.screens.SettingsScreen
 import me.akshitbansal.edgepad.screens.pageIsBehind
 import me.akshitbansal.edgepad.screens.reconnectState
@@ -80,7 +80,7 @@ internal fun MainActivity.linkConnected(laptop: Laptop) {
     picker.setMessage("")
     if (first) {
         window.decorView.buzz(hapticConfirm)
-        Toast.makeText(this, getString(R.string.connected_to, laptop.name), Toast.LENGTH_SHORT).show()
+        PairedPill.show(ui, root, getString(R.string.connected_to, laptop.name))
     }
     when (screen) {
         Screen.PAIRING, Screen.RECONNECTING, Screen.PIN, Screen.PAIR_CODE -> {
