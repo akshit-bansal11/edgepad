@@ -144,8 +144,8 @@ class MacroListScreen(
         if (index == lastAsked) askMissing()
     }
 
-    /** The laptop said which macros' apps are open: the tiles showing take their crosses. */
-    fun openChanged() = page.refreshLazy()
+    /** The laptop said which macros' apps are open: which tiles offer Close follows, with nothing drawn again. */
+    fun openChanged() = page.setOpen(pages.indexes().filter(isOpen).toSet())
 
     /** The screen is going: a search still waiting is not sent. */
     fun stop() {
