@@ -60,8 +60,12 @@ internal sealed class IntegrationsWindow
 
     private void Switch(string key, bool on)
     {
-        settings.SetFlag(key, on);
+        var saved = settings.SetFlag(key, on);
         switched(key, on);
+        if (!saved)
+        {
+            _ = Dialogs.Inform(window, LinuxStrings.Error_SettingNotSaved);
+        }
     }
 
     private CheckBox Check(string text, bool on, Action<bool> changed)
