@@ -1,10 +1,12 @@
 package me.akshitbansal.edgepad.screens
 
+import android.graphics.drawable.InsetDrawable
 import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Settings
+import me.akshitbansal.edgepad.Space
 
 /**
  * How many macros one page shows and how that many are laid out. The grid of a page is worked out from the first, so
@@ -13,6 +15,9 @@ import me.akshitbansal.edgepad.Settings
 internal object MacroGrid {
     /** Chips per line: seven at most (Auto and six grids), which do not fit one line at a readable size. */
     private const val CHIPS_PER_LINE = 4
+
+    /** Half a pill's height: 48 dp of target less 4 dp above and below. */
+    private const val PILL_RADIUS = 20f
 
     fun build(
         ui: Ui,
@@ -73,12 +78,25 @@ internal object MacroGrid {
                     }
                 chip.contentDescription = description ?: label
                 chip.isSelected = rows == chosen
-                if (rows == chosen) chip.setTextColor(ui.palette.accent)
-                row.addView(chip, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+                ui.fillChip(chip, false, rows == chosen)
+                // A taller pill than a chip's own, so the rows stand 8 dp apart and each keeps its 48 dp target.
+                val inset = ui.dp(Space.XS)
+                val fill = if (rows == chosen) ui.palette.accent else ui.palette.faint
+                chip.background = InsetDrawable(ui.rounded(fill, PILL_RADIUS), 0, inset, 0, inset)
+                chip.setPadding(ui.dp(Space.S), 0, ui.dp(Space.S), 0)
+                row.addView(
+                    chip,
+                    LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
+                        if (row.childCount > 0) marginStart = ui.dp(Space.S)
+                    },
+                )
             }
             // Short last line: spacers keep its chips the width of the others instead of stretching them.
             repeat(CHIPS_PER_LINE - line.size) {
-                row.addView(View(ui.context), LinearLayout.LayoutParams(0, 0, 1f))
+                row.addView(
+                    View(ui.context),
+                    LinearLayout.LayoutParams(0, 0, 1f).apply { marginStart = ui.dp(Space.S) },
+                )
             }
             layout.addView(row)
         }
