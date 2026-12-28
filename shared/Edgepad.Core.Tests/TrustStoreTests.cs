@@ -500,7 +500,7 @@ public sealed class TrustStoreTests : IDisposable
         store.JoinsAsPlayerTwo = _ => false;
         Assert.True(store.Admit(Third, Yes));
         Assert.True(store.ForgetOne(Owners));
-        Assert.True(store.Grant(Friends));
+        Assert.True(store.Grant(Friends, playerTwoOnly: true));
 
         var again = NewStore();
         Assert.True(again.IsPlayerTwoOnly(Friends));
@@ -605,7 +605,9 @@ public sealed class TrustStoreTests : IDisposable
         var store = NewStore();
         Assert.True(store.Grant(Friends, playerTwoOnly: true));
 
-        Assert.True(store.Grant(Friends));
+        Assert.False(store.Grant(Friends));
+        Assert.True(store.IsPlayerTwoOnly(Friends));
+        Assert.True(store.Grant(Friends, promised: store.Restrictions));
 
         Assert.False(store.IsPlayerTwoOnly(Friends));
         Assert.False(NewStore().IsPlayerTwoOnly(Friends));
@@ -618,7 +620,7 @@ public sealed class TrustStoreTests : IDisposable
         Assert.True(store.Grant(Friends, playerTwoOnly: true));
         Directory.CreateDirectory(Path.Combine(dir, "trusted-phone.txt") + ".tmp");
 
-        Assert.False(store.Grant(Friends));
+        Assert.False(store.Grant(Friends, promised: store.Restrictions));
 
         Assert.True(store.IsPlayerTwoOnly(Friends));
     }

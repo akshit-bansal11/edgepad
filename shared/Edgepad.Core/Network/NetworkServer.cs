@@ -91,7 +91,8 @@ internal sealed class NetworkServer(
         }
 
         // What a phone scanning this code gets is settled as it goes up: the window says it.
-        var secret = Qr.Issue(trust.JoinsAsPlayerTwo(null));
+        var promised = trust.Restrictions;
+        var secret = Qr.Issue(trust.JoinsAsPlayerTwo(null), promised);
         try
         {
             // ponytail: the text is a managed string and cannot be zeroed; it dies with the window's QR picture.

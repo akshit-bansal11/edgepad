@@ -175,7 +175,7 @@ public sealed class QrPairingTests : IDisposable
         var address = LinkResponder.AddressOf(PhoneId);
         Assert.True(trust.Grant(address, playerTwoOnly: true));
 
-        var (_, result) = await ScanAsync(qr.Issue());
+        var (_, result) = await ScanAsync(qr.Issue(promised: trust.Restrictions));
 
         Assert.NotNull(result);
         var rules = Admission<object>.For(trust, () => false, _ => { });

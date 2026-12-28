@@ -68,6 +68,9 @@ internal sealed class TrustStore(string path, Func<long>? clock = null)
     // and the Forget is the later word, so its yes writes nothing down.
     private int generation;
 
+    // Raised by every mark the owner sets, so that a pairing which promised full control before it does not undo it.
+    private int restrictions;
+
     public static TrustStore ForCurrentUser() => new(UserFolder.PathFor("trusted-phone.txt"));
 
     /// <summary>When each trusted phone last connected, in a file beside the trust file. Stamped by the handshake.</summary>
@@ -165,6 +168,11 @@ internal sealed class TrustStore(string path, Func<long>? clock = null)
         bool saved;
         lock (gate)
         {
+            if (playerTwoOnly)
+            {
+                restrictions++;
+            }
+
             var read = TryRead(out var trusted);
             if ((read && !Holds(trusted, address)) || (!playerTwoOnly && reserved.Contains(address)))
             {
@@ -338,15 +346,32 @@ internal sealed class TrustStore(string path, Func<long>? clock = null)
     }
 
     /// <summary>
+    /// Moved on by every mark set (<see cref="SetPlayerTwoOnly"/>). Read when a pairing's promise is made and handed to
+    /// <see cref="Grant"/>, so a mark set while the phone was pairing is the later word.
+    /// </summary>
+    public int Restrictions
+    {
+        get
+        {
+            lock (gate)
+            {
+                return restrictions;
+            }
+        }
+    }
+
+    /// <summary>
     /// Trusts <paramref name="address"/> without a question, lifting a player 2 mark when
-    /// <paramref name="playerTwoOnly"/> is false: the pairing must have shown the owner that.
+    /// <paramref name="playerTwoOnly"/> is false: the pairing must have shown the owner that, and hand in as
+    /// <paramref name="promised"/> what <see cref="Restrictions"/> was then. Without it, or when a mark was set since,
+    /// a marked phone is refused and stays marked.
     /// For a phone the owner has already said yes to some other
     /// way: a network pairing, where typing the phone's code on this laptop is the owner's yes. False, with nothing
     /// written, when the trusted phones were forgotten since <paramref name="since"/> was read from
     /// <see cref="Generation"/>: the pairing must then not trust the phone again. False too when the trust file
     /// cannot be read: it is left as it is, and the pairing ends rather than claim a trust it did not write.
     /// </summary>
-    public bool Grant(string address, int? since = null, bool playerTwoOnly = false)
+    public bool Grant(string address, int? since = null, bool playerTwoOnly = false, int? promised = null)
     {
         lock (gate)
         {
@@ -377,11 +402,20 @@ internal sealed class TrustStore(string path, Func<long>? clock = null)
                 Log.Write($"Did not trust {address} as player 2: it is already trusted with full control");
                 return false;
             }
-            else if (!playerTwoOnly && Marked(trusted, address) && !WriteMark(trusted, true, address, false))
+            else if (!playerTwoOnly && Marked(trusted, address))
             {
+                if (promised != restrictions)
+                {
+                    Log.Write($"Did not trust {address}: it is player 2 only, and no full control promised since that was set");
+                    return false;
+                }
+
                 // The pairing window said full control; without the write the phone would be refused it all the same.
-                Log.Write($"Did not trust {address}: its player 2 mark could not be lifted");
-                return false;
+                if (!WriteMark(trusted, true, address, false))
+                {
+                    Log.Write($"Did not trust {address}: its player 2 mark could not be lifted");
+                    return false;
+                }
             }
 
             // A new pairing is the owner's later word over a ForgetOne that did not reach the disk.

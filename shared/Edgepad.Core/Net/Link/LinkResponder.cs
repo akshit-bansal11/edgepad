@@ -332,6 +332,7 @@ internal static class LinkResponder
         var pairedGeneration = paired.Generation;
 
         // What the phone gets is settled before anything is shown; a QR pairing takes what its code was shown with.
+        int? promised = request.Qr ? null : trust.Restrictions;
         var playerTwoOnly = !request.Qr && trust.WouldBePlayerTwoOnly(address);
 
         // Only a wrong code, a commitment that does not open, a bad confirmation or an invalid key counts against the
@@ -446,6 +447,7 @@ internal static class LinkResponder
                     {
                         // Under the code's lock, so it is this code's answer and not a newer one's.
                         playerTwoOnly = qr.PlayerTwoOnly;
+                        promised = qr.Promised;
                         return tag is not null && LinkCrypto.TagsEqual(tag, LinkCrypto.QrPhoneProof(s, transcript));
                     },
                     out showing);
@@ -650,7 +652,7 @@ internal static class LinkResponder
                 CryptographicOperations.ZeroMemory(key);
             }
 
-            if (!trust.Grant(address, trustGeneration, playerTwoOnly))
+            if (!trust.Grant(address, trustGeneration, playerTwoOnly, promised))
             {
                 // The key was kept a step ago: take it back, or the phone would resume with a pairing this laptop
                 // never trusted it for.

@@ -195,6 +195,24 @@ public sealed class LinkResponderTests : IDisposable
     }
 
     [Fact]
+    public async Task AMarkSetWhileThePhoneIsPairingWinsOverThePairing()
+    {
+        Assert.True(trust.Grant(Address));
+        owner.Types = code =>
+        {
+            Assert.True(trust.SetPlayerTwoOnly(Address, true));
+            return code;
+        };
+        var (phoneEnd, laptopEnd) = Duplex.Create();
+        var laptopSide = Laptop(laptopEnd);
+
+        _ = LinkInitiator.Pair(phoneEnd, PhoneId, PhoneName, ShowOnPhone);
+
+        Assert.Null(await laptopSide);
+        Assert.True(trust.IsPlayerTwoOnly(Address));
+    }
+
+    [Fact]
     public async Task AFailedPlayerTwoPairingReleasesTheAddress()
     {
         trust.JoinsAsPlayerTwo = _ => true;
