@@ -154,6 +154,10 @@ object Carry {
 
     /** How long the Controls popup takes to fade out of the way of a growing page, and back in over a shrinking one. */
     const val POPUP_FADE_MS = 90L
+
+    /** The popup opens this long before the screen shrinking into its tile is gone. */
+    const val LANDING_MS = 80L
+
     private val decelerate = DecelerateInterpolator()
 
     // The One UI curve: starts quickly and settles gently.

@@ -285,6 +285,9 @@ class ControlsPopup(
     /** The control the user has just come back from, else null. */
     private var returned: Target? = null
 
+    /** That tile's icon, kept so that drawing the tiles again does not start its move over. */
+    private var acting: ControlActDrawable? = null
+
     /**
      * Opens the popup over [owner], centred on the screen, which closes it if it leaves the window. [returned] is the
      * control Back came from: the popup fades in on that tile's page, for the leaving screen to land in it.
@@ -297,6 +300,7 @@ class ControlsPopup(
     ) {
         dismiss()
         this.returned = returned
+        acting = null
         val insets = owner.rootWindowInsets
         val bars = insets?.barsAndCutout()
         val left = bars?.left ?: 0
@@ -361,6 +365,7 @@ class ControlsPopup(
             setLayout(popupWidth, ViewGroup.LayoutParams.WRAP_CONTENT)
         }
         holder.requestFocus()
+        acting?.play(Carry.LANDING_MS)
     }
 
     /**
@@ -628,7 +633,13 @@ class ControlsPopup(
             key = target.name.lowercase(),
             label = ui.string(target.label),
             tag = target.ordinal,
-            picture = controlIcon(ui.context, target.icon, ui.palette.ink, ui.palette.accent),
+            picture =
+                if (target == returned) {
+                    acting ?: ControlActDrawable(ui.context, target.icon, ui.palette.ink, ui.palette.accent)
+                        .also { acting = it }
+                } else {
+                    controlIcon(ui.context, target.icon, ui.palette.ink, ui.palette.accent)
+                },
             spoken = R.string.controls_open,
             note = if (available) null else ui.string(unavailableNote(target)),
         )

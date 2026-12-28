@@ -665,13 +665,10 @@ internal class GrownFrom(
     val height: Int,
 )
 
-/** The popup opens this long before the screen shrinking into its tile is gone. */
-private const val REOPEN_OVERLAP_MS = 80L
-
 /** Opens Controls again after Back: at once, or near the end of the shrink into the tile. */
 private fun MainActivity.reopenControls() {
     val returned = cameBack
-    val wait = if (shrinking) Motion.ms(Motion.SCENE) - REOPEN_OVERLAP_MS else 0L
+    val wait = if (shrinking) Motion.ms(Motion.SCENE) - Carry.LANDING_MS else 0L
     val run =
         Runnable {
             reopen = null

@@ -30,6 +30,7 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ### Changed
 
+- **Phone: coming back to Controls, the tile you came from acts out its tool once**, in half a second, and rests as before. Nothing plays with animations off.
 - **One macro grid on the phone**: scenes, folders and single macros share it, up to 15 to a page. A folder opens in place, a scene runs with a tap, and the search button is beside the gear.
 - **One page shows no page dot**, in every grid.
 - **New icons on the phone and the laptop.** In the Android app: two colours in Settings with no tile behind them, ink and blue on Controls, and a few that move once. New icons too in the Windows tray menu and cards, and on the Mac and Linux drop circle and Linux transfer card.

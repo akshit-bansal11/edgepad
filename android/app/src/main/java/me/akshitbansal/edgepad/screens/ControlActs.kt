@@ -316,8 +316,8 @@ private class Scene(
 
 /**
  * A Controls icon that acts out its tool once on [play]. At rest it draws through [controlIcon], so the resting
- * picture is the same as any other tile's; the pieces are drawn only while it moves. An animator exists only while it
- * moves, leaving the window ends it, and with animations off nothing moves. Drawing allocates nothing.
+ * picture is the same as any other tile's; the pieces are built to move and dropped at its end. An animator exists only
+ * while it moves, leaving the window ends it, and with animations off nothing moves. Drawing allocates nothing.
  */
 internal class ControlActDrawable(
     context: Context,
@@ -326,7 +326,8 @@ internal class ControlActDrawable(
     accent: Int,
 ) : Drawable() {
     private val rest = controlIcon(context, art, ink, accent)
-    private val nodes = Scene(art, ink, accent).nodes
+    private val colours = ink to accent
+    private var nodes: Array<Node>? = null
     private val curves = Curve.entries.map { PathInterpolator(it.x1, it.y1, it.x2, it.y2) }.toTypedArray()
     private val ease = Ease { curve, fraction -> curves[curve.ordinal].getInterpolation(fraction) }
     private val paint =
@@ -341,13 +342,16 @@ internal class ControlActDrawable(
     private var at = 1f
     private var animator: ValueAnimator? = null
 
-    fun play() {
+    /** Acts once after [waitMs], holding its first picture until then. */
+    fun play(waitMs: Long) {
         stop()
         if (!Motion.enabled()) return
+        nodes = Scene(art, colours.first, colours.second).nodes
         at = 0f
         animator =
             ValueAnimator.ofFloat(0f, 1f).apply {
                 duration = ACT_MS
+                startDelay = waitMs
                 interpolator = LinearInterpolator()
                 addUpdateListener {
                     at = it.animatedFraction
@@ -372,6 +376,7 @@ internal class ControlActDrawable(
     private fun settle() {
         at = 1f
         animator = null
+        nodes = null
         invalidateSelf()
     }
 
@@ -380,7 +385,8 @@ internal class ControlActDrawable(
     }
 
     override fun draw(canvas: Canvas) {
-        if (at >= 1f) {
+        val moving = nodes
+        if (moving == null || at >= 1f) {
             rest.draw(canvas)
             return
         }
@@ -389,7 +395,7 @@ internal class ControlActDrawable(
         canvas.scale(bounds.width() / GRID, bounds.height() / GRID)
         if (clipped) canvas.clipRect(0f, 0f, GRID, GRID)
         val ms = at * ACT_LENGTH
-        for (node in nodes) draw(canvas, node, ms, 1f)
+        for (node in moving) draw(canvas, node, ms, 1f)
         canvas.restoreToCount(saved)
     }
 
