@@ -753,7 +753,8 @@ private fun MainActivity.phoneControl(label: String): View {
     val made =
         ui.toggle(label, false, Tiles.POINTER) { on ->
             if (!syncing) {
-                settings.phoneControl = on
+                // Turning it on is written by the sheet's yes alone, so a sheet that goes away leaves it off.
+                if (!on) settings.phoneControl = false
                 ShareService.controlSwitched()
                 if (on) {
                     askControl(LaptopControlService.enabled(this))
@@ -801,10 +802,11 @@ private fun MainActivity.askControl(granted: Boolean) {
         .setTitle(R.string.phone_control)
         .setMessage(text)
         .setPositiveButton(if (granted) android.R.string.ok else R.string.phone_control_open) { _, _ ->
+            settings.phoneControl = true
+            ShareService.controlSwitched()
             if (!granted) openControlSettings()
-        }.setNegativeButton(android.R.string.cancel) { _, _ -> settings.phoneControl = false }
-        .setOnCancelListener { settings.phoneControl = false }
-        .show()
+        }.setNegativeButton(android.R.string.cancel, null)
+        .openOver(findViewById<View>(android.R.id.content))
         .also { Consents.guard(it, Consent.CONTROL_SHEET) }
 }
 
