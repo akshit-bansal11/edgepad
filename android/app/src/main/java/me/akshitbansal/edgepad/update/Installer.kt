@@ -178,10 +178,12 @@ object Installer {
                 // Success replaces the app before anything could be shown, and a cancelled question is the
                 // user changing their mind.
                 PackageInstaller.STATUS_SUCCESS, PackageInstaller.STATUS_FAILURE_ABORTED -> {
-                    Unit
+                    // The question is gone, and may never have covered Edgepad: the laptop gets its input back.
+                    Consents.systemAnswered()
                 }
 
                 else -> {
+                    Consents.systemAnswered()
                     val message = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE)
                     Log.w(TAG, "The update was not installed: status $status, $message")
                     // Kept as well as said: the Updates row explains it for as long as it stands.
