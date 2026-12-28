@@ -451,7 +451,6 @@ internal fun ControlSurface.valueText(dial: Dial): String {
                 (dial.level / Dial.MAX_LEVEL * state.duration).roundToInt()
             }
 
-
             dial.kind == DialKind.MEDIA && timed -> {
                 state.position
             }
