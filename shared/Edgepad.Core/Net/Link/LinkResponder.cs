@@ -491,7 +491,7 @@ internal static class LinkResponder
             var idPairing = Convert.ToHexStringLower(request.PhoneId);
             var old = paired.List().Where(pairing => string.Equals(pairing.Id, idPairing, StringComparison.OrdinalIgnoreCase)).ToList();
             var access = PairingText.Access(playerTwoOnly);
-            question.Allows(old.Count == 0 ? access : $"{access}\n{PairingText.Replaces(old[0].Name)}");
+            question.Allows(old.Count == 0 ? access : $"{access}\n{PairingText.Replaces(PhoneLabel.Clean(old[0].Name))}");
 
             // From here the prompt is up: any end not named below (a read that fails or times out after the code) is an
             // unanswered prompt and holds this host off, or a phone could raise the prompt, drop out and raise it again.

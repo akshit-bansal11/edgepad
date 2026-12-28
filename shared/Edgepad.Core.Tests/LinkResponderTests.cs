@@ -181,6 +181,34 @@ public sealed class LinkResponderTests : IDisposable
     }
 
     [Fact]
+    public async Task ATypedCodePairingLeavesAMarkedPhonePlayerTwo()
+    {
+        Assert.True(trust.Grant(Address, playerTwoOnly: true));
+
+        _ = await PairAsync();
+
+        Assert.True(trust.IsPlayerTwoOnly(Address));
+        var rules = Admission<object>.For(trust, () => false, _ => { });
+        var session = new object();
+        Assert.True(rules.AddCandidate(session, Address));
+        Assert.False(rules.Admit(session, out _, out _));
+    }
+
+    [Fact]
+    public async Task AFailedPlayerTwoPairingReleasesTheAddress()
+    {
+        trust.JoinsAsPlayerTwo = _ => true;
+        owner.Types = code => code;
+        var (phoneEnd, laptopEnd) = Duplex.Create();
+        var laptopSide = Laptop(laptopEnd);
+
+        _ = LinkInitiator.Pair(phoneEnd, PhoneId, PhoneName, ShowOnPhone, confirmationFor: tag => tag[..5]);
+
+        Assert.Null(await laptopSide);
+        Assert.True(trust.Grant(Address));
+    }
+
+    [Fact]
     public async Task AWrongCodeIsRefusedCountedAndNeverConfirmed()
     {
         owner.Types = NotThe;

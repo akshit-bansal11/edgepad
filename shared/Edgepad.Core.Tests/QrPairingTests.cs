@@ -170,6 +170,22 @@ public sealed class QrPairingTests : IDisposable
     }
 
     [Fact]
+    public async Task AQrPairingShownAsFullControlLetsAMarkedPhoneInAsTheMainPhone()
+    {
+        var address = LinkResponder.AddressOf(PhoneId);
+        Assert.True(trust.Grant(address, playerTwoOnly: true));
+
+        var (_, result) = await ScanAsync(qr.Issue());
+
+        Assert.NotNull(result);
+        var rules = Admission<object>.For(trust, () => false, _ => { });
+        var session = new object();
+        Assert.True(rules.AddCandidate(session, address));
+        Assert.True(rules.Admit(session, out _, out _));
+        Assert.False(rules.IsGuest(session));
+    }
+
+    [Fact]
     public async Task AScannedCodePairsWithoutTypingAndIsSpent()
     {
         var secret = qr.Issue();

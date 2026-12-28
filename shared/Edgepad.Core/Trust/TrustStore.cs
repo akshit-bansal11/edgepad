@@ -11,7 +11,8 @@ namespace Edgepad.Trust;
 /// A phone may be trusted as player 2 only: its line is then the address, a TAB and <c>player2</c>, and it is never the
 /// connected phone, only the guest (see <c>Admission</c>). Any other text after the TAB reads the same way, so a
 /// damaged or newer mark never widens what a phone may do. A line with just an address is a full-control phone. The
-/// mark is set when the owner is asked and changes only by <see cref="SetPlayerTwoOnly"/> or by forgetting the phone.
+/// mark is set when the owner is asked and changes only by <see cref="SetPlayerTwoOnly"/>, by a pairing shown to the
+/// owner as giving full control (<see cref="Grant"/>), or by forgetting the phone.
 ///
 /// Every file operation here is guarded, and the guards are not all the same. Reading is the one that
 /// matters: a file that is there and cannot be read is <em>not</em> the same as no file, and treating it
@@ -170,35 +171,47 @@ internal sealed class TrustStore(string path, Func<long>? clock = null)
                 return false;
             }
 
-            var at = trusted.FindIndex(known => Same(known.Address, address));
-            saved = read;
-            if (at >= 0)
-            {
-                trusted[at] = (trusted[at].Address, playerTwoOnly);
-                try
-                {
-                    PrivateStorage.Replace(path, temp => File.WriteAllLines(temp, trusted.Select(Line)));
-                }
-                catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-                {
-                    Log.Write($"A trusted phone could not be changed in {path}: {e.Message}");
-                    saved = false;
-                }
-            }
-
-            if (playerTwoOnly && (!saved || at < 0))
-            {
-                unsavedMarks.Add(address);
-            }
-            else if (!playerTwoOnly && saved)
-            {
-                unsavedMarks.Remove(address);
-            }
+            saved = WriteMark(trusted, read, address, playerTwoOnly);
         }
 
         if (playerTwoOnly)
         {
             Restricted?.Invoke(address);
+        }
+
+        return saved;
+    }
+
+    /// <summary>
+    /// Sets or lifts the mark of a trusted phone. False when it could not be written down: a mark being set then holds
+    /// for this run, and one being lifted stays. <paramref name="read"/> is whether <paramref name="trusted"/> is what
+    /// the file says. Called under the lock.
+    /// </summary>
+    private bool WriteMark(List<(string Address, bool PlayerTwoOnly)> trusted, bool read, string address, bool playerTwoOnly)
+    {
+        var at = trusted.FindIndex(known => Same(known.Address, address));
+        var saved = read;
+        if (at >= 0)
+        {
+            trusted[at] = (trusted[at].Address, playerTwoOnly);
+            try
+            {
+                PrivateStorage.Replace(path, temp => File.WriteAllLines(temp, trusted.Select(Line)));
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                Log.Write($"A trusted phone could not be changed in {path}: {e.Message}");
+                saved = false;
+            }
+        }
+
+        if (playerTwoOnly && (!saved || at < 0))
+        {
+            unsavedMarks.Add(address);
+        }
+        else if (!playerTwoOnly && saved)
+        {
+            unsavedMarks.Remove(address);
         }
 
         return saved;
@@ -325,7 +338,9 @@ internal sealed class TrustStore(string path, Func<long>? clock = null)
     }
 
     /// <summary>
-    /// Trusts <paramref name="address"/> without a question, for a phone the owner has already said yes to some other
+    /// Trusts <paramref name="address"/> without a question, lifting a player 2 mark when
+    /// <paramref name="playerTwoOnly"/> is false: the pairing must have shown the owner that.
+    /// For a phone the owner has already said yes to some other
     /// way: a network pairing, where typing the phone's code on this laptop is the owner's yes. False, with nothing
     /// written, when the trusted phones were forgotten since <paramref name="since"/> was read from
     /// <see cref="Generation"/>: the pairing must then not trust the phone again. False too when the trust file
@@ -360,6 +375,12 @@ internal sealed class TrustStore(string path, Func<long>? clock = null)
             else if (playerTwoOnly && !Marked(trusted, address))
             {
                 Log.Write($"Did not trust {address} as player 2: it is already trusted with full control");
+                return false;
+            }
+            else if (!playerTwoOnly && Marked(trusted, address) && !WriteMark(trusted, true, address, false))
+            {
+                // The pairing window said full control; without the write the phone would be refused it all the same.
+                Log.Write($"Did not trust {address}: its player 2 mark could not be lifted");
                 return false;
             }
 

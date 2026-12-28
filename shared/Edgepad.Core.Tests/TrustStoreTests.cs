@@ -600,14 +600,41 @@ public sealed class TrustStoreTests : IDisposable
     }
 
     [Fact]
-    public void AFullPairingOfAMarkedPhoneLeavesItMarked()
+    public void AFullPairingOfAMarkedPhoneLiftsTheMark()
     {
         var store = NewStore();
         Assert.True(store.Grant(Friends, playerTwoOnly: true));
 
         Assert.True(store.Grant(Friends));
 
+        Assert.False(store.IsPlayerTwoOnly(Friends));
+        Assert.False(NewStore().IsPlayerTwoOnly(Friends));
+    }
+
+    [Fact]
+    public void AMarkThatCannotBeLiftedStaysAndTheGrantFails()
+    {
+        var store = NewStore();
+        Assert.True(store.Grant(Friends, playerTwoOnly: true));
+        Directory.CreateDirectory(Path.Combine(dir, "trusted-phone.txt") + ".tmp");
+
+        Assert.False(store.Grant(Friends));
+
         Assert.True(store.IsPlayerTwoOnly(Friends));
+    }
+
+    [Fact]
+    public void AMarkIsNotLiftedWhileTheAddressIsReserved()
+    {
+        var store = NewStore();
+        Assert.True(store.Grant(Friends, playerTwoOnly: true));
+        Assert.True(store.TryReservePlayerTwo(Friends));
+
+        Assert.False(store.SetPlayerTwoOnly(Friends, false));
+        Assert.True(store.IsPlayerTwoOnly(Friends));
+
+        store.Release(Friends);
+        Assert.True(store.SetPlayerTwoOnly(Friends, false));
     }
 
     private static bool Yes() => true;
