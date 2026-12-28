@@ -85,30 +85,30 @@ object DataUsesScreen {
         onBack: () -> Unit,
     ): View =
         ui.page(ui.bar("", onBack, backLabel = backLabel)) {
-            largeTitle(ui.string(R.string.uses_title))
+            // Flush with the intro under it.
+            largeTitle(ui.string(R.string.uses_title)).setPaddingRelative(0, 0, 0, ui.dp(Space.S))
             body(ui.string(R.string.uses_intro), Space.XS)
             columns(
                 {
-                    fold(ui, ui.string(R.string.uses_section_perms)) {
-                        card {
+                    card(Space.M) {
+                        fold(ui, ui.string(R.string.uses_section_perms)) {
                             DataUses.PERMISSIONS.forEachIndexed { i, p ->
                                 if (i > 0) hairline()
                                 add(row(ui, ui.string(p.title), ui.string(p.body), DataUses.PREFIX + p.name))
                             }
                         }
-                    }
-                    fold(ui, ui.string(R.string.uses_section_net)) {
-                        card { list(ui, R.array.uses_net_keys, R.array.uses_net_values) }
+                        hairline()
+                        fold(ui, ui.string(R.string.uses_section_net)) {
+                            list(ui, R.array.uses_net_keys, R.array.uses_net_values)
+                        }
                     }
                 },
                 {
-                    fold(ui, ui.string(R.string.uses_section_flow)) {
-                        footnote(ui.string(R.string.uses_flow_out))
-                        card(Space.S) { list(ui, R.array.uses_out_keys, R.array.uses_out_values) }
-                        footnote(ui.string(R.string.uses_flow_in))
-                        card(Space.S) { list(ui, R.array.uses_in_keys, R.array.uses_in_values) }
-                        footnote(ui.string(R.string.uses_flow_local))
-                        card(Space.S) {
+                    card(Space.M) {
+                        fold(ui, ui.string(R.string.uses_section_flow)) {
+                            group(ui, R.string.uses_flow_out, R.array.uses_out_keys, R.array.uses_out_values)
+                            group(ui, R.string.uses_flow_in, R.array.uses_in_keys, R.array.uses_in_values)
+                            secondary(ui.string(R.string.uses_flow_local), topDp = Space.M)
                             add(row(ui, ui.string(R.string.uses_local_key), ui.string(R.string.uses_local_value)))
                             hairline()
                             add(row(ui, ui.string(R.string.uses_crash_key), ui.string(R.string.uses_crash_value)))
@@ -117,16 +117,13 @@ object DataUsesScreen {
                             hairline()
                             add(row(ui, ui.string(R.string.uses_wake_key), ui.string(R.string.uses_wake_value)))
                         }
-                    }
-                    fold(ui, ui.string(R.string.uses_section_laptop)) {
-                        footnote(ui.string(R.string.uses_windows))
-                        card(Space.S) { list(ui, R.array.uses_windows_keys, R.array.uses_windows_values) }
-                        footnote(ui.string(R.string.uses_mac))
-                        card(Space.S) { list(ui, R.array.uses_mac_keys, R.array.uses_mac_values) }
-                        footnote(ui.string(R.string.uses_linux))
-                        card(Space.S) { list(ui, R.array.uses_linux_keys, R.array.uses_linux_values) }
-                        footnote(ui.string(R.string.uses_laptop_ai))
-                        card(Space.S) { list(ui, R.array.uses_ai_keys, R.array.uses_ai_values) }
+                        hairline()
+                        fold(ui, ui.string(R.string.uses_section_laptop)) {
+                            group(ui, R.string.uses_windows, R.array.uses_windows_keys, R.array.uses_windows_values)
+                            group(ui, R.string.uses_mac, R.array.uses_mac_keys, R.array.uses_mac_values)
+                            group(ui, R.string.uses_linux, R.array.uses_linux_keys, R.array.uses_linux_values)
+                            group(ui, R.string.uses_laptop_ai, R.array.uses_ai_keys, R.array.uses_ai_values)
+                        }
                     }
                 },
             )
@@ -233,8 +230,19 @@ object DataUsesScreen {
         // After the delegate above: on Android 10 the setter wraps it (see Platform.kt), and a setter first
         // would have its wrapper replaced here, losing the state words.
         header.stateDescriptionCompat = ui.string(R.string.annotate_menu_collapsed)
-        add(header, Space.S)
+        add(header)
         add(body)
+    }
+
+    /** A line saying what the rows under it are, then those rows. */
+    private fun Column.group(
+        ui: Ui,
+        heading: Int,
+        keys: Int,
+        values: Int,
+    ) {
+        secondary(ui.string(heading), topDp = Space.M)
+        list(ui, keys, values)
     }
 
     /** A card's rows from two parallel arrays, a hairline between each. */
