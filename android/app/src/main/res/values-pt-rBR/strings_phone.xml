@@ -3,6 +3,7 @@
   <string name="xfer_pause">Pausar</string>
   <string name="xfer_resume">Retomar</string>
   <string name="xfer_stop">Parar</string>
+  <string name="xfer_stop_confirm">Toque de novo para parar</string>
   <string name="xfer_close">Fechar</string>
   <string name="xfer_detail">%1$s de %2$s · %3$s/s</string>
   <string name="xfer_detail_paused">Pausado · %1$s de %2$s</string>

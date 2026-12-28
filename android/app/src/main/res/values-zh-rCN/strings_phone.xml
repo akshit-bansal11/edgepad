@@ -3,6 +3,7 @@
   <string name="xfer_pause">暂停</string>
   <string name="xfer_resume">继续</string>
   <string name="xfer_stop">停止</string>
+  <string name="xfer_stop_confirm">再点一次即可停止</string>
   <string name="xfer_close">关闭</string>
   <string name="xfer_detail">%1$s / %2$s · %3$s/秒</string>
   <string name="xfer_detail_paused">已暂停 · %1$s / %2$s</string>

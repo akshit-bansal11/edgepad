@@ -146,9 +146,13 @@ class XferCardView(
     private var held = false
     private val pause =
         iconButton(ui.context.tinted(R.drawable.ic_pause, p.ink), ICON_DP) { if (held) onResume() else onPause() }
-    private val stop =
+    // Stop asks first, in the card: the first tap arms it, the second within [CONFIRM_MS] ends the transfer.
+    private val guard = ConfirmTap()
+    private var shown: XferSnapshot? = null
+    private val disarm = Runnable { disarmStop() }
+    private val stop: ImageView =
         iconButton(ui.context.tinted(R.drawable.ic_stop, p.danger), STOP_DP, ui.string(R.string.xfer_stop)) {
-            onCancel()
+            stopTapped(onCancel)
         }
     private val close =
         iconButton(ui.context.tinted(R.drawable.ic_close, p.ink), ICON_DP, ui.string(R.string.xfer_close)) { onClose() }
@@ -179,13 +183,32 @@ class XferCardView(
             words,
             LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = ui.dp(GAP_DP) },
         )
+        stop.accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
         for (button in listOf(pause, stop, close)) {
             addView(button, LayoutParams(ui.dp(BUTTON_W_DP), ui.dp(Space.TOUCH)))
         }
     }
 
+    private fun stopTapped(onCancel: () -> Unit) {
+        removeCallbacks(disarm)
+        if (guard.tap()) {
+            stop.contentDescription = ui.string(R.string.xfer_stop)
+            onCancel()
+        } else {
+            stop.contentDescription = ui.string(R.string.xfer_stop_confirm)
+            postDelayed(disarm, CONFIRM_MS)
+            shown?.let(::bind)
+        }
+    }
+
+    private fun disarmStop() {
+        disarmQuietly()
+        shown?.let(::bind)
+    }
+
     /** Shows [s]. */
     fun bind(s: XferSnapshot) {
+        shown = s
         val kind = titleKind(s)
         val running = kind == CardTitle.RUNNING_SEND || kind == CardTitle.RUNNING_RECEIVE
         // Asked only when there is something to retry: most binds are a running batch.
@@ -221,7 +244,14 @@ class XferCardView(
             fittedWidth = 0
             line.text = text
         }
-        val figures = if (running) detailOf(s, hold) else whyOf(kind, s)
+        // The end of the batch leaves nothing to confirm.
+        if (!running || s.cancelling) disarmQuietly()
+        val figures =
+            when {
+                guard.armed -> ui.string(R.string.xfer_stop_confirm)
+                running -> detailOf(s, hold)
+                else -> whyOf(kind, s)
+            }
         if (detail.text.toString() != figures) detail.text = figures
         show(detail, figures.isNotEmpty())
         show(bar, running)
@@ -233,6 +263,13 @@ class XferCardView(
         pause.isEnabled = !s.cancelling
         stop.isEnabled = !s.cancelling
         if (running) fill.level = s.percent * LEVEL_PER_PERCENT
+    }
+
+    private fun disarmQuietly() {
+        if (!guard.armed) return
+        removeCallbacks(disarm)
+        guard.tap()
+        stop.contentDescription = ui.string(R.string.xfer_stop)
     }
 
     // The head icon: the arrow coming down for a file being received, the tick drawn when the batch is done, else
@@ -400,6 +437,9 @@ class XferCardView(
         const val GAP_DP = 10f
         const val BAR_DP = 4f
         const val ELEVATION_DP = 8f
+
+        /** How long Stop waits for its second tap. */
+        const val CONFIRM_MS = 3000L
 
         /** A ClipDrawable's level runs to 10000. */
         const val LEVEL_PER_PERCENT = 100

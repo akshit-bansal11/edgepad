@@ -3,6 +3,7 @@
   <string name="xfer_pause">إيقاف مؤقت</string>
   <string name="xfer_resume">متابعة</string>
   <string name="xfer_stop">إنهاء</string>
+  <string name="xfer_stop_confirm">انقر مرة أخرى للإنهاء</string>
   <string name="xfer_close">إغلاق</string>
   <string name="xfer_detail">%1$s من %2$s · %3$s/ث</string>
   <string name="xfer_detail_paused">متوقف مؤقتاً · %1$s من %2$s</string>
