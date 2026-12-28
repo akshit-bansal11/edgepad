@@ -78,6 +78,7 @@ internal static class MediaSink
         {
             var (type, payload) = MediaWire.Read(frames.Input, fromSink: false, phoneScreen);
             silence.Change(patience, Timeout.InfiniteTimeSpan);
+            // A fixed one-second window, not a sliding one: a burst across its edge passes up to twice the cap.
             if (Environment.TickCount64 - second >= 1000)
             {
                 (second, records, restarts) = (Environment.TickCount64, 0, 0);
