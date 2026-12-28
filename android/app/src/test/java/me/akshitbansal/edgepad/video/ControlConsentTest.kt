@@ -27,6 +27,34 @@ class ControlConsentTest {
             Consent.SETTING to "MainActivitySettingControls.kt",
         )
 
+    // Asked on top or behind something else, then left and returned to as each case says.
+    private fun heldAfter(vararg steps: Boolean?): Boolean {
+        Consents.systemAnswered()
+        Consents.onTop(true)
+        // null is the question being asked; true and false are what onTop says.
+        for (top in steps) if (top == null) Consents.systemAsked() else Consents.onTop(top)
+        return Consents.showing().also {
+            Consents.systemAnswered()
+            Consents.onTop(true)
+        }
+    }
+
+    @Test
+    fun aQuestionAskedOnTopEndsWithTheReturn() {
+        assertFalse(heldAfter(null, false, true))
+    }
+
+    @Test
+    fun aQuestionAskedWhileAwayEndsWithOneReturn() {
+        assertFalse(heldAfter(false, null, true))
+    }
+
+    @Test
+    fun aQuestionEdgepadWasNeverLeftForStillHolds() {
+        assertTrue(heldAfter(null))
+        assertTrue(heldAfter(null, true))
+    }
+
     @Test
     fun everySurfaceIsListedAndGuarded() {
         assertEquals(Consent.entries.toSet(), surfaces.keys)

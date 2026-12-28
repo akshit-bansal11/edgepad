@@ -38,14 +38,18 @@ object Consents {
     private var system = false
     private var covered = false
 
+    // What onTop last said: a question can be asked while Edgepad is already behind something.
+    private var onTopNow = true
+
     fun systemAsked() {
         system = true
-        covered = false
+        covered = !onTopNow
         LaptopControlService.live?.release()
     }
 
     /** Edgepad became, or stopped being, the screen on top. */
     fun onTop(top: Boolean) {
+        onTopNow = top
         if (!top) {
             covered = system
         } else if (covered) {
