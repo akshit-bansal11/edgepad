@@ -560,7 +560,9 @@ final class ShortcutRecorder: NSButton {
     }
 
     private func record(_ event: NSEvent) {
-        guard let code = KeyMap.windowsCode(forMac: event.keyCode), !ShortcutKeys.isModifier(code) else { return }
+        // By the character the key types here, so a German Z is recorded as Z.
+        let place = CurrentLayout.shared.layout.usPlace(of: event.keyCode)
+        guard let code = KeyMap.windowsCode(forMac: place), !ShortcutKeys.isModifier(code) else { return }
         let flags = event.modifierFlags
         let held: [(flag: NSEvent.ModifierFlags, code: UInt16)] = [
             (.control, 0x11), (.option, 0x12), (.shift, 0x10), (.command, 0x5B),
