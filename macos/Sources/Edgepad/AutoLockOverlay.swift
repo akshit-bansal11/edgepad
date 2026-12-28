@@ -53,6 +53,7 @@ final class AutoLockOverlay: NSObject {
             DistributedNotificationCenter.default().addObserver(
                 forName: Notification.Name(name), object: nil, queue: .main
             ) { [weak self] _ in
+                self?.failed = false
                 self?.watch.machine.cancel()
                 self?.update()
             }
