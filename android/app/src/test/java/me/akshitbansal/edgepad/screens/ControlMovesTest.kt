@@ -37,8 +37,8 @@ class ControlMovesTest {
     fun everyMoveEndsAtRest() {
         for (art in ControlArt.entries) {
             for ((name, part) in move(art)) {
-                // The pen and the dot end out of sight, and the slides' stand-ins where the resting slides are.
-                if (name in setOf("pen", "dot", "f1", "f2", "f3", "w1", "w2")) continue
+                // The pen, the dot and the wave end out of sight, and the slides' stand-ins where the resting slides are.
+                if (name in setOf("pen", "dot", "f1", "f2", "f3", "w1", "w2", "wave")) continue
                 if (art == ControlArt.PRESENTER && name != "next") continue
                 // The pulse's old line ends erased, pushed past its own end.
                 if (art == ControlArt.SYSTEM && name == "old") continue
