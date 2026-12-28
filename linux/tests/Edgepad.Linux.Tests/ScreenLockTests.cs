@@ -74,6 +74,31 @@ public sealed class ScreenLockTests
     }
 
     [Fact]
+    public void ASlowLockedAnswerStillCountsWhileTheScreenSaverIsLeftOut()
+    {
+        long now = 0;
+        var asked = 0;
+        using var screen = new ScreenLock(
+            0,
+            () => now,
+            () => Properties("active", false),
+            () =>
+            {
+                asked++;
+                now += 2000;
+                return asked == 1 ? true : null;
+            });
+
+        Assert.True(screen.Locked());
+        Assert.True(screen.Locked());
+        Assert.Equal(1, asked);
+
+        now += 10_000;
+        Assert.True(screen.Locked());
+        Assert.Equal(2, asked);
+    }
+
+    [Fact]
     public void InputIsHeldOnlyWhileAViewIsOpenOnALockedScreen()
     {
         var locked = true;

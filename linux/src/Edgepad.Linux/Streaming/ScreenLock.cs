@@ -27,6 +27,9 @@ internal sealed class ScreenLock : IDisposable
     private readonly Lock gate = new();
     private (bool? Locked, long Until)? held;
 
+    // Under gate: whether each screen saver's last real answer was locked. It counts until that saver says otherwise.
+    private readonly bool[] saidLocked;
+
     public ScreenLock(long holdMs = 0)
     {
         this.holdMs = holdMs;
@@ -38,6 +41,7 @@ internal sealed class ScreenLock : IDisposable
             () => Saver("org.gnome.ScreenSaver", "/org/gnome/ScreenSaver"),
         ];
         leftOutUntil = new long[savers.Length];
+        saidLocked = new bool[savers.Length];
     }
 
     internal ScreenLock(Func<Dictionary<string, VariantValue>?> session, params Func<bool?>[] savers)
@@ -52,6 +56,7 @@ internal sealed class ScreenLock : IDisposable
         this.session = session;
         this.savers = savers;
         leftOutUntil = new long[savers.Length];
+        saidLocked = new bool[savers.Length];
     }
 
     public bool Locked() => Ask() != false;
@@ -83,18 +88,23 @@ internal sealed class ScreenLock : IDisposable
     private bool? Timed(int saver)
     {
         var start = clock();
-        if (start < leftOutUntil[saver])
+        bool? answer = null;
+        if (start >= leftOutUntil[saver])
         {
-            return null;
+            answer = savers[saver]();
+            if (clock() - start >= SlowMs)
+            {
+                leftOutUntil[saver] = clock() + LeftOutMs;
+            }
         }
 
-        var answer = savers[saver]();
-        if (clock() - start >= SlowMs)
+        if (answer is { } said)
         {
-            leftOutUntil[saver] = clock() + LeftOutMs;
+            saidLocked[saver] = said;
         }
 
-        return answer;
+        // Skipped or unanswered never turns "locked" into "unlocked".
+        return answer ?? (saidLocked[saver] ? true : null);
     }
 
     private bool? AskNow()
