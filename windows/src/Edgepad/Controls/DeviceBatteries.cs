@@ -35,6 +35,7 @@ internal sealed partial class DeviceBatteries : IDisposable
     private readonly Func<long> clock;
     private readonly Action<string> log;
     private readonly object gate = new();
+    private int? heliosLevel; // Outlives the entry, so a reconnect does not bring a jump back.
     private readonly Dictionary<string, Entry> entries = new(StringComparer.OrdinalIgnoreCase);
     private readonly List<Action> listeners = [];
     private CancellationTokenSource stop = new();
@@ -240,6 +241,11 @@ internal sealed partial class DeviceBatteries : IDisposable
             entry.Node = node ?? entry.Node;
             if (node?.Level is { } level)
             {
+                if (node.Key == HeliosKey)
+                {
+                    heliosLevel = HeliosLevel(heliosLevel, level, node.Receiver);
+                }
+
                 entry.Level = level;
                 entry.Silent = 0;
             }
@@ -260,7 +266,8 @@ internal sealed partial class DeviceBatteries : IDisposable
                 // Mice and keyboards often carry both collections (macro keys, a scroll dial); the mouse one wins.
                 g.Select(e => e.Node!.Kind).OrderBy(Rank).First(),
                 g.Select(e => e.Node!.Name).FirstOrDefault(n => n.Length > 0) ?? "",
-                g.First(e => e.Level is not null).Level!.Value,
+                // The Helios's newest kept level, not an older one its other id still holds.
+                g.Key == HeliosKey ? heliosLevel!.Value : g.First(e => e.Level is not null).Level!.Value,
                 g.Select(e => e.Node!.Address).FirstOrDefault(a => a is not null)))
             .ToList();
 
@@ -279,7 +286,7 @@ internal sealed partial class DeviceBatteries : IDisposable
     {
         if (IsHelios(vid, pid))
         {
-            return new Node(HeliosKey, BatteryKind.Mouse, HeliosName, canReport, level);
+            return new Node(HeliosKey, BatteryKind.Mouse, HeliosName, canReport, level, Receiver: vid == 0xA8A5);
         }
 
         var kind = (page, usage) switch
@@ -292,6 +299,10 @@ internal sealed partial class DeviceBatteries : IDisposable
     }
 
     internal static bool IsHelios(ushort vid, ushort pid) => vid is 0xA8A4 or 0xA8A5 && pid == 0x2255;
+
+    // On its receiver the mouse answers a few points apart within seconds (89, then 93), so only a charge-sized rise counts.
+    internal static int HeliosLevel(int? kept, int read, bool receiver) =>
+        receiver && kept is { } last && read > last && read < last + 10 ? last : read;
 
     /// <summary>The name is asked only of a device that can tell its level; the Helios's is known.</summary>
     internal static bool AsksName(int batteryFields, bool helios) => batteryFields > 0 && !helios;
@@ -332,7 +343,7 @@ internal sealed partial class DeviceBatteries : IDisposable
     private static partial Regex UsbHidPath();
 
     /// <summary>One thing asked: a HID interface or a Bluetooth LE device. <paramref name="Key"/> joins the parts of one device.</summary>
-    internal sealed record Node(string Key, string Kind, string Name, bool CanReport, int? Level, string? Address = null);
+    internal sealed record Node(string Key, string Kind, string Name, bool CanReport, int? Level, string? Address = null, bool Receiver = false);
 
     private sealed record Device(string Kind, string Name, int Level, string? Address);
 

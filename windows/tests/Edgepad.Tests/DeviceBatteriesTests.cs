@@ -49,6 +49,38 @@ public class DeviceBatteriesTests
     public void OnlyADeviceThatCanTellItsLevelIsAskedItsName(int fields, bool helios, bool asked) =>
         Assert.Equal(asked, DeviceBatteries.AsksName(fields, helios));
 
+    [Theory]
+    [InlineData(null, 93, true, 93)]
+    [InlineData(93, 89, true, 89)]
+    [InlineData(89, 93, true, 89)]
+    [InlineData(89, 98, true, 89)]
+    [InlineData(89, 99, true, 99)]
+    [InlineData(89, 90, false, 90)]
+    public void HeliosLevel(int? kept, int read, bool receiver, int expected) =>
+        Assert.Equal(expected, DeviceBatteries.HeliosLevel(kept, read, receiver));
+
+    [Fact]
+    public async Task TheHeliosLevelDoesNotGoUpAndDownAcrossReadsAndAReconnectUntilItIsOnTheCable()
+    {
+        using var fake = new Fake();
+        foreach (var (read, shown) in new[] { (93, 93), (89, 89), (93, 89) })
+        {
+            fake.Add(Helios, DeviceBatteries.HidNode(0xA8A5, 0x2255, 0xFF01, 1, "", true, read));
+            await fake.PollAfterTenMinutes();
+            Assert.Equal(shown, Assert.Single(fake.Append()).Level);
+        }
+
+        fake.Here.Clear();
+        Assert.Empty(fake.Append());
+        fake.Add(Helios, DeviceBatteries.HidNode(0xA8A5, 0x2255, 0xFF01, 1, "", true, 92));
+        await fake.PollAfterTenMinutes();
+        Assert.Equal(89, Assert.Single(fake.Append()).Level);
+
+        fake.Add("cable", DeviceBatteries.HidNode(0xA8A4, 0x2255, 0xFF01, 1, "", true, 90));
+        await fake.PollAfterTenMinutes();
+        Assert.Equal(90, Assert.Single(fake.Append()).Level);
+    }
+
     [Fact]
     public async Task CollectionsAndTheHeliosCableAndReceiverAreOneEntryEach()
     {
