@@ -48,7 +48,7 @@ From this phone to the laptop:
 
 From the laptop to this phone:
 
-- **What the laptop is doing.** What is playing and in which app, volume, brightness, display size and refresh rates, the laptop's name and system, the battery of the laptop and of its connected devices, and the name of the audio output.
+- **What the laptop is doing.** What is playing and in which app, volume, brightness, display size and refresh rates, the laptop's name and system, the battery of the laptop and of its connected devices, and the name of the audio output. While a phone is connected, a Windows laptop asks a device for its battery at most every 10 minutes, and looks only once at a device that cannot tell one.
 - **Control of this phone.** Clicks, drags, scrolling, typing and pasted text from the window that shows this phone's screen on a Windows laptop, only during a screen share you allowed and while Control from the laptop is on. Never logged or stored.
 - **Macros and apps.** Macro names and icons, and a list of apps you can add as a macro. Never the paths or commands behind them.
 - **Captures and files.** A screenshot or recording only if you chose Save to Phone, and files you send from the laptop.

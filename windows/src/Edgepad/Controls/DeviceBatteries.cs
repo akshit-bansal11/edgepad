@@ -8,95 +8,110 @@ namespace Edgepad.Controls;
 /// <summary>
 /// Batteries of the connected devices Windows keeps no level for: HID devices with a standard battery field, Bluetooth
 /// LE devices with the Battery Service, and the Cosmic Byte Helios mouse, the only device anything is written to.
-/// The slow reads run in the background. Each <see cref="Append"/> only lists what is connected, so a device that is
-/// gone leaves at once, and a new one starts a read at once.
+/// <para>
+/// One memory for the whole process (<see cref="Shared"/>), so no phone, reconnect or second phone asks a device again
+/// sooner than <see cref="Every"/>. A device that cannot tell a level is looked at once while it stays connected. The
+/// reads run in the background and only while a session has joined; <see cref="Append"/> itself only lists what is
+/// connected.
+/// </para>
 /// </summary>
 internal sealed partial class DeviceBatteries : IDisposable
 {
-    internal static readonly TimeSpan Every = TimeSpan.FromMinutes(5);
+    internal static readonly TimeSpan Every = TimeSpan.FromMinutes(10);
 
-    // A sleeping mouse does not answer, so its last level stays for a while. A receiver whose mouse is off looks the same.
-    internal static readonly TimeSpan SilentFor = TimeSpan.FromMinutes(15);
+    // A device that has just appeared is still being set up.
+    internal static readonly TimeSpan Settle = TimeSpan.FromSeconds(5);
 
-    private static readonly TimeSpan HidLimit = TimeSpan.FromSeconds(1);
-    private static readonly TimeSpan BleLimit = TimeSpan.FromSeconds(5);
+    // A sleeping mouse does not answer, so its last level outlives one silent read. A receiver whose mouse is off looks the same.
+    private const int SilentReads = 2;
+
     private const string HeliosName = "Cosmic Byte Helios";
     private const string HeliosKey = "helios";
     private const string BlePrefix = "ble:";
 
     private readonly Func<HashSet<string>> present;
-    private readonly Func<CancellationToken, Task<List<Device>>> scan;
+    private readonly Func<string, CancellationToken, Task<Node?>> read;
+    private readonly Func<TimeSpan, CancellationToken, Task> delay;
     private readonly Func<long> clock;
-    private readonly Action changed;
     private readonly Action<string> log;
     private readonly object gate = new();
-    private readonly CancellationTokenSource stop = new();
-    private readonly CancellationToken stopped;
-    private List<Device> devices = [];
-    private HashSet<string> known = new(StringComparer.OrdinalIgnoreCase);
-    private long? startedAt;
+    private readonly Dictionary<string, Entry> entries = new(StringComparer.OrdinalIgnoreCase);
+    private readonly List<Action> listeners = [];
+    private CancellationTokenSource stop = new();
+    private string? logged;
     private bool running;
-    private bool disposed;
-
-    public DeviceBatteries(Action changed, Action<string> log)
-        : this(Present, token => ScanAsync(log, token), () => Environment.TickCount64, changed, log)
-    {
-    }
 
     internal DeviceBatteries(
         Func<HashSet<string>> present,
-        Func<CancellationToken, Task<List<Device>>> scan,
+        Func<string, CancellationToken, Task<Node?>> read,
+        Func<TimeSpan, CancellationToken, Task> delay,
         Func<long> clock,
-        Action changed,
         Action<string> log)
     {
         this.present = present;
-        this.scan = scan;
+        this.read = read;
+        this.delay = delay;
         this.clock = clock;
-        this.changed = changed;
         this.log = log;
-        stopped = stop.Token;
     }
+
+    public static DeviceBatteries Shared { get; } =
+        new(Present, ReadDeviceAsync, Task.Delay, () => Environment.TickCount64, Log.Write);
 
     /// <summary>The background read in progress, or the last one.</summary>
     internal Task Refreshing { get; private set; } = Task.CompletedTask;
 
     /// <summary>
-    /// Adds the devices still connected with a level from the last read, except those whose Bluetooth address is in
-    /// <paramref name="listed"/>. Starts a read when something new is connected or the last one is <see cref="Every"/> old.
+    /// A session that wants the list: <paramref name="changed"/> is raised when a read changes it. Disposing leaves;
+    /// when the last one has, reading stops. What was read is kept for the next.
     /// </summary>
-    public void Append(List<BatteryEntry> entries, IReadOnlySet<string> listed)
+    public IDisposable Join(Action changed)
     {
-        var here = present();
         lock (gate)
         {
-            if (disposed)
+            listeners.Add(changed);
+        }
+
+        return new Membership(this, changed);
+    }
+
+    /// <summary>
+    /// Adds the devices still connected that have a level, except those whose Bluetooth address is in
+    /// <paramref name="listed"/>, and starts a read when one is due.
+    /// </summary>
+    public void Append(List<BatteryEntry> list, IReadOnlySet<string> listed)
+    {
+        lock (gate)
+        {
+            var here = present();
+            foreach (var gone in entries.Keys.Where(id => !here.Contains(id)).ToList())
             {
-                return;
+                entries.Remove(gone);
             }
 
-            devices.RemoveAll(d => !d.Ids.Any(here.Contains));
             var now = clock();
-            if (!running && (startedAt is not { } at || now - at >= Every.TotalMilliseconds || !here.IsSubsetOf(known)))
+            foreach (var id in here)
+            {
+                if (!entries.ContainsKey(id))
+                {
+                    entries[id] = new Entry { DueAt = now + (long)Settle.TotalMilliseconds };
+                }
+            }
+
+            foreach (var d in Visible())
+            {
+                if (!(d.Address is { } address && listed.Contains(address)))
+                {
+                    list.Add(new BatteryEntry(d.Kind, d.Level, false, d.Name));
+                }
+            }
+
+            // A new device is waited for, one already read only asked again once it is due.
+            if (!running && listeners.Count > 0 && entries.Values.Any(e => !e.Done && (!e.Asked || e.DueAt <= now)))
             {
                 running = true;
-                startedAt = now;
-                known = here;
-                Refreshing = Task.Run(RefreshAsync);
-            }
-            else
-            {
-                // What left is new again when it returns; what arrived during a read is still new on the next call.
-                known.IntersectWith(here);
-            }
-
-            foreach (var d in devices)
-            {
-                if (d.Level is { } level && now - d.Answered < SilentFor.TotalMilliseconds
-                    && !(d.Address is { } address && listed.Contains(address)))
-                {
-                    entries.Add(new BatteryEntry(d.Kind, level, false, d.Name));
-                }
+                var token = stop.Token;
+                Refreshing = Task.Run(() => RefreshAsync(token));
             }
         }
     }
@@ -105,49 +120,94 @@ internal sealed partial class DeviceBatteries : IDisposable
     {
         lock (gate)
         {
-            if (disposed)
-            {
-                return;
-            }
-
-            disposed = true;
+            listeners.Clear();
+            stop.Cancel();
+            stop.Dispose();
+            stop = new CancellationTokenSource();
         }
-
-        stop.Cancel();
-        stop.Dispose();
     }
 
-    private async Task RefreshAsync()
+    private void Leave(Action changed)
+    {
+        lock (gate)
+        {
+            if (listeners.Remove(changed) && listeners.Count == 0)
+            {
+                stop.Cancel();
+                stop.Dispose();
+                stop = new CancellationTokenSource();
+            }
+        }
+    }
+
+    private async Task RefreshAsync(CancellationToken token)
     {
         try
         {
-            var found = await scan(stopped).ConfigureAwait(false);
-            bool differs;
+            List<Device> before;
             lock (gate)
             {
-                if (disposed)
+                before = Visible();
+            }
+
+            while (!token.IsCancellationRequested)
+            {
+                string? id = null;
+                Entry? entry = null;
+                long wait = 0;
+                lock (gate)
                 {
-                    return;
+                    var now = clock();
+                    var next = entries.Where(e => !e.Value.Done && (!e.Value.Asked || e.Value.DueAt <= now))
+                        .OrderBy(e => e.Value.DueAt)
+                        .FirstOrDefault();
+                    if (next.Value is null)
+                    {
+                        break;
+                    }
+
+                    wait = next.Value.DueAt - now;
+                    if (wait <= 0)
+                    {
+                        (id, entry) = (next.Key, next.Value);
+                        entry.Asked = true;
+                        entry.DueAt = now + (long)Every.TotalMilliseconds;
+                    }
                 }
 
-                var next = Merge(devices, found, clock());
-                differs = !next.Select(Shown).SequenceEqual(devices.Select(Shown));
-                devices = next;
+                if (id is null || entry is null)
+                {
+                    await delay(TimeSpan.FromMilliseconds(wait), token).ConfigureAwait(false);
+                    continue;
+                }
+
+                await AskAsync(id, entry, token).ConfigureAwait(false);
+            }
+
+            bool differs;
+            Action[] toTell;
+            lock (gate)
+            {
+                differs = !Visible().SequenceEqual(before);
+                toTell = [.. listeners];
             }
 
             if (differs)
             {
-                changed();
+                foreach (var changed in toTell)
+                {
+                    changed();
+                }
             }
         }
-        catch (Exception) when (stopped.IsCancellationRequested)
+        catch (Exception) when (token.IsCancellationRequested)
         {
-            // The phone left during the read: nothing went wrong.
+            // The last phone left during the read: nothing went wrong.
         }
         catch (Exception e)
         {
-            // Top-level boundary of the background read: the last list stays.
-            log($"Device batteries unreadable: {e.GetType().Name}");
+            // Top-level boundary of the background read: what is known stays.
+            LogOnce($"Device batteries unreadable: {e.GetType().Name}");
         }
         finally
         {
@@ -156,53 +216,85 @@ internal sealed partial class DeviceBatteries : IDisposable
                 running = false;
             }
         }
-
-        static (string, string, string, int?) Shown(Device d) => (d.Key, d.Kind, d.Name, d.Level);
     }
 
-    /// <summary>A device that did not answer keeps its last level and the time it gave it; one never heard from is left out.</summary>
-    internal static List<Device> Merge(List<Device> previous, List<Device> found, long now)
+    private async Task AskAsync(string id, Entry entry, CancellationToken token)
     {
-        List<Device> next = [];
-        foreach (var d in found)
+        Node? node = null;
+        var failed = false;
+        try
         {
-            if (d.Level is not null)
-            {
-                next.Add(d with { Answered = now });
-            }
-            else if (previous.Find(p => p.Key == d.Key) is { } last)
-            {
-                next.Add(d with { Level = last.Level, Answered = last.Answered });
-            }
+            node = await read(id, token).ConfigureAwait(false);
+        }
+        catch (Exception e) when (!token.IsCancellationRequested)
+        {
+            failed = true;
+            LogOnce($"Device battery unreadable: {e.GetType().Name}");
         }
 
-        return next;
+        // An entry dropped meanwhile is not read again, so what is written to it here is never seen.
+        lock (gate)
+        {
+            // Nothing there to ask, or a device that cannot tell: not opened again while it stays connected.
+            entry.Done = !failed && node is not { CanReport: true };
+            entry.Node = node ?? entry.Node;
+            if (node?.Level is { } level)
+            {
+                entry.Level = level;
+                entry.Silent = 0;
+            }
+            else if (++entry.Silent >= SilentReads)
+            {
+                entry.Level = null;
+            }
+        }
     }
 
-    /// <summary>One device per vendor and product, the Helios's cable and receiver ids being one.</summary>
-    internal static List<Device> Group(IEnumerable<HidNode> nodes) =>
-        nodes.GroupBy(n => IsHelios(n.Vid, n.Pid) ? HeliosKey : string.Create(CultureInfo.InvariantCulture, $"{n.Vid:x4}:{n.Pid:x4}"))
+    /// <summary>One device per vendor and product (the Helios's cable and receiver ids being one), only those with a level.</summary>
+    private List<Device> Visible() =>
+        entries.Values.Where(e => e.Node is not null)
+            .GroupBy(e => e.Node!.Key)
+            .Where(g => g.Any(e => e.Level is not null))
+            .OrderBy(g => g.Key, StringComparer.Ordinal)
             .Select(g => new Device(
-                g.Key,
-                g.Select(n => n.Path).ToArray(),
-                null,
-                g.Key == HeliosKey ? BatteryKind.Mouse : KindOf(g),
-                g.Key == HeliosKey ? HeliosName : g.Select(n => n.Product).FirstOrDefault(p => p.Length > 0) ?? "",
-                g.Select(n => n.Level).FirstOrDefault(l => l is not null)))
+                // Mice and keyboards often carry both collections (macro keys, a scroll dial); the mouse one wins.
+                g.Select(e => e.Node!.Kind).OrderBy(Rank).First(),
+                g.Select(e => e.Node!.Name).FirstOrDefault(n => n.Length > 0) ?? "",
+                g.First(e => e.Level is not null).Level!.Value,
+                g.Select(e => e.Node!.Address).FirstOrDefault(a => a is not null)))
             .ToList();
 
-    private static string KindOf(IEnumerable<HidNode> nodes)
+    private static int Rank(string kind) => kind == BatteryKind.Mouse ? 0 : kind == BatteryKind.Other ? 2 : 1;
+
+    private void LogOnce(string message)
     {
-        // Mice and keyboards often carry both collections (macro keys, a scroll dial); the mouse one wins.
-        if (nodes.Any(n => n is { UsagePage: 1, Usage: 2 }))
+        if (Interlocked.Exchange(ref logged, message) != message)
         {
-            return BatteryKind.Mouse;
+            log(message);
+        }
+    }
+
+    /// <summary>What a HID interface is, from its ids and the usage of its top collection.</summary>
+    internal static Node HidNode(ushort vid, ushort pid, ushort page, ushort usage, string product, bool canReport, int? level)
+    {
+        if (IsHelios(vid, pid))
+        {
+            return new Node(HeliosKey, BatteryKind.Mouse, HeliosName, canReport, level);
         }
 
-        return nodes.Any(n => n is { UsagePage: 1, Usage: 6 }) ? BatteryKind.Keyboard : BatteryKind.Other;
+        var kind = (page, usage) switch
+        {
+            (1, 2) => BatteryKind.Mouse,
+            (1, 6) => BatteryKind.Keyboard,
+            _ => BatteryKind.Other,
+        };
+        return new Node(string.Create(CultureInfo.InvariantCulture, $"{vid:x4}:{pid:x4}"), kind, product, canReport, level);
     }
 
     internal static bool IsHelios(ushort vid, ushort pid) => vid is 0xA8A4 or 0xA8A5 && pid == 0x2255;
+
+    /// <summary>The name is asked only of a device that can tell its level; the Helios's is known.</summary>
+    internal static bool AsksName(int batteryFields, bool helios) => batteryFields > 0 && !helios;
 
     /// <summary>
     /// A generic "Battery Strength" uses the range the device declares; the Battery System charge usages are percentages
@@ -239,8 +331,28 @@ internal sealed partial class DeviceBatteries : IDisposable
     [GeneratedRegex("hid#vid_([0-9a-f]{4})&pid_([0-9a-f]{4})", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex UsbHidPath();
 
-    internal sealed record Device(
-        string Key, string[] Ids, string? Address, string Kind, string Name, int? Level, long Answered = 0);
+    /// <summary>One thing asked: a HID interface or a Bluetooth LE device. <paramref name="Key"/> joins the parts of one device.</summary>
+    internal sealed record Node(string Key, string Kind, string Name, bool CanReport, int? Level, string? Address = null);
 
-    internal sealed record HidNode(string Path, ushort Vid, ushort Pid, ushort UsagePage, ushort Usage, string Product, int? Level);
+    private sealed record Device(string Kind, string Name, int Level, string? Address);
+
+    private sealed class Entry
+    {
+        public Node? Node { get; set; }
+
+        public int? Level { get; set; }
+
+        public int Silent { get; set; }
+
+        public bool Asked { get; set; }
+
+        public bool Done { get; set; }
+
+        public long DueAt { get; set; }
+    }
+
+    private sealed class Membership(DeviceBatteries owner, Action changed) : IDisposable
+    {
+        public void Dispose() => owner.Leave(changed);
+    }
 }

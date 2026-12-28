@@ -2,13 +2,16 @@ using Edgepad.Controls;
 using Edgepad.Power;
 using Edgepad.Protocol;
 using Xunit;
-using Device = Edgepad.Controls.DeviceBatteries.Device;
-using HidNode = Edgepad.Controls.DeviceBatteries.HidNode;
+using Node = Edgepad.Controls.DeviceBatteries.Node;
 
 namespace Edgepad.Tests;
 
 public class DeviceBatteriesTests
 {
+    private const string Keyboard = "keyboard";
+    private const string Helios = "helios";
+    private const string Mouse = "mouse";
+
     [Theory]
     [InlineData(0x06, 128u, 0, 255, 50)]
     [InlineData(0x06, 100u, 0, 100, 100)]
@@ -38,105 +41,166 @@ public class DeviceBatteriesTests
         Assert.Equal(expected, percent);
     }
 
-    [Fact]
-    public void CollectionsAndTheHeliosCableAndReceiverAreOneEntryEach()
-    {
-        var found = DeviceBatteries.Group(
-        [
-            new HidNode("a", 0xA8A4, 0x2255, 1, 6, "Wireless receiver", null),
-            new HidNode("b", 0xA8A5, 0x2255, 0xFF01, 1, "", 60),
-            new HidNode("c", 0x1111, 0x2222, 0x0C, 1, "", 40),
-            new HidNode("d", 0x1111, 0x2222, 1, 6, "Keys", null),
-        ]);
+    [Theory]
+    [InlineData(0, false, false)]
+    [InlineData(0, true, false)]
+    [InlineData(1, true, false)]
+    [InlineData(1, false, true)]
+    public void OnlyADeviceThatCanTellItsLevelIsAskedItsName(int fields, bool helios, bool asked) =>
+        Assert.Equal(asked, DeviceBatteries.AsksName(fields, helios));
 
-        Assert.Equal(2, found.Count);
-        Assert.Equal((BatteryKind.Mouse, "Cosmic Byte Helios", (int?)60), (found[0].Kind, found[0].Name, found[0].Level));
-        Assert.Equal(["a", "b"], found[0].Ids);
-        Assert.Equal((BatteryKind.Keyboard, "Keys", (int?)40), (found[1].Kind, found[1].Name, found[1].Level));
+    [Fact]
+    public async Task CollectionsAndTheHeliosCableAndReceiverAreOneEntryEach()
+    {
+        using var fake = new Fake();
+        fake.Add("a", DeviceBatteries.HidNode(0xA8A4, 0x2255, 1, 6, "Wireless receiver", false, null));
+        fake.Add("b", DeviceBatteries.HidNode(0xA8A5, 0x2255, 0xFF01, 1, "", true, 60));
+        fake.Add("c", DeviceBatteries.HidNode(0x1111, 0x2222, 0x0C, 1, "", true, 40));
+        fake.Add("d", DeviceBatteries.HidNode(0x1111, 0x2222, 1, 6, "Keys", false, null));
+        await fake.Poll();
+
+        var list = fake.Append();
+
+        Assert.Equal(2, list.Count);
+        Assert.Contains(list, e => e is { Kind: BatteryKind.Keyboard, Name: "Keys", Level: 40 });
+        Assert.Contains(list, e => e is { Kind: BatteryKind.Mouse, Name: "Cosmic Byte Helios", Level: 60 });
+    }
+
+    [Fact]
+    public async Task InAnHourWithFiveReconnectsAKeyboardIsOpenedOnceAndTheHeliosSixTimes()
+    {
+        using var fake = new Fake();
+        fake.Add(Keyboard, new Node(Keyboard, BatteryKind.Keyboard, "", false, null));
+        fake.Add(Helios, new Node(Helios, BatteryKind.Mouse, "Cosmic Byte Helios", true, 50));
+
+        for (var minute = 0; minute < 60; minute++)
+        {
+            if (minute % 10 == 5 && minute < 50)
+            {
+                fake.Reconnect();
+            }
+
+            await fake.Poll();
+            fake.Now += 60_000;
+        }
+
+        Assert.Equal(1, fake.Opens(Keyboard));
+        Assert.Equal(6, fake.Opens(Helios));
+    }
+
+    [Fact]
+    public async Task ADeviceThatAppearsIsAskedAfterFiveSecondsAndTheOthersAreNot()
+    {
+        using var fake = new Fake();
+        fake.Add(Helios, Level(Helios, 50));
+        await fake.Poll();
+        var appeared = fake.Now += 60_000;
+
+        fake.Add(Mouse, Level(Mouse, 30));
+        await fake.Poll();
+
+        Assert.Equal(1, fake.Opens(Helios));
+        Assert.Equal(1, fake.Opens(Mouse));
+        Assert.Equal(appeared + 5_000, fake.Now);
     }
 
     [Fact]
     public async Task AGoneDeviceLeavesOnTheNextCallWithoutARead()
     {
         using var fake = new Fake();
-        await fake.Read();
+        fake.Add(Mouse, Level(Mouse, 50));
+        await fake.Poll();
         Assert.Single(fake.Append());
 
         fake.Here.Clear();
 
         Assert.Empty(fake.Append());
-        Assert.Equal(1, fake.Scans);
+        Assert.Equal(1, fake.Opens(Mouse));
     }
 
     [Fact]
-    public async Task ANewDeviceStartsAReadAtOnce()
+    public async Task ASilentDeviceKeepsItsLevelForOneReadAndReturnsWhenItAnswers()
     {
         using var fake = new Fake();
-        await fake.Read();
-        fake.Append();
-        Assert.Equal(1, fake.Scans);
+        fake.Add(Mouse, Level(Mouse, 50));
+        await fake.Poll();
 
-        fake.Here.Add("new");
-        await fake.Read();
+        fake.Add(Mouse, Level(Mouse, null));
+        await fake.PollAfterTenMinutes();
+        Assert.Equal(50, Assert.Single(fake.Append()).Level);
 
-        Assert.Equal(2, fake.Scans);
-    }
-
-    [Fact]
-    public async Task ASilentDeviceKeepsItsLevelForThreeReadsAndReturnsWhenItAnswers()
-    {
-        using var fake = new Fake();
-        await fake.Read();
-        fake.Level = null;
-
-        for (var missed = 1; missed < 3; missed++)
-        {
-            fake.Now += (long)DeviceBatteries.Every.TotalMilliseconds;
-            await fake.Read();
-            Assert.Equal(50, Assert.Single(fake.Append()).Level);
-        }
-
-        fake.Now += (long)DeviceBatteries.Every.TotalMilliseconds;
-        await fake.Read();
+        await fake.PollAfterTenMinutes();
         Assert.Empty(fake.Append());
 
-        fake.Level = 40;
-        fake.Now += (long)DeviceBatteries.Every.TotalMilliseconds;
-        await fake.Read();
+        fake.Add(Mouse, Level(Mouse, 40));
+        await fake.PollAfterTenMinutes();
         Assert.Equal(40, Assert.Single(fake.Append()).Level);
     }
 
     [Fact]
-    public async Task OnlyOneReadRunsAtATime()
+    public async Task TwoPhonesNeverReadAtOnceAndOneLeavingKeepsWhatWasRead()
     {
-        var release = new TaskCompletionSource<List<Device>>();
-        var scans = 0;
+        var release = new TaskCompletionSource<Node?>();
+        var opens = 0;
         var now = 0L;
         using var batteries = new DeviceBatteries(
-            () => ["a"],
-            _ =>
+            () => [Mouse],
+            (_, _) =>
             {
-                Interlocked.Increment(ref scans);
+                Interlocked.Increment(ref opens);
                 return release.Task;
             },
+            (time, _) =>
+            {
+                now += (long)time.TotalMilliseconds;
+                return Task.CompletedTask;
+            },
             () => now,
-            () => { },
             _ => { });
+        using var first = batteries.Join(() => { });
+        var second = batteries.Join(() => { });
 
         batteries.Append([], new HashSet<string>());
-        now += (long)DeviceBatteries.Every.TotalMilliseconds;
         batteries.Append([], new HashSet<string>());
-        release.SetResult([]);
+        second.Dispose();
+        release.SetResult(Level(Mouse, 50));
         await batteries.Refreshing;
 
-        Assert.Equal(1, scans);
+        List<BatteryEntry> list = [];
+        batteries.Append(list, new HashSet<string>());
+        Assert.Equal(50, Assert.Single(list).Level);
+        Assert.Equal(1, opens);
+    }
+
+    [Fact]
+    public async Task NothingIsReadOnceTheLastPhoneLeaves()
+    {
+        var opens = 0;
+        using var batteries = new DeviceBatteries(
+            () => [Mouse],
+            (_, _) =>
+            {
+                opens++;
+                return Task.FromResult<Node?>(null);
+            },
+            (_, token) => Task.Delay(Timeout.Infinite, token),
+            () => 0,
+            _ => Assert.Fail("a session closing is not an error"));
+        var session = batteries.Join(() => { });
+
+        batteries.Append([], new HashSet<string>());
+        session.Dispose();
+        await batteries.Refreshing;
+
+        Assert.Equal(0, opens);
     }
 
     [Fact]
     public async Task ADeviceAlreadyListedIsNotRepeated()
     {
         using var fake = new Fake();
-        await fake.Read();
+        fake.Add(Mouse, Level(Mouse, 50) with { Address = "AABBCCDDEEFF" });
+        await fake.Poll();
 
         Assert.Empty(fake.Append("AABBCCDDEEFF"));
     }
@@ -163,60 +227,77 @@ public class DeviceBatteriesTests
         Assert.Equal(7, await released.Task.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken));
     }
 
-    [Fact]
-    public async Task AReadEndedByTheSessionClosingIsNotLogged()
-    {
-        var pending = new TaskCompletionSource<List<Device>>();
-        List<string> logged = [];
-        using var batteries = new DeviceBatteries(() => ["a"], _ => pending.Task, () => 0, () => { }, logged.Add);
+    private static Node Level(string key, int? level) => new(key, BatteryKind.Mouse, "Mouse", true, level);
 
-        batteries.Append([], new HashSet<string>());
-        batteries.Dispose();
-        pending.SetCanceled(TestContext.Current.CancellationToken);
-        await batteries.Refreshing;
-
-        Assert.Empty(logged);
-    }
-
-    /// <summary>One connected device whose answer and whose presence the test sets.</summary>
+    /// <summary>The connected devices, what each answers, and how often each was opened.</summary>
     private sealed class Fake : IDisposable
     {
+        private readonly Dictionary<string, Node> answers = [];
+        private readonly Dictionary<string, int> opens = [];
         private readonly DeviceBatteries batteries;
+        private IDisposable session;
 
-        public Fake() => batteries = new DeviceBatteries(
-            () => new HashSet<string>(Here),
-            _ =>
-            {
-                Scans++;
-                return Task.FromResult<List<Device>>(
-                    [new Device("key", ["a"], "AABBCCDDEEFF", BatteryKind.Mouse, "Mouse", Level)]);
-            },
-            () => Now,
-            () => { },
-            _ => { });
+        public Fake()
+        {
+            batteries = new DeviceBatteries(
+                () => new HashSet<string>(Here),
+                (id, _) =>
+                {
+                    opens[id] = Opens(id) + 1;
+                    return Task.FromResult<Node?>(answers[id]);
+                },
+                (time, _) =>
+                {
+                    Now += (long)time.TotalMilliseconds;
+                    return Task.CompletedTask;
+                },
+                () => Now,
+                _ => { });
+            session = batteries.Join(() => { });
+        }
 
-        public void Dispose() => batteries.Dispose();
-
-        public HashSet<string> Here { get; } = ["a"];
-
-        public int? Level { get; set; } = 50;
+        public HashSet<string> Here { get; } = [];
 
         public long Now { get; set; }
 
-        public int Scans { get; private set; }
+        public void Add(string id, Node answer)
+        {
+            answers[id] = answer;
+            Here.Add(id);
+        }
+
+        public int Opens(string id) => opens.GetValueOrDefault(id);
+
+        public void Dispose()
+        {
+            session.Dispose();
+            batteries.Dispose();
+        }
+
+        public void Reconnect()
+        {
+            session.Dispose();
+            session = batteries.Join(() => { });
+        }
 
         public List<BatteryEntry> Append(params string[] listed)
         {
-            List<BatteryEntry> entries = [];
-            batteries.Append(entries, new HashSet<string>(listed));
-            return entries;
+            List<BatteryEntry> list = [];
+            batteries.Append(list, new HashSet<string>(listed));
+            return list;
         }
 
         // A call that may start a read, then its end.
-        public async Task Read()
+        public async Task Poll()
         {
             Append();
             await batteries.Refreshing;
+        }
+
+        public Task PollAfterTenMinutes()
+        {
+            Now += (long)DeviceBatteries.Every.TotalMilliseconds;
+            return Poll();
         }
     }
 }

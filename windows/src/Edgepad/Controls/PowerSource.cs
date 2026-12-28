@@ -36,15 +36,15 @@ internal sealed partial class PowerSource : IDisposable
     private MMDeviceEnumerator? devices;
     private string? logged;
 
-    // The devices Windows keeps no level for.
-    private readonly DeviceBatteries others;
+    // The devices Windows keeps no level for: one memory for every session, joined while this one lives.
+    private readonly IDisposable others;
 
     // Health moves over months and a WMI call is slow, so it is read at most every ten minutes.
     private static readonly TimeSpan HealthEvery = TimeSpan.FromMinutes(10);
     private long healthAt;
     private int? health;
 
-    public PowerSource() => others = new DeviceBatteries(() => DevicesChanged?.Invoke(), LogOnce);
+    public PowerSource() => others = DeviceBatteries.Shared.Join(() => DevicesChanged?.Invoke());
 
     /// <summary>Raised off the caller's thread when a background read changed what <see cref="ReadBatteries"/> returns.</summary>
     public Action? DevicesChanged { get; set; }
@@ -85,7 +85,7 @@ internal sealed partial class PowerSource : IDisposable
 
         try
         {
-            others.Append(entries, listed);
+            DeviceBatteries.Shared.Append(entries, listed);
         }
         catch (Exception e)
         {

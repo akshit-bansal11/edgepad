@@ -14,6 +14,8 @@ internal sealed partial class DeviceBatteries
 {
     // IOCTL_HID_GET_FEATURE, _INPUT_REPORT and _PRODUCT_STRING (hidclass.h), sent directly so they can be overlapped:
     // HidD_GetFeature and its siblings cannot be cancelled.
+    private static readonly TimeSpan HidLimit = TimeSpan.FromSeconds(1);
+    private static readonly TimeSpan BleLimit = TimeSpan.FromSeconds(5);
     private const uint GetFeature = 0xB0192;
     private const uint GetInputReport = 0xB01A2;
     private const uint GetProductString = 0xB01BA;
@@ -59,10 +61,12 @@ internal sealed partial class DeviceBatteries
     private static unsafe List<string> HidPaths()
     {
         HidD_GetHidGuid(out var hid);
+        var status = 0;
         // An interface that arrives between the size and the list call makes the buffer too small: ask again.
         for (var attempt = 0; attempt < ListTries; attempt++)
         {
-            if (CM_Get_Device_Interface_List_SizeW(out var length, in hid, null, 0) != 0 || length is 0 or > MaxInterfaceList)
+            status = CM_Get_Device_Interface_List_SizeW(out var length, in hid, null, 0);
+            if (status != 0 || length is 0 or > MaxInterfaceList)
             {
                 break;
             }
@@ -73,6 +77,8 @@ internal sealed partial class DeviceBatteries
             {
                 result = CM_Get_Device_Interface_ListW(in hid, null, buffer, length, 0);
             }
+
+            status = result;
 
             if (result == 0)
             {
@@ -85,7 +91,8 @@ internal sealed partial class DeviceBatteries
             }
         }
 
-        return [];
+        // Thrown, not an empty list: that would forget every device and ask them all again.
+        throw new InvalidOperationException( Windows did not list the HID devices ({status}).");
     }
 
     /// <summary>Addresses of the connected Bluetooth LE devices, as X12; a paired one that is not connected is not listed.</summary>
@@ -119,48 +126,13 @@ internal sealed partial class DeviceBatteries
         return found;
     }
 
-    private static async Task<List<Device>> ScanAsync(Action<string> log, CancellationToken stop)
-    {
-        List<HidNode> nodes = [];
-        foreach (var path in HidPaths())
-        {
-            stop.ThrowIfCancellationRequested();
-            try
-            {
-                if (ReadHid(path) is { } node)
-                {
-                    nodes.Add(node);
-                }
-            }
-            catch (Exception e)
-            {
-                log($"HID battery unreadable: {e.GetType().Name}");
-            }
-        }
+    /// <summary>Asks the one device <paramref name="id"/> names, as <see cref="Present"/> listed it.</summary>
+    private static Task<Node?> ReadDeviceAsync(string id, CancellationToken stop) =>
+        id.StartsWith(BlePrefix, StringComparison.Ordinal)
+            ? ReadLeAsync(id[BlePrefix.Length..], stop)
+            : Task.FromResult(ReadHid(id));
 
-        var found = Group(nodes);
-        foreach (var address in ConnectedLe())
-        {
-            stop.ThrowIfCancellationRequested();
-            try
-            {
-                if (await ReadLeAsync(address, stop).ConfigureAwait(false) is { } device)
-                {
-                    found.Add(device);
-                }
-            }
-            catch (Exception e) when (!stop.IsCancellationRequested)
-            {
-                log($"Bluetooth LE battery unreadable: {e.GetType().Name}");
-                // Still connected: listed without a level, so the last one is kept.
-                found.Add(new Device(BlePrefix + address, [BlePrefix + address], address, BatteryKind.Other, "", null));
-            }
-        }
-
-        return found;
-    }
-
-    private static HidNode? ReadHid(string path)
+    private static Node? ReadHid(string path)
     {
         var match = UsbHidPath().Match(path);
         if (!match.Success || IsBuiltIn(path))
@@ -186,16 +158,21 @@ internal sealed partial class DeviceBatteries
                 return null;
             }
 
+            // What the device declares is read from Windows' own copy: nothing has been sent to it so far.
+            var input = BatteryFields(data, InputType, caps[24]);
+            var feature = BatteryFields(data, FeatureType, caps[30]);
+            var helios = IsHelios(vid, pid);
+            var asked = helios && caps[1] == HeliosUsagePage;
             var deadline = Environment.TickCount64 + (long)HidLimit.TotalMilliseconds;
-            var product = Product(handle, deadline);
-            var level = ReadBattery(handle, data, InputType, caps[24], caps[2], deadline)
-                ?? ReadBattery(handle, data, FeatureType, caps[30], caps[4], deadline);
-            if (IsHelios(vid, pid) && caps[1] == HeliosUsagePage)
+            var product = AsksName(input.Count + feature.Count, helios) ? Product(handle, deadline) : "";
+            var level = ReadBattery(handle, data, InputType, input, caps[2], deadline)
+                ?? ReadBattery(handle, data, FeatureType, feature, caps[4], deadline);
+            if (asked)
             {
                 level = AskHelios(path);
             }
 
-            return new HidNode(path, vid, pid, caps[1], caps[0], product, level);
+            return HidNode(vid, pid, caps[1], caps[0], product, asked || input.Count + feature.Count > 0, level);
         }
         finally
         {
@@ -242,12 +219,13 @@ internal sealed partial class DeviceBatteries
         return new string(text, 0, end < 0 ? text.Length : end).Trim();
     }
 
-    private static unsafe int? ReadBattery(
-        SafeFileHandle handle, nint data, int type, ushort count, ushort reportLength, long deadline)
+    /// <summary>The battery values a report type declares: Generic Device "Battery Strength", or the Battery System's charge.</summary>
+    private static unsafe List<BatteryField> BatteryFields(nint data, int type, ushort count)
     {
-        if (count == 0 || reportLength == 0)
+        List<BatteryField> found = [];
+        if (count == 0)
         {
-            return null;
+            return found;
         }
 
         var caps = new byte[ValueCapsSize * count];
@@ -256,34 +234,53 @@ internal sealed partial class DeviceBatteries
         {
             if (HidP_GetValueCaps(type, buffer, ref returned, data) != HidpSuccess)
             {
-                return null;
+                return found;
             }
         }
 
-        var report = new byte[reportLength];
-        int? level = null;
         for (var at = 0; at < Math.Min(returned, count) * ValueCapsSize; at += ValueCapsSize)
         {
             var page = BitConverter.ToUInt16(caps, at);
             var usage = BitConverter.ToUInt16(caps, at + 56);
-            // Generic Device "Battery Strength", or the Battery System's relative and absolute charge.
-            if (!((page == 0x06 && usage == 0x20) || (page == 0x85 && usage is 0x64 or 0x65)))
+            if ((page == 0x06 && usage == 0x20) || (page == 0x85 && usage is 0x64 or 0x65))
             {
-                continue;
+                found.Add(new BatteryField(
+                    page,
+                    usage,
+                    BitConverter.ToUInt16(caps, at + 6),
+                    caps[at + 2],
+                    BitConverter.ToInt32(caps, at + 40),
+                    BitConverter.ToInt32(caps, at + 44)));
             }
+        }
 
+        return found;
+    }
+
+    private static unsafe int? ReadBattery(
+        SafeFileHandle handle, nint data, int type, List<BatteryField> fields, ushort reportLength, long deadline)
+    {
+        if (fields.Count == 0 || reportLength == 0)
+        {
+            return null;
+        }
+
+        var report = new byte[reportLength];
+        int? level = null;
+        foreach (var field in fields)
+        {
             Array.Clear(report);
-            report[0] = caps[at + 2];
+            report[0] = field.ReportId;
             fixed (byte* buffer = report)
             {
                 var code = type == InputType ? GetInputReport : GetFeature;
                 if (!Transfer(handle, code, buffer, reportLength, deadline, out _)
-                    || HidP_GetUsageValue(type, page, BitConverter.ToUInt16(caps, at + 6), usage, out var raw, data, buffer, reportLength) != HidpSuccess)
+                    || HidP_GetUsageValue(type, field.Page, field.Link, field.Usage, out var raw, data, buffer, reportLength) != HidpSuccess)
                 {
                     continue;
                 }
 
-                level = ToPercent(page, raw, BitConverter.ToInt32(caps, at + 40), BitConverter.ToInt32(caps, at + 44)) ?? level;
+                level = ToPercent(field.Page, raw, field.Min, field.Max) ?? level;
             }
         }
 
@@ -363,8 +360,8 @@ internal sealed partial class DeviceBatteries
     /// <summary>A request that succeeds and moves nothing is no answer: its empty buffer would read as 0 %.</summary>
     internal static bool Answered(bool completed, uint moved) => completed && moved > 0;
 
-    /// <summary>A connected device's name, kind and level; null when it has no Battery Service to read.</summary>
-    private static async Task<Device?> ReadLeAsync(string address, CancellationToken stop)
+    /// <summary>A connected device's name, kind and level.</summary>
+    private static async Task<Node?> ReadLeAsync(string address, CancellationToken stop)
     {
         using var limit = CancellationTokenSource.CreateLinkedTokenSource(stop);
         limit.CancelAfter(BleLimit);
@@ -375,14 +372,18 @@ internal sealed partial class DeviceBatteries
             BluetoothLEDevice.FromBluetoothAddressAsync(number).AsTask(token), late => late?.Dispose(), token).ConfigureAwait(false);
         if (device is null || device.ConnectionStatus != BluetoothConnectionStatus.Connected)
         {
-            return null;
+            // Listed as connected and not reachable yet: asked again at the next normal read.
+            return new Node(BlePrefix + address, BatteryKind.Other, "", true, null, address);
         }
 
         var services = await Bounded(
             device.GetGattServicesForUuidAsync(GattServiceUuids.Battery).AsTask(token), Release, token).ConfigureAwait(false);
         int? level = null;
+        var canReport = false;
         try
         {
+            // An answer other than Success says nothing about whether there is a battery.
+            canReport = services.Status != GattCommunicationStatus.Success || services.Services.Count > 0;
             foreach (var service in services.Services)
             {
                 var found = await service.GetCharacteristicsForUuidAsync(GattCharacteristicUuids.BatteryLevel)
@@ -413,7 +414,7 @@ internal sealed partial class DeviceBatteries
             (37, _) => BatteryKind.Headphones, // Wearable audio
             _ => BatteryKind.Other,
         };
-        return new Device(BlePrefix + address, [BlePrefix + address], address, kind, device.Name, level);
+        return new Node(BlePrefix + address, kind, device.Name, canReport, level, address);
     }
 
     private static void Release(GattDeviceServicesResult result)
@@ -444,6 +445,8 @@ internal sealed partial class DeviceBatteries
             throw;
         }
     }
+
+    private readonly record struct BatteryField(ushort Page, ushort Usage, ushort Link, byte ReportId, int Min, int Max);
 
     [LibraryImport("hid.dll")]
     private static partial void HidD_GetHidGuid(out Guid guid);
