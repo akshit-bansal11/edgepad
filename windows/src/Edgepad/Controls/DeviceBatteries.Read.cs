@@ -92,7 +92,7 @@ internal sealed partial class DeviceBatteries
         }
 
         // Thrown, not an empty list: that would forget every device and ask them all again.
-        throw new InvalidOperationException( Windows did not list the HID devices ({status}).");
+        throw new InvalidOperationException($"Windows did not list the HID devices ({status}).");
     }
 
     /// <summary>Addresses of the connected Bluetooth LE devices, as X12; a paired one that is not connected is not listed.</summary>
