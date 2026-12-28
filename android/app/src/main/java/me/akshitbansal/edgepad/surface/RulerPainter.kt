@@ -184,7 +184,7 @@ class RulerPainter(
      * upright or when there is no room beside. Worked out again only when the name, the dial or what it has to stay
      * clear of changed. Null for no name, and for half of a split corner, which has no room for one.
      */
-    fun speaker(
+    internal fun speaker(
         perimeter: Perimeter,
         centre: Float,
         name: String,
@@ -226,6 +226,7 @@ class RulerPainter(
             room = minOf(most, free)
             if (room < dp(SPEAKER_MIN_DP)) side = SpeakerPlace.Side.UNDER
         }
+
         // Under the number the block of label, number and name is centred on the normal, further in by half the
         // name's height, as [draw] places it. Where that puts the block's middle and the name's top, for [rows].
         fun middle(rows: Int): Float = depth + (dp(SUB_GAP_DP) + rows * line) / 2
