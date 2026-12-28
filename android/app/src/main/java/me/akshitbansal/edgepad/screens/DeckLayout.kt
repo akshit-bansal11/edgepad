@@ -43,6 +43,19 @@ object DeckLayout {
         gap: Int,
     ): Boolean = rows * touch + (rows - 1) * gap <= down
 
+    /** Whether a chosen grid keeps every cell a touch target: [rows] in [down], and their columns in [across]. */
+    fun gridFits(
+        count: Int,
+        rows: Int,
+        across: Int,
+        down: Int,
+        touch: Int,
+        gap: Int,
+    ): Boolean {
+        val columns = columnsFor(count, rows) ?: return false
+        return rowsFit(rows, down, touch, gap) && rowsFit(columns, across, touch, gap)
+    }
+
     /**
      * How far a label drawn at [sp] may shrink to fit its cell, as a fraction of [sp]: down to [Type.MICRO], and
      * not at all when it is already that small. Past that the end of the name is cut with an ellipsis.

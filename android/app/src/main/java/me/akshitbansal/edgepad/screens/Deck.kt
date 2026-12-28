@@ -365,11 +365,10 @@ class Deck(
         var chosen = 1
         var width = 1
         var height = ui.dp(Space.TOUCH)
-        // A row count the owner chose fixes the columns, as long as its rows fit: the touch floor below would push
-        // the bottom ones off a pager page, where nothing scrolls to them.
+        // A row count the owner chose fixes the columns, as long as both sides stay a touch target: else Auto.
         val forced =
             wantedRows
-                ?.takeIf { DeckLayout.rowsFit(it, down, ui.dp(Space.TOUCH), gap) }
+                ?.takeIf { DeckLayout.gridFits(count, it, across, down, ui.dp(Space.TOUCH), gap) }
                 ?.let { DeckLayout.columnsFor(count, it) }
         val candidates = if (forced != null) forced..forced else 1..count
         for (candidate in candidates) {

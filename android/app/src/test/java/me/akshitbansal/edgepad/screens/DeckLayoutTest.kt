@@ -55,6 +55,14 @@ class DeckLayoutTest {
     }
 
     @Test
+    fun aChosenGridMustFitAcrossAsWellAsDown() {
+        assertTrue(DeckLayout.gridFits(count = 15, rows = 3, across = 272, down = 160, touch = 48, gap = 8))
+        assertFalse(DeckLayout.gridFits(count = 15, rows = 1, across = 312, down = 600, touch = 48, gap = 8))
+        assertFalse(DeckLayout.gridFits(count = 15, rows = 5, across = 312, down = 200, touch = 48, gap = 8))
+        assertFalse(DeckLayout.gridFits(count = 15, rows = 6, across = 312, down = 600, touch = 48, gap = 8))
+    }
+
+    @Test
     fun iconSideIsTheZoomedBoxAndNeverUnderTheFloor() {
         assertEquals(400, DeckLayout.iconSide(box = 400, zoom = 1f, minPx = 32))
         assertEquals(160, DeckLayout.iconSide(box = 400, zoom = 0.4f, minPx = 32))
