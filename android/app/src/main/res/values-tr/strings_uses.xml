@@ -46,6 +46,7 @@
     <item>Anahtarlarınız</item>
     <item>Cihaz kimliği</item>
     <item>Telefon bildirimleri</item>
+    <item>Ekran ve kamera</item>
   </string-array>
   <string-array name="uses_out_values">
     <item>Dokunuşlar, tuşlar, yazdığınız metin, oyun kumandası ve kalem hareketleri ile ses ve parlaklık gibi düğmeler. Yalnızca bir bilgisayar bağlıyken.</item>
@@ -56,6 +57,7 @@
     <item>Bildirimler, Geliştirici modu, yakalamaların kaydedildiği yer, kalem boyutu ve rengi ve ön plandaki uygulamanın bildirilip bildirilmeyeceği.</item>
     <item>Her dizüstü için farklı bir kimlik, bu yüzden yeniden eşleştirmek eski eşleştirmenin yerini alır.</item>
     <item>Yeni bildirimlerin uygulama adı, başlığı ve kısa metni, yalnızca Telefon bildirimlerini dizüstüne gönder açıksa ve dizüstündeki anahtar da açıksa. Asla saklanmaz veya günlüğe yazılmaz.</item>
+    <item>Ekran videosu yalnızca izin verdiğiniz paylaşım sırasında, kamera videosu yalnızca izin verdiğiniz dizüstü için. Wi-Fi veya USB (ya da kendi aktarıcınız) üzerinden, asla Bluetooth ile değil. Kaydedilmez ve saklanmaz.</item>
   </string-array>
   <string-array name="uses_in_keys">
     <item>Bilgisayarın yaptıkları</item>
@@ -64,6 +66,7 @@
     <item>Pano ve bildirimler</item>
     <item>Kontrol panelleri</item>
     <item>Hız testi</item>
+    <item>Dizüstünün ekranı ve kamerası</item>
   </string-array>
   <string-array name="uses_in_values">
     <item>Şu an çalan şey ve hangi uygulamada olduğu, ses, parlaklık, ekran boyutu ve yenileme hızları, bilgisayarın adı ve sistemi, bilgisayarın ve bağlı cihazların pili ve ses çıkışının adı.</item>
@@ -72,6 +75,7 @@
     <item>Pano paylaşımı açıksa kopyalanan metin ya da resim; iki bildirim anahtarı da açıksa bilgisayarın bildirimleri (uygulama, başlık, kısa metin). Hiçbir zaman kaydedilmez.</item>
     <item>Bir kontrol paneli sayfası açıkken: bilgisayarın yük ve disk kullanımı, yapay zeka oturum adları ve durumları ile yapay zeka kullanımı ve sınırları.</item>
     <item>Yalnızca Hızı test et’e dokunduğunuzda bilgisayarın yaptığı hız testinin indirme ve yükleme hızları ile gecikmesi.</item>
+    <item>Video yalnızca telefonda izlediğiniz sürece; kamera yalnızca sahibinin anahtarı açıkken. Wi-Fi veya USB (ya da kendi aktarıcınız) üzerinden, asla Bluetooth ile değil. Kaydedilmez ve saklanmaz.</item>
   </string-array>
   <string name="uses_local_key">Bu telefonun kendi verileri</string>
   <string name="uses_local_value">Sistem sayfasındaki pil, bellek, depolama ve bağlantı verileri yalnızca o sayfa açıkken bu telefonda okunur ve hiçbir yere gönderilmez.</string>

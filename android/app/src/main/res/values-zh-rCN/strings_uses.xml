@@ -46,6 +46,7 @@
     <item>你的开关</item>
     <item>设备 ID</item>
     <item>手机通知</item>
+    <item>屏幕和摄像头</item>
   </string-array>
   <string-array name="uses_out_values">
     <item>触摸、按键、你输入的文字、游戏手柄和手写笔操作，以及音量和亮度等按钮。仅在连接了电脑时。</item>
@@ -56,6 +57,7 @@
     <item>通知、开发者模式、截图保存位置、画笔大小和颜色，以及是否报告前台应用。</item>
     <item>每台笔记本电脑的 ID 都不同，因此重新配对会替换旧的配对。</item>
     <item>新通知的应用名称、标题和简短文字，仅当你开启“将手机通知发送到笔记本”且笔记本上的开关也已开启时发送。从不保存或记录。</item>
+    <item>屏幕视频仅在你允许的共享期间发送，摄像头视频仅发送给你允许的笔记本电脑。通过 Wi-Fi 或 USB（或你的中继）传输，绝不使用蓝牙。不录制，不存储。</item>
   </string-array>
   <string-array name="uses_in_keys">
     <item>电脑的运行状态</item>
@@ -64,6 +66,7 @@
     <item>剪贴板与通知</item>
     <item>仪表盘</item>
     <item>测速</item>
+    <item>笔记本电脑的屏幕和摄像头</item>
   </string-array>
   <string-array name="uses_in_values">
     <item>正在播放的内容及所在应用、音量、亮度、显示大小和刷新率、电脑名称和系统、电脑及其已连接设备的电量，以及音频输出的名称。</item>
@@ -72,6 +75,7 @@
     <item>若开启剪贴板共享，则为复制的文字或图片；若两个通知开关都开启，则为电脑的通知（应用、标题、简短文字）。从不记录。</item>
     <item>仪表盘页面打开时：电脑负载和磁盘使用、AI 会话名称和状态，以及 AI 用量和限额。</item>
     <item>仅在你点按“测速”时由电脑进行的测速结果：下载和上传速度以及延迟。</item>
+    <item>仅在你用手机观看时传输视频；摄像头仅在其主人的开关打开时传输。通过 Wi-Fi 或 USB（或你的中继）传输，绝不使用蓝牙。不录制，不存储。</item>
   </string-array>
   <string name="uses_local_key">此手机自身的数据</string>
   <string name="uses_local_value">“系统”页面上的电池、内存、存储和连接数据仅在该页面打开时在此手机上读取，且从不发送到任何地方。</string>

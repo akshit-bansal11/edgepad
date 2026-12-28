@@ -46,6 +46,7 @@
     <item>Vos interrupteurs</item>
     <item>Identifiant de l’appareil</item>
     <item>Notifications du téléphone</item>
+    <item>Écran et caméra</item>
   </string-array>
   <string-array name="uses_out_values">
     <item>Touchers, touches, texte saisi, tracés de la manette et du stylet, et boutons comme le volume et la luminosité. Seulement lorsqu’un ordinateur est connecté.</item>
@@ -56,6 +57,7 @@
     <item>Notifications, mode développeur, emplacement d’enregistrement des captures, taille et couleur du stylet, et s’il faut signaler l’application au premier plan.</item>
     <item>Un identifiant différent pour chaque ordinateur, donc un nouvel appairage remplace l’ancien.</item>
     <item>Le nom de l’appli, le titre et un texte court des nouvelles notifications, seulement si vous activez Envoyer les notifications du téléphone à l’ordinateur et que le réglage de l’ordinateur est aussi activé. Jamais enregistrés ni journalisés.</item>
+    <item>Vidéo de l’écran, uniquement pendant un partage que vous avez autorisé, ou de la caméra, uniquement pour un ordinateur portable que vous avez autorisé. Par Wi-Fi ou USB (ou votre relais), jamais par Bluetooth. Ni enregistrée ni conservée.</item>
   </string-array>
   <string-array name="uses_in_keys">
     <item>Ce que fait l’ordinateur</item>
@@ -64,6 +66,7 @@
     <item>Presse-papiers et notifications</item>
     <item>Tableaux de bord</item>
     <item>Test de débit</item>
+    <item>Écran et caméra du portable</item>
   </string-array>
   <string-array name="uses_in_values">
     <item>Ce qui est en lecture et dans quelle application, le volume, la luminosité, la taille d’affichage et les fréquences d’actualisation, le nom et le système de l’ordinateur, la batterie de l’ordinateur et des appareils qui y sont connectés, et le nom de la sortie audio.</item>
@@ -72,6 +75,7 @@
     <item>Texte ou image copiés si le partage du presse-papiers est activé, et notifications de l’ordinateur (application, titre, texte court) si les deux interrupteurs de notifications sont activés. Jamais enregistrées.</item>
     <item>Pendant qu’une page de tableau de bord est ouverte : charge de l’ordinateur et utilisation du disque, noms et états des sessions d’IA, et utilisation et limites de l’IA.</item>
     <item>Les débits descendant et montant et la latence d’un test de débit que l’ordinateur lance seulement quand vous touchez Tester le débit.</item>
+    <item>Vidéo, uniquement pendant que vous la regardez sur le téléphone ; la caméra uniquement tant que l’interrupteur de son propriétaire est activé. Par Wi-Fi ou USB (ou votre relais), jamais par Bluetooth. Ni enregistrée ni conservée.</item>
   </string-array>
   <string name="uses_local_key">Les chiffres de ce téléphone</string>
   <string name="uses_local_value">La batterie, la mémoire, le stockage et les données de connexion de la page Système sont lus sur ce téléphone, uniquement pendant que cette page est ouverte, et ne sont jamais envoyés nulle part.</string>
