@@ -20,13 +20,15 @@ import me.akshitbansal.edgepad.link.MacroFolder
 // A scene chip's play button: a solid accent disc with the triangle in it.
 private const val SCENE_PLAY_DP = 20f
 private const val SCENE_PLAY_INSET = 0.24f
+private const val SCENE_MARK_DP = 10f
 
 /**
  * The folder chips over the first-15 macro grid ([MacroScreen]):
  * All, then each folder in the laptop's order, a scene's with a play button. Gone while the laptop names no folder,
  * so a laptop without them draws the grid exactly as before. A tap on a folder chip chooses it and tells [onSelect]
  * its number, 0 for All; a tap on a scene chip runs the scene by [onScene], and a hold offers Launch all, Change icon
- * or Show macros, which chooses it. A scene with a chosen [SceneIcon] wears that in place of the play button.
+ * or Show macros, which chooses it. A scene with a chosen [SceneIcon] wears that in place of the play button, with a
+ * small play mark after its name.
  */
 internal class FolderChips(
     private val ui: Ui,
@@ -84,7 +86,8 @@ internal class FolderChips(
             if (folder?.scene == true) {
                 val icon = SceneIcon.of(icons.of(laptop, folder.name))
                 val play = icon?.let { sceneGlyph(it, on) } ?: scenePlay(on)
-                chip.setCompoundDrawablesRelative(play, null, null, null)
+                // With its own icon the chip would read as a filter: a small play mark says a tap runs it.
+                chip.setCompoundDrawablesRelative(play, null, icon?.let { playMark(on) }, null)
             }
         }
     }
@@ -159,6 +162,14 @@ internal class FolderChips(
         val triangle = InsetDrawable(glyph, SCENE_PLAY_INSET)
         val side = ui.dp(SCENE_PLAY_DP)
         return LayerDrawable(arrayOf(disc, triangle)).apply { setBounds(0, 0, side, side) }
+    }
+
+    /** The small triangle after the name of a scene that wears its own icon. */
+    private fun playMark(chosen: Boolean): Drawable {
+        val glyph = checkNotNull(ui.context.getDrawable(R.drawable.ic_play_solid)).mutate()
+        glyph.setTint(if (chosen) ui.palette.onAccent else ui.palette.accent)
+        val side = ui.dp(SCENE_MARK_DP)
+        return glyph.apply { setBounds(0, 0, side, side) }
     }
 
     /** A scene's chosen icon, on its own: accent, or on the chosen chip, filled with the accent, the other colour. */
