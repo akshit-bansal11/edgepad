@@ -579,6 +579,19 @@ public final class StrokeBoard {
         }
     }
 
+    /// Erased strokes live on only for undo, so the oldest steps go once they hold more points than a board may.
+    private func forgetOldErasures() {
+        var held = 0
+        for i in history.indices.reversed() {
+            guard case .erased(let removed) = history[i] else { continue }
+            held += removed.reduce(0) { $0 + $1.stroke.points.count }
+            if held > StrokeBoard.maxPointsPerBoard {
+                history.removeFirst(i + 1)
+                return
+            }
+        }
+    }
+
     private func commit() {
         guard let open = active else { return }
         active = nil
@@ -586,6 +599,7 @@ public final class StrokeBoard {
         case .eraser:
             if !erasing.isEmpty { history.append(.erased(erasing)) }
             erasing.removeAll()
+            forgetOldErasures()
         case .laserPen:
             // Kept only to fade; never undoable and never exported.
             open.releasedMs = clock()
