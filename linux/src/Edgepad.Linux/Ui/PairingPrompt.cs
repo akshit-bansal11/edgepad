@@ -64,6 +64,8 @@ internal sealed class PairingPrompt(Action<Action> ui, Action<string> announce, 
             }
         }
 
+        public void Allows(string sentence) => ui(() => window?.Allows(sentence));
+
         public void Matched() => ui(() => window?.Matched());
 
         public void Mismatched() => ui(() => window?.Mismatched());

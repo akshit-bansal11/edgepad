@@ -61,7 +61,7 @@ internal sealed class SessionHost(
     // Joined at exit so the session's own cleanup, which releases held keys and buttons, gets to run.
     private static readonly TimeSpan ExitGrace = TimeSpan.FromSeconds(2);
 
-    private readonly Admission<Session> admission = new() { TakesGuest = takesGuest ?? (() => false) };
+    private readonly Admission<Session> admission = Admission<Session>.For(trust, takesGuest ?? (() => false), session => session.HangUp());
 
     // The one Wi-Fi Direct group this laptop hosts for a big transfer. Holds nothing until a phone asks.
     private readonly DirectHost direct = new(new WindowsDirectRadio());

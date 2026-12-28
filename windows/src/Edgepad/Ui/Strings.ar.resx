@@ -280,7 +280,7 @@
     <value>عدم الوثوق</value>
   </data>
   <data name="Dialog_TrustText" xml:space="preserve">
-    <value>يطلب هاتف مقترن التحكم في مؤشر هذا اللابتوب ولوحة مفاتيحه. لا تثق به إلا إذا كان هاتفك. إذا لم ترد خلال {0} s، فلن يكون موثوقًا.</value>
+    <value>لا تثق به إلا إذا كان هاتفك. إذا لم ترد خلال {0} s، فلن يكون موثوقًا.</value>
   </data>
   <data name="Dialog_TrustHeading" xml:space="preserve">
     <value>الوثوق بـ {0}؟</value>

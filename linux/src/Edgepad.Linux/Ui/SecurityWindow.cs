@@ -226,12 +226,13 @@ internal sealed class SecurityWindow
                 var shown = linkName is { Length: > 0 } ? linkName : LinuxStrings.Phone_Unnamed;
                 AddPhone(
                     Row($"{shown} ({CoreStrings.Way_WifiOrUsb})", last(address)),
-                    () => ForgetOneAsync(shown, CoreStrings.Way_WifiOrUsb, () => trust.ForgetOne(address) & paired.ForgetOne(linkId)));
+                    () => ForgetOneAsync(shown, CoreStrings.Way_WifiOrUsb, () => trust.ForgetOne(address) & paired.ForgetOne(linkId)),
+                    (address, shown));
                 continue;
             }
 
             var name = PhoneName.Cached(address) is { } known ? $"{known} ({address})" : address;
-            AddPhone(Row(name, last(address)), () => ForgetOneAsync(name, CoreStrings.Way_Bluetooth, () => trust.ForgetOne(address)));
+            AddPhone(Row(name, last(address)), () => ForgetOneAsync(name, CoreStrings.Way_Bluetooth, () => trust.ForgetOne(address)), (address, name));
         }
 
         foreach (var (id, linkName) in pairings)
@@ -255,15 +256,26 @@ internal sealed class SecurityWindow
     // "NAME · last connected 8 Nov", or that it is not known since this update (shared wording).
     private static string Row(string name, DateTimeOffset? last) => LastConnected.RowText(name, last, DateTimeOffset.UtcNow);
 
-    private void AddPhone(string label, Func<Task> forget)
+    // A trusted phone also says what it may do, with the button that changes it; a pairing never trusted has neither.
+    private void AddPhone(string label, Func<Task> forget, (string Address, string Name)? trusted = null)
     {
         var forgetButton = look.Button(LinuxStrings.Common_Forget, danger: true);
         forgetButton.Click += (_, _) => _ = Guard(forget);
         var text = look.Text(label, 14, dim: true);
         text.VerticalAlignment = VerticalAlignment.Center;
-        var row = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") };
+        var row = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto"), ColumnSpacing = 8 };
         row.Children.Add(text);
-        Grid.SetColumn(forgetButton, 1);
+        if (trusted is { } phone)
+        {
+            var marked = trust.IsPlayerTwoOnly(phone.Address);
+            text.Text = $"{label}\n{(marked ? CoreStrings.Access_PlayerTwoLabel : CoreStrings.Access_FullLabel)}";
+            var change = look.Button(marked ? CoreStrings.Access_GiveFull : CoreStrings.Access_MakePlayerTwo);
+            change.Click += (_, _) => _ = Guard(() => ChangeAccessAsync(phone.Address, phone.Name, marked));
+            Grid.SetColumn(change, 1);
+            row.Children.Add(change);
+        }
+
+        Grid.SetColumn(forgetButton, 2);
         row.Children.Add(forgetButton);
         phoneRows.Children.Add(row);
     }
@@ -289,6 +301,27 @@ internal sealed class SecurityWindow
         else if (!verified)
         {
             await Dialogs.Inform(window, $"{LinuxStrings.Error_ForgetPin}\n\n{pin.Folder}");
+        }
+
+        Refresh();
+    }
+
+    /// <summary>Full control is given only on a second yes; taking it away is at once.</summary>
+    private async Task ChangeAccessAsync(string address, string name, bool marked)
+    {
+        if (marked && !await Dialogs.Confirm(
+            window,
+            $"{Say.Format(CoreStrings.Access_GiveFullAsk, name)}\n\n{CoreStrings.Access_Full}",
+            CoreStrings.Access_GiveFull,
+            LinuxStrings.Common_Cancel,
+            dangerous: true))
+        {
+            return;
+        }
+
+        if (!trust.SetPlayerTwoOnly(address, !marked))
+        {
+            await Dialogs.Inform(window, CoreStrings.Access_NotSaved);
         }
 
         Refresh();

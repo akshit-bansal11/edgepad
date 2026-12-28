@@ -280,7 +280,7 @@ Les associations Wi-Fi et USB n’ont pas pu être oubliées : leur fichier n�
     <value>Refuser</value>
   </data>
   <data name="Dialog_TrustText" xml:space="preserve">
-    <value>Un téléphone associé demande à contrôler le pointeur et le clavier de cet ordinateur. Ne l’approuvez que s’il vous appartient. Sans réponse en {0} s, il n’est pas approuvé.</value>
+    <value>Ne l’approuvez que s’il vous appartient. Sans réponse en {0} s, il n’est pas approuvé.</value>
   </data>
   <data name="Dialog_TrustHeading" xml:space="preserve">
     <value>Approuver {0} ?</value>

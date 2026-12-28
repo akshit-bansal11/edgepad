@@ -116,4 +116,28 @@ Yalnızca kendi dizüstünüzde belirdiğini gördüğünüz bir kodu tarayın.<
   <data name="Send_TooManyItems" xml:space="preserve">
     <value>Bir seferde yalnızca ilk {0} öğe gönderilir. Kalanları bunlardan sonra gönderin.</value>
   </data>
+  <data name="Access_Full" xml:space="preserve">
+    <value>Bu telefon klavyenizi ve farenizi kullanabilir, ekranınızı görebilir ve dosya gönderebilir.</value>
+  </data>
+  <data name="Access_PlayerTwo" xml:space="preserve">
+    <value>Bu telefon yalnızca ikinci oyun kumandası olabilir.</value>
+  </data>
+  <data name="Access_FullLabel" xml:space="preserve">
+    <value>Tam denetim</value>
+  </data>
+  <data name="Access_PlayerTwoLabel" xml:space="preserve">
+    <value>Yalnızca 2. oyuncu</value>
+  </data>
+  <data name="Access_GiveFull" xml:space="preserve">
+    <value>Tam denetim ver</value>
+  </data>
+  <data name="Access_MakePlayerTwo" xml:space="preserve">
+    <value>Yalnızca 2. oyuncu yap</value>
+  </data>
+  <data name="Access_GiveFullAsk" xml:space="preserve">
+    <value>Tam denetim verilsin mi: {0}?</value>
+  </data>
+  <data name="Access_NotSaved" xml:space="preserve">
+    <value>Değişiklik güvenilen telefonlar dosyasına kaydedilemedi.</value>
+  </data>
 </root>

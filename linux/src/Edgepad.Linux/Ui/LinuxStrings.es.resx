@@ -348,7 +348,7 @@ Se olvidaron los teléfonos de confianza, pero no se pudo restablecer el PIN: no
     <value>¿Confiar en {0}?</value>
   </data>
   <data name="Dialog_TrustText" xml:space="preserve">
-    <value>Un teléfono vinculado pide controlar el puntero y el teclado de esta laptop. Confía en él solo si es tuyo. Si no respondes en {0} s, no se confiará en él.</value>
+    <value>Confía en él solo si es tuyo. Si no respondes en {0} s, no se confiará en él.</value>
   </data>
   <data name="Pin_Title" xml:space="preserve">
     <value>PIN nuevo</value>

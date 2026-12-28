@@ -280,7 +280,7 @@ Wi-Fi 和 USB 配对未能忘记：它们的文件无法删除或清空。Edgepa
     <value>不信任</value>
   </data>
   <data name="Dialog_TrustText" xml:space="preserve">
-    <value>一部已配对的手机请求控制这台电脑的指针和键盘。只有它是你自己的手机时才选择信任。如果 {0} 秒内没有回应，将视为不信任。</value>
+    <value>只有它是你自己的手机时才选择信任。如果 {0} 秒内没有回应，将视为不信任。</value>
   </data>
   <data name="Dialog_TrustHeading" xml:space="preserve">
     <value>信任 {0}？</value>

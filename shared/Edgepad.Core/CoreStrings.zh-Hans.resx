@@ -116,4 +116,28 @@
   <data name="Send_TooManyItems" xml:space="preserve">
     <value>一次只发送前 {0} 项。其余请稍后发送。</value>
   </data>
+  <data name="Access_Full" xml:space="preserve">
+    <value>这部手机可以使用你的键盘和鼠标、查看你的屏幕并发送文件。</value>
+  </data>
+  <data name="Access_PlayerTwo" xml:space="preserve">
+    <value>这部手机只能用作第二个游戏手柄。</value>
+  </data>
+  <data name="Access_FullLabel" xml:space="preserve">
+    <value>完全控制</value>
+  </data>
+  <data name="Access_PlayerTwoLabel" xml:space="preserve">
+    <value>仅限玩家 2</value>
+  </data>
+  <data name="Access_GiveFull" xml:space="preserve">
+    <value>授予完全控制</value>
+  </data>
+  <data name="Access_MakePlayerTwo" xml:space="preserve">
+    <value>仅设为玩家 2</value>
+  </data>
+  <data name="Access_GiveFullAsk" xml:space="preserve">
+    <value>要授予 {0} 完全控制吗？</value>
+  </data>
+  <data name="Access_NotSaved" xml:space="preserve">
+    <value>无法将更改保存到受信任手机的文件中。</value>
+  </data>
 </root>

@@ -116,4 +116,28 @@
   <data name="Send_TooManyItems" xml:space="preserve">
     <value>一度に送れるのは最初の {0} 件だけです。残りはこの後に送ってください。</value>
   </data>
+  <data name="Access_Full" xml:space="preserve">
+    <value>このスマホは、キーボードとマウスの操作、画面の表示、ファイルの送信ができます。</value>
+  </data>
+  <data name="Access_PlayerTwo" xml:space="preserve">
+    <value>このスマホは2台目のゲームパッドとしてのみ使えます。</value>
+  </data>
+  <data name="Access_FullLabel" xml:space="preserve">
+    <value>フルコントロール</value>
+  </data>
+  <data name="Access_PlayerTwoLabel" xml:space="preserve">
+    <value>プレーヤー2のみ</value>
+  </data>
+  <data name="Access_GiveFull" xml:space="preserve">
+    <value>フルコントロールを許可</value>
+  </data>
+  <data name="Access_MakePlayerTwo" xml:space="preserve">
+    <value>プレーヤー2のみにする</value>
+  </data>
+  <data name="Access_GiveFullAsk" xml:space="preserve">
+    <value>{0}にフルコントロールを許可しますか？</value>
+  </data>
+  <data name="Access_NotSaved" xml:space="preserve">
+    <value>信頼済みスマホのファイルに変更を保存できませんでした。</value>
+  </data>
 </root>

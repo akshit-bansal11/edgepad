@@ -116,4 +116,28 @@ Scansiona solo un codice che hai visto comparire sul tuo portatile.</value>
   <data name="Send_TooManyItems" xml:space="preserve">
     <value>Vengono inviati solo i primi {0} elementi alla volta. Invia gli altri dopo.</value>
   </data>
+  <data name="Access_Full" xml:space="preserve">
+    <value>Questo telefono può usare tastiera e mouse, vedere lo schermo e inviare file.</value>
+  </data>
+  <data name="Access_PlayerTwo" xml:space="preserve">
+    <value>Questo telefono può fare solo da secondo gamepad.</value>
+  </data>
+  <data name="Access_FullLabel" xml:space="preserve">
+    <value>Controllo completo</value>
+  </data>
+  <data name="Access_PlayerTwoLabel" xml:space="preserve">
+    <value>Solo giocatore 2</value>
+  </data>
+  <data name="Access_GiveFull" xml:space="preserve">
+    <value>Dai il controllo completo</value>
+  </data>
+  <data name="Access_MakePlayerTwo" xml:space="preserve">
+    <value>Limita a giocatore 2</value>
+  </data>
+  <data name="Access_GiveFullAsk" xml:space="preserve">
+    <value>Dare il controllo completo a {0}?</value>
+  </data>
+  <data name="Access_NotSaved" xml:space="preserve">
+    <value>Non è stato possibile salvare la modifica nel file dei telefoni autorizzati.</value>
+  </data>
 </root>

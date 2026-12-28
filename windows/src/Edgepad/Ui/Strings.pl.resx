@@ -280,7 +280,7 @@ Nie udało się zapomnieć sparowań Wi-Fi i USB: nie można było usunąć ani 
     <value>Nie ufaj</value>
   </data>
   <data name="Dialog_TrustText" xml:space="preserve">
-    <value>Sparowany telefon prosi o sterowanie wskaźnikiem i klawiaturą tego laptopa. Zaufaj mu tylko wtedy, gdy jest Twój. Jeśli nie odpowiesz w ciągu {0} s, nie zostanie uznany za zaufany.</value>
+    <value>Zaufaj mu tylko wtedy, gdy jest Twój. Jeśli nie odpowiesz w ciągu {0} s, nie zostanie uznany za zaufany.</value>
   </data>
   <data name="Dialog_TrustHeading" xml:space="preserve">
     <value>Zaufać: {0}?</value>

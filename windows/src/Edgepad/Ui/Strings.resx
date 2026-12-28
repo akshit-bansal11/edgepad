@@ -286,7 +286,7 @@ The Wi-Fi and USB pairings could not be forgotten: their file could not be remov
     <value>Don’t trust</value>
   </data>
   <data name="Dialog_TrustText" xml:space="preserve">
-    <value>A paired phone is asking to control this laptop’s pointer and keyboard. Trust it only if it is yours. If you do not answer in {0} s, it is not trusted.</value>
+    <value>Trust it only if it is yours. If you do not answer in {0} s, it is not trusted.</value>
   </data>
   <data name="Dialog_TrustHeading" xml:space="preserve">
     <value>Trust {0}?</value>

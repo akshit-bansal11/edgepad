@@ -116,4 +116,28 @@ Ne scannez qu’un code que vous avez vu apparaître sur votre propre ordinateur
   <data name="Send_TooManyItems" xml:space="preserve">
     <value>Seuls les {0} premiers éléments sont envoyés à la fois. Envoyez le reste ensuite.</value>
   </data>
+  <data name="Access_Full" xml:space="preserve">
+    <value>Ce téléphone peut utiliser votre clavier et votre souris, voir votre écran et envoyer des fichiers.</value>
+  </data>
+  <data name="Access_PlayerTwo" xml:space="preserve">
+    <value>Ce téléphone peut seulement servir de seconde manette.</value>
+  </data>
+  <data name="Access_FullLabel" xml:space="preserve">
+    <value>Contrôle total</value>
+  </data>
+  <data name="Access_PlayerTwoLabel" xml:space="preserve">
+    <value>Joueur 2 uniquement</value>
+  </data>
+  <data name="Access_GiveFull" xml:space="preserve">
+    <value>Donner le contrôle total</value>
+  </data>
+  <data name="Access_MakePlayerTwo" xml:space="preserve">
+    <value>Limiter au joueur 2</value>
+  </data>
+  <data name="Access_GiveFullAsk" xml:space="preserve">
+    <value>Donner le contrôle total à {0} ?</value>
+  </data>
+  <data name="Access_NotSaved" xml:space="preserve">
+    <value>La modification n’a pas pu être enregistrée dans le fichier des téléphones approuvés.</value>
+  </data>
 </root>

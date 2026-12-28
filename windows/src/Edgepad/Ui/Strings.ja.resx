@@ -280,7 +280,7 @@ Wi-FiとUSBのペアリングの登録を解除できませんでした。ファ
     <value>信頼しない</value>
   </data>
   <data name="Dialog_TrustText" xml:space="preserve">
-    <value>ペアリング済みのスマホが、このノートPCのポインターとキーボードの操作を求めています。自分のスマホである場合のみ信頼してください。{0}秒以内に応答しない場合は、信頼されません。</value>
+    <value>自分のスマホである場合のみ信頼してください。{0}秒以内に応答しない場合は、信頼されません。</value>
   </data>
   <data name="Dialog_TrustHeading" xml:space="preserve">
     <value>{0}を信頼しますか？</value>

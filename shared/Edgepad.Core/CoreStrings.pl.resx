@@ -116,4 +116,28 @@ Skanuj tylko kod, który widziałeś na ekranie własnego laptopa.</value>
   <data name="Send_TooManyItems" xml:space="preserve">
     <value>Naraz wysyłanych jest tylko pierwsze {0} elementów. Resztę wyślij potem.</value>
   </data>
+  <data name="Access_Full" xml:space="preserve">
+    <value>Ten telefon może używać klawiatury i myszy, widzieć ekran i wysyłać pliki.</value>
+  </data>
+  <data name="Access_PlayerTwo" xml:space="preserve">
+    <value>Ten telefon może być tylko drugim gamepadem.</value>
+  </data>
+  <data name="Access_FullLabel" xml:space="preserve">
+    <value>Pełna kontrola</value>
+  </data>
+  <data name="Access_PlayerTwoLabel" xml:space="preserve">
+    <value>Tylko gracz 2</value>
+  </data>
+  <data name="Access_GiveFull" xml:space="preserve">
+    <value>Daj pełną kontrolę</value>
+  </data>
+  <data name="Access_MakePlayerTwo" xml:space="preserve">
+    <value>Tylko jako gracz 2</value>
+  </data>
+  <data name="Access_GiveFullAsk" xml:space="preserve">
+    <value>Dać pełną kontrolę: {0}?</value>
+  </data>
+  <data name="Access_NotSaved" xml:space="preserve">
+    <value>Nie udało się zapisać zmiany w pliku zaufanych telefonów.</value>
+  </data>
 </root>

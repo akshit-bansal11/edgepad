@@ -24,7 +24,7 @@ internal sealed partial class SessionHost(
     // Joined at exit so each session's own cleanup, which releases held keys and buttons, gets to run.
     private static readonly TimeSpan ExitGrace = TimeSpan.FromSeconds(2);
 
-    private readonly Admission<LinuxSession> admission = new() { TakesGuest = takesGuest };
+    private readonly Admission<LinuxSession> admission = Admission<LinuxSession>.For(trust, takesGuest, session => session.End(SessionEnd.Goodbye));
 
     private readonly Lock gate = new();
 

@@ -280,7 +280,7 @@ No se pudieron olvidar las vinculaciones por Wi-Fi y USB: no se pudo eliminar ni
     <value>No confiar</value>
   </data>
   <data name="Dialog_TrustText" xml:space="preserve">
-    <value>Un teléfono vinculado pide controlar el puntero y el teclado de esta laptop. Confía en él solo si es tuyo. Si no respondes en {0} s, no se confiará en él.</value>
+    <value>Confía en él solo si es tuyo. Si no respondes en {0} s, no se confiará en él.</value>
   </data>
   <data name="Dialog_TrustHeading" xml:space="preserve">
     <value>¿Confiar en {0}?</value>

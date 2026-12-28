@@ -28,6 +28,7 @@ internal sealed class PairPhoneWindow : Form
     private readonly Action<string?> spent;
     private readonly Label heading = new() { AutoSize = false, Text = Strings.Pair_Title };
     private readonly Label clock = new() { AutoSize = false };
+    private readonly Label access = new() { AutoSize = false };
     private readonly QrBox picture = new();
     private readonly FlatButton cancel;
     private readonly System.Windows.Forms.Timer tick = new() { Interval = 250 };
@@ -56,7 +57,8 @@ internal sealed class PairPhoneWindow : Form
         tick.Tick += (_, _) => Count();
         spent = _ => ui.Post(_ => Close(), null);
         qr.Spent += spent;
-        Controls.AddRange([heading, clock, picture, cancel]);
+        access.Text = PairingText.Access(qr.PlayerTwoOnly);
+        Controls.AddRange([heading, clock, access, picture, cancel]);
         Replace(text);
         tick.Start();
         Relayout();
@@ -174,6 +176,13 @@ internal sealed class PairPhoneWindow : Form
         heading.SetBounds(left, y, width - clockWidth, row);
         clock.SetBounds(left + width - clockWidth, y, clockWidth, row);
         y += row + S(16);
+
+        access.Font = Theme.Font(Theme.Scale(14f, DeviceDpi), Weight.Regular);
+        access.ForeColor = palette.Dim;
+        access.BackColor = palette.Card;
+        var told = TextRenderer.MeasureText(access.Text, access.Font, new Size(width, 0), TextFormatFlags.WordBreak | TextFormatFlags.NoPadding).Height;
+        access.SetBounds(left, y, width, told);
+        y += told + S(16);
 
         var side = picture.SideFor(S(Side));
         picture.SetBounds(left + ((width - side) / 2), y, side, side);

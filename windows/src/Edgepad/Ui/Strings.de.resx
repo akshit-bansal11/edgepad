@@ -280,7 +280,7 @@ Die WLAN- und USB-Kopplungen konnten nicht vergessen werden: Ihre Datei konnte n
     <value>Nicht vertrauen</value>
   </data>
   <data name="Dialog_TrustText" xml:space="preserve">
-    <value>Ein gekoppeltes Handy möchte Mauszeiger und Tastatur dieses Laptops steuern. Vertraue ihm nur, wenn es dir gehört. Antwortest du nicht innerhalb von {0} s, wird ihm nicht vertraut.</value>
+    <value>Vertraue ihm nur, wenn es dir gehört. Antwortest du nicht innerhalb von {0} s, wird ihm nicht vertraut.</value>
   </data>
   <data name="Dialog_TrustHeading" xml:space="preserve">
     <value>{0} vertrauen?</value>

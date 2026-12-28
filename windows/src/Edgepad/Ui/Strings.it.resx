@@ -280,7 +280,7 @@ Non è stato possibile dimenticare le associazioni Wi-Fi e USB: il loro file non
     <value>Non autorizzare</value>
   </data>
   <data name="Dialog_TrustText" xml:space="preserve">
-    <value>Un telefono associato chiede di controllare il puntatore e la tastiera di questo portatile. Autorizzalo solo se è tuo. Se non rispondi entro {0} s, non viene autorizzato.</value>
+    <value>Autorizzalo solo se è tuo. Se non rispondi entro {0} s, non viene autorizzato.</value>
   </data>
   <data name="Dialog_TrustHeading" xml:space="preserve">
     <value>Autorizzare {0}?</value>

@@ -622,6 +622,82 @@ public sealed class AdmissionTests
         return (a, b);
     }
 
+    private void MarkB(bool switchOn = true)
+    {
+        admission.TakesGuest = () => switchOn;
+        admission.PlayerTwoOnly = address => address == PhoneB;
+    }
+
+    [Fact]
+    public void AMarkedPhoneJoinsBesideTheConnectedOneAsTheGuest()
+    {
+        MarkB();
+        Connect(PhoneA);
+        var b = Connect(PhoneB);
+
+        Assert.True(admission.IsGuest(b));
+        Assert.Equal(PhoneA, admission.CurrentAddress);
+        Assert.Null(admission.Primary(PhoneB));
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(31_000)]
+    public void AMarkedPhoneIsOnlyEverTheGuestWithNoConnectedPhone(long afterTheFirstLeft)
+    {
+        MarkB();
+        var a = Connect(PhoneA);
+        Assert.True(admission.Ended(a));
+        time += afterTheFirstLeft;
+
+        var b = Connect(PhoneB);
+
+        Assert.True(admission.IsGuest(b));
+        Assert.Null(admission.CurrentAddress);
+    }
+
+    [Fact]
+    public void WithTheSwitchOffAMarkedPhoneIsRefused()
+    {
+        MarkB(switchOn: false);
+        var b = new Session();
+        Assert.NotNull(admission.Refusal(PhoneB));
+        Assert.True(admission.AddCandidate(b, PhoneB));
+
+        Assert.False(admission.Admit(b, out var replaced, out var refusal));
+        Assert.Empty(replaced);
+        Assert.NotEqual("", refusal);
+        Assert.Null(admission.CurrentAddress);
+        Assert.False(admission.IsGuest(b));
+    }
+
+    [Fact]
+    public void TheOwnersPhoneArrivingAfterALoneGuestIsTheConnectedOne()
+    {
+        MarkB();
+        var b = Connect(PhoneB);
+        var a = new Session();
+        Assert.True(admission.AddCandidate(a, PhoneA));
+
+        Assert.True(admission.Admit(a, out var replaced, out _));
+        Assert.Empty(replaced);
+        Assert.False(admission.IsGuest(a));
+        Assert.True(admission.IsGuest(b));
+        Assert.Equal(PhoneA, admission.CurrentAddress);
+    }
+
+    [Fact]
+    public void APhoneTrustedWhileAnotherIsConnectedWouldBeThePlayerTwo()
+    {
+        Assert.False(admission.JoinsAsPlayerTwo(PhoneB));
+        admission.TakesGuest = () => true;
+        Assert.False(admission.JoinsAsPlayerTwo(PhoneB));
+        Connect(PhoneA);
+        Assert.True(admission.JoinsAsPlayerTwo(PhoneB));
+        Assert.True(admission.JoinsAsPlayerTwo(null));
+        Assert.False(admission.JoinsAsPlayerTwo(PhoneA));
+    }
+
     private Session Connect(string address)
     {
         var session = new Session();

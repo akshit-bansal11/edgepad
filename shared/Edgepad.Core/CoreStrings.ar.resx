@@ -116,4 +116,28 @@
   <data name="Send_TooManyItems" xml:space="preserve">
     <value>يُرسَل أول {0} عنصر فقط في المرة الواحدة. أرسل الباقي بعدها.</value>
   </data>
+  <data name="Access_Full" xml:space="preserve">
+    <value>يمكن لهذا الهاتف استخدام لوحة المفاتيح والماوس ورؤية الشاشة وإرسال الملفات.</value>
+  </data>
+  <data name="Access_PlayerTwo" xml:space="preserve">
+    <value>يمكن لهذا الهاتف أن يكون يد تحكم ثانية فقط.</value>
+  </data>
+  <data name="Access_FullLabel" xml:space="preserve">
+    <value>تحكم كامل</value>
+  </data>
+  <data name="Access_PlayerTwoLabel" xml:space="preserve">
+    <value>اللاعب 2 فقط</value>
+  </data>
+  <data name="Access_GiveFull" xml:space="preserve">
+    <value>منح التحكم الكامل</value>
+  </data>
+  <data name="Access_MakePlayerTwo" xml:space="preserve">
+    <value>جعله اللاعب 2 فقط</value>
+  </data>
+  <data name="Access_GiveFullAsk" xml:space="preserve">
+    <value>هل تريد منح التحكم الكامل إلى {0}؟</value>
+  </data>
+  <data name="Access_NotSaved" xml:space="preserve">
+    <value>تعذر حفظ التغيير في ملف الهواتف الموثوقة.</value>
+  </data>
 </root>

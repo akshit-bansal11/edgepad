@@ -280,7 +280,7 @@ Não foi possível esquecer os pareamentos por Wi-Fi e USB: o arquivo deles não
     <value>Não confiar</value>
   </data>
   <data name="Dialog_TrustText" xml:space="preserve">
-    <value>Um celular pareado está pedindo para controlar o ponteiro e o teclado deste notebook. Confie nele só se for seu. Se você não responder em {0} s, ele não será considerado confiável.</value>
+    <value>Confie nele só se for seu. Se você não responder em {0} s, ele não será considerado confiável.</value>
   </data>
   <data name="Dialog_TrustHeading" xml:space="preserve">
     <value>Confiar em {0}?</value>

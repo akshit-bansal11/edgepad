@@ -38,6 +38,11 @@ internal interface IPairingQuestion : IDisposable
     /// <summary>The code matched and the phone was told so; now the phone's owner confirms on the phone.</summary>
     void Matched();
 
+    /// <summary>One sentence on what the phone will be able to do, told once, right after the question is shown.</summary>
+    void Allows(string sentence)
+    {
+    }
+
     /// <summary>The code typed is not the one the phone shows; nothing was paired.</summary>
     void Mismatched();
 
@@ -48,6 +53,9 @@ internal interface IPairingQuestion : IDisposable
 /// <summary>What the pairing window says once the code is typed, the same on Windows and Linux.</summary>
 internal static class PairingText
 {
+    /// <summary>What a phone being trusted will be able to do, for the trust question and the pairing windows.</summary>
+    public static string Access(bool playerTwoOnly) => playerTwoOnly ? CoreStrings.Access_PlayerTwo : CoreStrings.Access_Full;
+
     public static string Mismatched => CoreStrings.Pairing_Mismatched;
 
     public static string TimedOut => CoreStrings.Pairing_TimedOut;
@@ -312,6 +320,9 @@ internal static class LinkResponder
         var trustGeneration = trust.Generation;
         var pairedGeneration = paired.Generation;
 
+        // What the phone gets is settled before anything is shown; a QR pairing takes what its code was shown with.
+        var playerTwoOnly = !request.Qr && trust.WouldBePlayerTwoOnly(address);
+
         // Only a wrong code, a commitment that does not open, a bad confirmation or an invalid key counts against the
         // lock. A cancel or an unanswered wait holds this host off instead; only one after the prompt is shown spends
         // the hour's prompts. Anything else before the prompt, an exception too, is not counted.
@@ -392,7 +403,14 @@ internal static class LinkResponder
                 }
 
                 var showing = false;
-                var secret = qr?.TakeIf(s => tag is not null && LinkCrypto.TagsEqual(tag, LinkCrypto.QrPhoneProof(s, transcript)), out showing);
+                var secret = qr?.TakeIf(
+                    s =>
+                    {
+                        // Under the code's lock, so it is this code's answer and not a newer one's.
+                        playerTwoOnly = qr.PlayerTwoOnly;
+                        return tag is not null && LinkCrypto.TagsEqual(tag, LinkCrypto.QrPhoneProof(s, transcript));
+                    },
+                    out showing);
                 if (secret is null)
                 {
                     if (!showing)
@@ -426,6 +444,7 @@ internal static class LinkResponder
 
             var asked = new TaskCompletionSource<string?>(TaskCreationOptions.RunContinuationsAsynchronously);
             question = prompt.Show(name, PairingText.SourceOf(remote), digits => asked.TrySetResult(digits), () => asked.TrySetResult(null));
+            question.Allows(PairingText.Access(playerTwoOnly));
 
             // From here the prompt is up: any end not named below (a read that fails or times out after the code) is an
             // unanswered prompt and holds this host off, or a phone could raise the prompt, drop out and raise it again.
@@ -565,7 +584,7 @@ internal static class LinkResponder
                 CryptographicOperations.ZeroMemory(key);
             }
 
-            if (!trust.Grant(address, trustGeneration))
+            if (!trust.Grant(address, trustGeneration, playerTwoOnly))
             {
                 // The key was kept a step ago: take it back, or the phone would resume with a pairing this laptop
                 // never trusted it for.

@@ -348,7 +348,7 @@ Die vertrauten Handys wurden vergessen, aber die PIN konnte nicht zurückgesetzt
     <value>{0} vertrauen?</value>
   </data>
   <data name="Dialog_TrustText" xml:space="preserve">
-    <value>Ein gekoppeltes Handy möchte Mauszeiger und Tastatur dieses Laptops steuern. Vertraue ihm nur, wenn es dir gehört. Antwortest du nicht innerhalb von {0} s, wird ihm nicht vertraut.</value>
+    <value>Vertraue ihm nur, wenn es dir gehört. Antwortest du nicht innerhalb von {0} s, wird ihm nicht vertraut.</value>
   </data>
   <data name="Pin_Title" xml:space="preserve">
     <value>Neue PIN</value>

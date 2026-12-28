@@ -77,6 +77,8 @@ internal sealed class PairingPrompt(SynchronizationContext ui, Action<string, Ac
         /// </summary>
         public void Front() => Post(() => window?.Activate());
 
+        public void Allows(string sentence) => Post(() => window?.Allows(sentence));
+
         public void Matched() => Post(() => window?.Tell(PairingText.Matched(phone), Outcome.Neutral));
 
         public void Mismatched() => Post(() => window?.Tell(PairingText.Mismatched, Outcome.Bad));
@@ -115,6 +117,7 @@ internal sealed class PairingWindow : Form
     private readonly LogoMark logo;
     private readonly Label heading = new() { AutoSize = false };
     private readonly Label origin = new() { AutoSize = false };
+    private readonly Label access = new() { AutoSize = false };
     private readonly Label ask = new() { AutoSize = false, Text = Strings.Pair_Ask };
     private readonly Label warn = new() { AutoSize = false, Text = PairingText.Warning };
     private readonly Label countdown = new() { AutoSize = false };
@@ -176,9 +179,15 @@ internal sealed class PairingWindow : Form
         // Enter only does anything once six digits are in, since Pair is disabled until then.
         AcceptButton = pair;
         CancelButton = cancel;
-        Controls.AddRange([logo, heading, origin, ask, code, glyph, countdown, warn, pair, cancel]);
+        Controls.AddRange([logo, heading, origin, access, ask, code, glyph, countdown, warn, pair, cancel]);
         Count();
         tick.Start();
+        Relayout();
+    }
+
+    public void Allows(string sentence)
+    {
+        access.Text = sentence;
         Relayout();
     }
 
@@ -378,6 +387,12 @@ internal sealed class PairingWindow : Form
         else
         {
             y += S(12);
+        }
+
+        access.Visible = !told && access.Text.Length > 0;
+        if (access.Visible)
+        {
+            Put(access, 14f, Weight.Regular, palette.Ink, S(12));
         }
 
         // Once told, the question is answered; the boxes stay (disabled) so the window does not jump.

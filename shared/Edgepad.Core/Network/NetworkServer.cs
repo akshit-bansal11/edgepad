@@ -90,7 +90,8 @@ internal sealed class NetworkServer(
             return null;
         }
 
-        var secret = Qr.Issue();
+        // What a phone scanning this code gets is settled as it goes up: the window says it.
+        var secret = Qr.Issue(trust.JoinsAsPlayerTwo(null));
         try
         {
             // ponytail: the text is a managed string and cannot be zeroed; it dies with the window's QR picture.
@@ -336,9 +337,18 @@ internal sealed class NetworkServer(
             return;
         }
 
+        // A phone that was player 2 only stays that under its new pairing.
+        var marked = false;
         foreach (var (older, _) in paired.SetDeviceId(id, deviceId))
         {
-            _ = trust.ForgetOne(PairedLinks.AddressOf(older), closeQuestions: false);
+            var gone = PairedLinks.AddressOf(older);
+            marked |= trust.IsPlayerTwoOnly(gone);
+            _ = trust.ForgetOne(gone, closeQuestions: false);
+        }
+
+        if (marked)
+        {
+            _ = trust.SetPlayerTwoOnly(address, true);
         }
     }
 }

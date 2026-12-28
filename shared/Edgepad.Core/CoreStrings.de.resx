@@ -116,4 +116,28 @@ Scanne nur einen Code, den du auf deinem eigenen Laptop hast erscheinen sehen.</
   <data name="Send_TooManyItems" xml:space="preserve">
     <value>Auf einmal werden nur die ersten {0} Elemente gesendet. Sende den Rest danach.</value>
   </data>
+  <data name="Access_Full" xml:space="preserve">
+    <value>Dieses Handy kann Tastatur und Maus benutzen, deinen Bildschirm sehen und Dateien senden.</value>
+  </data>
+  <data name="Access_PlayerTwo" xml:space="preserve">
+    <value>Dieses Handy kann nur ein zweites Gamepad sein.</value>
+  </data>
+  <data name="Access_FullLabel" xml:space="preserve">
+    <value>Volle Kontrolle</value>
+  </data>
+  <data name="Access_PlayerTwoLabel" xml:space="preserve">
+    <value>Nur Spieler 2</value>
+  </data>
+  <data name="Access_GiveFull" xml:space="preserve">
+    <value>Volle Kontrolle geben</value>
+  </data>
+  <data name="Access_MakePlayerTwo" xml:space="preserve">
+    <value>Nur als Spieler 2</value>
+  </data>
+  <data name="Access_GiveFullAsk" xml:space="preserve">
+    <value>{0} volle Kontrolle geben?</value>
+  </data>
+  <data name="Access_NotSaved" xml:space="preserve">
+    <value>Die Änderung konnte nicht in der Datei der vertrauten Handys gespeichert werden.</value>
+  </data>
 </root>

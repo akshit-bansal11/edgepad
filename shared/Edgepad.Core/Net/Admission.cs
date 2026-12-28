@@ -1,3 +1,5 @@
+using Edgepad.Trust;
+
 namespace Edgepad.Net;
 
 /// <summary>
@@ -11,6 +13,9 @@ namespace Edgepad.Net;
 /// With <see cref="TakesGuest"/> on, a second phone does not take over: it is admitted beside the connected one as
 /// the guest, player 2, which may drive a gamepad and nothing else (see <c>GuestGate</c>). Off, the default,
 /// nothing above changes.
+///
+/// A phone <see cref="PlayerTwoOnly"/> names is never the connected phone, whoever else is here: it is the guest or
+/// it is refused.
 ///
 /// It only decides. Ending a session is the caller's, outside this class's lock, because a session's own exit
 /// comes back here through <see cref="Ended"/>.
@@ -64,6 +69,39 @@ internal sealed class Admission<T>(Func<long>? clock = null)
 
     /// <summary>Whether a second phone joins as the guest instead of replacing the first: the owner's switch.</summary>
     public Func<bool> TakesGuest { get; set; } = () => false;
+
+    /// <summary>Whether this phone may only ever be the guest: the owner's mark on it in the trust file.</summary>
+    public Func<string, bool> PlayerTwoOnly { get; set; } = _ => false;
+
+    /// <summary>
+    /// The rules of this laptop: the owner's switch and the trust file's marks, and the other way round, what a phone
+    /// trusted now would be. <paramref name="end"/> ends a connected phone's session once it is marked.
+    /// </summary>
+    public static Admission<T> For(TrustStore trust, Func<bool> takesGuest, Action<T> end)
+    {
+        var admission = new Admission<T> { TakesGuest = takesGuest, PlayerTwoOnly = trust.IsPlayerTwoOnly };
+        trust.JoinsAsPlayerTwo = admission.JoinsAsPlayerTwo;
+        trust.Restricted = address =>
+        {
+            if (admission.Primary(address) is { } session)
+            {
+                end(session);
+            }
+        };
+        return admission;
+    }
+
+    /// <summary>
+    /// Whether a phone trusted now would be player 2 only: the switch is on and a different phone is the connected one.
+    /// Null stands for a phone not known yet.
+    /// </summary>
+    public bool JoinsAsPlayerTwo(string? address)
+    {
+        lock (gate)
+        {
+            return current is not null && !(address is not null && Same(currentAddress, address)) && TakesGuest();
+        }
+    }
 
     /// <summary>Whether <paramref name="session"/> was admitted as the guest.</summary>
     public bool IsGuest(T session)
@@ -163,6 +201,11 @@ internal sealed class Admission<T>(Func<long>? clock = null)
                 return $"Refused {address}: {SwitchedOff}";
             }
 
+            if (PlayerTwoOnly(address))
+            {
+                return GuestRefusal(address) is { } why ? $"Refused {address}: {why}" : null;
+            }
+
             return HandedOff(address) && !JoinsBeside(address) ? $"Refused {address}: {TookOver}" : null;
         }
     }
@@ -217,9 +260,16 @@ internal sealed class Admission<T>(Func<long>? clock = null)
                 return false;
             }
 
+            var marked = PlayerTwoOnly(address);
+            if (marked && GuestRefusal(address) is { } why)
+            {
+                refusal = why;
+                return false;
+            }
+
             // A phone just taken over from may still join beside the first one, as player 2.
             var beside = JoinsBeside(address);
-            if (HandedOff(address) && !beside)
+            if (HandedOff(address) && !beside && !marked)
             {
                 refusal = TookOver;
                 return false;
@@ -228,12 +278,18 @@ internal sealed class Admission<T>(Func<long>? clock = null)
             // The same address is the phone replacing its own stale link after a drop, not a hand-off.
             var another = current is not null && !Same(currentAddress, address);
             var stays = current is null && TakesGuest() && StaysGuest(address);
-            if (beside || stays)
+            if (marked || beside || stays)
             {
                 if (guest is not null && !Same(guestAddress, address))
                 {
-                    refusal = "another phone is already player 2";
+                    refusal = AlreadyPlayerTwo;
                     return false;
+                }
+
+                // Its own session from before it was marked: ended, never left as the connected phone's.
+                if (current is not null && Same(currentAddress, address))
+                {
+                    replaced.Add(current);
                 }
 
                 if (guest is not null)
@@ -400,6 +456,14 @@ internal sealed class Admission<T>(Func<long>? clock = null)
 
     /// <summary>Whether new connections are being refused, by a hold or a quiet period. Called under the lock.</summary>
     private bool Refusing() => holds > 0 || now() < refuseUntil;
+
+    private const string AlreadyPlayerTwo = "another phone is already player 2";
+
+    /// <summary>Why a phone that may only be player 2 cannot be it now, or null. Called under the lock.</summary>
+    private string? GuestRefusal(string address) =>
+        !TakesGuest() ? "it may only be player 2, and the second player switch is off"
+        : guest is not null && !Same(guestAddress, address) ? AlreadyPlayerTwo
+        : null;
 
     private static string TookOver =>
         $"another phone took over this laptop less than {(int)QuietAfterHandOff.TotalSeconds} seconds ago";

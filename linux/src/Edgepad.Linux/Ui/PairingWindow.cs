@@ -50,6 +50,8 @@ internal static class PairingWindow
             body.Children.Add(look.Text(Say.Format(LinuxStrings.Pair_Request, source), 13, dim: true));
         }
 
+        var access = look.Text("", 14);
+        body.Children.Add(access);
         var ask = look.Text(LinuxStrings.Pair_Ask, 14, dim: true);
         body.Children.Add(ask);
         body.Children.Add(code);
@@ -99,6 +101,7 @@ internal static class PairingWindow
             told = true;
             tick.Stop();
             ask.Text = message;
+            access.IsVisible = false;
             countdown.Text = "";
             code.IsEnabled = false;
             pair.IsVisible = false;
@@ -190,11 +193,13 @@ internal static class PairingWindow
         };
 
         window.Show();
-        return new Question(phoneName, Tell, Withdraw);
+        return new Question(phoneName, Tell, Withdraw, sentence => access.Text = sentence);
     }
 
-    private sealed class Question(string phone, Action<string, bool> tell, Action withdraw) : IPairingQuestion
+    private sealed class Question(string phone, Action<string, bool> tell, Action withdraw, Action<string> allows) : IPairingQuestion
     {
+        public void Allows(string sentence) => allows(sentence);
+
         public void Matched() => tell(PairingText.Matched(phone), false);
 
         public void Mismatched() => tell(PairingText.Mismatched, false);

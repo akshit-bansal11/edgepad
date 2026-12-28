@@ -116,4 +116,28 @@
   <data name="Send_TooManyItems" xml:space="preserve">
     <value>एक बार में केवल पहले {0} आइटम भेजे जाते हैं। बाकी इनके बाद भेजें।</value>
   </data>
+  <data name="Access_Full" xml:space="preserve">
+    <value>यह फ़ोन आपका कीबोर्ड और माउस चला सकता है, आपकी स्क्रीन देख सकता है और फ़ाइलें भेज सकता है।</value>
+  </data>
+  <data name="Access_PlayerTwo" xml:space="preserve">
+    <value>यह फ़ोन सिर्फ़ दूसरा गेमपैड बन सकता है।</value>
+  </data>
+  <data name="Access_FullLabel" xml:space="preserve">
+    <value>पूरा नियंत्रण</value>
+  </data>
+  <data name="Access_PlayerTwoLabel" xml:space="preserve">
+    <value>सिर्फ़ खिलाड़ी 2</value>
+  </data>
+  <data name="Access_GiveFull" xml:space="preserve">
+    <value>पूरा नियंत्रण दें</value>
+  </data>
+  <data name="Access_MakePlayerTwo" xml:space="preserve">
+    <value>सिर्फ़ खिलाड़ी 2 बनाएँ</value>
+  </data>
+  <data name="Access_GiveFullAsk" xml:space="preserve">
+    <value>{0} को पूरा नियंत्रण दें?</value>
+  </data>
+  <data name="Access_NotSaved" xml:space="preserve">
+    <value>यह बदलाव भरोसेमंद फ़ोन की फ़ाइल में सेव नहीं हो सका।</value>
+  </data>
 </root>

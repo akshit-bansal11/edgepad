@@ -114,7 +114,7 @@ internal sealed partial class Shell : IDisposable
             },
             () => server?.PostStatus());
         prompt = new TrustPrompt(
-            (address, stillWaiting) => Dispatcher.UIThread.InvokeAsync<bool>(() => TrustWindow.Open(address, stillWaiting)),
+            (address, stillWaiting) => Dispatcher.UIThread.InvokeAsync<bool>(() => TrustWindow.Open(address, PairingText.Access(trust.AskingPlayerTwoOnly), stillWaiting)),
             TrustPrompt.DefaultTimeout);
     }
 

@@ -50,6 +50,7 @@ internal sealed class PairPhoneWindow
         footer.HorizontalAlignment = HorizontalAlignment.Center;
         var body = new StackPanel { Margin = new Thickness(24), Spacing = 16 };
         body.Children.Add(header);
+        body.Children.Add(look.Text(PairingText.Access(qr.PlayerTwoOnly), 14, dim: true));
         body.Children.Add(view);
         body.Children.Add(footer);
         window = look.Dialog(LinuxStrings.Pair_Title, Side + 48, body);

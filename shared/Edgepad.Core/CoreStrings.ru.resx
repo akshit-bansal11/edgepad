@@ -116,4 +116,28 @@
   <data name="Send_TooManyItems" xml:space="preserve">
     <value>За один раз отправляются только первые {0} объектов. Остальные отправьте после них.</value>
   </data>
+  <data name="Access_Full" xml:space="preserve">
+    <value>Этот телефон может управлять клавиатурой и мышью, видеть экран и отправлять файлы.</value>
+  </data>
+  <data name="Access_PlayerTwo" xml:space="preserve">
+    <value>Этот телефон может быть только вторым геймпадом.</value>
+  </data>
+  <data name="Access_FullLabel" xml:space="preserve">
+    <value>Полный доступ</value>
+  </data>
+  <data name="Access_PlayerTwoLabel" xml:space="preserve">
+    <value>Только игрок 2</value>
+  </data>
+  <data name="Access_GiveFull" xml:space="preserve">
+    <value>Дать полный доступ</value>
+  </data>
+  <data name="Access_MakePlayerTwo" xml:space="preserve">
+    <value>Оставить только игроком 2</value>
+  </data>
+  <data name="Access_GiveFullAsk" xml:space="preserve">
+    <value>Дать полный доступ: {0}?</value>
+  </data>
+  <data name="Access_NotSaved" xml:space="preserve">
+    <value>Не удалось сохранить изменение в файле доверенных телефонов.</value>
+  </data>
 </root>

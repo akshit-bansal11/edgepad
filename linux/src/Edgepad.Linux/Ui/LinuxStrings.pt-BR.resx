@@ -348,7 +348,7 @@ Os celulares confiáveis foram esquecidos, mas não foi possível redefinir o PI
     <value>Confiar em {0}?</value>
   </data>
   <data name="Dialog_TrustText" xml:space="preserve">
-    <value>Um celular pareado está pedindo para controlar o ponteiro e o teclado deste notebook. Confie nele só se for seu. Se você não responder em {0} s, ele não será considerado confiável.</value>
+    <value>Confie nele só se for seu. Se você não responder em {0} s, ele não será considerado confiável.</value>
   </data>
   <data name="Pin_Title" xml:space="preserve">
     <value>Novo PIN</value>

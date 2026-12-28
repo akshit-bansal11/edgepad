@@ -116,4 +116,28 @@ Escanea solo un código que hayas visto aparecer en tu propio portátil.</value>
   <data name="Send_TooManyItems" xml:space="preserve">
     <value>Solo se envían los primeros {0} elementos a la vez. Envía el resto después.</value>
   </data>
+  <data name="Access_Full" xml:space="preserve">
+    <value>Este teléfono puede usar tu teclado y ratón, ver tu pantalla y enviar archivos.</value>
+  </data>
+  <data name="Access_PlayerTwo" xml:space="preserve">
+    <value>Este teléfono solo puede ser un segundo mando.</value>
+  </data>
+  <data name="Access_FullLabel" xml:space="preserve">
+    <value>Control total</value>
+  </data>
+  <data name="Access_PlayerTwoLabel" xml:space="preserve">
+    <value>Solo jugador 2</value>
+  </data>
+  <data name="Access_GiveFull" xml:space="preserve">
+    <value>Dar control total</value>
+  </data>
+  <data name="Access_MakePlayerTwo" xml:space="preserve">
+    <value>Dejar solo como jugador 2</value>
+  </data>
+  <data name="Access_GiveFullAsk" xml:space="preserve">
+    <value>¿Dar control total a {0}?</value>
+  </data>
+  <data name="Access_NotSaved" xml:space="preserve">
+    <value>No se pudo guardar el cambio en el archivo de teléfonos de confianza.</value>
+  </data>
 </root>

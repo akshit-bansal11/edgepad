@@ -280,7 +280,7 @@ Wi-Fi 및 USB 페어링을 등록 해제하지 못했어요. 파일을 삭제하
     <value>신뢰 안 함</value>
   </data>
   <data name="Dialog_TrustText" xml:space="preserve">
-    <value>페어링된 휴대전화가 이 노트북의 포인터와 키보드를 제어하려고 해요. 본인의 휴대전화일 때만 신뢰하세요. {0}초 안에 답하지 않으면 신뢰하지 않은 것으로 처리돼요.</value>
+    <value>본인의 휴대전화일 때만 신뢰하세요. {0}초 안에 답하지 않으면 신뢰하지 않은 것으로 처리돼요.</value>
   </data>
   <data name="Dialog_TrustHeading" xml:space="preserve">
     <value>{0}: 신뢰할까요?</value>

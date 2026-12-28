@@ -76,12 +76,16 @@ internal sealed class QrPairing(Func<DateTimeOffset>? now = null)
         }
     }
 
+    /// <summary>Whether the code issued last trusts its phone as player 2 only.</summary>
+    public bool PlayerTwoOnly { get; private set; }
+
     /// <summary>A new secret, replacing any before it; the copy returned goes into the QR text, then is zeroed.</summary>
-    public byte[] Issue()
+    public byte[] Issue(bool playerTwoOnly = false)
     {
         lock (gate)
         {
             ClearLocked();
+            PlayerTwoOnly = playerTwoOnly;
             secret = RandomNumberGenerator.GetBytes(SecretLength);
             expires = clock() + Lifetime;
             return (byte[])secret.Clone();

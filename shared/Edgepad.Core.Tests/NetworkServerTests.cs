@@ -104,14 +104,16 @@ public sealed class NetworkServerTests : IDisposable
         link.Release();
     }
 
-    [Fact]
-    public async Task ADeviceIdOnTheNewerLinkRemovesTheOlderPairingOfThePhoneAndItsTrust()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ADeviceIdOnTheNewerLinkRemovesTheOlderPairingOfThePhoneAndItsTrust(bool playerTwoOnly)
     {
         const string Device = "0123456789abcdef0123456789abcdef";
         var olderId = Convert.ToHexStringLower([.. Enumerable.Range(0x10, 16).Select(i => (byte)i)]);
         Assert.True(paired.Add(olderId, new byte[32], "Pixel"));
         Assert.Empty(paired.SetDeviceId(olderId, Device));
-        Assert.True(trust.Grant(PairedLinks.AddressOf(olderId)));
+        Assert.True(trust.Grant(PairedLinks.AddressOf(olderId), playerTwoOnly: playerTwoOnly));
 
         Assert.True(server.Start(0));
         using var client = await ConnectAsync();
@@ -131,6 +133,7 @@ public sealed class NetworkServerTests : IDisposable
 
         Assert.Equal([Convert.ToHexStringLower(PhoneId)], paired.List().Select(pairing => pairing.Id));
         Assert.DoesNotContain(PairedLinks.AddressOf(olderId), trust.TrustedPhones);
+        Assert.Equal(playerTwoOnly, trust.IsPlayerTwoOnly(link.Address));
         link.Release();
     }
 

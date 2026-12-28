@@ -274,7 +274,7 @@ Wi-Fi ve USB eşleşmeleri unutulamadı: dosyaları kaldırılamadı veya boşal
     <value>Güvenme</value>
   </data>
   <data name="Dialog_TrustText" xml:space="preserve">
-    <value>Eşleşmiş bir telefon bu bilgisayarın işaretçisini ve klavyesini denetlemek istiyor. Yalnızca size aitse güvenin. {0} sn içinde yanıt vermezseniz güvenilmez.</value>
+    <value>Yalnızca size aitse güvenin. {0} sn içinde yanıt vermezseniz güvenilmez.</value>
   </data>
   <data name="Dialog_TrustHeading" xml:space="preserve">
     <value>{0} cihazına güvenilsin mi?</value>

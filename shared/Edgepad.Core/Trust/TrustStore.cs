@@ -8,6 +8,11 @@ namespace Edgepad.Trust;
 /// that way, each asked about once. The tray menu's Forget clears them all, and each is asked about again the
 /// next time it connects.
 ///
+/// A phone may be trusted as player 2 only: its line is then the address, a TAB and <c>player2</c>, and it is never the
+/// connected phone, only the guest (see <c>Admission</c>). Any other text after the TAB reads the same way, so a
+/// damaged or newer mark never widens what a phone may do. A line with just an address is a full-control phone. The
+/// mark is set when the owner is asked and changes only by <see cref="SetPlayerTwoOnly"/> or by forgetting the phone.
+///
 /// Every file operation here is guarded, and the guards are not all the same. Reading is the one that
 /// matters: a file that is there and cannot be read is <em>not</em> the same as no file, and treating it
 /// as one would re-arm the question for every phone while the file was locked, and write a list of one over
@@ -42,6 +47,11 @@ internal sealed class TrustStore(string path, Func<long>? clock = null)
     private string? declined;
     private long declinedUntil;
 
+    private const string PlayerTwoMark = "player2";
+
+    // Marked phones whose mark did not reach the disk: held for this run all the same.
+    private readonly HashSet<string> unsavedMarks = new(StringComparer.OrdinalIgnoreCase);
+
     // Set while the owner is being asked about one phone. A second phone arriving then is refused unasked
     // rather than stacking a second question on the first, which the owner could answer for the wrong phone.
     private bool asking;
@@ -62,6 +72,95 @@ internal sealed class TrustStore(string path, Func<long>? clock = null)
     /// <summary>Where the trusted phones are kept, for a message that has to send the owner there.</summary>
     public string FilePath => path;
 
+    /// <summary>
+    /// Whether a phone not yet trusted would be player 2 only if it were trusted now; set by the session host. Null is
+    /// the address of a phone not known yet (a QR code going up). Never called under this store's lock.
+    /// </summary>
+    public Func<string?, bool> JoinsAsPlayerTwo { get; set; } = _ => false;
+
+    /// <summary>Told of a phone that has just become player 2 only, to end what it has as the connected phone.</summary>
+    public Action<string>? Restricted { get; set; }
+
+    /// <summary>What the question open now will grant, for its text; fixed when the question is decided on.</summary>
+    public bool AskingPlayerTwoOnly { get; private set; }
+
+    /// <summary>
+    /// Whether <paramref name="address"/> may only be player 2. True too when the trust file cannot be read.
+    /// </summary>
+    public bool IsPlayerTwoOnly(string address)
+    {
+        lock (gate)
+        {
+            return !TryRead(out var trusted) || Marked(trusted, address);
+        }
+    }
+
+    /// <summary>
+    /// What <paramref name="address"/> would get from a pairing now: a trusted phone keeps what it has, any other gets
+    /// what <see cref="JoinsAsPlayerTwo"/> says.
+    /// </summary>
+    public bool WouldBePlayerTwoOnly(string address)
+    {
+        lock (gate)
+        {
+            if (TryRead(out var trusted) && Holds(trusted, address))
+            {
+                return Marked(trusted, address);
+            }
+        }
+
+        return JoinsAsPlayerTwo(address);
+    }
+
+    /// <summary>
+    /// The owner's choice for a trusted phone. False when it could not be written down: a mark being set then still
+    /// holds for this run, and a mark being lifted stays.
+    /// </summary>
+    public bool SetPlayerTwoOnly(string address, bool playerTwoOnly)
+    {
+        bool saved;
+        lock (gate)
+        {
+            var read = TryRead(out var trusted);
+            if (read && !Holds(trusted, address))
+            {
+                return false;
+            }
+
+            var at = trusted.FindIndex(known => Same(known.Address, address));
+            saved = read;
+            if (at >= 0)
+            {
+                trusted[at] = (trusted[at].Address, playerTwoOnly);
+                try
+                {
+                    PrivateStorage.Replace(path, temp => File.WriteAllLines(temp, trusted.Select(Line)));
+                }
+                catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+                {
+                    Log.Write($"A trusted phone could not be changed in {path}: {e.Message}");
+                    saved = false;
+                }
+            }
+
+            if (playerTwoOnly && (!saved || at < 0))
+            {
+                unsavedMarks.Add(address);
+            }
+            else if (!playerTwoOnly && saved)
+            {
+                unsavedMarks.Remove(address);
+            }
+        }
+
+        if (playerTwoOnly)
+        {
+            Restricted?.Invoke(address);
+        }
+
+        return saved;
+    }
+
     /// <summary>The trusted addresses, for messages and the log; empty when there are none or they cannot be read.</summary>
     public IReadOnlyList<string> TrustedPhones
     {
@@ -74,7 +173,7 @@ internal sealed class TrustStore(string path, Func<long>? clock = null)
                     return [];
                 }
 
-                return [.. trusted.Union(unsaved, StringComparer.OrdinalIgnoreCase)];
+                return [.. trusted.Select(known => known.Address).Union(unsaved, StringComparer.OrdinalIgnoreCase)];
             }
         }
     }
@@ -88,6 +187,8 @@ internal sealed class TrustStore(string path, Func<long>? clock = null)
     /// </summary>
     public bool Admit(string address, Func<bool> ask)
     {
+        // Decided here, before the question goes up, so that what is written down is what the question said.
+        var playerTwoOnly = JoinsAsPlayerTwo(address);
         int askedIn;
         lock (gate)
         {
@@ -107,6 +208,7 @@ internal sealed class TrustStore(string path, Func<long>? clock = null)
             }
 
             asking = true;
+            AskingPlayerTwoOnly = playerTwoOnly;
             askedIn = generation;
         }
 
@@ -150,7 +252,7 @@ internal sealed class TrustStore(string path, Func<long>? clock = null)
 
             if (!Holds(trusted, address))
             {
-                Save(trusted, address);
+                Save(trusted, address, playerTwoOnly);
             }
 
             return true;
@@ -179,7 +281,7 @@ internal sealed class TrustStore(string path, Func<long>? clock = null)
     /// <see cref="Generation"/>: the pairing must then not trust the phone again. False too when the trust file
     /// cannot be read: it is left as it is, and the pairing ends rather than claim a trust it did not write.
     /// </summary>
-    public bool Grant(string address, int? since = null)
+    public bool Grant(string address, int? since = null, bool playerTwoOnly = false)
     {
         lock (gate)
         {
@@ -197,7 +299,7 @@ internal sealed class TrustStore(string path, Func<long>? clock = null)
 
             if (!Holds(trusted, address))
             {
-                Save(trusted, address);
+                Save(trusted, address, playerTwoOnly);
             }
 
             // A new pairing is the owner's later word over a ForgetOne that did not reach the disk.
@@ -207,17 +309,22 @@ internal sealed class TrustStore(string path, Func<long>? clock = null)
     }
 
     /// <summary>Writes <paramref name="address"/> down after <paramref name="trusted"/>. Called under the lock.</summary>
-    private void Save(List<string> trusted, string address)
+    private void Save(List<(string Address, bool PlayerTwoOnly)> trusted, string address, bool playerTwoOnly)
     {
         try
         {
-            PrivateStorage.Replace(path, temp => File.WriteAllLines(temp, trusted.Append(address)));
+            PrivateStorage.Replace(path, temp => File.WriteAllLines(temp, trusted.Append((address, playerTwoOnly)).Select(Line)));
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
             // Admitted anyway, and remembered until the app quits. Refusing the owner's own phone
             // because the disk is full would be a worse answer than forgetting it at the next start.
             unsaved.Add(address);
+            if (playerTwoOnly)
+            {
+                unsavedMarks.Add(address);
+            }
+
             Log.Write($"A trusted phone could not be saved to {path}: {e.Message}");
         }
     }
@@ -251,8 +358,17 @@ internal sealed class TrustStore(string path, Func<long>? clock = null)
     }
 
     /// <summary>Whether <paramref name="address"/> is trusted, on disk or for this run. Called under the lock.</summary>
-    private bool Holds(List<string> trusted, string address) =>
-        unsaved.Contains(address) || trusted.Contains(address, StringComparer.OrdinalIgnoreCase);
+    private bool Holds(List<(string Address, bool PlayerTwoOnly)> trusted, string address) =>
+        unsaved.Contains(address) || trusted.Any(known => Same(known.Address, address));
+
+    /// <summary>Whether <paramref name="address"/> is marked player 2 only, on disk or for this run. Called under the lock.</summary>
+    private bool Marked(List<(string Address, bool PlayerTwoOnly)> trusted, string address) =>
+        unsavedMarks.Contains(address) || trusted.Any(known => known.PlayerTwoOnly && Same(known.Address, address));
+
+    private static bool Same(string one, string other) => string.Equals(one, other, StringComparison.OrdinalIgnoreCase);
+
+    private static string Line((string Address, bool PlayerTwoOnly) phone) =>
+        phone.PlayerTwoOnly ? $"{phone.Address}\t{PlayerTwoMark}" : phone.Address;
 
     /// <summary>Whether the owner said no to <paramref name="address"/> recently. Called under the lock.</summary>
     private bool IsDeclined(string address) =>
@@ -301,6 +417,7 @@ internal sealed class TrustStore(string path, Func<long>? clock = null)
             generation++;
             Connections.ForgetAll();
             unsaved.Clear();
+            unsavedMarks.Clear();
             declined = null;
             denied.Clear();
             try
@@ -356,6 +473,7 @@ internal sealed class TrustStore(string path, Func<long>? clock = null)
 
             Connections.Forget(address);
             unsaved.Remove(address);
+            unsavedMarks.Remove(address);
             if (IsDeclined(address))
             {
                 declined = null;
@@ -367,7 +485,7 @@ internal sealed class TrustStore(string path, Func<long>? clock = null)
                 return false;
             }
 
-            var rest = trusted.Where(known => !string.Equals(known, address, StringComparison.OrdinalIgnoreCase)).ToList();
+            var rest = trusted.Where(known => !Same(known.Address, address)).ToList();
             if (rest.Count == trusted.Count)
             {
                 denied.Remove(address);
@@ -382,7 +500,7 @@ internal sealed class TrustStore(string path, Func<long>? clock = null)
                 }
                 else
                 {
-                    PrivateStorage.Replace(path, temp => File.WriteAllLines(temp, rest));
+                    PrivateStorage.Replace(path, temp => File.WriteAllLines(temp, rest.Select(Line)));
                 }
 
                 denied.Remove(address);
@@ -404,7 +522,7 @@ internal sealed class TrustStore(string path, Func<long>? clock = null)
     /// both mean: Forget deletes the file, and a blank one is the same intent written by hand. A file from
     /// before several phones could be trusted holds one address, and reads as a list of one.
     /// </summary>
-    private bool TryRead(out List<string> trusted)
+    private bool TryRead(out List<(string Address, bool PlayerTwoOnly)> trusted)
     {
         trusted = [];
         if (forgetFailed)
@@ -414,8 +532,13 @@ internal sealed class TrustStore(string path, Func<long>? clock = null)
 
         try
         {
-            var lines = File.ReadAllText(path).Split(LineBreaks, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-            trusted = [.. lines.Distinct(StringComparer.OrdinalIgnoreCase)];
+            // A phone named twice is player 2 only if either line says so.
+            trusted = [.. File.ReadAllText(path)
+                .Split(LineBreaks, StringSplitOptions.RemoveEmptyEntries)
+                .Where(line => !string.IsNullOrWhiteSpace(line))
+                .Select(line => line.Split('\t', 2))
+                .GroupBy(parts => parts[0].Trim(), StringComparer.OrdinalIgnoreCase)
+                .Select(phone => (phone.Key, phone.Any(parts => parts.Length > 1)))];
             return true;
         }
         catch (Exception e) when (e is FileNotFoundException or DirectoryNotFoundException)
