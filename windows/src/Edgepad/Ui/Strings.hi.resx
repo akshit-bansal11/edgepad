@@ -1128,4 +1128,7 @@
   <data name="Viewing_AllowName" xml:space="preserve">
     <value>{0} को फिर से देखने दें</value>
   </data>
+  <data name="Window_ClickHint" xml:space="preserve">
+    <value>राइट-क्लिक: वापस। मिडल-क्लिक: होम।</value>
+  </data>
 </root>

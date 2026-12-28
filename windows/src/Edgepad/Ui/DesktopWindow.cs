@@ -300,11 +300,47 @@ internal sealed partial class DesktopWindow : Form
         CenterToScreen();
     }
 
+    private Size sizedFrom;
+
+    protected override void OnResizeBegin(EventArgs e)
+    {
+        base.OnResizeBegin(e);
+        sizedFrom = Size;
+    }
+
+    // Raised for a move too, which may leave the window part way off the screen; only a resize is put right.
+    protected override void OnResizeEnd(EventArgs e)
+    {
+        base.OnResizeEnd(e);
+        if (Size != sizedFrom)
+        {
+            KeepOnScreen();
+        }
+    }
+
+    private void KeepOnScreen()
+    {
+        if (WindowState == FormWindowState.Normal)
+        {
+            Bounds = Inside(Bounds, Screen.FromControl(this).WorkingArea);
+        }
+    }
+
+    // The window moved, and shrunk if it has to, until it is completely inside the working area.
+    internal static Rectangle Inside(Rectangle window, Rectangle work)
+    {
+        var width = Math.Min(window.Width, work.Width);
+        var height = Math.Min(window.Height, work.Height);
+        return new Rectangle(
+            Math.Clamp(window.X, work.Left, work.Right - width), Math.Clamp(window.Y, work.Top, work.Bottom - height), width, height);
+    }
+
     protected override void OnDpiChanged(DpiChangedEventArgs e)
     {
         base.OnDpiChanged(e);
         note.Font = Theme.Font(Theme.Scale(14f, DeviceDpi), Weight.Regular);
         LookAtScreen(again: false);
+        KeepOnScreen();
     }
 
     // Taken here, before the form's own use of Tab and the arrows; a key taken makes no character. With Alt it is
@@ -538,6 +574,8 @@ internal sealed partial class DesktopWindow : Form
         surface = null;
     }
 
+    private static bool taughtClicks;
+
     private void Pressed(MouseEventArgs e)
     {
         if (Injected() || input is not { } control || PhoneControl.Map(e.Location, Target(), clamp: false) is not { } at)
@@ -576,6 +614,13 @@ internal sealed partial class DesktopWindow : Form
         if (!Injected() && e.Button == MouseButtons.Left && PhoneControl.Map(e.Location, Target(), clamp: true) is { } at)
         {
             input?.Release(at.X, at.Y);
+
+            // Once a run, after the press: the strip moves the picture, which must not happen under a drag.
+            if (!taughtClicks && input?.Allowed == true)
+            {
+                taughtClicks = true;
+                ShowHint(Strings.Window_ClickHint);
+            }
         }
     }
 
@@ -737,6 +782,7 @@ internal sealed partial class DesktopWindow : Form
         // One of the picture's pixels to one of the monitor's where it fits: nothing is scaled and nothing is lost.
         var scale = Math.Min(1f, Math.Min((float)work.Width * 4 / 5 / size.Width, (float)work.Height * 4 / 5 / size.Height));
         ClientSize = new Size((int)(size.Width * scale), (int)(size.Height * scale));
+        KeepOnScreen();
     }
 
     private void Draw(Graphics graphics, Size area)

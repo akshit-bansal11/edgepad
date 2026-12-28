@@ -10,6 +10,13 @@ namespace Edgepad.Tests;
 /// </summary>
 public sealed class UiTests
 {
+    [Theory]
+    [InlineData(1500, 100, 800, 400, 1120, 100, 800, 400)]
+    [InlineData(-50, 900, 800, 400, 0, 640, 800, 400)]
+    [InlineData(100, 100, 3000, 400, 0, 100, 1920, 400)]
+    public void TheScreenWindowStaysInsideTheWorkingArea(int x, int y, int width, int height, int ex, int ey, int ew, int eh) =>
+        Assert.Equal(new Rectangle(ex, ey, ew, eh), DesktopWindow.Inside(new Rectangle(x, y, width, height), new Rectangle(0, 0, 1920, 1040)));
+
     [Fact]
     public void TheMenuIsAsWideAsItsLongestLabel()
     {

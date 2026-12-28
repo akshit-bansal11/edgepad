@@ -1128,4 +1128,7 @@ Wi-FiとUSBのペアリングの登録を解除できませんでした。ファ
   <data name="Viewing_AllowName" xml:space="preserve">
     <value>{0} の閲覧を再び許可</value>
   </data>
+  <data name="Window_ClickHint" xml:space="preserve">
+    <value>右クリック: 戻る。中クリック: ホーム。</value>
+  </data>
 </root>
