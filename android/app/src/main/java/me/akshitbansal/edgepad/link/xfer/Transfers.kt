@@ -737,11 +737,15 @@ object Transfers {
         /**
          * Sends [uris] one after another and blocks until the last is answered, so never on the main thread. The
          * second socket carries the chunks when the laptop is on the network and lets it; otherwise, or when it
-         * breaks, they go on the control link. Every file BUSY when a batch is already going out.
+         * breaks, they go on the control link. With a batch already going out they join it, and this returns null
+         * at once.
          */
-        fun sendAll(uris: List<Uri>): XferBatchResult =
-            batcher.run(uris.map { SendItem(it) })
-                ?: XferBatchResult(0, uris.map { XferFailed(labelOf(it), XferFailure.BUSY) })
+        fun sendAll(uris: List<Uri>): XferBatchResult? {
+            val items = uris.map { SendItem(it) }
+            val done = batcher.run(items)
+            if (done == null) enqueue(items)
+            return done
+        }
 
         private val folderNames = FolderNames()
 

@@ -642,7 +642,7 @@ class MainActivity :
                 ShareTarget(
                     laptop.name,
                     shares.activeSync(laptop)?.let { it::sendNow },
-                    file?.let { link -> { uris -> link.sendAll(uris).allSent } },
+                    file?.let { link -> { uris -> link.sendAll(uris)?.allSent != false } },
                 )
             }
         }
