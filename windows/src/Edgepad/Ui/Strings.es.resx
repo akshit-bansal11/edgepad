@@ -594,7 +594,7 @@ Se olvidaron los teléfonos de confianza, pero no se pudo restablecer el PIN: no
     <value>Reiniciar como admini&amp;strador</value>
   </data>
   <data name="Menu_RestartAdminTip" xml:space="preserve">
-    <value>Permite que Edgepad escriba en ventanas con permisos elevados, como el Administrador de tareas. La pantalla de bloqueo y los avisos de UAC siguen fuera de alcance.</value>
+    <value>Permite que Edgepad escriba en ventanas con permisos elevados, como el Administrador de tareas. La pantalla de bloqueo y los avisos de UAC siguen fuera de alcance. Las macros también se ejecutan entonces como administrador.</value>
   </data>
   <data name="Menu_UpdateInstall" xml:space="preserve">
     <value>&amp;Instalar Edgepad {0}</value>

@@ -594,7 +594,7 @@
     <value>إعادة التشغيل كمسؤول (&amp;A)</value>
   </data>
   <data name="Menu_RestartAdminTip" xml:space="preserve">
-    <value>يتيح لـ Edgepad الكتابة في النوافذ ذات الصلاحيات المرتفعة مثل مدير المهام. تبقى شاشة القفل ومطالبات UAC بعيدة المنال.</value>
+    <value>يتيح لـ Edgepad الكتابة في النوافذ ذات الصلاحيات المرتفعة مثل مدير المهام. تبقى شاشة القفل ومطالبات UAC بعيدة المنال. وعندها تعمل وحدات الماكرو أيضًا بصلاحيات المسؤول.</value>
   </data>
   <data name="Menu_UpdateInstall" xml:space="preserve">
     <value>تثبيت Edgepad {0} (&amp;I)</value>

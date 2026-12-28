@@ -594,7 +594,7 @@ Wi-Fi 和 USB 配对未能忘记：它们的文件无法删除或清空。Edgepa
     <value>以管理员身份重新启动(&amp;A)</value>
   </data>
   <data name="Menu_RestartAdminTip" xml:space="preserve">
-    <value>让 Edgepad 能在任务管理器等提升权限的窗口中输入。锁屏和 UAC 提示仍无法输入。</value>
+    <value>让 Edgepad 能在任务管理器等提升权限的窗口中输入。锁屏和 UAC 提示仍无法输入。届时宏也会以管理员身份运行。</value>
   </data>
   <data name="Menu_UpdateInstall" xml:space="preserve">
     <value>安装 Edgepad {0}(&amp;I)</value>

@@ -594,7 +594,7 @@ I telefoni autorizzati sono stati dimenticati, ma non è stato possibile reimpos
     <value>Ria&amp;vvia come amministratore</value>
   </data>
   <data name="Menu_RestartAdminTip" xml:space="preserve">
-    <value>Permette a Edgepad di scrivere nelle finestre con privilegi elevati, come Gestione attività. La schermata di blocco e le richieste UAC restano irraggiungibili.</value>
+    <value>Permette a Edgepad di scrivere nelle finestre con privilegi elevati, come Gestione attività. La schermata di blocco e le richieste UAC restano irraggiungibili. Anche le macro vengono allora eseguite come amministratore.</value>
   </data>
   <data name="Menu_UpdateInstall" xml:space="preserve">
     <value>&amp;Installa Edgepad {0}</value>

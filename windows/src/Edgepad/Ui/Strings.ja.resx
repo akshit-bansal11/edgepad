@@ -594,7 +594,7 @@ Wi-FiとUSBのペアリングの登録を解除できませんでした。ファ
     <value>管理者として再起動(&amp;A)</value>
   </data>
   <data name="Menu_RestartAdminTip" xml:space="preserve">
-    <value>タスクマネージャーなど、昇格したウィンドウにも Edgepad で入力できるようにします。ロック画面と UAC の確認画面には入力できません。</value>
+    <value>タスクマネージャーなど、昇格したウィンドウにも Edgepad で入力できるようにします。ロック画面と UAC の確認画面には入力できません。その場合、マクロも管理者として実行されます。</value>
   </data>
   <data name="Menu_UpdateInstall" xml:space="preserve">
     <value>Edgepad {0} をインストール(&amp;I)</value>

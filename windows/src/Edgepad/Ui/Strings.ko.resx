@@ -594,7 +594,7 @@ Wi-Fi 및 USB 페어링을 등록 해제하지 못했어요. 파일을 삭제하
     <value>관리자 권한으로 다시 시작(&amp;A)</value>
   </data>
   <data name="Menu_RestartAdminTip" xml:space="preserve">
-    <value>작업 관리자 같은 상승된 창에도 Edgepad로 입력할 수 있게 합니다. 잠금 화면과 UAC 창에는 입력할 수 없습니다.</value>
+    <value>작업 관리자 같은 상승된 창에도 Edgepad로 입력할 수 있게 합니다. 잠금 화면과 UAC 창에는 입력할 수 없습니다. 이때 매크로도 관리자 권한으로 실행됩니다.</value>
   </data>
   <data name="Menu_UpdateInstall" xml:space="preserve">
     <value>Edgepad {0} 설치(&amp;I)</value>

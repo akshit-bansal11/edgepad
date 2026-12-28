@@ -594,7 +594,7 @@ Os celulares confiáveis foram esquecidos, mas não foi possível redefinir o PI
     <value>Reiniciar como a&amp;dministrador</value>
   </data>
   <data name="Menu_RestartAdminTip" xml:space="preserve">
-    <value>Permite que o Edgepad digite em janelas com privilégios elevados, como o Gerenciador de Tarefas. A tela de bloqueio e os avisos do UAC continuam fora de alcance.</value>
+    <value>Permite que o Edgepad digite em janelas com privilégios elevados, como o Gerenciador de Tarefas. A tela de bloqueio e os avisos do UAC continuam fora de alcance. As macros então também são executadas como administrador.</value>
   </data>
   <data name="Menu_UpdateInstall" xml:space="preserve">
     <value>&amp;Instalar o Edgepad {0}</value>

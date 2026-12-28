@@ -594,7 +594,7 @@ Les téléphones approuvés ont été oubliés, mais le code PIN n’a pas pu ê
     <value>Redémarrer en administra&amp;teur</value>
   </data>
   <data name="Menu_RestartAdminTip" xml:space="preserve">
-    <value>Permet à Edgepad de saisir dans les fenêtres élevées, comme le Gestionnaire des tâches. L’écran de verrouillage et les invites UAC restent hors de portée.</value>
+    <value>Permet à Edgepad de saisir dans les fenêtres élevées, comme le Gestionnaire des tâches. L’écran de verrouillage et les invites UAC restent hors de portée. Les macros s’exécutent alors aussi en administrateur.</value>
   </data>
   <data name="Menu_UpdateInstall" xml:space="preserve">
     <value>&amp;Installer Edgepad {0}</value>
