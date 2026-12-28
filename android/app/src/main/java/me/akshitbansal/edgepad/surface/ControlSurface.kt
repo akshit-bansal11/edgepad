@@ -47,6 +47,7 @@ import me.akshitbansal.edgepad.screens.Carry
 import me.akshitbansal.edgepad.screens.askText
 import me.akshitbansal.edgepad.stateDescriptionCompat
 import me.akshitbansal.edgepad.video.Quiet
+import java.util.IdentityHashMap
 
 private val dialCancelled = Quiet { SystemClock.uptimeMillis() }
 
@@ -336,6 +337,7 @@ class ControlSurface(
     internal val muteText = context.getString(R.string.surface_mute)
     internal val unknownText = context.getString(R.string.surface_unknown)
     internal val unavailableText = context.getString(R.string.surface_unavailable)
+    internal val dialTexts = IdentityHashMap<Dial, DialText>()
     internal val openedAt = SystemClock.elapsedRealtime()
     internal val nothingPlaying = context.getString(R.string.surface_nothing_playing)
     internal var hintLines = hintsToShow()

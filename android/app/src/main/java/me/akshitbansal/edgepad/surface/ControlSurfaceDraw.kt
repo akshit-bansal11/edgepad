@@ -423,7 +423,54 @@ internal fun ControlSurface.hintIfUnreported(dial: Dial) {
     Toast.makeText(context, text, Toast.LENGTH_SHORT).show()
 }
 
-internal fun ControlSurface.valueText(dial: Dial): String =
+/** What a dial's text was last built from, and the text: drawing asks every frame and must not build it again. */
+internal class DialText {
+    var mode = -1
+    var number = 0
+    var word: String? = null
+    var text = ""
+}
+
+internal fun ControlSurface.valueText(dial: Dial): String {
+    val cached = dialTexts.getOrPut(dial) { DialText() }
+    val timed = state.duration > 0
+    val mode =
+        (if (dial.known) 1 else 0) + (if (dial.flag) 2 else 0) + (if (dial.armed) 4 else 0) +
+            (if (timed) 8 else 0) + (if (blank() === unavailableText) 16 else 0)
+    val number =
+        when {
+            dial.kind == DialKind.ZOOM -> {
+                dial.steps
+            }
+
+            dial.kind == DialKind.REFRESH -> {
+                state.refreshRates.getOrNull(dial.value) ?: -1
+            }
+
+            dial.kind == DialKind.MEDIA && timed && dial.armed -> {
+                (dial.level / Dial.MAX_LEVEL * state.duration).roundToInt()
+            }
+
+
+            dial.kind == DialKind.MEDIA && timed -> {
+                state.position
+            }
+
+            else -> {
+                dial.value
+            }
+        }
+    val word = if (dial.kind == DialKind.DEVICES) devices.names.getOrNull(devices.activeIndex) else null
+    if (cached.mode != mode || cached.number != number || cached.word != word) {
+        cached.mode = mode
+        cached.number = number
+        cached.word = word
+        cached.text = buildValueText(dial)
+    }
+    return cached.text
+}
+
+private fun ControlSurface.buildValueText(dial: Dial): String =
     when (dial.kind) {
         DialKind.VOLUME -> {
             when {
