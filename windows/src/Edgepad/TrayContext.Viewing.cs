@@ -10,11 +10,12 @@ internal sealed partial class TrayContext
     private readonly List<ToolStripItem> stopRows = [];
     private readonly List<ToolStripItem> allowRows = [];
     private string? viewer;
+    private bool cameraOnly;
 
     private bool HiddenView => stopRows.Count > 0;
 
     private string TooltipFor(string status) => TrayStatus.Tooltip(
-        viewer is null ? status : Strings.Viewing_Now.Fill(viewer),
+        viewer is null ? status : (cameraOnly ? Strings.Viewing_Camera : Strings.Viewing_Now).Fill(viewer),
         MaxTooltipLength);
 
     // Raised on any thread.
@@ -69,6 +70,7 @@ internal sealed partial class TrayContext
         }
 
         viewer = names.Count > 0 ? names[0] : null;
+        cameraOnly = viewer is not null && LiveViews.Shared.All.All(view => view.Phone != viewer);
         ApplyTrayIcon();
         icon.Text = TooltipFor(shownNow?.Text ?? "Edgepad");
         RestyleIfOpen();
