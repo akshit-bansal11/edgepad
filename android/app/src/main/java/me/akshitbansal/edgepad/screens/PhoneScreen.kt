@@ -29,25 +29,28 @@ class PhoneScreen(
 
     val body: View = holder
 
+    /** What writes a new reading into the views already there, so a screen reader and the scroll keep their place. */
+    private val updates = ArrayList<(PhoneSnapshot) -> Unit>()
+
     init {
+        Column(ui, holder).render()
         show(PhoneSnapshot())
     }
 
-    /** Draws [snapshot] in place of what was shown. */
+    /** Writes [snapshot] over what was shown. */
     fun show(snapshot: PhoneSnapshot) {
-        holder.removeAllViews()
-        Column(ui, holder).render(snapshot)
+        updates.forEach { it(snapshot) }
     }
 
-    private fun Column.render(s: PhoneSnapshot) {
+    private fun Column.render() {
         columns(
             first = {
                 deviceCard()
-                batteryCard(s.battery)
+                batteryCard()
             },
             second = {
-                usageCard(s)
-                hardwareCard(s)
+                usageCard()
+                hardwareCard()
             },
         )
     }
@@ -59,31 +62,39 @@ class PhoneScreen(
     }
 
     /** What the phone is built on and how hot it is. No processor load: Android does not let an app read it. */
-    private fun Column.hardwareCard(s: PhoneSnapshot) {
+    private fun Column.hardwareCard() {
         card(Space.M) {
             val chip = Build.HARDWARE.ifEmpty { none }
             val abi = Build.SUPPORTED_ABIS.firstOrNull()
             kv(ui.string(R.string.stats_hardware), if (abi == null) chip else net.joined(chip, abi))
             hairline()
-            kv(ui.string(R.string.phone_thermal), thermal(s.thermal))
+            val heat = kv(ui.string(R.string.phone_thermal), none)
+            updates.add { heat.text = thermal(it.thermal) }
         }
     }
 
     /** The charge large, whether it is charging, a bar, and the temperature and health the battery reports. */
-    private fun Column.batteryCard(battery: PhoneBatteryInfo?) {
+    private fun Column.batteryCard() {
         card(Space.M) {
-            val level = battery?.level ?: -1
             add(ui.text(ui.string(R.string.phone_battery), Type.BODY, ui.palette.ink, face = Type.bold), Space.M)
-            val charge = if (level < 0) none else ui.string(R.string.battery_percent, level)
-            add(ui.text(charge, Type.LARGE_TITLE, ui.palette.ink, Type.TRACKING_TIGHT, Type.black), Space.S)
-            if (battery?.charging == true) {
+            val charge =
+                add(ui.text(none, Type.LARGE_TITLE, ui.palette.ink, Type.TRACKING_TIGHT, Type.black), Space.S)
+            val charging =
                 add(ui.text(ui.string(R.string.phone_charging), Type.SMALL, ui.palette.accent, face = Type.bold))
+            val bar = meter(ui.string(R.string.phone_battery), 0)
+            add(View(ui.context), height = ui.dp(Space.S))
+            val heat = kv(ui.string(R.string.phone_temperature), none)
+            val state = kv(ui.string(R.string.phone_health), none)
+            add(View(ui.context), height = ui.dp(Space.S))
+            updates.add {
+                val battery = it.battery
+                val level = battery?.level ?: -1
+                charge.text = if (level < 0) none else ui.string(R.string.battery_percent, level)
+                charging.visibility = if (battery?.charging == true) View.VISIBLE else View.GONE
+                bar(level.coerceAtLeast(0), batteryColor(battery))
+                heat.text = temperature(battery?.tempTenthsC ?: -1)
+                state.text = health(battery?.health ?: BatteryHealth.UNKNOWN)
             }
-            meter(ui.string(R.string.phone_battery), level.coerceAtLeast(0), batteryColor(battery))
-            add(View(ui.context), height = ui.dp(Space.S))
-            kv(ui.string(R.string.phone_temperature), temperature(battery?.tempTenthsC ?: -1))
-            kv(ui.string(R.string.phone_health), health(battery?.health ?: BatteryHealth.UNKNOWN))
-            add(View(ui.context), height = ui.dp(Space.S))
         }
     }
 
@@ -91,40 +102,44 @@ class PhoneScreen(
         if (battery != null && battery.level <= LOW && !battery.charging) ui.palette.danger else ui.palette.accent
 
     /** Memory and storage, each a title, what is used of the total and a bar. */
-    private fun Column.usageCard(s: PhoneSnapshot) {
+    private fun Column.usageCard() {
         card(Space.M) {
             add(View(ui.context), height = ui.dp(Space.S))
-            usage(ui.string(R.string.sys_ram), s.memory)
+            usage(ui.string(R.string.sys_ram)) { it.memory }
             add(View(ui.context), height = ui.dp(Space.M))
-            usage(ui.string(R.string.phone_storage), s.storage)
+            usage(ui.string(R.string.phone_storage)) { it.storage }
             add(View(ui.context), height = ui.dp(Space.M))
         }
     }
 
     private fun Column.usage(
         title: String,
-        reading: ByteRatio?,
+        read: (PhoneSnapshot) -> ByteRatio?,
     ) {
-        val ratio = reading?.takeIf { it.totalBytes > 0 && it.usedBytes >= 0 }
-        val text =
-            if (ratio == null) {
-                none
-            } else {
-                ui.string(R.string.phone_used_of, fmt.gib(mib(ratio.usedBytes)), fmt.gib(mib(ratio.totalBytes)))
-            }
-        add(ui.row(ui.text(title, Type.BODY, ui.palette.ink, face = Type.bold), ui.secondary(text, Type.VALUE)))
-        val pct = if (ratio == null) 0 else (ratio.usedBytes * FULL / ratio.totalBytes).toInt()
-        meter(title, pct, if (pct >= DANGER_FROM) ui.palette.danger else ui.palette.accent)
-        val rest =
-            if (ratio == null) {
-                none
-            } else {
-                net.joined(
-                    ui.string(R.string.battery_percent, pct),
-                    ui.string(R.string.sys_free, fmt.gib(mib(ratio.totalBytes - ratio.usedBytes))),
-                )
-            }
-        secondary(rest, Type.SMALL, topDp = Space.S)
+        val used = ui.secondary(none, Type.VALUE)
+        add(ui.row(ui.text(title, Type.BODY, ui.palette.ink, face = Type.bold), used))
+        val bar = meter(title, 0)
+        val free = secondary(none, Type.SMALL, topDp = Space.S)
+        updates.add { snapshot ->
+            val ratio = read(snapshot)?.takeIf { it.totalBytes > 0 && it.usedBytes >= 0 }
+            used.text =
+                if (ratio == null) {
+                    none
+                } else {
+                    ui.string(R.string.phone_used_of, fmt.gib(mib(ratio.usedBytes)), fmt.gib(mib(ratio.totalBytes)))
+                }
+            val pct = if (ratio == null) 0 else (ratio.usedBytes * FULL / ratio.totalBytes).toInt()
+            bar(pct, if (pct >= DANGER_FROM) ui.palette.danger else ui.palette.accent)
+            free.text =
+                if (ratio == null) {
+                    none
+                } else {
+                    net.joined(
+                        ui.string(R.string.battery_percent, pct),
+                        ui.string(R.string.sys_free, fmt.gib(mib(ratio.totalBytes - ratio.usedBytes))),
+                    )
+                }
+        }
     }
 
     private fun mib(bytes: Long): Int = (bytes / BYTES_PER_MIB).toInt()
