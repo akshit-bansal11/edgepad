@@ -320,21 +320,19 @@ class MacroListScreen(
     }
 
     private fun emptyState(holder: LinearLayout) {
+        if (pages.total < 0) {
+            // A quick answer replaces the placeholders before they show, so a search does not flash them.
+            val tiles = page.skeleton(holder, ui.string(R.string.macros_loading)) ?: return
+            tiles.alpha = 0f
+            tiles.postDelayed({ tiles.alpha = 1f }, LOADING_AFTER_MS)
+            return
+        }
         val title =
             when {
-                pages.total < 0 -> R.string.macros_loading
                 pages.query.isNotEmpty() || pages.folder > 0 -> R.string.macros_no_match
                 else -> R.string.macros_empty_title
             }
         val column = macroEmpty(ui, holder, title)
-        // A quick answer replaces "Loading" before it shows, so a search does not flash it on every keystroke.
-        if (title == R.string.macros_loading) {
-            for (at in 0 until holder.childCount) {
-                val part = holder.getChildAt(at)
-                part.alpha = 0f
-                part.postDelayed({ part.alpha = 1f }, LOADING_AFTER_MS)
-            }
-        }
         if (title != R.string.macros_empty_title) return
         onAddFromLaptop?.let { open ->
             column.add(ui.button(ui.string(R.string.apps_add_from_laptop), Ui.Style.FILLED, open), Space.XL)

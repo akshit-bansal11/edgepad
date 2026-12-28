@@ -256,6 +256,27 @@ class Deck(
     }
 
     /** Gives [tag]'s tile the screen reader's and the keyboard's focus, if it is drawn here. */
+    /** [slots] still tiles planned as [render] would plan that many, for a list that has not arrived. */
+    fun placeholders(
+        across: Int,
+        down: Int,
+        slots: Int,
+        rows: Int?,
+        labels: Boolean,
+        iconZoom: Float,
+    ): View {
+        clear()
+        tiles = emptyList()
+        fixed = null
+        planFor = slots
+        wantedRows = rows
+        this.across = across
+        this.down = down
+        this.iconZoom = iconZoom
+        val planned = plan(bare = !labels)
+        return ui.skeletonTiles(slots, planned.columns, planned.height, planned.icon, planned.line)
+    }
+
     fun focus(tag: Int) {
         val button = buttons[tag] ?: return
         button.requestFocus()

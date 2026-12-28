@@ -213,6 +213,26 @@ class DeckPage(
         pageDecks.forEach { it.setOpen(open) }
     }
 
+    /**
+     * The loading state: a page of still tiles where the grid will be, in [holder], read to a screen reader as [words].
+     * Null until the room is measured, and for a deck with no page size.
+     */
+    fun skeleton(
+        holder: LinearLayout,
+        words: CharSequence,
+    ): View? {
+        val (across, down) = room ?: return null
+        val slots = perPage ?: return null
+        val chosen = rows.takeUnless { keyboardUp }
+        val tiles = deck.placeholders(across, down, slots, chosen, labels, settings.macroIconZoom)
+        tiles.contentDescription = words
+        tiles.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
+        tiles.isFocusable = true
+        holder.gravity = Gravity.NO_GRAVITY
+        holder.addView(tiles, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+        return tiles
+    }
+
     private fun render() {
         deck.clear()
         val lazy = lazyTile != null

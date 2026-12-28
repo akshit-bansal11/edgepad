@@ -179,8 +179,11 @@ class MacroScreen(
     /** The empty state, drawn into the page's holder. */
     private fun emptyState(holder: LinearLayout) {
         // AND-A-21: a list still on its way is not an empty one.
-        val column = macroEmpty(ui, holder, if (heard) R.string.macros_empty_title else R.string.macros_loading)
-        if (!heard) return
+        if (!heard) {
+            page.skeleton(holder, ui.string(R.string.macros_loading))
+            return
+        }
+        val column = macroEmpty(ui, holder, R.string.macros_empty_title)
         // Only for a laptop that lists its apps; the one thing here that fills the grid from this side.
         onAddFromLaptop?.let { open ->
             column.add(ui.button(ui.string(R.string.apps_add_from_laptop), Ui.Style.FILLED, open), Space.XL)

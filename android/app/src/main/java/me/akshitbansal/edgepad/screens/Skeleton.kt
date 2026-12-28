@@ -40,6 +40,70 @@ private fun Ui.skeletonRow(
         addView(bar, LinearLayout.LayoutParams(dp(BAR_DP[index % BAR_DP.size]), dp(BAR_HEIGHT_DP)))
     }
 
+/**
+ * UX-D15: a macro grid on its way: [count] still tiles in [columns], each [height] tall with a square of [icon] where
+ * the picture goes and, when [line] is not 0, a bar where the name goes. The same cells as [Deck] draws, so nothing
+ * moves when the real tiles arrive.
+ */
+internal fun Ui.skeletonTiles(
+    count: Int,
+    columns: Int,
+    height: Int,
+    icon: Int,
+    line: Int,
+): LinearLayout =
+    LinearLayout(context).apply {
+        orientation = LinearLayout.VERTICAL
+        val gap = dp(Space.S)
+        (0 until count).chunked(columns).forEachIndexed { at, tiles ->
+            val row = LinearLayout(context)
+            // A short last row is centred under the others, its tiles the same width, as the grid's is.
+            val missing = columns - tiles.size
+            val edge = missing * gap / 2
+
+            fun spacer(start: Int) =
+                row.addView(View(context), LinearLayout.LayoutParams(0, 0, missing / 2f).apply { marginStart = start })
+            if (missing > 0) spacer(0)
+            tiles.forEachIndexed { column, tile ->
+                row.addView(
+                    skeletonTile(tile, icon, line),
+                    LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f).apply {
+                        marginStart = if (column == 0) edge else gap
+                    },
+                )
+            }
+            if (missing > 0) spacer(edge)
+            addView(
+                row,
+                LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, height).apply {
+                    if (at > 0) topMargin = gap
+                },
+            )
+        }
+    }
+
+private fun Ui.skeletonTile(
+    index: Int,
+    icon: Int,
+    line: Int,
+): LinearLayout =
+    LinearLayout(context).apply {
+        orientation = LinearLayout.VERTICAL
+        gravity = Gravity.CENTER
+        val picture = View(context).apply { background = rounded(palette.faint, Space.TILE_RADIUS) }
+        addView(picture, LinearLayout.LayoutParams(icon, icon))
+        if (line == 0) return@apply
+        val bar = View(context).apply { background = rounded(palette.faint, BAR_RADIUS_DP) }
+        val height = minOf(line, dp(BAR_HEIGHT_DP))
+        addView(
+            bar,
+            LinearLayout.LayoutParams(minOf(icon, dp(BAR_DP[index % BAR_DP.size] / 2)), height).apply {
+                topMargin = dp(Space.XS) + (line - height) / 2
+                bottomMargin = (line - height) / 2
+            },
+        )
+    }
+
 private val BAR_DP = floatArrayOf(150f, 110f, 170f, 130f)
 private const val BAR_HEIGHT_DP = 12f
 private const val BAR_RADIUS_DP = 6f
