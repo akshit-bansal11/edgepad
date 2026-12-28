@@ -38,6 +38,11 @@ internal sealed class CaptureToPhone(ICaptureFolders folders, Action<Frame> send
     /// <summary>How long a clipboard image waits for the file the Snipping Tool also writes, which is preferred.</summary>
     public const long ClipboardGraceMs = 3_000;
 
+    /// <summary>How long after the press a clipboard image still counts as that capture: past it, it is something copied since.</summary>
+    public const long ClipboardWindowMs = 30_000;
+
+    internal long ClipboardWindow { get; init; } = ClipboardWindowMs;
+
     public const int TickMs = 20;
     public const int ChunksPerTick = 16;
     public const int BusyChunksPerTick = 2;
@@ -234,6 +239,7 @@ internal sealed class CaptureToPhone(ICaptureFolders folders, Action<Frame> send
             FileStamp? last = null;
             var still = 0;
             var clipboardSince = -1L;
+            var started = Now;
             while (!token.WaitHandle.WaitOne(PollMs))
             {
                 if (Now > Deadline())
@@ -272,7 +278,7 @@ internal sealed class CaptureToPhone(ICaptureFolders folders, Action<Frame> send
                 }
 
                 // No file: the Snipping Tool with autosave off leaves the shot only on the clipboard.
-                if (clipboard is { } stamp && folders.ClipboardStamp() != stamp)
+                if (clipboard is { } stamp && (clipboardSince >= 0 || Now - started <= ClipboardWindow) && folders.ClipboardStamp() != stamp)
                 {
                     if (clipboardSince < 0)
                     {

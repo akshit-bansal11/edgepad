@@ -132,6 +132,19 @@ public sealed class CapturePickTests
     }
 
     [Fact]
+    public async Task AnImageCopiedLongAfterThePressIsNotTheCapture()
+    {
+        var folders = new CopiedLater();
+        using var capture = new CaptureToPhone(folders, _ => { }, () => 0) { ClipboardWindow = -1 };
+        Assert.True(capture.SetTarget(1));
+
+        Assert.True(capture.Run(ActionId.CaptureRegion, () => true));
+        await Task.Delay(CaptureToPhone.PollMs * 4, TestContext.Current.CancellationToken);
+
+        Assert.Equal(1, folders.Stamps);
+    }
+
+    [Fact]
     public void ASavedBeforeTheEndKeepsTheFile()
     {
         var path = TempCapture();
@@ -202,6 +215,19 @@ public sealed class CapturePickTests
         var path = Path.Combine(Path.GetTempPath(), $"Screenshot {Guid.NewGuid():N}.png");
         System.IO.File.WriteAllBytes(path, [.. Enumerable.Range(0, 600).Select(i => (byte)i)]);
         return path;
+    }
+
+    private sealed class CopiedLater : ICaptureFolders
+    {
+        public int Stamps;
+
+        public IReadOnlyList<CaptureFolder> For(ActionId capture) => [];
+
+        public bool RecordToggles => false;
+
+        public long? ClipboardStamp() => Interlocked.Increment(ref Stamps);
+
+        public byte[]? ClipboardPng() => null;
     }
 
     private sealed class NoFolders : ICaptureFolders
