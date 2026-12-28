@@ -75,7 +75,7 @@
   <string name="phone_thermal_critical">Critico</string>
   <string name="net_speed_start">Prova la velocità</string>
   <string name="net_speed_stop">Interrompi</string>
-  <string name="net_speed_running">Test in corso…</string>
+  <string name="net_speed_running">Test in corso, tocca per interrompere</string>
   <string name="net_speed_failed">Il test non è terminato</string>
   <string name="net_speed_stopped">Interrotto</string>
   <string name="net_unit_down">Mbps in download</string>

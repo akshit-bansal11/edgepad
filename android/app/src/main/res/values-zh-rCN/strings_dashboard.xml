@@ -75,7 +75,7 @@
   <string name="phone_thermal_critical">严重</string>
   <string name="net_speed_start">测速</string>
   <string name="net_speed_stop">停止</string>
-  <string name="net_speed_running">正在测试…</string>
+  <string name="net_speed_running">正在测试，点按即可停止</string>
   <string name="net_speed_failed">测试未完成</string>
   <string name="net_speed_stopped">已停止</string>
   <string name="net_unit_down">Mbps 下载</string>

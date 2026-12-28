@@ -103,6 +103,19 @@ class SystemScreen(
         }
         columns(
             first = {
+                // Sideways the other column starts with a header: an unseen one here levels the tops.
+                val head =
+                    when {
+                        s.disks.isNotEmpty() -> R.string.sys_disks
+                        s.batteries.isNotEmpty() -> R.string.battery_title
+                        else -> null
+                    }
+                if (ui.landscape && head != null) {
+                    add(ui.section(ui.string(head))).apply {
+                        visibility = View.INVISIBLE
+                        importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+                    }
+                }
                 grid(s)
                 detailsCard(s)
             },
@@ -128,9 +141,12 @@ class SystemScreen(
                         percent
                     }
                 val low = battery.level <= LOW && !battery.charging
-                val label = ui.text(battery.name, Type.BODY, ui.palette.ink).onLayoutSide()
+                // The laptop's own goes by the word the battery list uses.
+                val name =
+                    if (battery.kind == BatteryKind.LAPTOP) ui.string(R.string.capture_save_laptop) else battery.name
+                val label = ui.text(name, Type.BODY, ui.palette.ink).onLayoutSide()
                 add(ui.row(label, ui.secondary(charge, Type.VALUE)))
-                meter(battery.name, battery.level, if (low) ui.palette.danger else ui.palette.accent)
+                meter(name, battery.level, if (low) ui.palette.danger else ui.palette.accent)
                 if (battery.kind == BatteryKind.LAPTOP) {
                     kv(ui.string(R.string.phone_health), battery.health.orDash(R.string.battery_percent))
                     kv(ui.string(R.string.phone_temperature), battery.temperature.orDash(R.string.phone_celsius))
@@ -156,12 +172,12 @@ class SystemScreen(
         }
         val test = ui.chip(ui.string(R.string.net_speed_start)) { onSpeed(!SpeedStrip.running(state().speed)) }
         val spinner = SpeedSpinner(test, ui.palette.ink, ui.dp(SPINNER_DP).toFloat())
-        val busy = ui.withIcon(spinner, ui.string(R.string.net_speed_running), SPINNER_DP, Space.S)
+        val busy = ui.withIcon(spinner, ui.string(R.string.net_speed_stop), SPINNER_DP, Space.S)
         // As wide as its wider face from the start, so it does not jump when a test begins or ends.
         val widest =
             maxOf(
                 test.paint.measureText(ui.string(R.string.net_speed_start)),
-                test.paint.measureText(ui.string(R.string.net_speed_running)) + ui.dp(SPINNER_DP + Space.S),
+                test.paint.measureText(ui.string(R.string.net_speed_stop)) + ui.dp(SPINNER_DP + Space.S),
             )
         test.minWidth = ceil(widest).toInt() + test.paddingStart + test.paddingEnd
         // The chip's touch target is taller than the speeds row; its pill stays centred on the row.
@@ -187,7 +203,7 @@ class SystemScreen(
             val running = SpeedStrip.running(speed)
             test.text = if (running) busy else ui.string(R.string.net_speed_start)
             // A tap while it runs still stops it, which a screen reader is told.
-            test.contentDescription = if (running) ui.string(R.string.net_speed_stop) else null
+            test.contentDescription = if (running) ui.string(R.string.net_speed_running) else null
             spinner.run(running)
             val line = speedLine(speed)
             result.text = line

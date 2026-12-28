@@ -75,7 +75,7 @@
   <string name="phone_thermal_critical">Critique</string>
   <string name="net_speed_start">Tester le débit</string>
   <string name="net_speed_stop">Arrêter</string>
-  <string name="net_speed_running">Test en cours…</string>
+  <string name="net_speed_running">Test en cours, touchez pour arrêter</string>
   <string name="net_speed_failed">Le test ne s’est pas terminé</string>
   <string name="net_speed_stopped">Arrêté</string>
   <string name="net_unit_down">Mbps en réception</string>

@@ -75,7 +75,7 @@
   <string name="phone_thermal_critical">Kritik</string>
   <string name="net_speed_start">Hızı test et</string>
   <string name="net_speed_stop">Durdur</string>
-  <string name="net_speed_running">Test ediliyor…</string>
+  <string name="net_speed_running">Test ediliyor, durdurmak için dokunun</string>
   <string name="net_speed_failed">Test tamamlanmadı</string>
   <string name="net_speed_stopped">Durduruldu</string>
   <string name="net_unit_down">Mbps indirme</string>

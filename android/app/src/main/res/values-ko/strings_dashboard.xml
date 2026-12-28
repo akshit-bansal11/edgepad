@@ -75,7 +75,7 @@
   <string name="phone_thermal_critical">위험</string>
   <string name="net_speed_start">속도 테스트</string>
   <string name="net_speed_stop">중지</string>
-  <string name="net_speed_running">테스트 중…</string>
+  <string name="net_speed_running">테스트 중, 탭하여 중지</string>
   <string name="net_speed_failed">테스트가 끝나지 않았어요</string>
   <string name="net_speed_stopped">중지됨</string>
   <string name="net_unit_down">Mbps 다운로드</string>

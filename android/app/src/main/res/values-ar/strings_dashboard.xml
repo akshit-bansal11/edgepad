@@ -75,7 +75,7 @@
   <string name="phone_thermal_critical">حرجة</string>
   <string name="net_speed_start">اختبر السرعة</string>
   <string name="net_speed_stop">إيقاف</string>
-  <string name="net_speed_running">جارٍ الاختبار…</string>
+  <string name="net_speed_running">جارٍ الاختبار، انقر للإيقاف</string>
   <string name="net_speed_failed">لم يكتمل الاختبار</string>
   <string name="net_speed_stopped">تم الإيقاف</string>
   <string name="net_unit_down">Mbps تنزيل</string>

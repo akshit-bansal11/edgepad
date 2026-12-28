@@ -75,7 +75,7 @@
   <string name="phone_thermal_critical">गंभीर</string>
   <string name="net_speed_start">स्पीड जाँचें</string>
   <string name="net_speed_stop">रोकें</string>
-  <string name="net_speed_running">जाँच हो रही है…</string>
+  <string name="net_speed_running">जाँच हो रही है, रोकने के लिए टैप करें</string>
   <string name="net_speed_failed">टेस्ट पूरा नहीं हुआ</string>
   <string name="net_speed_stopped">रोका गया</string>
   <string name="net_unit_down">Mbps डाउन</string>

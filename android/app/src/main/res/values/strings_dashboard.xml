@@ -84,7 +84,7 @@
   <string name="net_ms" translatable="false">%1$d ms</string>
   <string name="net_speed_start">Test speed</string>
   <string name="net_speed_stop">Stop</string>
-  <string name="net_speed_running">Testing…</string>
+  <string name="net_speed_running">Testing, tap to stop</string>
   <string name="net_speed_failed">The test did not finish</string>
   <string name="net_speed_stopped">Stopped</string>
   <string name="net_unit_down">Mbps down</string>

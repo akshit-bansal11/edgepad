@@ -75,7 +75,7 @@
   <string name="phone_thermal_critical">Критическое</string>
   <string name="net_speed_start">Проверить скорость</string>
   <string name="net_speed_stop">Остановить</string>
-  <string name="net_speed_running">Идёт тест…</string>
+  <string name="net_speed_running">Идёт тест, нажмите, чтобы остановить</string>
   <string name="net_speed_failed">Тест не завершён</string>
   <string name="net_speed_stopped">Остановлено</string>
   <string name="net_unit_down">Mbps, загрузка</string>

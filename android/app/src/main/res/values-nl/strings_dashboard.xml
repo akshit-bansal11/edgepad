@@ -75,7 +75,7 @@
   <string name="phone_thermal_critical">Kritiek</string>
   <string name="net_speed_start">Snelheid testen</string>
   <string name="net_speed_stop">Stoppen</string>
-  <string name="net_speed_running">Bezig met testen…</string>
+  <string name="net_speed_running">Bezig met testen, tik om te stoppen</string>
   <string name="net_speed_failed">De test is niet afgerond</string>
   <string name="net_speed_stopped">Gestopt</string>
   <string name="net_unit_down">Mbps download</string>
