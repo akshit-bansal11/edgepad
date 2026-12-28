@@ -331,6 +331,8 @@ class BatterySheet(
             surface.addOnAttachStateChangeListener(detach)
             surface.addOnLayoutChangeListener(resized)
             setOnDismissListener {
+                // Closed by itself, the panel is let go, with the surface it holds.
+                if (panel === this) panel = null
                 animator?.cancel()
                 surface.removeOnAttachStateChangeListener(detach)
                 surface.removeOnLayoutChangeListener(resized)
@@ -518,7 +520,12 @@ class BatterySheet(
             card.clipChildren = clips
             scroll.clipChildren = clips
             list.clipChildren = clips
-            lines.forEach { it.view.clipChildren = clips }
+            // A padded view clips to its padding whatever clipChildren says.
+            list.clipToPadding = clips
+            lines.forEach {
+                it.view.clipChildren = clips
+                it.view.clipToPadding = clips
+            }
             card.invalidateOutline()
             scrim.alpha = SCRIM_ALPHA * at
             for (line in lines) {
