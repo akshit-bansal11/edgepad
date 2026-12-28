@@ -171,15 +171,6 @@ internal fun MainActivity.openInstallSettings() {
     }
 }
 
-internal fun MainActivity.showLicences() {
-    AlertDialog
-        .Builder(this)
-        .setTitle(R.string.licences_title)
-        .setMessage(R.string.licences_body)
-        .setPositiveButton(R.string.editor_done, null)
-        .showOver(findViewById<View>(android.R.id.content))
-}
-
 /** From Android 13 the system confirms a copy itself, so the toast is only for older phones. */
 internal fun MainActivity.copyCrashLog() {
     if (CrashLog.copy(this) && Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {

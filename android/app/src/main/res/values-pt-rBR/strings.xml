@@ -318,7 +318,12 @@
   <string name="updates_release_notes">Notas da versão</string>
   <string name="update_available">Atualização disponível</string>
   <string name="licences_title">Licenças</string>
-  <string name="licences_body">Lato, a fonte: SIL Open Font License 1.1.\nLucide, os ícones: ISC License.\nFeather: MIT License.\nAndroidSVG, que desenha os logotipos dos players: Apache License 2.0.\nZXing, que lê o código QR: Apache License 2.0.\nCameraX, a câmera: Apache License 2.0.</string>
+  <string name="licences_use_lato">A fonte</string>
+  <string name="licences_use_lucide">Os ícones</string>
+  <string name="licences_use_feather">Ícones em que o Lucide se baseia</string>
+  <string name="licences_use_svg">Desenha os logotipos dos players</string>
+  <string name="licences_use_zxing">Lê o código QR</string>
+  <string name="licences_use_camerax">A câmera</string>
   <string name="about_sends">Este celular envia apenas a verificação de atualização para github.com e uma atualização que você escolher baixar. O que o aplicativo do notebook acessa, e quando, está listado em O que o Edgepad usa.</string>
   <string name="updates_install_failed">Não foi possível instalar a atualização. Baixe-a na página da versão e instale manualmente.</string>
   <string name="settings_version">Edgepad %1$s · protocolo %2$d</string>

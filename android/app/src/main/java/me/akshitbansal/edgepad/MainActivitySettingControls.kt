@@ -642,7 +642,7 @@ private fun MainActivity.settingControl(
         }
 
         SettingKey.LICENCES -> {
-            ui.link(label, null, this::showLicences, tile = Tiles.LICENCES)
+            ui.link(label, null, { openSettingsPage(Screen.LICENCES) }, tile = Tiles.LICENCES)
         }
 
         SettingKey.SOURCE -> {

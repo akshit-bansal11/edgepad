@@ -306,7 +306,12 @@
   <string name="updates_release_notes">版本说明</string>
   <string name="update_available">有可用更新</string>
   <string name="licences_title">许可</string>
-  <string name="licences_body">Lato 字体：SIL Open Font License 1.1。\nLucide 图标：ISC License。\nFeather: MIT License.\nAndroidSVG（用于绘制播放器标志）：Apache License 2.0。\nZXing（读取二维码）：Apache License 2.0。\nCameraX（相机）：Apache License 2.0。</string>
+  <string name="licences_use_lato">字体</string>
+  <string name="licences_use_lucide">图标</string>
+  <string name="licences_use_feather">Lucide 所基于的图标</string>
+  <string name="licences_use_svg">用于绘制播放器标志</string>
+  <string name="licences_use_zxing">读取二维码</string>
+  <string name="licences_use_camerax">相机</string>
   <string name="about_sends">这部手机只向 github.com 发送检查更新的请求，以及你选择下载的更新。笔记本应用会连接哪些服务、何时连接，列在“Edgepad 的用途”中。</string>
   <string name="updates_install_failed">无法安装更新。请到发布页面下载，然后手动安装。</string>
   <string name="settings_version">Edgepad %1$s · 协议 %2$d</string>

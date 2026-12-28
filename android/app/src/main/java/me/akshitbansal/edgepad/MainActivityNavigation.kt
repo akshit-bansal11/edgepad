@@ -44,6 +44,7 @@ import me.akshitbansal.edgepad.screens.CarryMath
 import me.akshitbansal.edgepad.screens.ControlsPopup
 import me.akshitbansal.edgepad.screens.CornersScreen
 import me.akshitbansal.edgepad.screens.DataUsesScreen
+import me.akshitbansal.edgepad.screens.LicencesScreen
 import me.akshitbansal.edgepad.screens.DeveloperHub
 import me.akshitbansal.edgepad.screens.DialFeelScreen
 import me.akshitbansal.edgepad.screens.DisplayScreen
@@ -244,6 +245,10 @@ internal fun MainActivity.goTo(asked: Screen) {
             Screen.USES -> {
                 val from = if (settings.onboarded) R.string.settings_system else R.string.app_name
                 DataUsesScreen.build(ui, getString(from)) { navigateBack() }
+            }
+
+            Screen.LICENCES -> {
+                LicencesScreen.build(ui, getString(R.string.settings_system)) { navigateBack() }
             }
 
             Screen.PAIRING -> {
@@ -872,6 +877,10 @@ internal fun MainActivity.stepBack(): Boolean {
         // Opened from the Devices list's More ways.
         Screen.HID -> {
             goTo(Screen.PAIRING)
+        }
+
+        Screen.LICENCES -> {
+            goTo(childBackTo(screen, childFrom))
         }
 
         // Reached from the first run's guide, or from Settings once that is over.

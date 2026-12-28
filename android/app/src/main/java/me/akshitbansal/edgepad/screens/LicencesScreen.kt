@@ -1,0 +1,119 @@
+package me.akshitbansal.edgepad.screens
+
+import android.content.Context
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import android.widget.LinearLayout
+import android.widget.TextView
+import me.akshitbansal.edgepad.R
+import me.akshitbansal.edgepad.Space
+import me.akshitbansal.edgepad.Type
+
+/**
+ * What Edgepad is built with: a row for each, its name, what it is used for and its licence. Two cards side by side
+ * sideways, one upright, so a row is never split between columns. The names of the works and licences are theirs and
+ * are not translated.
+ */
+object LicencesScreen {
+    private class Work(
+        val name: String,
+        val use: Int,
+        val licence: String,
+    )
+
+    private const val APACHE = "Apache License 2.0"
+
+    private val WORKS =
+        listOf(
+            Work("Lato", R.string.licences_use_lato, "SIL Open Font License 1.1"),
+            Work("Lucide", R.string.licences_use_lucide, "ISC License"),
+            Work("Feather", R.string.licences_use_feather, "MIT License"),
+            Work("AndroidSVG", R.string.licences_use_svg, APACHE),
+            Work("ZXing", R.string.licences_use_zxing, APACHE),
+            Work("CameraX", R.string.licences_use_camerax, APACHE),
+        )
+
+    fun build(
+        ui: Ui,
+        backLabel: String,
+        onBack: () -> Unit,
+    ): View =
+        ui.page(ui.bar("", onBack, backLabel = backLabel)) {
+            largeTitle(ui.string(R.string.licences_title))
+            val half = (WORKS.size + 1) / 2
+            columns(
+                { works(ui, WORKS.take(half)) },
+                { works(ui, WORKS.drop(half)) },
+            )
+        }
+
+    private fun Column.works(
+        ui: Ui,
+        works: List<Work>,
+    ) {
+        card(Space.M) {
+            works.forEachIndexed { i, work ->
+                if (i > 0) hairline()
+                add(row(ui, work))
+            }
+        }
+    }
+
+    private fun row(
+        ui: Ui,
+        work: Work,
+    ): View {
+        val words =
+            LinearLayout(ui.context).apply {
+                orientation = LinearLayout.VERTICAL
+                addView(ui.text(work.name, Type.BODY, ui.palette.ink, face = Type.bold))
+                addView(ui.text(ui.string(work.use), Type.VALUE, ui.palette.dim))
+            }
+        return EndOrUnder(ui.context, words, ui.text(work.licence, Type.SMALL, ui.palette.dim), ui.dp(Space.M)).apply {
+            setPadding(0, ui.dp(Space.M), 0, ui.dp(Space.M))
+        }
+    }
+}
+
+/** [label] at the end of the line beside [words] where both fit whole, else on a line under them. */
+private class EndOrUnder(
+    context: Context,
+    private val words: LinearLayout,
+    private val label: TextView,
+    private val gap: Int,
+) : LinearLayout(context) {
+    /** For layout tools only (lint ViewConstructor); the app always passes its two views. */
+    constructor(context: Context) : this(context, LinearLayout(context), TextView(context), 0)
+
+    init {
+        addView(words)
+        addView(label)
+    }
+
+    override fun onMeasure(
+        widthMeasureSpec: Int,
+        heightMeasureSpec: Int,
+    ) {
+        val room = MeasureSpec.getSize(widthMeasureSpec) - paddingLeft - paddingRight
+        var widest = 0f
+        for (i in 0 until words.childCount) {
+            val line = words.getChildAt(i) as? TextView ?: continue
+            widest = maxOf(widest, line.paint.measureText(line.text.toString()))
+        }
+        val beside = widest + gap + label.paint.measureText(label.text.toString()) <= room
+        orientation = if (beside) HORIZONTAL else VERTICAL
+        gravity = if (beside) Gravity.CENTER_VERTICAL else Gravity.START
+        words.layoutParams =
+            if (beside) {
+                LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+            } else {
+                LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+            }
+        label.layoutParams =
+            LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                if (beside) marginStart = gap
+            }
+        super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+    }
+}

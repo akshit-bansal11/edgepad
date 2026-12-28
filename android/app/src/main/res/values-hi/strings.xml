@@ -311,7 +311,12 @@
   <string name="updates_release_notes">रिलीज़ नोट्स</string>
   <string name="update_available">अपडेट उपलब्ध है</string>
   <string name="licences_title">लाइसेंस</string>
-  <string name="licences_body">Lato, टाइपफ़ेस: SIL Open Font License 1.1.\nLucide, आइकन: ISC License.\nFeather: MIT License.\nAndroidSVG, जो प्लेयर के लोगो बनाता है: Apache License 2.0.\nZXing, जो QR कोड पढ़ता है: Apache License 2.0.\nCameraX, कैमरा: Apache License 2.0.</string>
+  <string name="licences_use_lato">टाइपफ़ेस</string>
+  <string name="licences_use_lucide">आइकन</string>
+  <string name="licences_use_feather">वे आइकन जिन पर Lucide बना है</string>
+  <string name="licences_use_svg">प्लेयर के लोगो बनाता है</string>
+  <string name="licences_use_zxing">QR कोड पढ़ता है</string>
+  <string name="licences_use_camerax">कैमरा</string>
   <string name="about_sends">यह फ़ोन सिर्फ़ github.com पर अपडेट की जांच और वह अपडेट भेजता है जिसे आप डाउनलोड करना चुनें। लैपटॉप ऐप किन चीज़ों से जुड़ता है और कब, यह Edgepad क्या इस्तेमाल करता है में लिखा है।</string>
   <string name="updates_install_failed">अपडेट इंस्टॉल नहीं हो सका। उसे रिलीज़ पेज से डाउनलोड करके खुद इंस्टॉल करें।</string>
   <string name="settings_version">Edgepad %1$s · प्रोटोकॉल %2$d</string>

@@ -143,6 +143,7 @@ class MainActivity :
         ONBOARDING,
         GUIDE,
         USES,
+        LICENCES,
         PAIRING,
         SHARING,
         SETTINGS,
@@ -1008,6 +1009,7 @@ class MainActivity :
                 Screen.ONBOARDING,
                 Screen.GUIDE,
                 Screen.USES,
+                Screen.LICENCES,
                 Screen.PAIRING,
                 Screen.SHARING,
                 Screen.RECONNECTING,
@@ -1043,6 +1045,7 @@ class MainActivity :
                 Screen.GAMEPAD_LAYOUT,
                 Screen.GUIDE,
                 Screen.USES,
+                Screen.LICENCES,
             )
 
         /** Arriving at any of these forgets what opened the last screen under Settings. */

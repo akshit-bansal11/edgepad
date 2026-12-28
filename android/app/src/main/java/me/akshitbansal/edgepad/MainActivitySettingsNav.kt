@@ -36,7 +36,7 @@ internal fun settingsParent(screen: Screen): Screen =
         Screen.CORNERS, Screen.DIAL_FEEL -> Screen.SETTINGS_DIALS
         Screen.OVERLAY_LAYOUT -> Screen.OVERLAYS
         Screen.GUIDE -> Screen.SETTINGS_HELP
-        Screen.USES -> Screen.SETTINGS_ABOUT
+        Screen.USES, Screen.LICENCES -> Screen.SETTINGS_ABOUT
         else -> Screen.SETTINGS
     }
 
