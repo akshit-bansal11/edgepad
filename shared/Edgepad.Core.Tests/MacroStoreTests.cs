@@ -31,6 +31,21 @@ public sealed class MacroStoreTests : IDisposable
     }
 
     [Fact]
+    public void AFileThatCouldNotBeReadKeepsItsMacros()
+    {
+        NewStore().Save([new Macro("Old", "old.exe", null)]);
+        MacroStore store;
+        using (new FileStream(MacrosFile, FileMode.Open, FileAccess.Read, FileShare.None))
+        {
+            store = NewStore();
+        }
+
+        Assert.Null(store.Save([new Macro("New", "new.exe", null)]));
+
+        Assert.Equal("Old/New", NewStore().Names());
+    }
+
+    [Fact]
     public void NamesAreTheButtonLabelsJoinedForOneTextFrame()
     {
         var store = NewStore();

@@ -101,6 +101,9 @@ internal sealed class MacroStore : IMacroRunner
     // Numbers each list handed to the watchers, under the lock.
     private long version;
 
+    // Under the gate. The file is there and could not be read: it is not written over until it has been.
+    private bool unread;
+
     /// <summary>
     /// Replaced whole, never mutated in place, so a Bluetooth thread reading it while the UI thread saves
     /// sees either the old list or the new one and never a half-written one.
@@ -163,9 +166,16 @@ internal sealed class MacroStore : IMacroRunner
     {
         lock (gate)
         {
-            var (readMacros, readFolders) = Read();
-            folders = readFolders;
-            macros = readMacros;
+            if (Read() is var (readMacros, readFolders))
+            {
+                folders = readFolders;
+                macros = readMacros;
+                unread = false;
+            }
+            else
+            {
+                unread = true;
+            }
         }
 
         Published();
@@ -272,6 +282,22 @@ internal sealed class MacroStore : IMacroRunner
     /// <summary>Writes a clean list and takes it as the current one, or returns why not. The caller holds the gate.</summary>
     private string? Commit(List<Macro> clean, IReadOnlyList<MacroFolder> cleanFolders)
     {
+        if (unread)
+        {
+            if (Read() is not var (fileMacros, fileFolders))
+            {
+                Log.Write($"Macros still cannot be read from {path}, so the change is kept until Edgepad quits");
+                folders = cleanFolders;
+                macros = clean;
+                return null;
+            }
+
+            // What the file holds was never on screen, so it stays, and what is new goes after it.
+            cleanFolders = CleanFolders([.. fileFolders, .. cleanFolders]);
+            clean = Clean([.. fileMacros, .. clean.Except(fileMacros)], cleanFolders);
+            unread = false;
+        }
+
         try
         {
             PrivateStorage.Replace(
@@ -859,7 +885,7 @@ internal sealed class MacroStore : IMacroRunner
         return plain.ToString().Trim();
     }
 
-    private (List<Macro> Macros, List<MacroFolder> Folders) Read()
+    private (List<Macro> Macros, List<MacroFolder> Folders)? Read()
     {
         string[] lines;
         try
@@ -874,7 +900,7 @@ internal sealed class MacroStore : IMacroRunner
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
             Log.Write($"Macros could not be read from {path}: {e.Message}");
-            return ([], []);
+            return null;
         }
 
         var read = new List<Macro>();
