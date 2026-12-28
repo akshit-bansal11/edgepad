@@ -62,6 +62,8 @@ internal class FolderChips(
 
     private fun draw(list: List<MacroFolder>) {
         shown = list
+        // The sheet acts by number, which the new list may give to another folder.
+        sceneSheet?.dismiss()
         chips.removeAllViews()
         view.visibility = if (list.isEmpty()) View.GONE else View.VISIBLE
         if (list.isEmpty()) return

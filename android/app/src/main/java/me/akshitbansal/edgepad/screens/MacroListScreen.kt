@@ -67,6 +67,9 @@ class MacroListScreen(
 
     private var sceneSheet: SceneSheet? = null
 
+    /** The number and name of the scene [sceneSheet] is for. */
+    private var sheetFor: Pair<Int, String>? = null
+
     private val handler = Handler(Looper.getMainLooper())
     private val debounce =
         SearchDebounce({ run, ms -> handler.postDelayed(run, ms) }, handler::removeCallbacks, ::searched)
@@ -110,6 +113,11 @@ class MacroListScreen(
     /** TEXT 45 and 67: the groups follow the laptop's folders; an open folder now gone is closed. */
     fun foldersChanged() {
         dropMissingFolder()
+        // The sheet acts by number: once another folder has it, the sheet goes.
+        sheetFor?.let { (number, name) ->
+            val now = folders().getOrNull(number - 1)
+            if (now?.name != name || !now.scene) sceneSheet?.dismiss()
+        }
         if (choose()) asked.clear()
         draw()
     }
@@ -309,6 +317,7 @@ class MacroListScreen(
         name: String,
     ) {
         sceneSheet?.dismiss()
+        sheetFor = number to name
         sceneSheet =
             SceneSheet(
                 ui,
