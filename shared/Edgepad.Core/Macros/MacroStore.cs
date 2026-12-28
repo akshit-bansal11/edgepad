@@ -166,7 +166,7 @@ internal sealed class MacroStore : IMacroRunner
     {
         lock (gate)
         {
-            if (Read() is var (readMacros, readFolders))
+            if (Read(out _) is var (readMacros, readFolders))
             {
                 folders = readFolders;
                 macros = readMacros;
@@ -284,12 +284,11 @@ internal sealed class MacroStore : IMacroRunner
     {
         if (unread)
         {
-            if (Read() is not var (fileMacros, fileFolders))
+            if (Read(out var why) is not var (fileMacros, fileFolders))
             {
-                Log.Write($"Macros still cannot be read from {path}, so the change is kept until Edgepad quits");
-                folders = cleanFolders;
-                macros = clean;
-                return null;
+                // Refused like a failed write: a change held only in memory would be gone at quit without a word.
+                Log.Write($"Macros were not saved over {path}, which still cannot be read");
+                return why;
             }
 
             // What the file holds was never on screen, so it stays, and what is new goes after it.
@@ -886,8 +885,9 @@ internal sealed class MacroStore : IMacroRunner
         return plain.ToString().Trim();
     }
 
-    private (List<Macro> Macros, List<MacroFolder> Folders)? Read()
+    private (List<Macro> Macros, List<MacroFolder> Folders)? Read(out string failure)
     {
+        failure = "";
         string[] lines;
         try
         {
@@ -901,6 +901,7 @@ internal sealed class MacroStore : IMacroRunner
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
             Log.Write($"Macros could not be read from {path}: {e.Message}");
+            failure = e.Message;
             return null;
         }
 
