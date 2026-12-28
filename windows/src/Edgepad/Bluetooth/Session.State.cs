@@ -428,6 +428,7 @@ internal sealed partial class Session
         var reporter = new PowerReporter(
             source.ReadBatteries, source.ReadOutput, text => Send(text), TimeSpan.FromSeconds(60), TimeSpan.FromSeconds(30));
         Keep(reporter);
+        source.DevicesChanged = () => Guarded(reporter.Poke);
         Keep(source.WatchOutput(() => Guarded(reporter.Poke)));
         Keep(source);
 

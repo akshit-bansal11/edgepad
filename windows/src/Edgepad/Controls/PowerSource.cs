@@ -9,8 +9,9 @@ namespace Edgepad.Controls;
 
 /// <summary>
 /// What TEXT BATTERIES and TEXT OUTPUT report on Windows: this laptop's battery, the batteries of connected
-/// Bluetooth devices that tell Windows their level, and the default playback device. Every read is fresh, and
-/// nothing a read throws escapes: it is logged once and the device is left out.
+/// devices, and the default playback device. The laptop and the levels Windows keeps for Bluetooth devices are read
+/// fresh each time; <see cref="DeviceBatteries"/> reads the other devices in the background. Nothing a read throws
+/// escapes: it is logged once and the device is left out.
 /// </summary>
 internal sealed partial class PowerSource : IDisposable
 {
@@ -35,12 +36,20 @@ internal sealed partial class PowerSource : IDisposable
     private MMDeviceEnumerator? devices;
     private string? logged;
 
+    // The devices Windows keeps no level for.
+    private readonly DeviceBatteries others;
+
     // Health moves over months and a WMI call is slow, so it is read at most every ten minutes.
     private static readonly TimeSpan HealthEvery = TimeSpan.FromMinutes(10);
     private long healthAt;
     private int? health;
 
-    /// <summary>The laptop first, when it has a battery, then connected Bluetooth devices that report a level.</summary>
+    public PowerSource() => others = new DeviceBatteries(() => DevicesChanged?.Invoke(), LogOnce);
+
+    /// <summary>Raised off the caller's thread when a background read changed what <see cref="ReadBatteries"/> returns.</summary>
+    public Action? DevicesChanged { get; set; }
+
+    /// <summary>The laptop first, when it has a battery, then connected devices that report a level.</summary>
     public IReadOnlyList<BatteryEntry> ReadBatteries()
     {
         List<BatteryEntry> entries = [];
@@ -56,6 +65,7 @@ internal sealed partial class PowerSource : IDisposable
             LogOnce($"Laptop battery unreadable: {e.GetType().Name}: {e.Message}");
         }
 
+        HashSet<string> listed = new(StringComparer.OrdinalIgnoreCase);
         try
         {
             var levels = BluetoothLevels();
@@ -63,6 +73,7 @@ internal sealed partial class PowerSource : IDisposable
             {
                 if (levels.TryGetValue(device.Address, out var level))
                 {
+                    listed.Add(device.Address);
                     entries.Add(new BatteryEntry(PeripheralKind(device.ClassOfDevice), level, false, device.Name));
                 }
             }
@@ -70,6 +81,15 @@ internal sealed partial class PowerSource : IDisposable
         catch (Exception e)
         {
             LogOnce($"Bluetooth batteries unreadable: {e.GetType().Name}: {e.Message}");
+        }
+
+        try
+        {
+            others.Append(entries, listed);
+        }
+        catch (Exception e)
+        {
+            LogOnce($"Device batteries unreadable: {e.GetType().Name}");
         }
 
         return entries;
@@ -273,27 +293,33 @@ internal sealed partial class PowerSource : IDisposable
         return found;
     }
 
-    /// <summary>Battery levels by device address, from the present BTHENUM nodes that carry one.</summary>
-    private static unsafe Dictionary<string, int> BluetoothLevels()
+    /// <summary>Instance ids of the present devices one enumerator owns.</summary>
+    internal static unsafe string[] DeviceIds(string enumerator)
     {
-        Dictionary<string, int> levels = new(StringComparer.OrdinalIgnoreCase);
         const uint flags = FilterEnumerator | FilterPresent;
-        if (CM_Get_Device_ID_List_SizeW(out var length, "BTHENUM", flags) != Success || length == 0)
+        if (CM_Get_Device_ID_List_SizeW(out var length, enumerator, flags) != Success || length == 0)
         {
-            return levels;
+            return [];
         }
 
         var ids = new char[length];
         fixed (char* buffer = ids)
         {
-            if (CM_Get_Device_ID_ListW("BTHENUM", buffer, length, flags) != Success)
+            if (CM_Get_Device_ID_ListW(enumerator, buffer, length, flags) != Success)
             {
-                return levels;
+                return [];
             }
         }
 
+        return new string(ids).Split('\0', StringSplitOptions.RemoveEmptyEntries);
+    }
+
+    /// <summary>Battery levels by device address, from the present BTHENUM nodes that carry one.</summary>
+    private static unsafe Dictionary<string, int> BluetoothLevels()
+    {
+        Dictionary<string, int> levels = new(StringComparer.OrdinalIgnoreCase);
         var address = stackalloc char[16];
-        foreach (var id in new string(ids).Split('\0', StringSplitOptions.RemoveEmptyEntries))
+        foreach (var id in DeviceIds("BTHENUM"))
         {
             if (CM_Locate_DevNodeW(out var node, id, 0) != Success)
             {
@@ -327,10 +353,14 @@ internal sealed partial class PowerSource : IDisposable
         }
     }
 
-    public void Dispose() => devices?.Dispose();
+    public void Dispose()
+    {
+        others.Dispose();
+        devices?.Dispose();
+    }
 
     [StructLayout(LayoutKind.Sequential)]
-    private readonly record struct DevPropKey(Guid FormatId, uint PropertyId);
+    internal readonly record struct DevPropKey(Guid FormatId, uint PropertyId);
 
     // BLUETOOTH_DEVICE_SEARCH_PARAMS (bluetoothapis.h).
     [StructLayout(LayoutKind.Sequential)]
@@ -379,9 +409,9 @@ internal sealed partial class PowerSource : IDisposable
     private static unsafe partial int CM_Get_Device_ID_ListW(string? filter, char* buffer, uint length, uint flags);
 
     [LibraryImport("cfgmgr32.dll", StringMarshalling = StringMarshalling.Utf16)]
-    private static partial int CM_Locate_DevNodeW(out uint node, string id, uint flags);
+    internal static partial int CM_Locate_DevNodeW(out uint node, string id, uint flags);
 
     [LibraryImport("cfgmgr32.dll")]
-    private static unsafe partial int CM_Get_DevNode_PropertyW(
+    internal static unsafe partial int CM_Get_DevNode_PropertyW(
         uint node, in DevPropKey key, out uint type, byte* buffer, ref uint size, uint flags);
 }
