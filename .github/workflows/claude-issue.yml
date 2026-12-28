@@ -118,11 +118,15 @@ jobs:
           if ! g diff --cached --quiet -- .github .git; then
             echo "::error::The change touches .github/; not opened."; exit 1
           fi
-          # An outsider's issue steers the change, so the build, packaging and release machinery is as off limits
-          # as CI: those files run with more trust than the app's own code does.
+          # An outsider's issue steers the change, so the build, packaging and release machinery and what steers an
+          # agent are as off limits as CI: those files run with more trust than the app's own code does.
           if [ "$OURS" != true ] && ! g diff --cached --quiet -- scripts packaging android/gradle android/gradlew android/gradlew.bat \
               android/build.gradle.kts android/settings.gradle.kts android/gradle.properties android/app/build.gradle.kts \
-              Directory.Build.props global.json vercel.json site/package.json site/package-lock.json; then
+              Directory.Build.props global.json vercel.json site/package.json site/package-lock.json \
+              linux/packaging macos/Package.swift macos/bundle.sh site/scripts site/next.config.ts site/postcss.config.mjs \
+              .gitattributes .claude .mcp.json ':(glob)**/CLAUDE.md' ':(glob)**/AGENTS.md' ':(glob)**/.claude/**' \
+              ':(glob)**/*.csproj' ':(glob)**/*.props' ':(glob)**/*.targets' ':(glob)**/nuget.config' ':(glob)**/*.gradle' \
+              ':(glob)**/*.gradle.kts' ':(glob)**/.npmrc'; then
             echo "::error::The change touches build or release files; not opened."; exit 1
           fi
           if g diff --cached --summary | grep -q ' mode 120000 '; then
