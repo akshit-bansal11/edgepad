@@ -4,13 +4,13 @@ Everything about using Edgepad that the [README](../README.md) leaves out: insta
 
 ## Install
 
-Both apps come from the [latest release](https://github.com/akshit-bansal11/edgepad/releases/latest), under **Assets**. Each file is named for its release, so `Edgepad-5.0.0.exe` and `Edgepad-5.0.0.apk` are the two halves of 5.0.0; on a Mac the laptop half is `Edgepad-<version>-mac.zip`, from 3.4.0, and on Linux `Edgepad-<version>-linux-x64.tar.gz` (or `-linux-arm64.tar.gz` on an ARM laptop, from 5.0.0), from 4.0.0. Always install both from the same release: the two refuse each other at the handshake when their protocol versions differ, and say so. 3.0.0 moved the protocol from version 3 to version 4, so a 2.x app on either side will not talk to a 3.x one — update both halves together or neither connects. 4.0.0 moved it to version 5, and 5.0.0 moves it to version 6, so a 4.x app will not talk to a 5.x one either. Releases after 3.1.1 also carry `SHA256SUMS.txt` (signed from 5.0.0, see [UPDATES.md](UPDATES.md)), and `gh attestation verify Edgepad-<version>.apk --repo akshit-bansal11/edgepad` checks that a file was built by this repository's release workflow.
+Both apps come from the [latest release](https://github.com/akshit-bansal11/edgepad/releases/latest), under **Assets**. Each file is named for its release, so `Edgepad-6.0.0.exe` and `Edgepad-6.0.0.apk` are the two halves of 6.0.0; on a Mac the laptop half is `Edgepad-<version>-mac.zip`, from 3.4.0, and on Linux `Edgepad-<version>-linux-x64.tar.gz` (or `-linux-arm64.tar.gz` on an ARM laptop, from 5.0.0), from 4.0.0. Always install both from the same release: the two refuse each other at the handshake when their protocol versions differ, and say so. 3.0.0 moved the protocol from version 3 to version 4, so a 2.x app on either side will not talk to a 3.x one — update both halves together or neither connects. 4.0.0 moved it to version 5, and 5.0.0 moved it to version 6 and 6.0.0 moves it to version 7, so a 5.x app will not talk to a 6.x one. Releases after 3.1.1 also carry `SHA256SUMS.txt` (signed from 5.0.0, see [UPDATES.md](UPDATES.md)), and `gh attestation verify Edgepad-<version>.apk --repo akshit-bansal11/edgepad` checks that a file was built by this repository's release workflow.
 
 ### Laptop (Windows 10 version 2004 or later, 64-bit)
 
 1. Download `Edgepad-<version>-setup.exe`. It installs Edgepad for your account into `%LOCALAPPDATA%\Programs\Edgepad`, with no administrator rights; remove it in **Settings > Apps > Installed apps**, which keeps your settings. Or download `Edgepad-<version>.exe`, the same app as one portable file that needs no installing. Both are in releases from 6.0.0.
 2. Run it. It is not code-signed, so SmartScreen asks first: choose **More info**, then **Run anyway**.
-3. It lives in the system tray, and a left or a right click on its icon opens the same menu. The menu shows whether a phone is connected (**Waiting for your phone**, or **Connected to NAME · Bluetooth**), then **Update available: VERSION** when a newer release exists, a row for whatever needs doing (**Open Bluetooth settings** while no phone is trusted, a Wi-Fi or USB problem, **Allow through Windows Firewall…** while Wi-Fi and USB connections are on). Below them: **Send a file**, **Pair a phone**, **Macros…**, then the submenus **Clipboard** (Share clipboard, Clipboard history and its shortcut), **Notifications** (the two notification switches), **Connections** (Wi-Fi and USB connections, Security…, Pair with a QR code, wake from sleep), **Integrations** (Stats…, Developer mode, For developers…) and **Settings** (Start with Windows, Drop circle, Send to phone in right-click menu, the update checks, Open log, Documentation, Discord, Email support and, when it can be used, Restart as administrator), and **Quit Edgepad**. Forgetting a trusted phone is in **Security…**, per phone, with **Forget all…**. It follows Windows' light or dark app mode.
+3. It lives in the system tray, and a left or a right click on its icon opens the same menu. The menu shows whether a phone is connected (**Waiting for your phone**, or **Connected to NAME · Bluetooth**), then **Update available: VERSION** when a newer release exists, a row for whatever needs doing (**Open Bluetooth settings** while no phone is trusted, a Wi-Fi or USB problem, **Allow through Windows Firewall…** while Wi-Fi and USB connections are on). Below them: **Show phone screen**, **Send** (Files… or Folder…), **Transfers** while one runs, **Clipboard history**, **Macros…**, then the submenus **Cameras** (the phone as this laptop's camera, this laptop's camera on phones, webcam setup), **Clipboard** (Share clipboard and the history shortcut), **Notifications** (phone notifications, file transfer notifications, laptop notifications to the phone), then **Pair a phone**, **Connections** (Wi-Fi and USB connections, Remote access…, wake from sleep, Security…, Pair with a QR code, Second phone joins as player 2), **Integrations** (Stats…, Developer mode, For developers…) and **Settings** (Start with Windows, Drop circle, Send to phone in right-click menu, the update checks, Open log, Documentation, Discord, Email support and, when it can be used, Restart as administrator), and **Quit Edgepad**. Forgetting a trusted phone is in **Security…**, per phone, with **Forget all…**. It follows Windows' light or dark app mode.
 
 Running a newer release's exe asks the running copy to quit and takes its place. Running the same version again shows "Edgepad is already running. Find it in the taskbar corner." and exits. **Share clipboard** starts off; the first run asks about it together with **Let phones find this laptop?**, and offers **Start with Windows**, unticked (existing installs keep their value). From 3.3.0 the tray app asks GitHub once a day whether a newer release exists (**Check for updates daily** switches it off), and shows an **Update available** row at the top of its menu when one does.
 
@@ -62,14 +62,14 @@ The store build, `Edgepad-<version>-store.apk` (the one F-Droid and IzzyOnDroid 
 
 1. Download `Edgepad-<version>.apk` on the phone and open it. Allow installing from this source if asked.
 2. On first run, allow the **Nearby devices** permission (Android 12 and later; on Android 10 and 11 Bluetooth is granted with the app). Edgepad uses it to see the laptops already paired over Bluetooth and, if you turn Wi-Fi and USB on, to find laptops on your network.
-3. Every later release installs over the previous one; settings are kept. From 3.3.0 the app fetches them itself: **Settings › About and updates** says when a newer release exists, and a tap downloads and installs it. Update the laptop app to the same release.
+3. Every later release installs over the previous one; settings are kept. From 3.3.0 the app fetches them itself: **Settings › About Edgepad** says when a newer release exists, and a tap downloads and installs it. Update the laptop app to the same release.
 
 ## Use
 
 1. Pair the phone with the laptop once, in Windows **Settings > Bluetooth & devices**, macOS **System Settings > Bluetooth** or your Linux desktop's Bluetooth settings, and confirm the code on both sides.
 2. Keep Edgepad running in the laptop's tray, or on a Mac in the menu bar. On Linux the tray needs a desktop that shows StatusNotifier icons; GNOME needs the AppIndicator extension.
 3. Open Edgepad on the phone and tap the laptop. The first time, the laptop asks **Trust this phone?**; choose **Trust** there (no answer within a minute counts as no). Every paired phone is asked about once, and each one you trust is remembered; the laptop's **Security…** window lists them, each with **Forget**, and has **Forget all…**. On the phone, a laptop's **Forget** removes it from the list and deletes its pairing code; Android's own Bluetooth pairing stays, so remove that in Bluetooth settings. One phone drives the laptop at a time: a trusted phone that connects takes over from the connected one, and the phone it replaced is refused for 30 seconds, so the two do not take the laptop back and forth. After that it can reconnect with Retry.
-4. The phone remembers the laptop and reconnects when the app opens. **Disconnect** on Devices stops that until you tap the laptop again. If the link drops, the phone retries up to ten times, two seconds apart, and says so; **Stop trying** ends it early. With Stay connected on it keeps retrying while Edgepad is minimized, with a "Reconnecting to NAME…" notification. The phone stays connected to every laptop you connect, and you choose which one you control from Settings › Devices & connection or the Switch laptop dial.
+4. The phone remembers the laptop and reconnects when the app opens. **Disconnect** on Devices stops that until you tap the laptop again. If the link drops, the phone retries up to ten times, two seconds apart, and says so; **Stop trying** ends it early. With Stay connected on it keeps retrying while Edgepad is minimized, with a "Reconnecting to NAME…" notification. The phone stays connected to every laptop you connect, and you choose which one you control from Settings › Devices or the Switch laptop dial.
 5. **Share clipboard** starts off and **Stay connected** starts on. The phone shows both on one screen after the first successful connection, and each laptop asks about the clipboard on its first run; an install that already chose keeps its choice. With Stay connected on, a notification keeps the link while Edgepad is minimized, with a Disconnect button. With it off, file transfers may fail when you leave the app.
 
 ### Wi-Fi and USB connections
@@ -87,16 +87,16 @@ Bluetooth stays the default. On Windows and Linux the tray **Wi-Fi and USB conne
 | Two fingers | drag | scroll both axes |
 | Two fingers | pinch / tap | zoom / right click, or what Settings assigns |
 | Three or four fingers | tap, swipe up, down, left, right | what Settings assigns |
-| Top centre | tap one of the four buttons | Settings, Type text, the lock, Controls (keyboard, gamepad, macros, annotate, capture) |
+| Top centre | tap one of the four buttons | Left to right: Controls (keyboard, gamepad, macros, annotate, capture), Type text, Settings, the lock |
 | Back | | leaves the surface; the link stays up |
 
-Out of the box, three fingers left and right switch desktops, three up opens task view, three down shows the desktop, four fingers left and right walk the app switcher (Alt stays held while the fingers are down), and tapping searches or opens notifications. Every one of those is changed under **Surface settings › Trackpad**.
+Out of the box, three fingers left and right switch desktops, three up opens task view, three down shows the desktop, four fingers left and right walk the app switcher (Alt stays held while the fingers are down), and tapping searches or opens notifications. Every one of those is changed under **Settings › Trackpad**.
 
-**One-finger hold.** A one-finger hold drags by default. **Surface settings › Trackpad › One-finger hold** switches it to **Draw a shape**; a tap followed by a press and hold always drags, whichever you choose.
+**One-finger hold.** A one-finger hold drags by default. **Settings › Trackpad › One-finger hold** switches it to **Draw a shape**; a tap followed by a press and hold always drags, whichever you choose.
 
 **Back and Forward.** A gesture can be set to Back or Forward, which the laptop treats as the mouse's side buttons. It works on Windows, Mac and Linux laptops running 5.3.0 or later; an older laptop does nothing with it.
 
-**Skip by seconds.** Under **Surface settings › Media layout**, the switch **Skip buttons jump by seconds** makes the skip back and skip forward buttons jump 10 and 30 seconds by default (5 to 120 when you change it) in what the laptop is playing: on Windows and Linux, and in Music or Spotify on a Mac. It needs a laptop on 5.3.0 or later.
+**Skip by seconds.** In **Media layout**, the switch **Skip buttons jump by seconds** makes the skip back and skip forward buttons jump 10 and 30 seconds by default (5 to 120 when you change it) in what the laptop is playing: on Windows and Linux, and in Music or Spotify on a Mac. It needs a laptop on 5.3.0 or later.
 
 The lock in the middle of that row is the one button that changes the surface instead of opening a screen. One tap hides the dials and the media and leaves the trackpad; a second tap straight after locks the trackpad instead and puts the dials and the media back, so the phone can sit in a pocket or under a palm and answer only its rulers. Any later tap returns the whole surface. The mode is not stored: a phone that came back up silently locked would read as broken.
 
@@ -114,7 +114,7 @@ The phone asks on its own keypad, so no keyboard app sees the digits; it never s
 
 ### Controls, annotate, sign and capture
 
-**Controls** on the surface opens a popup with the heading **Controls** and, beside it, the edit pencil. Its top row is Controls, Type, Lock, Settings. The tiles are Keyboard, Gamepad, Macros, Annotate, Capture, Clipboard, Presenter, Send a file, Send a folder, Power, Stats and, with Developer mode on (Settings › Developer) and a tool connected on the laptop, Developer, which opens the AI page. Under them are chips: Edit, Hide dials, Hide media, Black out when idle, Air mouse and Floating dials. A laptop shows only what it can do, so a phone shows no Annotate tile when the laptop does not offer it, and no Power option the laptop cannot run. Each one is described below.
+**Controls** on the surface opens a popup with the heading **Controls** and, beside it, the edit pencil. Its top row is Controls, Type, Lock, Settings. The tiles are Keyboard, Gamepad, Macros, Annotate, Capture, Clipboard, Presenter, Send, Power, Displays, Stats and, with Developer mode on (the Developer mode row in Settings) and a tool connected on the laptop, Developer, which opens the AI page. Under them are chips: Edit, Hide dials, Hide media, Black out when idle, Air mouse and Floating dials. A laptop shows only what it can do, so a phone shows no Annotate tile when the laptop does not offer it, and no Power option the laptop cannot run. Each one is described below.
 
 The popup is larger than before. Its **gear** opens **Controls settings**, with four settings: **Icon size** (Small, Medium or Large), **Show labels** (on or off), **Controls per page** (2 to 12, 9 by default) and **Rows** (Auto, or 1 to 6). More tiles than fit on one page are split across pages, with dots under the grid.
 
@@ -142,9 +142,9 @@ Capture presses the laptop's own screenshot shortcut; the phone has a trackpad u
 
 #### Send files
 
-On the phone, **Controls › Send a file** picks one or several files, and the Android share sheet takes several. On the laptop, use the tray or menu-bar **Send a file** row (it picks several on Windows and Linux), **Send to phone with Edgepad** in Windows' right-click menu (several files or folders), a file dropped on the Mac app, or on Linux `edgepad --send FILE` and the Send to phone desktop entry. Files go one after another. Over Wi-Fi and USB there is no size limit; over Bluetooth a file can be up to 2 GB. A big file takes a while to check at the end, and the transfer waits for it. The name is made safe, the SHA-256 is checked, an interrupted transfer resumes where it stopped, and one file moves at a time per direction.
+On the phone, **Controls › Send** asks for Files or Folder; Files picks one or several, and the Android share sheet takes several. On the laptop, use **Send** in the Windows tray menu, or the menu-bar or tray **Send a file** row on Mac and Linux, **Send to phone with Edgepad** in Windows' right-click menu (several files or folders), a file dropped on the Mac app, or on Linux `edgepad --send FILE` and the Send to phone desktop entry. Files go one after another. Over Wi-Fi and USB there is no size limit; over Bluetooth a file can be up to 2 GB. A big file takes a while to check at the end, and the transfer waits for it. The name is made safe, the SHA-256 is checked, an interrupted transfer resumes where it stopped, and one file moves at a time per direction.
 
-A **folder** goes with its sub-folders, from **Controls › Send a folder** on the phone and from the laptop's Send a file row; on Windows, the right-click item works on a folder too. The folder arrives under its own name. Folders need Edgepad 5.5 on both sides.
+A **folder** goes with its sub-folders, from **Controls › Send** on the phone and from the laptop's Send or Send a file row; on Windows, the right-click item works on a folder too. The folder arrives under its own name. Folders need Edgepad 5.5 on both sides.
 
 On Windows 11 the right-click item is under **Show more options** (or Shift+right-click): a program that is not a signed package can only add to the classic menu. **Settings › Send to phone in right-click menu** in the tray menu takes it away; switch it off before you delete Edgepad.
 
@@ -194,11 +194,11 @@ On a Mac, an Instagram reel or a Facebook reel or Watch page gets a card with pl
 
 #### Trackpad widgets
 
-**Surface settings › Widgets** puts a clock, system and network (and AI usage, once connected) behind the trackpad. They never take a touch.
+**Settings › Overlays** puts a clock, system and network (and AI usage, once connected) behind the trackpad. They never take a touch.
 
 #### App profiles
 
-**Settings › Surface › App profiles › Switch dials and gestures by app** (also the surface's gear). On by default; a turned-off setting stays off. The laptop tells the phone which app is in front, only while this is on.
+**Settings › App profiles › Switch dials and gestures by app**. On by default; a turned-off setting stays off. The laptop tells the phone which app is in front, only while this is on.
 
 **Automatic** switches the dials to the kind of app in front: media, timeline or browser. The laptop sends only that kind, never a window title. Your own app profiles win over Automatic. On the Mac, media is detected only for Music and Spotify. Linux only under X11; not on a Wayland session.
 
@@ -206,11 +206,11 @@ On a Mac, an Instagram reel or a Facebook reel or Watch page gets a card with pl
 
 #### Laptop notifications
 
-**Settings › Show laptop notifications** on the phone, plus **Notifications › Send laptop notifications to phone** in the Windows tray menu or **Settings › Show notifications on the phone** in the Linux tray. Off until both sides turn it on, sent only while connected, and never logged. Windows and Linux only: macOS has no public way to do it.
+**Settings › Sharing** on the phone, plus **Notifications › Send laptop notifications to phone** in the Windows tray menu or **Settings › Show notifications on the phone** in the Linux tray. Off until both sides turn it on, sent only while connected, and never logged. Windows and Linux only: macOS has no public way to do it.
 
 #### Phone notifications on the laptop
 
-**Settings › Send phone notifications to laptop** on the phone, and **Show phone notifications** in the laptop's tray or menu-bar menu (on Windows, in its own Notifications submenu). Both are off until you turn them on, and the phone asks Android for Notification access. Each notification shows on the laptop as its app, title and short text, and is not stored or logged. Where the phone offers a reply, the laptop shows a reply box. Windows, Mac and Linux show them; on Linux the reply needs a desktop that supports notification actions, and without one the notification shows with no reply. On a Mac the banners stay in Notification Center after the phone disconnects. The Mac cannot send its own notifications to the phone.
+**Settings › Sharing › Send phone notifications to laptop** on the phone, and **Show phone notifications** in the laptop's tray or menu-bar menu (on Windows, in its own Notifications submenu). Both are off until you turn them on, and the phone asks Android for Notification access. Each notification shows on the laptop as its app, title and short text, and is not stored or logged. Where the phone offers a reply, the laptop shows a reply box. Windows, Mac and Linux show them; on Linux the reply needs a desktop that supports notification actions, and without one the notification shows with no reply. On a Mac the banners stay in Notification Center after the phone disconnects. The Mac cannot send its own notifications to the phone.
 
 **Show file transfer notifications**, beside it in the laptop's menu, is on by default. Turn it off to hide the card for a transfer in progress or finished; a transfer that fails still shows why, with **Try again** on Windows. The **Transfers** row still opens the card of a running transfer.
 
@@ -242,17 +242,17 @@ On a Windows laptop, **Show phone screen** in the tray menu (or starting it on t
 
 Tap **Edit**, the first chip under the tiles in the Controls popup. Tap a tile to hide it or show it again; hidden tiles are dimmed and say **Hidden**. Hold and drag a tile to move it. Tap **Done** when finished. If every tile is hidden, the popup says so and **Edit** brings them back.
 
-#### For developers: AI screen
+#### For developers: Developer screen
 
 Optional, off until you connect something in the laptop's **Integrations…** window (tray, or the menu-bar icon on a Mac). Its tile appears in Controls only after that. Claude Code, Codex, Gemini CLI and OpenCode sessions are supported; usage limits are shown for Claude Code and Codex. Approval requests can be answered from a sheet over any screen, with the full command and Deny and Allow; no answer in 30 seconds, or any failure, leaves the question in the terminal. The step-by-step connect instructions for each tool are in the [README](../README.md#optional-extras).
 
 #### What Edgepad uses
 
-The phone links this page on first open and from **Settings › About and updates**. It lists every permission the apps ask for and every network destination, with what each is for; the same content is in [DATA-AND-PERMISSIONS.md](DATA-AND-PERMISSIONS.md).
+The phone links this page on first open and from **Settings › About Edgepad**. It lists every permission the apps ask for and every network destination, with what each is for; the same content is in [DATA-AND-PERMISSIONS.md](DATA-AND-PERMISSIONS.md).
 
 #### Update in place
 
-The phone's **Settings › About and updates** offers **Later** and **Skip this version**, and posts a notice when a newer release exists. Windows, Mac and Linux check the signed list of file hashes before replacing themselves; with no signing key in the build they open the release page instead. Details: [UPDATES.md](UPDATES.md). Phone and laptop must both be 5.x: a 5.x phone and a 4.x laptop refuse each other at the handshake. On Windows the tray also has **Restart as administrator**, so input reaches elevated windows such as Task Manager.
+The phone's **Settings › About Edgepad** offers **Later** and **Skip this version**, and posts a notice when a newer release exists. Windows, Mac and Linux check the signed list of file hashes before replacing themselves; with no signing key in the build they open the release page instead. Details: [UPDATES.md](UPDATES.md). Phone and laptop must both be 6.x (protocol 7): a 6.x half and a 5.x half refuse each other at the handshake. On Windows the tray also has **Restart as administrator**, so input reaches elevated windows such as Task Manager.
 
 ### On a Mac
 
@@ -294,7 +294,7 @@ If the phone says the laptop hung up before the handshake (an older phone app sh
 
 ### Frame rate of a screen view
 
-**Settings › Connection › Sharing › Flexible frame rate** on the phone is for both directions: the laptop's screen on the phone, and the phone's screen on a Windows laptop.
+**Settings › Sharing › Flexible frame rate** on the phone is for both directions: the laptop's screen on the phone, and the phone's screen on a Windows laptop.
 
 - **On** (the default): the rate moves between 24 and 120 pictures a second with the connection and with how busy the sending machine is.
 - **Off**: a slider holds one rate, from 24 up to what the phone's screen does, at most 120. Only the picture quality then follows the connection.
@@ -303,23 +303,25 @@ What limits it: the screen being shown (a 60 Hz screen gives at most 60), the sc
 
 ### Settings
 
-Settings holds only app-wide settings. Each screen's own settings live on that screen's page, reached from its gear or from the Screens group.
+Every settings button on the phone opens the same Settings, and Back returns to the screen you were on. The search finds a setting by its name, page or group. **Devices**, **App profiles**, **Overlays**, **Gamepad layout** and **Developer mode** are rows of Settings itself; the rest sit on pages.
 
-1. **Connection**: Laptops, Reconnect automatically, Stay connected in the background (on by default), Share clipboard, Show laptop notifications, Send phone notifications to laptop, Flexible frame rate (under Sharing) and Lock laptop when the phone drops.
-2. **Screens**: Surface, Controls, Keyboard, Gamepad, Macros, Presenter and Capture & annotate. Each opens that screen's settings.
-   - **Surface** (also the surface's gear), in three groups. **Dials**: Corners and Split corners, App profiles, Dial feel, Floating dials, Hide dials and Hide media. **Trackpad**: the gesture map, pointer and scroll speed, natural scrolling, Air mouse (with its sensitivity and dead zone) and on-screen hints, which are off by default; Shapes (every stroke you have drawn, with what it runs). **Surface**: Widgets, Media layout, Look (a colour, gradient or image behind the surface, and a grid, dots or checker over it) and Black out when idle.
-   - **Dial feel**: slide sensitivity, dial length and height, haptic ticks and snapping to round numbers, a Simple direction switch and a Reverse switch per dial, with a live preview. Trackpad gestures also has a switch for one-finger shape hold.
-   - **Keyboard**: its own gear. Size picks one of six fixed boards (100, 96, 80, 75, 65 and 60%; 75% by default), Function keys picks "With Fn" or "Direct", and Keyboard text size sets the key labels. The keys themselves cannot be moved.
-   - **Gamepad**: the same kind of canvas.
-   - **Presenter**: Laser size and Show trail.
-   - **Capture & annotate**: To phone, and the pen colour, width and opacity (also on the toolbar).
-   - **Controls**: Icon size, Show labels, Controls per page and Rows.
-3. **Appearance**: Theme, Orientation and Language. Language is the app's 15 languages on Android 13 and later; older phones follow the system language. The Windows app follows the Windows display language, and the Mac and Linux apps follow the system language.
-4. **Feedback & input**: sounds, haptic ticks, gesture hints, Remove animations and Air mouse.
-5. **Guide & help** and **About Edgepad**: Guide, Documentation, Updates, Check for updates daily and What Edgepad uses, with licences and the version. Updates shows what the phone sends (only the update check and an update you choose).
-6. **Advanced**: Developer mode.
+| Group | Page | What is on it |
+| --- | --- | --- |
+| Connection | **Connection** | Reconnect automatically, Stay connected in the background (on by default), Lock laptop when the phone drops |
+| Connection | **Sharing** | Share clipboard, laptop and phone notifications, Use this phone's camera on the laptop, Control from the laptop, Flexible frame rate |
+| Trackpad and dials | **Trackpad** | One-finger hold, gestures, shapes, pointer and scroll speed, natural scrolling, black out when idle, hide media |
+| Trackpad and dials | **Dials** | Corners (with Split corners), Dial feel, Hide dials, Floating dials |
+| Screens and tools | **Controls** | Icon size, labels, controls per page, rows |
+| Screens and tools | **Keyboard** | Function keys, size, key text size |
+| Screens and tools | **Macros** | Add from the laptop, layout, labels, icon size |
+| Screens and tools | **Capture and Annotate** | Save captures to the phone, pen colour, width and opacity |
+| Screens and tools | **Presenter** | Laser size, trail, volume keys |
+| Look and feel | **Appearance** | Theme, orientation, language, control colour, background, pattern |
+| Look and feel | **Accessibility** | Sounds, haptic ticks, gesture hints, Remove animations, Air mouse |
+| Help | **Guide & help** | Guide, Documentation, Discord, support |
+| Help | **About Edgepad** | Version, crash log, what's new, updates, What Edgepad uses, licences, source |
 
-The **Screens** card at the top of Settings lists every screen so each one's settings can be reached without opening the screen. **Remove animations**, under **Feedback & input**, makes every change instant.
+Language is the app's 15 languages on Android 13 and later; older phones follow the system language. The Windows app follows the Windows display language, and the Mac and Linux apps follow the system language.
 
 ## How it works, in more words
 
