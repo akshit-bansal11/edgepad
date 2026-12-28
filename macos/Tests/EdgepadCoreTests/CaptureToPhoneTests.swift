@@ -212,6 +212,16 @@ final class CaptureToPhoneTests: XCTestCase {
         XCTAssertTrue(sent.isEmpty)
     }
 
+    func testAFolderThatCannotBeReadFailsAtOnce() throws {
+        try FileManager.default.setAttributes([.posixPermissions: 0o000], ofItemAtPath: directory)
+        let capture = capture()
+
+        XCTAssertTrue(capture.run(.captureRecord) { true })
+
+        XCTAssertEqual(sent, [.text(kind: TextKind.captureStatus.rawValue, value: CaptureStatus.failed.rawValue)])
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: directory)
+    }
+
     func testAnAnswerWithNothingOnItsWayIsNotTaken() {
         XCTAssertFalse(capture().take(status: FileStatus.saved.rawValue))
     }
