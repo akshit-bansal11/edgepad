@@ -48,6 +48,12 @@ class SettingsNavTest {
     }
 
     @Test
+    fun backFromOverlaysLeadsToSettings() {
+        assertEquals(Screen.SETTINGS, settingsParent(Screen.OVERLAYS))
+        assertEquals(Screen.OVERLAYS, settingsParent(Screen.OVERLAY_LAYOUT))
+    }
+
+    @Test
     fun backFromEveryPageEndsAtSettings() {
         (MainActivity.settingsHub - Screen.SETTINGS).forEach { page ->
             // By a row on the page above it, then by a search result on Settings.

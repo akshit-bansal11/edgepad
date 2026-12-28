@@ -93,7 +93,7 @@ private fun MainActivity.groupRows(
         }
 
         SettingGroup.LOOK -> {
-            listOf(page(SettingPage.APPEARANCE), page(SettingPage.ACCESSIBILITY))
+            listOf(setting(SettingKey.WIDGETS), page(SettingPage.APPEARANCE), page(SettingPage.ACCESSIBILITY))
         }
 
         SettingGroup.HELP -> {

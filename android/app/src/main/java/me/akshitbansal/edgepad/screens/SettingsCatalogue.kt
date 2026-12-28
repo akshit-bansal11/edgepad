@@ -28,7 +28,7 @@ internal enum class SettingPage(
     DIALS(R.string.settings_dials, SettingGroup.TOUCH),
     CORNERS(R.string.corners_title, SettingGroup.TOUCH),
     DIAL_FEEL(R.string.dial_feel_title, SettingGroup.TOUCH),
-    WIDGETS(R.string.widgets_title, SettingGroup.TOUCH),
+    WIDGETS(R.string.widgets_title, SettingGroup.LOOK),
     CONTROLS(R.string.controls_title, SettingGroup.SCREENS),
     KEYBOARD(R.string.keyboard_title, SettingGroup.SCREENS),
     MACROS(R.string.controls_macros, SettingGroup.SCREENS),
@@ -198,7 +198,6 @@ internal object SettingsCatalogue {
             on(SettingPage.DIALS, SettingKey.DIAL_FEEL)
             on(SettingPage.DIALS, SettingKey.HIDE_DIALS)
             on(SettingPage.DIALS, SettingKey.FLOATING, note = R.string.floating_caption, needsLaptop = true)
-            on(SettingPage.DIALS, SettingKey.WIDGETS, card = 1)
             on(SettingPage.CORNERS, SettingKey.CORNER_SPLIT)
             on(SettingPage.DIAL_FEEL, SettingKey.SENSITIVITY)
             on(SettingPage.DIAL_FEEL, SettingKey.DIAL_LENGTH)
@@ -210,6 +209,7 @@ internal object SettingsCatalogue {
             Overlay.entries.forEach { on(SettingPage.WIDGETS, SettingKey.OVERLAY, overlay = it) }
             on(SettingPage.WIDGETS, SettingKey.WIDGET_LAYOUT, card = 1)
             root(SettingKey.PROFILES, SettingGroup.TOUCH)
+            root(SettingKey.WIDGETS, SettingGroup.LOOK)
 
             on(SettingPage.CONTROLS, SettingKey.ICON_SIZE, head = R.string.controls_section_icons)
             on(SettingPage.CONTROLS, SettingKey.LABELS)

@@ -33,7 +33,7 @@ internal fun settingsParent(screen: Screen): Screen =
     when (screen) {
         Screen.GESTURES, Screen.SHAPES -> Screen.SETTINGS_TRACKPAD
         Screen.SHAPE_DRAW -> Screen.SHAPES
-        Screen.CORNERS, Screen.DIAL_FEEL, Screen.OVERLAYS -> Screen.SETTINGS_DIALS
+        Screen.CORNERS, Screen.DIAL_FEEL -> Screen.SETTINGS_DIALS
         Screen.OVERLAY_LAYOUT -> Screen.OVERLAYS
         Screen.GUIDE -> Screen.SETTINGS_HELP
         Screen.USES -> Screen.SETTINGS_ABOUT

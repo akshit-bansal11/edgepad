@@ -26,6 +26,13 @@ class SettingsCatalogueTest {
     }
 
     @Test
+    fun overlaysIsARowOfSettingsUnderLookAndFeel() {
+        val row = SettingsCatalogue.of(SettingKey.WIDGETS)
+        assertEquals(null, row.page)
+        assertEquals(SettingGroup.LOOK, row.group)
+    }
+
+    @Test
     fun everyNameIsInEveryLanguage() {
         val names = R.string::class.java.fields.associate { it.getInt(null) to it.name }
         val ids =
