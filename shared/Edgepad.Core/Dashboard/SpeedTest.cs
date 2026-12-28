@@ -241,9 +241,9 @@ internal sealed class SpeedTest : IDisposable
 
             var upMs = await RunStreamsAsync(MaxUploadBytes, UploadChunk, async (ask, token) =>
             {
-                var request = new HttpRequestMessage(HttpMethod.Post, UpUri) { Content = new ZeroContent(ask) };
+                // Counted as written: a slow uplink rarely finishes a whole request before the time is up.
+                var request = new HttpRequestMessage(HttpMethod.Post, UpUri) { Content = new ZeroContent(ask, n => Interlocked.Add(ref upBytes, n)) };
                 await DrainAsync(client, request, null, token).ConfigureAwait(false);
-                Interlocked.Add(ref upBytes, ask);
             }, cancel).ConfigureAwait(false);
             up = Kbps(Volatile.Read(ref upBytes), upMs);
 
@@ -343,13 +343,20 @@ internal sealed class SpeedTest : IDisposable
         private static readonly byte[] Zeros = new byte[BufferBytes];
         private readonly long length;
 
-        public ZeroContent(long length) => this.length = length;
+        private readonly Action<int> written;
 
-        protected override async Task SerializeToStreamAsync(Stream stream, TransportContext? context)
+        public ZeroContent(long length, Action<int> written) => (this.length, this.written) = (length, written);
+
+        protected override Task SerializeToStreamAsync(Stream stream, TransportContext? context) =>
+            SerializeToStreamAsync(stream, context, CancellationToken.None);
+
+        protected override async Task SerializeToStreamAsync(Stream stream, TransportContext? context, CancellationToken cancellationToken)
         {
             for (var left = length; left > 0; left -= Zeros.Length)
             {
-                await stream.WriteAsync(Zeros.AsMemory(0, (int)Math.Min(left, Zeros.Length))).ConfigureAwait(false);
+                var size = (int)Math.Min(left, Zeros.Length);
+                await stream.WriteAsync(Zeros.AsMemory(0, size), cancellationToken).ConfigureAwait(false);
+                written(size);
             }
         }
 

@@ -135,6 +135,22 @@ public sealed class NetTests : IDisposable
     }
 
     [Fact]
+    public async Task AnUploadThatNeverFinishesStillCountsWhatItSent()
+    {
+        SpeedTest? test = null;
+        var server = new SpeedServer { UploadStalled = () => test!.Cancel() };
+        using (test = new SpeedTest(server, server.Read))
+        {
+            List<SpeedResult> reports = [];
+
+            await Run(test, reports);
+
+            Assert.Equal(SpeedState.Cancelled, reports[^1].State);
+            Assert.True(reports[^1].Bytes > SpeedTest.MaxDownloadBytes);
+        }
+    }
+
+    [Fact]
     public async Task NoTestEverMovesMoreThanItsCapsOrCallsAnyOtherHost()
     {
         var server = new SpeedServer();
@@ -353,6 +369,8 @@ public sealed class NetTests : IDisposable
 
         public bool Block { get; set; }
 
+        public Action? UploadStalled { get; set; }
+
         public Func<HttpResponseMessage>? Override { get; set; }
 
         public long Asked => Interlocked.Read(ref asked);
@@ -388,6 +406,11 @@ public sealed class NetTests : IDisposable
 
             if (request.Method == HttpMethod.Post)
             {
+                if (UploadStalled is { } stalled)
+                {
+                    await request.Content!.CopyToAsync(new StallingSink(stalled), cancellationToken);
+                }
+
                 await using var body = await request.Content!.ReadAsStreamAsync(cancellationToken);
                 var buffer = new byte[65536];
                 int n;
@@ -416,6 +439,21 @@ public sealed class NetTests : IDisposable
             lock (gate)
             {
                 now += ms;
+            }
+        }
+    }
+
+    /// <summary>Takes one write, then says so and takes no more.</summary>
+    private sealed class StallingSink(Action stalled) : MemoryStream
+    {
+        private int writes;
+
+        public override async ValueTask WriteAsync(ReadOnlyMemory<byte> buffer, CancellationToken cancellationToken = default)
+        {
+            if (writes++ > 0)
+            {
+                stalled();
+                await Task.Delay(Timeout.Infinite, cancellationToken);
             }
         }
     }
