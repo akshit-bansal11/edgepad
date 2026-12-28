@@ -55,12 +55,12 @@ internal static class LinuxScreenPeek
 
     private static byte[]? Grab((int X, int Y, int Width, int Height) screen)
     {
-        if (Found.Value is not { } tool)
+        if (Found.Value is not { } tool || PrivateFolder(Environment.GetEnvironmentVariable("XDG_RUNTIME_DIR")) is not { } folder)
         {
             return null;
         }
 
-        var file = Path.Combine(Path.GetTempPath(), $"edgepad-peek-{Guid.NewGuid():N}.jpg");
+        var file = Path.Combine(folder, $"edgepad-peek-{Guid.NewGuid():N}.jpg");
         try
         {
             var result = Proc.Run(tool, Arguments(tool, file, screen), Timeout);
