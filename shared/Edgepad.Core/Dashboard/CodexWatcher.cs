@@ -54,6 +54,7 @@ internal sealed class CodexWatcher : IDisposable
     private readonly Dictionary<string, CacheEntry> cache = [];
     private readonly Dictionary<string, (DateOnly Day, RolloutTotals Totals)> midnight = [];
     private IDisposable? timer;
+    private readonly Dictionary<object, int> watches = [];
     private int watch;
     private int usageIn;
     private bool usageDue;
@@ -131,10 +132,26 @@ internal sealed class CodexWatcher : IDisposable
     }
 
     /// <summary>The phone's DASH_WATCH. Gaining bit 3 refreshes limits and spend on the next poll.</summary>
-    public void SetWatch(int mask)
+    public void SetWatch(int mask, object? phone = null)
     {
         lock (gate)
         {
+            // One watcher serves every phone: it works while any of them draws the numbers.
+            if (mask == 0)
+            {
+                watches.Remove(phone ?? this);
+            }
+            else
+            {
+                watches[phone ?? this] = mask;
+            }
+
+            mask = 0;
+            foreach (var each in watches.Values)
+            {
+                mask |= each;
+            }
+
             if ((watch & AiBit) == 0 && (mask & AiBit) != 0)
             {
                 usageDue = true;

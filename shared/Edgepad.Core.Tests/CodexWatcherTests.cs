@@ -323,6 +323,20 @@ public sealed class CodexWatcherTests : IDisposable
     }
 
     [Fact]
+    public void APhoneThatStopsWatchingDoesNotStopTheNumbersForAnother()
+    {
+        Today("rollout-a.jsonl", Fixture);
+        var first = new object();
+        var second = new object();
+        Watcher.SetWatch(CodexWatcher.AiBit, first);
+        Watcher.SetWatch(0, second);
+
+        Watcher.Poll();
+
+        Assert.Single(Spend.Snapshot());
+    }
+
+    [Fact]
     public void TodayCountsWhatAnEarlierSessionUsedSinceMidnight()
     {
         string At(DateTimeOffset at, long input) => RolloutText.Count("null", input).Replace(
