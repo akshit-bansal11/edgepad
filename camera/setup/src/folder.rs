@@ -115,6 +115,10 @@ unsafe fn only_admins(owner: PSID, acl: *const ACL) -> windows::core::Result<boo
         for index in 0..u32::from((*acl).AceCount) {
             let mut entry: *mut c_void = std::ptr::null_mut();
             GetAce(acl, index, &mut entry)?;
+            // Fail closed: an entry that is not there cannot be judged.
+            if entry.is_null() {
+                return Ok(false);
+            }
             let header = *entry.cast::<ACE_HEADER>();
             if header.AceFlags & INHERIT_ONLY != 0 || header.AceType == DENY {
                 continue;
