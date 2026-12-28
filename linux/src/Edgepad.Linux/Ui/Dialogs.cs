@@ -35,7 +35,22 @@ internal static class Dialogs
         var closed = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
         var ok = look.Button(LinuxStrings.Common_Close, primary: true);
         ok.IsDefault = true;
-        var window = look.Dialog(LinuxStrings.App_Name, 440, Body(look, message, Look.Footer(ok)));
+        // Selectable: a message may carry a command the owner has to copy.
+        var text = look.Text(message, 14);
+        var copyable = new SelectableTextBlock
+        {
+            Text = message,
+            FontFamily = text.FontFamily,
+            FontSize = text.FontSize,
+            Foreground = text.Foreground,
+            TextWrapping = text.TextWrapping,
+        };
+        var window = look.Dialog(LinuxStrings.App_Name, 440, new StackPanel
+        {
+            Margin = new Thickness(24),
+            Spacing = 18,
+            Children = { copyable, Look.Footer(ok) },
+        });
         window.Topmost = true;
         ok.Click += (_, _) => Finish(window, closed, true);
         Present(window, owner, closed, false, ok);
