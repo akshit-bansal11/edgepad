@@ -39,6 +39,41 @@ public sealed class ScreenLockTests
     }
 
     [Fact]
+    public void AHungScreenSaverIsNotAskedForEveryInput()
+    {
+        long now = 0;
+        var asked = 0;
+        var sessions = 0;
+        using var screen = new ScreenLock(
+            250,
+            () => now,
+            () =>
+            {
+                sessions++;
+                return Properties("active", false);
+            },
+            () =>
+            {
+                asked++;
+                now += 2000;
+                return null;
+            });
+
+        Assert.False(screen.Locked());
+        Assert.False(screen.Locked());
+        Assert.Equal(1, sessions);
+
+        now += 250;
+        Assert.False(screen.Locked());
+        Assert.Equal(2, sessions);
+        Assert.Equal(1, asked);
+
+        now += 10_000;
+        Assert.False(screen.Locked());
+        Assert.Equal(2, asked);
+    }
+
+    [Fact]
     public void InputIsHeldOnlyWhileAViewIsOpenOnALockedScreen()
     {
         var locked = true;

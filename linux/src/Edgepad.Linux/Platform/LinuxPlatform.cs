@@ -76,7 +76,7 @@ internal sealed partial class LinuxPlatform : IPlatform, IMacroRunner, IDisposab
 
     public LinuxPlatform(Func<bool>? locked = null)
     {
-        screenLock = locked is null ? new ScreenLock() : null;
+        screenLock = locked is null ? new ScreenLock(holdMs: 250) : null;
         this.locked = locked ?? screenLock!.Locked;
         worker = new Worker(Apply);
     }
