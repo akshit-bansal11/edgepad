@@ -150,6 +150,12 @@ class ClipboardBridgeTest {
         assertEquals(1, scaled(1, 0.001))
     }
 
+    @Test
+    fun aReadStopsAtItsCap() {
+        assertEquals(3, readCapped(ByteArray(3).inputStream(), 3)?.size)
+        assertNull(readCapped(ByteArray(4).inputStream(), 3))
+    }
+
     private class FakeDevice : ClipboardDevice {
         var current: ClipboardContent? = null
         val writes = ArrayList<ClipboardContent>()

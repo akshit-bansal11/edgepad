@@ -126,7 +126,7 @@ class AndroidClipboard(
         val uri = item.uri
         return when {
             uri != null && (description.hasMimeType(IMAGE_ANY) || isImage(uri)) -> readImage(uri)
-            description.hasMimeType(TEXT_ANY) -> textOf(item.coerceToText(context).toString())
+            description.hasMimeType(TEXT_ANY) -> readText(item)?.let(::textOf)
             else -> null
         }
     }
@@ -165,7 +165,7 @@ class AndroidClipboard(
     fun readImage(uri: Uri): ClipboardContent? {
         if (uri.scheme != ContentResolver.SCHEME_CONTENT) return null
         return try {
-            val original = resolver.openInputStream(uri)?.use { readCapped(it) }
+            val original = resolver.openInputStream(uri)?.use { readCapped(it, ClipboardSync.MAX_IMAGE_BYTES) }
             val png = original?.takeIf(::isPngSignature) ?: shrunkPng(uri)
             png?.let { ClipboardContent(BlobKind.CLIP_IMAGE, it) }
         } catch (e: IOException) {
@@ -182,19 +182,24 @@ class AndroidClipboard(
         }
     }
 
-    // One byte past the cap says it is over, and no more than that is held.
-    private fun readCapped(input: InputStream): ByteArray? {
-        val out = ByteArrayOutputStream()
-        val buffer = ByteArray(BUFFER_BYTES)
-        var total = 0L
-        while (true) {
-            val n = input.read(buffer)
-            if (n < 0) break
-            total += n
-            if (total > ClipboardSync.MAX_IMAGE_BYTES) return null
-            out.write(buffer, 0, n)
+    // A clip that names a text file is that file's content, which may be any size: it is read through the cap, never
+    // whole. Anything else is in memory already, or is only its own address.
+    private fun readText(item: ClipData.Item): String? {
+        val uri = item.uri
+        if (item.text != null || uri?.scheme != ContentResolver.SCHEME_CONTENT) {
+            return item.coerceToText(context).toString()
         }
-        return out.toByteArray()
+        return try {
+            resolver.openTypedAssetFileDescriptor(uri, TEXT_ANY, null)?.use { file ->
+                file.createInputStream().use { readCapped(it, ClipboardSync.MAX_TEXT_BYTES) }?.decodeToString()
+            }
+        } catch (e: IOException) {
+            Log.w(TAG, "Clipboard: the text could not be read: ${e.javaClass.simpleName}")
+            null
+        } catch (e: SecurityException) {
+            Log.w(TAG, "Clipboard: the text is not ours to read")
+            null
+        }
     }
 
     // ponytail: a photo as a 4 MiB PNG is far smaller than the photo. JPEG on the wire would keep more, and needs a
@@ -234,7 +239,6 @@ class AndroidClipboard(
         const val TEXT_ANY = "text/*"
         const val IMAGE_ANY = "image/*"
         const val IMAGE_PREFIX = "image/"
-        const val BUFFER_BYTES = 8192
 
         /** PNG is lossless and takes no quality; the number is ignored. */
         const val PNG_QUALITY = 100
@@ -285,3 +289,21 @@ internal fun fittedEncoding(
 /** True when [data] starts with the PNG signature, so it needs no re-encoding. */
 internal fun isPngSignature(data: ByteArray): Boolean =
     data.size >= PNG_SIGNATURE.size && data.copyOf(PNG_SIGNATURE.size).contentEquals(PNG_SIGNATURE)
+
+/** All of [input], or null when it holds more than [cap] bytes; no more than that is kept while finding out. */
+internal fun readCapped(
+    input: InputStream,
+    cap: Long,
+): ByteArray? {
+    val out = ByteArrayOutputStream()
+    val buffer = ByteArray(8 * 1024)
+    var total = 0L
+    while (true) {
+        val n = input.read(buffer)
+        if (n < 0) break
+        total += n
+        if (total > cap) return null
+        out.write(buffer, 0, n)
+    }
+    return out.toByteArray()
+}
