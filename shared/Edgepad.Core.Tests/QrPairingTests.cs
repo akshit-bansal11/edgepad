@@ -186,6 +186,19 @@ public sealed class QrPairingTests : IDisposable
     }
 
     [Fact]
+    public async Task APlayerTwoPairingWinsOverAnOlderFullControlCode()
+    {
+        var address = LinkResponder.AddressOf(PhoneId);
+        var secret = qr.Issue(promised: trust.Restrictions);
+        Assert.True(trust.Grant(address, playerTwoOnly: true));
+
+        var (_, result) = await ScanAsync(secret);
+
+        Assert.Null(result);
+        Assert.True(trust.IsPlayerTwoOnly(address));
+    }
+
+    [Fact]
     public async Task AScannedCodePairsWithoutTypingAndIsSpent()
     {
         var secret = qr.Issue();

@@ -427,6 +427,12 @@ internal sealed class TrustStore(string path, Func<long>? clock = null)
     /// <summary>Writes <paramref name="address"/> down after <paramref name="trusted"/>. Called under the lock.</summary>
     private void Save(List<(string Address, bool PlayerTwoOnly)> trusted, string address, bool playerTwoOnly)
     {
+        // A mark set by a pairing or the trust question is a later word than a QR code already on the screen.
+        if (playerTwoOnly)
+        {
+            restrictions++;
+        }
+
         try
         {
             PrivateStorage.Replace(path, temp => File.WriteAllLines(temp, trusted.Append((address, playerTwoOnly)).Select(Line)));
