@@ -70,6 +70,8 @@ private final class QrWindow: NSObject, NSWindowDelegate {
     private var deadline: TimeInterval = 0
     private var tick: Timer?
     private var closed = false
+    /// The phone's input is held while the code is on screen.
+    private var hold: PromptGate.Hold?
 
     init(qr: QrPairing, picture: NSImage, onClosed: @escaping (QrWindow) -> Void) {
         self.qr = qr
@@ -111,6 +113,7 @@ private final class QrWindow: NSObject, NSWindowDelegate {
             RunLoop.main.add(tick, forMode: .common)
         }
         reveal()
+        hold = PromptGate.shared.hold()
     }
 
     /// The code drawn black on white: CoreImage's QR at correction level M, one module to a whole number of points,
@@ -183,6 +186,7 @@ private final class QrWindow: NSObject, NSWindowDelegate {
     func windowWillClose(_ notification: Notification) {
         guard !closed else { return }
         closed = true
+        hold?.close()
         tick?.invalidate()
         tick = nil
         qr.onSpent = nil

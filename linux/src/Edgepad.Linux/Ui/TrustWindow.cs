@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Threading;
+using Edgepad.Injection;
 using Edgepad.Platform;
 
 namespace Edgepad.Ui;
@@ -72,8 +73,12 @@ internal static class TrustWindow
             dont.Focus();
             enable.Start();
         };
+        // A connected phone may not press Trust itself: its input is held while the question is up.
+        IDisposable? held = null;
+        window.Opened += (_, _) => held = PromptGate.Shared.Open();
         window.Closed += (_, _) =>
         {
+            held?.Dispose();
             enable.Stop();
             answer.TrySetResult(false);
         };

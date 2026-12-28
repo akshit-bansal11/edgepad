@@ -64,6 +64,8 @@ private final class PairingWindow: NSObject, NSWindowDelegate, NSTextFieldDelega
     /// Set once the window says how the code went: it no longer asks, and is no longer withdrawn.
     private var told = false
     private var tick: Timer?
+    /// The phone's input is held until nothing is asked any more.
+    private var hold: PromptGate.Hold?
     /// The window holds itself while it shows an outcome: the pairing lets go of its question when it ends.
     private var keepAlive: PairingWindow?
 
@@ -121,6 +123,7 @@ private final class PairingWindow: NSObject, NSWindowDelegate, NSTextFieldDelega
         // Not activated and not key: typing meant for another app must not land in the code box. The owner clicks
         // the box, and the Dock icon bounces to say a question waits.
         reveal(from: origin)
+        hold = PromptGate.shared.hold()
         logo.play()
         NSApp.requestUserAttention(.criticalRequest)
         Announce.say(
@@ -189,6 +192,7 @@ private final class PairingWindow: NSObject, NSWindowDelegate, NSTextFieldDelega
         guard panel.isVisible else { return }
         answered = true
         told = true
+        hold?.close()
         keepAlive = self
         stopTicking()
         ask.stringValue = message
@@ -241,6 +245,7 @@ private final class PairingWindow: NSObject, NSWindowDelegate, NSTextFieldDelega
     func windowWillClose(_ notification: Notification) {
         logo.stop()
         stopTicking()
+        hold?.close()
         if !answered {
             answered = true
             onCancelled()
@@ -256,6 +261,7 @@ private final class PairingWindow: NSObject, NSWindowDelegate, NSTextFieldDelega
 
     private func close() {
         stopTicking()
+        hold?.close()
         if panel.isVisible {
             panel.close()
         }

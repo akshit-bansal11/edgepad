@@ -207,18 +207,25 @@ public final class Dispatcher {
     /// it does for `lastInput`: the phone sends some on its own, as soon as it connects.
     public private(set) var lastUsed: TimeInterval = 0
 
+    /// Held while the Mac asks something that gives rights: what the phone presses, points or starts is dropped too.
+    private let prompts: PromptGate
+    private var promptWatch: PromptGate.Watch?
+
     public init(
         input: InputSink,
         speakers: LevelControl,
         microphone: LevelControl,
         brightness: BrightnessControl,
-        display: DisplayRates
+        display: DisplayRates,
+        prompts: PromptGate = .shared
     ) {
+        self.prompts = prompts
         self.input = input
         self.speakers = speakers
         self.microphone = microphone
         self.brightness = brightness
         self.display = display
+        promptWatch = prompts.onOpen { [weak self] in self?.input.releaseAll() }
     }
 
     public func handle(_ frame: Frame) {
@@ -231,7 +238,7 @@ public final class Dispatcher {
         default:
             break
         }
-        if (presses(frame) && inputHeld?() == true) || !carry(frame) {
+        if (presses(frame) && (prompts.held || inputHeld?() == true)) || !carry(frame) {
             dropped += 1
         }
     }

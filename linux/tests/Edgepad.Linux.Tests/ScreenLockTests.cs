@@ -1,4 +1,6 @@
 using Edgepad.Dispatch;
+using Edgepad.Injection;
+using Edgepad.Input;
 using Edgepad.Macros;
 using Edgepad.Platform;
 using Edgepad.Protocol;
@@ -132,6 +134,40 @@ public sealed class ScreenLockTests
         dispatcher.Handle(new RunAction((byte)ActionId.MacroBase));
         dispatcher.Handle(new Text((byte)TextKind.SceneRun, "1"));
         Assert.Equal(2, macros.Ran);
+    }
+
+    [Fact]
+    public void AQuestionOnScreenHoldsInputWithNoViewOpen()
+    {
+        var gate = new PromptGate();
+        var macros = new OneMacro();
+        using var platform = new LinuxPlatform(() => false, gate);
+        var dispatcher = new Dispatcher(platform, macros);
+
+        var question = gate.Open();
+        dispatcher.Handle(new RunAction((byte)ActionId.MacroBase));
+        Assert.True(platform.InputHeld);
+        Assert.Equal(0, macros.Ran);
+
+        question.Dispose();
+        dispatcher.Handle(new RunAction((byte)ActionId.MacroBase));
+        Assert.Equal(1, macros.Ran);
+    }
+
+    [Fact]
+    public void AQuestionLetsGoOfWhatIsDownAndTakesNoNewPress()
+    {
+        var gate = new PromptGate();
+        using var input = new LinuxInput(gate);
+        input.Key(0x41, true);
+        input.Button(0, true);
+        Assert.Equal(2, input.HeldCount);
+
+        using var question = gate.Open();
+        Assert.Equal(0, input.HeldCount);
+
+        input.Key(0x41, true);
+        Assert.Equal(0, input.HeldCount);
     }
 
     [Theory]

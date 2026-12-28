@@ -4,6 +4,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Threading;
+using Edgepad.Injection;
 using Edgepad.Net;
 
 namespace Edgepad.Ui;
@@ -71,6 +72,9 @@ internal static class PairingWindow
         var closed = false;
         var tick = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) };
 
+        // The phone's input is held from the window going up until nothing is asked any more.
+        IDisposable? held = null;
+
         void Withdraw()
         {
             if (told || closed)
@@ -99,6 +103,7 @@ internal static class PairingWindow
 
             answered = true;
             told = true;
+            held?.Dispose();
             tick.Stop();
             ask.Text = message;
             access.IsVisible = false;
@@ -175,6 +180,7 @@ internal static class PairingWindow
         tick.Tick += (_, _) => Count();
         window.Opened += (_, _) =>
         {
+            held = PromptGate.Shared.Open();
             code.Focus();
             Count();
             tick.Start();
@@ -184,6 +190,7 @@ internal static class PairingWindow
         window.Closed += (_, _) =>
         {
             closed = true;
+            held?.Dispose();
             tick.Stop();
             if (!answered)
             {

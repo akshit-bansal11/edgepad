@@ -4,6 +4,7 @@ using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Threading;
+using Edgepad.Injection;
 using Edgepad.Net;
 using Edgepad.Network;
 
@@ -30,6 +31,9 @@ internal sealed class PairPhoneWindow
     private readonly DispatcherTimer tick = new() { Interval = TimeSpan.FromMilliseconds(250) };
     private long deadline;
     private bool closed;
+
+    // The phone's input is held while the code is on screen.
+    private IDisposable? held;
 
     private PairPhoneWindow(QrPairing qr, string text)
     {
@@ -63,6 +67,7 @@ internal sealed class PairPhoneWindow
         Replace(text);
         tick.Start();
         window.Show();
+        held = PromptGate.Shared.Open();
     }
 
     /// <summary>The countdown text, whole seconds as m:ss.</summary>
@@ -120,6 +125,7 @@ internal sealed class PairPhoneWindow
         }
 
         closed = true;
+        held?.Dispose();
         tick.Stop();
         qr.Spent -= spent;
         qr.Withdraw();
