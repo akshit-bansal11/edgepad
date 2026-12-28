@@ -5,8 +5,11 @@ import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.math.abs
+import kotlin.math.hypot
 
 class GamepadPlacesTest {
+    private val round = setOf(ControlKind.BUTTON, ControlKind.STICK)
+
     /** Sideways phones from 16:9 to 21:9, in dp. */
     private val screens = listOf(640f to 360f, 720f to 360f, 780f to 360f, 840f to 360f, 914f to 411f, 960f to 411f)
 
@@ -26,7 +29,11 @@ class GamepadPlacesTest {
                     for (b in controls.drop(i + 1)) {
                         val apartX = abs(a.x - b.x) * w >= halfW + ControlGeometry.width(b) / 2
                         val apartY = abs(a.y - b.y) * h >= halfH + ControlGeometry.height(b) / 2
-                        assertTrue("$where ${b.id}", apartX || apartY)
+                        // Two round controls only need their circles apart.
+                        val circles = a.kind in round && b.kind in round
+                        val between = hypot((a.x - b.x) * w, (a.y - b.y) * h)
+                        val apartRound = circles && between >= halfW + ControlGeometry.width(b) / 2
+                        assertTrue("$where ${b.id}", apartX || apartY || apartRound)
                     }
                 }
             }

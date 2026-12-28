@@ -31,6 +31,7 @@ import me.akshitbansal.edgepad.protocol.PadButton
 import me.akshitbansal.edgepad.protocol.PadStatus
 import me.akshitbansal.edgepad.stateDescriptionCompat
 import kotlin.math.abs
+import kotlin.math.hypot
 import kotlin.math.atan2
 import kotlin.math.hypot
 import kotlin.math.roundToInt
@@ -211,7 +212,11 @@ class GamepadScreen(
             val sinks = controls[i].kind == ControlKind.BUTTON || controls[i].kind == ControlKind.SHOULDER
             if (!sinks || faces.getOrNull(i)?.ruler == true) return
             val scale = if (pressed[i]) SUNK else 1f
-            view.animate().scaleX(scale).scaleY(scale).setDuration(Motion.ms(if (pressed[i]) PRESS_IN else PRESS_OUT))
+            view
+                .animate()
+                .scaleX(scale)
+                .scaleY(scale)
+                .setDuration(Motion.ms(if (pressed[i]) PRESS_IN else PRESS_OUT))
         }
 
         // The keyboard-mode line: bold dim text on a card pill, with the same soft line under it on the
