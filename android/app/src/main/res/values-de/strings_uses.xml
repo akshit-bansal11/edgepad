@@ -66,7 +66,7 @@
     <item>Tempotest</item>
   </string-array>
   <string-array name="uses_in_values">
-    <item>Was gerade läuft und in welcher App, Lautstärke, Helligkeit, Anzeigegröße und Bildwiederholraten, Name und System des Laptops, Akku des Laptops und seiner Bluetooth-Geräte sowie der Name des Audioausgangs.</item>
+    <item>Was gerade läuft und in welcher App, Lautstärke, Helligkeit, Anzeigegröße und Bildwiederholraten, Name und System des Laptops, Akku des Laptops und der damit verbundenen Geräte sowie der Name des Audioausgangs.</item>
     <item>Makronamen und -symbole sowie eine Liste der Apps, die du als Makro hinzufügen kannst. Nie die Pfade oder Befehle dahinter.</item>
     <item>Ein Screenshot oder eine Aufnahme nur, wenn du „Aufs Handy“ gewählt hast, und Dateien, die du vom Laptop sendest.</item>
     <item>Kopierter Text oder ein Bild, wenn die Zwischenablage-Freigabe an ist, und die Benachrichtigungen des Laptops (App, Titel, kurzer Text), wenn beide Benachrichtigungs-Schalter an sind. Nie protokolliert.</item>

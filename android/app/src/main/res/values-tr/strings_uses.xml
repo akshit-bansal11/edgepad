@@ -66,7 +66,7 @@
     <item>Hız testi</item>
   </string-array>
   <string-array name="uses_in_values">
-    <item>Şu an çalan şey ve hangi uygulamada olduğu, ses, parlaklık, ekran boyutu ve yenileme hızları, bilgisayarın adı ve sistemi, bilgisayarın ve Bluetooth cihazlarının pili ve ses çıkışının adı.</item>
+    <item>Şu an çalan şey ve hangi uygulamada olduğu, ses, parlaklık, ekran boyutu ve yenileme hızları, bilgisayarın adı ve sistemi, bilgisayarın ve bağlı cihazların pili ve ses çıkışının adı.</item>
     <item>Makro adları ve simgeleri ile makro olarak eklenebilecek uygulamaların listesi. Arkasındaki yollar ya da komutlar hiçbir zaman gösterilmez.</item>
     <item>Yalnızca Telefona kaydet’i seçtiyseniz bir ekran görüntüsü ya da kayıt ve bilgisayardan gönderdiğiniz dosyalar.</item>
     <item>Pano paylaşımı açıksa kopyalanan metin ya da resim; iki bildirim anahtarı da açıksa bilgisayarın bildirimleri (uygulama, başlık, kısa metin). Hiçbir zaman kaydedilmez.</item>

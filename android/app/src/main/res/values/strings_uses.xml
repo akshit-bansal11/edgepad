@@ -69,7 +69,7 @@
     <item>Speed test</item>
   </string-array>
   <string-array name="uses_in_values">
-    <item>What is playing and in which app, volume, brightness, display size and refresh rates, the laptop’s name and system, the battery of the laptop and of its Bluetooth devices, and the name of the audio output.</item>
+    <item>What is playing and in which app, volume, brightness, display size and refresh rates, the laptop’s name and system, the battery of the laptop and of the devices connected to it, and the name of the audio output.</item>
     <item>Macro names and icons, and a list of apps you can add as a macro. Never the paths or commands behind them.</item>
     <item>A screenshot or recording only if you chose Save to Phone, and files you send from the laptop.</item>
     <item>Copied text or an image if clipboard sharing is on, and the laptop’s notifications (app, title, short text) if both notification switches are on. Never logged.</item>

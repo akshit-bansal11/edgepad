@@ -66,7 +66,7 @@
     <item>Test de débit</item>
   </string-array>
   <string-array name="uses_in_values">
-    <item>Ce qui est en lecture et dans quelle application, le volume, la luminosité, la taille d’affichage et les fréquences d’actualisation, le nom et le système de l’ordinateur, la batterie de l’ordinateur et de ses appareils Bluetooth, et le nom de la sortie audio.</item>
+    <item>Ce qui est en lecture et dans quelle application, le volume, la luminosité, la taille d’affichage et les fréquences d’actualisation, le nom et le système de l’ordinateur, la batterie de l’ordinateur et des appareils qui y sont connectés, et le nom de la sortie audio.</item>
     <item>Noms et icônes des macros, et liste des applications que vous pouvez ajouter comme macro. Jamais les chemins ni les commandes qui se cachent derrière.</item>
     <item>Une capture ou un enregistrement seulement si vous avez choisi Vers le téléphone, et les fichiers que vous envoyez depuis l’ordinateur.</item>
     <item>Texte ou image copiés si le partage du presse-papiers est activé, et notifications de l’ordinateur (application, titre, texte court) si les deux interrupteurs de notifications sont activés. Jamais enregistrées.</item>

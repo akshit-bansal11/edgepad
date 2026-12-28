@@ -66,7 +66,7 @@
     <item>Prueba de velocidad</item>
   </string-array>
   <string-array name="uses_in_values">
-    <item>Qué se reproduce y en qué app, volumen, brillo, tamaño de pantalla y frecuencias de actualización, el nombre y el sistema de la laptop, la batería de la laptop y la de sus dispositivos Bluetooth, y el nombre de la salida de audio.</item>
+    <item>Qué se reproduce y en qué app, volumen, brillo, tamaño de pantalla y frecuencias de actualización, el nombre y el sistema de la laptop, la batería de la laptop y la de los dispositivos conectados a ella, y el nombre de la salida de audio.</item>
     <item>Nombres e iconos de las macros, y una lista de apps que puedes añadir como macro. Nunca las rutas ni los comandos que hay detrás.</item>
     <item>Una captura o grabación solo si elegiste Al móvil, y los archivos que envías desde la laptop.</item>
     <item>Texto o imagen copiados si compartir portapapeles está activado, y las notificaciones de la laptop (app, título y texto corto) si ambos interruptores de notificaciones están activos. Nunca se registran.</item>

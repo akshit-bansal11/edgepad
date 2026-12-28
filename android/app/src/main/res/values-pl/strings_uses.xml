@@ -66,7 +66,7 @@
     <item>Test prędkości</item>
   </string-array>
   <string-array name="uses_in_values">
-    <item>Co jest odtwarzane i w jakiej aplikacji, głośność, jasność, rozmiar ekranu i częstotliwości odświeżania, nazwa i system laptopa, bateria laptopa i jego urządzeń Bluetooth oraz nazwa wyjścia audio.</item>
+    <item>Co jest odtwarzane i w jakiej aplikacji, głośność, jasność, rozmiar ekranu i częstotliwości odświeżania, nazwa i system laptopa, bateria laptopa i podłączonych do niego urządzeń oraz nazwa wyjścia audio.</item>
     <item>Nazwy i ikony makr oraz lista aplikacji, które można dodać jako makro. Nigdy ścieżki ani polecenia, które za nimi stoją.</item>
     <item>Zrzut ekranu lub nagranie tylko wtedy, gdy wybrano Zapisz na telefonie, oraz pliki wysłane z laptopa.</item>
     <item>Skopiowany tekst lub obraz, gdy udostępnianie schowka jest włączone, oraz powiadomienia laptopa (aplikacja, tytuł, krótki tekst), gdy włączone są oba przełączniki powiadomień. Nigdy nie są zapisywane w dzienniku.</item>

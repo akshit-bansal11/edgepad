@@ -66,7 +66,7 @@
     <item>Snelheidstest</item>
   </string-array>
   <string-array name="uses_in_values">
-    <item>Wat er speelt en in welke app, volume, helderheid, schermgrootte en verversingsfrequenties, de naam en het systeem van de laptop, de batterij van de laptop en van zijn Bluetooth-apparaten, en de naam van de audio-uitvoer.</item>
+    <item>Wat er speelt en in welke app, volume, helderheid, schermgrootte en verversingsfrequenties, de naam en het systeem van de laptop, de batterij van de laptop en van de aangesloten apparaten, en de naam van de audio-uitvoer.</item>
     <item>Macronamen en -pictogrammen, en een lijst met apps die je als macro kunt toevoegen. Nooit de paden of opdrachten erachter.</item>
     <item>Een schermafbeelding of opname alleen als je Opslaan op telefoon hebt gekozen, en bestanden die je vanaf de laptop stuurt.</item>
     <item>Gekopieerde tekst of een afbeelding als Klembord delen aanstaat, en de meldingen van de laptop (app, titel, korte tekst) als beide meldingsschakelaars aanstaan. Nooit gelogd.</item>

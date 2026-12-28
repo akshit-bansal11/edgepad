@@ -66,7 +66,7 @@
     <item>Test di velocità</item>
   </string-array>
   <string-array name="uses_in_values">
-    <item>Cosa è in riproduzione e in quale app, volume, luminosità, dimensione del display e frequenze di aggiornamento, nome e sistema del portatile, batteria del portatile e dei suoi dispositivi Bluetooth, e il nome dell’uscita audio.</item>
+    <item>Cosa è in riproduzione e in quale app, volume, luminosità, dimensione del display e frequenze di aggiornamento, nome e sistema del portatile, batteria del portatile e dei dispositivi collegati, e il nome dell’uscita audio.</item>
     <item>Nomi e icone delle macro, e un elenco di app che puoi aggiungere come macro. Mai i percorsi né i comandi dietro di esse.</item>
     <item>Uno screenshot o una registrazione solo se hai scelto Salva sul telefono, e i file che invii dal portatile.</item>
     <item>Testo o immagine copiati se la condivisione appunti è attiva, e le notifiche del portatile (app, titolo, testo breve) se entrambi gli interruttori delle notifiche sono attivi. Mai registrate.</item>
