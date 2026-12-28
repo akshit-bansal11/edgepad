@@ -370,8 +370,7 @@ abstract class MediaSender(
         key: Boolean,
         picturedUs: Long,
     ) {
-        // Nothing from behind a lock leaves, even if the news of the lock is still on its way.
-        if (stopForLock()) return
+        if (ended || dark) return
         encoded++
         // A screen's alone: a camera's pictures are timed by another clock.
         if (flex != null) stats.captured(picturedUs, System.nanoTime() / NANOS_PER_US)
@@ -400,7 +399,7 @@ abstract class MediaSender(
         header.putShort(window.delayMs.toShort())
         // This phone's own work only: a write waits for the link, which the round trips and the window judge.
         flex?.worked(SystemClock.elapsedRealtime() - now)
-        // Looked at once more, right before the write.
+        // Right before the write: nothing from behind a lock leaves, even if the news of the lock is still on its way.
         if (stopForLock()) return
         send(MediaWire.FRAME, payload)
         sent++
