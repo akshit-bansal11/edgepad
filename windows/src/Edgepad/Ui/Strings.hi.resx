@@ -1131,4 +1131,7 @@
   <data name="Window_ClickHint" xml:space="preserve">
     <value>राइट-क्लिक: वापस। मिडल-क्लिक: होम।</value>
   </data>
+  <data name="Integrations_ConnectFailed" xml:space="preserve">
+    <value>कनेक्ट नहीं हो सका</value>
+  </data>
 </root>

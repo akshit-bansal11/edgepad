@@ -1131,4 +1131,7 @@ Les téléphones approuvés ont été oubliés, mais le code PIN n’a pas pu ê
   <data name="Window_ClickHint" xml:space="preserve">
     <value>Clic droit : Retour. Clic du milieu : Accueil.</value>
   </data>
+  <data name="Integrations_ConnectFailed" xml:space="preserve">
+    <value>Connexion impossible</value>
+  </data>
 </root>

@@ -17,6 +17,12 @@ internal enum AgentState
 
     /// <summary>Edgepad could not run the commands; <see cref="AgentStatus.Commands"/> holds them for the owner.</summary>
     ManualSteps,
+
+    /// <summary>The last Connect failed.</summary>
+    ConnectFailed,
+
+    /// <summary>The app's file has to be renamed first; <see cref="AgentStatus.Commands"/> says so.</summary>
+    RenameApp,
 }
 
 /// <summary>One agent's row: its state, the exact commands for the Copy box (ManualSteps only), and whether open sessions must restart.</summary>

@@ -1131,4 +1131,7 @@ Zaufane telefony zapomniano, ale nie udało się zresetować PIN: nie można by�
   <data name="Window_ClickHint" xml:space="preserve">
     <value>Prawy przycisk: Wstecz. Środkowy przycisk: Ekran główny.</value>
   </data>
+  <data name="Integrations_ConnectFailed" xml:space="preserve">
+    <value>Nie udało się połączyć</value>
+  </data>
 </root>

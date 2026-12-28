@@ -1131,4 +1131,7 @@
   <data name="Window_ClickHint" xml:space="preserve">
     <value>النقر بالزر الأيمن: رجوع. النقر بالزر الأوسط: الشاشة الرئيسية.</value>
   </data>
+  <data name="Integrations_ConnectFailed" xml:space="preserve">
+    <value>تعذّر الاتصال</value>
+  </data>
 </root>

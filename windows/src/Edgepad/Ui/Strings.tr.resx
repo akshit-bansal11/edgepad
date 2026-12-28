@@ -1121,4 +1121,7 @@ Güvenilen telefonlar unutuldu ama PIN sıfırlanamadı: bir ayar dosyası kald�
   <data name="Window_ClickHint" xml:space="preserve">
     <value>Sağ tık: Geri. Orta tık: Ana ekran.</value>
   </data>
+  <data name="Integrations_ConnectFailed" xml:space="preserve">
+    <value>Bağlanılamadı</value>
+  </data>
 </root>

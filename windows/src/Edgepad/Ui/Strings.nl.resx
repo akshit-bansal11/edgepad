@@ -1112,4 +1112,7 @@
   <data name="Window_ClickHint" xml:space="preserve">
     <value>Rechtsklik: Terug. Middelklik: Startscherm.</value>
   </data>
+  <data name="Integrations_ConnectFailed" xml:space="preserve">
+    <value>Verbinden mislukt</value>
+  </data>
 </root>

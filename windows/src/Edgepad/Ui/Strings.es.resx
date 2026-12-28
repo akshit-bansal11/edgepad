@@ -1131,4 +1131,7 @@ Se olvidaron los teléfonos de confianza, pero no se pudo restablecer el PIN: no
   <data name="Window_ClickHint" xml:space="preserve">
     <value>Clic derecho: Atrás. Clic central: Inicio.</value>
   </data>
+  <data name="Integrations_ConnectFailed" xml:space="preserve">
+    <value>No se pudo conectar</value>
+  </data>
 </root>

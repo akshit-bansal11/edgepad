@@ -234,6 +234,10 @@ internal sealed class DevelopersWindow : Form
             // An escape from an async void handler ends the tray app; the row says where things stand instead.
             Log.Write($"{id} {(connected ? "disconnect" : "connect")} failed: {e.GetType().Name}");
             result = actions.Status(id);
+            if (!connected && result.State == AgentState.NotConnected)
+            {
+                result = new AgentStatus(AgentState.ConnectFailed);
+            }
         }
 
         if (IsDisposed)

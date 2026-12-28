@@ -1131,4 +1131,7 @@ Die vertrauten Handys wurden vergessen, aber die PIN konnte nicht zurückgesetzt
   <data name="Window_ClickHint" xml:space="preserve">
     <value>Rechtsklick: Zurück. Mittelklick: Startbildschirm.</value>
   </data>
+  <data name="Integrations_ConnectFailed" xml:space="preserve">
+    <value>Verbindung fehlgeschlagen</value>
+  </data>
 </root>

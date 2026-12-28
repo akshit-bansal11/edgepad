@@ -193,6 +193,12 @@ internal sealed partial class WindowsIntegrations : IDisposable
             ? Map(await Task.Run(() => hookConfig.Connect(agent)).ConfigureAwait(false))
             : Map(await installer.ConnectAsync(agent, CancellationToken.None).ConfigureAwait(false));
 
+        // A Connect that ends where it began failed, and the row says so.
+        if (status.State == AgentState.NotConnected)
+        {
+            status = status with { State = AgentState.ConnectFailed };
+        }
+
         // Claude Code, Gemini CLI and OpenCode read their plugins or hooks when a session starts: the row says to restart open ones.
         if (agent is AgentToken.Claude or AgentToken.Gemini or AgentToken.OpenCode && status.State == AgentState.Connected)
         {
@@ -282,6 +288,7 @@ internal sealed partial class WindowsIntegrations : IDisposable
         PluginState.Connected => new AgentStatus(AgentState.Connected),
         PluginState.RestartSessions => new AgentStatus(AgentState.Connected, Restart: true),
         PluginState.AwaitingTrust => new AgentStatus(AgentState.AwaitingTrust),
+        PluginState.ManualSteps when result.Rename => new AgentStatus(AgentState.RenameApp, result.Commands[0]),
         PluginState.ManualSteps => new AgentStatus(AgentState.ManualSteps, string.Join(Environment.NewLine, result.Commands)),
         PluginState.CliNotFound => new AgentStatus(AgentState.NotFound, string.Join(Environment.NewLine, result.Commands)),
         PluginState.UpdateCodex => new AgentStatus(AgentState.UpdateCodex),

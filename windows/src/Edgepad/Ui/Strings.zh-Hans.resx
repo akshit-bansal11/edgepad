@@ -1131,4 +1131,7 @@ Wi-Fi 和 USB 配对未能忘记：它们的文件无法删除或清空。Edgepa
   <data name="Window_ClickHint" xml:space="preserve">
     <value>右键单击：返回。中键单击：主屏幕。</value>
   </data>
+  <data name="Integrations_ConnectFailed" xml:space="preserve">
+    <value>无法连接</value>
+  </data>
 </root>

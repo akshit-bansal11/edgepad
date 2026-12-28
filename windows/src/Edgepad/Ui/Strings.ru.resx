@@ -1131,4 +1131,7 @@
   <data name="Window_ClickHint" xml:space="preserve">
     <value>Правая кнопка: «Назад». Средняя кнопка: «Домой».</value>
   </data>
+  <data name="Integrations_ConnectFailed" xml:space="preserve">
+    <value>Не удалось подключиться</value>
+  </data>
 </root>
