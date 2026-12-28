@@ -44,7 +44,6 @@ import me.akshitbansal.edgepad.screens.CarryMath
 import me.akshitbansal.edgepad.screens.ControlsPopup
 import me.akshitbansal.edgepad.screens.CornersScreen
 import me.akshitbansal.edgepad.screens.DataUsesScreen
-import me.akshitbansal.edgepad.screens.LicencesScreen
 import me.akshitbansal.edgepad.screens.DeveloperHub
 import me.akshitbansal.edgepad.screens.DialFeelScreen
 import me.akshitbansal.edgepad.screens.DisplayScreen
@@ -54,6 +53,7 @@ import me.akshitbansal.edgepad.screens.GestureScreen
 import me.akshitbansal.edgepad.screens.GuideScreen
 import me.akshitbansal.edgepad.screens.HidScreen
 import me.akshitbansal.edgepad.screens.KeyboardScreen
+import me.akshitbansal.edgepad.screens.LicencesScreen
 import me.akshitbansal.edgepad.screens.OpeningScreen
 import me.akshitbansal.edgepad.screens.OverlayLayoutScreen
 import me.akshitbansal.edgepad.screens.PairCodeScreen

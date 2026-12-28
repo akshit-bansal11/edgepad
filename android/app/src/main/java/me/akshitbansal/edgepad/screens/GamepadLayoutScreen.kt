@@ -4,9 +4,9 @@ import android.app.AlertDialog
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.RectF
-import android.view.Gravity
 import android.text.InputFilter
 import android.text.InputType
+import android.view.Gravity
 import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View

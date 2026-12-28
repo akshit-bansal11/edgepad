@@ -199,10 +199,21 @@ class SystemScreen(
     private fun speedLine(speed: SpeedResult?): String =
         when (SpeedStrip.kind(speed)) {
             // The button says it, with the spinner.
-            StripKind.IDLE, StripKind.RUNNING -> ""
-            StripKind.FAILED -> ui.string(R.string.net_speed_failed)
-            StripKind.STOPPED -> ui.string(R.string.net_speed_stopped)
-            StripKind.DONE -> speed?.let(::doneLine).orEmpty()
+            StripKind.IDLE, StripKind.RUNNING -> {
+                ""
+            }
+
+            StripKind.FAILED -> {
+                ui.string(R.string.net_speed_failed)
+            }
+
+            StripKind.STOPPED -> {
+                ui.string(R.string.net_speed_stopped)
+            }
+
+            StripKind.DONE -> {
+                speed?.let(::doneLine).orEmpty()
+            }
         }
 
     private fun doneLine(speed: SpeedResult): String {

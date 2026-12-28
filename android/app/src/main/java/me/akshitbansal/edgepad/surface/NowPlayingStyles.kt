@@ -6,8 +6,8 @@ import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
 import android.graphics.Typeface
-import kotlin.math.ceil
 import me.akshitbansal.edgepad.ALPHA_SHIFT
+import kotlin.math.ceil
 
 /** What one now-playing draw shows; one holder, overwritten before each draw, so drawing allocates nothing. */
 internal class NowPlayingData {

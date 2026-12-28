@@ -86,6 +86,16 @@ private class EndOrUnder(
     /** For layout tools only (lint ViewConstructor); the app always passes its two views. */
     constructor(context: Context) : this(context, LinearLayout(context), TextView(context), 0)
 
+    // Made once: measuring allocates nothing.
+    private val wordsBeside = LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+    private val wordsAbove = LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+    private val labelBeside =
+        LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+            marginStart = gap
+        }
+    private val labelUnder =
+        LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+
     init {
         addView(words)
         addView(label)
@@ -99,21 +109,13 @@ private class EndOrUnder(
         var widest = 0f
         for (i in 0 until words.childCount) {
             val line = words.getChildAt(i) as? TextView ?: continue
-            widest = maxOf(widest, line.paint.measureText(line.text.toString()))
+            widest = maxOf(widest, line.paint.measureText(line.text, 0, line.text.length))
         }
-        val beside = widest + gap + label.paint.measureText(label.text.toString()) <= room
+        val beside = widest + gap + label.paint.measureText(label.text, 0, label.text.length) <= room
         orientation = if (beside) HORIZONTAL else VERTICAL
         gravity = if (beside) Gravity.CENTER_VERTICAL else Gravity.START
-        words.layoutParams =
-            if (beside) {
-                LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
-            } else {
-                LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-            }
-        label.layoutParams =
-            LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-                if (beside) marginStart = gap
-            }
+        words.layoutParams = if (beside) wordsBeside else wordsAbove
+        label.layoutParams = if (beside) labelBeside else labelUnder
         super.onMeasure(widthMeasureSpec, heightMeasureSpec)
     }
 }
