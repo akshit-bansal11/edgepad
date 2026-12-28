@@ -27,6 +27,9 @@ internal sealed class TrayMenu : ContextMenuStrip
     private const int StatusLineHeight = 17;
 
     private readonly int width96;
+
+    // Every row's width as last restyled: the design's, or what the longest label needs.
+    private int rowWidth;
     private bool rounded;
 
     // Known limit (UX-D25): WinForms has no interpolator, so the reveal is stepped by hand, on a timer that runs only while
@@ -101,7 +104,12 @@ internal sealed class TrayMenu : ContextMenuStrip
             Theme.RoundCorners(Handle, Palette.Line);
         }
 
+        // As wide as the longest label in this language needs, but never wider than the screen.
         var width = Theme.Scale(width96 - ((Inset + 1) * 2), DeviceDpi);
+        var needed = Items.OfType<MenuRow>().Where(row => row.Available).Select(row => row.ContentWidth(DeviceDpi)).DefaultIfEmpty().Max();
+        var room = Screen.FromPoint(Cursor.Position).WorkingArea.Width - Theme.Scale((Inset + 1) * 2, DeviceDpi);
+        width = Math.Max(width, Math.Min(needed, room));
+        rowWidth = width;
         foreach (ToolStripItem item in Items)
         {
             item.AutoSize = false;
@@ -132,7 +140,7 @@ internal sealed class TrayMenu : ContextMenuStrip
             }
         }
 
-        return new Size(Theme.Scale(width96, DeviceDpi), height);
+        return new Size(Math.Max(Theme.Scale(width96, DeviceDpi), rowWidth + Padding.Horizontal), height);
     }
 
     protected override void OnHandleCreated(EventArgs e)
@@ -362,7 +370,9 @@ internal sealed class MenuRow(string text, string glyph) : ToolStripMenuItem(tex
             Icons.Draw(graphics, Theme.IsRtl ? Icons.ChevronLeft : Icons.ChevronRight, Theme.Flip(new RectangleF(right - icon, (Height - icon) / 2f, icon, icon), row), muted);
             right -= icon + pad;
         }
-        else if (!string.IsNullOrEmpty(Hint))
+
+        // Beside a switch too: a switch that cannot be flipped has to say why.
+        if (!HasDropDownItems && !string.IsNullOrEmpty(Hint))
         {
             var hintFont = Theme.Font(Theme.Scale(13f, dpi), Weight.Regular);
             var hintWidth = TextRenderer.MeasureText(graphics, Hint, hintFont, Size.Empty, TextFormatFlags.NoPadding).Width;
@@ -379,6 +389,30 @@ internal sealed class MenuRow(string text, string glyph) : ToolStripMenuItem(tex
             Theme.Flip(new Rectangle(left, 0, right - left, Height), row),
             ink,
             (Line & ~TextFormatFlags.NoPrefix) | Theme.Start);
+    }
+
+    /// <summary>How wide this row has to be for none of its words to be cut.</summary>
+    internal int ContentWidth(int dpi)
+    {
+        var pad = Theme.Scale(8, dpi);
+        var icon = Theme.Scale(16, dpi);
+        var label = TextRenderer.MeasureText(Text, Theme.Font(Theme.Scale(14f, dpi), Weight.Regular), Size.Empty, TextFormatFlags.NoPadding).Width;
+        var width = pad + icon + Theme.Scale(10, dpi) + label + pad;
+        if (Switch)
+        {
+            width += (int)Math.Ceiling(Theme.Scale(32f, dpi)) + pad;
+        }
+
+        if (HasDropDownItems)
+        {
+            width += icon + pad;
+        }
+        else if (!string.IsNullOrEmpty(Hint))
+        {
+            width += TextRenderer.MeasureText(Hint, Theme.Font(Theme.Scale(13f, dpi), Weight.Regular), Size.Empty, TextFormatFlags.NoPadding).Width + pad;
+        }
+
+        return width;
     }
 
     /// <summary>Narrator reads the label without its access-key marker.</summary>
@@ -401,7 +435,8 @@ internal sealed class MenuRow(string text, string glyph) : ToolStripMenuItem(tex
         var width = Theme.Scale(32f, dpi);
         var height = Theme.Scale(18f, dpi);
         var track = Theme.Flip(new RectangleF(right - width, (Height - height) / 2f, width, height), row);
-        using (var fill = new SolidBrush(Checked ? palette.Accent : palette.Off))
+        var color = Checked ? palette.Accent : palette.Off;
+        using (var fill = new SolidBrush(Enabled ? color : Theme.Mix(color, palette.Card, Disabled)))
         using (var shape = Theme.Rounded(track, height / 2))
         {
             graphics.FillPath(fill, shape);
@@ -444,7 +479,16 @@ internal sealed class HeaderRow : ToolStripMenuItem
     {
         // Not a command, so the keyboard passes over it; a screen reader still reads its name and description.
         Enabled = false;
-        ripple.Tick += (_, _) => Invalidate();
+        ripple.Tick += (_, _) =>
+        {
+            // Two periods say it is waiting; after that the menu holds still.
+            if (Environment.TickCount64 - startedAt >= 2 * RipplePeriodMs)
+            {
+                ripple.Stop();
+            }
+
+            Invalidate();
+        };
         SetStatus(LaptopStatus.Starting);
     }
 

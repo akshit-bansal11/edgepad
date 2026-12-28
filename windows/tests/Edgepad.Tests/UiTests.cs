@@ -11,6 +11,20 @@ namespace Edgepad.Tests;
 public sealed class UiTests
 {
     [Fact]
+    public void TheMenuIsAsWideAsItsLongestLabel()
+    {
+        using var menu = new TrayMenu(withHeader: false);
+        var row = new MenuRow(new string('W', 40), string.Empty);
+        menu.Items.Add(row);
+
+        menu.Restyle();
+
+        Assert.True(row.Width >= row.ContentWidth(menu.DeviceDpi));
+        Assert.True(row.Width > Theme.Scale(300, menu.DeviceDpi));
+        Assert.True(menu.GetPreferredSize(Size.Empty).Width > row.Width);
+    }
+
+    [Fact]
     public void AConnectedPhoneReadsAsConnectedWithItsWay()
     {
         var status = TrayStatus.Describe(LaptopStatus.Connected("Pixel", PhoneWay.Bluetooth));
