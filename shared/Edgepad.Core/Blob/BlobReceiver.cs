@@ -27,11 +27,19 @@ internal sealed class BlobReceiver(Func<byte, long?> cap, Func<byte, byte[], byt
     private long size;
     private byte seq;
     private long spent;
+    private bool spentTold;
 
     /// <summary>Starts a blob, aborting any still open: the sender gave up on that one.</summary>
     public bool Take(BlobBegin begin)
     {
         Reset();
+        if (spent + begin.Size > MaxConnectionBytes && !spentTold)
+        {
+            // Said once: from here on clipboard pictures and the rest stop until the phone reconnects.
+            spentTold = true;
+            Log.Write($"This connection has sent {MaxConnectionBytes >> 20} MiB of clipboard and picture data: no more is taken until it reconnects");
+        }
+
         if (cap(begin.Kind) is not { } limit
             || begin.Size > limit
             || spent + begin.Size > MaxConnectionBytes
