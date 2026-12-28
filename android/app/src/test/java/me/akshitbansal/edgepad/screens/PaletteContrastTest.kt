@@ -9,8 +9,9 @@ class PaletteContrastTest {
     private fun colour(
         file: String,
         name: String,
+        source: String = "colors",
     ): Int {
-        val text = File("src/main/res/$file/colors.xml").readText()
+        val text = File("src/main/res/$file/$source.xml").readText()
         val hex = Regex("""<color name="$name">#([0-9A-Fa-f]{6})</color>""").find(text)!!.groupValues[1]
         return hex.toInt(16)
     }
@@ -39,6 +40,19 @@ class PaletteContrastTest {
             for (name in listOf("level_green", "level_yellow", "level_orange", "level_red")) {
                 val r = ratio(colour(folder, name), card)
                 assertTrue("$folder $name $r", r >= 4.5)
+            }
+        }
+    }
+
+    @Test
+    fun everyStatColourPassesAsTextOnTheCardAndGroundInBothThemes() {
+        for (folder in listOf("values", "values-night")) {
+            for (name in listOf("cpu", "gpu", "ram", "vram", "net", "up")) {
+                val hue = colour(folder, "stat_$name", "colors_widgets")
+                for (ground in listOf("panel", "card")) {
+                    val r = ratio(hue, colour(folder, ground))
+                    assertTrue("$folder stat_$name on $ground $r", r >= 4.5)
+                }
             }
         }
     }

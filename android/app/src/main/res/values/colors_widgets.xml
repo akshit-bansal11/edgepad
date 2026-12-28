@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <!-- The stat cards' hues, light set. Each is at least 3:1 on the card (#FBFBFD) as a graphic: green 4.3:1,
-       red 4.5:1, blue is the accent 5.3:1, amber 4.6:1, teal 4.1:1. The upload amber (stat_up) is 4.3:1 on the card. -->
-  <color name="stat_cpu">#1E8A3C</color>
-  <color name="stat_gpu">#D63A52</color>
+  <!-- The stat cards' hues, light set. They colour text, so each is at least 4.5:1 on the card (#FBFBFD) and on
+       the ground (#F2F3F7). On the ground: green 4.88:1, red 4.76:1, blue (the accent) 4.79:1, amber 5.14:1,
+       teal 5.13:1, upload amber (stat_up) 5.17:1. -->
+  <color name="stat_cpu">#1A7A35</color>
+  <color name="stat_gpu">#C8304A</color>
   <color name="stat_ram">#0068D6</color>
-  <color name="stat_vram">#B35C00</color>
-  <color name="stat_net">#00808A</color>
-  <color name="stat_up">#A66A00</color>
+  <color name="stat_vram">#9F5200</color>
+  <color name="stat_net">#00727B</color>
+  <color name="stat_up">#8F5B00</color>
 </resources>
