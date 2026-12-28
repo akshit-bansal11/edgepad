@@ -98,15 +98,17 @@ internal fun Ui.toggle(
 internal fun Ui.segmented(
     options: List<CharSequence>,
     selected: Int,
+    /** The unchosen options' label: set it where the track is not the theme's own. */
+    offInk: Int = palette.ink,
     onSelect: (Int) -> Unit,
-): View = segmentedControl(options, selected, false, onSelect)
+): View = segmentedControl(options, selected, false, offInk, onSelect)
 
 /** A [segmented] control that spans the whole width it is given, its options sharing it equally. */
 internal fun Ui.segmentedFull(
     options: List<CharSequence>,
     selected: Int,
     onSelect: (Int) -> Unit,
-): View = segmentedControl(options, selected, true, onSelect)
+): View = segmentedControl(options, selected, true, palette.ink, onSelect)
 
 /**
  * Shrinks every label of a segmented control, together, until its longest word fits a segment's [share] of
@@ -138,6 +140,7 @@ private fun Ui.segmentedControl(
     options: List<CharSequence>,
     selected: Int,
     stretch: Boolean,
+    offInk: Int,
     onSelect: (Int) -> Unit,
 ): View {
     val inset = dp(SEGMENT_INSET_DP)
@@ -208,6 +211,7 @@ private fun Ui.segmentedControl(
             option.typeface = if (on) Type.bold else Type.face
             option.isSelected = on
             option.stateDescriptionCompat = if (on) string(R.string.chosen) else null
+            option.setTextColor(if (on) palette.ink else offInk)
         }
         // The thumb starts at the start edge, so it slides towards the left in Arabic.
         val x = (current * cell).toFloat() * if (rtl) -1 else 1
