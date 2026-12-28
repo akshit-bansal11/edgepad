@@ -242,15 +242,16 @@ private fun annotateMove(
     fun along(
         points: FloatArray,
         away: Float,
-    ) = Track(
-        *Array(points.size + 1) {
-            if (it > last) {
-                Key(PEN_GONE, away)
-            } else {
-                Key(times[it], points[it], if (it == last) Curve.IN else Curve.LINEAR)
-            }
-        },
-    )
+    ) =
+        Track(
+            *Array(points.size + 1) {
+                if (it > last) {
+                    Key(PEN_GONE, away)
+                } else {
+                    Key(times[it], points[it], if (it == last) Curve.IN else Curve.LINEAR)
+                }
+            },
+        )
 
     val dash = Array(inkX.size) { Key(times[it], 1f - inkShare(it.toFloat() / last)) }
     return mapOf(
@@ -284,14 +285,15 @@ private fun sendMove(): Map<String, Part> {
         out: Float,
         from: Float,
         over: Float,
-    ) = Track(
-        Key(0f, 0f, Curve.OUT),
-        Key(130f, back, Curve.IN),
-        Key(400f, out),
-        Key(430f, from, Curve.OUT),
-        Key(720f, over, Curve.IN_OUT),
-        Key(850f, 0f),
-    )
+    ) =
+        Track(
+            Key(0f, 0f, Curve.OUT),
+            Key(130f, back, Curve.IN),
+            Key(400f, out),
+            Key(430f, from, Curve.OUT),
+            Key(720f, over, Curve.IN_OUT),
+            Key(850f, 0f),
+        )
 
     val shrink = Track(Key(130f, 1f, Curve.IN), Key(400f, 0.8f), Key(430f, 1f))
     val parts = HashMap<String, Part>()

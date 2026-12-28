@@ -11,8 +11,7 @@ class ControlMovesTest {
 
     private fun move(art: ControlArt) = controlMove(art, 0.4f, floatArrayOf(6f, 11f, 18f), floatArrayOf(15f, 12f, 9f))
 
-    private fun tracks(part: Part) =
-        listOfNotNull(part.dx, part.dy, part.sx, part.sy, part.turn, part.alpha, part.dash)
+    private fun tracks(part: Part) = listOfNotNull(part.dx, part.dy, part.sx, part.sy, part.turn, part.alpha, part.dash)
 
     private fun alpha(
         art: ControlArt,
@@ -41,6 +40,8 @@ class ControlMovesTest {
                 // The pen and the dot end out of sight, and the slides' stand-ins where the resting slides are.
                 if (name in setOf("pen", "dot", "f1", "f2", "f3", "w1", "w2")) continue
                 if (art == ControlArt.PRESENTER && name != "next") continue
+                // The pulse's old line ends erased, pushed past its own end.
+                if (art == ControlArt.SYSTEM && name == "old") continue
                 val offsets = listOf(part.dx, part.dy, part.turn, part.dash)
                 for (track in offsets) assertEquals("$art $name", 0f, track?.at(ACT_LENGTH, linear) ?: 0f, CLOSE)
                 for (track in listOf(part.sx, part.sy)) {
