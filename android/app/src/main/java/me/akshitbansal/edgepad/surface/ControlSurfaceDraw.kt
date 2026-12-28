@@ -123,7 +123,7 @@ internal fun ControlSurface.drawSurface(canvas: Canvas) {
             val lit = button === lockButton && locked
             surfacePainter.drawTopButton(canvas, button.hit, button.icon, button === pressedTop, lit)
         }
-        surfacePainter.drawBatteryStrip(canvas, strip, pressedStrip)
+        if (!stripHidden) surfacePainter.drawBatteryStrip(canvas, strip, pressedStrip)
     }
     // AND-A-16: the eye-off mark sits in the middle of the surface while the dials or the media are hidden.
     // Not while the hint lines show: they are drawn about the middle of the surface, where this mark would land on them.

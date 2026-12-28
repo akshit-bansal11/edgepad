@@ -2,6 +2,7 @@ package me.akshitbansal.edgepad.surface
 
 import me.akshitbansal.edgepad.link.BatteryEntry
 import me.akshitbansal.edgepad.protocol.BatteryKind
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -60,11 +61,30 @@ class BatteryListTest {
         assertEquals(200f, BatteryList.left(390f, 200f, 0f, 400f), 0f)
     }
 
+    private val pill = floatArrayOf(60f, 8f, 260f, 32f)
+
+    private fun box(at: Float) = FloatArray(BatteryList.BOX).also { BatteryList.box(pill, 320f, 224f, 16f, at, it) }
+
     @Test
-    fun aTravellingPartStartsOnTheStripAndEndsInPlace() {
-        assertEquals(-90f, BatteryList.travel(10f, 100f, 0f), 0f)
-        assertEquals(0f, BatteryList.travel(10f, 100f, 1f), 0f)
-        assertEquals(0.5f, BatteryList.scale(24f, 48f, 0f), 0f)
-        assertEquals(1f, BatteryList.scale(24f, 48f, 1f), 0f)
+    fun theBoxGrowsFromThePillWithASquareTop() {
+        assertArrayEquals(floatArrayOf(60f, -12f, 260f, 32f, 12f), box(0f), 0f)
+        assertArrayEquals(floatArrayOf(30f, -14f, 290f, 128f, 14f), box(0.5f), 0f)
+        assertArrayEquals(floatArrayOf(0f, -16f, 320f, 224f, 16f), box(1f), 0f)
+    }
+
+    @Test
+    fun aClosingPanelTurnsRoundFromWhereItStands() {
+        val stood = BatteryList.between(1f, 0f, 0.5f)
+        assertArrayEquals(box(stood), box(BatteryList.between(stood, 1f, 0f)), 0f)
+        assertArrayEquals(box(1f), box(BatteryList.between(stood, 1f, 1f)), 0f)
+    }
+
+    @Test
+    fun theStripIsGoneBeforeTheLinesShow() {
+        assertEquals(1f, BatteryList.stripAlpha(0f), 0f)
+        assertEquals(0f, BatteryList.linesAlpha(1f / 3), 0f)
+        assertEquals(0f, BatteryList.stripAlpha(1f / 3), 0f)
+        assertEquals(1f, BatteryList.linesAlpha(0.6f), 0f)
+        assertEquals(1f, BatteryList.linesAlpha(1f), 0f)
     }
 }

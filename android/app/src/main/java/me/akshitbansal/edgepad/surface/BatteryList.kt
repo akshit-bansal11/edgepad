@@ -16,6 +16,12 @@ data class BatteryLine(
 object BatteryList {
     const val MAX_WIDTH_DP = 360f
     private const val GRID_DP = 8f
+    private const val STRIP_GONE = 1f / 3
+    private const val LINES_IN = 0.6f
+
+    /** The numbers in a box: its four sides, and with them its corner radius. */
+    const val SIDES = 4
+    const val BOX = 5
 
     /**
      * The laptop in use, this phone, then every other device, the low ones first and by level. The laptop in use is
@@ -71,20 +77,37 @@ object BatteryList {
         safeRight: Float,
     ): Float = (centre - width / 2).coerceAtMost(safeRight - width).coerceAtLeast(safeLeft)
 
-    /**
-     * How far a part of the panel sits from its own place with the panel [at] of the way open: the whole way from
-     * its own centre [to] to the strip's [from] at 0, nothing at 1. Sizes go the same way, as a scale from
-     * `from / to` to 1.
-     */
-    fun travel(
-        from: Float,
-        to: Float,
-        at: Float,
-    ): Float = (from - to) * (1f - at)
+    /** Where between [start] and [end] a move is, [fraction] of its clock in. A turned move starts where it stood. */
+    fun between(
+        start: Float,
+        end: Float,
+        fraction: Float,
+    ): Float = start + (end - start) * fraction
 
-    fun scale(
-        from: Float,
-        to: Float,
+    /**
+     * The panel's edges and corner radius with it [at] of the way open, written into [out] as left, top, right,
+     * bottom and radius, from the strip's pill [from] (left, top, right, bottom) joined to the top edge at 0 to the
+     * whole [width] by [height] with corners of [radius] at 1. The top is a radius above the card, so the corners
+     * there are cut off and the edge is square. [out] is the caller's, so a frame allocates nothing.
+     */
+    fun box(
+        from: FloatArray,
+        width: Float,
+        height: Float,
+        radius: Float,
         at: Float,
-    ): Float = if (to <= 0f) 1f else 1f + (from / to - 1f) * (1f - at)
+        out: FloatArray,
+    ) {
+        out[4] = between((from[3] - from[1]) / 2, radius, at)
+        out[0] = between(from[0], 0f, at)
+        out[1] = -out[4]
+        out[2] = between(from[2], width, at)
+        out[3] = between(from[3], height, at)
+    }
+
+    /** The strip's content in the panel: gone once it is a third of the way open. */
+    fun stripAlpha(at: Float): Float = (1f - at / STRIP_GONE).coerceIn(0f, 1f)
+
+    /** The one alpha of the block of lines: from when the strip is gone, to full at [LINES_IN]. */
+    fun linesAlpha(at: Float): Float = ((at - STRIP_GONE) / (LINES_IN - STRIP_GONE)).coerceIn(0f, 1f)
 }

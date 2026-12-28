@@ -555,6 +555,13 @@ class ControlSurface(
     // Low is the theme's red even under a control colour the user chose, so it is never tinted through it.
     internal val strip = BatteryStrip(context, ink, accent, dim, palette.danger)
 
+    /** While the battery list is open the strip is in it, not here. */
+    internal var stripHidden = false
+        set(value) {
+            field = value
+            invalidate()
+        }
+
     /** How far a display cutout pushed the battery strip and the button row down, in px; set in onSizeChanged. */
     internal var topShift = 0f
 

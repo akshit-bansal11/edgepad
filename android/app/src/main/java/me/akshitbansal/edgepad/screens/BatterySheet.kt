@@ -6,7 +6,6 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Outline
 import android.graphics.Paint
-import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.drawable.ColorDrawable
 import android.text.Layout
@@ -15,6 +14,7 @@ import android.text.SpannableString
 import android.text.TextUtils
 import android.text.style.RelativeSizeSpan
 import android.view.Gravity
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewOutlineProvider
@@ -23,7 +23,6 @@ import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
-import android.widget.TextView
 import me.akshitbansal.edgepad.Motion
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Space
@@ -50,7 +49,6 @@ private const val CLOSE_MS = 140L
 
 /** How dark the platform's dialog theme makes what is behind it, which every other sheet uses. */
 private const val SCRIM_ALPHA = 0.6f
-private const val HEAD_DP = 48f
 private const val ICON_DP = 24f
 private const val SIGN_DP = 16f
 private const val GAUGE_WIDTH_DP = 48f
@@ -58,7 +56,6 @@ private const val GAUGE_HEIGHT_DP = 8f
 private const val NUMBER_SP = 24f
 private const val PERCENT_SP = 14f
 private const val LOW_TINT_ALPHA = 0x2A
-private const val OPAQUE = 255
 private const val FULL = 100
 private const val NAME_LINES = 2
 private const val ELEVATION_DP = 8f
@@ -83,10 +80,10 @@ class LiveBatteries(
 }
 
 /**
- * The battery list: the strip at the top of the surface grown downwards into a panel, its chips at the head and the
- * laptop's and the phone's own icon, number and bar travelling from them into their lines. It is a window of its own,
+ * The battery list: the strip at the top of the surface grown downwards into a panel, as one piece. The lines stand
+ * in their places from the first frame, the growing edge uncovers them and the strip fades out. It is its own window,
  * so Back and a screen reader's focus come with it, and it closes the way it opened; a tap while it is closing turns
- * it round. Only transforms, alpha and the clip move, and nothing runs while it is closed or open.
+ * it round. Only the clip and three alphas move, and nothing runs while it is closed or open.
  */
 class BatterySheet(
     private val ui: Ui,
@@ -227,58 +224,53 @@ class BatterySheet(
         }
     }
 
-    /** A part of a line that starts on the strip: from [from] to [to], where it is laid out, in the card's pixels. */
-    private class Traveller(
-        val view: View,
-        val from: RectF,
-        val to: RectF,
-        // One scale for both directions, so text and icons keep their shape.
-        val even: Boolean,
-    ) {
-        fun move(at: Float) {
-            view.translationX = BatteryList.travel(from.centerX(), to.centerX(), at)
-            view.translationY = BatteryList.travel(from.centerY(), to.centerY(), at)
-            val y = BatteryList.scale(from.height(), to.height(), at)
-            view.scaleX = if (even) y else BatteryList.scale(from.width(), to.width(), at)
-            view.scaleY = y
-        }
-    }
-
     private inner class Panel(
         private val surface: ControlSurface,
     ) : Dialog(ui.context, R.style.Theme_Edgepad) {
         private val strip = surface.strip
         private val p = ui.palette
         private val headStrip = BatteryStrip(ui.context, p.ink, p.accent, p.dim, p.danger)
+
+        /** The strip's content, which fades out as the lines fade in. */
         private val head =
             object : View(ui.context) {
                 override fun onDraw(canvas: Canvas) = headStrip.draw(canvas)
+
+                override fun hasOverlappingRendering() = false
             }
         private val list =
-            LinearLayout(ui.context).apply {
-                orientation = LinearLayout.VERTICAL
-                setPadding(ui.dp(Space.S), 0, ui.dp(Space.S), ui.dp(Space.S))
+            LinearLayout(ui.context).apply { orientation = LinearLayout.VERTICAL }
+        private val scroll =
+            object : ScrollView(ui.context) {
+                // The block of lines fades as one; no layer is needed for it.
+                override fun hasOverlappingRendering() = false
             }
-        private val scroll = ScrollView(ui.context)
         private val card =
-            LinearLayout(ui.context).apply {
-                orientation = LinearLayout.VERTICAL
-                background = ui.rounded(p.card, Space.PANEL_RADIUS)
+            FrameLayout(ui.context).apply {
+                // Joined to the top edge: only the bottom corners are round.
+                background =
+                    ui.rounded(p.card, Space.PANEL_RADIUS).apply {
+                        val r = cornerRadius
+                        cornerRadii = floatArrayOf(0f, 0f, 0f, 0f, r, r, r, r)
+                    }
                 elevation = ui.dp(ELEVATION_DP).toFloat()
                 isClickable = true
             }
         private val scrim = View(ui.context).apply { setBackgroundColor(Color.BLACK) }
         private val root = FrameLayout(ui.context)
         private val lines = ArrayList<Line>()
-        private val travellers = ArrayList<Traveller>()
 
         /** How far open the panel is, 0 to 1. */
         private var at = 0f
         private var closing = false
         private var animator: ValueAnimator? = null
 
-        /** The strip's pressed pill in the card's own pixels, where the growing starts. */
-        private val from = RectF()
+        /** The strip's pressed pill in the card's own pixels, which the growing starts from, and the box at [at]. */
+        private val from = FloatArray(BatteryList.SIDES)
+        private val box = FloatArray(BatteryList.BOX)
+
+        /** Where a tap on the strip lands, in screen pixels. */
+        private val bar = RectF()
 
         private val numberWidth = numberWidth()
         private val detach =
@@ -295,23 +287,22 @@ class BatterySheet(
             }
 
         override fun show() {
+            // The window's title is the panel's name to a screen reader.
             setTitle(ui.string(R.string.battery_title))
-            head.contentDescription = ui.string(R.string.battery_title)
-            head.setOnClickListener { animateTo(closing) }
+            head.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             scroll.addView(list)
-            card.addView(head, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ui.dp(HEAD_DP)))
-            card.addView(scroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+            card.addView(scroll)
+            card.addView(head, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0))
             card.outlineProvider =
                 object : ViewOutlineProvider() {
                     override fun getOutline(
                         view: View,
                         outline: Outline,
-                    ) = clip(view, outline)
+                    ) = clip(outline)
                 }
             card.clipToOutline = true
             scrim.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             scrim.setOnClickListener { animateTo(false) }
-            scrim.alpha = 0f
             root.addView(scrim)
             root.addView(card)
             root.layoutDirection = View.LAYOUT_DIRECTION_LTR
@@ -327,27 +318,44 @@ class BatterySheet(
                 hideBars()
                 setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
             }
-            card.visibility = View.INVISIBLE
             surface.addOnAttachStateChangeListener(detach)
             surface.addOnLayoutChangeListener(resized)
             setOnDismissListener {
                 // Closed by itself, the panel is let go, with the surface it holds.
                 if (panel === this) panel = null
                 animator?.cancel()
+                surface.stripHidden = false
                 surface.removeOnAttachStateChangeListener(detach)
                 surface.removeOnLayoutChangeListener(resized)
             }
+            // The first frame is the strip's own box, and the clock starts with it: nothing is waited for.
+            apply(0f)
             super.show()
+            animateTo(true)
             beforeDraw {
-                card.visibility = View.VISIBLE
-                measureTravel()
-                apply(0f)
-                animateTo(true)
+                // The strip goes as the panel's first frame covers it.
+                surface.stripHidden = true
+                // The window may not start at the screen's corner.
+                val origin = IntArray(2)
+                root.getLocationOnScreen(origin)
+                root.translationX -= origin[0]
+                root.translationY -= origin[1]
             }
         }
 
         /** Back: the way it came. */
         override fun cancel() = animateTo(false)
+
+        /** While the panel moves, a tap where the strip was turns it round. */
+        override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+            if (ev.actionMasked != MotionEvent.ACTION_DOWN || animator?.isRunning != true ||
+                !bar.contains(ev.rawX, ev.rawY)
+            ) {
+                return super.dispatchTouchEvent(ev)
+            }
+            animateTo(closing)
+            return true
+        }
 
         fun refresh() {
             val shown = lines.map { it.shown }
@@ -360,10 +368,7 @@ class BatterySheet(
             }
             fill(now)
             place()
-            beforeDraw {
-                measureTravel()
-                apply(at)
-            }
+            apply(at)
         }
 
         private fun readLines() = BatteryList.lines(source.groups(), ui.string(R.string.capture_save_laptop))
@@ -386,17 +391,18 @@ class BatterySheet(
             for (line in now) {
                 val made = Line(numberWidth)
                 made.fill(line)
+                val params =
+                    LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT,
+                    )
+                if (lines.isNotEmpty()) params.topMargin = ui.dp(Space.XS)
                 lines.add(made)
-                list.addView(
-                    made.view,
-                    LinearLayout
-                        .LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-                        .apply { bottomMargin = ui.dp(Space.XS) },
-                )
+                list.addView(made.view, params)
             }
         }
 
-        /** Sizes the card to its lines and hangs it from the strip, inside the screen's safe area. */
+        /** Sizes the card to its lines and hangs it from the screen's top edge, its lines inside the safe area. */
         private fun place() {
             val density = ui.context.resources.displayMetrics.density
             val origin = IntArray(2)
@@ -419,75 +425,30 @@ class BatterySheet(
                 ).toInt()
             val centre = origin[0] + surface.width / 2f
             val left = BatteryList.left(centre, width.toFloat(), safeLeft.toFloat(), safeRight.toFloat()).toInt()
-            val top = origin[1] + strip.shift.toInt()
-            headStrip.layout((2 * (centre - left)).toInt(), 0f, strip.roomPx)
+            // The card reaches the top edge; its first line keeps clear of a cutout or a bar there.
+            val pad = ui.dp(Space.S)
+            list.setPadding(pad, pad + maxOf(safe?.top ?: 0, strip.shift.toInt()), pad, pad)
+            headStrip.layout((2 * (centre - left)).toInt(), strip.shift, strip.roomPx)
             headStrip.refresh(BatteryModel.chips(source.groups()))
+            head.layoutParams.height = strip.pill.bottom.toInt()
             head.invalidate()
             list.measure(
                 View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
                 View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
             )
-            val room = origin[1] + surface.height - (safe?.bottom ?: 0) - ui.dp(Space.S) - top
-            val height = minOf(ui.dp(HEAD_DP) + list.measuredHeight, room)
+            val room = surface.height - (safe?.bottom ?: 0) - pad
             // The root is left to right, so START is the left: these are screen pixels. The card keeps the language.
             card.layoutParams =
-                FrameLayout.LayoutParams(width, height, Gravity.TOP or Gravity.START).apply {
+                FrameLayout.LayoutParams(width, minOf(list.measuredHeight, room), Gravity.TOP or Gravity.START).apply {
                     leftMargin = left
-                    topMargin = top
+                    topMargin = origin[1]
                 }
-            from.set(strip.pill)
-            from.offset((origin[0] - left).toFloat(), (origin[1] - top).toFloat())
-        }
-
-        /** Where each travelling part starts and ends, both in the card's pixels, ignoring its transform. */
-        private fun measureTravel() {
-            travellers.forEach { it.move(1f) }
-            travellers.clear()
-            // The window may not start at the screen's corner.
-            val origin = IntArray(2)
-            root.getLocationOnScreen(origin)
-            root.translationX -= origin[0]
-            root.translationY -= origin[1]
-            for (line in lines) {
-                val spot =
-                    when {
-                        line.shown.row.isPhone -> {
-                            headStrip.spot(true)
-                        }
-
-                        line === lines.firstOrNull() && line.shown.row.kind == BatteryKind.LAPTOP -> {
-                            headStrip.spot(false)
-                        }
-
-                        else -> {
-                            null
-                        }
-                    } ?: continue
-                spot.icon?.let { travellers.add(Traveller(line.icon, it, placeOf(line.icon), true)) }
-                travellers.add(Traveller(line.number, spot.label, textOf(line.number), true))
-                travellers.add(Traveller(line.gauge, spot.body, placeOf(line.gauge), false))
-            }
-        }
-
-        private fun placeOf(view: View): RectF {
-            val rect = Rect(0, 0, view.width, view.height)
-            card.offsetDescendantRectToMyCoords(view, rect)
-            return RectF(rect)
-        }
-
-        /** Where the number's own glyphs are, not its column, and the point it scales about. */
-        private fun textOf(number: TextView): RectF {
-            val rect = placeOf(number)
-            val wide = Layout.getDesiredWidth(number.text, number.paint)
-            val rtl = number.layoutDirection == View.LAYOUT_DIRECTION_RTL
-            number.pivotX = if (rtl) wide / 2 else number.width - wide / 2
-            number.pivotY = number.height / 2f
-            val cx = rect.left + number.pivotX
-            return RectF(cx - wide / 2, rect.top, cx + wide / 2, rect.bottom).also {
-                // The strip's label is measured by its text size, so the number is by its own.
-                it.top = rect.centerY() - number.textSize / 2
-                it.bottom = rect.centerY() + number.textSize / 2
-            }
+            from[0] = strip.pill.left + origin[0] - left
+            from[1] = strip.pill.top
+            from[2] = strip.pill.right + origin[0] - left
+            from[3] = strip.pill.bottom
+            bar.set(strip.hit)
+            bar.offset(origin[0].toFloat(), origin[1].toFloat())
         }
 
         /** Opens, or not closes, from wherever the panel is now. */
@@ -499,14 +460,13 @@ class BatterySheet(
                 if (open) apply(1f) else dismiss()
                 return
             }
-            // Where a line is may have changed by a scroll since it was last measured.
-            if (!open && at == 1f) measureTravel()
+            val start = at
             animator =
-                ValueAnimator.ofFloat(at, end).apply {
+                ValueAnimator.ofFloat(0f, 1f).apply {
                     duration = Motion.ms(if (open) Motion.REVEAL else CLOSE_MS)
                     interpolator = Carry.smooth
                     addUpdateListener {
-                        apply(it.animatedValue as Float)
+                        apply(BatteryList.between(start, end, it.animatedValue as Float))
                         if (closing && at == 0f) dismiss()
                     }
                     start()
@@ -515,44 +475,18 @@ class BatterySheet(
 
         private fun apply(to: Float) {
             at = to
-            // While parts travel they cross the list's edge; scrolled, the list has to keep clipping.
-            val clips = at == 1f || scroll.scrollY != 0
-            card.clipChildren = clips
-            scroll.clipChildren = clips
-            list.clipChildren = clips
-            // A padded view clips to its padding whatever clipChildren says.
-            list.clipToPadding = clips
-            lines.forEach {
-                it.view.clipChildren = clips
-                it.view.clipToPadding = clips
-            }
             card.invalidateOutline()
+            head.alpha = BatteryList.stripAlpha(at)
+            scroll.alpha = BatteryList.linesAlpha(at)
             scrim.alpha = SCRIM_ALPHA * at
-            for (line in lines) {
-                val travels = travellers.any { it.view === line.number }
-                line.view.alpha = if (travels) 1f else at
-                line.name.alpha = if (travels) at else 1f
-                line.sign.alpha = if (travels) at else 1f
-                line.tint.alpha = (LOW_TINT_ALPHA * if (travels) at else 1f).toInt().coerceIn(0, OPAQUE)
-            }
-            travellers.forEach { it.move(at) }
         }
 
-        /** The strip's pill at 0, the whole card at 1. Under no cutout the card's top corners stay square. */
-        private fun clip(
-            view: View,
-            outline: Outline,
-        ) {
-            val radius = Space.PANEL_RADIUS * view.resources.displayMetrics.density
-            val round = from.height() / 2 + (radius - from.height() / 2) * at
-            val flush = if (strip.shift == 0f) radius * at else 0f
-            outline.setRoundRect(
-                (from.left * (1f - at)).toInt(),
-                (from.top * (1f - at) - flush).toInt(),
-                (from.right + (view.width - from.right) * at).toInt(),
-                (from.bottom + (view.height - from.bottom) * at).toInt(),
-                round,
-            )
+        /** The strip's pill joined to the top edge at 0, the whole card at 1. */
+        private fun clip(outline: Outline) {
+            val size = card.layoutParams
+            val radius = Space.PANEL_RADIUS * card.resources.displayMetrics.density
+            BatteryList.box(from, size.width.toFloat(), size.height.toFloat(), radius, at, box)
+            outline.setRoundRect(box[0].toInt(), box[1].toInt(), box[2].toInt(), box[3].toInt(), box[4])
         }
 
         private fun numberWidth(): Int {
