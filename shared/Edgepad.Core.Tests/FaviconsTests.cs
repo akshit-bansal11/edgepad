@@ -96,6 +96,16 @@ public sealed class FaviconsTests : IDisposable
     }
 
     [Fact]
+    public async Task ADeadIconLinkDoesNotStopTheNext()
+    {
+        web.Page("https://example.com/", """<link rel="icon" href="/dead.png">""");
+        web.Dead("https://example.com/dead.png");
+        web.Bytes("https://example.com/favicon.ico", Ico);
+
+        Assert.EndsWith(".ico", await Ensure("https://example.com/") ?? string.Empty, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task ABodyThatIsNotAPictureIsRefusedAndTheSiteMarked()
     {
         web.Page("https://example.com/", "<html></html>");
@@ -197,6 +207,8 @@ public sealed class FaviconsTests : IDisposable
 
         public void Bytes(string url, byte[] body) =>
             answers[url] = () => new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent(body) };
+
+        public void Dead(string url) => answers[url] = () => throw new HttpRequestException("dead");
 
         public void Redirect(string url, string to) =>
             answers[url] = () =>
