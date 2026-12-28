@@ -23,6 +23,7 @@ import me.akshitbansal.edgepad.protocol.DeviceOs
 import me.akshitbansal.edgepad.protocol.Feature
 import me.akshitbansal.edgepad.protocol.FileStatus
 import me.akshitbansal.edgepad.protocol.Frame
+import me.akshitbansal.edgepad.stateDescriptionCompat
 import me.akshitbansal.edgepad.surface.ControlSurface
 import me.akshitbansal.edgepad.video.Consent
 import me.akshitbansal.edgepad.video.Consents
@@ -31,6 +32,9 @@ private const val MATCH = ViewGroup.LayoutParams.MATCH_PARENT
 private const val SIDE_DP = 200f
 private const val ACTIONS_DP = 100f
 private const val TIP_KEY = "capture"
+
+/** How long a button reads Sent. */
+private const val SENT_MS = 2000L
 
 /**
  * Asking the laptop to take a screenshot or a recording, with the pad under the buttons. The laptop's own
@@ -228,7 +232,8 @@ class CaptureScreen(
 
     /**
      * AND-A-10, AND-A-14: say what the tap did. Record is a toggle on the laptop, so its button becomes Stop and a
-     * line says the laptop is recording; the others say what was pressed on the laptop.
+     * line says the laptop is recording; the others read Sent for a moment,
+     * and a screen reader hears what was pressed on the laptop.
      */
     private fun acknowledge(
         action: ActionId,
@@ -239,9 +244,32 @@ class CaptureScreen(
             val recording = CaptureInbox.toggleRecording(CaptureInbox.owner)
             button?.text = ui.string(if (recording) R.string.capture_stop else R.string.capture_record)
             say(if (recording) ui.string(R.string.capture_recording) else "")
-        } else {
-            say(ui.string(R.string.capture_sent, ui.string(label)))
+        } else if (button != null) {
+            sent(button, label)
         }
+    }
+
+    /** [button] reads Sent, then its own [label] again. A second tap starts the wait over. */
+    private fun sent(
+        button: TextView,
+        label: Int,
+    ) {
+        (button.tag as? Runnable)?.let(button::removeCallbacks)
+        // A label of two lines must not let the row, and the pad over it, move for the shorter word.
+        button.minHeight = button.height
+        button.text = ui.string(R.string.capture_done)
+        button.contentDescription = ui.string(label)
+        // Cleared first, so a second tap is still a change and is read out again.
+        button.stateDescriptionCompat = null
+        button.stateDescriptionCompat = ui.string(R.string.capture_sent, ui.string(label))
+        val restore =
+            Runnable {
+                button.text = ui.string(label)
+                button.contentDescription = null
+                button.stateDescriptionCompat = null
+            }
+        button.tag = restore
+        button.postDelayed(restore, SENT_MS)
     }
 
     /** Whether the laptop this screen sends to is recording, which the inbox remembers across rebuilds. */

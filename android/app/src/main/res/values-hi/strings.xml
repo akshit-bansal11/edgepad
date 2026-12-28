@@ -415,6 +415,7 @@
   <string name="capture_stop">रिकॉर्डिंग रोकें</string>
   <string name="capture_recording">लैपटॉप पर रिकॉर्डिंग चल रही है। खत्म करने के लिए “रिकॉर्डिंग रोकें” पर टैप करें; “यहां सेव करें” में फ़ोन चुना हो तो फ़ाइल तभी आएगी।</string>
   <string name="capture_sent">लैपटॉप पर भेजा गया: %1$s</string>
+  <string name="capture_done">✓ भेज दिया</string>
   <string name="capture_drag_caption">हिस्सा चुनने के लिए खींचें</string>
   <string name="capture_save_laptop">लैपटॉप</string>
   <string name="capture_receiving">%1$s आ रहा है, %2$d%%</string>

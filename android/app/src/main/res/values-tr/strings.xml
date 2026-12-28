@@ -410,6 +410,7 @@
   <string name="capture_stop">Kaydı durdur</string>
   <string name="capture_recording">Bilgisayarda kayıt sürüyor. Bitirmek için “Kaydı durdur” düğmesine dokunun; “Kaydedilecek yer” olarak Telefon seçiliyse dosya o zaman gelir.</string>
   <string name="capture_sent">Bilgisayara gönderildi: %1$s</string>
+  <string name="capture_done">✓ Gönderildi</string>
   <string name="capture_drag_caption">Alanı seçmek için sürükleyin</string>
   <string name="capture_save_laptop">Bilgisayar</string>
   <string name="capture_receiving">Alınıyor: %1$s, %%%2$d</string>

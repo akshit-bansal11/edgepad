@@ -413,6 +413,7 @@
   <string name="capture_stop">録画を停止</string>
   <string name="capture_recording">ノートPCで録画中です。「録画を停止」をタップして終了します。保存先が「スマホ」の場合は、そのときファイルが届きます。</string>
   <string name="capture_sent">ノートPCに送信しました：%1$s</string>
+  <string name="capture_done">✓ 送信済み</string>
   <string name="capture_drag_caption">ドラッグして範囲を選択</string>
   <string name="capture_save_laptop">ノートPC</string>
   <string name="capture_receiving">%1$sを受信中 %2$d%%</string>
