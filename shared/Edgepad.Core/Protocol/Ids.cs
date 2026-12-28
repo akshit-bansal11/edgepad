@@ -364,7 +364,7 @@ internal enum TextKind : byte
     /// <summary>Laptop to phone: "id", a tab, then the reply text, at most 200 code points.</summary>
     NotifyReply = 52,
 
-    /// <summary>Phone to laptop: "start/query", query at most 40 characters, may be empty.</summary>
+    /// <summary>Phone to laptop: "start/folder/query", folder empty or 0 for all, "h" for home, or 1..12; query at most 40 characters, may be empty.</summary>
     MacroListAsk = 53,
 
     /// <summary>Laptop to phone: "start/total/" then entries "kf/i" (i the unfiltered index), a tab and the name, joined by line feeds.</summary>
@@ -408,6 +408,9 @@ internal enum TextKind : byte
 
     /// <summary>Phone to laptop: where an asked stream stands, on every change.</summary>
     StreamState = 66,
+
+    /// <summary>Laptop to phone, right after every TEXT 45: per folder in TEXT 45 order, up to four whole-list macro indexes joined by ",", folders joined by "/".</summary>
+    MacroPreview = 67,
 }
 
 /// <summary>

@@ -19,7 +19,7 @@ class MacroPages {
     var query = ""
         private set
 
-    /** The folder the places belong to, its number as TEXT 45 lists it, 1 up; 0 for all of them. */
+    /** The folder the places belong to, its number as TEXT 45 lists it, 1 up; 0 for all, [HOME] for home. */
     var folder = 0
         private set
 
@@ -108,6 +108,9 @@ class MacroPages {
     }
 
     companion object {
+        /** Folder value meaning every macro not in a plain folder (no folder, or a scene folder); `h` on the wire. */
+        const val HOME = -1
+
         /** The longest search TEXT 53 carries, in code points. */
         const val MAX_QUERY = 40
 
@@ -120,12 +123,12 @@ class MacroPages {
         /** "start/total/entries". */
         private const val PAGE_FIELDS = 3
 
-        /** TEXT 53: "start/folder/query", folder 0 for all. */
+        /** TEXT 53: "start/folder/query", folder 0 for all, [HOME] (`h`) for home. */
         fun askText(
             start: Int,
             folder: Int,
             query: String,
-        ): String = "$start/$folder/$query"
+        ): String = "$start/${if (folder == HOME) "h" else folder}/$query"
 
         /** TEXT 55: "i" runs macro i of the whole list, "xi" closes its windows. */
         fun runText(

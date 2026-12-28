@@ -300,6 +300,7 @@ internal sealed partial class Session
             lock (frames.SendGate)
             {
                 Send(new Text((byte)TextKind.MacroFolders, MacroWire.Folders(list.Folders)));
+                Send(new Text((byte)TextKind.MacroPreview, MacroWire.Preview(list.Macros, list.Folders)));
                 if (!dispatcher.MacroListOn)
                 {
                     Send(new Text((byte)TextKind.MacroInfo, MacroWire.Info(list.Macros, list.Folders, list.Count)));

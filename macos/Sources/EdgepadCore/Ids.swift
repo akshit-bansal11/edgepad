@@ -251,11 +251,15 @@ public enum TextKind: UInt8, CaseIterable {
     case streamAsk = 65
     /// Phone to computer: where an asked stream stands, on every change.
     case streamState = 66
+    /// Computer to phone, right after every TEXT 45: per folder in TEXT 45 order, up to four whole-list macro
+    /// indexes joined by ",", folders joined by "/".
+    case macroPreview = 67
     /// Computer to phone: 12 lowercase hex digits. Never logged. Network links only.
     case macAddress = 51
     /// Computer to phone: "id", a tab, then the reply text, at most 200 code points.
     case notifyReply = 52
-    /// Phone to computer: "start/query", query at most 40 characters, may be empty.
+    /// Phone to computer: "start/folder/query", folder empty or 0 for all, "h" for home, or 1..12; query at most 40
+    /// characters, may be empty.
     case macroListAsk = 53
     /// Computer to phone: "start/total/" then entries "kf", a tab and the name, joined by line feeds.
     case macroPage = 54

@@ -266,7 +266,7 @@ internal fun MainActivity.linkFrame(
             TextKind.MACROS.id -> list.listChanged()
             TextKind.MACRO_ICON.id -> list.iconArrived(state.lastIcon)
             TextKind.MACRO_OPEN.id, TextKind.MACRO_OPEN_MORE.id -> list.openChanged()
-            TextKind.MACRO_FOLDERS.id -> list.foldersChanged()
+            TextKind.MACRO_FOLDERS.id, TextKind.MACRO_PREVIEW.id -> list.foldersChanged()
         }
     }
 }

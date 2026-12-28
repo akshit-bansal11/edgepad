@@ -118,6 +118,10 @@ class LaptopState(
     var macroFolders: List<MacroFolder> = emptyList()
         private set
 
+    /** TEXT 67: per folder in [macroFolders] order, the first macro indexes in it. Empty for none. */
+    var macroPreview: List<List<Int>> = emptyList()
+        private set
+
     /** TEXT 54: the paged macro list, for a laptop that pages it (FEATURE macrolist on both ends). */
     val macroPages = MacroPages()
 
@@ -444,6 +448,7 @@ class LaptopState(
                     TextKind.PERM_GONE -> permGone(frame.text)
                     TextKind.MACRO_INFO -> macroInfo = MacroMeta.info(frame.text)
                     TextKind.MACRO_FOLDERS -> macroFolders = MacroMeta.folders(frame.text)
+                    TextKind.MACRO_PREVIEW -> macroPreview = MacroMeta.preview(frame.text)
                     TextKind.MEDIA_PLAYERS -> if (!heardPlayers(frame.text)) return false
                     TextKind.MACRO_PAGE -> return macroPages.take(frame.text)
                     TextKind.ROLE -> guest = frame.text == GUEST_ROLE

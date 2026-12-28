@@ -777,6 +777,11 @@ public final class Session {
                 guard let macros, !self.isEnded else { return }
                 let folders = macros.folders
                 self.send(.text(kind: TextKind.macroFolders.rawValue, value: MacroWire.folders(folders)))
+                guard !self.isEnded else { return }
+                self.send(
+                    .text(
+                        kind: TextKind.macroPreview.rawValue,
+                        value: MacroWire.preview(macros.macros, folders: folders)))
                 // A phone that pages the list (FEATURE macrolist) is not sent the old grid's kinds; it asks by TEXT 53.
                 guard !self.isEnded, !self.dispatcher.macroListOn else { return }
                 let info = MacroWire.info(macros.macros, folders: folders, count: MacroWire.count(ofNames: names))

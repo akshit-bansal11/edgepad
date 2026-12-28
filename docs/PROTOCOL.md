@@ -314,6 +314,8 @@ TEXT 44 MACRO_INFO, laptop to phone, sent beside every TEXT 5: one `<kind><folde
 
 TEXT 45 MACRO_FOLDERS, laptop to phone: the folders, one per line feed, `f` and the name for a folder or `s` and the name for a scene, at most 12; folder n is the n-th line. Empty means none. Sent before TEXT 44 and again on every change.
 
+TEXT 67 MACRO_PREVIEW, laptop to phone, sent right after every TEXT 45: for each folder in TEXT 45 order, the first four whole-list macro indexes in that folder joined by `,`, folders joined by `/`; an empty folder is an empty field; no folders gives an empty string.
+
 TEXT 46 SCENE_RUN, phone to laptop: launch every macro in scene n, decimal 1 to 12. Apps that are closed open and apps already open come to the front, 1.5 s apart, one scene at a time; a scene saved with "close the other scenes' apps" first closes the apps of the other scenes, as their close buttons would. Anything else, a folder that is not a scene, or an ask while a scene runs, is dropped and counted.
 
 TEXT 47 MEDIA_PLAYERS, laptop to phone: `index/count`, the place (0-based) of the player TEXT 1 and 2 describe among the open players, in the order the laptop first saw them. Sent when it changes. A count under 2 means there is nothing to switch to. A laptop names `mediaswitch` in TEXT 9 when it sends TEXT 47 and handles TEXT 48.
@@ -341,7 +343,7 @@ Protocol version 6, additive: no new frame type, no changed meaning. Every id be
 | TEXT | 50 | XFER_FOLDER | either way | `files/bytes/name`, sent before the first file of a folder; `name` is the top folder's name with no `/` in it; the counts are the sender's promise and the receiver still enforces its own caps |
 | TEXT | 51 | MAC_ADDRESS | laptop to phone | 12 lowercase hex digits; never logged; network links only |
 | TEXT | 52 | NOTIFY_REPLY | laptop to phone | `id`, a tab, then the text, at most 200 code points |
-| TEXT | 53 | MACRO_LIST_ASK | phone to laptop | `start/f/query`; f empty or 0 for all, n for folder n as TEXT 45 numbers it (1 up); query at most 40 characters, may be empty; the laptop filters by folder, then by query |
+| TEXT | 53 | MACRO_LIST_ASK | phone to laptop | `start/f/query`; f empty or 0 for all, `h` for home (every macro not in a plain folder: no folder, or a scene folder), n for folder n as TEXT 45 numbers it (1 up); query at most 40 characters, may be empty; the laptop filters by folder, then by query |
 | TEXT | 54 | MACRO_PAGE | laptop to phone | `start/total/entry`, entries joined by line feeds, an entry being `kf/i`, a tab and the name, k one of `a`, `k`, `t`, `c`, f the folder (0 for none), i the macro's index in the unfiltered list, which TEXT 55 and 56 take; `total` is the count after the folder and query filters; as many entries as fit the TEXT payload limit (see [Frames](#frames)) |
 | TEXT | 55 | MACRO_RUN | phone to laptop | `i` runs macro i, `xi` closes its windows; i is the index in the unfiltered list |
 | TEXT | 56 | MACRO_ICONS_ASK | phone to laptop | `side/i,i,...`, at most 40 indexes; the icons come back through the existing icon blob path |
