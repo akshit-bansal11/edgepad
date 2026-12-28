@@ -32,7 +32,7 @@ private fun MainActivity.answerCamera(
 }
 
 internal fun MainActivity.askCameraPermission() {
-    requestPermissions(arrayOf(Manifest.permission.CAMERA), REQUEST_REMOTE_CAMERA)
+    askPermissions(arrayOf(Manifest.permission.CAMERA), REQUEST_REMOTE_CAMERA)
 }
 
 internal fun MainActivity.askShowScreen(peer: StreamAsks.Peer) {

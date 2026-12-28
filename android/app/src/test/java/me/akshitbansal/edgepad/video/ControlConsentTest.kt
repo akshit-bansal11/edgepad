@@ -64,5 +64,20 @@ class ControlConsentTest {
         assertTrue("intent.removeExtra(EXTRA_OPEN_CONTROL)" in activity)
     }
 
+    @Test
+    fun anAndroidQuestionHoldsTheLaptopOffUntilItIsGone() {
+        Consents.systemAsked()
+        // Still on top: the question has not taken the screen yet.
+        Consents.onTop(true)
+        assertTrue(Consents.showing())
+        Consents.onTop(false)
+        assertTrue(Consents.showing())
+        Consents.onTop(true)
+        assertFalse(Consents.showing())
+        Consents.systemAsked()
+        Consents.systemAnswered()
+        assertFalse(Consents.showing())
+    }
+
     private fun source(path: String): String = File("src/main/java/me/akshitbansal/edgepad/$path").readText()
 }

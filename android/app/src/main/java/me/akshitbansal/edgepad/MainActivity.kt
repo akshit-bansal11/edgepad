@@ -779,6 +779,12 @@ class MainActivity :
         afterStop()
     }
 
+    // A relaunch under a system question resumes, but is never on top, so this is what says the question went.
+    override fun onTopResumedActivityChanged(isTopResumedActivity: Boolean) {
+        super.onTopResumedActivityChanged(isTopResumedActivity)
+        Consents.onTop(isTopResumedActivity)
+    }
+
     // A copy made in another app is readable only once this window has focus.
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
@@ -846,6 +852,8 @@ class MainActivity :
         grantResults: IntArray,
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        // Empty is an ask turned away because another is still up.
+        if (permissions.isNotEmpty()) Consents.systemAnswered()
         if (requestCode >= StreamAsks.FIRST_CODE) {
             shareNotificationsAnswered(requestCode)
         } else {
@@ -861,6 +869,7 @@ class MainActivity :
     ) {
         @Suppress("DEPRECATION")
         super.onActivityResult(requestCode, resultCode, data)
+        Consents.systemAnswered()
         if (requestCode >= StreamAsks.FIRST_CODE) {
             captureAnswered(requestCode, resultCode, data)
         } else {

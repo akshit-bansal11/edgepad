@@ -58,6 +58,7 @@ import me.akshitbansal.edgepad.screens.QrScanScreen
 import me.akshitbansal.edgepad.screens.onEdited
 import me.akshitbansal.edgepad.screens.openOver
 import me.akshitbansal.edgepad.screens.submitsWith
+import me.akshitbansal.edgepad.video.Consents
 import java.io.IOException
 import kotlin.concurrent.thread
 
@@ -229,7 +230,7 @@ internal fun MainActivity.askPermission() {
     // The reason stays on the list behind the system's question, and goes when the answer refreshes it.
     permissionReason = R.string.permission_needed
     picker.setMessage(getString(permissionReason))
-    requestPermissions(arrayOf(permission), REQUEST_BLUETOOTH)
+    askPermissions(arrayOf(permission), REQUEST_BLUETOOTH)
 }
 
 /**
@@ -242,7 +243,7 @@ internal fun MainActivity.askHid() {
     if (hidRefused) {
         openAppSettings()
     } else {
-        requestPermissions(wanted, REQUEST_HID)
+        askPermissions(wanted, REQUEST_HID)
     }
 }
 
@@ -251,6 +252,7 @@ internal fun MainActivity.askDiscoverable() {
     try {
         @Suppress("DEPRECATION")
         startActivityForResult(HidPairing.discoverable(), REQUEST_DISCOVERABLE)
+        Consents.systemAsked()
     } catch (e: ActivityNotFoundException) {
         Log.w("Edgepad", "No activity to make the phone discoverable", e)
         openBluetoothSettings()
@@ -264,6 +266,7 @@ internal fun MainActivity.askDiscoverable() {
 internal fun MainActivity.openBluetoothSettings() {
     try {
         startActivity(Intent(android.provider.Settings.ACTION_BLUETOOTH_SETTINGS))
+        Consents.systemAsked()
     } catch (e: ActivityNotFoundException) {
         Log.w("Edgepad", "No activity for the Bluetooth settings", e)
         openAppSettings()
@@ -279,6 +282,7 @@ internal fun MainActivity.openAppSettings() {
         )
     try {
         startActivity(intent)
+        Consents.systemAsked()
     } catch (e: ActivityNotFoundException) {
         Log.w("Edgepad", "No activity to open the app's settings", e)
     }
@@ -473,7 +477,7 @@ internal fun MainActivity.askLocalNetwork() {
     permissionPending = true
     permissionReason = R.string.local_network_reason
     picker.setMessage(getString(permissionReason))
-    requestPermissions(arrayOf(LocalNetwork.PERMISSION), REQUEST_LOCAL_NETWORK)
+    askPermissions(arrayOf(LocalNetwork.PERMISSION), REQUEST_LOCAL_NETWORK)
 }
 
 /** "Scan QR": the camera permission is asked once, here; refused, Devices stays and the code can be typed. */
@@ -481,7 +485,7 @@ internal fun MainActivity.askScan() {
     if (checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
         openScanner()
     } else {
-        requestPermissions(arrayOf(Manifest.permission.CAMERA), REQUEST_CAMERA)
+        askPermissions(arrayOf(Manifest.permission.CAMERA), REQUEST_CAMERA)
     }
 }
 

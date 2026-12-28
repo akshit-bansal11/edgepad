@@ -16,6 +16,7 @@ import me.akshitbansal.edgepad.update.Installer
 import me.akshitbansal.edgepad.update.UpdateJob
 import me.akshitbansal.edgepad.update.UpdateNotice
 import me.akshitbansal.edgepad.update.Updates
+import me.akshitbansal.edgepad.video.Consents
 import kotlin.concurrent.thread
 
 // The update check, its row in Settings and the install, as extensions on the activity.
@@ -163,6 +164,7 @@ internal fun MainActivity.openInstallSettings() {
     val page = Uri.fromParts("package", packageName, null)
     try {
         startActivity(Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, page))
+        Consents.systemAsked()
     } catch (e: ActivityNotFoundException) {
         Log.w("Edgepad", "No activity for the install permission", e)
         openAppSettings()

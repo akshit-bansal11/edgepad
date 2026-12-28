@@ -13,6 +13,7 @@ import android.widget.Toast
 import me.akshitbansal.edgepad.link.Transport
 import me.akshitbansal.edgepad.link.streamPeer
 import me.akshitbansal.edgepad.protocol.Feature
+import me.akshitbansal.edgepad.video.Consents
 import me.akshitbansal.edgepad.video.LaptopControlService
 import me.akshitbansal.edgepad.video.RemoteStreams
 import me.akshitbansal.edgepad.video.ShareService
@@ -47,7 +48,7 @@ internal fun MainActivity.askCapture(code: Int) {
     } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
         checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
     ) {
-        requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), code)
+        askPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), code)
     } else {
         note(R.string.display_share_notifications)
         RemoteStreams.asks.captureFailed(code)
@@ -104,6 +105,7 @@ private fun MainActivity.putCaptureQuestion(code: Int) {
                 manager.createScreenCaptureIntent()
             }
         startForResult(question, code)
+        Consents.systemAsked()
     } catch (e: ActivityNotFoundException) {
         Log.w("Edgepad", "No screen capture prompt on this phone", e)
         note(R.string.display_share_failed)

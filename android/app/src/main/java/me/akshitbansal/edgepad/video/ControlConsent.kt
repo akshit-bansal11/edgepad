@@ -27,11 +27,36 @@ enum class Consent {
 /**
  * The one way every consent surface is made known: while one is on screen the laptop has only Back, Home and Recents.
  * A [Consent.SETTING] is a control on a page, and keeps from the laptop only what could reach it ([ControlGate]).
- * Android's own dialogs cannot be told apart this way. Main thread only.
+ * Android's own questions and settings pages cannot be told apart this way: the ones Edgepad opens are told with
+ * [systemAsked], and no others are covered. Main thread only.
  */
 object Consents {
     // Weak: a view that has gone takes its entry with it.
     private val views = WeakHashMap<View, Consent>()
+
+    // An Android question Edgepad opened, and whether it has taken the screen from Edgepad yet.
+    private var system = false
+    private var covered = false
+
+    fun systemAsked() {
+        system = true
+        covered = false
+        LaptopControlService.live?.release()
+    }
+
+    /** Edgepad became, or stopped being, the screen on top. */
+    fun onTop(top: Boolean) {
+        if (!top) {
+            covered = system
+        } else if (covered) {
+            systemAnswered()
+        }
+    }
+
+    fun systemAnswered() {
+        system = false
+        covered = false
+    }
 
     fun guard(
         view: View,
@@ -64,7 +89,7 @@ object Consents {
     }
 
     /** A consent surface that takes the whole screen is up. */
-    fun showing(): Boolean = onScreen(setting = false).isNotEmpty()
+    fun showing(): Boolean = system || onScreen(setting = false).isNotEmpty()
 
     fun settingShown(): Boolean = onScreen(setting = true).isNotEmpty()
 

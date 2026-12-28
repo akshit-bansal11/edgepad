@@ -818,6 +818,7 @@ private fun MainActivity.openControlSettings() {
             .putExtra(":settings:show_fragment_args", Bundle().apply { putString(key, service) })
     try {
         startActivity(intent)
+        Consents.systemAsked()
     } catch (e: ActivityNotFoundException) {
         Log.w("Edgepad", "No Accessibility settings on this phone", e)
         openAppSettings()
