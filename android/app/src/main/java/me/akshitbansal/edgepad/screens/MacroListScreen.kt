@@ -204,7 +204,8 @@ class MacroListScreen(
             ui.string(if (open == null) R.string.back_to_surface else R.string.macros_title),
         )
         drawnFor = groups().size to pages.total
-        page.showLazy(MacroPlaces.count(groups().size, pages.total), ::tile, current)
+        val places = MacroPlaces.count(groups().size, pages.total)
+        page.showLazy(places, ::tile, current, level = groups().isNotEmpty())
         // Nothing is drawn to say which places show until the first page is here.
         if (pages.total < 0) fetch(current * perPage until (current + 1) * perPage)
     }

@@ -138,6 +138,7 @@ class Deck(
     private var wantedRows: Int? = null
     private var iconZoom = 1f
     private var opens = true
+    private var level = false
     private var fixed: FixedCell? = null
 
     /** The side, in pixels, a picture is planned at once the grid is drawn; 0 before that. */
@@ -223,7 +224,9 @@ class Deck(
         iconZoom: Float = 1f,
         opens: Boolean = true,
         fixed: FixedCell? = null,
+        level: Boolean = false,
     ) {
+        this.level = level
         this.fixed = fixed
         this.iconZoom = iconZoom
         this.opens = opens
@@ -317,6 +320,7 @@ class Deck(
                 iconZoom = iconZoom,
                 opens = opens,
                 fixed = fixed,
+                level = level,
             )
             return
         }
@@ -341,7 +345,7 @@ class Deck(
      * picture never arrived still has to fall back to its name, so one missing picture keeps the label row
      * for the lot.
      */
-    private fun bare(): Boolean = !labels && tiles.all { it.picture != null && !it.named }
+    private fun bare(): Boolean = !labels && !level && tiles.all { it.picture != null && !it.named }
 
     /**
      * Works the grid out from the room it has and the number of tiles in it.
@@ -851,8 +855,8 @@ class Deck(
         val picture = tile.picture
         val shown = if (picture != null && !labels && !tile.named) "" else tile.label
         val side = ui.dp(Space.S)
-        // A deck with a folder or scene keeps the line under every picture, so a row's pictures stand level.
-        val level = tiles.any { it.group }
+        // A list with a folder or scene keeps the line under every picture, on every page, so pictures stand level.
+        val level = this.level || tiles.any { it.group }
         // A button with nothing to read reserves neither the gap under the picture nor the line under that,
         // whether it is alone in a grid of pictures or the one tile in a named grid whose picture arrived.
         val gap = if (shown.isEmpty() && !level) 0 else fixed?.gap ?: ui.dp(Space.XS)
