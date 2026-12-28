@@ -323,6 +323,21 @@ final class CodexWatcherTests: XCTestCase {
         XCTAssertFalse(watcher.hasUnpriced)
     }
 
+    func testASessionFromYesterdayCountsOnlyTodaysUseToday() throws {
+        let early = RolloutText.count("null", input: 1000, cached: 0, output: 0)
+            .replacingOccurrences(of: #""timestamp":"x""#, with: #""timestamp":"2000-01-01T00:00:00.000Z""#)
+        let late = RolloutText.count("null", input: 1500, cached: 0, output: 0)
+            .replacingOccurrences(of: #""timestamp":"x""#, with: #""timestamp":"9999-01-01T00:00:00.000Z""#)
+        let text = RolloutText.join(RolloutText.context("gpt-5.2-codex"), early, late)
+        try rollout(now.addingTimeInterval(-24 * hours), "rollout-resumed.jsonl", text, age: 1)
+        watcher.setWatch(CodexWatcher.aiBit)
+
+        watcher.poll()
+
+        XCTAssertEqual(spend.snapshot().map(\.tokToday), [500])
+        XCTAssertEqual(spend.snapshot().map(\.tokWeek), [1500])
+    }
+
     func testAModelWithNoPriceCountsTokensNotCentsAndIsReported() throws {
         let text = RolloutText.join(
             RolloutText.context("gpt-5.2-codex"), RolloutText.count("null", input: 1000, cached: 200, output: 100))

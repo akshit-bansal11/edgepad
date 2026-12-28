@@ -61,6 +61,8 @@ public final class CodexWatcher {
     private var tracked: [String: Tracked] = [:]
     private var tails: [String: (size: Int64, stamp: Int64, tail: RolloutTail)] = [:]
     private var cache: [String: CacheEntry] = [:]
+    /// What resumed sessions had used before today.
+    private var earlier: [String: (size: Int64, stamp: Int64, day: Date, totals: RolloutTotals)] = [:]
     private var timer: Stoppable?
     private var watch = 0
     private var usageIn = 0
@@ -281,6 +283,19 @@ public final class CodexWatcher {
                 if day == today {
                     tokDay += totals.tokens
                     centsDay += cents
+                } else if file.mtime >= today {
+                    // Started on an earlier day and used today: today also gets what was used since midnight.
+                    let before = totalsBefore(file, today)
+                    let tokens = max(0, totals.tokens - before.tokens)
+                    let price = OpenAiPrices.price(totals.model)
+                    let spent = price.map { max(0, cents - OpenAiPrices.cents($0, before)) } ?? 0
+                    tokDay += tokens
+                    centsDay += spent
+                    // A session from before the week was not in it yet.
+                    if day < start7 {
+                        tokWeek += tokens
+                        centsWeek += spent
+                    }
                 }
             }
             day = Self.addDays(day, 1)
@@ -319,6 +334,20 @@ public final class CodexWatcher {
         }
         cache[key] = CacheEntry(size: file.size, stamp: file.stamp, totals: totals)
         cacheDirty = true
+        return totals
+    }
+
+    /// Kept by size, time and day, so a resumed file is read through only when it changed.
+    private func totalsBefore(_ file: Rollout, _ day: Date) -> RolloutTotals {
+        if let hit = earlier[file.path], hit.size == file.size, hit.stamp == file.stamp, hit.day == day {
+            return hit.totals
+        }
+        let format = ISO8601DateFormatter()
+        format.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        guard let source = try? open(file.path),
+            let totals = try? CodexRollout.totals(source, before: format.string(from: day))
+        else { return .zero }
+        earlier[file.path] = (file.size, file.stamp, day, totals)
         return totals
     }
 

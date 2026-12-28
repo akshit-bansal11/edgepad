@@ -149,7 +149,14 @@ public enum CodexRollout {
         return RolloutTotals(model: all.model, input: all.input, cachedInput: all.cached, output: all.output)
     }
 
-    private static func scanTotals(_ source: ByteSource, dropFirst: Bool) throws -> (
+    /// The totals as they stood just before `cutoff`, a UTC timestamp written as Codex writes one. A session counts its
+    /// tokens from its start, so this is what to take off to get those used since. Reads the whole file.
+    public static func totals(_ source: ByteSource, before cutoff: String) throws -> RolloutTotals {
+        let all = try scanTotals(source, dropFirst: false, before: cutoff)
+        return RolloutTotals(model: all.model, input: all.input, cachedInput: all.cached, output: all.output)
+    }
+
+    private static func scanTotals(_ source: ByteSource, dropFirst: Bool, before cutoff: String? = nil) throws -> (
         model: String?, input: Int64, cached: Int64, output: Int64, found: Bool
     ) {
         var model: String?
@@ -160,6 +167,7 @@ public enum CodexRollout {
         try forEachLine(source, dropFirst: dropFirst) { line in
             guard has(line, "turn_context") || has(line, "total_token_usage") else { return }
             guard let root = JsonRead.object(line, maxDepth: maxDepth), let hit = payloadOf(root) else { return }
+            if let cutoff, (root["timestamp"] as? String).map({ $0 < cutoff }) != true { return }
             let payload = hit.payload
             if hit.type == "turn_context", let m = payload["model"] as? String {
                 model = short(m)
