@@ -150,8 +150,8 @@ public struct ToolVersion: Comparable {
 /// Connect and Disconnect for the Claude Code and Codex plugins. Connect stamps the plugin copy (`PluginStamp`) under
 /// `<plugins>/<agent>` and then runs the vendor's own non-interactive CLI on it; it never edits a file under ~/.claude
 /// or ~/.codex and never bypasses Codex's hook trust. Programs are found only in absolute PATH and
-/// usual install folders (never the working directory), run by absolute path with fixed words and one variable argument, our own folder, which must be
-/// letters, digits, space and `_ . : \ / -`; anything else, any failure and any output that does not say ok falls back
+/// usual install folders (never the working directory), run by absolute path with fixed words and one variable
+/// argument, our own folder, which must be letters, digits, space and `_ . : \ / -`; anything else, any failure and any output that does not say ok falls back
 /// to `.manualSteps` with the commands to paste. The twin of the laptop core's PluginInstaller.
 public final class PluginInstaller {
     public static let marketplaceName = "edgepad"
