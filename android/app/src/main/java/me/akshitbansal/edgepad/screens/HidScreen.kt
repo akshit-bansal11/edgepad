@@ -160,7 +160,7 @@ class HidScreen(
             }
 
             State.OPENING -> {
-                Unit
+                column.body(ui.string(R.string.hid_opening))
             }
 
             State.PAIR -> {

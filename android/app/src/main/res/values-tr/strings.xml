@@ -653,6 +653,7 @@
   <string name="annotate_peek">Bilgisayar ekranı</string>
   <string name="annotate_peek_refresh">Yenile</string>
   <string name="scan_qr">QR tara</string>
+  <string name="scan_camera_failed">Kamera açılamadı. Bunun yerine kodu yazın.</string>
   <string name="type_a_code">Kod yaz</string>
   <string name="link_qr_gone">Bu QR kodu daha önce kullanıldı veya süresi doldu. Dizüstü bilgisayarda yeni bir tane göster.</string>
   <string name="qr_other_address">Bu QR kodu, zaten eşleştirdiğin bir dizüstü bilgisayar için farklı bir adres veriyor. Kullanılmadı.</string>

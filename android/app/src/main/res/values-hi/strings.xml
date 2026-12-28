@@ -658,6 +658,7 @@
   <string name="annotate_peek">लैपटॉप की स्क्रीन</string>
   <string name="annotate_peek_refresh">रीफ़्रेश करें</string>
   <string name="scan_qr">QR स्कैन करें</string>
+  <string name="scan_camera_failed">कैमरा नहीं खुल सका। इसके बजाय कोड टाइप करें।</string>
   <string name="type_a_code">कोड डालें</string>
   <string name="link_qr_gone">यह QR कोड पहले इस्तेमाल हो चुका है या खत्म हो गया है। लैपटॉप पर नया दिखाएँ।</string>
   <string name="qr_other_address">यह QR कोड पहले से पेयर किए गए लैपटॉप का अलग पता बताता है। इसका इस्तेमाल नहीं किया गया।</string>

@@ -2,6 +2,7 @@
 <resources>
   <string name="hid_entry">Bluetooth klavye ve fare olarak kullan</string>
   <string name="hid_title">Klavye ve fare</string>
+  <string name="hid_opening">Bluetooth açılıyor…</string>
   <string name="hid_target_tv">TV</string>
   <string name="hid_steps_windows">Görünür yap’a dokun. Bilgisayarda Ayarlar, Bluetooth ve cihazlar, Cihaz ekle, Bluetooth yolunu aç ve bu telefonu seç.</string>
   <string name="hid_steps_mac">Görünür yap’a dokun. Mac’te Sistem Ayarları, Bluetooth’u aç ve bu telefonun yanındaki Bağlan’ı tıkla.</string>

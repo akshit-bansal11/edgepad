@@ -2,6 +2,7 @@
 <resources>
   <string name="hid_entry">Usar como teclado y ratón Bluetooth</string>
   <string name="hid_title">Teclado y ratón</string>
+  <string name="hid_opening">Abriendo Bluetooth…</string>
   <string name="hid_target_tv">TV</string>
   <string name="hid_steps_windows">Toca Hacer visible. En el PC, abre Configuración, Bluetooth y dispositivos, Agregar dispositivo, Bluetooth, y elige este teléfono.</string>
   <string name="hid_steps_mac">Toca Hacer visible. En el Mac, abre Ajustes del Sistema, Bluetooth, y haz clic en Conectar junto a este teléfono.</string>

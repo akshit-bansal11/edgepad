@@ -2,6 +2,7 @@
 <resources>
   <string name="hid_entry">الاستخدام كلوحة مفاتيح وماوس عبر البلوتوث</string>
   <string name="hid_title">لوحة المفاتيح والماوس</string>
+  <string name="hid_opening">جارٍ فتح البلوتوث…</string>
   <string name="hid_target_tv">التلفزيون</string>
   <string name="hid_steps_windows">اضغط «جعله مرئيًا». على الكمبيوتر، افتح الإعدادات، ثم البلوتوث والأجهزة، ثم إضافة جهاز، ثم البلوتوث، واختر هذا الهاتف.</string>
   <string name="hid_steps_mac">اضغط «جعله مرئيًا». على الـ Mac، افتح إعدادات النظام، ثم البلوتوث، وانقر «اتصال» بجانب هذا الهاتف.</string>

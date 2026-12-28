@@ -676,6 +676,7 @@
   <string name="annotate_peek">Tela do notebook</string>
   <string name="annotate_peek_refresh">Atualizar</string>
   <string name="scan_qr">Escanear QR</string>
+  <string name="scan_camera_failed">Não foi possível abrir a câmera. Digite o código.</string>
   <string name="type_a_code">Digitar um código</string>
   <string name="link_qr_gone">Este código QR já foi usado ou expirou. Mostre um novo no laptop.</string>
   <string name="qr_other_address">Este código QR mostra outro endereço para um laptop já pareado. Ele não foi usado.</string>

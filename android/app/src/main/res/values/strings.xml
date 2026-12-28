@@ -674,6 +674,7 @@
   <string name="annotate_peek">Laptop screen</string>
   <string name="annotate_peek_refresh">Refresh</string>
   <string name="scan_qr">Scan QR</string>
+  <string name="scan_camera_failed">The camera could not be opened. Type the code instead.</string>
   <string name="type_a_code">Type a code</string>
   <string name="link_qr_gone">This QR code was already used or has run out. Show a new one on the laptop.</string>
   <string name="qr_other_address">This QR code gives a different address for a laptop you already paired. It was not used.</string>

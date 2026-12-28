@@ -645,6 +645,7 @@
   <string name="annotate_peek">ノートPCの画面</string>
   <string name="annotate_peek_refresh">更新</string>
   <string name="scan_qr">QRをスキャン</string>
+  <string name="scan_camera_failed">カメラを開けませんでした。代わりにコードを入力してください。</string>
   <string name="type_a_code">コードを入力</string>
   <string name="link_qr_gone">このQRコードは使用済みか、有効期限が切れています。ノートPCで新しいコードを表示してください。</string>
   <string name="qr_other_address">このQRコードは、ペアリング済みのノートPCとは別のアドレスを示しています。使用しませんでした。</string>

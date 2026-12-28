@@ -658,6 +658,7 @@
   <string name="annotate_peek">Laptopscherm</string>
   <string name="annotate_peek_refresh">Vernieuwen</string>
   <string name="scan_qr">QR scannen</string>
+  <string name="scan_camera_failed">De camera kon niet worden geopend. Typ in plaats daarvan de code.</string>
   <string name="type_a_code">Een code typen</string>
   <string name="link_qr_gone">Deze QR-code is al gebruikt of verlopen. Toon een nieuwe op de laptop.</string>
   <string name="qr_other_address">Deze QR-code geeft een ander adres voor een laptop die je al hebt gekoppeld. Hij is niet gebruikt.</string>

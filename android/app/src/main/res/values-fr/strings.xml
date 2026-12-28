@@ -676,6 +676,7 @@
   <string name="annotate_peek">Écran de l’ordinateur</string>
   <string name="annotate_peek_refresh">Actualiser</string>
   <string name="scan_qr">Scanner le QR</string>
+  <string name="scan_camera_failed">Impossible d’ouvrir l’appareil photo. Saisissez plutôt le code.</string>
   <string name="type_a_code">Saisir un code</string>
   <string name="link_qr_gone">Ce code QR a déjà servi ou a expiré. Affichez-en un nouveau sur l’ordinateur.</string>
   <string name="qr_other_address">Ce code QR indique une autre adresse pour un ordinateur déjà associé. Il n’a pas été utilisé.</string>

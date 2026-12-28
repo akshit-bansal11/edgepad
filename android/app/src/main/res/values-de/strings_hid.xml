@@ -2,6 +2,7 @@
 <resources>
   <string name="hid_entry">Als Bluetooth-Tastatur und -Maus verwenden</string>
   <string name="hid_title">Tastatur und Maus</string>
+  <string name="hid_opening">Bluetooth wird geöffnet…</string>
   <string name="hid_target_tv">Fernseher</string>
   <string name="hid_steps_windows">Tippe auf „Sichtbar machen“. Öffne am PC Einstellungen, Bluetooth und Geräte, Gerät hinzufügen, Bluetooth, und wähle dieses Handy.</string>
   <string name="hid_steps_mac">Tippe auf „Sichtbar machen“. Öffne am Mac Systemeinstellungen, Bluetooth, und klicke neben diesem Handy auf „Verbinden“.</string>

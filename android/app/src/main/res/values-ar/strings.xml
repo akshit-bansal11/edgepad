@@ -728,6 +728,7 @@
   <string name="annotate_peek">شاشة اللابتوب</string>
   <string name="annotate_peek_refresh">تحديث</string>
   <string name="scan_qr">مسح رمز QR</string>
+  <string name="scan_camera_failed">تعذّر فتح الكاميرا. اكتب الرمز بدلًا من ذلك.</string>
   <string name="type_a_code">اكتب الرمز</string>
   <string name="link_qr_gone">رمز QR هذا استُخدم أو انتهت صلاحيته. اعرض رمزًا جديدًا على اللابتوب.</string>
   <string name="qr_other_address">رمز QR هذا يذكر عنوانًا مختلفًا للابتوب اقترنت به من قبل. لم يُستخدم.</string>

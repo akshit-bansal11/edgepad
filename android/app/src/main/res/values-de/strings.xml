@@ -657,6 +657,7 @@
   <string name="annotate_peek">Laptop-Bildschirm</string>
   <string name="annotate_peek_refresh">Aktualisieren</string>
   <string name="scan_qr">QR scannen</string>
+  <string name="scan_camera_failed">Die Kamera konnte nicht geöffnet werden. Gib stattdessen den Code ein.</string>
   <string name="type_a_code">Code eingeben</string>
   <string name="link_qr_gone">Dieser QR-Code wurde schon benutzt oder ist abgelaufen. Zeige am Laptop einen neuen.</string>
   <string name="qr_other_address">Dieser QR-Code nennt eine andere Adresse für einen Laptop, den du schon gekoppelt hast. Er wurde nicht benutzt.</string>
