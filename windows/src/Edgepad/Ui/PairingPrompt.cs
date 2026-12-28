@@ -61,6 +61,7 @@ internal sealed class PairingPrompt(SynchronizationContext ui, Action<string, Ac
             phone = phoneName;
             window = new PairingWindow(phoneName, source, deadline, onTyped, onOwnerCancelled);
             window.FormClosed += (_, _) => window = null;
+            Injection.PromptGate.Shared.While(window);
 
             // Not modal, and not activated: a phone on the same Wi-Fi must not be able to take the keyboard from what the
             // owner is typing. The notification says it is there, and the window waits, on top, until it is clicked.

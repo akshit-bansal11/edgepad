@@ -189,7 +189,7 @@ internal sealed class SessionHost(
             // controller belongs to the connection for the same reason and one more: it is a device plugged
             // into Windows for as long as the phone that asked for it is there, and no longer.
             var injector = new InputInjector();
-            var pad = new VirtualPad();
+            var pad = new VirtualPad(prompts: PromptGate.Shared);
 
             // The annotation layer too: strokes are one phone's, and the layer goes when that phone does. It is
             // drawn on the UI thread, which a connection's thread is not, so it is handed the tray's context.

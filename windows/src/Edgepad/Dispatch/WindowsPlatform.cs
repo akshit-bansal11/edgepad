@@ -44,7 +44,7 @@ internal sealed class WindowsPlatform(
     /// <summary>Set by the streamer for as long as its view is open.</summary>
     public Func<bool>? Held { get; set; }
 
-    public bool InputHeld => Held?.Invoke() == true;
+    public bool InputHeld => PromptGate.Shared.Held || Held?.Invoke() == true;
 
     /// <summary>Asked before each capture, which is a picture of the screen with or without a view.</summary>
     public Func<bool> Locked { get; init; } = () => DesktopGate.Now() != LockState.Open;

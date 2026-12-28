@@ -22,8 +22,22 @@ namespace Edgepad.Gamepad;
 /// Used from one session thread only, like <c>InputInjector</c>, and unplugged when that session ends.
 /// </para>
 /// </summary>
-internal sealed class VirtualPad(Func<ViGEmClient>? openClient = null) : IDisposable
+internal sealed class VirtualPad : IDisposable
 {
+    // Around the plugged pad: a prompt window rests it from another thread.
+    private readonly Lock gate = new();
+    private readonly Injection.PromptGate? prompts;
+
+    public VirtualPad(Func<ViGEmClient>? openClient = null, Injection.PromptGate? prompts = null)
+    {
+        open = openClient ?? (() => new ViGEmClient());
+        this.prompts = prompts;
+        if (prompts is not null)
+        {
+            prompts.Opened += Rest;
+        }
+    }
+
     private const string VigemNamespace = "Nefarius.ViGEm.Client";
 
     /// <summary>The one of the sixteen XInput button bits that is unused, and so never defined here.</summary>
@@ -35,7 +49,7 @@ internal sealed class VirtualPad(Func<ViGEmClient>? openClient = null) : IDispos
     /// since whether the machine running the suite has the driver is not ours to choose — and a test that
     /// opened the real client on a machine that does have it would plug a controller into whoever ran it.
     /// </summary>
-    private readonly Func<ViGEmClient> open = openClient ?? (() => new ViGEmClient());
+    private readonly Func<ViGEmClient> open;
 
     private ViGEmClient? client;
     private IXbox360Controller? pad;
@@ -113,43 +127,54 @@ internal sealed class VirtualPad(Func<ViGEmClient>? openClient = null) : IDispos
     /// Copies one frame onto the pad's report. False when nothing is plugged in, which the dispatcher counts
     /// as a dropped frame: a phone sending pad frames it never asked for a pad for is doing nothing here.
     /// </summary>
+    /// <summary>Everything let go: no button down, sticks and triggers at rest.</summary>
+    public void Rest() => _ = Update(new PadState(0, 0, 0, 0, 0, 0, 0));
+
     public bool Update(PadState state)
     {
-        if (pad is not { } plugged)
+        lock (gate)
         {
-            return false;
-        }
+            if (pad is not { } plugged)
+            {
+                return false;
+            }
 
-        try
-        {
-            // Field for field, in the frame's own order. The buttons go across whole: the payload's mask is
-            // XInput's own wButtons, so this is a copy and not a mapping.
-            plugged.SetButtonsFull(DefinedButtons(state.Buttons));
-            plugged.SetSliderValue(Xbox360Slider.LeftTrigger, state.Lt);
-            plugged.SetSliderValue(Xbox360Slider.RightTrigger, state.Rt);
-            plugged.SetAxisValue(Xbox360Axis.LeftThumbX, state.Lx);
-            plugged.SetAxisValue(Xbox360Axis.LeftThumbY, state.Ly);
-            plugged.SetAxisValue(Xbox360Axis.RightThumbX, state.Rx);
-            plugged.SetAxisValue(Xbox360Axis.RightThumbY, state.Ry);
-            plugged.SubmitReport();
-            return true;
-        }
-        catch (Exception e) when (FromDriver(e))
-        {
-            // The driver went away under a live pad: uninstalled mid-session, or restarted by its own
-            // installer. Logged once and then given up on, not logged per frame — this runs on the input
-            // path, where file I/O costs latency, and a pad that has stopped taking reports will not take
-            // the next one either. Dropping it here is what makes every following frame a cheap false.
-            // Unplugged, not only forgotten: a pad dropped without Disconnect stays plugged into Windows, and the
-            // next PAD_ATTACH would plug a second controller beside it.
-            Log.Write($"Virtual controller: the pad stopped taking reports: {e.Message}");
-            Unplug();
-            return false;
+            try
+            {
+                // Field for field, in the frame's own order. The buttons go across whole: the payload's mask is
+                // XInput's own wButtons, so this is a copy and not a mapping.
+                plugged.SetButtonsFull(DefinedButtons(state.Buttons));
+                plugged.SetSliderValue(Xbox360Slider.LeftTrigger, state.Lt);
+                plugged.SetSliderValue(Xbox360Slider.RightTrigger, state.Rt);
+                plugged.SetAxisValue(Xbox360Axis.LeftThumbX, state.Lx);
+                plugged.SetAxisValue(Xbox360Axis.LeftThumbY, state.Ly);
+                plugged.SetAxisValue(Xbox360Axis.RightThumbX, state.Rx);
+                plugged.SetAxisValue(Xbox360Axis.RightThumbY, state.Ry);
+                plugged.SubmitReport();
+                return true;
+            }
+            catch (Exception e) when (FromDriver(e))
+            {
+                // The driver went away under a live pad: uninstalled mid-session, or restarted by its own
+                // installer. Logged once and then given up on, not logged per frame — this runs on the input
+                // path, where file I/O costs latency, and a pad that has stopped taking reports will not take
+                // the next one either. Dropping it here is what makes every following frame a cheap false.
+                // Unplugged, not only forgotten: a pad dropped without Disconnect stays plugged into Windows, and the
+                // next PAD_ATTACH would plug a second controller beside it.
+                Log.Write($"Virtual controller: the pad stopped taking reports: {e.Message}");
+                Unplug();
+                return false;
+            }
         }
     }
 
     public void Dispose()
     {
+        if (prompts is not null)
+        {
+            prompts.Opened -= Rest;
+        }
+
         // A phone that drops mid-game must not leave a controller plugged in with a stick pushed forward.
         // Unplugging is what clears it: the game sees the device go away, not a pad frozen mid-input.
         Unplug();
@@ -212,22 +237,25 @@ internal sealed class VirtualPad(Func<ViGEmClient>? openClient = null) : IDispos
 
     private void Unplug()
     {
-        if (pad is not { } plugged)
+        lock (gate)
         {
-            return;
-        }
+            if (pad is not { } plugged)
+            {
+                return;
+            }
 
-        // Cleared before the call, not after: a Disconnect that throws must still leave this pad gone, or
-        // the frames after it would go on writing to a target the driver has already taken away.
-        pad = null;
-        try
-        {
-            plugged.Disconnect();
-            Log.Write("Virtual controller unplugged");
-        }
-        catch (Exception e) when (FromDriver(e))
-        {
-            Log.Write($"Virtual controller: unplugging failed: {e.Message}");
+            // Cleared before the call, not after: a Disconnect that throws must still leave this pad gone, or
+            // the frames after it would go on writing to a target the driver has already taken away.
+            pad = null;
+            try
+            {
+                plugged.Disconnect();
+                Log.Write("Virtual controller unplugged");
+            }
+            catch (Exception e) when (FromDriver(e))
+            {
+                Log.Write($"Virtual controller: unplugging failed: {e.Message}");
+            }
         }
     }
 }

@@ -354,6 +354,7 @@ internal sealed partial class TrayContext
 
         try
         {
+            using var held = Injection.PromptGate.Shared.Open();
             using var owner = Front.Owner();
             return TaskDialog.ShowDialog(owner, page, TaskDialogStartupLocation.CenterScreen) == yes;
         }

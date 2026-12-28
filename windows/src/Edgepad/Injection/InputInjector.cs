@@ -6,7 +6,7 @@ namespace Edgepad.Injection;
 /// Sends input into the user's desktop and remembers what it is holding down, so a dropped connection
 /// can never leave a key or a mouse button stuck: <see cref="Dispose"/> releases everything, whether it
 /// was pressed as a typed <see cref="Keys"/> or as a raw virtual-key code the phone named.
-/// Used from one session thread only, but for <see cref="ReleaseButtons"/>.
+/// Used from one session thread only, but for <see cref="ReleaseButtons"/> and <see cref="ReleaseAll"/>.
 /// </summary>
 internal sealed class InputInjector : IDisposable
 {
@@ -15,7 +15,7 @@ internal sealed class InputInjector : IDisposable
     private readonly HashSet<Keys> heldKeys = [];
     private readonly HashSet<byte> heldButtons = [];
 
-    // The one set another thread empties (ReleaseButtons).
+    // Around what is held: another thread empties it (ReleaseButtons, ReleaseAll).
     private readonly Lock buttonGate = new();
 
     /// <summary>
@@ -36,16 +36,23 @@ internal sealed class InputInjector : IDisposable
     // Releases Windows refused, sent again until it takes them.
     private readonly OwedReleases owed;
 
+    private readonly PromptGate? prompts;
+
     public InputInjector()
-        : this(SendToWindows, OwedReleases.Shared)
+        : this(SendToWindows, OwedReleases.Shared, PromptGate.Shared)
     {
     }
 
-    internal InputInjector(Func<NativeInput[], bool> send, OwedReleases owed)
+    internal InputInjector(Func<NativeInput[], bool> send, OwedReleases owed, PromptGate? prompts = null)
     {
         this.send = send;
         this.owed = owed;
         blocked = new(() => Environment.TickCount64, state => BlockedChanged?.Invoke(state));
+        this.prompts = prompts;
+        if (prompts is not null)
+        {
+            prompts.Opened += ReleaseAll;
+        }
     }
 
     internal static bool SendToWindows(NativeInput[] batch) => NativeMethods.SendInput((uint)batch.Length, batch, InputSize) == batch.Length;
@@ -171,15 +178,18 @@ internal sealed class InputInjector : IDisposable
     /// </summary>
     public void Key(ushort code, bool down)
     {
-        if (down)
+        lock (buttonGate)
         {
-            heldCodes.Add(code);
-            Press(code, InputBuilder.VirtualKey(code, up: false));
-        }
-        else
-        {
-            heldCodes.Remove(code);
-            LetGo(code, InputBuilder.VirtualKey(code, up: true));
+            if (down)
+            {
+                heldCodes.Add(code);
+                Press(code, InputBuilder.VirtualKey(code, up: false));
+            }
+            else
+            {
+                heldCodes.Remove(code);
+                LetGo(code, InputBuilder.VirtualKey(code, up: true));
+            }
         }
     }
 
@@ -187,37 +197,69 @@ internal sealed class InputInjector : IDisposable
 
     public void Hold(Keys key)
     {
-        if (heldKeys.Add(key))
+        lock (buttonGate)
         {
-            Press((int)key, InputBuilder.Key(key, up: false));
+            if (heldKeys.Add(key))
+            {
+                Press((int)key, InputBuilder.Key(key, up: false));
+            }
         }
     }
 
     public void Release(Keys key)
     {
-        if (heldKeys.Remove(key))
+        lock (buttonGate)
         {
-            LetGo((int)key, InputBuilder.Key(key, up: true));
+            if (heldKeys.Remove(key))
+            {
+                LetGo((int)key, InputBuilder.Key(key, up: true));
+            }
+        }
+    }
+
+    /// <summary>Lets go of every key and button held. Safe from any thread.</summary>
+    public void ReleaseAll()
+    {
+        ReleaseButtons();
+        lock (buttonGate)
+        {
+            foreach (var up in heldKeys.Select(key => (Id: (int)key, Up: InputBuilder.Key(key, up: true)))
+                .Concat(heldCodes.Select(code => (Id: (int)code, Up: InputBuilder.VirtualKey(code, up: true)))))
+            {
+                if (!send([up.Up]))
+                {
+                    owed.Owe(up.Id, up.Up);
+                }
+            }
+
+            heldKeys.Clear();
+            heldCodes.Clear();
         }
     }
 
     public void Dispose()
     {
         releasing = true;
-        foreach (var key in heldKeys)
+        if (prompts is not null)
         {
-            LetGo((int)key, InputBuilder.Key(key, up: true));
+            prompts.Opened -= ReleaseAll;
         }
 
-        foreach (var code in heldCodes)
-        {
-            LetGo(code, InputBuilder.VirtualKey(code, up: true));
-        }
-
-        heldKeys.Clear();
-        heldCodes.Clear();
         lock (buttonGate)
         {
+            foreach (var key in heldKeys)
+            {
+                LetGo((int)key, InputBuilder.Key(key, up: true));
+            }
+
+            foreach (var code in heldCodes)
+            {
+                LetGo(code, InputBuilder.VirtualKey(code, up: true));
+            }
+
+            heldKeys.Clear();
+            heldCodes.Clear();
+
             foreach (var id in heldButtons)
             {
                 LetGo(ButtonId(id), InputBuilder.Mouse(InputBuilder.ButtonFlags(id).Up));

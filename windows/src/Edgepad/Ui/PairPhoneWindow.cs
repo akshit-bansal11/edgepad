@@ -89,6 +89,7 @@ internal sealed class PairPhoneWindow : Form
         }
 
         current = new PairPhoneWindow(network.Qr, text);
+        Injection.PromptGate.Shared.While(current);
         current.Show();
     }
 
