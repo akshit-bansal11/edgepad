@@ -68,6 +68,7 @@ class LaptopControlService : AccessibilityService() {
     private var last: GestureDescription.StrokeDescription? = null
 
     // Reading asks no capability. From Android 13 this is either magnifier; before it, the full-screen one only.
+    // magnificationController and its scale are API 24, below minSdk, so no version check is needed for them.
     // Gap: Android 12 and 12L have a window magnifier that no public call reads.
     @Suppress("DEPRECATION")
     private fun magnifierScale(): Float? =
