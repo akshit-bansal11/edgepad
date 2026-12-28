@@ -86,14 +86,24 @@ internal sealed class LinuxMacroWindows(Func<string, string?> environment, Func<
         ? []
         : [.. desktop.Windows.Where(window => WindowMatch.Belongs(program, window.Image, window.Classes))];
 
-    internal static WindowProgram? Program(Macro macro) => WindowMatch.Program(
-        macro.Target,
-        LinuxLauncher.Classify,
-        Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
-        Environment.GetEnvironmentVariable("PATH"),
-        File.Exists,
-        LinkTarget,
-        macro.Arguments);
+    internal static WindowProgram? Program(Macro macro)
+    {
+        var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        var path = Environment.GetEnvironmentVariable("PATH");
+        if (WindowMatch.LaunchedEntry(macro.Target, macro.Arguments) is not { } entry)
+        {
+            return WindowMatch.Program(macro.Target, LinuxLauncher.Classify, home, path, File.Exists, LinkTarget, macro.Arguments);
+        }
+
+        try
+        {
+            return WindowMatch.Entry(File.ReadLines(entry), LinuxLauncher.Classify, home, path, File.Exists, LinkTarget);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            return null;
+        }
+    }
 
     private static string? ImageOf(uint pid) => LinkTarget(string.Create(CultureInfo.InvariantCulture, $"/proc/{pid}/exe"));
 
