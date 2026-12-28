@@ -147,7 +147,7 @@ class BatteryStrip(
         model.phone?.let { spoken.add(fillChip(chips[count++], it, phoneIcon)) }
         if (model.plus > 0) {
             val chip = chips[count++]
-            chip.label = context.getString(R.string.battery_more, model.plus)
+            chip.label = context.latinString(R.string.battery_more, model.plus)
             chip.icon = null
             chip.level = -1
             chip.charging = false
@@ -195,7 +195,7 @@ class BatteryStrip(
         row: BatteryRow,
         icon: Drawable,
     ): String {
-        chip.label = context.getString(R.string.battery_percent, row.level)
+        chip.label = context.latinString(R.string.battery_percent, row.level)
         chip.icon = icon
         chip.level = row.level.coerceIn(0, FULL)
         chip.charging = row.charging

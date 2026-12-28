@@ -4,6 +4,7 @@ import android.content.Context
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.link.LimitEntry
 import me.akshitbansal.edgepad.link.LimitWindow
+import me.akshitbansal.edgepad.surface.latinString
 
 /** How a limit window is named: which string, and what goes in it. The screen turns the key into a resource. */
 data class LimitLabel(
@@ -104,8 +105,8 @@ fun LimitLabel.words(context: Context): String =
         LimitLabel.Key.MONTH -> context.getString(R.string.ai_win_month)
         LimitLabel.Key.CREDITS -> context.getString(R.string.ai_win_credits)
         LimitLabel.Key.CONTEXT -> context.getString(R.string.ai_ctx)
-        LimitLabel.Key.MINUTES -> context.getString(R.string.dur_min, number)
-        LimitLabel.Key.HOURS -> context.getString(R.string.dur_hr, number)
-        LimitLabel.Key.DAYS -> context.getString(R.string.dur_day, number)
+        LimitLabel.Key.MINUTES -> context.latinString(R.string.dur_min, number)
+        LimitLabel.Key.HOURS -> context.latinString(R.string.dur_hr, number)
+        LimitLabel.Key.DAYS -> context.latinString(R.string.dur_day, number)
         LimitLabel.Key.TEXT -> text
     }

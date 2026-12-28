@@ -486,7 +486,7 @@ private fun ControlSurface.buildValueText(dial: Dial): String =
         DialKind.REFRESH -> {
             // The level is an index; the rate it stands for is only knowable from the laptop's list.
             val rate = if (dial.known) state.refreshRates.getOrNull(dial.value) else null
-            if (rate != null) context.getString(R.string.dial_refresh_value, rate) else blank()
+            if (rate != null) context.latinString(R.string.dial_refresh_value, rate) else blank()
         }
 
         DialKind.MEDIA -> {

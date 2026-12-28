@@ -7,6 +7,18 @@ import android.icu.util.Measure
 import android.icu.util.MeasureUnit
 import java.util.Locale
 
+/** [format] filled in with the digits 0 to 9 in every language, the one rule for numbers on the surface. */
+internal fun latinDigits(
+    format: String,
+    vararg args: Any,
+): String = String.format(Locale.ROOT, format, *args)
+
+/** The string [id] filled in by [latinDigits]. */
+internal fun Context.latinString(
+    id: Int,
+    vararg args: Any,
+): String = latinDigits(getString(id), *args)
+
 /** A track position as a player shows it: 1:24, or 1:02:05 past an hour. */
 object Clock {
     private const val MINUTE = 60

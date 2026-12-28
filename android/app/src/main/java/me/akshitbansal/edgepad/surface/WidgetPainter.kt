@@ -362,7 +362,8 @@ class WidgetPainter private constructor(
         val pct = entry?.pctAt(minute) ?: -1
         val primary = if (absent) "" else fmt.percent(pct)
         val secondary = if (absent) "" else "${agentName(agent)} · $label"
-        val reset = entry?.let { resetText(it, minute) }.orEmpty()
+        val left = entry?.let { resetWords(it, minute) }.orEmpty()
+        val reset = if (left.isEmpty()) "" else context.getString(R.string.ai_resets, left)
         val theirs = other.takeUnless { absent }
         val pct2 = theirs?.pctAt(minute) ?: -1
         val name2 = theirs?.let { agentName(it.agent) }.orEmpty()
@@ -379,21 +380,21 @@ class WidgetPainter private constructor(
         row.primary = primary
         row.secondary = secondary
         row.reset = reset
+        row.left = left
         row.pct2 = pct2
         row.name2 = name2
         row.label2 = label2
         return moved
     }
 
-    /** "Resets in 2 h" while [entry]'s reset is ahead of [minute]; empty when it is unknown or past. */
-    private fun resetText(
+    /** "2 h" while [entry]'s reset is that far ahead of [minute]; empty when it is unknown or past. */
+    private fun resetWords(
         entry: LimitEntry,
         minute: Long,
     ): String {
         val left = entry.resetAtMin - minute
         if (entry.resetAtMin < 0 || left <= 0) return ""
-        val words = LimitWindowLabel.duration(left.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()).words(context)
-        return context.getString(R.string.ai_resets, words)
+        return LimitWindowLabel.duration(left.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()).words(context)
     }
 
     /** A made-up [agent] limit of [window] minutes at [pct], measured at [minute] and halfway to its reset. */
