@@ -28,7 +28,7 @@ class MacroPagingTest {
                 "MACROASK" -> askCase(line, unescape(args), unescape(expected))
                 "MACRORUN" -> runCase(line, args, expected)
                 "MACROICONS" -> iconsCase(line, args, expected)
-                "MACROPREVIEW" -> previewCase(line, args, unescape(expected))
+                "MACROPREVIEW" -> previewCase(line, args, field(expected))
                 else -> error("unknown codec in $line")
             }
             ran++

@@ -80,19 +80,11 @@ object MacroMeta {
         return text
             .split('/')
             .take(MAX_FOLDERS)
-            .map { field ->
-                if (field.isEmpty()) {
-                    emptyList()
-                } else {
-                    field
-                        .split(',')
-                        .mapNotNull { entry ->
-                            entry.toIntOrNull()?.takeIf { it in 0 until LaptopState.MACRO_SLOTS_MAX }
-                        }
-                        .take(PREVIEW_PER_FOLDER)
-                }
-            }
+            .map { field -> field.split(',').mapNotNull(::macroIndex).take(PREVIEW_PER_FOLDER) }
     }
+
+    private fun macroIndex(entry: String): Int? =
+        entry.toIntOrNull()?.takeIf { it in 0 until LaptopState.MACRO_SLOTS_MAX }
 
     /** TEXT 47, "index/count": the player shown among the open ones. Null for anything else. */
     fun players(text: String): Pair<Int, Int>? {
