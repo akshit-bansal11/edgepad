@@ -572,6 +572,8 @@ final class ShortcutRecorder: NSButton {
         guard ShortcutKeys.parse(text) != nil else { return }
         combination = text
         onRecord?(text)
+        // Recording ends with the chord, so the box shows it; a click records again.
+        window?.makeFirstResponder(nil)
     }
 
     private func show() {
