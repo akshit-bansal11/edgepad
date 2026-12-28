@@ -363,6 +363,9 @@ class ControlSurface(
     internal val exclusions = List(dials.size) { Rect() }
     internal val nowPlayingBox = RectF()
 
+    /** How many tile units the now-playing card is wider than designed, for a long title; see [layoutNowPlaying]. */
+    internal var nowExtra = 0f
+
     // A finger down on the now-playing card with a laptop that switches players: where it went down, and how far
     // sideways what plays follows it, the next or previous player's card coming in beside it. Each player is a card
     // of its own: the first has none before it and the last none after, so a swipe there does not move.
@@ -927,9 +930,6 @@ class ControlSurface(
 
     internal fun dp(value: Float): Float = value * density
 
-    /** A now-playing dp, at that piece's size. */
-    internal fun nowPx(value: Float): Float = value * density * nowLook.scale
-
     private fun sp(value: Float): Float =
         TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, value, resources.displayMetrics)
 
@@ -948,7 +948,6 @@ class ControlSurface(
         const val SKIP_GAP_DP = 52f
         const val NOW_PLAYING_WIDTH_DP = 280f
         const val NOW_PLAYING_HEIGHT_DP = 52f
-        const val LOGO_DP = 40f
 
         /** The caption pill's fill and padding. */
         private const val CAPTION_TINT_ALPHA = 0.14f

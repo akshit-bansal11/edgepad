@@ -1,5 +1,6 @@
 package me.akshitbansal.edgepad.surface
 
+import android.graphics.RectF
 import android.text.Layout
 import android.text.StaticLayout
 import android.text.TextUtils
@@ -11,7 +12,6 @@ import me.akshitbansal.edgepad.fitText
 import me.akshitbansal.edgepad.link.OutputName
 import me.akshitbansal.edgepad.protocol.OutputKind
 import me.akshitbansal.edgepad.surface.ControlSurface.Companion.CAPTION_PAD_X_DP
-import me.akshitbansal.edgepad.surface.ControlSurface.Companion.LOGO_DP
 import me.akshitbansal.edgepad.surface.ControlSurface.Companion.TOP_BUTTON_OFFSET_LANDSCAPE_DP
 import me.akshitbansal.edgepad.surface.ControlSurface.Companion.TOP_BUTTON_OFFSET_PORTRAIT_DP
 import me.akshitbansal.edgepad.surface.ControlSurface.Companion.TOP_DP
@@ -20,10 +20,11 @@ import kotlin.math.abs
 /** How long a player's card must stand still before it is kept to slide in beside another. */
 private const val FACE_SETTLE_MS = 500L
 
-private const val NOW_PLAYING_MIN_TEXT_DP = 120f
-
 /** How far a long now-playing title shrinks, as a share of its size, before it is cut short. */
 private const val TITLE_FLOOR = 0.8f
+
+/** A digit of the playing time. */
+private val DIGIT = Regex("[0-9]")
 
 private val CORNER_POSITIONS =
     intArrayOf(
@@ -295,8 +296,9 @@ internal fun ControlSurface.excludeBackGesture() {
 }
 
 /**
- * The now-playing box is as wide as its text needs, centred on the piece's position, and no wider than
- * the screen minus the corner dials' reach; longer text is cut with an ellipsis.
+ * The now-playing box, centred on the piece's position. It is the look's designed size, and for a long title grows
+ * to both sides as far as [PlayerRoom] lets it, so its centre never moves; what still does not fit is cut with an
+ * ellipsis.
  */
 internal fun ControlSurface.layoutNowPlaying(
     w: Float,
@@ -308,25 +310,59 @@ internal fun ControlSurface.layoutNowPlaying(
     val half = bounds.width * unit / 2
     val tall = bounds.height * unit / 2
     OverlayPlacement.clampCentre(nx, ny, half, tall, w, h, placed)
-    nowPlayingBox.set(placed[0] - half, placed[1] - tall, placed[0] + half, placed[1] + tall)
+    val grown = grownHalf(placed[0], placed[1], half, tall, w, unit)
+    nowExtra = (grown - half) * 2 / unit
+    nowPlayingBox.set(placed[0] - grown, placed[1] - tall, placed[0] + grown, placed[1] + tall)
     val touch = dp(Space.TOUCH) / 2
-    val line = NowPlayingTiles.progressLine(nowLook)
+    val geometry = NowPlayingTiles.geometry(nowLook, nowExtra)
+    val line = geometry.track
+    val drawn = geometry.bounds
     if (line == null) {
         progressHit.setEmpty()
         return
     }
-    val y = nowPlayingBox.top + (line.top - bounds.top) * unit
+    val y = nowPlayingBox.top + (line.top - drawn.top) * unit
     progressHit.set(
-        nowPlayingBox.left + (line.left - bounds.left) * unit,
+        nowPlayingBox.left + (line.left - drawn.left) * unit,
         y - touch,
-        nowPlayingBox.left + (line.right - bounds.left) * unit,
+        nowPlayingBox.left + (line.right - drawn.left) * unit,
         y + touch,
     )
 }
 
-/** The logo's width and its gap before the text, or nothing when the now-playing piece hides its app icon. */
-internal fun ControlSurface.logoRoom(): Float =
-    if (nowLook.shows(OverlayPart.APP_ICON)) nowPx(LOGO_DP) + dp(Space.M) else 0f
+/**
+ * Half the now-playing box's width for the text it shows, [half] as designed: it never reaches over a dial, the
+ * transport, a button, the battery strip or a widget. The time's digits are measured as noughts, so the card does
+ * not move as the seconds pass.
+ */
+private fun ControlSurface.grownHalf(
+    cx: Float,
+    cy: Float,
+    half: Float,
+    tall: Float,
+    w: Float,
+    unit: Float,
+): Float {
+    val wanted = surfacePainter.nowPlayingWanted(nowLook, titleLine, subLine.replace(DIGIT, "0"))
+    if (wanted <= 0f) return half
+    val room = PlayerRoom(cx, cy - tall, cy + tall, half, w, dp(Space.S))
+
+    fun block(r: RectF) = room.block(r.left, r.top, r.right, r.bottom)
+    for (r in exclusions) room.block(r.left.toFloat(), r.top.toFloat(), r.right.toFloat(), r.bottom.toFloat())
+    if (transportOn) {
+        block(prevHit)
+        block(playHit)
+        block(nextHit)
+        if (seeking()) {
+            block(seekBackHit)
+            block(seekForwardHit)
+        }
+    }
+    for (button in topButtons) block(button.hit)
+    block(strip.hit)
+    if (widgets.active) widgets.forEachBox(::block)
+    return room.half(half + wanted * unit / 2)
+}
 
 internal fun ControlSurface.rebuildText() {
     val output = state.output
@@ -358,11 +394,8 @@ internal fun ControlSurface.rebuildText() {
         contentDescription = if (spoken.isEmpty()) baseDescription else "$baseDescription. $spoken"
     }
     titlePaint.color = if (playing.isEmpty()) dim else ink
-    val room =
-        maxOf(
-            width - 2 * dp(painter.halfLengthDp + Space.L) - logoRoom(),
-            nowPx(NOW_PLAYING_MIN_TEXT_DP),
-        )
+    // Not cut to the card here: it may grow to fit, and the drawing cuts what still does not.
+    val room = width.toFloat()
     // A long title shrinks a step first, so a large system font still shows the whole of a short one (#17).
     val titleBase = titlePaint.textSize
     val fitted =

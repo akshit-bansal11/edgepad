@@ -200,6 +200,20 @@ internal class NowGeo(
         include(0f, 0f, right, bottom)
     }
 
+    /**
+     * Widens the card by [by] units for a long title: every right edge moves out, and an icon that stands over the
+     * text moves half as far, so it stays in the middle. Call before [finish].
+     */
+    fun stretch(by: Float) {
+        if (iconSize > 0f && iconTop + iconSize <= titleY - ASCENT * titleSize + 1f) iconLeft += by / 2
+        titleRight += by
+        if (lineSize > 0f) lineRight += by
+        if (trackRight > trackLeft) trackRight += by
+        if (timeSize > 0f) timeRight += by
+        if (framed) frameRight += by
+        maxX += by
+    }
+
     /** Pads the content box by [pad] above and below and [side] at each side, where the arrows go. */
     fun finish(
         pad: Float,
@@ -250,6 +264,31 @@ object NowPlayingTiles {
     fun progressLine(look: OverlayLook): TileBounds? = geometry(look).track
 
     internal fun geometry(look: OverlayLook): NowGeo = geometry(look.style, look.hidden, look.layout, look.fontSize)
+
+    // The last stretched tile: the surface asks for the same one on every frame of a title.
+    private var stretchedFrom: NowGeo? = null
+    private var stretchedBy = 0f
+    private var stretched: NowGeo? = null
+
+    /** [look]'s tile widened by [extra] units, as [NowGeo.stretch] does; the designed one when there is none. */
+    internal fun geometry(
+        look: OverlayLook,
+        extra: Float,
+    ): NowGeo {
+        val base = geometry(look)
+        if (extra <= 0f) return base
+        val last = stretched
+        if (last != null && stretchedFrom === base && stretchedBy == extra) return last
+        val g = NowGeo(base.icon, base.line, base.progress)
+        val style = if (look.style in 0 until Overlay.NOW_PLAYING.styles) look.style else 0
+        build(g, style, look.layout == OverlayLayout.ONE_LINE, OverlayRules.fontSize(look.fontSize))
+        g.stretch(extra)
+        g.finish(PAD, PAD + ARROW_SIDE)
+        stretchedFrom = base
+        stretchedBy = extra
+        stretched = g
+        return g
+    }
 
     private fun geometry(
         style: Int,

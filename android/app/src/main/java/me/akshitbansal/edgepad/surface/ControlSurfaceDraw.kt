@@ -94,6 +94,7 @@ internal fun ControlSurface.drawSurface(canvas: Canvas) {
                 besideArt = beside?.let { icons.artwork(it.artKey) },
                 played = playedText,
                 length = lengthText,
+                extra = nowExtra,
             )
         }
         if (transportOn) {

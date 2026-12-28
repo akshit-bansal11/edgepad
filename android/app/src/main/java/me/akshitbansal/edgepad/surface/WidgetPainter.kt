@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.graphics.Canvas
+import android.graphics.RectF
 import android.graphics.RenderNode
 import android.text.TextPaint
 import android.text.TextUtils
@@ -436,6 +437,11 @@ class WidgetPainter private constructor(
         slot.compact = compact
         if (changed) fit(slot)
         return changed
+    }
+
+    /** Each widget's box as last laid out, for what has to stay clear of them. */
+    fun forEachBox(action: (RectF) -> Unit) {
+        for (slot in slots) if (!slot.box.isEmpty) action(slot.box)
     }
 
     /** Sizes and places every box for a surface [w] by [h] px. */
