@@ -9,8 +9,8 @@ namespace Edgepad.Streaming;
 /// or a session that is not the active one, is locked; so is no answer about the lock at all. A locker none of them knows
 /// of is caught by the viewing bar's probe, which sees its full-screen window over the bar.
 /// </summary>
-// ponytail: the input path holds an answer for 250 ms, and a screen saver that took 1 s or more is left out for 10 s, so
-// one that hangs costs its 2 s deadline once in 10 s, not on every movement. Pictures pass no hold and ask every time.
+// ponytail: the input path holds an answer for 250 ms, and leaves out for 10 s a screen saver that took 1 s or more, so
+// one that hangs costs its 2 s deadline once in 10 s, not on every movement. Pictures pass no hold and ask every one, every time.
 internal sealed class ScreenLock : IDisposable
 {
     private readonly Bus system = Bus.OnSystem();
@@ -92,7 +92,8 @@ internal sealed class ScreenLock : IDisposable
         if (start >= leftOutUntil[saver])
         {
             answer = savers[saver]();
-            if (clock() - start >= SlowMs)
+            // Only the held asker leaves one out: a one-off question is about to show or capture the screen.
+            if (holdMs > 0 && clock() - start >= SlowMs)
             {
                 leftOutUntil[saver] = clock() + LeftOutMs;
             }

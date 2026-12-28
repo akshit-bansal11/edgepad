@@ -81,7 +81,7 @@ public sealed class ScreenLockTests
         long now = 0;
         var asked = 0;
         using var screen = new ScreenLock(
-            0,
+            250,
             () => now,
             () => Properties("active", false),
             () =>
@@ -92,10 +92,32 @@ public sealed class ScreenLockTests
             });
 
         Assert.True(screen.Locked());
+
+        now += 250;
         Assert.True(screen.Locked());
         Assert.Equal(1, asked);
 
         now += 10_000;
+        Assert.True(screen.Locked());
+        Assert.Equal(2, asked);
+    }
+
+    [Fact]
+    public void AOneOffQuestionNeverLeavesASlowScreenSaverOut()
+    {
+        long now = 0;
+        var asked = 0;
+        using var screen = new ScreenLock(
+            0,
+            () => now,
+            () => Properties("active", false),
+            () =>
+            {
+                now += 2000;
+                return ++asked > 1;
+            });
+
+        Assert.False(screen.Locked());
         Assert.True(screen.Locked());
         Assert.Equal(2, asked);
     }
