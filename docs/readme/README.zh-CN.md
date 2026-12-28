@@ -22,7 +22,7 @@
 
 ## 为什么选 Edgepad
 
-Edgepad 适合电脑不在手边、而在房间另一头的场景：连在电视上、插在没坐人的书桌底座上，或者放在鼠标接收器够不到的地方。同类工具往往要么只是发发媒体键的遥控器，要么是把整个屏幕串流过来的远程桌面软件，连调个音量都要登录账号、走一趟网络。Edgepad 两者都不是。手机和电脑像蓝牙耳机一样配对一次，之后就直连通信：无需账号、没有中转服务，走蓝牙时甚至完全不需要 Wi-Fi。蓝牙本身的限制也在所难免：两端都得有蓝牙，也穿不了另一个房间或走互联网。Wi-Fi 和 USB 连接为可选项，默认关闭，开启后通过一次性配对码建立连接。
+Edgepad 适合电脑不在手边、而在房间另一头的场景：连在电视上、插在没坐人的书桌底座上，或者放在鼠标接收器够不到的地方。同类工具往往要么只是发发媒体键的遥控器，要么是远程桌面软件，连调个音量都要登录账号、走一趟网络。Edgepad 两者都不是：需要时它能把电脑屏幕显示到手机上，其余功能不依赖它也能用。手机和电脑像蓝牙耳机一样配对一次，之后就直连通信：无需账号、没有中转服务，走蓝牙时甚至完全不需要 Wi-Fi。蓝牙本身的限制也在所难免：两端都得有蓝牙，而且距离有限。Wi-Fi 和 USB 连接为可选项，默认关闭，开启后通过一次性配对码建立连接。屏幕和摄像头功能需要其中一种连接。远程访问默认关闭，可通过你自己运行的中继从其他网络连接 Windows 电脑。
 
 > [!WARNING]
 > **Mac 和 Linux 版本仍在测试中，请自行评估风险后使用。**目前只有 Windows 应用在真实电脑上实际运行过；Mac 应用在 CI 中完成了编译和单元测试，Linux 应用尚未在真实 Linux 电脑上验证过运行效果。可能会遇到一些不完善的地方，欢迎反馈你发现的问题。
@@ -32,9 +32,10 @@ Edgepad 适合电脑不在手边、而在房间另一头的场景：连在电视
 - **操控区:** 边角标尺 · 触控板与手势 · 媒体 · 实时状态
 - **控制:** 键盘与输入文字 · 手柄 · 宏 · 标注与签名 · 截取
 - **共享:** 共享剪贴板 · 剪贴板历史记录 · 分享 > Edgepad · 发送文件 · 就地更新
-- **演示与移动操控:** 演示器与激光笔 · 空中鼠标 · 悬浮转盘 · 应用配置
+- **演示与移动操控:** 演示器与激光笔 · 空中鼠标 · 悬浮转盘 · 应用配置 · 双手柄 · 远程访问
+- **屏幕与摄像头:** 手机上看电脑屏幕 · 电脑上看手机屏幕 · 手机当网络摄像头 · 手机上看电脑摄像头
 - **在手机上:** 统计 · 触控板小组件 · 电源 · 快捷设置磁贴 · 电脑通知
-- **面向开发者（可选，连接后才开启）:** AI 界面
+- **面向开发者（可选，连接后才开启）:** 开发者界面
 - **此外还有:** Edgepad 的用途 · 安全级别 · 浅色或深色、竖屏或横屏
 
 <details>
@@ -55,6 +56,13 @@ Edgepad 适合电脑不在手边、而在房间另一头的场景：连在电视
 - **标注与签名。**把手机当作在电脑屏幕上绝对定位的手写笔，或当作签名板使用。
 - **截取。**支持区域截图、全屏截图和屏幕录制，可选保存到手机。
 
+**屏幕与摄像头**（通过 Wi-Fi 或 USB）
+
+- **手机上看电脑屏幕。**可查看并触控 Windows、Mac 或 X11 下 Linux 电脑的屏幕。锁定的电脑绝不会显示。
+- **Windows 电脑上看手机屏幕。**Android 每次都会询问。在你开启之前，电脑无法控制手机。
+- **手机当网络摄像头**（Windows 11）。在 Zoom、Meet、Teams 或相机应用中选择 Edgepad Camera。
+- **手机上看 Windows 电脑的摄像头。**在电脑上允许之前保持关闭。
+
 **共享**
 
 - **共享剪贴板。**电脑上复制的文字和图片会传到手机；在手机上复制的内容会在切回 Edgepad 时发送。
@@ -68,7 +76,9 @@ Edgepad 适合电脑不在手边、而在房间另一头的场景：连在电视
 - **演示器与激光笔。**支持上一页、下一页翻页，用音量键切换幻灯片，并可在电脑屏幕上投射不留痕迹的激光点。
 - **空中鼠标。**手指放在触控板上时，倾斜手机即可移动指针。
 - **悬浮转盘。**授予 Android 的“显示在其他应用上层”权限后，可在其他应用上方显示标尺。
-- **应用配置。**根据电脑当前位于前台的应用自动切换标尺和手势。默认关闭。支持 Windows、Mac 以及 X11 下的 Linux。
+- **应用配置。**根据电脑当前位于前台的应用自动切换标尺和手势。默认开启。支持 Windows、Mac 以及 X11 下的 Linux。
+- **双手柄**（Windows 和 Linux）。第二部受信任的手机成为第二个手柄，仅此而已。默认关闭。
+- **远程访问**（Windows）。当面配对过的手机可通过你自己的中继从其他网络连接电脑。默认关闭。
 
 **在手机上**
 
@@ -76,11 +86,11 @@ Edgepad 适合电脑不在手边、而在房间另一头的场景：连在电视
 - **触控板小组件。**在触控板背景上绘制时钟、系统信息和网络状态。
 - **电源。**在“控制”弹窗中锁定、睡眠、休眠、重新启动或关机。重新启动和关机有 60 秒等待期，期间可在手机或电脑上取消。每台电脑只显示它支持的操作。
 - **快捷设置磁贴**，并在保持连接的通知中提供播放/暂停和音量按钮。
-- **电脑通知。**默认关闭，目前仅支持 Linux。
+- **电脑通知。**来自 Windows 或 Linux 电脑。默认关闭。
 
 **面向开发者（可选，连接后才开启）**
 
-- **AI 界面。**查看 Claude Code、Codex、Gemini CLI 和 OpenCode 的用量上限、花费和会话，并可直接在手机上审批请求。参见[可选扩展](#可选扩展)。
+- **开发者界面。**查看 Claude Code、Codex、Gemini CLI 和 OpenCode 的用量上限、花费和会话，并可直接在手机上审批请求。参见[可选扩展](#可选扩展)。
 
 **此外还有**
 
@@ -220,7 +230,7 @@ sequenceDiagram
 - **触控板小组件。**在触控板背景上绘制时钟、系统数据和网络信息（连接 Claude Code 或 Codex 后还会显示 AI 用量），可在布局编辑器中移动位置。
 - **统计。**在手机的“控制 > 统计”中查看电脑的处理器、内存、磁盘和网络信息。请在“集成”窗口中开启“系统统计”。
 
-面向开发者，还提供了一个 AI 界面。在你于电脑上连接某个 AI 工具之前，它不会出现在手机的“控制”中；你也可以通过**编辑**隐藏“控制”里的任意图块。
+面向开发者，还提供了一个 开发者界面。在你于电脑上连接某个 AI 工具之前，它不会出现在手机的“控制”中；你也可以通过**编辑**隐藏“控制”里的任意图块。
 
 - **AI 工具。**支持 Claude Code、Codex、Gemini CLI 和 OpenCode，可在手机上审批请求并查看会话。用量上限仅支持 Claude Code 和 Codex。需要安装 Claude Code、Codex 0.159 或更新版本、Gemini CLI 或 OpenCode。无需安装其他东西：钩子直接调用 Edgepad 应用本身，Claude 的花费则从 Claude Code 自己的对话记录中读取。
 
@@ -247,14 +257,14 @@ sequenceDiagram
 1. 如果还没有安装，请先在这台电脑上安装 Claude Code：https://claude.com/claude-code
 2. 点击**连接**。Edgepad 会把它的插件添加到 Claude Code。
 3. 重启已打开的 Claude Code 会话，或在其中输入 `/reload-plugins`。
-4. 在手机上打开“设置 › 开发者 › 开发者模式”，然后打开“控制 › 开发者 › AI”。
+4. 在手机上打开“设置 › 开发者模式”，然后打开“控制 › 开发者”。
 
 连接 Codex：
 
 1. 如果还没有安装，请先在这台电脑上安装 Codex：https://developers.openai.com/codex
 2. 点击**连接**。Edgepad 会把它的插件添加到 Codex。
 3. 在 Codex 中输入 `/hooks` 并信任 Edgepad。在 Codex 应用中进入 Settings > Hooks > Review hooks。
-4. 在手机上打开“设置 › 开发者 › 开发者模式”，然后打开“控制 › 开发者 › AI”。Codex 发送第一条事件后该入口即会出现。
+4. 在手机上打开“设置 › 开发者模式”，然后打开“控制 › 开发者”。Codex 发送第一条事件后该入口即会出现。
 
 如果某次 Edgepad 更新改动了插件钩子，Codex 会暂时跳过它们，直到你重新信任。届时 Edgepad 会弹出通知：在 Codex 中输入 `/hooks`，再次信任 Edgepad 即可。
 
@@ -299,7 +309,7 @@ pwsh scripts/check.ps1 -Ci              # what CI runs: fails on unformatted cod
 
 ## 安全
 
-只有与电脑配对过的手机才能发起连接，也只有你点击**信任**的手机才会被允许接入。每部受信任的手机都拥有电脑完整的键盘级控制权限，因此请只信任你自己的手机。可选的 PIN 只能在电脑端设置，输错多次后会锁定以防暴力猜测。没有服务器、没有账号，也没有遥测。所有权限、数据流和互联网主机都列在 [docs/DATA-AND-PERMISSIONS.md](../DATA-AND-PERMISSIONS.md) 中。安全边界与已知限制见 [SECURITY.md](../../SECURITY.md)（如发现漏洞，请按其中说明私下报告）；安全级别和 PIN 的说明见[使用指南](../USER-GUIDE.md#security-levels-and-the-pin)。
+只有与电脑配对过的手机才能发起连接，也只有你点击**信任**的手机才会被允许接入。除非限定为玩家 2（仅手柄），每部受信任的手机都拥有电脑完整的键盘级控制权限，因此请只信任你自己的手机。可选的 PIN 只能在电脑端设置，输错多次后会锁定以防暴力猜测。没有服务器、没有账号，也没有遥测。所有权限、数据流和互联网主机都列在 [docs/DATA-AND-PERMISSIONS.md](../DATA-AND-PERMISSIONS.md) 中。安全边界与已知限制见 [SECURITY.md](../../SECURITY.md)（如发现漏洞，请按其中说明私下报告）；安全级别和 PIN 的说明见[使用指南](../USER-GUIDE.md#security-levels-and-the-pin)。
 
 ## 参与贡献
 
@@ -333,7 +343,7 @@ Edgepad 免费且会一直免费。如果它帮到了你，你想用资金表达
 - 手机应用的图标由 Edgepad 自行绘制（24 px 网格、1.5 描边、圆角端点）。桌面应用的图标来自 [Lucide](https://lucide.dev)（ISC 许可证）；其中少数来自 Feather（MIT）。桌面应用直接绘制 Lucide 的原始路径，许可证文本随图标一同打入 exe；由于应用标志里的音符仍来自 Lucide，APK 中也在 `assets/licenses/Lucide-LICENSE.txt` 附带了该许可证。
 - 字体为 Łukasz Dziedzic 设计的 [Lato](https://www.latofonts.com)（SIL Open Font License 1.1）。两端应用都内置了该字体，许可证分别随 APK 打入 `assets/licenses/Lato-OFL.txt`，并随字体打入 exe。网站上的代码还使用了采用同一许可证的 [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono)。
 - 媒体播放器的徽标（Spotify、Netflix、YouTube 等，位于 `android/app/src/main/res/raw`）是其各自所有者的商标。手机显示某个徽标，只是为了说明电脑上正在播放的是哪个应用；这并不表示其中任何一方为本项目背书，也不表示与其有任何关联。这些 SVG 文件由维护者提供，并按原样绘制。
-- Windows 应用使用 [NAudio](https://github.com/naudio/NAudio)（MIT）、`System.Management` 和 [Nefarius.ViGEm.Client](https://github.com/nefarius/ViGEm.NET)（MIT）；Linux 应用使用 [Avalonia](https://avaloniaui.net)、Avalonia.Desktop 和 Avalonia.Themes.Fluent（12.2.1，MIT）以及 Tmds.DBus.Protocol（0.95.2，MIT），各项许可证均从对应包的 nuspec 中读取；Avalonia 还引入了 SkiaSharp（3.119.4）和 HarfBuzzSharp（8.3.1.3）及其 `NativeAssets.Linux` 包（MIT），其原生库打包进 Linux 应用，编译包含了 Skia、HarfBuzz、FreeType、libpng、zlib 及其他按各自许可证授权的代码，详见这些包的 `THIRD-PARTY-NOTICES.txt`；手机应用使用 [AndroidSVG](https://github.com/BigBadaboom/androidsvg)（Apache 2.0）。每个桌面应用所打包的依赖包以及 .NET 运行时的声明文件，会在构建时由 `scripts/notices.sh` 生成：Windows 上作为 `THIRD-PARTY-NOTICES.txt` 嵌入 exe，Linux 上放在压缩包的 `licenses/` 目录下。[ViGEmBus](https://github.com/nefarius/ViGEmBus)（BSD 3-Clause）需单独安装，不随 Edgepad 分发。
+- Windows 应用使用 [NAudio](https://github.com/naudio/NAudio)（MIT）、`System.Management` 和 [Nefarius.ViGEm.Client](https://github.com/nefarius/ViGEm.NET)（MIT）；Linux 应用使用 [Avalonia](https://avaloniaui.net)、Avalonia.Desktop 和 Avalonia.Themes.Fluent（12.2.1，MIT）以及 Tmds.DBus.Protocol（0.95.2，MIT），各项许可证均从对应包的 nuspec 中读取；Avalonia 还引入了 SkiaSharp（3.119.4）和 HarfBuzzSharp（8.3.1.3）及其 `NativeAssets.Linux` 包（MIT），其原生库打包进 Linux 应用，编译包含了 Skia、HarfBuzz、FreeType、libpng、zlib 及其他按各自许可证授权的代码，详见这些包的 `THIRD-PARTY-NOTICES.txt`；手机应用使用 [AndroidSVG](https://github.com/BigBadaboom/androidsvg)（Apache 2.0）, 另有 [ZXing](https://github.com/zxing/zxing) core 以及 AndroidX CameraX 和 Transition（均为 Apache 2.0）；Windows 与 Linux 应用使用 [QRCoder](https://github.com/codebude/QRCoder)（MIT）绘制配对二维码。每个桌面应用所打包的依赖包以及 .NET 运行时的声明文件，会在构建时由 `scripts/notices.sh` 生成：Windows 上作为 `THIRD-PARTY-NOTICES.txt` 嵌入 exe，Linux 上放在压缩包的 `licenses/` 目录下。[ViGEmBus](https://github.com/nefarius/ViGEmBus)（BSD 3-Clause）需单独安装，不随 Edgepad 分发。
 
 </details>
 

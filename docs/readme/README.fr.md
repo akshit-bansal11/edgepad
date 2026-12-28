@@ -22,7 +22,7 @@
 
 ## Pourquoi Edgepad
 
-Il sert quand l'ordinateur se trouve à l'autre bout de la pièce plutôt que sous vos mains : branché à un téléviseur, posé sur une station d'accueil loin de vous, ou rangé là où le récepteur d'une souris ne porte pas. Les alternatives sont une appli de télécommande limitée aux touches multimédia, ou une appli de bureau à distance qui diffuse tout l'écran et demande un compte et un aller-retour réseau juste pour changer le volume. Edgepad n'est ni l'un ni l'autre. Le téléphone et l'ordinateur s'associent une fois, comme un casque, puis communiquent directement : sans compte, sans service intermédiaire, et même sans Wi-Fi en Bluetooth. Le compromis est celui du Bluetooth : les deux appareils doivent l'avoir, et il ne porte ni dans une autre pièce ni par Internet. Les connexions Wi-Fi et USB sont facultatives, désactivées tant que vous ne les activez pas, et utilisent un code à usage unique.
+Il sert quand l'ordinateur se trouve à l'autre bout de la pièce plutôt que sous vos mains : branché à un téléviseur, posé sur une station d'accueil loin de vous, ou rangé là où le récepteur d'une souris ne porte pas. Les alternatives sont une appli de télécommande limitée aux touches multimédia, ou une appli de bureau à distance qui demande un compte et un aller-retour réseau juste pour changer le volume. Edgepad n'est ni l'un ni l'autre : il peut afficher l'écran de l'ordinateur sur le téléphone quand vous le demandez, et tout le reste fonctionne sans cela. Le téléphone et l'ordinateur s'associent une fois, comme un casque, puis communiquent directement : sans compte, sans service intermédiaire, et même sans Wi-Fi en Bluetooth. Le compromis est celui du Bluetooth : les deux appareils doivent l'avoir, et sa portée est courte. Les connexions Wi-Fi et USB sont facultatives, désactivées tant que vous ne les activez pas, et utilisent un code à usage unique. Les écrans et les caméras nécessitent l'une des deux. L'accès à distance, désactivé par défaut, atteint un ordinateur Windows depuis un autre réseau via un relais que vous faites tourner vous-même.
 
 > [!WARNING]
 > **Mac et Linux sont encore en phase de test. Utilisez-les à vos risques et périls.** L'appli Windows est celle qui a été testée sur un véritable ordinateur ; l'appli Mac a été compilée et testée unitairement en CI, et l'appli Linux n'a pas encore été vue en fonctionnement sur un ordinateur Linux. Attendez-vous à quelques défauts et signalez ce que vous rencontrez.
@@ -32,9 +32,10 @@ Il sert quand l'ordinateur se trouve à l'autre bout de la pièce plutôt que so
 - **L'écran principal:** Règles d'angle · Pavé tactile et gestes · Média · État en direct
 - **Commandes:** Clavier et Saisir du texte · Manette · Macros · Annoter et Signer · Capture
 - **Partage:** Presse-papiers partagé · Historique du presse-papiers · Partager > Edgepad · Envoi de fichiers · Mise à jour intégrée
-- **Présenter et se déplacer:** Mode présentation et pointeur laser · Souris aérienne · Molettes flottantes · Profils d'apps
+- **Présenter et se déplacer:** Mode présentation et pointeur laser · Souris aérienne · Molettes flottantes · Profils d'apps · Deux manettes · Accès à distance
+- **Écrans et caméras:** Écran de l'ordinateur sur le téléphone · Écran du téléphone sur l'ordinateur · Téléphone comme webcam · Caméra de l'ordinateur sur le téléphone
 - **Sur le téléphone:** Statistiques · Widgets du pavé tactile · Alimentation · Tuile des Paramètres rapides · Notifications de l'ordinateur
-- **Pour les développeurs (facultatif, désactivé tant que rien n'est connecté):** Écran IA
+- **Pour les développeurs (facultatif, désactivé tant que rien n'est connecté):** Écran Développeur
 - **Et aussi:** 15 langues · Ce qu’utilise Edgepad · Niveaux de sécurité · Thème clair ou sombre, portrait ou paysage
 
 <details>
@@ -55,6 +56,13 @@ Il sert quand l'ordinateur se trouve à l'autre bout de la pièce plutôt que so
 - **Annoter et Signer.** Le téléphone sert de stylet absolu sur l'écran de l'ordinateur, ou de bloc de signature.
 - **Capture.** Capture d'une zone, plein écran et enregistrement d'écran, enregistrables sur le téléphone.
 
+**Écrans et caméras** (en Wi-Fi ou USB)
+
+- **L'écran de l'ordinateur sur le téléphone.** Regardez-le et touchez-le, depuis un ordinateur Windows ou Mac, ou Linux sous X11. Un ordinateur verrouillé n'est jamais affiché.
+- **L'écran du téléphone sur un ordinateur Windows.** Android demande à chaque fois. Le contrôle depuis l'ordinateur est désactivé tant que vous ne l'activez pas.
+- **Le téléphone comme webcam** (Windows 11). Choisissez Edgepad Camera dans Zoom, Meet, Teams ou l'appli Caméra.
+- **La caméra de l'ordinateur Windows sur le téléphone.** Désactivée tant que vous ne l'autorisez pas sur l'ordinateur.
+
 **Partage**
 
 - **Presse-papiers partagé.** Le texte et les images copiés sur l'ordinateur arrivent sur le téléphone ; ce qui est copié sur le téléphone est envoyé quand vous revenez dans Edgepad.
@@ -68,7 +76,9 @@ Il sert quand l'ordinateur se trouve à l'autre bout de la pièce plutôt que so
 - **Mode présentation et pointeur laser.** Diapositive suivante et précédente, passage des diapositives avec les touches de volume, et un point laser affiché sur l'ordinateur qui ne laisse aucune trace.
 - **Souris aérienne.** Inclinez le téléphone pour déplacer le pointeur tant qu'un doigt repose sur le pavé tactile.
 - **Molettes flottantes.** Les règles au-dessus des autres applis, avec l'autorisation Android d'afficher par-dessus les autres applis.
-- **Profils d'apps.** Les règles et les gestes changent selon l'appli au premier plan sur l'ordinateur. Désactivé par défaut. Windows, Mac et Linux sous X11.
+- **Profils d'apps.** Les règles et les gestes changent selon l'appli au premier plan sur l'ordinateur. Activé par défaut. Windows, Mac et Linux sous X11.
+- **Deux manettes** (Windows et Linux). Un second téléphone approuvé devient une seconde manette et rien d'autre. Désactivé par défaut.
+- **Accès à distance** (Windows). Un téléphone associé en personne atteint l'ordinateur depuis un autre réseau via votre propre relais. Désactivé par défaut.
 
 **Sur le téléphone**
 
@@ -76,11 +86,11 @@ Il sert quand l'ordinateur se trouve à l'autre bout de la pièce plutôt que so
 - **Widgets du pavé tactile.** Horloge, système et réseau affichés derrière le pavé tactile.
 - **Alimentation.** Verrouillez, mettez en veille, mettez en veille prolongée, redémarrez ou éteignez l'ordinateur depuis la fenêtre Commandes. Le redémarrage et l'arrêt attendent 60 s et peuvent être annulés sur le téléphone ou l'ordinateur. Chaque ordinateur n'affiche que les actions qu'il prend en charge.
 - **Tuile des Paramètres rapides** et boutons lecture/pause et volume dans la notification Rester connecté en arrière-plan.
-- **Notifications de l'ordinateur.** Désactivé par défaut ; uniquement Linux pour l'instant.
+- **Notifications de l'ordinateur.** Désactivé par défaut ; depuis un ordinateur Windows ou Linux.
 
 **Pour les développeurs (facultatif, désactivé tant que rien n'est connecté)**
 
-- **Écran IA.** Limites, dépenses et sessions pour Claude Code, Codex, Gemini CLI et OpenCode, avec approbation des demandes depuis le téléphone. Voir [Options facultatives](#options-facultatives).
+- **Écran Développeur.** Limites, dépenses et sessions pour Claude Code, Codex, Gemini CLI et OpenCode, avec approbation des demandes depuis le téléphone. Voir [Options facultatives](#options-facultatives).
 
 **Et aussi**
 
@@ -247,14 +257,14 @@ Connecter Claude Code :
 1. Installez Claude Code sur cet ordinateur si ce n'est pas déjà fait : https://claude.com/claude-code
 2. Cliquez sur **Connecter**. Edgepad ajoute son plugin à Claude Code.
 3. Redémarrez les sessions Claude Code ouvertes, ou tapez `/reload-plugins` dans chacune.
-4. Sur votre téléphone, activez Paramètres › Développeur › Mode développeur, puis ouvrez Commandes › Développeur › IA.
+4. Sur votre téléphone, activez Paramètres › Mode développeur, puis ouvrez Commandes › Développeur.
 
 Connecter Codex :
 
 1. Installez Codex sur cet ordinateur si ce n'est pas déjà fait : https://developers.openai.com/codex
 2. Cliquez sur **Connecter**. Edgepad ajoute son plugin à Codex.
 3. Dans Codex, tapez `/hooks` et faites confiance à Edgepad. Dans l'appli Codex : Settings > Hooks > Review hooks.
-4. Sur votre téléphone, activez Paramètres › Développeur › Mode développeur, puis ouvrez Commandes › Développeur › IA. Il apparaît dès que Codex envoie son premier événement.
+4. Sur votre téléphone, activez Paramètres › Mode développeur, puis ouvrez Commandes › Développeur. Il apparaît dès que Codex envoie son premier événement.
 
 Après une mise à jour d'Edgepad qui modifie les hooks du plugin, Codex les ignore tant que vous ne leur refaites pas confiance. Edgepad affiche alors une notification : tapez `/hooks` dans Codex et refaites confiance à Edgepad.
 
@@ -299,7 +309,7 @@ Les versions sont compilées et publiées par le mainteneur ; [CHANGELOG.md](.
 
 ## Sécurité
 
-Seul un téléphone associé à l'ordinateur peut se connecter, et seul un téléphone pour lequel vous choisissez **Approuver** est accepté. Chaque téléphone approuvé dispose d'un contrôle complet équivalent au clavier sur l'ordinateur : n'approuvez donc que le vôtre. Un code PIN facultatif, défini uniquement sur l'ordinateur, ajoute un blocage contre les tentatives répétées. Il n'y a ni serveur, ni compte, ni télémétrie. Chaque autorisation, flux de données et hôte Internet est listé dans [docs/DATA-AND-PERMISSIONS.md](../DATA-AND-PERMISSIONS.md). Les limites du périmètre et les restrictions connues figurent dans [SECURITY.md](../../SECURITY.md) (signalez toute faille en privé, comme indiqué) ; les niveaux et le code PIN sont expliqués dans le [guide d'utilisation](../USER-GUIDE.md#security-levels-and-the-pin).
+Seul un téléphone associé à l'ordinateur peut se connecter, et seul un téléphone pour lequel vous choisissez **Approuver** est accepté. Chaque téléphone approuvé dispose d'un contrôle complet équivalent au clavier sur l'ordinateur : sauf s'il est limité à joueur 2 (une manette et rien d'autre), n'approuvez donc que le vôtre. Un code PIN facultatif, défini uniquement sur l'ordinateur, ajoute un blocage contre les tentatives répétées. Il n'y a ni serveur, ni compte, ni télémétrie. Chaque autorisation, flux de données et hôte Internet est listé dans [docs/DATA-AND-PERMISSIONS.md](../DATA-AND-PERMISSIONS.md). Les limites du périmètre et les restrictions connues figurent dans [SECURITY.md](../../SECURITY.md) (signalez toute faille en privé, comme indiqué) ; les niveaux et le code PIN sont expliqués dans le [guide d'utilisation](../USER-GUIDE.md#security-levels-and-the-pin).
 
 ## Contribuer
 
@@ -333,7 +343,7 @@ Une étoile, un rapport de bug ou en parler autour de vous aide tout autant. Que
 - Les icônes de l'appli téléphone sont propres à Edgepad, dessinées pour lui (grille 24 px, trait 1,5, embouts arrondis). Les icônes des applis de bureau proviennent de [Lucide](https://lucide.dev), ISC licence ; les quelques icônes issues de Feather sont sous licence MIT. Les applis de bureau dessinent les tracés d'origine de Lucide, et le texte de la licence est intégré dans l'exécutable à côté des icônes. L'APK l'inclut aussi sous `assets/licenses/Lucide-LICENSE.txt`, car la note de musique du logo de l'appli provient encore de Lucide.
 - La police est [Lato](https://www.latofonts.com), par Łukasz Dziedzic, SIL Open Font License 1.1. Les deux applis l'embarquent, et sa licence est incluse dans l'APK sous `assets/licenses/Lato-OFL.txt` ainsi que dans l'exécutable à côté des polices. Le site affiche aussi le code en [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono), sous la même licence.
 - Les logos des lecteurs multimédia (Spotify, Netflix, YouTube et les autres, dans `android/app/src/main/res/raw`) sont des marques déposées de leurs propriétaires respectifs. Le téléphone n'en affiche un que pour indiquer quelle appli lit un média sur l'ordinateur ; cela n'implique aucune approbation ni affiliation avec aucun d'eux. Les fichiers SVG ont été fournis par le mainteneur et sont affichés tels quels.
-- L'appli Windows utilise [NAudio](https://github.com/naudio/NAudio) (MIT), `System.Management` et [Nefarius.ViGEm.Client](https://github.com/nefarius/ViGEm.NET) (MIT) ; l'appli Linux utilise [Avalonia](https://avaloniaui.net), Avalonia.Desktop et Avalonia.Themes.Fluent (12.2.1, MIT) et Tmds.DBus.Protocol (0.95.2, MIT), chaque licence étant lue dans le nuspec du paquet ; Avalonia inclut également SkiaSharp (3.119.4) et HarfBuzzSharp (8.3.1.3) avec leurs paquets `NativeAssets.Linux` (MIT), dont les bibliothèques natives sont embarquées dans l'appli Linux et compilent Skia, HarfBuzz, FreeType, libpng, zlib et d'autres composants sous leurs propres licences, listées dans le `THIRD-PARTY-NOTICES.txt` de ces paquets ; l'appli téléphone utilise [AndroidSVG](https://github.com/BigBadaboom/androidsvg) (Apache 2.0). Les mentions légales de chaque paquet embarqué par chaque appli de bureau, ainsi que celles du runtime .NET, sont générées par `scripts/notices.sh` à la compilation : intégrées dans l'exécutable sous `THIRD-PARTY-NOTICES.txt`, et dans l'archive Linux sous `licenses/`. [ViGEmBus](https://github.com/nefarius/ViGEmBus) (BSD 3-Clause) s'installe séparément et n'est pas distribué avec Edgepad.
+- L'appli Windows utilise [NAudio](https://github.com/naudio/NAudio) (MIT), `System.Management` et [Nefarius.ViGEm.Client](https://github.com/nefarius/ViGEm.NET) (MIT) ; l'appli Linux utilise [Avalonia](https://avaloniaui.net), Avalonia.Desktop et Avalonia.Themes.Fluent (12.2.1, MIT) et Tmds.DBus.Protocol (0.95.2, MIT), chaque licence étant lue dans le nuspec du paquet ; Avalonia inclut également SkiaSharp (3.119.4) et HarfBuzzSharp (8.3.1.3) avec leurs paquets `NativeAssets.Linux` (MIT), dont les bibliothèques natives sont embarquées dans l'appli Linux et compilent Skia, HarfBuzz, FreeType, libpng, zlib et d'autres composants sous leurs propres licences, listées dans le `THIRD-PARTY-NOTICES.txt` de ces paquets ; l'appli téléphone utilise [AndroidSVG](https://github.com/BigBadaboom/androidsvg) (Apache 2.0), ainsi que [ZXing](https://github.com/zxing/zxing) core et AndroidX CameraX et Transition (tous Apache 2.0) ; les applis Windows et Linux dessinent le code QR d'association avec [QRCoder](https://github.com/codebude/QRCoder) (MIT). Les mentions légales de chaque paquet embarqué par chaque appli de bureau, ainsi que celles du runtime .NET, sont générées par `scripts/notices.sh` à la compilation : intégrées dans l'exécutable sous `THIRD-PARTY-NOTICES.txt`, et dans l'archive Linux sous `licenses/`. [ViGEmBus](https://github.com/nefarius/ViGEmBus) (BSD 3-Clause) s'installe séparément et n'est pas distribué avec Edgepad.
 
 </details>
 

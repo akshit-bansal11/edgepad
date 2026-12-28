@@ -22,7 +22,7 @@
 
 ## Dlaczego Edgepad
 
-To aplikacja na chwile, gdy laptop stoi po drugiej stronie pokoju, a nie pod Twoimi rękami: podłączony do telewizora, w stacji dokującej na biurku, przy którym nie siedzisz, albo w miejscu poza zasięgiem odbiornika myszy. Alternatywy to albo pilot wysyłający tylko klawisze multimedialne, albo aplikacja zdalnego pulpitu, która przesyła cały ekran i wymaga konta oraz połączenia z siecią, żeby zmienić głośność. Edgepad nie jest żadną z nich. Telefon i laptop parują się raz, jak słuchawki, a potem rozmawiają bezpośrednio: bez konta, bez pośrednika i bez Wi-Fi przy połączeniu przez Bluetooth. Ograniczenia wynikają z samego Bluetootha: oba urządzenia muszą go mieć, a zasięg nie obejmuje drugiego pokoju ani internetu. Połączenia Wi-Fi i USB są opcjonalne, domyślnie wyłączone i używają jednorazowego kodu.
+To aplikacja na chwile, gdy laptop stoi po drugiej stronie pokoju, a nie pod Twoimi rękami: podłączony do telewizora, w stacji dokującej na biurku, przy którym nie siedzisz, albo w miejscu poza zasięgiem odbiornika myszy. Alternatywy to albo pilot wysyłający tylko klawisze multimedialne, albo aplikacja zdalnego pulpitu, która wymaga konta oraz połączenia z siecią, żeby zmienić głośność. Edgepad nie jest żadną z nich: potrafi pokazać ekran laptopa na telefonie, gdy o to poprosisz, a wszystko inne działa bez tego. Telefon i laptop parują się raz, jak słuchawki, a potem rozmawiają bezpośrednio: bez konta, bez pośrednika i bez Wi-Fi przy połączeniu przez Bluetooth. Ograniczenia wynikają z samego Bluetootha: oba urządzenia muszą go mieć, a zasięg jest niewielki. Połączenia Wi-Fi i USB są opcjonalne, domyślnie wyłączone i używają jednorazowego kodu. Ekrany i kamery wymagają jednego z nich. Dostęp zdalny, domyślnie wyłączony, łączy z laptopem z Windows z innej sieci przez przekaźnik, który uruchamiasz samodzielnie.
 
 > [!WARNING]
 > **Wersje na Mac i Linux są nadal w fazie testów. Korzystasz z nich na własne ryzyko.** Aplikacja na Windows była uruchamiana na prawdziwym laptopie; wersja na Mac została skompilowana i przeszła testy jednostkowe w CI, a wersja na Linux nie była jeszcze uruchamiana na laptopie z Linuxem. Mogą występować niedoróbki; zgłaszaj wszystko, co zauważysz.
@@ -32,9 +32,10 @@ To aplikacja na chwile, gdy laptop stoi po drugiej stronie pokoju, a nie pod Two
 - **Powierzchnia sterowania:** Suwaki w rogach · Touchpad i gesty · Multimedia · Stan na żywo
 - **Sterowanie:** Klawiatura i Wpisz tekst · Gamepad · Makra · Adnotacje i podpis · Przechwytywanie
 - **Udostępnianie:** Wspólny schowek · Historia schowka · Udostępnij > Edgepad · Wysyłanie plików · Aktualizacje na miejscu
-- **Prezentacje i ruch:** Prezentacje i wskaźnik laserowy · Mysz powietrzna · Pływające pokrętła · Profile aplikacji
+- **Prezentacje i ruch:** Prezentacje i wskaźnik laserowy · Mysz powietrzna · Pływające pokrętła · Profile aplikacji · Dwa gamepady · Dostęp zdalny
+- **Ekrany i kamery:** Ekran laptopa na telefonie · Ekran telefonu na laptopie · Telefon jako kamera internetowa · Kamera laptopa na telefonie
 - **Na telefonie:** Statystyki · Widżety touchpada · Zasilanie · Kafelek w Szybkich ustawieniach · Powiadomienia z laptopa
-- **Dla programistów (opcjonalne, wyłączone do połączenia):** Ekran AI
+- **Dla programistów (opcjonalne, wyłączone do połączenia):** Ekran dewelopera
 - **Oraz:** 15 języków · Z czego korzysta Edgepad · Poziomy zabezpieczeń · Jasny lub ciemny motyw, układ pionowy lub poziomy
 
 <details>
@@ -55,6 +56,13 @@ To aplikacja na chwile, gdy laptop stoi po drugiej stronie pokoju, a nie pod Two
 - **Adnotacje i podpis.** Telefon jako pióro działające bezwzględnie na ekranie laptopa albo jako tablet do podpisu.
 - **Przechwytywanie.** Zrzut obszaru, całego ekranu i nagrywanie ekranu, z opcjonalnym zapisem na telefonie.
 
+**Ekrany i kamery** (przez Wi-Fi lub USB)
+
+- **Ekran laptopa na telefonie.** Oglądaj go i dotykaj, z laptopa z Windows lub Mac albo Linuxa na X11. Zablokowany laptop nigdy nie jest pokazywany.
+- **Ekran telefonu na laptopie z Windows.** Android pyta za każdym razem. Sterowanie z laptopa jest wyłączone, dopóki go nie włączysz.
+- **Telefon jako kamera internetowa** (Windows 11). Wybierz Edgepad Camera w Zoom, Meet, Teams lub aplikacji Aparat.
+- **Kamera laptopa z Windows na telefonie.** Wyłączona, dopóki nie zezwolisz na nią na laptopie.
+
 **Udostępnianie**
 
 - **Wspólny schowek.** Tekst i obrazy skopiowane na laptopie trafiają na telefon; zawartość skopiowana na telefonie jest wysyłana po powrocie do Edgepad.
@@ -68,7 +76,9 @@ To aplikacja na chwile, gdy laptop stoi po drugiej stronie pokoju, a nie pod Two
 - **Prezentacje i wskaźnik laserowy.** Następny i poprzedni slajd, przełączanie slajdów przyciskami głośności oraz punkt lasera wyświetlany na laptopie bez zostawiania śladów.
 - **Mysz powietrzna.** Przechylaj telefon, aby przesuwać wskaźnik, gdy palec spoczywa na touchpadzie.
 - **Pływające pokrętła.** Suwaki wyświetlane nad innymi aplikacjami po przyznaniu uprawnienia Androida do wyświetlania nad innymi aplikacjami.
-- **Profile aplikacji.** Suwaki i gesty przełączają się zależnie od aplikacji na wierzchu na laptopie. Domyślnie wyłączone. Windows, Mac i Linux na X11.
+- **Profile aplikacji.** Suwaki i gesty przełączają się zależnie od aplikacji na wierzchu na laptopie. Domyślnie włączone. Windows, Mac i Linux na X11.
+- **Dwa gamepady** (Windows i Linux). Drugi zaufany telefon staje się drugim gamepadem i niczym więcej. Domyślnie wyłączone.
+- **Dostęp zdalny** (Windows). Telefon sparowany osobiście łączy się z laptopem z innej sieci przez Twój przekaźnik. Domyślnie wyłączone.
 
 **Na telefonie**
 
@@ -76,11 +86,11 @@ To aplikacja na chwile, gdy laptop stoi po drugiej stronie pokoju, a nie pod Two
 - **Widżety touchpada.** Zegar, dane systemu i sieć wyświetlane za touchpadem.
 - **Zasilanie.** Zablokuj, uśpij, hibernuj, uruchom ponownie lub wyłącz laptop z okna Sterowanie. Ponowne uruchomienie i wyłączenie czekają 60 s i można je anulować z telefonu lub laptopa. Każdy laptop pokazuje tylko to, co obsługuje.
 - **Kafelek w Szybkich ustawieniach** oraz przyciski odtwarzaj/wstrzymaj i głośności w powiadomieniu podtrzymującym połączenie.
-- **Powiadomienia z laptopa.** Domyślnie wyłączone; na razie tylko na Linuxie.
+- **Powiadomienia z laptopa.** Z laptopa z Windows lub Linuxem. Domyślnie wyłączone.
 
 **Dla programistów (opcjonalne, wyłączone do połączenia)**
 
-- **Ekran AI.** Limity, wydatki i sesje dla Claude Code, Codex, Gemini CLI i OpenCode, z możliwością zatwierdzania próśb z telefonu. Zobacz [Opcjonalne dodatki](#opcjonalne-dodatki).
+- **Ekran dewelopera.** Limity, wydatki i sesje dla Claude Code, Codex, Gemini CLI i OpenCode, z możliwością zatwierdzania próśb z telefonu. Zobacz [Opcjonalne dodatki](#opcjonalne-dodatki).
 
 **Oraz**
 
@@ -220,7 +230,7 @@ Edgepad robi wszystko powyższe bez nich. Są tu na wypadek, gdybyś ich potrzeb
 - **Widżety touchpada.** Zegar, dane systemowe i sieć (oraz użycie AI po połączeniu Claude Code lub Codex) rysowane za touchpadem. Przesuwaj je w edytorze układu.
 - **Statystyki.** Procesor, pamięć, dyski i sieć laptopa w Sterowanie > Statystyki na telefonie. Włącz Statystyki systemu w oknie Integracje.
 
-Dla programistów dostępny jest także ekran AI. Nie pojawia się on w Sterowaniu na telefonie, dopóki nie połączysz narzędzia AI na laptopie, a każdy kafelek Sterowania możesz ukryć przyciskiem **Edytuj**.
+Dla programistów dostępny jest także ekran dewelopera. Nie pojawia się on w Sterowaniu na telefonie, dopóki nie połączysz narzędzia AI na laptopie, a każdy kafelek Sterowania możesz ukryć przyciskiem **Edytuj**.
 
 - **Narzędzia AI.** Claude Code, Codex, Gemini CLI i OpenCode. Zatwierdzaj ich prośby z telefonu i przeglądaj sesje. Limity użycia są pokazywane tylko dla Claude Code i Codex. Wymaga Claude Code, Codex 0.159 lub nowszego, Gemini CLI albo OpenCode. Nie trzeba nic więcej instalować: hooki uruchamiają samą aplikację Edgepad, a wydatki Claude są odczytywane z własnych transkrypcji Claude Code.
 
@@ -247,14 +257,14 @@ Jak połączyć Claude Code:
 1. Zainstaluj Claude Code na tym komputerze, jeśli jeszcze go nie masz: https://claude.com/claude-code
 2. Kliknij **Połącz**. Edgepad doda swoją wtyczkę do Claude Code.
 3. Uruchom ponownie otwarte sesje Claude Code albo wpisz w nich `/reload-plugins`.
-4. Na telefonie włącz Ustawienia › Dla programistów › Tryb programisty, a potem otwórz Sterowanie › Dla programistów › AI.
+4. Na telefonie włącz Ustawienia › Tryb programisty, a potem otwórz Sterowanie › Dla programistów.
 
 Jak połączyć Codex:
 
 1. Zainstaluj Codex na tym komputerze, jeśli jeszcze go nie masz: https://developers.openai.com/codex
 2. Kliknij **Połącz**. Edgepad doda swoją wtyczkę do Codex.
 3. W Codex wpisz `/hooks` i zaufaj Edgepad. W aplikacji Codex: Settings > Hooks > Review hooks.
-4. Na telefonie włącz Ustawienia › Dla programistów › Tryb programisty, a potem otwórz Sterowanie › Dla programistów › AI. Pojawi się, gdy Codex wyśle pierwsze zdarzenie.
+4. Na telefonie włącz Ustawienia › Tryb programisty, a potem otwórz Sterowanie › Dla programistów. Pojawi się, gdy Codex wyśle pierwsze zdarzenie.
 
 Po aktualizacji Edgepad zmieniającej hooki wtyczki Codex pomija je, dopóki nie zaufasz im ponownie. Edgepad wyświetla wtedy powiadomienie: wpisz `/hooks` w Codex i ponownie zaufaj Edgepad.
 
@@ -299,7 +309,7 @@ Wydania są budowane i publikowane przez opiekuna projektu; [CHANGELOG.md](../..
 
 ## Bezpieczeństwo
 
-Połączyć się może tylko telefon sparowany z laptopem, a dostęp otrzymuje tylko telefon, któremu odpowiesz **Zaufaj**. Każdy zaufany telefon ma pełną kontrolę nad laptopem na poziomie klawiatury, więc ufaj wyłącznie własnym urządzeniom. Opcjonalny PIN, ustawiany wyłącznie na laptopie, dodaje blokadę chroniącą przed zgadywaniem. Nie ma serwera, konta ani telemetrii. Każde uprawnienie, przepływ danych i host internetowy są wymienione w [docs/DATA-AND-PERMISSIONS.md](../DATA-AND-PERMISSIONS.md). Granice bezpieczeństwa i znane ograniczenia opisuje [SECURITY.md](../../SECURITY.md) (luki zgłaszaj prywatnie zgodnie z tamtejszą instrukcją); poziomy i PIN wyjaśnia [przewodnik użytkownika](../USER-GUIDE.md#security-levels-and-the-pin).
+Połączyć się może tylko telefon sparowany z laptopem, a dostęp otrzymuje tylko telefon, któremu odpowiesz **Zaufaj**. Każdy zaufany telefon ma pełną kontrolę nad laptopem na poziomie klawiatury, chyba że jest ograniczony do gracza 2 (tylko gamepad), więc ufaj wyłącznie własnym urządzeniom. Opcjonalny PIN, ustawiany wyłącznie na laptopie, dodaje blokadę chroniącą przed zgadywaniem. Nie ma serwera, konta ani telemetrii. Każde uprawnienie, przepływ danych i host internetowy są wymienione w [docs/DATA-AND-PERMISSIONS.md](../DATA-AND-PERMISSIONS.md). Granice bezpieczeństwa i znane ograniczenia opisuje [SECURITY.md](../../SECURITY.md) (luki zgłaszaj prywatnie zgodnie z tamtejszą instrukcją); poziomy i PIN wyjaśnia [przewodnik użytkownika](../USER-GUIDE.md#security-levels-and-the-pin).
 
 ## Wkład w projekt
 
@@ -333,7 +343,7 @@ Gwiazdka, zgłoszenie błędu albo polecenie aplikacji znajomemu pomagają równ
 - Ikony aplikacji na telefon są autorskimi ikonami Edgepad (siatka 24 px, grubość kreski 1,5, zaokrąglone końce). Ikony aplikacji desktopowych pochodzą z [Lucide](https://lucide.dev), ISC licence; kilka wziętych z Feather jest na licencji MIT. Aplikacje desktopowe rysują własne ścieżki Lucide, a tekst licencji jest dołączany do pliku exe obok ikon. Plik APK również go zawiera jako `assets/licenses/Lucide-LICENSE.txt`, ponieważ nuta w logo aplikacji wciąż pochodzi z Lucide.
 - Krój pisma to [Lato](https://www.latofonts.com) autorstwa Łukasza Dziedzica, SIL Open Font License 1.1. Obie aplikacje go dołączają, a jego licencja znajduje się w APK jako `assets/licenses/Lato-OFL.txt` oraz w pliku exe obok czcionek. Strona internetowa używa też do kodu czcionki [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) na tej samej licencji.
 - Logo odtwarzaczy multimedialnych (Spotify, Netflix, YouTube i pozostałych w `android/app/src/main/res/raw`) są znakami towarowymi ich właścicieli. Telefon pokazuje je wyłącznie po to, by wskazać, która aplikacja odtwarza dźwięk na laptopie; nie oznacza to poparcia ani powiązania z żadnym z nich. Pliki SVG dostarczył opiekun projektu i są rysowane w oryginalnej postaci.
-- Aplikacja Windows korzysta z [NAudio](https://github.com/naudio/NAudio) (MIT), `System.Management` i [Nefarius.ViGEm.Client](https://github.com/nefarius/ViGEm.NET) (MIT); aplikacja Linux korzysta z [Avalonia](https://avaloniaui.net), Avalonia.Desktop i Avalonia.Themes.Fluent (12.2.1, MIT) oraz Tmds.DBus.Protocol (0.95.2, MIT), przy czym każda licencja jest odczytywana z pliku nuspec pakietu; Avalonia wnosi też SkiaSharp (3.119.4) i HarfBuzzSharp (8.3.1.3) wraz z ich pakietami `NativeAssets.Linux` (MIT), których biblioteki natywne są dołączane do aplikacji Linux i kompilują w sobie Skia, HarfBuzz, FreeType, libpng, zlib oraz inny kod na własnych licencjach wymienionych w plikach `THIRD-PARTY-NOTICES.txt` tych pakietów; aplikacja na telefon używa [AndroidSVG](https://github.com/BigBadaboom/androidsvg) (Apache 2.0). Informacje prawne każdego pakietu dołączonego do aplikacji desktopowych oraz środowiska uruchomieniowego .NET są generowane podczas kompilacji przez `scripts/notices.sh`: osadzane w pliku exe jako `THIRD-PARTY-NOTICES.txt`, a w archiwum Linuxa w katalogu `licenses/`. [ViGEmBus](https://github.com/nefarius/ViGEmBus) (BSD 3-Clause) instaluje się osobno i nie jest rozpowszechniany razem z Edgepad.
+- Aplikacja Windows korzysta z [NAudio](https://github.com/naudio/NAudio) (MIT), `System.Management` i [Nefarius.ViGEm.Client](https://github.com/nefarius/ViGEm.NET) (MIT); aplikacja Linux korzysta z [Avalonia](https://avaloniaui.net), Avalonia.Desktop i Avalonia.Themes.Fluent (12.2.1, MIT) oraz Tmds.DBus.Protocol (0.95.2, MIT), przy czym każda licencja jest odczytywana z pliku nuspec pakietu; Avalonia wnosi też SkiaSharp (3.119.4) i HarfBuzzSharp (8.3.1.3) wraz z ich pakietami `NativeAssets.Linux` (MIT), których biblioteki natywne są dołączane do aplikacji Linux i kompilują w sobie Skia, HarfBuzz, FreeType, libpng, zlib oraz inny kod na własnych licencjach wymienionych w plikach `THIRD-PARTY-NOTICES.txt` tych pakietów; aplikacja na telefon używa [AndroidSVG](https://github.com/BigBadaboom/androidsvg) (Apache 2.0), [ZXing](https://github.com/zxing/zxing) core oraz AndroidX CameraX i Transition (wszystkie Apache 2.0); aplikacje na Windows i Linux rysują kod QR parowania za pomocą [QRCoder](https://github.com/codebude/QRCoder) (MIT). Informacje prawne każdego pakietu dołączonego do aplikacji desktopowych oraz środowiska uruchomieniowego .NET są generowane podczas kompilacji przez `scripts/notices.sh`: osadzane w pliku exe jako `THIRD-PARTY-NOTICES.txt`, a w archiwum Linuxa w katalogu `licenses/`. [ViGEmBus](https://github.com/nefarius/ViGEmBus) (BSD 3-Clause) instaluje się osobno i nie jest rozpowszechniany razem z Edgepad.
 
 </details>
 

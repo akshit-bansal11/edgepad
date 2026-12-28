@@ -22,7 +22,7 @@
 
 ## Neden Edgepad
 
-Bilgisayarın elinizin altında değil de odanın öbür ucunda olduğu anlar içindir: televizyona bağlıyken, oturmadığınız bir masada dururken veya fare alıcısının çekmediği bir yerdeyken. Alternatifler ya yalnızca medya tuşlarını gönderen bir uzaktan kumanda uygulamasıdır ya da tüm ekranı aktarıp sesi değiştirmek için bile hesap ve ağ gidiş dönüşü isteyen bir uzak masaüstü uygulamasıdır. Edgepad ikisi de değildir. Telefon ile bilgisayar, tıpkı bir kulaklık gibi bir kez eşleşir ve sonrasında doğrudan haberleşir: hesap yok, arada hizmet yok, Bluetooth üzerinden Wi-Fi bile gerekmez. Bunun bedeli Bluetooth’un kendi sınırlarıdır: iki uçta da olması gerekir, başka bir odaya ya da internete ulaşmaz. Wi-Fi ve USB bağlantıları isteğe bağlıdır, siz açana kadar kapalıdır ve tek kullanımlık bir kod kullanır.
+Bilgisayarın elinizin altında değil de odanın öbür ucunda olduğu anlar içindir: televizyona bağlıyken, oturmadığınız bir masada dururken veya fare alıcısının çekmediği bir yerdeyken. Alternatifler ya yalnızca medya tuşlarını gönderen bir uzaktan kumanda uygulamasıdır ya da sesi değiştirmek için bile hesap ve ağ gidiş dönüşü isteyen bir uzak masaüstü uygulamasıdır. Edgepad ikisi de değildir: istediğinizde bilgisayar ekranını telefonda gösterebilir, geri kalan her şey bu olmadan da çalışır. Telefon ile bilgisayar, tıpkı bir kulaklık gibi bir kez eşleşir ve sonrasında doğrudan haberleşir: hesap yok, arada hizmet yok, Bluetooth üzerinden Wi-Fi bile gerekmez. Bunun bedeli Bluetooth’un kendi sınırlarıdır: iki uçta da olması gerekir, menzili kısadır. Wi-Fi ve USB bağlantıları isteğe bağlıdır, siz açana kadar kapalıdır ve tek kullanımlık bir kod kullanır. Ekran ve kamera özellikleri bunlardan birini gerektirir. Varsayılan olarak kapalı olan uzaktan erişim, kendi çalıştırdığınız bir aktarıcı üzerinden başka bir ağdan Windows bilgisayara ulaşır.
 
 > [!WARNING]
 > **Mac ve Linux sürümleri hâlâ test aşamasındadır. Lütfen kendi sorumluluğunuzda kullanın.** Gerçek bir bilgisayarda çalıştırılan sürüm Windows uygulamasıdır; Mac uygulaması CI ortamında derlenmiş ve birim testlerinden geçirilmiştir, Linux uygulaması ise henüz gerçek bir Linux bilgisayarda çalışırken görülmemiştir. Pürüzlerle karşılaşmayı bekleyin ve bulduklarınızı bildirin.
@@ -32,9 +32,10 @@ Bilgisayarın elinizin altında değil de odanın öbür ucunda olduğu anlar i�
 - **Kumanda alanı:** Köşe kadranları · Dokunmatik yüzey ve hareketler · Medya · Canlı durum
 - **Kontroller:** Klavye ve Metin yaz · Oyun kumandası · Makrolar · Çizim ve imza · Ekran yakalama
 - **Paylaşım:** Paylaşılan pano · Pano geçmişi · Paylaş > Edgepad · Dosya gönderme · Yerinde güncelleme
-- **Sunum ve hareket:** Sunum ve lazer işaretçi · Hava faresi · Yüzen kadranlar · Uygulama profilleri
+- **Sunum ve hareket:** Sunum ve lazer işaretçi · Hava faresi · Yüzen kadranlar · Uygulama profilleri · İki oyun kolu · Uzaktan erişim
+- **Ekranlar ve kameralar:** Telefonda bilgisayar ekranı · Bilgisayarda telefon ekranı · Web kamerası olarak telefon · Telefonda bilgisayar kamerası
 - **Telefonda:** İstatistikler · Dokunmatik yüzey katmanları · Güç · Hızlı Ayarlar kutucuğu · Bilgisayar bildirimleri
-- **Geliştiriciler için (isteğe bağlı, bağlanana kadar kapalı):** YZ ekranı
+- **Geliştiriciler için (isteğe bağlı, bağlanana kadar kapalı):** Geliştirici ekranı
 - **Ve:** Edgepad’in kullandıkları · Güvenlik düzeyleri · Açık veya koyu tema, dikey veya yatay kullanım
 
 <details>
@@ -55,6 +56,13 @@ Bilgisayarın elinizin altında değil de odanın öbür ucunda olduğu anlar i�
 - **Çizim ve imza.** Telefonu bilgisayar ekranında mutlak konumlu bir kalem veya imza tableti olarak kullanma.
 - **Ekran yakalama.** Bölge ekran görüntüsü, tam ekran görüntüsü ve ekran kaydı; isteğe bağlı olarak telefona kaydedilir.
 
+**Ekranlar ve kameralar** (Wi-Fi veya USB üzerinden)
+
+- **Telefonda bilgisayar ekranı.** Windows veya Mac bilgisayardan ya da X11 kullanan Linux’tan izleyin ve dokunun. Kilitli bir bilgisayar asla gösterilmez.
+- **Windows bilgisayarda telefon ekranı.** Android her seferinde sorar. Bilgisayardan kontrol, siz açana kadar kapalıdır.
+- **Web kamerası olarak telefon** (Windows 11). Zoom, Meet, Teams veya Kamera uygulamasında Edgepad Camera’yı seçin.
+- **Telefonda Windows bilgisayarın kamerası.** Bilgisayarda izin verene kadar kapalıdır.
+
 **Paylaşım**
 
 - **Paylaşılan pano.** Bilgisayarda kopyalanan metin ve resimler telefona ulaşır; telefondaki kopyalar Edgepad’e döndüğünüzde gönderilir.
@@ -68,7 +76,9 @@ Bilgisayarın elinizin altında değil de odanın öbür ucunda olduğu anlar i�
 - **Sunum ve lazer işaretçi.** Sonraki ve Önceki slayt, slaytları ilerleten ses tuşları ve bilgisayar ekranında iz bırakmayan bir lazer noktası.
 - **Hava faresi.** Bir parmağınız dokunmatik yüzeyde dururken işaretçiyi hareket ettirmek için telefonu eğin.
 - **Yüzen kadranlar.** Android’in diğer uygulamaların üzerinde görüntüleme izniyle kadranlar diğer uygulamaların üstünde görünür.
-- **Uygulama profilleri.** Kadranlar ve hareketler bilgisayarda önde olan uygulamaya göre değişir. Varsayılan olarak kapalıdır. Windows, Mac ve X11 kullanan Linux’ta çalışır.
+- **Uygulama profilleri.** Kadranlar ve hareketler bilgisayarda önde olan uygulamaya göre değişir. Varsayılan olarak açıktır. Windows, Mac ve X11 kullanan Linux’ta çalışır.
+- **İki oyun kolu** (Windows ve Linux). Güvenilen ikinci telefon ikinci bir oyun kolu olur, başka bir şey yapamaz. Varsayılan olarak kapalıdır.
+- **Uzaktan erişim** (Windows). Yüz yüze eşleştirilmiş bir telefon, kendi aktarıcınız üzerinden başka bir ağdan bilgisayara ulaşır. Varsayılan olarak kapalıdır.
 
 **Telefonda**
 
@@ -76,11 +86,11 @@ Bilgisayarın elinizin altında değil de odanın öbür ucunda olduğu anlar i�
 - **Dokunmatik yüzey katmanları.** Dokunmatik yüzeyin arkasına çizilen saat, sistem ve ağ bilgileri.
 - **Güç.** Kontroller penceresinden bilgisayarı kilitleme, uyutma, hazırda bekletme, yeniden başlatma veya kapatma. Yeniden başlatma ve kapatma 60 saniye bekler; telefon ya da bilgisayardan iptal edilebilir. Her bilgisayar yalnızca desteklediği seçenekleri gösterir.
 - **Hızlı Ayarlar kutucuğu** ve arka planda bağlı kalma bildiriminde oynat/duraklat ile ses düğmeleri.
-- **Bilgisayar bildirimleri.** Varsayılan olarak kapalıdır; şimdilik yalnızca Linux’ta çalışır.
+- **Bilgisayar bildirimleri.** Windows veya Linux bilgisayardan gelir. Varsayılan olarak kapalıdır.
 
 **Geliştiriciler için (isteğe bağlı, bağlanana kadar kapalı)**
 
-- **YZ ekranı.** Claude Code, Codex, Gemini CLI ve OpenCode için sınırlar, harcamalar ve oturumlar; onaylar telefondan yanıtlanır. [İsteğe bağlı ekler](#i̇steğe-bağlı-ekler) bölümüne bakın.
+- **Geliştirici ekranı.** Claude Code, Codex, Gemini CLI ve OpenCode için sınırlar, harcamalar ve oturumlar; onaylar telefondan yanıtlanır. [İsteğe bağlı ekler](#i̇steğe-bağlı-ekler) bölümüne bakın.
 
 **Ve**
 
@@ -220,7 +230,7 @@ Edgepad yukarıdakilerin tamamını bunlar olmadan da yapar. İsterseniz buradad
 - **Dokunmatik yüzey katmanları.** Dokunmatik yüzeyin arkasına çizilen saat, sistem değerleri ve ağ (Claude Code veya Codex bağlandıktan sonra yapay zeka kullanımı da). Konumlarını düzenleyicide değiştirebilirsiniz.
 - **İstatistikler.** Telefonda Kontroller > İstatistikler altından bilgisayarın işlemci, bellek, disk ve ağ verileri. Entegrasyonlar penceresinde Sistem istatistikleri seçeneğini açın.
 
-Geliştiriciler için bir YZ ekranı da vardır. Bilgisayarda bir yapay zeka aracı bağlayana kadar telefonda Kontroller ekranında görünmez ve herhangi bir Kontroller kutucuğunu **Düzenle** ile gizleyebilirsiniz.
+Geliştiriciler için bir Geliştirici ekranı da vardır. Bilgisayarda bir yapay zeka aracı bağlayana kadar telefonda Kontroller ekranında görünmez ve herhangi bir Kontroller kutucuğunu **Düzenle** ile gizleyebilirsiniz.
 
 - **Yapay zeka araçları.** Claude Code, Codex, Gemini CLI ve OpenCode. İsteklerini telefondan onaylayın ve oturumlarını görün. Kullanım sınırları yalnızca Claude Code ve Codex için gösterilir. Claude Code, Codex 0.159 veya üzeri, Gemini CLI ya da OpenCode gerekir. Kurulacak başka bir şey yoktur: kancalar doğrudan Edgepad uygulamasını çalıştırır ve uygulama Claude harcamalarını Claude Code’un kendi oturum kayıtlarından okur.
 
@@ -247,14 +257,14 @@ Claude Code’u bağlama:
 1. Henüz kurmadıysanız bu bilgisayara Claude Code’u kurun: https://claude.com/claude-code
 2. **Bağlan** düğmesine tıklayın. Edgepad eklentisini Claude Code’a ekler.
 3. Açık Claude Code oturumlarını yeniden başlatın ya da bu oturumlarda `/reload-plugins` yazın.
-4. Telefonunuzda Ayarlar › Geliştirici › Geliştirici modu ayarını açın, ardından Kontroller › Geliştirici › YZ ekranını açın.
+4. Telefonunuzda Ayarlar › Geliştirici modu ayarını açın, ardından Kontroller › Geliştirici ekranını açın.
 
 Codex’i bağlama:
 
 1. Henüz kurmadıysanız bu bilgisayara Codex’i kurun: https://developers.openai.com/codex
 2. **Bağlan** düğmesine tıklayın. Edgepad eklentisini Codex’e ekler.
 3. Codex’te `/hooks` yazın ve Edgepad’e güvenin. Codex uygulamasında: Settings > Hooks > Review hooks.
-4. Telefonunuzda Ayarlar › Geliştirici › Geliştirici modu ayarını açın, ardından Kontroller › Geliştirici › YZ ekranını açın. Codex ilk olayını gönderdiğinde görünür.
+4. Telefonunuzda Ayarlar › Geliştirici modu ayarını açın, ardından Kontroller › Geliştirici ekranını açın. Codex ilk olayını gönderdiğinde görünür.
 
 Eklentinin kancalarını değiştiren bir Edgepad güncellemesinden sonra Codex, siz yeniden güvenene kadar bunları atlar. Bu olduğunda Edgepad bir bildirim gösterir: Codex’te `/hooks` yazın ve Edgepad’e yeniden güvenin.
 
@@ -299,7 +309,7 @@ Sürümler bakımcı tarafından derlenir ve yayımlanır; her sürümde nelerin
 
 ## Güvenlik
 
-Yalnızca bilgisayarla eşleşmiş bir telefon bağlanabilir ve yalnızca **Güven** yanıtını verdiğiniz bir telefon kabul edilir. Güvenilen her telefon bilgisayar üzerinde tam klavye düzeyinde denetime sahiptir, bu nedenle yalnızca kendi telefonunuza güvenin. Yalnızca bilgisayarda ayarlanan isteğe bağlı bir PIN, tahmin denemelerine karşı kilitleme ekler. Sunucu, hesap ve telemetri yoktur. Tüm izinler, veri akışları ve internet sunucuları [docs/DATA-AND-PERMISSIONS.md](../DATA-AND-PERMISSIONS.md) dosyasında listelenmiştir. Sınırlar ve bilinen kısıtlamalar [SECURITY.md](../../SECURITY.md) dosyasındadır (açıkları burada açıklandığı gibi gizlice bildirin); düzeyler ve PIN ise [kullanıcı kılavuzunda](../USER-GUIDE.md#security-levels-and-the-pin) anlatılır.
+Yalnızca bilgisayarla eşleşmiş bir telefon bağlanabilir ve yalnızca **Güven** yanıtını verdiğiniz bir telefon kabul edilir. 2. oyuncu (yalnızca oyun kolu) ile sınırlanmadıkça güvenilen her telefon bilgisayar üzerinde tam klavye düzeyinde denetime sahiptir, bu nedenle yalnızca kendi telefonunuza güvenin. Yalnızca bilgisayarda ayarlanan isteğe bağlı bir PIN, tahmin denemelerine karşı kilitleme ekler. Sunucu, hesap ve telemetri yoktur. Tüm izinler, veri akışları ve internet sunucuları [docs/DATA-AND-PERMISSIONS.md](../DATA-AND-PERMISSIONS.md) dosyasında listelenmiştir. Sınırlar ve bilinen kısıtlamalar [SECURITY.md](../../SECURITY.md) dosyasındadır (açıkları burada açıklandığı gibi gizlice bildirin); düzeyler ve PIN ise [kullanıcı kılavuzunda](../USER-GUIDE.md#security-levels-and-the-pin) anlatılır.
 
 ## Katkıda bulunma
 
@@ -333,7 +343,7 @@ Bir yıldız, bir hata raporu ya da projeden birine bahsetmek de aynı ölçüde
 - Telefon uygulamasının simgeleri Edgepad’in kendisi için çizilmiştir (24 px ızgara, 1,5 çizgi kalınlığı, yuvarlak uçlar). Masaüstü uygulamalarının simgeleri [Lucide](https://lucide.dev) simgeleridir (ISC lisansı); Feather’dan gelen birkaç simge MIT lisanslıdır. Masaüstü uygulamaları Lucide’in kendi yollarını çizer ve lisans metni exe dosyasının içinde simgelerin yanında bulunur. Uygulama logosundaki müzik notası hâlâ Lucide’e ait olduğu için APK dosyası da bunu `assets/licenses/Lucide-LICENSE.txt` olarak taşır.
 - Yazı tipi, Łukasz Dziedzic tarafından hazırlanan [Lato](https://www.latofonts.com) yazı tipidir (SIL Open Font License 1.1). Her iki uygulama da bunu içerir ve lisansı APK içinde `assets/licenses/Lato-OFL.txt`, exe içinde ise yazı tiplerinin yanında yer alır. Web sitesi, kodları aynı lisans altındaki [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) ile de dizer.
 - Medya oynatıcıların logoları (Spotify, Netflix, YouTube ve diğerleri, `android/app/src/main/res/raw` altında) sahiplerinin ticari markalarıdır. Telefon bunları yalnızca bilgisayarda hangi uygulamanın çaldığını göstermek için kullanır; bu, söz konusu markalar tarafından bir onay veya onlarla bir bağlantı anlamına gelmez. SVG dosyaları bakımcı tarafından sağlanmış olup sağlandığı biçimde çizilir.
-- Windows uygulaması [NAudio](https://github.com/naudio/NAudio) (MIT), `System.Management` ve [Nefarius.ViGEm.Client](https://github.com/nefarius/ViGEm.NET) (MIT) kullanır; Linux uygulaması ise her birinin lisansı paketin nuspec dosyasından okunan [Avalonia](https://avaloniaui.net), Avalonia.Desktop ve Avalonia.Themes.Fluent (12.2.1, MIT) ile Tmds.DBus.Protocol (0.95.2, MIT) paketlerini kullanır; Avalonia ayrıca `NativeAssets.Linux` paketleriyle birlikte SkiaSharp (3.119.4) ve HarfBuzzSharp (8.3.1.3) (MIT) getirir ve bunların yerel kütüphaneleri Linux uygulamasına dahil edilerek Skia, HarfBuzz, FreeType, libpng, zlib ve kendi lisansları altındaki diğer kodları (bu paketlerin `THIRD-PARTY-NOTICES.txt` dosyalarında listelenir) derler; telefon uygulaması [AndroidSVG](https://github.com/BigBadaboom/androidsvg) (Apache 2.0) kullanır. Her masaüstü uygulamasının paketlediği tüm bileşenlerin ve .NET çalışma zamanının bildirimleri derleme sırasında `scripts/notices.sh` tarafından yazılır: exe içine `THIRD-PARTY-NOTICES.txt` olarak gömülür ve Linux arşivinde `licenses/` altında yer alır. [ViGEmBus](https://github.com/nefarius/ViGEmBus) (BSD 3-Clause) ayrı bir kurulumdur ve Edgepad ile dağıtılmaz.
+- Windows uygulaması [NAudio](https://github.com/naudio/NAudio) (MIT), `System.Management` ve [Nefarius.ViGEm.Client](https://github.com/nefarius/ViGEm.NET) (MIT) kullanır; Linux uygulaması ise her birinin lisansı paketin nuspec dosyasından okunan [Avalonia](https://avaloniaui.net), Avalonia.Desktop ve Avalonia.Themes.Fluent (12.2.1, MIT) ile Tmds.DBus.Protocol (0.95.2, MIT) paketlerini kullanır; Avalonia ayrıca `NativeAssets.Linux` paketleriyle birlikte SkiaSharp (3.119.4) ve HarfBuzzSharp (8.3.1.3) (MIT) getirir ve bunların yerel kütüphaneleri Linux uygulamasına dahil edilerek Skia, HarfBuzz, FreeType, libpng, zlib ve kendi lisansları altındaki diğer kodları (bu paketlerin `THIRD-PARTY-NOTICES.txt` dosyalarında listelenir) derler; telefon uygulaması [AndroidSVG](https://github.com/BigBadaboom/androidsvg) (Apache 2.0), ayrıca [ZXing](https://github.com/zxing/zxing) core ile AndroidX CameraX ve Transition (tümü Apache 2.0); Windows ve Linux uygulamaları eşleştirme QR kodunu [QRCoder](https://github.com/codebude/QRCoder) (MIT) ile çizer kullanır. Her masaüstü uygulamasının paketlediği tüm bileşenlerin ve .NET çalışma zamanının bildirimleri derleme sırasında `scripts/notices.sh` tarafından yazılır: exe içine `THIRD-PARTY-NOTICES.txt` olarak gömülür ve Linux arşivinde `licenses/` altında yer alır. [ViGEmBus](https://github.com/nefarius/ViGEmBus) (BSD 3-Clause) ayrı bir kurulumdur ve Edgepad ile dağıtılmaz.
 
 </details>
 
