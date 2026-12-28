@@ -447,7 +447,7 @@ internal fun drawPager(
     pagerHeight: Int = 0,
     fill: (DeckPageHolder, IntRange) -> Unit,
 ): Int {
-    val dots = PageDots(ui, pages.size)
+    val dots = PageDots(ui, pages.size, across)
     val pager =
         Pager(ui.context) { at ->
             onPage(at)

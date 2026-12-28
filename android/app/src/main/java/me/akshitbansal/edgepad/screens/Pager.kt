@@ -12,6 +12,7 @@ import android.widget.LinearLayout
 import me.akshitbansal.edgepad.Motion
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Space
+import me.akshitbansal.edgepad.Type
 import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.roundToInt
@@ -123,16 +124,29 @@ class Pager(
 }
 
 /**
- * One dot per page of a [Pager], the showing page's in the accent. Its description says which page that is,
- * and is a live region, so a screen reader reads it out when a slide lands on another page.
+ * One dot per page of a [Pager], the showing page's in the accent; where the dots would not fit [across], "3 / 42"
+ * instead. Its description says which page that is, and is a live region, so a screen reader reads it out when a slide
+ * lands on another page.
  */
 class PageDots(
     private val ui: Ui,
     private val count: Int,
+    across: Int,
 ) : LinearLayout(ui.context) {
-    constructor(context: Context) : this(Ui(context), 1)
+    constructor(context: Context) : this(Ui(context), 1, 0)
 
-    private val dots = List(count) { View(ui.context) }
+    private val counted = !DeckLayout.dotsFit(count, ui.dp(DOT_DP), across)
+    private val dots = if (counted) emptyList() else List(count) { View(ui.context) }
+    private val number =
+        if (counted) {
+            ui.text("", Type.SMALL, ui.palette.dim).apply {
+                // Read left to right in every language, as a fraction is.
+                textDirection = TEXT_DIRECTION_LTR
+                importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
+            }
+        } else {
+            null
+        }
 
     init {
         gravity = Gravity.CENTER
@@ -145,6 +159,7 @@ class PageDots(
                 },
             )
         }
+        number?.let { addView(it) }
         select(0)
     }
 
@@ -152,6 +167,7 @@ class PageDots(
         dots.forEachIndexed { at, dot ->
             dot.background = ui.rounded(if (at == page) ui.palette.accent else ui.palette.off, DOT_DP / 2)
         }
+        number?.text = "${page + 1} / $count"
         contentDescription = ui.string(R.string.macros_page_of, page + 1, count)
     }
 }

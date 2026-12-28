@@ -55,6 +55,12 @@ class DeckLayoutTest {
     }
 
     @Test
+    fun dotsFitUntilTheyWouldRunOffTheRow() {
+        assertTrue(DeckLayout.dotsFit(pages = 18, dot = 10, across = 350))
+        assertFalse(DeckLayout.dotsFit(pages = 19, dot = 10, across = 350))
+    }
+
+    @Test
     fun aChosenGridMustFitAcrossAsWellAsDown() {
         assertTrue(DeckLayout.gridFits(count = 15, rows = 3, across = 272, down = 160, touch = 48, gap = 8))
         assertFalse(DeckLayout.gridFits(count = 15, rows = 1, across = 312, down = 600, touch = 48, gap = 8))
