@@ -7,7 +7,7 @@ import { Toc } from "@/components/toc";
 import { getDocs } from "@/i18n/dictionaries";
 import type { Lang } from "@/i18n/languages";
 import type { LocalizedPath } from "@/i18n/routing";
-import type { NavGroup } from "@/lib/nav";
+import { type NavGroup, SITE } from "@/lib/nav";
 
 /** One step of the breadcrumb trail; the last is the page itself. */
 export type Crumb = { name: string; path: string };
@@ -34,8 +34,25 @@ export function DocsShell({
   children: ReactNode;
 }) {
   const t = getDocs(lang);
+  const breadcrumbs = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: crumbs.map((crumb, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: crumb.name,
+      item: `${SITE}${crumb.path}`,
+    })),
+  };
   return (
     <div id="top" className="min-h-dvh">
+      <script
+        type="application/ld+json"
+        // biome-ignore lint/security/noDangerouslySetInnerHtml: JSON built from this file\x27s own props
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(breadcrumbs).replaceAll("<", "\\u003c"),
+        }}
+      />
       <SiteHeader variant="docs" groups={groups} lang={lang} path={path} />
 
       <main id="main" className="mx-auto scroll-mt-16 max-w-[90rem] px-4 md:px-6">

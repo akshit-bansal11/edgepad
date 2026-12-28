@@ -58,7 +58,9 @@ export function AccordionContent({
   return (
     <AccordionPrimitive.Content
       data-slot="accordion-content"
-      className="overflow-hidden data-[state=closed]:animate-none data-[state=open]:animate-none"
+      // Every answer stays in the HTML, for search engines and the docs search.
+      forceMount
+      className="overflow-hidden data-[state=closed]:hidden data-[state=closed]:animate-none data-[state=open]:animate-none"
       {...props}
     >
       <div className={cn("text-dim pb-4 text-[0.9375rem] leading-relaxed", className)}>

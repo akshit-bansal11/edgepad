@@ -1,8 +1,16 @@
-import { LayoutGrid, Lock, Play, Settings, SkipBack, SkipForward } from "lucide-react";
+import {
+  Keyboard,
+  LayoutGrid,
+  Lock,
+  Play,
+  Settings,
+  SkipBack,
+  SkipForward,
+} from "lucide-react";
 
 /**
  * The phone's control surface, drawn rather than photographed, in the 2.0 look: four
- * corner dials, the three top buttons, the media pieces, and the trackpad that is
+ * corner dials, the four top buttons, the media pieces, and the trackpad that is
  * everything else. The same anatomy the docs page describes in words.
  *
  * The dials are drawn by the app's own ruler geometry, ported from the design
@@ -265,9 +273,10 @@ const DIALS: {
 ];
 
 const TOP_BUTTONS = [
+  { name: "controls", Icon: LayoutGrid },
+  { name: "type", Icon: Keyboard },
   { name: "settings", Icon: Settings },
   { name: "lock", Icon: Lock },
-  { name: "controls", Icon: LayoutGrid },
 ];
 const GRID = 35;
 
@@ -368,11 +377,11 @@ export function SurfaceFigure({
         </g>
       ))}
 
-      {/* The three top buttons: settings, lock, controls */}
+      {/* The three top buttons: controls, type, settings, lock */}
       {TOP_BUTTONS.map(({ name, Icon }, i) => (
         <Icon
           key={name}
-          x={W / 2 - 48 + i * 48 - 12}
+          x={W / 2 - 72 + i * 48 - 12}
           y={34}
           width={24}
           height={24}

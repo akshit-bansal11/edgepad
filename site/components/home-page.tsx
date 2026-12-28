@@ -248,7 +248,7 @@ function SetupImage({
   alt: string;
 }) {
   return (
-    <picture className="shadow-card block overflow-hidden rounded-[var(--radius-panel)]">
+    <picture className="bg-faint shadow-card block overflow-hidden rounded-[var(--radius-panel)]">
       <source
         type="image/webp"
         srcSet={`/${name}-800.webp 800w, /${name}.webp 1600w`}
