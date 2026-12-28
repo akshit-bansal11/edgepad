@@ -117,6 +117,14 @@ class PermissionSheet(
             }
         list.addView(tool)
         deny = ui.button(ui.string(R.string.perm_deny), Ui.Style.OUTLINED) { answer(false) }
+
+        // Where Allow cannot be offered, the sheet can still be put away without saying no.
+        fun close() {
+            if (sent || SystemClock.uptimeMillis() - shownAt < ARM_MS || !queue.close(ask.id)) return
+            sent = true
+            dismiss()
+            queue.current?.let { show(owner, it) }
+        }
         if (ask.complete) {
             val shown = ui.button(ui.string(R.string.perm_allow), Ui.Style.FILLED) { answer(true) }
             allow = shown
@@ -172,7 +180,8 @@ class PermissionSheet(
                 },
             )
         }
-        list.addView(buttons(deny, allow), buttonParams())
+        val other = allow ?: ui.button(ui.string(R.string.xfer_close), Ui.Style.OUTLINED) { close() }
+        list.addView(buttons(deny, other), buttonParams())
         val content: View =
             if (owner.height < ui.dp(SHORT_OWNER_DP)) ScrollView(ui.context).apply { addView(list) } else list
         val opened =
@@ -193,10 +202,10 @@ class PermissionSheet(
         }
     }
 
-    /** Deny left and Allow right in every language, so the hand learns one place for each. */
+    /** Deny left and Allow (or Close) right in every language, so the hand learns one place for each. */
     private fun buttons(
         deny: TextView,
-        allow: TextView?,
+        other: TextView,
     ): LinearLayout =
         LinearLayout(ui.context).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -204,14 +213,12 @@ class PermissionSheet(
             deny.isFocusedByDefault = true
             deny.filterTouchesWhenObscured = true
             addView(deny, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-            if (allow != null) {
-                allow.filterTouchesWhenObscured = true
-                val params =
-                    LinearLayout
-                        .LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
-                        .apply { marginStart = ui.dp(Space.XL) }
-                addView(allow, params)
-            }
+            other.filterTouchesWhenObscured = true
+            val params =
+                LinearLayout
+                    .LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+                    .apply { marginStart = ui.dp(Space.XL) }
+            addView(other, params)
         }
 
     private fun buttonParams(): LinearLayout.LayoutParams =
