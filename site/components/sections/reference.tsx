@@ -19,7 +19,30 @@ type Limit = {
   kind: "not built" | "unverified" | "accepted";
 };
 
-const HISTORY: { version: string; date: string; summary: string }[] = [
+const HISTORY: { version: string; date?: string; summary: string }[] = [
+  {
+    version: "6.0.0",
+    summary:
+      "Screens both ways. The wire protocol moves to version 7, so the phone and the laptop apps must both be on 6.0.0. The phone can show and drive the laptop’s screen, and a Windows laptop can show and control the phone. The phone works as a webcam on Windows 11, and can watch the Windows laptop’s camera. A second trusted phone can be a second gamepad on Windows and Linux. A Windows laptop can be reached from another network through a relay you run yourself, off by default. Windows gets an installer and a regrouped tray menu, and Android gets one Settings with search.",
+  },
+  {
+    version: "5.6.0",
+    date: "2026-12-24",
+    summary:
+      "Fixes and small additions. The wire protocol stays at version 6. Scenes get their own icons, Stay connected is on by default for new installs, the Mac shows a media card for reels, and many file-transfer faults are fixed.",
+  },
+  {
+    version: "5.5.0 and 5.5.1",
+    date: "2026-12-22",
+    summary:
+      "Big files and folders. The wire protocol stays at version 6. Files of any size and whole folders go over Wi-Fi and USB, the laptop gets a drop circle, and the release adds voice typing, notifications both ways, auto-lock, wake from sleep, Bluetooth keyboard and mouse mode and up to 1000 macros with search. 5.5.1 opens the folder when a transfer finishes and fixes the drop circle on Windows.",
+  },
+  {
+    version: "5.4.2 to 5.4.4",
+    date: "2026-12-14 to 2026-12-17",
+    summary:
+      "New overlay styles and overlays as home-screen widgets, then Android 10 and 11 support and fixes. The wire protocol stays at version 6.",
+  },
   {
     version: "5.4.1",
     date: "2026-12-06",
@@ -263,11 +286,6 @@ export function ReferenceSections({ lang }: { lang: Lang }) {
       kind: "accepted",
     },
     {
-      title: "docs.limits.overlayTitle",
-      body: "docs.limits.overlayBody",
-      kind: "not built",
-    },
-    {
       title: "docs.limits.backlightTitle",
       body: "docs.limits.backlightBody",
       kind: "not built",
@@ -311,11 +329,6 @@ export function ReferenceSections({ lang }: { lang: Lang }) {
       title: "docs.limits.linuxHardwareTitle",
       body: "docs.limits.linuxHardwareBody",
       kind: "unverified",
-    },
-    {
-      title: "docs.limits.artifactSizesTitle",
-      body: "docs.limits.artifactSizesBody",
-      kind: "accepted",
     },
   ];
 
@@ -407,7 +420,7 @@ export function ReferenceSections({ lang }: { lang: Lang }) {
             >
               <div className="flex flex-wrap items-baseline gap-3">
                 <p className="text-lg font-bold">{entry.version}</p>
-                <span className="label">{entry.date}</span>
+                {entry.date && <span className="label">{entry.date}</span>}
               </div>
               <p className="text-dim mt-2 max-w-[70ch] text-[0.9375rem] leading-relaxed">
                 {entry.summary}

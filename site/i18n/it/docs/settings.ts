@@ -7,18 +7,18 @@ const settings = {
   "docs.settings.lede":
     "Un solo file SharedPreferences contiene tutto. Le posizioni dei righelli e la mappa dei gesti sono salvate per nome di enum, così rinumerare un’azione non può mai rimappare un angolo in silenzio.",
   "docs.settings.intro":
-    "Ogni schermata ha le proprie impostazioni dietro il proprio ingranaggio, e le impostazioni di una funzione stanno solo lì. Dalla 4.0.0 il vecchio centro impostazioni unico è diviso così. La schermata Impostazioni del telefono è a sezioni, in questo ordine: Area di controllo, Tastiera, Gamepad, Macro, Presentatore, Cattura e annota, Appunti e file, Sviluppatore, Dispositivi e connessione, Aspetto dell’app, Lingua, Aiuto, e Informazioni e aggiornamenti. Cattura e annota contiene anche il colore, lo spessore e l’opacità della penna.",
-  "docs.settings.cardSurfaceTitle": "Impostazioni dell’area di controllo",
+    "Il telefono ha un’unica schermata Impostazioni con la ricerca, e ogni pulsante delle impostazioni la apre. I suoi gruppi sono Connessione, Touchpad e righelli, Schermate e strumenti, Aspetto e sensazioni, e Guida. Overlay ha una riga propria, la prima sotto Aspetto e sensazioni.",
+  "docs.settings.cardSurfaceTitle": "Touchpad e righelli",
   "docs.settings.cardSurfaceBody":
-    "Dall’ingranaggio dell’area di controllo: Touchpad (velocità del puntatore e dello scorrimento, scorrimento naturale, la mappa a tre e quattro dita e i suggerimenti sullo schermo, che sono disattivati per impostazione predefinita), Forme (disegnane una, assegnala, eliminala), Pressione con un dito, Righelli (Angoli e Angoli divisi, Profili app, Comportamento dei righelli (sensibilità allo scorrimento, condivisa o per tipo di righello, lunghezza e altezza del righello, scatti aptici, aggancio ai valori tondi, con un’anteprima dal vivo), Nascondi righelli e Dial flottanti) e Schermo (Overlay, e Sfondo: un colore dei controlli, un colore, una sfumatura o un’immagine dietro l’area di controllo, e una griglia, dei punti o una scacchiera sopra).",
-  "docs.settings.cardControlsTitle": "Tastiera, gamepad e macro",
+    "Gesti (cosa fa un dito tenuto fermo, la mappa a tre e quattro dita, Forme, velocità di puntatore e scorrimento, scorrimento naturale), Righelli (Angoli e Angoli divisi, Sensazione dei righelli, Nascondi righelli, Righelli fluttuanti) e Profili per app.",
+  "docs.settings.cardControlsTitle": "Schermate e strumenti",
   "docs.settings.cardControlsBody":
-    "Ognuno ha il proprio ingranaggio e contiene tutto ciò che riguarda il proprio controllo: la dimensione del testo della tastiera, la tela e la libreria dei layout del gamepad, quante macro si vedono in una pagina, se un pulsante macro mostra solo l’icona o l’icona e l’etichetta, e l’aggiunta di una macro dalle app del portatile.",
-  "docs.settings.cardSystemTitle": "Impostazioni di sistema",
+    "Controlli (dimensione icone, etichette, riquadri per pagina), Tastiera, l’editor delle disposizioni del gamepad, Macro (quante per pagina, icone ed etichette, aggiunta dalle app del portatile), Cattura e annotazione, e Presentatore.",
+  "docs.settings.cardSystemTitle": "Connessione, Aspetto e sensazioni, Guida",
   "docs.settings.cardSystemBody":
-    "Dall’ingranaggio della schermata Dispositivi o dall’ultima riga delle impostazioni dell’area di controllo, e solo ciò che vale ovunque: il portatile, il tema, verticale o orizzontale, Resta connesso in background, Lingua (15 lingue su Android 13 e versioni successive), la guida e gli aggiornamenti. La guida si apre alla prima esecuzione e di nuovo da qui.",
+    "Connessione raccoglie i tuoi portatili e la Condivisione (appunti, notifiche, fotocamera, controllo dal portatile, fotogrammi). Aspetto e sensazioni raccoglie Overlay, aspetto (tema, orientamento, lingua, sfondo) e accessibilità. Guida raccoglie la guida, la Modalità sviluppatore e Informazioni su Edgepad, con gli aggiornamenti.",
   "docs.settings.themeP":
-    "Il tema è la modalità notte per app del sistema stesso, impostata tramite `UiModeManager.setApplicationNightMode`, quindi Edgepad non ne salva una propria preferenza. Le posizioni dei pezzi dei media sono salvate come frazioni della larghezza e dell’altezza dell’area di controllo, così un layout fatto in verticale mantiene la sua forma in orizzontale.",
+    "Da Android 12 il tema è applicato con la modalità notte per app del sistema, tramite `UiModeManager.setApplicationNightMode`; Edgepad ricorda anche se hai scelto Sistema, Scuro o Chiaro. Le posizioni degli elementi multimediali sono salvate come frazioni di larghezza e altezza della superficie, così una disposizione fatta in verticale mantiene la forma in orizzontale.",
   "docs.settings.orientationP":
     "L’orientamento è un interruttore (verticale o orizzontale), non una rotazione libera. Dalla 4.0.0 vale per ogni schermata tranne la tastiera, il gamepad e l’editor del gamepad, che restano orizzontali qualunque sia l’impostazione. Dalla 3.0.0 fino ad allora valeva solo per l’area di controllo e per le due tele che la rappresentano, l’editor del layout dei media e la tela delle forme; ogni altra schermata seguiva il telefono.",
   "docs.settings.devicesHeading": "Dispositivi e connessione",

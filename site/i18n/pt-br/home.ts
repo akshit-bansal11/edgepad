@@ -5,7 +5,7 @@ const home = {
   "hero.pill": "Celular · Bluetooth, Wi-Fi, USB · Windows, Mac, Linux",
   "hero.title": "Seu notebook, do outro lado da sala.",
   "hero.lede":
-    "O Edgepad transforma um celular Android em touchpad, controle de mídia e painel de controle para um notebook Windows, Mac ou Linux, por uma conexão Bluetooth direta e sem intermediários; Wi-Fi e USB são opcionais. Os dois se pareiam uma vez, como um fone de ouvido, e depois conversam diretamente entre si.",
+    "O Edgepad transforma um celular Android em touchpad, controle de mídia e painel de controle para um notebook Windows, Mac ou Linux, por um link Bluetooth direto sem nada no meio; Wi-Fi e USB são opcionais. Os dois são pareados uma vez, como um fone, e depois conversam diretamente. Por Wi-Fi ou USB, cada um também pode mostrar a tela do outro ou usar a câmera dele, onde o notebook permitir.",
   "hero.download": "Download",
   "hero.docs": "Ler a documentação",
   "hero.source": "Código-fonte",
@@ -25,7 +25,7 @@ const home = {
   "facts.laptopValue": "Windows, Mac e Linux",
 
   "demo.eyebrow": "Demonstração, 2:35",
-  "demo.title": "Todos os recursos, em menos de três minutos.",
+  "demo.title": "Um passeio por uma versão anterior, em menos de três minutos.",
   "demo.captions": "Inglês (igual às legendas na imagem)",
   "demo.fallback": "Baixar o vídeo de demonstração",
   "demo.chaptersNav": "Capítulos da demonstração",
@@ -72,7 +72,7 @@ const home = {
     "Um teclado completo na tela. Segure ou toque nas teclas modificadoras. Ele abre em paisagem.",
   "feature.files.title": "Enviar arquivos",
   "feature.files.body":
-    "Envie um arquivo ou uma pasta em qualquer direção, sem limite de tamanho por Wi-Fi e USB e até 2 GB por Bluetooth, em Controles › Enviar um arquivo, na tela de compartilhamento, ou pela bandeja do notebook e Enviar para. Vários arquivos vão um após o outro, e uma transferência interrompida é retomada.",
+    "Mova um arquivo ou uma pasta nos dois sentidos, de qualquer tamanho por Wi-Fi e USB e até 2 GB por Bluetooth, em Controles › Enviar, no menu de compartilhar, ou na bandeja e em «Enviar para» do notebook. Vários arquivos vão um após o outro, e uma transferência interrompida continua.",
   "feature.presenter.title": "Apresentador e ponteiro laser",
   "feature.presenter.body":
     "Avance e volte slides pelo celular, inclusive com as teclas de volume. A área de laser desenha um ponto vermelho no notebook sem deixar rastro.",
@@ -84,10 +84,10 @@ const home = {
     "As últimas cópias do notebook e do celular. Toque em uma para enviar de novo. O Windows também tem um painel de área de transferência em Win+Alt+V.",
   "feature.overlays.title": "Sobreposições",
   "feature.overlays.body":
-    "Relógio, estatísticas, rede e Tocando agora ficam atrás do touchpad e nunca capturam toques, cada um com 10 ou mais estilos. Configurações da superfície › Exibição › Sobreposições.",
+    "Relógio, estatísticas, rede e tocando agora ficam atrás do touchpad e nunca recebem um toque, cada um em 10 estilos ou mais. Configurações › Aparência e sensação › Sobreposições.",
   "feature.profiles.title": "Perfis de apps",
   "feature.profiles.body":
-    "Réguas e gestos mudam conforme o app em foco no notebook. Desativado por padrão. Windows, Mac e Linux em X11.",
+    "Réguas e gestos mudam com o app em primeiro plano no notebook. Os perfis automáticos vêm ligados. Windows, Mac e Linux com X11.",
   "feature.airMouse.title": "Mouse aéreo",
   "feature.airMouse.body":
     "Incline o celular para mover o ponteiro enquanto um dedo repousa no touchpad. Ele para quando o dedo sai da tela.",
@@ -105,7 +105,7 @@ const home = {
     "O celular oferece Depois e Pular esta versão. Windows, Mac e Linux verificam uma lista assinada de hashes dos arquivos antes de se substituírem.",
   "feature.notifications.title": "Notificações do notebook",
   "feature.notifications.body":
-    "Mostre as notificações do notebook no celular. Desativado por padrão e, por enquanto, só no Linux.",
+    "Mostre no celular os avisos de um notebook Windows ou Linux, e no notebook os do celular. Os dois ficam desligados até você ligar.",
   "feature.ai.title": "Para desenvolvedores: tela de IA",
   "feature.ai.body":
     "Opcional, desativada até conectar na janela Integrações do notebook. Veja limites e gastos de sessões do Claude Code, Codex, Gemini CLI e OpenCode e aprove pedidos pelo celular.",
@@ -149,7 +149,7 @@ const home = {
   "how.eyebrow": "Como funciona",
   "how.title": "Dois programas, uma única junção, nada no meio.",
   "how.lede":
-    "As alternativas são um app de controle remoto que só manda teclas de mídia ou um app de acesso remoto que transmite a tela inteira e exige conta e passagem pela rede só para mudar o volume. O Edgepad não é nenhum dos dois.",
+    "As alternativas comuns são um app de controle que só envia teclas de mídia ou um app de área de trabalho remota que pede conta e servidor para mudar o volume. O Edgepad é antes de tudo uma superfície de controle: ver tela e câmera são extras que rodam entre os seus dois aparelhos.",
   "how.pair.title": "Pareie uma vez, como um fone de ouvido",
   "how.pair.body":
     "Pareie o celular nas configurações de Bluetooth do próprio notebook e confirme o código nos dois lados. Não há conta. Wi-Fi e USB são opcionais, ficam desativados até você ativar no menu do notebook e usam um código de pareamento de uso único. O notebook pergunta “Confiar em NOME?” uma vez; você pode esquecer um celular depois em “Segurança…”.",
@@ -174,7 +174,7 @@ const home = {
     "Os quadros vão para o notebook. Volume, mudo, brilho e o que está tocando voltam.",
 
   "figure.label":
-    "A superfície de controle do celular: uma régua contornando cada um dos quatro cantos, três botões no topo, os controles de mídia no centro e o touchpad preenchendo todo o resto.",
+    "A superfície de controle do celular: uma régua em cada um dos quatro cantos, quatro botões no alto, as peças de mídia no meio e o touchpad em todo o resto.",
   "figure.title": "A superfície de controle do celular",
   "figure.volume": "VOL",
   "figure.brightness": "BRILHO",
@@ -189,11 +189,11 @@ const home = {
   "limits.link":
     "A conexão padrão é Bluetooth, então os dois lados precisam dele, e ele não alcança outro cômodo nem a internet. As conexões por Wi-Fi e USB são opcionais, testadas com um celular Android e um notebook Windows, não com um Mac nem um notebook Linux.",
   "limits.testing":
-    "Mac e Linux ainda estão em testes. Use por sua conta e risco. A versão 5.0.0 foi testada em um celular Android e em um notebook Windows; os apps de Mac e Linux são verificados por testes automatizados no CI e não foram confirmados em um aparelho real, e a compilação arm64 do Linux nunca foi executada em um.",
+    "Mac e Linux ainda estão em teste. Use por sua conta e risco. Os apps do celular Android e do notebook Windows foram usados em aparelhos reais; os de Mac e Linux são conferidos principalmente por testes automáticos em CI, e a versão Linux arm64 nunca rodou em um aparelho.",
   "limits.release":
-    "Celular e notebook precisam ser da mesma versão. Uma metade 5.x recusa uma metade 4.x e informa qual lado atualizar.",
+    "Celular e notebook precisam ser da mesma versão. Uma metade 6.x fala o protocolo 7, recusa uma metade mais antiga e diz qual lado atualizar.",
   "limits.system":
-    "Alguns recursos dependem do sistema: notificações do notebook funcionam só no Linux, perfis de apps no Windows, Mac e Linux em X11, e o painel de área de transferência Win+Alt+V no Windows.",
+    "Alguns recursos dependem do sistema: o celular mostra avisos do notebook apenas de Windows e Linux, a webcam precisa do Windows 11, os perfis por app funcionam no Windows, Mac e Linux com X11, e o painel da área de transferência Win+Alt+V é do Windows.",
   "limits.requirements":
     "A parte do notebook precisa do Windows 10 versão 2004 ou posterior (64 bits), macOS 13 ou posterior, ou um notebook Linux 64 bits com BlueZ. A parte do celular precisa do Android 10 ou posterior.",
   "limits.unsigned":

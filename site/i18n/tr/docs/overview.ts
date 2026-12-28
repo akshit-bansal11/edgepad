@@ -9,7 +9,7 @@ const overview = {
   "docs.overview.p1":
     "Bilgisayarın elinizin altında değil de odanın diğer ucunda olduğu anlar içindir: televizyona bağlıyken, oturmadığınız bir masadaki istasyonda dururken veya fare alıcısının çekmediği bir yerdeyken.",
   "docs.overview.p2":
-    "Alternatifler ya yalnızca medya tuşları gönderen bir kumanda uygulamasıdır ya da tüm ekranı akıtan ve sesi değiştirmek için bile hesap ile ağ gidiş dönüşü isteyen bir uzak masaüstü uygulamasıdır. Edgepad ikisi de değildir. Telefon ve bilgisayar bir kulaklık gibi bir kez eşleşir ve ondan sonra doğrudan konuşur: hesap yok, yavaşlayabilecek veya çökebilecek ara bir hizmet yok.",
+    "Alışılmış seçenekler, yalnızca medya tuşu gönderen bir kumanda uygulaması ya da sesi değiştirmek için hesap ve sunucu isteyen bir uzak masaüstü uygulamasıdır. Edgepad önce bir denetim yüzeyidir. Telefon ve dizüstü bir kez, kulaklık gibi eşleşir ve sonra doğrudan konuşur: hesap yok, arada yavaşlayabilecek ya da çökebilecek bir hizmet yok.",
   "docs.overview.p3":
     "Varsayılan bağlantının bedeli Bluetooth’un kendi sınırlarıdır. İki uçta da Bluetooth gerekir ve başka bir odaya ya da internete ulaşmaz. Wi-Fi ve USB bağlantıları isteğe bağlıdır, siz bilgisayarın menüsünden açana kadar kapalıdır ve bir Android telefon ile bir Windows bilgisayarda denenmiştir; Mac veya Linux bilgisayarda denenmemiştir.",
   "docs.overview.featuresHeading": "Neler yapar",
@@ -33,10 +33,10 @@ const overview = {
     "Çizgi kesintisiz olana kadar iki parmağınızı dokunmatik yüzeyde sabit tutun, sonra birini kaldırıp diğeriyle çizin. Çizgi, Ayarlar’da çizdiğiniz şekillerle eşleştirilir ve eşleşen şekil bir bilgisayar eylemini, bir makroyu veya yüzeyin kendi kadranları ve medyayı gizleme ya da kilitleme işlevini çalıştırır.",
   "docs.overview.featureMacrosTitle": "Makro düğmeleri",
   "docs.overview.featureMacrosBody":
-    "Bilgisayarın görev çubuğunun bildirim alanı veya menü çubuğu menüsünde (Linux’ta bir metin dosyasında; 5.5’ten eski bir telefonda ilk 15 makro görünür) doldurduğu en fazla 1.000 makro: bir uygulama, belge, klasör veya URL açın, kaydedilmiş bir kısayola basın, metin yazın veya komut çalıştırın. Telefon yalnızca yuva numarasını gönderir, neyin çalıştırılacağını asla göndermez. En fazla 12 klasör telefonda çip olarak görünür ve bir klasör bir sahne olabilir: tek dokunuşla içindeki her uygulamayı açar veya öne getirir ve önce diğer sahnelerin uygulamalarını kapatabilir. Ekranda aynı anda 2 ila 10 makro görünür, kalanlar yana kaydırarak ulaştığınız sayfalarda yer alır. Bir düğmeye basılı tutup sürükleyerek istediğiniz sıraya getirebilir veya bilgisayarın uygulamalarından seçerek telefondan yeni bir makro ekleyebilirsiniz.",
+    "Dizüstünün tepsi veya menü çubuğu menüsünden doldurduğu 1.000 kadar makro (Linux’ta metin dosyası; 5.5’ten eski telefon ilk 15’i gösterir): uygulama, belge, klasör veya URL açma, kayıtlı kısayola basma, metin yazma ya da komut çalıştırma. Telefon yalnızca yuva numarasını gönderir, ne çalıştırdığını asla. Telefonda 12’ye kadar klasör; bir klasör sahne olabilir: tek dokunuş içindeki tüm uygulamaları açar veya öne getirir, önce diğer sahnelerinkileri kapatabilir. Aynı anda 15’e kadarı görünür, gerisi kaydırılan sayfalardadır. Bir düğmeyi basılı tutup sürükleyin ya da telefondan dizüstünün uygulamalarından ekleyin.",
   "docs.overview.featureControlsTitle": "Kontroller",
   "docs.overview.featureControlsBody":
-    "Kumanda alanındaki tek bir düğme şu kutucukları içeren bir açılır pencere açar: klavye, oyun kumandası, makrolar, çizim, ekran yakalama, pano, Sunum kumandası, Dosya gönder ve İstatistikler; Geliştirici modu açıkken ve bir araç bağlıyken de Geliştirici (Yapay zeka). Üst satırda Kontroller, Yaz, Kilitle ve Ayarlar bulunur. Bir bilgisayar yalnızca yapabildiği şeyleri gösterir; kutucukların altındaki Düzenle düğmesi bunları gizler, gösterir ve sürükleyerek sıralar.",
+    "Yüzeydeki tek düğme bir kutucuk penceresi açar: klavye, oyun kumandası, makrolar, çizim, ekran yakalama, pano, Sunum, Gönder, Ekranlar ve İstatistik; Geliştirici modu açık ve bir araç bağlıysa Geliştirici. Üst sıra Kontroller, Yaz, Kilit ve Ayarlar’dır. Dizüstü yalnızca yapabildiğini gösterir; kutucukların altındaki Düzenle onları gizler, gösterir ve sürükler.",
   "docs.overview.featureClipboardTitle": "Panoyu paylaş",
   "docs.overview.featureClipboardBody":
     "Bilgisayarda kopyalanan metin ve görüntüler telefona hemen ulaşır. Android, Edgepad’in panoyu yalnızca ekrandayken okumasına izin verir; bu nedenle telefondan bir kopya göndermek için kopyaladıktan sonra Edgepad’e dönün.",
@@ -57,7 +57,7 @@ const overview = {
     "Kadranlar bilgisayarın gerçek ses düzeyini, sessize alma durumunu, parlaklığını ve oynatma konumunu gösterir ve bilgisayarda yapılan değişiklikleri izler.",
   "docs.overview.featureSendFilesTitle": "Dosya gönderme",
   "docs.overview.featureSendFilesBody":
-    "Bir dosyayı veya klasörü her iki yönde de taşıyın: Wi-Fi ve USB üzerinden boyut sınırı olmadan, Bluetooth üzerinden 2 GB’a kadar. Telefondan: Kontroller > Dosya gönder veya Paylaş. Bilgisayardan: bildirim alanı veya menü çubuğundaki Dosya gönder satırı, Windows’ta Gönder menüsü, Mac’te Şununla Aç veya simgenin üzerine bırakma, Linux’ta edgepad --send. Birden fazla dosya, bir ilerleme kartıyla ve başarısız olanlar için Tekrar dene seçeneğiyle art arda gönderilir. SHA-256 kontrol edilir ve kesilen aktarımlar kaldığı yerden devam eder.",
+    "Bir dosyayı veya klasörü iki yönde taşıyın: Wi-Fi ve USB ile her boyutta, Bluetooth ile 2 GB’a kadar. Telefondan: Kontroller > Gönder ya da Paylaş. Dizüstünden: tepsi veya menü çubuğundaki gönderme satırı, Windows’ta “Gönder”, Mac’te “Birlikte Aç” veya simgeye bırakma, Linux’ta edgepad --send. Dosyalar sırayla gider; ilerleme kartı ve başarısızlar için “Yeniden dene” vardır. SHA-256 denetlenir, kesilen aktarım sürer.",
   "docs.overview.featureUpdateTitle": "Yerinde güncelleme",
   "docs.overview.featureUpdateBody":
     "Windows, Mac ve Linux uygulamaları kendilerini değiştirmeden önce imzalı bir dosya özeti listesini kontrol eder. Telefon, Sonra ve Bu sürümü atla seçeneklerini sunar. İki tarafı da aynı sürümden kurun.",
@@ -72,10 +72,10 @@ const overview = {
     "Kontroller > İstatistikler, cihaz açılır menüsüne sahip tek bir sayfadır. İşlemci, grafik, bellek, diskler, pil ile indirme ve yükleme hızlarını gösterir. Yanlarındaki Hızı test et yalnızca siz dokunduğunuzda hız testi çalıştırır. Bilgisayarın Entegrasyonlar penceresinde Sistem istatistikleri seçeneğini açın.",
   "docs.overview.featureOverlaysTitle": "Katmanlar",
   "docs.overview.featureOverlaysBody":
-    "Saat, istatistikler, ağ, şimdi çalıyor, medya düğmeleri ve yapay zeka kullanımı dokunmatik yüzeyde dokunuş almayan bir arka plan olarak durur. Her birinin 10 veya daha fazla stili, boyut ayarı ve gizleyebileceğiniz bölümleri vardır. Kumanda alanı ayarları > Ekran > Katmanlar altından açabilirsiniz.",
+    "Saat, istatistik, ağ, şimdi çalıyor, medya düğmeleri ve yapay zekâ kullanımı dokunmatik yüzeyde asla dokunuş almayan bir arka plan olarak durur. Her birinin 10 veya daha çok stili, bir boyutu ve gizlenebilir parçaları vardır. Ayarlar > Görünüm ve his > Katmanlar’dan açın.",
   "docs.overview.featureAppProfilesTitle": "Uygulama profilleri",
   "docs.overview.featureAppProfilesBody":
-    "Kadranlar ve hareketler bilgisayarda önde olan uygulamaya göre değişir. Varsayılan olarak kapalıdır. Windows, Mac ve X11 üzerinde Linux’ta çalışır.",
+    "Kadranlar ve hareketler dizüstünde öndeki uygulamayla değişir. Otomatik profiller varsayılan olarak açıktır. Windows, Mac ve X11’li Linux.",
   "docs.overview.featureAirMouseTitle": "Hava faresi",
   "docs.overview.featureAirMouseBody":
     "Bir parmağınız dokunmatik yüzeyde dururken telefonu eğerek işaretçiyi hareket ettirin. Parmağınızı kaldırdığınız anda durur.",
@@ -90,7 +90,7 @@ const overview = {
     "Android’in Hızlı Ayarlar panelinde bir kutucuk ve Bağlı kal bildiriminde oynat/duraklat ile ses düğmeleri bulunur.",
   "docs.overview.featureLaptopNotificationsTitle": "Dizüstü bildirimleri",
   "docs.overview.featureLaptopNotificationsBody":
-    "Bilgisayar bildirimlerini telefonda gösterir. Her iki tarafta da varsayılan olarak kapalıdır ve yalnızca Linux’ta çalışır.",
+    "Windows veya Linux dizüstünün bildirimlerini telefonda, telefonunkileri dizüstünde gösterin. İkisi de siz açana kadar kapalıdır.",
   "docs.overview.featureAiTitle": "Geliştiriciler için: Yapay zeka ekranı",
   "docs.overview.featureAiBody":
     "İsteğe bağlıdır ve bilgisayarın Entegrasyonlar penceresinde bağlanana kadar kapalıdır. Yapay zeka ekranı kullanım sınırlarını (Claude Code ve Codex), harcamayı ve Claude Code, Codex, Gemini CLI ile OpenCode’daki açık oturumları gösterir ve bir onay isteğini telefondan yanıtlamanızı sağlar.",

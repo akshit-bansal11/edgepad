@@ -29,9 +29,6 @@ const limits = {
     "2.x에서 저장한 게임패드 레이아웃은 이전하지 않고 거부해요",
   "docs.limits.layout2xBody":
     "2.x 레이아웃에는 옮길 컨트롤러 할당이 없으므로 이전한다고 하는 것은 거짓말이에요. 대신 이제 진짜 컨트롤러가 된 첫 번째 기본 제공 레이아웃이 그 자리를 차지해요. 끌어서 놓은 위치는 그때 한 번 사라져요. 예전의 단일 레이아웃 키는 업데이트할 때 한 번 더 읽으므로, 이미 3.0 형식으로 저장된 배치는 그와 함께 버려지지 않고 보관함의 첫 항목이 돼요.",
-  "docs.limits.overlayTitle": "오버레이 모드는 만들지 않았어요",
-  "docs.limits.overlayBody":
-    "화면에 떠 있는 것 위에 다이얼만 그리고 포그라운드 서비스로 유지하는 모드는 계획만 되어 있고 아직 없어요. 오버레이 모드에서는 Android 자체 제스처에서 되찾아 올 수 있는 것이 없으므로, 모서리 끌기가 어시스턴트 제스처나 알림 창에 빼앗길 수 있어요.",
   "docs.limits.backlightTitle": "키보드 백라이트 다이얼은 없어요",
   "docs.limits.backlightBody":
     "요청이 있었어요. Windows에는 노트북 키보드 백라이트를 위한 일반 API가 없고, 제조사 자체 드라이버와 유틸리티를 거쳐야 해요. Windows 동적 조명은 규격을 따르는 RGB 기기만 지원하며, 어느 노트북의 키보드가 그에 해당하는지는 확인하지 않았어요. 추측하지 않고 열어 둔 상태예요.",
@@ -54,16 +51,13 @@ const limits = {
   "docs.limits.macAdHocTitle": "Mac 앱은 애드혹 서명만 되어 있고 공증받지 않았어요",
   "docs.limits.macAdHocBody":
     "이 프로젝트에는 Apple Developer ID가 없어서, macOS는 처음 실행할 때 ‘그래도 열기’를 선택할 때까지 앱을 거부하고, 새 버전을 모두 다른 앱으로 취급하므로 업데이트할 때마다 입력 제어 권한을 다시 허용해야 해요. zip 파일은 SHA256SUMS.txt와 대조해서 확인하세요.",
-  "docs.limits.macHardwareTitle": "Mac 앱은 실제 Mac에서 실행해 본 적이 없어요",
+  "docs.limits.macHardwareTitle": "Mac 앱은 실제 Mac에서 거의 써 보지 않았어요",
   "docs.limits.macHardwareBody":
-    "CI에서 컴파일하고 단위 테스트를 했어요. 블루투스, 입력 주입, 오디오, 디스플레이에 닿는 부분은 실제 하드웨어에서 시험해 본 적이 없고, 아직 재생 중 표시, 수준 표시, 가상 컨트롤러가 없어요.",
+    "실제 하드웨어의 첫 실행은 기여자가 macOS 27에서 했고, 암호화 확인 수정과 함께 알려 줬어요. 그 수정에 필요한 연결 외에 입력, 오디오, 화면 코드는 CI에서 컴파일하고 테스트했지만 Mac에서 작동한다는 보고는 없어요. 가상 컨트롤러는 없어요.",
   "docs.limits.linuxHardwareTitle":
     "Linux 앱은 Linux 노트북에서 동작하는 모습을 확인한 적이 없어요",
   "docs.limits.linuxHardwareBody":
     "CI에서 빌드하고 단위 테스트를 해요. BlueZ, uinput, 사운드 서버, 트레이, 필기 오버레이에 닿는 부분은 Linux 노트북에서 동작하는 모습을 본 적이 없어요. 작업 보기, 바탕 화면 보기, 검색, 알림, 데스크톱 전환에 쓰는 단축키는 GNOME과 KDE를 위해 데스크톱별로 골라 기억에 의존해 작성한 것이라, 둘 다 아닌 데스크톱에서는 그 단축키가 빠져요. Wayland에서는 컴포지터가 오버레이의 항상 위 요청을 무시할 수 있어서 필기는 최선을 다하는 수준이에요. 확인하지 않은 항목은 docs/LINUX.md에 모두 적혀 있어요.",
-  "docs.limits.artifactSizesTitle": "아티팩트 크기",
-  "docs.limits.artifactSizesBody":
-    "Edgepad.exe는 압축된 단일 파일로 약 58.5 MB이며, 압축하지 않았을 때의 약 143 MB에서 줄었어요. Edgepad.apk는 R8을 끈 상태에서 약 2.3 MB이고, 대부분이 Kotlin 표준 라이브러리예요. 결함이 아니라 앞으로 더 다듬을 부분이에요.",
   "docs.limits.notGoalsTitle": "목표가 아닌 것",
   "docs.limits.notGoalsBody":
     "계정도, 서버도, 원격 측정도, 웹 배포도 없어요. Edgepad는 GitHub Releases에서 네이티브 앱으로 배포되며 호스팅할 것이 없어요. 기본 블루투스 연결은 다른 방이나 인터넷까지 닿지 않고, 그럴 생각도 없어요. 선택 사항인 Wi-Fi 연결은 로컬 네트워크에 머물러요.",

@@ -9,7 +9,7 @@ const overview = {
   "docs.overview.p1":
     "Es ist für die Momente, in denen der Laptop quer durch den Raum steht statt unter deinen Händen: am Fernseher angeschlossen, an einem Schreibtisch angedockt, an dem du nicht sitzt, irgendwo abgestellt, wo kein Maus-Dongle hinkommt.",
   "docs.overview.p2":
-    "Die Alternativen sind eine Fernbedienungs-App, die nur Medientasten sendet, oder eine Remote-Desktop-App, die den ganzen Bildschirm überträgt und ein Konto und eine Laufzeit über das Netzwerk verlangt, um die Lautstärke zu ändern. Edgepad ist keins von beiden. Handy und Laptop koppeln sich einmal, so wie ein Headset, und danach reden sie direkt miteinander: kein Konto, kein Dienst dazwischen, der langsam oder ausgefallen sein kann.",
+    "Die üblichen Alternativen sind eine Fernbedienungs-App, die nur Medientasten sendet, oder eine Remote-Desktop-App, die ein Konto und einen Server verlangt, um die Lautstärke zu ändern. Edgepad ist zuerst eine Steuerfläche. Handy und Laptop werden einmal gekoppelt wie ein Headset und sprechen danach direkt miteinander: kein Konto, kein Dienst dazwischen, der langsam oder ausgefallen sein kann.",
   "docs.overview.p3":
     "Der Preis für die Standardverbindung ist der von Bluetooth selbst. Beide Enden brauchen es, und es reicht nicht in einen anderen Raum oder ins Internet. WLAN- und USB-Verbindungen sind optional, aus, bis du sie im Menü des Laptops einschaltest, und wurden mit einem Android-Handy und einem Windows-Laptop ausprobiert, nicht mit einem Mac- oder Linux-Laptop.",
   "docs.overview.featuresHeading": "Was es tut",
@@ -33,10 +33,10 @@ const overview = {
     "Halte zwei Finger still auf dem Touchpad, bis die Linie durchgehend wird, hebe dann den einen und zeichne mit dem anderen. Der Strich wird mit den in den Einstellungen gezeichneten Formen verglichen, und die passende löst eine Laptop-Aktion, ein Makro oder das Ausblenden der Regler und Medien bzw. das Sperren des Touchpads aus.",
   "docs.overview.featureMacrosTitle": "Makro-Schaltflächen",
   "docs.overview.featureMacrosBody":
-    "Bis zu 1.000 Makros, die der Laptop in seinem Menü im Infobereich oder in der Menüleiste anlegt (unter Linux eine Textdatei; ein Handy älter als 5.5 zeigt die ersten 15): eine App, ein Dokument, einen Ordner oder eine Webadresse öffnen, ein aufgezeichnetes Tastenkürzel drücken, einen Text tippen oder einen Befehl ausführen. Das Handy sendet die Nummer des Platzes und nie, was er ausführt. Bis zu 12 Ordner erscheinen auf dem Handy als Chips, und ein Ordner kann eine Szene sein: Ein Tipp öffnet jede App darin oder holt sie nach vorn und kann vorher die Apps der anderen Szenen schließen. Der Bildschirm zeigt 2 bis 10 auf einmal, der Rest liegt auf Seiten, zu denen du wischst. Halte eine Schaltfläche gedrückt, um sie in die gewünschte Reihenfolge zu ziehen, oder füge eine vom Handy hinzu, indem du aus den Apps des Laptops wählst.",
+    "Bis zu 1.000 Makros, die der Laptop über sein Tray- oder Menüleistenmenü füllt (unter Linux eine Textdatei; ein Handy älter als 5.5 zeigt die ersten 15): eine App, ein Dokument, einen Ordner oder eine URL öffnen, eine aufgezeichnete Tastenkombination drücken, Text tippen oder einen Befehl ausführen. Das Handy sendet nur die Platznummer, nie den Inhalt. Bis zu 12 Ordner liegen auf dem Handy, und ein Ordner kann eine Szene sein: Ein Tippen öffnet alle Apps darin oder holt sie nach vorn und kann vorher die Apps der anderen Szenen schließen. Bis zu 15 sind gleichzeitig zu sehen, der Rest liegt auf Seiten, zu denen man wischt. Zum Umsortieren eine Taste gedrückt halten und ziehen, oder eine vom Handy aus aus den Apps des Laptops hinzufügen.",
   "docs.overview.featureControlsTitle": "Steuerung",
   "docs.overview.featureControlsBody":
-    "Eine Schaltfläche auf der Steuerfläche öffnet ein Popup aus Kacheln: die Tastatur, das Gamepad, Makros, Zeichnen, Aufnahme, Zwischenablage, Präsentation, Datei senden und Statistiken sowie Entwickler (KI), sobald der Entwicklermodus an ist und ein Werkzeug verbunden ist. Die obere Reihe ist Steuerung, Tippen, Sperren und Einstellungen. Ein Laptop zeigt nur, was er kann, und Bearbeiten unter den Kacheln blendet sie aus, zeigt sie und lässt sie verschieben.",
+    "Eine Taste auf der Fläche öffnet ein Kachelfenster: Tastatur, Gamepad, Makros, Annotieren, Aufnahme, Zwischenablage, Presenter, Senden, Bildschirme und Statistik sowie Entwickler, sobald der Entwicklermodus an und ein Werkzeug verbunden ist. Die obere Reihe ist Steuerung, Tippen, Sperre und Einstellungen. Ein Laptop zeigt nur, was er kann, und mit Bearbeiten unter den Kacheln blendet man sie aus, ein und verschiebt sie.",
   "docs.overview.featureClipboardTitle": "Zwischenablage teilen",
   "docs.overview.featureClipboardBody":
     "Text und Bilder, die auf dem Laptop kopiert werden, kommen sofort auf dem Handy an. Android lässt Edgepad die Zwischenablage nur lesen, solange es auf dem Bildschirm ist; um also eine Kopie vom Handy zu senden, geh nach dem Kopieren zu Edgepad zurück.",
@@ -57,7 +57,7 @@ const overview = {
     "Die Regler zeigen die tatsächliche Lautstärke, Stummschaltung, Helligkeit und Wiedergabeposition des Laptops und folgen Änderungen, die am Laptop selbst gemacht werden.",
   "docs.overview.featureSendFilesTitle": "Dateien senden",
   "docs.overview.featureSendFilesBody":
-    "Verschiebe eine Datei oder einen Ordner in beide Richtungen, beliebig groß über WLAN und USB und bis zu 2 GB über Bluetooth. Vom Handy aus: Steuerung > Datei senden oder Teilen. Von einem Laptop aus: die Zeile Datei senden im Infobereich oder in der Menüleiste, Senden an unter Windows, Öffnen mit oder ein Ablegen auf dem Symbol auf dem Mac, edgepad --send unter Linux. Mehrere Dateien gehen nacheinander mit einer Fortschrittskarte, und für die fehlgeschlagenen gibt es Erneut versuchen. Die SHA-256 wird geprüft, und eine unterbrochene Übertragung wird fortgesetzt.",
+    "Dateien oder Ordner in beide Richtungen übertragen, über WLAN und USB in jeder Größe, über Bluetooth bis 2 GB. Vom Handy: Steuerung > Senden oder Teilen. Vom Laptop: der Sende-Eintrag im Tray oder in der Menüleiste, „Senden an“ unter Windows, „Öffnen mit“ oder Ablegen auf dem Symbol am Mac, edgepad --send unter Linux. Mehrere Dateien gehen nacheinander, mit Fortschrittskarte und „Erneut versuchen“ für fehlgeschlagene. Die SHA-256 wird geprüft und eine abgebrochene Übertragung fortgesetzt.",
   "docs.overview.featureUpdateTitle": "Update an Ort und Stelle",
   "docs.overview.featureUpdateBody":
     "Windows, Mac und Linux prüfen eine signierte Liste von Datei-Hashes, bevor sie sich selbst ersetzen. Das Handy bietet Später und Diese Version überspringen an. Installiere beide Hälften aus derselben Version.",
@@ -72,10 +72,10 @@ const overview = {
     "Steuerung > Statistiken ist eine Seite mit einer Geräteliste zum Ausklappen. Sie zeigt Prozessor, Grafik, Arbeitsspeicher, Datenträger, Akku sowie Download- und Upload-Geschwindigkeiten. Tempo testen daneben führt nur dann einen Geschwindigkeitstest aus, wenn du darauf tippst. Schalte Systemstatistiken im Fenster Integrationen des Laptops ein.",
   "docs.overview.featureOverlaysTitle": "Overlays",
   "docs.overview.featureOverlaysBody":
-    "Uhr, Statistiken, Netzwerk, Aktuelle Wiedergabe, die Medientasten und KI-Nutzung liegen als Hintergrund auf dem Touchpad, der nie einen Fingertipp annimmt. Jedes davon hat 10 oder mehr Stile, eine Größe und Teile, die du ausblenden kannst. Schalte sie unter Einstellungen der Steuerfläche > Anzeige > Overlays ein.",
+    "Uhr, Statistik, Netzwerk, Aktuelle Wiedergabe, Medientasten und KI-Nutzung liegen als Hintergrund auf dem Touchpad, der nie eine Berührung abfängt. Jedes hat 10 oder mehr Stile, eine Größe und ausblendbare Teile. Einschalten unter Einstellungen > Aussehen und Bedienung > Overlays.",
   "docs.overview.featureAppProfilesTitle": "App-Profile",
   "docs.overview.featureAppProfilesBody":
-    "Regler und Gesten wechseln mit der App, die auf dem Laptop im Vordergrund ist. Standardmäßig aus. Windows, Mac und Linux unter X11.",
+    "Regler und Gesten wechseln mit der App, die auf dem Laptop im Vordergrund ist. Automatische Profile sind standardmäßig an. Windows, Mac und Linux mit X11.",
   "docs.overview.featureAirMouseTitle": "Luftmaus",
   "docs.overview.featureAirMouseBody":
     "Neige das Handy, um den Mauszeiger zu bewegen, während ein Finger auf dem Touchpad liegt. Es hört in dem Moment auf, in dem der Finger hochgeht.",
@@ -90,7 +90,7 @@ const overview = {
     "Eine Kachel in Androids Schnelleinstellungen und Wiedergabe/Pause- sowie Lautstärketasten in der Benachrichtigung von Im Hintergrund verbunden bleiben.",
   "docs.overview.featureLaptopNotificationsTitle": "Laptop-Benachrichtigungen",
   "docs.overview.featureLaptopNotificationsBody":
-    "Laptop-Benachrichtigungen auf dem Handy anzeigen. Standardmäßig auf beiden Seiten aus, und nur unter Linux.",
+    "Benachrichtigungen eines Windows- oder Linux-Laptops auf dem Handy und die des Handys auf dem Laptop anzeigen. Beides ist aus, bis Sie es einschalten.",
   "docs.overview.featureAiTitle": "Für Entwickler: KI-Bildschirm",
   "docs.overview.featureAiBody":
     "Optional und aus, bis es im Fenster Integrationen des Laptops verbunden wird. Der KI-Bildschirm zeigt Nutzungsgrenzen (Claude Code und Codex), Ausgaben und offene Sitzungen von Claude Code, Codex, Gemini CLI und OpenCode und lässt dich eine Freigabeanfrage vom Handy aus beantworten.",

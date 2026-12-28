@@ -5,7 +5,7 @@ const home = {
   "hero.pill": "Telefon · Bluetooth, Wi-Fi, USB · Windows, Mac, Linux",
   "hero.title": "Bilgisayarınız, odanın öbür ucundan.",
   "hero.lede":
-    "Edgepad; Android telefonunuzu arada hiçbir şey olmadan doğrudan Bluetooth bağlantısı üzerinden Windows, Mac veya Linux bilgisayarınız için dokunmatik yüzeye, medya kumandasına ve kontrol paneline dönüştürür; Wi-Fi ve USB isteğe bağlıdır. İki cihaz tıpkı bir kulaklık gibi bir kez eşleşir ve sonrasında doğrudan haberleşir.",
+    "Edgepad, bir Android telefonu Windows, Mac veya Linux dizüstü için dokunmatik yüzeye, medya kumandasına ve denetim paneline çevirir; arada hiçbir şey olmayan doğrudan bir Bluetooth bağlantısı üzerinden. Wi-Fi ve USB isteğe bağlıdır. İkisi bir kez, kulaklık gibi eşleşir ve sonra doğrudan konuşur. Wi-Fi veya USB üzerinden, dizüstünün desteklediği yerde her biri diğerinin ekranını gösterebilir veya kamerasını kullanabilir.",
   "hero.download": "İndir",
   "hero.docs": "Belgeleri okuyun",
   "hero.source": "Kaynak kodu",
@@ -25,7 +25,7 @@ const home = {
   "facts.laptopValue": "Windows, Mac ve Linux",
 
   "demo.eyebrow": "Demo, 2:35",
-  "demo.title": "Üç dakikanın altında tüm özellikler.",
+  "demo.title": "Önceki bir sürümün üç dakikadan kısa turu.",
   "demo.captions": "İngilizce (görüntüdeki altyazılarla aynı)",
   "demo.fallback": "Demo videosunu indir",
   "demo.chaptersNav": "Demo bölümleri",
@@ -72,7 +72,7 @@ const home = {
     "Tam bir ekran klavyesi. Değiştirici tuşlara dokunun veya basılı tutun. Yatay açılır.",
   "feature.files.title": "Dosya gönder",
   "feature.files.body":
-    "Kontroller › Dosya gönder, paylaşım menüsü ya da bilgisayarın bildirim alanı ve Gönder menüsü üzerinden her iki yönde de dosya veya klasör aktarın; Wi-Fi ve USB üzerinden boyut sınırı yoktur, Bluetooth üzerinden 2 GB’ye kadardır. Birden çok dosya sırayla gönderilir ve kesilen aktarım kaldığı yerden sürer.",
+    "Bir dosyayı veya klasörü iki yönde taşıyın: Wi-Fi ve USB ile her boyutta, Bluetooth ile 2 GB’a kadar; Kontroller › Gönder, paylaşım menüsü ya da dizüstünün tepsisi ve “Gönder” ile. Çok dosya sırayla gider, kesilen aktarım sürer.",
   "feature.presenter.title": "Sunucu ve lazer işaretçi",
   "feature.presenter.body":
     "Telefondan, ses tuşlarıyla da sonraki ve önceki slayta geçin. Lazer alanı bilgisayarda kırmızı bir nokta çizer ve geride iz bırakmaz.",
@@ -84,10 +84,10 @@ const home = {
     "Bilgisayardan ve telefondan yapılan son kopyalamalar. Yeniden göndermek için birine dokunun. Windows’ta Win+Alt+V kısayoluyla açılan bir pano paneli de vardır.",
   "feature.overlays.title": "Katmanlar",
   "feature.overlays.body":
-    "Saat, istatistikler, ağ ve şimdi çalıyor bilgileri dokunmatik yüzeyin arkasında yer alır ve dokunuş almaz; her birinin 10 veya daha fazla stili vardır. Kumanda alanı ayarları › Görüntü › Katmanlar.",
+    "Saat, istatistik, ağ ve şimdi çalıyor dokunmatik yüzeyin arkasında durur ve asla dokunuş almaz; her biri 10 veya daha çok stilde. Ayarlar › Görünüm ve his › Katmanlar.",
   "feature.profiles.title": "Uygulama profilleri",
   "feature.profiles.body":
-    "Kadranlar ve hareketler bilgisayarda önde olan uygulamaya göre değişir. Varsayılan olarak kapalıdır. Windows, Mac ve X11 kullanan Linux’ta çalışır.",
+    "Kadranlar ve hareketler dizüstünde öndeki uygulamayla değişir. Otomatik profiller varsayılan olarak açıktır. Windows, Mac ve X11’li Linux.",
   "feature.airMouse.title": "Hava faresi",
   "feature.airMouse.body":
     "Bir parmağınız dokunmatik yüzeyde dururken işaretçiyi hareket ettirmek için telefonu eğin. Parmağınızı kaldırdığınızda durur.",
@@ -105,7 +105,7 @@ const home = {
     "Telefonda Sonra ve Bu sürümü atla seçenekleri sunulur. Windows, Mac ve Linux uygulamaları ise kendilerini değiştirmeden önce imzalı bir dosya özeti listesini denetler.",
   "feature.notifications.title": "Dizüstü bildirimleri",
   "feature.notifications.body":
-    "Bilgisayarın bildirimlerini telefonda gösterin. Varsayılan olarak kapalıdır ve şimdilik yalnızca Linux’ta çalışır.",
+    "Windows veya Linux dizüstünün bildirimlerini telefonda, telefonunkileri dizüstünde gösterin. İkisi de siz açana kadar kapalıdır.",
   "feature.ai.title": "Geliştiriciler için: YZ ekranı",
   "feature.ai.body":
     "İsteğe bağlıdır, bilgisayarın Entegrasyonlar penceresinde bağlanana kadar kapalıdır. Claude Code, Codex, Gemini CLI ve OpenCode oturumları için sınırları ve harcamaları görün, isteklerini telefondan onaylayın.",
@@ -149,7 +149,7 @@ const home = {
   "how.eyebrow": "Nasıl çalışır",
   "how.title": "İki program, tek bir birleşim, arada hiçbir şey yok.",
   "how.lede":
-    "Alternatifler ya yalnızca medya tuşlarını gönderen bir uzaktan kumanda uygulamasıdır ya da tüm ekranı aktarıp sesi değiştirmek için bile hesap ve ağ gidiş dönüşü isteyen bir uzak masaüstü uygulamasıdır. Edgepad ikisi de değildir.",
+    "Alışılmış seçenekler, yalnızca medya tuşu gönderen bir kumanda uygulaması ya da sesi değiştirmek için hesap ve sunucu isteyen bir uzak masaüstü uygulamasıdır. Edgepad önce bir denetim yüzeyidir: ekran ve kamera görünümleri kendi iki cihazınız arasında çalışan eklerdir.",
   "how.pair.title": "Kulaklık gibi bir kez eşleştirin",
   "how.pair.body":
     "Telefonu bilgisayarın kendi Bluetooth ayarlarından eşleştirin ve kodu iki tarafta da onaylayın. Hesap yoktur. Wi-Fi ve USB isteğe bağlıdır, bilgisayarın menüsünden siz açana kadar kapalıdır ve tek kullanımlık bir eşleştirme kodu kullanır. Bilgisayar bir kez “AD güvenilsin mi?” diye sorar; bir telefonu daha sonra Güvenlik… bölümünden unutabilirsiniz.",
@@ -174,7 +174,7 @@ const home = {
     "Çerçeveler bilgisayara gider. Ses, sessiz durumu, parlaklık ve ne çaldığı geri döner.",
 
   "figure.label":
-    "Telefonun kumanda alanı: dört köşenin her birini saran bir kadran, üstte üç düğme, ortada medya öğeleri ve geri kalan her yeri dolduran dokunmatik yüzey.",
+    "Telefonun denetim yüzeyi: dört köşenin her birinde bir kadran, üstte dört düğme, ortada medya parçaları ve kalan her yerde dokunmatik yüzey.",
   "figure.title": "Telefonun kumanda alanı",
   "figure.volume": "SES",
   "figure.brightness": "PARL",
@@ -189,11 +189,11 @@ const home = {
   "limits.link":
     "Varsayılan bağlantı Bluetooth’tur, bu nedenle iki uçta da olması gerekir ve başka bir odaya ya da internete ulaşmaz. Wi-Fi ve USB bağlantıları isteğe bağlıdır ve bir Android telefon ile bir Windows bilgisayarda denenmiştir; Mac veya Linux bilgisayarda denenmemiştir.",
   "limits.testing":
-    "Mac ve Linux sürümleri hâlâ test aşamasındadır. Lütfen kendi sorumluluğunuzda kullanın. 5.0.0 sürümü bir Android telefon ve bir Windows bilgisayarda denenmiştir; Mac ve Linux uygulamaları CI’daki otomatik testlerle doğrulanmıştır ancak gerçek bir cihazda onaylanmamıştır ve Linux arm64 derlemesi hiçbir cihazda çalıştırılmamıştır.",
+    "Mac ve Linux hâlâ test aşamasında. Kullanmak sizin sorumluluğunuzda. Android telefon ve Windows dizüstü uygulamaları gerçek cihazlarda kullanıldı; Mac ve Linux uygulamaları çoğunlukla CI’daki otomatik testlerle denetleniyor ve Linux arm64 derlemesi hiçbir cihazda çalıştırılmadı.",
   "limits.release":
-    "Telefon ve bilgisayar aynı sürümden olmalıdır. 5.x sürümü bir 4.x sürümünü reddeder ve hangi tarafın güncelleneceğini bildirir.",
+    "Telefon ve dizüstü aynı sürümden olmalı. 6.x yarısı protokol 7 konuşur, eski yarıyı reddeder ve hangi tarafın güncelleneceğini söyler.",
   "limits.system":
-    "Bazı özellikler sisteme bağlıdır: dizüstü bildirimleri yalnızca Linux’ta, uygulama profilleri Windows, Mac ve X11 kullanan Linux’ta, Win+Alt+V pano paneli ise Windows’ta çalışır.",
+    "Bazı özellikler sisteme bağlıdır: telefon dizüstü bildirimlerini yalnızca Windows ve Linux’tan gösterir, web kamerası Windows 11 ister, uygulama profilleri Windows, Mac ve X11’li Linux’ta çalışır, Win+Alt+V pano paneli Windows’tadır.",
   "limits.requirements":
     "Bilgisayar tarafı için Windows 10 sürüm 2004 veya üzeri (64 bit), macOS 13 veya üzeri ya da BlueZ içeren 64 bit bir Linux bilgisayar gerekir. Telefon tarafı için Android 10 veya üzeri gerekir.",
   "limits.unsigned":

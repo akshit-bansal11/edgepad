@@ -34,7 +34,7 @@ const decisions = {
   "docs.decisions.viewsQ":
     "Android에서 Compose 대신 플랫폼 View를 쓰는 이유는 무엇인가요?",
   "docs.decisions.viewsA":
-    "AGP 9는 Kotlin을 직접 컴파일하고, 그 마이그레이션 가이드에는 그 아래에서 Compose 컴파일러 플러그인을 어떻게 하는지가 나오지 않아요. 어느 쪽이든 조작 화면은 원시 MotionEvent와 버퍼링 없는 디스패치를 위해 커스텀 View여야 해요. 그 결과 앱의 유일한 의존성이 JUnit이에요.",
+    "AGP 9는 Kotlin을 직접 컴파일하고, 마이그레이션 가이드는 Compose 컴파일러 플러그인에 대해 아무 말도 없어요. 원시 MotionEvent와 버퍼 없는 전달을 위해 제어 화면은 어차피 직접 만든 View여야 해요. 그 결과 앱에 필요한 의존성은 아주 적어요.",
   "docs.decisions.trustQ":
     "페어링 코드 대신 처음 연결할 때 신뢰하는 방식을 쓰는 이유는 무엇인가요?",
   "docs.decisions.trustA":
@@ -80,7 +80,7 @@ const decisions = {
     "노트북은 앱 이름을 TEXT 종류 1로 보내고, 휴대전화는 그 첫 글자를 고리 안에 그려요. 아이콘 비트맵을 보내면 RFCOMM으로 오가는 프레임이 훨씬 커지고, Win32 앱과 패키지 앱은 아이콘을 서로 다른 곳에 보관해요. SVG로 제공된 플레이어 로고는 받은 그대로 그려요.",
   "docs.decisions.themeQ": "테마가 시스템의 앱별 야간 모드를 쓰는 이유는 무엇인가요?",
   "docs.decisions.themeA":
-    "UiModeManager.setApplicationNightMode는 시스템이 기억하므로 Edgepad는 테마에 대한 자체 설정을 저장하지 않아요. 조작 화면은 흰 바탕에 검정이거나 검정 바탕에 흰색이며, 이 제품에는 강조 색이 없어요.",
+    "UiModeManager.setApplicationNightMode는 시스템이 기억하므로 Android 12 이상에서 Edgepad는 선택만 적어 둬요. 화면은 흰 바탕에 검정 또는 검정 바탕에 흰색이며, 강조색은 하나예요.",
   "docs.decisions.singleinstanceQ":
     "새 노트북 복사본이 기존 복사본에 종료를 요청하는 이유는 무엇인가요?",
   "docs.decisions.singleinstanceA":

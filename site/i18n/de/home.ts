@@ -5,7 +5,7 @@ const home = {
   "hero.pill": "Handy · Bluetooth, WLAN, USB · Windows, Mac, Linux",
   "hero.title": "Dein Laptop, quer durch den Raum.",
   "hero.lede":
-    "Edgepad macht aus einem Android-Handy ein Touchpad, eine Medienfernbedienung und ein Steuerfeld für einen Windows-, Mac- oder Linux-Laptop – über eine direkte Bluetooth-Verbindung ohne etwas dazwischen; WLAN und USB sind optional. Beide koppeln sich einmal, genau wie ein Headset, und sprechen danach direkt miteinander.",
+    "Edgepad macht aus einem Android-Handy ein Touchpad, eine Medienfernbedienung und ein Bedienfeld für einen Windows-, Mac- oder Linux-Laptop, über eine direkte Bluetooth-Verbindung ohne etwas dazwischen; WLAN und USB sind optional. Beide werden einmal gekoppelt wie ein Headset und sprechen danach direkt miteinander. Über WLAN oder USB kann außerdem jedes den Bildschirm des anderen anzeigen oder dessen Kamera nutzen, wo der Laptop das unterstützt.",
   "hero.download": "Download",
   "hero.docs": "Dokumentation lesen",
   "hero.source": "Quellcode",
@@ -25,7 +25,7 @@ const home = {
   "facts.laptopValue": "Windows, Mac und Linux",
 
   "demo.eyebrow": "Demo, 2:35",
-  "demo.title": "Jede Funktion in unter drei Minuten.",
+  "demo.title": "Ein Rundgang durch eine frühere Version, in unter drei Minuten.",
   "demo.captions": "Englisch (entspricht den Untertiteln im Bild)",
   "demo.fallback": "Demo-Video herunterladen",
   "demo.chaptersNav": "Demo-Kapitel",
@@ -72,7 +72,7 @@ const home = {
     "Eine vollständige Bildschirmtastatur. Halte oder tippe die Modifizierertasten. Sie öffnet sich im Querformat.",
   "feature.files.title": "Dateien senden",
   "feature.files.body":
-    "Übertrage eine Datei oder einen Ordner in beide Richtungen – ohne Größenlimit über WLAN und USB und bis zu 2 GB über Bluetooth – über Steuerung › Datei senden, das Teilen-Menü oder auf dem Laptop über den Infobereich und „Senden an“. Mehrere Dateien folgen nacheinander, und eine unterbrochene Übertragung wird fortgesetzt.",
+    "Dateien oder Ordner in beide Richtungen übertragen, über WLAN und USB in jeder Größe, über Bluetooth bis 2 GB: über Steuerung › Senden, das Teilen-Menü oder das Tray und „Senden an“ am Laptop. Mehrere Dateien gehen nacheinander, und eine abgebrochene Übertragung wird fortgesetzt.",
   "feature.presenter.title": "Präsentation und Laserpointer",
   "feature.presenter.body":
     "Nächste und vorherige Folie vom Handy aus, auch über die Lautstärketasten. Das Laserfeld zeichnet einen roten Punkt auf den Laptop und hinterlässt keine Spuren.",
@@ -84,10 +84,10 @@ const home = {
     "Die letzten Kopien von Laptop und Handy. Tippe eine an, um sie erneut zu senden. Windows hat außerdem ein Zwischenablage-Feld unter Win+Alt+V.",
   "feature.overlays.title": "Overlays",
   "feature.overlays.body":
-    "Uhr, Statistiken, Netzwerk und Aktuelle Wiedergabe liegen hinter dem Touchpad und nehmen nie Berührungen an – jeweils in 10 oder mehr Stilen. Einstellungen der Steuerfläche › Anzeige › Overlays.",
+    "Uhr, Statistik, Netzwerk und Aktuelle Wiedergabe liegen hinter dem Touchpad und fangen nie eine Berührung ab, jeweils in 10 oder mehr Stilen. Einstellungen › Aussehen und Bedienung › Overlays.",
   "feature.profiles.title": "App-Profile",
   "feature.profiles.body":
-    "Regler und Gesten wechseln mit der App im Vordergrund auf dem Laptop. Standardmäßig aus. Windows, Mac und Linux unter X11.",
+    "Regler und Gesten wechseln mit der App, die auf dem Laptop im Vordergrund ist. Automatische Profile sind standardmäßig an. Windows, Mac und Linux mit X11.",
   "feature.airMouse.title": "Luftmaus",
   "feature.airMouse.body":
     "Neige das Handy, um den Mauszeiger zu bewegen, solange ein Finger auf dem Touchpad liegt. Sobald der Finger abhebt, stoppt sie.",
@@ -105,7 +105,7 @@ const home = {
     "Das Handy bietet „Später“ und „Diese Version überspringen“. Windows, Mac und Linux prüfen eine signierte Liste von Datei-Hashes, bevor sie sich selbst ersetzen.",
   "feature.notifications.title": "Laptop-Benachrichtigungen",
   "feature.notifications.body":
-    "Zeige die Benachrichtigungen des Laptops auf dem Handy. Standardmäßig aus und vorerst nur unter Linux.",
+    "Benachrichtigungen eines Windows- oder Linux-Laptops auf dem Handy anzeigen und die des Handys auf dem Laptop. Beides ist aus, bis Sie es einschalten.",
   "feature.ai.title": "Für Entwickler: KI-Bildschirm",
   "feature.ai.body":
     "Optional, aus bis zur Verbindung im Fenster „Integrationen“ des Laptops. Sieh Limits und Ausgaben für Sitzungen von Claude Code, Codex, Gemini CLI und OpenCode und gib ihre Anfragen vom Handy aus frei.",
@@ -149,7 +149,7 @@ const home = {
   "how.eyebrow": "So funktioniert es",
   "how.title": "Zwei Programme, eine Nahtstelle, nichts dazwischen.",
   "how.lede":
-    "Die Alternativen sind eine Fernbedienungs-App, die nur Medientasten sendet, oder eine Remote-Desktop-App, die den ganzen Bildschirm streamt und für eine Lautstärkeänderung ein Konto und einen Umweg über das Netz verlangt. Edgepad ist nichts davon.",
+    "Die üblichen Alternativen sind eine Fernbedienungs-App, die nur Medientasten sendet, oder eine Remote-Desktop-App, die ein Konto und einen Server verlangt, um die Lautstärke zu ändern. Edgepad ist zuerst eine Steuerfläche: Bildschirm- und Kameraansichten sind Extras, die zwischen Ihren eigenen beiden Geräten laufen.",
   "how.pair.title": "Einmal koppeln, wie ein Headset",
   "how.pair.body":
     "Kopple das Handy in den Bluetooth-Einstellungen des Laptops und bestätige den Code auf beiden Seiten. Es gibt kein Konto. WLAN und USB sind optional, aus bis du sie im Menü des Laptops einschaltest, und nutzen einen einmaligen Kopplungscode. Der Laptop fragt einmalig „NAME vertrauen?“; du kannst ein Handy später unter „Sicherheit…“ vergessen.",
@@ -174,7 +174,7 @@ const home = {
     "Frames gehen an den Laptop. Lautstärke, Stummschaltung, Helligkeit und laufende Wiedergabe kommen zurück.",
 
   "figure.label":
-    "Die Steuerfläche des Handys: ein Regler um jede der vier Ecken, drei Tasten oben, die Medienelemente in der Mitte und das Touchpad auf der gesamten übrigen Fläche.",
+    "Die Steuerfläche des Handys: ein Regler um jede der vier Ecken, vier Tasten oben, die Medienelemente in der Mitte und das Touchpad auf allem Übrigen.",
   "figure.title": "Die Steuerfläche des Handys",
   "figure.volume": "LAUT",
   "figure.brightness": "HELL",
@@ -189,11 +189,11 @@ const home = {
   "limits.link":
     "Die Standardverbindung ist Bluetooth, daher brauchen es beide Seiten, und es reicht nicht ins Nebenzimmer oder ins Internet. WLAN- und USB-Verbindungen sind optional, getestet mit einem Android-Handy und einem Windows-Laptop, nicht mit einem Mac- oder Linux-Laptop.",
   "limits.testing":
-    "Mac und Linux befinden sich noch in der Testphase. Nutzung auf eigene Gefahr. Version 5.0.0 wurde auf einem Android-Handy und einem Windows-Laptop getestet; die Mac- und Linux-Apps werden in CI durch automatisierte Tests geprüft und sind nicht auf einem Gerät bestätigt, und der Linux-arm64-Build lief noch auf keinem Gerät.",
+    "Mac und Linux sind noch in der Testphase. Nutzung auf eigenes Risiko. Die Apps für Android-Handy und Windows-Laptop wurden auf echten Geräten benutzt; die Mac- und Linux-Apps werden überwiegend durch automatische Tests in CI geprüft, und der Linux-arm64-Build lief noch nie auf einem Gerät.",
   "limits.release":
-    "Handy und Laptop müssen aus demselben Release stammen. Eine 5.x-Seite lehnt eine 4.x-Seite ab und meldet, welche Seite aktualisiert werden muss.",
+    "Handy und Laptop müssen aus demselben Release stammen. Eine 6.x-Hälfte spricht Protokoll 7, lehnt eine ältere Hälfte ab und sagt, welche Seite aktualisiert werden muss.",
   "limits.system":
-    "Manche Funktionen hängen vom System ab: Laptop-Benachrichtigungen funktionieren nur unter Linux, App-Profile unter Windows, Mac und Linux unter X11, und das Zwischenablage-Feld mit Win+Alt+V unter Windows.",
+    "Manche Funktionen hängen vom System ab: Laptop-Benachrichtigungen zeigt das Handy nur von Windows und Linux, die Webcam braucht Windows 11, App-Profile funktionieren unter Windows, Mac und Linux mit X11, und das Zwischenablage-Fenster mit Win+Alt+V gibt es unter Windows.",
   "limits.requirements":
     "Die Laptop-Seite benötigt Windows 10 Version 2004 oder neuer (64-Bit), macOS 13 oder neuer oder einen 64-Bit-Linux-Laptop mit BlueZ. Die Handy-Seite benötigt Android 10 oder neuer.",
   "limits.unsigned":

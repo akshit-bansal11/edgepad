@@ -32,7 +32,7 @@ const decisions = {
     "Her iki test paketi de çalışma zamanında protocol/frames.txt ve protocol/actions.txt dosyalarını okur; böylece tek bir dosya iki kod tabanındaki doğrulamaları yürütür ve tek taraflı bir kodlayıcı/çözücü değişikliği testi başarısız kılar. JVM birim testlerinde org.json hata fırlatan bir taslak olduğu için JSON yerine düz metin kullanılmıştır.",
   "docs.decisions.viewsQ": "Android’de neden Compose yerine platform görünümleri?",
   "docs.decisions.viewsA":
-    "AGP 9 Kotlin’i kendi derler ve geçiş kılavuzu altında Compose derleyici eklentisinden hiç söz etmez. Ham MotionEvents ve arabelleksiz dağıtım için kumanda alanının her hâlükârda özel bir View olması gerekir. Sonuç olarak JUnit uygulamanın tek bağımlılığıdır.",
+    "AGP 9 Kotlin’i kendisi derler ve geçiş kılavuzu Compose derleyici eklentisinden söz etmez. Denetim yüzeyi ham MotionEvent’ler ve tamponsuz iletim için zaten özel bir View olmak zorunda. Sonuç olarak uygulama çok az bağımlılık gerektirir.",
   "docs.decisions.trustQ": "Neden eşleştirme kodu yerine ilk kullanımda güven?",
   "docs.decisions.trustA":
     "Bluetooth eşleştirmesi zaten bilgisayarın kendi Bluetooth ayarlarında yapılmıştır ve her bağlantıda yeniden kod sormak, işletim sisteminin düzgün yaptığı bir adımın daha zayıf bir ikinci sürümü olurdu. Her telefon bir kez sorulur ve sahibi onayladığında adresine göre hatırlanır; Güvenlik… penceresi bunları her biri için Unut düğmesiyle listeler ve Tümünü unut… seçeneğini içerir. 4.0.0’dan beri sahibi, üzerine altı haneli bir PIN eklemek için Düzey 2 veya 3’ü seçebilir. Yalnızca bir milyon olasılık olduğundan tahmin etmeyi engelleyen şey kilitlemedir ve eşleştirme kapı olarak kalır.",
@@ -77,7 +77,7 @@ const decisions = {
     "Bilgisayar uygulamanın adını TEXT türü 1 olarak gönderir ve telefon ilk harfini bir halka içinde çizer. Simge bit eşlemini göndermek RFCOMM üzerinden çok daha büyük çerçeveler anlamına gelir; ayrıca Win32 ve paketlenmiş uygulamalar simgelerini farklı yerlerde tutar. SVG olarak sağlanan oynatıcı logoları verildiği gibi çizilir.",
   "docs.decisions.themeQ": "Tema neden sistemin uygulama bazlı gece modunu kullanır?",
   "docs.decisions.themeA":
-    "UiModeManager.setApplicationNightMode sistem tarafından hatırlanır; bu nedenle Edgepad bunun için kendi tercihini saklamaz. Yüzey beyaz üzerine siyah veya siyah üzerine beyazdır; üründe vurgu rengi yoktur.",
+    "UiModeManager.setApplicationNightMode sistemce hatırlanır; bu yüzden Android 12 ve sonrasında Edgepad yalnızca seçiminizi not eder. Yüzey beyaz üstüne siyah ya da siyah üstüne beyazdır, tek bir vurgu rengiyle.",
   "docs.decisions.singleinstanceQ":
     "Yeni bir bilgisayar kopyası eskisinden neden çıkmasını ister?",
   "docs.decisions.singleinstanceA":

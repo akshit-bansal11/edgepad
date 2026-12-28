@@ -7,18 +7,18 @@ const settings = {
   "docs.settings.lede":
     "Un seul fichier SharedPreferences contient tout cela. Les positions des règles et la carte des gestes sont enregistrées par nom d'énumération, si bien que renuméroter une action ne peut jamais réassigner silencieusement un coin.",
   "docs.settings.intro":
-    "Chaque écran a ses propres paramètres derrière son propre engrenage, et les paramètres d'une fonction ne vivent que là. Depuis la version 4.0.0, l'ancien centre de paramètres unique est découpé de cette façon. L'écran Paramètres du téléphone est divisé en sections, dans cet ordre : Écran principal, Clavier, Manette, Macros, Présentateur, Capture et annoter, Presse-papiers et fichiers, Développeur, Appareils et connexion, Apparence de l'appli, Langue, Aide, et À propos et mises à jour. Capture et annoter contient aussi la couleur, l'épaisseur et l'opacité du stylo.",
-  "docs.settings.cardSurfaceTitle": "Paramètres de l'écran principal",
+    "Le téléphone a un seul écran Paramètres avec une recherche, et chaque bouton de paramètres l’ouvre. Ses groupes sont Connexion, Pavé tactile et règles, Écrans et outils, Apparence et ressenti, et Aide. Surcouches a sa propre ligne, la première sous Apparence et ressenti.",
+  "docs.settings.cardSurfaceTitle": "Pavé tactile et règles",
   "docs.settings.cardSurfaceBody":
-    "Depuis l'engrenage de l'écran principal : Pavé tactile (vitesse du pointeur et du défilement, Défilement naturel, la carte à trois et quatre doigts et les repères à l'écran, désactivés par défaut), Formes (en dessiner une, l'assigner, la supprimer), Maintien d'un doigt, Règles (Coins et Coins doubles, Profils d'apps, Comportement des règles (sensibilité au glissement, partagée ou par type de règle, longueur et hauteur de la règle, crans haptiques, aimantation aux nombres ronds, avec un aperçu en direct), Masquer les règles et Molettes flottantes) et Affichage (Surcouches, et Fond : une couleur des règles, une couleur, un dégradé ou une image derrière l'écran principal, et une grille, des points ou un damier par-dessus).",
-  "docs.settings.cardControlsTitle": "Clavier, manette et macros",
+    "Gestes (ce que fait un doigt maintenu immobile, la carte à trois et quatre doigts, Formes, vitesse du pointeur et du défilement, défilement naturel), Règles (Coins et Coins divisés, Ressenti des règles, Masquer les règles, Règles flottantes) et Profils d’application.",
+  "docs.settings.cardControlsTitle": "Écrans et outils",
   "docs.settings.cardControlsBody":
-    "Chacun a son propre engrenage et rassemble tout ce qui concerne sa propre commande : la taille du texte du clavier, la toile et la bibliothèque de dispositions de la manette, le nombre de macros affichées sur une page, si un bouton de macro montre seulement son icône ou son icône et son libellé, et l'ajout d'une macro depuis les applis de l'ordinateur.",
-  "docs.settings.cardSystemTitle": "Paramètres système",
+    "Commandes (taille d’icône, libellés, tuiles par page), Clavier, l’éditeur de dispositions de la manette, Macros (nombre par page, icônes et libellés, ajout depuis les applications du portable), Capture et annotation, et Présentateur.",
+  "docs.settings.cardSystemTitle": "Connexion, Apparence et ressenti, Aide",
   "docs.settings.cardSystemBody":
-    "Depuis l'engrenage de l'écran Appareils ou la dernière rangée des Paramètres de l'écran principal, et seulement ce qui s'applique partout : l'ordinateur, le thème, Portrait ou Paysage, Rester connecté en arrière-plan, Langue (15 langues sous Android 13 et versions ultérieures), le guide et les mises à jour. Le guide s'ouvre à la première ouverture, puis de nouveau depuis ici.",
+    "Connexion réunit vos portables et le Partage (presse-papiers, notifications, caméra, contrôle depuis le portable, fréquence d’images). Apparence et ressenti réunit les Surcouches, l’apparence (thème, orientation, langue, arrière-plan) et l’accessibilité. Aide réunit le guide, le Mode développeur et À propos d’Edgepad, avec les mises à jour.",
   "docs.settings.themeP":
-    "Le thème est le mode nuit par appli du système, défini par `UiModeManager.setApplicationNightMode`, donc Edgepad n'enregistre aucune préférence à lui pour cela. Les positions des éléments de média sont enregistrées en fractions de la largeur et de la hauteur de l'écran principal, si bien qu'une disposition faite en Portrait garde sa forme en Paysage.",
+    "Sur Android 12 et ultérieur, le thème passe par le mode nuit par application du système, via `UiModeManager.setApplicationNightMode` ; Edgepad retient aussi si vous avez choisi Système, Sombre ou Clair. Les positions des éléments multimédias sont stockées en fractions de la largeur et de la hauteur de la surface, pour qu’une disposition faite en portrait garde sa forme en paysage.",
   "docs.settings.orientationP":
     "L'orientation est une bascule (Portrait ou Paysage), pas une rotation libre. Depuis la version 4.0.0, elle s'applique à chaque écran sauf le clavier, la manette et l'éditeur de la manette, qui sont en Paysage quoi qu'elle dise. De la version 3.0.0 jusqu'alors, elle ne parlait que pour l'écran principal et les deux toiles qui le remplacent, l'éditeur de disposition du média et la toile de formes ; tous les autres écrans suivaient le téléphone.",
   "docs.settings.devicesHeading": "Appareils et connexion",

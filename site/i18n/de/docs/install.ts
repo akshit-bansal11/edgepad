@@ -21,7 +21,7 @@ const install = {
   "docs.install.windowsStep2":
     "Führe sie aus. Sie ist nicht codesigniert, deshalb fragt SmartScreen zuerst: Wähle **Weitere Informationen** und dann **Trotzdem ausführen**.",
   "docs.install.windowsStep3":
-    "Sie sitzt im Infobereich der Taskleiste. Das Menü von oben nach unten: ob ein Handy verbunden ist, **Update verfügbar**, wenn es eines gibt, eine Zeile für alles, was deine Aufmerksamkeit braucht (etwa **In der Windows-Firewall zulassen…**), dann **WLAN- und USB-Verbindungen**, **Zwischenablage teilen**, **Mit Windows starten**, **Makros…**, **Sicherheit…**, **Dokumentation**, **Logdatei öffnen** und **Edgepad beenden**. Es hat außerdem **Datei senden**, **Zwischenablageverlauf**, **Integrationen…** und **Als Administrator neu starten**, womit die Eingabe auch erhöhte Fenster erreicht.",
+    "Es liegt im Infobereich, und sein Menü ist die App. Es zeigt, ob ein Handy verbunden ist und was Aufmerksamkeit braucht, dann Aktionen (**Handy-Bildschirm anzeigen**, **Senden**, **Zwischenablage-Historie**, **Makros…**), was mit dem Handy geteilt wird (**Kameras**, **Zwischenablage**, **Benachrichtigungen**), Koppeln und **Verbindungen**, **Integrationen** und **Einstellungen** sowie **Edgepad beenden**.",
   "docs.install.windowsUpdateP":
     "Die App aktualisiert sich selbst an Ort und Stelle: Sie prüft die signierte Liste der Datei-Hashes der Version und ersetzt sich dann selbst. Eine neuere {file} von Hand auszuführen bittet die laufende Kopie zu beenden und nimmt ihren Platz ein. Wird dieselbe Version zweimal gestartet, erscheint „Edgepad läuft bereits“, und die zweite Kopie beendet sich.",
   "docs.install.vigemNoteLabel": "Optional: ViGEmBus für das Gamepad",
@@ -45,7 +45,7 @@ const install = {
   "docs.install.macAfterUpdateNote":
     "Die Signatur ist ad hoc, deshalb behandelt macOS jede neue Version als eine andere App, und die Eingabeberechtigung muss nach einem Update erneut erteilt werden.",
   "docs.install.macTestingNote":
-    "Die Mac-App wurde kompiliert und in der CI mit Unit-Tests geprüft, lief aber noch nicht auf einem echten Mac, und sie hat keinen virtuellen Controller. Sie zeigt die aktuelle Wiedergabe und die Position für Music und Spotify. Sie bietet WLAN-Verbindungen an; USB wird dort nicht unterstützt. Die README listet die Unterschiede auf.",
+    "Die Mac-App wird in CI kompiliert und per Unit-Tests geprüft und wurde bisher wenig auf echter Hardware benutzt; sie hat keinen virtuellen Controller. Sie zeigt Aktuelle Wiedergabe und Position für Musik und Spotify. Sie bietet WLAN-Verbindungen; USB wird dort nicht unterstützt. Die README listet die Unterschiede.",
   "docs.install.linuxBadge": "64-Bit-Linux mit BlueZ",
   "docs.install.linuxStep1": "Lade {file} herunter und gleiche sie mit {sums} ab.",
   "docs.install.linuxStep1WithArm":

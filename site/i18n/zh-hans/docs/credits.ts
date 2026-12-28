@@ -12,7 +12,7 @@ const credits = {
   "docs.credits.logos":
     "媒体播放器的标志（Spotify、Netflix、YouTube 等）均为其各自所有者的商标。手机仅显示对应标志以说明电脑上正在播放哪个应用，这并不表示获得任何这些品牌的认可或与其存在关联。SVG 文件由维护者提供，并按原样绘制。",
   "docs.credits.deps":
-    "Mac 应用没有第三方依赖。Windows 电脑端应用仅依赖 NAudio（用于音量控制，MIT）、`System.Management`（用于 WMI 亮度控制）和 {vigemClient}（虚拟手柄客户端，MIT）。手机应用仅依赖 {androidSvg}（用于绘制标志和图标，Apache 2.0），测试阶段依赖 JUnit。",
+    "Mac 应用没有第三方依赖。Windows 应用依赖 NAudio（音量，MIT）、`System.Management`（WMI 亮度）、QRCoder（配对二维码，MIT）和 {vigemClient}（虚拟手柄客户端，MIT）。手机应用依赖 {androidSvg}（绘制标志和徽标）、AndroidX Transition 和 CameraX 以及 ZXing（读取二维码），均为 Apache 2.0；JUnit 仅用于测试。",
   "docs.credits.linux":
     "Linux 应用依赖 {avalonia}、Avalonia.Desktop 和 Avalonia.Themes.Fluent（均为 12.2.1，用于系统托盘和窗口，MIT）以及 Tmds.DBus.Protocol（0.95.2，用于 BlueZ 使用的 D-Bus 通信，MIT）。Avalonia 又引入了 SkiaSharp（3.119.4）和 HarfBuzzSharp（8.3.1.3）及其 Linux 原生库，均为 MIT 许可，并已打包进应用；这些包自带的 THIRD-PARTY-NOTICES.txt 列出了编译进原生库中的代码（Skia、HarfBuzz、FreeType、libpng、zlib 等）及其各自许可。每项许可均读取自对应包自带的 nuspec。",
   "docs.credits.vigemBus":

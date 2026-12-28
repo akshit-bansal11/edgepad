@@ -22,7 +22,7 @@ const install = {
   "docs.install.windowsStep2":
     "Run it. It is not code-signed, so SmartScreen asks first: choose **More info**, then **Run anyway**.",
   "docs.install.windowsStep3":
-    "It lives in the system tray. The menu, top to bottom: whether a phone is connected, **Update available** when there is one, a row for anything that needs your attention (such as **Allow through Windows Firewall…**), then **Wi-Fi and USB connections**, **Share clipboard**, **Start with Windows**, **Macros…**, **Security…**, **Documentation**, **Open log** and **Quit Edgepad**. It also has **Send a file**, **Clipboard history**, **Integrations…** and **Restart as administrator**, which lets input reach elevated windows.",
+    "It lives in the system tray, and its menu is the app. It shows whether a phone is connected and anything that needs attention, then things to do (**Show phone screen**, **Send**, **Clipboard history**, **Macros…**), what is shared with the phone (**Cameras**, **Clipboard**, **Notifications**), pairing and **Connections**, **Integrations** and **Settings**, and **Quit Edgepad**.",
   "docs.install.windowsUpdateP":
     "The app updates itself in place: it checks the release's signed list of file hashes, then replaces itself. Running a newer {file} by hand asks the running copy to quit and takes its place. Starting the same version twice shows “Edgepad is already running” and the second copy exits.",
   "docs.install.vigemNoteLabel": "Optional: ViGEmBus, for the gamepad",
@@ -47,7 +47,7 @@ const install = {
   "docs.install.macAfterUpdateNote":
     "The signature is ad hoc, so macOS treats each new version as a different app and the input permission has to be granted again after an update.",
   "docs.install.macTestingNote":
-    "The Mac app has been compiled and unit-tested in CI but not yet run on a real Mac, and it has no virtual controller. It shows now playing and position for Music and Spotify. It offers Wi-Fi connections; USB is not supported there. The README lists what differs.",
+    "The Mac app is compiled and unit-tested in CI and has had little use on real hardware; it has no virtual controller. It shows now playing and position for Music and Spotify. It offers Wi-Fi connections; USB is not supported there. The README lists what differs.",
 
   "docs.install.linuxBadge": "64-bit Linux with BlueZ",
   "docs.install.linuxStep1": "Download {file} and check it against {sums}.",

@@ -5,7 +5,7 @@ const home = {
   "hero.pill": "Téléphone · Bluetooth, Wi-Fi, USB · Windows, Mac, Linux",
   "hero.title": "Votre ordinateur, depuis l’autre bout de la pièce.",
   "hero.lede":
-    "Edgepad transforme un téléphone Android en pavé tactile, télécommande multimédia et panneau de commande pour un ordinateur Windows, Mac ou Linux, via une connexion Bluetooth directe sans aucun intermédiaire ; le Wi-Fi et l’USB sont facultatifs. Les deux s’associent une fois, comme un casque, puis communiquent directement.",
+    "Edgepad transforme un téléphone Android en pavé tactile, télécommande multimédia et panneau de contrôle pour un portable Windows, Mac ou Linux, par une liaison Bluetooth directe sans rien au milieu ; le Wi-Fi et l’USB sont facultatifs. Les deux s’appairent une fois, comme un casque, puis se parlent directement. En Wi-Fi ou USB, chacun peut aussi afficher l’écran de l’autre ou utiliser sa caméra, là où le portable le permet.",
   "hero.download": "Télécharger",
   "hero.docs": "Lire la doc",
   "hero.source": "Code source",
@@ -25,7 +25,7 @@ const home = {
   "facts.laptopValue": "Windows, Mac et Linux",
 
   "demo.eyebrow": "Démo, 2:35",
-  "demo.title": "Toutes les fonctions, en moins de trois minutes.",
+  "demo.title": "Une visite d’une version précédente, en moins de trois minutes.",
   "demo.captions": "Anglais (identique aux sous-titres à l’image)",
   "demo.fallback": "Télécharger la vidéo de démo",
   "demo.chaptersNav": "Chapitres de la démo",
@@ -72,7 +72,7 @@ const home = {
     "Un clavier complet à l’écran. Maintenez ou appuyez sur les touches de modification. Il s’ouvre en paysage.",
   "feature.files.title": "Envoyer des fichiers",
   "feature.files.body":
-    "Transférez un fichier ou un dossier dans les deux sens, sans limite de taille en Wi-Fi et USB et jusqu’à 2 GB en Bluetooth, depuis Commandes › Envoyer un fichier, la feuille de partage, ou la zone de notification et Envoyer vers sur l’ordinateur. Plusieurs fichiers partent à la suite, et un transfert interrompu reprend.",
+    "Déplacez un fichier ou un dossier dans les deux sens, sans limite de taille en Wi-Fi et USB et jusqu’à 2 Go en Bluetooth, depuis Commandes › Envoyer, le menu de partage, ou la zone de notification et « Envoyer vers » du portable. Plusieurs fichiers partent l’un après l’autre, et un transfert interrompu reprend.",
   "feature.presenter.title": "Présentateur et pointeur laser",
   "feature.presenter.body":
     "Diapositive suivante et précédente depuis le téléphone, y compris avec les touches de volume. Le pavé laser affiche un point rouge sur l’ordinateur sans rien laisser derrière.",
@@ -84,10 +84,10 @@ const home = {
     "Les dernières copies de l’ordinateur et du téléphone. Appuyez sur l’une d’elles pour la renvoyer. Windows propose aussi un panneau de presse-papiers avec Win+Alt+V.",
   "feature.overlays.title": "Surcouches",
   "feature.overlays.body":
-    "L’horloge, les statistiques, le réseau et Lecture en cours s’affichent derrière le pavé tactile sans jamais intercepter les gestes, chacun avec au moins 10 styles. Paramètres de l’écran principal › Affichage › Surcouches.",
+    "Horloge, statistiques, réseau et lecture en cours se placent derrière le pavé tactile et ne captent jamais un toucher, chacun en 10 styles ou plus. Paramètres › Apparence et ressenti › Surcouches.",
   "feature.profiles.title": "Profils d’apps",
   "feature.profiles.body":
-    "Les règles et les gestes changent selon l’application au premier plan sur l’ordinateur. Désactivé par défaut. Windows, Mac et Linux sous X11.",
+    "Les règles et les gestes changent selon l’application au premier plan du portable. Les profils automatiques sont activés par défaut. Windows, Mac et Linux avec X11.",
   "feature.airMouse.title": "Souris aérienne",
   "feature.airMouse.body":
     "Inclinez le téléphone pour déplacer le pointeur tant qu’un doigt repose sur le pavé tactile. Elle s’arrête dès que le doigt se lève.",
@@ -105,7 +105,7 @@ const home = {
     "Le téléphone propose Plus tard et Ignorer cette version. Windows, Mac et Linux vérifient une liste signée d’empreintes de fichiers avant de se remplacer.",
   "feature.notifications.title": "Notifications de l’ordinateur",
   "feature.notifications.body":
-    "Affiche les notifications de l’ordinateur sur le téléphone. Désactivé par défaut, et uniquement sous Linux pour l’instant.",
+    "Affichez sur le téléphone les notifications d’un portable Windows ou Linux, et sur le portable celles du téléphone. Les deux restent désactivés tant que vous ne les activez pas.",
   "feature.ai.title": "Pour les développeurs : écran IA",
   "feature.ai.body":
     "Facultatif, désactivé tant que rien n’est connecté dans la fenêtre Intégrations de l’ordinateur. Consultez les limites et les dépenses des sessions Claude Code, Codex, Gemini CLI et OpenCode et approuvez leurs demandes depuis le téléphone.",
@@ -149,7 +149,7 @@ const home = {
   "how.eyebrow": "Comment ça fonctionne",
   "how.title": "Deux programmes, une jointure, rien entre les deux.",
   "how.lede":
-    "Les alternatives sont une appli de télécommande qui n’envoie que des touches multimédia, ou une appli de bureau à distance qui diffuse tout l’écran et demande un compte et un aller-retour réseau juste pour changer le volume. Edgepad n’est ni l’un ni l’autre.",
+    "Les solutions habituelles sont une télécommande qui n’envoie que des touches multimédia, ou un bureau à distance qui réclame un compte et un serveur pour changer le volume. Edgepad est d’abord une surface de contrôle : l’affichage de l’écran et de la caméra sont des extras entre vos deux appareils.",
   "how.pair.title": "Associez une fois, comme un casque",
   "how.pair.body":
     "Associez le téléphone dans les paramètres Bluetooth de l’ordinateur et confirmez le code des deux côtés. Il n’y a aucun compte. Le Wi-Fi et l’USB sont facultatifs, désactivés tant que vous ne les activez pas dans le menu de l’ordinateur, et utilisent un code d’association à usage unique. L’ordinateur demande une fois « Approuver NOM ? » ; vous pourrez oublier un téléphone plus tard dans Sécurité….",
@@ -174,7 +174,7 @@ const home = {
     "Les trames partent vers l’ordinateur. Le volume, le mode muet, la luminosité et Lecture en cours reviennent.",
 
   "figure.label":
-    "L’écran principal du téléphone : une règle enroulée dans chacun des quatre coins, trois boutons en haut, les commandes média au centre, et le pavé tactile qui occupe tout le reste.",
+    "La surface de contrôle du téléphone : une règle à chacun des quatre coins, quatre boutons en haut, les éléments multimédias au milieu et le pavé tactile partout ailleurs.",
   "figure.title": "L’écran principal du téléphone",
   "figure.volume": "VOL",
   "figure.brightness": "LUM",
@@ -189,11 +189,11 @@ const home = {
   "limits.link":
     "La connexion par défaut est le Bluetooth, donc les deux appareils doivent en disposer, et elle ne porte ni dans une autre pièce ni par Internet. Les connexions Wi-Fi et USB sont facultatives, testées avec un téléphone Android et un ordinateur portable Windows, pas avec un Mac ni un portable Linux.",
   "limits.testing":
-    "Mac et Linux sont encore en phase de test. Utilisez-les à vos risques et périls. La version 5.0.0 a été testée sur un téléphone Android et un ordinateur Windows ; les applis Mac et Linux sont vérifiées par des tests automatisés en CI et ne sont pas confirmées sur un appareil, et la version Linux arm64 n’y a jamais été exécutée.",
+    "Mac et Linux sont encore en test. Utilisez-les à vos risques. Les applications du téléphone Android et du portable Windows ont servi sur de vrais appareils ; celles pour Mac et Linux sont surtout vérifiées par des tests automatiques en CI, et la version Linux arm64 n’a jamais tourné sur un appareil.",
   "limits.release":
-    "Le téléphone et l’ordinateur doivent provenir de la même version. Une moitié 5.x refuse une moitié 4.x et indique quel côté mettre à jour.",
+    "Le téléphone et le portable doivent venir de la même version. Une moitié 6.x parle le protocole 7, refuse une moitié plus ancienne et indique quel côté mettre à jour.",
   "limits.system":
-    "Certaines fonctionnalités dépendent du système : les notifications de l’ordinateur ne fonctionnent que sous Linux, les profils d’apps sous Windows, Mac et Linux sous X11, et le panneau du presse-papiers Win+Alt+V sous Windows.",
+    "Certaines fonctions dépendent du système : le téléphone n’affiche les notifications du portable que depuis Windows et Linux, la webcam exige Windows 11, les profils d’application marchent sous Windows, Mac et Linux avec X11, et le panneau du presse-papiers Win+Alt+V est sous Windows.",
   "limits.requirements":
     "La partie ordinateur nécessite Windows 10 version 2004 ou ultérieure (64 bits), macOS 13 ou ultérieur, ou un ordinateur Linux 64 bits avec BlueZ. La partie téléphone nécessite Android 10 ou ultérieur.",
   "limits.unsigned":

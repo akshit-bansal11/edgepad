@@ -29,9 +29,6 @@ const limits = {
     "2.x ile kaydedilen bir oyun kumandası düzeni taşınmaz, reddedilir",
   "docs.limits.layout2xBody":
     "2.x düzeninde taşınabilecek bir oyun kumandası ataması yoktur, dolayısıyla taşımak yanıltıcı olurdu; yerini artık gerçek bir oyun kumandası olan ilk yerleşik düzen alır. Sürüklenen konumlar bir kez kaybolur. Eski tek düzen anahtarı güncellemede yine bir kez okunur; böylece zaten 3.0 kodlamasındaki bir düzenleme silinmek yerine kitaplığın ilk girdisi olur.",
-  "docs.limits.overlayTitle": "Katman modu yapılmadı",
-  "docs.limits.overlayBody":
-    "Ön plan hizmetiyle canlı tutulan ve ekranda ne varsa onun üzerinde yalnızca kadranları çizen bir mod planlanmıştır ancak henüz yoktur. Katman modunda Android’in kendi hareketlerinden hiçbir şey geri alınamaz; bu nedenle köşe sürüklemeleri asistan hareketi veya bildirim gölgesi tarafından çalınabilir.",
   "docs.limits.backlightTitle": "Klavye arka ışığı kadranı yok",
   "docs.limits.backlightBody":
     "Bu özellik istendi. Windows’un bilgisayar klavyesi arka ışığı için genel bir API’si yoktur: üreticinin kendi sürücüsü ve yardımcı programından geçer. Windows Dynamic Lighting yalnızca uyumlu RGB cihazları kapsar ve belirli bir bilgisayarın klavyesinin bunlardan biri olup olmadığı kontrol edilmemiştir. Tahmin yürütmek yerine açık bırakılmıştır.",
@@ -55,16 +52,13 @@ const limits = {
     "Mac uygulaması geçici (ad hoc) imzalıdır ve noter onaylı değildir",
   "docs.limits.macAdHocBody":
     "Projenin Apple Developer ID’si yoktur; bu nedenle macOS ilk açılışta siz Yine de Aç seçeneğini seçene kadar uygulamayı reddeder ve her yeni sürümü farklı bir uygulama olarak görür, dolayısıyla her güncellemeden sonra giriş kontrolü izninin yeniden verilmesi gerekir. Zip dosyasını SHA256SUMS.txt dosyasına göre doğrulayın.",
-  "docs.limits.macHardwareTitle": "Mac uygulaması gerçek bir Mac’te çalıştırılmadı",
+  "docs.limits.macHardwareTitle": "Mac uygulaması gerçek bir Mac’te az kullanıldı",
   "docs.limits.macHardwareBody":
-    "CI’da derlendi ve birim testlerinden geçti. Bluetooth, giriş gönderme, ses veya ekrana dokunan hiçbir şey donanımda denenmedi ve henüz şimdi çalıyor bilgisi, düzey göstergesi veya sanal oyun kumandası yok.",
+    "Gerçek donanımdaki ilk çalıştırması macOS 27’de bir katkıcıya aittir ve şifreleme denetimi düzeltmesiyle bildirildi. O düzeltmenin gerektirdiği bağlantının ötesinde, girdi, ses ve ekran kodu CI’da derlenip sınanıyor ama bir Mac’te çalıştığı bildirilmedi. Sanal kumandası yoktur.",
   "docs.limits.linuxHardwareTitle":
     "Linux uygulaması bir Linux bilgisayarda çalışırken görülmemiştir",
   "docs.limits.linuxHardwareBody":
     "CI’da derlenir ve birim testlerinden geçer. BlueZ, uinput, ses sunucusu, bildirim alanı veya çizim katmanına dokunan hiçbir şey bir Linux bilgisayarda çalışırken görülmemiştir. Görev görünümü, masaüstünü göster, arama, bildirimler ve masaüstü değiştirme kısayolları GNOME ve KDE için masaüstü başına seçilmiştir ve bellekten yazılmıştır; ikisi de olmayan bir masaüstü bunları düşürür. Wayland’de birleştirici katmanın her zaman üstte isteğini yok sayabileceğinden çizim elden geldiğince çalışır. Doğrulanmamış tüm öğeler docs/LINUX.md dosyasında listelenir.",
-  "docs.limits.artifactSizesTitle": "Yapıt boyutları",
-  "docs.limits.artifactSizesBody":
-    "Edgepad.exe, sıkıştırılmamış yaklaşık 143 MB’tan sıkıştırılmış tek dosya olarak yaklaşık 58,5 MB’a düşmüştür. Edgepad.apk, R8 kapalıyken çoğunlukla Kotlin standart kütüphanesi olmak üzere yaklaşık 2,3 MB’tır. Hata değil, takip konusudur.",
   "docs.limits.notGoalsTitle": "Amaçlanmayanlar",
   "docs.limits.notGoalsBody":
     "Hesap yok, sunucu yok, telemetri yok ve web dağıtımı yok: Edgepad, GitHub Releases üzerinden yerel uygulamalar olarak dağıtılır ve barındırılacak bir şey yoktur. Varsayılan Bluetooth bağlantısı başka bir odaya veya internete ulaşmaz ve buna yönelik de değildir; isteğe bağlı Wi-Fi bağlantısı yerel ağda kalır.",

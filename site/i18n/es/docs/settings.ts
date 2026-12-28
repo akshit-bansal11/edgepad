@@ -7,18 +7,18 @@ const settings = {
   "docs.settings.lede":
     "Un solo archivo de SharedPreferences lo guarda todo. Las posiciones de las reglas y el mapa de gestos se guardan por el nombre del enum, así que renumerar una acción nunca puede reasignar una esquina en silencio.",
   "docs.settings.intro":
-    "Cada pantalla tiene su propia configuración detrás de su propio engranaje, y la configuración de una función vive solo ahí. Desde la 4.0.0 el antiguo centro único de configuración está dividido así. La pantalla Configuración del teléfono va por secciones, en este orden: Superficie, Teclado, Gamepad, Macros, Presentador, Captura y anotar, Portapapeles y archivos, Desarrollador, Dispositivos y conexión, Apariencia de la app, Idioma, Ayuda, y Acerca de y actualizaciones. Captura y anotar también tiene el color, el grosor y la opacidad del lápiz.",
-  "docs.settings.cardSurfaceTitle": "Configuración de la superficie",
+    "El teléfono tiene una sola pantalla de Ajustes con buscador, y todos los botones de ajustes la abren. Sus grupos son Conexión, Panel táctil y reglas, Pantallas y herramientas, Aspecto y tacto, y Ayuda. Superposiciones tiene su propia fila, la primera de Aspecto y tacto.",
+  "docs.settings.cardSurfaceTitle": "Panel táctil y reglas",
   "docs.settings.cardSurfaceBody":
-    "Desde el engranaje de la superficie: Panel táctil (velocidad del puntero y del desplazamiento, desplazamiento natural, el mapa de tres y cuatro dedos y las pistas en pantalla, que están desactivadas de forma predeterminada), Formas (dibujar una, asignarla, borrarla), Mantener un dedo, Reglas (Esquinas y Esquinas divididas, Perfiles de apps, Tacto de las reglas (sensibilidad al deslizamiento, compartida o por tipo de regla, longitud y altura de la regla, muescas hápticas, ajuste a números redondos, con una vista previa en vivo), Ocultar reglas y Diales flotantes) y Pantalla (Superposiciones, y Fondo: un color de los controles, un color, degradado o imagen detrás de la superficie, y una cuadrícula, puntos o un damero encima).",
-  "docs.settings.cardControlsTitle": "Teclado, gamepad y macros",
+    "Gestos (qué hace un dedo quieto, el mapa de tres y cuatro dedos, Formas, velocidad del puntero y del desplazamiento, desplazamiento natural), Reglas (Esquinas y Esquinas divididas, Tacto de las reglas, Ocultar reglas, Reglas flotantes) y Perfiles por app.",
+  "docs.settings.cardControlsTitle": "Pantallas y herramientas",
   "docs.settings.cardControlsBody":
-    "Cada uno tiene su propio engranaje y guarda todo lo de su propio control: el tamaño del texto del teclado, el lienzo y la biblioteca de diseños del gamepad, cuántas macros se muestran por página, si un botón de macro muestra solo su icono o su icono y su etiqueta, y cómo añadir una macro desde las apps de la laptop.",
-  "docs.settings.cardSystemTitle": "Configuración del sistema",
+    "Controles (tamaño de icono, etiquetas, mosaicos por página), Teclado, el editor de disposiciones del mando, Macros (cuántas por página, iconos y etiquetas, añadir desde las apps del portátil), Captura y anotación, y Presentador.",
+  "docs.settings.cardSystemTitle": "Conexión, Aspecto y tacto, Ayuda",
   "docs.settings.cardSystemBody":
-    "Desde el engranaje de la pantalla Dispositivos o la última fila de la Configuración de la superficie, y solo lo que se aplica en todas partes: la laptop, el tema, vertical u horizontal, Mantener la conexión, Idioma (15 idiomas en Android 13 y posteriores), la guía y las actualizaciones. La guía se abre la primera vez y también desde aquí.",
+    "Conexión reúne tus portátiles y Compartir (portapapeles, notificaciones, cámara, control desde el portátil, fotogramas). Aspecto y tacto reúne Superposiciones, apariencia (tema, orientación, idioma, fondo) y accesibilidad. Ayuda reúne la guía, el Modo desarrollador y Acerca de Edgepad, con las actualizaciones.",
   "docs.settings.themeP":
-    "El tema es el modo nocturno por app del propio sistema, definido con `UiModeManager.setApplicationNightMode`, así que Edgepad no guarda ninguna preferencia propia para él. Las posiciones de las piezas multimedia se guardan como fracciones del ancho y el alto de la superficie, así que un diseño hecho en vertical conserva su forma en horizontal.",
+    "En Android 12 y posteriores el tema se aplica con el modo noche por app del propio sistema, mediante `UiModeManager.setApplicationNightMode`; Edgepad además recuerda si elegiste Sistema, Oscuro o Claro. Las posiciones de las piezas multimedia se guardan como fracciones del ancho y alto de la superficie, así una disposición hecha en vertical conserva su forma en horizontal.",
   "docs.settings.orientationP":
     "La orientación es un interruptor (vertical u horizontal), no una rotación libre. Desde la 4.0.0 se aplica a todas las pantallas menos el teclado, el gamepad y el editor del gamepad, que van en horizontal diga lo que diga. Desde la 3.0.0 y hasta entonces solo regía para la superficie de control y los dos lienzos que la sustituyen, el editor de diseño de multimedia y el lienzo de formas; todas las demás pantallas seguían al teléfono.",
   "docs.settings.devicesHeading": "Dispositivos y conexión",

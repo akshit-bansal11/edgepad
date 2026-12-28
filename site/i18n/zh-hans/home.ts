@@ -5,7 +5,7 @@ const home = {
   "hero.pill": "手机 · 蓝牙、Wi-Fi、USB · Windows、Mac、Linux",
   "hero.title": "隔着房间，也能控制你的电脑。",
   "hero.lede":
-    "Edgepad 通过蓝牙直连（也可按需选用 Wi-Fi 或 USB），把 Android 手机变成 Windows、Mac 或 Linux 电脑的触控板、媒体遥控器和控制面板，中间没有任何中转。手机和电脑像蓝牙耳机一样配对一次，之后就能直接通信。",
+    "Edgepad 把 Android 手机变成 Windows、Mac 或 Linux 电脑的触控板、媒体遥控器和控制面板，通过直接的蓝牙连接，中间没有任何环节；Wi-Fi 和 USB 为可选。两者像耳机一样配对一次，之后直接通信。通过 Wi-Fi 或 USB，在电脑支持的情况下，双方还能显示对方的屏幕或使用对方的摄像头。",
   "hero.download": "下载",
   "hero.docs": "阅读文档",
   "hero.source": "源码",
@@ -25,7 +25,7 @@ const home = {
   "facts.laptopValue": "Windows、Mac 和 Linux",
 
   "demo.eyebrow": "演示，2:35",
-  "demo.title": "不到三分钟，看遍全部功能。",
+  "demo.title": "旧版本功能导览，不到三分钟。",
   "demo.captions": "英文（与画面中的字幕一致）",
   "demo.fallback": "下载演示视频",
   "demo.chaptersNav": "演示章节",
@@ -71,7 +71,7 @@ const home = {
   "feature.keyboard.body": "完整的屏幕键盘。修饰键支持长按或轻点。会以横屏打开。",
   "feature.files.title": "发送文件",
   "feature.files.body":
-    "双向传输单个文件或整个文件夹：走 Wi-Fi 和 USB 不限大小，走蓝牙上限 2 GB。可在“控制 › 发送文件”、系统分享面板，或电脑托盘与“发送到”中发起。多文件会依次传输，中断后支持续传。",
+    "双向传输文件或文件夹，Wi-Fi 和 USB 不限大小，蓝牙最大 2 GB：从控制 › 发送、分享菜单，或电脑的托盘和“发送到”。多个文件依次传输，中断后可续传。",
   "feature.presenter.title": "演示器与激光笔",
   "feature.presenter.body":
     "用手机控制上一页和下一页翻页，音量键同样支持。激光面板会在电脑屏幕上投射红点，不会留下任何痕迹。",
@@ -83,10 +83,10 @@ const home = {
     "列出电脑和手机最近复制的内容，点按即可再次发送。在 Windows 上也可按 Win+Alt+V 打开剪贴板面板。",
   "feature.overlays.title": "叠加层",
   "feature.overlays.body":
-    "时钟、统计、网络和正在播放位于触控板底层，不会拦截触摸操作，每种均提供 10 种以上样式。路径：操控区设置 › 显示 › 叠加层。",
+    "时钟、统计、网络和正在播放位于触控板后面，绝不拦截触摸，每种都有 10 种以上样式。设置 › 外观和手感 › 叠加层。",
   "feature.profiles.title": "应用配置",
   "feature.profiles.body":
-    "标尺和手势会随电脑当前位于前台的应用自动切换。默认关闭。支持 Windows、Mac 以及 X11 下的 Linux。",
+    "标尺和手势随电脑前台应用切换。自动配置文件默认开启。支持 Windows、Mac 和 X11 下的 Linux。",
   "feature.airMouse.title": "空中鼠标",
   "feature.airMouse.body": "手指放在触控板上时，倾斜手机即可移动指针；手指抬起即停止。",
   "feature.floating.title": "悬浮转盘",
@@ -102,7 +102,8 @@ const home = {
   "feature.update.body":
     "手机端提供“稍后”和“跳过此版本”选项。Windows、Mac 和 Linux 端在替换自身前会先校验已签名的文件哈希列表。",
   "feature.notifications.title": "笔记本通知",
-  "feature.notifications.body": "在手机上显示电脑的通知。默认关闭，目前仅支持 Linux。",
+  "feature.notifications.body":
+    "在手机上显示 Windows 或 Linux 电脑的通知，在电脑上显示手机的通知。两项在开启前均为关闭。",
   "feature.ai.title": "开发者：AI 界面",
   "feature.ai.body":
     "可选项，在电脑的“集成”窗口中连接后才会开启。可在手机上查看 Claude Code、Codex、Gemini CLI 和 OpenCode 会话的用量上限与花费，并直接审批请求。",
@@ -145,7 +146,7 @@ const home = {
   "how.eyebrow": "工作原理",
   "how.title": "两个程序，直接相连，中间别无他物。",
   "how.lede":
-    "同类工具要么只是发发媒体键的遥控器，要么是把整个屏幕串流过来的远程桌面软件，连调个音量都要登录账号、走一趟网络。Edgepad 两者都不是。",
+    "常见的替代方案是只能发送媒体键的遥控应用，或者调个音量也要账号和服务器的远程桌面应用。Edgepad 首先是一块控制面板：屏幕和摄像头画面是只在你自己两台设备之间运行的附加功能。",
   "how.pair.title": "像蓝牙耳机一样，配对一次即可",
   "how.pair.body":
     "在电脑自带的蓝牙设置中配对手机，并在两端确认配对码。无需任何账号。Wi-Fi 和 USB 为可选项，默认关闭，在电脑端菜单中开启后使用一次性配对码连接。电脑首次会询问“信任 NAME 吗？”；之后随时可以在“安全…”中忘记这部手机。",
@@ -169,7 +170,7 @@ const home = {
   "beam.caption": "数据帧发往电脑；音量、静音、亮度和正在播放的状态回传给手机。",
 
   "figure.label":
-    "手机操控区布局：四个边角各有一条标尺，顶部有三个按钮，中间是媒体控件，其余区域均为触控板。",
+    "手机的控制界面：四个角各有一把标尺，顶部四个按钮，中间是媒体部件，其余部分都是触控板。",
   "figure.title": "手机操控区",
   "figure.volume": "音量",
   "figure.brightness": "亮度",
@@ -184,11 +185,11 @@ const home = {
   "limits.link":
     "默认通过蓝牙连接，因此两端都必须有蓝牙，也无法跨房间或跨互联网使用。Wi-Fi 和 USB 连接为可选项，已用一部 Android 手机和一台 Windows 笔记本实测过，尚未在 Mac 或 Linux 笔记本上测试。",
   "limits.testing":
-    "Mac 和 Linux 版本仍在测试中，请自行评估风险后使用。5.0.0 版本已在 Android 手机和 Windows 电脑上实测；Mac 和 Linux 应用通过了 CI 自动化测试，但尚未在真机上确认，其中 Linux arm64 构建版本也从未在实机上运行过。",
+    "Mac 和 Linux 仍在测试中，使用风险自负。Android 手机和 Windows 电脑的应用已在真实设备上使用；Mac 和 Linux 应用主要由 CI 中的自动测试检查，Linux arm64 版本从未在设备上运行过。",
   "limits.release":
-    "手机端和电脑端必须来自同一发布版本。5.x 版本会拒绝 4.x 版本的连接，并提示需要更新哪一端。",
+    "手机和电脑必须来自同一个版本。6.x 一端使用协议 7，会拒绝旧的一端并说明应更新哪一边。",
   "limits.system":
-    "部分功能依赖操作系统：电脑通知仅支持 Linux，应用配置支持 Windows、Mac 及 X11 下的 Linux，Win+Alt+V 剪贴板面板仅在 Windows 上可用。",
+    "部分功能取决于系统：手机只能显示来自 Windows 和 Linux 电脑的通知，网络摄像头需要 Windows 11，应用配置文件支持 Windows、Mac 和 X11 下的 Linux，Win+Alt+V 剪贴板面板仅限 Windows。",
   "limits.requirements":
     "电脑端需要 Windows 10 2004 或更高版本（64 位）、macOS 13 或更高版本，或装有 BlueZ 的 64 位 Linux 电脑。手机端需要 Android 10 或更高版本。",
   "limits.unsigned":

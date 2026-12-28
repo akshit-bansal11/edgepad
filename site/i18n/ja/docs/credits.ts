@@ -12,7 +12,7 @@ const credits = {
   "docs.credits.logos":
     "メディアプレーヤーのロゴ（Spotify、Netflix、YouTubeなど）は、それぞれの所有者の商標です。スマホがロゴを表示するのは、ノートPCでどのアプリが再生中かを示すためだけで、いずれかによる推奨や提携を意味するものではありません。SVGファイルはメンテナーが提供したもので、提供されたままの形で描画しています。",
   "docs.credits.deps":
-    "Macアプリにサードパーティの依存関係はありません。Windows版のノートPCアプリが依存するのは、NAudio（音量用、MIT）、`System.Management`（WMIによる明るさ用）、{vigemClient}（仮想コントローラーのクライアント、MIT）だけで、ほかにはありません。スマホアプリが依存するのは{androidSvg}（マークとロゴの描画用、Apache 2.0）と、テストにだけ使うJUnitです。",
+    "Macアプリに外部依存はありません。WindowsアプリはNAudio（音量、MIT）、`System.Management`（WMIの明るさ）、QRCoder（ペアリング用QRコード、MIT）、{vigemClient}（仮想コントローラーのクライアント、MIT）を使います。スマホアプリは{androidSvg}（マークとロゴ）、AndroidX TransitionとCameraX、ZXing（QR読み取り）を使い、いずれもApache 2.0です。JUnitはテストのみです。",
   "docs.credits.linux":
     "Linuxアプリは{avalonia}、Avalonia.Desktop、Avalonia.Themes.Fluent（いずれも12.2.1、タスクトレイとウィンドウ用、MIT）と、Tmds.DBus.Protocol（0.95.2、BlueZが使うD-Bus用、MIT）に依存しています。AvaloniaはさらにSkiaSharp（3.119.4）とHarfBuzzSharp（8.3.1.3）をLinux用のネイティブライブラリとともに取り込み、これらはいずれもMITでアプリに同梱されます。これらのパッケージ自身のTHIRD-PARTY-NOTICES.txtには、ネイティブライブラリにコンパイルされたコード（Skia、HarfBuzz、FreeType、libpng、zlibなど）がそれぞれのライセンスのもとで記載されています。各ライセンスはパッケージ自身のnuspecから読み取りました。",
   "docs.credits.vigemBus":

@@ -7,18 +7,18 @@ const settings = {
   "docs.settings.lede":
     "Tüm ayarlar tek bir SharedPreferences dosyasında tutulur. Kadran konumları ve hareket haritası enum adlarıyla saklanır; bu nedenle bir eylemi yeniden numaralandırmak asla bir köşeyi sessizce yeniden atamaz.",
   "docs.settings.intro":
-    "Her ekranın kendi dişli simgesi arkasında kendi ayarları vardır ve bir özelliğin ayarları yalnızca orada bulunur. 4.0.0’dan beri eski tekil ayar merkezi bu şekilde ayrılmıştır. Telefonun Ayarlar ekranı şu sırayla bölümlere ayrılır: Kumanda alanı, Klavye, Oyun kumandası, Makrolar, Sunum kumandası, Ekran yakalama ve Çizim, Pano ve dosyalar, Geliştirici, Cihazlar ve bağlantı, Uygulama görünümü, Dil, Yardım ile Hakkında ve güncellemeler. Ekran yakalama ve Çizim ayrıca kalem rengini, kalınlığını ve opaklığını da içerir.",
-  "docs.settings.cardSurfaceTitle": "Kumanda alanı ayarları",
+    "Telefonda aramalı tek bir Ayarlar ekranı vardır ve her ayar düğmesi onu açar. Grupları Bağlantı, Dokunmatik yüzey ve kadranlar, Ekranlar ve araçlar, Görünüm ve his ve Yardım’dır. Katmanlar’ın kendi satırı vardır; Görünüm ve his altında ilk sıradadır.",
+  "docs.settings.cardSurfaceTitle": "Dokunmatik yüzey ve kadranlar",
   "docs.settings.cardSurfaceBody":
-    "Kumanda alanının dişli simgesinden açılır: Dokunmatik yüzey (işaretçi ve kaydırma hızı, doğal kaydırma, üç ve dört parmak haritası ve varsayılan olarak kapalı olan ekran ipuçları), Şekiller (çizin, atayın, silin), Tek parmakla basılı tutma, Kadranlar (Köşeler ve Köşeleri böl, Uygulama profilleri, Kadran hissi (kaydırma hassasiyeti, ortak veya kadran türüne özel, kadran uzunluğu ve yüksekliği, dokunsal titreşimler, yuvarlak sayılara yapışma, canlı önizlemeyle), Kadranları gizle ve Yüzen kadranlar) ve Ekran (Katmanlar ve Arka plan: kontrol rengi, kumanda alanının arkasında renk, gradyan veya görüntü ve üzerinde ızgara, nokta veya dama deseni).",
-  "docs.settings.cardControlsTitle": "Klavye, oyun kumandası ve makrolar",
+    "Hareketler (sabit tutulan tek parmağın yaptığı, üç ve dört parmak haritası, Şekiller, imleç ve kaydırma hızı, doğal kaydırma), Kadranlar (Köşeler ve Bölünmüş köşeler, Kadran hissi, Kadranları gizle, Yüzen kadranlar) ve Uygulama profilleri.",
+  "docs.settings.cardControlsTitle": "Ekranlar ve araçlar",
   "docs.settings.cardControlsBody":
-    "Her birinin kendi dişli simgesi vardır ve kendi kontrolüyle ilgili her şeyi barındırır: klavyenin metin boyutu, oyun kumandasının tuvali ve düzen kitaplığı, bir sayfada kaç makro görüneceği, bir makro düğmesinin yalnızca simgesini mi yoksa simgesiyle etiketini mi göstereceği ve bilgisayarın uygulamalarından makro ekleme.",
-  "docs.settings.cardSystemTitle": "Sistem ayarları",
+    "Kontroller (simge boyutu, etiketler, sayfa başına kutucuk), Klavye, oyun kumandasının düzen düzenleyicisi, Makrolar (sayfada kaç tane, simge ve etiketler, dizüstü uygulamalarından ekleme), Ekran yakalama ve çizim ve Sunum.",
+  "docs.settings.cardSystemTitle": "Bağlantı, Görünüm ve his, Yardım",
   "docs.settings.cardSystemBody":
-    "Cihazlar ekranının dişli simgesinden veya Kumanda alanı ayarlarının son satırından açılır ve yalnızca her yerde geçerli olan ayarları içerir: bilgisayar, tema, dikey veya yatay yön, Arka planda bağlı kal, Dil (Android 13 ve üzerinde 15 dil), kılavuz ve güncellemeler. Kılavuz ilk çalıştırmada ve yeniden buradan açılır.",
+    "Bağlantı, dizüstülerinizi ve Paylaşım’ı (pano, bildirimler, kamera, dizüstünden denetim, kare hızı) içerir. Görünüm ve his; Katmanlar’ı, görünümü (tema, yön, dil, arka plan) ve erişilebilirliği içerir. Yardım; kılavuzu, Geliştirici modunu ve güncellemelerle Edgepad hakkında’yı içerir.",
   "docs.settings.themeP":
-    "Tema, `UiModeManager.setApplicationNightMode` üzerinden ayarlanan sistemin kendi uygulama bazlı gece modudur; dolayısıyla Edgepad bunun için kendi tercihini saklamaz. Medya parçası konumları kumanda alanının genişlik ve yüksekliğinin kesirleri olarak saklanır; böylece dikeyde yapılan bir düzen yatayda şeklini korur.",
+    "Android 12 ve sonrasında tema, sistemin uygulama başına gece moduyla `UiModeManager.setApplicationNightMode` üzerinden uygulanır; Edgepad ayrıca Sistem, Koyu veya Açık seçiminizi hatırlar. Medya parçalarının konumları yüzeyin genişlik ve yüksekliğinin kesirleri olarak saklanır, böylece dikey düzen yatayda biçimini korur.",
   "docs.settings.orientationP":
     "Yön ayarı serbest döndürme değil, bir anahtardır (dikey veya yatay). 4.0.0’dan beri ne seçili olursa olsun yatay açılan klavye, oyun kumandası ve oyun kumandası düzenleyicisi dışında her ekrana uygulanır. 3.0.0’dan o zamana kadar yalnızca kumanda alanı ve onun yerini tutan iki tuval (medya düzeni düzenleyicisi ve şekil tuvali) için geçerliydi; diğer tüm ekranlar telefonu izliyordu.",
   "docs.settings.devicesHeading": "Cihazlar ve bağlantı",

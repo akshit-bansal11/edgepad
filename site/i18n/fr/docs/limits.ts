@@ -31,9 +31,6 @@ const limits = {
     "Une disposition de manette enregistrée par la 2.x est refusée, pas migrée",
   "docs.limits.layout2xBody":
     "Une disposition 2.x ne contient aucune assignation de manette à migrer, donc migrer serait un mensonge ; la première disposition intégrée, désormais une vraie manette, prend sa place. Les positions glissées sont perdues, une fois. L'ancienne clé de disposition unique est encore lue une fois à la mise à jour, si bien qu'un arrangement déjà au format 3.0 devient la première entrée de la bibliothèque au lieu d'être perdu avec elle.",
-  "docs.limits.overlayTitle": "Le mode surcouche n'est pas construit",
-  "docs.limits.overlayBody":
-    "Un mode qui ne dessine que les règles par-dessus ce qui est à l'écran, maintenu en vie par un service de premier plan, est prévu et n'existe pas. En mode surcouche, rien ne peut être repris aux gestes propres d'Android, donc les glissements dans les coins peuvent être volés par le geste de l'assistant ou le panneau de notifications.",
   "docs.limits.backlightTitle": "Pas de règle pour le rétroéclairage du clavier",
   "docs.limits.backlightBody":
     "Cela a été demandé. Windows n'a pas d'API générale pour le rétroéclairage du clavier d'un ordinateur : cela passe par le pilote et l'utilitaire du fabricant. L'éclairage dynamique de Windows ne couvre que les appareils RGB compatibles, et personne n'a vérifié si le clavier d'un ordinateur donné en fait partie. Laissé ouvert plutôt que deviné.",
@@ -56,16 +53,13 @@ const limits = {
   "docs.limits.macAdHocTitle": "L'appli Mac est signée ad hoc et n'est pas notariée",
   "docs.limits.macAdHocBody":
     "Le projet n'a pas d'Apple Developer ID, donc macOS refuse l'appli au premier lancement tant que vous ne choisissez pas Ouvrir quand même, et traite chaque nouvelle version comme une appli différente, si bien que l'autorisation de saisie doit être accordée de nouveau après chaque mise à jour. Vérifiez le zip par rapport à SHA256SUMS.txt.",
-  "docs.limits.macHardwareTitle": "L'appli Mac n'a pas été lancée sur un vrai Mac",
+  "docs.limits.macHardwareTitle": "L’application Mac a peu servi sur un vrai Mac",
   "docs.limits.macHardwareBody":
-    "Elle est compilée et testée unitairement en CI. Rien de ce qui touche au Bluetooth, à l'injection de saisie, à l'audio ou à l'écran n'a été exercé sur du matériel, et elle n'a encore ni Lecture en cours, ni relevé de niveau, ni manette virtuelle.",
+    "Sa première exécution sur du vrai matériel est celle d’un contributeur, sous macOS 27, signalée avec le correctif de sa vérification du chiffrement. Au-delà de la connexion que ce correctif exigeait, le code de saisie, d’audio et d’écran est compilé et testé en CI, mais n’a pas été signalé comme fonctionnant sur un Mac. Elle n’a pas de manette virtuelle.",
   "docs.limits.linuxHardwareTitle":
     "L'appli Linux n'a pas été vue fonctionner sur un ordinateur Linux",
   "docs.limits.linuxHardwareBody":
     "Elle est compilée et testée unitairement en CI. Rien de ce qui touche BlueZ, uinput, le serveur de son, la zone de notification ou la surcouche d'annotation n'a été vu fonctionner sur un ordinateur Linux. Les raccourcis derrière Vue des tâches, Afficher le bureau, la recherche, les notifications et le changement de bureau virtuel sont choisis par bureau pour GNOME et KDE et ont été écrits de mémoire, un bureau qui n'est ni l'un ni l'autre les ignore, et sous Wayland l'annotation fonctionne au mieux parce que le compositeur peut ignorer la demande de la surcouche de rester au-dessus. docs/LINUX.md liste chaque point non vérifié.",
-  "docs.limits.artifactSizesTitle": "Taille des artefacts",
-  "docs.limits.artifactSizesBody":
-    "Edgepad.exe fait environ 58,5 MB en un seul fichier compressé, contre environ 143 MB non compressé. Edgepad.apk fait environ 2,3 MB avec R8 désactivé, surtout la bibliothèque standard de Kotlin. Des points à suivre, pas des défauts.",
   "docs.limits.notGoalsTitle": "Ce qui n'est pas un objectif",
   "docs.limits.notGoalsBody":
     "Pas de compte, pas de serveur, pas de télémétrie et pas de déploiement web : Edgepad est distribué en applis natives depuis GitHub Releases et il n'y a rien à héberger. La connexion Bluetooth par défaut n'atteint pas une autre pièce ni Internet, et ce n'est pas voulu ; la connexion Wi-Fi facultative reste sur le réseau local.",

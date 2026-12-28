@@ -6,22 +6,22 @@ const settings = {
     "One SharedPreferences file holds all of it. Dial positions and the gesture map are stored by enum name, so renumbering an action can never silently remap a corner.",
 
   "docs.settings.intro":
-    "Each screen has its own settings behind its own gear, and a feature's settings live only there. Since 4.0.0 the old single settings hub is split that way. The phone's Settings screen is in sections, in this order: Surface, Keyboard, Gamepad, Macros, Presenter, Capture & Annotate, Clipboard & files, Developer, Devices & connection, App appearance, Language, Help, and About and updates. Capture & Annotate also holds the pen colour, width and opacity.",
+    "The phone has one Settings screen with a search box, and every settings button opens it. Its groups are Connection, Trackpad and dials, Screens and tools, Look and feel, and Help. Overlays has its own row, first under Look and feel.",
 
-  "docs.settings.cardSurfaceTitle": "Surface settings",
+  "docs.settings.cardSurfaceTitle": "Trackpad and dials",
   "docs.settings.cardSurfaceBody":
-    "From the surface’s gear: Trackpad (pointer and scroll speed, natural scrolling, the three- and four-finger map and the on-screen hints, which are off by default), Shapes (draw one, bind it, delete it), One-finger hold, Dials (Corners and Split corners, App profiles, Dial feel (slide sensitivity, shared or per dial kind, dial length and height, haptic ticks, snapping to round numbers, with a live preview), Hide dials and Floating dials) and Display (Overlays, and Background: a control colour, a colour, gradient or image behind the surface, and a grid, dots or checker over it).",
+    "Gestures (what one finger held still does, the three- and four-finger map, Shapes, pointer and scroll speed, natural scrolling), Dials (Corners and Split corners, Dial feel, Hide dials, Floating dials) and App profiles.",
 
-  "docs.settings.cardControlsTitle": "Keyboard, gamepad and macros",
+  "docs.settings.cardControlsTitle": "Screens and tools",
   "docs.settings.cardControlsBody":
-    "Each has its own gear and holds everything about its own control: the keyboard’s text size, the gamepad’s canvas and layout library, how many macros show on a page, whether a macro button shows its icon alone or its icon and label, and adding a macro from the laptop’s apps.",
+    "Controls (icon size, labels, controls per page), Keyboard, the gamepad’s layout editor, Macros (how many show on a page, icons and labels, adding one from the laptop’s apps), Capture and Annotate, and Presenter.",
 
-  "docs.settings.cardSystemTitle": "System settings",
+  "docs.settings.cardSystemTitle": "Connection, Look and feel, Help",
   "docs.settings.cardSystemBody":
-    "From the Devices screen’s gear or the last row of Surface settings, and only what applies everywhere: the laptop, theme, upright or sideways, Stay connected, Language (15 languages on Android 13 and later), the guide and updates. The guide opens on the first run and again from here.",
+    "Connection holds your laptops and Sharing (clipboard, notifications, camera, control from the laptop, frame rate). Look and feel holds Overlays, appearance (theme, orientation, language, background) and accessibility. Help holds the guide, Developer mode and About Edgepad, with updates.",
 
   "docs.settings.themeP":
-    "The theme is the system's own per-app night mode, set through `UiModeManager.setApplicationNightMode`, so Edgepad stores no preference of its own for it. Media-piece positions are stored as fractions of the surface's width and height, so a layout made in portrait keeps its shape in landscape.",
+    "On Android 12 and later the theme is applied through the system’s own per-app night mode, set through `UiModeManager.setApplicationNightMode`; Edgepad also remembers whether you chose System, Dark or Light. Media-piece positions are stored as fractions of the surface’s width and height, so a layout made in portrait keeps its shape in landscape.",
   "docs.settings.orientationP":
     "Orientation is a toggle (upright or sideways), not free rotation. Since 4.0.0 it applies to every screen except the keyboard, the gamepad and the gamepad's editor, which are sideways whatever it says. From 3.0.0 until then it spoke only for the control surface and the two canvases that stand in for it, the media layout editor and the shape canvas; every other screen followed the phone.",
 

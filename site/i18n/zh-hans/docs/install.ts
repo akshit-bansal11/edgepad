@@ -20,7 +20,7 @@ const install = {
   "docs.install.windowsStep2":
     "运行该文件。由于未进行代码签名，SmartScreen 会先弹出提示：选择**更多信息**，然后选择**仍要运行**。",
   "docs.install.windowsStep3":
-    "应用运行在系统托盘中。菜单从上到下依次为：手机连接状态、有更新时显示的**有可用更新**、需要你处理的提示项（例如**允许通过 Windows 防火墙…**），接着是**Wi-Fi 和 USB 连接**、**共享剪贴板**、**开机时启动**、**宏…**、**安全…**、**文档**、**打开日志**和**退出 Edgepad**。菜单还包含**发送文件**、**剪贴板历史**、**集成…**以及**以管理员身份重新启动**（用于让输入能够作用于提权窗口）。",
+    "它常驻系统托盘，菜单就是整个应用。菜单显示是否有手机连接和需要处理的事项，然后是操作（**显示手机屏幕**、**发送**、**剪贴板历史记录**、**宏…**）、与手机共享的内容（**摄像头**、**剪贴板**、**通知**）、配对和**连接**、**集成**和**设置**，以及**退出 Edgepad**。",
   "docs.install.windowsUpdateP":
     "应用支持原地更新：它会先校验发布版本的签名文件哈希列表，然后替换自身。手动运行更新版本的 {file} 会通知正在运行的副本退出并接管。重复启动同一版本会提示“Edgepad 已在运行”，随后第二个副本会自动退出。",
   "docs.install.vigemNoteLabel": "可选：用于手柄的 ViGEmBus",
@@ -44,7 +44,7 @@ const install = {
   "docs.install.macAfterUpdateNote":
     "由于采用临时签名，macOS 会将每个新版本视为不同的应用，因此每次更新后都需要重新授予输入控制权限。",
   "docs.install.macTestingNote":
-    "Mac 应用已在 CI 中完成编译和单元测试，但尚未在真实 Mac 上运行过，且没有虚拟手柄。它支持显示“音乐”和 Spotify 的正在播放信息和进度。它提供“Wi-Fi 连接”；Mac 上不支持 USB。README 中列出了具体差异。",
+    "Mac 应用在 CI 中编译并做单元测试，在真实硬件上使用很少；它没有虚拟手柄。它为“音乐”和 Spotify 显示正在播放和进度。支持 Wi-Fi 连接；不支持 USB。README 列出了差异。",
   "docs.install.linuxBadge": "带 BlueZ 的 64 位 Linux",
   "docs.install.linuxStep1": "下载 {file} 并对照 {sums} 校验。",
   "docs.install.linuxStep1WithArm":

@@ -35,7 +35,7 @@ const decisions = {
   "docs.decisions.viewsQ":
     "¿Por qué vistas de plataforma en Android en lugar de Compose?",
   "docs.decisions.viewsA":
-    "AGP 9 compila Kotlin por sí mismo y su guía de migración no dice nada sobre el complemento del compilador de Compose que lleva debajo. La superficie de control tiene que ser una View personalizada de todos modos, para recibir MotionEvents sin procesar y un despacho sin búfer. El resultado es que JUnit es la única dependencia de la app.",
+    "AGP 9 compila Kotlin por sí mismo y su guía de migración no dice nada sobre el complemento del compilador de Compose bajo él. La superficie de control tiene que ser una View propia de todos modos, por los MotionEvents sin procesar y el despacho sin búfer. El resultado es que la app necesita muy pocas dependencias.",
   "docs.decisions.trustQ":
     "¿Por qué confiar en el primer uso en lugar de un código de vinculación?",
   "docs.decisions.trustA":
@@ -83,7 +83,7 @@ const decisions = {
     "La laptop envía el nombre de la app como TEXT de tipo 1 y el teléfono dibuja su primera letra en un anillo. Enviar el mapa de bits del icono supone tramas mucho más grandes por RFCOMM, y las apps Win32 y las empaquetadas guardan sus iconos en sitios distintos. Los logotipos de reproductor que se entregan como SVG se dibujan exactamente como se entregan.",
   "docs.decisions.themeQ": "¿Por qué el tema usa el modo nocturno por app del sistema?",
   "docs.decisions.themeA":
-    "El sistema recuerda UiModeManager.setApplicationNightMode, así que Edgepad no guarda ninguna preferencia propia para él. La superficie es negra sobre blanca o blanca sobre negra; no hay color de acento en el producto.",
+    "El sistema recuerda UiModeManager.setApplicationNightMode, así que en Android 12 y posteriores Edgepad solo anota qué elegiste. La superficie es negro sobre blanco o blanco sobre negro, con un color de acento.",
   "docs.decisions.singleinstanceQ":
     "¿Por qué una copia nueva de la laptop le pide a la vieja que salga?",
   "docs.decisions.singleinstanceA":

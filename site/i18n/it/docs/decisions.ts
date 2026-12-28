@@ -35,7 +35,7 @@ const decisions = {
   "docs.decisions.viewsQ":
     "Perché le view di piattaforma su Android invece di Compose?",
   "docs.decisions.viewsA":
-    "AGP 9 compila Kotlin da solo e la sua guida alla migrazione non dice nulla del plugin del compilatore Compose che gli sta sotto. L’area di controllo deve comunque essere una View personalizzata, per i MotionEvent grezzi e uno smistamento senza buffer. Il risultato è che JUnit è l’unica dipendenza dell’app.",
+    "AGP 9 compila Kotlin da sé e la guida alla migrazione non dice nulla del plugin del compilatore Compose. La superficie di controllo deve comunque essere una View personalizzata, per i MotionEvent grezzi e l’invio senza buffer. Il risultato è che l’app ha pochissime dipendenze.",
   "docs.decisions.trustQ":
     "Perché autorizzare al primo utilizzo invece di usare un codice di associazione?",
   "docs.decisions.trustA":
@@ -82,7 +82,7 @@ const decisions = {
     "Il portatile invia il nome dell’app come TEXT tipo 1 e il telefono ne disegna la prima lettera in un cerchio. Inviare il bitmap dell’icona significherebbe frame molto più grandi su RFCOMM, e le app Win32 e quelle pacchettizzate tengono le icone in posti diversi. I loghi dei lettori forniti come SVG vengono disegnati esattamente come sono.",
   "docs.decisions.themeQ": "Perché il tema usa la modalità notte per app del sistema?",
   "docs.decisions.themeA":
-    "UiModeManager.setApplicationNightMode viene ricordato dal sistema, quindi Edgepad non ne salva una preferenza propria. L’area di controllo è nero su bianco o bianco su nero; nel prodotto non c’è un colore d’accento.",
+    "UiModeManager.setApplicationNightMode è ricordato dal sistema, quindi da Android 12 Edgepad annota solo la tua scelta. La superficie è nero su bianco o bianco su nero, con un colore d’accento.",
   "docs.decisions.singleinstanceQ":
     "Perché una nuova copia sul portatile chiede a quella vecchia di uscire?",
   "docs.decisions.singleinstanceA":

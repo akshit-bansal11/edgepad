@@ -9,7 +9,7 @@ const overview = {
   "docs.overview.p1":
     "Ele serve para quando o notebook está do outro lado da sala em vez de sob as suas mãos: ligado na televisão, ancorado em uma mesa onde você não está sentado, parado em algum lugar onde o receptor do mouse não alcança.",
   "docs.overview.p2":
-    "As alternativas são um app de controle remoto que só envia teclas de mídia, ou um app de área de trabalho remota que transmite a tela inteira e exige uma conta e um tempo de resposta pela rede para mudar o volume. O Edgepad não é nenhum dos dois. O celular e o notebook fazem o pareamento uma vez, como um fone faz, e depois disso falam direto: sem conta, sem serviço no meio que possa ficar lento ou fora do ar.",
+    "As alternativas comuns são um app de controle que só envia teclas de mídia ou um app de área de trabalho remota que pede conta e servidor para mudar o volume. O Edgepad é antes de tudo uma superfície de controle. Celular e notebook são pareados uma vez, como um fone, e depois conversam diretamente: sem conta e sem serviço no meio que possa ficar lento ou cair.",
   "docs.overview.p3":
     "O custo do vínculo padrão é o do próprio Bluetooth. As duas pontas precisam dele, e ele não alcança outro cômodo nem a internet. As Conexões Wi-Fi e USB são opcionais, desligadas até você ativá-las no menu do notebook, e foram testadas com um celular Android e um notebook Windows, não com um Mac nem um notebook Linux.",
   "docs.overview.featuresHeading": "O que ele faz",
@@ -33,10 +33,10 @@ const overview = {
     "Segure dois dedos parados no touchpad até a linha ficar contínua, depois levante um e desenhe com o outro. O traço é comparado com as formas desenhadas em Configurações, e a que ele corresponder executa uma ação do notebook, uma macro ou o foco ou o bloqueio do próprio touchpad.",
   "docs.overview.featureMacrosTitle": "Botões de macro",
   "docs.overview.featureMacrosBody":
-    "Até 1.000 macros que o notebook preenche no menu da bandeja ou da barra de menus (um arquivo de texto no Linux; um celular anterior à 5.5 mostra as primeiras 15): abrir um app, um documento, uma pasta ou uma URL, pressionar um atalho gravado, digitar um texto ou executar um comando. O celular envia o número da posição e nunca o que ela executa. Até 12 pastas aparecem como chips no celular, e uma pasta pode ser uma cena: um toque abre ou traz para a frente todos os apps dela, e pode fechar antes os apps das outras cenas. A tela mostra de 2 a 10 por vez e o resto fica em páginas para as quais você desliza. Pressione e segure um botão para arrastá-lo para a ordem que você quiser, ou adicione um pelo celular escolhendo entre os apps do notebook.",
+    "Até 1.000 macros que o notebook define no menu da bandeja ou da barra de menus (um arquivo de texto no Linux; um celular anterior à 5.5 mostra as 15 primeiras): abrir um app, um documento, uma pasta ou uma URL, apertar um atalho gravado, digitar um texto ou rodar um comando. O celular envia o número da posição, nunca o que ela executa. Até 12 pastas no celular, e uma pasta pode ser uma cena: um toque abre ou traz à frente todos os apps dela e pode fechar antes os das outras cenas. Aparecem até 15 por vez e o resto fica em páginas para deslizar. Segure um botão para arrastá-lo à ordem desejada, ou adicione um pelo celular escolhendo entre os apps do notebook.",
   "docs.overview.featureControlsTitle": "Controles",
   "docs.overview.featureControlsBody":
-    "Um botão na superfície abre um pop-up de blocos: o teclado, o gamepad, as macros, Anotar, Capturar, a área de transferência, o Apresentador, Enviar um arquivo e Estatísticas, e Desenvolvedor (IA) quando o Modo desenvolvedor estiver ativo e uma ferramenta estiver conectada. A linha de cima é Controles, Digitar, Bloquear e Configurações. O notebook mostra só o que consegue fazer, e Editar abaixo dos blocos oculta, mostra e arrasta os blocos.",
+    "Um botão na superfície abre uma janela de blocos: teclado, gamepad, macros, anotar, captura, área de transferência, Apresentador, Enviar, Telas e Estatísticas, e Desenvolvedor quando o Modo desenvolvedor está ligado e há uma ferramenta conectada. A linha de cima é Controles, Digitar, Bloqueio e Configurações. Um notebook mostra só o que sabe fazer, e Editar, abaixo dos blocos, esconde, mostra e arrasta.",
   "docs.overview.featureClipboardTitle": "Compartilhar área de transferência",
   "docs.overview.featureClipboardBody":
     "Textos e imagens copiados no notebook chegam ao celular na hora. O Android só deixa o Edgepad ler a área de transferência enquanto ele está na tela, então para enviar uma cópia do celular, volte ao Edgepad depois de copiar.",
@@ -57,7 +57,7 @@ const overview = {
     "As réguas mostram o volume, o mudo, o brilho e a posição de reprodução reais do notebook, e acompanham as mudanças feitas no próprio notebook.",
   "docs.overview.featureSendFilesTitle": "Enviar arquivos",
   "docs.overview.featureSendFilesBody":
-    "Mova um arquivo ou uma pasta nos dois sentidos, de qualquer tamanho por Wi-Fi e USB e até 2 GB por Bluetooth. No celular: Controles > Enviar um arquivo, ou Compartilhar. No notebook: o item Enviar um arquivo da bandeja ou da barra de menus, Enviar para no Windows, Abrir com ou arrastar para o ícone no Mac, edgepad --send no Linux. Vários arquivos vão um após o outro, com um cartão de progresso e Tentar de novo para os que falharam. O SHA-256 é verificado e uma transferência interrompida é retomada.",
+    "Mova um arquivo ou uma pasta nos dois sentidos, de qualquer tamanho por Wi-Fi e USB e até 2 GB por Bluetooth. No celular: Controles > Enviar, ou Compartilhar. No notebook: o item de envio na bandeja ou na barra de menus, «Enviar para» no Windows, «Abrir com» ou soltar sobre o ícone no Mac, edgepad --send no Linux. Vários arquivos vão um após o outro com um cartão de progresso e «Tentar de novo» para os que falharem. O SHA-256 é conferido e uma transferência interrompida continua.",
   "docs.overview.featureUpdateTitle": "Atualização no local",
   "docs.overview.featureUpdateBody":
     "Windows, Mac e Linux conferem uma lista assinada de hashes de arquivos antes de se substituírem. O celular oferece Depois e Ignorar esta versão. Instale as duas metades da mesma versão.",
@@ -72,10 +72,10 @@ const overview = {
     "Controles > Estatísticas é uma página com uma lista suspensa de dispositivos. Ela mostra processador, placa de vídeo, memória, discos, bateria e velocidades de download e upload. Testar velocidade, ao lado delas, roda um teste de velocidade só quando você toca nele. Ative Estatísticas do sistema na janela Integrações do notebook.",
   "docs.overview.featureOverlaysTitle": "Sobreposições",
   "docs.overview.featureOverlaysBody":
-    "Relógio, estatísticas, rede, Tocando agora, os botões de mídia e Uso de IA ficam no touchpad como um fundo que nunca recebe toque. Cada um tem 10 ou mais estilos, um tamanho e partes que você pode ocultar. Ative-os em Configurações da superfície > Exibição > Sobreposições.",
+    "Relógio, estatísticas, rede, tocando agora, botões de mídia e uso de IA ficam sobre o touchpad como um fundo que nunca recebe toque. Cada um tem 10 estilos ou mais, um tamanho e partes que podem ser escondidas. Ligue em Configurações > Aparência e sensação > Sobreposições.",
   "docs.overview.featureAppProfilesTitle": "Perfis de apps",
   "docs.overview.featureAppProfilesBody":
-    "Réguas e gestos mudam com o app em primeiro plano no notebook. Desligado por padrão. Windows, Mac e Linux no X11.",
+    "Réguas e gestos mudam com o app em primeiro plano no notebook. Os perfis automáticos vêm ligados. Windows, Mac e Linux com X11.",
   "docs.overview.featureAirMouseTitle": "Mouse aéreo",
   "docs.overview.featureAirMouseBody":
     "Incline o celular para mover o ponteiro enquanto um dedo fica apoiado no touchpad. Ele para no momento em que o dedo sai.",
@@ -90,7 +90,7 @@ const overview = {
     "Um bloco nas Configurações rápidas do Android, e botões de reproduzir/pausar e de volume na notificação do Manter conectado.",
   "docs.overview.featureLaptopNotificationsTitle": "Notificações do notebook",
   "docs.overview.featureLaptopNotificationsBody":
-    "Mostre as notificações do notebook no celular. Desligado por padrão dos dois lados, e só no Linux.",
+    "Mostre no celular os avisos de um notebook Windows ou Linux, e no notebook os do celular. Os dois ficam desligados até você ligar.",
   "docs.overview.featureAiTitle": "Para desenvolvedores: tela de IA",
   "docs.overview.featureAiBody":
     "Opcional, e desligado até ser conectado na janela Integrações do notebook. A tela de IA mostra limites de uso (Claude Code e Codex), gastos e sessões abertas do Claude Code, do Codex, do Gemini CLI e do OpenCode, e permite responder a um pedido de aprovação pelo celular.",

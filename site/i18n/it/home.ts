@@ -5,7 +5,7 @@ const home = {
   "hero.pill": "Telefono · Bluetooth, Wi-Fi, USB · Windows, Mac, Linux",
   "hero.title": "Il tuo portatile, anche da lontano.",
   "hero.lede":
-    "Edgepad trasforma un telefono Android in un touchpad, un telecomando multimediale e un pannello di controllo per un portatile Windows, Mac o Linux tramite un collegamento Bluetooth diretto senza nulla in mezzo; Wi-Fi e USB sono facoltativi. I due dispositivi si associano una volta sola, come delle cuffie, e da lì comunicano direttamente.",
+    "Edgepad trasforma un telefono Android in un touchpad, un telecomando multimediale e un pannello di controllo per un portatile Windows, Mac o Linux, su un collegamento Bluetooth diretto senza nulla in mezzo; Wi-Fi e USB sono facoltativi. I due si accoppiano una volta, come un paio di cuffie, e poi si parlano direttamente. Via Wi-Fi o USB, inoltre, ciascuno può mostrare lo schermo dell’altro o usarne la fotocamera, dove il portatile lo consente.",
   "hero.download": "Download",
   "hero.docs": "Leggi la documentazione",
   "hero.source": "Codice sorgente",
@@ -25,7 +25,7 @@ const home = {
   "facts.laptopValue": "Windows, Mac e Linux",
 
   "demo.eyebrow": "Demo, 2:35",
-  "demo.title": "Ogni funzione, in meno di tre minuti.",
+  "demo.title": "Un giro di una versione precedente, in meno di tre minuti.",
   "demo.captions": "Inglese (come i sottotitoli nel video)",
   "demo.fallback": "Scarica il video demo",
   "demo.chaptersNav": "Capitoli della demo",
@@ -72,7 +72,7 @@ const home = {
     "Una tastiera completa su schermo. Tieni premuti o tocca i tasti modificatori. Si apre in orizzontale.",
   "feature.files.title": "Invia file",
   "feature.files.body":
-    "Sposta un file o una cartella in entrambi i sensi, senza limiti di dimensione via Wi-Fi e USB e fino a 2 GB via Bluetooth, da Controlli › Invia un file, dal foglio di condivisione, oppure dall'area di notifica e da Invia a del portatile. Più file partono uno dopo l'altro e un trasferimento interrotto riprende.",
+    "Sposta un file o una cartella nei due sensi, di qualsiasi dimensione via Wi-Fi e USB e fino a 2 GB via Bluetooth, da Controlli › Invia, dal menu di condivisione, o dall’area di notifica e da «Invia a» del portatile. Più file vanno uno dopo l’altro, e un trasferimento interrotto riprende.",
   "feature.presenter.title": "Presentatore e puntatore laser",
   "feature.presenter.body":
     "Diapositiva successiva e precedente dal telefono, anche con i tasti del volume. Il riquadro laser disegna un punto rosso sul portatile senza lasciare traccia.",
@@ -84,10 +84,10 @@ const home = {
     "Le ultime copie dal portatile e dal telefono. Toccane una per inviarla di nuovo. Windows ha anche un pannello degli appunti con Win+Alt+V.",
   "feature.overlays.title": "Overlay",
   "feature.overlays.body":
-    "Orologio, statistiche, rete e In riproduzione stanno dietro il touchpad e non intercettano mai un tocco, ciascuno in almeno 10 stili. Impostazioni dell'area di controllo › Schermo › Overlay.",
+    "Orologio, statistiche, rete e in riproduzione stanno dietro il touchpad e non ricevono mai un tocco, ciascuno in 10 o più stili. Impostazioni › Aspetto e sensazioni › Overlay.",
   "feature.profiles.title": "Profili app",
   "feature.profiles.body":
-    "Righelli e gesti cambiano con l'app in primo piano sul portatile. Disattivato per impostazione predefinita. Windows, Mac e Linux su X11.",
+    "Righelli e gesti cambiano con l’app in primo piano sul portatile. I profili automatici sono attivi in partenza. Windows, Mac e Linux con X11.",
   "feature.airMouse.title": "Mouse aereo",
   "feature.airMouse.body":
     "Inclina il telefono per muovere il puntatore mentre un dito resta appoggiato sul touchpad. Si ferma quando sollevi il dito.",
@@ -105,7 +105,7 @@ const home = {
     "Il telefono offre Più tardi e Salta questa versione. Windows, Mac e Linux verificano un elenco firmato di hash dei file prima di sostituirsi.",
   "feature.notifications.title": "Notifiche del portatile",
   "feature.notifications.body":
-    "Mostra le notifiche del portatile sul telefono. Disattivato per impostazione predefinita e al momento solo su Linux.",
+    "Mostra sul telefono le notifiche di un portatile Windows o Linux, e sul portatile quelle del telefono. Entrambe sono disattivate finché non le attivi.",
   "feature.ai.title": "Per sviluppatori: schermata IA",
   "feature.ai.body":
     "Facoltativa, spenta finché non la colleghi nella finestra Integrazioni del portatile. Vedi limiti e spesa per sessioni di Claude Code, Codex, Gemini CLI e OpenCode e approva le loro richieste dal telefono.",
@@ -149,7 +149,7 @@ const home = {
   "how.eyebrow": "Come funziona",
   "how.title": "Due programmi, un unico punto d'incontro, nulla in mezzo.",
   "how.lede":
-    "Le alternative sono un'app telecomando che invia solo i tasti multimediali, oppure un'app di desktop remoto che trasmette l'intero schermo e pretende un account e un viaggio in rete di andata e ritorno per cambiare il volume. Edgepad non è nessuna delle due cose.",
+    "Le alternative consuete sono un’app telecomando che invia solo i tasti multimediali o un desktop remoto che chiede un account e un server per cambiare il volume. Edgepad è prima di tutto una superficie di controllo: le viste di schermo e fotocamera sono extra tra i tuoi due dispositivi.",
   "how.pair.title": "Associa una volta, come delle cuffie",
   "how.pair.body":
     "Associa il telefono dalle Impostazioni Bluetooth del portatile e conferma il codice su entrambi i lati. Non c'è alcun account. Wi-Fi e USB sono facoltativi, spenti finché non li attivi nel menu del portatile, e usano un codice di associazione monouso. Il portatile chiede Autorizzare NOME? una volta sola; puoi dimenticare un telefono in seguito in Sicurezza….",
@@ -174,7 +174,7 @@ const home = {
     "Le cornici vanno al portatile. Volume, audio disattivato, luminosità e ciò che è in riproduzione tornano indietro.",
 
   "figure.label":
-    "L'area di controllo del telefono: un righello che avvolge ciascuno dei quattro angoli, tre pulsanti lungo la parte superiore, i controlli multimediali al centro e il touchpad a riempire tutto il resto.",
+    "La superficie di controllo del telefono: un righello in ciascuno dei quattro angoli, quattro pulsanti in alto, gli elementi multimediali al centro e il touchpad in tutto il resto.",
   "figure.title": "L'area di controllo del telefono",
   "figure.volume": "VOL",
   "figure.brightness": "LUM",
@@ -189,11 +189,11 @@ const home = {
   "limits.link":
     "Il collegamento predefinito è il Bluetooth, quindi serve su entrambi i lati e non raggiunge un'altra stanza né internet. Le connessioni Wi-Fi e USB sono facoltative provate con un telefono Android e un portatile Windows, non con un Mac né con un portatile Linux.",
   "limits.testing":
-    "Mac e Linux sono ancora in fase di test. Usali a tuo rischio. La versione 5.0.0 è stata provata su un telefono Android e un portatile Windows; le app Mac e Linux sono verificate da test automatici in CI e non sono confermate su un dispositivo reale, e la build Linux arm64 non è mai stata eseguita su uno.",
+    "Mac e Linux sono ancora in prova. Usali a tuo rischio. Le app per telefono Android e portatile Windows sono state usate su dispositivi reali; quelle per Mac e Linux sono controllate soprattutto da test automatici in CI, e la build Linux arm64 non è mai stata eseguita su un dispositivo.",
   "limits.release":
-    "Telefono e portatile devono provenire dalla stessa versione. Una metà 5.x rifiuta una metà 4.x e indica quale lato aggiornare.",
+    "Telefono e portatile devono venire dalla stessa versione. Una metà 6.x parla il protocollo 7, rifiuta una metà più vecchia e dice quale lato aggiornare.",
   "limits.system":
-    "Alcune funzioni dipendono dal sistema: le notifiche del portatile funzionano solo su Linux, i profili app su Windows, Mac e Linux su X11, e il pannello appunti Win+Alt+V su Windows.",
+    "Alcune funzioni dipendono dal sistema: il telefono mostra le notifiche del portatile solo da Windows e Linux, la webcam richiede Windows 11, i profili per app funzionano su Windows, Mac e Linux con X11, e il pannello appunti Win+Alt+V è di Windows.",
   "limits.requirements":
     "La metà portatile richiede Windows 10 versione 2004 o successiva (64 bit), macOS 13 o successivo, oppure un portatile Linux a 64 bit con BlueZ. La metà telefono richiede Android 10 o successivo.",
   "limits.unsigned":

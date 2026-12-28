@@ -9,7 +9,7 @@ const overview = {
   "docs.overview.p1":
     "它适合电脑不在手边而在房间另一头的时候：比如接在电视上、放在没坐人的书桌扩展坞上，或者放在鼠标接收器信号够不到的地方。",
   "docs.overview.p2":
-    "常见替代方案要么是只能发媒体键的遥控应用，要么是串流整个屏幕、需要账号且调个音量都要绕一圈网络的远程桌面应用。Edgepad 两者都不是。手机和电脑像耳机一样配对一次，之后就直连通信：无需账号，也没有会变慢或宕机的中间服务。",
+    "常见的替代方案是只能发送媒体键的遥控应用，或者调个音量也要账号和服务器的远程桌面应用。Edgepad 首先是一块控制面板。手机和电脑像耳机一样配对一次，之后直接通信：没有账号，中间也没有可能变慢或宕机的服务。",
   "docs.overview.p3":
     "默认连接的代价来自蓝牙本身：两端都需要支持蓝牙，且无法跨房间远距离或经由互联网连接。Wi-Fi 和 USB 连接是可选的，在电脑菜单中开启前保持关闭，目前已用一部 Android 手机和一台 Windows 电脑测试过，尚未在 Mac 或 Linux 电脑上测试。",
   "docs.overview.featuresHeading": "功能一览",
@@ -33,10 +33,10 @@ const overview = {
     "在触控板上按住两根手指不动直到线条变为实线，然后抬起一根手指并用另一根绘制。笔画会与“设置”中绘制的图形进行匹配，匹配成功后执行对应的电脑操作、宏，或者操控区自身的隐藏标尺和媒体或锁定功能。",
   "docs.overview.featureMacrosTitle": "宏按钮",
   "docs.overview.featureMacrosBody":
-    "电脑可在系统托盘或菜单栏菜单中配置最多 1000 个宏（Linux 上使用文本文件；5.5 之前的手机显示前 15 个）：用于打开应用、文档、文件夹或网址，触发录制的快捷键，输入文字或运行命令。手机只发送槽位编号，从不发送要执行的内容。最多 12 个文件夹会在手机上显示为标签，文件夹也可以设为场景：轻点一次即可打开或置前该场景中的所有应用，并可先关闭其他场景的应用。屏幕一次显示 2 到 10 个宏，其余分布在可滑动切换的页面上。长按按钮可拖动排序，也可以从电脑的应用列表中添加。",
+    "电脑在托盘或菜单栏菜单中最多填写 1,000 个宏（Linux 上用文本文件；低于 5.5 的手机显示前 15 个）：打开应用、文档、文件夹或网址，按下录制的快捷键，输入文本或运行命令。手机只发送槽位编号，从不发送执行内容。手机上最多 12 个文件夹，文件夹可以是场景：点一下即打开或前置其中所有应用，并可先关闭其他场景的应用。一屏最多显示 15 个，其余在滑动翻页中。长按按钮可拖动排序，也可在手机上从电脑的应用中挑选添加。",
   "docs.overview.featureControlsTitle": "控制",
   "docs.overview.featureControlsBody":
-    "操控区上的一个按钮会打开磁贴弹出窗口：键盘、手柄、宏、标注、截取、剪贴板、演示、发送文件和状态，开启“开发者模式”并连接工具后还会显示“开发者”（AI）。顶栏为控制、输入、锁定和设置。手机仅显示电脑支持的功能，磁贴下方的“编辑”可隐藏、显示和拖动它们。",
+    "界面上的一个按钮打开磁贴窗口：键盘、游戏手柄、宏、标注、截取、剪贴板、演示器、发送、屏幕和统计，以及在开启开发者模式并连接工具后出现的开发者。顶行是控制、输入、锁定和设置。电脑只显示它能做的功能，磁贴下方的编辑可以隐藏、显示和拖动它们。",
   "docs.overview.featureClipboardTitle": "共享剪贴板",
   "docs.overview.featureClipboardBody":
     "在电脑上复制的文字和图片会立即发送到手机。Android 仅允许 Edgepad 在前台显示时读取剪贴板，因此要从手机发送复制的内容，复制后请切回 Edgepad。",
@@ -57,7 +57,7 @@ const overview = {
     "标尺会显示电脑的实际音量、静音状态、亮度和播放进度，并同步反映电脑上的改动。",
   "docs.overview.featureSendFilesTitle": "发送文件",
   "docs.overview.featureSendFilesBody":
-    "支持双向传输文件或文件夹，通过 Wi-Fi 和 USB 传输不限大小，通过蓝牙传输最大 2 GB。从手机发送：选择“控制 > 发送文件”或使用“分享”。从电脑发送：使用系统托盘或菜单栏的“发送文件”、Windows 上的“发送到”、Mac 上的“打开方式”或拖放到图标上，Linux 上使用 edgepad --send。多个文件会依次发送，显示进度卡片，失败的文件可点击“重试”。传输会校验 SHA-256，中断后可续传。",
+    "双向传输文件或文件夹，Wi-Fi 和 USB 不限大小，蓝牙最大 2 GB。手机端：控制 > 发送，或分享。电脑端：托盘或菜单栏中的发送项、Windows 的“发送到”、Mac 的“打开方式”或拖到图标上、Linux 的 edgepad --send。多个文件依次传输并显示进度卡片，失败的可以“重试”。会校验 SHA-256，中断后可续传。",
   "docs.overview.featureUpdateTitle": "原地更新",
   "docs.overview.featureUpdateBody":
     "Windows、Mac 和 Linux 在替换自身前会校验经过签名的文件哈希列表。手机提供“稍后”和“跳过此版本”。两端请从同一版本安装。",
@@ -72,10 +72,10 @@ const overview = {
     "“控制 > 状态”是一个带设备下拉菜单的页面，显示处理器、显卡、内存、磁盘、电池以及下载和上传速度。旁边的“测速”仅在你轻点时运行。请在电脑的“集成”窗口中开启系统状态。",
   "docs.overview.featureOverlaysTitle": "叠加层",
   "docs.overview.featureOverlaysBody":
-    "时钟、状态、网络、正在播放、媒体按钮和 AI 用量可作为背景叠加在触控板上，完全不拦截触控操作。每项都提供 10 种或更多样式，并可调整大小和隐藏部分内容。可在“操控区设置 > 显示 > 叠加层”中开启。",
+    "时钟、统计、网络、正在播放、媒体按钮和 AI 用量作为绝不拦截触摸的背景显示在触控板上。每种都有 10 种以上样式、尺寸和可隐藏的部分。在设置 > 外观和手感 > 叠加层中开启。",
   "docs.overview.featureAppProfilesTitle": "应用配置",
   "docs.overview.featureAppProfilesBody":
-    "标尺和手势会随电脑上当前位于前台的应用自动切换。默认关闭。支持 Windows、Mac 以及 X11 上的 Linux。",
+    "标尺和手势随电脑前台应用切换。自动配置文件默认开启。支持 Windows、Mac 和 X11 下的 Linux。",
   "docs.overview.featureAirMouseTitle": "空中鼠标",
   "docs.overview.featureAirMouseBody":
     "手指放在触控板上时倾斜手机即可移动指针。手指抬起时立即停止。",
@@ -90,7 +90,7 @@ const overview = {
     "在 Android 快捷设置中提供磁贴，并在“保持连接”通知中提供播放/暂停和音量按钮。",
   "docs.overview.featureLaptopNotificationsTitle": "笔记本通知",
   "docs.overview.featureLaptopNotificationsBody":
-    "在手机上显示笔记本通知。两端默认均为关闭状态，且仅支持 Linux。",
+    "在手机上显示 Windows 或 Linux 电脑的通知，在电脑上显示手机的通知。两项在开启前均为关闭。",
   "docs.overview.featureAiTitle": "开发者：AI 界面",
   "docs.overview.featureAiBody":
     "可选功能，在电脑的“集成”窗口中连接前保持关闭。AI 界面显示用量上限（Claude Code 和 Codex）、消费金额，以及 Claude Code、Codex、Gemini CLI 和 OpenCode 的当前会话，并允许你在手机上回应审批请求。",

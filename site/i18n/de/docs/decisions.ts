@@ -31,7 +31,7 @@ const decisions = {
     "Beide Testreihen lesen protocol/frames.txt und protocol/actions.txt zur Laufzeit, also steuert eine einzige Datei die Prüfungen in zwei Codebasen, und eine einseitige Änderung am Codec lässt einen Test fehlschlagen. Reiner Text statt JSON, weil org.json ein Stub ist, der in JVM-Unit-Tests eine Ausnahme wirft.",
   "docs.decisions.viewsQ": "Warum Plattform-Views unter Android statt Compose?",
   "docs.decisions.viewsA":
-    "AGP 9 kompiliert Kotlin selbst, und seine Migrationsanleitung sagt nichts über das Compose-Compiler-Plugin darunter. Die Steuerfläche muss ohnehin eine eigene View sein, für rohe MotionEvents und ungepufferte Weitergabe. Das Ergebnis ist, dass JUnit die einzige Abhängigkeit der App ist.",
+    "AGP 9 kompiliert Kotlin selbst, und sein Migrationsleitfaden sagt nichts über das Compose-Compiler-Plugin darunter. Die Steuerfläche muss ohnehin eine eigene View sein, wegen roher MotionEvents und ungepufferter Verteilung. Das Ergebnis: Die App braucht sehr wenige Abhängigkeiten.",
   "docs.decisions.trustQ":
     "Warum Vertrauen beim ersten Mal statt eines Kopplungscodes?",
   "docs.decisions.trustA":
@@ -77,7 +77,7 @@ const decisions = {
     "Der Laptop sendet den Namen der App als TEXT-Art 1, und das Handy zeichnet ihren ersten Buchstaben in einen Ring. Die Bitmap des Symbols zu senden ergäbe viel größere Frames über RFCOMM, und Win32- und paketierte Apps legen ihre Symbole an verschiedenen Orten ab. Logos der Player, die als SVG geliefert werden, werden genau so gezeichnet, wie sie geliefert werden.",
   "docs.decisions.themeQ": "Warum nutzt das Design den Nachtmodus des Systems pro App?",
   "docs.decisions.themeA":
-    "UiModeManager.setApplicationNightMode merkt sich das System, deshalb speichert Edgepad dafür keine eigene Einstellung. Die Steuerfläche ist schwarz auf weiß oder weiß auf schwarz; eine Akzentfarbe gibt es im Produkt nicht.",
+    "UiModeManager.setApplicationNightMode merkt sich das System, daher notiert Edgepad ab Android 12 nur, was Sie gewählt haben. Die Fläche ist Schwarz auf Weiß oder Weiß auf Schwarz, mit einer Akzentfarbe.",
   "docs.decisions.singleinstanceQ":
     "Warum bittet eine neue Laptop-Kopie die alte, sich zu beenden?",
   "docs.decisions.singleinstanceA":

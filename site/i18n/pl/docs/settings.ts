@@ -7,18 +7,18 @@ const settings = {
   "docs.settings.lede":
     "Wszystko jest zapisane w jednym pliku SharedPreferences. Pozycje suwaków i mapa gestów są przechowywane pod nazwą wartości wyliczeniowej (enum), więc zmiana numeracji akcji nigdy nie spowoduje po cichu przemapowania rogu.",
   "docs.settings.intro":
-    "Każdy ekran ma własne ustawienia pod swoją ikoną koła zębatego, a opcje danej funkcji znajdują się tylko tam. Od wersji 4.0.0 dawny pojedynczy ekran ustawień jest w ten sposób podzielony. Ekran Ustawienia na telefonie ma sekcje w tej kolejności: Powierzchnia, Klawiatura, Gamepad, Makra, Prezenter, Przechwytywanie i adnotacje, Schowek i pliki, Programista, Urządzenia i połączenie, Wygląd aplikacji, Język, Pomoc oraz O aplikacji i aktualizacje. Sekcja Przechwytywanie i adnotacje zawiera też kolor, grubość i krycie pisaka.",
-  "docs.settings.cardSurfaceTitle": "Ustawienia powierzchni",
+    "Telefon ma jeden ekran Ustawień z wyszukiwarką i otwiera go każdy przycisk ustawień. Jego grupy to Połączenie, Touchpad i suwaki, Ekrany i narzędzia, Wygląd i działanie oraz Pomoc. Nakładki mają własny wiersz, pierwszy w Wygląd i działanie.",
+  "docs.settings.cardSurfaceTitle": "Touchpad i suwaki",
   "docs.settings.cardSurfaceBody":
-    "Z ikony koła zębatego na powierzchni sterowania: Touchpad (prędkość wskaźnika i przewijania, przewijanie naturalne, przypisanie gestów trzema i czterema palcami oraz podpowiedzi na ekranie — domyślnie wyłączone), Kształty (rysowanie, przypisywanie, usuwanie), Przytrzymanie jednym palcem, Suwaki (Rogi i Podziel rogi, Profile aplikacji, Działanie suwaków — czułość przesuwania, wspólna lub osobna dla rodzaju, długość i wysokość suwaka, drgnięcia haptyczne, przyciąganie do okrągłych wartości z podglądem na żywo — Ukryj suwaki oraz Pływające pokrętła) i Wyświetlanie (Nakładki oraz Tło: kolor elementów sterujących, kolor, gradient lub obraz za powierzchnią oraz siatka, kropki lub szachownica na niej).",
-  "docs.settings.cardControlsTitle": "Klawiatura, gamepad i makra",
+    "Gesty (co robi nieruchomy palec, mapa trzech i czterech palców, Kształty, szybkość wskaźnika i przewijania, naturalne przewijanie), Suwaki (Rogi i Dzielone rogi, Czucie suwaków, Ukryj suwaki, Pływające suwaki) i Profile aplikacji.",
+  "docs.settings.cardControlsTitle": "Ekrany i narzędzia",
   "docs.settings.cardControlsBody":
-    "Każdy ekran ma własną ikonę koła zębatego i przechowuje wyłącznie ustawienia swojego elementu: rozmiar tekstu na klawiaturze, układ i bibliotekę układów gamepada, liczbę makr wyświetlanych na stronie, to, czy przycisk makra pokazuje samą ikonę czy ikonę z etykietą, oraz dodawanie makr z listy aplikacji laptopa.",
-  "docs.settings.cardSystemTitle": "Ustawienia systemowe",
+    "Sterowanie (rozmiar ikon, etykiety, kafelki na stronę), Klawiatura, edytor układów gamepada, Makra (ile na stronie, ikony i etykiety, dodawanie z aplikacji laptopa), Przechwytywanie i adnotacje oraz Prezenter.",
+  "docs.settings.cardSystemTitle": "Połączenie, Wygląd i działanie, Pomoc",
   "docs.settings.cardSystemBody":
-    "Z ikony koła zębatego na ekranie Urządzenia lub z ostatniego wiersza Ustawień powierzchni — wyłącznie to, co dotyczy całej aplikacji: laptop, motyw, orientacja pionowa lub pozioma, Utrzymuj połączenie w tle, Język (15 języków na Androidzie 13 i nowszym), przewodnik oraz aktualizacje. Przewodnik otwiera się przy pierwszym uruchomieniu i można go ponownie otworzyć tutaj.",
+    "Połączenie zawiera twoje laptopy i Udostępnianie (schowek, powiadomienia, aparat, sterowanie z laptopa, liczba klatek). Wygląd i działanie zawiera Nakładki, wygląd (motyw, orientacja, język, tło) i ułatwienia dostępu. Pomoc zawiera przewodnik, Tryb programisty i Informacje o Edgepad z aktualizacjami.",
   "docs.settings.themeP":
-    "Motyw wykorzystuje systemowy tryb nocny dla pojedynczej aplikacji ustawiany przez `UiModeManager.setApplicationNightMode`, więc Edgepad nie zapisuje własnego ustawienia motywu. Pozycje elementów multimediów są przechowywane jako ułamki szerokości i wysokości powierzchni sterowania, więc układ stworzony w pionie zachowuje swój kształt w poziomie.",
+    "Od Androida 12 motyw jest stosowany przez systemowy tryb nocny dla aplikacji, ustawiany przez `UiModeManager.setApplicationNightMode`; Edgepad pamięta też, czy wybrano Systemowy, Ciemny czy Jasny. Pozycje elementów multimediów zapisywane są jako ułamki szerokości i wysokości powierzchni, więc układ z pionu zachowuje kształt w poziomie.",
   "docs.settings.orientationP":
     "Orientacja jest przełącznikiem (pionowa lub pozioma), a nie swobodnym obrotem. Od wersji 4.0.0 dotyczy każdego ekranu z wyjątkiem klawiatury, gamepada i edytora gamepada, które zawsze pozostają poziome. Od wersji 3.0.0 do 4.0.0 dotyczyła tylko powierzchni sterowania oraz dwóch obszarów ją zastępujących: edytora układu multimediów i płótna kształtów; każdy inny ekran podążał za telefonem.",
   "docs.settings.devicesHeading": "Urządzenia i połączenie",
