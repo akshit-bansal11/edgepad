@@ -352,6 +352,24 @@ public sealed class CodexWatcherTests : IDisposable
     }
 
     [Fact]
+    public void TheWeekCountsAllThatASessionBegunBeforeItUsedInIt()
+    {
+        string At(TimeSpan ago, long input) => RolloutText.Count("null", input).Replace(
+            "\"timestamp\":\"x\"", $"\"timestamp\":\"{(now - ago).UtcDateTime.ToString("o", CultureInfo.InvariantCulture)}\"", StringComparison.Ordinal);
+        var begun = TimeSpan.FromDays(9);
+        var used = TimeSpan.FromDays(3);
+        Rollout(now - begun, "rollout-going.jsonl", RolloutText.Join(RolloutText.Meta, At(begun, 100), At(used, 160), At(TimeSpan.Zero, 250)));
+        Rollout(now - begun, "rollout-rested.jsonl", RolloutText.Join(RolloutText.Meta, At(begun, 100), At(used, 160)), used);
+        Watcher.SetWatch(CodexWatcher.AiBit);
+
+        Watcher.Poll();
+
+        // Going: 150 in the week, 90 of them today. Rested: 60 in the week, none today.
+        var spend = Assert.Single(Spend.Snapshot());
+        Assert.Equal((90L, 210L, 410L), (spend.TokToday, spend.TokWeek, spend.TokMonth));
+    }
+
+    [Fact]
     public void SpendBucketsFilesByTheirFolderDate()
     {
         Today("rollout-today.jsonl", Fixture, TimeSpan.FromHours(3));

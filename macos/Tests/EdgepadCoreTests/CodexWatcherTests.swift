@@ -338,6 +338,31 @@ final class CodexWatcherTests: XCTestCase {
         XCTAssertEqual(spend.snapshot().map(\.tokWeek), [1500])
     }
 
+    func testTheWeekCountsAllThatASessionBegunBeforeItUsedInIt() throws {
+        let format = ISO8601DateFormatter()
+        format.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        func at(_ ago: TimeInterval, _ input: Int) -> String {
+            let time = format.string(from: now.addingTimeInterval(-ago))
+            return RolloutText.count("null", input: input, cached: 0, output: 0)
+                .replacingOccurrences(of: #""timestamp":"x""#, with: "\"timestamp\":\"\(time)\"")
+        }
+        let begun = 9 * 24 * hours
+        let used = 3 * 24 * hours
+        let model = RolloutText.context("gpt-5.2-codex")
+        let going = RolloutText.join(model, at(begun, 100), at(used, 160), at(0, 250))
+        let rested = RolloutText.join(model, at(begun, 100), at(used, 160))
+        try rollout(now.addingTimeInterval(-begun), "rollout-going.jsonl", going, age: 1)
+        try rollout(now.addingTimeInterval(-begun), "rollout-rested.jsonl", rested, age: used)
+        watcher.setWatch(CodexWatcher.aiBit)
+
+        watcher.poll()
+
+        // Going: 150 in the week, 90 of them today. Rested: 60 in the week, none today.
+        XCTAssertEqual(spend.snapshot().map(\.tokToday), [90])
+        XCTAssertEqual(spend.snapshot().map(\.tokWeek), [210])
+        XCTAssertEqual(spend.snapshot().map(\.tokMonth), [410])
+    }
+
     func testAModelWithNoPriceCountsTokensNotCentsAndIsReported() throws {
         let text = RolloutText.join(
             RolloutText.context("gpt-5.2-codex"), RolloutText.count("null", input: 1000, cached: 200, output: 100))

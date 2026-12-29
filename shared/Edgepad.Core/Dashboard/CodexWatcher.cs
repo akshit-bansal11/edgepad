@@ -53,6 +53,7 @@ internal sealed class CodexWatcher : IDisposable
     private readonly Dictionary<string, (long Size, long Ticks, RolloutTail Tail)> tails = [];
     private readonly Dictionary<string, CacheEntry> cache = [];
     private readonly Dictionary<string, (DateOnly Day, RolloutTotals Totals)> midnight = [];
+    private readonly Dictionary<string, (DateOnly Day, RolloutTotals Totals)> weekStart = [];
     private IDisposable? timer;
     private readonly Dictionary<object, int> watches = [];
     private int watch;
@@ -358,24 +359,24 @@ internal sealed class CodexWatcher : IDisposable
                     tokWeek += totals.Tokens;
                     centsWeek += cents;
                 }
+                else if (Since(weekStart, file, totals, start7) is { } used)
+                {
+                    // A session begun before the week and used in it: all it used since the week's first midnight.
+                    tokWeek += used.Tokens;
+                    centsWeek += OpenAiPrices.TryGet(totals.Model, out var rate) ? OpenAiPrices.Cents(rate, used) : 0L;
+                }
 
                 if (day == today)
                 {
                     tokDay += totals.Tokens;
                     centsDay += cents;
                 }
-                else if (SinceMidnight(file, totals, today) is { } since)
+                else if (Since(midnight, file, totals, today) is { } since)
                 {
                     // A session begun on an earlier day and still going: what it used today, by each event's own time.
                     // ponytail: a session begun over 30 days ago is not looked at.
-                    var sinceCents = OpenAiPrices.TryGet(totals.Model, out var rate) ? OpenAiPrices.Cents(rate, since) : 0L;
                     tokDay += since.Tokens;
-                    centsDay += sinceCents;
-                    if (day < start7)
-                    {
-                        tokWeek += since.Tokens;
-                        centsWeek += sinceCents;
-                    }
+                    centsDay += OpenAiPrices.TryGet(totals.Model, out var rate) ? OpenAiPrices.Cents(rate, since) : 0L;
                 }
             }
         }
@@ -428,26 +429,29 @@ internal sealed class CodexWatcher : IDisposable
         return totals;
     }
 
-    /// <summary>Today's share of a file written today, or null. What it held at midnight is read once a day.</summary>
-    private RolloutTotals? SinceMidnight(FileInfo file, RolloutTotals totals, DateOnly today)
+    /// <summary>
+    /// What a file written since <paramref name="from"/> has used from that day's midnight on, or null. What it held then is
+    /// read once a day.
+    /// </summary>
+    private RolloutTotals? Since(Dictionary<string, (DateOnly Day, RolloutTotals Totals)> baselines, FileInfo file, RolloutTotals totals, DateOnly from)
     {
-        if (DateOnly.FromDateTime(file.LastWriteTimeUtc.ToLocalTime()) < today)
+        if (DateOnly.FromDateTime(file.LastWriteTimeUtc.ToLocalTime()) < from)
         {
             return null;
         }
 
-        if (!midnight.TryGetValue(file.FullName, out var held) || held.Day != today)
+        if (!baselines.TryGetValue(file.FullName, out var held) || held.Day != from)
         {
             try
             {
                 using var stream = open(file.FullName);
-                if (CodexRollout.Before(stream, new DateTimeOffset(today.ToDateTime(TimeOnly.MinValue, DateTimeKind.Local))) is not { } before)
+                if (CodexRollout.Before(stream, new DateTimeOffset(from.ToDateTime(TimeOnly.MinValue, DateTimeKind.Local))) is not { } before)
                 {
                     return null;
                 }
 
-                held = (today, before);
-                midnight[file.FullName] = held;
+                held = (from, before);
+                baselines[file.FullName] = held;
             }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException)
             {

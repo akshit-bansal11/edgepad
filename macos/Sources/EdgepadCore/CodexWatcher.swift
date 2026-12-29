@@ -63,6 +63,7 @@ public final class CodexWatcher {
     private var cache: [String: CacheEntry] = [:]
     /// What resumed sessions had used before today.
     private var earlier: [String: (size: Int64, stamp: Int64, day: Date, totals: RolloutTotals)] = [:]
+    private var weekStart: [String: (day: Date, totals: RolloutTotals)] = [:]
     private var timer: Stoppable?
     private var watch = 0
     private var usageIn = 0
@@ -279,6 +280,11 @@ public final class CodexWatcher {
                 if day >= start7 {
                     tokWeek += totals.tokens
                     centsWeek += cents
+                } else if file.mtime >= start7, let before = totalsBeforeWeek(file, start7) {
+                    // Begun before the week and used in it: all it used since the week's first midnight.
+                    tokWeek += max(0, totals.tokens - before.tokens)
+                    let price = OpenAiPrices.price(totals.model)
+                    centsWeek += price.map { max(0, cents - OpenAiPrices.cents($0, before)) } ?? 0
                 }
                 if day == today {
                     tokDay += totals.tokens
@@ -341,13 +347,26 @@ public final class CodexWatcher {
         if let hit = earlier[file.path], hit.size == file.size, hit.stamp == file.stamp, hit.day == day {
             return hit.totals
         }
-        let format = ISO8601DateFormatter()
-        format.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-        guard let source = try? open(file.path),
-            let totals = try? CodexRollout.totals(source, before: format.string(from: day))
-        else { return nil }
+        guard let totals = readBefore(file, day) else { return nil }
         earlier[file.path] = (file.size, file.stamp, day, totals)
         return totals
+    }
+
+    /// What the file held before the week's first day, read once a day: what came before that day no longer changes.
+    private func totalsBeforeWeek(_ file: Rollout, _ start7: Date) -> RolloutTotals? {
+        if let hit = weekStart[file.path], hit.day == start7 {
+            return hit.totals
+        }
+        guard let totals = readBefore(file, start7) else { return nil }
+        weekStart[file.path] = (start7, totals)
+        return totals
+    }
+
+    private func readBefore(_ file: Rollout, _ day: Date) -> RolloutTotals? {
+        let format = ISO8601DateFormatter()
+        format.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        guard let source = try? open(file.path) else { return nil }
+        return try? CodexRollout.totals(source, before: format.string(from: day))
     }
 
     // ---- files
