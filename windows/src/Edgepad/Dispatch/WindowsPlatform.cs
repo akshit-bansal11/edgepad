@@ -290,11 +290,16 @@ internal sealed class WindowsPlatform(
     /// </summary>
     private bool Media(MediaCommand command, Keys key)
     {
-        if (PressesMediaKey(media.Send(command), media.HasPlayer))
+        var sent = media.Send(command);
+        var pressed = PressesMediaKey(sent, media.HasPlayer);
+        if (pressed)
         {
             input.Chord(key);
         }
 
+        // A command that works leaves no other trace, and a player paused by surprise has to be traceable.
+        var way = pressed ? "media key" : !sent ? "not sent" : media.ShowsVlc ? "VLC key" : "player command";
+        Log.Write($"Media {command} from the phone: {way}");
         return true;
     }
 
