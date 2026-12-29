@@ -13,6 +13,9 @@ object PadAxis {
     const val MAX = 32_767
     const val MIN = -32_768
 
+    /** XINPUT_GAMEPAD_RIGHT_THUMB_DEADZONE: games ignore right-stick values up to this, so a push starts here. */
+    const val RIGHT_STICK_FLOOR = 8_689
+
     /** A trigger is one byte of pull, 0 for released. */
     const val TRIGGER_MAX = 255
 
@@ -21,12 +24,13 @@ object PadAxis {
     /**
      * One axis of a stick. [offset] is that axis' part of the thumb's offset from the centre, [distance]
      * the whole offset's length, [travel] how far the thumb can be pushed at all, and [deadZone] how far
-     * it may go while still meaning nothing.
+     * it may go while still meaning nothing. [floor] is the magnitude sent as soon as the thumb leaves it.
      *
-     * The dead zone is taken out of the magnitude and what is left is stretched back over the whole range,
-     * so the first pixel past the dead zone is a nudge rather than a jump and the rim is exactly full
-     * deflection. The magnitude is scaled rather than each axis on its own, which is what keeps a diagonal
-     * pointing where the thumb does instead of squaring the circle the thumb moves in.
+     * The dead zone is taken out of the travel and what is left is stretched over [floor] to [MAX], so the
+     * rim is exactly full deflection. With no floor the first pixel past the dead zone is a nudge; with one
+     * it is [floor] at once, for a stick whose small values the game throws away. The magnitude is scaled
+     * rather than each axis on its own, which is what keeps a diagonal pointing where the thumb does instead
+     * of squaring the circle the thumb moves in.
      *
      * A thumb that has not moved sits at distance 0, which is inside any dead zone, so the division below
      * is never by zero — and it must not be, since [roundToInt] throws on a NaN rather than rounding it.
@@ -36,10 +40,13 @@ object PadAxis {
         distance: Float,
         travel: Float,
         deadZone: Float,
+        floor: Int = 0,
     ): Int {
         if (distance <= deadZone || travel <= deadZone) return 0
         val magnitude = ((distance - deadZone) / (travel - deadZone)).coerceAtMost(1f)
-        return (offset / distance * magnitude * MAX).roundToInt().coerceIn(MIN, MAX)
+        // Written so that a floor of 0 leaves the magnitude bit for bit as it was.
+        val lifted = magnitude + (1f - magnitude) * floor / MAX
+        return (offset / distance * lifted * MAX).roundToInt().coerceIn(MIN, MAX)
     }
 
     /**

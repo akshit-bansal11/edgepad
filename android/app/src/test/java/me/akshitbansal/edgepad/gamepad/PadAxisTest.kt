@@ -49,6 +49,35 @@ class PadAxisTest {
     }
 
     @Test
+    fun theLeftStickSendsWhatItAlwaysHas() {
+        assertEquals(5_782, PadAxis.stick(30f, 30f, TRAVEL, DEAD))
+        assertEquals(13_492, PadAxis.stick(50f, 50f, TRAVEL, DEAD))
+        assertEquals(23_130, PadAxis.stick(75f, 75f, TRAVEL, DEAD))
+    }
+
+    @Test
+    fun theRightStickStartsPastTheGamesDeadZone() {
+        assertEquals(0, right(0f))
+        assertEquals(0, right(RIGHT_DEAD))
+        assertTrue(right(RIGHT_DEAD + 0.1f) >= PadAxis.RIGHT_STICK_FLOOR)
+        assertEquals(19_681, right(50f))
+        assertEquals(PadAxis.MAX, right(TRAVEL))
+    }
+
+    @Test
+    fun aDiagonalOnTheRightStickKeepsItsDirection() {
+        val distance = hypot(60f, 80f)
+        val x = PadAxis.stick(60f, distance, TRAVEL, RIGHT_DEAD, PadAxis.RIGHT_STICK_FLOOR)
+        val y = PadAxis.stick(80f, distance, TRAVEL, RIGHT_DEAD, PadAxis.RIGHT_STICK_FLOOR)
+        assertEquals(0.75f, x.toFloat() / y, 0.001f)
+        assertTrue("$x $y", x <= PadAxis.MAX && y <= PadAxis.MAX)
+    }
+
+    /** A straight push of the right stick. */
+    private fun right(distance: Float): Int =
+        PadAxis.stick(distance, distance, TRAVEL, RIGHT_DEAD, PadAxis.RIGHT_STICK_FLOOR)
+
+    @Test
     fun aTriggerCountsFromTheTopEdgeAndIsFullFromTheMiddleDown() {
         assertEquals(64, PadAxis.trigger(-HALF_HEIGHT, HALF_HEIGHT))
         assertEquals(160, PadAxis.trigger(-HALF_HEIGHT / 2, HALF_HEIGHT))
@@ -66,6 +95,7 @@ class PadAxisTest {
     private companion object {
         const val TRAVEL = 100f
         const val DEAD = 15f
+        const val RIGHT_DEAD = 8f
         const val HALF_HEIGHT = 20f
     }
 }

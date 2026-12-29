@@ -714,12 +714,14 @@ class GamepadScreen(
                     // The axes come from the same clamped offset the thumb is drawn at, so what the player
                     // sees and what the laptop is told cannot drift apart. Y is negated because the screen
                     // grows downwards and XInput's axis grows up.
-                    val slot = if (binding.side == Binding.Side.RIGHT) RX else LX
+                    val right = binding.side == Binding.Side.RIGHT
+                    val slot = if (right) RX else LX
                     val reach = travel(i)
                     val distance = hypot(thumbOffX[i], thumbOffY[i])
-                    val dead = reach * STICK_AXIS_DEAD_ZONE
-                    padState[slot] = PadAxis.stick(thumbOffX[i], distance, reach, dead)
-                    padState[slot + 1] = PadAxis.stick(-thumbOffY[i], distance, reach, dead)
+                    val dead = reach * if (right) RIGHT_STICK_AXIS_DEAD_ZONE else STICK_AXIS_DEAD_ZONE
+                    val floor = if (right) PadAxis.RIGHT_STICK_FLOOR else 0
+                    padState[slot] = PadAxis.stick(thumbOffX[i], distance, reach, dead, floor)
+                    padState[slot + 1] = PadAxis.stick(-thumbOffY[i], distance, reach, dead, floor)
                 }
             }
         }
@@ -810,12 +812,18 @@ class GamepadScreen(
             const val STICK_DEAD_ZONE = 0.20f
 
             /**
-             * The analog stick's dead zone, as a fraction of the thumb's travel rather than of the control's
+             * The left analog stick's dead zone, as a fraction of the thumb's travel rather than of the control's
              * size. [STICK_DEAD_ZONE] is measured against a finger that may be anywhere on the screen, while
              * the thumb is clamped to the rim: the same 0.20 of the diameter would be well over half of the
              * travel and the stick would feel like it barely moved.
              */
             const val STICK_AXIS_DEAD_ZONE = 0.15f
+
+            /**
+             * The right stick's: small enough to answer early, large enough that a finger landing a few
+             * pixels off centre does not jerk the view.
+             */
+            const val RIGHT_STICK_AXIS_DEAD_ZONE = 0.08f
             const val STICK_THUMB_RATIO = 0.35f
 
             // A pressed key sinks this far, this fast in and out. The signal never waits for either.
