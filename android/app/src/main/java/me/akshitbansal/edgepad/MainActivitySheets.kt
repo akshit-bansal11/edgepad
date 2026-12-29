@@ -152,7 +152,9 @@ private fun MainActivity.openSend() {
 private fun MainActivity.openClipboardHistory() {
     val owner = surface ?: return
     clipboardSheet?.dismiss()
-    clipboardSheet = ClipboardSheet(ui, clipboard.history, onSend = this::sendAgain).also { it.show(owner) }
+    clipboardSheet = ClipboardSheet(ui, clipboard.history, onSend = this::sendAgain)
+    // Only Controls opens this sheet, so Back lands there again, as from the screens its other tiles open.
+    clipboardSheet?.show(owner) { if (connected) openControls(ControlsPopup.Target.CLIPBOARD) }
     sheets.add("clipboard") { clipboardSheet?.dismiss() }
 }
 
