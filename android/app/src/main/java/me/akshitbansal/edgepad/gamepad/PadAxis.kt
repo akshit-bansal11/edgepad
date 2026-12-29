@@ -16,6 +16,8 @@ object PadAxis {
     /** A trigger is one byte of pull, 0 for released. */
     const val TRIGGER_MAX = 255
 
+    private const val TRIGGER_TOUCH = 64
+
     /**
      * One axis of a stick. [offset] is that axis' part of the thumb's offset from the centre, [distance]
      * the whole offset's length, [travel] how far the thumb can be pushed at all, and [deadZone] how far
@@ -42,14 +44,16 @@ object PadAxis {
 
     /**
      * How far a trigger is pulled. [offset] is how far below the control's centre the finger is and
-     * [halfHeight] half the control's height, so the top edge is nothing and the bottom edge is all of it
-     * and a thumb rolled down the button squeezes it the way a real trigger is squeezed.
+     * [halfHeight] half the control's height. Any touch counts: the top edge is already past XInput's own
+     * threshold of 30, which games ignore below, and it rises to all of it at the middle, so a thumb rolled
+     * down the upper half squeezes it and the lower half holds it there.
      */
     fun trigger(
         offset: Float,
         halfHeight: Float,
     ): Int {
         if (halfHeight <= 0f) return 0
-        return ((offset + halfHeight) / (halfHeight * 2f) * TRIGGER_MAX).roundToInt().coerceIn(0, TRIGGER_MAX)
+        val down = ((offset + halfHeight) / halfHeight).coerceIn(0f, 1f)
+        return (TRIGGER_TOUCH + down * (TRIGGER_MAX - TRIGGER_TOUCH)).roundToInt()
     }
 }

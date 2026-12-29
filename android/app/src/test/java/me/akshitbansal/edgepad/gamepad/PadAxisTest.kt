@@ -49,16 +49,17 @@ class PadAxisTest {
     }
 
     @Test
-    fun aTriggerRunsFromTheTopEdgeToTheBottom() {
-        assertEquals(0, PadAxis.trigger(-HALF_HEIGHT, HALF_HEIGHT))
-        assertEquals(128, PadAxis.trigger(0f, HALF_HEIGHT))
+    fun aTriggerCountsFromTheTopEdgeAndIsFullFromTheMiddleDown() {
+        assertEquals(64, PadAxis.trigger(-HALF_HEIGHT, HALF_HEIGHT))
+        assertEquals(160, PadAxis.trigger(-HALF_HEIGHT / 2, HALF_HEIGHT))
+        assertEquals(PadAxis.TRIGGER_MAX, PadAxis.trigger(0f, HALF_HEIGHT))
         assertEquals(PadAxis.TRIGGER_MAX, PadAxis.trigger(HALF_HEIGHT, HALF_HEIGHT))
     }
 
     @Test
     fun aFingerPastEitherEdgeOfATriggerDoesNotWrap() {
         // The hit area is wider than the control, so a finger on the slack around it lands outside.
-        assertEquals(0, PadAxis.trigger(-100f, HALF_HEIGHT))
+        assertEquals(64, PadAxis.trigger(-100f, HALF_HEIGHT))
         assertEquals(PadAxis.TRIGGER_MAX, PadAxis.trigger(100f, HALF_HEIGHT))
     }
 
