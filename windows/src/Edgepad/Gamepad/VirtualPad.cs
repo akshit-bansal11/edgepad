@@ -97,6 +97,13 @@ internal sealed class VirtualPad : IDisposable
             plugged.AutoSubmitReport = false;
             plugged.Connect();
             pad = plugged;
+
+            // Until its first report a fresh pad reads off centre (measured: L=(-3356,-1869) R=(-3255,-848)).
+            if (!Update(new PadState(0, 0, 0, 0, 0, 0, 0)))
+            {
+                return PadStatus.AttachFailed;
+            }
+
             Log.Write("Virtual controller plugged in");
             return PadStatus.Ready;
         }
