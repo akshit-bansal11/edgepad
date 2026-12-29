@@ -56,6 +56,12 @@ internal sealed class VirtualPad : IDisposable
     private bool asked;
     private bool logged;
 
+    /// <summary>When the plugged pad is told again what it holds: the driver may not have been listening the first time.</summary>
+    private static readonly int[] NudgeAfterMs = [500, 1500, 3000];
+
+    private readonly List<Timer> nudges = [];
+    private PadState last = new(0, 0, 0, 0, 0, 0, 0);
+
     /// <summary>
     /// Whether a controller could be offered at all, as the token the phone branches on. This is what goes
     /// out after the handshake, so the phone can hide the pad rather than draw a button that does nothing.
@@ -89,27 +95,7 @@ internal sealed class VirtualPad : IDisposable
 
         try
         {
-            var plugged = bus.CreateXbox360Controller();
-
-            // One report per frame rather than one per field: PAD_STATE is a snapshot of the whole pad, and
-            // auto-submit would push seven half-written reports for every frame — a game sampling between
-            // two of them would read a stick that had moved and a button that had not.
-            plugged.AutoSubmitReport = false;
-            plugged.Connect();
-            pad = plugged;
-
-            // Until a report reaches it, a fresh pad reads off centre (measured: L=(-3356,-1869) R=(-3255,-848)).
-            // ViGEmBus starts from an all-zero report and drops one equal to what it holds (XusbPdo.cpp,
-            // SubmitReportImpl), so a rest report alone never reaches Windows: one step of LX, far inside
-            // every dead zone, goes first.
-            var rest = new PadState(0, 0, 0, 0, 0, 0, 0);
-            if (!Update(rest with { Lx = 1 }) || !Update(rest))
-            {
-                return PadStatus.AttachFailed;
-            }
-
-            Log.Write("Virtual controller plugged in");
-            return PadStatus.Ready;
+            return Plug(bus.CreateXbox360Controller());
         }
         catch (Exception e) when (FromDriver(e))
         {
@@ -118,6 +104,65 @@ internal sealed class VirtualPad : IDisposable
             // for the phone to tell its user — this one may work on the next try.
             Log.Write($"Virtual controller: ViGEmBus would not plug one in: {e.Message}");
             return PadStatus.AttachFailed;
+        }
+    }
+
+    /// <summary>Everything after the pad is made; apart so that a test can plug in a recording one.</summary>
+    internal string Plug(IXbox360Controller plugged)
+    {
+        // One report per frame rather than one per field: PAD_STATE is a snapshot of the whole pad, and
+        // auto-submit would push seven half-written reports for every frame — a game sampling between
+        // two of them would read a stick that had moved and a button that had not.
+        plugged.AutoSubmitReport = false;
+        plugged.Connect();
+        pad = plugged;
+
+        // Until a report reaches it, a fresh pad reads off centre (measured: L=(-3356,-1869) R=(-3255,-848)).
+        // ViGEmBus starts from an all-zero report and drops one equal to what it holds (XusbPdo.cpp,
+        // SubmitReportImpl), so a rest report alone never reaches Windows: one step of LX, far inside
+        // every dead zone, goes first. It also drops, without keeping it, a report that arrives while
+        // Windows has no read waiting, as can happen just after the plug: hence the nudges later.
+        var rest = new PadState(0, 0, 0, 0, 0, 0, 0);
+        if (!Update(rest with { Lx = 1 }) || !Update(rest))
+        {
+            return PadStatus.AttachFailed;
+        }
+
+        lock (gate)
+        {
+            foreach (var after in NudgeAfterMs)
+            {
+                nudges.Add(new Timer(_ => Nudge(plugged), null, after, Timeout.Infinite));
+            }
+        }
+
+        Log.Write("Virtual controller plugged in");
+        return PadStatus.Ready;
+    }
+
+    /// <summary>
+    /// Sends what the pad holds again, by way of one step of LX so that the driver does not drop it as unchanged.
+    /// Nothing for a pad that is no longer the plugged one. Runs on a timer thread, so nothing may escape it.
+    /// </summary>
+    internal void Nudge(IXbox360Controller target)
+    {
+        try
+        {
+            lock (gate)
+            {
+                if (!ReferenceEquals(pad, target))
+                {
+                    return;
+                }
+
+                var held = last;
+                var step = (short)(held.Lx == short.MaxValue ? held.Lx - 1 : held.Lx + 1);
+                _ = Update(held with { Lx = step }) && Update(held);
+            }
+        }
+        catch (Exception e)
+        {
+            Log.Write($"Virtual controller: repeating the pad's report failed: {e.Message}");
         }
     }
 
@@ -162,6 +207,7 @@ internal sealed class VirtualPad : IDisposable
                 plugged.SetAxisValue(Xbox360Axis.RightThumbX, state.Rx);
                 plugged.SetAxisValue(Xbox360Axis.RightThumbY, state.Ry);
                 plugged.SubmitReport();
+                last = state;
                 return true;
             }
             catch (Exception e) when (FromDriver(e))
@@ -258,6 +304,8 @@ internal sealed class VirtualPad : IDisposable
             // Cleared before the call, not after: a Disconnect that throws must still leave this pad gone, or
             // the frames after it would go on writing to a target the driver has already taken away.
             pad = null;
+            nudges.ForEach(timer => timer.Dispose());
+            nudges.Clear();
             try
             {
                 plugged.Disconnect();
