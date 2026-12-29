@@ -98,8 +98,12 @@ internal sealed class VirtualPad : IDisposable
             plugged.Connect();
             pad = plugged;
 
-            // Until its first report a fresh pad reads off centre (measured: L=(-3356,-1869) R=(-3255,-848)).
-            if (!Update(new PadState(0, 0, 0, 0, 0, 0, 0)))
+            // Until a report reaches it, a fresh pad reads off centre (measured: L=(-3356,-1869) R=(-3255,-848)).
+            // ViGEmBus starts from an all-zero report and drops one equal to what it holds (XusbPdo.cpp,
+            // SubmitReportImpl), so a rest report alone never reaches Windows: one step of LX, far inside
+            // every dead zone, goes first.
+            var rest = new PadState(0, 0, 0, 0, 0, 0, 0);
+            if (!Update(rest with { Lx = 1 }) || !Update(rest))
             {
                 return PadStatus.AttachFailed;
             }
