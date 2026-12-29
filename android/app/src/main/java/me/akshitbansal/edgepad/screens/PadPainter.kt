@@ -7,6 +7,7 @@ import android.graphics.Path
 import android.graphics.RectF
 import android.text.TextPaint
 import android.util.TypedValue
+import me.akshitbansal.edgepad.Fitted
 import me.akshitbansal.edgepad.Palette
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Space
@@ -24,6 +25,7 @@ import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sin
+import kotlin.math.sqrt
 
 /** What a control is doing, as far as its drawing cares. The stick's offset is a fraction of its travel. */
 internal class PadLook {
@@ -60,6 +62,96 @@ private const val TICK_SPREAD_MORE = 48f
 private const val HALF_TURN = 180f
 private const val FULL_TURN_DEG = 360f
 
+/** Where a name is written inside a disc or a pill: that shape's half sides and the size the name would like, in px. */
+internal class LabelSpot(
+    val halfW: Float,
+    val halfH: Float,
+    val size: Float,
+)
+
+/** A trigger's ruler: every tall control, and whatever drives a trigger. */
+private fun isRuler(control: Control): Boolean =
+    control.kind == ControlKind.SHOULDER && (control.tall || control.binding is Binding.Trigger)
+
+private fun padIcon(control: Control): PadIcon? =
+    when {
+        control.kind != ControlKind.BUTTON -> null
+        control.label == "Start" -> PadIcon.START
+        control.label == "Back" || control.label == "Select" -> PadIcon.BACK
+        else -> null
+    }
+
+/** [control]'s spot for its name; null for the d-pad, an icon, and a stick that shows none. */
+internal fun labelSpot(
+    control: Control,
+    density: Float,
+): LabelSpot? {
+    val halfW = ControlGeometry.width(control) * density / 2f
+    val halfH = ControlGeometry.height(control) * density / 2f
+    return when {
+        isRuler(control) -> {
+            val disc = min(halfW, halfH) * RULER_DISC
+            LabelSpot(disc, disc, disc * RULER_TEXT)
+        }
+
+        control.kind == ControlKind.BUTTON -> {
+            if (padIcon(control) != null) null else LabelSpot(halfW, halfW, halfW * DISC_TEXT)
+        }
+
+        control.kind == ControlKind.SHOULDER -> {
+            LabelSpot(halfW, halfH, halfH * PILL_TEXT)
+        }
+
+        control.kind == ControlKind.STICK && control.label !in PLAIN_LABELS -> {
+            val cap = halfW * CAP / STICK_UNITS
+            LabelSpot(cap, cap, cap * PILL_TEXT)
+        }
+
+        else -> {
+            null
+        }
+    }
+}
+
+/**
+ * [label] in a pill [halfW] by [halfH] (a disc when they are equal): shrunk from [wanted] until it is no wider than
+ * the shape is at the text's height, less [margin] a side, and cut only if it still does not fit at [floor].
+ */
+internal fun padLabel(
+    label: String,
+    halfW: Float,
+    halfH: Float,
+    wanted: Float,
+    floor: Float,
+    margin: Float,
+    measure: (String, Float) -> Float,
+): Fitted {
+    fun room(size: Float): Float {
+        val up = size * Type.CAP_CENTRE
+        return 2 * (halfW - halfH + sqrt(max(halfH * halfH - up * up, 0f)) - margin)
+    }
+    var size = wanted
+    while (size > floor && measure(label, size) > room(size)) size = max(floor, size * LABEL_STEP)
+    return fitText(label, room(size), size, 1f, measure)
+}
+
+/** The smallest a control's name is written, in sp. */
+internal const val LABEL_FLOOR_SP = 10f
+private const val LABEL_STEP = 0.97f
+
+/** Labels that say only what kind of control it is, and Look: sticks and the d-pad show any other one. */
+private val PLAIN_LABELS = setOf("L stick", "R stick", "Look", "D-pad", "L", "D")
+
+// The parts of a control's shape that hold its name.
+private const val DISC_TEXT = 0.81f
+private const val PILL_TEXT = 0.82f
+private const val RULER_DISC = 0.8f
+private const val RULER_TEXT = 0.84f
+
+// Stick, [STICK_UNITS] from the centre to the end of a long tick.
+private const val STICK_UNITS = 150f
+private const val CAP = 66f
+
 /**
  * One control's shapes and fitted words at one size, worked out once so that drawing allocates nothing.
  * Lengths are around the control's centre, in px.
@@ -71,18 +163,11 @@ internal class PadFace(
     val halfW = ControlGeometry.width(control) * density / 2f
     val halfH = ControlGeometry.height(control) * density / 2f
 
-    /** A trigger's ruler: every tall control, and whatever drives a trigger. */
-    val ruler = control.kind == ControlKind.SHOULDER && (control.tall || control.binding is Binding.Trigger)
+    val ruler = isRuler(control)
     val analog = control.binding is Binding.Trigger
     val upright = halfH >= halfW
     val mirrored = (control.binding as? Binding.Trigger)?.side == Binding.Side.RIGHT || control.id == "rt"
-    val icon =
-        when {
-            control.kind != ControlKind.BUTTON -> null
-            control.label == "Start" -> PadIcon.START
-            control.label == "Back" || control.label == "Select" -> PadIcon.BACK
-            else -> null
-        }
+    val icon = padIcon(control)
 
     /** The room round the control its pressed rays and lit ticks need. */
     val margin: Float =
@@ -135,6 +220,7 @@ internal class PadPainter(
             strokeCap = Paint.Cap.ROUND
             strokeJoin = Paint.Join.ROUND
         }
+    private val floor = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, LABEL_FLOOR_SP, metrics)
     private val text: TextPaint = Type.pieceLabel(metrics).apply { typeface = Type.black }
     private val box = RectF()
 
@@ -142,50 +228,36 @@ internal class PadPainter(
     fun face(control: Control): PadFace {
         val face = PadFace(control, density)
         val halfW = face.halfW
-        val halfH = face.halfH
-        when {
-            face.ruler -> {
-                val disc = min(halfW, halfH) * RULER_DISC
-                fit(face, control.label, disc * ROOM, disc * RULER_TEXT)
-            }
-
-            control.kind == ControlKind.BUTTON -> {
-                if (face.icon != null) icon(face) else fit(face, control.label, halfW * ROOM, halfW * DISC_TEXT)
-            }
-
-            control.kind == ControlKind.SHOULDER -> {
-                fit(face, control.label, halfW * ROOM, halfH * PILL_TEXT)
-            }
-
-            control.kind == ControlKind.DPAD -> {
-                cross(face.path, halfW / DPAD_UNITS)
-                val u = halfW / DPAD_UNITS
-                triangle(face.second, -DPAD_TIP * u, ARROW * u)
-                if (control.label !in PLAIN_LABELS) fit(face, control.label, halfW * DPAD_ROOM, halfW * DPAD_TEXT)
-            }
-
-            else -> {
-                if (control.label !in PLAIN_LABELS) {
-                    val cap = halfW * CAP / STICK_UNITS
-                    fit(face, control.label, cap * ROOM, cap * PILL_TEXT)
-                }
+        labelSpot(control, density)?.let { spot ->
+            val wanted = max(spot.size, smallest)
+            val margin = Space.XS * density
+            take(face, padLabel(control.label, spot.halfW, spot.halfH, wanted, floor, margin, ::measure))
+        }
+        if (face.icon != null) icon(face)
+        if (control.kind == ControlKind.DPAD) {
+            cross(face.path, halfW / DPAD_UNITS)
+            val u = halfW / DPAD_UNITS
+            triangle(face.second, -DPAD_TIP * u, ARROW * u)
+            if (control.label !in PLAIN_LABELS) {
+                val wanted = max(halfW * DPAD_TEXT, smallest)
+                take(face, fitText(control.label, halfW * DPAD_ROOM, wanted, floor / wanted, ::measure))
             }
         }
         return face
     }
 
-    private fun fit(
-        face: PadFace,
+    private fun measure(
         label: String,
-        room: Float,
         size: Float,
+    ): Float {
+        text.textSize = size
+        return text.measureText(label)
+    }
+
+    private fun take(
+        face: PadFace,
+        fitted: Fitted,
     ) {
-        val wanted = max(size, smallest)
-        val fitted =
-            fitText(label, room, wanted, smallest / wanted) { s, at ->
-                text.textSize = at
-                text.measureText(s)
-            }
         face.words = fitted.text
         face.wordSize = fitted.size
     }
@@ -550,9 +622,6 @@ internal class PadPainter(
     }
 
     private companion object {
-        /** Labels that only say what kind of control it is; sticks and the d-pad show any other one. */
-        val PLAIN_LABELS = setOf("L stick", "R stick", "D-pad", "L", "D")
-
         /** The d-pad's direction bits in the order its arms are drawn: up, right, down, left. */
         val DPAD_BITS = intArrayOf(1, 8, 2, 4)
 
@@ -562,14 +631,11 @@ internal class PadPainter(
         const val RAY_WIDTH_DP = 6f
         const val RING_DP = 2f
         const val QUARTER = 90f
-        const val ROOM = 1.6f
         const val DROP = 0.09f
 
         // Disc and pill, in the drawing's units.
         const val DISC_UNITS = 54f
         const val PILL_UNITS = 44f
-        const val DISC_TEXT = 0.81f
-        const val PILL_TEXT = 0.82f
         const val ICON_UNITS = 43f
         const val ICON_STROKE = 3.8f
         const val RAYS = 8
@@ -580,8 +646,6 @@ internal class PadPainter(
 
         // Ruler, [RULER_UNITS] across.
         const val RULER_UNITS = 96f
-        const val RULER_DISC = 0.8f
-        const val RULER_TEXT = 0.84f
         const val EDGE_UNITS = 2.5f
         const val HELD_UNITS = 5f
         const val MARKS = 18
@@ -593,9 +657,7 @@ internal class PadPainter(
         const val MARK_THIN = 4f
 
         // Stick, [STICK_UNITS] from the centre to the end of a long tick.
-        const val STICK_UNITS = 150f
         const val BASE = 118f
-        const val CAP = 66f
         const val CAP_RING = 44f
         const val CAP_DROP = 7f
         const val DOT = 9f

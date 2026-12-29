@@ -13,6 +13,7 @@ data class Fitted(
 const val FIT_FLOOR = 0.7f
 
 private const val ELLIPSIS = "…"
+private const val STEP = 0.98f
 
 /**
  * Fits [text] into [room]: at [size] if it does, else shrunk toward [floor] times [size], else cut with an ellipsis
@@ -27,7 +28,9 @@ fun fitText(
 ): Fitted {
     val width = measure(text, size)
     if (width <= room) return Fitted(size, text)
-    val shrunk = maxOf(size * floor, size * room / width)
+    var shrunk = maxOf(size * floor, size * room / width)
+    // Glyph widths are rounded, so text scaled to exactly the room can still measure a hair over it.
+    while (shrunk > size * floor && measure(text, shrunk) > room) shrunk = maxOf(size * floor, shrunk * STEP)
     if (measure(text, shrunk) <= room) return Fitted(shrunk, text)
     var keep = text.length
     while (keep > 0 && measure(text.take(keep).trimEnd() + ELLIPSIS, shrunk) > room) keep--

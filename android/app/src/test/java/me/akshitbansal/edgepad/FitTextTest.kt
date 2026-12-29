@@ -31,4 +31,11 @@ class FitTextTest {
     fun nothingFitsGivesEmpty() {
         assertEquals("", fitText("abc", 1f, 10f, 0.7f, measure).text)
     }
+
+    @Test
+    fun aRoundedUpWidthStillShrinksInsteadOfCutting() {
+        // Each character rounds up to a whole pixel: at 9, exactly to scale, eight still measure 40 in a room of 36.
+        val rounded = { s: String, size: Float -> s.length * kotlin.math.ceil(size * 0.5f) }
+        assertEquals("abcdefgh", fitText("abcdefgh", 36f, 10f, 0.7f, rounded).text)
+    }
 }
