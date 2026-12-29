@@ -496,7 +496,8 @@ class GamepadScreen(
             y: Float,
         ) {
             val binding = controls[i].binding
-            if (binding == Binding.Look || binding is Binding.Mouse) mouse.down(pointerId, x, y, binding == Binding.Look)
+            val look = binding == Binding.Look
+            if (look || binding is Binding.Mouse) mouse.down(pointerId, x, y, look)
         }
 
         /** Presses or lets go of control [i]'s mouse button: down while any control bound to it is. */
