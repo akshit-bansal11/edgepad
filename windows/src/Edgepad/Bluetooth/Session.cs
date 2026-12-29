@@ -115,6 +115,9 @@ internal sealed partial class Session(
     // On a transfer socket's own session: HELLO_ACK went out, so the live session may send on it.
     private volatile bool bulkLive;
 
+    // Set as the silence watch closes an idle transfer socket: the read that fails after it is that closing, not news.
+    private volatile bool idleClosed;
+
     // The managed id of the thread reading the control link; 0 until the phone is admitted.
     private volatile int readThread;
 
@@ -305,7 +308,11 @@ internal sealed partial class Session(
         catch (Exception e) when (e is IOException or InvalidDataException or ObjectDisposedException or COMException
             or OperationCanceledException)
         {
-            Log.Write($"Session with {address} ended: {e.Message}");
+            // Said already, as the transfer socket's own line: "Session ... ended" would read as the phone's link dropping.
+            if (!idleClosed)
+            {
+                Log.Write($"Session with {address} ended: {e.Message}");
+            }
         }
         // Anything else is a bug on this side or a device API failing in a way nobody listed. It ends this one
         // session, with the whole exception in the log, rather than the tray app.

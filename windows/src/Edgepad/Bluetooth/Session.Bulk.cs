@@ -22,6 +22,7 @@ internal sealed partial class Session
             () =>
             {
                 Log.Write($"Transfer socket of {address} closed: no frame for 30 s");
+                idleClosed = true;
                 Dispose();
             },
             every: TimeSpan.FromSeconds(5),
