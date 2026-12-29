@@ -775,6 +775,7 @@ class MainActivity :
 
     override fun onPause() {
         super.onPause()
+        gamepad?.stopTurning()
         // The camera runs only while the scanner is on screen and the app is in front.
         scanner?.close()
         scanner = null

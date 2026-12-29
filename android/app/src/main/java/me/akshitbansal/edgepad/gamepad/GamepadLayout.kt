@@ -65,7 +65,7 @@ sealed interface Binding {
         val side: Side,
     ) : Binding
 
-    /** Moves the mouse pointer as a finger drags the stick: how a game played with a mouse is looked around. */
+    /** Turns the mouse for as long as the stick is held over, faster the further: how a mouse game is looked around. */
     data object Look : Binding
 
     /** Whether this drives the laptop's keyboard or mouse: no controller driver needed, dropped from a guest. */

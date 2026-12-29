@@ -5,6 +5,7 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.RectF
 import android.text.TextPaint
+import android.view.Choreographer
 import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
@@ -115,6 +116,11 @@ class GamepadScreen(
         pad.showMode(status)
     }
 
+    /** Stops a held look stick turning the view: the page is being left, or the app is paused. */
+    fun stopTurning() {
+        pad.stopTurning()
+    }
+
     /**
      * One direction bit per dpad/stick axis; up/down/left/right key indices in a control's keys line up
      * with these positions, as do [Surface.PAD_DIRECTIONS]'s four d-pad masks.
@@ -155,6 +161,19 @@ class GamepadScreen(
 
         private val mouse =
             PadMouse(TrackpadRecognizer.POINTER_GAIN * pointerSpeed, TrackpadRecognizer.SLOP_DP * density, onMouse)
+
+        // A held look stick moves the view once per display frame, and only while it is past its dead zone.
+        private var ticking = false
+        private var lastFrame = 0L
+        private val turn =
+            object : Choreographer.FrameCallback {
+                override fun doFrame(frameTimeNanos: Long) {
+                    // The first frame only starts the clock.
+                    if (lastFrame != 0L) mouse.tick(frameTimeNanos - lastFrame)
+                    lastFrame = frameTimeNanos
+                    Choreographer.getInstance().postFrameCallback(this)
+                }
+            }
 
         // Geometry, one slot per control, recomputed in onSizeChanged.
         private val centerX = FloatArray(controls.size)
@@ -410,6 +429,46 @@ class GamepadScreen(
             super.onDetachedFromWindow()
         }
 
+        // The notification shade or a popup can take the window while a finger is still down.
+        override fun onWindowFocusChanged(hasWindowFocus: Boolean) {
+            super.onWindowFocusChanged(hasWindowFocus)
+            if (!hasWindowFocus) stopTurning()
+        }
+
+        /** Ends every turn until a finger lands again, so one still down on a page being left moves nothing. */
+        fun stopTurning() {
+            mouse.stop()
+            scheduleTurn()
+        }
+
+        /** Starts or stops the frame callback to match whether the mouse is turning. */
+        private fun scheduleTurn() {
+            if (mouse.turning == ticking) return
+            ticking = mouse.turning
+            if (ticking) {
+                lastFrame = 0L
+                Choreographer.getInstance().postFrameCallback(turn)
+            } else {
+                Choreographer.getInstance().removeFrameCallback(turn)
+            }
+        }
+
+        /** Tells [mouse] how far a look stick's thumb is over, from the same offset it is drawn at. */
+        private fun pushLook(
+            pointerId: Int,
+            i: Int,
+        ) {
+            if (controls[i].binding != Binding.Look) return
+            val reach = travel(i)
+            val distance = hypot(thumbOffX[i], thumbOffY[i])
+            val dead = reach * RIGHT_STICK_AXIS_DEAD_ZONE
+            mouse.push(
+                pointerId,
+                PadAxis.stick(thumbOffX[i], distance, reach, dead),
+                PadAxis.stick(thumbOffY[i], distance, reach, dead),
+            )
+        }
+
         /** Whether a finger is on control [i] right now, which is what turns a stick's thumb accent. */
         private fun isHeld(i: Int): Boolean = pointerToControl.any { it == i }
 
@@ -434,6 +493,7 @@ class GamepadScreen(
                             pointerToControl[pointerId] = controlIndex
                             turnFrom(pointerId, controlIndex, event.getX(idx), event.getY(idx))
                             press(controlIndex, event.getX(idx), event.getY(idx))
+                            pushLook(pointerId, controlIndex)
                         }
                     }
                 }
@@ -446,6 +506,7 @@ class GamepadScreen(
                         if (idx == NONE) continue
                         mouse.move(pointerId, event.getX(idx), event.getY(idx))
                         move(controlIndex, event.getX(idx), event.getY(idx))
+                        pushLook(pointerId, controlIndex)
                     }
                 }
 
@@ -478,6 +539,7 @@ class GamepadScreen(
                     return false
                 }
             }
+            scheduleTurn()
             // Once per event, after every control the event touched has been taken in: one frame carries the
             // whole pad, so two fingers landing together are one frame and not two.
             if (padMode) sendPad()
@@ -603,6 +665,7 @@ class GamepadScreen(
                 mouse.up(pointerId)
                 release(controlIndex)
             }
+            scheduleTurn()
         }
 
         /** Lets [i] go, unless another pointer still holds it. */

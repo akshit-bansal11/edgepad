@@ -182,6 +182,8 @@ internal fun MainActivity.goTo(asked: Screen) {
     // Only the surface follows the app in front: every settings page edits the defaults.
     settings.activeProfile = if (next == Screen.SURFACE) frontProfile() else null
     surface = null
+    // A page can stay on screen while it animates out: a held look stick must not turn from there.
+    gamepad?.stopTurning()
     gamepad = null
     annotate = null
     presenter = null
