@@ -296,11 +296,6 @@ public final class CodexWatcher {
                     let spent = price.map { max(0, cents - OpenAiPrices.cents($0, before)) } ?? 0
                     tokDay += tokens
                     centsDay += spent
-                    // A session from before the week was not in it yet.
-                    if day < start7 {
-                        tokWeek += tokens
-                        centsWeek += spent
-                    }
                 }
             }
             day = Self.addDays(day, 1)
