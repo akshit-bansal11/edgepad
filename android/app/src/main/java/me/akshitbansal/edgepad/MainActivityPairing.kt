@@ -37,6 +37,7 @@ import me.akshitbansal.edgepad.link.NET_KEY
 import me.akshitbansal.edgepad.link.PickerHint
 import me.akshitbansal.edgepad.link.SavedLaptop
 import me.akshitbansal.edgepad.link.Target
+import me.akshitbansal.edgepad.link.TetherProbe
 import me.akshitbansal.edgepad.link.Transport
 import me.akshitbansal.edgepad.link.addressProblem
 import me.akshitbansal.edgepad.link.bluetoothTapHint
@@ -101,6 +102,9 @@ internal fun MainActivity.refreshPicker() {
             selected,
         )
     picker.setScanning(rows.isEmpty() && probe != null)
+    // Until a sweep has finished, the cable and tethering are asked for here: the first drawing knows, and the note
+    // over the list does not come in later and push the rows down.
+    if (sweep == null) usbCable = usbCableIn()
     val hint =
         pickerHint(
             permissionPending = permissionPending,
@@ -109,7 +113,7 @@ internal fun MainActivity.refreshPicker() {
             // A Bluetooth-only user who said Not now is not nagged on every visit.
             localNetworkGranted = LocalNetwork.granted(this) || settings.localNetworkHintDismissed,
             usbCable = usbCable,
-            usbUp = sweep?.let { it.usb != null },
+            usbUp = sweep?.let { it.usb != null } ?: if (usbCable) TetherProbe().usbUp() else null,
             anyDevices = rows.isNotEmpty(),
         )
     picker.showDevices(

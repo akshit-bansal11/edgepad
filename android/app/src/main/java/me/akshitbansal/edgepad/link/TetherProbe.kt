@@ -98,6 +98,9 @@ class TetherProbe(
         open.forEach { socket -> runCatching { socket.close() } }
     }
 
+    /** Whether a USB tethering interface is up now: read off this phone, so it needs no sweep. */
+    fun usbUp(): Boolean = interfaces().any { it.transport == Transport.USB }
+
     /** [mdnsFound] spares the Wi-Fi sweep and [usbDue] false spares the USB one; see [shouldSweep]. */
     fun run(
         port: Int = LINK_PORT,
