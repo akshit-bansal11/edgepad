@@ -258,6 +258,18 @@ object GamepadLayoutScreen {
                     context.getString(R.string.gamepad_bind_trigger_left)
                 }
             }
+
+            is Binding.Mouse -> {
+                if (binding.side == Binding.Side.RIGHT) {
+                    context.getString(R.string.action_right_click)
+                } else {
+                    context.getString(R.string.action_left_click)
+                }
+            }
+
+            Binding.Look -> {
+                context.getString(R.string.gamepad_bind_look)
+            }
         }
 
     /** The surface's own proportions: a control is dragged by its centre and stored as fractions of the size. */
@@ -548,7 +560,7 @@ object GamepadLayoutScreen {
         }
 
         /**
-         * What this control drives: every controller input its kind can take, then the keyboard, which is
+         * What this control drives: every controller and mouse input its kind can take, then the keyboard, which is
          * last because it is the one entry that opens another picker rather than settling the matter. Both
          * are always offered — a laptop with no controller driver still has a keyboard, and a layout built
          * out of keys is the only kind that works there.

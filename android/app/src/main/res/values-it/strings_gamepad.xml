@@ -47,6 +47,7 @@
   <string name="gamepad_bind_stick_right">Stick destro</string>
   <string name="gamepad_bind_trigger_left">Grilletto sinistro</string>
   <string name="gamepad_bind_trigger_right">Grilletto destro</string>
+  <string name="gamepad_bind_look">Guardarsi intorno con il mouse</string>
   <string name="gamepad_bind_keys">Tasto della tastiera</string>
   <string name="gamepad_bind_key_up">Tasto per su</string>
   <string name="gamepad_bind_key_down">Tasto per giù</string>

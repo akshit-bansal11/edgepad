@@ -47,6 +47,7 @@
   <string name="gamepad_bind_stick_right">右摇杆</string>
   <string name="gamepad_bind_trigger_left">左扳机</string>
   <string name="gamepad_bind_trigger_right">右扳机</string>
+  <string name="gamepad_bind_look">用鼠标环顾四周</string>
   <string name="gamepad_bind_keys">键盘按键</string>
   <string name="gamepad_bind_key_up">上方向对应的按键</string>
   <string name="gamepad_bind_key_down">下方向对应的按键</string>

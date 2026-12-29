@@ -47,6 +47,7 @@
   <string name="gamepad_bind_stick_right">Analógico direito</string>
   <string name="gamepad_bind_trigger_left">Gatilho esquerdo</string>
   <string name="gamepad_bind_trigger_right">Gatilho direito</string>
+  <string name="gamepad_bind_look">Olhar ao redor com o mouse</string>
   <string name="gamepad_bind_keys">Tecla do teclado</string>
   <string name="gamepad_bind_key_up">Tecla para cima</string>
   <string name="gamepad_bind_key_down">Tecla para baixo</string>

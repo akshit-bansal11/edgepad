@@ -47,6 +47,7 @@
   <string name="gamepad_bind_stick_right">Stick derecho</string>
   <string name="gamepad_bind_trigger_left">Gatillo izquierdo</string>
   <string name="gamepad_bind_trigger_right">Gatillo derecho</string>
+  <string name="gamepad_bind_look">Mirar alrededor con el ratón</string>
   <string name="gamepad_bind_keys">Tecla del teclado</string>
   <string name="gamepad_bind_key_up">Tecla para arriba</string>
   <string name="gamepad_bind_key_down">Tecla para abajo</string>

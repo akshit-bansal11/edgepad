@@ -52,6 +52,7 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ### Fixed
 
+- **The Shooter gamepad layout works in browser shooters**: Fire and Aim are the left and right mouse buttons, a new Look stick turns the view, and sliding a finger held on Fire or Aim turns it too. An edited Shooter layout stays as you left it.
 - **The keyboard no longer covers what you type in on Android.** A field under it scrolls into view, the search results in the app list stay on screen sideways, and in Type text, Add by address and a gamepad layout’s name the keyboard’s own key sends, connects or saves.
 - **Edgepad's pop-ups on Windows no longer take the keyboard** from another Edgepad window when they appear: the transfer card, phone notifications, the volume and brightness readout, the auto-lock countdown, the drop circle, annotations and the viewing bar. A finished transfer card closes by itself.
 - **The lost-link page on Android** names the laptop, not an internal id, counts no attempts while the phone has no network, and shows the connection really in use: a laptop saved as USB and reached over Wi-Fi now reconnects after an outage.

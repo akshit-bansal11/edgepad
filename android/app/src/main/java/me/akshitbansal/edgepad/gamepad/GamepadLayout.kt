@@ -24,7 +24,8 @@ enum class ControlKind {
  * Both, rather than only the controller, because the laptop decides at run time whether it can offer a
  * virtual pad at all. A laptop with no driver still has a keyboard, so a layout built out of [Keys] is the
  * only kind that works everywhere, and it stays the way the four game presets are written. A control bound
- * to anything else simply does nothing while the pad is unavailable.
+ * to anything else simply does nothing while the pad is unavailable. [Mouse] and [Look] drive the laptop's
+ * pointer and need no driver either.
  */
 sealed interface Binding {
     /** Which one of a pair: the left or the right stick, the left or the right trigger, the left or right bumper. */
@@ -59,6 +60,17 @@ sealed interface Binding {
         val side: Side,
     ) : Binding
 
+    /** One mouse button, held for exactly as long as the control is. */
+    data class Mouse(
+        val side: Side,
+    ) : Binding
+
+    /** Moves the mouse pointer as a finger drags the stick, which is how a game played with a mouse is looked around. */
+    data object Look : Binding
+
+    /** Whether this drives the laptop's keyboard or mouse, which needs no controller driver and is dropped from a guest. */
+    val laptopInput: Boolean get() = this is Keys || this is Mouse || this == Look
+
     /**
      * Whether a control of [kind] can drive this binding. A stick's two axes need a thumb to move, a
      * trigger's travel needs a shoulder's height to measure against, and the d-pad's four bits need four
@@ -72,6 +84,8 @@ sealed interface Binding {
             Dpad -> kind == ControlKind.DPAD
             is Stick -> kind == ControlKind.STICK
             is Trigger -> kind == ControlKind.SHOULDER
+            is Mouse -> kind == ControlKind.BUTTON || kind == ControlKind.SHOULDER
+            Look -> kind == ControlKind.STICK
         }
 
     /** The stored form: a one-letter tag, then what that tag needs. */
@@ -82,6 +96,8 @@ sealed interface Binding {
             Dpad -> DPAD
             is Stick -> "$STICK:${side.name}"
             is Trigger -> "$TRIGGER:${side.name}"
+            is Mouse -> "$MOUSE:${side.name}"
+            Look -> LOOK
         }
 
     companion object {
@@ -113,35 +129,42 @@ sealed interface Binding {
             )
 
         /**
-         * Every controller binding a control of [kind] can drive, in the order a picker offers them.
+         * Every fixed binding a control of [kind] can drive, controller inputs first and then the mouse, in the
+         * order a picker offers them.
          * Exactly the set [fits] accepts, so a picker cannot offer a pairing the store would later refuse.
          * Keyboard bindings are not here: they are a code the user picks, not a fixed list of choices.
          */
         fun controllerOptions(kind: ControlKind): List<Binding> =
             when (kind) {
-                ControlKind.BUTTON -> buttonBindings()
-                ControlKind.SHOULDER -> buttonBindings() + Trigger(Side.LEFT) + Trigger(Side.RIGHT)
+                ControlKind.BUTTON -> buttonBindings() + mouseBindings()
+                ControlKind.SHOULDER -> buttonBindings() + Trigger(Side.LEFT) + Trigger(Side.RIGHT) + mouseBindings()
                 ControlKind.DPAD -> listOf(Dpad)
-                ControlKind.STICK -> listOf(Stick(Side.LEFT), Stick(Side.RIGHT))
+                ControlKind.STICK -> listOf(Stick(Side.LEFT), Stick(Side.RIGHT), Look)
             }
 
         private fun buttonBindings(): List<Binding> = buttons.map { Button(it) }
+
+        private fun mouseBindings(): List<Binding> = Side.entries.map { Mouse(it) }
 
         private const val KEYS = "K"
         private const val BUTTON = "B"
         private const val DPAD = "D"
         private const val STICK = "S"
         private const val TRIGGER = "T"
+        private const val MOUSE = "M"
+        private const val LOOK = "L"
 
         /** Parses [encode]'s form. Anything else — an unknown tag, an unknown name, no tag at all — is null. */
         fun decode(text: String): Binding? {
             if (text == DPAD) return Dpad
+            if (text == LOOK) return Look
             val payload = text.substringAfter(':', "")
             return when (text.substringBefore(':', "")) {
                 KEYS -> Keys(payload.split(",").map { it.toIntOrNull() ?: return null })
                 BUTTON -> PadButton.entries.firstOrNull { it.name == payload }?.let(::Button)
                 STICK -> side(payload)?.let(::Stick)
                 TRIGGER -> side(payload)?.let(::Trigger)
+                MOUSE -> side(payload)?.let(::Mouse)
                 else -> null
             }
         }
@@ -189,8 +212,8 @@ data class GamepadLayout(
     val name: String,
     val controls: List<Control>,
 ) {
-    /** Whether any control presses keys, which the laptop drops from a guest. */
-    val hasKeys: Boolean get() = controls.any { it.binding is Binding.Keys }
+    /** Whether any control drives the laptop's keyboard or mouse, which the laptop drops from a guest. */
+    val hasKeys: Boolean get() = controls.any { it.binding.laptopInput }
 
     /**
      * This layout on a screen [width] by [height] dp. Edgepad's own controller layouts, while nobody has changed
@@ -337,6 +360,8 @@ data class GamepadLayout(
         private val rightTrigger = Binding.Trigger(Binding.Side.RIGHT)
         private val leftBumper = Binding.Button(PadButton.LEFT_SHOULDER)
         private val rightBumper = Binding.Button(PadButton.RIGHT_SHOULDER)
+        private val leftClick = Binding.Mouse(Binding.Side.LEFT)
+        private val rightClick = Binding.Mouse(Binding.Side.RIGHT)
 
         /**
          * The controller layout first: it is what the laptop can now be asked for, and it is also what a
@@ -501,11 +526,12 @@ data class GamepadLayout(
                         Control.STICK_SIZE_DP,
                         keys(0x57, 0x53, 0x41, 0x44),
                     ),
-                    Control("fire", ControlKind.BUTTON, "Fire", 0.85f, 0.6f, SHOOTER_FIRE_DP, keys(0x11)),
-                    Control("jump", ControlKind.BUTTON, "Jump", 0.72f, 0.75f, SHOOTER_JUMP_DP, keys(0x20)),
+                    Control("look", ControlKind.STICK, "Look", 0.62f, 0.74f, Control.STICK_SIZE_DP, Binding.Look),
+                    Control("fire", ControlKind.BUTTON, "Fire", 0.85f, 0.6f, SHOOTER_FIRE_DP, leftClick),
+                    Control("jump", ControlKind.BUTTON, "Jump", 0.87f, 0.85f, SHOOTER_JUMP_DP, keys(0x20)),
                     Control("reload", ControlKind.BUTTON, "Reload", 0.9f, 0.35f, SHOOTER_SMALL_DP, keys(0x52)),
                     Control("crouch", ControlKind.BUTTON, "Crouch", 0.72f, 0.4f, SHOOTER_SMALL_DP, keys(0x43)),
-                    Control("aim", ControlKind.SHOULDER, "Aim", 0.85f, 0.12f, Control.SHOULDER_SIZE_DP, keys(0x10)),
+                    Control("aim", ControlKind.SHOULDER, "Aim", 0.85f, 0.12f, Control.SHOULDER_SIZE_DP, rightClick),
                 ),
             )
 

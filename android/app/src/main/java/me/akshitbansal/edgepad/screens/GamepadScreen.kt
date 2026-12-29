@@ -24,12 +24,14 @@ import me.akshitbansal.edgepad.gamepad.Control
 import me.akshitbansal.edgepad.gamepad.ControlKind
 import me.akshitbansal.edgepad.gamepad.GamepadLayout
 import me.akshitbansal.edgepad.gamepad.PadAxis
+import me.akshitbansal.edgepad.gamepad.PadMouse
 import me.akshitbansal.edgepad.gamepad.layoutLabel
 import me.akshitbansal.edgepad.protocol.DeviceOs
 import me.akshitbansal.edgepad.protocol.Frame
 import me.akshitbansal.edgepad.protocol.PadButton
 import me.akshitbansal.edgepad.protocol.PadStatus
 import me.akshitbansal.edgepad.stateDescriptionCompat
+import me.akshitbansal.edgepad.surface.TrackpadRecognizer
 import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.hypot
@@ -53,12 +55,14 @@ class GamepadScreen(
     onEdit: () -> Unit,
     onKey: (code: Int, down: Boolean) -> Unit,
     onPad: (state: Frame.PadState) -> Unit,
+    pointerSpeed: Float,
+    onMouse: (Frame) -> Unit,
     onBack: () -> Unit,
     onSettings: () -> Unit,
     guest: Boolean = false,
 ) {
     private var openOptions: () -> Unit = {}
-    private val pad = Surface(ui.context, layout, os, guest, onKey, onPad) { openOptions() }
+    private val pad = Surface(ui.context, layout, os, guest, onKey, onPad, pointerSpeed, onMouse) { openOptions() }
 
     // The options sheet: the layouts to switch between in place, the editor, and the gamepad's settings page.
     val view: View =
@@ -135,17 +139,22 @@ class GamepadScreen(
         private val guest: Boolean,
         private val onKey: (code: Int, down: Boolean) -> Unit,
         private val onPad: (state: Frame.PadState) -> Unit,
+        pointerSpeed: Float,
+        onMouse: (Frame) -> Unit,
         /** AND-A-11: the keyboard-mode pill was tapped; the options sheet lists the layouts. */
         private val onPill: () -> Unit,
     ) : ViewGroup(context) {
         /** Android lint requires a (Context) constructor on every custom View; nothing inflates this one. */
         constructor(context: Context) :
-            this(context, GamepadLayout("", emptyList()), null, false, { _, _ -> }, { }, { })
+            this(context, GamepadLayout("", emptyList()), null, false, { _, _ -> }, { }, 1f, { }, { })
 
         private val density = resources.displayMetrics.density
         private val palette = Palette.of(context)
         private val controls = layout.controls
         private val slackPx = SLACK_DP * density
+
+        private val mouse =
+            PadMouse(TrackpadRecognizer.POINTER_GAIN * pointerSpeed, TrackpadRecognizer.SLOP_DP * density, onMouse)
 
         // Geometry, one slot per control, recomputed in onSizeChanged.
         private val centerX = FloatArray(controls.size)
@@ -301,7 +310,7 @@ class GamepadScreen(
             }
 
         /** A press that sends nothing (a controller button while the laptop has no controller) gets no tick either. */
-        private fun sends(i: Int): Boolean = padMode || controls[i].binding is Binding.Keys
+        private fun sends(i: Int): Boolean = padMode || controls[i].binding.laptopInput
 
         override fun onSizeChanged(
             w: Int,
@@ -423,6 +432,7 @@ class GamepadScreen(
                         val controlIndex = hitTest(event.getX(idx), event.getY(idx))
                         if (controlIndex != NONE && takes(controlIndex)) {
                             pointerToControl[pointerId] = controlIndex
+                            turnFrom(pointerId, controlIndex, event.getX(idx), event.getY(idx))
                             press(controlIndex, event.getX(idx), event.getY(idx))
                         }
                     }
@@ -434,6 +444,7 @@ class GamepadScreen(
                         if (controlIndex == NONE) continue
                         val idx = event.findPointerIndex(pointerId)
                         if (idx == NONE) continue
+                        mouse.move(pointerId, event.getX(idx), event.getY(idx))
                         move(controlIndex, event.getX(idx), event.getY(idx))
                     }
                 }
@@ -451,6 +462,7 @@ class GamepadScreen(
                         val controlIndex = pointerToControl[pointerId]
                         if (controlIndex != NONE) {
                             pointerToControl[pointerId] = NONE
+                            mouse.up(pointerId)
                             release(controlIndex)
                         }
                     }
@@ -475,6 +487,23 @@ class GamepadScreen(
         /** Whether a new finger on control [i] counts. */
         private fun takes(i: Int): Boolean =
             accepts(controls[i].kind, isHeld(i), controls[i].binding is Binding.Trigger)
+
+        /** A finger on a look stick, or on a mouse button it may slide off, can turn the view. */
+        private fun turnFrom(
+            pointerId: Int,
+            i: Int,
+            x: Float,
+            y: Float,
+        ) {
+            val binding = controls[i].binding
+            if (binding == Binding.Look || binding is Binding.Mouse) mouse.down(pointerId, x, y, binding == Binding.Look)
+        }
+
+        /** Presses or lets go of control [i]'s mouse button: down while any control bound to it is. */
+        private fun clickMouse(i: Int) {
+            val side = (controls[i].binding as? Binding.Mouse)?.side ?: return
+            mouse.button(side, controls.indices.any { pressed[it] && controls[it].binding == controls[i].binding })
+        }
 
         /** The last (topmost-added) control whose hit area, plus a little slack, contains the point. */
         private fun hitTest(
@@ -519,6 +548,7 @@ class GamepadScreen(
                     // A second finger on a control already down presses nothing again.
                     if (down) return
                     keys(i)?.let { onKey(it[0], true) }
+                    clickMouse(i)
                     if (sends(i)) buzz(HapticFeedbackConstants.KEYBOARD_TAP)
                 }
 
@@ -569,6 +599,7 @@ class GamepadScreen(
                 val controlIndex = pointerToControl[pointerId]
                 if (controlIndex == NONE) continue
                 pointerToControl[pointerId] = NONE
+                mouse.up(pointerId)
                 release(controlIndex)
             }
         }
@@ -581,6 +612,7 @@ class GamepadScreen(
                     pressed[i] = false
                     pull[i] = 0
                     keys(i)?.let { onKey(it[0], false) }
+                    clickMouse(i)
                 }
 
                 ControlKind.DPAD, ControlKind.STICK -> {
@@ -655,10 +687,10 @@ class GamepadScreen(
             )
         }
 
-        /** What one control contributes to [padState]. A keyboard binding contributes nothing; it sends keys. */
+        /** What one control contributes to [padState]. Keyboard and mouse bindings contribute nothing. */
         private fun gather(i: Int) {
             when (val binding = controls[i].binding) {
-                is Binding.Keys -> {
+                is Binding.Keys, is Binding.Mouse, Binding.Look -> {
                     Unit
                 }
 

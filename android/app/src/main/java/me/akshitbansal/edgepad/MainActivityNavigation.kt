@@ -485,6 +485,8 @@ internal fun MainActivity.goTo(asked: Screen) {
                     },
                     onKey = sendKey,
                     onPad = send,
+                    pointerSpeed = settings.pointerSpeed,
+                    onMouse = send,
                     onBack = { navigateBack() },
                     onSettings = { openSettings() },
                     guest = state.guest,

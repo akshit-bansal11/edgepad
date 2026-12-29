@@ -43,6 +43,7 @@
   <string name="gamepad_bind_stick_right">Правый стик</string>
   <string name="gamepad_bind_trigger_left">Левый триггер</string>
   <string name="gamepad_bind_trigger_right">Правый триггер</string>
+  <string name="gamepad_bind_look">Осмотр мышью</string>
   <string name="gamepad_bind_keys">Клавиша клавиатуры</string>
   <string name="gamepad_bind_key_up">Клавиша: вверх</string>
   <string name="gamepad_bind_key_down">Клавиша: вниз</string>

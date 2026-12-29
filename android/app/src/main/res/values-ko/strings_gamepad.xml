@@ -40,6 +40,7 @@
   <string name="gamepad_bind_stick_right">오른쪽 스틱</string>
   <string name="gamepad_bind_trigger_left">왼쪽 트리거</string>
   <string name="gamepad_bind_trigger_right">오른쪽 트리거</string>
+  <string name="gamepad_bind_look">마우스로 둘러보기</string>
   <string name="gamepad_bind_keys">키보드 키</string>
   <string name="gamepad_bind_key_up">위쪽 키</string>
   <string name="gamepad_bind_key_down">아래쪽 키</string>

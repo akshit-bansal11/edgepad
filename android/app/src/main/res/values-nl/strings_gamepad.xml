@@ -43,6 +43,7 @@
   <string name="gamepad_bind_stick_right">Rechterstick</string>
   <string name="gamepad_bind_trigger_left">Linkertrigger</string>
   <string name="gamepad_bind_trigger_right">Rechtertrigger</string>
+  <string name="gamepad_bind_look">Rondkijken met de muis</string>
   <string name="gamepad_bind_keys">Toets op het toetsenbord</string>
   <string name="gamepad_bind_key_up">Toets voor omhoog</string>
   <string name="gamepad_bind_key_down">Toets voor omlaag</string>

@@ -60,6 +60,8 @@ class GamepadLayoutTest {
                 Binding.Dpad,
                 Binding.Stick(Binding.Side.RIGHT),
                 Binding.Trigger(Binding.Side.LEFT),
+                Binding.Mouse(Binding.Side.RIGHT),
+                Binding.Look,
             )
         for (binding in bindings) assertEquals(binding, Binding.decode(binding.encode()))
     }
@@ -106,8 +108,23 @@ class GamepadLayoutTest {
         assertTrue(xbox.controls.none { it.binding is Binding.Keys })
         for (preset in GamepadLayout.presets.drop(1)) {
             for (control in preset.controls) {
-                assertTrue("${preset.name}.${control.id}", control.binding is Binding.Keys)
+                assertTrue("${preset.name}.${control.id}", control.binding.laptopInput)
             }
+        }
+    }
+
+    @Test
+    fun theShooterClicksAndLooksWithTheMouseAndAGuestIsNotOfferedIt() {
+        val shooter = GamepadLayout.presets.first { it.name == GamepadLayout.SHOOTER }
+        val bound = shooter.controls.associate { it.id to it.binding }
+        assertEquals(Binding.Mouse(Binding.Side.LEFT), bound["fire"])
+        assertEquals(Binding.Mouse(Binding.Side.RIGHT), bound["aim"])
+        assertEquals(Binding.Look, bound["look"])
+        assertEquals(shooter, GamepadLayout.decode(shooter.encode()))
+        assertTrue(GamepadLayout.SHOOTER !in GamepadLayout.offered(GamepadLayout.presets, guest = true))
+        for (binding in listOf(leftClick, Binding.Look)) {
+            val only = shooter.copy(controls = shooter.controls.filter { it.binding == binding })
+            assertTrue(only.hasKeys)
         }
     }
 
@@ -136,10 +153,10 @@ class GamepadLayoutTest {
         // pairing the store would refuse and the pad could not drive.
         val fitting =
             mapOf(
-                ControlKind.BUTTON to listOf(oneKey, Binding.Button(PadButton.A)),
-                ControlKind.SHOULDER to listOf(oneKey, Binding.Button(PadButton.A), leftTrigger),
+                ControlKind.BUTTON to listOf(oneKey, Binding.Button(PadButton.A), leftClick),
+                ControlKind.SHOULDER to listOf(oneKey, Binding.Button(PadButton.A), leftTrigger, leftClick),
                 ControlKind.DPAD to listOf(fourKeys, Binding.Dpad),
-                ControlKind.STICK to listOf(fourKeys, leftStick),
+                ControlKind.STICK to listOf(fourKeys, leftStick, Binding.Look),
             )
         for (kind in ControlKind.entries) {
             for (binding in everyBinding) {
@@ -244,6 +261,7 @@ class GamepadLayoutTest {
         val fourKeys = Binding.Keys(listOf(0x57, 0x53, 0x41, 0x44))
         val leftStick = Binding.Stick(Binding.Side.LEFT)
         val leftTrigger = Binding.Trigger(Binding.Side.LEFT)
+        val leftClick = Binding.Mouse(Binding.Side.LEFT)
         val everyBinding =
             listOf(
                 oneKey,

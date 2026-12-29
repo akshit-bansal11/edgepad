@@ -14,8 +14,8 @@ class GamepadPlacesTest {
     private val screens = listOf(640f to 360f, 720f to 360f, 780f to 360f, 840f to 360f, 914f to 411f, 960f to 411f)
 
     @Test
-    fun theControllerLayoutsStayOnTheScreenWithoutOverlaps() {
-        val layouts = GamepadLayout.presets.take(2)
+    fun theControllerAndShooterLayoutsStayOnTheScreenWithoutOverlaps() {
+        val layouts = GamepadLayout.presets.take(2) + GamepadLayout.presets.first { it.name == GamepadLayout.SHOOTER }
         for ((w, h) in screens) {
             for (layout in layouts) {
                 val controls = layout.fitted(w, h).controls

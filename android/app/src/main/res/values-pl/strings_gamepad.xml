@@ -47,6 +47,7 @@
   <string name="gamepad_bind_stick_right">Prawa gałka</string>
   <string name="gamepad_bind_trigger_left">Lewy spust</string>
   <string name="gamepad_bind_trigger_right">Prawy spust</string>
+  <string name="gamepad_bind_look">Rozglądanie się myszą</string>
   <string name="gamepad_bind_keys">Klawisz klawiatury</string>
   <string name="gamepad_bind_key_up">Klawisz: góra</string>
   <string name="gamepad_bind_key_down">Klawisz: dół</string>

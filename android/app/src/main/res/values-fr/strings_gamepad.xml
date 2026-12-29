@@ -47,6 +47,7 @@
   <string name="gamepad_bind_stick_right">Joystick droit</string>
   <string name="gamepad_bind_trigger_left">Gâchette gauche</string>
   <string name="gamepad_bind_trigger_right">Gâchette droite</string>
+  <string name="gamepad_bind_look">Regarder autour avec la souris</string>
   <string name="gamepad_bind_keys">Touche du clavier</string>
   <string name="gamepad_bind_key_up">Touche pour le haut</string>
   <string name="gamepad_bind_key_down">Touche pour le bas</string>

@@ -43,6 +43,7 @@
   <string name="gamepad_bind_stick_right">Rechter Stick</string>
   <string name="gamepad_bind_trigger_left">Linker Trigger</string>
   <string name="gamepad_bind_trigger_right">Rechter Trigger</string>
+  <string name="gamepad_bind_look">Mit der Maus umsehen</string>
   <string name="gamepad_bind_keys">Tastaturtaste</string>
   <string name="gamepad_bind_key_up">Taste für oben</string>
   <string name="gamepad_bind_key_down">Taste für unten</string>
