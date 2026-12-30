@@ -27,8 +27,8 @@ function Get-Ours {
     }
 }
 # The app's own setup, started as the app starts it: Windows PowerShell, the script as an encoded command.
-function Invoke-Setup([string] $verb, [string] $source) {
-    $script = "`$Verb = '$verb'`n`$Source = '$source'`n" + (Get-Content -Raw "$Repo\windows\src\Edgepad\SecondScreen\driver-setup.ps1")
+function Invoke-Setup([string] $verb, [string] $source, [string] $publisher = 'Edgepad CI throwaway') {
+    $script = "`$Publisher = '$publisher'`n`$Verb = '$verb'`n`$Source = '$source'`n" + (Get-Content -Raw "$Repo\windows\src\Edgepad\SecondScreen\driver-setup.ps1")
     $encoded = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($script))
     & "$env:windir\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -NonInteractive -ExecutionPolicy Bypass -EncodedCommand $encoded | Out-Host
     if ($LASTEXITCODE -notin 0, 3010) { throw "the app's driver $verb gave $LASTEXITCODE" }
@@ -53,6 +53,12 @@ try {
     Invoke-Tool $signtool sign /sm /sha1 $cert.Thumbprint /fd sha256 "$signed\EdgepadDisplay.cat"
 
     Write-Host "Windows $([Environment]::OSVersion.Version)"
+    # No publisher, or another one, and nothing is installed.
+    foreach ($wrong in '', 'Somebody else') {
+        $refused = $false
+        try { Invoke-Setup install $signed $wrong } catch { $refused = $true }
+        if (-not $refused -or (Get-Ours)) { throw "the setup did not refuse the publisher '$wrong'" }
+    }
     Invoke-Setup install $signed
     $device = Get-Ours
     if (-not $device) { throw "the installed device was not found" }

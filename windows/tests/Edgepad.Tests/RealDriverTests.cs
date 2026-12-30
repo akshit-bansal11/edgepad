@@ -200,17 +200,20 @@ public sealed class RealDriverTests
         {
             (int Width, int Height) size = default;
             var told = false;
+            var framed = false;
             var started = Stopwatch.GetTimestamp();
             while (true)
             {
                 var (type, payload) = MediaWire.Read(sink, fromSink: false, secondScreen: true);
                 if (type == MediaType.Config)
                 {
+                    framed = false;
                     size = (BinaryPrimitives.ReadUInt16LittleEndian(payload), BinaryPrimitives.ReadUInt16LittleEndian(payload.AsSpan(2)));
                 }
                 else if (type == MediaType.Mode)
                 {
-                    told |= payload[0] == (byte)mode;
+                    // Phone only counts once Keep is asked for.
+                    told |= payload[0] == (byte)mode && (mode != SecondScreenMode.PhoneOnly || payload[1] == MediaWire.ModeAwaitingKeep);
                 }
                 else if (type == MediaType.State)
                 {
@@ -219,10 +222,13 @@ public sealed class RealDriverTests
                 else if (type == MediaType.Frame)
                 {
                     Say(MediaType.Ack, payload[..4]);
-                    if (told && size != default)
-                    {
-                        return size;
-                    }
+                    framed = true;
+                }
+
+                // The picture stands still: the mode's flag may follow the last frame.
+                if (told && framed && size != default)
+                {
+                    return size;
                 }
 
                 Assert.True(Stopwatch.GetElapsedTime(started) < TimeSpan.FromSeconds(30), $"no picture in {mode}\n{AppLog()}");
@@ -237,9 +243,16 @@ public sealed class RealDriverTests
         Assert.False(Only(first.Target), Describe(DisplayPaths.Read()));
         Note($"test sink, phone only: frames, screens {Describe(DisplayPaths.Read())}");
 
+        var (used, _) = host.Open("test sink", 1600, 900, 60);
         await alive.DisposeAsync();
         phone.Close();
         Note($"test sink dropped in phone only -> first screen back: {await Until("back after the drop", () => Only(first.Target))}");
+        // An ended session is opened anew: after Remove and Set up its handle is dead.
+        await Until("the silent session ended", () => used!.State.Phase == SecondScreenPhase.Off);
+        var (fresh, started) = host.Open("test sink", 1600, 900, 60);
+        await started;
+        Assert.NotSame(used, fresh);
+
         (await ui.Task).Post(_ => Application.ExitThread(), null);
     }
 

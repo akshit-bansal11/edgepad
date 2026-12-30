@@ -1,5 +1,6 @@
 # Installs or removes the Edgepad display driver. Run as administrator by the app (DriverSetup.cs) and by the CI runner's
-# test. $Verb is 'install' or 'remove'; $Source is the folder of the signed package (install only).
+# test. $Verb is 'install' or 'remove'; $Source is the folder of the signed package and $Publisher the one signer it may
+# have (install only; empty refuses).
 # The package is read from a folder only administrators can change: it is copied there first, and the copy is what is
 # checked and installed. Exit code 0, or 3010 when Windows wants a restart.
 $ErrorActionPreference = 'Stop'
@@ -77,6 +78,11 @@ if ($Verb -eq 'remove') {
     exit 0
 }
 
+if ([string]::IsNullOrEmpty($Publisher)) {
+    Write-Output 'no publisher is named for the driver: it cannot be set up'
+    exit 1
+}
+
 # Program Files: only administrators can change what is in it.
 $safe = Join-Path ([Environment]::GetFolderPath('ProgramFiles')) "Edgepad driver setup $([Guid]::NewGuid().ToString('N'))"
 [void] (New-Item $safe -ItemType Directory)
@@ -86,6 +92,8 @@ try {
     }
     $signature = Get-AuthenticodeSignature -LiteralPath (Join-Path $safe 'EdgepadDisplay.cat')
     if ($signature.Status -ne 'Valid') { throw "the catalogue's signature is $($signature.Status)" }
+    $signer = $signature.SignerCertificate.GetNameInfo('SimpleName', $false)
+    if ($signer -cne $Publisher) { throw "the catalogue is signed by '$signer', not by '$Publisher'" }
     $inf = Join-Path $safe 'EdgepadDisplay.inf'
     # Windows checks the files against the catalogue here, and refuses a package that does not match.
     & $pnputil /add-driver $inf | Out-Null
@@ -95,6 +103,8 @@ try {
 }
 catch {
     Write-Output $_.Exception.Message
+    # Nothing half made stays: it would read as set up.
+    try { Remove-Ours } catch { Write-Output $_.Exception.Message }
     exit 1
 }
 finally {

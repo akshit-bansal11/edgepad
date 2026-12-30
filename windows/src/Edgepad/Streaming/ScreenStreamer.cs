@@ -172,6 +172,9 @@ internal sealed partial class ScreenStreamer(
             if (platform is not null)
             {
                 platform.Held = () => DesktopGate.Now() != LockState.Open;
+
+                // The second screen with nothing of it shown: a touch would land wherever the laptop's pointer is.
+                platform.Unaimed = Second is null ? null : () => platform.ViewedScreen is null;
             }
 
             if (shown.Task.Wait(BarWaitMs, ended))
@@ -209,6 +212,7 @@ internal sealed partial class ScreenStreamer(
             if (platform is not null && !replaced())
             {
                 platform.Held = null;
+                platform.Unaimed = null;
             }
 
             EndSecond(replaced(), stopped());
@@ -321,7 +325,11 @@ internal sealed partial class ScreenStreamer(
                 }
 
                 // Before anything of a new mode: the phone uncovers its picture by it.
-                TellMode(configured);
+                if (TellMode(configured) && path is not null)
+                {
+                    // The buttons come up and nothing is aimed at until a picture of the new mode has left.
+                    Drop();
+                }
 
                 if (now >= nextAlive)
                 {
@@ -370,7 +378,7 @@ internal sealed partial class ScreenStreamer(
                     }
 
                     told = state;
-                    if (screen is null && Second is not null && state == LockState.Open)
+                    if (Second is not null && state == LockState.Open && (screen is not { } here || !Here(here)))
                     {
                         // Laptop only, or the monitor is still on its way: nothing to send, and nothing is wrong.
                         StopSound();
@@ -541,7 +549,7 @@ internal sealed partial class ScreenStreamer(
                     configured = true;
                     AnnounceSound(again: true);
                     toldMode = null;
-                    TellMode(configured);
+                    _ = TellMode(configured);
                     wantKey = true;
                     // Making the encoder is not the picture's work.
                     work.Restart();
@@ -614,7 +622,7 @@ internal sealed partial class ScreenStreamer(
         replaced(),
         state,
         screen,
-        screen is { } shown && BarShown(bar, shown));
+        screen is { } shown && Here(shown) && BarShown(bar, shown));
 
     private void SendFrame(uint sequence, byte[] unit, Func<bool> mayLeave)
     {

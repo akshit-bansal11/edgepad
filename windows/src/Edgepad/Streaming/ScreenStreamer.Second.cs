@@ -52,35 +52,45 @@ internal sealed partial class ScreenStreamer
             return Screen.PrimaryScreen;
         }
 
-        var mode = session.State.Mode;
-        if (mode == SecondScreenMode.LaptopOnly)
+        if (session.Monitor is not { } monitor)
         {
-            return null;
+            return session.State.Mode == SecondScreenMode.Duplicate ? Screen.PrimaryScreen : null;
         }
 
-        if (session.Bounds is { } bounds)
-        {
-            return Screen.AllScreens.FirstOrDefault(screen => screen.Bounds == bounds);
-        }
-
-        return mode == SecondScreenMode.Duplicate ? Screen.PrimaryScreen : null;
+        // By its device name: its place on the desktop may have been the laptop's screen's a moment ago.
+        return DisplayPaths.ShownBy(monitor) is { } live
+            ? Screen.AllScreens.FirstOrDefault(screen => screen.DeviceName == live.Device)
+            : null;
     }
 
-    private void TellMode(bool configured)
+    // Asked of Windows before every picture, so none leaves once the monitor is gone or has moved.
+    // ponytail: QueryDisplayConfig twice a picture; cache it for a few ms if it shows in the capture's times.
+    private bool Here(CapturedScreen screen) => Second is null || view is not { } session || ViewGate.SecondScreenShows(
+        session.State.Mode,
+        session.Monitor is not null,
+        session.Monitor is { } monitor ? DisplayPaths.ShownBy(monitor) : null,
+        screen);
+
+    // True when the mode changed from one the phone was told: what was captured for the old one is to go.
+    private bool TellMode(bool configured)
     {
         if (Second is null || (!configured && !LaptopOnly))
         {
-            return;
+            return false;
         }
 
         (byte Mode, byte Flags) now = view is { } session
-            ? ((byte)session.State.Mode, session.State.Phase == SecondScreenPhase.Trial ? MediaWire.ModeAwaitingKeep : (byte)0)
+            ? ((byte)session.State.Mode, session.AwaitingKeep ? MediaWire.ModeAwaitingKeep : (byte)0)
             : ((byte)SecondScreenMode.Duplicate, MediaWire.ModeNoDriver);
-        if (now != toldMode)
+        if (now == toldMode)
         {
-            toldMode = now;
-            SendRecord(MediaType.Mode, [now.Mode, now.Flags]);
+            return false;
         }
+
+        var changed = toldMode is { } old && old.Mode != now.Mode;
+        toldMode = now;
+        SendRecord(MediaType.Mode, [now.Mode, now.Flags]);
+        return changed;
     }
 
     // The view's end: a monitor the phone switched off, or the owner stopped, is not kept waiting.

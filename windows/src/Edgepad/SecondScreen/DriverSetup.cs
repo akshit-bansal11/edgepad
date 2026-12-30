@@ -12,9 +12,18 @@ internal static class DriverSetup
 {
     private const int Restart = 3010;
 
+    // The signer a package must carry: the name in its certificate. Empty while nobody signs the driver, and then setup
+    // is never offered and the script refuses. Nothing else may set it.
+    private const string Publisher = "";
+
     private static string Folder => Path.Combine(AppContext.BaseDirectory, "driver");
 
     public static bool HasPackage => File.Exists(Path.Combine(Folder, "EdgepadDisplay.inf"));
+
+    public static bool CanInstall => Offerable(Publisher, Folder);
+
+    internal static bool Offerable(string publisher, string folder) =>
+        publisher.Length > 0 && File.Exists(Path.Combine(folder, "EdgepadDisplay.inf"));
 
     public static bool Installed
     {
@@ -38,7 +47,7 @@ internal static class DriverSetup
         using var reader = new StreamReader(resource);
         // As base64: no character of a folder's name can end the string it stands in.
         var folder = Convert.ToBase64String(Encoding.UTF8.GetBytes(source));
-        return $"$Verb = '{verb}'\n$Source = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('{folder}'))\n{reader.ReadToEnd()}";
+        return $"$Publisher = '{Publisher}'\n$Verb = '{verb}'\n$Source = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('{folder}'))\n{reader.ReadToEnd()}";
     }
 
     private static Task<bool> RunAsync(string verb) => Task.Run(async () =>

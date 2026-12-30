@@ -28,6 +28,35 @@ public sealed class SecondScreenRulesTests
         rules.Alive();
     }
 
+    private void Switched() => rules.Applied(SecondScreenMode.PhoneOnly, SecondScreenMode.PhoneOnly);
+
+    [Fact]
+    public void AKeepBeforeTheSwitchIsIgnored()
+    {
+        rules.Start(SecondScreenMode.Extend);
+        rules.Choose(SecondScreenMode.PhoneOnly);
+        Assert.False(rules.AwaitingKeep);
+
+        rules.Keep();
+        rules.Choose(SecondScreenMode.PhoneOnly);
+        Switched();
+
+        Assert.True(rules.AwaitingKeep);
+        Pass(10_000);
+        Assert.Equal(Act(SecondScreenStep.Apply, SecondScreenMode.Extend), rules.Tick());
+    }
+
+    [Fact]
+    public void ASecondRefusalEndsInsteadOfGoingRound()
+    {
+        rules.Start(SecondScreenMode.Extend);
+        Assert.Equal(Act(SecondScreenStep.Remove), rules.Applied(SecondScreenMode.Extend, SecondScreenMode.PhoneOnly));
+        rules.Desktop(open: true);
+
+        Assert.Equal(Act(SecondScreenStep.End), rules.Applied(SecondScreenMode.Extend, SecondScreenMode.PhoneOnly));
+        Assert.Equal(SecondScreenPhase.Off, rules.Phase);
+    }
+
     [Fact]
     public void NothingHappensBeforeTheStart()
     {
@@ -66,6 +95,7 @@ public sealed class SecondScreenRulesTests
     {
         rules.Start(SecondScreenMode.Extend);
         rules.Choose(SecondScreenMode.PhoneOnly);
+        Switched();
 
         Pass(9999);
         Assert.Equal(default, rules.Tick());
@@ -82,6 +112,7 @@ public sealed class SecondScreenRulesTests
     {
         rules.Start(SecondScreenMode.PhoneOnly);
         Assert.Equal(SecondScreenPhase.Trial, rules.Phase);
+        Switched();
 
         Assert.Equal(default, chosenAgain ? rules.Choose(SecondScreenMode.PhoneOnly) : rules.Keep());
         Pass(60_000);
@@ -115,6 +146,7 @@ public sealed class SecondScreenRulesTests
         rules.Start(SecondScreenMode.PhoneOnly);
         if (kept)
         {
+            Switched();
             rules.Keep();
         }
 

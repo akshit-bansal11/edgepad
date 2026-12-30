@@ -22,7 +22,8 @@ internal sealed class SecondScreenHost : IDisposable
     {
         lock (gate)
         {
-            if (session is not null && phone != address)
+            // One that has ended is opened anew: its handle is dead once the driver was removed or set up again.
+            if (session is not null && (phone != address || session.State.Phase == SecondScreenPhase.Off))
             {
                 session.Dispose();
                 session = null;

@@ -10,13 +10,16 @@ internal sealed partial class TrayContext
     {
         var package = DriverSetup.HasPackage;
         var installed = package && DriverSetup.Installed;
-        displayGroup.Available = package;
-        displaySetupRow.Available = package && !installed;
+        var setup = DriverSetup.CanInstall && !installed;
+        displayGroup.Available = setup || installed;
+        displaySetupRow.Available = setup;
         displayRemoveRow.Available = installed;
     }
 
     private async Task ChangeDriverAsync(bool install)
     {
+        // No handle is kept on a driver that is about to change.
+        SecondScreenHost.Shared.Dispose();
         if (!await (install ? DriverSetup.InstallAsync() : DriverSetup.RemoveAsync()))
         {
             Balloon(Strings.Display_SetupFailed, ToolTipIcon.Warning);

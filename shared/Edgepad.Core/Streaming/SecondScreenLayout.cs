@@ -61,6 +61,13 @@ internal static class SecondScreenLayout
         return plan;
     }
 
+    /// <summary>
+    /// Whether the screens from before may be put back: not over a screen that came since, which the old layout would
+    /// switch off, perhaps the only one that can be seen with the lid closed.
+    /// </summary>
+    public static bool MayRestore(IReadOnlyList<ShownScreen> before, IReadOnlyList<ShownScreen> now) =>
+        before.Count > 0 && now.All(screen => before.Any(old => old.Target == screen.Target));
+
     /// <summary>The mode Windows is in, or null when it shows nothing.</summary>
     public static SecondScreenMode? Classify(IReadOnlyList<ShownScreen> before, IReadOnlyList<ShownScreen> now, ScreenId ours)
     {

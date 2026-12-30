@@ -50,11 +50,16 @@ internal sealed class SecondScreenRules(TimeProvider clock)
 
     private long alive;
     private long trialFrom;
+    private bool offered;
+    private bool refused;
     private SecondScreenMode comeback;
 
     public SecondScreenPhase Phase { get; private set; }
 
     public SecondScreenMode Mode { get; private set; }
+
+    /// <summary>Phone only is on and Keep is asked for: not before Windows has switched.</summary>
+    public bool AwaitingKeep => Phase == SecondScreenPhase.Trial && offered;
 
     public SecondScreenAct Start(SecondScreenMode mode)
     {
@@ -64,6 +69,7 @@ internal sealed class SecondScreenRules(TimeProvider clock)
         }
 
         Alive();
+        refused = false;
         Enter(mode);
         return new(SecondScreenStep.Add, mode);
     }
@@ -97,7 +103,8 @@ internal sealed class SecondScreenRules(TimeProvider clock)
 
     public SecondScreenAct Keep()
     {
-        if (Phase == SecondScreenPhase.Trial)
+        // A Keep before the switch would wave through a picture nobody has seen.
+        if (AwaitingKeep)
         {
             Phase = SecondScreenPhase.On;
         }
@@ -111,6 +118,7 @@ internal sealed class SecondScreenRules(TimeProvider clock)
         if (Phase is SecondScreenPhase.On or SecondScreenPhase.Trial && mode != Mode)
         {
             Enter(mode);
+            Switched(mode);
         }
 
         return default;
@@ -122,10 +130,24 @@ internal sealed class SecondScreenRules(TimeProvider clock)
         // The laptop screen stayed off although it was to come back: only removing the monitor is sure to bring it.
         if (asked != SecondScreenMode.PhoneOnly && actual == SecondScreenMode.PhoneOnly && Phase is SecondScreenPhase.On or SecondScreenPhase.Trial)
         {
+            // Refused twice: taking the monitor away and adding it again would only go on for ever.
+            if (refused)
+            {
+                return End();
+            }
+
+            refused = true;
             return Cover(asked);
         }
 
-        return Observed(actual);
+        if (actual == asked && asked != SecondScreenMode.PhoneOnly)
+        {
+            refused = false;
+        }
+
+        _ = Observed(actual);
+        Switched(actual);
+        return default;
     }
 
     /// <param name="open">The desktop is the user's own: not locked and no permission prompt.</param>
@@ -154,7 +176,7 @@ internal sealed class SecondScreenRules(TimeProvider clock)
             return End();
         }
 
-        return Phase == SecondScreenPhase.Trial && clock.GetElapsedTime(trialFrom) >= Trial ? Choose(SecondScreenMode.Extend) : default;
+        return AwaitingKeep && clock.GetElapsedTime(trialFrom) >= Trial ? Choose(SecondScreenMode.Extend) : default;
     }
 
     /// <summary>Stop, quit, suspend, session end, a lost phone or a lost monitor.</summary>
@@ -173,7 +195,17 @@ internal sealed class SecondScreenRules(TimeProvider clock)
     {
         Mode = mode;
         Phase = mode == SecondScreenMode.PhoneOnly ? SecondScreenPhase.Trial : SecondScreenPhase.On;
-        trialFrom = clock.GetTimestamp();
+        offered = false;
+    }
+
+    // Windows is in Phone only now: the ten seconds start, once.
+    private void Switched(SecondScreenMode mode)
+    {
+        if (mode == SecondScreenMode.PhoneOnly && Phase == SecondScreenPhase.Trial && !offered)
+        {
+            offered = true;
+            trialFrom = clock.GetTimestamp();
+        }
     }
 
     private SecondScreenAct Cover(SecondScreenMode then)

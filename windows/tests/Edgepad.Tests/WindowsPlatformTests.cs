@@ -61,6 +61,17 @@ public sealed class WindowsPlatformTests : IDisposable
         Assert.False(platform.Run((ActionId)id));
     }
 
+    [Fact]
+    public void ASecondScreenWithNothingToAimAtHoldsAllInput()
+    {
+        var aimed = true;
+        var platform = new WindowsPlatform(input, pad, speakers, microphone, brightness, media, display, overlay, annotator) { Unaimed = () => !aimed };
+        Assert.False(platform.InputHeld);
+
+        aimed = false;
+        Assert.True(platform.InputHeld);
+    }
+
     [Theory]
     [InlineData(64)]
     [InlineData(70)]

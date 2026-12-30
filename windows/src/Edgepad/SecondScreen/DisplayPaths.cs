@@ -47,6 +47,28 @@ internal static partial class DisplayPaths
         return active;
     }
 
+    /// <summary>
+    /// The GDI device name and the desktop rectangle of this monitor as Windows shows it at this moment; null once it
+    /// shows nothing. Any thread.
+    /// </summary>
+    public static (string Device, Rectangle Bounds)? ShownBy(ScreenId monitor)
+    {
+        foreach (var path in Read())
+        {
+            if (path.Screen.Target != monitor)
+            {
+                continue;
+            }
+
+            var name = new SourceName { Type = 1, Size = 84, Adapter = path.Path.Source.Adapter, Id = path.Path.Source.Id };
+            return DisplayConfigGetDeviceInfo(ref name) == 0
+                ? (name.Device, new Rectangle(path.Screen.X, path.Screen.Y, path.Screen.Width, path.Screen.Height))
+                : null;
+        }
+
+        return null;
+    }
+
     /// <summary>Whether Windows lists this monitor, active or not.</summary>
     public static bool Listed(ScreenId monitor) => Query(AllPaths).Paths.Any(path => Is(path, monitor));
 
@@ -140,7 +162,8 @@ internal static partial class DisplayPaths
     /// <summary>Puts back the screens as they were, if they are not so already.</summary>
     public static void Restore(IReadOnlyList<ActivePath> before)
     {
-        if (Screens(Read()).ToHashSet().SetEquals(Screens(before)))
+        var now = Screens(Read());
+        if (now.ToHashSet().SetEquals(Screens(before)) || !SecondScreenLayout.MayRestore(Screens(before), now))
         {
             return;
         }
@@ -227,6 +250,22 @@ internal static partial class DisplayPaths
         path.Target.Available != 0 && Id(path.Target.Adapter, path.Target.Id) == monitor;
 
     private static ScreenId Id(Luid adapter, uint id) => new(((long)adapter.High << 32) | adapter.Low, id);
+
+    /// <summary>DISPLAYCONFIG_SOURCE_DEVICE_NAME.</summary>
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+    private struct SourceName
+    {
+        public uint Type;
+        public uint Size;
+        public Luid Adapter;
+        public uint Id;
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)]
+        public string Device;
+    }
+
+    [DllImport("user32.dll")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    private static extern int DisplayConfigGetDeviceInfo(ref SourceName request);
 
     [StructLayout(LayoutKind.Sequential)]
     internal struct Luid

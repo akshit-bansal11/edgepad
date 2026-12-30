@@ -45,7 +45,10 @@ internal sealed class WindowsPlatform(
     /// <summary>Set by the streamer for as long as its view is open.</summary>
     public Func<bool>? Held { get; set; }
 
-    public bool InputHeld => PromptGate.Shared.Held || Held?.Invoke() == true;
+    /// <summary>Set by the second screen's view: true while there is nothing of it to aim at, and all input is held.</summary>
+    public Func<bool>? Unaimed { get; set; }
+
+    public bool InputHeld => PromptGate.Shared.Held || Held?.Invoke() == true || Unaimed?.Invoke() == true;
 
     /// <summary>Asked before each capture, which is a picture of the screen with or without a view.</summary>
     public Func<bool> Locked { get; init; } = () => DesktopGate.Now() != LockState.Open;
@@ -70,7 +73,15 @@ internal sealed class WindowsPlatform(
 
     public void Move(int dx, int dy) => input.Move(dx, dy);
 
-    public void Button(byte id, bool down) => input.Button(id, down);
+    public void Button(byte id, bool down)
+    {
+        // A release passes the hold above; with nothing aimed at, the view's end has released already, and a lone one
+        // would still click where the pointer is.
+        if (down || Unaimed?.Invoke() != true)
+        {
+            input.Button(id, down);
+        }
+    }
 
     public void Scroll(int dx, int dy) => input.Scroll(dx, dy);
 
