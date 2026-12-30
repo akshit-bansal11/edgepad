@@ -757,6 +757,106 @@ A phone already paired in person can reach its Windows laptop from another netwo
 - **The Wi-Fi way only.** A chosen connection is kept: a laptop picked over Bluetooth never falls back to the relay; pick its Wi-Fi way to reach it from away.
 - **What the relay sees:** a fixed id and token for each pairing and, in the RESUME, the phone's id in clear, so its operator can link visits.
 
+## Remote access (direct)
+
+Specified here, not in a release yet. It replaces the relay above when it ships; until then the relay is unchanged. A paired phone reaches its laptop from another network over a direct WebRTC path. A small signalling server only introduces the two: it carries sealed text and cannot read it, forge it or join the connection.
+
+### Shape
+
+```
+Phone -- WSS --> Cloudflare Worker -> Durable Object (one per account) <-- WSS -- laptop (kept open while on)
+Phone <== ICE/DTLS/SCTP, STUN only, no TURN ==> laptop
+```
+
+Inside each data channel: the unchanged EDGL1 RESUME (fresh ECDH, keyed by the six-digit pairing), then the unchanged Edgepad protocol. The phone creates the data channels, labelled `main`, `bulk` and `media` (reliable, ordered) and later `video` (unordered, 200 ms lifetime). ICE uses both IPv4 and IPv6 candidates from the start; neither family is filtered out. Nothing is relayed: with no direct path the phone says so.
+
+An account is a random 16-byte id and a list of device public keys. There is one account per laptop (the laptop and its phones), no shared account secret, no email and no password. Only the laptop's device key can add a device. A laptop that turns remote access off and on again makes a new account id.
+
+### Keys
+
+| Key | Where | Use |
+| --- | --- | --- |
+| PK (the pairing key) | both devices only | seals signalling; EDGL1 RESUME |
+| Device key, ECDSA P-256, non-exportable | Android Keystore; Windows CNG (`ExportPolicy None`) | signs the server's challenge |
+| DTLS certificate | one per connection | its fingerprint travels inside the sealed SDP |
+
+A public key on the wire is 65 bytes `04 || X || Y`. A signature is 64 bytes IEEE P1363 (`r || s`); Android converts from DER. All binary values are base64url without padding. Account, device and session ids are 16 random bytes as 32 lowercase hex digits.
+
+### Server messages
+
+`wss://<host>/v1/a/<accountId>`. `<host>` is compiled into both apps; a laptop can never tell a phone which server to use. Messages are JSON text frames of at most 16,384 bytes. An unknown field or type, a missing field, a binary frame or a message in the wrong state closes the socket. A request with an `Origin` header (a browser) gets HTTP 403. `GET /v1/health` answers `{"data":{"ok":true}}`.
+
+| Direction | Message | Who may send |
+| --- | --- | --- |
+| S->C | `{"t":"hello","v":1,"nonce":"<32 bytes>"}` | server |
+| C->S | `{"t":"create","v":1,"dev":"<id>","pk":"<65 bytes>","sig":"<64 bytes>"}` | anyone, only while the account is empty; the sender becomes `laptop` |
+| C->S | `{"t":"auth","v":1,"dev":"<id>","sig":"<64 bytes>"}` | a listed device |
+| S->C | `{"t":"ok","devices":[{"dev","role","added","seen","online"}]}` | server: after sign-in, and to the laptop after `add` |
+| C->S | `{"t":"add","dev","pk"}` | role `laptop` only |
+| C->S | `{"t":"remove","dev"}` | any member; removing the laptop deletes the account |
+| C->S | `{"t":"msg","to","sid":"<32 hex>","body":"<base64url, at most 8,192 characters>"}` | a member, only laptop to phone or phone to laptop |
+| S->C | `{"t":"msg","from","sid","body"}`, `{"t":"removed","dev"}`, `{"t":"err","code"}` | server |
+| C->S | `{"t":"ping"}`, answered `{"t":"pong"}` | a signed-in client. Sent as exactly these bytes: the server answers without waking |
+
+`role` is `laptop` or `phone`. `added` and `seen` are day numbers (days since 1 January 1970, UTC); `seen` 0 means never signed in. `removed` goes to every signed-in socket.
+
+Error codes: `denied`, `offline`, `full`, `rate`, `update` (a `v` other than 1), `bad` (a key that is not a P-256 point, or a `dev` already listed with another key). Close codes: 4001 replaced, 4400 protocol, 4401 denied, 4408 sign-in time over, 4410 removed, 4429 rate.
+
+The signed text is UTF-8, its parts joined with `\n`:
+
+- `auth`: `edgepad-auth-v1`, host, accountId, dev, nonce
+- `create`: `edgepad-create-v1`, host, accountId, dev, nonce, pk
+
+`host` is the URL's host, with the port only when it is not 443. The nonce is 32 random bytes per socket, good for one attempt within 30 s. An unknown account, an unknown device and a bad signature get the same answer.
+
+Server socket states: `NEW` (only `auth` or `create`) -> `AUTHED` -> closed. Account states: `EMPTY` -> `ACTIVE` -> `EMPTY`.
+
+### Sealed signalling
+
+The server can neither read nor forge it.
+
+- `k_p2l = HKDF-SHA256(ikm = PK, salt = empty, info = "edgepad remote signal v1 p2l", 32)`; `k_l2p` the same with `l2p`.
+- `body = b64url(nonce12 || AES-256-GCM(k, nonce12, json, aad))`; `aad` is `edgepad-signal-v1`, accountId, from, to, sid joined with `\n`; `nonce12` is random.
+- Exchange: phone `{"k":"hello","np"}` -> laptop `{"k":"ready","np","nl"}` -> phone `{"k":"offer","np","nl","sdp"}` -> laptop `{"k":"answer","np","nl","sdp"}`. Refusal: `{"k":"no","np","why":"busy"|"off"}`.
+- `np` and `nl` are 16 random bytes. `nl` lives 30 s and accepts one offer. One exchange is pending per phone; a second `hello` within 2 s is ignored. A body that does not decrypt is dropped silently. `sdp` is at most 4,096 bytes. No clocks are compared.
+- The SDP is sent once, after ICE gathering completes (no trickle). ICE has 15 s.
+
+Phone states: `Idle` -> `Signing in` -> `Hello sent` -> `Offer sent` -> `Channel open` (the WebSocket closes) -> `Connected` -> `Idle`. Failures: `NoDirectPath` (ICE failed or 15 s), `LaptopOffline` (`err offline`), `Removed` (`denied` or `removed`), `Busy`.
+
+Laptop states: `Off` -> `Connecting` -> `Online`; per phone `Idle` -> `Ready` -> `Answering` -> `Connected`. It reconnects after 2 s, doubling to 60 s, and pings every 60 s. After 3 `denied` in a row it stops and shows "Set up again".
+
+### Joining
+
+Only over the existing encrypted network link (Wi-Fi or USB), never over a remote one.
+
+- TEXT 68 `REMOTE_JOIN`, laptop to phone: `1\n<accountId>\n<laptopDev>`. Empty means off for this phone, which deletes its record and device key.
+- TEXT 69 `REMOTE_JOINED`, phone to laptop: `<accountId>\n<phoneDev>\n<pk>`, or `no\n<accountId>`.
+- The laptop sends 68 only to a phone the owner ticked, never to a guest or a player-2-only phone. A Bluetooth-only phone has no PK and cannot be ticked.
+- The phone asks once ("Reach <laptop> from away?"). An account id it already stored is answered at once.
+- The laptop's own list is the truth. It sends `add` for a listed phone the server lacks only until the server has listed it once; after that, missing on the server means deleted locally. It removes server devices that are not on its list.
+
+### A remote session
+
+- The laptop needs a PIN to turn remote access on, and every remote session asks for it, at any security level. The existing lock-out applies.
+- A remote link never raises "Trust this phone?": a phone that is not trusted, or is player-2-only, is refused before the handshake.
+- Remote `bulk` and `media` channels attach only to a remote session, never to a local one.
+- Pairing over the internet is impossible: a channel is only ever answered with RESUME.
+- Both sides show that the session is from away, and one tap on either ends it.
+
+### Limits
+
+- One laptop and six phones per account.
+- One socket per device; the newest wins.
+- Four sockets that have not signed in. When another arrives, those older than 10 s are closed, and then the oldest while four remain.
+- A message is at most 16,384 bytes.
+- Each socket has a token bucket of 20, refilled at 0.5 a second. A message over it is dropped with `rate`; the third closes the socket.
+- 30 connections a minute from one IPv4 address or one IPv6 /64.
+- The server runs on Cloudflare's free plan. Over its daily quota requests fail until 00:00 UTC, with no bill. Anyone can create an account, so a flood can use up the day. Local use (Wi-Fi, USB, Bluetooth) is not affected.
+
+### Stored and deleted
+
+The server keeps one record per account: the account id and, per device, its random id, role, public key, day added and day last seen. No names, email, IP address, offers, logs or analytics. The rate limiter holds an IP address for about a minute, and Cloudflare's own network still processes IP addresses. Removing a device deletes its entry at once; removing the laptop deletes the account. An account nobody has signed in to for 365 days is deleted without notice, because no contact details are held.
+
 ## Dashboard widgets and screens
 
 The trackpad widgets and the System and AI screens show data from the laptop. None of it is a new frame type. It uses CONTROL 12 (what the phone draws), TEXT 27 to 37 (the data), BLOB kind 6 (approvals) and FEATURE tokens. A build that does not know an id drops and counts it.
