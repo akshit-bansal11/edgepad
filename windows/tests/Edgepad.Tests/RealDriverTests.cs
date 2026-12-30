@@ -45,7 +45,7 @@ public sealed class RealDriverTests
             await session.Choose(SecondScreenMode.Duplicate);
             Note($"duplicate: {Describe(DisplayPaths.Read())}");
             Assert.Equal(SecondScreenMode.Duplicate, session.State.Mode);
-            Assert.Equal(Find(first.Target)!.Source, Find(ours)!.Source);
+            Assert.Equal(Find(first.Target)!.Value.Source, Find(ours)!.Value.Source);
 
             await session.Choose(SecondScreenMode.Extend);
             AssertExtended(session, first, 1280, 720);
