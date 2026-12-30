@@ -74,16 +74,19 @@ finally {
         ForEach-Object { & pnputil /delete-driver $_.Driver /uninstall /force | Out-Host }
     if ($cert) {
         foreach ($name in 'Root', 'TrustedPublisher', 'My') {
-            Get-ChildItem "Cert:\LocalMachine\$name" | Where-Object Thumbprint -EQ $cert.Thumbprint |
-                Remove-Item -DeleteKey:($name -eq 'My')
+            # By path, not by pipeline: -DeleteKey exists only when the path says it is a certificate.
+            $path = "Cert:\LocalMachine\$name\$($cert.Thumbprint)"
+            if (Test-Path $path) { Remove-Item $path -DeleteKey:($name -eq 'My') }
         }
     }
     $left = @()
     if (Get-Ours) { $left += 'device' }
     if (Get-WindowsDriver -Online | Where-Object OriginalFileName -Like '*\edgepaddisplay.inf') { $left += 'driver package' }
     if (Get-ChildItem Cert:\LocalMachine -Recurse | Where-Object Subject -EQ 'CN=Edgepad CI throwaway') { $left += 'certificate' }
-    if (Test-Path "$env:windir\System32\drivers\UMDF\EdgepadDisplay.dll") { $left += 'driver file' }
+    if (Get-ChildItem "$env:windir\System32\DriverStore\FileRepository" -Filter 'edgepaddisplay.inf_*') { $left += 'driver file' }
     if (Get-PnpDevice -PresentOnly -Class Monitor -ErrorAction Ignore | Where-Object InstanceId -Match 'EPD0001') { $left += 'monitor' }
     if ($left) { throw "left behind: $($left -join ', ')" }
     Write-Host 'uninstalled: nothing is left'
 }
+# GitHub ends the step with the last program's exit code, which here is the cleanup's (3010: restart wanted).
+$global:LASTEXITCODE = 0
