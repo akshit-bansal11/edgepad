@@ -60,6 +60,7 @@ It is for the times the laptop is across the room rather than under your hands: 
 - **The phone's screen on a Windows laptop.** Android asks every time. Control from the laptop is off until you turn it on.
 - **The phone as a webcam** (Windows 11). Choose Edgepad Camera in Zoom, Meet, Teams or the Camera app.
 - **The Windows laptop's camera on the phone.** Off until you allow it on the laptop.
+- **The phone as a second screen** (Windows). Duplicate for now; Extend and Phone only wait for a signed display driver.
 
 **Sharing**
 

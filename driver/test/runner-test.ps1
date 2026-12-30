@@ -26,10 +26,16 @@ function Get-Ours {
         (Get-PnpDeviceProperty -InstanceId $_.InstanceId -KeyName DEVPKEY_Device_HardwareIds -ErrorAction Ignore).Data -contains 'Root\EdgepadDisplay'
     }
 }
+# The app's own setup, started as the app starts it: Windows PowerShell, the script as an encoded command.
+function Invoke-Setup([string] $verb, [string] $source) {
+    $script = "`$Verb = '$verb'`n`$Source = '$source'`n" + (Get-Content -Raw "$Repo\windows\src\Edgepad\SecondScreen\driver-setup.ps1")
+    $encoded = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($script))
+    & "$env:windir\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -NonInteractive -ExecutionPolicy Bypass -EncodedCommand $encoded | Out-Host
+    if ($LASTEXITCODE -notin 0, 3010) { throw "the app's driver $verb gave $LASTEXITCODE" }
+}
 
 $signtool = Find-Tool signtool.exe
 $inf2cat = Find-Tool Inf2Cat.exe
-$devcon = Find-Tool devcon.exe
 $signed = Join-Path $env:RUNNER_TEMP 'signed'
 $cert = $null
 try {
@@ -47,7 +53,7 @@ try {
     Invoke-Tool $signtool sign /sm /sha1 $cert.Thumbprint /fd sha256 "$signed\EdgepadDisplay.cat"
 
     Write-Host "Windows $([Environment]::OSVersion.Version)"
-    Invoke-Tool $devcon install "$signed\EdgepadDisplay.inf" 'Root\EdgepadDisplay'
+    Invoke-Setup install $signed
     $device = Get-Ours
     if (-not $device) { throw "the installed device was not found" }
     $device | Format-List Status, Problem, InstanceId, FriendlyName | Out-Host
@@ -84,9 +90,8 @@ catch {
     throw
 }
 finally {
-    if (Get-Ours) { & $devcon remove 'Root\EdgepadDisplay' | Out-Host }
-    Get-WindowsDriver -Online | Where-Object OriginalFileName -Like '*\edgepaddisplay.inf' |
-        ForEach-Object { & pnputil /delete-driver $_.Driver /uninstall /force | Out-Host }
+    try { Invoke-Setup remove '' }
+    catch { Write-Host "::error::$($_.Exception.Message)" }
     if ($cert) {
         # Every store: New-SelfSignedCertificate also leaves a copy among the intermediate authorities. By path, not by
         # pipeline: -DeleteKey exists only when the path says it is a certificate, and only My holds the key.
@@ -96,6 +101,7 @@ finally {
     }
     $left = @()
     if (Get-Ours) { $left += 'device' }
+    if (Get-ChildItem $env:ProgramFiles -Filter 'Edgepad driver setup *') { $left += 'setup folder' }
     if (Get-WindowsDriver -Online | Where-Object OriginalFileName -Like '*\edgepaddisplay.inf') { $left += 'driver package' }
     if (Get-ChildItem Cert:\LocalMachine -Recurse | Where-Object Subject -EQ 'CN=Edgepad CI throwaway') { $left += 'certificate' }
     if (Get-ChildItem "$env:windir\System32\DriverStore\FileRepository" -Filter 'edgepaddisplay.inf_*') { $left += 'driver file' }

@@ -22,14 +22,11 @@ function Add-Device([string] $inf) {
     $assembly = [AppDomain]::CurrentDomain.DefineDynamicAssembly([Reflection.AssemblyName]'EdgepadSetup', 'Run')
     $type = $assembly.DefineDynamicModule('EdgepadSetup').DefineType('Native', 'Public')
     function Define([string] $name, [string] $dll, [Type] $returns, [Type[]] $takes) {
-        $method = $type.DefinePInvokeMethod($name, $dll, 'Public,Static,PinvokeImpl', 'Standard', $returns, $takes,
-            'Winapi', 'Unicode')
-        $method.SetImplementationFlags('PreserveSig')
+        $method = $type.DefineMethod($name, 'Public,Static,PinvokeImpl', $returns, $takes)
         $import = [Runtime.InteropServices.DllImportAttribute]
-        $method.SetCustomAttribute((New-Object Reflection.Emit.CustomAttributeBuilder(
-            $import.GetConstructor([string]), @($dll),
-            [Reflection.FieldInfo[]]@($import.GetField('SetLastError'), $import.GetField('CharSet')),
-            @($true, [Runtime.InteropServices.CharSet]::Unicode))))
+        $fields = [Reflection.FieldInfo[]] @('EntryPoint', 'SetLastError', 'CharSet', 'PreserveSig' | ForEach-Object { $import.GetField($_) })
+        $values = [object[]] @($name, $true, [Runtime.InteropServices.CharSet]::Unicode, $true)
+        $method.SetCustomAttribute((New-Object Reflection.Emit.CustomAttributeBuilder($import.GetConstructor([string]), [object[]] @($dll), $fields, $values)))
     }
     $setupapi = Join-Path $system 'setupapi.dll'
     Define SetupDiGetINFClassW $setupapi ([bool]) @([string], [Guid].MakeByRefType(), [Text.StringBuilder], [int], [IntPtr])

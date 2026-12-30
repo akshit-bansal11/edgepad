@@ -8,6 +8,7 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 - **Mirror, Camera and Act as display** are tiles on Controls. Camera takes a photo of the laptop's camera into Pictures/Edgepad and records it into Movies/Edgepad, without sound. The bar over the laptop's screen hides after 3 seconds; swipe down from the top to bring it back.
 - **Act as display** on the phone: a button for Laptop only, Phone only, Extend and Duplicate, over Wi-Fi or USB. It appears only when the laptop offers it.
+- **The phone as a second screen** (Windows laptop): Duplicate shows the laptop's own screen. Extend and Phone only add a real monitor the size of the phone, and need Edgepad's display driver, which is not signed yet, so no release carries it.
 - **The laptop can set the phone's media volume and brightness and open its notifications** while Control from the laptop is on. Brightness also needs Android's Modify system settings, asked for once.
 - **A control bar on the phone's window** (Windows laptop): Back, Home, Recent apps, Notifications, the phone's volume and brightness, Screenshot and full screen (F11), with the speaker button at the far end.
 - **The phone's camera in a window** (Windows laptop): **Show phone camera** in the tray menu, with Photo, Record and full screen. Photos go to Pictures\Edgepad, recordings (no sound) to Videos\Edgepad.

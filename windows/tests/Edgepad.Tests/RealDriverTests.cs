@@ -1,5 +1,10 @@
+using System.Buffers.Binary;
 using System.Diagnostics;
 using System.Globalization;
+using System.Net;
+using System.Net.Sockets;
+using Edgepad.Net;
+using Edgepad.Protocol;
 using Edgepad.SecondScreen;
 using Edgepad.Streaming;
 using Xunit;
@@ -35,6 +40,14 @@ public sealed class RealDriverTests
         {
             await session.Start(SecondScreenMode.Extend, 1600, 900, 60);
             AssertExtended(session, first, 1600, 900);
+
+            // The phone turned: the same monitor, upright.
+            var same = session.Monitor;
+            await session.Start(SecondScreenMode.Extend, 900, 1600, 60);
+            Assert.Equal(same, session.Monitor);
+            var upright = Find(same!.Value)!.Value;
+            Assert.Equal((900, 1600), (upright.Width, upright.Height));
+            Note($"turned: {upright}");
             await session.End();
             await Until("first screen alone after the end", () => Only(first.Target));
 
@@ -63,7 +76,7 @@ public sealed class RealDriverTests
 
             await session.Start(SecondScreenMode.LaptopOnly, 1280, 720, 60);
             Assert.Equal((SecondScreenPhase.On, SecondScreenMode.LaptopOnly), session.State);
-            Assert.True(DisplayPaths.Listed(session.Monitor!.Value));
+            Assert.Null(session.Monitor);
             Assert.True(Only(first.Target), Describe(DisplayPaths.Read()));
             await session.End();
         }
@@ -81,6 +94,113 @@ public sealed class RealDriverTests
 
         await Until("first screen as it was", () => DisplayPaths.Screens(DisplayPaths.Read()) is [var only] && only == first);
         Note($"screens at end: {Describe(DisplayPaths.Read())}");
+    }
+
+    /// <summary>The whole laptop side, from the media socket's records to the monitor, with a test sink for a phone.</summary>
+    [Fact]
+    public async Task ATestSinkGetsTheSecondScreenAndDroppingItBringsTheFirstScreenBack()
+    {
+        Assert.SkipUnless(Environment.GetEnvironmentVariable("EDGEPAD_DRIVER_CLIENT") is not null, "needs the installed driver");
+
+        var first = SecondScreenLayout.Laptop(DisplayPaths.Screens(DisplayPaths.Read()));
+        var ui = new TaskCompletionSource<SynchronizationContext>();
+        var loop = new Thread(() =>
+        {
+            using var context = new WindowsFormsSynchronizationContext();
+            SynchronizationContext.SetSynchronizationContext(context);
+            ui.SetResult(context);
+            Application.Run();
+        }) { IsBackground = true };
+        loop.SetApartmentState(ApartmentState.STA);
+        loop.Start();
+
+        using var listener = new TcpListener(IPAddress.Loopback, 0);
+        listener.Start();
+        using var phone = new TcpClient();
+        await phone.ConnectAsync((IPEndPoint)listener.LocalEndpoint, TestContext.Current.CancellationToken);
+        using var laptop = await listener.AcceptTcpClientAsync(TestContext.Current.CancellationToken);
+        var sink = phone.GetStream();
+        sink.ReadTimeout = 30_000;
+        using var host = new SecondScreenHost();
+        var source = laptop.GetStream();
+        var streamer = new ScreenStreamer(
+            new FrameStream(source, source), "test sink", await ui.Task, null, () => { }, () => false, () => false, laptop.Close, _ => { },
+            TestContext.Current.CancellationToken)
+        {
+            Second = (width, height, rate) => host.Open("test sink", width, height, rate),
+        };
+        var laptopSide = new Thread(() =>
+        {
+            try
+            {
+                streamer.Run();
+            }
+            catch (Exception e) when (e is IOException or ObjectDisposedException)
+            {
+                // The sink left.
+            }
+        }) { IsBackground = true };
+
+        var gate = new Lock();
+        void Say(MediaType type, params byte[] payload)
+        {
+            lock (gate)
+            {
+                sink.Write(MediaWire.Encode(type, payload));
+            }
+        }
+
+        laptopSide.Start();
+        Say(MediaType.Request, 0x40, 0x06, 0x84, 0x03); // 1600 x 900
+        Say(MediaType.Rate, 60, 0);
+        using var alive = new System.Threading.Timer(_ => Say(MediaType.Alive), null, TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(1));
+
+        // The size of the next CONFIG, once a picture of that size and the mode have both arrived.
+        (int Width, int Height) Picture(SecondScreenMode mode)
+        {
+            (int Width, int Height) size = default;
+            var told = false;
+            var started = Stopwatch.GetTimestamp();
+            while (true)
+            {
+                var (type, payload) = MediaWire.Read(sink, fromSink: false, secondScreen: true);
+                if (type == MediaType.Config)
+                {
+                    size = (BinaryPrimitives.ReadUInt16LittleEndian(payload), BinaryPrimitives.ReadUInt16LittleEndian(payload.AsSpan(2)));
+                }
+                else if (type == MediaType.Mode)
+                {
+                    told |= payload[0] == (byte)mode;
+                }
+                else if (type == MediaType.State)
+                {
+                    Assert.True(payload[0] == (byte)MediaCode.Live, $"STATE {(MediaCode)payload[0]}\n{AppLog()}");
+                }
+                else if (type == MediaType.Frame)
+                {
+                    Say(MediaType.Ack, payload[..4]);
+                    if (told && size != default)
+                    {
+                        return size;
+                    }
+                }
+
+                Assert.True(Stopwatch.GetElapsedTime(started) < TimeSpan.FromSeconds(30), $"no picture in {mode}\n{AppLog()}");
+            }
+        }
+
+        Assert.Equal((1600, 900), Picture(SecondScreenMode.Extend));
+        Note($"test sink, extend: frames of 1600x900, screens {Describe(DisplayPaths.Read())}");
+        Say(MediaType.Mode, (byte)SecondScreenMode.PhoneOnly);
+        Assert.Equal((1600, 900), Picture(SecondScreenMode.PhoneOnly));
+        Say(MediaType.Mode, (byte)SecondScreenMode.PhoneOnly); // Keep
+        Assert.False(Only(first.Target), Describe(DisplayPaths.Read()));
+        Note($"test sink, phone only: frames, screens {Describe(DisplayPaths.Read())}");
+
+        await alive.DisposeAsync();
+        phone.Close();
+        Note($"test sink dropped in phone only -> first screen back: {await Until("back after the drop", () => Only(first.Target))}");
+        await ui.Task.ContinueWith(task => task.Result.Post(_ => Application.ExitThread(), null), TaskScheduler.Default);
     }
 
     private static async Task KillTheHolder(string client, IReadOnlyList<DisplayPaths.ActivePath> before, ShownScreen first)
