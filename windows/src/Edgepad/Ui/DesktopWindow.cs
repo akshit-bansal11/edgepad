@@ -474,7 +474,7 @@ internal sealed partial class DesktopWindow : Form
     }
 
     // Taken here, before the form's own use of Tab and the arrows; a key taken makes no character. With Alt it is
-    // Windows's (Alt+F4) or AltGr's, which types. Escape is Back while the phone takes control, and closes otherwise.
+    // Windows's (Alt+F4) or AltGr's, which types. Escape is Back while the phone takes control, and otherwise leaves full screen, then closes.
     protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
     {
         // Taken and dropped: it makes no character either. With Alt it is for Windows, as Alt+F4 is.
