@@ -64,13 +64,22 @@ jobs:
     needs: guard
     if: needs.guard.outputs.mode == 'frames' && needs.guard.outputs.attempt == github.run_attempt
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 6
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - run: |
-          python3 assets/reels/testers/film.py frames
+      # The mix is made only while it is not committed: the take needs Kokoro, which takes minutes to install.
+      - name: Mix
+        run: |
+          [ -f assets/reels/testers/audio/a2-mix.mp3 ] && exit 0
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install -q torch==2.9.1 --index-url https://download.pytorch.org/whl/cpu
+          "$RUNNER_TEMP/venv/bin/pip" install -q kokoro==0.9.4 soundfile==0.13.1
+          "$RUNNER_TEMP/venv/bin/python" assets/reels/testers/sound.py
+      - run: python3 assets/reels/testers/film.py frames
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: frames

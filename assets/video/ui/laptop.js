@@ -429,7 +429,7 @@
     g.addColorStop(1, 'rgba(0,0,0,0.7)');
     ctx.fillStyle = g;
     ctx.fillRect(0, SH - 220, SW, 220);
-    icon(ctx, 'play', 90, 706, 52, INK, 1, true);
+    icon(ctx, o.playing ? 'pause' : 'play', 90, 706, 52, INK, 1, true);
     fillRR(ctx, 150, 701, 1020, 10, 5, BAR_DIM);
     fillRR(ctx, 150, 701, 1020 * pos, 10, 5, ACCENT);
     ctx.beginPath();

@@ -1,7 +1,7 @@
 """CI only: reel A from film.js in headless Chrome. No dependencies beyond Chrome and ffmpeg.
 
-    python film.py frames    out/frames/*.png: eight settled scenes, four moves, the surface and both post images
-    python film.py render    out/render/: the 9:16 film with the locked mix, a small copy, sheet, cover, posts, report.txt
+    python film.py frames    out/frames/*.png: the reviewed seconds, each move's middle, the cover and both post images
+    python film.py render    out/render/: the 9:16 film with audio/a2-mix.mp3, a small copy, sheet, cover, posts, report.txt
 
 The page is served from the repo, draws each picture and posts it back here; video frames go straight into ffmpeg.
 """
@@ -16,10 +16,12 @@ import time
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
-MIX = HERE / "audio" / "a-mix.mp3"
+MIX = HERE / "audio" / "a2-mix.mp3"
 FPS = 30
-SETTLED = [1.3, 4.6, 6.85, 10.7, 13.9, 17.35, 19.75, 23.6]
-MOVES = [1.65, 6.0, 11.85, 22.3]
+# The reviewed seconds, then the middle of each move of the phone.
+TIMES = [0.0, 1.2, 3.0, 4.6, 5.4, 6.6, 8.6, 11.6, 12.8, 13.9, 15.2, 17.2, 19.5, 20.6, 21.3, 23.5]
+MIDS = [3.5, 6.03, 7.05, 12.33, 14.63, 20.28, 21.7]
+COVER = 1.2
 POSTS = [("post-1080x1350", "post45"), ("post-1600x900", "post169")]
 
 
@@ -73,8 +75,8 @@ def stills(out, items, limit=120):
 
 
 def frames_mode():
-    stills(HERE / "out" / "frames", [(f"scene-{i + 1}", t) for i, t in enumerate(SETTLED)]
-           + [(f"move-{i + 1}", t) for i, t in enumerate(MOVES)] + [("surface-1600x720", "surface"), *POSTS])
+    out = HERE / "out" / "frames"
+    stills(out, sorted((f"t{t:05.2f}", t) for t in TIMES) + [(f"move-{t:05.2f}", t) for t in MIDS] + [("cover", COVER), *POSTS])
 
 
 def render_mode():
@@ -90,7 +92,7 @@ def render_mode():
     if video.wait(120):
         raise SystemExit("film: ffmpeg failed")
     took = time.time() - started
-    stills(out, [("cover", 1.3), *POSTS], limit=60)
+    stills(out, [("cover", COVER), *POSTS], limit=60)
     ff("-i", str(film), "-vf", "scale=540:960", "-c:v", "libx264", "-crf", "26", "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", str(small))
     ff("-i", str(film), "-vf", "fps=1,scale=270:480,tile=7x4:padding=6", "-frames:v", "1", str(out / "contact-sheet.png"))
     probe = json.loads(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration,size:stream=codec_name,width,height,r_frame_rate",

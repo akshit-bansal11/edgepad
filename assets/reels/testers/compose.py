@@ -24,7 +24,7 @@ page = page.replace(
 page = page.replace("<!--ROOT-->", f'<div id="root" data-composition-id="reel" data-start="0" data-duration="{dur}" data-width="{w}" data-height="{h}">')
 page = page.replace(
     "<!--AUDIO-->",
-    f'<audio id="mix" src="{out}/mix.mp3" data-start="0" data-track-index="0"></audio>',
+    f'<audio id="mix" src="audio/a2-mix.mp3" data-start="0" data-track-index="0"></audio>',
 )
 page = page.replace("<!--/ROOT-->", "</div>")
 (HERE / "render.html").write_text(page, encoding="utf-8")
