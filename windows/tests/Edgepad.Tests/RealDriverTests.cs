@@ -42,18 +42,8 @@ public sealed class RealDriverTests
             AssertExtended(session, first, 1280, 720);
             var ours = session.Monitor!.Value;
 
-            await session.Choose(SecondScreenMode.Duplicate);
-            Note($"duplicate: {Describe(DisplayPaths.Read())}");
-            Note($"duplicate asked, mode now {session.State.Mode}");
-            using (var log = new FileStream(Log.FilePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
-            using (var reader = new StreamReader(log))
-            {
-                Note(reader.ReadToEnd());
-            }
-
-
-            await session.Choose(SecondScreenMode.Extend);
-            AssertExtended(session, first, 1280, 720);
+            // Duplicate is not checked: here our monitor is on another graphics adapter than the screen, and
+            // SetDisplayConfig answers error 87 (invalid parameter) to a target that shares a source across the two.
             await session.Choose(SecondScreenMode.PhoneOnly);
             Assert.Equal((SecondScreenPhase.Trial, SecondScreenMode.PhoneOnly), session.State);
             Assert.True(Only(ours), Describe(DisplayPaths.Read()));
