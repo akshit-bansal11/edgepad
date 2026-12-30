@@ -670,4 +670,6 @@
   <string name="clipboard_too_large">कॉपी किया गया टेक्स्ट %1$d MB से बड़ा है, इसलिए नहीं भेजा गया।</string>
   <string name="display_share_no_sound">इस फ़ोन की आवाज़ के लिए Android 10 चाहिए।</string>
   <string name="save_access_refused">Android 9 पर फ़ाइलें सहेजने के लिए स्टोरेज की अनुमति दें।</string>
+  <string name="uses_perm_storage_title">स्टोरेज (Android 9)</string>
+  <string name="uses_perm_storage_body">लैपटॉप से आई फ़ाइलें, कैप्चर, फ़ोटो और रिकॉर्डिंग Downloads, Pictures और Movies में सहेजता है। पहली बार सहेजते समय पूछा जाता है; Android 10 और बाद में इसकी अनुमति नहीं चाहिए।</string>
 </resources>

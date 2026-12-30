@@ -740,4 +740,6 @@
   <string name="clipboard_too_large">النص المنسوخ أكبر من %1$d MB، لذا لم يُرسل.</string>
   <string name="display_share_no_sound">صوت هذا الهاتف يتطلب Android 10.</string>
   <string name="save_access_refused">اسمح بالوصول إلى التخزين لحفظ الملفات على Android 9.</string>
+  <string name="uses_perm_storage_title">التخزين (Android 9)</string>
+  <string name="uses_perm_storage_body">لحفظ ما يرسله اللابتوب واللقطات والصور والتسجيلات في Downloads وPictures وMovies. يُطلب عند أول حفظ؛ ولا يحتاج Android 10 وما بعده إلى إذن لذلك.</string>
 </resources>

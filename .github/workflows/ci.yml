@@ -105,6 +105,9 @@ jobs:
           set +o pipefail
           yes | "$tools/sdkmanager" --install "$IMAGE" emulator platform-tools > /dev/null
           set -o pipefail
+          # avdmanager and the emulator look for virtual devices in different places unless told.
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
           echo no | "$tools/avdmanager" create avd --name api28 --package "$IMAGE" --device pixel
           nohup "$ANDROID_HOME/emulator/emulator" -avd api28 -no-window -no-audio -no-boot-anim -no-snapshot \
             -gpu swiftshader_indirect > "$RUNNER_TEMP/emulator.log" 2>&1 &

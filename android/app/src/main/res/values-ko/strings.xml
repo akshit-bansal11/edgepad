@@ -640,4 +640,6 @@
   <string name="clipboard_too_large">복사한 텍스트가 %1$d MB를 넘어 보내지 않았어요.</string>
   <string name="display_share_no_sound">이 휴대전화의 소리에는 Android 10이 필요합니다.</string>
   <string name="save_access_refused">Android 9에서 파일을 저장하려면 저장공간 액세스를 허용하세요.</string>
+  <string name="uses_perm_storage_title">저장공간 (Android 9)</string>
+  <string name="uses_perm_storage_body">노트북에서 보낸 파일, 캡처, 사진, 녹화를 Downloads, Pictures, Movies에 저장합니다. 처음 저장할 때 요청하며, Android 10 이상에서는 권한이 필요 없습니다.</string>
 </resources>

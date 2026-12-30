@@ -121,7 +121,8 @@ class SmokeRunner : Instrumentation() {
             check(!part.exists()) { "The part was left behind" }
         }
         check(store.folderTaken("Top")) { "The folder is not seen" }
-        val hidden = PublicFiles.folder("Download/Edgepad").list().orEmpty().filter { it.startsWith(".") }
+        val saved = PublicFiles.folder("Download/Edgepad").list().orEmpty()
+        val hidden = saved.filter { it.startsWith(".") }
         check(hidden.isEmpty()) { "Half files were left: $hidden" }
     }
 

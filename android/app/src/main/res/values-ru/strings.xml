@@ -705,4 +705,6 @@
   <string name="clipboard_too_large">Скопированный текст больше %1$d&#160;MB, поэтому он не отправлен.</string>
   <string name="display_share_no_sound">Для звука этого телефона нужен Android 10.</string>
   <string name="save_access_refused">Разрешите доступ к памяти, чтобы сохранять файлы на Android 9.</string>
+  <string name="uses_perm_storage_title">Память (Android 9)</string>
+  <string name="uses_perm_storage_body">Сохраняет присланное с ноутбука, снимки, фото и записи в Downloads, Pictures и Movies. Запрашивается при первом сохранении; на Android 10 и новее разрешение не нужно.</string>
 </resources>
