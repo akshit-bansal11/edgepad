@@ -55,6 +55,14 @@ public sealed class TrayRowsTests
     }
 
     [Fact]
+    public void TheCameraRowStopsWhileShowingAndSaysWhyItCannotStart()
+    {
+        Assert.Equal((Strings.Menu_StopPhoneCamera, true, null), TrayRows.Camera(true, StreamRefusal.NoPhone));
+        Assert.Equal((Strings.Tray_ShowCamera, true, null), TrayRows.Camera(false, null));
+        Assert.Equal((Strings.Tray_ShowCamera, false, Strings.Window_NeedsNetwork), TrayRows.Camera(false, StreamRefusal.NeedsNetwork));
+    }
+
+    [Fact]
     public void TheScreenRowStopsWhileShowingAndSaysWhyItCannotStart()
     {
         Assert.Equal((Strings.Menu_StopScreen, true, null), TrayRows.Screen(true, StreamRefusal.NeedsNetwork));
