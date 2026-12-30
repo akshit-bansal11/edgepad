@@ -1138,10 +1138,10 @@
     <value>कनेक्ट नहीं हो सका</value>
   </data>
   <data name="Tray_ShowCamera" xml:space="preserve">
-    <value>फ़ोन का &amp;कैमरा दिखाएँ</value>
+    <value>&amp;फ़ोन का कैमरा दिखाएँ</value>
   </data>
   <data name="Menu_StopPhoneCamera" xml:space="preserve">
-    <value>फ़ोन का &amp;कैमरा दिखाना बंद करें</value>
+    <value>&amp;फ़ोन का कैमरा दिखाना बंद करें</value>
   </data>
   <data name="Bar_Name" xml:space="preserve">
     <value>फ़ोन के कंट्रोल</value>

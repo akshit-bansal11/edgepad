@@ -1138,10 +1138,10 @@ Wi-Fi 和 USB 配对未能忘记：它们的文件无法删除或清空。Edgepa
     <value>无法连接</value>
   </data>
   <data name="Tray_ShowCamera" xml:space="preserve">
-    <value>显示手机&amp;摄像头</value>
+    <value>&amp;显示手机摄像头</value>
   </data>
   <data name="Menu_StopPhoneCamera" xml:space="preserve">
-    <value>停止显示手机&amp;摄像头</value>
+    <value>停止&amp;显示手机摄像头</value>
   </data>
   <data name="Bar_Name" xml:space="preserve">
     <value>手机控制</value>

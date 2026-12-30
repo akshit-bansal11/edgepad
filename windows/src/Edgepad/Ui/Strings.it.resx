@@ -1138,10 +1138,10 @@ I telefoni autorizzati sono stati dimenticati, ma non è stato possibile reimpos
     <value>Impossibile connettersi</value>
   </data>
   <data name="Tray_ShowCamera" xml:space="preserve">
-    <value>Mostra la foto&amp;camera del telefono</value>
+    <value>Mostra la fotocamera de&amp;l telefono</value>
   </data>
   <data name="Menu_StopPhoneCamera" xml:space="preserve">
-    <value>Non mostrare più la foto&amp;camera del telefono</value>
+    <value>Non mostrare più la fotocamera de&amp;l telefono</value>
   </data>
   <data name="Bar_Name" xml:space="preserve">
     <value>Controlli del telefono</value>

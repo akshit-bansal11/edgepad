@@ -1138,10 +1138,10 @@
     <value>تعذّر الاتصال</value>
   </data>
   <data name="Tray_ShowCamera" xml:space="preserve">
-    <value>إظهار &amp;كاميرا الهاتف</value>
+    <value>&amp;إظهار كاميرا الهاتف</value>
   </data>
   <data name="Menu_StopPhoneCamera" xml:space="preserve">
-    <value>إيقاف إظهار &amp;كاميرا الهاتف</value>
+    <value>&amp;إيقاف إظهار كاميرا الهاتف</value>
   </data>
   <data name="Bar_Name" xml:space="preserve">
     <value>عناصر التحكم بالهاتف</value>

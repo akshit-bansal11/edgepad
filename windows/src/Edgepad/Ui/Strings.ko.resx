@@ -1138,10 +1138,10 @@ Wi-Fi 및 USB 페어링을 등록 해제하지 못했어요. 파일을 삭제하
     <value>연결하지 못했습니다</value>
   </data>
   <data name="Tray_ShowCamera" xml:space="preserve">
-    <value>휴대전화 &amp;카메라 보기</value>
+    <value>&amp;휴대전화 카메라 보기</value>
   </data>
   <data name="Menu_StopPhoneCamera" xml:space="preserve">
-    <value>휴대전화 &amp;카메라 보기 중지</value>
+    <value>&amp;휴대전화 카메라 보기 중지</value>
   </data>
   <data name="Bar_Name" xml:space="preserve">
     <value>휴대전화 제어</value>

@@ -1138,10 +1138,10 @@ Die vertrauten Handys wurden vergessen, aber die PIN konnte nicht zurückgesetzt
     <value>Verbindung fehlgeschlagen</value>
   </data>
   <data name="Tray_ShowCamera" xml:space="preserve">
-    <value>Telefon&amp;kamera anzeigen</value>
+    <value>Telef&amp;onkamera anzeigen</value>
   </data>
   <data name="Menu_StopPhoneCamera" xml:space="preserve">
-    <value>Telefon&amp;kamera nicht mehr anzeigen</value>
+    <value>Telef&amp;onkamera nicht mehr anzeigen</value>
   </data>
   <data name="Bar_Name" xml:space="preserve">
     <value>Telefonsteuerung</value>

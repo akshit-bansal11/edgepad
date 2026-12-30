@@ -1138,10 +1138,10 @@ Os celulares confiáveis foram esquecidos, mas não foi possível redefinir o PI
     <value>Não foi possível conectar</value>
   </data>
   <data name="Tray_ShowCamera" xml:space="preserve">
-    <value>Mostrar a &amp;câmera do telefone</value>
+    <value>Mostrar a c&amp;âmera do telefone</value>
   </data>
   <data name="Menu_StopPhoneCamera" xml:space="preserve">
-    <value>Parar de mostrar a &amp;câmera do telefone</value>
+    <value>Parar de mostrar a c&amp;âmera do telefone</value>
   </data>
   <data name="Bar_Name" xml:space="preserve">
     <value>Controles do telefone</value>

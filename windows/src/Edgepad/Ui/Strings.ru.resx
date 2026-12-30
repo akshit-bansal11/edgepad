@@ -1138,10 +1138,10 @@
     <value>Не удалось подключиться</value>
   </data>
   <data name="Tray_ShowCamera" xml:space="preserve">
-    <value>Показать &amp;камеру телефона</value>
+    <value>Показат&amp;ь камеру телефона</value>
   </data>
   <data name="Menu_StopPhoneCamera" xml:space="preserve">
-    <value>Скрыть &amp;камеру телефона</value>
+    <value>Скрыт&amp;ь камеру телефона</value>
   </data>
   <data name="Bar_Name" xml:space="preserve">
     <value>Управление телефоном</value>

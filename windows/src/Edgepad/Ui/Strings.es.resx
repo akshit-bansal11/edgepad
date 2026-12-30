@@ -1138,10 +1138,10 @@ Se olvidaron los teléfonos de confianza, pero no se pudo restablecer el PIN: no
     <value>No se pudo conectar</value>
   </data>
   <data name="Tray_ShowCamera" xml:space="preserve">
-    <value>Mostrar la &amp;cámara del teléfono</value>
+    <value>Mostrar la cámara del teléf&amp;ono</value>
   </data>
   <data name="Menu_StopPhoneCamera" xml:space="preserve">
-    <value>Dejar de mostrar la &amp;cámara del teléfono</value>
+    <value>Dejar de mostrar la cámara del teléf&amp;ono</value>
   </data>
   <data name="Bar_Name" xml:space="preserve">
     <value>Controles del teléfono</value>
