@@ -40,7 +40,8 @@ internal readonly record struct MirrorAct(MirrorStep Step, MirrorMode Mode = def
 
 /// <summary>
 /// When the monitor is there and in which mode. Pure: each call changes the state and answers what to do to Windows.
-/// Not thread safe: one thread owns it. The safeguard against a black laptop screen is always taking the monitor away,
+/// One thread owns it; only <see cref="Alive"/> may be called from any. The safeguard against a black laptop screen is
+/// always taking the monitor away,
 /// since Windows refuses a new layout while it shows a secure desktop.
 /// </summary>
 internal sealed class MirrorRules(TimeProvider clock)
@@ -63,7 +64,7 @@ internal sealed class MirrorRules(TimeProvider clock)
             return default;
         }
 
-        alive = clock.GetTimestamp();
+        Alive();
         Enter(mode);
         return new(MirrorStep.Add, mode);
     }
@@ -145,11 +146,11 @@ internal sealed class MirrorRules(TimeProvider clock)
         return new(MirrorStep.Add, comeback);
     }
 
-    public void Alive() => alive = clock.GetTimestamp();
+    public void Alive() => Interlocked.Exchange(ref alive, clock.GetTimestamp());
 
     public MirrorAct Tick()
     {
-        if (Phase != MirrorPhase.Off && clock.GetElapsedTime(alive) >= Silence)
+        if (Phase != MirrorPhase.Off && clock.GetElapsedTime(Interlocked.Read(ref alive)) >= Silence)
         {
             return End();
         }
