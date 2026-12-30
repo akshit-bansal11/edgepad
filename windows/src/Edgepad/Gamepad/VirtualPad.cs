@@ -59,7 +59,7 @@ internal sealed class VirtualPad : IDisposable
     /// <summary>When the plugged pad is told again what it holds: the driver may not have been listening the first time.</summary>
     private static readonly int[] NudgeAfterMs = [500, 1500, 3000];
 
-    private readonly List<Timer> nudges = [];
+    private readonly List<System.Threading.Timer> nudges = [];
     private PadState last = new(0, 0, 0, 0, 0, 0, 0);
 
     /// <summary>
@@ -132,7 +132,7 @@ internal sealed class VirtualPad : IDisposable
         {
             foreach (var after in NudgeAfterMs)
             {
-                nudges.Add(new Timer(_ => Nudge(plugged), null, after, Timeout.Infinite));
+                nudges.Add(new System.Threading.Timer(_ => Nudge(plugged), null, after, Timeout.Infinite));
             }
         }
 

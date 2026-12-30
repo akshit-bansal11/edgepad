@@ -341,7 +341,7 @@ final class CodexWatcherTests: XCTestCase {
     func testTheWeekCountsAllThatASessionBegunBeforeItUsedInIt() throws {
         let format = ISO8601DateFormatter()
         format.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-        func at(_ ago: TimeInterval, _ input: Int) -> String {
+        func at(_ ago: TimeInterval, _ input: Int64) -> String {
             let time = format.string(from: now.addingTimeInterval(-ago))
             return RolloutText.count("null", input: input, cached: 0, output: 0)
                 .replacingOccurrences(of: #""timestamp":"x""#, with: "\"timestamp\":\"\(time)\"")

@@ -84,7 +84,9 @@ public sealed class VirtualPadTests
         sent.Clear();
 
         pad.Nudge(first);
-        Assert.Equal([(short)(short.MaxValue - 1), short.MaxValue], sent);
+        Assert.Equal(2, sent.Count);
+        Assert.Equal((short)(short.MaxValue - 1), sent[0]);
+        Assert.Equal(short.MaxValue, sent[1]);
 
         pad.Detach();
         var second = DispatchProxy.Create<IXbox360Controller, PadRecorder>();
