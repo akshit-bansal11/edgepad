@@ -44,6 +44,19 @@
     EP.icon(ctx, 'lock', w / 2 + 72, 40, 24, pal.dim);
   }
 
+  function caption(s, [cx, cy]) {
+    const size = 56, w = EP.measure(ctx, s, size, 'Bold') + 76;
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.55)';
+    ctx.shadowBlur = 30;
+    ctx.shadowOffsetY = 10;
+    EP.fillRR(ctx, cx - w / 2, cy - 48, w, 96, 48, PILL);
+    ctx.restore();
+    rr(cx - w / 2, cy - 48, w, 96, 48);
+    stroke('#4A4D55', 2);
+    txt(s, cx, cy + size * 0.35, size, INK, 'Bold');
+  }
+
   // ---- the phone, the one hero: a pose is {cx, cy, w, h (the screen in dp), s (px per dp)} ----
   function phone(pose, screen) {
     const { cx, cy, w, h, s } = pose;
@@ -162,10 +175,10 @@
   const P = (cx, cy, r, a) => [cx + Math.cos(a) * r, cy + Math.sin(a) * r];
   const tick = (a, b, color, w, o = 1) => ({ a, b, color, w, o });
   // An arc of ticks from angle a0 to a1 (radians), the first `lit` share blue; the needle at share v.
-  function arc(cx, cy, r, a0, a1, v, { len = 70, w = 10, o = 1, needle = 1.04, lit = v } = {}) {
+  function arc(cx, cy, r, a0, a1, v, { len = 70, w = 10, o = 1, needle = 1.04, lit = v, minor = 0.55 } = {}) {
     const ticks = Array.from({ length: N }, (_, i) => {
       const k = i / (N - 1), a = lerp(a0, a1, k), major = i % 5 === 0;
-      return tick(P(cx, cy, r, a), P(cx, cy, r - (major ? len : len * 0.55), a), k <= lit + 1e-6 ? BLUE : major ? INK : DIM, major ? w : w * 0.6, o);
+      return tick(P(cx, cy, r, a), P(cx, cy, r - (major ? len : len * minor), a), k <= lit + 1e-6 ? BLUE : major ? INK : DIM, major ? w : w * 0.6, o);
     });
     const a = lerp(a0, a1, v);
     return { ticks, needle: tick(P(cx, cy, r * 0.22, a), P(cx, cy, r * needle, a), BLUE, w * 2.2, o) };
@@ -196,17 +209,23 @@
     });
     return d;
   }
-  const phoneA = { x: 520, y: 640, s: 0.98 };
+  const phoneA = { x: 560, y: 600, s: 1.05 };
   const corner = (p, v, o) => arc(p.x + 44 * p.s, p.y + 44 * p.s, 78 * p.s, Math.PI, Math.PI * 1.5, v, { len: 14 * p.s, w: 5, o });
-  const volA = (t) => lerp(0.3, 0.78, land(t, 'turn', 0.8, inout));
+  const volA = (t) => lerp(0.3, 0.78, land(t, 'turn', 0.8));
   // 3: the D of WANTED is a stem and this bowl of ticks.
   function wanted() {
     const fs = fit('WANTED', 300, 776), pre = EP.measure(ctx, 'WANTE', fs, 'Black'), all = EP.measure(ctx, 'WANTED', fs, 'Black');
     return { fs, pre, x: 540 - all / 2, base: 990, dw: all - pre };
   }
+  const TALL = 1.45, tall = (y) => 900 + (y - 900) * TALL;
   function bowl() {
-    const g = wanted(), r = g.fs * 0.36, cx = g.x + g.pre + g.fs * 0.14, cy = g.base - g.fs * 0.36;
-    return arc(cx, cy, r, -HALF, HALF, 0.62, { len: r * 0.36, w: 9, lit: 1, needle: 0.9 });
+    const g = wanted(), r = g.fs * 0.36, cx = g.x + g.pre + g.fs * 0.29, cy = g.base - g.fs * 0.36;
+    const d = arc(cx, cy, r, -HALF, HALF, 0.62, { len: g.fs * 0.16, w: g.fs * 0.034, lit: 1, needle: 0.62, minor: 1 });
+    for (const x of [...d.ticks, d.needle]) {
+      x.a = [x.a[0], tall(x.a[1])];
+      x.b = [x.b[0], tall(x.b[1])];
+    }
+    return d;
   }
   const LAP = { win: [220, 800], mac: [540, 660], linux: [860, 800] };
   function pointer(t) {
@@ -217,7 +236,7 @@
     return arc(540, 1330, 250, -Math.PI, 0, clamp((a + Math.PI) / Math.PI), { len: 44, w: 9, needle: 1.18 });
   }
   function timerDial(t) {
-    const v = land(t, 'twenty', 1.3, inout);
+    const v = land(t, 'twenty', 1.3);
     const d = arc(540, 920, 380, -HALF, Math.PI * 1.5, v, { len: 66, w: 11, needle: 0.98 });
     d.needle.a = P(540, 920, 235, lerp(-HALF, Math.PI * 1.5, v));
     const s = land(t, 'snap', 0.14), x = d.ticks[10];
@@ -235,7 +254,7 @@
   }
   // 7: the rulers become the ruled lines of the note, the needle its text cursor.
   function noteLines(t) {
-    const ys = [720, 900, 1080];
+    const ys = [790, 940, 1090];
     const ticks = Array.from({ length: N }, (_, i) => {
       const row = Math.floor(i / 20), x = 210 + (i % 20) * 33, y = ys[row] + 44;
       return tick([x, y], [x + 34, y], '#4A4D55', 5);
@@ -247,14 +266,15 @@
   function dialA(t) {
     const s = starts();
     const keys = [
-      [hit('deck'), 0.9, () => corner(phoneA, volA(t), 1 - seg(t, hit('deck') - 0.1, hit('deck') + 0.25))],
+      [hit('deck'), 0.5, () => corner(phoneA, volA(t), 1 - seg(t, hit('deck') - 0.1, hit('deck') + 0.25))],
       [hit('testers'), 0.45, bowl],
-      [s[3] + 0.4, 0.4, () => pointer(t)],
-      [s[4] + 0.4, 0.4, () => timerDial(t)],
+      [s[3] + 0.15, 0.4, () => pointer(t)],
+      [s[4] + 0.15, 0.4, () => timerDial(t)],
       [s[5] + 0.4, 0.4, rulers],
       [hit('note'), 0.5, () => noteLines(t)],
       // The last shape is the first frame again.
-      [hit('url') + 0.02, 0.6, () => macro(0)],
+      [hit('url'), 0.5, () => arc(540, 1010, 210, -Math.PI, 0, 0.8, { len: 40, w: 8 })],
+      [T.duration - 0.05, 0.4, () => macro(0)],
     ];
     let d = macro(t);
     for (const [end, dur, shape] of keys) {
@@ -276,38 +296,44 @@
   function reelA(t, place) {
     const i = sceneAt(t), s = starts();
     if (i <= 2) place('hero', () => {
-      const k = land(t, 'deck', 0.9, inout);
+      const k = land(t, 'deck', 0.5);
       if (k > 0) {
         // The camera pulls back: the phone arrives from around the corner the dial is in, the laptop from behind it.
-        const p = { x: lerp(-60, phoneA.x, k), y: lerp(430, phoneA.y, k), s: lerp(4.2, phoneA.s, k) };
-        const lk = inout(seg(k, 0.35, 1));
-        laptop(285, lerp(640, 700, lk), 380, { level: volA(t), a: lk * (1 - seg(t, hit('testers') - 0.5, hit('testers') - 0.2)) });
+        const p = { x: lerp(90, phoneA.x, k), y: lerp(600, phoneA.y, k), s: lerp(2.6, phoneA.s, k) };
+        const lk = seg(k, 0.35, 1);
+        laptop(340, lerp(720, 780, lk), 500, { level: volA(t), a: lk * (1 - seg(t, hit('testers') - 0.5, hit('testers') - 0.2)) });
         phoneAt(p, seg(k, 0, 0.4) * (1 - seg(t, hit('testers') - 0.5, hit('testers') - 0.2)), surface({ vol: Math.round(volA(t) * 100), arm: 'VOL' }));
       }
     });
     if (i === 2 || (i === 1 && t > hit('testers') - 0.45)) place('type', () => {
       const g = wanted(), k = land(t, 'testers', 0.3);
-      words('TESTERS', 540, g.base - g.fs * 1.02 - (1 - k) * 260, 300, k);
-      if (k > 0) {
-        txt('WANTE', g.x, g.base + (1 - k) * 260, g.fs, rgba([242, 243, 245], k), 'Black', 'left');
-        const bx = g.x + g.pre + g.fs * 0.06;
-        line(bx + g.fs * 0.07, g.base - g.fs * 0.7, bx + g.fs * 0.07, g.base - g.fs * 0.02, rgba([242, 243, 245], k), g.fs * 0.13);
-      }
+      if (k <= 0) return;
+      ctx.translate(0, 900);
+      ctx.scale(1, TALL);
+      ctx.translate(0, -900);
+      words('TESTERS', 540, g.base - g.fs * 0.94 - (1 - k) * 180, 300, k);
+      const ink = rgba([242, 243, 245], k), dy = (1 - k) * 180, x = g.x + g.pre + g.fs * 0.13;
+      txt('WANTE', g.x, g.base + dy, g.fs, ink, 'Black', 'left');
+      // The D: its stem and two arms; the bowl is the dial's ticks.
+      EP.fillRR(ctx, x - g.fs * 0.075, g.base - g.fs * 0.72 + dy, g.fs * 0.15, g.fs * 0.72, 2, ink);
+      for (const y of [g.base - g.fs * 0.72, g.base - g.fs * 0.15]) EP.fillRR(ctx, x, y + dy, g.fs * 0.17, g.fs * 0.15, 0, ink);
     });
     if (i === 3) place('hero', () => {
       const big = land(t, 'most', 0.45, inout);
       laptop(LAP.win[0], LAP.win[1] + big * 180, lerp(250, 170, big), { label: 'Windows', a: land(t, 'win', 0.3) * (1 - 0.65 * big), size: 46 });
-      laptop(lerp(LAP.mac[0], 330, big), lerp(LAP.mac[1], 660, big), lerp(250, 370, big), { label: 'Mac', a: land(t, 'mac', 0.3), lit: big > 0.98, size: 52 });
-      laptop(lerp(LAP.linux[0], 760, big), lerp(LAP.linux[1], 660, big), lerp(250, 370, big), { label: 'Linux', a: land(t, 'linux', 0.3), lit: big > 0.98, size: 52 });
+      laptop(lerp(LAP.mac[0], 330, big), lerp(LAP.mac[1], 660, big), lerp(250, 340, big), { label: 'Mac', a: land(t, 'mac', 0.3), lit: big > 0.98, size: 52 });
+      laptop(lerp(LAP.linux[0], 760, big), lerp(LAP.linux[1], 660, big), lerp(250, 340, big), { label: 'Linux', a: land(t, 'linux', 0.3), lit: big > 0.98, size: 52 });
     });
     if (i === 3) place('type', () => {
       words('Mac + Linux', 540, 350, 150, land(t, 'most', 0.3));
       words('*most.*', 540, 510, 170, land(t, 'most', 0.3));
     });
     if (i === 4) place('hero', () => {
-      const k = land(t, 'twenty', 1.3, inout);
+      const k = land(t, 'twenty', 1.3);
+      ctx.globalAlpha = seg(t, s[4] + 0.1, s[4] + 0.2);
       txt(String(Math.round(20 * k)), 540, 985, 280, INK);
       txt('minutes', 540, 1085, 64, BLUE, 'Bold');
+      ctx.globalAlpha = 1;
     });
     if (i === 5) place('type', () => {
       const a = land(t, 'failed', 0.22);
@@ -318,7 +344,7 @@
         words('Failed?', 0, 0, 190, 1);
         ctx.restore();
       }
-      words('Slow?', 540, ROW[1], 190, inout(seg(t, hit('slow') - 0.7, hit('slow'))));
+      words('Slow?', 540, ROW[1], 190, land(t, 'slow', 0.7));
       const u = land(t, 'ugly', 0.16);
       if (u > 0) {
         const fs = 190, dy = [0, -26, 14, -8, 30], gap = [0, 4, 58, 62, 118];
@@ -339,7 +365,7 @@
         ctx.globalAlpha = k;
         card(150, 610, 780, 700);
         txt('Release notes', 210, 700, 64, INK, 'Black', 'left');
-        ['Failed', 'Slow', 'Ugly'].forEach((w, n) => txt(w, 210, 736 + n * 180, 58, GREY, 'Bold', 'left'));
+        ['Failed', 'Slow', 'Ugly'].forEach((w, n) => txt(w, 210, 810 + n * 150, 56, GREY, 'Bold', 'left'));
         txt('Thanks to', 210, 1248, 58, INK, 'Bold', 'left');
         ctx.restore();
       });
@@ -353,15 +379,15 @@
         const k = land(t, 'url', 0.35);
         ctx.globalAlpha = 1 - back;
         if (k > 0) {
-          mark(540, 790 - (1 - k) * 80, 170);
-          words('get*edgepad*.com', 540, 1100, 110, k);
-          txt('Free and open source', 540, 1185, 48, GREY, 'Bold');
+          mark(540, 560 - (1 - k) * 80, 170);
+          words('get*edgepad*.com', 540, 1140, 110, k);
+          txt('Free and open source', 540, 1225, 48, GREY, 'Bold');
         }
         ctx.globalAlpha = 1;
       });
     }
     // Headlines that belong to the first frame (and come back for the loop) and to the deck.
-    const hook = i === 0 ? 1 - seg(t, s[1], s[1] + 0.3) : i === 7 ? seg(t, T.duration - 0.4, T.duration - 0.05) : 0;
+    const hook = i <= 1 ? 1 - seg(t, hit('deck') - 0.55, hit('deck') - 0.4) : i === 7 ? seg(t, T.duration - 0.4, T.duration - 0.05) : 0;
     if (hook > 0) place('type', () => {
       ctx.globalAlpha = hook;
       words('Help me', 540, 372, 170);
@@ -391,14 +417,14 @@
   function terminal(t, full = false) {
     const n = full ? 99 : 1 + ['k2', 'k3', 'k4', 'k5'].filter((k) => t >= hit(k)).length;
     const rows = [['Does', 'it'], ['run', 'on'], ['Linux?']];
-    let used = 0, at = [190, 560, 62, 104];
-    mono('$', 180, 440, 70, BLUE);
+    let used = 0, at = [190, 660, 80, 140];
+    mono('$', 180, 560, 90, BLUE);
     rows.forEach((row, r) => {
       const shown = row.slice(0, Math.max(0, n - used));
       used += row.length;
       if (!shown.length) return;
-      const y = 600 + r * 160, w = mono(shown.join(' '), 180, y, 118, r === 2 ? BLUE : INK);
-      at = [180 + w + 22, y - 96, 62, 112];
+      const y = 780 + r * 210, w = mono(shown.join(' '), 180, y, 150, r === 2 ? BLUE : INK);
+      at = [180 + w + 22, y - 122, 74, 144];
     });
     return at;
   }
@@ -416,8 +442,8 @@
     return end;
   };
   const LID = [[190, 1180], [190, 660], [890, 660], [890, 1180], [100, 1180], [100, 1210], [980, 1210], [980, 1180], [890, 1180]];
-  const phoneB = { x: 349, y: 640, s: 0.98 };
-  const OUTLINE = [[890, 1180], [742, 1180], [742, 660], [730, 640], [712, 630], [368, 630], [350, 640], [338, 670], [338, 1440], [350, 1468], [380, 1478], [700, 1478], [730, 1468], [742, 1440], [742, 1180]];
+  const phoneB = { x: 335, y: 600, s: 1.05 };
+  const OUTLINE = [[756, 1180], [756, 620], [744, 600], [724, 589], [356, 589], [336, 600], [324, 620], [324, 1466], [336, 1486], [356, 1497], [724, 1497], [744, 1486], [756, 1466], [756, 1180]];
   const rect = (p, q, k) => p.map((v, i) => lerp(v, q[i], k));
   const block = (r, color = BLUE, o = 1) => {
     ctx.globalAlpha = o;
@@ -449,8 +475,9 @@
         words('control *deck*', 540, 476, 120, land(t, 'phone', 0.3, hitEase, 0.62));
       });
       place('hero', () => {
-        const k = land(t, 'phone', 0.9, inout), real = seg(t, hit('phone'), hit('phone') + 0.45), v = land(t, 'turn', 0.8, inout);
+        const k = land(t, 'phone', 0.9), real = seg(t, hit('phone'), hit('phone') + 0.45), v = land(t, 'turn', 0.8);
         poly(LID, 1, rgba([242, 243, 245], 1 - seg(k, 0.3, 1)));
+        poly([[890, 1180], [756, 1180]], 1, rgba([242, 243, 245], 1 - seg(k, 0.3, 1)));
         if (k < 1 || real < 1) poly(OUTLINE, k, rgba([242, 243, 245], 1 - real));
         phoneAt(phoneB, real, surface({ vol: Math.round(lerp(40, 72, v)), arm: 'VOL', ...drag(v * 0.45) }));
       });
@@ -460,23 +487,26 @@
         const a = land(t, 'need1', 0.3), b = land(t, 'need2', 0.3);
         words('Linux *testers.*', 540, 340, 130);
         words('I NEED YOU', 540 - (1 - a) * 1100, 640, 220, a > 0 ? 1 : 0);
+        if (W > H) ctx.translate(1418, -810);
         words('Mac testers.', 540, 1150, 130, seg(t, hit('need1') + 0.2, hit('need1') + 0.5));
         words('*I NEED YOU*', 540 + (1 - b) * 1100, 1420, 220, b > 0 ? 1 : 0);
       });
-      place('type', () => block(rect([509, 860, 62, 112], [80, 895, 920, 12], inout(seg(t, s[3], s[3] + 0.4))), INK));
+      place('type', () => block(rect([509, 860, 62, 112], W > H ? [1243, 214, 12, 820] : [80, 895, 920, 12], inout(seg(t, s[3], s[3] + 0.4))), INK));
     }
     if (i === 4) place('hero', () => {
-      const up = inout(seg(t, s[4], s[4] + 0.4)), v = land(t, 'clock', 1.1, inout), a = -HALF + v * Math.PI * 2;
+      const up = inout(seg(t, s[4] - 0.1, s[4] + 0.25)), v = land(t, 'clock', 1.1), a = -HALF + v * Math.PI * 2;
       for (let n = 0; n < 60; n++) {
         const g = -HALF + (n / 60) * Math.PI * 2;
         ctx.globalAlpha = up;
         line(...P(540, 880, 380, g), ...P(540, 880, n % 5 ? 350 : 325, g), n / 60 <= v ? BLUE : DIM, n % 5 ? 6 : 10);
       }
       ctx.globalAlpha = 1;
-      if (up < 1) block(rect([80, 895, 920, 12], [534, 540, 12, 340], up), INK);
+      if (up < 1) line(...mixP([80, 901], [540, 880], up), ...mixP([1000, 901], [540, 540], up), INK, 12);
       else line(540, 880, ...P(540, 880, 340, a), INK, 12);
+      ctx.globalAlpha = seg(t, s[4] + 0.15, s[4] + 0.3);
       txt('20', 540, 1100, 200, INK);
       txt('minutes', 540, 1400, 80, BLUE, 'Bold');
+      ctx.globalAlpha = 1;
     });
     if (i === 5 || i === 6) {
       const k = i === 5 ? inout(seg(t, s[5], s[5] + 0.4)) : 1, slide = i === 6 ? land(t, 'note', 0.5, inout) : 0;
@@ -506,9 +536,9 @@
     }
     if (i === 7) place('type', () => {
       // Into the cursor, out at the terminal of the first scene.
-      const into = inout(seg(t, s[7], s[7] + 0.4)), out = land(t, 'tell', 0.45, inout);
+      const into = inout(seg(t, s[7], s[7] + 0.4)), out = land(t, 'tell', 0.45);
       if (out <= 0) {
-        block(rect([520, 1112, 26, 82], [-400, -500, 1900, 2900], into));
+        block(rect([520, 1112, 26, 82], [330, 520, 420, 760], into));
         return;
       }
       const wipe = seg(t, T.duration - 0.45, T.duration - 0.1);
@@ -517,10 +547,10 @@
         ctx.globalAlpha = 1 - wipe * 2;
         at = terminal(t, true);
         words('YOU TELL ME.', 540, 310, 110, 1);
-        txt('getedgepad.com', 540, 1130, 56, GREY, 'Bold');
+        txt('getedgepad.com', 540, 1390, 56, GREY, 'Bold');
         ctx.globalAlpha = 1;
       } else at = terminal(0);
-      block(rect([-400, -500, 1900, 2900], at, out));
+      block(rect([330, 520, 420, 760], at, out));
     });
   }
 
@@ -618,7 +648,7 @@
     for (const n of names) {
       const t0 = hit(n) - 0.4, diffs = [];
       let prev = shot(t0);
-      for (let f = 1; f <= 36; f++) {
+      for (let f = 1; f <= 28; f++) {
         const t = t0 + f / 60, now = shot(t);
         let d = 0;
         for (let p = 0; p < now.length; p += 4) d += Math.abs(now[p] - prev[p]);
@@ -626,6 +656,7 @@
         prev = now;
       }
       const peak = Math.max(...diffs.map((x) => x[1]));
+      film(reel, hit(n)); // with its caption, so a broken frame stops the job
       out[n] = peak < 2000 ? null : +diffs.filter((x) => x[1] > peak * 0.2).at(-1)[0].toFixed(3);
     }
     still = false;
