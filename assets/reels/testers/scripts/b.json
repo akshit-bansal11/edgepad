@@ -1,0 +1,34 @@
+{
+ "title": "Does it run on Linux?",
+ "voice": "en-US-AndrewMultilingualNeural",
+ "chapters": [
+  {
+   "title": "hook",
+   "energy": 0.6,
+   "lines": [
+    "Does my app run on Linux?",
+    "Honestly, no one has told me it works on a real Linux laptop yet."
+   ]
+  },
+  {
+   "title": "body",
+   "energy": 0.45,
+   "lines": [
+    "It's called Edgepad. Your Android phone becomes the trackpad, keyboard and remote for your laptop.",
+    "The Mac app is still in testing too, so I need real Macs as well.",
+    "So if you have either one, and an Android phone, I need twenty minutes.",
+    "Pair them over Bluetooth. Move the pointer. Turn the volume dial.",
+    "Let the laptop sleep, wake it, and see if it reconnects."
+   ]
+  },
+  {
+   "title": "ask",
+   "energy": 0.7,
+   "lines": [
+    "It worked? Tell me your distro. It broke? Tell me what you saw.",
+    "It's free, open source, and testers are credited in the release notes.",
+    "So, does it run on Linux? You tell me."
+   ]
+  }
+ ]
+}

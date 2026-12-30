@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Edgepad testers wanted</title>
+<style>
+@font-face { font-family: Lato; font-weight: 400; src: url(../../video/brand/Lato-Regular.ttf); }
+@font-face { font-family: Lato; font-weight: 700; src: url(../../video/brand/Lato-Bold.ttf); }
+@font-face { font-family: Lato; font-weight: 900; src: url(../../video/brand/Lato-Black.ttf); }
+html, body { margin: 0; background: #1e2026; overflow: hidden; }
+#film-canvas { display: block; }
+</style>
+<!--HEAD-->
+</head>
+<body>
+<!--ROOT-->
+<canvas id="film-canvas"></canvas>
+<!--AUDIO-->
+<script src="../../video/ui/kit.js"></script>
+<script src="../../video/ui/surface.js"></script>
+<script src="../../video/ui/screens.js"></script>
+<script src="scenes.js"></script>
+<script>
+// As a still: ?reel=a&beat=3 (beat=0 is the cover). As a film: compose.py sets window.CUT and window.TIMING.
+(async () => {
+  const q = new URLSearchParams(location.search);
+  const cut = window.CUT || { reel: q.get('reel') || 'a', w: Number(q.get('w') || 1080), h: Number(q.get('h') || 1920) };
+  await Promise.all(['400', '700', '900'].map((w) => document.fonts.load(`${w} 40px Lato`)));
+  EP.reels.init(document.getElementById('film-canvas'), cut.w, cut.h);
+  if (!window.CUT) {
+    const beat = Number(q.get('beat') || 1);
+    if (q.get('beat') === 'post') EP.reels.post();
+    else if (beat === 0) EP.reels.cover(cut.reel);
+    else EP.reels.still(cut.reel, beat - 1);
+    return;
+  }
+  const lines = window.TIMING.lines, dur = window.TIMING.duration;
+  const starts = lines.map((l, i) => (i ? l.start - 0.2 : 0));
+  // Captions: one to three words, broken after punctuation.
+  const caps = [];
+  for (const l of lines) {
+    let group = [];
+    l.words.forEach((w, i) => {
+      group.push(w);
+      if (group.length === 3 || /[.,?!:]$/.test(w[0]) || i === l.words.length - 1) {
+        caps.push([group[0][1], group.at(-1)[2], group.map((x) => x[0]).join(' ').replace(/[.,:]$/, '')]);
+        group = [];
+      }
+    });
+  }
+  const draw = (t) => {
+    let i = 0;
+    while (i + 1 < starts.length && t >= starts[i + 1]) i++;
+    const end = i + 1 < starts.length ? starts[i + 1] : dur;
+    const c = caps.find(([a, b]) => t >= a - 0.05 && t < b + 0.12);
+    EP.reels.frame(cut.reel, i, EP.clamp((t - starts[i]) / (end - starts[i])), t - starts[i], c ? c[2] : '');
+  };
+  const proxy = { t: 0 };
+  const tl = gsap.timeline({ paused: true });
+  tl.to(proxy, { t: dur, duration: dur, ease: 'none', onUpdate: () => draw(proxy.t) });
+  draw(0);
+  window.__timelines['reel'] = tl;
+  window.__hfForceTimelineRebind?.();
+})();
+</script>
+<!--/ROOT-->
+</body>
+</html>

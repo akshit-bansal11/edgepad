@@ -1,0 +1,35 @@
+{
+ "title": "Help me break it.",
+ "voice": "en-US-AndrewMultilingualNeural",
+ "chapters": [
+  {
+   "title": "hook",
+   "energy": 0.6,
+   "lines": [
+    "Help me break my app.",
+    "It's called Edgepad. Your Android phone becomes the trackpad, keyboard, gamepad and remote for your laptop."
+   ]
+  },
+  {
+   "title": "body",
+   "energy": 0.45,
+   "lines": [
+    "On Windows, it's been run on a real laptop.",
+    "On Mac and Linux, it's still in testing. That's where I need you.",
+    "Give it twenty minutes.",
+    "Turn Bluetooth off, and on again. Put the laptop to sleep. See if it reconnects.",
+    "Scroll. Type. Turn a corner dial. Send a file.",
+    "If it's ugly, cramped, or slow, tell me that too."
+   ]
+  },
+  {
+   "title": "ask",
+   "energy": 0.7,
+   "lines": [
+    "Then send me your phone, your laptop, and what went wrong.",
+    "Testers are credited in the release notes.",
+    "Edgepad. Free, and open source. Go on, break it."
+   ]
+  }
+ ]
+}

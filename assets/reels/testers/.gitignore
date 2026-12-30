@@ -1,0 +1,5 @@
+out/
+shared/
+music.py
+render.html
+__pycache__/

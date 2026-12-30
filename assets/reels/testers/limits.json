@@ -1,0 +1,8 @@
+{
+  "daily_minutes": 60,
+  "workflow": ".github/workflows/reels.yml",
+  "modes": {
+    "preview": { "guard": 2, "preview": 10 },
+    "render": { "guard": 2, "sound": 4, "render (9x16)": 14, "render (3x4)": 14, "render (16x9)": 14 }
+  }
+}
