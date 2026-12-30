@@ -32,10 +32,14 @@ internal fun screenOf(page: SettingPage): Screen =
 internal fun settingsFor(screen: Screen): Screen =
     when (screen) {
         Screen.KEYBOARD -> Screen.SETTINGS_KEYBOARD
+
         Screen.MACROS -> Screen.SETTINGS_MACROS
+
         // The pen's settings are the second card of the Capture page.
         Screen.CAPTURE, Screen.ANNOTATE -> Screen.SETTINGS_CAPTURE
+
         Screen.PRESENTER -> Screen.SETTINGS_PRESENTER
+
         else -> Screen.SETTINGS
     }
 
