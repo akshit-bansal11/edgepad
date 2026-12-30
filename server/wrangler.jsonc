@@ -1,0 +1,21 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "edgepad-signal",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  // Off on purpose: the server keeps no logs.
+  "observability": { "enabled": false },
+  "durable_objects": { "bindings": [{ "name": "ACCOUNT", "class_name": "Account" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Account"] }],
+  "ratelimits": [{ "name": "RL", "namespace_id": "1001", "simple": { "limit": 30, "period": 60 } }],
+  "env": {
+    // Bindings are not inherited. Its own limiter namespace, so staging never spends production's count.
+    "staging": {
+      "name": "edgepad-signal-staging",
+      "durable_objects": { "bindings": [{ "name": "ACCOUNT", "class_name": "Account" }] },
+      "ratelimits": [{ "name": "RL", "namespace_id": "1002", "simple": { "limit": 30, "period": 60 } }]
+    }
+  }
+}
