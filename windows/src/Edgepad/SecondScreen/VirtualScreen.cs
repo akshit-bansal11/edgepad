@@ -41,6 +41,9 @@ internal sealed partial class VirtualScreen : IDisposable
         pings = new(_ => Ping(), null, TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(1));
     }
 
+    /// <summary>No ping goes out while this says no, and the driver then takes the monitor away after its 3 seconds.</summary>
+    public Func<bool> Healthy { get; set; } = () => true;
+
     /// <summary>The monitor went away although nobody asked: a ping was refused.</summary>
     public event Action? Lost;
 
@@ -144,7 +147,7 @@ internal sealed partial class VirtualScreen : IDisposable
     {
         lock (gate)
         {
-            if (!added || device.IsClosed || Send(PingMonitor))
+            if (!added || device.IsClosed || !Healthy() || Send(PingMonitor))
             {
                 return;
             }

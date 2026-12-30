@@ -17,6 +17,7 @@ internal sealed class SecondScreenSession : IDisposable
     private readonly BlockingCollection<Action> work = [];
     private readonly Thread worker;
     private readonly System.Threading.Timer ticks;
+    private readonly SecondScreenPulse pulse = new(TimeProvider.System);
 
     // The worker's own.
     private List<DisplayPaths.ActivePath>? before;
@@ -39,6 +40,7 @@ internal sealed class SecondScreenSession : IDisposable
         worker = new(Run) { IsBackground = true, Name = "second screen" };
         worker.Start();
         ticks = new(_ => Tick(), null, TimeSpan.FromMilliseconds(250), TimeSpan.FromMilliseconds(250));
+        screen.Healthy = () => pulse.Fresh;
         screen.Lost += OnLost;
         SystemEvents.DisplaySettingsChanged += OnDisplays;
         SystemEvents.PowerModeChanged += OnPower;
@@ -166,6 +168,7 @@ internal sealed class SecondScreenSession : IDisposable
             {
                 try
                 {
+                    pulse.Beat();
                     action();
                     Tell();
                     done.SetResult();
@@ -278,6 +281,7 @@ internal sealed class SecondScreenSession : IDisposable
         // A monitor offers one size: a turned phone turns it, as Windows turns any screen, and the windows stay.
         var turned = (size.Height > size.Width) != (added.Height > added.Width);
         var (width, height) = turned ? (added.Height, added.Width) : added;
+        pulse.Beat();
         var done = Layout(mode, before, monitor, width, height, size.Refresh, turned);
         if (!done && turned)
         {
@@ -331,7 +335,7 @@ internal sealed class SecondScreenSession : IDisposable
         before = null;
     }
 
-    private static bool Within(TimeSpan limit, Func<bool> condition)
+    private bool Within(TimeSpan limit, Func<bool> condition)
     {
         var started = Stopwatch.GetTimestamp();
         while (!condition())
@@ -341,6 +345,7 @@ internal sealed class SecondScreenSession : IDisposable
                 return false;
             }
 
+            pulse.Beat();
             Thread.Sleep(50);
         }
 

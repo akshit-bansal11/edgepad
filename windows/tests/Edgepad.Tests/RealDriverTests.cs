@@ -73,6 +73,28 @@ public sealed class RealDriverTests
             Assert.Equal(2, DisplayPaths.Read().Count);
             session.Layout = layout;
 
+            // Windows never returning from Phone only: the pings stop, and the driver takes the monitor away by itself.
+            using (var hang = new ManualResetEventSlim())
+            {
+                session.Layout = (mode, was, target, width, height, refresh, turned) =>
+                {
+                    var done = layout(mode, was, target, width, height, refresh, turned);
+                    hang.Wait(TestContext.Current.CancellationToken);
+                    return done;
+                };
+                var stuck = session.Choose(SecondScreenMode.PhoneOnly);
+                await Until("phone only applied", () => Only(ours));
+                Note($"worker stuck in phone only -> first screen back: {await Until("back by the watchdog", () => Only(first.Target))}");
+                session.Layout = layout;
+                hang.Set();
+                await stuck;
+            }
+
+            // The refused ping ends the session; start again for what follows.
+            await Until("ended after the watchdog", () => session.State.Phase == SecondScreenPhase.Off);
+            await session.Start(SecondScreenMode.Extend, 1280, 720, 60);
+            ours = session.Monitor!.Value;
+
             await session.Choose(SecondScreenMode.PhoneOnly);
             Assert.Equal((SecondScreenPhase.Trial, SecondScreenMode.PhoneOnly), session.State);
             Assert.True(Only(ours), Describe(DisplayPaths.Read()));
