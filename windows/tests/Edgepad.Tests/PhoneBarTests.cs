@@ -15,13 +15,13 @@ public sealed class PhoneBarTests
     }
 
     [Theory]
-    [InlineData(BarItem.Back, true)]
-    [InlineData(BarItem.Notifications, true)]
-    [InlineData(BarItem.Brightness, true)]
-    [InlineData(BarItem.Screenshot, false)]
-    [InlineData(BarItem.FullScreen, false)]
-    [InlineData(BarItem.Sound, false)]
-    public void OnlyWhatTouchesThePhoneNeedsControl(BarItem item, bool needs) => Assert.Equal(needs, BarRules.NeedsControl((BarItem)item));
+    [InlineData((int)BarItem.Back, true)]
+    [InlineData((int)BarItem.Notifications, true)]
+    [InlineData((int)BarItem.Brightness, true)]
+    [InlineData((int)BarItem.Screenshot, false)]
+    [InlineData((int)BarItem.FullScreen, false)]
+    [InlineData((int)BarItem.Sound, false)]
+    public void OnlyWhatTouchesThePhoneNeedsControl(int item, bool needs) => Assert.Equal(needs, BarRules.NeedsControl((BarItem)item));
 
     [Theory]
     [InlineData(360, 40, 9)]

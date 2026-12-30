@@ -270,7 +270,7 @@ internal sealed partial class DesktopWindow : Form
                 Shot();
                 break;
             case BarItem.Record:
-                record?.Toggle();
+                recordable?.Toggle();
                 break;
             case BarItem.Sound:
                 var on = !bar[item].On;

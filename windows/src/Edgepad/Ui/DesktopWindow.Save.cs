@@ -15,7 +15,7 @@ internal sealed partial class DesktopWindow
     private Button? saved;
     private string savedPath = string.Empty;
     private long recordingSince;
-    private (object Owner, Action Toggle)? record;
+    private (object Owner, Action Toggle)? recordable;
 
     // Reads the picture back from the card, on any thread; null while the processor draws.
     private (object Owner, Func<Bitmap?> Grab)? grab;
@@ -24,14 +24,14 @@ internal sealed partial class DesktopWindow
     public void Grabs(object owner, Func<Bitmap?> read) => grab = (owner, read);
 
     /// <summary><paramref name="owner"/>'s stream can be recorded. UI thread.</summary>
-    public void CanRecord(object owner, Action toggle) => record = (owner, toggle);
+    public void CanRecord(object owner, Action toggle) => recordable = (owner, toggle);
 
     /// <summary><paramref name="owner"/>'s stream ended. UI thread.</summary>
     public void Forget(object owner)
     {
-        if (record?.Owner == owner)
+        if (recordable?.Owner == owner)
         {
-            record = null;
+            recordable = null;
         }
 
         if (grab?.Owner == owner)

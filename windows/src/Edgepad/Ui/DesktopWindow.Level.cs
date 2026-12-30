@@ -1,4 +1,4 @@
-using Edgepad.Controls;
+using Edgepad.Streaming;
 using Edgepad.Protocol;
 
 namespace Edgepad.Ui;
@@ -39,7 +39,7 @@ internal sealed partial class DesktopWindow
             }
             else
             {
-                Move(slider, value);
+                Slide(slider, value);
             }
         }
     }
@@ -60,7 +60,7 @@ internal sealed partial class DesktopWindow
         SetLevel(LevelKind.Brightness, MediaWire.LevelFixed);
     }
 
-    private void Move(TrackBar track, int value)
+    private void Slide(TrackBar track, int value)
     {
         fromPhone = true;
         track.Value = Math.Clamp(value, track.Minimum, track.Maximum);
@@ -80,7 +80,7 @@ internal sealed partial class DesktopWindow
         SetLevel(kind, value);
         if (slider is { Visible: true } && sliding == kind)
         {
-            Move(slider, value);
+            Slide(slider, value);
         }
 
         Offer(kind, value);
@@ -129,7 +129,7 @@ internal sealed partial class DesktopWindow
         if (slider is null)
         {
             var palette = SystemInformation.HighContrast ? Palette.Current : Palette.Dark;
-            slider = new TrackBar
+            var made = slider = new TrackBar
             {
                 AutoSize = false,
                 Maximum = 100,
@@ -141,11 +141,11 @@ internal sealed partial class DesktopWindow
                 RightToLeft = Theme.Direction,
                 RightToLeftLayout = Theme.IsRtl,
             };
-            slider.ValueChanged += (_, _) =>
+            made.ValueChanged += (_, _) =>
             {
                 if (!fromPhone)
                 {
-                    var value = (byte)slider.Value;
+                    var value = (byte)made.Value;
                     SetLevel(sliding, value);
                     Offer(sliding, value);
                 }
@@ -157,7 +157,7 @@ internal sealed partial class DesktopWindow
         levelTimer.Tick += SendHeld;
         sliding = kind;
         slider.AccessibleName = button.AccessibleName;
-        Move(slider, levels[(int)kind]);
+        Slide(slider, levels[(int)kind]);
         var width = Math.Min(Theme.Scale(SliderWide, DeviceDpi), ClientSize.Width);
         var under = PointToClient(button.PointToScreen(new Point(button.Width / 2, button.Height)));
         slider.Bounds = new Rectangle(Math.Clamp(under.X - (width / 2), 0, ClientSize.Width - width), under.Y, width, Theme.Scale(PhoneBar.Tall, DeviceDpi));
