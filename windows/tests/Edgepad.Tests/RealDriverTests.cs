@@ -55,8 +55,24 @@ public sealed class RealDriverTests
             AssertExtended(session, first, 1280, 720);
             var ours = session.Monitor!.Value;
 
-            // Duplicate is not checked: here our monitor is on another graphics adapter than the screen, and
-            // SetDisplayConfig answers error 87 (invalid parameter) to a target that shares a source across the two.
+            // Duplicate takes the monitor away: the phone is shown the laptop's own screen, which needs no clone.
+            await session.Choose(SecondScreenMode.Duplicate);
+            Assert.Equal((SecondScreenPhase.On, SecondScreenMode.Duplicate), session.State);
+            Assert.Null(session.Monitor);
+            await Until("first screen alone in duplicate", () => Only(first.Target));
+
+            await session.Choose(SecondScreenMode.Extend);
+            ours = session.Monitor!.Value;
+
+            // Windows refusing Phone only: the mode that was on stays, is what the session says, and both screens stay.
+            var layout = session.Layout;
+            session.Layout = (mode, was, target, width, height, refresh, turned) =>
+                mode != SecondScreenMode.PhoneOnly && layout(mode, was, target, width, height, refresh, turned);
+            await session.Choose(SecondScreenMode.PhoneOnly);
+            Assert.Equal((SecondScreenPhase.On, SecondScreenMode.Extend), session.State);
+            Assert.Equal(2, DisplayPaths.Read().Count);
+            session.Layout = layout;
+
             await session.Choose(SecondScreenMode.PhoneOnly);
             Assert.Equal((SecondScreenPhase.Trial, SecondScreenMode.PhoneOnly), session.State);
             Assert.True(Only(ours), Describe(DisplayPaths.Read()));

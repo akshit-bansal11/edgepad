@@ -183,15 +183,17 @@ internal static partial class DisplayPaths
     {
         PathInfo[] p = [.. paths];
         ModeInfo[] m = [.. modes];
+        var call = "SetDisplayConfig (validate)";
         var error = SetDisplayConfig((uint)p.Length, p, (uint)m.Length, m, Validate | UseSupplied | AllowChanges);
         if (error == 0)
         {
+            call = "SetDisplayConfig (apply)";
             error = SetDisplayConfig((uint)p.Length, p, (uint)m.Length, m, ApplyNow | UseSupplied | AllowChanges);
         }
 
         if (error != 0)
         {
-            Log.Write($"second screen: Windows refused the layout, error {error}");
+            Log.Write($"second screen: {call} refused the layout, error {error}");
         }
 
         return error == 0;

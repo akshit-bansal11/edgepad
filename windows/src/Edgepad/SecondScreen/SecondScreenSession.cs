@@ -45,6 +45,9 @@ internal sealed class SecondScreenSession : IDisposable
         SystemEvents.SessionEnding += OnSessionEnding;
     }
 
+    /// <summary>Lays the screens out; a test puts a refusal here, which Windows cannot be told to give.</summary>
+    internal Func<SecondScreenMode, IReadOnlyList<DisplayPaths.ActivePath>, ScreenId, int, int, int, bool, bool> Layout { get; set; } = DisplayPaths.Apply;
+
     /// <summary>Raised on its own thread when the phase or the mode changes; Off means it has ended.</summary>
     public event Action<SecondScreenPhase, SecondScreenMode>? Changed;
 
@@ -275,7 +278,8 @@ internal sealed class SecondScreenSession : IDisposable
         // A monitor offers one size: a turned phone turns it, as Windows turns any screen, and the windows stay.
         var turned = (size.Height > size.Width) != (added.Height > added.Width);
         var (width, height) = turned ? (added.Height, added.Width) : added;
-        if (!DisplayPaths.Apply(mode, before, monitor, width, height, size.Refresh, turned) && turned)
+        var done = Layout(mode, before, monitor, width, height, size.Refresh, turned);
+        if (!done && turned)
         {
             // Windows would not turn it: a new one in the new shape.
             PutBack();
@@ -283,9 +287,20 @@ internal sealed class SecondScreenSession : IDisposable
             return;
         }
 
+        // Refused or not, what Windows shows now is what counts and what the phone is told.
         if (DisplayPaths.Current(before, monitor) is { } actual)
         {
+            if (!done)
+            {
+                Log.Write($"second screen: {mode} was refused, Windows stays in {actual}");
+            }
+
             Do(rules.Applied(mode, actual));
+        }
+        else
+        {
+            // Nothing is shown at all: the screens from before come first.
+            Do(rules.End());
         }
     }
 
