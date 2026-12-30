@@ -15,7 +15,7 @@
   // big: under a two-line headline; mid: under three lines; end: back under the address on the dark ground.
   const POSE = { big: { x: 540, y: 1048, s: 1.285 }, mid: { x: 540, y: 1110, s: 960 / 868 }, front: { x: 801, y: 1344, s: 0.6 }, end: { x: 540, y: 1130, s: 900 / 868 }, peek: { x: 540, y: 1770, s: 960 / 868 }, full: { x: 540, y: 960, s: 3 } };
   const LAPTOP = { x: 196, y: 644, w: 640, h: 400 };
-  const GROW = [21.8, 22.25];
+  const GROW = [21.8, 22.15];
   const RETURN = [22.8, 23.5];
 
   const { clamp, lerp, rgba } = EP;
@@ -47,8 +47,9 @@
   const volFinger = (t) => {
     const a = seg(t, C.volume[0] - 0.15, C.volume[0]) * (1 - seg(t, C.volume[1], C.volume[1] + 0.15));
     if (a <= 0) return null;
-    per.point(per.cornerMid[0] + (volume(t) - (VOL.from + VOL.to) / 2) * VOL.dp, P);
-    return { x: P[0] + P[2] * 13, y: P[1] + P[3] * 13, a };
+    // Up the left edge into the corner, one dp inside the screen with its rim, short of the label and number.
+    per.point(per.cornerMid[0] + (volume(t) - VOL.to) * VOL.dp - 20, P);
+    return { x: P[0] + P[2] * 21, y: P[1] + P[3] * 21, a };
   };
   const dragFinger = (t) => EP.path(t, C.drag, true);
   const playFinger = (t) => EP.path(t, [[C.play - 0.08, 195, 760], [C.play + 0.1, 195, 760]]);
@@ -187,7 +188,7 @@
       [said(6, 'what', 2), 'what felt slow,', SIZE.item, said(6, 'and'), 130], [said(6, 'and'), 'and what looked', SIZE.item, undefined, 130], [said(6, 'ugly'), 'ugly.', SIZE.item]]],
     [said(8, 'its'), [[said(7, 'testers'), 'Testers are', SIZE.head], [said(7, 'credited'), 'credited in the', SIZE.head], [said(7, 'release'), 'release notes.', SIZE.head]]],
     [GROW[0] + DUR.out, [[said(8, 'its'), 'It’s free,', SIZE.head], [said(8, 'and'), 'and open', SIZE.head], [said(8, 'and') + 0.14, 'source.', SIZE.head]]],
-    [END + 1, [[GROW[0] + 0.24, 'Go on,', SIZE.head], [said(8, 'break'), '*break* it.', SIZE.head]], true],
+    [END + 1, [[GROW[0] + 0.12, 'Go on,', SIZE.head], [said(8, 'break'), '*break* it.', SIZE.head]], true],
   ];
   function words(ctx, t) {
     for (const [end, lines, dark] of PHRASES) {
@@ -273,7 +274,7 @@
 
   function draw(ctx, t) {
     ground(ctx, W, H);
-    const up = out(seg(t, 3.15, 3.9)), gone = seg(t, 5.55, 5.85), g = lerp(0.85, 1, up);
+    const up = out(seg(t, 2.95, 3.65)), gone = seg(t, 5.55, 5.85), g = lerp(0.85, 1, up);
     if (up > 0 && gone < 1) {
       ctx.save();
       ctx.globalAlpha = up * (1 - gone);
@@ -293,7 +294,7 @@
   // ---- the post images ----
   const POSTS = {
     post45: { w: 1080, h: 1350, x: 96, head: [200, 312], sub: [410, 470], url: 1286, laptop: { x: 126, y: 580, w: 580, h: 362 }, phone: { x: 852, y: 923, s: 0.68 } },
-    post169: { w: 1600, h: 900, x: 96, head: [270, 382], sub: [482, 542], url: 800, laptop: { x: 808, y: 220, w: 500, h: 312 }, phone: { x: 1436, y: 580, s: 0.6 } },
+    post169: { w: 1600, h: 900, x: 96, head: [270, 382], sub: [482, 542], url: 800, laptop: { x: 830, y: 220, w: 480, h: 300 }, phone: { x: 1436, y: 580, s: 0.6 } },
   };
   function post(ctx, p) {
     ground(ctx, p.w, p.h);
