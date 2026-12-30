@@ -204,7 +204,14 @@ internal sealed class PhoneViewer : ISinkPicture, IDisposable
         }
     }
 
-    public void Control(bool allowed) => control.Allow(allowed);
+    public void Control(bool allowed)
+    {
+        control.Allow(allowed);
+        if (window is { } shownIn)
+        {
+            ui.Post(_ => shownIn.Allows(control, allowed), null);
+        }
+    }
 
     public void Alive() => chain.Check();
 
@@ -268,6 +275,7 @@ internal sealed class PhoneViewer : ISinkPicture, IDisposable
 
                     var shown = DesktopWindow.Open(activate: false);
                     shown.Attach(phone);
+                    shown.Holds(camera);
                     if (!camera)
                     {
                         shown.Drive(control);

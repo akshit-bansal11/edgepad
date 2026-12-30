@@ -12,8 +12,8 @@ namespace Edgepad.Ui;
 
 /// <summary>
 /// The phone's screen or camera in a window of its own, or a note saying why there is none. While a picture is live the
-/// client area holds nothing else (but for a few seconds a note over it, and the <see cref="SoundStrip"/> above it while
-/// the phone offers its sound), and the title never changes, so another app can find and capture it. Clicks, scrolling and typing over a live picture go to the phone once it allows that. One at a
+/// client area holds nothing else (but for a few seconds a note over it, and the <see cref="PhoneBar"/> above it, which
+/// hides in full screen), and the title never changes, so another app can find and capture it. Clicks, scrolling and typing over a live picture go to the phone once it allows that. One at a
 /// time; closing it ends the sharing and frees it, and the tray stays. Made and closed on the UI thread;
 /// <see cref="Present"/>, <see cref="Note"/> and <see cref="Rest"/> may come from any.
 /// </summary>
@@ -63,9 +63,9 @@ internal sealed partial class DesktopWindow : Form
     private double paintMs;
     private int paints;
 
-    // UI thread only: the strip, whether it takes its room, whose sound it switches and how.
-    private readonly SoundStrip strip = new();
-    private bool stripShown;
+    // UI thread only: the bar, whether it takes its room, whose sound it switches and how.
+    private readonly PhoneBar bar = new();
+    private bool barShown;
     private object? soundOwner;
     private Action<bool>? switchSound;
 
@@ -102,8 +102,8 @@ internal sealed partial class DesktopWindow : Form
         Controls.Add(canvas);
 
         // Added last, so it takes its room first and the two below fill what is left.
-        Controls.Add(strip);
-        strip.Button.Toggled += () => switchSound?.Invoke(strip.Button.On);
+        Controls.Add(bar);
+        bar.Pressed += Use;
         hint.ForeColor = palette.Ink;
         hint.BackColor = palette.Card;
         hint.RightToLeft = Theme.Direction;
@@ -159,12 +159,20 @@ internal sealed partial class DesktopWindow : Form
         phone = from;
         streams++;
         linger.Stop();
+        ShowBar(true);
     }
 
     /// <summary>That stream ended: a window that opened by itself goes after a while with none. UI thread.</summary>
     public void Detach()
     {
-        if (--streams == 0 && !kept && !IsDisposed)
+        if (--streams > 0 || IsDisposed)
+        {
+            return;
+        }
+
+        LeaveFull();
+        ShowBar(false);
+        if (!kept)
         {
             linger.Start();
         }
@@ -183,6 +191,23 @@ internal sealed partial class DesktopWindow : Form
         if (input == control)
         {
             input = null;
+            bar.Allowed = false;
+        }
+    }
+
+    /// <summary>The window holds the phone's camera, or its screen. UI thread.</summary>
+    public void Holds(bool camera)
+    {
+        bar.Camera = camera;
+        bar.Allowed = false;
+    }
+
+    /// <summary>Whether the phone allows control, as <paramref name="control"/>'s stream says. UI thread.</summary>
+    public void Allows(PhoneControl control, bool allowed)
+    {
+        if (input == control)
+        {
+            bar.Allowed = allowed;
         }
     }
 
@@ -191,12 +216,13 @@ internal sealed partial class DesktopWindow : Form
     {
         if (soundOwner != owner)
         {
-            strip.Button.Set(false);
+            bar[BarItem.Sound].On = false;
+            bar[BarItem.Sound].Icon = Icons.VolumeOff;
         }
 
         (soundOwner, switchSound) = (owner, set);
-        strip.Named(device);
-        ShowStrip(true);
+        bar.Named(device);
+        bar.Sound = true;
     }
 
     /// <summary><paramref name="owner"/>'s stream offers it no longer. UI thread.</summary>
@@ -205,24 +231,52 @@ internal sealed partial class DesktopWindow : Form
         if (soundOwner == owner)
         {
             (soundOwner, switchSound) = (null, null);
-            strip.Button.Set(false);
-            ShowStrip(false);
+            bar[BarItem.Sound].On = false;
+            bar.Sound = false;
         }
     }
 
-    // The window grows and shrinks by the strip, so the picture keeps its size.
-    private void ShowStrip(bool show)
+    // A button of the bar.
+    private void Use(BarItem item)
     {
-        if (stripShown == show || IsDisposed)
+        switch (item)
+        {
+            case BarItem.Back:
+                input?.Key(PhoneKey.Back);
+                break;
+            case BarItem.Home:
+                input?.Key(PhoneKey.Home);
+                break;
+            case BarItem.Recents:
+                input?.Key(PhoneKey.Recents);
+                break;
+            case BarItem.FullScreen:
+                ToggleFull();
+                break;
+            case BarItem.Sound:
+                var on = !bar[item].On;
+                bar[item].On = on;
+                bar[item].Icon = on ? Icons.Volume : Icons.VolumeOff;
+                switchSound?.Invoke(on);
+                break;
+            default:
+                break;
+        }
+    }
+
+    // The window grows and shrinks by the bar, so the picture keeps its size.
+    private void ShowBar(bool show)
+    {
+        if (barShown == show || IsDisposed)
         {
             return;
         }
 
-        stripShown = show;
-        strip.Fit(DeviceDpi);
-        var tall = show ? strip.Height : -strip.Height;
-        strip.Visible = show;
-        if (WindowState == FormWindowState.Normal)
+        barShown = show;
+        bar.Fit(DeviceDpi);
+        var tall = show ? bar.Height : -bar.Height;
+        bar.Visible = show && !full;
+        if (!full && WindowState == FormWindowState.Normal)
         {
             ClientSize = new Size(ClientSize.Width, ClientSize.Height + tall);
             KeepOnScreen();
@@ -365,7 +419,7 @@ internal sealed partial class DesktopWindow : Form
     protected override void OnResizeEnd(EventArgs e)
     {
         base.OnResizeEnd(e);
-        if (Size != sizedFrom)
+        if (Size != sizedFrom && !full)
         {
             KeepOnScreen();
         }
@@ -391,10 +445,13 @@ internal sealed partial class DesktopWindow : Form
     protected override void OnDpiChanged(DpiChangedEventArgs e)
     {
         base.OnDpiChanged(e);
-        strip.Fit(DeviceDpi);
+        bar.Fit(DeviceDpi);
         note.Font = Theme.Font(Theme.Scale(14f, DeviceDpi), Weight.Regular);
         LookAtScreen(again: false);
-        KeepOnScreen();
+        if (!full)
+        {
+            KeepOnScreen();
+        }
     }
 
     // Taken here, before the form's own use of Tab and the arrows; a key taken makes no character. With Alt it is
@@ -408,13 +465,19 @@ internal sealed partial class DesktopWindow : Form
         }
 
         var key = keyData & Keys.KeyCode;
-        if ((keyData & Keys.Alt) == 0 && stripShown && StripKey(key))
+        if ((keyData & Keys.Alt) == 0 && barShown && BarKey(key, (keyData & Keys.Shift) != 0))
         {
             return true;
         }
 
         if ((keyData & Keys.Alt) == 0)
         {
+            if (key == Keys.F11 && (barShown || full))
+            {
+                ToggleFull();
+                return true;
+            }
+
             var ctrl = (keyData & Keys.Control) != 0;
             if (canvas.Visible && input is { Allowed: true } control)
             {
@@ -441,37 +504,16 @@ internal sealed partial class DesktopWindow : Form
         return base.ProcessCmdKey(ref msg, keyData);
     }
 
-    // F6 goes to the speaker button and back, as between panes; Tab does too while the phone takes no control.
-    private bool StripKey(Keys key)
+    // F6 goes to the bar and back, as between panes; Tab does too while the phone takes no control. In full screen the
+    // bar comes with the keyboard.
+    private bool BarKey(Keys key, bool back)
     {
-        var button = strip.Button;
-        if (key == Keys.F6)
+        if (full && key == Keys.F6 && !bar.Visible)
         {
-            button.Reach(!button.Reached);
-            return true;
+            bar.Visible = true;
         }
 
-        if (button.Reached)
-        {
-            if (key is Keys.Space or Keys.Enter)
-            {
-                button.Toggle();
-                return true;
-            }
-
-            if (key is Keys.Tab or Keys.Escape)
-            {
-                button.Reach(false);
-                return true;
-            }
-        }
-        else if (key == Keys.Tab && !(canvas.Visible && input is { Allowed: true }))
-        {
-            button.Reach(true);
-            return true;
-        }
-
-        return false;
+        return bar.Visible && bar.Key(key, back, !(canvas.Visible && input is { Allowed: true }));
     }
 
     // What the keyboard writes, composed by an input method, a dead key or the emoji panel included.
@@ -571,6 +613,7 @@ internal sealed partial class DesktopWindow : Form
             current = null;
         }
 
+        fullTimer.Dispose();
         linger.Dispose();
         hintTimer.Dispose();
         input?.Cancel();
@@ -707,7 +750,7 @@ internal sealed partial class DesktopWindow : Form
         {
             input?.Release(at.X, at.Y);
 
-            // Once a run, after the press: the strip moves the picture, which must not happen under a drag.
+            // Once a run, after the press: the note takes room, which must not happen under a drag.
             if (!taughtClicks && input?.Allowed == true)
             {
                 taughtClicks = true;
@@ -864,7 +907,7 @@ internal sealed partial class DesktopWindow : Form
     // the owner may resize it after.
     private void Shape(Size size)
     {
-        if (size == shaped || WindowState != FormWindowState.Normal)
+        if (size == shaped || full || WindowState != FormWindowState.Normal)
         {
             return;
         }
@@ -872,7 +915,7 @@ internal sealed partial class DesktopWindow : Form
         shaped = size;
         var work = Screen.FromControl(this).WorkingArea;
         // One of the picture's pixels to one of the monitor's where it fits: nothing is scaled and nothing is lost.
-        var above = stripShown ? strip.Height : 0;
+        var above = barShown ? bar.Height : 0;
         var scale = Math.Min(1f, Math.Min((float)work.Width * 4 / 5 / size.Width, ((float)work.Height * 4 / 5 - above) / size.Height));
         ClientSize = new Size((int)(size.Width * scale), (int)(size.Height * scale) + above);
         KeepOnScreen();

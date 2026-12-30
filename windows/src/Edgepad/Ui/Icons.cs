@@ -47,6 +47,15 @@ internal static class Icons
     public const string QrCode = "M9.5 8H14.5A1.5 1.5 0 0 1 16 9.5V14.5A1.5 1.5 0 0 1 14.5 16H9.5A1.5 1.5 0 0 1 8 14.5V9.5A1.5 1.5 0 0 1 9.5 8Z"
         + "M3 7V5A2 2 0 0 1 5 3H7M17 3H19A2 2 0 0 1 21 5V7M21 17V19A2 2 0 0 1 19 21H17M7 21H5A2 2 0 0 1 3 19V17";
     public const string Refresh = "M19.5 12A7.5 7.5 0 1 1 17.3 6.7L19.5 9M19.5 4V9H14.5";
+    public const string ChevronBack = "M15 5.5L8.5 12L15 18.5";
+    public const string PhoneHome = "M5 12a7 7 0 1 0 14 0a7 7 0 1 0 -14 0Z";
+    public const string PhoneRecents = "M7 5H17A2 2 0 0 1 19 7V17A2 2 0 0 1 17 19H7A2 2 0 0 1 5 17V7A2 2 0 0 1 7 5Z";
+    public const string PhoneVolume = "M5 3H12A2 2 0 0 1 14 5V19A2 2 0 0 1 12 21H5A2 2 0 0 1 3 19V5A2 2 0 0 1 5 3ZM17 9Q19 12 17 15M20 7Q23.5 12 20 17";
+    public const string Shutter = "M4 8H7L9 5H15L17 8H20V19H4ZM9 13a3 3 0 1 0 6 0a3 3 0 1 0 -6 0Z";
+    public const string RecordDot = "M4 12a8 8 0 1 0 16 0a8 8 0 1 0 -16 0ZM9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0Z";
+    public const string StopSquare = "M7 7H17V17H7Z";
+    public const string Expand = "M4 9V4H9M15 4H20V9M20 15V20H15M9 20H4V15";
+    public const string Shrink = "M9 4V9H4M20 9H15V4M15 20V15H20M4 15H9V20";
     public const string Volume = "M11 5L6.5 8.5H3V15.5H6.5L11 19ZM15.5 9A4.5 4.5 0 0 1 15.5 15M18.5 6A9 9 0 0 1 18.5 18";
     public const string VolumeOff = "M11 5L6.5 8.5H3V15.5H6.5L11 19ZM16 9.5L21 14.5M21 9.5L16 14.5";
     public const string Sun = "M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0ZM12 2V4M12 20V22M4.9 4.9L6.3 6.3M17.7 17.7L19.1 19.1M2 12H4M20 12H22"
