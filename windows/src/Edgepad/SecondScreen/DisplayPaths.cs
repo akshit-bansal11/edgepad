@@ -1,7 +1,7 @@
 using System.Runtime.InteropServices;
 using Edgepad.Streaming;
 
-namespace Edgepad.Mirroring;
+namespace Edgepad.SecondScreen;
 
 /// <summary>
 /// Windows' display paths (QueryDisplayConfig, SetDisplayConfig). Layouts are always supplied path by path and never
@@ -50,15 +50,15 @@ internal static partial class DisplayPaths
     /// <summary>Whether Windows lists this monitor, active or not.</summary>
     public static bool Listed(ScreenId monitor) => Query(AllPaths).Paths.Any(path => Is(path, monitor));
 
-    public static MirrorMode? Current(IReadOnlyList<ActivePath> before, ScreenId ours) =>
-        MirrorLayout.Classify(Screens(before), Screens(Read()), ours);
+    public static SecondScreenMode? Current(IReadOnlyList<ActivePath> before, ScreenId ours) =>
+        SecondScreenLayout.Classify(Screens(before), Screens(Read()), ours);
 
     /// <summary>False when Windows refuses; what is there afterwards is for <see cref="Current"/> to say.</summary>
-    public static bool Apply(MirrorMode mode, IReadOnlyList<ActivePath> before, ScreenId ours, int width, int height, int refresh)
+    public static bool Apply(SecondScreenMode mode, IReadOnlyList<ActivePath> before, ScreenId ours, int width, int height, int refresh)
     {
         var now = Read();
         var candidates = Query(AllPaths).Paths.Where(path => Is(path, ours)).ToArray();
-        var laptop = MirrorLayout.Laptop(Screens(before));
+        var laptop = SecondScreenLayout.Laptop(Screens(before));
         var used = now.Select(path => path.Screen).Where(screen => screen.Target != ours).Select(screen => screen.Source).Append(laptop.Source).ToHashSet();
         var free = candidates.Where(path => !used.Contains(Id(path.Source.Adapter, path.Source.Id))).ToArray();
         if (now.Count == 0 || free.Length == 0)
@@ -67,7 +67,7 @@ internal static partial class DisplayPaths
         }
 
         var source = free[0].Source;
-        var plan = MirrorLayout.Plan(mode, Screens(before), Screens(now), ours, Id(source.Adapter, source.Id), width, height);
+        var plan = SecondScreenLayout.Plan(mode, Screens(before), Screens(now), ours, Id(source.Adapter, source.Id), width, height);
         var paths = new List<PathInfo>();
         var modes = new List<ModeInfo>();
         var sources = new Dictionary<ScreenId, uint>();
@@ -170,7 +170,7 @@ internal static partial class DisplayPaths
 
         if (error != 0)
         {
-            Log.Write($"mirroring: Windows refused the layout, error {error}");
+            Log.Write($"second screen: Windows refused the layout, error {error}");
         }
 
         return error == 0;

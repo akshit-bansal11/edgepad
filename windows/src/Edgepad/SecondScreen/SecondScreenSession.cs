@@ -3,16 +3,16 @@ using System.Diagnostics;
 using Edgepad.Streaming;
 using Microsoft.Win32;
 
-namespace Edgepad.Mirroring;
+namespace Edgepad.SecondScreen;
 
 /// <summary>
-/// Mirroring on this laptop: <see cref="MirrorRules"/> carried out on Windows. One thread of its own makes every call,
+/// Act as display on this laptop: <see cref="SecondScreenRules"/> carried out on Windows. One thread of its own makes every call,
 /// one at a time, so no caller's thread waits for Windows. Ending takes the monitor away at once, whatever is under way.
 /// </summary>
-internal sealed class MirrorSession : IDisposable
+internal sealed class SecondScreenSession : IDisposable
 {
     private readonly VirtualScreen screen;
-    private readonly MirrorRules rules;
+    private readonly SecondScreenRules rules;
     private readonly Func<LockState> desktop;
     private readonly BlockingCollection<Action> work = [];
     private readonly Thread worker;
@@ -22,19 +22,19 @@ internal sealed class MirrorSession : IDisposable
     private List<DisplayPaths.ActivePath>? before;
     private ScreenId? ours;
     private (int Width, int Height, int Refresh) size;
-    private (MirrorPhase Phase, MirrorMode Mode) told;
+    private (SecondScreenPhase Phase, SecondScreenMode Mode) told;
 
     private volatile bool ended;
     private volatile Task removing = Task.CompletedTask;
     private int tickWaiting;
     private bool disposed;
 
-    internal MirrorSession(VirtualScreen screen, TimeProvider clock, Func<LockState> desktop)
+    internal SecondScreenSession(VirtualScreen screen, TimeProvider clock, Func<LockState> desktop)
     {
         this.screen = screen;
         this.desktop = desktop;
         rules = new(clock);
-        worker = new(Run) { IsBackground = true, Name = "mirroring" };
+        worker = new(Run) { IsBackground = true, Name = "second screen" };
         worker.Start();
         ticks = new(_ => Tick(), null, TimeSpan.FromMilliseconds(250), TimeSpan.FromMilliseconds(250));
         screen.Lost += OnLost;
@@ -43,25 +43,25 @@ internal sealed class MirrorSession : IDisposable
         SystemEvents.SessionEnding += OnSessionEnding;
     }
 
-    /// <summary>Raised on the mirroring thread when the phase or the mode changes; Off means it has ended.</summary>
-    public event Action<MirrorPhase, MirrorMode>? Changed;
+    /// <summary>Raised on its own thread when the phase or the mode changes; Off means it has ended.</summary>
+    public event Action<SecondScreenPhase, SecondScreenMode>? Changed;
 
     /// <summary>Null when the driver is not installed or speaks another version.</summary>
-    public static MirrorSession? Open(out DriverState state) =>
+    public static SecondScreenSession? Open(out DriverState state) =>
         VirtualScreen.Open(out state) is { } screen ? new(screen, TimeProvider.System, DesktopGate.Now) : null;
 
-    public (MirrorPhase Phase, MirrorMode Mode) State => (rules.Phase, rules.Mode);
+    public (SecondScreenPhase Phase, SecondScreenMode Mode) State => (rules.Phase, rules.Mode);
 
     /// <summary>Our monitor while it is there; read it after a <see cref="Changed"/> or a finished task.</summary>
     public ScreenId? Monitor => ours;
 
     /// <summary>Adds the monitor at this size and rate, in this mode. The task ends when Windows has done it.</summary>
-    public Task Start(MirrorMode mode, int width, int height, int refresh)
+    public Task Start(SecondScreenMode mode, int width, int height, int refresh)
     {
         ended = false;
         return Post(() =>
         {
-            if (rules.Phase == MirrorPhase.Off)
+            if (rules.Phase == SecondScreenPhase.Off)
             {
                 size = (width, height, refresh);
                 Do(rules.Start(mode));
@@ -69,12 +69,12 @@ internal sealed class MirrorSession : IDisposable
         });
     }
 
-    public Task Choose(MirrorMode mode) => Post(() => Do(rules.Choose(mode)));
+    public Task Choose(SecondScreenMode mode) => Post(() => Do(rules.Choose(mode)));
 
     /// <summary>The phone's user sees the picture: Phone only stays.</summary>
     public Task Keep() => Post(() => Do(rules.Keep()));
 
-    /// <summary>A sign of life from the phone. Five seconds without one ends mirroring.</summary>
+    /// <summary>A sign of life from the phone. Five seconds without one ends it.</summary>
     public void Alive() => rules.Alive();
 
     public Task End()
@@ -132,7 +132,7 @@ internal sealed class MirrorSession : IDisposable
         _ = Post(() =>
         {
             Volatile.Write(ref tickWaiting, 0);
-            if (rules.Phase != MirrorPhase.Off)
+            if (rules.Phase != SecondScreenPhase.Off)
             {
                 Do(rules.Desktop(desktop() == LockState.Open));
                 Do(rules.Tick());
@@ -156,7 +156,7 @@ internal sealed class MirrorSession : IDisposable
                 catch (Exception e)
                 {
                     // Whatever went wrong, the laptop's own screen comes first.
-                    Log.Write($"mirroring failed: {e}");
+                    Log.Write($"second screen failed: {e}");
                     screen.Remove();
                     _ = rules.End();
                     Tell();
@@ -190,27 +190,27 @@ internal sealed class MirrorSession : IDisposable
         }
     }
 
-    private void Do(MirrorAct act)
+    private void Do(SecondScreenAct act)
     {
         switch (act.Step)
         {
-            case MirrorStep.Add:
+            case SecondScreenStep.Add:
                 Add(act.Mode);
                 break;
-            case MirrorStep.Apply:
+            case SecondScreenStep.Apply:
                 Apply(act.Mode);
                 break;
-            case MirrorStep.Remove:
+            case SecondScreenStep.Remove:
                 screen.Remove();
                 ours = null;
                 break;
-            case MirrorStep.End:
+            case SecondScreenStep.End:
                 PutBack();
                 break;
         }
     }
 
-    private void Add(MirrorMode mode)
+    private void Add(SecondScreenMode mode)
     {
         removing.Wait();
         if (ended)
@@ -229,7 +229,7 @@ internal sealed class MirrorSession : IDisposable
         Apply(mode);
     }
 
-    private void Apply(MirrorMode mode)
+    private void Apply(SecondScreenMode mode)
     {
         if (ended)
         {

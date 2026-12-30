@@ -9,9 +9,9 @@ on:
     paths:
       - driver/**
       - .github/workflows/driver.yml
-      - windows/src/Edgepad/Mirroring/**
+      - windows/src/Edgepad/SecondScreen/**
       - windows/tests/Edgepad.Tests/RealDriverTests.cs
-      - shared/Edgepad.Core/Streaming/Mirror*.cs
+      - shared/Edgepad.Core/Streaming/SecondScreen*.cs
   workflow_dispatch:
 
 permissions:

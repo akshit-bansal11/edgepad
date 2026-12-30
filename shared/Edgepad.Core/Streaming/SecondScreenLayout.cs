@@ -7,7 +7,7 @@ internal readonly record struct ScreenId(long Adapter, uint Id);
 internal readonly record struct ShownScreen(ScreenId Target, ScreenId Source, int X, int Y, int Width, int Height, bool BuiltIn = false);
 
 /// <summary>Which screens each mode leaves active, and where. Pure.</summary>
-internal static class MirrorLayout
+internal static class SecondScreenLayout
 {
     /// <summary>The built-in panel, or on a computer without one the primary monitor.</summary>
     public static ShownScreen Laptop(IReadOnlyList<ShownScreen> screens) =>
@@ -19,7 +19,7 @@ internal static class MirrorLayout
     /// <param name="source">A source for it that no other screen uses.</param>
     /// <returns>Every screen that is to be active. Other real monitors are as they are now.</returns>
     public static List<ShownScreen> Plan(
-        MirrorMode mode, IReadOnlyList<ShownScreen> before, IReadOnlyList<ShownScreen> now, ScreenId ours, ScreenId source, int width, int height)
+        SecondScreenMode mode, IReadOnlyList<ShownScreen> before, IReadOnlyList<ShownScreen> now, ScreenId ours, ScreenId source, int width, int height)
     {
         var target = Laptop(before).Target;
         var laptop = Laptop(before);
@@ -35,20 +35,20 @@ internal static class MirrorLayout
         }
 
         var plan = now.Where(screen => screen.Target != ours && screen.Target != target).ToList();
-        if (mode != MirrorMode.PhoneOnly)
+        if (mode != SecondScreenMode.PhoneOnly)
         {
             plan.Insert(0, laptop);
         }
 
-        if (mode == MirrorMode.Duplicate)
+        if (mode == SecondScreenMode.Duplicate)
         {
             plan.Add(laptop with { Target = ours, BuiltIn = false });
         }
-        else if (mode == MirrorMode.PhoneOnly)
+        else if (mode == SecondScreenMode.PhoneOnly)
         {
             plan.Add(new(ours, source, laptop.X, laptop.Y, width, height));
         }
-        else if (mode == MirrorMode.Extend)
+        else if (mode == SecondScreenMode.Extend)
         {
             var extended = new ShownScreen(ours, source, laptop.X + laptop.Width, laptop.Y, width, height);
             if (plan.Any(screen => Overlap(screen, extended)))
@@ -63,7 +63,7 @@ internal static class MirrorLayout
     }
 
     /// <summary>The mode Windows is in, or null when it shows nothing.</summary>
-    public static MirrorMode? Classify(IReadOnlyList<ShownScreen> before, IReadOnlyList<ShownScreen> now, ScreenId ours)
+    public static SecondScreenMode? Classify(IReadOnlyList<ShownScreen> before, IReadOnlyList<ShownScreen> now, ScreenId ours)
     {
         if (now.Count == 0)
         {
@@ -73,16 +73,16 @@ internal static class MirrorLayout
         var target = Laptop(before).Target;
         if (!now.Any(screen => screen.Target == ours))
         {
-            return MirrorMode.LaptopOnly;
+            return SecondScreenMode.LaptopOnly;
         }
 
         if (!now.Any(screen => screen.Target == target))
         {
-            return MirrorMode.PhoneOnly;
+            return SecondScreenMode.PhoneOnly;
         }
 
         var source = now.First(screen => screen.Target == ours).Source;
-        return now.First(screen => screen.Target == target).Source == source ? MirrorMode.Duplicate : MirrorMode.Extend;
+        return now.First(screen => screen.Target == target).Source == source ? SecondScreenMode.Duplicate : SecondScreenMode.Extend;
     }
 
     private static bool Overlap(ShownScreen a, ShownScreen b) =>

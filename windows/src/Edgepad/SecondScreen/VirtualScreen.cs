@@ -2,7 +2,7 @@ using System.Runtime.InteropServices;
 using Edgepad.Streaming;
 using Microsoft.Win32.SafeHandles;
 
-namespace Edgepad.Mirroring;
+namespace Edgepad.SecondScreen;
 
 internal enum DriverState
 {
@@ -103,7 +103,7 @@ internal sealed partial class VirtualScreen : IDisposable
                 var error = Marshal.GetLastPInvokeError();
                 if (error != NotReady)
                 {
-                    Log.Write($"mirroring: the driver refused a monitor, error {error}");
+                    Log.Write($"second screen: the driver refused a monitor, error {error}");
                     return null;
                 }
             }
@@ -124,7 +124,7 @@ internal sealed partial class VirtualScreen : IDisposable
                 if (!Send(RemoveMonitor))
                 {
                     // Without pings the driver takes it away by itself.
-                    Log.Write($"mirroring: remove failed, error {Marshal.GetLastPInvokeError()}");
+                    Log.Write($"second screen: remove failed, error {Marshal.GetLastPInvokeError()}");
                 }
             }
         }

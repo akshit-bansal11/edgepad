@@ -1,7 +1,7 @@
 # Edgepad Display
 
 A small Windows driver (IddCx, UMDF, x64, Windows 10 2004 or later) that adds one virtual monitor and takes it away
-while running. It is the first part of Mirroring. Nothing in the app reaches it yet, and no installer or release carries it.
+while running. It is the first part of Act as display. Nothing in the app reaches it yet, and no installer or release carries it.
 
 ## Control
 

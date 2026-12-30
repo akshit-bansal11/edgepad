@@ -61,9 +61,9 @@ try {
     & $Client | Out-Host
     if ($LASTEXITCODE) { throw "the test client reported $LASTEXITCODE" }
 
-    # Mirroring itself, from the Windows test project, already built.
+    # Act as display itself, from the Windows test project, already built.
     $env:EDGEPAD_DRIVER_CLIENT = $Client
-    $env:EDGEPAD_DRIVER_LOG = Join-Path $env:RUNNER_TEMP 'mirroring.log'
+    $env:EDGEPAD_DRIVER_LOG = Join-Path $env:RUNNER_TEMP 'second-screen.log'
     Push-Location $Repo
     try {
         & dotnet test --project windows/tests/Edgepad.Tests -c Release --no-build --filter-class '*RealDriverTests' | Out-Host
@@ -73,7 +73,7 @@ try {
         Pop-Location
         if (Test-Path $env:EDGEPAD_DRIVER_LOG) { Get-Content $env:EDGEPAD_DRIVER_LOG | Out-Host }
     }
-    if ($failed) { throw "the Mirroring checks reported $failed" }
+    if ($failed) { throw "the second screen checks reported $failed" }
 }
 catch {
     Write-Host "::error::$($_.Exception.Message)"

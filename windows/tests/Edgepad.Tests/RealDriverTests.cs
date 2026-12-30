@@ -1,13 +1,13 @@
 using System.Diagnostics;
 using System.Globalization;
-using Edgepad.Mirroring;
+using Edgepad.SecondScreen;
 using Edgepad.Streaming;
 using Xunit;
 
 namespace Edgepad.Tests;
 
 /// <summary>
-/// Mirroring against the installed driver, on the CI runner only (driver/test/runner-test.ps1): it changes the displays.
+/// Act as display against the installed driver, on the CI runner only (driver/test/runner-test.ps1): it changes the displays.
 /// </summary>
 public sealed class RealDriverTests
 {
@@ -27,47 +27,47 @@ public sealed class RealDriverTests
 
         var before = DisplayPaths.Read();
         Note($"screens at start: {Describe(before)}");
-        var first = MirrorLayout.Laptop(DisplayPaths.Screens(before));
+        var first = SecondScreenLayout.Laptop(DisplayPaths.Screens(before));
 
         var driver = VirtualScreen.Open(out var state);
         Assert.Equal(DriverState.Ready, state);
-        using (var session = new MirrorSession(driver!, new Stopped(), () => locked ? LockState.Locked : LockState.Open))
+        using (var session = new SecondScreenSession(driver!, new Stopped(), () => locked ? LockState.Locked : LockState.Open))
         {
-            await session.Start(MirrorMode.Extend, 1600, 900, 60);
+            await session.Start(SecondScreenMode.Extend, 1600, 900, 60);
             AssertExtended(session, first, 1600, 900);
             await session.End();
             await Until("first screen alone after the end", () => Only(first.Target));
 
-            await session.Start(MirrorMode.Extend, 1280, 720, 60);
+            await session.Start(SecondScreenMode.Extend, 1280, 720, 60);
             AssertExtended(session, first, 1280, 720);
             var ours = session.Monitor!.Value;
 
-            await session.Choose(MirrorMode.Duplicate);
+            await session.Choose(SecondScreenMode.Duplicate);
             Note($"duplicate: {Describe(DisplayPaths.Read())}");
-            Assert.Equal(MirrorMode.Duplicate, session.State.Mode);
+            Assert.Equal(SecondScreenMode.Duplicate, session.State.Mode);
             Assert.Equal(Find(first.Target)!.Source, Find(ours)!.Source);
 
-            await session.Choose(MirrorMode.Extend);
+            await session.Choose(SecondScreenMode.Extend);
             AssertExtended(session, first, 1280, 720);
-            await session.Choose(MirrorMode.PhoneOnly);
-            Assert.Equal((MirrorPhase.Trial, MirrorMode.PhoneOnly), session.State);
+            await session.Choose(SecondScreenMode.PhoneOnly);
+            Assert.Equal((SecondScreenPhase.Trial, SecondScreenMode.PhoneOnly), session.State);
             Assert.True(Only(ours), Describe(DisplayPaths.Read()));
             await session.Keep();
-            Assert.Equal(MirrorPhase.On, session.State.Phase);
+            Assert.Equal(SecondScreenPhase.On, session.State.Phase);
 
             locked = true;
             Note($"locked in phone only -> first screen back: {await Until("back under a lock", () => Only(first.Target))}");
             locked = false;
-            await Until("added again, extended", () => session.State == (MirrorPhase.On, MirrorMode.Extend) && Find(ours) is not null);
+            await Until("added again, extended", () => session.State == (SecondScreenPhase.On, SecondScreenMode.Extend) && Find(ours) is not null);
 
-            await session.Choose(MirrorMode.PhoneOnly);
+            await session.Choose(SecondScreenMode.PhoneOnly);
             Assert.True(Only(ours), Describe(DisplayPaths.Read()));
             var ending = session.End();
             Note($"end in phone only -> first screen back: {await Until("back after the end", () => Only(first.Target))}");
             await ending;
 
-            await session.Start(MirrorMode.LaptopOnly, 1280, 720, 60);
-            Assert.Equal((MirrorPhase.On, MirrorMode.LaptopOnly), session.State);
+            await session.Start(SecondScreenMode.LaptopOnly, 1280, 720, 60);
+            Assert.Equal((SecondScreenPhase.On, SecondScreenMode.LaptopOnly), session.State);
             Assert.True(DisplayPaths.Listed(session.Monitor!.Value));
             Assert.True(Only(first.Target), Describe(DisplayPaths.Read()));
             await session.End();
@@ -111,15 +111,15 @@ public sealed class RealDriverTests
     private static async Task PhoneOnly(IReadOnlyList<DisplayPaths.ActivePath> before, ScreenId ours)
     {
         await Until("the monitor is listed", () => DisplayPaths.Listed(ours));
-        Assert.True(DisplayPaths.Apply(MirrorMode.PhoneOnly, before, ours, 1280, 720, 60), "phone only refused");
+        Assert.True(DisplayPaths.Apply(SecondScreenMode.PhoneOnly, before, ours, 1280, 720, 60), "phone only refused");
         Assert.True(Only(ours), Describe(DisplayPaths.Read()));
     }
 
-    private static void AssertExtended(MirrorSession session, ShownScreen first, int width, int height)
+    private static void AssertExtended(SecondScreenSession session, ShownScreen first, int width, int height)
     {
         var now = DisplayPaths.Read();
         Note($"extend {width}x{height}: {Describe(now)}");
-        Assert.Equal((MirrorPhase.On, MirrorMode.Extend), session.State);
+        Assert.Equal((SecondScreenPhase.On, SecondScreenMode.Extend), session.State);
         Assert.Equal(2, now.Count);
         Assert.Contains(now, path => path.Screen == first);
         var ours = now.Single(path => path.Screen.Target == session.Monitor);
