@@ -8,9 +8,7 @@ use std::thread::{self, JoinHandle};
 use std::time::Duration;
 
 use edgepad_camera_common::pipe::{Handle, read_exact, write_all};
-use edgepad_camera_common::{
-    HEADER_LEN, KEY_LEN, PIPE_LEVEL, STALE_MS, hello, now_ms, parse_header,
-};
+use edgepad_camera_common::{HEADER_LEN, KEY_LEN, PIPE_LEVEL, STALE_MS, hello, now_ms, parse_header};
 use windows::Win32::Foundation::*;
 use windows::Win32::Security::Authorization::*;
 use windows::Win32::Security::*;

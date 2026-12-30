@@ -26,8 +26,7 @@ use windows::Win32::System::Com::{
     CoTaskMemFree, CoUninitialize, IPersist_Impl,
 };
 use windows::core::{
-    Error, GUID, HRESULT, IUnknownImpl, Interface, OutRef, PCWSTR, PWSTR, Ref, Result,
-    implement,
+    Error, GUID, HRESULT, IUnknownImpl, Interface, OutRef, PCWSTR, PWSTR, Ref, Result, implement,
 };
 
 use crate::picture::{self, Format, Pixels};
@@ -380,7 +379,12 @@ impl IMediaFilter_Impl for Filter_Impl {
 
     fn GetSyncSource(&self) -> Result<IReferenceClock> {
         // S_FALSE with a null pointer: there is none.
-        guard(|| lock(&self.core.state).clock.clone().ok_or_else(|| error(S_FALSE)))
+        guard(|| {
+            lock(&self.core.state)
+                .clock
+                .clone()
+                .ok_or_else(|| error(S_FALSE))
+        })
     }
 }
 
@@ -813,7 +817,7 @@ impl IKsPropertySet_Impl for Pin_Impl {
 /// How many of `len` items a `Next` for `wanted` gives from `at`, moving `at` past them.
 fn advance(at: &AtomicUsize, len: usize, wanted: usize) -> std::ops::Range<usize> {
     let from = at
-        .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |at| {
+        .try_update(Ordering::Relaxed, Ordering::Relaxed, |at| {
             Some(at.saturating_add(wanted).min(len))
         })
         .unwrap_or(len)
@@ -1107,7 +1111,9 @@ mod tests {
             kind.cbFormat = size_of::<VIDEOINFOHEADER>() as u32;
             let mut header = video_header(formats().next().unwrap());
             header.bmiHeader.biWidth = i32::MAX;
-            kind.pbFormat.cast::<VIDEOINFOHEADER>().write_unaligned(header);
+            kind.pbFormat
+                .cast::<VIDEOINFOHEADER>()
+                .write_unaligned(header);
             assert!(allowed(&kind).is_empty());
             kind.formattype = FORMAT_VideoInfo2;
             assert!(allowed(&kind).is_empty());
@@ -1145,7 +1151,10 @@ mod tests {
         let (filter, core) = build();
         // SAFETY: a fresh graph and live objects.
         unsafe {
-            assert_eq!(filter.cast::<IPersist>().unwrap().GetClassID().unwrap(), FILTER_CLSID);
+            assert_eq!(
+                filter.cast::<IPersist>().unwrap().GetClassID().unwrap(),
+                FILTER_CLSID
+            );
             let graph: IGraphBuilder =
                 CoCreateInstance(&CLSID_FilterGraph, None, CLSCTX_INPROC_SERVER).unwrap();
             graph
@@ -1162,6 +1171,10 @@ mod tests {
             control.Stop().unwrap();
             drop((pin, control, graph, filter));
         }
-        assert_eq!(Arc::strong_count(&core), 1, "the filter or its pin is leaked");
+        assert_eq!(
+            Arc::strong_count(&core),
+            1,
+            "the filter or its pin is leaked"
+        );
     }
 }

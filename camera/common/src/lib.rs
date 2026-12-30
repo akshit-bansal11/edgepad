@@ -173,10 +173,10 @@ mod tests {
         assert_eq!(parse_header(&[0; HEADER_LEN]), None);
         assert_eq!(parse_header(&[0xff; HEADER_LEN]), None);
         assert_eq!(parse_header(&header(640, 480, 0)), None);
-        assert_eq!(
-            parse_header(&header(u32::from(u16::MAX), u32::from(u16::MAX), 0)),
-            None
-        );
+        // Built by hand: `header` of such a size overflows a 32-bit program.
+        let mut huge = header(1280, 720, 0);
+        huge[4..8].fill(0xff);
+        assert_eq!(parse_header(&huge), None);
         // Every byte before the time.
         for byte in 0..16 {
             let mut bad = header(1280, 720, 0);

@@ -18,7 +18,7 @@ use windows::Win32::System::Com::{
 };
 use windows::Win32::System::Threading::{OpenProcess, PROCESS_TERMINATE, TerminateProcess};
 use windows::Win32::System::Variant::{VARIANT, VariantClear, VariantToString};
-use windows::core::{BOOL, GUID, HRESULT, IUnknown, IUnknown_Vtbl, Interface, interface, w};
+use windows::core::{BOOL, GUID, HRESULT, IUnknown, Interface, interface, w};
 
 const SAMPLE_GRABBER: GUID = GUID::from_u128(0xc1f400a0_3f08_11d3_9f0b_006008039e37);
 const NULL_RENDERER: GUID = GUID::from_u128(0xc1f400a4_3f08_11d3_9f0b_006008039e37);
@@ -26,13 +26,14 @@ const NULL_RENDERER: GUID = GUID::from_u128(0xc1f400a4_3f08_11d3_9f0b_006008039e
 /// qedit.h, which the bindings do not have.
 #[interface("6B652FFF-11FE-4fce-92AD-0266B5D7C78F")]
 unsafe trait ISampleGrabber: IUnknown {
-    fn SetOneShot(&self, one_shot: BOOL) -> HRESULT;
-    fn SetMediaType(&self, kind: *const AM_MEDIA_TYPE) -> HRESULT;
-    fn GetConnectedMediaType(&self, kind: *mut AM_MEDIA_TYPE) -> HRESULT;
-    fn SetBufferSamples(&self, buffer: BOOL) -> HRESULT;
-    fn GetCurrentBuffer(&self, size: *mut i32, buffer: *mut u8) -> HRESULT;
-    fn GetCurrentSample(&self, sample: *mut *mut c_void) -> HRESULT;
-    fn SetCallback(&self, callback: *mut c_void, which: i32) -> HRESULT;
+    // Only the vtable's order matters, not the names.
+    fn set_one_shot(&self, one_shot: BOOL) -> HRESULT;
+    fn set_media_type(&self, kind: *const AM_MEDIA_TYPE) -> HRESULT;
+    fn get_connected_media_type(&self, kind: *mut AM_MEDIA_TYPE) -> HRESULT;
+    fn set_buffer_samples(&self, buffer: BOOL) -> HRESULT;
+    fn get_current_buffer(&self, size: *mut i32, buffer: *mut u8) -> HRESULT;
+    fn get_current_sample(&self, sample: *mut *mut c_void) -> HRESULT;
+    fn set_callback(&self, callback: *mut c_void, which: i32) -> HRESULT;
 }
 
 fn startup() {
@@ -147,7 +148,7 @@ impl Graph {
                 CoTaskMemFree(Some(kind.cast()));
             }
             assert!(chosen, "the camera offers this format");
-            grabber.SetBufferSamples(true.into()).ok().unwrap();
+            grabber.set_buffer_samples(true.into()).ok().unwrap();
             builder
                 .RenderStream(
                     Some(&PIN_CATEGORY_CAPTURE),
@@ -180,10 +181,7 @@ impl Graph {
         let mut data = vec![0; len];
         let mut size = i32::try_from(len).unwrap();
         // SAFETY: `size` bytes of room.
-        let got = unsafe {
-            self.grabber
-                .GetCurrentBuffer(&mut size, data.as_mut_ptr())
-        };
+        let got = unsafe { self.grabber.get_current_buffer(&mut size, data.as_mut_ptr()) };
         if got.is_err() {
             return None;
         }
