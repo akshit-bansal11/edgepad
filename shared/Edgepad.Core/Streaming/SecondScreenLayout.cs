@@ -21,7 +21,6 @@ internal static class SecondScreenLayout
     public static List<ShownScreen> Plan(
         SecondScreenMode mode, IReadOnlyList<ShownScreen> before, IReadOnlyList<ShownScreen> now, ScreenId ours, ScreenId source, int width, int height)
     {
-        var target = Laptop(before).Target;
         var laptop = Laptop(before);
         var target = laptop.Target;
         var mine = now.FirstOrDefault(screen => screen.Target == ours);
