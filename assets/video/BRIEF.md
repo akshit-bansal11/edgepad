@@ -4,7 +4,7 @@ flow: automation
 storyboard: yes (STORYBOARD.md)
 message: "Your phone becomes the trackpad, keyboard, gamepad and remote for your laptop. Your laptop, from anywhere in the room."
 destination: website, README, YouTube (demo5); Instagram and LinkedIn (reel5)
-cuts: demo5 1920x1080 (~2.5 min), reel5 at 1080x1920 (instagram5) and 1080x1440 (linkedin5), ~95 s
+cuts: demo5 1920x1080 (~2.5 min), reel5 at 1080x1920 (instagram5) and 1080x1440 (linkedin5), ~82 s
 language: en
 angle: premium product film, keynote style, dark
 voice: en-US-AndrewMultilingualNeural (edge-tts), one take per script
@@ -45,4 +45,4 @@ for Windows, Mac and Linux, and on GitHub.
 - Nothing renders locally. Every voice, music, sound and render step runs in the `video` job of .github/workflows/ci.yml.
 - No latency, speed or performance figure anywhere, and no ping on any Stats screen. The game's speedometer has no digits.
 - No real game, studio, car brand, track or HUD. No real person's name, song, playlist, macro or file.
-- Edgepad 6 is named for screen mirroring and remote access with no date and no further description.
+- No promise about a later version: nothing is named as coming.

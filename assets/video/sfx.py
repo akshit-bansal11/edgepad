@@ -72,8 +72,6 @@ CUES = {
     "air-hum": ("a gentle breath of air, no loop", ["--sound", "rise/breath", "--lufs", "-34"]),
     "soft-chime": ("a soft notification", ["--lufs", "-26"]),
     "line-draw": ("a soft rising shimmer", ["--lufs", "-30"]),
-    "riser": ("a breath of air rising", ["--sound", "rise/breath", "--lufs", "-24"]),
-    "shine": ("a sword drawn for a glint", ["--sound", "shine/blade", "--lufs", "-26"]),
 }
 EXEMPT = {"tap", "key-type", "tick-key"}  # not ducked under the voice, not moved off a word
 PITCHES = (0.8, 1.0, 1.25)  # the engine's low, mid and high takes: one render resampled

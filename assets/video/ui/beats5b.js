@@ -1,5 +1,5 @@
-// The 5.x film's beats, second half: demo5 lines 13-24 (Move things, For developers, Small things, Straight talk, Next, Get it)
-// and reel5 lines 7-14, keyed by their 1-based number in STORYBOARD.md (beats5.js lists them). Loads after beats5a.js, which creates
+// The 5.x film's beats, second half: demo5 lines 13-23 (Move things, For developers, Small things, Straight talk, Get it)
+// and reel5 lines 7-13, keyed by their 1-based number in STORYBOARD.md (beats5.js lists them). Loads after beats5a.js, which creates
 // EP.acts5. Every act sets, from its own start, everything it needs (the camera, the phone's turn and screen, the laptop's pose and
 // screen) and never leans on what an earlier act left. Each act is one function of word times, so a reel line reuses the demo's
 // act at its own times. Everything time-varying is a function of film time t, from EP.ease / EP.seg / EP.lerp.
@@ -194,133 +194,6 @@
     const r = EP.LAPS.rest, h = r.w / 1.6;
     D.line(line[0], line[1], { x: r.x + r.w / 2 + 20, y: r.y + h * 0.59 + 8 }, { x: p.x, y: p.y - 434 * p.s });
   }
-  // ---- Edgepad 6: two concept pictures, not screens of it ----
-  const { GREY } = EP.TOK;
-  const LAND169 = { x: 1340, y: 790, s: 0.85, r: -90 }; // 16:9: the sideways phone at the right, 72 px clear of the page edge
-  // The far scene's geometry per layout, in page px: the small laptop's pose, the phone's camera, the house round the laptop, and the
-  // arc from the laptop to the phone's top (control point between). The tall cuts keep it right of the headline's text.
-  const far = () => {
-    const l = lay();
-    if (l === '169') return { lap: { x: 300, y: 700, w: 300 }, phone: { x: 1640, y: 700, s: 0.66, r: 0 }, house: { x0: 100, x1: 500, eaves: 575, apex: 510, base: 850 }, to: 1480, arc: [[470, 640], [985, 360], [1503, 600]] };
-    // The tall cuts keep the whole picture inside the laptop band above the headline: a small outline of the phone stands for the far
-    // phone at the band's right, and the real phone (lapPhone) below shows the finger.
-    if (l === '916') return { lap: { x: 270, y: 520, w: 360 }, phone: 'lapPhone', house: { x0: 72, x1: 468, eaves: 380, apex: 300, base: 720 }, to: 1008, tick: 820, outline: { x: 820, y: 450, w: 130, h: 270 }, arc: [[460, 560], [672, 320], [885, 450]] };
-    return { lap: { x: 250, y: 330, w: 340 }, phone: 'lapPhone', house: { x0: 72, x1: 428, eaves: 190, apex: 120, base: 520 }, to: 1008, tick: 770, outline: { x: 770, y: 310, w: 100, h: 210 }, arc: [[420, 330], [645, 220], [820, 310]] };
-  };
-  // The distance made visible (a D.card painter in page px): a line-drawn house round the far laptop and none round the phone, a dashed
-  // ground with tick marks between them, and a long arc drawn on from `r` with a pulse travelling along it.
-  const distance = (g, r) => (ctx, t, a) => {
-    ctx.save();
-    ctx.globalAlpha *= a;
-    ctx.lineCap = ctx.lineJoin = 'round';
-    const h = g.house, mid = (h.x0 + h.x1) / 2;
-    ctx.strokeStyle = GREY;
-    ctx.lineWidth = 5;
-    ctx.beginPath();
-    ctx.moveTo(h.x0, h.base);
-    ctx.lineTo(h.x0, h.eaves);
-    ctx.lineTo(mid, h.apex);
-    ctx.lineTo(h.x1, h.eaves);
-    ctx.lineTo(h.x1, h.base);
-    ctx.stroke();
-    ctx.lineWidth = 3;
-    ctx.setLineDash([14, 12]);
-    ctx.beginPath();
-    ctx.moveTo(h.x0, h.base);
-    ctx.lineTo(g.to, h.base);
-    ctx.stroke();
-    ctx.setLineDash([]);
-    if (g.outline) {
-      const o = g.outline;
-      ctx.lineWidth = 4;
-      rr(ctx, o.x, o.y, o.w, o.h, 16);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(o.x + o.w / 2 - 12, o.y + o.h - 14);
-      ctx.lineTo(o.x + o.w / 2 + 12, o.y + o.h - 14);
-      ctx.stroke();
-      ctx.lineWidth = 3;
-    }
-    for (let i = 1; i <= 5; i++) {
-      const x = lerp(h.x1, g.tick ?? g.to, i / 6);
-      ctx.beginPath();
-      ctx.moveTo(x, h.base - 10);
-      ctx.lineTo(x, h.base + 10);
-      ctx.stroke();
-    }
-    const [p0, c0, p1] = g.arc;
-    const at = (u) => [(1 - u) * (1 - u) * p0[0] + 2 * (1 - u) * u * c0[0] + u * u * p1[0], (1 - u) * (1 - u) * p0[1] + 2 * (1 - u) * u * c0[1] + u * u * p1[1]];
-    const grow = ramp(t, r + 0.1, r + 0.8);
-    ctx.strokeStyle = BLUE;
-    ctx.globalAlpha *= 0.7;
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    for (let i = 0; i <= 40; i++) {
-      const [x, y] = at((i / 40) * grow);
-      if (i) ctx.lineTo(x, y);
-      else ctx.moveTo(x, y);
-    }
-    ctx.stroke();
-    if (grow >= 1) {
-      const [x, y] = at((((t - r - 0.8) / 1.8) % 1 + 1) % 1);
-      const g2 = ctx.createRadialGradient(x, y, 0, x, y, 26);
-      g2.addColorStop(0, BLUE);
-      g2.addColorStop(1, 'rgba(77,163,255,0)');
-      ctx.globalAlpha = a;
-      ctx.fillStyle = g2;
-      ctx.beginPath();
-      ctx.arc(x, y, 26, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = INK;
-      ctx.beginPath();
-      ctx.arc(x, y, 5, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.restore();
-  };
-  // Edgepad 6, in two pictures that fill the line and its hold (it ends 0.3 s before the next line).
-  // 1. Screen mirroring, from `m`: the phone turns sideways and shows the laptop's own picture, the same function of t handed to both
-  //    (the pointer moves identically, a window opens), and a line links them. 2. Remote access, from `r` (never before `m` + 2.2 s): the
-  //    phone turns upright and moves to one side, the laptop shrinks far on the other, a house is drawn round the laptop, a dashed ground
-  //    with ticks and a long arc with a travelling pulse between them; the phone glides a finger and the far pointer follows it.
-  function futureAct(L, D, m, r) {
-    const end = L.next - 0.3, g = far(), land = EP.F.tall ? 'lapLand' : LAND169;
-    const lead0 = m - 0.52 - (L.t0 - 0.3);
-    if (lead0 >= 0.6) stage(L, D, phoneAt('hero'), LAP(), Math.min(0.9, lead0 - 0.05));
-    else D.lap(L.t0 - 0.3, LAP(), 0.9);
-    D.screen(L.t0 - 0.3, 'surface');
-    const mirrored = (t) => {
-      const tau = Math.max(0, t - m), k = ramp(t, m, m + 0.5);
-      return { pointer: { x: 0.5 + 0.28 * k * Math.sin(1.7 * tau), y: 0.5 + 0.2 * k * Math.sin(1.1 * tau + 0.8) }, terminal: ramp(t, m + 0.6, m + 1.0) };
-    };
-    D.lapScreen(L.t0 - 0.3, 'desktop', mirrored);
-    D.move(m - 0.52, land, 0.52);
-    D.turn.to(m - 0.52, m - 0.12, 1);
-    D.screen(m - 0.5, 'mirror', (t) => ({ kind: 'desktop', screen: mirrored(t), t, a: ramp(t, m - 0.1, m + 0.3) }), [[m - 0.5, 0]], true);
-    if (EP.F.tall) {
-      const rest = EP.LAPS.rest, c = EP.CAM.lapLand;
-      D.line(m + 0.2, r - 0.1, { x: rest.x + rest.w / 2 + 20, y: rest.y + (rest.w / 1.6) * 0.59 + 8 }, { x: c.x + 434 * c.s - 30, y: c.y - 207 * c.s });
-    } else D.line(m + 0.2, r - 0.1);
-    D.turn.to(r - 0.5, r - 0.1, 0);
-    D.move(r - 0.5, g.phone, 0.9);
-    D.lap(r - 0.5, g.lap, 0.9);
-    D.screen(r - 0.4, 'surface');
-    const pads = [[120, 360], [270, 330], [190, 520], [280, 610], [140, 480]];
-    const glides = [];
-    for (let t0 = r + 0.3, i = 0; t0 + 0.8 < end; t0 += 1.0, i++) glides.push({ t0, t1: t0 + 0.8, a: pads[i % pads.length], b: pads[(i + 1) % pads.length] });
-    for (const q of glides) D.touch([[q.t0, ...q.a], [q.t1, ...q.b]]);
-    // The far pointer is the finger's place on the pad, 120 ms behind it.
-    D.lapScreen(r - 0.2, 'desktop', (t) => {
-      let p = pads[0];
-      for (const q of glides) {
-        if (t - 0.12 < q.t0) break;
-        const k = ramp(t - 0.12, q.t0, q.t1);
-        p = [lerp(q.a[0], q.b[0], k), lerp(q.a[1], q.b[1], k)];
-      }
-      return { pointer: { x: p[0] / 390, y: (p[1] - 120) / 560 } };
-    });
-    D.card(r - 0.2, end, distance(g, r), { x: 0, y: 0, s: 1 });
-  }
   // The end card: the camera moves to 'end' and the laptop leaves.
   const endAct = (L, D) => {
     D.move(L.t0 - 0.4, 'end', 1.3);
@@ -437,16 +310,8 @@
       ], undefined, true);
     },
   };
-  // 22: mirroring from "mirroring" (at least 2.2 s), then remote access from "remote" (or 2.2 s after mirroring starts) to the hold's end.
-  demo[22] = {
-    h: 'Coming in *Edgepad 6.*', s: ['Screen *mirroring*@mirroring', 'Remote *access*@remote'], lap: true,
-    act: (L, D) => {
-      const m = L.w('mirroring');
-      futureAct(L, D, m, Math.max(L.w('remote'), m + 2.2));
-    },
-  };
-  demo[23] = { end: true, act: endAct };
-  demo[24] = { close: true, h: CLOSE, act: () => {} };
+  demo[22] = { end: true, act: endAct };
+  demo[23] = { close: true, h: CLOSE, act: () => {} };
 
   // ================= reel5, lines 7-14 =================
   // 7: clipboard, files and macros each at half length inside one line, keyed to "clipboard", "file", "macros" and "shape".
@@ -515,15 +380,6 @@
       ]);
     },
   };
-  // 12: as demo 22, mirroring from "screen" (held to at least 0.2 s into the line so the phone's turn starts within 0.4 s of it).
-  // STORYBOARD.md gives this line no headline, so it takes demo 22's.
-  reel[12] = {
-    h: 'Coming in *Edgepad 6.*@screen', lap: true, // "coming" is only said mid-line
-    act: (L, D) => {
-      const m = Math.max(L.w('screen'), L.t0 + 0.2);
-      futureAct(L, D, m, Math.max(L.w('remote'), m + 2.2));
-    },
-  };
-  reel[13] = { end: true, act: endAct };
-  reel[14] = { close: true, h: CLOSE, act: () => {} };
+  reel[12] = { end: true, act: endAct };
+  reel[13] = { close: true, h: CLOSE, act: () => {} };
 })();

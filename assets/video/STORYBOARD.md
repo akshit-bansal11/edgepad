@@ -1,8 +1,8 @@
 ---
 format: demo5 1920x1080; reel5 1080x1920 (instagram5) and 1080x1440 (linkedin5)
-duration: demo5 ~150 s; reel5 ~90-95 s (with the holds below)
+duration: demo5 ~150 s; reel5 ~82 s (with the holds below)
 message: "Your laptop, from anywhere in the room."
-arc: Hook → Meet (ident) → Surface → Type and play (race) → Present → Move things → Developers → Small things → Straight talk → Next (6) → Get it
+arc: Hook → Meet (ident) → Surface → Type and play (race) → Present → Move things → Developers → Small things → Straight talk → Get it
 mode: autonomous, timed by voice.py's word timings
 ---
 
@@ -24,7 +24,7 @@ The room is the 4.0 hook room (film.js 423–493), extended: a dark room, a TV s
 The laptop's screen is a canvas region drawn by `EP.laptopScreen(ctx, t, kind)`. In 16:9 the laptop sits back left
 and the phone stands right. In the tall cuts the laptop sits above and the phone below.
 
-## demo5 (16:9, 24 lines)
+## demo5 (16:9, 23 lines)
 
 ### Chapter: Hook
 
@@ -257,28 +257,18 @@ and the phone stands right. In the tall cuts the laptop sits above and the phone
 - sfx: none, just the music bed.
 - → next: the cards slide off left. The phone returns.
 
-### Chapter: Next
-
-**22.** "Coming in Edgepad six: screen mirroring, and remote access."
-- h: `Coming in *Edgepad 6.*`
-- s: `Screen *mirroring*@mirroring`, `Remote *access*@remote`
-- Picture: phone and laptop face each other. A faint, blurred, unresolved shape glints on both screens: a promise, not
-  a feature shown. No mock UI of version 6.
-- sfx: `riser` into `shine`.
-- hold: 1.0 s.
-
 ### Chapter: Get it
 
-**23.** "Edgepad. Free and open source, on GitHub."
+**22.** "Edgepad. Free and open source, on GitHub."
 - End card (4.0's end card, film.js): the long dial ident plays again at 360 px, then "Edgepad", "Free & open source."
   and the GitHub button.
 - sfx: `logo-pop`, `title-thump`.
 
-**24.** "Your laptop, from anywhere in the room."
+**23.** "Your laptop, from anywhere in the room."
 - The close line lands last. The mark's ruler keeps scrolling slowly (the dial ident's scroll phase looped).
 - sfx: music resolves. voice.py's TAIL is 3 s.
 
-## reel5 (9:16 and 3:4, 14 lines)
+## reel5 (9:16 and 3:4, 13 lines)
 
 Same picture language, stacked: the laptop in the top half, the phone in the bottom half, with the headline in the band
 between them (DESIGN.md, tall layout). Each line reuses a demo5 act, shortened.
@@ -317,16 +307,13 @@ between them (DESIGN.md, tall layout). Each line reuses a demo5 act, shortened.
 11. "Mac and Linux are newer, so tell us on GitHub when something's off."
     - Demo 21.
     - h: keep.
-12. "Screen mirroring and remote access are coming in Edgepad six."
-    - Demo 22.
-    - hold 1.5 s.
-13. "Edgepad. Free and open source, on GitHub."
-    - Demo 23, the end card.
-14. "Your laptop, from anywhere in the room."
-    - Demo 24.
+12. "Edgepad. Free and open source, on GitHub."
+    - Demo 22, the end card.
+13. "Your laptop, from anywhere in the room."
+    - Demo 23.
 
-Holds in reel5: lines 1 +1.5 s, 5 +3.0 s, 9 +1.0 s, 12 +1.5 s. With gap 0.9 and voice.py's chapter gap, the cut lands
-near 90 s. If the measured total (timing.json duration) is under 88 s, raise line 5's hold to 5 s. If it is over 98 s,
+Holds in reel5: lines 1 +1.5 s, 5 +3.0 s, 9 +1.0 s. With gap 0.9 and voice.py's chapter gap, the cut lands
+near 82 s. If the measured total (timing.json duration) is over 98 s,
 lower the gap to 0.7.
 
 ## Poster

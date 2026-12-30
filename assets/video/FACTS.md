@@ -41,7 +41,6 @@ Confirm or cut it before the build.
 | 28 | "No account. No server." | No sign-in and no Edgepad-run service. The phone only contacts the update check and an update you choose (CL 5.0.0 About note). The speed test (Cloudflare) is an opt-in third party, so the line means Edgepad runs no server of its own, not that the phone never goes online (the owner shortened "no Edgepad server" to "no server" on 2026-11-25) |
 | 29 | "over Bluetooth, Wi-Fi or USB" | UG:73–75. Bluetooth is the default. The Mac has no USB (UG:26), so the line names transports, not "on every laptop" |
 | 30 | "Windows is tested on real hardware. Mac and Linux are newer" | CL 5.0.0 intro: Mac and Linux passed CI only; README:41 "still in testing" |
-| 31 | "Coming in Edgepad six: screen mirroring, and remote access" | Owner decision, 6.0.0 plan (2026-11-22). No date, no further detail, per the brief |
 | 32 | "Free and open source, on GitHub" | https://github.com/akshit-bansal11/edgepad |
 
 ## Not claimed, on purpose

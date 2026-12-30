@@ -74,8 +74,6 @@ was used here.
 | air-hum | a gentle breath of air, no loop | --sound rise/breath --lufs -34 | air mouse tilt |
 | soft-chime | a soft notification | --lufs -26 | the sleep countdown |
 | line-draw | a soft rising shimmer | --lufs -30 | straight-talk line |
-| riser | a breath of air rising | --sound rise/breath --lufs -24 | into Edgepad 6 |
-| shine | a sword drawn for a glint | --sound shine/blade --lufs -26 | Edgepad 6 glint |
 
 Mixing rules:
 - No effect peaks above -6 dBFS on the stem.

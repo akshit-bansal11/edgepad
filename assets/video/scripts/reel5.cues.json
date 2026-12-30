@@ -34,8 +34,6 @@
   {"id": "ring-fill", "line": 9, "word": "limits"},
   {"id": "swipe", "line": 9, "word": "pull"},
   {"id": "line-draw", "line": 10, "word": "bluetooth"},
-  {"id": "riser", "line": 12, "word": "screen"},
-  {"id": "shine", "line": 12, "word": "six", "off": 0.3},
-  {"id": "logo-pop", "line": 13, "word": "edgepad"},
-  {"id": "title-thump", "line": 13, "word": "free"}
+  {"id": "logo-pop", "line": 12, "word": "edgepad"},
+  {"id": "title-thump", "line": 12, "word": "free"}
 ]
