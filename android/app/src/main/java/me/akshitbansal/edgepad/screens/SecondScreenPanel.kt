@@ -55,7 +55,8 @@ internal class SecondScreenPanel(
         ui.icon(Glyph.Shape.OPTIONS, ui.string(R.string.second_mode), ThemeColours.DARK_ACCENT) {
             tiles.visibility = if (tiles.visibility == View.VISIBLE) View.GONE else View.VISIBLE
             changed()
-        }.apply { background = ui.rounded(backing, Space.CARD_RADIUS) }
+        }
+            .apply { background = ui.rounded(backing, Space.CARD_RADIUS) }
 
     private val names =
         mapOf(
@@ -81,7 +82,8 @@ internal class SecondScreenPanel(
             ui.context.getString(R.string.second_keep_question, ui.string(R.string.second_phone_only)),
             Type.VALUE,
             ThemeColours.DARK_INK,
-        ).apply { gravity = Gravity.CENTER }
+        )
+            .apply { gravity = Gravity.CENTER }
 
     private val keep =
         ui.button("", Ui.Style.FILLED) {
