@@ -109,7 +109,10 @@
   function volume(t) {
     const drag = land(t, at.break, 0.62), snap = land(t, at.break, 0.1), value = Math.round(lerp(80, 100, drag));
     rulers(K, { topLeft: false });
-    support(t, { ring: 0.45, net: 0, card: 0, clock: 0 });
+    faded(0.45, () => {
+      rings(880, 540, 0.75, load(t));
+      UI.legend(820, 650, 0.75, load(t).map((v) => Math.round(v * 100)));
+    });
     faded(0.75, () => {
       song(300, 1130, K, t);
       UI.transport(540, 1375, K);
@@ -262,7 +265,7 @@
       const size = lerp(46, 112, z);
       for (const [name, x, on] of [['WINDOWS', DEV.win, at.win], ['MAC', DEV.mac, at.mac], ['LINUX', DEV.linux, at.linux]]) {
         ctx.letterSpacing = `${size * 0.04}px`;
-        faded(name === 'WINDOWS' ? 1 - z * 0.7 : 1, () => UI.text(name, devX(t, x), 1140, size, t >= on && (z < 0.5 || name !== 'WINDOWS') ? C.ink : C.dim));
+        faded(name === 'WINDOWS' ? 1 - z * 2 : 1, () => UI.text(name, devX(t, x), 1140, size, t >= on && (z < 0.5 || name !== 'WINDOWS') ? C.ink : C.dim));
         ctx.letterSpacing = '0px';
       }
       faded(z, () => {
@@ -279,7 +282,7 @@
   const RING = [540, 860];
   function minutes(t) {
     rulers(K);
-    support(t, { bar: 0.45, clock: 0.45, keys: 0.45 });
+    support(t, { bar: 0.45, clock: 0.45 });
     const k = land(t, at.twenty, 0.9), snap = land(t, at.snap, 0.3);
     rings(RING[0], RING[1], 4, sweep(t));
     // One tick of the outer ring snaps off on "break it".
@@ -304,10 +307,10 @@
     rulers(K);
     const f = land(t, at.failed, 0.22);
     for (const [n, d] of [['back', -188], ['previous', -98], ['next', 98], ['forward', 188]]) UI.button(540 + d * 1.5, 555, 1.5, n);
-    moved(540 + f * 40, 555 + f * 100, 1, f * 0.3, () => UI.button(0, 0, 1.5, 'play', true));
+    moved(540 + f * 40, 555 + f * 66, 1, f * 0.3, () => UI.button(0, 0, 1.5, 'play', true));
     for (let i = 0; i <= 24; i++) {
       const major = i % 5 === 0;
-      faded(major ? 0.85 : 0.45, () => rr(132 + i * 34 - (major ? 4 : 5), 880, major ? 8 : 10, major ? 56 : 10, 5, C.ink));
+      faded(major ? 0.85 : 0.45, () => rr(132 + i * 34 - (major ? 4 : 5), major ? 880 : 903, major ? 8 : 10, major ? 56 : 10, 5, C.ink));
     }
     const finger = lerp(250, 860, land(t, at.slow, 0.45));
     UI.finger(finger, 910, 1.1, Array.from({ length: 10 }, (_, i) => [finger - i * 30 * land(t, at.slow, 0.45), 910]));
@@ -440,17 +443,17 @@
     } else if (type === 'desk') {
       // The surface shrinks into the phone, and the desk is there around it.
       ground();
-      frame(i, t, 0, 0, lerp(1.35, 1, e), seg(e, 0.15, 0.8), [540, 1000]);
-      frame(i - 1, t, 0, 40 * e, lerp(1, 0.34, e), 1 - seg(e, 0.35, 0.85), [540, 1000]);
+      frame(i, t, 0, 0, lerp(1.35, 1, e), seg(e, 0.3, 0.9), [540, 1000]);
+      frame(i - 1, t, 0, 40 * e, lerp(1, 0.34, e), 1 - seg(e, 0.1, 0.55), [540, 1000]);
     } else if (type === 'dive') {
       // Into the phone, and out as the surface itself.
       ground();
-      frame(i - 1, t, 0, 0, lerp(1, 2.6, e), 1 - seg(e, 0.35, 0.9), [540, 1000]);
+      frame(i - 1, t, 0, 0, lerp(1, 2.6, e), 1 - seg(e, 0.1, 0.55), [540, 1000]);
       frame(i, t, 0, 0, lerp(0.8, 1, e), seg(e, 0.45, 1));
     } else {
       ground();
-      frame(i - 1, t, 0, 0, lerp(1, 0.7, e), 1 - seg(e, 0.2, 0.75));
-      frame(i, t, 0, 0, lerp(1.3, 1, e), seg(e, 0.35, 1));
+      frame(i - 1, t, 0, 0, lerp(1, 0.7, e), 1 - seg(e, 0, 0.45));
+      frame(i, t, 0, 0, lerp(1.3, 1, e), seg(e, 0.4, 1));
     }
     carried(i, t, e);
   }
