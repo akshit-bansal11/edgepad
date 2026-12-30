@@ -217,6 +217,14 @@ internal sealed class PhoneViewer : ISinkPicture, IDisposable
         }
     }
 
+    public void Level(LevelKind kind, byte value)
+    {
+        if (window is { } shownIn)
+        {
+            ui.Post(_ => shownIn.Level(control, kind, value), null);
+        }
+    }
+
     public void Control(bool allowed)
     {
         control.Allow(allowed);

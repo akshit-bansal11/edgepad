@@ -26,6 +26,7 @@ internal sealed partial class DesktopWindow
         stateBefore = WindowState;
         placeBefore = WindowState == FormWindowState.Normal ? Bounds : RestoreBounds;
         var screen = Screen.FromControl(this).Bounds;
+        CloseSlider();
         full = true;
         WindowState = FormWindowState.Normal;
         FormBorderStyle = FormBorderStyle.None;
@@ -50,6 +51,7 @@ internal sealed partial class DesktopWindow
             return;
         }
 
+        CloseSlider();
         full = false;
         fullTimer.Stop();
         FormBorderStyle = FormBorderStyle.Sizable;
@@ -68,6 +70,6 @@ internal sealed partial class DesktopWindow
     {
         var at = PointToClient(Cursor.Position);
         var y = ActiveForm == this && ClientRectangle.Contains(at) ? at.Y : -1;
-        bar.Visible = BarRules.Reveal(bar.Visible, y, Theme.Scale(RevealEdge, DeviceDpi), bar.Height, MouseButtons != MouseButtons.None, bar.Reached);
+        bar.Visible = BarRules.Reveal(bar.Visible, y, Theme.Scale(RevealEdge, DeviceDpi), bar.Height, MouseButtons != MouseButtons.None, bar.Reached || slider is { Visible: true });
     }
 }

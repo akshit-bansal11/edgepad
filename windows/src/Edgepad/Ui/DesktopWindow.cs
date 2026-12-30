@@ -104,6 +104,7 @@ internal sealed partial class DesktopWindow : Form
         // Added last, so it takes its room first and the two below fill what is left.
         Controls.Add(bar);
         bar.Pressed += Use;
+        bar.Wheeled += Wheeled;
         hint.ForeColor = palette.Ink;
         hint.BackColor = palette.Card;
         hint.RightToLeft = Theme.Direction;
@@ -192,6 +193,7 @@ internal sealed partial class DesktopWindow : Form
         {
             input = null;
             bar.Allowed = false;
+            ForgetLevels();
         }
     }
 
@@ -200,6 +202,7 @@ internal sealed partial class DesktopWindow : Form
     {
         bar.Camera = camera;
         bar.Allowed = false;
+        ForgetLevels();
     }
 
     /// <summary>Whether the phone allows control, as <paramref name="control"/>'s stream says. UI thread.</summary>
@@ -208,6 +211,10 @@ internal sealed partial class DesktopWindow : Form
         if (input == control)
         {
             bar.Allowed = allowed;
+            if (!allowed)
+            {
+                ForgetLevels();
+            }
         }
     }
 
@@ -249,6 +256,12 @@ internal sealed partial class DesktopWindow : Form
                 break;
             case BarItem.Recents:
                 input?.Key(PhoneKey.Recents);
+                break;
+            case BarItem.Notifications:
+                input?.Key(PhoneKey.Notifications);
+                break;
+            case BarItem.Volume or BarItem.Brightness:
+                ToggleSlider(item);
                 break;
             case BarItem.FullScreen:
                 ToggleFull();
@@ -471,6 +484,12 @@ internal sealed partial class DesktopWindow : Form
         }
 
         var key = keyData & Keys.KeyCode;
+        if ((keyData & Keys.Alt) == 0 && slider is { Focused: true })
+        {
+            // Not the phone's: an arrow left untaken here goes on to the slider.
+            return SliderKey(key) || base.ProcessCmdKey(ref msg, keyData);
+        }
+
         if ((keyData & Keys.Alt) == 0 && barShown && BarKey(key, (keyData & Keys.Shift) != 0))
         {
             return true;
@@ -620,8 +639,11 @@ internal sealed partial class DesktopWindow : Form
         }
 
         fullTimer.Dispose();
+        levelTimer.Dispose();
         recordingTimer.Dispose();
         savedTimer.Dispose();
+        // The last value of a slider still held back goes before the window does.
+        SendHeld(this, EventArgs.Empty);
         linger.Dispose();
         hintTimer.Dispose();
         input?.Cancel();
@@ -721,6 +743,7 @@ internal sealed partial class DesktopWindow : Form
 
     private void Pressed(MouseEventArgs e)
     {
+        CloseSlider();
         if (Injected() || input is not { } control || PhoneControl.Map(e.Location, Target(), clamp: false) is not { } at)
         {
             return;

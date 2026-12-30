@@ -1,3 +1,5 @@
+using Edgepad.Protocol;
+
 namespace Edgepad.Ui;
 
 /// <summary>
@@ -22,6 +24,8 @@ internal sealed class PhoneBar : Panel
     private bool recording;
     private string device = string.Empty;
     private string time = string.Empty;
+    private bool volume;
+    private bool brightness;
 
     public PhoneBar()
     {
@@ -37,6 +41,7 @@ internal sealed class PhoneBar : Panel
         {
             var button = new BarButton(palette, item, IconOf(item), item is BarItem.Sound or BarItem.Record) { Visible = false };
             button.Pressed += pressed => Pressed?.Invoke(pressed.Item);
+            button.Wheeled += delta => Wheeled?.Invoke(button.Item, delta);
             buttons[item] = button;
             Controls.Add(button);
         }
@@ -47,7 +52,21 @@ internal sealed class PhoneBar : Panel
     /// <summary>A button was used.</summary>
     public event Action<BarItem>? Pressed;
 
+    /// <summary>The wheel turned over a button; positive is up.</summary>
+    public event Action<BarItem, int>? Wheeled;
+
     public BarButton this[BarItem item] => buttons[item];
+
+    /// <summary>Whether the phone can change a level now.</summary>
+    public void Level(LevelKind kind, bool open)
+    {
+        ref var known = ref kind == LevelKind.Volume ? ref volume : ref brightness;
+        if (known != open)
+        {
+            known = open;
+            Say();
+        }
+    }
 
     /// <summary>Whether the keyboard is on the bar.</summary>
     public bool Reached => buttons.Values.Any(button => button.Reached);
@@ -287,8 +306,11 @@ internal sealed class PhoneBar : Panel
                 BarItem.FullScreen => full ? Strings.Bar_LeaveFullScreen : Strings.Bar_FullScreen,
                 _ => Strings.Window_Sound,
             };
-            button.Off = !allowed && BarRules.NeedsControl(item);
-            var tip = button.Off ? Strings.Bar_NeedsControl
+            var forbidden = !allowed && BarRules.NeedsControl(item);
+            var shut = (item == BarItem.Volume && !volume) || (item == BarItem.Brightness && !brightness);
+            button.Off = forbidden || shut;
+            var tip = forbidden ? Strings.Bar_NeedsControl
+                : shut ? Strings.Bar_AllowOnPhone
                 : item == BarItem.Sound && device.Length > 0 ? $"{name}: {device}"
                 : name;
             button.AccessibleName = name;

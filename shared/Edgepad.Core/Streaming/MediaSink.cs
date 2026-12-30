@@ -41,6 +41,11 @@ internal interface ISinkPicture
     {
     }
 
+    /// <summary>A volume or brightness as the source has it now. Only the phone's screen says.</summary>
+    void Level(LevelKind kind, byte value)
+    {
+    }
+
     /// <summary>Whether the source can send its sound. Only a screen says.</summary>
     void Sound(bool offered)
     {
@@ -164,6 +169,10 @@ internal static class MediaSink
 
                 case MediaType.Control:
                     picture.Control(payload[0] == 1);
+                    break;
+
+                case MediaType.Level:
+                    picture.Level((LevelKind)payload[0], payload[1]);
                     break;
 
                 case MediaType.Sound:

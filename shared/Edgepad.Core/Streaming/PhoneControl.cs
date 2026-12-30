@@ -169,6 +169,18 @@ internal sealed class PhoneControl(Action<byte[]>? send)
         }
     }
 
+    /// <summary>Sets the phone's volume or brightness, 0 to 100.</summary>
+    public void Level(LevelKind kind, byte value)
+    {
+        lock (gate)
+        {
+            if (allowed)
+            {
+                Add(new Item(MediaType.Level, [(byte)kind, value]));
+            }
+        }
+    }
+
     /// <summary>Typed or pasted text; false when it is too long to send, and none of it is.</summary>
     public bool Type(string text)
     {

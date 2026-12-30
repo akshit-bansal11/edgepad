@@ -33,6 +33,9 @@ internal sealed class BarButton : Control
     /// <summary>A click, Space or Enter on a button that can be used.</summary>
     public event Action<BarButton>? Pressed;
 
+    /// <summary>The wheel turned over the button; positive is up.</summary>
+    public event Action<int>? Wheeled;
+
     public BarItem Item { get; }
 
     public string Icon
@@ -107,6 +110,19 @@ internal sealed class BarButton : Control
         {
             Press();
         }
+    }
+
+    protected override void OnMouseWheel(MouseEventArgs e)
+    {
+        base.OnMouseWheel(e);
+
+        // Taken here: the window's own wheel is for the phone's picture.
+        if (e is HandledMouseEventArgs taken)
+        {
+            taken.Handled = true;
+        }
+
+        Wheeled?.Invoke(e.Delta);
     }
 
     protected override void OnMouseEnter(EventArgs e)
