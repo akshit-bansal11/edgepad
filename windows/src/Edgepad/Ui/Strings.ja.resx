@@ -1137,4 +1137,64 @@ Wi-FiとUSBのペアリングの登録を解除できませんでした。ファ
   <data name="Integrations_ConnectFailed" xml:space="preserve">
     <value>接続できませんでした</value>
   </data>
+  <data name="Tray_ShowCamera" xml:space="preserve">
+    <value>スマホの&amp;カメラを表示</value>
+  </data>
+  <data name="Menu_StopPhoneCamera" xml:space="preserve">
+    <value>スマホの&amp;カメラの表示を停止</value>
+  </data>
+  <data name="Bar_Name" xml:space="preserve">
+    <value>スマホの操作</value>
+  </data>
+  <data name="Bar_Back" xml:space="preserve">
+    <value>戻る</value>
+  </data>
+  <data name="Bar_Home" xml:space="preserve">
+    <value>ホーム</value>
+  </data>
+  <data name="Bar_Recents" xml:space="preserve">
+    <value>最近のアプリ</value>
+  </data>
+  <data name="Bar_Notifications" xml:space="preserve">
+    <value>通知</value>
+  </data>
+  <data name="Bar_Volume" xml:space="preserve">
+    <value>スマホの音量</value>
+  </data>
+  <data name="Bar_Brightness" xml:space="preserve">
+    <value>明るさ</value>
+  </data>
+  <data name="Bar_Screenshot" xml:space="preserve">
+    <value>スクリーンショット</value>
+  </data>
+  <data name="Bar_Photo" xml:space="preserve">
+    <value>写真</value>
+  </data>
+  <data name="Bar_Record" xml:space="preserve">
+    <value>録画</value>
+  </data>
+  <data name="Bar_StopRecording" xml:space="preserve">
+    <value>録画を停止</value>
+  </data>
+  <data name="Bar_FullScreen" xml:space="preserve">
+    <value>全画面表示 (F11)</value>
+  </data>
+  <data name="Bar_LeaveFullScreen" xml:space="preserve">
+    <value>全画面表示を終了 (F11)</value>
+  </data>
+  <data name="Bar_NeedsControl" xml:space="preserve">
+    <value>スマホの Edgepad の設定で「パソコンから操作」をオンにしてください</value>
+  </data>
+  <data name="Bar_AllowOnPhone" xml:space="preserve">
+    <value>スマホで許可してください</value>
+  </data>
+  <data name="Bar_Saved" xml:space="preserve">
+    <value>保存しました</value>
+  </data>
+  <data name="Bar_OpenFolder" xml:space="preserve">
+    <value>フォルダーを開く</value>
+  </data>
+  <data name="Bar_SaveFailed" xml:space="preserve">
+    <value>保存できませんでした</value>
+  </data>
 </root>

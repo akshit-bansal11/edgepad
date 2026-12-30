@@ -1143,4 +1143,64 @@ The trusted phones were forgotten, but the PIN could not be reset: a settings fi
   <data name="Integrations_ConnectFailed" xml:space="preserve">
     <value>Could not connect</value>
   </data>
+  <data name="Tray_ShowCamera" xml:space="preserve">
+    <value>Show phone &amp;camera</value>
+  </data>
+  <data name="Menu_StopPhoneCamera" xml:space="preserve">
+    <value>Stop showing phone &amp;camera</value>
+  </data>
+  <data name="Bar_Name" xml:space="preserve">
+    <value>Phone controls</value>
+  </data>
+  <data name="Bar_Back" xml:space="preserve">
+    <value>Back</value>
+  </data>
+  <data name="Bar_Home" xml:space="preserve">
+    <value>Home</value>
+  </data>
+  <data name="Bar_Recents" xml:space="preserve">
+    <value>Recent apps</value>
+  </data>
+  <data name="Bar_Notifications" xml:space="preserve">
+    <value>Notifications</value>
+  </data>
+  <data name="Bar_Volume" xml:space="preserve">
+    <value>Phone volume</value>
+  </data>
+  <data name="Bar_Brightness" xml:space="preserve">
+    <value>Brightness</value>
+  </data>
+  <data name="Bar_Screenshot" xml:space="preserve">
+    <value>Screenshot</value>
+  </data>
+  <data name="Bar_Photo" xml:space="preserve">
+    <value>Photo</value>
+  </data>
+  <data name="Bar_Record" xml:space="preserve">
+    <value>Record</value>
+  </data>
+  <data name="Bar_StopRecording" xml:space="preserve">
+    <value>Stop recording</value>
+  </data>
+  <data name="Bar_FullScreen" xml:space="preserve">
+    <value>Full screen (F11)</value>
+  </data>
+  <data name="Bar_LeaveFullScreen" xml:space="preserve">
+    <value>Leave full screen (F11)</value>
+  </data>
+  <data name="Bar_NeedsControl" xml:space="preserve">
+    <value>Turn on “Control from the laptop” in Edgepad’s Settings on the phone</value>
+  </data>
+  <data name="Bar_AllowOnPhone" xml:space="preserve">
+    <value>Allow this on the phone</value>
+  </data>
+  <data name="Bar_Saved" xml:space="preserve">
+    <value>Saved</value>
+  </data>
+  <data name="Bar_OpenFolder" xml:space="preserve">
+    <value>Open folder</value>
+  </data>
+  <data name="Bar_SaveFailed" xml:space="preserve">
+    <value>Could not save</value>
+  </data>
 </root>

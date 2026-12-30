@@ -1137,4 +1137,64 @@
   <data name="Integrations_ConnectFailed" xml:space="preserve">
     <value>تعذّر الاتصال</value>
   </data>
+  <data name="Tray_ShowCamera" xml:space="preserve">
+    <value>إظهار &amp;كاميرا الهاتف</value>
+  </data>
+  <data name="Menu_StopPhoneCamera" xml:space="preserve">
+    <value>إيقاف إظهار &amp;كاميرا الهاتف</value>
+  </data>
+  <data name="Bar_Name" xml:space="preserve">
+    <value>عناصر التحكم بالهاتف</value>
+  </data>
+  <data name="Bar_Back" xml:space="preserve">
+    <value>رجوع</value>
+  </data>
+  <data name="Bar_Home" xml:space="preserve">
+    <value>الشاشة الرئيسية</value>
+  </data>
+  <data name="Bar_Recents" xml:space="preserve">
+    <value>التطبيقات الأخيرة</value>
+  </data>
+  <data name="Bar_Notifications" xml:space="preserve">
+    <value>الإشعارات</value>
+  </data>
+  <data name="Bar_Volume" xml:space="preserve">
+    <value>مستوى صوت الهاتف</value>
+  </data>
+  <data name="Bar_Brightness" xml:space="preserve">
+    <value>السطوع</value>
+  </data>
+  <data name="Bar_Screenshot" xml:space="preserve">
+    <value>لقطة شاشة</value>
+  </data>
+  <data name="Bar_Photo" xml:space="preserve">
+    <value>صورة</value>
+  </data>
+  <data name="Bar_Record" xml:space="preserve">
+    <value>تسجيل</value>
+  </data>
+  <data name="Bar_StopRecording" xml:space="preserve">
+    <value>إيقاف التسجيل</value>
+  </data>
+  <data name="Bar_FullScreen" xml:space="preserve">
+    <value>ملء الشاشة (F11)</value>
+  </data>
+  <data name="Bar_LeaveFullScreen" xml:space="preserve">
+    <value>الخروج من ملء الشاشة (F11)</value>
+  </data>
+  <data name="Bar_NeedsControl" xml:space="preserve">
+    <value>فعّل «التحكم من الحاسوب» في إعدادات Edgepad على الهاتف</value>
+  </data>
+  <data name="Bar_AllowOnPhone" xml:space="preserve">
+    <value>اسمح بذلك على الهاتف</value>
+  </data>
+  <data name="Bar_Saved" xml:space="preserve">
+    <value>تم الحفظ</value>
+  </data>
+  <data name="Bar_OpenFolder" xml:space="preserve">
+    <value>فتح المجلد</value>
+  </data>
+  <data name="Bar_SaveFailed" xml:space="preserve">
+    <value>تعذّر الحفظ</value>
+  </data>
 </root>

@@ -1137,4 +1137,64 @@
   <data name="Integrations_ConnectFailed" xml:space="preserve">
     <value>Не удалось подключиться</value>
   </data>
+  <data name="Tray_ShowCamera" xml:space="preserve">
+    <value>Показать &amp;камеру телефона</value>
+  </data>
+  <data name="Menu_StopPhoneCamera" xml:space="preserve">
+    <value>Скрыть &amp;камеру телефона</value>
+  </data>
+  <data name="Bar_Name" xml:space="preserve">
+    <value>Управление телефоном</value>
+  </data>
+  <data name="Bar_Back" xml:space="preserve">
+    <value>Назад</value>
+  </data>
+  <data name="Bar_Home" xml:space="preserve">
+    <value>Главный экран</value>
+  </data>
+  <data name="Bar_Recents" xml:space="preserve">
+    <value>Недавние приложения</value>
+  </data>
+  <data name="Bar_Notifications" xml:space="preserve">
+    <value>Уведомления</value>
+  </data>
+  <data name="Bar_Volume" xml:space="preserve">
+    <value>Громкость телефона</value>
+  </data>
+  <data name="Bar_Brightness" xml:space="preserve">
+    <value>Яркость</value>
+  </data>
+  <data name="Bar_Screenshot" xml:space="preserve">
+    <value>Снимок экрана</value>
+  </data>
+  <data name="Bar_Photo" xml:space="preserve">
+    <value>Фото</value>
+  </data>
+  <data name="Bar_Record" xml:space="preserve">
+    <value>Запись</value>
+  </data>
+  <data name="Bar_StopRecording" xml:space="preserve">
+    <value>Остановить запись</value>
+  </data>
+  <data name="Bar_FullScreen" xml:space="preserve">
+    <value>Во весь экран (F11)</value>
+  </data>
+  <data name="Bar_LeaveFullScreen" xml:space="preserve">
+    <value>Выйти из полноэкранного режима (F11)</value>
+  </data>
+  <data name="Bar_NeedsControl" xml:space="preserve">
+    <value>Включите «Управление с ноутбука» в настройках Edgepad на телефоне</value>
+  </data>
+  <data name="Bar_AllowOnPhone" xml:space="preserve">
+    <value>Разрешите это на телефоне</value>
+  </data>
+  <data name="Bar_Saved" xml:space="preserve">
+    <value>Сохранено</value>
+  </data>
+  <data name="Bar_OpenFolder" xml:space="preserve">
+    <value>Открыть папку</value>
+  </data>
+  <data name="Bar_SaveFailed" xml:space="preserve">
+    <value>Не удалось сохранить</value>
+  </data>
 </root>

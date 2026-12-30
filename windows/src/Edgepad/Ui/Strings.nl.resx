@@ -1118,4 +1118,64 @@
   <data name="Integrations_ConnectFailed" xml:space="preserve">
     <value>Verbinden mislukt</value>
   </data>
+  <data name="Tray_ShowCamera" xml:space="preserve">
+    <value>Telefoon&amp;camera tonen</value>
+  </data>
+  <data name="Menu_StopPhoneCamera" xml:space="preserve">
+    <value>Telefoon&amp;camera niet meer tonen</value>
+  </data>
+  <data name="Bar_Name" xml:space="preserve">
+    <value>Telefoonbediening</value>
+  </data>
+  <data name="Bar_Back" xml:space="preserve">
+    <value>Terug</value>
+  </data>
+  <data name="Bar_Home" xml:space="preserve">
+    <value>Startscherm</value>
+  </data>
+  <data name="Bar_Recents" xml:space="preserve">
+    <value>Recente apps</value>
+  </data>
+  <data name="Bar_Notifications" xml:space="preserve">
+    <value>Meldingen</value>
+  </data>
+  <data name="Bar_Volume" xml:space="preserve">
+    <value>Volume van de telefoon</value>
+  </data>
+  <data name="Bar_Brightness" xml:space="preserve">
+    <value>Helderheid</value>
+  </data>
+  <data name="Bar_Screenshot" xml:space="preserve">
+    <value>Schermafbeelding</value>
+  </data>
+  <data name="Bar_Photo" xml:space="preserve">
+    <value>Foto</value>
+  </data>
+  <data name="Bar_Record" xml:space="preserve">
+    <value>Opnemen</value>
+  </data>
+  <data name="Bar_StopRecording" xml:space="preserve">
+    <value>Opname stoppen</value>
+  </data>
+  <data name="Bar_FullScreen" xml:space="preserve">
+    <value>Volledig scherm (F11)</value>
+  </data>
+  <data name="Bar_LeaveFullScreen" xml:space="preserve">
+    <value>Volledig scherm sluiten (F11)</value>
+  </data>
+  <data name="Bar_NeedsControl" xml:space="preserve">
+    <value>Zet “Bedienen vanaf de laptop” aan in de instellingen van Edgepad op de telefoon</value>
+  </data>
+  <data name="Bar_AllowOnPhone" xml:space="preserve">
+    <value>Sta dit toe op de telefoon</value>
+  </data>
+  <data name="Bar_Saved" xml:space="preserve">
+    <value>Opgeslagen</value>
+  </data>
+  <data name="Bar_OpenFolder" xml:space="preserve">
+    <value>Map openen</value>
+  </data>
+  <data name="Bar_SaveFailed" xml:space="preserve">
+    <value>Opslaan is niet gelukt</value>
+  </data>
 </root>

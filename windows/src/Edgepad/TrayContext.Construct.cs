@@ -162,6 +162,7 @@ internal sealed partial class TrayContext
             [TrayRow.RestartAdmin] = restartAdminRow,
             [TrayRow.Driver] = driverRow,
             [TrayRow.ShowScreen] = showScreenRow,
+            [TrayRow.ShowCamera] = showCameraRow,
             [TrayRow.SendFile] = sendRow,
             [TrayRow.Transfers] = transfersRow,
             [TrayRow.ClipboardHistory] = clipHistoryRow,
@@ -190,6 +191,7 @@ internal sealed partial class TrayContext
         }
 
         showScreenRow.Click += (_, _) => ToggleShowScreen();
+        showCameraRow.Click += (_, _) => ToggleShowCamera();
         driverRow.Click += (_, _) => Open(DriverUrl, Strings.What_DriverPage);
         phoneCameraRow.Click += (_, _) => SetPhoneCamera(phoneCameraRow.Checked);
         laptopCameraRow.Click += (_, _) => SetLaptopCamera(laptopCameraRow.Checked);

@@ -1137,4 +1137,64 @@ Zaufane telefony zapomniano, ale nie udało się zresetować PIN: nie można by�
   <data name="Integrations_ConnectFailed" xml:space="preserve">
     <value>Nie udało się połączyć</value>
   </data>
+  <data name="Tray_ShowCamera" xml:space="preserve">
+    <value>Pokaż &amp;kamerę telefonu</value>
+  </data>
+  <data name="Menu_StopPhoneCamera" xml:space="preserve">
+    <value>Przestań pokazywać &amp;kamerę telefonu</value>
+  </data>
+  <data name="Bar_Name" xml:space="preserve">
+    <value>Sterowanie telefonem</value>
+  </data>
+  <data name="Bar_Back" xml:space="preserve">
+    <value>Wstecz</value>
+  </data>
+  <data name="Bar_Home" xml:space="preserve">
+    <value>Ekran główny</value>
+  </data>
+  <data name="Bar_Recents" xml:space="preserve">
+    <value>Ostatnie aplikacje</value>
+  </data>
+  <data name="Bar_Notifications" xml:space="preserve">
+    <value>Powiadomienia</value>
+  </data>
+  <data name="Bar_Volume" xml:space="preserve">
+    <value>Głośność telefonu</value>
+  </data>
+  <data name="Bar_Brightness" xml:space="preserve">
+    <value>Jasność</value>
+  </data>
+  <data name="Bar_Screenshot" xml:space="preserve">
+    <value>Zrzut ekranu</value>
+  </data>
+  <data name="Bar_Photo" xml:space="preserve">
+    <value>Zdjęcie</value>
+  </data>
+  <data name="Bar_Record" xml:space="preserve">
+    <value>Nagrywaj</value>
+  </data>
+  <data name="Bar_StopRecording" xml:space="preserve">
+    <value>Zatrzymaj nagrywanie</value>
+  </data>
+  <data name="Bar_FullScreen" xml:space="preserve">
+    <value>Pełny ekran (F11)</value>
+  </data>
+  <data name="Bar_LeaveFullScreen" xml:space="preserve">
+    <value>Zamknij pełny ekran (F11)</value>
+  </data>
+  <data name="Bar_NeedsControl" xml:space="preserve">
+    <value>Włącz „Sterowanie z laptopa” w Ustawieniach Edgepad na telefonie</value>
+  </data>
+  <data name="Bar_AllowOnPhone" xml:space="preserve">
+    <value>Zezwól na to na telefonie</value>
+  </data>
+  <data name="Bar_Saved" xml:space="preserve">
+    <value>Zapisano</value>
+  </data>
+  <data name="Bar_OpenFolder" xml:space="preserve">
+    <value>Otwórz folder</value>
+  </data>
+  <data name="Bar_SaveFailed" xml:space="preserve">
+    <value>Nie udało się zapisać</value>
+  </data>
 </root>

@@ -1137,4 +1137,64 @@ Les téléphones approuvés ont été oubliés, mais le code PIN n’a pas pu ê
   <data name="Integrations_ConnectFailed" xml:space="preserve">
     <value>Connexion impossible</value>
   </data>
+  <data name="Tray_ShowCamera" xml:space="preserve">
+    <value>Afficher la &amp;caméra du téléphone</value>
+  </data>
+  <data name="Menu_StopPhoneCamera" xml:space="preserve">
+    <value>Ne plus afficher la &amp;caméra du téléphone</value>
+  </data>
+  <data name="Bar_Name" xml:space="preserve">
+    <value>Commandes du téléphone</value>
+  </data>
+  <data name="Bar_Back" xml:space="preserve">
+    <value>Retour</value>
+  </data>
+  <data name="Bar_Home" xml:space="preserve">
+    <value>Accueil</value>
+  </data>
+  <data name="Bar_Recents" xml:space="preserve">
+    <value>Applis récentes</value>
+  </data>
+  <data name="Bar_Notifications" xml:space="preserve">
+    <value>Notifications</value>
+  </data>
+  <data name="Bar_Volume" xml:space="preserve">
+    <value>Volume du téléphone</value>
+  </data>
+  <data name="Bar_Brightness" xml:space="preserve">
+    <value>Luminosité</value>
+  </data>
+  <data name="Bar_Screenshot" xml:space="preserve">
+    <value>Capture d’écran</value>
+  </data>
+  <data name="Bar_Photo" xml:space="preserve">
+    <value>Photo</value>
+  </data>
+  <data name="Bar_Record" xml:space="preserve">
+    <value>Enregistrer</value>
+  </data>
+  <data name="Bar_StopRecording" xml:space="preserve">
+    <value>Arrêter l’enregistrement</value>
+  </data>
+  <data name="Bar_FullScreen" xml:space="preserve">
+    <value>Plein écran (F11)</value>
+  </data>
+  <data name="Bar_LeaveFullScreen" xml:space="preserve">
+    <value>Quitter le plein écran (F11)</value>
+  </data>
+  <data name="Bar_NeedsControl" xml:space="preserve">
+    <value>Activez « Contrôle depuis l’ordinateur » dans les Réglages d’Edgepad sur le téléphone</value>
+  </data>
+  <data name="Bar_AllowOnPhone" xml:space="preserve">
+    <value>Autorisez-le sur le téléphone</value>
+  </data>
+  <data name="Bar_Saved" xml:space="preserve">
+    <value>Enregistré</value>
+  </data>
+  <data name="Bar_OpenFolder" xml:space="preserve">
+    <value>Ouvrir le dossier</value>
+  </data>
+  <data name="Bar_SaveFailed" xml:space="preserve">
+    <value>Enregistrement impossible</value>
+  </data>
 </root>

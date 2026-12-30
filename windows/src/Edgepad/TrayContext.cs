@@ -128,6 +128,7 @@ internal sealed partial class TrayContext : ApplicationContext
     private readonly MenuRow sendFolderRow = new(Strings.Menu_SendFolder, Icons.FolderOpen);
 
     private readonly MenuRow showScreenRow = new(Strings.Tray_ShowScreen, Icons.Eye);
+    private readonly MenuRow showCameraRow = new(Strings.Tray_ShowCamera, Icons.Camera);
     private readonly MenuRow driverRow = new(Strings.Menu_Driver, Icons.Plug) { Available = false };
 
     // The two cameras, one level down.
@@ -338,6 +339,7 @@ internal sealed partial class TrayContext : ApplicationContext
             sendFilesRow.Dispose();
             sendFolderRow.Dispose();
             showScreenRow.Dispose();
+            showCameraRow.Dispose();
             driverRow.Dispose();
             camerasGroup.Dispose();
             camerasMenu.Dispose();

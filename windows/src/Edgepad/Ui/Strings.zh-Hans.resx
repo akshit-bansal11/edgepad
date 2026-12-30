@@ -1137,4 +1137,64 @@ Wi-Fi 和 USB 配对未能忘记：它们的文件无法删除或清空。Edgepa
   <data name="Integrations_ConnectFailed" xml:space="preserve">
     <value>无法连接</value>
   </data>
+  <data name="Tray_ShowCamera" xml:space="preserve">
+    <value>显示手机&amp;摄像头</value>
+  </data>
+  <data name="Menu_StopPhoneCamera" xml:space="preserve">
+    <value>停止显示手机&amp;摄像头</value>
+  </data>
+  <data name="Bar_Name" xml:space="preserve">
+    <value>手机控制</value>
+  </data>
+  <data name="Bar_Back" xml:space="preserve">
+    <value>返回</value>
+  </data>
+  <data name="Bar_Home" xml:space="preserve">
+    <value>主屏幕</value>
+  </data>
+  <data name="Bar_Recents" xml:space="preserve">
+    <value>最近任务</value>
+  </data>
+  <data name="Bar_Notifications" xml:space="preserve">
+    <value>通知</value>
+  </data>
+  <data name="Bar_Volume" xml:space="preserve">
+    <value>手机音量</value>
+  </data>
+  <data name="Bar_Brightness" xml:space="preserve">
+    <value>亮度</value>
+  </data>
+  <data name="Bar_Screenshot" xml:space="preserve">
+    <value>截屏</value>
+  </data>
+  <data name="Bar_Photo" xml:space="preserve">
+    <value>拍照</value>
+  </data>
+  <data name="Bar_Record" xml:space="preserve">
+    <value>录像</value>
+  </data>
+  <data name="Bar_StopRecording" xml:space="preserve">
+    <value>停止录像</value>
+  </data>
+  <data name="Bar_FullScreen" xml:space="preserve">
+    <value>全屏 (F11)</value>
+  </data>
+  <data name="Bar_LeaveFullScreen" xml:space="preserve">
+    <value>退出全屏 (F11)</value>
+  </data>
+  <data name="Bar_NeedsControl" xml:space="preserve">
+    <value>请在手机上的 Edgepad 设置中开启“通过笔记本控制”</value>
+  </data>
+  <data name="Bar_AllowOnPhone" xml:space="preserve">
+    <value>请在手机上允许</value>
+  </data>
+  <data name="Bar_Saved" xml:space="preserve">
+    <value>已保存</value>
+  </data>
+  <data name="Bar_OpenFolder" xml:space="preserve">
+    <value>打开文件夹</value>
+  </data>
+  <data name="Bar_SaveFailed" xml:space="preserve">
+    <value>无法保存</value>
+  </data>
 </root>

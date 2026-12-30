@@ -1137,4 +1137,64 @@ Die vertrauten Handys wurden vergessen, aber die PIN konnte nicht zurückgesetzt
   <data name="Integrations_ConnectFailed" xml:space="preserve">
     <value>Verbindung fehlgeschlagen</value>
   </data>
+  <data name="Tray_ShowCamera" xml:space="preserve">
+    <value>Telefon&amp;kamera anzeigen</value>
+  </data>
+  <data name="Menu_StopPhoneCamera" xml:space="preserve">
+    <value>Telefon&amp;kamera nicht mehr anzeigen</value>
+  </data>
+  <data name="Bar_Name" xml:space="preserve">
+    <value>Telefonsteuerung</value>
+  </data>
+  <data name="Bar_Back" xml:space="preserve">
+    <value>Zurück</value>
+  </data>
+  <data name="Bar_Home" xml:space="preserve">
+    <value>Startseite</value>
+  </data>
+  <data name="Bar_Recents" xml:space="preserve">
+    <value>Letzte Apps</value>
+  </data>
+  <data name="Bar_Notifications" xml:space="preserve">
+    <value>Benachrichtigungen</value>
+  </data>
+  <data name="Bar_Volume" xml:space="preserve">
+    <value>Lautstärke des Telefons</value>
+  </data>
+  <data name="Bar_Brightness" xml:space="preserve">
+    <value>Helligkeit</value>
+  </data>
+  <data name="Bar_Screenshot" xml:space="preserve">
+    <value>Screenshot</value>
+  </data>
+  <data name="Bar_Photo" xml:space="preserve">
+    <value>Foto</value>
+  </data>
+  <data name="Bar_Record" xml:space="preserve">
+    <value>Aufnehmen</value>
+  </data>
+  <data name="Bar_StopRecording" xml:space="preserve">
+    <value>Aufnahme beenden</value>
+  </data>
+  <data name="Bar_FullScreen" xml:space="preserve">
+    <value>Vollbild (F11)</value>
+  </data>
+  <data name="Bar_LeaveFullScreen" xml:space="preserve">
+    <value>Vollbild verlassen (F11)</value>
+  </data>
+  <data name="Bar_NeedsControl" xml:space="preserve">
+    <value>„Vom Laptop steuern“ in den Edgepad-Einstellungen auf dem Telefon einschalten</value>
+  </data>
+  <data name="Bar_AllowOnPhone" xml:space="preserve">
+    <value>Auf dem Telefon erlauben</value>
+  </data>
+  <data name="Bar_Saved" xml:space="preserve">
+    <value>Gespeichert</value>
+  </data>
+  <data name="Bar_OpenFolder" xml:space="preserve">
+    <value>Ordner öffnen</value>
+  </data>
+  <data name="Bar_SaveFailed" xml:space="preserve">
+    <value>Speichern nicht möglich</value>
+  </data>
 </root>

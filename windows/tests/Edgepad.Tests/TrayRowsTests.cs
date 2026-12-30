@@ -6,16 +6,16 @@ namespace Edgepad.Tests;
 
 public sealed class TrayRowsTests
 {
-    private static readonly TrayRow[] Do = [TrayRow.ShowScreen, TrayRow.SendFile, TrayRow.ClipboardHistory, TrayRow.Macros];
+    private static readonly TrayRow[] Do = [TrayRow.ShowScreen, TrayRow.ShowCamera, TrayRow.SendFile, TrayRow.ClipboardHistory, TrayRow.Macros];
     private static readonly TrayRow[] Rest =
         [TrayRow.Cameras, TrayRow.Clipboard, TrayRow.Notifications, TrayRow.PairPhone, TrayRow.Connections, TrayRow.Integrations, TrayRow.Settings, TrayRow.Quit];
 
     // The attention rows of the usual states: no phone ever paired, on Wi-Fi, on Bluetooth, being viewed, update waiting.
     [Theory]
-    [InlineData(new[] { (int)TrayRow.Bluetooth }, "Bluetooth|ShowScreen SendFile ClipboardHistory Macros")]
-    [InlineData(new int[0], "ShowScreen SendFile ClipboardHistory Macros")]
-    [InlineData(new[] { (int)TrayRow.Viewer }, "Viewer|ShowScreen SendFile ClipboardHistory Macros")]
-    [InlineData(new[] { (int)TrayRow.Update }, "Update|ShowScreen SendFile ClipboardHistory Macros")]
+    [InlineData(new[] { (int)TrayRow.Bluetooth }, "Bluetooth|ShowScreen ShowCamera SendFile ClipboardHistory Macros")]
+    [InlineData(new int[0], "ShowScreen ShowCamera SendFile ClipboardHistory Macros")]
+    [InlineData(new[] { (int)TrayRow.Viewer }, "Viewer|ShowScreen ShowCamera SendFile ClipboardHistory Macros")]
+    [InlineData(new[] { (int)TrayRow.Update }, "Update|ShowScreen ShowCamera SendFile ClipboardHistory Macros")]
     public void RowsKeepTheirOrderWithASeparatorBetweenGroups(int[] attention, string top)
     {
         using var menu = new ContextMenuStrip();

@@ -1137,4 +1137,64 @@ Os celulares confiáveis foram esquecidos, mas não foi possível redefinir o PI
   <data name="Integrations_ConnectFailed" xml:space="preserve">
     <value>Não foi possível conectar</value>
   </data>
+  <data name="Tray_ShowCamera" xml:space="preserve">
+    <value>Mostrar a &amp;câmera do telefone</value>
+  </data>
+  <data name="Menu_StopPhoneCamera" xml:space="preserve">
+    <value>Parar de mostrar a &amp;câmera do telefone</value>
+  </data>
+  <data name="Bar_Name" xml:space="preserve">
+    <value>Controles do telefone</value>
+  </data>
+  <data name="Bar_Back" xml:space="preserve">
+    <value>Voltar</value>
+  </data>
+  <data name="Bar_Home" xml:space="preserve">
+    <value>Início</value>
+  </data>
+  <data name="Bar_Recents" xml:space="preserve">
+    <value>Apps recentes</value>
+  </data>
+  <data name="Bar_Notifications" xml:space="preserve">
+    <value>Notificações</value>
+  </data>
+  <data name="Bar_Volume" xml:space="preserve">
+    <value>Volume do telefone</value>
+  </data>
+  <data name="Bar_Brightness" xml:space="preserve">
+    <value>Brilho</value>
+  </data>
+  <data name="Bar_Screenshot" xml:space="preserve">
+    <value>Captura de tela</value>
+  </data>
+  <data name="Bar_Photo" xml:space="preserve">
+    <value>Foto</value>
+  </data>
+  <data name="Bar_Record" xml:space="preserve">
+    <value>Gravar</value>
+  </data>
+  <data name="Bar_StopRecording" xml:space="preserve">
+    <value>Parar gravação</value>
+  </data>
+  <data name="Bar_FullScreen" xml:space="preserve">
+    <value>Tela cheia (F11)</value>
+  </data>
+  <data name="Bar_LeaveFullScreen" xml:space="preserve">
+    <value>Sair da tela cheia (F11)</value>
+  </data>
+  <data name="Bar_NeedsControl" xml:space="preserve">
+    <value>Ative “Controle pelo notebook” nas Configurações do Edgepad no telefone</value>
+  </data>
+  <data name="Bar_AllowOnPhone" xml:space="preserve">
+    <value>Permita isso no telefone</value>
+  </data>
+  <data name="Bar_Saved" xml:space="preserve">
+    <value>Salvo</value>
+  </data>
+  <data name="Bar_OpenFolder" xml:space="preserve">
+    <value>Abrir pasta</value>
+  </data>
+  <data name="Bar_SaveFailed" xml:space="preserve">
+    <value>Não foi possível salvar</value>
+  </data>
 </root>

@@ -1127,4 +1127,64 @@ Güvenilen telefonlar unutuldu ama PIN sıfırlanamadı: bir ayar dosyası kald�
   <data name="Integrations_ConnectFailed" xml:space="preserve">
     <value>Bağlanılamadı</value>
   </data>
+  <data name="Tray_ShowCamera" xml:space="preserve">
+    <value>Telefon &amp;kamerasını göster</value>
+  </data>
+  <data name="Menu_StopPhoneCamera" xml:space="preserve">
+    <value>Telefon &amp;kamerasını göstermeyi durdur</value>
+  </data>
+  <data name="Bar_Name" xml:space="preserve">
+    <value>Telefon kontrolleri</value>
+  </data>
+  <data name="Bar_Back" xml:space="preserve">
+    <value>Geri</value>
+  </data>
+  <data name="Bar_Home" xml:space="preserve">
+    <value>Ana ekran</value>
+  </data>
+  <data name="Bar_Recents" xml:space="preserve">
+    <value>Son uygulamalar</value>
+  </data>
+  <data name="Bar_Notifications" xml:space="preserve">
+    <value>Bildirimler</value>
+  </data>
+  <data name="Bar_Volume" xml:space="preserve">
+    <value>Telefonun ses düzeyi</value>
+  </data>
+  <data name="Bar_Brightness" xml:space="preserve">
+    <value>Parlaklık</value>
+  </data>
+  <data name="Bar_Screenshot" xml:space="preserve">
+    <value>Ekran görüntüsü</value>
+  </data>
+  <data name="Bar_Photo" xml:space="preserve">
+    <value>Fotoğraf</value>
+  </data>
+  <data name="Bar_Record" xml:space="preserve">
+    <value>Kaydet</value>
+  </data>
+  <data name="Bar_StopRecording" xml:space="preserve">
+    <value>Kaydı durdur</value>
+  </data>
+  <data name="Bar_FullScreen" xml:space="preserve">
+    <value>Tam ekran (F11)</value>
+  </data>
+  <data name="Bar_LeaveFullScreen" xml:space="preserve">
+    <value>Tam ekrandan çık (F11)</value>
+  </data>
+  <data name="Bar_NeedsControl" xml:space="preserve">
+    <value>Telefonda Edgepad Ayarlarından “Dizüstünden kontrol” seçeneğini açın</value>
+  </data>
+  <data name="Bar_AllowOnPhone" xml:space="preserve">
+    <value>Telefonda buna izin verin</value>
+  </data>
+  <data name="Bar_Saved" xml:space="preserve">
+    <value>Kaydedildi</value>
+  </data>
+  <data name="Bar_OpenFolder" xml:space="preserve">
+    <value>Klasörü aç</value>
+  </data>
+  <data name="Bar_SaveFailed" xml:space="preserve">
+    <value>Kaydedilemedi</value>
+  </data>
 </root>

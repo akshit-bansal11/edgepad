@@ -1137,4 +1137,64 @@
   <data name="Integrations_ConnectFailed" xml:space="preserve">
     <value>कनेक्ट नहीं हो सका</value>
   </data>
+  <data name="Tray_ShowCamera" xml:space="preserve">
+    <value>फ़ोन का &amp;कैमरा दिखाएँ</value>
+  </data>
+  <data name="Menu_StopPhoneCamera" xml:space="preserve">
+    <value>फ़ोन का &amp;कैमरा दिखाना बंद करें</value>
+  </data>
+  <data name="Bar_Name" xml:space="preserve">
+    <value>फ़ोन के कंट्रोल</value>
+  </data>
+  <data name="Bar_Back" xml:space="preserve">
+    <value>वापस</value>
+  </data>
+  <data name="Bar_Home" xml:space="preserve">
+    <value>होम</value>
+  </data>
+  <data name="Bar_Recents" xml:space="preserve">
+    <value>हाल के ऐप</value>
+  </data>
+  <data name="Bar_Notifications" xml:space="preserve">
+    <value>सूचनाएँ</value>
+  </data>
+  <data name="Bar_Volume" xml:space="preserve">
+    <value>फ़ोन का वॉल्यूम</value>
+  </data>
+  <data name="Bar_Brightness" xml:space="preserve">
+    <value>चमक</value>
+  </data>
+  <data name="Bar_Screenshot" xml:space="preserve">
+    <value>स्क्रीनशॉट</value>
+  </data>
+  <data name="Bar_Photo" xml:space="preserve">
+    <value>फ़ोटो</value>
+  </data>
+  <data name="Bar_Record" xml:space="preserve">
+    <value>रिकॉर्ड करें</value>
+  </data>
+  <data name="Bar_StopRecording" xml:space="preserve">
+    <value>रिकॉर्डिंग रोकें</value>
+  </data>
+  <data name="Bar_FullScreen" xml:space="preserve">
+    <value>पूरी स्क्रीन (F11)</value>
+  </data>
+  <data name="Bar_LeaveFullScreen" xml:space="preserve">
+    <value>पूरी स्क्रीन से बाहर निकलें (F11)</value>
+  </data>
+  <data name="Bar_NeedsControl" xml:space="preserve">
+    <value>फ़ोन पर Edgepad की सेटिंग में “लैपटॉप से कंट्रोल” चालू करें</value>
+  </data>
+  <data name="Bar_AllowOnPhone" xml:space="preserve">
+    <value>फ़ोन पर इसकी अनुमति दें</value>
+  </data>
+  <data name="Bar_Saved" xml:space="preserve">
+    <value>सहेजा गया</value>
+  </data>
+  <data name="Bar_OpenFolder" xml:space="preserve">
+    <value>फ़ोल्डर खोलें</value>
+  </data>
+  <data name="Bar_SaveFailed" xml:space="preserve">
+    <value>सहेजा नहीं जा सका</value>
+  </data>
 </root>

@@ -14,6 +14,7 @@ internal enum TrayRow
     RestartAdmin,
     Driver,
     ShowScreen,
+    ShowCamera,
     SendFile,
     Transfers,
     ClipboardHistory,
@@ -35,7 +36,7 @@ internal static class TrayRows
     public static readonly IReadOnlyList<IReadOnlyList<TrayRow>> Groups =
     [
         [TrayRow.Viewer, TrayRow.StopCamera, TrayRow.Update, TrayRow.NetworkProblem, TrayRow.Firewall, TrayRow.Bluetooth, TrayRow.RestartAdmin, TrayRow.Driver],
-        [TrayRow.ShowScreen, TrayRow.SendFile, TrayRow.Transfers, TrayRow.ClipboardHistory, TrayRow.Macros],
+        [TrayRow.ShowScreen, TrayRow.ShowCamera, TrayRow.SendFile, TrayRow.Transfers, TrayRow.ClipboardHistory, TrayRow.Macros],
         [TrayRow.Cameras, TrayRow.Clipboard, TrayRow.Notifications],
         [TrayRow.PairPhone, TrayRow.Connections],
         [TrayRow.Integrations, TrayRow.Settings],
@@ -69,13 +70,19 @@ internal static class TrayRows
 
     /// <summary>"Show phone screen": stops while it shows, and is dimmed with the reason when it cannot be asked for.</summary>
     public static (string Text, bool Enabled, string? Hint) Screen(bool showing, StreamRefusal? refusal) =>
-        showing ? (Strings.Menu_StopScreen, true, null) : (Strings.Tray_ShowScreen, refusal is null, refusal switch
-        {
-            StreamRefusal.NoPhone => Strings.Window_NoPhone,
-            StreamRefusal.NeedsNetwork => Strings.Window_NeedsNetwork,
-            StreamRefusal.OldPhone => Strings.Menu_OldPhone,
-            _ => null,
-        });
+        showing ? (Strings.Menu_StopScreen, true, null) : (Strings.Tray_ShowScreen, refusal is null, Why(refusal));
+
+    /// <summary>"Show phone camera", the same way.</summary>
+    public static (string Text, bool Enabled, string? Hint) Camera(bool showing, StreamRefusal? refusal) =>
+        showing ? (Strings.Menu_StopPhoneCamera, true, null) : (Strings.Tray_ShowCamera, refusal is null, Why(refusal));
+
+    private static string? Why(StreamRefusal? refusal) => refusal switch
+    {
+        StreamRefusal.NoPhone => Strings.Window_NoPhone,
+        StreamRefusal.NeedsNetwork => Strings.Window_NeedsNetwork,
+        StreamRefusal.OldPhone => Strings.Menu_OldPhone,
+        _ => null,
+    };
 
     /// <summary>The phones looking at this laptop, its screen or its camera, each named once.</summary>
     public static IReadOnlyList<string> Viewers(IEnumerable<string> screen, string? camera) =>

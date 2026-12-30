@@ -27,7 +27,8 @@ internal sealed class PhoneViewer : ISinkPicture, IDisposable
     // How many of each media stream run now, by the stream's number.
     private static readonly int[] Running = new int[4];
 
-    private readonly FrameStream frames;
+    private readonly Action<byte[]> send;
+    private readonly bool camera;
     private readonly SynchronizationContext ui;
     private readonly string phone;
     private readonly Action close;
@@ -64,11 +65,11 @@ internal sealed class PhoneViewer : ISinkPicture, IDisposable
     // The note that stays once the stream has ended.
     private string left = Strings.Window_Lost;
 
-    private PhoneViewer(FrameStream frames, SynchronizationContext ui, string phone, Action close, CancellationToken ended)
+    private PhoneViewer(Action<byte[]> send, SynchronizationContext ui, string phone, Action close, CancellationToken ended, bool camera = false)
     {
-        (this.frames, this.ui, this.phone, this.close, this.ended) = (frames, ui, phone, close, ended);
+        (this.send, this.ui, this.phone, this.close, this.ended, this.camera) = (send, ui, phone, close, ended, camera);
         closed = OnClosed;
-        control = new PhoneControl(record => frames.SendRaw(record));
+        control = new PhoneControl(send);
         rate = new RateTeller(Send);
         chain = new ViewChain(
             OnCard, OnProcessor, () => Send(MediaWire.Encode(MediaType.Keyframe, [])), GraphicsTrial.For("viewer-graphics"));
@@ -88,11 +89,11 @@ internal sealed class PhoneViewer : ISinkPicture, IDisposable
     {
         if (Cooldown.Refused(phone, Environment.TickCount64))
         {
-            Tell(frames, MediaCode.Stopped, close);
+            Tell(frames.SendRaw, MediaCode.Stopped, close);
             return;
         }
 
-        using var viewer = new PhoneViewer(frames, ui, phone, close, ended) { name = name };
+        using var viewer = new PhoneViewer(frames.SendRaw, ui, phone, close, ended) { name = name };
         Interlocked.Increment(ref Running[stream]);
         try
         {
@@ -104,6 +105,13 @@ internal sealed class PhoneViewer : ISinkPicture, IDisposable
             Interlocked.Decrement(ref Running[stream]);
         }
     }
+
+    /// <summary>
+    /// The phone's camera in the window, fed by <see cref="CameraView"/> and not by a socket of its own.
+    /// <paramref name="send"/> takes what a socket would have been sent; <paramref name="close"/> ends the view.
+    /// </summary>
+    public static PhoneViewer ForCamera(Action<byte[]> send, SynchronizationContext ui, Action close, CancellationToken ended) =>
+        new(send, ui, string.Empty, close, ended, camera: true);
 
     public void Dispose()
     {
@@ -221,12 +229,12 @@ internal sealed class PhoneViewer : ISinkPicture, IDisposable
     }
 
     // The socket closes after a second whether or not the word got out: a send that stalls holds nothing.
-    private static void Tell(FrameStream frames, MediaCode why, Action close)
+    private static void Tell(Action<byte[]> send, MediaCode why, Action close)
     {
         using var limit = new System.Threading.Timer(_ => close(), null, TellPatience, Timeout.InfiniteTimeSpan);
         try
         {
-            frames.SendRaw(MediaWire.Encode(MediaType.State, [(byte)why]));
+            send(MediaWire.Encode(MediaType.State, [(byte)why]));
         }
         catch (Exception e) when (e is IOException or ObjectDisposedException or COMException or OperationCanceledException)
         {
@@ -238,9 +246,9 @@ internal sealed class PhoneViewer : ISinkPicture, IDisposable
 
     private void Open()
     {
-        if (Cooldown.Refused(phone, Environment.TickCount64))
+        if (!camera && Cooldown.Refused(phone, Environment.TickCount64))
         {
-            Tell(frames, MediaCode.Stopped, close);
+            Tell(send, MediaCode.Stopped, close);
             throw new InvalidDataException("The window was closed on this phone a moment ago");
         }
 
@@ -260,7 +268,11 @@ internal sealed class PhoneViewer : ISinkPicture, IDisposable
 
                     var shown = DesktopWindow.Open(activate: false);
                     shown.Attach(phone);
-                    shown.Drive(control);
+                    if (!camera)
+                    {
+                        shown.Drive(control);
+                    }
+
                     shown.FormClosed += closed;
                     shown.ScreenChanged += OnScreenChanged;
                     opened.SetResult(shown);
@@ -278,7 +290,7 @@ internal sealed class PhoneViewer : ISinkPicture, IDisposable
 
         window = opened.Task.Result;
         OnScreenChanged();
-        turn = Slot.Take(() => Tell(frames, MediaCode.Busy, close));
+        turn = Slot.Take(() => Tell(send, MediaCode.Busy, close));
 
         // The other stream's last picture goes at once.
         if (!turn.Replaced)
@@ -322,7 +334,7 @@ internal sealed class PhoneViewer : ISinkPicture, IDisposable
     private void OnClosed(object? sender, FormClosedEventArgs e)
     {
         // Off the UI thread: a socket that stalls must not hold the window, and ending a session is not for it.
-        _ = Task.Run(() => Tell(frames, MediaCode.Stopped, close));
+        _ = Task.Run(() => Tell(send, MediaCode.Stopped, close));
     }
 
     // From the window's thread or the socket's: sent from neither, so a stalled socket holds nothing.
@@ -332,7 +344,7 @@ internal sealed class PhoneViewer : ISinkPicture, IDisposable
     {
         try
         {
-            frames.SendRaw(record);
+            send(record);
         }
         catch (Exception e) when (e is IOException or ObjectDisposedException or COMException or OperationCanceledException)
         {
@@ -356,7 +368,8 @@ internal sealed class PhoneViewer : ISinkPicture, IDisposable
         }
     }
 
-    private void End()
+    /// <summary>The stream is over: the window keeps a note. The socket's thread, or whoever feeds the camera.</summary>
+    public void End()
     {
         lock (soundGate)
         {
