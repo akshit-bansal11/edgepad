@@ -182,7 +182,11 @@ class ShareService : Service() {
             Notification
                 .Builder(this, CHANNEL)
                 .setSmallIcon(R.drawable.ic_notification)
-                .setContentTitle(getString(R.string.display_sharing))
+                .setContentTitle(
+                    getString(
+                        if (share?.sounding == true) R.string.display_sharing_sound else R.string.display_sharing,
+                    ),
+                )
                 .setContentText(offer.laptopName)
                 .setContentIntent(openAppIntent(this))
                 .setDeleteIntent(action(REPOST_ACTION))
@@ -240,6 +244,7 @@ class ShareService : Service() {
 
                 override fun onCapturedContentVisibilityChanged(isVisible: Boolean) {
                     visible = isVisible
+                    soundHidden(!isVisible)
                     if (!isVisible) LaptopControlService.live?.release()
                 }
 
@@ -298,7 +303,22 @@ class ShareService : Service() {
         override fun controlAllowed(): Boolean =
             offer.wholeScreen && offer.trusted() && LaptopControlService.allowed(this@ShareService)
 
-        override fun soundAllowed(): Boolean = maySendSound()
+        // The scope is the offer's: true only when Android could give nothing but the whole screen.
+        override fun soundAllowed(): Boolean = soundMayBeSent(offer.wholeScreen, maySendSound())
+
+        /** Whether the notification says that sound is being sent. The main thread's. */
+        var sounding = false
+            private set
+
+        override fun soundSending(on: Boolean) {
+            main.post {
+                if (share !== this || sounding == on) return@post
+                sounding = on
+                if (canNotify(this@ShareService)) {
+                    getSystemService(NotificationManager::class.java)?.notify(NOTICE_ID, notice(offer))
+                }
+            }
+        }
 
         override fun captureSound(
             into: SoundQueue,

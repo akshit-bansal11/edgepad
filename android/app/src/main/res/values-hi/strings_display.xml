@@ -25,4 +25,5 @@
   <string name="display_sound">लैपटॉप की आवाज़</string>
   <string name="display_sound_on">चालू</string>
   <string name="display_sound_off">बंद</string>
+  <string name="display_sharing_sound">यह फ़ोन और इसकी आवाज़ लैपटॉप पर भेजी जा रही है</string>
 </resources>

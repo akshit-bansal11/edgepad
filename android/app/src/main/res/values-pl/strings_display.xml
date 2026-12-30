@@ -25,4 +25,5 @@
   <string name="display_sound">Dźwięk laptopa</string>
   <string name="display_sound_on">Włączony</string>
   <string name="display_sound_off">Wyłączony</string>
+  <string name="display_sharing_sound">Pokazywanie tego telefonu i wysyłanie dźwięku</string>
 </resources>

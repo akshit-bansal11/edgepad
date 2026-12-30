@@ -25,4 +25,5 @@
   <string name="display_sound">Laptopgeluid</string>
   <string name="display_sound_on">Aan</string>
   <string name="display_sound_off">Uit</string>
+  <string name="display_sharing_sound">Deze telefoon wordt getoond, met geluid</string>
 </resources>

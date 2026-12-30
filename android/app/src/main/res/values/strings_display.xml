@@ -25,4 +25,5 @@
   <string name="display_sound">Laptop sound</string>
   <string name="display_sound_on">On</string>
   <string name="display_sound_off">Off</string>
+  <string name="display_sharing_sound">Showing this phone and sending its sound</string>
 </resources>

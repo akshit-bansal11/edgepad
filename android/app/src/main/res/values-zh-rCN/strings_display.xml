@@ -25,4 +25,5 @@
   <string name="display_sound">笔记本声音</string>
   <string name="display_sound_on">开</string>
   <string name="display_sound_off">关</string>
+  <string name="display_sharing_sound">正在显示此手机并发送其声音</string>
 </resources>

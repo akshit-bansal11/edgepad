@@ -25,4 +25,5 @@
   <string name="display_sound">Sonido del portátil</string>
   <string name="display_sound_on">Activado</string>
   <string name="display_sound_off">Desactivado</string>
+  <string name="display_sharing_sound">Mostrando este teléfono y enviando su sonido</string>
 </resources>

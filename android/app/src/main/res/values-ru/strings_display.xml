@@ -25,4 +25,5 @@
   <string name="display_sound">Звук ноутбука</string>
   <string name="display_sound_on">Включён</string>
   <string name="display_sound_off">Выключен</string>
+  <string name="display_sharing_sound">Экран и звук этого телефона передаются</string>
 </resources>

@@ -99,6 +99,83 @@ class SoundQueue(
     }
 }
 
+/**
+ * Whether a share's sound may go. Android hands a capture every app's sound, also when the person agreed to show one
+ * app only, so it goes only with a share known to be of the whole screen; [wholeScreen] null is unknown, and a no.
+ */
+fun soundMayBeSent(
+    wholeScreen: Boolean?,
+    permitted: Boolean,
+): Boolean = wholeScreen == true && permitted
+
+/**
+ * When a source captures its sound. [allowed] is asked at every announcement and again as capture starts; null is a
+ * stream that has no sound at all. [say] tells the sink, [start] begins capturing and is false when it cannot, [stop]
+ * ends it. Not thread-safe: one thread calls it.
+ */
+class SoundSwitch(
+    private val allowed: () -> Boolean?,
+    private val say: (Boolean) -> Unit,
+    private val start: () -> Boolean,
+    private val stop: () -> Unit,
+) {
+    private var said: Boolean? = null
+    private var wanted = false
+    private var broken = false
+    private var hidden = false
+
+    var running = false
+        private set
+
+    /** Once the stream is live, and every second after: tells the sink when the answer has changed. */
+    fun announce() {
+        val may = (allowed() ?: return) && !broken
+        // What was asked for under an earlier yes is not owed after a no.
+        if (!may) wanted = false
+        follow()
+        if (may == said) return
+        said = may
+        say(may)
+    }
+
+    /** What the sink asked. */
+    fun want(on: Boolean) {
+        wanted = on && said == true
+        follow()
+    }
+
+    /** What is shared is out of sight, or back. */
+    fun hide(on: Boolean) {
+        hidden = on
+        follow()
+    }
+
+    /** Capture ended by itself: none for the rest of this stream. */
+    fun failed() {
+        broken = true
+        follow()
+        announce()
+    }
+
+    fun end() {
+        wanted = false
+        follow()
+    }
+
+    private fun follow() {
+        val should = wanted && !hidden && !broken && allowed() == true
+        if (should == running) return
+        if (!should) {
+            running = false
+            stop()
+        } else if (start()) {
+            running = true
+        } else {
+            failed()
+        }
+    }
+}
+
 /** What the sink does with its sound when Android moves audio focus. */
 enum class FocusSays { OFF, SILENT, PLAY, NOTHING }
 

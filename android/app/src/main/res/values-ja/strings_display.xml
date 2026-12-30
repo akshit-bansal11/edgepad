@@ -25,4 +25,5 @@
   <string name="display_sound">パソコンの音声</string>
   <string name="display_sound_on">オン</string>
   <string name="display_sound_off">オフ</string>
+  <string name="display_sharing_sound">このスマートフォンの画面と音声を送信中</string>
 </resources>

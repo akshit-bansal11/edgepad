@@ -25,4 +25,5 @@
   <string name="display_sound">Son de l’ordinateur</string>
   <string name="display_sound_on">Activé</string>
   <string name="display_sound_off">Désactivé</string>
+  <string name="display_sharing_sound">Affichage de ce téléphone et envoi de son audio</string>
 </resources>

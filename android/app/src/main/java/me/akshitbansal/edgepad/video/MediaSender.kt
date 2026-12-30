@@ -117,15 +117,19 @@ abstract class MediaSender(
         thread(name = "edgepad-media-read") { read() }
     }
 
-    // Sound, on the worker alone but for the queue: what was said of it, what the sink asked, and the capture.
+    // Sound, on the worker alone but for the queue.
     private val sounds by lazy { SoundCapture.queue() }
-    private var saidSound: Boolean? = null
-    private var soundWanted = false
-    private var soundFailed = false
     private var capture: SoundCapture? = null
     private val soundOut = Runnable { sendSound() }
+    private val sound =
+        SoundSwitch(
+            allowed = { soundAllowed() },
+            say = { send(MediaWire.SOUND, byteArrayOf(if (it) 1 else 0)) },
+            start = ::startSound,
+            stop = ::stopSound,
+        )
 
-    /** Whether this stream's sound may be asked for now, or null for a stream that has none. */
+    /** Whether this stream's sound may be sent now, or null for a stream that has none. */
     protected open fun soundAllowed(): Boolean? = null
 
     /** Starts capturing into [into]; null when it cannot be had. Only asked of a stream that has sound. */
@@ -135,37 +139,32 @@ abstract class MediaSender(
         onFailed: () -> Unit,
     ): SoundCapture? = null
 
-    private fun saySound() {
-        val allowed = (soundAllowed() ?: return) && !soundFailed
-        if (allowed == saidSound) return
-        saidSound = allowed
-        send(MediaWire.SOUND, byteArrayOf(if (allowed) 1 else 0))
+    /** On the worker: sound began or stopped being sent. */
+    protected open fun soundSending(on: Boolean) = Unit
+
+    /** What is shared went out of sight, or came back; no sound of it goes meanwhile. From any thread. */
+    protected fun soundHidden(on: Boolean) {
+        handler.post { if (!ended) sound.hide(on) }
     }
 
-    private fun wantSound(on: Boolean) {
-        soundWanted = on
-        if (!on) return stopSound()
-        if (capture != null || saidSound != true || ended || dark) return
-        capture = captureSound(sounds, { handler.post(soundOut) }, { handler.post { soundLost() } })
-        if (capture == null) soundLost()
-    }
-
-    private fun soundLost() {
-        stopSound()
-        soundFailed = true
-        if (!ended) saySound()
+    private fun startSound(): Boolean {
+        val onFailed = { handler.post { if (!ended) sound.failed() } }
+        capture = captureSound(sounds, { handler.post(soundOut) }, { onFailed() })
+        if (capture == null) return false
+        soundSending(true)
+        return true
     }
 
     private fun stopSound() {
-        val running = capture ?: return
+        capture?.stop()
         capture = null
-        running.stop()
         while (true) sounds.recycle(sounds.poll() ?: break)
+        soundSending(false)
     }
 
     /** What has been captured and not yet sent, ahead of the next picture. */
     private fun sendSound() {
-        if (!soundWanted || capture == null) return
+        if (!sound.running) return
         while (true) {
             val next = sounds.poll() ?: return
             if (stopForLock()) {
@@ -202,7 +201,7 @@ abstract class MediaSender(
         handler.post {
             if (ended || encoder == null) return@post
             send(MediaWire.ALIVE)
-            saySound()
+            sound.announce()
             judge()
             // Asked again while one is still owed: the first asking can land before the picture it was meant for.
             if (window.needsKeyframe) keyframe()
@@ -226,7 +225,7 @@ abstract class MediaSender(
             socket.close()
         }
         handler.post {
-            stopSound()
+            sound.end()
             releaseSource()
             encoder?.release()
             encoder = null
@@ -344,7 +343,7 @@ abstract class MediaSender(
         if (type == MediaWire.RATE && flex == null) throw IOException("No rate for this stream")
         handler.post {
             if (type == MediaWire.SOUND) {
-                wantSound(record.payload[0].toInt() == 1)
+                if (!dark) sound.want(record.payload[0].toInt() == 1)
             } else if (seq != null) {
                 val owed = window.acknowledge(seq, SystemClock.elapsedRealtime())
                 if (window.delayMs != ShareWindow.UNKNOWN_DELAY) flex?.acknowledged(window.delayMs)
@@ -378,7 +377,7 @@ abstract class MediaSender(
         send(MediaWire.STATE, byteArrayOf(MediaWire.STATE_LIVE.toByte()))
         config(next)
         control()
-        saySound()
+        sound.announce()
     }
 
     private fun noEncoder() = over(MediaWire.STATE_NO_ENCODER, noEncoderLine)

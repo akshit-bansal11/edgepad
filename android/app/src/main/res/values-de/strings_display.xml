@@ -25,4 +25,5 @@
   <string name="display_sound">Laptop-Ton</string>
   <string name="display_sound_on">Ein</string>
   <string name="display_sound_off">Aus</string>
+  <string name="display_sharing_sound">Dieses Telefon wird gezeigt, mit Ton</string>
 </resources>

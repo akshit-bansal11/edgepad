@@ -25,4 +25,5 @@
   <string name="display_sound">Som do notebook</string>
   <string name="display_sound_on">Ativado</string>
   <string name="display_sound_off">Desativado</string>
+  <string name="display_sharing_sound">Mostrando este celular e enviando o som</string>
 </resources>

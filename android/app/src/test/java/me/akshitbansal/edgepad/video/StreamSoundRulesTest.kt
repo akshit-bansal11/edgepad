@@ -74,6 +74,84 @@ class StreamSoundRulesTest {
         assertEquals(4, made)
     }
 
+    /** A switch over a share that is [whole] and [permitted], noting what it does. */
+    private class Share(
+        var whole: Boolean?,
+        var permitted: Boolean = true,
+        var captures: Boolean = true,
+    ) {
+        val did = mutableListOf<String>()
+        val sound =
+            SoundSwitch(
+                allowed = { soundMayBeSent(whole, permitted) },
+                say = { did += "say $it" },
+                start = {
+                    did += "start"
+                    captures
+                },
+                stop = { did += "stop" },
+            )
+
+        fun asked() =
+            apply {
+                sound.announce()
+                sound.want(true)
+            }
+    }
+
+    @Test
+    fun theWholeScreenSendsItsSound() {
+        assertEquals(listOf("say true", "start"), Share(whole = true).asked().did)
+    }
+
+    @Test
+    fun oneAppSendsNoSound() {
+        assertEquals(listOf("say false"), Share(whole = false).asked().did)
+    }
+
+    @Test
+    fun anUnknownScopeSendsNoSound() {
+        assertEquals(listOf("say false"), Share(whole = null).asked().did)
+    }
+
+    @Test
+    fun aRefusedPermissionSendsNoSound() {
+        assertEquals(listOf("say false"), Share(whole = true, permitted = false).asked().did)
+    }
+
+    @Test
+    fun aPermissionTakenAwayEndsTheCapture() {
+        val share = Share(whole = true).asked()
+        share.permitted = false
+        share.sound.announce()
+        assertEquals(listOf("say true", "start", "stop", "say false"), share.did)
+        assertFalse(share.sound.running)
+    }
+
+    @Test
+    fun theScopeIsAskedAgainAsCaptureStarts() {
+        val share = Share(whole = true)
+        share.sound.announce()
+        share.whole = false
+        share.sound.want(true)
+        assertEquals(listOf("say true"), share.did)
+    }
+
+    @Test
+    fun outOfSightStopsTheCaptureAndBackStartsIt() {
+        val share = Share(whole = true).asked()
+        share.sound.hide(true)
+        share.sound.hide(false)
+        share.sound.end()
+        assertEquals(listOf("say true", "start", "stop", "start", "stop"), share.did)
+    }
+
+    @Test
+    fun aCaptureThatWillNotStartIsWithdrawn() {
+        val share = Share(whole = true, captures = false).asked()
+        assertEquals(listOf("say true", "start", "say false"), share.did)
+    }
+
     @Test
     fun onlyALastingLossSwitchesSoundOff() {
         assertEquals(FocusSays.OFF, focusSays(-1))

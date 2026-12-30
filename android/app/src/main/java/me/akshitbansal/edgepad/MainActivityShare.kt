@@ -71,9 +71,11 @@ private fun MainActivity.shareNotificationsAnswered(code: Int) {
     RemoteStreams.asks.recode(code)?.let(::askSoundThenCapture)
 }
 
-// Asked until it is answered once. A no leaves the share as it was, without its sound.
+// Asked only for a share that could send sound, which is known before Android's question: only one that will be of the
+// whole screen. Asked until it is answered once; a no leaves the share as it was, without its sound.
 private fun MainActivity.askSoundThenCapture(code: Int) {
-    if (settings.soundAsked || maySendSound()) return putCaptureQuestion(code)
+    val whole = asksWholeScreen(Build.VERSION.SDK_INT, LaptopControlService.allowed(this))
+    if (!whole || settings.soundAsked || maySendSound()) return putCaptureQuestion(code)
     soundCode = code
     askPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), code)
 }

@@ -25,4 +25,5 @@
   <string name="display_sound">Audio del portatile</string>
   <string name="display_sound_on">Attivo</string>
   <string name="display_sound_off">Disattivato</string>
+  <string name="display_sharing_sound">Questo telefono è mostrato e ne viene inviato l’audio</string>
 </resources>

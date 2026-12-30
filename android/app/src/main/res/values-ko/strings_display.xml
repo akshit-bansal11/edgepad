@@ -25,4 +25,5 @@
   <string name="display_sound">노트북 소리</string>
   <string name="display_sound_on">켬</string>
   <string name="display_sound_off">끔</string>
+  <string name="display_sharing_sound">이 휴대전화의 화면과 소리를 보내는 중</string>
 </resources>

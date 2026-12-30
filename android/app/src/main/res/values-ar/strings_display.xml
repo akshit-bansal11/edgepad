@@ -25,4 +25,5 @@
   <string name="display_sound">صوت الحاسوب</string>
   <string name="display_sound_on">مشغّل</string>
   <string name="display_sound_off">متوقف</string>
+  <string name="display_sharing_sound">يتم عرض هذا الهاتف وإرسال صوته</string>
 </resources>
