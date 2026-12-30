@@ -590,6 +590,9 @@ internal static class Feature
 
     /// <summary>This laptop's own camera can be watched on the phone, stream 4. Network links only, and only while its owner allows it.</summary>
     public const string LaptopCamera = "lapcam";
+
+    /// <summary>Windows only: this laptop can act on the second screen's MODE record, stream 5.</summary>
+    public const string Display = "display";
 }
 
 /// <summary>The first field of a <see cref="TextKind.NetInfo"/>. Tokens, never prose. Mirrors docs/PROTOCOL.md.</summary>

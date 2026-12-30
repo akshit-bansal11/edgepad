@@ -78,7 +78,7 @@ class MediaSocket(
     ): MediaWire.Record {
         val from = input ?: throw IOException(CLOSED)
         socket?.soTimeout = if (fromSink) 0 else SILENCE_LIMIT_MS
-        return MediaWire.read(from, fromSink, spare)
+        return MediaWire.read(from, fromSink, spare, kind)
     }
 
     // Never under writeLock: a blocked write holds it, and closing the socket is what ends that write.

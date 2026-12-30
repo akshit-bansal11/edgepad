@@ -28,7 +28,7 @@ The transport is a byte stream: RFCOMM, or the encrypted network link described 
 | `0x03` | PIN_REQUEST | attemptsLeft u8, lockedSeconds u16 | laptop to phone | asks for the PIN, or says the phone is locked out; only between the trust question and HELLO_ACK; see [The PIN](#the-pin) |
 | `0x04` | PIN_ANSWER | six bytes, each 0 to 9 | phone to laptop | the PIN, one digit value per byte (not ASCII); only as the answer to PIN_REQUEST |
 | `0x05` | BULK_HELLO | magic `EDGP`, version u8 | phone to laptop | the first frame of the second socket a phone opens for file transfers; HELLO's shape under its own type; see [The second socket](#the-second-socket) |
-| `0x06` | MEDIA_HELLO | magic `EDGP`, version u8, stream u8 | phone to laptop | the first frame of a media socket; stream 1 is the laptop's screen, 2 the phone's screen, 3 the phone's camera, 4 the laptop's camera; see [Media sockets](#media-sockets) |
+| `0x06` | MEDIA_HELLO | magic `EDGP`, version u8, stream u8 | phone to laptop | the first frame of a media socket; stream 1 is the laptop's screen, 2 the phone's screen, 3 the phone's camera, 4 the laptop's camera, 5 the laptop's second screen; see [Media sockets](#media-sockets) |
 | `0x14` | POINT | x u16, y u16 | phone to laptop | a touch on the laptop screen the phone is viewing, 0 to 65535 across it; dropped and counted unless a screen view is live |
 | `0x50` | FILE_BEGIN | fileType u8, length u8, size u32, UTF-8 name | laptop to phone | starts a capture file the phone asked for; see [Saving a capture on the phone](#saving-a-capture-on-the-phone) |
 | `0x51` | FILE_CHUNK | seq u8, length u8, up to 255 bytes | laptop to phone | one piece of that file; seq is the piece's index mod 256 |
@@ -454,17 +454,25 @@ After HELLO_ACK the socket carries records, not frames: type u8, length u32 litt
 | 4 | ACK | seq u32 | sink, once per FRAME, shown or dropped |
 | 5 | KEYFRAME | none | sink |
 | 6 | STATE | code u8: 1 live, 2 blocked, 3 no encoder, 4 stopped by the owner, 5 busy, 6 failed, 7 no camera, 8 denied (7 and 8 from stream 4 only) | source, or the sink: 4 (its window was closed) or 5 (another stream took the window), also before REQUEST. Both of a sink's are final: it closes and the source does not try again by itself |
-| 7 | ALIVE | none | source, every second |
+| 7 | ALIVE | none | source, every second; on stream 5 the sink too, every second |
 | 8 | POINTER | state u8 (0 up, 1 down, 2 move, 3 cancel), x u16, y u16, 0 to 65535 across the picture | sink, stream 2 only |
 | 9 | SCROLL | x u16, y u16, dx i16, dy i16; 120 is one wheel notch; positive dy is the wheel turned away from the user (the content moves down), positive dx is to the right | sink, stream 2 only |
 | 10 | TEXT | 1 to 1,024 bytes of UTF-8 with no control character but line feed and tab | sink, stream 2 only |
-| 11 | KEY | key u8, mods u8 (bit 0 shift, bit 1 ctrl, the rest 0). Keys: 1 Back, 2 Home, 3 Recents, 4 Enter, 5 Backspace, 6 Delete, 7 Left, 8 Right, 9 Up, 10 Down, 11 Tab, 12 LineStart, 13 LineEnd, 14 SelectAll, 15 Copy, 16 Cut | sink, stream 2 only |
+| 11 | KEY | key u8, mods u8 (bit 0 shift, bit 1 ctrl, the rest 0). Keys: 1 Back, 2 Home, 3 Recents, 4 Enter, 5 Backspace, 6 Delete, 7 Left, 8 Right, 9 Up, 10 Down, 11 Tab, 12 LineStart, 13 LineEnd, 14 SelectAll, 15 Copy, 16 Cut, 17 Notifications (the same rule as Back) | sink, stream 2 only |
 | 12 | CONTROL | u8: 0 the phone does not allow control, 1 it does | source, stream 2 only: after the first CONFIG and on every change |
-| 13 | RATE | maxFps u8 (24 to 120), fixed u8 (0 flexible, 1 fixed) | a screen's sink (streams 1 and 2), right after REQUEST and on every change |
-| 14 | SOUND | u8. From the source: 0 no sound can be sent, 1 sound can be asked for. From the sink: 1 send sound, 0 stop. Any other value closes the socket | a screen's source (streams 1 and 2), after CONFIG and again on every change; its sink, only after the source said 1 |
+| 13 | RATE | maxFps u8 (24 to 120), fixed u8 (0 flexible, 1 fixed) | a screen's sink (streams 1, 2 and 5), right after REQUEST and on every change |
+| 14 | SOUND | u8. From the source: 0 no sound can be sent, 1 sound can be asked for. From the sink: 1 send sound, 0 stop. Any other value closes the socket | a screen's source (streams 1, 2 and 5), after CONFIG and again on every change; its sink, only after the source said 1 |
 | 15 | AUDIO | raw PCM, 48,000 Hz, stereo, signed 16-bit little-endian, interleaved; 4 to 7,680 bytes, a multiple of 4, normally 1,920 (10 ms). No header, no ACK | a screen's source, only while the sink asks for it |
+| 16 | MODE | from the sink, 1 byte, the user's choice: 0 laptop only, 1 phone only, 2 duplicate, 3 extend. From the source, 2 bytes: the mode that is true now, then flags: bit 0 waiting for Keep, bit 1 the driver is missing (only duplicate works, the others need setup on the laptop) | both, stream 5 only: the source after CONFIG and on every change; 1 sent again by the sink while the source waits means Keep |
+| 18 | LEVEL | kind u8 (0 volume, 1 brightness), value u8 (0 to 100, or 255 from the phone: cannot be changed now) | both, stream 2 only: the phone sends both kinds after CONTROL and on every change; the laptop sends a value to set it, and the phone obeys only while control from the laptop is on |
 
 Records 8 to 12 control the phone from the window that shows its screen. They exist only inside a live screen share the person allowed on the phone, with the paired laptop, never a guest link, and end with the share, the phone's lock and its own switch. The laptop sends nothing before CONTROL 1 and stops at CONTROL 0. A record of these on another stream or with a value out of range closes the socket. Neither end logs, stores or sends on what is typed, clicked or read.
+
+Type 17 is reserved. MODE or LEVEL on another stream, or with another length or value, closes the socket.
+
+### The second screen
+
+Stream 5 is the laptop's second screen: the phone as a monitor, laptop to phone. REQUEST, CONFIG, FRAME, ACK, KEYFRAME, STATE, RATE, SOUND and AUDIO mean what they mean on stream 1, and so does the control link's POINT. The sink also sends ALIVE every second; after 5 seconds without one the laptop removes the monitor. A Windows laptop that can act on MODE names the FEATURES token `display`; without it a phone does not offer the second screen. No build names it yet.
 
 ### Sound
 

@@ -59,9 +59,9 @@ class ControlRulesTest {
     }
 
     @Test
-    fun aQuestionLeavesOnlyBackHomeAndRecents() {
+    fun aQuestionLeavesOnlyTheKeysThatGoAway() {
         val asking = gate.copy(noQuestion = false)
-        val away = listOf(LaptopKey.BACK, LaptopKey.HOME, LaptopKey.RECENTS)
+        val away = listOf(LaptopKey.BACK, LaptopKey.HOME, LaptopKey.RECENTS, LaptopKey.NOTIFICATIONS)
         for (key in LaptopKey.entries) {
             assertEquals(key in away, asking.allows(ControlInput.Key(key, shift = false, ctrl = false)))
         }
@@ -74,7 +74,14 @@ class ControlRulesTest {
         val shown = gate.copy(settingShown = true)
         inputs.forEach { assertTrue("$it", shown.allows(it)) }
         val kept =
-            listOf(LaptopKey.BACK, LaptopKey.HOME, LaptopKey.RECENTS, LaptopKey.ENTER, LaptopKey.BACKSPACE)
+            listOf(
+                LaptopKey.BACK,
+                LaptopKey.HOME,
+                LaptopKey.RECENTS,
+                LaptopKey.NOTIFICATIONS,
+                LaptopKey.ENTER,
+                LaptopKey.BACKSPACE,
+            )
         for (key in LaptopKey.entries) {
             assertEquals("$key", key in kept, shown.allows(ControlInput.Key(key, shift = false, ctrl = false)))
         }

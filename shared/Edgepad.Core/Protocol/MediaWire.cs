@@ -58,6 +58,25 @@ internal enum MediaType : byte
     /// Raw on purpose: 1.5 Mbit/s beside the video, no codec delay, no dependency. Opus is the way up for slow links.
     /// </summary>
     Audio,
+
+    /// <summary>
+    /// The second screen only. From the sink: a <see cref="SecondScreenMode"/> u8, the user's choice. From the source: the
+    /// mode that is true now u8, flags u8 (<see cref="MediaWire.ModeAwaitingKeep"/>, <see cref="MediaWire.ModeNoDriver"/>).
+    /// </summary>
+    Mode,
+
+    /// <summary>
+    /// The phone's screen only, either way: a <see cref="LevelKind"/> u8, value u8 (0 to 100, or from the source
+    /// <see cref="MediaWire.LevelFixed"/>). 17 stays reserved for TOUCH.
+    /// </summary>
+    Level = 18,
+}
+
+/// <summary>What a <see cref="MediaType.Level"/> record sets.</summary>
+internal enum LevelKind : byte
+{
+    Volume,
+    Brightness,
 }
 
 /// <summary>The state of a <see cref="MediaType.Pointer"/> record.</summary>
@@ -88,6 +107,7 @@ internal enum PhoneKey : byte
     SelectAll,
     Copy,
     Cut,
+    Notifications,
 }
 
 /// <summary>The code of a <see cref="MediaType.State"/> record.</summary>
@@ -121,6 +141,17 @@ internal static class MediaWire
     /// <summary>The longest <see cref="MediaType.Audio"/>: 40 ms. Its length is a multiple of four.</summary>
     public const int MaxAudio = 7680;
 
+    /// <summary>A <see cref="MediaType.Level"/> value from the phone: it cannot be changed now.</summary>
+    public const byte LevelFixed = 255;
+
+    /// <summary>A source's <see cref="MediaType.Mode"/> flag: the mode waits for Keep.</summary>
+    public const byte ModeAwaitingKeep = 1;
+
+    /// <summary>A source's <see cref="MediaType.Mode"/> flag: the driver is missing, so only duplicate works.</summary>
+    public const byte ModeNoDriver = 2;
+
+    private const int MaxLevel = 100;
+
     private const int HeaderLength = 5;
 
     /// <summary>A frame's sequence number, flags and delay, and at least one byte of video.</summary>
@@ -144,9 +175,10 @@ internal static class MediaWire
     /// <summary>
     /// Reads one record from the sink or from the source. An unknown type, a type that end does not send or a wrong
     /// length throws <see cref="InvalidDataException"/> before anything is allocated, and so does a control record with a
-    /// value out of range; the caller closes the socket. The control records cross only on the phone's screen's socket.
+    /// value out of range; the caller closes the socket. The control and level records cross only on the phone's screen's
+    /// socket; MODE, and a sink's ALIVE, only on the second screen's.
     /// </summary>
-    public static (MediaType Type, byte[] Payload) Read(Stream input, bool fromSink, bool phoneScreen = false)
+    public static (MediaType Type, byte[] Payload) Read(Stream input, bool fromSink, bool phoneScreen = false, bool secondScreen = false)
     {
         Span<byte> header = stackalloc byte[HeaderLength];
         input.ReadExactly(header);
@@ -161,7 +193,8 @@ internal static class MediaWire
             MediaType.Keyframe => (true, 0, 0),
             // Either end: a sink says why it is ending the stream.
             MediaType.State => (fromSink, 1, 1),
-            MediaType.Alive => (false, 0, 0),
+            // The second screen's sink sends it too.
+            MediaType.Alive => (secondScreen && fromSink, 0, 0),
             MediaType.Pointer when phoneScreen => (true, 5, 5),
             MediaType.Scroll when phoneScreen => (true, 8, 8),
             MediaType.Text when phoneScreen => (true, 1, MaxText),
@@ -170,6 +203,8 @@ internal static class MediaWire
             MediaType.Rate => (true, 2, 2),
             MediaType.Sound => (fromSink, 1, 1),
             MediaType.Audio => (false, 4, MaxAudio),
+            MediaType.Mode when secondScreen => (fromSink, fromSink ? 1 : 2, fromSink ? 1 : 2),
+            MediaType.Level when phoneScreen => (fromSink, 2, 2),
             _ => throw new InvalidDataException($"Unknown media record {header[0]}"),
         };
         if (rule.Sink != fromSink || length < rule.Min || length > rule.Max)
@@ -185,9 +220,13 @@ internal static class MediaWire
             MediaType.Rate => payload[0] is >= RateControl.MinFps and <= RateControl.MaxFps && payload[1] <= 1,
             MediaType.Pointer => payload[0] <= (byte)PointerState.Cancel,
             MediaType.Text => Typeable(payload),
-            MediaType.Key => payload[0] is >= (byte)PhoneKey.Back and <= (byte)PhoneKey.Cut && payload[1] <= 3,
+            MediaType.Key => payload[0] is >= (byte)PhoneKey.Back and <= (byte)PhoneKey.Notifications && payload[1] <= 3,
             MediaType.Control or MediaType.Sound => payload[0] <= 1,
             MediaType.Audio => payload.Length % 4 == 0,
+            MediaType.Mode => payload[0] <= (byte)SecondScreenMode.Extend
+                && (payload.Length == 1 || payload[1] <= (ModeAwaitingKeep | ModeNoDriver)),
+            MediaType.Level => payload[0] <= (byte)LevelKind.Brightness
+                && (payload[1] <= MaxLevel || (payload[1] == LevelFixed && !fromSink)),
             _ => true,
         };
         return inRange ? (type, payload) : throw new InvalidDataException($"Media record {header[0]} is out of range");

@@ -323,6 +323,8 @@ public enum Feature: String, CaseIterable {
     case camera = "cam"
     /// Network links only: the phone can watch the computer's camera, stream 4. A Mac does not offer it.
     case laptopCamera = "lapcam"
+    /// The computer can act on the second screen's MODE record, stream 5. Windows only.
+    case display = "display"
 }
 
 /// The first field of a `TextKind.netInfo`: a token the phone matches on, never prose. The raw value is literally the

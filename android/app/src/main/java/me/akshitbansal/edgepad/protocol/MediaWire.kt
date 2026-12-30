@@ -73,7 +73,34 @@ object MediaWire {
     /** Source, only while the sink asked: PCM, 48 kHz, stereo, signed 16-bit little-endian, interleaved. */
     const val AUDIO = 15
 
-    private const val MAX_KEY = 16
+    /**
+     * The second screen only. Sink: mode u8 (0 laptop only, 1 phone only, 2 duplicate, 3 extend), the user's choice.
+     * Source: the mode that is true now u8, flags u8 ([MODE_AWAITING_KEEP], [MODE_NO_DRIVER]).
+     */
+    const val MODE = 16
+
+    /**
+     * The phone's screen only, either way: kind u8 ([LEVEL_VOLUME], [LEVEL_BRIGHTNESS]), value u8 (0..100, or from the
+     * source [LEVEL_FIXED]). 17 stays reserved for TOUCH.
+     */
+    const val LEVEL = 18
+
+    const val MODE_LAPTOP_ONLY = 0
+    const val MODE_PHONE_ONLY = 1
+    const val MODE_DUPLICATE = 2
+    const val MODE_EXTEND = 3
+    const val MODE_AWAITING_KEEP = 1
+    const val MODE_NO_DRIVER = 2
+    const val LEVEL_VOLUME = 0
+    const val LEVEL_BRIGHTNESS = 1
+    const val LEVEL_FIXED = 255
+    private const val MAX_LEVEL = 100
+
+    /** The MEDIA_HELLO streams whose records differ from the others'. */
+    const val STREAM_PHONE_SCREEN = 2
+    const val STREAM_SECOND_SCREEN = 5
+
+    private const val MAX_KEY = 17
     private const val MAX_MODS = 3
 
     const val STATE_LIVE = 1
@@ -126,6 +153,8 @@ object MediaWire {
         fromSink: Boolean,
         /** Sound is read into this when it is the record's size; the record is then good until the next read. */
         spare: ByteArray? = null,
+        /** The socket's MEDIA_HELLO stream: MODE, LEVEL and a sink's ALIVE each belong to one. */
+        stream: Int = 0,
     ): Record {
         val type = input.readUnsignedByte()
         val length = Integer.reverseBytes(input.readInt())
@@ -133,7 +162,14 @@ object MediaWire {
             when (type) {
                 REQUEST, ACK, KEYFRAME, RATE, POINTER, SCROLL, TEXT, KEY -> fromSink
 
-                CONFIG, FRAME, ALIVE, CONTROL, AUDIO -> !fromSink
+                CONFIG, FRAME, CONTROL, AUDIO -> !fromSink
+
+                // The second screen's sink sends it too.
+                ALIVE -> !fromSink || stream == STREAM_SECOND_SCREEN
+
+                MODE -> stream == STREAM_SECOND_SCREEN
+
+                LEVEL -> stream == STREAM_PHONE_SCREEN
 
                 // Either end: a sink says why it is ending the stream, and asks for sound the source offers.
                 STATE, SOUND -> true
@@ -146,7 +182,8 @@ object MediaWire {
                 CONFIG -> 5..5
                 FRAME -> MIN_FRAME_LENGTH..MAX_LENGTH
                 STATE, CONTROL, SOUND -> 1..1
-                RATE -> 2..2
+                RATE, LEVEL -> 2..2
+                MODE -> if (fromSink) 1..1 else 2..2
                 POINTER -> 5..5
                 SCROLL -> 8..8
                 TEXT -> 1..MAX_TEXT
@@ -159,21 +196,40 @@ object MediaWire {
         }
         val payload = spare?.takeIf { type == AUDIO && it.size == length } ?: ByteArray(length)
         input.readFully(payload)
-        if (!inRange(type, payload)) throw StreamCorruptedException("Media record $type has a value out of range")
+        if (!inRange(type, payload, fromSink)) throw StreamCorruptedException("Media record $type has a value out of range")
         return Record(type, payload)
     }
 
     private fun inRange(
         type: Int,
         payload: ByteArray,
+        fromSink: Boolean,
     ): Boolean =
         when (type) {
+            MODE -> {
+                payload[0].toInt() in MODE_LAPTOP_ONLY..MODE_EXTEND &&
+                    (payload.size == 1 || payload[1].toInt() in 0..(MODE_AWAITING_KEEP or MODE_NO_DRIVER))
+            }
+
+            LEVEL -> {
+                val value = payload[1].toInt() and U8
+                payload[0].toInt() in LEVEL_VOLUME..LEVEL_BRIGHTNESS &&
+                    (value <= MAX_LEVEL || (value == LEVEL_FIXED && !fromSink))
+            }
+
+
             POINTER -> payload[0].toInt() in 0..MAX_POINTER_STATE
+
             KEY -> payload[0].toInt() in 1..MAX_KEY && payload[1].toInt() in 0..MAX_MODS
+
             CONTROL, SOUND -> payload[0].toInt() in 0..1
+
             TEXT -> isText(payload)
+
             RATE -> payload[0].toInt() and U8 in RATES && payload[1].toInt() in 0..1
+
             CONFIG -> payload[CONFIG_RATE_AT].toInt() and U8 in 1..RATES.last
+
             else -> true
         }
 

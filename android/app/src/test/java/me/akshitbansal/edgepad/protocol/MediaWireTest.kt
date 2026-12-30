@@ -25,12 +25,14 @@ class MediaWireTest {
         assertTrue("expected every record type, found ${records.size}", records.size >= 7)
         for (line in records) {
             val (words, bytes) = split(line)
+            val second = words.first() == "SECOND"
+            val rest = if (second) words.drop(1) else words
             // A record both ends may send is marked when the sink is the sender.
-            val marked = words.first() == "SINK"
-            val (type, payload) = parse(if (marked) words.drop(1) else words)
+            val marked = rest.first() == "SINK"
+            val (type, payload) = parse(if (marked) rest.drop(1) else rest)
             assertArrayEquals(line, bytes, MediaWire.encode(type, payload))
             val fromSink = marked || type in sinkOnly
-            val read = MediaWire.read(stream(bytes), fromSink)
+            val read = MediaWire.read(stream(bytes), fromSink, stream = kind(second))
             assertEquals(line, type, read.type)
             assertArrayEquals(line, payload, read.payload)
         }
@@ -42,7 +44,7 @@ class MediaWireTest {
             val (fields, bytes) = split(line)
             // The word names the end that reads, so the record came from the other one.
             assertThrows(line, StreamCorruptedException::class.java) {
-                MediaWire.read(stream(bytes), fields[1] == "source")
+                MediaWire.read(stream(bytes), fields[1] == "source", stream = kind("SECOND" in fields))
             }
         }
     }
@@ -96,6 +98,9 @@ class MediaWireTest {
         MediaWire.read(stream(byteArrayOf(4, 4, 0, 0, 0, 1)), true)
     }
 
+    private fun kind(second: Boolean): Int =
+        if (second) MediaWire.STREAM_SECOND_SCREEN else MediaWire.STREAM_PHONE_SCREEN
+
     private fun stream(bytes: ByteArray) = DataInputStream(ByteArrayInputStream(bytes))
 
     private fun split(line: String): Pair<List<String>, ByteArray> {
@@ -127,6 +132,9 @@ class MediaWireTest {
             "CONTROL" -> MediaWire.CONTROL to byteArrayOf(int(1).toByte())
             "SOUND" -> MediaWire.SOUND to byteArrayOf(int(1).toByte())
             "AUDIO" -> MediaWire.AUDIO to hex(fields[1])
+            // A sink's MODE is the choice alone; a source's carries its flags.
+            "MODE" -> MediaWire.MODE to fields.drop(1).map { it.toInt().toByte() }.toByteArray()
+            "LEVEL" -> MediaWire.LEVEL to byteArrayOf(int(1).toByte(), int(2).toByte())
             else -> error("Unknown fixture record ${fields[0]}")
         }
     }

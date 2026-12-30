@@ -647,6 +647,9 @@ enum class Feature(
 
     /** Network links only: the phone can watch the laptop's camera, stream 4. */
     LAPTOP_CAMERA("lapcam"),
+
+    /** The laptop can act on the second screen's MODE record, stream 5. */
+    DISPLAY("display"),
     ;
 
     companion object {

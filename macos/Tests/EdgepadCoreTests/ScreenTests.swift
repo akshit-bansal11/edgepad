@@ -28,6 +28,10 @@ final class MediaWireTests: XCTestCase {
         case "ALIVE": return (.alive, [], false)
         case "SOUND": return (.sound, [UInt8(try number(1))], false)
         case "AUDIO": return (.audio, hex(fields[1]), false)
+        // A sink's MODE is the choice alone; a source's carries its flags.
+        case "MODE":
+            return (.mode, try (1..<fields.count).map { UInt8(try number($0)) }, fields.count == 2)
+        case "LEVEL": return (.level, [UInt8(try number(1)), UInt8(try number(2))], false)
         case "RATE": return (.rate, [UInt8(try number(1)), UInt8(try number(2))], true)
         default: throw MediaWire.Refused()
         }
@@ -37,26 +41,31 @@ final class MediaWireTests: XCTestCase {
         for line in try Fixtures.lines("media-vectors.txt") {
             let (fields, whole) = split(line)
             var bytes = whole
+            let second = fields.contains("SECOND")
+            func next(_ fromSink: Bool) throws -> MediaRecord? {
+                try MediaWire.next(&bytes, fromSink: fromSink, phoneScreen: !second, secondScreen: second)
+            }
             if fields[0] == "REJECT" {
                 // The word names the end that reads, so the record came from the other one.
-                XCTAssertThrowsError(try MediaWire.next(&bytes, fromSink: fields[1] == "source"), line)
+                XCTAssertThrowsError(try next(fields[1] == "source"), line)
                 continue
             }
             // A leading SINK: a record the sink sends that a source also may.
-            let bySink = fields[0] == "SINK"
+            let words = second ? Array(fields.dropFirst()) : fields
+            let bySink = words[0] == "SINK"
             // Control of the phone's screen: a Mac has no window for it, so it refuses these as any record not its own.
-            if ["POINTER", "SCROLL", "TEXT", "KEY", "CONTROL"].contains(fields[bySink ? 1 : 0]) {
-                XCTAssertThrowsError(try MediaWire.next(&bytes, fromSink: bySink), line)
+            if ["POINTER", "SCROLL", "TEXT", "KEY", "CONTROL"].contains(words[bySink ? 1 : 0]) {
+                XCTAssertThrowsError(try next(bySink), line)
                 continue
             }
 
-            var expected = try record(bySink ? Array(fields.dropFirst()) : fields)
+            var expected = try record(bySink ? Array(words.dropFirst()) : words)
             if bySink {
                 expected.fromSink = true
             }
             XCTAssertEqual(MediaWire.encode(expected.type, expected.payload), bytes, line)
             XCTAssertEqual(
-                try MediaWire.next(&bytes, fromSink: expected.fromSink),
+                try next(expected.fromSink),
                 MediaRecord(type: expected.type, payload: expected.payload), line)
             XCTAssertEqual(bytes, [], line)
         }

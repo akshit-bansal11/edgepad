@@ -3,6 +3,7 @@
 # NAME field ... = the whole record in hex. FRAME is: seq, flags, delayMs, then the Annex B bytes as one hex run.
 # A record the sink sends that a source also may (STATE) is marked with a leading SINK.
 # REJECT lines must be refused. The word after REJECT is the end that is reading, sink or source.
+# Lines are read as the phone's screen's socket; one with the word SECOND as the second screen's (stream 5).
 
 REQUEST 1920 1080 = 01 04 00 00 00 80 07 38 04
 CONFIG 1280 720 30 = 02 05 00 00 00 00 05 d0 02 1e
@@ -37,12 +38,12 @@ SINK TEXT 6869 = 0a 02 00 00 00 68 69
 SINK KEY 5 2 = 0b 02 00 00 00 05 02
 CONTROL 1 = 0c 01 00 00 00 01
 
-# POINTER state 4, an empty TEXT, a TEXT of 1025 bytes, KEY 0, KEY 17, KEY mods 4; CONTROL 2 and a POINTER to a sink.
+# POINTER state 4, an empty TEXT, a TEXT of 1025 bytes, KEY 0, KEY 18, KEY mods 4; CONTROL 2 and a POINTER to a sink.
 REJECT source = 08 05 00 00 00 04 00 00 00 00
 REJECT source = 0a 00 00 00 00
 REJECT source = 0a 01 04 00 00
 REJECT source = 0b 02 00 00 00 00 00
-REJECT source = 0b 02 00 00 00 11 00
+REJECT source = 0b 02 00 00 00 12 00
 REJECT source = 0b 02 00 00 00 05 04
 REJECT sink = 0c 01 00 00 00 02
 REJECT sink = 08 05 00 00 00 01 00 80 ff ff
@@ -72,3 +73,46 @@ REJECT sink = 0f 00 00 00 00
 REJECT sink = 0f 06 00 00 00 01 00 ff ff 01 00
 REJECT sink = 0f 04 1e 00 00
 REJECT source = 0f 04 00 00 00 01 00 ff ff
+
+# KEY 17: Notifications.
+SINK KEY 17 0 = 0b 02 00 00 00 11 00
+
+# The phone's screen only: LEVEL kind value. 255, from the phone alone: cannot be changed now.
+LEVEL 0 0 = 12 02 00 00 00 00 00
+LEVEL 0 255 = 12 02 00 00 00 00 ff
+LEVEL 1 100 = 12 02 00 00 00 01 64
+SINK LEVEL 0 100 = 12 02 00 00 00 00 64
+SINK LEVEL 1 50 = 12 02 00 00 00 01 32
+
+# Kind 2, value 101, a laptop's 255, short and long, on the second screen; 17 is reserved.
+REJECT sink = 12 02 00 00 00 02 00
+REJECT sink = 12 02 00 00 00 00 65
+REJECT source = 12 02 00 00 00 02 00
+REJECT source = 12 02 00 00 00 00 65
+REJECT source = 12 02 00 00 00 00 ff
+REJECT sink = 12 01 00 00 00 00
+REJECT source = 12 03 00 00 00 00 00 00
+REJECT sink SECOND = 12 02 00 00 00 00 00
+REJECT sink = 11 00 00 00 00
+REJECT source = 11 00 00 00 00
+
+# The second screen only: the sink's choice, MODE mode; the source's word, MODE mode flags. Its sink sends ALIVE too.
+SECOND SINK MODE 0 = 10 01 00 00 00 00
+SECOND SINK MODE 3 = 10 01 00 00 00 03
+SECOND MODE 1 1 = 10 02 00 00 00 01 01
+SECOND MODE 2 2 = 10 02 00 00 00 02 02
+SECOND MODE 3 0 = 10 02 00 00 00 03 00
+SECOND SINK ALIVE = 07 00 00 00 00
+SECOND ALIVE = 07 00 00 00 00
+
+# Mode 4, flags 4, each end's record at the other's length, not on the second screen; no control or level on it.
+REJECT source SECOND = 10 01 00 00 00 04
+REJECT source SECOND = 10 02 00 00 00 03 00
+REJECT sink SECOND = 10 02 00 00 00 04 00
+REJECT sink SECOND = 10 02 00 00 00 00 04
+REJECT sink SECOND = 10 01 00 00 00 03
+REJECT source SECOND = 10 00 00 00 00
+REJECT sink = 10 02 00 00 00 03 00
+REJECT source = 10 01 00 00 00 03
+REJECT source SECOND = 0b 02 00 00 00 01 00
+REJECT sink SECOND = 0c 01 00 00 00 01

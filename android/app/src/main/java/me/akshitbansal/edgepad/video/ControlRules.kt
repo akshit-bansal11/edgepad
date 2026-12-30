@@ -34,6 +34,7 @@ enum class LaptopKey {
     SELECT_ALL,
     COPY,
     CUT,
+    NOTIFICATIONS,
 }
 
 /** One input record. [x] and [y] are 0 to 65535 across the picture. */
@@ -140,10 +141,13 @@ data class ControlGate(
         if (allows(input)) act(input) else release()
     }
 
-    // Back, Home and Recents only take the phone away from a question.
+    // Back, Home, Recents and Notifications only take the phone away from a question.
     private fun leaves(input: ControlInput): Boolean =
         input is ControlInput.Key &&
-            (input.key == LaptopKey.BACK || input.key == LaptopKey.HOME || input.key == LaptopKey.RECENTS)
+            (
+                input.key == LaptopKey.BACK || input.key == LaptopKey.HOME || input.key == LaptopKey.RECENTS ||
+                    input.key == LaptopKey.NOTIFICATIONS
+            )
 
     // Beside a setting: what only touches and edits the focused field, so the settings search can be typed in. No
     // guarded setting is a field, and no other key may reach a focused switch.

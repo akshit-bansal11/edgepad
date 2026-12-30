@@ -17,12 +17,14 @@ public sealed class MediaWireTests
     public void RoundTripsTheGoldenBytes(string line)
     {
         var (fields, bytes) = Split(line);
+        var second = fields[0] == "SECOND";
+        fields = second ? fields[1..] : fields;
         var bySink = fields[0] == "SINK";
         var (type, payload, fromSink) = Parse(bySink ? fields[1..] : fields);
         fromSink |= bySink;
 
         Assert.Equal(bytes, MediaWire.Encode(type, payload));
-        var read = MediaWire.Read(new MemoryStream(bytes), fromSink, phoneScreen: true);
+        var read = MediaWire.Read(new MemoryStream(bytes), fromSink, phoneScreen: !second, secondScreen: second);
         Assert.Equal(type, read.Type);
         Assert.Equal(payload, read.Payload);
     }
@@ -34,7 +36,9 @@ public sealed class MediaWireTests
         var (fields, bytes) = Split(line);
 
         // The word names the end that reads, so the record came from the other one.
-        Assert.Throws<InvalidDataException>(() => MediaWire.Read(new MemoryStream(bytes), fields[1] == "source", phoneScreen: true));
+        var second = fields.Contains("SECOND");
+        Assert.Throws<InvalidDataException>(() =>
+            MediaWire.Read(new MemoryStream(bytes), fields[1] == "source", phoneScreen: !second, secondScreen: second));
     }
 
     [Theory]
@@ -116,6 +120,9 @@ public sealed class MediaWireTests
             "STATE" => (MediaType.State, [(byte)Field(1)], false),
             "ALIVE" => (MediaType.Alive, [], false),
             "SOUND" => (MediaType.Sound, [(byte)Field(1)], false),
+            // A sink's MODE is the choice alone; a source's carries its flags.
+            "MODE" => (MediaType.Mode, fields.Length == 2 ? [(byte)Field(1)] : [(byte)Field(1), (byte)Field(2)], fields.Length == 2),
+            "LEVEL" => (MediaType.Level, [(byte)Field(1), (byte)Field(2)], false),
             "AUDIO" => (MediaType.Audio, Convert.FromHexString(fields[1]), false),
             "RATE" => (MediaType.Rate, [(byte)Field(1), (byte)Field(2)], true),
             _ => throw new InvalidDataException($"Unknown fixture record {fields[0]}"),

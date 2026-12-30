@@ -254,6 +254,7 @@ class LaptopControlService : AccessibilityService() {
             LaptopKey.BACK -> performGlobalAction(GLOBAL_ACTION_BACK)
             LaptopKey.HOME -> performGlobalAction(GLOBAL_ACTION_HOME)
             LaptopKey.RECENTS -> performGlobalAction(GLOBAL_ACTION_RECENTS)
+            LaptopKey.NOTIFICATIONS -> performGlobalAction(GLOBAL_ACTION_NOTIFICATIONS)
             else -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) editorKey(input) else fieldKey(input)
         }
     }
