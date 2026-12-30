@@ -1193,4 +1193,7 @@
   <data name="Display_SetupFailed" xml:space="preserve">
     <value>Het schermstuurprogramma is niet gewijzigd</value>
   </data>
+  <data name="Bar_AllowBrightness" xml:space="preserve">
+    <value>Sta dit toe op de telefoon: daar staat een melding.</value>
+  </data>
 </root>

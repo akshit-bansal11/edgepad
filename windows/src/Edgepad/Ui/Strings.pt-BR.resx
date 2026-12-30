@@ -1212,4 +1212,7 @@ Os celulares confiáveis foram esquecidos, mas não foi possível redefinir o PI
   <data name="Display_SetupFailed" xml:space="preserve">
     <value>O driver de tela não foi alterado</value>
   </data>
+  <data name="Bar_AllowBrightness" xml:space="preserve">
+    <value>Permita isso no telefone: há uma notificação.</value>
+  </data>
 </root>

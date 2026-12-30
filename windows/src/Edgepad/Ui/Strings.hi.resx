@@ -1212,4 +1212,7 @@
   <data name="Display_SetupFailed" xml:space="preserve">
     <value>डिस्प्ले ड्राइवर नहीं बदला गया</value>
   </data>
+  <data name="Bar_AllowBrightness" xml:space="preserve">
+    <value>फ़ोन पर इसकी अनुमति दें: वहाँ एक सूचना है।</value>
+  </data>
 </root>

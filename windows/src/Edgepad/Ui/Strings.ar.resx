@@ -1212,4 +1212,7 @@
   <data name="Display_SetupFailed" xml:space="preserve">
     <value>لم يتغير برنامج تشغيل الشاشة</value>
   </data>
+  <data name="Bar_AllowBrightness" xml:space="preserve">
+    <value>اسمح بذلك على الهاتف: يوجد إشعار هناك.</value>
+  </data>
 </root>

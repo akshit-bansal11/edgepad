@@ -314,7 +314,8 @@ internal sealed class PhoneBar : Panel
                 _ => Strings.Window_Sound,
             };
             var forbidden = !allowed && BarRules.NeedsControl(item);
-            var shut = (item == BarItem.Volume && !volume) || (item == BarItem.Brightness && !brightness);
+            var shut = item is BarItem.Volume or BarItem.Brightness
+                && BarRules.Use(item, allowed, item == BarItem.Volume ? volume : brightness) == LevelUse.Shut;
             button.Off = forbidden || shut;
             var tip = forbidden ? Strings.Bar_NeedsControl
                 : shut ? Strings.Bar_AllowOnPhone

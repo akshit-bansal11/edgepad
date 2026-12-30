@@ -62,6 +62,15 @@ public sealed class PhoneBarTests
         Assert.Equal((EscapeDoes)does, BarRules.Escape(control, full));
 
     [Fact]
+    public void BrightnessThePhoneMayNotSetAsksWithControlAndSlidesOnceItHasAValue()
+    {
+        Assert.Equal(LevelUse.Ask, BarRules.Use(BarItem.Brightness, allowed: true, known: false));
+        Assert.Equal(LevelUse.NoControl, BarRules.Use(BarItem.Brightness, allowed: false, known: false));
+        Assert.Equal(LevelUse.Slide, BarRules.Use(BarItem.Brightness, allowed: true, known: true));
+        Assert.Equal(LevelUse.Shut, BarRules.Use(BarItem.Volume, allowed: true, known: false));
+    }
+
+    [Fact]
     public void ALevelLeavesAtMostEveryFiftyMillisecondsAndTheLastAlways()
     {
         var throttle = new LevelThrottle();

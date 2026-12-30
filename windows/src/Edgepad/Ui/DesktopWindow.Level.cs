@@ -11,6 +11,10 @@ internal sealed partial class DesktopWindow
 {
     private const int LevelStep = 5;
     private const int SliderWide = 220;
+    private const int AskEveryMs = 5000;
+
+    // Sent only to be refused: a phone that may not dim asks its owner instead of setting it.
+    private const byte AnyLevel = 50;
 
     // UI thread only, by LevelKind.
     private readonly byte[] levels = [MediaWire.LevelFixed, MediaWire.LevelFixed];
@@ -19,6 +23,7 @@ internal sealed partial class DesktopWindow
     private TrackBar? slider;
     private LevelKind sliding;
     private bool fromPhone;
+    private long askedAt = -AskEveryMs;
 
     /// <summary>What the phone says a level is, or that it cannot be changed. UI thread.</summary>
     public void Level(PhoneControl control, LevelKind kind, byte value)
@@ -70,7 +75,8 @@ internal sealed partial class DesktopWindow
     // The wheel over a level's button, a notch up or down.
     private void Wheeled(BarItem item, int delta)
     {
-        if (item is not (BarItem.Volume or BarItem.Brightness) || bar[item].Off || delta == 0)
+        if (item is not (BarItem.Volume or BarItem.Brightness) || bar[item].Off || delta == 0
+            || levels[(int)KindOf(item)] == MediaWire.LevelFixed)
         {
             return;
         }
@@ -118,6 +124,14 @@ internal sealed partial class DesktopWindow
     private void ToggleSlider(BarItem item)
     {
         var kind = KindOf(item);
+
+        // An unusable button is never pressed: an unknown value here is a brightness to be allowed.
+        if (levels[(int)kind] == MediaWire.LevelFixed)
+        {
+            AskToDim();
+            return;
+        }
+
         if (slider is { Visible: true } && sliding == kind)
         {
             CloseSlider();
@@ -167,6 +181,20 @@ internal sealed partial class DesktopWindow
         {
             slider.Focus();
         }
+    }
+
+    private void AskToDim()
+    {
+        var now = Environment.TickCount64;
+        if (now - askedAt < AskEveryMs)
+        {
+            return;
+        }
+
+        askedAt = now;
+        CloseSlider();
+        input?.Level(LevelKind.Brightness, AnyLevel);
+        ShowHint(Strings.Bar_AllowBrightness);
     }
 
     private void CloseSlider()

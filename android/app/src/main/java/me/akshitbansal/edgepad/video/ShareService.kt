@@ -204,10 +204,9 @@ class ShareService : Service() {
         return builder.build()
     }
 
-    /** Once ever: a notification whose button leads to Android's page where brightness is allowed. */
-    private fun askToDim(settings: Settings) {
-        if (settings.brightnessAsked || !canNotify(this)) return
-        settings.brightnessAsked = true
+    /** A notification whose button leads to Android's page where brightness is allowed, each time the laptop asks. */
+    private fun askToDim() {
+        if (!canNotify(this)) return
         val icon = Icon.createWithResource(this, R.drawable.ic_notification)
         val open = openBrightnessIntent(this)
         val name = getString(R.string.control_brightness_open)
@@ -335,7 +334,7 @@ class ShareService : Service() {
         ) {
             if (!controlAllowed() || dark || locked()) return
             if (kind == MediaWire.LEVEL_BRIGHTNESS && !levels.mayDim) {
-                main.post { askToDim(settings) }
+                main.post { askToDim() }
                 return
             }
             levels.set(kind, value)

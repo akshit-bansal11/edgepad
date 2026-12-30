@@ -1212,4 +1212,7 @@ Wi-Fi 和 USB 配对未能忘记：它们的文件无法删除或清空。Edgepa
   <data name="Display_SetupFailed" xml:space="preserve">
     <value>显示驱动程序未更改</value>
   </data>
+  <data name="Bar_AllowBrightness" xml:space="preserve">
+    <value>请在手机上允许：手机上有一条通知。</value>
+  </data>
 </root>

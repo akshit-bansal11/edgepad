@@ -1212,4 +1212,7 @@ Die vertrauten Handys wurden vergessen, aber die PIN konnte nicht zurückgesetzt
   <data name="Display_SetupFailed" xml:space="preserve">
     <value>Der Bildschirmtreiber wurde nicht geändert</value>
   </data>
+  <data name="Bar_AllowBrightness" xml:space="preserve">
+    <value>Auf dem Telefon erlauben: Dort ist eine Benachrichtigung.</value>
+  </data>
 </root>

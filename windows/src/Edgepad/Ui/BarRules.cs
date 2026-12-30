@@ -24,6 +24,22 @@ internal enum EscapeDoes
     Close,
 }
 
+/// <summary>What a level's button does now.</summary>
+internal enum LevelUse
+{
+    /// <summary>Grey: control from the laptop is off.</summary>
+    NoControl,
+
+    /// <summary>Grey: the phone cannot change it, and there is nothing to allow.</summary>
+    Shut,
+
+    /// <summary>A click asks the phone to allow it.</summary>
+    Ask,
+
+    /// <summary>A slider and the wheel set it.</summary>
+    Slide,
+}
+
 /// <summary>The bar's rules apart from the window, so that they can be tested.</summary>
 internal static class BarRules
 {
@@ -40,6 +56,15 @@ internal static class BarRules
     /// <summary>Back on a phone that takes control; else out of full screen first, and only then the window closes.</summary>
     public static EscapeDoes Escape(bool control, bool full) =>
         control ? EscapeDoes.PhoneBack : full ? EscapeDoes.LeaveFullScreen : EscapeDoes.Close;
+
+    /// <param name="item">Volume or brightness.</param>
+    /// <param name="allowed">The phone allows control.</param>
+    /// <param name="known">The phone gave a value; not 255.</param>
+    public static LevelUse Use(BarItem item, bool allowed, bool known) =>
+        !allowed ? LevelUse.NoControl
+        : known ? LevelUse.Slide
+        : item == BarItem.Brightness ? LevelUse.Ask
+        : LevelUse.Shut;
 
     /// <summary>Works on the phone only while it allows control from the laptop.</summary>
     public static bool NeedsControl(BarItem item) => item <= BarItem.Brightness;

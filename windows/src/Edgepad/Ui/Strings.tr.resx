@@ -1202,4 +1202,7 @@ Güvenilen telefonlar unutuldu ama PIN sıfırlanamadı: bir ayar dosyası kald�
   <data name="Display_SetupFailed" xml:space="preserve">
     <value>Ekran sürücüsü değiştirilmedi</value>
   </data>
+  <data name="Bar_AllowBrightness" xml:space="preserve">
+    <value>Telefonda izin verin: orada bir bildirim var.</value>
+  </data>
 </root>

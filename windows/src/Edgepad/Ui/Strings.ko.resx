@@ -1212,4 +1212,7 @@ Wi-Fi 및 USB 페어링을 등록 해제하지 못했어요. 파일을 삭제하
   <data name="Display_SetupFailed" xml:space="preserve">
     <value>디스플레이 드라이버가 변경되지 않았습니다</value>
   </data>
+  <data name="Bar_AllowBrightness" xml:space="preserve">
+    <value>휴대전화에서 허용하세요. 알림이 있습니다.</value>
+  </data>
 </root>

@@ -1212,4 +1212,7 @@ Les téléphones approuvés ont été oubliés, mais le code PIN n’a pas pu ê
   <data name="Display_SetupFailed" xml:space="preserve">
     <value>Le pilote d’écran n’a pas été modifié</value>
   </data>
+  <data name="Bar_AllowBrightness" xml:space="preserve">
+    <value>Autorisez-le sur le téléphone : une notification vous y attend.</value>
+  </data>
 </root>

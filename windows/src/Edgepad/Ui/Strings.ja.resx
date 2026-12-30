@@ -1212,4 +1212,7 @@ Wi-FiとUSBのペアリングの登録を解除できませんでした。ファ
   <data name="Display_SetupFailed" xml:space="preserve">
     <value>ディスプレイドライバーは変更されませんでした</value>
   </data>
+  <data name="Bar_AllowBrightness" xml:space="preserve">
+    <value>スマホで許可してください。通知が届いています。</value>
+  </data>
 </root>
