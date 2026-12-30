@@ -9,7 +9,7 @@ name: Claude Review
 # one-click GitHub suggestion where the fix is a local replacement. The check fails while problems remain; a new
 # push reviews again.
 #
-# Not ours (a fork, claude/outside-*, a pr-N branch from claude.yml, Dependabot): not reviewed here. claude-tldr.yml
+# Not ours (a fork, claude/outside-*, Dependabot): not reviewed here. claude-tldr.yml
 # summarises forks, and these merge only on the owner's word. The check passes so the owner can still merge them.
 #
 # Escape hatch: when the review cannot run (usage limit, outage) and a fix is urgent, add the review-skipped label.
