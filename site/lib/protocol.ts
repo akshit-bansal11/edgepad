@@ -555,6 +555,7 @@ const FEATURE_DOCS: Record<string, string> = {
   PHONE_SCREEN: "The laptop can show the phone’s screen.",
   CAMERA: "The laptop can use the phone’s camera.",
   LAPTOP_CAMERA: "The laptop lets the phone watch its camera.",
+  DISPLAY: "The laptop can use the phone as a second screen.",
 };
 
 const SIGN_STATUS_DOCS: Record<string, string> = {
