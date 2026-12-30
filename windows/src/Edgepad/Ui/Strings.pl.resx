@@ -1120,7 +1120,7 @@ Zaufane telefony zapomniano, ale nie udało się zresetować PIN: nie można by�
     <value>Skonfiguruj kamerę &amp;internetową</value>
   </data>
   <data name="Menu_CameraUnsupported" xml:space="preserve">
-    <value>Kamera wymaga Windows 11</value>
+    <value>Windows nie pozwala tu na kamerę</value>
   </data>
   <data name="Menu_OldPhone" xml:space="preserve">
     <value>Zaktualizuj Edgepad na telefonie</value>

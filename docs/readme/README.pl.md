@@ -60,7 +60,7 @@ To aplikacja na chwile, gdy laptop stoi po drugiej stronie pokoju, a nie pod Two
 
 - **Ekran laptopa na telefonie.** Oglądaj go i dotykaj, z laptopa z Windows lub Mac albo Linuxa na X11. Zablokowany laptop nigdy nie jest pokazywany.
 - **Ekran telefonu na laptopie z Windows.** Android pyta za każdym razem. Sterowanie z laptopa jest wyłączone, dopóki go nie włączysz.
-- **Telefon jako kamera internetowa** (Windows 11). Wybierz Edgepad Camera w Zoom, Meet, Teams lub aplikacji Aparat.
+- **Telefon jako kamera internetowa** (Windows 10 i 11). Wybierz Edgepad Camera w Zoom, Meet, Teams lub OBS. Aplikacja Aparat systemu Windows pokazuje ją tylko w Windows 11.
 - **Kamera laptopa z Windows na telefonie.** Wyłączona, dopóki nie zezwolisz na nią na laptopie.
 
 **Udostępnianie**

@@ -60,7 +60,7 @@ Ele foi feito para quando o notebook está do outro lado do cômodo em vez de na
 
 - **A tela do notebook no celular.** Veja e toque, de um notebook Windows ou Mac, ou Linux em X11. Um notebook bloqueado nunca é mostrado.
 - **A tela do celular em um notebook Windows.** O Android pergunta toda vez. O controle pelo notebook fica desativado até você ligar.
-- **O celular como webcam** (Windows 11). Escolha Edgepad Camera no Zoom, Meet, Teams ou no app Câmera.
+- **O celular como webcam** (Windows 10 e 11). Escolha Edgepad Camera no Zoom, Meet, Teams ou OBS. O app Câmera do Windows só a mostra no Windows 11.
 - **A câmera do notebook Windows no celular.** Desativada até você permitir no notebook.
 
 **Compartilhamento**

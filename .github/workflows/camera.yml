@@ -34,15 +34,23 @@ jobs:
       - name: Format
         run: cargo fmt --all --check
       - name: Lint
-        run: cargo clippy --all-targets --locked -- -D warnings
+        run: |
+          cargo clippy --all-targets --locked -- -D warnings
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          cargo clippy --all-targets --locked -p edgepad-camera-source --target i686-pc-windows-msvc -- -D warnings
       - name: Unit tests
         run: cargo test --locked
       - name: Build the source, then everything with it inside setup
         run: |
           cargo build --release --locked -p edgepad-camera-source
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          cargo build --release --locked -p edgepad-camera-source --target i686-pc-windows-msvc
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
           $env:EDGEPAD_CAMERA_DLL = "$PWD/target/release/edgepad_camera.dll"
+          $env:EDGEPAD_CAMERA_DLL32 = "$PWD/target/i686-pc-windows-msvc/release/edgepad_camera.dll"
           cargo build --release --locked
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Get-Item $env:EDGEPAD_CAMERA_DLL, $env:EDGEPAD_CAMERA_DLL32, target/release/edgepad-camera-setup.exe | ForEach-Object { "$($_.Length) $($_.FullName)" }
       - name: Decoder figures and memory (release)
         run: |
           cargo test --release --locked -p edgepad-camera-host --lib -- --nocapture --test-threads=1 pipeline_tests
@@ -116,6 +124,7 @@ jobs:
           cargo build --release --locked -p edgepad-camera-source
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           $env:EDGEPAD_CAMERA_DLL = "$PWD/target/release/edgepad_camera.dll"
+          $env:EDGEPAD_CAMERA_DLL32 = "$PWD/target/i686-pc-windows-msvc/release/edgepad_camera.dll"
           cargo build --release --locked -p edgepad-camera-setup
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           New-Item ../windows/src/Edgepad/Desktop -ItemType Directory -Force | Out-Null
@@ -150,3 +159,87 @@ jobs:
             camera/target/release/edgepad-camera-setup.exe
             camera/target/release/edgepad-camera-test.exe
           if-no-files-found: error
+
+  # The camera of Windows 10: the DirectShow filter. This runner's build (20348) is below 22000, so setup and the host
+  # take that way by themselves.
+  windows10:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: camera
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Toolchain (rust-toolchain.toml)
+        run: rustup show
+      - name: Unit tests, 64-bit and 32-bit
+        run: |
+          $ver = [Environment]::OSVersion.Version
+          Write-Host "Windows $ver"
+          if ($ver.Build -ge 22000) { throw 'this runner has the Windows 11 camera' }
+          cargo test --locked -p edgepad-camera-source -p edgepad-camera-common
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          cargo test --locked -p edgepad-camera-source -p edgepad-camera-common --target i686-pc-windows-msvc
+      - name: Build
+        run: |
+          cargo build --release --locked -p edgepad-camera-source
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          cargo build --release --locked -p edgepad-camera-source --target i686-pc-windows-msvc
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $env:EDGEPAD_CAMERA_DLL = "$PWD/target/release/edgepad_camera.dll"
+          $env:EDGEPAD_CAMERA_DLL32 = "$PWD/target/i686-pc-windows-msvc/release/edgepad_camera.dll"
+          cargo build --release --locked -p edgepad-camera-setup
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          cargo build --release --locked -p edgepad-camera-host
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          cargo test --release --locked -p edgepad-camera-source --test directshow --no-run
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          cargo test --release --locked -p edgepad-camera-source --test directshow --target i686-pc-windows-msvc --no-run
+      - name: Install, and read the camera as a capture program does, 64-bit and 32-bit
+        run: |
+          ./target/release/edgepad-camera-setup.exe install | Out-Host
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $said = '' | ./target/release/edgepad-camera-host.exe | Out-String
+          if ($said -notmatch '"ready"') { throw "the camera program said $said" }
+          foreach ($target in @(), @('--target', 'i686-pc-windows-msvc')) {
+            $host_ = Start-Process ./target/release/edgepad-camera-test.exe -ArgumentList 600 -PassThru -NoNewWindow
+            $env:EDGEPAD_CAMERA_HOST_PID = $host_.Id
+            cargo test --release --locked -p edgepad-camera-source --test directshow @target -- --ignored --nocapture frames_move
+            $code = $LASTEXITCODE
+            if (-not $host_.HasExited) { $host_.Kill() }
+            if ($code) { exit $code }
+          }
+      - name: Remove, and nothing is left
+        run: |
+          ./target/release/edgepad-camera-setup.exe remove | Out-Host
+          if ($LASTEXITCODE -notin 0, 3) { exit 1 }
+          foreach ($target in @(), @('--target', 'i686-pc-windows-msvc')) {
+            cargo test --release --locked -p edgepad-camera-source --test directshow @target -- --ignored --nocapture the_camera_is_gone
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
+          $id = '{5C9E1B70-2A4D-4E36-9B8F-0D6A7C14E2A9}'
+          foreach ($classes in 'HKLM:\SOFTWARE\Classes\CLSID', 'HKLM:\SOFTWARE\Classes\WOW6432Node\CLSID') {
+            foreach ($key in "$classes\$id", "$classes\{860BB310-5D01-11D0-BD3B-00A0C911CE86}\Instance\$id") {
+              if (Test-Path $key) { throw "$key is left" }
+            }
+          }
+          if (Get-ChildItem "$env:ProgramFiles\Edgepad\camera\*.dll" -ErrorAction Ignore) { throw 'a DLL is left' }
+          exit 0
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          cache: true
+          cache-dependency-path: '**/packages.lock.json'
+      - name: Setup as the app runs it
+        run: |
+          New-Item ../windows/src/Edgepad/Desktop -ItemType Directory -Force | Out-Null
+          Copy-Item target/release/edgepad_camera.dll, target/release/edgepad-camera-setup.exe, target/release/edgepad-camera-host.exe ../windows/src/Edgepad/Desktop/
+          Set-Location ..
+          dotnet test --project windows/tests/Edgepad.Tests -c Release --filter-class "*CameraSetupRunTests" --explicit only
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          camera/target/release/edgepad-camera-setup.exe remove | Out-Host
+          if ($LASTEXITCODE -notin 0, 3) { exit 1 }
+          exit 0

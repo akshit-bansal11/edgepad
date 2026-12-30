@@ -1120,7 +1120,7 @@ Wi-Fi 和 USB 配对未能忘记：它们的文件无法删除或清空。Edgepa
     <value>设置网络摄像头(&amp;W)</value>
   </data>
   <data name="Menu_CameraUnsupported" xml:space="preserve">
-    <value>网络摄像头需要 Windows 11</value>
+    <value>此 Windows 不允许使用网络摄像头</value>
   </data>
   <data name="Menu_OldPhone" xml:space="preserve">
     <value>请更新手机上的 Edgepad</value>

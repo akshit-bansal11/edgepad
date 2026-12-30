@@ -60,7 +60,7 @@ Edgepad is bedoeld voor de momenten waarop de laptop aan de andere kant van de k
 
 - **Het laptopscherm op de telefoon.** Bekijk en bedien het, van een Windows- of Mac-laptop, of Linux met X11. Een vergrendelde laptop wordt nooit getoond.
 - **Het telefoonscherm op een Windows-laptop.** Android vraagt het elke keer. Bediening vanaf de laptop staat uit tot je die aanzet.
-- **De telefoon als webcam** (Windows 11). Kies Edgepad Camera in Zoom, Meet, Teams of de Camera-app.
+- **De telefoon als webcam** (Windows 10 en 11). Kies Edgepad Camera in Zoom, Meet, Teams of OBS. De Camera-app van Windows toont hem alleen op Windows 11.
 - **De camera van de Windows-laptop op de telefoon.** Uit tot je die op de laptop toestaat.
 
 **Delen**

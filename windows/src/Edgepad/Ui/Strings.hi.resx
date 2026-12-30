@@ -1120,7 +1120,7 @@
     <value>वेबकैम सेट अप करें (&amp;W)</value>
   </data>
   <data name="Menu_CameraUnsupported" xml:space="preserve">
-    <value>वेबकैम के लिए Windows 11 चाहिए</value>
+    <value>Windows यहाँ वेबकैम की अनुमति नहीं देता</value>
   </data>
   <data name="Menu_OldPhone" xml:space="preserve">
     <value>अपने फ़ोन पर Edgepad अपडेट करें</value>

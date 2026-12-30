@@ -60,7 +60,7 @@
 
 - **휴대전화에서 노트북 화면.** Windows나 Mac 노트북, 또는 X11의 Linux 화면을 보고 터치해요. 잠긴 노트북은 절대 보이지 않아요.
 - **Windows 노트북에서 휴대전화 화면.** Android가 매번 물어봐요. 노트북에서의 조작은 켜기 전까지 꺼져 있어요.
-- **휴대전화를 웹캠으로** (Windows 11). Zoom, Meet, Teams 또는 카메라 앱에서 Edgepad Camera를 선택하세요.
+- **휴대전화를 웹캠으로** (Windows 10 및 11). Zoom, Meet, Teams 또는 OBS에서 Edgepad Camera를 선택하세요. Windows 카메라 앱에는 Windows 11에서만 표시됩니다.
 - **휴대전화에서 Windows 노트북 카메라.** 노트북에서 허용하기 전까지 꺼져 있어요.
 
 **공유**

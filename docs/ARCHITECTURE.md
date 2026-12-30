@@ -136,6 +136,15 @@ Stream 5 is Act as display (Windows only): the same streamer with a monitor of i
 
 Stream 2 is the other way round: the phone is the source and `Ui/DesktopWindow` shows what `Streaming/H264Decoder` decodes on the video card of the monitor the window is on. The picture stays there: `CardPicture` turns it into BGRA with the video processor and presents it through a flip-model swap chain, newest first; where that does not start or fails, `ViewChain` hands over to the processor (copy, convert, GDI paint). After REQUEST and on a monitor change the laptop sends RATE with that monitor's rate. The sink (`shared/Edgepad.Core/Streaming/MediaSink`) checks every record for order, size and rate. Once the phone allows it (CONTROL 1), clicks, scrolling and keys over the picture go back on the same socket through `PhoneControl` (same folder), one ordered queue on a thread of its own. Stream 3, the camera, takes the same path; `PictureSlot` keeps one stream and one decoder, and the laptop tells a source it drops with STATE (4 the window was closed, 5 another stream took it).
 
+## The phone as a webcam (Windows)
+
+`camera/` (Rust) holds it. `edgepad-camera-host.exe`, run by `Streaming/CameraHost`, decodes the phone's H.264 and hands NV12 pictures over a named pipe to the camera DLL, which shows a still picture when the newest is over a second old. A connected reader is what "a program is watching" means, and only then is the phone asked for its camera. `edgepad-camera-setup.exe`, the one step that runs as administrator, puts the DLL into `Program Files\Edgepad\camera` and registers one of two cameras, chosen by the Windows build:
+
+- **Build 22000 and later:** a Media Foundation media source (`source/`), which Windows' Frame Server loads for the virtual camera the host creates. The pipe's name and password are random and travel with the camera's attributes; only the user and Local Service can open it.
+- **Below:** a DirectShow source filter in the same DLL (`source/src/dshow.rs`), in 64-bit and 32-bit, registered in the video input category. It runs inside the watching program, as the user, so the pipe is named after the user's SID, lets in only that user, refuses programs of a lower integrity level (sandboxes) both ways, and the filter only trusts a pipe the user owns. An AppContainer program cannot open it either.
+
+A Windows 10 laptop upgraded to Windows 11 keeps being fed through the filter until the Windows 11 camera is installed, which removes the filter.
+
 ## Controls and the annotation overlay
 
 The phone's **Controls** screen is a deck of the keyboard, the gamepad, the macros and, when the laptop names the feature in TEXT 9, capture and annotate. A laptop that can do neither says nothing, and the phone shows nothing for it. Capture presses the OS's own screenshot or recording shortcut (see the action tables in [PROTOCOL.md](PROTOCOL.md)); there is no capture code in Edgepad.

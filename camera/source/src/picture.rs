@@ -8,6 +8,8 @@ use windows::core::{Interface, Result};
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Pixels {
     Nv12,
+    /// Only the DirectShow filter offers it.
+    Yuy2,
     Bgra,
 }
 
@@ -170,6 +172,14 @@ unsafe fn paint(picture: &Picture, format: Format, top: *mut u8, pitch: isize) {
                     }
                 }
             }
+            Pixels::Yuy2 => {
+                let out = row(y, w * 2);
+                for (x, out) in out.as_chunks_mut::<4>().0.iter_mut().enumerate() {
+                    let (left, right) = (source_x(x * 2), source_x(x * 2 + 1));
+                    let pair = left & !1;
+                    out.copy_from_slice(&[luma[left], chroma[pair], luma[right], chroma[pair + 1]]);
+                }
+            }
             Pixels::Bgra => {
                 for (x, out) in row(y, w * 4).as_chunks_mut::<4>().0.iter_mut().enumerate() {
                     let from = source_x(x);
@@ -186,8 +196,26 @@ fn layout(format: Format) -> (usize, usize) {
     let (w, h) = (format.width as usize, format.height as usize);
     match format.pixels {
         Pixels::Nv12 => (w, h * 3 / 2),
+        Pixels::Yuy2 => (w * 2, h),
         Pixels::Bgra => (w * 4, h),
     }
+}
+
+/// How many bytes one picture of the format takes, top row first and without padding.
+pub fn len(format: Format) -> usize {
+    let (row, rows) = layout(format);
+    row * rows
+}
+
+/// Paints `picture` into `out`, which must be exactly [`len`] bytes.
+pub fn render(picture: &Picture, format: Format, out: &mut [u8]) -> bool {
+    let (row, _) = layout(format);
+    if out.len() != len(format) {
+        return false;
+    }
+    // SAFETY: `out` holds every row, one after the other.
+    unsafe { paint(picture, format, out.as_mut_ptr(), row as isize) };
+    true
 }
 
 pub fn write(sample: &IMFSample, format: Format, picture: &Picture) -> Result<()> {
@@ -271,6 +299,26 @@ mod tests {
             .filter(|&&y| y > background + 40)
             .count();
         assert!(lit > 1000 && lit < 1280 * 720 / 20, "{lit} lit pixels");
+    }
+
+    #[test]
+    fn yuy2_holds_the_same_luma_and_chroma() {
+        let (w, h) = (1280usize, 720usize);
+        let mut data = vec![90; nv12_len(1280, 720)];
+        data[w * h..].fill(200);
+        data[0] = 17;
+        let picture = Picture::new(1280, 720, data).unwrap();
+        let format = Format {
+            pixels: Pixels::Yuy2,
+            width: 1920,
+            height: 1080,
+        };
+        let mut out = vec![0; len(format)];
+        assert!(render(&picture, format, &mut out));
+        assert_eq!(out.len(), 1920 * 1080 * 2);
+        assert_eq!(out[..4], [17, 200, 17, 200]);
+        assert_eq!(out[out.len() - 4..], [90, 200, 90, 200]);
+        assert!(!render(&picture, format, &mut out[1..]));
     }
 
     #[test]

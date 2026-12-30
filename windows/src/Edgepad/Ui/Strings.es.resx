@@ -1120,7 +1120,7 @@ Se olvidaron los teléfonos de confianza, pero no se pudo restablecer el PIN: no
     <value>Configurar &amp;webcam</value>
   </data>
   <data name="Menu_CameraUnsupported" xml:space="preserve">
-    <value>La webcam requiere Windows 11</value>
+    <value>Windows no permite una webcam aquí</value>
   </data>
   <data name="Menu_OldPhone" xml:space="preserve">
     <value>Actualiza Edgepad en tu teléfono</value>

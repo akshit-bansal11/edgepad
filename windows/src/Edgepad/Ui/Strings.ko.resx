@@ -1120,7 +1120,7 @@ Wi-Fi 및 USB 페어링을 등록 해제하지 못했어요. 파일을 삭제하
     <value>웹캠 설정(&amp;W)</value>
   </data>
   <data name="Menu_CameraUnsupported" xml:space="preserve">
-    <value>웹캠에는 Windows 11이 필요합니다</value>
+    <value>이 Windows에서는 웹캠을 사용할 수 없습니다</value>
   </data>
   <data name="Menu_OldPhone" xml:space="preserve">
     <value>휴대전화의 Edgepad를 업데이트하세요</value>

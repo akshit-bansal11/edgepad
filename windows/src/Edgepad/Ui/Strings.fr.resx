@@ -1120,7 +1120,7 @@ Les téléphones approuvés ont été oubliés, mais le code PIN n’a pas pu ê
     <value>Configurer la &amp;webcam</value>
   </data>
   <data name="Menu_CameraUnsupported" xml:space="preserve">
-    <value>La webcam nécessite Windows 11</value>
+    <value>Windows n’autorise pas de webcam ici</value>
   </data>
   <data name="Menu_OldPhone" xml:space="preserve">
     <value>Mettez Edgepad à jour sur votre téléphone</value>

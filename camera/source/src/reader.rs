@@ -8,7 +8,7 @@ use std::time::Duration;
 
 use edgepad_camera_common::pipe::{Handle, read_exact, write_all};
 use edgepad_camera_common::{
-    HEADER_LEN, KEY_LEN, STALE_MS, hello, now_ms, parse_header, pipe_name,
+    HEADER_LEN, KEY_LEN, STALE_MS, hello, now_ms, parse_header,
 };
 use windows::Win32::Foundation::*;
 use windows::Win32::Security::Authorization::*;
@@ -24,6 +24,7 @@ const RETRY: Duration = Duration::from_millis(250);
 
 #[derive(Clone)]
 pub struct Feed {
+    pub name: String,
     pub owner: String,
     pub key: [u8; KEY_LEN],
 }
@@ -97,7 +98,7 @@ fn receive(feed: &Feed, latest: &Latest, stop: &AtomicBool) -> Result<()> {
 /// Opens the pipe without letting its server act as this service, and only trusts it if the user
 /// the camera belongs to made it.
 fn connect(feed: &Feed) -> Result<Handle> {
-    let name = HSTRING::from(pipe_name(&feed.key));
+    let name = HSTRING::from(&feed.name);
     // SAFETY: a name we built; the handle is owned at once.
     let pipe = Handle(unsafe {
         CreateFileW(

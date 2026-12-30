@@ -1,5 +1,7 @@
-//! The pipe the camera's source reads from. Only this user and Local Service can open it, and the
-//! source must also know a password that travels with the camera's attributes.
+//! The pipe the camera reads from. For the media source only this user and Local Service can open it,
+//! and the source must also know a password that travels with the camera's attributes. For the
+//! DirectShow filter, which runs inside the watching program, only this user can, and no program
+//! below this user's integrity level (a sandboxed one) in either direction.
 
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError};
@@ -8,8 +10,8 @@ use std::time::Duration;
 
 use edgepad_camera_common::pipe::{Handle, overlapped, read_exact, write_all};
 use edgepad_camera_common::{
-    ATTR_KEY, ATTR_OWNER, HEADER_LEN, HELLO_LEN, KEY_LEN, SIZES, header, hello_matches, now_ms,
-    nv12_len, pipe_name,
+    ATTR_KEY, ATTR_OWNER, HEADER_LEN, HELLO_LEN, KEY_LEN, SIZES, current_user, header,
+    hello_matches, now_ms, nv12_len, pipe_name, shared_pipe_name,
 };
 use windows::Win32::Foundation::*;
 use windows::Win32::Media::MediaFoundation::IMFAttributes;
@@ -18,8 +20,7 @@ use windows::Win32::Security::Cryptography::*;
 use windows::Win32::Security::*;
 use windows::Win32::Storage::FileSystem::*;
 use windows::Win32::System::Pipes::*;
-use windows::Win32::System::Threading::*;
-use windows::core::{Error, HSTRING, PWSTR, Result};
+use windows::core::{Error, HSTRING, Result};
 
 /// How many readers can be connected at once.
 const READERS: u32 = 8;
@@ -71,23 +72,35 @@ pub struct Feed {
 
 impl Feed {
     pub fn new() -> Result<Self> {
-        Self::open(None)
+        Self::open(None, false)
+    }
+
+    /// The feed the DirectShow filter finds by itself. `in_use` as in `watched`.
+    pub fn shared(in_use: impl Fn(bool) + Send + Sync + 'static) -> Result<Self> {
+        Self::open(Some(Box::new(in_use)), true)
     }
 
     /// As `new`, and `in_use` is told when the first reader connects and when the last one leaves.
     pub fn watched(in_use: impl Fn(bool) + Send + Sync + 'static) -> Result<Self> {
-        Self::open(Some(Box::new(in_use)))
+        Self::open(Some(Box::new(in_use)), false)
     }
 
-    fn open(in_use: Option<InUse>) -> Result<Self> {
+    fn open(in_use: Option<InUse>, shared: bool) -> Result<Self> {
         let owner = current_user()?;
         let mut key = [0; KEY_LEN];
-        // SAFETY: fills the buffer it is given.
-        unsafe { BCryptGenRandom(None, &mut key, BCRYPT_USE_SYSTEM_PREFERRED_RNG).ok()? };
-
-        // Owner and full access: this user. Local Service: read and write, not create an instance.
-        // Nobody else, and nothing inherited.
-        let sddl = HSTRING::from(format!("O:{owner}D:P(A;;FA;;;{owner})(A;;0x12018b;;;LS)"));
+        let (name, sddl) = if shared {
+            // The filter has nobody to tell it a password, so the key stays zero.
+            let sddl = format!("O:{owner}D:P(A;;FA;;;{owner})S:(ML;;NWNR;;;ME)");
+            (shared_pipe_name(&owner), sddl)
+        } else {
+            // SAFETY: fills the buffer it is given.
+            unsafe { BCryptGenRandom(None, &mut key, BCRYPT_USE_SYSTEM_PREFERRED_RNG).ok()? };
+            // Owner and full access: this user. Local Service: read and write, not create an
+            // instance. Nobody else, and nothing inherited.
+            let sddl = format!("O:{owner}D:P(A;;FA;;;{owner})(A;;0x12018b;;;LS)");
+            (pipe_name(&key), sddl)
+        };
+        let sddl = HSTRING::from(sddl);
         let mut descriptor = PSECURITY_DESCRIPTOR::default();
         // SAFETY: the descriptor is freed once the pipes exist, which copy it.
         unsafe {
@@ -98,7 +111,7 @@ impl Feed {
                 None,
             )?;
         }
-        let pipes = create_pipes(&HSTRING::from(pipe_name(&key)), descriptor);
+        let pipes = create_pipes(&HSTRING::from(name), descriptor);
         // SAFETY: allocated by the conversion above.
         unsafe { LocalFree(Some(HLOCAL(descriptor.0))) };
 

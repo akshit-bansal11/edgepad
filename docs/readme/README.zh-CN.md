@@ -60,7 +60,7 @@ Edgepad 适合电脑不在手边、而在房间另一头的场景：连在电视
 
 - **手机上看电脑屏幕。**可查看并触控 Windows、Mac 或 X11 下 Linux 电脑的屏幕。锁定的电脑绝不会显示。
 - **Windows 电脑上看手机屏幕。**Android 每次都会询问。在你开启之前，电脑无法控制手机。
-- **手机当网络摄像头**（Windows 11）。在 Zoom、Meet、Teams 或相机应用中选择 Edgepad Camera。
+- **手机当网络摄像头**（Windows 10 和 11）。在 Zoom、Meet、Teams 或 OBS 中选择 Edgepad Camera。Windows 相机应用仅在 Windows 11 上显示它。
 - **手机上看 Windows 电脑的摄像头。**在电脑上允许之前保持关闭。
 
 **共享**

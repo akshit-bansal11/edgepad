@@ -25,15 +25,13 @@ internal static class CameraSetup
     private const string Setup = "edgepad-camera-setup.exe";
     private const string Dll = "edgepad_camera.dll";
 
-    // camera/common/src/lib.rs CLSID_TEXT.
-    private const string Class = @"SOFTWARE\Classes\CLSID\{7A1F3C52-9D0E-4B8A-A6C4-2F5B8E91D7C3}\InprocServer32";
+    // camera/common/src/lib.rs CLSID_TEXT and FILTER_CLSID_TEXT: Windows 11's media source, and the DirectShow filter below it.
+    private const string SourceClass = @"SOFTWARE\Classes\CLSID\{7A1F3C52-9D0E-4B8A-A6C4-2F5B8E91D7C3}\InprocServer32";
+    private const string FilterClass = @"SOFTWARE\Classes\CLSID\{5C9E1B70-2A4D-4E36-9B8F-0D6A7C14E2A9}\InprocServer32";
     private const int Cancelled = 1223; // ERROR_CANCELLED
     private const int Restart = 3; // setup's "done, restart Windows"
 
     private static readonly Lock Gate = new();
-
-    /// <summary>Virtual cameras came with Windows 11: below it nothing is installed and nobody is asked.</summary>
-    public static bool Supported => OperatingSystem.IsWindowsVersionAtLeast(10, 0, 22000);
 
     /// <summary>
     /// Puts the camera's files on disk, checked, and returns where, with each held so that nothing can change it until the
@@ -52,14 +50,15 @@ internal static class CameraSetup
         }
     }
 
-    /// <summary>Whether Windows has an Edgepad Camera, of any build.</summary>
+    /// <summary>Whether Windows has an Edgepad Camera, of any build and either kind.</summary>
     public static bool IsPresent()
     {
         try
         {
             using var machine = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry64);
-            using var key = machine.OpenSubKey(Class);
-            return key is not null;
+            using var source = machine.OpenSubKey(SourceClass);
+            using var filter = machine.OpenSubKey(FilterClass);
+            return source is not null || filter is not null;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Security.SecurityException)
         {
@@ -68,7 +67,10 @@ internal static class CameraSetup
         }
     }
 
-    /// <summary>Whether Windows has the camera of this build. False for none, or another build's.</summary>
+    /// <summary>
+    /// Whether Windows has the camera of this build, of the kind this Windows uses. False for none, another build's, or
+    /// Windows 10's camera on a laptop since upgraded to Windows 11.
+    /// </summary>
     public static bool IsCurrent()
     {
         try
@@ -77,7 +79,8 @@ internal static class CameraSetup
             // The name camera/setup gives the DLL: its content's hash.
             var wanted = $"edgepad_camera-{Convert.ToHexStringLower(SHA256.HashData(dll).AsSpan(0, 8))}.dll";
             using var machine = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry64);
-            using var key = machine.OpenSubKey(Class);
+            // camera/common/src/lib.rs has_virtual_camera.
+            using var key = machine.OpenSubKey(OperatingSystem.IsWindowsVersionAtLeast(10, 0, 22000) ? SourceClass : FilterClass);
             return key?.GetValue(null) is string path
                 && string.Equals(Path.GetFileName(path), wanted, StringComparison.OrdinalIgnoreCase)
                 && File.Exists(path);
@@ -96,11 +99,6 @@ internal static class CameraSetup
     /// </summary>
     public static Task<CameraSetupResult> InstallAsync(string settings, bool byOwner) => Task.Run(async () =>
     {
-        if (!Supported)
-        {
-            return CameraSetupResult.Failed;
-        }
-
         var refused = new RefusedSetting(Path.Combine(settings, "camera-setup-refused.txt"));
         if (!byOwner && refused.Enabled)
         {

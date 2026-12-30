@@ -1110,7 +1110,7 @@ Güvenilen telefonlar unutuldu ama PIN sıfırlanamadı: bir ayar dosyası kald�
     <value>&amp;Web kamerasını kur</value>
   </data>
   <data name="Menu_CameraUnsupported" xml:space="preserve">
-    <value>Web kamerası için Windows 11 gerekir</value>
+    <value>Windows burada web kamerasına izin vermiyor</value>
   </data>
   <data name="Menu_OldPhone" xml:space="preserve">
     <value>Telefonunuzdaki Edgepad’i güncelleyin</value>

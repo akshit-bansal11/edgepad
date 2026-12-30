@@ -1120,7 +1120,7 @@ Die vertrauten Handys wurden vergessen, aber die PIN konnte nicht zurückgesetzt
     <value>&amp;Webcam einrichten</value>
   </data>
   <data name="Menu_CameraUnsupported" xml:space="preserve">
-    <value>Die Webcam benötigt Windows 11</value>
+    <value>Windows erlaubt hier keine Webcam</value>
   </data>
   <data name="Menu_OldPhone" xml:space="preserve">
     <value>Aktualisiere Edgepad auf deinem Handy</value>

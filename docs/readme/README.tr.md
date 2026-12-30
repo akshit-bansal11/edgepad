@@ -60,7 +60,7 @@ Bilgisayarın elinizin altında değil de odanın öbür ucunda olduğu anlar i�
 
 - **Telefonda bilgisayar ekranı.** Windows veya Mac bilgisayardan ya da X11 kullanan Linux’tan izleyin ve dokunun. Kilitli bir bilgisayar asla gösterilmez.
 - **Windows bilgisayarda telefon ekranı.** Android her seferinde sorar. Bilgisayardan kontrol, siz açana kadar kapalıdır.
-- **Web kamerası olarak telefon** (Windows 11). Zoom, Meet, Teams veya Kamera uygulamasında Edgepad Camera’yı seçin.
+- **Web kamerası olarak telefon** (Windows 10 ve 11). Zoom, Meet, Teams veya OBS’te Edgepad Camera’yı seçin. Windows Kamera uygulaması onu yalnızca Windows 11’de gösterir.
 - **Telefonda Windows bilgisayarın kamerası.** Bilgisayarda izin verene kadar kapalıdır.
 
 **Paylaşım**

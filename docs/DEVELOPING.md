@@ -39,7 +39,7 @@ Either half can be worked on alone, so install only what the part you are changi
 
 ### The Windows webcam
 
-`camera/` is a Rust workspace with its own toolchain file and its own CI gate, `.github/workflows/camera.yml`. `scripts/check.ps1` does not build it.
+`camera/` is a Rust workspace with its own toolchain file and its own CI gate, `.github/workflows/camera.yml`. `scripts/check.ps1` does not build it. It builds two cameras, a Media Foundation source for Windows 11 and a DirectShow filter for Windows 10 (64-bit and 32-bit); CI runs the second on a `windows-2022` runner, whose build is below 22000.
 
 ### CI secrets
 

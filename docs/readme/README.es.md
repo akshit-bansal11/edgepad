@@ -60,7 +60,7 @@ Sirve para cuando la laptop está al otro lado de la sala en lugar de bajo tus m
 
 - **La pantalla de la laptop en el teléfono.** Mírala y tócala, desde una laptop con Windows o Mac, o Linux en X11. Una laptop bloqueada nunca se muestra.
 - **La pantalla del teléfono en una laptop con Windows.** Android pregunta cada vez. El control desde la laptop está desactivado hasta que lo activas.
-- **El teléfono como webcam** (Windows 11). Elige Edgepad Camera en Zoom, Meet, Teams o la app Cámara.
+- **El teléfono como webcam** (Windows 10 y 11). Elige Edgepad Camera en Zoom, Meet, Teams u OBS. La app Cámara de Windows solo la muestra en Windows 11.
 - **La cámara de la laptop con Windows en el teléfono.** Desactivada hasta que la permites en la laptop.
 
 **Compartir**

@@ -60,7 +60,7 @@ Edgepadは、テレビにつないだときやデスクのドックに置いた�
 
 - **スマホでノートPCの画面。** Windows、Mac、X11上のLinuxの画面を見てタッチできます。ロック中のノートPCは表示されません。
 - **WindowsのノートPCでスマホの画面。** Androidが毎回確認します。ノートPCからの操作はオンにするまでオフです。
-- **スマホをウェブカメラに**（Windows 11）。Zoom、Meet、Teams、カメラアプリで「Edgepad Camera」を選びます。
+- **スマホをウェブカメラに**（Windows 10 と 11）。Zoom、Meet、Teams、OBS で「Edgepad Camera」を選びます。Windows のカメラアプリに表示されるのは Windows 11 だけです。
 - **スマホでWindowsノートPCのカメラ。** ノートPCで許可するまでオフです。
 
 **共有**

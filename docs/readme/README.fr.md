@@ -60,7 +60,7 @@ Il sert quand l'ordinateur se trouve à l'autre bout de la pièce plutôt que so
 
 - **L'écran de l'ordinateur sur le téléphone.** Regardez-le et touchez-le, depuis un ordinateur Windows ou Mac, ou Linux sous X11. Un ordinateur verrouillé n'est jamais affiché.
 - **L'écran du téléphone sur un ordinateur Windows.** Android demande à chaque fois. Le contrôle depuis l'ordinateur est désactivé tant que vous ne l'activez pas.
-- **Le téléphone comme webcam** (Windows 11). Choisissez Edgepad Camera dans Zoom, Meet, Teams ou l'appli Caméra.
+- **Le téléphone comme webcam** (Windows 10 et 11). Choisissez Edgepad Camera dans Zoom, Meet, Teams ou OBS. L'appli Caméra de Windows ne l'affiche que sous Windows 11.
 - **La caméra de l'ordinateur Windows sur le téléphone.** Désactivée tant que vous ne l'autorisez pas sur l'ordinateur.
 
 **Partage**

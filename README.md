@@ -58,7 +58,7 @@ It is for the times the laptop is across the room rather than under your hands: 
 
 - **The laptop's screen on the phone.** Watch it and touch it, from a Windows or Mac laptop, or Linux on X11. A locked laptop is never shown.
 - **The phone's screen on a Windows laptop.** Android asks every time. Control from the laptop is off until you turn it on.
-- **The phone as a webcam** (Windows 11). Choose Edgepad Camera in Zoom, Meet, Teams or the Camera app.
+- **The phone as a webcam** (Windows 10 and 11). Choose Edgepad Camera in Zoom, Meet, Teams or OBS. The Windows Camera app shows it on Windows 11 only.
 - **The Windows laptop's camera on the phone.** Off until you allow it on the laptop.
 - **The phone as a second screen** (Windows). Duplicate for now; Extend and Phone only wait for a signed display driver.
 

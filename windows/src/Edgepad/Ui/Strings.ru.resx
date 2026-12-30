@@ -1120,7 +1120,7 @@
     <value>Настроить &amp;веб-камеру</value>
   </data>
   <data name="Menu_CameraUnsupported" xml:space="preserve">
-    <value>Для веб-камеры нужна Windows 11</value>
+    <value>Windows не разрешает здесь веб-камеру</value>
   </data>
   <data name="Menu_OldPhone" xml:space="preserve">
     <value>Обновите Edgepad на телефоне</value>

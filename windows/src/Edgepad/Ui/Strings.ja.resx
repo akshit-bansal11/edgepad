@@ -1120,7 +1120,7 @@ Wi-FiとUSBのペアリングの登録を解除できませんでした。ファ
     <value>Webカメラを設定(&amp;W)</value>
   </data>
   <data name="Menu_CameraUnsupported" xml:space="preserve">
-    <value>WebカメラにはWindows 11が必要です</value>
+    <value>このWindowsではWebカメラを使用できません</value>
   </data>
   <data name="Menu_OldPhone" xml:space="preserve">
     <value>スマホのEdgepadを更新してください</value>

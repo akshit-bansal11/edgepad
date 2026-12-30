@@ -60,7 +60,7 @@ Edgepad ist für Momente gedacht, in denen der Laptop am anderen Ende des Raums 
 
 - **Der Laptop-Bildschirm auf dem Handy.** Ansehen und antippen, von einem Windows- oder Mac-Laptop oder Linux unter X11. Ein gesperrter Laptop wird nie gezeigt.
 - **Der Handy-Bildschirm auf einem Windows-Laptop.** Android fragt jedes Mal. Die Steuerung vom Laptop aus ist aus, bis du sie einschaltest.
-- **Das Handy als Webcam** (Windows 11). Wähle Edgepad Camera in Zoom, Meet, Teams oder der Kamera-App.
+- **Das Handy als Webcam** (Windows 10 und 11). Wähle Edgepad Camera in Zoom, Meet, Teams oder OBS. Die Windows-Kamera-App zeigt sie nur unter Windows 11.
 - **Die Kamera des Windows-Laptops auf dem Handy.** Aus, bis du sie auf dem Laptop erlaubst.
 
 **Teilen**

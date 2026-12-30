@@ -1120,7 +1120,7 @@ I telefoni autorizzati sono stati dimenticati, ma non è stato possibile reimpos
     <value>Configura &amp;webcam</value>
   </data>
   <data name="Menu_CameraUnsupported" xml:space="preserve">
-    <value>La webcam richiede Windows 11</value>
+    <value>Windows non consente una webcam qui</value>
   </data>
   <data name="Menu_OldPhone" xml:space="preserve">
     <value>Aggiorna Edgepad sul telefono</value>

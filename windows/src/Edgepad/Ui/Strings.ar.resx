@@ -1120,7 +1120,7 @@
     <value>إعداد كاميرا الويب (&amp;W)</value>
   </data>
   <data name="Menu_CameraUnsupported" xml:space="preserve">
-    <value>كاميرا الويب تحتاج إلى Windows 11</value>
+    <value>لا يسمح Windows بكاميرا ويب هنا</value>
   </data>
   <data name="Menu_OldPhone" xml:space="preserve">
     <value>حدّث Edgepad على هاتفك</value>

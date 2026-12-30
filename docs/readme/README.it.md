@@ -60,7 +60,7 @@ Nasce per quando il portatile è dall'altra parte della stanza e non sotto le tu
 
 - **Lo schermo del portatile sul telefono.** Guardalo e toccalo, da un portatile Windows o Mac, o Linux su X11. Un portatile bloccato non viene mai mostrato.
 - **Lo schermo del telefono su un portatile Windows.** Android chiede ogni volta. Il controllo dal portatile è disattivato finché non lo attivi.
-- **Il telefono come webcam** (Windows 11). Scegli Edgepad Camera in Zoom, Meet, Teams o nell'app Fotocamera.
+- **Il telefono come webcam** (Windows 10 e 11). Scegli Edgepad Camera in Zoom, Meet, Teams o OBS. L'app Fotocamera di Windows la mostra solo su Windows 11.
 - **La fotocamera del portatile Windows sul telefono.** Disattivata finché non la consenti sul portatile.
 
 **Condivisione**

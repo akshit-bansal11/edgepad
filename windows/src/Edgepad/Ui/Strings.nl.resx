@@ -1101,7 +1101,7 @@
     <value>&amp;Webcam instellen</value>
   </data>
   <data name="Menu_CameraUnsupported" xml:space="preserve">
-    <value>De webcam vereist Windows 11</value>
+    <value>Windows staat hier geen webcam toe</value>
   </data>
   <data name="Menu_OldPhone" xml:space="preserve">
     <value>Werk Edgepad op je telefoon bij</value>

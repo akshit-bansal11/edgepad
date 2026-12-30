@@ -1120,7 +1120,7 @@ Os celulares confiáveis foram esquecidos, mas não foi possível redefinir o PI
     <value>Configurar &amp;webcam</value>
   </data>
   <data name="Menu_CameraUnsupported" xml:space="preserve">
-    <value>A webcam precisa do Windows 11</value>
+    <value>O Windows não permite uma webcam aqui</value>
   </data>
   <data name="Menu_OldPhone" xml:space="preserve">
     <value>Atualize o Edgepad no celular</value>
