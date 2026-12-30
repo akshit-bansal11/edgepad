@@ -1,14 +1,17 @@
 package me.akshitbansal.edgepad
 
 import android.app.Activity
+import android.content.ActivityNotFoundException
 import android.app.AlertDialog
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
+import android.util.Log
 import android.view.Gravity
 import android.view.KeyEvent
 import android.view.MotionEvent
@@ -96,6 +99,7 @@ import me.akshitbansal.edgepad.update.UpdateChoice
 import me.akshitbansal.edgepad.update.Updates
 import me.akshitbansal.edgepad.video.Consents
 import me.akshitbansal.edgepad.video.RemoteStreams
+import android.provider.Settings as SystemSettings
 
 /**
  * One activity for every screen: the guide on the first run and from Settings, the Devices list, the
@@ -759,6 +763,7 @@ class MainActivity :
         super.onStart()
         afterStart()
         openControlPage()
+        openBrightnessPage()
     }
 
     override fun onResume() {
@@ -770,7 +775,24 @@ class MainActivity :
         super.onNewIntent(intent)
         setIntent(intent)
         // Already in front, so no onStart follows; else onStart does it.
-        if (started) openControlPage()
+        if (started) {
+            openControlPage()
+            openBrightnessPage()
+        }
+    }
+
+    // The brightness notice's button. Once, as the switch below.
+    private fun openBrightnessPage() {
+        if (!intent.getBooleanExtra(EXTRA_OPEN_BRIGHTNESS, false)) return
+        intent.removeExtra(EXTRA_OPEN_BRIGHTNESS)
+        val page = Intent(SystemSettings.ACTION_MANAGE_WRITE_SETTINGS, Uri.fromParts("package", packageName, null))
+        try {
+            Consents.systemAsked()
+            startActivity(page)
+        } catch (e: ActivityNotFoundException) {
+            Log.w("Edgepad", "No page for system settings on this phone", e)
+            Consents.systemAnswered()
+        }
     }
 
     // The share notification's way to the switch. Once: a rebuild must not jump there again.

@@ -45,6 +45,9 @@
   <!-- Floating dials over other apps (overlay/FloatingDials.kt). Granted by the user in system settings, from a tap, never by default. -->
   <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
   <!-- Edgepad's own buzzes (Haptics.kt), so its Haptics switch works with the phone's touch vibration off. -->
+  <!-- The laptop's brightness slider, while Control from the laptop is on (video/PhoneLevels.kt). Off until the
+       person allows it on Android's own page. -->
+  <uses-permission android:name="android.permission.WRITE_SETTINGS" />
   <uses-permission android:name="android.permission.VIBRATE" />
 
   <!-- Asking the phone's own speech recogniser to listen (Type text, mic button); Edgepad itself never opens the microphone. -->

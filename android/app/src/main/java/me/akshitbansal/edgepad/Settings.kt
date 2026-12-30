@@ -570,6 +570,11 @@ class Settings(
             prefs.edit().putInt(KEY_CONTROLS_ROWS, value.coerceIn(ControlsPlan.ROWS)).apply()
         }
 
+    /** The phone has said once that the laptop needs Android's leave to change brightness. */
+    var brightnessAsked: Boolean
+        get() = prefs.getBoolean("brightnessAsked", false)
+        set(value) = prefs.edit().putBoolean("brightnessAsked", value).apply()
+
     /** How often the phone has said how to bring back the controls over the laptop's screen. */
     var barHints: Int
         get() = prefs.getInt("barHints", 0)

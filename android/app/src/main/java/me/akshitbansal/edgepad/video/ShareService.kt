@@ -28,6 +28,7 @@ import me.akshitbansal.edgepad.Settings
 import me.akshitbansal.edgepad.link.LinkHooks
 import me.akshitbansal.edgepad.link.media.MediaSocket
 import me.akshitbansal.edgepad.openAppIntent
+import me.akshitbansal.edgepad.openBrightnessIntent
 import me.akshitbansal.edgepad.openControlIntent
 import me.akshitbansal.edgepad.protocol.MediaWire
 
@@ -36,6 +37,7 @@ private const val STOP_ACTION = "me.akshitbansal.edgepad.STOP_SHARE"
 private const val REPOST_ACTION = "me.akshitbansal.edgepad.SHARE_NOTICE"
 private const val CHANNEL = "share"
 private const val NOTICE_ID = 7
+private const val BRIGHTNESS_NOTICE_ID = 90
 private const val TICK_MS = 1_000L
 
 /**
@@ -202,6 +204,29 @@ class ShareService : Service() {
         return builder.build()
     }
 
+    /** Once ever: a notification whose button leads to Android's page where brightness is allowed. */
+    private fun askToDim(settings: Settings) {
+        if (settings.brightnessAsked || !canNotify(this)) return
+        settings.brightnessAsked = true
+        val icon = Icon.createWithResource(this, R.drawable.ic_notification)
+        val open = openBrightnessIntent(this)
+        val name = getString(R.string.control_brightness_open)
+        val body = getString(R.string.control_brightness_body)
+        val notice =
+            Notification
+                .Builder(this, CHANNEL)
+                .setSmallIcon(R.drawable.ic_notification)
+                .setContentTitle(getString(R.string.control_brightness_title))
+                .setContentText(body)
+                .setStyle(Notification.BigTextStyle().bigText(body))
+                .setContentIntent(open)
+                .setAutoCancel(true)
+                .addAction(Notification.Action.Builder(icon, name, open).build())
+                .build()
+        getSystemService(NotificationManager::class.java)?.notify(BRIGHTNESS_NOTICE_ID, notice)
+        say(R.string.control_brightness_title)
+    }
+
     private fun action(name: String): PendingIntent =
         PendingIntent.getService(
             this,
@@ -226,6 +251,7 @@ class ShareService : Service() {
 
         override val flex = FlexRate()
         private val settings = Settings(this@ShareService)
+        private val levels = PhoneLevels(this@ShareService)
 
         /** Read every second, so a change in Settings reaches a running share. */
         override fun ownLimit(): RateLimit = ownRate(settings)
@@ -300,7 +326,23 @@ class ShareService : Service() {
         override fun controlAllowed(): Boolean =
             offer.wholeScreen && offer.trusted() && LaptopControlService.allowed(this@ShareService)
 
-        // The scope is the offer's: true only when Android could give nothing but the whole screen.
+        // Told and set only while Control from the laptop is on; otherwise neither can be changed from there.
+        override fun level(kind: Int): Int = if (controlAllowed()) levels.read(kind) else MediaWire.LEVEL_FIXED
+
+        override fun setLevel(
+            kind: Int,
+            value: Int,
+        ) {
+            if (!controlAllowed() || dark || locked()) return
+            if (kind == MediaWire.LEVEL_BRIGHTNESS && !levels.mayDim) {
+                main.post { askToDim(settings) }
+                return
+            }
+            levels.set(kind, value)
+        }
+
+        // The scope is the offer's: true only
+ when Android could give nothing but the whole screen.
         override fun soundAllowed(): Boolean = soundMayBeSent(offer.wholeScreen, maySendSound())
 
         /** Whether the notification says that sound is being sent. The main thread's. */
@@ -375,6 +417,7 @@ class ShareService : Service() {
             projection.unregisterCallback(projectionCallback)
             projection.stop()
             LaptopControlService.live?.release()
+            levels.putBack()
             super.end(state)
             LinkHooks.sharing.decrementAndGet()
         }

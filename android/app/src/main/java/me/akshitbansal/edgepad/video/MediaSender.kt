@@ -186,6 +186,27 @@ abstract class MediaSender(
     /** One input record from this socket, on the main thread. Only asked of a stream that takes input. */
     protected open fun input(record: MediaWire.Record) = Unit
 
+    /** The volume or brightness to tell the laptop, or null where the stream has no levels. Worker thread. */
+    protected open fun level(kind: Int): Int? = null
+
+    /** The laptop's value for one of them, 0 to 100. Worker thread. */
+    protected open fun setLevel(
+        kind: Int,
+        value: Int,
+    ) = Unit
+
+    private val toldLevels = IntArray(2) { -1 }
+
+    /** Both levels with [all], else only what has changed since it was last told. */
+    private fun tellLevels(all: Boolean) {
+        for (kind in MediaWire.LEVEL_VOLUME..MediaWire.LEVEL_BRIGHTNESS) {
+            val now = level(kind) ?: return
+            if (!all && now == toldLevels[kind]) continue
+            toldLevels[kind] = now
+            send(MediaWire.LEVEL, byteArrayOf(kind.toByte(), now.toByte()))
+        }
+    }
+
     /** Tells the laptop again, after [controlAllowed] changed. The first word follows the first CONFIG. */
     fun sayControl() {
         handler.post { if (!ended && encoder != null) control() }
@@ -194,6 +215,7 @@ abstract class MediaSender(
     private fun control() {
         val allowed = controlAllowed() ?: return
         send(MediaWire.CONTROL, byteArrayOf(if (allowed) 1 else 0))
+        tellLevels(all = true)
     }
 
     /** The worker's part of the once-a-second sign of life. */
@@ -202,6 +224,7 @@ abstract class MediaSender(
             if (ended || encoder == null) return@post
             send(MediaWire.ALIVE)
             sound.announce()
+            tellLevels(all = false)
             judge()
             // Asked again while one is still owed: the first asking can land before the picture it was meant for.
             if (window.needsKeyframe) keyframe()
@@ -352,6 +375,12 @@ abstract class MediaSender(
                 sinkLimit = RateLimit(record.payload[0].toInt() and U8, record.payload[1].toInt() == 1)
                 pace()
                 follow()
+            } else if (type == MediaWire.LEVEL) {
+                val kind = record.payload[0].toInt()
+                val value = record.payload[1].toInt() and U8
+                setLevel(kind, value)
+                // What the laptop set is not told back to it; where the phone rounds it, the next beat says so.
+                toldLevels[kind] = value
             } else if (type == MediaWire.KEYFRAME) {
                 window.restart()
                 keyframe()

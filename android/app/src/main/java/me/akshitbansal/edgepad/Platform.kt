@@ -401,6 +401,18 @@ fun openAppIntent(context: Context): PendingIntent =
 /** Set on the intent that opens Edgepad at the "Control from the laptop" switch. */
 const val EXTRA_OPEN_CONTROL = "me.akshitbansal.edgepad.OPEN_CONTROL"
 
+/** Set on the intent that opens Android's "Modify system settings" page for Edgepad, through Edgepad. */
+const val EXTRA_OPEN_BRIGHTNESS = "me.akshitbansal.edgepad.OPEN_BRIGHTNESS"
+
+// Through Edgepad rather than straight to Android, so the laptop's touches are shut off on that page.
+fun openBrightnessIntent(context: Context): PendingIntent =
+    PendingIntent.getActivity(
+        context,
+        2,
+        Intent(context, MainActivity::class.java).putExtra(EXTRA_OPEN_BRIGHTNESS, true),
+        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+    )
+
 // Its own request code: extras alone do not tell two PendingIntents apart.
 fun openControlIntent(context: Context): PendingIntent =
     PendingIntent.getActivity(
