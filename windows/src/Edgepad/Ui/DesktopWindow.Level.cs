@@ -1,5 +1,5 @@
-using Edgepad.Streaming;
 using Edgepad.Protocol;
+using Edgepad.Streaming;
 
 namespace Edgepad.Ui;
 

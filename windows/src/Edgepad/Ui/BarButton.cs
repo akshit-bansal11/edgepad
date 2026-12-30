@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Drawing.Drawing2D;
 
 namespace Edgepad.Ui;
@@ -38,6 +39,7 @@ internal sealed class BarButton : Control
 
     public BarItem Item { get; }
 
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public string Icon
     {
         get => icon;
@@ -51,6 +53,7 @@ internal sealed class BarButton : Control
         }
     }
 
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public bool On
     {
         get => on;
@@ -65,6 +68,7 @@ internal sealed class BarButton : Control
         }
     }
 
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public bool Off
     {
         get => off;

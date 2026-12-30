@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using Edgepad.Protocol;
 
 namespace Edgepad.Ui;
@@ -71,6 +72,7 @@ internal sealed class PhoneBar : Panel
     /// <summary>Whether the keyboard is on the bar.</summary>
     public bool Reached => buttons.Values.Any(button => button.Reached);
 
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public bool Camera
     {
         set
@@ -81,6 +83,7 @@ internal sealed class PhoneBar : Panel
     }
 
     /// <summary>The phone allows control from the laptop.</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public bool Allowed
     {
         set
@@ -90,6 +93,7 @@ internal sealed class PhoneBar : Panel
         }
     }
 
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public bool Full
     {
         set
@@ -100,6 +104,7 @@ internal sealed class PhoneBar : Panel
     }
 
     /// <summary>The phone offers its sound.</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public bool Sound
     {
         set
@@ -110,6 +115,7 @@ internal sealed class PhoneBar : Panel
     }
 
     /// <summary>The recording's time, or null when nothing records.</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public string? Recording
     {
         set
