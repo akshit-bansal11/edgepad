@@ -24,7 +24,7 @@ Everything Edgepad takes or needs, however big or small, so you know what access
 | `CAMERA` | For Scan QR on the Devices page, to read the code a laptop shows when pairing, and for a laptop you allowed, to send it the picture while it uses the camera. Nothing is recorded or saved. | Android asks the first time either needs it |
 | `FOREGROUND_SERVICE_CAMERA` | Marks the service that keeps the camera running, with its notification, while a laptop uses it. | No |
 | `FOREGROUND_SERVICE_MEDIA_PROJECTION` | Marks the service that shows this phone's screen on your laptop, only after you allow Android's prompt, with a notification that has Stop. | Android asks before every screen share |
-| `WAKE_LOCK` | Keep the phone's processor running while a laptop uses its camera with the display off. | No |
+| `WAKE_LOCK` | Keep the phone's processor running while a laptop uses its camera with the display off, and keep Wi-Fi awake while Edgepad is in front and connected over Wi-Fi. | No |
 
 **Accessibility** is not a permission in this table either. It is a switch in Android's own settings (the service is bound with `BIND_ACCESSIBILITY_SERVICE`), used for Control from the laptop. It is off until you turn it on, both there and in Edgepad, and Edgepad taps, scrolls and types only while the laptop shows this screen. **Android 10 to 12:** it can retrieve window content, of which Edgepad reads only the focused text field, to edit it; password fields are left alone, so typing in them does not work. **Android 13 and later:** it reads no window content and types through its own input method. Nothing typed, clicked or read is logged, saved or sent anywhere.
 

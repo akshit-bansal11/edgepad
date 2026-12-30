@@ -56,7 +56,11 @@ class LaptopConnections(
     private val networks: Networks? = null,
     /** Null, as in most tests, ignores a laptop that asks for this phone's camera or screen. */
     private val asks: StreamAsks? = null,
+    /** Told when the Wi-Fi is to be kept awake and when it no longer is; see [holdsWifi]. */
+    private val keepWifiAwake: (Boolean) -> Unit = {},
 ) {
+    private var wifiHeld = false
+
     /** Stops the network watch; null while no lost laptop is being waited for. */
     private var unwatch: (() -> Unit)? = null
 
@@ -158,6 +162,7 @@ class LaptopConnections(
     var foreground = false
         set(value) {
             field = value
+            syncWifi()
             refreshRetries()
         }
 
@@ -317,6 +322,7 @@ class LaptopConnections(
             laptop.link = null
             attempt.close(LaptopLink.Closure(LaptopLink.Cause.ENDED))
         }
+        syncWifi()
         syncWatch()
         moveOn(laptop)
     }
@@ -361,6 +367,7 @@ class LaptopConnections(
         }
         all.clear()
         selected = null
+        syncWifi()
         syncWatch()
     }
 
@@ -375,6 +382,7 @@ class LaptopConnections(
     private fun change(laptop: Laptop?) {
         selected?.let(events::onDeselecting)
         selected = laptop
+        syncWifi()
         events.onSelected(laptop)
         // The tick waiting for this laptop may be a slow one.
         if (fastPing && laptop?.connected == true) startPinger(laptop)
@@ -432,6 +440,7 @@ class LaptopConnections(
         laptop.ending = true
         asks?.gone(laptop.id)
         laptop.link?.close(LaptopLink.Closure(LaptopLink.Cause.ENDED))
+        syncWifi()
         syncWatch()
     }
 
@@ -465,6 +474,7 @@ class LaptopConnections(
         val link = links.create(target, attempt)
         attempt.link = link
         laptop.link = link
+        syncWifi()
         events.onConnecting(laptop)
         link.start()
     }
@@ -556,6 +566,7 @@ class LaptopConnections(
         // Before the event, so a laptop that failed for good is reported as one no longer on screen.
         if (laptop.failed && laptop.idle) moveOn(laptop)
         // A retry on its way reads as a lost link, not as the laptop saying no.
+        syncWifi()
         syncWatch()
         events.onClosed(laptop, if (refusedByItself) LaptopLink.Closure(LaptopLink.Cause.LOST) else closure)
         resumeSwitch(laptop)
@@ -711,6 +722,20 @@ class LaptopConnections(
             (reconnect || laptop.heldUntil != 0L) &&
             retrying(laptop)
 
+    /** After anything that can change what [holdsWifi] is asked about. */
+    private fun syncWifi() {
+        val laptop = selected
+        val hold =
+            holdsWifi(
+                connected = laptop != null && laptop.connected && !laptop.ending,
+                overWifi = laptop?.kind == Transport.WIFI,
+                inFront = foreground,
+            )
+        if (hold == wifiHeld) return
+        wifiHeld = hold
+        keepWifiAwake(hold)
+    }
+
     private fun syncWatch() {
         val watched = networks ?: return
         if (all.none(::awaited)) {
@@ -802,6 +827,7 @@ class LaptopConnections(
             val chosen = selected
             if (chosen != null && chosen.id in old) change(laptop)
             for (id in old) if (id != laptop.id) disconnect(id)
+            syncWifi()
             syncWatch()
             events.onConnected(laptop)
         }
@@ -877,6 +903,13 @@ class LaptopConnections(
     }
 
     companion object {
+        /** Wi-Fi is kept awake only for a connected laptop, reached over Wi-Fi, with the app in front. */
+        fun holdsWifi(
+            connected: Boolean,
+            overWifi: Boolean,
+            inFront: Boolean,
+        ): Boolean = connected && overWifi && inFront
+
         /** A network that was not there when the tries were counted earns them all again. */
         fun newNetwork(
             seen: Set<Long>,

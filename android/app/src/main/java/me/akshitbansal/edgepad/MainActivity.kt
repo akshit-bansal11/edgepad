@@ -39,6 +39,7 @@ import me.akshitbansal.edgepad.link.StreamAsks
 import me.akshitbansal.edgepad.link.Sweep
 import me.akshitbansal.edgepad.link.TetherProbe
 import me.akshitbansal.edgepad.link.TileStatus
+import me.akshitbansal.edgepad.link.WifiAwake
 import me.akshitbansal.edgepad.link.clipboardShare
 import me.akshitbansal.edgepad.link.decodeSaved
 import me.akshitbansal.edgepad.link.encodeSaved
@@ -605,6 +606,7 @@ class MainActivity :
                     this,
                     PhoneNetworks(applicationContext),
                     RemoteStreams.asks,
+                    WifiAwake(applicationContext),
                 )
         // The toggle is read through a Settings of its own, so the retained clipboard never holds this activity.
         val owner = Settings(applicationContext)
