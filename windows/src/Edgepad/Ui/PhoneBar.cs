@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using Edgepad.Protocol;
+using Pen = System.Drawing.Pen; // The protocol has one too.
 
 namespace Edgepad.Ui;
 

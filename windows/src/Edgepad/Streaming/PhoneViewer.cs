@@ -93,11 +93,11 @@ internal sealed class PhoneViewer : ISinkPicture, IDisposable
     {
         if (Cooldown.Refused(phone, Environment.TickCount64))
         {
-            Tell(frames.SendRaw, MediaCode.Stopped, close);
+            Tell(record => frames.SendRaw(record), MediaCode.Stopped, close);
             return;
         }
 
-        using var viewer = new PhoneViewer(frames.SendRaw, ui, phone, close, ended) { name = name };
+        using var viewer = new PhoneViewer(record => frames.SendRaw(record), ui, phone, close, ended) { name = name };
         Interlocked.Increment(ref Running[stream]);
         try
         {
