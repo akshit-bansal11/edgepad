@@ -731,6 +731,8 @@ After a pairing the laptop calls `TrustStore.Grant("link:<phoneIdHex>")`, where 
 
 ## Remote access
 
+Not offered by any released app.
+
 A phone already paired in person can reach its Windows laptop from another network through a relay the owner runs (`relay/README.md`). It is off until the owner types the relay's address into the laptop's **Remote access** field: without one neither side ever connects to it.
 
 - **Address:** `https://host[:port]/key`, the key 32 to 128 characters of `A-Z a-z 0-9 _ -`, at most 200 ASCII bytes. It is a secret: never logged, and stored as the pairing data is (DPAPI on the laptop, the Keystore on the phone).

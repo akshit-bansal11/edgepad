@@ -12,7 +12,7 @@ Everything Edgepad takes or needs, however big or small, so you know what access
 | `ACCESS_LOCAL_NETWORK` | Find laptops on your own Wi-Fi and talk to them. | Yes, before the first Wi-Fi search |
 | `ACCESS_NETWORK_STATE` | Tell Wi-Fi, USB tethering and mobile data apart, to find laptops. | No |
 | `CHANGE_WIFI_MULTICAST_STATE` | Needed to find laptops on the Wi-Fi; Android also accepts it as a reason to let the connection service run in the background. | No |
-| `INTERNET` | Carries the link to your laptop over Wi-Fi or USB. Edgepad itself uses the internet only to ask github.com for the newest version, to download an update you chose and, if you set up remote access, to reach your own relay. | No |
+| `INTERNET` | Carries the link to your laptop over Wi-Fi or USB. Edgepad itself uses the internet only to ask github.com for the newest version, to download an update you chose. | No |
 | `REQUEST_INSTALL_PACKAGES` | Install an Edgepad update you chose to download. The store build (`Edgepad-<version>-store.apk`, for F-Droid and IzzyOnDroid) does not have it. | Yes, the first time: allow installs from Edgepad |
 | `UPDATE_PACKAGES_WITHOUT_USER_ACTION` | Android 12 and later: install that update without a second question. Edgepad only. The store build does not have it. | No |
 | `FOREGROUND_SERVICE` | Keep the link alive while Edgepad is minimized, with a notification (Stay connected in Settings, on by default). | No |
@@ -48,8 +48,8 @@ From this phone to the laptop:
 - **Phone notifications.** The app, title and short text of a notification on the phone, and a reply you type, only if you turn on Send phone notifications to laptop and the laptop has its own switch on. Shown live, never stored or logged. Off by default.
 - **Folders and big files.** The same files and names as before, nothing more. Folders keep their sub-folder names.
 - **Auto-lock.** One on or off value. Nothing else is sent.
-- **This phone's screen and camera.** Video of the screen, only during a share you allowed, or of the camera, only for a laptop you allowed. Over Wi-Fi or USB (or your relay), never Bluetooth. Not recorded or stored.
-- **This phone's sound.** What apps on the phone are playing, only during a screen share and only while you have turned sound on in the window on a Windows laptop. Apps that do not allow capture are not heard. Never the microphone. On Android 14 and later the phone's sound is sent only when Control from the laptop is switched on, because only then does Android share the whole screen for certain; Android 13 and earlier always share the whole screen. Over Wi-Fi or USB (or your relay), never Bluetooth. Not recorded or stored.
+- **This phone's screen and camera.** Video of the screen, only during a share you allowed, or of the camera, only for a laptop you allowed. Over Wi-Fi or USB, never Bluetooth. Not recorded or stored.
+- **This phone's sound.** What apps on the phone are playing, only during a screen share and only while you have turned sound on in the window on a Windows laptop. Apps that do not allow capture are not heard. Never the microphone. On Android 14 and later the phone's sound is sent only when Control from the laptop is switched on, because only then does Android share the whole screen for certain; Android 13 and earlier always share the whole screen. Over Wi-Fi or USB, never Bluetooth. Not recorded or stored.
 - **Touches on the laptop's screen.** While you view it, taps, drags, scrolls and typing go to the laptop.
 - **Your switches.** Notifications, Developer mode, where captures are saved, pen size and colour, and whether to report the app in front.
 
@@ -57,8 +57,8 @@ From the laptop to this phone:
 
 - **What the laptop is doing.** What is playing and in which app, volume, brightness, display size and refresh rates, the laptop's name and system, the battery of the laptop and of its connected devices, and the name of the audio output. While a phone is connected, a Windows laptop asks a device for its battery at most every 10 minutes, and looks only once at a device that cannot tell one.
 - **Control of this phone.** Clicks, drags, scrolling, typing and pasted text from the window that shows this phone's screen on a Windows laptop, only during a screen share you allowed and while Control from the laptop is on. Never logged or stored.
-- **The laptop's screen and camera.** Video, only while you view it on the phone; the camera only while its owner's switch is on. Over Wi-Fi or USB (or your relay), never Bluetooth. Not recorded or stored.
-- **The laptop's sound.** Everything a Windows laptop's default output is playing, other programs included, only while you view its screen and have turned sound on at the phone, never while the laptop is locked. The laptop's speakers are muted meanwhile. Never its microphone. Over Wi-Fi or USB (or your relay), never Bluetooth. Not recorded or stored.
+- **The laptop's screen and camera.** Video, only while you view it on the phone; the camera only while its owner's switch is on. Over Wi-Fi or USB, never Bluetooth. Not recorded or stored.
+- **The laptop's sound.** Everything a Windows laptop's default output is playing, other programs included, only while you view its screen and have turned sound on at the phone, never while the laptop is locked. The laptop's speakers are muted meanwhile. Never its microphone. Over Wi-Fi or USB, never Bluetooth. Not recorded or stored.
 - **Macros and apps.** Macro names and icons, and a list of apps you can add as a macro. Never the paths or commands behind them.
 - **Captures and files.** A screenshot or recording only if you chose Save to Phone, and files you send from the laptop.
 - **Clipboard and notifications.** Copied text or an image if clipboard sharing is on, and the laptop's notifications (app, title, short text) if both notification switches are on. Never logged.
@@ -81,7 +81,6 @@ A search of the phone, Windows, Mac and Linux source for web addresses found the
 | `github.com` | phone and laptop apps | The update check (once a day unless you turn it off) and an update you choose to download | One request for the newest version; nothing about your device |
 | The site of a macro that opens a web address | laptop | To show the macro's icon, when the macro has none of its own | A request for the page and its icon |
 | `speed.cloudflare.com` | laptop | Only when you tap Test speed | Test data; nothing about you |
-| Your own relay | phone and Windows laptop | Only while you have set its address (remote access, off by default) | The encrypted link between your phone and laptop |
 | `getedgepad.com`, `discord.gg` (the Edgepad Discord invite), and the ViGEmBus page on `github.com` | your browser | Only when you tap a link | Nothing from Edgepad |
 
 There is no account, no analytics, no crash reporting and no advertising.

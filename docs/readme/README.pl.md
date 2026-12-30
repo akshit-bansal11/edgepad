@@ -22,7 +22,7 @@
 
 ## Dlaczego Edgepad
 
-To aplikacja na chwile, gdy laptop stoi po drugiej stronie pokoju, a nie pod Twoimi rękami: podłączony do telewizora, w stacji dokującej na biurku, przy którym nie siedzisz, albo w miejscu poza zasięgiem odbiornika myszy. Alternatywy to albo pilot wysyłający tylko klawisze multimedialne, albo aplikacja zdalnego pulpitu, która wymaga konta oraz połączenia z siecią, żeby zmienić głośność. Edgepad nie jest żadną z nich: potrafi pokazać ekran laptopa na telefonie, gdy o to poprosisz, a wszystko inne działa bez tego. Telefon i laptop parują się raz, jak słuchawki, a potem rozmawiają bezpośrednio: bez konta, bez pośrednika i bez Wi-Fi przy połączeniu przez Bluetooth. Ograniczenia wynikają z samego Bluetootha: oba urządzenia muszą go mieć, a zasięg jest niewielki. Połączenia Wi-Fi i USB są opcjonalne, domyślnie wyłączone i używają jednorazowego kodu. Ekrany i kamery wymagają jednego z nich. Dostęp zdalny, domyślnie wyłączony, łączy z laptopem z Windows z innej sieci przez przekaźnik, który uruchamiasz samodzielnie.
+To aplikacja na chwile, gdy laptop stoi po drugiej stronie pokoju, a nie pod Twoimi rękami: podłączony do telewizora, w stacji dokującej na biurku, przy którym nie siedzisz, albo w miejscu poza zasięgiem odbiornika myszy. Alternatywy to albo pilot wysyłający tylko klawisze multimedialne, albo aplikacja zdalnego pulpitu, która wymaga konta oraz połączenia z siecią, żeby zmienić głośność. Edgepad nie jest żadną z nich: potrafi pokazać ekran laptopa na telefonie, gdy o to poprosisz, a wszystko inne działa bez tego. Telefon i laptop parują się raz, jak słuchawki, a potem rozmawiają bezpośrednio: bez konta, bez pośrednika i bez Wi-Fi przy połączeniu przez Bluetooth. Ograniczenia wynikają z samego Bluetootha: oba urządzenia muszą go mieć, a zasięg jest niewielki. Połączenia Wi-Fi i USB są opcjonalne, domyślnie wyłączone i używają jednorazowego kodu. Ekrany i kamery wymagają jednego z nich.
 
 > [!WARNING]
 > **Wersje na Mac i Linux są nadal w fazie testów. Korzystasz z nich na własne ryzyko.** Aplikacja na Windows była uruchamiana na prawdziwym laptopie; wersja na Mac została skompilowana i przeszła testy jednostkowe w CI, a wersja na Linux nie była jeszcze uruchamiana na laptopie z Linuxem. Mogą występować niedoróbki; zgłaszaj wszystko, co zauważysz.
@@ -32,7 +32,7 @@ To aplikacja na chwile, gdy laptop stoi po drugiej stronie pokoju, a nie pod Two
 - **Powierzchnia sterowania:** Suwaki w rogach · Touchpad i gesty · Multimedia · Stan na żywo
 - **Sterowanie:** Klawiatura i Wpisz tekst · Gamepad · Makra · Adnotacje i podpis · Przechwytywanie
 - **Udostępnianie:** Wspólny schowek · Historia schowka · Udostępnij > Edgepad · Wysyłanie plików · Aktualizacje na miejscu
-- **Prezentacje i ruch:** Prezentacje i wskaźnik laserowy · Mysz powietrzna · Pływające pokrętła · Profile aplikacji · Dwa gamepady · Dostęp zdalny
+- **Prezentacje i ruch:** Prezentacje i wskaźnik laserowy · Mysz powietrzna · Pływające pokrętła · Profile aplikacji · Dwa gamepady
 - **Ekrany i kamery:** Ekran laptopa na telefonie · Ekran telefonu na laptopie · Telefon jako kamera internetowa · Kamera laptopa na telefonie
 - **Na telefonie:** Statystyki · Widżety touchpada · Zasilanie · Kafelek w Szybkich ustawieniach · Powiadomienia z laptopa
 - **Dla programistów (opcjonalne, wyłączone do połączenia):** Ekran dewelopera
@@ -78,7 +78,6 @@ To aplikacja na chwile, gdy laptop stoi po drugiej stronie pokoju, a nie pod Two
 - **Pływające pokrętła.** Suwaki wyświetlane nad innymi aplikacjami po przyznaniu uprawnienia Androida do wyświetlania nad innymi aplikacjami.
 - **Profile aplikacji.** Suwaki i gesty przełączają się zależnie od aplikacji na wierzchu na laptopie. Domyślnie włączone. Windows, Mac i Linux na X11.
 - **Dwa gamepady** (Windows i Linux). Drugi zaufany telefon staje się drugim gamepadem i niczym więcej. Domyślnie wyłączone.
-- **Dostęp zdalny** (Windows). Telefon sparowany osobiście łączy się z laptopem z innej sieci przez Twój przekaźnik. Domyślnie wyłączone.
 
 **Na telefonie**
 

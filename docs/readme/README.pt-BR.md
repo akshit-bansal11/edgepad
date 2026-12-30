@@ -22,7 +22,7 @@
 
 ## Por que o Edgepad
 
-Ele foi feito para quando o notebook está do outro lado do cômodo em vez de na sua frente: ligado na TV, apoiado em uma mesa onde você não está sentado ou longe do alcance do receptor do mouse. As alternativas são um app de controle remoto que só manda teclas de mídia ou um app de acesso remoto que pede conta e passagem pela rede só para mudar o volume. O Edgepad não é nenhum dos dois: ele pode mostrar a tela do notebook no celular quando você pede, e todo o resto funciona sem isso. O celular e o notebook se pareiam uma vez, como um fone de ouvido, e depois conversam diretamente: sem conta, sem serviço intermediário e, por Bluetooth, sem Wi-Fi nenhum. A limitação é a do próprio Bluetooth: os dois lados precisam ter Bluetooth, e o alcance é curto. As conexões por Wi-Fi e USB são opcionais, ficam desativadas até você ligar e usam um código de uso único. Telas e câmeras precisam de uma delas. O acesso remoto, desativado por padrão, alcança um notebook com Windows a partir de outra rede por um relay que você mesmo roda.
+Ele foi feito para quando o notebook está do outro lado do cômodo em vez de na sua frente: ligado na TV, apoiado em uma mesa onde você não está sentado ou longe do alcance do receptor do mouse. As alternativas são um app de controle remoto que só manda teclas de mídia ou um app de acesso remoto que pede conta e passagem pela rede só para mudar o volume. O Edgepad não é nenhum dos dois: ele pode mostrar a tela do notebook no celular quando você pede, e todo o resto funciona sem isso. O celular e o notebook se pareiam uma vez, como um fone de ouvido, e depois conversam diretamente: sem conta, sem serviço intermediário e, por Bluetooth, sem Wi-Fi nenhum. A limitação é a do próprio Bluetooth: os dois lados precisam ter Bluetooth, e o alcance é curto. As conexões por Wi-Fi e USB são opcionais, ficam desativadas até você ligar e usam um código de uso único. Telas e câmeras precisam de uma delas.
 
 > [!WARNING]
 > **Mac e Linux ainda estão em testes. Use por sua conta e risco.** O app do Windows é o que já foi rodado em um notebook de verdade; o app do Mac foi compilado e passou nos testes unitários no CI, e o app do Linux ainda não foi visto funcionando em um notebook Linux. Espere pequenos problemas e relate o que encontrar.
@@ -32,7 +32,7 @@ Ele foi feito para quando o notebook está do outro lado do cômodo em vez de na
 - **A superfície de controle:** Réguas de canto · Touchpad e gestos · Mídia · Estado em tempo real
 - **Controles:** Teclado e Digitar texto · Gamepad · Macros · Anotar e assinar · Capturar
 - **Compartilhamento:** Área de transferência compartilhada · Histórico da área de transferência · Compartilhar > Edgepad · Enviar arquivos · Atualização no próprio app
-- **Apresentação e mobilidade:** Apresentador e ponteiro laser · Air mouse · Réguas flutuantes · Perfis de apps · Dois gamepads · Acesso remoto
+- **Apresentação e mobilidade:** Apresentador e ponteiro laser · Air mouse · Réguas flutuantes · Perfis de apps · Dois gamepads
 - **Telas e câmeras:** Tela do notebook no celular · Tela do celular no notebook · Celular como webcam · Câmera do notebook no celular
 - **No celular:** Estatísticas · Sobreposições do touchpad · Energia · Bloco nas Configurações rápidas · Notificações do notebook
 - **Para desenvolvedores (opcional, desativado até conectar):** Tela de desenvolvedor
@@ -78,7 +78,6 @@ Ele foi feito para quando o notebook está do outro lado do cômodo em vez de na
 - **Réguas flutuantes.** As réguas sobre outros apps, usando a permissão do Android para exibir sobre outros apps.
 - **Perfis de apps.** Réguas e gestos mudam conforme o app em foco no notebook. Ativado por padrão. Windows, Mac e Linux em X11.
 - **Dois gamepads** (Windows e Linux). Um segundo celular confiável vira um segundo gamepad e nada mais. Desativado por padrão.
-- **Acesso remoto** (Windows). Um celular pareado pessoalmente alcança o notebook de outra rede pelo seu próprio relay. Desativado por padrão.
 
 **No celular**
 

@@ -22,7 +22,7 @@
 
 ## Neden Edgepad
 
-Bilgisayarın elinizin altında değil de odanın öbür ucunda olduğu anlar içindir: televizyona bağlıyken, oturmadığınız bir masada dururken veya fare alıcısının çekmediği bir yerdeyken. Alternatifler ya yalnızca medya tuşlarını gönderen bir uzaktan kumanda uygulamasıdır ya da sesi değiştirmek için bile hesap ve ağ gidiş dönüşü isteyen bir uzak masaüstü uygulamasıdır. Edgepad ikisi de değildir: istediğinizde bilgisayar ekranını telefonda gösterebilir, geri kalan her şey bu olmadan da çalışır. Telefon ile bilgisayar, tıpkı bir kulaklık gibi bir kez eşleşir ve sonrasında doğrudan haberleşir: hesap yok, arada hizmet yok, Bluetooth üzerinden Wi-Fi bile gerekmez. Bunun bedeli Bluetooth’un kendi sınırlarıdır: iki uçta da olması gerekir, menzili kısadır. Wi-Fi ve USB bağlantıları isteğe bağlıdır, siz açana kadar kapalıdır ve tek kullanımlık bir kod kullanır. Ekran ve kamera özellikleri bunlardan birini gerektirir. Varsayılan olarak kapalı olan uzaktan erişim, kendi çalıştırdığınız bir aktarıcı üzerinden başka bir ağdan Windows bilgisayara ulaşır.
+Bilgisayarın elinizin altında değil de odanın öbür ucunda olduğu anlar içindir: televizyona bağlıyken, oturmadığınız bir masada dururken veya fare alıcısının çekmediği bir yerdeyken. Alternatifler ya yalnızca medya tuşlarını gönderen bir uzaktan kumanda uygulamasıdır ya da sesi değiştirmek için bile hesap ve ağ gidiş dönüşü isteyen bir uzak masaüstü uygulamasıdır. Edgepad ikisi de değildir: istediğinizde bilgisayar ekranını telefonda gösterebilir, geri kalan her şey bu olmadan da çalışır. Telefon ile bilgisayar, tıpkı bir kulaklık gibi bir kez eşleşir ve sonrasında doğrudan haberleşir: hesap yok, arada hizmet yok, Bluetooth üzerinden Wi-Fi bile gerekmez. Bunun bedeli Bluetooth’un kendi sınırlarıdır: iki uçta da olması gerekir, menzili kısadır. Wi-Fi ve USB bağlantıları isteğe bağlıdır, siz açana kadar kapalıdır ve tek kullanımlık bir kod kullanır. Ekran ve kamera özellikleri bunlardan birini gerektirir.
 
 > [!WARNING]
 > **Mac ve Linux sürümleri hâlâ test aşamasındadır. Lütfen kendi sorumluluğunuzda kullanın.** Gerçek bir bilgisayarda çalıştırılan sürüm Windows uygulamasıdır; Mac uygulaması CI ortamında derlenmiş ve birim testlerinden geçirilmiştir, Linux uygulaması ise henüz gerçek bir Linux bilgisayarda çalışırken görülmemiştir. Pürüzlerle karşılaşmayı bekleyin ve bulduklarınızı bildirin.
@@ -32,7 +32,7 @@ Bilgisayarın elinizin altında değil de odanın öbür ucunda olduğu anlar i�
 - **Kumanda alanı:** Köşe kadranları · Dokunmatik yüzey ve hareketler · Medya · Canlı durum
 - **Kontroller:** Klavye ve Metin yaz · Oyun kumandası · Makrolar · Çizim ve imza · Ekran yakalama
 - **Paylaşım:** Paylaşılan pano · Pano geçmişi · Paylaş > Edgepad · Dosya gönderme · Yerinde güncelleme
-- **Sunum ve hareket:** Sunum ve lazer işaretçi · Hava faresi · Yüzen kadranlar · Uygulama profilleri · İki oyun kolu · Uzaktan erişim
+- **Sunum ve hareket:** Sunum ve lazer işaretçi · Hava faresi · Yüzen kadranlar · Uygulama profilleri · İki oyun kolu
 - **Ekranlar ve kameralar:** Telefonda bilgisayar ekranı · Bilgisayarda telefon ekranı · Web kamerası olarak telefon · Telefonda bilgisayar kamerası
 - **Telefonda:** İstatistikler · Dokunmatik yüzey katmanları · Güç · Hızlı Ayarlar kutucuğu · Bilgisayar bildirimleri
 - **Geliştiriciler için (isteğe bağlı, bağlanana kadar kapalı):** Geliştirici ekranı
@@ -78,7 +78,6 @@ Bilgisayarın elinizin altında değil de odanın öbür ucunda olduğu anlar i�
 - **Yüzen kadranlar.** Android’in diğer uygulamaların üzerinde görüntüleme izniyle kadranlar diğer uygulamaların üstünde görünür.
 - **Uygulama profilleri.** Kadranlar ve hareketler bilgisayarda önde olan uygulamaya göre değişir. Varsayılan olarak açıktır. Windows, Mac ve X11 kullanan Linux’ta çalışır.
 - **İki oyun kolu** (Windows ve Linux). Güvenilen ikinci telefon ikinci bir oyun kolu olur, başka bir şey yapamaz. Varsayılan olarak kapalıdır.
-- **Uzaktan erişim** (Windows). Yüz yüze eşleştirilmiş bir telefon, kendi aktarıcınız üzerinden başka bir ağdan bilgisayara ulaşır. Varsayılan olarak kapalıdır.
 
 **Telefonda**
 

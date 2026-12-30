@@ -22,7 +22,7 @@
 
 ## Perché Edgepad
 
-Nasce per quando il portatile è dall'altra parte della stanza e non sotto le tue mani: collegato al televisore, su una scrivania dove non sei seduto, o in un punto dove il ricevitore del mouse non arriva. Le alternative sono un'app telecomando che invia solo i tasti multimediali, oppure un'app di desktop remoto che pretende un account e un viaggio in rete di andata e ritorno per cambiare il volume. Edgepad non è nessuna delle due cose: può mostrare lo schermo del portatile sul telefono quando lo chiedi, e tutto il resto funziona anche senza. Il telefono e il portatile si associano una volta sola, proprio come delle cuffie, e da lì comunicano direttamente: nessun account, nessun servizio intermedio e, via Bluetooth, nessun bisogno di Wi-Fi. Il limite è quello tipico del Bluetooth: serve su entrambi i dispositivi e ha una portata breve. Le connessioni Wi-Fi e USB sono facoltative, restano spente finché non le attivi e usano un codice monouso. Schermi e fotocamere ne richiedono una. L'accesso remoto, disattivato per impostazione predefinita, raggiunge un portatile Windows da un'altra rete tramite un relay che gestisci tu.
+Nasce per quando il portatile è dall'altra parte della stanza e non sotto le tue mani: collegato al televisore, su una scrivania dove non sei seduto, o in un punto dove il ricevitore del mouse non arriva. Le alternative sono un'app telecomando che invia solo i tasti multimediali, oppure un'app di desktop remoto che pretende un account e un viaggio in rete di andata e ritorno per cambiare il volume. Edgepad non è nessuna delle due cose: può mostrare lo schermo del portatile sul telefono quando lo chiedi, e tutto il resto funziona anche senza. Il telefono e il portatile si associano una volta sola, proprio come delle cuffie, e da lì comunicano direttamente: nessun account, nessun servizio intermedio e, via Bluetooth, nessun bisogno di Wi-Fi. Il limite è quello tipico del Bluetooth: serve su entrambi i dispositivi e ha una portata breve. Le connessioni Wi-Fi e USB sono facoltative, restano spente finché non le attivi e usano un codice monouso. Schermi e fotocamere ne richiedono una.
 
 > [!WARNING]
 > **Mac e Linux sono ancora in fase di test. Usali a tuo rischio.** L'app Windows è quella provata davvero su un portatile reale; l'app Mac è stata compilata e testata in CI, mentre l'app Linux non è ancora stata vista funzionare su un portatile Linux reale. Aspettati qualche spigolo e segnala ciò che trovi.
@@ -32,7 +32,7 @@ Nasce per quando il portatile è dall'altra parte della stanza e non sotto le tu
 - **L'area di controllo:** Righelli d'angolo · Touchpad e gesti · Media · Stato in tempo reale
 - **Controlli:** Tastiera e Digita testo · Gamepad · Macro · Annota e firma · Cattura
 - **Condivisione:** Appunti condivisi · Cronologia appunti · Condividi > Edgepad · Invio di file · Aggiornamento sul posto
-- **Presentazioni e movimento:** Presentatore e puntatore laser · Mouse aereo · Dial flottanti · Profili app · Due gamepad · Accesso remoto
+- **Presentazioni e movimento:** Presentatore e puntatore laser · Mouse aereo · Dial flottanti · Profili app · Due gamepad
 - **Schermi e fotocamere:** Schermo del portatile sul telefono · Schermo del telefono sul portatile · Telefono come webcam · Fotocamera del portatile sul telefono
 - **Sul telefono:** Statistiche · Widget sul touchpad · Alimentazione · Riquadro delle Impostazioni rapide · Notifiche del portatile
 - **Per sviluppatori (facoltativo, spento finché non lo colleghi):** Schermata Sviluppatore
@@ -78,7 +78,6 @@ Nasce per quando il portatile è dall'altra parte della stanza e non sotto le tu
 - **Dial flottanti.** I righelli sopra le altre app, usando il permesso Android Visualizza sopra altre app.
 - **Profili app.** Righelli e gesti cambiano in base all'app in primo piano sul portatile. Attivo per impostazione predefinita. Windows, Mac e Linux su X11.
 - **Due gamepad** (Windows e Linux). Un secondo telefono autorizzato diventa un secondo gamepad e nient'altro. Disattivato per impostazione predefinita.
-- **Accesso remoto** (Windows). Un telefono associato di persona raggiunge il portatile da un'altra rete tramite il tuo relay. Disattivato per impostazione predefinita.
 
 **Sul telefono**
 

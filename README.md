@@ -20,7 +20,7 @@
 
 ## Why Edgepad
 
-It is for the times the laptop is across the room rather than under your hands: plugged into a television, docked on a desk you are not sitting at, parked somewhere a mouse dongle will not reach. The alternatives are a remote app that only sends media keys, or a remote-desktop app that wants an account and a network round trip to change the volume. Edgepad is neither: it can show the laptop's screen on the phone when you ask for it, and everything else works without it. The phone and the laptop pair once, the way a headset does, and after that they talk directly: no account, no service in between, and over Bluetooth no Wi-Fi at all. The cost is Bluetooth's own: both ends need it, and its reach is short. Wi-Fi and USB connections are optional, off until you turn them on, and use a one-time code; screens and cameras need one of them. Remote access, off by default, reaches a Windows laptop from another network through a relay you run yourself.
+It is for the times the laptop is across the room rather than under your hands: plugged into a television, docked on a desk you are not sitting at, parked somewhere a mouse dongle will not reach. The alternatives are a remote app that only sends media keys, or a remote-desktop app that wants an account and a network round trip to change the volume. Edgepad is neither: it can show the laptop's screen on the phone when you ask for it, and everything else works without it. The phone and the laptop pair once, the way a headset does, and after that they talk directly: no account, no service in between, and over Bluetooth no Wi-Fi at all. The cost is Bluetooth's own: both ends need it, and its reach is short. Wi-Fi and USB connections are optional, off until you turn them on, and use a one-time code; screens and cameras need one of them.
 
 > [!WARNING]
 > **Mac and Linux are still in testing. Please use them at your own risk.** The Windows app is the one that has been run on a real laptop; the Mac app has been compiled and unit-tested in CI, and the Linux app has not been seen working on a Linux laptop yet. Expect rough edges, and report what you find.
@@ -30,7 +30,7 @@ It is for the times the laptop is across the room rather than under your hands: 
 - **The control surface:** Corner rulers · Trackpad and gestures · Media · Live state
 - **Controls:** Keyboard and Type text · Gamepad · Macros · Annotate and sign · Capture
 - **Sharing:** Shared clipboard · Clipboard history · Share > Edgepad · Send files · Update in place
-- **Presenting and moving:** Presenter and laser pointer · Air mouse · Floating dials · App profiles · Two gamepads · Remote access
+- **Presenting and moving:** Presenter and laser pointer · Air mouse · Floating dials · App profiles · Two gamepads
 - **Screens and cameras:** Laptop screen on the phone · Phone screen on the laptop · Phone as a webcam · Laptop camera on the phone
 - **On the phone:** Stats · Trackpad widgets · Power · Quick Settings tile · Laptop notifications
 - **For developers (optional, off until connected):** Developer screen
@@ -76,7 +76,6 @@ It is for the times the laptop is across the room rather than under your hands: 
 - **Floating dials.** The dials over other apps, with Android's draw-over-apps permission.
 - **App profiles.** Dials and gestures switch with the app in front on the laptop. On by default. Windows, Mac and Linux on X11.
 - **Two gamepads** (Windows and Linux). A second trusted phone becomes a second gamepad and nothing else. Off by default.
-- **Remote access** (Windows). A phone paired in person reaches the laptop from another network through your own relay. Off by default.
 
 **On the phone**
 

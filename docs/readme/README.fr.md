@@ -22,7 +22,7 @@
 
 ## Pourquoi Edgepad
 
-Il sert quand l'ordinateur se trouve à l'autre bout de la pièce plutôt que sous vos mains : branché à un téléviseur, posé sur une station d'accueil loin de vous, ou rangé là où le récepteur d'une souris ne porte pas. Les alternatives sont une appli de télécommande limitée aux touches multimédia, ou une appli de bureau à distance qui demande un compte et un aller-retour réseau juste pour changer le volume. Edgepad n'est ni l'un ni l'autre : il peut afficher l'écran de l'ordinateur sur le téléphone quand vous le demandez, et tout le reste fonctionne sans cela. Le téléphone et l'ordinateur s'associent une fois, comme un casque, puis communiquent directement : sans compte, sans service intermédiaire, et même sans Wi-Fi en Bluetooth. Le compromis est celui du Bluetooth : les deux appareils doivent l'avoir, et sa portée est courte. Les connexions Wi-Fi et USB sont facultatives, désactivées tant que vous ne les activez pas, et utilisent un code à usage unique. Les écrans et les caméras nécessitent l'une des deux. L'accès à distance, désactivé par défaut, atteint un ordinateur Windows depuis un autre réseau via un relais que vous faites tourner vous-même.
+Il sert quand l'ordinateur se trouve à l'autre bout de la pièce plutôt que sous vos mains : branché à un téléviseur, posé sur une station d'accueil loin de vous, ou rangé là où le récepteur d'une souris ne porte pas. Les alternatives sont une appli de télécommande limitée aux touches multimédia, ou une appli de bureau à distance qui demande un compte et un aller-retour réseau juste pour changer le volume. Edgepad n'est ni l'un ni l'autre : il peut afficher l'écran de l'ordinateur sur le téléphone quand vous le demandez, et tout le reste fonctionne sans cela. Le téléphone et l'ordinateur s'associent une fois, comme un casque, puis communiquent directement : sans compte, sans service intermédiaire, et même sans Wi-Fi en Bluetooth. Le compromis est celui du Bluetooth : les deux appareils doivent l'avoir, et sa portée est courte. Les connexions Wi-Fi et USB sont facultatives, désactivées tant que vous ne les activez pas, et utilisent un code à usage unique. Les écrans et les caméras nécessitent l'une des deux.
 
 > [!WARNING]
 > **Mac et Linux sont encore en phase de test. Utilisez-les à vos risques et périls.** L'appli Windows est celle qui a été testée sur un véritable ordinateur ; l'appli Mac a été compilée et testée unitairement en CI, et l'appli Linux n'a pas encore été vue en fonctionnement sur un ordinateur Linux. Attendez-vous à quelques défauts et signalez ce que vous rencontrez.
@@ -32,7 +32,7 @@ Il sert quand l'ordinateur se trouve à l'autre bout de la pièce plutôt que so
 - **L'écran principal:** Règles d'angle · Pavé tactile et gestes · Média · État en direct
 - **Commandes:** Clavier et Saisir du texte · Manette · Macros · Annoter et Signer · Capture
 - **Partage:** Presse-papiers partagé · Historique du presse-papiers · Partager > Edgepad · Envoi de fichiers · Mise à jour intégrée
-- **Présenter et se déplacer:** Mode présentation et pointeur laser · Souris aérienne · Molettes flottantes · Profils d'apps · Deux manettes · Accès à distance
+- **Présenter et se déplacer:** Mode présentation et pointeur laser · Souris aérienne · Molettes flottantes · Profils d'apps · Deux manettes
 - **Écrans et caméras:** Écran de l'ordinateur sur le téléphone · Écran du téléphone sur l'ordinateur · Téléphone comme webcam · Caméra de l'ordinateur sur le téléphone
 - **Sur le téléphone:** Statistiques · Widgets du pavé tactile · Alimentation · Tuile des Paramètres rapides · Notifications de l'ordinateur
 - **Pour les développeurs (facultatif, désactivé tant que rien n'est connecté):** Écran Développeur
@@ -78,7 +78,6 @@ Il sert quand l'ordinateur se trouve à l'autre bout de la pièce plutôt que so
 - **Molettes flottantes.** Les règles au-dessus des autres applis, avec l'autorisation Android d'afficher par-dessus les autres applis.
 - **Profils d'apps.** Les règles et les gestes changent selon l'appli au premier plan sur l'ordinateur. Activé par défaut. Windows, Mac et Linux sous X11.
 - **Deux manettes** (Windows et Linux). Un second téléphone approuvé devient une seconde manette et rien d'autre. Désactivé par défaut.
-- **Accès à distance** (Windows). Un téléphone associé en personne atteint l'ordinateur depuis un autre réseau via votre propre relais. Désactivé par défaut.
 
 **Sur le téléphone**
 

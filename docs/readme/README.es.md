@@ -22,7 +22,7 @@
 
 ## Por qué Edgepad
 
-Sirve para cuando la laptop está al otro lado de la sala en lugar de bajo tus manos: conectada a un televisor, acoplada en un escritorio en el que no estás sentado o dejada en un sitio donde el receptor de un ratón no llega. Las alternativas suelen ser una app de control remoto que solo envía teclas multimedia, o una app de escritorio remoto que pide una cuenta y un viaje por la red para cambiar el volumen. Edgepad no es ninguna de las dos: puede mostrar la pantalla de la laptop en el teléfono cuando lo pides, y todo lo demás funciona sin ello. El teléfono y la laptop se vinculan una sola vez, como unos auriculares, y después hablan directamente: sin cuenta, sin ningún servicio intermedio y, por Bluetooth, sin Wi-Fi. La contrapartida es la propia del Bluetooth: ambos extremos lo necesitan y su alcance es corto. Las conexiones Wi-Fi y USB son opcionales, están desactivadas hasta que las activas y usan un código de un solo uso. Las pantallas y las cámaras necesitan una de ellas. El acceso remoto, desactivado por defecto, llega a una laptop con Windows desde otra red a través de un relé que ejecutas tú.
+Sirve para cuando la laptop está al otro lado de la sala en lugar de bajo tus manos: conectada a un televisor, acoplada en un escritorio en el que no estás sentado o dejada en un sitio donde el receptor de un ratón no llega. Las alternativas suelen ser una app de control remoto que solo envía teclas multimedia, o una app de escritorio remoto que pide una cuenta y un viaje por la red para cambiar el volumen. Edgepad no es ninguna de las dos: puede mostrar la pantalla de la laptop en el teléfono cuando lo pides, y todo lo demás funciona sin ello. El teléfono y la laptop se vinculan una sola vez, como unos auriculares, y después hablan directamente: sin cuenta, sin ningún servicio intermedio y, por Bluetooth, sin Wi-Fi. La contrapartida es la propia del Bluetooth: ambos extremos lo necesitan y su alcance es corto. Las conexiones Wi-Fi y USB son opcionales, están desactivadas hasta que las activas y usan un código de un solo uso. Las pantallas y las cámaras necesitan una de ellas.
 
 > [!WARNING]
 > **Mac y Linux siguen en pruebas. Úsalos bajo tu propia responsabilidad.** La app de Windows es la que se ha usado en una laptop real; la de Mac se ha compilado y pasado pruebas unitarias en CI, y la de Linux todavía no se ha visto funcionando en una laptop Linux. Espera fallos menores y cuéntanos lo que encuentres.
@@ -32,7 +32,7 @@ Sirve para cuando la laptop está al otro lado de la sala en lugar de bajo tus m
 - **La superficie de control:** Reglas de esquina · Panel táctil y gestos · Multimedia · Estado en vivo
 - **Controles:** Teclado y Escribir texto · Gamepad · Macros · Anotar y firmar · Captura
 - **Compartir:** Portapapeles compartido · Historial del portapapeles · Compartir > Edgepad · Enviar archivos · Actualización directa
-- **Presentar y moverse:** Presentador y puntero láser · Ratón aéreo · Reglas flotantes · Perfiles de apps · Dos mandos · Acceso remoto
+- **Presentar y moverse:** Presentador y puntero láser · Ratón aéreo · Reglas flotantes · Perfiles de apps · Dos mandos
 - **Pantallas y cámaras:** Pantalla de la laptop en el teléfono · Pantalla del teléfono en la laptop · Teléfono como webcam · Cámara de la laptop en el teléfono
 - **En el teléfono:** Estadísticas · Widgets del panel táctil · Energía · Mosaico de Configuración rápida · Notificaciones de la laptop
 - **Para desarrolladores (opcional, desactivado hasta conectarlo):** Pantalla de desarrollador
@@ -78,7 +78,6 @@ Sirve para cuando la laptop está al otro lado de la sala en lugar de bajo tus m
 - **Reglas flotantes.** Las reglas sobre otras apps, con el permiso de Android para mostrar sobre otras apps.
 - **Perfiles de apps.** Las reglas y los gestos cambian según la app que esté al frente en la laptop. Activado por defecto. Windows, Mac y Linux en X11.
 - **Dos mandos** (Windows y Linux). Un segundo teléfono de confianza se convierte en un segundo mando y nada más. Desactivado por defecto.
-- **Acceso remoto** (Windows). Un teléfono vinculado en persona llega a la laptop desde otra red a través de tu propio relé. Desactivado por defecto.
 
 **En el teléfono**
 

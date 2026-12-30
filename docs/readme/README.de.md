@@ -22,7 +22,7 @@
 
 ## Warum Edgepad
 
-Edgepad ist für Momente gedacht, in denen der Laptop am anderen Ende des Raums steht statt direkt vor dir: am Fernseher angeschlossen, im Dock auf einem Schreibtisch, an dem du gerade nicht sitzt, oder irgendwo, wo kein Maus-Dongle hinreicht. Die Alternativen sind Fernbedienungs-Apps, die nur Medientasten senden, oder Remote-Desktop-Apps, die für eine Lautstärkeänderung ein Konto und einen Umweg über das Netz verlangen. Edgepad ist nichts davon: Es kann den Laptop-Bildschirm auf dem Handy zeigen, wenn du darum bittest, und alles andere funktioniert auch ohne. Handy und Laptop koppeln sich einmal wie ein Headset und sprechen danach direkt miteinander: ohne Konto, ohne Dienst dazwischen und über Bluetooth ganz ohne WLAN. Der Preis dafür liegt in Bluetooth selbst: Beide Geräte brauchen es, und seine Reichweite ist kurz. WLAN- und USB-Verbindungen sind optional, standardmäßig aus und nutzen einen einmaligen Kopplungscode. Bildschirme und Kameras brauchen eine davon. Der Fernzugriff, standardmäßig aus, erreicht einen Windows-Laptop aus einem anderen Netz über ein Relay, das du selbst betreibst.
+Edgepad ist für Momente gedacht, in denen der Laptop am anderen Ende des Raums steht statt direkt vor dir: am Fernseher angeschlossen, im Dock auf einem Schreibtisch, an dem du gerade nicht sitzt, oder irgendwo, wo kein Maus-Dongle hinreicht. Die Alternativen sind Fernbedienungs-Apps, die nur Medientasten senden, oder Remote-Desktop-Apps, die für eine Lautstärkeänderung ein Konto und einen Umweg über das Netz verlangen. Edgepad ist nichts davon: Es kann den Laptop-Bildschirm auf dem Handy zeigen, wenn du darum bittest, und alles andere funktioniert auch ohne. Handy und Laptop koppeln sich einmal wie ein Headset und sprechen danach direkt miteinander: ohne Konto, ohne Dienst dazwischen und über Bluetooth ganz ohne WLAN. Der Preis dafür liegt in Bluetooth selbst: Beide Geräte brauchen es, und seine Reichweite ist kurz. WLAN- und USB-Verbindungen sind optional, standardmäßig aus und nutzen einen einmaligen Kopplungscode. Bildschirme und Kameras brauchen eine davon.
 
 > [!WARNING]
 > **Mac und Linux befinden sich noch in der Testphase. Nutzung auf eigene Gefahr.** Die Windows-App wurde auf einem echten Laptop getestet; die Mac-App wurde in CI kompiliert und mit Unit-Tests geprüft, und die Linux-App wurde noch nicht im Einsatz auf einem Linux-Laptop beobachtet. Rechne mit rauen Kanten und melde, was dir auffällt.
@@ -32,7 +32,7 @@ Edgepad ist für Momente gedacht, in denen der Laptop am anderen Ende des Raums 
 - **Die Steuerfläche:** Eckskalen · Touchpad und Gesten · Medien · Live-Status
 - **Steuerung:** Tastatur und Text eingeben · Gamepad · Makros · Zeichnen und Unterschreiben · Aufnahme
 - **Teilen:** Geteilte Zwischenablage · Zwischenablage-Verlauf · Teilen > Edgepad · Dateien senden · Direkte Updates
-- **Präsentieren und Bewegen:** Presenter und Laserpointer · Luftmaus · Schwebende Regler · App-Profile · Zwei Gamepads · Fernzugriff
+- **Präsentieren und Bewegen:** Presenter und Laserpointer · Luftmaus · Schwebende Regler · App-Profile · Zwei Gamepads
 - **Bildschirme und Kameras:** Laptop-Bildschirm auf dem Handy · Handy-Bildschirm auf dem Laptop · Handy als Webcam · Laptop-Kamera auf dem Handy
 - **Auf dem Handy:** Statistiken · Touchpad-Widgets · Ein/Aus · Schnelleinstellungen-Kachel · Laptop-Benachrichtigungen
 - **Für Entwickler (optional, erst nach Verbindung aktiv):** Entwicklerbildschirm
@@ -78,7 +78,6 @@ Edgepad ist für Momente gedacht, in denen der Laptop am anderen Ende des Raums 
 - **Schwebende Regler.** Die Regler über anderen Apps, mit der Android-Berechtigung zum Zeichnen über anderen Apps.
 - **App-Profile.** Regler und Gesten wechseln automatisch mit der App im Vordergrund auf dem Laptop. Standardmäßig an. Windows, Mac und Linux unter X11.
 - **Zwei Gamepads** (Windows und Linux). Ein zweites vertrautes Handy wird zum zweiten Gamepad und zu nichts sonst. Standardmäßig aus.
-- **Fernzugriff** (Windows). Ein persönlich gekoppeltes Handy erreicht den Laptop aus einem anderen Netz über dein eigenes Relay. Standardmäßig aus.
 
 **Auf dem Handy**
 

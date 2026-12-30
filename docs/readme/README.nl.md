@@ -22,7 +22,7 @@
 
 ## Waarom Edgepad
 
-Edgepad is bedoeld voor de momenten waarop de laptop aan de andere kant van de kamer staat in plaats van onder je handen: aangesloten op een televisie, op een bureau waar je niet zit, of ergens neergezet waar de ontvanger van een muis niet reikt. De alternatieven zijn een afstandsbedieningsapp die alleen mediatoetsen stuurt, of een app voor extern bureaublad die een account en een omweg over het netwerk vraagt om het volume aan te passen. Edgepad is geen van beide: het kan het laptopscherm op de telefoon tonen wanneer je daarom vraagt, en al het andere werkt ook zonder. De telefoon en de laptop koppelen één keer, net als een headset, en praten daarna rechtstreeks met elkaar: geen account, geen dienst ertussen en via Bluetooth zelfs geen Wi-Fi. Het nadeel is dat van Bluetooth zelf: beide kanten hebben het nodig en het bereik is kort. Wi-Fi- en USB-verbindingen zijn optioneel, staan uit tot je ze aanzet en gebruiken een eenmalige koppelcode. Schermen en camera's hebben een van beide nodig. Toegang op afstand, standaard uit, bereikt een Windows-laptop vanaf een ander netwerk via een relay die je zelf draait.
+Edgepad is bedoeld voor de momenten waarop de laptop aan de andere kant van de kamer staat in plaats van onder je handen: aangesloten op een televisie, op een bureau waar je niet zit, of ergens neergezet waar de ontvanger van een muis niet reikt. De alternatieven zijn een afstandsbedieningsapp die alleen mediatoetsen stuurt, of een app voor extern bureaublad die een account en een omweg over het netwerk vraagt om het volume aan te passen. Edgepad is geen van beide: het kan het laptopscherm op de telefoon tonen wanneer je daarom vraagt, en al het andere werkt ook zonder. De telefoon en de laptop koppelen één keer, net als een headset, en praten daarna rechtstreeks met elkaar: geen account, geen dienst ertussen en via Bluetooth zelfs geen Wi-Fi. Het nadeel is dat van Bluetooth zelf: beide kanten hebben het nodig en het bereik is kort. Wi-Fi- en USB-verbindingen zijn optioneel, staan uit tot je ze aanzet en gebruiken een eenmalige koppelcode. Schermen en camera's hebben een van beide nodig.
 
 > [!WARNING]
 > **Mac en Linux worden nog getest. Gebruik ze op eigen risico.** De Windows-app is op een echte laptop gebruikt; de Mac-app is in CI gecompileerd en met unit-tests getest, en de Linux-app is nog niet werkend op een Linux-laptop gezien. Reken op ruwe randjes en meld wat je tegenkomt.
@@ -32,7 +32,7 @@ Edgepad is bedoeld voor de momenten waarop de laptop aan de andere kant van de k
 - **Het bedieningsvlak:** Hoekregelaars · Touchpad en gebaren · Media · Live status
 - **Bediening:** Toetsenbord en Tekst typen · Gamepad · Macro’s · Annoteren en ondertekenen · Vastleggen
 - **Delen:** Gedeeld klembord · Klembordgeschiedenis · Delen > Edgepad · Bestanden verzenden · Bijwerken vanuit de app
-- **Presenteren en bewegen:** Presentatiebediening en laserpen · Luchtmuis · Zwevende regelaars · App-profielen · Twee gamepads · Toegang op afstand
+- **Presenteren en bewegen:** Presentatiebediening en laserpen · Luchtmuis · Zwevende regelaars · App-profielen · Twee gamepads
 - **Schermen en camera's:** Laptopscherm op de telefoon · Telefoonscherm op de laptop · Telefoon als webcam · Laptopcamera op de telefoon
 - **Op de telefoon:** Statistieken · Touchpad-widgets · Voeding · Tegel in Snelle instellingen · Laptopmeldingen
 - **Voor ontwikkelaars (optioneel, staat uit tot je het koppelt):** Ontwikkelaarsscherm
@@ -78,7 +78,6 @@ Edgepad is bedoeld voor de momenten waarop de laptop aan de andere kant van de k
 - **Zwevende regelaars.** De regelaars over andere apps heen, met de Android-toestemming om over andere apps te tekenen.
 - **App-profielen.** Regelaars en gebaren schakelen mee met de app die op de laptop vooraan staat. Staat standaard aan. Windows, Mac en Linux met X11.
 - **Twee gamepads** (Windows en Linux). Een tweede vertrouwde telefoon wordt een tweede gamepad en niets anders. Staat standaard uit.
-- **Toegang op afstand** (Windows). Een persoonlijk gekoppelde telefoon bereikt de laptop vanaf een ander netwerk via je eigen relay. Staat standaard uit.
 
 **Op de telefoon**
 
