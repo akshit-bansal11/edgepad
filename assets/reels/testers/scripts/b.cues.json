@@ -1,0 +1,16 @@
+[
+ {"name": "k2", "line": 1, "word": "app", "snd": "key", "what": "typing"},
+ {"name": "k3", "line": 1, "word": "run", "snd": "key", "what": "typing"},
+ {"name": "k4", "line": 1, "word": "on", "snd": "key", "what": "typing"},
+ {"name": "k5", "line": 1, "word": "linux", "snd": "key", "scene": 1, "what": "\"Linux?\" is typed; the cursor waits"},
+ {"name": "lid", "line": 2, "word": "laptop", "snd": "thump", "scene": 2, "lead": "pen", "what": "The cursor draws a laptop; it stays empty"},
+ {"name": "phone", "line": 3, "word": "edgepad", "snd": "swish", "scene": 3, "what": "The line draws a phone, which becomes the real app screen"},
+ {"name": "turn", "line": 3, "word": "laptop", "snd": "dialticks", "what": "The dial turns"},
+ {"name": "need1", "line": 4, "word": "need", "snd": "boom", "scene": 4, "lead": "riser", "what": "I NEED YOU crosses the Linux half"},
+ {"name": "need2", "line": 4, "word": "need", "n": 2, "snd": "thump", "what": "I NEED YOU crosses the Mac half"},
+ {"name": "clock", "line": 5, "word": "twenty", "snd": "ding", "scene": 5, "lead": "run", "what": "The split line becomes a clock hand, one sweep to 20"},
+ {"name": "worked", "line": 6, "word": "worked", "snd": "key", "what": "The cursor jumps to the first empty line"},
+ {"name": "broke", "line": 6, "word": "broke", "snd": "key", "scene": 6, "what": "The cursor jumps to the second empty line"},
+ {"name": "note", "line": 7, "word": "credited", "snd": "slide", "scene": 7, "what": "The two lines slide into a release note"},
+ {"name": "tell", "line": 8, "word": "you", "snd": "pulse", "scene": 8, "lead": "inhale", "what": "Out of the cursor at the terminal, YOU TELL ME."}
+]

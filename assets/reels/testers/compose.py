@@ -1,6 +1,6 @@
 """CI only: write render.html, the HyperFrames composition for one reel at one shape, from index.html.
 
-    python compose.py <reel> <width> <height>     (after voice.py take <reel>)
+    python compose.py <reel> <width> <height>     (after sound.py <reel>)
 """
 import json
 import pathlib
@@ -24,8 +24,7 @@ page = page.replace(
 page = page.replace("<!--ROOT-->", f'<div id="root" data-composition-id="reel" data-start="0" data-duration="{dur}" data-width="{w}" data-height="{h}">')
 page = page.replace(
     "<!--AUDIO-->",
-    f'<audio id="voice" src="{out}/voice.mp3" data-start="0" data-track-index="0"></audio>\n'
-    f'<audio id="music" src="{out}/music.mp3" data-start="0" data-track-index="1" data-volume="0.2"></audio>',
+    f'<audio id="mix" src="{out}/mix.mp3" data-start="0" data-track-index="0"></audio>',
 )
 page = page.replace("<!--/ROOT-->", "</div>")
 (HERE / "render.html").write_text(page, encoding="utf-8")

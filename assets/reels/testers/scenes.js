@@ -1,20 +1,13 @@
-// The two reels. One pure function per frame: frame(reel, beat, p, u, t). The approved still is beat(i) at p = key,
-// and the film is the same function with p running 0..1, so what is approved is what is rendered.
-// p: progress through the beat. u: seconds into the beat (the phone is carried from its last pose over 0.45 s).
+// The two reels as timelines: every frame is a function of the time t. A still is a frame of the film, so what is approved
+// is what is rendered. Hit times come from window.TIMING (sound.py): one cue list per reel drives picture and sound.
+// The rule of every move: it ENDS on its hit, fastest just before, then still. No bounce, overshoot or pulse.
 (function () {
   const { clamp, lerp, seg, rgba } = EP;
-  const INK = '#F2F3F5', GREY = '#9A9CA3', BLUE = '#4DA3FF', PILL = '#2B2D33', GROUND = '#1E2026';
-  const ease = EP.easeInOut;
+  const INK = '#F2F3F5', GREY = '#9A9CA3', BLUE = '#4DA3FF', PILL = '#2B2D33', GROUND = '#1E2026', DIM = '#5C606A';
+  const inout = EP.easeInOut;
+  const hitEase = (k) => Math.pow(clamp(k), 2.4);
   const pal = EP.palette(0);
-  let ctx, W, H, Z;
-
-  const ZONES = {
-    '1080x1350': { head: { x: 540, y: 64, w: 920, h: 300 }, up: { cx: 540, top: 596, s: 1.5 }, post: { id: 400, ask: 468, url: 532, size: 122, idSize: 42 } },
-    '1600x900': { head: { x: 450, y: 190, w: 780, h: 400 }, up: { cx: 1215, top: 90, s: 1.3 }, post: { id: 570, ask: 644, url: 730, size: 140, idSize: 36 } },
-    '1080x1920': { head: { x: 540, y: 236, w: 776, h: 300 }, mid: { x: 152, y: 560, w: 776, h: 400 }, cap: { x: 540, y: 1050 }, up: { cx: 540, top: 570, s: 1.45 }, zoom: { left: 33, top: 620, s: 2.6 }, peek: { cx: 540, top: 1150, s: 2.2 }, timer: { dy: 450, r: 270 }, rep: 540 },
-    '1080x1440': { head: { x: 540, y: 84, w: 888, h: 250 }, mid: { x: 96, y: 350, w: 888, h: 400 }, cap: { x: 540, y: 850 }, up: { cx: 540, top: 370, s: 1.1 }, zoom: { left: 96, top: 480, s: 2.3 }, peek: { cx: 540, top: 935, s: 2.1 }, timer: { dy: 416, r: 240 }, rep: 500 },
-    '1920x1080': { head: { x: 510, y: 130, w: 780, h: 300 }, mid: { x: 120, y: 440, w: 780, h: 400 }, cap: { x: 510, y: 950 }, up: { cx: 1420, top: 70, s: 1.12 }, zoom: { left: 960, top: 140, s: 2.3 }, peek: { cx: 1420, top: 260, s: 2.0 }, timer: { dy: 450, r: 250 }, rep: 540 },
-  };
+  let ctx, W, H, T, still = false, C = {};
 
   // ---- drawing ----
   const rr = (x, y, w, h, r) => EP.rr(ctx, x, y, w, h, r);
@@ -31,37 +24,6 @@
     ctx.lineTo(x1, y1);
     stroke(color, width);
   };
-
-  // Headline: lines of text, *word* is the one blue key word. Shrinks to the zone's width.
-  function headline(lines, { y = Z.head.y, size = 118, cursor = null } = {}) {
-    const plain = lines.map((l) => l.replaceAll('*', ''));
-    const widest = Math.max(...plain.map((l) => EP.measure(ctx, l, size, 'Black'))) + (cursor === null ? 0 : size * 0.45);
-    const fs = Math.min(size, (size * Z.head.w) / widest);
-    lines.forEach((l, i) => {
-      const last = i === lines.length - 1;
-      let x = Z.head.x - (EP.measure(ctx, plain[i], fs, 'Black') + (cursor !== null && last ? fs * 0.4 : 0)) / 2;
-      const base = y + fs * 0.85 + i * fs * 1.08;
-      l.split('*').forEach((part, k) => {
-        txt(part, x, base, fs, k % 2 ? BLUE : INK, 'Black', 'left');
-        x += EP.measure(ctx, part, fs, 'Black');
-      });
-      if (cursor && last) EP.fillRR(ctx, x + fs * 0.14, base - fs * 0.74, fs * 0.3, fs * 0.86, 6, INK);
-    });
-  }
-
-  function caption(s) {
-    if (!s) return;
-    const size = 56, w = EP.measure(ctx, s, size, 'Bold') + 76;
-    ctx.save();
-    ctx.shadowColor = 'rgba(0,0,0,0.55)';
-    ctx.shadowBlur = 30;
-    ctx.shadowOffsetY = 10;
-    EP.fillRR(ctx, Z.cap.x - w / 2, Z.cap.y - 48, w, 96, 48, PILL);
-    ctx.restore();
-    rr(Z.cap.x - w / 2, Z.cap.y - 48, w, 96, 48);
-    stroke('#4A4D55', 2);
-    txt(s, Z.cap.x, Z.cap.y + size * 0.35, size, INK, 'Bold');
-  }
 
   // ---- where the app at 5.6.0 differs from the shared port ----
   // A 24 x 24 icon of the app's, stroke 1.75, centred on (cx, cy).
@@ -83,11 +45,6 @@
   }
 
   // ---- the phone, the one hero: a pose is {cx, cy, w, h (the screen in dp), s (px per dp)} ----
-  const upright = () => ({ cx: Z.up.cx, cy: Z.up.top + (844 * Z.up.s) / 2, w: 390, h: 844, s: Z.up.s });
-  const zoomed = () => ({ cx: Z.zoom.left + (390 * Z.zoom.s) / 2, cy: Z.zoom.top + (844 * Z.zoom.s) / 2, w: 390, h: 844, s: Z.zoom.s });
-  // The phone's top, large, running off the bottom: the corner dials and the top row readable.
-  const peek = () => ({ cx: Z.peek.cx, cy: Z.peek.top + (844 * Z.peek.s) / 2, w: 390, h: 844, s: Z.peek.s });
-  const support = () => (W < H ? { ...peek(), cy: peek().cy + 90 } : peek());
   function phone(pose, screen) {
     const { cx, cy, w, h, s } = pose;
     ctx.save();
@@ -153,15 +110,6 @@
     }
     ctx.restore();
   }
-  // The recurring dial, as a timer.
-  function timer(cx, cy, r, k) {
-    for (let i = 0; i < 60; i++) {
-      const a = -Math.PI / 2 + (i / 60) * Math.PI * 2, major = i % 5 === 0, on = i / 60 <= k / 3;
-      line(cx + Math.cos(a) * r, cy + Math.sin(a) * r, cx + Math.cos(a) * (r - (major ? 40 : 20)), cy + Math.sin(a) * (r - (major ? 40 : 20)), on ? BLUE : major ? INK : '#5C606A', major ? 9 : 5);
-    }
-    txt('20', cx, cy + r * 0.2, r * 0.82);
-    txt('minutes', cx, cy + r * 0.52, r * 0.2, INK, 'Bold');
-  }
   function card(x, y, w, h) {
     ctx.save();
     ctx.shadowColor = 'rgba(0,0,0,0.5)';
@@ -172,19 +120,6 @@
     rr(x, y, w, h, 36);
     stroke('#4A4D55', 2);
   }
-  // A report card: label, then a bar standing for what the tester writes (never invented words).
-  function report(x, y, w, h, title, rows, k) {
-    card(x, y, w, h);
-    txt(title, x + 44, y + 78, 46, INK, 'Black', 'left');
-    const step = (h - 130) / rows.length;
-    rows.forEach((label, i) => {
-      const ry = y + 130 + i * step;
-      txt(label, x + 44, ry + 26, 34, GREY, 'Bold', 'left');
-      const fill = clamp(k * rows.length - i);
-      EP.fillRR(ctx, x + 44, ry + 46, w - 88, 18, 9, '#3A3D45');
-      if (fill > 0) EP.fillRR(ctx, x + 44, ry + 46, (w - 88) * fill * [0.72, 0.56, 0.9][i % 3], 18, 9, INK);
-    });
-  }
   function mark(cx, y, size) {
     ctx.save();
     ctx.shadowColor = 'rgba(0,0,0,0.55)';
@@ -193,124 +128,527 @@
     EP.mark(ctx, cx - size / 2, y, size, false);
     ctx.restore();
   }
-  const mid = () => ({ cx: Z.mid.x + Z.mid.w / 2, y: Z.mid.y, w: Z.mid.w });
 
-  // Beats both reels share.
-  const vol = (p) => lerp(40, 72, seg(p, 0.2, 0.8));
-  const deck = (cap) => ({ key: 0.7, cap, pose: peek, screen: (p) => surface({ vol: vol(p), arm: 'VOL', ...drag(seg(p, 0.2, 0.8) * 0.45) }), art: (p) => {
-    headline(['A complete', 'control *deck*', 'for your laptop.'], { size: 110 });
-    laptop(mid().cx, mid().y + 90, 420, { level: vol(p) / 100 });
-  } });
-  const credited = (cap) => ({ key: 0.7, cap, pose: support, screen: () => surface(), art: (p) => {
-    headline(['Testers are', '*credited.*'], { size: 140 });
-    const m = mid(), x = m.cx - 360, y = Z.mid.y + 50 + (1 - ease(seg(p, 0, 0.3))) * 60;
-    card(x, y, 720, 360);
-    txt('Release notes', x + 44, y + 90, 56, INK, 'Black', 'left');
-    line(x + 44, y + 130, x + 676, y + 130, '#4A4D55', 3);
-    txt('Tested by', x + 44, y + 216, 44, GREY, 'Bold', 'left');
-    line(x + 44, y + 306, x + 560, y + 306, INK, 6);
-    EP.fillRR(ctx, x + 56, y + 240, 8, 52, 3, INK);
-  } });
-  const twenty = (title, cap) => ({ key: 0.8, cap, pose: support, screen: () => surface(), art: (p) => {
-    headline([title], { size: 140 });
-    timer(mid().cx, Z.head.y + Z.timer.dy, Z.timer.r, seg(p, 0, 0.8));
-  } });
+  // ---- time ----
+  const hit = (n) => T.hits[n];
+  // 0 until `dur` before the hit, 1 from the hit on.
+  const land = (t, n, dur = 0.4, e = hitEase, off = 0) => e((t - (hit(n) + off - dur)) / dur);
+  const starts = () => T.lines.map((l, i) => (i ? l.start - 0.2 : 0));
+  const sceneAt = (t) => starts().filter((s) => t >= s).length - 1;
 
-  // ---- the beats. pose(p) is the phone, screen(p) what is on it, art(p) everything else. ----
-  const A = [
-    { key: 0.75, cap: 'my app', pose: zoomed, screen: (p) => surface({ vol: lerp(70, 100, seg(p, 0, 0.45)), arm: 'VOL', ...drag(seg(p, 0.1, 0.8)) }), art: () => headline(['Help me', '*break* it.'], { size: 150 }) },
-    deck('on your Android'),
-    { key: 0.8, cap: 'testers', pose: support, screen: () => surface(), art: (p) => headline(['Testers', '*wanted.*'], { y: Z.head.y + 150 + (1 - ease(seg(p, 0, 0.3))) * 70, size: 250 }) },
-    { key: 0.75, cap: 'Mac and Linux', pose: support, screen: () => surface(), art: (p) => {
-      headline(['Mac + Linux', '*most.*'], { size: 170 });
-      const m = mid();
-      ['Windows', 'Mac', 'Linux'].forEach((label, i) => laptop(m.cx + (i - 1) * 272, m.y + 120, 220, { label, lit: i > 0 && p > 0.15 + i * 0.15, a: i ? 1 : 0.6, size: 44 }));
-    } },
-    twenty('*Break* it.', 'Give it twenty'),
-    // The report card is the headline: one word to a line.
-    { key: 0.85, cap: 'and what looked', pose: support, screen: () => surface(), art: (p) => {
-      const x = mid().cx - 370, y = Z.head.y;
-      card(x, y, 740, 620);
-      ['Failed?', 'Slow?', 'Ugly?'].forEach((word, i) => {
-        if (p >= i * 0.25) txt(word, x + 370, y + 180 + i * 185, 160, i === 2 ? BLUE : INK);
+  // ---- type ----
+  const fit = (s, size, width) => Math.min(size, (size * width) / EP.measure(ctx, s, size, 'Black'));
+  // A line with *one blue word*, centred. k wipes it in from the left while it rises to rest.
+  function words(s, x, y, size, k = 1, { width = 776, color = INK } = {}) {
+    if (k <= 0) return;
+    const plain = s.replaceAll('*', ''), fs = fit(plain, size, width), w = EP.measure(ctx, plain, fs, 'Black');
+    let px = x - w / 2;
+    ctx.save();
+    if (k < 1) {
+      ctx.beginPath();
+      ctx.rect(x - w / 2 - 20, y - fs, (w + 40) * k, fs * 1.4);
+      ctx.clip();
+      ctx.translate(0, (1 - k) * fs * 0.25);
+    }
+    s.split('*').forEach((part, i) => {
+      txt(part, px, y, fs, i % 2 ? BLUE : color, 'Black', 'left');
+      px += EP.measure(ctx, part, fs, 'Black');
+    });
+    ctx.restore();
+  }
+
+  // ---- the hero of reel A: a dial of 60 ticks and a needle. Every scene gives the same segments a new shape. ----
+  const N = 60;
+  const P = (cx, cy, r, a) => [cx + Math.cos(a) * r, cy + Math.sin(a) * r];
+  const tick = (a, b, color, w, o = 1) => ({ a, b, color, w, o });
+  // An arc of ticks from angle a0 to a1 (radians), the first `lit` share blue; the needle at share v.
+  function arc(cx, cy, r, a0, a1, v, { len = 70, w = 10, o = 1, needle = 1.04, lit = v } = {}) {
+    const ticks = Array.from({ length: N }, (_, i) => {
+      const k = i / (N - 1), a = lerp(a0, a1, k), major = i % 5 === 0;
+      return tick(P(cx, cy, r, a), P(cx, cy, r - (major ? len : len * 0.55), a), k <= lit + 1e-6 ? BLUE : major ? INK : DIM, major ? w : w * 0.6, o);
+    });
+    const a = lerp(a0, a1, v);
+    return { ticks, needle: tick(P(cx, cy, r * 0.22, a), P(cx, cy, r * needle, a), BLUE, w * 2.2, o) };
+  }
+  const mixP = (p, q, k) => [lerp(p[0], q[0], k), lerp(p[1], q[1], k)];
+  const mixT = (s, d, k) => (k <= 0 ? s : k >= 1 ? d : tick(mixP(s.a, d.a, k), mixP(s.b, d.b, k), d.color, lerp(s.w, d.w, k), lerp(s.o, d.o, k)));
+  const morph = (s, d, k) => ({ ticks: s.ticks.map((x, i) => mixT(x, d.ticks[i], k)), needle: mixT(s.needle, d.needle, k) });
+  function drawDial(d) {
+    for (const s of [...d.ticks, d.needle]) {
+      if (s.o <= 0.01) continue;
+      ctx.globalAlpha = s.o;
+      line(s.a[0], s.a[1], s.b[0], s.b[1], s.color, s.w);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  // ---- reel A ----
+  const HALF = Math.PI / 2;
+  // 1: macro, a quarter dial dragged past its last tick; the end of the scale cracks off and stays apart.
+  function macro(t) {
+    const push = land(t, 'break', 0.55);
+    const d = arc(170, 640, 720, 0, HALF, lerp(0.8, 1.06, push), { len: 130, w: 18, lit: Math.min(1, lerp(0.8, 1.06, push)) });
+    const c = land(t, 'break', 0.09);
+    d.ticks = d.ticks.map((s, i) => {
+      if (i < 50) return s;
+      const dx = -c * (i - 49) * 13, dy = c * (20 + ((i * 37) % 5) * 16);
+      return tick([s.a[0] + dx, s.a[1] + dy], [s.b[0] + dx - c * ((i % 3) - 1) * 30, s.b[1] + dy], s.color, s.w);
+    });
+    return d;
+  }
+  const phoneA = { x: 520, y: 640, s: 0.98 };
+  const corner = (p, v, o) => arc(p.x + 44 * p.s, p.y + 44 * p.s, 78 * p.s, Math.PI, Math.PI * 1.5, v, { len: 14 * p.s, w: 5, o });
+  const volA = (t) => lerp(0.3, 0.78, land(t, 'turn', 0.8, inout));
+  // 3: the D of WANTED is a stem and this bowl of ticks.
+  function wanted() {
+    const fs = fit('WANTED', 300, 776), pre = EP.measure(ctx, 'WANTE', fs, 'Black'), all = EP.measure(ctx, 'WANTED', fs, 'Black');
+    return { fs, pre, x: 540 - all / 2, base: 990, dw: all - pre };
+  }
+  function bowl() {
+    const g = wanted(), r = g.fs * 0.36, cx = g.x + g.pre + g.fs * 0.14, cy = g.base - g.fs * 0.36;
+    return arc(cx, cy, r, -HALF, HALF, 0.62, { len: r * 0.36, w: 9, lit: 1, needle: 0.9 });
+  }
+  const LAP = { win: [220, 800], mac: [540, 660], linux: [860, 800] };
+  function pointer(t) {
+    const angle = (p) => Math.atan2(p[1] + 80 - 1330, p[0] - 540);
+    let a = angle(LAP.win) - 0.25;
+    for (const n of ['win', 'mac', 'linux']) a = lerp(a, angle(LAP[n]), land(t, n, 0.26));
+    a = lerp(a, -HALF, land(t, 'most', 0.3));
+    return arc(540, 1330, 250, -Math.PI, 0, clamp((a + Math.PI) / Math.PI), { len: 44, w: 9, needle: 1.18 });
+  }
+  function timerDial(t) {
+    const v = land(t, 'twenty', 1.3, inout);
+    const d = arc(540, 920, 380, -HALF, Math.PI * 1.5, v, { len: 66, w: 11, needle: 0.98 });
+    d.needle.a = P(540, 920, 235, lerp(-HALF, Math.PI * 1.5, v));
+    const s = land(t, 'snap', 0.14), x = d.ticks[10];
+    d.ticks[10] = tick([x.a[0] + s * 70, x.a[1] + s * 46], [x.b[0] + s * 30, x.b[1] + s * 110], x.color, x.w);
+    return d;
+  }
+  // 6: three rulers under the three words.
+  const ROW = [520, 840, 1160];
+  function rulers() {
+    const ticks = Array.from({ length: N }, (_, i) => {
+      const row = Math.floor(i / 20), x = 190 + (i % 20) * 36.8, y = ROW[row] + 60;
+      return tick([x, y], [x, y + (i % 5 ? 22 : 40)], row === 2 && i % 20 > 9 ? BLUE : i % 5 ? DIM : INK, 7);
+    });
+    return { ticks, needle: tick([190, 1270], [190, 1270], BLUE, 12, 0) };
+  }
+  // 7: the rulers become the ruled lines of the note, the needle its text cursor.
+  function noteLines(t) {
+    const ys = [720, 900, 1080];
+    const ticks = Array.from({ length: N }, (_, i) => {
+      const row = Math.floor(i / 20), x = 210 + (i % 20) * 33, y = ys[row] + 44;
+      return tick([x, y], [x + 34, y], '#4A4D55', 5);
+    });
+    const x = 210 + 290 * land(t, 'thanks', 0.4) + 14;
+    return { ticks, needle: tick([x, 1190], [x, 1262], BLUE, 12) };
+  }
+  // The shapes in order: from `start` to `end` of each move the dial travels from the last one.
+  function dialA(t) {
+    const s = starts();
+    const keys = [
+      [hit('deck'), 0.9, () => corner(phoneA, volA(t), 1 - seg(t, hit('deck') - 0.1, hit('deck') + 0.25))],
+      [hit('testers'), 0.45, bowl],
+      [s[3] + 0.4, 0.4, () => pointer(t)],
+      [s[4] + 0.4, 0.4, () => timerDial(t)],
+      [s[5] + 0.4, 0.4, rulers],
+      [hit('note'), 0.5, () => noteLines(t)],
+      // The last shape is the first frame again.
+      [hit('url') + 0.02, 0.6, () => macro(0)],
+    ];
+    let d = macro(t);
+    for (const [end, dur, shape] of keys) {
+      const k = (t - (end - dur)) / dur;
+      if (k > 0) d = morph(d, shape(), inout(k));
+    }
+    return d;
+  }
+
+  const phoneAt = (p, o, screen) => {
+    if (o <= 0.01) return;
+    ctx.save();
+    ctx.globalAlpha = o;
+    phone({ cx: p.x + 195 * p.s, cy: p.y + 422 * p.s, w: 390, h: 844, s: p.s }, screen);
+    ctx.restore();
+  };
+
+  // Each reel draws its type and its hero; `place` puts the two groups into the frame's shape.
+  function reelA(t, place) {
+    const i = sceneAt(t), s = starts();
+    if (i <= 2) place('hero', () => {
+      const k = land(t, 'deck', 0.9, inout);
+      if (k > 0) {
+        // The camera pulls back: the phone arrives from around the corner the dial is in, the laptop from behind it.
+        const p = { x: lerp(-60, phoneA.x, k), y: lerp(430, phoneA.y, k), s: lerp(4.2, phoneA.s, k) };
+        const lk = inout(seg(k, 0.35, 1));
+        laptop(285, lerp(640, 700, lk), 380, { level: volA(t), a: lk * (1 - seg(t, hit('testers') - 0.5, hit('testers') - 0.2)) });
+        phoneAt(p, seg(k, 0, 0.4) * (1 - seg(t, hit('testers') - 0.5, hit('testers') - 0.2)), surface({ vol: Math.round(volA(t) * 100), arm: 'VOL' }));
+      }
+    });
+    if (i === 2 || (i === 1 && t > hit('testers') - 0.45)) place('type', () => {
+      const g = wanted(), k = land(t, 'testers', 0.3);
+      words('TESTERS', 540, g.base - g.fs * 1.02 - (1 - k) * 260, 300, k);
+      if (k > 0) {
+        txt('WANTE', g.x, g.base + (1 - k) * 260, g.fs, rgba([242, 243, 245], k), 'Black', 'left');
+        const bx = g.x + g.pre + g.fs * 0.06;
+        line(bx + g.fs * 0.07, g.base - g.fs * 0.7, bx + g.fs * 0.07, g.base - g.fs * 0.02, rgba([242, 243, 245], k), g.fs * 0.13);
+      }
+    });
+    if (i === 3) place('hero', () => {
+      const big = land(t, 'most', 0.45, inout);
+      laptop(LAP.win[0], LAP.win[1] + big * 180, lerp(250, 170, big), { label: 'Windows', a: land(t, 'win', 0.3) * (1 - 0.65 * big), size: 46 });
+      laptop(lerp(LAP.mac[0], 330, big), lerp(LAP.mac[1], 660, big), lerp(250, 370, big), { label: 'Mac', a: land(t, 'mac', 0.3), lit: big > 0.98, size: 52 });
+      laptop(lerp(LAP.linux[0], 760, big), lerp(LAP.linux[1], 660, big), lerp(250, 370, big), { label: 'Linux', a: land(t, 'linux', 0.3), lit: big > 0.98, size: 52 });
+    });
+    if (i === 3) place('type', () => {
+      words('Mac + Linux', 540, 350, 150, land(t, 'most', 0.3));
+      words('*most.*', 540, 510, 170, land(t, 'most', 0.3));
+    });
+    if (i === 4) place('hero', () => {
+      const k = land(t, 'twenty', 1.3, inout);
+      txt(String(Math.round(20 * k)), 540, 985, 280, INK);
+      txt('minutes', 540, 1085, 64, BLUE, 'Bold');
+    });
+    if (i === 5) place('type', () => {
+      const a = land(t, 'failed', 0.22);
+      if (a > 0) {
+        ctx.save();
+        ctx.translate(lerp(540, 575, a), ROW[0] - 40 + a * 70);
+        ctx.rotate(a * 0.07);
+        words('Failed?', 0, 0, 190, 1);
+        ctx.restore();
+      }
+      words('Slow?', 540, ROW[1], 190, inout(seg(t, hit('slow') - 0.7, hit('slow'))));
+      const u = land(t, 'ugly', 0.16);
+      if (u > 0) {
+        const fs = 190, dy = [0, -26, 14, -8, 30], gap = [0, 4, 58, 62, 118];
+        ctx.save();
+        ctx.translate(540 - (EP.measure(ctx, 'Ugly?', fs, 'Black') + 118) / 2, ROW[2]);
+        ctx.rotate(-0.11);
+        ctx.globalAlpha = u;
+        [...'Ugly?'].forEach((c, n) => txt(c, EP.measure(ctx, 'Ugly?'.slice(0, n), fs, 'Black') + gap[n], dy[n], fs, BLUE, 'Black', 'left'));
+        ctx.restore();
+      }
+    });
+    if (i >= 6) {
+      const away = land(t, 'url', 0.45, inout, -0.05);
+      place('hero', () => {
+        ctx.save();
+        ctx.translate(away * 1100, 0);
+        const k = land(t, 'note', 0.5, inout);
+        ctx.globalAlpha = k;
+        card(150, 610, 780, 700);
+        txt('Release notes', 210, 700, 64, INK, 'Black', 'left');
+        ['Failed', 'Slow', 'Ugly'].forEach((w, n) => txt(w, 210, 736 + n * 180, 58, GREY, 'Bold', 'left'));
+        txt('Thanks to', 210, 1248, 58, INK, 'Bold', 'left');
+        ctx.restore();
       });
-    } },
-    credited('in the release'),
-    // The last beat ends where the first began: same phone, same dial, finger back at the corner.
-    { key: 0.4, cap: 'break it', pose: zoomed, screen: (p) => surface({ vol: lerp(100, 70, seg(p, 0.55, 1)), arm: 'VOL', ...drag(0.8 * (1 - seg(p, 0.55, 1))) }), art: () => { mark(Z.head.x, Z.head.y - 14, 128); headline(['get*edgepad*.com'], { y: Z.head.y + 140, size: 100 }); txt('Free and open source', Z.head.x, Z.head.y + 290, 42, GREY, 'Bold'); } },
-  ];
+      place('type', () => {
+        if (i === 6) {
+          words('Testers are', 540, 360, 130, land(t, 'note', 0.3));
+          words('*credited.*', 540, 500, 130, land(t, 'note', 0.3));
+          return;
+        }
+        const back = seg(t, T.duration - 0.45, T.duration - 0.1);
+        const k = land(t, 'url', 0.35);
+        ctx.globalAlpha = 1 - back;
+        if (k > 0) {
+          mark(540, 790 - (1 - k) * 80, 170);
+          words('get*edgepad*.com', 540, 1100, 110, k);
+          txt('Free and open source', 540, 1185, 48, GREY, 'Bold');
+        }
+        ctx.globalAlpha = 1;
+      });
+    }
+    // Headlines that belong to the first frame (and come back for the loop) and to the deck.
+    const hook = i === 0 ? 1 - seg(t, s[1], s[1] + 0.3) : i === 7 ? seg(t, T.duration - 0.4, T.duration - 0.05) : 0;
+    if (hook > 0) place('type', () => {
+      ctx.globalAlpha = hook;
+      words('Help me', 540, 372, 170);
+      words('*break* it.', 540, 540, 170);
+      ctx.globalAlpha = 1;
+    });
+    if (i === 1 || (i === 2 && t < hit('testers') - 0.25)) place('type', () => {
+      const out = 1 - seg(t, hit('testers') - 0.55, hit('testers') - 0.3);
+      ctx.globalAlpha = out;
+      words('A complete', 540, 340, 120, land(t, 'deck', 0.3, hitEase, 0.35));
+      words('control *deck*', 540, 476, 120, land(t, 'deck', 0.3, hitEase, 0.62));
+      ctx.globalAlpha = 1;
+    });
+    place('hero', () => drawDial(dialA(t)), i === 2 || (i === 1 && t > hit('testers') - 0.45) ? 'type' : null);
+  }
 
-  const linux = (p) => headline(['Does it', 'run on', '*Linux?*'], { y: Z.mid.y - 250, size: 180, cursor: Math.floor(p * 6) % 2 === 0 });
-  const B = [
-    { key: 0.7, cap: 'Does my app', pose: peek, screen: () => surface(), art: linux },
-    { key: 0.7, cap: 'no one has', pose: peek, screen: () => surface(), art: () => { headline(['No Linux', '*report* yet.']); const m = mid(); laptop(m.cx, m.y + 10, 480, { label: 'A real Linux laptop', mark: 'open' }); } },
-    deck('on your Android'),
-    { key: 0.8, cap: 'I need you', pose: support, screen: () => surface(), art: (p) => {
-      headline(['Linux *testers.*', 'Mac testers.'], { size: 140 });
-      const m = mid();
-      laptop(m.cx - 205, m.y + 70, 320, { label: 'Linux', lit: p > 0.1 });
-      laptop(m.cx + 205, m.y + 70, 320, { label: 'Mac', lit: p > 0.55 });
-    } },
-    twenty('Give it', 'Give it twenty'),
-    { key: 0.75, cap: 'you saw', pose: support, screen: () => surface(), art: () => {
-      headline(['*Worked?*', 'Broke?'], { size: 170 });
-      const m = mid(), y = Z.head.y + 400;
-      report(m.cx - 388, y, 374, 290, 'It worked', ['Your distro'], 0);
-      report(m.cx + 14, y, 374, 290, 'It broke', ['What you saw'], 0);
-    } },
-    credited('in the release'),
-    { key: 0.7, cap: 'You tell me', pose: peek, screen: () => surface(), art: (p) => { linux(p); txt('getedgepad.com', Z.head.x, Z.mid.y + 390, 52, GREY, 'Bold'); } },
-  ];
+  // ---- reel B: one block cursor, and lines it draws ----
+  const mono = (s, x, y, size, color = INK) => {
+    ctx.font = `700 ${size}px 'JetBrains Mono', monospace`;
+    ctx.fillStyle = color;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillText(s, x, y);
+    return ctx.measureText(s).width;
+  };
+  // The question typed as it is spoken; returns where the cursor stands after it.
+  function terminal(t, full = false) {
+    const n = full ? 99 : 1 + ['k2', 'k3', 'k4', 'k5'].filter((k) => t >= hit(k)).length;
+    const rows = [['Does', 'it'], ['run', 'on'], ['Linux?']];
+    let used = 0, at = [190, 560, 62, 104];
+    mono('$', 180, 440, 70, BLUE);
+    rows.forEach((row, r) => {
+      const shown = row.slice(0, Math.max(0, n - used));
+      used += row.length;
+      if (!shown.length) return;
+      const y = 600 + r * 160, w = mono(shown.join(' '), 180, y, 118, r === 2 ? BLUE : INK);
+      at = [180 + w + 22, y - 96, 62, 112];
+    });
+    return at;
+  }
+  const poly = (pts, k, color = INK, width = 9) => {
+    const len = pts.slice(1).map((p, i) => Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]));
+    let left = len.reduce((a, b) => a + b, 0) * clamp(k), end = pts[0];
+    ctx.beginPath();
+    ctx.moveTo(...pts[0]);
+    for (let i = 0; i < len.length && left > 0; i++) {
+      end = mixP(pts[i], pts[i + 1], Math.min(1, left / len[i]));
+      ctx.lineTo(...end);
+      left -= len[i];
+    }
+    if (k > 0) stroke(color, width);
+    return end;
+  };
+  const LID = [[190, 1180], [190, 660], [890, 660], [890, 1180], [100, 1180], [100, 1210], [980, 1210], [980, 1180], [890, 1180]];
+  const phoneB = { x: 349, y: 640, s: 0.98 };
+  const OUTLINE = [[890, 1180], [742, 1180], [742, 660], [730, 640], [712, 630], [368, 630], [350, 640], [338, 670], [338, 1440], [350, 1468], [380, 1478], [700, 1478], [730, 1468], [742, 1440], [742, 1180]];
+  const rect = (p, q, k) => p.map((v, i) => lerp(v, q[i], k));
+  const block = (r, color = BLUE, o = 1) => {
+    ctx.globalAlpha = o;
+    EP.fillRR(ctx, r[0], r[1], r[2], r[3], Math.min(8, r[2] / 2), color);
+    ctx.globalAlpha = 1;
+  };
 
-  const REELS = { a: A, b: B };
+  function reelB(t, place) {
+    const i = sceneAt(t), s = starts();
+    if (i === 0) place('type', () => {
+      block(terminal(t));
+    });
+    if (i === 1) {
+      place('type', () => {
+        words('No Linux', 540, 370, 140, land(t, 'lid', 0.3));
+        words('*report* yet.', 540, 520, 140, land(t, 'lid', 0.3));
+      });
+      place('hero', () => {
+        const k = land(t, 'lid', 1.2, inout);
+        const tip = poly(LID, k);
+        const drop = land(t, 'lid', 0.3, hitEase, -1.2);
+        const rest = [509, 860, 62, 112];
+        block(k < 1 ? rect([520, 500, 62, 112], [tip[0] - 31, tip[1] - 56, 62, 112], drop) : rect([tip[0] - 31, tip[1] - 56, 62, 112], rest, inout(seg(t, hit('lid'), hit('lid') + 0.4))));
+      });
+    }
+    if (i === 2) {
+      place('type', () => {
+        words('A complete', 540, 340, 120, land(t, 'phone', 0.3, hitEase, 0.35));
+        words('control *deck*', 540, 476, 120, land(t, 'phone', 0.3, hitEase, 0.62));
+      });
+      place('hero', () => {
+        const k = land(t, 'phone', 0.9, inout), real = seg(t, hit('phone'), hit('phone') + 0.45), v = land(t, 'turn', 0.8, inout);
+        poly(LID, 1, rgba([242, 243, 245], 1 - seg(k, 0.3, 1)));
+        if (k < 1 || real < 1) poly(OUTLINE, k, rgba([242, 243, 245], 1 - real));
+        phoneAt(phoneB, real, surface({ vol: Math.round(lerp(40, 72, v)), arm: 'VOL', ...drag(v * 0.45) }));
+      });
+    }
+    if (i === 3) {
+      place('type', () => {
+        const a = land(t, 'need1', 0.3), b = land(t, 'need2', 0.3);
+        words('Linux *testers.*', 540, 340, 130);
+        words('I NEED YOU', 540 - (1 - a) * 1100, 640, 220, a > 0 ? 1 : 0);
+        words('Mac testers.', 540, 1150, 130, seg(t, hit('need1') + 0.2, hit('need1') + 0.5));
+        words('*I NEED YOU*', 540 + (1 - b) * 1100, 1420, 220, b > 0 ? 1 : 0);
+      });
+      place('type', () => block(rect([509, 860, 62, 112], [80, 895, 920, 12], inout(seg(t, s[3], s[3] + 0.4))), INK));
+    }
+    if (i === 4) place('hero', () => {
+      const up = inout(seg(t, s[4], s[4] + 0.4)), v = land(t, 'clock', 1.1, inout), a = -HALF + v * Math.PI * 2;
+      for (let n = 0; n < 60; n++) {
+        const g = -HALF + (n / 60) * Math.PI * 2;
+        ctx.globalAlpha = up;
+        line(...P(540, 880, 380, g), ...P(540, 880, n % 5 ? 350 : 325, g), n / 60 <= v ? BLUE : DIM, n % 5 ? 6 : 10);
+      }
+      ctx.globalAlpha = 1;
+      if (up < 1) block(rect([80, 895, 920, 12], [534, 540, 12, 340], up), INK);
+      else line(540, 880, ...P(540, 880, 340, a), INK, 12);
+      txt('20', 540, 1100, 200, INK);
+      txt('minutes', 540, 1400, 80, BLUE, 'Bold');
+    });
+    if (i === 5 || i === 6) {
+      const k = i === 5 ? inout(seg(t, s[5], s[5] + 0.4)) : 1, slide = i === 6 ? land(t, 'note', 0.5, inout) : 0;
+      place('hero', () => {
+        if (slide > 0) {
+          ctx.globalAlpha = slide;
+          card(150, 640, 780, 640);
+          txt('Release notes', 210, 740, 64, INK, 'Black', 'left');
+          txt('Thanks to', 210, 1175, 62, INK, 'Bold', 'left');
+          ctx.globalAlpha = 1;
+        }
+        const rows = [[rect([540, 880, 340, 12], [190, 800, 700, 10], k), [210, 850, 660, 10]], [rect([540, 880, 340, 12], [190, 1180, 700, 10], k), [210, 960, 660, 10]]];
+        rows.forEach(([from, to]) => block(rect(from, to, slide), slide > 0.5 ? '#4A4D55' : INK));
+        if (i === 5) {
+          const a = land(t, 'worked', 0.25), b = land(t, 'broke', 0.25);
+          words('*Worked?*', 540, 640, 150, a);
+          if (a > 0) txt('Your distro', 190, 880, 56, GREY, 'Bold', 'left');
+          words('Broke?', 540, 1040, 150, b);
+          if (b > 0) txt('What you saw', 190, 1260, 56, GREY, 'Bold', 'left');
+          block(rect([190, 690, 26, 96], [190, 1074, 26, 96], inout(b)), BLUE, a);
+        } else block(rect([190, 1074, 26, 96], [520, 1112, 26, 82], slide));
+      });
+      if (i === 6) place('type', () => {
+        words('Testers are', 540, 360, 130, land(t, 'note', 0.3));
+        words('*credited.*', 540, 500, 130, land(t, 'note', 0.3));
+      });
+    }
+    if (i === 7) place('type', () => {
+      // Into the cursor, out at the terminal of the first scene.
+      const into = inout(seg(t, s[7], s[7] + 0.4)), out = land(t, 'tell', 0.45, inout);
+      if (out <= 0) {
+        block(rect([520, 1112, 26, 82], [-400, -500, 1900, 2900], into));
+        return;
+      }
+      const wipe = seg(t, T.duration - 0.45, T.duration - 0.1);
+      let at;
+      if (wipe < 0.5) {
+        ctx.globalAlpha = 1 - wipe * 2;
+        at = terminal(t, true);
+        words('YOU TELL ME.', 540, 310, 110, 1);
+        txt('getedgepad.com', 540, 1130, 56, GREY, 'Bold');
+        ctx.globalAlpha = 1;
+      } else at = terminal(0);
+      block(rect([-400, -500, 1900, 2900], at, out));
+    });
+  }
 
+  // ---- the frame ----
+  // Where the two design groups (type: y 214-1000, hero: y 600-1600) sit in each shape: [scale, dx, dy], and the caption.
+  const SHAPES = {
+    '1080x1920': { type: [1, 0, 0], hero: [1, 0, 0], cap: [540, 1550] },
+    '1080x1440': { type: [0.76, 130, -60], hero: [0.76, 130, -20], cap: [540, 1330] },
+    '1920x1080': { type: [0.72, 30, 0], hero: [0.8, 960, -250], cap: [1440, 90] },
+  };
   function ground() {
     ctx.fillStyle = GROUND;
     ctx.fillRect(0, 0, W, H);
-    // Depth: a soft light behind the hero, falling off to the edges.
-    const g = ctx.createRadialGradient(W / 2, H * 0.52, 0, W / 2, H * 0.52, Math.max(W, H) * 0.62);
-    g.addColorStop(0, 'rgba(255,255,255,0.055)');
-    g.addColorStop(1, 'rgba(0,0,0,0.22)');
+    ctx.strokeStyle = 'rgba(255,255,255,0.028)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (let x = 60; x < W; x += 120) { ctx.moveTo(x, 0); ctx.lineTo(x, H); }
+    for (let y = 60; y < H; y += 120) { ctx.moveTo(0, y); ctx.lineTo(W, y); }
+    ctx.stroke();
+    const g = ctx.createRadialGradient(W / 2, H * 0.48, 0, W / 2, H * 0.48, Math.max(W, H) * 0.62);
+    g.addColorStop(0, 'rgba(255,255,255,0.075)');
+    g.addColorStop(1, 'rgba(0,0,0,0.3)');
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, W, H);
   }
-  const mix = (a, b, k) => Object.fromEntries(Object.keys(b).map((n) => [n, lerp(a[n], b[n], k)]));
+  // Captions: one to three words, broken after punctuation.
+  function captions() {
+    const out = [];
+    for (const l of T.lines) {
+      let group = [];
+      l.words.forEach((w, i) => {
+        group.push(w);
+        if (group.length === 3 || /[.,?!:]$/.test(w[0]) || i === l.words.length - 1) {
+          out.push([group[0][1], group.at(-1)[2], group.map((x) => x[0]).join(' ').replace(/[.,:]$/, '')]);
+          group = [];
+        }
+      });
+    }
+    return out;
+  }
+  function film(reel, t, { noCaption = false } = {}) {
+    const shape = SHAPES[`${W}x${H}`];
+    ground();
+    // One slow push during each scene, eased back as the next one starts. Off while motion is measured.
+    const s = starts(), i = sceneAt(t), end = i + 1 < s.length ? s[i + 1] : T.duration;
+    const loop = i === 0 || i === s.length - 1;
+    const drift = still || loop ? 1 : 1 + 0.03 * seg(t, s[i], end) * (1 - seg(t, end - 0.3, end));
+    const place = (group, draw, as) => {
+      const [k, dx, dy] = shape[as || group];
+      ctx.save();
+      ctx.translate(W / 2, H / 2);
+      ctx.scale(drift, drift);
+      ctx.translate(-W / 2, -H / 2);
+      ctx.translate(dx, dy);
+      ctx.scale(k, k);
+      draw();
+      ctx.restore();
+    };
+    (reel === 'a' ? reelA : reelB)(t, place);
+    if (noCaption) return;
+    const c = C[reel].find(([a, b]) => t >= a - 0.05 && t < b + 0.12);
+    if (c) caption(c[2], shape.cap);
+  }
+
+  // ---- the post image: the headline and the phone with a finger on its corner dial ----
+  const POSTS = {
+    '1080x1350': { x: 540, y: 64, w: 920, up: { cx: 540, top: 596, s: 1.5 }, id: 400, ask: 468, url: 532, size: 122, idSize: 42 },
+    '1600x900': { x: 450, y: 190, w: 780, up: { cx: 1215, top: 90, s: 1.3 }, id: 570, ask: 644, url: 730, size: 140, idSize: 36 },
+  };
+  function post() {
+    const p = POSTS[`${W}x${H}`];
+    ground();
+    words('Help me', p.x, p.y + p.size * 0.85, p.size, 1, { width: p.w });
+    words('*break* Edgepad.', p.x, p.y + p.size * 1.93, p.size, 1, { width: p.w });
+    txt('A complete control deck for your laptop.', p.x, p.id, p.idSize, INK, 'Bold');
+    txt('Testers wanted. Mac and Linux most.', p.x, p.ask, p.idSize + 4, BLUE, 'Black');
+    txt('getedgepad.com', p.x, p.url, 40, GREY, 'Bold');
+    phone({ cx: p.up.cx, cy: p.up.top + 422 * p.up.s, w: 390, h: 844, s: p.up.s }, surface({ vol: 68, arm: 'VOL', ...drag(0.45) }));
+  }
+
+  // How far apart, in seconds, the picture's stop and each cue's time are, measured on the drawn frames: the last frame
+  // near the hit that still differs from the one before it by more than a fifth of the biggest change there.
+  function stops(reel, names) {
+    const small = document.createElement('canvas');
+    small.width = 270;
+    small.height = 480;
+    const g = small.getContext('2d', { willReadFrequently: true });
+    const shot = (t) => {
+      film(reel, t, { noCaption: true });
+      g.drawImage(ctx.canvas, 0, 0, 270, 480);
+      return g.getImageData(0, 0, 270, 480).data;
+    };
+    still = true;
+    const out = {};
+    for (const n of names) {
+      const t0 = hit(n) - 0.4, diffs = [];
+      let prev = shot(t0);
+      for (let f = 1; f <= 36; f++) {
+        const t = t0 + f / 60, now = shot(t);
+        let d = 0;
+        for (let p = 0; p < now.length; p += 4) d += Math.abs(now[p] - prev[p]);
+        diffs.push([t, d]);
+        prev = now;
+      }
+      const peak = Math.max(...diffs.map((x) => x[1]));
+      out[n] = peak < 2000 ? null : +diffs.filter((x) => x[1] > peak * 0.2).at(-1)[0].toFixed(3);
+    }
+    still = false;
+    return out;
+  }
 
   EP.reels = {
-    // The post image: the headline and the phone with a finger on its corner dial.
-    post() {
-      ground();
-      const P = Z.post, x = Z.head.x;
-      headline(['Help me', '*break* Edgepad.'], { size: P.size });
-      txt('A complete control deck for your laptop.', x, P.id, P.idSize, INK, 'Bold');
-      txt('Testers wanted. Mac and Linux most.', x, P.ask, P.idSize + 4, BLUE, 'Black');
-      txt('getedgepad.com', x, P.url, 40, GREY, 'Bold');
-      phone(upright(), surface({ vol: 68, arm: 'VOL', ...drag(0.45) }));
-    },
-    count: (reel) => REELS[reel].length,
     init(canvas, w, h) {
       canvas.width = W = w;
       canvas.height = H = h;
       ctx = canvas.getContext('2d');
-      Z = ZONES[`${w}x${h}`];
     },
-    // cap: the words to show; undefined is the still's own.
-    frame(reel, i, p, u = 9, cap) {
-      const beats = REELS[reel], b = beats[i];
-      ground();
-      let pose = b.pose();
-      const k = ease(clamp(u / 0.45));
-      if (i > 0 && k < 1) pose = mix(beats[i - 1].pose(), pose, k);
-      b.art(p);
-      if (pose.s > 0.02) phone(pose, b.screen(p));
-      caption(cap === undefined ? b.cap : cap);
+    load(timing) {
+      T = timing;
+      C[T.id] = captions();
     },
-    still(reel, i) {
-      this.frame(reel, i, REELS[reel][i].key);
-    },
-    // The cover: the first beat's picture with no caption.
+    film,
+    post,
+    stops,
     cover(reel) {
-      this.frame(reel, 0, reel === 'a' ? 0.75 : 0.1, 9, '');
+      still = true;
+      film(reel, reel === 'a' ? 0.02 : T.hits.k5 + 0.1, { noCaption: true });
+      still = false;
     },
   };
 })();

@@ -1,0 +1,18 @@
+[
+ {"name": "break", "line": 1, "word": "break", "snd": "thud", "scene": 1, "lead": "ticks", "what": "The dial is dragged past its last tick; the end of the scale cracks off"},
+ {"name": "deck", "line": 2, "word": "edgepad", "snd": "whoosh", "scene": 2, "what": "Camera pulls back: the dial is the corner of the phone, a laptop behind"},
+ {"name": "turn", "line": 2, "word": "laptop", "snd": "dialticks", "what": "The dial turns; the laptop's volume bar follows"},
+ {"name": "testers", "line": 3, "word": "testers", "snd": "boom", "scene": 3, "lead": "riser", "what": "TESTERS WANTED meets in the middle; the dial becomes the D's bowl"},
+ {"name": "win", "line": 4, "word": "windows", "snd": "mallet", "what": "Needle points; Windows appears"},
+ {"name": "mac", "line": 4, "word": "mac", "snd": "mallet", "semi": 2, "what": "Needle points; Mac appears"},
+ {"name": "linux", "line": 4, "word": "linux", "snd": "mallet", "semi": 4, "what": "Needle points; Linux appears"},
+ {"name": "most", "line": 4, "word": "most", "snd": "thump", "scene": 4, "what": "Windows steps back; Mac and Linux grow"},
+ {"name": "twenty", "line": 5, "word": "twenty", "snd": "ding", "scene": 5, "lead": "run", "what": "The needle sweeps once round and stops on 20"},
+ {"name": "snap", "line": 5, "word": "break", "snd": "snap", "what": "One tick snaps off"},
+ {"name": "failed", "line": 6, "word": "failed", "snd": "thud", "scene": 6, "what": "FAILED drops out of line"},
+ {"name": "slow", "line": 6, "word": "slow", "off": 0.3, "snd": "stretch", "what": "SLOW arrives late, behind the voice"},
+ {"name": "ugly", "line": 6, "word": "ugly", "snd": "knock", "what": "UGLY lands crooked and badly spaced"},
+ {"name": "note", "line": 7, "word": "credited", "snd": "keys", "scene": 7, "what": "The rulers become the lines of a release note"},
+ {"name": "thanks", "line": 7, "word": "notes", "snd": "key", "what": "The needle becomes the text cursor after \"Thanks to\""},
+ {"name": "url", "line": 8, "word": "break", "snd": "tick", "scene": 8, "lead": "swish", "what": "The note slides away, getedgepad.com lands, the dial returns to frame 1"}
+]

@@ -1,13 +1,9 @@
 """CI only. One take per script, read straight through.
 
-    python voice.py samples              out/samples/<reel>-<voice>.mp3 for every script and voice, and lengths.json
-    python voice.py take <reel>          out/<reel>/voice.mp3, timing.json and timing.js, in the script's "voice"
+    python voice.py take <reel>          out/<reel>/voice.mp3, timing.json and timing.js, in the script's "voice" (Kokoro)
 
-The film uses the same take as the approved sample, with a short lead and a held tail around it.
-Needs edge-tts, soundfile, numpy; for af_bella also kokoro.
+A short lead and a held tail go around the take. Needs kokoro, soundfile, numpy.
 """
-import asyncio
-import io
 import json
 import pathlib
 import re
@@ -17,7 +13,6 @@ import numpy as np
 import soundfile as sf
 
 HERE = pathlib.Path(__file__).parent
-VOICES = ["en-US-AndrewMultilingualNeural", "en-US-AvaMultilingualNeural", "af_bella"]
 LEAD, TAIL, BPM = 0.25, 1.5, 108
 
 
@@ -25,23 +20,8 @@ def letters(s):
     return re.sub(r"[^a-z0-9]", "", s.lower())
 
 
-async def edge(text, voice):
-    import edge_tts
-
-    for attempt in range(1, 5):
-        mp3, words = bytearray(), []
-        try:
-            async for c in edge_tts.Communicate(text, voice, rate="+4%", boundary="WordBoundary").stream():
-                if c["type"] == "audio":
-                    mp3 += c["data"]
-                elif c["type"] == "WordBoundary":
-                    words.append((c["text"], c["offset"] / 1e7, (c["offset"] + c["duration"]) / 1e7))
-            samples, rate = sf.read(io.BytesIO(bytes(mp3)), dtype="float32")
-            return samples, rate, words
-        except edge_tts.exceptions.NoAudioReceived:
-            if attempt == 4:
-                raise
-            await asyncio.sleep(10 * attempt)
+# How she is told to say three words; the captions and timing keep the real spelling.
+SAY = {"Edgepad": "/ˈɛʤpˌæd/", "Linux": "/lˈɪnəks/", "distro": "/dˈɪstɹoʊ/"}
 
 
 def kokoro(text, voice):
@@ -49,6 +29,9 @@ def kokoro(text, voice):
 
     pipe = KPipeline(lang_code="a", repo_id="hexgrad/Kokoro-82M")
     parts, words, at = [], [], 0.0
+    for word in SAY:
+        print(f"phonemes by default, {word}: {[r.phonemes for r in pipe(word, voice=voice)]}; told: {SAY[word]}")
+        text = re.sub(rf"\b{word}\b", f"[{word}]({SAY[word]})", text)
     for chunk in pipe(text, voice=voice):
         audio = chunk.audio.numpy()
         for t in chunk.tokens or []:
@@ -59,31 +42,9 @@ def kokoro(text, voice):
     return np.concatenate(parts), 24000, words
 
 
-def speak(text, voice):
-    return kokoro(text, voice) if voice.startswith("af_") else asyncio.run(edge(text, voice))
-
-
 def script_lines(reel):
     script = json.loads((HERE / "scripts" / f"{reel}.json").read_text(encoding="utf-8"))
     return script, [(i, line) for i, ch in enumerate(script["chapters"]) for line in ch["lines"]]
-
-
-def samples():
-    out = HERE / "out" / "samples"
-    out.mkdir(parents=True, exist_ok=True)
-    lengths = {}
-    for reel in ("a", "b"):
-        _, flat = script_lines(reel)
-        for voice in VOICES:
-            audio, rate, words = speak(" ".join(t for _, t in flat), voice)
-            name = f"reel-{reel}-{voice.split('-')[2].replace('MultilingualNeural', '').lower() if '-' in voice else voice}.mp3"
-            sf.write(out / name, audio, rate, format="MP3")
-            entry = {"seconds": round(len(audio) / rate, 2)}
-            if words:
-                entry["beats"] = [round(b - a, 2) for a, b in beats(flat, words, len(audio) / rate)]
-            lengths[name] = entry
-            print(name, entry)
-    (out / "lengths.json").write_text(json.dumps(lengths, indent=1), encoding="utf-8")
 
 
 def split(flat, words):
@@ -101,15 +62,9 @@ def split(flat, words):
     return out
 
 
-def beats(flat, words, dur):
-    """(start, end) of each line's share of the take."""
-    starts = [0.0] + [s[0][1] - 0.2 for s in split(flat, words)[1:]]
-    return list(zip(starts, starts[1:] + [dur]))
-
-
 def take(reel):
     script, flat = script_lines(reel)
-    audio, rate, words = speak(" ".join(t for _, t in flat), script["voice"])
+    audio, rate, words = kokoro(" ".join(t for _, t in flat), script["voice"])
     out = HERE / "out" / reel
     out.mkdir(parents=True, exist_ok=True)
     audio = np.concatenate([np.zeros(int(LEAD * rate), "float32"), audio, np.zeros(int(TAIL * rate), "float32")])
@@ -136,4 +91,4 @@ def take(reel):
 
 
 if __name__ == "__main__":
-    samples() if sys.argv[1] == "samples" else take(sys.argv[2])
+    take(sys.argv[2])
