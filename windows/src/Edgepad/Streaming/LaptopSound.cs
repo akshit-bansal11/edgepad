@@ -14,7 +14,7 @@ internal sealed class LaptopSound : IDisposable
     private readonly LaptopQuiet quiet = LaptopQuiet.Shared;
     private readonly Action<byte[]> send;
     private MMDeviceEnumerator? devices;
-    private IDisposable? changes;
+    private MMDeviceNotificationClient? changes;
     private MMDevice? device;
     private WasapiRecorder? recorder;
     private bool held;
