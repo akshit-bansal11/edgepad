@@ -28,6 +28,7 @@ import me.akshitbansal.edgepad.buzz
 import me.akshitbansal.edgepad.fitText
 import me.akshitbansal.edgepad.hapticConfirm
 import me.akshitbansal.edgepad.stateDescriptionCompat
+import me.akshitbansal.edgepad.useDelegate
 
 /** The smallest side a picture is drawn at: under this a cell is too small to be showing a picture at all. */
 private const val ICON_MIN_DP = 16f
@@ -619,7 +620,7 @@ class Deck(
                 AccessibilityNodeInfo.ACTION_DISMISS,
                 ui.string(R.string.macros_close, tile.label),
             )
-        button.accessibilityDelegate =
+        button.useDelegate(
             object : View.AccessibilityDelegate() {
                 override fun onInitializeAccessibilityNodeInfo(
                     host: View,
@@ -651,7 +652,8 @@ class Deck(
                     if (to in tiles.indices) onMove?.invoke(position, to)
                     return true
                 }
-            }
+            },
+        )
     }
 
     /**

@@ -34,6 +34,7 @@ import me.akshitbansal.edgepad.Type
 import me.akshitbansal.edgepad.barsAndCutout
 import me.akshitbansal.edgepad.imeBottom
 import me.akshitbansal.edgepad.legacyImeBottom
+import me.akshitbansal.edgepad.useDelegate
 
 private const val SECTION_TOP_DP = 24f
 private const val FOCUS_RING_DP = 2f
@@ -640,7 +641,7 @@ class Ui(
         // The platform's own click would play whenever the phone's touch sounds are on; the Sounds switch decides.
         view.isSoundEffectsEnabled = false
         // A custom-drawn row or chip is plain text to TalkBack unless it says it is a button.
-        view.accessibilityDelegate =
+        view.useDelegate(
             object : View.AccessibilityDelegate() {
                 override fun onInitializeAccessibilityNodeInfo(
                     host: View,
@@ -649,7 +650,8 @@ class Ui(
                     super.onInitializeAccessibilityNodeInfo(host, info)
                     info.className = Button::class.java.name
                 }
-            }
+            },
+        )
         view.setOnClickListener {
             Carry.mark(view)
             Sounds.click(view.context)

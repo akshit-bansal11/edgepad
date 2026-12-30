@@ -11,6 +11,7 @@ import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.Type
 import me.akshitbansal.edgepad.stateDescriptionCompat
+import me.akshitbansal.edgepad.useDelegate
 
 /**
  * Every permission the manifest declares, with the strings that say what it is for. The one list the screen draws and
@@ -198,7 +199,7 @@ object DataUsesScreen {
             }
         }
         ui.tappable(header, Space.CARD_RADIUS) { toggle() }
-        header.accessibilityDelegate =
+        header.useDelegate(
             object : View.AccessibilityDelegate() {
                 override fun onInitializeAccessibilityNodeInfo(
                     host: View,
@@ -228,7 +229,8 @@ object DataUsesScreen {
                     }
                     return super.performAccessibilityAction(host, action, args)
                 }
-            }
+            },
+        )
         // After the delegate above: on Android 10 the setter wraps it (see Platform.kt), and a setter first
         // would have its wrapper replaced here, losing the state words.
         header.stateDescriptionCompat = ui.string(R.string.annotate_menu_collapsed)

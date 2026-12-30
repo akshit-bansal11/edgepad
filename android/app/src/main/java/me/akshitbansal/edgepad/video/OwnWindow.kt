@@ -1,5 +1,6 @@
 package me.akshitbansal.edgepad.video
 
+import android.os.Build
 import android.os.SystemClock
 import android.view.InputDevice
 import android.view.MotionEvent
@@ -9,10 +10,24 @@ import android.view.ViewTreeObserver
 import android.view.inspector.WindowInspector
 import me.akshitbansal.edgepad.surface.ControlSurface
 import me.akshitbansal.edgepad.surface.dialAt
+import java.lang.ref.WeakReference
+
+/**
+ * The page's own window, kept for Android 9, which cannot list an app's windows: a wheel or a press over one of
+ * Edgepad's dialogs is a finger's there, as over another app.
+ */
+internal var pageWindow: WeakReference<View>? = null
+
+private fun appWindows(): List<View> =
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        WindowInspector.getGlobalWindowViews()
+    } else {
+        listOfNotNull(pageWindow?.get())
+    }
 
 /** Edgepad's topmost window under [at], while Edgepad has the focus. */
 internal fun ownWindow(at: Dot): View? {
-    val windows = WindowInspector.getGlobalWindowViews().filter { it.isShown }
+    val windows = appWindows().filter { it.isShown }
     if (windows.none(View::hasWindowFocus)) return null
     val place = IntArray(2)
     // The newest window is the one on top.

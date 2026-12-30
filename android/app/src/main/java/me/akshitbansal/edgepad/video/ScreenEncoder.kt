@@ -144,6 +144,12 @@ class ScreenEncoder private constructor(
         /** A picture a little early for the rate is kept, not dropped: the panel's own beat is never quite even. */
         private const val EARLY = 1.1f
 
+        // MediaFormat names these three from Android 10. They are written out so that Android 9's encoders are told
+        // too: one that does not know a key passes over it, and a missing header is added by [emit].
+        private const val MAX_FPS_TO_ENCODER = "max-fps-to-encoder"
+        private const val PREPEND_HEADER = "prepend-sps-pps-to-idr-frames"
+        private const val MAX_B_FRAMES = "max-bframes"
+
         /** How coarse a moving screen may get; above this text turns to blocks. */
         private const val WORST_QP = 34
 
@@ -156,7 +162,7 @@ class ScreenEncoder private constructor(
                 .codecInfos
                 .firstOrNull { info ->
                     info.isEncoder &&
-                        info.isHardwareAccelerated &&
+                        info.inHardware &&
                         info.supportedTypes.any { it.equals(MediaFormat.MIMETYPE_VIDEO_AVC, ignoreCase = true) }
                 }
         }
@@ -182,7 +188,7 @@ class ScreenEncoder private constructor(
                 tuned: Boolean,
             ): ScreenEncoder? {
                 val format = format(width, height, bitRate, fps, high)
-                if (screen) format.setFloat(MediaFormat.KEY_MAX_FPS_TO_ENCODER, fps * EARLY)
+                if (screen) format.setFloat(MAX_FPS_TO_ENCODER, fps * EARLY)
                 if (tuned) tune(format, info)
                 return start(info.name, format, width, height, fps, handler, onFrame, onError)
             }
@@ -269,12 +275,12 @@ class ScreenEncoder private constructor(
                 setInteger(MediaFormat.KEY_BIT_RATE, bitRate)
                 setInteger(MediaFormat.KEY_FRAME_RATE, fps)
                 setInteger(MediaFormat.KEY_I_FRAME_INTERVAL, KEYFRAME_EVERY_S)
-                setInteger(MediaFormat.KEY_PREPEND_HEADER_TO_SYNC_FRAMES, 1)
+                setInteger(PREPEND_HEADER, 1)
                 // The screen draws faster than this; the surplus is dropped before it is encoded.
-                setFloat(MediaFormat.KEY_MAX_FPS_TO_ENCODER, fps.toFloat())
+                setFloat(MAX_FPS_TO_ENCODER, fps.toFloat())
                 setLong(MediaFormat.KEY_REPEAT_PREVIOUS_FRAME_AFTER, REPEAT_AFTER_US)
                 // A B-frame waits for the picture after it.
-                setInteger(MediaFormat.KEY_MAX_B_FRAMES, 0)
+                setInteger(MAX_B_FRAMES, 0)
                 // Only above the usual rate: an encoder run flat out costs power.
                 if (fps > FPS) {
                     setInteger(MediaFormat.KEY_OPERATING_RATE, fps)

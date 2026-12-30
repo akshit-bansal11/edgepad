@@ -99,6 +99,8 @@ import me.akshitbansal.edgepad.update.UpdateChoice
 import me.akshitbansal.edgepad.update.Updates
 import me.akshitbansal.edgepad.video.Consents
 import me.akshitbansal.edgepad.video.RemoteStreams
+import me.akshitbansal.edgepad.video.pageWindow
+import java.lang.ref.WeakReference
 import android.provider.Settings as SystemSettings
 
 /**
@@ -850,6 +852,7 @@ class MainActivity :
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
         if (hasFocus) {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) pageWindow = WeakReference(window.decorView)
             Consents.returned()
             window.hideBars()
             clipboard.bridge.focused()

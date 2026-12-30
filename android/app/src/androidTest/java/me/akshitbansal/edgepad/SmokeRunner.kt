@@ -158,15 +158,19 @@ class SmokeRunner : Instrumentation() {
     }
 
     private fun tap(button: String) {
-        uiAutomation.serviceInfo =
-            uiAutomation.serviceInfo.apply { flags = flags or AccessibilityServiceInfo.FLAG_REPORT_VIEW_IDS }
+        val wanted =
+            AccessibilityServiceInfo.FLAG_REPORT_VIEW_IDS or AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS
+        uiAutomation.serviceInfo = uiAutomation.serviceInfo.apply { flags = flags or wanted }
         await("the $button", ::onScreen) {
-            uiAutomation.rootInActiveWindow
-                ?.findAccessibilityNodeInfosByViewId(BUTTONS + button)
-                ?.firstOrNull()
+            roots()
+                .flatMap { it.findAccessibilityNodeInfosByViewId(BUTTONS + button) }
+                .firstOrNull()
                 ?.performAction(AccessibilityNodeInfo.ACTION_CLICK) == true
         }
     }
+
+    private fun roots(): List<AccessibilityNodeInfo> =
+        uiAutomation.windows.mapNotNull { it.root } + listOfNotNull(uiAutomation.rootInActiveWindow)
 
     // What the emulator shows, for a failure's message.
     private fun onScreen(): String {
@@ -177,7 +181,7 @@ class SmokeRunner : Instrumentation() {
             found += "${node.packageName}/${node.viewIdResourceName}/${node.text}"
             for (i in 0 until node.childCount) walk(node.getChild(i))
         }
-        walk(uiAutomation.rootInActiveWindow)
+        roots().forEach(::walk)
         return found.joinToString("; ")
     }
 

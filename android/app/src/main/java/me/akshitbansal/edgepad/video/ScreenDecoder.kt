@@ -283,7 +283,7 @@ class ScreenDecoder(
                 .codecInfos
                 .firstOrNull { info ->
                     !info.isEncoder &&
-                        info.isHardwareAccelerated &&
+                        info.inHardware &&
                         !info.name.endsWith(".secure") &&
                         info.supportedTypes.any { it.equals(MediaFormat.MIMETYPE_VIDEO_AVC, ignoreCase = true) }
                 }?.name

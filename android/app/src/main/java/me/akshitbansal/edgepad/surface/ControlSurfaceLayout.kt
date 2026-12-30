@@ -1,6 +1,7 @@
 package me.akshitbansal.edgepad.surface
 
 import android.graphics.RectF
+import android.os.Build
 import android.text.Layout
 import android.text.StaticLayout
 import android.text.TextUtils
@@ -149,7 +150,10 @@ internal fun ControlSurface.layoutSurface(
     // The window's insets can come without the cutout, as they did on a Galaxy M42 on Android 13 (5.2.3's pages
     // read 0 too), so the display's own cutout stands in; it is the physical one and rotates with the screen.
     var cutouts = insets?.displayCutout?.boundingRects.orEmpty()
-    if (cutouts.isEmpty()) cutouts = display?.cutout?.boundingRects.orEmpty()
+    // [android.view.Display.getCutout] is Android 10.
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && cutouts.isEmpty()) {
+        cutouts = display?.cutout?.boundingRects.orEmpty()
+    }
     topShift = strip.cutoutShift(w, cutouts, dp(Space.XS), dp(stripRoom))
     layoutPieces(w.toFloat(), h.toFloat())
     widgets.layout(w.toFloat(), h.toFloat())

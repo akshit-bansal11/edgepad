@@ -5,6 +5,7 @@ import android.media.AudioFocusRequest
 import android.media.AudioFormat
 import android.media.AudioManager
 import android.media.AudioTrack
+import android.os.Build
 import android.os.Handler
 import android.util.Log
 import java.util.concurrent.locks.ReentrantLock
@@ -134,8 +135,12 @@ class SoundPlayer private constructor(
                     .setUsage(AudioAttributes.USAGE_MEDIA)
                     .setContentType(AudioAttributes.CONTENT_TYPE_MOVIE)
                     // What is played here is never captured, or a share of this phone would send it back.
-                    .setAllowedCapturePolicy(AudioAttributes.ALLOW_CAPTURE_BY_NONE)
-                    .build()
+                    .apply {
+                        // Android 9 has no capture of what plays, so nothing to refuse it.
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                            setAllowedCapturePolicy(AudioAttributes.ALLOW_CAPTURE_BY_NONE)
+                        }
+                    }.build()
             val player = SoundPlayer(audio, track(attributes) ?: return null, attributes, handler, onLost)
             if (audio.requestAudioFocus(player.focus) != AudioManager.AUDIOFOCUS_REQUEST_GRANTED) {
                 player.track.release()
