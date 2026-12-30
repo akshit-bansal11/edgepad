@@ -584,7 +584,7 @@ class ControlsPopup(
         // Every tile shows; one the laptop cannot offer is dimmed with a reason. Send sits second, on page 1.
         tiles =
             buildList {
-                val second = secondScreenOffered(features(), bluetooth(), away())
+                val second = Feature.DISPLAY in features() && !away()
                 for (target in Target.entries) {
                     if (!tileDrawn(target, developer(), second)) continue
                     if (target == Target.GAMEPAD) {
@@ -755,6 +755,8 @@ class ControlsPopup(
 
             Target.CAMERA -> Feature.LAPTOP_CAMERA in features()
 
+            Target.SECOND_SCREEN -> secondScreenOffered(features(), bluetooth(), away())
+
             // Any of the developer integrations.
             Target.DEVELOPER -> features().any { it in DEVELOPER_PAGES }
 
@@ -799,6 +801,7 @@ class ControlsPopup(
             Target.ANNOTATE -> reasonText(reason[Feature.ANNOTATE.token])
             Target.MIRROR -> displayNote(reason[Feature.SCREEN.token])
             Target.CAMERA -> displayNote(reason[Feature.LAPTOP_CAMERA.token])
+            Target.SECOND_SCREEN -> displayNote(reason[Feature.DISPLAY.token])
             Target.DEVELOPER -> dashNote(reason[Feature.CLAUDE.token])
             else -> reasonText(null)
         }
@@ -813,7 +816,7 @@ class ControlsPopup(
 
 /**
  * Whether a tile is drawn at all: every one is, except Developer, which needs Developer mode, and Act as display,
- * which needs [secondScreen].
+ * which needs a laptop that has it ([secondScreen]). Over Bluetooth it is drawn dimmed.
  */
 internal fun tileDrawn(
     target: ControlsPopup.Target,

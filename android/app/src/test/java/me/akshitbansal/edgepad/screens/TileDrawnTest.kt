@@ -26,6 +26,13 @@ class TileDrawnTest {
     }
 
     @Test
+    fun actAsDisplayNeedsWifiOrUsb() {
+        val named = setOf(Feature.DISPLAY)
+        assertTrue(secondScreenOffered(named, bluetooth = false, away = false))
+        assertFalse(secondScreenOffered(named, bluetooth = true, away = false))
+    }
+
+    @Test
     fun everyOtherTileIsDrawnEitherWay() {
         val conditional = setOf(ControlsPopup.Target.DEVELOPER, ControlsPopup.Target.SECOND_SCREEN)
         for (target in ControlsPopup.Target.entries.filter { it !in conditional }) {

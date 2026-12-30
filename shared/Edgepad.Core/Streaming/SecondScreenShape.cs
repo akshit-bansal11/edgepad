@@ -17,7 +17,10 @@ internal static class SecondScreenShape
     private const int MaxRate = 120;
 
     /// <summary>Stream 5 is for the connected phone over Wi-Fi or USB: never a guest, Bluetooth or remote access.</summary>
-    public static bool Offered(bool network, bool remote, bool guest) => network && !remote && !guest;
+    public static bool Offered(bool network, bool remote, bool guest) => network && Named(remote, guest);
+
+    /// <summary>FEATURES names it over Bluetooth too, so the phone can show the tile dimmed; the stream stays refused there.</summary>
+    public static bool Named(bool remote, bool guest) => !remote && !guest;
 
     public static bool NeedsMonitor(SecondScreenMode mode) => mode is SecondScreenMode.PhoneOnly or SecondScreenMode.Extend;
 
