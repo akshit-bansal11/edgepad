@@ -22,4 +22,7 @@
   <string name="display_uses_title">Pokazywanie ekranu tego telefonu</string>
   <string name="display_uses_body">Wysyła ekran tego telefonu na laptopa dopiero po dotknięciu przycisku i zgodzie w oknie Androida, z powiadomieniem pozwalającym zakończyć.</string>
   <string name="display_window_busy">Okno na laptopie pokazuje coś innego</string>
+  <string name="display_sound">Dźwięk laptopa</string>
+  <string name="display_sound_on">Włączony</string>
+  <string name="display_sound_off">Wyłączony</string>
 </resources>

@@ -14,6 +14,12 @@ import java.nio.charset.CharacterCodingException
 object MediaWire {
     const val MAX_LENGTH = 2 * 1024 * 1024
 
+    /** The most bytes of one [AUDIO] record: 40 ms. */
+    const val MAX_AUDIO = 7680
+
+    /** One sample of each of the two channels. */
+    private const val AUDIO_FRAME = 4
+
     /** Sink, first: maxWidth u16, maxHeight u16. */
     const val REQUEST = 1
 
@@ -57,6 +63,15 @@ object MediaWire {
 
     const val MAX_TEXT = 1024
     private const val MAX_POINTER_STATE = 3
+    /**
+     * Either end, screens only. From the source: u8, 1 when sound can be asked for, 0 when none can be sent. From the
+     * sink: u8, 1 to send sound, 0 to stop.
+     */
+    const val SOUND = 14
+
+    /** Source, only while the sink asked: PCM, 48 kHz, stereo, signed 16-bit little-endian, interleaved. */
+    const val AUDIO = 15
+
     private const val MAX_KEY = 16
     private const val MAX_MODS = 3
 
@@ -108,6 +123,8 @@ object MediaWire {
     fun read(
         input: DataInputStream,
         fromSink: Boolean,
+        /** Sound is read into this when it is the record's size; the record is then good until the next read. */
+        spare: ByteArray? = null,
     ): Record {
         val type = input.readUnsignedByte()
         val length = Integer.reverseBytes(input.readInt())
@@ -115,10 +132,10 @@ object MediaWire {
             when (type) {
                 REQUEST, ACK, KEYFRAME, RATE, POINTER, SCROLL, TEXT, KEY -> fromSink
 
-                CONFIG, FRAME, ALIVE, CONTROL -> !fromSink
+                CONFIG, FRAME, ALIVE, CONTROL, AUDIO -> !fromSink
 
-                // Either end: a sink says why it is ending the stream.
-                STATE -> true
+                // Either end: a sink says why it is ending the stream, and asks for sound the source offers.
+                STATE, SOUND -> true
 
                 else -> throw StreamCorruptedException("Unknown media record $type")
             }
@@ -127,18 +144,19 @@ object MediaWire {
                 REQUEST, ACK -> 4..4
                 CONFIG -> 5..5
                 FRAME -> MIN_FRAME_LENGTH..MAX_LENGTH
-                STATE, CONTROL -> 1..1
+                STATE, CONTROL, SOUND -> 1..1
                 RATE -> 2..2
                 POINTER -> 5..5
                 SCROLL -> 8..8
                 TEXT -> 1..MAX_TEXT
                 KEY -> 2..2
+                AUDIO -> AUDIO_FRAME..MAX_AUDIO
                 else -> 0..0
             }
-        if (!fromThere || length !in lengths) {
+        if (!fromThere || length !in lengths || (type == AUDIO && length % AUDIO_FRAME != 0)) {
             throw StreamCorruptedException("Media record $type of $length bytes is not allowed here")
         }
-        val payload = ByteArray(length)
+        val payload = spare?.takeIf { type == AUDIO && it.size == length } ?: ByteArray(length)
         input.readFully(payload)
         if (!inRange(type, payload)) throw StreamCorruptedException("Media record $type has a value out of range")
         return Record(type, payload)
@@ -151,7 +169,7 @@ object MediaWire {
         when (type) {
             POINTER -> payload[0].toInt() in 0..MAX_POINTER_STATE
             KEY -> payload[0].toInt() in 1..MAX_KEY && payload[1].toInt() in 0..MAX_MODS
-            CONTROL -> payload[0].toInt() in 0..1
+            CONTROL, SOUND -> payload[0].toInt() in 0..1
             TEXT -> isText(payload)
             RATE -> payload[0].toInt() and U8 in RATES && payload[1].toInt() in 0..1
             CONFIG -> payload[CONFIG_RATE_AT].toInt() and U8 in 1..RATES.last

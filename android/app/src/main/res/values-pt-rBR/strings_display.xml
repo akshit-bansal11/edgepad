@@ -22,4 +22,7 @@
   <string name="display_uses_title">Mostrar a tela deste telefone</string>
   <string name="display_uses_body">Envia a tela deste telefone ao notebook, somente depois que você toca no botão e aceita o aviso do Android, com uma notificação para parar.</string>
   <string name="display_window_busy">A janela do notebook está mostrando outra coisa</string>
+  <string name="display_sound">Som do notebook</string>
+  <string name="display_sound_on">Ativado</string>
+  <string name="display_sound_off">Desativado</string>
 </resources>

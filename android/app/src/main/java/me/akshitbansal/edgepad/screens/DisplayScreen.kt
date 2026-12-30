@@ -2,6 +2,7 @@ package me.akshitbansal.edgepad.screens
 
 import android.content.Context
 import android.graphics.Color
+import android.media.AudioManager
 import android.os.Build
 import android.os.Handler
 import android.os.HandlerThread
@@ -37,8 +38,10 @@ import me.akshitbansal.edgepad.video.LatestFrame
 import me.akshitbansal.edgepad.video.NewestWins
 import me.akshitbansal.edgepad.video.ScreenDecoder
 import me.akshitbansal.edgepad.video.ShareService
+import me.akshitbansal.edgepad.video.SoundPlayer
 import me.akshitbansal.edgepad.video.VideoConfig
 import me.akshitbansal.edgepad.video.ownRate
+import me.akshitbansal.edgepad.video.soundButtonShown
 import me.akshitbansal.edgepad.video.supportedRate
 import java.io.IOException
 import java.nio.ByteBuffer
@@ -140,6 +143,18 @@ class DisplayScreen(
     /** The "Screen | Camera" choice, where the page was built with both. */
     private var choice: View? = null
 
+    /** Whether the laptop has sound to send, as it last said on this session. */
+    private var soundAnnounced = false
+
+    /** It has said so once on this page: the speaker keeps its place from then on, so that nothing beside it moves. */
+    private var soundHeard = false
+
+    /** The laptop's sound, only while it is switched on. */
+    private var player: SoundPlayer? = null
+
+    private val speaker: SoundButton? =
+        if (connect == null) null else SoundButton(ui, BACKING) { toggleSound() }
+
     /** The choice to be made once the note has faded in over the old picture. */
     private val switched = Runnable { start() }
 
@@ -223,6 +238,7 @@ class DisplayScreen(
             share?.visibility = if (lens || ShareService.running) View.GONE else View.VISIBLE
             unshare?.visibility = if (!lens && ShareService.running) View.VISIBLE else View.GONE
             quiet()
+            showSpeaker()
         }
 
     val view: View =
@@ -259,6 +275,14 @@ class DisplayScreen(
                 val both = ui.segmentedBar(names, 0, BACKING) { look(it == 1) }
                 choice = both
                 bar.addView(both, LinearLayout.LayoutParams(WRAP, WRAP))
+            }
+            speaker?.let {
+                val size = ui.dp(Space.TOUCH)
+                val at = LinearLayout.LayoutParams(size, size)
+                // With the button's own clear edge, 8 dp from the switch as drawn.
+                if (choice != null) at.marginStart = ui.dp(Space.XS)
+                it.view.visibility = View.GONE
+                bar.addView(it.view, at)
             }
             addView(
                 bar,
@@ -333,6 +357,43 @@ class DisplayScreen(
         val stopped = message.text.toString() == ui.string(R.string.camera_remote_stopped)
         if (!offered && stopped) show(R.string.camera_remote_off)
         choice?.visibility = if (offered || lens) View.VISIBLE else View.GONE
+        showSpeaker()
+    }
+
+    /** There while it can be tapped; a place kept empty beside the switch once it has been there, so nothing shifts. */
+    private fun showSpeaker() {
+        val view = speaker?.view ?: return
+        view.visibility =
+            when {
+                soundButtonShown(soundAnnounced, lens) -> View.VISIBLE
+                soundHeard && choice?.visibility == View.VISIBLE -> View.INVISIBLE
+                else -> View.GONE
+            }
+    }
+
+    private fun announced(sound: Boolean) {
+        soundAnnounced = sound
+        if (sound) soundHeard = true else soundOff()
+        showSpeaker()
+    }
+
+    private fun toggleSound() {
+        if (player != null) return soundOff()
+        if (!soundAnnounced || lens) return
+        val current = session ?: return
+        val audio = ui.context.getSystemService(AudioManager::class.java) ?: return
+        val next = SoundPlayer.start(audio, main, ::soundOff) ?: return
+        player = next
+        current.sound(next)
+        speaker?.set(true)
+    }
+
+    private fun soundOff() {
+        val old = player ?: return
+        player = null
+        session?.sound(null)
+        old.stop()
+        speaker?.set(false)
     }
 
     private fun look(atCamera: Boolean) {
@@ -385,8 +446,11 @@ class DisplayScreen(
         pane.removeCallbacks(switched)
         touch.cancel()
         askScreen(0)
+        soundOff()
+        soundAnnounced = false
         session?.close()
         session = null
+        showSpeaker()
     }
 
     /** One step of a scroll running out, at most one for each refresh of this screen, and none once it has ended. */
@@ -424,6 +488,7 @@ class DisplayScreen(
         pane.removeCallbacks(longPress)
         touch.cancel()
         pane.keepScreenOn = false
+        soundOff()
         message.text = ui.string(line)
         retry.visibility = if (again) View.VISIBLE else View.GONE
         note.animate().cancel()
@@ -591,6 +656,12 @@ class DisplayScreen(
                 },
             )
 
+        /** Where the laptop's sound goes while it is asked for; the reading thread fills it. */
+        @Volatile private var playing: SoundPlayer? = null
+
+        /** The last sound record's bytes, read into again while the size stays. */
+        private var spare: ByteArray? = null
+
         /** Set by a STATE that says why the view ends, so the socket closing after it does not replace the reason. */
         @Volatile private var ended = false
 
@@ -621,6 +692,12 @@ class DisplayScreen(
             val number = ByteBuffer.allocate(Int.SIZE_BYTES).order(ByteOrder.LITTLE_ENDIAN)
             number.putInt(seq)
             write(MediaWire.ACK, number.array())
+        }
+
+        /** Asks the laptop for its sound, to [into], or with null to stop. */
+        fun sound(into: SoundPlayer?) {
+            playing = into
+            handler.post { write(MediaWire.SOUND, byteArrayOf(if (into == null) 0 else 1)) }
         }
 
         fun surface(next: Surface?) {
@@ -669,7 +746,7 @@ class DisplayScreen(
                         val fixed = if (limit.fixed) 1 else 0
                         socket.send(MediaWire.RATE, byteArrayOf(asked.toByte(), fixed.toByte()))
                     }
-                    while (true) take(socket.read(fromSink = false))
+                    while (true) take(socket.read(fromSink = false, spare = spare))
                 }
             } catch (e: IOException) {
                 // The end of the view, however it came: the note below says so.
@@ -726,6 +803,18 @@ class DisplayScreen(
 
                 MediaWire.STATE -> {
                     state(payload[0].toInt())
+                }
+
+                MediaWire.SOUND -> {
+                    val offered = payload[0].toInt() == 1
+                    // A camera never has sound.
+                    if (!filming) tell { announced(offered) }
+                }
+
+                // One still on its way after the sound was switched off goes nowhere.
+                MediaWire.AUDIO -> {
+                    spare = payload
+                    playing?.offer(payload)
                 }
             }
         }

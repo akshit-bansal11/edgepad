@@ -22,4 +22,7 @@
   <string name="display_uses_title">Bu telefonun ekranını gösterme</string>
   <string name="display_uses_body">Bu telefonun ekranını, yalnızca düğmeye dokunup Android’in sorusuna izin verdikten sonra dizüstünüze gönderir; bildirimde durdurma düğmesi vardır.</string>
   <string name="display_window_busy">Dizüstündeki pencere başka bir şey gösteriyor</string>
+  <string name="display_sound">Dizüstü sesi</string>
+  <string name="display_sound_on">Açık</string>
+  <string name="display_sound_off">Kapalı</string>
 </resources>

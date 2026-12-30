@@ -22,4 +22,7 @@
   <string name="display_uses_title">このスマートフォンの画面の表示</string>
   <string name="display_uses_body">ボタンをタップして Android の確認を許可した後にのみ、このスマートフォンの画面をノートパソコンに送ります。停止ボタン付きの通知が表示されます。</string>
   <string name="display_window_busy">ノートパソコンのウィンドウは別の映像を表示しています</string>
+  <string name="display_sound">パソコンの音声</string>
+  <string name="display_sound_on">オン</string>
+  <string name="display_sound_off">オフ</string>
 </resources>

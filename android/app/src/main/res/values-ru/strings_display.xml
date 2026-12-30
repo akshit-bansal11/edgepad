@@ -22,4 +22,7 @@
   <string name="display_uses_title">Показ экрана этого телефона</string>
   <string name="display_uses_body">Передаёт экран этого телефона на ноутбук только после нажатия кнопки и разрешения в запросе Android; в уведомлении есть кнопка остановки.</string>
   <string name="display_window_busy">Окно на ноутбуке показывает другое</string>
+  <string name="display_sound">Звук ноутбука</string>
+  <string name="display_sound_on">Включён</string>
+  <string name="display_sound_off">Выключен</string>
 </resources>

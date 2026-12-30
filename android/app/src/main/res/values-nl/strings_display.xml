@@ -22,4 +22,7 @@
   <string name="display_uses_title">Het scherm van deze telefoon tonen</string>
   <string name="display_uses_body">Stuurt het scherm van deze telefoon naar je laptop, alleen nadat je op de knop tikt en de vraag van Android toestaat, met een melding om te stoppen.</string>
   <string name="display_window_busy">Het venster op de laptop toont iets anders</string>
+  <string name="display_sound">Laptopgeluid</string>
+  <string name="display_sound_on">Aan</string>
+  <string name="display_sound_off">Uit</string>
 </resources>

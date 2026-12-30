@@ -22,4 +22,7 @@
   <string name="display_uses_title">Afficher l’écran de ce téléphone</string>
   <string name="display_uses_body">Envoie l’écran de ce téléphone à votre ordinateur, seulement après que vous avez touché le bouton et accepté la demande d’Android, avec une notification pour arrêter.</string>
   <string name="display_window_busy">La fenêtre de l’ordinateur affiche autre chose</string>
+  <string name="display_sound">Son de l’ordinateur</string>
+  <string name="display_sound_on">Activé</string>
+  <string name="display_sound_off">Désactivé</string>
 </resources>

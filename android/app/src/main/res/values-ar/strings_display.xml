@@ -22,4 +22,7 @@
   <string name="display_uses_title">عرض شاشة هذا الهاتف</string>
   <string name="display_uses_body">يرسل شاشة هذا الهاتف إلى حاسوبك، فقط بعد أن تضغط الزر وتوافق على طلب Android، مع إشعار فيه زر الإيقاف.</string>
   <string name="display_window_busy">نافذة الحاسوب تعرض شيئًا آخر</string>
+  <string name="display_sound">صوت الحاسوب</string>
+  <string name="display_sound_on">مشغّل</string>
+  <string name="display_sound_off">متوقف</string>
 </resources>

@@ -58,6 +58,39 @@ class MediaWireTest {
         assertThrows(StreamCorruptedException::class.java) { MediaWire.read(rate(60, 0), false) }
     }
 
+    @Test
+    fun soundGoesBothWaysAndIsZeroOrOne() {
+        fun sound(vararg values: Int) =
+            stream(MediaWire.encode(MediaWire.SOUND, values.map { it.toByte() }.toByteArray()))
+        for (fromSink in listOf(true, false)) {
+            assertEquals(MediaWire.SOUND, MediaWire.read(sound(0), fromSink).type)
+            assertEquals(MediaWire.SOUND, MediaWire.read(sound(1), fromSink).type)
+            for (bad in listOf(sound(2), sound(), sound(1, 1))) {
+                assertThrows(StreamCorruptedException::class.java) { MediaWire.read(bad, fromSink) }
+            }
+        }
+    }
+
+    @Test
+    fun audioIsTheSourcesAndWholeSamples() {
+        fun audio(size: Int) = stream(MediaWire.encode(MediaWire.AUDIO, ByteArray(size)))
+        for (size in listOf(4, 1920, MediaWire.MAX_AUDIO)) {
+            assertEquals(size, MediaWire.read(audio(size), false).payload.size)
+        }
+        for (size in listOf(0, 2, 6, MediaWire.MAX_AUDIO + 4)) {
+            assertThrows(StreamCorruptedException::class.java) { MediaWire.read(audio(size), false) }
+        }
+        assertThrows(StreamCorruptedException::class.java) { MediaWire.read(audio(4), true) }
+    }
+
+    @Test
+    fun audioIsReadIntoASpareOfItsSize() {
+        val spare = ByteArray(8)
+        val record = MediaWire.encode(MediaWire.AUDIO, ByteArray(8) { 1 })
+        assertTrue(MediaWire.read(stream(record), false, spare).payload === spare)
+        assertArrayEquals(ByteArray(8) { 1 }, spare)
+    }
+
     @Test(expected = EOFException::class)
     fun aCutRecordEndsTheStream() {
         MediaWire.read(stream(byteArrayOf(4, 4, 0, 0, 0, 1)), true)
@@ -92,6 +125,8 @@ class MediaWireTest {
             "TEXT" -> MediaWire.TEXT to hex(fields[1])
             "KEY" -> MediaWire.KEY to byteArrayOf(int(1).toByte(), int(2).toByte())
             "CONTROL" -> MediaWire.CONTROL to byteArrayOf(int(1).toByte())
+            "SOUND" -> MediaWire.SOUND to byteArrayOf(int(1).toByte())
+            "AUDIO" -> MediaWire.AUDIO to hex(fields[1])
             else -> error("Unknown fixture record ${fields[0]}")
         }
     }

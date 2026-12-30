@@ -22,4 +22,7 @@
   <string name="display_uses_title">Mostrar la pantalla de este teléfono</string>
   <string name="display_uses_body">Envía la pantalla de este teléfono a tu portátil, solo después de que toques el botón y aceptes el aviso de Android, con una notificación para detenerlo.</string>
   <string name="display_window_busy">La ventana del portátil está mostrando otra cosa</string>
+  <string name="display_sound">Sonido del portátil</string>
+  <string name="display_sound_on">Activado</string>
+  <string name="display_sound_off">Desactivado</string>
 </resources>
