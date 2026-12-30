@@ -23,7 +23,7 @@ const HISTORY: { version: string; date?: string; summary: string }[] = [
   {
     version: "6.0.0",
     summary:
-      "Screens both ways. The wire protocol moves to version 7, so the phone and the laptop apps must both be on 6.0.0. The phone can show and drive the laptop’s screen, and a Windows laptop can show and control the phone. The phone works as a webcam on Windows 11, and can watch the Windows laptop’s camera. A second trusted phone can be a second gamepad on Windows and Linux. A Windows laptop can be reached from another network through a relay you run yourself, off by default. Windows gets an installer and a regrouped tray menu, and Android gets one Settings with search.",
+      "Screens both ways. The wire protocol moves to version 7, so the phone and the laptop apps must both be on 6.0.0. The phone can show and drive the laptop’s screen, and a Windows laptop can show and control the phone. The phone works as a webcam on Windows 11, and can watch the Windows laptop’s camera. A second trusted phone can be a second gamepad on Windows and Linux. Windows gets an installer and a regrouped tray menu, and Android gets one Settings with search.",
   },
   {
     version: "5.6.0",
