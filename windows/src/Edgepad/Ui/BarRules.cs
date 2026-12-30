@@ -16,6 +16,14 @@ internal enum BarItem
     Sound,
 }
 
+/// <summary>What Escape does over the picture.</summary>
+internal enum EscapeDoes
+{
+    PhoneBack,
+    LeaveFullScreen,
+    Close,
+}
+
 /// <summary>The bar's rules apart from the window, so that they can be tested.</summary>
 internal static class BarRules
 {
@@ -28,6 +36,10 @@ internal static class BarRules
             [BarItem.Volume, BarItem.Brightness, BarItem.Screenshot],
             [BarItem.FullScreen],
         ];
+
+    /// <summary>Back on a phone that takes control; else out of full screen first, and only then the window closes.</summary>
+    public static EscapeDoes Escape(bool control, bool full) =>
+        control ? EscapeDoes.PhoneBack : full ? EscapeDoes.LeaveFullScreen : EscapeDoes.Close;
 
     /// <summary>Works on the phone only while it allows control from the laptop.</summary>
     public static bool NeedsControl(BarItem item) => item <= BarItem.Brightness;

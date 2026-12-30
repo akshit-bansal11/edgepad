@@ -53,6 +53,14 @@ public sealed class PhoneBarTests
     public void InFullScreenTheBarComesAtTheTopEdgeAndStaysWhileUsed(bool shown, int y, bool pressed, bool inUse, bool expected) =>
         Assert.Equal(expected, BarRules.Reveal(shown, y, edge: 2, bar: 40, pressed, inUse));
 
+    [Theory]
+    [InlineData(true, true, (int)EscapeDoes.PhoneBack)]
+    [InlineData(true, false, (int)EscapeDoes.PhoneBack)]
+    [InlineData(false, true, (int)EscapeDoes.LeaveFullScreen)]
+    [InlineData(false, false, (int)EscapeDoes.Close)]
+    public void EscapeIsBackWithControlElseLeavesFullScreenBeforeItCloses(bool control, bool full, int does) =>
+        Assert.Equal((EscapeDoes)does, BarRules.Escape(control, full));
+
     [Fact]
     public void ALevelLeavesAtMostEveryFiftyMillisecondsAndTheLastAlways()
     {

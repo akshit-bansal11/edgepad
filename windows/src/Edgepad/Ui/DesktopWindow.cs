@@ -519,9 +519,18 @@ internal sealed partial class DesktopWindow : Form
                 }
             }
 
+            // A phone that takes control has had Escape above, as Back.
             if (key == Keys.Escape)
             {
-                Close();
+                if (BarRules.Escape(control: false, full) == EscapeDoes.LeaveFullScreen)
+                {
+                    LeaveFull();
+                }
+                else
+                {
+                    Close();
+                }
+
                 return true;
             }
         }
