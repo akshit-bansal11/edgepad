@@ -94,6 +94,7 @@ private const val DELAY_EVERY_MS = 500L
 private const val COUNT_EVERY_MS = 1_000L
 private const val UNKNOWN_DELAY = 0xFFFF
 private const val U16 = 0xFFFF
+private const val NANOS_A_SECOND = 1_000_000_000f
 private const val ASK_WIDTH = 1920
 private const val ASK_HEIGHT = 1080
 
@@ -379,6 +380,12 @@ class DisplayScreen(
         }
     }
 
+    /** The panel's shortest refresh period: it may still be at a lower rate than the one just asked of it. */
+    private fun refreshPeriod(): Long {
+        val hz = pane.display?.supportedModes?.maxOfOrNull { it.refreshRate } ?: return 0
+        return (NANOS_A_SECOND / hz).toLong()
+    }
+
     private fun surfaceIs(next: Surface?) {
         surface = next
         session?.surface(next)
@@ -532,6 +539,7 @@ class DisplayScreen(
             ScreenDecoder(
                 handler,
                 rate = { asked },
+                refreshPeriod = ::refreshPeriod,
                 ack = ::acknowledge,
                 askKeyframe = { write(MediaWire.KEYFRAME) },
                 onShown = { tell { shown() } },

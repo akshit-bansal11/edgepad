@@ -52,6 +52,7 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ### Fixed
 
+- **The laptop's screen on a 120 Hz phone drops fewer pictures.**
 - **The Shooter gamepad layout works in browser shooters**: Fire and Aim are the left and right mouse buttons, a new Look stick turns the view, and sliding a finger held on Fire or Aim turns it too. An edited Shooter layout stays as you left it.
 - **A touch near the top of a gamepad trigger now counts in games**: it starts at a quarter pull and is full from the middle down.
 - **The virtual controller on Windows rests at centre as soon as it is plugged in**, instead of reading slightly pushed until first touched.
