@@ -56,7 +56,6 @@ internal class SecondScreenPanel(
             tiles.visibility = if (tiles.visibility == View.VISIBLE) View.GONE else View.VISIBLE
             changed()
         }
-            .apply { background = ui.rounded(backing, Space.CARD_RADIUS) }
 
     private val names =
         mapOf(
@@ -83,7 +82,6 @@ internal class SecondScreenPanel(
             Type.VALUE,
             ThemeColours.DARK_INK,
         )
-            .apply { gravity = Gravity.CENTER }
 
     private val keep =
         ui.button("", Ui.Style.FILLED) {
@@ -128,6 +126,8 @@ internal class SecondScreenPanel(
         }
 
     init {
+        button.background = ui.rounded(backing, Space.CARD_RADIUS)
+        question.gravity = Gravity.CENTER
         MODE_TILES.forEach(::draw)
     }
 

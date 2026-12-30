@@ -8,6 +8,7 @@ import android.os.Build
 import android.os.Handler
 import android.os.HandlerThread
 import android.os.Looper
+import android.os.StatFs
 import android.os.SystemClock
 import android.view.Gravity
 import android.view.HapticFeedbackConstants
@@ -623,7 +624,7 @@ class DisplayScreen(
         main.postDelayed(unhint, HINT_MS)
     }
 
-    private fun freeBytes(): Long = (ui.context.getExternalFilesDir(null) ?: ui.context.filesDir).usableSpace
+    private fun freeBytes(): Long = StatFs((ui.context.getExternalFilesDir(null) ?: ui.context.filesDir).path).availableBytes
 
     private fun fileName(extension: String): String {
         val at = SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date())
