@@ -107,5 +107,15 @@ class ControlConsentTest {
         assertFalse(Consents.showing())
     }
 
+    @Test
+    fun aPageAskedForOnceOnTopStaysHeldWhenItCoversEdgepad() {
+        assertTrue(heldAfter(false, true, null, false))
+        // So Android's page for brightness is opened from the on-top callback, never from onStart.
+        val activity = source("MainActivity.kt")
+        assertTrue("if (isTopResumedActivity) openBrightnessPage()" in activity)
+        assertTrue("if (onTop) openBrightnessPage()" in activity)
+        assertEquals(3, Regex("""openBrightnessPage\(\)""").findAll(activity).count())
+    }
+
     private fun source(path: String): String = File("src/main/java/me/akshitbansal/edgepad/$path").readText()
 }

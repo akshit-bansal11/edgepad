@@ -763,7 +763,6 @@ class MainActivity :
         super.onStart()
         afterStart()
         openControlPage()
-        openBrightnessPage()
     }
 
     override fun onResume() {
@@ -775,13 +774,13 @@ class MainActivity :
         super.onNewIntent(intent)
         setIntent(intent)
         // Already in front, so no onStart follows; else onStart does it.
-        if (started) {
-            openControlPage()
-            openBrightnessPage()
-        }
+        if (started) openControlPage()
+        // Not on top yet: onTopResumedActivityChanged opens it then.
+        if (onTop) openBrightnessPage()
     }
 
-    // The brightness notice's button. Once, as the switch below.
+    // The brightness notice's button. Once, as the switch below. Only while on top: asked for earlier, the return to
+    // Edgepad's own screen would count as the answer and let the laptop onto Android's page.
     private fun openBrightnessPage() {
         if (!intent.getBooleanExtra(EXTRA_OPEN_BRIGHTNESS, false)) return
         intent.removeExtra(EXTRA_OPEN_BRIGHTNESS)
@@ -823,10 +822,14 @@ class MainActivity :
         afterStop()
     }
 
+    private var onTop = false
+
     // A relaunch under a system question resumes, but is never on top, so this is what says the question went.
     override fun onTopResumedActivityChanged(isTopResumedActivity: Boolean) {
         super.onTopResumedActivityChanged(isTopResumedActivity)
         Consents.onTop(isTopResumedActivity)
+        onTop = isTopResumedActivity
+        if (isTopResumedActivity) openBrightnessPage()
     }
 
     // A copy made in another app is readable only once this window has focus.
