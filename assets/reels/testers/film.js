@@ -140,6 +140,13 @@
   const PH = [[553, 778], [787, 775], [790, 878], [553, 884]];
   const FS = 3.1, FX = 540 - 671 * FS, FY = 1000 - 829 * FS; // photo pixel -> frame pixel, for the sharp phone
   const phoneQuad = () => PH.map(([x, y]) => [x * FS + FX, y * FS + FY]);
+  // Paints over the phone's screen in the photo, in photo pixels, a little past its corners.
+  function blank() {
+    ctx.beginPath();
+    [[551, 776], [789, 773], [792, 880], [551, 886]].forEach(([x, y], i) => ctx[i ? 'lineTo' : 'moveTo'](x, y));
+    ctx.fillStyle = '#121317';
+    ctx.fill();
+  }
   function buildDesk(photo) {
     // Behind: the monitor and part of the laptop, soft. The laptop's screen carries album art, so it sleeps.
     desk = layer(W, H, () => {
@@ -156,6 +163,7 @@
       [[1064, 366], [1576, 357], [1541, 636], [1055, 614]].forEach(([x, y], i) => ctx[i ? 'lineTo' : 'moveTo'](x, y));
       ctx.fillStyle = 'rgb(16,24,38)';
       ctx.fill();
+      blank();
       ctx.restore();
       const g = ctx.createLinearGradient(0, 1150, 0, 1600);
       g.addColorStop(0, 'rgba(7,8,11,0)');
@@ -170,6 +178,8 @@
       ctx.scale(FS, FS);
       ctx.filter = 'brightness(1.3)';
       ctx.drawImage(photo, 0, 0);
+      ctx.filter = 'none';
+      blank();
       ctx.restore();
       ctx.globalCompositeOperation = 'destination-in';
       const g = ctx.createLinearGradient(0, 0, 0, H);
@@ -368,7 +378,7 @@
     }
     if (i === 5) return [slowX(t), 910, Math.PI / 2, 128, 18];
     if (i === 6) {
-      const to = cursorAt(), k = land(t, at.thanks, 0.5);
+      const to = cursorAt(), k = land(t, at.note - 0.3, 0.25);
       return [lerp(slowX(t), to[0], k), lerp(910, to[1], k), Math.PI / 2, lerp(128, 52, k), lerp(18, 8, k)];
     }
     return corner(K);
@@ -459,7 +469,7 @@
   }
   function carried(i, t, e) {
     const from = needlePose(i - 1, t), to = needlePose(i, t);
-    needle(from.map((v, n) => lerp(v, to[n], e)));
+    needle(from.map((v, n) => lerp(v, to[n], i === 3 && n === 0 ? e ** 4 : e)));
   }
 
   // ---- captions: one to three words, broken after punctuation; dropped when a headline already says them ----
@@ -498,8 +508,9 @@
     else {
       scene(t);
       if (back > 0) {
+        faded(seg(back, 0, 0.5), () => ground());
         const first = layer(W, H, () => scene(0));
-        faded(back, () => ctx.drawImage(first, 0, 0));
+        faded(seg(back, 0.5, 1), () => ctx.drawImage(first, 0, 0));
       }
     }
     ctx.restore();
