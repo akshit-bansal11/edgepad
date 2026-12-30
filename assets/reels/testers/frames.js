@@ -26,7 +26,7 @@
   };
   const corners = (k, list, armed = false) => {
     for (const [ox, oy, sx, sy] of list) {
-      UI.arm(ox, oy, sx, 0, k, { first: 88 });
+      UI.arm(ox, oy, sx, 0, k, { first: 88, majors: 2 });
       UI.arm(ox, oy, 0, sy, k, { first: 88 });
       UI.needle(ox, oy, sx, sy, k, armed);
     }
@@ -71,6 +71,11 @@
       ctx.drawImage(load, sx, 0, 675, 1200, 0, 0, W, H);
       ctx.fillStyle = 'rgba(0,0,0,0.34)';
       ctx.fillRect(0, 0, W, H);
+      // The laptop's screen carries the owner's album art, so it is put to sleep.
+      ctx.beginPath();
+      [[1064, 366], [1576, 357], [1541, 636], [1055, 614]].forEach(([x, y], i) => ctx[i ? 'lineTo' : 'moveTo']((x - sx) * s, y * s));
+      ctx.fillStyle = 'rgba(9,13,21,0.9)';
+      ctx.fill();
       const off = document.createElement('canvas');
       off.width = 1600;
       off.height = 720;
@@ -121,9 +126,9 @@
       ctx.globalAlpha = 1;
       UI.finger(880, 1078, 1.5, Array.from({ length: 12 }, (_, i) => [880 - i * 36, 1078]));
       // Ugly: the song card, crooked, its lines cut off.
-      headline('Ugly?', 1310, 210);
+      headline('Ugly?', 1350, 210);
       ctx.save();
-      ctx.translate(560, 1500);
+      ctx.translate(560, 1545);
       ctx.rotate(-0.13);
       UI.card(-330, -130, 1.65, { title: 'Morning Loop (long edit)', sub: 'Music · 0:12 of 3:35', w: 400 });
       ctx.restore();

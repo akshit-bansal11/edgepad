@@ -68,7 +68,7 @@
     for (let i = -1; i <= n - 1; i++) {
       const d = (first + i * 19.25) * k;
       if (d < 30 * k) continue;
-      const major = i >= 0 && i % 5 === 0, fade = i > n - 3 ? 0.35 : 1;
+      const major = i >= 0 && i % 5 === 0, fade = i > n - 2 ? 0.35 : 1;
       const at = (depth) => [ox + dx * d + (dx ? 0 : depth), oy + dy * d + (dy ? 0 : depth)];
       // Depth runs inward: away from the edge the arm lies on.
       const inward = dx ? (oy === 0 ? 1 : -1) : ox === 0 ? 1 : -1;
@@ -112,7 +112,7 @@
     ctx.letterSpacing = `${1.2 * k}px`;
     text(name, x, y, (value === null ? 26 : 19) * k, value === null ? C.ink : '#D5D6DA', 'Lato', value === null ? 900 : 700);
     ctx.letterSpacing = '0px';
-    if (value !== null) text(value, x, y + 43 * k, 45 * k, C.ink);
+    if (value !== null) text(value, x, y + 46 * k, 45 * k, C.ink);
     if (sub) text(sub, x, y + 68 * k, 18 * k, C.dim, 'Lato', 700);
   };
 
@@ -210,7 +210,9 @@
     UI.label(1500, 108, 'APPS', null, 1);
     UI.label(100, 598, 'ZOOM', '-1', 1);
     UI.label(1500, 626, 'TABS', null, 1);
-    text('↓ 2.7 MB/s', 335, 462, 52, C.net, 'JetBrains Mono', 700);
+    ctx.wordSpacing = '-9px';
+    text('↓ 2.7 MB/s', 335, 462, 52, C.net, 'JetBrains Mono', 800);
+    ctx.wordSpacing = '0px';
     text('↑ 71 KB/s', 336, 509, 22, C.up, 'JetBrains Mono', 700);
     UI.card(578, 403, 1);
     UI.transport(800, 630, 1);
