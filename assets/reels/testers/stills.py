@@ -42,7 +42,7 @@ if "error" in stops:
 
 (OUT / "stills").mkdir(parents=True, exist_ok=True)
 table = {}
-for reel in ("a", "b"):
+for reel in ("a",):  # reel B is on hold
     report = json.loads((OUT / reel / "report.json").read_text(encoding="utf-8"))
     timing = json.loads((OUT / reel / "timing.json").read_text(encoding="utf-8"))
     lines, hits, dur = timing["lines"], report["hits"], report["seconds"]

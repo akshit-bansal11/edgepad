@@ -31,7 +31,7 @@ html, body { margin: 0; background: #1e2026; overflow: hidden; }
   EP.reels.init(canvas, cut.w, cut.h);
   if (!window.CUT) {
     if (q.get('t') === 'post') return EP.reels.post();
-    for (const reel of ['a', 'b']) {
+    for (const reel of q.has('dump') ? ['a'] : ['a', 'b']) { // reel B is on hold
       const s = document.createElement('script');
       s.src = `out/${reel}/timing.js`;
       await new Promise((ok, no) => { s.onload = ok; s.onerror = no; document.head.append(s); });
@@ -41,7 +41,7 @@ html, body { margin: 0; background: #1e2026; overflow: hidden; }
     }
     if (q.has('dump')) {
       const out = {};
-      for (const reel of ['a', 'b']) {
+      for (const reel of ['a']) {
         EP.reels.load(window[`TIMING_${reel}`]);
         out[reel] = EP.reels.stops(reel, Object.keys(window[`TIMING_${reel}`].hits));
       }

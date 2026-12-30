@@ -2,14 +2,14 @@ name: reels
 run-name: reels ${{ inputs.mode || 'preview' }} ${{ inputs.reel }}
 
 # Its own daily limit on Actions minutes: assets/reels/testers/limits.json, checked by guard.py before anything runs.
-# A push can only run the preview; a render is started by hand.
+# A push can only take the style frames (stills, no sound); a preview or a render is started by hand.
 on:
   workflow_dispatch:
     inputs:
       mode:
         type: choice
-        options: [preview, render]
-        default: preview
+        options: [frames, preview, render]
+        default: frames
       reel:
         description: render takes a or b
         type: choice
@@ -50,15 +50,35 @@ jobs:
       - run: python3 assets/reels/testers/guard.py
         id: limit
         env:
-          MODE: ${{ github.event_name == 'push' && 'preview' || inputs.mode }}
+          MODE: ${{ github.event_name == 'push' && 'frames' || inputs.mode }}
           REEL: ${{ inputs.reel || 'both' }}
           SHAPE: ${{ inputs.shape || 'all' }}
           GH_TOKEN: ${{ github.token }}
 
   # `attempt` must match: "re-run failed jobs" would otherwise skip the guard and spend minutes unchecked.
+  frames:
+    needs: guard
+    if: (github.event_name == 'push' || inputs.mode == 'frames') && needs.guard.outputs.attempt == github.run_attempt
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install -q pillow==12.0.0
+          "$RUNNER_TEMP/venv/bin/python" assets/reels/testers/frames.py
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: frames
+          path: assets/reels/testers/out/frames/
+          retention-days: 3
+          if-no-files-found: error
+
   preview:
     needs: guard
-    if: (github.event_name == 'push' || inputs.mode == 'preview') && needs.guard.outputs.attempt == github.run_attempt
+    if: inputs.mode == 'preview' && needs.guard.outputs.attempt == github.run_attempt
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -79,7 +99,6 @@ jobs:
         working-directory: assets/reels/testers
         run: |
           "$RUNNER_TEMP/venv/bin/python" sound.py a
-          "$RUNNER_TEMP/venv/bin/python" sound.py b
           "$RUNNER_TEMP/venv/bin/python" stills.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}

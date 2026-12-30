@@ -9,6 +9,7 @@ assets/video/sfx.py's; the effects are synthesised here, so that each one's atta
 import json
 import pathlib
 import re
+import shutil
 import subprocess
 import sys
 import wave
@@ -240,8 +241,8 @@ def main(reel):
 
     bpm, root, on, hats = MUSIC[reel]
     music = bed(timing, bpm, root, hits[on], hats, dur)
-    # 16 dB under the voice while she speaks (-13, then 3 dB down under speech).
-    music *= rms(v, spoken) * 10 ** (-13 / 20) / rms(music, spoken)
+    # 16 dB under the voice, and a further 3 dB down while she speaks.
+    music *= rms(v, spoken) * 10 ** (-16 / 20) / rms(music, spoken)
     music *= (10 ** (-3 * speech / 20))[:, None]
 
     stem = np.zeros((n, 2))
@@ -272,7 +273,16 @@ def main(reel):
     # To -14.5 LUFS with a soft ceiling: two passes, since the ceiling takes a little off.
     gain = 1.0
     ceiling = 10 ** (-1.8 / 20)
-    for _ in range(3):
+    # An approved soundtrack is used as it is: this run's mix is not made, only its cue times and attacks are read.
+    approved = HERE / "audio" / f"{reel}-mix.mp3"
+    if approved.exists():
+        length = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(approved)],
+                                      capture_output=True, text=True, check=True).stdout)
+        if abs(length - dur) > 0.1:
+            raise SystemExit(f"sound: the approved mix is {length:.2f}s, this take is {dur:.2f}s: the voice is not the same take")
+        shutil.copyfile(approved, out / "mix.mp3")
+        lufs, peak = loudness(out / "mix.mp3")
+    for _ in range(0 if approved.exists() else 3):
         y = ceiling * np.tanh(mix * gain / ceiling)
         write(out / "mix.mp3", y)
         lufs, peak = loudness(out / "mix.mp3")
