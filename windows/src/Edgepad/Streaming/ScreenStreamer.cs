@@ -42,6 +42,15 @@ internal sealed partial class ScreenStreamer(
     private readonly RateControl rate = new();
     // The outbox's Add, set by the sending thread, which owns the outbox.
     private Action<byte[], Func<bool>?>? post;
+    private Action<byte[], Func<bool>>? postAudio;
+    private Action? clearAudio;
+
+    // Sound: asked for by the reading thread; all else is the sending thread's.
+    private const int SoundRetryMs = 1000;
+    private volatile bool soundAsked;
+    private bool soundSaid;
+    private string? soundBroken;
+    private long soundRetry;
 
     // A send this long with the view no longer allowed is not waited for.
     private const long HeldMs = 500;
@@ -82,6 +91,10 @@ internal sealed partial class ScreenStreamer(
                 else if (type == MediaType.Rate)
                 {
                     rate.Ask(payload[0], payload[1] != 0);
+                }
+                else if (type == MediaType.Sound)
+                {
+                    soundAsked = payload[0] == 1;
                 }
                 else if (type == MediaType.Keyframe)
                 {
@@ -140,6 +153,7 @@ internal sealed partial class ScreenStreamer(
         {
             outbox = new ScreenOutbox(frames, sends, close);
             post = outbox.Add;
+            (postAudio, clearAudio) = (outbox.AddAudio, outbox.ClearAudio);
             // Touch and keys are refused in the states a picture is, asked as each arrives.
             if (platform is not null)
             {
@@ -200,7 +214,7 @@ internal sealed partial class ScreenStreamer(
         var size = (W: 0, H: 0);
         var (fps, screenFps, pacedFps, bitrate) = (0, 0, 0, 0);
         long arrivedAt = 0, fedStamp = 0, nextAlive = 0, nextLook = 0, logAt = 0;
-        bool waiting = false, again = false, wantKey = false, blocked = false, live = false;
+        bool waiting = false, again = false, wantKey = false, blocked = false, live = false, configured = false;
         var reason = "";
         var told = LockState.Open;
         double copyMs = 0, convertMs = 0, encodeMs = 0, missAt = 0;
@@ -208,6 +222,39 @@ internal sealed partial class ScreenStreamer(
         var pacer = new FramePacer(1000.0 / RateControl.StartFps);
         var clock = Stopwatch.StartNew();
         using var pause = new PreciseWait();
+
+        LaptopSound? sound = null;
+
+        // Every time round: captures while the phone asks for it, and makes nothing while it does not.
+        void Sound(long now)
+        {
+            if (!soundAsked || !configured || !soundSaid)
+            {
+                StopSound();
+                return;
+            }
+
+            if (sound is not null && (!sound.Stale || now < soundRetry))
+            {
+                return;
+            }
+
+            soundRetry = now + SoundRetryMs;
+            var started = sound is null ? (sound = LaptopSound.TryStart(SendAudio)) is not null : sound.Restart();
+            if (!started)
+            {
+                soundBroken = LaptopQuiet.Shared.Output();
+                StopSound();
+                AnnounceSound(again: false);
+            }
+        }
+
+        void StopSound()
+        {
+            sound?.Dispose();
+            sound = null;
+            clearAudio?.Invoke();
+        }
 
         // The capture, the encoder and every picture go together: nothing of what was on screen is kept.
         void Drop()
@@ -260,6 +307,10 @@ internal sealed partial class ScreenStreamer(
                     nextAlive = now + AliveMs;
                     ui.Post(_ => bar.Raise(), null);
                     SendRecord(MediaType.Alive, []);
+                    if (configured)
+                    {
+                        AnnounceSound(again: false);
+                    }
                 }
 
                 if (now >= nextLook)
@@ -300,6 +351,8 @@ internal sealed partial class ScreenStreamer(
                             Log.Write($"The screen view is blocked: {why}");
                         }
 
+                        // Nothing is heard of a screen that may not be seen.
+                        StopSound();
                         if (!blocked)
                         {
                             blocked = true;
@@ -315,6 +368,8 @@ internal sealed partial class ScreenStreamer(
                     blocked = false;
                     reason = "";
                 }
+
+                Sound(now);
 
                 if (path is null)
                 {
@@ -439,6 +494,8 @@ internal sealed partial class ScreenStreamer(
                     BinaryPrimitives.WriteUInt16LittleEndian(config.AsSpan(2), (ushort)size.H);
                     config[4] = (byte)Math.Min(fps, RateControl.MaxFps);
                     SendRecord(MediaType.Config, config);
+                    configured = true;
+                    AnnounceSound(again: true);
                     wantKey = true;
                     // Making the encoder is not the picture's work.
                     work.Restart();
@@ -470,6 +527,7 @@ internal sealed partial class ScreenStreamer(
         }
         finally
         {
+            StopSound();
             Drop();
             if (told == LockState.Asking)
             {
@@ -477,6 +535,28 @@ internal sealed partial class ScreenStreamer(
             }
         }
     }
+
+    // SOUND: whether this laptop's can be asked for. None is, and the phone asks anew, once it cannot.
+    private void AnnounceSound(bool again)
+    {
+        var output = LaptopQuiet.Shared.Output();
+        var can = output is not null && output != soundBroken;
+        if (!can)
+        {
+            soundAsked = false;
+        }
+
+        if (again || can != soundSaid)
+        {
+            soundSaid = can;
+            SendRecord(MediaType.Sound, [can ? (byte)1 : (byte)0]);
+        }
+    }
+
+    // On the capture's thread. Asked again as each record leaves: a lock between two looks sends nothing.
+    private void SendAudio(byte[] pcm) => postAudio?.Invoke(
+        MediaWire.Encode(MediaType.Audio, pcm),
+        () => soundAsked && !stopped() && !replaced() && DesktopGate.Now() == LockState.Open);
 
     // For the log: the lock and the bar, never what is on the screen or a device name.
     private static string WhyBlocked(LockState state, ViewingBar bar, CapturedScreen? screen) =>

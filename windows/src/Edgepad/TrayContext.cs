@@ -298,6 +298,9 @@ internal sealed partial class TrayContext : ApplicationContext
         disposed = true;
         if (disposing)
         {
+            // The process may be gone before a view's thread undoes its own mute.
+            LaptopQuiet.Shared.End();
+
             // First: the phone camera asks the sessions, which end further down.
             LiveViews.Shared.Changed -= OnViews;
             ViewBlocks.Shared.Changed -= OnViews;

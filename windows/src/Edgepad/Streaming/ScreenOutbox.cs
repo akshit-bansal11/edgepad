@@ -11,6 +11,12 @@ internal sealed class ScreenOutbox : IDisposable
 {
     private readonly BlockingCollection<(byte[] Record, Func<bool>? MayLeave)> records = [];
     private readonly Thread thread;
+    private readonly AudioBacklog audio = new();
+    private readonly Lock gate = new();
+
+    // Under gate: whether an empty record is queued to wake the thread for audio, and whether nothing more is taken.
+    private bool woken;
+    private bool done;
 
     public ScreenOutbox(FrameStream frames, SendWatch sends, Action close)
     {
@@ -20,7 +26,21 @@ internal sealed class ScreenOutbox : IDisposable
             {
                 foreach (var (record, mayLeave) in records.GetConsumingEnumerable())
                 {
-                    if (mayLeave?.Invoke() != false)
+                    // Pending audio goes before the next picture.
+                    lock (gate)
+                    {
+                        woken = false;
+                    }
+
+                    foreach (var (sound, may) in audio.Take())
+                    {
+                        if (may())
+                        {
+                            sends.Send(frames, sound);
+                        }
+                    }
+
+                    if (record.Length > 0 && mayLeave?.Invoke() != false)
                     {
                         sends.Send(frames, record);
                     }
@@ -39,16 +59,45 @@ internal sealed class ScreenOutbox : IDisposable
 
     public void Add(byte[] record, Func<bool>? mayLeave)
     {
-        if (!records.IsAddingCompleted)
+        lock (gate)
         {
-            records.Add((record, mayLeave));
+            if (!done)
+            {
+                records.Add((record, mayLeave));
+            }
         }
     }
+
+    /// <summary>An AUDIO record: bounded on its own, and never waits for the socket.</summary>
+    public void AddAudio(byte[] record, Func<bool> mayLeave)
+    {
+        lock (gate)
+        {
+            if (done)
+            {
+                return;
+            }
+
+            audio.Add(record, mayLeave);
+            if (!woken)
+            {
+                woken = true;
+                records.Add(([], null));
+            }
+        }
+    }
+
+    public void ClearAudio() => audio.Clear();
 
     /// <summary>What is queued is written first, for as long as a second.</summary>
     public void Dispose()
     {
-        records.CompleteAdding();
+        lock (gate)
+        {
+            done = true;
+            records.CompleteAdding();
+        }
+
         if (thread.Join(TimeSpan.FromSeconds(1)))
         {
             records.Dispose();

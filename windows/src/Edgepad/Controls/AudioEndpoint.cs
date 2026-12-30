@@ -8,7 +8,7 @@ namespace Edgepad.Controls;
 /// is followed without a restart. A missing device returns false rather than throwing: a laptop with no
 /// microphone must not drop the phone's connection.
 /// </summary>
-internal sealed class AudioEndpoint(DataFlow flow) : IDisposable
+internal sealed class AudioEndpoint(DataFlow flow) : IDisposable, IOutputMute
 {
     // Created on first use, so constructing one touches no COM (tests construct them freely).
     private MMDeviceEnumerator? devices;
@@ -115,6 +115,79 @@ internal sealed class AudioEndpoint(DataFlow flow) : IDisposable
                     closed = true;
                     Unhook();
                 }
+            });
+        }
+        catch (COMException)
+        {
+            return null;
+        }
+    }
+
+    // IOutputMute. Each call makes and frees its own COM objects: none is kept while no sound is sent.
+    public string? DefaultId()
+    {
+        try
+        {
+            using var enumerator = new MMDeviceEnumerator();
+            using var device = enumerator.GetDefaultAudioEndpoint(flow, Role.Multimedia);
+            return device.ID;
+        }
+        catch (COMException)
+        {
+            return null;
+        }
+    }
+
+    public bool? Muted(string id)
+    {
+        try
+        {
+            using var enumerator = new MMDeviceEnumerator();
+            using var device = enumerator.GetDevice(id);
+            return device.AudioEndpointVolume.Mute;
+        }
+        catch (COMException)
+        {
+            return null;
+        }
+    }
+
+    public bool SetMute(string id, bool muted)
+    {
+        try
+        {
+            using var enumerator = new MMDeviceEnumerator();
+            using var device = enumerator.GetDevice(id);
+            device.AudioEndpointVolume.Mute = muted;
+            return true;
+        }
+        catch (COMException)
+        {
+            return false;
+        }
+    }
+
+    public IDisposable? WatchUnmute(string id, Action unmuted)
+    {
+        try
+        {
+            var enumerator = new MMDeviceEnumerator();
+            var device = enumerator.GetDevice(id);
+            var volume = device.AudioEndpointVolume;
+            void Handler(AudioVolumeNotificationData data)
+            {
+                if (!data.Muted)
+                {
+                    unmuted();
+                }
+            }
+
+            volume.OnVolumeNotification += Handler;
+            return new Subscription(() =>
+            {
+                volume.OnVolumeNotification -= Handler;
+                device.Dispose();
+                enumerator.Dispose();
             });
         }
         catch (COMException)

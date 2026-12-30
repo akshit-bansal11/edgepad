@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Runtime.InteropServices;
+using Edgepad.Controls;
 using Edgepad.Hooks;
 using Edgepad.Net;
 using Edgepad.Startup;
@@ -198,6 +199,9 @@ internal static partial class Program
             {
                 RunAtLogin.Set(true);
             }
+
+            // A mute an earlier run made and never undid, after a crash or a kill.
+            LaptopQuiet.Shared.Recover();
 
             var tray = new TrayContext(quit, launch.Background);
             try
