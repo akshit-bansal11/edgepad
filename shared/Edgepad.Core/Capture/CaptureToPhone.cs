@@ -38,7 +38,12 @@ internal sealed class CaptureToPhone(ICaptureFolders folders, Action<Frame> send
     /// <summary>How long a clipboard image waits for the file the Snipping Tool also writes, which is preferred.</summary>
     public const long ClipboardGraceMs = 3_000;
 
-    /// <summary>How long after the press a clipboard image still counts as that capture: past it, it is something copied since.</summary>
+    /// <summary>
+    /// How long after the press a clipboard image still counts as that capture: past it, it is something copied since.
+    /// The clipboard cannot say who filled it: over the two-minute watch, an image copied for something else would be
+    /// sent. Accepted: a later shot with autosave off stays on the laptop's clipboard and the phone is told nothing was
+    /// found. A saved file is still taken for the whole watch.
+    /// </summary>
     public const long ClipboardWindowMs = 30_000;
 
     internal long ClipboardWindow { get; init; } = ClipboardWindowMs;

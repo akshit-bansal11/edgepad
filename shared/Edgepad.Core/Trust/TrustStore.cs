@@ -106,6 +106,9 @@ internal sealed class TrustStore(string path, Func<long>? clock = null)
     /// What a pairing under <paramref name="address"/> may get now: player 2 only when it is marked, or when any phone is
     /// the connected one with the switch on. The id is the pairing phone's own say, so one naming the connected phone, or
     /// any trusted one, is not taken for it.
+    /// An unmarked trusted one is refused later by <see cref="CanPairAsPlayerTwo"/> on purpose: full control for being
+    /// trusted would let a guest claim the owner's phone while the switch is on. A phone that really lost its key is
+    /// paired again with no phone connected, with the switch off, or after Forget.
     /// </summary>
     public bool WouldBePlayerTwoOnly(string address)
     {
