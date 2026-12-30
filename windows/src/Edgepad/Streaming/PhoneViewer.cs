@@ -3,6 +3,7 @@ using Edgepad.Controls;
 using Edgepad.Net;
 using Edgepad.Protocol;
 using Edgepad.Ui;
+using LevelKind = Edgepad.Protocol.LevelKind; // The level overlay has one too.
 
 namespace Edgepad.Streaming;
 

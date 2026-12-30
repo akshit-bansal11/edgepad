@@ -4,6 +4,7 @@ using Edgepad.Gamepad;
 using Edgepad.Injection;
 using Edgepad.Protocol;
 using Edgepad.Streaming;
+using LevelKind = Edgepad.Controls.LevelKind; // The protocol has one too, for the phone's own levels.
 using Pen = Edgepad.Protocol.Pen; // System.Drawing.Pen is in scope too, through the WinForms implicit usings
 
 namespace Edgepad.Dispatch;
