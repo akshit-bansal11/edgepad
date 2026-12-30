@@ -302,6 +302,7 @@ Only a phone that is paired with the laptop can connect, and only a phone you an
 ## Contributing
 
 - **A bug, or something Edgepad should do:** [open an issue](https://github.com/akshit-bansal11/edgepad/issues/new/choose). The bug report and feature request templates ask for what is needed to act on it. Open one before starting anything bigger than a fix, so the design can be talked through before code exists.
+- **Want to help test?** [docs/TESTING.md](docs/TESTING.md) lists what is most useful to try, especially on Mac, Linux and phones other than a Galaxy M42, and how to report it. No code needed; testers are credited in the release notes.
 - **A security hole:** report it privately, as [SECURITY.md](SECURITY.md) describes, not in a public issue.
 - **Someone behaving badly:** everyone here is held to the [code of conduct](CODE_OF_CONDUCT.md), and it says how to report a breach privately.
 
