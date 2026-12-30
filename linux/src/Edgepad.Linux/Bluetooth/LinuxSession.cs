@@ -144,6 +144,9 @@ internal sealed partial class LinuxSession : IDisposable
     /// <summary>Admitted as player 2: set at admission, on this session's thread, before HELLO_ACK.</summary>
     internal bool Guest { get; set; }
 
+    /// <summary>For a guest: whether the first phone's place is free (<see cref="Admission{T}.MayPromote"/>).</summary>
+    internal Func<bool>? PlaceFree { get; set; }
+
     /// <summary>The phone's address, as the log and the trust file name it.</summary>
     public string Address { get; }
 
@@ -200,10 +203,19 @@ internal sealed partial class LinuxSession : IDisposable
         dispatcher.PadStatusReply = status => frames.Send(new Text((byte)TextKind.PadStatus, status));
         frames.Send(new Text((byte)TextKind.PadStatus, probePad()));
         using var silence = new SilenceWatch(SilenceWatch.PhoneSilence, () => { Log.Write($"Session with {Address} ended: no frame for 30 s"); Dispose(); }, every: TimeSpan.FromSeconds(5));
+        var offered = false;
         while (true)
         {
             var frame = frames.ReadFrame();
             silence.Touch();
+
+            // Asked on every frame, a PING at the latest; said once, and the phone connects again.
+            if (!offered && PlaceFree?.Invoke() == true)
+            {
+                offered = true;
+                frames.Send(new Text((byte)TextKind.Role, "full"));
+            }
+
             if (!GuestGate.Handle(frame, dispatcher, frames.Send))
             {
                 guestDropped++;

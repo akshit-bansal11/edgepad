@@ -12,7 +12,8 @@ namespace Edgepad.Net;
 ///
 /// With <see cref="TakesGuest"/> on, a second phone does not take over: it is admitted beside the connected one as
 /// the guest, player 2, which may drive a gamepad and nothing else (see <c>GuestGate</c>). Off, the default,
-/// nothing above changes.
+/// nothing above changes. Once the connected phone has left, or has been lost for 30 s, a guest is told the place is
+/// free (<see cref="MayPromote"/>) and connects again as the connected phone, through the whole handshake.
 ///
 /// A phone <see cref="PlayerTwoOnly"/> names is never the connected phone, whoever else is here: it is the guest or
 /// it is refused.
@@ -46,13 +47,13 @@ internal sealed class Admission<T>(Func<long>? clock = null)
     // would otherwise make it the connected phone and lock the first one out. Pruned as handedOff is.
     private readonly Dictionary<string, long> held = new(StringComparer.OrdinalIgnoreCase);
 
-    // The last guest to drop without saying goodbye, and until when it comes back as the guest although no first
-    // phone is here: after a sleep or a Wi-Fi loss, player 2 returning first must not become player 1.
+    // The last guest to end, and until when it may come back as the guest while the first phone's place is kept: after a
+    // sleep or a Wi-Fi loss of both, player 2 returning first must not become player 1.
     private string? lostGuest;
     private long lostGuestUntil;
 
-    // When the connected phone's session last ended, for a guest session still in its place.
-    private long primaryLeftAt;
+    // Until when the first phone's place is kept for it after its link was only lost; past once it left on purpose.
+    private long keptUntil;
 
     private T? current;
     private string? currentAddress;
@@ -109,6 +110,19 @@ internal sealed class Admission<T>(Func<long>? clock = null)
         lock (gate)
         {
             return ReferenceEquals(guest, session);
+        }
+    }
+
+    /// <summary>
+    /// Whether <paramref name="session"/>, the guest, can now be the connected phone by connecting again: there is none,
+    /// and none is in its 30 s. Never a phone marked player 2 only. It changes nothing.
+    /// </summary>
+    public bool MayPromote(T session)
+    {
+        lock (gate)
+        {
+            return ReferenceEquals(guest, session) && current is null && !closed && !Refusing()
+                && now() >= keptUntil && !PlayerTwoOnly(guestAddress!);
         }
     }
 
@@ -336,11 +350,11 @@ internal sealed class Admission<T>(Func<long>? clock = null)
     }
 
     /// <summary>
-    /// A session ended, by itself or by the caller. True when it was the connected phone. A guest stays player 2 for 30 s
-    /// however it left, its own GOODBYE included: that is one tap away, and would make it the first phone while the
-    /// first is gone for a moment.
+    /// A session ended, by itself or by the caller. True when it was the connected phone. <paramref name="lost"/> is false
+    /// when that phone left on purpose, or this laptop hung up on it; only a lost one has its place kept for 30 s. While it
+    /// is kept, a guest that ended under 30 s ago comes back as the guest, however it left.
     /// </summary>
-    public bool Ended(T session)
+    public bool Ended(T session, bool lost = true)
     {
         lock (gate)
         {
@@ -359,7 +373,7 @@ internal sealed class Admission<T>(Func<long>? clock = null)
                 return false;
             }
 
-            primaryLeftAt = now();
+            keptUntil = lost ? now() + (long)QuietAfterHandOff.TotalMilliseconds : 0;
             current = null;
             currentAddress = null;
             return true;
@@ -474,13 +488,12 @@ internal sealed class Admission<T>(Func<long>? clock = null)
     private bool JoinsBeside(string address) => current is not null && !Same(currentAddress, address) && TakesGuest();
 
     /// <summary>
-    /// Whether <paramref name="address"/>, with no phone connected, is still player 2: its session is in the guest's
-    /// place and the first phone left under 30 s ago, or it is the guest that dropped under 30 s ago. Called under the lock.
+    /// Whether <paramref name="address"/>, with no phone connected, is still player 2: the first phone's place is kept,
+    /// and its session is in the guest's place or it is the guest that ended under 30 s ago. Called under the lock.
     /// </summary>
     private bool StaysGuest(string address) =>
-        guest is not null
-            ? Same(guestAddress, address) && now() - primaryLeftAt < (long)QuietAfterHandOff.TotalMilliseconds
-            : Same(lostGuest, address) && now() < lostGuestUntil;
+        now() < keptUntil
+        && (guest is not null ? Same(guestAddress, address) : Same(lostGuest, address) && now() < lostGuestUntil);
 
     /// <summary>Whether <paramref name="address"/> was just taken over from. Called under the lock.</summary>
     private bool HandedOff(string address) => Within(handedOff, address);

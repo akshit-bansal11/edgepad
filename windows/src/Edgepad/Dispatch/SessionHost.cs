@@ -203,6 +203,7 @@ internal sealed class SessionHost(
 
             // CONTROL 15 counts only from the connected phone, never from a candidate or a replaced one still unwinding.
             var own = session;
+            own.PlaceFree = () => admission.MayPromote(own);
             dispatcher.AutoLock = on =>
             {
                 if (ReferenceEquals(Live(), own))
@@ -485,7 +486,7 @@ internal sealed class SessionHost(
         onEnded(() =>
         {
             var bluetoothGuest = admission.IsGuest(session) && !session.OnNetwork;
-            return admission.Ended(session) || bluetoothGuest;
+            return admission.Ended(session, lost: !session.SaidGoodbye && !session.HungUp) || bluetoothGuest;
         });
         if (wasConnected)
         {

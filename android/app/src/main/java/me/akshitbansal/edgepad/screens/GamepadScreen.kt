@@ -70,7 +70,8 @@ class GamepadScreen(
         EditorFrame
             .build(
                 ui,
-                layoutLabel(ui.context, layout.name),
+                // Player 2 is told why there is only a gamepad.
+                if (guest) ui.string(R.string.gamepad_player_two) else layoutLabel(ui.context, layout.name),
                 pad,
                 onBack,
                 onOpener = { openOptions = it },

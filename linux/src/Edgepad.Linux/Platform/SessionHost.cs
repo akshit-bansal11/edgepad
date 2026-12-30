@@ -139,6 +139,8 @@ internal sealed partial class SessionHost(
                 OnSessionEnded,
                 LiveFor);
             session.Primary = admission.Primary;
+            var seated = session;
+            session.PlaceFree = () => admission.MayPromote(seated);
 
             // CONTROL 15, only where this laptop can lock, and only from the connected phone: never from a candidate or a
             // replaced one still unwinding.
@@ -399,7 +401,7 @@ internal sealed partial class SessionHost(
             }
         }
 
-        admission.Ended(session);
+        admission.Ended(session, lost: session.EndedAs == SessionEnd.Lost);
         onEnded();
     }
 

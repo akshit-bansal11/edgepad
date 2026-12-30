@@ -596,6 +596,20 @@ class LaptopConnectionsTest {
 
     private fun toldGuest(link: FakeLink) = link.events.onFrame(Frame.Text(TextKind.ROLE.id, "guest"))
 
+    @Test
+    fun aGuestToldThePlaceIsFreeConnectsAgainEvenWithReconnectOff() {
+        manager.reconnect = false
+        val link = up(1)
+        toldGuest(link)
+        link.events.onFrame(Frame.Text(TextKind.ROLE.id, "full"))
+        assertEquals(LaptopLink.Cause.ENDED, link.closedWith)
+
+        scheduler.advance(LaptopConnections.REJOIN_MS)
+
+        assertNotSame(link, made.last())
+        assertFalse(laptop(1).state.guest)
+    }
+
     /** Record 1 stands for this phone's link over one transport, record 2 for the other to the same laptop. */
     private fun switchTransport(): FakeLink {
         up(1)

@@ -8,6 +8,7 @@
   <string name="gamepad_preset_shooter">슈팅</string>
   <string name="gamepad_layout_section">레이아웃</string>
   <string name="gamepad_description">노트북용 게임 컨트롤러예요. 버튼과 트리거는 두 번 탭할 수 있고, 스틱과 십자키는 터치해야 해요.</string>
+  <string name="gamepad_player_two">플레이어 2: 다른 휴대전화가 연결됨</string>
   <string name="gamepad_node_dpad">십자키</string>
   <string name="gamepad_node_stick">스틱</string>
   <string name="gamepad_node_button">버튼</string>

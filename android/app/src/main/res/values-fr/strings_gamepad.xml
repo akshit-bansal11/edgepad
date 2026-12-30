@@ -8,6 +8,7 @@
   <string name="gamepad_preset_shooter">Tir</string>
   <string name="gamepad_layout_section">Dispositions</string>
   <string name="gamepad_description">Manette de jeu pour l’ordinateur. Les boutons et les gâchettes se touchent deux fois ; les joysticks et la croix directionnelle se pilotent au toucher.</string>
+  <string name="gamepad_player_two">Joueur 2 : un autre téléphone est connecté</string>
   <string name="gamepad_node_dpad">Croix directionnelle</string>
   <string name="gamepad_node_stick">Joystick</string>
   <string name="gamepad_node_button">Bouton</string>

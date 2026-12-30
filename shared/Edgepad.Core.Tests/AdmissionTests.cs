@@ -726,6 +726,81 @@ public sealed class AdmissionTests
         }
     }
 
+    [Fact]
+    public void TheGuestMayBecomeTheFirstAtOnceWhenTheFirstPhoneLeavesOnPurpose()
+    {
+        var (a, b) = Pair();
+        Assert.False(admission.MayPromote(b));
+        admission.Ended(a, lost: false);
+        Assert.True(admission.MayPromote(b));
+
+        var again = new Session();
+        Assert.True(admission.AddCandidate(again, PhoneB));
+        Assert.True(admission.Admit(again, out var replaced, out _));
+        Assert.Equal([b], replaced);
+        Assert.False(admission.IsGuest(again));
+        Assert.Equal(PhoneB, admission.CurrentAddress);
+    }
+
+    [Fact]
+    public void ALostFirstPhoneKeepsItsPlaceFor30Seconds()
+    {
+        var (a, b) = Pair();
+        admission.Ended(a);
+
+        time += Quiet - 1;
+        Assert.False(admission.MayPromote(b));
+        time += 1;
+        Assert.True(admission.MayPromote(b));
+    }
+
+    [Fact]
+    public void TheGuestStaysWhenTheFirstPhoneIsBackInTime()
+    {
+        var (a, b) = Pair();
+        admission.Ended(a);
+        Connect(PhoneA);
+        time += Quiet;
+
+        Assert.False(admission.MayPromote(b));
+    }
+
+    [Fact]
+    public void Player2ReopeningAfterTheFirstPhoneLeftIsTheFirst()
+    {
+        var (a, b) = Pair();
+        admission.Ended(a, lost: false);
+        admission.Ended(b, lost: false);
+
+        Assert.False(admission.IsGuest(Connect(PhoneB)));
+    }
+
+    [Fact]
+    public void ReopeningDoesNotRenewTheGuestMemory()
+    {
+        var (a, b) = Pair();
+        admission.Ended(a);
+        admission.Ended(b);
+        time += 20_000;
+        var back = Connect(PhoneB);
+        Assert.True(admission.IsGuest(back));
+        admission.Ended(back);
+        time += 10_000;
+
+        Assert.False(admission.IsGuest(Connect(PhoneB)));
+    }
+
+    [Fact]
+    public void AMarkedPhoneIsNeverOfferedTheFirstPlace()
+    {
+        MarkB();
+        Connect(PhoneA);
+        var b = Connect(PhoneB);
+        admission.Ended(admission.Primary(PhoneA)!, lost: false);
+
+        Assert.False(admission.MayPromote(b));
+    }
+
     private Session Connect(string address)
     {
         var session = new Session();

@@ -590,13 +590,21 @@ class LaptopConnections(
      * laptop and it no longer holds this address as player 2. The laptop takes no word of the phone's for that.
      */
     private fun leaveOwnStaleLink(laptop: Laptop) {
+        laptop.leftGuestAt = scheduler.now()
+        leave(laptop, LEAVE_GUEST_MS)
+    }
+
+    /** Drops the link with a GOODBYE and tries again after [delayMs], with Reconnect automatically off too. */
+    private fun leave(
+        laptop: Laptop,
+        delayMs: Long,
+    ) {
         stopPinger(laptop)
         val link = laptop.link
         // Cleared first, as in [open], so its close is an event for a closed link.
         laptop.link = null
         link?.close(LaptopLink.Closure(LaptopLink.Cause.ENDED))
-        laptop.leftGuestAt = scheduler.now()
-        retryPastOwnLink(laptop, LEAVE_GUEST_MS)
+        retryPastOwnLink(laptop, delayMs)
         events.onClosed(laptop, LaptopLink.Closure(LaptopLink.Cause.LOST))
     }
 
@@ -879,14 +887,18 @@ class LaptopConnections(
                 asks?.asked(streamPeer(laptop), frame.text)
                 return
             }
+            val wasGuest = laptop.state.guest
             val kept = laptop.state.take(frame)
-            val told = frame is Frame.Text && frame.kind == TextKind.ROLE.id && laptop.state.guest
+            val role = frame is Frame.Text && frame.kind == TextKind.ROLE.id
+            val told = role && laptop.state.guest
             if (told && ownLinkMayBeStale(laptop)) {
                 leaveOwnStaleLink(laptop)
                 return
             }
             if (frame is Frame.Text && frame.kind == TextKind.FEATURES.id) sendAutoLock(laptop)
             if (kept) events.onFrame(laptop, frame)
+            // The first phone's place is free. This link only ever drives a pad, so a new one is made for the whole app.
+            if (role && wasGuest && !laptop.state.guest) leave(laptop, REJOIN_MS)
         }
 
         override fun onRoundTrip(ms: Double) {
@@ -932,6 +944,9 @@ class LaptopConnections(
         /** The laptop ends a silent session at most 35 s after its last frame: 30 s of silence, checked every 5 s. */
         const val OWN_STALE_MS = 35_000L
         const val GUEST_RETRY_MS = 5_000L
+
+        /** Between leaving as player 2 and connecting again for the whole app. */
+        const val REJOIN_MS = 500L
 
         /** Past [OWN_STALE_MS], and past the 30 s the laptop keeps a guest that left as player 2. */
         const val LEAVE_GUEST_MS = 36_000L

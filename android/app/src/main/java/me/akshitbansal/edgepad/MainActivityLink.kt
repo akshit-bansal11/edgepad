@@ -155,7 +155,16 @@ internal fun MainActivity.linkFrame(
     val titled = frame is Frame.Text && (frame.kind == TextKind.NOW_PLAYING.id || frame.kind == TextKind.APP.id)
     if (titled || (frame is Frame.StateReport && frame.control == ControlId.MEDIA_POSITION.id)) nowPlayingChanged()
     // Admitted as player 2: straight to the gamepad, which goTo keeps it on.
-    if (frame is Frame.Text && frame.kind == TextKind.ROLE.id && state.guest) goTo(Screen.GAMEPAD)
+    if (frame is Frame.Text && frame.kind == TextKind.ROLE.id) {
+        if (state.guest) {
+            laptop.padForRole = laptop.padForRole || screen != Screen.GAMEPAD
+            goTo(Screen.GAMEPAD)
+        } else if (laptop.padForRole) {
+            // No longer player 2: a gamepad the person did not open gives way to the controls.
+            laptop.padForRole = false
+            goTo(Screen.SURFACE)
+        }
+    }
     if (frame is Frame.Text && frame.kind == TextKind.FEATURES.id) syncForegroundWatch()
     if (frame is Frame.Text && frame.kind == TextKind.FEATURES.id) developerReported()
     if (frame is Frame.Text && frame.kind == TextKind.FEATURES.id) syncDashWatch()
