@@ -29,13 +29,11 @@ class ControlConsentTest {
 
     // Asked on top or behind something else, then left and returned to as each case says.
     private fun heldAfter(vararg steps: Boolean?): Boolean {
-        Consents.systemAnswered()
-        Consents.onTop(true)
+        Consents.reset()
         // null is the question being asked; true and false are what onTop says.
-        for (top in steps) if (top == null) Consents.systemAsked() else Consents.onTop(top)
+        for (top in steps) if (top == null) Consents.systemAsked("question") else Consents.onTop(top)
         return Consents.showing().also {
-            Consents.systemAnswered()
-            Consents.onTop(true)
+            Consents.reset()
         }
     }
 
@@ -94,7 +92,7 @@ class ControlConsentTest {
 
     @Test
     fun anAndroidQuestionHoldsTheLaptopOffUntilItIsGone() {
-        Consents.systemAsked()
+        Consents.systemAsked("question")
         // Still on top: the question has not taken the screen yet.
         Consents.onTop(true)
         assertTrue(Consents.showing())
@@ -102,8 +100,8 @@ class ControlConsentTest {
         assertTrue(Consents.showing())
         Consents.onTop(true)
         assertFalse(Consents.showing())
-        Consents.systemAsked()
-        Consents.systemAnswered()
+        Consents.systemAsked("question")
+        Consents.systemAnswered("question")
         assertFalse(Consents.showing())
     }
 

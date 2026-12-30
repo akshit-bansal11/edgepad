@@ -28,22 +28,27 @@ enum class Consent {
  * The one way every consent surface is made known: while one is on screen the laptop has only Back, Home and Recents.
  * A [Consent.SETTING] is a control on a page, and keeps from the laptop only what could reach it ([ControlGate]).
  * Android's own questions and settings pages cannot be told apart this way: the ones Edgepad opens are told with
- * [systemAsked], and no others are covered. Main thread only.
+ * [systemAsked] and ended one by one, and no others are covered. Main thread only.
  */
 object Consents {
     // Weak: a view that has gone takes its entry with it.
     private val views = WeakHashMap<View, Consent>()
 
-    // An Android question Edgepad opened, and whether it has taken the screen from Edgepad yet.
-    private var system = false
-    private var covered = false
+    // The Android questions Edgepad has opened and not heard the end of, each under its asker's own name, so that one
+    // answer never ends another's. [covered] is whether it has taken the screen from Edgepad yet.
+    private class Question(
+        val by: Any,
+        var covered: Boolean,
+    )
+
+    private val system = mutableListOf<Question>()
 
     // What onTop last said: a question can be asked while Edgepad is already behind something.
     private var onTopNow = true
 
-    fun systemAsked() {
-        system = true
-        covered = !onTopNow
+    /** [by] is what [systemAnswered] ends it with: a request code, a settings action, or a name of the asker's. */
+    fun systemAsked(by: Any) {
+        system.add(Question(by, covered = !onTopNow))
         LaptopControlService.live?.release()
     }
 
@@ -51,15 +56,25 @@ object Consents {
     fun onTop(top: Boolean) {
         onTopNow = top
         if (!top) {
-            covered = system
-        } else if (covered) {
-            systemAnswered()
+            system.forEach { it.covered = true }
+        } else {
+            // Edgepad is back on top, so whatever had covered it is gone, answered or not.
+            system.removeAll { it.covered }
         }
     }
 
-    fun systemAnswered() {
-        system = false
-        covered = false
+    /** Ends one question asked as [by], and no other. */
+    fun systemAnswered(by: Any) {
+        val at = system.indexOfFirst { it.by == by }
+        if (at >= 0) system.removeAt(at)
+    }
+
+    fun asked(by: Any): Boolean = system.any { it.by == by }
+
+    /** For the tests: nothing asked, and Edgepad on top. */
+    internal fun reset() {
+        system.clear()
+        onTopNow = true
     }
 
     fun guard(
@@ -93,7 +108,7 @@ object Consents {
     }
 
     /** A consent surface that takes the whole screen is up. */
-    fun showing(): Boolean = system || onScreen(setting = false).isNotEmpty()
+    fun showing(): Boolean = system.isNotEmpty() || onScreen(setting = false).isNotEmpty()
 
     fun settingShown(): Boolean = onScreen(setting = true).isNotEmpty()
 

@@ -135,7 +135,7 @@ private fun MainActivity.putCaptureQuestion(code: Int) {
                 manager.createScreenCaptureIntent()
             }
         startForResult(question, code)
-        Consents.systemAsked()
+        Consents.systemAsked(code)
     } catch (e: ActivityNotFoundException) {
         Log.w("Edgepad", "No screen capture prompt on this phone", e)
         note(R.string.display_share_failed)

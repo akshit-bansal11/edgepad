@@ -57,7 +57,7 @@ internal fun MainActivity.askPermissions(
     requestCode: Int,
 ) {
     requestPermissions(permissions, requestCode)
-    Consents.systemAsked()
+    Consents.systemAsked(requestCode)
 }
 
 internal fun MainActivity.startForResult(

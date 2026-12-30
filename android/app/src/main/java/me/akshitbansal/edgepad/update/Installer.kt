@@ -170,7 +170,7 @@ object Installer {
                 PackageInstaller.STATUS_PENDING_USER_ACTION -> {
                     confirmation(intent)?.let {
                         context.startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                        Consents.systemAsked()
+                        Consents.systemAsked(CHANNEL)
                         offer(context, it)
                     }
                 }
@@ -179,11 +179,11 @@ object Installer {
                 // user changing their mind.
                 PackageInstaller.STATUS_SUCCESS, PackageInstaller.STATUS_FAILURE_ABORTED -> {
                     // The question is gone, and may never have covered Edgepad: the laptop gets its input back.
-                    Consents.systemAnswered()
+                    Consents.systemAnswered(CHANNEL)
                 }
 
                 else -> {
-                    Consents.systemAnswered()
+                    Consents.systemAnswered(CHANNEL)
                     val message = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE)
                     Log.w(TAG, "The update was not installed: status $status, $message")
                     // Kept as well as said: the Updates row explains it for as long as it stands.

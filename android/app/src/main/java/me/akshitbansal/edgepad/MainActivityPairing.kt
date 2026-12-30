@@ -255,7 +255,7 @@ internal fun MainActivity.askDiscoverable() {
     try {
         @Suppress("DEPRECATION")
         startActivityForResult(HidPairing.discoverable(), REQUEST_DISCOVERABLE)
-        Consents.systemAsked()
+        Consents.systemAsked(REQUEST_DISCOVERABLE)
     } catch (e: ActivityNotFoundException) {
         Log.w("Edgepad", "No activity to make the phone discoverable", e)
         openBluetoothSettings()
@@ -269,7 +269,7 @@ internal fun MainActivity.askDiscoverable() {
 internal fun MainActivity.openBluetoothSettings() {
     try {
         startActivity(Intent(android.provider.Settings.ACTION_BLUETOOTH_SETTINGS))
-        Consents.systemAsked()
+        Consents.systemAsked(android.provider.Settings.ACTION_BLUETOOTH_SETTINGS)
     } catch (e: ActivityNotFoundException) {
         Log.w("Edgepad", "No activity for the Bluetooth settings", e)
         openAppSettings()
@@ -285,7 +285,7 @@ internal fun MainActivity.openAppSettings() {
         )
     try {
         startActivity(intent)
-        Consents.systemAsked()
+        Consents.systemAsked(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
     } catch (e: ActivityNotFoundException) {
         Log.w("Edgepad", "No activity to open the app's settings", e)
     }

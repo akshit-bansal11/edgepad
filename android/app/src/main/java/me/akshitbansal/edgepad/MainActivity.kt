@@ -789,11 +789,11 @@ class MainActivity :
         intent.removeExtra(EXTRA_OPEN_BRIGHTNESS)
         val page = Intent(SystemSettings.ACTION_MANAGE_WRITE_SETTINGS, Uri.fromParts("package", packageName, null))
         try {
-            Consents.systemAsked()
+            Consents.systemAsked(SystemSettings.ACTION_MANAGE_WRITE_SETTINGS)
             startActivity(page)
         } catch (e: ActivityNotFoundException) {
             Log.w("Edgepad", "No page for system settings on this phone", e)
-            Consents.systemAnswered()
+            Consents.systemAnswered(SystemSettings.ACTION_MANAGE_WRITE_SETTINGS)
         }
     }
 
@@ -835,15 +835,19 @@ class MainActivity :
     override fun onTopResumedActivityChanged(isTopResumedActivity: Boolean) {
         super.onTopResumedActivityChanged(isTopResumedActivity)
         topChanged(isTopResumedActivity)
+        if (isTopResumedActivity) openBrightnessPage()
     }
 
     private val main = Handler(Looper.getMainLooper())
-    private val resumedOnTop = Runnable { topChanged(true) }
+    private val resumedOnTop =
+        Runnable {
+            topChanged(true)
+            openBrightnessPage()
+        }
 
     private fun topChanged(top: Boolean) {
         Consents.onTop(top)
         onTop = top
-        if (top) openBrightnessPage()
     }
 
     // A copy made in another app is readable only once this window has focus.
@@ -918,8 +922,8 @@ class MainActivity :
         grantResults: IntArray,
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        // Empty is an ask turned away because another is still up.
-        if (permissions.isNotEmpty()) Consents.systemAnswered()
+        // An ask turned away because another is still up comes back empty: it ends its own, and the other stands.
+        Consents.systemAnswered(requestCode)
         if (requestCode >= StreamAsks.FIRST_CODE) {
             sharePermissionAnswered(requestCode, grantResults)
         } else {
@@ -935,7 +939,7 @@ class MainActivity :
     ) {
         @Suppress("DEPRECATION")
         super.onActivityResult(requestCode, resultCode, data)
-        Consents.systemAnswered()
+        Consents.systemAnswered(requestCode)
         if (requestCode >= StreamAsks.FIRST_CODE) {
             captureAnswered(requestCode, resultCode, data)
         } else {

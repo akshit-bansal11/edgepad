@@ -174,7 +174,7 @@ object DialFeelScreen {
             Intent(SystemSettings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + context.packageName))
         try {
             context.startActivity(intent)
-            Consents.systemAsked()
+            Consents.systemAsked(SystemSettings.ACTION_MANAGE_OVERLAY_PERMISSION)
         } catch (e: ActivityNotFoundException) {
             Log.w("DialFeelScreen", "no screen for the overlay permission", e)
         }

@@ -199,7 +199,7 @@ internal fun MainActivity.phoneNotifyChanged(on: Boolean) {
 internal fun MainActivity.openListenerSettings() {
     try {
         startActivity(Intent(SystemSettings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
-        Consents.systemAsked()
+        Consents.systemAsked(SystemSettings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
     } catch (e: ActivityNotFoundException) {
         openAppSettings()
     }
@@ -217,7 +217,7 @@ internal fun MainActivity.openNotificationSettings() {
             .putExtra(SystemSettings.EXTRA_APP_PACKAGE, packageName)
     try {
         startActivity(intent)
-        Consents.systemAsked()
+        Consents.systemAsked(SystemSettings.ACTION_APP_NOTIFICATION_SETTINGS)
     } catch (e: ActivityNotFoundException) {
         openAppSettings()
     }

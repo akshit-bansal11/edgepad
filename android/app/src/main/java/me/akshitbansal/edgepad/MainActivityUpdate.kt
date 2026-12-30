@@ -164,7 +164,7 @@ internal fun MainActivity.openInstallSettings() {
     val page = Uri.fromParts("package", packageName, null)
     try {
         startActivity(Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, page))
-        Consents.systemAsked()
+        Consents.systemAsked(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES)
     } catch (e: ActivityNotFoundException) {
         Log.w("Edgepad", "No activity for the install permission", e)
         openAppSettings()
