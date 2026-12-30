@@ -30,6 +30,7 @@ internal class GalleryMovie(
     private val resolver = context.contentResolver
     private var staged: File? = null
     private var uri: Uri? = null
+    private var shown: ContentValues? = null
     private var file: ParcelFileDescriptor? = null
     private var muxer: MediaMuxer? = null
     private var track = 0
@@ -40,22 +41,10 @@ internal class GalleryMovie(
         pps: ByteArray,
     ): Boolean =
         try {
-            val values =
-                ContentValues().apply {
-                    put(MediaStore.MediaColumns.DISPLAY_NAME, name)
-                    put(MediaStore.MediaColumns.MIME_TYPE, "video/mp4")
-                    put(MediaStore.MediaColumns.RELATIVE_PATH, "${Environment.DIRECTORY_MOVIES}/Edgepad")
-                    put(MediaStore.MediaColumns.IS_PENDING, 1)
-                }
-            val videos = MediaStore.Video.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
-            val created = resolver.insert(videos, values) ?: throw IOException("The gallery made no file")
-            uri = created
-            val open = resolver.openFileDescriptor(created, "rw") ?: throw IOException("The gallery gave no file")
-            file = open
             val format = MediaFormat.createVideoFormat(MediaFormat.MIMETYPE_VIDEO_AVC, width, height)
             format.setByteBuffer("csd-0", ByteBuffer.wrap(sps))
             format.setByteBuffer("csd-1", ByteBuffer.wrap(pps))
-            val next = MediaMuxer(open.fileDescriptor, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
+            val next = newMuxer()
             muxer = next
             track = next.addTrack(format)
             next.start()
@@ -70,6 +59,28 @@ internal class GalleryMovie(
             Log.w(TAG, "Could not start a recording", e)
             false
         }
+
+    private fun newMuxer(): MediaMuxer {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+            val to = PublicFiles.stage(context)
+            staged = to
+            return MediaMuxer(to.path, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
+        }
+        shown = ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }
+        val values =
+            ContentValues().apply {
+                put(MediaStore.MediaColumns.DISPLAY_NAME, name)
+                put(MediaStore.MediaColumns.MIME_TYPE, "video/mp4")
+                put(MediaStore.MediaColumns.RELATIVE_PATH, FOLDER)
+                put(MediaStore.MediaColumns.IS_PENDING, 1)
+            }
+        val videos = MediaStore.Video.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
+        val created = resolver.insert(videos, values) ?: throw IOException("The gallery made no file")
+        uri = created
+        val open = resolver.openFileDescriptor(created, "rw") ?: throw IOException("The gallery gave no file")
+        file = open
+        return MediaMuxer(open.fileDescriptor, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
+    }
 
     override fun write(
         data: ByteArray,
@@ -109,12 +120,12 @@ internal class GalleryMovie(
             Log.w(TAG, "Could not close a recording", e)
         }
         file = null
+        staged?.let { return moveIn(it, whole) }
         val made = uri ?: return false
         uri = null
         return try {
             if (whole) {
-                val values = ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }
-                resolver.update(made, values, null, null) == 1
+                resolver.update(made, checkNotNull(shown), null, null) == 1
             } else {
                 resolver.delete(made, null, null)
                 false
@@ -125,7 +136,24 @@ internal class GalleryMovie(
         }
     }
 
+    private fun moveIn(
+        from: File,
+        whole: Boolean,
+    ): Boolean {
+        staged = null
+        return try {
+            if (whole) PublicFiles.publish(context, from, FOLDER, name)
+            whole
+        } catch (e: IOException) {
+            Log.w(TAG, "Could not publish a recording", e)
+            false
+        } finally {
+            from.delete()
+        }
+    }
+
     private companion object {
         const val TAG = "Edgepad"
+        val FOLDER = "${Environment.DIRECTORY_MOVIES}/Edgepad"
     }
 }

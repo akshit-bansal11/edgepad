@@ -169,9 +169,7 @@ class AndroidXferStore(
             }
     }
 
-    // On Android 9 the folder itself is there to be seen.
-    override fun folderTaken(name: String): Boolean =
-        taken(name, FOLDER) || (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && anyUnder("$FOLDER/$name/"))
+    override fun folderTaken(name: String): Boolean = taken(name, FOLDER) || anyUnder("$FOLDER/$name/")
 
     private fun taken(
         name: String,
@@ -190,6 +188,8 @@ class AndroidXferStore(
 
     // Any file at or under [path]: a LIKE on the relative path, its own wildcards escaped (an underscore is common).
     private fun anyUnder(path: String): Boolean {
+        // On Android 9 the folder itself is there to be seen, by [taken].
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return false
         val pattern = path.replace("!", "!!").replace("%", "!%").replace("_", "!_") + "%"
         return context.contentResolver
             .query(

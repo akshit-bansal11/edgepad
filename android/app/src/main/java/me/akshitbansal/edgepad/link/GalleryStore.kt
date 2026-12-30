@@ -47,7 +47,9 @@ class GalleryStore(
             val created = resolver.insert(collection, values) ?: return null
             uri = created
             val out = resolver.openOutputStream(created) ?: throw IOException("The gallery gave no stream for $created")
-            Entry(created, BufferedOutputStream(out, BUFFER_BYTES), folder)
+            // Made here, where Android 10 is known: the column is its.
+            val shown = ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }
+            Entry(created, BufferedOutputStream(out, BUFFER_BYTES), folder, shown)
         } catch (e: IOException) {
             Log.w(TAG, "Could not create a gallery file", e)
             // The row was made and cannot be written: it goes, rather than sitting pending in the gallery.
@@ -109,13 +111,13 @@ class GalleryStore(
         private val uri: Uri,
         private val out: OutputStream,
         private val folder: String,
+        private val shown: ContentValues,
     ) : FileInbox.Pending {
         override fun write(bytes: ByteArray) = out.write(bytes)
 
         override fun publish(): String {
             out.close()
-            val values = ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }
-            if (resolver.update(uri, values, null, null) != 1) throw IOException("The gallery did not publish $uri")
+            if (resolver.update(uri, shown, null, null) != 1) throw IOException("The gallery did not publish $uri")
             return folder
         }
 
