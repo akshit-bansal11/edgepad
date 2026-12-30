@@ -14,7 +14,7 @@
   <string name="second_phone_only">Téléphone seul</string>
   <string name="second_extend">Étendre</string>
   <string name="second_duplicate">Dupliquer</string>
-  <string name="second_setup">À configurer sur l’ordinateur</string>
+  <string name="second_setup">Pas encore disponible sur cet ordinateur</string>
   <string name="second_keep_question">Conserver %1$s ?</string>
   <string name="second_keep">Conserver (%1$d)</string>
   <string name="control_brightness_title">Laisser l’ordinateur régler la luminosité</string>

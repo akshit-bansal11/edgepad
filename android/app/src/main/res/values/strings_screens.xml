@@ -14,7 +14,7 @@
   <string name="second_phone_only">Phone only</string>
   <string name="second_extend">Extend</string>
   <string name="second_duplicate">Duplicate</string>
-  <string name="second_setup">Set up on the laptop</string>
+  <string name="second_setup">Not on this laptop yet</string>
   <string name="second_keep_question">Keep %1$s?</string>
   <string name="second_keep">Keep (%1$d)</string>
   <string name="control_brightness_title">Let the laptop change brightness</string>

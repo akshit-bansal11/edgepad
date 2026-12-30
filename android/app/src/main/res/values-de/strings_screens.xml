@@ -14,7 +14,7 @@
   <string name="second_phone_only">Nur Handy</string>
   <string name="second_extend">Erweitern</string>
   <string name="second_duplicate">Duplizieren</string>
-  <string name="second_setup">Auf dem Laptop einrichten</string>
+  <string name="second_setup">Auf diesem Laptop noch nicht verfügbar</string>
   <string name="second_keep_question">%1$s behalten?</string>
   <string name="second_keep">Behalten (%1$d)</string>
   <string name="control_brightness_title">Laptop darf die Helligkeit ändern</string>

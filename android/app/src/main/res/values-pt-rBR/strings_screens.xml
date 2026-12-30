@@ -14,7 +14,7 @@
   <string name="second_phone_only">Só celular</string>
   <string name="second_extend">Estender</string>
   <string name="second_duplicate">Duplicar</string>
-  <string name="second_setup">Configure no notebook</string>
+  <string name="second_setup">Ainda não disponível neste notebook</string>
   <string name="second_keep_question">Manter %1$s?</string>
   <string name="second_keep">Manter (%1$d)</string>
   <string name="control_brightness_title">Permitir que o notebook mude o brilho</string>

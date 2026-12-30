@@ -544,8 +544,11 @@ class DisplayScreen(
         session = Session(socket, lens).also { it.open(surface) }
     }
 
-    /** Lets go of a held button, closes the socket and ends both threads. */
-    fun stop() {
+    /**
+     * Lets go of a held button, closes the socket and ends both threads. A second screen that is left, not only
+     * [turning], tells the laptop, so its monitor does not wait for the phone to come back.
+     */
+    fun stop(turning: Boolean = false) {
         wanted = false
         endRecording()
         panel?.reset()
@@ -561,7 +564,7 @@ class DisplayScreen(
         askScreen(0)
         soundOff()
         soundAnnounced = false
-        session?.close()
+        if (second && !turning) session?.leave() else session?.close()
         session = null
         showSpeaker()
     }
@@ -572,7 +575,7 @@ class DisplayScreen(
         if (session == null) {
             start()
         } else if (askedWide != pane.width > pane.height) {
-            stop()
+            stop(turning = true)
             start()
         }
     }
@@ -786,6 +789,21 @@ class DisplayScreen(
         note.alpha = 1f
         note.visibility = View.VISIBLE
         delay.visibility = View.GONE
+    }
+
+    /** Laptop only has no picture: a short note stands where it was. */
+    private fun laptopOnly(only: Boolean) {
+        val words = ui.string(R.string.second_laptop_only)
+        if (only) {
+            message.text = words
+            retry.visibility = View.GONE
+            note.animate().cancel()
+            note.alpha = 1f
+            note.visibility = View.VISIBLE
+            armHide()
+        } else if (message.text.toString() == words.toString()) {
+            note.visibility = View.GONE
+        }
     }
 
     /** A permission prompt on the laptop, or else its lock: the picture comes back by itself from either. */
@@ -1027,6 +1045,15 @@ class DisplayScreen(
             handler.post { decoder.surface(next) }
         }
 
+        /** The user leaves the second screen: Laptop only takes the monitor away at once, then the socket closes. */
+        fun leave() {
+            ended = true
+            handler.post {
+                write(MediaWire.MODE, byteArrayOf(MediaWire.MODE_LAPTOP_ONLY.toByte()))
+                close()
+            }
+        }
+
         fun close() {
             ended = true
             socket.close()
@@ -1134,7 +1161,15 @@ class DisplayScreen(
                 MediaWire.MODE -> {
                     val mode = payload[0].toInt()
                     val flags = payload[1].toInt()
-                    tell { panel?.mode(mode, flags) }
+                    val only = mode == MediaWire.MODE_LAPTOP_ONLY
+                    // On the video thread, so no picture from before can uncover the note.
+                    handler.post {
+                        decoder.block(only)
+                        tell {
+                            panel?.mode(mode, flags)
+                            laptopOnly(only)
+                        }
+                    }
                 }
 
                 // The laptop's screen and camera take no input, so it has no say about it here.

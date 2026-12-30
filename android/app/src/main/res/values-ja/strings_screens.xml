@@ -14,7 +14,7 @@
   <string name="second_phone_only">スマホのみ</string>
   <string name="second_extend">拡張</string>
   <string name="second_duplicate">複製</string>
-  <string name="second_setup">パソコンで設定してください</string>
+  <string name="second_setup">このパソコンではまだ使えません</string>
   <string name="second_keep_question">「%1$s」を維持しますか？</string>
   <string name="second_keep">維持（%1$d）</string>
   <string name="control_brightness_title">パソコンに明るさの変更を許可</string>

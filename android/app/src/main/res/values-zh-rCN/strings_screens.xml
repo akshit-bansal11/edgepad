@@ -14,7 +14,7 @@
   <string name="second_phone_only">仅手机</string>
   <string name="second_extend">扩展</string>
   <string name="second_duplicate">复制</string>
-  <string name="second_setup">请在电脑上设置</string>
+  <string name="second_setup">此电脑暂不支持</string>
   <string name="second_keep_question">保留“%1$s”？</string>
   <string name="second_keep">保留（%1$d）</string>
   <string name="control_brightness_title">允许电脑调节亮度</string>

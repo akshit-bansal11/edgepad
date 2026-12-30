@@ -14,7 +14,7 @@
   <string name="second_phone_only">Alleen telefoon</string>
   <string name="second_extend">Uitbreiden</string>
   <string name="second_duplicate">Dupliceren</string>
-  <string name="second_setup">Stel in op de laptop</string>
+  <string name="second_setup">Nog niet op deze laptop</string>
   <string name="second_keep_question">%1$s behouden?</string>
   <string name="second_keep">Behouden (%1$d)</string>
   <string name="control_brightness_title">Laptop de helderheid laten wijzigen</string>
