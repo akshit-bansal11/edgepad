@@ -22,8 +22,6 @@ class ScreenDecoder(
     private val handler: Handler,
     /** The most pictures a second this view asked for. */
     private val rate: () -> Int,
-    /** The shortest time between two refreshes of the surface's display, in nanoseconds; 0 when unknown. */
-    private val refreshPeriod: () -> Long,
     private val ack: (Int) -> Unit,
     private val askKeyframe: () -> Unit,
     private val onShown: () -> Unit,
@@ -32,8 +30,6 @@ class ScreenDecoder(
     private val ledger = AckLedger(ack)
     private val latest = LatestFrame(ledger::dropped, askKeyframe)
     private val inputs = ArrayDeque<Int>()
-    private val pacer = FramePacer()
-    private var period = 0L
     private var codec: MediaCodec? = null
     private var surface: Surface? = null
     private var width = 0
@@ -110,7 +106,6 @@ class ScreenDecoder(
             format.setInteger(MediaFormat.KEY_OPERATING_RATE, wanted)
             format.setInteger(MediaFormat.KEY_PRIORITY, 0)
         }
-        period = refreshPeriod()
         return try {
             val next = MediaCodec.createByCodecName(name)
             codec = next
@@ -165,7 +160,6 @@ class ScreenDecoder(
         shown = false
         inputs.clear()
         inside = 0
-        pacer.reset()
         latest.reset()
         ledger.reset()
         handler.removeCallbacks(stall)
@@ -228,7 +222,7 @@ class ScreenDecoder(
             ) {
                 if (from !== codec) return
                 try {
-                    from.releaseOutputBuffer(index, pacer.showAt(System.nanoTime(), period))
+                    from.releaseOutputBuffer(index, true)
                 } catch (e: IllegalStateException) {
                     broke(e)
                     return
