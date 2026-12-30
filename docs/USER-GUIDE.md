@@ -224,7 +224,7 @@ Tick **Let your phone wake this laptop from sleep** in the laptop's menu. On Win
 
 #### Voice typing
 
-A mic button in **Type text** and on the keyboard bar uses the phone's own speech recogniser. Edgepad asks for no microphone permission. The recogniser may send the audio to its provider.
+A mic button in **Type text** and on the keyboard bar uses the phone's own speech recogniser. Edgepad does not record the microphone for it. The recogniser may send the audio to its provider.
 
 #### Bluetooth keyboard and mouse
 
