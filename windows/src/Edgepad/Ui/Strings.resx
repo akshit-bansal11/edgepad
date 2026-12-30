@@ -129,6 +129,9 @@
   <data name="Window_Picture" xml:space="preserve">
     <value>Phone picture</value>
   </data>
+  <data name="Window_Sound" xml:space="preserve">
+    <value>Phone sound</value>
+  </data>
   <data name="Menu_Quit" xml:space="preserve">
     <value>&amp;Quit Edgepad</value>
   </data>

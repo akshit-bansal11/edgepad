@@ -54,6 +54,13 @@ internal sealed class PhoneViewer : ISinkPicture, IDisposable
     private double convertMs;
     private double presentMs;
 
+    // Sound. What plays is swapped under soundGate; the socket's thread only reads it.
+    private readonly Lock soundGate = new();
+    private volatile PhoneSound? sound;
+    private Task sending = Task.CompletedTask;
+    private bool soundOver;
+    private string name = string.Empty;
+
     // The note that stays once the stream has ended.
     private string left = Strings.Window_Lost;
 
@@ -76,7 +83,8 @@ internal sealed class PhoneViewer : ISinkPicture, IDisposable
     /// <summary>The owner closed the window this phone's picture was last in, streaming or not.</summary>
     public static void ClosedByOwner(string phone) => Cooldown.Closed(phone, Environment.TickCount64);
 
-    public static void Run(FrameStream frames, SynchronizationContext ui, string phone, byte stream, Action close, CancellationToken ended)
+    public static void Run(
+        FrameStream frames, SynchronizationContext ui, string phone, string name, byte stream, Action close, CancellationToken ended)
     {
         if (Cooldown.Refused(phone, Environment.TickCount64))
         {
@@ -84,7 +92,7 @@ internal sealed class PhoneViewer : ISinkPicture, IDisposable
             return;
         }
 
-        using var viewer = new PhoneViewer(frames, ui, phone, close, ended);
+        using var viewer = new PhoneViewer(frames, ui, phone, close, ended) { name = name };
         Interlocked.Increment(ref Running[stream]);
         try
         {
@@ -97,7 +105,41 @@ internal sealed class PhoneViewer : ISinkPicture, IDisposable
         }
     }
 
-    public void Dispose() => chain.Dispose();
+    public void Dispose()
+    {
+        sound?.Dispose();
+        chain.Dispose();
+    }
+
+    public void Sound(bool offered)
+    {
+        if (window is not { } shownIn || turn is not { Replaced: false })
+        {
+            return;
+        }
+
+        if (!offered)
+        {
+            Play(false);
+        }
+
+        ui.Post(
+            _ =>
+            {
+                if (offered)
+                {
+                    shownIn.OfferSound(this, name, Switch);
+                }
+                else
+                {
+                    shownIn.WithdrawSound(this);
+                }
+            },
+            null);
+    }
+
+    // Dropped unless asked for: a piece may still arrive just after it was turned off.
+    public void Audio(byte[] pcm) => sound?.Add(pcm);
 
     // Right after REQUEST, before there is a window: it opens on the main monitor, or is already somewhere.
     public void Requested() => rate.Tell(() => window?.Rate ?? DisplayModes.RateOf(Screen.PrimaryScreen?.DeviceName ?? string.Empty));
@@ -168,6 +210,7 @@ internal sealed class PhoneViewer : ISinkPicture, IDisposable
 
         // Nothing of the phone's picture is kept: the decoder's pictures go too.
         chain.Reset();
+        sound?.Clear();
         left = code switch
         {
             MediaCode.Blocked => Strings.Window_Locked,
@@ -244,6 +287,38 @@ internal sealed class PhoneViewer : ISinkPicture, IDisposable
         }
     }
 
+    // The speaker button, on the window's thread. One after another off it, so two presses cannot arrive swapped.
+    private void Switch(bool on)
+    {
+        lock (soundGate)
+        {
+            if (soundOver)
+            {
+                return;
+            }
+
+            Play(on);
+            var record = MediaWire.Encode(MediaType.Sound, [on ? (byte)1 : (byte)0]);
+            sending = sending.ContinueWith(_ => Send(record), TaskScheduler.Default);
+        }
+    }
+
+    private void Play(bool on)
+    {
+        lock (soundGate)
+        {
+            if (on && !soundOver)
+            {
+                sound ??= new PhoneSound();
+            }
+            else
+            {
+                sound?.Dispose();
+                sound = null;
+            }
+        }
+    }
+
     private void OnClosed(object? sender, FormClosedEventArgs e)
     {
         // Off the UI thread: a socket that stalls must not hold the window, and ending a session is not for it.
@@ -283,6 +358,12 @@ internal sealed class PhoneViewer : ISinkPicture, IDisposable
 
     private void End()
     {
+        lock (soundGate)
+        {
+            soundOver = true;
+            Play(false);
+        }
+
         chain.Reset();
         Say(left);
         if (asked is { } opening)
@@ -295,6 +376,7 @@ internal sealed class PhoneViewer : ISinkPicture, IDisposable
                         opening.Result.FormClosed -= closed;
                         opening.Result.ScreenChanged -= OnScreenChanged;
                         opening.Result.Release(control);
+                        opening.Result.WithdrawSound(this);
                         opening.Result.Detach();
                     }
                 },

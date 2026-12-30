@@ -243,7 +243,7 @@ internal sealed partial class Session
         Streams.Showing(PhoneStream, true);
         try
         {
-            PhoneViewer.Run(socket.frames, ui, address, PhoneStream, socket.Dispose, socket.ended.Token);
+            PhoneViewer.Run(socket.frames, ui, address, link.Label, PhoneStream, socket.Dispose, socket.ended.Token);
         }
         finally
         {

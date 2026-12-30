@@ -124,6 +124,9 @@
   <data name="Window_Picture" xml:space="preserve">
     <value>Telefoonbeeld</value>
   </data>
+  <data name="Window_Sound" xml:space="preserve">
+    <value>Geluid van de telefoon</value>
+  </data>
   <data name="Menu_Quit" xml:space="preserve">
     <value>Edgepad &amp;afsluiten</value>
   </data>

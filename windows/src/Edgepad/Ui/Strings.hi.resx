@@ -123,6 +123,9 @@
   <data name="Window_Picture" xml:space="preserve">
     <value>फ़ोन की तस्वीर</value>
   </data>
+  <data name="Window_Sound" xml:space="preserve">
+    <value>फ़ोन की आवाज़</value>
+  </data>
   <data name="Menu_Quit" xml:space="preserve">
     <value>Edgepad बंद करें (&amp;Q)</value>
   </data>

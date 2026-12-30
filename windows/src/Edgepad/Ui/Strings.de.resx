@@ -123,6 +123,9 @@
   <data name="Window_Picture" xml:space="preserve">
     <value>Telefonbild</value>
   </data>
+  <data name="Window_Sound" xml:space="preserve">
+    <value>Ton des Telefons</value>
+  </data>
   <data name="Menu_Quit" xml:space="preserve">
     <value>Edgepad &amp;beenden</value>
   </data>

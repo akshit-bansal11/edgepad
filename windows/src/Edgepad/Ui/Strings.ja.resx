@@ -123,6 +123,9 @@
   <data name="Window_Picture" xml:space="preserve">
     <value>スマートフォンの映像</value>
   </data>
+  <data name="Window_Sound" xml:space="preserve">
+    <value>スマートフォンの音声</value>
+  </data>
   <data name="Menu_Quit" xml:space="preserve">
     <value>Edgepadを終了(&amp;Q)</value>
   </data>

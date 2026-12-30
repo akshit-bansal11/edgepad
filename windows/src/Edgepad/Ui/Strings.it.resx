@@ -123,6 +123,9 @@
   <data name="Window_Picture" xml:space="preserve">
     <value>Immagine del telefono</value>
   </data>
+  <data name="Window_Sound" xml:space="preserve">
+    <value>Audio del telefono</value>
+  </data>
   <data name="Menu_Quit" xml:space="preserve">
     <value>&amp;Esci da Edgepad</value>
   </data>

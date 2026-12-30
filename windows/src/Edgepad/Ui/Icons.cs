@@ -48,6 +48,7 @@ internal static class Icons
         + "M3 7V5A2 2 0 0 1 5 3H7M17 3H19A2 2 0 0 1 21 5V7M21 17V19A2 2 0 0 1 19 21H17M7 21H5A2 2 0 0 1 3 19V17";
     public const string Refresh = "M19.5 12A7.5 7.5 0 1 1 17.3 6.7L19.5 9M19.5 4V9H14.5";
     public const string Volume = "M11 5L6.5 8.5H3V15.5H6.5L11 19ZM15.5 9A4.5 4.5 0 0 1 15.5 15M18.5 6A9 9 0 0 1 18.5 18";
+    public const string VolumeOff = "M11 5L6.5 8.5H3V15.5H6.5L11 19ZM16 9.5L21 14.5M21 9.5L16 14.5";
     public const string Sun = "M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0ZM12 2V4M12 20V22M4.9 4.9L6.3 6.3M17.7 17.7L19.1 19.1M2 12H4M20 12H22"
         + "M4.9 19.1L6.3 17.7M17.7 6.3L19.1 4.9";
     public const string Microphone = "M12 3A3 3 0 0 1 15 6V11A3 3 0 0 1 12 14A3 3 0 0 1 9 11V6A3 3 0 0 1 12 3Z"

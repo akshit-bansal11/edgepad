@@ -12,8 +12,8 @@ namespace Edgepad.Ui;
 
 /// <summary>
 /// The phone's screen or camera in a window of its own, or a note saying why there is none. While a picture is live the
-/// client area holds nothing else (but for a few seconds a note over it), and the title never changes, so another app can
-/// find and capture it. Clicks, scrolling and typing over a live picture go to the phone once it allows that. One at a
+/// client area holds nothing else (but for a few seconds a note over it, and the <see cref="SoundStrip"/> above it while
+/// the phone offers its sound), and the title never changes, so another app can find and capture it. Clicks, scrolling and typing over a live picture go to the phone once it allows that. One at a
 /// time; closing it ends the sharing and frees it, and the tray stays. Made and closed on the UI thread;
 /// <see cref="Present"/>, <see cref="Note"/> and <see cref="Rest"/> may come from any.
 /// </summary>
@@ -63,6 +63,12 @@ internal sealed partial class DesktopWindow : Form
     private double paintMs;
     private int paints;
 
+    // UI thread only: the strip, whether it takes its room, whose sound it switches and how.
+    private readonly SoundStrip strip = new();
+    private bool stripShown;
+    private object? soundOwner;
+    private Action<bool>? switchSound;
+
     // UI thread only: the picture size the window was last shaped to.
     private Size shaped;
 
@@ -94,6 +100,10 @@ internal sealed partial class DesktopWindow : Form
         canvas = new Canvas(this) { Dock = DockStyle.Fill, Visible = false };
         Controls.Add(note);
         Controls.Add(canvas);
+
+        // Added last, so it takes its room first and the two below fill what is left.
+        Controls.Add(strip);
+        strip.Button.Toggled += () => switchSound?.Invoke(strip.Button.On);
         hint.ForeColor = palette.Ink;
         hint.BackColor = palette.Card;
         hint.RightToLeft = Theme.Direction;
@@ -173,6 +183,49 @@ internal sealed partial class DesktopWindow : Form
         if (input == control)
         {
             input = null;
+        }
+    }
+
+    /// <summary><paramref name="owner"/>'s stream offers the sound of <paramref name="device"/>; off until pressed. UI thread.</summary>
+    public void OfferSound(object owner, string device, Action<bool> set)
+    {
+        if (soundOwner != owner)
+        {
+            strip.Button.Set(false);
+        }
+
+        (soundOwner, switchSound) = (owner, set);
+        strip.Named(device);
+        ShowStrip(true);
+    }
+
+    /// <summary><paramref name="owner"/>'s stream offers it no longer. UI thread.</summary>
+    public void WithdrawSound(object owner)
+    {
+        if (soundOwner == owner)
+        {
+            (soundOwner, switchSound) = (null, null);
+            strip.Button.Set(false);
+            ShowStrip(false);
+        }
+    }
+
+    // The window grows and shrinks by the strip, so the picture keeps its size.
+    private void ShowStrip(bool show)
+    {
+        if (stripShown == show || IsDisposed)
+        {
+            return;
+        }
+
+        stripShown = show;
+        strip.Fit(DeviceDpi);
+        var tall = show ? strip.Height : -strip.Height;
+        strip.Visible = show;
+        if (WindowState == FormWindowState.Normal)
+        {
+            ClientSize = new Size(ClientSize.Width, ClientSize.Height + tall);
+            KeepOnScreen();
         }
     }
 
@@ -338,6 +391,7 @@ internal sealed partial class DesktopWindow : Form
     protected override void OnDpiChanged(DpiChangedEventArgs e)
     {
         base.OnDpiChanged(e);
+        strip.Fit(DeviceDpi);
         note.Font = Theme.Font(Theme.Scale(14f, DeviceDpi), Weight.Regular);
         LookAtScreen(again: false);
         KeepOnScreen();
@@ -354,6 +408,11 @@ internal sealed partial class DesktopWindow : Form
         }
 
         var key = keyData & Keys.KeyCode;
+        if ((keyData & Keys.Alt) == 0 && stripShown && StripKey(key))
+        {
+            return true;
+        }
+
         if ((keyData & Keys.Alt) == 0)
         {
             var ctrl = (keyData & Keys.Control) != 0;
@@ -380,6 +439,39 @@ internal sealed partial class DesktopWindow : Form
         }
 
         return base.ProcessCmdKey(ref msg, keyData);
+    }
+
+    // F6 goes to the speaker button and back, as between panes; Tab does too while the phone takes no control.
+    private bool StripKey(Keys key)
+    {
+        var button = strip.Button;
+        if (key == Keys.F6)
+        {
+            button.Reach(!button.Reached);
+            return true;
+        }
+
+        if (button.Reached)
+        {
+            if (key is Keys.Space or Keys.Enter)
+            {
+                button.Toggle();
+                return true;
+            }
+
+            if (key is Keys.Tab or Keys.Escape)
+            {
+                button.Reach(false);
+                return true;
+            }
+        }
+        else if (key == Keys.Tab && !(canvas.Visible && input is { Allowed: true }))
+        {
+            button.Reach(true);
+            return true;
+        }
+
+        return false;
     }
 
     // What the keyboard writes, composed by an input method, a dead key or the emoji panel included.
@@ -780,8 +872,9 @@ internal sealed partial class DesktopWindow : Form
         shaped = size;
         var work = Screen.FromControl(this).WorkingArea;
         // One of the picture's pixels to one of the monitor's where it fits: nothing is scaled and nothing is lost.
-        var scale = Math.Min(1f, Math.Min((float)work.Width * 4 / 5 / size.Width, (float)work.Height * 4 / 5 / size.Height));
-        ClientSize = new Size((int)(size.Width * scale), (int)(size.Height * scale));
+        var above = stripShown ? strip.Height : 0;
+        var scale = Math.Min(1f, Math.Min((float)work.Width * 4 / 5 / size.Width, ((float)work.Height * 4 / 5 - above) / size.Height));
+        ClientSize = new Size((int)(size.Width * scale), (int)(size.Height * scale) + above);
         KeepOnScreen();
     }
 

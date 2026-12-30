@@ -123,6 +123,9 @@
   <data name="Window_Picture" xml:space="preserve">
     <value>휴대전화 영상</value>
   </data>
+  <data name="Window_Sound" xml:space="preserve">
+    <value>휴대전화 소리</value>
+  </data>
   <data name="Menu_Quit" xml:space="preserve">
     <value>Edgepad 종료(&amp;Q)</value>
   </data>
