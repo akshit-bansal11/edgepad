@@ -6,15 +6,17 @@
   const COLOR = {
     ground: '#F2F3F5', bloom: '#E4E7EC', ink: '#111318', muted: '#5A606B', accent: '#005FC4', hair: 'rgba(17,19,24,0.14)',
     sheet: '#FFFFFF', shadow: 'rgba(17,19,24,0.18)', body: '#0E0F12', key: '#2E3036', lens: '#1B2434',
-    darkInk: '#F2F3F5', darkAccent: '#4DA3FF', pill: '#2B2D33', disc: 'rgba(0,0,0,0.55)',
+    darkInk: '#F2F3F5', rim: '#5A606B', darkAccent: '#4DA3FF', pill: '#2B2D33', disc: 'rgba(0,0,0,0.55)',
   };
-  const SIZE = { head: 104, large: 72, second: 48, small: 40 };
+  const SIZE = { head: 104, item: 100, large: 72, lead: 56, second: 48, small: 40 };
   const LINE = 1.08;
   const DUR = { in: 0.28, out: 0.12, drift: 0.02 };
   const X = 152, RIGHT = 928, TEXT_TOP = 226;
-  const POSE = { centre: { x: 540, y: 1110, s: 960 / 868 }, front: { x: 804, y: 1321, s: 0.6 }, peek: { x: 540, y: 1770, s: 960 / 868 }, full: { x: 540, y: 960, s: 3 } };
+  // big: under a two-line headline; mid: under three lines; end: back under the address on the dark ground.
+  const POSE = { big: { x: 540, y: 1048, s: 1.285 }, mid: { x: 540, y: 1110, s: 960 / 868 }, front: { x: 801, y: 1344, s: 0.6 }, end: { x: 540, y: 1130, s: 900 / 868 }, peek: { x: 540, y: 1770, s: 960 / 868 }, full: { x: 540, y: 960, s: 3 } };
   const LAPTOP = { x: 196, y: 644, w: 640, h: 400 };
-  const GROW = [21.35, 22.05];
+  const GROW = [21.8, 22.25];
+  const RETURN = [22.8, 23.5];
 
   const { clamp, lerp, rgba } = EP;
   const seg = (t, a, b) => clamp((t - a) / (b - a));
@@ -24,9 +26,9 @@
   const said = (l, w, n = 1) => T.lines[l - 1].words.filter((x) => x[0].toLowerCase().replace(/[^a-z0-9]/g, '').startsWith(w))[n - 1][1];
 
   // ---- where the phone is: [from, to, pose] ----
-  const MOVES = [[3.1, 3.9, POSE.front], [5.65, 6.4, POSE.centre], [6.7, 7.4, POSE.peek], [11.95, 12.7, POSE.centre], [14.25, 15.0, POSE.peek], [19.9, 20.65, POSE.centre], [...GROW, POSE.full]];
+  const MOVES = [[2.3, 3.1, POSE.front], [5.8, 6.5, POSE.big], [6.7, 7.4, POSE.peek], [11.95, 12.7, POSE.big], [14.25, 15.0, POSE.peek], [19.9, 20.65, POSE.mid], [...GROW, POSE.full]];
   function pose(t) {
-    let p = POSE.centre, held = 0, drift = null;
+    let p = POSE.big, held = 0, drift = null;
     for (const [a, b, to] of MOVES) {
       if (t < a) { drift ??= seg(t, held, a); break; }
       const k = ease(seg(t, a, b));
@@ -46,7 +48,7 @@
     const a = seg(t, C.volume[0] - 0.15, C.volume[0]) * (1 - seg(t, C.volume[1], C.volume[1] + 0.15));
     if (a <= 0) return null;
     per.point(per.cornerMid[0] + (volume(t) - (VOL.from + VOL.to) / 2) * VOL.dp, P);
-    return { x: P[0] + P[2] * 26, y: P[1] + P[3] * 26, a };
+    return { x: P[0] + P[2] * 13, y: P[1] + P[3] * 13, a };
   };
   const dragFinger = (t) => EP.path(t, C.drag, true);
   const playFinger = (t) => EP.path(t, [[C.play - 0.08, 195, 760], [C.play + 0.1, 195, 760]]);
@@ -74,25 +76,33 @@
     return S;
   }
   // The surface, then the Controls popup opening from its button, then the Presenter screen its tile opens, then the surface again.
+  // Between two screens the old one fades to the empty grid before the new one arrives, so they never overlap.
   function screen(ctx, t, pal) {
-    const open = seg(t, C.tile + 0.1, C.tile + 0.23), back = seg(t, 14.55, 14.75);
-    if (t < C.controls - 0.2 || back >= 1) return EP.drawSurface(ctx, 390, 844, surface(t, pal));
-    if (open < 1) {
-      const lt = EP.warp(t, [[C.controls - 0.2, -0.2], [C.controls, 0.18], [C.controls + 0.37, 0.6], [C.tile, 2.2], [C.tile + 0.1, 2.35]]);
+    const shut = C.tile + 0.1, opened = C.tile + 0.17, leave = 14.55, gone = 14.7;
+    const faded = (a, paint) => {
+      if (a <= 0) return;
+      ctx.save();
+      ctx.globalAlpha *= a;
+      paint();
+      ctx.restore();
+    };
+    const pad = () => EP.drawSurface(ctx, 390, 844, surface(t, pal));
+    const popup = () => {
+      const lt = EP.warp(t, [[C.controls - 0.2, -0.2], [C.controls, 0.18], [C.controls + 0.37, 0.6], [C.tile, 2.2], [shut, 2.35]]);
       EP.screens.controls(ctx, 390, 844, pal, lt, { under: surface(t, pal), press: 'Presenter' });
-    }
-    ctx.save();
-    ctx.globalAlpha *= open;
-    if (open > 0) EP.screens.presenter(ctx, 390, 844, pal, 0, {});
-    ctx.restore();
-    ctx.save();
-    ctx.globalAlpha *= back;
-    if (back > 0) EP.drawSurface(ctx, 390, 844, surface(t, pal));
-    ctx.restore();
+    };
+    const presenter = () => EP.screens.presenter(ctx, 390, 844, pal, 0, {});
+    if (t < C.controls - 0.2 || t >= gone + 0.15) return pad();
+    if (t < shut) return popup();
+    EP.drawBackdrop(ctx, 390, 844, pal);
+    if (t < opened) faded(1 - seg(t, shut, opened), popup);
+    else if (t < leave) faded(seg(t, opened, opened + 0.08), presenter);
+    else if (t < gone) faded(1 - seg(t, leave, gone), presenter);
+    else faded(seg(t, gone, gone + 0.15), pad);
   }
 
   // ---- the phone: a 390 x 844 dp screen, 12 dp of bezel, corners concentric with the screen's ----
-  function phone(ctx, t, p, bare = 0) {
+  function phone(ctx, t, p, bare = 0, rim = false) {
     const pal = EP.palette(0);
     ctx.save();
     ctx.translate(p.x, p.y);
@@ -106,6 +116,12 @@
     ctx.shadowOffsetY = 24;
     EP.fillRR(ctx, 0, 0, 414, 868, 56, COLOR.body);
     ctx.restore();
+    if (rim) {
+      EP.rr(ctx, 1, 1, 412, 866, 55);
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = COLOR.rim;
+      ctx.stroke();
+    }
     ctx.translate(12, 12);
     EP.rr(ctx, 0, 0, 390, 844, 44);
     ctx.clip();
@@ -157,7 +173,7 @@
       px += EP.measure(ctx, part, size * fit, 'Black');
     });
   }
-  // Phrases on the voice's words. Each: [out by, lines]; a line is [appears, text, size, turns muted at].
+  // Phrases on the voice's words. Each: [out by, lines]; a line is [appears, text, size, turns muted at, space above].
   const PHRASES = [
     [said(2, 'edgepad'), [[-1, 'Help me *break*', SIZE.head], [-1, 'my app.', SIZE.head]]],
     [said(2, 'for'), [[said(2, 'edgepad'), 'Edgepad is a', SIZE.head], [said(2, 'complete'), 'complete', SIZE.head], [said(2, 'control'), 'control deck', SIZE.head]]],
@@ -167,17 +183,19 @@
     [said(5, 'give'), [[said(4, 'mac', 2), 'Mac and Linux', SIZE.head], [said(4, 'most'), 'most.', SIZE.head], [said(4, 'because'), 'because they’re still in testing.', SIZE.second]]],
     [said(5, 'and'), [[said(5, 'give'), 'Give it 20', SIZE.head], [said(5, 'minutes'), 'minutes,', SIZE.head]]],
     [said(6, 'then'), [[said(5, 'and'), 'and try to', SIZE.head], [said(5, 'break'), 'break it.', SIZE.head]]],
-    [said(7, 'testers'), [[said(6, 'then'), 'Then tell me', SIZE.second], [said(6, 'what'), 'what failed,', SIZE.large, said(6, 'what', 2)],
-      [said(6, 'what', 2), 'what felt slow,', SIZE.large, said(6, 'and')], [said(6, 'and'), 'and what looked ugly.', SIZE.large]]],
+    [said(7, 'testers'), [[said(6, 'then'), 'Then tell me', SIZE.lead], [said(6, 'what'), 'what failed,', SIZE.item, said(6, 'what', 2), 130],
+      [said(6, 'what', 2), 'what felt slow,', SIZE.item, said(6, 'and'), 130], [said(6, 'and'), 'and what looked', SIZE.item, undefined, 130], [said(6, 'ugly'), 'ugly.', SIZE.item]]],
     [said(8, 'its'), [[said(7, 'testers'), 'Testers are', SIZE.head], [said(7, 'credited'), 'credited in the', SIZE.head], [said(7, 'release'), 'release notes.', SIZE.head]]],
-    [GROW[0] + 0.27, [[said(8, 'its'), 'It’s free,', SIZE.head], [said(8, 'and'), 'and open', SIZE.head], [said(8, 'and') + 0.14, 'source.', SIZE.head]]],
-    [END + 1, [[said(8, 'go'), 'Go on,', SIZE.head], [said(8, 'break'), '*break* it.', SIZE.head]], true],
+    [GROW[0] + DUR.out, [[said(8, 'its'), 'It’s free,', SIZE.head], [said(8, 'and'), 'and open', SIZE.head], [said(8, 'and') + 0.14, 'source.', SIZE.head]]],
+    [END + 1, [[GROW[0] + 0.24, 'Go on,', SIZE.head], [said(8, 'break'), '*break* it.', SIZE.head]], true],
   ];
   function words(ctx, t) {
     for (const [end, lines, dark] of PHRASES) {
       const leave = seg(t, end - DUR.out, end);
-      let y = TEXT_TOP;
-      for (const [at, s, size, mute] of lines) {
+      let y = TEXT_TOP, before;
+      for (const [at, s, size, mute, space] of lines) {
+        y += space ?? (before && (before === SIZE.second) !== (size === SIZE.second) ? 18 : 0);
+        before = size;
         const k = at < 0 ? 1 : out(seg(t, at, at + DUR.in)), a = k * (1 - leave);
         const m = mute === undefined ? 0 : seg(t, mute, mute + DUR.in);
         const base = y + size * 0.8 + (1 - k) * 16;
@@ -221,7 +239,7 @@
       ctx.shadowColor = COLOR.shadow;
       ctx.shadowBlur = 48;
       ctx.shadowOffsetY = 16;
-      EP.fillRR(ctx, X, 660, RIGHT - X, 500, 32, COLOR.sheet);
+      EP.fillRR(ctx, X, 660, RIGHT - X, 460, 32, COLOR.sheet);
       ctx.restore();
       line(ctx, 'Release notes', X + 56, 780, SIZE.large, COLOR.ink);
       rule(ctx, 836, X + 56, RIGHT - X - 112);
@@ -255,11 +273,11 @@
 
   function draw(ctx, t) {
     ground(ctx, W, H);
-    const up = out(seg(t, 3.15, 3.9)), gone = seg(t, 5.65, 6.0);
+    const up = out(seg(t, 3.15, 3.9)), gone = seg(t, 5.55, 5.85), g = lerp(0.85, 1, up);
     if (up > 0 && gone < 1) {
       ctx.save();
       ctx.globalAlpha = up * (1 - gone);
-      laptop(ctx, t, { ...LAPTOP, y: LAPTOP.y + (1 - up) * 300 });
+      laptop(ctx, t, { x: LAPTOP.x + (LAPTOP.w * (1 - g)) / 2, y: LAPTOP.y + LAPTOP.h * (1 - g) + 20 * (1 - up), w: LAPTOP.w * g, h: LAPTOP.h * g });
       ctx.restore();
     }
     const bare = seg(ease(seg(t, ...GROW)), 0, 0.35);
@@ -268,12 +286,14 @@
     sheet(ctx, t);
     words(ctx, t);
     pill(ctx, t);
+    const back = ease(seg(t, ...RETURN));
+    if (back > 0) phone(ctx, t, { ...POSE.end, y: lerp(H + 460, POSE.end.y, back), s: POSE.end.s * (1 + DUR.drift * seg(t, RETURN[1], END)) }, 0, true);
   }
 
   // ---- the post images ----
   const POSTS = {
-    post45: { w: 1080, h: 1350, x: 96, head: [200, 312], sub: [410, 470], url: 1286, laptop: { x: 126, y: 580, w: 580, h: 362 }, phone: { x: 843, y: 923, s: 0.68 } },
-    post169: { w: 1600, h: 900, x: 96, head: [270, 382], sub: [482, 542], url: 800, laptop: { x: 830, y: 220, w: 500, h: 312 }, phone: { x: 1436, y: 580, s: 0.6 } },
+    post45: { w: 1080, h: 1350, x: 96, head: [200, 312], sub: [410, 470], url: 1286, laptop: { x: 126, y: 580, w: 580, h: 362 }, phone: { x: 852, y: 923, s: 0.68 } },
+    post169: { w: 1600, h: 900, x: 96, head: [270, 382], sub: [482, 542], url: 800, laptop: { x: 808, y: 220, w: 500, h: 312 }, phone: { x: 1436, y: 580, s: 0.6 } },
   };
   function post(ctx, p) {
     ground(ctx, p.w, p.h);
