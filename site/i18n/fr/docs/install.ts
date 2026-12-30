@@ -21,7 +21,7 @@ const install = {
   "docs.install.windowsStep2":
     "Exécutez-le. Il n'est pas signé, donc SmartScreen demande d'abord : choisissez **Informations complémentaires**, puis **Exécuter quand même**.",
   "docs.install.windowsStep3":
-    "Il vit dans la zone de notification, et son menu est l’application. Il indique si un téléphone est connecté et ce qui demande votre attention, puis les actions (**Voir l’écran du téléphone**, **Envoyer**, **Historique du presse-papiers**, **Macros…**), ce qui est partagé avec le téléphone (**Caméras**, **Presse-papiers**, **Notifications**), l’appairage et **Connexions**, **Intégrations** et **Paramètres**, et **Quitter Edgepad**.",
+    "Il vit dans la zone de notification, et son menu est l’application. Il indique si un téléphone est connecté et ce qui demande votre attention, puis les actions (**Voir l’écran du téléphone**, **Afficher la caméra du téléphone**, **Envoyer**, **Historique du presse-papiers**, **Macros…**), ce qui est partagé avec le téléphone (**Caméras**, **Presse-papiers**, **Notifications**), l’appairage et **Connexions**, **Intégrations** et **Paramètres**, et **Quitter Edgepad**.",
   "docs.install.windowsUpdateP":
     "L'application se met à jour sur place : elle vérifie la liste signée des empreintes de fichiers de la version, puis se remplace elle-même. Exécuter à la main une version plus récente de {file} demande à la copie en cours de quitter et prend sa place. Démarrer deux fois la même version affiche « Edgepad est déjà lancé » et la seconde copie se ferme.",
   "docs.install.vigemNoteLabel": "Facultatif : ViGEmBus, pour la manette",

@@ -21,7 +21,7 @@ const install = {
   "docs.install.windowsStep2":
     "Çalıştırın. Kod imzalı olmadığı için önce SmartScreen sorar: **Ek bilgi**, ardından **Yine de çalıştır** seçeneğini seçin.",
   "docs.install.windowsStep3":
-    "Sistem tepsisinde durur ve menüsü uygulamanın kendisidir. Telefonun bağlı olup olmadığını ve ilgi bekleyenleri, ardından işlemleri (**Telefon ekranını göster**, **Gönder**, **Pano tarihçesi**, **Makrolar…**), telefonla paylaşılanları (**Kameralar**, **Pano**, **Bildirimler**), eşleştirmeyi ve **Bağlantılar**’ı, **Entegrasyonlar** ile **Ayarlar**’ı ve **Edgepad’den çık**’ı gösterir.",
+    "Sistem tepsisinde durur ve menüsü uygulamanın kendisidir. Telefonun bağlı olup olmadığını ve ilgi bekleyenleri, ardından işlemleri (**Telefon ekranını göster**, **Telefon kamerasını göster**, **Gönder**, **Pano tarihçesi**, **Makrolar…**), telefonla paylaşılanları (**Kameralar**, **Pano**, **Bildirimler**), eşleştirmeyi ve **Bağlantılar**’ı, **Entegrasyonlar** ile **Ayarlar**’ı ve **Edgepad’den çık**’ı gösterir.",
   "docs.install.windowsUpdateP":
     "Uygulama kendini yerinde günceller: sürümün imzalı dosya özeti listesini kontrol eder, ardından kendini değiştirir. Daha yeni bir {file} dosyasını elle çalıştırmak, çalışan kopyadan çıkmasını ister ve onun yerini alır. Aynı sürümü iki kez başlatmak “Edgepad zaten çalışıyor” mesajını gösterir ve ikinci kopya kapanır.",
   "docs.install.vigemNoteLabel": "İsteğe bağlı: oyun kumandası için ViGEmBus",

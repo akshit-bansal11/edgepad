@@ -21,7 +21,7 @@ const install = {
   "docs.install.windowsStep2":
     "Voer het uit. Het is niet ondertekend, dus SmartScreen vraagt eerst: kies **Meer informatie** en dan **Toch uitvoeren**.",
   "docs.install.windowsStep3":
-    "Het staat in het systeemvak, en het menu is de app. Het toont of er een telefoon verbonden is en wat aandacht vraagt, dan de acties (**Telefoonscherm tonen**, **Sturen**, **Klembordhistorie**, **Macro’s…**), wat met de telefoon gedeeld wordt (**Camera’s**, **Klembord**, **Meldingen**), koppelen en **Verbindingen**, **Integraties** en **Instellingen**, en **Edgepad afsluiten**.",
+    "Het staat in het systeemvak, en het menu is de app. Het toont of er een telefoon verbonden is en wat aandacht vraagt, dan de acties (**Telefoonscherm tonen**, **Telefooncamera tonen**, **Sturen**, **Klembordhistorie**, **Macro’s…**), wat met de telefoon gedeeld wordt (**Camera’s**, **Klembord**, **Meldingen**), koppelen en **Verbindingen**, **Integraties** en **Instellingen**, en **Edgepad afsluiten**.",
   "docs.install.windowsUpdateP":
     "De app werkt zichzelf ter plaatse bij: hij controleert de ondertekende lijst met bestandshashes van de release en vervangt zichzelf dan. Als je met de hand een nieuwere {file} uitvoert, wordt de draaiende kopie gevraagd af te sluiten en neemt de nieuwe zijn plaats in. Dezelfde versie twee keer starten toont “Edgepad draait al” en de tweede kopie sluit af.",
   "docs.install.vigemNoteLabel": "Optioneel: ViGEmBus, voor de gamepad",

@@ -21,7 +21,7 @@ const install = {
   "docs.install.windowsStep2":
     "Führe sie aus. Sie ist nicht codesigniert, deshalb fragt SmartScreen zuerst: Wähle **Weitere Informationen** und dann **Trotzdem ausführen**.",
   "docs.install.windowsStep3":
-    "Es liegt im Infobereich, und sein Menü ist die App. Es zeigt, ob ein Handy verbunden ist und was Aufmerksamkeit braucht, dann Aktionen (**Handy-Bildschirm anzeigen**, **Senden**, **Zwischenablage-Historie**, **Makros…**), was mit dem Handy geteilt wird (**Kameras**, **Zwischenablage**, **Benachrichtigungen**), Koppeln und **Verbindungen**, **Integrationen** und **Einstellungen** sowie **Edgepad beenden**.",
+    "Es liegt im Infobereich, und sein Menü ist die App. Es zeigt, ob ein Handy verbunden ist und was Aufmerksamkeit braucht, dann Aktionen (**Handy-Bildschirm anzeigen**, **Telefonkamera anzeigen**, **Senden**, **Zwischenablage-Historie**, **Makros…**), was mit dem Handy geteilt wird (**Kameras**, **Zwischenablage**, **Benachrichtigungen**), Koppeln und **Verbindungen**, **Integrationen** und **Einstellungen** sowie **Edgepad beenden**.",
   "docs.install.windowsUpdateP":
     "Die App aktualisiert sich selbst an Ort und Stelle: Sie prüft die signierte Liste der Datei-Hashes der Version und ersetzt sich dann selbst. Eine neuere {file} von Hand auszuführen bittet die laufende Kopie zu beenden und nimmt ihren Platz ein. Wird dieselbe Version zweimal gestartet, erscheint „Edgepad läuft bereits“, und die zweite Kopie beendet sich.",
   "docs.install.vigemNoteLabel": "Optional: ViGEmBus für das Gamepad",

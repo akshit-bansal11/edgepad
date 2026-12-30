@@ -21,7 +21,7 @@ const install = {
   "docs.install.windowsStep2":
     "Ejecútalo. No tiene firma de código, así que SmartScreen pregunta primero: elige **Más información** y luego **Ejecutar de todos modos**.",
   "docs.install.windowsStep3":
-    "Vive en la bandeja del sistema, y su menú es la app. Muestra si hay un teléfono conectado y lo que requiere atención, después las acciones (**Mostrar la pantalla del teléfono**, **Enviar**, **Historial del portapapeles**, **Macros…**), lo que se comparte con el teléfono (**Cámaras**, **Portapapeles**, **Notificaciones**), el emparejamiento y **Conexiones**, **Integraciones** y **Configuración**, y **Salir de Edgepad**.",
+    "Vive en la bandeja del sistema, y su menú es la app. Muestra si hay un teléfono conectado y lo que requiere atención, después las acciones (**Mostrar la pantalla del teléfono**, **Mostrar la cámara del teléfono**, **Enviar**, **Historial del portapapeles**, **Macros…**), lo que se comparte con el teléfono (**Cámaras**, **Portapapeles**, **Notificaciones**), el emparejamiento y **Conexiones**, **Integraciones** y **Configuración**, y **Salir de Edgepad**.",
   "docs.install.windowsUpdateP":
     "La app se actualiza in situ: comprueba la lista firmada de hashes de archivo de la versión y luego se reemplaza a sí misma. Si ejecutas a mano un {file} más nuevo, le pide a la copia en marcha que se cierre y ocupa su lugar. Iniciar dos veces la misma versión muestra «Edgepad ya se está ejecutando» y la segunda copia se cierra.",
   "docs.install.vigemNoteLabel": "Opcional: ViGEmBus, para el gamepad",

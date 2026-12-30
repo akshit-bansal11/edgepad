@@ -22,7 +22,7 @@ const install = {
   "docs.install.windowsStep2":
     "Run it. It is not code-signed, so SmartScreen asks first: choose **More info**, then **Run anyway**.",
   "docs.install.windowsStep3":
-    "It lives in the system tray, and its menu is the app. It shows whether a phone is connected and anything that needs attention, then things to do (**Show phone screen**, **Send**, **Clipboard history**, **Macros…**), what is shared with the phone (**Cameras**, **Clipboard**, **Notifications**), pairing and **Connections**, **Integrations** and **Settings**, and **Quit Edgepad**.",
+    "It lives in the system tray, and its menu is the app. It shows whether a phone is connected and anything that needs attention, then things to do (**Show phone screen**, **Show phone camera**, **Send**, **Clipboard history**, **Macros…**), what is shared with the phone (**Cameras**, **Clipboard**, **Notifications**), pairing and **Connections**, **Integrations** and **Settings**, and **Quit Edgepad**.",
   "docs.install.windowsUpdateP":
     "The app updates itself in place: it checks the release's signed list of file hashes, then replaces itself. Running a newer {file} by hand asks the running copy to quit and takes its place. Starting the same version twice shows “Edgepad is already running” and the second copy exits.",
   "docs.install.vigemNoteLabel": "Optional: ViGEmBus, for the gamepad",

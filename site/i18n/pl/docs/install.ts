@@ -21,7 +21,7 @@ const install = {
   "docs.install.windowsStep2":
     "Uruchom go. Plik nie jest podpisany cyfrowo, więc SmartScreen najpierw wyświetli ostrzeżenie: wybierz **Więcej informacji**, a potem **Uruchom mimo to**.",
   "docs.install.windowsStep3":
-    "Działa w zasobniku systemowym, a jego menu to cała aplikacja. Pokazuje, czy telefon jest połączony i co wymaga uwagi, potem działania (**Pokaż ekran telefonu**, **Wyślij**, **Historia schowka**, **Makra…**), to, co udostępniane telefonowi (**Kamery**, **Schowek**, **Powiadomienia**), parowanie i **Połączenia**, **Integracje** i **Ustawienia** oraz **Zakończ Edgepad**.",
+    "Działa w zasobniku systemowym, a jego menu to cała aplikacja. Pokazuje, czy telefon jest połączony i co wymaga uwagi, potem działania (**Pokaż ekran telefonu**, **Pokaż kamerę telefonu**, **Wyślij**, **Historia schowka**, **Makra…**), to, co udostępniane telefonowi (**Kamery**, **Schowek**, **Powiadomienia**), parowanie i **Połączenia**, **Integracje** i **Ustawienia** oraz **Zakończ Edgepad**.",
   "docs.install.windowsUpdateP":
     "Aplikacja aktualizuje się na miejscu: sprawdza podpisaną listę skrótów plików wydania, a następnie zastępuje samą siebie. Ręczne uruchomienie nowszego pliku {file} prosi działającą kopię o zakończenie i przejmuje jej miejsce. Dwukrotne uruchomienie tej samej wersji wyświetla komunikat „Edgepad już działa”, a druga kopia kończy działanie.",
   "docs.install.vigemNoteLabel": "Opcjonalnie: ViGEmBus dla gamepada",
