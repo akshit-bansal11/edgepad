@@ -1,6 +1,6 @@
 # What Edgepad uses
 
-Everything Edgepad takes or needs, however big or small, so you know what access you are giving. Nothing here is used until a feature needs it. Wi-Fi network names, your location, contacts, photos and microphone are never asked for. The same text is on the phone: Settings, About, What Edgepad uses (and a link on the first screen of the first run). A test fails when the phone's manifest declares a permission this list lacks.
+Everything Edgepad takes or needs, however big or small, so you know what access you are giving. Nothing here is used until a feature needs it. Wi-Fi network names, your location, contacts and photos are never asked for. Android calls the permission for playback sound the microphone permission; Edgepad does not record the microphone. The same text is on the phone: Settings, About, What Edgepad uses (and a link on the first screen of the first run). A test fails when the phone's manifest declares a permission this list lacks.
 
 ## Permissions on this phone
 
@@ -20,6 +20,7 @@ Everything Edgepad takes or needs, however big or small, so you know what access
 | `POST_NOTIFICATIONS` | The connection notice, file transfers, AI permission requests and, if you turn it on, your laptop's notifications. | Yes, once, Android 13 and later, after the introduction |
 | `SYSTEM_ALERT_WINDOW` | Only for the floating dials you switch on yourself. | Android sends you to its settings page; Edgepad never asks otherwise |
 | `VIBRATE` | Only for Haptic feedback, which you can turn off on the Accessibility page. | Granted with the app; Android never asks |
+| `RECORD_AUDIO` | Android lists this as the microphone. Edgepad uses it only for the sound this phone is playing, while it shows its screen on a laptop and you turned sound on at the laptop. The microphone is never recorded. | Android asks when the sound is first needed |
 | `CAMERA` | For Scan QR on the Devices page, to read the code a laptop shows when pairing, and for a laptop you allowed, to send it the picture while it uses the camera. Nothing is recorded or saved. | Android asks the first time either needs it |
 | `FOREGROUND_SERVICE_CAMERA` | Marks the service that keeps the camera running, with its notification, while a laptop uses it. | No |
 | `FOREGROUND_SERVICE_MEDIA_PROJECTION` | Marks the service that shows this phone's screen on your laptop, only after you allow Android's prompt, with a notification that has Stop. | Android asks before every screen share |
@@ -31,7 +32,7 @@ Everything Edgepad takes or needs, however big or small, so you know what access
 
 **The store build** has no updater: no Updates row, no update check, and neither of the two install permissions above. F-Droid or IzzyOnDroid updates it.
 
-**Voice typing** uses your phone's own speech recogniser, which may send the audio to its provider, such as Google. Edgepad has no microphone permission and never receives the audio, only the text.
+**Voice typing** uses your phone's own speech recogniser, which may send the audio to its provider, such as Google. Edgepad does not record the microphone for it and never receives the audio, only the text.
 
 Bluetooth needs no location permission on any version, Android 10 and 11 included: Edgepad only lists the devices you already paired and opens a socket to them, and never scans for nearby devices. Pairing is done in Android's own Bluetooth settings.
 
@@ -48,6 +49,7 @@ From this phone to the laptop:
 - **Folders and big files.** The same files and names as before, nothing more. Folders keep their sub-folder names.
 - **Auto-lock.** One on or off value. Nothing else is sent.
 - **This phone's screen and camera.** Video of the screen, only during a share you allowed, or of the camera, only for a laptop you allowed. Over Wi-Fi or USB (or your relay), never Bluetooth. Not recorded or stored.
+- **This phone's sound.** What apps on the phone are playing, only during a screen share and only while you have turned sound on in the window on a Windows laptop. Apps that do not allow capture are not heard. Never the microphone. Over Wi-Fi or USB (or your relay), never Bluetooth. Not recorded or stored.
 - **Touches on the laptop's screen.** While you view it, taps, drags, scrolls and typing go to the laptop.
 - **Your switches.** Notifications, Developer mode, where captures are saved, pen size and colour, and whether to report the app in front.
 
@@ -56,6 +58,7 @@ From the laptop to this phone:
 - **What the laptop is doing.** What is playing and in which app, volume, brightness, display size and refresh rates, the laptop's name and system, the battery of the laptop and of its connected devices, and the name of the audio output. While a phone is connected, a Windows laptop asks a device for its battery at most every 10 minutes, and looks only once at a device that cannot tell one.
 - **Control of this phone.** Clicks, drags, scrolling, typing and pasted text from the window that shows this phone's screen on a Windows laptop, only during a screen share you allowed and while Control from the laptop is on. Never logged or stored.
 - **The laptop's screen and camera.** Video, only while you view it on the phone; the camera only while its owner's switch is on. Over Wi-Fi or USB (or your relay), never Bluetooth. Not recorded or stored.
+- **The laptop's sound.** Everything a Windows laptop's default output is playing, other programs included, only while you view its screen and have turned sound on at the phone, never while the laptop is locked. The laptop's speakers are muted meanwhile. Never its microphone. Over Wi-Fi or USB (or your relay), never Bluetooth. Not recorded or stored.
 - **Macros and apps.** Macro names and icons, and a list of apps you can add as a macro. Never the paths or commands behind them.
 - **Captures and files.** A screenshot or recording only if you chose Save to Phone, and files you send from the laptop.
 - **Clipboard and notifications.** Copied text or an image if clipboard sharing is on, and the laptop's notifications (app, title, short text) if both notification switches are on. Never logged.
