@@ -20,7 +20,7 @@ Everything Edgepad takes or needs, however big or small, so you know what access
 | `POST_NOTIFICATIONS` | The connection notice, file transfers, AI permission requests and, if you turn it on, your laptop's notifications. | Yes, once, Android 13 and later, after the introduction |
 | `SYSTEM_ALERT_WINDOW` | Only for the floating dials you switch on yourself. | Android sends you to its settings page; Edgepad never asks otherwise |
 | `VIBRATE` | Only for Haptic feedback, which you can turn off on the Accessibility page. | Granted with the app; Android never asks |
-| `RECORD_AUDIO` | Android lists this as the microphone. Edgepad uses it only for the sound this phone is playing, while it shows its screen on a laptop and you turned sound on at the laptop. The microphone is never recorded. | Android asks when the sound is first needed |
+| `RECORD_AUDIO` | Android lists this as the microphone. Edgepad uses it only to send the sound other apps play, while it shows its screen on a laptop and you turned sound on at the laptop. The microphone is never used. Refusing leaves the picture working. On Android 14 and later the phone's sound is sent only when Control from the laptop is switched on, because only then does Android share the whole screen for certain; Android 13 and earlier always share the whole screen. | Once, when you agree to show this phone's screen |
 | `CAMERA` | For Scan QR on the Devices page, to read the code a laptop shows when pairing, and for a laptop you allowed, to send it the picture while it uses the camera. Nothing is recorded or saved. | Android asks the first time either needs it |
 | `FOREGROUND_SERVICE_CAMERA` | Marks the service that keeps the camera running, with its notification, while a laptop uses it. | No |
 | `FOREGROUND_SERVICE_MEDIA_PROJECTION` | Marks the service that shows this phone's screen on your laptop, only after you allow Android's prompt, with a notification that has Stop. | Android asks before every screen share |
@@ -49,7 +49,7 @@ From this phone to the laptop:
 - **Folders and big files.** The same files and names as before, nothing more. Folders keep their sub-folder names.
 - **Auto-lock.** One on or off value. Nothing else is sent.
 - **This phone's screen and camera.** Video of the screen, only during a share you allowed, or of the camera, only for a laptop you allowed. Over Wi-Fi or USB (or your relay), never Bluetooth. Not recorded or stored.
-- **This phone's sound.** What apps on the phone are playing, only during a screen share and only while you have turned sound on in the window on a Windows laptop. Apps that do not allow capture are not heard. Never the microphone. Over Wi-Fi or USB (or your relay), never Bluetooth. Not recorded or stored.
+- **This phone's sound.** What apps on the phone are playing, only during a screen share and only while you have turned sound on in the window on a Windows laptop. Apps that do not allow capture are not heard. Never the microphone. On Android 14 and later the phone's sound is sent only when Control from the laptop is switched on, because only then does Android share the whole screen for certain; Android 13 and earlier always share the whole screen. Over Wi-Fi or USB (or your relay), never Bluetooth. Not recorded or stored.
 - **Touches on the laptop's screen.** While you view it, taps, drags, scrolls and typing go to the laptop.
 - **Your switches.** Notifications, Developer mode, where captures are saved, pen size and colour, and whether to report the app in front.
 
