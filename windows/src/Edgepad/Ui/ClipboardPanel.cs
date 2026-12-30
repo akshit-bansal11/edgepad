@@ -105,6 +105,7 @@ internal sealed class ClipboardPanel : Form
     private Control? emptyView;
     private bool keyboard;
     private bool asking;
+    private bool square;
     private int column;
     private int selected;
 
@@ -455,7 +456,17 @@ internal sealed class ClipboardPanel : Form
     protected override void OnHandleCreated(EventArgs e)
     {
         base.OnHandleCreated(e);
-        Theme.RoundCorners(Handle, palette.Line);
+        square = !Theme.RoundCorners(Handle, palette.Line);
+        ResizeRedraw = square;
+    }
+
+    protected override void OnPaint(PaintEventArgs e)
+    {
+        base.OnPaint(e);
+        if (square)
+        {
+            Theme.SquareBorder(e.Graphics, ClientSize, palette.Line);
+        }
     }
 
     protected override void OnShown(EventArgs e)

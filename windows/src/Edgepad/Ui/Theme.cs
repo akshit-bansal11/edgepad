@@ -348,6 +348,13 @@ internal static partial class Theme
         return true;
     }
 
+    /// <summary>The one-pixel edge of a borderless window where <see cref="RoundCorners"/> said no: without it a card has none.</summary>
+    public static void SquareBorder(Graphics graphics, Size size, Color border)
+    {
+        using var pen = new Pen(border);
+        graphics.DrawRectangle(pen, 0, 0, size.Width - 1, size.Height - 1);
+    }
+
     /// <summary>A dark caption on a dark dialog. Harmless where unsupported: the caption simply stays light.</summary>
     public static void DarkTitleBar(nint window, bool dark)
     {

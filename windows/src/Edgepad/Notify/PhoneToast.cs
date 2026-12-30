@@ -193,6 +193,7 @@ internal sealed class PhoneToast : IDisposable
         private long shownAt;
         private Action<string>? reply;
         private Action? clicked;
+        private bool square;
 
         public Card(Palette palette, bool actionable)
         {
@@ -318,7 +319,17 @@ internal sealed class PhoneToast : IDisposable
         protected override void OnHandleCreated(EventArgs e)
         {
             base.OnHandleCreated(e);
-            Theme.RoundCorners(Handle, Palette.Line);
+            square = !Theme.RoundCorners(Handle, Palette.Line);
+            ResizeRedraw = square;
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            base.OnPaint(e);
+            if (square)
+            {
+                Theme.SquareBorder(e.Graphics, ClientSize, Palette.Line);
+            }
         }
 
         protected override void Dispose(bool disposing)
