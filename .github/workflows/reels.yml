@@ -15,6 +15,11 @@ on:
         type: choice
         options: [a, b, both]
         default: both
+      shape:
+        description: render takes one shape, or all three
+        type: choice
+        options: [all, 9x16, 3x4, 16x9]
+        default: all
   push:
     branches: [video/testers-reels]
     paths:
@@ -36,15 +41,18 @@ jobs:
     timeout-minutes: 2
     outputs:
       attempt: ${{ github.run_attempt }}
+      shapes: ${{ steps.limit.outputs.shapes }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - run: python3 assets/reels/testers/guard.py --self-test
       - run: python3 assets/reels/testers/guard.py
+        id: limit
         env:
           MODE: ${{ github.event_name == 'push' && 'preview' || inputs.mode }}
           REEL: ${{ inputs.reel || 'both' }}
+          SHAPE: ${{ inputs.shape || 'all' }}
           GH_TOKEN: ${{ github.token }}
 
   # `attempt` must match: "re-run failed jobs" would otherwise skip the guard and spend minutes unchecked.
@@ -121,10 +129,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { shape: 9x16, w: 1080, h: 1920 }
-          - { shape: 3x4, w: 1080, h: 1440 }
-          - { shape: 16x9, w: 1920, h: 1080 }
+        include: ${{ fromJSON(needs.guard.outputs.shapes) }}
     name: render (${{ matrix.shape }})
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

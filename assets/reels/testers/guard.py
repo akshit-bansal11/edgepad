@@ -5,7 +5,7 @@ attempts too). The run is allowed only if used + the worst case of the mode aske
 If the API cannot be read, it refuses.
 
     python guard.py --self-test
-    python guard.py          (env: MODE, REEL, GITHUB_REPOSITORY, GITHUB_RUN_ID, GH_TOKEN)
+    python guard.py          (env: MODE, REEL, SHAPE, GITHUB_REPOSITORY, GITHUB_RUN_ID, GH_TOKEN)
 """
 import datetime as dt
 import json
@@ -67,6 +67,19 @@ def timeouts(workflow):
     return out
 
 
+SHAPES = [{"shape": "9x16", "w": 1080, "h": 1920}, {"shape": "3x4", "w": 1080, "h": 1440}, {"shape": "16x9", "w": 1920, "h": 1080}]
+
+
+def shapes(shape):
+    return [s for s in SHAPES if shape in ("all", s["shape"])]
+
+
+def jobs_of(limits, mode, shape):
+    """The jobs a run would really start, with their timeouts: a render of one shape has one render job."""
+    keep = {f"render ({s['shape']})" for s in shapes(shape)}
+    return {n: m for n, m in limits["modes"][mode].items() if not n.startswith("render (") or n in keep}
+
+
 def self_test():
     now = when("2026-01-02T00:00:00Z")
     job = lambda a, b, c="success": {"started_at": a, "completed_at": b, "conclusion": c}
@@ -81,6 +94,8 @@ def self_test():
     for mode, jobs in limits["modes"].items():
         for name, minutes in jobs.items():
             assert real[name.split(" ")[0]] == minutes, f"limits.json says {name} takes {minutes} in {mode}, the workflow says {real[name.split(' ')[0]]}"
+    assert sum(jobs_of(limits, "render", "9x16").values()) == 22 and sum(jobs_of(limits, "render", "all").values()) == 50
+    assert [s["shape"] for s in shapes("3x4")] == ["3x4"]
     print("guard self-test passed. Over the limit: used 49.0, worst 12, limit 60 ->", "allowed" if decide(49 * 60, 12, 60) else "REFUSED")
 
 
@@ -89,7 +104,10 @@ def main():
     mode, reel = os.environ["MODE"], os.environ["REEL"]
     if mode == "render" and reel not in ("a", "b"):
         sys.exit("guard: render takes one reel at a time, a or b.")
-    worst, limit = sum(limits["modes"][mode].values()), limits["daily_minutes"]
+    shape = os.environ.get("SHAPE") or "all"
+    if not shapes(shape):
+        sys.exit(f"guard: no shape {shape}.")
+    worst, limit = sum(jobs_of(limits, mode, shape).values()), limits["daily_minutes"]
     repo, token = os.environ["GITHUB_REPOSITORY"], os.environ["GH_TOKEN"]
     api = f"https://api.github.com/repos/{repo}/actions"
     now = dt.datetime.now(dt.timezone.utc)
@@ -107,6 +125,8 @@ def main():
         pathlib.Path(summary).open("a").write(report + "\n")
     if not decide(used, worst, limit):
         sys.exit(f"guard: refused. {worst} minutes would not fit in the {left:.1f} left of {limit}. Try again later.")
+    if output := os.environ.get("GITHUB_OUTPUT"):
+        pathlib.Path(output).open("a").write(f"shapes={json.dumps(shapes(shape))}\n")
 
 
 if __name__ == "__main__":

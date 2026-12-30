@@ -240,8 +240,8 @@ def main(reel):
 
     bpm, root, on, hats = MUSIC[reel]
     music = bed(timing, bpm, root, hits[on], hats, dur)
-    # 16 dB under the voice, and a further 3 dB down while she speaks.
-    music *= rms(v, spoken) * 10 ** (-16 / 20) / rms(music, spoken)
+    # 16 dB under the voice while she speaks (-13, then 3 dB down under speech).
+    music *= rms(v, spoken) * 10 ** (-13 / 20) / rms(music, spoken)
     music *= (10 ** (-3 * speech / 20))[:, None]
 
     stem = np.zeros((n, 2))
@@ -256,10 +256,11 @@ def main(reel):
         x, attack, peak = effect(c["snd"], c.get("semi", 0))
         alone = np.zeros((n, 2))
         X["put"](alone, stereo(norm(x, peak)), t - attack)
-        # The attack, found in the laid sound: the first sample near the hit at 60 % of the level reached there.
+        # The attack, found in the laid sound: the loudest 10 ms within 50 ms of the hit. A level threshold would report the
+        # start of the window for the sounds that swell into their hit (whoosh, swish, stretch, slide).
         lo, hi = max(0, int((t - 0.05) * SR)), min(n, int((t + 0.05) * SR))
-        seg = np.abs(alone[lo:hi, 0])
-        attacks[c["name"]] = round((lo + int(np.argmax(seg >= seg.max() * 0.6))) / SR, 3)
+        power = np.convolve(alone[:, 0] ** 2, np.ones(int(0.01 * SR)) / int(0.01 * SR), "same")[lo:hi]
+        attacks[c["name"]] = round((lo + int(np.argmax(power))) / SR, 3)
     stem *= (10 ** (-6 * speech / 20))[:, None]
 
     # A short silence before the one boom.
