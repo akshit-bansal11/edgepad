@@ -241,6 +241,9 @@ class Settings(
     /** The Presenter screen turns slides with the volume keys; off leaves them to the system there too. */
     var presenterVolumeKeys by flag("presenterVolumeKeys", true)
 
+    /** The permission for sharing this phone's sound has been answered, so it is not asked again. */
+    var soundAsked by flag("soundAsked", false)
+
     /** Gesture hints on the trackpad. Off by default (owner, 2026-11-18); Settings turns them on. */
     var hints by flag("hints", false)
 

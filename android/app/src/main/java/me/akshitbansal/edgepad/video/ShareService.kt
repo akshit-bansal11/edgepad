@@ -298,6 +298,14 @@ class ShareService : Service() {
         override fun controlAllowed(): Boolean =
             offer.wholeScreen && offer.trusted() && LaptopControlService.allowed(this@ShareService)
 
+        override fun soundAllowed(): Boolean = maySendSound()
+
+        override fun captureSound(
+            into: SoundQueue,
+            onSound: () -> Unit,
+            onFailed: () -> Unit,
+        ): SoundCapture? = SoundCapture.start(this@ShareService, projection, into, onSound, onFailed)
+
         override fun input(record: MediaWire.Record) {
             val service = LaptopControlService.live ?: return
             // A stroke goes on piece by piece after its record, so each piece asks again, as a press would.

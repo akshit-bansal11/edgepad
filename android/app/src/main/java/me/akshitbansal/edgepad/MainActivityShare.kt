@@ -18,11 +18,15 @@ import me.akshitbansal.edgepad.video.LaptopControlService
 import me.akshitbansal.edgepad.video.RemoteStreams
 import me.akshitbansal.edgepad.video.ShareService
 import me.akshitbansal.edgepad.video.asksWholeScreen
+import me.akshitbansal.edgepad.video.maySendSound
 
 private const val PHONE_SCREEN_STREAM = 2
 
 // What the capture question last asked for. Here, so that it survives the activity being rebuilt under the question.
 private var askedWholeScreen = false
+
+// The request whose question about sound is up, so its answer is told from the notification one's.
+private var soundCode = 0
 
 // Showing this phone on the laptop: from the tap on the Displays screen, or a laptop's request, to the service, and
 // nothing without it. Which request an answer belongs to is [me.akshitbansal.edgepad.link.StreamAsks]'s to say.
@@ -41,10 +45,13 @@ internal fun MainActivity.toggleShare() {
     if (canShare()) RemoteStreams.asks.shareTapped(streamPeer(laptop))
 }
 
-/** Android's capture question, or first the notification permission the share needs; answered under [code]. */
+/**
+ * Android's capture question, or first the notification permission the share needs, and once the permission its sound
+ * needs; answered under [code].
+ */
 internal fun MainActivity.askCapture(code: Int) {
     if (ShareService.canNotify(this)) {
-        putCaptureQuestion(code)
+        askSoundThenCapture(code)
     } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
         checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
     ) {
@@ -55,12 +62,31 @@ internal fun MainActivity.askCapture(code: Int) {
     }
 }
 
-internal fun MainActivity.shareNotificationsAnswered(code: Int) {
+private fun MainActivity.shareNotificationsAnswered(code: Int) {
     if (!ShareService.canNotify(this)) {
         note(R.string.display_share_notifications)
         RemoteStreams.asks.captureFailed(code)
         return
     }
+    RemoteStreams.asks.recode(code)?.let(::askSoundThenCapture)
+}
+
+// Asked until it is answered once. A no leaves the share as it was, without its sound.
+private fun MainActivity.askSoundThenCapture(code: Int) {
+    if (settings.soundAsked || maySendSound()) return putCaptureQuestion(code)
+    soundCode = code
+    askPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), code)
+}
+
+/** A permission answer under a stream's [code]: about the sound, or else about notifications. */
+internal fun MainActivity.sharePermissionAnswered(
+    code: Int,
+    grantResults: IntArray,
+) {
+    if (code != soundCode) return shareNotificationsAnswered(code)
+    soundCode = 0
+    // Empty is an ask that was interrupted, not an answer: the share goes on, and it is asked next time.
+    if (grantResults.isNotEmpty()) settings.soundAsked = true
     RemoteStreams.asks.recode(code)?.let(::putCaptureQuestion)
 }
 

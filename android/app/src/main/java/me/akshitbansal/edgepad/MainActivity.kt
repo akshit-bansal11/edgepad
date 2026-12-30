@@ -867,7 +867,7 @@ class MainActivity :
         // Empty is an ask turned away because another is still up.
         if (permissions.isNotEmpty()) Consents.systemAnswered()
         if (requestCode >= StreamAsks.FIRST_CODE) {
-            shareNotificationsAnswered(requestCode)
+            sharePermissionAnswered(requestCode, grantResults)
         } else {
             permissionsResult(requestCode, grantResults)
         }

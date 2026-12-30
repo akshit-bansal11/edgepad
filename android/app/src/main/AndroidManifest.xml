@@ -37,12 +37,17 @@
        only after a tap on the Displays screen, or a yes to a laptop's request, and Android's own capture prompt. -->
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
   <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+  <!-- For one thing only: sending what this phone plays while its screen is shared, after the laptop asks for it
+       (video/SoundCapture.kt). Android has no narrower permission for that; the microphone is never opened. Asked when
+       a share is first agreed to, and refusing leaves the share without sound. -->
+  <uses-feature android:name="android.hardware.microphone" android:required="false" />
+  <uses-permission android:name="android.permission.RECORD_AUDIO" />
   <!-- Floating dials over other apps (overlay/FloatingDials.kt). Granted by the user in system settings, from a tap, never by default. -->
   <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
   <!-- Edgepad's own buzzes (Haptics.kt), so its Haptics switch works with the phone's touch vibration off. -->
   <uses-permission android:name="android.permission.VIBRATE" />
 
-  <!-- Asking the phone's own speech recogniser to listen (Type text, mic button); Edgepad itself never records. -->
+  <!-- Asking the phone's own speech recogniser to listen (Type text, mic button); Edgepad itself never opens the microphone. -->
   <queries>
     <intent>
       <action android:name="android.speech.action.RECOGNIZE_SPEECH" />

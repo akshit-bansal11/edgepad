@@ -117,6 +117,70 @@ abstract class MediaSender(
         thread(name = "edgepad-media-read") { read() }
     }
 
+    // Sound, on the worker alone but for the queue: what was said of it, what the sink asked, and the capture.
+    private val sounds by lazy { SoundCapture.queue() }
+    private var saidSound: Boolean? = null
+    private var soundWanted = false
+    private var soundFailed = false
+    private var capture: SoundCapture? = null
+    private val soundOut = Runnable { sendSound() }
+
+    /** Whether this stream's sound may be asked for now, or null for a stream that has none. */
+    protected open fun soundAllowed(): Boolean? = null
+
+    /** Starts capturing into [into]; null when it cannot be had. Only asked of a stream that has sound. */
+    protected open fun captureSound(
+        into: SoundQueue,
+        onSound: () -> Unit,
+        onFailed: () -> Unit,
+    ): SoundCapture? = null
+
+    private fun saySound() {
+        val allowed = (soundAllowed() ?: return) && !soundFailed
+        if (allowed == saidSound) return
+        saidSound = allowed
+        send(MediaWire.SOUND, byteArrayOf(if (allowed) 1 else 0))
+    }
+
+    private fun wantSound(on: Boolean) {
+        soundWanted = on
+        if (!on) return stopSound()
+        if (capture != null || saidSound != true || ended || dark) return
+        capture = captureSound(sounds, { handler.post(soundOut) }, { handler.post { soundLost() } })
+        if (capture == null) soundLost()
+    }
+
+    private fun soundLost() {
+        stopSound()
+        soundFailed = true
+        if (!ended) saySound()
+    }
+
+    private fun stopSound() {
+        val running = capture ?: return
+        capture = null
+        running.stop()
+        while (true) sounds.recycle(sounds.poll() ?: break)
+    }
+
+    /** What has been captured and not yet sent, ahead of the next picture. */
+    private fun sendSound() {
+        if (!soundWanted || capture == null) return
+        while (true) {
+            val next = sounds.poll() ?: return
+            if (stopForLock()) {
+                sounds.recycle(next)
+                return
+            }
+            try {
+                socket.write(next)
+            } catch (e: IOException) {
+                socket.close()
+            }
+            sounds.recycle(next)
+        }
+    }
+
     /** Whether this stream takes input from the laptop right now, or null for a stream that never does. */
     protected open fun controlAllowed(): Boolean? = null
 
@@ -138,6 +202,7 @@ abstract class MediaSender(
         handler.post {
             if (ended || encoder == null) return@post
             send(MediaWire.ALIVE)
+            saySound()
             judge()
             // Asked again while one is still owed: the first asking can land before the picture it was meant for.
             if (window.needsKeyframe) keyframe()
@@ -161,6 +226,7 @@ abstract class MediaSender(
             socket.close()
         }
         handler.post {
+            stopSound()
             releaseSource()
             encoder?.release()
             encoder = null
@@ -277,7 +343,9 @@ abstract class MediaSender(
         // A camera's rate is its own.
         if (type == MediaWire.RATE && flex == null) throw IOException("No rate for this stream")
         handler.post {
-            if (seq != null) {
+            if (type == MediaWire.SOUND) {
+                wantSound(record.payload[0].toInt() == 1)
+            } else if (seq != null) {
                 val owed = window.acknowledge(seq, SystemClock.elapsedRealtime())
                 if (window.delayMs != ShareWindow.UNKNOWN_DELAY) flex?.acknowledged(window.delayMs)
                 if (owed) keyframe()
@@ -310,6 +378,7 @@ abstract class MediaSender(
         send(MediaWire.STATE, byteArrayOf(MediaWire.STATE_LIVE.toByte()))
         config(next)
         control()
+        saySound()
     }
 
     private fun noEncoder() = over(MediaWire.STATE_NO_ENCODER, noEncoderLine)
@@ -399,6 +468,7 @@ abstract class MediaSender(
         header.putShort(window.delayMs.toShort())
         // This phone's own work only: a write waits for the link, which the round trips and the window judge.
         flex?.worked(SystemClock.elapsedRealtime() - now)
+        sendSound()
         // Right before the write: nothing from behind a lock leaves, even if the news of the lock is still on its way.
         if (stopForLock()) return
         send(MediaWire.FRAME, payload)
