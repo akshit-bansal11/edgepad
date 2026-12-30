@@ -149,8 +149,12 @@ internal sealed partial class TrayContext : ApplicationContext
     private readonly MenuRow wakeRow = new(Strings.Menu_Wake, Icons.Power) { CheckOnClick = true, Switch = true };
     private readonly WakeSetting wakeSetting;
 
+    // Not offered: the relay it needs does not exist. False hides the row and never starts the relay, whatever address
+    // a test build left in the settings.
+    private static bool RelayOffered => false;
+
     // Remote access, through the owner's own relay: off until an address is typed.
-    private readonly MenuRow remoteRow = new(Strings.Menu_Remote, Icons.Wifi);
+    private readonly MenuRow remoteRow = new(Strings.Menu_Remote, Icons.Wifi) { Available = RelayOffered };
     private readonly RelaySetting relaySetting;
     private readonly RelayHost relay;
     // "Second phone joins as player 2", off by default.

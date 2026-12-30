@@ -365,7 +365,7 @@ internal sealed partial class TrayContext
         LaptopCamera.In(pin.Folder).Changed += OnViews;
         phoneCamera = new CameraHost(host, pin.Folder);
         phoneCamera.StateChanged += OnViews;
-        relay.Use(relaySetting.Load());
+        relay.Use(RelayOffered ? relaySetting.Load() : null);
         remoteRow.Click += (_, _) => ChangeRemote();
         pairPhoneRow.Click += (_, _) => PairPhoneWindow.Open(network);
         qrSetting = QrSetting.In(pin.Folder);
