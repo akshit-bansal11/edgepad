@@ -27,6 +27,10 @@ internal sealed class CameraView(SynchronizationContext ui, Action closed) : IDi
     private long askedAt = -AskAgainMs;
     private int wantKey;
     private volatile bool over;
+    private int disposed;
+
+    /// <summary>Done once the view's window and recording are let go; set by <see cref="Dispose"/>.</summary>
+    public Task Ended { get; private set; } = Task.CompletedTask;
 
     public void State(PhoneVideoState state, int width, int height)
     {
@@ -130,7 +134,7 @@ internal sealed class CameraView(SynchronizationContext ui, Action closed) : IDi
 
     public void Dispose()
     {
-        if (over)
+        if (Interlocked.Exchange(ref disposed, 1) != 0)
         {
             return;
         }
@@ -139,7 +143,7 @@ internal sealed class CameraView(SynchronizationContext ui, Action closed) : IDi
         ended.Cancel();
 
         // Off the caller's thread, which may be the window's: a picture still decoding may be waiting for it.
-        _ = Task.Run(() =>
+        Ended = Task.Run(() =>
         {
             lock (decoding)
             {

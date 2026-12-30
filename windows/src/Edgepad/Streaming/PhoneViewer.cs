@@ -62,6 +62,9 @@ internal sealed class PhoneViewer : ISinkPicture, IDisposable
     private bool soundOver;
     private string name = string.Empty;
 
+    // The camera's recording: started on the window's thread, written by the stream's, ended by either.
+    private Recorder? recorder;
+
     // The note that stays once the stream has ended.
     private string left = Strings.Window_Lost;
 
@@ -160,6 +163,11 @@ internal sealed class PhoneViewer : ISinkPicture, IDisposable
     {
         // A decoder and its buffers are made for one size; the next picture makes them again.
         chain.Reset();
+        if ((this.width, this.height) != (width, height))
+        {
+            StopRecording();
+        }
+
         (this.width, this.height) = (width, height);
         if (window is null)
         {
@@ -183,6 +191,11 @@ internal sealed class PhoneViewer : ISinkPicture, IDisposable
 
             // Dropping the unit would have the sink believe it was shown.
             throw new InvalidDataException("The decoder is still busy with the stream before");
+        }
+
+        if (Volatile.Read(ref recorder) is { } writing && !writing.Add(unit, width, height))
+        {
+            StopRecording();
         }
 
         if (chain.Path is { } way && way.Monitor != window!.Monitor)
@@ -224,6 +237,7 @@ internal sealed class PhoneViewer : ISinkPicture, IDisposable
         }
 
         // Nothing of the phone's picture is kept: the decoder's pictures go too.
+        StopRecording();
         chain.Reset();
         sound?.Clear();
         left = code switch
@@ -276,7 +290,11 @@ internal sealed class PhoneViewer : ISinkPicture, IDisposable
                     var shown = DesktopWindow.Open(activate: false);
                     shown.Attach(phone);
                     shown.Holds(camera);
-                    if (!camera)
+                    if (camera)
+                    {
+                        shown.CanRecord(this, ToggleRecording);
+                    }
+                    else
                     {
                         shown.Drive(control);
                     }
@@ -305,6 +323,56 @@ internal sealed class PhoneViewer : ISinkPicture, IDisposable
         {
             window.Rest();
         }
+    }
+
+    // The record button, on the window's thread.
+    private void ToggleRecording()
+    {
+        if (window is not { } shownIn || StopRecording())
+        {
+            return;
+        }
+
+        try
+        {
+            Directory.CreateDirectory(SaveNames.Videos);
+            Volatile.Write(ref recorder, Recorder.To(SaveNames.Next(SaveNames.Videos, ".mp4", DateTime.Now, File.Exists)));
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            Log.Write($"The recording did not start: {e.Message}");
+            shownIn.Recorded(null);
+            return;
+        }
+
+        shownIn.Recording();
+        _ = Task.Run(() => Send(MediaWire.Encode(MediaType.Keyframe, [])));
+    }
+
+    // False when nothing records. Ended off the caller's thread, unless the stream is ending and must see it done.
+    private bool StopRecording(bool now = false)
+    {
+        if (Interlocked.Exchange(ref recorder, null) is not { } ending || window is not { } shownIn)
+        {
+            return false;
+        }
+
+        void Finish()
+        {
+            ending.Dispose();
+            ui.Post(_ => shownIn.Recorded(ending.Kept ? ending.Path : null), null);
+        }
+
+        if (now)
+        {
+            Finish();
+        }
+        else
+        {
+            _ = Task.Run(Finish);
+        }
+
+        return true;
     }
 
     // The speaker button, on the window's thread. One after another off it, so two presses cannot arrive swapped.
@@ -385,6 +453,7 @@ internal sealed class PhoneViewer : ISinkPicture, IDisposable
             Play(false);
         }
 
+        StopRecording(now: true);
         chain.Reset();
         Say(left);
         if (asked is { } opening)
@@ -397,6 +466,7 @@ internal sealed class PhoneViewer : ISinkPicture, IDisposable
                         opening.Result.FormClosed -= closed;
                         opening.Result.ScreenChanged -= OnScreenChanged;
                         opening.Result.Release(control);
+                        opening.Result.Forget(this);
                         opening.Result.WithdrawSound(this);
                         opening.Result.Detach();
                     }
@@ -454,6 +524,7 @@ internal sealed class PhoneViewer : ISinkPicture, IDisposable
         }
 
         Volatile.Write(ref picture, card);
+        ui.Post(_ => shownIn.Grabs(this, card.Snapshot), null);
         var (across, down, mine) = (width, height, turn!);
         return new CardView(monitor, decoder, card, across, down, () =>
         {

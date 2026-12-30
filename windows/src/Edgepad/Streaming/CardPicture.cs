@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Drawing.Imaging;
 using System.Runtime.InteropServices;
 using Edgepad.Ui;
 
@@ -18,6 +19,9 @@ internal sealed unsafe partial class CardPicture : IDisposable
     private const uint FlipDiscard = 4; // DXGI_SWAP_EFFECT_FLIP_DISCARD
     private const uint Waitable = 64; // DXGI_SWAP_CHAIN_FLAG_FRAME_LATENCY_WAITABLE_OBJECT
     private const uint Patience = 100; // ms: one refresh is far less; a hidden window may never signal.
+    private const uint Staging = 3; // D3D11_USAGE_STAGING
+    private const uint CpuRead = 0x20000; // D3D11_CPU_ACCESS_READ
+    private const uint MapRead = 1; // D3D11_MAP_READ
 
     private static readonly Guid DxgiDeviceId = new("54ec77fa-1377-44e6-8c32-88fd5f44c84c");
     private static readonly Guid Factory2Id = new("50c83a1c-e072-4c48-87b0-3630fa36a6d0");
@@ -86,6 +90,48 @@ internal sealed unsafe partial class CardPicture : IDisposable
             // ID3D11DeviceContext::CopySubresourceRegion
             ((delegate* unmanaged<nint, nint, uint, uint, uint, uint, nint, uint, Box*, void>)Com.Method(Card.Context, 46))(Card.Context, kept, 0, 0, 0, 0, texture, slice, &box);
             Draw();
+        }
+    }
+
+    /// <summary>The newest picture at its own size, read back from the card; null when there is none.</summary>
+    public Bitmap? Snapshot()
+    {
+        lock (gate)
+        {
+            if (disposed || kept == 0)
+            {
+                return null;
+            }
+
+            var staging = Texture(picture.Width, picture.Height, Staging, bind: 0, CpuRead);
+            try
+            {
+                // ID3D11DeviceContext::CopyResource
+                ((delegate* unmanaged<nint, nint, nint, void>)Com.Method(Card.Context, 47))(Card.Context, staging, kept);
+                var mapped = default(Mapped);
+                // ID3D11DeviceContext::Map for reading, and Unmap
+                Marshal.ThrowExceptionForHR(((delegate* unmanaged<nint, nint, uint, uint, uint, Mapped*, int>)Com.Method(Card.Context, 14))(Card.Context, staging, 0, MapRead, 0, &mapped));
+                try
+                {
+                    var pitch = (int)mapped.RowPitch;
+                    var bgra = new byte[picture.Width * picture.Height * 4];
+                    var nv12 = new ReadOnlySpan<byte>((void*)mapped.Data, pitch * picture.Height * 3 / 2);
+                    Nv12.ToBgra(nv12, pitch, picture.Height, bgra, picture.Width, picture.Height, colour);
+                    var shot = new Bitmap(picture.Width, picture.Height, PixelFormat.Format32bppRgb);
+                    var bits = shot.LockBits(new Rectangle(Point.Empty, picture), ImageLockMode.WriteOnly, shot.PixelFormat);
+                    Marshal.Copy(bgra, 0, bits.Scan0, bgra.Length);
+                    shot.UnlockBits(bits);
+                    return shot;
+                }
+                finally
+                {
+                    ((delegate* unmanaged<nint, nint, uint, void>)Com.Method(Card.Context, 15))(Card.Context, staging, 0);
+                }
+            }
+            finally
+            {
+                Com.Release(ref staging);
+            }
         }
     }
 
@@ -292,7 +338,7 @@ internal sealed unsafe partial class CardPicture : IDisposable
         }
     }
 
-    private nint Texture(int width, int height)
+    private nint Texture(int width, int height, uint usage = 0, uint bind = RenderTarget, uint access = 0)
     {
         var description = new TextureDescription
         {
@@ -302,7 +348,9 @@ internal sealed unsafe partial class CardPicture : IDisposable
             ArraySize = 1,
             Format = Nv12Format,
             SampleCount = 1,
-            BindFlags = RenderTarget,
+            Usage = usage,
+            BindFlags = bind,
+            CpuAccess = access,
         };
         nint texture = 0;
         // ID3D11Device::CreateTexture2D
@@ -351,6 +399,15 @@ internal sealed unsafe partial class CardPicture : IDisposable
         public float Green;
         public float Blue;
         public float Alpha;
+    }
+
+    // D3D11_MAPPED_SUBRESOURCE.
+    [StructLayout(LayoutKind.Sequential)]
+    private struct Mapped
+    {
+        public nint Data;
+        public uint RowPitch;
+        public uint DepthPitch;
     }
 
     // DXGI_SWAP_CHAIN_DESC1.

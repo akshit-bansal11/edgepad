@@ -231,8 +231,14 @@ internal sealed class CameraHost : IPhoneVideoOut, IDisposable
         }
 
         PhoneVideo.Camera = null;
-        view?.Dispose();
-        view = null;
+        if (view is { } shown)
+        {
+            view = null;
+            shown.Dispose();
+
+            // A recording is completed before the app may be gone.
+            shown.Ended.Wait(TimeSpan.FromSeconds(3));
+        }
         tick.Dispose();
         End();
         foreach (var file in files)

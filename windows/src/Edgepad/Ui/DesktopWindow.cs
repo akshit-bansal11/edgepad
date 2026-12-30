@@ -253,6 +253,12 @@ internal sealed partial class DesktopWindow : Form
             case BarItem.FullScreen:
                 ToggleFull();
                 break;
+            case BarItem.Screenshot or BarItem.Photo:
+                Shot();
+                break;
+            case BarItem.Record:
+                record?.Toggle();
+                break;
             case BarItem.Sound:
                 var on = !bar[item].On;
                 bar[item].On = on;
@@ -614,6 +620,8 @@ internal sealed partial class DesktopWindow : Form
         }
 
         fullTimer.Dispose();
+        recordingTimer.Dispose();
+        savedTimer.Dispose();
         linger.Dispose();
         hintTimer.Dispose();
         input?.Cancel();

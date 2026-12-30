@@ -68,7 +68,7 @@ internal interface IMFMediaType
     void SetDouble();
     void SetGUID(in Guid key, in Guid value);
     void SetString();
-    void SetBlob();
+    void SetBlob(in Guid key, [In, MarshalAs(UnmanagedType.LPArray)] byte[] value, uint size);
     void SetUnknown();
     void LockStore();
     void UnlockStore();
@@ -103,7 +103,7 @@ internal interface IMFSample
     void SetItem();
     void DeleteItem();
     void DeleteAllItems();
-    void SetUINT32();
+    void SetUINT32(in Guid key, uint value);
     void SetUINT64();
     void SetDouble();
     void SetGUID();
