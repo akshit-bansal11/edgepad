@@ -703,4 +703,6 @@
   <string name="qr_other_address">Этот QR-код указывает другой адрес для уже сопряжённого ноутбука. Он не был использован.</string>
   <string name="camera_denied">Доступ к камере для Edgepad выключен. Разрешите его в настройках Android или введите код.</string>
   <string name="clipboard_too_large">Скопированный текст больше %1$d&#160;MB, поэтому он не отправлен.</string>
+  <string name="display_share_no_sound">Для звука этого телефона нужен Android 10.</string>
+  <string name="save_access_refused">Разрешите доступ к памяти, чтобы сохранять файлы на Android 9.</string>
 </resources>

@@ -704,4 +704,6 @@
   <string name="qr_other_address">Ten kod QR podaje inny adres laptopa, który jest już sparowany. Nie został użyty.</string>
   <string name="camera_denied">Dostęp do aparatu jest wyłączony dla Edgepad. Zezwól na niego w ustawieniach Androida lub wpisz kod.</string>
   <string name="clipboard_too_large">Skopiowany tekst ma ponad %1$d MB, więc nie został wysłany.</string>
+  <string name="display_share_no_sound">Dźwięk tego telefonu wymaga Androida 10.</string>
+  <string name="save_access_refused">Zezwól na dostęp do pamięci, aby zapisywać pliki na Androidzie 9.</string>
 </resources>

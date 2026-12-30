@@ -688,7 +688,7 @@ internal fun MainActivity.goTo(asked: Screen) {
     syncPerm()
     // The bars are see-through over the page, whose own background is the ground, so they take its colour.
     // Left to the default, three-button navigation would lay a translucent scrim over the ground instead.
-    window.isNavigationBarContrastEnforced = false
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) window.isNavigationBarContrastEnforced = false
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
         window.insetsController?.let { bars ->
             val light =

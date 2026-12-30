@@ -33,6 +33,7 @@ import me.akshitbansal.edgepad.ThemeColours
 import me.akshitbansal.edgepad.Type
 import me.akshitbansal.edgepad.buzz
 import me.akshitbansal.edgepad.link.GalleryStore
+import me.akshitbansal.edgepad.link.SaveAccess
 import me.akshitbansal.edgepad.link.media.MediaSocket
 import me.akshitbansal.edgepad.protocol.FileType
 import me.akshitbansal.edgepad.protocol.Frame
@@ -642,13 +643,14 @@ class DisplayScreen(
     /** The picture of the laptop's camera as it is now, into Pictures/Edgepad. */
     private fun photo() {
         if (!live || !lens || surface?.isValid != true) return
+        if (SaveAccess.ask(ui.context, tapped = true)) return
         val shot = Bitmap.createBitmap(frameWidth, frameHeight, Bitmap.Config.ARGB_8888)
         val app = ui.context.applicationContext
         val name = fileName(FileType.JPEG.extension)
         PixelCopy.request(picture, shot, { result ->
             if (result != PixelCopy.SUCCESS) return@request say(ui.string(R.string.screens_save_failed))
             thread(name = "edgepad-photo") {
-                val folder = keepPhoto(GalleryStore(app.contentResolver), name, shot)
+                val folder = keepPhoto(GalleryStore(app), name, shot)
                 main.post {
                     val saved = folder?.let { app.getString(R.string.capture_saved, it) }
                     say(saved ?: ui.string(R.string.screens_save_failed))
@@ -679,9 +681,10 @@ class DisplayScreen(
     private fun record() {
         if (recording != null) return endRecording()
         if (!live || !lens) return
+        if (SaveAccess.ask(ui.context, tapped = true)) return
         if (freeBytes() < FREE_MARGIN_BYTES) return say(ui.string(R.string.screens_save_failed))
         val name = fileName(FileType.MP4.extension)
-        val movie = GalleryMovie(ui.context.applicationContext.contentResolver, name, frameWidth, frameHeight)
+        val movie = GalleryMovie(ui.context.applicationContext, name, frameWidth, frameHeight)
         recording = Recording(movie)
         recordingSince = SystemClock.elapsedRealtime()
         recordingTick.run()

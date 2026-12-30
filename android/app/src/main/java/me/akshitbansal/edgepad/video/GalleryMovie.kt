@@ -1,28 +1,34 @@
 package me.akshitbansal.edgepad.video
 
-import android.content.ContentResolver
 import android.content.ContentValues
+import android.content.Context
 import android.media.MediaCodec
 import android.media.MediaFormat
 import android.media.MediaMuxer
 import android.net.Uri
+import android.os.Build
 import android.os.Environment
 import android.os.ParcelFileDescriptor
 import android.provider.MediaStore
 import android.util.Log
+import me.akshitbansal.edgepad.link.PublicFiles
+import java.io.File
 import java.io.IOException
 import java.nio.ByteBuffer
 
 /**
  * An MP4 in Movies/Edgepad, through MediaStore, which needs no storage permission for files this app creates. It is
- * pending until it is closed, so no other app sees half of it. Nothing exists before [begin].
+ * pending until it is closed, so no other app sees half of it. Nothing exists before [begin]. Android 9 writes it aside
+ * and moves it there at the end ([PublicFiles]).
  */
 internal class GalleryMovie(
-    private val resolver: ContentResolver,
+    private val context: Context,
     private val name: String,
     private val width: Int,
     private val height: Int,
 ) : Movie {
+    private val resolver = context.contentResolver
+    private var staged: File? = null
     private var uri: Uri? = null
     private var file: ParcelFileDescriptor? = null
     private var muxer: MediaMuxer? = null

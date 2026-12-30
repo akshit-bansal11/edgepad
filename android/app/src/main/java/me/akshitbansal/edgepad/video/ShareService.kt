@@ -174,7 +174,11 @@ class ShareService : Service() {
 
     private fun foreground(offer: Offer) {
         channel(this, getString(R.string.display_share_channel))
-        startForeground(NOTICE_ID, notice(offer), ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            startForeground(NOTICE_ID, notice(offer), ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION)
+        } else {
+            startForeground(NOTICE_ID, notice(offer))
+        }
     }
 
     private fun notice(offer: Offer): Notification {
@@ -341,7 +345,9 @@ class ShareService : Service() {
         }
 
         // The scope is the offer's: true only when Android could give nothing but the whole screen.
-        override fun soundAllowed(): Boolean = soundMayBeSent(offer.wholeScreen, maySendSound())
+        // Android 9 cannot capture what it plays: the laptop is told there is none, and shows no speaker.
+        override fun soundAllowed(): Boolean =
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && soundMayBeSent(offer.wholeScreen, maySendSound())
 
         /** Whether the notification says that sound is being sent. The main thread's. */
         var sounding = false

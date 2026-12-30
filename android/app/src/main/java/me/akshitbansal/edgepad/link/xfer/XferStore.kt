@@ -4,8 +4,11 @@ import android.content.ContentUris
 import android.content.ContentValues
 import android.content.Context
 import android.net.Uri
+import android.os.Build
 import android.os.StatFs
 import android.provider.MediaStore
+import me.akshitbansal.edgepad.link.PublicFiles
+import me.akshitbansal.edgepad.link.SaveAccess
 import java.io.File
 import java.io.IOException
 import java.io.InputStream
@@ -54,6 +57,7 @@ interface XferStore {
 /**
  * Parts in the app-private `incoming` folder, one subfolder a laptop ([from]), so two laptops sending a file of one
  * name and size never write into one part; the file itself in Download/Edgepad through MediaStore, at the end.
+ * Android 9 writes there itself ([PublicFiles]), asking for storage as the first file starts to arrive.
  */
 class AndroidXferStore(
     private val context: Context,
@@ -69,6 +73,7 @@ class AndroidXferStore(
         size: Long,
     ): File {
         if (!parts.isDirectory && !parts.mkdirs()) throw IOException("No incoming folder")
+        SaveAccess.ask(context, tapped = false)
         return File(parts, "$name.$size${XferLimits.PARTIAL_EXTENSION}")
     }
 
@@ -88,9 +93,10 @@ class AndroidXferStore(
         name: String,
         folder: String?,
     ): String? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return moveIn(part, name, folder)
         val resolver = context.contentResolver
         // MediaStore makes the folders of a relative path as it inserts, and only ever under Download.
-        val path = if (folder == null) FOLDER else "$FOLDER/$folder"
+        val path = pathOf(folder)
         val final = SafeName.unique(name) { taken(it, path) }
         val values =
             ContentValues().apply {
@@ -115,6 +121,22 @@ class AndroidXferStore(
         }
     }
 
+    // On the thread that saves, so the answer to Android's question can be waited for.
+    private fun moveIn(
+        part: File,
+        name: String,
+        folder: String?,
+    ): String? {
+        if (!SaveAccess.await(context)) return null
+        return try {
+            PublicFiles.publish(context, part, pathOf(folder), name)
+        } catch (e: IOException) {
+            null
+        }
+    }
+
+    private fun pathOf(folder: String?): String = if (folder == null) FOLDER else "$FOLDER/$folder"
+
     private fun displayName(uri: Uri): String? =
         context.contentResolver
             .query(uri, arrayOf(MediaStore.MediaColumns.DISPLAY_NAME), null, null, null)
@@ -124,7 +146,11 @@ class AndroidXferStore(
         name: String,
         folder: String?,
     ): SavedFile? {
-        val path = if (folder == null) FOLDER else "$FOLDER/$folder"
+        val path = pathOf(folder)
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+            val file = File(PublicFiles.folder(path), name).takeIf { it.isFile } ?: return null
+            return SavedFile(file.length(), file.lastModified()) { file.inputStream() }
+        }
         return context.contentResolver
             .query(
                 MediaStore.Downloads.EXTERNAL_CONTENT_URI,
@@ -143,13 +169,16 @@ class AndroidXferStore(
             }
     }
 
-    override fun folderTaken(name: String): Boolean = taken(name, FOLDER) || anyUnder("$FOLDER/$name/")
+    // On Android 9 the folder itself is there to be seen.
+    override fun folderTaken(name: String): Boolean =
+        taken(name, FOLDER) || (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && anyUnder("$FOLDER/$name/"))
 
     private fun taken(
         name: String,
         path: String,
-    ): Boolean =
-        context.contentResolver
+    ): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return File(PublicFiles.folder(path), name).exists()
+        return context.contentResolver
             .query(
                 MediaStore.Downloads.EXTERNAL_CONTENT_URI,
                 arrayOf(MediaStore.MediaColumns._ID),
@@ -157,6 +186,7 @@ class AndroidXferStore(
                 arrayOf(name, "$path/"),
                 null,
             )?.use { it.count > 0 } ?: false
+    }
 
     // Any file at or under [path]: a LIKE on the relative path, its own wildcards escaped (an underscore is common).
     private fun anyUnder(path: String): Boolean {

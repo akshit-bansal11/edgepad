@@ -8,6 +8,7 @@ import android.media.AudioFormat
 import android.media.AudioPlaybackCaptureConfiguration
 import android.media.AudioRecord
 import android.media.projection.MediaProjection
+import android.os.Build
 import android.util.Log
 import me.akshitbansal.edgepad.protocol.MediaWire
 import kotlin.concurrent.thread
@@ -73,6 +74,8 @@ class SoundCapture private constructor(
             onSound: () -> Unit,
             onFailed: () -> Unit,
         ): SoundCapture? {
+            // Capturing what the phone plays came with Android 10.
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return null
             // Asked here rather than through maySendSound(), so that lint sees it.
             if (context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
                 return null

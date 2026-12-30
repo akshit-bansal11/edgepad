@@ -5,6 +5,7 @@ import android.hardware.display.DisplayManager
 import android.os.PowerManager
 import android.view.Display
 import me.akshitbansal.edgepad.Settings
+import me.akshitbansal.edgepad.thermalStatusOrNone
 
 /** The highest rate this phone's screen can be chosen at. */
 fun Context.screenMaxRate(): Int {
@@ -19,7 +20,7 @@ fun Context.ownRate(settings: Settings): RateLimit {
     val power = getSystemService(PowerManager::class.java)
     val hot =
         power != null &&
-            (power.currentThermalStatus >= PowerManager.THERMAL_STATUS_MODERATE || power.isPowerSaveMode)
+            (power.thermalStatusOrNone >= PowerManager.THERMAL_STATUS_MODERATE || power.isPowerSaveMode)
     val max = if (settings.flexibleRate) screen else minOf(settings.frameRate, screen)
     return RateLimit(max, fixed = !settings.flexibleRate, hot = hot)
 }

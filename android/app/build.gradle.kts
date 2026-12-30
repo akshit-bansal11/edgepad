@@ -22,14 +22,17 @@ android {
 
     defaultConfig {
         applicationId = "me.akshitbansal.edgepad"
-        // Android 10: the Bluetooth permission split (BLUETOOTH below 12, BLUETOOTH_CONNECT from 12) is handled in code.
-        minSdk = 29
+        // Android 9, the first with the Bluetooth keyboard and mouse profile. What later Androids added is split in code
+        // (Platform.kt); CI starts the app on an Android 9 emulator.
+        minSdk = 28
         targetSdk = 37
         // The release workflow passes the name from the tag.
         versionName = providers.gradleProperty("versionName").orNull ?: "0.0.0-dev"
         versionCode = versionCodeOf(versionName.orEmpty())
         // Settings shows it; a generated string avoids PackageManager's API-33 split for reading it back.
         resValue("string", "app_version", versionName ?: "")
+        // The Android 9 emulator check in CI (src/androidTest), written on the platform alone: no test library.
+        testInstrumentationRunner = "me.akshitbansal.edgepad.SmokeRunner"
     }
 
     // direct: the GitHub APK, which updates itself. store: the same app for F-Droid and IzzyOnDroid, whose own

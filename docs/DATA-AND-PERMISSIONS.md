@@ -6,7 +6,7 @@ Everything Edgepad takes or needs, however big or small, so you know what access
 
 | Permission | What it is for | Asked? |
 |---|---|---|
-| `BLUETOOTH` | Android 10 and 11 only: connect to a laptop you already paired. Android 12 replaced it with `BLUETOOTH_CONNECT`. Never scans for or reads other Bluetooth devices. | Granted with the app; Android never asks |
+| `BLUETOOTH` | Android 9 to 11 only: connect to a laptop you already paired. Android 12 replaced it with `BLUETOOTH_CONNECT`. Never scans for or reads other Bluetooth devices. | Granted with the app; Android never asks |
 | `BLUETOOTH_CONNECT` | Android 12 and later: connect to a laptop you already paired in Android's Bluetooth settings. Never scans for or reads other Bluetooth devices. | Yes, the first time you open Devices |
 | `BLUETOOTH_ADVERTISE` | Android 12 and later: let the phone be found for two minutes when you tap Make discoverable, so a computer or TV can pair with it as a keyboard and mouse. Nothing leaves the phone except what you type or move on it. | Yes, the first time you open that page |
 | `ACCESS_LOCAL_NETWORK` | Find laptops on your own Wi-Fi and talk to them. | Yes, before the first Wi-Fi search |
@@ -21,13 +21,14 @@ Everything Edgepad takes or needs, however big or small, so you know what access
 | `SYSTEM_ALERT_WINDOW` | Only for the floating dials you switch on yourself. | Android sends you to its settings page; Edgepad never asks otherwise |
 | `WRITE_SETTINGS` | Set this phone's screen brightness from your laptop, only while Control from the laptop is on. Automatic brightness is switched off while the laptop changes it and put back when the screen stops being shown. | Android sends you to its settings page, from a notification the first time the laptop asks |
 | `VIBRATE` | Only for Haptic feedback, which you can turn off on the Accessibility page. | Granted with the app; Android never asks |
+| `WRITE_EXTERNAL_STORAGE` | Android 9 only: save what the laptop sends, captures and camera photos and recordings into Downloads, Pictures and Movies. Android 10 and later need no permission for that, and this one is not given to them. | Yes, at the first save |
 | `RECORD_AUDIO` | Android lists this as the microphone. Edgepad uses it only to send the sound other apps play, while it shows its screen on a laptop and you turned sound on at the laptop. The microphone is never used. Refusing leaves the picture working. On Android 14 and later the phone's sound is sent only when Control from the laptop is switched on, because only then does Android share the whole screen for certain; Android 13 and earlier always share the whole screen. | Once, when you agree to show this phone's screen |
 | `CAMERA` | For Scan QR on the Devices page, to read the code a laptop shows when pairing, and for a laptop you allowed, to send it the picture while it uses the camera. Nothing is recorded or saved. | Android asks the first time either needs it |
 | `FOREGROUND_SERVICE_CAMERA` | Marks the service that keeps the camera running, with its notification, while a laptop uses it. | No |
 | `FOREGROUND_SERVICE_MEDIA_PROJECTION` | Marks the service that shows this phone's screen on your laptop, only after you allow Android's prompt, with a notification that has Stop. | Android asks before every screen share |
 | `WAKE_LOCK` | Keep the phone's processor running while a laptop uses its camera with the display off, and keep Wi-Fi awake while Edgepad is in front and connected over Wi-Fi. | No |
 
-**Accessibility** is not a permission in this table either. It is a switch in Android's own settings (the service is bound with `BIND_ACCESSIBILITY_SERVICE`), used for Control from the laptop. It is off until you turn it on, both there and in Edgepad, and Edgepad taps, scrolls and types only while the laptop shows this screen. **Android 10 to 12:** it can retrieve window content, of which Edgepad reads only the focused text field, to edit it; password fields are left alone, so typing in them does not work. **Android 13 and later:** it reads no window content and types through its own input method. Nothing typed, clicked or read is logged, saved or sent anywhere.
+**Accessibility** is not a permission in this table either. It is a switch in Android's own settings (the service is bound with `BIND_ACCESSIBILITY_SERVICE`), used for Control from the laptop. It is off until you turn it on, both there and in Edgepad, and Edgepad taps, scrolls and types only while the laptop shows this screen. **Android 9 to 12:** it can retrieve window content, of which Edgepad reads only the focused text field, to edit it; password fields are left alone, so typing in them does not work. **Android 13 and later:** it reads no window content and types through its own input method. Nothing typed, clicked or read is logged, saved or sent anywhere.
 
 **Notification access** is not a permission in this table. It is a special access that Android keeps in its own settings page, and Edgepad uses it only while you have turned on Send phone notifications to laptop. Android 13 and later can block it for an app installed from a file; tap the three dots on Edgepad's App info page and choose Allow restricted settings.
 
@@ -35,7 +36,7 @@ Everything Edgepad takes or needs, however big or small, so you know what access
 
 **Voice typing** uses your phone's own speech recogniser, which may send the audio to its provider, such as Google. Edgepad does not record the microphone for it and never receives the audio, only the text.
 
-Bluetooth needs no location permission on any version, Android 10 and 11 included: Edgepad only lists the devices you already paired and opens a socket to them, and never scans for nearby devices. Pairing is done in Android's own Bluetooth settings.
+Bluetooth needs no location permission on any version, Android 9 to 11 included: Edgepad only lists the devices you already paired and opens a socket to them, and never scans for nearby devices. Pairing is done in Android's own Bluetooth settings.
 
 ## What goes between phone and laptop
 

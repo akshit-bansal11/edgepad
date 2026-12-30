@@ -14,6 +14,7 @@ import android.view.View
 import me.akshitbansal.edgepad.LaserSizes
 import me.akshitbansal.edgepad.OPAQUE
 import me.akshitbansal.edgepad.Palette
+import me.akshitbansal.edgepad.excludeSystemGestures
 import me.akshitbansal.edgepad.protocol.Frame
 import me.akshitbansal.edgepad.surface.Letterbox
 import me.akshitbansal.edgepad.surface.PenTool

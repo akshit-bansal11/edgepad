@@ -768,6 +768,9 @@ class MainActivity :
     override fun onResume() {
         super.onResume()
         Consents.returned()
+        // Android 9 has no "top resumed": only one activity is resumed at a time there, so resume and pause say it.
+        // Posted, so that a relaunch under a question, which resumes and pauses at once, never counts as on top.
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) main.post(resumedOnTop)
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -811,6 +814,10 @@ class MainActivity :
 
     override fun onPause() {
         super.onPause()
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+            main.removeCallbacks(resumedOnTop)
+            topChanged(false)
+        }
         gamepad?.stopTurning()
         // The camera runs only while the scanner is on screen and the app is in front.
         scanner?.close()
@@ -827,9 +834,16 @@ class MainActivity :
     // A relaunch under a system question resumes, but is never on top, so this is what says the question went.
     override fun onTopResumedActivityChanged(isTopResumedActivity: Boolean) {
         super.onTopResumedActivityChanged(isTopResumedActivity)
-        Consents.onTop(isTopResumedActivity)
-        onTop = isTopResumedActivity
-        if (isTopResumedActivity) openBrightnessPage()
+        topChanged(isTopResumedActivity)
+    }
+
+    private val main = Handler(Looper.getMainLooper())
+    private val resumedOnTop = Runnable { topChanged(true) }
+
+    private fun topChanged(top: Boolean) {
+        Consents.onTop(top)
+        onTop = top
+        if (top) openBrightnessPage()
     }
 
     // A copy made in another app is readable only once this window has focus.

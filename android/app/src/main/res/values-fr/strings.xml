@@ -686,4 +686,6 @@
   <string name="qr_other_address">Ce code QR indique une autre adresse pour un ordinateur déjà associé. Il n’a pas été utilisé.</string>
   <string name="camera_denied">L’accès à l’appareil photo est désactivé pour Edgepad. Autorisez-le dans les réglages d’Android ou saisissez le code.</string>
   <string name="clipboard_too_large">Le texte copié dépasse %1$d MB, il n’a donc pas été envoyé.</string>
+  <string name="display_share_no_sound">Le son de ce téléphone nécessite Android 10.</string>
+  <string name="save_access_refused">Autorisez l\'accès au stockage pour enregistrer des fichiers sur Android 9.</string>
 </resources>

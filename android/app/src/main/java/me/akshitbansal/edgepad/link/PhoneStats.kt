@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.os.BatteryManager
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
@@ -143,6 +144,8 @@ class PhoneStats(
     }
 
     private fun watchThermal(): AutoCloseable {
+        // Android 9 has no thermal status: it stays unknown.
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return AutoCloseable {}
         val pm = context.getSystemService(PowerManager::class.java)
         val listener =
             PowerManager.OnThermalStatusChangedListener {

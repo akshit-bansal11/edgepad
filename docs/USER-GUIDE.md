@@ -58,12 +58,19 @@ The app is a self-contained single file, so .NET need not be installed. It does 
 
 On Wayland, the layer annotate draws on runs under XWayland and the compositor may ignore its always-on-top request, so annotate is best effort: Edgepad offers it to the phone only when it can work, and the phone hides the Annotate tile otherwise. The shortcuts behind task view, show desktop, search, notifications and switching desktops differ per desktop; the GNOME and KDE tables were written from memory and are unverified, and on any other desktop those actions do nothing. Macros are edited under **Macros…** in the tray menu.
 
-### Phone (Android 10 or later)
+### Phone (Android 9 or later)
+
+On Android 9 a few things differ:
+
+- The phone's sound does not reach the laptop: Android can capture what it plays only from 10. Everything else about showing the phone works.
+- The first save asks for storage access (files from the laptop, captures, camera photos and recordings). If you refuse, nothing is saved; tap the save again, or allow it in Android's app settings.
+- Stats shows no thermal state, the Quick Settings tile has no second line, and the home-screen widgets need Android 12, as on 10 and 11.
+- Android's screen capture question offers **Don't show again**. Edgepad still asks you itself before every share a laptop requests.
 
 The store build, `Edgepad-<version>-store.apk` (the one F-Droid and IzzyOnDroid serve), is the same app without the updater and without the install permissions; the store updates it.
 
 1. Download `Edgepad-<version>.apk` on the phone and open it. Allow installing from this source if asked.
-2. On first run, allow the **Nearby devices** permission (Android 12 and later; on Android 10 and 11 Bluetooth is granted with the app). Edgepad uses it to see the laptops already paired over Bluetooth and, if you turn Wi-Fi and USB on, to find laptops on your network.
+2. On first run, allow the **Nearby devices** permission (Android 12 and later; on Android 9 to 11 Bluetooth is granted with the app). Edgepad uses it to see the laptops already paired over Bluetooth and, if you turn Wi-Fi and USB on, to find laptops on your network.
 3. Every later release installs over the previous one; settings are kept. From 3.3.0 the app fetches them itself: **Settings › About Edgepad** says when a newer release exists, and a tap downloads and installs it. Update the laptop app to the same release.
 
 ## Use
@@ -246,7 +253,7 @@ On Windows 11 it is a Windows virtual camera. On Windows 10 (version 2004 and la
 
 #### The phone's screen on the laptop
 
-On a Windows laptop, **Show phone screen** in the tray menu (or starting it on the phone) shows the phone in a window, over Wi-Fi or USB. To use the phone from that window, turn on **Control from the laptop** in Edgepad's Settings on the phone. Then click and drag, scroll with the wheel or touchpad, and type. Shift and the wheel scrolls sideways. On Edgepad's own trackpad area the laptop's mouse does nothing. A right click is Back and a middle click is Home. Escape is Back; close the window with its cross or Alt+F4. Ctrl+V types the laptop's clipboard text, up to 16 KB. It ends with the share, when the phone locks and when you turn the switch off. On Android 14 and later the switch must be on before the screen is shared: turn it on, then show the screen again. On Android 10 to 12, typing in password fields does not work.
+On a Windows laptop, **Show phone screen** in the tray menu (or starting it on the phone) shows the phone in a window, over Wi-Fi or USB. To use the phone from that window, turn on **Control from the laptop** in Edgepad's Settings on the phone. Then click and drag, scroll with the wheel or touchpad, and type. Shift and the wheel scrolls sideways. On Edgepad's own trackpad area the laptop's mouse does nothing. A right click is Back and a middle click is Home. Escape is Back; close the window with its cross or Alt+F4. Ctrl+V types the laptop's clipboard text, up to 16 KB. It ends with the share, when the phone locks and when you turn the switch off. On Android 14 and later the switch must be on before the screen is shared: turn it on, then show the screen again. On Android 9 to 12, typing in password fields does not work.
 
 A bar above the picture has Back, Home, Recent apps, Notifications, the phone's volume and brightness (a slider under each button, or the mouse wheel over it), Screenshot, full screen and, while the phone offers its sound, the speaker button. The first six need **Control from the laptop**, and brightness also needs Android's **Modify system settings** permission, which the phone asks for in a notification. F6 puts the keyboard on the bar. F11 or its button fills the monitor; the bar comes back when the mouse reaches the top edge. Without Control from the laptop, Escape first leaves full screen, and only a second one closes the window; with it, Escape stays Back.
 

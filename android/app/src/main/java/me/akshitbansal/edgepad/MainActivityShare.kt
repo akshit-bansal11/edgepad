@@ -75,7 +75,8 @@ private fun MainActivity.shareNotificationsAnswered(code: Int) {
 // whole screen. Asked until it is answered once; a no leaves the share as it was, without its sound.
 private fun MainActivity.askSoundThenCapture(code: Int) {
     val whole = asksWholeScreen(Build.VERSION.SDK_INT, LaptopControlService.allowed(this))
-    if (!whole || settings.soundAsked || maySendSound()) return putCaptureQuestion(code)
+    val canSend = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
+    if (!canSend || !whole || settings.soundAsked || maySendSound()) return putCaptureQuestion(code)
     soundCode = code
     askPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), code)
 }
@@ -102,6 +103,7 @@ internal fun MainActivity.captureAnswered(
     val asked = RemoteStreams.asks.captured(code, allowed)
     if (!allowed) note(R.string.display_share_denied)
     if (asked == null || data == null) return
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) note(R.string.display_share_no_sound)
     val laptop = manager.laptops.firstOrNull { it.id == asked.id }
     val link = laptop?.link
     if (laptop == null || link == null) return

@@ -7,8 +7,10 @@ import android.content.res.Configuration
 import android.graphics.Insets
 import android.graphics.Rect
 import android.graphics.RectF
+import android.net.wifi.WifiManager
 import android.os.Build
 import android.os.Bundle
+import android.os.PowerManager
 import android.util.DisplayMetrics
 import android.view.HapticFeedbackConstants
 import android.view.View
@@ -20,7 +22,7 @@ import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityNodeProvider
 import java.util.WeakHashMap
 
-// The few places where Android 10 (minSdk 29) has no API that Android 11, 12 or 13 added. Each one keeps the
+// The few places where Android 9 (minSdk 28) has no API that a later Android added. Each one keeps the
 // newer call behind its version check and does the older equivalent below it; nothing here suppresses a NewApi.
 
 /**
@@ -388,6 +390,26 @@ fun Context.withNight(dark: Boolean): Context {
     config.uiMode = (config.uiMode and Configuration.UI_MODE_NIGHT_MASK.inv()) or night
     return createConfigurationContext(config)
 }
+
+/** Keeps Wi-Fi from dozing: low latency from Android 10, and on 9 its closest, the high performance lock. */
+@Suppress("DEPRECATION")
+val wifiAwakeMode: Int
+    get() =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            WifiManager.WIFI_MODE_FULL_LOW_LATENCY
+        } else {
+            WifiManager.WIFI_MODE_FULL_HIGH_PERF
+        }
+
+/** Keeps the system's swipes off [rects]. Android 9 has no gesture navigation, so there is nothing to keep off. */
+fun View.excludeSystemGestures(rects: List<Rect>) {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) systemGestureExclusionRects = rects
+}
+
+/** How hot the phone says it is; Android 9 does not say, which reads as [PowerManager.THERMAL_STATUS_NONE]. */
+val PowerManager.thermalStatusOrNone: Int
+    get() =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) currentThermalStatus else PowerManager.THERMAL_STATUS_NONE
 
 /** A tap that opens the app: the link's notice and the home-screen widgets share it. */
 fun openAppIntent(context: Context): PendingIntent =

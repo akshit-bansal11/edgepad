@@ -3,6 +3,7 @@ package me.akshitbansal.edgepad.link
 import android.content.Context
 import android.net.wifi.WifiManager
 import android.util.Log
+import me.akshitbansal.edgepad.wifiAwakeMode
 
 private const val TAG = "WifiAwake"
 
@@ -16,7 +17,7 @@ class WifiAwake(
     private val lock =
         context.applicationContext
             .getSystemService(WifiManager::class.java)
-            ?.createWifiLock(WifiManager.WIFI_MODE_FULL_LOW_LATENCY, "edgepad:link")
+            ?.createWifiLock(wifiAwakeMode, "edgepad:link")
             ?.apply { setReferenceCounted(false) }
     private var refused = false
 

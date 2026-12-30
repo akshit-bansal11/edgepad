@@ -8,6 +8,7 @@ import me.akshitbansal.edgepad.CornerPosition
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.cornerRadius
+import me.akshitbansal.edgepad.excludeSystemGestures
 import me.akshitbansal.edgepad.fitText
 import me.akshitbansal.edgepad.protocol.OutputKind
 import me.akshitbansal.edgepad.surface.ControlSurface.Companion.CAPTION_PAD_X_DP

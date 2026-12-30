@@ -71,6 +71,63 @@ jobs:
           path: android/app/build/outputs/apk/*/debug/*.apk
           if-no-files-found: error
 
+  # The phone app on Android 9, the oldest it supports: installed on an emulator, where src/androidTest refuses and then
+  # allows the storage question, saves a picture, a movie and a file, and opens every screen. Any crash fails it.
+  android-9:
+    needs: changes
+    if: needs.changes.outputs.android == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      IMAGE: system-images;android-28;default;x86_64
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/wrapper-validation@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+      - name: Build the app and its check
+        working-directory: android
+        run: ./gradlew --no-daemon assembleDirectDebug assembleDirectDebugAndroidTest
+      - name: Let the emulator use KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Start Android 9
+        run: |
+          tools="$ANDROID_HOME/cmdline-tools/latest/bin"
+          # yes ends on a broken pipe, which pipefail would report as the step failing.
+          set +o pipefail
+          yes | "$tools/sdkmanager" --install "$IMAGE" emulator platform-tools > /dev/null
+          set -o pipefail
+          echo no | "$tools/avdmanager" create avd --name api28 --package "$IMAGE" --device pixel
+          nohup "$ANDROID_HOME/emulator/emulator" -avd api28 -no-window -no-audio -no-boot-anim -no-snapshot \
+            -gpu swiftshader_indirect > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          adb="$ANDROID_HOME/platform-tools/adb"
+          timeout 300 "$adb" wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' \
+            || { cat "$RUNNER_TEMP/emulator.log"; exit 1; }
+          "$adb" shell input keyevent 82
+      - name: Run the check
+        working-directory: android/app/build/outputs/apk
+        run: |
+          adb="$ANDROID_HOME/platform-tools/adb"
+          "$adb" install direct/debug/*.apk
+          "$adb" install androidTest/direct/debug/*.apk
+          out=$("$adb" shell am instrument -w me.akshitbansal.edgepad.test/me.akshitbansal.edgepad.SmokeRunner)
+          echo "$out"
+          "$adb" logcat -d -s Smoke:V Edgepad:V AndroidRuntime:E
+          # am instrument exits 0 whatever happened: only the check's own word for it counts.
+          grep -q 'INSTRUMENTATION_RESULT: smoke=passed' <<< "$out"
+          if "$adb" logcat -d -s AndroidRuntime:E | grep -q 'me.akshitbansal.edgepad'; then
+            echo "::error::Edgepad crashed."
+            exit 1
+          fi
+
   # The shared core on Linux, where the Linux app will run it: catches anything that only passed because
   # Windows was forgiving (path case, file locks, line endings).
   core:
@@ -750,6 +807,7 @@ jobs:
     outputs:
       site: ${{ steps.diff.outputs.site }}
       apps: ${{ steps.diff.outputs.apps }}
+      android: ${{ steps.diff.outputs.android }}
       camera: ${{ steps.diff.outputs.camera }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -761,7 +819,7 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha }}
         run: |
           if [ -z "$BASE" ]; then
-            printf 'site=true\napps=true\ncamera=true\n' >> "$GITHUB_OUTPUT"
+            printf 'site=true\napps=true\nandroid=true\ncamera=true\n' >> "$GITHUB_OUTPUT"
             exit 0
           fi
           # --no-renames: a renamed file is listed at both paths, so moving code to a .md name cannot skip the app jobs.
@@ -776,6 +834,11 @@ jobs:
             echo "apps=true" >> "$GITHUB_OUTPUT"
           else
             echo "apps=false" >> "$GITHUB_OUTPUT"
+          fi
+          if grep -qE '^(android/|protocol/|\.github/workflows/ci\.yml$)' <<< "$files"; then
+            echo "android=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "android=false" >> "$GITHUB_OUTPUT"
           fi
           if grep -qE '^(camera/|\.github/workflows/camera\.yml$)' <<< "$files"; then
             echo "camera=true" >> "$GITHUB_OUTPUT"
@@ -824,7 +887,7 @@ jobs:
 
   ci-ok:
     if: always()
-    needs: [android, core, linux, linux-arm64, windows, installer, lockfiles, macos, macos-app, plugin, design-doc, icons, secrets, video-sound, video-render, video, changes, site, dependency-review, pr-title, camera]
+    needs: [android, android-9, core, linux, linux-arm64, windows, installer, lockfiles, macos, macos-app, plugin, design-doc, icons, secrets, video-sound, video-render, video, changes, site, dependency-review, pr-title, camera]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

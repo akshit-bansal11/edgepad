@@ -1,29 +1,34 @@
 package me.akshitbansal.edgepad.link
 
-import android.content.ContentResolver
 import android.content.ContentValues
+import android.content.Context
 import android.net.Uri
+import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
 import android.util.Log
 import me.akshitbansal.edgepad.protocol.FileType
 import java.io.BufferedOutputStream
+import java.io.File
 import java.io.IOException
 import java.io.OutputStream
 
 /**
  * Captures from the laptop, into the phone's gallery: Pictures/Edgepad for an image and Movies/Edgepad for a video.
- * Through MediaStore, which needs no storage permission for files this app creates (minSdk is 29). Each file is
+ * Through MediaStore, which needs no storage permission for files this app creates. Each file is
  * inserted as pending, so no other app sees it until [FileInbox] has checked its hash, and a file that fails is
- * deleted rather than left half-written in the gallery.
+ * deleted rather than left half-written in the gallery. Android 9 goes through [PublicFiles] instead.
  */
 class GalleryStore(
-    private val resolver: ContentResolver,
+    private val context: Context,
 ) : FileInbox.Store {
+    private val resolver get() = context.contentResolver
+
     override fun open(
         name: String,
         type: FileType,
     ): FileInbox.Pending? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return staged(name, if (type.video) MOVIES else PICTURES)
         val (collection, folder) =
             if (type.video) {
                 MediaStore.Video.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY) to MOVIES
@@ -57,6 +62,46 @@ class GalleryStore(
             // The gallery refused the type or the folder.
             Log.w(TAG, "Could not create a gallery file", e)
             null
+        }
+    }
+
+    private fun staged(
+        name: String,
+        folder: String,
+    ): FileInbox.Pending? =
+        try {
+            Staged(PublicFiles.stage(context), name, folder)
+        } catch (e: IOException) {
+            Log.w(TAG, "Could not create a gallery file", e)
+            null
+        }
+
+    private inner class Staged(
+        private val file: File,
+        private val name: String,
+        private val folder: String,
+    ) : FileInbox.Pending {
+        private val out = BufferedOutputStream(file.outputStream(), BUFFER_BYTES)
+
+        override fun write(bytes: ByteArray) = out.write(bytes)
+
+        override fun publish(): String {
+            out.close()
+            try {
+                PublicFiles.publish(context, file, folder, name)
+            } finally {
+                file.delete()
+            }
+            return folder
+        }
+
+        override fun discard() {
+            try {
+                out.close()
+            } catch (e: IOException) {
+                // Thrown away either way.
+            }
+            file.delete()
         }
     }
 

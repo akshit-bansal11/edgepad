@@ -96,7 +96,12 @@ class LinkService : Service() {
                 Log.w("Edgepad", "The camera type was not allowed", e)
             }
         }
-        startForeground(NOTICE_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            startForeground(NOTICE_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE)
+        } else {
+            // Android 9's services have no type.
+            startForeground(NOTICE_ID, notification)
+        }
         cameraHeld = !typed
     }
 

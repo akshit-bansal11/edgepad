@@ -668,4 +668,6 @@
   <string name="qr_other_address">यह QR कोड पहले से पेयर किए गए लैपटॉप का अलग पता बताता है। इसका इस्तेमाल नहीं किया गया।</string>
   <string name="camera_denied">Edgepad के लिए कैमरा बंद है। Android की सेटिंग में इसे अनुमति दें, या कोड डालें।</string>
   <string name="clipboard_too_large">कॉपी किया गया टेक्स्ट %1$d MB से बड़ा है, इसलिए नहीं भेजा गया।</string>
+  <string name="display_share_no_sound">इस फ़ोन की आवाज़ के लिए Android 10 चाहिए।</string>
+  <string name="save_access_refused">Android 9 पर फ़ाइलें सहेजने के लिए स्टोरेज की अनुमति दें।</string>
 </resources>

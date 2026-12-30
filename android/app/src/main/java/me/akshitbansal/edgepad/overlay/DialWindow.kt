@@ -8,6 +8,7 @@ import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
 import me.akshitbansal.edgepad.buzz
+import me.akshitbansal.edgepad.excludeSystemGestures
 import me.akshitbansal.edgepad.surface.Dial
 import me.akshitbansal.edgepad.surface.DialSlide
 import me.akshitbansal.edgepad.surface.Perimeter

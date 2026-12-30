@@ -16,6 +16,7 @@ import me.akshitbansal.edgepad.Type
 import me.akshitbansal.edgepad.link.CaptureInbox
 import me.akshitbansal.edgepad.link.FileInbox
 import me.akshitbansal.edgepad.link.LaptopState
+import me.akshitbansal.edgepad.link.SaveAccess
 import me.akshitbansal.edgepad.protocol.ActionId
 import me.akshitbansal.edgepad.protocol.CaptureStateToken
 import me.akshitbansal.edgepad.protocol.CaptureStatus
@@ -172,6 +173,9 @@ class CaptureScreen(
                         // Record is the one that goes on running: filled, apart from the two single shots.
                         if (action == ActionId.CAPTURE_RECORD) Ui.Style.FILLED else Ui.Style.OUTLINED,
                     ) {
+                        // A file that could not be saved is not asked for: Android 9 asks for storage first.
+                        val toPhone = CaptureInbox.target == CaptureTarget.PHONE
+                        if (toPhone && SaveAccess.ask(ui.context, tapped = true)) return@button
                         // Before the send, so the file this action may bring back always finds its permit.
                         CaptureInbox.permit(action)
                         val startsRecording = action == ActionId.CAPTURE_RECORD && recordDrags && !running
