@@ -11,7 +11,7 @@
   const ZONES = {
     '1080x1350': { head: { x: 540, y: 64, w: 920, h: 300 }, up: { cx: 540, top: 560, s: 1.5 }, post: { sub: 420, url: 486, size: 122 } },
     '1600x900': { head: { x: 450, y: 190, w: 780, h: 400 }, up: { cx: 1215, top: 90, s: 1.3 }, post: { sub: 660, url: 740, size: 140 } },
-    '1080x1920': { head: { x: 540, y: 236, w: 776, h: 300 }, mid: { x: 152, y: 560, w: 776, h: 400 }, cap: { x: 540, y: 1050 }, low: { x: 70, y: 1140, w: 940, h: 450 }, up: { cx: 540, top: 570, s: 1.45 }, zoom: { left: 33, top: 620, s: 2.6 }, peek: { cx: 540, top: 1150, s: 2.2 }, timer: { dy: 450, r: 270 }, rep: 540, pad: { cy: 790, s: 1.03 } },
+    '1080x1920': { head: { x: 540, y: 236, w: 776, h: 300 }, mid: { x: 152, y: 560, w: 776, h: 400 }, cap: { x: 540, y: 1050 }, low: { x: 70, y: 1140, w: 940, h: 450 }, up: { cx: 540, top: 570, s: 1.45 }, zoom: { left: 33, top: 620, s: 2.6 }, peek: { cx: 540, top: 1150, s: 2.2 }, timer: { dy: 450, r: 270 }, rep: 540, pad: { cy: 808, s: 0.94 } },
     '1080x1440': { head: { x: 540, y: 84, w: 888, h: 250 }, mid: { x: 96, y: 350, w: 888, h: 400 }, cap: { x: 540, y: 850 }, low: { x: 70, y: 925, w: 940, h: 450 }, up: { cx: 540, top: 370, s: 1.1 }, zoom: { left: 96, top: 480, s: 2.3 }, peek: { cx: 540, top: 935, s: 2.1 }, timer: { dy: 416, r: 240 }, rep: 500 },
     '1920x1080': { head: { x: 510, y: 130, w: 780, h: 300 }, mid: { x: 120, y: 440, w: 780, h: 400 }, cap: { x: 510, y: 950 }, low: { x: 980, y: 200, w: 860, h: 680 }, up: { cx: 1420, top: 70, s: 1.12 }, zoom: { left: 960, top: 140, s: 2.3 }, peek: { cx: 1420, top: 260, s: 2.0 }, timer: { dy: 450, r: 250 }, rep: 540 },
   };
@@ -274,7 +274,7 @@
     { key: 0.8, cap: 'Give it twenty', pose: peek, screen: () => surface(), art: (p) => { headline(['Give it']); timer(mid().cx, Z.head.y + Z.timer.dy, Z.timer.r, seg(p, 0, 0.8)); } },
     { key: 0.6, cap: 'Turn Bluetooth off', pose: peek, screen: () => surface({ media: false }), art: (p) => { headline(['Does it', '*reconnect?*']); const m = mid(); laptop(m.cx, m.y, 440, { dim: seg(p, 0.3, 0.5) }); reach(m); } },
     { key: 0.66, cap: 'Turn a corner', pose: upright, screen: (p) => surface({ vol: lerp(40, 68, seg(p, 0.4, 0.8)), arm: 'VOL', ...(p < 0.5 ? drag(0.02) : drag(seg(p, 0.5, 0.75) * 0.45)) }), art: () => headline(['Scroll. Type.', '*Turn.* Send.']) },
-    { key: 0.75, cap: 'tell me that', pose: () => (Z.pad ? { cx: Z.head.x, cy: Z.pad.cy, w: 844, h: 390, s: Z.pad.s } : sideways()), screen: (p) => gamepad(lerp(1, 0.5, seg(p, 0.2, 0.8))), art: (p) => { headline(['Ugly?', 'Cramped?', '*Slow?*'], { size: 150 }); } },
+    { key: 0.75, cap: 'tell me that', pose: () => (Z.pad ? { cx: Z.head.x, cy: Z.pad.cy, w: 844, h: 390, s: Z.pad.s } : sideways()), screen: (p) => gamepad(lerp(1, 0.5, seg(p, 0.2, 0.8))), art: (p) => { headline(['Ugly?', 'Cramped?', '*Slow?*'], { size: Z.pad ? 118 : 150 }); } },
     { key: 0.85, cap: 'and what went', pose: peek, screen: () => surface(), art: (p) => { headline(['*Send* me']); const m = mid(); report(m.cx - 360, Z.head.y + 175, 720, Z.rep, 'Test report', ['Your phone', 'Your laptop', 'What broke'], seg(p, 0.1, 0.9)); } },
     { key: 0.7, cap: 'in the release', pose: peek, screen: () => surface(), art: (p) => {
       headline(['Testers are', '*credited.*']);
@@ -297,16 +297,16 @@
     { key: 0.55, cap: 'becomes the trackpad', pose: () => sideways(), screen: (p) => (p < 0.33 ? surface() : p < 0.75 ? keyboard : surface()), art: (p) => { ident(); modes(p < 0.33 ? 0 : p < 0.75 ? 1 : 3); } },
     { key: 0.75, cap: 'so I need', pose: peek, screen: () => surface(), art: (p) => { headline(['Mac: in', '*testing* too.']); const m = mid(); ctx.save(); laptop(m.cx - 205, m.y + 60, 320, { label: 'Linux', mark: 'open' }); laptop(m.cx + 205 + (1 - ease(seg(p, 0, 0.35))) * 200, m.y + 60, 320, { label: 'Mac', mark: 'open', a: seg(p, 0, 0.25) }); ctx.restore(); } },
     { key: 0.8, cap: 'and an Android', pose: peek, screen: () => surface(), art: (p) => { headline(['Mac or Linux?']); timer(mid().cx, Z.head.y + Z.timer.dy, Z.timer.r, seg(p, 0, 0.8)); } },
-    { key: 0.7, cap: 'Turn the volume', pose: peek, screen: (p) => surface({ vol: lerp(34, 78, seg(p, 0.55, 0.95)), arm: 'VOL', fingers: [{ x: lerp(300, 520, seg(p, 0.15, 0.55)), y: lerp(230, 150, seg(p, 0.15, 0.55)) }].map((f) => (p > 0.55 ? { x: 30, y: lerp(36, 130, seg(p, 0.55, 0.95)) } : f)) }), art: (p) => { headline(['Pair. Move.', '*Turn.*']); laptop(mid().cx, mid().y + 10, 540, { pointer: [lerp(0.25, 0.65, seg(p, 0.15, 0.55)), lerp(0.6, 0.3, seg(p, 0.15, 0.55))] }); } },
+    { key: 0.7, cap: 'Turn the volume', pose: peek, screen: (p) => surface({ vol: lerp(34, 78, seg(p, 0.55, 0.95)), arm: 'VOL', fingers: [{ x: lerp(300, 520, seg(p, 0.15, 0.55)), y: lerp(230, 150, seg(p, 0.15, 0.55)) }].map((f) => (p > 0.55 ? { x: 16, y: lerp(36, 130, seg(p, 0.55, 0.95)) } : f)) }), art: (p) => { headline(['Pair. Move.', '*Turn.*']); laptop(mid().cx, mid().y + 10, 540, { pointer: [lerp(0.25, 0.65, seg(p, 0.15, 0.55)), lerp(0.6, 0.3, seg(p, 0.15, 0.55))] }); } },
     { key: 0.65, cap: 'wake it', pose: peek, screen: () => surface({ media: false }), art: (p) => {
       headline(['Sleep. Wake.', '*Reconnect?*']);
       const m = mid();
       laptop(m.cx, m.y, 440, { dim: p < 0.45 ? 1 : 0 });
       reach(m);
-      txt('?', m.cx + 270, Z.cap.y + 56, 160, INK);
+      txt('?', m.cx + 270, W < H ? Z.cap.y + 56 : m.y + 110, W < H ? 160 : 120, INK);
     } },
     { key: 0.75, cap: 'you saw', pose: peek, screen: () => surface(), art: (p) => { headline(['*Worked?*', 'Broke?']); const m = mid(), y = m.y + 10; report(m.cx - 388, y + 40, 374, 260, 'It worked', ['Your distro'], 0); report(m.cx + 14, y + 40, 374, 260, 'It broke', ['What you saw'], 0); } },
-    { key: 0.85, cap: 'release notes', pose: peek, screen: () => surface(), art: (p) => { ['Free.', 'Open source.', 'Testers *credited.*'].forEach((s, i) => p * 1.4 >= i * 0.3 && headline([s], { y: Z.head.y + 90 + i * 200, size: 120 })); txt('getedgepad.com', Z.head.x, Z.head.y + 710, 52, GREY, 'Bold'); } },
+    { key: 0.85, cap: 'release notes', pose: peek, screen: () => surface(), art: (p) => { ['Free.', 'Open source.', 'Testers *credited.*'].forEach((s, i) => p * 1.4 >= i * 0.3 && headline([s], { y: Z.head.y + 90 + i * 200, size: 120 })); txt('getedgepad.com', Z.head.x, Z.head.y + 655, 52, GREY, 'Bold'); } },
     { key: 0.7, cap: 'You tell me', pose: peek, screen: () => surface(), art: (p) => { linux(p); txt('getedgepad.com', Z.head.x, Z.mid.y + 390, 52, GREY, 'Bold'); } },
   ];
 
