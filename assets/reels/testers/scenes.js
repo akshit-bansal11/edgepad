@@ -9,11 +9,11 @@
   let ctx, W, H, Z;
 
   const ZONES = {
-    '1080x1350': { head: { x: 540, y: 64, w: 920, h: 300 }, up: { cx: 540, top: 560, s: 1.5 }, post: { sub: 420, url: 486, size: 122 } },
-    '1600x900': { head: { x: 450, y: 190, w: 780, h: 400 }, up: { cx: 1215, top: 90, s: 1.3 }, post: { sub: 660, url: 740, size: 140 } },
-    '1080x1920': { head: { x: 540, y: 236, w: 776, h: 300 }, mid: { x: 152, y: 560, w: 776, h: 400 }, cap: { x: 540, y: 1050 }, low: { x: 70, y: 1140, w: 940, h: 450 }, up: { cx: 540, top: 570, s: 1.45 }, zoom: { left: 33, top: 620, s: 2.6 }, peek: { cx: 540, top: 1150, s: 2.2 }, timer: { dy: 450, r: 270 }, rep: 540, pad: { cy: 808, s: 0.94 } },
-    '1080x1440': { head: { x: 540, y: 84, w: 888, h: 250 }, mid: { x: 96, y: 350, w: 888, h: 400 }, cap: { x: 540, y: 850 }, low: { x: 70, y: 925, w: 940, h: 450 }, up: { cx: 540, top: 370, s: 1.1 }, zoom: { left: 96, top: 480, s: 2.3 }, peek: { cx: 540, top: 935, s: 2.1 }, timer: { dy: 416, r: 240 }, rep: 500 },
-    '1920x1080': { head: { x: 510, y: 130, w: 780, h: 300 }, mid: { x: 120, y: 440, w: 780, h: 400 }, cap: { x: 510, y: 950 }, low: { x: 980, y: 200, w: 860, h: 680 }, up: { cx: 1420, top: 70, s: 1.12 }, zoom: { left: 960, top: 140, s: 2.3 }, peek: { cx: 1420, top: 260, s: 2.0 }, timer: { dy: 450, r: 250 }, rep: 540 },
+    '1080x1350': { head: { x: 540, y: 64, w: 920, h: 300 }, up: { cx: 540, top: 596, s: 1.5 }, post: { id: 400, ask: 468, url: 532, size: 122, idSize: 42 } },
+    '1600x900': { head: { x: 450, y: 190, w: 780, h: 400 }, up: { cx: 1215, top: 90, s: 1.3 }, post: { id: 570, ask: 644, url: 730, size: 140, idSize: 36 } },
+    '1080x1920': { head: { x: 540, y: 236, w: 776, h: 300 }, mid: { x: 152, y: 560, w: 776, h: 400 }, cap: { x: 540, y: 1050 }, up: { cx: 540, top: 570, s: 1.45 }, zoom: { left: 33, top: 620, s: 2.6 }, peek: { cx: 540, top: 1150, s: 2.2 }, timer: { dy: 450, r: 270 }, rep: 540 },
+    '1080x1440': { head: { x: 540, y: 84, w: 888, h: 250 }, mid: { x: 96, y: 350, w: 888, h: 400 }, cap: { x: 540, y: 850 }, up: { cx: 540, top: 370, s: 1.1 }, zoom: { left: 96, top: 480, s: 2.3 }, peek: { cx: 540, top: 935, s: 2.1 }, timer: { dy: 416, r: 240 }, rep: 500 },
+    '1920x1080': { head: { x: 510, y: 130, w: 780, h: 300 }, mid: { x: 120, y: 440, w: 780, h: 400 }, cap: { x: 510, y: 950 }, up: { cx: 1420, top: 70, s: 1.12 }, zoom: { left: 960, top: 140, s: 2.3 }, peek: { cx: 1420, top: 260, s: 2.0 }, timer: { dy: 450, r: 250 }, rep: 540 },
   };
 
   // ---- drawing ----
@@ -64,7 +64,6 @@
   }
 
   // ---- where the app at 5.6.0 differs from the shared port ----
-  const PAD_LABELS = { lstick: 'L stick', rstick: 'R stick', dpad: 'D-pad' };
   // A 24 x 24 icon of the app's, stroke 1.75, centred on (cx, cy).
   function glyph(d, cx, cy, color) {
     ctx.save();
@@ -88,10 +87,7 @@
   const zoomed = () => ({ cx: Z.zoom.left + (390 * Z.zoom.s) / 2, cy: Z.zoom.top + (844 * Z.zoom.s) / 2, w: 390, h: 844, s: Z.zoom.s });
   // The phone's top, large, running off the bottom: the corner dials and the top row readable.
   const peek = () => ({ cx: Z.peek.cx, cy: Z.peek.top + (844 * Z.peek.s) / 2, w: 390, h: 844, s: Z.peek.s });
-  const sideways = () => {
-    const b = Z.low, s = Math.min(b.w / 870, b.h / 416);
-    return { cx: b.x + b.w / 2, cy: b.y + b.h / 2, w: 844, h: 390, s };
-  };
+  const support = () => (W < H ? { ...peek(), cy: peek().cy + 90 } : peek());
   function phone(pose, screen) {
     const { cx, cy, w, h, s } = pose;
     ctx.save();
@@ -112,7 +108,7 @@
     ctx.restore();
   }
 
-  // The trackpad surface (ported renderer): four corner dials, now playing, transport.
+  // The main surface (ported renderer): four corner dials, now playing, transport.
   function surface(o = {}) {
     return (w, h) => {
       const vol = o.vol ?? 62;
@@ -126,22 +122,6 @@
       topRow(w);
     };
   }
-  const keyboard = (w, h) => {
-    ctx.fillStyle = rgba(pal.bg);
-    ctx.fillRect(0, 0, w, h);
-    EP.screens.keyboard(ctx, w, h, pal, 0, { demo: false });
-    // 5.6.0 has a dictation mic before the keyboard button (KeyboardScreen.kt).
-    glyph('M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3ZM6 11a6 6 0 0 0 12 0M12 17v4', w - 124, 54, pal.accent);
-  };
-  const gamepad = (shrink = 1) => (w, h) => {
-    ctx.fillStyle = rgba(pal.bg);
-    ctx.fillRect(0, 0, w, h);
-    const controls = EP.gamepadLayout('xbox', w, h).map((c) => {
-      const small = ['start', 'back', 'l3', 'r3'].includes(c.id) ? 48 / 44 : 1; // GamepadLayout.kt START_SIZE_DP
-      return { ...c, label: PAD_LABELS[c.id] || c.label, rw: c.rw * shrink * small, rh: c.rh * shrink * small };
-    });
-    EP.drawPad(ctx, w, h, pal, controls, {});
-  };
   // A finger on the top-left corner dial, dragged down the left edge; the level stops at 100 while the finger goes on.
   const drag = (k) => {
     const y = lerp(34, 250, k), x = lerp(34, 22, Math.min(1, k * 2));
@@ -150,7 +130,7 @@
   };
 
   // ---- the other objects ----
-  function laptop(cx, y, w, { dim = 0, label = '', mark = null, a = 1, pointer = null, size = 46 } = {}) {
+  function laptop(cx, y, w, { dim = 0, label = '', mark = null, a = 1, size = 46, level = null, lit = false } = {}) {
     const h = w * 0.6, x = cx - w / 2;
     ctx.save();
     ctx.globalAlpha *= a;
@@ -158,36 +138,19 @@
     ctx.save();
     ctx.globalAlpha *= 1 - 0.65 * dim;
     rr(x, y, w, h, 20);
-    stroke(INK, 7);
-    line(x - w * 0.09, y + h + 18, x + w * 1.09, y + h + 18, INK, 12);
+    stroke(lit ? BLUE : INK, lit ? 10 : 7);
+    line(x - w * 0.09, y + h + 18, x + w * 1.09, y + h + 18, lit ? BLUE : INK, 12);
     ctx.restore();
-    if (label) txt(label, cx, y + h + 34 + size, size, INK, 'Bold');
-    const r = Math.min(58, h * 0.24);
-    if (mark === 'tick' || mark === 'open') {
+    if (label) txt(label, cx, y + h + 34 + size, size, lit ? BLUE : INK, 'Bold');
+    if (mark === 'open') {
       ctx.beginPath();
-      ctx.arc(cx, y + h / 2, r, 0, Math.PI * 2);
-      if (mark === 'tick') {
-        ctx.fillStyle = INK;
-        ctx.fill();
-        EP.icon(ctx, 'check', cx, y + h / 2, r * 1.5, GROUND);
-      } else stroke(BLUE, 10);
+      ctx.arc(cx, y + h / 2, Math.min(58, h * 0.24), 0, Math.PI * 2);
+      stroke(BLUE, 10);
     }
-    if (pointer) {
-      const px = x + w * pointer[0], py = y + h * pointer[1];
-      ctx.beginPath();
-      [[0, 0], [0, 44], [11, 34], [19, 52], [29, 48], [21, 31], [36, 30]].forEach(([dx, dy], i) => (i ? ctx.lineTo(px + dx, py + dy) : ctx.moveTo(px, py)));
-      ctx.closePath();
-      ctx.fillStyle = INK;
-      ctx.fill();
+    if (level !== null) {
+      EP.fillRR(ctx, x + w * 0.14, y + h / 2 - 14, w * 0.72, 28, 14, '#3A3D45');
+      EP.fillRR(ctx, x + w * 0.14, y + h / 2 - 14, w * 0.72 * level, 28, 14, BLUE);
     }
-    ctx.restore();
-  }
-  // The link from the laptop to the phone, broken where the caption or a question mark sits.
-  function link(x, y0, y1, gap0, gap1, k = 1) {
-    ctx.save();
-    ctx.setLineDash([4, 26]);
-    line(x, y0, x, lerp(y0, gap0, k), GREY, 9);
-    line(x, gap1, x, lerp(gap1, y1, k), GREY, 9);
     ctx.restore();
   }
   // The recurring dial, as a timer.
@@ -230,62 +193,49 @@
     EP.mark(ctx, cx - size / 2, y, size, false);
     ctx.restore();
   }
-  // "Edgepad" under its white tile.
-  function ident(name = '*Edgepad*') {
-    mark(Z.head.x, Z.head.y, 150);
-    headline([name], { y: Z.head.y + 176, size: 112 });
-  }
-  function modes(on) {
-    const list = ['Trackpad', 'Keyboard', 'Gamepad', 'Media'];
-    const cx = Z.mid.x + Z.mid.w / 2, y = Z.mid.y + 40;
-    list.forEach((m, i) => {
-      const w = 340, x = cx - w - 14 + (i % 2) * (w + 28), top = y + Math.floor(i / 2) * 150;
-      EP.fillRR(ctx, x, top, w, 118, 59, i === on ? INK : PILL);
-      txt(m, x + w / 2, top + 75, 46, i === on ? GROUND : INK, 'Bold');
-    });
-  }
   const mid = () => ({ cx: Z.mid.x + Z.mid.w / 2, y: Z.mid.y, w: Z.mid.w });
-  const three = (marks, big) => {
-    const m = mid();
-    if (big === 'windows') {
-      laptop(m.cx, m.y + 40, 320, { label: 'Windows', mark: marks[0] });
-      laptop(m.cx - 290, m.y + 104, 180, { label: 'Mac', mark: marks[1], a: 0.75, size: 40 });
-      laptop(m.cx + 290, m.y + 104, 180, { label: 'Linux', mark: marks[2], a: 0.75, size: 40 });
-    } else {
-      laptop(m.cx - 205, m.y + 50, 320, { label: 'Mac', mark: marks[1] });
-      laptop(m.cx + 205, m.y + 50, 320, { label: 'Linux', mark: marks[2] });
-    }
-  };
-  // Laptop to phone: down the middle when the frame is tall, across when it is wide.
-  const reach = (m) => {
-    if (W < H) return link(m.cx, m.y + 310, Z.low.y - 10, Z.cap.y - 62, Z.cap.y + 62);
-    ctx.save();
-    ctx.setLineDash([4, 26]);
-    line(m.cx + 270, m.y + 140, Z.peek.cx - 195 * Z.peek.s - 30, m.y + 140, GREY, 9);
-    ctx.restore();
-  };
+
+  // Beats both reels share.
+  const vol = (p) => lerp(40, 72, seg(p, 0.2, 0.8));
+  const deck = (cap) => ({ key: 0.7, cap, pose: peek, screen: (p) => surface({ vol: vol(p), arm: 'VOL', ...drag(seg(p, 0.2, 0.8) * 0.45) }), art: (p) => {
+    headline(['A complete', 'control *deck*', 'for your laptop.'], { size: 110 });
+    laptop(mid().cx, mid().y + 90, 420, { level: vol(p) / 100 });
+  } });
+  const credited = (cap) => ({ key: 0.7, cap, pose: support, screen: () => surface(), art: (p) => {
+    headline(['Testers are', '*credited.*'], { size: 140 });
+    const m = mid(), x = m.cx - 360, y = Z.mid.y + 50 + (1 - ease(seg(p, 0, 0.3))) * 60;
+    card(x, y, 720, 360);
+    txt('Release notes', x + 44, y + 90, 56, INK, 'Black', 'left');
+    line(x + 44, y + 130, x + 676, y + 130, '#4A4D55', 3);
+    txt('Tested by', x + 44, y + 216, 44, GREY, 'Bold', 'left');
+    line(x + 44, y + 306, x + 560, y + 306, INK, 6);
+    EP.fillRR(ctx, x + 56, y + 240, 8, 52, 3, INK);
+  } });
+  const twenty = (title, cap) => ({ key: 0.8, cap, pose: support, screen: () => surface(), art: (p) => {
+    headline([title], { size: 140 });
+    timer(mid().cx, Z.head.y + Z.timer.dy, Z.timer.r, seg(p, 0, 0.8));
+  } });
 
   // ---- the beats. pose(p) is the phone, screen(p) what is on it, art(p) everything else. ----
   const A = [
     { key: 0.75, cap: 'my app', pose: zoomed, screen: (p) => surface({ vol: lerp(70, 100, seg(p, 0, 0.45)), arm: 'VOL', ...drag(seg(p, 0.1, 0.8)) }), art: () => headline(['Help me', '*break* it.'], { size: 150 }) },
-    { key: 0.62, cap: 'for your laptop', pose: () => sideways(), screen: (p) => (p < 0.25 ? surface() : p < 0.5 ? keyboard : p < 0.75 ? gamepad() : surface()), art: (p) => { ident(); modes(Math.min(3, Math.floor(p * 4))); } },
-    { key: 0.7, cap: 'on a real', pose: peek, screen: () => surface(), art: (p) => { headline(['Windows: run on', 'a *real* laptop.']); three([p > 0.35 ? 'tick' : null, null, null], 'windows'); } },
-    { key: 0.7, cap: 'need you', pose: peek, screen: () => surface(), art: () => { headline(['Mac + Linux:', 'still *testing.*']); three(['tick', 'open', 'open'], 'others'); } },
-    { key: 0.8, cap: 'Give it twenty', pose: peek, screen: () => surface(), art: (p) => { headline(['Give it']); timer(mid().cx, Z.head.y + Z.timer.dy, Z.timer.r, seg(p, 0, 0.8)); } },
-    { key: 0.6, cap: 'Turn Bluetooth off', pose: peek, screen: () => surface({ media: false }), art: (p) => { headline(['Does it', '*reconnect?*']); const m = mid(); laptop(m.cx, m.y, 440, { dim: seg(p, 0.3, 0.5) }); reach(m); } },
-    { key: 0.66, cap: 'Turn a corner', pose: upright, screen: (p) => surface({ vol: lerp(40, 68, seg(p, 0.4, 0.8)), arm: 'VOL', ...(p < 0.5 ? drag(0.02) : drag(seg(p, 0.5, 0.75) * 0.45)) }), art: () => headline(['Scroll. Type.', '*Turn.* Send.']) },
-    { key: 0.75, cap: 'tell me that', pose: () => (Z.pad ? { cx: Z.head.x, cy: Z.pad.cy, w: 844, h: 390, s: Z.pad.s } : sideways()), screen: (p) => gamepad(lerp(1, 0.5, seg(p, 0.2, 0.8))), art: (p) => { headline(['Ugly?', 'Cramped?', '*Slow?*'], { size: Z.pad ? 118 : 150 }); } },
-    { key: 0.85, cap: 'and what went', pose: peek, screen: () => surface(), art: (p) => { headline(['*Send* me']); const m = mid(); report(m.cx - 360, Z.head.y + 175, 720, Z.rep, 'Test report', ['Your phone', 'Your laptop', 'What broke'], seg(p, 0.1, 0.9)); } },
-    { key: 0.7, cap: 'in the release', pose: peek, screen: () => surface(), art: (p) => {
-      headline(['Testers are', '*credited.*']);
-      const m = mid(), x = m.cx - 360, y = Z.mid.y + 10 + (1 - ease(seg(p, 0, 0.3))) * 60;
-      card(x, y, 720, 380);
-      txt('Release notes', x + 44, y + 92, 56, INK, 'Black', 'left');
-      line(x + 44, y + 134, x + 676, y + 134, '#4A4D55', 3);
-      txt('Tested by', x + 44, y + 228, 44, GREY, 'Bold', 'left');
-      line(x + 44, y + 320, x + 560, y + 320, INK, 6);
-      EP.fillRR(ctx, x + 56, y + 252, 8, 54, 3, INK);
+    deck('on your Android'),
+    { key: 0.8, cap: 'testers', pose: support, screen: () => surface(), art: (p) => headline(['Testers', '*wanted.*'], { y: Z.head.y + 150 + (1 - ease(seg(p, 0, 0.3))) * 70, size: 250 }) },
+    { key: 0.75, cap: 'Mac and Linux', pose: support, screen: () => surface(), art: (p) => {
+      headline(['Mac + Linux', '*most.*'], { size: 170 });
+      const m = mid();
+      ['Windows', 'Mac', 'Linux'].forEach((label, i) => laptop(m.cx + (i - 1) * 272, m.y + 120, 220, { label, lit: i > 0 && p > 0.15 + i * 0.15, a: i ? 1 : 0.6, size: 44 }));
     } },
+    twenty('*Break* it.', 'Give it twenty'),
+    // The report card is the headline: one word to a line.
+    { key: 0.85, cap: 'and what looked', pose: support, screen: () => surface(), art: (p) => {
+      const x = mid().cx - 370, y = Z.head.y;
+      card(x, y, 740, 620);
+      ['Failed?', 'Slow?', 'Ugly?'].forEach((word, i) => {
+        if (p >= i * 0.25) txt(word, x + 370, y + 180 + i * 185, 160, i === 2 ? BLUE : INK);
+      });
+    } },
+    credited('in the release'),
     // The last beat ends where the first began: same phone, same dial, finger back at the corner.
     { key: 0.4, cap: 'break it', pose: zoomed, screen: (p) => surface({ vol: lerp(100, 70, seg(p, 0.55, 1)), arm: 'VOL', ...drag(0.8 * (1 - seg(p, 0.55, 1))) }), art: () => { mark(Z.head.x, Z.head.y - 14, 128); headline(['get*edgepad*.com'], { y: Z.head.y + 140, size: 100 }); txt('Free and open source', Z.head.x, Z.head.y + 290, 42, GREY, 'Bold'); } },
   ];
@@ -294,19 +244,21 @@
   const B = [
     { key: 0.7, cap: 'Does my app', pose: peek, screen: () => surface(), art: linux },
     { key: 0.7, cap: 'no one has', pose: peek, screen: () => surface(), art: () => { headline(['No Linux', '*report* yet.']); const m = mid(); laptop(m.cx, m.y + 10, 480, { label: 'A real Linux laptop', mark: 'open' }); } },
-    { key: 0.55, cap: 'becomes the trackpad', pose: () => sideways(), screen: (p) => (p < 0.33 ? surface() : p < 0.75 ? keyboard : surface()), art: (p) => { ident(); modes(p < 0.33 ? 0 : p < 0.75 ? 1 : 3); } },
-    { key: 0.75, cap: 'so I need', pose: peek, screen: () => surface(), art: (p) => { headline(['Mac: in', '*testing* too.']); const m = mid(); ctx.save(); laptop(m.cx - 205, m.y + 60, 320, { label: 'Linux', mark: 'open' }); laptop(m.cx + 205 + (1 - ease(seg(p, 0, 0.35))) * 200, m.y + 60, 320, { label: 'Mac', mark: 'open', a: seg(p, 0, 0.25) }); ctx.restore(); } },
-    { key: 0.8, cap: 'and an Android', pose: peek, screen: () => surface(), art: (p) => { headline(['Mac or Linux?']); timer(mid().cx, Z.head.y + Z.timer.dy, Z.timer.r, seg(p, 0, 0.8)); } },
-    { key: 0.7, cap: 'Turn the volume', pose: peek, screen: (p) => surface({ vol: lerp(34, 78, seg(p, 0.55, 0.95)), arm: 'VOL', fingers: [{ x: lerp(300, 520, seg(p, 0.15, 0.55)), y: lerp(230, 150, seg(p, 0.15, 0.55)) }].map((f) => (p > 0.55 ? { x: 16, y: lerp(36, 130, seg(p, 0.55, 0.95)) } : f)) }), art: (p) => { headline(['Pair. Move.', '*Turn.*']); laptop(mid().cx, mid().y + 10, 540, { pointer: [lerp(0.25, 0.65, seg(p, 0.15, 0.55)), lerp(0.6, 0.3, seg(p, 0.15, 0.55))] }); } },
-    { key: 0.65, cap: 'wake it', pose: peek, screen: () => surface({ media: false }), art: (p) => {
-      headline(['Sleep. Wake.', '*Reconnect?*']);
+    deck('on your Android'),
+    { key: 0.8, cap: 'I need you', pose: support, screen: () => surface(), art: (p) => {
+      headline(['Linux *testers.*', 'Mac testers.'], { size: 140 });
       const m = mid();
-      laptop(m.cx, m.y, 440, { dim: p < 0.45 ? 1 : 0 });
-      reach(m);
-      txt('?', m.cx + 270, W < H ? Z.cap.y + 56 : m.y + 110, W < H ? 160 : 120, INK);
+      laptop(m.cx - 205, m.y + 70, 320, { label: 'Linux', lit: p > 0.1 });
+      laptop(m.cx + 205, m.y + 70, 320, { label: 'Mac', lit: p > 0.55 });
     } },
-    { key: 0.75, cap: 'you saw', pose: peek, screen: () => surface(), art: (p) => { headline(['*Worked?*', 'Broke?']); const m = mid(), y = m.y + 10; report(m.cx - 388, y + 40, 374, 260, 'It worked', ['Your distro'], 0); report(m.cx + 14, y + 40, 374, 260, 'It broke', ['What you saw'], 0); } },
-    { key: 0.85, cap: 'release notes', pose: peek, screen: () => surface(), art: (p) => { ['Free.', 'Open source.', 'Testers *credited.*'].forEach((s, i) => p * 1.4 >= i * 0.3 && headline([s], { y: Z.head.y + 90 + i * 200, size: 120 })); txt('getedgepad.com', Z.head.x, Z.head.y + 655, 52, GREY, 'Bold'); } },
+    twenty('Give it', 'Give it twenty'),
+    { key: 0.75, cap: 'you saw', pose: support, screen: () => surface(), art: () => {
+      headline(['*Worked?*', 'Broke?'], { size: 170 });
+      const m = mid(), y = Z.head.y + 400;
+      report(m.cx - 388, y, 374, 290, 'It worked', ['Your distro'], 0);
+      report(m.cx + 14, y, 374, 290, 'It broke', ['What you saw'], 0);
+    } },
+    credited('in the release'),
     { key: 0.7, cap: 'You tell me', pose: peek, screen: () => surface(), art: (p) => { linux(p); txt('getedgepad.com', Z.head.x, Z.mid.y + 390, 52, GREY, 'Bold'); } },
   ];
 
@@ -330,8 +282,9 @@
       ground();
       const P = Z.post, x = Z.head.x;
       headline(['Help me', '*break* Edgepad.'], { size: P.size });
-      txt('Testers wanted: Mac and Linux most', x, P.sub, 42, INK, 'Bold');
-      txt('getedgepad.com', x, P.url, 42, GREY, 'Bold');
+      txt('A complete control deck for your laptop.', x, P.id, P.idSize, INK, 'Bold');
+      txt('Testers wanted. Mac and Linux most.', x, P.ask, P.idSize + 4, BLUE, 'Black');
+      txt('getedgepad.com', x, P.url, 40, GREY, 'Bold');
       phone(upright(), surface({ vol: 68, arm: 'VOL', ...drag(0.45) }));
     },
     count: (reel) => REELS[reel].length,
