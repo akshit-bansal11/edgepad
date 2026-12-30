@@ -132,7 +132,6 @@ class MediaWireTest {
             "CONTROL" -> MediaWire.CONTROL to byteArrayOf(int(1).toByte())
             "SOUND" -> MediaWire.SOUND to byteArrayOf(int(1).toByte())
             "AUDIO" -> MediaWire.AUDIO to hex(fields[1])
-            // A sink's MODE is the choice alone; a source's carries its flags.
             "MODE" -> MediaWire.MODE to fields.drop(1).map { it.toInt().toByte() }.toByteArray()
             "LEVEL" -> MediaWire.LEVEL to byteArrayOf(int(1).toByte(), int(2).toByte())
             else -> error("Unknown fixture record ${fields[0]}")
