@@ -281,30 +281,6 @@ fn stream(pipe: &Handle, shared: &Shared) -> Result<()> {
     }
 }
 
-fn current_user() -> Result<String> {
-    // SAFETY: the token and the string are released below; `buffer` is aligned for TOKEN_USER.
-    unsafe {
-        let mut token = HANDLE::default();
-        OpenProcessToken(GetCurrentProcess(), TOKEN_QUERY, &mut token)?;
-        let token = Handle(token);
-        let mut buffer = [0u64; 32];
-        let mut length = 0;
-        GetTokenInformation(
-            token.0,
-            TokenUser,
-            Some(buffer.as_mut_ptr().cast()),
-            size_of_val(&buffer) as u32,
-            &mut length,
-        )?;
-        let user = &*buffer.as_ptr().cast::<TOKEN_USER>();
-        let mut text = PWSTR::null();
-        ConvertSidToStringSidW(user.User.Sid, &mut text)?;
-        let owner = text.to_string();
-        LocalFree(Some(HLOCAL(text.0.cast())));
-        owner.map_err(|_| Error::from_hresult(E_UNEXPECTED))
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
