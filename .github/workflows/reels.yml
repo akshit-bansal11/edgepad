@@ -70,6 +70,10 @@ jobs:
         with:
           persist-credentials: false
       # The mix is made only while it is not committed: the take needs Kokoro, which takes minutes to install.
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        if: hashFiles('assets/reels/testers/audio/a2-mix.mp3') == ''
+        with:
+          python-version: '3.12'
       - name: Mix
         run: |
           [ -f assets/reels/testers/audio/a2-mix.mp3 ] && exit 0
