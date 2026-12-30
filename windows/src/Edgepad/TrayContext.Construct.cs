@@ -153,6 +153,11 @@ internal sealed partial class TrayContext
         camerasGroup.DropDown = camerasMenu;
         camerasMenu.Opening += (_, _) => camerasMenu.Restyle();
 
+        displayMenu.Items.Add(displaySetupRow);
+        displayMenu.Items.Add(displayRemoveRow);
+        displayGroup.DropDown = displayMenu;
+        displayMenu.Opening += (_, _) => displayMenu.Restyle();
+
         var rows = new Dictionary<TrayRow, ToolStripItem>
         {
             [TrayRow.Update] = update,
@@ -168,6 +173,7 @@ internal sealed partial class TrayContext
             [TrayRow.ClipboardHistory] = clipHistoryRow,
             [TrayRow.Macros] = macrosRow,
             [TrayRow.Cameras] = camerasGroup,
+            [TrayRow.ActAsDisplay] = displayGroup,
             [TrayRow.Clipboard] = clipboardGroup,
             [TrayRow.Notifications] = notificationsGroup,
             [TrayRow.PairPhone] = pairPhoneRow,
@@ -196,6 +202,8 @@ internal sealed partial class TrayContext
         phoneCameraRow.Click += (_, _) => SetPhoneCamera(phoneCameraRow.Checked);
         laptopCameraRow.Click += (_, _) => SetLaptopCamera(laptopCameraRow.Checked);
         cameraSetupRow.Click += (_, _) => _ = SetUpCameraAsync();
+        displaySetupRow.Click += (_, _) => _ = ChangeDriverAsync(install: true);
+        displayRemoveRow.Click += (_, _) => _ = ChangeDriverAsync(install: false);
 
         // Read the settings each time the menu opens, so it never shows a stale state.
         menu.Opening += (_, _) =>
@@ -218,6 +226,7 @@ internal sealed partial class TrayContext
             macrosRow.Hint = Strings.Menu_MacrosCount.Fill(macros.Macros.Count, MacroStore.MaxMacros);
             RefreshScreenRow();
             RefreshCameraRows();
+            RefreshDisplayRows();
             ApplyViews();
             TrayRows.Trim(menu.Items);
             menu.Restyle();

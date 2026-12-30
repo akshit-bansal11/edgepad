@@ -1197,4 +1197,19 @@ Zaufane telefony zapomniano, ale nie udało się zresetować PIN: nie można by�
   <data name="Bar_SaveFailed" xml:space="preserve">
     <value>Nie udało się zapisać</value>
   </data>
+  <data name="Menu_Group_Display" xml:space="preserve">
+    <value>&amp;Użyj jako ekranu</value>
+  </data>
+  <data name="Menu_DisplaySetUp" xml:space="preserve">
+    <value>&amp;Skonfiguruj…</value>
+  </data>
+  <data name="Menu_DisplayRemove" xml:space="preserve">
+    <value>&amp;Usuń</value>
+  </data>
+  <data name="Viewing_SecondScreen" xml:space="preserve">
+    <value>Drugi ekran na {0}</value>
+  </data>
+  <data name="Display_SetupFailed" xml:space="preserve">
+    <value>Sterownik ekranu nie został zmieniony</value>
+  </data>
 </root>

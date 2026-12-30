@@ -135,6 +135,12 @@ internal sealed partial class Session
             features.Add(Feature.Screen);
         }
 
+        // The phone as a second screen: Wi-Fi or USB, never remote access.
+        if (OffersSecondScreen)
+        {
+            features.Add(Feature.Display);
+        }
+
         // Up to 1000 macros, paged by TEXT 53 to 56 when the phone names it too; else the first-15 grid.
         features.Add(Feature.MacroList);
         dispatcher.OffersMacroList = true;

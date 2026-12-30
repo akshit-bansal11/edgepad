@@ -1197,4 +1197,19 @@ Die vertrauten Handys wurden vergessen, aber die PIN konnte nicht zurückgesetzt
   <data name="Bar_SaveFailed" xml:space="preserve">
     <value>Speichern nicht möglich</value>
   </data>
+  <data name="Menu_Group_Display" xml:space="preserve">
+    <value>Als Bilds&amp;chirm nutzen</value>
+  </data>
+  <data name="Menu_DisplaySetUp" xml:space="preserve">
+    <value>&amp;Einrichten…</value>
+  </data>
+  <data name="Menu_DisplayRemove" xml:space="preserve">
+    <value>E&amp;ntfernen</value>
+  </data>
+  <data name="Viewing_SecondScreen" xml:space="preserve">
+    <value>Zweiter Bildschirm auf {0}</value>
+  </data>
+  <data name="Display_SetupFailed" xml:space="preserve">
+    <value>Der Bildschirmtreiber wurde nicht geändert</value>
+  </data>
 </root>

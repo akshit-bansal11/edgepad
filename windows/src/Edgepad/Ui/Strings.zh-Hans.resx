@@ -1197,4 +1197,19 @@ Wi-Fi 和 USB 配对未能忘记：它们的文件无法删除或清空。Edgepa
   <data name="Bar_SaveFailed" xml:space="preserve">
     <value>无法保存</value>
   </data>
+  <data name="Menu_Group_Display" xml:space="preserve">
+    <value>用作显示器(&amp;V)</value>
+  </data>
+  <data name="Menu_DisplaySetUp" xml:space="preserve">
+    <value>设置(&amp;S)…</value>
+  </data>
+  <data name="Menu_DisplayRemove" xml:space="preserve">
+    <value>移除(&amp;R)</value>
+  </data>
+  <data name="Viewing_SecondScreen" xml:space="preserve">
+    <value>{0} 正在用作第二屏幕</value>
+  </data>
+  <data name="Display_SetupFailed" xml:space="preserve">
+    <value>显示驱动程序未更改</value>
+  </data>
 </root>

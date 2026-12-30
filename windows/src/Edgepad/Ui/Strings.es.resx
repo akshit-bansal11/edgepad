@@ -1197,4 +1197,19 @@ Se olvidaron los teléfonos de confianza, pero no se pudo restablecer el PIN: no
   <data name="Bar_SaveFailed" xml:space="preserve">
     <value>No se pudo guardar</value>
   </data>
+  <data name="Menu_Group_Display" xml:space="preserve">
+    <value>&amp;Usar como pantalla</value>
+  </data>
+  <data name="Menu_DisplaySetUp" xml:space="preserve">
+    <value>&amp;Configurar…</value>
+  </data>
+  <data name="Menu_DisplayRemove" xml:space="preserve">
+    <value>&amp;Quitar</value>
+  </data>
+  <data name="Viewing_SecondScreen" xml:space="preserve">
+    <value>Segunda pantalla en {0}</value>
+  </data>
+  <data name="Display_SetupFailed" xml:space="preserve">
+    <value>El controlador de pantalla no se ha cambiado</value>
+  </data>
 </root>

@@ -20,6 +20,9 @@ internal enum TrayRow
     ClipboardHistory,
     Macros,
     Cameras,
+
+    /// <summary>Set up and remove, for Act as display; only where a driver package is beside the program.</summary>
+    ActAsDisplay,
     Clipboard,
     Notifications,
     PairPhone,
@@ -37,7 +40,7 @@ internal static class TrayRows
     [
         [TrayRow.Viewer, TrayRow.StopCamera, TrayRow.Update, TrayRow.NetworkProblem, TrayRow.Firewall, TrayRow.Bluetooth, TrayRow.RestartAdmin, TrayRow.Driver],
         [TrayRow.ShowScreen, TrayRow.ShowCamera, TrayRow.SendFile, TrayRow.Transfers, TrayRow.ClipboardHistory, TrayRow.Macros],
-        [TrayRow.Cameras, TrayRow.Clipboard, TrayRow.Notifications],
+        [TrayRow.Cameras, TrayRow.ActAsDisplay, TrayRow.Clipboard, TrayRow.Notifications],
         [TrayRow.PairPhone, TrayRow.Connections],
         [TrayRow.Integrations, TrayRow.Settings],
         [TrayRow.Quit],

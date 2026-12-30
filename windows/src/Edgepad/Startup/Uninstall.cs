@@ -2,6 +2,7 @@ using Edgepad.Dashboard;
 using Edgepad.Network;
 using Edgepad.Power;
 using Edgepad.Protocol;
+using Edgepad.SecondScreen;
 using Edgepad.Streaming;
 using Edgepad.Transfer;
 using Edgepad.Trust;
@@ -12,7 +13,7 @@ namespace Edgepad.Startup;
 /// <summary>
 /// <c>--uninstall</c>, run by the uninstaller before it deletes the installed exe: takes back what that copy added to
 /// Windows. The settings folder stays. This exe is never started as administrator: the camera is removed by its own
-/// verified setup and the firewall rule by System32's netsh, each asking only when there is something to remove; a no
+/// verified setup, the display driver by System32's PowerShell and the firewall rule by its netsh, each asking only when there is something to remove; a no
 /// leaves it and the uninstall goes on.
 /// </summary>
 internal static class Uninstall
@@ -39,6 +40,11 @@ internal static class Uninstall
         if (CameraSetup.IsPresent())
         {
             CameraSetup.RemoveAsync().GetAwaiter().GetResult();
+        }
+
+        if (DriverSetup.Installed)
+        {
+            _ = DriverSetup.RemoveAsync().GetAwaiter().GetResult();
         }
 
         TakeRule(Firewall.HasRuleFor(exe), () => Firewall.Remove(exe), FirewallMemory.ForCurrentUser(UserFolder.Current));

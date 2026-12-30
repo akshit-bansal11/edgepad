@@ -22,8 +22,10 @@ internal sealed class SecondScreenSession : IDisposable
     private List<DisplayPaths.ActivePath>? before;
     private ScreenId? ours;
     private (int Width, int Height, int Refresh) size;
+    private (int Width, int Height) added;
     private (SecondScreenPhase Phase, SecondScreenMode Mode) told;
 
+    private volatile object? bounds;
     private volatile bool ended;
     private volatile Task removing = Task.CompletedTask;
     private int tickWaiting;
@@ -55,16 +57,28 @@ internal sealed class SecondScreenSession : IDisposable
     /// <summary>Our monitor while it is there; read it after a <see cref="Changed"/> or a finished task.</summary>
     public ScreenId? Monitor => ours;
 
-    /// <summary>Adds the monitor at this size and rate, in this mode. The task ends when Windows has done it.</summary>
+    /// <summary>Where on the desktop our monitor lies; null while it shows nothing. Any thread.</summary>
+    public Rectangle? Bounds => (Rectangle?)bounds;
+
+    /// <summary>
+    /// Starts in this mode at this size and rate; already started, it keeps its mode and monitor and only takes the size,
+    /// which turns the monitor when the phone was turned. The task ends when Windows has done it.
+    /// </summary>
     public Task Start(SecondScreenMode mode, int width, int height, int refresh)
     {
         ended = false;
+        Alive();
         return Post(() =>
         {
+            var turned = (height > width) != (size.Height > size.Width);
+            size = (width, height, refresh);
             if (rules.Phase == SecondScreenPhase.Off)
             {
-                size = (width, height, refresh);
                 Do(rules.Start(mode));
+            }
+            else if (turned && ours is not null)
+            {
+                Apply(rules.Mode);
             }
         });
     }
@@ -182,6 +196,11 @@ internal sealed class SecondScreenSession : IDisposable
 
     private void Tell()
     {
+        bounds = ours is { } monitor
+            ? DisplayPaths.Read().Where(path => path.Screen.Target == monitor)
+                .Select(path => (object)new Rectangle(path.Screen.X, path.Screen.Y, path.Screen.Width, path.Screen.Height))
+                .FirstOrDefault()
+            : null;
         var now = (rules.Phase, rules.Mode);
         if (now != told)
         {
@@ -213,7 +232,8 @@ internal sealed class SecondScreenSession : IDisposable
     private void Add(SecondScreenMode mode)
     {
         removing.Wait();
-        if (ended)
+        // Duplicate and Laptop only need no monitor of ours.
+        if (ended || !SecondScreenShape.NeedsMonitor(mode))
         {
             return;
         }
@@ -226,6 +246,7 @@ internal sealed class SecondScreenSession : IDisposable
             return;
         }
 
+        added = (size.Width, size.Height);
         Apply(mode);
     }
 
@@ -238,12 +259,30 @@ internal sealed class SecondScreenSession : IDisposable
             return;
         }
 
-        if (before is null || ours is not { } monitor)
+        if (!SecondScreenShape.NeedsMonitor(mode))
         {
+            // The monitor goes: Duplicate is the laptop's own screen on the phone, which needs no clone.
+            PutBack();
             return;
         }
 
-        _ = DisplayPaths.Apply(mode, before, monitor, size.Width, size.Height, size.Refresh);
+        if (before is null || ours is not { } monitor)
+        {
+            Add(mode);
+            return;
+        }
+
+        // A monitor offers one size: a turned phone turns it, as Windows turns any screen, and the windows stay.
+        var turned = (size.Height > size.Width) != (added.Height > added.Width);
+        var (width, height) = turned ? (added.Height, added.Width) : added;
+        if (!DisplayPaths.Apply(mode, before, monitor, width, height, size.Refresh, turned) && turned)
+        {
+            // Windows would not turn it: a new one in the new shape.
+            PutBack();
+            Add(mode);
+            return;
+        }
+
         if (DisplayPaths.Current(before, monitor) is { } actual)
         {
             Do(rules.Applied(mode, actual));

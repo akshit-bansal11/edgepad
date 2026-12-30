@@ -1,5 +1,6 @@
 using System.Buffers.Binary;
 using System.Diagnostics;
+using System.Globalization;
 using System.Runtime.InteropServices;
 using Edgepad.Controls;
 using Edgepad.Dispatch;
@@ -35,6 +36,7 @@ internal sealed partial class ScreenStreamer(
     private const int BarWaitMs = 5000;
 
     private const int FrameHeader = 7;
+    private static readonly System.Text.CompositeFormat OnPhone = System.Text.CompositeFormat.Parse(Strings.Viewing_SecondScreen);
     private const int UnknownDelay = ushort.MaxValue;
 
     private readonly SendWindow window = new();
@@ -64,7 +66,7 @@ internal sealed partial class ScreenStreamer(
 
     public void Run()
     {
-        var (type, payload) = MediaWire.Read(frames.Input, fromSink: true);
+        var (type, payload) = MediaWire.Read(frames.Input, fromSink: true, secondScreen: Second is not null);
         if (type != MediaType.Request)
         {
             throw new InvalidDataException("A viewer's first record is not REQUEST");
@@ -79,7 +81,7 @@ internal sealed partial class ScreenStreamer(
         {
             while (true)
             {
-                (type, payload) = MediaWire.Read(frames.Input, fromSink: true);
+                (type, payload) = MediaWire.Read(frames.Input, fromSink: true, secondScreen: Second is not null);
                 if (type == MediaType.Ack)
                 {
                     if (window.Ack(BinaryPrimitives.ReadUInt32LittleEndian(payload), Environment.TickCount64, out var milliseconds, out var roundTrip))
@@ -91,6 +93,17 @@ internal sealed partial class ScreenStreamer(
                 else if (type == MediaType.Rate)
                 {
                     rate.Ask(payload[0], payload[1] != 0);
+                    askedRate = payload[0];
+                    rated.TrySetResult();
+                }
+                else if (type == MediaType.Alive)
+                {
+                    view?.Alive();
+                }
+                else if (type == MediaType.Mode)
+                {
+                    // Without the driver there is nothing to choose.
+                    _ = view?.Choose((SecondScreenMode)payload[0]);
                 }
                 else if (type == MediaType.Sound)
                 {
@@ -122,7 +135,8 @@ internal sealed partial class ScreenStreamer(
             {
                 try
                 {
-                    bar = new ViewingBar(phone, stoppedByOwner, cross: true);
+                    var says = Second is null ? null : string.Format(CultureInfo.CurrentCulture, OnPhone, phone);
+                    bar = new ViewingBar(phone, stoppedByOwner, cross: true, says: says);
                     bar.Show();
                     shown.SetResult();
                 }
@@ -140,7 +154,7 @@ internal sealed partial class ScreenStreamer(
         {
             var stalled = sends.StalledMs;
             if (stalled > SendWatch.LimitMs || (stalled > HeldMs
-                && (Over || bar is not { } up || Screen.PrimaryScreen is not { } main
+                && (Over || bar is not { } up || Shown() is not { } main
                     || !MayLeave(up, new CapturedScreen(main.DeviceName, main.Bounds), DesktopGate.Now()))))
             {
                 close();
@@ -164,6 +178,7 @@ internal sealed partial class ScreenStreamer(
             {
                 // Named only once the card is up, and until this thread is done: the end cannot overtake the beginning.
                 using var live = LiveViews.Shared.Begin(phone, stoppedByOwner);
+                StartSecond();
                 Stream(bar!);
             }
             else
@@ -196,6 +211,8 @@ internal sealed partial class ScreenStreamer(
                 platform.Held = null;
             }
 
+            EndSecond();
+
             // Posted after the one that shows it, so the bar exists by the time this runs.
             ui.Post(_ => bar?.Dismiss(), null);
 
@@ -211,6 +228,7 @@ internal sealed partial class ScreenStreamer(
         var trial = GraphicsTrial.For("screen-graphics");
         CapturedScreen? screen = null;
         Screen? monitor = null;
+        Rectangle? barOn = null;
         var size = (W: 0, H: 0);
         var (fps, screenFps, pacedFps, bitrate) = (0, 0, 0, 0);
         long arrivedAt = 0, fedStamp = 0, nextAlive = 0, nextLook = 0, logAt = 0;
@@ -297,10 +315,13 @@ internal sealed partial class ScreenStreamer(
                     return;
                 }
 
-                if (replaced())
+                if (replaced() || SecondOver)
                 {
                     return;
                 }
+
+                // Before anything of a new mode: the phone uncovers its picture by it.
+                TellMode(configured);
 
                 if (now >= nextAlive)
                 {
@@ -316,7 +337,7 @@ internal sealed partial class ScreenStreamer(
                 if (now >= nextLook)
                 {
                     nextLook = now + LookMs;
-                    monitor = Screen.PrimaryScreen;
+                    monitor = Shown();
                     CapturedScreen? current = monitor is null ? null : new CapturedScreen(monitor.DeviceName, monitor.Bounds);
                     if (current != screen)
                     {
@@ -325,8 +346,15 @@ internal sealed partial class ScreenStreamer(
                         if (current is { } moved)
                         {
                             screenFps = DisplayModes.RateOf(moved.Device);
-                            ui.Post(_ => bar.Place(moved.Bounds), null);
                         }
+                    }
+
+                    // The bar goes where the picture comes from; the second screen's on the laptop's, or the phone's while it is alone.
+                    var home = Second is null ? screen?.Bounds : Screen.PrimaryScreen?.Bounds;
+                    if (home is { } place && home != barOn)
+                    {
+                        barOn = home;
+                        ui.Post(_ => bar.Place(place), null);
                     }
 
                     var state = DesktopGate.Now();
@@ -342,6 +370,20 @@ internal sealed partial class ScreenStreamer(
                     }
 
                     told = state;
+                    if (screen is null && Second is not null && state == LockState.Open)
+                    {
+                        // Laptop only, or the monitor is still on its way: nothing to send, and nothing is wrong.
+                        StopSound();
+                        if (path is not null)
+                        {
+                            Drop();
+                        }
+
+                        nextLook = 0;
+                        Thread.Sleep(BlockedPollMs);
+                        continue;
+                    }
+
                     if (!MayLeave(bar, screen, state))
                     {
                         var why = WhyBlocked(state, bar, screen);
@@ -474,7 +516,9 @@ internal sealed partial class ScreenStreamer(
                     continue;
                 }
 
-                var fit = FrameFit.Fit(width, height, maxWidth, maxHeight);
+                var fit = Second is null
+                    ? FrameFit.Fit(width, height, maxWidth, maxHeight)
+                    : FrameFit.FitEither(width, height, maxWidth, maxHeight);
                 if (!path.Ready || fit != size || pacedFps != fps)
                 {
                     (size, fps) = (fit, pacedFps);
@@ -496,6 +540,8 @@ internal sealed partial class ScreenStreamer(
                     SendRecord(MediaType.Config, config);
                     configured = true;
                     AnnounceSound(again: true);
+                    toldMode = null;
+                    TellMode(configured);
                     wantKey = true;
                     // Making the encoder is not the picture's work.
                     work.Restart();
@@ -559,16 +605,16 @@ internal sealed partial class ScreenStreamer(
         () => soundAsked && !stopped() && !replaced() && DesktopGate.Now() == LockState.Open);
 
     // For the log: the lock and the bar, never what is on the screen or a device name.
-    private static string WhyBlocked(LockState state, ViewingBar bar, CapturedScreen? screen) =>
+    private string WhyBlocked(LockState state, ViewingBar bar, CapturedScreen? screen) =>
         $"desktop {state}, monitor {screen is not null}, "
-        + $"bar {(screen is { } shown ? ViewingBar.Probe(bar.Window, shown.Bounds) : default)}";
+        + $"bar {screen is { } shown && BarShown(bar, shown)}";
 
     private bool MayLeave(ViewingBar bar, CapturedScreen? screen, LockState state) => ViewGate.MayLeave(
         stopped(),
         replaced(),
         state,
         screen,
-        screen is { } shown && ViewingBar.Probe(bar.Window, shown.Bounds).Shown);
+        screen is { } shown && BarShown(bar, shown));
 
     private void SendFrame(uint sequence, byte[] unit, Func<bool> mayLeave)
     {

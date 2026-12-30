@@ -1178,4 +1178,19 @@
   <data name="Bar_SaveFailed" xml:space="preserve">
     <value>Opslaan is niet gelukt</value>
   </data>
+  <data name="Menu_Group_Display" xml:space="preserve">
+    <value>Als sche&amp;rm gebruiken</value>
+  </data>
+  <data name="Menu_DisplaySetUp" xml:space="preserve">
+    <value>&amp;Instellen…</value>
+  </data>
+  <data name="Menu_DisplayRemove" xml:space="preserve">
+    <value>&amp;Verwijderen</value>
+  </data>
+  <data name="Viewing_SecondScreen" xml:space="preserve">
+    <value>Tweede scherm op {0}</value>
+  </data>
+  <data name="Display_SetupFailed" xml:space="preserve">
+    <value>Het schermstuurprogramma is niet gewijzigd</value>
+  </data>
 </root>

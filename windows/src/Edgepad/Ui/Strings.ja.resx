@@ -1197,4 +1197,19 @@ Wi-FiとUSBのペアリングの登録を解除できませんでした。ファ
   <data name="Bar_SaveFailed" xml:space="preserve">
     <value>保存できませんでした</value>
   </data>
+  <data name="Menu_Group_Display" xml:space="preserve">
+    <value>ディスプレイとして使う(&amp;V)</value>
+  </data>
+  <data name="Menu_DisplaySetUp" xml:space="preserve">
+    <value>セットアップ(&amp;S)…</value>
+  </data>
+  <data name="Menu_DisplayRemove" xml:space="preserve">
+    <value>削除(&amp;R)</value>
+  </data>
+  <data name="Viewing_SecondScreen" xml:space="preserve">
+    <value>{0} をセカンド画面として使用中</value>
+  </data>
+  <data name="Display_SetupFailed" xml:space="preserve">
+    <value>ディスプレイドライバーは変更されませんでした</value>
+  </data>
 </root>

@@ -1197,4 +1197,19 @@
   <data name="Bar_SaveFailed" xml:space="preserve">
     <value>सहेजा नहीं जा सका</value>
   </data>
+  <data name="Menu_Group_Display" xml:space="preserve">
+    <value>डिस्प्ले बनाएँ (&amp;V)</value>
+  </data>
+  <data name="Menu_DisplaySetUp" xml:space="preserve">
+    <value>सेट करें (&amp;S)…</value>
+  </data>
+  <data name="Menu_DisplayRemove" xml:space="preserve">
+    <value>हटाएँ (&amp;R)</value>
+  </data>
+  <data name="Viewing_SecondScreen" xml:space="preserve">
+    <value>{0} पर दूसरी स्क्रीन</value>
+  </data>
+  <data name="Display_SetupFailed" xml:space="preserve">
+    <value>डिस्प्ले ड्राइवर नहीं बदला गया</value>
+  </data>
 </root>

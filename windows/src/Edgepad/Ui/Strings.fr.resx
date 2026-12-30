@@ -1197,4 +1197,19 @@ Les téléphones approuvés ont été oubliés, mais le code PIN n’a pas pu ê
   <data name="Bar_SaveFailed" xml:space="preserve">
     <value>Enregistrement impossible</value>
   </data>
+  <data name="Menu_Group_Display" xml:space="preserve">
+    <value>&amp;Utiliser comme écran</value>
+  </data>
+  <data name="Menu_DisplaySetUp" xml:space="preserve">
+    <value>&amp;Configurer…</value>
+  </data>
+  <data name="Menu_DisplayRemove" xml:space="preserve">
+    <value>&amp;Supprimer</value>
+  </data>
+  <data name="Viewing_SecondScreen" xml:space="preserve">
+    <value>Second écran sur {0}</value>
+  </data>
+  <data name="Display_SetupFailed" xml:space="preserve">
+    <value>Le pilote d’écran n’a pas été modifié</value>
+  </data>
 </root>

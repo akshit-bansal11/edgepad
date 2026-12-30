@@ -13,6 +13,7 @@ using Edgepad.Net;
 using Edgepad.Network;
 using Edgepad.Notify;
 using Edgepad.Power;
+using Edgepad.SecondScreen;
 using Edgepad.Startup;
 using Edgepad.Streaming;
 using Edgepad.Transfer;
@@ -137,6 +138,10 @@ internal sealed partial class TrayContext : ApplicationContext
     private readonly MenuRow phoneCameraRow = new(Strings.Menu_PhoneCamera, Icons.Camera) { CheckOnClick = true, Switch = true };
     private readonly MenuRow laptopCameraRow = new(Strings.Camera_Allow, Icons.Camera) { CheckOnClick = true, Switch = true };
     private readonly MenuRow cameraSetupRow = new(Strings.Menu_CameraSetup, Icons.Download) { Available = false };
+    private readonly MenuRow displayGroup = new(Strings.Menu_Group_Display, Icons.Expand) { Available = false };
+    private readonly TrayMenu displayMenu = new(withHeader: false);
+    private readonly MenuRow displaySetupRow = new(Strings.Menu_DisplaySetUp, Icons.Download);
+    private readonly MenuRow displayRemoveRow = new(Strings.Menu_DisplayRemove, Icons.Close);
     private readonly CameraHost phoneCamera;
 
     // A QR code a phone pairs by; dimmed while the listener is down or QR pairing is off.
@@ -346,6 +351,10 @@ internal sealed partial class TrayContext : ApplicationContext
             phoneCameraRow.Dispose();
             laptopCameraRow.Dispose();
             cameraSetupRow.Dispose();
+            displayGroup.Dispose();
+            displayMenu.Dispose();
+            displaySetupRow.Dispose();
+            displayRemoveRow.Dispose();
             pairPhoneRow.Dispose();
             qrPairRow.Dispose();
             wakeRow.Dispose();
@@ -388,6 +397,7 @@ internal sealed partial class TrayContext : ApplicationContext
 
             // After both servers, so no connection arrives once the sessions are ended.
             host.Dispose();
+            SecondScreenHost.Shared.Dispose();
 
             // After the sessions, which give their dashboards back first; closes the hook pipe and deletes hook.json.
             integrations.Dispose();

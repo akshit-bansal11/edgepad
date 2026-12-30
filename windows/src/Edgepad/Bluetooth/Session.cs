@@ -253,7 +253,7 @@ internal sealed partial class Session(
                 {
                 }
 
-                Log.Write(stream == 1 ? "Screen view ended" : "Phone picture view ended");
+                Log.Write(stream is 1 or 5 ? "Screen view ended" : "Phone picture view ended");
                 return;
             }
 
