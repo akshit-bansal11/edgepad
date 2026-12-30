@@ -4,7 +4,7 @@ You don't need to write code. If you have an Android phone and a laptop, you can
 
 ## What you need
 
-- An Android phone (Android 8 or later) and a Windows, Mac or Linux laptop that can pair over Bluetooth.
+- An Android phone (Android 10 or later) and a Windows, Mac or Linux laptop that can pair over Bluetooth.
 - Both apps from the [latest release](https://github.com/akshit-bansal11/edgepad/releases/latest). Install the phone and laptop apps from the same release.
 - 20 minutes. The [user guide](USER-GUIDE.md) covers setup.
 
