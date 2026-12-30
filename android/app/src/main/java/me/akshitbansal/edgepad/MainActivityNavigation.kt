@@ -28,6 +28,7 @@ import me.akshitbansal.edgepad.hid.HidPairing
 import me.akshitbansal.edgepad.link.Laptop
 import me.akshitbansal.edgepad.link.Target
 import me.akshitbansal.edgepad.link.TcpTransport
+import me.akshitbansal.edgepad.link.Transport
 import me.akshitbansal.edgepad.link.media.MediaSocket
 import me.akshitbansal.edgepad.link.nameOf
 import me.akshitbansal.edgepad.link.net.LinkKeys

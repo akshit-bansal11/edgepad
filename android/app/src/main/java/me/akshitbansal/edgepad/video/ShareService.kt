@@ -341,8 +341,7 @@ class ShareService : Service() {
             levels.set(kind, value)
         }
 
-        // The scope is the offer's: true only
- when Android could give nothing but the whole screen.
+        // The scope is the offer's: true only when Android could give nothing but the whole screen.
         override fun soundAllowed(): Boolean = soundMayBeSent(offer.wholeScreen, maySendSound())
 
         /** Whether the notification says that sound is being sent. The main thread's. */
