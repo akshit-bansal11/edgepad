@@ -53,8 +53,26 @@ internal static partial class DisplayPaths
     public static SecondScreenMode? Current(IReadOnlyList<ActivePath> before, ScreenId ours) =>
         SecondScreenLayout.Classify(Screens(before), Screens(Read()), ours);
 
-    /// <summary>False when Windows refuses; what is there afterwards is for <see cref="Current"/> to say.</summary>
+    /// <summary>
+    /// False when Windows refuses; what is there afterwards is for <see cref="Current"/> to say. Tried for about a second:
+    /// Windows can refuse while it is still settling a monitor that has just arrived.
+    /// </summary>
     public static bool Apply(SecondScreenMode mode, IReadOnlyList<ActivePath> before, ScreenId ours, int width, int height, int refresh)
+    {
+        for (var tries = 1; !TryApply(mode, before, ours, width, height, refresh); tries++)
+        {
+            if (tries == 5)
+            {
+                return false;
+            }
+
+            Thread.Sleep(200);
+        }
+
+        return true;
+    }
+
+    private static bool TryApply(SecondScreenMode mode, IReadOnlyList<ActivePath> before, ScreenId ours, int width, int height, int refresh)
     {
         var now = Read();
         var candidates = Query(AllPaths).Paths.Where(path => Is(path, ours)).ToArray();

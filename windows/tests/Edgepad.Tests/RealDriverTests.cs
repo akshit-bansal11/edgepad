@@ -106,7 +106,8 @@ public sealed class RealDriverTests
     private static async Task PhoneOnly(IReadOnlyList<DisplayPaths.ActivePath> before, ScreenId ours)
     {
         await Until("the monitor is listed", () => DisplayPaths.Listed(ours));
-        Assert.True(DisplayPaths.Apply(SecondScreenMode.PhoneOnly, before, ours, 1280, 720, 60), "phone only refused");
+        var applied = DisplayPaths.Apply(SecondScreenMode.PhoneOnly, before, ours, 1280, 720, 60);
+        Assert.True(applied, $"phone only refused: {Describe(DisplayPaths.Read())}\n{AppLog()}");
         Assert.True(Only(ours), Describe(DisplayPaths.Read()));
     }
 
@@ -141,6 +142,13 @@ public sealed class RealDriverTests
         }
 
         return string.Create(CultureInfo.InvariantCulture, $"{Stopwatch.GetElapsedTime(started).TotalSeconds:F2} s");
+    }
+
+    private static string AppLog()
+    {
+        using var log = new FileStream(Log.FilePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+        using var reader = new StreamReader(log);
+        return reader.ReadToEnd();
     }
 
     private static void Note(string line)
