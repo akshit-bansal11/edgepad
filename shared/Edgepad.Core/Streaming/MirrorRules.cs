@@ -41,8 +41,7 @@ internal readonly record struct MirrorAct(MirrorStep Step, MirrorMode Mode = def
 /// <summary>
 /// When the monitor is there and in which mode. Pure: each call changes the state and answers what to do to Windows.
 /// One thread owns it; only <see cref="Alive"/> may be called from any. The safeguard against a black laptop screen is
-/// always taking the monitor away,
-/// since Windows refuses a new layout while it shows a secure desktop.
+/// always taking the monitor away, since Windows refuses a new layout while it shows a secure desktop.
 /// </summary>
 internal sealed class MirrorRules(TimeProvider clock)
 {

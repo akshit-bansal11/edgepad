@@ -73,7 +73,7 @@ internal static partial class DisplayPaths
         var sources = new Dictionary<ScreenId, uint>();
         foreach (var screen in plan)
         {
-            var kept = screen.Target == ours ? null : now.Concat(before).FirstOrDefault(path => path.Screen == screen);
+            var kept = screen.Target == ours ? null : now.Concat(before).FirstOrDefault(other => other.Screen == screen);
             if (kept is not null)
             {
                 Add(kept, paths, modes, sources);

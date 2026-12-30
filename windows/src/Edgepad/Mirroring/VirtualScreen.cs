@@ -160,7 +160,7 @@ internal sealed partial class VirtualScreen : IDisposable
     // CTL_CODE(FILE_DEVICE_UNKNOWN, 0x800 + n, METHOD_BUFFERED, FILE_READ_DATA | FILE_WRITE_DATA)
     private static uint Code(uint n) => (0x22u << 16) | (3u << 14) | ((0x800 + n) << 2);
 
-    [LibraryImport("cfgmgr32.dll")]
+    [LibraryImport("cfgmgr32.dll", StringMarshalling = StringMarshalling.Utf16)]
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     private static partial int CM_Get_Device_Interface_ListW(in Guid type, nint instance, [Out] char[] buffer, int length, uint flags);
 

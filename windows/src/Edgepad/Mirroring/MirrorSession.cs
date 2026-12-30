@@ -50,6 +50,11 @@ internal sealed class MirrorSession : IDisposable
     public static MirrorSession? Open(out DriverState state) =>
         VirtualScreen.Open(out state) is { } screen ? new(screen, TimeProvider.System, DesktopGate.Now) : null;
 
+    public (MirrorPhase Phase, MirrorMode Mode) State => (rules.Phase, rules.Mode);
+
+    /// <summary>Our monitor while it is there; read it after a <see cref="Changed"/> or a finished task.</summary>
+    public ScreenId? Monitor => ours;
+
     /// <summary>Adds the monitor at this size and rate, in this mode. The task ends when Windows has done it.</summary>
     public Task Start(MirrorMode mode, int width, int height, int refresh)
     {

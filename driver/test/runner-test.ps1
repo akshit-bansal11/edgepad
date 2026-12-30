@@ -4,7 +4,8 @@
 param(
     [Parameter(Mandatory)][string] $Package,
     [Parameter(Mandatory)][string] $Client,
-    [Parameter(Mandatory)][string] $Tools
+    [Parameter(Mandatory)][string] $Tools,
+    [Parameter(Mandatory)][string] $Repo
 )
 $ErrorActionPreference = 'Stop'
 if ($env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_ENVIRONMENT -ne 'github-hosted') { throw 'for a GitHub-hosted runner only' }
@@ -59,6 +60,20 @@ try {
 
     & $Client | Out-Host
     if ($LASTEXITCODE) { throw "the test client reported $LASTEXITCODE" }
+
+    # Mirroring itself, from the Windows test project, already built.
+    $env:EDGEPAD_DRIVER_CLIENT = $Client
+    $env:EDGEPAD_DRIVER_LOG = Join-Path $env:RUNNER_TEMP 'mirroring.log'
+    Push-Location $Repo
+    try {
+        & dotnet test --project windows/tests/Edgepad.Tests -c Release --no-build --filter-class '*RealDriverTests' | Out-Host
+        $failed = $LASTEXITCODE
+    }
+    finally {
+        Pop-Location
+        if (Test-Path $env:EDGEPAD_DRIVER_LOG) { Get-Content $env:EDGEPAD_DRIVER_LOG | Out-Host }
+    }
+    if ($failed) { throw "the Mirroring checks reported $failed" }
 }
 catch {
     Write-Host "::error::$($_.Exception.Message)"

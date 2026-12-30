@@ -6,7 +6,12 @@ name: Driver
 
 on:
   pull_request:
-    paths: [driver/**, .github/workflows/driver.yml]
+    paths:
+      - driver/**
+      - .github/workflows/driver.yml
+      - windows/src/Edgepad/Mirroring/**
+      - windows/tests/Edgepad.Tests/RealDriverTests.cs
+      - shared/Edgepad.Core/Streaming/Mirror*.cs
   workflow_dispatch:
 
 permissions:
@@ -63,6 +68,12 @@ jobs:
           path: driver/build/package/
           retention-days: 5
           if-no-files-found: error
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - name: Build the Windows tests
+        working-directory: ${{ github.workspace }}
+        run: dotnet build windows/tests/Edgepad.Tests -c Release
       - name: Install, exercise and remove on this runner
         timeout-minutes: 10
-        run: ./test/runner-test.ps1 -Package "$PWD\build\package" -Client "$PWD\build\client.exe" -Tools "$PWD\packages"
+        run: ./test/runner-test.ps1 -Package "$PWD\build\package" -Client "$PWD\build\client.exe" -Tools "$PWD\packages" -Repo "${{ github.workspace }}"
