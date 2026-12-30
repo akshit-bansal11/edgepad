@@ -624,7 +624,10 @@ class DisplayScreen(
         main.postDelayed(unhint, HINT_MS)
     }
 
-    private fun freeBytes(): Long = StatFs((ui.context.getExternalFilesDir(null) ?: ui.context.filesDir).path).availableBytes
+    private fun freeBytes(): Long {
+        val folder = ui.context.getExternalFilesDir(null) ?: ui.context.filesDir
+        return StatFs(folder.path).availableBytes
+    }
 
     private fun fileName(extension: String): String {
         val at = SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date())
