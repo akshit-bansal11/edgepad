@@ -74,6 +74,22 @@ public sealed class RecorderTests : IDisposable
     }
 
     [Fact]
+    public void AFileThatCannotBeCompletedIsNotKept()
+    {
+        var path = Path.Combine(folder, "unfinished.mp4");
+        movie.FinishFails = true;
+        using var recorder = New(path);
+        recorder.Add(Key, 320, 240);
+        time = 400_000;
+        recorder.Add(Delta, 320, 240);
+
+        recorder.Dispose();
+
+        Assert.False(recorder.Kept);
+        Assert.False(File.Exists(path));
+    }
+
+    [Fact]
     public void NamesCarryDateAndTimeAndNeverOverwrite()
     {
         var at = new DateTime(2026, 12, 30, 9, 5, 3, DateTimeKind.Local);
@@ -124,6 +140,8 @@ public sealed class RecorderTests : IDisposable
 
         public bool Fails { get; set; }
 
+        public bool FinishFails { get; set; }
+
         public void Write(byte[] unit, long time100ns, long duration100ns, bool key)
         {
             if (Fails)
@@ -134,6 +152,14 @@ public sealed class RecorderTests : IDisposable
             Written.Add((time100ns, duration100ns, key));
         }
 
-        public void Finish() => Finished = true;
+        public void Finish()
+        {
+            if (FinishFails)
+            {
+                throw new IOException("full");
+            }
+
+            Finished = true;
+        }
     }
 }

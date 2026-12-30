@@ -166,6 +166,9 @@ internal sealed class Recorder(string path, Func<string, int, int, byte[], IMovi
         catch (Exception e) when (IsFileError(e))
         {
             Log.Write($"The recording was not completed: 0x{e.HResult:X8} {e.Message}");
+
+            // Without its index no player opens it: not a file to show as saved.
+            Kept = false;
         }
 
         movie = null;
