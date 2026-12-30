@@ -3,8 +3,9 @@ using Edgepad.Streaming;
 namespace Edgepad.SecondScreen;
 
 /// <summary>
-/// The one second screen of this laptop, kept beyond a media socket: a phone that is turned, or lost for a moment, finds
-/// its monitor and the windows on it again. Without a sign of life for 5 seconds it goes by itself. Any thread.
+/// The one second screen of this laptop, kept beyond a media socket: a phone that is lost for a moment finds its monitor
+/// and the windows on it again, and a turned one gets it in the other shape. Without a sign of life for 5 seconds it goes by
+/// itself. Any thread.
 /// </summary>
 internal sealed class SecondScreenHost : IDisposable
 {

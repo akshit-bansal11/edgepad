@@ -79,10 +79,9 @@ internal static partial class DisplayPaths
     /// False when Windows refuses; what is there afterwards is for <see cref="Current"/> to say. Tried for about five seconds:
     /// Windows can refuse while it is still settling a monitor that has just arrived.
     /// </summary>
-    public static bool Apply(
-        SecondScreenMode mode, IReadOnlyList<ActivePath> before, ScreenId ours, int width, int height, int refresh, bool turned = false)
+    public static bool Apply(SecondScreenMode mode, IReadOnlyList<ActivePath> before, ScreenId ours, int width, int height, int refresh)
     {
-        for (var tries = 1; !TryApply(mode, before, ours, width, height, refresh, turned); tries++)
+        for (var tries = 1; !TryApply(mode, before, ours, width, height, refresh); tries++)
         {
             if (tries == 25)
             {
@@ -95,8 +94,7 @@ internal static partial class DisplayPaths
         return true;
     }
 
-    private static bool TryApply(
-        SecondScreenMode mode, IReadOnlyList<ActivePath> before, ScreenId ours, int width, int height, int refresh, bool turned)
+    private static bool TryApply(SecondScreenMode mode, IReadOnlyList<ActivePath> before, ScreenId ours, int width, int height, int refresh)
     {
         var now = Read();
         var candidates = Query(AllPaths).Paths.Where(path => Is(path, ours)).ToArray();
@@ -132,7 +130,7 @@ internal static partial class DisplayPaths
             path.Target.RefreshNumerator = (uint)refresh;
             path.Target.RefreshDenominator = 1;
             path.Target.ScanLine = 1; // progressive
-            path.Target.Rotation = turned ? 2u : 1u; // a quarter turn, or none
+            path.Target.Rotation = 1; // identity
             path.Target.Scaling = 128; // preferred
             path.Flags |= PathActive;
             if (!sources.TryGetValue(screen.Source, out var index))

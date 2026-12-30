@@ -47,7 +47,7 @@ internal sealed class SecondScreenSession : IDisposable
     }
 
     /// <summary>Lays the screens out; a test puts a refusal here, which Windows cannot be told to give.</summary>
-    internal Func<SecondScreenMode, IReadOnlyList<DisplayPaths.ActivePath>, ScreenId, int, int, int, bool, bool> Layout { get; set; } = DisplayPaths.Apply;
+    internal Func<SecondScreenMode, IReadOnlyList<DisplayPaths.ActivePath>, ScreenId, int, int, int, bool> Layout { get; set; } = DisplayPaths.Apply;
 
     /// <summary>Raised on its own thread when the phase or the mode changes; Off means it has ended.</summary>
     public event Action<SecondScreenPhase, SecondScreenMode>? Changed;
@@ -71,8 +71,8 @@ internal sealed class SecondScreenSession : IDisposable
     public ScreenId? Monitor => ours;
 
     /// <summary>
-    /// Starts in this mode at this size and rate; already started, it keeps its mode and monitor and only takes the size,
-    /// which turns the monitor when the phone was turned. The task ends when Windows has done it.
+    /// Starts in this mode at this size and rate; already started, it keeps its mode and takes the size: the monitor stays
+    /// unless the phone was turned. The task ends when Windows has done it.
     /// </summary>
     public Task Start(SecondScreenMode mode, int width, int height, int refresh)
     {
@@ -289,18 +289,17 @@ internal sealed class SecondScreenSession : IDisposable
             }
         }
 
-        // A monitor offers one size: a turned phone turns it, as Windows turns any screen, and the windows stay.
-        var turned = (size.Height > size.Width) != (added.Height > added.Width);
-        var (width, height) = turned ? (added.Height, added.Width) : added;
-        pulse.Beat();
-        var done = Layout(mode, before, monitor, width, height, size.Refresh, turned);
-        if (!done && turned)
+        // The driver gives a monitor one size, and Windows does not turn an indirect one: a turned phone gets a new one.
+        // Its identity is the same, so Windows knows it again and where it stood.
+        if ((size.Height > size.Width) != (added.Height > added.Width))
         {
-            // Windows would not turn it: a new one in the new shape.
             PutBack();
             Add(mode);
             return;
         }
+
+        pulse.Beat();
+        var done = Layout(mode, before, monitor, added.Width, added.Height, size.Refresh);
 
         // Refused or not, what Windows shows now is what counts and what the phone is told.
         if (DisplayPaths.Current(before, monitor) is { } actual)
