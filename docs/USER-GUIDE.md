@@ -8,7 +8,7 @@ Both apps come from the [latest release](https://github.com/akshit-bansal11/edge
 
 ### Laptop (Windows 10 version 2004 or later, 64-bit)
 
-On Windows 10 the phone as a webcam is not there, as it needs Windows 11, and Edgepad's menu, clipboard panel and notification cards have square corners.
+On Windows 10 the webcam is a DirectShow camera (see below), and Edgepad's menu, clipboard panel and notification cards have square corners.
 
 1. Download `Edgepad-<version>-setup.exe`. It installs Edgepad for your account into `%LOCALAPPDATA%\Programs\Edgepad`, with no administrator rights; remove it in **Settings > Apps > Installed apps**, which keeps your settings. Or download `Edgepad-<version>.exe`, the same app as one portable file that needs no installing. Both are in releases from 6.0.0.
 2. Run it. It is not code-signed, so SmartScreen asks first: choose **More info**, then **Run anyway**.

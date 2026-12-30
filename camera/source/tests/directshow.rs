@@ -181,7 +181,10 @@ impl Graph {
         let mut data = vec![0; len];
         let mut size = i32::try_from(len).unwrap();
         // SAFETY: `size` bytes of room.
-        let got = unsafe { self.grabber.get_current_buffer(&mut size, data.as_mut_ptr()) };
+        let got = unsafe {
+            self.grabber
+                .get_current_buffer(&mut size, data.as_mut_ptr())
+        };
         if got.is_err() {
             return None;
         }
