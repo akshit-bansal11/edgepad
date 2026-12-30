@@ -39,6 +39,8 @@ class SettingsNavTest {
                 Screen.CAPTURE to Screen.SETTINGS_CAPTURE,
                 Screen.ANNOTATE to Screen.SETTINGS_CAPTURE,
                 Screen.PRESENTER to Screen.SETTINGS_PRESENTER,
+                Screen.DISPLAY to Screen.SETTINGS_SHARING,
+                Screen.SECOND_SCREEN to Screen.SETTINGS_SHARING,
             )
         Screen.entries.forEach { assertEquals(it.name, own[it] ?: Screen.SETTINGS, settingsFor(it)) }
     }

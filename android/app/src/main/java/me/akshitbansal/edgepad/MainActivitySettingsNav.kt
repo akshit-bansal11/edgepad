@@ -40,6 +40,8 @@ internal fun settingsFor(screen: Screen): Screen =
 
         Screen.PRESENTER -> Screen.SETTINGS_PRESENTER
 
+        Screen.DISPLAY, Screen.SECOND_SCREEN -> Screen.SETTINGS_SHARING
+
         else -> Screen.SETTINGS
     }
 

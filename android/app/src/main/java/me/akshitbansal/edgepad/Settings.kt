@@ -570,6 +570,11 @@ class Settings(
             prefs.edit().putInt(KEY_CONTROLS_ROWS, value.coerceIn(ControlsPlan.ROWS)).apply()
         }
 
+    /** How often the phone has said how to bring back the controls over the laptop's screen. */
+    var barHints: Int
+        get() = prefs.getInt("barHints", 0)
+        set(value) = prefs.edit().putInt("barHints", value).apply()
+
     /** How many macros one page of the macro screen shows; the rest of the laptop's continue on the next page. */
     var macrosPerPage: Int
         get() = prefs.getInt(KEY_MACROS_PER_PAGE, MAX_MACROS_PER_PAGE).coerceIn(PER_PAGE_RANGE)

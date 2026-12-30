@@ -193,7 +193,10 @@ internal fun MainActivity.linkFrame(
                 Feature.LAPTOP_CAMERA in state.features,
             )
     if (named) displayPage?.cameraOffered(Feature.LAPTOP_CAMERA in state.features)
-    if (behind) {
+    // Act as display too: rebuilt once the laptop has named it.
+    val secondBehind =
+        screen == Screen.SECOND_SCREEN && named && displayPage?.watches == false && Feature.DISPLAY in state.features
+    if (behind || secondBehind) {
         goTo(screen)
     }
     if (frame is Frame.Text && frame.kind == TextKind.UNAVAILABLE.id) displayPage?.reasonChanged()

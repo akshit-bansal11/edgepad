@@ -132,7 +132,7 @@ private fun MainActivity.newControls(): ControlsPopup =
             ControlsPopup.Target.ANNOTATE -> goTo(Screen.ANNOTATE)
             ControlsPopup.Target.MIRROR -> openDisplays(camera = false)
             ControlsPopup.Target.CAMERA -> openDisplays(camera = true)
-            ControlsPopup.Target.SECOND_SCREEN -> Unit
+            ControlsPopup.Target.SECOND_SCREEN -> openSecondScreen()
             ControlsPopup.Target.CLIPBOARD -> openClipboardHistory()
             ControlsPopup.Target.PRESENTER -> goTo(Screen.PRESENTER)
             ControlsPopup.Target.SYSTEM -> goTo(Screen.SYSTEM)
@@ -207,6 +207,12 @@ internal fun MainActivity.openBatteries() {
 internal fun MainActivity.refreshBatteries() {
     surface?.refreshBatteries()
     batterySheet?.refresh()
+}
+
+/** The tap on Act as display, which also lets a monitor the laptop stopped be asked for again. */
+private fun MainActivity.openSecondScreen() {
+    secondStopped = false
+    goTo(Screen.SECOND_SCREEN)
 }
 
 /** The tap on Mirror or Camera, which also lets a view the laptop stopped be asked for again. */

@@ -47,6 +47,7 @@ import me.akshitbansal.edgepad.screens.DataUsesScreen
 import me.akshitbansal.edgepad.screens.DeveloperHub
 import me.akshitbansal.edgepad.screens.DialFeelScreen
 import me.akshitbansal.edgepad.screens.DisplayScreen
+import me.akshitbansal.edgepad.screens.secondScreenOffered
 import me.akshitbansal.edgepad.screens.GamepadLayoutScreen
 import me.akshitbansal.edgepad.screens.GamepadScreen
 import me.akshitbansal.edgepad.screens.GestureScreen
@@ -84,6 +85,7 @@ import java.net.Socket
 /** MEDIA_HELLO's stream number for the laptop's screen. */
 private const val SCREEN_STREAM = 1
 private const val LAPTOP_CAMERA_STREAM = 4
+private const val SECOND_SCREEN_STREAM = 5
 
 private const val MEDIA_CONNECT_MS = 10_000
 
@@ -438,6 +440,33 @@ internal fun MainActivity.goTo(asked: Screen) {
                     DisplayScreen(ui, watch, film, share, why, held, send, this@goTo::displayAtCamera) { navigateBack() }
                 displayPage = page
                 // Not while out of sight: onStart opens it then.
+                if (started) page.start()
+                page.view
+            }
+
+            Screen.SECOND_SCREEN -> {
+                val offered =
+                    secondScreenOffered(
+                        state.features,
+                        bluetooth = selected?.kind == Transport.BLUETOOTH,
+                        away = selected?.link?.relayDial != null,
+                    )
+                val watch = if (offered) mediaSocket(SECOND_SCREEN_STREAM) else null
+                val laptopState = state
+                val why = { laptopState.unavailable[Feature.DISPLAY.token] }
+                val page =
+                    DisplayScreen(
+                        ui,
+                        watch,
+                        camera = null,
+                        onShare = null,
+                        why,
+                        this@goTo::secondStopped,
+                        send,
+                        this@goTo::displayAtCamera,
+                        second = true,
+                    ) { navigateBack() }
+                displayPage = page
                 if (started) page.start()
                 page.view
             }
@@ -918,7 +947,7 @@ internal fun MainActivity.stepBack(): Boolean {
 
         // These are opened from the Controls popup over the surface, so back returns to it.
         Screen.KEYBOARD, Screen.GAMEPAD, Screen.MACROS, Screen.CAPTURE, Screen.ANNOTATE, Screen.DISPLAY,
-        Screen.PRESENTER,
+        Screen.SECOND_SCREEN, Screen.PRESENTER,
         Screen.SYSTEM, Screen.DEVELOPER, Screen.POWER,
         -> {
             // Player 2 has no surface behind the gamepad: back leaves the laptop.

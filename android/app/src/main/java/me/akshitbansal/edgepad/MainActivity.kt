@@ -173,6 +173,7 @@ class MainActivity :
         CAPTURE,
         ANNOTATE,
         DISPLAY,
+        SECOND_SCREEN,
         PRESENTER,
         SYSTEM,
         DEVELOPER,
@@ -293,6 +294,9 @@ class MainActivity :
 
     /** That page was opened by the Camera tile, or was last looking at the camera. */
     internal var displayAtCamera = false
+
+    /** The laptop's Stop ended Act as display: asked for again only from its tile. */
+    internal var secondStopped = false
 
     /** The "Let this laptop turn on the camera?" question while it is up. */
     internal var consentDialog: AlertDialog? = null
@@ -986,7 +990,7 @@ class MainActivity :
          * Screens that show a secret (the PIN, a pairing code) or a picture of the laptop, which the app switcher would
          * keep: FLAG_SECURE, and never carried.
          */
-        val secure = setOf(Screen.PIN, Screen.PAIR_CODE, Screen.DISPLAY, Screen.ANNOTATE)
+        val secure = setOf(Screen.PIN, Screen.PAIR_CODE, Screen.DISPLAY, Screen.SECOND_SCREEN, Screen.ANNOTATE)
 
         val immersive =
             setOf(
@@ -996,6 +1000,7 @@ class MainActivity :
                 Screen.CAPTURE,
                 Screen.ANNOTATE,
                 Screen.DISPLAY,
+                Screen.SECOND_SCREEN,
                 Screen.PRESENTER,
                 Screen.OVERLAY_LAYOUT,
                 Screen.GAMEPAD_LAYOUT,
@@ -1027,6 +1032,8 @@ class MainActivity :
                 Screen.RECONNECTING,
                 Screen.PIN,
                 Screen.PAIR_CODE,
+                // A monitor is held wide or upright, whichever the person likes.
+                Screen.SECOND_SCREEN,
             )
 
         /** Settings and every screen under it: what a trip from another screen into its settings passes through. */
@@ -1079,6 +1086,7 @@ class MainActivity :
                 Screen.MACROS,
                 Screen.CAPTURE,
                 Screen.DISPLAY,
+                Screen.SECOND_SCREEN,
                 Screen.SYSTEM,
                 Screen.DEVELOPER,
                 Screen.POWER,
@@ -1094,6 +1102,7 @@ class MainActivity :
                 Screen.CAPTURE,
                 Screen.ANNOTATE,
                 Screen.DISPLAY,
+                Screen.SECOND_SCREEN,
                 Screen.PRESENTER,
                 Screen.SYSTEM,
                 Screen.DEVELOPER,

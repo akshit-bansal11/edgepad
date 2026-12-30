@@ -830,9 +830,7 @@ internal fun secondScreenOffered(
     features: Set<Feature>,
     bluetooth: Boolean,
     away: Boolean,
-): Boolean = !bluetooth && !away && features.any { it.token == SECOND_SCREEN_TOKEN }
-
-private const val SECOND_SCREEN_TOKEN = "display"
+): Boolean = !bluetooth && !away && Feature.DISPLAY in features
 
 /** What the Mirror tile needs one of, either direction. */
 private val MIRROR_FEATURES = setOf(Feature.SCREEN, Feature.PHONE_SCREEN)
