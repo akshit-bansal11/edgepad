@@ -178,15 +178,12 @@ class ShareService : Service() {
     private fun notice(offer: Offer): Notification {
         val stop = action(STOP_ACTION)
         val icon = Icon.createWithResource(this, R.drawable.ic_close)
+        val title = if (share?.sounding == true) R.string.display_sharing_sound else R.string.display_sharing
         val builder =
             Notification
                 .Builder(this, CHANNEL)
                 .setSmallIcon(R.drawable.ic_notification)
-                .setContentTitle(
-                    getString(
-                        if (share?.sounding == true) R.string.display_sharing_sound else R.string.display_sharing,
-                    ),
-                )
+                .setContentTitle(getString(title))
                 .setContentText(offer.laptopName)
                 .setContentIntent(openAppIntent(this))
                 .setDeleteIntent(action(REPOST_ACTION))

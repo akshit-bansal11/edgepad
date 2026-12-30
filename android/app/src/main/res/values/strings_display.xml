@@ -26,4 +26,6 @@
   <string name="display_sound_on">On</string>
   <string name="display_sound_off">Off</string>
   <string name="display_sharing_sound">Showing this phone and sending its sound</string>
+  <string name="uses_perm_sound_title">This phone’s sound</string>
+  <string name="uses_perm_sound_body">Sends what this phone plays, only while its screen is shared and the laptop asks. The microphone is never opened.</string>
 </resources>

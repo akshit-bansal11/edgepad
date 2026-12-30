@@ -26,4 +26,6 @@
   <string name="display_sound_on">开</string>
   <string name="display_sound_off">关</string>
   <string name="display_sharing_sound">正在显示此手机并发送其声音</string>
+  <string name="uses_perm_sound_title">此手机的声音</string>
+  <string name="uses_perm_sound_body">仅在共享屏幕且笔记本提出请求时，发送此手机播放的声音。绝不打开麦克风。</string>
 </resources>

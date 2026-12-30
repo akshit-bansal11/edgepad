@@ -26,4 +26,6 @@
   <string name="display_sound_on">Attivo</string>
   <string name="display_sound_off">Disattivato</string>
   <string name="display_sharing_sound">Questo telefono è mostrato e ne viene inviato l’audio</string>
+  <string name="uses_perm_sound_title">Audio di questo telefono</string>
+  <string name="uses_perm_sound_body">Invia ciò che il telefono riproduce, solo mentre lo schermo è condiviso e il portatile lo chiede. Il microfono non viene mai aperto.</string>
 </resources>

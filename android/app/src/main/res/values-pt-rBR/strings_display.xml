@@ -26,4 +26,6 @@
   <string name="display_sound_on">Ativado</string>
   <string name="display_sound_off">Desativado</string>
   <string name="display_sharing_sound">Mostrando este celular e enviando o som</string>
+  <string name="uses_perm_sound_title">Som deste celular</string>
+  <string name="uses_perm_sound_body">Envia o que o celular toca, somente enquanto a tela é compartilhada e o notebook pede. O microfone nunca é aberto.</string>
 </resources>

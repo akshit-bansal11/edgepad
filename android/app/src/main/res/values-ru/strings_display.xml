@@ -26,4 +26,6 @@
   <string name="display_sound_on">Включён</string>
   <string name="display_sound_off">Выключен</string>
   <string name="display_sharing_sound">Экран и звук этого телефона передаются</string>
+  <string name="uses_perm_sound_title">Звук этого телефона</string>
+  <string name="uses_perm_sound_body">Передаёт то, что воспроизводит телефон, только пока открыт доступ к экрану и ноутбук это запрашивает. Микрофон не включается.</string>
 </resources>

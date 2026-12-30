@@ -26,4 +26,6 @@
   <string name="display_sound_on">Activado</string>
   <string name="display_sound_off">Desactivado</string>
   <string name="display_sharing_sound">Mostrando este teléfono y enviando su sonido</string>
+  <string name="uses_perm_sound_title">Sonido de este teléfono</string>
+  <string name="uses_perm_sound_body">Envía lo que este teléfono reproduce, solo mientras se comparte su pantalla y el portátil lo pide. El micrófono nunca se abre.</string>
 </resources>

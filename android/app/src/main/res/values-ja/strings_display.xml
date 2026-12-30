@@ -26,4 +26,6 @@
   <string name="display_sound_on">オン</string>
   <string name="display_sound_off">オフ</string>
   <string name="display_sharing_sound">このスマートフォンの画面と音声を送信中</string>
+  <string name="uses_perm_sound_title">このスマートフォンの音声</string>
+  <string name="uses_perm_sound_body">画面の共有中にパソコンが求めたときだけ、再生中の音声を送ります。マイクは使いません。</string>
 </resources>

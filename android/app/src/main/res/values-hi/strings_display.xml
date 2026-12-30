@@ -26,4 +26,6 @@
   <string name="display_sound_on">चालू</string>
   <string name="display_sound_off">बंद</string>
   <string name="display_sharing_sound">यह फ़ोन और इसकी आवाज़ लैपटॉप पर भेजी जा रही है</string>
+  <string name="uses_perm_sound_title">इस फ़ोन की आवाज़</string>
+  <string name="uses_perm_sound_body">फ़ोन पर जो बज रहा है उसे भेजता है, सिर्फ़ तब जब स्क्रीन साझा हो और लैपटॉप माँगे। माइक्रोफ़ोन कभी नहीं खोला जाता।</string>
 </resources>

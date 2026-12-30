@@ -63,6 +63,7 @@ object MediaWire {
 
     const val MAX_TEXT = 1024
     private const val MAX_POINTER_STATE = 3
+
     /**
      * Either end, screens only. From the source: u8, 1 when sound can be asked for, 0 when none can be sent. From the
      * sink: u8, 1 to send sound, 0 to stop.

@@ -26,4 +26,6 @@
   <string name="display_sound_on">켬</string>
   <string name="display_sound_off">끔</string>
   <string name="display_sharing_sound">이 휴대전화의 화면과 소리를 보내는 중</string>
+  <string name="uses_perm_sound_title">이 휴대전화의 소리</string>
+  <string name="uses_perm_sound_body">화면을 공유하는 중에 노트북이 요청할 때만 재생 중인 소리를 보냅니다. 마이크는 사용하지 않습니다.</string>
 </resources>

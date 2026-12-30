@@ -61,6 +61,7 @@ object DataUses {
             Permission("SYSTEM_ALERT_WINDOW", R.string.uses_perm_overlay_title, R.string.uses_perm_overlay_body),
             Permission("VIBRATE", R.string.uses_perm_vibrate_title, R.string.uses_perm_vibrate_body),
             Permission("CAMERA", R.string.uses_perm_camera_title, R.string.webcam_uses_body),
+            Permission("RECORD_AUDIO", R.string.uses_perm_sound_title, R.string.uses_perm_sound_body),
             Permission(
                 "FOREGROUND_SERVICE_MEDIA_PROJECTION",
                 R.string.display_uses_title,

@@ -26,4 +26,6 @@
   <string name="display_sound_on">Ein</string>
   <string name="display_sound_off">Aus</string>
   <string name="display_sharing_sound">Dieses Telefon wird gezeigt, mit Ton</string>
+  <string name="uses_perm_sound_title">Ton dieses Telefons</string>
+  <string name="uses_perm_sound_body">Sendet, was dieses Telefon abspielt, nur während der Bildschirm geteilt wird und der Laptop danach fragt. Das Mikrofon wird nie geöffnet.</string>
 </resources>

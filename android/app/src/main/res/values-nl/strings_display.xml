@@ -26,4 +26,6 @@
   <string name="display_sound_on">Aan</string>
   <string name="display_sound_off">Uit</string>
   <string name="display_sharing_sound">Deze telefoon wordt getoond, met geluid</string>
+  <string name="uses_perm_sound_title">Geluid van deze telefoon</string>
+  <string name="uses_perm_sound_body">Stuurt wat deze telefoon afspeelt, alleen terwijl het scherm wordt gedeeld en de laptop erom vraagt. De microfoon wordt nooit geopend.</string>
 </resources>

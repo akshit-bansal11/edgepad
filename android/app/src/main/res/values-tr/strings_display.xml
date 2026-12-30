@@ -26,4 +26,6 @@
   <string name="display_sound_on">Açık</string>
   <string name="display_sound_off">Kapalı</string>
   <string name="display_sharing_sound">Bu telefon gösteriliyor ve sesi gönderiliyor</string>
+  <string name="uses_perm_sound_title">Bu telefonun sesi</string>
+  <string name="uses_perm_sound_body">Telefonda çalanı yalnızca ekran paylaşılırken ve dizüstü istediğinde gönderir. Mikrofon hiç açılmaz.</string>
 </resources>

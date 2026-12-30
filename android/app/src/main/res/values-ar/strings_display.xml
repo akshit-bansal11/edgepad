@@ -26,4 +26,6 @@
   <string name="display_sound_on">مشغّل</string>
   <string name="display_sound_off">متوقف</string>
   <string name="display_sharing_sound">يتم عرض هذا الهاتف وإرسال صوته</string>
+  <string name="uses_perm_sound_title">صوت هذا الهاتف</string>
+  <string name="uses_perm_sound_body">يرسل ما يشغّله هذا الهاتف، فقط أثناء مشاركة شاشته وعندما يطلب الحاسوب ذلك. لا يُفتح الميكروفون أبدًا.</string>
 </resources>
