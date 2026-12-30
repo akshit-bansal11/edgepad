@@ -73,10 +73,10 @@ finally {
     Get-WindowsDriver -Online | Where-Object OriginalFileName -Like '*\edgepaddisplay.inf' |
         ForEach-Object { & pnputil /delete-driver $_.Driver /uninstall /force | Out-Host }
     if ($cert) {
-        foreach ($name in 'Root', 'TrustedPublisher', 'My') {
-            # By path, not by pipeline: -DeleteKey exists only when the path says it is a certificate.
-            $path = "Cert:\LocalMachine\$name\$($cert.Thumbprint)"
-            if (Test-Path $path) { Remove-Item $path -DeleteKey:($name -eq 'My') }
+        # Every store: New-SelfSignedCertificate also leaves a copy among the intermediate authorities. By path, not by
+        # pipeline: -DeleteKey exists only when the path says it is a certificate, and only My holds the key.
+        foreach ($copy in @(Get-ChildItem Cert:\LocalMachine -Recurse | Where-Object Thumbprint -EQ $cert.Thumbprint)) {
+            if (Test-Path $copy.PSPath) { Remove-Item -Path $copy.PSPath -DeleteKey:($copy.PSParentPath -like '*\My') }
         }
     }
     $left = @()

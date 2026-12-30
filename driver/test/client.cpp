@@ -138,7 +138,10 @@ static void Dump()
         {
             const bool active = (path.flags & DISPLAYCONFIG_PATH_ACTIVE) != 0;
             const bool sized = active && path.sourceInfo.modeInfoIdx < now.modes.size();
-            std::printf("  target %u active %d %ux%u %ls\n", path.targetInfo.id, active,
+            const bool timed = active && path.targetInfo.modeInfoIdx < now.modes.size();
+            const SIZE signal = timed ? SIZE{ static_cast<LONG>(now.modes[path.targetInfo.modeInfoIdx].targetMode.targetVideoSignalInfo.activeSize.cx),
+                static_cast<LONG>(now.modes[path.targetInfo.modeInfoIdx].targetMode.targetVideoSignalInfo.activeSize.cy) } : SIZE{};
+            std::printf("  target %u active %d signal %ldx%ld desktop %ux%u %ls\n", path.targetInfo.id, active, signal.cx, signal.cy,
                 sized ? now.modes[path.sourceInfo.modeInfoIdx].sourceMode.width : 0,
                 sized ? now.modes[path.sourceInfo.modeInfoIdx].sourceMode.height : 0, MonitorPath(path).c_str());
         }
