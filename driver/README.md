@@ -3,6 +3,13 @@
 A small Windows driver (IddCx, UMDF, x64, Windows 10 2004 or later) that adds one virtual monitor and takes it away
 while running. It is the first part of Act as display. Nothing in the app reaches it yet, and no installer or release carries it.
 
+## Versions
+
+It needs IddCx 1.4 at least and UMDF 2.25. Windows 10 2004 to 22H2 have
+[IddCx 1.5](https://learn.microsoft.com/en-us/windows-hardware/drivers/display/iddcx-versions) and
+[UMDF 2.31](https://learn.microsoft.com/en-us/windows-hardware/drivers/wdf/umdf-version-history). It calls nothing newer than
+IddCx 1.0. CI installs and exercises it on Windows Server 2025 and 2022 (build 20348), not on Windows 10 itself.
+
 ## Control
 
 Open the device interface `GUID_DEVINTERFACE_EDGEPAD_DISPLAY` with read and write access and send the codes in
