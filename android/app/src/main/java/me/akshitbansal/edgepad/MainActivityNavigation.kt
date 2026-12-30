@@ -48,7 +48,6 @@ import me.akshitbansal.edgepad.screens.DataUsesScreen
 import me.akshitbansal.edgepad.screens.DeveloperHub
 import me.akshitbansal.edgepad.screens.DialFeelScreen
 import me.akshitbansal.edgepad.screens.DisplayScreen
-import me.akshitbansal.edgepad.screens.secondScreenOffered
 import me.akshitbansal.edgepad.screens.GamepadLayoutScreen
 import me.akshitbansal.edgepad.screens.GamepadScreen
 import me.akshitbansal.edgepad.screens.GestureScreen
@@ -73,6 +72,7 @@ import me.akshitbansal.edgepad.screens.SharingScreen
 import me.akshitbansal.edgepad.screens.SystemHub
 import me.akshitbansal.edgepad.screens.fillCutout
 import me.akshitbansal.edgepad.screens.hideBars
+import me.akshitbansal.edgepad.screens.secondScreenOffered
 import me.akshitbansal.edgepad.surface.ControlSurface
 import me.akshitbansal.edgepad.surface.Perimeter
 import me.akshitbansal.edgepad.video.Consent
@@ -438,7 +438,16 @@ internal fun MainActivity.goTo(asked: Screen) {
                 val held = laptopState::viewStopped
                 val film = if (Feature.LAPTOP_CAMERA in state.features) mediaSocket(LAPTOP_CAMERA_STREAM) else null
                 val page =
-                    DisplayScreen(ui, watch, film, share, why, held, send, this@goTo::displayAtCamera) { navigateBack() }
+                    DisplayScreen(
+                        ui,
+                        watch,
+                        film,
+                        share,
+                        why,
+                        held,
+                        send,
+                        this@goTo::displayAtCamera,
+                    ) { navigateBack() }
                 displayPage = page
                 // Not while out of sight: onStart opens it then.
                 if (started) page.start()

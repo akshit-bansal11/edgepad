@@ -1,8 +1,8 @@
 package me.akshitbansal.edgepad
 
 import android.app.Activity
-import android.content.ActivityNotFoundException
 import android.app.AlertDialog
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri

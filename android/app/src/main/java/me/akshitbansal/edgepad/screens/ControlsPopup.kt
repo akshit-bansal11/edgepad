@@ -224,6 +224,7 @@ class ControlsPopup(
         PRESENTER(R.string.controls_presenter, ControlArt.PRESENTER),
         CAPTURE(R.string.controls_capture, ControlArt.CAPTURE),
         ANNOTATE(R.string.controls_annotate, ControlArt.ANNOTATE),
+
         /** The laptop's screen on the phone. */
         MIRROR(R.string.controls_mirror, ControlArt.DISPLAY),
 

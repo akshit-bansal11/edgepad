@@ -741,8 +741,7 @@ class DisplayScreen(
         return false
     }
 
-    /** One step of a scroll running out,
- at most one for each refresh of this screen, and none once it has ended. */
+    /** One step of a scroll running out, at most one for each refresh of this screen, and none once it has ended. */
     private fun coastOn() {
         if (touch.coast(SystemClock.uptimeMillis())) pane.postOnAnimation(coast)
     }

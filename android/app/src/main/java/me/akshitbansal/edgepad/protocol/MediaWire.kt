@@ -160,9 +160,14 @@ object MediaWire {
         val length = Integer.reverseBytes(input.readInt())
         val fromThere =
             when (type) {
-                REQUEST, ACK, KEYFRAME, RATE, POINTER, SCROLL, TEXT, KEY -> fromSink
+                REQUEST, ACK, KEYFRAME, RATE -> fromSink
 
-                CONFIG, FRAME, CONTROL, AUDIO -> !fromSink
+                // Input and control are the phone's screen's alone.
+                POINTER, SCROLL, TEXT, KEY -> fromSink && stream != STREAM_SECOND_SCREEN
+
+                CONTROL -> !fromSink && stream != STREAM_SECOND_SCREEN
+
+                CONFIG, FRAME, AUDIO -> !fromSink
 
                 // The second screen's sink sends it too.
                 ALIVE -> !fromSink || stream == STREAM_SECOND_SCREEN
@@ -196,7 +201,9 @@ object MediaWire {
         }
         val payload = spare?.takeIf { type == AUDIO && it.size == length } ?: ByteArray(length)
         input.readFully(payload)
-        if (!inRange(type, payload, fromSink)) throw StreamCorruptedException("Media record $type has a value out of range")
+        if (!inRange(type, payload, fromSink)) {
+            throw StreamCorruptedException("Media record $type has a value out of range")
+        }
         return Record(type, payload)
     }
 
@@ -217,19 +224,33 @@ object MediaWire {
                     (value <= MAX_LEVEL || (value == LEVEL_FIXED && !fromSink))
             }
 
-            POINTER -> payload[0].toInt() in 0..MAX_POINTER_STATE
+            POINTER -> {
+                payload[0].toInt() in 0..MAX_POINTER_STATE
+            }
 
-            KEY -> payload[0].toInt() in 1..MAX_KEY && payload[1].toInt() in 0..MAX_MODS
+            KEY -> {
+                payload[0].toInt() in 1..MAX_KEY && payload[1].toInt() in 0..MAX_MODS
+            }
 
-            CONTROL, SOUND -> payload[0].toInt() in 0..1
+            CONTROL, SOUND -> {
+                payload[0].toInt() in 0..1
+            }
 
-            TEXT -> isText(payload)
+            TEXT -> {
+                isText(payload)
+            }
 
-            RATE -> payload[0].toInt() and U8 in RATES && payload[1].toInt() in 0..1
+            RATE -> {
+                payload[0].toInt() and U8 in RATES && payload[1].toInt() in 0..1
+            }
 
-            CONFIG -> payload[CONFIG_RATE_AT].toInt() and U8 in 1..RATES.last
+            CONFIG -> {
+                payload[CONFIG_RATE_AT].toInt() and U8 in 1..RATES.last
+            }
 
-            else -> true
+            else -> {
+                true
+            }
         }
 
     private fun isText(payload: ByteArray): Boolean =

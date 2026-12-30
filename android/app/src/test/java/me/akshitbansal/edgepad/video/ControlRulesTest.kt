@@ -189,7 +189,7 @@ class ControlRulesTest {
         refused(10, 0xc3)
         refused(10, 0x07)
         refused(11, 0, 0)
-        refused(11, 17, 0)
+        refused(11, 18, 0)
         refused(11, 1, 4)
         refused(12, 1)
         refused(12, 2, fromSink = false)
