@@ -1,5 +1,6 @@
 package me.akshitbansal.edgepad.screens
 
+import android.animation.ObjectAnimator
 import android.graphics.Color
 import android.graphics.drawable.ClipDrawable
 import android.graphics.drawable.Drawable
@@ -48,6 +49,31 @@ private const val SEGMENT_TRACK_RADIUS_DP = 9f
 private val SEGMENT_THUMB_RADIUS_DP = Space.inner(SEGMENT_TRACK_RADIUS_DP, SEGMENT_INSET_DP)
 
 private const val CHECK_DP = 20f
+
+/** The switch over a picture, dark in both themes: its thumb and its unchosen label. */
+private const val BAR_THUMB = 0xFF4A4D55.toInt()
+private const val BAR_OFF_INK = 0xFFB4B6BD.toInt()
+
+/** What the bar's Back button and the speaker take off the screen's width, beside the switch, in dp. */
+private const val BAR_TAKEN_DP = 168f
+
+/** What differs between a segmented control's two homes: a page, and the bar over a picture. */
+private class SegmentLook(
+    /** The track, or null for the theme's faint one. */
+    val track: Int?,
+    /** The thumb, or null for the theme's raised one. */
+    val thumb: Int?,
+    val onInk: Int,
+    val offInk: Int,
+    val slide: Long,
+    /** Whether the labels' colours change over with the slide rather than at once. */
+    val fades: Boolean,
+    /** What the screen's width loses to what is around the control, in dp. */
+    val takenDp: Float,
+)
+
+private fun Ui.pageLook(offInk: Int) =
+    SegmentLook(null, null, palette.ink, offInk, Motion.PRESS, false, SEGMENT_MARGIN_DP)
 
 /**
  * A labelled on/off row: the platform Switch, so accessibility and focus come with it, drawn as an iOS
@@ -101,14 +127,25 @@ internal fun Ui.segmented(
     /** The unchosen options' label: set it where the track is not the theme's own. */
     offInk: Int = palette.ink,
     onSelect: (Int) -> Unit,
-): View = segmentedControl(options, selected, false, offInk, onSelect)
+): View = segmentedControl(options, selected, false, pageLook(offInk), onSelect)
 
 /** A [segmented] control that spans the whole width it is given, its options sharing it equally. */
 internal fun Ui.segmentedFull(
     options: List<CharSequence>,
     selected: Int,
     onSelect: (Int) -> Unit,
-): View = segmentedControl(options, selected, true, palette.ink, onSelect)
+): View = segmentedControl(options, selected, true, pageLook(palette.ink), onSelect)
+
+/** A [segmented] control for the bar over a picture: on [track], its highlight and labels changing over together. */
+internal fun Ui.segmentedBar(
+    options: List<CharSequence>,
+    selected: Int,
+    track: Int,
+    onSelect: (Int) -> Unit,
+): View {
+    val look = SegmentLook(track, BAR_THUMB, Color.WHITE, BAR_OFF_INK, Motion.REVEAL, true, BAR_TAKEN_DP)
+    return segmentedControl(options, selected, false, look, onSelect)
+}
 
 /**
  * Shrinks every label of a segmented control, together, until its longest word fits a segment's [share] of
@@ -140,7 +177,7 @@ private fun Ui.segmentedControl(
     options: List<CharSequence>,
     selected: Int,
     stretch: Boolean,
-    offInk: Int,
+    look: SegmentLook,
     onSelect: (Int) -> Unit,
 ): View {
     val inset = dp(SEGMENT_INSET_DP)
@@ -161,7 +198,7 @@ private fun Ui.segmentedControl(
     val natural = options.maxOf { paint.measureText(it.toString()) }.toInt() + 2 * dp(SEGMENT_PAD_DP)
     // Never wider than the screen less the page and card margins: past that the labels share the room and
     // wrap onto a second line, rather than the control running off the card's edge.
-    val room = context.resources.displayMetrics.widthPixels - dp(SEGMENT_MARGIN_DP) - 2 * inset
+    val room = context.resources.displayMetrics.widthPixels - dp(look.takenDp) - 2 * inset
     val width = Squeeze.segmentWidth(natural, options.size, room)
     // The height is worked out the same way, from the text, so a large font size grows the thumb instead
     // of clipping its labels. The whole control is then at least a touch target tall: the room above and
@@ -191,9 +228,10 @@ private fun Ui.segmentedControl(
     var cell = width
     val fill =
         View(context).apply {
+            val raised = if (palette.dark) palette.off else palette.card
             background =
-                rounded(if (palette.dark) palette.off else palette.card, SEGMENT_THUMB_RADIUS_DP).apply {
-                    if (!palette.dark) setStroke(dp(Space.HAIR), palette.line)
+                rounded(look.thumb ?: raised, SEGMENT_THUMB_RADIUS_DP).apply {
+                    if (look.thumb == null && !palette.dark) setStroke(dp(Space.HAIR), palette.line)
                 }
             layoutParams =
                 FrameLayout
@@ -205,24 +243,33 @@ private fun Ui.segmentedControl(
     var shown = false
 
     fun paint(animate: Boolean) {
+        // Slid only once the control has been seen somewhere. The first placement is the control
+        // appearing, and a thumb sliding in from the left on every page open would read as the choice
+        // having just changed when nothing has. Animations off in system settings means it never slides.
+        val moves = animate && shown && Motion.enabled()
         for (i in options.indices) {
             val option = labels.getChildAt(i) as TextView
             val on = i == current
             option.typeface = if (on) Type.bold else Type.face
             option.isSelected = on
             option.stateDescriptionCompat = if (on) string(R.string.chosen) else null
-            option.setTextColor(if (on) palette.ink else offInk)
+            val ink = if (on) look.onInk else look.offInk
+            if (moves && look.fades) {
+                ObjectAnimator
+                    .ofArgb(option, "textColor", option.currentTextColor, ink)
+                    .setDuration(Motion.ms(look.slide))
+                    .start()
+            } else {
+                option.setTextColor(ink)
+            }
         }
         // The thumb starts at the start edge, so it slides towards the left in Arabic.
         val x = (current * cell).toFloat() * if (rtl) -1 else 1
-        // Slid only once the control has been seen somewhere. The first placement is the control
-        // appearing, and a thumb sliding in from the left on every page open would read as the choice
-        // having just changed when nothing has. Animations off in system settings means it never slides.
-        if (animate && shown && Motion.enabled()) {
+        if (moves) {
             fill
                 .animate()
                 .translationX(x)
-                .setDuration(Motion.ms(Motion.PRESS))
+                .setDuration(Motion.ms(look.slide))
                 .setInterpolator(controlEase)
                 .start()
         } else {
@@ -245,7 +292,8 @@ private fun Ui.segmentedControl(
         option.foreground = InsetDrawable(option.foreground, 0, slack + inset, 0, slack + inset)
     }
     return FrameLayout(context).apply {
-        background = InsetDrawable(rounded(palette.faint, SEGMENT_TRACK_RADIUS_DP), 0, slack, 0, slack)
+        val trackArt = rounded(look.track ?: palette.faint, SEGMENT_TRACK_RADIUS_DP)
+        background = InsetDrawable(trackArt, 0, slack, 0, slack)
         // After the background: a drawable with insets resets the view's padding to those insets.
         setPadding(0, 0, 0, 0)
         addView(fill)

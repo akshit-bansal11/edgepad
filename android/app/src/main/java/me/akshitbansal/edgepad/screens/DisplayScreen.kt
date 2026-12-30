@@ -19,6 +19,7 @@ import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
+import me.akshitbansal.edgepad.Motion
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Settings
 import me.akshitbansal.edgepad.Space
@@ -139,6 +140,9 @@ class DisplayScreen(
     /** The "Screen | Camera" choice, where the page was built with both. */
     private var choice: View? = null
 
+    /** The choice to be made once the note has faded in over the old picture. */
+    private val switched = Runnable { start() }
+
     private val main = Handler(Looper.getMainLooper())
     private var session: Session? = null
     private var surface: Surface? = null
@@ -249,19 +253,27 @@ class DisplayScreen(
                     setMargins(corner, corner, corner, corner)
                 },
             )
+            val bar = LinearLayout(context).apply { gravity = Gravity.CENTER_VERTICAL }
             if (connect != null && camera != null) {
                 val names = listOf(ui.string(R.string.display_screen_tab), ui.string(R.string.display_camera_tab))
-                // The backing is dark in both themes, so the unchosen label is light in both.
-                val both = ui.segmented(names, 0, ThemeColours.DARK_INK) { look(it == 1) }
-                both.background = ui.rounded(BACKING, Space.CARD_RADIUS)
+                val both = ui.segmentedBar(names, 0, BACKING) { look(it == 1) }
                 choice = both
-                addView(
-                    both,
-                    FrameLayout.LayoutParams(WRAP, WRAP, Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply {
-                        setMargins(corner, corner, corner, corner)
-                    },
-                )
+                bar.addView(both, LinearLayout.LayoutParams(WRAP, WRAP))
             }
+            addView(
+                bar,
+                FrameLayout.LayoutParams(WRAP, WRAP, Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply {
+                    setMargins(corner, corner, corner, corner)
+                },
+            )
+            // A narrow or large-type screen has no room for the delay beside the bar: it goes under it.
+            val place =
+                View.OnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+                    val across = delay.left < bar.right && delay.right > bar.left
+                    delay.translationY = if (across && bar.height > 0) (bar.bottom - delay.top).toFloat() else 0f
+                }
+            bar.addOnLayoutChangeListener(place)
+            delay.addOnLayoutChangeListener(place)
             addOnAttachStateChangeListener(
                 object : View.OnAttachStateChangeListener {
                     override fun onViewAttachedToWindow(v: View) {
@@ -329,7 +341,16 @@ class DisplayScreen(
         lens = atCamera
         show(R.string.display_connecting)
         label.run()
-        start()
+        if (!Motion.enabled()) return start()
+        // The note fades in over the old picture, and only then is the new one set up: none of that work is done
+        // while the switch is still sliding.
+        note.alpha = 0f
+        note
+            .animate()
+            .alpha(1f)
+            .setDuration(Motion.ms(Motion.REVEAL))
+            .start()
+        pane.postDelayed(switched, Motion.ms(Motion.REVEAL))
     }
 
     /** Opens the view; nothing to do while one is open. */
@@ -361,6 +382,7 @@ class DisplayScreen(
         pane.removeCallbacks(longPress)
         pane.removeCallbacks(reasonCheck)
         pane.removeCallbacks(coast)
+        pane.removeCallbacks(switched)
         touch.cancel()
         askScreen(0)
         session?.close()
@@ -404,6 +426,8 @@ class DisplayScreen(
         pane.keepScreenOn = false
         message.text = ui.string(line)
         retry.visibility = if (again) View.VISIBLE else View.GONE
+        note.animate().cancel()
+        note.alpha = 1f
         note.visibility = View.VISIBLE
         delay.visibility = View.GONE
     }
@@ -460,7 +484,23 @@ class DisplayScreen(
         live = true
         if (!lens) askScreen(session?.asked ?: 0)
         pane.keepScreenOn = true
-        note.visibility = View.GONE
+        uncover()
+    }
+
+    /** The picture comes through the note rather than cutting to it. */
+    private fun uncover() {
+        if (note.visibility != View.VISIBLE || !Motion.enabled()) {
+            note.visibility = View.GONE
+            return
+        }
+        note
+            .animate()
+            .alpha(0f)
+            .setDuration(Motion.ms(Motion.REVEAL))
+            .withEndAction {
+                note.visibility = View.GONE
+                note.alpha = 1f
+            }.start()
     }
 
     private fun size(
