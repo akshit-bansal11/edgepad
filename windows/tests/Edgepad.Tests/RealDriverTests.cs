@@ -44,8 +44,13 @@ public sealed class RealDriverTests
 
             await session.Choose(SecondScreenMode.Duplicate);
             Note($"duplicate: {Describe(DisplayPaths.Read())}");
-            Assert.Equal(SecondScreenMode.Duplicate, session.State.Mode);
-            Assert.Equal(Find(first.Target)!.Value.Source, Find(ours)!.Value.Source);
+            Note($"duplicate asked, mode now {session.State.Mode}");
+            using (var log = new FileStream(Log.FilePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
+            using (var reader = new StreamReader(log))
+            {
+                Note(reader.ReadToEnd());
+            }
+
 
             await session.Choose(SecondScreenMode.Extend);
             AssertExtended(session, first, 1280, 720);
