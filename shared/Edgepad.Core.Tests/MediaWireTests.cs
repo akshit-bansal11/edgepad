@@ -115,6 +115,8 @@ public sealed class MediaWireTests
             "KEYFRAME" => (MediaType.Keyframe, [], true),
             "STATE" => (MediaType.State, [(byte)Field(1)], false),
             "ALIVE" => (MediaType.Alive, [], false),
+            "SOUND" => (MediaType.Sound, [(byte)Field(1)], false),
+            "AUDIO" => (MediaType.Audio, Convert.FromHexString(fields[1]), false),
             "RATE" => (MediaType.Rate, [(byte)Field(1), (byte)Field(2)], true),
             _ => throw new InvalidDataException($"Unknown fixture record {fields[0]}"),
         };

@@ -21,6 +21,15 @@ SINK RATE 60 0 = 0d 02 00 00 00 3c 00
 SINK RATE 120 1 = 0d 02 00 00 00 78 01
 CONFIG 1280 720 120 = 02 05 00 00 00 00 05 d0 02 78
 
+# A screen's sound. From the source: 0 none, 1 it can be asked for. From the sink: 1 send, 0 stop. AUDIO as hex: PCM,
+# 48000 Hz, stereo, 16-bit little-endian.
+SOUND 0 = 0e 01 00 00 00 00
+SOUND 1 = 0e 01 00 00 00 01
+SINK SOUND 0 = 0e 01 00 00 00 00
+SINK SOUND 1 = 0e 01 00 00 00 01
+AUDIO 0100ffff = 0f 04 00 00 00 01 00 ff ff
+AUDIO 0100ffff00800080 = 0f 08 00 00 00 01 00 ff ff 00 80 00 80
+
 # The phone's screen only: control. POINTER state x y; SCROLL x y dx dy; TEXT as its UTF-8 in hex; KEY key mods.
 SINK POINTER 1 32768 65535 = 08 05 00 00 00 01 00 80 ff ff
 SINK SCROLL 100 200 0 -120 = 09 08 00 00 00 64 00 c8 00 00 00 88 ff
@@ -54,3 +63,12 @@ REJECT source = 0d 02 00 00 00 3c 02
 REJECT source = 0d 01 00 00 00 3c
 REJECT sink = 0d 02 00 00 00 3c 00
 REJECT sink = 02 05 00 00 00 00 05 d0 02 79
+
+# SOUND that is neither 0 nor 1, or not one byte; AUDIO that is empty, not a multiple of 4, over 7680 bytes, or a sink's.
+REJECT sink = 0e 01 00 00 00 02
+REJECT source = 0e 01 00 00 00 02
+REJECT sink = 0e 02 00 00 00 01 00
+REJECT sink = 0f 00 00 00 00
+REJECT sink = 0f 06 00 00 00 01 00 ff ff 01 00
+REJECT sink = 0f 04 1e 00 00
+REJECT source = 0f 04 00 00 00 01 00 ff ff

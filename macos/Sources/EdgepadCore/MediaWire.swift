@@ -16,6 +16,10 @@ public enum MediaType: UInt8 {
     case alive
     /// Sink, streams 1 and 2: maxFps u8 (24...120), fixed u8 (0 flexible, 1 fixed). After REQUEST and on a change.
     case rate = 13
+    /// A screen's sound, either way: u8. A Mac never offers its own, so no sink asks it for any.
+    case sound
+    /// Source, only while asked: raw PCM, 48000 Hz, stereo, 16-bit little-endian, 4 to 7680 bytes.
+    case audio
 }
 
 /// The code of a `MediaType.state` record.
@@ -75,6 +79,8 @@ public enum MediaWire {
         case .state: rule = (fromSink, 1, 1)
         case .alive: rule = (false, 0, 0)
         case .rate: rule = (true, 2, 2)
+        case .sound: rule = (fromSink, 1, 1)
+        case .audio: rule = (false, 4, 7680)
         }
         guard rule.sink == fromSink, length >= rule.min, length <= rule.max else { throw Refused() }
         guard buffer.count >= headerLength + length else { return nil }
@@ -84,6 +90,10 @@ public enum MediaWire {
             guard (24...120).contains(record.payload[0]), record.payload[1] <= 1 else { throw Refused() }
         case .config:
             guard (1...120).contains(record.payload[4]) else { throw Refused() }
+        case .sound:
+            guard record.payload[0] <= 1 else { throw Refused() }
+        case .audio:
+            guard record.payload.count % 4 == 0 else { throw Refused() }
         default:
             break
         }

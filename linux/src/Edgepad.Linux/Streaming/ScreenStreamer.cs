@@ -83,6 +83,10 @@ internal sealed class ScreenStreamer(
                 {
                     rate.Ask(payload[0], payload[1] == 1);
                 }
+                else if (type == MediaType.Sound)
+                {
+                    // This laptop never offers its sound, so there is nothing to start or stop.
+                }
                 else if (type == MediaType.Keyframe)
                 {
                     keyAsked = true;

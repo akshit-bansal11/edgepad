@@ -168,6 +168,9 @@ public final class ScreenView {
             rate.choose(maxFps: Int(record.payload[0]), fixed: record.payload[1] == 1)
         case .keyframe:
             wantKey = true
+        case .sound:
+            // This Mac never offers its sound, so there is nothing to start or stop.
+            break
         default:
             throw MediaWire.Refused()
         }

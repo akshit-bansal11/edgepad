@@ -26,6 +26,8 @@ final class MediaWireTests: XCTestCase {
         case "KEYFRAME": return (.keyframe, [], true)
         case "STATE": return (.state, [UInt8(try number(1))], false)
         case "ALIVE": return (.alive, [], false)
+        case "SOUND": return (.sound, [UInt8(try number(1))], false)
+        case "AUDIO": return (.audio, hex(fields[1]), false)
         case "RATE": return (.rate, [UInt8(try number(1)), UInt8(try number(2))], true)
         default: throw MediaWire.Refused()
         }

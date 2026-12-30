@@ -461,8 +461,14 @@ After HELLO_ACK the socket carries records, not frames: type u8, length u32 litt
 | 11 | KEY | key u8, mods u8 (bit 0 shift, bit 1 ctrl, the rest 0). Keys: 1 Back, 2 Home, 3 Recents, 4 Enter, 5 Backspace, 6 Delete, 7 Left, 8 Right, 9 Up, 10 Down, 11 Tab, 12 LineStart, 13 LineEnd, 14 SelectAll, 15 Copy, 16 Cut | sink, stream 2 only |
 | 12 | CONTROL | u8: 0 the phone does not allow control, 1 it does | source, stream 2 only: after the first CONFIG and on every change |
 | 13 | RATE | maxFps u8 (24 to 120), fixed u8 (0 flexible, 1 fixed) | a screen's sink (streams 1 and 2), right after REQUEST and on every change |
+| 14 | SOUND | u8. From the source: 0 no sound can be sent, 1 sound can be asked for. From the sink: 1 send sound, 0 stop. Any other value closes the socket | a screen's source (streams 1 and 2), after CONFIG and again on every change; its sink, only after the source said 1 |
+| 15 | AUDIO | raw PCM, 48,000 Hz, stereo, signed 16-bit little-endian, interleaved; 4 to 7,680 bytes, a multiple of 4, normally 1,920 (10 ms). No header, no ACK | a screen's source, only while the sink asks for it |
 
 Records 8 to 12 control the phone from the window that shows its screen. They exist only inside a live screen share the person allowed on the phone, with the paired laptop, never a guest link, and end with the share, the phone's lock and its own switch. The laptop sends nothing before CONTROL 1 and stops at CONTROL 0. A record of these on another stream or with a value out of range closes the socket. Neither end logs, stores or sends on what is typed, clicked or read.
+
+### Sound
+
+A screen view can carry the source's sound, both ways: the laptop's on stream 1, the phone's on stream 2. Cameras never announce it. Every session starts with it off. A source sends no AUDIO unless the sink asked, and none while its STATE is 2 (blocked) or its laptop is locked; a sink drops AUDIO that arrives just after it asked to stop. The PCM is raw on purpose: 1.5 Mbit/s beside 5 to 30 Mbit/s of video, no codec delay and no dependency; Opus is the way up for slow links. A Windows laptop sends what its default output plays, muted while it does so; a Linux laptop and a Mac never offer sound and never ask for it.
 
 A payload is at most 2,097,152 bytes and a fixed record has exactly its length. An unknown type, a record from the wrong end or a longer one closes the socket. The source of a camera has at most 3 frames unacknowledged, the source of a screen 3 to 12: [Frame rate](#frame-rate). The sink closes after 5 s with no record, and removes the picture at once on STATE 2. `protocol/media-vectors.txt` holds the golden records.
 

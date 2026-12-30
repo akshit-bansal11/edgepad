@@ -40,6 +40,16 @@ internal interface ISinkPicture
     void Control(bool allowed)
     {
     }
+
+    /// <summary>Whether the source can send its sound. Only a screen says.</summary>
+    void Sound(bool offered)
+    {
+    }
+
+    /// <summary>A piece of the source's sound, as <see cref="MediaType.Audio"/> holds it. Must not block.</summary>
+    void Audio(byte[] pcm)
+    {
+    }
 }
 
 /// <summary>
@@ -54,6 +64,9 @@ internal static class MediaSink
 
     /// <summary>Sixty pictures, the once-a-second ALIVE and the odd CONFIG or STATE fit well under it.</summary>
     internal const int MaxRecordsPerSecond = 200;
+
+    /// <summary>AUDIO is counted apart: a hundred a second as a rule, and more after a stall.</summary>
+    internal const int MaxAudioPerSecond = 500;
 
     /// <summary>Each CONFIG and each state but live costs a new decoder.</summary>
     internal const int MaxRestartsPerSecond = 4;
@@ -73,7 +86,7 @@ internal static class MediaSink
         var configured = false;
         var needKey = true;
         var asked = false;
-        var (second, records, restarts) = (Environment.TickCount64, 0, 0);
+        var (second, records, sounds, restarts) = (Environment.TickCount64, 0, 0, 0);
         while (true)
         {
             var (type, payload) = MediaWire.Read(frames.Input, fromSink: false, phoneScreen);
@@ -81,10 +94,10 @@ internal static class MediaSink
             // A fixed one-second window, not a sliding one: a burst across its edge passes up to twice the cap.
             if (Environment.TickCount64 - second >= 1000)
             {
-                (second, records, restarts) = (Environment.TickCount64, 0, 0);
+                (second, records, sounds, restarts) = (Environment.TickCount64, 0, 0, 0);
             }
 
-            if (++records > MaxRecordsPerSecond)
+            if (type == MediaType.Audio ? ++sounds > MaxAudioPerSecond : ++records > MaxRecordsPerSecond)
             {
                 throw new InvalidDataException("A media source sends too fast");
             }
@@ -151,6 +164,14 @@ internal static class MediaSink
 
                 case MediaType.Control:
                     picture.Control(payload[0] == 1);
+                    break;
+
+                case MediaType.Sound:
+                    picture.Sound(payload[0] == 1);
+                    break;
+
+                case MediaType.Audio:
+                    picture.Audio(payload);
                     break;
             }
         }
