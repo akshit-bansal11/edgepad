@@ -330,6 +330,7 @@ int wmain(int argc, wchar_t** argv)
     KillTheClient();
 
     error = Add(device, 1280, 720, 60, added);
+    std::printf("ADD again -> error %lu\n", error);
     if (Check(error == 0, "ADD again"))
     {
         {
