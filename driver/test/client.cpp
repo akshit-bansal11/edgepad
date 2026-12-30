@@ -113,17 +113,20 @@ static bool OursListed()
     return false;
 }
 
-// Our monitor, showing part of the desktop at this size.
-static bool Active(const EdgepadDisplayAdded& added, UINT32 width, UINT32 height)
+// Our monitor, showing part of the desktop, driven at this size. The size of the desktop on it is a Windows setting that
+// is remembered for the monitor, as its place is: only with desktopToo, for the first ADD ever, is it checked as well.
+static bool Active(const EdgepadDisplayAdded& added, UINT32 width, UINT32 height, bool desktopToo = false)
 {
     const Paths now = Query(QDC_ONLY_ACTIVE_PATHS);
     for (const auto& path : now.paths)
     {
         if (path.targetInfo.id == added.TargetId && path.targetInfo.adapterId.LowPart == added.AdapterLuid.LowPart &&
-            path.targetInfo.adapterId.HighPart == added.AdapterLuid.HighPart && path.sourceInfo.modeInfoIdx < now.modes.size())
+            path.targetInfo.adapterId.HighPart == added.AdapterLuid.HighPart && path.sourceInfo.modeInfoIdx < now.modes.size() &&
+            path.targetInfo.modeInfoIdx < now.modes.size())
         {
-            const auto& source = now.modes[path.sourceInfo.modeInfoIdx].sourceMode;
-            return source.width == width && source.height == height;
+            const auto& signal = now.modes[path.targetInfo.modeInfoIdx].targetMode.targetVideoSignalInfo.activeSize;
+            const auto& desktop = now.modes[path.sourceInfo.modeInfoIdx].sourceMode;
+            return signal.cx == width && signal.cy == height && (!desktopToo || (desktop.width == width && desktop.height == height));
         }
     }
     return false;
@@ -308,7 +311,7 @@ int wmain(int argc, wchar_t** argv)
     if (Check(error == 0, "ADD"))
     {
         Pinger pinger(device);
-        const double there = Within(15, [&] { return Active(added, 1600, 900); });
+        const double there = Within(15, [&] { return Active(added, 1600, 900, true); });
         std::printf("MEASURED ADD -> monitor active at 1600x900: %.2f s\n", there);
         Check(there >= 0, "the monitor appears at the asked size");
         EdgepadDisplayAdded second = {};
