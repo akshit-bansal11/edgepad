@@ -200,6 +200,7 @@ class MainActivity :
         val settingsReturn: Screen,
         val resumeScreen: Screen?,
         val childFrom: Screen?,
+        val ownPage: Screen?,
         val settingsFromControls: Boolean,
         val settingsQuery: String,
         val settingsLeft: Int,
@@ -382,6 +383,9 @@ class MainActivity :
 
     /** Settings was opened from the Controls popup over the surface, so back opens it again. */
     internal var settingsFromControls = false
+
+    /** The settings page a screen's own settings button opened, while that trip lasts. */
+    internal var ownPage: Screen? = null
 
     /** What the Settings search field holds, kept while a result's page is open. */
     internal var settingsQuery = ""
@@ -674,6 +678,7 @@ class MainActivity :
             settingsReturn = retained.settingsReturn
             // Or a rotation on a page opened from Settings sends back to the feature screen, which needs the link.
             childFrom = retained.childFrom
+            ownPage = retained.ownPage
             settingsFromControls = retained.settingsFromControls
             settingsQuery = retained.settingsQuery
             settingsLeft = retained.settingsLeft
@@ -730,6 +735,7 @@ class MainActivity :
             settingsReturn,
             resumeScreen,
             childFrom,
+            ownPage,
             settingsFromControls,
             settingsQuery,
             settingsLeft,
@@ -764,7 +770,7 @@ class MainActivity :
     private fun openControlPage() {
         if (!intent.getBooleanExtra(EXTRA_OPEN_CONTROL, false)) return
         intent.removeExtra(EXTRA_OPEN_CONTROL)
-        openSettings()
+        openSettings(page = Screen.SETTINGS)
         openSettingsPage(Screen.SETTINGS_SHARING)
     }
 

@@ -7,7 +7,7 @@ import org.junit.Assert.assertNotEquals
 import org.junit.Test
 
 class SettingsNavTest {
-    /** Every screen with a settings button, all of which open Settings: Back from it returns there. */
+    /** Every screen with a settings button: Back from what it opens returns there. */
     private val buttons =
         listOf(
             Screen.SURFACE,
@@ -28,6 +28,38 @@ class SettingsNavTest {
     @Test
     fun withoutALaptopBackLeadsToDevices() {
         buttons.forEach { assertEquals(Screen.PAIRING, settingsBackTo(it, connected = false)) }
+    }
+
+    @Test
+    fun eachScreensButtonOpensItsOwnPage() {
+        val own =
+            mapOf(
+                Screen.KEYBOARD to Screen.SETTINGS_KEYBOARD,
+                Screen.MACROS to Screen.SETTINGS_MACROS,
+                Screen.CAPTURE to Screen.SETTINGS_CAPTURE,
+                Screen.ANNOTATE to Screen.SETTINGS_CAPTURE,
+                Screen.PRESENTER to Screen.SETTINGS_PRESENTER,
+            )
+        Screen.entries.forEach { assertEquals(it.name, own[it] ?: Screen.SETTINGS, settingsFor(it)) }
+    }
+
+    @Test
+    fun backFromAScreensOwnPageReturnsToTheScreen() {
+        val page = Screen.SETTINGS_KEYBOARD
+        assertEquals(Screen.KEYBOARD, pageBackTo(page, null, page, Screen.KEYBOARD, connected = true))
+        assertEquals(Screen.PAIRING, pageBackTo(page, null, page, Screen.KEYBOARD, connected = false))
+    }
+
+    @Test
+    fun backFromAPageOpenedInSettingsReturnsToSettings() {
+        val to = pageBackTo(Screen.SETTINGS_KEYBOARD, Screen.SETTINGS, null, Screen.KEYBOARD, connected = true)
+        assertEquals(Screen.SETTINGS, to)
+    }
+
+    @Test
+    fun backFromASubPageReturnsToThePageThatOpenedIt() {
+        val page = Screen.SETTINGS_MACROS
+        assertEquals(page, pageBackTo(Screen.APPS, page, page, Screen.MACROS, connected = true))
     }
 
     /** Presses Back from [start] until Settings, failing if a press stays on its page or Settings never comes. */

@@ -7,7 +7,7 @@ const settings = {
   "docs.settings.lede":
     "Tüm ayarlar tek bir SharedPreferences dosyasında tutulur. Kadran konumları ve hareket haritası enum adlarıyla saklanır; bu nedenle bir eylemi yeniden numaralandırmak asla bir köşeyi sessizce yeniden atamaz.",
   "docs.settings.intro":
-    "Telefonda aramalı tek bir Ayarlar ekranı vardır ve her ayar düğmesi onu açar. Grupları Bağlantı, Dokunmatik yüzey ve kadranlar, Ekranlar ve araçlar, Görünüm ve his ve Yardım’dır. Katmanlar’ın kendi satırı vardır; Görünüm ve his altında ilk sıradadır.",
+    "Telefonda aramalı tek bir Ayarlar ekranı vardır ve tüm ayarlar oradadır. Dokunmatik yüzeydeki ve Kontroller’deki dişli onu açar; başka bir ekrandaki dişli, varsa o ekranın kendi sayfasını açar. Grupları Bağlantı, Dokunmatik yüzey ve kadranlar, Ekranlar ve araçlar, Görünüm ve his ve Yardım’dır. Katmanlar’ın kendi satırı vardır; Görünüm ve his altında ilk sıradadır.",
   "docs.settings.cardSurfaceTitle": "Dokunmatik yüzey ve kadranlar",
   "docs.settings.cardSurfaceBody":
     "Hareketler (sabit tutulan tek parmağın yaptığı, üç ve dört parmak haritası, Şekiller, imleç ve kaydırma hızı, doğal kaydırma), Kadranlar (Köşeler ve Bölünmüş köşeler, Kadran hissi, Kadranları gizle, Yüzen kadranlar) ve Uygulama profilleri.",

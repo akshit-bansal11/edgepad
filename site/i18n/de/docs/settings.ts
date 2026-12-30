@@ -7,7 +7,7 @@ const settings = {
   "docs.settings.lede":
     "Eine einzige SharedPreferences-Datei enthält all das. Reglerpositionen und die Gestenzuordnung sind unter dem Enum-Namen gespeichert, deshalb kann das Umnummerieren einer Aktion niemals stillschweigend eine Ecke neu belegen.",
   "docs.settings.intro":
-    "Das Handy hat einen Einstellungsbildschirm mit Suchfeld, und jede Einstellungstaste öffnet ihn. Seine Gruppen sind Verbindung, Touchpad und Regler, Bildschirme und Werkzeuge, Aussehen und Bedienung sowie Hilfe. Overlays hat eine eigene Zeile, als erste unter Aussehen und Bedienung.",
+    "Das Handy hat einen Einstellungsbildschirm mit Suchfeld, und alle Einstellungen. Das Zahnrad auf dem Touchpad und in der Steuerung öffnet ihn; auf anderen Bildschirmen öffnet es deren eigene Seite, sofern es eine gibt. Seine Gruppen sind Verbindung, Touchpad und Regler, Bildschirme und Werkzeuge, Aussehen und Bedienung sowie Hilfe. Overlays hat eine eigene Zeile, als erste unter Aussehen und Bedienung.",
   "docs.settings.cardSurfaceTitle": "Touchpad und Regler",
   "docs.settings.cardSurfaceBody":
     "Gesten (was ein still gehaltener Finger tut, die Belegung für drei und vier Finger, Formen, Zeiger- und Scrolltempo, natürliches Scrollen), Regler (Ecken und geteilte Ecken, Reglergefühl, Regler ausblenden, schwebende Regler) und App-Profile.",

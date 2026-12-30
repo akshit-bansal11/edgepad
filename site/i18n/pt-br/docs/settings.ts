@@ -7,7 +7,7 @@ const settings = {
   "docs.settings.lede":
     "Um único arquivo SharedPreferences guarda tudo isso. As posições das réguas e o mapa de gestos são salvos pelo nome do enum, de modo que renumerar uma ação nunca remapeia um canto silenciosamente.",
   "docs.settings.intro":
-    "O celular tem uma só tela de Configurações com busca, e todo botão de configurações a abre. Os grupos são Conexão, Touchpad e réguas, Telas e ferramentas, Aparência e sensação, e Ajuda. Sobreposições tem linha própria, a primeira em Aparência e sensação.",
+    "O celular tem uma só tela de Configurações com busca, e reúne todas as configurações. A engrenagem do touchpad e dos Controles a abre; a de outra tela abre a página própria dessa tela, se houver. Os grupos são Conexão, Touchpad e réguas, Telas e ferramentas, Aparência e sensação, e Ajuda. Sobreposições tem linha própria, a primeira em Aparência e sensação.",
   "docs.settings.cardSurfaceTitle": "Touchpad e réguas",
   "docs.settings.cardSurfaceBody":
     "Gestos (o que um dedo parado faz, o mapa de três e quatro dedos, Formas, velocidade do ponteiro e da rolagem, rolagem natural), Réguas (Cantos e Cantos divididos, Sensação das réguas, Esconder réguas, Réguas flutuantes) e Perfis por app.",

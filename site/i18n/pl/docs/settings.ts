@@ -7,7 +7,7 @@ const settings = {
   "docs.settings.lede":
     "Wszystko jest zapisane w jednym pliku SharedPreferences. Pozycje suwaków i mapa gestów są przechowywane pod nazwą wartości wyliczeniowej (enum), więc zmiana numeracji akcji nigdy nie spowoduje po cichu przemapowania rogu.",
   "docs.settings.intro":
-    "Telefon ma jeden ekran Ustawień z wyszukiwarką i otwiera go każdy przycisk ustawień. Jego grupy to Połączenie, Touchpad i suwaki, Ekrany i narzędzia, Wygląd i działanie oraz Pomoc. Nakładki mają własny wiersz, pierwszy w Wygląd i działanie.",
+    "Telefon ma jeden ekran Ustawień z wyszukiwarką i mieści wszystkie ustawienia. Koło zębate na touchpadzie i w Sterowaniu otwiera ten ekran; na innym ekranie otwiera jego własną stronę, jeśli taka jest. Jego grupy to Połączenie, Touchpad i suwaki, Ekrany i narzędzia, Wygląd i działanie oraz Pomoc. Nakładki mają własny wiersz, pierwszy w Wygląd i działanie.",
   "docs.settings.cardSurfaceTitle": "Touchpad i suwaki",
   "docs.settings.cardSurfaceBody":
     "Gesty (co robi nieruchomy palec, mapa trzech i czterech palców, Kształty, szybkość wskaźnika i przewijania, naturalne przewijanie), Suwaki (Rogi i Dzielone rogi, Czucie suwaków, Ukryj suwaki, Pływające suwaki) i Profile aplikacji.",

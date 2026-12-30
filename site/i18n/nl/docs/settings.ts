@@ -7,7 +7,7 @@ const settings = {
   "docs.settings.lede":
     "Eén SharedPreferences-bestand bevat het allemaal. Posities van regelaars en de gebarenkaart worden opgeslagen op enum-naam, zodat het hernummeren van een actie nooit stilzwijgend een hoek opnieuw toewijst.",
   "docs.settings.intro":
-    "De telefoon heeft één scherm Instellingen met zoekfunctie, en elke instellingenknop opent het. De groepen zijn Verbinding, Touchpad en regelaars, Schermen en hulpmiddelen, Uiterlijk en gevoel, en Help. Overlays heeft een eigen regel, als eerste onder Uiterlijk en gevoel.",
+    "De telefoon heeft één scherm Instellingen met zoekfunctie, en alle instellingen. Het tandwiel op het touchpad en in Bediening opent het; het tandwiel op een ander scherm opent de eigen pagina van dat scherm, als die er is. De groepen zijn Verbinding, Touchpad en regelaars, Schermen en hulpmiddelen, Uiterlijk en gevoel, en Help. Overlays heeft een eigen regel, als eerste onder Uiterlijk en gevoel.",
   "docs.settings.cardSurfaceTitle": "Touchpad en regelaars",
   "docs.settings.cardSurfaceBody":
     "Gebaren (wat één stilgehouden vinger doet, de indeling voor drie en vier vingers, Vormen, aanwijzer- en scrollsnelheid, natuurlijk scrollen), Regelaars (Hoeken en Gesplitste hoeken, Gevoel van regelaars, Regelaars verbergen, Zwevende regelaars) en App-profielen.",

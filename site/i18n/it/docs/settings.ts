@@ -7,7 +7,7 @@ const settings = {
   "docs.settings.lede":
     "Un solo file SharedPreferences contiene tutto. Le posizioni dei righelli e la mappa dei gesti sono salvate per nome di enum, così rinumerare un’azione non può mai rimappare un angolo in silenzio.",
   "docs.settings.intro":
-    "Il telefono ha un’unica schermata Impostazioni con la ricerca, e ogni pulsante delle impostazioni la apre. I suoi gruppi sono Connessione, Touchpad e righelli, Schermate e strumenti, Aspetto e sensazioni, e Guida. Overlay ha una riga propria, la prima sotto Aspetto e sensazioni.",
+    "Il telefono ha un’unica schermata Impostazioni con la ricerca, e raccoglie tutte le impostazioni. L’ingranaggio del touchpad e dei Controlli la apre; quello di un’altra schermata apre la pagina di quella schermata, se ne ha una. I suoi gruppi sono Connessione, Touchpad e righelli, Schermate e strumenti, Aspetto e sensazioni, e Guida. Overlay ha una riga propria, la prima sotto Aspetto e sensazioni.",
   "docs.settings.cardSurfaceTitle": "Touchpad e righelli",
   "docs.settings.cardSurfaceBody":
     "Gesti (cosa fa un dito tenuto fermo, la mappa a tre e quattro dita, Forme, velocità di puntatore e scorrimento, scorrimento naturale), Righelli (Angoli e Angoli divisi, Sensazione dei righelli, Nascondi righelli, Righelli fluttuanti) e Profili per app.",

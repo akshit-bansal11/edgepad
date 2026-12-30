@@ -7,7 +7,7 @@ const settings = {
   "docs.settings.lede":
     "Un solo archivo de SharedPreferences lo guarda todo. Las posiciones de las reglas y el mapa de gestos se guardan por el nombre del enum, así que renumerar una acción nunca puede reasignar una esquina en silencio.",
   "docs.settings.intro":
-    "El teléfono tiene una sola pantalla de Ajustes con buscador, y todos los botones de ajustes la abren. Sus grupos son Conexión, Panel táctil y reglas, Pantallas y herramientas, Aspecto y tacto, y Ayuda. Superposiciones tiene su propia fila, la primera de Aspecto y tacto.",
+    "El teléfono tiene una sola pantalla de Ajustes con buscador, y reúne todos los ajustes. El engranaje del panel táctil y de Controles la abre; el de otra pantalla abre la página propia de esa pantalla, si la tiene. Sus grupos son Conexión, Panel táctil y reglas, Pantallas y herramientas, Aspecto y tacto, y Ayuda. Superposiciones tiene su propia fila, la primera de Aspecto y tacto.",
   "docs.settings.cardSurfaceTitle": "Panel táctil y reglas",
   "docs.settings.cardSurfaceBody":
     "Gestos (qué hace un dedo quieto, el mapa de tres y cuatro dedos, Formas, velocidad del puntero y del desplazamiento, desplazamiento natural), Reglas (Esquinas y Esquinas divididas, Tacto de las reglas, Ocultar reglas, Reglas flotantes) y Perfiles por app.",

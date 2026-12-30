@@ -116,7 +116,7 @@ The phone asks on its own keypad, so no keyboard app sees the digits; it never s
 
 **Controls** on the surface opens a popup with the heading **Controls** and, beside it, the edit pencil. Its top row is Controls, Type, Lock, Settings. The tiles are Keyboard, Gamepad, Macros, Annotate, Capture, Clipboard, Presenter, Send, Power, Displays, Stats and, with Developer mode on (the Developer mode row in Settings) and a tool connected on the laptop, Developer, which opens the AI page. Under them are chips: Edit, Hide dials, Hide media, Black out when idle, Air mouse and Floating dials. A laptop shows only what it can do, so a phone shows no Annotate tile when the laptop does not offer it, and no Power option the laptop cannot run. Each one is described below.
 
-The popup is larger than before. Its **gear** opens **Controls settings**, with four settings: **Icon size** (Small, Medium or Large), **Show labels** (on or off), **Controls per page** (2 to 12, 9 by default) and **Rows** (Auto, or 1 to 6). More tiles than fit on one page are split across pages, with dots under the grid.
+The popup is larger than before. Its **gear** opens **Settings**, where the **Controls** page has four settings: **Icon size** (Small, Medium or Large), **Show labels** (on or off), **Controls per page** (2 to 12, 9 by default) and **Rows** (Auto, or 1 to 6). More tiles than fit on one page are split across pages, with dots under the grid.
 
 #### Annotate and sign
 
@@ -303,7 +303,7 @@ What limits it: the screen being shown (a 60 Hz screen gives at most 60), the sc
 
 ### Settings
 
-Every settings button on the phone opens the same Settings, and Back returns to the screen you were on. The search finds a setting by its name, page or group. **Devices**, **App profiles**, **Overlays**, **Gamepad layout** and **Developer mode** are rows of Settings itself; the rest sit on pages.
+Settings holds every setting. The gear on the trackpad and in Controls opens it, and the gear on the keyboard, macros, Capture, Annotate or Presenter opens that screen's own page of it; Back returns to the screen you were on. The search finds a setting by its name, page or group. **Devices**, **App profiles**, **Overlays**, **Gamepad layout** and **Developer mode** are rows of Settings itself; the rest sit on pages.
 
 | Group | Page | What is on it |
 | --- | --- | --- |

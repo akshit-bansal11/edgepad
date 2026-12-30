@@ -7,7 +7,7 @@ const settings = {
   "docs.settings.lede":
     "Un seul fichier SharedPreferences contient tout cela. Les positions des règles et la carte des gestes sont enregistrées par nom d'énumération, si bien que renuméroter une action ne peut jamais réassigner silencieusement un coin.",
   "docs.settings.intro":
-    "Le téléphone a un seul écran Paramètres avec une recherche, et chaque bouton de paramètres l’ouvre. Ses groupes sont Connexion, Pavé tactile et règles, Écrans et outils, Apparence et ressenti, et Aide. Surcouches a sa propre ligne, la première sous Apparence et ressenti.",
+    "Le téléphone a un seul écran Paramètres avec une recherche, qui réunit tous les réglages. La roue dentée du pavé tactile et des commandes l’ouvre ; celle d’un autre écran ouvre la page propre à cet écran, s’il en a une. Ses groupes sont Connexion, Pavé tactile et règles, Écrans et outils, Apparence et ressenti, et Aide. Surcouches a sa propre ligne, la première sous Apparence et ressenti.",
   "docs.settings.cardSurfaceTitle": "Pavé tactile et règles",
   "docs.settings.cardSurfaceBody":
     "Gestes (ce que fait un doigt maintenu immobile, la carte à trois et quatre doigts, Formes, vitesse du pointeur et du défilement, défilement naturel), Règles (Coins et Coins divisés, Ressenti des règles, Masquer les règles, Règles flottantes) et Profils d’application.",

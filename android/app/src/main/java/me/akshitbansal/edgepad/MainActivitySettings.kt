@@ -20,19 +20,23 @@ import me.akshitbansal.edgepad.screens.SettingsStatus
 import me.akshitbansal.edgepad.screens.Tile
 import me.akshitbansal.edgepad.screens.Tiles
 
-// Settings and its pages: the rows, the search, and the way in from every settings button.
+// Settings and its pages: the rows, the search, and the ways in from the settings buttons.
 
 /** The groups in the first of the two columns a phone held sideways shows. */
 private const val FIRST_COLUMN_GROUPS = 2
 
-/** Opens Settings at its top, from any screen; Back returns to that screen. */
-internal fun MainActivity.openSettings(fromControls: Boolean = false) {
+/** Opens [page], the screen's own settings or Settings, at its top; Back returns to that screen. */
+internal fun MainActivity.openSettings(
+    fromControls: Boolean = false,
+    page: Screen = settingsFor(screen),
+) {
     if (screen != Screen.SETTINGS) settingsReturn = screen
+    ownPage = page.takeIf { it != Screen.SETTINGS }
     settingsFromControls = fromControls
     settingsQuery = ""
     childFrom = null
     settingsHub.forEach { ui.forgetScroll(it.name) }
-    goTo(Screen.SETTINGS)
+    goTo(page)
 }
 
 /** Opens a screen under Settings. Opened from Settings itself, a row or a search result, Back returns there. */

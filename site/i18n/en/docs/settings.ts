@@ -6,7 +6,7 @@ const settings = {
     "One SharedPreferences file holds all of it. Dial positions and the gesture map are stored by enum name, so renumbering an action can never silently remap a corner.",
 
   "docs.settings.intro":
-    "The phone has one Settings screen with a search box, and every settings button opens it. Its groups are Connection, Trackpad and dials, Screens and tools, Look and feel, and Help. Overlays has its own row, first under Look and feel.",
+    "The phone has one Settings screen with a search box, holding every setting. The gear on the trackpad and in Controls opens it; the gear on another screen opens that screen's own page, where it has one. Its groups are Connection, Trackpad and dials, Screens and tools, Look and feel, and Help. Overlays has its own row, first under Look and feel.",
 
   "docs.settings.cardSurfaceTitle": "Trackpad and dials",
   "docs.settings.cardSurfaceBody":

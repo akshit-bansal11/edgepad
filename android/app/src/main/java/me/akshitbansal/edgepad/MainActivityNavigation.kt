@@ -163,13 +163,15 @@ internal fun MainActivity.goTo(asked: Screen) {
     picker.showBack(devicesFromSettings)
     childFrom = childFromAfter(childFrom, next)
     screen = next
+    if (!inSettings(next)) ownPage = null
     // The laptop reports the app in front while the Profiles screen is open, even before there is a profile.
     if ((previous == Screen.PROFILES) != (next == Screen.PROFILES)) syncForegroundWatch()
     if (previous != Screen.PROFILES) pickingProfileApp = false
     // A screen under Settings names the one Back leads to; so does the guide opened from the Devices list.
     ui.backOverride =
         if (inSettings(next) && next != Screen.SETTINGS && settings.onboarded) {
-            getString(screenTitle(childFrom ?: settingsParent(next)))
+            val to = if (next == ownPage) settingsBack() else childFrom ?: settingsParent(next)
+            getString(screenTitle(to))
         } else {
             null
         }
@@ -870,7 +872,7 @@ internal fun MainActivity.stepBack(): Boolean {
         Screen.ACCESSIBILITY, Screen.GESTURES, Screen.SHAPES, Screen.CORNERS, Screen.DIAL_FEEL, Screen.PROFILES,
         Screen.OVERLAYS, Screen.OVERLAY_LAYOUT, Screen.GAMEPAD_LAYOUT, Screen.GUIDE,
         -> {
-            goTo(childBackTo(screen, childFrom))
+            goTo(pageBackTo(screen, childFrom, ownPage, settingsReturn, connected))
         }
 
         Screen.RECONNECTING -> {

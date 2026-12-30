@@ -44,7 +44,7 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 - **A theme you choose on the phone opens as a circle** from the button you pressed. Changing the theme from Settings while annotating keeps your drawing.
 - **Send replaces Send a file and Send a folder** on the phone and in the Windows tray menu: it asks for Files or Folder. A saved Controls layout keeps the tile where the first of the two stood.
 - **The AI screen on the phone is now called Developer.**
-- **One Settings on Android, with a search.** Every settings button opens it, and Back returns to the screen you were on. The settings of each screen sit in it, grouped, in place of a page behind each button. Search finds a setting by its name, page or group, and it can be changed in the result.
+- **One Settings on Android, with a search.** It holds every setting, grouped. The gear on the trackpad and in Controls opens it, and the gear on the keyboard, macros, Capture, Annotate or Presenter opens that screen's own page of it; Back returns to the screen you were on. Search finds a setting by its name, page or group, and it can be changed in the result.
 - **The wire protocol is version 7.** The phone and the laptop must both be 6.0.0 or later; an older half is refused and told which side to update. The sentence now stays on the phone's Devices list, and in the Mac's menu, instead of being wiped a moment later.
 - **File transfers on Wi-Fi and USB no longer wait on a fixed pace**, cost less processor time, and send a batch of files over one connection.
 - **Files from the laptop to the phone on Wi-Fi and USB now use the second connection**, so they arrive much faster.
