@@ -10,7 +10,7 @@ use std::time::Duration;
 
 use edgepad_camera_common::pipe::{Handle, overlapped, read_exact, write_all};
 use edgepad_camera_common::{
-    ATTR_KEY, ATTR_OWNER, HEADER_LEN, HELLO_LEN, KEY_LEN, SIZES, current_user, header,
+    ATTR_KEY, ATTR_OWNER, HEADER_LEN, HELLO_LEN, KEY_LEN, PIPE_LABEL, SIZES, current_user, header,
     hello_matches, now_ms, nv12_len, pipe_name, shared_pipe_name,
 };
 use windows::Win32::Foundation::*;
@@ -90,14 +90,14 @@ impl Feed {
         let mut key = [0; KEY_LEN];
         let (name, sddl) = if shared {
             // The filter has nobody to tell it a password, so the key stays zero.
-            let sddl = format!("O:{owner}D:P(A;;FA;;;{owner})S:(ML;;NWNR;;;ME)");
+            let sddl = format!("O:{owner}D:P(A;;FA;;;{owner}){PIPE_LABEL}");
             (shared_pipe_name(&owner), sddl)
         } else {
             // SAFETY: fills the buffer it is given.
             unsafe { BCryptGenRandom(None, &mut key, BCRYPT_USE_SYSTEM_PREFERRED_RNG).ok()? };
             // Owner and full access: this user. Local Service: read and write, not create an
             // instance. Nobody else, and nothing inherited.
-            let sddl = format!("O:{owner}D:P(A;;FA;;;{owner})(A;;0x12018b;;;LS)");
+            let sddl = format!("O:{owner}D:P(A;;FA;;;{owner})(A;;0x12018b;;;LS){PIPE_LABEL}");
             (pipe_name(&key), sddl)
         };
         let sddl = HSTRING::from(sddl);
@@ -180,6 +180,8 @@ impl Drop for Feed {
     }
 }
 
+const TAKEN: &str = "another program already has the camera's pipe name";
+
 /// All instances up front, the first refusing a name somebody else already holds.
 fn create_pipes(name: &HSTRING, descriptor: PSECURITY_DESCRIPTOR) -> Result<Vec<Handle>> {
     let security = SECURITY_ATTRIBUTES {
@@ -206,11 +208,17 @@ fn create_pipes(name: &HSTRING, descriptor: PSECURITY_DESCRIPTOR) -> Result<Vec<
                     Some(&security),
                 )
             };
-            if handle.is_invalid() {
-                Err(Error::from_thread())
-            } else {
-                Ok(Handle(handle))
+            if !handle.is_invalid() {
+                return Ok(Handle(handle));
             }
+            let error = Error::from_thread();
+            // What Windows answers for the first instance of a name somebody already has.
+            if index == 0 && error.code() == ERROR_ACCESS_DENIED.to_hresult() {
+                // Edgepad logs what this program writes here.
+                eprintln!("{TAKEN}");
+                return Err(Error::new(E_ACCESSDENIED, TAKEN));
+            }
+            Err(error)
         })
         .collect()
 }
@@ -294,5 +302,19 @@ fn current_user() -> Result<String> {
         let owner = text.to_string();
         LocalFree(Some(HLOCAL(text.0.cast())));
         owner.map_err(|_| Error::from_hresult(E_UNEXPECTED))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_taken_pipe_name_is_said() {
+        let first = Feed::shared(|_| {}).unwrap();
+        let second = Feed::shared(|_| {}).err().expect("the name is taken");
+        assert_eq!(second.message(), TAKEN);
+        drop(first);
+        Feed::shared(|_| {}).unwrap();
     }
 }

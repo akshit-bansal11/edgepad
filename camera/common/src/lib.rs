@@ -100,6 +100,13 @@ pub fn shared_pipe_name(owner: &str) -> String {
     format!(r"\\.\pipe\edgepad-camera-user-{owner}")
 }
 
+/// The label the host puts on its pipes: medium integrity, nothing up to read or write. A program in
+/// a sandbox runs below that and cannot put it on a pipe of its own, so the camera DLL trusts no pipe
+/// without it, whoever owns the pipe.
+pub const PIPE_LABEL: &str = "S:(ML;;NWNR;;;ME)";
+/// The level of [`PIPE_LABEL`], `SECURITY_MANDATORY_MEDIUM_RID`.
+pub const PIPE_LEVEL: u32 = 0x2000;
+
 /// Whether this Windows has Media Foundation's virtual cameras (build 22000, Windows 11). Below it
 /// the camera is the DirectShow filter. An unreadable build counts as a new Windows.
 pub fn has_virtual_camera() -> bool {

@@ -143,6 +143,8 @@ Stream 2 is the other way round: the phone is the source and `Ui/DesktopWindow` 
 - **Build 22000 and later:** a Media Foundation media source (`source/`), which Windows' Frame Server loads for the virtual camera the host creates. The pipe's name and password are random and travel with the camera's attributes; only the user and Local Service can open it.
 - **Below:** a DirectShow source filter in the same DLL (`source/src/dshow.rs`), in 64-bit and 32-bit, registered in the video input category. It runs inside the watching program, as the user, so the pipe is named after the user's SID, lets in only that user, refuses programs of a lower integrity level (sandboxes) both ways, and the filter only trusts a pipe the user owns. An AppContainer program cannot open it either.
 
+On either path the pipe carries a medium integrity label, and the DLL trusts no pipe without it: a sandboxed program has the user's SID, but cannot label a pipe that high. It can still take the name first, which stops the camera (the camera program logs that) but never shows its pictures.
+
 A Windows 10 laptop upgraded to Windows 11 keeps being fed through the filter until the Windows 11 camera is installed, which removes the filter.
 
 ## Controls and the annotation overlay
