@@ -62,7 +62,9 @@ function parse(raw: string): SignIn | Command | "update" | null {
   const only = (count: number) => Object.keys(m).length === count;
   const { t, v, dev, pk, sig, to, sid, body } = m;
   if ((t === "create" || t === "auth") && typeof v === "number" && v !== 1) return "update";
-  if (t === "create" && only(5) && v === 1 && shaped(dev, ID) && shaped(pk, PK) && shaped(sig, SIG)) return { t, dev, pk, sig };
+  if (t === "create" && only(5) && v === 1 && shaped(dev, ID) && shaped(pk, PK) && shaped(sig, SIG)) {
+    return { t, dev, pk, sig };
+  }
   if (t === "auth" && only(4) && v === 1 && shaped(dev, ID) && shaped(sig, SIG)) return { t, dev, sig };
   if (t === "add" && only(3) && shaped(dev, ID) && shaped(pk, PK)) return { t, dev, pk };
   if (t === "remove" && only(2) && shaped(dev, ID)) return { t, dev };
