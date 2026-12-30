@@ -160,7 +160,7 @@ class SmokeRunner : Instrumentation() {
     private fun tap(button: String) {
         uiAutomation.serviceInfo =
             uiAutomation.serviceInfo.apply { flags = flags or AccessibilityServiceInfo.FLAG_REPORT_VIEW_IDS }
-        await("the $button") {
+        await("the $button", ::onScreen) {
             uiAutomation.rootInActiveWindow
                 ?.findAccessibilityNodeInfosByViewId(BUTTONS + button)
                 ?.firstOrNull()
@@ -168,13 +168,27 @@ class SmokeRunner : Instrumentation() {
         }
     }
 
+    // What the emulator shows, for a failure's message.
+    private fun onScreen(): String {
+        val found = mutableListOf<String>()
+
+        fun walk(node: AccessibilityNodeInfo?) {
+            if (node == null) return
+            found += "${node.packageName}/${node.viewIdResourceName}/${node.text}"
+            for (i in 0 until node.childCount) walk(node.getChild(i))
+        }
+        walk(uiAutomation.rootInActiveWindow)
+        return found.joinToString("; ")
+    }
+
     private fun await(
         what: String,
+        seen: () -> String = { "" },
         done: () -> Boolean,
     ) {
         val end = SystemClock.uptimeMillis() + WAIT_MS
         while (!done()) {
-            check(SystemClock.uptimeMillis() < end) { "Timed out waiting for $what" }
+            check(SystemClock.uptimeMillis() < end) { "Timed out waiting for $what ${seen()}" }
             SystemClock.sleep(STEP_MS)
         }
     }

@@ -123,7 +123,7 @@ jobs:
           "$adb" install androidTest/direct/debug/*.apk
           out=$("$adb" shell am instrument -w me.akshitbansal.edgepad.test/me.akshitbansal.edgepad.SmokeRunner)
           echo "$out"
-          "$adb" logcat -d -s Smoke:V Edgepad:V AndroidRuntime:E
+          "$adb" logcat -d -s Smoke:V Edgepad:V AndroidRuntime:E ActivityManager:I
           # am instrument exits 0 whatever happened: only the check's own word for it counts.
           grep -q 'INSTRUMENTATION_RESULT: smoke=passed' <<< "$out"
           if "$adb" logcat -d -s AndroidRuntime:E | grep -q 'me.akshitbansal.edgepad'; then
