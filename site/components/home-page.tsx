@@ -150,8 +150,7 @@ const CHAPTERS = [
   { at: 98, id: "developers" },
   { at: 113, id: "small" },
   { at: 123, id: "straight" },
-  { at: 138, id: "next" },
-  { at: 146, id: "get" },
+  { at: 137, id: "get" },
 ] as const;
 
 const INSTALL = [

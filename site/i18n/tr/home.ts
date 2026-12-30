@@ -39,7 +39,6 @@ const home = {
   "demo.chapter.developers": "Geliştiriciler için",
   "demo.chapter.small": "Küçük ayrıntılar",
   "demo.chapter.straight": "Açık sözlülük",
-  "demo.chapter.next": "Sonraki",
   "demo.chapter.get": "Edinin",
 
   "setup.eyebrow": "Geliştiricinin kurulumu",

@@ -45,8 +45,8 @@ export function DemoVideo({
         <video
           ref={video}
           className="block aspect-video w-full"
-          src="/edgepad-demo5.mp4"
-          poster="/edgepad-demo5-poster.jpg"
+          src="/edgepad-demo6.mp4"
+          poster="/edgepad-demo6-poster.jpg"
           controls
           preload="none"
           playsInline
@@ -54,11 +54,11 @@ export function DemoVideo({
         >
           <track
             kind="captions"
-            src="/edgepad-demo5.en.vtt"
+            src="/edgepad-demo6.en.vtt"
             srcLang="en"
             label={text.captions}
           />
-          <a href="/edgepad-demo5.mp4">{text.fallback}</a>
+          <a href="/edgepad-demo6.mp4">{text.fallback}</a>
         </video>
       </div>
 
@@ -87,7 +87,7 @@ export function DemoVideo({
           ))}
         </ol>
         <a
-          href="/edgepad-demo5.mp4"
+          href="/edgepad-demo6.mp4"
           download
           className="text-primary px-4 pt-2 pb-4 text-[0.9375rem] font-bold underline underline-offset-4"
         >

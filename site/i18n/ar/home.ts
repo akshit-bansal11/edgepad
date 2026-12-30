@@ -39,7 +39,6 @@ const home = {
   "demo.chapter.developers": "للمطورين",
   "demo.chapter.small": "تفاصيل صغيرة",
   "demo.chapter.straight": "كلام صريح",
-  "demo.chapter.next": "التالي",
   "demo.chapter.get": "الحصول عليه",
 
   "setup.eyebrow": "إعداد المطور",

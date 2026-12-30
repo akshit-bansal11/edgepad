@@ -39,7 +39,6 @@ const home = {
   "demo.chapter.developers": "開発者向け",
   "demo.chapter.small": "細かな工夫",
   "demo.chapter.straight": "率直な話",
-  "demo.chapter.next": "今後の予定",
   "demo.chapter.get": "入手する",
 
   "setup.eyebrow": "開発者のデスク環境",

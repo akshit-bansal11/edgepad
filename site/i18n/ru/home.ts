@@ -39,7 +39,6 @@ const home = {
   "demo.chapter.developers": "Для разработчиков",
   "demo.chapter.small": "Мелочи",
   "demo.chapter.straight": "Без прикрас",
-  "demo.chapter.next": "Что дальше",
   "demo.chapter.get": "Скачать",
 
   "setup.eyebrow": "Рабочее место разработчика",

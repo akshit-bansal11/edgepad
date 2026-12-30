@@ -39,7 +39,6 @@ const home = {
   "demo.chapter.developers": "Pour les développeurs",
   "demo.chapter.small": "Les détails",
   "demo.chapter.straight": "En clair",
-  "demo.chapter.next": "Suite",
   "demo.chapter.get": "Télécharger",
 
   "setup.eyebrow": "Configuration du développeur",

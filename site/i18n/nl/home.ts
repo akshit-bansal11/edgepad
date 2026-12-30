@@ -39,7 +39,6 @@ const home = {
   "demo.chapter.developers": "Voor ontwikkelaars",
   "demo.chapter.small": "Kleine details",
   "demo.chapter.straight": "Eerlijk verhaal",
-  "demo.chapter.next": "Verder",
   "demo.chapter.get": "Downloaden",
 
   "setup.eyebrow": "Opstelling van de ontwikkelaar",

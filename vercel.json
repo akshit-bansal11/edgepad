@@ -41,17 +41,32 @@
     },
     {
       "source": "/edgepad-demo.mp4",
-      "destination": "/edgepad-demo5.mp4",
+      "destination": "/edgepad-demo6.mp4",
       "permanent": true
     },
     {
       "source": "/edgepad-demo-poster.jpg",
-      "destination": "/edgepad-demo5-poster.jpg",
+      "destination": "/edgepad-demo6-poster.jpg",
       "permanent": true
     },
     {
       "source": "/edgepad-demo.en.vtt",
-      "destination": "/edgepad-demo5.en.vtt",
+      "destination": "/edgepad-demo6.en.vtt",
+      "permanent": true
+    },
+    {
+      "source": "/edgepad-demo5.mp4",
+      "destination": "/edgepad-demo6.mp4",
+      "permanent": true
+    },
+    {
+      "source": "/edgepad-demo5-poster.jpg",
+      "destination": "/edgepad-demo6-poster.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/edgepad-demo5.en.vtt",
+      "destination": "/edgepad-demo6.en.vtt",
       "permanent": true
     }
   ],
@@ -91,7 +106,7 @@
       ]
     },
     {
-      "source": "/edgepad-demo5.mp4",
+      "source": "/edgepad-demo6.mp4",
       "headers": [
         {
           "key": "Cache-Control",
@@ -100,7 +115,7 @@
       ]
     },
     {
-      "source": "/edgepad-demo5-poster.jpg",
+      "source": "/edgepad-demo6-poster.jpg",
       "headers": [
         {
           "key": "Cache-Control",
@@ -109,7 +124,7 @@
       ]
     },
     {
-      "source": "/edgepad-demo5.en.vtt",
+      "source": "/edgepad-demo6.en.vtt",
       "headers": [
         {
           "key": "Cache-Control",

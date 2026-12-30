@@ -39,7 +39,6 @@ const home = {
   "demo.chapter.developers": "개발자용",
   "demo.chapter.small": "작은 디테일",
   "demo.chapter.straight": "솔직한 이야기",
-  "demo.chapter.next": "다음",
   "demo.chapter.get": "다운로드",
 
   "setup.eyebrow": "개발자의 데스크",

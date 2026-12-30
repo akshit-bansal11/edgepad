@@ -39,7 +39,6 @@ const home = {
   "demo.chapter.developers": "开发者",
   "demo.chapter.small": "细节功能",
   "demo.chapter.straight": "坦诚说明",
-  "demo.chapter.next": "接下来",
   "demo.chapter.get": "下载安装",
 
   "setup.eyebrow": "开发者的桌面配置",

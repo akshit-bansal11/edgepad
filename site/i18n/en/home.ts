@@ -37,7 +37,6 @@ const home = {
   "demo.chapter.developers": "For developers",
   "demo.chapter.small": "Small things",
   "demo.chapter.straight": "Straight talk",
-  "demo.chapter.next": "Next",
   "demo.chapter.get": "Get it",
 
   "setup.eyebrow": "Developer's setup",

@@ -39,7 +39,6 @@ const home = {
   "demo.chapter.developers": "डेवलपर के लिए",
   "demo.chapter.small": "छोटी बातें",
   "demo.chapter.straight": "सीधी बात",
-  "demo.chapter.next": "आगे",
   "demo.chapter.get": "डाउनलोड करें",
 
   "setup.eyebrow": "डेवलपर का सेटअप",
