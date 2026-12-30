@@ -19,7 +19,12 @@ function Invoke-Tool([string] $exe) {
     & $exe @args | Out-Host
     if ($LASTEXITCODE -notin 0, 3010) { throw "$(Split-Path $exe -Leaf) $args gave $LASTEXITCODE" }
 }
-function Get-Ours { Get-PnpDevice -PresentOnly:$false -ErrorAction Ignore | Where-Object { $_.HardwareID -contains 'Root\EdgepadDisplay' } }
+# By the property: Get-PnpDevice leaves HardwareID empty for this device on the runner.
+function Get-Ours {
+    Get-PnpDevice -Class Display -ErrorAction Ignore | Where-Object {
+        (Get-PnpDeviceProperty -InstanceId $_.InstanceId -KeyName DEVPKEY_Device_HardwareIds -ErrorAction Ignore).Data -contains 'Root\EdgepadDisplay'
+    }
+}
 
 $signtool = Find-Tool signtool.exe
 $inf2cat = Find-Tool Inf2Cat.exe
@@ -43,6 +48,7 @@ try {
     Write-Host "Windows $([Environment]::OSVersion.Version)"
     Invoke-Tool $devcon install "$signed\EdgepadDisplay.inf" 'Root\EdgepadDisplay'
     $device = Get-Ours
+    if (-not $device) { throw "the installed device was not found" }
     $device | Format-List Status, Problem, InstanceId, FriendlyName | Out-Host
 
     $sddl = (Get-PnpDeviceProperty -InstanceId $device.InstanceId -KeyName DEVPKEY_Device_SecuritySDS).Data
