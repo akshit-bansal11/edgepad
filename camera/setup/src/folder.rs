@@ -4,6 +4,7 @@
 use std::ffi::c_void;
 use std::fs::{self, File};
 use std::io;
+use std::mem::offset_of;
 use std::os::windows::fs::MetadataExt;
 use std::os::windows::io::FromRawHandle;
 use std::path::Path;
@@ -109,17 +110,19 @@ unsafe fn only_admins(owner: PSID, acl: *const ACL) -> windows::core::Result<boo
     // SAFETY: the caller's promise; each entry is read only as far as its own kind goes.
     unsafe {
         // No list at all lets everyone do everything.
-        if acl.is_null() || !trusted(owner)? {
+        let Some(list) = acl.as_ref() else {
+            return Ok(false);
+        };
+        if !trusted(owner)? {
             return Ok(false);
         }
-        for index in 0..u32::from((*acl).AceCount) {
+        for index in 0..u32::from(list.AceCount) {
             let mut entry: *mut c_void = std::ptr::null_mut();
             GetAce(acl, index, &mut entry)?;
             // Fail closed: an entry that is not there cannot be judged.
-            if entry.is_null() {
+            let Some(header) = entry.cast::<ACE_HEADER>().as_ref() else {
                 return Ok(false);
-            }
-            let header = *entry.cast::<ACE_HEADER>();
+            };
             if header.AceFlags & INHERIT_ONLY != 0 || header.AceType == DENY {
                 continue;
             }
@@ -127,9 +130,12 @@ unsafe fn only_admins(owner: PSID, acl: *const ACL) -> windows::core::Result<boo
             if header.AceType != ALLOW {
                 return Ok(false);
             }
-            let allowed = entry.cast::<ACCESS_ALLOWED_ACE>();
-            let sid = PSID((&raw mut (*allowed).SidStart).cast());
-            if (*allowed).Mask & WRITES != 0 && !trusted(sid)? {
+            let Some(allowed) = entry.cast::<ACCESS_ALLOWED_ACE>().as_ref() else {
+                return Ok(false);
+            };
+            // The SID runs on past `SidStart`, so it is reached from the entry, not the field.
+            let sid = PSID(entry.byte_add(offset_of!(ACCESS_ALLOWED_ACE, SidStart)));
+            if allowed.Mask & WRITES != 0 && !trusted(sid)? {
                 return Ok(false);
             }
         }
