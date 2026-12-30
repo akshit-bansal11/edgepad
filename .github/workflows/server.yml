@@ -1,0 +1,55 @@
+name: Server
+
+# The signalling server (server/). Actions are pinned to commit SHAs, as in ci.yml.
+
+on:
+  push:
+    paths: [server/**, .github/workflows/server.yml]
+  workflow_dispatch:
+  # ci.yml calls this for a change under server/, so that its ci-ok fails with it.
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  # The workflow's name is the caller's when ci.yml runs this, so the two runs of one push do not cancel each other.
+  group: server-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26.15.1'
+      # Until a lockfile is committed: make one, hand it back and fail. Download it with
+      # `gh run download <run> -n server-lockfile -D server` and commit it.
+      - name: Make the missing lockfile
+        id: bootstrap
+        if: hashFiles('server/package-lock.json') == ''
+        run: npm install --save-exact
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: steps.bootstrap.outcome == 'success'
+        with:
+          name: server-lockfile
+          path: |
+            server/package.json
+            server/package-lock.json
+          if-no-files-found: error
+      - name: No lockfile
+        if: steps.bootstrap.outcome == 'success'
+        run: |
+          echo "::error::server/package-lock.json is missing. Commit the one in the server-lockfile artifact."
+          exit 1
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
