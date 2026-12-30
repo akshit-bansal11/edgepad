@@ -6,6 +6,9 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ### Added
 
+- **Mirror, Camera and Act as display** are tiles on Controls. Camera takes a photo of the laptop's camera into Pictures/Edgepad and records it into Movies/Edgepad, without sound. The bar over the laptop's screen hides after 3 seconds; swipe down from the top to bring it back.
+- **Act as display** on the phone: a button for Laptop only, Phone only, Extend and Duplicate, over Wi-Fi or USB. It appears only when the laptop offers it.
+- **The laptop can set the phone's media volume and brightness and open its notifications** while Control from the laptop is on. Brightness also needs Android's Modify system settings, asked for once.
 - **Sound both ways while a screen is shown** (Windows laptop): hear the laptop on the phone, its speakers muted meanwhile, or the phone in its window on the laptop, behind a speaker button. Off until you turn it on each time. On Android 14 and later the phone's sound is sent only when Control from the laptop is switched on, because only then does Android share the whole screen for certain; Android 13 and earlier always share the whole screen.
 - **A tighter Screen and Camera bar** on the phone, with a smooth switch between the two.
 - **Small signs that something is happening**: the reconnecting page has a turning loader that only dims and brightens with animations removed, a capture button reads Sent, macros load as still tiles, and a first pairing shows a drawn tick.
@@ -17,12 +20,12 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 - Updates are no longer installed while Edgepad runs as administrator on Windows: start it normally and update again.
 - **The Windows tray menu is grouped by what you are doing**: what needs attention, then things to do (Show phone screen, Send, Clipboard history, Macros), then what is shared with the phone, phones, and setup. A row that cannot be used is dimmed and says why.
 - **The phone as a webcam** (Windows 11), on by default: choose Edgepad Camera in Zoom, Meet, Teams or the Camera app. Windows asks for permission once. The tray menu's Cameras switches it off, and a row on top stops it while it is in use. A camera you stop stays off until you ask for it again.
-- **The laptop's camera on the phone**: Displays offers Screen and Camera when the laptop allows it. Allow it under Cameras in the tray menu; it is off until you do.
+- **The laptop's camera on the phone**: the Camera tile on Controls opens it when the laptop allows it. Allow it under Cameras in the tray menu; it is off until you do.
 - A phone on a stand lasts a meeting: a live camera keeps its link off screen and finds its way back after a short drop.
 - **A dial is easier to catch**: a finger just beside one takes hold of it, on the pad and over other apps. It looks the same, and buttons keep their own area.
 - **Use this phone's camera on the laptop**, a switch in the phone's settings, on by default. Off turns every laptop down without a question and stops a camera that is running.
 - **A laptop can ask for the phone's camera or screen** (protocol 7): the camera is allowed per laptop, asked on the phone the first time, with a notification that has Stop; the screen takes Android's own question every time.
-- **See the laptop's screen on the phone** (Windows and Mac) over Wi-Fi or USB, on the new Displays tile. Tap to click, tap twice to double-click, hold to right-click, hold then move (or tap, then touch and move) to drag, two fingers to scroll. A bar on the laptop says who is watching and has Stop.
+- **See the laptop's screen on the phone** (Windows and Mac) over Wi-Fi or USB, on the new Mirror tile. Tap to click, tap twice to double-click, hold to right-click, hold then move (or tap, then touch and move) to drag, two fingers to scroll. A bar on the laptop says who is watching and has Stop.
 - **The same from a Linux laptop on X11**, with the owner's own `ffmpeg` and a hardware H.264 encoder (VA-API or NVENC). Built, not run on a Linux laptop.
 - **A locked laptop is never shown on the phone and takes nothing from it** while you view its screen; a release of a held key or button still arrives. A Windows permission prompt blocks the view too, and the phone says to answer it on the laptop.
 - **The "is viewing this screen" card can be hidden** with its cross. It shrinks to a small round mark with an eye, which names the phone and brings the card back. No picture is sent while neither can be shown.
