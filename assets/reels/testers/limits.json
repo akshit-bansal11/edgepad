@@ -4,6 +4,6 @@
   "modes": {
     "frames": { "guard": 2, "frames": 5 },
     "preview": { "guard": 2, "preview": 15 },
-    "render": { "guard": 2, "sound": 6, "render (9x16)": 14, "render (3x4)": 14, "render (16x9)": 14 }
+    "render": { "guard": 2, "render": 10 }
   }
 }

@@ -152,26 +152,83 @@
     }
     ctx.restore();
   };
-  // The square transport: seek back, previous, play, next, seek forward. (cx, cy) is the play button's middle.
-  UI.button = (cx, cy, k, kind) => {
+  // The square transport: seek back, previous, play, next, seek forward. (cx, cy) is the button's middle. The glyphs are
+  // TransportStyles.kt's, at 1.75 px a unit.
+  function glyph(kind, cx, cy, k) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(1.75 * k, 1.75 * k);
+    if (kind === 'previous' || kind === 'forward') ctx.scale(-1, 1);
+    ctx.strokeStyle = ctx.fillStyle = C.ink;
+    ctx.lineCap = ctx.lineJoin = 'round';
+    if (kind === 'previous' || kind === 'next') {
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-7, -8);
+      ctx.lineTo(5, 0);
+      ctx.lineTo(-7, 8);
+      ctx.closePath();
+      ctx.stroke();
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(8.5, -8);
+      ctx.lineTo(8.5, 8);
+      ctx.stroke();
+    } else {
+      ctx.lineWidth = 2.25;
+      ctx.beginPath();
+      ctx.arc(0, 2, 13, -Math.PI / 2, Math.PI);
+      ctx.stroke();
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-7, -11);
+      ctx.lineTo(0, -16.5);
+      ctx.lineTo(0, -5.5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+  UI.button = (cx, cy, k, kind, glow = false) => {
     const play = kind === 'play', half = (play ? 46.5 : 38) * k;
     ctx.save();
-    if (play) {
-      ctx.shadowColor = 'rgba(77,163,255,0.4)';
+    if (glow) {
+      ctx.shadowColor = 'rgba(77,163,255,0.5)';
       ctx.shadowBlur = 24 * k;
-      ctx.shadowOffsetY = 8 * k;
     }
     box(cx - half, cy - half, half * 2, half * 2, (play ? 24 : 21) * k, play ? C.accent : 'rgba(190,192,200,0.2)');
     ctx.restore();
     if (play) for (const d of [-11, 5]) box(cx + d * k, cy - 17 * k, 6.5 * k, 34 * k, 2.5 * k, C.onAccent);
-    else if (kind === 'previous' || kind === 'next') icon(kind === 'next' ? 'M5.5 5.5V18.5L15.5 12ZM18.5 5V19' : 'M18.5 5.5V18.5L8.5 12ZM5.5 5V19', cx, cy, 42 * k, C.ink);
-    else {
-      const back = kind === 'back';
-      icon(back ? 'M4.5 13A7.5 7.5 0 1 0 8 6.6M7.5 2.8L8 6.8L12 6.3' : 'M19.5 13A7.5 7.5 0 1 1 16 6.6M16.5 2.8L16 6.8L12 6.3', cx, cy, 52 * k, C.ink);
-      text(back ? '5' : '10', cx, cy + 9 * k, 16 * k, C.ink, 'Lato', 900);
-    }
+    else glyph(kind, cx, cy, k);
+    if (kind === 'back' || kind === 'forward') text(kind === 'back' ? '5' : '10', cx, cy + 11.2 * k, 19 * k, C.ink, 'Lato', 900);
   };
   UI.transport = (cx, cy, k) => [['back', -188], ['previous', -98], ['play', 0], ['next', 98], ['forward', 188]].forEach(([n, d]) => UI.button(cx + d * k, cy, k, n));
+
+  // The download and upload speeds: the arrow drawn heavy as on the phone, the figures fitted to its widths.
+  UI.net = (x, y, k, down = '2.7 MB/s', up = '71 KB/s') => {
+    const arrow = (ax, top, len, head, width, color) => {
+      line(ax, top, ax, top + len, color, width);
+      line(ax - head, top + len - head, ax, top + len, color, width);
+      line(ax + head, top + len - head, ax, top + len, color, width);
+    };
+    arrow(x - 135 * k, y - 37 * k, 37 * k, 14 * k, 7 * k, C.net);
+    ctx.font = `800 ${52 * k}px 'JetBrains Mono'`;
+    ctx.fillStyle = C.net;
+    ctx.textAlign = 'left';
+    ctx.fillText(down, x - 97 * k, y, 251 * k);
+    arrow(x - 44 * k, y + 32 * k, 16 * k, 5 * k, 3.5 * k, C.up);
+    ctx.font = `700 ${22 * k}px 'JetBrains Mono'`;
+    ctx.fillStyle = C.up;
+    ctx.fillText(up, x - 30 * k, y + 47 * k, 82 * k);
+  };
+  UI.legend = (x, y, k, values = [62, 13, 64, 24]) => {
+    [['CPU', C.cpu], ['GPU', C.gpu], ['RAM', C.ram], ['VRAM', C.vram]].forEach(([n, c], i) => {
+      text(n, x, y + i * 37.5 * k, 30 * k, c, 'JetBrains Mono', 700, 'left');
+      text(`${values[i]}%`, x + 96 * k, y + i * 37.5 * k, 30 * k, '#B7B9BF', 'JetBrains Mono', 400, 'left');
+    });
+  };
+  UI.topIcons = (cx, cy, k) => ['controls', 'keyboard', 'settings', 'lock'].forEach((n, i) => icon(I[n], cx + (i - 1.5) * 98 * k, cy, 42 * k, C.dim, 1.6));
 
   function battery(x, device, k) {
     icon(I[device], x, 33 * k, 25 * k, C.dim, 1.5);
@@ -189,8 +246,17 @@
     ctx.fill();
   }
 
+  // Both battery read-outs, their middle at cx.
+  UI.batteries = (cx, cy, k) => {
+    ctx.save();
+    ctx.translate(cx - 801 * k, cy - 33 * k);
+    battery(625 * k, 'laptop', k);
+    battery(832 * k, 'phone', k);
+    ctx.restore();
+  };
+
   // The whole sideways surface, 1600 x 720. The owner's AI usage widget, headset name, song and art are left out.
-  UI.sideways = () => {
+  UI.sideways = ({ vol = 35, mm = '39', sec = 12, down = '2.7 MB/s', ring = [0.62, 0.13, 0.64, 0.24] } = {}) => {
     UI.ground(1600, 720);
     UI.arm(0, 0, 1, 0, 1, { first: 64, lit: true });
     UI.arm(0, 0, 0, 1, 1, { first: 55 });
@@ -202,24 +268,17 @@
     UI.arm(1600, 720, 0, -1, 1, { first: 109 });
     for (const [ox, oy, sx, sy] of [[0, 0, 1, 1], [1600, 0, -1, 1], [0, 720, 1, -1], [1600, 720, -1, -1]]) UI.needle(ox, oy, sx, sy, 1);
     line(13, 682, 32, 675, C.ink, 5);
-    battery(625, 'laptop', 1);
-    battery(832, 'phone', 1);
-    ['controls', 'keyboard', 'settings', 'lock'].forEach((n, i) => icon(I[n], 653 + i * 98, 105, 42, C.dim, 1.6));
-    UI.clock(801, 210, 61);
-    UI.label(108, 77, 'VOL', '35', 1);
+    UI.batteries(801, 33, 1);
+    UI.topIcons(800, 105, 1);
+    UI.clock(801, 210, 61, '15', mm);
+    UI.label(108, 77, 'VOL', String(vol), 1);
     UI.label(1500, 108, 'APPS', null, 1);
     UI.label(100, 598, 'ZOOM', '-1', 1);
     UI.label(1500, 626, 'TABS', null, 1);
-    ctx.wordSpacing = '-9px';
-    text('↓ 2.7 MB/s', 335, 462, 52, C.net, 'JetBrains Mono', 800);
-    ctx.wordSpacing = '0px';
-    text('↑ 71 KB/s', 336, 509, 22, C.up, 'JetBrains Mono', 700);
-    UI.card(578, 403, 1);
+    UI.net(335, 462, 1, down);
+    UI.card(578, 403, 1, { sub: `Music · 0:${String(sec).padStart(2, '0')} of 3:35` });
     UI.transport(800, 630, 1);
-    UI.rings(1281, 278, 1);
-    [['CPU', '62%', C.cpu], ['GPU', '13%', C.gpu], ['RAM', '64%', C.ram], ['VRAM', '24%', C.vram]].forEach(([n, v, c], i) => {
-      text(n, 1195, 426 + i * 37.5, 30, c, 'JetBrains Mono', 700, 'left');
-      text(v, 1291, 426 + i * 37.5, 30, '#B7B9BF', 'JetBrains Mono', 400, 'left');
-    });
+    UI.rings(1281, 278, 1, ring.map((v, i) => [v, [C.cpu, C.gpu, C.ram, C.vram][i]]));
+    UI.legend(1195, 426, 1, ring.map((v) => Math.round(v * 100)));
   };
 })();

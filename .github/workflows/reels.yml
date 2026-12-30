@@ -2,7 +2,7 @@ name: reels
 run-name: reels ${{ inputs.mode || 'preview' }} ${{ inputs.reel }}
 
 # Its own daily limit on Actions minutes: assets/reels/testers/limits.json, checked by guard.py before anything runs.
-# A push can only take the style frames (stills, no sound); a preview or a render is started by hand.
+# A push takes the stills only, unless it changes assets/reels/testers/render.json: then it renders what that file names.
 on:
   workflow_dispatch:
     inputs:
@@ -16,10 +16,10 @@ on:
         options: [a, b, both]
         default: both
       shape:
-        description: render takes one shape, or all three
+        description: the film is drawn for 9x16 only
         type: choice
-        options: [all, 9x16, 3x4, 16x9]
-        default: all
+        options: [9x16]
+        default: 9x16
   push:
     branches: [video/testers-reels]
     paths:
@@ -41,24 +41,28 @@ jobs:
     timeout-minutes: 2
     outputs:
       attempt: ${{ github.run_attempt }}
-      shapes: ${{ steps.limit.outputs.shapes }}
+      mode: ${{ steps.limit.outputs.mode }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
       - run: python3 assets/reels/testers/guard.py --self-test
       - run: python3 assets/reels/testers/guard.py
         id: limit
         env:
-          MODE: ${{ github.event_name == 'push' && 'frames' || inputs.mode }}
-          REEL: ${{ inputs.reel || 'both' }}
-          SHAPE: ${{ inputs.shape || 'all' }}
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+          SHA: ${{ github.sha }}
+          MODE: ${{ inputs.mode }}
+          REEL: ${{ inputs.reel }}
+          SHAPE: ${{ inputs.shape }}
           GH_TOKEN: ${{ github.token }}
 
   # `attempt` must match: "re-run failed jobs" would otherwise skip the guard and spend minutes unchecked.
   frames:
     needs: guard
-    if: (github.event_name == 'push' || inputs.mode == 'frames') && needs.guard.outputs.attempt == github.run_attempt
+    if: needs.guard.outputs.mode == 'frames' && needs.guard.outputs.attempt == github.run_attempt
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -66,9 +70,7 @@ jobs:
         with:
           persist-credentials: false
       - run: |
-          python3 -m venv "$RUNNER_TEMP/venv"
-          "$RUNNER_TEMP/venv/bin/pip" install -q pillow==12.0.0
-          "$RUNNER_TEMP/venv/bin/python" assets/reels/testers/frames.py
+          python3 assets/reels/testers/film.py frames
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: frames
@@ -78,7 +80,7 @@ jobs:
 
   preview:
     needs: guard
-    if: inputs.mode == 'preview' && needs.guard.outputs.attempt == github.run_attempt
+    if: needs.guard.outputs.mode == 'preview' && needs.guard.outputs.attempt == github.run_attempt
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -108,78 +110,25 @@ jobs:
           retention-days: 3
           if-no-files-found: error
 
-  # Render mode has not been run. The take and the music once, then one job per shape.
-  sound:
+  # The mix is committed and the film is drawn by the page itself, so one job does it all.
+  render:
     needs: guard
-    if: github.event_name == 'workflow_dispatch' && inputs.mode == 'render' && needs.guard.outputs.attempt == github.run_attempt
+    if: needs.guard.outputs.mode == 'render' && needs.guard.outputs.attempt == github.run_attempt
     runs-on: ubuntu-latest
-    timeout-minutes: 6
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: '3.12'
       - name: Install
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends ffmpeg fonts-jetbrains-mono
-          python3 -m venv "$RUNNER_TEMP/venv"
-          "$RUNNER_TEMP/venv/bin/pip" install -q torch==2.9.1 --index-url https://download.pytorch.org/whl/cpu
-          "$RUNNER_TEMP/venv/bin/pip" install -q kokoro==0.9.4 soundfile==0.13.1
-      - name: Sound
-        working-directory: assets/reels/testers
-        env:
-          REEL: ${{ inputs.reel }}
-        run: '"$RUNNER_TEMP/venv/bin/python" sound.py "$REEL"'
+          sudo apt-get install -y --no-install-recommends ffmpeg
+      - run: python3 assets/reels/testers/film.py render
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: sound
-          path: assets/reels/testers/out/
-          retention-days: 1
-          if-no-files-found: error
-
-  render:
-    needs: [guard, sound]
-    if: github.event_name == 'workflow_dispatch' && inputs.mode == 'render' && needs.guard.outputs.attempt == github.run_attempt
-    runs-on: ubuntu-latest
-    timeout-minutes: 14
-    strategy:
-      fail-fast: false
-      matrix:
-        include: ${{ fromJSON(needs.guard.outputs.shapes) }}
-    name: render (${{ matrix.shape }})
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: '26.15.1'
-      - run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends ffmpeg fonts-jetbrains-mono
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: sound
-          path: assets/reels/testers/out
-      - name: Render
-        working-directory: assets/reels/testers
-        env:
-          REEL: ${{ inputs.reel }}
-          SHAPE: ${{ matrix.shape }}
-          W: ${{ matrix.w }}
-          H: ${{ matrix.h }}
-          HYPERFRAMES_SKIP_SKILLS: "1"
-          DO_NOT_TRACK: "1"
-        run: |
-          python3 compose.py "$REEL" "$W" "$H"
-          npx --yes hyperframes@0.8.193 render -c render.html --fps 30 --video-bitrate 12M --output "$RUNNER_TEMP/reel-$REEL-$SHAPE.mp4"
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: reel-${{ inputs.reel }}-${{ matrix.shape }}
-          path: ${{ runner.temp }}/reel-*.mp4
-          retention-days: 1
+          name: film
+          path: assets/reels/testers/out/render/
+          retention-days: 3
           compression-level: 0
           if-no-files-found: error

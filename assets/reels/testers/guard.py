@@ -5,13 +5,14 @@ attempts too). The run is allowed only if used + the worst case of the mode aske
 If the API cannot be read, it refuses.
 
     python guard.py --self-test
-    python guard.py          (env: MODE, REEL, SHAPE, GITHUB_REPOSITORY, GITHUB_RUN_ID, GH_TOKEN)
+    python guard.py          (env: EVENT, BEFORE, SHA on a push; MODE, REEL, SHAPE on a manual run; GITHUB_REPOSITORY, GITHUB_RUN_ID, GH_TOKEN)
 """
 import datetime as dt
 import json
 import os
 import pathlib
 import re
+import subprocess
 import sys
 import urllib.request
 
@@ -67,17 +68,16 @@ def timeouts(workflow):
     return out
 
 
-SHAPES = [{"shape": "9x16", "w": 1080, "h": 1920}, {"shape": "3x4", "w": 1080, "h": 1440}, {"shape": "16x9", "w": 1920, "h": 1080}]
-
-
-def shapes(shape):
-    return [s for s in SHAPES if shape in ("all", s["shape"])]
-
-
-def jobs_of(limits, mode, shape):
-    """The jobs a run would really start, with their timeouts: a render of one shape has one render job."""
-    keep = {f"render ({s['shape']})" for s in shapes(shape)}
-    return {n: m for n, m in limits["modes"][mode].items() if not n.startswith("render (") or n in keep}
+def asked(env):
+    """What this run is: (mode, reel, shape). A push renders only when it changes render.json, and then what that names."""
+    if env.get("EVENT") != "push":
+        return env.get("MODE") or "frames", env.get("REEL") or "a", env.get("SHAPE") or "9x16"
+    request = HERE / "render.json"
+    changed = subprocess.run(["git", "diff", "--name-only", env["BEFORE"], env["SHA"]], cwd=ROOT, check=True, capture_output=True, text=True).stdout.split()
+    if request.relative_to(ROOT).as_posix() not in changed:
+        return "frames", "a", "9x16"
+    j = json.loads(request.read_text())
+    return "render", j["reel"], j["shape"]
 
 
 def self_test():
@@ -94,20 +94,17 @@ def self_test():
     for mode, jobs in limits["modes"].items():
         for name, minutes in jobs.items():
             assert real[name.split(" ")[0]] == minutes, f"limits.json says {name} takes {minutes} in {mode}, the workflow says {real[name.split(' ')[0]]}"
-    assert sum(jobs_of(limits, "render", "9x16").values()) == 22 and sum(jobs_of(limits, "render", "all").values()) == 50
-    assert [s["shape"] for s in shapes("3x4")] == ["3x4"]
+    assert sum(limits["modes"]["render"].values()) == 12
+    assert asked({"MODE": "frames"}) == ("frames", "a", "9x16") and asked({"EVENT": "workflow_dispatch", "MODE": "render"})[0] == "render"
     print("guard self-test passed. Over the limit: used 49.0, worst 12, limit 60 ->", "allowed" if decide(49 * 60, 12, 60) else "REFUSED")
 
 
 def main():
     limits = json.loads((HERE / "limits.json").read_text())
-    mode, reel = os.environ["MODE"], os.environ["REEL"]
-    if mode == "render" and reel not in ("a", "b"):
-        sys.exit("guard: render takes one reel at a time, a or b.")
-    shape = os.environ.get("SHAPE") or "all"
-    if not shapes(shape):
-        sys.exit(f"guard: no shape {shape}.")
-    worst, limit = sum(jobs_of(limits, mode, shape).values()), limits["daily_minutes"]
+    mode, reel, shape = asked(os.environ)
+    if mode == "render" and (reel, shape) != ("a", "9x16"):
+        sys.exit("guard: only reel a in 9x16 can be rendered.")
+    worst, limit = sum(limits["modes"][mode].values()), limits["daily_minutes"]
     repo, token = os.environ["GITHUB_REPOSITORY"], os.environ["GH_TOKEN"]
     api = f"https://api.github.com/repos/{repo}/actions"
     now = dt.datetime.now(dt.timezone.utc)
@@ -126,7 +123,7 @@ def main():
     if not decide(used, worst, limit):
         sys.exit(f"guard: refused. {worst} minutes would not fit in the {left:.1f} left of {limit}. Try again later.")
     if output := os.environ.get("GITHUB_OUTPUT"):
-        pathlib.Path(output).open("a").write(f"shapes={json.dumps(shapes(shape))}\n")
+        pathlib.Path(output).open("a").write(f"mode={mode}\n")
 
 
 if __name__ == "__main__":
