@@ -150,5 +150,5 @@
   <string name="uses_perm_cameraservice_title">Appareil photo en arrière-plan</string>
   <string name="uses_perm_cameraservice_body">Permet à un ordinateur que vous avez autorisé d’utiliser l’appareil photo quand Edgepad est réduit. Une notification reste affichée tant qu’il fonctionne. Android ne demande rien.</string>
   <string name="uses_perm_wake_title">Réveil bref</string>
-  <string name="uses_perm_wake_body">Garde le téléphone éveillé jusqu’à dix secondes si la liaison tombe pendant qu’un ordinateur utilise l’appareil photo, pour se reconnecter. Android ne demande rien.</string>
+  <string name="uses_perm_wake_body">Garde le téléphone éveillé jusqu’à dix secondes si la liaison tombe pendant qu’un ordinateur utilise l’appareil photo, pour se reconnecter. Android ne demande rien. Il garde aussi le Wi-Fi actif tant qu’Edgepad est au premier plan et connecté en Wi-Fi.</string>
 </resources>

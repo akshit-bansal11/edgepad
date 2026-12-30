@@ -135,6 +135,8 @@ private class Scene(
             ControlArt.CLIPBOARD -> clipboard()
             ControlArt.SEND -> send()
             ControlArt.DISPLAY -> displays()
+            ControlArt.WEBCAM -> webcam()
+            ControlArt.SECOND_SCREEN -> secondScreen()
             ControlArt.SYSTEM -> stats()
             ControlArt.DEVELOPER -> developer()
             ControlArt.POWER -> power()
@@ -282,6 +284,24 @@ private class Scene(
             ),
         )
     }
+
+    private fun webcam(): Array<Node> {
+        val head = "M5 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0Z"
+        return arrayOf(
+            tint(head),
+            line(head),
+            line("M12 17V20M7.5 20.5H16.5"),
+            line("M9 10a3 3 0 1 0 6 0a3 3 0 1 0 -6 0Z", "lens", accent, 12f, 10f),
+        )
+    }
+
+    private fun secondScreen(): Array<Node> =
+        arrayOf(
+            tint(SCREEN_FRAME),
+            line(SCREEN_FRAME),
+            line("M12 17V21M8 21H16"),
+            line("M12 7.5V13.5M9 10.5H15", "plus", accent, 12f, 10.5f),
+        )
 
     private fun stats(): Array<Node> {
         val screen =

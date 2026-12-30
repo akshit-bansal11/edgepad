@@ -67,6 +67,7 @@ private fun MainActivity.popupKey(
         developer = developerOn(),
         connected = connected,
         bluetooth = selected?.kind == Transport.BLUETOOTH,
+        away = selected?.link?.relayDial != null,
         returned = returned,
     )
 }
@@ -117,6 +118,7 @@ private fun MainActivity.newControls(): ControlsPopup =
         developer = this::developerOn,
         laptopConnected = { connected },
         bluetooth = { selected?.kind == Transport.BLUETOOTH },
+        away = { selected?.link?.relayDial != null },
         onSend = this::openSend,
         onSettings = { openSettings(fromControls = true) },
     ) { target ->
@@ -128,7 +130,9 @@ private fun MainActivity.newControls(): ControlsPopup =
             ControlsPopup.Target.MACROS -> openMacros()
             ControlsPopup.Target.CAPTURE -> goTo(Screen.CAPTURE)
             ControlsPopup.Target.ANNOTATE -> goTo(Screen.ANNOTATE)
-            ControlsPopup.Target.DISPLAY -> openDisplays()
+            ControlsPopup.Target.MIRROR -> openDisplays(camera = false)
+            ControlsPopup.Target.CAMERA -> openDisplays(camera = true)
+            ControlsPopup.Target.SECOND_SCREEN -> Unit
             ControlsPopup.Target.CLIPBOARD -> openClipboardHistory()
             ControlsPopup.Target.PRESENTER -> goTo(Screen.PRESENTER)
             ControlsPopup.Target.SYSTEM -> goTo(Screen.SYSTEM)
@@ -205,8 +209,9 @@ internal fun MainActivity.refreshBatteries() {
     batterySheet?.refresh()
 }
 
-/** The tap on the Displays tile, which also lets a view the laptop stopped be asked for again. */
-private fun MainActivity.openDisplays() {
+/** The tap on Mirror or Camera, which also lets a view the laptop stopped be asked for again. */
+private fun MainActivity.openDisplays(camera: Boolean) {
     state.viewStopped = false
+    displayAtCamera = camera
     goTo(Screen.DISPLAY)
 }

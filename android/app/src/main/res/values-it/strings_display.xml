@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="controls_displays">Schermi</string>
   <string name="display_needs_network">Serve Wi-Fi o USB</string>
   <string name="display_screen">Schermo del portatile</string>
   <string name="display_connecting">Connessione…</string>

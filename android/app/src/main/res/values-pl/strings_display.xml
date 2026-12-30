@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="controls_displays">Ekrany</string>
   <string name="display_needs_network">Wymaga Wi-Fi lub USB</string>
   <string name="display_screen">Ekran laptopa</string>
   <string name="display_connecting">Łączenie…</string>

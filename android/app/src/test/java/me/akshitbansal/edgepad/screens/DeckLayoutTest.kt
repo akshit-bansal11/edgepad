@@ -205,4 +205,19 @@ class DeckLayoutTest {
         assertEquals(listOf(4, 0, 1, 2, 3), DeckLayout.moveShown(order, shown, 2, 0))
         assertEquals(order, DeckLayout.moveShown(order, shown, 0, 3))
     }
+
+    @Test
+    fun anOrderSavedWithDisplaysKeepsItsPlaceForMirror() {
+        val stored = listOf("power", "display", "keyboard")
+        val split = listOf("power", "mirror", "camera", "second_screen", "keyboard")
+        assertEquals(split, DeckLayout.splitDisplays(stored))
+        assertEquals(split, DeckLayout.splitDisplays(split))
+    }
+
+    @Test
+    fun hiddenDisplaysHidesAllThree() {
+        val three = setOf("mirror", "camera", "second_screen")
+        assertEquals(three, DeckLayout.splitDisplaysHidden(setOf("display")))
+        assertEquals(setOf("camera"), DeckLayout.splitDisplaysHidden(setOf("camera")))
+    }
 }

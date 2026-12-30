@@ -22,6 +22,8 @@ enum class ControlArt(
     CAPTURE(R.drawable.ic_set_camera, R.drawable.ic_set_camera_fill, R.drawable.ic_set_camera_accent),
     ANNOTATE(R.drawable.ic_annotate, R.drawable.ic_annotate_fill, R.drawable.ic_annotate_accent),
     DISPLAY(R.drawable.ic_displays, R.drawable.ic_displays_fill, R.drawable.ic_displays_accent),
+    WEBCAM(R.drawable.ic_webcam, R.drawable.ic_webcam_fill, R.drawable.ic_webcam_accent),
+    SECOND_SCREEN(R.drawable.ic_second_screen, R.drawable.ic_second_screen_fill, R.drawable.ic_second_screen_accent),
     CLIPBOARD(R.drawable.ic_clipboard, 0, R.drawable.ic_clipboard_accent),
     SYSTEM(R.drawable.ic_system, R.drawable.ic_system_fill, R.drawable.ic_system_accent),
     DEVELOPER(R.drawable.ic_set_code, R.drawable.ic_set_code_fill, R.drawable.ic_set_code_accent),

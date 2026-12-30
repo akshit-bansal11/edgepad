@@ -129,6 +129,8 @@ class DisplayScreen(
     private val reason: () -> UnavailableReason?,
     private val heldBack: KMutableProperty0<Boolean>,
     private val send: (Frame) -> Unit,
+    /** Which of the two is looked at; kept outside, so a rebuilt page comes back to it. */
+    private val atCamera: KMutableProperty0<Boolean>,
     onBack: () -> Unit,
 ) {
     /** Whether this page was built able to watch the laptop, and to show this phone on it. */
@@ -137,7 +139,7 @@ class DisplayScreen(
     val films: Boolean get() = camera != null
 
     /** The camera is the one looked at, not the screen. */
-    private var lens = connect == null && camera != null
+    private var lens = camera != null && (connect == null || atCamera.get())
 
     /** The "Screen | Camera" choice, where the page was built with both. */
     private var choice: View? = null
@@ -271,7 +273,7 @@ class DisplayScreen(
             val bar = LinearLayout(context).apply { gravity = Gravity.CENTER_VERTICAL }
             if (connect != null && camera != null) {
                 val names = listOf(ui.string(R.string.display_screen_tab), ui.string(R.string.display_camera_tab))
-                val both = ui.segmentedBar(names, 0, BACKING) { look(it == 1) }
+                val both = ui.segmentedBar(names, if (lens) 1 else 0, BACKING) { look(it == 1) }
                 choice = both
                 bar.addView(both, LinearLayout.LayoutParams(WRAP, WRAP))
             }
@@ -395,10 +397,11 @@ class DisplayScreen(
         speaker?.set(false)
     }
 
-    private fun look(atCamera: Boolean) {
-        if (atCamera == lens) return
+    private fun look(next: Boolean) {
+        if (next == lens) return
         stop()
-        lens = atCamera
+        lens = next
+        atCamera.set(next)
         show(R.string.display_connecting)
         label.run()
         if (!Motion.enabled()) return start()
@@ -532,7 +535,7 @@ class DisplayScreen(
             stop()
             show(R.string.display_sharing)
         } else if (mirrored) {
-            show(R.string.controls_displays, again = true)
+            show(R.string.controls_mirror, again = true)
         }
     }
 

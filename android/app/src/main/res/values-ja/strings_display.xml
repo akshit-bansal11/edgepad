@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="controls_displays">ディスプレイ</string>
   <string name="display_needs_network">Wi-Fi または USB が必要です</string>
   <string name="display_screen">ノートパソコンの画面</string>
   <string name="display_connecting">接続中…</string>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="controls_mirror">محاكاة</string>
+  <string name="controls_camera">الكاميرا</string>
+  <string name="controls_second">العمل كشاشة</string>
+  <string name="second_screen">الشاشة الثانية للحاسوب</string>
+  <string name="screens_photo">التقاط صورة</string>
+  <string name="screens_record">تسجيل</string>
+  <string name="screens_record_stop">إيقاف التسجيل</string>
+  <string name="screens_save_failed">تعذّر الحفظ. تحقق من المساحة الخالية.</string>
+  <string name="screens_bar_hint">اسحب من الأعلى إلى الأسفل لإظهار عناصر التحكم</string>
+  <string name="second_mode">الوضع</string>
+  <string name="second_laptop_only">الحاسوب فقط</string>
+  <string name="second_phone_only">الهاتف فقط</string>
+  <string name="second_extend">توسيع</string>
+  <string name="second_duplicate">تكرار</string>
+  <string name="second_setup">الإعداد من الحاسوب</string>
+  <string name="second_keep_question">الإبقاء على %1$s؟</string>
+  <string name="second_keep">إبقاء (%1$d)</string>
+  <string name="control_brightness_title">السماح للحاسوب بتغيير السطوع</string>
+  <string name="control_brightness_body">يجب أن يسمح Android لتطبيق Edgepad بتعديل إعدادات النظام.</string>
+  <string name="control_brightness_open">فتح صفحة Android</string>
+  <string name="uses_perm_settings_title">تغيير إعدادات النظام</string>
+  <string name="uses_perm_settings_body">يتيح لحاسوبك تغيير سطوع هذا الهاتف ما دام التحكم من الحاسوب مفعّلًا. تمنح الإذن من صفحة في Android.</string>
+</resources>

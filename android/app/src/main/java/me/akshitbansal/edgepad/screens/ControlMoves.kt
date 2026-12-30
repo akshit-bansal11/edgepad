@@ -92,6 +92,8 @@ internal fun controlMove(
         ControlArt.CLIPBOARD -> clipboardMove(clipShare)
         ControlArt.SEND -> sendMove()
         ControlArt.DISPLAY -> displaysMove()
+        ControlArt.WEBCAM -> popMove("lens")
+        ControlArt.SECOND_SCREEN -> popMove("plus")
         ControlArt.SYSTEM -> statsMove()
         ControlArt.DEVELOPER -> developerMove()
         ControlArt.POWER -> powerMove()
@@ -330,6 +332,12 @@ private fun displaysMove(): Map<String, Part> =
             ),
         "fill" to Part(sy = Track(Key(400f, 0f, Curve.OUT), Key(850f, 1f))),
     )
+
+/** The part named [name] shrinks to nothing and pops back, a little past its size. */
+private fun popMove(name: String): Map<String, Part> {
+    val size = Track(Key(0f, 0f, Curve.OUT), Key(360f, 1.25f, Curve.IN_OUT), Key(560f, 1f))
+    return mapOf(name to Part(sx = size, sy = size))
+}
 
 // The corners of the pulse line, and how much time a unit of each stretch takes: the peaks go twice as fast.
 private val PULSE_X = floatArrayOf(6f, 9f, 11f, 13.5f, 15f, 18f)

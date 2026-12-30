@@ -434,7 +434,8 @@ internal fun MainActivity.goTo(asked: Screen) {
                 val why = { laptopState.unavailable[Feature.SCREEN.token] }
                 val held = laptopState::viewStopped
                 val film = if (Feature.LAPTOP_CAMERA in state.features) mediaSocket(LAPTOP_CAMERA_STREAM) else null
-                val page = DisplayScreen(ui, watch, film, share, why, held, send) { navigateBack() }
+                val page =
+                    DisplayScreen(ui, watch, film, share, why, held, send, this@goTo::displayAtCamera) { navigateBack() }
                 displayPage = page
                 // Not while out of sight: onStart opens it then.
                 if (started) page.start()

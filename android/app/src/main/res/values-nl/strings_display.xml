@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="controls_displays">Schermen</string>
   <string name="display_needs_network">Wifi of USB nodig</string>
   <string name="display_screen">Laptopscherm</string>
   <string name="display_connecting">Verbinden…</string>

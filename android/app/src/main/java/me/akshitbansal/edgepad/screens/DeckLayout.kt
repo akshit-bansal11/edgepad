@@ -130,6 +130,20 @@ object DeckLayout {
      */
     fun mergedSendHidden(stored: Set<String>): Set<String> = stored - "sendfolder"
 
+    /**
+     * A Controls order saved when the laptop's screen had one tile, "display": that place becomes Mirror's, and Camera
+     * and Act as display follow it.
+     */
+    fun splitDisplays(stored: List<String>): List<String> =
+        stored.flatMap { if (it == DISPLAYS_KEY) SCREEN_TILE_KEYS else listOf(it) }.distinct()
+
+    /** The hidden tiles saved then: where that one tile was hidden, all three are. */
+    fun splitDisplaysHidden(stored: Set<String>): Set<String> =
+        if (DISPLAYS_KEY in stored) stored - DISPLAYS_KEY + SCREEN_TILE_KEYS else stored
+
+    private const val DISPLAYS_KEY = "display"
+    private val SCREEN_TILE_KEYS = listOf("mirror", "camera", "second_screen")
+
     /** [order] with the entry at [from] moved to [to]; unchanged if either is out of range. */
     fun move(
         order: List<Int>,

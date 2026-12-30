@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="controls_mirror">Yansıt</string>
+  <string name="controls_camera">Kamera</string>
+  <string name="controls_second">Ekran olarak kullan</string>
+  <string name="second_screen">Dizüstünün ikinci ekranı</string>
+  <string name="screens_photo">Fotoğraf çek</string>
+  <string name="screens_record">Kaydet</string>
+  <string name="screens_record_stop">Kaydı durdur</string>
+  <string name="screens_save_failed">Kaydedilemedi. Boş alanı kontrol edin.</string>
+  <string name="screens_bar_hint">Kontrolleri görmek için yukarıdan aşağı kaydırın</string>
+  <string name="second_mode">Mod</string>
+  <string name="second_laptop_only">Yalnızca dizüstü</string>
+  <string name="second_phone_only">Yalnızca telefon</string>
+  <string name="second_extend">Genişlet</string>
+  <string name="second_duplicate">Çoğalt</string>
+  <string name="second_setup">Dizüstünde kurun</string>
+  <string name="second_keep_question">%1$s korunsun mu?</string>
+  <string name="second_keep">Koru (%1$d)</string>
+  <string name="control_brightness_title">Dizüstünün parlaklığı değiştirmesine izin ver</string>
+  <string name="control_brightness_body">Android’in Edgepad’e sistem ayarlarını değiştirme izni vermesi gerekir.</string>
+  <string name="control_brightness_open">Android sayfasını aç</string>
+  <string name="uses_perm_settings_title">Sistem ayarlarını değiştirme</string>
+  <string name="uses_perm_settings_body">Dizüstünden kontrol açıkken dizüstünüz bu telefonun parlaklığını değiştirebilir. İzni bir Android sayfasında verirsiniz.</string>
+</resources>

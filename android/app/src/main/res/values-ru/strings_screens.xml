@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="controls_mirror">Зеркало</string>
+  <string name="controls_camera">Камера</string>
+  <string name="controls_second">Как монитор</string>
+  <string name="second_screen">Второй экран ноутбука</string>
+  <string name="screens_photo">Сделать фото</string>
+  <string name="screens_record">Записать</string>
+  <string name="screens_record_stop">Остановить запись</string>
+  <string name="screens_save_failed">Не удалось сохранить. Проверьте свободное место.</string>
+  <string name="screens_bar_hint">Проведите сверху вниз, чтобы показать управление</string>
+  <string name="second_mode">Режим</string>
+  <string name="second_laptop_only">Только ноутбук</string>
+  <string name="second_phone_only">Только телефон</string>
+  <string name="second_extend">Расширить</string>
+  <string name="second_duplicate">Дублировать</string>
+  <string name="second_setup">Настройте на ноутбуке</string>
+  <string name="second_keep_question">Оставить «%1$s»?</string>
+  <string name="second_keep">Оставить (%1$d)</string>
+  <string name="control_brightness_title">Разрешить ноутбуку менять яркость</string>
+  <string name="control_brightness_body">Android должен разрешить Edgepad изменять системные настройки.</string>
+  <string name="control_brightness_open">Открыть страницу Android</string>
+  <string name="uses_perm_settings_title">Изменение системных настроек</string>
+  <string name="uses_perm_settings_body">Позволяет ноутбуку менять яркость этого телефона, пока включено управление с ноутбука. Разрешение даётся на странице Android.</string>
+</resources>

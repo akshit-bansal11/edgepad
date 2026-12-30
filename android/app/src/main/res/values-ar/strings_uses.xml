@@ -150,5 +150,5 @@
   <string name="uses_perm_cameraservice_title">الكاميرا في الخلفية</string>
   <string name="uses_perm_cameraservice_body">يتيح لحاسوب محمول سمحت له استخدام الكاميرا أثناء تصغير Edgepad. يظهر إشعار ما دامت تعمل. لا يطلب Android إذنًا.</string>
   <string name="uses_perm_wake_title">إيقاظ قصير</string>
-  <string name="uses_perm_wake_body">يُبقي الهاتف مستيقظًا لمدة تصل إلى عشر ثوانٍ إذا انقطع الاتصال أثناء استخدام حاسوب محمول للكاميرا، ليعيد الاتصال. لا يطلب Android إذنًا.</string>
+  <string name="uses_perm_wake_body">يُبقي الهاتف مستيقظًا لمدة تصل إلى عشر ثوانٍ إذا انقطع الاتصال أثناء استخدام حاسوب محمول للكاميرا، ليعيد الاتصال. لا يطلب Android إذنًا. ويُبقي Wi-Fi نشطًا أيضًا ما دام Edgepad في المقدمة ومتصلًا عبر Wi-Fi.</string>
 </resources>

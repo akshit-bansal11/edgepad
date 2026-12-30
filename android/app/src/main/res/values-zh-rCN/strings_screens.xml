@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="controls_mirror">投屏</string>
+  <string name="controls_camera">摄像头</string>
+  <string name="controls_second">用作显示器</string>
+  <string name="second_screen">电脑的第二屏幕</string>
+  <string name="screens_photo">拍照</string>
+  <string name="screens_record">录像</string>
+  <string name="screens_record_stop">停止录像</string>
+  <string name="screens_save_failed">无法保存。请检查可用空间。</string>
+  <string name="screens_bar_hint">从顶部向下滑动以显示控件</string>
+  <string name="second_mode">模式</string>
+  <string name="second_laptop_only">仅电脑</string>
+  <string name="second_phone_only">仅手机</string>
+  <string name="second_extend">扩展</string>
+  <string name="second_duplicate">复制</string>
+  <string name="second_setup">请在电脑上设置</string>
+  <string name="second_keep_question">保留“%1$s”？</string>
+  <string name="second_keep">保留（%1$d）</string>
+  <string name="control_brightness_title">允许电脑调节亮度</string>
+  <string name="control_brightness_body">需要在 Android 中允许 Edgepad 修改系统设置。</string>
+  <string name="control_brightness_open">打开 Android 页面</string>
+  <string name="uses_perm_settings_title">修改系统设置</string>
+  <string name="uses_perm_settings_body">开启“从电脑控制”时，电脑可以调节这部手机的亮度。需在 Android 页面中授权。</string>
+</resources>

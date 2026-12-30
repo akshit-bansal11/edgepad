@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="controls_mirror">Mirror</string>
+  <string name="controls_camera">Camera</string>
+  <string name="controls_second">Act as display</string>
+  <string name="second_screen">The laptop’s second screen</string>
+  <string name="screens_photo">Take a photo</string>
+  <string name="screens_record">Record</string>
+  <string name="screens_record_stop">Stop recording</string>
+  <string name="screens_save_failed">Could not save. Check the free space.</string>
+  <string name="screens_bar_hint">Swipe down from the top to show the controls</string>
+  <string name="second_mode">Mode</string>
+  <string name="second_laptop_only">Laptop only</string>
+  <string name="second_phone_only">Phone only</string>
+  <string name="second_extend">Extend</string>
+  <string name="second_duplicate">Duplicate</string>
+  <string name="second_setup">Set up on the laptop</string>
+  <string name="second_keep_question">Keep %1$s?</string>
+  <string name="second_keep">Keep (%1$d)</string>
+  <string name="control_brightness_title">Let the laptop change brightness</string>
+  <string name="control_brightness_body">Android has to allow Edgepad to modify system settings.</string>
+  <string name="control_brightness_open">Open Android’s page</string>
+  <string name="uses_perm_settings_title">Change system settings</string>
+  <string name="uses_perm_settings_body">Lets your laptop change this phone’s brightness while Control from the laptop is on. You allow it on an Android page.</string>
+</resources>

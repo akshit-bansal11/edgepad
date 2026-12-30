@@ -291,6 +291,9 @@ class MainActivity :
     internal var hidPage: HidScreen? = null
     internal var displayPage: DisplayScreen? = null
 
+    /** That page was opened by the Camera tile, or was last looking at the camera. */
+    internal var displayAtCamera = false
+
     /** The "Let this laptop turn on the camera?" question while it is up. */
     internal var consentDialog: AlertDialog? = null
 

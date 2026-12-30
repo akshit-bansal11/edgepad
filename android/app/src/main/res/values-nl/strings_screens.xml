@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="controls_mirror">Spiegelen</string>
+  <string name="controls_camera">Camera</string>
+  <string name="controls_second">Als beeldscherm</string>
+  <string name="second_screen">Tweede scherm van de laptop</string>
+  <string name="screens_photo">Foto maken</string>
+  <string name="screens_record">Opnemen</string>
+  <string name="screens_record_stop">Opname stoppen</string>
+  <string name="screens_save_failed">Opslaan mislukt. Controleer de vrije ruimte.</string>
+  <string name="screens_bar_hint">Veeg van boven naar beneden voor de knoppen</string>
+  <string name="second_mode">Modus</string>
+  <string name="second_laptop_only">Alleen laptop</string>
+  <string name="second_phone_only">Alleen telefoon</string>
+  <string name="second_extend">Uitbreiden</string>
+  <string name="second_duplicate">Dupliceren</string>
+  <string name="second_setup">Stel in op de laptop</string>
+  <string name="second_keep_question">%1$s behouden?</string>
+  <string name="second_keep">Behouden (%1$d)</string>
+  <string name="control_brightness_title">Laptop de helderheid laten wijzigen</string>
+  <string name="control_brightness_body">Android moet Edgepad toestaan systeeminstellingen te wijzigen.</string>
+  <string name="control_brightness_open">Android-pagina openen</string>
+  <string name="uses_perm_settings_title">Systeeminstellingen wijzigen</string>
+  <string name="uses_perm_settings_body">Hiermee wijzigt je laptop de helderheid van deze telefoon zolang bediening vanaf de laptop aanstaat. Je staat het toe op een Android-pagina.</string>
+</resources>

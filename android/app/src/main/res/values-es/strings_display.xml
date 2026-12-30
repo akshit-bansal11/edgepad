@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="controls_displays">Pantallas</string>
   <string name="display_needs_network">Requiere Wi-Fi o USB</string>
   <string name="display_screen">Pantalla del portátil</string>
   <string name="display_connecting">Conectando…</string>

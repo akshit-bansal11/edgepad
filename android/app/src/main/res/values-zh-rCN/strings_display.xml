@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="controls_displays">屏幕</string>
   <string name="display_needs_network">需要 Wi-Fi 或 USB</string>
   <string name="display_screen">笔记本屏幕</string>
   <string name="display_connecting">正在连接…</string>

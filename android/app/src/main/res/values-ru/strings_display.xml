@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="controls_displays">Экраны</string>
   <string name="display_needs_network">Нужен Wi-Fi или USB</string>
   <string name="display_screen">Экран ноутбука</string>
   <string name="display_connecting">Подключение…</string>

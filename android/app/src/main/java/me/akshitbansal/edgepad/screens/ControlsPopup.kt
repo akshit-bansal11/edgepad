@@ -166,6 +166,7 @@ data class PopupKey(
     val connected: Boolean,
     val bluetooth: Boolean,
     val returned: ControlsPopup.Target,
+    val away: Boolean = false,
 )
 
 /** Whether a popup [built] ahead may be shown now: only when nothing it was drawn from has changed. */
@@ -204,6 +205,8 @@ class ControlsPopup(
     private val laptopConnected: () -> Boolean = { true },
     /** The link in use is Bluetooth, which cannot carry the laptop's screen. */
     private val bluetooth: () -> Boolean = { false },
+    /** The link in use goes through the laptop's remote access: the laptop's second screen is not offered there. */
+    private val away: () -> Boolean = { false },
     /** AU6: Send was tapped on a connected laptop; the callback's owner asks what to send. */
     private val onSend: () -> Unit = {},
     /** The gear was tapped: the popup is closed and its settings page is the owner's to open. */
@@ -221,7 +224,14 @@ class ControlsPopup(
         PRESENTER(R.string.controls_presenter, ControlArt.PRESENTER),
         CAPTURE(R.string.controls_capture, ControlArt.CAPTURE),
         ANNOTATE(R.string.controls_annotate, ControlArt.ANNOTATE),
-        DISPLAY(R.string.controls_displays, ControlArt.DISPLAY),
+        /** The laptop's screen on the phone. */
+        MIRROR(R.string.controls_mirror, ControlArt.DISPLAY),
+
+        /** The same page, straight on the laptop's camera. */
+        CAMERA(R.string.controls_camera, ControlArt.WEBCAM),
+
+        /** The phone as a monitor of the laptop: drawn only when the laptop offers it, on Wi-Fi or USB. */
+        SECOND_SCREEN(R.string.controls_second, ControlArt.SECOND_SCREEN),
         CLIPBOARD(R.string.controls_clipboard, ControlArt.CLIPBOARD),
 
         /** Stats: the System and Network pages. Its key stays "system", so a stored place is kept. */
@@ -361,7 +371,7 @@ class ControlsPopup(
         across = popupWidth - 2 * pad
         page = 0
         editing = false
-        hidden = DeckLayout.mergedSendHidden(settings.deckHidden(DECK))
+        hidden = DeckLayout.splitDisplaysHidden(DeckLayout.mergedSendHidden(settings.deckHidden(DECK)))
         holder.orientation = LinearLayout.VERTICAL
         deck = Deck(ui, holder)
         tileNote.setPadding(0, 0, 0, ui.dp(Space.S))
@@ -573,8 +583,9 @@ class ControlsPopup(
         // Every tile shows; one the laptop cannot offer is dimmed with a reason. Send sits second, on page 1.
         tiles =
             buildList {
+                val second = secondScreenOffered(features(), bluetooth(), away())
                 for (target in Target.entries) {
-                    if (!tileDrawn(target, developer())) continue
+                    if (!tileDrawn(target, developer(), second)) continue
                     if (target == Target.GAMEPAD) {
                         add(sendTile())
                     }
@@ -582,7 +593,8 @@ class ControlsPopup(
                 }
             }
         keys = tiles.map { it.key }
-        shown = DeckLayout.order(DeckLayout.mergedSend(settings.deckOrder(DECK)), keys)
+        val stored = DeckLayout.splitDisplays(DeckLayout.mergedSend(settings.deckOrder(DECK)))
+        shown = DeckLayout.order(stored, keys)
         drawShown()
     }
 
@@ -738,7 +750,9 @@ class ControlsPopup(
             Target.ANNOTATE -> annotate
 
             // Either direction; the laptop names them on a network link only.
-            Target.DISPLAY -> DISPLAY_FEATURES.any { it in features() }
+            Target.MIRROR -> MIRROR_FEATURES.any { it in features() }
+
+            Target.CAMERA -> Feature.LAPTOP_CAMERA in features()
 
             // Any of the developer integrations.
             Target.DEVELOPER -> features().any { it in DEVELOPER_PAGES }
@@ -782,7 +796,8 @@ class ControlsPopup(
         return when (target) {
             Target.CAPTURE -> reasonText(reason[Feature.CAPTURE.token])
             Target.ANNOTATE -> reasonText(reason[Feature.ANNOTATE.token])
-            Target.DISPLAY -> displayNote(reason[Feature.SCREEN.token])
+            Target.MIRROR -> displayNote(reason[Feature.SCREEN.token])
+            Target.CAMERA -> displayNote(reason[Feature.LAPTOP_CAMERA.token])
             Target.DEVELOPER -> dashNote(reason[Feature.CLAUDE.token])
             else -> reasonText(null)
         }
@@ -795,14 +810,32 @@ class ControlsPopup(
         if (reason == null) R.string.controls_dash_off else reasonText(reason)
 }
 
-/** Whether a tile is drawn at all: every one is, except Developer, which needs Developer mode. */
+/**
+ * Whether a tile is drawn at all: every one is, except Developer, which needs Developer mode, and Act as display,
+ * which needs [secondScreen].
+ */
 internal fun tileDrawn(
     target: ControlsPopup.Target,
     developerMode: Boolean,
-): Boolean = target != ControlsPopup.Target.DEVELOPER || developerMode
+    secondScreen: Boolean = false,
+): Boolean =
+    when (target) {
+        ControlsPopup.Target.DEVELOPER -> developerMode
+        ControlsPopup.Target.SECOND_SCREEN -> secondScreen
+        else -> true
+    }
 
-/** What the Displays tile needs one of, either direction. */
-private val DISPLAY_FEATURES = setOf(Feature.SCREEN, Feature.PHONE_SCREEN, Feature.LAPTOP_CAMERA)
+/** The laptop can make this phone its monitor, and the link is Wi-Fi or USB: never Bluetooth or remote access. */
+internal fun secondScreenOffered(
+    features: Set<Feature>,
+    bluetooth: Boolean,
+    away: Boolean,
+): Boolean = !bluetooth && !away && features.any { it.token == SECOND_SCREEN_TOKEN }
+
+private const val SECOND_SCREEN_TOKEN = "display"
+
+/** What the Mirror tile needs one of, either direction. */
+private val MIRROR_FEATURES = setOf(Feature.SCREEN, Feature.PHONE_SCREEN)
 
 /** What the Developer tile needs one of: a developer integration that is on and usable. */
 private val DEVELOPER_PAGES = setOf(Feature.CLAUDE, Feature.CODEX)

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="controls_mirror">Duplica schermo</string>
+  <string name="controls_camera">Fotocamera</string>
+  <string name="controls_second">Usa come schermo</string>
+  <string name="second_screen">Secondo schermo del computer</string>
+  <string name="screens_photo">Scatta una foto</string>
+  <string name="screens_record">Registra</string>
+  <string name="screens_record_stop">Interrompi registrazione</string>
+  <string name="screens_save_failed">Impossibile salvare. Controlla lo spazio libero.</string>
+  <string name="screens_bar_hint">Scorri dall’alto per mostrare i comandi</string>
+  <string name="second_mode">Modalità</string>
+  <string name="second_laptop_only">Solo computer</string>
+  <string name="second_phone_only">Solo telefono</string>
+  <string name="second_extend">Estendi</string>
+  <string name="second_duplicate">Duplica</string>
+  <string name="second_setup">Configura sul computer</string>
+  <string name="second_keep_question">Mantenere %1$s?</string>
+  <string name="second_keep">Mantieni (%1$d)</string>
+  <string name="control_brightness_title">Consenti al computer di cambiare la luminosità</string>
+  <string name="control_brightness_body">Android deve consentire a Edgepad di modificare le impostazioni di sistema.</string>
+  <string name="control_brightness_open">Apri la pagina di Android</string>
+  <string name="uses_perm_settings_title">Modificare le impostazioni di sistema</string>
+  <string name="uses_perm_settings_body">Permette al computer di cambiare la luminosità di questo telefono mentre il controllo dal computer è attivo. Lo consenti in una pagina di Android.</string>
+</resources>

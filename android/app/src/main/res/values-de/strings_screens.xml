@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="controls_mirror">Spiegeln</string>
+  <string name="controls_camera">Kamera</string>
+  <string name="controls_second">Als Bildschirm</string>
+  <string name="second_screen">Zweiter Bildschirm des Laptops</string>
+  <string name="screens_photo">Foto aufnehmen</string>
+  <string name="screens_record">Aufnehmen</string>
+  <string name="screens_record_stop">Aufnahme stoppen</string>
+  <string name="screens_save_failed">Speichern nicht möglich. Freien Speicher prüfen.</string>
+  <string name="screens_bar_hint">Von oben nach unten wischen, um die Bedienung zu zeigen</string>
+  <string name="second_mode">Modus</string>
+  <string name="second_laptop_only">Nur Laptop</string>
+  <string name="second_phone_only">Nur Handy</string>
+  <string name="second_extend">Erweitern</string>
+  <string name="second_duplicate">Duplizieren</string>
+  <string name="second_setup">Auf dem Laptop einrichten</string>
+  <string name="second_keep_question">%1$s behalten?</string>
+  <string name="second_keep">Behalten (%1$d)</string>
+  <string name="control_brightness_title">Laptop darf die Helligkeit ändern</string>
+  <string name="control_brightness_body">Android muss Edgepad erlauben, Systemeinstellungen zu ändern.</string>
+  <string name="control_brightness_open">Android-Seite öffnen</string>
+  <string name="uses_perm_settings_title">Systemeinstellungen ändern</string>
+  <string name="uses_perm_settings_body">Damit ändert dein Laptop die Helligkeit dieses Handys, solange die Steuerung vom Laptop an ist. Du erlaubst es auf einer Android-Seite.</string>
+</resources>
