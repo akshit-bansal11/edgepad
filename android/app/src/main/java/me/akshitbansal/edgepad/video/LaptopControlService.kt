@@ -288,7 +288,7 @@ class LaptopControlService : AccessibilityService() {
             LaptopKey.SELECT_ALL -> to.performContextMenuAction(android.R.id.selectAll)
             LaptopKey.COPY -> to.performContextMenuAction(android.R.id.copy)
             LaptopKey.CUT -> to.performContextMenuAction(android.R.id.cut)
-            LaptopKey.BACK, LaptopKey.HOME, LaptopKey.RECENTS -> Unit
+            LaptopKey.BACK, LaptopKey.HOME, LaptopKey.RECENTS, LaptopKey.NOTIFICATIONS -> Unit
         }
     }
 
@@ -323,7 +323,7 @@ class LaptopControlService : AccessibilityService() {
             LaptopKey.SELECT_ALL -> read(node)?.let { select(node, Field(it.text, 0, it.text.length)) }
             LaptopKey.COPY -> node.performAction(AccessibilityNodeInfo.ACTION_COPY)
             LaptopKey.CUT -> node.performAction(AccessibilityNodeInfo.ACTION_CUT)
-            LaptopKey.TAB, LaptopKey.BACK, LaptopKey.HOME, LaptopKey.RECENTS -> Unit
+            LaptopKey.TAB, LaptopKey.BACK, LaptopKey.HOME, LaptopKey.RECENTS, LaptopKey.NOTIFICATIONS -> Unit
         }
     }
 

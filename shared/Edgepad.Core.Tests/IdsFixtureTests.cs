@@ -97,6 +97,7 @@ public sealed partial class IdsFixtureTests
             ["PHONE_SCREEN"] = Feature.PhoneScreen,
             ["CAMERA"] = Feature.Camera,
             ["LAPTOP_CAMERA"] = Feature.LaptopCamera,
+            ["DISPLAY"] = Feature.Display,
         };
 
         Assert.Equal(expected, actual);
