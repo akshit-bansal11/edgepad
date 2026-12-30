@@ -21,7 +21,7 @@ function Get-Ours {
 function Add-Device([string] $inf) {
     $assembly = [AppDomain]::CurrentDomain.DefineDynamicAssembly([Reflection.AssemblyName]'EdgepadSetup', 'Run')
     $type = $assembly.DefineDynamicModule('EdgepadSetup').DefineType('Native', 'Public')
-    function Define([string] $name, [string] $dll, [Type] $returns, [Type[]] $takes) {
+    function Add-Import([string] $name, [string] $dll, [Type] $returns, [Type[]] $takes) {
         $method = $type.DefineMethod($name, 'Public,Static,PinvokeImpl', $returns, $takes)
         $import = [Runtime.InteropServices.DllImportAttribute]
         $fields = [Reflection.FieldInfo[]] @('EntryPoint', 'SetLastError', 'CharSet', 'PreserveSig' | ForEach-Object { $import.GetField($_) })
@@ -29,13 +29,13 @@ function Add-Device([string] $inf) {
         $method.SetCustomAttribute((New-Object Reflection.Emit.CustomAttributeBuilder($import.GetConstructor([string]), [object[]] @($dll), $fields, $values)))
     }
     $setupapi = Join-Path $system 'setupapi.dll'
-    Define SetupDiGetINFClassW $setupapi ([bool]) @([string], [Guid].MakeByRefType(), [Text.StringBuilder], [int], [IntPtr])
-    Define SetupDiCreateDeviceInfoList $setupapi ([IntPtr]) @([Guid].MakeByRefType(), [IntPtr])
-    Define SetupDiCreateDeviceInfoW $setupapi ([bool]) @([IntPtr], [string], [Guid].MakeByRefType(), [string], [IntPtr], [int], [byte[]])
-    Define SetupDiSetDeviceRegistryPropertyW $setupapi ([bool]) @([IntPtr], [byte[]], [int], [byte[]], [int])
-    Define SetupDiCallClassInstaller $setupapi ([bool]) @([int], [IntPtr], [byte[]])
-    Define SetupDiDestroyDeviceInfoList $setupapi ([bool]) @([IntPtr])
-    Define UpdateDriverForPlugAndPlayDevicesW (Join-Path $system 'newdev.dll') ([bool]) @([IntPtr], [string], [string], [int], [bool].MakeByRefType())
+    Add-Import SetupDiGetINFClassW $setupapi ([bool]) @([string], [Guid].MakeByRefType(), [Text.StringBuilder], [int], [IntPtr])
+    Add-Import SetupDiCreateDeviceInfoList $setupapi ([IntPtr]) @([Guid].MakeByRefType(), [IntPtr])
+    Add-Import SetupDiCreateDeviceInfoW $setupapi ([bool]) @([IntPtr], [string], [Guid].MakeByRefType(), [string], [IntPtr], [int], [byte[]])
+    Add-Import SetupDiSetDeviceRegistryPropertyW $setupapi ([bool]) @([IntPtr], [byte[]], [int], [byte[]], [int])
+    Add-Import SetupDiCallClassInstaller $setupapi ([bool]) @([int], [IntPtr], [byte[]])
+    Add-Import SetupDiDestroyDeviceInfoList $setupapi ([bool]) @([IntPtr])
+    Add-Import UpdateDriverForPlugAndPlayDevicesW (Join-Path $system 'newdev.dll') ([bool]) @([IntPtr], [string], [string], [int], [bool].MakeByRefType())
     $native = $type.CreateType()
 
     function Assert([bool] $done, [string] $what) {
