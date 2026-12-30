@@ -69,6 +69,41 @@ jobs:
           path: driver/build/package/
           retention-days: 5
           if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: edgepad-display-client
+          path: driver/build/client.exe
+          retention-days: 5
+          if-no-files-found: error
+
+  # The package built above, installed and exercised. windows-2022 is build 20348 (IddCx 1.7): the nearest to Windows 10
+  # (19041 to 19045, IddCx 1.5) that Actions has, not Windows 10 itself.
+  install:
+    needs: windows
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2025, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: driver
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: WDK and SDK (packages.config)
+        run: nuget restore packages.config -PackagesDirectory packages -NonInteractive
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: edgepad-display-unsigned
+          path: driver/build/package
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: edgepad-display-client
+          path: driver/build
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json

@@ -181,10 +181,17 @@ jobs:
       - name: Quality gate
         run: pwsh scripts/check.ps1 -Ci -Only linux
 
+  # windows-2022 is build 20348, older than Windows 11: the nearest to Windows 10 that Actions has, not Windows 10 itself.
+  # The release is built, and its artifacts taken, on windows-latest.
   windows:
+    name: ${{ matrix.os == 'windows-latest' && 'windows' || matrix.os }}
     needs: changes
     if: needs.changes.outputs.apps == 'true'
-    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, windows-2022]
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 35
     env:
       # What an unversioned publish calls itself.
@@ -228,23 +235,26 @@ jobs:
         run: dotnet test --project windows/tests/Edgepad.Tests -c Release --filter-class "*DesignGallery"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: edgepad-windows-shots
+          name: edgepad-windows-shots${{ matrix.os != 'windows-latest' && '-2022' || '' }}
           path: ${{ runner.temp }}\gallery\*.png
           if-no-files-found: warn
       # As the release job does it, so a notices file that cannot be written fails here first.
       - name: Write the licence notices
+        if: matrix.os == 'windows-latest'
         shell: bash
         run: |
           sh scripts/notices.sh windows/src/Edgepad/packages.lock.json win-x64 windows/src/Edgepad/THIRD-PARTY-NOTICES.txt
           sh scripts/notices-rust.sh windows/src/Edgepad/THIRD-PARTY-NOTICES.txt
       # Self-contained single file: runs on a laptop with no .NET installed.
       - name: Publish exe
+        if: matrix.os == 'windows-latest'
         run: >
           dotnet publish windows/src/Edgepad/Edgepad.csproj -c Release -r win-x64 --self-contained
           -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true
           -p:Version=${{ env.EDGEPAD_VERSION }} -o publish
       # The updater of the 5.x apps takes 200 MiB at most.
       - name: Size of the exe
+        if: matrix.os == 'windows-latest'
         shell: bash
         run: |
           bytes=$(stat -c %s publish/Edgepad.exe)
@@ -254,6 +264,7 @@ jobs:
             exit 1
           fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: matrix.os == 'windows-latest'
         with:
           name: edgepad-windows
           path: |
@@ -262,10 +273,16 @@ jobs:
           if-no-files-found: error
 
   # The Windows installer, built from the exe above, then installed, upgraded and uninstalled on this throwaway runner.
+  # The same exe on both, as built on windows-latest.
   installer:
+    name: ${{ matrix.os == 'windows-latest' && 'installer' || format('installer {0}', matrix.os) }}
     needs: [changes, windows]
     if: needs.changes.outputs.apps == 'true'
-    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, windows-2022]
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
