@@ -29,7 +29,8 @@ public sealed class SecondScreenPulseTests
             entered.Set();
             never.Wait();
             pulse.Beat();
-        }) { IsBackground = true };
+        })
+        { IsBackground = true };
         worker.Start();
         entered.Wait(TestContext.Current.CancellationToken);
 

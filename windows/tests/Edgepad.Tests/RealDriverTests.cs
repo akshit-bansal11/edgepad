@@ -148,7 +148,8 @@ public sealed class RealDriverTests
             SynchronizationContext.SetSynchronizationContext(context);
             ui.SetResult(context);
             Application.Run();
-        }) { IsBackground = true };
+        })
+        { IsBackground = true };
         loop.SetApartmentState(ApartmentState.STA);
         loop.Start();
 
@@ -177,7 +178,8 @@ public sealed class RealDriverTests
             {
                 // The sink left.
             }
-        }) { IsBackground = true };
+        })
+        { IsBackground = true };
 
         var gate = new Lock();
         void Say(MediaType type, params byte[] payload)
