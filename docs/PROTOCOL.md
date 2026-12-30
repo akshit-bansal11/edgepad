@@ -796,7 +796,7 @@ A public key on the wire is 65 bytes `04 || X || Y`. A signature is 64 bytes IEE
 | C->S | `{"t":"remove","dev"}` | any member; removing the laptop deletes the account |
 | C->S | `{"t":"msg","to","sid":"<32 hex>","body":"<base64url, at most 8,192 characters>"}` | a member, only laptop to phone or phone to laptop |
 | S->C | `{"t":"msg","from","sid","body"}`, `{"t":"removed","dev"}`, `{"t":"err","code"}` | server |
-| C->S | `{"t":"ping"}`, answered `{"t":"pong"}` | a signed-in client. Sent as exactly these bytes: the server answers without waking |
+| C->S | `{"t":"ping"}`, answered `{"t":"pong"}` | any socket; a signed-in client keeps itself alive with it. Exactly these bytes: the server answers without waking |
 
 `role` is `laptop` or `phone`. `added` and `seen` are day numbers (days since 1 January 1970, UTC); `seen` 0 means never signed in. `removed` goes to every signed-in socket.
 
