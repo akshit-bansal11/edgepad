@@ -217,7 +217,6 @@ object MediaWire {
                     (value <= MAX_LEVEL || (value == LEVEL_FIXED && !fromSink))
             }
 
-
             POINTER -> payload[0].toInt() in 0..MAX_POINTER_STATE
 
             KEY -> payload[0].toInt() in 1..MAX_KEY && payload[1].toInt() in 0..MAX_MODS
