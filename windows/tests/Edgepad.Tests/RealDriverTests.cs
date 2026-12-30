@@ -146,6 +146,11 @@ public sealed class RealDriverTests
 
     private static string AppLog()
     {
+        if (!File.Exists(Log.FilePath))
+        {
+            return "(nothing logged)";
+        }
+
         using var log = new FileStream(Log.FilePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
         using var reader = new StreamReader(log);
         return reader.ReadToEnd();
