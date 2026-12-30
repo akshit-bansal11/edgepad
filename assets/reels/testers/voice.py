@@ -20,18 +20,14 @@ def letters(s):
     return re.sub(r"[^a-z0-9]", "", s.lower())
 
 
-# How she is told to say three words; the captions and timing keep the real spelling.
-SAY = {"Edgepad": "/ˈɛʤpˌæd/", "Linux": "/lˈɪnəks/", "distro": "/dˈɪstɹoʊ/"}
-
-
 def kokoro(text, voice):
     from kokoro import KPipeline
 
     pipe = KPipeline(lang_code="a", repo_id="hexgrad/Kokoro-82M")
     parts, words, at = [], [], 0.0
-    for word in SAY:
-        print(f"phonemes by default, {word}: {[r.phonemes for r in pipe(word, voice=voice)]}; told: {SAY[word]}")
-        text = re.sub(rf"\b{word}\b", f"[{word}]({SAY[word]})", text)
+    # For the log: how she says the three words that could go wrong. The captions keep the real spelling whatever this shows.
+    for word in ("Edgepad", "Linux", "distro"):
+        print(f"phonemes, {word}: {[r.phonemes for r in pipe(word, voice=voice)]}")
     for chunk in pipe(text, voice=voice):
         audio = chunk.audio.numpy()
         for t in chunk.tokens or []:

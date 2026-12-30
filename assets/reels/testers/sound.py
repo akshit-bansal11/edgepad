@@ -167,7 +167,7 @@ def write(path, x):
 def loudness(path):
     out = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(path), "-af", "loudnorm=print_format=json", "-f", "null", "-"],
                          capture_output=True, text=True, check=True).stderr
-    j = json.loads(out[out.rindex("{"):])
+    j = json.JSONDecoder().raw_decode(out, out.rindex("{"))[0]
     return float(j["input_i"]), float(j["input_tp"])
 
 
