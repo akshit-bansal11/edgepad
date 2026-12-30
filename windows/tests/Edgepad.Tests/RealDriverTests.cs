@@ -200,7 +200,7 @@ public sealed class RealDriverTests
         await alive.DisposeAsync();
         phone.Close();
         Note($"test sink dropped in phone only -> first screen back: {await Until("back after the drop", () => Only(first.Target))}");
-        await ui.Task.ContinueWith(task => task.Result.Post(_ => Application.ExitThread(), null), TaskScheduler.Default);
+        (await ui.Task).Post(_ => Application.ExitThread(), null);
     }
 
     private static async Task KillTheHolder(string client, IReadOnlyList<DisplayPaths.ActivePath> before, ShownScreen first)

@@ -26,7 +26,7 @@ internal sealed partial class ScreenStreamer
     /// </summary>
     public Func<int, int, int, (SecondScreenSession? View, Task Started)>? Second { get; init; }
 
-    private void StartSecond()
+    private void StartSecond(CancellationToken cancel)
     {
         if (Second is null)
         {
@@ -34,7 +34,7 @@ internal sealed partial class ScreenStreamer
         }
 
         // RATE follows REQUEST at once; a phone that sends none gets the default.
-        rated.Task.Wait(RateWaitMs, ended);
+        rated.Task.Wait(RateWaitMs, cancel);
         (var session, started) = Second(maxWidth, maxHeight, askedRate);
         view = session;
     }
@@ -84,9 +84,9 @@ internal sealed partial class ScreenStreamer
     }
 
     // The view's end: a monitor the phone switched off, or the owner stopped, is not kept waiting.
-    private void EndSecond()
+    private void EndSecond(bool replacedByAnother, bool stoppedByOwner)
     {
-        if (view is { } session && !replaced() && (stopped() || session.State.Mode == SecondScreenMode.LaptopOnly))
+        if (view is { } session && !replacedByAnother && (stoppedByOwner || session.State.Mode == SecondScreenMode.LaptopOnly))
         {
             _ = session.End();
         }

@@ -178,7 +178,7 @@ internal sealed partial class ScreenStreamer(
             {
                 // Named only once the card is up, and until this thread is done: the end cannot overtake the beginning.
                 using var live = LiveViews.Shared.Begin(phone, stoppedByOwner);
-                StartSecond();
+                StartSecond(ended);
                 Stream(bar!);
             }
             else
@@ -211,7 +211,7 @@ internal sealed partial class ScreenStreamer(
                 platform.Held = null;
             }
 
-            EndSecond();
+            EndSecond(replaced(), stopped());
 
             // Posted after the one that shows it, so the bar exists by the time this runs.
             ui.Post(_ => bar?.Dismiss(), null);
