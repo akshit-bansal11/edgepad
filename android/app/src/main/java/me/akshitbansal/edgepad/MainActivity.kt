@@ -835,19 +835,15 @@ class MainActivity :
     override fun onTopResumedActivityChanged(isTopResumedActivity: Boolean) {
         super.onTopResumedActivityChanged(isTopResumedActivity)
         topChanged(isTopResumedActivity)
-        if (isTopResumedActivity) openBrightnessPage()
     }
 
     private val main = Handler(Looper.getMainLooper())
-    private val resumedOnTop =
-        Runnable {
-            topChanged(true)
-            openBrightnessPage()
-        }
+    private val resumedOnTop = Runnable { topChanged(true) }
 
-    private fun topChanged(top: Boolean) {
-        Consents.onTop(top)
-        onTop = top
+    private fun topChanged(isTopResumedActivity: Boolean) {
+        Consents.onTop(isTopResumedActivity)
+        onTop = isTopResumedActivity
+        if (isTopResumedActivity) openBrightnessPage()
     }
 
     // A copy made in another app is readable only once this window has focus.

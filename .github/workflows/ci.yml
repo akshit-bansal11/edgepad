@@ -45,6 +45,10 @@ jobs:
       # The same script as the local gate, in its non-mutating mode.
       - name: Quality gate
         run: pwsh scripts/check.ps1 -Ci -Only android
+      # The build prints only lint's first finding: the text report has them all.
+      - name: Every lint finding
+        if: failure()
+        run: cat android/app/stdout android/app/build/reports/lint-results-*.txt 2>/dev/null || true
       - name: Transfer throughput
         if: always()
         shell: bash
