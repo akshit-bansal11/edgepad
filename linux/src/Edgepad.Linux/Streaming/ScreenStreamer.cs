@@ -20,14 +20,15 @@ internal sealed class ScreenStreamer(
     string phone,
     ScreenOffer offer,
     LinuxPlatform? platform,
-    Action stoppedByOwner,
-    Func<bool> stopped,
     Func<bool> replaced,
     Action close,
     CancellationToken ended)
 {
     private const int PollMs = 50;
     private const int BlockedPollMs = 100;
+
+    // The owner pressed Stop on this view. It ends this one only: the next one the phone asks for is served.
+    private volatile bool stopAsked;
     private const int AliveMs = 1000;
     private const int BarWaitMs = 5000;
     private const int MapWaitMs = 1000;
@@ -117,7 +118,7 @@ internal sealed class ScreenStreamer(
     // In the click itself; the sender says STATE 4, and a socket too stalled for that is closed.
     private void Stop()
     {
-        stoppedByOwner();
+        stopAsked = true;
         _ = Task.Delay(StopGraceMs).ContinueWith(
             _ =>
             {
@@ -200,7 +201,7 @@ internal sealed class ScreenStreamer(
         bool blocked = false, live = false, delivered = false;
 
         bool MayLeave() => ViewGate.MayLeave(
-            stopped(),
+            stopAsked,
             replaced(),
             lockState.Locked(),
             screen is { } bounds ? new CapturedScreen("primary", bounds) : null,
@@ -230,7 +231,7 @@ internal sealed class ScreenStreamer(
             while (!Over)
             {
                 var now = Environment.TickCount64;
-                if (stopped())
+                if (stopAsked)
                 {
                     Drop();
                     TrySendState(MediaCode.Stopped);
@@ -374,7 +375,7 @@ internal sealed class ScreenStreamer(
                         rate.Missed();
                     }
 
-                    while (!window.CanSend && !Over && !stopped() && Environment.TickCount64 - arrived < HoldMs)
+                    while (!window.CanSend && !Over && !stopAsked && Environment.TickCount64 - arrived < HoldMs)
                     {
                         Thread.Sleep(4);
                     }

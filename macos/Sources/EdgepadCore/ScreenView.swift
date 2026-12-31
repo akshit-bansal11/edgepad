@@ -78,7 +78,6 @@ public final class ScreenView {
     private let phone: String
     /// Whether the owner has pressed Stop in this session, and the press itself.
     private let stopped: () -> Bool
-    private let stop: () -> Void
     /// Told whether Screen Recording turned out to be refused.
     private let permission: (Bool) -> Void
 
@@ -121,14 +120,13 @@ public final class ScreenView {
 
     public init(
         share: ScreenShare, transport: Transport, input: InputSink, phone: String, stopped: @escaping () -> Bool,
-        stop: @escaping () -> Void, permission: @escaping (Bool) -> Void
+        permission: @escaping (Bool) -> Void
     ) {
         self.share = share
         self.transport = transport
         self.input = input
         self.phone = phone
         self.stopped = stopped
-        self.stop = stop
         self.permission = permission
         openedAt = share.now()
         nextAlive = openedAt
@@ -182,7 +180,7 @@ public final class ScreenView {
         guard Self.asked.contains(width), Self.asked.contains(height) else { throw MediaWire.Refused() }
         maxSize = (width, height)
         requestedAt = share.now()
-        // A view opened after Stop is told so and closed, with nothing started.
+        // A view whose session is gone is told so and closed, with nothing started.
         guard !stopped() else {
             finish(.stopped)
             return
@@ -200,9 +198,8 @@ public final class ScreenView {
     /// Whether the panel is up, so the menu can offer its Stop too.
     public var isShowing: Bool { panel != nil && !isOver }
 
-    /// Stop, in the click itself: the session remembers it whatever becomes of this socket.
+    /// Stop, in the click itself. It ends this view only.
     public func stopPressed() {
-        stop()
         finish(.stopped)
     }
 

@@ -27,8 +27,6 @@ internal sealed partial class Session
                 stop => CameraCard.Show(ui, link.Label, stop),
                 CameraCapture.Open,
                 (width, height, bitrate) => H264Encoder.TryCreate(width, height, 30, bitrate)),
-            BlockViews,
-            () => ViewBlocked,
             () => !Holds(socket, LaptopCameraStream),
             socket.Dispose,
             socket.ended.Token).Run();

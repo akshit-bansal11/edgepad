@@ -58,7 +58,7 @@ public sealed class NoDriverViewTests
         try
         {
             var streamer = new ScreenStreamer(
-                new FrameStream(phone, sent), "Pixel", ui, null, () => { }, () => false, () => false,
+                new FrameStream(phone, sent), "Pixel", ui, null, () => false,
                 phone.Closed.Set, _ => { }, TestContext.Current.CancellationToken)
             {
                 Second = (_, _, _) => (null, Task.CompletedTask),

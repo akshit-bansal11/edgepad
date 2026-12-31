@@ -202,6 +202,9 @@ class DisplayScreen(
 
     /** This phone was shown on the laptop from this page: the view waits to be asked for again. */
     private var mirrored = false
+
+    /** The laptop stopped its camera's view: its line, shown until the person taps again. */
+    private var cameraStopped: Int? = null
     private var reasonTries = 0
     private val reasonCheck = Runnable { sayWhy() }
 
@@ -279,6 +282,7 @@ class DisplayScreen(
                 mirrored = false
                 heldBack.set(false)
             }
+            cameraStopped = null
             stop()
             start()
         }
@@ -510,6 +514,7 @@ class DisplayScreen(
         if (next == lens) return
         stop()
         lens = next
+        cameraStopped = null
         atCamera.set(next)
         show(R.string.display_connecting)
         label.run()
@@ -535,6 +540,10 @@ class DisplayScreen(
         }
         // The monitor is made to the page's size, which is not known before it is laid out.
         if (second && pane.width == 0) return
+        cameraStopped?.takeIf { lens }?.let {
+            show(it)
+            return
+        }
         if (!lens && heldBack.get()) {
             show(R.string.display_stopped, again = true)
             return
@@ -1260,7 +1269,10 @@ class DisplayScreen(
                         val again =
                             line == R.string.display_lost || line == R.string.second_failed ||
                                 (filming && worthRetrying(code))
-                        tell { show(line, again = again) }
+                        tell {
+                            if (code == MediaWire.STATE_STOPPED && filming) cameraStopped = line
+                            show(line, again = again)
+                        }
                     }
                 }
                 posted.release()

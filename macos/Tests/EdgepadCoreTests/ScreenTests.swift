@@ -491,10 +491,10 @@ final class ScreenViewTests: SessionTestCase {
         XCTAssertEqual(sent, [[1], [], []])
     }
 
-    func testStopLastsForTheSessionWhateverTheSocketDoes() throws {
+    func testAfterAStopTheNextViewIsServed() throws {
         let session = live()
         let view = try watching(session)
-        // A stalled socket: Stop is remembered before anything is sent.
+        // A stalled socket: Stop ends the view before anything is sent.
         socket.alive = false
         share.panels[0].stop()
         XCTAssertTrue(view.isOver)
@@ -503,10 +503,8 @@ final class ScreenViewTests: SessionTestCase {
         let again = FakeTransport()
         let next = try XCTUnwrap(attach(session, on: again))
         next.receive(request)
-        XCTAssertTrue(next.isOver)
-        XCTAssertEqual(again.sent.last, MediaWire.encode(.state, [MediaCode.stopped.rawValue]))
-        XCTAssertEqual(share.panels.count, 1)
-        XCTAssertEqual(share.captures.count, 1)
+        XCTAssertFalse(next.isOver)
+        XCTAssertEqual(share.panels.count, 2)
     }
 
     func testASecondSocketReplacesTheFirst() throws {

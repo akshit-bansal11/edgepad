@@ -313,7 +313,6 @@ internal sealed partial class TrayContext : ApplicationContext
 
             // First: the phone camera asks the sessions, which end further down.
             LiveViews.Shared.Changed -= OnViews;
-            ViewBlocks.Shared.Changed -= OnViews;
             LaptopCamera.In(pin.Folder).Changed -= OnViews;
             phoneCamera.Dispose();
             notices.Dispose();

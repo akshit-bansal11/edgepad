@@ -20,8 +20,6 @@ internal sealed partial class ScreenStreamer(
     string phone,
     SynchronizationContext ui,
     WindowsPlatform? platform,
-    Action stoppedByOwner,
-    Func<bool> stopped,
     Func<bool> replaced,
     Action close,
     Action<bool> asking,
@@ -59,6 +57,11 @@ internal sealed partial class ScreenStreamer(
     // A send this long with the view no longer allowed is not waited for.
     private const long HeldMs = 500;
     private volatile bool keyAsked;
+
+    // The owner pressed Stop on this view. It ends this one only: the next one the phone asks for is served.
+    private volatile bool stopAsked;
+
+    private void Stop() => stopAsked = true;
     private volatile bool readerDone;
     private volatile int delay = UnknownDelay;
     private int maxWidth;
@@ -159,7 +162,7 @@ internal sealed partial class ScreenStreamer(
                 try
                 {
                     var says = Second is null ? null : string.Format(CultureInfo.CurrentCulture, OnPhone, phone);
-                    bar = new ViewingBar(phone, stoppedByOwner, cross: true, says: says);
+                    bar = new ViewingBar(phone, Stop, cross: true, says: says);
                     bar.Show();
                     shown.SetResult();
                 }
@@ -203,7 +206,7 @@ internal sealed partial class ScreenStreamer(
             if (shown.Task.Wait(BarWaitMs, ended))
             {
                 // Named only once the card is up, and until this thread is done: the end cannot overtake the beginning.
-                using var live = LiveViews.Shared.Begin(phone, stoppedByOwner);
+                using var live = LiveViews.Shared.Begin(phone, Stop);
                 Stream(bar!);
             }
             else
@@ -237,7 +240,7 @@ internal sealed partial class ScreenStreamer(
                 platform.Unaimed = null;
             }
 
-            EndSecond(replaced(), stopped());
+            EndSecond(replaced(), stopAsked);
 
             // Posted after the one that shows it, so the bar exists by the time this runs.
             ui.Post(_ => bar?.Dismiss(), null);
@@ -335,7 +338,7 @@ internal sealed partial class ScreenStreamer(
             while (!Over)
             {
                 var now = Environment.TickCount64;
-                if (stopped())
+                if (stopAsked)
                 {
                     TrySendState(MediaCode.Stopped);
                     return;
@@ -638,7 +641,7 @@ internal sealed partial class ScreenStreamer(
     // On the capture's thread. Asked again as each record leaves: a lock between two looks sends nothing.
     private void SendAudio(byte[] pcm) => postAudio?.Invoke(
         MediaWire.Encode(MediaType.Audio, pcm),
-        () => soundAsked && !stopped() && !replaced() && DesktopGate.Now() == LockState.Open);
+        () => soundAsked && !stopAsked && !replaced() && DesktopGate.Now() == LockState.Open);
 
     // For the log: the lock and the bar, never what is on the screen or a device name.
     private string WhyBlocked(LockState state, ViewingBar bar, CapturedScreen? screen) =>
@@ -646,7 +649,7 @@ internal sealed partial class ScreenStreamer(
         + $"bar {screen is { } shown && BarShown(bar, shown)}";
 
     private bool MayLeave(ViewingBar bar, CapturedScreen? screen, LockState state) => ViewGate.MayLeave(
-        stopped(),
+        stopAsked,
         replaced(),
         state,
         screen,

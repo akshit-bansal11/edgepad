@@ -780,7 +780,4 @@ Os celulares confiáveis foram esquecidos, mas não foi possível redefinir o PI
   <data name="Macro_FolderClash" xml:space="preserve">
     <value>Há duas pastas chamadas {0}. Dê um nome diferente a cada pasta.</value>
   </data>
-  <data name="Viewing_AllowName" xml:space="preserve">
-    <value>Permitir que {0} veja novamente</value>
-  </data>
 </root>

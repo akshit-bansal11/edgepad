@@ -5,7 +5,6 @@ using Avalonia.Platform;
 using Avalonia.Threading;
 using Edgepad.Dashboard;
 using Edgepad.Platform;
-using Edgepad.Streaming;
 using Edgepad.Updates;
 
 namespace Edgepad.Ui;
@@ -78,7 +77,6 @@ internal sealed class Tray : IDisposable
     private readonly NativeMenuItem problemRow = new("") { IsEnabled = false, IsVisible = false };
 
     // The way back for each phone that was stopped, under the problem row.
-    private readonly List<NativeMenuItem> allowRows = [];
     private readonly NativeMenu menu = new();
     private readonly NativeMenuItem networkRow = Toggle(LinuxStrings.Menu_Network);
     private readonly NativeMenuItem clipboardRow = Toggle(LinuxStrings.Menu_ShareClipboard);
@@ -281,24 +279,6 @@ internal sealed class Tray : IDisposable
     {
         problemRow.Header = text ?? "";
         problemRow.IsVisible = text is not null;
-    }
-
-    /// <summary>One "Allow NAME to view again" row for each stopped phone.</summary>
-    public void SetBlocked(IReadOnlyList<(string Address, string Name)> blocked)
-    {
-        foreach (var row in allowRows)
-        {
-            _ = menu.Items.Remove(row);
-        }
-
-        allowRows.Clear();
-        foreach (var (address, name) in blocked)
-        {
-            var row = new NativeMenuItem(Say.Format(LinuxStrings.Viewing_AllowName, name));
-            row.Click += (_, _) => Safe(() => ViewBlocks.Shared.Allow(address), "Allow viewing");
-            menu.Items.Insert(menu.Items.IndexOf(problemRow) + 1 + allowRows.Count, row);
-            allowRows.Add(row);
-        }
     }
 
     /// <summary>Shows the "Transfers" row, which brings the card back, only while a file moves.</summary>

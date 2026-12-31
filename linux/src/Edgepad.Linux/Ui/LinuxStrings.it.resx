@@ -780,7 +780,4 @@ I telefoni autorizzati sono stati dimenticati, ma non è stato possibile reimpos
   <data name="Macro_FolderClash" xml:space="preserve">
     <value>Due cartelle si chiamano {0}. Dai a ogni cartella un nome diverso.</value>
   </data>
-  <data name="Viewing_AllowName" xml:space="preserve">
-    <value>Consenti di nuovo a {0} di guardare</value>
-  </data>
 </root>

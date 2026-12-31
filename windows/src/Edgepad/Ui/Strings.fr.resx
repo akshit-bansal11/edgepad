@@ -1128,9 +1128,6 @@ Les téléphones approuvés ont été oubliés, mais le code PIN n’a pas pu ê
   <data name="Menu_Driver" xml:space="preserve">
     <value>Télécharger le pi&amp;lote de manette</value>
   </data>
-  <data name="Viewing_AllowName" xml:space="preserve">
-    <value>Autoriser à nouveau {0} à regarder</value>
-  </data>
   <data name="Window_ClickHint" xml:space="preserve">
     <value>Clic droit : Retour. Clic du milieu : Accueil.</value>
   </data>

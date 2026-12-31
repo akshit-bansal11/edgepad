@@ -20,7 +20,6 @@ internal sealed partial class LinuxSession
     private ScreenStreamer? screenView;
 
     // The owner pressed Stop: this phone is shown no screen, on this link or a new one, until allowed again.
-    private bool ViewBlocked => ViewBlocks.Shared.Blocked(Address);
 
     /// <summary>How a media socket finds the live session it may attach to; set by the host before the session starts.</summary>
     public Func<LinuxSession, byte, LinuxSession?>? LiveForMedia { get; set; }
@@ -87,19 +86,11 @@ internal sealed partial class LinuxSession
             return;
         }
 
-        if (ViewBlocked)
-        {
-            MediaRefusal.Answer(socket.frames, MediaCode.Stopped, RefusalPatience, socket.Dispose);
-            return;
-        }
-
         var view = new ScreenStreamer(
             socket.frames,
             link.Label,
             offer,
             dispatcher.Platform as LinuxPlatform,
-            () => ViewBlocks.Shared.Block(Address, link.Label),
-            () => ViewBlocked,
             () => !Holds(socket),
             socket.Dispose,
             socket.ended.Token);

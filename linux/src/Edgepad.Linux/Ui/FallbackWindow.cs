@@ -4,7 +4,6 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Edgepad.Dashboard;
 using Edgepad.Platform;
-using Edgepad.Streaming;
 using Edgepad.Updates;
 using Tmds.DBus.Protocol;
 
@@ -25,7 +24,6 @@ internal sealed class FallbackWindow
     private readonly StackPanel updateButtons;
     private readonly Button install;
     private readonly TextBlock problem;
-    private readonly StackPanel allows = new() { Spacing = 8 };
     private readonly CheckBox network;
     private readonly CheckBox clipboard;
     private readonly CheckBox autostart;
@@ -115,8 +113,6 @@ internal sealed class FallbackWindow
         body.Children.Add(update);
         body.Children.Add(updateButtons);
         body.Children.Add(problem);
-        body.Children.Add(allows);
-        SetBlocked(ViewBlocks.Shared.All);
         body.Children.Add(network);
         body.Children.Add(clipboard);
         body.Children.Add(autostart);
@@ -217,16 +213,6 @@ internal sealed class FallbackWindow
     {
         problem.Text = text ?? "";
         problem.IsVisible = text is not null;
-    }
-
-    /// <summary>One "Allow NAME to view again" button for each stopped phone, as the tray has.</summary>
-    public void SetBlocked(IReadOnlyList<(string Address, string Name)> blocked)
-    {
-        allows.Children.Clear();
-        foreach (var (address, name) in blocked)
-        {
-            allows.Children.Add(Row(Look.Current, Say.Format(LinuxStrings.Viewing_AllowName, name), () => ViewBlocks.Shared.Allow(address)));
-        }
     }
 
     public void Refresh()

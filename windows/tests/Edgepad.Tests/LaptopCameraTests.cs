@@ -17,7 +17,6 @@ public sealed class LaptopCameraTests : IDisposable
     private volatile LockState desktop = LockState.Open;
     private volatile bool inView = true;
     private volatile bool noCard;
-    private volatile bool ownerStopped;
     private volatile CameraUnavailableException? refusal;
     private Action? stop;
     private volatile bool stall;
@@ -57,6 +56,21 @@ public sealed class LaptopCameraTests : IDisposable
         await view.Done;
         Assert.True(Assert.Single(opened).Closed);
         Assert.Null(camera.Status.Phone);
+    }
+
+    [Fact]
+    public async Task AfterAStopTheNextViewIsServedAndTheSwitchStays()
+    {
+        var view = Watch("Pixel");
+        view.UntilFrame();
+        stop!();
+        view.Until(MediaCode.Stopped);
+        await view.Done;
+
+        Assert.True(camera.Enabled);
+        var next = Watch("Pixel");
+        next.UntilFrame();
+        await next.Leave();
     }
 
     [Fact]
@@ -303,8 +317,6 @@ public sealed class LaptopCameraTests : IDisposable
             phone,
             address,
             seams,
-            () => ownerStopped = true,
-            () => ownerStopped,
             () => false,
             () =>
             {

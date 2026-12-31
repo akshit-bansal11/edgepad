@@ -1128,9 +1128,6 @@ Wi-Fi 및 USB 페어링을 등록 해제하지 못했어요. 파일을 삭제하
   <data name="Menu_Driver" xml:space="preserve">
     <value>컨트롤러 드라이버 받기(&amp;D)</value>
   </data>
-  <data name="Viewing_AllowName" xml:space="preserve">
-    <value>{0}의 보기를 다시 허용</value>
-  </data>
   <data name="Window_ClickHint" xml:space="preserve">
     <value>오른쪽 클릭: 뒤로. 가운데 클릭: 홈.</value>
   </data>

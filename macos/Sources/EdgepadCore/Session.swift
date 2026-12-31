@@ -141,8 +141,6 @@ public final class Session {
     private var bulk: BulkLink?
     /// The phone's screen media socket, while it has one: this session's and nobody else's.
     private var view: ScreenView?
-    /// The owner pressed Stop: this session is shown the screen no more.
-    private var viewStopped = false
     /// macOS refused Screen Recording when the phone asked to view; told in TEXT UNAVAILABLE.
     private var screenDenied = false
     /// Cancelled by `end()`, so the owner's question about this phone is never put, or is withdrawn if it is open.
@@ -956,8 +954,7 @@ public final class Session {
         guard socket.send(FrameCodec.encode(.helloAck(version: ProtocolConstants.version))) else { return nil }
         let opened = ScreenView(
             share: share, transport: socket, input: input, phone: phone,
-            stopped: { [weak self] in self?.viewStopped ?? true },
-            stop: { [weak self] in self?.viewStopped = true },
+            stopped: { [weak self] in self == nil },
             permission: { [weak self] granted in
                 guard let self, self.screenDenied == granted else { return }
                 self.screenDenied = !granted

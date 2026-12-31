@@ -1128,9 +1128,6 @@
   <data name="Menu_Driver" xml:space="preserve">
     <value>تنزيل برنامج تشغيل وحدة التحكم (&amp;D)</value>
   </data>
-  <data name="Viewing_AllowName" xml:space="preserve">
-    <value>السماح لـ {0} بالمشاهدة مجددًا</value>
-  </data>
   <data name="Window_ClickHint" xml:space="preserve">
     <value>النقر بالزر الأيمن: رجوع. النقر بالزر الأوسط: الشاشة الرئيسية.</value>
   </data>

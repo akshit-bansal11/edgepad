@@ -1128,9 +1128,6 @@ Zaufane telefony zapomniano, ale nie udało się zresetować PIN: nie można by�
   <data name="Menu_Driver" xml:space="preserve">
     <value>Pobierz sterownik kontro&amp;lera</value>
   </data>
-  <data name="Viewing_AllowName" xml:space="preserve">
-    <value>Pozwól {0} ponownie oglądać</value>
-  </data>
   <data name="Window_ClickHint" xml:space="preserve">
     <value>Prawy przycisk: Wstecz. Środkowy przycisk: Ekran główny.</value>
   </data>

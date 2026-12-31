@@ -10,7 +10,6 @@ using Edgepad.Macros;
 using Edgepad.Net;
 using Edgepad.Network;
 using Edgepad.Platform;
-using Edgepad.Streaming;
 using Edgepad.Transfer;
 using Edgepad.Trust;
 using Edgepad.Updates;
@@ -358,11 +357,6 @@ internal sealed partial class Shell : IDisposable
 
         var menu = new Tray(hooks);
         tray = menu;
-        ViewBlocks.Shared.Changed += () => Dispatcher.UIThread.Post(() =>
-        {
-            tray?.SetBlocked(ViewBlocks.Shared.All);
-            fallback?.SetBlocked(ViewBlocks.Shared.All);
-        });
         card = new TransferCard(
             LinuxTransfers.Feed,
             () => server?.ConnectedPhone ?? "",
