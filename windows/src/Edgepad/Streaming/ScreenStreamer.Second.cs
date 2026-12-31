@@ -128,6 +128,6 @@ internal sealed partial class ScreenStreamer
 
     // On the captured screen; for the second screen on any screen that is on, as the captured one may be the phone's alone.
     private bool BarShown(ViewingBar bar, CapturedScreen screen) => Second is null
-        ? ViewingBar.Probe(bar.Window, screen.Bounds).Shown
-        : Screen.AllScreens.Any(each => ViewingBar.Probe(bar.Window, each.Bounds).Shown);
+        ? bar.PutAway || ViewingBar.Probe(bar.Window, screen.Bounds).Shown
+        : bar.PutAway || Screen.AllScreens.Any(each => ViewingBar.Probe(bar.Window, each.Bounds).Shown);
 }

@@ -42,7 +42,7 @@ internal sealed partial class Session
 
         private CameraCard(SynchronizationContext ui) => this.ui = ui;
 
-        public bool InView => bar is { } shown && Screen.PrimaryScreen is { } screen && ViewingBar.Probe(shown.Window, screen.Bounds).Shown;
+        public bool InView => bar is { } shown && Screen.PrimaryScreen is { } screen && (shown.PutAway || ViewingBar.Probe(shown.Window, screen.Bounds).Shown);
 
         public static CameraCard? Show(SynchronizationContext ui, string phone, Action stop)
         {

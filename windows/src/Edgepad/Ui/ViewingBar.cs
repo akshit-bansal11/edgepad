@@ -7,7 +7,8 @@ namespace Edgepad.Ui;
 
 /// <summary>
 /// Says who is watching this screen, or is connected from away (then at the bottom, clear of the other), with Stop. Topmost at the top of the primary screen, shown without taking the
-/// keyboard, and reachable by it from the taskbar. Closing it is Stop: it never goes while the picture is still sent.
+/// keyboard, and reachable by it from the taskbar. Closing it is Stop. Its cross takes it off the screen for the rest of
+/// the view, which goes on: the tray still names the viewer and offers Stop.
 /// Made, used and closed on the UI thread.
 /// </summary>
 internal sealed partial class ViewingBar : TopmostForm
@@ -24,12 +25,9 @@ internal sealed partial class ViewingBar : TopmostForm
     private readonly ToolTip? tip;
     private readonly Action onStop;
     private bool dismissed;
-    private bool crossByMouse;
     private volatile nint window;
-
-    // The small round mark the card shrinks to; made at the first cross, shown while the card is hidden.
-    private MarkForm? mark;
     private Rectangle? shownOn;
+    private volatile bool putAway;
 
     // Follows the owner to another virtual desktop; the away bar is raised by it too, the viewing bar by its stream.
     private readonly System.Windows.Forms.Timer follow = new() { Interval = 250 };
@@ -66,10 +64,16 @@ internal sealed partial class ViewingBar : TopmostForm
             tip = new ToolTip();
             tip.SetToolTip(close, Strings.Viewing_Hide);
 
-            // The view goes on, and the card shrinks to its mark.
-            close.MouseDown += (_, _) => crossByMouse = true;
-            close.KeyDown += (_, _) => crossByMouse = false;
-            close.Click += (_, _) => Shrink();
+            // The view goes on with nothing on the screen. Only for the person at this computer: a click or a key the
+            // phone sends is injected input, and must not take away what says that it is watching.
+            close.Click += (_, _) =>
+            {
+                if (!Injected())
+                {
+                    putAway = true;
+                    Hide();
+                }
+            };
             Controls.Add(close);
         }
 
@@ -88,22 +92,32 @@ internal sealed partial class ViewingBar : TopmostForm
     [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
     internal Func<nint, bool> Cloaked { get; set; } = IsCloaked;
 
+    /// <summary>Whether the input being handled was made by a program; a seam for tests.</summary>
+    [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
+    internal Func<bool> Injected { get; set; } = IsInjected;
+
+    /// <summary>The person took the card off the screen with its cross: it counts as seen for the rest of this view.</summary>
+    public bool PutAway => putAway;
+
+    private static bool IsInjected() => GetCurrentInputMessageSource(out var source) && source.Origin == InjectedOrigin;
+
+    private const int InjectedOrigin = 2; // IMO_INJECTED
+
     private static bool IsCloaked(nint window) =>
         DwmGetWindowAttribute(window, CloakedAttribute, out var cloak, sizeof(int)) < 0 || cloak != 0;
 
     /// <summary>
-    /// Brings the card, or the mark, to the virtual desktop now in view: a window shown again opens there. Windows gives
+    /// Brings the card to the virtual desktop now in view: a window shown again opens there. Windows gives
     /// no documented way to name that desktop for IVirtualDesktopManager.MoveWindowToDesktop, and a tool window, which
     /// is on every desktop, is not on the taskbar for the keyboard to reach. While it cannot be shown, <see cref="Probe"/>
     /// keeps the pictures back.
     /// </summary>
     internal void Follow()
     {
-        Form showing = mark is { Visible: true } ? mark : this;
-        if (showing.Visible && showing.IsHandleCreated && Cloaked(showing.Handle))
+        if (Visible && IsHandleCreated && Cloaked(Handle))
         {
-            showing.Hide();
-            showing.Show();
+            Hide();
+            Show();
             Raise();
         }
     }
@@ -115,50 +129,8 @@ internal sealed partial class ViewingBar : TopmostForm
     private const uint NoActivate = 0x0010;
     private const uint AsyncPosition = 0x4000;
 
-    /// <summary>The window now showing, card or mark, for <see cref="Probe"/> from another thread; 0 until it is made.</summary>
+    /// <summary>The window, for <see cref="Probe"/> from another thread; 0 until it is made.</summary>
     public nint Window => window;
-
-    /// <summary>The mark, once the card has been shrunk.</summary>
-    internal Form? Mark => mark;
-
-    private const int MarkSide = 28;
-
-    private void Shrink()
-    {
-        mark ??= new MarkForm(AccessibleName!, Restore, onStop) { RightToLeft = RightToLeft };
-        PlaceMark();
-        // Pressed from the keyboard, the mark takes it on: Enter there brings the card back. A click gives it nothing.
-        var held = ContainsFocus && !crossByMouse;
-        crossByMouse = false;
-        mark.Show();
-        window = mark.Handle;
-        Hide();
-        if (held)
-        {
-            mark.Activate();
-        }
-    }
-
-    private void Restore()
-    {
-        Show();
-        window = Handle;
-        mark?.Hide();
-        Raise();
-        Activate();
-        stop.Select();
-    }
-
-    // The card's own corner, the one its cross is in.
-    private void PlaceMark()
-    {
-        if (mark is not null)
-        {
-            // Sized again each time: the screen or its scale may have changed.
-            mark.Fit(DeviceDpi);
-            mark.Location = new Point(Theme.IsRtl ? Left : Right - mark.Width, Top);
-        }
-    }
 
     /// <summary>An away bar has been sized and waits to be placed among the others.</summary>
     public event Action? Sized;
@@ -184,8 +156,7 @@ internal sealed partial class ViewingBar : TopmostForm
     {
         if (!IsDisposed && IsHandleCreated)
         {
-            var showing = mark is { Visible: true } ? mark.Handle : Handle;
-            _ = SetWindowPos(showing, TopMostWindow, 0, 0, 0, 0, NoSize | NoMove | NoActivate | AsyncPosition);
+            _ = SetWindowPos(Handle, TopMostWindow, 0, 0, 0, 0, NoSize | NoMove | NoActivate | AsyncPosition);
         }
     }
 
@@ -203,7 +174,6 @@ internal sealed partial class ViewingBar : TopmostForm
     public void Dismiss()
     {
         dismissed = true;
-        mark?.Dispose();
         Close();
         Dispose();
     }
@@ -273,66 +243,6 @@ internal sealed partial class ViewingBar : TopmostForm
         else
         {
             Location = new Point(work.Left + ((work.Width - Width) / 2), work.Top + edge + (below * (Height + edge)));
-            PlaceMark();
-        }
-    }
-
-    /// <summary>A round button with an eye: pointing names who is viewing, a click or Enter brings the card back.</summary>
-    private sealed class MarkForm : TopmostForm
-    {
-        private readonly ToolTip tip = new();
-        private readonly Action stop;
-
-        public MarkForm(string watching, Action open, Action stop)
-        {
-            this.stop = stop;
-            FormBorderStyle = FormBorderStyle.None;
-            StartPosition = FormStartPosition.Manual;
-            Text = "Edgepad";
-            AccessibleName = watching;
-            var button = new FlatButton("", ButtonKind.Primary, Palette.Current, Icons.Eye) { AccessibleName = watching, Dock = DockStyle.Fill };
-            button.Click += (_, _) => open();
-            tip.SetToolTip(button, watching);
-            Controls.Add(button);
-        }
-
-        /// <summary>A round <see cref="MarkSide"/> at this scale.</summary>
-        public void Fit(int dpi)
-        {
-            var side = Theme.Scale(MarkSide, dpi);
-            using var circle = new System.Drawing.Drawing2D.GraphicsPath();
-            circle.AddEllipse(0, 0, side, side);
-            var old = Region;
-            Region = new Region(circle);
-            old?.Dispose();
-            ClientSize = new Size(side, side);
-        }
-
-        protected override void OnDpiChanged(DpiChangedEventArgs e)
-        {
-            base.OnDpiChanged(e);
-            Fit(e.DeviceDpiNew);
-        }
-
-        // Closing it from the taskbar is Stop, as closing the card is.
-        protected override void OnFormClosing(FormClosingEventArgs e)
-        {
-            base.OnFormClosing(e);
-            if (e.CloseReason == CloseReason.UserClosing)
-            {
-                e.Cancel = true;
-                stop();
-            }
-        }
-
-        protected override void Dispose(bool disposing)
-        {
-            if (disposing)
-            {
-                tip.Dispose();
-            }
-
-            base.Dispose(disposing);
         }
     }
 
@@ -360,6 +270,18 @@ internal sealed partial class ViewingBar : TopmostForm
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static partial bool GetWindowRect(nint window, out Box box);
+
+    [LibraryImport("user32.dll")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool GetCurrentInputMessageSource(out InputSource source);
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct InputSource
+    {
+        public int Device;
+        public int Origin;
+    }
 
     [LibraryImport("dwmapi.dll")]
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
