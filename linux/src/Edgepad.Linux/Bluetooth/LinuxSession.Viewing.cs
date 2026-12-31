@@ -12,7 +12,6 @@ namespace Edgepad.Bluetooth;
 internal sealed partial class LinuxSession
 {
     private const byte ScreenStream = 1;
-    private static readonly TimeSpan RefusalPatience = TimeSpan.FromSeconds(3);
 
     // Under mediaGate: the screen's socket, and the view running on it.
     private readonly Lock mediaGate = new();
