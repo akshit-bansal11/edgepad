@@ -245,7 +245,9 @@ class TrackpadRecognizer(
             // A touch too old to be a tap, with no hold to wait for, follows even the slowest finger. moved stays
             // false, so a second finger can still start a two-finger hold.
             1 -> if (!shaping && (moved || creeps(time))) pointer(dx, dy)
+
             2 -> if (!shaping) twoFingers(xs, ys, dx, dy, fromStartX, fromStartY)
+
             else -> swipe(cx, cy, fromStartX, fromStartY)
         }
     }
@@ -255,8 +257,7 @@ class TrackpadRecognizer(
         get() = shapeHold && onShape != null && !selecting && !clutching && !pendingPress && !dragging
 
     /** Whether travel inside [SLOP_DP] already moves the pointer. A resting air mouse clutch keeps the slop. */
-    private fun creeps(time: Long): Boolean =
-        time - startTime > TAP_MS && !oneFingerShapes && !selecting && !clutching
+    private fun creeps(time: Long): Boolean = time - startTime > TAP_MS && !oneFingerShapes && !selecting && !clutching
 
     /**
      * Ends a hold that has lasted [HOLD_MS] without moving: it starts a stroke, with two fingers when a shape
