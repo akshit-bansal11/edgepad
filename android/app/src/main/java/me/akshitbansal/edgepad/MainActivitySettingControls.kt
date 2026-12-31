@@ -1,6 +1,5 @@
 package me.akshitbansal.edgepad
 
-import android.app.Activity
 import android.app.AlertDialog
 import android.app.LocaleManager
 import android.app.UiModeManager
@@ -958,7 +957,7 @@ private fun MainActivity.setTheme(theme: Settings.Theme) {
             },
         )
     } else {
-        (this as Activity).recreate()
+        recreate()
     }
 }
 

@@ -213,8 +213,9 @@ class SessionPill(
             stateWidth = 0f
         }
         val room = SessionRow.titleRoom(width.toFloat(), circle.right, gaps, stateWidth)
-        if (room <= 0f) return
-        shownTitle = TextUtils.ellipsize(title, titlePaint, room, TextUtils.TruncateAt.END).toString()
+        // No room at all clears it, or a reused pill would keep drawing the last session's title.
+        shownTitle =
+            if (room <= 0f) "" else TextUtils.ellipsize(title, titlePaint, room, TextUtils.TruncateAt.END).toString()
     }
 
     override fun onDraw(canvas: Canvas) {

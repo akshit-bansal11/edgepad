@@ -66,6 +66,9 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 ### Fixed
 
 - **Windows 10:** the clipboard panel and the notification cards have an edge again where Windows rounds no corners.
+- **Phone: Skype no longer shows the Sky logo** on its media card.
+- **Phone: an AI session's row too narrow for a title no longer shows the previous session's.**
+- **Phone: a touch the system takes away no longer marks a trackpad hint as learned** on the next tap.
 - A second phone playing as player 2 gets the whole app when the first one leaves, or 30 seconds after the first is lost.
 - **The Shooter gamepad layout works in browser shooters**: Fire and Aim are the left and right mouse buttons, a new Look stick turns the view, and sliding a finger held on Fire or Aim turns it too. An edited Shooter layout stays as you left it.
 - **A touch near the top of a gamepad trigger now counts in games**: it starts at a quarter pull and is full from the middle down.

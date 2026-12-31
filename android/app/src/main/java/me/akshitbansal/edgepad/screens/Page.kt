@@ -834,16 +834,24 @@ class Ui(
             minimumHeight = dp(Space.ROW)
             addTile(tile)
             addView(text(label, Type.BODY, palette.ink))
-            addView(
-                secondary(value, Type.VALUE, palette.dim).apply {
-                    gravity = Gravity.END
-                    maxLines = 2
-                    ellipsize = TextUtils.TruncateAt.END
-                    setPaddingRelative(dp(Space.M), 0, 0, 0)
-                },
-                LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f),
-            )
+            addSummary(value, lines = 2)
         }
+
+    /** A row's value at its far side: what is left of the width, cut short with an ellipsis after [lines] lines. */
+    private fun LinearLayout.addSummary(
+        value: CharSequence,
+        lines: Int,
+    ): TextView {
+        val view =
+            secondary(value, Type.VALUE, palette.dim).apply {
+                gravity = Gravity.END
+                maxLines = lines
+                ellipsize = TextUtils.TruncateAt.END
+                setPaddingRelative(dp(Space.M), 0, 0, 0)
+            }
+        addView(view, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        return view
+    }
 
     /**
      * A row that opens another screen: its name, a short summary of what is set there, and a chevron.
@@ -865,16 +873,7 @@ class Ui(
             // The name keeps its own width and the summary takes what is left, cut short with an ellipsis.
             // The other way round, a long summary squeezed the name until it wrapped mid-word.
             addView(text(label, Type.BODY, palette.ink))
-            addView(
-                secondary(summary ?: "", Type.VALUE, palette.dim).apply {
-                    gravity = Gravity.END
-                    maxLines = summaryLines
-                    ellipsize = TextUtils.TruncateAt.END
-                    setPaddingRelative(dp(Space.M), 0, 0, 0)
-                    onSummary(this)
-                },
-                LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f),
-            )
+            onSummary(addSummary(summary ?: "", summaryLines))
             addView(
                 Glyph(context, Glyph.Shape.CHEVRON_RIGHT, palette.dim),
                 LinearLayout.LayoutParams(dp(Space.XL), dp(Space.XL)),

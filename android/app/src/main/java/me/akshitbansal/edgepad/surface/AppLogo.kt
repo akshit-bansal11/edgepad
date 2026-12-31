@@ -211,7 +211,7 @@ internal fun logoResource(
             pick(R.raw.logo_peacock_light, R.raw.logo_peacock_dark)
         }
 
-        "sky" in name -> {
+        "sky" in name && "skype" !in name -> {
             R.raw.logo_sky
         }
 

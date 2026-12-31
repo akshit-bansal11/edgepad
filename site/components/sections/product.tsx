@@ -1,5 +1,13 @@
 import { CodeBlock } from "@/components/code-block";
-import { C, ExternalLink, Note, P, Section, Sub } from "@/components/section";
+import {
+  C,
+  Cards,
+  ExternalLink,
+  Note,
+  P,
+  Section,
+  Sub,
+} from "@/components/section";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { type DocsDictionary, getDictionary, getDocs } from "@/i18n/dictionaries";
@@ -143,19 +151,12 @@ export function ProductSections({ lang }: { lang: Lang }) {
         <P>{t["docs.overview.p3"]}</P>
 
         <Sub id="what-it-does">{t["docs.overview.featuresHeading"]}</Sub>
-        <div className="grid gap-3 sm:grid-cols-2">
-          {FEATURES.map((feature) => (
-            <div
-              key={feature.title}
-              className="bg-card shadow-card rounded-[var(--radius-card)] p-5"
-            >
-              <p className="text-base font-bold">{t[feature.title]}</p>
-              <p className="text-dim mt-2 text-[0.9375rem] leading-relaxed">
-                {t[feature.body]}
-              </p>
-            </div>
-          ))}
-        </div>
+        <Cards
+          cards={FEATURES.map((feature) => ({
+            title: t[feature.title],
+            body: t[feature.body],
+          }))}
+        />
 
         <Note label={t["docs.overview.speedNoteLabel"]}>
           {md(t["docs.overview.speedNote"])}
