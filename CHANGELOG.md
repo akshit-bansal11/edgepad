@@ -4,7 +4,7 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
-## [6.0.0] - 2026-12-31
+## [6.0.0] - 2027-01-01
 
 ### Added
 
