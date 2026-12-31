@@ -10,6 +10,7 @@
 #include <cstdio>
 #include <cwchar>
 #include <functional>
+#include <map>
 #include <string>
 #include <thread>
 #include <vector>
@@ -17,6 +18,15 @@
 #include "../include/edgepad_display_control.h"
 
 static int failed = 0;
+
+// The slowest of each step, over all the rounds.
+static std::map<std::string, double> slowest;
+
+static void Took(const char* step, double seconds)
+{
+    double& worst = slowest[step];
+    worst = seconds < 0 ? 99 : seconds > worst ? seconds : worst;
+}
 
 static bool Check(bool ok, const char* what)
 {
@@ -242,11 +252,14 @@ static void KillTheClient()
     ReadFile(read, line, sizeof(line) - 1, &got, nullptr);
     EdgepadDisplayAdded added = {};
     const bool answered = sscanf_s(line, "%lu %ld %u", &added.AdapterLuid.LowPart, &added.AdapterLuid.HighPart, &added.TargetId) == 3;
-    const bool appeared = answered && Within(15, [&] { return Active(added, 1280, 720); }) >= 0;
+    const double shown = answered ? Within(15, [&] { return Active(added, 1280, 720); }) : -1;
+    Took("second client: ADD answered -> active", shown);
+    const bool appeared = shown >= 0;
     Check(appeared, "the second client's monitor is there");
 
     TerminateProcess(child.hProcess, 1);
     const double gone = Within(5, [] { return !OursListed(); });
+    Took("kill -> gone", gone);
     std::printf("MEASURED kill the client -> monitor gone: %.2f s\n", gone);
     Check(gone >= 0, "gone within 5 s of the client being killed");
     // The watchdog alone cannot be this fast after a ping 0.1 s old: this is the closing of the handle.
@@ -258,12 +271,59 @@ static void KillTheClient()
     CloseHandle(read);
 }
 
+// The add, the kill, the add again, over and over: the host must survive and every ADD must be taken.
+static int Rounds(int rounds)
+{
+    const HANDLE device = Open(GENERIC_READ | GENERIC_WRITE);
+    int good = 0;
+    for (int round = 1; round <= rounds; round++)
+    {
+        const int before = failed;
+        std::printf("round %d of %d\n", round, rounds);
+        KillTheClient();
+        EdgepadDisplayAdded added = {};
+        ULONGLONG start = GetTickCount64();
+        const DWORD error = Add(device, 1280, 720, 60, added);
+        const double took = (GetTickCount64() - start) / 1000.0;
+        std::printf("ADD after kill -> error %lu in %.2f s\n", error, took);
+        Took("ADD after kill", took);
+        if (Check(error == 0, "ADD after kill"))
+        {
+            {
+                Pinger pinger(device);
+                const double shown = Within(15, [&] { return Active(added, 1280, 720); });
+                Took("ADD again -> active", shown);
+                Check(shown >= 0, "there again");
+            }
+            start = GetTickCount64();
+            Check(Control(device, IOCTL_EDGEPAD_DISPLAY_REMOVE) == 0, "REMOVE");
+            Took("REMOVE answered", (GetTickCount64() - start) / 1000.0);
+            const double gone = Within(5, [] { return !OursListed(); });
+            Took("REMOVE -> gone", gone);
+            Check(gone >= 0, "gone after REMOVE");
+        }
+        good += failed == before ? 1 : 0;
+    }
+    CloseHandle(device);
+    for (const auto& step : slowest)
+    {
+        std::printf("SLOWEST %s: %.2f s\n", step.first.c_str(), step.second);
+    }
+    std::printf("ROUNDS %d of %d good\n", good, rounds);
+    return rounds - good;
+}
+
 int wmain(int argc, wchar_t** argv)
 {
     SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
     if (argc > 1 && std::wcscmp(argv[1], L"hold") == 0)
     {
         return Hold();
+    }
+
+    if (argc > 2 && std::wcscmp(argv[1], L"rounds") == 0)
+    {
+        return Rounds(_wtoi(argv[2]));
     }
 
     DWORD session = 0;

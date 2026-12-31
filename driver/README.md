@@ -34,7 +34,8 @@ adapters in Device Manager.
 
 The build is unsigned until a signing service accepts it. Do not install it, and do not turn on Windows test mode or
 trust a self-made certificate for it. `.github/workflows/driver.yml` signs a copy with a certificate that exists only
-on the CI runner, to test it there.
+on the CI runner, to test it there. The one exception is the owner's own laptop: the `test-sign` input of that workflow,
+run by hand, makes a package and two scripts (`owner/`) for it, never for anyone else.
 
 ## Licence
 

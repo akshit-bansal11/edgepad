@@ -33,11 +33,11 @@ public sealed class RealDriverTests
         Assert.Equal(DriverState.Ready, state);
         using (var session = new SecondScreenSession(driver!, new Stopped(), () => locked ? LockState.Locked : LockState.Open))
         {
-            await session.Start(SecondScreenMode.Extend, 1600, 900, 60);
+            await Timed("Start SecondScreenMode.Extend, 1600, 900, 60", session.Start(SecondScreenMode.Extend, 1600, 900, 60));
             AssertExtended(session, first, 1600, 900);
 
             // The phone turned: a monitor of the new shape.
-            await session.Start(SecondScreenMode.Extend, 900, 1600, 60);
+            await Timed("Start SecondScreenMode.Extend, 900, 1600, 60", session.Start(SecondScreenMode.Extend, 900, 1600, 60));
             var upright = Find(session.Monitor!.Value)!.Value;
             Assert.Equal((900, 1600), (upright.Width, upright.Height));
             Note($"turned: {upright}");
@@ -46,27 +46,27 @@ public sealed class RealDriverTests
             var live = DisplayPaths.ShownBy(session.Monitor!.Value)!.Value;
             Assert.Equal(new Rectangle(upright.X, upright.Y, 900, 1600), live.Bounds);
             Assert.Contains(Screen.AllScreens, screen => screen.DeviceName == live.Device);
-            await session.End();
+            await Timed("End", session.End());
             await Until("first screen alone after the end", () => Only(first.Target));
 
-            await session.Start(SecondScreenMode.Extend, 1280, 720, 60);
+            await Timed("Start SecondScreenMode.Extend, 1280, 720, 60", session.Start(SecondScreenMode.Extend, 1280, 720, 60));
             AssertExtended(session, first, 1280, 720);
             var ours = session.Monitor!.Value;
 
             // Duplicate takes the monitor away: the phone is shown the laptop's own screen, which needs no clone.
-            await session.Choose(SecondScreenMode.Duplicate);
+            await Timed("Choose SecondScreenMode.Duplicate", session.Choose(SecondScreenMode.Duplicate));
             Assert.Equal((SecondScreenPhase.On, SecondScreenMode.Duplicate), session.State);
             Assert.Null(session.Monitor);
             await Until("first screen alone in duplicate", () => Only(first.Target));
 
-            await session.Choose(SecondScreenMode.Extend);
+            await Timed("Choose SecondScreenMode.Extend", session.Choose(SecondScreenMode.Extend));
             ours = session.Monitor!.Value;
 
             // Windows refusing Phone only: the mode that was on stays, is what the session says, and both screens stay.
             var layout = session.Layout;
             session.Layout = (mode, was, target, width, height, refresh) =>
                 mode != SecondScreenMode.PhoneOnly && layout(mode, was, target, width, height, refresh);
-            await session.Choose(SecondScreenMode.PhoneOnly);
+            await Timed("Choose SecondScreenMode.PhoneOnly", session.Choose(SecondScreenMode.PhoneOnly));
             Assert.Equal((SecondScreenPhase.On, SecondScreenMode.Extend), session.State);
             Assert.Equal(2, DisplayPaths.Read().Count);
             session.Layout = layout;
@@ -90,13 +90,13 @@ public sealed class RealDriverTests
 
             // The refused ping ends the session; start again for what follows.
             await Until("ended after the watchdog", () => session.State.Phase == SecondScreenPhase.Off);
-            await session.Start(SecondScreenMode.Extend, 1280, 720, 60);
+            await Timed("Start SecondScreenMode.Extend, 1280, 720, 60", session.Start(SecondScreenMode.Extend, 1280, 720, 60));
             ours = session.Monitor!.Value;
 
-            await session.Choose(SecondScreenMode.PhoneOnly);
+            await Timed("Choose SecondScreenMode.PhoneOnly", session.Choose(SecondScreenMode.PhoneOnly));
             Assert.Equal((SecondScreenPhase.Trial, SecondScreenMode.PhoneOnly), session.State);
             Assert.True(Only(ours), Describe(DisplayPaths.Read()));
-            await session.Keep();
+            await Timed("Keep", session.Keep());
             Assert.Equal(SecondScreenPhase.On, session.State.Phase);
 
             locked = true;
@@ -104,17 +104,17 @@ public sealed class RealDriverTests
             locked = false;
             await Until("added again, extended", () => session.State == (SecondScreenPhase.On, SecondScreenMode.Extend) && Find(ours) is not null);
 
-            await session.Choose(SecondScreenMode.PhoneOnly);
+            await Timed("Choose SecondScreenMode.PhoneOnly", session.Choose(SecondScreenMode.PhoneOnly));
             Assert.True(Only(ours), Describe(DisplayPaths.Read()));
             var ending = session.End();
             Note($"end in phone only -> first screen back: {await Until("back after the end", () => Only(first.Target))}");
             await ending;
 
-            await session.Start(SecondScreenMode.LaptopOnly, 1280, 720, 60);
+            await Timed("Start SecondScreenMode.LaptopOnly, 1280, 720, 60", session.Start(SecondScreenMode.LaptopOnly, 1280, 720, 60));
             Assert.Equal((SecondScreenPhase.On, SecondScreenMode.LaptopOnly), session.State);
             Assert.Null(session.Monitor);
             Assert.True(Only(first.Target), Describe(DisplayPaths.Read()));
-            await session.End();
+            await Timed("End", session.End());
         }
 
         // The safeguard by itself: nothing but the monitor going away.
@@ -178,9 +178,17 @@ public sealed class RealDriverTests
 
     private static async Task PhoneOnly(IReadOnlyList<DisplayPaths.ActivePath> before, ScreenId ours)
     {
-        await Until("the monitor is listed", () => DisplayPaths.Listed(ours));
+        Note($"monitor listed: {await Until("the monitor is listed", () => DisplayPaths.Listed(ours))}");
+        var started = Stopwatch.GetTimestamp();
         var applied = DisplayPaths.Apply(SecondScreenMode.PhoneOnly, before, ours, 1280, 720, 60);
-        Assert.True(applied, $"phone only refused: {Describe(DisplayPaths.Read())}\n{AppLog()}");
+        Note(string.Create(CultureInfo.InvariantCulture, $"apply phone only: {Stopwatch.GetElapsedTime(started).TotalSeconds:F2} s"));
+        if (!applied)
+        {
+            // In the test's own log: an assert's message is cut short in the runner's output.
+            Note($"phone only refused at {DateTime.UtcNow:HH:mm:ss.fff}\n{AppLog()}");
+        }
+
+        Assert.True(applied, $"phone only refused: {Describe(DisplayPaths.Read())}");
         Assert.True(Only(ours), Describe(DisplayPaths.Read()));
     }
 
@@ -195,6 +203,13 @@ public sealed class RealDriverTests
         Assert.Equal((width, height), (ours.Screen.Width, ours.Screen.Height));
         Assert.Equal((first.X + first.Width, first.Y), (ours.Screen.X, ours.Screen.Y));
         Assert.Equal(((uint)width, (uint)height), (ours.Target!.Value.SignalWidth, ours.Target.Value.SignalHeight));
+    }
+
+    private static async Task Timed(string what, Task task)
+    {
+        var started = Stopwatch.GetTimestamp();
+        await task;
+        Note(string.Create(CultureInfo.InvariantCulture, $"{what}: {Stopwatch.GetElapsedTime(started).TotalSeconds:F2} s"));
     }
 
     private static ShownScreen? Find(ScreenId target) =>

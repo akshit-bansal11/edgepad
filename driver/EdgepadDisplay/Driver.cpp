@@ -15,6 +15,9 @@ using namespace std;
 using namespace Microsoft::IndirectDisp;
 using namespace Microsoft::WRL;
 
+// Status and timing only, for whoever listens (the CI test does); nothing about the picture.
+TRACELOGGING_DEFINE_PROVIDER(g_Trace, "Edgepad.Display", (0x7a9d1e52, 0x3c8b, 0x4f0e, 0x9c, 0x41, 0x5b, 0x2d, 0x8e, 0x6a, 0x1f, 0x30));
+
 // {5F0B3C9E-6E0A-4B57-9B9D-2C9B7E1F4A21}: the same every time, so Windows knows the monitor again.
 static const GUID s_MonitorContainerId = { 0x5f0b3c9e, 0x6e0a, 0x4b57, { 0x9b, 0x9d, 0x2c, 0x9b, 0x7e, 0x1f, 0x4a, 0x21 } };
 static constexpr auto s_Edid = edgepad::MakeEdid();
@@ -125,7 +128,14 @@ extern "C" NTSTATUS DriverEntry(PDRIVER_OBJECT pDriverObject, PUNICODE_STRING pR
 {
     WDF_DRIVER_CONFIG Config;
     WDF_DRIVER_CONFIG_INIT(&Config, EdgepadDeviceAdd);
-    return WdfDriverCreate(pDriverObject, pRegistryPath, WDF_NO_OBJECT_ATTRIBUTES, &Config, WDF_NO_HANDLE);
+    Config.EvtDriverUnload = [](WDFDRIVER) { TraceLoggingUnregister(g_Trace); };
+    TraceLoggingRegister(g_Trace);
+    const NTSTATUS Status = WdfDriverCreate(pDriverObject, pRegistryPath, WDF_NO_OBJECT_ATTRIBUTES, &Config, WDF_NO_HANDLE);
+    if (!NT_SUCCESS(Status))
+    {
+        TraceLoggingUnregister(g_Trace);
+    }
+    return Status;
 }
 
 _Use_decl_annotations_
@@ -204,6 +214,7 @@ NTSTATUS EdgepadDeviceD0Entry(WDFDEVICE Device, WDF_POWER_DEVICE_STATE)
 _Use_decl_annotations_
 VOID EdgepadFileCleanup(WDFFILEOBJECT FileObject)
 {
+    TraceLoggingWrite(g_Trace, "FileCleanup");
     auto* pContext = WdfObjectGet_IndirectDeviceContextWrapper(WdfFileObjectGetDevice(FileObject))->pContext;
     if (pContext)
     {
@@ -349,6 +360,7 @@ void SwapChainProcessor::Run()
     HANDLE AvTaskHandle = AvSetMmThreadCharacteristicsW(L"Distribution", &AvTask);
 
     RunCore();
+    TraceLoggingWrite(g_Trace, "SwapChainEnded");
 
     // Always delete the swap-chain object when swap-chain processing loop terminates in order to kick the system to
     // provide a new swap-chain if necessary.
@@ -475,7 +487,15 @@ void IndirectDeviceContext::Watch()
 void IndirectDeviceContext::Depart()
 {
     // A departure that fails keeps the lease, and the watchdog tries again.
-    if (m_Monitor != nullptr && NT_SUCCESS(IddCxMonitorDeparture(m_Monitor)))
+    if (m_Monitor == nullptr)
+    {
+        return;
+    }
+    const ULONGLONG Started = GetTickCount64();
+    TraceLoggingWrite(g_Trace, "DepartStart");
+    const NTSTATUS Status = IddCxMonitorDeparture(m_Monitor);
+    TraceLoggingWrite(g_Trace, "Departed", TraceLoggingNTStatus(Status, "status"), TraceLoggingUInt64(GetTickCount64() - Started, "ms"));
+    if (NT_SUCCESS(Status))
     {
         m_Monitor = nullptr;
         m_Lease.Drop();
@@ -516,12 +536,14 @@ NTSTATUS IndirectDeviceContext::Add(const void* Owner, const EdgepadDisplayMode&
         return STATUS_DEVICE_BUSY;
     }
 
+    TraceLoggingWrite(g_Trace, "AddStart", TraceLoggingUInt32(Mode.Width, "width"), TraceLoggingUInt32(Mode.Height, "height"));
     s_Mode.store((static_cast<uint64_t>(Mode.Width) << 32) | (static_cast<uint64_t>(Mode.Height) << 16) | Mode.Refresh);
 
     WDF_OBJECT_ATTRIBUTES Attr;
     WDF_OBJECT_ATTRIBUTES_INIT_CONTEXT_TYPE(&Attr, IndirectMonitorContextWrapper);
     Attr.EvtCleanupCallback = [](WDFOBJECT Object)
     {
+        TraceLoggingWrite(g_Trace, "MonitorCleanup");
         auto* pContext = WdfObjectGet_IndirectMonitorContextWrapper(Object);
         if (pContext)
         {
@@ -545,6 +567,7 @@ NTSTATUS IndirectDeviceContext::Add(const void* Owner, const EdgepadDisplayMode&
 
     IDARG_OUT_MONITORCREATE MonitorCreateOut = {};
     NTSTATUS Status = IddCxMonitorCreate(m_Adapter, &MonitorCreate, &MonitorCreateOut);
+    TraceLoggingWrite(g_Trace, "Created", TraceLoggingNTStatus(Status, "status"));
     if (!NT_SUCCESS(Status))
     {
         return Status;
@@ -555,6 +578,7 @@ NTSTATUS IndirectDeviceContext::Add(const void* Owner, const EdgepadDisplayMode&
 
     IDARG_OUT_MONITORARRIVAL ArrivalOut = {};
     Status = pWrapper->pContext ? IddCxMonitorArrival(MonitorCreateOut.MonitorObject, &ArrivalOut) : STATUS_INSUFFICIENT_RESOURCES;
+    TraceLoggingWrite(g_Trace, "Arrived", TraceLoggingNTStatus(Status, "status"));
     if (!NT_SUCCESS(Status))
     {
         WdfObjectDelete(MonitorCreateOut.MonitorObject);
@@ -619,6 +643,7 @@ void IndirectDeviceContext::InitAdapter()
 
 void IndirectMonitorContext::AssignSwapChain(IDDCX_SWAPCHAIN SwapChain, LUID RenderAdapter, HANDLE NewFrameEvent)
 {
+    TraceLoggingWrite(g_Trace, "Assign");
     m_ProcessingThread.reset();
 
     auto Device = make_shared<Direct3DDevice>(RenderAdapter);
@@ -637,6 +662,7 @@ void IndirectMonitorContext::AssignSwapChain(IDDCX_SWAPCHAIN SwapChain, LUID Ren
 
 void IndirectMonitorContext::UnassignSwapChain()
 {
+    TraceLoggingWrite(g_Trace, "Unassign");
     // Stop processing the last swap-chain
     m_ProcessingThread.reset();
 }
