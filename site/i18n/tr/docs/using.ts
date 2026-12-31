@@ -17,7 +17,8 @@ const using = {
   "docs.using.surfaceCornerTapLaptop":
     "Kadranın eylemi: sessize al, oynat/duraklat, görev görünümü, yakınlaştırmayı sıfırla.",
   "docs.using.surfaceOneFingerWhere": "Başka herhangi bir yer, tek parmak",
-  "docs.using.surfaceOneFingerTouch": "hareket / dokunma / iki kez dokunup hareket ettirme",
+  "docs.using.surfaceOneFingerTouch":
+    "hareket / dokunma / iki kez dokunup hareket ettirme",
   "docs.using.surfaceOneFingerLaptop": "İşaretçi / sol tık / sürükleme.",
   "docs.using.surfaceTwoWhere": "İki parmak",
   "docs.using.surfaceTwoDragTouch": "sürükleme",

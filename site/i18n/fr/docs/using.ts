@@ -18,7 +18,8 @@ const using = {
   "docs.using.surfaceCornerTapLaptop":
     "L'action de la règle : couper le son, lecture/pause, vue des tâches, réinitialiser le zoom.",
   "docs.using.surfaceOneFingerWhere": "Partout ailleurs, un doigt",
-  "docs.using.surfaceOneFingerTouch": "déplacer / appuyer / appuyer deux fois et déplacer",
+  "docs.using.surfaceOneFingerTouch":
+    "déplacer / appuyer / appuyer deux fois et déplacer",
   "docs.using.surfaceOneFingerLaptop": "Pointeur / clic gauche / glissement.",
   "docs.using.surfaceTwoWhere": "Deux doigts",
   "docs.using.surfaceTwoDragTouch": "faire glisser",
