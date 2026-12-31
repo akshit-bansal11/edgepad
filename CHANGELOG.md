@@ -8,9 +8,7 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 - **A tray switch, Let phones see this screen** (Windows), on by default. Stop on the laptop now ends only the view that is on; this switch is what lasts.
 - **Phone: Android 9 is supported.** The minimum is now Android 9 (API 28). Saving asks for storage access there, at the first save. The phone's own sound cannot be sent to a laptop from Android 9, and Stats shows no thermal state.
-- **Mirror, Camera and Act as display** are tiles on Controls. Camera takes a photo of the laptop's camera into Pictures/Edgepad and records it into Movies/Edgepad, without sound. The bar over the laptop's screen hides after 3 seconds; swipe down from the top to bring it back.
-- **Act as display** on the phone: a button for Laptop only, Phone only, Extend and Duplicate, over Wi-Fi or USB. It appears only when the laptop offers it.
-- **The phone as a second screen** (Windows laptop): It starts in Extend, a real monitor the size of the phone, with Laptop only, Phone only and Duplicate to choose. It needs Edgepad's display driver, which is not signed yet, so no release carries it; without it the phone says so and offers Mirror.
+- **Mirror and Camera** are tiles on Controls. Camera takes a photo of the laptop's camera into Pictures/Edgepad and records it into Movies/Edgepad, without sound. The bar over the laptop's screen hides after 3 seconds; swipe down from the top to bring it back.
 - **The laptop can set the phone's media volume and brightness and open its notifications** while Control from the laptop is on. Brightness also needs Android's Modify system settings: press the laptop's brightness button and the phone shows a notification that opens it.
 - **A control bar on the phone's window** (Windows laptop): Back, Home, Recent apps, Notifications, the phone's volume and brightness, Screenshot and full screen (F11), with the speaker button at the far end.
 - **The phone's camera in a window** (Windows laptop): **Show phone camera** in the tray menu, with Photo, Record and full screen. Photos go to Pictures\Edgepad, recordings (no sound) to Videos\Edgepad.
