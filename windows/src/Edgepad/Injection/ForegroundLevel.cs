@@ -20,6 +20,7 @@ internal sealed partial class ForegroundLevel(Func<(nint Window, uint Process)> 
     private const int LabelBytes = 128;
 
     private readonly Lock gate = new();
+    private readonly Func<uint, int?> lookup = level;
     private readonly int? own = level((uint)Environment.ProcessId);
     private (nint Window, uint Process) seen;
     private bool higher;
@@ -36,7 +37,7 @@ internal sealed partial class ForegroundLevel(Func<(nint Window, uint Process)> 
                 seen = now;
 
                 // False whenever either level is unknown.
-                higher = now.Window != 0 && level(now.Process) > own;
+                higher = now.Window != 0 && lookup(now.Process) > own;
             }
 
             return higher;
