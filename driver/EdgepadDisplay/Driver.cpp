@@ -175,6 +175,15 @@ NTSTATUS EdgepadDeviceAdd(WDFDRIVER, PWDFDEVICE_INIT pDeviceInit)
     WDF_PNPPOWER_EVENT_CALLBACKS PnpPowerCallbacks;
     WDF_PNPPOWER_EVENT_CALLBACKS_INIT(&PnpPowerCallbacks);
     PnpPowerCallbacks.EvtDeviceD0Entry = EdgepadDeviceD0Entry;
+    // The watchdog must be gone before the device's objects, its queue among them, are deleted.
+    PnpPowerCallbacks.EvtDeviceSelfManagedIoCleanup = [](WDFDEVICE Device)
+    {
+        auto* pContext = WdfObjectGet_IndirectDeviceContextWrapper(Device)->pContext;
+        if (pContext)
+        {
+            pContext->StopWatching();
+        }
+    };
     WdfDeviceInitSetPnpPowerEventCallbacks(pDeviceInit, &PnpPowerCallbacks);
 
     // The last handle of a client closing, also when the process dies, takes its monitor away.
@@ -229,8 +238,14 @@ NTSTATUS EdgepadDeviceAdd(WDFDRIVER, PWDFDEVICE_INIT pDeviceInit)
         return Status;
     }
 
+    const WDFQUEUE Queue = WdfDeviceGetDefaultQueue(Device);
+    if (Queue == nullptr)
+    {
+        return STATUS_INVALID_DEVICE_STATE;
+    }
+
     auto* pContext = WdfObjectGet_IndirectDeviceContextWrapper(Device);
-    pContext->pContext = new (std::nothrow) IndirectDeviceContext(Device);
+    pContext->pContext = new (std::nothrow) IndirectDeviceContext(Device, Queue);
 
     return pContext->pContext ? STATUS_SUCCESS : STATUS_INSUFFICIENT_RESOURCES;
 }
@@ -249,7 +264,7 @@ VOID EdgepadFileCleanup(WDFFILEOBJECT FileObject)
     auto* pContext = WdfObjectGet_IndirectDeviceContextWrapper(WdfFileObjectGetDevice(FileObject))->pContext;
     if (pContext)
     {
-        pContext->Remove(FileObject);
+        pContext->Release(FileObject);
     }
 }
 
@@ -483,8 +498,8 @@ void SwapChainProcessor::RunCore()
 
 #pragma region IndirectDeviceContext
 
-IndirectDeviceContext::IndirectDeviceContext(_In_ WDFDEVICE WdfDevice) :
-    m_WdfDevice(WdfDevice)
+IndirectDeviceContext::IndirectDeviceContext(_In_ WDFDEVICE WdfDevice, _In_ WDFQUEUE Queue) :
+    m_WdfDevice(WdfDevice), m_Queue(Queue)
 {
     m_Adapter = {};
     m_Watchdog = thread([this] { Watch(); });
@@ -493,12 +508,37 @@ IndirectDeviceContext::IndirectDeviceContext(_In_ WDFDEVICE WdfDevice) :
 IndirectDeviceContext::~IndirectDeviceContext()
 {
     // The device is going away and takes its monitor with it: only the thread needs stopping.
+    StopWatching();
+}
+
+void IndirectDeviceContext::StopWatching()
+{
     {
         lock_guard<mutex> Lock(m_Lock);
         m_Stopping = true;
     }
     m_Wake.notify_all();
-    m_Watchdog.join();
+    if (m_Watchdog.joinable())
+    {
+        m_Watchdog.join();
+    }
+}
+
+// IddCx runs our swap chain callbacks on the device's queue and goes on using the monitor after they return. A departure
+// destroys the monitor at once, so any other thread stops the queue first and waits until nothing is running on it.
+// Never from the queue's own thread, and never with m_Lock held: a request on the queue may be waiting for it.
+template <typename Action>
+void IndirectDeviceContext::OffQueue(Action&& Run)
+{
+    lock_guard<mutex> Turn(m_OffQueue);
+    const ULONGLONG Started = GetTickCount64();
+    WdfIoQueueStopSynchronously(m_Queue);
+    TraceLoggingWrite(g_Trace, "QueueStopped", TraceLoggingUInt64(GetTickCount64() - Started, "ms"));
+    {
+        lock_guard<mutex> Lock(m_Lock);
+        Run();
+    }
+    WdfIoQueueStart(m_Queue);
 }
 
 void IndirectDeviceContext::Watch()
@@ -509,9 +549,25 @@ void IndirectDeviceContext::Watch()
         m_Wake.wait_for(Lock, chrono::milliseconds(WatchdogPollMs));
         if (!m_Stopping && m_Lease.Expired(GetTickCount64()))
         {
-            Depart();
+            Lock.unlock();
+            // Checked again with the queue stopped: a client may have added again in between.
+            OffQueue([this] { if (!m_Stopping && m_Lease.Expired(GetTickCount64())) { Depart(); } });
+            Lock.lock();
         }
     }
+}
+
+// A client's last handle closed.
+void IndirectDeviceContext::Release(const void* Owner)
+{
+    {
+        lock_guard<mutex> Lock(m_Lock);
+        if (m_Stopping || !m_Lease.OwnedBy(Owner))
+        {
+            return;
+        }
+    }
+    OffQueue([&] { if (m_Lease.OwnedBy(Owner)) { Depart(); } });
 }
 
 // The lock is held.

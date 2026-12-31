@@ -79,11 +79,11 @@ namespace Microsoft
             Microsoft::WRL::Wrappers::Event m_hTerminateEvent;
         };
 
-        // The adapter and its one monitor. Add, Remove, Ping and the watchdog thread share one lock.
+        // The adapter and its one monitor. Add, Remove, Ping, Release and the watchdog thread share one lock.
         class IndirectDeviceContext
         {
         public:
-            IndirectDeviceContext(_In_ WDFDEVICE WdfDevice);
+            IndirectDeviceContext(_In_ WDFDEVICE WdfDevice, _In_ WDFQUEUE Queue);
             ~IndirectDeviceContext();
 
             void InitAdapter();
@@ -91,12 +91,17 @@ namespace Microsoft
             NTSTATUS Add(const void* Owner, const EdgepadDisplayMode& Mode, EdgepadDisplayAdded& Added);
             bool Remove(const void* Owner);
             bool Ping(const void* Owner);
+            void Release(const void* Owner);
+            void StopWatching();
 
         private:
             void Watch();
             void Depart();
+            template <typename Action> void OffQueue(Action&& Run);
 
             WDFDEVICE m_WdfDevice;
+            WDFQUEUE m_Queue;
+            std::mutex m_OffQueue;
             IDDCX_ADAPTER m_Adapter;
             IDDCX_MONITOR m_Monitor = nullptr;
             bool m_Ready = false;
