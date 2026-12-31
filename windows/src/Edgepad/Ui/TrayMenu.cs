@@ -73,6 +73,38 @@ internal sealed class TrayMenu : ContextMenuStrip
         }
     }
 
+    /// <summary>
+    /// A submenu opens on the screen its parent menu is on: Windows would let it run on to the next one. Placed after the
+    /// Opening handlers, which restyle it, so the size is the one it opens at.
+    /// </summary>
+    protected override void OnOpening(CancelEventArgs e)
+    {
+        base.OnOpening(e);
+        if (!e.Cancel && OwnerItem is ToolStripDropDownItem { Owner: TrayMenu parent } owner)
+        {
+            var row = parent.RectangleToScreen(owner.Bounds);
+            var at = Beside(row, GetPreferredSize(Size.Empty), Screen.FromRectangle(parent.Bounds).WorkingArea, Theme.IsRtl);
+
+            // Kept for Windows too, which places it again when the row moves under an open submenu.
+            owner.DropDownDirection = at.X < row.X ? ToolStripDropDownDirection.Left : ToolStripDropDownDirection.Right;
+            Location = at;
+        }
+    }
+
+    /// <summary>
+    /// Where a submenu goes on the desktop: at its row's right (left in a right-to-left language) if it fits in the
+    /// screen's working area, else on the other side; then moved as far as it takes to be inside.
+    /// </summary>
+    internal static Point Beside(Rectangle row, Size menu, Rectangle work, bool rtl)
+    {
+        var right = row.Right + menu.Width <= work.Right;
+        var left = row.Left - menu.Width >= work.Left;
+        var goesLeft = rtl ? left || !right : left && !right;
+        return new Point(
+            Math.Clamp(goesLeft ? row.Left - menu.Width : row.Right, work.Left, Math.Max(work.Left, work.Right - menu.Width)),
+            Math.Clamp(row.Top, work.Top, Math.Max(work.Top, work.Bottom - menu.Height)));
+    }
+
     protected override void OnClosing(ToolStripDropDownClosingEventArgs e)
     {
         if (e.CloseReason == ToolStripDropDownCloseReason.ItemClicked && keepOpen)
