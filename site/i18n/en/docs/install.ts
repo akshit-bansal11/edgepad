@@ -68,7 +68,7 @@ const install = {
   "docs.install.linuxTestingNote":
     "On Wayland, annotate runs under XWayland and the compositor may ignore its always-on-top request, so it is best effort: the phone shows an Annotate tile only when it can work. The shortcuts for task view, show desktop, search, notifications and switching desktops differ per desktop; the GNOME and KDE tables were written from memory and are unverified, and on any other desktop those actions do nothing. `docs/LINUX.md` in the repository lists everything that has not been seen working.",
 
-  "docs.install.phoneVersionBadge": "Android 10 or later",
+  "docs.install.phoneVersionBadge": "Android 9 or later",
   "docs.install.phoneStep1":
     "Download {file} on the phone and open it. If the browser warns that this kind of file can harm your device, tap **Download anyway**.",
   "docs.install.phoneStep2":

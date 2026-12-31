@@ -20,7 +20,7 @@ const home = {
   "facts.protocol": "प्रोटोकॉल",
   "facts.protocolValue": "संस्करण {protocol}",
   "facts.phone": "फ़ोन",
-  "facts.phoneValue": "Kotlin, Android 10+",
+  "facts.phoneValue": "Kotlin, Android 9+",
   "facts.laptop": "लैपटॉप",
   "facts.laptopValue": "Windows, Mac और Linux",
 
@@ -191,9 +191,9 @@ const home = {
   "limits.release":
     "फ़ोन और लैपटॉप एक ही रिलीज़ के होने चाहिए। 6.x वाला हिस्सा प्रोटोकॉल 7 बोलता है, पुराने हिस्से को मना करता है और बताता है कि किस ओर अपडेट करना है।",
   "limits.system":
-    "कुछ सुविधाएँ सिस्टम पर निर्भर हैं: फ़ोन लैपटॉप की सूचनाएँ सिर्फ़ Windows और Linux से दिखाता है, वेबकैम को Windows 11 चाहिए, ऐप प्रोफ़ाइल Windows, Mac और X11 वाले Linux पर चलती हैं, और Win+Alt+V क्लिपबोर्ड पैनल Windows पर है।",
+    "कुछ सुविधाएँ सिस्टम पर निर्भर हैं: फ़ोन लैपटॉप की सूचनाएँ सिर्फ़ Windows और Linux से दिखाता है, Android 9 पर फ़ोन अपनी आवाज़ लैपटॉप पर नहीं भेज सकता, ऐप प्रोफ़ाइल Windows, Mac और X11 वाले Linux पर चलती हैं, और Win+Alt+V क्लिपबोर्ड पैनल Windows पर है। Windows 10 पर वेबकैम ऐसा कैमरा है जो Zoom, Teams और ब्राउज़र को दिखता है, पर Windows के Camera ऐप को नहीं।",
   "limits.requirements":
-    "लैपटॉप वाले हिस्से के लिए Windows 10 वर्ज़न 2004 या नया (64-बिट), macOS 13 या नया, या BlueZ के साथ 64-बिट Linux लैपटॉप चाहिए. फ़ोन वाले हिस्से के लिए Android 10 या नया चाहिए.",
+    "लैपटॉप वाले हिस्से के लिए Windows 10 वर्ज़न 2004 या नया (64-बिट), macOS 13 या नया, या BlueZ के साथ 64-बिट Linux लैपटॉप चाहिए. फ़ोन वाले हिस्से के लिए Android 9 या नया चाहिए.",
   "limits.unsigned":
     "Edgepad.exe कोड-साइन नहीं है, इसलिए पहली बार चलाने पर SmartScreen चेतावनी देता है.",
   "limits.gamepad":
@@ -239,7 +239,7 @@ const home = {
   "get.laptopStep4":
     "वैकल्पिक: अगर आप चाहते हैं कि गेमपैड एक असली कंट्रोलर की तरह काम करे तो ViGEmBus इंस्टॉल करें. बाकी सब इसके बिना भी काम करता है.",
   "get.phone": "फ़ोन",
-  "get.phoneRequirement": "Android 10+",
+  "get.phoneRequirement": "Android 9+",
   "get.phoneStep1":
     "डाउनलोड करें और खोलें. अगर ब्राउज़र या Android चेतावनी दे, तो अनुमति दें: फिर भी डाउनलोड करें, फिर इंस्टॉल करने की अनुमति देने के लिए सेटिंग्स, और अगर Play Protect पूछे तो फिर भी इंस्टॉल करें.",
   "get.phoneStep2":

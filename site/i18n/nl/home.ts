@@ -20,7 +20,7 @@ const home = {
   "facts.protocol": "Protocol",
   "facts.protocolValue": "Versie {protocol}",
   "facts.phone": "Telefoon",
-  "facts.phoneValue": "Kotlin, Android 10+",
+  "facts.phoneValue": "Kotlin, Android 9+",
   "facts.laptop": "Laptop",
   "facts.laptopValue": "Windows, Mac en Linux",
 
@@ -192,9 +192,9 @@ const home = {
   "limits.release":
     "Telefoon en laptop moeten uit dezelfde release komen. Een 6.x-helft spreekt protocol 7, weigert een oudere helft en zegt welke kant moet worden bijgewerkt.",
   "limits.system":
-    "Sommige functies hangen van het systeem af: de telefoon toont laptopmeldingen alleen van Windows en Linux, de webcam vraagt Windows 11, app-profielen werken op Windows, Mac en Linux met X11, en het klembordpaneel met Win+Alt+V is van Windows.",
+    "Sommige functies hangen van het systeem af: de telefoon toont laptopmeldingen alleen van Windows en Linux, op Android 9 kan de telefoon zijn geluid niet naar de laptop sturen, app-profielen werken op Windows, Mac en Linux met X11, en het klembordpaneel met Win+Alt+V is van Windows. Op Windows 10 is de webcam een camera die Zoom, Teams en browsers zien, maar de Camera-app van Windows niet.",
   "limits.requirements":
-    "Het laptopgedeelte vereist Windows 10 versie 2004 of nieuwer (64-bit), macOS 13 of nieuwer, of een 64-bit Linux-laptop met BlueZ. Het telefoongedeelte vereist Android 10 of nieuwer.",
+    "Het laptopgedeelte vereist Windows 10 versie 2004 of nieuwer (64-bit), macOS 13 of nieuwer, of een 64-bit Linux-laptop met BlueZ. Het telefoongedeelte vereist Android 9 of nieuwer.",
   "limits.unsigned":
     "Edgepad.exe is niet ondertekend met een codecertificaat, dus SmartScreen geeft de eerste keer dat je het uitvoert een waarschuwing.",
   "limits.gamepad":
@@ -241,7 +241,7 @@ const home = {
   "get.laptopStep4":
     "Optioneel: installeer ViGEmBus als je wilt dat de gamepad een echte controller aanstuurt. Al het andere werkt ook zonder.",
   "get.phone": "Telefoon",
-  "get.phoneRequirement": "Android 10+",
+  "get.phoneRequirement": "Android 9+",
   "get.phoneStep1":
     "Download en open het. Als de browser of Android waarschuwt, sta het dan toe: Toch downloaden, daarna Instellingen om installeren toe te staan, en vervolgens Toch installeren als Play Protect erom vraagt.",
   "get.phoneStep2":

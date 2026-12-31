@@ -65,7 +65,7 @@ const install = {
     "Uygulama kendi kendine yeten tek bir dosyadır; bu yüzden .NET kurulu olması gerekmez. Bluetooth için BlueZ, ses kadranı için `wpctl` (PipeWire) veya `pactl`, Kilitle ve parlaklık için systemd-logind, dosya, klasör veya web adresi açan makrolar ile Günlüğü aç ve Belgeler için `xdg-open` gerektirir. Düz ASCII olmayan metinleri yazmak için Wayland’de `wl-copy` veya X11’de `xclip` isteğe bağlıdır. GNOME, bildirim alanı simgesini göstermek için AppIndicator uzantısına ihtiyaç duyar.",
   "docs.install.linuxTestingNote":
     "Wayland’de çizim XWayland altında çalışır ve birleştirici her zaman üstte isteğini yok sayabilir; bu nedenle elden geldiğince çalışır: telefon bir Çizim kutucuğunu yalnızca çalışabildiğinde gösterir. Görev görünümü, masaüstünü göster, arama, bildirimler ve masaüstü değiştirme kısayolları masaüstü ortamına göre değişir; GNOME ve KDE tabloları bellekten yazılmıştır ve doğrulanmamıştır, başka herhangi bir masaüstünde ise bu eylemler hiçbir şey yapmaz. Depodaki `docs/LINUX.md` dosyası çalışır durumda görülmemiş her şeyi listeler.",
-  "docs.install.phoneVersionBadge": "Android 10 veya üzeri",
+  "docs.install.phoneVersionBadge": "Android 9 veya üzeri",
   "docs.install.phoneStep1":
     "Telefonda {file} dosyasını indirin ve açın. Tarayıcı bu tür dosyaların cihazınıza zarar verebileceği konusunda uyarırsa **Yine de indir** seçeneğine dokunun.",
   "docs.install.phoneStep2":

@@ -65,7 +65,7 @@ const install = {
     "Aplikacja jest samodzielnym, pojedynczym plikiem, więc nie trzeba instalować środowiska .NET. Wymaga BlueZ do obsługi Bluetooth, `wpctl` (PipeWire) lub `pactl` do suwaka głośności, systemd-logind do blokady ekranu i jasności oraz `xdg-open` do makr otwierających plik, folder lub adres internetowy, a także do poleceń „Otwórz dziennik” i „Dokumentacja”. Narzędzie `wl-copy` (Wayland) lub `xclip` (X11) jest opcjonalne i służy do wpisywania znaków spoza podstawowego ASCII. GNOME wymaga rozszerzenia AppIndicator, aby wyświetlać ikonę w obszarze powiadomień.",
   "docs.install.linuxTestingNote":
     "W sesji Wayland adnotacje działają przez XWayland, a kompozytor może ignorować żądanie wyświetlania okna zawsze na wierzchu, więc funkcja działa na zasadzie „w miarę możliwości”: telefon pokazuje kafelek Adnotacje tylko wtedy, gdy może ona zadziałać. Skróty do widoku zadań, pokazywania pulpitu, wyszukiwania, powiadomień i przełączania pulpitów różnią się między środowiskami graficznymi; tablice dla GNOME i KDE zostały spisane z pamięci i nie są zweryfikowane, a w pozostałych środowiskach te akcje nic nie robią. Plik `docs/LINUX.md` w repozytorium wymienia wszystko, czego nie sprawdzono w działaniu.",
-  "docs.install.phoneVersionBadge": "Android 10 lub nowszy",
+  "docs.install.phoneVersionBadge": "Android 9 lub nowszy",
   "docs.install.phoneStep1":
     "Pobierz plik {file} na telefon i otwórz go. Jeśli przeglądarka ostrzeże, że ten typ pliku może być szkodliwy dla urządzenia, stuknij **Pobierz mimo to**.",
   "docs.install.phoneStep2":

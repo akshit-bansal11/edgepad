@@ -64,7 +64,7 @@ const install = {
     "La app es un único archivo autocontenido, así que no hace falta instalar .NET. Necesita BlueZ para el Bluetooth, `wpctl` (PipeWire) o `pactl` para la regla de volumen, systemd-logind para Bloquear y el brillo, y `xdg-open` para las macros que abren un archivo, una carpeta o una dirección web y para Abrir registro y Documentación. `wl-copy` en Wayland o `xclip` en X11 es opcional, para escribir texto que no sea ASCII simple. GNOME necesita la extensión AppIndicator para mostrar el icono del área de notificaciones.",
   "docs.install.linuxTestingNote":
     "En Wayland, anotar se ejecuta bajo XWayland y el compositor puede ignorar su petición de estar siempre encima, así que no está garantizado: el teléfono muestra el mosaico Anotar solo cuando puede funcionar. Los atajos de la vista de tareas, mostrar el escritorio, la búsqueda, las notificaciones y cambiar de escritorio cambian según el escritorio; las tablas de GNOME y KDE se escribieron de memoria y no están verificadas, y en cualquier otro escritorio esas acciones no hacen nada. `docs/LINUX.md` en el repositorio enumera todo lo que no se ha visto funcionar.",
-  "docs.install.phoneVersionBadge": "Android 10 o posterior",
+  "docs.install.phoneVersionBadge": "Android 9 o posterior",
   "docs.install.phoneStep1":
     "Descarga {file} en el teléfono y ábrelo. Si el navegador advierte que este tipo de archivo puede dañar tu dispositivo, toca **Descargar de todos modos**.",
   "docs.install.phoneStep2":

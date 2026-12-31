@@ -18,7 +18,7 @@ const home = {
   "facts.protocol": "Protocol",
   "facts.protocolValue": "Version {protocol}",
   "facts.phone": "Phone",
-  "facts.phoneValue": "Kotlin, Android 10+",
+  "facts.phoneValue": "Kotlin, Android 9+",
   "facts.laptop": "Laptop",
   "facts.laptopValue": "Windows, Mac and Linux",
 
@@ -190,9 +190,9 @@ const home = {
   "limits.release":
     "Phone and laptop must come from the same release. A 6.x half speaks protocol 7, refuses an older half and says which side to update.",
   "limits.system":
-    "Some features depend on the system: the phone shows laptop notifications from Windows and Linux only, the webcam needs Windows 11, app profiles work on Windows, Mac and Linux on X11, and the Win+Alt+V clipboard panel is on Windows.",
+    "Some features depend on the system: the phone shows laptop notifications from Windows and Linux only, on Android 9 the phone cannot send its sound to the laptop, app profiles work on Windows, Mac and Linux on X11, and the Win+Alt+V clipboard panel is on Windows. On Windows 10 the webcam is a camera that Zoom, Teams and browsers see, but the Windows Camera app does not.",
   "limits.requirements":
-    "The laptop half needs Windows 10 version 2004 or later (64-bit), macOS 13 or later, or a 64-bit Linux laptop with BlueZ. The phone half needs Android 10 or later.",
+    "The laptop half needs Windows 10 version 2004 or later (64-bit), macOS 13 or later, or a 64-bit Linux laptop with BlueZ. The phone half needs Android 9 or later.",
   "limits.unsigned":
     "Edgepad.exe is not code-signed, so SmartScreen warns the first time you run it.",
   "limits.gamepad":
@@ -238,7 +238,7 @@ const home = {
   "get.laptopStep4":
     "Optional: install ViGEmBus if you want the gamepad to drive a real controller. Everything else works without it.",
   "get.phone": "Phone",
-  "get.phoneRequirement": "Android 10+",
+  "get.phoneRequirement": "Android 9+",
   "get.phoneStep1":
     "Download it and open it. If the browser or Android warns, allow it: Download anyway, then Settings to allow installing, then Install anyway if Play Protect asks.",
   "get.phoneStep2":

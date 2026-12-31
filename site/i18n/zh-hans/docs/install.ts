@@ -62,7 +62,7 @@ const install = {
     "该应用是独立的单文件程序，无需安装 .NET。它需要 BlueZ 提供蓝牙支持、PipeWire 的 `wpctl` 或 `pactl` 用于音量标尺、systemd-logind 用于锁定和亮度调节，以及 `xdg-open` 用于打开文件/文件夹/网址的宏、“打开日志”和“文档”。Wayland 下的 `wl-copy` 或 X11 下的 `xclip` 为可选组件，用于输入非纯 ASCII 文字。GNOME 需要安装 AppIndicator 扩展才能显示系统托盘图标。",
   "docs.install.linuxTestingNote":
     "在 Wayland 下，标注功能通过 XWayland 运行，合成器可能会忽略其置顶请求，因此仅尽力支持：手机仅在可用时才会显示“标注”磁贴。任务视图、显示桌面、搜索、通知和切换虚拟桌面的快捷键因桌面环境而异；GNOME 和 KDE 的映射表凭记忆编写且未经验证，其他桌面环境下这些操作无效。仓库中的 `docs/LINUX.md` 列出了所有尚未验证的功能。",
-  "docs.install.phoneVersionBadge": "Android 10 或更高版本",
+  "docs.install.phoneVersionBadge": "Android 9 或更高版本",
   "docs.install.phoneStep1":
     "在手机上下载 {file} 并打开。如果浏览器警告此类文件可能损害设备，请轻点**仍然下载**。",
   "docs.install.phoneStep2":

@@ -20,7 +20,7 @@ const home = {
   "facts.protocol": "プロトコル",
   "facts.protocolValue": "バージョン{protocol}",
   "facts.phone": "スマホ",
-  "facts.phoneValue": "Kotlin、Android 10以降",
+  "facts.phoneValue": "Kotlin、Android 9以降",
   "facts.laptop": "ノートPC",
   "facts.laptopValue": "Windows、Mac、Linux",
 
@@ -192,9 +192,9 @@ const home = {
   "limits.release":
     "スマホとノートPCは同じリリースのものが必要です。6.x側はプロトコル7を使い、古い側を拒否して、どちらを更新すべきか表示します。",
   "limits.system":
-    "一部の機能はシステムに依存します。スマホに表示できるノートPCの通知はWindowsとLinuxのみ、WebカメラはWindows 11が必要、アプリプロファイルはWindows、Mac、X11のLinuxで動作し、Win+Alt+Vのクリップボードパネルは Windows用です。",
+    "一部の機能はシステムに依存します。スマホに表示できるノートPCの通知はWindowsとLinuxのみ、Android 9ではスマホの音声をノートPCに送れず、アプリプロファイルはWindows、Mac、X11のLinuxで動作し、Win+Alt+Vのクリップボードパネルは Windows用です。Windows 10では、WebカメラはZoom、Teams、ブラウザからは使えますが、Windowsの「カメラ」アプリには表示されません。",
   "limits.requirements":
-    "ノートPC側にはWindows 10 バージョン2004以降（64ビット）、macOS 13以降、またはBlueZを備えた64ビットLinuxが必要です。スマホ側にはAndroid 10以降が必要です。",
+    "ノートPC側にはWindows 10 バージョン2004以降（64ビット）、macOS 13以降、またはBlueZを備えた64ビットLinuxが必要です。スマホ側にはAndroid 9以降が必要です。",
   "limits.unsigned":
     "Edgepad.exeにはコード署名がないため、初回起動時にSmartScreenの警告が表示されます。",
   "limits.gamepad":
@@ -241,7 +241,7 @@ const home = {
   "get.laptopStep4":
     "任意：ゲームパッドを本物のコントローラーとして使いたい場合はViGEmBusをインストールします。それ以外の機能はすべて不要で動作します。",
   "get.phone": "スマホ",
-  "get.phoneRequirement": "Android 10以降",
+  "get.phoneRequirement": "Android 9以降",
   "get.phoneStep1":
     "ダウンロードして開きます。ブラウザやAndroidが警告を出した場合は許可してください（「このままダウンロード」、インストール許可のための「設定」、Playプロテクトが表示された場合は「このままインストール」）。",
   "get.phoneStep2":

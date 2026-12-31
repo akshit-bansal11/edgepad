@@ -64,7 +64,7 @@ const install = {
     "Die App ist eine eigenständige einzelne Datei, .NET muss also nicht installiert sein. Sie braucht BlueZ für Bluetooth, `wpctl` (PipeWire) oder `pactl` für den Lautstärkeregler, systemd-logind für Sperren und Helligkeit sowie `xdg-open` für Makros, die eine Datei, einen Ordner oder eine Webadresse öffnen, und für Logdatei öffnen und Dokumentation. `wl-copy` unter Wayland oder `xclip` unter X11 ist optional, für die Eingabe von Text, der nicht reines ASCII ist. GNOME braucht die AppIndicator-Erweiterung, um das Symbol im Infobereich anzuzeigen.",
   "docs.install.linuxTestingNote":
     "Unter Wayland läuft Zeichnen über XWayland, und der Compositor ignoriert womöglich die Anforderung, immer im Vordergrund zu bleiben; es ist also nur ein Versuch: Das Handy zeigt die Kachel Zeichnen nur, wenn es funktionieren kann. Die Tastenkürzel für Aufgabenansicht, Desktop anzeigen, Suche, Benachrichtigungen und das Wechseln der Desktops unterscheiden sich je nach Desktop; die Tabellen für GNOME und KDE sind aus dem Gedächtnis geschrieben und ungeprüft, und auf jedem anderen Desktop bewirken diese Aktionen nichts. `docs/LINUX.md` im Repository listet alles auf, was noch nicht funktionierend gesehen wurde.",
-  "docs.install.phoneVersionBadge": "Android 10 oder neuer",
+  "docs.install.phoneVersionBadge": "Android 9 oder neuer",
   "docs.install.phoneStep1":
     "Lade {file} auf dem Handy herunter und öffne sie. Wenn der Browser warnt, dass diese Art von Datei deinem Gerät schaden kann, tippe auf **Trotzdem herunterladen**.",
   "docs.install.phoneStep2":

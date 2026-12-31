@@ -20,7 +20,7 @@ const home = {
   "facts.protocol": "协议",
   "facts.protocolValue": "版本 {protocol}",
   "facts.phone": "手机",
-  "facts.phoneValue": "Kotlin，Android 10+",
+  "facts.phoneValue": "Kotlin，Android 9+",
   "facts.laptop": "电脑",
   "facts.laptopValue": "Windows、Mac 和 Linux",
 
@@ -188,9 +188,9 @@ const home = {
   "limits.release":
     "手机和电脑必须来自同一个版本。6.x 一端使用协议 7，会拒绝旧的一端并说明应更新哪一边。",
   "limits.system":
-    "部分功能取决于系统：手机只能显示来自 Windows 和 Linux 电脑的通知，网络摄像头需要 Windows 11，应用配置文件支持 Windows、Mac 和 X11 下的 Linux，Win+Alt+V 剪贴板面板仅限 Windows。",
+    "部分功能取决于系统：手机只能显示来自 Windows 和 Linux 电脑的通知，在 Android 9 上手机无法把声音传到电脑，应用配置文件支持 Windows、Mac 和 X11 下的 Linux，Win+Alt+V 剪贴板面板仅限 Windows。在 Windows 10 上，网络摄像头可被 Zoom、Teams 和浏览器看到，但 Windows 自带的“相机”应用看不到。",
   "limits.requirements":
-    "电脑端需要 Windows 10 2004 或更高版本（64 位）、macOS 13 或更高版本，或装有 BlueZ 的 64 位 Linux 电脑。手机端需要 Android 10 或更高版本。",
+    "电脑端需要 Windows 10 2004 或更高版本（64 位）、macOS 13 或更高版本，或装有 BlueZ 的 64 位 Linux 电脑。手机端需要 Android 9 或更高版本。",
   "limits.unsigned":
     "Edgepad.exe 未进行代码签名，因此首次运行时 SmartScreen 会弹出警告。",
   "limits.gamepad":
@@ -234,7 +234,7 @@ const home = {
   "get.laptopStep4":
     "可选：如果你希望手柄模拟真正的游戏控制器，请安装 ViGEmBus；其余所有功能无需它即可使用。",
   "get.phone": "手机",
-  "get.phoneRequirement": "Android 10+",
+  "get.phoneRequirement": "Android 9+",
   "get.phoneStep1":
     "下载并打开安装包。如果浏览器或 Android 发出警告，请允许操作：点“仍要下载”，再进入“设置”允许安装；如果 Play Protect 询问，点“仍要安装”。",
   "get.phoneStep2":

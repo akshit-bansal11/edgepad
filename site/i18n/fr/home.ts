@@ -20,7 +20,7 @@ const home = {
   "facts.protocol": "Protocole",
   "facts.protocolValue": "Version {protocol}",
   "facts.phone": "Téléphone",
-  "facts.phoneValue": "Kotlin, Android 10+",
+  "facts.phoneValue": "Kotlin, Android 9+",
   "facts.laptop": "Ordinateur",
   "facts.laptopValue": "Windows, Mac et Linux",
 
@@ -192,9 +192,9 @@ const home = {
   "limits.release":
     "Le téléphone et le portable doivent venir de la même version. Une moitié 6.x parle le protocole 7, refuse une moitié plus ancienne et indique quel côté mettre à jour.",
   "limits.system":
-    "Certaines fonctions dépendent du système : le téléphone n’affiche les notifications du portable que depuis Windows et Linux, la webcam exige Windows 11, les profils d’application marchent sous Windows, Mac et Linux avec X11, et le panneau du presse-papiers Win+Alt+V est sous Windows.",
+    "Certaines fonctions dépendent du système : le téléphone n’affiche les notifications du portable que depuis Windows et Linux, sous Android 9 le téléphone ne peut pas envoyer son son à l’ordinateur, les profils d’application marchent sous Windows, Mac et Linux avec X11, et le panneau du presse-papiers Win+Alt+V est sous Windows. Sous Windows 10, la webcam est une caméra que voient Zoom, Teams et les navigateurs, mais pas l’application Caméra de Windows.",
   "limits.requirements":
-    "La partie ordinateur nécessite Windows 10 version 2004 ou ultérieure (64 bits), macOS 13 ou ultérieur, ou un ordinateur Linux 64 bits avec BlueZ. La partie téléphone nécessite Android 10 ou ultérieur.",
+    "La partie ordinateur nécessite Windows 10 version 2004 ou ultérieure (64 bits), macOS 13 ou ultérieur, ou un ordinateur Linux 64 bits avec BlueZ. La partie téléphone nécessite Android 9 ou ultérieur.",
   "limits.unsigned":
     "Edgepad.exe n’est pas signé numériquement, donc SmartScreen avertit au premier lancement.",
   "limits.gamepad":
@@ -241,7 +241,7 @@ const home = {
   "get.laptopStep4":
     "Facultatif : installez ViGEmBus si vous voulez que la manette pilote un vrai contrôleur. Tout le reste fonctionne sans.",
   "get.phone": "Téléphone",
-  "get.phoneRequirement": "Android 10+",
+  "get.phoneRequirement": "Android 9+",
   "get.phoneStep1":
     "Téléchargez-le et ouvrez-le. Si le navigateur ou Android avertit, autorisez : Télécharger quand même, puis Paramètres pour autoriser l’installation, puis Installer quand même si Play Protect le demande.",
   "get.phoneStep2":

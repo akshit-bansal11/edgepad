@@ -20,7 +20,7 @@ const home = {
   "facts.protocol": "Protocolo",
   "facts.protocolValue": "Versão {protocol}",
   "facts.phone": "Celular",
-  "facts.phoneValue": "Kotlin, Android 10+",
+  "facts.phoneValue": "Kotlin, Android 9+",
   "facts.laptop": "Notebook",
   "facts.laptopValue": "Windows, Mac e Linux",
 
@@ -192,9 +192,9 @@ const home = {
   "limits.release":
     "Celular e notebook precisam ser da mesma versão. Uma metade 6.x fala o protocolo 7, recusa uma metade mais antiga e diz qual lado atualizar.",
   "limits.system":
-    "Alguns recursos dependem do sistema: o celular mostra avisos do notebook apenas de Windows e Linux, a webcam precisa do Windows 11, os perfis por app funcionam no Windows, Mac e Linux com X11, e o painel da área de transferência Win+Alt+V é do Windows.",
+    "Alguns recursos dependem do sistema: o celular mostra avisos do notebook apenas de Windows e Linux, no Android 9 o celular não consegue enviar o som para o notebook, os perfis por app funcionam no Windows, Mac e Linux com X11, e o painel da área de transferência Win+Alt+V é do Windows. No Windows 10, a webcam é uma câmera que o Zoom, o Teams e os navegadores veem, mas o app Câmera do Windows não.",
   "limits.requirements":
-    "A parte do notebook precisa do Windows 10 versão 2004 ou posterior (64 bits), macOS 13 ou posterior, ou um notebook Linux 64 bits com BlueZ. A parte do celular precisa do Android 10 ou posterior.",
+    "A parte do notebook precisa do Windows 10 versão 2004 ou posterior (64 bits), macOS 13 ou posterior, ou um notebook Linux 64 bits com BlueZ. A parte do celular precisa do Android 9 ou posterior.",
   "limits.unsigned":
     "O Edgepad.exe não tem assinatura de código, então o SmartScreen avisa na primeira vez que você o executa.",
   "limits.gamepad":
@@ -241,7 +241,7 @@ const home = {
   "get.laptopStep4":
     "Opcional: instale o ViGEmBus se quiser que o gamepad atue como um controle real. Todo o resto funciona sem ele.",
   "get.phone": "Celular",
-  "get.phoneRequirement": "Android 10+",
+  "get.phoneRequirement": "Android 9+",
   "get.phoneStep1":
     "Baixe e abra o arquivo. Se o navegador ou o Android avisar, permita: “Fazer o download mesmo assim”, depois “Configurações” para permitir a instalação e “Instalar assim mesmo” se o Play Protect perguntar.",
   "get.phoneStep2":

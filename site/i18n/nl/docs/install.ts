@@ -65,7 +65,7 @@ const install = {
     "De app is één op zichzelf staand bestand, dus .NET hoeft niet te worden geïnstalleerd. Hij heeft BlueZ nodig voor Bluetooth, `wpctl` (PipeWire) of `pactl` voor de volumeregelaar, systemd-logind voor Vergrendelen en helderheid, en `xdg-open` voor macro’s die een bestand, map of webadres openen en voor Logboek openen en Documentatie. `wl-copy` op Wayland of `xclip` op X11 is optioneel, voor het typen van tekst die geen gewone ASCII is. GNOME heeft de extensie AppIndicator nodig om het pictogram in het meldingsgebied te tonen.",
   "docs.install.linuxTestingNote":
     "Op Wayland draait Annoteren onder XWayland en kan de compositor zijn verzoek om altijd bovenaan te blijven negeren, dus het is niet gegarandeerd: de telefoon toont de tegel Annoteren alleen wanneer het kan werken. De sneltoetsen voor Taakweergave, bureaublad tonen, zoeken, meldingen en bureaubladen wisselen verschillen per bureaubladomgeving; de tabellen voor GNOME en KDE zijn uit het hoofd opgeschreven en niet gecontroleerd, en op elke andere bureaubladomgeving doen die acties niets. `docs/LINUX.md` in de repository somt alles op wat nog niet werkend is gezien.",
-  "docs.install.phoneVersionBadge": "Android 10 of later",
+  "docs.install.phoneVersionBadge": "Android 9 of later",
   "docs.install.phoneStep1":
     "Download {file} op de telefoon en open het. Als de browser waarschuwt dat dit soort bestand je apparaat kan schaden, tik dan op **Toch downloaden**.",
   "docs.install.phoneStep2":

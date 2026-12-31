@@ -20,7 +20,7 @@ const home = {
   "facts.protocol": "Протокол",
   "facts.protocolValue": "Версия {protocol}",
   "facts.phone": "Телефон",
-  "facts.phoneValue": "Kotlin, Android 10+",
+  "facts.phoneValue": "Kotlin, Android 9+",
   "facts.laptop": "Ноутбук",
   "facts.laptopValue": "Windows, Mac и Linux",
 
@@ -192,9 +192,9 @@ const home = {
   "limits.release":
     "Телефон и ноутбук должны быть из одного выпуска. Половина 6.x говорит на протоколе 7, отклоняет более старую и сообщает, какую сторону обновить.",
   "limits.system":
-    "Некоторые функции зависят от системы: уведомления ноутбука телефон показывает только из Windows и Linux, веб-камере нужна Windows 11, профили приложений работают в Windows, macOS и Linux с X11, а панель буфера обмена Win+Alt+V есть в Windows.",
+    "Некоторые функции зависят от системы: уведомления ноутбука телефон показывает только из Windows и Linux, на Android 9 телефон не может передавать свой звук на ноутбук, профили приложений работают в Windows, macOS и Linux с X11, а панель буфера обмена Win+Alt+V есть в Windows. В Windows 10 веб-камеру видят Zoom, Teams и браузеры, но не приложение «Камера» Windows.",
   "limits.requirements":
-    "Ноутбучной части требуется Windows 10 версии 2004 или новее (64-bit), macOS 13 или новее либо 64-битный Linux с BlueZ. Телефонной части нужен Android 10 или новее.",
+    "Ноутбучной части требуется Windows 10 версии 2004 или новее (64-bit), macOS 13 или новее либо 64-битный Linux с BlueZ. Телефонной части нужен Android 9 или новее.",
   "limits.unsigned":
     "Edgepad.exe не имеет цифровой подписи кода, поэтому при первом запуске SmartScreen показывает предупреждение.",
   "limits.gamepad":
@@ -241,7 +241,7 @@ const home = {
   "get.laptopStep4":
     "По желанию: установите ViGEmBus, если хотите, чтобы геймпад работал как настоящий контроллер. Всё остальное работает и без него.",
   "get.phone": "Телефон",
-  "get.phoneRequirement": "Android 10+",
+  "get.phoneRequirement": "Android 9+",
   "get.phoneStep1":
     "Скачайте и откройте файл. Если браузер или Android покажет предупреждение, разрешите: «Всё равно скачать», затем в «Настройках» разрешите установку, а если спросит Play Protect — нажмите «Всё равно установить».",
   "get.phoneStep2":

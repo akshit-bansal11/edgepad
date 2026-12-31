@@ -65,7 +65,7 @@ const install = {
     "앱은 필요한 것이 모두 들어 있는 단일 파일이라 .NET을 설치할 필요가 없어요. 블루투스에는 BlueZ가, 볼륨 다이얼에는 `wpctl`(PipeWire) 또는 `pactl`이, 잠금과 밝기에는 systemd-logind가, 파일이나 폴더, 웹 주소를 여는 매크로와 로그 열기, 문서에는 `xdg-open`이 필요해요. 일반 ASCII가 아닌 텍스트를 입력하려면 Wayland에서는 `wl-copy`를, X11에서는 `xclip`을 선택적으로 쓸 수 있어요. GNOME에서 알림 영역 아이콘을 표시하려면 AppIndicator 확장이 필요해요.",
   "docs.install.linuxTestingNote":
     "Wayland에서는 필기가 XWayland에서 실행되고 컴포지터가 항상 위에 표시해 달라는 요청을 무시할 수 있어서, 최선을 다해 처리하는 수준이에요. 휴대전화에는 필기가 실제로 동작할 때만 필기 타일이 나타나요. 작업 보기, 바탕 화면 보기, 검색, 알림, 데스크톱 전환의 바로 가기는 데스크톱마다 달라요. GNOME과 KDE 표는 기억을 더듬어 작성한 것이라 확인되지 않았고, 그 밖의 데스크톱에서는 이 동작들이 아무것도 하지 않아요. 저장소의 `docs/LINUX.md`에 아직 동작하는 것을 보지 못한 항목이 모두 정리되어 있어요.",
-  "docs.install.phoneVersionBadge": "Android 10 이상",
+  "docs.install.phoneVersionBadge": "Android 9 이상",
   "docs.install.phoneStep1":
     "휴대전화에서 {file} 내려받아 여세요. 브라우저가 이런 종류의 파일이 기기에 해를 끼칠 수 있다고 경고하면 **그래도 다운로드**를 탭하세요.",
   "docs.install.phoneStep2":

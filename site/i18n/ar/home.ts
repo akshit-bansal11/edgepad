@@ -20,7 +20,7 @@ const home = {
   "facts.protocol": "البروتوكول",
   "facts.protocolValue": "الإصدار {protocol}",
   "facts.phone": "الهاتف",
-  "facts.phoneValue": "لغة Kotlin، نظام \u2066Android 10+\u2069",
+  "facts.phoneValue": "لغة Kotlin، نظام \u2066Android 9+\u2069",
   "facts.laptop": "اللابتوب",
   "facts.laptopValue": "أنظمة Windows وMac وLinux",
 
@@ -192,9 +192,9 @@ const home = {
   "limits.release":
     "يجب أن يكون الهاتف والحاسوب من الإصدار نفسه. النصف 6.x يتحدث البروتوكول 7 ويرفض النصف الأقدم ويذكر أي طرف يجب تحديثه.",
   "limits.system":
-    "تعتمد بعض الميزات على النظام: لا يعرض الهاتف إشعارات الحاسوب إلا من Windows وLinux، وتتطلب كاميرا الويب Windows 11، وتعمل ملفات التطبيقات على Windows وMac وLinux مع X11، ولوحة الحافظة Win+Alt+V خاصة بـ Windows.",
+    "تعتمد بعض الميزات على النظام: لا يعرض الهاتف إشعارات الحاسوب إلا من Windows وLinux، ولا يستطيع الهاتف على Android 9 إرسال صوته إلى الحاسوب، وتعمل ملفات التطبيقات على Windows وMac وLinux مع X11، ولوحة الحافظة Win+Alt+V خاصة بـ Windows. على Windows 10 تكون كاميرا الويب كاميرا تراها Zoom وTeams والمتصفحات، لكن تطبيق «الكاميرا» في Windows لا يراها.",
   "limits.requirements":
-    "يحتاج نصف اللابتوب إلى Windows 10 الإصدار 2004 أو أحدث (64 بت)، أو macOS 13 أو أحدث، أو لابتوب Linux 64 بت مع BlueZ. ويحتاج نصف الهاتف إلى Android 10 أو أحدث.",
+    "يحتاج نصف اللابتوب إلى Windows 10 الإصدار 2004 أو أحدث (64 بت)، أو macOS 13 أو أحدث، أو لابتوب Linux 64 بت مع BlueZ. ويحتاج نصف الهاتف إلى Android 9 أو أحدث.",
   "limits.unsigned":
     "ملف Edgepad.exe غير موقّع بشهادة برمجية، لذلك يحذّر SmartScreen عند تشغيله لأول مرة.",
   "limits.gamepad":
@@ -240,7 +240,7 @@ const home = {
   "get.laptopStep4":
     "اختياري: ثبّت ViGEmBus إذا أردت أن تقود ذراع الألعاب وحدة تحكم حقيقية. وكل شيء آخر يعمل من دونه.",
   "get.phone": "الهاتف",
-  "get.phoneRequirement": "\u2066Android 10+\u2069",
+  "get.phoneRequirement": "\u2066Android 9+\u2069",
   "get.phoneStep1":
     "نزّله وافتحه. إذا حذّر المتصفح أو Android، فاسمح له: «التنزيل على أي حال»، ثم «الإعدادات» للسماح بالتثبيت، ثم «التثبيت على أي حال» إذا سأل Play Protect.",
   "get.phoneStep2":

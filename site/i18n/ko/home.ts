@@ -20,7 +20,7 @@ const home = {
   "facts.protocol": "프로토콜",
   "facts.protocolValue": "버전 {protocol}",
   "facts.phone": "휴대전화",
-  "facts.phoneValue": "Kotlin, Android 10 이상",
+  "facts.phoneValue": "Kotlin, Android 9 이상",
   "facts.laptop": "노트북",
   "facts.laptopValue": "Windows, Mac, Linux",
 
@@ -191,9 +191,9 @@ const home = {
   "limits.release":
     "휴대전화와 노트북은 같은 릴리스여야 해요. 6.x 쪽은 프로토콜 7을 쓰며, 이전 쪽을 거부하고 어느 쪽을 업데이트할지 알려 줘요.",
   "limits.system":
-    "일부 기능은 시스템에 따라 달라요. 휴대전화에는 Windows와 Linux 노트북의 알림만 표시되고, 웹캠은 Windows 11이 필요하며, 앱 프로필은 Windows, Mac, X11 Linux에서 작동하고, Win+Alt+V 클립보드 패널은 Windows에 있어요.",
+    "일부 기능은 시스템에 따라 달라요. 휴대전화에는 Windows와 Linux 노트북의 알림만 표시되고, Android 9에서는 휴대전화 소리를 노트북으로 보낼 수 없으며, 앱 프로필은 Windows, Mac, X11 Linux에서 작동하고, Win+Alt+V 클립보드 패널은 Windows에 있어요. Windows 10에서 웹캠은 Zoom, Teams, 브라우저에는 보이지만 Windows 카메라 앱에는 보이지 않아요.",
   "limits.requirements":
-    "노트북 앱은 Windows 10 버전 2004 이상(64비트), macOS 13 이상, 또는 BlueZ가 있는 64비트 Linux 노트북이 필요해요. 휴대전화 앱은 Android 10 이상이 필요해요.",
+    "노트북 앱은 Windows 10 버전 2004 이상(64비트), macOS 13 이상, 또는 BlueZ가 있는 64비트 Linux 노트북이 필요해요. 휴대전화 앱은 Android 9 이상이 필요해요.",
   "limits.unsigned":
     "Edgepad.exe는 코드 서명이 되어 있지 않아 처음 실행할 때 SmartScreen 경고가 떠요.",
   "limits.gamepad":
@@ -240,7 +240,7 @@ const home = {
   "get.laptopStep4":
     "선택 사항: 게임패드를 실제 컨트롤러로 쓰고 싶다면 ViGEmBus를 설치하세요. 그 밖의 모든 기능은 없어도 동작해요.",
   "get.phone": "휴대전화",
-  "get.phoneRequirement": "Android 10 이상",
+  "get.phoneRequirement": "Android 9 이상",
   "get.phoneStep1":
     "파일을 내려받아 여세요. 브라우저나 Android가 경고를 띄우면 허용해 주세요. ‘무시하고 다운로드’를 누르고, ‘설정’에서 설치를 허용한 뒤, Play 프로텍트가 물으면 ‘무시하고 설치’를 선택하세요.",
   "get.phoneStep2":

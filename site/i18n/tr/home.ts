@@ -20,7 +20,7 @@ const home = {
   "facts.protocol": "Protokol",
   "facts.protocolValue": "Sürüm {protocol}",
   "facts.phone": "Telefon",
-  "facts.phoneValue": "Kotlin, Android 10+",
+  "facts.phoneValue": "Kotlin, Android 9+",
   "facts.laptop": "Bilgisayar",
   "facts.laptopValue": "Windows, Mac ve Linux",
 
@@ -192,9 +192,9 @@ const home = {
   "limits.release":
     "Telefon ve dizüstü aynı sürümden olmalı. 6.x yarısı protokol 7 konuşur, eski yarıyı reddeder ve hangi tarafın güncelleneceğini söyler.",
   "limits.system":
-    "Bazı özellikler sisteme bağlıdır: telefon dizüstü bildirimlerini yalnızca Windows ve Linux’tan gösterir, web kamerası Windows 11 ister, uygulama profilleri Windows, Mac ve X11’li Linux’ta çalışır, Win+Alt+V pano paneli Windows’tadır.",
+    "Bazı özellikler sisteme bağlıdır: telefon dizüstü bildirimlerini yalnızca Windows ve Linux’tan gösterir, Android 9’da telefon sesini dizüstüne gönderemez, uygulama profilleri Windows, Mac ve X11’li Linux’ta çalışır, Win+Alt+V pano paneli Windows’tadır. Windows 10’da web kamerasını Zoom, Teams ve tarayıcılar görür, ancak Windows Kamera uygulaması görmez.",
   "limits.requirements":
-    "Bilgisayar tarafı için Windows 10 sürüm 2004 veya üzeri (64 bit), macOS 13 veya üzeri ya da BlueZ içeren 64 bit bir Linux bilgisayar gerekir. Telefon tarafı için Android 10 veya üzeri gerekir.",
+    "Bilgisayar tarafı için Windows 10 sürüm 2004 veya üzeri (64 bit), macOS 13 veya üzeri ya da BlueZ içeren 64 bit bir Linux bilgisayar gerekir. Telefon tarafı için Android 9 veya üzeri gerekir.",
   "limits.unsigned":
     "Edgepad.exe kod imzalı değildir, bu yüzden ilk kez çalıştırdığınızda SmartScreen uyarı verir.",
   "limits.gamepad":
@@ -241,7 +241,7 @@ const home = {
   "get.laptopStep4":
     "İsteğe bağlı: oyun kumandasının gerçek bir denetleyici gibi çalışmasını istiyorsanız ViGEmBus’ı kurun. Diğer her şey onsuz çalışır.",
   "get.phone": "Telefon",
-  "get.phoneRequirement": "Android 10+",
+  "get.phoneRequirement": "Android 9+",
   "get.phoneStep1":
     "İndirin ve açın. Tarayıcı veya Android uyarı verirse izin verin: Yine de indir, ardından yüklemeye izin vermek için Ayarlar, Play Protect sorarsa Yine de yükle.",
   "get.phoneStep2":

@@ -20,7 +20,7 @@ const home = {
   "facts.protocol": "Protokoll",
   "facts.protocolValue": "Version {protocol}",
   "facts.phone": "Handy",
-  "facts.phoneValue": "Kotlin, Android 10+",
+  "facts.phoneValue": "Kotlin, Android 9+",
   "facts.laptop": "Laptop",
   "facts.laptopValue": "Windows, Mac und Linux",
 
@@ -192,9 +192,9 @@ const home = {
   "limits.release":
     "Handy und Laptop müssen aus demselben Release stammen. Eine 6.x-Hälfte spricht Protokoll 7, lehnt eine ältere Hälfte ab und sagt, welche Seite aktualisiert werden muss.",
   "limits.system":
-    "Manche Funktionen hängen vom System ab: Laptop-Benachrichtigungen zeigt das Handy nur von Windows und Linux, die Webcam braucht Windows 11, App-Profile funktionieren unter Windows, Mac und Linux mit X11, und das Zwischenablage-Fenster mit Win+Alt+V gibt es unter Windows.",
+    "Manche Funktionen hängen vom System ab: Laptop-Benachrichtigungen zeigt das Handy nur von Windows und Linux, unter Android 9 kann das Handy seinen Ton nicht an den Laptop senden, App-Profile funktionieren unter Windows, Mac und Linux mit X11, und das Zwischenablage-Fenster mit Win+Alt+V gibt es unter Windows. Unter Windows 10 ist die Webcam eine Kamera, die Zoom, Teams und Browser sehen, die Windows-Kamera-App aber nicht.",
   "limits.requirements":
-    "Die Laptop-Seite benötigt Windows 10 Version 2004 oder neuer (64-Bit), macOS 13 oder neuer oder einen 64-Bit-Linux-Laptop mit BlueZ. Die Handy-Seite benötigt Android 10 oder neuer.",
+    "Die Laptop-Seite benötigt Windows 10 Version 2004 oder neuer (64-Bit), macOS 13 oder neuer oder einen 64-Bit-Linux-Laptop mit BlueZ. Die Handy-Seite benötigt Android 9 oder neuer.",
   "limits.unsigned":
     "Edgepad.exe ist nicht code-signiert, daher warnt SmartScreen beim ersten Start.",
   "limits.gamepad":
@@ -241,7 +241,7 @@ const home = {
   "get.laptopStep4":
     "Optional: Installiere ViGEmBus, wenn das Gamepad einen echten Controller steuern soll. Alles andere funktioniert auch ohne.",
   "get.phone": "Handy",
-  "get.phoneRequirement": "Android 10+",
+  "get.phoneRequirement": "Android 9+",
   "get.phoneStep1":
     "Herunterladen und öffnen. Falls der Browser oder Android warnt, zulassen: „Trotzdem herunterladen“, dann „Einstellungen“, um die Installation zu erlauben, und „Trotzdem installieren“, falls Play Protect fragt.",
   "get.phoneStep2":

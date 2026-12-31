@@ -64,7 +64,7 @@ const install = {
     "アプリは自己完結した単一ファイルなので、.NETをインストールする必要はありません。BluetoothにはBlueZ、音量ダイヤルには`wpctl`（PipeWire）か`pactl`、ロックと明るさにはsystemd-logind、ファイル、フォルダ、ウェブアドレスを開くマクロと「ログを開く」と「ドキュメント」には`xdg-open`が必要です。Wayland上の`wl-copy`またはX11上の`xclip`は任意で、ASCII以外のテキストを入力するためのものです。GNOMEは、タスクトレイのアイコンを表示するためにAppIndicator拡張が必要です。",
   "docs.install.linuxTestingNote":
     "Waylandでは、書き込みはXWayland上で動作し、コンポジターが常に手前に表示する要求を無視することがあるため、できる範囲での動作になります。スマホに書き込みタイルが表示されるのは、動作できるときだけです。タスクビュー、デスクトップを表示、検索、通知、デスクトップの切り替えのショートカットは、デスクトップごとに異なります。GNOMEとKDEの表は記憶から書いたもので未確認で、ほかのデスクトップではこれらの動作は何もしません。リポジトリ内の`docs/LINUX.md`に、動作が確認できていないすべてが一覧されています。",
-  "docs.install.phoneVersionBadge": "Android 10以降",
+  "docs.install.phoneVersionBadge": "Android 9以降",
   "docs.install.phoneStep1":
     "スマホで{file}をダウンロードして開いてください。ブラウザがこの種類のファイルはデバイスに害を及ぼす可能性があると警告した場合は、**このままダウンロード**をタップしてください。",
   "docs.install.phoneStep2":
