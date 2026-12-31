@@ -1193,4 +1193,7 @@
   <data name="Bar_AllowBrightness" xml:space="preserve">
     <value>Sta dit toe op de telefoon: daar staat een melding.</value>
   </data>
+  <data name="Screen_Allow" xml:space="preserve">
+    <value>Telefoons dit scherm laten zien</value>
+  </data>
 </root>

@@ -1212,4 +1212,7 @@
   <data name="Bar_AllowBrightness" xml:space="preserve">
     <value>फ़ोन पर इसकी अनुमति दें: वहाँ एक सूचना है।</value>
   </data>
+  <data name="Screen_Allow" xml:space="preserve">
+    <value>फ़ोन को यह स्क्रीन देखने दें</value>
+  </data>
 </root>

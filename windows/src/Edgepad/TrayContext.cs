@@ -137,6 +137,7 @@ internal sealed partial class TrayContext : ApplicationContext
     private readonly TrayMenu camerasMenu = new(withHeader: false);
     private readonly MenuRow phoneCameraRow = new(Strings.Menu_PhoneCamera, Icons.Camera) { CheckOnClick = true, Switch = true };
     private readonly MenuRow laptopCameraRow = new(Strings.Camera_Allow, Icons.Camera) { CheckOnClick = true, Switch = true };
+    private readonly MenuRow screenAllowRow = new(Strings.Screen_Allow, Icons.Eye) { CheckOnClick = true, Switch = true };
     private readonly MenuRow cameraSetupRow = new(Strings.Menu_CameraSetup, Icons.Download) { Available = false };
     private readonly MenuRow displayGroup = new(Strings.Menu_Group_Display, Icons.Expand) { Available = false };
     private readonly TrayMenu displayMenu = new(withHeader: false);
@@ -349,6 +350,7 @@ internal sealed partial class TrayContext : ApplicationContext
             camerasMenu.Dispose();
             phoneCameraRow.Dispose();
             laptopCameraRow.Dispose();
+            screenAllowRow.Dispose();
             cameraSetupRow.Dispose();
             displayGroup.Dispose();
             displayMenu.Dispose();

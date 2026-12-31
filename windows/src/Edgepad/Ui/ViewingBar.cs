@@ -64,15 +64,12 @@ internal sealed partial class ViewingBar : TopmostForm
             tip = new ToolTip();
             tip.SetToolTip(close, Strings.Viewing_Hide);
 
-            // The view goes on with nothing on the screen. Only for the person at this computer: a click or a key the
-            // phone sends is injected input, and must not take away what says that it is watching.
+            // The view goes on with nothing on the screen. The phone's click counts too: it already has the laptop's mouse,
+            // and the tray's mark and Stop row stay for the whole view.
             close.Click += (_, _) =>
             {
-                if (!Injected())
-                {
-                    putAway = true;
-                    Hide();
-                }
+                putAway = true;
+                Hide();
             };
             Controls.Add(close);
         }
@@ -92,16 +89,8 @@ internal sealed partial class ViewingBar : TopmostForm
     [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
     internal Func<nint, bool> Cloaked { get; set; } = IsCloaked;
 
-    /// <summary>Whether the input being handled was made by a program; a seam for tests.</summary>
-    [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
-    internal Func<bool> Injected { get; set; } = IsInjected;
-
     /// <summary>The person took the card off the screen with its cross: it counts as seen for the rest of this view.</summary>
     public bool PutAway => putAway;
-
-    private static bool IsInjected() => GetCurrentInputMessageSource(out var source) && source.Origin == InjectedOrigin;
-
-    private const int InjectedOrigin = 2; // IMO_INJECTED
 
     private static bool IsCloaked(nint window) =>
         DwmGetWindowAttribute(window, CloakedAttribute, out var cloak, sizeof(int)) < 0 || cloak != 0;
@@ -270,18 +259,6 @@ internal sealed partial class ViewingBar : TopmostForm
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static partial bool GetWindowRect(nint window, out Box box);
-
-    [LibraryImport("user32.dll")]
-    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static partial bool GetCurrentInputMessageSource(out InputSource source);
-
-    [StructLayout(LayoutKind.Sequential)]
-    private struct InputSource
-    {
-        public int Device;
-        public int Origin;
-    }
 
     [LibraryImport("dwmapi.dll")]
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]

@@ -72,12 +72,12 @@ internal sealed partial class ScreenStreamer
         session.Monitor is { } monitor ? DisplayPaths.ShownBy(monitor) : null,
         screen);
 
-    // MODE laptop only with the driver missing, then the phone closes; closing first could lose the record on its way.
-    private void SayNoDriver()
+    // The one record of a view that shows nothing, then the phone closes; closing first could lose it on its way.
+    private void SayAndClose(MediaType type, byte[] payload)
     {
         try
         {
-            frames.SendRaw(MediaWire.Encode(MediaType.Mode, [(byte)SecondScreenMode.LaptopOnly, MediaWire.ModeNoDriver]));
+            frames.SendRaw(MediaWire.Encode(type, payload));
             var until = Environment.TickCount64 + NoDriverWaitMs;
             while (!Over && Environment.TickCount64 < until)
             {

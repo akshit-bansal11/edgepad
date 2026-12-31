@@ -47,7 +47,14 @@ public sealed class NoDriverViewTests
     }
 
     [Fact]
-    public void WithoutTheDriverNothingIsSharedAndThePhoneIsToldSo()
+    public void WithoutTheDriverNothingIsSharedAndThePhoneIsToldSo() =>
+        NothingIsShared(switchedOff: false, MediaWire.Encode(MediaType.Mode, [0, MediaWire.ModeNoDriver]));
+
+    [Fact]
+    public void WithTheOwnersSwitchOffTheViewIsRefused() =>
+        NothingIsShared(switchedOff: true, MediaWire.Encode(MediaType.State, [(byte)MediaCode.Stopped]));
+
+    private static void NothingIsShared(bool switchedOff, byte[] said)
     {
         using var phone = new Phone(MediaWire.Encode(MediaType.Request, [0x80, 0x07, 0x38, 0x04]));
         using var sent = new MemoryStream();
@@ -58,7 +65,7 @@ public sealed class NoDriverViewTests
         try
         {
             var streamer = new ScreenStreamer(
-                new FrameStream(phone, sent), "Pixel", ui, null, () => false,
+                new FrameStream(phone, sent), "Pixel", ui, null, () => switchedOff, () => false,
                 phone.Closed.Set, _ => { }, TestContext.Current.CancellationToken)
             {
                 Second = (_, _, _) => (null, Task.CompletedTask),
@@ -70,9 +77,9 @@ public sealed class NoDriverViewTests
             LiveViews.Shared.Changed -= Count;
         }
 
-        // No bar, no view, and only MODE: laptop only, driver missing.
+        // No bar, no view, and only the one record.
         Assert.Equal(0, ui.Posts);
         Assert.Equal(0, views);
-        Assert.Equal(MediaWire.Encode(MediaType.Mode, [0, MediaWire.ModeNoDriver]), sent.ToArray());
+        Assert.Equal(said, sent.ToArray());
     }
 }

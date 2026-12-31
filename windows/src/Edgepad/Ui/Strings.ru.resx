@@ -1212,4 +1212,7 @@
   <data name="Bar_AllowBrightness" xml:space="preserve">
     <value>Разрешите это на телефоне: там есть уведомление.</value>
   </data>
+  <data name="Screen_Allow" xml:space="preserve">
+    <value>Разрешить телефонам видеть этот экран</value>
+  </data>
 </root>

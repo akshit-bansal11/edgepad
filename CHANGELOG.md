@@ -6,6 +6,7 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ### Added
 
+- **A tray switch, Let phones see this screen** (Windows), on by default. Stop on the laptop now ends only the view that is on; this switch is what lasts.
 - **Phone: Android 9 is supported.** The minimum is now Android 9 (API 28). Saving asks for storage access there, at the first save. The phone's own sound cannot be sent to a laptop from Android 9, and Stats shows no thermal state.
 - **Mirror, Camera and Act as display** are tiles on Controls. Camera takes a photo of the laptop's camera into Pictures/Edgepad and records it into Movies/Edgepad, without sound. The bar over the laptop's screen hides after 3 seconds; swipe down from the top to bring it back.
 - **Act as display** on the phone: a button for Laptop only, Phone only, Extend and Duplicate, over Wi-Fi or USB. It appears only when the laptop offers it.

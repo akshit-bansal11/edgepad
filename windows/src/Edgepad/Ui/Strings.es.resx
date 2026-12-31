@@ -1212,4 +1212,7 @@ Se olvidaron los teléfonos de confianza, pero no se pudo restablecer el PIN: no
   <data name="Bar_AllowBrightness" xml:space="preserve">
     <value>Permítelo en el teléfono: hay una notificación.</value>
   </data>
+  <data name="Screen_Allow" xml:space="preserve">
+    <value>Permitir que los teléfonos vean esta pantalla</value>
+  </data>
 </root>

@@ -6,7 +6,7 @@ namespace Edgepad.Tests;
 public sealed class ViewingBarTests
 {
     [Fact]
-    public void TheCrossTakesTheCardOffTheScreenAndOnlyForThePersonHere()
+    public void TheCrossTakesTheCardOffTheScreenAndTheViewStaysListed()
     {
         Exception? failed = null;
         var thread = new Thread(() =>
@@ -14,19 +14,15 @@ public sealed class ViewingBarTests
             try
             {
                 var stops = 0;
-                var bar = new ViewingBar("Pixel", () => stops++, cross: true) { Injected = () => true };
+                using var view = Edgepad.Streaming.LiveViews.Shared.Begin("Pixel", () => stops++);
+                var bar = new ViewingBar("Pixel", () => stops++, cross: true);
                 bar.Show();
                 // Topmost by its style: Form.TopMost would have WinForms give it the keyboard when shown.
                 Assert.IsAssignableFrom<TopmostForm>(bar);
                 Assert.False(bar.TopMost);
                 var cross = bar.Controls.OfType<Button>().Single(b => b.AccessibleName == Strings.Viewing_Hide);
 
-                // The phone's own click leaves the card where it is.
-                cross.PerformClick();
-                Assert.True(bar.Visible);
-                Assert.False(bar.PutAway);
-
-                bar.Injected = () => false;
+                // A click from the phone's trackpad is the same click: there is nothing that tells them apart here.
                 cross.PerformClick();
                 Assert.False(bar.Visible);
                 Assert.True(bar.PutAway);
@@ -39,6 +35,8 @@ public sealed class ViewingBarTests
 
                 bar.Dismiss();
                 Assert.Equal(0, stops);
+                // What the tray's mark and Stop row are made from.
+                Assert.Contains(view, Edgepad.Streaming.LiveViews.Shared.All);
             }
             catch (Exception e)
             {

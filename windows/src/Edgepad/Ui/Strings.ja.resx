@@ -1212,4 +1212,7 @@ Wi-FiとUSBのペアリングの登録を解除できませんでした。ファ
   <data name="Bar_AllowBrightness" xml:space="preserve">
     <value>スマホで許可してください。通知が届いています。</value>
   </data>
+  <data name="Screen_Allow" xml:space="preserve">
+    <value>スマートフォンにこの画面の表示を許可</value>
+  </data>
 </root>

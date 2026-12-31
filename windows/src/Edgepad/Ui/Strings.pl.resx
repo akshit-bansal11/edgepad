@@ -1212,4 +1212,7 @@ Zaufane telefony zapomniano, ale nie udało się zresetować PIN: nie można by�
   <data name="Bar_AllowBrightness" xml:space="preserve">
     <value>Zezwól na to na telefonie: jest tam powiadomienie.</value>
   </data>
+  <data name="Screen_Allow" xml:space="preserve">
+    <value>Pozwól telefonom widzieć ten ekran</value>
+  </data>
 </root>

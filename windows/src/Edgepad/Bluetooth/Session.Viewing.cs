@@ -296,6 +296,7 @@ internal sealed partial class Session
             link.Label,
             ui,
             dispatcher.Platform as WindowsPlatform,
+            () => !ScreenSwitch.In(pin.Folder).Enabled,
             () => !Holds(socket, kind),
             socket.Dispose,
             ScreenAsking,

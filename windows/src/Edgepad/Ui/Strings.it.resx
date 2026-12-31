@@ -1212,4 +1212,7 @@ I telefoni autorizzati sono stati dimenticati, ma non è stato possibile reimpos
   <data name="Bar_AllowBrightness" xml:space="preserve">
     <value>Consentilo sul telefono: c’è una notifica.</value>
   </data>
+  <data name="Screen_Allow" xml:space="preserve">
+    <value>Consenti ai telefoni di vedere questo schermo</value>
+  </data>
 </root>

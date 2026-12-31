@@ -1212,4 +1212,7 @@ Die vertrauten Handys wurden vergessen, aber die PIN konnte nicht zurückgesetzt
   <data name="Bar_AllowBrightness" xml:space="preserve">
     <value>Auf dem Telefon erlauben: Dort ist eine Benachrichtigung.</value>
   </data>
+  <data name="Screen_Allow" xml:space="preserve">
+    <value>Handys diesen Bildschirm sehen lassen</value>
+  </data>
 </root>

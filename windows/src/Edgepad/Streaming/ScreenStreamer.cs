@@ -20,6 +20,7 @@ internal sealed partial class ScreenStreamer(
     string phone,
     SynchronizationContext ui,
     WindowsPlatform? platform,
+    Func<bool> switchedOff,
     Func<bool> replaced,
     Action close,
     Action<bool> asking,
@@ -62,6 +63,9 @@ internal sealed partial class ScreenStreamer(
     private volatile bool stopAsked;
 
     private void Stop() => stopAsked = true;
+
+    // Stop, or the owner's switch: either ends the view.
+    private bool Stopped => stopAsked || switchedOff();
     private volatile bool readerDone;
     private volatile int delay = UnknownDelay;
     private int maxWidth;
@@ -134,6 +138,12 @@ internal sealed partial class ScreenStreamer(
 
     private void Send()
     {
+        if (switchedOff())
+        {
+            SayAndClose(MediaType.State, [(byte)MediaCode.Stopped]);
+            return;
+        }
+
         if (Second is not null)
         {
             try
@@ -149,7 +159,7 @@ internal sealed partial class ScreenStreamer(
             // Nothing is shared without the driver: no bar, no picture, only the word that it is missing.
             if (view is null)
             {
-                SayNoDriver();
+                SayAndClose(MediaType.Mode, [(byte)SecondScreenMode.LaptopOnly, MediaWire.ModeNoDriver]);
                 return;
             }
         }
@@ -240,7 +250,7 @@ internal sealed partial class ScreenStreamer(
                 platform.Unaimed = null;
             }
 
-            EndSecond(replaced(), stopAsked);
+            EndSecond(replaced(), Stopped);
 
             // Posted after the one that shows it, so the bar exists by the time this runs.
             ui.Post(_ => bar?.Dismiss(), null);
@@ -338,7 +348,7 @@ internal sealed partial class ScreenStreamer(
             while (!Over)
             {
                 var now = Environment.TickCount64;
-                if (stopAsked)
+                if (Stopped)
                 {
                     TrySendState(MediaCode.Stopped);
                     return;
@@ -641,7 +651,7 @@ internal sealed partial class ScreenStreamer(
     // On the capture's thread. Asked again as each record leaves: a lock between two looks sends nothing.
     private void SendAudio(byte[] pcm) => postAudio?.Invoke(
         MediaWire.Encode(MediaType.Audio, pcm),
-        () => soundAsked && !stopAsked && !replaced() && DesktopGate.Now() == LockState.Open);
+        () => soundAsked && !Stopped && !replaced() && DesktopGate.Now() == LockState.Open);
 
     // For the log: the lock and the bar, never what is on the screen or a device name.
     private string WhyBlocked(LockState state, ViewingBar bar, CapturedScreen? screen) =>
@@ -649,7 +659,7 @@ internal sealed partial class ScreenStreamer(
         + $"bar {screen is { } shown && BarShown(bar, shown)}";
 
     private bool MayLeave(ViewingBar bar, CapturedScreen? screen, LockState state) => ViewGate.MayLeave(
-        stopAsked,
+        Stopped,
         replaced(),
         state,
         screen,

@@ -149,6 +149,7 @@ internal sealed partial class TrayContext
 
         camerasMenu.Items.Add(phoneCameraRow);
         camerasMenu.Items.Add(laptopCameraRow);
+        camerasMenu.Items.Add(screenAllowRow);
         camerasMenu.Items.Add(cameraSetupRow);
         camerasGroup.DropDown = camerasMenu;
         camerasMenu.Opening += (_, _) => camerasMenu.Restyle();
@@ -201,6 +202,7 @@ internal sealed partial class TrayContext
         driverRow.Click += (_, _) => Open(DriverUrl, Strings.What_DriverPage);
         phoneCameraRow.Click += (_, _) => SetPhoneCamera(phoneCameraRow.Checked);
         laptopCameraRow.Click += (_, _) => SetLaptopCamera(laptopCameraRow.Checked);
+        screenAllowRow.Click += (_, _) => SetScreenSwitch(screenAllowRow.Checked);
         cameraSetupRow.Click += (_, _) => _ = SetUpCameraAsync();
         displaySetupRow.Click += (_, _) => _ = ChangeDriverAsync(install: true);
         displayRemoveRow.Click += (_, _) => _ = ChangeDriverAsync(install: false);

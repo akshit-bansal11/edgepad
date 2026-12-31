@@ -1212,4 +1212,7 @@ Wi-Fi 和 USB 配对未能忘记：它们的文件无法删除或清空。Edgepa
   <data name="Bar_AllowBrightness" xml:space="preserve">
     <value>请在手机上允许：手机上有一条通知。</value>
   </data>
+  <data name="Screen_Allow" xml:space="preserve">
+    <value>允许手机查看此屏幕</value>
+  </data>
 </root>

@@ -1202,4 +1202,7 @@ Güvenilen telefonlar unutuldu ama PIN sıfırlanamadı: bir ayar dosyası kald�
   <data name="Bar_AllowBrightness" xml:space="preserve">
     <value>Telefonda izin verin: orada bir bildirim var.</value>
   </data>
+  <data name="Screen_Allow" xml:space="preserve">
+    <value>Telefonlar bu ekranı görebilsin</value>
+  </data>
 </root>
