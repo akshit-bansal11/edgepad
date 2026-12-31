@@ -370,6 +370,20 @@ public sealed class CodexWatcherTests : IDisposable
     }
 
     [Fact]
+    public void ASessionBegunBeforeTheMonthCountsWhatItUsedInIt()
+    {
+        var early = RolloutText.Count("null", 1000).Replace("\"timestamp\":\"x\"", "\"timestamp\":\"2000-01-01T00:00:00.000Z\"", StringComparison.Ordinal);
+        var late = RolloutText.Count("null", 1500).Replace("\"timestamp\":\"x\"", "\"timestamp\":\"9999-01-01T00:00:00.000Z\"", StringComparison.Ordinal);
+        Rollout(now - TimeSpan.FromDays(31), "rollout-old.jsonl", RolloutText.Join(RolloutText.Context("gpt-5.2-codex"), early, late), TimeSpan.FromSeconds(1));
+        Watcher.SetWatch(CodexWatcher.AiBit);
+
+        Watcher.Poll();
+
+        var spend = Assert.Single(Spend.Snapshot());
+        Assert.Equal((500L, 500L, 500L), (spend.TokToday, spend.TokWeek, spend.TokMonth));
+    }
+
+    [Fact]
     public void SpendBucketsFilesByTheirFolderDate()
     {
         Today("rollout-today.jsonl", Fixture, TimeSpan.FromHours(3));
