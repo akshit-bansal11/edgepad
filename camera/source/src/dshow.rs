@@ -1072,11 +1072,12 @@ mod tests {
                 config
                     .GetStreamCaps(index, &mut kind, (&raw mut caps).cast())
                     .unwrap();
-                let header = (*kind).pbFormat.cast::<VIDEOINFOHEADER>().read_unaligned();
+                let made = kind.as_ref().expect("a media type");
+                let header = made.pbFormat.cast::<VIDEOINFOHEADER>().read_unaligned();
                 assert_eq!(header.AvgTimePerFrame, FRAME_100NS);
-                assert_eq!((*kind).lSampleSize, header.bmiHeader.biSizeImage);
+                assert_eq!(made.lSampleSize, header.bmiHeader.biSizeImage);
                 seen.push((
-                    (*kind).subtype == MEDIASUBTYPE_YUY2,
+                    made.subtype == MEDIASUBTYPE_YUY2,
                     header.bmiHeader.biWidth,
                     header.bmiHeader.biHeight,
                 ));
@@ -1084,7 +1085,7 @@ mod tests {
                 config.SetFormat(kind).unwrap();
                 assert_eq!(allowed(kind).len(), 1);
                 assert_eq!(pin.QueryAccept(kind), S_OK);
-                free_block(&*kind);
+                free_block(made);
                 CoTaskMemFree(Some(kind.cast()));
             }
             assert_eq!(

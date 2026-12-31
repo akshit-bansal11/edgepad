@@ -136,15 +136,16 @@ impl Graph {
                 config
                     .GetStreamCaps(index, &mut kind, (&raw mut caps).cast())
                     .unwrap();
-                let header = (*kind).pbFormat.cast::<VIDEOINFOHEADER>().read_unaligned();
-                if (*kind).subtype == subtype
+                let made = kind.as_ref().expect("a media type");
+                let header = made.pbFormat.cast::<VIDEOINFOHEADER>().read_unaligned();
+                if made.subtype == subtype
                     && header.bmiHeader.biWidth == width
                     && header.bmiHeader.biHeight == height
                 {
                     config.SetFormat(kind).unwrap();
                     chosen = true;
                 }
-                CoTaskMemFree(Some((*kind).pbFormat.cast()));
+                CoTaskMemFree(Some(made.pbFormat.cast()));
                 CoTaskMemFree(Some(kind.cast()));
             }
             assert!(chosen, "the camera offers this format");
