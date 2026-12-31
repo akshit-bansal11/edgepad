@@ -216,8 +216,7 @@ private fun MainActivity.settingControl(
                 label,
                 Tiles.HOLD,
                 ui.segmented(
-                    listOf(ui.string(R.string.action_nothing), ui.string(R.string.hold_shape)
-),
+                    listOf(ui.string(R.string.action_nothing), ui.string(R.string.hold_shape)),
                     if (settings.shapeHold) 1 else 0,
                 ) { settings.shapeHold = it == 1 },
             )

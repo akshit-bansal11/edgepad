@@ -69,8 +69,7 @@ class TrackpadRecognizer(
         private set
 
     /**
-     * True once one of two
- fingers holding an armed stroke has lifted and the other draws it alone. Read by
+     * True once one of two fingers holding an armed stroke has lifted and the other draws it alone. Read by
      * the surface, so its trail follows the pen finger instead of drawing a line from the old midpoint.
      */
     var drawingAlone = false
@@ -87,8 +86,7 @@ class TrackpadRecognizer(
     var swallowTaps = false
     var onSelected: (() -> Unit)? = null
 
-    /** A tap just clicked: the surface plays its click sound. A drag,
- a scroll or a shape never calls it. */
+    /** A tap just clicked: the surface plays its click sound. A drag, a scroll or a shape never calls it. */
     var onClicked: (() -> Unit)? = null
 
     /**
@@ -602,8 +600,7 @@ class TrackpadRecognizer(
         moved = false
         dragging = false
         tapDragged = false
-        swipeFired
- = false
+        swipeFired = false
         running = null
         twoFinger = TwoFingerMode.UNDECIDED
         shaping = false

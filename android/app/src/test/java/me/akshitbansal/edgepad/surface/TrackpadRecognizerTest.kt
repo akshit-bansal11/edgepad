@@ -603,4 +603,3 @@ class TrackpadRecognizerTest {
         assertEquals(leftClick, out)
     }
 }
-}
