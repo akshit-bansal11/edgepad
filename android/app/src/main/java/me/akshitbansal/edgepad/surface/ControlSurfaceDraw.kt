@@ -129,13 +129,6 @@ internal fun ControlSurface.drawSurface(canvas: Canvas) {
     if (fading) canvas.restore()
     if (airMode) drawAirControls(canvas)
     if (showHints && !airMode) drawHints(canvas)
-    // Non-modal and drawn from a layout made when the laptop's word arrived, so the frame allocates nothing.
-    blockedLayout?.let {
-        canvas.save()
-        canvas.translate(dp(Space.L), hintTop() + hintLines.size * dp(HINT_GAP_DP) + dp(Space.M))
-        it.draw(canvas)
-        canvas.restore()
-    }
     // Above the hints and before the fingers: a mode the user has just chosen is worth more of the
     // middle of the screen than the hints are, and the trail belongs over it rather than under it.
     if (captionLine.isNotEmpty()) drawCaption(canvas)

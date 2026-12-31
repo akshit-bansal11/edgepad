@@ -13,7 +13,6 @@ import android.graphics.RectF
 import android.graphics.drawable.Drawable
 import android.os.Bundle
 import android.os.SystemClock
-import android.text.StaticLayout
 import android.text.TextPaint
 import android.util.Log
 import android.util.TypedValue
@@ -316,9 +315,6 @@ class ControlSurface(
     internal val openedAt = SystemClock.elapsedRealtime()
     internal val nothingPlaying = context.getString(R.string.surface_nothing_playing)
     internal var hintLines = hintsToShow()
-    internal var blockedLayout: StaticLayout? = null
-    internal var blockedName = ""
-    internal var blockedWidth = 0
     internal val accessibilityActions: Map<AccessibilityNodeInfo.AccessibilityAction, () -> Unit> =
         if (trackpadOnly) {
             emptyMap()
@@ -529,12 +525,6 @@ class ControlSurface(
             textAlign = Paint.Align.CENTER
             textSize = sp(Type.MICRO)
             color = dim
-        }
-    internal val blockedPaint =
-        TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-            typeface = Type.face
-            textSize = sp(Type.MICRO)
-            color = accent
         }
     internal val captionPaint =
         TextPaint(Paint.ANTI_ALIAS_FLAG).apply {

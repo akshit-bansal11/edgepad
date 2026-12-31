@@ -181,6 +181,7 @@ internal fun MainActivity.linkFrame(
         laptop.state.level(ControlId.VOLUME)?.let { preview?.level = it.toFloat() }
     }
     surface?.stateChanged()
+    blockedCard?.refresh()
     floating?.takeIf { it.isShown }?.stateChanged()
     // The overlay widgets follow the same messages; the hub skips an unchanged picture and throttles the rest.
     OverlayWidgetHub.refresh(applicationContext)

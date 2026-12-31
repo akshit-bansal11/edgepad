@@ -528,6 +528,14 @@
   <string name="apps_stale">その一覧は古くなっています。更新して、選び直してください。</string>
   <string name="apps_failed">ノートPCが追加できませんでした。</string>
   <string name="input_blocked">%1$sはまだ入力を受け付けられません。ノートPCでEdgepadを許可してください。許可するとすぐに使えるようになります。</string>
+  <string name="input_blocked_windows">%1$sでWindowsがタッチをブロックしています。ノートPCで別のウィンドウをクリックしてください。</string>
+  <string name="blocked_title_windows">Windowsがタッチをブロックしています</string>
+  <string name="blocked_body_windows">%1$sでは、管理者として実行中のプログラムが手前にあります。</string>
+  <string name="blocked_step_click">ノートPCで別のウィンドウをクリックする</string>
+  <string name="blocked_step_restart">または時計の横のアイコンからEdgepadを管理者として再起動する</string>
+  <string name="blocked_title">%1$sはまだタッチを受け付けられません</string>
+  <string name="blocked_step_allow">ノートPCでEdgepadを許可してください。許可するとすぐに使えるようになります</string>
+  <string name="blocked_got_it">OK</string>
   <string name="battery_title">バッテリー</string>
   <string name="battery_this_phone">このスマホ</string>
   <string name="battery_charging">充電中</string>

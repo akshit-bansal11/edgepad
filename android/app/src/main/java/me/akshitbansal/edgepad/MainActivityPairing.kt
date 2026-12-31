@@ -54,6 +54,7 @@ import me.akshitbansal.edgepad.link.parseHostPort
 import me.akshitbansal.edgepad.link.pickerHint
 import me.akshitbansal.edgepad.link.probeAddress
 import me.akshitbansal.edgepad.link.rememberLaptop
+import me.akshitbansal.edgepad.protocol.DeviceOs
 import me.akshitbansal.edgepad.screens.PickerScreen
 import me.akshitbansal.edgepad.screens.QrScanScreen
 import me.akshitbansal.edgepad.screens.onEdited
@@ -186,7 +187,8 @@ internal fun MainActivity.refreshPicker() {
                 when {
                     blocked != null -> {
                         val name = blocked.state.laptopName?.takeIf { it.isNotEmpty() } ?: blocked.name
-                        getString(R.string.input_blocked, name)
+                        val windows = blocked.state.os == DeviceOs.WINDOWS
+                        getString(if (windows) R.string.input_blocked_windows else R.string.input_blocked, name)
                     }
 
                     permissionPending -> {

@@ -544,6 +544,14 @@
   <string name="apps_stale">Ta lista jest nieaktualna. Odśwież ją i wybierz ponownie.</string>
   <string name="apps_failed">Laptop nie mógł jej dodać.</string>
   <string name="input_blocked">Laptop %1$s nie może jeszcze przyjmować sterowania. Zezwól Edgepad na laptopie; zadziała od razu po tym.</string>
+  <string name="input_blocked_windows">Windows blokuje Twój dotyk na laptopie %1$s. Kliknij inne okno na laptopie.</string>
+  <string name="blocked_title_windows">Windows blokuje Twój dotyk</string>
+  <string name="blocked_body_windows">Na laptopie %1$s na wierzchu jest program uruchomiony jako administrator.</string>
+  <string name="blocked_step_click">Kliknij inne okno na laptopie</string>
+  <string name="blocked_step_restart">Albo uruchom Edgepad ponownie jako administrator z jego ikony przy zegarze</string>
+  <string name="blocked_title">Laptop %1$s nie może jeszcze przyjmować dotyku</string>
+  <string name="blocked_step_allow">Zezwól Edgepad na laptopie; zadziała od razu po tym</string>
+  <string name="blocked_got_it">Rozumiem</string>
   <string name="battery_title">Baterie</string>
   <string name="battery_this_phone">Ten telefon</string>
   <string name="battery_charging">ładowanie</string>

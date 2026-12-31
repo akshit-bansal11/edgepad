@@ -65,6 +65,7 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ### Fixed
 
+- **Phone: when Windows blocks your touches** behind an administrator window, a card with a small picture now says why and what to do, instead of a line of text drawn across the trackpad.
 - **Windows 10:** the clipboard panel and the notification cards have an edge again where Windows rounds no corners.
 - **Clearer icons** for several settings, tools and battery rows on the phone, and in the Windows tray menu and control bar.
 - **Phone: Skype no longer shows the Sky logo** on its media card.

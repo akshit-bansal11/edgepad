@@ -273,6 +273,22 @@ class LaptopStateTest {
         state.take(Frame.Text(TextKind.INPUT_STATE.id, "blocked"))
         state.forgetInputBlocked()
         assertFalse(state.inputBlocked)
+        assertFalse(state.blockedCardDue)
+    }
+
+    @Test
+    fun aClosedBlockedCardStaysClosedUntilTheNextRefusal() {
+        val kind = TextKind.INPUT_STATE.id
+        assertFalse(state.blockedCardDue)
+        state.take(Frame.Text(kind, "blocked"))
+        assertTrue(state.blockedCardDue)
+        state.dismissBlockedCard()
+        state.take(Frame.Text(kind, "blocked"))
+        assertFalse(state.blockedCardDue)
+        state.take(Frame.Text(kind, "ok"))
+        assertFalse(state.blockedCardDue)
+        state.take(Frame.Text(kind, "blocked"))
+        assertTrue(state.blockedCardDue)
     }
 
     @Test
