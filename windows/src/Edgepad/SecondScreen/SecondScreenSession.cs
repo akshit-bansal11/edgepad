@@ -186,7 +186,16 @@ internal sealed class SecondScreenSession : IDisposable
                     // Whatever went wrong, the laptop's own screen comes first.
                     Log.Write($"second screen failed: {e}");
                     screen.Remove();
-                    _ = rules.Fail(e.GetType().Name);
+                    try
+                    {
+                        // Puts the screens from before back; a second failure is only logged.
+                        Do(rules.Fail(e.GetType().Name));
+                    }
+                    catch (Exception again)
+                    {
+                        Log.Write($"second screen: the screens were not put back: {again}");
+                    }
+
                     Tell();
                     done.SetException(e);
                 }

@@ -115,6 +115,14 @@ public sealed class RealDriverTests
             Assert.Null(session.Monitor);
             Assert.True(Only(first.Target), Describe(DisplayPaths.Read()));
             await Timed("End", session.End());
+
+            // A thread that fails still puts the screens back and lets the monitor go.
+            session.Layout = (_, _, _, _, _, _) => throw new InvalidOperationException("layout");
+            await Assert.ThrowsAsync<InvalidOperationException>(() => session.Start(SecondScreenMode.Extend, 1280, 720, 60));
+            session.Layout = layout;
+            Assert.Equal(SecondScreenPhase.Off, session.State.Phase);
+            Assert.Null(session.Monitor);
+            await Until("first screen alone after a failure", () => Only(first.Target));
         }
 
         // The safeguard by itself: nothing but the monitor going away.
