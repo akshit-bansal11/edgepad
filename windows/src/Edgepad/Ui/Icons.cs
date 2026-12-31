@@ -60,6 +60,9 @@ internal static class Icons
     public const string PhoneVolume = "M5 3H12A2 2 0 0 1 14 5V19A2 2 0 0 1 12 21H5A2 2 0 0 1 3 19V5A2 2 0 0 1 5 3ZM17 9Q19 12 17 15M20 7Q23.5 12 20 17";
     public const string Shutter = "M4 8H7L9 5H15L17 8H20V19H4ZM9 13a3 3 0 1 0 6 0a3 3 0 1 0 -6 0Z";
     // Edgepad icon library, record (see Lucide-LICENSE.txt). Rings inside rings make the dot solid with strokes alone.
+    // Lucide switch-camera (see Lucide-LICENSE.txt).
+    public const string SwitchCamera = "M11 19H4a2 2 0 0 1 -2 -2V7a2 2 0 0 1 2 -2h5M13 5h7a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-5"
+        + "M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0ZM18 22l-3 -3l3 -3M6 2l3 3l-3 3";
     public const string RecordDot = "M2.75 12a9.25 9.25 0 1 0 18.5 0a9.25 9.25 0 1 0 -18.5 0Z"
         + "M9.125 12a2.875 2.875 0 1 0 5.75 0a2.875 2.875 0 1 0 -5.75 0Z"
         + "M10.5 12a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0ZM11.6 12a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0 -0.8 0Z";

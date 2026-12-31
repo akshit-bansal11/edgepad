@@ -28,6 +28,22 @@ public class PhoneStreamsTests
     }
 
     [Fact]
+    public void TurningThePictureAsksAgainAndLeavesItAsItWas()
+    {
+        var streams = Streams();
+        streams.Turn(3, front: true);
+        Assert.Empty(sent);
+
+        streams.Ask(3);
+        streams.Heard("camera/live");
+        streams.Showing(3, true);
+        streams.Turn(3, front: true);
+
+        Assert.Equal(StreamState.Live, streams.State(3));
+        Assert.Equal(["camera/start/back", "camera/start/front"], sent);
+    }
+
+    [Fact]
     public void WhatThePhoneEndedIsNotStopped()
     {
         var streams = Streams();

@@ -1157,6 +1157,9 @@ Güvenilen telefonlar unutuldu ama PIN sıfırlanamadı: bir ayar dosyası kald�
   <data name="Bar_Photo" xml:space="preserve">
     <value>Fotoğraf</value>
   </data>
+  <data name="Bar_SwitchCamera" xml:space="preserve">
+    <value>Kamerayı değiştir</value>
+  </data>
   <data name="Bar_Record" xml:space="preserve">
     <value>Kaydet</value>
   </data>

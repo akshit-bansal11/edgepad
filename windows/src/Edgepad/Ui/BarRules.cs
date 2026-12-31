@@ -12,6 +12,7 @@ internal enum BarItem
     Screenshot,
     Photo,
     Record,
+    SwitchCamera,
     FullScreen,
     Sound,
 }
@@ -45,7 +46,7 @@ internal static class BarRules
 {
     /// <summary>Left to right, a separator between groups. The speaker is apart: it sits at the far end.</summary>
     public static IReadOnlyList<IReadOnlyList<BarItem>> Groups(bool camera) => camera
-        ? [[BarItem.Photo, BarItem.Record, BarItem.FullScreen]]
+        ? [[BarItem.Photo, BarItem.Record, BarItem.SwitchCamera, BarItem.FullScreen]]
         :
         [
             [BarItem.Back, BarItem.Home, BarItem.Recents, BarItem.Notifications],

@@ -1167,6 +1167,9 @@ Wi-Fi 和 USB 配对未能忘记：它们的文件无法删除或清空。Edgepa
   <data name="Bar_Photo" xml:space="preserve">
     <value>拍照</value>
   </data>
+  <data name="Bar_SwitchCamera" xml:space="preserve">
+    <value>切换摄像头</value>
+  </data>
   <data name="Bar_Record" xml:space="preserve">
     <value>录像</value>
   </data>

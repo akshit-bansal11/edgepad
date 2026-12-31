@@ -68,6 +68,7 @@ internal sealed partial class DesktopWindow : Form
     private bool barShown;
     private object? soundOwner;
     private Action<bool>? switchSound;
+    private Action? switchCamera;
 
     // UI thread only: the picture size the window was last shaped to.
     private Size shaped;
@@ -243,6 +244,9 @@ internal sealed partial class DesktopWindow : Form
         }
     }
 
+    /// <summary>What the bar's Switch camera does. UI thread.</summary>
+    public void SwitchesCamera(Action flip) => switchCamera = flip;
+
     // A button of the bar.
     private void Use(BarItem item)
     {
@@ -271,6 +275,9 @@ internal sealed partial class DesktopWindow : Form
                 break;
             case BarItem.Record:
                 recordable?.Toggle();
+                break;
+            case BarItem.SwitchCamera:
+                switchCamera?.Invoke();
                 break;
             case BarItem.Sound:
                 var on = !bar[item].On;

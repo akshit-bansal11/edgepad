@@ -1167,6 +1167,9 @@
   <data name="Bar_Photo" xml:space="preserve">
     <value>Фото</value>
   </data>
+  <data name="Bar_SwitchCamera" xml:space="preserve">
+    <value>Сменить камеру</value>
+  </data>
   <data name="Bar_Record" xml:space="preserve">
     <value>Запись</value>
   </data>

@@ -1148,6 +1148,9 @@
   <data name="Bar_Photo" xml:space="preserve">
     <value>Foto</value>
   </data>
+  <data name="Bar_SwitchCamera" xml:space="preserve">
+    <value>Camera wisselen</value>
+  </data>
   <data name="Bar_Record" xml:space="preserve">
     <value>Opnemen</value>
   </data>

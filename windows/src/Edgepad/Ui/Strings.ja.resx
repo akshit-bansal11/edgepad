@@ -1167,6 +1167,9 @@ Wi-FiとUSBのペアリングの登録を解除できませんでした。ファ
   <data name="Bar_Photo" xml:space="preserve">
     <value>写真</value>
   </data>
+  <data name="Bar_SwitchCamera" xml:space="preserve">
+    <value>カメラを切り替え</value>
+  </data>
   <data name="Bar_Record" xml:space="preserve">
     <value>録画</value>
   </data>

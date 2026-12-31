@@ -1167,6 +1167,9 @@ Wi-Fi 및 USB 페어링을 등록 해제하지 못했어요. 파일을 삭제하
   <data name="Bar_Photo" xml:space="preserve">
     <value>사진</value>
   </data>
+  <data name="Bar_SwitchCamera" xml:space="preserve">
+    <value>카메라 전환</value>
+  </data>
   <data name="Bar_Record" xml:space="preserve">
     <value>녹화</value>
   </data>

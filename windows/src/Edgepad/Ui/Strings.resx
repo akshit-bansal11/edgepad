@@ -1173,6 +1173,9 @@ The trusted phones were forgotten, but the PIN could not be reset: a settings fi
   <data name="Bar_Photo" xml:space="preserve">
     <value>Photo</value>
   </data>
+  <data name="Bar_SwitchCamera" xml:space="preserve">
+    <value>Switch camera</value>
+  </data>
   <data name="Bar_Record" xml:space="preserve">
     <value>Record</value>
   </data>

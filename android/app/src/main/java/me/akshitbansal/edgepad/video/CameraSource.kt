@@ -244,7 +244,7 @@ class CameraSource(
         val stand = Stand()
         owner = stand
         silent = 0
-        val selector = if (front) CameraSelector.DEFAULT_FRONT_CAMERA else CameraSelector.DEFAULT_BACK_CAMERA
+        val wantFront = front
         val future = ProcessCameraProvider.getInstance(context)
         future.addListener(
             {
@@ -265,6 +265,11 @@ class CameraSource(
                             .setResolutionStrategy(wanted)
                             .build()
                     val shape = Preview.Builder().setResolutionSelector(chosen)
+                    val asked = lens(wantFront)
+                    // A phone without that camera goes on with the one it has, rather than ending the picture.
+                    val found = asked.filter(cameras.availableCameraInfos).isNotEmpty()
+                    val selector = if (found) asked else lens(!wantFront)
+                    handler.post { facingFront = wantFront == found }
                     // Without it a phone lengthens the exposure in the dark, and sends fewer pictures.
                     val info = selector.filter(cameras.availableCameraInfos).firstOrNull()
                     val offered = info?.supportedFrameRateRanges.orEmpty().map { it.lower to it.upper }
@@ -290,6 +295,9 @@ class CameraSource(
             context.mainExecutor,
         )
     }
+
+    private fun lens(front: Boolean) =
+        if (front) CameraSelector.DEFAULT_FRONT_CAMERA else CameraSelector.DEFAULT_BACK_CAMERA
 
     private fun unavailable(cause: Exception) {
         Log.w(TAG, "The camera cannot be had", cause)

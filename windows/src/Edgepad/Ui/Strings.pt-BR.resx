@@ -1167,6 +1167,9 @@ Os celulares confiáveis foram esquecidos, mas não foi possível redefinir o PI
   <data name="Bar_Photo" xml:space="preserve">
     <value>Foto</value>
   </data>
+  <data name="Bar_SwitchCamera" xml:space="preserve">
+    <value>Alternar câmera</value>
+  </data>
   <data name="Bar_Record" xml:space="preserve">
     <value>Gravar</value>
   </data>

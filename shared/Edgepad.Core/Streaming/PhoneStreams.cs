@@ -85,6 +85,23 @@ internal sealed class PhoneStreams(Action<string> send, TimeSpan limit, ShareCoo
         Post(StreamMessages.Ask(Kind(stream), start: true, front));
     }
 
+    /// <summary>
+    /// Asks again, the other way round, for a picture asked for or arriving. Nothing about the stream changes: the picture
+    /// stays and no answer is waited for. Does nothing with no such picture.
+    /// </summary>
+    public void Turn(int stream, bool front)
+    {
+        lock (gate)
+        {
+            if (!running[stream])
+            {
+                return;
+            }
+        }
+
+        Post(StreamMessages.Ask(Kind(stream), start: true, front));
+    }
+
     /// <summary>One stop for a stream that was asked for or is arriving; false when there is nothing to stop.</summary>
     public bool Stop(int stream, bool always = false)
     {
