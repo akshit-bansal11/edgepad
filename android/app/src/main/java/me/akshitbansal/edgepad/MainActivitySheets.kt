@@ -216,7 +216,7 @@ private fun MainActivity.openSecondScreen() {
 }
 
 /** The tap on Mirror or Camera, which also lets a view the laptop stopped be asked for again. */
-private fun MainActivity.openDisplays(camera: Boolean) {
+internal fun MainActivity.openDisplays(camera: Boolean) {
     state.viewStopped = false
     displayAtCamera = camera
     goTo(Screen.DISPLAY)

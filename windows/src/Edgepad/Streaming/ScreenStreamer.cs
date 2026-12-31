@@ -34,6 +34,8 @@ internal sealed partial class ScreenStreamer(
     private const int LogMs = 5000;
     private const int AliveMs = 1000;
     private const int BarWaitMs = 5000;
+    // How long a phone told that the driver is missing has to close by itself.
+    private const int NoDriverWaitMs = 3000;
 
     private const int FrameHeader = 7;
     private static readonly System.Text.CompositeFormat OnPhone = System.Text.CompositeFormat.Parse(Strings.Viewing_SecondScreen);
@@ -103,6 +105,7 @@ internal sealed partial class ScreenStreamer(
                 else if (type == MediaType.Mode)
                 {
                     // Without the driver there is nothing to choose.
+                    leaving = payload[0] == (byte)SecondScreenMode.LaptopOnly;
                     _ = view?.Choose((SecondScreenMode)payload[0]);
                 }
                 else if (type == MediaType.Sound)
@@ -128,6 +131,26 @@ internal sealed partial class ScreenStreamer(
 
     private void Send()
     {
+        if (Second is not null)
+        {
+            try
+            {
+                StartSecond(ended);
+            }
+            catch (OperationCanceledException)
+            {
+                close();
+                return;
+            }
+
+            // Nothing is shared without the driver: no bar, no picture, only the word that it is missing.
+            if (view is null)
+            {
+                SayNoDriver();
+                return;
+            }
+        }
+
         var shown = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         ViewingBar? bar = null;
         ui.Post(
@@ -181,7 +204,6 @@ internal sealed partial class ScreenStreamer(
             {
                 // Named only once the card is up, and until this thread is done: the end cannot overtake the beginning.
                 using var live = LiveViews.Shared.Begin(phone, stoppedByOwner);
-                StartSecond(ended);
                 Stream(bar!);
             }
             else
@@ -321,6 +343,12 @@ internal sealed partial class ScreenStreamer(
 
                 if (replaced() || SecondOver)
                 {
+                    // Not for an end by silence, sleep or the owner: only when it could not be set up.
+                    if (view?.Failure is not null)
+                    {
+                        TrySendState(MediaCode.Failed);
+                    }
+
                     return;
                 }
 

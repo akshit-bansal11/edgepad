@@ -15,6 +15,7 @@ internal sealed partial class ScreenStreamer
     private readonly TaskCompletionSource rated = new();
     private volatile SecondScreenSession? view;
     private volatile int askedRate;
+    private volatile bool leaving;
 
     // The sending thread's.
     private Task started = Task.CompletedTask;
@@ -22,7 +23,7 @@ internal sealed partial class ScreenStreamer
 
     /// <summary>
     /// For stream 5: opens the second screen at the phone's size and rate; no session while the driver is missing, and
-    /// the laptop's own screen is shown. Null for stream 1.
+    /// then nothing is shown. Null for stream 1.
     /// </summary>
     public Func<int, int, int, (SecondScreenSession? View, Task Started)>? Second { get; init; }
 
@@ -71,6 +72,28 @@ internal sealed partial class ScreenStreamer
         session.Monitor is { } monitor ? DisplayPaths.ShownBy(monitor) : null,
         screen);
 
+    // MODE laptop only with the driver missing, then the phone closes; closing first could lose the record on its way.
+    private void SayNoDriver()
+    {
+        try
+        {
+            frames.SendRaw(MediaWire.Encode(MediaType.Mode, [(byte)SecondScreenMode.LaptopOnly, MediaWire.ModeNoDriver]));
+            var until = Environment.TickCount64 + NoDriverWaitMs;
+            while (!Over && Environment.TickCount64 < until)
+            {
+                Thread.Sleep(BlockedPollMs);
+            }
+        }
+        catch (Exception e) when (e is IOException or ObjectDisposedException)
+        {
+            // The phone has left.
+        }
+        finally
+        {
+            close();
+        }
+    }
+
     // True when the mode changed from one the phone was told: what was captured for the old one is to go.
     private bool TellMode(bool configured)
     {
@@ -79,9 +102,8 @@ internal sealed partial class ScreenStreamer
             return false;
         }
 
-        (byte Mode, byte Flags) now = view is { } session
-            ? ((byte)session.State.Mode, session.AwaitingKeep ? MediaWire.ModeAwaitingKeep : (byte)0)
-            : ((byte)SecondScreenMode.Duplicate, MediaWire.ModeNoDriver);
+        var session = view!;
+        (byte Mode, byte Flags) now = ((byte)session.State.Mode, session.AwaitingKeep ? MediaWire.ModeAwaitingKeep : (byte)0);
         if (now == toldMode)
         {
             return false;
@@ -96,7 +118,9 @@ internal sealed partial class ScreenStreamer
     // The view's end: a monitor the phone switched off, or the owner stopped, is not kept waiting.
     private void EndSecond(bool replacedByAnother, bool stoppedByOwner)
     {
-        if (view is { } session && !replacedByAnother && (stoppedByOwner || session.State.Mode == SecondScreenMode.LaptopOnly))
+        // By what the phone asked last too: its Laptop only may not have been carried out yet.
+        if (view is { } session && !replacedByAnother
+            && (stoppedByOwner || leaving || session.State.Mode == SecondScreenMode.LaptopOnly))
         {
             _ = session.End();
         }

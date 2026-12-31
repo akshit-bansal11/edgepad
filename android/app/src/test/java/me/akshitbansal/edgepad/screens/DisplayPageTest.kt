@@ -44,6 +44,12 @@ class DisplayPageTest {
     }
 
     @Test
+    fun aSecondScreenThatCouldNotStartSaysSo() {
+        assertEquals(R.string.second_failed, stateLine(MediaWire.STATE_FAILED, camera = false, second = true))
+        assertEquals(R.string.display_lost, stateLine(MediaWire.STATE_FAILED, camera = false))
+    }
+
+    @Test
     fun aStopOnTheLaptopOffersNoButton() {
         assertFalse(worthRetrying(MediaWire.STATE_STOPPED))
         assertFalse(worthRetrying(MediaWire.STATE_NO_ENCODER))

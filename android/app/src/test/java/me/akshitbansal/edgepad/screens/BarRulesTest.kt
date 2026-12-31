@@ -1,6 +1,5 @@
 package me.akshitbansal.edgepad.screens
 
-import me.akshitbansal.edgepad.protocol.MediaWire
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -30,13 +29,5 @@ class BarRulesTest {
         assertEquals(1, keepLeft(1_000, 10_999))
         assertEquals(0, keepLeft(1_000, 11_000))
         assertEquals(0, keepLeft(1_000, 60_000))
-    }
-
-    @Test
-    fun withoutTheDriverOnlyDuplicateWorks() {
-        for (mode in MODE_TILES) {
-            assertTrue(modeAllowed(mode, 0))
-            assertEquals(mode == MediaWire.MODE_DUPLICATE, modeAllowed(mode, MediaWire.MODE_NO_DRIVER))
-        }
     }
 }

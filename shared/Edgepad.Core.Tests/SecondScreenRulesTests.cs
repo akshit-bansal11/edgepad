@@ -70,6 +70,29 @@ public sealed class SecondScreenRulesTests
         Assert.Equal(SecondScreenPhase.Off, rules.Phase);
     }
 
+    [Theory]
+    [InlineData(SecondScreenMode.Duplicate)]
+    [InlineData(SecondScreenMode.LaptopOnly)]
+    public void AStartThatWindowsRefusesEndsInsteadOfShowingSomethingElse(SecondScreenMode actual)
+    {
+        rules.Start(SecondScreenMode.Extend);
+
+        Assert.Equal(Act(SecondScreenStep.End), rules.Applied(SecondScreenMode.Extend, actual));
+        Assert.NotNull(rules.Failure);
+        rules.Start(SecondScreenMode.Extend);
+        Assert.Null(rules.Failure);
+    }
+
+    [Fact]
+    public void DuplicateChosenByHandStays()
+    {
+        rules.Start(SecondScreenMode.Extend);
+        rules.Choose(SecondScreenMode.Duplicate);
+
+        Assert.Equal(default, rules.Applied(SecondScreenMode.Duplicate, SecondScreenMode.Duplicate));
+        Assert.Null(rules.Failure);
+    }
+
     [Fact]
     public void StartAddsOnce()
     {

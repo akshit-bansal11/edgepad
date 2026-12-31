@@ -14,7 +14,9 @@
   <string name="second_phone_only">仅手机</string>
   <string name="second_extend">扩展</string>
   <string name="second_duplicate">复制</string>
-  <string name="second_setup">此电脑暂不支持</string>
+  <string name="second_no_driver">电脑未安装显示驱动程序，因此这部手机暂时不能用作显示器。</string>
+  <string name="mirror_instead">改用投屏</string>
+  <string name="second_failed">电脑无法设置第二屏幕。</string>
   <string name="second_keep_question">保留“%1$s”？</string>
   <string name="second_keep">保留（%1$d）</string>
   <string name="control_brightness_title">允许电脑调节亮度</string>

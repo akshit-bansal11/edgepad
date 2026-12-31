@@ -14,7 +14,9 @@
   <string name="second_phone_only">Solo telefono</string>
   <string name="second_extend">Estendi</string>
   <string name="second_duplicate">Duplica</string>
-  <string name="second_setup">Non ancora disponibile su questo computer</string>
+  <string name="second_no_driver">Il driver video del computer non è installato, quindi questo telefono non può ancora fare da schermo.</string>
+  <string name="mirror_instead">Duplica invece</string>
+  <string name="second_failed">Il computer non è riuscito a preparare il secondo schermo.</string>
   <string name="second_keep_question">Mantenere %1$s?</string>
   <string name="second_keep">Mantieni (%1$d)</string>
   <string name="control_brightness_title">Consenti al computer di cambiare la luminosità</string>

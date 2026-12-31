@@ -14,7 +14,9 @@
   <string name="second_phone_only">केवल फ़ोन</string>
   <string name="second_extend">एक्सटेंड</string>
   <string name="second_duplicate">डुप्लिकेट</string>
-  <string name="second_setup">इस लैपटॉप पर अभी उपलब्ध नहीं</string>
+  <string name="second_no_driver">लैपटॉप का डिस्प्ले ड्राइवर इंस्टॉल नहीं है, इसलिए यह फ़ोन अभी डिस्प्ले नहीं बन सकता।</string>
+  <string name="mirror_instead">इसके बजाय मिरर करें</string>
+  <string name="second_failed">लैपटॉप दूसरी स्क्रीन सेट नहीं कर सका।</string>
   <string name="second_keep_question">%1$s रखें?</string>
   <string name="second_keep">रखें (%1$d)</string>
   <string name="control_brightness_title">लैपटॉप को चमक बदलने दें</string>

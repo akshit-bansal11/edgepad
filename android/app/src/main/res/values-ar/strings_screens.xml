@@ -14,7 +14,9 @@
   <string name="second_phone_only">الهاتف فقط</string>
   <string name="second_extend">توسيع</string>
   <string name="second_duplicate">تكرار</string>
-  <string name="second_setup">غير متاح على هذا الحاسوب بعد</string>
+  <string name="second_no_driver">برنامج تشغيل العرض غير مثبّت على الحاسوب المحمول، لذا لا يمكن لهذا الهاتف أن يعمل كشاشة بعد.</string>
+  <string name="mirror_instead">استخدم المحاكاة بدلًا من ذلك</string>
+  <string name="second_failed">تعذّر على الحاسوب إعداد الشاشة الثانية.</string>
   <string name="second_keep_question">الإبقاء على %1$s؟</string>
   <string name="second_keep">إبقاء (%1$d)</string>
   <string name="control_brightness_title">السماح للحاسوب بتغيير السطوع</string>

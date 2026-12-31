@@ -14,7 +14,9 @@
   <string name="second_phone_only">휴대전화만</string>
   <string name="second_extend">확장</string>
   <string name="second_duplicate">복제</string>
-  <string name="second_setup">이 노트북에서는 아직 사용할 수 없습니다</string>
+  <string name="second_no_driver">노트북에 디스플레이 드라이버가 설치되어 있지 않아 이 휴대전화는 아직 디스플레이로 쓸 수 없습니다.</string>
+  <string name="mirror_instead">대신 미러링</string>
+  <string name="second_failed">노트북에서 두 번째 화면을 설정하지 못했습니다.</string>
   <string name="second_keep_question">%1$s 상태를 유지할까요?</string>
   <string name="second_keep">유지 (%1$d)</string>
   <string name="control_brightness_title">노트북이 밝기를 바꾸도록 허용</string>

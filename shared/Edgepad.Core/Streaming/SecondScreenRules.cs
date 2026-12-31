@@ -58,6 +58,12 @@ internal sealed class SecondScreenRules(TimeProvider clock)
 
     public SecondScreenMode Mode { get; private set; }
 
+    /// <summary>Why the second screen could not be set up, or null; kept until the next start.</summary>
+    public string? Failure { get; private set; }
+
+    // From Start until Windows has answered, or the user chooses.
+    private bool starting;
+
     /// <summary>Phone only is on and Keep is asked for: not before Windows has switched.</summary>
     public bool AwaitingKeep => Phase == SecondScreenPhase.Trial && offered;
 
@@ -70,6 +76,8 @@ internal sealed class SecondScreenRules(TimeProvider clock)
 
         Alive();
         refused = false;
+        Failure = null;
+        starting = mode == SecondScreenMode.Extend;
         Enter(mode);
         return new(SecondScreenStep.Add, mode);
     }
@@ -92,6 +100,7 @@ internal sealed class SecondScreenRules(TimeProvider clock)
             return default;
         }
 
+        starting = false;
         if (mode == SecondScreenMode.PhoneOnly && Mode == SecondScreenMode.PhoneOnly)
         {
             return Keep();
@@ -127,6 +136,14 @@ internal sealed class SecondScreenRules(TimeProvider clock)
     /// <summary>What was read back after a mode was applied.</summary>
     public SecondScreenAct Applied(SecondScreenMode asked, SecondScreenMode actual)
     {
+        // A start never settles for showing the laptop's own screen instead.
+        var first = starting && asked == SecondScreenMode.Extend;
+        starting = false;
+        if (first && actual is SecondScreenMode.Duplicate or SecondScreenMode.LaptopOnly)
+        {
+            return Fail("Windows refused Extend");
+        }
+
         // The laptop screen stayed off although it was to come back: only removing the monitor is sure to bring it.
         if (asked != SecondScreenMode.PhoneOnly && actual == SecondScreenMode.PhoneOnly && Phase is SecondScreenPhase.On or SecondScreenPhase.Trial)
         {
@@ -177,6 +194,13 @@ internal sealed class SecondScreenRules(TimeProvider clock)
         }
 
         return AwaitingKeep && clock.GetElapsedTime(trialFrom) >= Trial ? Choose(SecondScreenMode.Extend) : default;
+    }
+
+    /// <summary>The second screen could not be set up: it ends, and says why.</summary>
+    public SecondScreenAct Fail(string why)
+    {
+        Failure = why;
+        return End();
     }
 
     /// <summary>Stop, quit, suspend, session end, a lost phone or a lost monitor.</summary>

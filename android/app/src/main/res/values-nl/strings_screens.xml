@@ -14,7 +14,9 @@
   <string name="second_phone_only">Alleen telefoon</string>
   <string name="second_extend">Uitbreiden</string>
   <string name="second_duplicate">Dupliceren</string>
-  <string name="second_setup">Nog niet op deze laptop</string>
+  <string name="second_no_driver">Het beeldschermstuurprogramma van de laptop is niet geïnstalleerd, dus deze telefoon kan nog geen beeldscherm zijn.</string>
+  <string name="mirror_instead">Spiegel in plaats daarvan</string>
+  <string name="second_failed">De laptop kon het tweede scherm niet instellen.</string>
   <string name="second_keep_question">%1$s behouden?</string>
   <string name="second_keep">Behouden (%1$d)</string>
   <string name="control_brightness_title">Laptop de helderheid laten wijzigen</string>

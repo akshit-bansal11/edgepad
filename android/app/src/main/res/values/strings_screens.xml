@@ -14,7 +14,9 @@
   <string name="second_phone_only">Phone only</string>
   <string name="second_extend">Extend</string>
   <string name="second_duplicate">Duplicate</string>
-  <string name="second_setup">Not on this laptop yet</string>
+  <string name="second_no_driver">The laptop’s display driver is not installed, so this phone can’t be a display yet.</string>
+  <string name="mirror_instead">Mirror instead</string>
+  <string name="second_failed">The laptop could not set up the second screen.</string>
   <string name="second_keep_question">Keep %1$s?</string>
   <string name="second_keep">Keep (%1$d)</string>
   <string name="control_brightness_title">Let the laptop change brightness</string>

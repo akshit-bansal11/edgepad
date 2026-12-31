@@ -67,6 +67,9 @@ internal sealed class SecondScreenSession : IDisposable
 
     public (SecondScreenPhase Phase, SecondScreenMode Mode) State => (rules.Phase, rules.Mode);
 
+    /// <summary>Why the second screen could not be set up, or null.</summary>
+    public string? Failure => rules.Failure;
+
     /// <summary>Our monitor while it is there; read it after a <see cref="Changed"/> or a finished task.</summary>
     public ScreenId? Monitor => ours;
 
@@ -183,7 +186,7 @@ internal sealed class SecondScreenSession : IDisposable
                     // Whatever went wrong, the laptop's own screen comes first.
                     Log.Write($"second screen failed: {e}");
                     screen.Remove();
-                    _ = rules.End();
+                    _ = rules.Fail(e.GetType().Name);
                     Tell();
                     done.SetException(e);
                 }
@@ -246,9 +249,15 @@ internal sealed class SecondScreenSession : IDisposable
 
         before ??= DisplayPaths.Read();
         ours = before.Count == 0 ? null : screen.Add(size.Width, size.Height, size.Refresh);
-        if (ours is not { } monitor || !Within(TimeSpan.FromSeconds(10), () => ended || DisplayPaths.Listed(monitor)))
+        if (ours is not { } monitor)
         {
-            Do(rules.End());
+            Do(rules.Fail(before.Count == 0 ? "no screen to extend" : "the driver gave no monitor"));
+            return;
+        }
+
+        if (!Within(TimeSpan.FromSeconds(10), () => ended || DisplayPaths.Listed(monitor)))
+        {
+            Do(rules.Fail("Windows did not list the monitor"));
             return;
         }
 
@@ -284,7 +293,7 @@ internal sealed class SecondScreenSession : IDisposable
             before = [.. DisplayPaths.Read().Where(path => path.Screen.Target != monitor)];
             if (before.Count == 0)
             {
-                Do(rules.End());
+                Do(rules.Fail("no screen to extend"));
                 return;
             }
         }
@@ -314,7 +323,7 @@ internal sealed class SecondScreenSession : IDisposable
         else
         {
             // Nothing is shown at all: the screens from before come first.
-            Do(rules.End());
+            Do(rules.Fail("Windows showed no screen"));
         }
     }
 

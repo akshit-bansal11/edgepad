@@ -14,7 +14,9 @@
   <string name="second_phone_only">Только телефон</string>
   <string name="second_extend">Расширить</string>
   <string name="second_duplicate">Дублировать</string>
-  <string name="second_setup">Пока недоступно на этом ноутбуке</string>
+  <string name="second_no_driver">Драйвер дисплея на ноутбуке не установлен, поэтому этот телефон пока не может быть монитором.</string>
+  <string name="mirror_instead">Показать зеркало</string>
+  <string name="second_failed">Ноутбуку не удалось настроить второй экран.</string>
   <string name="second_keep_question">Оставить «%1$s»?</string>
   <string name="second_keep">Оставить (%1$d)</string>
   <string name="control_brightness_title">Разрешить ноутбуку менять яркость</string>

@@ -7,7 +7,6 @@ import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
-import android.widget.Toast
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.ThemeColours
@@ -27,12 +26,6 @@ internal fun keepLeft(
     now: Long,
 ): Int = ((KEEP_MS - (now - since) + SECOND_MS - 1) / SECOND_MS).toInt().coerceIn(0, (KEEP_MS / SECOND_MS).toInt())
 
-/** Without the driver only Duplicate works. */
-internal fun modeAllowed(
-    mode: Int,
-    flags: Int,
-): Boolean = mode == MediaWire.MODE_DUPLICATE || flags and MediaWire.MODE_NO_DRIVER == 0
-
 /** The tiles, in the order they stand in. */
 internal val MODE_TILES =
     listOf(MediaWire.MODE_LAPTOP_ONLY, MediaWire.MODE_PHONE_ONLY, MediaWire.MODE_EXTEND, MediaWire.MODE_DUPLICATE)
@@ -48,7 +41,6 @@ internal class SecondScreenPanel(
     private val changed: () -> Unit,
 ) {
     private var mode = -1
-    private var flags = 0
     private var askedAt = 0L
 
     val button: View =
@@ -134,13 +126,12 @@ internal class SecondScreenPanel(
     /** Something is waiting for an answer: the controls stay. */
     val open: Boolean get() = tiles.visibility == View.VISIBLE || ask.visibility == View.VISIBLE
 
-    /** The laptop's word: the mode that is true now, and whether it waits for Keep or lacks its driver. */
+    /** The laptop's word: the mode that is true now, and whether it waits for Keep. */
     fun mode(
         now: Int,
         said: Int,
     ) {
         mode = now
-        flags = said
         MODE_TILES.forEach(::draw)
         if (said and MediaWire.MODE_AWAITING_KEEP == 0) return dismissQuestion()
         if (ask.visibility == View.VISIBLE) return
@@ -155,7 +146,6 @@ internal class SecondScreenPanel(
     fun reset() {
         tiles.visibility = View.GONE
         mode = -1
-        flags = 0
         MODE_TILES.forEach(::draw)
         dismissQuestion()
     }
@@ -181,35 +171,28 @@ internal class SecondScreenPanel(
                 addView(label, LinearLayout.LayoutParams(MATCH, WRAP))
             }
         ui.tappable(tile, Space.CARD_RADIUS) {
-            if (!modeAllowed(each, flags)) {
-                Toast.makeText(ui.context, R.string.second_setup, Toast.LENGTH_SHORT).show()
-            } else {
-                choose(each)
-                tiles.visibility = View.GONE
-                changed()
-            }
+            choose(each)
+            tiles.visibility = View.GONE
+            changed()
         }
         return tile
     }
 
     private fun draw(each: Int) {
         val chosen = each == mode
-        val allowed = modeAllowed(each, flags)
         val ink = if (chosen) ThemeColours.DARK_ON_ACCENT else ThemeColours.DARK_INK
         val icon = icons.getValue(each)
         val label = labels.getValue(each)
         val tile = icon.parent as View
         icon.setColorFilter(ink)
         label.setTextColor(ink)
-        label.text = ui.string(if (allowed) names.getValue(each).first else R.string.second_setup)
+        label.text = ui.string(names.getValue(each).first)
         tile.background = if (chosen) ui.rounded(ThemeColours.DARK_ACCENT, Space.CARD_RADIUS) else null
         tile.isSelected = chosen
-        tile.alpha = if (allowed) 1f else DIMMED
     }
 
     private companion object {
         const val ICON_DP = 24f
-        const val DIMMED = 0.5f
 
         /** The question is this many touch targets wide. */
         const val ASK_WIDTHS = 6

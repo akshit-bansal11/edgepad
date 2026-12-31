@@ -14,7 +14,9 @@
   <string name="second_phone_only">Solo teléfono</string>
   <string name="second_extend">Ampliar</string>
   <string name="second_duplicate">Duplicar</string>
-  <string name="second_setup">Aún no disponible en este portátil</string>
+  <string name="second_no_driver">El controlador de pantalla del portátil no está instalado, así que este teléfono aún no puede ser una pantalla.</string>
+  <string name="mirror_instead">Duplicar en su lugar</string>
+  <string name="second_failed">El portátil no pudo configurar la segunda pantalla.</string>
   <string name="second_keep_question">¿Mantener %1$s?</string>
   <string name="second_keep">Mantener (%1$d)</string>
   <string name="control_brightness_title">Permitir que el portátil cambie el brillo</string>

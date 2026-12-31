@@ -17,7 +17,7 @@ internal sealed class SecondScreenHost : IDisposable
 
     /// <summary>
     /// The second screen for a phone's new view, in Extend unless it is already there. No session when the driver is
-    /// missing: then only the laptop's own screen can be shown. The task ends when Windows has done it.
+    /// missing: then nothing is shown. The task ends when Windows has done it. Each start is one line in the log.
     /// </summary>
     public (SecondScreenSession? View, Task Started) Open(string address, int width, int height, int refresh)
     {
@@ -30,15 +30,25 @@ internal sealed class SecondScreenHost : IDisposable
                 session = null;
             }
 
-            session ??= SecondScreenSession.Open(out _);
+            var (w, h) = SecondScreenShape.Size(width, height);
+            var rate = SecondScreenShape.Rate(refresh);
+            var state = DriverState.Ready;
+            session ??= SecondScreenSession.Open(out state);
             if (session is null)
             {
+                Log.Write($"second screen: driver {(state == DriverState.WrongVersion ? "of another version" : "missing")}, "
+                    + $"{w}x{h} at {rate} Hz, not started");
                 return (null, Task.CompletedTask);
             }
 
             phone = address;
-            var (w, h) = SecondScreenShape.Size(width, height);
-            return (session, session.Start(SecondScreenMode.Extend, w, h, SecondScreenShape.Rate(refresh)));
+            var used = session;
+            var started = used.Start(SecondScreenMode.Extend, w, h, rate);
+            _ = started.ContinueWith(
+                _ => Log.Write($"second screen: driver found, mode {used.State.Mode}, {w}x{h} at {rate} Hz"
+                    + (used.Failure is { } why ? $", not started: {why}" : "")),
+                TaskScheduler.Default);
+            return (used, started);
         }
     }
 

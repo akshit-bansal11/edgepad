@@ -80,9 +80,11 @@ internal fun stateLine(
     code: Int,
     camera: Boolean,
     offered: Boolean = true,
+    second: Boolean = false,
 ): Int? =
     when {
         code == MediaWire.STATE_LIVE -> null
+        code == MediaWire.STATE_FAILED && second -> R.string.second_failed
         code == MediaWire.STATE_BLOCKED -> R.string.display_locked
         code == MediaWire.STATE_NO_ENCODER -> R.string.display_no_encoder
         code == MediaWire.STATE_STOPPED && camera && offered -> R.string.camera_remote_stopped
@@ -158,6 +160,8 @@ class DisplayScreen(
     /** Which of the two is looked at; kept outside, so a rebuilt page comes back to it. */
     private val atCamera: KMutableProperty0<Boolean>,
     private val second: Boolean = false,
+    /** Act as display without the laptop's driver offers Mirror instead. */
+    private val onMirror: () -> Unit = {},
     onBack: () -> Unit,
 ) {
     /** Whether this page was built able to watch the laptop, and to show this phone on it. */
@@ -278,6 +282,9 @@ class DisplayScreen(
             stop()
             start()
         }
+    private val mirrorInstead =
+        ui.button(ui.string(R.string.mirror_instead), Ui.Style.FILLED) { onMirror() }.apply { visibility = View.GONE }
+
     private val note =
         LinearLayout(ui.context).apply {
             orientation = LinearLayout.VERTICAL
@@ -289,6 +296,7 @@ class DisplayScreen(
             isClickable = true
             addView(message, LinearLayout.LayoutParams(MATCH, WRAP))
             addView(retry, LinearLayout.LayoutParams(WRAP, WRAP).apply { topMargin = ui.dp(Space.L) })
+            addView(mirrorInstead, LinearLayout.LayoutParams(WRAP, WRAP).apply { topMargin = ui.dp(Space.L) })
         }
 
     private val delay: TextView =
@@ -788,6 +796,10 @@ class DisplayScreen(
         soundOff()
         message.text = ui.string(line)
         retry.visibility = if (again) View.VISIBLE else View.GONE
+        mirrorInstead.visibility = if (line == R.string.second_no_driver) View.VISIBLE else View.GONE
+        // Where no second screen can be, there is no mode to choose.
+        val dead = line == R.string.second_no_driver || line == R.string.second_failed
+        panel?.button?.visibility = if (dead) View.GONE else View.VISIBLE
         note.animate().cancel()
         note.alpha = 1f
         note.visibility = View.VISIBLE
@@ -1165,6 +1177,13 @@ class DisplayScreen(
                     val mode = payload[0].toInt()
                     val flags = payload[1].toInt()
                     val only = mode == MediaWire.MODE_LAPTOP_ONLY
+                    if (flags and MediaWire.MODE_NO_DRIVER != 0) {
+                        // The laptop's last word: nothing is shared, and the page says why.
+                        ended = true
+                        tell { show(R.string.second_no_driver) }
+                        socket.close()
+                        return
+                    }
                     // On the video thread, so no picture from before can uncover the note.
                     handler.post {
                         decoder.block(only)
@@ -1218,7 +1237,7 @@ class DisplayScreen(
 
         private fun state(code: Int) {
             // Live again says nothing: the note from before stays until a new picture is drawn.
-            val line = stateLine(code, filming, cameraNamed)
+            val line = stateLine(code, filming, cameraNamed, second)
             // Locked passes by itself. The rest are the laptop's last word, a failure among them, which offers Try again.
             if (isLastWord(code, filming)) ended = true
             room()
@@ -1232,13 +1251,15 @@ class DisplayScreen(
                             heldBack.set(true)
                             show(R.string.display_stopped, again = true)
                         }
-                    } else if (code == MediaWire.STATE_FAILED) {
+                    } else if (code == MediaWire.STATE_FAILED && !second) {
                         tell { failed() }
                     } else if (code == MediaWire.STATE_BLOCKED) {
                         tell { showBlocked() }
                     } else if (line != null) {
                         // A camera can be switched on, freed or plugged in meanwhile, so it offers Try again too.
-                        val again = line == R.string.display_lost || (filming && worthRetrying(code))
+                        val again =
+                            line == R.string.display_lost || line == R.string.second_failed ||
+                                (filming && worthRetrying(code))
                         tell { show(line, again = again) }
                     }
                 }

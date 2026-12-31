@@ -14,7 +14,9 @@
   <string name="second_phone_only">Só celular</string>
   <string name="second_extend">Estender</string>
   <string name="second_duplicate">Duplicar</string>
-  <string name="second_setup">Ainda não disponível neste notebook</string>
+  <string name="second_no_driver">O driver de vídeo do notebook não está instalado, então este celular ainda não pode ser uma tela.</string>
+  <string name="mirror_instead">Espelhar em vez disso</string>
+  <string name="second_failed">O notebook não conseguiu configurar a segunda tela.</string>
   <string name="second_keep_question">Manter %1$s?</string>
   <string name="second_keep">Manter (%1$d)</string>
   <string name="control_brightness_title">Permitir que o notebook mude o brilho</string>

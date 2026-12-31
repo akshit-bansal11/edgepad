@@ -14,7 +14,9 @@
   <string name="second_phone_only">Yalnızca telefon</string>
   <string name="second_extend">Genişlet</string>
   <string name="second_duplicate">Çoğalt</string>
-  <string name="second_setup">Bu dizüstünde henüz yok</string>
+  <string name="second_no_driver">Dizüstünün ekran sürücüsü yüklü değil, bu yüzden bu telefon henüz ekran olamaz.</string>
+  <string name="mirror_instead">Bunun yerine yansıt</string>
+  <string name="second_failed">Dizüstü ikinci ekranı ayarlayamadı.</string>
   <string name="second_keep_question">%1$s korunsun mu?</string>
   <string name="second_keep">Koru (%1$d)</string>
   <string name="control_brightness_title">Dizüstünün parlaklığı değiştirmesine izin ver</string>

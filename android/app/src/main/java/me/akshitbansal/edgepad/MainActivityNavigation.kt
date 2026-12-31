@@ -475,6 +475,7 @@ internal fun MainActivity.goTo(asked: Screen) {
                         send,
                         this@goTo::displayAtCamera,
                         second = true,
+                        onMirror = { openDisplays(camera = false) },
                     ) { navigateBack() }
                 displayPage = page
                 if (started) page.start()
