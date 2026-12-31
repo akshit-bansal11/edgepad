@@ -81,9 +81,9 @@ internal static partial class DisplayPaths
 
     /// <summary>
     /// False when the layout did not take; what is there afterwards is for <see cref="Current"/> to say. Waits for Windows to
-    /// accept it and then for it to stay for 250 ms, trying again for about five seconds: Windows can refuse while it is still
-    /// settling a monitor that has just arrived, and it arranges a new monitor from memory, without saying when it has
-    /// finished, so a layout it accepted can be replaced by a remembered one a moment later.
+    /// accept it and then for it to stay, in this mode and at this size, for 250 ms, trying again for about five seconds:
+    /// Windows can refuse while it is still settling a monitor that has just arrived, and it arranges a new monitor from
+    /// memory, without saying when it has finished, so a layout it accepted can be replaced by a remembered one a moment later.
     /// </summary>
     public static bool Apply(SecondScreenMode mode, IReadOnlyList<ActivePath> before, ScreenId ours, int width, int height, int refresh)
     {
@@ -96,21 +96,24 @@ internal static partial class DisplayPaths
                 continue;
             }
 
-            if (Holds(mode, before, ours))
+            if (Holds(mode, before, ours, width, height))
             {
                 return true;
             }
 
-            Log.Write($"second screen: Windows put another layout over {mode}");
+            var shown = Screens(Read()).Where(screen => screen.Target == ours).Select(screen => $"{screen.Width}x{screen.Height}");
+            Log.Write($"second screen: Windows put another layout over {mode}, our monitor is {shown.FirstOrDefault("not shown")}");
         }
 
         return false;
     }
 
-    private static bool Holds(SecondScreenMode mode, IReadOnlyList<ActivePath> before, ScreenId ours)
+    // The size too: a remembered layout can be in the same mode at the size of an earlier monitor.
+    private static bool Holds(SecondScreenMode mode, IReadOnlyList<ActivePath> before, ScreenId ours, int width, int height)
     {
         var watched = Stopwatch.StartNew();
-        while (Current(before, ours) == mode)
+        while (Screens(Read()) is var now && SecondScreenLayout.Classify(Screens(before), now, ours) == mode
+            && now.Any(screen => screen.Target == ours && screen.Width == width && screen.Height == height))
         {
             if (watched.ElapsedMilliseconds >= 250)
             {
