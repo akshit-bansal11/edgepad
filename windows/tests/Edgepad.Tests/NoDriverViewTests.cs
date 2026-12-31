@@ -1,3 +1,4 @@
+using Edgepad.Net;
 using Edgepad.Protocol;
 using Edgepad.Streaming;
 using Xunit;

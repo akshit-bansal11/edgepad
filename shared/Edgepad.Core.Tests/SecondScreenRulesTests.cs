@@ -71,10 +71,11 @@ public sealed class SecondScreenRulesTests
     }
 
     [Theory]
-    [InlineData(SecondScreenMode.Duplicate)]
-    [InlineData(SecondScreenMode.LaptopOnly)]
-    public void AStartThatWindowsRefusesEndsInsteadOfShowingSomethingElse(SecondScreenMode actual)
+    [InlineData((int)SecondScreenMode.Duplicate)]
+    [InlineData((int)SecondScreenMode.LaptopOnly)]
+    public void AStartThatWindowsRefusesEndsInsteadOfShowingSomethingElse(int shown)
     {
+        var actual = (SecondScreenMode)shown;
         rules.Start(SecondScreenMode.Extend);
 
         Assert.Equal(Act(SecondScreenStep.End), rules.Applied(SecondScreenMode.Extend, actual));
