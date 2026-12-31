@@ -18,8 +18,6 @@ internal sealed partial class LinuxSession
     private LinuxSession? screenSocket;
     private ScreenStreamer? screenView;
 
-    // The owner pressed Stop: this phone is shown no screen, on this link or a new one, until allowed again.
-
     /// <summary>How a media socket finds the live session it may attach to; set by the host before the session starts.</summary>
     public Func<LinuxSession, byte, LinuxSession?>? LiveForMedia { get; set; }
 
