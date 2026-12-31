@@ -118,11 +118,14 @@ fn level(pipe: &Handle) -> Result<Option<u32>> {
         let count = list.as_ref().map_or(0, |list| u32::from(list.AceCount));
         for index in 0..count {
             let mut entry: *mut std::ffi::c_void = std::ptr::null_mut();
-            if GetAce(list, index, &mut entry).is_err() || entry.is_null() {
+            if GetAce(list, index, &mut entry).is_err() {
                 continue;
             }
+            let Some(header) = entry.cast::<ACE_HEADER>().as_ref() else {
+                continue;
+            };
             // SYSTEM_MANDATORY_LABEL_ACE_TYPE, laid out as an allowing entry is.
-            if (*entry.cast::<ACE_HEADER>()).AceType != 0x11 {
+            if header.AceType != 0x11 {
                 continue;
             }
             let sid = PSID(entry.byte_add(offset_of!(ACCESS_ALLOWED_ACE, SidStart)));

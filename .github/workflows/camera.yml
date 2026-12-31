@@ -182,6 +182,8 @@ jobs:
           if ($ver.Build -ge 22000) { throw 'this runner has the Windows 11 camera' }
           cargo test --locked -p edgepad-camera-source -p edgepad-camera-common
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          cargo test --locked -p edgepad-camera-host --lib a_taken_pipe_name
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
           cargo test --locked -p edgepad-camera-source -p edgepad-camera-common --target i686-pc-windows-msvc
       - name: Build
         run: |

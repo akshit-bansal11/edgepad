@@ -212,8 +212,10 @@ fn create_pipes(name: &HSTRING, descriptor: PSECURITY_DESCRIPTOR) -> Result<Vec<
                 return Ok(Handle(handle));
             }
             let error = Error::from_thread();
-            // What Windows answers for the first instance of a name somebody already has.
-            if index == 0 && error.code() == ERROR_ACCESS_DENIED.to_hresult() {
+            // For the first instance of a name somebody already has, Windows answers busy when all
+            // the instances they allowed exist, as another host's do, and access denied otherwise.
+            let taken = [ERROR_PIPE_BUSY, ERROR_ACCESS_DENIED];
+            if index == 0 && taken.iter().any(|code| error.code() == code.to_hresult()) {
                 // Edgepad logs what this program writes here.
                 eprintln!("{TAKEN}");
                 return Err(Error::new(E_ACCESSDENIED, TAKEN));
@@ -292,5 +294,24 @@ mod tests {
         assert_eq!(second.message(), TAKEN);
         drop(first);
         Feed::shared(|_| {}).unwrap();
+
+        // Another program's pipe with instances to spare, which Windows refuses differently.
+        let name = HSTRING::from(shared_pipe_name(&current_user().unwrap()));
+        // SAFETY: a name of our own making; the handle is owned at once.
+        let other = Handle(unsafe {
+            CreateNamedPipeW(
+                &name,
+                PIPE_ACCESS_DUPLEX,
+                PIPE_TYPE_BYTE,
+                PIPE_UNLIMITED_INSTANCES,
+                64,
+                64,
+                0,
+                None,
+            )
+        });
+        assert!(!other.0.is_invalid());
+        let refused = Feed::shared(|_| {}).err().expect("the name is taken");
+        assert_eq!(refused.message(), TAKEN);
     }
 }
