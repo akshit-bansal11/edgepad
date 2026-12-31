@@ -9,6 +9,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.util.Log
 import android.view.Surface
+import me.akshitbansal.edgepad.inHardware
 import java.io.IOException
 import java.nio.ByteBuffer
 

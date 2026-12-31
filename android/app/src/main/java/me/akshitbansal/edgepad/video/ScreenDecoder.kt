@@ -8,6 +8,7 @@ import android.os.Handler
 import android.os.SystemClock
 import android.util.Log
 import android.view.Surface
+import me.akshitbansal.edgepad.inHardware
 import java.io.IOException
 
 /**
