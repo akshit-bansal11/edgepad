@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Runtime.InteropServices;
 using Edgepad.Streaming;
 
@@ -79,22 +80,47 @@ internal static partial class DisplayPaths
         SecondScreenLayout.Classify(Screens(before), Screens(Read()), ours);
 
     /// <summary>
-    /// False when Windows refuses; what is there afterwards is for <see cref="Current"/> to say. Tried for about five seconds:
-    /// Windows can refuse while it is still settling a monitor that has just arrived.
+    /// False when the layout did not take; what is there afterwards is for <see cref="Current"/> to say. Waits for Windows to
+    /// accept it and then for it to stay for 250 ms, trying again for about five seconds: Windows can refuse while it is still
+    /// settling a monitor that has just arrived, and it arranges a new monitor from memory, without saying when it has
+    /// finished, so a layout it accepted can be replaced by a remembered one a moment later.
     /// </summary>
     public static bool Apply(SecondScreenMode mode, IReadOnlyList<ActivePath> before, ScreenId ours, int width, int height, int refresh)
     {
-        for (var tries = 1; !TryApply(mode, before, ours, width, height, refresh); tries++)
+        var limit = Stopwatch.StartNew();
+        while (limit.Elapsed < TimeSpan.FromSeconds(5))
         {
-            if (tries == 25)
+            if (!TryApply(mode, before, ours, width, height, refresh))
             {
-                return false;
+                Thread.Sleep(200);
+                continue;
             }
 
-            Thread.Sleep(200);
+            if (Holds(mode, before, ours))
+            {
+                return true;
+            }
+
+            Log.Write($"second screen: Windows put another layout over {mode}");
         }
 
-        return true;
+        return false;
+    }
+
+    private static bool Holds(SecondScreenMode mode, IReadOnlyList<ActivePath> before, ScreenId ours)
+    {
+        var watched = Stopwatch.StartNew();
+        while (Current(before, ours) == mode)
+        {
+            if (watched.ElapsedMilliseconds >= 250)
+            {
+                return true;
+            }
+
+            Thread.Sleep(25);
+        }
+
+        return false;
     }
 
     private static bool TryApply(SecondScreenMode mode, IReadOnlyList<ActivePath> before, ScreenId ours, int width, int height, int refresh)
