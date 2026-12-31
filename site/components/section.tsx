@@ -56,9 +56,7 @@ export function Cards({ cards }: { cards: { title: string; body: string }[] }) {
           className="bg-card shadow-card rounded-[var(--radius-card)] p-5"
         >
           <p className="text-base font-bold">{card.title}</p>
-          <p className="text-dim mt-2 text-[0.9375rem] leading-relaxed">
-            {card.body}
-          </p>
+          <p className="text-dim mt-2 text-[0.9375rem] leading-relaxed">{card.body}</p>
         </div>
       ))}
     </div>

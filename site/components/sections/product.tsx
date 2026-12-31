@@ -1,13 +1,5 @@
 import { CodeBlock } from "@/components/code-block";
-import {
-  C,
-  Cards,
-  ExternalLink,
-  Note,
-  P,
-  Section,
-  Sub,
-} from "@/components/section";
+import { C, Cards, ExternalLink, Note, P, Section, Sub } from "@/components/section";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { type DocsDictionary, getDictionary, getDocs } from "@/i18n/dictionaries";
