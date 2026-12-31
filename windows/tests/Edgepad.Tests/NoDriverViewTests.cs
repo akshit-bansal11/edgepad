@@ -5,6 +5,8 @@ using Xunit;
 
 namespace Edgepad.Tests;
 
+// LiveViews.Shared is one list for the whole process: its changes are counted here and made by the bar's tests.
+[Collection("live views")]
 public sealed class NoDriverViewTests
 {
     // The phone's REQUEST, then silence until the laptop closes.

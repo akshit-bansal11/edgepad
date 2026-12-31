@@ -4,6 +4,7 @@ using Xunit;
 
 namespace Edgepad.Tests;
 
+[Collection("live views")]
 public sealed class ViewingBarTests
 {
     // The screen's card takes any click; the camera's only one from a device at this computer. Stop takes every click.
