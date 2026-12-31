@@ -92,6 +92,8 @@ $signed = Join-Path $env:RUNNER_TEMP 'signed'
 $cert = $null
 try {
     Write-Host "Windows $([Environment]::OSVersion.Version)"
+    # Before the install: a device that fails to start is over by the time it returns.
+    Start-Diagnostics
     if ($Owner) {
         # A file that is not the one the script was made for: it fails and leaves nothing.
         $changed = Join-Path $env:RUNNER_TEMP 'changed'
@@ -144,7 +146,6 @@ try {
     if (-not $device) { throw "the installed device was not found" }
     $device | Format-List Status, Problem, InstanceId, FriendlyName | Out-Host
 
-    Start-Diagnostics
     $sddl = (Get-PnpDeviceProperty -InstanceId $device.InstanceId -KeyName DEVPKEY_Device_SecuritySDS).Data
     Write-Host "security: $sddl"
     $who = ([Security.AccessControl.RawSecurityDescriptor]::new($sddl)).DiscretionaryAcl.SecurityIdentifier.Value | Sort-Object

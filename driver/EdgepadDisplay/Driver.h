@@ -83,12 +83,12 @@ namespace Microsoft
         class IndirectDeviceContext
         {
         public:
-            IndirectDeviceContext(_In_ WDFDEVICE WdfDevice, _In_ WDFQUEUE Queue);
+            IndirectDeviceContext(_In_ WDFDEVICE WdfDevice);
             ~IndirectDeviceContext();
 
             void InitAdapter();
             void SetReady(bool Ready);
-            NTSTATUS Add(const void* Owner, const EdgepadDisplayMode& Mode, EdgepadDisplayAdded& Added);
+            NTSTATUS Add(const void* Owner, WDFQUEUE Queue, const EdgepadDisplayMode& Mode, EdgepadDisplayAdded& Added);
             bool Remove(const void* Owner);
             bool Ping(const void* Owner);
             void Release(const void* Owner);
@@ -100,7 +100,8 @@ namespace Microsoft
             template <typename Action> void OffQueue(Action&& Run);
 
             WDFDEVICE m_WdfDevice;
-            WDFQUEUE m_Queue;
+            // IddCx owns this queue and offers no way to ask for it, and a lease exists only after a request came through it.
+            WDFQUEUE m_Queue = nullptr;
             std::mutex m_OffQueue;
             IDDCX_ADAPTER m_Adapter;
             IDDCX_MONITOR m_Monitor = nullptr;

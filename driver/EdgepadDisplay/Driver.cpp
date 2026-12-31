@@ -169,6 +169,13 @@ extern "C" NTSTATUS DriverEntry(PDRIVER_OBJECT pDriverObject, PUNICODE_STRING pR
     return Status;
 }
 
+// A device that does not start says nothing else about why.
+static NTSTATUS TraceDeviceAdd(const char* Step, NTSTATUS Status)
+{
+    TraceLoggingWrite(g_Trace, "DeviceAdd", TraceLoggingString(Step, "step"), TraceLoggingNTStatus(Status, "status"));
+    return Status;
+}
+
 _Use_decl_annotations_
 NTSTATUS EdgepadDeviceAdd(WDFDRIVER, PWDFDEVICE_INIT pDeviceInit)
 {
@@ -205,7 +212,7 @@ NTSTATUS EdgepadDeviceAdd(WDFDRIVER, PWDFDEVICE_INIT pDeviceInit)
     NTSTATUS Status = IddCxDeviceInitConfig(pDeviceInit, &IddConfig);
     if (!NT_SUCCESS(Status))
     {
-        return Status;
+        return TraceDeviceAdd("IddCxDeviceInitConfig", Status);
     }
 
     WDF_OBJECT_ATTRIBUTES Attr;
@@ -223,31 +230,25 @@ NTSTATUS EdgepadDeviceAdd(WDFDRIVER, PWDFDEVICE_INIT pDeviceInit)
     Status = WdfDeviceCreate(&pDeviceInit, &Attr, &Device);
     if (!NT_SUCCESS(Status))
     {
-        return Status;
+        return TraceDeviceAdd("WdfDeviceCreate", Status);
     }
 
     Status = WdfDeviceCreateDeviceInterface(Device, &GUID_DEVINTERFACE_EDGEPAD_DISPLAY, nullptr);
     if (!NT_SUCCESS(Status))
     {
-        return Status;
+        return TraceDeviceAdd("WdfDeviceCreateDeviceInterface", Status);
     }
 
     Status = IddCxDeviceInitialize(Device);
     if (!NT_SUCCESS(Status))
     {
-        return Status;
-    }
-
-    const WDFQUEUE Queue = WdfDeviceGetDefaultQueue(Device);
-    if (Queue == nullptr)
-    {
-        return STATUS_INVALID_DEVICE_STATE;
+        return TraceDeviceAdd("IddCxDeviceInitialize", Status);
     }
 
     auto* pContext = WdfObjectGet_IndirectDeviceContextWrapper(Device);
-    pContext->pContext = new (std::nothrow) IndirectDeviceContext(Device, Queue);
+    pContext->pContext = new (std::nothrow) IndirectDeviceContext(Device);
 
-    return pContext->pContext ? STATUS_SUCCESS : STATUS_INSUFFICIENT_RESOURCES;
+    return TraceDeviceAdd("context", pContext->pContext ? STATUS_SUCCESS : STATUS_INSUFFICIENT_RESOURCES);
 }
 
 _Use_decl_annotations_
@@ -309,7 +310,7 @@ VOID EdgepadIoControl(WDFDEVICE Device, WDFREQUEST Request, size_t OutputBufferL
             Status = WdfRequestRetrieveOutputBuffer(Request, sizeof(*Out), reinterpret_cast<PVOID*>(&Out), nullptr);
             if (NT_SUCCESS(Status))
             {
-                Status = pContext->Add(Owner, Mode, *Out);
+                Status = pContext->Add(Owner, WdfRequestGetIoQueue(Request), Mode, *Out);
                 Returned = NT_SUCCESS(Status) ? sizeof(*Out) : 0;
             }
         }
@@ -498,8 +499,8 @@ void SwapChainProcessor::RunCore()
 
 #pragma region IndirectDeviceContext
 
-IndirectDeviceContext::IndirectDeviceContext(_In_ WDFDEVICE WdfDevice, _In_ WDFQUEUE Queue) :
-    m_WdfDevice(WdfDevice), m_Queue(Queue)
+IndirectDeviceContext::IndirectDeviceContext(_In_ WDFDEVICE WdfDevice) :
+    m_WdfDevice(WdfDevice)
 {
     m_Adapter = {};
     m_Watchdog = thread([this] { Watch(); });
@@ -532,13 +533,25 @@ void IndirectDeviceContext::OffQueue(Action&& Run)
 {
     lock_guard<mutex> Turn(m_OffQueue);
     const ULONGLONG Started = GetTickCount64();
-    WdfIoQueueStopSynchronously(m_Queue);
-    TraceLoggingWrite(g_Trace, "QueueStopped", TraceLoggingUInt64(GetTickCount64() - Started, "ms"));
+    WDFQUEUE Queue = nullptr;
+    {
+        lock_guard<mutex> Lock(m_Lock);
+        Queue = m_Queue;
+    }
+    // No queue yet: nothing was ever added, so there is nothing to wait for.
+    if (Queue != nullptr)
+    {
+        WdfIoQueueStopSynchronously(Queue);
+        TraceLoggingWrite(g_Trace, "QueueStopped", TraceLoggingUInt64(GetTickCount64() - Started, "ms"));
+    }
     {
         lock_guard<mutex> Lock(m_Lock);
         Run();
     }
-    WdfIoQueueStart(m_Queue);
+    if (Queue != nullptr)
+    {
+        WdfIoQueueStart(Queue);
+    }
 }
 
 void IndirectDeviceContext::Watch()
@@ -606,7 +619,7 @@ bool IndirectDeviceContext::Ping(const void* Owner)
     return m_Lease.Ping(Owner, GetTickCount64());
 }
 
-NTSTATUS IndirectDeviceContext::Add(const void* Owner, const EdgepadDisplayMode& Mode, EdgepadDisplayAdded& Added)
+NTSTATUS IndirectDeviceContext::Add(const void* Owner, WDFQUEUE Queue, const EdgepadDisplayMode& Mode, EdgepadDisplayAdded& Added)
 {
     if (!edgepad::IsValidMode(Mode.Width, Mode.Height, Mode.Refresh))
     {
@@ -614,6 +627,10 @@ NTSTATUS IndirectDeviceContext::Add(const void* Owner, const EdgepadDisplayMode&
     }
 
     lock_guard<mutex> Lock(m_Lock);
+    if (Queue == nullptr)
+    {
+        return STATUS_INVALID_DEVICE_STATE;
+    }
     if (!m_Ready)
     {
         return STATUS_DEVICE_NOT_READY;
@@ -623,7 +640,9 @@ NTSTATUS IndirectDeviceContext::Add(const void* Owner, const EdgepadDisplayMode&
         return STATUS_DEVICE_BUSY;
     }
 
-    TraceLoggingWrite(g_Trace, "AddStart", TraceLoggingUInt32(Mode.Width, "width"), TraceLoggingUInt32(Mode.Height, "height"));
+    TraceLoggingWrite(g_Trace, "AddStart", TraceLoggingUInt32(Mode.Width, "width"), TraceLoggingUInt32(Mode.Height, "height"),
+        TraceLoggingBoolean(Queue == WdfDeviceGetDefaultQueue(m_WdfDevice), "default"));
+    m_Queue = Queue;
     s_Mode.store((static_cast<uint64_t>(Mode.Width) << 32) | (static_cast<uint64_t>(Mode.Height) << 16) | Mode.Refresh);
 
     WDF_OBJECT_ATTRIBUTES Attr;
