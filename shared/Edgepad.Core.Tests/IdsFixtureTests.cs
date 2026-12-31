@@ -260,6 +260,7 @@ public sealed partial class IdsFixtureTests
             ["TOO_LARGE"] = CaptureStatus.TooLarge,
             ["NOT_FOUND"] = CaptureStatus.NotFound,
             ["FAILED"] = CaptureStatus.Failed,
+            ["SCREEN_OFF"] = CaptureStatus.ScreenOff,
         };
 
         Assert.Equal(expected, actual);
