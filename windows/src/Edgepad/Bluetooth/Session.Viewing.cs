@@ -66,7 +66,8 @@ internal sealed partial class Session
 
     internal bool OffersSecondScreen => SecondScreenShape.Offered(OnNetwork, Remote, Guest) && ScreenCapture.Supported && Ui is not null;
 
-    private bool NamesSecondScreen => SecondScreenShape.Named(Remote, Guest) && ScreenCapture.Supported && Ui is not null;
+    private bool NamesSecondScreen => SecondScreenShape.Named(Remote, Guest) && ScreenCapture.Supported && Ui is not null
+        && DriverSetup.Installed;
 
     // False once another socket took the stream, or this session ended.
     private bool Holds(Session socket, byte kind)

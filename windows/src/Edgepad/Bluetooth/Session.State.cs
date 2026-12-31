@@ -141,7 +141,8 @@ internal sealed partial class Session
             features.Add(Feature.Screen);
         }
 
-        // The phone as a second screen. Named over Bluetooth too, where the stream is refused; never in remote access.
+        // The phone as a second screen, only with its driver installed. Named over Bluetooth too, where the stream is
+        // refused; never in remote access.
         if (NamesSecondScreen)
         {
             features.Add(Feature.Display);
