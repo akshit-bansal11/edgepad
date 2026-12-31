@@ -386,7 +386,7 @@
   <string name="surface_hint_two">Two: scroll, pinch to zoom, tap to right-click</string>
   <string name="surface_hint_three">Three: swipe desktops</string>
   <string name="surface_hint_four">Four: swipe apps</string>
-  <string name="surface_hint_hold">Hold, then move to drag</string>
+  <string name="surface_hint_drag">Double-tap and move to drag</string>
   <string name="surface_app_time">%1$s · %2$s of %3$s</string>
   <string name="surface_time">%1$s of %2$s</string>
   <string name="surface_play_pause">Play or pause</string>

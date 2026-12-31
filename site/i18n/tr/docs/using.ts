@@ -17,7 +17,7 @@ const using = {
   "docs.using.surfaceCornerTapLaptop":
     "Kadranın eylemi: sessize al, oynat/duraklat, görev görünümü, yakınlaştırmayı sıfırla.",
   "docs.using.surfaceOneFingerWhere": "Başka herhangi bir yer, tek parmak",
-  "docs.using.surfaceOneFingerTouch": "hareket / dokunma / sabit tutup hareket ettirme",
+  "docs.using.surfaceOneFingerTouch": "hareket / dokunma / iki kez dokunup hareket ettirme",
   "docs.using.surfaceOneFingerLaptop": "İşaretçi / sol tık / sürükleme.",
   "docs.using.surfaceTwoWhere": "İki parmak",
   "docs.using.surfaceTwoDragTouch": "sürükleme",
@@ -41,7 +41,7 @@ const using = {
   "docs.using.surfaceBackLaptop": "Kumanda alanından çıkar. Bağlantı açık kalır.",
   "docs.using.twoFingerNoteLabel": "Bir ve iki parmak sabittir",
   "docs.using.twoFingerNote":
-    "Tek parmak: taşıma, tıklamak için dokunma, sürüklemek için sabit tutup hareket ettirme. İki parmak: kaydırmak için sürükleme, yakınlaştırmak için kıstırma, sağ tıklamak için dokunma. 2.0.0 itibarıyla bunlar artık yeniden atanamaz: bir elin dokunmatik yüzeyden zaten beklediği hareketlerdir ve bunlara farklı yanıt veren bir telefon yapılandırılmış değil bozuk görünür. Üç ve dört parmak atanabilir kalır.",
+    "Tek parmak: taşıma, tıklamak için dokunma, sürüklemek için iki kez dokunup hareket ettirme. İki parmak: kaydırmak için sürükleme, yakınlaştırmak için kıstırma, sağ tıklamak için dokunma. 2.0.0 itibarıyla bunlar artık yeniden atanamaz: bir elin dokunmatik yüzeyden zaten beklediği hareketlerdir ve bunlara farklı yanıt veren bir telefon yapılandırılmış değil bozuk görünür. Üç ve dört parmak atanabilir kalır.",
   "docs.using.gesturesHeading": "Varsayılan üç ve dört parmak hareketleri",
   "docs.using.gesturesIntro":
     "Windows varsayılanlarından bilerek farklıdır. Hepsi **Ayarlar > Hareketler** altında değiştirilir.",

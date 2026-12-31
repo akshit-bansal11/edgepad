@@ -241,12 +241,8 @@ class HidScreen(
             settings.pointerSpeed,
             settings.scrollSpeed,
             map = { GestureAction.NOTHING },
-            tapDrag = true,
             sink = { frame -> profile?.pointer(frame) },
-        ).apply {
-            // Hold-still dragging needs a timer while a finger rests; tap, then press and move drags instead.
-            holdGrips = false
-        }
+        )
 
     private fun mediaRow(keys: List<Pair<Int, Int>>): LinearLayout =
         LinearLayout(ui.context).apply {

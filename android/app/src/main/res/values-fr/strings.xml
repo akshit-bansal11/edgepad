@@ -380,7 +380,7 @@
   <string name="surface_hint_two">Deux : défiler, pincer pour zoomer, appuyer pour un clic droit</string>
   <string name="surface_hint_three">Trois : balayer les bureaux</string>
   <string name="surface_hint_four">Quatre : balayer les applis</string>
-  <string name="surface_hint_hold">Maintenez, puis déplacez pour faire glisser</string>
+  <string name="surface_hint_drag">Appuyez deux fois et déplacez pour faire glisser</string>
   <string name="surface_app_time">%1$s · %2$s sur %3$s</string>
   <string name="surface_time">%1$s sur %2$s</string>
   <string name="surface_play_pause">Lecture ou pause</string>

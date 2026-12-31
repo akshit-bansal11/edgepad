@@ -91,7 +91,7 @@ Bluetooth stays the default. On Windows and Linux the tray **Wi-Fi and USB conne
 | --- | --- | --- |
 | A corner ruler | slide | turns that dial: clockwise raises |
 | A corner ruler | tap | the dial's action: mute, play/pause, task view, reset zoom |
-| Anywhere else, one finger | move / tap / hold still until it ticks, then move | pointer / left click / drag |
+| Anywhere else, one finger | move / tap / double-tap and move | pointer / left click / drag |
 | Anywhere else, two fingers | hold still until the line turns solid, then draw | what that shape is bound to: an action, a macro, or the pad's own focus or lock |
 | Two fingers | drag | scroll both axes |
 | Two fingers | pinch / tap | zoom / right click, or what Settings assigns |
@@ -101,7 +101,7 @@ Bluetooth stays the default. On Windows and Linux the tray **Wi-Fi and USB conne
 
 Out of the box, three fingers left and right switch desktops, three up opens task view, three down shows the desktop, four fingers left and right walk the app switcher (Alt stays held while the fingers are down), and tapping searches or opens notifications. Every one of those is changed under **Settings › Trackpad**.
 
-**One-finger hold.** A one-finger hold drags by default. **Settings › Trackpad › One-finger hold** switches it to **Draw a shape**; a tap followed by a press and hold always drags, whichever you choose.
+**Dragging and holding.** To drag, tap, then press again and move. Holding a finger still never presses the button. **Settings › Trackpad › One-finger hold** is **Nothing** unless you switch it to **Draw a shape**. A shape hold, with one finger or two, takes a full second.
 
 **Back and Forward.** A gesture can be set to Back or Forward, which the laptop treats as the mouse's side buttons. It works on Windows, Mac and Linux laptops running 5.3.0 or later; an older laptop does nothing with it.
 

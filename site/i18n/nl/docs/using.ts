@@ -17,7 +17,7 @@ const using = {
   "docs.using.surfaceCornerTapLaptop":
     "De actie van de regelaar: dempen, afspelen/pauzeren, taakweergave, zoom resetten.",
   "docs.using.surfaceOneFingerWhere": "Overal elders, één vinger",
-  "docs.using.surfaceOneFingerTouch": "bewegen / tikken / stilhouden, dan bewegen",
+  "docs.using.surfaceOneFingerTouch": "bewegen / tikken / dubbeltikken en bewegen",
   "docs.using.surfaceOneFingerLaptop": "Aanwijzer / linksklik / slepen.",
   "docs.using.surfaceTwoWhere": "Twee vingers",
   "docs.using.surfaceTwoDragTouch": "slepen",
@@ -42,7 +42,7 @@ const using = {
     "Verlaat het bedieningsvlak. De verbinding blijft actief.",
   "docs.using.twoFingerNoteLabel": "Eén en twee vingers staan vast",
   "docs.using.twoFingerNote":
-    "Eén vinger: bewegen, tikken om te klikken, stilhouden en dan bewegen om te slepen. Twee vingers: slepen om te scrollen, knijpen om te zoomen, tikken voor een rechtsklik. Vanaf 2.0.0 zijn deze niet meer aanpasbaar: ze zijn wat een hand al van een touchpad verwacht, en een telefoon die daar anders op reageert lijkt eerder kapot dan ingesteld. Drie en vier vingers blijven aanpasbaar.",
+    "Eén vinger: bewegen, tikken om te klikken, dubbeltikken en bewegen om te slepen. Twee vingers: slepen om te scrollen, knijpen om te zoomen, tikken voor een rechtsklik. Vanaf 2.0.0 zijn deze niet meer aanpasbaar: ze zijn wat een hand al van een touchpad verwacht, en een telefoon die daar anders op reageert lijkt eerder kapot dan ingesteld. Drie en vier vingers blijven aanpasbaar.",
   "docs.using.gesturesHeading": "Standaardgebaren met drie en vier vingers",
   "docs.using.gesturesIntro":
     "Bewust anders dan de Windows-standaard. Elk wijzig je onder **Instellingen > Gebaren**.",

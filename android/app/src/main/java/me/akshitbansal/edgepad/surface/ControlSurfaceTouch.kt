@@ -44,7 +44,6 @@ internal fun ControlSurface.releaseDrag() {
 }
 
 internal fun ControlSurface.down(event: MotionEvent) {
-    touchStart = event.eventTime
     val x = event.x
     val y = event.y
     val media = mediaShown()
@@ -344,7 +343,7 @@ internal fun ControlSurface.up(event: MotionEvent): Boolean {
         else -> {
             feed(TrackpadRecognizer.Action.UP, event, exclude = event.actionIndex)
             fingerCount = 0
-            if (showHints) learnHints(event)
+            if (showHints) learnHints()
             trailLength = 0
             drawingShape = false
             holdTicked = false
@@ -378,6 +377,8 @@ internal fun ControlSurface.cancelTouches(time: Long) {
     trailLength = 0
     drawingShape = false
     holdTicked = false
+    // A touch the system took away teaches no hint, and must not count its fingers into the next one.
+    peakFingers = 0
     removeCallbacks(holdDue)
     releaseDrag()
     trackpad.handle(TrackpadRecognizer.Action.CANCEL, touchXs, touchYs, time, count = 0)

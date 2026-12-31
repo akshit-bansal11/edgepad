@@ -22,6 +22,5 @@
   </plurals>
   <string name="air_mouse_hint">スマホを傾けるとポインターが動きます。パッドに指を置くと一時停止します。</string>
   <string name="hold_title">指1本の長押し</string>
-  <string name="hold_drag">ドラッグ</string>
   <string name="hold_shape">図形を描く</string>
 </resources>

@@ -357,7 +357,7 @@
   <string name="surface_hint_two">두 손가락: 스크롤, 핀치하면 확대/축소, 탭하면 오른쪽 클릭</string>
   <string name="surface_hint_three">세 손가락: 스와이프로 데스크톱 전환</string>
   <string name="surface_hint_four">네 손가락: 스와이프로 앱 전환</string>
-  <string name="surface_hint_hold">길게 누른 채 이동하면 드래그</string>
+  <string name="surface_hint_drag">두 번 탭한 채 이동하면 드래그</string>
   <string name="surface_app_time">%1$s · %2$s / %3$s</string>
   <string name="surface_time">%1$s / %2$s</string>
   <string name="surface_play_pause">재생 또는 일시 중지</string>

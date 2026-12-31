@@ -20,8 +20,8 @@ class HintFadeTest {
 
     @Test
     fun aStoredMaskKeepsItsHintsGone() {
-        val fade = HintFade(1 shl HintFade.HOLD) {}
-        assertFalse(fade.visible(HintFade.HOLD))
+        val fade = HintFade(1 shl HintFade.DRAG) {}
+        assertFalse(fade.visible(HintFade.DRAG))
         assertTrue(fade.visible(0))
     }
 

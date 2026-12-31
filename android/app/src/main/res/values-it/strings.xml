@@ -381,7 +381,7 @@
   <string name="surface_hint_two">Due: scorri, pizzica per ingrandire, tocca per il clic destro</string>
   <string name="surface_hint_three">Tre: scorri tra i desktop</string>
   <string name="surface_hint_four">Quattro: scorri tra le app</string>
-  <string name="surface_hint_hold">Tieni premuto, poi muovi per trascinare</string>
+  <string name="surface_hint_drag">Tocca due volte e muovi per trascinare</string>
   <string name="surface_app_time">%1$s · %2$s di %3$s</string>
   <string name="surface_time">%1$s di %2$s</string>
   <string name="surface_play_pause">Riproduci o metti in pausa</string>

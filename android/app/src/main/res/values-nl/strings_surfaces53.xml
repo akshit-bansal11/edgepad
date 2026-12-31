@@ -24,6 +24,5 @@
   </plurals>
   <string name="air_mouse_hint">Kantel de telefoon om de aanwijzer te bewegen. Leg een vinger op het pad om te pauzeren.</string>
   <string name="hold_title">Eén vinger vasthouden</string>
-  <string name="hold_drag">Slepen</string>
   <string name="hold_shape">Vorm tekenen</string>
 </resources>

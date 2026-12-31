@@ -369,7 +369,7 @@
   <string name="surface_hint_two">İki parmak: kaydırma, yakınlaştırmak için sıkıştırma, sağ tık için dokunma</string>
   <string name="surface_hint_three">Üç parmak: masaüstleri arasında kaydırma</string>
   <string name="surface_hint_four">Dört parmak: uygulamalar arasında kaydırma</string>
-  <string name="surface_hint_hold">Sürüklemek için basılı tutup hareket ettirin</string>
+  <string name="surface_hint_drag">Sürüklemek için iki kez dokunup hareket ettirin</string>
   <string name="surface_app_time">%1$s · %2$s / %3$s</string>
   <string name="surface_time">%1$s / %2$s</string>
   <string name="surface_play_pause">Oynat veya duraklat</string>

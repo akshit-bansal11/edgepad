@@ -18,7 +18,7 @@ const using = {
   "docs.using.surfaceCornerTapLaptop":
     "다이얼의 동작: 음소거, 재생/일시정지, 작업 보기, 확대/축소 초기화.",
   "docs.using.surfaceOneFingerWhere": "그 밖의 곳, 한 손가락",
-  "docs.using.surfaceOneFingerTouch": "이동 / 탭 / 가만히 있다가 이동",
+  "docs.using.surfaceOneFingerTouch": "이동 / 탭 / 두 번 탭한 채 이동",
   "docs.using.surfaceOneFingerLaptop": "포인터 / 왼쪽 클릭 / 끌기.",
   "docs.using.surfaceTwoWhere": "두 손가락",
   "docs.using.surfaceTwoDragTouch": "끌기",
@@ -42,7 +42,7 @@ const using = {
   "docs.using.surfaceBackLaptop": "조작 화면을 벗어나요. 연결은 유지돼요.",
   "docs.using.twoFingerNoteLabel": "한 손가락과 두 손가락은 고정",
   "docs.using.twoFingerNote":
-    "한 손가락: 이동, 탭하면 클릭, 가만히 있다가 움직이면 끌기예요. 두 손가락: 끌면 스크롤, 핀치하면 확대/축소, 탭하면 오른쪽 클릭이에요. 2.0.0부터는 이 동작을 할당할 수 없어요. 손이 트랙패드에 이미 기대하는 동작이고, 다르게 반응하는 휴대전화는 설정된 것이 아니라 고장 난 것으로 보이기 때문이에요. 세 손가락과 네 손가락은 계속 할당할 수 있어요.",
+    "한 손가락: 이동, 탭하면 클릭, 두 번 탭한 채 움직이면 끌기예요. 두 손가락: 끌면 스크롤, 핀치하면 확대/축소, 탭하면 오른쪽 클릭이에요. 2.0.0부터는 이 동작을 할당할 수 없어요. 손이 트랙패드에 이미 기대하는 동작이고, 다르게 반응하는 휴대전화는 설정된 것이 아니라 고장 난 것으로 보이기 때문이에요. 세 손가락과 네 손가락은 계속 할당할 수 있어요.",
   "docs.using.gesturesHeading": "기본 세 손가락 및 네 손가락 제스처",
   "docs.using.gesturesIntro":
     "일부러 Windows 기본값과 다르게 정했어요. 모두 **설정 > 제스처**에서 바꿀 수 있어요.",

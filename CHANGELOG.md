@@ -52,6 +52,9 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 - **A theme you choose on the phone opens as a circle** from the button you pressed. Changing the theme from Settings while annotating keeps your drawing.
 - **Send replaces Send a file and Send a folder** on the phone and in the Windows tray menu: it asks for Files or Folder. A saved Controls layout keeps the tile where the first of the two stood.
 - **The AI screen on the phone is now called Developer.**
+- **Phone: dragging is now double-tap and drag.** Tap, then press again and move. Hold to drag is gone: a finger resting on the trackpad no longer presses the mouse button, and holding does nothing. It works on the Capture screen and the Bluetooth keyboard and mouse screen too.
+- **Phone: drawing a shape needs a full second of holding still**, with one finger or two. **One-finger hold** in Settings is now Nothing (the default) or Draw a shape.
+- **Phone: the pointer follows slow, careful moves.** After a quarter of a second it no longer waits for the finger to travel before moving, unless a one-finger shape hold could still arm.
 - **One Settings on Android, with a search.** It holds every setting, grouped. The gear on the trackpad and in Controls opens it, and the gear on the keyboard, macros, Capture, Annotate or Presenter opens that screen's own page of it; Back returns to the screen you were on. Search finds a setting by its name, page or group, and it can be changed in the result.
 - **The wire protocol is version 7.** The phone and the laptop must both be 6.0.0 or later; an older half is refused and told which side to update. The sentence now stays on the phone's Devices list, and in the Mac's menu, instead of being wiped a moment later.
 - **File transfers on Wi-Fi and USB no longer wait on a fixed pace**, cost less processor time, and send a batch of files over one connection.

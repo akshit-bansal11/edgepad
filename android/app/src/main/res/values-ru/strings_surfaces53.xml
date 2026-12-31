@@ -28,6 +28,5 @@
   </plurals>
   <string name="air_mouse_hint">Наклоняйте телефон, чтобы двигать указатель. Приложите палец к панели, чтобы приостановить.</string>
   <string name="hold_title">Удержание одним пальцем</string>
-  <string name="hold_drag">Перетаскивать</string>
   <string name="hold_shape">Рисовать фигуру</string>
 </resources>

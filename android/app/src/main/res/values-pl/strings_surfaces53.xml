@@ -28,6 +28,5 @@
   </plurals>
   <string name="air_mouse_hint">Przechyl telefon, aby przesunąć wskaźnik. Połóż palec na panelu, aby wstrzymać.</string>
   <string name="hold_title">Przytrzymanie jednym palcem</string>
-  <string name="hold_drag">Przeciągnij</string>
   <string name="hold_shape">Rysuj kształt</string>
 </resources>

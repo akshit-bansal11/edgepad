@@ -368,7 +368,7 @@
   <string name="surface_hint_two">双指：滚动，捏合缩放，轻点为右键单击</string>
   <string name="surface_hint_three">三指：滑动切换桌面</string>
   <string name="surface_hint_four">四指：滑动切换应用</string>
-  <string name="surface_hint_hold">长按后移动即可拖动</string>
+  <string name="surface_hint_drag">点两下后移动即可拖动</string>
   <string name="surface_app_time">%1$s · %2$s / %3$s</string>
   <string name="surface_time">%1$s / %2$s</string>
   <string name="surface_play_pause">播放或暂停</string>

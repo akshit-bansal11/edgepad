@@ -399,7 +399,7 @@
   <string name="surface_hint_two">إصبعان: التمرير، والقرص للتكبير، والنقر للنقر الأيمن</string>
   <string name="surface_hint_three">ثلاثة أصابع: السحب بين أسطح المكتب</string>
   <string name="surface_hint_four">أربعة أصابع: السحب بين التطبيقات</string>
-  <string name="surface_hint_hold">اضغط مع الاستمرار ثم حرّك للسحب</string>
+  <string name="surface_hint_drag">انقر مرتين ثم حرّك للسحب</string>
   <string name="surface_app_time">%2$s من %3$s · %1$s</string>
   <string name="surface_time">%1$s من %2$s</string>
   <string name="surface_play_pause">تشغيل أو إيقاف مؤقت</string>

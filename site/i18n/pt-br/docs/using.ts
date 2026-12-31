@@ -17,7 +17,7 @@ const using = {
   "docs.using.surfaceCornerTapLaptop":
     "A ação da régua: silenciar, reproduzir/pausar, Visão de Tarefas, redefinir zoom.",
   "docs.using.surfaceOneFingerWhere": "Qualquer outro lugar, um dedo",
-  "docs.using.surfaceOneFingerTouch": "mover / tocar / segurar parado e mover",
+  "docs.using.surfaceOneFingerTouch": "mover / tocar / tocar duas vezes e mover",
   "docs.using.surfaceOneFingerLaptop": "Ponteiro / clique esquerdo / arrastar.",
   "docs.using.surfaceTwoWhere": "Dois dedos",
   "docs.using.surfaceTwoDragTouch": "arrastar",
@@ -42,7 +42,7 @@ const using = {
   "docs.using.surfaceBackLaptop": "Sai da superfície. A conexão continua ativa.",
   "docs.using.twoFingerNoteLabel": "Um e dois dedos são fixos",
   "docs.using.twoFingerNote":
-    "Um dedo: mover, tocar para clicar, segurar parado e mover para arrastar. Dois dedos: arrastar para rolar, pinça para dar zoom, tocar para clique direito. A partir da 2.0.0 esses gestos não podem mais ser reatribuídos: são o que a mão já espera de um touchpad, e um celular que responde diferente parece quebrado em vez de configurado. Três e quatro dedos continuam configuráveis.",
+    "Um dedo: mover, tocar para clicar, tocar duas vezes e mover para arrastar. Dois dedos: arrastar para rolar, pinça para dar zoom, tocar para clique direito. A partir da 2.0.0 esses gestos não podem mais ser reatribuídos: são o que a mão já espera de um touchpad, e um celular que responde diferente parece quebrado em vez de configurado. Três e quatro dedos continuam configuráveis.",
   "docs.using.gesturesHeading": "Gestos padrão de três e quatro dedos",
   "docs.using.gesturesIntro":
     "Diferentes dos padrões do Windows de propósito. Todos mudam em **Configurações > Gestos**.",

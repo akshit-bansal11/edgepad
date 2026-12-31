@@ -17,7 +17,7 @@ const using = {
   "docs.using.surfaceCornerTapLaptop":
     "La acción de la regla: silenciar, reproducir/pausar, vista de tareas, restablecer el zoom.",
   "docs.using.surfaceOneFingerWhere": "En cualquier otro sitio, un dedo",
-  "docs.using.surfaceOneFingerTouch": "mover / tocar / mantener quieto, luego mover",
+  "docs.using.surfaceOneFingerTouch": "mover / tocar / tocar dos veces y mover",
   "docs.using.surfaceOneFingerLaptop": "Puntero / clic izquierdo / arrastre.",
   "docs.using.surfaceTwoWhere": "Dos dedos",
   "docs.using.surfaceTwoDragTouch": "arrastre",
@@ -42,7 +42,7 @@ const using = {
   "docs.using.surfaceBackLaptop": "Sale de la superficie. La conexión sigue activa.",
   "docs.using.twoFingerNoteLabel": "Uno y dos dedos son fijos",
   "docs.using.twoFingerNote":
-    "Un dedo: mover, tocar para hacer clic, mantener quieto y luego mover para arrastrar. Dos dedos: arrastrar para desplazar, pellizcar para hacer zoom, tocar para hacer clic derecho. Desde la 2.0.0 ya no se pueden asignar: son lo que una mano ya espera de un panel táctil, y un teléfono que responde de otra forma se lee como averiado y no como configurado. Los de tres y cuatro dedos se siguen pudiendo asignar.",
+    "Un dedo: mover, tocar para hacer clic, tocar dos veces y mover para arrastrar. Dos dedos: arrastrar para desplazar, pellizcar para hacer zoom, tocar para hacer clic derecho. Desde la 2.0.0 ya no se pueden asignar: son lo que una mano ya espera de un panel táctil, y un teléfono que responde de otra forma se lee como averiado y no como configurado. Los de tres y cuatro dedos se siguen pudiendo asignar.",
   "docs.using.gesturesHeading": "Gestos predeterminados de tres y cuatro dedos",
   "docs.using.gesturesIntro":
     "Cambiados a propósito respecto a los de Windows. Todos se modifican en **Ajustes > Gestos**.",

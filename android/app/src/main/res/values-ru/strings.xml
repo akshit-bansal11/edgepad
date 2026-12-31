@@ -386,7 +386,7 @@
   <string name="surface_hint_two">Два: прокрутка, щипок — масштаб, касание — правая кнопка</string>
   <string name="surface_hint_three">Три: свайп — рабочие столы</string>
   <string name="surface_hint_four">Четыре: свайп — приложения</string>
-  <string name="surface_hint_hold">Нажмите, удерживайте и двигайте, чтобы перетащить</string>
+  <string name="surface_hint_drag">Коснитесь дважды и двигайте, чтобы перетащить</string>
   <string name="surface_app_time">%1$s · %2$s из %3$s</string>
   <string name="surface_time">%1$s из %2$s</string>
   <string name="surface_play_pause">Воспроизведение или пауза</string>

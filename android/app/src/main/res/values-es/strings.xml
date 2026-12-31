@@ -382,7 +382,7 @@
   <string name="surface_hint_two">Dos: desplazarse, pellizcar para hacer zoom y tocar para clic derecho</string>
   <string name="surface_hint_three">Tres: deslizar entre escritorios</string>
   <string name="surface_hint_four">Cuatro: deslizar entre apps</string>
-  <string name="surface_hint_hold">Mantén pulsado y mueve para arrastrar</string>
+  <string name="surface_hint_drag">Toca dos veces y mueve para arrastrar</string>
   <string name="surface_app_time">%1$s · %2$s de %3$s</string>
   <string name="surface_time">%1$s de %2$s</string>
   <string name="surface_play_pause">Reproducir o pausar</string>

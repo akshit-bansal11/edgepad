@@ -373,7 +373,7 @@
   <string name="surface_hint_two">दो उंगलियां: स्क्रॉल करें, ज़ूम के लिए पिंच करें, राइट क्लिक के लिए टैप करें</string>
   <string name="surface_hint_three">तीन उंगलियां: डेस्कटॉप बदलने के लिए स्वाइप करें</string>
   <string name="surface_hint_four">चार उंगलियां: ऐप बदलने के लिए स्वाइप करें</string>
-  <string name="surface_hint_hold">दबाए रखें, फिर ड्रैग करने के लिए हिलाएं</string>
+  <string name="surface_hint_drag">दो बार टैप करें, फिर ड्रैग करने के लिए हिलाएं</string>
   <string name="surface_app_time">%1$s · %3$s में से %2$s</string>
   <string name="surface_time">%2$s में से %1$s</string>
   <string name="surface_play_pause">प्ले या पॉज़ करें</string>

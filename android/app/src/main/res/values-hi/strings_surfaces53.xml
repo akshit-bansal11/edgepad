@@ -24,6 +24,5 @@
   </plurals>
   <string name="air_mouse_hint">पॉइंटर हिलाने के लिए फ़ोन झुकाएँ। रोकने के लिए पैड पर एक उँगली रखें।</string>
   <string name="hold_title">एक उंगली दबाए रखना</string>
-  <string name="hold_drag">खींचें</string>
   <string name="hold_shape">आकृति बनाएं</string>
 </resources>

@@ -26,6 +26,5 @@
   </plurals>
   <string name="air_mouse_hint">Inclinez le téléphone pour déplacer le pointeur. Posez un doigt sur le pavé pour faire pause.</string>
   <string name="hold_title">Maintien d\'un doigt</string>
-  <string name="hold_drag">Glisser</string>
   <string name="hold_shape">Dessiner une forme</string>
 </resources>

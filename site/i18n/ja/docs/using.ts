@@ -18,7 +18,7 @@ const using = {
   "docs.using.surfaceCornerTapLaptop":
     "ダイヤルの動作：ミュート、再生 / 一時停止、タスクビュー、ズームのリセット。",
   "docs.using.surfaceOneFingerWhere": "それ以外の場所、1本指",
-  "docs.using.surfaceOneFingerTouch": "移動 / タップ / 静止してから移動",
+  "docs.using.surfaceOneFingerTouch": "移動 / タップ / ダブルタップして移動",
   "docs.using.surfaceOneFingerLaptop": "ポインター / 左クリック / ドラッグ。",
   "docs.using.surfaceTwoWhere": "2本指",
   "docs.using.surfaceTwoDragTouch": "ドラッグ",
@@ -43,7 +43,7 @@ const using = {
   "docs.using.surfaceBackLaptop": "操作画面を離れます。リンクは保たれます。",
   "docs.using.twoFingerNoteLabel": "1本指と2本指は固定",
   "docs.using.twoFingerNote":
-    "1本指：移動、タップでクリック、静止してから動かすとドラッグ。2本指：ドラッグでスクロール、ピンチでズーム、タップで右クリック。2.0.0以降、これらは割り当てできなくなりました。手がトラックパッドにすでに期待している動きであり、それに違う反応をするスマホは、設定されたものではなく壊れたものに見えるからです。3本指と4本指は割り当てできます。",
+    "1本指：移動、タップでクリック、ダブルタップしてそのまま動かすとドラッグ。2本指：ドラッグでスクロール、ピンチでズーム、タップで右クリック。2.0.0以降、これらは割り当てできなくなりました。手がトラックパッドにすでに期待している動きであり、それに違う反応をするスマホは、設定されたものではなく壊れたものに見えるからです。3本指と4本指は割り当てできます。",
   "docs.using.gesturesHeading": "3本指と4本指の既定のジェスチャー",
   "docs.using.gesturesIntro":
     "Windows標準とは意図的に変えています。すべて**設定 > ジェスチャー**で変更できます。",

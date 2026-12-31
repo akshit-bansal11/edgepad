@@ -380,7 +380,7 @@
   <string name="surface_hint_two">Dois: rolar, pinçar para dar zoom, tocar para clicar com o botão direito</string>
   <string name="surface_hint_three">Três: deslizar entre áreas de trabalho</string>
   <string name="surface_hint_four">Quatro: deslizar entre apps</string>
-  <string name="surface_hint_hold">Mantenha pressionado e mova para arrastar</string>
+  <string name="surface_hint_drag">Toque duas vezes e mova para arrastar</string>
   <string name="surface_app_time">%1$s · %2$s de %3$s</string>
   <string name="surface_time">%1$s de %2$s</string>
   <string name="surface_play_pause">Tocar ou pausar</string>

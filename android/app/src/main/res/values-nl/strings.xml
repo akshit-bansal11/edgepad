@@ -374,7 +374,7 @@
   <string name="surface_hint_two">Twee: scrollen, knijpen om te zoomen, tikken voor rechtsklik</string>
   <string name="surface_hint_three">Drie: bureaubladen wisselen</string>
   <string name="surface_hint_four">Vier: apps wisselen</string>
-  <string name="surface_hint_hold">Ingedrukt houden en bewegen om te slepen</string>
+  <string name="surface_hint_drag">Dubbeltik en beweeg om te slepen</string>
   <string name="surface_app_time">%1$s · %2$s van %3$s</string>
   <string name="surface_time">%1$s van %2$s</string>
   <string name="surface_play_pause">Afspelen of pauzeren</string>

@@ -372,7 +372,7 @@
   <string name="surface_hint_two">Zwei: scrollen, spreizen zum Zoomen, tippen für Rechtsklick</string>
   <string name="surface_hint_three">Drei: Desktops wischen</string>
   <string name="surface_hint_four">Vier: Apps wischen</string>
-  <string name="surface_hint_hold">Halten, dann bewegen zum Ziehen</string>
+  <string name="surface_hint_drag">Doppeltippen und bewegen zum Ziehen</string>
   <string name="surface_app_time">%1$s · %2$s von %3$s</string>
   <string name="surface_time">%1$s von %2$s</string>
   <string name="surface_play_pause">Wiedergabe oder Pause</string>
