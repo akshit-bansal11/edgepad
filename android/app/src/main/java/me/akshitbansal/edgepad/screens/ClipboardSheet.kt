@@ -16,6 +16,7 @@ import me.akshitbansal.edgepad.Type
 import me.akshitbansal.edgepad.link.ClipItem
 import me.akshitbansal.edgepad.link.ClipSide
 import me.akshitbansal.edgepad.link.ClipboardHistory
+import me.akshitbansal.edgepad.useDelegate
 
 private const val PREVIEW_CHARS = 240
 private const val PREVIEW_LINES = 3
@@ -41,7 +42,7 @@ internal fun isJustNow(ageMs: Long): Boolean = ageMs < JUST_NOW_MS
 
 /**
  * The recent copies from the laptop and this phone as a modal over the surface: same card and window as
- * [BatterySheet], growing from [show]'s owner. A tap on a card runs [onSend] with the full text and closes the sheet.
+ * [ListSheet], growing from [show]'s owner. A tap on a card runs [onSend] with the full text and closes the sheet.
  * The text is shown, never logged.
  */
 class ClipboardSheet(
@@ -144,7 +145,7 @@ class ClipboardSheet(
                 dismiss()
                 onSend(item.text)
             }
-            accessibilityDelegate =
+            useDelegate(
                 object : View.AccessibilityDelegate() {
                     override fun onInitializeAccessibilityNodeInfo(
                         host: View,
@@ -154,7 +155,8 @@ class ClipboardSheet(
                         info.className = Button::class.java.name
                         info.addAction(AccessibilityAction(AccessibilityNodeInfo.ACTION_CLICK, label))
                     }
-                }
+                },
+            )
         }
     }
 }

@@ -9,11 +9,21 @@ import EdgepadCore
 final class QrPanel {
     private var shown: QrWindow?
 
-    /// Shows a new code, or puts the panel that is up in front with a new code.
+    /// Shows a new code, or puts the panel that is up in front with its code unchanged: a new code while a phone is
+    /// reading or using the old one would kill it.
     func open(_ network: NetworkServer) {
-        // Issued first: it kills the code the panel showed, which is the one being replaced.
+        if let shown, shown.isOpen, network.qr.showing {
+            shown.front()
+            return
+        }
         guard let text = network.newQrText() else {
             Log.write("Pair a phone: no code, since the network is not listening or has no address")
+            let alert = NSAlert()
+            alert.messageText = tr("Pair_Window", "Pair a phone")
+            alert.informativeText = tr(
+                "Pair_NoAddress", "This laptop has no network address. Connect it to Wi-Fi and try again.")
+            NSApp.activate(ignoringOtherApps: true)
+            alert.runModal()
             return
         }
         guard let picture = QrWindow.picture(text) else {
@@ -60,6 +70,8 @@ private final class QrWindow: NSObject, NSWindowDelegate {
     private var deadline: TimeInterval = 0
     private var tick: Timer?
     private var closed = false
+    /// The phone's input is held while the code is on screen.
+    private var hold: PromptGate.Hold?
 
     init(qr: QrPairing, picture: NSImage, onClosed: @escaping (QrWindow) -> Void) {
         self.qr = qr
@@ -101,6 +113,7 @@ private final class QrWindow: NSObject, NSWindowDelegate {
             RunLoop.main.add(tick, forMode: .common)
         }
         reveal()
+        hold = PromptGate.shared.hold()
     }
 
     /// The code drawn black on white: CoreImage's QR at correction level M, one module to a whole number of points,
@@ -173,6 +186,7 @@ private final class QrWindow: NSObject, NSWindowDelegate {
     func windowWillClose(_ notification: Notification) {
         guard !closed else { return }
         closed = true
+        hold?.close()
         tick?.invalidate()
         tick = nil
         qr.onSpent = nil
@@ -182,4 +196,8 @@ private final class QrWindow: NSObject, NSWindowDelegate {
     }
 
     var isOpen: Bool { !closed }
+
+    func front() {
+        panel.makeKeyAndOrderFront(nil)
+    }
 }

@@ -146,6 +146,59 @@ public sealed class QrPairingTests : IDisposable
     }
 
     [Fact]
+    public async Task APlayerTwoQrPairingNeverTakesATrustedPhonesId()
+    {
+        var (owners, result) = await ScanAsync(qr.Issue());
+        Assert.NotNull(result);
+        var file = Path.Combine(dir, "trusted-phone.txt");
+        var before = File.ReadAllBytes(file);
+
+        var (phone, refused) = await ScanAsync(qr.Issue(playerTwoOnly: true));
+
+        // The phone was given nothing to keep a key on, and the one it has still resumes.
+        Assert.Null(refused);
+        Assert.Null(phone.Secure);
+        Assert.True(paired.TryGet(Convert.ToHexStringLower(PhoneId), out var key, out _, out _));
+        Assert.Equal(owners.PairingKey, key);
+        Assert.Equal(before, File.ReadAllBytes(file));
+
+        var (againEnd, resumeEnd) = Duplex.Create();
+        var resumeSide = Laptop(resumeEnd);
+        var again = LinkInitiator.Resume(againEnd, PhoneId, LaptopId, owners.PairingKey);
+        Assert.NotNull(again.Secure);
+        Assert.NotNull(await resumeSide);
+    }
+
+    [Fact]
+    public async Task AQrPairingShownAsFullControlLetsAMarkedPhoneInAsTheMainPhone()
+    {
+        var address = LinkResponder.AddressOf(PhoneId);
+        Assert.True(trust.Grant(address, playerTwoOnly: true));
+
+        var (_, result) = await ScanAsync(qr.Issue(promised: trust.Restrictions));
+
+        Assert.NotNull(result);
+        var rules = Admission<object>.For(trust, () => false, _ => { });
+        var session = new object();
+        Assert.True(rules.AddCandidate(session, address));
+        Assert.True(rules.Admit(session, out _, out _));
+        Assert.False(rules.IsGuest(session));
+    }
+
+    [Fact]
+    public async Task APlayerTwoPairingWinsOverAnOlderFullControlCode()
+    {
+        var address = LinkResponder.AddressOf(PhoneId);
+        var secret = qr.Issue(promised: trust.Restrictions);
+        Assert.True(trust.Grant(address, playerTwoOnly: true));
+
+        var (_, result) = await ScanAsync(secret);
+
+        Assert.Null(result);
+        Assert.True(trust.IsPlayerTwoOnly(address));
+    }
+
+    [Fact]
     public async Task AScannedCodePairsWithoutTypingAndIsSpent()
     {
         var secret = qr.Issue();

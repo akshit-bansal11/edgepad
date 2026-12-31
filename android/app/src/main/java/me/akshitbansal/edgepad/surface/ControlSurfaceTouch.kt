@@ -17,8 +17,12 @@ import me.akshitbansal.edgepad.surface.ControlSurface.Companion.ALPHA_OPAQUE
 import me.akshitbansal.edgepad.surface.ControlSurface.Companion.HOLD_RING_WIDTH_DP
 import me.akshitbansal.edgepad.surface.ControlSurface.Companion.MAX_POINTERS
 import me.akshitbansal.edgepad.surface.ControlSurface.Companion.TRAIL
+import me.akshitbansal.edgepad.video.LaptopControlService
 import kotlin.math.abs
 import kotlin.math.roundToInt
+
+/** How long a grip's ring shows: feedback to be seen, not a move, so not Motion's faster reveal. */
+private const val BURST_MS = 300L
 
 /** The ring a hold leaves (#104): its radius, and how much wider the second ring of a stroke is. */
 private const val BURST_RING_DP = 34f
@@ -50,6 +54,8 @@ internal fun ControlSurface.down(event: MotionEvent) {
     val seek = if (media && transportOn && dial < 0) seekAt(x, y) else 0
     // Air mouse hides the top row and the strip, so they take no touch either.
     val top = if (airMode) null else topButtons.firstOrNull { it.hit.contains(x, y) }
+    // The pad would move the very cursor that is dragging here.
+    val laptop = LaptopControlService.live?.touching == true
     when {
         top != null -> {
             pressedTop = top
@@ -61,6 +67,10 @@ internal fun ControlSurface.down(event: MotionEvent) {
 
         captionUndoable() && captionHit.contains(x, y) -> {
             pressedCaption = true
+        }
+
+        airMode && laptop && !locked && (leftHit.contains(x, y) || rightHit.contains(x, y)) -> {
+            laptopOnPad = true
         }
 
         // Only a finger on a button holds it, and only on an unlocked pad: a resting finger elsewhere just aims.
@@ -125,6 +135,10 @@ internal fun ControlSurface.down(event: MotionEvent) {
                 // A locked pad refuses the touch here too, not only on the samples that follow: the
                 // finger never reaches the recogniser and no dot is drawn for it, so the surface does
                 // not spend the gesture pretending to listen.
+                onTrackpad() && laptop -> {
+                    laptopOnPad = true
+                }
+
                 onTrackpad() -> {
                     feed(TrackpadRecognizer.Action.DOWN, event, exclude = -1)
                     trailLength = 0
@@ -177,7 +191,7 @@ internal fun ControlSurface.holdFeedback() {
 
 /**
  * #104: one ring where a held finger has gripped the button, two where two fingers have armed a stroke. The ring
- * fades over [Motion.REVEAL]; with animations removed it shows whole for that long, then goes.
+ * fades over [BURST_MS]; with animations removed it shows whole for that long, then goes.
  */
 internal fun ControlSurface.startBurst() {
     if (fingerCount == 0) return
@@ -192,11 +206,11 @@ internal fun ControlSurface.startBurst() {
 internal fun ControlSurface.drawBurst(canvas: Canvas) {
     if (burstRings == 0) return
     val age = SystemClock.uptimeMillis() - burstAt
-    if (age >= Motion.REVEAL) {
+    if (age >= BURST_MS) {
         burstRings = 0
         return
     }
-    val alpha = if (burstStill) 1f else 1f - age.toFloat() / Motion.REVEAL
+    val alpha = if (burstStill) 1f else 1f - age.toFloat() / BURST_MS
     stroke.strokeWidth = dp(HOLD_RING_WIDTH_DP)
     stroke.color = accent and RGB_MASK or ((alpha * ALPHA_OPAQUE).roundToInt() shl ALPHA_SHIFT)
     for (ring in 0 until burstRings) {
@@ -310,7 +324,7 @@ internal fun ControlSurface.up(event: MotionEvent): Boolean {
 
         swipingCard -> {
             swipingCard = false
-            val step = playerSwipe(cardShift, event.y - swipeY, dp(Space.TOUCH))
+            val step = playerSwipe(cardShift, event.getY(event.actionIndex) - swipeY, dp(Space.TOUCH))
             if (step == null) {
                 slideCard(0f)
             } else {

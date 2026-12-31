@@ -1,4 +1,5 @@
 using System.Globalization;
+using Edgepad.Net;
 
 namespace Edgepad.Trust;
 
@@ -221,8 +222,8 @@ internal sealed class PairedLinks
             var deviceId = Find(links, idHex)?.DeviceId ?? "";
             links.RemoveAll(link => string.Equals(link.Id, idHex, StringComparison.OrdinalIgnoreCase));
 
-            // The name is the phone's own say, shown only; a tab or line break in it would end its line early.
-            var clean = string.Concat(name.Select(c => char.IsControl(c) ? ' ' : c));
+            // The name is the phone's own say, shown and logged: cleaned, which also keeps a tab or line break out of its line.
+            var clean = PhoneLabel.Clean(name);
             links.Add(new Link(idHex, Plain, [.. key], deviceId, now().ToUnixTimeSeconds(), clean));
             try
             {
@@ -867,7 +868,7 @@ internal sealed class PairedLinks
             return null;
         }
 
-        return new Link(parts[0], parts[1], data, parts[3], added, parts[5]);
+        return new Link(parts[0], parts[1], data, parts[3], added, PhoneLabel.Clean(parts[5]));
     }
 
     // 5.2.9's idHex TAB base64(key) TAB name.
@@ -875,7 +876,7 @@ internal sealed class PairedLinks
     {
         var parts = line.Split('\t', 3);
         return parts.Length == 3 && IsId(parts[0]) && Base64(parts[1]) is { Length: KeyLength } key
-            ? new Link(parts[0], Plain, key, "", 0, parts[2])
+            ? new Link(parts[0], Plain, key, "", 0, PhoneLabel.Clean(parts[2]))
             : null;
     }
 

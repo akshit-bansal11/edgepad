@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="controls_displays">Ekrany</string>
   <string name="display_needs_network">Wymaga Wi-Fi lub USB</string>
   <string name="display_screen">Ekran laptopa</string>
   <string name="display_connecting">Łączenie…</string>
@@ -22,4 +21,10 @@
   <string name="display_uses_title">Pokazywanie ekranu tego telefonu</string>
   <string name="display_uses_body">Wysyła ekran tego telefonu na laptopa dopiero po dotknięciu przycisku i zgodzie w oknie Androida, z powiadomieniem pozwalającym zakończyć.</string>
   <string name="display_window_busy">Okno na laptopie pokazuje coś innego</string>
+  <string name="display_sound">Dźwięk laptopa</string>
+  <string name="display_sound_on">Włączony</string>
+  <string name="display_sound_off">Wyłączony</string>
+  <string name="display_sharing_sound">Pokazywanie tego telefonu i wysyłanie dźwięku</string>
+  <string name="uses_perm_sound_title">Dźwięk tego telefonu</string>
+  <string name="uses_perm_sound_body">Wysyła to, co telefon odtwarza, tylko podczas udostępniania ekranu i na prośbę laptopa. Mikrofon nigdy nie jest otwierany.</string>
 </resources>

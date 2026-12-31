@@ -20,19 +20,23 @@ import me.akshitbansal.edgepad.screens.SettingsStatus
 import me.akshitbansal.edgepad.screens.Tile
 import me.akshitbansal.edgepad.screens.Tiles
 
-// Settings and its pages: the rows, the search, and the way in from every settings button.
+// Settings and its pages: the rows, the search, and the ways in from the settings buttons.
 
 /** The groups in the first of the two columns a phone held sideways shows. */
 private const val FIRST_COLUMN_GROUPS = 2
 
-/** Opens Settings at its top, from any screen; Back returns to that screen. */
-internal fun MainActivity.openSettings(fromControls: Boolean = false) {
+/** Opens [page], the screen's own settings or Settings, at its top; Back returns to that screen. */
+internal fun MainActivity.openSettings(
+    fromControls: Boolean = false,
+    page: Screen = settingsFor(screen),
+) {
     if (screen != Screen.SETTINGS) settingsReturn = screen
+    ownPage = page.takeIf { it != Screen.SETTINGS }
     settingsFromControls = fromControls
     settingsQuery = ""
     childFrom = null
     settingsHub.forEach { ui.forgetScroll(it.name) }
-    goTo(Screen.SETTINGS)
+    goTo(page)
 }
 
 /** Opens a screen under Settings. Opened from Settings itself, a row or a search result, Back returns there. */
@@ -93,7 +97,7 @@ private fun MainActivity.groupRows(
         }
 
         SettingGroup.LOOK -> {
-            listOf(page(SettingPage.APPEARANCE), page(SettingPage.ACCESSIBILITY))
+            listOf(setting(SettingKey.WIDGETS), page(SettingPage.APPEARANCE), page(SettingPage.ACCESSIBILITY))
         }
 
         SettingGroup.HELP -> {
@@ -189,7 +193,9 @@ private fun MainActivity.resultCard(
         val page = def.page
         val group = ui.string(def.group.label)
         val place =
-            if (page == null) group else ui.string(R.string.settings_status_join, ui.string(page.title), group)
+            SettingsSearch.place(page?.let { ui.string(it.title) }, group) { title, under ->
+                ui.string(R.string.settings_status_join, title, under)
+            }
         val line =
             ui.secondary(place, Type.SMALL, if (page == null) ui.palette.dim else ui.palette.accent).apply {
                 minimumHeight = ui.dp(Space.TOUCH)
@@ -226,8 +232,8 @@ internal fun MainActivity.settingCards(
 /** A plain page of Settings: its name over its cards. */
 internal fun MainActivity.settingsPage(page: SettingPage): View {
     val hooks = SettingHooks()
-    return ui.page(ui.bar("", { navigateBack() }, backLabel = ui.string(R.string.settings_system))) {
-        largeTitle(ui.string(page.title))
+    val bar = ui.bar("", { navigateBack() }, backLabel = ui.string(R.string.settings_system))
+    return ui.page(bar, title = ui.string(page.title)) {
         settingCards(this, page, hooks)
     }
 }
@@ -236,9 +242,10 @@ internal fun MainActivity.settingsPage(page: SettingPage): View {
 internal fun MainActivity.appearancePage(): View {
     val preview = AppearanceScreen.Preview(this, settings)
     val hooks = SettingHooks(preview = preview)
-    return ui.page(ui.bar("", { navigateBack() }, backLabel = ui.string(R.string.settings_system))) {
-        largeTitle(ui.string(R.string.settings_appearance))
+    val bar = ui.bar("", { navigateBack() }, backLabel = ui.string(R.string.settings_system))
+    return ui.page(bar, title = ui.string(R.string.settings_appearance)) {
         add(AppearanceScreen.previewPanel(ui, preview), Space.M)
+        add(View(ui.context), height = ui.dp(Space.M))
         settingCards(this, SettingPage.APPEARANCE, hooks)
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
             footnote(ui.string(R.string.language_follows_phone))

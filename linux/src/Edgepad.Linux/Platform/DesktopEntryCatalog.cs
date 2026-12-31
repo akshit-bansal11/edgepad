@@ -29,21 +29,30 @@ internal sealed class DesktopEntryCatalog(IReadOnlyList<string> folders, IReadOn
             {
                 var id = Path.GetFileName(file);
 
-                // The launcher splits its arguments on spaces, so a path with one could not be launched.
-                if (found.ContainsKey(id) || file.Contains(' ', StringComparison.Ordinal))
+                // The list is tab separated, so a path with a control character could not be kept as it is.
+                if (found.ContainsKey(id) || file.Any(char.IsControl))
                 {
                     continue;
                 }
 
                 if (Read(file) is { } name)
                 {
-                    found[id] = new AppEntry(name, "gio", $"launch {file}", file);
+                    found[id] = new AppEntry(name, "gio", $"launch {Quote(file)}", file);
                 }
             }
         }
 
         return [.. found.Values];
     }
+
+    /// <summary>
+    /// <paramref name="path"/> as one word for <see cref="LinuxLauncher.SplitArguments"/>. A plain path stays as it is,
+    /// so it still equals what earlier versions saved.
+    /// </summary>
+    internal static string Quote(string path) =>
+        !path.Any(c => c is ' ' or '"' or '\'')
+            ? path
+            : $"\"{path.Replace("\\", "\\\\", StringComparison.Ordinal).Replace("\"", "\\\"", StringComparison.Ordinal)}\"";
 
     // The entry is the icon's source: DesktopIcons finds its Icon= from the .desktop path.
     public byte[]? Icon(AppEntry app) =>

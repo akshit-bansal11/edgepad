@@ -4,11 +4,13 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
-import android.graphics.Insets
 import android.graphics.Rect
 import android.graphics.RectF
+import android.media.MediaCodecInfo
+import android.net.wifi.WifiManager
 import android.os.Build
 import android.os.Bundle
+import android.os.PowerManager
 import android.util.DisplayMetrics
 import android.view.HapticFeedbackConstants
 import android.view.View
@@ -20,7 +22,7 @@ import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityNodeProvider
 import java.util.WeakHashMap
 
-// The few places where Android 10 (minSdk 29) has no API that Android 11, 12 or 13 added. Each one keeps the
+// The few places where Android 9 (minSdk 28) has no API that a later Android added. Each one keeps the
 // newer call behind its version check and does the older equivalent below it; nothing here suppresses a NewApi.
 
 /**
@@ -41,14 +43,26 @@ var View.stateDescriptionCompat: CharSequence?
             // Writing only to the map left every change on Android 10 silent.
             val changed = stateDescriptions[this] != value
             stateDescriptions[this] = value
-            if (accessibilityDelegate !is StateDescriptionDelegate) {
-                accessibilityDelegate = StateDescriptionDelegate(accessibilityDelegate)
-            }
+            val current = currentDelegate()
+            if (current !is StateDescriptionDelegate) useDelegate(StateDescriptionDelegate(current))
             if (changed && value != null) announceForAccessibility(value)
         }
     }
 
 private val stateDescriptions = WeakHashMap<View, CharSequence?>()
+
+/** Sets [delegate], remembering it on Android 9, which cannot be asked for it ([View.getAccessibilityDelegate]). */
+fun View.useDelegate(delegate: View.AccessibilityDelegate) {
+    accessibilityDelegate = delegate
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) setTag(R.id.accessibility_delegate, delegate)
+}
+
+private fun View.currentDelegate(): View.AccessibilityDelegate? =
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        accessibilityDelegate
+    } else {
+        getTag(R.id.accessibility_delegate) as? View.AccessibilityDelegate
+    }
 
 private class StateDescriptionDelegate(
     private val wrapped: View.AccessibilityDelegate?,
@@ -262,16 +276,17 @@ private fun fromAndroid11(haptic: () -> Int): Int =
  * insets as they stand, 0 for a bar immersive mode hides, matching the typed call; the pre-30 windows set no
  * layout-stable flag (see hideBars), without which Android 10 would keep reporting the bars at full size.
  */
-fun WindowInsets.barsAndCutout(): Insets =
+fun WindowInsets.barsAndCutout(): Rect =
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-        getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
+        val bars = getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
+        Rect(bars.left, bars.top, bars.right, bars.bottom)
     } else {
         legacyBarsAndCutout(this)
     }
 
 @Suppress("DEPRECATION")
-private fun legacyBarsAndCutout(insets: WindowInsets): Insets =
-    Insets.of(
+private fun legacyBarsAndCutout(insets: WindowInsets): Rect =
+    Rect(
         maxOf(insets.systemWindowInsetLeft, insets.displayCutout?.safeInsetLeft ?: 0),
         maxOf(insets.systemWindowInsetTop, insets.displayCutout?.safeInsetTop ?: 0),
         maxOf(insets.systemWindowInsetRight, insets.displayCutout?.safeInsetRight ?: 0),
@@ -389,11 +404,65 @@ fun Context.withNight(dark: Boolean): Context {
     return createConfigurationContext(config)
 }
 
+/** Keeps Wi-Fi from dozing: low latency from Android 10, and on 9 its closest, the high performance lock. */
+@Suppress("DEPRECATION")
+val wifiAwakeMode: Int
+    get() =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            WifiManager.WIFI_MODE_FULL_LOW_LATENCY
+        } else {
+            WifiManager.WIFI_MODE_FULL_HIGH_PERF
+        }
+
+/** Keeps the system's swipes off [rects]. Android 9 has no gesture navigation, so there is nothing to keep off. */
+fun View.excludeSystemGestures(rects: List<Rect>) {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) systemGestureExclusionRects = rects
+}
+
+/** Whether the phone says it is warm enough to go easy; Android 9 does not say. */
+val PowerManager.isWarm: Boolean
+    get() =
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
+            currentThermalStatus >= PowerManager.THERMAL_STATUS_MODERATE
+
+/** [MediaCodecInfo.isHardwareAccelerated] is Android 10; before it Android's own software codecs go by these names. */
+val MediaCodecInfo.inHardware: Boolean
+    get() =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            isHardwareAccelerated
+        } else {
+            !name.startsWith("OMX.google.") && !name.startsWith("c2.android.")
+        }
+
 /** A tap that opens the app: the link's notice and the home-screen widgets share it. */
 fun openAppIntent(context: Context): PendingIntent =
     PendingIntent.getActivity(
         context,
         0,
         Intent(context, MainActivity::class.java),
+        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+    )
+
+/** Set on the intent that opens Edgepad at the "Control from the laptop" switch. */
+const val EXTRA_OPEN_CONTROL = "me.akshitbansal.edgepad.OPEN_CONTROL"
+
+/** Set on the intent that opens Android's "Modify system settings" page for Edgepad, through Edgepad. */
+const val EXTRA_OPEN_BRIGHTNESS = "me.akshitbansal.edgepad.OPEN_BRIGHTNESS"
+
+// Through Edgepad rather than straight to Android, so the laptop's touches are shut off on that page.
+fun openBrightnessIntent(context: Context): PendingIntent =
+    PendingIntent.getActivity(
+        context,
+        2,
+        Intent(context, MainActivity::class.java).putExtra(EXTRA_OPEN_BRIGHTNESS, true),
+        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+    )
+
+// Its own request code: extras alone do not tell two PendingIntents apart.
+fun openControlIntent(context: Context): PendingIntent =
+    PendingIntent.getActivity(
+        context,
+        1,
+        Intent(context, MainActivity::class.java).putExtra(EXTRA_OPEN_CONTROL, true),
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
     )

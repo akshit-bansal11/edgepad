@@ -75,6 +75,9 @@ internal sealed class Tray : IDisposable
     private readonly NativeMenu updateMenu = new();
     private bool installable;
     private readonly NativeMenuItem problemRow = new("") { IsEnabled = false, IsVisible = false };
+
+    // The way back for each phone that was stopped, under the problem row.
+    private readonly NativeMenu menu = new();
     private readonly NativeMenuItem networkRow = Toggle(LinuxStrings.Menu_Network);
     private readonly NativeMenuItem clipboardRow = Toggle(LinuxStrings.Menu_ShareClipboard);
     private readonly NativeMenuItem notifyRow = Toggle(LinuxStrings.Menu_Notifications);
@@ -157,7 +160,6 @@ internal sealed class Tray : IDisposable
         var integrationsGroup = Group(LinuxStrings.Menu_Group_Integrations, integrationsRow, developerRow, developerIntegrationsRow);
         integrationsGroup.IsVisible = LinuxDashboard.Shared is not null;
 
-        var menu = new NativeMenu();
         menu.Add(statusRow);
         menu.Add(updateRow);
         menu.Add(problemRow);

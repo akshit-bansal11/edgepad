@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="controls_displays">Displays</string>
   <string name="display_needs_network">Needs Wi-Fi or USB</string>
   <string name="display_screen">Laptop screen</string>
   <string name="display_connecting">Connecting…</string>
@@ -22,4 +21,10 @@
   <string name="display_uses_title">Show this phone’s screen</string>
   <string name="display_uses_body">Sends this phone’s screen to your laptop, only after you tap the button and allow Android’s prompt, with a notification that has Stop.</string>
   <string name="display_window_busy">The laptop’s window is showing something else</string>
+  <string name="display_sound">Laptop sound</string>
+  <string name="display_sound_on">On</string>
+  <string name="display_sound_off">Off</string>
+  <string name="display_sharing_sound">Showing this phone and sending its sound</string>
+  <string name="uses_perm_sound_title">This phone’s sound</string>
+  <string name="uses_perm_sound_body">Sends what this phone plays, only while its screen is shared and the laptop asks. The microphone is never opened.</string>
 </resources>

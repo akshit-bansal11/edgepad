@@ -154,6 +154,79 @@ public sealed class LinkResponderTests : IDisposable
     }
 
     [Fact]
+    public async Task APlayerTwoCodePairingNeverTakesATrustedPhonesId()
+    {
+        var (owners, _) = await PairAsync();
+        var file = Path.Combine(dir, "trusted-phone.txt");
+        var before = File.ReadAllBytes(file);
+        trust.JoinsAsPlayerTwo = _ => true;
+
+        var (phoneEnd, laptopEnd) = Duplex.Create();
+        var laptopSide = Laptop(laptopEnd);
+        var refused = LinkInitiator.Pair(phoneEnd, PhoneId, PhoneName, ShowOnPhone);
+
+        // The phone was given nothing to keep a key on, and the one it has still resumes.
+        Assert.Null(await laptopSide);
+        Assert.Null(refused.Secure);
+        Assert.Contains("refused", owner.Told);
+        Assert.True(paired.TryGet(Convert.ToHexStringLower(PhoneId), out var key, out _));
+        Assert.Equal(owners.PairingKey, key);
+        Assert.Equal(before, File.ReadAllBytes(file));
+
+        var (againEnd, resumeEnd) = Duplex.Create();
+        var resumeSide = Laptop(resumeEnd);
+        var again = LinkInitiator.Resume(againEnd, PhoneId, LaptopId, owners.PairingKey);
+        Assert.NotNull(again.Secure);
+        Assert.NotNull(await resumeSide);
+    }
+
+    [Fact]
+    public async Task ATypedCodePairingLeavesAMarkedPhonePlayerTwo()
+    {
+        Assert.True(trust.Grant(Address, playerTwoOnly: true));
+
+        _ = await PairAsync();
+
+        Assert.True(trust.IsPlayerTwoOnly(Address));
+        var rules = Admission<object>.For(trust, () => false, _ => { });
+        var session = new object();
+        Assert.True(rules.AddCandidate(session, Address));
+        Assert.False(rules.Admit(session, out _, out _));
+    }
+
+    [Fact]
+    public async Task AMarkSetWhileThePhoneIsPairingWinsOverThePairing()
+    {
+        Assert.True(trust.Grant(Address));
+        owner.Types = code =>
+        {
+            Assert.True(trust.SetPlayerTwoOnly(Address, true));
+            return code;
+        };
+        var (phoneEnd, laptopEnd) = Duplex.Create();
+        var laptopSide = Laptop(laptopEnd);
+
+        _ = LinkInitiator.Pair(phoneEnd, PhoneId, PhoneName, ShowOnPhone);
+
+        Assert.Null(await laptopSide);
+        Assert.True(trust.IsPlayerTwoOnly(Address));
+    }
+
+    [Fact]
+    public async Task AFailedPlayerTwoPairingReleasesTheAddress()
+    {
+        trust.JoinsAsPlayerTwo = _ => true;
+        owner.Types = code => code;
+        var (phoneEnd, laptopEnd) = Duplex.Create();
+        var laptopSide = Laptop(laptopEnd);
+
+        _ = LinkInitiator.Pair(phoneEnd, PhoneId, PhoneName, ShowOnPhone, confirmationFor: tag => tag[..5]);
+
+        Assert.Null(await laptopSide);
+        Assert.True(trust.Grant(Address));
+    }
+
+    [Fact]
     public async Task AWrongCodeIsRefusedCountedAndNeverConfirmed()
     {
         owner.Types = NotThe;
@@ -840,6 +913,8 @@ public sealed class LinkResponderTests : IDisposable
             public void Matched() => owner.told.Enqueue("matched");
 
             public void Mismatched() => owner.told.Enqueue("mismatched");
+
+            public void Refused(string reason) => owner.told.Enqueue("refused");
 
             public void Finished(bool paired) => owner.told.Enqueue($"finished:{paired}");
 

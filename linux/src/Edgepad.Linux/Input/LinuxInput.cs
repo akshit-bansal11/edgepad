@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using Edgepad.Injection;
 using Edgepad.Platform;
 
 namespace Edgepad.Input;
@@ -83,7 +84,41 @@ internal sealed partial class LinuxInput : IDisposable
     private Wheel horizontal;
     private Wheel zoom;
 
-    public LinuxInput() => device = CreateDevice();
+    private readonly PromptGate? prompts;
+
+    public LinuxInput(PromptGate? prompts = null)
+    {
+        this.prompts = prompts;
+        device = CreateDevice();
+        if (prompts is not null)
+        {
+            prompts.Opened += ReleaseHeld;
+        }
+    }
+
+    /// <summary>How many keys and buttons are down.</summary>
+    internal int HeldCount
+    {
+        get
+        {
+            lock (gate)
+            {
+                return held.Count;
+            }
+        }
+    }
+
+    // A question came up: nothing the phone pressed may stay down under it.
+    private void ReleaseHeld()
+    {
+        lock (gate)
+        {
+            foreach (var code in held.ToArray())
+            {
+                Press(code, down: false);
+            }
+        }
+    }
 
     /// <summary>
     /// Input that did nothing: no device, a key code this laptop has no key for, a write the kernel refused, or
@@ -184,7 +219,7 @@ internal sealed partial class LinuxInput : IDisposable
             }
         }
 
-        var steps = Typing.Plan(text, UsLayout.Value).ToArray();
+        var steps = Typing.Plan(text, UsLayout.Value, Typing.CapsLockOn()).ToArray();
         var first = Array.FindIndex(steps, s => s.Paste is not null);
         if (first < 0)
         {
@@ -203,6 +238,12 @@ internal sealed partial class LinuxInput : IDisposable
     {
         lock (gate)
         {
+            // Text or a shortcut already on its way when a question came up goes no further.
+            if (prompts?.Held == true)
+            {
+                return;
+            }
+
             // A report after every key, so each one reaches the keyboard state on its own, modifiers first.
             Span<InputEvent> events = stackalloc InputEvent[keys.Length * 4];
             for (var i = 0; i < keys.Length; i++)
@@ -219,6 +260,11 @@ internal sealed partial class LinuxInput : IDisposable
 
     public void Dispose()
     {
+        if (prompts is not null)
+        {
+            prompts.Opened -= ReleaseHeld;
+        }
+
         lock (gate)
         {
             if (device is null)
@@ -316,6 +362,12 @@ internal sealed partial class LinuxInput : IDisposable
 
     private void Press(ushort code, bool down)
     {
+        // A press queued before the question came up would otherwise land under it, and stay down.
+        if (down && prompts?.Held == true)
+        {
+            return;
+        }
+
         if (down)
         {
             held.Add(code);

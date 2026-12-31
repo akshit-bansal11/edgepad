@@ -280,6 +280,12 @@ public final class LinkResponder {
             wait("key")
         case .resume(let phoneId, let publicKey, let nonce):
             address = Self.address(of: phoneId)
+            guard !paired.unavailable(Hex.string(phoneId)) else {
+                // Busy, so that the phone keeps its pairing and tries again.
+                _ = send(LinkWire.message(LinkWire.status(LinkWire.statusBusy)))
+                refuse("its pairing cannot be read just now: is the Keychain locked?")
+                return
+            }
             guard let found = paired.find(Hex.string(phoneId)) else {
                 _ = send(LinkWire.message(LinkWire.status(LinkWire.statusUnknownPhone)))
                 refuse("it is not paired with this Mac, or the pairings cannot be read")

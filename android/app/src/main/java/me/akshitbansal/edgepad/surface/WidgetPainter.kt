@@ -5,7 +5,9 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.graphics.Canvas
+import android.graphics.RectF
 import android.graphics.RenderNode
+import android.os.Build
 import android.text.TextPaint
 import android.text.TextUtils
 import android.text.format.DateFormat
@@ -79,7 +81,8 @@ class WidgetPainter private constructor(
 
     // The widgets' picture, recorded only when it changed ([dirty]), so a touch that redraws the surface replays one
     // node instead of laying out every line of text again.
-    private val node = RenderNode("widgets")
+    // Android 9 has no public RenderNode: there every draw paints the widgets afresh.
+    private val node = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) RenderNode("widgets") else null
     private var dirty = true
 
     // What [update] last read, so a call with nothing new returns before building any string.
@@ -362,7 +365,8 @@ class WidgetPainter private constructor(
         val pct = entry?.pctAt(minute) ?: -1
         val primary = if (absent) "" else fmt.percent(pct)
         val secondary = if (absent) "" else "${agentName(agent)} · $label"
-        val reset = entry?.let { resetText(it, minute) }.orEmpty()
+        val left = entry?.let { resetWords(it, minute) }.orEmpty()
+        val reset = if (left.isEmpty()) "" else context.getString(R.string.ai_resets, left)
         val theirs = other.takeUnless { absent }
         val pct2 = theirs?.pctAt(minute) ?: -1
         val name2 = theirs?.let { agentName(it.agent) }.orEmpty()
@@ -379,21 +383,21 @@ class WidgetPainter private constructor(
         row.primary = primary
         row.secondary = secondary
         row.reset = reset
+        row.left = left
         row.pct2 = pct2
         row.name2 = name2
         row.label2 = label2
         return moved
     }
 
-    /** "Resets in 2 h" while [entry]'s reset is ahead of [minute]; empty when it is unknown or past. */
-    private fun resetText(
+    /** "2 h" while [entry]'s reset is that far ahead of [minute]; empty when it is unknown or past. */
+    private fun resetWords(
         entry: LimitEntry,
         minute: Long,
     ): String {
         val left = entry.resetAtMin - minute
         if (entry.resetAtMin < 0 || left <= 0) return ""
-        val words = LimitWindowLabel.duration(left.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()).words(context)
-        return context.getString(R.string.ai_resets, words)
+        return LimitWindowLabel.duration(left.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()).words(context)
     }
 
     /** A made-up [agent] limit of [window] minutes at [pct], measured at [minute] and halfway to its reset. */
@@ -437,12 +441,17 @@ class WidgetPainter private constructor(
         return changed
     }
 
+    /** Each widget's box as last laid out, for what has to stay clear of them. */
+    fun forEachBox(action: (RectF) -> Unit) {
+        for (slot in slots) if (!slot.box.isEmpty) action(slot.box)
+    }
+
     /** Sizes and places every box for a surface [w] by [h] px. */
     fun layout(
         w: Float,
         h: Float,
     ) {
-        node.setPosition(0, 0, w.toInt(), h.toInt())
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) node?.setPosition(0, 0, w.toInt(), h.toInt())
         dirty = true
         for (slot in slots) {
             val look = slot.look
@@ -521,7 +530,7 @@ class WidgetPainter private constructor(
      * hardware accelerated (a software snapshot) cannot replay a node and is painted directly.
      */
     fun draw(canvas: Canvas) {
-        if (!canvas.isHardwareAccelerated) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q || node == null || !canvas.isHardwareAccelerated) {
             paint(canvas)
             return
         }

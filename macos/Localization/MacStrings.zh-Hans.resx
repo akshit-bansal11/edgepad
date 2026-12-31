@@ -902,4 +902,13 @@
   <data name="Viewing_Now" xml:space="preserve">
     <value>{0} 正在查看此屏幕</value>
   </data>
+  <data name="Pair_NoAddress" xml:space="preserve">
+    <value>此笔记本电脑没有网络地址。请连接 Wi-Fi 后重试。</value>
+  </data>
+  <data name="AutoLock_Failed" xml:space="preserve">
+    <value>无法锁定此 Mac</value>
+  </data>
+  <data name="Integrations_CouldNotConnect" xml:space="preserve">
+    <value>无法连接</value>
+  </data>
 </root>

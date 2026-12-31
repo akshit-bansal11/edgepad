@@ -12,15 +12,11 @@ namespace Edgepad.Bluetooth;
 internal sealed partial class LinuxSession
 {
     private const byte ScreenStream = 1;
-    private static readonly TimeSpan RefusalPatience = TimeSpan.FromSeconds(3);
 
     // Under mediaGate: the screen's socket, and the view running on it.
     private readonly Lock mediaGate = new();
     private LinuxSession? screenSocket;
     private ScreenStreamer? screenView;
-
-    // The owner pressed Stop: this session is shown the screen no more.
-    private volatile bool viewBlocked;
 
     /// <summary>How a media socket finds the live session it may attach to; set by the host before the session starts.</summary>
     public Func<LinuxSession, byte, LinuxSession?>? LiveForMedia { get; set; }
@@ -87,19 +83,11 @@ internal sealed partial class LinuxSession
             return;
         }
 
-        if (viewBlocked)
-        {
-            MediaRefusal.Answer(socket.frames, MediaCode.Stopped, RefusalPatience, socket.Dispose);
-            return;
-        }
-
         var view = new ScreenStreamer(
             socket.frames,
             link.Label,
             offer,
             dispatcher.Platform as LinuxPlatform,
-            () => viewBlocked = true,
-            () => viewBlocked,
             () => !Holds(socket),
             socket.Dispose,
             socket.ended.Token);

@@ -39,6 +39,11 @@ internal sealed partial class MacroWindow
     private void Find()
     {
         var found = search.Text.Length == 0 ? -1 : working.FindIndex(macro => Label(macro).Contains(search.Text, StringComparison.CurrentCultureIgnoreCase));
+        if (found < 0)
+        {
+            found = working.FindIndex(macro => NearName.Holds(Label(macro), search.Text));
+        }
+
         if (found >= 0)
         {
             list.SelectedIndex = found;

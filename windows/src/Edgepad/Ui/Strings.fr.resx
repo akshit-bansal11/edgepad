@@ -111,11 +111,20 @@
   <data name="Window_Lost" xml:space="preserve">
     <value>Connexion perdue</value>
   </data>
+  <data name="Window_AllowControl" xml:space="preserve">
+    <value>Pour cliquer et écrire ici, activez « Contrôle depuis l’ordinateur » dans les Paramètres d’Edgepad sur le téléphone. Puis affichez de nouveau l’écran.</value>
+  </data>
+  <data name="Window_PasteTooLong" xml:space="preserve">
+    <value>Trop de texte à coller : 16 Ko au maximum.</value>
+  </data>
   <data name="Window_NoDecoder" xml:space="preserve">
     <value>Cet ordinateur ne peut pas afficher l’image du téléphone</value>
   </data>
   <data name="Window_Picture" xml:space="preserve">
     <value>Image du téléphone</value>
+  </data>
+  <data name="Window_Sound" xml:space="preserve">
+    <value>Son du téléphone</value>
   </data>
   <data name="Menu_Quit" xml:space="preserve">
     <value>&amp;Quitter Edgepad</value>
@@ -274,7 +283,7 @@ Les associations Wi-Fi et USB n’ont pas pu être oubliées : leur fichier n�
     <value>Refuser</value>
   </data>
   <data name="Dialog_TrustText" xml:space="preserve">
-    <value>Un téléphone associé demande à contrôler le pointeur et le clavier de cet ordinateur. Ne l’approuvez que s’il vous appartient. Sans réponse en {0} s, il n’est pas approuvé.</value>
+    <value>Ne l’approuvez que s’il vous appartient. Sans réponse en {0} s, il n’est pas approuvé.</value>
   </data>
   <data name="Dialog_TrustHeading" xml:space="preserve">
     <value>Approuver {0} ?</value>
@@ -588,7 +597,7 @@ Les téléphones approuvés ont été oubliés, mais le code PIN n’a pas pu ê
     <value>Redémarrer en administra&amp;teur</value>
   </data>
   <data name="Menu_RestartAdminTip" xml:space="preserve">
-    <value>Permet à Edgepad de saisir dans les fenêtres élevées, comme le Gestionnaire des tâches. L’écran de verrouillage et les invites UAC restent hors de portée.</value>
+    <value>Permet à Edgepad de saisir dans les fenêtres élevées, comme le Gestionnaire des tâches. L’écran de verrouillage et les invites UAC restent hors de portée. Les macros s’exécutent alors aussi en administrateur.</value>
   </data>
   <data name="Menu_UpdateInstall" xml:space="preserve">
     <value>&amp;Installer Edgepad {0}</value>
@@ -1111,12 +1120,99 @@ Les téléphones approuvés ont été oubliés, mais le code PIN n’a pas pu ê
     <value>Configurer la &amp;webcam</value>
   </data>
   <data name="Menu_CameraUnsupported" xml:space="preserve">
-    <value>La webcam nécessite Windows 11</value>
+    <value>Windows n’autorise pas de webcam ici</value>
   </data>
   <data name="Menu_OldPhone" xml:space="preserve">
     <value>Mettez Edgepad à jour sur votre téléphone</value>
   </data>
   <data name="Menu_Driver" xml:space="preserve">
     <value>Télécharger le pi&amp;lote de manette</value>
+  </data>
+  <data name="Window_ClickHint" xml:space="preserve">
+    <value>Clic droit : Retour. Clic du milieu : Accueil.</value>
+  </data>
+  <data name="Integrations_ConnectFailed" xml:space="preserve">
+    <value>Connexion impossible</value>
+  </data>
+  <data name="Tray_ShowCamera" xml:space="preserve">
+    <value>Afficher la cam&amp;éra du téléphone</value>
+  </data>
+  <data name="Menu_StopPhoneCamera" xml:space="preserve">
+    <value>Ne plus afficher la cam&amp;éra du téléphone</value>
+  </data>
+  <data name="Bar_Name" xml:space="preserve">
+    <value>Commandes du téléphone</value>
+  </data>
+  <data name="Bar_Back" xml:space="preserve">
+    <value>Retour</value>
+  </data>
+  <data name="Bar_Home" xml:space="preserve">
+    <value>Accueil</value>
+  </data>
+  <data name="Bar_Recents" xml:space="preserve">
+    <value>Applis récentes</value>
+  </data>
+  <data name="Bar_Notifications" xml:space="preserve">
+    <value>Notifications</value>
+  </data>
+  <data name="Bar_Volume" xml:space="preserve">
+    <value>Volume du téléphone</value>
+  </data>
+  <data name="Bar_Brightness" xml:space="preserve">
+    <value>Luminosité</value>
+  </data>
+  <data name="Bar_Screenshot" xml:space="preserve">
+    <value>Capture d’écran</value>
+  </data>
+  <data name="Bar_Photo" xml:space="preserve">
+    <value>Photo</value>
+  </data>
+  <data name="Bar_Record" xml:space="preserve">
+    <value>Enregistrer</value>
+  </data>
+  <data name="Bar_StopRecording" xml:space="preserve">
+    <value>Arrêter l’enregistrement</value>
+  </data>
+  <data name="Bar_FullScreen" xml:space="preserve">
+    <value>Plein écran (F11)</value>
+  </data>
+  <data name="Bar_LeaveFullScreen" xml:space="preserve">
+    <value>Quitter le plein écran (F11)</value>
+  </data>
+  <data name="Bar_NeedsControl" xml:space="preserve">
+    <value>Activez « Contrôle depuis l’ordinateur » dans les Réglages d’Edgepad sur le téléphone</value>
+  </data>
+  <data name="Bar_AllowOnPhone" xml:space="preserve">
+    <value>Autorisez-le sur le téléphone</value>
+  </data>
+  <data name="Bar_Saved" xml:space="preserve">
+    <value>Enregistré</value>
+  </data>
+  <data name="Bar_OpenFolder" xml:space="preserve">
+    <value>Ouvrir le dossier</value>
+  </data>
+  <data name="Bar_SaveFailed" xml:space="preserve">
+    <value>Enregistrement impossible</value>
+  </data>
+  <data name="Menu_Group_Display" xml:space="preserve">
+    <value>&amp;Utiliser comme écran</value>
+  </data>
+  <data name="Menu_DisplaySetUp" xml:space="preserve">
+    <value>&amp;Configurer…</value>
+  </data>
+  <data name="Menu_DisplayRemove" xml:space="preserve">
+    <value>&amp;Supprimer</value>
+  </data>
+  <data name="Viewing_SecondScreen" xml:space="preserve">
+    <value>Second écran sur {0}</value>
+  </data>
+  <data name="Display_SetupFailed" xml:space="preserve">
+    <value>Le pilote d’écran n’a pas été modifié</value>
+  </data>
+  <data name="Bar_AllowBrightness" xml:space="preserve">
+    <value>Autorisez-le sur le téléphone : une notification vous y attend.</value>
+  </data>
+  <data name="Screen_Allow" xml:space="preserve">
+    <value>Laisser les téléphones voir cet écran</value>
   </data>
 </root>

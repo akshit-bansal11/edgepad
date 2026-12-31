@@ -76,8 +76,15 @@ $before = Wait-Installed
 Check 'the installed Edgepad runs' ($null -ne $before)
 
 Invoke-Silent $Upgrade
-$after = Wait-Installed
 Check 'the upgrade closed the running copy' (-not (Get-Process -Id $before.Id -ErrorAction SilentlyContinue))
+Start-Sleep 5
+Check 'an upgrade run as administrator starts nothing' (-not (Get-Installed))
+
+$null = Start-Process -FilePath $exe -ArgumentList '--background'
+$before = Wait-Installed
+Invoke-Silent $Upgrade '/RestartElevated=1'
+$after = Wait-Installed
+Check 'the upgrade closed the running copy again' (-not (Get-Process -Id $before.Id -ErrorAction SilentlyContinue))
 Check 'the upgrade started it again' ($null -ne $after)
 Check 'the upgrade is recorded' ((Get-ItemProperty -LiteralPath $uninstallKey).DisplayVersion -eq '1.0.1')
 

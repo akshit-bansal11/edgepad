@@ -95,8 +95,13 @@ class AppLinks(
         sync(BlobRoutes.Lane.MEDIA, mediaLinks, laptops.filter { it.connected }) { laptop, link ->
             val sink =
                 MediaIconSink { label, data ->
-                    laptop.state.mediaIcons.put(label, data)
-                    post { if (mediaLinks.any { it === link }) onMediaIcon?.invoke(laptop) }
+                    // Filed on the main thread, behind the title read before it, so a cover goes under its own track.
+                    post {
+                        if (mediaLinks.any { it === link }) {
+                            laptop.state.mediaIcons.put(label, data)
+                            onMediaIcon?.invoke(laptop)
+                        }
+                    }
                 }
             sink::take
         }

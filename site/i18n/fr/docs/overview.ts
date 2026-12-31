@@ -9,7 +9,7 @@ const overview = {
   "docs.overview.p1":
     "Il sert quand l'ordinateur est de l'autre côté de la pièce plutôt que sous vos mains : branché sur un téléviseur, posé sur un bureau où vous n'êtes pas assis, laissé quelque part hors de portée du récepteur d'une souris.",
   "docs.overview.p2":
-    "Les solutions de rechange sont une appli de télécommande qui n'envoie que des touches média, ou une appli de bureau à distance qui diffuse tout l'écran et réclame un compte et un aller-retour réseau pour changer le volume. Edgepad n'est ni l'une ni l'autre. Le téléphone et l'ordinateur s'associent une fois, comme un casque, et ensuite ils se parlent directement : pas de compte, pas de service entre les deux qui puisse être lent ou en panne.",
+    "Les solutions habituelles sont une télécommande qui n’envoie que des touches multimédia, ou un bureau à distance qui réclame un compte et un serveur pour changer le volume. Edgepad est d’abord une surface de contrôle. Le téléphone et le portable s’appairent une fois, comme un casque, puis se parlent directement : aucun compte, aucun service au milieu qui puisse ralentir ou tomber.",
   "docs.overview.p3":
     "La connexion par défaut coûte ce que coûte le Bluetooth : les deux bouts en ont besoin, et elle ne porte ni jusqu'à une autre pièce ni jusqu'à Internet. Les connexions Wi-Fi et USB sont facultatives, désactivées tant que vous ne les activez pas dans le menu de l'ordinateur, et elles ont été essayées avec un téléphone Android et un ordinateur portable Windows, pas avec un Mac ni un portable Linux.",
   "docs.overview.featuresHeading": "Ce qu'il fait",
@@ -33,10 +33,10 @@ const overview = {
     "Maintenez deux doigts immobiles sur le pavé tactile jusqu'à ce que la ligne devienne pleine, puis levez-en un et dessinez avec l'autre. Le tracé est comparé aux formes dessinées dans les Paramètres, et celle qui correspond exécute une action de l'ordinateur, une macro, ou le masquage ou le verrouillage du pavé.",
   "docs.overview.featureMacrosTitle": "Boutons de macros",
   "docs.overview.featureMacrosBody":
-    "Jusqu'à 1000 macros que l'ordinateur remplit dans son menu de la zone de notification ou de la barre des menus (un fichier texte sous Linux ; un téléphone plus ancien que la 5.5 affiche les 15 premières) : ouvrir une appli, un document, un dossier ou une URL, appuyer sur un raccourci enregistré, saisir un texte ou exécuter une commande. Le téléphone envoie le numéro d'emplacement et jamais ce qu'elle exécute. Jusqu'à 12 dossiers s'affichent en pastilles sur le téléphone, et un dossier peut être une scène : un appui ouvre ou ramène devant chaque appli qu'il contient, et peut d'abord fermer les applis des autres scènes. L'écran en affiche 2 à 10 à la fois et les autres reposent sur des pages que vous faites glisser. Maintenez un bouton appuyé pour le faire glisser dans l'ordre que vous voulez, ou ajoutez-en un depuis le téléphone en choisissant parmi les applis de l'ordinateur.",
+    "Jusqu’à 1 000 macros que le portable définit dans le menu de sa zone de notification ou de sa barre des menus (un fichier texte sous Linux ; un téléphone antérieur à 5.5 montre les 15 premières) : ouvrir une application, un document, un dossier ou une URL, presser un raccourci enregistré, saisir un texte ou lancer une commande. Le téléphone envoie le numéro d’emplacement, jamais ce qu’il exécute. Jusqu’à 12 dossiers sur le téléphone, et un dossier peut être une scène : un toucher ouvre ou ramène au premier plan toutes ses applications, et peut fermer d’abord celles des autres scènes. L’écran en montre jusqu’à 15 à la fois, le reste est sur des pages à faire glisser. Maintenez un bouton pour le glisser à la place voulue, ou ajoutez-en un depuis le téléphone parmi les applications du portable.",
   "docs.overview.featureControlsTitle": "Commandes",
   "docs.overview.featureControlsBody":
-    "Un bouton de l'écran principal ouvre une fenêtre de tuiles : Clavier, Manette, Macros, Annoter, Capture, Presse-papiers, Présentateur, Envoyer un fichier et Stats, ainsi que Développeur (IA) une fois le mode développeur activé et un outil connecté. La rangée du haut est Commandes, Saisir, Verrouiller et Paramètres. Un ordinateur n'affiche que ce qu'il sait faire, et Modifier, sous les tuiles, les masque, les affiche et les fait glisser.",
+    "Un bouton de la surface ouvre une fenêtre de tuiles : clavier, manette, macros, annotation, capture, presse-papiers, Présentateur, Envoyer, Recopie, Caméra et Statistiques, et Développeur quand le Mode développeur est activé et un outil connecté. La rangée du haut est Commandes, Saisie, Verrou et Paramètres. Un portable n’affiche que ce qu’il sait faire, et Modifier, sous les tuiles, les masque, les affiche et les déplace.",
   "docs.overview.featureClipboardTitle": "Partager le presse-papiers",
   "docs.overview.featureClipboardBody":
     "Le texte et les images copiés sur l'ordinateur arrivent aussitôt sur le téléphone. Android ne laisse Edgepad lire le presse-papiers que tant qu'il est à l'écran, donc pour envoyer une copie depuis le téléphone, revenez à Edgepad après avoir copié.",
@@ -57,7 +57,7 @@ const overview = {
     "Les règles affichent le volume réel de l'ordinateur, le son coupé, la luminosité et la position de lecture, et suivent les changements faits sur l'ordinateur lui-même.",
   "docs.overview.featureSendFilesTitle": "Envoyer des fichiers",
   "docs.overview.featureSendFilesBody":
-    "Un fichier ou un dossier circule dans un sens comme dans l'autre, sans limite de taille par Wi-Fi et USB, et jusqu'à 2 GB par Bluetooth. Depuis le téléphone : Commandes > Envoyer un fichier, ou Partager. Depuis un ordinateur : la ligne Envoyer un fichier de la zone de notification ou de la barre des menus, Envoyer vers sous Windows, Ouvrir avec ou le glisser d'un fichier sur l'icône sur le Mac, edgepad --send sous Linux. Plusieurs fichiers passent l'un après l'autre, avec une carte de progression et Réessayer pour ceux qui ont échoué. Le SHA-256 est vérifié et un transfert interrompu reprend.",
+    "Déplacez un fichier ou un dossier dans les deux sens, sans limite de taille en Wi-Fi et USB et jusqu’à 2 Go en Bluetooth. Depuis le téléphone : Commandes > Envoyer, ou Partager. Depuis un portable : la ligne d’envoi de la zone de notification ou de la barre des menus, « Envoyer vers » sous Windows, « Ouvrir avec » ou un dépôt sur l’icône sur Mac, edgepad --send sous Linux. Plusieurs fichiers partent l’un après l’autre avec une carte de progression et « Réessayer » pour ceux qui ont échoué. Le SHA-256 est vérifié et un transfert interrompu reprend.",
   "docs.overview.featureUpdateTitle": "Mise à jour sur place",
   "docs.overview.featureUpdateBody":
     "Windows, le Mac et Linux vérifient une liste signée d'empreintes de fichiers avant de se remplacer. Le téléphone propose Plus tard et Ignorer cette version. Installez les deux moitiés depuis la même version.",
@@ -72,10 +72,10 @@ const overview = {
     "Commandes > Stats est une seule page, avec une liste déroulante d'appareils. Elle affiche le processeur, la carte graphique, la mémoire, les disques, la batterie, et les débits de réception et d'envoi. Tester le débit, à côté, lance un test de débit uniquement quand vous appuyez dessus. Activez les stats système dans la fenêtre Intégrations de l'ordinateur.",
   "docs.overview.featureOverlaysTitle": "Surcouches",
   "docs.overview.featureOverlaysBody":
-    "L'horloge, les stats, le réseau, la lecture en cours, les boutons média et l'utilisation de l'IA reposent sur le pavé tactile comme un fond qui ne prend jamais de contact. Chacun a 10 styles ou plus, une taille et des parties que vous pouvez masquer. Activez-les sous Paramètres de l'écran principal > Affichage > Surcouches.",
+    "Horloge, statistiques, réseau, lecture en cours, boutons multimédias et utilisation de l’IA se posent sur le pavé tactile comme un fond qui ne capte jamais un toucher. Chacun a 10 styles ou plus, une taille et des parties à masquer. Activez-les dans Paramètres > Apparence et ressenti > Surcouches.",
   "docs.overview.featureAppProfilesTitle": "Profils d'apps",
   "docs.overview.featureAppProfilesBody":
-    "Les règles et les gestes changent avec l'appli au premier plan sur l'ordinateur. Désactivé par défaut. Windows, Mac et Linux sous X11.",
+    "Les règles et les gestes changent selon l’application au premier plan du portable. Les profils automatiques sont activés par défaut. Windows, Mac et Linux avec X11.",
   "docs.overview.featureAirMouseTitle": "Souris aérienne",
   "docs.overview.featureAirMouseBody":
     "Inclinez le téléphone pour déplacer le pointeur pendant qu'un doigt repose sur le pavé tactile. Il s'arrête à l'instant où le doigt se lève.",
@@ -90,10 +90,10 @@ const overview = {
     "Une tuile dans les Paramètres rapides d'Android, et des boutons lecture/pause et de volume dans la notification « Rester connecté en arrière-plan ».",
   "docs.overview.featureLaptopNotificationsTitle": "Notifications de l'ordinateur",
   "docs.overview.featureLaptopNotificationsBody":
-    "Afficher les notifications de l'ordinateur sur le téléphone. Désactivé par défaut des deux côtés, et sous Linux seulement.",
-  "docs.overview.featureAiTitle": "Pour les développeurs : écran IA",
+    "Affichez sur le téléphone les notifications d’un portable Windows ou Linux, et sur le portable celles du téléphone. Les deux restent désactivés tant que vous ne les activez pas.",
+  "docs.overview.featureAiTitle": "Pour les développeurs : écran Développeur",
   "docs.overview.featureAiBody":
-    "Facultatif, et désactivé tant qu'un outil n'est pas connecté dans la fenêtre Intégrations de l'ordinateur. L'écran IA affiche les limites d'utilisation (Claude Code et Codex), les dépenses, et les sessions ouvertes de Claude Code, Codex, Gemini CLI et OpenCode, et vous permet de répondre à une demande d'approbation depuis le téléphone.",
+    "Facultatif, et désactivé tant qu'un outil n'est pas connecté dans la fenêtre Intégrations de l'ordinateur. L'écran Développeur affiche les limites d'utilisation (Claude Code et Codex), les dépenses, et les sessions ouvertes de Claude Code, Codex, Gemini CLI et OpenCode, et vous permet de répondre à une demande d'approbation depuis le téléphone.",
   "docs.overview.featureDataTitle": "Ce qu'utilise Edgepad",
   "docs.overview.featureDataBody":
     "Une page qui liste chaque autorisation demandée par les applis et chaque destination réseau, avec ce à quoi sert chacune. Ouvrez-la depuis Paramètres > À propos et mises à jour sur le téléphone.",

@@ -2,13 +2,16 @@ package me.akshitbansal.edgepad
 
 import android.app.Activity
 import android.app.AlertDialog
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
+import android.util.Log
 import android.view.Gravity
 import android.view.KeyEvent
 import android.view.MotionEvent
@@ -39,6 +42,7 @@ import me.akshitbansal.edgepad.link.StreamAsks
 import me.akshitbansal.edgepad.link.Sweep
 import me.akshitbansal.edgepad.link.TetherProbe
 import me.akshitbansal.edgepad.link.TileStatus
+import me.akshitbansal.edgepad.link.WifiAwake
 import me.akshitbansal.edgepad.link.clipboardShare
 import me.akshitbansal.edgepad.link.decodeSaved
 import me.akshitbansal.edgepad.link.encodeSaved
@@ -59,6 +63,8 @@ import me.akshitbansal.edgepad.screens.AiScreen
 import me.akshitbansal.edgepad.screens.AnnotateScreen
 import me.akshitbansal.edgepad.screens.AppListScreen
 import me.akshitbansal.edgepad.screens.BatterySheet
+import me.akshitbansal.edgepad.screens.Carry
+import me.akshitbansal.edgepad.screens.CarryMath
 import me.akshitbansal.edgepad.screens.ClipboardSheet
 import me.akshitbansal.edgepad.screens.ControlsPopup
 import me.akshitbansal.edgepad.screens.DeviceRef
@@ -71,6 +77,7 @@ import me.akshitbansal.edgepad.screens.MacroListScreen
 import me.akshitbansal.edgepad.screens.MacroScreen
 import me.akshitbansal.edgepad.screens.PermissionSheet
 import me.akshitbansal.edgepad.screens.PickerScreen
+import me.akshitbansal.edgepad.screens.PopupKey
 import me.akshitbansal.edgepad.screens.PowerBanner
 import me.akshitbansal.edgepad.screens.PresenterScreen
 import me.akshitbansal.edgepad.screens.QrScanScreen
@@ -90,7 +97,11 @@ import me.akshitbansal.edgepad.surface.ControlSurface
 import me.akshitbansal.edgepad.surface.Strokes
 import me.akshitbansal.edgepad.update.UpdateChoice
 import me.akshitbansal.edgepad.update.Updates
+import me.akshitbansal.edgepad.video.Consents
 import me.akshitbansal.edgepad.video.RemoteStreams
+import me.akshitbansal.edgepad.video.pageWindow
+import java.lang.ref.WeakReference
+import android.provider.Settings as SystemSettings
 
 /**
  * One activity for every screen: the guide on the first run and from Settings, the Devices list, the
@@ -139,6 +150,7 @@ class MainActivity :
         ONBOARDING,
         GUIDE,
         USES,
+        LICENCES,
         PAIRING,
         SHARING,
         SETTINGS,
@@ -167,6 +179,7 @@ class MainActivity :
         CAPTURE,
         ANNOTATE,
         DISPLAY,
+        SECOND_SCREEN,
         PRESENTER,
         SYSTEM,
         DEVELOPER,
@@ -194,6 +207,7 @@ class MainActivity :
         val settingsReturn: Screen,
         val resumeScreen: Screen?,
         val childFrom: Screen?,
+        val ownPage: Screen?,
         val settingsFromControls: Boolean,
         val settingsQuery: String,
         val settingsLeft: Int,
@@ -284,6 +298,12 @@ class MainActivity :
     internal var hidPage: HidScreen? = null
     internal var displayPage: DisplayScreen? = null
 
+    /** That page was opened by the Camera tile, or was last looking at the camera. */
+    internal var displayAtCamera = false
+
+    /** The laptop's Stop ended Act as display: asked for again only from its tile. */
+    internal var secondStopped = false
+
     /** The "Let this laptop turn on the camera?" question while it is up. */
     internal var consentDialog: AlertDialog? = null
 
@@ -346,6 +366,21 @@ class MainActivity :
 
     /** The Controls popup over the surface, while it is open. */
     internal var controls: ControlsPopup? = null
+
+    /** The tile tapped in Controls, its rectangle on screen, until the screen it opens is put up. */
+    internal var tileTap: Pair<CarryMath.Box, ControlsPopup.Target>? = null
+
+    /** The tile the screen grew from, for Back; the control Back last came from; and whether it is shrinking. */
+    internal var grownFrom: GrownFrom? = null
+    internal var cameBack: ControlsPopup.Target? = null
+    internal var shrinking = false
+
+    /** Controls, waiting to open again after Back. */
+    internal var reopen: Runnable? = null
+
+    /** The popup Back will show, built ahead while a screen opened from a tile is up, and the wait to build it. */
+    internal var controlsAhead: Pair<PopupKey, ControlsPopup>? = null
+    internal var controlsAheadDue: Runnable? = null
     internal val phoneBattery by lazy { PhoneBattery(this) }
     internal val liveBatteries by lazy { LiveBatteries(manager, phoneBattery, getString(R.string.battery_this_phone)) }
     internal var batterySheet: BatterySheet? = null
@@ -361,6 +396,9 @@ class MainActivity :
 
     /** Settings was opened from the Controls popup over the surface, so back opens it again. */
     internal var settingsFromControls = false
+
+    /** The settings page a screen's own settings button opened, while that trip lasts. */
+    internal var ownPage: Screen? = null
 
     /** What the Settings search field holds, kept while a result's page is open. */
     internal var settingsQuery = ""
@@ -585,6 +623,7 @@ class MainActivity :
                     this,
                     PhoneNetworks(applicationContext),
                     RemoteStreams.asks,
+                    WifiAwake(applicationContext),
                 )
         // The toggle is read through a Settings of its own, so the retained clipboard never holds this activity.
         val owner = Settings(applicationContext)
@@ -628,7 +667,7 @@ class MainActivity :
                 ShareTarget(
                     laptop.name,
                     shares.activeSync(laptop)?.let { it::sendNow },
-                    file?.let { link -> { uris -> link.sendAll(uris).allSent } },
+                    file?.let { link -> { uris -> link.sendAll(uris)?.allSent != false } },
                 )
             }
         }
@@ -652,6 +691,7 @@ class MainActivity :
             settingsReturn = retained.settingsReturn
             // Or a rotation on a page opened from Settings sends back to the feature screen, which needs the link.
             childFrom = retained.childFrom
+            ownPage = retained.ownPage
             settingsFromControls = retained.settingsFromControls
             settingsQuery = retained.settingsQuery
             settingsLeft = retained.settingsLeft
@@ -708,6 +748,7 @@ class MainActivity :
             settingsReturn,
             resumeScreen,
             childFrom,
+            ownPage,
             settingsFromControls,
             settingsQuery,
             settingsLeft,
@@ -723,6 +764,47 @@ class MainActivity :
     override fun onStart() {
         super.onStart()
         afterStart()
+        openControlPage()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        Consents.returned()
+        // Android 9 has no "top resumed": only one activity is resumed at a time there, so resume and pause say it.
+        // Posted, so that a relaunch under a question, which resumes and pauses at once, never counts as on top.
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) main.post(resumedOnTop)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        // Already in front, so no onStart follows; else onStart does it.
+        if (started) openControlPage()
+        // Not on top yet: onTopResumedActivityChanged opens it then.
+        if (onTop) openBrightnessPage()
+    }
+
+    // The brightness notice's button. Once, as the switch below. Only while on top: asked for earlier, the return to
+    // Edgepad's own screen would count as the answer and let the laptop onto Android's page.
+    private fun openBrightnessPage() {
+        if (!intent.getBooleanExtra(EXTRA_OPEN_BRIGHTNESS, false)) return
+        intent.removeExtra(EXTRA_OPEN_BRIGHTNESS)
+        val page = Intent(SystemSettings.ACTION_MANAGE_WRITE_SETTINGS, Uri.fromParts("package", packageName, null))
+        try {
+            Consents.systemAsked(SystemSettings.ACTION_MANAGE_WRITE_SETTINGS)
+            startActivity(page)
+        } catch (e: ActivityNotFoundException) {
+            Log.w("Edgepad", "No page for system settings on this phone", e)
+            Consents.systemAnswered(SystemSettings.ACTION_MANAGE_WRITE_SETTINGS)
+        }
+    }
+
+    // The share notification's way to the switch. Once: a rebuild must not jump there again.
+    private fun openControlPage() {
+        if (!intent.getBooleanExtra(EXTRA_OPEN_CONTROL, false)) return
+        intent.removeExtra(EXTRA_OPEN_CONTROL)
+        openSettings(page = Screen.SETTINGS)
+        openSettingsPage(Screen.SETTINGS_SHARING)
     }
 
     /** Not over the guide: a first-time user has not been told yet that the app ever goes online. */
@@ -734,6 +816,11 @@ class MainActivity :
 
     override fun onPause() {
         super.onPause()
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+            main.removeCallbacks(resumedOnTop)
+            topChanged(false)
+        }
+        gamepad?.stopTurning()
         // The camera runs only while the scanner is on screen and the app is in front.
         scanner?.close()
         scanner = null
@@ -744,13 +831,46 @@ class MainActivity :
         afterStop()
     }
 
+    private var onTop = false
+
+    // A relaunch under a system question resumes, but is never on top, so this is what says the question went.
+    override fun onTopResumedActivityChanged(isTopResumedActivity: Boolean) {
+        super.onTopResumedActivityChanged(isTopResumedActivity)
+        topChanged(isTopResumedActivity)
+    }
+
+    private val main = Handler(Looper.getMainLooper())
+    private val resumedOnTop = Runnable { topChanged(true) }
+
+    private fun topChanged(isTopResumedActivity: Boolean) {
+        Consents.onTop(isTopResumedActivity)
+        onTop = isTopResumedActivity
+        if (isTopResumedActivity) openBrightnessPage()
+    }
+
     // A copy made in another app is readable only once this window has focus.
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
         if (hasFocus) {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) pageWindow = WeakReference(window.decorView)
+            Consents.returned()
             window.hideBars()
             clipboard.bridge.focused()
         }
+    }
+
+    // A finger on the page ends a grow into or out of a tile at once, and drops the popup still to open.
+    override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        if (event.actionMasked == MotionEvent.ACTION_DOWN) {
+            cancelReopen()
+            Carry.endGrow()
+        }
+        return super.dispatchTouchEvent(event)
+    }
+
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        dropControlsAhead()
     }
 
     override fun onDestroy() {
@@ -801,8 +921,10 @@ class MainActivity :
         grantResults: IntArray,
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        // An ask turned away because another is still up comes back empty: it ends its own, and the other stands.
+        Consents.systemAnswered(requestCode)
         if (requestCode >= StreamAsks.FIRST_CODE) {
-            shareNotificationsAnswered(requestCode)
+            sharePermissionAnswered(requestCode, grantResults)
         } else {
             permissionsResult(requestCode, grantResults)
         }
@@ -816,6 +938,7 @@ class MainActivity :
     ) {
         @Suppress("DEPRECATION")
         super.onActivityResult(requestCode, resultCode, data)
+        Consents.systemAnswered(requestCode)
         if (requestCode >= StreamAsks.FIRST_CODE) {
             captureAnswered(requestCode, resultCode, data)
         } else {
@@ -909,7 +1032,7 @@ class MainActivity :
          * Screens that show a secret (the PIN, a pairing code) or a picture of the laptop, which the app switcher would
          * keep: FLAG_SECURE, and never carried.
          */
-        val secure = setOf(Screen.PIN, Screen.PAIR_CODE, Screen.DISPLAY, Screen.ANNOTATE)
+        val secure = setOf(Screen.PIN, Screen.PAIR_CODE, Screen.DISPLAY, Screen.SECOND_SCREEN, Screen.ANNOTATE)
 
         val immersive =
             setOf(
@@ -919,6 +1042,7 @@ class MainActivity :
                 Screen.CAPTURE,
                 Screen.ANNOTATE,
                 Screen.DISPLAY,
+                Screen.SECOND_SCREEN,
                 Screen.PRESENTER,
                 Screen.OVERLAY_LAYOUT,
                 Screen.GAMEPAD_LAYOUT,
@@ -944,11 +1068,14 @@ class MainActivity :
                 Screen.ONBOARDING,
                 Screen.GUIDE,
                 Screen.USES,
+                Screen.LICENCES,
                 Screen.PAIRING,
                 Screen.SHARING,
                 Screen.RECONNECTING,
                 Screen.PIN,
                 Screen.PAIR_CODE,
+                // A monitor is held wide or upright, whichever the person likes.
+                Screen.SECOND_SCREEN,
             )
 
         /** Settings and every screen under it: what a trip from another screen into its settings passes through. */
@@ -979,6 +1106,7 @@ class MainActivity :
                 Screen.GAMEPAD_LAYOUT,
                 Screen.GUIDE,
                 Screen.USES,
+                Screen.LICENCES,
             )
 
         /** Arriving at any of these forgets what opened the last screen under Settings. */
@@ -1000,6 +1128,7 @@ class MainActivity :
                 Screen.MACROS,
                 Screen.CAPTURE,
                 Screen.DISPLAY,
+                Screen.SECOND_SCREEN,
                 Screen.SYSTEM,
                 Screen.DEVELOPER,
                 Screen.POWER,
@@ -1015,6 +1144,7 @@ class MainActivity :
                 Screen.CAPTURE,
                 Screen.ANNOTATE,
                 Screen.DISPLAY,
+                Screen.SECOND_SCREEN,
                 Screen.PRESENTER,
                 Screen.SYSTEM,
                 Screen.DEVELOPER,

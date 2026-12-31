@@ -38,6 +38,19 @@ internal sealed class CaptureToPhone(ICaptureFolders folders, Action<Frame> send
     /// <summary>How long a clipboard image waits for the file the Snipping Tool also writes, which is preferred.</summary>
     public const long ClipboardGraceMs = 3_000;
 
+    /// <summary>
+    /// How long after the press a clipboard image still counts as that capture: past it, it is something copied since.
+    /// The clipboard cannot say who filled it: over the two-minute watch, an image copied for something else would be
+    /// sent. Accepted: a later shot with autosave off stays on the laptop's clipboard and the phone is told nothing was
+    /// found. A saved file is still taken for the whole watch.
+    /// </summary>
+    public const long ClipboardWindowMs = 30_000;
+
+    internal long ClipboardWindow { get; init; } = ClipboardWindowMs;
+
+    /// <summary>The owner lets phones see this screen; asked at the press and again before anything is sent.</summary>
+    internal Func<bool> ScreenAllowed { get; init; } = () => true;
+
     public const int TickMs = 20;
     public const int ChunksPerTick = 16;
     public const int BusyChunksPerTick = 2;
@@ -107,6 +120,18 @@ internal sealed class CaptureToPhone(ICaptureFolders folders, Action<Frame> send
         if (!toPhone)
         {
             return press();
+        }
+
+        if (!ScreenAllowed())
+        {
+            // An ordinary capture, which stays here.
+            var made = press();
+            if (made)
+            {
+                Status(CaptureStatus.ScreenOff);
+            }
+
+            return made;
         }
 
         var recording = capture == ActionId.CaptureRecord;
@@ -234,6 +259,7 @@ internal sealed class CaptureToPhone(ICaptureFolders folders, Action<Frame> send
             FileStamp? last = null;
             var still = 0;
             var clipboardSince = -1L;
+            var started = Now;
             while (!token.WaitHandle.WaitOne(PollMs))
             {
                 if (Now > Deadline())
@@ -272,7 +298,7 @@ internal sealed class CaptureToPhone(ICaptureFolders folders, Action<Frame> send
                 }
 
                 // No file: the Snipping Tool with autosave off leaves the shot only on the clipboard.
-                if (clipboard is { } stamp && folders.ClipboardStamp() != stamp)
+                if (clipboard is { } stamp && (clipboardSince >= 0 || Now - started <= ClipboardWindow) && folders.ClipboardStamp() != stamp)
                 {
                     if (clipboardSince < 0)
                     {
@@ -372,6 +398,13 @@ internal sealed class CaptureToPhone(ICaptureFolders folders, Action<Frame> send
         }
 
         sending.Wait(ended.Token);
+        if (!ScreenAllowed())
+        {
+            sending.Release();
+            Status(CaptureStatus.ScreenOff);
+            return null;
+        }
+
         try
         {
             lock (gate)
@@ -395,6 +428,12 @@ internal sealed class CaptureToPhone(ICaptureFolders folders, Action<Frame> send
                 if (Volatile.Read(ref answer) != NoAnswer)
                 {
                     break;
+                }
+
+                if (!ScreenAllowed())
+                {
+                    Status(CaptureStatus.ScreenOff);
+                    return null;
                 }
 
                 var chunk = buffer[..read];

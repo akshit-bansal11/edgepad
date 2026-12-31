@@ -218,8 +218,8 @@ internal sealed class IntegrationHost : IDisposable
             reporter?.SetWatch(mask);
         }
 
-        parts.Codex?.SetWatch(mask);
-        parts.Claude?.SetWatch(mask);
+        parts.Codex?.SetWatch(mask, this);
+        parts.Claude?.SetWatch(mask, this);
         if (aiGained && AgentsOn)
         {
             SendLimits();
@@ -292,6 +292,8 @@ internal sealed class IntegrationHost : IDisposable
             broker.PhonesChanged();
         }
 
+        parts.Codex?.SetWatch(0, this);
+        parts.Claude?.SetWatch(0, this);
         parts.Codex?.Evaluate();
         parts.Claude?.Evaluate();
     }

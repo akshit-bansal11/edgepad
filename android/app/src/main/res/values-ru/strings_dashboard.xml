@@ -6,7 +6,7 @@
   <string name="developer_mode_title">Режим разработчика</string>
   <string name="developer_mode_offline">Подключитесь к ноутбуку, чтобы изменить это. Ноутбук запоминает настройку.</string>
   <string name="widgets_layout_title">Расположение наложений</string>
-  <string name="widgets_layout_hint">Перетащите наложение, чтобы переместить его. Удерживайте, чтобы изменить.</string>
+  <string name="widgets_layout_hint">Перетащите наложение, чтобы переместить его. Коснитесь дважды, чтобы изменить.</string>
   <string name="widget_clock">Часы</string>
   <string name="widget_system">CPU, GPU, RAM</string>
   <string name="widget_ai">Использование ИИ</string>
@@ -19,6 +19,7 @@
   <string name="sys_down">Загрузка</string>
   <string name="sys_up">Отправка</string>
   <string name="sys_free">свободно: %1$s</string>
+  <string name="sys_nearly_full">Почти заполнен</string>
   <string name="sys_off">Включите статистику системы в меню Edgepad на ноутбуке.</string>
   <!-- Not translated: a dash in every locale. -->
   <string name="ai_win_week">Неделя</string>
@@ -74,7 +75,7 @@
   <string name="phone_thermal_critical">Критическое</string>
   <string name="net_speed_start">Проверить скорость</string>
   <string name="net_speed_stop">Остановить</string>
-  <string name="net_speed_running">Идёт тест…</string>
+  <string name="net_speed_running">Идёт тест, нажмите, чтобы остановить</string>
   <string name="net_speed_failed">Тест не завершён</string>
   <string name="net_speed_stopped">Остановлено</string>
   <string name="net_unit_down">Mbps, загрузка</string>

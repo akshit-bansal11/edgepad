@@ -10,6 +10,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.LinearLayout
+import android.widget.Toast
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.ImageProxy
@@ -27,6 +28,8 @@ import com.google.zxing.qrcode.QRCodeReader
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.link.net.QrText
+import me.akshitbansal.edgepad.video.Consent
+import me.akshitbansal.edgepad.video.Consents
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
@@ -120,6 +123,7 @@ class QrScanScreen(
             }
         dialog = window
         window.show()
+        Consents.guard(window, Consent.QR)
         window.window?.setLayout(match, match)
         start(preview, root)
     }
@@ -203,16 +207,21 @@ class QrScanScreen(
                     camera.bindToLifecycle(stand, CameraSelector.DEFAULT_BACK_CAMERA, picture, frames)
                 } catch (e: ExecutionException) {
                     // The camera cannot be had: the page goes, and Devices with its typed code is what is left.
-                    close()
+                    failed()
                 } catch (e: IllegalArgumentException) {
                     // No back camera to bind.
-                    close()
+                    failed()
                 } catch (e: IllegalStateException) {
-                    close()
+                    failed()
                 }
             },
             ui.context.mainExecutor,
         )
+    }
+
+    private fun failed() {
+        Toast.makeText(ui.context, R.string.scan_camera_failed, Toast.LENGTH_LONG).show()
+        close()
     }
 
     private fun stop() {

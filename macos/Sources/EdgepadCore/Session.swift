@@ -141,8 +141,6 @@ public final class Session {
     private var bulk: BulkLink?
     /// The phone's screen media socket, while it has one: this session's and nobody else's.
     private var view: ScreenView?
-    /// The owner pressed Stop: this session is shown the screen no more.
-    private var viewStopped = false
     /// macOS refused Screen Recording when the phone asked to view; told in TEXT UNAVAILABLE.
     private var screenDenied = false
     /// Cancelled by `end()`, so the owner's question about this phone is never put, or is withdrawn if it is open.
@@ -777,6 +775,11 @@ public final class Session {
                 guard let macros, !self.isEnded else { return }
                 let folders = macros.folders
                 self.send(.text(kind: TextKind.macroFolders.rawValue, value: MacroWire.folders(folders)))
+                guard !self.isEnded else { return }
+                self.send(
+                    .text(
+                        kind: TextKind.macroPreview.rawValue,
+                        value: MacroWire.preview(macros.macros, folders: folders)))
                 // A phone that pages the list (FEATURE macrolist) is not sent the old grid's kinds; it asks by TEXT 53.
                 guard !self.isEnded, !self.dispatcher.macroListOn else { return }
                 let info = MacroWire.info(macros.macros, folders: folders, count: MacroWire.count(ofNames: names))
@@ -951,8 +954,7 @@ public final class Session {
         guard socket.send(FrameCodec.encode(.helloAck(version: ProtocolConstants.version))) else { return nil }
         let opened = ScreenView(
             share: share, transport: socket, input: input, phone: phone,
-            stopped: { [weak self] in self?.viewStopped ?? true },
-            stop: { [weak self] in self?.viewStopped = true },
+            stopped: { [weak self] in self == nil },
             permission: { [weak self] granted in
                 guard let self, self.screenDenied == granted else { return }
                 self.screenDenied = !granted

@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+  <!-- Android 9 has no DayNight theme: light and dark by hand there, values-v29 and values-night-v29 from 10. -->
+  <style name="EdgepadParent" parent="@android:style/Theme.DeviceDefault.Light" />
   <!-- The platform's own theme, following the system or the app's own light/dark choice; no library. -->
-  <style name="EdgepadBase" parent="@android:style/Theme.DeviceDefault.DayNight">
+  <style name="EdgepadBase" parent="EdgepadParent">
     <item name="android:windowActionBar">false</item>
     <item name="android:windowNoTitle">true</item>
     <!-- The panel colour from the first frame, so changing screens never flashes the platform's grey. -->

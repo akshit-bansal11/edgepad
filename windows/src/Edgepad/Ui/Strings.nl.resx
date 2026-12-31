@@ -112,11 +112,20 @@
   <data name="Window_Lost" xml:space="preserve">
     <value>Verbinding verbroken</value>
   </data>
+  <data name="Window_AllowControl" xml:space="preserve">
+    <value>Zet “Bediening vanaf de laptop” aan in de instellingen van Edgepad op de telefoon om hier te klikken en te typen. Toon daarna het scherm opnieuw.</value>
+  </data>
+  <data name="Window_PasteTooLong" xml:space="preserve">
+    <value>Te veel om te plakken: maximaal 16 KB.</value>
+  </data>
   <data name="Window_NoDecoder" xml:space="preserve">
     <value>Deze laptop kan het beeld van de telefoon niet tonen</value>
   </data>
   <data name="Window_Picture" xml:space="preserve">
     <value>Telefoonbeeld</value>
+  </data>
+  <data name="Window_Sound" xml:space="preserve">
+    <value>Geluid van de telefoon</value>
   </data>
   <data name="Menu_Quit" xml:space="preserve">
     <value>Edgepad &amp;afsluiten</value>
@@ -263,7 +272,7 @@
     <value>Niet vertrouwen</value>
   </data>
   <data name="Dialog_TrustText" xml:space="preserve">
-    <value>Een gekoppelde telefoon vraagt om de aanwijzer en het toetsenbord van deze laptop te bedienen. Vertrouw hem alleen als het jouw telefoon is. Als je niet binnen {0} s antwoordt, wordt hij niet vertrouwd.</value>
+    <value>Vertrouw hem alleen als het jouw telefoon is. Als je niet binnen {0} s antwoordt, wordt hij niet vertrouwd.</value>
   </data>
   <data name="Dialog_TrustHeading" xml:space="preserve">
     <value>{0} vertrouwen?</value>
@@ -569,7 +578,7 @@
     <value>O&amp;pnieuw starten als administrator</value>
   </data>
   <data name="Menu_RestartAdminTip" xml:space="preserve">
-    <value>Laat Edgepad typen in vensters met verhoogde rechten, zoals Taakbeheer. Het vergrendelscherm en UAC-meldingen blijven buiten bereik.</value>
+    <value>Laat Edgepad typen in vensters met verhoogde rechten, zoals Taakbeheer. Het vergrendelscherm en UAC-meldingen blijven buiten bereik. Macro’s draaien dan ook als administrator.</value>
   </data>
   <data name="Menu_UpdateInstall" xml:space="preserve">
     <value>Edgepad {0} &amp;installeren</value>
@@ -1092,12 +1101,99 @@
     <value>&amp;Webcam instellen</value>
   </data>
   <data name="Menu_CameraUnsupported" xml:space="preserve">
-    <value>De webcam vereist Windows 11</value>
+    <value>Windows staat hier geen webcam toe</value>
   </data>
   <data name="Menu_OldPhone" xml:space="preserve">
     <value>Werk Edgepad op je telefoon bij</value>
   </data>
   <data name="Menu_Driver" xml:space="preserve">
     <value>Stuurprogramma do&amp;wnloaden</value>
+  </data>
+  <data name="Window_ClickHint" xml:space="preserve">
+    <value>Rechtsklik: Terug. Middelklik: Startscherm.</value>
+  </data>
+  <data name="Integrations_ConnectFailed" xml:space="preserve">
+    <value>Verbinden mislukt</value>
+  </data>
+  <data name="Tray_ShowCamera" xml:space="preserve">
+    <value>Te&amp;lefooncamera tonen</value>
+  </data>
+  <data name="Menu_StopPhoneCamera" xml:space="preserve">
+    <value>Te&amp;lefooncamera niet meer tonen</value>
+  </data>
+  <data name="Bar_Name" xml:space="preserve">
+    <value>Telefoonbediening</value>
+  </data>
+  <data name="Bar_Back" xml:space="preserve">
+    <value>Terug</value>
+  </data>
+  <data name="Bar_Home" xml:space="preserve">
+    <value>Startscherm</value>
+  </data>
+  <data name="Bar_Recents" xml:space="preserve">
+    <value>Recente apps</value>
+  </data>
+  <data name="Bar_Notifications" xml:space="preserve">
+    <value>Meldingen</value>
+  </data>
+  <data name="Bar_Volume" xml:space="preserve">
+    <value>Volume van de telefoon</value>
+  </data>
+  <data name="Bar_Brightness" xml:space="preserve">
+    <value>Helderheid</value>
+  </data>
+  <data name="Bar_Screenshot" xml:space="preserve">
+    <value>Schermafbeelding</value>
+  </data>
+  <data name="Bar_Photo" xml:space="preserve">
+    <value>Foto</value>
+  </data>
+  <data name="Bar_Record" xml:space="preserve">
+    <value>Opnemen</value>
+  </data>
+  <data name="Bar_StopRecording" xml:space="preserve">
+    <value>Opname stoppen</value>
+  </data>
+  <data name="Bar_FullScreen" xml:space="preserve">
+    <value>Volledig scherm (F11)</value>
+  </data>
+  <data name="Bar_LeaveFullScreen" xml:space="preserve">
+    <value>Volledig scherm sluiten (F11)</value>
+  </data>
+  <data name="Bar_NeedsControl" xml:space="preserve">
+    <value>Zet “Bedienen vanaf de laptop” aan in de instellingen van Edgepad op de telefoon</value>
+  </data>
+  <data name="Bar_AllowOnPhone" xml:space="preserve">
+    <value>Sta dit toe op de telefoon</value>
+  </data>
+  <data name="Bar_Saved" xml:space="preserve">
+    <value>Opgeslagen</value>
+  </data>
+  <data name="Bar_OpenFolder" xml:space="preserve">
+    <value>Map openen</value>
+  </data>
+  <data name="Bar_SaveFailed" xml:space="preserve">
+    <value>Opslaan is niet gelukt</value>
+  </data>
+  <data name="Menu_Group_Display" xml:space="preserve">
+    <value>Als sche&amp;rm gebruiken</value>
+  </data>
+  <data name="Menu_DisplaySetUp" xml:space="preserve">
+    <value>&amp;Instellen…</value>
+  </data>
+  <data name="Menu_DisplayRemove" xml:space="preserve">
+    <value>&amp;Verwijderen</value>
+  </data>
+  <data name="Viewing_SecondScreen" xml:space="preserve">
+    <value>Tweede scherm op {0}</value>
+  </data>
+  <data name="Display_SetupFailed" xml:space="preserve">
+    <value>Het schermstuurprogramma is niet gewijzigd</value>
+  </data>
+  <data name="Bar_AllowBrightness" xml:space="preserve">
+    <value>Sta dit toe op de telefoon: daar staat een melding.</value>
+  </data>
+  <data name="Screen_Allow" xml:space="preserve">
+    <value>Telefoons dit scherm laten zien</value>
   </data>
 </root>

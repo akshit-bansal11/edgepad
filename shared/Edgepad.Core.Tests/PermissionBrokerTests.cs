@@ -189,6 +189,26 @@ public sealed class PermissionBrokerTests
         await request;
     }
 
+    [Theory]
+    [InlineData(true, 2, true)]
+    [InlineData(false, 2, true)]
+    [InlineData(true, 4080, false)]
+    [InlineData(false, 4080, true)]
+    public async Task TheSandboxWarningLeadsTheTextAndCountsInTheLimit(bool unsandboxed, int length, bool complete)
+    {
+        var broker = New();
+        var command = new string('x', length);
+        var request = broker.RequestAsync(
+            new PermRequest("T", AgentToken.Claude, "s", "", "Bash", new ToolInput(command, null, null, Unsandboxed: unsandboxed)), Ct);
+        var ask = WaitAsked();
+        var warning = unsandboxed ? CoreStrings.Approval_OutsideSandbox + "\n" : string.Empty;
+        Assert.Equal(complete, ask.Complete);
+        Assert.Equal(complete ? "claude\nBash\n" + warning + command : "claude\nBash\n", ask.Body);
+        Assert.True(Encoding.UTF8.GetByteCount(ask.Body) <= PermAskBody.MaxBytes);
+        broker.Answer(ask.Id, false);
+        await request;
+    }
+
     [Fact]
     public async Task ABidiOverrideIsShownAsAMarker()
     {

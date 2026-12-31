@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="flexible_rate">가변 프레임 속도</string>
+    <string name="frame_rate">프레임 속도</string>
+</resources>

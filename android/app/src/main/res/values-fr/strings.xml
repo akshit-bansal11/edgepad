@@ -2,14 +2,17 @@
 <resources>
   <!-- Finding the laptop -->
   <string name="pairing_title">Appareils</string>
-  <string name="paired_laptops">Ordinateurs</string>
-  <string name="device_connected_via">Connecté par %1$s</string>
+  <string name="device_connected">Connecté</string>
+  <string name="device_active_connected">Actif · connecté</string>
+  <string name="device_use">Utiliser %1$s</string>
+  <string name="device_answer">Répondre</string>
+  <string name="device_add_or_find">Ajouter ou rechercher</string>
+  <string name="usb_tether_on">Activer le partage de connexion par USB</string>
   <string name="device_remembered">Enregistré</string>
   <string name="device_connecting">Connexion…</string>
   <string name="device_reconnecting">Reconnexion…</string>
   <string name="device_failed">Connexion impossible</string>
   <string name="device_asking">En attente de votre réponse. Appuyez pour répondre.</string>
-  <string name="device_active">Actif</string>
   <string name="device_make_active">Activer</string>
   <string name="device_disconnect">Déconnecter</string>
   <string name="device_disconnect_all">Tout déconnecter</string>
@@ -19,7 +22,6 @@
   <string name="more_ways">Autres moyens de connexion</string>
   <string name="not_now">Plus tard</string>
   <string name="device_connect">Connecter</string>
-  <string name="connect_via">Connecter %2$s par %1$s</string>
   <string name="device_rtt">%1$.0f ms</string>
   <string name="add_by_address">Ajouter par adresse</string>
   <string name="address_connect">Connecter</string>
@@ -35,7 +37,7 @@
   <string name="bluetooth_tap_off">Le Bluetooth est désactivé. Activez-le pour vous connecter à cet ordinateur.</string>
   <string name="refresh">Actualiser la liste</string>
   <string name="bluetooth_off">Le Bluetooth est désactivé. Activez-le, puis associez votre ordinateur.</string>
-  <string name="usb_cable_tether_off">Câble branché. Activez le partage de connexion par USB.</string>
+  <string name="usb_cable_tether_off">Câble branché.</string>
   <string name="status_no_wifi">Pas de connexion Wi-Fi.</string>
   <string name="status_searched_wifi">Aucun ordinateur n’a répondu sur votre réseau Wi-Fi.</string>
   <string name="status_searched_usb">Aucun ordinateur n’a répondu via le partage de connexion par USB.</string>
@@ -57,7 +59,7 @@
   <string name="link_unreachable_network">L’ordinateur n’a pas répondu. Vérifiez qu’Edgepad y est ouvert et que les connexions Wi-Fi et USB sont activées dans son menu Edgepad.</string>
   <string name="link_mismatch">Edgepad sur %1$s et cette appli ne viennent pas de la même version. Installez les deux à partir de la même version.</string>
   <string name="link_mismatch_laptop_older">Edgepad sur %1$s est plus ancien que cette appli. Mettez Edgepad à jour sur l’ordinateur. Les deux doivent venir de la même version.</string>
-  <string name="link_mismatch_phone_older">Cette appli est plus ancienne qu’Edgepad sur %1$s. Mettez-la à jour dans Paramètres système › Mises à jour. Les deux doivent venir de la même version.</string>
+  <string name="link_mismatch_phone_older">Cette appli est plus ancienne qu’Edgepad sur %1$s. Mettez-la à jour dans Paramètres › À propos d\'Edgepad › Mises à jour. Les deux doivent venir de la même version.</string>
   <string name="link_unexpected">La réponse de l’ordinateur ne correspond pas à l’échange initial d’Edgepad.</string>
   <string name="link_no_permission">L’autorisation « Appareils à proximité » a été désactivée.</string>
   <string name="link_no_answer">L’ordinateur a accepté la connexion sans jamais répondre. Vérifiez qu’Edgepad y est ouvert, puis réessayez.</string>
@@ -95,7 +97,6 @@
   <string name="pair_title">Code d’association</string>
   <string name="pair_body">Saisissez ce code dans Edgepad sur %1$s. Une fenêtre s’ouvre sur l’ordinateur ; sinon, ouvrez le menu d’Edgepad.</string>
   <string name="pair_new_code">Nouveau code</string>
-  <string name="device_more">Plus</string>
   <string name="device_more_named">Autres actions pour %1$s</string>
   <string name="pair_cancelled">Association annulée. Appuyez sur l’ordinateur pour réessayer.</string>
   <string name="pair_code_spoken">Code d’association : %1$s</string>
@@ -143,7 +144,7 @@
   <string name="clipboard_share">Partager le presse-papiers</string>
   <string name="clipboard_share_caption">Copiez sur l’un, collez sur l’autre : texte et images. Pour envoyer depuis ce téléphone, copiez, puis revenez dans Edgepad.</string>
   <string name="sharing_title">Avant de commencer</string>
-  <string name="sharing_body">Le partage du presse-papiers est désactivé et Rester connecté est activé. Vous pourrez les modifier plus tard dans les paramètres système.</string>
+  <string name="sharing_body">Le partage du presse-papiers est désactivé et Rester connecté est activé. Vous pourrez les modifier plus tard dans les Paramètres.</string>
   <string name="sharing_continue">Commencer</string>
   <string name="corner_top_left">En haut à gauche</string>
   <string name="corner_top_right">En haut à droite</string>
@@ -318,7 +319,12 @@
   <string name="updates_release_notes">Notes de version</string>
   <string name="update_available">Mise à jour disponible</string>
   <string name="licences_title">Licences</string>
-  <string name="licences_body">Lato, la police : SIL Open Font License 1.1.\nLucide, les icônes : licence ISC.\nFeather: MIT License.\nAndroidSVG, qui dessine les logos des lecteurs : licence Apache 2.0.\nZXing, qui lit le code QR : licence Apache 2.0.\nCameraX, l’appareil photo : licence Apache 2.0.</string>
+  <string name="licences_use_lato">La police</string>
+  <string name="licences_use_lucide">Les icônes</string>
+  <string name="licences_use_feather">Des icônes dont Lucide est issu</string>
+  <string name="licences_use_svg">Dessine les logos des lecteurs</string>
+  <string name="licences_use_zxing">Lit le code QR</string>
+  <string name="licences_use_camerax">L’appareil photo</string>
   <string name="about_sends">Ce téléphone n\'envoie que la recherche de mises à jour vers github.com et une mise à jour que vous choisissez de télécharger. Ce que l\'application pour ordinateur contacte, et quand, est indiqué dans Ce qu’utilise Edgepad.</string>
   <string name="updates_install_failed">La mise à jour n’a pas pu être installée. Téléchargez-la depuis la page de la version et installez-la manuellement.</string>
   <string name="settings_version">Edgepad %1$s · protocole %2$d</string>
@@ -422,6 +428,7 @@
   <string name="capture_stop">Arrêter l’enregistrement</string>
   <string name="capture_recording">Enregistrement en cours sur l’ordinateur. Appuyez sur Arrêter l’enregistrement pour terminer ; si « Enregistrer sur » est réglé sur Téléphone, le fichier arrive alors.</string>
   <string name="capture_sent">Envoyé à l’ordinateur : %1$s</string>
+  <string name="capture_done">✓ Envoyé</string>
   <string name="capture_drag_caption">Faites glisser pour choisir la zone</string>
   <string name="capture_save_laptop">Ordinateur</string>
   <string name="capture_receiving">Réception de %1$s, %2$d %%</string>
@@ -431,6 +438,7 @@
   <string name="capture_write_failed">Impossible d’enregistrer la capture ici. Elle est toujours sur l’ordinateur.</string>
   <string name="capture_too_large">Trop volumineuse pour être envoyée. Elle est toujours sur l’ordinateur.</string>
   <string name="capture_not_found">Aucune nouvelle capture n’a été trouvée sur l’ordinateur, donc rien n’a été envoyé.</string>
+  <string name="capture_screen_off">La capture est restée sur l’ordinateur : les téléphones ne peuvent pas voir son écran.</string>
   <string name="capture_send_failed">L’ordinateur n’a pas pu envoyer la capture. Elle est toujours sur l’ordinateur.</string>
   <string name="controls_annotate">Annoter</string>
   <string name="controls_power">Alimentation</string>
@@ -530,10 +538,8 @@
   <string name="apps_failed">L’ordinateur n’a pas pu l’ajouter.</string>
   <string name="input_blocked">%1$s ne peut pas encore recevoir de saisie. Autorisez Edgepad sur l’ordinateur ; cela fonctionnera dès que ce sera fait.</string>
   <string name="battery_title">Batteries</string>
-  <string name="battery_in_use">Utilisé</string>
   <string name="battery_this_phone">Ce téléphone</string>
   <string name="battery_charging">en charge</string>
-  <string name="battery_low">faible</string>
   <string name="battery_spoken">%1$s %2$s</string>
   <string name="battery_spoken_charging">%1$s %2$s, en charge</string>
   <string name="battery_spoken_low">%1$s %2$s, faible</string>
@@ -646,13 +652,16 @@
   <string name="auto_lock_unavailable">Connectez un ordinateur portable capable de se verrouiller.</string>
   <string name="whats_new_title">Nouveautés</string>
   <string name="whats_new_done">Fermer</string>
-  <string name="whats_new_542_looks">Chaque superposition a de nouveaux styles, avec sa propre police, taille, mise en page et couleurs.</string>
-  <string name="whats_new_542_widgets">Les superpositions peuvent aller sur votre écran d’accueil sous forme de widgets, chacune avec ses propres réglages.</string>
-  <string name="whats_new_542_qr">Pour associer par code QR, activez d’abord « Associer avec un code QR » sur l’ordinateur.</string>
+  <string name="whats_new_600_screens">Voyez l’écran de votre ordinateur sur le téléphone, ou celui du téléphone sur un ordinateur Windows.</string>
+  <string name="whats_new_600_webcam">Utilisez votre téléphone comme webcam sous Windows 11.</string>
+  <string name="whats_new_600_gamepads">Deux téléphones peuvent servir de deux manettes sous Windows et Linux.</string>
+  <string name="whats_new_600_transfers">Les fichiers sont transférés plus vite en Wi-Fi et en USB.</string>
+  <string name="whats_new_600_settings">Tous les réglages sont au même endroit, avec une recherche.</string>
   <string name="macros_all">Toutes</string>
   <string name="macros_scene_launch">Tout lancer</string>
   <string name="macros_scene_show">Afficher les macros</string>
   <string name="macros_scene_chip">Scène %1$s</string>
+  <string name="macros_folder_tile">Dossier %1$s</string>
   <string name="macros_search_hint">Rechercher des macros</string>
   <string name="macros_scene_icon">Changer l’icône</string>
   <string name="scene_icon_code">Code</string>
@@ -672,8 +681,14 @@
   <string name="annotate_peek">Écran de l’ordinateur</string>
   <string name="annotate_peek_refresh">Actualiser</string>
   <string name="scan_qr">Scanner le QR</string>
+  <string name="scan_camera_failed">Impossible d’ouvrir l’appareil photo. Saisissez plutôt le code.</string>
   <string name="type_a_code">Saisir un code</string>
   <string name="link_qr_gone">Ce code QR a déjà servi ou a expiré. Affichez-en un nouveau sur l’ordinateur.</string>
   <string name="qr_other_address">Ce code QR indique une autre adresse pour un ordinateur déjà associé. Il n’a pas été utilisé.</string>
   <string name="camera_denied">L’accès à l’appareil photo est désactivé pour Edgepad. Autorisez-le dans les réglages d’Android ou saisissez le code.</string>
+  <string name="clipboard_too_large">Le texte copié dépasse %1$d MB, il n’a donc pas été envoyé.</string>
+  <string name="display_share_no_sound">Le son de ce téléphone nécessite Android 10.</string>
+  <string name="save_access_refused">Autorisez l\'accès au stockage pour enregistrer des fichiers sur Android 9.</string>
+  <string name="uses_perm_storage_title">Stockage (Android 9)</string>
+  <string name="uses_perm_storage_body">Enregistre ce que l\'ordinateur envoie, les captures, les photos et les vidéos dans Downloads, Pictures et Movies. Demandé au premier enregistrement ; Android 10 et ultérieur n\'en ont pas besoin.</string>
 </resources>

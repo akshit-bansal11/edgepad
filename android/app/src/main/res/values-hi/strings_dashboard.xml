@@ -6,7 +6,7 @@
   <string name="developer_mode_title">डेवलपर मोड</string>
   <string name="developer_mode_offline">इसे बदलने के लिए किसी लैपटॉप से कनेक्ट करें। लैपटॉप इसे याद रखता है।</string>
   <string name="widgets_layout_title">ओवरले लेआउट</string>
-  <string name="widgets_layout_hint">ओवरले को खींचकर हिलाएँ। बदलने के लिए दबाए रखें।</string>
+  <string name="widgets_layout_hint">ओवरले को खींचकर हिलाएँ। बदलने के लिए उस पर दो बार टैप करें।</string>
   <string name="widget_clock">घड़ी</string>
   <string name="widget_system">CPU, GPU, RAM</string>
   <string name="widget_ai">AI उपयोग</string>
@@ -19,6 +19,7 @@
   <string name="sys_down">डाउनलोड</string>
   <string name="sys_up">अपलोड</string>
   <string name="sys_free">%1$s खाली</string>
+  <string name="sys_nearly_full">लगभग भरा</string>
   <string name="sys_off">अपने लैपटॉप पर Edgepad मेनू में सिस्टम स्टैट्स चालू करें।</string>
   <!-- Not translated: a dash in every locale. -->
   <string name="ai_win_week">सप्ताह</string>
@@ -74,7 +75,7 @@
   <string name="phone_thermal_critical">गंभीर</string>
   <string name="net_speed_start">स्पीड जाँचें</string>
   <string name="net_speed_stop">रोकें</string>
-  <string name="net_speed_running">जाँच हो रही है…</string>
+  <string name="net_speed_running">जाँच हो रही है, रोकने के लिए टैप करें</string>
   <string name="net_speed_failed">टेस्ट पूरा नहीं हुआ</string>
   <string name="net_speed_stopped">रोका गया</string>
   <string name="net_unit_down">Mbps डाउन</string>

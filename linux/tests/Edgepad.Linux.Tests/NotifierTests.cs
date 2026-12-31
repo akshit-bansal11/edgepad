@@ -13,4 +13,8 @@ public sealed class NotifierTests
 
     [Fact]
     public void PlainTextIsUntouched() => Assert.Equal("Pixel 9", Notifier.Markup("Pixel 9"));
+
+    [Fact]
+    public void OnlyTheBodyIsEscaped() =>
+        Assert.Equal(("Tom's & Co", "a &amp; b"), Notifier.Texts("Tom's & Co", "a & b"));
 }

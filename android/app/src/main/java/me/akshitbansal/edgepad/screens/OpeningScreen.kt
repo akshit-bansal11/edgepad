@@ -36,7 +36,7 @@ fun openingDue(
  * The opening screen, shown on the first launch and once after each update: the logo playing its pop over the
  * trackpad's thin grid, the name, the version, links to the project on GitHub and to Discord, and a line saying a tap goes on. It never
  * dismisses itself. Always dark, whatever the theme: it is the logo's own stage. The name rises in at 600 ms and the
- * rest fades in at 800 ms, each over [Motion.REVEAL]; with the system's animations off everything is already there.
+ * rest fades in at 800 ms, each over 300 ms; with the system's animations off everything is already there.
  */
 object OpeningScreen {
     private const val LOGO_DP = 112f
@@ -44,6 +44,9 @@ object OpeningScreen {
     private const val GRID_ALPHA = 14
     private const val NAME_SP = 34f
     private const val SMALL_SP = 14f
+
+    // A first greeting, not a move between places: it keeps its length.
+    private const val FADE_IN_MS = 300L
     private const val NAME_AT = 600L
     private const val REST_AT = 800L
     private const val RISE_DP = 8f
@@ -193,7 +196,7 @@ object OpeningScreen {
                             .alpha(1f)
                             .translationY(0f)
                             .setStartDelay(NAME_AT)
-                            .setDuration(Motion.ms(Motion.REVEAL))
+                            .setDuration(Motion.ms(FADE_IN_MS))
                             .start()
                         rest.forEach { view ->
                             view.alpha = 0f
@@ -201,7 +204,7 @@ object OpeningScreen {
                                 .animate()
                                 .alpha(1f)
                                 .setStartDelay(REST_AT)
-                                .setDuration(Motion.ms(Motion.REVEAL))
+                                .setDuration(Motion.ms(FADE_IN_MS))
                                 .withStartAction { view.visibility = View.VISIBLE }
                                 .start()
                         }

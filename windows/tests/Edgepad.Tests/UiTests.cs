@@ -1,3 +1,4 @@
+using Edgepad.Dashboard;
 using Edgepad.Net;
 using Edgepad.Ui;
 using Xunit;
@@ -10,6 +11,31 @@ namespace Edgepad.Tests;
 /// </summary>
 public sealed class UiTests
 {
+    [Theory]
+    [InlineData(1500, 100, 800, 400, 1120, 100, 800, 400)]
+    [InlineData(-50, 900, 800, 400, 0, 640, 800, 400)]
+    [InlineData(100, 100, 3000, 400, 0, 100, 1920, 400)]
+    public void TheScreenWindowStaysInsideTheWorkingArea(int x, int y, int width, int height, int ex, int ey, int ew, int eh) =>
+        Assert.Equal(new Rectangle(ex, ey, ew, eh), DesktopWindow.Inside(new Rectangle(x, y, width, height), new Rectangle(0, 0, 1920, 1040)));
+
+    [Fact]
+    public void AFailedConnectSaysSo() =>
+        Assert.Equal("Could not connect", IntegrationsWindow.StatusText("Codex", new AgentStatus(AgentState.ConnectFailed), 0, DateTimeOffset.Now));
+
+    [Fact]
+    public void TheMenuIsAsWideAsItsLongestLabel()
+    {
+        using var menu = new TrayMenu(withHeader: false);
+        var row = new MenuRow(new string('W', 40), string.Empty);
+        menu.Items.Add(row);
+
+        menu.Restyle();
+
+        Assert.True(row.Width >= row.ContentWidth(menu.DeviceDpi));
+        Assert.True(row.Width > Theme.Scale(300, menu.DeviceDpi));
+        Assert.True(menu.GetPreferredSize(Size.Empty).Width > row.Width);
+    }
+
     [Fact]
     public void AConnectedPhoneReadsAsConnectedWithItsWay()
     {

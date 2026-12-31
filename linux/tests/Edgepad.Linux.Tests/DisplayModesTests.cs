@@ -68,6 +68,10 @@ public sealed class DisplayModesTests
     public void NothingConnectedGivesNothing(string text) => Assert.Null(XrandrParse.Parse(text));
 
     [Fact]
+    public void MutterApplyIsSignedWithTheSerialAndTheMethod() =>
+        Assert.Equal("uua(iiduba(ssa{sv}))a{sv}", LinuxDisplayModes.ApplySignature);
+
+    [Fact]
     public void MutterRatesComeFromTheModesAtTheCurrentSize()
     {
         var config = new MutterConfig(

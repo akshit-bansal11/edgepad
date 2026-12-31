@@ -485,6 +485,160 @@ public sealed class TrustStoreTests : IDisposable
         Assert.True(store.Admit("link:00112233445566778899aabbccddeeff", Unasked));
     }
 
+    private const string Owners = "(AA:BB:CC:DD:EE:FF)";
+    private const string Friends = "(11:22:33:44:55:66)";
+    private const string Third = "(22:33:44:55:66:77)";
+
+    [Fact]
+    public void AMarkSurvivesEveryRewriteOfTheFile()
+    {
+        var store = NewStore();
+        Assert.True(store.Admit(Owners, Yes));
+        store.JoinsAsPlayerTwo = _ => true;
+        Assert.True(store.Admit(Friends, Yes));
+        Assert.True(store.AskingPlayerTwoOnly);
+        store.JoinsAsPlayerTwo = _ => false;
+        Assert.True(store.Admit(Third, Yes));
+        Assert.True(store.ForgetOne(Owners));
+        Assert.True(store.Grant(Friends, playerTwoOnly: true));
+
+        var again = NewStore();
+        Assert.True(again.IsPlayerTwoOnly(Friends));
+        Assert.False(again.IsPlayerTwoOnly(Third));
+        Assert.Equal([Friends, Third], again.TrustedPhones);
+        Assert.Equal([Friends + "\tplayer2", Third], File.ReadAllLines(Path.Combine(dir, "trusted-phone.txt")));
+    }
+
+    [Fact]
+    public void TheOwnerChangesAMarkAndIsToldOfANewOne()
+    {
+        var store = NewStore();
+        var restricted = new List<string>();
+        store.Restricted = restricted.Add;
+        Assert.True(store.Grant(Friends));
+
+        Assert.True(store.SetPlayerTwoOnly(Friends, true));
+        Assert.True(NewStore().IsPlayerTwoOnly(Friends));
+        Assert.True(store.SetPlayerTwoOnly(Friends, false));
+        Assert.False(NewStore().IsPlayerTwoOnly(Friends));
+        Assert.Equal([Friends], restricted);
+    }
+
+    [Theory]
+    [InlineData("\tplayer2")]
+    [InlineData("\tPlayer2")]
+    [InlineData("\tsomething else")]
+    [InlineData("\t")]
+    public void AnyTextAfterTheTabIsPlayerTwoOnly(string suffix)
+    {
+        Directory.CreateDirectory(dir);
+        File.WriteAllText(Path.Combine(dir, "trusted-phone.txt"), $"{Owners}\r\n{Friends}{suffix}\r\n");
+
+        var store = NewStore();
+
+        Assert.True(store.Admit(Friends, Unasked));
+        Assert.True(store.IsPlayerTwoOnly(Friends));
+        Assert.False(store.IsPlayerTwoOnly(Owners));
+    }
+
+    [Fact]
+    public void AMarkThatCannotBeWrittenHoldsForThisRun()
+    {
+        var store = NewStore();
+        Assert.True(store.Grant(Friends));
+
+        var file = Path.Combine(dir, "trusted-phone.txt");
+        var before = File.ReadAllBytes(file);
+
+        // A folder where the temporary file goes: the trust file still reads and cannot be replaced.
+        Directory.CreateDirectory(file + ".tmp");
+
+        Assert.False(store.SetPlayerTwoOnly(Friends, true));
+        Assert.True(store.IsPlayerTwoOnly(Friends));
+        Assert.False(store.SetPlayerTwoOnly(Friends, false));
+        Assert.True(store.IsPlayerTwoOnly(Friends));
+        Assert.Equal(before, File.ReadAllBytes(file));
+    }
+
+    [Fact]
+    public void NothingGivesAReservedAddressFullControl()
+    {
+        var store = NewStore();
+        Assert.True(store.TryReservePlayerTwo(Owners));
+
+        Assert.False(store.Grant(Owners));
+        Assert.False(store.Admit(Owners, Yes));
+        Assert.Empty(store.TrustedPhones);
+
+        store.Release(Owners);
+        Assert.True(store.Grant(Owners));
+        Assert.False(store.TryReservePlayerTwo(Owners));
+    }
+
+    [Fact]
+    public void GrantNeverGivesAPlayerTwoAFullControlEntry()
+    {
+        var file = Path.Combine(dir, "trusted-phone.txt");
+        var store = NewStore();
+        Assert.True(store.Grant(Owners));
+        var before = File.ReadAllBytes(file);
+
+        Assert.False(store.Grant(Owners, playerTwoOnly: true));
+
+        Assert.Equal(before, File.ReadAllBytes(file));
+        Assert.False(store.IsPlayerTwoOnly(Owners));
+    }
+
+    [Fact]
+    public void AYesToAPlayerTwoNeverAdmitsAPhoneTrustedMeanwhileWithFullControl()
+    {
+        var store = NewStore();
+        store.JoinsAsPlayerTwo = _ => true;
+
+        Assert.False(store.Admit(Owners, () => store.Grant(Owners)));
+        Assert.False(store.IsPlayerTwoOnly(Owners));
+    }
+
+    [Fact]
+    public void AFullPairingOfAMarkedPhoneLiftsTheMark()
+    {
+        var store = NewStore();
+        Assert.True(store.Grant(Friends, playerTwoOnly: true));
+
+        Assert.False(store.Grant(Friends));
+        Assert.True(store.IsPlayerTwoOnly(Friends));
+        Assert.True(store.Grant(Friends, promised: store.Restrictions));
+
+        Assert.False(store.IsPlayerTwoOnly(Friends));
+        Assert.False(NewStore().IsPlayerTwoOnly(Friends));
+    }
+
+    [Fact]
+    public void AMarkThatCannotBeLiftedStaysAndTheGrantFails()
+    {
+        var store = NewStore();
+        Assert.True(store.Grant(Friends, playerTwoOnly: true));
+        Directory.CreateDirectory(Path.Combine(dir, "trusted-phone.txt") + ".tmp");
+
+        Assert.False(store.Grant(Friends, promised: store.Restrictions));
+
+        Assert.True(store.IsPlayerTwoOnly(Friends));
+    }
+
+    [Fact]
+    public void AMarkIsNotLiftedWhileTheAddressIsReserved()
+    {
+        var store = NewStore();
+        Assert.True(store.Grant(Friends, playerTwoOnly: true));
+        Assert.True(store.TryReservePlayerTwo(Friends));
+
+        Assert.False(store.SetPlayerTwoOnly(Friends, false));
+        Assert.True(store.IsPlayerTwoOnly(Friends));
+
+        store.Release(Friends);
+        Assert.True(store.SetPlayerTwoOnly(Friends, false));
+    }
+
     private static bool Yes() => true;
 
     private static bool No() => false;

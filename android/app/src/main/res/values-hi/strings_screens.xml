@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="controls_mirror">मिरर</string>
+  <string name="controls_camera">कैमरा</string>
+  <string name="controls_second">डिस्प्ले बनाएँ</string>
+  <string name="second_screen">लैपटॉप की दूसरी स्क्रीन</string>
+  <string name="screens_photo">फ़ोटो लें</string>
+  <string name="screens_record">रिकॉर्ड करें</string>
+  <string name="screens_record_stop">रिकॉर्डिंग रोकें</string>
+  <string name="screens_save_failed">सेव नहीं हो सका। खाली जगह देखें।</string>
+  <string name="screens_bar_hint">कंट्रोल देखने के लिए ऊपर से नीचे स्वाइप करें</string>
+  <string name="second_mode">मोड</string>
+  <string name="second_laptop_only">केवल लैपटॉप</string>
+  <string name="second_phone_only">केवल फ़ोन</string>
+  <string name="second_extend">एक्सटेंड</string>
+  <string name="second_duplicate">डुप्लिकेट</string>
+  <string name="second_no_driver">लैपटॉप का डिस्प्ले ड्राइवर इंस्टॉल नहीं है, इसलिए यह फ़ोन अभी डिस्प्ले नहीं बन सकता।</string>
+  <string name="mirror_instead">इसके बजाय मिरर करें</string>
+  <string name="second_failed">लैपटॉप दूसरी स्क्रीन सेट नहीं कर सका।</string>
+  <string name="second_keep_question">%1$s रखें?</string>
+  <string name="second_keep">रखें (%1$d)</string>
+  <string name="control_brightness_title">लैपटॉप को चमक बदलने दें</string>
+  <string name="control_brightness_body">Android को Edgepad को सिस्टम सेटिंग बदलने की अनुमति देनी होगी।</string>
+  <string name="control_brightness_open">Android का पेज खोलें</string>
+  <string name="uses_perm_settings_title">सिस्टम सेटिंग बदलना</string>
+  <string name="uses_perm_settings_body">लैपटॉप से कंट्रोल चालू रहने पर आपका लैपटॉप इस फ़ोन की चमक बदल सकता है। अनुमति आप Android के पेज पर देते हैं।</string>
+</resources>

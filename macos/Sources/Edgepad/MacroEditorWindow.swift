@@ -135,6 +135,7 @@ final class MacroEditorWindow: NSObject, NSSearchFieldDelegate, NSTableViewDataS
     private func makeBody() -> NSView {
         let column = NSTableColumn(identifier: NSUserInterfaceItemIdentifier("name"))
         column.width = 160
+        column.isEditable = false
         table.addTableColumn(column)
         table.headerView = nil
         table.dataSource = self
@@ -384,10 +385,7 @@ final class MacroEditorWindow: NSObject, NSSearchFieldDelegate, NSTableViewDataS
     /// The search selects the first macro whose name holds what is typed, ignoring case, so the list keeps its order
     /// while the owner jumps through a long one.
     private func find() {
-        let query = search.stringValue
-        guard !query.isEmpty,
-            let found = working.firstIndex(where: { $0.name.range(of: query, options: .caseInsensitive) != nil })
-        else { return }
+        guard let found = MacroSearch.first(search.stringValue, in: working.map(\.name)) else { return }
         select(found)
         table.scrollRowToVisible(found)
     }
@@ -560,7 +558,9 @@ final class ShortcutRecorder: NSButton {
     }
 
     private func record(_ event: NSEvent) {
-        guard let code = KeyMap.windowsCode(forMac: event.keyCode), !ShortcutKeys.isModifier(code) else { return }
+        // By the character the key types here, so a German Z is recorded as Z.
+        let place = CurrentLayout.shared.layout.usPlace(of: event.keyCode)
+        guard let code = KeyMap.windowsCode(forMac: place), !ShortcutKeys.isModifier(code) else { return }
         let flags = event.modifierFlags
         let held: [(flag: NSEvent.ModifierFlags, code: UInt16)] = [
             (.control, 0x11), (.option, 0x12), (.shift, 0x10), (.command, 0x5B),
@@ -570,6 +570,8 @@ final class ShortcutRecorder: NSButton {
         guard ShortcutKeys.parse(text) != nil else { return }
         combination = text
         onRecord?(text)
+        // Recording ends with the chord, so the box shows it; a click records again.
+        window?.makeFirstResponder(nil)
     }
 
     private func show() {
@@ -611,6 +613,7 @@ private final class FolderEditor: NSObject, NSTextFieldDelegate, NSTableViewData
     private func makeBody() -> NSView {
         let column = NSTableColumn(identifier: NSUserInterfaceItemIdentifier("folder"))
         column.width = 160
+        column.isEditable = false
         table.addTableColumn(column)
         table.headerView = nil
         table.dataSource = self

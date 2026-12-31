@@ -31,9 +31,6 @@ const limits = {
     "Een gamepad-indeling die in 2.x is opgeslagen wordt geweigerd, niet gemigreerd",
   "docs.limits.layout2xBody":
     "Een 2.x-indeling bevat geen controllertoewijzingen om te migreren, dus migreren zou misleidend zijn; de eerste ingebouwde indeling, nu een echte controller, neemt die plaats in. Gesleepte posities gaan eenmalig verloren. De oude sleutel voor één indeling wordt bij het bijwerken nog eenmaal gelezen, zodat een indeling die al in de 3.0-codering staat het eerste item in de bibliotheek wordt in plaats van te verdwijnen.",
-  "docs.limits.overlayTitle": "Overlaymodus is niet gebouwd",
-  "docs.limits.overlayBody":
-    "Een modus die alleen de regelaars tekent over wat er op het scherm staat, draaiend gehouden door een voorgrondservice, is gepland maar bestaat niet. In de overlaymodus kan niets worden teruggeëist van de eigen gebaren van Android, dus hoeksleeps kunnen worden gekaapt door het assistentgebaar of het meldingenpaneel.",
   "docs.limits.backlightTitle": "Geen regelaar voor toetsenbordverlichting",
   "docs.limits.backlightBody":
     "Er is om gevraagd. Windows heeft geen algemene API voor de toetsenbordverlichting van een laptop: die loopt via de eigen driver en software van de fabrikant. Windows Dynamic Lighting dekt alleen compatibele RGB-apparaten, en of het toetsenbord van een bepaalde laptop daarbij hoort is niet gecontroleerd. Opengelaten in plaats van gegokt.",
@@ -57,16 +54,13 @@ const limits = {
   "docs.limits.macAdHocTitle": "De Mac-app is ad hoc ondertekend en niet genotariseerd",
   "docs.limits.macAdHocBody":
     "Het project heeft geen Apple Developer ID, dus macOS weigert de app bij de eerste keer openen totdat je Toch openen kiest, en behandelt elke nieuwe versie als een andere app, zodat de toestemming voor invoerbediening na elke update opnieuw moet worden gegeven. Controleer de zip aan de hand van SHA256SUMS.txt.",
-  "docs.limits.macHardwareTitle": "De Mac-app is niet op een echte Mac uitgevoerd",
+  "docs.limits.macHardwareTitle": "De Mac-app is weinig op een echte Mac gebruikt",
   "docs.limits.macHardwareBody":
-    "Hij is gecompileerd en met unittests getest in CI. Niets wat Bluetooth, invoerinjectie, audio of het scherm raakt is op echte hardware uitgeprobeerd, en er is nog geen nu aan het spelen, waarde-uitlezing of virtuele controller.",
+    "De eerste keer op echte hardware was door een bijdrager, op macOS 27, gemeld met de oplossing voor de versleutelingscontrole. Buiten de verbinding die die oplossing nodig had, is de code voor invoer, audio en beeldscherm in CI gecompileerd en getest, maar niet als werkend op een Mac gemeld. Er is geen virtuele controller.",
   "docs.limits.linuxHardwareTitle":
     "De Linux-app is niet werkend gezien op een Linux-laptop",
   "docs.limits.linuxHardwareBody":
     "De app is gebouwd en met unittests getest in CI. Niets wat BlueZ, uinput, de geluidsserver, het meldingsgebied of de annotatie-overlay raakt, is werkend gezien op een Linux-laptop. De sneltoetsen voor taakweergave, bureaublad weergeven, zoeken, meldingen en wisselen van bureaublad zijn per desktop gekozen voor GNOME en KDE en uit het hoofd opgeschreven; een andere desktop negeert ze, en op Wayland werkt annoteren naar beste vermogen omdat de compositor het verzoek om altijd bovenaan te blijven kan negeren. docs/LINUX.md somt elk niet-gecontroleerd punt op.",
-  "docs.limits.artifactSizesTitle": "Bestandsgroottes",
-  "docs.limits.artifactSizesBody":
-    "Edgepad.exe is ongeveer 58,5 MB als gecomprimeerd enkel bestand, tegenover ruwweg 143 MB ongecomprimeerd. Edgepad.apk is ongeveer 2,3 MB met R8 uit, vooral de standaardbibliotheek van Kotlin. Aandachtspunten, geen defecten.",
   "docs.limits.notGoalsTitle": "Geen doelen",
   "docs.limits.notGoalsBody":
     "Geen account, geen server, geen telemetrie en geen webimplementatie: Edgepad verschijnt als native apps via GitHub Releases en er valt niets te hosten. De standaard Bluetooth-verbinding reikt niet tot een andere kamer of het internet en is daar ook niet voor bedoeld; de optionele Wi-Fi-verbinding blijft op het lokale netwerk.",

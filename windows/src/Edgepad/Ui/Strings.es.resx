@@ -111,11 +111,20 @@
   <data name="Window_Lost" xml:space="preserve">
     <value>Conexión perdida</value>
   </data>
+  <data name="Window_AllowControl" xml:space="preserve">
+    <value>Para hacer clic y escribir aquí, activa «Control desde el portátil» en los Ajustes de Edgepad en el teléfono. Después, vuelve a mostrar la pantalla.</value>
+  </data>
+  <data name="Window_PasteTooLong" xml:space="preserve">
+    <value>Demasiado para pegar: 16 KB como máximo.</value>
+  </data>
   <data name="Window_NoDecoder" xml:space="preserve">
     <value>Este portátil no puede mostrar la imagen del teléfono</value>
   </data>
   <data name="Window_Picture" xml:space="preserve">
     <value>Imagen del teléfono</value>
+  </data>
+  <data name="Window_Sound" xml:space="preserve">
+    <value>Sonido del teléfono</value>
   </data>
   <data name="Menu_Quit" xml:space="preserve">
     <value>Sa&amp;lir de Edgepad</value>
@@ -274,7 +283,7 @@ No se pudieron olvidar las vinculaciones por Wi-Fi y USB: no se pudo eliminar ni
     <value>No confiar</value>
   </data>
   <data name="Dialog_TrustText" xml:space="preserve">
-    <value>Un teléfono vinculado pide controlar el puntero y el teclado de esta laptop. Confía en él solo si es tuyo. Si no respondes en {0} s, no se confiará en él.</value>
+    <value>Confía en él solo si es tuyo. Si no respondes en {0} s, no se confiará en él.</value>
   </data>
   <data name="Dialog_TrustHeading" xml:space="preserve">
     <value>¿Confiar en {0}?</value>
@@ -588,7 +597,7 @@ Se olvidaron los teléfonos de confianza, pero no se pudo restablecer el PIN: no
     <value>Reiniciar como admini&amp;strador</value>
   </data>
   <data name="Menu_RestartAdminTip" xml:space="preserve">
-    <value>Permite que Edgepad escriba en ventanas con permisos elevados, como el Administrador de tareas. La pantalla de bloqueo y los avisos de UAC siguen fuera de alcance.</value>
+    <value>Permite que Edgepad escriba en ventanas con permisos elevados, como el Administrador de tareas. La pantalla de bloqueo y los avisos de UAC siguen fuera de alcance. Las macros también se ejecutan entonces como administrador.</value>
   </data>
   <data name="Menu_UpdateInstall" xml:space="preserve">
     <value>&amp;Instalar Edgepad {0}</value>
@@ -1111,12 +1120,99 @@ Se olvidaron los teléfonos de confianza, pero no se pudo restablecer el PIN: no
     <value>Configurar &amp;webcam</value>
   </data>
   <data name="Menu_CameraUnsupported" xml:space="preserve">
-    <value>La webcam requiere Windows 11</value>
+    <value>Windows no permite una webcam aquí</value>
   </data>
   <data name="Menu_OldPhone" xml:space="preserve">
     <value>Actualiza Edgepad en tu teléfono</value>
   </data>
   <data name="Menu_Driver" xml:space="preserve">
     <value>Descargar el &amp;driver del mando</value>
+  </data>
+  <data name="Window_ClickHint" xml:space="preserve">
+    <value>Clic derecho: Atrás. Clic central: Inicio.</value>
+  </data>
+  <data name="Integrations_ConnectFailed" xml:space="preserve">
+    <value>No se pudo conectar</value>
+  </data>
+  <data name="Tray_ShowCamera" xml:space="preserve">
+    <value>Mostrar la cámara del teléf&amp;ono</value>
+  </data>
+  <data name="Menu_StopPhoneCamera" xml:space="preserve">
+    <value>Dejar de mostrar la cámara del teléf&amp;ono</value>
+  </data>
+  <data name="Bar_Name" xml:space="preserve">
+    <value>Controles del teléfono</value>
+  </data>
+  <data name="Bar_Back" xml:space="preserve">
+    <value>Atrás</value>
+  </data>
+  <data name="Bar_Home" xml:space="preserve">
+    <value>Inicio</value>
+  </data>
+  <data name="Bar_Recents" xml:space="preserve">
+    <value>Apps recientes</value>
+  </data>
+  <data name="Bar_Notifications" xml:space="preserve">
+    <value>Notificaciones</value>
+  </data>
+  <data name="Bar_Volume" xml:space="preserve">
+    <value>Volumen del teléfono</value>
+  </data>
+  <data name="Bar_Brightness" xml:space="preserve">
+    <value>Brillo</value>
+  </data>
+  <data name="Bar_Screenshot" xml:space="preserve">
+    <value>Captura de pantalla</value>
+  </data>
+  <data name="Bar_Photo" xml:space="preserve">
+    <value>Foto</value>
+  </data>
+  <data name="Bar_Record" xml:space="preserve">
+    <value>Grabar</value>
+  </data>
+  <data name="Bar_StopRecording" xml:space="preserve">
+    <value>Detener la grabación</value>
+  </data>
+  <data name="Bar_FullScreen" xml:space="preserve">
+    <value>Pantalla completa (F11)</value>
+  </data>
+  <data name="Bar_LeaveFullScreen" xml:space="preserve">
+    <value>Salir de pantalla completa (F11)</value>
+  </data>
+  <data name="Bar_NeedsControl" xml:space="preserve">
+    <value>Activa «Controlar desde el portátil» en los Ajustes de Edgepad en el teléfono</value>
+  </data>
+  <data name="Bar_AllowOnPhone" xml:space="preserve">
+    <value>Permítelo en el teléfono</value>
+  </data>
+  <data name="Bar_Saved" xml:space="preserve">
+    <value>Guardado</value>
+  </data>
+  <data name="Bar_OpenFolder" xml:space="preserve">
+    <value>Abrir carpeta</value>
+  </data>
+  <data name="Bar_SaveFailed" xml:space="preserve">
+    <value>No se pudo guardar</value>
+  </data>
+  <data name="Menu_Group_Display" xml:space="preserve">
+    <value>&amp;Usar como pantalla</value>
+  </data>
+  <data name="Menu_DisplaySetUp" xml:space="preserve">
+    <value>&amp;Configurar…</value>
+  </data>
+  <data name="Menu_DisplayRemove" xml:space="preserve">
+    <value>&amp;Quitar</value>
+  </data>
+  <data name="Viewing_SecondScreen" xml:space="preserve">
+    <value>Segunda pantalla en {0}</value>
+  </data>
+  <data name="Display_SetupFailed" xml:space="preserve">
+    <value>El controlador de pantalla no se ha cambiado</value>
+  </data>
+  <data name="Bar_AllowBrightness" xml:space="preserve">
+    <value>Permítelo en el teléfono: hay una notificación.</value>
+  </data>
+  <data name="Screen_Allow" xml:space="preserve">
+    <value>Permitir que los teléfonos vean esta pantalla</value>
   </data>
 </root>

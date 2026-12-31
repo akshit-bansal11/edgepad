@@ -35,6 +35,8 @@ export function DocsSearch({ lang, text }: { lang: string; text: SearchText }) {
   const [load, setLoad] = useState<Load>("idle");
   const [searcher, setSearcher] = useState<Searcher | null>(null);
   const [query, setQuery] = useState("");
+  // The loading line waits 300 ms, so a quick load never flashes it.
+  const [slow, setSlow] = useState(false);
 
   const open = () => {
     const el = dialog.current;
@@ -47,8 +49,10 @@ export function DocsSearch({ lang, text }: { lang: string; text: SearchText }) {
       const y = from.top + from.height / 2 - box.top;
       el.style.transformOrigin = `${x}px ${y}px`;
     }
-    if (load !== "idle") return;
+    if (load === "loading" || load === "ready") return;
     setLoad("loading");
+    setSlow(false);
+    setTimeout(() => setSlow(true), 300);
     loadIndex(lang).then(
       (loaded) => {
         setSearcher(loaded);
@@ -66,7 +70,7 @@ export function DocsSearch({ lang, text }: { lang: string; text: SearchText }) {
   const results = searcher ? searcher.find(query) : [];
   const typed = query.trim();
   let status = text.idle;
-  if (load === "loading") status = text.loading;
+  if (load === "loading") status = slow ? text.loading : "";
   else if (load === "unavailable") status = text.unavailable;
   else if (typed && results.length === 0) status = fill(text.none, { query: typed });
   else if (typed) status = fill(text.count, { count: results.length });

@@ -24,7 +24,8 @@ enum class ControlKind {
  * Both, rather than only the controller, because the laptop decides at run time whether it can offer a
  * virtual pad at all. A laptop with no driver still has a keyboard, so a layout built out of [Keys] is the
  * only kind that works everywhere, and it stays the way the four game presets are written. A control bound
- * to anything else simply does nothing while the pad is unavailable.
+ * to anything else simply does nothing while the pad is unavailable. [Mouse] and [Look] drive the laptop's
+ * pointer and need no driver either.
  */
 sealed interface Binding {
     /** Which one of a pair: the left or the right stick, the left or the right trigger, the left or right bumper. */
@@ -59,6 +60,17 @@ sealed interface Binding {
         val side: Side,
     ) : Binding
 
+    /** One mouse button, held for exactly as long as the control is. */
+    data class Mouse(
+        val side: Side,
+    ) : Binding
+
+    /** Turns the mouse for as long as the stick is held over, faster the further: how a mouse game is looked around. */
+    data object Look : Binding
+
+    /** Whether this drives the laptop's keyboard or mouse: no controller driver needed, dropped from a guest. */
+    val laptopInput: Boolean get() = this is Keys || this is Mouse || this == Look
+
     /**
      * Whether a control of [kind] can drive this binding. A stick's two axes need a thumb to move, a
      * trigger's travel needs a shoulder's height to measure against, and the d-pad's four bits need four
@@ -72,6 +84,8 @@ sealed interface Binding {
             Dpad -> kind == ControlKind.DPAD
             is Stick -> kind == ControlKind.STICK
             is Trigger -> kind == ControlKind.SHOULDER
+            is Mouse -> kind == ControlKind.BUTTON || kind == ControlKind.SHOULDER
+            Look -> kind == ControlKind.STICK
         }
 
     /** The stored form: a one-letter tag, then what that tag needs. */
@@ -82,6 +96,8 @@ sealed interface Binding {
             Dpad -> DPAD
             is Stick -> "$STICK:${side.name}"
             is Trigger -> "$TRIGGER:${side.name}"
+            is Mouse -> "$MOUSE:${side.name}"
+            Look -> LOOK
         }
 
     companion object {
@@ -113,35 +129,42 @@ sealed interface Binding {
             )
 
         /**
-         * Every controller binding a control of [kind] can drive, in the order a picker offers them.
+         * Every fixed binding a control of [kind] can drive, controller inputs first and then the mouse, in the
+         * order a picker offers them.
          * Exactly the set [fits] accepts, so a picker cannot offer a pairing the store would later refuse.
          * Keyboard bindings are not here: they are a code the user picks, not a fixed list of choices.
          */
         fun controllerOptions(kind: ControlKind): List<Binding> =
             when (kind) {
-                ControlKind.BUTTON -> buttonBindings()
-                ControlKind.SHOULDER -> buttonBindings() + Trigger(Side.LEFT) + Trigger(Side.RIGHT)
+                ControlKind.BUTTON -> buttonBindings() + mouseBindings()
+                ControlKind.SHOULDER -> buttonBindings() + Trigger(Side.LEFT) + Trigger(Side.RIGHT) + mouseBindings()
                 ControlKind.DPAD -> listOf(Dpad)
-                ControlKind.STICK -> listOf(Stick(Side.LEFT), Stick(Side.RIGHT))
+                ControlKind.STICK -> listOf(Stick(Side.LEFT), Stick(Side.RIGHT), Look)
             }
 
         private fun buttonBindings(): List<Binding> = buttons.map { Button(it) }
+
+        private fun mouseBindings(): List<Binding> = Side.entries.map { Mouse(it) }
 
         private const val KEYS = "K"
         private const val BUTTON = "B"
         private const val DPAD = "D"
         private const val STICK = "S"
         private const val TRIGGER = "T"
+        private const val MOUSE = "M"
+        private const val LOOK = "L"
 
         /** Parses [encode]'s form. Anything else — an unknown tag, an unknown name, no tag at all — is null. */
         fun decode(text: String): Binding? {
             if (text == DPAD) return Dpad
+            if (text == LOOK) return Look
             val payload = text.substringAfter(':', "")
             return when (text.substringBefore(':', "")) {
                 KEYS -> Keys(payload.split(",").map { it.toIntOrNull() ?: return null })
                 BUTTON -> PadButton.entries.firstOrNull { it.name == payload }?.let(::Button)
                 STICK -> side(payload)?.let(::Stick)
                 TRIGGER -> side(payload)?.let(::Trigger)
+                MOUSE -> side(payload)?.let(::Mouse)
                 else -> null
             }
         }
@@ -163,8 +186,11 @@ data class Control(
     val y: Float,
     val size: Float,
     val binding: Binding,
+    /** A shoulder standing up as a ruler, [size] being its height. Only a shoulder is ever drawn that way. */
+    val tall: Boolean = false,
 ) {
     companion object {
+        const val RULER_SIZE_DP = 200f
         const val BUTTON_SIZE_DP = 64f
         const val DPAD_SIZE_DP = 150f
         const val STICK_SIZE_DP = 150f
@@ -186,14 +212,29 @@ data class GamepadLayout(
     val name: String,
     val controls: List<Control>,
 ) {
-    /** Whether any control presses keys, which the laptop drops from a guest. */
-    val hasKeys: Boolean get() = controls.any { it.binding is Binding.Keys }
+    /** Whether any control drives the laptop's keyboard or mouse, which the laptop drops from a guest. */
+    val hasKeys: Boolean get() = controls.any { it.binding.laptopInput }
+
+    /**
+     * This layout on a screen [width] by [height] dp. Edgepad's own controller layouts, while nobody has changed
+     * them, are drawn for a 914 by 411 screen and shrink with a smaller one, down to a touch target; any other
+     * layout is returned as it is.
+     */
+    fun fitted(
+        width: Float,
+        height: Float,
+    ): GamepadLayout {
+        if (this !in presets || (name != XBOX && name != XBOX_KEYS)) return this
+        val scale = minOf(1f, width / DRAWN_WIDTH_DP, height / DRAWN_HEIGHT_DP)
+        return copy(controls = controls.map { it.copy(size = maxOf(it.size * scale, MIN_SIZE_DP)) })
+    }
 
     /** One line per control, `|`-separated fields, the binding in its own encoded form; the name on the first line. */
     fun encode(): String {
         val lines = mutableListOf(name)
         for (c in controls) {
-            lines += listOf(c.id, c.kind.name, c.label, c.x, c.y, c.size, c.binding.encode()).joinToString("|")
+            val line = listOf(c.id, c.kind.name, c.label, c.x, c.y, c.size, c.binding.encode()).joinToString("|")
+            lines += if (c.tall) "$line|$TALL" else line
         }
         return lines.joinToString("\n")
     }
@@ -268,6 +309,11 @@ data class GamepadLayout(
         private const val GAP = "\n\n"
 
         private const val FIELD_COUNT = 7
+        private const val TALL = "tall"
+
+        private const val DRAWN_WIDTH_DP = 914f
+        private const val DRAWN_HEIGHT_DP = 411f
+        private const val MIN_SIZE_DP = 48f
 
         /**
          * Parses [encode]'s format; malformed input of any kind yields null rather than a partial layout.
@@ -290,7 +336,8 @@ data class GamepadLayout(
             for (line in lines.drop(1)) {
                 if (line.isEmpty()) continue
                 val fields = line.split("|")
-                if (fields.size != FIELD_COUNT) return null
+                val tall = fields.size == FIELD_COUNT + 1 && fields.last() == TALL
+                if (fields.size != FIELD_COUNT && !tall) return null
                 val id = fields[0]
                 val kind = ControlKind.entries.firstOrNull { it.name == fields[1] } ?: return null
                 val label = fields[2]
@@ -299,7 +346,7 @@ data class GamepadLayout(
                 val size = fields[5].toFloatOrNull() ?: return null
                 val binding = Binding.decode(fields[6]) ?: return null
                 if (!binding.fits(kind)) return null
-                controls += Control(id, kind, label, x, y, size, binding)
+                controls += Control(id, kind, label, x, y, size, binding, tall)
             }
             if (controls.isEmpty()) return null
             return GamepadLayout(name, controls)
@@ -313,6 +360,8 @@ data class GamepadLayout(
         private val rightTrigger = Binding.Trigger(Binding.Side.RIGHT)
         private val leftBumper = Binding.Button(PadButton.LEFT_SHOULDER)
         private val rightBumper = Binding.Button(PadButton.RIGHT_SHOULDER)
+        private val leftClick = Binding.Mouse(Binding.Side.LEFT)
+        private val rightClick = Binding.Mouse(Binding.Side.RIGHT)
 
         /**
          * The controller layout first: it is what the laptop can now be asked for, and it is also what a
@@ -357,21 +406,21 @@ data class GamepadLayout(
             GamepadLayout(
                 XBOX,
                 listOf(
-                    Control("lstick", ControlKind.STICK, "L stick", 0.13f, 0.46f, Control.STICK_SIZE_DP, leftStick),
-                    Control("rstick", ControlKind.STICK, "R stick", 0.70f, 0.78f, Control.STICK_SIZE_DP, rightStick),
-                    Control("dpad", ControlKind.DPAD, "D-pad", 0.30f, 0.78f, Control.DPAD_SIZE_DP, Binding.Dpad),
-                    face("a", "A", 0.84f, 0.58f, PadButton.A),
-                    face("b", "B", 0.92f, 0.46f, PadButton.B),
-                    face("x", "X", 0.76f, 0.46f, PadButton.X),
-                    face("y", "Y", 0.84f, 0.34f, PadButton.Y),
-                    Control("lt", ControlKind.SHOULDER, "LT", 0.16f, 0.12f, Control.SHOULDER_SIZE_DP, leftTrigger),
-                    Control("lb", ControlKind.SHOULDER, "LB", 0.32f, 0.12f, Control.SHOULDER_SIZE_DP, leftBumper),
-                    Control("rb", ControlKind.SHOULDER, "RB", 0.68f, 0.12f, Control.SHOULDER_SIZE_DP, rightBumper),
-                    Control("rt", ControlKind.SHOULDER, "RT", 0.84f, 0.12f, Control.SHOULDER_SIZE_DP, rightTrigger),
-                    face("start", "Start", 0.56f, 0.92f, PadButton.START, START_SIZE_DP),
-                    face("back", "Back", 0.44f, 0.92f, PadButton.BACK, START_SIZE_DP),
-                    face("l3", "L3", 0.05f, 0.88f, PadButton.LEFT_THUMB, START_SIZE_DP),
-                    face("r3", "R3", 0.95f, 0.88f, PadButton.RIGHT_THUMB, START_SIZE_DP),
+                    stick("lstick", "L stick", LEFT_STICK_X, LEFT_STICK_Y, leftStick),
+                    stick("rstick", "R stick", 0.655f, 0.772f, rightStick),
+                    Control("dpad", ControlKind.DPAD, "D-pad", 0.316f, 0.795f, PAD_DPAD_DP, Binding.Dpad),
+                    face("a", "A", FACE_X, 0.554f, PadButton.A, FACE_DP),
+                    face("b", "B", 0.852f, FACE_Y, PadButton.B, FACE_DP),
+                    face("x", "X", 0.726f, FACE_Y, PadButton.X, FACE_DP),
+                    face("y", "Y", FACE_X, 0.274f, PadButton.Y, FACE_DP),
+                    ruler("lt", "LT", RULER_X, leftTrigger),
+                    bumper("lb", "LB", BUMPER_X, leftBumper),
+                    bumper("rb", "RB", 1f - BUMPER_X, rightBumper),
+                    ruler("rt", "RT", 1f - RULER_X, rightTrigger),
+                    face("start", "Start", START_X, SYSTEM_Y, PadButton.START, SYSTEM_DP),
+                    face("back", "Back", BACK_X, SYSTEM_Y, PadButton.BACK, SYSTEM_DP),
+                    face("l3", "L3", CLICK_X, CLICK_Y, PadButton.LEFT_THUMB, CLICK_DP),
+                    face("r3", "R3", 1f - CLICK_X, CLICK_Y, PadButton.RIGHT_THUMB, CLICK_DP),
                 ),
             )
 
@@ -380,36 +429,50 @@ data class GamepadLayout(
             GamepadLayout(
                 XBOX_KEYS,
                 listOf(
-                    Control(
-                        "stick",
-                        ControlKind.STICK,
-                        "L stick",
-                        0.14f,
-                        0.55f,
-                        Control.STICK_SIZE_DP,
-                        keys(0x57, 0x53, 0x41, 0x44),
-                    ),
+                    stick("stick", "L stick", LEFT_STICK_X, LEFT_STICK_Y, keys(0x57, 0x53, 0x41, 0x44)),
                     Control(
                         "dpad",
                         ControlKind.DPAD,
                         "D-pad",
-                        0.30f,
-                        0.72f,
-                        Control.DPAD_SIZE_DP,
+                        0.316f,
+                        0.795f,
+                        PAD_DPAD_DP,
                         keys(0x26, 0x28, 0x25, 0x27),
                     ),
-                    Control("a", ControlKind.BUTTON, "A", 0.82f, 0.65f, Control.BUTTON_SIZE_DP, keys(0x20)),
-                    Control("b", ControlKind.BUTTON, "B", 0.90f, 0.55f, Control.BUTTON_SIZE_DP, keys(0x45)),
-                    Control("x", ControlKind.BUTTON, "X", 0.74f, 0.55f, Control.BUTTON_SIZE_DP, keys(0x51)),
-                    Control("y", ControlKind.BUTTON, "Y", 0.82f, 0.45f, Control.BUTTON_SIZE_DP, keys(0x52)),
-                    Control("lb", ControlKind.SHOULDER, "LB", 0.20f, 0.12f, Control.SHOULDER_SIZE_DP, keys(0x10)),
-                    Control("rb", ControlKind.SHOULDER, "RB", 0.80f, 0.12f, Control.SHOULDER_SIZE_DP, keys(0x46)),
-                    Control("lt", ControlKind.SHOULDER, "LT", 0.34f, 0.12f, Control.SHOULDER_SIZE_DP, keys(0x09)),
-                    Control("rt", ControlKind.SHOULDER, "RT", 0.66f, 0.12f, Control.SHOULDER_SIZE_DP, keys(0x0D)),
-                    Control("start", ControlKind.BUTTON, "Start", 0.58f, 0.9f, START_SIZE_DP, keys(0x1B)),
-                    Control("select", ControlKind.BUTTON, "Select", 0.42f, 0.9f, START_SIZE_DP, keys(0x08)),
+                    Control("a", ControlKind.BUTTON, "A", FACE_X, 0.554f, FACE_DP, keys(0x20)),
+                    Control("b", ControlKind.BUTTON, "B", 0.852f, FACE_Y, FACE_DP, keys(0x45)),
+                    Control("x", ControlKind.BUTTON, "X", 0.726f, FACE_Y, FACE_DP, keys(0x51)),
+                    Control("y", ControlKind.BUTTON, "Y", FACE_X, 0.274f, FACE_DP, keys(0x52)),
+                    bumper("lb", "LB", BUMPER_X, keys(0x10)),
+                    bumper("rb", "RB", 1f - BUMPER_X, keys(0x46)),
+                    ruler("lt", "LT", RULER_X, keys(0x09)),
+                    ruler("rt", "RT", 1f - RULER_X, keys(0x0D)),
+                    Control("start", ControlKind.BUTTON, "Start", START_X, SYSTEM_Y, SYSTEM_DP, keys(0x1B)),
+                    Control("select", ControlKind.BUTTON, "Select", BACK_X, SYSTEM_Y, SYSTEM_DP, keys(0x08)),
                 ),
             )
+
+        private fun stick(
+            id: String,
+            label: String,
+            x: Float,
+            y: Float,
+            binding: Binding,
+        ): Control = Control(id, ControlKind.STICK, label, x, y, PAD_STICK_DP, binding)
+
+        private fun bumper(
+            id: String,
+            label: String,
+            x: Float,
+            binding: Binding,
+        ): Control = Control(id, ControlKind.SHOULDER, label, x, BUMPER_Y, BUMPER_DP, binding)
+
+        private fun ruler(
+            id: String,
+            label: String,
+            x: Float,
+            binding: Binding,
+        ): Control = Control(id, ControlKind.SHOULDER, label, x, RULER_Y, PAD_RULER_DP, binding, tall = true)
 
         private fun platformer(): GamepadLayout =
             GamepadLayout(
@@ -463,11 +526,12 @@ data class GamepadLayout(
                         Control.STICK_SIZE_DP,
                         keys(0x57, 0x53, 0x41, 0x44),
                     ),
-                    Control("fire", ControlKind.BUTTON, "Fire", 0.85f, 0.6f, SHOOTER_FIRE_DP, keys(0x11)),
-                    Control("jump", ControlKind.BUTTON, "Jump", 0.72f, 0.75f, SHOOTER_JUMP_DP, keys(0x20)),
+                    Control("look", ControlKind.STICK, "Look", 0.62f, 0.74f, Control.STICK_SIZE_DP, Binding.Look),
+                    Control("fire", ControlKind.BUTTON, "Fire", 0.85f, 0.6f, SHOOTER_FIRE_DP, leftClick),
+                    Control("jump", ControlKind.BUTTON, "Jump", 0.87f, 0.85f, SHOOTER_JUMP_DP, keys(0x20)),
                     Control("reload", ControlKind.BUTTON, "Reload", 0.9f, 0.35f, SHOOTER_SMALL_DP, keys(0x52)),
                     Control("crouch", ControlKind.BUTTON, "Crouch", 0.72f, 0.4f, SHOOTER_SMALL_DP, keys(0x43)),
-                    Control("aim", ControlKind.SHOULDER, "Aim", 0.85f, 0.12f, Control.SHOULDER_SIZE_DP, keys(0x10)),
+                    Control("aim", ControlKind.SHOULDER, "Aim", 0.85f, 0.12f, Control.SHOULDER_SIZE_DP, rightClick),
                 ),
             )
 
@@ -483,7 +547,29 @@ data class GamepadLayout(
 
         private fun keys(vararg codes: Int): Binding = Binding.Keys(codes.toList())
 
-        /** Start, Back, L3 and R3: a touch target, 48 dp (it was 44). Stored layouts keep what they hold. */
+        // The controller layouts' places, as fractions of the screen, and sizes in dp.
+        private const val LEFT_STICK_X = 0.211f
+        private const val LEFT_STICK_Y = 0.414f
+        private const val FACE_X = 0.789f
+        private const val FACE_Y = 0.414f
+        private const val RULER_X = 0.046f
+        private const val RULER_Y = 0.497f
+        private const val BUMPER_X = 0.1625f
+        private const val BUMPER_Y = 0.097f
+        private const val BACK_X = 0.44f
+        private const val START_X = 0.52f
+        private const val SYSTEM_Y = 0.897f
+        private const val CLICK_X = 0.124f
+        private const val CLICK_Y = 0.861f
+        private const val PAD_STICK_DP = 170f
+        private const val PAD_DPAD_DP = 140f
+        private const val PAD_RULER_DP = 280f
+        private const val BUMPER_DP = 104f
+        private const val FACE_DP = 62f
+        private const val SYSTEM_DP = 50f
+        private const val CLICK_DP = 52f
+
+        /** The small buttons of the other layouts: a touch target, 48 dp. Stored layouts keep what they hold. */
         private const val START_SIZE_DP = 48f
         private const val PLATFORMER_BUTTON_DP = 72f
         private const val RACING_PEDAL_DP = 160f

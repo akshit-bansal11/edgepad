@@ -196,6 +196,22 @@ const FRAME_DOCS: Record<
     meaning:
       "The phone’s answer: 0 saved, 1 bad hash, 2 rejected, 3 write failed. Only 0 lets the laptop delete its copy.",
   },
+  BLOB_BEGIN: {
+    payload: "kind u8, length u8, size u32, UTF-8 label",
+    direction: "both",
+    meaning:
+      "Starts a blob, such as clipboard contents, an app list or an app icon. FILE_BEGIN’s shape on a lane of its own, so it never waits behind a file.",
+  },
+  BLOB_CHUNK: {
+    payload: "seq u8, length u8, up to 255 bytes",
+    direction: "both",
+    meaning: "One piece of that blob. seq is the piece’s index mod 256.",
+  },
+  BLOB_END: {
+    payload: "sha256, 32 bytes",
+    direction: "both",
+    meaning: "The SHA-256 of the whole blob.",
+  },
   BULK_HELLO: {
     payload: "magic EDGP, version u8",
     direction: "phone-to-laptop",
@@ -225,6 +241,18 @@ const FRAME_DOCS: Record<
     direction: "both",
     meaning:
       "How the transfer stands. The receiver sends READY, PROGRESS and the final verdict; the sender may send CANCELLED. READY’s offset is where the sender starts.",
+  },
+  MEDIA_HELLO: {
+    payload: "magic EDGP, version u8, stream u8",
+    direction: "phone-to-laptop",
+    meaning:
+      "The first frame of a media socket: stream 1 is the laptop’s screen, 2 the phone’s screen, 3 the phone’s camera, 4 the laptop’s camera.",
+  },
+  POINT: {
+    payload: "x u16, y u16",
+    direction: "phone-to-laptop",
+    meaning:
+      "A touch on the laptop screen the phone is viewing, 0 to 65535 across it. Dropped unless a screen view is live.",
   },
 };
 
@@ -295,9 +323,26 @@ const ACTION_DOCS: Record<string, string> = {
   TOOL_LASER:
     "The next stroke is a laser dot that follows the finger and leaves nothing behind. Never stored. The phone offers it only for a laptop that names annotate.",
   TOOL_LASER_TRAIL:
-    "The next stroke is a laser dot with a short red trail behind it. Never stored. Both lasers take their size from PEN_WIDTH: the dot's radius is 0.06% of the screen's height per step, so 20 is 1.2%.",
+    "The next stroke is a laser dot with a short red trail behind it. Never stored. Both lasers take their size from PEN_WIDTH: the dot's radius is 0.05% of the screen's height per step, so 20 is 1.0%.",
   MACRO_BASE:
     "The first of 32 reserved macro slots (ids 64-95). Slot n runs as MACRO_BASE + n. The phone sends the index; the laptop’s own list decides what it opens.",
+  TOOL_ERASER:
+    "The next strokes remove every stroke their path touches; ANNOTATE_UNDO brings them back. Only for a laptop that names annotate2.",
+  TOOL_LASER_PEN:
+    "The next stroke is a glowing red line that fades out after pen up and leaves nothing behind. Only for a laptop that names annotate2.",
+  SCREEN_PEEK: "Sends one still picture of the primary display as BLOB kind 8.",
+  GOODBYE:
+    "The user disconnected or the app is exiting: the laptop must not auto-lock.",
+  APPS_LIST: "Sends the apps that could be added as macros.",
+  APPS_CANCEL: "Stops that list and its icons.",
+  OPEN_APPS_LIST: "Asks for the apps open on the laptop, answered in TEXT 41.",
+  NAV_BACK: "The mouse’s Back side button, one click.",
+  NAV_FORWARD: "The mouse’s Forward side button, one click.",
+  MACROS_WATCH:
+    "The macro grid is open: report which macro apps are running (TEXT 16).",
+  MACROS_UNWATCH: "Stops that report.",
+  MACRO_CLOSE_BASE:
+    "The first of the ids that close a macro’s windows: slot n is MACRO_CLOSE_BASE + n.",
 };
 
 const CONTROL_DOCS: Record<string, string> = {
@@ -325,6 +370,11 @@ const CONTROL_DOCS: Record<string, string> = {
     "SET sets the opacity of new strokes in percent, 10 to 100. The highlighter multiplies its own 35% by it. Anything else is dropped and counted. Forgotten when the session ends.",
   DASH_WATCH:
     "SET is a bitmask of what the phone draws right now: 1 widgets that need system numbers, 2 the System screen, 8 an AI widget or screen, 32 the Network page, which no phone sends since 5.4.1 (bits 2 and 4 are reserved). 0 to 63; more is dropped and counted. Forgotten when the session ends. It is the only thing that makes the laptop sample, read usage files or poll.",
+  CLIPBOARD:
+    "1 shares the clipboard with this link, 0 does not. Honoured only while the laptop’s own switch is on.",
+  DEVELOPER: "Developer mode, 1 on or 0 off. The laptop keeps it.",
+  SPEED_TEST: "1 starts one speed test, 0 cancels it.",
+  AUTO_LOCK: "1 or 0: whether the laptop locks when the link drops without a GOODBYE.",
 };
 
 const TEXT_DOCS: Record<string, string> = {
@@ -382,6 +432,52 @@ const TEXT_DOCS: Record<string, string> = {
     "The power countdown as restart or shutdown and the seconds left, such as restart/60, or empty for none. Sent on arm, cancel and expiry only, never per second: the phone counts down locally. It keeps running if the phone disconnects, and a reconnecting phone is told once. Laptop to phone.",
   FOREGROUND_KIND:
     "What kind of app is in front, as media, timeline or browser, or empty for none. Sent on change, only while CONTROL 11 is 1, and never a title. A laptop that cannot classify sends nothing. Laptop to phone.",
+  DEVICE: "Which laptop this is, as id/os/name. Laptop to phone.",
+  APP_ADD:
+    "An app to add as a macro, as epoch.index into the list the laptop sent. Phone to laptop.",
+  APP_ADD_STATUS:
+    "How that add ended: added, full, duplicate, stale or failed. Laptop to phone.",
+  MACRO_OPEN:
+    "Which macro apps are running, one character per macro slot. Laptop to phone.",
+  INPUT_STATE: "Whether the laptop can take input, as blocked or ok. Laptop to phone.",
+  BATTERIES: "The batteries of the laptop and its connected devices. Laptop to phone.",
+  OUTPUT: "The audio output in use. Laptop to phone.",
+  NET_INFO: "Facts about the laptop’s network. Laptop to phone.",
+  SPEED_RESULT: "The result of a speed test. Laptop to phone.",
+  OPEN_APPS: "The apps open on the laptop, answering ACTION 63. Laptop to phone.",
+  MEDIA_SEEK: "A place to seek to in what is playing. Phone to laptop.",
+  DEVICE_ID: "The phone’s device id as this laptop knows it. Phone to laptop.",
+  MACRO_INFO: "What each macro is and which folder it is in. Laptop to phone.",
+  MACRO_FOLDERS: "The macro folders and scenes. Laptop to phone.",
+  SCENE_RUN: "Runs a scene. Phone to laptop.",
+  MEDIA_PLAYERS:
+    "The players open on the laptop and which one is shown. Laptop to phone.",
+  MEDIA_SWITCH: "Switches to another player. Phone to laptop.",
+  PHONE_FEATURES: "The phone’s features, in the form of TEXT 9. Phone to laptop.",
+  XFER_FOLDER: "A folder about to be sent, as files/bytes/name. Both ways.",
+  MAC_ADDRESS:
+    "The laptop’s network adapter address for waking it, on network links only. Laptop to phone.",
+  NOTIFY_REPLY:
+    "A reply to a phone notification, as an id, a tab and the text. Laptop to phone.",
+  MACRO_LIST_ASK: "Asks for a page of the macro list. Phone to laptop.",
+  MACRO_PAGE: "One page of the macro list. Laptop to phone.",
+  MACRO_RUN: "Runs a macro, or closes its windows. Phone to laptop.",
+  MACRO_ICONS_ASK: "Asks for the icons of the listed macros. Phone to laptop.",
+  MACRO_OPEN_MORE: "The running states of macros past the first 255. Laptop to phone.",
+  LINK_ID:
+    "The phone’s link id, sent on a Bluetooth link for auto-lock. It grants nothing. Phone to laptop.",
+  DIRECT_ASK:
+    "Asks for a direct Wi-Fi link for a big transfer. Not sent yet. Phone to laptop.",
+  DIRECT_OFFER: "The direct link’s details. Not sent yet. Laptop to phone.",
+  XFER_STOP: "A person stopped a transfer. Both ways.",
+  RELAY_ADDRESS:
+    "The relay for remote access, on network links only; empty means off. Laptop to phone.",
+  ROLE: "guest, sent to a phone admitted as player 2 only. Laptop to phone.",
+  FEATURES_MORE:
+    "The features that do not fit TEXT 9, sent directly before it. Laptop to phone.",
+  STREAM_ASK: "Starts or stops the phone’s screen or camera. Laptop to phone.",
+  STREAM_STATE: "The state of that screen or camera. Phone to laptop.",
+  MACRO_PREVIEW: "The first four macros of each folder. Laptop to phone.",
 };
 
 const PAD_BUTTON_DOCS: Record<string, string> = {
@@ -433,6 +529,33 @@ const FEATURE_DOCS: Record<string, string> = {
     "The laptop can shut down after a cancellable countdown (ACTION 10 and 11).",
   APP_KIND:
     "The laptop can say what kind of app is in front, in TEXT 40, once CONTROL 11 is 1.",
+  CLIPBOARD: "The laptop’s clipboard sharing switch is on.",
+  APPS: "The laptop can list apps to add as macros.",
+  RUNNING: "The laptop can report which macro apps are running.",
+  NETINFO: "The laptop can report on its network and run a speed test.",
+  GEMINI: "The laptop’s Gemini CLI integration is on and usable.",
+  OPENCODE: "The laptop’s OpenCode integration is on and usable.",
+  DEVELOPER: "Developer mode is on at the laptop.",
+  OPEN_APPS: "The laptop can list its open apps (ACTION 63).",
+  SEEK: "The laptop can seek in what is playing.",
+  NAV_KEYS: "The laptop takes the mouse’s Back and Forward buttons.",
+  MACRO_FOLDERS: "The laptop has macro folders and scenes.",
+  MEDIA_SWITCH: "The laptop can switch between players.",
+  ANNOTATE2: "The laptop has the eraser and the laser pen.",
+  SCREEN_PEEK: "The laptop can send a still picture of its screen.",
+  QR_PAIR: "The laptop can pair with a QR code.",
+  BIG_FILES: "Files over 2 GiB on network links, when both ends name it.",
+  FOLDERS: "Whole folders can be sent, when both ends name it.",
+  XFER_STOP: "The phone understands TEXT 61.",
+  MACRO_LIST: "The paged macro list, when both ends name it.",
+  AUTO_LOCK: "The laptop handles CONTROL 15 and ACTION 16.",
+  WAKE: "The laptop’s wake option is on.",
+  PHONE_NOTIFY: "Phone notifications, when both ends name it.",
+  SCREEN: "The laptop can show its screen on the phone.",
+  PHONE_SCREEN: "The laptop can show the phone’s screen.",
+  CAMERA: "The laptop can use the phone’s camera.",
+  LAPTOP_CAMERA: "The laptop lets the phone watch its camera.",
+  DISPLAY: "The laptop can use the phone as a second screen.",
 };
 
 const SIGN_STATUS_DOCS: Record<string, string> = {
@@ -597,6 +720,23 @@ function assertParsed(tables: Omit<ProtocolTables, "undescribedInFixture">): voi
   }
   if (!Number.isInteger(tables.version) || tables.version < 1) {
     problems.push("HANDSHAKE VERSION is not a positive integer");
+  }
+  const gaps = [
+    ...tables.frames.filter((frame) => !frame.documented),
+    ...[
+      tables.actions,
+      tables.controls,
+      tables.textKinds,
+      tables.padButtons,
+      tables.padStatuses,
+      tables.features,
+      tables.signStatuses,
+    ].flatMap((rows) => rows.filter((row) => !row.documented)),
+  ];
+  if (gaps.length > 0) {
+    problems.push(
+      `not described in site/lib/protocol.ts: ${gaps.map((row) => row.name).join(", ")}`,
+    );
   }
   const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   if (!uuid.test(tables.serviceId)) {

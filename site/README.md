@@ -58,7 +58,7 @@ npm run build      # next build, kept out of the gate
 
 That is deliberate. A hand-typed copy of those tables would be a third place the protocol is written down, and nothing would check it. As it stands the site cannot drift from the two apps: if a fixture gains a frame, the page grows a row.
 
-The merge is left-joined **from the fixture**. Prose (what a frame means, what an action does) lives in `lib/protocol.ts` because it cannot come from a fixture, but a row that exists in the fixture with no prose is still rendered, marked _"In the fixture, not yet described on this page"_ — never silently dropped. Prose describing a frame no fixture covers is surfaced on the page as a drift warning.
+The merge is left-joined **from the fixture**. Prose (what a frame means, what an action does) lives in `lib/protocol.ts` because it cannot come from a fixture, and a row that exists in the fixture with no prose fails the build. Prose describing a frame no fixture covers is surfaced on the page as a drift warning.
 
 If the fixtures cannot be parsed at all, `assertParsed` throws and the build fails. A protocol page that renders an empty protocol table would be worse than no page.
 

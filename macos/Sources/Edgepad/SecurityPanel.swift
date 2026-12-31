@@ -26,6 +26,10 @@ final class SecurityPanel: NSObject, NSTextFieldDelegate {
     /// The phones the list shows, so a Forget button's tag says which one.
     private var listed: [(address: String, name: String, shown: String)] = []
     private let listStack = NSStackView()
+    private let listScroll = NSScrollView()
+    private lazy var listHeight = listScroll.heightAnchor.constraint(equalToConstant: 0)
+    /// The list scrolls past this height, so many phones cannot push the buttons off the screen.
+    private static let maxListHeight: CGFloat = 160
     private var body: NSStackView?
     private var alert: NSAlert?
 
@@ -103,8 +107,23 @@ final class SecurityPanel: NSObject, NSTextFieldDelegate {
         listStack.orientation = .vertical
         listStack.alignment = .leading
         listStack.spacing = 6
+        listStack.translatesAutoresizingMaskIntoConstraints = false
+        let clip = TopClipView()
+        clip.drawsBackground = false
+        listScroll.contentView = clip
+        listScroll.documentView = listStack
+        listScroll.drawsBackground = false
+        listScroll.hasVerticalScroller = true
+        listScroll.autohidesScrollers = true
+        NSLayoutConstraint.activate([
+            listStack.topAnchor.constraint(equalTo: clip.topAnchor),
+            listStack.leadingAnchor.constraint(equalTo: clip.leadingAnchor),
+            listStack.trailingAnchor.constraint(equalTo: clip.trailingAnchor),
+            listScroll.widthAnchor.constraint(equalToConstant: Self.width),
+            listHeight,
+        ])
         fillList()
-        let stack = NSStackView(views: radios + [pinRow, warning, listStack, forgetEvery, reset])
+        let stack = NSStackView(views: radios + [pinRow, warning, listScroll, forgetEvery, reset])
         body = stack
         stack.orientation = .vertical
         stack.alignment = .leading
@@ -290,6 +309,7 @@ final class SecurityPanel: NSObject, NSTextFieldDelegate {
             view.removeFromSuperview()
         }
         listed = phones()
+        defer { listHeight.constant = min(listStack.fittingSize.height, Self.maxListHeight) }
         guard !listed.isEmpty else { return }
         let heading = NSTextField(labelWithString: tr("Sec_TrustedPhones", "Trusted phones"))
         heading.font = .boldSystemFont(ofSize: NSFont.systemFontSize)
@@ -335,4 +355,9 @@ final class SecurityPanel: NSObject, NSTextFieldDelegate {
         _ = alert.runModal()
         alert.window.orderOut(nil)
     }
+}
+
+/// A clip view counted from the top, so a long list opens at its first row.
+private final class TopClipView: NSClipView {
+    override var isFlipped: Bool { true }
 }

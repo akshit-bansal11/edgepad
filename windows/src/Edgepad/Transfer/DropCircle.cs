@@ -99,7 +99,7 @@ internal sealed class DropCircleSetting(string path) : SwitchFile(path, "drop ci
 /// The blue circle at the middle of the left edge that takes files dragged onto it. Up only while a drag is in progress;
 /// hidden, it takes no clicks and no drops. It never takes focus, and accepts only files (CF_HDROP). UI thread only.
 /// </summary>
-internal sealed class DropCircle : Form
+internal sealed class DropCircle : TopmostForm
 {
     private const int RestSize = 56;
     private const int EdgeGap = 12;
@@ -130,7 +130,6 @@ internal sealed class DropCircle : Form
         FormBorderStyle = FormBorderStyle.None;
         StartPosition = FormStartPosition.Manual;
         ShowInTaskbar = false;
-        TopMost = true;
         DoubleBuffered = true;
         AllowDrop = true;
 
@@ -152,9 +151,6 @@ internal sealed class DropCircle : Form
             return parameters;
         }
     }
-
-    /// <summary>The other half of not stealing focus: WinForms shows this with SW_SHOWNOACTIVATE.</summary>
-    protected override bool ShowWithoutActivation => true;
 
     /// <summary>A drag was seen. True when that put the circle up; a repeat within one drag does nothing.</summary>
     public bool DragStarted()

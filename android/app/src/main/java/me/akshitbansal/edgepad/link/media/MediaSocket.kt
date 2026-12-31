@@ -57,8 +57,10 @@ class MediaSocket(
     fun send(
         type: Int,
         payload: ByteArray = ByteArray(0),
-    ) {
-        val record = MediaWire.encode(type, payload)
+    ) = write(MediaWire.encode(type, payload))
+
+    /** Writes bytes that are already one whole record, and pushes them out. */
+    fun write(record: ByteArray) {
         synchronized(writeLock) {
             val out = output ?: throw IOException(CLOSED)
             out.write(record)
@@ -70,10 +72,13 @@ class MediaSocket(
      * The next record; [fromSink] is true when the peer is the sink. A source that says nothing for 5 s is gone, while a
      * sink may be silent as long as it likes.
      */
-    fun read(fromSink: Boolean): MediaWire.Record {
+    fun read(
+        fromSink: Boolean,
+        spare: ByteArray? = null,
+    ): MediaWire.Record {
         val from = input ?: throw IOException(CLOSED)
         socket?.soTimeout = if (fromSink) 0 else SILENCE_LIMIT_MS
-        return MediaWire.read(from, fromSink)
+        return MediaWire.read(from, fromSink, spare, kind)
     }
 
     // Never under writeLock: a blocked write holds it, and closing the socket is what ends that write.

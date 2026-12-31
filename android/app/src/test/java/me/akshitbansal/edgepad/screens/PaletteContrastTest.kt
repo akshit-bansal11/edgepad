@@ -9,8 +9,9 @@ class PaletteContrastTest {
     private fun colour(
         file: String,
         name: String,
+        source: String = "colors",
     ): Int {
-        val text = File("src/main/res/$file/colors.xml").readText()
+        val text = File("src/main/res/$file/$source.xml").readText()
         val hex = Regex("""<color name="$name">#([0-9A-Fa-f]{6})</color>""").find(text)!!.groupValues[1]
         return hex.toInt(16)
     }
@@ -44,6 +45,19 @@ class PaletteContrastTest {
     }
 
     @Test
+    fun everyStatColourPassesAsTextOnTheCardAndGroundInBothThemes() {
+        for (folder in listOf("values", "values-night")) {
+            for (name in listOf("cpu", "gpu", "ram", "vram", "net", "up")) {
+                val hue = colour(folder, "stat_$name", "colors_widgets")
+                for (ground in listOf("panel", "card")) {
+                    val r = ratio(hue, colour(folder, ground))
+                    assertTrue("$folder stat_$name on $ground $r", r >= 4.5)
+                }
+            }
+        }
+    }
+
+    @Test
     fun dimTextPassesOnEveryNeutralFillInBothThemes() {
         for (folder in listOf("values", "values-night")) {
             for (ground in listOf("panel", "card", "faint")) {
@@ -61,6 +75,17 @@ class PaletteContrastTest {
                 val r = ratio(colour(folder, "tile_$name"), card)
                 assertTrue("$folder $name $r", r >= 3.0)
             }
+        }
+    }
+
+    @Test
+    fun theGamepadsKeysStandOutAndTheirLettersReadInBothThemes() {
+        for (folder in listOf("values", "values-night")) {
+            val key = colour(folder, "pad_solid", "colors_gamepad")
+            val ground = ratio(key, colour(folder, "panel"))
+            assertTrue("$folder key $ground", ground >= 3.0)
+            val letters = ratio(colour(folder, "pad_on_solid", "colors_gamepad"), key)
+            assertTrue("$folder letters $letters", letters >= 4.5)
         }
     }
 }

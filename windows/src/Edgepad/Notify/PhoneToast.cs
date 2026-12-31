@@ -159,7 +159,7 @@ internal sealed class PhoneToast : IDisposable
         }
     }
 
-    private sealed class Card : Form
+    private sealed class Card : TopmostForm
     {
         public const int HideAfterMs = 8000;
 
@@ -193,6 +193,7 @@ internal sealed class PhoneToast : IDisposable
         private long shownAt;
         private Action<string>? reply;
         private Action? clicked;
+        private bool square;
 
         public Card(Palette palette, bool actionable)
         {
@@ -203,7 +204,6 @@ internal sealed class PhoneToast : IDisposable
             FormBorderStyle = FormBorderStyle.None;
             StartPosition = FormStartPosition.Manual;
             ShowInTaskbar = false;
-            TopMost = true;
             AutoScaleMode = AutoScaleMode.None;
             RightToLeft = Theme.Direction;
             AccessibleRole = AccessibleRole.Alert;
@@ -287,8 +287,6 @@ internal sealed class PhoneToast : IDisposable
             base.WndProc(ref m);
         }
 
-        protected override bool ShowWithoutActivation => true;
-
         public void Present(PhoneNotification notification, Action<string> sendReply, Action? onClick)
         {
             clicked = onClick;
@@ -321,7 +319,17 @@ internal sealed class PhoneToast : IDisposable
         protected override void OnHandleCreated(EventArgs e)
         {
             base.OnHandleCreated(e);
-            Theme.RoundCorners(Handle, Palette.Line);
+            square = !Theme.RoundCorners(Handle, Palette.Line);
+            ResizeRedraw = square;
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            base.OnPaint(e);
+            if (square)
+            {
+                Theme.SquareBorder(e.Graphics, ClientSize, Palette.Line);
+            }
         }
 
         protected override void Dispose(bool disposing)

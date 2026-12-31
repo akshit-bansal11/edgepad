@@ -21,7 +21,7 @@ const install = {
   "docs.install.windowsStep2":
     "Uruchom go. Plik nie jest podpisany cyfrowo, więc SmartScreen najpierw wyświetli ostrzeżenie: wybierz **Więcej informacji**, a potem **Uruchom mimo to**.",
   "docs.install.windowsStep3":
-    "Aplikacja działa w obszarze powiadomień. Pozycje w menu od góry do dołu: informacja, czy telefon jest połączony, **Dostępna aktualizacja** (gdy jest dostępna), wiersz dla spraw wymagających uwagi (np. **Zezwól przez Zaporę Windows…**), a następnie **Połączenia Wi-Fi i USB**, **Udostępnij schowek**, **Uruchamiaj z systemem Windows**, **Makra…**, **Zabezpieczenia…**, **Dokumentacja**, **Otwórz dziennik** i **Zakończ Edgepad**. Menu zawiera też **Wyślij plik**, **Historia schowka**, **Integracje…** oraz **Uruchom ponownie jako administrator**, które pozwala przesyłać zdarzenia wejścia do okien uruchomionych z podwyższonymi uprawnieniami.",
+    "Działa w zasobniku systemowym, a jego menu to cała aplikacja. Pokazuje, czy telefon jest połączony i co wymaga uwagi, potem działania (**Pokaż ekran telefonu**, **Pokaż kamerę telefonu**, **Wyślij**, **Historia schowka**, **Makra…**), to, co udostępniane telefonowi (**Kamery**, **Schowek**, **Powiadomienia**), parowanie i **Połączenia**, **Integracje** i **Ustawienia** oraz **Zakończ Edgepad**.",
   "docs.install.windowsUpdateP":
     "Aplikacja aktualizuje się na miejscu: sprawdza podpisaną listę skrótów plików wydania, a następnie zastępuje samą siebie. Ręczne uruchomienie nowszego pliku {file} prosi działającą kopię o zakończenie i przejmuje jej miejsce. Dwukrotne uruchomienie tej samej wersji wyświetla komunikat „Edgepad już działa”, a druga kopia kończy działanie.",
   "docs.install.vigemNoteLabel": "Opcjonalnie: ViGEmBus dla gamepada",
@@ -45,7 +45,7 @@ const install = {
   "docs.install.macAfterUpdateNote":
     "Podpis jest tymczasowy (ad hoc), więc macOS traktuje każdą nową wersję jako inną aplikację i po aktualizacji trzeba ponownie nadać uprawnienie do sterowania wejściem.",
   "docs.install.macTestingNote":
-    "Aplikacja na Maca została skompilowana i przetestowana jednostkowo w CI, ale nie była jeszcze uruchamiana na prawdziwym Macu i nie ma wirtualnego kontrolera. Pokazuje teraz odtwarzane multimedia i pozycję dla aplikacji Music oraz Spotify. Oferuje połączenia Wi-Fi; USB nie jest na Macu obsługiwane. Plik README wymienia pozostałe różnice.",
+    "Aplikacja na Maca jest kompilowana i testowana jednostkowo w CI i mało używana na prawdziwym sprzęcie; nie ma wirtualnego kontrolera. Pokazuje odtwarzany utwór i pozycję w Muzyce i Spotify. Oferuje połączenia Wi-Fi; USB nie jest tam obsługiwane. README wymienia różnice.",
   "docs.install.linuxBadge": "64-bitowy Linux z BlueZ",
   "docs.install.linuxStep1":
     "Pobierz plik {file} i sprawdź jego sumę kontrolną względem {sums}.",
@@ -65,7 +65,7 @@ const install = {
     "Aplikacja jest samodzielnym, pojedynczym plikiem, więc nie trzeba instalować środowiska .NET. Wymaga BlueZ do obsługi Bluetooth, `wpctl` (PipeWire) lub `pactl` do suwaka głośności, systemd-logind do blokady ekranu i jasności oraz `xdg-open` do makr otwierających plik, folder lub adres internetowy, a także do poleceń „Otwórz dziennik” i „Dokumentacja”. Narzędzie `wl-copy` (Wayland) lub `xclip` (X11) jest opcjonalne i służy do wpisywania znaków spoza podstawowego ASCII. GNOME wymaga rozszerzenia AppIndicator, aby wyświetlać ikonę w obszarze powiadomień.",
   "docs.install.linuxTestingNote":
     "W sesji Wayland adnotacje działają przez XWayland, a kompozytor może ignorować żądanie wyświetlania okna zawsze na wierzchu, więc funkcja działa na zasadzie „w miarę możliwości”: telefon pokazuje kafelek Adnotacje tylko wtedy, gdy może ona zadziałać. Skróty do widoku zadań, pokazywania pulpitu, wyszukiwania, powiadomień i przełączania pulpitów różnią się między środowiskami graficznymi; tablice dla GNOME i KDE zostały spisane z pamięci i nie są zweryfikowane, a w pozostałych środowiskach te akcje nic nie robią. Plik `docs/LINUX.md` w repozytorium wymienia wszystko, czego nie sprawdzono w działaniu.",
-  "docs.install.phoneVersionBadge": "Android 10 lub nowszy",
+  "docs.install.phoneVersionBadge": "Android 9 lub nowszy",
   "docs.install.phoneStep1":
     "Pobierz plik {file} na telefon i otwórz go. Jeśli przeglądarka ostrzeże, że ten typ pliku może być szkodliwy dla urządzenia, stuknij **Pobierz mimo to**.",
   "docs.install.phoneStep2":

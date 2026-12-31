@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Threading;
+using Edgepad.Injection;
 using Edgepad.Platform;
 
 namespace Edgepad.Ui;
@@ -16,7 +17,7 @@ namespace Edgepad.Ui;
 internal static class TrustWindow
 {
     /// <summary>Opens the question. Call on the UI thread; the task completes when the window closes.</summary>
-    public static Task<bool> Open(string address, CancellationToken stillWaiting)
+    public static Task<bool> Open(string address, string access, CancellationToken stillWaiting)
     {
         var answer = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
 
@@ -42,6 +43,7 @@ internal static class TrustWindow
             body.Children.Add(look.Text(address, 14, dim: true));
         }
 
+        body.Children.Add(look.Text(access, 14));
         body.Children.Add(look.Text(
             Say.Format(LinuxStrings.Dialog_TrustText, (int)TrustPrompt.DefaultTimeout.TotalSeconds),
             14,
@@ -71,8 +73,12 @@ internal static class TrustWindow
             dont.Focus();
             enable.Start();
         };
+        // A connected phone may not press Trust itself: its input is held while the question is up.
+        IDisposable? held = null;
+        window.Opened += (_, _) => held = PromptGate.Shared.Open();
         window.Closed += (_, _) =>
         {
+            held?.Dispose();
             enable.Stop();
             answer.TrySetResult(false);
         };

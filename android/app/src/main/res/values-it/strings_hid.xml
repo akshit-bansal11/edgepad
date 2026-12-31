@@ -2,6 +2,7 @@
 <resources>
   <string name="hid_entry">Usa come tastiera e mouse Bluetooth</string>
   <string name="hid_title">Tastiera e mouse</string>
+  <string name="hid_opening">Apertura del Bluetooth…</string>
   <string name="hid_target_tv">TV</string>
   <string name="hid_steps_windows">Tocca Rendi visibile. Sul PC, apri Impostazioni, Bluetooth e dispositivi, Aggiungi dispositivo, Bluetooth, e scegli questo telefono.</string>
   <string name="hid_steps_mac">Tocca Rendi visibile. Sul Mac, apri Impostazioni di Sistema, Bluetooth, e fai clic su Connetti accanto a questo telefono.</string>

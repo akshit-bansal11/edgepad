@@ -2,6 +2,7 @@
 <resources>
   <string name="hid_entry">Gebruiken als bluetooth-toetsenbord en -muis</string>
   <string name="hid_title">Toetsenbord en muis</string>
+  <string name="hid_opening">Bluetooth wordt geopend…</string>
   <string name="hid_target_tv">Tv</string>
   <string name="hid_steps_windows">Tik op Zichtbaar maken. Open op de pc Instellingen, Bluetooth en apparaten, Apparaat toevoegen, Bluetooth, en kies deze telefoon.</string>
   <string name="hid_steps_mac">Tik op Zichtbaar maken. Open op de Mac Systeeminstellingen, Bluetooth, en klik op Verbind naast deze telefoon.</string>

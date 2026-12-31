@@ -725,7 +725,7 @@ TEXT 6, the macro icons, arrive only after the phone asks with TEXT 7.`}
             },
             {
               title: "Trust on first use",
-              body: "Enforced by TrustStore. Any paired phone that is not yet trusted makes the tray ask Trust NAME? once it completes the handshake, and HELLO_ACK waits for the answer. Trust adds its Bluetooth address to trusted-phone.txt (in %APPDATA%\\Edgepad on Windows), one address per line, so several phones can be trusted; Don’t trust, or no answer within 60 s, closes the connection. A phone the owner said no to is not asked about again for 30 seconds. The Security… window’s Forget all… hangs up on the connected phone and takes no connection while it asks; a yes clears every trusted phone and keeps refusing for 30 seconds, and a Forget clicked while a question is open wins over a yes given after it. Every phone you trust has full keyboard-level control, so trust only your own.",
+              body: "Enforced by TrustStore. Any paired phone that is not yet trusted makes the tray ask Trust NAME? once it completes the handshake, and HELLO_ACK waits for the answer. Trust adds its Bluetooth address to trusted-phone.txt (in %LOCALAPPDATA%\\Edgepad on Windows), one address per line, so several phones can be trusted; Don’t trust, or no answer within 60 s, closes the connection. A phone the owner said no to is not asked about again for 30 seconds. The Security… window’s Forget all… hangs up on the connected phone and takes no connection while it asks; a yes clears every trusted phone and keeps refusing for 30 seconds, and a Forget clicked while a question is open wins over a yes given after it. Every phone you trust has full keyboard-level control, unless it is limited to player 2, so trust only your own.",
             },
             {
               title: "Security level and PIN",
@@ -822,8 +822,8 @@ TEXT 6, the macro icons, arrive only after the phone asks with TEXT 7.`}
         <ul className="text-dim max-w-[70ch] list-disc space-y-2 ps-5 text-[0.9375rem] leading-relaxed">
           <li>
             The trusted phones&apos; Bluetooth addresses sit in plain text in{" "}
-            <C>trusted-phone.txt</C>: under <C>%APPDATA%\Edgepad</C> on Windows, under{" "}
-            <C>~/Library/Application Support/Edgepad</C> on a Mac and under{" "}
+            <C>trusted-phone.txt</C>: under <C>%LOCALAPPDATA%\Edgepad</C> on Windows,
+            under <C>~/Library/Application Support/Edgepad</C> on a Mac and under{" "}
             <C>~/.config/edgepad</C> (or <C>$XDG_CONFIG_HOME/edgepad</C>) on Linux, the
             last two readable by their owner only. Anyone who can write that file can
             change which phones are trusted, and that person can already run programs as
@@ -858,9 +858,9 @@ TEXT 6, the macro icons, arrive only after the phone asks with TEXT 7.`}
             No server, no account, no telemetry. The two devices talk to each other,
             over the local network too when Wi-Fi is on. The apps contact the network
             otherwise only for the daily update check, an update you choose, and the
-            feature you turn on (the speed test). What Edgepad uses lists each
-            destination. The laptop writes a local log of connections and errors and
-            nothing else.
+            feature you turn on (the speed test, and the icon of a macro that opens a
+            web address). What Edgepad uses lists each destination. The laptop writes a
+            local log of connections and errors and nothing else.
           </li>
           <li>
             Release builds are signed, and every release is signed with the same key, so

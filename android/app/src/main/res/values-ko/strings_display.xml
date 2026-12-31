@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="controls_displays">디스플레이</string>
   <string name="display_needs_network">Wi-Fi 또는 USB 필요</string>
   <string name="display_screen">노트북 화면</string>
   <string name="display_connecting">연결 중…</string>
@@ -22,4 +21,10 @@
   <string name="display_uses_title">이 휴대전화 화면 표시</string>
   <string name="display_uses_body">버튼을 누르고 Android 요청을 허용한 뒤에만 이 휴대전화의 화면을 노트북으로 보냅니다. 중지 버튼이 있는 알림이 표시됩니다.</string>
   <string name="display_window_busy">노트북 창에 다른 화면이 표시되고 있습니다</string>
+  <string name="display_sound">노트북 소리</string>
+  <string name="display_sound_on">켬</string>
+  <string name="display_sound_off">끔</string>
+  <string name="display_sharing_sound">이 휴대전화의 화면과 소리를 보내는 중</string>
+  <string name="uses_perm_sound_title">이 휴대전화의 소리</string>
+  <string name="uses_perm_sound_body">화면을 공유하는 중에 노트북이 요청할 때만 재생 중인 소리를 보냅니다. 마이크는 사용하지 않습니다.</string>
 </resources>

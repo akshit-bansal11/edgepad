@@ -111,11 +111,20 @@
   <data name="Window_Lost" xml:space="preserve">
     <value>연결이 끊어졌습니다</value>
   </data>
+  <data name="Window_AllowControl" xml:space="preserve">
+    <value>여기서 클릭하고 입력하려면 휴대전화의 Edgepad 설정에서 “노트북에서 조작”을 켜세요. 그런 다음 화면을 다시 표시하세요.</value>
+  </data>
+  <data name="Window_PasteTooLong" xml:space="preserve">
+    <value>붙여넣을 내용이 너무 많아요. 최대 16KB예요.</value>
+  </data>
   <data name="Window_NoDecoder" xml:space="preserve">
     <value>이 노트북에서는 휴대전화 영상을 표시할 수 없습니다</value>
   </data>
   <data name="Window_Picture" xml:space="preserve">
     <value>휴대전화 영상</value>
+  </data>
+  <data name="Window_Sound" xml:space="preserve">
+    <value>휴대전화 소리</value>
   </data>
   <data name="Menu_Quit" xml:space="preserve">
     <value>Edgepad 종료(&amp;Q)</value>
@@ -274,7 +283,7 @@ Wi-Fi 및 USB 페어링을 등록 해제하지 못했어요. 파일을 삭제하
     <value>신뢰 안 함</value>
   </data>
   <data name="Dialog_TrustText" xml:space="preserve">
-    <value>페어링된 휴대전화가 이 노트북의 포인터와 키보드를 제어하려고 해요. 본인의 휴대전화일 때만 신뢰하세요. {0}초 안에 답하지 않으면 신뢰하지 않은 것으로 처리돼요.</value>
+    <value>본인의 휴대전화일 때만 신뢰하세요. {0}초 안에 답하지 않으면 신뢰하지 않은 것으로 처리돼요.</value>
   </data>
   <data name="Dialog_TrustHeading" xml:space="preserve">
     <value>{0}: 신뢰할까요?</value>
@@ -588,7 +597,7 @@ Wi-Fi 및 USB 페어링을 등록 해제하지 못했어요. 파일을 삭제하
     <value>관리자 권한으로 다시 시작(&amp;A)</value>
   </data>
   <data name="Menu_RestartAdminTip" xml:space="preserve">
-    <value>작업 관리자 같은 상승된 창에도 Edgepad로 입력할 수 있게 합니다. 잠금 화면과 UAC 창에는 입력할 수 없습니다.</value>
+    <value>작업 관리자 같은 상승된 창에도 Edgepad로 입력할 수 있게 합니다. 잠금 화면과 UAC 창에는 입력할 수 없습니다. 이때 매크로도 관리자 권한으로 실행됩니다.</value>
   </data>
   <data name="Menu_UpdateInstall" xml:space="preserve">
     <value>Edgepad {0} 설치(&amp;I)</value>
@@ -1111,12 +1120,99 @@ Wi-Fi 및 USB 페어링을 등록 해제하지 못했어요. 파일을 삭제하
     <value>웹캠 설정(&amp;W)</value>
   </data>
   <data name="Menu_CameraUnsupported" xml:space="preserve">
-    <value>웹캠에는 Windows 11이 필요합니다</value>
+    <value>이 Windows에서는 웹캠을 사용할 수 없습니다</value>
   </data>
   <data name="Menu_OldPhone" xml:space="preserve">
     <value>휴대전화의 Edgepad를 업데이트하세요</value>
   </data>
   <data name="Menu_Driver" xml:space="preserve">
     <value>컨트롤러 드라이버 받기(&amp;D)</value>
+  </data>
+  <data name="Window_ClickHint" xml:space="preserve">
+    <value>오른쪽 클릭: 뒤로. 가운데 클릭: 홈.</value>
+  </data>
+  <data name="Integrations_ConnectFailed" xml:space="preserve">
+    <value>연결하지 못했습니다</value>
+  </data>
+  <data name="Tray_ShowCamera" xml:space="preserve">
+    <value>&amp;휴대전화 카메라 보기</value>
+  </data>
+  <data name="Menu_StopPhoneCamera" xml:space="preserve">
+    <value>&amp;휴대전화 카메라 보기 중지</value>
+  </data>
+  <data name="Bar_Name" xml:space="preserve">
+    <value>휴대전화 제어</value>
+  </data>
+  <data name="Bar_Back" xml:space="preserve">
+    <value>뒤로</value>
+  </data>
+  <data name="Bar_Home" xml:space="preserve">
+    <value>홈</value>
+  </data>
+  <data name="Bar_Recents" xml:space="preserve">
+    <value>최근 앱</value>
+  </data>
+  <data name="Bar_Notifications" xml:space="preserve">
+    <value>알림</value>
+  </data>
+  <data name="Bar_Volume" xml:space="preserve">
+    <value>휴대전화 음량</value>
+  </data>
+  <data name="Bar_Brightness" xml:space="preserve">
+    <value>밝기</value>
+  </data>
+  <data name="Bar_Screenshot" xml:space="preserve">
+    <value>스크린샷</value>
+  </data>
+  <data name="Bar_Photo" xml:space="preserve">
+    <value>사진</value>
+  </data>
+  <data name="Bar_Record" xml:space="preserve">
+    <value>녹화</value>
+  </data>
+  <data name="Bar_StopRecording" xml:space="preserve">
+    <value>녹화 중지</value>
+  </data>
+  <data name="Bar_FullScreen" xml:space="preserve">
+    <value>전체 화면 (F11)</value>
+  </data>
+  <data name="Bar_LeaveFullScreen" xml:space="preserve">
+    <value>전체 화면 종료 (F11)</value>
+  </data>
+  <data name="Bar_NeedsControl" xml:space="preserve">
+    <value>휴대전화의 Edgepad 설정에서 “노트북에서 제어”를 켜세요</value>
+  </data>
+  <data name="Bar_AllowOnPhone" xml:space="preserve">
+    <value>휴대전화에서 허용하세요</value>
+  </data>
+  <data name="Bar_Saved" xml:space="preserve">
+    <value>저장됨</value>
+  </data>
+  <data name="Bar_OpenFolder" xml:space="preserve">
+    <value>폴더 열기</value>
+  </data>
+  <data name="Bar_SaveFailed" xml:space="preserve">
+    <value>저장할 수 없음</value>
+  </data>
+  <data name="Menu_Group_Display" xml:space="preserve">
+    <value>디스플레이로 사용(&amp;V)</value>
+  </data>
+  <data name="Menu_DisplaySetUp" xml:space="preserve">
+    <value>설정(&amp;S)…</value>
+  </data>
+  <data name="Menu_DisplayRemove" xml:space="preserve">
+    <value>제거(&amp;R)</value>
+  </data>
+  <data name="Viewing_SecondScreen" xml:space="preserve">
+    <value>{0}에 보조 화면 표시 중</value>
+  </data>
+  <data name="Display_SetupFailed" xml:space="preserve">
+    <value>디스플레이 드라이버가 변경되지 않았습니다</value>
+  </data>
+  <data name="Bar_AllowBrightness" xml:space="preserve">
+    <value>휴대전화에서 허용하세요. 알림이 있습니다.</value>
+  </data>
+  <data name="Screen_Allow" xml:space="preserve">
+    <value>휴대전화가 이 화면을 보도록 허용</value>
   </data>
 </root>

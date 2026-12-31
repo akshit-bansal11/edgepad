@@ -28,6 +28,8 @@ import me.akshitbansal.edgepad.screens.Ui
 import me.akshitbansal.edgepad.screens.XferCard
 import me.akshitbansal.edgepad.screens.XferCardView
 import me.akshitbansal.edgepad.screens.titleKind
+import me.akshitbansal.edgepad.video.Consent
+import me.akshitbansal.edgepad.video.Consents
 import java.io.IOException
 import kotlin.concurrent.thread
 
@@ -247,6 +249,7 @@ class ShareActivity : Activity() {
                 s.phase == XferPhase.IDLE -> {
                     // Done, or auto-dismissed: the share is over.
                     dialog?.dismiss()
+                    showingCard(false)
                     finish()
                 }
 
@@ -260,6 +263,7 @@ class ShareActivity : Activity() {
                                 .setCancelable(false)
                                 .show()
                     }
+                    showingCard(true)
                     card.removeCallbacks(autoDone)
                     if (s.phase == XferPhase.FINISHED && titleKind(s) == CardTitle.DONE_ALL) {
                         card.postDelayed(autoDone, XferCard.DONE_MS)
@@ -283,6 +287,22 @@ class ShareActivity : Activity() {
         val heard = watching ?: return
         Transfers.progress.addListener(heard)
         heard(Transfers.progress.snapshot)
+    }
+
+    override fun finish() {
+        // Before the window goes, so the app's own card is there when this one leaves.
+        showingCard(false)
+        super.finish()
+    }
+
+    override fun onStop() {
+        showingCard(false)
+        super.onStop()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        Consents.returned()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -325,6 +345,7 @@ class ShareActivity : Activity() {
             }.setNegativeButton(android.R.string.cancel, null)
             .setOnDismissListener { if (!tapped) finish() }
             .show()
+            .also { Consents.guard(it, Consent.SHARE_SEND) }
     }
 
     /** Reads on a worker, sends there too (a transfer is paced), and answers on the main thread. */
@@ -402,11 +423,25 @@ class ShareActivity : Activity() {
             intent.getParcelableExtra(Intent.EXTRA_STREAM)
         }
 
-    private companion object {
-        const val TEXT_TYPE = "text/plain"
-        const val IMAGE_PREFIX = "image/"
-        const val NAMES_SHOWN = 3
-        const val KEY_TARGET = "watching"
+    /** Whether this screen's card is up, told to the app's own screen so that only one card shows. */
+    private fun showingCard(up: Boolean) {
+        if (showsCard == up) return
+        showsCard = up
+        onCardChange?.invoke()
+    }
+
+    internal companion object {
+        /** True while a share screen shows the transfer card. */
+        var showsCard = false
+            private set
+
+        /** Set by the app's screen while it is started; it holds that activity, so it is cleared on stop. */
+        var onCardChange: (() -> Unit)? = null
+
+        private const val TEXT_TYPE = "text/plain"
+        private const val IMAGE_PREFIX = "image/"
+        private const val NAMES_SHOWN = 3
+        private const val KEY_TARGET = "watching"
     }
 }
 

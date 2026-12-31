@@ -42,6 +42,7 @@ internal sealed class ClaudeSpendWatcher : IDisposable
     private readonly Lock pollGate = new();
     private readonly Dictionary<string, CacheEntry> cache = new(StringComparer.Ordinal);
     private IDisposable? timer;
+    private readonly Dictionary<object, int> watches = [];
     private int watch;
     private bool due = true;
     private DateTimeOffset lastDone = DateTimeOffset.MinValue;
@@ -115,10 +116,26 @@ internal sealed class ClaudeSpendWatcher : IDisposable
     }
 
     /// <summary>The phone's DASH_WATCH. Gaining bit 3 refreshes on the next tick.</summary>
-    public void SetWatch(int mask)
+    public void SetWatch(int mask, object? phone = null)
     {
         lock (gate)
         {
+            // One watcher serves every phone: it works while any of them draws the numbers.
+            if (mask == 0)
+            {
+                watches.Remove(phone ?? this);
+            }
+            else
+            {
+                watches[phone ?? this] = mask;
+            }
+
+            mask = 0;
+            foreach (var each in watches.Values)
+            {
+                mask |= each;
+            }
+
             if ((watch & AiBit) == 0 && (mask & AiBit) != 0)
             {
                 due = true;

@@ -2,6 +2,8 @@ package me.akshitbansal.edgepad.surface
 
 import me.akshitbansal.edgepad.protocol.Frame
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ScreenTouchTest {
@@ -191,5 +193,71 @@ class ScreenTouchTest {
         touch.cancel()
         touch.cancel()
         assertEquals(listOf<Frame>(up), sent)
+    }
+
+    /** Two fingers 100 apart, down 20 a step every 10 ms, then lifted [rest] ms after the last step. */
+    private fun flick(rest: Long = 0) {
+        touch.down(1, 100f, 100f, 0)
+        touch.down(2, 200f, 100f, 0)
+        for (step in 1..5) {
+            touch.move(1, 100f, 100f + step * 20, step * 10L)
+            touch.move(2, 200f, 100f + step * 20, step * 10L)
+        }
+        touch.up(1, 100f, 200f, 50 + rest)
+        touch.up(2, 200f, 200f, 50 + rest)
+    }
+
+    private fun turned(): Int = sent.filterIsInstance<Frame.Scroll>().sumOf { it.dy }
+
+    @Test
+    fun aLiftedScrollRunsOutAndThenDoesNothing() {
+        flick()
+        val byHand = turned()
+        assertEquals(200, byHand)
+        var t = 50L
+        // Room for the whole unit a carried remainder adds.
+        var last = 1_000
+        while (touch.coasting) {
+            t += 16
+            val before = turned()
+            touch.coast(t)
+            val step = turned() - before
+            assertTrue("each step is no longer than the one before", step <= last + 1)
+            last = step
+            assertTrue("it ends", t < 5_000)
+        }
+        assertTrue(turned() > byHand)
+        val frames = sent.size
+        assertFalse(touch.coast(t + 16))
+        assertEquals(frames, sent.size)
+    }
+
+    @Test
+    fun aFingerThatRestedLeavesNoFling() {
+        flick(rest = 200)
+        assertFalse(touch.coasting)
+    }
+
+    @Test
+    fun aTouchStopsTheFlingAndDoesNotClick() {
+        flick()
+        touch.cancel()
+        assertFalse(touch.coasting)
+        sent.clear()
+        touch.down(1, 100f, 100f, 100)
+        touch.up(1, 100f, 100f, 150)
+        assertEquals(emptyList<Frame>(), sent)
+    }
+
+    @Test
+    fun smallMovementsAddUpInsteadOfBeingLost() {
+        touch.down(1, 100f, 100f, 0)
+        touch.down(2, 200f, 100f, 0)
+        for (step in 0..100) {
+            val y = 120f + step * 0.3f
+            touch.move(1, 100f, y)
+            touch.move(2, 200f, y)
+        }
+        assertEquals(100f, turned().toFloat(), 2f)
     }
 }

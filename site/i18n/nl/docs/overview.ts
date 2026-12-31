@@ -9,7 +9,7 @@ const overview = {
   "docs.overview.p1":
     "Het is voor de momenten dat de laptop aan de andere kant van de kamer staat in plaats van onder je handen: aangesloten op een televisie, in een dock op een bureau waar je niet zit, of geparkeerd ergens waar de ontvanger van een muis niet bij kan.",
   "docs.overview.p2":
-    "De alternatieven zijn een afstandsbedieningsapp die alleen mediatoetsen stuurt, of een app voor extern bureaublad die het hele scherm streamt en voor het wijzigen van het volume een account en een heen-en-terug over het netwerk nodig heeft. Edgepad is geen van beide. De telefoon en de laptop koppelen één keer, zoals een headset doet, en daarna praten ze rechtstreeks: geen account, geen dienst ertussen die traag of offline kan zijn.",
+    "De gebruikelijke alternatieven zijn een afstandsbedieningsapp die alleen mediatoetsen stuurt, of een extern-bureaubladapp die een account en een server wil om het volume te wijzigen. Edgepad is eerst een bedieningsvlak. Telefoon en laptop koppel je één keer, zoals een headset, en daarna praten ze rechtstreeks: geen account, geen dienst ertussen die traag of uit de lucht kan zijn.",
   "docs.overview.p3":
     "De prijs van de standaardverbinding is die van Bluetooth zelf. Beide kanten hebben het nodig, en het reikt niet tot een andere kamer of het internet. Wi-Fi- en USB-verbindingen zijn optioneel, uit tot je ze aanzet in het menu van de laptop, en ze zijn geprobeerd met één Android-telefoon en één Windows-laptop, niet met een Mac- of Linux-laptop.",
   "docs.overview.featuresHeading": "Wat het doet",
@@ -33,10 +33,10 @@ const overview = {
     "Houd twee vingers stil op de touchpad tot de lijn ononderbroken is, til dan de ene op en teken met de andere. De streek wordt vergeleken met de vormen die je in Instellingen hebt getekend, en de vorm die overeenkomt voert een laptopactie uit, een macro, of de eigen focus of vergrendeling van de touchpad.",
   "docs.overview.featureMacrosTitle": "Macroknoppen",
   "docs.overview.featureMacrosBody":
-    "Tot 1.000 macro’s die de laptop vult in zijn meldingsgebied of menubalkmenu (op Linux een tekstbestand; een telefoon ouder dan 5.5 toont de eerste 15): een app, een document, een map of een URL openen, een opgenomen sneltoets indrukken, een tekst typen of een opdracht uitvoeren. De telefoon stuurt het nummer van de plek en nooit wat er wordt uitgevoerd. Maximaal 12 mappen verschijnen als kleine knoppen op de telefoon, en een map kan een scène zijn: één tik opent of haalt elke app erin naar voren, en kan eerst de apps van de andere scènes sluiten. Het scherm toont er 2 tot 10 tegelijk en de rest staat op pagina’s waar je naartoe schuift. Houd een knop ingedrukt om hem in de gewenste volgorde te slepen, of voeg er vanaf de telefoon een toe door uit de apps van de laptop te kiezen.",
+    "Tot 1.000 macro’s die de laptop in zijn systeemvak- of menubalkmenu vult (een tekstbestand op Linux; een telefoon ouder dan 5.5 toont de eerste 15): een app, document, map of URL openen, een opgenomen sneltoets indrukken, tekst typen of een opdracht uitvoeren. De telefoon stuurt het plaatsnummer, nooit wat het uitvoert. Tot 12 mappen op de telefoon, en een map kan een scène zijn: één tik opent of toont alle apps erin en kan eerst de apps van andere scènes sluiten. Er staan tot 15 tegelijk op het scherm, de rest staat op pagina’s waar je naartoe veegt. Houd een knop ingedrukt om hem te verslepen, of voeg er vanaf de telefoon een toe uit de apps van de laptop.",
   "docs.overview.featureControlsTitle": "Bediening",
   "docs.overview.featureControlsBody":
-    "Eén knop op het bedieningsvlak opent een pop-up met tegels: het toetsenbord, de gamepad, macro’s, Annoteren, Vastleggen, Klembord, Presentator, Bestand verzenden en Statistieken, en Ontwikkelaar (AI) zodra de ontwikkelaarsmodus aan staat en er een hulpmiddel is verbonden. De bovenste rij is Bediening, Typen, Vergrendelen en Instellingen. Een laptop toont alleen wat hij kan, en Bewerken onder de tegels verbergt, toont en versleept ze.",
+    "Eén knop op het vlak opent een venster met tegels: toetsenbord, gamepad, macro’s, annoteren, vastleggen, klembord, Presenter, Sturen, Spiegelen, Camera en Statistieken, en Ontwikkelaar zodra de Ontwikkelaarsmodus aanstaat en er een hulpmiddel verbonden is. De bovenste rij is Bediening, Typen, Slot en Instellingen. Een laptop toont alleen wat hij kan, en Bewerken onder de tegels verbergt, toont en versleept ze.",
   "docs.overview.featureClipboardTitle": "Klembord delen",
   "docs.overview.featureClipboardBody":
     "Tekst en afbeeldingen die je op de laptop kopieert, komen meteen op de telefoon aan. Android laat Edgepad het klembord alleen lezen terwijl het op het scherm staat, dus om iets vanaf de telefoon te sturen, ga je na het kopiëren terug naar Edgepad.",
@@ -57,7 +57,7 @@ const overview = {
     "De regelaars tonen het werkelijke volume, of het gedempt is, de helderheid en de afspeelpositie van de laptop, en volgen wijzigingen die je op de laptop zelf aanbrengt.",
   "docs.overview.featureSendFilesTitle": "Bestanden verzenden",
   "docs.overview.featureSendFilesBody":
-    "Verplaats een bestand of een map beide kanten op, elke grootte via Wi-Fi en USB en tot 2 GB via Bluetooth. Vanaf de telefoon: Bediening > Bestand verzenden, of Delen. Vanaf een laptop: de rij Bestand verzenden in het meldingsgebied of de menubalk, Verzenden naar op Windows, Open met of slepen op het pictogram op de Mac, edgepad --send op Linux. Meerdere bestanden gaan na elkaar, met een voortgangskaart en Opnieuw proberen voor de mislukte. De SHA-256 wordt gecontroleerd en een onderbroken overdracht wordt hervat.",
+    "Verplaats een bestand of map in beide richtingen, elke grootte via wifi en USB en tot 2 GB via Bluetooth. Vanaf de telefoon: Bediening > Sturen, of Delen. Vanaf een laptop: de verzendregel in het systeemvak of de menubalk, ‘Kopiëren naar’ op Windows, ‘Open met’ of slepen op het pictogram op de Mac, edgepad --send op Linux. Meerdere bestanden gaan na elkaar met een voortgangskaart en ‘Opnieuw proberen’ voor wat mislukte. De SHA-256 wordt gecontroleerd en een onderbroken overdracht gaat verder.",
   "docs.overview.featureUpdateTitle": "Bijwerken ter plaatse",
   "docs.overview.featureUpdateBody":
     "Windows, Mac en Linux controleren een ondertekende lijst met hashes van bestanden voordat ze zichzelf vervangen. De telefoon biedt Later en Deze versie overslaan. Installeer beide helften uit dezelfde release.",
@@ -72,10 +72,10 @@ const overview = {
     "Bediening > Statistieken is één pagina met een apparaatkeuzelijst. Hij toont processor, grafische kaart, geheugen, schijven, accu en download- en uploadsnelheden. Snelheid testen ernaast voert alleen een snelheidstest uit als je erop tikt. Zet Systeemstatistieken aan in het venster Integraties van de laptop.",
   "docs.overview.featureOverlaysTitle": "Overlays",
   "docs.overview.featureOverlaysBody":
-    "Klok, statistieken, netwerk, nu aan het spelen, de mediaknoppen en AI-gebruik liggen op de touchpad als een achtergrond die nooit een aanraking opvangt. Ze hebben elk 10 of meer stijlen, een grootte en onderdelen die je kunt verbergen. Zet ze aan onder Instellingen voor bedieningsvlak > Weergave > Overlays.",
+    "Klok, statistieken, netwerk, nu aan het spelen, mediaknoppen en AI-gebruik liggen op het touchpad als achtergrond die nooit een aanraking opvangt. Elk heeft 10 of meer stijlen, een grootte en onderdelen die je kunt verbergen. Zet ze aan onder Instellingen > Uiterlijk en gevoel > Overlays.",
   "docs.overview.featureAppProfilesTitle": "App-profielen",
   "docs.overview.featureAppProfilesBody":
-    "Regelaars en gebaren wisselen mee met de app die op de laptop op de voorgrond staat. Standaard uit. Windows, Mac en Linux op X11.",
+    "Regelaars en gebaren wisselen mee met de app op de voorgrond van de laptop. Automatische profielen staan standaard aan. Windows, Mac en Linux met X11.",
   "docs.overview.featureAirMouseTitle": "Luchtmuis",
   "docs.overview.featureAirMouseBody":
     "Kantel de telefoon om de aanwijzer te verplaatsen terwijl een vinger op de touchpad rust. Het stopt zodra de vinger loskomt.",
@@ -90,10 +90,10 @@ const overview = {
     "Een tegel in de Snelinstellingen van Android, en knoppen voor afspelen/pauzeren en volume in de melding van Verbonden blijven.",
   "docs.overview.featureLaptopNotificationsTitle": "Laptopmeldingen",
   "docs.overview.featureLaptopNotificationsBody":
-    "Laptopmeldingen op de telefoon tonen. Standaard uit aan beide zijden, en alleen op Linux.",
-  "docs.overview.featureAiTitle": "Voor ontwikkelaars: AI-scherm",
+    "Toon de meldingen van een Windows- of Linux-laptop op de telefoon, en die van de telefoon op de laptop. Beide staan uit tot je ze aanzet.",
+  "docs.overview.featureAiTitle": "Voor ontwikkelaars: Ontwikkelaarsscherm",
   "docs.overview.featureAiBody":
-    "Optioneel, en uit tot je het verbindt in het venster Integraties van de laptop. Het AI-scherm toont gebruikslimieten (Claude Code en Codex), uitgaven, en open sessies van Claude Code, Codex, Gemini CLI en OpenCode, en laat je vanaf de telefoon een goedkeuringsverzoek beantwoorden.",
+    "Optioneel, en uit tot je het verbindt in het venster Integraties van de laptop. Het Ontwikkelaarsscherm toont gebruikslimieten (Claude Code en Codex), uitgaven, en open sessies van Claude Code, Codex, Gemini CLI en OpenCode, en laat je vanaf de telefoon een goedkeuringsverzoek beantwoorden.",
   "docs.overview.featureDataTitle": "Wat Edgepad gebruikt",
   "docs.overview.featureDataBody":
     "Een pagina met elke machtiging die de apps vragen en elke netwerkbestemming, met waarvoor elk dient. Je opent hem via Instellingen > Over en updates op de telefoon.",

@@ -6,7 +6,7 @@
   <string name="developer_mode_title">Modo desarrollador</string>
   <string name="developer_mode_offline">Conéctate a un portátil para cambiarlo. El portátil lo guarda.</string>
   <string name="widgets_layout_title">Diseño de superposiciones</string>
-  <string name="widgets_layout_hint">Arrastra una superposición para moverla. Mantenla pulsada para editarla.</string>
+  <string name="widgets_layout_hint">Arrastra una superposición para moverla. Tócala dos veces para editarla.</string>
   <string name="widget_clock">Reloj</string>
   <string name="widget_system">CPU, GPU, RAM</string>
   <string name="widget_ai">Uso de IA</string>
@@ -19,6 +19,7 @@
   <string name="sys_down">Descarga</string>
   <string name="sys_up">Subida</string>
   <string name="sys_free">%1$s libres</string>
+  <string name="sys_nearly_full">Casi lleno</string>
   <string name="sys_off">Activa las estadísticas del sistema en el menú de Edgepad en tu portátil.</string>
   <!-- Not translated: a dash in every locale. -->
   <string name="ai_win_week">Semana</string>
@@ -74,7 +75,7 @@
   <string name="phone_thermal_critical">Crítico</string>
   <string name="net_speed_start">Probar velocidad</string>
   <string name="net_speed_stop">Detener</string>
-  <string name="net_speed_running">Probando…</string>
+  <string name="net_speed_running">Probando, toca para detener</string>
   <string name="net_speed_failed">La prueba no terminó</string>
   <string name="net_speed_stopped">Detenida</string>
   <string name="net_unit_down">Mbps de bajada</string>

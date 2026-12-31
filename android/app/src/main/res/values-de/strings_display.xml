@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="controls_displays">Bildschirme</string>
   <string name="display_needs_network">WLAN oder USB erforderlich</string>
   <string name="display_screen">Laptop-Bildschirm</string>
   <string name="display_connecting">Verbinden…</string>
@@ -22,4 +21,10 @@
   <string name="display_uses_title">Bildschirm dieses Telefons zeigen</string>
   <string name="display_uses_body">Sendet den Bildschirm dieses Telefons an deinen Laptop, erst nachdem du die Taste antippst und die Android-Abfrage erlaubst, mit einer Benachrichtigung zum Beenden.</string>
   <string name="display_window_busy">Das Fenster auf dem Laptop zeigt gerade etwas anderes</string>
+  <string name="display_sound">Laptop-Ton</string>
+  <string name="display_sound_on">Ein</string>
+  <string name="display_sound_off">Aus</string>
+  <string name="display_sharing_sound">Dieses Telefon wird gezeigt, mit Ton</string>
+  <string name="uses_perm_sound_title">Ton dieses Telefons</string>
+  <string name="uses_perm_sound_body">Sendet, was dieses Telefon abspielt, nur während der Bildschirm geteilt wird und der Laptop danach fragt. Das Mikrofon wird nie geöffnet.</string>
 </resources>

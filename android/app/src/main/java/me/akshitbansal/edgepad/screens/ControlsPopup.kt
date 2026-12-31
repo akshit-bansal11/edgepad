@@ -1,5 +1,8 @@
 package me.akshitbansal.edgepad.screens
 
+import android.animation.Animator
+import android.animation.AnimatorListenerAdapter
+import android.animation.ValueAnimator
 import android.app.AlertDialog
 import android.content.res.ColorStateList
 import android.util.TypedValue
@@ -7,7 +10,9 @@ import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import android.view.Window
 import android.view.WindowManager
+import android.view.animation.LinearInterpolator
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.Toast
@@ -141,9 +146,34 @@ internal fun reasonText(reason: UnavailableReason?): Int =
         UnavailableReason.OFF -> R.string.unavailable_off
         UnavailableReason.NO_TOOL -> R.string.unavailable_no_tool
         UnavailableReason.NO_PERMISSION -> R.string.unavailable_no_permission
-        UnavailableReason.ASKING -> R.string.display_locked
+        UnavailableReason.ASKING -> R.string.display_asking
         null -> R.string.controls_needs_newer
     }
+
+/** Everything a Controls popup built ahead of its showing was drawn from. */
+data class PopupKey(
+    val width: Int,
+    val height: Int,
+    val orientation: Int,
+    val uiMode: Int,
+    val fontScale: Float,
+    val language: String,
+    val capture: Boolean,
+    val annotate: Boolean,
+    val features: Set<Feature>,
+    val reasons: Map<String, UnavailableReason>,
+    val developer: Boolean,
+    val connected: Boolean,
+    val bluetooth: Boolean,
+    val returned: ControlsPopup.Target,
+    val away: Boolean = false,
+)
+
+/** Whether a popup [built] ahead may be shown now: only when nothing it was drawn from has changed. */
+internal fun mayReuse(
+    built: PopupKey,
+    now: PopupKey,
+): Boolean = built == now
 
 /**
  * What the phone can drive besides the surface itself, as a small modal centred on the screen: the keyboard, the
@@ -175,6 +205,8 @@ class ControlsPopup(
     private val laptopConnected: () -> Boolean = { true },
     /** The link in use is Bluetooth, which cannot carry the laptop's screen. */
     private val bluetooth: () -> Boolean = { false },
+    /** The link in use goes through the laptop's remote access: the laptop's second screen is not offered there. */
+    private val away: () -> Boolean = { false },
     /** AU6: Send was tapped on a connected laptop; the callback's owner asks what to send. */
     private val onSend: () -> Unit = {},
     /** The gear was tapped: the popup is closed and its settings page is the owner's to open. */
@@ -192,7 +224,15 @@ class ControlsPopup(
         PRESENTER(R.string.controls_presenter, ControlArt.PRESENTER),
         CAPTURE(R.string.controls_capture, ControlArt.CAPTURE),
         ANNOTATE(R.string.controls_annotate, ControlArt.ANNOTATE),
-        DISPLAY(R.string.controls_displays, ControlArt.DISPLAY),
+
+        /** The laptop's screen on the phone. */
+        MIRROR(R.string.controls_mirror, ControlArt.DISPLAY),
+
+        /** The same page, straight on the laptop's camera. */
+        CAMERA(R.string.controls_camera, ControlArt.WEBCAM),
+
+        /** The phone as a monitor of the laptop: drawn only when the laptop offers it, on Wi-Fi or USB. */
+        SECOND_SCREEN(R.string.controls_second, ControlArt.SECOND_SCREEN),
         CLIPBOARD(R.string.controls_clipboard, ControlArt.CLIPBOARD),
 
         /** Stats: the System and Network pages. Its key stays "system", so a stored place is kept. */
@@ -206,6 +246,15 @@ class ControlsPopup(
     }
 
     private var dialog: AlertDialog? = null
+
+    /** The popup's views, built by [prepare] and not yet in a window. */
+    private var content: View? = null
+
+    /** The popup coming in under a screen shrinking into its tile, while it does. */
+    private var fade: ValueAnimator? = null
+
+    /** The decks drawn now: one, or one for each page. */
+    private var decks: List<Deck> = emptyList()
 
     /**
      * The width the tiles have, in pixels, worked out by [fit] from [ControlsPlan]. Not left to a weight: the dialog
@@ -276,34 +325,54 @@ class ControlsPopup(
     /** The deck sees every touch before its tiles do, so a held tile keeps the finger once it leaves its cell. */
     private val holder =
         object : LinearLayout(ui.context) {
-            override fun dispatchTouchEvent(event: MotionEvent): Boolean =
-                deck.touch(event) || super.dispatchTouchEvent(event)
+            override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+                // A finger on a popup still arriving ends the move at once, as one on the page does.
+                if (event.actionMasked == MotionEvent.ACTION_DOWN && arriving) {
+                    fade?.end()
+                    Carry.endGrow()
+                }
+                return deck.touch(event) || super.dispatchTouchEvent(event)
+            }
         }
 
     val isOpen: Boolean get() = dialog?.isShowing == true
 
-    /** Opens the popup over [owner], centred on the screen, which closes it if it leaves the window. */
-    fun show(
-        owner: View,
+    /** Whether the popup is still coming in under a shrinking screen. */
+    val arriving: Boolean get() = isOpen && fade != null
+
+    /** The control the user has just come back from, else null. */
+    private var returned: Target? = null
+
+    /** That tile's icon, kept so that drawing the tiles again does not start its move over. */
+    private var acting: ControlActDrawable? = null
+
+    /**
+     * Builds the popup's views, sized for [frame], without a window. [returned] is the control Back comes from: the
+     * popup opens on that tile's page, for the leaving screen to land in it.
+     */
+    fun prepare(
+        frame: View,
         capture: Boolean,
         annotate: Boolean,
+        returned: Target? = null,
     ) {
-        dismiss()
-        val insets = owner.rootWindowInsets
+        this.returned = returned
+        acting = null
+        val insets = frame.rootWindowInsets
         val bars = insets?.barsAndCutout()
         val left = bars?.left ?: 0
         val right = bars?.right ?: 0
         val barTop = bars?.top ?: 0
         val barBottom = bars?.bottom ?: 0
-        sideways = owner.width > owner.height
-        screenWidth = owner.width - left - right
-        screenHeight = owner.height - barTop - barBottom
+        sideways = frame.width > frame.height
+        screenWidth = frame.width - left - right
+        screenHeight = frame.height - barTop - barBottom
         val pad = ui.dp(Space.L)
         popupWidth = ControlsPlan.width(screenWidth)
         across = popupWidth - 2 * pad
         page = 0
         editing = false
-        hidden = DeckLayout.mergedSendHidden(settings.deckHidden(DECK))
+        hidden = DeckLayout.splitDisplaysHidden(DeckLayout.mergedSendHidden(settings.deckHidden(DECK)))
         holder.orientation = LinearLayout.VERTICAL
         deck = Deck(ui, holder)
         tileNote.setPadding(0, 0, 0, ui.dp(Space.S))
@@ -338,11 +407,32 @@ class ControlsPopup(
                 addView(body)
             }
         draw(capture, annotate)
+        showPageOfReturned()
+        content = root
+    }
+
+    /**
+     * Opens the popup over [owner], centred on the screen, which closes it if it leaves the window. It is built here
+     * unless [prepare] already did, sized for [frame], a view as large as [owner] that is already laid out. With
+     * [arrive] it comes in under a screen shrinking into the tile of [returned].
+     */
+    fun show(
+        owner: View,
+        capture: Boolean,
+        annotate: Boolean,
+        returned: Target? = null,
+        frame: View = owner,
+        arrive: Boolean = false,
+    ) {
+        dismiss()
+        if (content == null) prepare(frame, capture, annotate, returned)
+        val root = content ?: return
+        content = null
         val shownDialog =
             AlertDialog
                 .Builder(ui.context)
                 .setView(root)
-                .openOver(owner)
+                .openOver(owner, grow = returned == null, reveal = !arrive)
         dialog = shownDialog
         shownDialog.window?.apply {
             // The window's own title is what a screen reader announces when it opens.
@@ -352,6 +442,56 @@ class ControlsPopup(
             setLayout(popupWidth, ViewGroup.LayoutParams.WRAP_CONTENT)
         }
         holder.requestFocus()
+        // The returned icon moves once the popup is there.
+        acting?.play(if (arrive) Motion.ms(Motion.SCENE) else Carry.POPUP_FADE_MS)
+        val window = shownDialog.window
+        if (arrive && window != null) arrive(window) else focusReturned()
+    }
+
+    /**
+     * Brings [window] and the dimming behind it in while the screen over them shrinks: see [CarryMath.arriveAlpha].
+     * It starts in the same frame as the shrink and takes as long.
+     */
+    private fun arrive(window: Window) {
+        val decor = window.decorView
+        val dim = window.attributes.dimAmount
+        decor.alpha = 0f
+        window.setDimAmount(0f)
+        val animator = ValueAnimator.ofFloat(0f, 1f)
+        animator.duration = Motion.ms(Motion.SCENE)
+        animator.interpolator = LinearInterpolator()
+        animator.addUpdateListener {
+            val alpha = CarryMath.arriveAlpha(it.animatedFraction)
+            if (alpha != decor.alpha) {
+                decor.alpha = alpha
+                window.setDimAmount(dim * alpha)
+            }
+        }
+        animator.addListener(
+            object : AnimatorListenerAdapter() {
+                override fun onAnimationEnd(animation: Animator) {
+                    fade = null
+                    focusReturned()
+                }
+            },
+        )
+        decor.addOnAttachStateChangeListener(
+            object : View.OnAttachStateChangeListener {
+                override fun onViewAttachedToWindow(v: View) = Unit
+
+                override fun onViewDetachedFromWindow(v: View) {
+                    fade?.cancel()
+                }
+            },
+        )
+        fade = animator
+        animator.start()
+    }
+
+    /** Gives the screen reader the tile Back came from. */
+    private fun focusReturned() {
+        val tag = returned?.ordinal ?: return
+        holder.post { if (isOpen) decks.forEach { it.focus(tag) } }
     }
 
     /**
@@ -391,10 +531,25 @@ class ControlsPopup(
         if (isOpen) draw(capture, annotate)
     }
 
-    /** Closes the popup, shrinking it back toward the point it grew from unless animations are off. */
-    fun dismiss() {
+    /** Turns the deck to the page that holds the tile of [returned]. */
+    private fun showPageOfReturned() {
+        val tag = returned?.ordinal ?: return
+        val at = visible.indexOfFirst { tiles[it].tag == tag }
+        if (at < 0) return
+        val holding = at / settings.controlsPerPage
+        if (holding == page) return
+        page = holding
+        drawShown()
+    }
+
+    /**
+     * Closes the popup, shrinking it back toward the point it grew from unless animations are off. [toScreen], for a
+     * tapped tile, only fades it out quickly, so that the screen growing from the tile is seen.
+     */
+    fun dismiss(toScreen: Boolean = false) {
         val closing = dialog ?: return
         dialog = null
+        fade?.cancel()
         val window = closing.window
         if (window == null || !closing.isShowing || !Motion.enabled()) {
             closing.dismiss()
@@ -415,9 +570,9 @@ class ControlsPopup(
         decor
             .animate()
             .alpha(0f)
-            .scaleX(CLOSE_SCALE)
-            .scaleY(CLOSE_SCALE)
-            .setDuration(Motion.ms(Motion.REVEAL))
+            .scaleX(if (toScreen) 1f else CLOSE_SCALE)
+            .scaleY(if (toScreen) 1f else CLOSE_SCALE)
+            .setDuration(Motion.ms(if (toScreen) Carry.POPUP_FADE_MS else Motion.REVEAL))
             .withEndAction { if (closing.isShowing && decor.isAttachedToWindow) closing.dismiss() }
             .start()
     }
@@ -429,8 +584,9 @@ class ControlsPopup(
         // Every tile shows; one the laptop cannot offer is dimmed with a reason. Send sits second, on page 1.
         tiles =
             buildList {
+                val second = Feature.DISPLAY in features() && !away()
                 for (target in Target.entries) {
-                    if (!tileDrawn(target, developer())) continue
+                    if (!tileDrawn(target, developer(), second)) continue
                     if (target == Target.GAMEPAD) {
                         add(sendTile())
                     }
@@ -438,7 +594,8 @@ class ControlsPopup(
                 }
             }
         keys = tiles.map { it.key }
-        shown = DeckLayout.order(DeckLayout.mergedSend(settings.deckOrder(DECK)), keys)
+        val stored = DeckLayout.splitDisplays(DeckLayout.mergedSend(settings.deckOrder(DECK)))
+        shown = DeckLayout.order(stored, keys)
         drawShown()
     }
 
@@ -468,6 +625,7 @@ class ControlsPopup(
         val plan = fit(minOf(visible.size, settings.controlsPerPage), dots)
         if (visible.isEmpty() || plan.rows == 0) {
             deck.clear()
+            decks = emptyList()
             return
         }
         val gap = ui.dp(Space.S)
@@ -476,6 +634,7 @@ class ControlsPopup(
         val fixed = fixedCell(plan, labels)
         val drawnTiles = visible.map { drawn(tiles[it]) }
         if (pages.size <= 1) {
+            decks = listOf(deck)
             deck.render(
                 across,
                 grid,
@@ -490,8 +649,11 @@ class ControlsPopup(
         }
         // A tile moves within its own page, as on the macro screen; its place is offset by where the page starts.
         deck.clear()
+        val drawnPages = mutableListOf<Deck>()
+        decks = drawnPages
         page =
             drawPager(ui, holder, across, pages, page, { page = it }, grid) { pageHolder, range ->
+                drawnPages.add(pageHolder.deck)
                 pageHolder.deck.render(
                     across,
                     grid,
@@ -554,7 +716,7 @@ class ControlsPopup(
             }
 
             else -> {
-                dismiss()
+                dismiss(toScreen = true)
                 onOpen(Target.entries[tile.tag])
             }
         }
@@ -589,7 +751,11 @@ class ControlsPopup(
             Target.ANNOTATE -> annotate
 
             // Either direction; the laptop names them on a network link only.
-            Target.DISPLAY -> DISPLAY_FEATURES.any { it in features() }
+            Target.MIRROR -> MIRROR_FEATURES.any { it in features() }
+
+            Target.CAMERA -> Feature.LAPTOP_CAMERA in features()
+
+            Target.SECOND_SCREEN -> secondScreenOffered(features(), bluetooth(), away())
 
             // Any of the developer integrations.
             Target.DEVELOPER -> features().any { it in DEVELOPER_PAGES }
@@ -605,7 +771,13 @@ class ControlsPopup(
             key = target.name.lowercase(),
             label = ui.string(target.label),
             tag = target.ordinal,
-            picture = controlIcon(ui.context, target.icon, ui.palette.ink, ui.palette.accent),
+            picture =
+                if (target == returned) {
+                    acting ?: ControlActDrawable(ui.context, target.icon, ui.palette.ink, ui.palette.accent)
+                        .also { acting = it }
+                } else {
+                    controlIcon(ui.context, target.icon, ui.palette.ink, ui.palette.accent)
+                },
             spoken = R.string.controls_open,
             note = if (available) null else ui.string(unavailableNote(target)),
         )
@@ -627,7 +799,9 @@ class ControlsPopup(
         return when (target) {
             Target.CAPTURE -> reasonText(reason[Feature.CAPTURE.token])
             Target.ANNOTATE -> reasonText(reason[Feature.ANNOTATE.token])
-            Target.DISPLAY -> displayNote(reason[Feature.SCREEN.token])
+            Target.MIRROR -> displayNote(reason[Feature.SCREEN.token])
+            Target.CAMERA -> displayNote(reason[Feature.LAPTOP_CAMERA.token])
+            Target.SECOND_SCREEN -> displayNote(reason[Feature.DISPLAY.token])
             Target.DEVELOPER -> dashNote(reason[Feature.CLAUDE.token])
             else -> reasonText(null)
         }
@@ -640,14 +814,30 @@ class ControlsPopup(
         if (reason == null) R.string.controls_dash_off else reasonText(reason)
 }
 
-/** Whether a tile is drawn at all: every one is, except Developer, which needs Developer mode. */
+/**
+ * Whether a tile is drawn at all: every one is, except Developer, which needs Developer mode, and Act as display,
+ * which needs a laptop that has it ([secondScreen]). Over Bluetooth it is drawn dimmed.
+ */
 internal fun tileDrawn(
     target: ControlsPopup.Target,
     developerMode: Boolean,
-): Boolean = target != ControlsPopup.Target.DEVELOPER || developerMode
+    secondScreen: Boolean = false,
+): Boolean =
+    when (target) {
+        ControlsPopup.Target.DEVELOPER -> developerMode
+        ControlsPopup.Target.SECOND_SCREEN -> secondScreen
+        else -> true
+    }
 
-/** What the Displays tile needs one of, either direction. */
-private val DISPLAY_FEATURES = setOf(Feature.SCREEN, Feature.PHONE_SCREEN, Feature.LAPTOP_CAMERA)
+/** The laptop can make this phone its monitor, and the link is Wi-Fi or USB: never Bluetooth or remote access. */
+internal fun secondScreenOffered(
+    features: Set<Feature>,
+    bluetooth: Boolean,
+    away: Boolean,
+): Boolean = !bluetooth && !away && Feature.DISPLAY in features
+
+/** What the Mirror tile needs one of, either direction. */
+private val MIRROR_FEATURES = setOf(Feature.SCREEN, Feature.PHONE_SCREEN)
 
 /** What the Developer tile needs one of: a developer integration that is on and usable. */
 private val DEVELOPER_PAGES = setOf(Feature.CLAUDE, Feature.CODEX)

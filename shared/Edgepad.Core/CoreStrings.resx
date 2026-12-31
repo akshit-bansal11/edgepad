@@ -73,7 +73,7 @@
     <value>Wi-Fi or USB</value>
   </data>
   <data name="Pairing_Mismatched" xml:space="preserve">
-    <value>That pairing code did not match. Nothing was paired.</value>
+    <value>That pairing code did not match. Nothing was paired. Start again on the phone.</value>
   </data>
   <data name="Pairing_TimedOut" xml:space="preserve">
     <value>Time ran out. Nothing was paired. Start again on the phone.</value>
@@ -121,5 +121,44 @@ Only scan a code you watched appear on your own laptop.</value>
   </data>
   <data name="Send_TooManyItems" xml:space="preserve">
     <value>Only the first {0} items are sent at once. Send the rest after these.</value>
+  </data>
+  <data name="Access_Full" xml:space="preserve">
+    <value>This phone can use your keyboard and mouse, see your screen and send files.</value>
+  </data>
+  <data name="Access_PlayerTwo" xml:space="preserve">
+    <value>This phone can only be a second gamepad.</value>
+  </data>
+  <data name="Access_FullLabel" xml:space="preserve">
+    <value>Full control</value>
+  </data>
+  <data name="Access_PlayerTwoLabel" xml:space="preserve">
+    <value>Player 2 only</value>
+  </data>
+  <data name="Access_GiveFull" xml:space="preserve">
+    <value>Give full control</value>
+  </data>
+  <data name="Access_MakePlayerTwo" xml:space="preserve">
+    <value>Make player 2 only</value>
+  </data>
+  <data name="Access_GiveFullAsk" xml:space="preserve">
+    <value>Give {0} full control?</value>
+  </data>
+  <data name="Access_NotSaved" xml:space="preserve">
+    <value>The change could not be saved to the trusted phones’ file.</value>
+  </data>
+  <data name="Pairing_FullControl" xml:space="preserve">
+    <value>Not paired. This phone is already paired with full control.</value>
+  </data>
+  <data name="Pairing_Replaces" xml:space="preserve">
+    <value>This replaces the phone already paired.</value>
+  </data>
+  <data name="Pairing_ReplacesNamed" xml:space="preserve">
+    <value>This replaces the phone already paired: {0}.</value>
+  </data>
+  <data name="Plugin_Rename" xml:space="preserve">
+    <value>Rename the Edgepad file so its name has only letters, numbers, spaces, dots and hyphens, then connect again.</value>
+  </data>
+  <data name="Approval_OutsideSandbox" xml:space="preserve">
+    <value>Asks to run outside the sandbox</value>
   </data>
 </root>

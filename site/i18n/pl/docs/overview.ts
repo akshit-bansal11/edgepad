@@ -9,7 +9,7 @@ const overview = {
   "docs.overview.p1":
     "Przydaje się wtedy, gdy laptop jest po drugiej stronie pokoju, a nie pod ręką: podłączony do telewizora, zadokowany na biurku, przy którym nie siedzisz, postawiony tam, gdzie nie dosięgnie odbiornik myszy.",
   "docs.overview.p2":
-    "Alternatywy to aplikacja-pilot, która tylko wysyła klawisze multimediów, albo aplikacja do zdalnego pulpitu, która przesyła cały ekran i żąda konta oraz czasu odpowiedzi sieci, żeby zmienić głośność. Edgepad nie jest ani jednym, ani drugim. Telefon i laptop parują się raz, tak jak zestaw słuchawkowy, a potem rozmawiają bezpośrednio: bez konta, bez usługi pośrodku, która może być wolna albo niedostępna.",
+    "Zwykłe alternatywy to aplikacja-pilot, która wysyła tylko klawisze multimedialne, albo zdalny pulpit, który chce konta i serwera, żeby zmienić głośność. Edgepad to przede wszystkim powierzchnia sterowania. Telefon i laptop parujesz raz, jak słuchawki, a potem rozmawiają bezpośrednio: bez konta i bez usługi pośrodku, która mogłaby zwolnić lub paść.",
   "docs.overview.p3":
     "Koszt domyślnego połączenia jest taki jak samego Bluetootha. Oba końce go potrzebują, a ono nie sięga do innego pokoju ani do internetu. Połączenia Wi-Fi i USB są opcjonalne, wyłączone, dopóki nie włączysz ich w menu laptopa, a sprawdzono je z jednym telefonem z Androidem i jednym laptopem z Windows, nie z komputerem Mac ani laptopem z Linuksem.",
   "docs.overview.featuresHeading": "Co robi",
@@ -33,10 +33,10 @@ const overview = {
     "Przytrzymaj dwa palce nieruchomo na touchpadzie, aż linia zrobi się ciągła, potem podnieś jeden i rysuj drugim. Pociągnięcie jest porównywane z kształtami narysowanymi w Ustawieniach, a dopasowany kształt uruchamia akcję laptopa, makro albo z samej tabliczki „Ukryj suwaki i multimedia” lub „Zablokuj touchpad”.",
   "docs.overview.featureMacrosTitle": "Przyciski makr",
   "docs.overview.featureMacrosBody":
-    "Do 1000 makr, które laptop wypełnia w swoim menu w obszarze powiadomień albo na pasku menu (w Linuksie to plik tekstowy; telefon starszy niż 5.5 pokazuje pierwsze 15): otwórz aplikację, dokument, folder albo URL, naciśnij nagrany skrót, wpisz tekst albo uruchom polecenie. Telefon wysyła numer slotu, a nigdy to, co się pod nim uruchamia. Do 12 folderów pokazuje się na telefonie jako chipsy, a folder może być sceną: jedno stuknięcie otwiera albo wysuwa na wierzch każdą aplikację w nim i może najpierw zamknąć aplikacje pozostałych scen. Ekran pokazuje 2 do 10 naraz, a reszta czeka na stronach, do których przesuwasz. Przytrzymaj przycisk i przeciągnij go w wybrane miejsce, albo dodaj nowy z telefonu, wybierając z aplikacji laptopa.",
+    "Do 1000 makr, które laptop wypełnia w menu zasobnika lub paska menu (w Linuksie plik tekstowy; telefon starszy niż 5.5 pokazuje pierwsze 15): otwarcie aplikacji, dokumentu, folderu lub adresu URL, nagrany skrót, wpisanie tekstu lub polecenie. Telefon wysyła numer miejsca, nigdy to, co ono uruchamia. Do 12 folderów na telefonie, a folder może być sceną: jedno dotknięcie otwiera lub przywołuje wszystkie jej aplikacje i może najpierw zamknąć aplikacje innych scen. Widać do 15 naraz, reszta jest na stronach, do których się przesuwa. Przytrzymaj przycisk, by przeciągnąć go na inne miejsce, albo dodaj makro z telefonu, wybierając z aplikacji laptopa.",
   "docs.overview.featureControlsTitle": "Sterowanie",
   "docs.overview.featureControlsBody":
-    "Jeden przycisk na powierzchni sterowania otwiera okienko z kafelkami: klawiatura, gamepad, makra, adnotacje, przechwytywanie, schowek, Prezenter, Wyślij plik i Statystyki, a także Programista (AI), gdy tryb programisty jest włączony i podłączone jest narzędzie. Górny rząd to Sterowanie, Wpisywanie, Blokada i Ustawienia. Laptop pokazuje tylko to, co potrafi, a tryb „Edytuj” pod kafelkami pozwala je ukrywać, pokazywać i przeciągać.",
+    "Jeden przycisk na powierzchni otwiera okno kafelków: klawiatura, gamepad, makra, adnotacje, przechwytywanie, schowek, Prezenter, Wyślij, Klonowanie, Aparat i Statystyki oraz Programista, gdy Tryb programisty jest włączony i narzędzie połączone. Górny rząd to Sterowanie, Pisanie, Blokada i Ustawienia. Laptop pokazuje tylko to, co potrafi, a Edytuj pod kafelkami ukrywa, pokazuje i przesuwa je.",
   "docs.overview.featureClipboardTitle": "Udostępnij schowek",
   "docs.overview.featureClipboardBody":
     "Tekst i obrazy skopiowane na laptopie od razu trafiają na telefon. Android pozwala aplikacji Edgepad czytać schowek tylko wtedy, gdy jest na ekranie, więc żeby wysłać kopię z telefonu, po skopiowaniu wróć do aplikacji Edgepad.",
@@ -57,7 +57,7 @@ const overview = {
     "Suwaki pokazują rzeczywistą głośność, wyciszenie, jasność i pozycję odtwarzania laptopa i śledzą zmiany zrobione na samym laptopie.",
   "docs.overview.featureSendFilesTitle": "Wysyłanie plików",
   "docs.overview.featureSendFilesBody":
-    "Przenoś plik albo folder w obie strony, o dowolnym rozmiarze przez Wi-Fi i USB, a przez Bluetooth do 2 GB. Z telefonu: Sterowanie > Wyślij plik albo Udostępnij. Z laptopa: wiersz Wyślij plik w obszarze powiadomień lub na pasku menu, Wyślij do w Windowsie, Otwórz za pomocą albo przeciągnięcie na ikonę na Macu, edgepad --send w Linuksie. Kilka plików idzie jeden po drugim z kartą postępu i „Spróbuj ponownie” dla tych, które się nie udały. SHA-256 jest sprawdzany, a przerwane przesyłanie jest wznawiane.",
+    "Przenoś plik lub folder w obie strony, dowolnej wielkości przez Wi-Fi i USB i do 2 GB przez Bluetooth. Z telefonu: Sterowanie > Wyślij albo Udostępnij. Z laptopa: pozycja wysyłania w zasobniku lub na pasku menu, „Wyślij do” w Windows, „Otwórz za pomocą” lub upuszczenie na ikonę na Macu, edgepad --send w Linuksie. Wiele plików idzie po kolei z kartą postępu i „Spróbuj ponownie” dla nieudanych. SHA-256 jest sprawdzane, a przerwany transfer się wznawia.",
   "docs.overview.featureUpdateTitle": "Aktualizacja na miejscu",
   "docs.overview.featureUpdateBody":
     "Windows, Mac i Linux sprawdzają podpisaną listę skrótów plików, zanim się zastąpią. Telefon proponuje „Później” i „Pomiń tę wersję”. Zainstaluj obie połówki z tego samego wydania.",
@@ -72,10 +72,10 @@ const overview = {
     "Sterowanie > Statystyki to jedna strona z listą urządzeń. Pokazuje procesor, kartę graficzną, pamięć, dyski, baterię oraz prędkość pobierania i wysyłania. „Testuj prędkość” obok uruchamia test szybkości tylko wtedy, gdy w niego stukniesz. Włącz statystyki systemu w oknie „Integracje” na laptopie.",
   "docs.overview.featureOverlaysTitle": "Nakładki",
   "docs.overview.featureOverlaysBody":
-    "Zegar, statystyki, sieć, teraz odtwarzane, przyciski multimedialne i użycie AI leżą na touchpadzie jako tło, które nigdy nie przyjmuje dotknięcia. Każda z nich ma 10 lub więcej stylów, rozmiar i części, które możesz ukryć. Włącz je w ustawieniach powierzchni sterowania > Wyświetlanie > Nakładki.",
+    "Zegar, statystyki, sieć, teraz odtwarzane, przyciski multimediów i użycie AI leżą na touchpadzie jako tło, które nigdy nie przechwytuje dotyku. Każde ma co najmniej 10 stylów, rozmiar i części do ukrycia. Włączysz je w Ustawienia > Wygląd i działanie > Nakładki.",
   "docs.overview.featureAppProfilesTitle": "Profile aplikacji",
   "docs.overview.featureAppProfilesBody":
-    "Suwaki i gesty zmieniają się wraz z aplikacją na pierwszym planie na laptopie. Domyślnie wyłączone. Windows, Mac i Linux na X11.",
+    "Suwaki i gesty zmieniają się wraz z aplikacją na pierwszym planie laptopa. Profile automatyczne są domyślnie włączone. Windows, macOS i Linux z X11.",
   "docs.overview.featureAirMouseTitle": "Mysz powietrzna",
   "docs.overview.featureAirMouseBody":
     "Przechyl telefon, żeby przesuwać wskaźnik, gdy palec spoczywa na touchpadzie. Zatrzymuje się w chwili, gdy palec się podniesie.",
@@ -90,10 +90,10 @@ const overview = {
     "Kafelek w Szybkich ustawieniach Androida oraz przyciski odtwarzaj/pauza i głośności w powiadomieniu „Utrzymuj połączenie”.",
   "docs.overview.featureLaptopNotificationsTitle": "Powiadomienia z laptopa",
   "docs.overview.featureLaptopNotificationsBody":
-    "Pokazuj powiadomienia z laptopa na telefonie. Domyślnie wyłączone po obu stronach i tylko na Linuksie.",
-  "docs.overview.featureAiTitle": "Dla programistów: ekran AI",
+    "Pokazuj na telefonie powiadomienia laptopa z Windows lub Linuksem, a na laptopie powiadomienia telefonu. Oba są wyłączone, dopóki ich nie włączysz.",
+  "docs.overview.featureAiTitle": "Dla programistów: ekran dewelopera",
   "docs.overview.featureAiBody":
-    "Opcjonalny i wyłączony, dopóki nie połączysz go w oknie „Integracje” na laptopie. Ekran AI pokazuje limity użycia (Claude Code i Codex), wydatki oraz otwarte sesje z Claude Code, Codex, Gemini CLI i OpenCode, i pozwala odpowiedzieć na prośbę o zgodę z telefonu.",
+    "Opcjonalny i wyłączony, dopóki nie połączysz go w oknie „Integracje” na laptopie. Ekran dewelopera pokazuje limity użycia (Claude Code i Codex), wydatki oraz otwarte sesje z Claude Code, Codex, Gemini CLI i OpenCode, i pozwala odpowiedzieć na prośbę o zgodę z telefonu.",
   "docs.overview.featureDataTitle": "Z czego korzysta Edgepad",
   "docs.overview.featureDataBody":
     "Strona wymieniająca każde uprawnienie, o które proszą aplikacje, i każdy cel sieciowy, wraz z tym, do czego służy. Otwórz ją z Ustawienia > O aplikacji i aktualizacje na telefonie.",

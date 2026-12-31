@@ -67,7 +67,7 @@
     <value>Wi-Fi 或 USB</value>
   </data>
   <data name="Pairing_Mismatched" xml:space="preserve">
-    <value>配对码不一致。没有进行任何配对。</value>
+    <value>配对码不一致。没有进行任何配对。请在手机上重新开始。</value>
   </data>
   <data name="Pairing_TimedOut" xml:space="preserve">
     <value>已超时。没有进行任何配对。请在手机上重新开始。</value>
@@ -115,5 +115,44 @@
   </data>
   <data name="Send_TooManyItems" xml:space="preserve">
     <value>一次只发送前 {0} 项。其余请稍后发送。</value>
+  </data>
+  <data name="Access_Full" xml:space="preserve">
+    <value>这部手机可以使用你的键盘和鼠标、查看你的屏幕并发送文件。</value>
+  </data>
+  <data name="Access_PlayerTwo" xml:space="preserve">
+    <value>这部手机只能用作第二个游戏手柄。</value>
+  </data>
+  <data name="Access_FullLabel" xml:space="preserve">
+    <value>完全控制</value>
+  </data>
+  <data name="Access_PlayerTwoLabel" xml:space="preserve">
+    <value>仅限玩家 2</value>
+  </data>
+  <data name="Access_GiveFull" xml:space="preserve">
+    <value>授予完全控制</value>
+  </data>
+  <data name="Access_MakePlayerTwo" xml:space="preserve">
+    <value>仅设为玩家 2</value>
+  </data>
+  <data name="Access_GiveFullAsk" xml:space="preserve">
+    <value>要授予 {0} 完全控制吗？</value>
+  </data>
+  <data name="Access_NotSaved" xml:space="preserve">
+    <value>无法将更改保存到受信任手机的文件中。</value>
+  </data>
+  <data name="Pairing_FullControl" xml:space="preserve">
+    <value>未配对。这部手机已以完全控制方式配对。</value>
+  </data>
+  <data name="Pairing_Replaces" xml:space="preserve">
+    <value>这将替换已配对的手机。</value>
+  </data>
+  <data name="Pairing_ReplacesNamed" xml:space="preserve">
+    <value>这将替换已配对的手机：{0}。</value>
+  </data>
+  <data name="Plugin_Rename" xml:space="preserve">
+    <value>请重命名 Edgepad 文件，使名称只包含字母、数字、空格、点和连字符，然后重新连接。</value>
+  </data>
+  <data name="Approval_OutsideSandbox" xml:space="preserve">
+    <value>请求在沙盒外运行</value>
   </data>
 </root>

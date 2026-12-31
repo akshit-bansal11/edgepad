@@ -2,14 +2,17 @@
 <resources>
   <!-- Finding the laptop -->
   <string name="pairing_title">Apparaten</string>
-  <string name="paired_laptops">Laptops</string>
-  <string name="device_connected_via">Verbonden via %1$s</string>
+  <string name="device_connected">Verbonden</string>
+  <string name="device_active_connected">Actief · verbonden</string>
+  <string name="device_use">%1$s gebruiken</string>
+  <string name="device_answer">Antwoorden</string>
+  <string name="device_add_or_find">Toevoegen of zoeken</string>
+  <string name="usb_tether_on">USB-tethering aanzetten</string>
   <string name="device_remembered">Onthouden</string>
   <string name="device_connecting">Verbinden…</string>
   <string name="device_reconnecting">Opnieuw verbinden…</string>
   <string name="device_failed">Verbinden mislukt</string>
   <string name="device_asking">Wachten op jou. Tik om te antwoorden.</string>
-  <string name="device_active">Actief</string>
   <string name="device_make_active">Actief maken</string>
   <string name="device_disconnect">Verbinding verbreken</string>
   <string name="device_disconnect_all">Alles verbreken</string>
@@ -19,7 +22,6 @@
   <string name="more_ways">Andere manieren om te verbinden</string>
   <string name="not_now">Niet nu</string>
   <string name="device_connect">Verbinden</string>
-  <string name="connect_via">%2$s verbinden via %1$s</string>
   <string name="device_rtt">%1$.0f ms</string>
   <string name="add_by_address">Toevoegen via adres</string>
   <string name="address_connect">Verbinden</string>
@@ -35,7 +37,7 @@
   <string name="bluetooth_tap_off">Bluetooth staat uit. Zet het aan om verbinding te maken met deze laptop.</string>
   <string name="refresh">Lijst vernieuwen</string>
   <string name="bluetooth_off">Bluetooth staat uit. Zet het aan en koppel dan je laptop.</string>
-  <string name="usb_cable_tether_off">Kabel aangesloten. Zet USB-tethering aan.</string>
+  <string name="usb_cable_tether_off">Kabel aangesloten.</string>
   <string name="status_no_wifi">Niet verbonden met Wi-Fi.</string>
   <string name="status_searched_wifi">Je Wi-Fi-netwerk is doorzocht; er reageerde geen laptop.</string>
   <string name="status_searched_usb">USB-tethering is doorzocht; er reageerde geen laptop.</string>
@@ -57,7 +59,7 @@
   <string name="link_unreachable_network">De laptop reageerde niet. Controleer of Edgepad erop draait en of Wi-Fi- en USB-verbindingen aanstaan in het Edgepad-menu.</string>
   <string name="link_mismatch">Edgepad op %1$s en deze app komen uit verschillende versies. Installeer beide uit dezelfde versie.</string>
   <string name="link_mismatch_laptop_older">Edgepad op %1$s is ouder dan deze app. Werk Edgepad op de laptop bij. Beide kanten moeten uit dezelfde versie komen.</string>
-  <string name="link_mismatch_phone_older">Deze app is ouder dan Edgepad op %1$s. Werk deze app bij via Systeeminstellingen › Updates. Beide kanten moeten uit dezelfde versie komen.</string>
+  <string name="link_mismatch_phone_older">Deze app is ouder dan Edgepad op %1$s. Werk deze app bij via Instellingen › Over Edgepad › Updates. Beide kanten moeten uit dezelfde versie komen.</string>
   <string name="link_unexpected">De laptop antwoordde met iets anders dan de handshake van Edgepad.</string>
   <string name="link_no_permission">De toestemming Apparaten in de buurt is uitgezet.</string>
   <string name="link_no_answer">De laptop nam de verbinding aan maar antwoordde nooit. Controleer of Edgepad daar draait en probeer het opnieuw.</string>
@@ -92,7 +94,6 @@
   <string name="pair_title">Koppelcode</string>
   <string name="pair_body">Typ deze code in Edgepad op %1$s. Er opent een venster op de laptop; zo niet, open dan daar het Edgepad-menu.</string>
   <string name="pair_new_code">Nieuwe code ophalen</string>
-  <string name="device_more">Meer</string>
   <string name="device_more_named">Meer acties voor %1$s</string>
   <string name="pair_cancelled">Koppelen geannuleerd. Tik op de laptop om het opnieuw te proberen.</string>
   <string name="pair_code_spoken">Koppelcode: %1$s</string>
@@ -139,7 +140,7 @@
   <string name="clipboard_share">Klembord delen</string>
   <string name="clipboard_share_caption">Kopieer op het ene apparaat, plak op het andere: tekst en afbeeldingen. Om vanaf deze telefoon te versturen kopieer je en ga je terug naar Edgepad.</string>
   <string name="sharing_title">Voor je begint</string>
-  <string name="sharing_body">Klembord delen staat uit en verbonden blijven staat aan. Je kunt dit later wijzigen in Systeeminstellingen.</string>
+  <string name="sharing_body">Klembord delen staat uit en verbonden blijven staat aan. Je kunt dit later wijzigen in Instellingen.</string>
   <string name="sharing_continue">Starten</string>
   <string name="corner_top_left">Linksboven</string>
   <string name="corner_top_right">Rechtsboven</string>
@@ -312,7 +313,12 @@
   <string name="updates_release_notes">Releaseopmerkingen</string>
   <string name="update_available">Update beschikbaar</string>
   <string name="licences_title">Licenties</string>
-  <string name="licences_body">Lato, het lettertype: SIL Open Font License 1.1.\nLucide, de pictogrammen: ISC License.\nFeather: MIT License.\nAndroidSVG, dat de logo’s van de spelers tekent: Apache License 2.0.\nZXing, dat de QR-code leest: Apache License 2.0.\nCameraX, de camera: Apache License 2.0.</string>
+  <string name="licences_use_lato">Het lettertype</string>
+  <string name="licences_use_lucide">De pictogrammen</string>
+  <string name="licences_use_feather">Pictogrammen waarop Lucide voortbouwt</string>
+  <string name="licences_use_svg">Tekent de logo’s van de spelers</string>
+  <string name="licences_use_zxing">Leest de QR-code</string>
+  <string name="licences_use_camerax">De camera</string>
   <string name="about_sends">Deze telefoon stuurt alleen de updatecontrole naar github.com en een update die je zelf kiest om te downloaden. Waar de laptopapp verbinding mee maakt, en wanneer, staat onder Wat Edgepad gebruikt.</string>
   <string name="updates_install_failed">De update kon niet worden geïnstalleerd. Download hem van de releasepagina en installeer hem handmatig.</string>
   <string name="settings_version">Edgepad %1$s · protocol %2$d</string>
@@ -415,6 +421,7 @@
   <string name="capture_stop">Opname stoppen</string>
   <string name="capture_recording">Opname loopt op de laptop. Tik op Opname stoppen om af te ronden; met Opslaan op Telefoon komt het bestand dan binnen.</string>
   <string name="capture_sent">Naar de laptop gestuurd: %1$s</string>
+  <string name="capture_done">✓ Verzonden</string>
   <string name="capture_drag_caption">Sleep om het gebied te kiezen</string>
   <string name="capture_save_laptop">Laptop</string>
   <string name="capture_receiving">%1$s ontvangen, %2$d%%</string>
@@ -424,6 +431,7 @@
   <string name="capture_write_failed">De opname kon hier niet worden opgeslagen. Hij staat nog op de laptop.</string>
   <string name="capture_too_large">Te groot om te versturen. Hij staat nog op de laptop.</string>
   <string name="capture_not_found">Er is geen nieuwe opname op de laptop verschenen, dus er is niets verstuurd.</string>
+  <string name="capture_screen_off">De opname bleef op de laptop: telefoons mogen het scherm niet zien.</string>
   <string name="capture_send_failed">De laptop kon de opname niet versturen. Hij staat nog op de laptop.</string>
   <string name="controls_annotate">Annoteren</string>
   <string name="controls_power">Voeding</string>
@@ -523,10 +531,8 @@
   <string name="apps_failed">De laptop kon hem niet toevoegen.</string>
   <string name="input_blocked">%1$s kan nog geen invoer ontvangen. Sta Edgepad toe op de laptop; het werkt zodra je dat doet.</string>
   <string name="battery_title">Accu’s</string>
-  <string name="battery_in_use">In gebruik</string>
   <string name="battery_this_phone">Deze telefoon</string>
   <string name="battery_charging">laadt op</string>
-  <string name="battery_low">bijna leeg</string>
   <string name="battery_spoken">%1$s %2$s</string>
   <string name="battery_spoken_charging">%1$s %2$s, laadt op</string>
   <string name="battery_spoken_low">%1$s %2$s, bijna leeg</string>
@@ -628,13 +634,16 @@
   <string name="auto_lock_unavailable">Verbind een laptop die zichzelf kan vergrendelen.</string>
   <string name="whats_new_title">Nieuw</string>
   <string name="whats_new_done">Sluiten</string>
-  <string name="whats_new_542_looks">Elke overlay heeft nieuwe stijlen, met een eigen lettertype, grootte, indeling en kleuren.</string>
-  <string name="whats_new_542_widgets">Overlays kun je als widget op je startscherm zetten, elk met eigen instellingen.</string>
-  <string name="whats_new_542_qr">Om te koppelen met een QR-code, zet je eerst op de laptop “Koppelen met een QR-code” aan.</string>
+  <string name="whats_new_600_screens">Bekijk het scherm van je laptop op de telefoon, of dat van je telefoon op een Windows-laptop.</string>
+  <string name="whats_new_600_webcam">Gebruik je telefoon als webcam op Windows 11.</string>
+  <string name="whats_new_600_gamepads">Twee telefoons kunnen twee gamepads zijn op Windows en Linux.</string>
+  <string name="whats_new_600_transfers">Bestanden gaan sneller via wifi en USB.</string>
+  <string name="whats_new_600_settings">Alle instellingen staan op één plek, met zoeken.</string>
   <string name="macros_all">Alle</string>
   <string name="macros_scene_launch">Alles starten</string>
   <string name="macros_scene_show">Macro’s tonen</string>
   <string name="macros_scene_chip">Scène %1$s</string>
+  <string name="macros_folder_tile">Map %1$s</string>
   <string name="macros_search_hint">Macro’s zoeken</string>
   <string name="macros_scene_icon">Pictogram wijzigen</string>
   <string name="scene_icon_code">Code</string>
@@ -654,8 +663,14 @@
   <string name="annotate_peek">Laptopscherm</string>
   <string name="annotate_peek_refresh">Vernieuwen</string>
   <string name="scan_qr">QR scannen</string>
+  <string name="scan_camera_failed">De camera kon niet worden geopend. Typ in plaats daarvan de code.</string>
   <string name="type_a_code">Een code typen</string>
   <string name="link_qr_gone">Deze QR-code is al gebruikt of verlopen. Toon een nieuwe op de laptop.</string>
   <string name="qr_other_address">Deze QR-code geeft een ander adres voor een laptop die je al hebt gekoppeld. Hij is niet gebruikt.</string>
   <string name="camera_denied">Cameratoegang staat uit voor Edgepad. Sta het toe in de Android-instellingen of typ de code.</string>
+  <string name="clipboard_too_large">De gekopieerde tekst is groter dan %1$d MB en is niet verzonden.</string>
+  <string name="display_share_no_sound">Voor het geluid van deze telefoon is Android 10 nodig.</string>
+  <string name="save_access_refused">Geef toegang tot de opslag om bestanden op Android 9 op te slaan.</string>
+  <string name="uses_perm_storage_title">Opslag (Android 9)</string>
+  <string name="uses_perm_storage_body">Slaat wat de laptop stuurt, schermopnamen, foto\'s en video\'s op in Downloads, Pictures en Movies. Gevraagd bij de eerste keer opslaan; Android 10 en nieuwer hebben er geen toestemming voor nodig.</string>
 </resources>

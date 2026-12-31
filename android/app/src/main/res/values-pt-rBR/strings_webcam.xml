@@ -20,7 +20,7 @@
     <string name="screen_dont_show">Não mostrar</string>
     <string name="display_screen_tab">Tela</string>
     <string name="display_camera_tab">Câmera</string>
-    <string name="camera_remote_stopped">Parada no notebook. Reconecte este celular para vê-la de novo.</string>
+    <string name="camera_remote_stopped">Parada no notebook. Toque em Câmera para vê-la de novo.</string>
     <string name="camera_remote_off">A câmera está desligada no notebook. Ligue no Edgepad do notebook e reconecte este celular.</string>
     <string name="camera_remote_busy">A câmera do notebook está em uso</string>
     <string name="camera_remote_none">O notebook não tem câmera</string>

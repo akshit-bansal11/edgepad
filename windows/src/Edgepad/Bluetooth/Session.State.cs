@@ -37,7 +37,10 @@ internal sealed partial class Session
         ReportPad();
 
         // Captures go to the phone once it asks (SET CAPTURE_TARGET); until then, and after the session, they stay here.
-        var capture = new CaptureToPhone(new WindowsCaptureFolders(clipboard.Read), Send, () => dispatcher.LastInputMs);
+        var capture = new CaptureToPhone(new WindowsCaptureFolders(clipboard.Read), Send, () => dispatcher.LastInputMs)
+        {
+            ScreenAllowed = () => ScreenSwitch.In(pin.Folder).Enabled,
+        };
         dispatcher.Capture = capture;
         Keep(capture);
 
@@ -63,7 +66,10 @@ internal sealed partial class Session
         // second sender's BLOB_BEGIN (the app list's beside the clipboard's) would abort the first.
         var blobs = new BlobSender(Send, link.Kind, () => dispatcher.LastInputMs, ended.Token);
         blobSender = blobs;
-        var sharing = new ClipboardSync(clipboard, blobs, shareClipboard, ended.Token);
+        var sharing = new ClipboardSync(clipboard, blobs, shareClipboard, ended.Token)
+        {
+            ImagesAllowed = () => ScreenSwitch.In(pin.Folder).Enabled,
+        };
         dispatcher.Clipboard = sharing;
         clipboardSync = sharing;
         Keep(clipboard.Watch(sharing.LocalChanged));
@@ -133,6 +139,13 @@ internal sealed partial class Session
         if (OnNetwork && ScreenCapture.Supported)
         {
             features.Add(Feature.Screen);
+        }
+
+        // The phone as a second screen, only with its driver installed. Named over Bluetooth too, where the stream is
+        // refused; never in remote access.
+        if (NamesSecondScreen)
+        {
+            features.Add(Feature.Display);
         }
 
         // Up to 1000 macros, paged by TEXT 53 to 56 when the phone names it too; else the first-15 grid.
@@ -300,6 +313,7 @@ internal sealed partial class Session
             lock (frames.SendGate)
             {
                 Send(new Text((byte)TextKind.MacroFolders, MacroWire.Folders(list.Folders)));
+                Send(new Text((byte)TextKind.MacroPreview, MacroWire.Preview(list.Macros, list.Folders)));
                 if (!dispatcher.MacroListOn)
                 {
                     Send(new Text((byte)TextKind.MacroInfo, MacroWire.Info(list.Macros, list.Folders, list.Count)));
@@ -427,6 +441,7 @@ internal sealed partial class Session
         var reporter = new PowerReporter(
             source.ReadBatteries, source.ReadOutput, text => Send(text), TimeSpan.FromSeconds(60), TimeSpan.FromSeconds(30));
         Keep(reporter);
+        source.DevicesChanged = () => Guarded(reporter.Poke);
         Keep(source.WatchOutput(() => Guarded(reporter.Poke)));
         Keep(source);
 
@@ -443,7 +458,7 @@ internal sealed partial class Session
     /// </summary>
     private bool StartScreenPeek()
     {
-        if (blobSender is not { } blobs || Interlocked.CompareExchange(ref screenPeekBusy, 1, 0) != 0)
+        if (!ScreenSwitch.In(pin.Folder).Enabled || blobSender is not { } blobs || Interlocked.CompareExchange(ref screenPeekBusy, 1, 0) != 0)
         {
             return false;
         }
@@ -453,7 +468,9 @@ internal sealed partial class Session
         {
             try
             {
-                blobs.Send(BlobKind.ScreenPeek, "", ScreenPeek.Capture(screen), () => ended.IsCancellationRequested);
+                blobs.Send(
+                    BlobKind.ScreenPeek, "", ScreenPeek.Capture(screen),
+                    () => ended.IsCancellationRequested || !ScreenSwitch.In(pin.Folder).Enabled);
             }
             catch (Exception e)
             {

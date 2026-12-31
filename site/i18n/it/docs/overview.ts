@@ -9,7 +9,7 @@ const overview = {
   "docs.overview.p1":
     "Serve per le volte in cui il portatile è dall’altra parte della stanza invece che sotto le tue mani: collegato a una televisione, agganciato a una scrivania dove non sei seduto, parcheggiato dove il ricevitore di un mouse non arriva.",
   "docs.overview.p2":
-    "Le alternative sono un’app telecomando che invia solo i tasti dei media, oppure un’app di desktop remoto che trasmette l’intero schermo e pretende un account e un’andata e ritorno in rete per cambiare il volume. Edgepad non è nessuna delle due. Il telefono e il portatile si associano una volta, come fa un auricolare, e dopo parlano direttamente: nessun account, nessun servizio in mezzo che possa essere lento o non disponibile.",
+    "Le alternative consuete sono un’app telecomando che invia solo i tasti multimediali o un desktop remoto che chiede un account e un server per cambiare il volume. Edgepad è prima di tutto una superficie di controllo. Telefono e portatile si accoppiano una volta, come un paio di cuffie, e poi si parlano direttamente: nessun account, nessun servizio in mezzo che possa essere lento o fuori uso.",
   "docs.overview.p3":
     "Il prezzo del collegamento predefinito è quello del Bluetooth stesso. Servono entrambe le estremità, e non arriva in un’altra stanza né su internet. Le connessioni Wi-Fi e USB sono facoltative, disattivate finché non le attivi nel menu del portatile, e sono state provate con un telefono Android e un portatile Windows, non con un Mac né con un portatile Linux.",
   "docs.overview.featuresHeading": "Cosa fa",
@@ -33,10 +33,10 @@ const overview = {
     "Tieni due dita ferme sul touchpad finché la linea diventa piena, poi solleva un dito e disegna con l’altro. Il tratto viene confrontato con le forme disegnate in Impostazioni, e quella con cui corrisponde esegue un’azione del portatile, una macro o l’attivazione o il blocco del pad stesso.",
   "docs.overview.featureMacrosTitle": "Pulsanti macro",
   "docs.overview.featureMacrosBody":
-    "Fino a 1 000 macro che il portatile riempie nel suo menu dell’area di notifica o della barra dei menu (un file di testo su Linux; un telefono precedente alla 5.5 ne mostra le prime 15): apri un’app, un documento, una cartella o un URL, premi una scorciatoia registrata, digita un testo o esegui un comando. Il telefono invia il numero dello slot e mai ciò che esegue. Fino a 12 cartelle compaiono come chip sul telefono, e una cartella può essere una scena: un tocco apre o porta in primo piano ogni app che contiene, e può prima chiudere le app delle altre scene. Lo schermo ne mostra da 2 a 10 alla volta e le altre stanno su pagine verso cui fai scorrere. Tieni premuto un pulsante per trascinarlo nell’ordine che vuoi, o aggiungine uno dal telefono scegliendolo tra le app del portatile.",
+    "Fino a 1.000 macro che il portatile definisce nel menu dell’area di notifica o della barra dei menu (un file di testo su Linux; un telefono precedente alla 5.5 mostra le prime 15): aprire un’app, un documento, una cartella o un URL, premere una scorciatoia registrata, scrivere un testo o eseguire un comando. Il telefono invia il numero di posizione, mai ciò che esegue. Fino a 12 cartelle sul telefono, e una cartella può essere una scena: un tocco apre o porta in primo piano tutte le sue app, e può chiudere prima quelle delle altre scene. Ne compaiono fino a 15 alla volta e le altre sono su pagine da scorrere. Tieni premuto un pulsante per trascinarlo nell’ordine voluto, o aggiungine uno dal telefono scegliendo tra le app del portatile.",
   "docs.overview.featureControlsTitle": "Controlli",
   "docs.overview.featureControlsBody":
-    "Un solo pulsante sull’area di controllo apre un popup di riquadri: la tastiera, il gamepad, le macro, annota, cattura, appunti, Presentatore, Invia un file e Statistiche, e Sviluppatore (IA) una volta che la modalità sviluppatore è attiva e uno strumento è connesso. La riga in alto è Controlli, Digita, Blocca e Impostazioni. Un portatile mostra solo ciò che sa fare, e Modifica sotto i riquadri li nasconde, li mostra e li trascina.",
+    "Un pulsante sulla superficie apre una finestra di riquadri: tastiera, gamepad, macro, annota, cattura, appunti, Presentatore, Invia, Duplica schermo, Fotocamera e Statistiche, e Sviluppatore quando la Modalità sviluppatore è attiva e c’è uno strumento collegato. La riga in alto è Controlli, Scrivi, Blocco e Impostazioni. Un portatile mostra solo ciò che sa fare, e Modifica sotto i riquadri li nasconde, mostra e trascina.",
   "docs.overview.featureClipboardTitle": "Condividi appunti",
   "docs.overview.featureClipboardBody":
     "Il testo e le immagini copiati sul portatile arrivano subito sul telefono. Android consente a Edgepad di leggere gli appunti solo mentre è sullo schermo, quindi per inviare una copia dal telefono torna su Edgepad dopo aver copiato.",
@@ -57,7 +57,7 @@ const overview = {
     "I righelli mostrano il volume, il mute, la luminosità e la posizione di riproduzione reali del portatile, e seguono le modifiche fatte sul portatile stesso.",
   "docs.overview.featureSendFilesTitle": "Invio di file",
   "docs.overview.featureSendFilesBody":
-    "Sposta un file o una cartella in entrambe le direzioni, di qualsiasi dimensione via Wi-Fi e USB e fino a 2 GB via Bluetooth. Dal telefono: Controlli > Invia un file, oppure Condividi. Da un portatile: la riga Invia un file nell’area di notifica o nella barra dei menu, Invia a su Windows, Apri con o un trascinamento sull’icona sul Mac, edgepad --send su Linux. Più file partono uno dopo l’altro con una scheda di avanzamento e Riprova per quelli non riusciti. Il SHA-256 viene verificato e un trasferimento interrotto riprende.",
+    "Sposta un file o una cartella nei due sensi, di qualsiasi dimensione via Wi-Fi e USB e fino a 2 GB via Bluetooth. Dal telefono: Controlli > Invia, o Condividi. Da un portatile: la voce di invio nell’area di notifica o nella barra dei menu, «Invia a» su Windows, «Apri con» o rilascio sull’icona sul Mac, edgepad --send su Linux. Più file vanno uno dopo l’altro con una scheda di avanzamento e «Riprova» per quelli falliti. Lo SHA-256 viene controllato e un trasferimento interrotto riprende.",
   "docs.overview.featureUpdateTitle": "Aggiornamento sul posto",
   "docs.overview.featureUpdateBody":
     "Windows, Mac e Linux controllano un elenco firmato di hash dei file prima di sostituirsi. Il telefono offre Più tardi e Salta questa versione. Installa entrambe le metà dalla stessa versione.",
@@ -72,10 +72,10 @@ const overview = {
     "Controlli > Statistiche è un’unica pagina con un menu a discesa dei dispositivi. Mostra processore, scheda grafica, memoria, dischi, batteria e velocità di download e upload. Prova la velocità accanto esegue un test di velocità solo quando lo tocchi. Attiva Statistiche di sistema nella finestra Integrazioni del portatile.",
   "docs.overview.featureOverlaysTitle": "Overlay",
   "docs.overview.featureOverlaysBody":
-    "Orologio, statistiche, rete, In riproduzione, i pulsanti dei media e l’utilizzo IA stanno sul touchpad come sfondo che non intercetta mai un tocco. Ognuno ha 10 o più stili, una dimensione e parti che puoi nascondere. Attivali in Impostazioni dell’area di controllo > Schermo > Overlay.",
+    "Orologio, statistiche, rete, in riproduzione, pulsanti multimediali e uso dell’IA stanno sul touchpad come sfondo che non riceve mai un tocco. Ognuno ha 10 o più stili, una dimensione e parti che puoi nascondere. Attivali in Impostazioni > Aspetto e sensazioni > Overlay.",
   "docs.overview.featureAppProfilesTitle": "Profili app",
   "docs.overview.featureAppProfilesBody":
-    "I righelli e i gesti cambiano con l’app in primo piano sul portatile. Disattivati per impostazione predefinita. Windows, Mac e Linux su X11.",
+    "Righelli e gesti cambiano con l’app in primo piano sul portatile. I profili automatici sono attivi in partenza. Windows, Mac e Linux con X11.",
   "docs.overview.featureAirMouseTitle": "Mouse aereo",
   "docs.overview.featureAirMouseBody":
     "Inclina il telefono per muovere il puntatore mentre un dito resta appoggiato sul touchpad. Si ferma nel momento in cui sollevi il dito.",
@@ -90,10 +90,10 @@ const overview = {
     "Un riquadro nelle Impostazioni rapide di Android, e i pulsanti riproduci/pausa e volume nella notifica Rimani connesso.",
   "docs.overview.featureLaptopNotificationsTitle": "Notifiche del portatile",
   "docs.overview.featureLaptopNotificationsBody":
-    "Mostra le notifiche del portatile sul telefono. Disattivata per impostazione predefinita su entrambi i lati, e solo su Linux.",
-  "docs.overview.featureAiTitle": "Per sviluppatori: schermata IA",
+    "Mostra sul telefono le notifiche di un portatile Windows o Linux, e sul portatile quelle del telefono. Entrambe sono disattivate finché non le attivi.",
+  "docs.overview.featureAiTitle": "Per sviluppatori: schermata Sviluppatore",
   "docs.overview.featureAiBody":
-    "Facoltativa, e disattivata finché non la colleghi nella finestra Integrazioni del portatile. La schermata IA mostra i limiti di utilizzo (Claude Code e Codex), la spesa e le sessioni aperte di Claude Code, Codex, Gemini CLI e OpenCode, e ti permette di rispondere a una richiesta di approvazione dal telefono.",
+    "Facoltativa, e disattivata finché non la colleghi nella finestra Integrazioni del portatile. La schermata Sviluppatore mostra i limiti di utilizzo (Claude Code e Codex), la spesa e le sessioni aperte di Claude Code, Codex, Gemini CLI e OpenCode, e ti permette di rispondere a una richiesta di approvazione dal telefono.",
   "docs.overview.featureDataTitle": "Cosa usa Edgepad",
   "docs.overview.featureDataBody":
     "Una pagina che elenca ogni autorizzazione richiesta dalle app e ogni destinazione di rete, con lo scopo di ciascuna. Aprila da Impostazioni > Informazioni e aggiornamenti sul telefono.",

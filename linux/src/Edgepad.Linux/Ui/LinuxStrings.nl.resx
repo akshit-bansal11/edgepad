@@ -340,7 +340,7 @@
     <value>{0} vertrouwen?</value>
   </data>
   <data name="Dialog_TrustText" xml:space="preserve">
-    <value>Een gekoppelde telefoon vraagt om de aanwijzer en het toetsenbord van deze laptop te bedienen. Vertrouw hem alleen als het jouw telefoon is. Als je niet binnen {0} s antwoordt, wordt hij niet vertrouwd.</value>
+    <value>Vertrouw hem alleen als het jouw telefoon is. Als je niet binnen {0} s antwoordt, wordt hij niet vertrouwd.</value>
   </data>
   <data name="Pin_Title" xml:space="preserve">
     <value>Nieuwe pincode</value>
@@ -765,5 +765,11 @@
   </data>
   <data name="Viewing_Stop" xml:space="preserve">
     <value>Stoppen</value>
+  </data>
+  <data name="Pair_NoAddress" xml:space="preserve">
+    <value>Deze laptop heeft geen netwerkadres. Verbind hem met wifi en probeer het opnieuw.</value>
+  </data>
+  <data name="Macro_FolderClash" xml:space="preserve">
+    <value>Twee mappen heten {0}. Geef elke map een eigen naam.</value>
   </data>
 </root>

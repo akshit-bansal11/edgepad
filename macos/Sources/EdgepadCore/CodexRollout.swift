@@ -149,17 +149,35 @@ public enum CodexRollout {
         return RolloutTotals(model: all.model, input: all.input, cachedInput: all.cached, output: all.output)
     }
 
-    private static func scanTotals(_ source: ByteSource, dropFirst: Bool) throws -> (
-        model: String?, input: Int64, cached: Int64, output: Int64, found: Bool
+    /// The totals as they stood just before `cutoff`, a UTC timestamp written as Codex writes one. A session counts its
+    /// tokens from its start, so this is what to take off to get those used since. Nil when no usage is stamped at or
+    /// after `cutoff`, so there is nothing to take apart. Reads the whole file.
+    public static func totals(_ source: ByteSource, before cutoff: String) throws -> RolloutTotals? {
+        let all = try scanTotals(source, dropFirst: false, before: cutoff)
+        guard all.after else { return nil }
+        return RolloutTotals(model: all.model, input: all.input, cachedInput: all.cached, output: all.output)
+    }
+
+    private static func scanTotals(_ source: ByteSource, dropFirst: Bool, before cutoff: String? = nil) throws -> (
+        model: String?, input: Int64, cached: Int64, output: Int64, found: Bool, after: Bool
     ) {
         var model: String?
         var input: Int64 = 0
         var cached: Int64 = 0
         var output: Int64 = 0
         var found = false
+        var after = false
         try forEachLine(source, dropFirst: dropFirst) { line in
             guard has(line, "turn_context") || has(line, "total_token_usage") else { return }
             guard let root = JsonRead.object(line, maxDepth: maxDepth), let hit = payloadOf(root) else { return }
+            if let cutoff {
+                // A line with no readable time counts on neither side.
+                guard let stamp = root["timestamp"] as? String, stamp.first?.isNumber == true else { return }
+                if stamp >= cutoff {
+                    if hit.type == "token_count" { after = true }
+                    return
+                }
+            }
             let payload = hit.payload
             if hit.type == "turn_context", let m = payload["model"] as? String {
                 model = short(m)
@@ -172,7 +190,7 @@ public enum CodexRollout {
                 found = true
             }
         }
-        return (model, input, cached, output, found)
+        return (model, input, cached, output, found, after)
     }
 
     /// The window of a rate-limit object (`used_percent`, `window_minutes`, `resets_at`), or nil when it does not read.

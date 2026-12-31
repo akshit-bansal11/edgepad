@@ -105,26 +105,35 @@ internal fun Column.kv(
     return text
 }
 
-/** A 6 dp bar filled to [pct] percent in [color], named [name] for a screen reader. */
+/**
+ * A 6 dp bar filled to [pct] percent in [color], named [name] for a screen reader. Returns what fills it again in
+ * place with a new percent and colour.
+ */
 internal fun Column.meter(
     name: String,
     pct: Int,
     color: Int = ui.palette.accent,
-) {
-    val share = pct.coerceIn(0, WHOLE)
-    val fill = View(ui.context).apply { background = ui.rounded(color, Space.CARD_RADIUS) }
+): (Int, Int) -> Unit {
+    val fill = View(ui.context)
+    val rest = View(ui.context)
     val track =
         LinearLayout(ui.context).apply {
             weightSum = WHOLE.toFloat()
             background = ui.rounded(ui.palette.track, Space.CARD_RADIUS)
-            contentDescription = "$name, ${ui.string(R.string.percent_value, share)}"
-            addView(fill, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, share.toFloat()))
-            addView(
-                View(ui.context),
-                LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, (WHOLE - share).toFloat()),
-            )
+            addView(fill, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 0f))
+            addView(rest, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 0f))
         }
+    val set = { to: Int, tint: Int ->
+        val share = to.coerceIn(0, WHOLE)
+        fill.background = ui.rounded(tint, Space.CARD_RADIUS)
+        (fill.layoutParams as LinearLayout.LayoutParams).weight = share.toFloat()
+        (rest.layoutParams as LinearLayout.LayoutParams).weight = (WHOLE - share).toFloat()
+        track.contentDescription = "$name, ${ui.string(R.string.percent_value, share)}"
+        track.requestLayout()
+    }
+    set(pct, color)
     add(track, height = ui.dp(METER_DP))
+    return set
 }
 
 /** Joined values, milliseconds and one-decimal numbers as the stats pages write them; unknown reads as a dash. */

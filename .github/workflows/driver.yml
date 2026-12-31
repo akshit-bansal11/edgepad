@@ -1,0 +1,166 @@
+name: Driver
+
+# The virtual display driver (driver/): built, checked, then installed and exercised on the runner itself. Actions are
+# pinned to commit SHAs, as in ci.yml. The only artifact is the unsigned package: the certificate the test makes and the
+# copy it signs stay on the runner and are never uploaded or cached. The one exception, by hand only: the test-sign job
+# uploads a signed copy and its public certificate for the owner's laptop; its key never leaves the runner and is deleted.
+
+on:
+  pull_request:
+    paths:
+      - driver/**
+      - .github/workflows/driver.yml
+      - windows/src/Edgepad/SecondScreen/**
+      - windows/src/Edgepad/Streaming/ScreenStreamer*.cs
+      - windows/tests/Edgepad.Tests/RealDriverTests.cs
+      - shared/Edgepad.Core/Streaming/SecondScreen*.cs
+  workflow_dispatch:
+    inputs:
+      test-sign:
+        description: Make a test-signed package for one laptop
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: driver-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: driver
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: WDK and SDK (packages.config)
+        run: nuget restore packages.config -PackagesDirectory packages -NonInteractive
+      - name: Tools
+        run: |
+          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath
+          & "$vs\Common7\Tools\Launch-VsDevShell.ps1" -Arch amd64 -HostArch amd64 -SkipAutomaticLocation
+          New-Item build -ItemType Directory -Force | Out-Null
+          foreach ($test in 'logic_test', 'client') {
+            cl /nologo /W4 /WX /EHsc /MT /std:c++17 /DUNICODE /D_UNICODE "/Fo:build\$test.obj" "/Fe:build\$test.exe" "test\$test.cpp" user32.lib cfgmgr32.lib
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
+      - name: Input checks and countdown
+        run: ./build/logic_test.exe
+      - name: Build the driver
+        run: |
+          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath
+          & "$vs\MSBuild\Current\Bin\amd64\MSBuild.exe" EdgepadDisplay\EdgepadDisplay.vcxproj -m -warnaserror `
+            -p:Configuration=Release -p:Platform=x64 "-p:OutDir=$PWD\build\out\\"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          New-Item build\package -ItemType Directory -Force | Out-Null
+          Copy-Item build\out\EdgepadDisplay.dll, build\out\EdgepadDisplay.inf, LICENSE-MS-PL.txt build\package\
+      - name: InfVerif and Inf2Cat
+        run: |
+          $infverif = Get-ChildItem packages -Recurse -Filter infverif.exe | Where-Object FullName -Match '\\x64\\' | Select-Object -First 1
+          & $infverif.FullName /v /w build\package\EdgepadDisplay.inf
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $inf2cat = Get-ChildItem packages -Recurse -Filter Inf2Cat.exe | Select-Object -First 1
+          & $inf2cat.FullName "/driver:$PWD\build\package" /os:10_VB_X64 /uselocaltime
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: edgepad-display-unsigned
+          path: driver/build/package/
+          retention-days: 5
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: edgepad-display-client
+          path: |
+            driver/build/client.exe
+            driver/build/out/EdgepadDisplay.pdb
+          retention-days: 5
+          if-no-files-found: error
+
+  # The package built above, installed and exercised. windows-2022 is build 20348 (IddCx 1.7): the nearest to Windows 10
+  # (19041 to 19045, IddCx 1.5) that Actions has, not Windows 10 itself.
+  install:
+    needs: windows
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2025, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: driver
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: WDK and SDK (packages.config)
+        run: nuget restore packages.config -PackagesDirectory packages -NonInteractive
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: edgepad-display-unsigned
+          path: driver/build/package
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: edgepad-display-client
+          path: driver/build
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - name: Build the Windows tests
+        working-directory: ${{ github.workspace }}
+        run: dotnet build windows/tests/Edgepad.Tests -c Release
+      - name: Install, exercise and remove on this runner
+        timeout-minutes: 25
+        run: ./test/runner-test.ps1 -Package "$PWD\build\package" -Client "$PWD\build\client.exe" -Tools "$PWD\packages" -Repo "${{ github.workspace }}" -Symbols "$PWD\build\out"
+
+  # By hand only, with test-sign: a package for the owner's own laptop, signed with a certificate made here and deleted,
+  # with its key, before anything else happens. Never for distribution.
+  test-sign:
+    needs: windows
+    if: github.event_name == 'workflow_dispatch' && inputs.test-sign
+    runs-on: windows-2025
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: driver
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: WDK and SDK (packages.config)
+        run: nuget restore packages.config -PackagesDirectory packages -NonInteractive
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: edgepad-display-unsigned
+          path: driver/build/package
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: edgepad-display-client
+          path: driver/build
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - name: Build the Windows tests
+        working-directory: ${{ github.workspace }}
+        run: dotnet build windows/tests/Edgepad.Tests -c Release
+      - name: Sign, then delete the certificate and its key
+        run: ./owner/sign.ps1 -Package "$PWD\build\package" -Out "$PWD\build\owner" -Tools "$PWD\packages" -Repo "${{ github.workspace }}"
+      - name: Install, exercise and remove this very package
+        timeout-minutes: 15
+        run: ./test/runner-test.ps1 -Package "$PWD\build\package" -Client "$PWD\build\client.exe" -Tools "$PWD\packages" -Repo "${{ github.workspace }}" -Symbols "$PWD\build\out" -Owner "$PWD\build\owner" -Rounds 2
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: driver-test-signed
+          path: driver/build/owner/
+          retention-days: 5
+          if-no-files-found: error

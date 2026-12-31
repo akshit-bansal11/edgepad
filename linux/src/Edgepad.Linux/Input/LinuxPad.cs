@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using Edgepad.Injection;
 using Edgepad.Protocol;
 
 namespace Edgepad.Input;
@@ -13,14 +14,39 @@ namespace Edgepad.Input;
 /// user, or the module not loaded); attach-failed means it opened and the kernel still would not create the pad.
 /// </para>
 /// <para>
-/// Used from one session thread only, like VirtualPad: the dispatcher calls it and the session's own cleanup
-/// disposes it, both on the read loop's thread.
+/// The dispatcher calls it and the session's own cleanup disposes it, both on the read loop's thread; only a question
+/// window rests it from another, hence the gate.
 /// </para>
 /// </summary>
-internal sealed class LinuxPad(string devicePath = Uinput.DevicePath) : IDisposable
+internal sealed class LinuxPad : IDisposable
 {
+    private readonly string devicePath;
+    private readonly PromptGate? prompts;
+    private readonly Lock gate = new();
     private Uinput? device;
     private bool? available;
+
+    public LinuxPad(string devicePath = Uinput.DevicePath, PromptGate? prompts = null)
+    {
+        this.devicePath = devicePath;
+        this.prompts = prompts;
+        if (prompts is not null)
+        {
+            prompts.Opened += Rest;
+        }
+    }
+
+    // A stick held as a question came up must not stay over.
+    private void Rest()
+    {
+        lock (gate)
+        {
+            if (device is not null)
+            {
+                _ = Update(new PadState(0, 0, 0, 0, 0, 0, 0));
+            }
+        }
+    }
 
     /// <summary>
     /// Whether a controller could be offered at all, sent after the handshake so the phone can hide the pad rather
@@ -84,40 +110,54 @@ internal sealed class LinuxPad(string devicePath = Uinput.DevicePath) : IDisposa
     /// </summary>
     public bool Update(PadState state)
     {
-        if (device is null)
+        lock (gate)
         {
+            if (device is null)
+            {
+                return false;
+            }
+
+            Span<InputEvent> events = stackalloc InputEvent[UinputPad.EventCount];
+            UinputPad.Fill(state, events);
+            if (device.Write(events))
+            {
+                return true;
+            }
+
+            // Logged once and given up on, as on Windows: a device that refused one report will refuse the next, and a
+            // log line per frame would be file I/O on the input path. The phone can attach again.
+            Log.Write($"Virtual controller: the pad stopped taking reports: {Marshal.GetLastPInvokeErrorMessage()}");
+            Unplug();
             return false;
         }
-
-        Span<InputEvent> events = stackalloc InputEvent[UinputPad.EventCount];
-        UinputPad.Fill(state, events);
-        if (device.Write(events))
-        {
-            return true;
-        }
-
-        // Logged once and given up on, as on Windows: a device that refused one report will refuse the next, and a
-        // log line per frame would be file I/O on the input path. The phone can attach again.
-        Log.Write($"Virtual controller: the pad stopped taking reports: {Marshal.GetLastPInvokeErrorMessage()}");
-        Unplug();
-        return false;
     }
 
     /// <summary>
     /// A phone that drops mid-game must not leave a controller plugged in with a stick pushed forward. Destroying
     /// the device is what clears it: the game sees the pad go away, not one frozen mid-input.
     /// </summary>
-    public void Dispose() => Unplug();
+    public void Dispose()
+    {
+        if (prompts is not null)
+        {
+            prompts.Opened -= Rest;
+        }
+
+        Unplug();
+    }
 
     private void Unplug()
     {
-        if (device is not { } plugged)
+        lock (gate)
         {
-            return;
-        }
+            if (device is not { } plugged)
+            {
+                return;
+            }
 
-        device = null;
-        plugged.Dispose();
-        Log.Write("Virtual controller unplugged");
+            device = null;
+            plugged.Dispose();
+            Log.Write("Virtual controller unplugged");
+        }
     }
 }

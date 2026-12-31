@@ -46,6 +46,7 @@
     <item>I tuoi interruttori</item>
     <item>ID del dispositivo</item>
     <item>Notifiche del telefono</item>
+    <item>Schermo e fotocamera</item>
   </string-array>
   <string-array name="uses_out_values">
     <item>Tocchi, tasti, testo che scrivi, tratti di gamepad e penna, e pulsanti come volume e luminosità. Solo mentre un portatile è collegato.</item>
@@ -56,6 +57,7 @@
     <item>Notifiche, Modalità sviluppatore, dove vengono salvate le catture, dimensione e colore della penna, e se segnalare l’app in primo piano.</item>
     <item>Un ID diverso per ogni portatile, così un nuovo abbinamento sostituisce il vecchio.</item>
     <item>Il nome dell’app, il titolo e un breve testo delle nuove notifiche, solo se attivi Invia le notifiche del telefono al portatile e anche l’interruttore del portatile è attivo. Mai salvati né registrati.</item>
+    <item>Video dello schermo, solo durante una condivisione che hai consentito, o della fotocamera, solo per un portatile che hai consentito. Tramite Wi-Fi o USB (o il tuo relay), mai Bluetooth. Non viene registrato né conservato.</item>
   </string-array>
   <string-array name="uses_in_keys">
     <item>Cosa sta facendo il portatile</item>
@@ -64,14 +66,16 @@
     <item>Appunti e notifiche</item>
     <item>Dashboard</item>
     <item>Test di velocità</item>
+    <item>Schermo e fotocamera del portatile</item>
   </string-array>
   <string-array name="uses_in_values">
-    <item>Cosa è in riproduzione e in quale app, volume, luminosità, dimensione del display e frequenze di aggiornamento, nome e sistema del portatile, batteria del portatile e dei suoi dispositivi Bluetooth, e il nome dell’uscita audio.</item>
+    <item>Cosa è in riproduzione e in quale app, volume, luminosità, dimensione del display e frequenze di aggiornamento, nome e sistema del portatile, batteria del portatile e dei dispositivi collegati, e il nome dell’uscita audio.</item>
     <item>Nomi e icone delle macro, e un elenco di app che puoi aggiungere come macro. Mai i percorsi né i comandi dietro di esse.</item>
     <item>Uno screenshot o una registrazione solo se hai scelto Salva sul telefono, e i file che invii dal portatile.</item>
     <item>Testo o immagine copiati se la condivisione appunti è attiva, e le notifiche del portatile (app, titolo, testo breve) se entrambi gli interruttori delle notifiche sono attivi. Mai registrate.</item>
     <item>Mentre una pagina della dashboard è aperta: carico della CPU e uso del disco, nomi e stati delle sessioni AI, e uso e limiti AI.</item>
     <item>Velocità di download e upload e ritardo di un test che il portatile esegue solo quando tocchi Prova la velocità.</item>
+    <item>Video, solo mentre lo guardi sul telefono; la fotocamera solo mentre l’interruttore del proprietario è attivo. Tramite Wi-Fi o USB (o il tuo relay), mai Bluetooth. Non viene registrato né conservato.</item>
   </string-array>
   <string name="uses_local_key">Dati di questo telefono</string>
   <string name="uses_local_value">Batteria, memoria, archiviazione e dati di connessione nella pagina Sistema sono letti su questo telefono, solo mentre quella pagina è aperta, e non vengono mai inviati.</string>
@@ -146,5 +150,5 @@
   <string name="uses_perm_cameraservice_title">Fotocamera in background</string>
   <string name="uses_perm_cameraservice_body">Consente a un computer che hai autorizzato di usare la fotocamera mentre Edgepad è ridotto. Finché è accesa resta una notifica. Android non lo chiede.</string>
   <string name="uses_perm_wake_title">Breve risveglio</string>
-  <string name="uses_perm_wake_body">Tiene sveglio il telefono fino a dieci secondi se il collegamento cade mentre un computer usa la fotocamera, per riconnettersi. Android non lo chiede.</string>
+  <string name="uses_perm_wake_body">Tiene sveglio il telefono fino a dieci secondi se il collegamento cade mentre un computer usa la fotocamera, per riconnettersi. Android non lo chiede. Tiene attivo anche il Wi-Fi mentre Edgepad è in primo piano e connesso in Wi-Fi.</string>
 </resources>

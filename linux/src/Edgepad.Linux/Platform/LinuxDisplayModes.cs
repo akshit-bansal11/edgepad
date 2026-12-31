@@ -172,6 +172,9 @@ internal sealed class LinuxDisplayModes : IDisposable
     private const string MutterName = "org.gnome.Mutter.DisplayConfig";
     private const string MutterPath = "/org/gnome/Mutter/DisplayConfig";
 
+    /// <summary>ApplyMonitorsConfig takes <c>u serial, u method, a(iiduba(ssa{sv})), a{sv}</c>: two integers lead.</summary>
+    internal const string ApplySignature = "uua(iiduba(ssa{sv}))a{sv}";
+
     private readonly bool wayland;
     private readonly bool x11;
     private readonly Bus session = Bus.OnSession();
@@ -327,7 +330,7 @@ internal sealed class LinuxDisplayModes : IDisposable
         props.TryGetValue(key, out var v) && v.Type == VariantValueType.Bool && v.GetBool();
 
     /// <summary>
-    /// ApplyMonitorsConfig, <c>ua(iiduba(ssa{sv}))a{sv}</c>, method 1 (temporary: nothing is saved, so a restart of the
+    /// ApplyMonitorsConfig, <see cref="ApplySignature"/>, method 1 (temporary: nothing is saved, so a restart of the
     /// session goes back to the saved layout). Every logical monitor is sent as it is, the primary's mode swapped.
     /// A synchronous helper because a message writer cannot live across an await (CS4007).
     /// </summary>
@@ -340,7 +343,7 @@ internal sealed class LinuxDisplayModes : IDisposable
             path: MutterPath,
             @interface: MutterName,
             member: "ApplyMonitorsConfig",
-            signature: "ua(iiduba(ssa{sv}))a{sv}");
+            signature: ApplySignature);
         writer.WriteUInt32(config.Serial);
         writer.WriteUInt32(1);
         var logicals = writer.WriteArrayStart(DBusType.Struct);

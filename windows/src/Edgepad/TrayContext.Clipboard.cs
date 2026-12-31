@@ -30,10 +30,27 @@ internal sealed partial class TrayContext
     /// </summary>
     private void ShowHotkeyWindow()
     {
+        if (hotkeyWindow is not null)
+        {
+            hotkeyWindow.Activate();
+            return;
+        }
+
         using var window = new HotkeyWindow(hotkeySetting.Chord, ApplyHotkey);
-        window.ShowDialog();
+        hotkeyWindow = window;
+        try
+        {
+            window.ShowDialog();
+        }
+        finally
+        {
+            hotkeyWindow = null;
+        }
+
         RefreshClipboardRows();
     }
+
+    private HotkeyWindow? hotkeyWindow;
 
     private bool ApplyHotkey(IReadOnlyList<ushort> chord)
     {

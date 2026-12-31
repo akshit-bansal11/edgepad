@@ -14,6 +14,7 @@ import android.widget.Toast
 import me.akshitbansal.edgepad.Notifications
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Settings
+import me.akshitbansal.edgepad.video.Consents
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URI
@@ -169,6 +170,7 @@ object Installer {
                 PackageInstaller.STATUS_PENDING_USER_ACTION -> {
                     confirmation(intent)?.let {
                         context.startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                        Consents.systemAsked(CHANNEL)
                         offer(context, it)
                     }
                 }
@@ -176,10 +178,12 @@ object Installer {
                 // Success replaces the app before anything could be shown, and a cancelled question is the
                 // user changing their mind.
                 PackageInstaller.STATUS_SUCCESS, PackageInstaller.STATUS_FAILURE_ABORTED -> {
-                    Unit
+                    // The question is gone, and may never have covered Edgepad: the laptop gets its input back.
+                    Consents.systemAnswered(CHANNEL)
                 }
 
                 else -> {
+                    Consents.systemAnswered(CHANNEL)
                     val message = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE)
                     Log.w(TAG, "The update was not installed: status $status, $message")
                     // Kept as well as said: the Updates row explains it for as long as it stands.

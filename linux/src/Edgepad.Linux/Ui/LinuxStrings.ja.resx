@@ -348,7 +348,7 @@
     <value>{0}を信頼しますか？</value>
   </data>
   <data name="Dialog_TrustText" xml:space="preserve">
-    <value>ペアリング済みのスマホが、このノートPCのポインターとキーボードの操作を求めています。自分のスマホである場合のみ信頼してください。{0}秒以内に応答しない場合は、信頼されません。</value>
+    <value>自分のスマホである場合のみ信頼してください。{0}秒以内に応答しない場合は、信頼されません。</value>
   </data>
   <data name="Pin_Title" xml:space="preserve">
     <value>新しいPIN</value>
@@ -773,5 +773,11 @@
   </data>
   <data name="Viewing_Stop" xml:space="preserve">
     <value>停止</value>
+  </data>
+  <data name="Pair_NoAddress" xml:space="preserve">
+    <value>このノートPCにはネットワークアドレスがありません。Wi-Fi に接続して、もう一度お試しください。</value>
+  </data>
+  <data name="Macro_FolderClash" xml:space="preserve">
+    <value>{0} という名前のフォルダーが2つあります。フォルダーごとに別の名前を付けてください。</value>
   </data>
 </root>

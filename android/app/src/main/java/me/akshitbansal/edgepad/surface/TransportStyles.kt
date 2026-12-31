@@ -703,7 +703,7 @@ internal class TransportStyles(
         kit.tFill.color = playColour
         when (style) {
             TransportTiles.OUTLINED -> {
-                stroke(playColour, PLAY_RING_STROKE, Paint.Cap.BUTT)
+                stroke(playColour, PLAY_RING_STROKE, Paint.Cap.ROUND)
                 canvas.drawCircle(0f, 0f, hw - PLAY_RING_STROKE / 2, kit.tStroke)
             }
 

@@ -364,7 +364,7 @@ internal enum TextKind : byte
     /// <summary>Laptop to phone: "id", a tab, then the reply text, at most 200 code points.</summary>
     NotifyReply = 52,
 
-    /// <summary>Phone to laptop: "start/query", query at most 40 characters, may be empty.</summary>
+    /// <summary>Phone to laptop: "start/folder/query", folder empty or 0 for all, "h" for home, or 1..12; query at most 40 characters, may be empty.</summary>
     MacroListAsk = 53,
 
     /// <summary>Laptop to phone: "start/total/" then entries "kf/i" (i the unfiltered index), a tab and the name, joined by line feeds.</summary>
@@ -408,6 +408,9 @@ internal enum TextKind : byte
 
     /// <summary>Phone to laptop: where an asked stream stands, on every change.</summary>
     StreamState = 66,
+
+    /// <summary>Laptop to phone, right after every TEXT 45: per folder in TEXT 45 order, up to four whole-list macro indexes joined by ",", folders joined by "/".</summary>
+    MacroPreview = 67,
 }
 
 /// <summary>
@@ -587,6 +590,9 @@ internal static class Feature
 
     /// <summary>This laptop's own camera can be watched on the phone, stream 4. Network links only, and only while its owner allows it.</summary>
     public const string LaptopCamera = "lapcam";
+
+    /// <summary>Windows only: this laptop can act on the second screen's MODE record, stream 5.</summary>
+    public const string Display = "display";
 }
 
 /// <summary>The first field of a <see cref="TextKind.NetInfo"/>. Tokens, never prose. Mirrors docs/PROTOCOL.md.</summary>
@@ -774,6 +780,9 @@ internal static class CaptureStatus
 
     /// <summary>The file was found and could not be read or sent.</summary>
     public const string Failed = "failed";
+
+    /// <summary>The owner's switch keeps this screen from phones, so the capture stays here.</summary>
+    public const string ScreenOff = "screen-off";
 }
 
 /// <summary>

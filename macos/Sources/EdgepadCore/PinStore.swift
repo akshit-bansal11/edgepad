@@ -333,6 +333,10 @@ public final class PinStore {
             return nil
         }
 
+        // Edgepad always writes at least the level, so an empty file is a damaged one, never "no PIN".
+        if PinStore.lines(text).isEmpty {
+            return malformed()
+        }
         var level = 1
         var pin: String?
         for line in PinStore.lines(text) {

@@ -21,7 +21,7 @@ const install = {
   "docs.install.windowsStep2":
     "Execute-o. Ele não tem assinatura de código, então o SmartScreen pergunta primeiro: escolha **Mais informações** e depois **Executar assim mesmo**.",
   "docs.install.windowsStep3":
-    "Ele fica na bandeja do sistema. O menu, de cima para baixo: se um celular está conectado, **Atualização disponível** quando há uma, uma linha para qualquer coisa que precise da sua atenção (como **Permitir pelo Firewall do Windows…**), depois **Conexões Wi-Fi e USB**, **Compartilhar área de transferência**, **Iniciar com o Windows**, **Macros…**, **Segurança…**, **Documentação**, **Abrir registro** e **Sair do Edgepad**. Ele também tem **Enviar um arquivo**, **Histórico da área de transferência**, **Integrações…** e **Reiniciar como administrador**, que deixa a entrada alcançar janelas elevadas.",
+    "Ele fica na bandeja do sistema, e o menu é o app. Mostra se há um celular conectado e o que precisa de atenção, depois as ações (**Mostrar a tela do celular**, **Mostrar a câmera do telefone**, **Enviar**, **Histórico da área de transferência**, **Macros…**), o que é compartilhado com o celular (**Câmeras**, **Área de transferência**, **Avisos**), o pareamento e **Conexões**, **Integrações** e **Configurações**, e **Sair do Edgepad**.",
   "docs.install.windowsUpdateP":
     "O app se atualiza no local: ele confere a lista assinada de hashes de arquivos da versão e depois se substitui. Executar à mão um {file} mais novo pede que a cópia em execução saia e toma o lugar dela. Iniciar a mesma versão duas vezes mostra “O Edgepad já está em execução” e a segunda cópia sai.",
   "docs.install.vigemNoteLabel": "Opcional: ViGEmBus, para o gamepad",
@@ -45,7 +45,7 @@ const install = {
   "docs.install.macAfterUpdateNote":
     "A assinatura é ad hoc, então o macOS trata cada nova versão como um app diferente e a permissão de entrada precisa ser concedida de novo depois de uma atualização.",
   "docs.install.macTestingNote":
-    "O app para Mac foi compilado e testado com testes unitários na CI, mas ainda não foi executado em um Mac de verdade, e ele não tem gamepad virtual. Ele mostra o Tocando agora e a posição para o app Música e o Spotify. Ele oferece conexões Wi-Fi; USB não é suportado nele. O README lista o que é diferente.",
+    "O app para Mac é compilado e testado com testes unitários em CI e foi pouco usado em hardware real; não tem controle virtual. Mostra o que está tocando e a posição no Música e no Spotify. Oferece conexões Wi-Fi; USB não é suportado nele. O README lista as diferenças.",
   "docs.install.linuxBadge": "Linux de 64 bits com BlueZ",
   "docs.install.linuxStep1": "Baixe {file} e confira com {sums}.",
   "docs.install.linuxStep1WithArm":
@@ -64,7 +64,7 @@ const install = {
     "O app é um único arquivo autossuficiente, então o .NET não precisa ser instalado. Ele precisa do BlueZ para o Bluetooth, de `wpctl` (PipeWire) ou `pactl` para a régua de volume, do systemd-logind para Bloquear e o brilho, e do `xdg-open` para macros que abrem um arquivo, uma pasta ou um endereço web e para Abrir registro e Documentação. O `wl-copy` no Wayland ou o `xclip` no X11 é opcional, para digitar texto que não seja ASCII puro. O GNOME precisa da extensão AppIndicator para mostrar o ícone na bandeja.",
   "docs.install.linuxTestingNote":
     "No Wayland, o Anotar roda sob o XWayland e o compositor pode ignorar o pedido dele de ficar sempre por cima, então não há garantia: o celular só mostra o bloco Anotar quando ele pode funcionar. Os atalhos para Visão de Tarefas, mostrar a área de trabalho, busca, notificações e trocar de área de trabalho variam conforme o ambiente; as tabelas do GNOME e do KDE foram escritas de memória e não foram verificadas, e em qualquer outro ambiente essas ações não fazem nada. O `docs/LINUX.md` no repositório lista tudo o que ainda não foi visto funcionando.",
-  "docs.install.phoneVersionBadge": "Android 10 ou posterior",
+  "docs.install.phoneVersionBadge": "Android 9 ou posterior",
   "docs.install.phoneStep1":
     "Baixe {file} no celular e abra. Se o navegador avisar que esse tipo de arquivo pode prejudicar seu dispositivo, toque em **Baixar mesmo assim**.",
   "docs.install.phoneStep2":

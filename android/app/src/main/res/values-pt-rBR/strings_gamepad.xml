@@ -8,6 +8,7 @@
   <string name="gamepad_preset_shooter">Tiro</string>
   <string name="gamepad_layout_section">Layouts</string>
   <string name="gamepad_description">Gamepad para o notebook. Botões e gatilhos aceitam toque duplo; analógicos e o D-pad exigem toque.</string>
+  <string name="gamepad_player_two">Jogador 2: outro telefone está conectado</string>
   <string name="gamepad_node_dpad">D-pad</string>
   <string name="gamepad_node_stick">Analógico</string>
   <string name="gamepad_node_button">Botão</string>
@@ -47,6 +48,7 @@
   <string name="gamepad_bind_stick_right">Analógico direito</string>
   <string name="gamepad_bind_trigger_left">Gatilho esquerdo</string>
   <string name="gamepad_bind_trigger_right">Gatilho direito</string>
+  <string name="gamepad_bind_look">Olhar ao redor com o mouse</string>
   <string name="gamepad_bind_keys">Tecla do teclado</string>
   <string name="gamepad_bind_key_up">Tecla para cima</string>
   <string name="gamepad_bind_key_down">Tecla para baixo</string>

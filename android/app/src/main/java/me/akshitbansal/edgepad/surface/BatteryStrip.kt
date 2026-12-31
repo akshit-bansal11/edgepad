@@ -70,10 +70,12 @@ class BatteryStrip(
     private var centreX = 0f
 
     /** The most width the strip may take, in px. */
-    private var roomPx = 0f
+    internal var roomPx = 0f
+        private set
 
     /** How far below its own place a display cutout pushed the strip, in px; see [layout]. */
-    private var shift = 0f
+    internal var shift = 0f
+        private set
     private var baseline = 0f
     private val laptopIcon = icon(R.drawable.ic_laptop, dim)
     private val phoneIcon = icon(R.drawable.ic_smartphone, dim)
@@ -97,6 +99,9 @@ class BatteryStrip(
 
     /** Where a tap opens the batteries; empty when there are no chips. */
     val hit = RectF()
+
+    /** The pressed highlight: it hugs what is drawn, well inside [hit]; empty when there are no chips. */
+    val pill = RectF()
 
     /** The strip's accessibility action label, empty when there are no chips. Never announced on change. */
     var summary = ""
@@ -147,7 +152,7 @@ class BatteryStrip(
         model.phone?.let { spoken.add(fillChip(chips[count++], it, phoneIcon)) }
         if (model.plus > 0) {
             val chip = chips[count++]
-            chip.label = context.getString(R.string.battery_more, model.plus)
+            chip.label = context.latinString(R.string.battery_more, model.plus)
             chip.icon = null
             chip.level = -1
             chip.charging = false
@@ -195,7 +200,7 @@ class BatteryStrip(
         row: BatteryRow,
         icon: Drawable,
     ): String {
-        chip.label = context.getString(R.string.battery_percent, row.level)
+        chip.label = context.latinString(R.string.battery_percent, row.level)
         chip.icon = icon
         chip.level = row.level.coerceIn(0, FULL)
         chip.charging = row.charging
@@ -241,6 +246,7 @@ class BatteryStrip(
     private fun place() {
         if (count == 0) {
             hit.setEmpty()
+            pill.setEmpty()
             return
         }
         // Past the floor the text cannot shrink any more, so each label gets its share of what is left and is cut.
@@ -298,6 +304,22 @@ class BatteryStrip(
         }
         val pad = dp(Space.S)
         hit.set(centreX - span / 2 - pad, dp(HIT_TOP_DP) + shift, centreX + span / 2 + pad, dp(HIT_BOTTOM_DP) + shift)
+        // The tallest thing drawn: the device icon or the label.
+        val content = maxOf(dp(BatteryShape.ICON_DP), text.textSize)
+        val buttons = dp(ControlSurface.TOP_DP - Space.TOUCH / 2) + shift
+        val box =
+            StripFit.pill(
+                centreX - span / 2,
+                centreX + span / 2,
+                cy,
+                content,
+                pad,
+                dp(Space.XS),
+                shift,
+                buttons,
+                centreX * 2,
+            )
+        pill.set(box[0], box[1], box[2], box[3])
     }
 
     private fun bounds(

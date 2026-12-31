@@ -18,6 +18,12 @@ internal static class MacroWire
     /// <summary>The most indexes one TEXT 56 asks icons for; the rest of a longer ask is ignored.</summary>
     public const int MaxIconsAsked = 40;
 
+    /// <summary>Folder value meaning every macro not in a plain folder (no folder, or a scene folder); <c>h</c> on the wire.</summary>
+    public const int HomeFolder = -1;
+
+    /// <summary>The most macro indexes one folder carries in TEXT 67 <see cref="TextKind.MacroPreview"/>.</summary>
+    public const int PreviewPerFolder = 4;
+
     /// <summary>The most states one TEXT 57 carries, after its "start/".</summary>
     private const int OpenMore = 250;
 
@@ -39,7 +45,7 @@ internal static class MacroWire
 
     /// <summary>
     /// TEXT 54 <see cref="TextKind.MacroPage"/>: the macros in folder <paramref name="folder"/> (its number as TEXT 45 lists
-    /// it; 0 for all) whose name holds <paramref name="query"/> (ignoring case; empty matches all), from the
+    /// it; 0 for all; <see cref="HomeFolder"/> for every macro not in a plain folder) whose name holds <paramref name="query"/> (ignoring case; empty matches all), from the
     /// <paramref name="start"/>-th match on, as <c>start/total/</c> then entries
     /// <c>&lt;k&gt;&lt;f&gt;/&lt;i&gt;TAB&lt;name&gt;</c> joined by line feeds, whole entries only, as many as fit one TEXT payload.
     /// total is the count of matches, i the macro's index in the whole list. A name never holds a tab, a line feed or
@@ -50,8 +56,10 @@ internal static class MacroWire
         var matches = new List<int>();
         for (var index = 0; index < macros.Count; index++)
         {
-            if ((folder == 0 || Number(folders, macros[index].Folder) == folder)
-                && macros[index].Name.Contains(query, StringComparison.OrdinalIgnoreCase))
+            var number = Number(folders, macros[index].Folder);
+            var inFolder = folder == 0
+                || (folder == HomeFolder ? number == 0 || folders[number - 1].Scene : number == folder);
+            if (inFolder && macros[index].Name.Contains(query, StringComparison.OrdinalIgnoreCase))
             {
                 matches.Add(index);
             }
@@ -79,7 +87,7 @@ internal static class MacroWire
     /// <summary>
     /// TEXT 53 <see cref="TextKind.MacroListAsk"/>: <c>start/folder/query</c>, start a plain decimal under
     /// <see cref="IMacroRunner.MaxMacros"/>, folder empty or a plain decimal 0..<see cref="IMacroRunner.MaxFolders"/> (empty and
-    /// 0 mean all), query everything after the second <c>/</c>, at most <see cref="MaxQuery"/> code points.
+    /// 0 mean all) or <c>h</c> (<see cref="HomeFolder"/>, every macro not in a plain folder), query everything after the second <c>/</c>, at most <see cref="MaxQuery"/> code points.
     /// </summary>
     public static bool TryParseAsk(string value, out int start, out int folder, out string query)
     {
@@ -93,7 +101,11 @@ internal static class MacroWire
         }
 
         var number = 0;
-        if (parts[1].Length > 0)
+        if (parts[1] == "h")
+        {
+            number = HomeFolder;
+        }
+        else if (parts[1].Length > 0)
         {
             if (parts[1].Length > 2 || !Plain(parts[1]))
             {
@@ -230,6 +242,36 @@ internal static class MacroWire
     /// </summary>
     public static string Folders(IReadOnlyList<MacroFolder> folders) =>
         string.Join('\n', folders.Select(folder => (folder.Scene ? "s" : "f") + Printable(folder.Name)));
+
+    /// <summary>
+    /// TEXT 67 <see cref="TextKind.MacroPreview"/>: for each folder in <see cref="Folders"/> order, the first
+    /// <see cref="PreviewPerFolder"/> whole-list macro indexes in that folder joined by <c>,</c>, folders joined by
+    /// <c>/</c>. An empty folder is an empty field; no folders gives an empty string.
+    /// </summary>
+    public static string Preview(IReadOnlyList<Macro> macros, IReadOnlyList<MacroFolder> folders)
+    {
+        if (folders.Count == 0)
+        {
+            return string.Empty;
+        }
+
+        var lists = new List<string>[folders.Count];
+        for (var f = 0; f < lists.Length; f++)
+        {
+            lists[f] = [];
+        }
+
+        for (var index = 0; index < macros.Count; index++)
+        {
+            var number = Number(folders, macros[index].Folder);
+            if (number >= 1 && lists[number - 1].Count < PreviewPerFolder)
+            {
+                lists[number - 1].Add(index.ToString(CultureInfo.InvariantCulture));
+            }
+        }
+
+        return string.Join('/', lists.Select(list => string.Join(',', list)));
+    }
 
     /// <summary>TEXT 46 <see cref="TextKind.SceneRun"/>: exactly a decimal 1..12 with no sign, space or leading zero.</summary>
     public static bool TryParseScene(string value, out int folder)

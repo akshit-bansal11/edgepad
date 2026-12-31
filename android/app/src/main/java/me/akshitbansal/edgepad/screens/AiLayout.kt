@@ -132,6 +132,7 @@ object TileContrast {
     private const val NEAR_BLACK = 0xFF111111.toInt()
     private const val WHITE = 0xFFFFFFFF.toInt()
     private const val LOW = 1.6
+    private const val ICON = 3.0
 
     /** The letter colour that reads on [tile]: white on a dark tile, near-black on a light one. */
     fun letter(tile: Int): Int = if (ratio(tile, WHITE) >= ratio(tile, NEAR_BLACK)) WHITE else NEAR_BLACK
@@ -141,6 +142,30 @@ object TileContrast {
         tile: Int,
         ground: Int,
     ): Boolean = ratio(tile, ground) < LOW
+
+    /** Whether a picture of the colour [icon] is too faint on [ground] to be left bare on it. */
+    fun needsDisc(
+        icon: Int,
+        ground: Int,
+    ): Boolean = ratio(icon, ground) < ICON
+
+    /** The colour [pixels] come to, each counted by how opaque it is; null when none of them shows. */
+    fun average(pixels: IntArray): Int? {
+        var alpha = 0L
+        var red = 0L
+        var green = 0L
+        var blue = 0L
+        for (pixel in pixels) {
+            val a = (pixel ushr 24).toLong()
+            alpha += a
+            red += a * ((pixel shr 16) and 0xFF)
+            green += a * ((pixel shr 8) and 0xFF)
+            blue += a * (pixel and 0xFF)
+        }
+        if (alpha == 0L) return null
+        return (0xFF shl 24) or ((red / alpha).toInt() shl 16) or ((green / alpha).toInt() shl 8) or
+            (blue / alpha).toInt()
+    }
 
     private fun ratio(
         a: Int,

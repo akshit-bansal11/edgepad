@@ -28,6 +28,11 @@ class KeyboardLayoutsTest {
     }
 
     @Test
+    fun noKeyDoesNothingByNameOfLight() {
+        for (layout in layouts) assertTrue("${layout.size}", caps(layout).none { it.label == "Light" })
+    }
+
+    @Test
     fun aTallKeyHasASpacerOfItsWidthUnderIt() {
         for (layout in layouts) {
             layout.rows.forEachIndexed { i, row ->

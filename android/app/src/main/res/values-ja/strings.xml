@@ -3,14 +3,17 @@
 
   <!-- Finding the laptop -->
   <string name="pairing_title">デバイス</string>
-  <string name="paired_laptops">ノートPC</string>
-  <string name="device_connected_via">%1$sで接続中</string>
+  <string name="device_connected">接続中</string>
+  <string name="device_active_connected">操作中 · 接続中</string>
+  <string name="device_use">%1$sを使う</string>
+  <string name="device_answer">応答する</string>
+  <string name="device_add_or_find">追加と検索</string>
+  <string name="usb_tether_on">USBテザリングをオンにする</string>
   <string name="device_remembered">登録済み</string>
   <string name="device_connecting">接続中…</string>
   <string name="device_reconnecting">再接続中…</string>
   <string name="device_failed">接続できませんでした</string>
   <string name="device_asking">確認を待っています。タップして応答してください。</string>
-  <string name="device_active">操作中</string>
   <string name="device_make_active">操作先にする</string>
   <string name="device_disconnect">切断</string>
   <string name="device_disconnect_all">すべて切断</string>
@@ -20,7 +23,6 @@
   <string name="more_ways">ほかの接続方法</string>
   <string name="not_now">あとで</string>
   <string name="device_connect">接続</string>
-  <string name="connect_via">%2$sに%1$sで接続</string>
   <string name="device_rtt">%1$.0fms</string>
   <string name="add_by_address">アドレスで追加</string>
   <string name="address_connect">接続</string>
@@ -36,7 +38,7 @@
   <string name="bluetooth_tap_off">Bluetoothがオフです。このノートPCに接続するには、オンにしてください。</string>
   <string name="refresh">リストを更新</string>
   <string name="bluetooth_off">Bluetooth がオフです。オンにしてからノートPCをペア設定してください。</string>
-  <string name="usb_cable_tether_off">ケーブルを接続しました。USBテザリングをオンにしてください。</string>
+  <string name="usb_cable_tether_off">ケーブルを接続しました。</string>
   <string name="status_no_wifi">Wi-Fiに接続されていません。</string>
   <string name="status_searched_wifi">Wi-Fiネットワークを検索しましたが、応答したノートPCはありませんでした。</string>
   <string name="status_searched_usb">USBテザリングを検索しましたが、応答したノートPCはありませんでした。</string>
@@ -58,7 +60,7 @@
   <string name="link_unreachable_network">ノートPCが応答しませんでした。ノートPCでEdgepadが動作していて、Edgepadメニューの「Wi-FiおよびUSB接続」がオンになっていることを確認してください。</string>
   <string name="link_mismatch">%1$sのEdgepadとこのアプリは、リリースが異なります。どちらも同じリリースのものをインストールしてください。</string>
   <string name="link_mismatch_laptop_older">%1$sのEdgepadは、このアプリより古いバージョンです。ノートPCのEdgepadをアップデートしてください。両方を同じリリースにする必要があります。</string>
-  <string name="link_mismatch_phone_older">このアプリは、%1$sのEdgepadより古いバージョンです。システム設定 › アップデートで、このアプリをアップデートしてください。両方を同じリリースにする必要があります。</string>
+  <string name="link_mismatch_phone_older">このアプリは、%1$sのEdgepadより古いバージョンです。設定 › Edgepadについて › アップデートで、このアプリをアップデートしてください。両方を同じリリースにする必要があります。</string>
   <string name="link_unexpected">ノートPCが、Edgepadのハンドシェイクとは異なる応答を返しました。</string>
   <string name="link_no_permission">「付近のデバイス」の許可がオフになりました。</string>
   <string name="link_no_answer">ノートPCは接続を受け付けましたが、応答がありませんでした。ノートPCでEdgepadが動作していることを確認して、もう一度お試しください。</string>
@@ -90,7 +92,6 @@
   <string name="pair_title">ペアリングコード</string>
   <string name="pair_body">このコードを%1$sのEdgepadに入力してください。ノートPCにウィンドウが開きます。開かない場合は、ノートPCのEdgepadメニューを開いてください。</string>
   <string name="pair_new_code">新しいコードを取得</string>
-  <string name="device_more">その他</string>
   <string name="device_more_named">%1$sのその他の操作</string>
   <string name="pair_cancelled">ペアリングをキャンセルしました。ノートPCをタップして、もう一度お試しください。</string>
   <string name="pair_code_spoken">ペアリングコード：%1$s</string>
@@ -136,7 +137,7 @@
   <string name="clipboard_share">クリップボードを共有</string>
   <string name="clipboard_share_caption">一方でコピーして、もう一方で貼り付けます。テキストと画像に対応しています。このスマホから送るには、コピーしてからEdgepadに戻ってください。</string>
   <string name="sharing_title">はじめに</string>
-  <string name="sharing_body">クリップボードの共有はオフ、接続の維持はオンです。あとからシステム設定で変更できます。</string>
+  <string name="sharing_body">クリップボードの共有はオフ、接続の維持はオンです。あとから設定で変更できます。</string>
   <string name="sharing_continue">開始</string>
   <string name="corner_top_left">左上</string>
   <string name="corner_top_right">右上</string>
@@ -307,7 +308,12 @@
   <string name="updates_release_notes">リリースノート</string>
   <string name="update_available">アップデートあり</string>
   <string name="licences_title">ライセンス</string>
-  <string name="licences_body">Lato（書体）：SIL Open Font License 1.1\nLucide（アイコン）：ISC License\nFeather: MIT License.\nAndroidSVG（プレーヤーのロゴの描画）：Apache License 2.0\nZXing（QRコードの読み取り）：Apache License 2.0\nCameraX（カメラ）：Apache License 2.0</string>
+  <string name="licences_use_lato">書体</string>
+  <string name="licences_use_lucide">アイコン</string>
+  <string name="licences_use_feather">Lucide の元になったアイコン</string>
+  <string name="licences_use_svg">プレーヤーのロゴの描画</string>
+  <string name="licences_use_zxing">QRコードの読み取り</string>
+  <string name="licences_use_camerax">カメラ</string>
   <string name="about_sends">このスマホが送信するのは、github.comへのアップデート確認と、ユーザーが選んだアップデートのダウンロードだけです。ノートPCアプリが接続する先とタイミングは「Edgepadが使うもの」に記載されています。</string>
   <string name="updates_install_failed">アップデートをインストールできませんでした。リリースページからダウンロードして、手動でインストールしてください。</string>
   <string name="settings_version">Edgepad %1$s · プロトコル %2$d</string>
@@ -413,6 +419,7 @@
   <string name="capture_stop">録画を停止</string>
   <string name="capture_recording">ノートPCで録画中です。「録画を停止」をタップして終了します。保存先が「スマホ」の場合は、そのときファイルが届きます。</string>
   <string name="capture_sent">ノートPCに送信しました：%1$s</string>
+  <string name="capture_done">✓ 送信済み</string>
   <string name="capture_drag_caption">ドラッグして範囲を選択</string>
   <string name="capture_save_laptop">ノートPC</string>
   <string name="capture_receiving">%1$sを受信中 %2$d%%</string>
@@ -422,6 +429,7 @@
   <string name="capture_write_failed">ここにキャプチャを保存できませんでした。ノートPCにはそのまま残っています。</string>
   <string name="capture_too_large">大きすぎて送信できません。ノートPCにはそのまま残っています。</string>
   <string name="capture_not_found">ノートPCに新しいキャプチャが見つからなかったため、何も送信されませんでした。</string>
+  <string name="capture_screen_off">キャプチャはパソコンに残りました。スマートフォンはこの画面を表示できません。</string>
   <string name="capture_send_failed">ノートPCがキャプチャを送信できませんでした。ノートPCにはそのまま残っています。</string>
   <string name="controls_annotate">書き込み</string>
   <string name="controls_power">電源</string>
@@ -521,10 +529,8 @@
   <string name="apps_failed">ノートPCが追加できませんでした。</string>
   <string name="input_blocked">%1$sはまだ入力を受け付けられません。ノートPCでEdgepadを許可してください。許可するとすぐに使えるようになります。</string>
   <string name="battery_title">バッテリー</string>
-  <string name="battery_in_use">使用中</string>
   <string name="battery_this_phone">このスマホ</string>
   <string name="battery_charging">充電中</string>
-  <string name="battery_low">残りわずか</string>
   <string name="battery_spoken">%1$s %2$s</string>
   <string name="battery_spoken_charging">%1$s %2$s、充電中</string>
   <string name="battery_spoken_low">%1$s %2$s、残りわずか</string>
@@ -615,13 +621,16 @@
   <string name="auto_lock_unavailable">自分でロックできるノートパソコンに接続してください。</string>
   <string name="whats_new_title">新機能</string>
   <string name="whats_new_done">閉じる</string>
-  <string name="whats_new_542_looks">すべてのオーバーレイに新しいスタイルが加わりました。フォント、サイズ、レイアウト、色をそれぞれ設定できます。</string>
-  <string name="whats_new_542_widgets">オーバーレイをホーム画面にウィジェットとして置けます。それぞれ個別に設定できます。</string>
-  <string name="whats_new_542_qr">QRコードでペアリングするには、まずノートPCで「QRコードでペアリング」をオンにしてください。</string>
+  <string name="whats_new_600_screens">ノートPCの画面をスマホで、スマホの画面をWindowsのノートPCで見られます。</string>
+  <string name="whats_new_600_webcam">Windows 11では、スマホをウェブカメラとして使えます。</string>
+  <string name="whats_new_600_gamepads">WindowsとLinuxでは、2台のスマホを2つのゲームパッドにできます。</string>
+  <string name="whats_new_600_transfers">Wi-FiとUSBでのファイル転送が速くなりました。</string>
+  <string name="whats_new_600_settings">すべての設定が1か所にまとまり、検索もできます。</string>
   <string name="macros_all">すべて</string>
   <string name="macros_scene_launch">すべて起動</string>
   <string name="macros_scene_show">マクロを表示</string>
   <string name="macros_scene_chip">シーン %1$s</string>
+  <string name="macros_folder_tile">フォルダ %1$s</string>
   <string name="macros_search_hint">マクロを検索</string>
   <string name="macros_scene_icon">アイコンを変更</string>
   <string name="scene_icon_code">コード</string>
@@ -641,8 +650,14 @@
   <string name="annotate_peek">ノートPCの画面</string>
   <string name="annotate_peek_refresh">更新</string>
   <string name="scan_qr">QRをスキャン</string>
+  <string name="scan_camera_failed">カメラを開けませんでした。代わりにコードを入力してください。</string>
   <string name="type_a_code">コードを入力</string>
   <string name="link_qr_gone">このQRコードは使用済みか、有効期限が切れています。ノートPCで新しいコードを表示してください。</string>
   <string name="qr_other_address">このQRコードは、ペアリング済みのノートPCとは別のアドレスを示しています。使用しませんでした。</string>
   <string name="camera_denied">Edgepadのカメラへのアクセスがオフです。Androidの設定で許可するか、コードを入力してください。</string>
+  <string name="clipboard_too_large">コピーしたテキストは%1$dMBを超えているため、送信されませんでした。</string>
+  <string name="display_share_no_sound">このスマートフォンの音声には Android 10 が必要です。</string>
+  <string name="save_access_refused">Android 9 でファイルを保存するには、ストレージへのアクセスを許可してください。</string>
+  <string name="uses_perm_storage_title">ストレージ（Android 9）</string>
+  <string name="uses_perm_storage_body">ノートPCから届くファイル、キャプチャ、写真、録画を Downloads、Pictures、Movies に保存します。最初の保存時に確認します。Android 10 以降では権限は不要です。</string>
 </resources>

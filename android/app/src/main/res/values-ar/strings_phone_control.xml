@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="phone_control">التحكم من الحاسوب المحمول</string>
+  <string name="phone_control_about">يتيح لحاسوبك المحمول المقترن النقر والتمرير والكتابة على هذا الهاتف أثناء عرضه للشاشة. يعمل حينها فقط، ولا يُحفظ شيء.</string>
+  <string name="phone_control_sheet">يمكن لحاسوبك المحمول النقر والتمرير والكتابة على هذا الهاتف أثناء عرضه للشاشة. يطلب Android تشغيل ذلك من إمكانية الوصول.</string>
+  <string name="phone_control_restricted">إذا ظهرت رسالة «إعداد مقيَّد»: من معلومات تطبيق Edgepad افتح القائمة واضغط على السماح بالإعدادات المحظورة.</string>
+  <string name="phone_control_open">فتح إعدادات إمكانية الوصول</string>
+  <string name="phone_control_reach">من يستخدم الحاسوب المحمول يستطيع أن يفعل على هذا الهاتف ما تستطيع فعله، أثناء عرض شاشته.</string>
+  <string name="phone_control_next">يبدأ مع المشاركة التالية.</string>
+</resources>

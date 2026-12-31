@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="controls_displays">Schermi</string>
   <string name="display_needs_network">Serve Wi-Fi o USB</string>
   <string name="display_screen">Schermo del portatile</string>
   <string name="display_connecting">Connessione…</string>
@@ -22,4 +21,10 @@
   <string name="display_uses_title">Mostrare lo schermo di questo telefono</string>
   <string name="display_uses_body">Invia lo schermo di questo telefono al portatile, solo dopo che tocchi il pulsante e accetti la richiesta di Android, con una notifica per interrompere.</string>
   <string name="display_window_busy">La finestra del portatile sta mostrando altro</string>
+  <string name="display_sound">Audio del portatile</string>
+  <string name="display_sound_on">Attivo</string>
+  <string name="display_sound_off">Disattivato</string>
+  <string name="display_sharing_sound">Questo telefono è mostrato e ne viene inviato l’audio</string>
+  <string name="uses_perm_sound_title">Audio di questo telefono</string>
+  <string name="uses_perm_sound_body">Invia ciò che il telefono riproduce, solo mentre lo schermo è condiviso e il portatile lo chiede. Il microfono non viene mai aperto.</string>
 </resources>

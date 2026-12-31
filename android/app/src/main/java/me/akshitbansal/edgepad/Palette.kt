@@ -113,6 +113,10 @@ object Type {
     /** A top-level screen's large title. */
     const val LARGE_TITLE = 32f
 
+    /** A moving title's small form in the bar, and the least it shrinks to before an ellipsis. */
+    const val SMALL_TITLE = 18f
+    const val TITLE_MIN = 12f
+
     /** The value beside a row. */
     const val VALUE = 15f
 
@@ -134,16 +138,20 @@ object Type {
 }
 
 /**
- * The motion durations, in ms, none over 400: press, reveal, scene (UX-27, DES-D07). Every animator takes one of
- * these through [ms] and every ambient loop starts only when [enabled]. Both are the one switch for Remove
+ * The motion durations, in ms: press, reveal, scene. Faster than the house ceilings of UX-27 (160, 300, 400) by the
+ * owner's decision of 2026-12-28. What is not a move between places keeps a length of its own. Every animator takes
+ * one of these through [ms] and every ambient loop starts only when [enabled]. Both are the one switch for Remove
  * animations (the Accessibility page, mirrored into [removed]) and for the system's animation scale at 0.
  */
 object Motion {
-    const val PRESS = 160L
-    const val REVEAL = 300L
-    const val SCENE = 400L
+    const val PRESS = 120L
+    const val REVEAL = 180L
+    const val SCENE = 220L
 
-    /** Remove animations: nothing in the app moves, fades or grows. */
+    /**
+     * Remove animations: nothing in the app moves or grows. The one thing that still fades is the reconnecting
+     * loader's slow dim and brighten, which is its reduced version.
+     */
     @Volatile var removed = false
 
     /** Whether anything may animate at all. */

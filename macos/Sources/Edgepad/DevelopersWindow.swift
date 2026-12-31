@@ -215,6 +215,7 @@ final class DevelopersWindow: NSObject, NSWindowDelegate {
         case .connected, .restartSessions:
             return tr(
                 "Integrations_Connected", "Connected · last heard %1$@", heard(hooks.lastHeard(provider.id)))
+        case .failed: return tr("Integrations_CouldNotConnect", "Could not connect")
         default: return tr("Integrations_NotConnected", "Not connected")
         }
     }

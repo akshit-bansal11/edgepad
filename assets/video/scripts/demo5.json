@@ -3,7 +3,7 @@
   "title": "Edgepad 5: the demo",
   "aspect": "16x9",
   "gap": 0.6,
-  "holds": { "2": 0.4, "9": 2.0, "22": 3.0 },
+  "holds": { "2": 0.4, "9": 2.0 },
   "poster_line": 9,
   "duck_hold": 9,
   "chapters": [
@@ -43,9 +43,6 @@
     { "title": "Straight talk", "energy": 0.45, "lines": [
       "No account. No server. Your phone talks straight to your laptop, over Bluetooth, Wi-Fi or USB.",
       "Windows is tested on real hardware. Mac and Linux are newer, so tell us on GitHub when something's off."
-    ]},
-    { "title": "Next", "energy": 0.9, "lines": [
-      "Coming in Edgepad six: screen mirroring, and remote access."
     ]},
     { "title": "Get it", "energy": 1, "lines": [
       "Edgepad. Free and open source, on GitHub.",

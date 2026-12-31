@@ -2,14 +2,17 @@
 <resources>
   <!-- Finding the laptop -->
   <string name="pairing_title">Cihazlar</string>
-  <string name="paired_laptops">Bilgisayarlar</string>
-  <string name="device_connected_via">%1$s ile bağlı</string>
+  <string name="device_connected">Bağlı</string>
+  <string name="device_active_connected">Etkin · bağlı</string>
+  <string name="device_use">%1$s kullan</string>
+  <string name="device_answer">Yanıtla</string>
+  <string name="device_add_or_find">Ekle veya bul</string>
+  <string name="usb_tether_on">USB ile internet paylaşımını aç</string>
   <string name="device_remembered">Kayıtlı</string>
   <string name="device_connecting">Bağlanıyor…</string>
   <string name="device_reconnecting">Yeniden bağlanıyor…</string>
   <string name="device_failed">Bağlanılamadı</string>
   <string name="device_asking">Yanıtınız bekleniyor. Yanıtlamak için dokunun.</string>
-  <string name="device_active">Etkin</string>
   <string name="device_make_active">Etkin yap</string>
   <string name="device_disconnect">Bağlantıyı kes</string>
   <string name="device_disconnect_all">Tüm bağlantıları kes</string>
@@ -19,7 +22,6 @@
   <string name="more_ways">Diğer bağlanma yolları</string>
   <string name="not_now">Şimdi değil</string>
   <string name="device_connect">Bağlan</string>
-  <string name="connect_via">%2$s: %1$s ile bağlan</string>
   <string name="device_rtt">%1$.0f ms</string>
   <string name="add_by_address">Adresle ekle</string>
   <string name="address_connect">Bağlan</string>
@@ -35,7 +37,7 @@
   <string name="bluetooth_tap_off">Bluetooth kapalı. Bu bilgisayara bağlanmak için açın.</string>
   <string name="refresh">Listeyi yenile</string>
   <string name="bluetooth_off">Bluetooth kapalı. Aç, sonra bilgisayarını eşle.</string>
-  <string name="usb_cable_tether_off">Kablo bağlı. USB ile internet paylaşımını aç.</string>
+  <string name="usb_cable_tether_off">Kablo bağlı.</string>
   <string name="status_no_wifi">Wi-Fi’ye bağlı değil.</string>
   <string name="status_searched_wifi">Wi-Fi ağınız tarandı; hiçbir bilgisayar yanıt vermedi.</string>
   <string name="status_searched_usb">USB ile internet paylaşımı tarandı; hiçbir bilgisayar yanıt vermedi.</string>
@@ -57,7 +59,7 @@
   <string name="link_unreachable_network">Bilgisayar yanıt vermedi. Üzerinde Edgepad’in çalıştığını ve Edgepad menüsünde Wi-Fi ve USB bağlantılarının açık olduğunu kontrol edin.</string>
   <string name="link_mismatch">%1$s üzerindeki Edgepad ile bu uygulama farklı sürümlerden. İkisini de aynı sürümden yükleyin.</string>
   <string name="link_mismatch_laptop_older">%1$s üzerindeki Edgepad bu uygulamadan daha eski. Bilgisayardaki Edgepad’i güncelleyin. İki yarı da aynı sürümden olmalı.</string>
-  <string name="link_mismatch_phone_older">Bu uygulama, %1$s üzerindeki Edgepad’den daha eski. Bu uygulamayı Sistem ayarları › Güncellemeler bölümünden güncelleyin. İki yarı da aynı sürümden olmalı.</string>
+  <string name="link_mismatch_phone_older">Bu uygulama, %1$s üzerindeki Edgepad’den daha eski. Bu uygulamayı Ayarlar › Edgepad hakkında › Güncellemeler bölümünden güncelleyin. İki yarı da aynı sürümden olmalı.</string>
   <string name="link_unexpected">Bilgisayar, Edgepad’in el sıkışması yerine başka bir yanıt verdi.</string>
   <string name="link_no_permission">Yakındaki cihazlar izni kapatıldı.</string>
   <string name="link_no_answer">Bilgisayar bağlantıyı kabul etti ama hiç yanıt vermedi. Orada Edgepad’in çalıştığını kontrol edip tekrar deneyin.</string>
@@ -89,7 +91,6 @@
   <string name="pair_title">Eşleştirme kodu</string>
   <string name="pair_body">Bu kodu %1$s üzerindeki Edgepad’e yazın. Bilgisayarda bir pencere açılır; açılmazsa oradaki Edgepad menüsünü açın.</string>
   <string name="pair_new_code">Yeni kod al</string>
-  <string name="device_more">Diğer</string>
   <string name="device_more_named">%1$s için diğer işlemler</string>
   <string name="pair_cancelled">Eşleştirme iptal edildi. Yeniden denemek için bilgisayara dokunun.</string>
   <string name="pair_code_spoken">Eşleştirme kodu: %1$s</string>
@@ -136,7 +137,7 @@
   <string name="clipboard_share">Panoyu paylaş</string>
   <string name="clipboard_share_caption">Birinde kopyalayın, ötekine yapıştırın: metin ve resimler. Bu telefondan göndermek için kopyalayın, sonra Edgepad’e dönün.</string>
   <string name="sharing_title">Başlamadan önce</string>
-  <string name="sharing_body">Pano paylaşımı kapalı, bağlı kalma açık. Daha sonra Sistem ayarlarından değiştirebilirsiniz.</string>
+  <string name="sharing_body">Pano paylaşımı kapalı, bağlı kalma açık. Daha sonra Ayarlardan değiştirebilirsiniz.</string>
   <string name="sharing_continue">Başla</string>
   <string name="corner_top_left">Sol üst</string>
   <string name="corner_top_right">Sağ üst</string>
@@ -308,7 +309,12 @@
   <string name="updates_release_notes">Sürüm notları</string>
   <string name="update_available">Güncelleme var</string>
   <string name="licences_title">Lisanslar</string>
-  <string name="licences_body">Lato, yazı tipi: SIL Open Font License 1.1.\nLucide, simgeler: ISC License.\nFeather: MIT License.\nAndroidSVG, oynatıcı logolarını çizer: Apache License 2.0.\nZXing, QR kodunu okur: Apache License 2.0.\nCameraX, kamera: Apache License 2.0.</string>
+  <string name="licences_use_lato">Yazı tipi</string>
+  <string name="licences_use_lucide">Simgeler</string>
+  <string name="licences_use_feather">Lucide’ın temel aldığı simgeler</string>
+  <string name="licences_use_svg">Oynatıcı logolarını çizer</string>
+  <string name="licences_use_zxing">QR kodunu okur</string>
+  <string name="licences_use_camerax">Kamera</string>
   <string name="about_sends">Bu telefon yalnızca github.com’a güncelleme denetimi ve indirmeyi seçtiğiniz bir güncellemeyi gönderir. Laptop uygulamasının nelere ve ne zaman eriştiği Edgepad’in kullandıkları bölümünde listelenir.</string>
   <string name="updates_install_failed">Güncelleme yüklenemedi. Sürüm sayfasından indirip elle yükleyin.</string>
   <string name="settings_version">Edgepad %1$s · protokol %2$d</string>
@@ -410,6 +416,7 @@
   <string name="capture_stop">Kaydı durdur</string>
   <string name="capture_recording">Bilgisayarda kayıt sürüyor. Bitirmek için “Kaydı durdur” düğmesine dokunun; “Kaydedilecek yer” olarak Telefon seçiliyse dosya o zaman gelir.</string>
   <string name="capture_sent">Bilgisayara gönderildi: %1$s</string>
+  <string name="capture_done">✓ Gönderildi</string>
   <string name="capture_drag_caption">Alanı seçmek için sürükleyin</string>
   <string name="capture_save_laptop">Bilgisayar</string>
   <string name="capture_receiving">Alınıyor: %1$s, %%%2$d</string>
@@ -419,6 +426,7 @@
   <string name="capture_write_failed">Yakalama buraya kaydedilemedi. Hâlâ bilgisayarda duruyor.</string>
   <string name="capture_too_large">Göndermek için çok büyük. Hâlâ bilgisayarda duruyor.</string>
   <string name="capture_not_found">Bilgisayarda yeni bir yakalama bulunamadı, bu yüzden hiçbir şey gönderilmedi.</string>
+  <string name="capture_screen_off">Görüntü dizüstünde kaldı: telefonlar ekranını göremez.</string>
   <string name="capture_send_failed">Bilgisayar yakalamayı gönderemedi. Hâlâ bilgisayarda duruyor.</string>
   <string name="controls_annotate">Çizim</string>
   <string name="controls_power">Güç</string>
@@ -518,10 +526,8 @@
   <string name="apps_failed">Bilgisayar ekleyemedi.</string>
   <string name="input_blocked">%1$s henüz girişi kabul edemiyor. Bilgisayarda Edgepad’e izin verin; izin verir vermez çalışır.</string>
   <string name="battery_title">Piller</string>
-  <string name="battery_in_use">Kullanımda</string>
   <string name="battery_this_phone">Bu telefon</string>
   <string name="battery_charging">şarj oluyor</string>
-  <string name="battery_low">düşük</string>
   <string name="battery_spoken">%1$s %2$s</string>
   <string name="battery_spoken_charging">%1$s %2$s, şarj oluyor</string>
   <string name="battery_spoken_low">%1$s %2$s, düşük</string>
@@ -623,13 +629,16 @@
   <string name="auto_lock_unavailable">Kendini kilitleyebilen bir dizüstü bilgisayar bağlayın.</string>
   <string name="whats_new_title">Yenilikler</string>
   <string name="whats_new_done">Kapat</string>
-  <string name="whats_new_542_looks">Her katmanın kendi yazı tipi, boyutu, düzeni ve renkleriyle yeni stilleri var.</string>
-  <string name="whats_new_542_widgets">Katmanlar ana ekranınıza, her biri kendi ayarlarıyla, widget olarak eklenebilir.</string>
-  <string name="whats_new_542_qr">QR kodla eşleştirmek için önce dizüstü bilgisayarda “QR koduyla eşleştir” seçeneğini açın.</string>
+  <string name="whats_new_600_screens">Bilgisayarının ekranını telefonda, telefonunun ekranını Windows bilgisayarda gör.</string>
+  <string name="whats_new_600_webcam">Windows 11’de telefonunu web kamerası olarak kullan.</string>
+  <string name="whats_new_600_gamepads">Windows ve Linux’ta iki telefon iki oyun kumandası olabilir.</string>
+  <string name="whats_new_600_transfers">Dosyalar Wi-Fi ve USB ile daha hızlı aktarılır.</string>
+  <string name="whats_new_600_settings">Tüm ayarlar tek yerde, aramayla birlikte.</string>
   <string name="macros_all">Tümü</string>
   <string name="macros_scene_launch">Tümünü başlat</string>
   <string name="macros_scene_show">Makroları göster</string>
   <string name="macros_scene_chip">Sahne %1$s</string>
+  <string name="macros_folder_tile">Klasör %1$s</string>
   <string name="macros_search_hint">Makro ara</string>
   <string name="macros_scene_icon">Simgeyi değiştir</string>
   <string name="scene_icon_code">Kod</string>
@@ -649,8 +658,14 @@
   <string name="annotate_peek">Bilgisayar ekranı</string>
   <string name="annotate_peek_refresh">Yenile</string>
   <string name="scan_qr">QR tara</string>
+  <string name="scan_camera_failed">Kamera açılamadı. Bunun yerine kodu yazın.</string>
   <string name="type_a_code">Kod yaz</string>
   <string name="link_qr_gone">Bu QR kodu daha önce kullanıldı veya süresi doldu. Dizüstü bilgisayarda yeni bir tane göster.</string>
   <string name="qr_other_address">Bu QR kodu, zaten eşleştirdiğin bir dizüstü bilgisayar için farklı bir adres veriyor. Kullanılmadı.</string>
   <string name="camera_denied">Edgepad için kamera erişimi kapalı. Android ayarlarından izin ver veya kodu yaz.</string>
+  <string name="clipboard_too_large">Kopyalanan metin gönderilmedi. Sınır: %1$d MB.</string>
+  <string name="display_share_no_sound">Bu telefonun sesi için Android 10 gerekir.</string>
+  <string name="save_access_refused">Android 9\'da dosya kaydetmek için depolama erişimine izin verin.</string>
+  <string name="uses_perm_storage_title">Depolama (Android 9)</string>
+  <string name="uses_perm_storage_body">Bilgisayarın gönderdiklerini, ekran görüntülerini, fotoğrafları ve kayıtları Downloads, Pictures ve Movies klasörlerine kaydeder. İlk kayıtta sorulur; Android 10 ve sonrası bunun için izin istemez.</string>
 </resources>

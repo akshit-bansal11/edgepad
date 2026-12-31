@@ -50,6 +50,16 @@ final class PinStoreTests: XCTestCase {
         XCTAssertFalse(store.required(phone))
     }
 
+    func testAnEmptyFileIsDamagedNotNoPin() throws {
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        try "".write(toFile: securityFile, atomically: true, encoding: .utf8)
+        let store = newStore()
+
+        XCTAssertEqual(store.level, 3)
+        XCTAssertTrue(store.hasPin)
+        XCTAssertTrue(store.required(phone))
+    }
+
     func testTheHashVerifiesAndAWrongPinFails() throws {
         let store = makeStore(level: 3)
 

@@ -1,4 +1,6 @@
 using Edgepad.Dispatch;
+using Edgepad.Injection;
+using Edgepad.Input;
 using Edgepad.Macros;
 using Edgepad.Platform;
 using Edgepad.Protocol;
@@ -39,6 +41,88 @@ public sealed class ScreenLockTests
     }
 
     [Fact]
+    public void AHungScreenSaverIsNotAskedForEveryInput()
+    {
+        long now = 0;
+        var asked = 0;
+        var sessions = 0;
+        using var screen = new ScreenLock(
+            250,
+            () => now,
+            () =>
+            {
+                sessions++;
+                return Properties("active", false);
+            },
+            () =>
+            {
+                asked++;
+                now += 2000;
+                return null;
+            });
+
+        Assert.False(screen.Locked());
+        Assert.False(screen.Locked());
+        Assert.Equal(1, sessions);
+
+        now += 250;
+        Assert.False(screen.Locked());
+        Assert.Equal(2, sessions);
+        Assert.Equal(1, asked);
+
+        now += 10_000;
+        Assert.False(screen.Locked());
+        Assert.Equal(2, asked);
+    }
+
+    [Fact]
+    public void ASlowLockedAnswerStillCountsWhileTheScreenSaverIsLeftOut()
+    {
+        long now = 0;
+        var asked = 0;
+        using var screen = new ScreenLock(
+            250,
+            () => now,
+            () => Properties("active", false),
+            () =>
+            {
+                asked++;
+                now += 2000;
+                return asked == 1 ? true : null;
+            });
+
+        Assert.True(screen.Locked());
+
+        now += 250;
+        Assert.True(screen.Locked());
+        Assert.Equal(1, asked);
+
+        now += 10_000;
+        Assert.True(screen.Locked());
+        Assert.Equal(2, asked);
+    }
+
+    [Fact]
+    public void AOneOffQuestionNeverLeavesASlowScreenSaverOut()
+    {
+        long now = 0;
+        var asked = 0;
+        using var screen = new ScreenLock(
+            0,
+            () => now,
+            () => Properties("active", false),
+            () =>
+            {
+                now += 2000;
+                return ++asked > 1;
+            });
+
+        Assert.False(screen.Locked());
+        Assert.True(screen.Locked());
+        Assert.Equal(2, asked);
+    }
+
+    [Fact]
     public void InputIsHeldOnlyWhileAViewIsOpenOnALockedScreen()
     {
         var locked = true;
@@ -72,6 +156,40 @@ public sealed class ScreenLockTests
         dispatcher.Handle(new RunAction((byte)ActionId.MacroBase));
         dispatcher.Handle(new Text((byte)TextKind.SceneRun, "1"));
         Assert.Equal(2, macros.Ran);
+    }
+
+    [Fact]
+    public void AQuestionOnScreenHoldsInputWithNoViewOpen()
+    {
+        var gate = new PromptGate();
+        var macros = new OneMacro();
+        using var platform = new LinuxPlatform(() => false, gate);
+        var dispatcher = new Dispatcher(platform, macros);
+
+        var question = gate.Open();
+        dispatcher.Handle(new RunAction((byte)ActionId.MacroBase));
+        Assert.True(platform.InputHeld);
+        Assert.Equal(0, macros.Ran);
+
+        question.Dispose();
+        dispatcher.Handle(new RunAction((byte)ActionId.MacroBase));
+        Assert.Equal(1, macros.Ran);
+    }
+
+    [Fact]
+    public void AQuestionLetsGoOfWhatIsDownAndTakesNoNewPress()
+    {
+        var gate = new PromptGate();
+        using var input = new LinuxInput(gate);
+        input.Key(0x41, true);
+        input.Button(0, true);
+        Assert.Equal(2, input.HeldCount);
+
+        using var question = gate.Open();
+        Assert.Equal(0, input.HeldCount);
+
+        input.Key(0x41, true);
+        Assert.Equal(0, input.HeldCount);
     }
 
     [Theory]

@@ -61,6 +61,10 @@ public final class CodexWatcher {
     private var tracked: [String: Tracked] = [:]
     private var tails: [String: (size: Int64, stamp: Int64, tail: RolloutTail)] = [:]
     private var cache: [String: CacheEntry] = [:]
+    /// What resumed sessions had used before today.
+    private var earlier: [String: (size: Int64, stamp: Int64, day: Date, totals: RolloutTotals)] = [:]
+    private var weekStart: [String: (day: Date, totals: RolloutTotals)] = [:]
+    private var monthStart: [String: (day: Date, totals: RolloutTotals)] = [:]
     private var timer: Stoppable?
     private var watch = 0
     private var usageIn = 0
@@ -261,29 +265,43 @@ public final class CodexWatcher {
         var centsMonth: Int64 = 0
         var anyUnpriced = false
         var live = Set<String>()
-        var day = start30
-        while day <= today {
-            for file in rollouts(dayDir(day)) {
-                let totals = totalsOf(file, &live)
-                if totals.input == 0 && totals.output == 0 { continue }
-                var cents: Int64 = 0
-                if let price = OpenAiPrices.price(totals.model) {
-                    cents = OpenAiPrices.cents(price, totals)
-                } else {
-                    anyUnpriced = true
-                }
+        for (day, file) in spendRollouts(start30, today) {
+            let totals = totalsOf(file, &live)
+            if totals.input == 0 && totals.output == 0 { continue }
+            var cents: Int64 = 0
+            if let price = OpenAiPrices.price(totals.model) {
+                cents = OpenAiPrices.cents(price, totals)
+            } else {
+                anyUnpriced = true
+            }
+            if day >= start30 {
                 tokMonth += totals.tokens
                 centsMonth += cents
-                if day >= start7 {
-                    tokWeek += totals.tokens
-                    centsWeek += cents
-                }
-                if day == today {
-                    tokDay += totals.tokens
-                    centsDay += cents
-                }
+            } else if let before = totalsBefore(file, start30, &monthStart) {
+                tokMonth += max(0, totals.tokens - before.tokens)
+                let price = OpenAiPrices.price(totals.model)
+                centsMonth += price.map { max(0, cents - OpenAiPrices.cents($0, before)) } ?? 0
             }
-            day = Self.addDays(day, 1)
+            if day >= start7 {
+                tokWeek += totals.tokens
+                centsWeek += cents
+            } else if file.mtime >= start7, let before = totalsBefore(file, start7, &weekStart) {
+                // Begun before the week and used in it: all it used since the week's first midnight.
+                tokWeek += max(0, totals.tokens - before.tokens)
+                let price = OpenAiPrices.price(totals.model)
+                centsWeek += price.map { max(0, cents - OpenAiPrices.cents($0, before)) } ?? 0
+            }
+            if day == today {
+                tokDay += totals.tokens
+                centsDay += cents
+            } else if file.mtime >= today, let before = totalsBefore(file, today) {
+                // Started on an earlier day and used today: today also gets what was used since midnight.
+                let tokens = max(0, totals.tokens - before.tokens)
+                let price = OpenAiPrices.price(totals.model)
+                let spent = price.map { max(0, cents - OpenAiPrices.cents($0, before)) } ?? 0
+                tokDay += tokens
+                centsDay += spent
+            }
         }
         for key in cache.keys where !live.contains(key) {
             cache[key] = nil
@@ -322,6 +340,35 @@ public final class CodexWatcher {
         return totals
     }
 
+    /// Kept by size, time and day, so a resumed file is read through only when it changed.
+    private func totalsBefore(_ file: Rollout, _ day: Date) -> RolloutTotals? {
+        if let hit = earlier[file.path], hit.size == file.size, hit.stamp == file.stamp, hit.day == day {
+            return hit.totals
+        }
+        guard let totals = readBefore(file, day) else { return nil }
+        earlier[file.path] = (file.size, file.stamp, day, totals)
+        return totals
+    }
+
+    /// What the file held before a week's or month's first day, read once a day: what came before no longer changes.
+    private func totalsBefore(
+        _ file: Rollout, _ start: Date, _ held: inout [String: (day: Date, totals: RolloutTotals)]
+    ) -> RolloutTotals? {
+        if let hit = held[file.path], hit.day == start {
+            return hit.totals
+        }
+        guard let totals = readBefore(file, start) else { return nil }
+        held[file.path] = (start, totals)
+        return totals
+    }
+
+    private func readBefore(_ file: Rollout, _ day: Date) -> RolloutTotals? {
+        let format = ISO8601DateFormatter()
+        format.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        guard let source = try? open(file.path) else { return nil }
+        return try? CodexRollout.totals(source, before: format.string(from: day))
+    }
+
     // ---- files
 
     private func tailOf(_ file: Rollout) -> RolloutTail? {
@@ -346,6 +393,26 @@ public final class CodexWatcher {
         let parts = Self.calendar.dateComponents([.year, .month, .day], from: day)
         let name = String(format: "%04ld/%02ld/%02ld", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
         return (sessionsDir as NSString).appendingPathComponent(name)
+    }
+
+    /// The rollouts of the last 30 day folders, and those of older folders written since `from`: a session is filed
+    /// under the day it began. An older file is only listed here, never read.
+    private func spendRollouts(_ from: Date, _ today: Date) -> [(Date, Rollout)] {
+        var found: [(Date, Rollout)] = []
+        let oldest = dayDir(from)
+        for year in Self.numbered(sessionsDir, 4) {
+            for month in Self.numbered(year, 2) {
+                for dir in Self.numbered(month, 2) where dir < oldest {
+                    found += rollouts(dir).filter { $0.mtime >= from }.map { (Date.distantPast, $0) }
+                }
+            }
+        }
+        var day = from
+        while day <= today {
+            found += rollouts(dayDir(day)).map { (day, $0) }
+            day = Self.addDays(day, 1)
+        }
+        return found
     }
 
     /// The newest rollouts first, walking the date folders from the newest down, at most `limit`.

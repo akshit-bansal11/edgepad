@@ -1,9 +1,12 @@
-//! Edgepad's virtual camera: the media source Windows' Frame Server loads.
+//! Edgepad's virtual camera: the media source Windows 11's Frame Server loads, and the DirectShow
+//! filter that any program loads on Windows 10 (`dshow`).
 //!
-//! It runs inside a service, so nothing may panic across COM, and everything that arrives over the
+//! It runs inside a service or somebody else's program, so nothing may panic across COM, and
+//! everything that arrives over the
 //! pipe is untrusted. The structure follows smourier/VCamSample (MIT, see ../../THIRD-PARTY.md).
 
 mod activate;
+mod dshow;
 mod picture;
 mod reader;
 mod source;
@@ -13,7 +16,7 @@ use std::ffi::c_void;
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
-use edgepad_camera_common::CLSID;
+use edgepad_camera_common::{CLSID, FILTER_CLSID};
 use windows::Win32::Foundation::*;
 use windows::Win32::System::Com::{IClassFactory, IClassFactory_Impl};
 use windows::core::{BOOL, Error, GUID, HRESULT, IUnknown, Interface, Ref, Result, implement};
@@ -31,8 +34,11 @@ fn error(code: HRESULT) -> Error {
     Error::from_hresult(code)
 }
 
+/// Makes the DirectShow filter when `filter`, the media source's activation object otherwise.
 #[implement(IClassFactory)]
-struct Factory;
+struct Factory {
+    filter: bool,
+}
 
 impl IClassFactory_Impl for Factory_Impl {
     fn CreateInstance(
@@ -50,9 +56,13 @@ impl IClassFactory_Impl for Factory_Impl {
             if !outer.is_null() {
                 return Err(error(CLASS_E_NOAGGREGATION));
             }
-            let activator = activate::new()?;
+            let object: IUnknown = if self.filter {
+                dshow::new().cast()?
+            } else {
+                activate::new()?.cast()?
+            };
             // SAFETY: as above.
-            unsafe { activator.query(iid, out).ok() }
+            unsafe { object.query(iid, out).ok() }
         })
     }
 
@@ -76,10 +86,11 @@ pub unsafe extern "system" fn DllGetClassObject(
         // SAFETY: checked above; COM's contract makes them valid.
         unsafe {
             *out = std::ptr::null_mut();
-            if *class != CLSID {
+            let filter = *class == FILTER_CLSID;
+            if !filter && *class != CLSID {
                 return Err(error(CLASS_E_CLASSNOTAVAILABLE));
             }
-            let factory: IClassFactory = Factory.into();
+            let factory: IClassFactory = Factory { filter }.into();
             factory.query(iid, out).ok()
         }
     });

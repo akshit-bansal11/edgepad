@@ -2,14 +2,17 @@
 <resources>
   <!-- Finding the laptop -->
   <string name="pairing_title">الأجهزة</string>
-  <string name="paired_laptops">أجهزة اللابتوب</string>
-  <string name="device_connected_via">متصل عبر %1$s</string>
+  <string name="device_connected">متصل</string>
+  <string name="device_active_connected">نشط · متصل</string>
+  <string name="device_use">استخدم %1$s</string>
+  <string name="device_answer">ردّ</string>
+  <string name="device_add_or_find">إضافة أو بحث</string>
+  <string name="usb_tether_on">شغّل التوصيل عبر USB</string>
   <string name="device_remembered">محفوظ</string>
   <string name="device_connecting">جارٍ الاتصال…</string>
   <string name="device_reconnecting">جارٍ إعادة الاتصال…</string>
   <string name="device_failed">تعذّر الاتصال</string>
   <string name="device_asking">في انتظار ردّك. انقر للرد.</string>
-  <string name="device_active">نشط</string>
   <string name="device_make_active">تعيين كنشط</string>
   <string name="device_disconnect">قطع الاتصال</string>
   <string name="device_disconnect_all">قطع اتصال الكل</string>
@@ -19,7 +22,6 @@
   <string name="more_ways">طرق اتصال أخرى</string>
   <string name="not_now">ليس الآن</string>
   <string name="device_connect">اتصال</string>
-  <string name="connect_via">الاتصال بـ %2$s عبر %1$s</string>
   <string name="device_rtt">%1$.0f ms</string>
   <string name="add_by_address">إضافة بالعنوان</string>
   <string name="address_connect">اتصال</string>
@@ -35,7 +37,7 @@
   <string name="bluetooth_tap_off">البلوتوث متوقف. شغّله للاتصال بهذا اللابتوب.</string>
   <string name="refresh">تحديث القائمة</string>
   <string name="bluetooth_off">البلوتوث متوقف. شغّله ثم اقرن اللابتوب.</string>
-  <string name="usb_cable_tether_off">الكبل متصل. شغّل التوصيل عبر USB.</string>
+  <string name="usb_cable_tether_off">الكبل متصل.</string>
   <string name="status_no_wifi">غير متصل بشبكة Wi-Fi.</string>
   <string name="status_searched_wifi">تم البحث في شبكة Wi-Fi ولم يردّ أي لابتوب.</string>
   <string name="status_searched_usb">تم البحث في التوصيل عبر USB ولم يردّ أي لابتوب.</string>
@@ -57,7 +59,7 @@
   <string name="link_unreachable_network">لم يردّ اللابتوب. تأكد من تشغيل Edgepad عليه ومن تفعيل اتصالات Wi-Fi وUSB في قائمة Edgepad.</string>
   <string name="link_mismatch">إصدار Edgepad على %1$s يختلف عن إصدار هذا التطبيق. ثبّت الاثنين من الإصدار نفسه.</string>
   <string name="link_mismatch_laptop_older">إصدار Edgepad على %1$s أقدم من هذا التطبيق. حدّث Edgepad على اللابتوب. يجب أن يكون الطرفان من الإصدار نفسه.</string>
-  <string name="link_mismatch_phone_older">هذا التطبيق أقدم من Edgepad على %1$s. حدّثه من إعدادات النظام › التحديثات. يجب أن يكون الطرفان من الإصدار نفسه.</string>
+  <string name="link_mismatch_phone_older">هذا التطبيق أقدم من Edgepad على %1$s. حدّثه من الإعدادات › حول Edgepad › التحديثات. يجب أن يكون الطرفان من الإصدار نفسه.</string>
   <string name="link_unexpected">ردّ اللابتوب بشيء غير رسالة بدء الاتصال الخاصة بـ Edgepad.</string>
   <string name="link_no_permission">تم إيقاف إذن «الأجهزة المجاورة».</string>
   <string name="link_no_answer">قبل اللابتوب الاتصال ولم يردّ. تأكد من تشغيل Edgepad هناك، ثم أعد المحاولة.</string>
@@ -104,7 +106,6 @@
   <string name="pair_title">رمز الإقران</string>
   <string name="pair_body">اكتب هذا الرمز في Edgepad على %1$s. ستُفتح نافذة على اللابتوب؛ وإن لم تُفتح، فافتح قائمة Edgepad هناك.</string>
   <string name="pair_new_code">الحصول على رمز جديد</string>
-  <string name="device_more">المزيد</string>
   <string name="device_more_named">مزيد من الإجراءات لـ %1$s</string>
   <string name="pair_cancelled">تم إلغاء الإقران. انقر على اللابتوب للمحاولة مجددًا.</string>
   <string name="pair_code_spoken">رمز الإقران: %1$s</string>
@@ -155,7 +156,7 @@
   <string name="clipboard_share">مشاركة الحافظة</string>
   <string name="clipboard_share_caption">انسخ على أحد الجهازين والصق على الآخر: نصوصًا وصورًا. للإرسال من هذا الهاتف، انسخ ثم عُد إلى Edgepad.</string>
   <string name="sharing_title">قبل أن تبدأ</string>
-  <string name="sharing_body">مشاركة الحافظة متوقفة والبقاء متصلًا مفعّل. يمكنك تغييرهما لاحقًا من إعدادات النظام.</string>
+  <string name="sharing_body">مشاركة الحافظة متوقفة والبقاء متصلًا مفعّل. يمكنك تغييرهما لاحقًا من الإعدادات.</string>
   <string name="sharing_continue">ابدأ</string>
   <string name="corner_top_left">أعلى اليسار</string>
   <string name="corner_top_right">أعلى اليمين</string>
@@ -336,7 +337,12 @@
   <string name="updates_release_notes">ملاحظات الإصدار</string>
   <string name="update_available">يتوفر تحديث</string>
   <string name="licences_title">التراخيص</string>
-  <string name="licences_body">الخط Lato: SIL Open Font License 1.1.\nالأيقونات Lucide: ISC License.\nFeather: MIT License.\nمكتبة AndroidSVG التي ترسم شعارات المشغّلات: Apache License 2.0.\nمكتبة ZXing التي تقرأ رمز QR: Apache License 2.0.\nمكتبة CameraX للكاميرا: Apache License 2.0.</string>
+  <string name="licences_use_lato">الخط</string>
+  <string name="licences_use_lucide">الأيقونات</string>
+  <string name="licences_use_feather">أيقونات بُنيت عليها Lucide</string>
+  <string name="licences_use_svg">ترسم شعارات المشغّلات</string>
+  <string name="licences_use_zxing">تقرأ رمز QR</string>
+  <string name="licences_use_camerax">الكاميرا</string>
   <string name="about_sends">يرسل هذا الهاتف فقط التحقق من التحديثات إلى github.com وتنزيل التحديث الذي تختاره. ما يتصل به تطبيق اللابتوب، ومتى، مدرج ضمن ما الذي يستخدمه Edgepad.</string>
   <string name="updates_install_failed">تعذّر تثبيت التحديث. نزّله من صفحة الإصدار وثبّته يدويًا.</string>
   <string name="settings_version">إصدار Edgepad %1$s · البروتوكول %2$d</string>
@@ -441,6 +447,7 @@
   <string name="capture_stop">إيقاف التسجيل</string>
   <string name="capture_recording">يجري التسجيل على اللابتوب. انقر «إيقاف التسجيل» للإنهاء؛ ومع «الحفظ في» «الهاتف» يصل الملف حينها.</string>
   <string name="capture_sent">تم الإرسال إلى اللابتوب: %1$s</string>
+  <string name="capture_done">✓ تم الإرسال</string>
   <string name="capture_drag_caption">اسحب لتحديد المنطقة</string>
   <string name="capture_save_laptop">اللابتوب</string>
   <string name="capture_receiving">جارٍ استلام %1$s، %2$d%%</string>
@@ -450,6 +457,7 @@
   <string name="capture_write_failed">تعذّر حفظ الالتقاط هنا. ما زال موجودًا على اللابتوب.</string>
   <string name="capture_too_large">حجمه أكبر من أن يُرسل. ما زال موجودًا على اللابتوب.</string>
   <string name="capture_not_found">لم يظهر أي التقاط جديد على اللابتوب، فلم يُرسل شيء.</string>
+  <string name="capture_screen_off">بقيت اللقطة على الحاسوب المحمول: لا يُسمح للهواتف برؤية شاشته.</string>
   <string name="capture_send_failed">تعذّر على اللابتوب إرسال الالتقاط. ما زال موجودًا عليه.</string>
   <string name="controls_annotate">الرسم</string>
   <string name="controls_power">الطاقة</string>
@@ -549,10 +557,8 @@
   <string name="apps_failed">تعذّرت الإضافة على اللابتوب.</string>
   <string name="input_blocked">لا يستطيع %1$s استقبال الإدخال بعد. اسمح لـ Edgepad على اللابتوب؛ وسيعمل فور ذلك.</string>
   <string name="battery_title">البطاريات</string>
-  <string name="battery_in_use">قيد الاستخدام</string>
   <string name="battery_this_phone">هذا الهاتف</string>
   <string name="battery_charging">قيد الشحن</string>
-  <string name="battery_low">منخفضة</string>
   <string name="battery_spoken">%1$s %2$s</string>
   <string name="battery_spoken_charging">%1$s %2$s، قيد الشحن</string>
   <string name="battery_spoken_low">%1$s %2$s، منخفضة</string>
@@ -698,13 +704,16 @@
   <string name="auto_lock_unavailable">اتصل بحاسوب يمكنه قفل نفسه.</string>
   <string name="whats_new_title">ما الجديد</string>
   <string name="whats_new_done">إغلاق</string>
-  <string name="whats_new_542_looks">لكل تراكب أنماط جديدة، بخط وحجم وتخطيط وألوان خاصة به.</string>
-  <string name="whats_new_542_widgets">يمكن وضع التراكبات على شاشتك الرئيسية كأدوات، ولكل منها إعداداتها الخاصة.</string>
-  <string name="whats_new_542_qr">للإقران برمز QR، فعّل أولًا “الإقران برمز QR” على اللابتوب.</string>
+  <string name="whats_new_600_screens">اعرض شاشة اللابتوب على الهاتف، أو شاشة هاتفك على لابتوب Windows.</string>
+  <string name="whats_new_600_webcam">استخدم هاتفك ككاميرا ويب على Windows 11.</string>
+  <string name="whats_new_600_gamepads">يمكن لهاتفين أن يعملا كذراعي تحكم على Windows وLinux.</string>
+  <string name="whats_new_600_transfers">تنتقل الملفات أسرع عبر Wi-Fi وUSB.</string>
+  <string name="whats_new_600_settings">كل الإعدادات في مكان واحد، مع بحث.</string>
   <string name="macros_all">الكل</string>
   <string name="macros_scene_launch">تشغيل الكل</string>
   <string name="macros_scene_show">عرض وحدات الماكرو</string>
   <string name="macros_scene_chip">مشهد %1$s</string>
+  <string name="macros_folder_tile">مجلد %1$s</string>
   <string name="macros_search_hint">البحث في الماكرو</string>
   <string name="macros_scene_icon">تغيير الأيقونة</string>
   <string name="scene_icon_code">برمجة</string>
@@ -724,8 +733,14 @@
   <string name="annotate_peek">شاشة اللابتوب</string>
   <string name="annotate_peek_refresh">تحديث</string>
   <string name="scan_qr">مسح رمز QR</string>
+  <string name="scan_camera_failed">تعذّر فتح الكاميرا. اكتب الرمز بدلًا من ذلك.</string>
   <string name="type_a_code">اكتب الرمز</string>
   <string name="link_qr_gone">رمز QR هذا استُخدم أو انتهت صلاحيته. اعرض رمزًا جديدًا على اللابتوب.</string>
   <string name="qr_other_address">رمز QR هذا يذكر عنوانًا مختلفًا للابتوب اقترنت به من قبل. لم يُستخدم.</string>
   <string name="camera_denied">الوصول إلى الكاميرا متوقف لـ Edgepad. اسمح به في إعدادات Android أو اكتب الرمز.</string>
+  <string name="clipboard_too_large">النص المنسوخ أكبر من %1$d MB، لذا لم يُرسل.</string>
+  <string name="display_share_no_sound">صوت هذا الهاتف يتطلب Android 10.</string>
+  <string name="save_access_refused">اسمح بالوصول إلى التخزين لحفظ الملفات على Android 9.</string>
+  <string name="uses_perm_storage_title">التخزين (Android 9)</string>
+  <string name="uses_perm_storage_body">لحفظ ما يرسله اللابتوب واللقطات والصور والتسجيلات في Downloads وPictures وMovies. يُطلب عند أول حفظ؛ ولا يحتاج Android 10 وما بعده إلى إذن لذلك.</string>
 </resources>

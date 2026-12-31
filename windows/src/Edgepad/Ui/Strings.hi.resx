@@ -111,11 +111,20 @@
   <data name="Window_Lost" xml:space="preserve">
     <value>कनेक्शन टूट गया</value>
   </data>
+  <data name="Window_AllowControl" xml:space="preserve">
+    <value>यहाँ क्लिक और टाइप करने के लिए फ़ोन पर Edgepad की सेटिंग में “लैपटॉप से कंट्रोल” चालू करें। फिर स्क्रीन दोबारा दिखाएँ।</value>
+  </data>
+  <data name="Window_PasteTooLong" xml:space="preserve">
+    <value>पेस्ट करने के लिए बहुत ज़्यादा: अधिकतम 16 KB।</value>
+  </data>
   <data name="Window_NoDecoder" xml:space="preserve">
     <value>यह लैपटॉप फ़ोन की तस्वीर नहीं दिखा सकता</value>
   </data>
   <data name="Window_Picture" xml:space="preserve">
     <value>फ़ोन की तस्वीर</value>
+  </data>
+  <data name="Window_Sound" xml:space="preserve">
+    <value>फ़ोन की आवाज़</value>
   </data>
   <data name="Menu_Quit" xml:space="preserve">
     <value>Edgepad बंद करें (&amp;Q)</value>
@@ -274,7 +283,7 @@
     <value>भरोसा न करें</value>
   </data>
   <data name="Dialog_TrustText" xml:space="preserve">
-    <value>एक पेयर किया हुआ फ़ोन इस लैपटॉप का पॉइंटर और कीबोर्ड चलाने की अनुमति मांग रहा है। उस पर तभी भरोसा करें जब वह आपका हो। अगर आपने {0} सेकंड में जवाब नहीं दिया, तो उस पर भरोसा नहीं किया जाएगा।</value>
+    <value>उस पर तभी भरोसा करें जब वह आपका हो। अगर आपने {0} सेकंड में जवाब नहीं दिया, तो उस पर भरोसा नहीं किया जाएगा।</value>
   </data>
   <data name="Dialog_TrustHeading" xml:space="preserve">
     <value>{0} पर भरोसा करें?</value>
@@ -588,7 +597,7 @@
     <value>एडमिनिस्ट्रेटर के रूप में फिर से शुरू करें (&amp;A)</value>
   </data>
   <data name="Menu_RestartAdminTip" xml:space="preserve">
-    <value>Edgepad को टास्क मैनेजर जैसी उच्च अधिकार वाली विंडो में टाइप करने देता है। लॉक स्क्रीन और UAC प्रॉम्प्ट पहुँच से बाहर रहते हैं।</value>
+    <value>Edgepad को टास्क मैनेजर जैसी उच्च अधिकार वाली विंडो में टाइप करने देता है। लॉक स्क्रीन और UAC प्रॉम्प्ट पहुँच से बाहर रहते हैं। तब मैक्रो भी एडमिनिस्ट्रेटर के रूप में चलते हैं।</value>
   </data>
   <data name="Menu_UpdateInstall" xml:space="preserve">
     <value>Edgepad {0} इंस्टॉल करें (&amp;I)</value>
@@ -1111,12 +1120,99 @@
     <value>वेबकैम सेट अप करें (&amp;W)</value>
   </data>
   <data name="Menu_CameraUnsupported" xml:space="preserve">
-    <value>वेबकैम के लिए Windows 11 चाहिए</value>
+    <value>Windows यहाँ वेबकैम की अनुमति नहीं देता</value>
   </data>
   <data name="Menu_OldPhone" xml:space="preserve">
     <value>अपने फ़ोन पर Edgepad अपडेट करें</value>
   </data>
   <data name="Menu_Driver" xml:space="preserve">
     <value>कंट्रोलर ड्राइवर पाएँ (&amp;D)</value>
+  </data>
+  <data name="Window_ClickHint" xml:space="preserve">
+    <value>राइट-क्लिक: वापस। मिडल-क्लिक: होम।</value>
+  </data>
+  <data name="Integrations_ConnectFailed" xml:space="preserve">
+    <value>कनेक्ट नहीं हो सका</value>
+  </data>
+  <data name="Tray_ShowCamera" xml:space="preserve">
+    <value>&amp;फ़ोन का कैमरा दिखाएँ</value>
+  </data>
+  <data name="Menu_StopPhoneCamera" xml:space="preserve">
+    <value>&amp;फ़ोन का कैमरा दिखाना बंद करें</value>
+  </data>
+  <data name="Bar_Name" xml:space="preserve">
+    <value>फ़ोन के कंट्रोल</value>
+  </data>
+  <data name="Bar_Back" xml:space="preserve">
+    <value>वापस</value>
+  </data>
+  <data name="Bar_Home" xml:space="preserve">
+    <value>होम</value>
+  </data>
+  <data name="Bar_Recents" xml:space="preserve">
+    <value>हाल के ऐप</value>
+  </data>
+  <data name="Bar_Notifications" xml:space="preserve">
+    <value>सूचनाएँ</value>
+  </data>
+  <data name="Bar_Volume" xml:space="preserve">
+    <value>फ़ोन का वॉल्यूम</value>
+  </data>
+  <data name="Bar_Brightness" xml:space="preserve">
+    <value>चमक</value>
+  </data>
+  <data name="Bar_Screenshot" xml:space="preserve">
+    <value>स्क्रीनशॉट</value>
+  </data>
+  <data name="Bar_Photo" xml:space="preserve">
+    <value>फ़ोटो</value>
+  </data>
+  <data name="Bar_Record" xml:space="preserve">
+    <value>रिकॉर्ड करें</value>
+  </data>
+  <data name="Bar_StopRecording" xml:space="preserve">
+    <value>रिकॉर्डिंग रोकें</value>
+  </data>
+  <data name="Bar_FullScreen" xml:space="preserve">
+    <value>पूरी स्क्रीन (F11)</value>
+  </data>
+  <data name="Bar_LeaveFullScreen" xml:space="preserve">
+    <value>पूरी स्क्रीन से बाहर निकलें (F11)</value>
+  </data>
+  <data name="Bar_NeedsControl" xml:space="preserve">
+    <value>फ़ोन पर Edgepad की सेटिंग में “लैपटॉप से कंट्रोल” चालू करें</value>
+  </data>
+  <data name="Bar_AllowOnPhone" xml:space="preserve">
+    <value>फ़ोन पर इसकी अनुमति दें</value>
+  </data>
+  <data name="Bar_Saved" xml:space="preserve">
+    <value>सहेजा गया</value>
+  </data>
+  <data name="Bar_OpenFolder" xml:space="preserve">
+    <value>फ़ोल्डर खोलें</value>
+  </data>
+  <data name="Bar_SaveFailed" xml:space="preserve">
+    <value>सहेजा नहीं जा सका</value>
+  </data>
+  <data name="Menu_Group_Display" xml:space="preserve">
+    <value>डिस्प्ले बनाएँ (&amp;V)</value>
+  </data>
+  <data name="Menu_DisplaySetUp" xml:space="preserve">
+    <value>सेट करें (&amp;S)…</value>
+  </data>
+  <data name="Menu_DisplayRemove" xml:space="preserve">
+    <value>हटाएँ (&amp;R)</value>
+  </data>
+  <data name="Viewing_SecondScreen" xml:space="preserve">
+    <value>{0} पर दूसरी स्क्रीन</value>
+  </data>
+  <data name="Display_SetupFailed" xml:space="preserve">
+    <value>डिस्प्ले ड्राइवर नहीं बदला गया</value>
+  </data>
+  <data name="Bar_AllowBrightness" xml:space="preserve">
+    <value>फ़ोन पर इसकी अनुमति दें: वहाँ एक सूचना है।</value>
+  </data>
+  <data name="Screen_Allow" xml:space="preserve">
+    <value>फ़ोन को यह स्क्रीन देखने दें</value>
   </data>
 </root>

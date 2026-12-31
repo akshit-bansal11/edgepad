@@ -133,6 +133,8 @@ public final class MacroStore {
     private var list: [Macro] = []
     private var folderList: [MacroFolder] = []
     private var changes = 0
+    /// Why the last read of the file failed, nil when it worked or there is no file. While set, nothing is written.
+    private var unreadable: String?
     /// One scene at a time: a second launch while one is opening its apps is refused.
     private var sceneRunning = false
 
@@ -153,7 +155,9 @@ public final class MacroStore {
         self.windows = windows
         self.schedule = schedule
         self.delay = delay
-        (list, folderList) = MacroStore.read(path)
+        let found = MacroStore.read(path)
+        (list, folderList) = (found.macros, found.folders)
+        unreadable = found.unreadable
     }
 
     public static func forCurrentUser(
@@ -181,8 +185,9 @@ public final class MacroStore {
 
     /// Re-reads from disk, and tells anyone watching what came back.
     public func reload() {
-        let (macros, folders) = MacroStore.read(path)
-        publish(replacing: macros, folders: folders)
+        let found = MacroStore.read(path)
+        locked { unreadable = found.unreadable }
+        publish(replacing: found.macros, folders: found.folders)
     }
 
     /// Nil once the list is written and published, otherwise why the write failed. On a failure the list in use is
@@ -199,6 +204,12 @@ public final class MacroStore {
     public func save(_ macros: [Macro], folders: [MacroFolder]) -> String? {
         writing.lock()
         defer { writing.unlock() }
+        // The list the editor started from is not the file's, so this save is refused even when the file reads now.
+        if let failure = locked({ unreadable }) {
+            reload()
+            Log.write("Macros were not saved over \(path), which could not be read")
+            return failure
+        }
         let cleanFolders = MacroStore.clean(folders)
         return commit(MacroStore.clean(macros, folders: cleanFolders), cleanFolders)
     }
@@ -209,6 +220,13 @@ public final class MacroStore {
     public func tryAdd(_ macro: Macro, cap: Int = MacroStore.maxMacros) -> AppAddStatus {
         writing.lock()
         defer { writing.unlock() }
+        // Appending to a list that was never read would write over the file: read again, and refuse until that works.
+        if locked({ unreadable != nil }) {
+            reload()
+            if locked({ unreadable != nil }) {
+                return .failed
+            }
+        }
         let current = macros
         let currentFolders = folders
         guard current.count < cap else { return .full }
@@ -235,6 +253,7 @@ public final class MacroStore {
             Log.write("Macros could not be saved to \(path): \(failure)")
             return failure
         }
+        locked { unreadable = nil }
         publish(replacing: clean, folders: folders)
         return nil
     }
@@ -363,7 +382,7 @@ public final class MacroStore {
             }
         case .closed, .untracked:
             if !launcher.launch(target: macro.target, arguments: macro.arguments) {
-                Log.write("Scene macro \(macro.name) could not start \(macro.target)")
+                Log.write("Scene macro \(macro.name) could not start \(MacroStore.loggable(macro.target))")
             }
         }
         if index + 1 < members.count {
@@ -414,7 +433,7 @@ public final class MacroStore {
         let milliseconds = (DispatchTime.now().uptimeNanoseconds - began) / 1_000_000
         if !launched {
             // A target that has been moved, deleted or renamed since it was added is the ordinary case.
-            Log.write("Macro \(index) (\(macro.name)) could not start \(macro.target)")
+            Log.write("Macro \(index) (\(macro.name)) could not start \(MacroStore.loggable(macro.target))")
         }
         guard launched, state == .closed else {
             Log.write("Macro \(index) launch call returned in \(milliseconds) ms")
@@ -646,17 +665,27 @@ public final class MacroStore {
         return body()
     }
 
-    private static func read(_ path: String) -> ([Macro], [MacroFolder]) {
+    private static func read(_ path: String) -> (macros: [Macro], folders: [MacroFolder], unreadable: String?) {
         let text: String
         do {
             text = try String(contentsOfFile: path, encoding: .utf8)
         } catch {
-            if !isAbsent(error, at: path) {
-                Log.write("Macros could not be read from \(path): \(error.localizedDescription)")
+            if isAbsent(error, at: path) {
+                return ([], [], nil)
             }
-            return ([], [])
+            Log.write("Macros could not be read from \(path): \(error.localizedDescription)")
+            return ([], [], error.localizedDescription)
         }
-        return parse(text)
+        let (macros, folders) = parse(text)
+        return (macros, folders, nil)
+    }
+
+    /// A target as the log may have it: a link's host alone, because the rest of an address can carry a token.
+    static func loggable(_ target: String) -> String {
+        guard !target.hasPrefix("/"), !target.hasPrefix("~"), let url = URL(string: target),
+            let scheme = url.scheme, !scheme.isEmpty
+        else { return target }
+        return url.host ?? "\(scheme):"
     }
 
     /// The macros and folders of a file's text. Through `clean` rather than straight out, so a hand-edited file is

@@ -38,6 +38,16 @@ internal interface IPairingQuestion : IDisposable
     /// <summary>The code matched and the phone was told so; now the phone's owner confirms on the phone.</summary>
     void Matched();
 
+    /// <summary>One sentence on what the phone will be able to do, told once, right after the question is shown.</summary>
+    void Allows(string sentence)
+    {
+    }
+
+    /// <summary>The code matched and the pairing is refused all the same, for the reason given.</summary>
+    void Refused(string reason)
+    {
+    }
+
     /// <summary>The code typed is not the one the phone shows; nothing was paired.</summary>
     void Mismatched();
 
@@ -48,6 +58,9 @@ internal interface IPairingQuestion : IDisposable
 /// <summary>What the pairing window says once the code is typed, the same on Windows and Linux.</summary>
 internal static class PairingText
 {
+    /// <summary>What a phone being trusted will be able to do, for the trust question and the pairing windows.</summary>
+    public static string Access(bool playerTwoOnly) => playerTwoOnly ? CoreStrings.Access_PlayerTwo : CoreStrings.Access_Full;
+
     public static string Mismatched => CoreStrings.Pairing_Mismatched;
 
     public static string TimedOut => CoreStrings.Pairing_TimedOut;
@@ -55,6 +68,12 @@ internal static class PairingText
     public static string Warning => CoreStrings.Pairing_Warning;
 
     public static string NotFinished => CoreStrings.Pairing_NotFinished;
+
+    public static string FullControl => CoreStrings.Pairing_FullControl;
+
+    /// <summary>Says that the pairing takes the place of one already there, under its name when it has one.</summary>
+    public static string Replaces(string name) =>
+        name.Length > 0 ? CoreStrings.Pairing_ReplacesNamed.Fill(name) : CoreStrings.Pairing_Replaces;
 
     public static string Matched(string phoneName) => CoreStrings.Pairing_Matched.Fill(phoneName);
 
@@ -312,6 +331,10 @@ internal static class LinkResponder
         var trustGeneration = trust.Generation;
         var pairedGeneration = paired.Generation;
 
+        // What the phone gets is settled before anything is shown; a QR pairing takes what its code was shown with.
+        int? promised = request.Qr ? null : trust.Restrictions;
+        var playerTwoOnly = !request.Qr && trust.WouldBePlayerTwoOnly(address);
+
         // Only a wrong code, a commitment that does not open, a bad confirmation or an invalid key counts against the
         // lock. A cancel or an unanswered wait holds this host off instead; only one after the prompt is shown spends
         // the hour's prompts. Anything else before the prompt, an exception too, is not counted.
@@ -325,6 +348,33 @@ internal static class LinkResponder
         // Set once the window has said the code matched: from then on it is told how the pairing ended, whatever ends it.
         var matched = false;
         var name = PhoneLabel.Shown(request.Name);
+
+        // Set once the trust store has promised this pairing that the address gets no full control meanwhile.
+        var reserved = false;
+
+        // Asked before anything is sent that makes the phone keep a key: refused later, the phone would hold a key this
+        // laptop does not, and its old one would be gone.
+        bool MayKeep()
+        {
+            if (!playerTwoOnly)
+            {
+                return true;
+            }
+
+            reserved = trust.TryReservePlayerTwo(address);
+            if (!reserved)
+            {
+                outcome = PairingOutcome.Abandoned;
+                log($"Refused to pair {address} as player 2: it is already trusted with full control, or the trusted phones cannot be read");
+                // Not marked means it is the full control, not the file, that stands in the way.
+                if (!trust.IsPlayerTwoOnly(address))
+                {
+                    question?.Refused(PairingText.FullControl);
+                }
+            }
+
+            return reserved;
+        }
 
         bool ForgottenSince() => trust.Generation != trustGeneration || paired.Generation != pairedGeneration;
 
@@ -392,7 +442,15 @@ internal static class LinkResponder
                 }
 
                 var showing = false;
-                var secret = qr?.TakeIf(s => tag is not null && LinkCrypto.TagsEqual(tag, LinkCrypto.QrPhoneProof(s, transcript)), out showing);
+                var secret = qr?.TakeIf(
+                    s =>
+                    {
+                        // Under the code's lock, so it is this code's answer and not a newer one's.
+                        playerTwoOnly = qr.PlayerTwoOnly;
+                        promised = qr.Promised;
+                        return tag is not null && LinkCrypto.TagsEqual(tag, LinkCrypto.QrPhoneProof(s, transcript));
+                    },
+                    out showing);
                 if (secret is null)
                 {
                     if (!showing)
@@ -414,6 +472,11 @@ internal static class LinkResponder
                         return Forgotten();
                     }
 
+                    if (!MayKeep())
+                    {
+                        return null;
+                    }
+
                     LinkWire.Write(raw, LinkWire.Tag(LinkCrypto.QrLaptopProof(secret, transcript)));
                 }
                 finally
@@ -426,6 +489,11 @@ internal static class LinkResponder
 
             var asked = new TaskCompletionSource<string?>(TaskCreationOptions.RunContinuationsAsynchronously);
             question = prompt.Show(name, PairingText.SourceOf(remote), digits => asked.TrySetResult(digits), () => asked.TrySetResult(null));
+            // The id is one already paired: pairing again takes that entry's place, and the owner is told before typing.
+            var idPairing = Convert.ToHexStringLower(request.PhoneId);
+            var old = paired.List().Where(pairing => string.Equals(pairing.Id, idPairing, StringComparison.OrdinalIgnoreCase)).ToList();
+            var access = PairingText.Access(playerTwoOnly);
+            question.Allows(old.Count == 0 ? access : $"{access}\n{PairingText.Replaces(PhoneLabel.Clean(old[0].Name))}");
 
             // From here the prompt is up: any end not named below (a read that fails or times out after the code) is an
             // unanswered prompt and holds this host off, or a phone could raise the prompt, drop out and raise it again.
@@ -472,6 +540,11 @@ internal static class LinkResponder
                 outcome = PairingOutcome.Failed;
                 question.Mismatched();
                 log($"Refused to pair {address}: the code typed on this laptop is not the one that phone shows");
+                return null;
+            }
+
+            if (!MayKeep())
+            {
                 return null;
             }
 
@@ -523,6 +596,11 @@ internal static class LinkResponder
                 CryptographicOperations.ZeroMemory(prk);
             }
 
+            if (reserved)
+            {
+                trust.Release(address);
+            }
+
             if (matched)
             {
                 question?.Finished(outcome == PairingOutcome.Paired);
@@ -542,6 +620,15 @@ internal static class LinkResponder
             if (ForgottenSince())
             {
                 return Forgotten();
+            }
+
+            // Before the stored key is touched: the id is the phone's own choice, so a player 2 naming a full-control
+            // phone's must not replace that phone's key or take its trust.
+            if (playerTwoOnly && !trust.CanPairAsPlayerTwo(address))
+            {
+                outcome = PairingOutcome.Abandoned;
+                log($"Refused to pair {address} as player 2: it is already trusted with full control, or the trusted phones cannot be read");
+                return null;
             }
 
             var idHex = Convert.ToHexStringLower(request.PhoneId);
@@ -565,7 +652,7 @@ internal static class LinkResponder
                 CryptographicOperations.ZeroMemory(key);
             }
 
-            if (!trust.Grant(address, trustGeneration))
+            if (!trust.Grant(address, trustGeneration, playerTwoOnly, promised))
             {
                 // The key was kept a step ago: take it back, or the phone would resume with a pairing this laptop
                 // never trusted it for.
@@ -581,7 +668,7 @@ internal static class LinkResponder
 
                 // An unreadable disk is not the phone's fault: not counted against it.
                 outcome = PairingOutcome.Abandoned;
-                log($"Did not pair {address}: the trusted phones cannot be read");
+                log($"Did not pair {address}: the trusted phones cannot be read, or it is already trusted with full control");
                 return null;
             }
 

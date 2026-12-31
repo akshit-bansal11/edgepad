@@ -43,7 +43,7 @@ class AiScreen(
     private val decimal = DecimalFormatSymbols.getInstance().decimalSeparator
     private val holder = LinearLayout(ui.context).apply { orientation = LinearLayout.VERTICAL }
 
-    val view: View = ui.page(bar) { add(holder) }
+    val view: View = ui.page(bar, title = ui.context.getString(R.string.dev_title)) { add(holder) }
 
     init {
         refresh()
@@ -122,12 +122,7 @@ class AiScreen(
             if (spend.unpriced) card.addView(ui.secondary(ui.string(R.string.ai_unpriced), SUB_SP))
         }
         column.addView(card)
-        val locale = ui.context.resources.configuration.locales[0]
-        val label = ui.secondary(ui.string(R.string.ai_sessions).uppercase(locale), SUB_SP)
-        label.typeface = Type.bold
-        label.isAccessibilityHeading = true
-        label.setPaddingRelative(ui.dp(Space.XS), 0, 0, 0)
-        column.addView(label, spaced(Space.M))
+        column.addView(ui.section(ui.string(R.string.ai_sessions)), spaced(0f))
         val rows = s.sessions.filter { it.agent == tool.agent }
         if (rows.isEmpty()) column.addView(ui.secondary(ui.string(R.string.ai_none), SUB_SP), spaced(Space.S))
         rows.forEach { entry ->
@@ -159,14 +154,8 @@ class AiScreen(
         return column
     }
 
-    /** A small heading inside the card: Usage, or Spend. */
-    private fun section(words: Int): TextView {
-        val locale = ui.context.resources.configuration.locales[0]
-        return ui.secondary(ui.string(words).uppercase(locale), SUB_SP).apply {
-            typeface = Type.bold
-            isAccessibilityHeading = true
-        }
-    }
+    /** A small heading inside the card: Usage, or Spend. The card already pads it, so it takes none of its own. */
+    private fun section(words: Int): TextView = ui.section(ui.string(words)).apply { setPadding(0, 0, 0, 0) }
 
     private fun spaced(topDp: Float = Space.M): LinearLayout.LayoutParams =
         LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {

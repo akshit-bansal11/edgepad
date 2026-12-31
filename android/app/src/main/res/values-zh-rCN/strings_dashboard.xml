@@ -6,7 +6,7 @@
   <string name="developer_mode_title">开发者模式</string>
   <string name="developer_mode_offline">连接笔记本电脑后才能更改。该设置由笔记本电脑保存。</string>
   <string name="widgets_layout_title">叠加层布局</string>
-  <string name="widgets_layout_hint">拖动叠加层即可移动。长按可编辑。</string>
+  <string name="widgets_layout_hint">拖动叠加层即可移动。双击可编辑。</string>
   <string name="widget_clock">时钟</string>
   <string name="widget_system">CPU, GPU, RAM</string>
   <string name="widget_ai">AI 用量</string>
@@ -19,6 +19,7 @@
   <string name="sys_down">下载</string>
   <string name="sys_up">上传</string>
   <string name="sys_free">剩余 %1$s</string>
+  <string name="sys_nearly_full">即将写满</string>
   <string name="sys_off">在笔记本电脑的 Edgepad 菜单中开启系统统计。</string>
   <!-- Not translated: a dash in every locale. -->
   <string name="ai_win_week">周</string>
@@ -74,7 +75,7 @@
   <string name="phone_thermal_critical">严重</string>
   <string name="net_speed_start">测速</string>
   <string name="net_speed_stop">停止</string>
-  <string name="net_speed_running">正在测试…</string>
+  <string name="net_speed_running">正在测试，点按即可停止</string>
   <string name="net_speed_failed">测试未完成</string>
   <string name="net_speed_stopped">已停止</string>
   <string name="net_unit_down">Mbps 下载</string>

@@ -67,7 +67,7 @@
     <value>Wi-Fi ou USB</value>
   </data>
   <data name="Pairing_Mismatched" xml:space="preserve">
-    <value>Esse código de pareamento não conferiu. Nada foi pareado.</value>
+    <value>Esse código de pareamento não conferiu. Nada foi pareado. Comece de novo no celular.</value>
   </data>
   <data name="Pairing_TimedOut" xml:space="preserve">
     <value>O tempo acabou. Nada foi pareado. Comece de novo no celular.</value>
@@ -115,5 +115,44 @@ Só escaneie um código que você viu aparecer no seu próprio notebook.</value>
   </data>
   <data name="Send_TooManyItems" xml:space="preserve">
     <value>Só os primeiros {0} itens são enviados de uma vez. Envie o restante depois.</value>
+  </data>
+  <data name="Access_Full" xml:space="preserve">
+    <value>Este celular pode usar seu teclado e mouse, ver sua tela e enviar arquivos.</value>
+  </data>
+  <data name="Access_PlayerTwo" xml:space="preserve">
+    <value>Este celular só pode ser um segundo controle.</value>
+  </data>
+  <data name="Access_FullLabel" xml:space="preserve">
+    <value>Controle total</value>
+  </data>
+  <data name="Access_PlayerTwoLabel" xml:space="preserve">
+    <value>Apenas jogador 2</value>
+  </data>
+  <data name="Access_GiveFull" xml:space="preserve">
+    <value>Dar controle total</value>
+  </data>
+  <data name="Access_MakePlayerTwo" xml:space="preserve">
+    <value>Deixar só como jogador 2</value>
+  </data>
+  <data name="Access_GiveFullAsk" xml:space="preserve">
+    <value>Dar controle total a {0}?</value>
+  </data>
+  <data name="Access_NotSaved" xml:space="preserve">
+    <value>Não foi possível salvar a alteração no arquivo de celulares confiáveis.</value>
+  </data>
+  <data name="Pairing_FullControl" xml:space="preserve">
+    <value>Não pareado. Este celular já está pareado com controle total.</value>
+  </data>
+  <data name="Pairing_Replaces" xml:space="preserve">
+    <value>Isto substitui o celular já pareado.</value>
+  </data>
+  <data name="Pairing_ReplacesNamed" xml:space="preserve">
+    <value>Isto substitui o celular já pareado: {0}.</value>
+  </data>
+  <data name="Plugin_Rename" xml:space="preserve">
+    <value>Renomeie o arquivo do Edgepad para que o nome tenha apenas letras, números, espaços, pontos e hifens e conecte novamente.</value>
+  </data>
+  <data name="Approval_OutsideSandbox" xml:space="preserve">
+    <value>Pede para ser executado fora do sandbox</value>
   </data>
 </root>

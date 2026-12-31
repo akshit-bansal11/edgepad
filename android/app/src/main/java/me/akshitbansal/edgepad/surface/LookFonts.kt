@@ -5,9 +5,11 @@ import android.content.res.Resources
 import android.graphics.Typeface
 import android.graphics.fonts.Font
 import android.graphics.fonts.FontFamily
+import android.os.Build
 import android.util.Log
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Type
+import java.io.File
 import java.io.IOException
 
 /**
@@ -54,7 +56,7 @@ internal object LookFonts {
         val own = fallback(slot)
         if (font == OverlayFont.LATO || !context.resources.getBoolean(R.bool.lato_covers)) return own
         val row = cache[font.ordinal]
-        return row[slot] ?: (build(context.resources, font, slot) ?: own).also { row[slot] = it }
+        return row[slot] ?: (build(context, font, slot) ?: own).also { row[slot] = it }
     }
 
     private fun fallback(slot: Int): Typeface =
@@ -65,12 +67,14 @@ internal object LookFonts {
         }
 
     private fun build(
-        resources: Resources,
+        context: Context,
         font: OverlayFont,
         slot: Int,
     ): Typeface? {
+        val resources = context.resources
         val weight = minOf(wanted(slot), maxWeight(font))
         return try {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return fromFile(context, fileOf(font), weight)
             val file =
                 Font
                     .Builder(resources, fileOf(font))
@@ -85,6 +89,23 @@ internal object LookFonts {
         } catch (e: IllegalArgumentException) {
             warn(font, e)
         }
+    }
+
+    // Android 9 builds a variable font's weight from a file only, so the font is laid beside the app's cache first.
+    private fun fromFile(
+        context: Context,
+        id: Int,
+        weight: Int,
+    ): Typeface? {
+        val file = File(context.cacheDir, "font-$id")
+        val part = File(context.cacheDir, "font-$id.part")
+        context.resources.openRawResource(id).use { from -> part.outputStream().use(from::copyTo) }
+        if (!part.renameTo(file)) throw IOException("The font could not be written")
+        return Typeface
+            .Builder(file)
+            .setWeight(weight)
+            .setFontVariationSettings("'wght' $weight")
+            .build()
     }
 
     private fun warn(

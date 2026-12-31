@@ -91,6 +91,7 @@ fn media_type(format: Format) -> Result<IMFMediaType> {
     } = format;
     let (subtype, stride, size) = match pixels {
         Pixels::Nv12 => (MFVideoFormat_NV12, width, width * height * 3 / 2),
+        Pixels::Yuy2 => (MFVideoFormat_YUY2, width * 2, width * height * 2),
         Pixels::Bgra => (MFVideoFormat_RGB32, width * 4, width * height * 4),
     };
     let pair = |a: u32, b: u32| (u64::from(a) << 32) | u64::from(b);

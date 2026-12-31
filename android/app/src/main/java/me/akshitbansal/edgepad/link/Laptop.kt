@@ -101,6 +101,9 @@ class Laptop(
     /** How often this record has dropped a link on which the laptop took it for player 2 beside itself. */
     var guestRetries = 0
 
+    /** The gamepad is up only because the laptop made this phone player 2, not because the person opened it. */
+    var padForRole = false
+
     /** When this record last left a laptop that had taken it for player 2 beside itself; null if it never did. */
     var leftGuestAt: Long? = null
 

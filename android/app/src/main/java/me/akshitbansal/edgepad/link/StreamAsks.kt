@@ -161,7 +161,7 @@ class StreamAsks(
     private val jobs = HashMap<StreamKind, Job>()
 
     /** Laptops just told "Don't allow", so that one asking again and again cannot keep the dialog up. */
-    private val refused = HashSet<String>()
+    private val refused = HashSet<Pair<String, StreamKind>>()
 
     /** The camera is on, or waiting out a lost link: the link is kept off screen however Stay connected is set. */
     val holdsLink: Boolean get() = camera()?.running == true
@@ -215,7 +215,11 @@ class StreamAsks(
                 refuse(peer.id, ask.kind, StreamState.LOCKED)
             }
 
-            ask.kind == StreamKind.CAMERA && peer.id in refused && !host.allowed(peer.id) -> {
+            ask.kind == StreamKind.CAMERA && (peer.id to ask.kind) in refused && !host.allowed(peer.id) -> {
+                refuse(peer.id, ask.kind, StreamState.DENIED)
+            }
+
+            ask.kind == StreamKind.SCREEN && (peer.id to ask.kind) in refused && sharing == null -> {
                 refuse(peer.id, ask.kind, StreamState.DENIED)
             }
 
@@ -418,13 +422,16 @@ class StreamAsks(
 
     // This one request: nothing is stored, and the next one asks again.
     private fun turnDown(job: Job) {
-        holdOff(job.peer.id)
+        holdOff(job.peer.id, job.kind)
         end(job, StreamState.DENIED)
     }
 
-    private fun holdOff(id: String) {
-        refused.add(id)
-        host.after(REFUSED_MS) { refused.remove(id) }
+    private fun holdOff(
+        id: String,
+        kind: StreamKind,
+    ) {
+        refused.add(id to kind)
+        host.after(REFUSED_MS) { refused.remove(id to kind) }
     }
 
     /** The phone's camera switch went off: a request or a running camera ends, and the laptop is told. */
@@ -456,7 +463,7 @@ class StreamAsks(
     ) {
         val job = screen()?.takeIf { it.showUp && it.peer.id == id } ?: return
         job.showUp = false
-        if (!allow) return end(job, StreamState.DENIED)
+        if (!allow) return denyShow(job)
         job.shown = true
         advance(job)
     }
@@ -464,7 +471,14 @@ class StreamAsks(
     fun showDismissed() {
         val job = screen()?.takeIf { it.showUp } ?: return
         job.showUp = false
+        if (job.tell) holdOff(job.peer.id, job.kind)
         end(job, StreamState.OFF)
+    }
+
+    // The phone's own share button holds nothing off: only a laptop asks again and again.
+    private fun denyShow(job: Job) {
+        if (job.tell) holdOff(job.peer.id, job.kind)
+        end(job, StreamState.DENIED)
     }
 
     // The request still waiting under [code], with the same laptop on the same connection; else it is thrown away.
@@ -492,7 +506,7 @@ class StreamAsks(
     ): Peer? {
         val (job, now) = waiting(code) ?: return null
         when {
-            !allowed -> end(job, StreamState.DENIED)
+            !allowed -> denyShow(job)
             !host.ready() -> end(job, StreamState.LOCKED)
             job.tell -> set(job, StreamState.STARTING)
             else -> jobs.remove(job.kind)
@@ -536,7 +550,7 @@ class StreamAsks(
     fun stopCamera() {
         val job = camera() ?: return
         host.forget(job.peer.id)
-        holdOff(job.peer.id)
+        holdOff(job.peer.id, job.kind)
         end(job, StreamState.OFF)
     }
 

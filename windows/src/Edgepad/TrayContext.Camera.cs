@@ -22,6 +22,14 @@ internal sealed partial class TrayContext
         }
     }
 
+    private void SetScreenSwitch(bool on)
+    {
+        if (!ScreenSwitch.In(pin.Folder).Set(on))
+        {
+            Balloon(Strings.Error_SettingNotSaved, ToolTipIcon.Warning);
+        }
+    }
+
     private void RefreshCameraRows()
     {
         var unsupported = phoneCamera.State == CameraHostState.Unsupported;
@@ -29,7 +37,8 @@ internal sealed partial class TrayContext
         phoneCameraRow.Enabled = !unsupported;
         phoneCameraRow.Hint = unsupported ? Strings.Menu_CameraUnsupported : null;
         laptopCameraRow.Checked = LaptopCamera.In(pin.Folder).Enabled;
-        cameraSetupRow.Available = !unsupported && CameraSetup.Supported && !CameraSetup.IsCurrent();
+        screenAllowRow.Checked = ScreenSwitch.In(pin.Folder).Enabled;
+        cameraSetupRow.Available = !unsupported && !CameraSetup.IsCurrent();
     }
 
     // At sign-in no Windows prompt comes out of nowhere: the next start by hand asks, or the menu's row.

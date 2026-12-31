@@ -13,6 +13,7 @@ import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.animation.DecelerateInterpolator
 import android.widget.Button
@@ -27,6 +28,7 @@ import me.akshitbansal.edgepad.buzz
 import me.akshitbansal.edgepad.fitText
 import me.akshitbansal.edgepad.hapticConfirm
 import me.akshitbansal.edgepad.stateDescriptionCompat
+import me.akshitbansal.edgepad.useDelegate
 
 /** The smallest side a picture is drawn at: under this a cell is too small to be showing a picture at all. */
 private const val ICON_MIN_DP = 16f
@@ -80,6 +82,12 @@ data class DeckTile(
     val note: String? = null,
     /** The picture is a glyph standing in for one (a Shortcut or Text macro): its name shows even with labels off. */
     val named: Boolean = false,
+    /** A folder or a scene: every picture in its deck stands level with it, whether or not it shows a name. */
+    val group: Boolean = false,
+    /** A tap changes what is drawn rather than opening something: it acts at once, with no "Opening" wait. */
+    val instant: Boolean = false,
+    /** A hold offers more: it is taken instead of the drag, and a screen reader lists it. */
+    val onHold: ((View) -> Unit)? = null,
 )
 
 /**
@@ -123,6 +131,8 @@ class Deck(
         val cell: Int,
         /** No label row anywhere: the labels are off and every tile has its picture. */
         val bare: Boolean,
+        /** How many lines a name may take, [line] being the height of them all. */
+        val rows: Int = 1,
     )
 
     private var tiles: List<DeckTile> = emptyList()
@@ -131,6 +141,7 @@ class Deck(
     private var wantedRows: Int? = null
     private var iconZoom = 1f
     private var opens = true
+    private var level = false
     private var fixed: FixedCell? = null
 
     /** The side, in pixels, a picture is planned at once the grid is drawn; 0 before that. */
@@ -216,7 +227,9 @@ class Deck(
         iconZoom: Float = 1f,
         opens: Boolean = true,
         fixed: FixedCell? = null,
+        level: Boolean = false,
     ) {
+        this.level = level
         this.fixed = fixed
         this.iconZoom = iconZoom
         this.opens = opens
@@ -245,6 +258,34 @@ class Deck(
                 },
             )
         }
+    }
+
+    /** [slots] still tiles planned as [render] would plan that many, for a list that has not arrived. */
+    fun placeholders(
+        across: Int,
+        down: Int,
+        slots: Int,
+        rows: Int?,
+        labels: Boolean,
+        iconZoom: Float,
+    ): View {
+        clear()
+        tiles = emptyList()
+        fixed = null
+        planFor = slots
+        wantedRows = rows
+        this.across = across
+        this.down = down
+        this.iconZoom = iconZoom
+        val planned = plan(bare = !labels)
+        return ui.skeletonTiles(slots, planned.columns, planned.height, planned.icon, planned.line)
+    }
+
+    /** Gives [tag]'s tile the screen reader's and the keyboard's focus, if it is drawn here. */
+    fun focus(tag: Int) {
+        val button = buttons[tag] ?: return
+        button.requestFocus()
+        button.sendAccessibilityEvent(AccessibilityEvent.TYPE_VIEW_FOCUSED)
     }
 
     /** Takes every tile away, for an owner that has an empty state to put in the holder instead. */
@@ -282,6 +323,7 @@ class Deck(
                 iconZoom = iconZoom,
                 opens = opens,
                 fixed = fixed,
+                level = level,
             )
             return
         }
@@ -306,7 +348,7 @@ class Deck(
      * picture never arrived still has to fall back to its name, so one missing picture keeps the label row
      * for the lot.
      */
-    private fun bare(): Boolean = !labels && tiles.all { it.picture != null && !it.named }
+    private fun bare(): Boolean = !labels && !level && tiles.all { it.picture != null && !it.named }
 
     /**
      * Works the grid out from the room it has and the number of tiles in it.
@@ -329,11 +371,10 @@ class Deck(
         var chosen = 1
         var width = 1
         var height = ui.dp(Space.TOUCH)
-        // A row count the owner chose fixes the columns, as long as its rows fit: the touch floor below would push
-        // the bottom ones off a pager page, where nothing scrolls to them.
+        // A row count the owner chose fixes the columns, as long as both sides stay a touch target: else Auto.
         val forced =
             wantedRows
-                ?.takeIf { DeckLayout.rowsFit(it, down, ui.dp(Space.TOUCH), gap) }
+                ?.takeIf { DeckLayout.gridFits(count, it, across, down, ui.dp(Space.TOUCH), gap) }
                 ?.let { DeckLayout.columnsFor(count, it) }
         val candidates = if (forced != null) forced..forced else 1..count
         for (candidate in candidates) {
@@ -350,7 +391,11 @@ class Deck(
         val labelSp = (minOf(width, height) / metrics.density * LABEL_SCALE).coerceIn(Type.LABEL, LABEL_MAX_SP)
         // One line of label, reserved for every button in the grid or for none of them, so that a row
         // holding one picture and one name does not stand at two heights.
-        val line = if (bare) 0 else lineHeight(metrics, labelSp)
+        val one = if (bare) 0 else lineHeight(metrics, labelSp)
+        // Upright, a name may take two lines where the cell still leaves its picture room.
+        val rows =
+            if (!ui.landscape && one > 0 && height - pad - 2 * one - ui.dp(Space.XS) >= ui.dp(ICON_MIN_DP)) 2 else 1
+        val line = one * rows
         // No ceiling: the picture takes whatever the cell has left, so a short list draws large pictures and
         // a full one draws small. There was a 64 dp cap while the laptop sent 48px squares, because past
         // that the blur was what the eye read rather than the icon. The laptop sends 128 from 3.0.1, which
@@ -358,7 +403,7 @@ class Deck(
         // empty rather than the thing keeping it honest.
         val box = minOf(width - pad, height - pad - line - ui.dp(Space.XS))
         val icon = DeckLayout.iconSide(box, iconZoom, ui.dp(ICON_MIN_DP))
-        return Grid(chosen, height, labelSp, line, icon, width, bare)
+        return Grid(chosen, height, labelSp, line, icon, width, bare, rows)
     }
 
     /** How tall one line of label stands at [sp], measured in the face and size the button draws it in. */
@@ -470,7 +515,8 @@ class Deck(
         tile: DeckTile,
         view: View,
     ) {
-        if (!opens) {
+        // A tile with a note says why it does nothing, at once, and is never "Opening".
+        if (!opens || tile.instant || tile.note != null) {
             view.buzz(hapticConfirm)
             onTap(tile)
             return
@@ -507,8 +553,7 @@ class Deck(
             pressScales(this)
             ui.tappable(this, if (fixed != null) Space.CARD_RADIUS else Space.PANEL_RADIUS) { launch(tile, this) }
             reorderable(this, tile, position)
-            // A long name is cut rather than wrapped, so every button in the grid stays one row tall.
-            maxLines = 1
+            // [dress] says how many lines a name may take, the same for the whole grid; past them it is cut.
             ellipsize = TextUtils.TruncateAt.END
             // Spoken as the laptop spells it, and named the same way when the label is not drawn at all.
             contentDescription = ui.string(tile.spoken, tile.label)
@@ -546,7 +591,20 @@ class Deck(
         position: Int,
     ) {
         // With nothing to move or close, the long press is not taken and the release runs the tile.
-        button.setOnLongClickListener { (onMove != null || isClosable(tile.tag)) && pickUp(it, position) }
+        button.setOnLongClickListener {
+            val hold = tile.onHold
+            if (hold != null) {
+                hold(it)
+                true
+            } else {
+                (onMove != null || isClosable(tile.tag)) && pickUp(it, position)
+            }
+        }
+        val options =
+            AccessibilityNodeInfo.AccessibilityAction(
+                AccessibilityNodeInfo.ACTION_LONG_CLICK,
+                ui.string(R.string.editor_options),
+            )
         val earlier =
             AccessibilityNodeInfo.AccessibilityAction(
                 R.id.action_move_earlier,
@@ -562,7 +620,7 @@ class Deck(
                 AccessibilityNodeInfo.ACTION_DISMISS,
                 ui.string(R.string.macros_close, tile.label),
             )
-        button.accessibilityDelegate =
+        button.useDelegate(
             object : View.AccessibilityDelegate() {
                 override fun onInitializeAccessibilityNodeInfo(
                     host: View,
@@ -573,6 +631,7 @@ class Deck(
                     if (onMove != null && position > 0) info.addAction(earlier)
                     if (onMove != null && position < tiles.size - 1) info.addAction(later)
                     if (isClosable(tile.tag)) info.addAction(dismiss)
+                    if (tile.onHold != null) info.addAction(options)
                 }
 
                 override fun performAccessibilityAction(
@@ -593,7 +652,8 @@ class Deck(
                     if (to in tiles.indices) onMove?.invoke(position, to)
                     return true
                 }
-            }
+            },
+        )
     }
 
     /**
@@ -802,22 +862,31 @@ class Deck(
         val picture = tile.picture
         val shown = if (picture != null && !labels && !tile.named) "" else tile.label
         val side = ui.dp(Space.S)
+        // A list with a folder or scene keeps the line under every picture, on every page, so pictures stand level.
+        val level = this.level || tiles.any { it.group }
         // A button with nothing to read reserves neither the gap under the picture nor the line under that,
         // whether it is alone in a grid of pictures or the one tile in a named grid whose picture arrived.
-        val gap = if (shown.isEmpty()) 0 else fixed?.gap ?: ui.dp(Space.XS)
-        val reserved = if (shown.isEmpty()) 0 else grid.line
+        val gap = if (shown.isEmpty() && !level) 0 else fixed?.gap ?: ui.dp(Space.XS)
+        val reserved = if (shown.isEmpty() && !level) 0 else grid.line
         button.text = shown
         // A long name in a narrow cell shrinks toward a floor before the end of it is cut with an ellipsis.
         val paint = TextPaint().apply { typeface = Type.bold }
         val metrics = ui.context.resources.displayMetrics
         val labelPx = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, grid.labelSp, metrics)
         val floor = DeckLayout.labelFloor(grid.labelSp)
-        val fitted =
-            fitText(shown, (grid.cell - 2 * side).toFloat(), labelPx, floor) { s, size ->
-                paint.textSize = size
+        val room = (grid.cell - 2 * side).toFloat()
+        paint.textSize = labelPx
+        // On two lines it is the longest word that has to fit one, so a name wraps at its spaces.
+        val measured = if (grid.rows == 1) shown else shown.split(' ').maxBy { paint.measureText(it) }
+        var size =
+            fitText(measured, room, labelPx, floor) { s, at ->
+                paint.textSize = at
                 paint.measureText(s)
-            }
-        button.setTextSize(TypedValue.COMPLEX_UNIT_PX, fitted.size)
+            }.size
+        paint.textSize = size
+        if (grid.rows > 1 && paint.measureText(shown) > grid.rows * room) size = labelPx * floor
+        button.maxLines = grid.rows
+        button.setTextSize(TypedValue.COMPLEX_UNIT_PX, size)
         // A vector is drawn at the cell's full size and stays sharp at any of them. A laptop's picture is a
         // bitmap of a fixed size, and stretched past a little over that it reads as a blur rather than as
         // an icon, so on a big tile it is never drawn larger than its own pixels, centred.

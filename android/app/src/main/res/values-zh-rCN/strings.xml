@@ -2,14 +2,17 @@
 <resources>
   <!-- Finding the laptop -->
   <string name="pairing_title">设备</string>
-  <string name="paired_laptops">电脑</string>
-  <string name="device_connected_via">已通过%1$s连接</string>
+  <string name="device_connected">已连接</string>
+  <string name="device_active_connected">当前 · 已连接</string>
+  <string name="device_use">使用%1$s</string>
+  <string name="device_answer">回应</string>
+  <string name="device_add_or_find">添加或查找</string>
+  <string name="usb_tether_on">打开 USB 网络共享</string>
   <string name="device_remembered">已记住</string>
   <string name="device_connecting">正在连接…</string>
   <string name="device_reconnecting">正在重新连接…</string>
   <string name="device_failed">无法连接</string>
   <string name="device_asking">等你操作，点按即可回应。</string>
-  <string name="device_active">当前</string>
   <string name="device_make_active">设为当前</string>
   <string name="device_disconnect">断开连接</string>
   <string name="device_disconnect_all">全部断开</string>
@@ -19,7 +22,6 @@
   <string name="more_ways">更多连接方式</string>
   <string name="not_now">暂不</string>
   <string name="device_connect">连接</string>
-  <string name="connect_via">通过%1$s连接%2$s</string>
   <string name="device_rtt">%1$.0f ms</string>
   <string name="add_by_address">按地址添加</string>
   <string name="address_connect">连接</string>
@@ -35,7 +37,7 @@
   <string name="bluetooth_tap_off">蓝牙已关闭。请打开蓝牙以连接这台电脑。</string>
   <string name="refresh">刷新列表</string>
   <string name="bluetooth_off">蓝牙已关闭。请打开蓝牙，然后配对笔记本电脑。</string>
-  <string name="usb_cable_tether_off">已连接数据线。请打开 USB 网络共享。</string>
+  <string name="usb_cable_tether_off">已连接数据线。</string>
   <string name="status_no_wifi">未连接 Wi-Fi。</string>
   <string name="status_searched_wifi">已扫描 Wi-Fi 网络，没有电脑回应。</string>
   <string name="status_searched_usb">已扫描 USB 网络共享，没有电脑回应。</string>
@@ -57,7 +59,7 @@
   <string name="link_unreachable_network">电脑没有回应。请确认电脑上的 Edgepad 正在运行，且其菜单中已开启“Wi-Fi 和 USB 连接”。</string>
   <string name="link_mismatch">%1$s上的 Edgepad 与这个应用版本不一致。请将两端安装为同一版本。</string>
   <string name="link_mismatch_laptop_older">%1$s上的 Edgepad 比这个应用旧。请更新电脑上的 Edgepad。两端必须是同一版本。</string>
-  <string name="link_mismatch_phone_older">这个应用比%1$s上的 Edgepad 旧。请在“系统设置 › 更新”中更新此应用。两端必须是同一版本。</string>
+  <string name="link_mismatch_phone_older">这个应用比%1$s上的 Edgepad 旧。请在“设置 › 关于 Edgepad › 更新”中更新此应用。两端必须是同一版本。</string>
   <string name="link_unexpected">电脑返回的不是 Edgepad 的握手信息。</string>
   <string name="link_no_permission">“附近的设备”权限已被关闭。</string>
   <string name="link_no_answer">电脑接受了连接，却一直没有回应。请确认电脑上的 Edgepad 正在运行，然后重试。</string>
@@ -89,7 +91,6 @@
   <string name="pair_title">配对码</string>
   <string name="pair_body">请在%1$s的 Edgepad 中输入此配对码。电脑上会弹出窗口；若未弹出，请打开电脑上的 Edgepad 菜单。</string>
   <string name="pair_new_code">获取新配对码</string>
-  <string name="device_more">更多</string>
   <string name="device_more_named">%1$s的更多操作</string>
   <string name="pair_cancelled">已取消配对。点按该电脑重试。</string>
   <string name="pair_code_spoken">配对码：%1$s</string>
@@ -135,7 +136,7 @@
   <string name="clipboard_share">共享剪贴板</string>
   <string name="clipboard_share_caption">在一台设备上复制，在另一台上粘贴，支持文字和图片。要从这部手机发送，请先复制，再回到 Edgepad。</string>
   <string name="sharing_title">开始之前</string>
-  <string name="sharing_body">剪贴板共享已关闭，保持连接已开启。之后可在系统设置中更改。</string>
+  <string name="sharing_body">剪贴板共享已关闭，保持连接已开启。之后可在设置中更改。</string>
   <string name="sharing_continue">开始</string>
   <string name="corner_top_left">左上</string>
   <string name="corner_top_right">右上</string>
@@ -306,7 +307,12 @@
   <string name="updates_release_notes">版本说明</string>
   <string name="update_available">有可用更新</string>
   <string name="licences_title">许可</string>
-  <string name="licences_body">Lato 字体：SIL Open Font License 1.1。\nLucide 图标：ISC License。\nFeather: MIT License.\nAndroidSVG（用于绘制播放器标志）：Apache License 2.0。\nZXing（读取二维码）：Apache License 2.0。\nCameraX（相机）：Apache License 2.0。</string>
+  <string name="licences_use_lato">字体</string>
+  <string name="licences_use_lucide">图标</string>
+  <string name="licences_use_feather">Lucide 所基于的图标</string>
+  <string name="licences_use_svg">用于绘制播放器标志</string>
+  <string name="licences_use_zxing">读取二维码</string>
+  <string name="licences_use_camerax">相机</string>
   <string name="about_sends">这部手机只向 github.com 发送检查更新的请求，以及你选择下载的更新。笔记本应用会连接哪些服务、何时连接，列在“Edgepad 的用途”中。</string>
   <string name="updates_install_failed">无法安装更新。请到发布页面下载，然后手动安装。</string>
   <string name="settings_version">Edgepad %1$s · 协议 %2$d</string>
@@ -410,6 +416,7 @@
   <string name="capture_stop">停止录制</string>
   <string name="capture_recording">正在电脑上录制。完成后点“停止录制”；若“保存到”选的是手机，文件会在此时传来。</string>
   <string name="capture_sent">已发送到电脑：%1$s</string>
+  <string name="capture_done">✓ 已发送</string>
   <string name="capture_drag_caption">拖动以选择区域</string>
   <string name="capture_save_laptop">电脑</string>
   <string name="capture_receiving">正在接收 %1$s，%2$d%%</string>
@@ -419,6 +426,7 @@
   <string name="capture_write_failed">无法在此保存截取内容。它仍保存在电脑上。</string>
   <string name="capture_too_large">文件太大，无法发送。它仍保存在电脑上。</string>
   <string name="capture_not_found">电脑上没有出现新的截取内容，因此没有发送任何文件。</string>
+  <string name="capture_screen_off">截图保留在电脑上：手机不可查看电脑屏幕。</string>
   <string name="capture_send_failed">电脑无法发送截取内容。它仍保存在电脑上。</string>
   <string name="controls_annotate">标注</string>
   <string name="controls_power">电源</string>
@@ -518,10 +526,8 @@
   <string name="apps_failed">电脑无法添加。</string>
   <string name="input_blocked">%1$s暂时无法接收输入。请在电脑上允许 Edgepad，允许后即可使用。</string>
   <string name="battery_title">电量</string>
-  <string name="battery_in_use">使用中</string>
   <string name="battery_this_phone">这部手机</string>
   <string name="battery_charging">充电中</string>
-  <string name="battery_low">电量低</string>
   <string name="battery_spoken">%1$s %2$s</string>
   <string name="battery_spoken_charging">%1$s %2$s，充电中</string>
   <string name="battery_spoken_low">%1$s %2$s，电量低</string>
@@ -612,13 +618,16 @@
   <string name="auto_lock_unavailable">请连接可以自行锁定的笔记本电脑。</string>
   <string name="whats_new_title">新功能</string>
   <string name="whats_new_done">关闭</string>
-  <string name="whats_new_542_looks">每个浮层都有了新样式，可分别设置字体、大小、布局和颜色。</string>
-  <string name="whats_new_542_widgets">浮层可以作为小组件放到主屏幕上，每个都有自己的设置。</string>
-  <string name="whats_new_542_qr">要用二维码配对，请先在笔记本电脑上打开「使用二维码配对」。</string>
+  <string name="whats_new_600_screens">在手机上查看电脑屏幕，或在 Windows 电脑上查看手机屏幕。</string>
+  <string name="whats_new_600_webcam">在 Windows 11 上把手机当作网络摄像头。</string>
+  <string name="whats_new_600_gamepads">在 Windows 和 Linux 上，两部手机可以当作两个手柄。</string>
+  <string name="whats_new_600_transfers">通过 Wi-Fi 和 USB 传输文件更快了。</string>
+  <string name="whats_new_600_settings">所有设置集中在一处，并支持搜索。</string>
   <string name="macros_all">全部</string>
   <string name="macros_scene_launch">全部启动</string>
   <string name="macros_scene_show">显示宏</string>
   <string name="macros_scene_chip">场景 %1$s</string>
+  <string name="macros_folder_tile">文件夹 %1$s</string>
   <string name="macros_search_hint">搜索宏</string>
   <string name="macros_scene_icon">更换图标</string>
   <string name="scene_icon_code">代码</string>
@@ -638,8 +647,14 @@
   <string name="annotate_peek">电脑屏幕</string>
   <string name="annotate_peek_refresh">刷新</string>
   <string name="scan_qr">扫描二维码</string>
+  <string name="scan_camera_failed">无法打开相机。请改为输入代码。</string>
   <string name="type_a_code">输入代码</string>
   <string name="link_qr_gone">此二维码已被使用或已过期。请在笔记本电脑上显示新的二维码。</string>
   <string name="qr_other_address">此二维码给出的地址与已配对的笔记本电脑不同，未被使用。</string>
   <string name="camera_denied">Edgepad 的相机权限已关闭。请在 Android 设置中允许，或输入代码。</string>
+  <string name="clipboard_too_large">复制的文字超过 %1$d MB，因此未发送。</string>
+  <string name="display_share_no_sound">此手机的声音需要 Android 10。</string>
+  <string name="save_access_refused">在 Android 9 上保存文件需要允许存储访问权限。</string>
+  <string name="uses_perm_storage_title">存储（Android 9）</string>
+  <string name="uses_perm_storage_body">将电脑发来的文件、截图、照片和录像保存到 Downloads、Pictures 和 Movies。首次保存时询问；Android 10 及更高版本无需此权限。</string>
 </resources>

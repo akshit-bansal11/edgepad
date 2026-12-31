@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="controls_mirror">ミラーリング</string>
+  <string name="controls_camera">カメラ</string>
+  <string name="controls_second">ディスプレイにする</string>
+  <string name="second_screen">パソコンの2台目の画面</string>
+  <string name="screens_photo">写真を撮る</string>
+  <string name="screens_record">録画</string>
+  <string name="screens_record_stop">録画を停止</string>
+  <string name="screens_save_failed">保存できませんでした。空き容量を確認してください。</string>
+  <string name="screens_bar_hint">上から下にスワイプして操作を表示</string>
+  <string name="second_mode">モード</string>
+  <string name="second_laptop_only">パソコンのみ</string>
+  <string name="second_phone_only">スマホのみ</string>
+  <string name="second_extend">拡張</string>
+  <string name="second_duplicate">複製</string>
+  <string name="second_no_driver">パソコンにディスプレイドライバーがインストールされていないため、このスマートフォンはまだディスプレイになれません。</string>
+  <string name="mirror_instead">代わりにミラーリング</string>
+  <string name="second_failed">パソコンで2台目の画面を設定できませんでした。</string>
+  <string name="second_keep_question">「%1$s」を維持しますか？</string>
+  <string name="second_keep">維持（%1$d）</string>
+  <string name="control_brightness_title">パソコンに明るさの変更を許可</string>
+  <string name="control_brightness_body">Android で Edgepad にシステム設定の変更を許可する必要があります。</string>
+  <string name="control_brightness_open">Android のページを開く</string>
+  <string name="uses_perm_settings_title">システム設定の変更</string>
+  <string name="uses_perm_settings_body">パソコンからの操作がオンの間、パソコンがこのスマートフォンの明るさを変更できます。許可は Android のページで行います。</string>
+</resources>

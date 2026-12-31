@@ -7,6 +7,13 @@ class OverlayPlacementTest {
     private val out = FloatArray(2)
 
     @Test
+    fun `a wide row at the bottom goes above the corner words and a narrow one stays`() {
+        assertEquals(697f, OverlayPlacement.aboveCorners(180f, 720f, 119f, 25f, 360f, 800f, 76f, 78f), EPS)
+        assertEquals(720f, OverlayPlacement.aboveCorners(180f, 720f, 90f, 25f, 360f, 800f, 76f, 78f), EPS)
+        assertEquals(400f, OverlayPlacement.aboveCorners(180f, 400f, 119f, 25f, 360f, 800f, 76f, 78f), EPS)
+    }
+
+    @Test
     fun `an interior centre is untouched`() {
         OverlayPlacement.clampCentre(0.5f, 0.5f, 100f, 50f, 1000f, 2000f, out)
         assertEquals(500f, out[0], EPS)

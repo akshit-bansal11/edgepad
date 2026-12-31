@@ -67,7 +67,7 @@
     <value>Wi-FiまたはUSB</value>
   </data>
   <data name="Pairing_Mismatched" xml:space="preserve">
-    <value>ペアリングコードが一致しませんでした。ペアリングは行われていません。</value>
+    <value>ペアリングコードが一致しませんでした。ペアリングは行われていません。スマートフォンでやり直してください。</value>
   </data>
   <data name="Pairing_TimedOut" xml:space="preserve">
     <value>時間切れです。ペアリングは行われていません。スマホからやり直してください。</value>
@@ -115,5 +115,44 @@
   </data>
   <data name="Send_TooManyItems" xml:space="preserve">
     <value>一度に送れるのは最初の {0} 件だけです。残りはこの後に送ってください。</value>
+  </data>
+  <data name="Access_Full" xml:space="preserve">
+    <value>このスマホは、キーボードとマウスの操作、画面の表示、ファイルの送信ができます。</value>
+  </data>
+  <data name="Access_PlayerTwo" xml:space="preserve">
+    <value>このスマホは2台目のゲームパッドとしてのみ使えます。</value>
+  </data>
+  <data name="Access_FullLabel" xml:space="preserve">
+    <value>フルコントロール</value>
+  </data>
+  <data name="Access_PlayerTwoLabel" xml:space="preserve">
+    <value>プレーヤー2のみ</value>
+  </data>
+  <data name="Access_GiveFull" xml:space="preserve">
+    <value>フルコントロールを許可</value>
+  </data>
+  <data name="Access_MakePlayerTwo" xml:space="preserve">
+    <value>プレーヤー2のみにする</value>
+  </data>
+  <data name="Access_GiveFullAsk" xml:space="preserve">
+    <value>{0}にフルコントロールを許可しますか？</value>
+  </data>
+  <data name="Access_NotSaved" xml:space="preserve">
+    <value>信頼済みスマホのファイルに変更を保存できませんでした。</value>
+  </data>
+  <data name="Pairing_FullControl" xml:space="preserve">
+    <value>ペアリングできませんでした。このスマホはすでにフルコントロールでペアリングされています。</value>
+  </data>
+  <data name="Pairing_Replaces" xml:space="preserve">
+    <value>ペアリング済みのスマホと置き換わります。</value>
+  </data>
+  <data name="Pairing_ReplacesNamed" xml:space="preserve">
+    <value>ペアリング済みのスマホと置き換わります：{0}。</value>
+  </data>
+  <data name="Plugin_Rename" xml:space="preserve">
+    <value>Edgepad のファイル名を文字、数字、スペース、ピリオド、ハイフンだけにしてから、もう一度接続してください。</value>
+  </data>
+  <data name="Approval_OutsideSandbox" xml:space="preserve">
+    <value>サンドボックス外での実行を求めています</value>
   </data>
 </root>

@@ -56,23 +56,3 @@ data class Output(
         }
     }
 }
-
-/** A device name shortened for a small label. */
-object OutputName {
-    private const val MAX = 10
-
-    /** Whole words while they fit in [MAX]; a first word longer than that is cut to 9 characters and an ellipsis. */
-    fun short(name: String): String {
-        if (name.length <= MAX) return name
-        var shown = ""
-        for (word in name.split(' ').filter { it.isNotEmpty() }) {
-            val next = if (shown.isEmpty()) word else "$shown $word"
-            if (next.length > MAX) break
-            shown = next
-        }
-        if (shown.isNotEmpty()) return shown
-        var end = MAX - 1
-        if (Character.isLowSurrogate(name[end]) && Character.isHighSurrogate(name[end - 1])) end--
-        return name.substring(0, end) + "…"
-    }
-}

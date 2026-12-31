@@ -29,7 +29,7 @@ internal fun ControlSurface.describeSurface(info: AccessibilityNodeInfo) {
         }
     }
     // Labelled with what the strip shows, so the levels are read when the user looks, never announced.
-    if (!trackpadOnly) {
+    if (!trackpadOnly && !stripHidden) {
         val label = strip.summary.ifEmpty { context.getString(R.string.battery_title) }
         info.addAction(AccessibilityNodeInfo.AccessibilityAction(R.id.action_batteries, label))
     }

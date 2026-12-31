@@ -13,6 +13,7 @@ using Edgepad.Net;
 using Edgepad.Network;
 using Edgepad.Notify;
 using Edgepad.Power;
+using Edgepad.SecondScreen;
 using Edgepad.Startup;
 using Edgepad.Streaming;
 using Edgepad.Transfer;
@@ -128,6 +129,7 @@ internal sealed partial class TrayContext : ApplicationContext
     private readonly MenuRow sendFolderRow = new(Strings.Menu_SendFolder, Icons.FolderOpen);
 
     private readonly MenuRow showScreenRow = new(Strings.Tray_ShowScreen, Icons.Eye);
+    private readonly MenuRow showCameraRow = new(Strings.Tray_ShowCamera, Icons.Camera);
     private readonly MenuRow driverRow = new(Strings.Menu_Driver, Icons.Plug) { Available = false };
 
     // The two cameras, one level down.
@@ -135,7 +137,12 @@ internal sealed partial class TrayContext : ApplicationContext
     private readonly TrayMenu camerasMenu = new(withHeader: false);
     private readonly MenuRow phoneCameraRow = new(Strings.Menu_PhoneCamera, Icons.Camera) { CheckOnClick = true, Switch = true };
     private readonly MenuRow laptopCameraRow = new(Strings.Camera_Allow, Icons.Camera) { CheckOnClick = true, Switch = true };
+    private readonly MenuRow screenAllowRow = new(Strings.Screen_Allow, Icons.Eye) { CheckOnClick = true, Switch = true };
     private readonly MenuRow cameraSetupRow = new(Strings.Menu_CameraSetup, Icons.Download) { Available = false };
+    private readonly MenuRow displayGroup = new(Strings.Menu_Group_Display, Icons.Expand) { Available = false };
+    private readonly TrayMenu displayMenu = new(withHeader: false);
+    private readonly MenuRow displaySetupRow = new(Strings.Menu_DisplaySetUp, Icons.Download);
+    private readonly MenuRow displayRemoveRow = new(Strings.Menu_DisplayRemove, Icons.Close);
     private readonly CameraHost phoneCamera;
 
     // A QR code a phone pairs by; dimmed while the listener is down or QR pairing is off.
@@ -149,8 +156,12 @@ internal sealed partial class TrayContext : ApplicationContext
     private readonly MenuRow wakeRow = new(Strings.Menu_Wake, Icons.Power) { CheckOnClick = true, Switch = true };
     private readonly WakeSetting wakeSetting;
 
+    // Not offered: the relay it needs does not exist. False hides the row and never starts the relay, whatever address
+    // a test build left in the settings.
+    private static bool RelayOffered => false;
+
     // Remote access, through the owner's own relay: off until an address is typed.
-    private readonly MenuRow remoteRow = new(Strings.Menu_Remote, Icons.Wifi);
+    private readonly MenuRow remoteRow = new(Strings.Menu_Remote, Icons.Wifi) { Available = RelayOffered };
     private readonly RelaySetting relaySetting;
     private readonly RelayHost relay;
     // "Second phone joins as player 2", off by default.
@@ -298,6 +309,9 @@ internal sealed partial class TrayContext : ApplicationContext
         disposed = true;
         if (disposing)
         {
+            // The process may be gone before a view's thread undoes its own mute.
+            LaptopQuiet.Shared.End();
+
             // First: the phone camera asks the sessions, which end further down.
             LiveViews.Shared.Changed -= OnViews;
             LaptopCamera.In(pin.Folder).Changed -= OnViews;
@@ -330,12 +344,18 @@ internal sealed partial class TrayContext : ApplicationContext
             sendFilesRow.Dispose();
             sendFolderRow.Dispose();
             showScreenRow.Dispose();
+            showCameraRow.Dispose();
             driverRow.Dispose();
             camerasGroup.Dispose();
             camerasMenu.Dispose();
             phoneCameraRow.Dispose();
             laptopCameraRow.Dispose();
+            screenAllowRow.Dispose();
             cameraSetupRow.Dispose();
+            displayGroup.Dispose();
+            displayMenu.Dispose();
+            displaySetupRow.Dispose();
+            displayRemoveRow.Dispose();
             pairPhoneRow.Dispose();
             qrPairRow.Dispose();
             wakeRow.Dispose();
@@ -378,6 +398,7 @@ internal sealed partial class TrayContext : ApplicationContext
 
             // After both servers, so no connection arrives once the sessions are ended.
             host.Dispose();
+            SecondScreenHost.Shared.Dispose();
 
             // After the sessions, which give their dashboards back first; closes the hook pipe and deletes hook.json.
             integrations.Dispose();

@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="controls_displays">الشاشات</string>
   <string name="display_needs_network">يتطلب Wi-Fi أو USB</string>
   <string name="display_screen">شاشة الحاسوب</string>
   <string name="display_connecting">جارٍ الاتصال…</string>
@@ -22,4 +21,10 @@
   <string name="display_uses_title">عرض شاشة هذا الهاتف</string>
   <string name="display_uses_body">يرسل شاشة هذا الهاتف إلى حاسوبك، فقط بعد أن تضغط الزر وتوافق على طلب Android، مع إشعار فيه زر الإيقاف.</string>
   <string name="display_window_busy">نافذة الحاسوب تعرض شيئًا آخر</string>
+  <string name="display_sound">صوت الحاسوب</string>
+  <string name="display_sound_on">مشغّل</string>
+  <string name="display_sound_off">متوقف</string>
+  <string name="display_sharing_sound">يتم عرض هذا الهاتف وإرسال صوته</string>
+  <string name="uses_perm_sound_title">صوت هذا الهاتف</string>
+  <string name="uses_perm_sound_body">يرسل ما يشغّله هذا الهاتف، فقط أثناء مشاركة شاشته وعندما يطلب الحاسوب ذلك. لا يُفتح الميكروفون أبدًا.</string>
 </resources>

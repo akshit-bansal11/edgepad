@@ -150,8 +150,7 @@ const CHAPTERS = [
   { at: 98, id: "developers" },
   { at: 113, id: "small" },
   { at: 123, id: "straight" },
-  { at: 138, id: "next" },
-  { at: 146, id: "get" },
+  { at: 137, id: "get" },
 ] as const;
 
 const INSTALL = [
@@ -248,7 +247,7 @@ function SetupImage({
   alt: string;
 }) {
   return (
-    <picture className="shadow-card block overflow-hidden rounded-[var(--radius-panel)]">
+    <picture className="bg-faint shadow-card block overflow-hidden rounded-[var(--radius-panel)]">
       <source
         type="image/webp"
         srcSet={`/${name}-800.webp 800w, /${name}.webp 1600w`}

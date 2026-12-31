@@ -39,6 +39,9 @@ object MacroMeta {
     /** The most folders a laptop keeps. */
     const val MAX_FOLDERS = 12
 
+    /** The most macro indexes one folder carries in TEXT 67. */
+    const val PREVIEW_PER_FOLDER = 4
+
     /**
      * TEXT 44, "a0/k2/t12": per macro slot in TEXT 5 order, a kind letter then a folder number. A folder past
      * [MAX_FOLDERS] or unreadable reads as none, and the slot keeps its place so every later slot keeps its own.
@@ -66,6 +69,22 @@ object MacroMeta {
             .take(MAX_FOLDERS)
             .map { line -> MacroFolder(line.drop(1).trim(), line.firstOrNull() == 's') }
     }
+
+    /**
+     * TEXT 67, "0,2,4,6//5": per folder in TEXT 45 order, up to [PREVIEW_PER_FOLDER] whole-list macro indexes joined by
+     * `,`, folders joined by `/`, at most [MAX_FOLDERS]. Empty text gives an empty list; an empty field gives an empty
+     * list for that folder. Bad or out-of-range indexes are ignored.
+     */
+    fun preview(text: String): List<List<Int>> {
+        if (text.isEmpty()) return emptyList()
+        return text
+            .split('/')
+            .take(MAX_FOLDERS)
+            .map { field -> field.split(',').mapNotNull(::macroIndex).take(PREVIEW_PER_FOLDER) }
+    }
+
+    private fun macroIndex(entry: String): Int? =
+        entry.toIntOrNull()?.takeIf { it in 0 until LaptopState.MACRO_SLOTS_MAX }
 
     /** TEXT 47, "index/count": the player shown among the open ones. Null for anything else. */
     fun players(text: String): Pair<Int, Int>? {

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="phone_control">Sterowanie z laptopa</string>
+  <string name="phone_control_about">Pozwala sparowanemu laptopowi dotykać, przewijać i pisać na tym telefonie, gdy pokazuje jego ekran. Działa tylko wtedy i niczego nie zapisuje.</string>
+  <string name="phone_control_sheet">Laptop może dotykać, przewijać i pisać na tym telefonie, gdy pokazuje jego ekran. Android wymaga włączenia tego w Ułatwieniach dostępu.</string>
+  <string name="phone_control_restricted">Jeśli Android pokaże „Ustawienie z ograniczeniami”: w informacjach o aplikacji Edgepad otwórz menu i kliknij Zezwól na ustawienia z ograniczeniami.</string>
+  <string name="phone_control_open">Otwórz ułatwienia dostępu</string>
+  <string name="phone_control_reach">Osoba korzystająca z laptopa może na tym telefonie robić to co Ty, dopóki widać jego ekran.</string>
+  <string name="phone_control_next">Zacznie działać przy następnym udostępnieniu.</string>
+</resources>

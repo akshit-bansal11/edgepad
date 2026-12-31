@@ -281,6 +281,8 @@ export function UsageSections({ lang }: { lang: Lang }) {
           {t["docs.using.controlsHeading"]}
         </Sub>
         <P>{md(t["docs.using.controlsP1"], {}, "plain")}</P>
+        <P>{md(t["docs.using.screensP1"], {}, "plain")}</P>
+        <P>{md(t["docs.using.screensP2"], {}, "plain")}</P>
         <P>{md(t["docs.using.controlsP2"], {}, "plain")}</P>
         <P>{t["docs.using.controlsP3"]}</P>
         <Table label={tableLabel}>

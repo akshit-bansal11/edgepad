@@ -6,7 +6,7 @@
   <string name="developer_mode_title">Developer mode</string>
   <string name="developer_mode_offline">Connect to a laptop to change this. The laptop keeps it.</string>
   <string name="widgets_layout_title">Overlay layout</string>
-  <string name="widgets_layout_hint">Drag an overlay to move it. Hold it to edit it.</string>
+  <string name="widgets_layout_hint">Drag an overlay to move it. Double-tap it to edit it.</string>
   <string name="widget_clock">Clock</string>
   <string name="widget_system">CPU, GPU, RAM</string>
   <string name="widget_ai">AI usage</string>
@@ -19,6 +19,7 @@
   <string name="sys_down">Download</string>
   <string name="sys_up">Upload</string>
   <string name="sys_free">%1$s free</string>
+  <string name="sys_nearly_full">Nearly full</string>
   <string name="sys_off">Turn on System stats in the Edgepad menu on your laptop.</string>
   <!-- Not translated: a dash in every locale. -->
   <string name="sys_none" translatable="false">—</string>
@@ -83,7 +84,7 @@
   <string name="net_ms" translatable="false">%1$d ms</string>
   <string name="net_speed_start">Test speed</string>
   <string name="net_speed_stop">Stop</string>
-  <string name="net_speed_running">Testing…</string>
+  <string name="net_speed_running">Testing, tap to stop</string>
   <string name="net_speed_failed">The test did not finish</string>
   <string name="net_speed_stopped">Stopped</string>
   <string name="net_unit_down">Mbps down</string>

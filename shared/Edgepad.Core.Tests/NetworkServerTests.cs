@@ -104,14 +104,16 @@ public sealed class NetworkServerTests : IDisposable
         link.Release();
     }
 
-    [Fact]
-    public async Task ADeviceIdOnTheNewerLinkRemovesTheOlderPairingOfThePhoneAndItsTrust()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ADeviceIdOnTheNewerLinkRemovesTheOlderPairingOfThePhoneAndItsTrust(bool playerTwoOnly)
     {
         const string Device = "0123456789abcdef0123456789abcdef";
         var olderId = Convert.ToHexStringLower([.. Enumerable.Range(0x10, 16).Select(i => (byte)i)]);
         Assert.True(paired.Add(olderId, new byte[32], "Pixel"));
         Assert.Empty(paired.SetDeviceId(olderId, Device));
-        Assert.True(trust.Grant(PairedLinks.AddressOf(olderId)));
+        Assert.True(trust.Grant(PairedLinks.AddressOf(olderId), playerTwoOnly: playerTwoOnly));
 
         Assert.True(server.Start(0));
         using var client = await ConnectAsync();
@@ -131,6 +133,41 @@ public sealed class NetworkServerTests : IDisposable
 
         Assert.Equal([Convert.ToHexStringLower(PhoneId)], paired.List().Select(pairing => pairing.Id));
         Assert.DoesNotContain(PairedLinks.AddressOf(olderId), trust.TrustedPhones);
+        Assert.False(trust.IsPlayerTwoOnly(link.Address));
+        link.Release();
+    }
+
+    [Fact]
+    public async Task APlayerTwoSendingTheOwnersDeviceIdChangesNothing()
+    {
+        const string Device = "0123456789abcdef0123456789abcdef";
+        var ownersId = Convert.ToHexStringLower([.. Enumerable.Range(0x10, 16).Select(i => (byte)i)]);
+        var ownersKey = Enumerable.Repeat((byte)5, 32).ToArray();
+        Assert.True(paired.Add(ownersId, ownersKey, "Pixel"));
+        Assert.Empty(paired.SetDeviceId(ownersId, Device));
+        Assert.True(trust.Grant(PairedLinks.AddressOf(ownersId)));
+        trust.JoinsAsPlayerTwo = _ => true;
+
+        Assert.True(server.Start(0));
+        using var client = await ConnectAsync();
+        var phone = await Task.Run(() => LinkInitiator.Pair(client.GetStream(), PhoneId, "Friend", owner.PhoneShows), TestContext.Current.CancellationToken)
+            .WaitAsync(Patience, TestContext.Current.CancellationToken);
+        Assert.NotNull(phone.Secure);
+        using var secure = phone.Secure;
+        var frames = new FrameStream(secure, secure);
+        frames.Send(new Hello(ProtocolConstants.Version));
+        Assert.IsType<HelloAck>(frames.ReadFrame());
+        var (link, _) = await handedOn.Task.WaitAsync(Patience, TestContext.Current.CancellationToken);
+        Assert.True(trust.IsPlayerTwoOnly(link.Address));
+
+        frames.Send(new Text((byte)TextKind.DeviceId, Device));
+        frames.Send(new Ping(1));
+        Assert.Equal(new Ping(1), new FrameStream(link.Input, link.Output).ReadFrame());
+
+        Assert.True(paired.TryGet(ownersId, out var key, out _));
+        Assert.Equal(ownersKey, key);
+        Assert.Contains(PairedLinks.AddressOf(ownersId), trust.TrustedPhones);
+        Assert.False(trust.IsPlayerTwoOnly(PairedLinks.AddressOf(ownersId)));
         link.Release();
     }
 

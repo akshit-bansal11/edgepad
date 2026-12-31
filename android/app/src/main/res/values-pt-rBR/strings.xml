@@ -2,14 +2,17 @@
 <resources>
   <!-- Finding the laptop -->
   <string name="pairing_title">Dispositivos</string>
-  <string name="paired_laptops">Notebooks</string>
-  <string name="device_connected_via">Conectado por %1$s</string>
+  <string name="device_connected">Conectado</string>
+  <string name="device_active_connected">Ativo · conectado</string>
+  <string name="device_use">Usar %1$s</string>
+  <string name="device_answer">Responder</string>
+  <string name="device_add_or_find">Adicionar ou procurar</string>
+  <string name="usb_tether_on">Ativar o tethering USB</string>
   <string name="device_remembered">Lembrado</string>
   <string name="device_connecting">Conectando…</string>
   <string name="device_reconnecting">Reconectando…</string>
   <string name="device_failed">Não foi possível conectar</string>
   <string name="device_asking">Aguardando você. Toque para responder.</string>
-  <string name="device_active">Ativo</string>
   <string name="device_make_active">Tornar ativo</string>
   <string name="device_disconnect">Desconectar</string>
   <string name="device_disconnect_all">Desconectar todos</string>
@@ -19,7 +22,6 @@
   <string name="more_ways">Outras formas de conectar</string>
   <string name="not_now">Agora não</string>
   <string name="device_connect">Conectar</string>
-  <string name="connect_via">Conectar %2$s por %1$s</string>
   <string name="device_rtt">%1$.0f ms</string>
   <string name="add_by_address">Adicionar por endereço</string>
   <string name="address_connect">Conectar</string>
@@ -35,7 +37,7 @@
   <string name="bluetooth_tap_off">O Bluetooth está desativado. Ative-o para se conectar a este notebook.</string>
   <string name="refresh">Atualizar a lista</string>
   <string name="bluetooth_off">O Bluetooth está desativado. Ative-o e pareie o notebook.</string>
-  <string name="usb_cable_tether_off">Cabo conectado. Ative o tethering USB.</string>
+  <string name="usb_cable_tether_off">Cabo conectado.</string>
   <string name="status_no_wifi">Sem conexão com o Wi-Fi.</string>
   <string name="status_searched_wifi">Busca feita na sua rede Wi-Fi; nenhum notebook respondeu.</string>
   <string name="status_searched_usb">Busca feita via “Tethering USB”; nenhum notebook respondeu.</string>
@@ -57,7 +59,7 @@
   <string name="link_unreachable_network">O notebook não respondeu. Confira se o Edgepad está em execução nele e se “Conexões Wi-Fi e USB” está ativada no menu do Edgepad.</string>
   <string name="link_mismatch">O Edgepad em %1$s e este app são de versões diferentes. Instale os dois da mesma versão.</string>
   <string name="link_mismatch_laptop_older">O Edgepad em %1$s é mais antigo que este app. Atualize o Edgepad no notebook. Os dois lados precisam ser da mesma versão.</string>
-  <string name="link_mismatch_phone_older">Este app é mais antigo que o Edgepad em %1$s. Atualize este app em Configurações do sistema › Atualizações. Os dois lados precisam ser da mesma versão.</string>
+  <string name="link_mismatch_phone_older">Este app é mais antigo que o Edgepad em %1$s. Atualize este app em Configurações › Sobre o Edgepad › Atualizações. Os dois lados precisam ser da mesma versão.</string>
   <string name="link_unexpected">O notebook respondeu com algo diferente da verificação inicial do Edgepad.</string>
   <string name="link_no_permission">A permissão Dispositivos por perto foi desativada.</string>
   <string name="link_no_answer">O notebook aceitou a conexão e nunca respondeu. Confira se o Edgepad está em execução nele e tente de novo.</string>
@@ -95,7 +97,6 @@
   <string name="pair_title">Código de pareamento</string>
   <string name="pair_body">Digite este código no Edgepad em %1$s. Uma janela abre no notebook; se não abrir, abra o menu do Edgepad lá.</string>
   <string name="pair_new_code">Gerar novo código</string>
-  <string name="device_more">Mais</string>
   <string name="device_more_named">Mais ações para %1$s</string>
   <string name="pair_cancelled">Pareamento cancelado. Toque no notebook para tentar de novo.</string>
   <string name="pair_code_spoken">Código de pareamento: %1$s</string>
@@ -143,7 +144,7 @@
   <string name="clipboard_share">Compartilhar área de transferência</string>
   <string name="clipboard_share_caption">Copie em um e cole no outro: texto e imagens. Para enviar deste celular, copie e volte ao Edgepad.</string>
   <string name="sharing_title">Antes de começar</string>
-  <string name="sharing_body">O compartilhamento da área de transferência fica desativado e a conexão em segundo plano, ativada. Você pode mudar depois nas Configurações do sistema.</string>
+  <string name="sharing_body">O compartilhamento da área de transferência fica desativado e a conexão em segundo plano, ativada. Você pode mudar depois nas Configurações.</string>
   <string name="sharing_continue">Começar</string>
   <string name="corner_top_left">Superior esquerdo</string>
   <string name="corner_top_right">Superior direito</string>
@@ -318,7 +319,12 @@
   <string name="updates_release_notes">Notas da versão</string>
   <string name="update_available">Atualização disponível</string>
   <string name="licences_title">Licenças</string>
-  <string name="licences_body">Lato, a fonte: SIL Open Font License 1.1.\nLucide, os ícones: ISC License.\nFeather: MIT License.\nAndroidSVG, que desenha os logotipos dos players: Apache License 2.0.\nZXing, que lê o código QR: Apache License 2.0.\nCameraX, a câmera: Apache License 2.0.</string>
+  <string name="licences_use_lato">A fonte</string>
+  <string name="licences_use_lucide">Os ícones</string>
+  <string name="licences_use_feather">Ícones em que o Lucide se baseia</string>
+  <string name="licences_use_svg">Desenha os logotipos dos players</string>
+  <string name="licences_use_zxing">Lê o código QR</string>
+  <string name="licences_use_camerax">A câmera</string>
   <string name="about_sends">Este celular envia apenas a verificação de atualização para github.com e uma atualização que você escolher baixar. O que o aplicativo do notebook acessa, e quando, está listado em O que o Edgepad usa.</string>
   <string name="updates_install_failed">Não foi possível instalar a atualização. Baixe-a na página da versão e instale manualmente.</string>
   <string name="settings_version">Edgepad %1$s · protocolo %2$d</string>
@@ -422,6 +428,7 @@
   <string name="capture_stop">Parar gravação</string>
   <string name="capture_recording">Gravando no notebook. Toque em Parar gravação para terminar; com Salvar em Celular, o arquivo chega nesse momento.</string>
   <string name="capture_sent">Enviado ao notebook: %1$s</string>
+  <string name="capture_done">✓ Enviado</string>
   <string name="capture_drag_caption">Arraste para selecionar a área</string>
   <string name="capture_save_laptop">Notebook</string>
   <string name="capture_receiving">Recebendo %1$s, %2$d%%</string>
@@ -431,6 +438,7 @@
   <string name="capture_write_failed">Não foi possível salvar a captura aqui. Ela continua no notebook.</string>
   <string name="capture_too_large">Grande demais para enviar. Ela continua no notebook.</string>
   <string name="capture_not_found">Nenhuma captura nova apareceu no notebook, então nada foi enviado.</string>
+  <string name="capture_screen_off">A captura ficou no notebook: os celulares não podem ver a tela dele.</string>
   <string name="capture_send_failed">O notebook não conseguiu enviar a captura. Ela continua no notebook.</string>
   <string name="controls_annotate">Anotar</string>
   <string name="controls_power">Energia</string>
@@ -530,10 +538,8 @@
   <string name="apps_failed">O notebook não conseguiu adicioná-lo.</string>
   <string name="input_blocked">%1$s ainda não pode receber comandos. Permita o Edgepad no notebook; funciona assim que você permitir.</string>
   <string name="battery_title">Baterias</string>
-  <string name="battery_in_use">Em uso</string>
   <string name="battery_this_phone">Este celular</string>
   <string name="battery_charging">carregando</string>
-  <string name="battery_low">baixa</string>
   <string name="battery_spoken">%1$s %2$s</string>
   <string name="battery_spoken_charging">%1$s %2$s, carregando</string>
   <string name="battery_spoken_low">%1$s %2$s, baixa</string>
@@ -646,13 +652,16 @@
   <string name="auto_lock_unavailable">Conecte um notebook que consiga se bloquear.</string>
   <string name="whats_new_title">Novidades</string>
   <string name="whats_new_done">Fechar</string>
-  <string name="whats_new_542_looks">Cada sobreposição tem novos estilos, com fonte, tamanho, layout e cores próprios.</string>
-  <string name="whats_new_542_widgets">As sobreposições podem ficar na tela inicial como widgets, cada uma com seus próprios ajustes.</string>
-  <string name="whats_new_542_qr">Para parear por código QR, primeiro ative “Parear com código QR” no laptop.</string>
+  <string name="whats_new_600_screens">Veja a tela do notebook no celular, ou a tela do celular em um notebook Windows.</string>
+  <string name="whats_new_600_webcam">Use o celular como webcam no Windows 11.</string>
+  <string name="whats_new_600_gamepads">Dois celulares podem ser dois gamepads no Windows e no Linux.</string>
+  <string name="whats_new_600_transfers">Os arquivos são transferidos mais rápido por Wi-Fi e USB.</string>
+  <string name="whats_new_600_settings">Todas as configurações ficam em um só lugar, com busca.</string>
   <string name="macros_all">Todas</string>
   <string name="macros_scene_launch">Abrir todas</string>
   <string name="macros_scene_show">Mostrar macros</string>
   <string name="macros_scene_chip">Cena %1$s</string>
+  <string name="macros_folder_tile">Pasta %1$s</string>
   <string name="macros_search_hint">Pesquisar macros</string>
   <string name="macros_scene_icon">Mudar ícone</string>
   <string name="scene_icon_code">Código</string>
@@ -672,8 +681,14 @@
   <string name="annotate_peek">Tela do notebook</string>
   <string name="annotate_peek_refresh">Atualizar</string>
   <string name="scan_qr">Escanear QR</string>
+  <string name="scan_camera_failed">Não foi possível abrir a câmera. Digite o código.</string>
   <string name="type_a_code">Digitar um código</string>
   <string name="link_qr_gone">Este código QR já foi usado ou expirou. Mostre um novo no laptop.</string>
   <string name="qr_other_address">Este código QR mostra outro endereço para um laptop já pareado. Ele não foi usado.</string>
   <string name="camera_denied">O acesso à câmera está desativado para o Edgepad. Permita nas configurações do Android ou digite o código.</string>
+  <string name="clipboard_too_large">O texto copiado tem mais de %1$d MB, por isso não foi enviado.</string>
+  <string name="display_share_no_sound">O som deste telefone requer o Android 10.</string>
+  <string name="save_access_refused">Permita o acesso ao armazenamento para salvar arquivos no Android 9.</string>
+  <string name="uses_perm_storage_title">Armazenamento (Android 9)</string>
+  <string name="uses_perm_storage_body">Salva o que o notebook envia, capturas, fotos e gravações em Downloads, Pictures e Movies. Pedida no primeiro salvamento; o Android 10 e posteriores não precisam de permissão.</string>
 </resources>

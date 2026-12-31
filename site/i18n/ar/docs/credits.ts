@@ -12,7 +12,7 @@ const credits = {
   "docs.credits.logos":
     "شعارات مشغلات الوسائط (Spotify وNetflix وYouTube وغيرها) علامات تجارية لأصحابها. ولا يعرض الهاتف شعارًا منها إلا لبيان التطبيق الذي يعمل على اللابتوب؛ وهذا لا يعني أي تأييد من أي منها أو أي ارتباط به. وقد وفّر المشرف ملفات SVG ورُسمت كما وردت.",
   "docs.credits.deps":
-    "لا يعتمد تطبيق Mac على أي حزم خارجية. يعتمد تطبيق اللابتوب على Windows على NAudio (لمستوى الصوت، MIT)، و`System.Management` (للسطوع عبر WMI)، و{vigemClient} (عميل ذراع التحكم الافتراضي، MIT)، ولا شيء غير ذلك. ويعتمد تطبيق الهاتف على {androidSvg} (لرسم العلامة والشعارات، Apache 2.0)، وعلى JUnit لاختباراته فقط.",
+    "ليس لتطبيق Mac أي اعتماد خارجي. يعتمد تطبيق Windows على NAudio (الصوت، MIT) و`System.Management` (سطوع WMI) وQRCoder (رمز QR للاقتران، MIT) و{vigemClient} (عميل الذراع الافتراضية، MIT). ويعتمد تطبيق الهاتف على {androidSvg} (للعلامة والشعارات) وAndroidX Transition وCameraX وZXing (قراءة رموز QR)، وكلها Apache 2.0، وعلى JUnit للاختبارات فقط.",
   "docs.credits.linux":
     "يعتمد تطبيق Linux على {avalonia} وAvalonia.Desktop وAvalonia.Themes.Fluent (كلها 12.2.1، لمنطقة الإعلام والنوافذ، MIT)، وعلى Tmds.DBus.Protocol (0.95.2، من أجل D-Bus الذي يتحدث به BlueZ، MIT). ويجلب Avalonia بدوره SkiaSharp (3.119.4) وHarfBuzzSharp (8.3.1.3) مع مكتباتهما الأصلية على Linux، جميعها برخصة MIT، مضمّنة في التطبيق؛ ويسرد ملف THIRD-PARTY-NOTICES.txt الخاص بتلك الحزم الشيفرة المترجمة في المكتبات الأصلية (Skia وHarfBuzz وFreeType وlibpng وzlib وغيرها) برخصها الخاصة. وقُرئت كل رخصة من ملف nuspec الخاص بالحزمة نفسها.",
   "docs.credits.vigemBus":

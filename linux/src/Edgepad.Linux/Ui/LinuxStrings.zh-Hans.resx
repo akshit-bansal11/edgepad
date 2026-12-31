@@ -348,7 +348,7 @@
     <value>信任 {0}？</value>
   </data>
   <data name="Dialog_TrustText" xml:space="preserve">
-    <value>一部已配对的手机请求控制这台电脑的指针和键盘。只有它是你自己的手机时才选择信任。如果 {0} 秒内没有回应，将视为不信任。</value>
+    <value>只有它是你自己的手机时才选择信任。如果 {0} 秒内没有回应，将视为不信任。</value>
   </data>
   <data name="Pin_Title" xml:space="preserve">
     <value>新 PIN</value>
@@ -773,5 +773,11 @@
   </data>
   <data name="Viewing_Stop" xml:space="preserve">
     <value>停止</value>
+  </data>
+  <data name="Pair_NoAddress" xml:space="preserve">
+    <value>此笔记本电脑没有网络地址。请连接 Wi-Fi 后重试。</value>
+  </data>
+  <data name="Macro_FolderClash" xml:space="preserve">
+    <value>有两个文件夹都叫 {0}。请给每个文件夹起不同的名称。</value>
   </data>
 </root>

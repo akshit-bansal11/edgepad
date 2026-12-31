@@ -248,7 +248,7 @@ final class SessionHost {
             }
         }
         pathMonitor.start(queue: DispatchQueue(label: "edgepad.network-path"))
-        pollTimer = Timer.scheduledTimer(withTimeInterval: Self.pollInterval, repeats: true) { [weak self] _ in
+        let poll = Timer(timeInterval: Self.pollInterval, repeats: true) { [weak self] _ in
             guard let self else { return }
             self.current?.poll()
             if self.pasteboard.changed() {
@@ -257,6 +257,9 @@ final class SessionHost {
                 }
             }
         }
+        // .common, so it runs while a menu is open.
+        RunLoop.main.add(poll, forMode: .common)
+        pollTimer = poll
     }
 
     /// Refuses just `address` for the quiet period of Forget all, so a phone forgotten alone cannot reconnect at once

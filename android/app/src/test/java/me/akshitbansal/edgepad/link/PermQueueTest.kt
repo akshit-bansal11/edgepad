@@ -16,6 +16,17 @@ class PermQueueTest {
     private fun PermQueue.ids() = asks.map { it.id }
 
     @Test
+    fun closingAnswersNothingAndTheAskDoesNotComeBack() {
+        val queue = PermQueue()
+        val one = ask(1)
+        queue.add(one)
+        assertTrue(queue.close(one.id))
+        queue.sync(listOf(one))
+        assertNull(queue.current)
+        assertNull(queue.answer(one.id, false))
+    }
+
+    @Test
     fun keepsOrderAndIgnoresADuplicateId() {
         val q = PermQueue()
         assertTrue(q.add(ask(1)))

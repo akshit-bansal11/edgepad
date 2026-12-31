@@ -8,7 +8,7 @@ const history = {
     "Pełny zapis to {changelog}, który stosuje Keep a Changelog. Wersje stosują Semantic Versioning.",
   "docs.history.noteLabel": "Obie połówki, to samo wydanie",
   "docs.history.note":
-    "Obie aplikacje odrzucają się nawzajem przy uzgodnieniu połączenia, gdy ich wersje protokołu się różnią, i mówią o tym. Wersje od 1.0.0 do 2.3.0 mówią wersją 3, więc dowolne dwie z nich współpracują, a o nowszych elementach sterowania wie tylko pasująca para. Wersje od 3.0.0 do 3.5.0 mówią wersją 4, od 4.0.0 do 4.2.1 wersją 5, a każde wydanie 5.x wersją 6; każde odrzuca pozostałe od razu, bo tyle właśnie kosztuje nowy typ ramki.",
+    "Obie aplikacje odrzucają się przy uzgadnianiu, gdy wersje protokołu się różnią, i mówią o tym. Od 1.0.0 do 2.3.0 wszystkie używają wersji 3, więc dowolne dwie współpracują, a tylko zgodna para zna nowsze sterowanie. Od 3.0.0 do 3.5.0 to wersja 4, od 4.0.0 do 4.2.1 wersja 5, każde 5.x wersja 6, a 6.0.0 wersja 7; każda bezwzględnie odrzuca pozostałe, tyle kosztuje nowy typ ramki.",
 } satisfies Record<keyof typeof en, string>;
 
 export default history;

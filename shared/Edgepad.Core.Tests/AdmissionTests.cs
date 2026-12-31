@@ -1,4 +1,5 @@
 using Edgepad.Net;
+using Edgepad.Trust;
 using Xunit;
 
 namespace Edgepad.Tests;
@@ -620,6 +621,184 @@ public sealed class AdmissionTests
         var b = Connect(PhoneB);
         Assert.True(admission.IsGuest(b));
         return (a, b);
+    }
+
+    private void MarkB(bool switchOn = true)
+    {
+        admission.TakesGuest = () => switchOn;
+        admission.PlayerTwoOnly = address => address == PhoneB;
+    }
+
+    [Fact]
+    public void AMarkedPhoneJoinsBesideTheConnectedOneAsTheGuest()
+    {
+        MarkB();
+        Connect(PhoneA);
+        var b = Connect(PhoneB);
+
+        Assert.True(admission.IsGuest(b));
+        Assert.Equal(PhoneA, admission.CurrentAddress);
+        Assert.Null(admission.Primary(PhoneB));
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(31_000)]
+    public void AMarkedPhoneIsOnlyEverTheGuestWithNoConnectedPhone(long afterTheFirstLeft)
+    {
+        MarkB();
+        var a = Connect(PhoneA);
+        Assert.True(admission.Ended(a));
+        time += afterTheFirstLeft;
+
+        var b = Connect(PhoneB);
+
+        Assert.True(admission.IsGuest(b));
+        Assert.Null(admission.CurrentAddress);
+    }
+
+    [Fact]
+    public void WithTheSwitchOffAMarkedPhoneIsRefused()
+    {
+        MarkB(switchOn: false);
+        var b = new Session();
+        Assert.NotNull(admission.Refusal(PhoneB));
+        Assert.True(admission.AddCandidate(b, PhoneB));
+
+        Assert.False(admission.Admit(b, out var replaced, out var refusal));
+        Assert.Empty(replaced);
+        Assert.NotEqual("", refusal);
+        Assert.Null(admission.CurrentAddress);
+        Assert.False(admission.IsGuest(b));
+    }
+
+    [Fact]
+    public void TheOwnersPhoneArrivingAfterALoneGuestIsTheConnectedOne()
+    {
+        MarkB();
+        var b = Connect(PhoneB);
+        var a = new Session();
+        Assert.True(admission.AddCandidate(a, PhoneA));
+
+        Assert.True(admission.Admit(a, out var replaced, out _));
+        Assert.Empty(replaced);
+        Assert.False(admission.IsGuest(a));
+        Assert.True(admission.IsGuest(b));
+        Assert.Equal(PhoneA, admission.CurrentAddress);
+    }
+
+    [Fact]
+    public void APhoneTrustedWhileAnotherIsConnectedWouldBeThePlayerTwo()
+    {
+        Assert.False(admission.JoinsAsPlayerTwo(PhoneB));
+        admission.TakesGuest = () => true;
+        Assert.False(admission.JoinsAsPlayerTwo(PhoneB));
+        Connect(PhoneA);
+        Assert.True(admission.JoinsAsPlayerTwo(PhoneB));
+        Assert.True(admission.JoinsAsPlayerTwo(null));
+        Assert.False(admission.JoinsAsPlayerTwo(PhoneA));
+    }
+
+    [Fact]
+    public void MakingTheConnectedPhonePlayerTwoEndsItsSession()
+    {
+        var dir = Path.Combine(Path.GetTempPath(), "edgepad-tests-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var trust = new TrustStore(Path.Combine(dir, "trusted-phone.txt"));
+            var ended = new List<Session>();
+            var rules = Admission<Session>.For(trust, () => true, ended.Add);
+            Assert.True(trust.Grant(PhoneA));
+            var a = new Session();
+            Assert.True(rules.AddCandidate(a, PhoneA));
+            Assert.True(rules.Admit(a, out _, out _));
+            Assert.True(trust.JoinsAsPlayerTwo(PhoneB));
+            Assert.False(rules.PlayerTwoOnly(PhoneA));
+
+            Assert.True(trust.SetPlayerTwoOnly(PhoneA, true));
+
+            Assert.Equal([a], ended);
+            Assert.True(rules.PlayerTwoOnly(PhoneA));
+        }
+        finally
+        {
+            Directory.Delete(dir, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void TheGuestMayBecomeTheFirstAtOnceWhenTheFirstPhoneLeavesOnPurpose()
+    {
+        var (a, b) = Pair();
+        Assert.False(admission.MayPromote(b));
+        admission.Ended(a, lost: false);
+        Assert.True(admission.MayPromote(b));
+
+        var again = new Session();
+        Assert.True(admission.AddCandidate(again, PhoneB));
+        Assert.True(admission.Admit(again, out var replaced, out _));
+        Assert.Equal([b], replaced);
+        Assert.False(admission.IsGuest(again));
+        Assert.Equal(PhoneB, admission.CurrentAddress);
+    }
+
+    [Fact]
+    public void ALostFirstPhoneKeepsItsPlaceFor30Seconds()
+    {
+        var (a, b) = Pair();
+        admission.Ended(a);
+
+        time += Quiet - 1;
+        Assert.False(admission.MayPromote(b));
+        time += 1;
+        Assert.True(admission.MayPromote(b));
+    }
+
+    [Fact]
+    public void TheGuestStaysWhenTheFirstPhoneIsBackInTime()
+    {
+        var (a, b) = Pair();
+        admission.Ended(a);
+        Connect(PhoneA);
+        time += Quiet;
+
+        Assert.False(admission.MayPromote(b));
+    }
+
+    [Fact]
+    public void Player2ReopeningAfterTheFirstPhoneLeftIsTheFirst()
+    {
+        var (a, b) = Pair();
+        admission.Ended(a, lost: false);
+        admission.Ended(b, lost: false);
+
+        Assert.False(admission.IsGuest(Connect(PhoneB)));
+    }
+
+    [Fact]
+    public void ReopeningDoesNotRenewTheGuestMemory()
+    {
+        var (a, b) = Pair();
+        admission.Ended(a);
+        admission.Ended(b);
+        time += 20_000;
+        var back = Connect(PhoneB);
+        Assert.True(admission.IsGuest(back));
+        admission.Ended(back);
+        time += 10_000;
+
+        Assert.False(admission.IsGuest(Connect(PhoneB)));
+    }
+
+    [Fact]
+    public void AMarkedPhoneIsNeverOfferedTheFirstPlace()
+    {
+        MarkB();
+        Connect(PhoneA);
+        var b = Connect(PhoneB);
+        admission.Ended(admission.Primary(PhoneA)!, lost: false);
+
+        Assert.False(admission.MayPromote(b));
     }
 
     private Session Connect(string address)

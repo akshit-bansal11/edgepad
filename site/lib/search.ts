@@ -67,7 +67,7 @@ function searcherFor(chunks: Chunk[], lang: string): Searcher {
 /** This language's built index. A malformed entry is skipped rather than trusted. */
 export async function loadIndex(lang: string): Promise<Searcher> {
   const file = lang === "en" ? "/search-index.json" : `/search-index.${lang}.json`;
-  const res = await fetch(file, { cache: "force-cache" });
+  const res = await fetch(file);
   if (!res.ok) throw new Error(`search index: ${res.status}`);
   const data: unknown = await res.json();
   if (!Array.isArray(data)) throw new Error("search index: not a list");

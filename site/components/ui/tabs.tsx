@@ -65,6 +65,12 @@ export function TabsContent({
   ...props
 }: ComponentProps<typeof TabsPrimitive.Content>) {
   return (
-    <TabsPrimitive.Content data-slot="tabs-content" className={className} {...props} />
+    // Every panel stays in the HTML, for search engines and the docs search.
+    <TabsPrimitive.Content
+      data-slot="tabs-content"
+      forceMount
+      className={cn("data-[state=inactive]:hidden", className)}
+      {...props}
+    />
   );
 }

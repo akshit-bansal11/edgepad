@@ -67,7 +67,7 @@
     <value>वाई-फ़ाई या USB</value>
   </data>
   <data name="Pairing_Mismatched" xml:space="preserve">
-    <value>वह पेयरिंग कोड मेल नहीं खाया। कुछ भी पेयर नहीं हुआ।</value>
+    <value>वह पेयरिंग कोड मेल नहीं खाया। कुछ भी पेयर नहीं हुआ। फ़ोन पर फिर से शुरू करें।</value>
   </data>
   <data name="Pairing_TimedOut" xml:space="preserve">
     <value>समय खत्म हो गया। कुछ भी पेयर नहीं हुआ। फ़ोन पर फिर से शुरू करें।</value>
@@ -115,5 +115,44 @@
   </data>
   <data name="Send_TooManyItems" xml:space="preserve">
     <value>एक बार में केवल पहले {0} आइटम भेजे जाते हैं। बाकी इनके बाद भेजें।</value>
+  </data>
+  <data name="Access_Full" xml:space="preserve">
+    <value>यह फ़ोन आपका कीबोर्ड और माउस चला सकता है, आपकी स्क्रीन देख सकता है और फ़ाइलें भेज सकता है।</value>
+  </data>
+  <data name="Access_PlayerTwo" xml:space="preserve">
+    <value>यह फ़ोन सिर्फ़ दूसरा गेमपैड बन सकता है।</value>
+  </data>
+  <data name="Access_FullLabel" xml:space="preserve">
+    <value>पूरा नियंत्रण</value>
+  </data>
+  <data name="Access_PlayerTwoLabel" xml:space="preserve">
+    <value>सिर्फ़ खिलाड़ी 2</value>
+  </data>
+  <data name="Access_GiveFull" xml:space="preserve">
+    <value>पूरा नियंत्रण दें</value>
+  </data>
+  <data name="Access_MakePlayerTwo" xml:space="preserve">
+    <value>सिर्फ़ खिलाड़ी 2 बनाएँ</value>
+  </data>
+  <data name="Access_GiveFullAsk" xml:space="preserve">
+    <value>{0} को पूरा नियंत्रण दें?</value>
+  </data>
+  <data name="Access_NotSaved" xml:space="preserve">
+    <value>यह बदलाव भरोसेमंद फ़ोन की फ़ाइल में सेव नहीं हो सका।</value>
+  </data>
+  <data name="Pairing_FullControl" xml:space="preserve">
+    <value>पेयर नहीं हुआ। यह फ़ोन पहले से पूरे नियंत्रण के साथ पेयर है।</value>
+  </data>
+  <data name="Pairing_Replaces" xml:space="preserve">
+    <value>यह पहले से पेयर किए गए फ़ोन की जगह लेगा।</value>
+  </data>
+  <data name="Pairing_ReplacesNamed" xml:space="preserve">
+    <value>यह पहले से पेयर किए गए फ़ोन की जगह लेगा: {0}।</value>
+  </data>
+  <data name="Plugin_Rename" xml:space="preserve">
+    <value>Edgepad फ़ाइल का नाम बदलें ताकि उसमें केवल अक्षर, अंक, स्पेस, बिंदु और हाइफ़न हों, फिर दोबारा कनेक्ट करें।</value>
+  </data>
+  <data name="Approval_OutsideSandbox" xml:space="preserve">
+    <value>सैंडबॉक्स के बाहर चलाने की अनुमति माँगी गई है</value>
   </data>
 </root>

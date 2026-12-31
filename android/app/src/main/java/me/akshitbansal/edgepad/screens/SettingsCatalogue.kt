@@ -28,7 +28,7 @@ internal enum class SettingPage(
     DIALS(R.string.settings_dials, SettingGroup.TOUCH),
     CORNERS(R.string.corners_title, SettingGroup.TOUCH),
     DIAL_FEEL(R.string.dial_feel_title, SettingGroup.TOUCH),
-    WIDGETS(R.string.widgets_title, SettingGroup.TOUCH),
+    WIDGETS(R.string.widgets_title, SettingGroup.LOOK),
     CONTROLS(R.string.controls_title, SettingGroup.SCREENS),
     KEYBOARD(R.string.keyboard_title, SettingGroup.SCREENS),
     MACROS(R.string.controls_macros, SettingGroup.SCREENS),
@@ -56,6 +56,8 @@ internal enum class SettingKey(
     LAPTOP_NOTIFICATIONS(R.string.notify_setting),
     PHONE_NOTIFICATIONS(R.string.phone_notify_setting),
     PHONE_CAMERA(R.string.camera_use_setting),
+    PHONE_CONTROL(R.string.phone_control),
+    FRAME_RATE(R.string.flexible_rate, listOf(R.string.frame_rate)),
     HOLD(R.string.hold_title, listOf(R.string.hold_drag, R.string.hold_shape)),
     POINTER_SPEED(R.string.pointer_speed),
     SCROLL_SPEED(R.string.scroll_speed),
@@ -180,6 +182,8 @@ internal object SettingsCatalogue {
             on(SettingPage.SHARING, SettingKey.LAPTOP_NOTIFICATIONS, note = R.string.notify_setting_hint)
             on(SettingPage.SHARING, SettingKey.PHONE_NOTIFICATIONS)
             on(SettingPage.SHARING, SettingKey.PHONE_CAMERA, card = 1)
+            on(SettingPage.SHARING, SettingKey.PHONE_CONTROL, card = 1)
+            on(SettingPage.SHARING, SettingKey.FRAME_RATE, card = 2)
 
             on(SettingPage.TRACKPAD, SettingKey.HOLD)
             on(SettingPage.TRACKPAD, SettingKey.GESTURES)
@@ -194,7 +198,6 @@ internal object SettingsCatalogue {
             on(SettingPage.DIALS, SettingKey.DIAL_FEEL)
             on(SettingPage.DIALS, SettingKey.HIDE_DIALS)
             on(SettingPage.DIALS, SettingKey.FLOATING, note = R.string.floating_caption, needsLaptop = true)
-            on(SettingPage.DIALS, SettingKey.WIDGETS, card = 1)
             on(SettingPage.CORNERS, SettingKey.CORNER_SPLIT)
             on(SettingPage.DIAL_FEEL, SettingKey.SENSITIVITY)
             on(SettingPage.DIAL_FEEL, SettingKey.DIAL_LENGTH)
@@ -206,6 +209,7 @@ internal object SettingsCatalogue {
             Overlay.entries.forEach { on(SettingPage.WIDGETS, SettingKey.OVERLAY, overlay = it) }
             on(SettingPage.WIDGETS, SettingKey.WIDGET_LAYOUT, card = 1)
             root(SettingKey.PROFILES, SettingGroup.TOUCH)
+            root(SettingKey.WIDGETS, SettingGroup.LOOK)
 
             on(SettingPage.CONTROLS, SettingKey.ICON_SIZE, head = R.string.controls_section_icons)
             on(SettingPage.CONTROLS, SettingKey.LABELS)
@@ -261,6 +265,13 @@ internal object SettingsCatalogue {
 
 /** Finds settings by words, ignoring case and accents. */
 internal object SettingsSearch {
+    /** Where a result sits: its page and [group], joined, or the group alone when there is no page or one name. */
+    fun place(
+        page: String?,
+        group: String,
+        join: (String, String) -> String,
+    ): String = if (page == null || page == group) group else join(page, group)
+
     // Latin accents and Arabic vowel marks only: other scripts' marks, such as the Japanese voicing marks, change
     // the letter.
     private val marks = Regex("[\\u0300-\\u036F\\u0610-\\u061A\\u064B-\\u065F\\u0670]")
@@ -291,3 +302,92 @@ internal object SettingsSearch {
             .map { it.item }
     }
 }
+
+/**
+ * Whether [key] gives a laptop or another device more: such a control is never the laptop's to change while it has
+ * this phone. No `else`, so that a new setting does not compile until somebody decides.
+ */
+internal fun givesMore(key: SettingKey): Boolean =
+    when (key) {
+        SettingKey.RECONNECT,
+        SettingKey.STAY_CONNECTED,
+        SettingKey.AUTO_LOCK,
+        SettingKey.CLIPBOARD,
+        SettingKey.LAPTOP_NOTIFICATIONS,
+        SettingKey.PHONE_NOTIFICATIONS,
+        SettingKey.PHONE_CAMERA,
+        SettingKey.PHONE_CONTROL,
+        SettingKey.CAPTURE_TO_PHONE,
+        SettingKey.DEVELOPER,
+        -> true
+
+        // A link to Devices, which is guarded as a page: guarding the link would stop all of Settings.
+        SettingKey.DEVICES,
+        SettingKey.FRAME_RATE,
+        SettingKey.HOLD,
+        SettingKey.POINTER_SPEED,
+        SettingKey.SCROLL_SPEED,
+        SettingKey.NATURAL_SCROLL,
+        SettingKey.GESTURES,
+        SettingKey.SHAPES,
+        SettingKey.BLACKOUT,
+        SettingKey.HIDE_MEDIA,
+        SettingKey.CORNERS,
+        SettingKey.DIAL_FEEL,
+        SettingKey.HIDE_DIALS,
+        SettingKey.FLOATING,
+        SettingKey.WIDGETS,
+        SettingKey.CORNER_SPLIT,
+        SettingKey.SENSITIVITY,
+        SettingKey.DIAL_LENGTH,
+        SettingKey.DIAL_HEIGHT,
+        SettingKey.SNAP,
+        SettingKey.SIMPLE_DIALS,
+        SettingKey.REVERSE_DIAL,
+        SettingKey.EACH_DIAL,
+        SettingKey.OVERLAY,
+        SettingKey.WIDGET_LAYOUT,
+        SettingKey.PROFILES,
+        SettingKey.ICON_SIZE,
+        SettingKey.LABELS,
+        SettingKey.PER_PAGE,
+        SettingKey.ROWS,
+        SettingKey.FUNCTION_KEYS,
+        SettingKey.KEY_LAYOUT,
+        SettingKey.KEY_TEXT,
+        SettingKey.GAMEPAD_EDIT,
+        SettingKey.ADD_FROM_LAPTOP,
+        SettingKey.MACRO_GRID,
+        SettingKey.MACRO_LABELS,
+        SettingKey.MACRO_ICON_SIZE,
+        SettingKey.PEN_COLOUR,
+        SettingKey.PEN_WIDTH,
+        SettingKey.PEN_OPACITY,
+        SettingKey.LASER_SIZE,
+        SettingKey.LASER_TRAIL,
+        SettingKey.VOLUME_KEYS,
+        SettingKey.THEME,
+        SettingKey.ORIENTATION,
+        SettingKey.LANGUAGE,
+        SettingKey.CONTROL_COLOUR,
+        SettingKey.BACKGROUND,
+        SettingKey.PATTERN,
+        SettingKey.SOUNDS,
+        SettingKey.HAPTICS,
+        SettingKey.HINTS,
+        SettingKey.REMOVE_ANIMATIONS,
+        SettingKey.AIR_MOUSE,
+        SettingKey.GUIDE,
+        SettingKey.DOCUMENTATION,
+        SettingKey.DISCORD,
+        SettingKey.SUPPORT,
+        SettingKey.VERSION,
+        SettingKey.CRASH_LOG,
+        SettingKey.WHATS_NEW,
+        SettingKey.UPDATES,
+        SettingKey.AUTO_UPDATE,
+        SettingKey.USES,
+        SettingKey.LICENCES,
+        SettingKey.SOURCE,
+        -> false
+    }

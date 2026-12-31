@@ -1,5 +1,10 @@
 name: Claude Code
 
+# `@claude` from the owner, a member or a collaborator: it reads the checkout and the CI status, and replies in its own
+# comment. It runs no command, edits, commits and pushes nothing, and has no web access, because the thread and the
+# code it reads can hold text a stranger wrote (CI-38, SEC-30). For a code change, label the issue claude-fix
+# (claude-issue.yml).
+
 on:
   issue_comment:
     types: [created]
@@ -34,10 +39,9 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      pull-requests: read
-      issues: read
-      id-token: write
-      actions: read # Required for Claude to read CI results on PRs
+      pull-requests: write # its reply to a review comment
+      issues: write # its reply on an issue or in a PR's conversation
+      actions: read # CI results on PRs
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -50,16 +54,12 @@ jobs:
         uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1.0.298
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-
-          # This is an optional setting that allows Claude to read CI results on PRs
-          additional_permissions: |
-            actions: read
-
-          # Optional: Give a custom prompt to Claude. If this is not specified, Claude will perform the instructions specified in the comment that tagged it.
-          # prompt: 'Update the pull request description to include a summary of changes.'
-
-          # Optional: Add claude_args to customize behavior and configuration
-          # See https://github.com/anthropics/claude-code-action/blob/main/docs/usage.md
-          # or https://code.claude.com/docs/en/cli-reference for available options
-          claude_args: '--model claude-haiku-5-5'
-
+          # This job's token, limited to the permissions above, not the Claude app's wider one.
+          github_token: ${{ github.token }}
+          # The action adds its own allow rules, among them git wrappers and a bare Read; a deny rule wins over each.
+          # download_job_log is denied because it saves under _temp, which Claude may not read.
+          claude_args: >-
+            --model claude-haiku-5-5
+            --permission-mode default
+            --allowedTools "Read,Grep,Glob,mcp__github_comment__update_claude_comment"
+            --disallowedTools "Bash,Edit,Write,NotebookEdit,WebFetch,WebSearch,mcp__github,mcp__github_file_ops,mcp__github_inline_comment,mcp__github_ci__download_job_log,Read(//proc/**),Read(//tmp/**),Read(//etc/**),Read(//run/**),Read(//home/runner/work/_temp/**),Read(//home/runner/.*/**),Read(./.git/**),Read(**/.env*)"

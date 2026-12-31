@@ -410,7 +410,10 @@ enum class TextKind(
     /** Laptop to phone: "id", a tab, then the reply text, at most 200 code points. */
     NOTIFY_REPLY(52),
 
-    /** Phone to laptop: "start/query", query at most 40 characters, may be empty. */
+    /**
+     * Phone to laptop: "start/folder/query", folder empty or 0 for all, "h" for home, or 1..12; query at most 40
+     * characters, may be empty.
+     */
     MACRO_LIST_ASK(53),
 
     /** Laptop to phone: "start/total/" then entries "kf", a tab and the name, joined by line feeds. */
@@ -451,6 +454,12 @@ enum class TextKind(
 
     /** Phone to laptop: where the asked stream stands, on every change. */
     STREAM_STATE(66),
+
+    /**
+     * Laptop to phone, right after every TEXT 45: per folder in TEXT 45 order, up to four whole-list macro indexes
+     * joined by ",", folders joined by "/".
+     */
+    MACRO_PREVIEW(67),
     ;
 
     fun frame(text: String): Frame = Frame.Text(id, text)
@@ -638,6 +647,9 @@ enum class Feature(
 
     /** Network links only: the phone can watch the laptop's camera, stream 4. */
     LAPTOP_CAMERA("lapcam"),
+
+    /** The laptop can act on the second screen's MODE record, stream 5. */
+    DISPLAY("display"),
     ;
 
     companion object {
@@ -757,6 +769,9 @@ enum class CaptureStatus(
 
     /** The laptop found the file and could not read or send it. */
     FAILED("failed"),
+
+    /** The laptop's owner does not let phones see its screen, so the capture stayed there. */
+    SCREEN_OFF("screen-off"),
     ;
 
     companion object {

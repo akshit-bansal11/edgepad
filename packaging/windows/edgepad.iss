@@ -92,8 +92,7 @@ Name: "{autodesktop}\Edgepad"; Filename: "{app}\Edgepad.exe"; Tasks: desktopicon
 [Run]
 ; A setup run as administrator starts nothing: Edgepad would inherit that token.
 Filename: "{app}\Edgepad.exe"; Description: "{cm:LaunchProgram,Edgepad}"; Flags: nowait postinstall skipifsilent; Check: not IsAdmin
-; A silent run (an update from inside the app, winget) starts again what it closed. No administrator check here: the CI
-; runner is an administrator and tests this restart.
+; A silent run (an update from inside the app, winget) starts again what it closed, unless it runs as administrator.
 Filename: "{app}\Edgepad.exe"; Parameters: "--background"; Flags: nowait; Check: RestartAfterSilent
 
 [Code]
@@ -169,7 +168,9 @@ end;
 
 function RestartAfterSilent(): Boolean;
 begin
-  Result := WasRunning and WizardSilent();
+  { Never elevated: Edgepad would inherit that token. CI's runner is an administrator, and passes this to test the restart. }
+  Result := WasRunning and WizardSilent()
+    and (not IsAdmin() or (ExpandConstant('{param:RestartElevated|0}') = '1'));
 end;
 
 { A setup that asked Edgepad to quit and then did not install it starts the old copy again. }

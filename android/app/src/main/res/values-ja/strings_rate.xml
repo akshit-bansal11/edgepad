@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="flexible_rate">可変フレームレート</string>
+    <string name="frame_rate">フレームレート</string>
+</resources>

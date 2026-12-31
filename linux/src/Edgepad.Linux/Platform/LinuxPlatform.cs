@@ -1,4 +1,5 @@
 using Edgepad.Dispatch;
+using Edgepad.Injection;
 using Edgepad.Input;
 using Edgepad.Macros;
 using Edgepad.Protocol;
@@ -40,7 +41,8 @@ internal sealed partial class LinuxPlatform : IPlatform, IMacroRunner, IDisposab
     // The virtual keyboard and pointer, made by Open once the phone is admitted, so a phone that is refused (an untrusted
     // one reconnecting, a wrong PIN) never makes a keyboard appear and vanish. Kept after Dispose, which empties it.
     private LinuxInput? input;
-    private readonly LinuxPad pad = new();
+    private readonly PromptGate prompts;
+    private readonly LinuxPad pad;
     private readonly DesktopEnvironment desktop = Desktop.Detect(Environment.GetEnvironmentVariable("XDG_CURRENT_DESKTOP"));
     private readonly Audio speakers = new(microphone: false);
     private readonly Audio microphone = new(microphone: true);
@@ -74,15 +76,20 @@ internal sealed partial class LinuxPlatform : IPlatform, IMacroRunner, IDisposab
     private readonly ScreenLock? screenLock;
     private int views;
 
-    public LinuxPlatform(Func<bool>? locked = null)
+    public LinuxPlatform(Func<bool>? locked = null, PromptGate? prompts = null)
     {
-        screenLock = locked is null ? new ScreenLock() : null;
+        this.prompts = prompts ?? PromptGate.Shared;
+        pad = new LinuxPad(prompts: this.prompts);
+        screenLock = locked is null ? new ScreenLock(holdMs: 250) : null;
         this.locked = locked ?? screenLock!.Locked;
         worker = new Worker(Apply);
     }
 
-    /// <summary>A view is open and the screen may not be shown. With no view open, a phone can still type the password.</summary>
-    public bool InputHeld => Volatile.Read(ref views) > 0 && locked();
+    /// <summary>
+    /// A question that gives rights is on screen (<see cref="PromptGate"/>), or a view is open and the screen may not be
+    /// shown. With no view and no question, a phone can still type the password.
+    /// </summary>
+    public bool InputHeld => prompts.Held || (Volatile.Read(ref views) > 0 && locked());
 
     /// <summary>A screen view began; <see cref="EndScreenView"/> ends it.</summary>
     public void BeginScreenView() => Interlocked.Increment(ref views);
@@ -99,7 +106,7 @@ internal sealed partial class LinuxPlatform : IPlatform, IMacroRunner, IDisposab
         {
             if (!ended && input is null)
             {
-                Volatile.Write(ref input, new LinuxInput());
+                Volatile.Write(ref input, new LinuxInput(prompts));
             }
         }
     }

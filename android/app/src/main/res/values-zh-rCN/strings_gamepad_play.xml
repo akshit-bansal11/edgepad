@@ -7,4 +7,5 @@
   <string name="gamepad_mode_no_driver_windows">键盘模式 · 请在电脑上安装 ViGEmBus 以使用手柄</string>
   <string name="gamepad_mode_no_driver_mac">键盘模式 · Mac 没有手柄模式</string>
   <string name="gamepad_mode_attach_failed">键盘模式 · 电脑无法接入手柄</string>
+  <string name="gamepad_leave">退出游戏手柄</string>
 </resources>

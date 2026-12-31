@@ -7,14 +7,54 @@ namespace Edgepad.Streaming;
 /// <summary>What shows the video a sink receives. Called on the sink's reading thread only.</summary>
 internal interface ISinkPicture
 {
+    /// <summary>REQUEST has gone out: the moment for what a sink says next, RATE.</summary>
+    void Requested()
+    {
+    }
+
     /// <summary>The size of the pictures that follow; the next one is a key frame.</summary>
     void Configure(int width, int height);
+
+    /// <summary>The pictures a second the source said with the size.</summary>
+    void Rate(int fps)
+    {
+    }
+
+    /// <summary>How long the source says its last picture took to be acknowledged, in ms; 65535 when it does not know.</summary>
+    void Delay(int ms)
+    {
+    }
 
     /// <summary>One access unit, Annex B.</summary>
     void Show(byte[] unit);
 
     /// <summary>The source's state. Anything but live takes the picture away at once.</summary>
     void State(MediaCode code);
+
+    /// <summary>The source's once-a-second sign of life.</summary>
+    void Alive()
+    {
+    }
+
+    /// <summary>Whether the phone allows control. Only the phone's screen says.</summary>
+    void Control(bool allowed)
+    {
+    }
+
+    /// <summary>A volume or brightness as the source has it now. Only the phone's screen says.</summary>
+    void Level(LevelKind kind, byte value)
+    {
+    }
+
+    /// <summary>Whether the source can send its sound. Only a screen says.</summary>
+    void Sound(bool offered)
+    {
+    }
+
+    /// <summary>A piece of the source's sound, as <see cref="MediaType.Audio"/> holds it. Must not block.</summary>
+    void Audio(byte[] pcm)
+    {
+    }
 }
 
 /// <summary>
@@ -25,38 +65,44 @@ internal static class MediaSink
 {
     private const int MinSide = 160;
     private const int MaxSide = 4096;
-    private const int MaxFps = 60;
+    private const int MaxFps = RateControl.MaxFps;
 
     /// <summary>Sixty pictures, the once-a-second ALIVE and the odd CONFIG or STATE fit well under it.</summary>
     internal const int MaxRecordsPerSecond = 200;
+
+    /// <summary>AUDIO is counted apart: a hundred a second as a rule, and more after a stall.</summary>
+    internal const int MaxAudioPerSecond = 500;
 
     /// <summary>Each CONFIG and each state but live costs a new decoder.</summary>
     internal const int MaxRestartsPerSecond = 4;
 
     private const int FrameHeader = 7;
 
-    public static void Run(FrameStream frames, ISinkPicture picture, int maxWidth, int maxHeight, TimeSpan patience, Action close)
+    public static void Run(
+        FrameStream frames, ISinkPicture picture, int maxWidth, int maxHeight, TimeSpan patience, Action close, bool phoneScreen = false)
     {
         var request = new byte[4];
         BinaryPrimitives.WriteUInt16LittleEndian(request, (ushort)maxWidth);
         BinaryPrimitives.WriteUInt16LittleEndian(request.AsSpan(2), (ushort)maxHeight);
         frames.SendRaw(MediaWire.Encode(MediaType.Request, request));
+        picture.Requested();
 
         using var silence = new Timer(_ => close(), null, patience, Timeout.InfiniteTimeSpan);
         var configured = false;
         var needKey = true;
         var asked = false;
-        var (second, records, restarts) = (Environment.TickCount64, 0, 0);
+        var (second, records, sounds, restarts) = (Environment.TickCount64, 0, 0, 0);
         while (true)
         {
-            var (type, payload) = MediaWire.Read(frames.Input, fromSink: false);
+            var (type, payload) = MediaWire.Read(frames.Input, fromSink: false, phoneScreen);
             silence.Change(patience, Timeout.InfiniteTimeSpan);
+            // A fixed one-second window, not a sliding one: a burst across its edge passes up to twice the cap.
             if (Environment.TickCount64 - second >= 1000)
             {
-                (second, records, restarts) = (Environment.TickCount64, 0, 0);
+                (second, records, sounds, restarts) = (Environment.TickCount64, 0, 0, 0);
             }
 
-            if (++records > MaxRecordsPerSecond)
+            if (type == MediaType.Audio ? ++sounds > MaxAudioPerSecond : ++records > MaxRecordsPerSecond)
             {
                 throw new InvalidDataException("A media source sends too fast");
             }
@@ -74,6 +120,7 @@ internal static class MediaSink
                     }
 
                     Restarted(ref restarts);
+                    picture.Rate(payload[4]);
                     picture.Configure(width, height);
                     (configured, needKey, asked) = (true, true, false);
                     break;
@@ -84,6 +131,7 @@ internal static class MediaSink
                         throw new InvalidDataException("A media source's FRAME came before CONFIG or is not Annex B");
                     }
 
+                    picture.Delay(BinaryPrimitives.ReadUInt16LittleEndian(payload.AsSpan(5)));
                     if (!needKey || (payload[4] & 1) != 0)
                     {
                         needKey = asked = false;
@@ -113,6 +161,26 @@ internal static class MediaSink
 
                     needKey |= code != MediaCode.Live;
                     picture.State(code);
+                    break;
+
+                case MediaType.Alive:
+                    picture.Alive();
+                    break;
+
+                case MediaType.Control:
+                    picture.Control(payload[0] == 1);
+                    break;
+
+                case MediaType.Level:
+                    picture.Level((LevelKind)payload[0], payload[1]);
+                    break;
+
+                case MediaType.Sound:
+                    picture.Sound(payload[0] == 1);
+                    break;
+
+                case MediaType.Audio:
+                    picture.Audio(payload);
                     break;
             }
         }

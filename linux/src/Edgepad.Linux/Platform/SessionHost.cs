@@ -24,7 +24,7 @@ internal sealed partial class SessionHost(
     // Joined at exit so each session's own cleanup, which releases held keys and buttons, gets to run.
     private static readonly TimeSpan ExitGrace = TimeSpan.FromSeconds(2);
 
-    private readonly Admission<LinuxSession> admission = new() { TakesGuest = takesGuest };
+    private readonly Admission<LinuxSession> admission = Admission<LinuxSession>.For(trust, takesGuest, session => session.End(SessionEnd.Goodbye));
 
     private readonly Lock gate = new();
 
@@ -139,6 +139,8 @@ internal sealed partial class SessionHost(
                 OnSessionEnded,
                 LiveFor);
             session.Primary = admission.Primary;
+            var seated = session;
+            session.PlaceFree = () => admission.MayPromote(seated);
 
             // CONTROL 15, only where this laptop can lock, and only from the connected phone: never from a candidate or a
             // replaced one still unwinding.
@@ -399,7 +401,7 @@ internal sealed partial class SessionHost(
             }
         }
 
-        admission.Ended(session);
+        admission.Ended(session, lost: session.EndedAs is SessionEnd.Lost or SessionEnd.Silent);
         onEnded();
     }
 

@@ -2,14 +2,17 @@
 <resources>
   <!-- Finding the laptop -->
   <string name="pairing_title">Dispositivi</string>
-  <string name="paired_laptops">Portatili</string>
-  <string name="device_connected_via">Connesso tramite %1$s</string>
+  <string name="device_connected">Connesso</string>
+  <string name="device_active_connected">Attivo · connesso</string>
+  <string name="device_use">Usa %1$s</string>
+  <string name="device_answer">Rispondi</string>
+  <string name="device_add_or_find">Aggiungi o trova</string>
+  <string name="usb_tether_on">Attiva il tethering USB</string>
   <string name="device_remembered">Memorizzato</string>
   <string name="device_connecting">Connessione in corso…</string>
   <string name="device_reconnecting">Riconnessione in corso…</string>
   <string name="device_failed">Impossibile connettersi</string>
   <string name="device_asking">In attesa di una tua risposta. Tocca per rispondere.</string>
-  <string name="device_active">Attivo</string>
   <string name="device_make_active">Rendi attivo</string>
   <string name="device_disconnect">Disconnetti</string>
   <string name="device_disconnect_all">Disconnetti tutti</string>
@@ -19,7 +22,6 @@
   <string name="more_ways">Altri modi per connettersi</string>
   <string name="not_now">Non ora</string>
   <string name="device_connect">Connetti</string>
-  <string name="connect_via">Connetti %2$s tramite %1$s</string>
   <string name="device_rtt">%1$.0f ms</string>
   <string name="add_by_address">Aggiungi tramite indirizzo</string>
   <string name="address_connect">Connetti</string>
@@ -35,7 +37,7 @@
   <string name="bluetooth_tap_off">Il Bluetooth è spento. Accendilo per connetterti a questo portatile.</string>
   <string name="refresh">Aggiorna l’elenco</string>
   <string name="bluetooth_off">Il Bluetooth è spento. Accendilo e associa il portatile.</string>
-  <string name="usb_cable_tether_off">Cavo collegato. Attiva il tethering USB.</string>
+  <string name="usb_cable_tether_off">Cavo collegato.</string>
   <string name="status_no_wifi">Non connesso al Wi-Fi.</string>
   <string name="status_searched_wifi">Ricerca nella rete Wi-Fi completata; nessun portatile ha risposto.</string>
   <string name="status_searched_usb">Ricerca nel tethering USB completata; nessun portatile ha risposto.</string>
@@ -57,7 +59,7 @@
   <string name="link_unreachable_network">Il portatile non ha risposto. Controlla che Edgepad sia in esecuzione e che Connessioni Wi-Fi e USB siano attive nel menu di Edgepad.</string>
   <string name="link_mismatch">Edgepad su %1$s e questa app provengono da versioni diverse. Installa entrambi dalla stessa versione.</string>
   <string name="link_mismatch_laptop_older">Edgepad su %1$s è più vecchio di questa app. Aggiorna Edgepad sul portatile. Le due parti devono provenire dalla stessa versione.</string>
-  <string name="link_mismatch_phone_older">Questa app è più vecchia di Edgepad su %1$s. Aggiornala in Impostazioni di sistema › Aggiornamenti. Le due parti devono provenire dalla stessa versione.</string>
+  <string name="link_mismatch_phone_older">Questa app è più vecchia di Edgepad su %1$s. Aggiornala in Impostazioni › Informazioni su Edgepad › Aggiornamenti. Le due parti devono provenire dalla stessa versione.</string>
   <string name="link_unexpected">Il portatile ha risposto con qualcosa di diverso dallo scambio iniziale di Edgepad.</string>
   <string name="link_no_permission">L’autorizzazione Dispositivi nelle vicinanze è stata disattivata.</string>
   <string name="link_no_answer">Il portatile ha accettato la connessione ma non ha mai risposto. Controlla che Edgepad sia in esecuzione lì, poi riprova.</string>
@@ -95,7 +97,6 @@
   <string name="pair_title">Codice di associazione</string>
   <string name="pair_body">Digita questo codice in Edgepad su %1$s. Sul portatile si apre una finestra; se non succede, apri lì il menu di Edgepad.</string>
   <string name="pair_new_code">Ottieni un nuovo codice</string>
-  <string name="device_more">Altro</string>
   <string name="device_more_named">Altre azioni per %1$s</string>
   <string name="pair_cancelled">Associazione annullata. Tocca il portatile per riprovare.</string>
   <string name="pair_code_spoken">Codice di associazione: %1$s</string>
@@ -143,7 +144,7 @@
   <string name="clipboard_share">Condividi appunti</string>
   <string name="clipboard_share_caption">Copia su un dispositivo, incolla sull’altro: testo e immagini. Per inviare da questo telefono, copia e poi torna su Edgepad.</string>
   <string name="sharing_title">Prima di iniziare</string>
-  <string name="sharing_body">La condivisione degli appunti è disattivata e Resta connesso è attivato. Puoi cambiarle in seguito in Impostazioni di sistema.</string>
+  <string name="sharing_body">La condivisione degli appunti è disattivata e Resta connesso è attivato. Puoi cambiarle in seguito in Impostazioni.</string>
   <string name="sharing_continue">Inizia</string>
   <string name="corner_top_left">In alto a sinistra</string>
   <string name="corner_top_right">In alto a destra</string>
@@ -318,7 +319,12 @@
   <string name="updates_release_notes">Note di rilascio</string>
   <string name="update_available">Aggiornamento disponibile</string>
   <string name="licences_title">Licenze</string>
-  <string name="licences_body">Lato, il carattere: SIL Open Font License 1.1.\nLucide, le icone: ISC License.\nFeather: MIT License.\nAndroidSVG, che disegna i loghi dei lettori: Apache License 2.0.\nZXing, che legge il codice QR: Apache License 2.0.\nCameraX, la fotocamera: Apache License 2.0.</string>
+  <string name="licences_use_lato">Il carattere</string>
+  <string name="licences_use_lucide">Le icone</string>
+  <string name="licences_use_feather">Icone su cui si basa Lucide</string>
+  <string name="licences_use_svg">Disegna i loghi dei lettori</string>
+  <string name="licences_use_zxing">Legge il codice QR</string>
+  <string name="licences_use_camerax">La fotocamera</string>
   <string name="about_sends">Questo telefono invia solo il controllo degli aggiornamenti a github.com e un aggiornamento che scegli di scaricare. A cosa si collega l\'app del portatile, e quando, è elencato in Cosa usa Edgepad.</string>
   <string name="updates_install_failed">Impossibile installare l’aggiornamento. Scaricalo dalla pagina di rilascio e installalo a mano.</string>
   <string name="settings_version">Edgepad %1$s · protocollo %2$d</string>
@@ -423,6 +429,7 @@
   <string name="capture_stop">Interrompi registrazione</string>
   <string name="capture_recording">Registrazione in corso sul portatile. Tocca Interrompi registrazione per terminare; con Salva in Telefono il file arriva a quel punto.</string>
   <string name="capture_sent">Inviato al portatile: %1$s</string>
+  <string name="capture_done">✓ Inviato</string>
   <string name="capture_drag_caption">Trascina per selezionare l’area</string>
   <string name="capture_save_laptop">Portatile</string>
   <string name="capture_receiving">Ricezione di %1$s, %2$d%%</string>
@@ -432,6 +439,7 @@
   <string name="capture_write_failed">Impossibile salvare qui la cattura. È ancora sul portatile.</string>
   <string name="capture_too_large">Troppo grande per essere inviata. È ancora sul portatile.</string>
   <string name="capture_not_found">Sul portatile non è comparsa nessuna nuova cattura, quindi non è stato inviato nulla.</string>
+  <string name="capture_screen_off">La cattura è rimasta sul computer: i telefoni non possono vederne lo schermo.</string>
   <string name="capture_send_failed">Il portatile non è riuscito a inviare la cattura. È ancora sul portatile.</string>
   <string name="controls_annotate">Annota</string>
   <string name="controls_power">Alimentazione</string>
@@ -531,10 +539,8 @@
   <string name="apps_failed">Il portatile non è riuscito ad aggiungerla.</string>
   <string name="input_blocked">%1$s non può ancora ricevere input. Consenti Edgepad sul portatile; funziona non appena lo fai.</string>
   <string name="battery_title">Batterie</string>
-  <string name="battery_in_use">In uso</string>
   <string name="battery_this_phone">Questo telefono</string>
   <string name="battery_charging">in carica</string>
-  <string name="battery_low">bassa</string>
   <string name="battery_spoken">%1$s %2$s</string>
   <string name="battery_spoken_charging">%1$s %2$s, in carica</string>
   <string name="battery_spoken_low">%1$s %2$s, bassa</string>
@@ -647,13 +653,16 @@
   <string name="auto_lock_unavailable">Collega un portatile che possa bloccarsi da solo.</string>
   <string name="whats_new_title">Novità</string>
   <string name="whats_new_done">Chiudi</string>
-  <string name="whats_new_542_looks">Ogni overlay ha nuovi stili, con un proprio carattere, dimensione, layout e colori.</string>
-  <string name="whats_new_542_widgets">Gli overlay possono stare nella schermata Home come widget, ciascuno con le proprie impostazioni.</string>
-  <string name="whats_new_542_qr">Per associare con codice QR, attiva prima “Associa con codice QR” sul portatile.</string>
+  <string name="whats_new_600_screens">Guarda lo schermo del portatile sul telefono, o quello del telefono su un portatile Windows.</string>
+  <string name="whats_new_600_webcam">Usa il telefono come webcam su Windows 11.</string>
+  <string name="whats_new_600_gamepads">Due telefoni possono fare da due gamepad su Windows e Linux.</string>
+  <string name="whats_new_600_transfers">I file si trasferiscono più velocemente via Wi-Fi e USB.</string>
+  <string name="whats_new_600_settings">Tutte le impostazioni sono in un unico posto, con la ricerca.</string>
   <string name="macros_all">Tutte</string>
   <string name="macros_scene_launch">Avvia tutte</string>
   <string name="macros_scene_show">Mostra macro</string>
   <string name="macros_scene_chip">Scena %1$s</string>
+  <string name="macros_folder_tile">Cartella %1$s</string>
   <string name="macros_search_hint">Cerca macro</string>
   <string name="macros_scene_icon">Cambia icona</string>
   <string name="scene_icon_code">Codice</string>
@@ -673,8 +682,14 @@
   <string name="annotate_peek">Schermo del portatile</string>
   <string name="annotate_peek_refresh">Aggiorna</string>
   <string name="scan_qr">Scansiona QR</string>
+  <string name="scan_camera_failed">Impossibile aprire la fotocamera. Digita invece il codice.</string>
   <string name="type_a_code">Digita un codice</string>
   <string name="link_qr_gone">Questo codice QR è già stato usato o è scaduto. Mostrane uno nuovo sul portatile.</string>
   <string name="qr_other_address">Questo codice QR indica un altro indirizzo per un portatile già associato. Non è stato usato.</string>
   <string name="camera_denied">L’accesso alla fotocamera è disattivato per Edgepad. Consentilo nelle impostazioni di Android o digita il codice.</string>
+  <string name="clipboard_too_large">Il testo copiato supera %1$d MB, quindi non è stato inviato.</string>
+  <string name="display_share_no_sound">L\'audio di questo telefono richiede Android 10.</string>
+  <string name="save_access_refused">Consenti l\'accesso all\'archiviazione per salvare i file su Android 9.</string>
+  <string name="uses_perm_storage_title">Archiviazione (Android 9)</string>
+  <string name="uses_perm_storage_body">Salva ciò che invia il portatile, acquisizioni, foto e registrazioni in Downloads, Pictures e Movies. Richiesta al primo salvataggio; Android 10 e successivi non ne hanno bisogno.</string>
 </resources>

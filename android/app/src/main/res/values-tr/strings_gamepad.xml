@@ -8,6 +8,7 @@
   <string name="gamepad_preset_shooter">Nişancı</string>
   <string name="gamepad_layout_section">Düzenler</string>
   <string name="gamepad_description">Bilgisayar için oyun kumandası. Düğmelere ve tetiklere çift dokunulabilir; çubuklar ve yön tuşları dokunmayla çalışır.</string>
+  <string name="gamepad_player_two">2. oyuncu: başka bir telefon bağlı</string>
   <string name="gamepad_node_dpad">Yön tuşları</string>
   <string name="gamepad_node_stick">Çubuk</string>
   <string name="gamepad_node_button">Düğme</string>
@@ -40,6 +41,7 @@
   <string name="gamepad_bind_stick_right">Sağ çubuk</string>
   <string name="gamepad_bind_trigger_left">Sol tetik</string>
   <string name="gamepad_bind_trigger_right">Sağ tetik</string>
+  <string name="gamepad_bind_look">Fareyle etrafa bakma</string>
   <string name="gamepad_bind_keys">Klavye tuşu</string>
   <string name="gamepad_bind_key_up">Yukarı için tuş</string>
   <string name="gamepad_bind_key_down">Aşağı için tuş</string>

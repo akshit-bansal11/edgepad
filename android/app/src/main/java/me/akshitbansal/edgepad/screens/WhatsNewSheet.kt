@@ -34,14 +34,16 @@ class WhatsNewSheet(
 
     companion object {
         /** The version [CURRENT] describes. A release that does not update the lines shows no sheet, not old news. */
-        const val FOR_VERSION = "5.4.2"
+        const val FOR_VERSION = "6.0.0"
 
         /** [FOR_VERSION]'s lines. */
         val CURRENT =
             listOf(
-                R.string.whats_new_542_looks,
-                R.string.whats_new_542_widgets,
-                R.string.whats_new_542_qr,
+                R.string.whats_new_600_screens,
+                R.string.whats_new_600_webcam,
+                R.string.whats_new_600_gamepads,
+                R.string.whats_new_600_transfers,
+                R.string.whats_new_600_settings,
             )
     }
 }

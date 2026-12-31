@@ -21,7 +21,7 @@ const install = {
   "docs.install.windowsStep2":
     "Ejecútalo. No tiene firma de código, así que SmartScreen pregunta primero: elige **Más información** y luego **Ejecutar de todos modos**.",
   "docs.install.windowsStep3":
-    "Vive en el área de notificaciones. El menú, de arriba abajo: si hay un teléfono conectado, **Actualización disponible** cuando la hay, una fila para cualquier cosa que necesite tu atención (como **Permitir en el Firewall de Windows…**), luego **Conexiones Wi-Fi y USB**, **Compartir portapapeles**, **Iniciar con Windows**, **Macros…**, **Seguridad…**, **Documentación**, **Abrir registro** y **Salir de Edgepad**. También tiene **Enviar un archivo**, **Historial del portapapeles**, **Integraciones…** y **Reiniciar como administrador**, que deja que la entrada llegue a ventanas con privilegios elevados.",
+    "Vive en la bandeja del sistema, y su menú es la app. Muestra si hay un teléfono conectado y lo que requiere atención, después las acciones (**Mostrar la pantalla del teléfono**, **Mostrar la cámara del teléfono**, **Enviar**, **Historial del portapapeles**, **Macros…**), lo que se comparte con el teléfono (**Cámaras**, **Portapapeles**, **Notificaciones**), el emparejamiento y **Conexiones**, **Integraciones** y **Configuración**, y **Salir de Edgepad**.",
   "docs.install.windowsUpdateP":
     "La app se actualiza in situ: comprueba la lista firmada de hashes de archivo de la versión y luego se reemplaza a sí misma. Si ejecutas a mano un {file} más nuevo, le pide a la copia en marcha que se cierre y ocupa su lugar. Iniciar dos veces la misma versión muestra «Edgepad ya se está ejecutando» y la segunda copia se cierra.",
   "docs.install.vigemNoteLabel": "Opcional: ViGEmBus, para el gamepad",
@@ -45,7 +45,7 @@ const install = {
   "docs.install.macAfterUpdateNote":
     "La firma es ad hoc, así que macOS trata cada versión nueva como una app distinta y el permiso de entrada hay que volver a concederlo después de cada actualización.",
   "docs.install.macTestingNote":
-    "La app para Mac se ha compilado y probado con pruebas unitarias en CI, pero aún no se ha ejecutado en un Mac real, y no tiene controlador virtual. Muestra En reproducción y la posición para Música y Spotify. Ofrece conexiones Wi-Fi; por USB no se admite ahí. El README enumera lo que cambia.",
+    "La app de Mac se compila y se prueba con pruebas unitarias en CI y se ha usado poco en hardware real; no tiene mando virtual. Muestra la reproducción actual y la posición de Música y Spotify. Ofrece conexiones Wi-Fi; USB no está admitido allí. El README enumera las diferencias.",
   "docs.install.linuxBadge": "Linux de 64 bits con BlueZ",
   "docs.install.linuxStep1": "Descarga {file} y compruébalo con {sums}.",
   "docs.install.linuxStep1WithArm":
@@ -64,7 +64,7 @@ const install = {
     "La app es un único archivo autocontenido, así que no hace falta instalar .NET. Necesita BlueZ para el Bluetooth, `wpctl` (PipeWire) o `pactl` para la regla de volumen, systemd-logind para Bloquear y el brillo, y `xdg-open` para las macros que abren un archivo, una carpeta o una dirección web y para Abrir registro y Documentación. `wl-copy` en Wayland o `xclip` en X11 es opcional, para escribir texto que no sea ASCII simple. GNOME necesita la extensión AppIndicator para mostrar el icono del área de notificaciones.",
   "docs.install.linuxTestingNote":
     "En Wayland, anotar se ejecuta bajo XWayland y el compositor puede ignorar su petición de estar siempre encima, así que no está garantizado: el teléfono muestra el mosaico Anotar solo cuando puede funcionar. Los atajos de la vista de tareas, mostrar el escritorio, la búsqueda, las notificaciones y cambiar de escritorio cambian según el escritorio; las tablas de GNOME y KDE se escribieron de memoria y no están verificadas, y en cualquier otro escritorio esas acciones no hacen nada. `docs/LINUX.md` en el repositorio enumera todo lo que no se ha visto funcionar.",
-  "docs.install.phoneVersionBadge": "Android 10 o posterior",
+  "docs.install.phoneVersionBadge": "Android 9 o posterior",
   "docs.install.phoneStep1":
     "Descarga {file} en el teléfono y ábrelo. Si el navegador advierte que este tipo de archivo puede dañar tu dispositivo, toca **Descargar de todos modos**.",
   "docs.install.phoneStep2":

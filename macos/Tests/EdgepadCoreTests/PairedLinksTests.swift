@@ -134,6 +134,19 @@ final class PairedLinksTests: XCTestCase {
         XCTAssertEqual(next.find(other)?.key, otherKey)
     }
 
+    func testALockedKeychainIsUnavailableNotUnpaired() {
+        let secrets = PairingSecrets()
+        let links = PairedLinks(path: legacyPath, store: secrets)
+        XCTAssertTrue(links.add(phone, key: key, name: "Pixel", since: links.generation))
+        secrets.readFails = true
+        let later = PairedLinks(path: legacyPath, store: secrets)
+
+        XCTAssertTrue(later.unavailable(phone))
+        secrets.readFails = false
+        XCTAssertFalse(later.unavailable(phone))
+        XCTAssertEqual(later.find(phone)?.key, key)
+    }
+
     func testAKeyGoneFromTheKeychainIsReportedOnceAndThePhonePairsAgain() {
         let secrets = PairingSecrets()
         let links = PairedLinks(path: legacyPath, store: secrets)

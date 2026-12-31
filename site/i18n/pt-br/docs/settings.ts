@@ -7,18 +7,18 @@ const settings = {
   "docs.settings.lede":
     "Um único arquivo SharedPreferences guarda tudo isso. As posições das réguas e o mapa de gestos são salvos pelo nome do enum, de modo que renumerar uma ação nunca remapeia um canto silenciosamente.",
   "docs.settings.intro":
-    "Cada tela tem suas próprias configurações atrás da própria engrenagem, e os ajustes de cada recurso ficam só lá. Desde a 4.0.0 a antiga central única de configurações foi dividida assim. A tela Configurações do celular está organizada em seções, nesta ordem: Superfície, Teclado, Gamepad, Macros, Apresentador, Capturar e Anotar, Área de transferência e arquivos, Desenvolvedor, Dispositivos e conexão, Aparência do app, Idioma, Ajuda e Sobre e atualizações. Capturar e Anotar também guarda cor, espessura e opacidade da caneta.",
-  "docs.settings.cardSurfaceTitle": "Configurações da superfície",
+    "O celular tem uma só tela de Configurações com busca, e reúne todas as configurações. A engrenagem do touchpad e dos Controles a abre; a de outra tela abre a página própria dessa tela, se houver. Os grupos são Conexão, Touchpad e réguas, Telas e ferramentas, Aparência e sensação, e Ajuda. Sobreposições tem linha própria, a primeira em Aparência e sensação.",
+  "docs.settings.cardSurfaceTitle": "Touchpad e réguas",
   "docs.settings.cardSurfaceBody":
-    "Na engrenagem da superfície: Touchpad (velocidade do ponteiro e da rolagem, Rolagem natural, mapa de três e quatro dedos e dicas na tela, desativadas por padrão), Formas (desenhar, atribuir e excluir), Segurar com um dedo, Réguas (Cantos e Cantos divididos, Perfis de apps, Ajuste das réguas — sensibilidade de deslize, compartilhada ou por tipo de régua, comprimento e altura, respostas táteis e encaixe em números redondos, com prévia ao vivo —, Ocultar réguas e Dials flutuantes) e Exibição (Sobreposições e Fundo: cor de controle, cor, gradiente ou imagem atrás da superfície e grade, pontos ou quadriculado sobre ela).",
-  "docs.settings.cardControlsTitle": "Teclado, gamepad e macros",
+    "Gestos (o que um dedo parado faz, o mapa de três e quatro dedos, Formas, velocidade do ponteiro e da rolagem, rolagem natural), Réguas (Cantos e Cantos divididos, Sensação das réguas, Esconder réguas, Réguas flutuantes) e Perfis por app.",
+  "docs.settings.cardControlsTitle": "Telas e ferramentas",
   "docs.settings.cardControlsBody":
-    "Cada um tem sua própria engrenagem e reúne tudo sobre o próprio controle: o tamanho do texto do teclado, a tela e a biblioteca de layouts do gamepad, quantas macros aparecem por página, se o botão de macro mostra só o ícone ou ícone e rótulo, e como adicionar uma macro a partir dos apps do notebook.",
-  "docs.settings.cardSystemTitle": "Configurações do sistema",
+    "Controles (tamanho de ícone, rótulos, blocos por página), Teclado, o editor de layout do gamepad, Macros (quantas por página, ícones e rótulos, adicionar dos apps do notebook), Capturar e anotar, e Apresentador.",
+  "docs.settings.cardSystemTitle": "Conexão, Aparência e sensação, Ajuda",
   "docs.settings.cardSystemBody":
-    "Na engrenagem da tela Dispositivos ou na última linha de Configurações da superfície, apenas o que vale para tudo: notebook, tema, retrato ou paisagem, Manter conectado, Idioma (15 idiomas no Android 13 e posterior), o guia e atualizações. O guia abre na primeira execução e novamente por aqui.",
+    "Conexão reúne seus notebooks e o Compartilhamento (área de transferência, avisos, câmera, controle pelo notebook, taxa de quadros). Aparência e sensação reúne Sobreposições, aparência (tema, orientação, idioma, fundo) e acessibilidade. Ajuda reúne o guia, o Modo desenvolvedor e Sobre o Edgepad, com as atualizações.",
   "docs.settings.themeP":
-    "O tema é o próprio modo noturno por app do sistema, definido por `UiModeManager.setApplicationNightMode`, então o Edgepad não armazena nenhuma preferência própria para isso. As posições dos elementos de mídia são salvas como frações da largura e da altura da superfície, para que um layout feito em retrato mantenha o formato em paisagem.",
+    "No Android 12 ou mais novo o tema é aplicado pelo modo noturno por app do próprio sistema, com `UiModeManager.setApplicationNightMode`; o Edgepad também lembra se você escolheu Sistema, Escuro ou Claro. As posições das peças de mídia são guardadas como frações da largura e da altura da superfície, então um layout feito em retrato mantém a forma em paisagem.",
   "docs.settings.orientationP":
     "A orientação é uma alternância (retrato ou paisagem), não rotação livre. Desde a 4.0.0 vale para todas as telas, exceto teclado, gamepad e editor do gamepad, que ficam em paisagem independentemente da escolha. Da 3.0.0 até então, valia apenas para a superfície de controle e as duas telas que a representam: o editor de layout de mídia e a tela de formas; todas as outras telas acompanhavam o celular.",
   "docs.settings.devicesHeading": "Dispositivos e conexão",
@@ -36,9 +36,9 @@ const settings = {
   "docs.settings.filesTitle": "Arquivos do notebook",
   "docs.settings.filesCaption":
     "O registro também está no menu da bandeja, em Abrir registro.",
-  "docs.settings.filesCode": `%APPDATA%\\Edgepad\\trusted-phone.txt   endereços Bluetooth dos celulares confiáveis, um por linha
-%LOCALAPPDATA%\\Edgepad\\edgepad.log    conexões, recusas, quadros descartados
-                                      e lotes de entrada recusados pelo Windows
+  "docs.settings.filesCode": `%LOCALAPPDATA%\\Edgepad\\trusted-phone.txt   endereços Bluetooth dos celulares confiáveis, um por linha
+%LOCALAPPDATA%\\Edgepad\\edgepad.log         conexões, recusas, quadros descartados
+                                           e lotes de entrada recusados pelo Windows
 ~/Library/Application Support/Edgepad/trusted-phone.txt   o mesmo, em um Mac
 ~/Library/Logs/Edgepad/edgepad.log                        o registro, em um Mac
 ~/.config/edgepad/trusted-phone.txt                       o mesmo, no Linux

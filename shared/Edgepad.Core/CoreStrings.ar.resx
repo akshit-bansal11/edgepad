@@ -67,7 +67,7 @@
     <value>عبر Wi-Fi أو USB</value>
   </data>
   <data name="Pairing_Mismatched" xml:space="preserve">
-    <value>رمز الإقران غير مطابق. لم يتم إقران أي شيء.</value>
+    <value>رمز الإقران غير مطابق. لم يتم إقران أي شيء. ابدأ من جديد على الهاتف.</value>
   </data>
   <data name="Pairing_TimedOut" xml:space="preserve">
     <value>انتهى الوقت. لم يتم إقران أي شيء. ابدأ من جديد على الهاتف.</value>
@@ -115,5 +115,44 @@
   </data>
   <data name="Send_TooManyItems" xml:space="preserve">
     <value>يُرسَل أول {0} عنصر فقط في المرة الواحدة. أرسل الباقي بعدها.</value>
+  </data>
+  <data name="Access_Full" xml:space="preserve">
+    <value>يمكن لهذا الهاتف استخدام لوحة المفاتيح والماوس ورؤية الشاشة وإرسال الملفات.</value>
+  </data>
+  <data name="Access_PlayerTwo" xml:space="preserve">
+    <value>يمكن لهذا الهاتف أن يكون يد تحكم ثانية فقط.</value>
+  </data>
+  <data name="Access_FullLabel" xml:space="preserve">
+    <value>تحكم كامل</value>
+  </data>
+  <data name="Access_PlayerTwoLabel" xml:space="preserve">
+    <value>اللاعب 2 فقط</value>
+  </data>
+  <data name="Access_GiveFull" xml:space="preserve">
+    <value>منح التحكم الكامل</value>
+  </data>
+  <data name="Access_MakePlayerTwo" xml:space="preserve">
+    <value>جعله اللاعب 2 فقط</value>
+  </data>
+  <data name="Access_GiveFullAsk" xml:space="preserve">
+    <value>هل تريد منح التحكم الكامل إلى {0}؟</value>
+  </data>
+  <data name="Access_NotSaved" xml:space="preserve">
+    <value>تعذر حفظ التغيير في ملف الهواتف الموثوقة.</value>
+  </data>
+  <data name="Pairing_FullControl" xml:space="preserve">
+    <value>لم يتم الاقتران. هذا الهاتف مقترن بالفعل بتحكم كامل.</value>
+  </data>
+  <data name="Pairing_Replaces" xml:space="preserve">
+    <value>يحل هذا محل الهاتف المقترن سابقًا.</value>
+  </data>
+  <data name="Pairing_ReplacesNamed" xml:space="preserve">
+    <value>يحل هذا محل الهاتف المقترن سابقًا: {0}.</value>
+  </data>
+  <data name="Plugin_Rename" xml:space="preserve">
+    <value>أعد تسمية ملف Edgepad بحيث لا يحتوي اسمه إلا على أحرف وأرقام ومسافات ونقاط وشرطات، ثم أعد الاتصال.</value>
+  </data>
+  <data name="Approval_OutsideSandbox" xml:space="preserve">
+    <value>يطلب التشغيل خارج بيئة العزل</value>
   </data>
 </root>

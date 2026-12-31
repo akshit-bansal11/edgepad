@@ -497,7 +497,7 @@ extension NetworkServer {
         _ link: NetworkTransport, _ secure: SecureTransport, address: String, version: UInt8, stream: UInt8,
         rest: [UInt8]
     ) {
-        link.queueLimit = (SendWindow.size + 1) * MediaWire.maxLength
+        link.queueLimit = (FrameRate.maxInFlight + 1) * MediaWire.maxLength
         link.drainSeconds = 1
         guard let view = host.attachScreen(address: address, version: version, stream: stream, transport: secure)
         else {

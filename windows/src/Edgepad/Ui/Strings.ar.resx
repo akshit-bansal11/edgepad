@@ -111,11 +111,20 @@
   <data name="Window_Lost" xml:space="preserve">
     <value>انقطع الاتصال</value>
   </data>
+  <data name="Window_AllowControl" xml:space="preserve">
+    <value>للنقر والكتابة هنا، شغّل «التحكم من الحاسوب المحمول» في إعدادات Edgepad على الهاتف. ثم اعرض الشاشة من جديد.</value>
+  </data>
+  <data name="Window_PasteTooLong" xml:space="preserve">
+    <value>النص المراد لصقه طويل جدًا: 16 كيلوبايت على الأكثر.</value>
+  </data>
   <data name="Window_NoDecoder" xml:space="preserve">
     <value>لا يمكن لهذا الحاسوب عرض صورة الهاتف</value>
   </data>
   <data name="Window_Picture" xml:space="preserve">
     <value>صورة الهاتف</value>
+  </data>
+  <data name="Window_Sound" xml:space="preserve">
+    <value>صوت الهاتف</value>
   </data>
   <data name="Menu_Quit" xml:space="preserve">
     <value>إنهاء Edgepad (&amp;Q)</value>
@@ -274,7 +283,7 @@
     <value>عدم الوثوق</value>
   </data>
   <data name="Dialog_TrustText" xml:space="preserve">
-    <value>يطلب هاتف مقترن التحكم في مؤشر هذا اللابتوب ولوحة مفاتيحه. لا تثق به إلا إذا كان هاتفك. إذا لم ترد خلال {0} s، فلن يكون موثوقًا.</value>
+    <value>لا تثق به إلا إذا كان هاتفك. إذا لم ترد خلال {0} s، فلن يكون موثوقًا.</value>
   </data>
   <data name="Dialog_TrustHeading" xml:space="preserve">
     <value>الوثوق بـ {0}؟</value>
@@ -588,7 +597,7 @@
     <value>إعادة التشغيل كمسؤول (&amp;A)</value>
   </data>
   <data name="Menu_RestartAdminTip" xml:space="preserve">
-    <value>يتيح لـ Edgepad الكتابة في النوافذ ذات الصلاحيات المرتفعة مثل مدير المهام. تبقى شاشة القفل ومطالبات UAC بعيدة المنال.</value>
+    <value>يتيح لـ Edgepad الكتابة في النوافذ ذات الصلاحيات المرتفعة مثل مدير المهام. تبقى شاشة القفل ومطالبات UAC بعيدة المنال. وعندها تعمل وحدات الماكرو أيضًا بصلاحيات المسؤول.</value>
   </data>
   <data name="Menu_UpdateInstall" xml:space="preserve">
     <value>تثبيت Edgepad {0} (&amp;I)</value>
@@ -1111,12 +1120,99 @@
     <value>إعداد كاميرا الويب (&amp;W)</value>
   </data>
   <data name="Menu_CameraUnsupported" xml:space="preserve">
-    <value>كاميرا الويب تحتاج إلى Windows 11</value>
+    <value>لا يسمح Windows بكاميرا ويب هنا</value>
   </data>
   <data name="Menu_OldPhone" xml:space="preserve">
     <value>حدّث Edgepad على هاتفك</value>
   </data>
   <data name="Menu_Driver" xml:space="preserve">
     <value>تنزيل برنامج تشغيل وحدة التحكم (&amp;D)</value>
+  </data>
+  <data name="Window_ClickHint" xml:space="preserve">
+    <value>النقر بالزر الأيمن: رجوع. النقر بالزر الأوسط: الشاشة الرئيسية.</value>
+  </data>
+  <data name="Integrations_ConnectFailed" xml:space="preserve">
+    <value>تعذّر الاتصال</value>
+  </data>
+  <data name="Tray_ShowCamera" xml:space="preserve">
+    <value>&amp;إظهار كاميرا الهاتف</value>
+  </data>
+  <data name="Menu_StopPhoneCamera" xml:space="preserve">
+    <value>&amp;إيقاف إظهار كاميرا الهاتف</value>
+  </data>
+  <data name="Bar_Name" xml:space="preserve">
+    <value>عناصر التحكم بالهاتف</value>
+  </data>
+  <data name="Bar_Back" xml:space="preserve">
+    <value>رجوع</value>
+  </data>
+  <data name="Bar_Home" xml:space="preserve">
+    <value>الشاشة الرئيسية</value>
+  </data>
+  <data name="Bar_Recents" xml:space="preserve">
+    <value>التطبيقات الأخيرة</value>
+  </data>
+  <data name="Bar_Notifications" xml:space="preserve">
+    <value>الإشعارات</value>
+  </data>
+  <data name="Bar_Volume" xml:space="preserve">
+    <value>مستوى صوت الهاتف</value>
+  </data>
+  <data name="Bar_Brightness" xml:space="preserve">
+    <value>السطوع</value>
+  </data>
+  <data name="Bar_Screenshot" xml:space="preserve">
+    <value>لقطة شاشة</value>
+  </data>
+  <data name="Bar_Photo" xml:space="preserve">
+    <value>صورة</value>
+  </data>
+  <data name="Bar_Record" xml:space="preserve">
+    <value>تسجيل</value>
+  </data>
+  <data name="Bar_StopRecording" xml:space="preserve">
+    <value>إيقاف التسجيل</value>
+  </data>
+  <data name="Bar_FullScreen" xml:space="preserve">
+    <value>ملء الشاشة (F11)</value>
+  </data>
+  <data name="Bar_LeaveFullScreen" xml:space="preserve">
+    <value>الخروج من ملء الشاشة (F11)</value>
+  </data>
+  <data name="Bar_NeedsControl" xml:space="preserve">
+    <value>فعّل «التحكم من الحاسوب» في إعدادات Edgepad على الهاتف</value>
+  </data>
+  <data name="Bar_AllowOnPhone" xml:space="preserve">
+    <value>اسمح بذلك على الهاتف</value>
+  </data>
+  <data name="Bar_Saved" xml:space="preserve">
+    <value>تم الحفظ</value>
+  </data>
+  <data name="Bar_OpenFolder" xml:space="preserve">
+    <value>فتح المجلد</value>
+  </data>
+  <data name="Bar_SaveFailed" xml:space="preserve">
+    <value>تعذّر الحفظ</value>
+  </data>
+  <data name="Menu_Group_Display" xml:space="preserve">
+    <value>العمل كشاشة (&amp;V)</value>
+  </data>
+  <data name="Menu_DisplaySetUp" xml:space="preserve">
+    <value>إعداد (&amp;S)…</value>
+  </data>
+  <data name="Menu_DisplayRemove" xml:space="preserve">
+    <value>إزالة (&amp;R)</value>
+  </data>
+  <data name="Viewing_SecondScreen" xml:space="preserve">
+    <value>الشاشة الثانية على {0}</value>
+  </data>
+  <data name="Display_SetupFailed" xml:space="preserve">
+    <value>لم يتغير برنامج تشغيل الشاشة</value>
+  </data>
+  <data name="Bar_AllowBrightness" xml:space="preserve">
+    <value>اسمح بذلك على الهاتف: يوجد إشعار هناك.</value>
+  </data>
+  <data name="Screen_Allow" xml:space="preserve">
+    <value>السماح للهواتف برؤية هذه الشاشة</value>
   </data>
 </root>

@@ -25,6 +25,18 @@ internal static class FrameFit
         return (width, height);
     }
 
+    /// <summary>The same for a screen that may stand upright: the 1080p limit turns with it.</summary>
+    public static (int W, int H) FitEither(int sw, int sh, int maxW, int maxH)
+    {
+        if (sh <= sw)
+        {
+            return Fit(sw, sh, maxW, maxH);
+        }
+
+        var (w, h) = Fit(sh, sw, maxH, maxW);
+        return (h, w);
+    }
+
     public static (int W, int H) Fit(int sw, int sh, int maxW, int maxH)
     {
         var scale = Math.Min(1.0, Math.Min((double)Math.Min(maxW, MaxWidth) / sw, (double)Math.Min(maxH, MaxHeight) / sh));

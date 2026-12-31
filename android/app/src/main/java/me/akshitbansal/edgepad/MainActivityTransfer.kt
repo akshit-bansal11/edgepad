@@ -29,6 +29,7 @@ import me.akshitbansal.edgepad.protocol.SignStatus
 import me.akshitbansal.edgepad.screens.Dictation
 import me.akshitbansal.edgepad.screens.XferCard
 import me.akshitbansal.edgepad.surface.BackgroundImage
+import me.akshitbansal.edgepad.video.Consents
 import java.io.File
 import java.io.IOException
 import java.io.InputStream
@@ -49,6 +50,14 @@ internal fun MainActivity.pickImage() {
             type = "image/*"
         }
     startForResult(intent, REQUEST_IMAGE)
+}
+
+internal fun MainActivity.askPermissions(
+    permissions: Array<String>,
+    requestCode: Int,
+) {
+    requestPermissions(permissions, requestCode)
+    Consents.systemAsked(requestCode)
 }
 
 internal fun MainActivity.startForResult(
@@ -248,7 +257,8 @@ internal fun MainActivity.showCard(s: XferSnapshot) {
                 },
                 onDone = { Transfers.progress.dismiss() },
             ).also { xferCard = it }
-    card.show(s)
+    // One card at a time: the share screen's own, over this one, stands for both.
+    if (ShareActivity.showsCard) card.cover() else card.show(s)
 }
 
 /**

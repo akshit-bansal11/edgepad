@@ -148,15 +148,18 @@ public sealed class TransferToastTests
 
     // A pointer that only rests where the card appeared holds nothing; one that moved there holds for 30 s.
     [Theory]
-    [InlineData(true, null, false, (int)ToastHeld.No)]
-    [InlineData(true, 100_000L, false, (int)ToastHeld.Pointer)]
-    [InlineData(true, 70_000L, false, (int)ToastHeld.Pointer)]
-    [InlineData(true, 69_999L, false, (int)ToastHeld.No)]
-    [InlineData(false, 100_000L, false, (int)ToastHeld.No)]
-    [InlineData(false, null, true, (int)ToastHeld.Focus)]
-    public void OnlyAPointerThatMovedOrTheActiveWindowHoldsAResult(bool inside, long? movedAt, bool active, int held)
+    [InlineData(true, null, false, false, (int)ToastHeld.No)]
+    [InlineData(true, 100_000L, false, false, (int)ToastHeld.Pointer)]
+    [InlineData(true, 70_000L, false, false, (int)ToastHeld.Pointer)]
+    [InlineData(true, 69_999L, false, false, (int)ToastHeld.No)]
+    [InlineData(false, 100_000L, false, false, (int)ToastHeld.No)]
+    [InlineData(false, null, true, true, (int)ToastHeld.Focus)]
+    // Active without being asked for, and asked for but left.
+    [InlineData(false, null, true, false, (int)ToastHeld.No)]
+    [InlineData(false, null, false, true, (int)ToastHeld.No)]
+    public void OnlyAPointerThatMovedOrAKeyboardAskedForHoldsAResult(bool inside, long? movedAt, bool active, bool asked, int held)
     {
-        var (hideAt, by) = ToastHold.Step(100_000, 100_500, inside, movedAt, active, 4000);
+        var (hideAt, by) = ToastHold.Step(100_000, 100_500, inside, movedAt, active, asked, 4000);
 
         Assert.Equal((ToastHeld)held, by);
         Assert.Equal(by == ToastHeld.No ? 100_500 : 104_000, hideAt);

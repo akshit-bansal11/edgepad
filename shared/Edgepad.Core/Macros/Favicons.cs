@@ -278,6 +278,8 @@ internal sealed partial class Favicons(string folder, HttpMessageHandler? handle
             ? new HttpClient(new SocketsHttpHandler
             {
                 AllowAutoRedirect = false,
+                // Straight to the site: through a local proxy the address dialled is not the site's, and is refused.
+                UseProxy = false,
                 ConnectCallback = (context, ct) => ConnectAsync(site, pinned, context.DnsEndPoint, ct),
             })
             : new HttpClient(handler, disposeHandler: false);
@@ -288,7 +290,17 @@ internal sealed partial class Favicons(string folder, HttpMessageHandler? handle
 
         foreach (var candidate in candidates.Where(candidate => Allowed(site, candidate)).Distinct().Take(MaxCandidates))
         {
-            var (body, _) = await GetAsync(client, site, candidate, MaxIconBytes, cut: false, token).ConfigureAwait(false);
+            byte[]? body;
+            try
+            {
+                (body, _) = await GetAsync(client, site, candidate, MaxIconBytes, cut: false, token).ConfigureAwait(false);
+            }
+            catch (Exception e) when (e is HttpRequestException or IOException or OperationCanceledException && !token.IsCancellationRequested)
+            {
+                // A dead link, or one that never answers: the next one is tried.
+                continue;
+            }
+
             if (body is not null && ExtensionFor(body) is { } extension)
             {
                 return (body, extension);

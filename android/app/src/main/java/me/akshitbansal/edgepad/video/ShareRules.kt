@@ -97,10 +97,12 @@ private const val NAL_TYPE = 0x1F
 private const val NAL_SPS = 7
 
 /**
- * Which encoded pictures go to the laptop: at most three unacknowledged, and after one is left out only a keyframe,
+ * Which encoded pictures go to the laptop: at most [size] unacknowledged, and after one is left out only a keyframe,
  * since the pictures after it build on it. Not thread-safe: the share thread alone uses it.
  */
 class ShareWindow {
+    var size = 3
+
     private val sent = HashMap<Int, Long>()
     private var next = 1
 
@@ -112,7 +114,9 @@ class ShareWindow {
     var delayMs = UNKNOWN_DELAY
         private set
 
-    val full: Boolean get() = sent.size >= WINDOW
+    val unacknowledged: Int get() = sent.size
+
+    val full: Boolean get() = unacknowledged >= size
 
     /** The sequence number to send this picture under, or null to leave it out. */
     fun take(
@@ -147,6 +151,5 @@ class ShareWindow {
 
     companion object {
         const val UNKNOWN_DELAY = 0xFFFF
-        private const val WINDOW = 3
     }
 }

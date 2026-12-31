@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="controls_displays">Schermen</string>
   <string name="display_needs_network">Wifi of USB nodig</string>
   <string name="display_screen">Laptopscherm</string>
   <string name="display_connecting">Verbinden…</string>
@@ -22,4 +21,10 @@
   <string name="display_uses_title">Het scherm van deze telefoon tonen</string>
   <string name="display_uses_body">Stuurt het scherm van deze telefoon naar je laptop, alleen nadat je op de knop tikt en de vraag van Android toestaat, met een melding om te stoppen.</string>
   <string name="display_window_busy">Het venster op de laptop toont iets anders</string>
+  <string name="display_sound">Laptopgeluid</string>
+  <string name="display_sound_on">Aan</string>
+  <string name="display_sound_off">Uit</string>
+  <string name="display_sharing_sound">Deze telefoon wordt getoond, met geluid</string>
+  <string name="uses_perm_sound_title">Geluid van deze telefoon</string>
+  <string name="uses_perm_sound_body">Stuurt wat deze telefoon afspeelt, alleen terwijl het scherm wordt gedeeld en de laptop erom vraagt. De microfoon wordt nooit geopend.</string>
 </resources>

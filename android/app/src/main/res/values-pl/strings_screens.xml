@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="controls_mirror">Klonowanie</string>
+  <string name="controls_camera">Aparat</string>
+  <string name="controls_second">Użyj jako ekranu</string>
+  <string name="second_screen">Drugi ekran laptopa</string>
+  <string name="screens_photo">Zrób zdjęcie</string>
+  <string name="screens_record">Nagrywaj</string>
+  <string name="screens_record_stop">Zatrzymaj nagrywanie</string>
+  <string name="screens_save_failed">Nie udało się zapisać. Sprawdź wolne miejsce.</string>
+  <string name="screens_bar_hint">Przesuń z góry w dół, aby pokazać przyciski</string>
+  <string name="second_mode">Tryb</string>
+  <string name="second_laptop_only">Tylko laptop</string>
+  <string name="second_phone_only">Tylko telefon</string>
+  <string name="second_extend">Rozszerz</string>
+  <string name="second_duplicate">Duplikuj</string>
+  <string name="second_no_driver">Sterownik ekranu na laptopie nie jest zainstalowany, więc ten telefon nie może jeszcze być ekranem.</string>
+  <string name="mirror_instead">Zamiast tego klonuj</string>
+  <string name="second_failed">Laptop nie mógł skonfigurować drugiego ekranu.</string>
+  <string name="second_keep_question">Zachować %1$s?</string>
+  <string name="second_keep">Zachowaj (%1$d)</string>
+  <string name="control_brightness_title">Pozwól laptopowi zmieniać jasność</string>
+  <string name="control_brightness_body">Android musi pozwolić Edgepad na zmianę ustawień systemu.</string>
+  <string name="control_brightness_open">Otwórz stronę Androida</string>
+  <string name="uses_perm_settings_title">Zmiana ustawień systemu</string>
+  <string name="uses_perm_settings_body">Pozwala laptopowi zmieniać jasność tego telefonu, gdy włączone jest sterowanie z laptopa. Zgodę dajesz na stronie Androida.</string>
+</resources>

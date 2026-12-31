@@ -42,6 +42,9 @@ public enum PluginState
 internal sealed record PluginResult(PluginState State, IReadOnlyList<string> Commands)
 {
     public static PluginResult Of(PluginState state) => new(state, []);
+
+    /// <summary>The app's own file name is what stands in the way: <see cref="Commands"/> says to rename it, and holds no command.</summary>
+    public bool Rename { get; init; }
 }
 
 /// <summary>
@@ -127,6 +130,12 @@ internal sealed partial class PluginInstaller
     public async Task<PluginResult> ConnectAsync(string agent, CancellationToken cancellationToken)
     {
         var folder = FolderOf(agent);
+        if (!SafePath(Path.GetFileName(appPath)))
+        {
+            // No folder is stamped for it, so commands would name one that does not exist.
+            return new PluginResult(PluginState.ManualSteps, [CoreStrings.Plugin_Rename]) { Rename = true };
+        }
+
         if (!SafePath(folder) || !SafePath(appPath))
         {
             return new PluginResult(PluginState.ManualSteps, Commands(agent));

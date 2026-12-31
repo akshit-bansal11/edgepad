@@ -68,6 +68,8 @@ class XferNotification(
     context: Context,
     private val cancel: PendingIntent? = null,
     private val pause: PendingIntent? = null,
+    // The receive's notification goes by its own, so that a send running alongside does not write over it.
+    private val own: String = TAG,
 ) {
     private val context: Context = context.applicationContext
     private var gate = PercentGate()
@@ -161,7 +163,7 @@ class XferNotification(
             dropPending()
             pace.open()
         }
-        context.getSystemService(NotificationManager::class.java)?.cancel(TAG, NOTICE_ID)
+        context.getSystemService(NotificationManager::class.java)?.cancel(own, NOTICE_ID)
     }
 
     /** Says [failed] files of an older batch did not go, beside the newer batch's notification and not over it. */
@@ -200,10 +202,10 @@ class XferNotification(
         ongoing: Boolean,
         percent: Int = 0,
         openTop: String? = null,
-        tag: String = TAG,
+        tag: String = own,
     ) {
         // The end of a batch lets go of any hold.
-        if (!ongoing && tag == TAG) paused = false
+        if (!ongoing && tag == own) paused = false
         val notifications = context.getSystemService(NotificationManager::class.java) ?: return
         if (!Notifications.canPost(context, notifications)) return
         notifications.createNotificationChannel(
@@ -265,7 +267,7 @@ class XferNotification(
         notification: Notification,
         ongoing: Boolean,
     ) {
-        if (tag != TAG) {
+        if (tag != own) {
             notifications.notify(tag, NOTICE_ID, notification)
             return
         }
@@ -292,14 +294,15 @@ class XferNotification(
         pending = null
     }
 
-    private companion object {
-        const val CHANNEL = "xfer"
+    companion object {
+        private const val CHANNEL = "xfer"
         const val TAG = "xfer"
-        const val MISSED_TAG = "xfer-missed"
-        const val RECEIVED_TAG = "xfer-received"
+        const val RECEIVING_TAG = "xfer-in"
+        private const val MISSED_TAG = "xfer-missed"
+        private const val RECEIVED_TAG = "xfer-received"
 
         /** With a tag of its own, so the same id as another notice cannot collide. */
-        const val NOTICE_ID = 5
+        private const val NOTICE_ID = 5
     }
 }
 

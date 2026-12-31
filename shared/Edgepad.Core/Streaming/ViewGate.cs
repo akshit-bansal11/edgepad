@@ -17,6 +17,15 @@ internal static class ViewGate
     public static bool MayLeave(bool stopped, bool replaced, LockState state, CapturedScreen? screen, bool told) =>
         !stopped && !replaced && state == LockState.Open && screen is not null && told;
 
+    /// <summary>
+    /// For the second screen besides: whether <paramref name="screen"/> is still what the phone is to see. With a monitor
+    /// of ours it is that monitor by its device name, where it lies now, and nothing once it is gone: in Phone only it
+    /// takes the place the laptop's screen had. Without one only Duplicate has a picture, the laptop's own.
+    /// </summary>
+    public static bool SecondScreenShows(SecondScreenMode mode, bool hasMonitor, (string Device, Rectangle Bounds)? live, CapturedScreen screen) =>
+        mode != SecondScreenMode.LaptopOnly
+        && (hasMonitor ? live == (screen.Device, screen.Bounds) : mode == SecondScreenMode.Duplicate);
+
     /// <summary>The same for a laptop that only tells locked from not, and has no card to hide.</summary>
     public static bool MayLeave(bool stopped, bool replaced, bool locked, CapturedScreen? screen, BarState bar) =>
         MayLeave(stopped, replaced, locked ? LockState.Locked : LockState.Open, screen, bar.Shown);

@@ -22,7 +22,7 @@
 
 ## Waarom Edgepad
 
-Edgepad is bedoeld voor de momenten waarop de laptop aan de andere kant van de kamer staat in plaats van onder je handen: aangesloten op een televisie, op een bureau waar je niet zit, of ergens neergezet waar de ontvanger van een muis niet reikt. De alternatieven zijn een afstandsbedieningsapp die alleen mediatoetsen stuurt, of een app voor extern bureaublad die het hele scherm streamt en een account en een omweg over het netwerk vraagt om het volume aan te passen. Edgepad is geen van beide. De telefoon en de laptop koppelen één keer, net als een headset, en praten daarna rechtstreeks met elkaar: geen account, geen dienst ertussen en via Bluetooth zelfs geen Wi-Fi. Het nadeel is dat van Bluetooth zelf: beide kanten hebben het nodig en het reikt niet tot een andere kamer of over internet. Wi-Fi- en USB-verbindingen zijn optioneel, staan uit tot je ze aanzet en gebruiken een eenmalige koppelcode.
+Edgepad is bedoeld voor de momenten waarop de laptop aan de andere kant van de kamer staat in plaats van onder je handen: aangesloten op een televisie, op een bureau waar je niet zit, of ergens neergezet waar de ontvanger van een muis niet reikt. De alternatieven zijn een afstandsbedieningsapp die alleen mediatoetsen stuurt, of een app voor extern bureaublad die een account en een omweg over het netwerk vraagt om het volume aan te passen. Edgepad is geen van beide: het kan het laptopscherm op de telefoon tonen wanneer je daarom vraagt, en al het andere werkt ook zonder. De telefoon en de laptop koppelen één keer, net als een headset, en praten daarna rechtstreeks met elkaar: geen account, geen dienst ertussen en via Bluetooth zelfs geen Wi-Fi. Het nadeel is dat van Bluetooth zelf: beide kanten hebben het nodig en het bereik is kort. Wi-Fi- en USB-verbindingen zijn optioneel, staan uit tot je ze aanzet en gebruiken een eenmalige koppelcode. Schermen en camera's hebben een van beide nodig.
 
 > [!WARNING]
 > **Mac en Linux worden nog getest. Gebruik ze op eigen risico.** De Windows-app is op een echte laptop gebruikt; de Mac-app is in CI gecompileerd en met unit-tests getest, en de Linux-app is nog niet werkend op een Linux-laptop gezien. Reken op ruwe randjes en meld wat je tegenkomt.
@@ -32,9 +32,10 @@ Edgepad is bedoeld voor de momenten waarop de laptop aan de andere kant van de k
 - **Het bedieningsvlak:** Hoekregelaars · Touchpad en gebaren · Media · Live status
 - **Bediening:** Toetsenbord en Tekst typen · Gamepad · Macro’s · Annoteren en ondertekenen · Vastleggen
 - **Delen:** Gedeeld klembord · Klembordgeschiedenis · Delen > Edgepad · Bestanden verzenden · Bijwerken vanuit de app
-- **Presenteren en bewegen:** Presentatiebediening en laserpen · Luchtmuis · Zwevende regelaars · App-profielen
+- **Presenteren en bewegen:** Presentatiebediening en laserpen · Luchtmuis · Zwevende regelaars · App-profielen · Twee gamepads
+- **Schermen en camera's:** Laptopscherm op de telefoon · Telefoonscherm op de laptop · Telefoon als webcam · Laptopcamera op de telefoon
 - **Op de telefoon:** Statistieken · Touchpad-widgets · Voeding · Tegel in Snelle instellingen · Laptopmeldingen
-- **Voor ontwikkelaars (optioneel, staat uit tot je het koppelt):** AI-scherm
+- **Voor ontwikkelaars (optioneel, staat uit tot je het koppelt):** Ontwikkelaarsscherm
 - **En:** 15 talen · Wat Edgepad gebruikt · Beveiligingsniveaus · Licht of donker, staand of liggend
 
 <details>
@@ -55,6 +56,13 @@ Edgepad is bedoeld voor de momenten waarop de laptop aan de andere kant van de k
 - **Annoteren en ondertekenen.** De telefoon als directe pen op het laptopscherm, of als handtekeningpad.
 - **Vastleggen.** Schermafbeelding van een gebied, volledig scherm en schermopname, desgewenst opgeslagen op de telefoon.
 
+**Schermen en camera's** (via Wi-Fi of USB)
+
+- **Het laptopscherm op de telefoon.** Bekijk en bedien het, van een Windows- of Mac-laptop, of Linux met X11. Een vergrendelde laptop wordt nooit getoond.
+- **Het telefoonscherm op een Windows-laptop.** Android vraagt het elke keer. Bediening vanaf de laptop staat uit tot je die aanzet.
+- **De telefoon als webcam** (Windows 10 en 11). Kies Edgepad Camera in Zoom, Meet, Teams of OBS. De Camera-app van Windows toont hem alleen op Windows 11.
+- **De camera van de Windows-laptop op de telefoon.** Uit tot je die op de laptop toestaat.
+
 **Delen**
 
 - **Gedeeld klembord.** Tekst en afbeeldingen die je op de laptop kopieert, komen op de telefoon aan. Wat je op de telefoon kopieert, wordt verstuurd zodra je terugkeert naar Edgepad.
@@ -68,7 +76,8 @@ Edgepad is bedoeld voor de momenten waarop de laptop aan de andere kant van de k
 - **Presentatiebediening en laserpen.** Volgende en vorige dia, bladeren met de volumeknoppen en een laserstip op het laptopscherm die niets achterlaat.
 - **Luchtmuis.** Kantel de telefoon om de aanwijzer te verplaatsen terwijl een vinger op het touchpad rust.
 - **Zwevende regelaars.** De regelaars over andere apps heen, met de Android-toestemming om over andere apps te tekenen.
-- **App-profielen.** Regelaars en gebaren schakelen mee met de app die op de laptop vooraan staat. Staat standaard uit. Windows, Mac en Linux met X11.
+- **App-profielen.** Regelaars en gebaren schakelen mee met de app die op de laptop vooraan staat. Staat standaard aan. Windows, Mac en Linux met X11.
+- **Twee gamepads** (Windows en Linux). Een tweede vertrouwde telefoon wordt een tweede gamepad en niets anders. Staat standaard uit.
 
 **Op de telefoon**
 
@@ -76,11 +85,11 @@ Edgepad is bedoeld voor de momenten waarop de laptop aan de andere kant van de k
 - **Touchpad-widgets.** Klok, systeem en netwerk getekend achter het touchpad.
 - **Voeding.** Vergrendel, zet in slaapstand of sluimerstand, start opnieuw op of sluit de laptop af vanuit het pop-upvenster Bediening. Opnieuw opstarten en afsluiten wachten 60 seconden en zijn op de telefoon of de laptop te annuleren. Elke laptop toont alleen wat hij kan.
 - **Tegel in Snelle instellingen** en knoppen voor afspelen/pauzeren en volume in de melding die de verbinding openhoudt.
-- **Laptopmeldingen.** Staat standaard uit; voorlopig alleen voor Linux.
+- **Laptopmeldingen.** Van een Windows- of Linux-laptop. Staat standaard uit.
 
 **Voor ontwikkelaars (optioneel, staat uit tot je het koppelt)**
 
-- **AI-scherm.** Limieten, uitgaven en sessies voor Claude Code, Codex, Gemini CLI en OpenCode, met goedkeuringen die je vanaf de telefoon beantwoordt. Zie [Optionele extra’s](#optionele-extras).
+- **Ontwikkelaarsscherm.** Limieten, uitgaven en sessies voor Claude Code, Codex, Gemini CLI en OpenCode, met goedkeuringen die je vanaf de telefoon beantwoordt. Zie [Optionele extra’s](#optionele-extras).
 
 **En**
 
@@ -220,7 +229,7 @@ Edgepad doet alles hierboven zonder deze extra’s. Ze zijn er voor wie ze wil, 
 - **Touchpad-widgets.** Klok, systeemcijfers en netwerk (en AI-gebruik zodra Claude Code of Codex verbonden is), getekend achter het touchpad. Verplaats ze in de indelingseditor.
 - **Statistieken.** Processor, geheugen, schijven en netwerk van de laptop, via Bediening > Statistieken op de telefoon. Zet Systeemstatistieken aan in het venster Integraties.
 
-Voor ontwikkelaars is er ook een AI-scherm. Dat verschijnt nooit bij Bediening op de telefoon totdat je een AI-tool op de laptop verbindt, en elke tegel in Bediening kun je verbergen met **Bewerken**.
+Voor ontwikkelaars is er ook een Ontwikkelaarsscherm. Dat verschijnt nooit bij Bediening op de telefoon totdat je een AI-tool op de laptop verbindt, en elke tegel in Bediening kun je verbergen met **Bewerken**.
 
 - **AI-tools.** Claude Code, Codex, Gemini CLI en OpenCode. Keur hun verzoeken goed vanaf de telefoon en bekijk hun sessies. Gebruikslimieten worden alleen getoond voor Claude Code en Codex. Je hebt Claude Code, Codex 0.159 of nieuwer, Gemini CLI of OpenCode nodig. Verder hoef je niets te installeren: de hooks voeren de Edgepad-app zelf uit en de app leest de Claude-uitgaven uit de eigen transcripten van Claude Code.
 
@@ -247,14 +256,14 @@ Claude Code verbinden:
 1. Installeer Claude Code op deze computer als je dat nog niet hebt gedaan: https://claude.com/claude-code
 2. Klik op **Verbinden**. Edgepad voegt zijn plug-in toe aan Claude Code.
 3. Start open Claude Code-sessies opnieuw, of typ daarin `/reload-plugins`.
-4. Zet op je telefoon Instellingen › Ontwikkelaar › Ontwikkelaarsmodus aan en open daarna Bediening › Ontwikkelaar › AI.
+4. Zet op je telefoon Instellingen › Ontwikkelaarsmodus aan en open daarna Bediening › Ontwikkelaar.
 
 Codex verbinden:
 
 1. Installeer Codex op deze computer als je dat nog niet hebt gedaan: https://developers.openai.com/codex
 2. Klik op **Verbinden**. Edgepad voegt zijn plug-in toe aan Codex.
 3. Typ in Codex `/hooks` en vertrouw Edgepad. In de Codex-app: Settings > Hooks > Review hooks.
-4. Zet op je telefoon Instellingen › Ontwikkelaar › Ontwikkelaarsmodus aan en open daarna Bediening › Ontwikkelaar › AI. Het verschijnt zodra Codex zijn eerste gebeurtenis stuurt.
+4. Zet op je telefoon Instellingen › Ontwikkelaarsmodus aan en open daarna Bediening › Ontwikkelaar. Het verschijnt zodra Codex zijn eerste gebeurtenis stuurt.
 
 Na een Edgepad-update die de hooks van de plug-in wijzigt, slaat Codex ze over tot je ze opnieuw vertrouwt. Edgepad toont dan een melding: typ `/hooks` in Codex en vertrouw Edgepad opnieuw.
 
@@ -299,7 +308,7 @@ Releases worden gebouwd en gepubliceerd door de beheerder; [CHANGELOG.md](../../
 
 ## Beveiliging
 
-Alleen een telefoon die met de laptop is gekoppeld, kan verbinden, en alleen een telefoon waarvoor je **Vertrouwen** kiest, wordt toegelaten. Elke vertrouwde telefoon heeft volledige controle op toetsenbordniveau over de laptop, dus vertrouw alleen je eigen apparaten. Een optionele pincode, die alleen op de laptop wordt ingesteld, voegt een blokkering toe tegen raden. Er is geen server, geen account en geen telemetrie. Elke toestemming, gegevensstroom en internethost staat vermeld in [docs/DATA-AND-PERMISSIONS.md](../DATA-AND-PERMISSIONS.md). De grenzen en bekende beperkingen staan in [SECURITY.md](../../SECURITY.md) (meld een beveiligingslek privé, zoals daar beschreven); de niveaus en de pincode worden uitgelegd in de [gebruikershandleiding](../USER-GUIDE.md#security-levels-and-the-pin).
+Alleen een telefoon die met de laptop is gekoppeld, kan verbinden, en alleen een telefoon waarvoor je **Vertrouwen** kiest, wordt toegelaten. Elke vertrouwde telefoon heeft volledige controle op toetsenbordniveau over de laptop, tenzij hij beperkt is tot speler 2 (alleen een gamepad), dus vertrouw alleen je eigen apparaten. Een optionele pincode, die alleen op de laptop wordt ingesteld, voegt een blokkering toe tegen raden. Er is geen server, geen account en geen telemetrie. Elke toestemming, gegevensstroom en internethost staat vermeld in [docs/DATA-AND-PERMISSIONS.md](../DATA-AND-PERMISSIONS.md). De grenzen en bekende beperkingen staan in [SECURITY.md](../../SECURITY.md) (meld een beveiligingslek privé, zoals daar beschreven); de niveaus en de pincode worden uitgelegd in de [gebruikershandleiding](../USER-GUIDE.md#security-levels-and-the-pin).
 
 ## Bijdragen
 
@@ -333,7 +342,7 @@ Een ster, een bugmelding of het doorvertellen aan iemand helpt net zo veel. Vrag
 - De pictogrammen van de telefoonapp zijn van Edgepad zelf, ervoor ontworpen (24 px-raster, lijndikte 1,5, afgeronde uiteinden). De pictogrammen van de desktopapps zijn van [Lucide](https://lucide.dev), ISC licence; de enkele die van Feather komen, vallen onder MIT. De desktopapps tekenen de eigen paden van Lucide en de licentietekst wordt naast de pictogrammen in de exe meegeleverd. De APK bevat deze ook als `assets/licenses/Lucide-LICENSE.txt`, omdat de muzieknoot in het applogo nog van Lucide is.
 - Het lettertype is [Lato](https://www.latofonts.com), door Łukasz Dziedzic, SIL Open Font License 1.1. Beide apps leveren het mee, en de licentie zit in de APK als `assets/licenses/Lato-OFL.txt` en in de exe naast de lettertypen. De website gebruikt voor code ook [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono), onder dezelfde licentie.
 - De logo’s van de mediaspelers (Spotify, Netflix, YouTube en de rest, in `android/app/src/main/res/raw`) zijn handelsmerken van hun eigenaren. De telefoon toont er alleen een om aan te geven welke app op de laptop afspeelt; dat houdt geen aanbeveling door of verbondenheid met een van hen in. De SVG-bestanden zijn door de beheerder aangeleverd en worden getekend zoals aangeleverd.
-- De Windows-app gebruikt [NAudio](https://github.com/naudio/NAudio) (MIT), `System.Management` en [Nefarius.ViGEm.Client](https://github.com/nefarius/ViGEm.NET) (MIT); de Linux-app gebruikt [Avalonia](https://avaloniaui.net), Avalonia.Desktop en Avalonia.Themes.Fluent (12.2.1, MIT) en Tmds.DBus.Protocol (0.95.2, MIT), waarvan elke licentie uit de nuspec van het pakket is gelezen; Avalonia brengt ook SkiaSharp (3.119.4) en HarfBuzzSharp (8.3.1.3) mee met hun `NativeAssets.Linux`-pakketten (MIT), waarvan de native bibliotheken in de Linux-app worden gebundeld en code bevatten van Skia, HarfBuzz, FreeType, libpng, zlib en andere onder hun eigen licenties, vermeld in de `THIRD-PARTY-NOTICES.txt` van die pakketten; de telefoonapp gebruikt [AndroidSVG](https://github.com/BigBadaboom/androidsvg) (Apache 2.0). De licentievermeldingen van elk pakket dat elke desktopapp bundelt en van de .NET-runtime worden tijdens het bouwen geschreven door `scripts/notices.sh`: ingesloten in de exe als `THIRD-PARTY-NOTICES.txt` en in het Linux-archief onder `licenses/`. [ViGEmBus](https://github.com/nefarius/ViGEmBus) (BSD 3-Clause) is een aparte installatie en wordt niet met Edgepad meegeleverd.
+- De Windows-app gebruikt [NAudio](https://github.com/naudio/NAudio) (MIT), `System.Management` en [Nefarius.ViGEm.Client](https://github.com/nefarius/ViGEm.NET) (MIT); de Linux-app gebruikt [Avalonia](https://avaloniaui.net), Avalonia.Desktop en Avalonia.Themes.Fluent (12.2.1, MIT) en Tmds.DBus.Protocol (0.95.2, MIT), waarvan elke licentie uit de nuspec van het pakket is gelezen; Avalonia brengt ook SkiaSharp (3.119.4) en HarfBuzzSharp (8.3.1.3) mee met hun `NativeAssets.Linux`-pakketten (MIT), waarvan de native bibliotheken in de Linux-app worden gebundeld en code bevatten van Skia, HarfBuzz, FreeType, libpng, zlib en andere onder hun eigen licenties, vermeld in de `THIRD-PARTY-NOTICES.txt` van die pakketten; de telefoonapp gebruikt [AndroidSVG](https://github.com/BigBadaboom/androidsvg) (Apache 2.0), [ZXing](https://github.com/zxing/zxing) core en AndroidX CameraX en Transition (alle Apache 2.0); de Windows- en Linux-app tekenen de koppel-QR-code met [QRCoder](https://github.com/codebude/QRCoder) (MIT). De licentievermeldingen van elk pakket dat elke desktopapp bundelt en van de .NET-runtime worden tijdens het bouwen geschreven door `scripts/notices.sh`: ingesloten in de exe als `THIRD-PARTY-NOTICES.txt` en in het Linux-archief onder `licenses/`. [ViGEmBus](https://github.com/nefarius/ViGEmBus) (BSD 3-Clause) is een aparte installatie en wordt niet met Edgepad meegeleverd.
 
 </details>
 

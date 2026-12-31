@@ -46,6 +46,7 @@
     <item>あなたのスイッチ</item>
     <item>端末ID</item>
     <item>スマホの通知</item>
+    <item>画面とカメラ</item>
   </string-array>
   <string-array name="uses_out_values">
     <item>タッチ、キー、入力した文字、ゲームパッドとペンのストローク、音量や明るさなどのボタン。ノートPCが接続されている間だけ。</item>
@@ -56,6 +57,7 @@
     <item>通知、開発者モード、キャプチャの保存先、ペンのサイズと色、そして前面のアプリを報告するかどうか。</item>
     <item>ノートPCごとに異なるIDです。そのため、再度ペアリングすると古いペアリングが置き換わります。</item>
     <item>新しい通知のアプリ名、タイトル、短いテキスト。「スマホの通知をノートPCに送る」をオンにし、ノートPC側のスイッチもオンの場合のみ。保存もログ記録もしません。</item>
+    <item>画面の映像は許可した共有中だけ、カメラの映像は許可したノートパソコンにだけ送られます。Wi-Fi か USB（または自分の中継）経由で、Bluetooth は使いません。録画も保存もしません。</item>
   </string-array>
   <string-array name="uses_in_keys">
     <item>ノートPCの状態</item>
@@ -64,14 +66,16 @@
     <item>クリップボードと通知</item>
     <item>ダッシュボード</item>
     <item>速度テスト</item>
+    <item>ノートパソコンの画面とカメラ</item>
   </string-array>
   <string-array name="uses_in_values">
-    <item>再生中の曲とそのアプリ、音量、明るさ、ディスプレイのサイズとリフレッシュレート、ノートPCの名前とシステム、ノートPCとそのBluetoothデバイスのバッテリー、オーディオ出力の名前。</item>
+    <item>再生中の曲とそのアプリ、音量、明るさ、ディスプレイのサイズとリフレッシュレート、ノートPCの名前とシステム、ノートPCと接続中のデバイスのバッテリー、オーディオ出力の名前。</item>
     <item>マクロの名前とアイコン、そしてマクロに追加できるアプリの一覧。そのパスやコマンドは含みません。</item>
     <item>「スマホに保存」を選んだ場合のみのスクリーンショットや録画、およびノートPCから送ったファイル。</item>
     <item>クリップボード共有がオンならコピーしたテキストや画像。両方の通知スイッチがオンなら、ノートPCの通知（アプリ、タイトル、短いテキスト）。ログには残しません。</item>
     <item>ダッシュボードのページが開いている間: コンピューターの負荷とディスク使用量、AIセッションの名前と状態、そしてAIの使用量と上限。</item>
     <item>「速度をテスト」をタップしたときだけノートPCが行う速度テストの、ダウンロード・アップロード速度と遅延。</item>
+    <item>映像は、スマートフォンで見ている間だけです。カメラは持ち主のスイッチがオンの間だけです。Wi-Fi か USB（または自分の中継）経由で、Bluetooth は使いません。録画も保存もしません。</item>
   </string-array>
   <string name="uses_local_key">このスマホ自身の数値</string>
   <string name="uses_local_value">システムページのバッテリー、メモリ、ストレージ、接続の数値は、このスマホで読み取られます。そのページを開いている間だけで、どこにも送られません。</string>
@@ -146,5 +150,5 @@
   <string name="uses_perm_cameraservice_title">バックグラウンドでのカメラ</string>
   <string name="uses_perm_cameraservice_body">許可したパソコンが、Edgepad の最小化中もカメラを使えるようにします。使用中は通知が表示されます。Android の確認はありません。</string>
   <string name="uses_perm_wake_title">短時間の起動</string>
-  <string name="uses_perm_wake_body">パソコンがカメラを使用中に接続が切れた場合、再接続のために最大10秒間スマートフォンを起こしておきます。Android の確認はありません。</string>
+  <string name="uses_perm_wake_body">パソコンがカメラを使用中に接続が切れた場合、再接続のために最大10秒間スマートフォンを起こしておきます。Android の確認はありません。また、Edgepad が前面にあり Wi-Fi で接続している間は Wi-Fi を起こしておきます。</string>
 </resources>

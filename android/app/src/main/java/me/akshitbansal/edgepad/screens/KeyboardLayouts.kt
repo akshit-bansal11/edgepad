@@ -216,7 +216,7 @@ private fun ninetySix(): Layout =
                 key("End", CODE_END),
                 key("PgUp", CODE_PGUP),
                 key("PgDn", CODE_PGDN),
-                light(),
+                g(1f),
             ),
             row(n15(), numLockRow()),
             row(t15(), num("7"), num("8"), num("9"), key("+", CODE_NUMADD, rows = 2)),
@@ -245,7 +245,7 @@ private fun seventyFive(): Layout =
         KeyboardSize.SEVENTY_FIVE,
         WIDTH_75,
         listOf(
-            row(escape(), fRow(0, 12), key("PrtSc", CODE_PRTSC, oneShot = true), key("Del", CODE_DELETE), light()),
+            row(escape(), fRow(0, 12), key("PrtSc", CODE_PRTSC, oneShot = true), key("Del", CODE_DELETE), g(1f)),
             row(n15(), key("PgUp", CODE_PGUP)),
             row(t15(), key("PgDn", CODE_PGDN)),
             row(c15(), key("Home", CODE_HOME)),
@@ -263,7 +263,7 @@ private fun sixtyFive(): Layout =
                 key("Esc", CODE_ESC, fns = mapOf("Esc" to (CODE_BACKTICK to "`"))),
                 numberKeys(),
                 key("Backspace", CODE_BACKSPACE, 2f, mapOf("Backspace" to (CODE_DELETE to "Del"))),
-                light(),
+                g(1f),
             ),
             row(t15(), key("Home", CODE_HOME)),
             row(c15(), key("PgUp", CODE_PGUP)),
@@ -351,13 +351,11 @@ private fun navLabel(code: Int) =
         else -> "PgDn"
     }
 
-private fun light() = Cap("Light", 1f, KeyOut.None)
-
 private fun extras() =
     listOf(
         key("PrtSc", CODE_PRTSC, oneShot = true),
         Cap("Mic", 1f, KeyOut.Act(ActionId.MIC_MUTE_TOGGLE)),
-        light(),
+        g(1f),
     )
 
 private fun num(digit: String) = key(digit, CODE_NUM0 + digit.toInt())

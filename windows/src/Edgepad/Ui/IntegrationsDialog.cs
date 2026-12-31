@@ -91,6 +91,8 @@ internal sealed class IntegrationsWindow : Form
         AgentState.UpdateCodex => Strings.Integrations_UpdateCodex,
         AgentState.AwaitingTrust => Strings.Integrations_WaitingTrust,
         AgentState.ManualSteps => Strings.Integrations_RunYourself,
+        AgentState.ConnectFailed => Strings.Integrations_ConnectFailed,
+        AgentState.RenameApp => status.Commands,
         _ => Strings.Integrations_NotConnected,
     };
 

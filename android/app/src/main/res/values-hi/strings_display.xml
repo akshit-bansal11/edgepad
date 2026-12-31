@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="controls_displays">डिस्प्ले</string>
   <string name="display_needs_network">Wi-Fi या USB चाहिए</string>
   <string name="display_screen">लैपटॉप की स्क्रीन</string>
   <string name="display_connecting">कनेक्ट हो रहा है…</string>
@@ -22,4 +21,10 @@
   <string name="display_uses_title">इस फ़ोन की स्क्रीन दिखाना</string>
   <string name="display_uses_body">इस फ़ोन की स्क्रीन आपके लैपटॉप पर भेजता है, केवल तब जब आप बटन दबाएँ और Android की अनुमति दें; सूचना में रोकने का बटन रहता है।</string>
   <string name="display_window_busy">लैपटॉप की विंडो कुछ और दिखा रही है</string>
+  <string name="display_sound">लैपटॉप की आवाज़</string>
+  <string name="display_sound_on">चालू</string>
+  <string name="display_sound_off">बंद</string>
+  <string name="display_sharing_sound">यह फ़ोन और इसकी आवाज़ लैपटॉप पर भेजी जा रही है</string>
+  <string name="uses_perm_sound_title">इस फ़ोन की आवाज़</string>
+  <string name="uses_perm_sound_body">फ़ोन पर जो बज रहा है उसे भेजता है, सिर्फ़ तब जब स्क्रीन साझा हो और लैपटॉप माँगे। माइक्रोफ़ोन कभी नहीं खोला जाता।</string>
 </resources>

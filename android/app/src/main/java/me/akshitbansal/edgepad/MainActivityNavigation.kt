@@ -28,6 +28,7 @@ import me.akshitbansal.edgepad.hid.HidPairing
 import me.akshitbansal.edgepad.link.Laptop
 import me.akshitbansal.edgepad.link.Target
 import me.akshitbansal.edgepad.link.TcpTransport
+import me.akshitbansal.edgepad.link.Transport
 import me.akshitbansal.edgepad.link.media.MediaSocket
 import me.akshitbansal.edgepad.link.nameOf
 import me.akshitbansal.edgepad.link.net.LinkKeys
@@ -40,6 +41,8 @@ import me.akshitbansal.edgepad.screens.AnnotateScreen
 import me.akshitbansal.edgepad.screens.AppListScreen
 import me.akshitbansal.edgepad.screens.CaptureScreen
 import me.akshitbansal.edgepad.screens.Carry
+import me.akshitbansal.edgepad.screens.CarryMath
+import me.akshitbansal.edgepad.screens.ControlsPopup
 import me.akshitbansal.edgepad.screens.CornersScreen
 import me.akshitbansal.edgepad.screens.DataUsesScreen
 import me.akshitbansal.edgepad.screens.DeveloperHub
@@ -51,6 +54,7 @@ import me.akshitbansal.edgepad.screens.GestureScreen
 import me.akshitbansal.edgepad.screens.GuideScreen
 import me.akshitbansal.edgepad.screens.HidScreen
 import me.akshitbansal.edgepad.screens.KeyboardScreen
+import me.akshitbansal.edgepad.screens.LicencesScreen
 import me.akshitbansal.edgepad.screens.OpeningScreen
 import me.akshitbansal.edgepad.screens.OverlayLayoutScreen
 import me.akshitbansal.edgepad.screens.PairCodeScreen
@@ -68,8 +72,11 @@ import me.akshitbansal.edgepad.screens.SharingScreen
 import me.akshitbansal.edgepad.screens.SystemHub
 import me.akshitbansal.edgepad.screens.fillCutout
 import me.akshitbansal.edgepad.screens.hideBars
+import me.akshitbansal.edgepad.screens.secondScreenOffered
 import me.akshitbansal.edgepad.surface.ControlSurface
 import me.akshitbansal.edgepad.surface.Perimeter
+import me.akshitbansal.edgepad.video.Consent
+import me.akshitbansal.edgepad.video.Consents
 import me.akshitbansal.edgepad.video.ShareService
 import java.net.InetSocketAddress
 import java.net.Socket
@@ -79,6 +86,7 @@ import java.net.Socket
 /** MEDIA_HELLO's stream number for the laptop's screen. */
 private const val SCREEN_STREAM = 1
 private const val LAPTOP_CAMERA_STREAM = 4
+private const val SECOND_SCREEN_STREAM = 5
 
 private const val MEDIA_CONNECT_MS = 10_000
 
@@ -158,13 +166,15 @@ internal fun MainActivity.goTo(asked: Screen) {
     picker.showBack(devicesFromSettings)
     childFrom = childFromAfter(childFrom, next)
     screen = next
+    if (!inSettings(next)) ownPage = null
     // The laptop reports the app in front while the Profiles screen is open, even before there is a profile.
     if ((previous == Screen.PROFILES) != (next == Screen.PROFILES)) syncForegroundWatch()
     if (previous != Screen.PROFILES) pickingProfileApp = false
     // A screen under Settings names the one Back leads to; so does the guide opened from the Devices list.
     ui.backOverride =
         if (inSettings(next) && next != Screen.SETTINGS && settings.onboarded) {
-            getString(screenTitle(childFrom ?: settingsParent(next)))
+            val to = if (next == ownPage) settingsBack() else childFrom ?: settingsParent(next)
+            getString(screenTitle(to))
         } else {
             null
         }
@@ -177,6 +187,8 @@ internal fun MainActivity.goTo(asked: Screen) {
     // Only the surface follows the app in front: every settings page edits the defaults.
     settings.activeProfile = if (next == Screen.SURFACE) frontProfile() else null
     surface = null
+    // A page can stay on screen while it animates out: a held look stick must not turn from there.
+    gamepad?.stopTurning()
     gamepad = null
     annotate = null
     presenter = null
@@ -242,8 +254,15 @@ internal fun MainActivity.goTo(asked: Screen) {
                 DataUsesScreen.build(ui, getString(from)) { navigateBack() }
             }
 
+            Screen.LICENCES -> {
+                LicencesScreen.build(ui, getString(R.string.settings_system)) { navigateBack() }
+            }
+
             Screen.PAIRING -> {
-                picker.view.also { refreshPicker() }
+                picker.view.also {
+                    refreshPicker()
+                    Consents.guard(it, Consent.DEVICES)
+                }
             }
 
             Screen.HID -> {
@@ -259,26 +278,28 @@ internal fun MainActivity.goTo(asked: Screen) {
                 page.start()
                 // Asked on the way in, and only here: never at app start. Once refused, only the page's Allow asks.
                 if (!HidPairing.granted(this) && !hidRefused) askHid()
-                page.view
+                page.view.also { Consents.guard(it, Consent.BLUETOOTH_PAIRING) }
             }
 
             Screen.SHARING -> {
-                SharingScreen.build(
-                    ui,
-                    settings,
-                    onChanged = {
-                        shareClipboard()
-                        syncService()
-                    },
-                    onContinue = {
-                        // Written even if untouched, and first: see [SharingMigration].
-                        settings.stayConnected = settings.stayConnected
-                        settings.sharingAsked = true
-                        goTo(if (connected) Screen.SURFACE else Screen.PAIRING)
-                        // Held back until the question was answered; see askNotifications.
-                        if (serviceUp) askNotifications()
-                    },
-                )
+                val page =
+                    SharingScreen.build(
+                        ui,
+                        settings,
+                        onChanged = {
+                            shareClipboard()
+                            syncService()
+                        },
+                        onContinue = {
+                            // Written even if untouched, and first: see [SharingMigration].
+                            settings.stayConnected = settings.stayConnected
+                            settings.sharingAsked = true
+                            goTo(if (connected) Screen.SURFACE else Screen.PAIRING)
+                            // Held back until the question was answered; see askNotifications.
+                            if (serviceUp) askNotifications()
+                        },
+                    )
+                page.also { Consents.guard(it, Consent.SHARING_QUESTIONS) }
             }
 
             Screen.SETTINGS -> {
@@ -416,9 +437,47 @@ internal fun MainActivity.goTo(asked: Screen) {
                 val why = { laptopState.unavailable[Feature.SCREEN.token] }
                 val held = laptopState::viewStopped
                 val film = if (Feature.LAPTOP_CAMERA in state.features) mediaSocket(LAPTOP_CAMERA_STREAM) else null
-                val page = DisplayScreen(ui, watch, film, share, why, held, send) { navigateBack() }
+                val page =
+                    DisplayScreen(
+                        ui,
+                        watch,
+                        film,
+                        share,
+                        why,
+                        held,
+                        send,
+                        this@goTo::displayAtCamera,
+                    ) { navigateBack() }
                 displayPage = page
                 // Not while out of sight: onStart opens it then.
+                if (started) page.start()
+                page.view
+            }
+
+            Screen.SECOND_SCREEN -> {
+                val offered =
+                    secondScreenOffered(
+                        state.features,
+                        bluetooth = selected?.kind == Transport.BLUETOOTH,
+                        away = selected?.link?.relayDial != null,
+                    )
+                val watch = if (offered) mediaSocket(SECOND_SCREEN_STREAM) else null
+                val laptopState = state
+                val why = { laptopState.unavailable[Feature.DISPLAY.token] }
+                val page =
+                    DisplayScreen(
+                        ui,
+                        watch,
+                        camera = null,
+                        onShare = null,
+                        why,
+                        this@goTo::secondStopped,
+                        send,
+                        this@goTo::displayAtCamera,
+                        second = true,
+                        onMirror = { openDisplays(camera = false) },
+                    ) { navigateBack() }
+                displayPage = page
                 if (started) page.start()
                 page.view
             }
@@ -471,6 +530,8 @@ internal fun MainActivity.goTo(asked: Screen) {
                     },
                     onKey = sendKey,
                     onPad = send,
+                    pointerSpeed = settings.pointerSpeed,
+                    onMouse = send,
                     onBack = { navigateBack() },
                     onSettings = { openSettings() },
                     guest = state.guest,
@@ -564,7 +625,7 @@ internal fun MainActivity.goTo(asked: Screen) {
                         }
                     },
                     onCancel = { navigateBack() },
-                ).view
+                ).view.also { Consents.guard(it, Consent.PIN) }
             }
 
             Screen.PAIR_CODE -> {
@@ -584,7 +645,7 @@ internal fun MainActivity.goTo(asked: Screen) {
                             connect(target, laptop.kind, tapped = true)
                         }
                     },
-                ).view
+                ).view.also { Consents.guard(it, Consent.PAIR_CODE) }
             }
 
             Screen.SURFACE -> {
@@ -628,7 +689,7 @@ internal fun MainActivity.goTo(asked: Screen) {
     syncPerm()
     // The bars are see-through over the page, whose own background is the ground, so they take its colour.
     // Left to the default, three-button navigation would lay a translucent scrim over the ground instead.
-    window.isNavigationBarContrastEnforced = false
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) window.isNavigationBarContrastEnforced = false
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
         window.insetsController?.let { bars ->
             val light =
@@ -647,10 +708,79 @@ internal fun MainActivity.goTo(asked: Screen) {
     updateBack()
 }
 
+/** A screen that was opened from a Controls tile: which tile, where it was, and the size of the stage then. */
+internal class GrownFrom(
+    val target: ControlsPopup.Target,
+    val screen: Screen,
+    val tile: CarryMath.Box,
+    val width: Int,
+    val height: Int,
+)
+
 /**
- * Puts [view] on the stage. A rebuild of the same screen is instant. A control screen on either side of the change
- * only cross-fades, so its touch grid is exact from the first frame (UX-28). Any other change slides in from the
- * end edge, and Back slides it away again.
+ * Opens Controls again after Back: with the shrink into the tile, to come in under it, or with no shrink on the next
+ * turn of the main thread.
+ */
+private fun MainActivity.reopenControls() {
+    val returned = cameBack
+    if (shrinking) {
+        openControls(returned, arriving = true)
+        return
+    }
+    val run =
+        Runnable {
+            reopen = null
+            if (surface?.isAttachedToWindow == true) openControls(returned)
+        }
+    reopen = run
+    handler.post(run)
+}
+
+internal fun MainActivity.cancelReopen() {
+    val waiting = reopen ?: return
+    handler.removeCallbacks(waiting)
+    reopen = null
+    dropControlsAhead()
+}
+
+/**
+ * The tile this change of screen grows from or shrinks into, in the stage's coordinates, else null. It also keeps
+ * the memory of the tile: set when a tile opens a screen, spent when the surface is reached again.
+ */
+private fun MainActivity.carriedTile(
+    previous: Screen,
+    next: Screen,
+): CarryMath.Box? {
+    val tap = tileTap
+    tileTap = null
+    cameBack = null
+    val from =
+        if (tap != null && previous == Screen.SURFACE) {
+            val at = IntArray(2)
+            stage.getLocationOnScreen(at)
+            val box = tap.first
+            val inStage = CarryMath.Box(box.l - at[0], box.t - at[1], box.r - at[0], box.b - at[1])
+            GrownFrom(tap.second, next, inStage, stage.width, stage.height).also { grownFrom = it }
+        } else if (next == Screen.SURFACE || next == Screen.PAIRING) {
+            val kept = grownFrom?.takeIf { it.screen == previous && next == Screen.SURFACE && backing }
+            grownFrom = null
+            cameBack = kept?.target
+            kept
+        } else {
+            null
+        }
+    // A screen that is about to turn the phone sideways will not have this stage.
+    val turns = next in alwaysSideways && stage.width < stage.height
+    return from
+        ?.takeIf { !turns && CarryMath.fits(it.tile, it.width, it.height, stage.width, stage.height) }
+        ?.tile
+}
+
+/**
+ * Puts [view] on the stage. A rebuild of the same screen is instant. A screen opened from a Controls tile grows out
+ * of it, and Back shrinks it in again. A control screen on either side of any other change only cross-fades, so its
+ * touch grid is exact from the first frame (UX-28). Any other change slides in from the end edge, and Back slides it
+ * away again.
  */
 internal fun MainActivity.showScreen(
     view: View,
@@ -658,8 +788,13 @@ internal fun MainActivity.showScreen(
     next: Screen,
 ) {
     Carry.cancel()
+    cancelReopen()
+    shrinking = false
     if (root.parent == null) setContentView(root)
     refreshPowerBanner()
+    val tile = carriedTile(previous, next)
+    // Back to the surface keeps the popup built ahead, for reopenControls to show; any other change drops it.
+    if (!(backing && next == Screen.SURFACE)) dropControlsAhead()
     // A secret screen never animates in or out: a carry would keep the PIN or code drawn while FLAG_SECURE flips.
     if (next == previous || previous in secure || next in secure) {
         stage.removeAllViews()
@@ -672,7 +807,10 @@ internal fun MainActivity.showScreen(
         stage.getChildAt(stage.childCount - 1),
         forward = !backing,
         crossFadeOnly = next in immersive || previous in immersive,
+        tile = tile,
     )
+    shrinking = backing && tile != null && Motion.enabled()
+    buildControlsAhead()
 }
 
 /**
@@ -716,7 +854,7 @@ internal fun MainActivity.updateBack() {
 }
 
 /** The system's Back, not a bar's: an open macro search closes first. */
-internal fun MainActivity.systemBack(): Boolean = macroList?.closeSearch() == true || navigateBack()
+internal fun MainActivity.systemBack(): Boolean = macroList?.goBack() == true || navigateBack()
 
 /** One step back through the app. False at the first screen, where back leaves the app as usual. */
 internal fun MainActivity.navigateBack(): Boolean {
@@ -733,6 +871,14 @@ internal fun MainActivity.stepBack(): Boolean {
         // AND-A-18: a stray edge swipe while sliding a dial must not drop the user on Devices;
         // the second back does.
         Screen.SURFACE -> {
+            // Back while a screen is still shrinking into its tile is Back on Controls: it closes, or does not open.
+            val arriving = controls?.takeIf { it.arriving }
+            if (reopen != null || arriving != null) {
+                cancelReopen()
+                arriving?.dismiss()
+                Carry.cancel()
+                return true
+            }
             val now = SystemClock.uptimeMillis()
             if (now - lastSurfaceBack <= BACK_AGAIN_MS) {
                 lastSurfaceBack = 0L
@@ -767,7 +913,7 @@ internal fun MainActivity.stepBack(): Boolean {
         Screen.ACCESSIBILITY, Screen.GESTURES, Screen.SHAPES, Screen.CORNERS, Screen.DIAL_FEEL, Screen.PROFILES,
         Screen.OVERLAYS, Screen.OVERLAY_LAYOUT, Screen.GAMEPAD_LAYOUT, Screen.GUIDE,
         -> {
-            goTo(childBackTo(screen, childFrom))
+            goTo(pageBackTo(screen, childFrom, ownPage, settingsReturn, connected))
         }
 
         Screen.RECONNECTING -> {
@@ -778,6 +924,10 @@ internal fun MainActivity.stepBack(): Boolean {
         // Opened from the Devices list's More ways.
         Screen.HID -> {
             goTo(Screen.PAIRING)
+        }
+
+        Screen.LICENCES -> {
+            goTo(childBackTo(screen, childFrom))
         }
 
         // Reached from the first run's guide, or from Settings once that is over.
@@ -808,7 +958,7 @@ internal fun MainActivity.stepBack(): Boolean {
 
         // These are opened from the Controls popup over the surface, so back returns to it.
         Screen.KEYBOARD, Screen.GAMEPAD, Screen.MACROS, Screen.CAPTURE, Screen.ANNOTATE, Screen.DISPLAY,
-        Screen.PRESENTER,
+        Screen.SECOND_SCREEN, Screen.PRESENTER,
         Screen.SYSTEM, Screen.DEVELOPER, Screen.POWER,
         -> {
             // Player 2 has no surface behind the gamepad: back leaves the laptop.
@@ -819,7 +969,7 @@ internal fun MainActivity.stepBack(): Boolean {
             }
             goTo(if (connected) Screen.SURFACE else Screen.PAIRING)
             // AND-A-32: back lands where the user came from, so the popup opens again over the surface.
-            if (connected) surface?.post { openControls() }
+            if (connected) reopenControls()
         }
 
         // Left unanswered, so the question comes again at the next connection.

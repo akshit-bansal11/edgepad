@@ -111,11 +111,20 @@
   <data name="Window_Lost" xml:space="preserve">
     <value>连接已断开</value>
   </data>
+  <data name="Window_AllowControl" xml:space="preserve">
+    <value>要在这里点击和输入，请在手机上 Edgepad 的设置中打开“从电脑控制”。然后重新显示屏幕。</value>
+  </data>
+  <data name="Window_PasteTooLong" xml:space="preserve">
+    <value>粘贴内容过多：最多 16 KB。</value>
+  </data>
   <data name="Window_NoDecoder" xml:space="preserve">
     <value>此电脑无法显示手机画面</value>
   </data>
   <data name="Window_Picture" xml:space="preserve">
     <value>手机画面</value>
+  </data>
+  <data name="Window_Sound" xml:space="preserve">
+    <value>手机声音</value>
   </data>
   <data name="Menu_Quit" xml:space="preserve">
     <value>退出 Edgepad(&amp;Q)</value>
@@ -274,7 +283,7 @@ Wi-Fi 和 USB 配对未能忘记：它们的文件无法删除或清空。Edgepa
     <value>不信任</value>
   </data>
   <data name="Dialog_TrustText" xml:space="preserve">
-    <value>一部已配对的手机请求控制这台电脑的指针和键盘。只有它是你自己的手机时才选择信任。如果 {0} 秒内没有回应，将视为不信任。</value>
+    <value>只有它是你自己的手机时才选择信任。如果 {0} 秒内没有回应，将视为不信任。</value>
   </data>
   <data name="Dialog_TrustHeading" xml:space="preserve">
     <value>信任 {0}？</value>
@@ -588,7 +597,7 @@ Wi-Fi 和 USB 配对未能忘记：它们的文件无法删除或清空。Edgepa
     <value>以管理员身份重新启动(&amp;A)</value>
   </data>
   <data name="Menu_RestartAdminTip" xml:space="preserve">
-    <value>让 Edgepad 能在任务管理器等提升权限的窗口中输入。锁屏和 UAC 提示仍无法输入。</value>
+    <value>让 Edgepad 能在任务管理器等提升权限的窗口中输入。锁屏和 UAC 提示仍无法输入。届时宏也会以管理员身份运行。</value>
   </data>
   <data name="Menu_UpdateInstall" xml:space="preserve">
     <value>安装 Edgepad {0}(&amp;I)</value>
@@ -1111,12 +1120,99 @@ Wi-Fi 和 USB 配对未能忘记：它们的文件无法删除或清空。Edgepa
     <value>设置网络摄像头(&amp;W)</value>
   </data>
   <data name="Menu_CameraUnsupported" xml:space="preserve">
-    <value>网络摄像头需要 Windows 11</value>
+    <value>此 Windows 不允许使用网络摄像头</value>
   </data>
   <data name="Menu_OldPhone" xml:space="preserve">
     <value>请更新手机上的 Edgepad</value>
   </data>
   <data name="Menu_Driver" xml:space="preserve">
     <value>获取手柄驱动程序(&amp;D)</value>
+  </data>
+  <data name="Window_ClickHint" xml:space="preserve">
+    <value>右键单击：返回。中键单击：主屏幕。</value>
+  </data>
+  <data name="Integrations_ConnectFailed" xml:space="preserve">
+    <value>无法连接</value>
+  </data>
+  <data name="Tray_ShowCamera" xml:space="preserve">
+    <value>&amp;显示手机摄像头</value>
+  </data>
+  <data name="Menu_StopPhoneCamera" xml:space="preserve">
+    <value>停止&amp;显示手机摄像头</value>
+  </data>
+  <data name="Bar_Name" xml:space="preserve">
+    <value>手机控制</value>
+  </data>
+  <data name="Bar_Back" xml:space="preserve">
+    <value>返回</value>
+  </data>
+  <data name="Bar_Home" xml:space="preserve">
+    <value>主屏幕</value>
+  </data>
+  <data name="Bar_Recents" xml:space="preserve">
+    <value>最近任务</value>
+  </data>
+  <data name="Bar_Notifications" xml:space="preserve">
+    <value>通知</value>
+  </data>
+  <data name="Bar_Volume" xml:space="preserve">
+    <value>手机音量</value>
+  </data>
+  <data name="Bar_Brightness" xml:space="preserve">
+    <value>亮度</value>
+  </data>
+  <data name="Bar_Screenshot" xml:space="preserve">
+    <value>截屏</value>
+  </data>
+  <data name="Bar_Photo" xml:space="preserve">
+    <value>拍照</value>
+  </data>
+  <data name="Bar_Record" xml:space="preserve">
+    <value>录像</value>
+  </data>
+  <data name="Bar_StopRecording" xml:space="preserve">
+    <value>停止录像</value>
+  </data>
+  <data name="Bar_FullScreen" xml:space="preserve">
+    <value>全屏 (F11)</value>
+  </data>
+  <data name="Bar_LeaveFullScreen" xml:space="preserve">
+    <value>退出全屏 (F11)</value>
+  </data>
+  <data name="Bar_NeedsControl" xml:space="preserve">
+    <value>请在手机上的 Edgepad 设置中开启“通过笔记本控制”</value>
+  </data>
+  <data name="Bar_AllowOnPhone" xml:space="preserve">
+    <value>请在手机上允许</value>
+  </data>
+  <data name="Bar_Saved" xml:space="preserve">
+    <value>已保存</value>
+  </data>
+  <data name="Bar_OpenFolder" xml:space="preserve">
+    <value>打开文件夹</value>
+  </data>
+  <data name="Bar_SaveFailed" xml:space="preserve">
+    <value>无法保存</value>
+  </data>
+  <data name="Menu_Group_Display" xml:space="preserve">
+    <value>用作显示器(&amp;V)</value>
+  </data>
+  <data name="Menu_DisplaySetUp" xml:space="preserve">
+    <value>设置(&amp;S)…</value>
+  </data>
+  <data name="Menu_DisplayRemove" xml:space="preserve">
+    <value>移除(&amp;R)</value>
+  </data>
+  <data name="Viewing_SecondScreen" xml:space="preserve">
+    <value>{0} 正在用作第二屏幕</value>
+  </data>
+  <data name="Display_SetupFailed" xml:space="preserve">
+    <value>显示驱动程序未更改</value>
+  </data>
+  <data name="Bar_AllowBrightness" xml:space="preserve">
+    <value>请在手机上允许：手机上有一条通知。</value>
+  </data>
+  <data name="Screen_Allow" xml:space="preserve">
+    <value>允许手机查看此屏幕</value>
   </data>
 </root>

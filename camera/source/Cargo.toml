@@ -17,6 +17,8 @@ windows-core.workspace = true
 workspace = true
 features = [
     "Win32_Foundation",
+    "Win32_Graphics_Gdi",
+    "Win32_Media_DirectShow",
     "Win32_Media_KernelStreaming",
     "Win32_Media_MediaFoundation",
     "Win32_Security",
@@ -25,6 +27,18 @@ features = [
     "Win32_System_Com",
     "Win32_System_Com_StructuredStorage",
     "Win32_System_IO",
+    "Win32_System_Threading",
+    "Win32_System_Variant",
+]
+
+# The DirectShow test reads the registered filter as a capture program does.
+[dev-dependencies.windows]
+workspace = true
+features = [
+    "Win32_System_Com",
+    "Win32_System_Com_StructuredStorage",
+    "Win32_System_Ole",
+    "Win32_System_Pipes",
     "Win32_System_Threading",
     "Win32_System_Variant",
 ]

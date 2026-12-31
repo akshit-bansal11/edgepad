@@ -111,11 +111,20 @@
   <data name="Window_Lost" xml:space="preserve">
     <value>接続が切れました</value>
   </data>
+  <data name="Window_AllowControl" xml:space="preserve">
+    <value>ここでクリックや入力をするには、スマートフォンの Edgepad の設定で「パソコンから操作」をオンにしてください。その後、画面をもう一度表示してください。</value>
+  </data>
+  <data name="Window_PasteTooLong" xml:space="preserve">
+    <value>貼り付ける内容が多すぎます。16 KB までです。</value>
+  </data>
   <data name="Window_NoDecoder" xml:space="preserve">
     <value>このパソコンではスマートフォンの映像を表示できません</value>
   </data>
   <data name="Window_Picture" xml:space="preserve">
     <value>スマートフォンの映像</value>
+  </data>
+  <data name="Window_Sound" xml:space="preserve">
+    <value>スマートフォンの音声</value>
   </data>
   <data name="Menu_Quit" xml:space="preserve">
     <value>Edgepadを終了(&amp;Q)</value>
@@ -274,7 +283,7 @@ Wi-FiとUSBのペアリングの登録を解除できませんでした。ファ
     <value>信頼しない</value>
   </data>
   <data name="Dialog_TrustText" xml:space="preserve">
-    <value>ペアリング済みのスマホが、このノートPCのポインターとキーボードの操作を求めています。自分のスマホである場合のみ信頼してください。{0}秒以内に応答しない場合は、信頼されません。</value>
+    <value>自分のスマホである場合のみ信頼してください。{0}秒以内に応答しない場合は、信頼されません。</value>
   </data>
   <data name="Dialog_TrustHeading" xml:space="preserve">
     <value>{0}を信頼しますか？</value>
@@ -588,7 +597,7 @@ Wi-FiとUSBのペアリングの登録を解除できませんでした。ファ
     <value>管理者として再起動(&amp;A)</value>
   </data>
   <data name="Menu_RestartAdminTip" xml:space="preserve">
-    <value>タスクマネージャーなど、昇格したウィンドウにも Edgepad で入力できるようにします。ロック画面と UAC の確認画面には入力できません。</value>
+    <value>タスクマネージャーなど、昇格したウィンドウにも Edgepad で入力できるようにします。ロック画面と UAC の確認画面には入力できません。その場合、マクロも管理者として実行されます。</value>
   </data>
   <data name="Menu_UpdateInstall" xml:space="preserve">
     <value>Edgepad {0} をインストール(&amp;I)</value>
@@ -1111,12 +1120,99 @@ Wi-FiとUSBのペアリングの登録を解除できませんでした。ファ
     <value>Webカメラを設定(&amp;W)</value>
   </data>
   <data name="Menu_CameraUnsupported" xml:space="preserve">
-    <value>WebカメラにはWindows 11が必要です</value>
+    <value>このWindowsではWebカメラを使用できません</value>
   </data>
   <data name="Menu_OldPhone" xml:space="preserve">
     <value>スマホのEdgepadを更新してください</value>
   </data>
   <data name="Menu_Driver" xml:space="preserve">
     <value>コントローラードライバーを入手(&amp;D)</value>
+  </data>
+  <data name="Window_ClickHint" xml:space="preserve">
+    <value>右クリック: 戻る。中クリック: ホーム。</value>
+  </data>
+  <data name="Integrations_ConnectFailed" xml:space="preserve">
+    <value>接続できませんでした</value>
+  </data>
+  <data name="Tray_ShowCamera" xml:space="preserve">
+    <value>&amp;スマホのカメラを表示</value>
+  </data>
+  <data name="Menu_StopPhoneCamera" xml:space="preserve">
+    <value>&amp;スマホのカメラの表示を停止</value>
+  </data>
+  <data name="Bar_Name" xml:space="preserve">
+    <value>スマホの操作</value>
+  </data>
+  <data name="Bar_Back" xml:space="preserve">
+    <value>戻る</value>
+  </data>
+  <data name="Bar_Home" xml:space="preserve">
+    <value>ホーム</value>
+  </data>
+  <data name="Bar_Recents" xml:space="preserve">
+    <value>最近のアプリ</value>
+  </data>
+  <data name="Bar_Notifications" xml:space="preserve">
+    <value>通知</value>
+  </data>
+  <data name="Bar_Volume" xml:space="preserve">
+    <value>スマホの音量</value>
+  </data>
+  <data name="Bar_Brightness" xml:space="preserve">
+    <value>明るさ</value>
+  </data>
+  <data name="Bar_Screenshot" xml:space="preserve">
+    <value>スクリーンショット</value>
+  </data>
+  <data name="Bar_Photo" xml:space="preserve">
+    <value>写真</value>
+  </data>
+  <data name="Bar_Record" xml:space="preserve">
+    <value>録画</value>
+  </data>
+  <data name="Bar_StopRecording" xml:space="preserve">
+    <value>録画を停止</value>
+  </data>
+  <data name="Bar_FullScreen" xml:space="preserve">
+    <value>全画面表示 (F11)</value>
+  </data>
+  <data name="Bar_LeaveFullScreen" xml:space="preserve">
+    <value>全画面表示を終了 (F11)</value>
+  </data>
+  <data name="Bar_NeedsControl" xml:space="preserve">
+    <value>スマホの Edgepad の設定で「パソコンから操作」をオンにしてください</value>
+  </data>
+  <data name="Bar_AllowOnPhone" xml:space="preserve">
+    <value>スマホで許可してください</value>
+  </data>
+  <data name="Bar_Saved" xml:space="preserve">
+    <value>保存しました</value>
+  </data>
+  <data name="Bar_OpenFolder" xml:space="preserve">
+    <value>フォルダーを開く</value>
+  </data>
+  <data name="Bar_SaveFailed" xml:space="preserve">
+    <value>保存できませんでした</value>
+  </data>
+  <data name="Menu_Group_Display" xml:space="preserve">
+    <value>ディスプレイとして使う(&amp;V)</value>
+  </data>
+  <data name="Menu_DisplaySetUp" xml:space="preserve">
+    <value>セットアップ(&amp;S)…</value>
+  </data>
+  <data name="Menu_DisplayRemove" xml:space="preserve">
+    <value>削除(&amp;R)</value>
+  </data>
+  <data name="Viewing_SecondScreen" xml:space="preserve">
+    <value>{0} をセカンド画面として使用中</value>
+  </data>
+  <data name="Display_SetupFailed" xml:space="preserve">
+    <value>ディスプレイドライバーは変更されませんでした</value>
+  </data>
+  <data name="Bar_AllowBrightness" xml:space="preserve">
+    <value>スマホで許可してください。通知が届いています。</value>
+  </data>
+  <data name="Screen_Allow" xml:space="preserve">
+    <value>スマートフォンにこの画面の表示を許可</value>
   </data>
 </root>

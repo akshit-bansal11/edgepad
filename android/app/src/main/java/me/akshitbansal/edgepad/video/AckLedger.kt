@@ -75,6 +75,13 @@ class AckLedger(
         since = null
     }
 
+    /** As [flush], and the next codec starts waiting for its pictures again. */
+    fun reset() {
+        flush()
+        timedOutFull = false
+        onArrival = false
+    }
+
     private companion object {
         const val TIMEOUT_MS = 500L
         const val MAX_STALLS = 4

@@ -7,7 +7,9 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewOutlineProvider
+import android.view.accessibility.AccessibilityEvent
 import android.widget.LinearLayout
+import android.widget.TextView
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Settings
 import me.akshitbansal.edgepad.Space
@@ -50,8 +52,10 @@ class DeckPage(
     private val onIconSide: (Int) -> Unit = {},
     /** [showLazy]'s: the places of the page now showing, each time it is drawn. */
     private val onPageShown: (IntRange) -> Unit = {},
-    /** The grid is planned in the room over an open keyboard, and sideways the bar goes to make some. */
+    /** The grid is planned in the room over an open keyboard. */
     private val fitsKeyboard: Boolean = false,
+    /** A button in the bar, just before the settings one. */
+    action: View? = null,
     private val onClose: (DeckTile) -> Unit,
     private val onTap: (DeckTile) -> Unit,
 ) {
@@ -64,7 +68,10 @@ class DeckPage(
     // The nav bar every sub-screen has, back with the name centred. It costs the grid no row: the title sits
     // in the bar's own height, which [measureRoom] takes off the page.
     private val gear = onSettings?.let { ui.icon(Glyph.Shape.GEAR, ui.string(R.string.settings_title), it) }
-    private val bar = ui.bar(title, onBack, *listOfNotNull(gear).toTypedArray(), backLabel = backLabel)
+    private val bar = ui.bar(title, onBack, *listOfNotNull(action, gear).toTypedArray(), backLabel = backLabel)
+
+    /** The bar, for a search that grows over it. */
+    internal val navBar get() = bar as NavBar
     private lateinit var holder: LinearLayout
 
     /** The tiles in the order they are drawn, as indexes into [tiles], and the stored-order key of each tile. */
@@ -104,7 +111,6 @@ class DeckPage(
                 room = measured
                 // Not inside the layout pass that reported it: views added there would wait a frame anyway.
                 view.post {
-                    bar.visibility = if (keyboardUp && ui.landscape) View.GONE else View.VISIBLE
                     render()
                 }
             }
@@ -120,21 +126,28 @@ class DeckPage(
     // showLazy's: how many places, the tile at each one (null while it has not arrived), the pages, and those drawn.
     private var lazyTile: ((Int) -> DeckTile?)? = null
     private var lazyCount = 0
+
+    /** The list holds a folder or a scene, so every page is planned with a label line. */
+    private var lazyLevel = false
     private var lazyPages: List<IntRange> = emptyList()
     private val filled = HashSet<Int>()
 
     /**
-     * The paged macro list: [count] places from the first page, of which only the page showing and the one either side
-     * are drawn, each tile from [tileAt]. The order is the laptop's, so nothing is stored; a tile held and let go only
+     * The paged macro list: [count] places, of which only the page showing and the one either side are drawn, each
+     * tile from [tileAt], starting at page [at]. The order is the laptop's, so nothing is stored; a tile held and let
+     * go only
      * offers its Close.
      */
     fun showLazy(
         count: Int,
         tileAt: (Int) -> DeckTile?,
+        at: Int = 0,
+        level: Boolean = false,
     ) {
+        lazyLevel = level
         lazyTile = tileAt
         lazyCount = count
-        page = 0
+        page = at
         render()
     }
 
@@ -143,6 +156,31 @@ class DeckPage(
         // Cleared first, so the same words twice running are still a change, and are read out again.
         bar.stateDescriptionCompat = null
         bar.stateDescriptionCompat = words
+    }
+
+    /** The bar's title and the name of where Back goes. */
+    fun setBar(
+        title: CharSequence,
+        backLabel: CharSequence,
+    ) {
+        (navBar.centred as? TextView)?.text = title
+        (navBar.label as? TextView)?.text = backLabel
+        val back = navBar.label?.parent as? View
+        back?.contentDescription = ui.string(R.string.back_to, backLabel)
+    }
+
+    /** Focus on the back link, once what was just drawn is laid out. */
+    fun focusBack() {
+        val back = navBar.label?.parent as? View ?: return
+        back.post {
+            back.requestFocus()
+            back.sendAccessibilityEvent(AccessibilityEvent.TYPE_VIEW_FOCUSED)
+        }
+    }
+
+    /** Focus on the tile tagged [tag], once what was just drawn is laid out. */
+    fun focus(tag: Int) {
+        view.post { pageDecks.forEach { it.focus(tag) } }
     }
 
     /** Draws the pages near the one showing again, from the same tiles: places that arrived since show up. */
@@ -178,6 +216,26 @@ class DeckPage(
         tiles = tiles.map { it.copy(closable = it.tag in open) }
         deck.setOpen(open)
         pageDecks.forEach { it.setOpen(open) }
+    }
+
+    /**
+     * The loading state: a page of still tiles where the grid will be, in [holder], read to a screen reader as [words].
+     * Null until the room is measured, and for a deck with no page size.
+     */
+    fun skeleton(
+        holder: LinearLayout,
+        words: CharSequence,
+    ): View? {
+        val (across, down) = room ?: return null
+        val slots = perPage ?: return null
+        val chosen = rows.takeUnless { keyboardUp }
+        val tiles = deck.placeholders(across, down, slots, chosen, labels, settings.macroIconZoom)
+        tiles.contentDescription = words
+        tiles.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
+        tiles.isFocusable = true
+        holder.gravity = Gravity.NO_GRAVITY
+        holder.addView(tiles, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+        return tiles
     }
 
     private fun render() {
@@ -252,6 +310,7 @@ class DeckPage(
         // ponytail: a tile cannot be dragged onto another page; edge-hover paging would need the pager to scroll
         // under a held tile. Within a page it moves as on a single one, and the pager is held still meanwhile.
         deck.clear()
+        val level = ordered.any { it.named || it.group }
         page =
             drawPager(ui, holder, across, pages, page, { page = it }) { pageHolder, range ->
                 pageDecks.add(pageHolder.deck)
@@ -266,13 +325,14 @@ class DeckPage(
                     rows = rows,
                     onClose = onClose,
                     iconZoom = settings.macroIconZoom,
+                    level = level,
                 )
             }
     }
 
     /**
      * [showLazy]'s pager: a holder for every page, which is cheap, and decks drawn only near the page showing, so a
-     * thousand places never become a thousand tiles. One page is still drawn as a pager, so it keeps its dot.
+     * thousand places never become a thousand tiles. One page is still drawn as a pager, with no dot.
      */
     private fun drawLazy(across: Int) {
         pageDecks.clear()
@@ -294,6 +354,7 @@ class DeckPage(
     private fun fillNear() {
         val tileAt = lazyTile ?: return
         val (across, down) = room ?: return
+        val dots = if (DeckLayout.hasDots(lazyPages.size)) ui.dp(Space.XL) else 0
         for ((at, range) in lazyPages.withIndex()) {
             val pageDeck = pageDecks.getOrNull(at) ?: continue
             if (abs(at - page) > 1) {
@@ -303,7 +364,7 @@ class DeckPage(
             filled += at
             pageDeck.render(
                 across,
-                down - ui.dp(Space.XL),
+                down - dots,
                 range.mapNotNull(tileAt),
                 labels,
                 // The paged list is in the laptop's order: no drag and no Move here.
@@ -313,6 +374,7 @@ class DeckPage(
                 rows = rows.takeUnless { keyboardUp },
                 onClose = onClose,
                 iconZoom = settings.macroIconZoom,
+                level = lazyLevel,
             )
         }
         val side = pageDecks.maxOfOrNull { it.iconSide } ?: 0
@@ -347,8 +409,7 @@ class DeckPage(
         val above = header?.takeIf { it.visibility == View.VISIBLE }?.height ?: 0
         val ime = if (fitsKeyboard) maxOf(insets.imeBottom(), view.legacyImeBottom()) - bars.bottom else 0
         keyboardUp = ime > 0
-        val barHeight = if (keyboardUp && ui.landscape) 0 else bar.height
-        val down = view.height - bars.top - bars.bottom - barHeight - above - ui.dp(Space.XL) - ime.coerceAtLeast(0)
+        val down = view.height - bars.top - bars.bottom - bar.height - above - ui.dp(Space.XL) - ime.coerceAtLeast(0)
         return if (across > 0 && down > 0) across to down else null
     }
 }
@@ -370,8 +431,9 @@ internal class DeckPageHolder(
 }
 
 /**
- * Two or more pages: a [Pager] of [DeckPageHolder]s, each [across] wide and filled by [fill] for its range of
- * positions, over a row of dots, added to [holder]. The pager is [pagerHeight] tall, or takes what is left of
+ * A [Pager] of [DeckPageHolder]s, each [across] wide and filled by [fill] for its range of
+ * positions, over a row of dots when there are two or more, added to [holder]. The pager is [pagerHeight] tall, or
+ * takes what is left of
  * [holder] when that is 0. Returns the page now showing: [page], kept within the pages. [onPage] is told each page a
  * slide lands on.
  */
@@ -385,7 +447,7 @@ internal fun drawPager(
     pagerHeight: Int = 0,
     fill: (DeckPageHolder, IntRange) -> Unit,
 ): Int {
-    val dots = PageDots(ui, pages.size)
+    val dots = PageDots(ui, pages.size, across)
     val pager =
         Pager(ui.context) { at ->
             onPage(at)
@@ -407,7 +469,9 @@ internal fun drawPager(
             LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f)
         }
     holder.addView(pager, pagerParams)
-    holder.addView(dots, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ui.dp(Space.XL)))
+    if (DeckLayout.hasDots(pages.size)) {
+        holder.addView(dots, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ui.dp(Space.XL)))
+    }
     val shown = page.coerceAtMost(pages.lastIndex)
     dots.select(shown)
     pager.jumpTo(shown)

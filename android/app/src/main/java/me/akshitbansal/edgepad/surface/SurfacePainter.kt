@@ -225,7 +225,9 @@ class SurfacePainter(
         besideArt: Bitmap? = null,
         played: String = "",
         length: String = "",
+        extra: Float = 0f,
     ) {
+        nowData.extra = extra
         nowData.played = played
         nowData.length = length
         nowData.shift = shift
@@ -256,6 +258,13 @@ class SurfacePainter(
             }
         nowPlaying.draw(canvas, box, look, nowData)
     }
+
+    /** How much wider than designed the now-playing card wants to be for [title] and [sub], in tile units. */
+    fun nowPlayingWanted(
+        look: OverlayLook,
+        title: String,
+        sub: String,
+    ): Float = nowPlaying.wanted(look, title, sub)
 
     /** Seek back and forward's seconds, as the numbers drawn in their arrows; cut once, here, not while drawing. */
     fun setSeekSeconds(
@@ -317,9 +326,9 @@ class SurfacePainter(
     ) {
         strip.draw(canvas)
         if (pressed) {
-            val radius = strip.hit.height() / 2
+            val radius = strip.pill.height() / 2
             kit.fill.color = faint
-            canvas.drawRoundRect(strip.hit, radius, radius, kit.fill)
+            canvas.drawRoundRect(strip.pill, radius, radius, kit.fill)
         }
     }
 

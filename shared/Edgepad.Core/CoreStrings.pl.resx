@@ -67,7 +67,7 @@
     <value>Wi-Fi lub USB</value>
   </data>
   <data name="Pairing_Mismatched" xml:space="preserve">
-    <value>Ten kod parowania nie pasował. Nic nie zostało sparowane.</value>
+    <value>Ten kod parowania nie pasował. Nic nie zostało sparowane. Zacznij od nowa na telefonie.</value>
   </data>
   <data name="Pairing_TimedOut" xml:space="preserve">
     <value>Czas minął. Nic nie zostało sparowane. Zacznij od nowa na telefonie.</value>
@@ -115,5 +115,44 @@ Skanuj tylko kod, który widziałeś na ekranie własnego laptopa.</value>
   </data>
   <data name="Send_TooManyItems" xml:space="preserve">
     <value>Naraz wysyłanych jest tylko pierwsze {0} elementów. Resztę wyślij potem.</value>
+  </data>
+  <data name="Access_Full" xml:space="preserve">
+    <value>Ten telefon może używać klawiatury i myszy, widzieć ekran i wysyłać pliki.</value>
+  </data>
+  <data name="Access_PlayerTwo" xml:space="preserve">
+    <value>Ten telefon może być tylko drugim gamepadem.</value>
+  </data>
+  <data name="Access_FullLabel" xml:space="preserve">
+    <value>Pełna kontrola</value>
+  </data>
+  <data name="Access_PlayerTwoLabel" xml:space="preserve">
+    <value>Tylko gracz 2</value>
+  </data>
+  <data name="Access_GiveFull" xml:space="preserve">
+    <value>Daj pełną kontrolę</value>
+  </data>
+  <data name="Access_MakePlayerTwo" xml:space="preserve">
+    <value>Tylko jako gracz 2</value>
+  </data>
+  <data name="Access_GiveFullAsk" xml:space="preserve">
+    <value>Dać pełną kontrolę: {0}?</value>
+  </data>
+  <data name="Access_NotSaved" xml:space="preserve">
+    <value>Nie udało się zapisać zmiany w pliku zaufanych telefonów.</value>
+  </data>
+  <data name="Pairing_FullControl" xml:space="preserve">
+    <value>Nie sparowano. Ten telefon jest już sparowany z pełną kontrolą.</value>
+  </data>
+  <data name="Pairing_Replaces" xml:space="preserve">
+    <value>To zastąpi już sparowany telefon.</value>
+  </data>
+  <data name="Pairing_ReplacesNamed" xml:space="preserve">
+    <value>To zastąpi już sparowany telefon: {0}.</value>
+  </data>
+  <data name="Plugin_Rename" xml:space="preserve">
+    <value>Zmień nazwę pliku Edgepad tak, aby zawierała tylko litery, cyfry, spacje, kropki i łączniki, a potem połącz ponownie.</value>
+  </data>
+  <data name="Approval_OutsideSandbox" xml:space="preserve">
+    <value>Prosi o uruchomienie poza piaskownicą</value>
   </data>
 </root>

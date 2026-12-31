@@ -28,15 +28,44 @@ internal fun screenOf(page: SettingPage): Screen =
         SettingPage.ABOUT -> Screen.SETTINGS_ABOUT
     }
 
+/** What the settings button on [screen] opens: that screen's own page, or Settings when it has none. */
+internal fun settingsFor(screen: Screen): Screen =
+    when (screen) {
+        Screen.KEYBOARD -> Screen.SETTINGS_KEYBOARD
+
+        Screen.MACROS -> Screen.SETTINGS_MACROS
+
+        // The pen's settings are the second card of the Capture page.
+        Screen.CAPTURE, Screen.ANNOTATE -> Screen.SETTINGS_CAPTURE
+
+        Screen.PRESENTER -> Screen.SETTINGS_PRESENTER
+
+        Screen.DISPLAY, Screen.SECOND_SCREEN -> Screen.SETTINGS_SHARING
+
+        else -> Screen.SETTINGS
+    }
+
+/**
+ * Where Back leads from [screen] under Settings. [ownPage] is the page a screen's settings button opened, which leads
+ * back to that screen, [from]; every other one leads where [childBackTo] says.
+ */
+internal fun pageBackTo(
+    screen: Screen,
+    childFrom: Screen?,
+    ownPage: Screen?,
+    from: Screen,
+    connected: Boolean,
+): Screen = if (screen == ownPage) settingsBackTo(from, connected) else childBackTo(screen, childFrom)
+
 /** Where Back leads from a screen under Settings that nothing else opened. */
 internal fun settingsParent(screen: Screen): Screen =
     when (screen) {
         Screen.GESTURES, Screen.SHAPES -> Screen.SETTINGS_TRACKPAD
         Screen.SHAPE_DRAW -> Screen.SHAPES
-        Screen.CORNERS, Screen.DIAL_FEEL, Screen.OVERLAYS -> Screen.SETTINGS_DIALS
+        Screen.CORNERS, Screen.DIAL_FEEL -> Screen.SETTINGS_DIALS
         Screen.OVERLAY_LAYOUT -> Screen.OVERLAYS
         Screen.GUIDE -> Screen.SETTINGS_HELP
-        Screen.USES -> Screen.SETTINGS_ABOUT
+        Screen.USES, Screen.LICENCES -> Screen.SETTINGS_ABOUT
         else -> Screen.SETTINGS
     }
 

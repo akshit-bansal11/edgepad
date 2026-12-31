@@ -2,14 +2,17 @@
 <resources>
   <!-- Finding the laptop -->
   <string name="pairing_title">Устройства</string>
-  <string name="paired_laptops">Ноутбуки</string>
-  <string name="device_connected_via">Подключено через %1$s</string>
+  <string name="device_connected">Подключён</string>
+  <string name="device_active_connected">Активен · подключён</string>
+  <string name="device_use">Использовать %1$s</string>
+  <string name="device_answer">Ответить</string>
+  <string name="device_add_or_find">Добавить или найти</string>
+  <string name="usb_tether_on">Включить USB-модем</string>
   <string name="device_remembered">Сохранён</string>
   <string name="device_connecting">Подключение…</string>
   <string name="device_reconnecting">Повторное подключение…</string>
   <string name="device_failed">Не удалось подключиться</string>
   <string name="device_asking">Нужен ваш ответ. Нажмите, чтобы ответить.</string>
-  <string name="device_active">Активен</string>
   <string name="device_make_active">Сделать активным</string>
   <string name="device_disconnect">Отключить</string>
   <string name="device_disconnect_all">Отключить все</string>
@@ -19,7 +22,6 @@
   <string name="more_ways">Другие способы подключения</string>
   <string name="not_now">Не сейчас</string>
   <string name="device_connect">Подключить</string>
-  <string name="connect_via">%2$s: подключить через %1$s</string>
   <string name="device_rtt">%1$.0f ms</string>
   <string name="add_by_address">Добавить по адресу</string>
   <string name="address_connect">Подключить</string>
@@ -35,7 +37,7 @@
   <string name="bluetooth_tap_off">Bluetooth выключен. Включите его, чтобы подключиться к этому ноутбуку.</string>
   <string name="refresh">Обновить список</string>
   <string name="bluetooth_off">Bluetooth выключен. Включите его и свяжите ноутбук.</string>
-  <string name="usb_cable_tether_off">Кабель подключён. Включите USB-модем.</string>
+  <string name="usb_cable_tether_off">Кабель подключён.</string>
   <string name="status_no_wifi">Нет подключения к Wi-Fi.</string>
   <string name="status_searched_wifi">Сеть Wi-Fi проверена, ноутбук не ответил.</string>
   <string name="status_searched_usb">USB-модем проверен, ноутбук не ответил.</string>
@@ -57,7 +59,7 @@
   <string name="link_unreachable_network">Ноутбук не ответил. Проверьте, что на нём запущен Edgepad и в его меню включены «Подключения по Wi-Fi и USB».</string>
   <string name="link_mismatch">Edgepad на ноутбуке «%1$s» и это приложение из разных выпусков. Установите оба из одного выпуска.</string>
   <string name="link_mismatch_laptop_older">На ноутбуке «%1$s» установлена более старая версия Edgepad, чем это приложение. Обновите Edgepad на ноутбуке. Обе части должны быть из одного выпуска.</string>
-  <string name="link_mismatch_phone_older">Это приложение устарело по сравнению с Edgepad на ноутбуке «%1$s». Обновите его: Системные настройки › Обновления. Обе части должны быть из одного выпуска.</string>
+  <string name="link_mismatch_phone_older">Это приложение устарело по сравнению с Edgepad на ноутбуке «%1$s». Обновите его: Настройки › Об Edgepad › Обновления. Обе части должны быть из одного выпуска.</string>
   <string name="link_unexpected">Ноутбук ответил не так, как Edgepad отвечает при подтверждении.</string>
   <string name="link_no_permission">Разрешение «Устройства поблизости» отключено.</string>
   <string name="link_no_answer">Ноутбук принял подключение, но так и не ответил. Проверьте, что на нём запущен Edgepad, и повторите попытку.</string>
@@ -98,7 +100,6 @@
   <string name="pair_title">Код сопряжения</string>
   <string name="pair_body">Введите этот код в Edgepad на ноутбуке «%1$s». На ноутбуке откроется окно; если этого не произошло, откройте там меню Edgepad.</string>
   <string name="pair_new_code">Получить новый код</string>
-  <string name="device_more">Ещё</string>
   <string name="device_more_named">Другие действия: %1$s</string>
   <string name="pair_cancelled">Сопряжение отменено. Нажмите на ноутбук, чтобы повторить.</string>
   <string name="pair_code_spoken">Код сопряжения: %1$s</string>
@@ -147,7 +148,7 @@
   <string name="clipboard_share">Общий буфер обмена</string>
   <string name="clipboard_share_caption">Копируйте на одном устройстве, вставляйте на другом: текст и изображения. Чтобы отправить с телефона, скопируйте и вернитесь в Edgepad.</string>
   <string name="sharing_title">Прежде чем начать</string>
-  <string name="sharing_body">Общий буфер обмена выключен, а подключение в фоне включено. Позже это можно изменить в системных настройках.</string>
+  <string name="sharing_body">Общий буфер обмена выключен, а подключение в фоне включено. Позже это можно изменить в настройках.</string>
   <string name="sharing_continue">Начать</string>
   <string name="corner_top_left">Вверху слева</string>
   <string name="corner_top_right">Вверху справа</string>
@@ -324,7 +325,12 @@
   <string name="updates_release_notes">Примечания к выпуску</string>
   <string name="update_available">Доступно обновление</string>
   <string name="licences_title">Лицензии</string>
-  <string name="licences_body">Lato, шрифт: SIL Open Font License 1.1.\nLucide, значки: ISC License.\nFeather: MIT License.\nAndroidSVG, рисует логотипы плееров: Apache License 2.0.\nZXing, читает QR-код: Apache License 2.0.\nCameraX, камера: Apache License 2.0.</string>
+  <string name="licences_use_lato">Шрифт</string>
+  <string name="licences_use_lucide">Значки</string>
+  <string name="licences_use_feather">Значки, на которых основан Lucide</string>
+  <string name="licences_use_svg">Рисует логотипы плееров</string>
+  <string name="licences_use_zxing">Читает QR-код</string>
+  <string name="licences_use_camerax">Камера</string>
   <string name="about_sends">Этот телефон отправляет только проверку обновлений на github.com и обновление, которое вы решите скачать. Куда и когда обращается приложение для ноутбука, перечислено в разделе «Что использует Edgepad».</string>
   <string name="updates_install_failed">Не удалось установить обновление. Скачайте его на странице выпуска и установите вручную.</string>
   <string name="settings_version">Edgepad %1$s · протокол %2$d</string>
@@ -428,6 +434,7 @@
   <string name="capture_stop">Остановить запись</string>
   <string name="capture_recording">Идёт запись на ноутбуке. Нажмите «Остановить запись», чтобы закончить; если файл сохраняется на телефон, он придёт после этого.</string>
   <string name="capture_sent">Отправлено на ноутбук: %1$s</string>
+  <string name="capture_done">✓ Отправлено</string>
   <string name="capture_drag_caption">Проведите, чтобы выделить область</string>
   <string name="capture_save_laptop">Ноутбук</string>
   <string name="capture_receiving">Получение %1$s, %2$d&#160;%%</string>
@@ -437,6 +444,7 @@
   <string name="capture_write_failed">Не удалось сохранить файл здесь. Он остался на ноутбуке.</string>
   <string name="capture_too_large">Файл слишком велик для отправки. Он остался на ноутбуке.</string>
   <string name="capture_not_found">На ноутбуке не появилось нового файла захвата, поэтому ничего не отправлено.</string>
+  <string name="capture_screen_off">Снимок остался на ноутбуке: телефонам запрещено видеть его экран.</string>
   <string name="capture_send_failed">Ноутбуку не удалось отправить файл. Он остался на ноутбуке.</string>
   <string name="controls_annotate">Пометки</string>
   <string name="controls_power">Питание</string>
@@ -536,10 +544,8 @@
   <string name="apps_failed">Ноутбуку не удалось добавить приложение.</string>
   <string name="input_blocked">Ноутбук «%1$s» пока не принимает ввод. Разрешите это Edgepad на ноутбуке; после этого всё заработает.</string>
   <string name="battery_title">Батареи</string>
-  <string name="battery_in_use">Используется</string>
   <string name="battery_this_phone">Этот телефон</string>
   <string name="battery_charging">заряжается</string>
-  <string name="battery_low">низкий заряд</string>
   <string name="battery_spoken">%1$s %2$s</string>
   <string name="battery_spoken_charging">%1$s %2$s, заряжается</string>
   <string name="battery_spoken_low">%1$s %2$s, низкий заряд</string>
@@ -663,13 +669,16 @@
   <string name="auto_lock_unavailable">Подключите ноутбук, который умеет блокироваться.</string>
   <string name="whats_new_title">Что нового</string>
   <string name="whats_new_done">Закрыть</string>
-  <string name="whats_new_542_looks">У каждого оверлея появились новые стили, со своим шрифтом, размером, раскладкой и цветами.</string>
-  <string name="whats_new_542_widgets">Оверлеи можно вывести на главный экран как виджеты, у каждого свои настройки.</string>
-  <string name="whats_new_542_qr">Чтобы сопрячь по QR-коду, сначала включите «Сопряжение по QR-коду» на ноутбуке.</string>
+  <string name="whats_new_600_screens">Смотрите экран ноутбука на телефоне или экран телефона на ноутбуке с Windows.</string>
+  <string name="whats_new_600_webcam">Используйте телефон как веб-камеру в Windows 11.</string>
+  <string name="whats_new_600_gamepads">Два телефона могут быть двумя геймпадами в Windows и Linux.</string>
+  <string name="whats_new_600_transfers">Файлы быстрее передаются по Wi-Fi и USB.</string>
+  <string name="whats_new_600_settings">Все настройки в одном месте, с поиском.</string>
   <string name="macros_all">Все</string>
   <string name="macros_scene_launch">Запустить все</string>
   <string name="macros_scene_show">Показать макросы</string>
   <string name="macros_scene_chip">Сцена %1$s</string>
+  <string name="macros_folder_tile">Папка %1$s</string>
   <string name="macros_search_hint">Поиск макросов</string>
   <string name="macros_scene_icon">Сменить значок</string>
   <string name="scene_icon_code">Код</string>
@@ -689,8 +698,14 @@
   <string name="annotate_peek">Экран ноутбука</string>
   <string name="annotate_peek_refresh">Обновить</string>
   <string name="scan_qr">Сканировать QR</string>
+  <string name="scan_camera_failed">Не удалось открыть камеру. Введите код вручную.</string>
   <string name="type_a_code">Ввести код</string>
   <string name="link_qr_gone">Этот QR-код уже использован или истёк. Покажите новый на ноутбуке.</string>
   <string name="qr_other_address">Этот QR-код указывает другой адрес для уже сопряжённого ноутбука. Он не был использован.</string>
   <string name="camera_denied">Доступ к камере для Edgepad выключен. Разрешите его в настройках Android или введите код.</string>
+  <string name="clipboard_too_large">Скопированный текст больше %1$d&#160;MB, поэтому он не отправлен.</string>
+  <string name="display_share_no_sound">Для звука этого телефона нужен Android 10.</string>
+  <string name="save_access_refused">Разрешите доступ к памяти, чтобы сохранять файлы на Android 9.</string>
+  <string name="uses_perm_storage_title">Память (Android 9)</string>
+  <string name="uses_perm_storage_body">Сохраняет присланное с ноутбука, снимки, фото и записи в Downloads, Pictures и Movies. Запрашивается при первом сохранении; на Android 10 и новее разрешение не нужно.</string>
 </resources>

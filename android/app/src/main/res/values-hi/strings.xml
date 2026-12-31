@@ -2,14 +2,17 @@
 <resources>
   <!-- Finding the laptop -->
   <string name="pairing_title">डिवाइस</string>
-  <string name="paired_laptops">लैपटॉप</string>
-  <string name="device_connected_via">%1$s से कनेक्टेड</string>
+  <string name="device_connected">कनेक्टेड</string>
+  <string name="device_active_connected">सक्रिय · कनेक्टेड</string>
+  <string name="device_use">%1$s इस्तेमाल करें</string>
+  <string name="device_answer">जवाब दें</string>
+  <string name="device_add_or_find">जोड़ें या खोजें</string>
+  <string name="usb_tether_on">USB टेदरिंग चालू करें</string>
   <string name="device_remembered">सेव किया हुआ</string>
   <string name="device_connecting">कनेक्ट हो रहा है…</string>
   <string name="device_reconnecting">दोबारा कनेक्ट हो रहा है…</string>
   <string name="device_failed">कनेक्ट नहीं हो सका</string>
   <string name="device_asking">आपके जवाब का इंतज़ार है। जवाब देने के लिए टैप करें।</string>
-  <string name="device_active">सक्रिय</string>
   <string name="device_make_active">सक्रिय करें</string>
   <string name="device_disconnect">डिस्कनेक्ट करें</string>
   <string name="device_disconnect_all">सब डिस्कनेक्ट करें</string>
@@ -19,7 +22,6 @@
   <string name="more_ways">कनेक्ट करने के और तरीके</string>
   <string name="not_now">अभी नहीं</string>
   <string name="device_connect">कनेक्ट करें</string>
-  <string name="connect_via">%1$s से %2$s कनेक्ट करें</string>
   <string name="device_rtt">%1$.0f ms</string>
   <string name="add_by_address">पता डालकर जोड़ें</string>
   <string name="address_connect">कनेक्ट करें</string>
@@ -35,7 +37,7 @@
   <string name="bluetooth_tap_off">ब्लूटूथ बंद है। इस लैपटॉप से जुड़ने के लिए इसे चालू करें।</string>
   <string name="refresh">सूची रीफ़्रेश करें</string>
   <string name="bluetooth_off">ब्लूटूथ बंद है। इसे चालू करें, फिर लैपटॉप जोड़ें।</string>
-  <string name="usb_cable_tether_off">केबल जुड़ी है। USB टेदरिंग चालू करें।</string>
+  <string name="usb_cable_tether_off">केबल जुड़ी है।</string>
   <string name="status_no_wifi">वाई-फ़ाई से कनेक्ट नहीं है।</string>
   <string name="status_searched_wifi">आपके वाई-फ़ाई नेटवर्क में खोजा, पर किसी लैपटॉप ने जवाब नहीं दिया।</string>
   <string name="status_searched_usb">USB टेदरिंग में खोजा, पर किसी लैपटॉप ने जवाब नहीं दिया।</string>
@@ -57,7 +59,7 @@
   <string name="link_unreachable_network">लैपटॉप ने जवाब नहीं दिया। देखें कि उस पर Edgepad चल रहा है और उसके Edgepad मेन्यू में “वाई-फ़ाई और USB कनेक्शन” चालू है।</string>
   <string name="link_mismatch">%1$s पर Edgepad और यह ऐप अलग-अलग रिलीज़ के हैं। दोनों एक ही रिलीज़ से इंस्टॉल करें।</string>
   <string name="link_mismatch_laptop_older">%1$s पर Edgepad इस ऐप से पुराना है। लैपटॉप पर Edgepad अपडेट करें। दोनों एक ही रिलीज़ के होने चाहिए।</string>
-  <string name="link_mismatch_phone_older">यह ऐप %1$s पर Edgepad से पुराना है। इस ऐप को सिस्टम सेटिंग्स › अपडेट में अपडेट करें। दोनों एक ही रिलीज़ के होने चाहिए।</string>
+  <string name="link_mismatch_phone_older">यह ऐप %1$s पर Edgepad से पुराना है। इस ऐप को सेटिंग्स › Edgepad के बारे में › अपडेट में अपडेट करें। दोनों एक ही रिलीज़ के होने चाहिए।</string>
   <string name="link_unexpected">लैपटॉप ने Edgepad के हैंडशेक की जगह कुछ और जवाब दिया।</string>
   <string name="link_no_permission">“आस-पास के डिवाइस” की अनुमति बंद कर दी गई थी।</string>
   <string name="link_no_answer">लैपटॉप ने कनेक्शन तो लिया, पर जवाब नहीं दिया। देखें कि वहां Edgepad चल रहा है, फिर दोबारा कोशिश करें।</string>
@@ -91,7 +93,6 @@
   <string name="pair_title">पेयरिंग कोड</string>
   <string name="pair_body">यह कोड %1$s पर Edgepad में डालें। लैपटॉप पर एक विंडो खुलेगी; न खुले, तो वहां Edgepad का मेन्यू खोलें।</string>
   <string name="pair_new_code">नया कोड लें</string>
-  <string name="device_more">ज़्यादा</string>
   <string name="device_more_named">%1$s के लिए ज़्यादा विकल्प</string>
   <string name="pair_cancelled">पेयरिंग रद्द हुई। फिर कोशिश करने के लिए लैपटॉप पर टैप करें।</string>
   <string name="pair_code_spoken">पेयरिंग कोड: %1$s</string>
@@ -138,7 +139,7 @@
   <string name="clipboard_share">क्लिपबोर्ड शेयर करें</string>
   <string name="clipboard_share_caption">एक पर कॉपी करें, दूसरे पर पेस्ट करें: टेक्स्ट और इमेज। इस फ़ोन से भेजने के लिए कॉपी करें, फिर Edgepad में लौटें।</string>
   <string name="sharing_title">शुरू करने से पहले</string>
-  <string name="sharing_body">क्लिपबोर्ड शेयरिंग बंद है और कनेक्ट रखना चालू है। इन्हें बाद में सिस्टम सेटिंग्स में बदल सकते हैं।</string>
+  <string name="sharing_body">क्लिपबोर्ड शेयरिंग बंद है और कनेक्ट रखना चालू है। इन्हें बाद में सेटिंग्स में बदल सकते हैं।</string>
   <string name="sharing_continue">शुरू करें</string>
   <string name="corner_top_left">ऊपर बाएं</string>
   <string name="corner_top_right">ऊपर दाएं</string>
@@ -311,7 +312,12 @@
   <string name="updates_release_notes">रिलीज़ नोट्स</string>
   <string name="update_available">अपडेट उपलब्ध है</string>
   <string name="licences_title">लाइसेंस</string>
-  <string name="licences_body">Lato, टाइपफ़ेस: SIL Open Font License 1.1.\nLucide, आइकन: ISC License.\nFeather: MIT License.\nAndroidSVG, जो प्लेयर के लोगो बनाता है: Apache License 2.0.\nZXing, जो QR कोड पढ़ता है: Apache License 2.0.\nCameraX, कैमरा: Apache License 2.0.</string>
+  <string name="licences_use_lato">टाइपफ़ेस</string>
+  <string name="licences_use_lucide">आइकन</string>
+  <string name="licences_use_feather">वे आइकन जिन पर Lucide बना है</string>
+  <string name="licences_use_svg">प्लेयर के लोगो बनाता है</string>
+  <string name="licences_use_zxing">QR कोड पढ़ता है</string>
+  <string name="licences_use_camerax">कैमरा</string>
   <string name="about_sends">यह फ़ोन सिर्फ़ github.com पर अपडेट की जांच और वह अपडेट भेजता है जिसे आप डाउनलोड करना चुनें। लैपटॉप ऐप किन चीज़ों से जुड़ता है और कब, यह Edgepad क्या इस्तेमाल करता है में लिखा है।</string>
   <string name="updates_install_failed">अपडेट इंस्टॉल नहीं हो सका। उसे रिलीज़ पेज से डाउनलोड करके खुद इंस्टॉल करें।</string>
   <string name="settings_version">Edgepad %1$s · प्रोटोकॉल %2$d</string>
@@ -415,6 +421,7 @@
   <string name="capture_stop">रिकॉर्डिंग रोकें</string>
   <string name="capture_recording">लैपटॉप पर रिकॉर्डिंग चल रही है। खत्म करने के लिए “रिकॉर्डिंग रोकें” पर टैप करें; “यहां सेव करें” में फ़ोन चुना हो तो फ़ाइल तभी आएगी।</string>
   <string name="capture_sent">लैपटॉप पर भेजा गया: %1$s</string>
+  <string name="capture_done">✓ भेज दिया</string>
   <string name="capture_drag_caption">हिस्सा चुनने के लिए खींचें</string>
   <string name="capture_save_laptop">लैपटॉप</string>
   <string name="capture_receiving">%1$s आ रहा है, %2$d%%</string>
@@ -424,6 +431,7 @@
   <string name="capture_write_failed">कैप्चर यहां सेव नहीं हो सका। वह अब भी लैपटॉप पर है।</string>
   <string name="capture_too_large">भेजने के लिए बहुत बड़ा है। वह अब भी लैपटॉप पर है।</string>
   <string name="capture_not_found">लैपटॉप पर कोई नया कैप्चर नहीं मिला, इसलिए कुछ नहीं भेजा गया।</string>
+  <string name="capture_screen_off">कैप्चर लैपटॉप पर ही रहा: फ़ोन उसकी स्क्रीन नहीं देख सकते।</string>
   <string name="capture_send_failed">लैपटॉप कैप्चर नहीं भेज सका। वह अब भी लैपटॉप पर है।</string>
   <string name="controls_annotate">एनोटेट</string>
   <string name="controls_power">पावर</string>
@@ -523,10 +531,8 @@
   <string name="apps_failed">लैपटॉप उसे जोड़ नहीं सका।</string>
   <string name="input_blocked">%1$s अभी इनपुट नहीं ले सकता। लैपटॉप पर Edgepad को अनुमति दें; अनुमति देते ही यह काम करने लगेगा।</string>
   <string name="battery_title">बैटरी</string>
-  <string name="battery_in_use">इस्तेमाल में</string>
   <string name="battery_this_phone">यह फ़ोन</string>
   <string name="battery_charging">चार्ज हो रही है</string>
-  <string name="battery_low">कम</string>
   <string name="battery_spoken">%1$s %2$s</string>
   <string name="battery_spoken_charging">%1$s %2$s, चार्ज हो रही है</string>
   <string name="battery_spoken_low">%1$s %2$s, कम</string>
@@ -628,13 +634,16 @@
   <string name="auto_lock_unavailable">ऐसा लैपटॉप कनेक्ट करें जो खुद लॉक हो सके।</string>
   <string name="whats_new_title">नया क्या है</string>
   <string name="whats_new_done">बंद करें</string>
-  <string name="whats_new_542_looks">हर ओवरले में नए स्टाइल हैं, जिनका अपना फ़ॉन्ट, आकार, लेआउट और रंग है।</string>
-  <string name="whats_new_542_widgets">ओवरले होम स्क्रीन पर विजेट के रूप में रखे जा सकते हैं, हर एक की अपनी सेटिंग्स के साथ।</string>
-  <string name="whats_new_542_qr">QR कोड से पेयर करने के लिए, पहले लैपटॉप पर “QR कोड से पेयर करें” चालू करें।</string>
+  <string name="whats_new_600_screens">लैपटॉप की स्क्रीन फ़ोन पर देखें, या फ़ोन की स्क्रीन Windows लैपटॉप पर।</string>
+  <string name="whats_new_600_webcam">Windows 11 पर अपने फ़ोन को वेबकैम की तरह इस्तेमाल करें।</string>
+  <string name="whats_new_600_gamepads">Windows और Linux पर दो फ़ोन दो गेमपैड बन सकते हैं।</string>
+  <string name="whats_new_600_transfers">Wi-Fi और USB पर फ़ाइलें तेज़ी से भेजी जाती हैं।</string>
+  <string name="whats_new_600_settings">सभी सेटिंग्स एक ही जगह हैं, खोज के साथ।</string>
   <string name="macros_all">सभी</string>
   <string name="macros_scene_launch">सभी चलाएँ</string>
   <string name="macros_scene_show">मैक्रो दिखाएँ</string>
   <string name="macros_scene_chip">सीन %1$s</string>
+  <string name="macros_folder_tile">फ़ोल्डर %1$s</string>
   <string name="macros_search_hint">मैक्रो खोजें</string>
   <string name="macros_scene_icon">आइकन बदलें</string>
   <string name="scene_icon_code">कोड</string>
@@ -654,8 +663,14 @@
   <string name="annotate_peek">लैपटॉप की स्क्रीन</string>
   <string name="annotate_peek_refresh">रीफ़्रेश करें</string>
   <string name="scan_qr">QR स्कैन करें</string>
+  <string name="scan_camera_failed">कैमरा नहीं खुल सका। इसके बजाय कोड टाइप करें।</string>
   <string name="type_a_code">कोड डालें</string>
   <string name="link_qr_gone">यह QR कोड पहले इस्तेमाल हो चुका है या खत्म हो गया है। लैपटॉप पर नया दिखाएँ।</string>
   <string name="qr_other_address">यह QR कोड पहले से पेयर किए गए लैपटॉप का अलग पता बताता है। इसका इस्तेमाल नहीं किया गया।</string>
   <string name="camera_denied">Edgepad के लिए कैमरा बंद है। Android की सेटिंग में इसे अनुमति दें, या कोड डालें।</string>
+  <string name="clipboard_too_large">कॉपी किया गया टेक्स्ट %1$d MB से बड़ा है, इसलिए नहीं भेजा गया।</string>
+  <string name="display_share_no_sound">इस फ़ोन की आवाज़ के लिए Android 10 चाहिए।</string>
+  <string name="save_access_refused">Android 9 पर फ़ाइलें सहेजने के लिए स्टोरेज की अनुमति दें।</string>
+  <string name="uses_perm_storage_title">स्टोरेज (Android 9)</string>
+  <string name="uses_perm_storage_body">लैपटॉप से आई फ़ाइलें, कैप्चर, फ़ोटो और रिकॉर्डिंग Downloads, Pictures और Movies में सहेजता है। पहली बार सहेजते समय पूछा जाता है; Android 10 और बाद में इसकी अनुमति नहीं चाहिए।</string>
 </resources>

@@ -103,11 +103,13 @@ object Transfers {
                     laptop.kind,
                     laptop.target as? Target.Network,
                     notice(app),
+                    notice(app, XferNotification.RECEIVING_TAG),
                     laptopBigFiles = { bigFilesWith(state.features) },
                     laptopFolders = { PhoneFeatures.on(Feature.FOLDERS, state.features) },
                     places = folderPlaces.getOrPut(laptop.address) { FolderPlaces() },
                     identity = provenIdentity(laptop),
                     laptopWindows = { state.os == DeviceOs.WINDOWS },
+                    guest = { state.guest },
                 )
             managed.xfer = made::take
             managed.heard = made::heard
@@ -212,7 +214,10 @@ object Transfers {
             .getOrNull()
             ?.takeIf { it >= 0 }
 
-    private fun notice(app: Context): XferNotification {
+    private fun notice(
+        app: Context,
+        tag: String = XferNotification.TAG,
+    ): XferNotification {
         val cancel =
             PendingIntent.getBroadcast(
                 app,
@@ -227,7 +232,7 @@ object Transfers {
                 Intent(app, XferCancelReceiver::class.java).setAction(XferCancelReceiver.PAUSE),
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
             )
-        return XferNotification(app, cancel, pause)
+        return XferNotification(app, cancel, pause, tag)
     }
 
     // A send batch took the card: a receive running alongside stops feeding it.
@@ -386,12 +391,15 @@ object Transfers {
         private val transport: Transport,
         private val network: Target.Network?,
         private val notice: XferNotification,
+        private val inNotice: XferNotification,
         private val laptopBigFiles: () -> Boolean,
         private val laptopFolders: () -> Boolean,
         private val places: FolderPlaces,
         // What the link proved about the laptop; see [provenIdentity]. Never anything the laptop says about itself.
         internal val identity: String,
         private val laptopWindows: () -> Boolean,
+        // The laptop let this phone in only as a guest, so it may not write files here.
+        private val guest: () -> Boolean,
     ) {
         // The direct link is not in this version: nothing here joins the laptop's group, so no route is built and every file
         // goes the router's way.
@@ -560,32 +568,32 @@ object Transfers {
                             // A group says how many, as the card does, not the last name.
                             val batch = progress.snapshot.takeIf { !it.sending }
                             if (batch != null && batch.done > 1) {
-                                notice.gotBatch(batch.done, lastTop)
+                                inNotice.gotBatch(batch.done, lastTop)
                             } else {
-                                notice.finish(name, true, lastTop)
+                                inNotice.finish(name, true, lastTop)
                             }
                         } else {
                             // Another laptop's receive keeps the card: this one is counted beside it.
-                            notice.gotBeside(besideCount())
+                            inNotice.gotBeside(besideCount())
                         }
                     },
                     progress = { name, held, size ->
                         if (receiving(this, name, held, size)) {
                             // The batch only when the card is this receive's: a send running keeps its own.
                             val batch = progress.snapshot.takeIf { !it.sending && it.name == name }
-                            notice.progress(name, held, size, false, batch = batch)
+                            inNotice.progress(name, held, size, false, batch = batch)
                         }
                     },
                     failed = { name, code ->
                         val stopped = code == XferCode.STOPPED
                         // Another laptop's receive keeps the card and the notification: this is said beside them.
                         if (otherReceives(this)) {
-                            if (!stopped) notice.missed(1)
+                            if (!stopped) inNotice.missed(1)
                         } else {
-                            if (!stopped) notice.finish(name, false)
+                            if (!stopped) inNotice.finish(name, false)
                             closeReceive(this, failureOf(code) ?: XferFailure.NOT_SENT)
                             // A send going out keeps its own notification.
-                            if (stopped && !batcher.busy) notice.clear()
+                            if (stopped && !batcher.busy) inNotice.clear()
                         }
                     },
                     after = { delayMs, work ->
@@ -596,7 +604,7 @@ object Transfers {
                     },
                     pausedChanged = { held ->
                         receiveHeld(this, held)
-                        if (!otherReceives(this)) notice.held(held)
+                        if (!otherReceives(this)) inNotice.held(held)
                     },
                     sendingId = { sender.sendingId },
                     bigFiles = bigFiles,
@@ -625,6 +633,7 @@ object Transfers {
 
         /** Takes an XFER frame on the link's reading thread: the laptop's answer to a file sent, else a file arriving. */
         internal fun take(frame: Frame) {
+            if (guest()) return
             if (frame is Frame.Text && frame.kind == TextKind.DIRECT_OFFER.id) {
                 direct?.offered(frame.text)
                 return
@@ -710,7 +719,10 @@ object Transfers {
             return receiverOnce.isInitialized() && !otherReceives(this) && receiver.pause()
         }
 
-        internal fun repost() = notice.repost()
+        internal fun repost() {
+            notice.repost()
+            inNotice.repost()
+        }
 
         /** Lets go of this end's hold. True when one was let go. */
         internal fun resume(): Boolean {
@@ -733,11 +745,15 @@ object Transfers {
         /**
          * Sends [uris] one after another and blocks until the last is answered, so never on the main thread. The
          * second socket carries the chunks when the laptop is on the network and lets it; otherwise, or when it
-         * breaks, they go on the control link. Every file BUSY when a batch is already going out.
+         * breaks, they go on the control link. With a batch already going out they join it, and this returns null
+         * at once.
          */
-        fun sendAll(uris: List<Uri>): XferBatchResult =
-            batcher.run(uris.map { SendItem(it) })
-                ?: XferBatchResult(0, uris.map { XferFailed(labelOf(it), XferFailure.BUSY) })
+        fun sendAll(uris: List<Uri>): XferBatchResult? {
+            val items = uris.map { SendItem(it) }
+            val done = batcher.run(items)
+            if (done == null) enqueue(items)
+            return done
+        }
 
         private val folderNames = FolderNames()
 

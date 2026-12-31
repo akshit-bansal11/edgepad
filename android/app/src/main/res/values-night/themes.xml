@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+  <!-- Android 9 has no DayNight theme: light and dark by hand there, values-v29 and values-night-v29 from 10. -->
+  <style name="EdgepadParent" parent="@android:style/Theme.DeviceDefault" />
   <!-- AND-B-37: the dark twin of Theme.Edgepad.DialogBase; the colours come from values-night/colors.xml. -->
   <style name="Theme.Edgepad.DialogBase" parent="@android:style/Theme.DeviceDefault.Dialog.Alert">
     <item name="android:windowBackground">@drawable/dialog_background</item>

@@ -30,9 +30,6 @@ const limits = {
     "Układ gamepada z wersji 2.x jest odrzucany, nie migrowany",
   "docs.limits.layout2xBody":
     "Układ z wersji 2.x nie zawiera przypisań kontrolera do migracji, więc próba migracji byłaby oszustwem; jego miejsce zajmuje pierwszy wbudowany układ, który jest teraz prawdziwym kontrolerem. Ręcznie przesunięte pozycje przepadają raz. Stary klucz pojedynczego układu jest jeszcze jednorazowo odczytywany przy aktualizacji, więc ułożenie zapisane już w formacie 3.0 staje się pierwszym wpisem w bibliotece zamiast zniknąć.",
-  "docs.limits.overlayTitle": "Tryb nakładki nie jest jeszcze zbudowany",
-  "docs.limits.overlayBody":
-    "Planowany jest tryb rysujący same suwaki nad dowolną aplikacją i utrzymywany przez usługę pierwszoplanową, ale jeszcze nie istnieje. W trybie nakładki niczego nie da się odebrać gestom systemowym Androida, więc przeciągania w rogach mogą być przejmowane przez gest asystenta lub panel powiadomień.",
   "docs.limits.backlightTitle": "Brak suwaka podświetlenia klawiatury",
   "docs.limits.backlightBody":
     "Pojawiła się taka prośba. Windows nie posiada ogólnego API do podświetlenia klawiatury laptopa: odbywa się to przez sterownik i narzędzie producenta. Systemowe oświetlenie dynamiczne Windows (Dynamic Lighting) obejmuje tylko zgodne urządzenia RGB i nie sprawdzono, czy jakakolwiek klawiatura laptopa spełnia ten warunek. Temat pozostawiono otwarty zamiast zgadywać.",
@@ -57,16 +54,13 @@ const limits = {
   "docs.limits.macAdHocBody":
     "Projekt nie posiada identyfikatora Apple Developer ID, więc macOS odrzuca aplikację przy pierwszym uruchomieniu, dopóki nie wybierzesz „Otwórz mimo to”, i traktuje każdą nową wersję jako osobną aplikację, przez co uprawnienie do sterowania wejściem trzeba nadawać ponownie po każdej aktualizacji. Sprawdź archiwum zip względem pliku SHA256SUMS.txt.",
   "docs.limits.macHardwareTitle":
-    "Aplikacja na Maca nie była jeszcze uruchamiana na prawdziwym Macu",
+    "Aplikacja na Maca była mało używana na prawdziwym Macu",
   "docs.limits.macHardwareBody":
-    "Została skompilowana i przetestowana jednostkowo w CI. Nic, co dotyka Bluetooth, wstrzykiwania zdarzeń wejścia, dźwięku ani ekranu, nie było uruchamiane na prawdziwym sprzęcie, a aplikacja nie ma jeszcze funkcji teraz odtwarzane, odczytu poziomu ani wirtualnego kontrolera.",
+    "Pierwsze uruchomienie na prawdziwym sprzęcie należało do współtwórcy, na macOS 27, i zostało zgłoszone razem z poprawką kontroli szyfrowania. Poza połączeniem, którego ta poprawka wymagała, kod wprowadzania, dźwięku i ekranu jest kompilowany i testowany w CI, ale nie zgłoszono, by działał na Macu. Nie ma wirtualnego kontrolera.",
   "docs.limits.linuxHardwareTitle":
     "Aplikacja na Linuksa nie była jeszcze widziana w działaniu na laptopie z Linuksem",
   "docs.limits.linuxHardwareBody":
     "Aplikacja jest budowana i testowana jednostkowo w CI. Żaden element dotykający BlueZ, uinput, serwera dźwięku, obszaru powiadomień ani nakładki adnotacji nie był jeszcze widziany w działaniu na laptopie z Linuksem. Skróty dla widoku zadań, pokazywania pulpitu, wyszukiwania, powiadomień i przełączania pulpitów wybrano osobno dla GNOME i KDE i spisano z pamięci; inne środowisko je odrzuca, a na Waylandzie adnotacje działają na zasadzie „w miarę możliwości”, ponieważ kompozytor może ignorować żądanie wyświetlania nakładki zawsze na wierzchu. Plik docs/LINUX.md wymienia każdy niezweryfikowany element.",
-  "docs.limits.artifactSizesTitle": "Rozmiary plików wydania",
-  "docs.limits.artifactSizesBody":
-    "Edgepad.exe zajmuje około 58,5 MB jako skompresowany pojedynczy plik (z około 143 MB bez kompresji). Edgepad.apk ma około 2,3 MB przy wyłączonym R8 — w większości to biblioteka standardowa Kotlina. To tematy do dalszej pracy, a nie błędy.",
   "docs.limits.notGoalsTitle": "Czego ten projekt nie zakłada",
   "docs.limits.notGoalsBody":
     "Bez konta, bez serwera, bez telemetrii i bez hostingu w sieci: Edgepad jest wydawany jako natywne aplikacje na GitHub Releases i nie ma tu czego hostować. Domyślne połączenie Bluetooth nie sięga drugiego pokoju ani internetu i nie ma takiego zadania; opcjonalne połączenie Wi-Fi pozostaje w sieci lokalnej.",

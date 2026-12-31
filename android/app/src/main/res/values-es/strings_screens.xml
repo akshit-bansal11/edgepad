@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="controls_mirror">Duplicar pantalla</string>
+  <string name="controls_camera">Cámara</string>
+  <string name="controls_second">Usar como pantalla</string>
+  <string name="second_screen">Segunda pantalla del portátil</string>
+  <string name="screens_photo">Hacer una foto</string>
+  <string name="screens_record">Grabar</string>
+  <string name="screens_record_stop">Detener grabación</string>
+  <string name="screens_save_failed">No se pudo guardar. Revisa el espacio libre.</string>
+  <string name="screens_bar_hint">Desliza desde arriba para ver los controles</string>
+  <string name="second_mode">Modo</string>
+  <string name="second_laptop_only">Solo portátil</string>
+  <string name="second_phone_only">Solo teléfono</string>
+  <string name="second_extend">Ampliar</string>
+  <string name="second_duplicate">Duplicar</string>
+  <string name="second_no_driver">El controlador de pantalla del portátil no está instalado, así que este teléfono aún no puede ser una pantalla.</string>
+  <string name="mirror_instead">Duplicar en su lugar</string>
+  <string name="second_failed">El portátil no pudo configurar la segunda pantalla.</string>
+  <string name="second_keep_question">¿Mantener %1$s?</string>
+  <string name="second_keep">Mantener (%1$d)</string>
+  <string name="control_brightness_title">Permitir que el portátil cambie el brillo</string>
+  <string name="control_brightness_body">Android debe permitir que Edgepad modifique los ajustes del sistema.</string>
+  <string name="control_brightness_open">Abrir la página de Android</string>
+  <string name="uses_perm_settings_title">Cambiar ajustes del sistema</string>
+  <string name="uses_perm_settings_body">Permite que tu portátil cambie el brillo de este teléfono mientras el control desde el portátil está activo. Lo autorizas en una página de Android.</string>
+</resources>

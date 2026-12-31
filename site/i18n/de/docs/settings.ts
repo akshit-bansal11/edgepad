@@ -7,18 +7,18 @@ const settings = {
   "docs.settings.lede":
     "Eine einzige SharedPreferences-Datei enthält all das. Reglerpositionen und die Gestenzuordnung sind unter dem Enum-Namen gespeichert, deshalb kann das Umnummerieren einer Aktion niemals stillschweigend eine Ecke neu belegen.",
   "docs.settings.intro":
-    "Jeder Bildschirm hat seine eigenen Einstellungen hinter seinem eigenen Zahnrad, und die Einstellungen einer Funktion liegen nur dort. Seit 4.0.0 ist die frühere einzelne Einstellungszentrale so aufgeteilt. Der Bildschirm Einstellungen des Handys ist in Abschnitte gegliedert, in dieser Reihenfolge: Steuerfläche, Tastatur, Gamepad, Makros, Präsentation, Aufnahme & Zeichnen, Zwischenablage & Dateien, Entwickler, Geräte & Verbindung, Darstellung der App, Sprache, Hilfe sowie Info und Updates. Aufnahme & Zeichnen enthält außerdem Stiftfarbe, Breite und Deckkraft.",
-  "docs.settings.cardSurfaceTitle": "Einstellungen der Steuerfläche",
+    "Das Handy hat einen Einstellungsbildschirm mit Suchfeld, und alle Einstellungen. Das Zahnrad auf dem Touchpad und in der Steuerung öffnet ihn; auf anderen Bildschirmen öffnet es deren eigene Seite, sofern es eine gibt. Seine Gruppen sind Verbindung, Touchpad und Regler, Bildschirme und Werkzeuge, Aussehen und Bedienung sowie Hilfe. Overlays hat eine eigene Zeile, als erste unter Aussehen und Bedienung.",
+  "docs.settings.cardSurfaceTitle": "Touchpad und Regler",
   "docs.settings.cardSurfaceBody":
-    "Über das Zahnrad der Steuerfläche: Touchpad (Mauszeiger- und Scrollgeschwindigkeit, Natürliches Scrollen, die Gestenzuordnung für drei und vier Finger und die Hinweise auf dem Bildschirm, die standardmäßig aus sind), Formen (eine zeichnen, binden, löschen), Halten mit einem Finger, Regler (Ecken und Ecken teilen, App-Profile, Reglergefühl (Empfindlichkeit beim Gleiten, gemeinsam oder für jede Reglerart einzeln, Länge und Höhe des Reglers, haptisches Ticken, Einrasten auf runde Zahlen, mit einer Live-Vorschau), Regler ausblenden und Schwebende Regler) und Anzeige (Overlays und Hintergrund: eine Reglerfarbe, eine Farbe, ein Verlauf oder ein Bild hinter der Steuerfläche und ein Raster, Punkte oder ein Schachbrettmuster darüber).",
-  "docs.settings.cardControlsTitle": "Tastatur, Gamepad und Makros",
+    "Gesten (was ein still gehaltener Finger tut, die Belegung für drei und vier Finger, Formen, Zeiger- und Scrolltempo, natürliches Scrollen), Regler (Ecken und geteilte Ecken, Reglergefühl, Regler ausblenden, schwebende Regler) und App-Profile.",
+  "docs.settings.cardControlsTitle": "Bildschirme und Werkzeuge",
   "docs.settings.cardControlsBody":
-    "Jede davon hat ihr eigenes Zahnrad und enthält alles, was zu ihr gehört: die Textgröße der Tastatur, die Zeichenfläche und die Layout-Bibliothek des Gamepads, wie viele Makros auf einer Seite erscheinen, ob eine Makro-Schaltfläche nur ihr Symbol zeigt oder Symbol und Beschriftung, und das Hinzufügen eines Makros aus den Apps des Laptops.",
-  "docs.settings.cardSystemTitle": "Systemeinstellungen",
+    "Steuerung (Symbolgröße, Beschriftungen, Kacheln pro Seite), Tastatur, der Layout-Editor des Gamepads, Makros (wie viele pro Seite, Symbole und Beschriftungen, Hinzufügen aus den Apps des Laptops), Aufnahme und Zeichnen sowie Presenter.",
+  "docs.settings.cardSystemTitle": "Verbindung, Aussehen und Bedienung, Hilfe",
   "docs.settings.cardSystemBody":
-    "Über das Zahnrad auf dem Bildschirm „Geräte“ oder die letzte Zeile der Einstellungen der Steuerfläche, und nur, was überall gilt: der Laptop, Design, Hochformat oder Querformat, Im Hintergrund verbunden bleiben, Sprache (15 Sprachen unter Android 13 und neuer), die Anleitung und Updates. Die Anleitung öffnet sich beim ersten Start und erneut von hier.",
+    "Verbindung enthält Ihre Laptops und das Teilen (Zwischenablage, Benachrichtigungen, Kamera, Steuerung vom Laptop, Bildrate). Aussehen und Bedienung enthält Overlays, Darstellung (Design, Ausrichtung, Sprache, Hintergrund) und Bedienungshilfen. Hilfe enthält die Anleitung, den Entwicklermodus und Über Edgepad mit Updates.",
   "docs.settings.themeP":
-    "Das Design ist der eigene Nachtmodus des Systems pro App, gesetzt über `UiModeManager.setApplicationNightMode`, deshalb speichert Edgepad dafür keine eigene Einstellung. Die Positionen der Medienteile werden als Bruchteile der Breite und Höhe der Steuerfläche gespeichert, deshalb behält ein im Hochformat erstelltes Layout seine Form im Querformat.",
+    "Ab Android 12 wird das Design über den systemeigenen Nachtmodus pro App angewendet, gesetzt mit `UiModeManager.setApplicationNightMode`; Edgepad merkt sich zusätzlich, ob Sie System, Dunkel oder Hell gewählt haben. Die Positionen der Medienelemente werden als Anteile von Breite und Höhe der Fläche gespeichert, sodass ein Layout aus dem Hochformat im Querformat seine Form behält.",
   "docs.settings.orientationP":
     "Die Ausrichtung ist ein Umschalter (Hochformat oder Querformat), keine freie Drehung. Seit 4.0.0 gilt sie für jeden Bildschirm außer der Tastatur, dem Gamepad und dem Editor des Gamepads, die im Querformat sind, was auch immer sie sagt. Von 3.0.0 bis dahin galt sie nur für die Steuerfläche und die beiden Zeichenflächen, die sie vertreten, den Editor für das Medienlayout und die Zeichenfläche für Formen; jeder andere Bildschirm folgte dem Handy.",
   "docs.settings.devicesHeading": "Geräte und Verbindung",
@@ -36,9 +36,9 @@ const settings = {
   "docs.settings.filesTitle": "Dateien des Laptops",
   "docs.settings.filesCaption":
     "Das Protokoll steht auch im Edgepad-Menü, unter Logdatei öffnen.",
-  "docs.settings.filesCode": `%APPDATA%\\Edgepad\\trusted-phone.txt   die Bluetooth-Adressen der vertrauten Handys, eine pro Zeile
-%LOCALAPPDATA%\\Edgepad\\edgepad.log    Verbindungen, Ablehnungen, verworfene Frames,
-                                      und Eingabebatches, die Windows abgelehnt hat
+  "docs.settings.filesCode": `%LOCALAPPDATA%\\Edgepad\\trusted-phone.txt   die Bluetooth-Adressen der vertrauten Handys, eine pro Zeile
+%LOCALAPPDATA%\\Edgepad\\edgepad.log         Verbindungen, Ablehnungen, verworfene Frames,
+                                           und Eingabebatches, die Windows abgelehnt hat
 ~/Library/Application Support/Edgepad/trusted-phone.txt   dasselbe, auf einem Mac
 ~/Library/Logs/Edgepad/edgepad.log                        das Protokoll, auf einem Mac
 ~/.config/edgepad/trusted-phone.txt                       dasselbe, auf Linux

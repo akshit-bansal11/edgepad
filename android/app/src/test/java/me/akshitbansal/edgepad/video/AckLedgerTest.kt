@@ -47,6 +47,17 @@ class AckLedgerTest {
     }
 
     @Test
+    fun aNewCodecIsWaitedForAgain() {
+        for (seq in 1..3) ledger.arrived(seq, 0)
+        ledger.tick(500)
+        ledger.output(1, 520)
+        ledger.reset()
+        acked.clear()
+        ledger.arrived(4, 530)
+        assertEquals(emptyList<Int>(), acked)
+    }
+
+    @Test
     fun aSkippedPictureIsAcknowledgedByTheOneAfterIt() {
         for (seq in 1..3) ledger.arrived(seq, 0)
         ledger.output(3, 10)

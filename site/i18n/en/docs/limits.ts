@@ -35,10 +35,6 @@ const limits = {
   "docs.limits.layout2xBody":
     "A 2.x layout has no controller bindings in it to migrate, so migrating would be a lie; the first built-in layout, now a real controller, takes its place. Dragged positions are lost, once. The old single-layout key is still read once on update, so an arrangement already in the 3.0 encoding becomes the first entry in the library rather than being dropped with it.",
 
-  "docs.limits.overlayTitle": "Overlay mode is not built",
-  "docs.limits.overlayBody":
-    "A mode that draws only the dials over whatever is on screen, kept alive by a foreground service, is planned and does not exist. In overlay mode nothing can be claimed back from Android’s own gestures, so corner drags may be stolen by the assistant gesture or the notification shade.",
-
   "docs.limits.backlightTitle": "No keyboard-backlight dial",
   "docs.limits.backlightBody":
     "It was asked for. Windows has no general API for a laptop keyboard backlight: it goes through the maker’s own driver and utility. Windows Dynamic Lighting covers only compliant RGB devices, and whether any given laptop’s keyboard is one has not been checked. Left open rather than guessed at.",
@@ -67,18 +63,14 @@ const limits = {
   "docs.limits.macAdHocBody":
     "The project has no Apple Developer ID, so macOS refuses the app on first launch until you choose Open Anyway, and treats every new version as a different app, so the input-control permission has to be granted again after each update. Check the zip against SHA256SUMS.txt.",
 
-  "docs.limits.macHardwareTitle": "The Mac app has not been run on a real Mac",
+  "docs.limits.macHardwareTitle": "The Mac app has had little use on a real Mac",
   "docs.limits.macHardwareBody":
-    "It has been compiled and unit-tested in CI. Nothing that touches Bluetooth, input injection, audio or the display has been exercised on hardware, and it has no now playing, level readout or virtual controller yet.",
+    "Its first run on real hardware was a contributor’s, on macOS 27, reported with the fix for its encryption check. Beyond the connection that fix needed, its input injection, audio and display code is compiled and unit-tested in CI but has not been reported working on a Mac. It has no virtual controller.",
 
   "docs.limits.linuxHardwareTitle":
     "The Linux app has not been seen working on a Linux laptop",
   "docs.limits.linuxHardwareBody":
     "It is built and unit-tested in CI. Nothing that touches BlueZ, uinput, the sound server, the tray or the annotation overlay has been seen working on a Linux laptop. The shortcuts behind task view, show desktop, search, notifications and switching desktops are chosen per desktop for GNOME and KDE and were written from memory, a desktop that is neither drops them, and on Wayland annotate is best effort because the compositor may ignore the overlay’s always-on-top request. docs/LINUX.md lists every unverified item.",
-
-  "docs.limits.artifactSizesTitle": "Artifact sizes",
-  "docs.limits.artifactSizesBody":
-    "Edgepad.exe is about 58.5 MB as a compressed single file, down from roughly 143 MB uncompressed. Edgepad.apk is about 2.3 MB with R8 off, mostly the Kotlin standard library. Follow-ups, not defects.",
 
   "docs.limits.notGoalsTitle": "Not goals",
   "docs.limits.notGoalsBody":

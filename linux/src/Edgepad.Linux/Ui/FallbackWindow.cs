@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Edgepad.Dashboard;
 using Edgepad.Platform;
 using Edgepad.Updates;
 using Tmds.DBus.Protocol;
@@ -27,6 +28,16 @@ internal sealed class FallbackWindow
     private readonly CheckBox clipboard;
     private readonly CheckBox autostart;
     private readonly CheckBox updates;
+    private readonly CheckBox notify;
+    private readonly CheckBox phoneNotify;
+    private readonly CheckBox transferNotify;
+    private readonly CheckBox dropCircle;
+    private readonly CheckBox qr;
+    private readonly CheckBox wake;
+    private readonly CheckBox guest;
+    private readonly CheckBox developer;
+    private readonly Button pair;
+    private readonly Button transfers;
     private readonly Button macros;
     private readonly Button security;
     private bool refreshing;
@@ -71,6 +82,28 @@ internal sealed class FallbackWindow
         macros.Click += (_, _) => hooks.Macros();
         security = look.Button(LinuxStrings.Menu_Security);
         security.Click += (_, _) => hooks.Security();
+
+        // The rest of the tray menu, in its order.
+        notify = Check(look, LinuxStrings.Menu_Notifications, () => hooks.ToggleNotify());
+        phoneNotify = Check(look, LinuxStrings.Menu_PhoneNotifications, () => hooks.TogglePhoneNotify());
+        transferNotify = Check(look, LinuxStrings.Menu_TransferNotifications, () => hooks.ToggleTransferNotify());
+        dropCircle = Check(look, LinuxStrings.Menu_DropCircle, () => hooks.ToggleDropCircle());
+        dropCircle.IsVisible = DropCircle.Offered;
+        qr = Check(look, CoreStrings.Qr_Setting, () => hooks.ToggleQr());
+        wake = Check(look, LinuxStrings.Menu_Wake, () => hooks.ToggleWake());
+        guest = Check(look, LinuxStrings.Menu_SecondPlayer, () => hooks.ToggleGuest());
+        developer = Check(look, LinuxStrings.Menu_DeveloperMode, () => hooks.ToggleDeveloper());
+        developer.IsVisible = LinuxDashboard.Shared is not null;
+        var send = Row(look, LinuxStrings.Menu_SendFile, () => hooks.SendFile());
+        pair = Row(look, LinuxStrings.Pair_Title, () => hooks.PairPhone());
+        transfers = Row(look, LinuxStrings.Menu_Transfers, () => hooks.ShowTransfers());
+        transfers.IsVisible = false;
+        var integrations = Row(look, LinuxStrings.Menu_Stats, () => LinuxDashboard.Shared?.ShowWindow(developer: false));
+        var forDevelopers = Row(look, LinuxStrings.Menu_ForDevelopers, () => hooks.DeveloperIntegrations());
+        integrations.IsVisible = forDevelopers.IsVisible = LinuxDashboard.Shared is not null;
+        var docs = Row(look, LinuxStrings.Menu_Documentation, () => Tray.OpenWithDesktop(FirstRunWindow.DocumentationUrl, LinuxStrings.What_Documentation));
+        var support = Row(look, LinuxStrings.Menu_Support, () => Tray.OpenWithDesktop("mailto:support@getedgepad.com", LinuxStrings.What_Support));
+        var log = Row(look, LinuxStrings.Menu_OpenLog, () => Tray.OpenWithDesktop(Log.FilePath, LinuxStrings.What_Log));
         var quit = look.Button(LinuxStrings.Menu_Quit, danger: true);
         quit.Click += (_, _) => hooks.Quit();
 
@@ -84,6 +117,18 @@ internal sealed class FallbackWindow
         body.Children.Add(clipboard);
         body.Children.Add(autostart);
         body.Children.Add(updates);
+        foreach (var box in new[] { notify, phoneNotify, transferNotify, dropCircle, qr, wake, guest, developer })
+        {
+            body.Children.Add(box);
+        }
+
+        var more = new WrapPanel { ItemSpacing = 8, LineSpacing = 8 };
+        foreach (var button in new[] { send, pair, transfers, integrations, forDevelopers, docs, support, log })
+        {
+            more.Children.Add(button);
+        }
+
+        body.Children.Add(more);
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Margin = new Thickness(0, 6, 0, 0) };
         buttons.Children.Add(macros);
         buttons.Children.Add(security);
@@ -94,7 +139,8 @@ internal sealed class FallbackWindow
             13,
             dim: true));
 
-        window = look.Dialog(LinuxStrings.App_Name, 480, body);
+        // Scrolls, so every row stays in reach on a low screen.
+        window = look.Dialog(LinuxStrings.App_Name, 480, new ScrollViewer { MaxHeight = 700, Content = body });
         window.Closing += (_, e) =>
         {
             // Not an exit: the window is all the owner has to come back to. A logout or Quit goes through.
@@ -177,9 +223,28 @@ internal sealed class FallbackWindow
         clipboard.IsChecked = hooks.ClipboardOn();
         autostart.IsChecked = hooks.AutostartOn();
         updates.IsChecked = hooks.UpdatesOn();
+        notify.IsChecked = hooks.NotifyOn();
+        phoneNotify.IsChecked = hooks.PhoneNotifyOn();
+        transferNotify.IsChecked = hooks.TransferNotifyOn();
+        dropCircle.IsChecked = hooks.DropCircleOn();
+        qr.IsChecked = hooks.QrOn();
+        wake.IsChecked = hooks.WakeOn();
+        guest.IsChecked = hooks.GuestOn();
+        developer.IsChecked = hooks.DeveloperOn();
+        pair.IsVisible = hooks.NetworkOn() && hooks.QrOn();
         macros.Content = $"{LinuxStrings.Menu_Macros} ({hooks.MacrosHint()})";
         security.Content = $"{LinuxStrings.Menu_Security} ({hooks.SecurityHint()})";
         refreshing = false;
+    }
+
+    /// <summary>Shows the Transfers button only while a file moves, as the tray does.</summary>
+    public void SetTransfers(bool running) => transfers.IsVisible = running;
+
+    private static Button Row(Look look, string text, Action run)
+    {
+        var button = look.Button(text);
+        button.Click += (_, _) => run();
+        return button;
     }
 
     private CheckBox Check(Look look, string text, Action toggle)

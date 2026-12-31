@@ -28,11 +28,23 @@ class MacroPagingTest {
                 "MACROASK" -> askCase(line, unescape(args), unescape(expected))
                 "MACRORUN" -> runCase(line, args, expected)
                 "MACROICONS" -> iconsCase(line, args, expected)
+                "MACROPREVIEW" -> previewCase(line, args, field(expected))
                 else -> error("unknown codec in $line")
             }
             ran++
         }
         assertTrue("vectors ran: $ran", ran > 20)
+    }
+
+    @Test
+    fun aKindOutlivesItsPageButNotItsList() {
+        val pages = MacroPages()
+        pages.ask(0..0)
+        assertTrue(pages.take("0/1/k0/7\tCopy"))
+        pages.choose(1)
+        assertEquals(MacroKind.of('k'), pages.kindOf(7))
+        pages.forget()
+        assertNull(pages.kindOf(7))
     }
 
     /** The laptop's page, taken by the phone: every entry lands at its place with its index in the whole list. */
@@ -43,11 +55,25 @@ class MacroPagingTest {
     ) {
         val (startText, folderText, queryText, listText) = args.split(" :: ", limit = 4)
         val start = startText.toInt()
-        val folder = folderText.toInt()
+        val folder = if (folderText == "h") MacroPages.HOME else folderText.toInt()
         val query = field(queryText)
-        val list = if (listText == EMPTY) emptyList() else listText.split(" ;; ").mapIndexed(::macro)
+        val scenes = HashSet<Int>()
+        val list =
+            if (listText == EMPTY) {
+                emptyList()
+            } else {
+                listText.split(" ;; ").mapIndexed { index, text -> macro(index, text, scenes) }
+            }
         val matches =
-            list.filter { (folder == 0 || it.folder == folder) && it.name.lowercase().contains(query.lowercase()) }
+            list.filter { entry ->
+                val inFolder =
+                    when (folder) {
+                        0 -> true
+                        MacroPages.HOME -> entry.folder == 0 || entry.folder in scenes
+                        else -> entry.folder == folder
+                    }
+                inFolder && entry.name.lowercase().contains(query.lowercase())
+            }
         val pages = MacroPages()
         pages.search(query)
         pages.choose(folder)
@@ -66,10 +92,11 @@ class MacroPagingTest {
         expected: String,
     ) {
         val (start, folder, query) = expected.split('|', limit = 3)
-        // An empty folder and 0 both ask for all; the phone always sends the number.
+        val folderNumber = if (folder == "h") MacroPages.HOME else folder.toInt()
+        // An empty folder and 0 both ask for all; the phone always sends the number, or h for home.
         val (startText, folderText, rest) = payload.split('/', limit = 3)
         val sent = "$startText/${folderText.ifEmpty { "0" }}/$rest"
-        assertEquals(line, sent, MacroPages.askText(start.toInt(), folder.toInt(), MacroPages.capped(query)))
+        assertEquals(line, sent, MacroPages.askText(start.toInt(), folderNumber, MacroPages.capped(query)))
     }
 
     private fun runCase(
@@ -89,6 +116,32 @@ class MacroPagingTest {
         val side = payload.substringBefore('/').toInt()
         val indexes = payload.substringAfter('/').split(',').map(String::toInt)
         assertEquals(line, expected.replace('|', '/'), MacroPages.iconsText(side, indexes))
+    }
+
+    private fun previewCase(
+        line: String,
+        args: String,
+        payload: String,
+    ) {
+        val (countText, listText) = args.split(" :: ", limit = 2)
+        val count = countText.toInt()
+        val raw = field(listText)
+        val wanted =
+            if (payload.isEmpty()) {
+                emptyList()
+            } else {
+                val lists = List(count) { ArrayList<Int>() }
+                if (raw.isNotEmpty()) {
+                    raw.split(',').forEachIndexed { index, numberText ->
+                        val folder = numberText.toInt()
+                        if (folder in 1..count && lists[folder - 1].size < MacroMeta.PREVIEW_PER_FOLDER) {
+                            lists[folder - 1] += index
+                        }
+                    }
+                }
+                lists
+            }
+        assertEquals(line, wanted, MacroMeta.preview(payload))
     }
 
     @Test
@@ -229,13 +282,17 @@ class MacroPagingTest {
         assertFalse("a 5.4 laptop keeps the first-15 grid", PhoneFeatures.on(Feature.MACRO_LIST, emptySet()))
     }
 
-    /** "kind folder name", the macro at [index] of the laptop's whole list. */
+    /** "kind folder name", the macro at [index] of the laptop's whole list. A trailing `s` marks a scene folder. */
     private fun macro(
         index: Int,
         text: String,
+        scenes: MutableSet<Int>,
     ): MacroEntry {
-        val (kind, folder, name) = text.split(' ', limit = 3)
-        return MacroEntry(KINDS.getValue(kind), folder.toInt(), index, unescape(name))
+        val (kind, folderToken, name) = text.split(' ', limit = 3)
+        val isScene = folderToken.endsWith('s')
+        val folder = (if (isScene) folderToken.dropLast(1) else folderToken).toInt()
+        if (isScene && folder >= 1) scenes += folder
+        return MacroEntry(KINDS.getValue(kind), folder, index, unescape(name))
     }
 
     private fun field(text: String): String = if (text == EMPTY) "" else unescape(text)

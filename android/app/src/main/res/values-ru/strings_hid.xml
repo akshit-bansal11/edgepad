@@ -2,6 +2,7 @@
 <resources>
   <string name="hid_entry">Использовать как Bluetooth-клавиатуру и мышь</string>
   <string name="hid_title">Клавиатура и мышь</string>
+  <string name="hid_opening">Открытие Bluetooth…</string>
   <string name="hid_target_tv">Телевизор</string>
   <string name="hid_steps_windows">Нажмите «Сделать видимым». На ПК откройте «Параметры», «Bluetooth и устройства», «Добавить устройство», «Bluetooth» и выберите этот телефон.</string>
   <string name="hid_steps_mac">Нажмите «Сделать видимым». На Mac откройте «Системные настройки», «Bluetooth» и нажмите «Подключить» рядом с этим телефоном.</string>

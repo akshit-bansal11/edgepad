@@ -56,6 +56,25 @@ public sealed class IntegrationSettingsTests : IDisposable
     }
 
     [Fact]
+    public void AFileThatCouldNotBeReadIsNotWrittenOver()
+    {
+        File.WriteAllText(FilePath, "stats=1\n");
+        IntegrationSettings settings;
+        using (new FileStream(FilePath, FileMode.Open, FileAccess.Read, FileShare.None))
+        {
+            settings = new IntegrationSettings(FilePath);
+            Assert.False(settings.SetFlag(IntegrationSettings.Developer, true));
+        }
+
+        Assert.True(settings.SetFlag(IntegrationSettings.Codex, true));
+
+        var saved = new IntegrationSettings(FilePath);
+        Assert.True(saved.Flag(IntegrationSettings.Stats));
+        Assert.True(saved.Flag(IntegrationSettings.Developer));
+        Assert.True(saved.Flag(IntegrationSettings.Codex));
+    }
+
+    [Fact]
     public void AnUnreadableFileIsAllOff()
     {
         Directory.CreateDirectory(FilePath);

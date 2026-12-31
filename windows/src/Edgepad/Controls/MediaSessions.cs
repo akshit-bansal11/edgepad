@@ -174,6 +174,9 @@ internal sealed partial class MediaSessions : IDisposable
         });
     }
 
+    /// <summary>Whether the player the card shows is VLC, which <see cref="Send"/> answers with a key of its own.</summary>
+    public bool ShowsVlc => vlcShown;
+
     /// <summary>
     /// Sends <paramref name="command"/> to the player the card shows, never to whichever session Windows calls current.
     /// False when the card shows nothing or the player could not be asked. The caller presses the media key only when the card shows no player.

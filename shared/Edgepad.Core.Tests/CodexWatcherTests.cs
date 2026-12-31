@@ -323,6 +323,67 @@ public sealed class CodexWatcherTests : IDisposable
     }
 
     [Fact]
+    public void APhoneThatStopsWatchingDoesNotStopTheNumbersForAnother()
+    {
+        Today("rollout-a.jsonl", Fixture);
+        var first = new object();
+        var second = new object();
+        Watcher.SetWatch(CodexWatcher.AiBit, first);
+        Watcher.SetWatch(0, second);
+
+        Watcher.Poll();
+
+        Assert.Single(Spend.Snapshot());
+    }
+
+    [Fact]
+    public void TodayCountsWhatAnEarlierSessionUsedSinceMidnight()
+    {
+        string At(DateTimeOffset at, long input) => RolloutText.Count("null", input).Replace(
+            "\"timestamp\":\"x\"", $"\"timestamp\":\"{at.UtcDateTime.ToString("o", CultureInfo.InvariantCulture)}\"", StringComparison.Ordinal);
+        var yesterday = now - TimeSpan.FromDays(1);
+        Rollout(yesterday, "rollout-long.jsonl", RolloutText.Join(RolloutText.Meta, At(yesterday, 100), At(now, 250)));
+        Watcher.SetWatch(CodexWatcher.AiBit);
+
+        Watcher.Poll();
+
+        var spend = Assert.Single(Spend.Snapshot());
+        Assert.Equal((150L, 250L), (spend.TokToday, spend.TokWeek));
+    }
+
+    [Fact]
+    public void TheWeekCountsAllThatASessionBegunBeforeItUsedInIt()
+    {
+        string At(TimeSpan ago, long input) => RolloutText.Count("null", input).Replace(
+            "\"timestamp\":\"x\"", $"\"timestamp\":\"{(now - ago).UtcDateTime.ToString("o", CultureInfo.InvariantCulture)}\"", StringComparison.Ordinal);
+        var begun = TimeSpan.FromDays(9);
+        var used = TimeSpan.FromDays(3);
+        Rollout(now - begun, "rollout-going.jsonl", RolloutText.Join(RolloutText.Meta, At(begun, 100), At(used, 160), At(TimeSpan.Zero, 250)));
+        Rollout(now - begun, "rollout-rested.jsonl", RolloutText.Join(RolloutText.Meta, At(begun, 100), At(used, 160)), used);
+        Watcher.SetWatch(CodexWatcher.AiBit);
+
+        Watcher.Poll();
+
+        // Going: 150 in the week, 90 of them today. Rested: 60 in the week, none today.
+        var spend = Assert.Single(Spend.Snapshot());
+        Assert.Equal((90L, 210L, 410L), (spend.TokToday, spend.TokWeek, spend.TokMonth));
+    }
+
+    [Fact]
+    public void ASessionBegunBeforeTheMonthCountsWhatItUsedInIt()
+    {
+        var early = RolloutText.Count("null", 1000).Replace("\"timestamp\":\"x\"", "\"timestamp\":\"2000-01-01T00:00:00.000Z\"", StringComparison.Ordinal);
+        var late = RolloutText.Count("null", 1500).Replace("\"timestamp\":\"x\"", "\"timestamp\":\"9999-01-01T00:00:00.000Z\"", StringComparison.Ordinal);
+        Rollout(now - TimeSpan.FromDays(31), "rollout-old.jsonl", RolloutText.Join(RolloutText.Context("gpt-5.2-codex"), early, late), TimeSpan.FromSeconds(1));
+        Watcher.SetWatch(CodexWatcher.AiBit);
+
+        Watcher.Poll();
+
+        var spend = Assert.Single(Spend.Snapshot());
+        Assert.Equal((500L, 500L, 500L), (spend.TokToday, spend.TokWeek, spend.TokMonth));
+    }
+
+    [Fact]
     public void SpendBucketsFilesByTheirFolderDate()
     {
         Today("rollout-today.jsonl", Fixture, TimeSpan.FromHours(3));

@@ -6,7 +6,6 @@ import android.os.SystemClock
 import android.provider.Settings.Global
 import android.util.Log
 import android.view.ViewGroup
-import android.widget.Toast
 import me.akshitbansal.edgepad.MainActivity.Companion.MILLIS_PER_SECOND
 import me.akshitbansal.edgepad.MainActivity.Companion.RESUMABLE
 import me.akshitbansal.edgepad.MainActivity.Companion.SECONDS_PER_MINUTE
@@ -34,6 +33,7 @@ import me.akshitbansal.edgepad.protocol.Frame
 import me.akshitbansal.edgepad.protocol.ProtocolConstants
 import me.akshitbansal.edgepad.protocol.TextKind
 import me.akshitbansal.edgepad.screens.DialPreview
+import me.akshitbansal.edgepad.screens.PairedPill
 import me.akshitbansal.edgepad.screens.SettingsScreen
 import me.akshitbansal.edgepad.screens.pageIsBehind
 import me.akshitbansal.edgepad.screens.reconnectState
@@ -80,7 +80,7 @@ internal fun MainActivity.linkConnected(laptop: Laptop) {
     picker.setMessage("")
     if (first) {
         window.decorView.buzz(hapticConfirm)
-        Toast.makeText(this, getString(R.string.connected_to, laptop.name), Toast.LENGTH_SHORT).show()
+        PairedPill.show(ui, root, getString(R.string.connected_to, laptop.name))
     }
     when (screen) {
         Screen.PAIRING, Screen.RECONNECTING, Screen.PIN, Screen.PAIR_CODE -> {
@@ -155,7 +155,16 @@ internal fun MainActivity.linkFrame(
     val titled = frame is Frame.Text && (frame.kind == TextKind.NOW_PLAYING.id || frame.kind == TextKind.APP.id)
     if (titled || (frame is Frame.StateReport && frame.control == ControlId.MEDIA_POSITION.id)) nowPlayingChanged()
     // Admitted as player 2: straight to the gamepad, which goTo keeps it on.
-    if (frame is Frame.Text && frame.kind == TextKind.ROLE.id && state.guest) goTo(Screen.GAMEPAD)
+    if (frame is Frame.Text && frame.kind == TextKind.ROLE.id) {
+        if (state.guest) {
+            laptop.padForRole = laptop.padForRole || screen != Screen.GAMEPAD
+            goTo(Screen.GAMEPAD)
+        } else if (laptop.padForRole) {
+            // No longer player 2: a gamepad the person did not open gives way to the controls.
+            laptop.padForRole = false
+            goTo(Screen.SURFACE)
+        }
+    }
     if (frame is Frame.Text && frame.kind == TextKind.FEATURES.id) syncForegroundWatch()
     if (frame is Frame.Text && frame.kind == TextKind.FEATURES.id) developerReported()
     if (frame is Frame.Text && frame.kind == TextKind.FEATURES.id) syncDashWatch()
@@ -193,7 +202,10 @@ internal fun MainActivity.linkFrame(
                 Feature.LAPTOP_CAMERA in state.features,
             )
     if (named) displayPage?.cameraOffered(Feature.LAPTOP_CAMERA in state.features)
-    if (behind) {
+    // Act as display too: rebuilt once the laptop has named it.
+    val secondBehind =
+        screen == Screen.SECOND_SCREEN && named && displayPage?.watches == false && Feature.DISPLAY in state.features
+    if (behind || secondBehind) {
         goTo(screen)
     }
     if (frame is Frame.Text && frame.kind == TextKind.UNAVAILABLE.id) displayPage?.reasonChanged()
@@ -266,7 +278,7 @@ internal fun MainActivity.linkFrame(
             TextKind.MACROS.id -> list.listChanged()
             TextKind.MACRO_ICON.id -> list.iconArrived(state.lastIcon)
             TextKind.MACRO_OPEN.id, TextKind.MACRO_OPEN_MORE.id -> list.openChanged()
-            TextKind.MACRO_FOLDERS.id -> list.foldersChanged()
+            TextKind.MACRO_FOLDERS.id, TextKind.MACRO_PREVIEW.id -> list.foldersChanged()
         }
     }
 }

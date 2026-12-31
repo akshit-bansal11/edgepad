@@ -31,9 +31,6 @@ const limits = {
     "Un diseño de gamepad guardado con la 2.x se rechaza, no se migra",
   "docs.limits.layout2xBody":
     "Un diseño de 2.x no tiene asignaciones de controlador que migrar, así que migrar sería una mentira; el primer diseño integrado, ahora un controlador de verdad, ocupa su lugar. Las posiciones arrastradas se pierden, una vez. La antigua clave de diseño único se sigue leyendo una vez al actualizar, así que una disposición que ya está en la codificación de 3.0 pasa a ser la primera entrada de la biblioteca en vez de perderse con ella.",
-  "docs.limits.overlayTitle": "El modo superposición no está implementado",
-  "docs.limits.overlayBody":
-    "Un modo que dibuja solo las reglas sobre lo que haya en pantalla, mantenido vivo por un servicio en primer plano, está planeado y no existe. En el modo superposición no se puede reclamar nada frente a los gestos propios de Android, así que el gesto del asistente o el panel de notificaciones pueden robar los arrastres de las esquinas.",
   "docs.limits.backlightTitle": "Sin regla de retroiluminación del teclado",
   "docs.limits.backlightBody":
     "Se pidió. Windows no tiene una API general para la retroiluminación del teclado de una laptop: pasa por el controlador y la utilidad propios del fabricante. Iluminación dinámica de Windows solo cubre dispositivos RGB compatibles, y no se ha comprobado si el teclado de una laptop cualquiera lo es. Se deja abierto en vez de suponerlo.",
@@ -58,16 +55,13 @@ const limits = {
   "docs.limits.macAdHocTitle": "La app del Mac está firmada ad hoc y sin notarizar",
   "docs.limits.macAdHocBody":
     "El proyecto no tiene un Apple Developer ID, así que macOS rechaza la app en el primer arranque hasta que eliges «Abrir de todos modos», y trata cada versión nueva como una app distinta, así que el permiso de entrada hay que concederlo otra vez después de cada actualización. Comprueba el archivo zip con SHA256SUMS.txt.",
-  "docs.limits.macHardwareTitle": "La app del Mac no se ha ejecutado en un Mac real",
+  "docs.limits.macHardwareTitle": "La app de Mac se ha usado poco en un Mac real",
   "docs.limits.macHardwareBody":
-    "Se ha compilado y probado con pruebas unitarias en CI. Nada de lo que toca Bluetooth, la inyección de entrada, el audio o la pantalla se ha ejercitado en hardware, y todavía no tiene En reproducción, lectura de nivel ni controlador virtual.",
+    "Su primera ejecución en hardware real fue de un colaborador, en macOS 27, comunicada junto con el arreglo de su comprobación de cifrado. Más allá de la conexión que ese arreglo necesitaba, el código de entrada, audio y pantalla se compila y se prueba en CI, pero no se ha comunicado que funcione en un Mac. No tiene mando virtual.",
   "docs.limits.linuxHardwareTitle":
     "La app de Linux no se ha visto funcionando en una laptop Linux",
   "docs.limits.linuxHardwareBody":
     "Se ha compilado y probado con pruebas unitarias en CI. Nada de lo que toca BlueZ, uinput, el servidor de sonido, el área de notificaciones o la superposición de anotación se ha visto funcionando en una laptop Linux. Los atajos de vista de tareas, mostrar el escritorio, búsqueda, notificaciones y cambiar de escritorio se eligen por escritorio para GNOME y KDE y se escribieron de memoria; un escritorio que no sea ninguno de los dos los descarta, y en Wayland anotar se hace lo mejor que se puede porque el compositor puede ignorar la petición de la superposición de estar siempre encima. docs/LINUX.md enumera cada elemento sin verificar.",
-  "docs.limits.artifactSizesTitle": "Tamaño de los artefactos",
-  "docs.limits.artifactSizesBody":
-    "Edgepad.exe pesa unos 58,5 MB como archivo único comprimido, frente a unos 143 MB sin comprimir. Edgepad.apk pesa unos 2,3 MB con R8 desactivado, en su mayoría la biblioteca estándar de Kotlin. Tareas de seguimiento, no defectos.",
   "docs.limits.notGoalsTitle": "Lo que no es objetivo",
   "docs.limits.notGoalsBody":
     "Sin cuenta, sin servidor, sin telemetría y sin despliegue web: Edgepad se distribuye como apps nativas desde GitHub Releases y no hay nada que alojar. La conexión Bluetooth predeterminada no llega a otra habitación ni a internet, y no pretende hacerlo; la conexión Wi-Fi opcional se queda en la red local.",

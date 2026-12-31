@@ -85,6 +85,19 @@ final class DashboardHostTests: XCTestCase {
         host.dispose()
     }
 
+    func testTheWatchersSeeEveryPhonesPages() {
+        let parts = DashboardParts()
+        let first = newHost(parts)
+        let second = newHost(parts)
+
+        first.onWatch(IntegrationHost.widgetsBit)
+        second.onWatch(4)
+
+        XCTAssertEqual(parts.watchMask(), IntegrationHost.widgetsBit | 4)
+        second.dispose()
+        XCTAssertEqual(parts.watchMask(), IntegrationHost.widgetsBit)
+    }
+
     // Bits 2 and 4 were the weather widget and the GitHub screen: an older phone may still set them, and nothing
     // starts. A switch an older version saved names nothing either.
     func testTheReservedWatchBitsAndSwitchesDoNothing() {

@@ -28,6 +28,7 @@ import me.akshitbansal.edgepad.protocol.BlobKind
 import me.akshitbansal.edgepad.protocol.ControlId
 import me.akshitbansal.edgepad.protocol.Feature
 import me.akshitbansal.edgepad.video.CameraConsent
+import me.akshitbansal.edgepad.video.Consents
 import me.akshitbansal.edgepad.video.RemoteStreams
 import me.akshitbansal.edgepad.widget.OverlayWidgetHub
 import android.provider.Settings as SystemSettings
@@ -160,7 +161,7 @@ internal fun MainActivity.askNotifications(forced: Boolean = false) {
     val unanswered = !forced && !settings.sharingAsked
     if (granted || (askedNotifications && !forced) || permissionPending || inIntro() || unanswered) return
     askedNotifications = true
-    requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), REQUEST_NOTIFICATIONS)
+    askPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), REQUEST_NOTIFICATIONS)
 }
 
 /**
@@ -198,6 +199,7 @@ internal fun MainActivity.phoneNotifyChanged(on: Boolean) {
 internal fun MainActivity.openListenerSettings() {
     try {
         startActivity(Intent(SystemSettings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+        Consents.systemAsked(SystemSettings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
     } catch (e: ActivityNotFoundException) {
         openAppSettings()
     }
@@ -215,6 +217,7 @@ internal fun MainActivity.openNotificationSettings() {
             .putExtra(SystemSettings.EXTRA_APP_PACKAGE, packageName)
     try {
         startActivity(intent)
+        Consents.systemAsked(SystemSettings.ACTION_APP_NOTIFICATION_SETTINGS)
     } catch (e: ActivityNotFoundException) {
         openAppSettings()
     }

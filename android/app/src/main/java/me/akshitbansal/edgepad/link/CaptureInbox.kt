@@ -75,7 +75,7 @@ object CaptureInbox {
         chosen: CaptureTarget,
     ) {
         // The app's resolver, never an activity's: this object outlives every activity.
-        if (store == null) store = GalleryStore(context.applicationContext.contentResolver)
+        if (store == null) store = GalleryStore(context.applicationContext)
         target = chosen
     }
 

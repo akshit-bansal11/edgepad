@@ -74,7 +74,7 @@ internal sealed class SecurityWindow : Form
 
     // The phones scroll inside this panel, so the footer stays on screen however many there are.
     private readonly Panel phoneList = new() { AutoScroll = true };
-    private readonly List<(Label Name, FlatButton Forget, PhoneEntry Phone)> phoneRows = [];
+    private readonly List<(Label Name, Label Access, FlatButton Change, FlatButton Forget, PhoneEntry Phone)> phoneRows = [];
     private readonly RadioButton[] levels;
     private readonly Label[] notes;
     private readonly FlatButton setPin;
@@ -181,10 +181,14 @@ internal sealed class SecurityWindow : Form
     /// <summary>Lists the trusted phones again, after one was forgotten, and lays the window out for them.</summary>
     private void Refill()
     {
-        foreach (var (name, forget, _) in phoneRows)
+        foreach (var (name, access, change, forget, _) in phoneRows)
         {
             phoneList.Controls.Remove(name);
+            phoneList.Controls.Remove(access);
+            phoneList.Controls.Remove(change);
             phoneList.Controls.Remove(forget);
+            access.Dispose();
+            change.Dispose();
             name.Dispose();
             forget.Dispose();
         }
@@ -195,8 +199,13 @@ internal sealed class SecurityWindow : Form
             var name = new Label { AutoSize = false, Text = LastConnected.RowText($"{phone.Name} · {phone.Way}", phone.Last, DateTimeOffset.Now), AutoEllipsis = true, TextAlign = ContentAlignment.MiddleLeft };
             var forget = new FlatButton(Strings.Common_Forget, ButtonKind.Outline, palette) { Danger = true, AccessibleName = Strings.Security_ForgetPhoneName.Fill(phone.Name) };
             forget.Click += (_, _) => ConfirmForgetOne(phone);
-            phoneRows.Add((name, forget, phone));
+            var access = new Label { AutoSize = false, Text = phone.PlayerTwoOnly ? CoreStrings.Access_PlayerTwoLabel : CoreStrings.Access_FullLabel, AutoEllipsis = true, TextAlign = ContentAlignment.MiddleLeft };
+            var change = new FlatButton(phone.PlayerTwoOnly ? CoreStrings.Access_GiveFull : CoreStrings.Access_MakePlayerTwo, ButtonKind.Outline, palette) { AccessibleDescription = phone.Name };
+            change.Click += (_, _) => ChangeAccess(phone);
+            phoneRows.Add((name, access, change, forget, phone));
             phoneList.Controls.Add(name);
+            phoneList.Controls.Add(access);
+            phoneList.Controls.Add(change);
             phoneList.Controls.Add(forget);
         }
 
@@ -254,7 +263,7 @@ internal sealed class SecurityWindow : Form
         }
 
         // The list takes what the screen leaves after the footer, and scrolls past that, down to one row so Save and Cancel stay on screen.
-        var rowStep = S(Box + 4);
+        var rowStep = S(RowHeight + Box + 8);
         var footer = S(8) + S(Box) + S(18) + S(Box) + S(Pad);
         var frame = Height - ClientSize.Height;
         var room = Screen.FromControl(this).WorkingArea.Height - frame - y - footer;
@@ -265,13 +274,20 @@ internal sealed class SecurityWindow : Form
         phoneList.SetBounds(left, y, width, listHeight);
         var inner = width - (wanted > listHeight ? SystemInformation.VerticalScrollBarWidth : 0);
         var rowY = 0;
-        foreach (var (name, forget, _) in phoneRows)
+        foreach (var (name, access, change, forget, _) in phoneRows)
         {
             name.Font = Theme.Font(Theme.Scale(14f, DeviceDpi), Weight.Regular);
             name.ForeColor = palette.Ink;
             name.BackColor = palette.Card;
-            forget.SetBounds(inner - forget.FitWidth(DeviceDpi), rowY, forget.FitWidth(DeviceDpi), S(Box));
-            name.SetBounds(0, rowY, forget.Left - S(8), S(Box));
+            // Who on the first line; what it may do, and the buttons, on the second.
+            var second = rowY + S(RowHeight);
+            name.SetBounds(0, rowY, inner, S(RowHeight));
+            forget.SetBounds(inner - forget.FitWidth(DeviceDpi), second, forget.FitWidth(DeviceDpi), S(Box));
+            change.SetBounds(forget.Left - S(8) - change.FitWidth(DeviceDpi), second, change.FitWidth(DeviceDpi), S(Box));
+            access.Font = name.Font;
+            access.ForeColor = palette.Dim;
+            access.BackColor = palette.Card;
+            access.SetBounds(0, second, Math.Max(0, change.Left - S(8)), S(Box));
             rowY += rowStep;
         }
 
@@ -293,7 +309,8 @@ internal sealed class SecurityWindow : Form
 
         for (var i = 0; i < phoneRows.Count; i++)
         {
-            phoneRows[i].Forget.TabIndex = i;
+            phoneRows[i].Change.TabIndex = i * 2;
+            phoneRows[i].Forget.TabIndex = (i * 2) + 1;
         }
 
         ClientSize = new Size(S(DialogWidth), save.Bottom + S(Pad));
@@ -392,6 +409,29 @@ internal sealed class SecurityWindow : Form
         phones.ForgetOne(this, phone);
 
         // After this Click returns: Refill disposes the Forget button that raised it.
+        BeginInvoke(Refill);
+    }
+
+    /// <summary>Full control is given only on a second yes; taking it away is at once.</summary>
+    private void ChangeAccess(PhoneEntry phone)
+    {
+        if (phone.PlayerTwoOnly && !Ask.Confirm(
+            this,
+            $"{CoreStrings.Access_GiveFullAsk.Fill(phone.Name)}\n\n{CoreStrings.Access_Full}",
+            Strings.Security_Title,
+            MessageBoxIcon.Warning,
+            CoreStrings.Access_GiveFull,
+            Strings.Common_Cancel))
+        {
+            return;
+        }
+
+        if (!trust.SetPlayerTwoOnly(phone.Address, !phone.PlayerTwoOnly))
+        {
+            Ask.Message(this, CoreStrings.Access_NotSaved, Strings.Security_Title, MessageBoxIcon.Error);
+        }
+
+        // After this Click returns: Refill disposes the button that raised it.
         BeginInvoke(Refill);
     }
 

@@ -65,8 +65,6 @@
   {"id": "room-tone", "line": 19, "gain": -6.0, "until": {"line": 19, "off": 0.5}},
   {"id": "soft-chime", "line": 19, "word": "ends", "off": 0.3},
   {"id": "line-draw", "line": 20, "word": "straight"},
-  {"id": "riser", "line": 22, "word": "coming", "off": 0.2},
-  {"id": "shine", "line": 22, "word": "access", "off": 0.3},
-  {"id": "logo-pop", "line": 23, "word": "edgepad"},
-  {"id": "title-thump", "line": 23, "word": "free"}
+  {"id": "logo-pop", "line": 22, "word": "edgepad"},
+  {"id": "title-thump", "line": 22, "word": "free"}
 ]

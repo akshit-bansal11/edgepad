@@ -16,6 +16,7 @@ import me.akshitbansal.edgepad.update.Installer
 import me.akshitbansal.edgepad.update.UpdateJob
 import me.akshitbansal.edgepad.update.UpdateNotice
 import me.akshitbansal.edgepad.update.Updates
+import me.akshitbansal.edgepad.video.Consents
 import kotlin.concurrent.thread
 
 // The update check, its row in Settings and the install, as extensions on the activity.
@@ -163,19 +164,11 @@ internal fun MainActivity.openInstallSettings() {
     val page = Uri.fromParts("package", packageName, null)
     try {
         startActivity(Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, page))
+        Consents.systemAsked(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES)
     } catch (e: ActivityNotFoundException) {
         Log.w("Edgepad", "No activity for the install permission", e)
         openAppSettings()
     }
-}
-
-internal fun MainActivity.showLicences() {
-    AlertDialog
-        .Builder(this)
-        .setTitle(R.string.licences_title)
-        .setMessage(R.string.licences_body)
-        .setPositiveButton(R.string.editor_done, null)
-        .showOver(findViewById<View>(android.R.id.content))
 }
 
 /** From Android 13 the system confirms a copy itself, so the toast is only for older phones. */

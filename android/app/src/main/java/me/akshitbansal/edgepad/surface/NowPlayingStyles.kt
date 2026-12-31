@@ -7,6 +7,7 @@ import android.graphics.Path
 import android.graphics.RectF
 import android.graphics.Typeface
 import me.akshitbansal.edgepad.ALPHA_SHIFT
+import kotlin.math.ceil
 
 /** What one now-playing draw shows; one holder, overwritten before each draw, so drawing allocates nothing. */
 internal class NowPlayingData {
@@ -14,6 +15,9 @@ internal class NowPlayingData {
     var titleLine = ""
     var subLine = ""
     var titleSize = 0f
+
+    /** How many tile units the card is wider than designed, for a long title. */
+    var extra = 0f
     var fraction = 0f
     var scrubbing = false
     var noProgress = false
@@ -70,6 +74,37 @@ internal class NowPlayingStyles(
     private var blockLeft = 0f
     private var blockWidth = 0f
 
+    /**
+     * How many tile units wider than designed [look]'s card would have to be to show [title] and [sub] whole at
+     * their full size; 0 when they already fit.
+     */
+    fun wanted(
+        look: OverlayLook,
+        title: String,
+        sub: String,
+    ): Float {
+        if (look !== resolved) {
+            kit.resolve(look)
+            resolved = look
+        }
+        val style = look.style
+        val g = NowPlayingTiles.geometry(look)
+        val titleWeight = if (style == BIG_TITLE || style == WORDS) Weight.BLACK else Weight.BOLD
+        val wide = width(title, g.titleSize, kit.face(look, titleWeight), Float.MAX_VALUE)
+        val under = if (g.line) width(sub, g.lineSize, kit.face(look, Weight.REGULAR), Float.MAX_VALUE) else 0f
+        val room = g.titleRight - g.titleLeft
+        // The styles whose one-line layout puts the app line on the title's row.
+        val oneRow = look.layout == OverlayLayout.ONE_LINE && style in intArrayOf(0, BIG_TITLE, STRIP, WORDS)
+        val short =
+            when {
+                !g.line -> wide - room
+                oneRow -> maxOf(wide + BIG_GAP + under - room, under / SUB_SHARE - room)
+                else -> maxOf(wide - room, under - (g.lineRight - g.lineLeft))
+            }
+        // In steps, so a title a hair wider than the last does not move the card.
+        return if (short <= 0f) 0f else ceil(short / GROW_STEP) * GROW_STEP
+    }
+
     fun draw(
         canvas: Canvas,
         box: RectF,
@@ -82,7 +117,7 @@ internal class NowPlayingStyles(
             resolved = look
         }
         val style = look.style
-        val g = NowPlayingTiles.geometry(look)
+        val g = NowPlayingTiles.geometry(look, data.extra)
         // Words only draws its title in the accent, as it always has.
         titleInk =
             if (style == WORDS) kit.partColour(look, ACCENT, kit.accent) else kit.partColour(look, TITLE, kit.ink)
@@ -630,6 +665,9 @@ internal class NowPlayingStyles(
         /** Gaps between title and app line on one row: Full and Strip, Big title, Words only. */
         const val ROW_GAP = 8f
         const val BIG_GAP = 10f
+
+        /** The units the card grows by at a time. */
+        const val GROW_STEP = 8f
         const val WORDS_GAP = 12f
 
         /** The mini pill's panel, as a share of the panel colour's own strength. */

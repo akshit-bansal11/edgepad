@@ -14,6 +14,7 @@ import me.akshitbansal.edgepad.Settings
 import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.surface.DialKind
 import me.akshitbansal.edgepad.surface.Perimeter
+import me.akshitbansal.edgepad.video.Consents
 import kotlin.math.roundToInt
 import android.provider.Settings as SystemSettings
 
@@ -55,11 +56,12 @@ object DialFeelScreen {
                 clipToOutline = true
                 addView(preview)
             }
-        return ui.page(ui.bar("", onBack, backLabel = ui.string(R.string.settings_dials))) {
-            largeTitle(ui.string(R.string.dial_feel_title))
+        val bar = ui.bar("", onBack, backLabel = ui.string(R.string.settings_dials))
+        return ui.page(bar, title = ui.string(R.string.dial_feel_title)) {
             columns(
                 { fill { preview.show(settings.dialLength, settings.dialHeight) } },
-                { add(frame, Space.L, ui.dp(PREVIEW_DP)) },
+                // Sideways the preview starts level with the first card.
+                { add(frame, if (ui.landscape) 0f else Space.L, ui.dp(PREVIEW_DP)) },
             )
         }
     }
@@ -172,6 +174,7 @@ object DialFeelScreen {
             Intent(SystemSettings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + context.packageName))
         try {
             context.startActivity(intent)
+            Consents.systemAsked(SystemSettings.ACTION_MANAGE_OVERLAY_PERMISSION)
         } catch (e: ActivityNotFoundException) {
             Log.w("DialFeelScreen", "no screen for the overlay permission", e)
         }

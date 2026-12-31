@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="controls_displays">Telas</string>
   <string name="display_needs_network">Requer Wi-Fi ou USB</string>
   <string name="display_screen">Tela do notebook</string>
   <string name="display_connecting">Conectando…</string>
@@ -22,4 +21,10 @@
   <string name="display_uses_title">Mostrar a tela deste telefone</string>
   <string name="display_uses_body">Envia a tela deste telefone ao notebook, somente depois que você toca no botão e aceita o aviso do Android, com uma notificação para parar.</string>
   <string name="display_window_busy">A janela do notebook está mostrando outra coisa</string>
+  <string name="display_sound">Som do notebook</string>
+  <string name="display_sound_on">Ativado</string>
+  <string name="display_sound_off">Desativado</string>
+  <string name="display_sharing_sound">Mostrando este celular e enviando o som</string>
+  <string name="uses_perm_sound_title">Som deste celular</string>
+  <string name="uses_perm_sound_body">Envia o que o celular toca, somente enquanto a tela é compartilhada e o notebook pede. O microfone nunca é aberto.</string>
 </resources>

@@ -33,7 +33,7 @@ const decisions = {
     "Beide testsuites lezen protocol/frames.txt en protocol/actions.txt tijdens het uitvoeren, zodat één bestand controles in twee codebases aanstuurt en een eenzijdige codec-wijziging een test laat falen. Platte tekst in plaats van JSON omdat org.json een stub is die fouten gooit in JVM-unittests.",
   "docs.decisions.viewsQ": "Waarom platformweergaven op Android in plaats van Compose?",
   "docs.decisions.viewsA":
-    "AGP 9 compileert Kotlin zelf en de migratiegids zegt niets over de Compose-compilerplug-in daaronder. Het bedieningsvlak moet hoe dan ook een eigen View zijn, voor ruwe MotionEvents en ongebufferde verwerking. Het resultaat is dat JUnit de enige afhankelijkheid van de app is.",
+    "AGP 9 compileert Kotlin zelf en de migratiegids zegt niets over de Compose-compilerplugin. Het bedieningsvlak moet sowieso een eigen View zijn, voor ruwe MotionEvents en ongebufferde aflevering. Het resultaat is dat de app heel weinig afhankelijkheden nodig heeft.",
   "docs.decisions.trustQ":
     "Waarom vertrouwen bij eerste gebruik in plaats van een koppelcode?",
   "docs.decisions.trustA":
@@ -81,7 +81,7 @@ const decisions = {
   "docs.decisions.themeQ":
     "Waarom gebruikt het thema de donkere modus per app van het systeem?",
   "docs.decisions.themeA":
-    "UiModeManager.setApplicationNightMode wordt door het systeem onthouden, zodat Edgepad er zelf geen voorkeur voor opslaat. Het bedieningsvlak is zwart op wit of wit op zwart; er zit geen accentkleur in het product.",
+    "Het systeem onthoudt UiModeManager.setApplicationNightMode, dus vanaf Android 12 noteert Edgepad alleen wat je koos. Het vlak is zwart op wit of wit op zwart, met één accentkleur.",
   "docs.decisions.singleinstanceQ":
     "Waarom vraagt een nieuw laptopexemplaar het oude om af te sluiten?",
   "docs.decisions.singleinstanceA":

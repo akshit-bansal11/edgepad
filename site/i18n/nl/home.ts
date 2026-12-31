@@ -5,7 +5,7 @@ const home = {
   "hero.pill": "Telefoon · Bluetooth, Wi-Fi, USB · Windows, Mac, Linux",
   "hero.title": "Je laptop, vanaf de andere kant van de kamer.",
   "hero.lede":
-    "Edgepad maakt van een Android-telefoon een touchpad, een media-afstandsbediening en een bedieningspaneel voor een Windows-, Mac- of Linux-laptop, via een rechtstreekse Bluetooth-verbinding zonder iets ertussen; Wi-Fi en USB zijn optioneel. De twee koppelen één keer, net als een headset, en praten daarna rechtstreeks met elkaar.",
+    "Edgepad maakt van een Android-telefoon een touchpad, een mediaafstandsbediening en een bedieningspaneel voor een Windows-, Mac- of Linux-laptop, via een directe Bluetooth-verbinding zonder iets ertussen; wifi en USB zijn optioneel. Je koppelt ze één keer, zoals een headset, en daarna praten ze rechtstreeks. Via wifi of USB kan elk ook het scherm van de ander tonen of diens camera gebruiken, waar de laptop dat ondersteunt.",
   "hero.download": "Download",
   "hero.docs": "Lees de documentatie",
   "hero.source": "Broncode",
@@ -20,12 +20,12 @@ const home = {
   "facts.protocol": "Protocol",
   "facts.protocolValue": "Versie {protocol}",
   "facts.phone": "Telefoon",
-  "facts.phoneValue": "Kotlin, Android 10+",
+  "facts.phoneValue": "Kotlin, Android 9+",
   "facts.laptop": "Laptop",
   "facts.laptopValue": "Windows, Mac en Linux",
 
   "demo.eyebrow": "Demo, 2:35",
-  "demo.title": "Elke functie, in minder dan drie minuten.",
+  "demo.title": "Een rondleiding door een eerdere versie, in minder dan drie minuten.",
   "demo.captions": "Engels (gelijk aan de ondertiteling in beeld)",
   "demo.fallback": "Demovideo downloaden",
   "demo.chaptersNav": "Demohoofdstukken",
@@ -39,7 +39,6 @@ const home = {
   "demo.chapter.developers": "Voor ontwikkelaars",
   "demo.chapter.small": "Kleine details",
   "demo.chapter.straight": "Eerlijk verhaal",
-  "demo.chapter.next": "Verder",
   "demo.chapter.get": "Downloaden",
 
   "setup.eyebrow": "Opstelling van de ontwikkelaar",
@@ -72,7 +71,7 @@ const home = {
     "Een volledig schermtoetsenbord. Houd de modificatietoetsen ingedrukt of tik erop. Het opent liggend.",
   "feature.files.title": "Bestanden verzenden",
   "feature.files.body":
-    "Zet een bestand of een map beide kanten op, zonder limiet via Wi-Fi en USB en tot 2 GB via Bluetooth, vanuit Bediening › Bestand verzenden, het deelmenu of het meldingsgebied en Verzenden naar op de laptop. Meerdere bestanden gaan één voor één en een onderbroken overdracht wordt hervat.",
+    "Verplaats een bestand of map in beide richtingen, elke grootte via wifi en USB en tot 2 GB via Bluetooth, via Bediening › Sturen, het deelmenu, of het systeemvak en ‘Kopiëren naar’ op de laptop. Meerdere bestanden gaan na elkaar, en een onderbroken overdracht gaat verder.",
   "feature.presenter.title": "Presentator en laserpen",
   "feature.presenter.body":
     "Volgende en vorige dia vanaf de telefoon, ook met de volumeknoppen. Het laserveld tekent een rode stip op de laptop en laat niets achter.",
@@ -84,10 +83,10 @@ const home = {
     "De laatste kopieën van de laptop en de telefoon. Tik op een item om het opnieuw te versturen. Windows heeft ook een klembordpaneel via Win+Alt+V.",
   "feature.overlays.title": "Overlays",
   "feature.overlays.body":
-    "Klok, statistieken, netwerk en nu aan het spelen staan achter het touchpad en vangen nooit een aanraking op, elk in 10 of meer stijlen. Instellingen voor bedieningsvlak › Weergave › Overlays.",
+    "Klok, statistieken, netwerk en nu aan het spelen liggen achter het touchpad en vangen nooit een aanraking op, elk in 10 of meer stijlen. Instellingen › Uiterlijk en gevoel › Overlays.",
   "feature.profiles.title": "App-profielen",
   "feature.profiles.body":
-    "Regelaars en gebaren schakelen mee met de app die op de laptop vooraan staat. Staat standaard uit. Windows, Mac en Linux met X11.",
+    "Regelaars en gebaren wisselen mee met de app op de voorgrond van de laptop. Automatische profielen staan standaard aan. Windows, Mac en Linux met X11.",
   "feature.airMouse.title": "Luchtmuis",
   "feature.airMouse.body":
     "Kantel de telefoon om de aanwijzer te verplaatsen terwijl een vinger op het touchpad rust. Het stopt zodra je je vinger optilt.",
@@ -105,8 +104,8 @@ const home = {
     "De telefoon biedt Later en Deze versie overslaan. Windows, Mac en Linux controleren een ondertekende lijst met bestandshashes voordat ze zichzelf vervangen.",
   "feature.notifications.title": "Laptopmeldingen",
   "feature.notifications.body":
-    "Toon de meldingen van de laptop op de telefoon. Staat standaard uit, en voorlopig alleen voor Linux.",
-  "feature.ai.title": "Voor ontwikkelaars: AI-scherm",
+    "Toon de meldingen van een Windows- of Linux-laptop op de telefoon, en die van de telefoon op de laptop. Beide staan uit tot je ze aanzet.",
+  "feature.ai.title": "Voor ontwikkelaars: Ontwikkelaarsscherm",
   "feature.ai.body":
     "Optioneel, staat uit tot je het koppelt in het venster Integraties op de laptop. Bekijk limieten en uitgaven voor Claude Code-, Codex-, Gemini CLI- en OpenCode-sessies en keur hun verzoeken goed vanaf de telefoon.",
   "feature.uses.title": "Wat Edgepad gebruikt",
@@ -149,7 +148,7 @@ const home = {
   "how.eyebrow": "Hoe het werkt",
   "how.title": "Twee programma’s, één naad, niets ertussen.",
   "how.lede":
-    "De alternatieven zijn een afstandsbedieningsapp die alleen mediatoetsen stuurt, of een app voor extern bureaublad die het hele scherm streamt en een account en een omweg over het netwerk vraagt om het volume aan te passen. Edgepad is geen van beide.",
+    "De gebruikelijke alternatieven zijn een afstandsbedieningsapp die alleen mediatoetsen stuurt, of een extern-bureaubladapp die een account en een server wil om het volume te wijzigen. Edgepad is eerst een bedieningsvlak: scherm- en camerabeelden zijn extra’s tussen je eigen twee apparaten.",
   "how.pair.title": "Koppel één keer, net als een headset",
   "how.pair.body":
     "Koppel de telefoon in de eigen Bluetooth-instellingen van de laptop en bevestig de code aan beide kanten. Er is geen account. Wi-Fi en USB zijn optioneel, staan uit tot je ze aanzet in het menu van de laptop en gebruiken een eenmalige koppelcode. De laptop vraagt één keer NAAM vertrouwen?; je kunt een telefoon later vergeten in Beveiliging….",
@@ -174,7 +173,7 @@ const home = {
     "Kaders gaan naar de laptop. Volume, dempen, helderheid en wat er speelt komen terug.",
 
   "figure.label":
-    "Het bedieningsvlak van de telefoon: een regelaar om elk van de vier hoeken, drie knoppen bovenaan, de media-onderdelen in het midden en het touchpad dat de rest vult.",
+    "Het bedieningsvlak van de telefoon: een regelaar om elk van de vier hoeken, vier knoppen bovenaan, de mediaonderdelen in het midden en het touchpad op al het andere.",
   "figure.title": "Het bedieningsvlak van de telefoon",
   "figure.volume": "VOL",
   "figure.brightness": "HELD",
@@ -189,13 +188,13 @@ const home = {
   "limits.link":
     "De standaardverbinding is Bluetooth, dus beide kanten hebben het nodig en het reikt niet tot een andere kamer of over internet. Wi-Fi- en USB-verbindingen zijn optioneel, getest met één Android-telefoon en één Windows-laptop, niet met een Mac- of Linux-laptop.",
   "limits.testing":
-    "Mac en Linux worden nog getest. Gebruik ze op eigen risico. 5.0.0 is getest op een Android-telefoon en een Windows-laptop; de Mac- en Linux-apps zijn gecontroleerd door geautomatiseerde tests in CI en niet bevestigd op een apparaat, en de Linux arm64-build is nog nooit op een apparaat uitgevoerd.",
+    "Mac en Linux zijn nog in testfase. Gebruik op eigen risico. De apps voor Android-telefoon en Windows-laptop zijn op echte apparaten gebruikt; de Mac- en Linux-apps worden vooral met automatische tests in CI gecontroleerd, en de Linux arm64-build is nooit op een apparaat gedraaid.",
   "limits.release":
-    "Telefoon en laptop moeten uit dezelfde release komen. Een 5.x-helft weigert een 4.x-helft en geeft aan welke kant moet worden bijgewerkt.",
+    "Telefoon en laptop moeten uit dezelfde release komen. Een 6.x-helft spreekt protocol 7, weigert een oudere helft en zegt welke kant moet worden bijgewerkt.",
   "limits.system":
-    "Sommige functies zijn afhankelijk van het systeem: laptopmeldingen werken alleen op Linux, app-profielen op Windows, Mac en Linux met X11, en het klembordpaneel Win+Alt+V op Windows.",
+    "Sommige functies hangen van het systeem af: de telefoon toont laptopmeldingen alleen van Windows en Linux, op Android 9 kan de telefoon zijn geluid niet naar de laptop sturen, app-profielen werken op Windows, Mac en Linux met X11, en het klembordpaneel met Win+Alt+V is van Windows. Op Windows 10 is de webcam een camera die Zoom, Teams en browsers zien, maar de Camera-app van Windows niet.",
   "limits.requirements":
-    "Het laptopgedeelte vereist Windows 10 versie 2004 of nieuwer (64-bit), macOS 13 of nieuwer, of een 64-bit Linux-laptop met BlueZ. Het telefoongedeelte vereist Android 10 of nieuwer.",
+    "Het laptopgedeelte vereist Windows 10 versie 2004 of nieuwer (64-bit), macOS 13 of nieuwer, of een 64-bit Linux-laptop met BlueZ. Het telefoongedeelte vereist Android 9 of nieuwer.",
   "limits.unsigned":
     "Edgepad.exe is niet ondertekend met een codecertificaat, dus SmartScreen geeft de eerste keer dat je het uitvoert een waarschuwing.",
   "limits.gamepad":
@@ -242,7 +241,7 @@ const home = {
   "get.laptopStep4":
     "Optioneel: installeer ViGEmBus als je wilt dat de gamepad een echte controller aanstuurt. Al het andere werkt ook zonder.",
   "get.phone": "Telefoon",
-  "get.phoneRequirement": "Android 10+",
+  "get.phoneRequirement": "Android 9+",
   "get.phoneStep1":
     "Download en open het. Als de browser of Android waarschuwt, sta het dan toe: Toch downloaden, daarna Instellingen om installeren toe te staan, en vervolgens Toch installeren als Play Protect erom vraagt.",
   "get.phoneStep2":

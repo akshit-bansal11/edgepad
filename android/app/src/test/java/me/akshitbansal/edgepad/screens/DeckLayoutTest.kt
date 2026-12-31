@@ -55,6 +55,20 @@ class DeckLayoutTest {
     }
 
     @Test
+    fun dotsFitUntilTheyWouldRunOffTheRow() {
+        assertTrue(DeckLayout.dotsFit(pages = 18, dot = 10, across = 350))
+        assertFalse(DeckLayout.dotsFit(pages = 19, dot = 10, across = 350))
+    }
+
+    @Test
+    fun aChosenGridMustFitAcrossAsWellAsDown() {
+        assertTrue(DeckLayout.gridFits(count = 15, rows = 3, across = 272, down = 160, touch = 48, gap = 8))
+        assertFalse(DeckLayout.gridFits(count = 15, rows = 1, across = 312, down = 600, touch = 48, gap = 8))
+        assertFalse(DeckLayout.gridFits(count = 15, rows = 5, across = 312, down = 200, touch = 48, gap = 8))
+        assertFalse(DeckLayout.gridFits(count = 15, rows = 6, across = 312, down = 600, touch = 48, gap = 8))
+    }
+
+    @Test
     fun iconSideIsTheZoomedBoxAndNeverUnderTheFloor() {
         assertEquals(400, DeckLayout.iconSide(box = 400, zoom = 1f, minPx = 32))
         assertEquals(160, DeckLayout.iconSide(box = 400, zoom = 0.4f, minPx = 32))
@@ -190,5 +204,20 @@ class DeckLayoutTest {
         assertEquals(listOf(1, 2, 3, 4, 0), DeckLayout.moveShown(order, shown, 0, 2))
         assertEquals(listOf(4, 0, 1, 2, 3), DeckLayout.moveShown(order, shown, 2, 0))
         assertEquals(order, DeckLayout.moveShown(order, shown, 0, 3))
+    }
+
+    @Test
+    fun anOrderSavedWithDisplaysKeepsItsPlaceForMirror() {
+        val stored = listOf("power", "display", "keyboard")
+        val split = listOf("power", "mirror", "camera", "second_screen", "keyboard")
+        assertEquals(split, DeckLayout.splitDisplays(stored))
+        assertEquals(split, DeckLayout.splitDisplays(split))
+    }
+
+    @Test
+    fun hiddenDisplaysHidesAllThree() {
+        val three = setOf("mirror", "camera", "second_screen")
+        assertEquals(three, DeckLayout.splitDisplaysHidden(setOf("display")))
+        assertEquals(setOf("camera"), DeckLayout.splitDisplaysHidden(setOf("camera")))
     }
 }

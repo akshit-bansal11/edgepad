@@ -9,8 +9,8 @@ namespace Edgepad.Streaming;
 /// or a session that is not the active one, is locked; so is no answer about the lock at all. A locker none of them knows
 /// of is caught by the viewing bar's probe, which sees its full-screen window over the bar.
 /// </summary>
-// ponytail: three calls on every ask and no cache; a service that hangs costs its 2 s deadline each time. Cache the
-// picture path (at most 250 ms) if a desktop shows it.
+// ponytail: the input path holds an answer for 250 ms, and leaves out for 10 s a screen saver that took 1 s or more, so
+// one that hangs costs its 2 s deadline once in 10 s, not on every movement. Pictures pass no hold and ask every one, every time.
 internal sealed class ScreenLock : IDisposable
 {
     private readonly Bus system = Bus.OnSystem();
@@ -18,20 +18,45 @@ internal sealed class ScreenLock : IDisposable
     private readonly Func<Dictionary<string, VariantValue>?> session;
     private readonly Func<bool?>[] savers;
 
-    public ScreenLock()
+    private const long SlowMs = 1000;
+    private const long LeftOutMs = 10_000;
+
+    private readonly long holdMs;
+    private readonly Func<long> clock;
+    private readonly long[] leftOutUntil;
+    private readonly Lock gate = new();
+    private (bool? Locked, long Until)? held;
+
+    // Under gate: whether each screen saver's last real answer was locked. It counts until that saver says otherwise.
+    private readonly bool[] saidLocked;
+
+    public ScreenLock(long holdMs = 0)
     {
+        this.holdMs = holdMs;
+        clock = () => Environment.TickCount64;
         session = () => SessionWatch.Read(system);
         savers =
         [
             () => Saver("org.freedesktop.ScreenSaver", "/org/freedesktop/ScreenSaver"),
             () => Saver("org.gnome.ScreenSaver", "/org/gnome/ScreenSaver"),
         ];
+        leftOutUntil = new long[savers.Length];
+        saidLocked = new bool[savers.Length];
     }
 
     internal ScreenLock(Func<Dictionary<string, VariantValue>?> session, params Func<bool?>[] savers)
+        : this(0, () => Environment.TickCount64, session, savers)
     {
+    }
+
+    internal ScreenLock(long holdMs, Func<long> clock, Func<Dictionary<string, VariantValue>?> session, params Func<bool?>[] savers)
+    {
+        this.holdMs = holdMs;
+        this.clock = clock;
         this.session = session;
         this.savers = savers;
+        leftOutUntil = new long[savers.Length];
+        saidLocked = new bool[savers.Length];
     }
 
     public bool Locked() => Ask() != false;
@@ -47,8 +72,46 @@ internal sealed class ScreenLock : IDisposable
     /// <summary>True when locked, false when something says it is not and nothing says it is, null when nothing answers.</summary>
     private bool? Ask()
     {
+        lock (gate)
+        {
+            if (held is { } last && clock() < last.Until)
+            {
+                return last.Locked;
+            }
+
+            var answer = AskNow();
+            held = holdMs > 0 ? (answer, clock() + holdMs) : null;
+            return answer;
+        }
+    }
+
+    private bool? Timed(int saver)
+    {
+        var start = clock();
+        bool? answer = null;
+        if (start >= leftOutUntil[saver])
+        {
+            answer = savers[saver]();
+            // Only the held asker leaves one out: a one-off question is about to show or capture the screen.
+            if (holdMs > 0 && clock() - start >= SlowMs)
+            {
+                leftOutUntil[saver] = clock() + LeftOutMs;
+            }
+        }
+
+        if (answer is { } said)
+        {
+            saidLocked[saver] = said;
+        }
+
+        // Skipped or unanswered never turns "locked" into "unlocked".
+        return answer ?? (saidLocked[saver] ? true : null);
+    }
+
+    private bool? AskNow()
+    {
         var properties = session();
-        bool?[] answers = [SessionWatch.LockedOf(properties), .. savers.Select(saver => saver())];
+        bool?[] answers = [SessionWatch.LockedOf(properties), .. Enumerable.Range(0, savers.Length).Select(Timed)];
         if (SessionWatch.ActiveOf(properties) == false || answers.Contains(true))
         {
             return true;

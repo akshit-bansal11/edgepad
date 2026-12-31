@@ -67,7 +67,7 @@
     <value>Wi-Fi o USB</value>
   </data>
   <data name="Pairing_Mismatched" xml:space="preserve">
-    <value>Il codice di associazione non corrispondeva. Non è stato associato nulla.</value>
+    <value>Il codice di associazione non corrispondeva. Non è stato associato nulla. Ricomincia dal telefono.</value>
   </data>
   <data name="Pairing_TimedOut" xml:space="preserve">
     <value>Tempo scaduto. Non è stato associato nulla. Ricomincia dal telefono.</value>
@@ -115,5 +115,44 @@ Scansiona solo un codice che hai visto comparire sul tuo portatile.</value>
   </data>
   <data name="Send_TooManyItems" xml:space="preserve">
     <value>Vengono inviati solo i primi {0} elementi alla volta. Invia gli altri dopo.</value>
+  </data>
+  <data name="Access_Full" xml:space="preserve">
+    <value>Questo telefono può usare tastiera e mouse, vedere lo schermo e inviare file.</value>
+  </data>
+  <data name="Access_PlayerTwo" xml:space="preserve">
+    <value>Questo telefono può fare solo da secondo gamepad.</value>
+  </data>
+  <data name="Access_FullLabel" xml:space="preserve">
+    <value>Controllo completo</value>
+  </data>
+  <data name="Access_PlayerTwoLabel" xml:space="preserve">
+    <value>Solo giocatore 2</value>
+  </data>
+  <data name="Access_GiveFull" xml:space="preserve">
+    <value>Dai il controllo completo</value>
+  </data>
+  <data name="Access_MakePlayerTwo" xml:space="preserve">
+    <value>Limita a giocatore 2</value>
+  </data>
+  <data name="Access_GiveFullAsk" xml:space="preserve">
+    <value>Dare il controllo completo a {0}?</value>
+  </data>
+  <data name="Access_NotSaved" xml:space="preserve">
+    <value>Non è stato possibile salvare la modifica nel file dei telefoni autorizzati.</value>
+  </data>
+  <data name="Pairing_FullControl" xml:space="preserve">
+    <value>Non associato. Questo telefono è già associato con il controllo completo.</value>
+  </data>
+  <data name="Pairing_Replaces" xml:space="preserve">
+    <value>Sostituisce il telefono già associato.</value>
+  </data>
+  <data name="Pairing_ReplacesNamed" xml:space="preserve">
+    <value>Sostituisce il telefono già associato: {0}.</value>
+  </data>
+  <data name="Plugin_Rename" xml:space="preserve">
+    <value>Rinomina il file di Edgepad in modo che il nome contenga solo lettere, numeri, spazi, punti e trattini, poi ricollega.</value>
+  </data>
+  <data name="Approval_OutsideSandbox" xml:space="preserve">
+    <value>Chiede di essere eseguito fuori dalla sandbox</value>
   </data>
 </root>

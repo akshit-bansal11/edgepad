@@ -30,6 +30,31 @@ public sealed class StrokeBoardTests
     }
 
     [Fact]
+    public void ErasedInkIsForgottenPastABoardsWorth()
+    {
+        var board = Started();
+        var rounds = (StrokeBoard.MaxPointsPerBoard / StrokeBoard.MaxPointsPerStroke) + 2;
+        for (var round = 0; round < rounds; round++)
+        {
+            Assert.True(board.SetTool(StrokeTool.Pen));
+            Assert.True(board.Pen(100, 100, Down));
+            for (var point = 1; point < StrokeBoard.MaxPointsPerStroke; point++)
+            {
+                board.Pen(100, 100, Move);
+            }
+
+            board.Pen(100, 100, Up);
+            Assert.True(board.SetTool(StrokeTool.Eraser));
+            Draw(board, 100, 100, 100, 100);
+            Assert.Empty(board.Strokes);
+        }
+
+        Assert.InRange(board.UndoSteps, 1, (rounds * 2) - 1);
+        Assert.True(board.Undo());
+        Assert.Single(board.Strokes);
+    }
+
+    [Fact]
     public void ActionsBeginEndAndPickTools()
     {
         var board = new StrokeBoard();

@@ -11,9 +11,6 @@ internal sealed partial class Session
 {
     private const byte LaptopCameraStream = 4;
 
-    // The owner pressed Stop on the camera's card: this session is shown it no more.
-    private volatile bool cameraBlocked;
-
     private LaptopCamera Lens => LaptopCamera.In(pin.Folder);
 
     // Named only while it can be used: a network link, a window for the card, the switch on and a camera there.
@@ -30,8 +27,6 @@ internal sealed partial class Session
                 stop => CameraCard.Show(ui, link.Label, stop),
                 CameraCapture.Open,
                 (width, height, bitrate) => H264Encoder.TryCreate(width, height, 30, bitrate)),
-            () => cameraBlocked = true,
-            () => cameraBlocked,
             () => !Holds(socket, LaptopCameraStream),
             socket.Dispose,
             socket.ended.Token).Run();
@@ -47,7 +42,7 @@ internal sealed partial class Session
 
         private CameraCard(SynchronizationContext ui) => this.ui = ui;
 
-        public bool InView => bar is { } shown && Screen.PrimaryScreen is { } screen && ViewingBar.Probe(shown.Window, screen.Bounds).Shown;
+        public bool InView => bar is { } shown && Screen.PrimaryScreen is { } screen && (shown.PutAway || ViewingBar.Probe(shown.Window, screen.Bounds).Shown);
 
         public static CameraCard? Show(SynchronizationContext ui, string phone, Action stop)
         {
@@ -58,7 +53,7 @@ internal sealed partial class Session
                 {
                     try
                     {
-                        card.bar = new ViewingBar(phone, stop, cross: true, says: string.Format(CultureInfo.CurrentCulture, Using, phone), below: 1);
+                        card.bar = new ViewingBar(phone, stop, cross: true, says: string.Format(CultureInfo.CurrentCulture, Using, phone), below: 1, hardwareOnly: true);
                         card.bar.Show();
                         shown.SetResult();
                     }

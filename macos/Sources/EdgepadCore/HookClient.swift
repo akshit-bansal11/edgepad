@@ -120,7 +120,14 @@ public enum HookClient {
         guard !tool.isEmpty else { return nil }
         var input: [String: Any] = [:]
         var truncated = false
+        var unsandboxed = false
         if let raw = hook["tool_input"] as? [String: Any] {
+            // Claude Code only: no field of Codex's for this is documented. A JSON true, never the number 1.
+            if agent == AgentToken.claude.rawValue, let flag = raw["dangerouslyDisableSandbox"] as? NSNumber,
+                CFGetTypeID(flag) == CFBooleanGetTypeID()
+            {
+                unsandboxed = flag.boolValue
+            }
             for key in inputFields {
                 if let got = field(agent, key, raw[key]) {
                     input[key] = got.value
@@ -135,6 +142,9 @@ public enum HookClient {
         // Only when a field was cut, so the laptop offers Deny only: what it would show is not all that runs.
         if truncated {
             d["truncated"] = true
+        }
+        if unsandboxed {
+            d["unsandboxed"] = true
         }
         return d
     }

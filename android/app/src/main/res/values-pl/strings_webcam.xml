@@ -20,7 +20,7 @@
     <string name="screen_dont_show">Nie pokazuj</string>
     <string name="display_screen_tab">Ekran</string>
     <string name="display_camera_tab">Aparat</string>
-    <string name="camera_remote_stopped">Zatrzymano na laptopie. Połącz ten telefon ponownie, aby znów ją zobaczyć.</string>
+    <string name="camera_remote_stopped">Zatrzymano na laptopie. Dotknij Aparat, aby znów ją zobaczyć.</string>
     <string name="camera_remote_off">Kamera jest wyłączona na laptopie. Włącz ją w Edgepad na laptopie i połącz ten telefon ponownie.</string>
     <string name="camera_remote_busy">Kamera laptopa jest używana</string>
     <string name="camera_remote_none">Laptop nie ma kamery</string>

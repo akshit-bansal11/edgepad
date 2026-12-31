@@ -32,6 +32,14 @@ public sealed class PairedLinksTests : IDisposable
     }
 
     [Fact]
+    public void ANameIsStoredCleaned()
+    {
+        Assert.True(NewLinks().Add(Phone, Key, "My \"Pixel\"\u202E"));
+
+        Assert.Equal("My Pixel", Assert.Single(NewLinks().List()).Name);
+    }
+
+    [Fact]
     public void ForgettingOnePairingKeepsTheOthersAndListsThem()
     {
         var links = NewLinks();

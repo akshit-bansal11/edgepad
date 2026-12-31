@@ -252,7 +252,8 @@ jobs:
         run: |
           rustup toolchain install
           cargo build --release --locked -p edgepad-camera-source
-          EDGEPAD_CAMERA_DLL="$(cygpath -w "$PWD/target/release/edgepad_camera.dll")" cargo build --release --locked -p edgepad-camera-setup
+          cargo build --release --locked -p edgepad-camera-source --target i686-pc-windows-msvc
+          EDGEPAD_CAMERA_DLL="$(cygpath -w "$PWD/target/release/edgepad_camera.dll")" EDGEPAD_CAMERA_DLL32="$(cygpath -w "$PWD/target/i686-pc-windows-msvc/release/edgepad_camera.dll")" cargo build --release --locked -p edgepad-camera-setup
           cargo build --release --locked -p edgepad-camera-host --bin edgepad-camera-host
           mkdir -p ../windows/src/Edgepad/Desktop
           cp target/release/edgepad_camera.dll target/release/edgepad-camera-setup.exe target/release/edgepad-camera-host.exe ../windows/src/Edgepad/Desktop/

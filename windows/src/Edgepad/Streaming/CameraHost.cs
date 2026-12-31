@@ -63,6 +63,9 @@ internal sealed class CameraHost : IPhoneVideoOut, IDisposable
     private CameraHostState? broken;
     private CameraHostState told = CameraHostState.Idle;
     private bool picture;
+    private bool programWatching;
+    private volatile CameraView? view;
+    private (PhoneVideoState State, int Width, int Height) last = (PhoneVideoState.Off, 0, 0);
     private bool mirrored;
     private bool disposed;
     private int received;
@@ -144,7 +147,7 @@ internal sealed class CameraHost : IPhoneVideoOut, IDisposable
                 demand.Reopen();
             }
         }
-        else
+        else if (view is null)
         {
             Stop();
         }
@@ -163,9 +166,50 @@ internal sealed class CameraHost : IPhoneVideoOut, IDisposable
         }
     }
 
+    /// <summary>Whether the phone's camera is, or is to be, shown in the laptop's window.</summary>
+    public bool Viewing => view is not null;
+
+    /// <summary>
+    /// Shows the phone's camera in <paramref name="next"/>, or in no window with null. A window counts as a program
+    /// watching: the phone is asked for its camera, and told to stop a while after the last of them goes.
+    /// </summary>
+    public void View(CameraView? next)
+    {
+        CameraView? old;
+        lock (gate)
+        {
+            if (disposed)
+            {
+                return;
+            }
+
+            (old, view) = (view, next);
+            if (next is not null)
+            {
+                demand.Reopen();
+                next.State(last.State, last.Width, last.Height);
+            }
+
+            Watch();
+        }
+
+        old?.Dispose();
+        Tell();
+    }
+
+    /// <summary>Ends <paramref name="gone"/>'s view, unless another has taken its place.</summary>
+    public void Unview(CameraView gone)
+    {
+        if (ReferenceEquals(view, gone))
+        {
+            View(null);
+        }
+    }
+
     /// <summary>The owner's Stop: the phone's camera stays stopped until no program has watched for a while.</summary>
     public void Stop()
     {
+        View(null);
         lock (gate)
         {
             demand.Stopped(phone.Link());
@@ -187,6 +231,14 @@ internal sealed class CameraHost : IPhoneVideoOut, IDisposable
         }
 
         PhoneVideo.Camera = null;
+        if (view is { } shown)
+        {
+            view = null;
+            shown.Dispose();
+
+            // A recording is completed before the app may be gone.
+            shown.Ended.Wait(TimeSpan.FromSeconds(3));
+        }
         tick.Dispose();
         End();
         foreach (var file in files)
@@ -201,6 +253,8 @@ internal sealed class CameraHost : IPhoneVideoOut, IDisposable
     {
         lock (gate)
         {
+            last = (state, width, height);
+            view?.State(state, width, height);
             picture = state == PhoneVideoState.Live;
             if (!picture)
             {
@@ -214,6 +268,7 @@ internal sealed class CameraHost : IPhoneVideoOut, IDisposable
     bool IPhoneVideoOut.Unit(int stream, bool key, byte[] frame)
     {
         Interlocked.Increment(ref received);
+        var shown = view?.Unit(key, frame) ?? false;
         Child? to;
         lock (gate)
         {
@@ -222,7 +277,7 @@ internal sealed class CameraHost : IPhoneVideoOut, IDisposable
 
         if (to is null)
         {
-            return false;
+            return shown;
         }
 
         // At most two wait; a late one is dropped, and everything after it up to a key frame.
@@ -233,7 +288,7 @@ internal sealed class CameraHost : IPhoneVideoOut, IDisposable
         }
 
         // The program's own wish for a key frame goes out with the next unit.
-        return Interlocked.Exchange(ref to.WantsKey, 0) == 1 || ask;
+        return Interlocked.Exchange(ref to.WantsKey, 0) == 1 || ask || shown;
     }
 
     private static byte[] MirrorMessage(bool on) =>
@@ -257,6 +312,9 @@ internal sealed class CameraHost : IPhoneVideoOut, IDisposable
 
         StateChanged?.Invoke();
     }
+
+    // Under the gate.
+    private void Watch() => demand.Watch(programWatching || view is not null, Environment.TickCount64);
 
     // One at a time: the timer is set again only when this is done.
     private void Tick()
@@ -394,7 +452,8 @@ internal sealed class CameraHost : IPhoneVideoOut, IDisposable
         {
             ending = child;
             child = null;
-            demand.Watch(false, Environment.TickCount64);
+            programWatching = false;
+            Watch();
         }
 
         if (ending is null)
@@ -509,7 +568,8 @@ internal sealed class CameraHost : IPhoneVideoOut, IDisposable
                     broken = CameraHostState.Unsupported;
                     break;
                 case "inUse":
-                    demand.Watch(root.GetProperty("on").GetBoolean(), Environment.TickCount64);
+                    programWatching = root.GetProperty("on").GetBoolean();
+                    Watch();
                     break;
                 case "keyframe":
                     Interlocked.Exchange(ref from.WantsKey, 1);
@@ -534,7 +594,8 @@ internal sealed class CameraHost : IPhoneVideoOut, IDisposable
             if (child == gone)
             {
                 child = null;
-                demand.Watch(false, Environment.TickCount64);
+                programWatching = false;
+                Watch();
                 if (!disposed && Enabled)
                 {
                     if (budget.TryTake(DateTimeOffset.UtcNow))

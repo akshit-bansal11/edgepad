@@ -3,7 +3,7 @@
 use std::ffi::c_void;
 use std::sync::Mutex;
 
-use edgepad_camera_common::{ATTR_KEY, ATTR_OWNER, CLSID, KEY_LEN};
+use edgepad_camera_common::{ATTR_KEY, ATTR_OWNER, CLSID, KEY_LEN, pipe_name};
 use windows::Win32::Foundation::*;
 use windows::Win32::Media::MediaFoundation::*;
 use windows::Win32::System::Com::CoTaskMemFree;
@@ -57,7 +57,11 @@ fn feed(attributes: &IMFAttributes) -> Option<Feed> {
         let owner = text.to_string().ok();
         CoTaskMemFree(Some(text.0.cast()));
         let owner = owner?;
-        (len as usize == KEY_LEN).then_some(Feed { owner, key })
+        (len as usize == KEY_LEN).then_some(Feed {
+            name: pipe_name(&key),
+            owner,
+            key,
+        })
     }
 }
 

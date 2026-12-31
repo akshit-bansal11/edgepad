@@ -15,7 +15,7 @@ import me.akshitbansal.edgepad.link.Transport
 private const val SEARCH_ICON_DP = 20f
 
 /**
- * The app's one Settings: a search that stays at the top, what is connected and how well, then the groups, each a
+ * The app's one Settings: a search under its name, what is connected and how well, then the groups, each a
  * card of rows. While there is something in the search field its results take the groups' place. Every settings
  * button in the app opens this page. Sideways, the groups sit in two columns.
  */
@@ -68,25 +68,30 @@ object SettingsScreen {
         Column(ui, list).apply {
             columns(
                 {
+                    // Sideways the second column starts with a header: an unseen one here levels the first cards.
+                    groups.getOrNull(split)?.takeIf { ui.landscape }?.let {
+                        add(ui.section(it.label)).apply {
+                            visibility = View.INVISIBLE
+                            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+                        }
+                    }
                     statusCard(linked, tags, onDevices)
                     groups.take(split).forEach { group(it) }
                 },
                 { groups.drop(split).forEach { group(it) } },
             )
         }
+        // Filled below, once the page's scroll, which a search moves, is there.
+        val searchBox = LinearLayout(ui.context)
         val count =
             ui.secondary("").apply {
                 accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
                 setPadding(ui.dp(Space.CARD_PAD), ui.dp(Space.S), ui.dp(Space.CARD_PAD), 0)
                 visibility = View.GONE
             }
-        // The nav bar draws no title: the large title under it is the screen's name, and says so to a screen reader.
-        val top =
-            LinearLayout(ui.context).apply { orientation = LinearLayout.VERTICAL }
-        top.addView(ui.bar("", onBack, backLabel = backLabel))
         val page =
-            ui.page(top) {
-                largeTitle(ui.string(R.string.settings_system))
+            ui.page(ui.bar("", onBack, backLabel = backLabel), title = ui.string(R.string.settings_system)) {
+                add(searchBox)
                 add(count)
                 add(found)
                 add(list)
@@ -130,7 +135,8 @@ object SettingsScreen {
             scroll.scrollTo(0, 0)
         }
 
-        top.addView(field(ui, search.query, ::show))
+        val match = ViewGroup.LayoutParams.MATCH_PARENT
+        searchBox.addView(field(ui, search.query, ::show), match, ViewGroup.LayoutParams.WRAP_CONTENT)
         if (search.query.isNotEmpty()) show(search.query)
         return page
     }
@@ -165,7 +171,7 @@ object SettingsScreen {
                 addView(field, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
             }
         return LinearLayout(ui.context).apply {
-            setPadding(ui.dp(Space.PAGE), 0, ui.dp(Space.PAGE), ui.dp(Space.S))
+            setPadding(0, 0, 0, ui.dp(Space.S))
             val wide = ViewGroup.LayoutParams.MATCH_PARENT
             addView(box, LinearLayout.LayoutParams(wide, ViewGroup.LayoutParams.WRAP_CONTENT))
         }

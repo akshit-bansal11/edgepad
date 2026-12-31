@@ -31,9 +31,6 @@ const limits = {
     "Ein von 2.x gespeichertes Gamepad-Layout wird abgelehnt, nicht übertragen",
   "docs.limits.layout2xBody":
     "Ein Layout aus 2.x enthält keine Controller-Belegungen, die sich übertragen ließen, also wäre ein Übertragen eine Lüge; das erste eingebaute Layout, jetzt ein echter Controller, tritt an seine Stelle. Gezogene Positionen gehen einmal verloren. Der alte Schlüssel für das einzelne Layout wird beim Update noch einmal gelesen, deshalb wird eine Anordnung, die schon in der 3.0-Kodierung vorliegt, der erste Eintrag in der Bibliothek statt mit ihr verworfen.",
-  "docs.limits.overlayTitle": "Der Overlay-Modus ist nicht gebaut",
-  "docs.limits.overlayBody":
-    "Ein Modus, der nur die Regler über alles legt, was auf dem Bildschirm ist, am Leben gehalten von einem Vordergrunddienst, ist geplant und existiert nicht. Im Overlay-Modus lässt sich von Androids eigenen Gesten nichts zurückgewinnen, deshalb können Züge an den Ecken von der Assistenten-Geste oder der Benachrichtigungsleiste gestohlen werden.",
   "docs.limits.backlightTitle": "Kein Regler für die Tastaturbeleuchtung",
   "docs.limits.backlightBody":
     "Es wurde gewünscht. Windows hat keine allgemeine API für die Tastaturbeleuchtung eines Laptops: Sie läuft über den Treiber und das Werkzeug des Herstellers. „Dynamische Beleuchtung“ deckt nur kompatible RGB-Geräte ab, und ob die Tastatur eines bestimmten Laptops dazu gehört, wurde nicht geprüft. Offengelassen statt geraten.",
@@ -58,16 +55,13 @@ const limits = {
   "docs.limits.macAdHocBody":
     "Das Projekt hat keine Apple Developer ID, deshalb lehnt macOS die App beim ersten Start ab, bis du „Trotzdem öffnen“ wählst, und behandelt jede neue Version als andere App, deshalb muss die Berechtigung zur Eingabesteuerung nach jedem Update erneut erteilt werden. Prüfe das Zip gegen SHA256SUMS.txt.",
   "docs.limits.macHardwareTitle":
-    "Die Mac-App ist noch nicht auf einem echten Mac gelaufen",
+    "Die Mac-App wurde wenig auf einem echten Mac benutzt",
   "docs.limits.macHardwareBody":
-    "Sie wurde kompiliert und in der CI mit Unit-Tests geprüft. Nichts, was Bluetooth, Eingabeinjektion, Audio oder den Bildschirm berührt, wurde auf echter Hardware erprobt, und sie hat noch keine aktuelle Wiedergabe, keine Pegelanzeige und keinen virtuellen Controller.",
+    "Ihr erster Lauf auf echter Hardware stammt von einem Mitwirkenden, unter macOS 27, gemeldet zusammen mit der Korrektur für die Verschlüsselungsprüfung. Über die Verbindung hinaus, die diese Korrektur brauchte, sind Eingabe-, Audio- und Bildschirmcode in CI kompiliert und per Unit-Tests geprüft, aber nicht als funktionierend auf einem Mac gemeldet. Einen virtuellen Controller gibt es nicht.",
   "docs.limits.linuxHardwareTitle":
     "Die Linux-App wurde noch nicht auf einem Linux-Laptop funktionierend gesehen",
   "docs.limits.linuxHardwareBody":
     "Sie ist gebaut und in der CI mit Unit-Tests geprüft. Nichts, was BlueZ, uinput, den Soundserver, den Infobereich oder das Overlay fürs Zeichnen berührt, wurde auf einem Linux-Laptop funktionierend gesehen. Die Tastenkürzel hinter Aufgabenansicht, Desktop anzeigen, Suche, Benachrichtigungen und dem Wechsel zwischen Desktops sind je Desktop für GNOME und KDE gewählt und aus dem Gedächtnis geschrieben, ein Desktop, der keiner von beiden ist, lässt sie weg, und unter Wayland ist Zeichnen nur so gut wie möglich, weil der Compositor die Anfrage des Overlays, immer oben zu bleiben, ignorieren kann. docs/LINUX.md listet jeden ungeprüften Punkt auf.",
-  "docs.limits.artifactSizesTitle": "Artefaktgrößen",
-  "docs.limits.artifactSizesBody":
-    "Edgepad.exe ist als komprimierte einzelne Datei etwa 58,5 MB groß, statt ungefähr 143 MB unkomprimiert. Edgepad.apk ist mit abgeschaltetem R8 etwa 2,3 MB groß, überwiegend die Kotlin-Standardbibliothek. Folgepunkte, keine Defekte.",
   "docs.limits.notGoalsTitle": "Keine Ziele",
   "docs.limits.notGoalsBody":
     "Kein Konto, kein Server, keine Telemetrie und keine Web-Bereitstellung: Edgepad wird als native Apps über GitHub Releases ausgeliefert, und es gibt nichts zu hosten. Die standardmäßige Bluetooth-Verbindung reicht nicht in einen anderen Raum oder ins Internet, und das soll sie auch nicht; die optionale WLAN-Verbindung bleibt im lokalen Netz.",

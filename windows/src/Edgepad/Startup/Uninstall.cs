@@ -1,6 +1,8 @@
 using Edgepad.Dashboard;
 using Edgepad.Network;
+using Edgepad.Power;
 using Edgepad.Protocol;
+using Edgepad.SecondScreen;
 using Edgepad.Streaming;
 using Edgepad.Transfer;
 using Edgepad.Trust;
@@ -11,7 +13,7 @@ namespace Edgepad.Startup;
 /// <summary>
 /// <c>--uninstall</c>, run by the uninstaller before it deletes the installed exe: takes back what that copy added to
 /// Windows. The settings folder stays. This exe is never started as administrator: the camera is removed by its own
-/// verified setup and the firewall rule by System32's netsh, each asking only when there is something to remove; a no
+/// verified setup, the display driver by System32's PowerShell and the firewall rule by its netsh, each asking only when there is something to remove; a no
 /// leaves it and the uninstall goes on.
 /// </summary>
 internal static class Uninstall
@@ -40,7 +42,23 @@ internal static class Uninstall
             CameraSetup.RemoveAsync().GetAwaiter().GetResult();
         }
 
+        if (DriverSetup.Installed)
+        {
+            _ = DriverSetup.RemoveAsync().GetAwaiter().GetResult();
+        }
+
         TakeRule(Firewall.HasRuleFor(exe), () => Firewall.Remove(exe), FirewallMemory.ForCurrentUser(UserFolder.Current));
+        TakeWake(UserFolder.Current, script => _ = WakeAdapters.RunElevated(script));
+    }
+
+    /// <summary>Puts the network adapters' wake back, behind Windows' prompt, when the wake switch had changed them.</summary>
+    internal static void TakeWake(string folder, Action<string> run)
+    {
+        var saved = WakeAdapters.SavedIn(folder);
+        if (File.Exists(saved))
+        {
+            run(WakeAdapters.RestoreScript(saved));
+        }
     }
 
     /// <summary>

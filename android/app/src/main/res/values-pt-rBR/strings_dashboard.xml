@@ -6,7 +6,7 @@
   <string name="developer_mode_title">Modo desenvolvedor</string>
   <string name="developer_mode_offline">Conecte a um notebook para alterar isso. O notebook guarda a escolha.</string>
   <string name="widgets_layout_title">Layout das sobreposições</string>
-  <string name="widgets_layout_hint">Arraste uma sobreposição para movê-la. Mantenha pressionada para editá-la.</string>
+  <string name="widgets_layout_hint">Arraste uma sobreposição para movê-la. Toque duas vezes para editá-la.</string>
   <string name="widget_clock">Relógio</string>
   <string name="widget_system">CPU, GPU, RAM</string>
   <string name="widget_ai">Uso de IA</string>
@@ -19,6 +19,7 @@
   <string name="sys_down">Download</string>
   <string name="sys_up">Upload</string>
   <string name="sys_free">%1$s livres</string>
+  <string name="sys_nearly_full">Quase cheio</string>
   <string name="sys_off">Ative as estatísticas do sistema no menu do Edgepad no seu notebook.</string>
   <!-- Not translated: a dash in every locale. -->
   <string name="ai_win_week">Semana</string>
@@ -74,7 +75,7 @@
   <string name="phone_thermal_critical">Crítico</string>
   <string name="net_speed_start">Testar velocidade</string>
   <string name="net_speed_stop">Parar</string>
-  <string name="net_speed_running">Testando…</string>
+  <string name="net_speed_running">Testando, toque para parar</string>
   <string name="net_speed_failed">O teste não terminou</string>
   <string name="net_speed_stopped">Parado</string>
   <string name="net_unit_down">Mbps de download</string>

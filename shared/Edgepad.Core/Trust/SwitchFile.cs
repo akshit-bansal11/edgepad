@@ -1,9 +1,9 @@
 namespace Edgepad.Trust;
 
 /// <summary>
-/// A switch kept as <c>enabled=0|1</c> in a private file, read once and kept. With no file, an unreadable one or one
-/// holding anything Edgepad would not have written, it is <c>whenUnset</c>: only the opposite word, written by
-/// Edgepad when the owner flipped it, changes that. A switch that lets something leave the laptop is off when unset.
+/// A switch kept as <c>enabled=0|1</c> in a private file, read once and kept. With no file it is <c>whenUnset</c>; with
+/// an unreadable one or one holding anything Edgepad would not have written it is <c>whenUnreadable</c>, which is
+/// <c>whenUnset</c> unless the switch says otherwise. A switch that lets something leave the laptop is off then.
 /// </summary>
 internal abstract class SwitchFile
 {
@@ -15,12 +15,13 @@ internal abstract class SwitchFile
 
     /// <param name="path">The file.</param>
     /// <param name="what">The switch's name in a log line, such as "clipboard".</param>
-    /// <param name="whenUnset">The value with no usable file.</param>
-    protected SwitchFile(string path, string what, bool whenUnset)
+    /// <param name="whenUnset">The value with no file.</param>
+    /// <param name="whenUnreadable">The value with a file that cannot be read or understood; null for the same.</param>
+    protected SwitchFile(string path, string what, bool whenUnset, bool? whenUnreadable = null)
     {
         FilePath = path;
         this.what = what;
-        enabled = Load(path, what, whenUnset);
+        enabled = Load(path, what, whenUnset, whenUnreadable ?? whenUnset);
     }
 
     public bool Enabled => enabled;
@@ -43,7 +44,7 @@ internal abstract class SwitchFile
         }
     }
 
-    private static bool Load(string file, string what, bool whenUnset)
+    private static bool Load(string file, string what, bool whenUnset, bool whenUnreadable)
     {
         string text;
         try
@@ -56,14 +57,14 @@ internal abstract class SwitchFile
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            Log.Write($"The {what} setting could not be read from {file}, so it stays {(whenUnset ? "on" : "off")}: {e.Message}");
-            return whenUnset;
+            Log.Write($"The {what} setting could not be read from {file}, so it stays {(whenUnreadable ? "on" : "off")}: {e.Message}");
+            return whenUnreadable;
         }
 
         if (text is not (On or Off))
         {
-            Log.Write($"The {what} setting in {file} holds something Edgepad did not write, so it stays {(whenUnset ? "on" : "off")}");
-            return whenUnset;
+            Log.Write($"The {what} setting in {file} holds something Edgepad did not write, so it stays {(whenUnreadable ? "on" : "off")}");
+            return whenUnreadable;
         }
 
         return text == On;

@@ -8,6 +8,7 @@
   <string name="gamepad_preset_shooter">Шутер</string>
   <string name="gamepad_layout_section">Раскладки</string>
   <string name="gamepad_description">Игровой контроллер для ноутбука. Кнопки и триггеры можно нажимать двойным касанием; стики и крестовина работают только от касания.</string>
+  <string name="gamepad_player_two">Игрок 2: подключён другой телефон</string>
   <string name="gamepad_node_dpad">Крестовина</string>
   <string name="gamepad_node_stick">Стик</string>
   <string name="gamepad_node_button">Кнопка</string>
@@ -43,6 +44,7 @@
   <string name="gamepad_bind_stick_right">Правый стик</string>
   <string name="gamepad_bind_trigger_left">Левый триггер</string>
   <string name="gamepad_bind_trigger_right">Правый триггер</string>
+  <string name="gamepad_bind_look">Осмотр мышью</string>
   <string name="gamepad_bind_keys">Клавиша клавиатуры</string>
   <string name="gamepad_bind_key_up">Клавиша: вверх</string>
   <string name="gamepad_bind_key_down">Клавиша: вниз</string>

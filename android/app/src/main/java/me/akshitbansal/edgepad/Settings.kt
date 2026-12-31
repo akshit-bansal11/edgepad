@@ -22,6 +22,9 @@ import me.akshitbansal.edgepad.surface.Profile
 import me.akshitbansal.edgepad.surface.Seek
 import me.akshitbansal.edgepad.surface.Strokes
 import me.akshitbansal.edgepad.surface.resolveStoredDial
+import me.akshitbansal.edgepad.video.DEFAULT_RATE
+import me.akshitbansal.edgepad.video.MAX_RATE
+import me.akshitbansal.edgepad.video.MIN_RATE
 import java.io.File
 import kotlin.properties.ReadWriteProperty
 import kotlin.reflect.KProperty
@@ -190,6 +193,15 @@ class Settings(
     /** Use this phone's camera on the laptop. Off turns every laptop down without a question. */
     var phoneCamera by flag("phoneCamera", true)
 
+    /** Screens are sent as fast as the connection allows; off holds them at [frameRate]. */
+    var flexibleRate by flag("flexibleRate", true)
+
+    var frameRate: Int by
+        pref({ prefs.getInt("frameRate", DEFAULT_RATE).coerceIn(MIN_RATE, MAX_RATE) }) { putInt("frameRate", it) }
+
+    /** Taps and keys from the laptop while it shows this screen. Takes Android's Accessibility switch too. */
+    var phoneControl by flag("phoneControl", false)
+
     /** A tick on taps, buttons and dial steps at the Media volume (the Accessibility page); [Sounds.on] mirrors it. */
     var sounds by flag("sounds", false)
 
@@ -228,6 +240,9 @@ class Settings(
 
     /** The Presenter screen turns slides with the volume keys; off leaves them to the system there too. */
     var presenterVolumeKeys by flag("presenterVolumeKeys", true)
+
+    /** The permission for sharing this phone's sound has been answered, so it is not asked again. */
+    var soundAsked by flag("soundAsked", false)
 
     /** Gesture hints on the trackpad. Off by default (owner, 2026-11-18); Settings turns them on. */
     var hints by flag("hints", false)
@@ -555,6 +570,11 @@ class Settings(
             prefs.edit().putInt(KEY_CONTROLS_ROWS, value.coerceIn(ControlsPlan.ROWS)).apply()
         }
 
+    /** How often the phone has said how to bring back the controls over the laptop's screen. */
+    var barHints: Int
+        get() = prefs.getInt("barHints", 0)
+        set(value) = prefs.edit().putInt("barHints", value).apply()
+
     /** How many macros one page of the macro screen shows; the rest of the laptop's continue on the next page. */
     var macrosPerPage: Int
         get() = prefs.getInt(KEY_MACROS_PER_PAGE, MAX_MACROS_PER_PAGE).coerceIn(PER_PAGE_RANGE)
@@ -708,7 +728,7 @@ class Settings(
         val DEFAULT_KEYBOARD_SIZE = KeyboardSize.SEVENTY_FIVE
         val DEFAULT_FUNCTION_KEYS = FnMode.WITH_FN
         const val MIN_MACROS_PER_PAGE = 2
-        const val MAX_MACROS_PER_PAGE = 10
+        const val MAX_MACROS_PER_PAGE = 15
         const val AUTO_MACRO_ROWS = 0
         const val MIN_ICON_ZOOM = 0.4f
         const val MAX_ICON_ZOOM = 1f

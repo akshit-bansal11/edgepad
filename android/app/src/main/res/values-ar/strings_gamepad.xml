@@ -8,6 +8,7 @@
   <string name="gamepad_preset_shooter">تصويب</string>
   <string name="gamepad_layout_section">التخطيطات</string>
   <string name="gamepad_description">ذراع ألعاب للابتوب. يمكن النقر مرتين على الأزرار والمحفزات؛ أما العصي وأسهم الاتجاه فتحتاج إلى اللمس.</string>
+  <string name="gamepad_player_two">اللاعب 2: هاتف آخر متصل</string>
   <string name="gamepad_node_dpad">أسهم الاتجاه</string>
   <string name="gamepad_node_stick">عصا</string>
   <string name="gamepad_node_button">زر</string>
@@ -47,6 +48,7 @@
   <string name="gamepad_bind_stick_right">العصا اليمنى</string>
   <string name="gamepad_bind_trigger_left">الزناد الأيسر</string>
   <string name="gamepad_bind_trigger_right">الزناد الأيمن</string>
+  <string name="gamepad_bind_look">النظر حولك بالفأرة</string>
   <string name="gamepad_bind_keys">مفتاح لوحة المفاتيح</string>
   <string name="gamepad_bind_key_up">مفتاح الأعلى</string>
   <string name="gamepad_bind_key_down">مفتاح الأسفل</string>

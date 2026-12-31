@@ -14,18 +14,23 @@
 # Codecs:
 #   MACROPAGE start :: folder :: query :: kind folder name ;; ...   TEXT 54 MACRO_PAGE, laptop to phone, answering TEXT 53
 #                             with that start, folder and query. The list after the third " :: " is the laptop's whole
-#                             macro list in order: kind is open|shortcut|text|command, folder 0 (none) or 1..12, then the
-#                             name (the rest of the entry, spaces included). The matches are the macros in the asked folder
-#                             (0 asks for all) whose name contains the query ignoring case (an empty query matches all).
-#                             Payload: "start/total/" then, from the start-th match on,
+#                             macro list in order: kind is open|shortcut|text|command, folder 0 (none) or 1..12 (with
+#                             trailing "s" to mark that folder as a scene, e.g. 3s), then the name (the rest of the entry,
+#                             spaces included). The matches are the macros in the asked folder (0 asks for all, h asks
+#                             for home: no folder or a scene folder) whose name contains the query ignoring case (an empty
+#                             query matches all). Payload: "start/total/" then, from the start-th match on,
 #                             entries "<k><f>/<i>TAB<name>" joined by line feeds: k the kind letter (a open, k shortcut,
 #                             t text, c command), f the folder number, i the macro's index in the WHOLE list, total the
 #                             count of matches. Whole entries only, as many as fit 255 UTF-8 bytes.
 #   MACROASK payload                                    TEXT 53 MACRO_LIST_ASK, phone to laptop, "start/folder/query".
 #                             Expected "start|folder|query", or <none>. start: a decimal 0..999, no sign, space or leading
-#                             zero; folder: empty or a decimal 0..12 the same way, the folder's number as TEXT 45 lists it,
-#                             empty and 0 both meaning all (expected 0); query: everything after the second "/", at most
-#                             40 code points, may be empty and may hold "/".
+#                             zero; folder: empty or a decimal 0..12 the same way (the folder's number as TEXT 45 lists
+#                             it, empty and 0 both meaning all, expected 0) or "h" (home, expected h); query: everything
+#                             after the second "/", at most 40 code points, may be empty and may hold "/".
+#   MACROPREVIEW count :: folder,folder,...             TEXT 67 MACRO_PREVIEW, laptop to phone. count is the number of
+#                             folders (0..12); after " :: " is each macro's folder number (0 for none, 1..count) joined by
+#                             ",". Expected: for each folder in order, the first 4 whole-list macro indexes joined by ",",
+#                             folders joined by "/"; empty folder is an empty field; no folders gives <empty>.
 #   MACRORUN payload                                    TEXT 55 MACRO_RUN, phone to laptop. Expected "run i" or "close i",
 #                             or <none>. "i" runs macro i, "xi" closes it; i as MACROASK's start.
 #   MACROICONS payload                                  TEXT 56 MACRO_ICONS_ASK, phone to laptop. Expected "side|i,i,...",
@@ -49,6 +54,11 @@ MACROPAGE 0 :: 2 :: bu :: open 0 Mail ;; shortcut 2 Save ;; text 12 Sign off ;; 
 MACROPAGE 0 :: 12 :: <empty> :: open 0 Mail ;; text 12 Sign off => 0/1/t12/1\tSign off
 MACROPAGE 0 :: 5 :: <empty> :: open 0 Mail ;; text 12 Sign off => 0/0/
 MACROPAGE 0 :: 1 :: mail :: open 1 Notes ;; open 0 Mail => 0/0/
+MACROPAGE 0 :: h :: <empty> :: open 0 Mail ;; shortcut 2 Save ;; text 3s Chill ;; command 2 Build => 0/2/a0/0\tMail\nt3/2\tChill
+MACROPAGE 1 :: h :: <empty> :: open 0 Mail ;; shortcut 2 Save ;; text 3s Chill ;; command 2 Build => 1/2/t3/2\tChill
+MACROPAGE 0 :: h :: ch :: open 0 Mail ;; shortcut 2 Save ;; text 3s Chill ;; open 0 Chat => 0/2/t3/2\tChill\na0/3\tChat
+MACROPAGE 0 :: 3 :: <empty> :: open 0 Mail ;; text 3s Chill => 0/1/t3/1\tChill
+MACROPAGE 0 :: h :: <empty> :: open 1 Mail ;; open 2 Save => 0/0/
 
 MACROASK 0// => 0|0|
 MACROASK 20//mail => 20|0|mail
@@ -60,6 +70,13 @@ MACROASK 0//\u{1F3AE}\u{1F3AE} => 0|0|\u{1F3AE}\u{1F3AE}
 MACROASK 0/0/mail => 0|0|mail
 MACROASK 0/3/ => 0|3|
 MACROASK 40/12/a/b => 40|12|a/b
+MACROASK 0/h/ => 0|h|
+MACROASK 15/h/mail => 15|h|mail
+MACROASK 40/h/a/b => 40|h|a/b
+MACROASK 0/H/ => <none>
+MACROASK 0/hh/ => <none>
+MACROASK 0/h1/ => <none>
+MACROASK 0/0h/ => <none>
 MACROASK <empty> => <none>
 MACROASK 0 => <none>
 MACROASK 0/ => <none>
@@ -104,3 +121,11 @@ MACROICONS 128/1,,2 => <none>
 MACROICONS 128/1000 => <none>
 MACROICONS 128/01 => <none>
 MACROICONS 128/a => <none>
+
+MACROPREVIEW 0 :: <empty> => <empty>
+MACROPREVIEW 1 :: 0,0 => <empty>
+MACROPREVIEW 2 :: <empty> => /
+MACROPREVIEW 2 :: 2 => /0
+MACROPREVIEW 2 :: 1 => 0/
+MACROPREVIEW 3 :: 1,0,1,1,1,1,1,3 => 0,2,3,4//7
+MACROPREVIEW 12 :: 1,2,3,4,5,6,7,8,9,10,11,12 => 0/1/2/3/4/5/6/7/8/9/10/11

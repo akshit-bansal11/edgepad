@@ -167,6 +167,9 @@ extension AppDelegate {
             refreshButton()
             notifier?.withdraw(id: "trust")
         }
+        // A connected phone may not press Trust itself: its input is held while the question is up.
+        let hold = PromptGate.shared.hold()
+        defer { hold.close() }
         let alert = NSAlert()
         alert.alertStyle = .warning
         alert.messageText = tr("Alert_Trust", "Trust %1$@?", phone)

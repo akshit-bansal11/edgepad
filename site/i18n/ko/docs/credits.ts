@@ -12,7 +12,7 @@ const credits = {
   "docs.credits.logos":
     "미디어 플레이어의 로고(Spotify, Netflix, YouTube 등)는 각 소유자의 상표예요. 휴대전화는 노트북에서 어떤 앱이 재생 중인지 알려 주기 위해서만 로고를 표시하며, 이는 어느 쪽의 보증이나 제휴도 의미하지 않아요. SVG 파일은 관리자가 제공한 것이며 제공된 그대로 그려요.",
   "docs.credits.deps":
-    "Mac 앱에는 제3자 의존성이 없어요. Windows 노트북 앱은 NAudio(볼륨용, MIT), `System.Management`(WMI 밝기용), {vigemClient}(가상 컨트롤러 클라이언트, MIT)에만 의존하고 그 밖에는 없어요. 휴대전화 앱은 {androidSvg}(마크와 로고를 그리는 데 사용, Apache 2.0)에 의존하고, JUnit은 테스트에만 사용해요.",
+    "Mac 앱에는 외부 의존성이 없어요. Windows 앱은 NAudio(음량, MIT), `System.Management`(WMI 밝기), QRCoder(페어링 QR 코드, MIT), {vigemClient}(가상 컨트롤러 클라이언트, MIT)를 써요. 휴대전화 앱은 {androidSvg}(마크와 로고), AndroidX Transition과 CameraX, ZXing(QR 읽기)을 쓰며 모두 Apache 2.0이고, JUnit은 테스트에만 써요.",
   "docs.credits.linux":
     "Linux 앱은 {avalonia}, Avalonia.Desktop, Avalonia.Themes.Fluent(모두 12.2.1, 트레이와 창용, MIT)와 Tmds.DBus.Protocol(0.95.2, BlueZ가 사용하는 D-Bus용, MIT)에 의존해요. Avalonia는 다시 SkiaSharp(3.119.4)와 HarfBuzzSharp(8.3.1.3)를 Linux 네이티브 라이브러리와 함께 가져오며, 모두 MIT이고 앱에 함께 포함돼요. 이 패키지들의 THIRD-PARTY-NOTICES.txt에는 네이티브 라이브러리에 컴파일된 코드(Skia, HarfBuzz, FreeType, libpng, zlib 등)가 각자의 라이선스로 나열돼 있어요. 각 라이선스는 패키지 자체의 nuspec에서 확인했어요.",
   "docs.credits.vigemBus":

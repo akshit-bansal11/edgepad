@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- The gamepad's own tones, which the app's palette has none of: solid keys, a stick's or trigger's well,
+       its edge and ticks, the faint grid and the soft drop under a key. PaletteContrastTest holds the keys. -->
+  <color name="pad_solid">#3A3F4B</color>
+  <color name="pad_on_solid">#FFFFFF</color>
+  <color name="pad_well">#DFE2E9</color>
+  <color name="pad_edge">#71747D</color>
+  <color name="pad_tick">#848894</color>
+  <color name="pad_grid">#0E141E3C</color>
+  <color name="pad_shade">#2E000000</color>
+</resources>

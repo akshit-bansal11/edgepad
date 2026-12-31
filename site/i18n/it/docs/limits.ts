@@ -31,9 +31,6 @@ const limits = {
     "Un layout del gamepad salvato dalla 2.x viene rifiutato, non migrato",
   "docs.limits.layout2xBody":
     "Un layout della 2.x non contiene assegnazioni del controller da migrare, quindi migrare sarebbe una bugia; al suo posto subentra il primo layout predefinito, che ora è un vero controller. Le posizioni trascinate vanno perse, una volta sola. La vecchia chiave del layout singolo viene ancora letta una volta all’aggiornamento, così una disposizione già nella codifica 3.0 diventa la prima voce della libreria invece di sparire con essa.",
-  "docs.limits.overlayTitle": "La modalità overlay non è realizzata",
-  "docs.limits.overlayBody":
-    "Una modalità che disegna solo i righelli sopra qualunque cosa ci sia sullo schermo, tenuta viva da un servizio in primo piano, è in programma e non esiste. In modalità overlay non si può rivendicare nulla dai gesti di Android, quindi i trascinamenti dagli angoli possono essere rubati dal gesto dell’assistente o dalla tendina delle notifiche.",
   "docs.limits.backlightTitle":
     "Nessun righello per la retroilluminazione della tastiera",
   "docs.limits.backlightBody":
@@ -59,16 +56,13 @@ const limits = {
   "docs.limits.macAdHocTitle": "L’app per Mac è firmata ad hoc e non è notarizzata",
   "docs.limits.macAdHocBody":
     "Il progetto non ha un Apple Developer ID, quindi macOS rifiuta l’app al primo avvio finché non scegli Apri comunque, e tratta ogni nuova versione come un’app diversa, così l’autorizzazione a controllare l’input va concessa di nuovo dopo ogni aggiornamento. Controlla lo zip rispetto a SHA256SUMS.txt.",
-  "docs.limits.macHardwareTitle": "L’app per Mac non è stata eseguita su un Mac vero",
+  "docs.limits.macHardwareTitle": "L’app per Mac è stata usata poco su un Mac reale",
   "docs.limits.macHardwareBody":
-    "È stata compilata e testata a livello unitario nella CI. Niente di ciò che tocca il Bluetooth, l’iniezione dell’input, l’audio o lo schermo è stato provato su hardware, e non ha ancora In riproduzione, lettura del livello o un controller virtuale.",
+    "La prima esecuzione su hardware reale è di un collaboratore, su macOS 27, segnalata con la correzione del controllo di cifratura. Oltre alla connessione che quella correzione richiedeva, il codice di input, audio e schermo è compilato e testato in CI ma non è stato segnalato funzionante su un Mac. Non ha un controller virtuale.",
   "docs.limits.linuxHardwareTitle":
     "L’app per Linux non è stata vista funzionare su un portatile Linux",
   "docs.limits.linuxHardwareBody":
     "È compilata e testata a livello unitario nella CI. Niente di ciò che tocca BlueZ, uinput, il server audio, l’area di notifica o l’overlay delle annotazioni è stato visto funzionare su un portatile Linux. Le scorciatoie dietro Visualizzazione attività, Mostra desktop, ricerca, notifiche e cambio di desktop sono scelte per desktop per GNOME e KDE e sono state scritte a memoria, un desktop che non è né l’uno né l’altro le scarta, e su Wayland annota funziona come meglio può perché il compositor può ignorare la richiesta dell’overlay di restare sempre in primo piano. docs/LINUX.md elenca ogni voce non verificata.",
-  "docs.limits.artifactSizesTitle": "Dimensioni degli artefatti",
-  "docs.limits.artifactSizesBody":
-    "Edgepad.exe è di circa 58,5 MB come singolo file compresso, in calo dai circa 143 MB non compressi. Edgepad.apk è di circa 2,3 MB con R8 disattivato, in gran parte la libreria standard di Kotlin. Cose da fare in seguito, non difetti.",
   "docs.limits.notGoalsTitle": "Cosa non è un obiettivo",
   "docs.limits.notGoalsBody":
     "Nessun account, nessun server, nessuna telemetria e nessuna versione web: Edgepad viene distribuita come app native da GitHub Releases e non c’è nulla da ospitare. Il collegamento Bluetooth predefinito non arriva in un’altra stanza né su internet, e non è pensato per farlo; il collegamento Wi-Fi facoltativo resta sulla rete locale.",

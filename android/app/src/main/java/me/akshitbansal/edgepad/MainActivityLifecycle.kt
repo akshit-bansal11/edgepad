@@ -63,13 +63,16 @@ internal fun MainActivity.afterStart() {
     startScan()
     checkForUpdateIfDue()
     Transfers.progress.addListener(cardListener)
+    ShareActivity.onCardChange = { showCard(Transfers.progress.snapshot) }
     val snapshot = Transfers.progress.snapshot
     if (snapshot.phase != XferPhase.IDLE) showCard(snapshot)
 }
 
 internal fun MainActivity.afterStop() {
     started = false
+    dropControlsAhead()
     Transfers.progress.removeListener(cardListener)
+    ShareActivity.onCardChange = null
     xferCard?.hide()
     // Nothing ticks while the app is out of sight; onStart draws it again.
     powerBanner.update(null, "")

@@ -111,11 +111,20 @@
   <data name="Window_Lost" xml:space="preserve">
     <value>Connessione persa</value>
   </data>
+  <data name="Window_AllowControl" xml:space="preserve">
+    <value>Per fare clic e scrivere qui, attiva «Controllo dal computer» nelle Impostazioni di Edgepad sul telefono. Poi mostra di nuovo lo schermo.</value>
+  </data>
+  <data name="Window_PasteTooLong" xml:space="preserve">
+    <value>Troppo da incollare: al massimo 16 KB.</value>
+  </data>
   <data name="Window_NoDecoder" xml:space="preserve">
     <value>Questo computer non può mostrare l’immagine del telefono</value>
   </data>
   <data name="Window_Picture" xml:space="preserve">
     <value>Immagine del telefono</value>
+  </data>
+  <data name="Window_Sound" xml:space="preserve">
+    <value>Audio del telefono</value>
   </data>
   <data name="Menu_Quit" xml:space="preserve">
     <value>&amp;Esci da Edgepad</value>
@@ -274,7 +283,7 @@ Non è stato possibile dimenticare le associazioni Wi-Fi e USB: il loro file non
     <value>Non autorizzare</value>
   </data>
   <data name="Dialog_TrustText" xml:space="preserve">
-    <value>Un telefono associato chiede di controllare il puntatore e la tastiera di questo portatile. Autorizzalo solo se è tuo. Se non rispondi entro {0} s, non viene autorizzato.</value>
+    <value>Autorizzalo solo se è tuo. Se non rispondi entro {0} s, non viene autorizzato.</value>
   </data>
   <data name="Dialog_TrustHeading" xml:space="preserve">
     <value>Autorizzare {0}?</value>
@@ -588,7 +597,7 @@ I telefoni autorizzati sono stati dimenticati, ma non è stato possibile reimpos
     <value>Ria&amp;vvia come amministratore</value>
   </data>
   <data name="Menu_RestartAdminTip" xml:space="preserve">
-    <value>Permette a Edgepad di scrivere nelle finestre con privilegi elevati, come Gestione attività. La schermata di blocco e le richieste UAC restano irraggiungibili.</value>
+    <value>Permette a Edgepad di scrivere nelle finestre con privilegi elevati, come Gestione attività. La schermata di blocco e le richieste UAC restano irraggiungibili. Anche le macro vengono allora eseguite come amministratore.</value>
   </data>
   <data name="Menu_UpdateInstall" xml:space="preserve">
     <value>&amp;Installa Edgepad {0}</value>
@@ -1111,12 +1120,99 @@ I telefoni autorizzati sono stati dimenticati, ma non è stato possibile reimpos
     <value>Configura &amp;webcam</value>
   </data>
   <data name="Menu_CameraUnsupported" xml:space="preserve">
-    <value>La webcam richiede Windows 11</value>
+    <value>Windows non consente una webcam qui</value>
   </data>
   <data name="Menu_OldPhone" xml:space="preserve">
     <value>Aggiorna Edgepad sul telefono</value>
   </data>
   <data name="Menu_Driver" xml:space="preserve">
     <value>Scarica il &amp;driver del controller</value>
+  </data>
+  <data name="Window_ClickHint" xml:space="preserve">
+    <value>Clic destro: Indietro. Clic centrale: Home.</value>
+  </data>
+  <data name="Integrations_ConnectFailed" xml:space="preserve">
+    <value>Impossibile connettersi</value>
+  </data>
+  <data name="Tray_ShowCamera" xml:space="preserve">
+    <value>Mostra la fotocamera de&amp;l telefono</value>
+  </data>
+  <data name="Menu_StopPhoneCamera" xml:space="preserve">
+    <value>Non mostrare più la fotocamera de&amp;l telefono</value>
+  </data>
+  <data name="Bar_Name" xml:space="preserve">
+    <value>Controlli del telefono</value>
+  </data>
+  <data name="Bar_Back" xml:space="preserve">
+    <value>Indietro</value>
+  </data>
+  <data name="Bar_Home" xml:space="preserve">
+    <value>Home</value>
+  </data>
+  <data name="Bar_Recents" xml:space="preserve">
+    <value>App recenti</value>
+  </data>
+  <data name="Bar_Notifications" xml:space="preserve">
+    <value>Notifiche</value>
+  </data>
+  <data name="Bar_Volume" xml:space="preserve">
+    <value>Volume del telefono</value>
+  </data>
+  <data name="Bar_Brightness" xml:space="preserve">
+    <value>Luminosità</value>
+  </data>
+  <data name="Bar_Screenshot" xml:space="preserve">
+    <value>Screenshot</value>
+  </data>
+  <data name="Bar_Photo" xml:space="preserve">
+    <value>Foto</value>
+  </data>
+  <data name="Bar_Record" xml:space="preserve">
+    <value>Registra</value>
+  </data>
+  <data name="Bar_StopRecording" xml:space="preserve">
+    <value>Interrompi registrazione</value>
+  </data>
+  <data name="Bar_FullScreen" xml:space="preserve">
+    <value>Schermo intero (F11)</value>
+  </data>
+  <data name="Bar_LeaveFullScreen" xml:space="preserve">
+    <value>Esci da schermo intero (F11)</value>
+  </data>
+  <data name="Bar_NeedsControl" xml:space="preserve">
+    <value>Attiva “Controllo dal portatile” nelle Impostazioni di Edgepad sul telefono</value>
+  </data>
+  <data name="Bar_AllowOnPhone" xml:space="preserve">
+    <value>Consentilo sul telefono</value>
+  </data>
+  <data name="Bar_Saved" xml:space="preserve">
+    <value>Salvato</value>
+  </data>
+  <data name="Bar_OpenFolder" xml:space="preserve">
+    <value>Apri cartella</value>
+  </data>
+  <data name="Bar_SaveFailed" xml:space="preserve">
+    <value>Impossibile salvare</value>
+  </data>
+  <data name="Menu_Group_Display" xml:space="preserve">
+    <value>&amp;Usa come schermo</value>
+  </data>
+  <data name="Menu_DisplaySetUp" xml:space="preserve">
+    <value>&amp;Configura…</value>
+  </data>
+  <data name="Menu_DisplayRemove" xml:space="preserve">
+    <value>&amp;Rimuovi</value>
+  </data>
+  <data name="Viewing_SecondScreen" xml:space="preserve">
+    <value>Secondo schermo su {0}</value>
+  </data>
+  <data name="Display_SetupFailed" xml:space="preserve">
+    <value>Il driver dello schermo non è stato modificato</value>
+  </data>
+  <data name="Bar_AllowBrightness" xml:space="preserve">
+    <value>Consentilo sul telefono: c’è una notifica.</value>
+  </data>
+  <data name="Screen_Allow" xml:space="preserve">
+    <value>Consenti ai telefoni di vedere questo schermo</value>
   </data>
 </root>

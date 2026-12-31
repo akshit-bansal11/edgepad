@@ -92,6 +92,12 @@ internal sealed class ClipboardSync
         receiver = new BlobReceiver(Cap, Received);
     }
 
+    /// <summary>
+    /// Whether a copied picture may go by itself: off while the owner keeps the screen from phones, since a screenshot
+    /// lands on the clipboard. <see cref="SendNow"/>, the owner's own send, is not asked.
+    /// </summary>
+    internal Func<bool> ImagesAllowed { get; init; } = () => true;
+
     /// <summary>Whether the phone asked for the clipboard on this link (SET CLIPBOARD 1), so a poll has anything to do.</summary>
     public bool IsShared => shared;
 
@@ -241,7 +247,8 @@ internal sealed class ClipboardSync
             }
         }
 
-        if (surface.Read() is not { Sensitive: false } content || content.Data.Length == 0)
+        if (surface.Read() is not { Sensitive: false } content || content.Data.Length == 0
+            || (content.Kind == BlobKind.ClipImage && !ImagesAllowed()))
         {
             return;
         }
@@ -266,7 +273,8 @@ internal sealed class ClipboardSync
         var sent = false;
         try
         {
-            sent = sender.Send(content.Kind, NoLabel, content.Data, () => !Active);
+            sent = sender.Send(
+                content.Kind, NoLabel, content.Data, () => !Active || (content.Kind == BlobKind.ClipImage && !ImagesAllowed()));
         }
         finally
         {

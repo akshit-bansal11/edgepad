@@ -1,11 +1,17 @@
 package me.akshitbansal.edgepad.screens
 
 import android.content.res.ColorStateList
+import android.content.res.Resources
+import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Canvas
+import android.graphics.Paint
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.InsetDrawable
 import android.graphics.drawable.LayerDrawable
+import android.os.Handler
+import android.os.Looper
 import android.view.Gravity
 import android.view.View
 import android.widget.FrameLayout
@@ -18,6 +24,9 @@ import me.akshitbansal.edgepad.Type
 import me.akshitbansal.edgepad.link.MacroFolder
 import me.akshitbansal.edgepad.link.MacroInfo
 import me.akshitbansal.edgepad.link.MacroKind
+import java.util.concurrent.LinkedBlockingQueue
+import java.util.concurrent.ThreadPoolExecutor
+import java.util.concurrent.TimeUnit
 
 /** The largest picture accepted from the laptop, which sends at most the 512px this phone can ask for. */
 private const val MAX_ICON_PX = 512
@@ -179,8 +188,11 @@ class MacroScreen(
     /** The empty state, drawn into the page's holder. */
     private fun emptyState(holder: LinearLayout) {
         // AND-A-21: a list still on its way is not an empty one.
-        val column = macroEmpty(ui, holder, if (heard) R.string.macros_empty_title else R.string.macros_loading)
-        if (!heard) return
+        if (!heard) {
+            page.skeleton(holder, ui.string(R.string.macros_loading))
+            return
+        }
+        val column = macroEmpty(ui, holder, R.string.macros_empty_title)
         // Only for a laptop that lists its apps; the one thing here that fills the grid from this side.
         onAddFromLaptop?.let { open ->
             column.add(ui.button(ui.string(R.string.apps_add_from_laptop), Ui.Style.FILLED, open), Space.XL)
@@ -241,6 +253,8 @@ internal fun macroEmpty(
 internal fun iconDrawable(
     ui: Ui,
     png: ByteArray?,
+    /** The side it is drawn at, to decode it no larger than that needs; 0 decodes it whole. */
+    side: Int = 0,
 ): BitmapDrawable? {
     val bytes = png ?: return null
     // The header first: a few kilobytes of PNG can claim any size, and decoding a claimed 30000px square
@@ -248,9 +262,75 @@ internal fun iconDrawable(
     val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
     BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
     if (bounds.outWidth !in 1..MAX_ICON_PX || bounds.outHeight !in 1..MAX_ICON_PX) return null
-    val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size) ?: return null
-    // Decoded at full size and scaled once, by the tile, to its final bounds with filtering on. A full
+    val sized = BitmapFactory.Options()
+    while (side > 0 && bounds.outWidth / (sized.inSampleSize.coerceAtLeast(1) * 2) >= side) {
+        sized.inSampleSize = sized.inSampleSize.coerceAtLeast(1) * 2
+    }
+    val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size, sized) ?: return null
+    // Scaled once, by the tile, to its final bounds with filtering on. A full
     // grid draws the picture smaller than it was sent, and a mip chain keeps that from aliasing.
     bitmap.setHasMipMap(true)
-    return BitmapDrawable(ui.context.resources, bitmap).apply { isFilterBitmap = true }
+    return IconArt(ui.context.resources, bitmap, ui.palette.ink).apply {
+        isFilterBitmap = true
+        judge(ui.palette.faint)
+    }
+}
+
+/** The side an icon is shrunk to for working out its colour. */
+private const val SAMPLE_PX = 16
+
+/** How much of the disc a faint icon fills: a square one still has its corners inside. */
+private const val ON_DISC = 0.7f
+
+private const val IDLE_SECONDS = 30L
+
+// One thread, gone again when no icon has arrived for a while.
+private val judging =
+    ThreadPoolExecutor(1, 1, IDLE_SECONDS, TimeUnit.SECONDS, LinkedBlockingQueue()).apply {
+        allowCoreThreadTimeOut(true)
+    }
+
+/**
+ * An icon the laptop sent. One too faint for the tile it stands on (a black mark on the dark tile, a white one on the
+ * light) gets a disc of the [ink] colour behind it, worked out once, off the main thread.
+ */
+private class IconArt(
+    resources: Resources,
+    bitmap: Bitmap,
+    ink: Int,
+) : BitmapDrawable(resources, bitmap) {
+    private val disc = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = ink }
+    private var onDisc = false
+
+    fun judge(ground: Int) {
+        val picture = bitmap
+        val main = Handler(Looper.getMainLooper())
+        judging.execute {
+            val small = Bitmap.createScaledBitmap(picture, SAMPLE_PX, SAMPLE_PX, true)
+            val pixels = IntArray(SAMPLE_PX * SAMPLE_PX)
+            small.getPixels(pixels, 0, SAMPLE_PX, 0, 0, SAMPLE_PX, SAMPLE_PX)
+            val colour = TileContrast.average(pixels)
+            if (colour != null && TileContrast.needsDisc(colour, ground)) {
+                main.post {
+                    onDisc = true
+                    invalidateSelf()
+                }
+            }
+        }
+    }
+
+    override fun draw(canvas: Canvas) {
+        if (!onDisc) {
+            super.draw(canvas)
+            return
+        }
+        val x = bounds.exactCenterX()
+        val y = bounds.exactCenterY()
+        disc.alpha = alpha
+        canvas.drawCircle(x, y, minOf(bounds.width(), bounds.height()) / 2f, disc)
+        val saved = canvas.save()
+        canvas.scale(ON_DISC, ON_DISC, x, y)
+        super.draw(canvas)
+        canvas.restoreToCount(saved)
+    }
 }

@@ -8,6 +8,7 @@
   <string name="gamepad_preset_shooter">シューティング</string>
   <string name="gamepad_layout_section">レイアウト</string>
   <string name="gamepad_description">ノートPC用のゲームコントローラーです。ボタンとトリガーはダブルタップできます。スティックと十字キーはタッチ操作が必要です。</string>
+  <string name="gamepad_player_two">プレーヤー2：別のスマートフォンが接続中</string>
   <string name="gamepad_node_dpad">十字キー</string>
   <string name="gamepad_node_stick">スティック</string>
   <string name="gamepad_node_button">ボタン</string>
@@ -47,6 +48,7 @@
   <string name="gamepad_bind_stick_right">右スティック</string>
   <string name="gamepad_bind_trigger_left">左トリガー</string>
   <string name="gamepad_bind_trigger_right">右トリガー</string>
+  <string name="gamepad_bind_look">マウスで視点を動かす</string>
   <string name="gamepad_bind_keys">キーボードのキー</string>
   <string name="gamepad_bind_key_up">上のキー</string>
   <string name="gamepad_bind_key_down">下のキー</string>

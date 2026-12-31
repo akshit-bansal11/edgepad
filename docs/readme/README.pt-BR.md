@@ -22,7 +22,7 @@
 
 ## Por que o Edgepad
 
-Ele foi feito para quando o notebook está do outro lado do cômodo em vez de na sua frente: ligado na TV, apoiado em uma mesa onde você não está sentado ou longe do alcance do receptor do mouse. As alternativas são um app de controle remoto que só manda teclas de mídia ou um app de acesso remoto que transmite a tela inteira e pede conta e passagem pela rede só para mudar o volume. O Edgepad não é nenhum dos dois. O celular e o notebook se pareiam uma vez, como um fone de ouvido, e depois conversam diretamente: sem conta, sem serviço intermediário e, por Bluetooth, sem Wi-Fi nenhum. A limitação é a do próprio Bluetooth: os dois lados precisam ter Bluetooth, e o sinal não atravessa outro cômodo nem a internet. As conexões por Wi-Fi e USB são opcionais, ficam desativadas até você ligar e usam um código de uso único.
+Ele foi feito para quando o notebook está do outro lado do cômodo em vez de na sua frente: ligado na TV, apoiado em uma mesa onde você não está sentado ou longe do alcance do receptor do mouse. As alternativas são um app de controle remoto que só manda teclas de mídia ou um app de acesso remoto que pede conta e passagem pela rede só para mudar o volume. O Edgepad não é nenhum dos dois: ele pode mostrar a tela do notebook no celular quando você pede, e todo o resto funciona sem isso. O celular e o notebook se pareiam uma vez, como um fone de ouvido, e depois conversam diretamente: sem conta, sem serviço intermediário e, por Bluetooth, sem Wi-Fi nenhum. A limitação é a do próprio Bluetooth: os dois lados precisam ter Bluetooth, e o alcance é curto. As conexões por Wi-Fi e USB são opcionais, ficam desativadas até você ligar e usam um código de uso único. Telas e câmeras precisam de uma delas.
 
 > [!WARNING]
 > **Mac e Linux ainda estão em testes. Use por sua conta e risco.** O app do Windows é o que já foi rodado em um notebook de verdade; o app do Mac foi compilado e passou nos testes unitários no CI, e o app do Linux ainda não foi visto funcionando em um notebook Linux. Espere pequenos problemas e relate o que encontrar.
@@ -32,9 +32,10 @@ Ele foi feito para quando o notebook está do outro lado do cômodo em vez de na
 - **A superfície de controle:** Réguas de canto · Touchpad e gestos · Mídia · Estado em tempo real
 - **Controles:** Teclado e Digitar texto · Gamepad · Macros · Anotar e assinar · Capturar
 - **Compartilhamento:** Área de transferência compartilhada · Histórico da área de transferência · Compartilhar > Edgepad · Enviar arquivos · Atualização no próprio app
-- **Apresentação e mobilidade:** Apresentador e ponteiro laser · Air mouse · Réguas flutuantes · Perfis de apps
+- **Apresentação e mobilidade:** Apresentador e ponteiro laser · Air mouse · Réguas flutuantes · Perfis de apps · Dois gamepads
+- **Telas e câmeras:** Tela do notebook no celular · Tela do celular no notebook · Celular como webcam · Câmera do notebook no celular
 - **No celular:** Estatísticas · Sobreposições do touchpad · Energia · Bloco nas Configurações rápidas · Notificações do notebook
-- **Para desenvolvedores (opcional, desativado até conectar):** Tela de IA
+- **Para desenvolvedores (opcional, desativado até conectar):** Tela de desenvolvedor
 - **E mais:** 15 idiomas · O que o Edgepad usa · Níveis de segurança · Claro ou escuro, retrato ou paisagem
 
 <details>
@@ -55,6 +56,13 @@ Ele foi feito para quando o notebook está do outro lado do cômodo em vez de na
 - **Anotar e assinar.** O celular funciona como uma caneta absoluta na tela do notebook ou como bloco de assinatura.
 - **Capturar.** Captura de região, tela inteira e gravação de tela, com opção de salvar no celular.
 
+**Telas e câmeras** (por Wi-Fi ou USB)
+
+- **A tela do notebook no celular.** Veja e toque, de um notebook Windows ou Mac, ou Linux em X11. Um notebook bloqueado nunca é mostrado.
+- **A tela do celular em um notebook Windows.** O Android pergunta toda vez. O controle pelo notebook fica desativado até você ligar.
+- **O celular como webcam** (Windows 10 e 11). Escolha Edgepad Camera no Zoom, Meet, Teams ou OBS. O app Câmera do Windows só a mostra no Windows 11.
+- **A câmera do notebook Windows no celular.** Desativada até você permitir no notebook.
+
 **Compartilhamento**
 
 - **Área de transferência compartilhada.** Textos e imagens copiados no notebook chegam ao celular; o que você copia no celular é enviado quando você volta para o Edgepad.
@@ -68,7 +76,8 @@ Ele foi feito para quando o notebook está do outro lado do cômodo em vez de na
 - **Apresentador e ponteiro laser.** Próximo slide e slide anterior, teclas de volume passando os slides e um ponto laser desenhado no notebook que não deixa rastro.
 - **Air mouse.** Incline o celular para mover o ponteiro enquanto um dedo repousa no touchpad.
 - **Réguas flutuantes.** As réguas sobre outros apps, usando a permissão do Android para exibir sobre outros apps.
-- **Perfis de apps.** Réguas e gestos mudam conforme o app em foco no notebook. Desativado por padrão. Windows, Mac e Linux em X11.
+- **Perfis de apps.** Réguas e gestos mudam conforme o app em foco no notebook. Ativado por padrão. Windows, Mac e Linux em X11.
+- **Dois gamepads** (Windows e Linux). Um segundo celular confiável vira um segundo gamepad e nada mais. Desativado por padrão.
 
 **No celular**
 
@@ -76,11 +85,11 @@ Ele foi feito para quando o notebook está do outro lado do cômodo em vez de na
 - **Sobreposições do touchpad.** Relógio, sistema e rede desenhados atrás do touchpad.
 - **Energia.** Bloqueie, suspenda, hiberne, reinicie ou desligue o notebook pelo popup Controles. Reiniciar e desligar aguardam 60 segundos, com opção de cancelar no celular ou no notebook. Cada notebook mostra apenas o que consegue fazer.
 - **Bloco nas Configurações rápidas** e botões de tocar/pausar e volume na notificação de conexão ativa.
-- **Notificações do notebook.** Desativado por padrão; por enquanto só no Linux.
+- **Notificações do notebook.** De um notebook com Windows ou Linux. Desativado por padrão.
 
 **Para desenvolvedores (opcional, desativado até conectar)**
 
-- **Tela de IA.** Limites, gastos e sessões do Claude Code, Codex, Gemini CLI e OpenCode, com aprovações respondidas pelo celular. Veja [Recursos opcionais](#recursos-opcionais).
+- **Tela de desenvolvedor.** Limites, gastos e sessões do Claude Code, Codex, Gemini CLI e OpenCode, com aprovações respondidas pelo celular. Veja [Recursos opcionais](#recursos-opcionais).
 
 **E mais**
 
@@ -220,7 +229,7 @@ O Edgepad faz tudo acima sem nada disso. Esses recursos ficam aqui se você quis
 - **Sobreposições do touchpad.** Relógio, números do sistema e rede (e uso de IA, depois que o Claude Code ou o Codex estiver conectado), desenhados atrás do touchpad. Mova tudo no editor de layout.
 - **Estatísticas.** Processador, memória, discos e rede do notebook, em Controles > Estatísticas no celular. Ative Estatísticas do sistema na janela Integrações.
 
-Para desenvolvedores, há também uma tela de IA. Ela nunca aparece nos Controles do celular até você conectar uma ferramenta de IA no notebook, e você pode ocultar qualquer bloco dos Controles com **Editar**.
+Para desenvolvedores, há também uma tela de desenvolvedor. Ela nunca aparece nos Controles do celular até você conectar uma ferramenta de IA no notebook, e você pode ocultar qualquer bloco dos Controles com **Editar**.
 
 - **Ferramentas de IA.** Claude Code, Codex, Gemini CLI e OpenCode. Aprove pedidos pelo celular e veja as sessões. Limites de uso aparecem só para Claude Code e Codex. Precisa do Claude Code, Codex 0.159 ou mais recente, Gemini CLI ou OpenCode. Não precisa instalar mais nada: os hooks executam o próprio app do Edgepad, e o app lê os gastos do Claude nos próprios transcripts do Claude Code.
 
@@ -247,14 +256,14 @@ Conectar o Claude Code:
 1. Instale o Claude Code neste computador, se ainda não tiver: https://claude.com/claude-code
 2. Clique em **Conectar**. O Edgepad adiciona o plugin dele ao Claude Code.
 3. Reinicie as sessões abertas do Claude Code ou digite `/reload-plugins` nelas.
-4. No celular, ative Configurações › Desenvolvedor › Modo desenvolvedor e abra Controles › Desenvolvedor › IA.
+4. No celular, ative Configurações › Modo desenvolvedor e abra Controles › Desenvolvedor.
 
 Conectar o Codex:
 
 1. Instale o Codex neste computador, se ainda não tiver: https://developers.openai.com/codex
 2. Clique em **Conectar**. O Edgepad adiciona o plugin dele ao Codex.
 3. No Codex, digite `/hooks` e confie no Edgepad. No app do Codex: Settings > Hooks > Review hooks.
-4. No celular, ative Configurações › Desenvolvedor › Modo desenvolvedor e abra Controles › Desenvolvedor › IA. Ele aparece assim que o Codex envia o primeiro evento.
+4. No celular, ative Configurações › Modo desenvolvedor e abra Controles › Desenvolvedor. Ele aparece assim que o Codex envia o primeiro evento.
 
 Depois de uma atualização do Edgepad que altere os hooks do plugin, o Codex os ignora até você confiar neles de novo. O Edgepad mostra uma notificação quando isso acontece: digite `/hooks` no Codex e confie no Edgepad novamente.
 
@@ -299,7 +308,7 @@ As versões são compiladas e publicadas pelo mantenedor; [CHANGELOG.md](../../C
 
 ## Segurança
 
-Somente um celular pareado com o notebook pode se conectar, e somente um celular para o qual você responde **Confiar** é aceito. Todo celular confiável tem controle no nível de teclado do notebook, então confie apenas nos seus. Um PIN opcional, definido somente no notebook, adiciona um bloqueio contra tentativas repetidas. Não há servidor, conta nem telemetria. Cada permissão, fluxo de dados e host da internet está listado em [docs/DATA-AND-PERMISSIONS.md](../DATA-AND-PERMISSIONS.md). Os limites e restrições conhecidos estão em [SECURITY.md](../../SECURITY.md) (relate falhas em privado, como descrito lá); os níveis e o PIN são explicados no [guia do usuário](../USER-GUIDE.md#security-levels-and-the-pin).
+Somente um celular pareado com o notebook pode se conectar, e somente um celular para o qual você responde **Confiar** é aceito. Todo celular confiável tem controle no nível de teclado do notebook, a menos que esteja limitado a jogador 2 (só um gamepad), então confie apenas nos seus. Um PIN opcional, definido somente no notebook, adiciona um bloqueio contra tentativas repetidas. Não há servidor, conta nem telemetria. Cada permissão, fluxo de dados e host da internet está listado em [docs/DATA-AND-PERMISSIONS.md](../DATA-AND-PERMISSIONS.md). Os limites e restrições conhecidos estão em [SECURITY.md](../../SECURITY.md) (relate falhas em privado, como descrito lá); os níveis e o PIN são explicados no [guia do usuário](../USER-GUIDE.md#security-levels-and-the-pin).
 
 ## Como contribuir
 
@@ -333,7 +342,7 @@ Uma estrela, um relato de bug ou recomendar para alguém ajuda tanto quanto. Dú
 - Os ícones do app do celular são do próprio Edgepad, desenhados para ele (grade de 24 px, traço 1,5, pontas arredondadas). Os ícones dos apps desktop são do [Lucide](https://lucide.dev), ISC licence; os poucos que vieram do Feather são MIT. Os apps desktop desenham os próprios caminhos do Lucide, e o texto da licença vai dentro do exe junto com os ícones. O APK também o carrega em `assets/licenses/Lucide-LICENSE.txt`, porque a nota musical do logotipo do app ainda é do Lucide.
 - A fonte é a [Lato](https://www.latofonts.com), de Łukasz Dziedzic, SIL Open Font License 1.1. Os dois apps a incluem, e a licença vai dentro do APK em `assets/licenses/Lato-OFL.txt` e dentro do exe junto com as fontes. O site também exibe código em [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono), sob a mesma licença.
 - Os logotipos dos players de mídia (Spotify, Netflix, YouTube e os demais, em `android/app/src/main/res/raw`) são marcas registradas de seus respectivos donos. O celular exibe um deles apenas para indicar qual app está tocando no notebook; isso não implica endosso nem afiliação com nenhum deles. Os arquivos SVG foram fornecidos pelo mantenedor e são exibidos como foram recebidos.
-- O app do Windows usa [NAudio](https://github.com/naudio/NAudio) (MIT), `System.Management` e [Nefarius.ViGEm.Client](https://github.com/nefarius/ViGEm.NET) (MIT); o app do Linux usa [Avalonia](https://avaloniaui.net), Avalonia.Desktop e Avalonia.Themes.Fluent (12.2.1, MIT) e Tmds.DBus.Protocol (0.95.2, MIT), com cada licença lida do nuspec do pacote; o Avalonia também traz SkiaSharp (3.119.4) e HarfBuzzSharp (8.3.1.3) com seus pacotes `NativeAssets.Linux` (MIT), cujas bibliotecas nativas são empacotadas no app do Linux e compilam Skia, HarfBuzz, FreeType, libpng, zlib e outros códigos sob suas próprias licenças, listadas no `THIRD-PARTY-NOTICES.txt` desses pacotes; o app do celular usa [AndroidSVG](https://github.com/BigBadaboom/androidsvg) (Apache 2.0). Os avisos de todos os pacotes empacotados em cada app desktop e do runtime .NET são gerados por `scripts/notices.sh` na compilação: embutidos no exe como `THIRD-PARTY-NOTICES.txt` e no pacote Linux em `licenses/`. O [ViGEmBus](https://github.com/nefarius/ViGEmBus) (BSD 3-Clause) é uma instalação separada e não é distribuído com o Edgepad.
+- O app do Windows usa [NAudio](https://github.com/naudio/NAudio) (MIT), `System.Management` e [Nefarius.ViGEm.Client](https://github.com/nefarius/ViGEm.NET) (MIT); o app do Linux usa [Avalonia](https://avaloniaui.net), Avalonia.Desktop e Avalonia.Themes.Fluent (12.2.1, MIT) e Tmds.DBus.Protocol (0.95.2, MIT), com cada licença lida do nuspec do pacote; o Avalonia também traz SkiaSharp (3.119.4) e HarfBuzzSharp (8.3.1.3) com seus pacotes `NativeAssets.Linux` (MIT), cujas bibliotecas nativas são empacotadas no app do Linux e compilam Skia, HarfBuzz, FreeType, libpng, zlib e outros códigos sob suas próprias licenças, listadas no `THIRD-PARTY-NOTICES.txt` desses pacotes; o app do celular usa [AndroidSVG](https://github.com/BigBadaboom/androidsvg) (Apache 2.0), [ZXing](https://github.com/zxing/zxing) core e AndroidX CameraX e Transition (todos Apache 2.0); os apps de Windows e Linux desenham o QR code de pareamento com [QRCoder](https://github.com/codebude/QRCoder) (MIT). Os avisos de todos os pacotes empacotados em cada app desktop e do runtime .NET são gerados por `scripts/notices.sh` na compilação: embutidos no exe como `THIRD-PARTY-NOTICES.txt` e no pacote Linux em `licenses/`. O [ViGEmBus](https://github.com/nefarius/ViGEmBus) (BSD 3-Clause) é uma instalação separada e não é distribuído com o Edgepad.
 
 </details>
 

@@ -11,6 +11,12 @@ public enum MacroWire {
     /// The most indexes one TEXT MACRO_ICONS_ASK asks icons for; the rest of a longer ask is ignored.
     public static let maxIconsAsked = 40
 
+    /// Folder value meaning every macro not in a plain folder (no folder, or a scene folder); "h" on the wire.
+    public static let homeFolder = -1
+
+    /// The most macro indexes one folder carries in TEXT MACRO_PREVIEW.
+    public static let previewPerFolder = 4
+
     /// The most states one TEXT MACRO_OPEN_MORE carries, after its "start/".
     private static let openMore = 250
 
@@ -20,16 +26,21 @@ public enum MacroWire {
         macros.prefix(max(count, 0)).map { kindAndFolder($0, folders) }.joined(separator: "/")
     }
 
-    /// TEXT MACRO_PAGE: the macros in folder `folder` (its number as TEXT MACRO_FOLDERS lists it; 0 for all) whose
-    /// name holds `query` (ignoring case; empty matches all), from the `start`-th match on, as "start/total/" then
-    /// entries "<k><f>/<i>TAB<name>" joined by line feeds, whole entries only, as many as fit one TEXT payload. total
-    /// is the count of matches, i the macro's index in the whole list. A name never holds a tab, a line feed or "/"
-    /// (`MacroStore` turns them away), so an entry reads back unambiguously.
+    /// TEXT MACRO_PAGE: the macros in folder `folder` (its number as TEXT MACRO_FOLDERS lists it; 0 for all;
+    /// `homeFolder` for every macro not in a plain folder) whose name holds `query` (ignoring case; empty matches all),
+    /// from the `start`-th match on, as "start/total/" then entries "<k><f>/<i>TAB<name>" joined by line feeds, whole
+    /// entries only, as many as fit one TEXT payload. total is the count of matches, i the macro's index in the whole
+    /// list. A name never holds a tab, a line feed or "/" (`MacroStore` turns them away), so an entry reads back
+    /// unambiguously.
     public static func page(
         _ macros: [Macro], folders: [MacroFolder], start: Int, folder: Int, query: String
     ) -> String {
         let matches = macros.indices.filter {
-            (folder == 0 || number(macros[$0], folders) == folder)
+            let num = number(macros[$0], folders)
+            let inFolder =
+                folder == 0
+                || (folder == homeFolder ? num == 0 || folders[num - 1].scene : num == folder)
+            return inFolder
                 && (query.isEmpty || macros[$0].name.range(of: query, options: .caseInsensitive) != nil)
         }
         var page = "\(start)/\(matches.count)/"
@@ -46,15 +57,17 @@ public enum MacroWire {
     }
 
     /// TEXT MACRO_LIST_ASK: "start/folder/query", start a plain decimal under `MacroStore.maxMacros`, folder empty or a
-    /// plain decimal 0 to `MacroStore.maxFolders` (empty and 0 mean all), query everything after the second "/", at
-    /// most `maxQuery` code points. Nil for anything else.
+    /// plain decimal 0 to `MacroStore.maxFolders` (empty and 0 mean all) or "h" (`homeFolder`, every macro not in a
+    /// plain folder), query everything after the second "/", at most `maxQuery` code points. Nil for anything else.
     public static func parseAsk(_ text: String) -> (start: Int, folder: Int, query: String)? {
         let parts = text.split(separator: "/", maxSplits: 2, omittingEmptySubsequences: false)
         guard parts.count == 3, let start = index(parts[0]), parts[2].unicodeScalars.count <= maxQuery else {
             return nil
         }
         var folder = 0
-        if !parts[1].isEmpty {
+        if parts[1] == "h" {
+            folder = homeFolder
+        } else if !parts[1].isEmpty {
             guard parts[1].count <= 2, let found = plain(parts[1]), found <= MacroStore.maxFolders else { return nil }
             folder = found
         }
@@ -139,6 +152,21 @@ public enum MacroWire {
     /// TEXT MACRO_FOLDERS: one line per folder, "f" and its name, or "s" and its name for a scene. Empty for none.
     public static func folders(_ folders: [MacroFolder]) -> String {
         folders.map { ($0.scene ? "s" : "f") + printable($0.name) }.joined(separator: "\n")
+    }
+
+    /// TEXT MACRO_PREVIEW: for each folder in `folders(_:)` order, the first `previewPerFolder` whole-list macro
+    /// indexes in that folder joined by ",", folders joined by "/". An empty folder is an empty field; no folders
+    /// gives an empty string.
+    public static func preview(_ macros: [Macro], folders: [MacroFolder]) -> String {
+        guard !folders.isEmpty else { return "" }
+        var lists = Array(repeating: [String](), count: folders.count)
+        for index in macros.indices {
+            let num = number(macros[index], folders)
+            if num >= 1 && lists[num - 1].count < previewPerFolder {
+                lists[num - 1].append(String(index))
+            }
+        }
+        return lists.map { $0.joined(separator: ",") }.joined(separator: "/")
     }
 
     /// TEXT SCENE_RUN: a folder number, 1 to 12, in plain ASCII digits with no sign or leading zero; nil for

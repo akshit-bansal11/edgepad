@@ -21,7 +21,7 @@ const install = {
   "docs.install.windowsStep2":
     "Çalıştırın. Kod imzalı olmadığı için önce SmartScreen sorar: **Ek bilgi**, ardından **Yine de çalıştır** seçeneğini seçin.",
   "docs.install.windowsStep3":
-    "Görev çubuğunun bildirim alanında çalışır. Menü üstten alta şu şekildedir: bir telefonun bağlı olup olmadığı, varsa **Güncelleme var**, dikkatinizi gerektiren herhangi bir şey için bir satır (örneğin **Windows Güvenlik Duvarı’ndan izin ver…**), ardından **Wi-Fi ve USB bağlantıları**, **Panoyu paylaş**, **Windows ile başlat**, **Makrolar…**, **Güvenlik…**, **Belgeler**, **Günlüğü aç** ve **Edgepad’den çık**. Ayrıca **Dosya gönder**, **Pano geçmişi**, **Entegrasyonlar…** ve girişin yükseltilmiş pencerelere ulaşmasını sağlayan **Yönetici olarak yeniden başlat** satırlarını da içerir.",
+    "Sistem tepsisinde durur ve menüsü uygulamanın kendisidir. Telefonun bağlı olup olmadığını ve ilgi bekleyenleri, ardından işlemleri (**Telefon ekranını göster**, **Telefon kamerasını göster**, **Gönder**, **Pano tarihçesi**, **Makrolar…**), telefonla paylaşılanları (**Kameralar**, **Pano**, **Bildirimler**), eşleştirmeyi ve **Bağlantılar**’ı, **Entegrasyonlar** ile **Ayarlar**’ı ve **Edgepad’den çık**’ı gösterir.",
   "docs.install.windowsUpdateP":
     "Uygulama kendini yerinde günceller: sürümün imzalı dosya özeti listesini kontrol eder, ardından kendini değiştirir. Daha yeni bir {file} dosyasını elle çalıştırmak, çalışan kopyadan çıkmasını ister ve onun yerini alır. Aynı sürümü iki kez başlatmak “Edgepad zaten çalışıyor” mesajını gösterir ve ikinci kopya kapanır.",
   "docs.install.vigemNoteLabel": "İsteğe bağlı: oyun kumandası için ViGEmBus",
@@ -45,7 +45,7 @@ const install = {
   "docs.install.macAfterUpdateNote":
     "İmza geçici (ad hoc) olduğu için macOS her yeni sürümü farklı bir uygulama olarak görür ve güncellemeden sonra giriş izninin yeniden verilmesi gerekir.",
   "docs.install.macTestingNote":
-    "Mac uygulaması CI’da derlendi ve birim testlerinden geçti, ancak henüz gerçek bir Mac’te çalıştırılmadı ve sanal oyun kumandası yok. Music ve Spotify için şimdi çalıyor bilgisini ve konumunu gösterir. Wi-Fi bağlantıları sunar; USB desteklenmez. Farklılıklar README dosyasında listelenir.",
+    "Mac uygulaması CI’da derlenip birim testlerinden geçer ve gerçek donanımda az kullanıldı; sanal kumandası yoktur. Müzik ve Spotify için şimdi çalanı ve konumu gösterir. Wi-Fi bağlantısı sunar; USB orada desteklenmez. Farklar README’de listelenir.",
   "docs.install.linuxBadge": "BlueZ’li 64 bit Linux",
   "docs.install.linuxStep1":
     "{file} dosyasını indirin ve {sums} dosyasına göre doğrulayın.",
@@ -65,7 +65,7 @@ const install = {
     "Uygulama kendi kendine yeten tek bir dosyadır; bu yüzden .NET kurulu olması gerekmez. Bluetooth için BlueZ, ses kadranı için `wpctl` (PipeWire) veya `pactl`, Kilitle ve parlaklık için systemd-logind, dosya, klasör veya web adresi açan makrolar ile Günlüğü aç ve Belgeler için `xdg-open` gerektirir. Düz ASCII olmayan metinleri yazmak için Wayland’de `wl-copy` veya X11’de `xclip` isteğe bağlıdır. GNOME, bildirim alanı simgesini göstermek için AppIndicator uzantısına ihtiyaç duyar.",
   "docs.install.linuxTestingNote":
     "Wayland’de çizim XWayland altında çalışır ve birleştirici her zaman üstte isteğini yok sayabilir; bu nedenle elden geldiğince çalışır: telefon bir Çizim kutucuğunu yalnızca çalışabildiğinde gösterir. Görev görünümü, masaüstünü göster, arama, bildirimler ve masaüstü değiştirme kısayolları masaüstü ortamına göre değişir; GNOME ve KDE tabloları bellekten yazılmıştır ve doğrulanmamıştır, başka herhangi bir masaüstünde ise bu eylemler hiçbir şey yapmaz. Depodaki `docs/LINUX.md` dosyası çalışır durumda görülmemiş her şeyi listeler.",
-  "docs.install.phoneVersionBadge": "Android 10 veya üzeri",
+  "docs.install.phoneVersionBadge": "Android 9 veya üzeri",
   "docs.install.phoneStep1":
     "Telefonda {file} dosyasını indirin ve açın. Tarayıcı bu tür dosyaların cihazınıza zarar verebileceği konusunda uyarırsa **Yine de indir** seçeneğine dokunun.",
   "docs.install.phoneStep2":

@@ -21,7 +21,7 @@ const install = {
   "docs.install.windowsStep2":
     "Voer het uit. Het is niet ondertekend, dus SmartScreen vraagt eerst: kies **Meer informatie** en dan **Toch uitvoeren**.",
   "docs.install.windowsStep3":
-    "Hij staat in het meldingsgebied. Het menu, van boven naar beneden: of er een telefoon is verbonden, **Update beschikbaar** wanneer die er is, een rij voor alles wat je aandacht nodig heeft (zoals **Toestaan via Windows-firewall…**), dan **Wi-Fi- en USB-verbindingen**, **Klembord delen**, **Starten met Windows**, **Macro’s…**, **Beveiliging…**, **Documentatie**, **Logboek openen** en **Edgepad afsluiten**. Het heeft ook **Bestand verzenden**, **Klembordgeschiedenis**, **Integraties…** en **Opnieuw starten als administrator**, waardoor invoer vensters met verhoogde rechten kan bereiken.",
+    "Het staat in het systeemvak, en het menu is de app. Het toont of er een telefoon verbonden is en wat aandacht vraagt, dan de acties (**Telefoonscherm tonen**, **Telefooncamera tonen**, **Sturen**, **Klembordhistorie**, **Macro’s…**), wat met de telefoon gedeeld wordt (**Camera’s**, **Klembord**, **Meldingen**), koppelen en **Verbindingen**, **Integraties** en **Instellingen**, en **Edgepad afsluiten**.",
   "docs.install.windowsUpdateP":
     "De app werkt zichzelf ter plaatse bij: hij controleert de ondertekende lijst met bestandshashes van de release en vervangt zichzelf dan. Als je met de hand een nieuwere {file} uitvoert, wordt de draaiende kopie gevraagd af te sluiten en neemt de nieuwe zijn plaats in. Dezelfde versie twee keer starten toont “Edgepad draait al” en de tweede kopie sluit af.",
   "docs.install.vigemNoteLabel": "Optioneel: ViGEmBus, voor de gamepad",
@@ -45,7 +45,7 @@ const install = {
   "docs.install.macAfterUpdateNote":
     "De ondertekening is ad hoc, dus macOS ziet elke nieuwe versie als een andere app en de invoermachtiging moet na een update opnieuw worden verleend.",
   "docs.install.macTestingNote":
-    "De Mac-app is gecompileerd en met unittests getest in CI, maar nog niet op een echte Mac gedraaid, en hij heeft geen virtuele controller. Hij toont nu aan het spelen en de positie voor Muziek en Spotify. Hij biedt Wifi-verbindingen aan; USB wordt daar niet ondersteund. De README somt op wat er anders is.",
+    "De Mac-app wordt in CI gecompileerd en met unittests getest en is weinig op echte hardware gebruikt; ze heeft geen virtuele controller. Ze toont wat speelt en de positie voor Muziek en Spotify. Ze biedt wifiverbindingen; USB wordt daar niet ondersteund. De README noemt de verschillen.",
   "docs.install.linuxBadge": "64-bit Linux met BlueZ",
   "docs.install.linuxStep1":
     "Download {file} en controleer het aan de hand van {sums}.",
@@ -65,7 +65,7 @@ const install = {
     "De app is één op zichzelf staand bestand, dus .NET hoeft niet te worden geïnstalleerd. Hij heeft BlueZ nodig voor Bluetooth, `wpctl` (PipeWire) of `pactl` voor de volumeregelaar, systemd-logind voor Vergrendelen en helderheid, en `xdg-open` voor macro’s die een bestand, map of webadres openen en voor Logboek openen en Documentatie. `wl-copy` op Wayland of `xclip` op X11 is optioneel, voor het typen van tekst die geen gewone ASCII is. GNOME heeft de extensie AppIndicator nodig om het pictogram in het meldingsgebied te tonen.",
   "docs.install.linuxTestingNote":
     "Op Wayland draait Annoteren onder XWayland en kan de compositor zijn verzoek om altijd bovenaan te blijven negeren, dus het is niet gegarandeerd: de telefoon toont de tegel Annoteren alleen wanneer het kan werken. De sneltoetsen voor Taakweergave, bureaublad tonen, zoeken, meldingen en bureaubladen wisselen verschillen per bureaubladomgeving; de tabellen voor GNOME en KDE zijn uit het hoofd opgeschreven en niet gecontroleerd, en op elke andere bureaubladomgeving doen die acties niets. `docs/LINUX.md` in de repository somt alles op wat nog niet werkend is gezien.",
-  "docs.install.phoneVersionBadge": "Android 10 of later",
+  "docs.install.phoneVersionBadge": "Android 9 of later",
   "docs.install.phoneStep1":
     "Download {file} op de telefoon en open het. Als de browser waarschuwt dat dit soort bestand je apparaat kan schaden, tik dan op **Toch downloaden**.",
   "docs.install.phoneStep2":

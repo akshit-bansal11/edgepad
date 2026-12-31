@@ -6,7 +6,7 @@
   <string name="developer_mode_title">وضع المطوّر</string>
   <string name="developer_mode_offline">اتصل بحاسوب محمول لتغيير هذا. الحاسوب المحمول يحتفظ به.</string>
   <string name="widgets_layout_title">تخطيط التراكبات</string>
-  <string name="widgets_layout_hint">اسحب التراكب لتحريكه. اضغط مطولًا لتعديله.</string>
+  <string name="widgets_layout_hint">اسحب التراكب لتحريكه. انقر عليه مرتين لتعديله.</string>
   <string name="widget_clock">الساعة</string>
   <string name="widget_system">CPU, GPU, RAM</string>
   <string name="widget_ai">استخدام الذكاء الاصطناعي</string>
@@ -19,6 +19,7 @@
   <string name="sys_down">التنزيل</string>
   <string name="sys_up">الرفع</string>
   <string name="sys_free">%1$s متاحة</string>
+  <string name="sys_nearly_full">شبه ممتلئ</string>
   <string name="sys_off">فعّل إحصاءات النظام من قائمة Edgepad على الحاسوب المحمول.</string>
   <!-- Not translated: a dash in every locale. -->
   <string name="ai_win_week">أسبوع</string>
@@ -74,7 +75,7 @@
   <string name="phone_thermal_critical">حرجة</string>
   <string name="net_speed_start">اختبر السرعة</string>
   <string name="net_speed_stop">إيقاف</string>
-  <string name="net_speed_running">جارٍ الاختبار…</string>
+  <string name="net_speed_running">جارٍ الاختبار، انقر للإيقاف</string>
   <string name="net_speed_failed">لم يكتمل الاختبار</string>
   <string name="net_speed_stopped">تم الإيقاف</string>
   <string name="net_unit_down">Mbps تنزيل</string>

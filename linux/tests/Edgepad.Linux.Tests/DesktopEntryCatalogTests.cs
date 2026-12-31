@@ -43,6 +43,13 @@ public sealed class DesktopEntryCatalogTests
         Assert.DoesNotContain('\n', name);
     }
 
+    [Theory]
+    [InlineData("/a b/x.desktop")]
+    [InlineData("/it's/x.desktop")]
+    [InlineData("/say \"hi\"/x\\y.desktop")]
+    public void AQuotedPathSplitsBackToItself(string path) =>
+        Assert.Equal([path], LinuxLauncher.SplitArguments(DesktopEntryCatalog.Quote(path)));
+
     [Fact]
     public void LanguagesComeFromLang()
     {
@@ -51,7 +58,7 @@ public sealed class DesktopEntryCatalogTests
     }
 
     [Fact]
-    public void TheOwnersFolderWinsAndASpaceInThePathIsSkipped()
+    public void TheOwnersFolderWinsAndASpaceInThePathIsQuoted()
     {
         var root = Directory.CreateTempSubdirectory().FullName;
         try
@@ -65,9 +72,10 @@ public sealed class DesktopEntryCatalogTests
 
             var apps = new DesktopEntryCatalog([mine, system, spaced], []).Scan();
 
-            var app = Assert.Single(apps);
-            Assert.Equal("Mine", app.Name);
+            Assert.Equal(["Mine", "Spaced"], apps.Select(a => a.Name).Order());
+            var app = apps.Single(a => a.Name == "Spaced");
             Assert.Equal("gio", app.Target);
+            Assert.Equal(["launch", Path.Combine(spaced, "b.desktop")], LinuxLauncher.SplitArguments(app.Arguments));
         }
         finally
         {

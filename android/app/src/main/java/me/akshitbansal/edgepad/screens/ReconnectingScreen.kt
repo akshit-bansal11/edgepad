@@ -1,11 +1,12 @@
 package me.akshitbansal.edgepad.screens
 
+import android.animation.ObjectAnimator
 import android.animation.ValueAnimator
-import android.graphics.drawable.GradientDrawable
 import android.os.SystemClock
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
+import android.view.animation.PathInterpolator
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -53,16 +54,26 @@ class ReconnectingScreen(
     private var wakeNote: TextView? = null
     private var wakeAt = 0L
 
-    private val dot =
-        View(ui.context).apply {
-            background =
-                GradientDrawable().apply {
-                    shape = GradientDrawable.OVAL
-                    setColor(ui.palette.accent)
-                }
+    private val head = View(ui.context).apply { background = OrbitDrawable(ui.palette.accent, head = true) }
+    private val loader =
+        FrameLayout(ui.context).apply {
+            // The dot reaches a little past the grid, and turns with it.
+            clipChildren = false
+            val ring = View(ui.context).apply { background = OrbitDrawable(ui.palette.accent, head = false) }
+            addView(ring, FrameLayout.LayoutParams(MATCH_SIDE, MATCH_SIDE))
+            addView(head, FrameLayout.LayoutParams(MATCH_SIDE, MATCH_SIDE))
         }
     private val progress = View(ui.context).apply { background = ui.rounded(ui.palette.accent, TRACK_DP / 2) }
-    private var blink: ValueAnimator? = null
+    private var mode = LoaderMode.STILL
+    private var turn: ObjectAnimator? = null
+    private var breathFrom = 0L
+    private val breathe =
+        object : Runnable {
+            override fun run() {
+                loader.alpha = breathAlpha(SystemClock.elapsedRealtime() - breathFrom)
+                loader.postDelayed(this, BREATH_STEP_MS)
+            }
+        }
     private var trying = false
     private lateinit var attempt: TextView
     private lateinit var lastSeen: TextView
@@ -73,17 +84,8 @@ class ReconnectingScreen(
             val sideways = ui.landscape
             val gap = if (sideways) Space.L else GAP_DP
             grow()
-            val ringSize = if (sideways) RING_SIDEWAYS_DP else RING_DP
-            val ring =
-                FrameLayout(ui.context).apply {
-                    background =
-                        GradientDrawable().apply {
-                            shape = GradientDrawable.OVAL
-                            setColor(ui.palette.accentSoft)
-                        }
-                    addView(dot, FrameLayout.LayoutParams(ui.dp(DOT_DP), ui.dp(DOT_DP), Gravity.CENTER))
-                }
-            add(ring, height = ui.dp(ringSize), width = ui.dp(ringSize))
+            val side = ui.dp((if (sideways) RING_SIDEWAYS_DP else RING_DP) * OrbitDrawable.ROOM)
+            add(loader, height = side, width = side)
             headline(ui.string(R.string.lost_title), Type.TITLE, gap).gravity = Gravity.CENTER
             body(ui.string(R.string.lost_body, laptop), BODY_GAP_DP).gravity = Gravity.CENTER
             attempt = add(ui.text("", Type.SMALL, ui.palette.dim, face = Type.bold), gap)
@@ -136,9 +138,9 @@ class ReconnectingScreen(
         view.accessibilityPaneTitle = ui.string(R.string.lost_title)
         view.addOnAttachStateChangeListener(
             object : View.OnAttachStateChangeListener {
-                override fun onViewAttachedToWindow(v: View) = updateBlink()
+                override fun onViewAttachedToWindow(v: View) = updateLoader()
 
-                override fun onViewDetachedFromWindow(v: View) = stopBlink()
+                override fun onViewDetachedFromWindow(v: View) = stopLoader()
             },
         )
     }
@@ -174,7 +176,7 @@ class ReconnectingScreen(
         progress.requestLayout()
         lastSeen.text = ui.string(R.string.lost_last_seen, Clock.ago(ui.context, secondsSinceSeen.toInt()), laptop)
         trying = state == State.TRYING
-        updateBlink()
+        updateLoader()
     }
 
     /** Sends the wake packet once per wait; the retries carry on, and [update] says so if a minute brings nothing. */
@@ -186,32 +188,46 @@ class ReconnectingScreen(
         onWake?.invoke()
     }
 
-    private fun updateBlink() {
-        if (!trying || !view.isAttachedToWindow) {
-            stopBlink()
-            return
-        }
-        // With animations removed in system settings, the dot simply stays lit.
-        if (blink != null || !Motion.enabled()) return
-        blink =
-            ValueAnimator.ofFloat(0f, 1f).apply {
-                duration = BLINK_MS
-                repeatCount = ValueAnimator.INFINITE
-                addUpdateListener { dot.alpha = if (it.animatedFraction < HALF) 1f else DIM_ALPHA }
-                start()
+    private fun updateLoader() {
+        head.visibility = if (trying) View.VISIBLE else View.INVISIBLE
+        // Asked again at every [update], so a change of the animation setting is followed within a second.
+        val wanted = loaderMode(trying, view.isAttachedToWindow, Motion.enabled())
+        if (wanted == mode) return
+        stopLoader()
+        mode = wanted
+        when (wanted) {
+            LoaderMode.TURNING -> {
+                turn =
+                    ObjectAnimator.ofFloat(head, View.ROTATION, 0f, FULL_TURN).apply {
+                        duration = TURN_MS
+                        interpolator = PathInterpolator(EASE_X1, EASE_Y1, EASE_X2, EASE_Y2)
+                        repeatCount = ValueAnimator.INFINITE
+                        start()
+                    }
             }
+
+            // Posted, not animated: at the phone's animation scale 0 an animator ends at once.
+            LoaderMode.BREATHING -> {
+                breathFrom = SystemClock.elapsedRealtime()
+                loader.post(breathe)
+            }
+
+            LoaderMode.STILL -> {}
+        }
     }
 
-    private fun stopBlink() {
-        blink?.cancel()
-        blink = null
-        dot.alpha = 1f
+    private fun stopLoader() {
+        turn?.cancel()
+        turn = null
+        loader.removeCallbacks(breathe)
+        head.rotation = 0f
+        loader.alpha = 1f
+        mode = LoaderMode.STILL
     }
 
     private companion object {
         const val RING_DP = 64f
         const val RING_SIDEWAYS_DP = 52f
-        const val DOT_DP = 12f
         const val GAP_DP = 28f
         const val BODY_GAP_DP = 10f
         const val TRACK_DP = 4f
@@ -221,11 +237,16 @@ class ReconnectingScreen(
 
         /** Sideways the pair of buttons is held to this width rather than stretched across the whole screen. */
         const val BUTTONS_SIDEWAYS_DP = 520f
-        const val BLINK_MS = 1400L
+        const val MATCH_SIDE = ViewGroup.LayoutParams.MATCH_PARENT
+        const val TURN_MS = 2000L
+        const val FULL_TURN = 360f
+        const val EASE_X1 = 0.45f
+        const val EASE_Y1 = 0.05f
+        const val EASE_X2 = 0.55f
+        const val EASE_Y2 = 0.95f
+        const val BREATH_STEP_MS = 100L
 
         /** How long a woken laptop has to answer before the page says it did not. */
         const val WAKE_WAIT_MS = 60_000L
-        const val HALF = 0.5f
-        const val DIM_ALPHA = 0.15f
     }
 }

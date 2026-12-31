@@ -21,7 +21,7 @@ const install = {
   "docs.install.windowsStep2":
     "Exécutez-le. Il n'est pas signé, donc SmartScreen demande d'abord : choisissez **Informations complémentaires**, puis **Exécuter quand même**.",
   "docs.install.windowsStep3":
-    "Il vit dans la zone de notification. Le menu, de haut en bas : si un téléphone est connecté, **Mise à jour disponible** quand il y en a une, une ligne pour tout ce qui demande votre attention (par exemple **Autoriser via le Pare-feu Windows…**), puis **Connexions Wi-Fi et USB**, **Partager le presse-papiers**, **Démarrer avec Windows**, **Macros…**, **Sécurité…**, **Documentation**, **Ouvrir le journal** et **Quitter Edgepad**. Il contient aussi **Envoyer un fichier**, **Historique du presse-papiers**, **Intégrations…** et **Redémarrer en tant qu'administrateur**, qui permet à la saisie d'atteindre les fenêtres élevées.",
+    "Il vit dans la zone de notification, et son menu est l’application. Il indique si un téléphone est connecté et ce qui demande votre attention, puis les actions (**Voir l’écran du téléphone**, **Afficher la caméra du téléphone**, **Envoyer**, **Historique du presse-papiers**, **Macros…**), ce qui est partagé avec le téléphone (**Caméras**, **Presse-papiers**, **Notifications**), l’appairage et **Connexions**, **Intégrations** et **Paramètres**, et **Quitter Edgepad**.",
   "docs.install.windowsUpdateP":
     "L'application se met à jour sur place : elle vérifie la liste signée des empreintes de fichiers de la version, puis se remplace elle-même. Exécuter à la main une version plus récente de {file} demande à la copie en cours de quitter et prend sa place. Démarrer deux fois la même version affiche « Edgepad est déjà lancé » et la seconde copie se ferme.",
   "docs.install.vigemNoteLabel": "Facultatif : ViGEmBus, pour la manette",
@@ -45,7 +45,7 @@ const install = {
   "docs.install.macAfterUpdateNote":
     "La signature est ad hoc, donc macOS traite chaque nouvelle version comme une application différente et l'autorisation de saisie doit être accordée de nouveau après une mise à jour.",
   "docs.install.macTestingNote":
-    "L'application Mac a été compilée et testée unitairement en CI mais n'a pas encore été exécutée sur un vrai Mac, et elle n'a pas de manette virtuelle. Elle affiche la Lecture en cours et la position pour Music et Spotify. Elle propose des connexions Wi-Fi ; l'USB n'y est pas pris en charge. Le README liste ce qui diffère.",
+    "L’application Mac est compilée et testée unitairement en CI et a peu servi sur du vrai matériel ; elle n’a pas de manette virtuelle. Elle montre la lecture en cours et la position pour Musique et Spotify. Elle propose les connexions Wi-Fi ; l’USB n’y est pas pris en charge. Le README liste les différences.",
   "docs.install.linuxBadge": "Linux 64 bits avec BlueZ",
   "docs.install.linuxStep1": "Téléchargez {file} et vérifiez-le à l'aide de {sums}.",
   "docs.install.linuxStep1WithArm":
@@ -64,7 +64,7 @@ const install = {
     "L'application est un fichier unique autonome, donc .NET n'a pas besoin d'être installé. Elle a besoin de BlueZ pour le Bluetooth, de `wpctl` (PipeWire) ou `pactl` pour la règle de volume, de systemd-logind pour Verrouiller et la luminosité, et de `xdg-open` pour les macros qui ouvrent un fichier, un dossier ou une adresse web, ainsi que pour Ouvrir le journal et Documentation. `wl-copy` sous Wayland ou `xclip` sous X11 est facultatif, pour saisir du texte qui n'est pas de l'ASCII simple. GNOME a besoin de l'extension AppIndicator pour afficher l'icône de la zone de notification.",
   "docs.install.linuxTestingNote":
     "Sous Wayland, Annoter s'exécute via XWayland et le compositeur peut ignorer sa demande de rester au premier plan, donc son fonctionnement n'est pas garanti : le téléphone n'affiche une tuile Annoter que lorsqu'elle peut fonctionner. Les raccourcis pour la Vue des tâches, l'affichage du bureau, la recherche, les notifications et le changement de bureau diffèrent selon le bureau ; les tableaux GNOME et KDE ont été écrits de mémoire et ne sont pas vérifiés, et sur tout autre bureau ces actions ne font rien. `docs/LINUX.md` dans le dépôt liste tout ce qui n'a pas été vu fonctionner.",
-  "docs.install.phoneVersionBadge": "Android 10 ou version ultérieure",
+  "docs.install.phoneVersionBadge": "Android 9 ou version ultérieure",
   "docs.install.phoneStep1":
     "Téléchargez {file} sur le téléphone et ouvrez-le. Si le navigateur avertit que ce type de fichier peut nuire à votre appareil, appuyez sur **Télécharger quand même**.",
   "docs.install.phoneStep2":

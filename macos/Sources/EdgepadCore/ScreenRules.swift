@@ -15,74 +15,28 @@ public enum FrameFit {
     }
 }
 
-/// At most `size` frames on the way to the viewer, and the bit rate that follows from how often that limit is hit.
+/// The frames on the way to the viewer; how many may be is `FrameRate`'s to say.
 public struct SendWindow {
-    public static let size = 3
-    public static let startBitrate = 6_000_000
-    public static let minBitrate = 1_500_000
-    public static let maxBitrate = 12_000_000
-    private static let period = 2000
-    private static let fullLimit = period / 4
-    private static let calmBeforeRaise = 4000
-
-    private var unacked: [UInt32: Int] = [:]
+    private var unacked: [UInt32: (captured: Int, sent: Int)] = [:]
     private var sequence: UInt32 = 0
-    private var bitrate = startBitrate
-    private var periodStart: Int?
-    private var calmSince = 0
-    private var fullSince: Int?
-    private var fullFor = 0
 
     public init() {}
 
-    public var canSend: Bool { unacked.count < Self.size }
+    public var inFlight: Int { unacked.count }
 
-    /// Takes a place in the window for a frame captured at `now` (milliseconds); its sequence number.
-    public mutating func sent(_ now: Int) -> UInt32 {
+    /// Takes a place in the window for a frame captured at `captured` and sent at `now` (milliseconds); its sequence
+    /// number.
+    public mutating func sent(captured: Int, now: Int) -> UInt32 {
         sequence &+= 1
-        unacked[sequence] = now
-        if unacked.count == Self.size {
-            fullSince = now
-        }
+        unacked[sequence] = (captured, now)
         return sequence
     }
 
-    /// Frees the frame's place and says how long it took; nil for a number that is not waiting.
-    public mutating func ack(_ seq: UInt32, _ now: Int) -> Int? {
-        guard let captured = unacked.removeValue(forKey: seq) else { return nil }
-        if let since = fullSince {
-            fullFor += max(0, now - since)
-            fullSince = nil
-        }
-        return max(0, now - captured)
-    }
-
-    public mutating func nextBitrate(_ now: Int) -> Int {
-        guard let start = periodStart else {
-            periodStart = now
-            calmSince = now
-            return bitrate
-        }
-        if now - start < Self.period {
-            return bitrate
-        }
-        var full = fullFor
-        if let since = fullSince {
-            full += max(0, now - since)
-            fullSince = now
-        }
-        if full > 0 {
-            calmSince = now
-        }
-        if full > Self.fullLimit {
-            bitrate = max(Self.minBitrate, bitrate / 4 * 3)
-        } else if now - calmSince >= Self.calmBeforeRaise {
-            bitrate = min(Self.maxBitrate, bitrate / 10 * 11)
-            calmSince = now
-        }
-        periodStart = now
-        fullFor = 0
-        return bitrate
+    /// Frees the frame's place and says how long it took, from capture and from sending; nil for a number that is not
+    /// waiting.
+    public mutating func ack(_ seq: UInt32, _ now: Int) -> (delay: Int, roundTrip: Int)? {
+        guard let frame = unacked.removeValue(forKey: seq) else { return nil }
+        return (max(0, now - frame.captured), max(0, now - frame.sent))
     }
 }
 
@@ -116,8 +70,13 @@ public struct ScreenDisplay: Equatable {
     public let height: Double
     public let pixelWidth: Int
     public let pixelHeight: Int
+    /// The screen's own rate.
+    public let fps: Int
 
-    public init(id: UInt32, x: Double, y: Double, width: Double, height: Double, pixelWidth: Int, pixelHeight: Int) {
+    public init(
+        id: UInt32, x: Double, y: Double, width: Double, height: Double, pixelWidth: Int, pixelHeight: Int,
+        fps: Int = 60
+    ) {
         self.id = id
         self.x = x
         self.y = y
@@ -125,6 +84,7 @@ public struct ScreenDisplay: Equatable {
         self.height = height
         self.pixelWidth = pixelWidth
         self.pixelHeight = pixelHeight
+        self.fps = fps
     }
 
     /// Where a touch at `px`, `py` (0...65535 across the picture) lands, in points: a Retina display takes points,

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="controls_mirror">Espelhar</string>
+  <string name="controls_camera">Câmera</string>
+  <string name="controls_second">Usar como tela</string>
+  <string name="second_screen">Segunda tela do notebook</string>
+  <string name="screens_photo">Tirar foto</string>
+  <string name="screens_record">Gravar</string>
+  <string name="screens_record_stop">Parar gravação</string>
+  <string name="screens_save_failed">Não foi possível salvar. Verifique o espaço livre.</string>
+  <string name="screens_bar_hint">Deslize de cima para baixo para ver os controles</string>
+  <string name="second_mode">Modo</string>
+  <string name="second_laptop_only">Só notebook</string>
+  <string name="second_phone_only">Só celular</string>
+  <string name="second_extend">Estender</string>
+  <string name="second_duplicate">Duplicar</string>
+  <string name="second_no_driver">O driver de vídeo do notebook não está instalado, então este celular ainda não pode ser uma tela.</string>
+  <string name="mirror_instead">Espelhar em vez disso</string>
+  <string name="second_failed">O notebook não conseguiu configurar a segunda tela.</string>
+  <string name="second_keep_question">Manter %1$s?</string>
+  <string name="second_keep">Manter (%1$d)</string>
+  <string name="control_brightness_title">Permitir que o notebook mude o brilho</string>
+  <string name="control_brightness_body">O Android precisa permitir que o Edgepad modifique as configurações do sistema.</string>
+  <string name="control_brightness_open">Abrir a página do Android</string>
+  <string name="uses_perm_settings_title">Mudar configurações do sistema</string>
+  <string name="uses_perm_settings_body">Permite que o notebook mude o brilho deste celular enquanto o controle pelo notebook está ativo. Você autoriza numa página do Android.</string>
+</resources>

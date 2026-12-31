@@ -33,7 +33,7 @@ const decisions = {
     "Ambas as suítes de testes leem protocol/frames.txt e protocol/actions.txt em tempo de execução, então um único arquivo conduz as verificações em duas bases de código e uma alteração unilateral no codec quebra um teste. Texto simples em vez de JSON porque org.json é um stub que lança exceção em testes unitários da JVM.",
   "docs.decisions.viewsQ": "Por que views de plataforma no Android em vez de Compose?",
   "docs.decisions.viewsA":
-    "O AGP 9 compila Kotlin sozinho e seu guia de migração não fala nada sobre o plugin do compilador Compose nesse caso. A superfície de controle precisa ser uma View personalizada de qualquer jeito, para receber MotionEvents brutos e envio sem buffer. O resultado é que JUnit é a única dependência do app.",
+    "O AGP 9 compila Kotlin sozinho e o guia de migração não diz nada sobre o plugin do compilador do Compose. A superfície de controle precisa ser uma View própria de qualquer forma, por causa dos MotionEvents brutos e do envio sem buffer. O resultado é que o app precisa de pouquíssimas dependências.",
   "docs.decisions.trustQ":
     "Por que confiar no primeiro uso em vez de um código de pareamento?",
   "docs.decisions.trustA":
@@ -80,7 +80,7 @@ const decisions = {
     "O notebook envia o nome do app como TEXT tipo 1 e o celular desenha a primeira letra em um círculo. Enviar o bitmap do ícone significaria quadros muito maiores via RFCOMM, e apps Win32 e empacotados guardam seus ícones em lugares diferentes. Logotipos de reprodutores fornecidos como SVG são desenhados exatamente como enviados.",
   "docs.decisions.themeQ": "Por que o tema usa o modo noturno por app do sistema?",
   "docs.decisions.themeA":
-    "UiModeManager.setApplicationNightMode é lembrado pelo sistema, então o Edgepad não armazena nenhuma preferência própria para isso. A superfície é preto no branco ou branco no preto; não há cor de destaque no produto.",
+    "O sistema lembra UiModeManager.setApplicationNightMode, então no Android 12 ou mais novo o Edgepad só anota o que você escolheu. A superfície é preto no branco ou branco no preto, com uma cor de destaque.",
   "docs.decisions.singleinstanceQ":
     "Por que uma nova cópia no notebook pede para a antiga sair?",
   "docs.decisions.singleinstanceA":

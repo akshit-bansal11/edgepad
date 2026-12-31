@@ -4,35 +4,55 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+## [6.0.0] - 2026-12-31
+
 ### Added
 
+- **A tray switch, Let phones see this screen** (Windows), on by default. Stop on the laptop now ends only the view that is on; this switch is what lasts.
+- **Phone: Android 9 is supported.** The minimum is now Android 9 (API 28). Saving asks for storage access there, at the first save. The phone's own sound cannot be sent to a laptop from Android 9, and Stats shows no thermal state.
+- **Mirror and Camera** are tiles on Controls. Camera takes a photo of the laptop's camera into Pictures/Edgepad and records it into Movies/Edgepad, without sound. The bar over the laptop's screen hides after 3 seconds; swipe down from the top to bring it back.
+- **The laptop can set the phone's media volume and brightness and open its notifications** while Control from the laptop is on. Brightness also needs Android's Modify system settings: press the laptop's brightness button and the phone shows a notification that opens it.
+- **A control bar on the phone's window** (Windows laptop): Back, Home, Recent apps, Notifications, the phone's volume and brightness, Screenshot and full screen (F11), with the speaker button at the far end.
+- **The phone's camera in a window** (Windows laptop): **Show phone camera** in the tray menu, with Photo, Record and full screen. Photos go to Pictures\Edgepad, recordings (no sound) to Videos\Edgepad.
+- **Sound both ways while a screen is shown** (Windows laptop): hear the laptop on the phone, its speakers muted meanwhile, or the phone in its window on the laptop, behind a speaker button. Off until you turn it on each time. On Android 14 and later the phone's sound is sent only when Control from the laptop is switched on, because only then does Android share the whole screen for certain; Android 13 and earlier always share the whole screen.
+- **A tighter Screen and Camera bar** on the phone, with a smooth switch between the two.
+- **Small signs that something is happening**: the reconnecting page has a turning loader that only dims and brightens with animations removed, a capture button reads Sent, macros load as still tiles, and a first pairing shows a drawn tick.
+- **More device batteries on the phone, from a Windows laptop**: besides Bluetooth devices Windows keeps a level for, it lists connected USB and 2.4 GHz devices with a standard battery field, Bluetooth Low Energy devices and the Cosmic Byte Helios mouse. A device that does not tell its level is not listed.
+- **Screen views at 24 to 120 pictures a second, both ways.** **Flexible frame rate**, in the phone's Settings under Sharing, is on: the rate starts at 60, climbs on a good connection and drops on a poor one or a busy machine. Turn it off to hold one rate from 24 up to what the phone's screen does, at most 120. A view never goes above the screen it shows, and a still screen sends nothing. A hot phone, or one saving its battery, sends at most 30 of its own screen. A Windows laptop keeps the picture on the graphics card; where it cannot, it sends at most 30, and if that way once ends Edgepad it stays off until Edgepad or a graphics driver is updated. A Mac follows the same rules. A Linux laptop changes rate less often and does not measure its encoding time.
+- **Two fingers scroll the laptop's screen more smoothly**, and a quick flick keeps going.
+- **The phone's screen in the Windows window at up to 120 pictures a second**, as far as the monitor it is on goes: the graphics card decodes, scales and shows each picture. A laptop whose card cannot do that draws it with the processor as before, and if the card's way once ends Edgepad it stays off until Edgepad or a graphics driver is updated.
 - **A Windows installer**, `Edgepad-<version>-setup.exe`, beside the portable `Edgepad-<version>.exe`: it installs for your account without administrator rights, updates itself and uninstalls from Windows Settings.
 - Updates are no longer installed while Edgepad runs as administrator on Windows: start it normally and update again.
 - **The Windows tray menu is grouped by what you are doing**: what needs attention, then things to do (Show phone screen, Send, Clipboard history, Macros), then what is shared with the phone, phones, and setup. A row that cannot be used is dimmed and says why.
-- **The phone as a webcam** (Windows 11), on by default: choose Edgepad Camera in Zoom, Meet, Teams or the Camera app. Windows asks for permission once. The tray menu's Cameras switches it off, and a row on top stops it while it is in use. A camera you stop stays off until you ask for it again.
-- **The laptop's camera on the phone**: Displays offers Screen and Camera when the laptop allows it. Allow it under Cameras in the tray menu; it is off until you do.
+- **The phone as a webcam** (Windows 10 and 11), on by default: choose Edgepad Camera in Zoom, Meet, Teams or OBS. Windows asks for permission once. The tray menu's Cameras switches it off, and a row on top stops it while it is in use. A camera you stop stays off until you ask for it again. On Windows 10 it is a DirectShow camera, which programs that use only Media Foundation, the Windows Camera app among them, do not list.
+- **The laptop's camera on the phone**: the Camera tile on Controls opens it when the laptop allows it. Allow it under Cameras in the tray menu; it is off until you do.
 - A phone on a stand lasts a meeting: a live camera keeps its link off screen and finds its way back after a short drop.
 - **A dial is easier to catch**: a finger just beside one takes hold of it, on the pad and over other apps. It looks the same, and buttons keep their own area.
 - **Use this phone's camera on the laptop**, a switch in the phone's settings, on by default. Off turns every laptop down without a question and stops a camera that is running.
 - **A laptop can ask for the phone's camera or screen** (protocol 7): the camera is allowed per laptop, asked on the phone the first time, with a notification that has Stop; the screen takes Android's own question every time.
-- **Remote access**, off by default: a phone paired in person reaches its Windows laptop from another network through a relay you run yourself. Set the relay's address in the laptop's menu under Connections. It is part of the Wi-Fi way of a saved laptop: a laptop picked over Bluetooth stays on Bluetooth.
-- **See the laptop's screen on the phone** (Windows and Mac) over Wi-Fi or USB, on the new Displays tile. Tap to click, tap twice to double-click, hold to right-click, hold then move (or tap, then touch and move) to drag, two fingers to scroll. A bar on the laptop says who is watching and has Stop.
+- **See the laptop's screen on the phone** (Windows and Mac) over Wi-Fi or USB, on the new Mirror tile. Tap to click, tap twice to double-click, hold to right-click, hold then move (or tap, then touch and move) to drag, two fingers to scroll. A bar on the laptop says who is watching and has Stop.
 - **The same from a Linux laptop on X11**, with the owner's own `ffmpeg` and a hardware H.264 encoder (VA-API or NVENC). Built, not run on a Linux laptop.
 - **A locked laptop is never shown on the phone and takes nothing from it** while you view its screen; a release of a held key or button still arrives. A Windows permission prompt blocks the view too, and the phone says to answer it on the laptop.
 - **The "is viewing this screen" card can be hidden** with its cross. It shrinks to a small round mark with an eye, which names the phone and brings the card back. No picture is sent while neither can be shown.
-- **Two phones, two gamepads** (Windows and Linux): with **Second phone joins as player 2** on in the laptop's Connections menu, a second trusted phone becomes a second gamepad and nothing else, instead of taking over from the first. Off by default. Known limit: the laptop tells phones apart by address, so player 2's other address (its Bluetooth pairing, when it joined over Wi-Fi) can become the first phone while the first is away.
-- **See the phone's screen on the Windows laptop**: start it with Show phone screen in the tray menu, or on the phone. It only shows: nothing typed or clicked there reaches the phone. It ends when the phone locks.
+- **Two phones, two gamepads** (Windows and Linux): with **Second phone joins as player 2** on in the laptop's Connections menu, a second trusted phone becomes a second gamepad and nothing else, instead of taking over from the first. Off by default. A phone you trust while another is connected is trusted as player 2 only, and the question says so: it never becomes the main phone, connected or not, until you choose **Give full control** in Security, or pair it again by a QR code that says it will get full control. A phone you trusted before this update keeps full control: forget it, or make it player 2 only in Security. Known limit: the laptop tells phones apart by address, so player 2's other address (its Bluetooth pairing, when it joined over Wi-Fi) is another phone to it, asked about on its own, and that question says what it will be able to do.
+- **See the phone's screen on the Windows laptop**: start it with Show phone screen in the tray menu, or on the phone. Turn on Control from the laptop in Edgepad's Settings on the phone and you can use it from that window: click, drag, scroll and type, right-click for Back, middle-click for Home, Ctrl+V to paste up to 16 KB. Shift and the wheel scrolls sideways. It ends when the phone locks.
 - **Show file transfer notifications**, a switch in the laptop's menu on Windows, Mac and Linux. On by default. Off hides the card for a transfer in progress or finished; a transfer that fails still shows why.
 
 ### Changed
 
+- **While Edgepad is open and connected over Wi-Fi it asks Android to keep Wi-Fi awake between messages**, which uses a little more battery.
+- **Phone: Overlays has its own row in Settings**, under Look and feel, and in both layout editors a double tap, no longer a hold, opens the options.
+- **Phone: coming back to Controls, the tile you came from acts out its tool once**, in half a second, and rests as before. Nothing plays with animations off.
+- **One macro grid on the phone**: scenes, folders and single macros share it, up to 15 to a page. A folder opens in place, a scene runs with a tap, and the search button is beside the gear.
+- **One page shows no page dot**, in every grid.
 - **New icons on the phone and the laptop.** In the Android app: two colours in Settings with no tile behind them, ink and blue on Controls, and a few that move once. New icons too in the Windows tray menu and cards, and on the Mac and Linux drop circle and Linux transfer card.
 - **New media button icons**, with press animations on the touchpad screen. With animations removed, a held button's icon fades instead.
 - **The phone's controls show what they do.** A switch slides and its knob widens while held, a slider's handle grows, and buttons, rows and tiles give way a little when pressed. With animations off, everything changes at once.
+- **Moving between screens is faster**, and a screen opened from Controls grows out of its button and goes back into it.
 - **A theme you choose on the phone opens as a circle** from the button you pressed. Changing the theme from Settings while annotating keeps your drawing.
 - **Send replaces Send a file and Send a folder** on the phone and in the Windows tray menu: it asks for Files or Folder. A saved Controls layout keeps the tile where the first of the two stood.
 - **The AI screen on the phone is now called Developer.**
-- **One Settings on Android, with a search.** Every settings button opens it, and Back returns to the screen you were on. The settings of each screen sit in it, grouped, in place of a page behind each button. Search finds a setting by its name, page or group, and it can be changed in the result.
+- **One Settings on Android, with a search.** It holds every setting, grouped. The gear on the trackpad and in Controls opens it, and the gear on the keyboard, macros, Capture, Annotate or Presenter opens that screen's own page of it; Back returns to the screen you were on. Search finds a setting by its name, page or group, and it can be changed in the result.
 - **The wire protocol is version 7.** The phone and the laptop must both be 6.0.0 or later; an older half is refused and told which side to update. The sentence now stays on the phone's Devices list, and in the Mac's menu, instead of being wiped a moment later.
 - **File transfers on Wi-Fi and USB no longer wait on a fixed pace**, cost less processor time, and send a batch of files over one connection.
 - **Files from the laptop to the phone on Wi-Fi and USB now use the second connection**, so they arrive much faster.
@@ -42,7 +62,13 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ### Fixed
 
+- **Windows 10:** the clipboard panel and the notification cards have an edge again where Windows rounds no corners.
+- A second phone playing as player 2 gets the whole app when the first one leaves, or 30 seconds after the first is lost.
+- **The Shooter gamepad layout works in browser shooters**: Fire and Aim are the left and right mouse buttons, a new Look stick turns the view, and sliding a finger held on Fire or Aim turns it too. An edited Shooter layout stays as you left it.
+- **A touch near the top of a gamepad trigger now counts in games**: it starts at a quarter pull and is full from the middle down.
+- **The virtual controller on Windows rests at centre as soon as it is plugged in**, instead of reading slightly pushed until first touched.
 - **The keyboard no longer covers what you type in on Android.** A field under it scrolls into view, the search results in the app list stay on screen sideways, and in Type text, Add by address and a gamepad layout’s name the keyboard’s own key sends, connects or saves.
+- **Edgepad's pop-ups on Windows no longer take the keyboard** from another Edgepad window when they appear: the transfer card, phone notifications, the volume and brightness readout, the auto-lock countdown, the drop circle, annotations and the viewing bar. A finished transfer card closes by itself.
 - **The lost-link page on Android** names the laptop, not an internal id, counts no attempts while the phone has no network, and shows the connection really in use: a laptop saved as USB and reached over Wi-Fi now reconnects after an outage.
 - **The phone gets a laptop back by itself after a longer Wi-Fi outage.** Tries are no longer used up while there is no network, and a network coming back tries at once.
 - **A file that arrived is no longer reported as failed** on the laptop or the phone when the connection drops just as it finishes: the sender asks again once the connection is back, within a minute, and then says it was sent. This needs 6.0.0 on both ends, and does not yet cover a file of a folder sent from the phone.
@@ -1759,7 +1785,8 @@ Superseded by 0.4.0 before it was tagged; its fixes are listed there.
 - The laptop's action layer: a dispatcher for every frame, input injection that releases held keys when a session ends, Core Audio volume and microphone, WMI brightness, trust on first use, start with Windows.
 - CI for both apps and a tag-triggered release with a signed APK and a self-contained exe.
 
-[Unreleased]: https://github.com/akshit-bansal11/edgepad/compare/v5.6.0...HEAD
+[Unreleased]: https://github.com/akshit-bansal11/edgepad/compare/v6.0.0...HEAD
+[6.0.0]: https://github.com/akshit-bansal11/edgepad/compare/v5.6.0...v6.0.0
 [5.6.0]: https://github.com/akshit-bansal11/edgepad/compare/v5.5.1...v5.6.0
 [5.5.1]: https://github.com/akshit-bansal11/edgepad/compare/v5.5.0...v5.5.1
 [5.5.0]: https://github.com/akshit-bansal11/edgepad/compare/v5.4.4...v5.5.0

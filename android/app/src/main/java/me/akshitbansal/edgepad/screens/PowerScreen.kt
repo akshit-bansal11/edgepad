@@ -41,8 +41,10 @@ object PowerScreen {
         }
         redraw()
         val page =
-            ui.page(ui.bar("", onBack, backLabel = ui.string(R.string.back_to_surface))) {
-                largeTitle(ui.string(R.string.controls_power))
+            ui.page(
+                ui.bar("", onBack, backLabel = ui.string(R.string.back_to_surface)),
+                title = ui.string(R.string.controls_power),
+            ) {
                 add(body)
             }
         val ticker =

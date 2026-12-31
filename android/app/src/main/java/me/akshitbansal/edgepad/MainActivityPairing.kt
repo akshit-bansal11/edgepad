@@ -37,6 +37,7 @@ import me.akshitbansal.edgepad.link.NET_KEY
 import me.akshitbansal.edgepad.link.PickerHint
 import me.akshitbansal.edgepad.link.SavedLaptop
 import me.akshitbansal.edgepad.link.Target
+import me.akshitbansal.edgepad.link.TetherProbe
 import me.akshitbansal.edgepad.link.Transport
 import me.akshitbansal.edgepad.link.addressProblem
 import me.akshitbansal.edgepad.link.bluetoothTapHint
@@ -58,6 +59,7 @@ import me.akshitbansal.edgepad.screens.QrScanScreen
 import me.akshitbansal.edgepad.screens.onEdited
 import me.akshitbansal.edgepad.screens.openOver
 import me.akshitbansal.edgepad.screens.submitsWith
+import me.akshitbansal.edgepad.video.Consents
 import java.io.IOException
 import kotlin.concurrent.thread
 
@@ -100,6 +102,9 @@ internal fun MainActivity.refreshPicker() {
             selected,
         )
     picker.setScanning(rows.isEmpty() && probe != null)
+    // Until a sweep has finished, the cable and tethering are asked for here: the first drawing knows, and the note
+    // over the list does not come in later and push the rows down.
+    if (sweep == null) usbCable = usbCableIn()
     val hint =
         pickerHint(
             permissionPending = permissionPending,
@@ -108,15 +113,15 @@ internal fun MainActivity.refreshPicker() {
             // A Bluetooth-only user who said Not now is not nagged on every visit.
             localNetworkGranted = LocalNetwork.granted(this) || settings.localNetworkHintDismissed,
             usbCable = usbCable,
-            usbUp = sweep?.let { it.usb != null },
+            usbUp = sweep?.let { it.usb != null } ?: if (usbCable) TetherProbe().usbUp() else null,
             anyDevices = rows.isNotEmpty(),
         )
     picker.showDevices(
         rows.map { row -> PickerScreen.Device(row, row.laptops.any { it === selected }) },
-        connected,
         hidden = paired.size - laptops.size,
         showingAll = showAllDevices,
     )
+    picker.setCable(hint == PickerHint.USB_TETHER_OFF)
     when (hint) {
         // First, because Wi-Fi and USB laptops cannot be found without it.
         PickerHint.LOCAL_NETWORK -> {
@@ -135,10 +140,9 @@ internal fun MainActivity.refreshPicker() {
             }
         }
 
+        // Said over the list, not under it.
         PickerHint.USB_TETHER_OFF -> {
-            picker.setMessage(getString(R.string.usb_cable_tether_off), getString(R.string.usb_tethering)) {
-                openTetherSettings()
-            }
+            picker.setMessage("")
         }
 
         PickerHint.BLUETOOTH_OFF -> {
@@ -229,7 +233,7 @@ internal fun MainActivity.askPermission() {
     // The reason stays on the list behind the system's question, and goes when the answer refreshes it.
     permissionReason = R.string.permission_needed
     picker.setMessage(getString(permissionReason))
-    requestPermissions(arrayOf(permission), REQUEST_BLUETOOTH)
+    askPermissions(arrayOf(permission), REQUEST_BLUETOOTH)
 }
 
 /**
@@ -242,7 +246,7 @@ internal fun MainActivity.askHid() {
     if (hidRefused) {
         openAppSettings()
     } else {
-        requestPermissions(wanted, REQUEST_HID)
+        askPermissions(wanted, REQUEST_HID)
     }
 }
 
@@ -251,6 +255,7 @@ internal fun MainActivity.askDiscoverable() {
     try {
         @Suppress("DEPRECATION")
         startActivityForResult(HidPairing.discoverable(), REQUEST_DISCOVERABLE)
+        Consents.systemAsked(REQUEST_DISCOVERABLE)
     } catch (e: ActivityNotFoundException) {
         Log.w("Edgepad", "No activity to make the phone discoverable", e)
         openBluetoothSettings()
@@ -264,6 +269,7 @@ internal fun MainActivity.askDiscoverable() {
 internal fun MainActivity.openBluetoothSettings() {
     try {
         startActivity(Intent(android.provider.Settings.ACTION_BLUETOOTH_SETTINGS))
+        Consents.systemAsked(android.provider.Settings.ACTION_BLUETOOTH_SETTINGS)
     } catch (e: ActivityNotFoundException) {
         Log.w("Edgepad", "No activity for the Bluetooth settings", e)
         openAppSettings()
@@ -279,6 +285,7 @@ internal fun MainActivity.openAppSettings() {
         )
     try {
         startActivity(intent)
+        Consents.systemAsked(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
     } catch (e: ActivityNotFoundException) {
         Log.w("Edgepad", "No activity to open the app's settings", e)
     }
@@ -473,7 +480,7 @@ internal fun MainActivity.askLocalNetwork() {
     permissionPending = true
     permissionReason = R.string.local_network_reason
     picker.setMessage(getString(permissionReason))
-    requestPermissions(arrayOf(LocalNetwork.PERMISSION), REQUEST_LOCAL_NETWORK)
+    askPermissions(arrayOf(LocalNetwork.PERMISSION), REQUEST_LOCAL_NETWORK)
 }
 
 /** "Scan QR": the camera permission is asked once, here; refused, Devices stays and the code can be typed. */
@@ -481,7 +488,7 @@ internal fun MainActivity.askScan() {
     if (checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
         openScanner()
     } else {
-        requestPermissions(arrayOf(Manifest.permission.CAMERA), REQUEST_CAMERA)
+        askPermissions(arrayOf(Manifest.permission.CAMERA), REQUEST_CAMERA)
     }
 }
 
@@ -497,15 +504,12 @@ internal fun MainActivity.connectQr(code: QrText) {
     val name = code.name.ifBlank { first.hostAddress.orEmpty() }
     val scanned = Target.Network(code.laptopId, name, code.hosts, code.port, qrSecret = code.secret)
     // A laptop already paired here is only dialled at the addresses known for it; a code naming none is refused.
-    val known =
-        saved
-            .firstOrNull { scanned.key in it.keys }
-            ?.networkTarget()
-            ?.hosts
-            .orEmpty()
+    val row = saved.firstOrNull { scanned.key in it.keys }
+    val known = row?.networkTarget()?.hosts.orEmpty()
     // The key lookup reads storage and the Keystore, so it runs off the main thread.
     thread(name = "edgepad-qr") {
-        val paired = LinkKeys.open(applicationContext).pairingKey(code.laptopId) != null
+        // A key left behind with no row on the list is no pairing: the code is taken as a new laptop's.
+        val paired = row != null && LinkKeys.open(applicationContext).pairingKey(code.laptopId) != null
         val hosts = code.dialable(known, paired)
         handler.post {
             if (hosts == null) {
@@ -597,6 +601,7 @@ internal fun MainActivity.probeManual(
     thread(name = "edgepad-probe-address") {
         val found = probeAddress(address)
         handler.post {
+            if (isFinishing || isDestroyed) return@post
             if (found == null) {
                 picker.setMessage(getString(R.string.address_no_laptop))
             } else {

@@ -51,8 +51,6 @@ internal sealed class LaptopCameraStreamer(
     string phone,
     string address,
     CameraSeams seams,
-    Action stoppedByOwner,
-    Func<bool> stopped,
     Func<bool> replaced,
     Action close,
     CancellationToken ended)
@@ -69,6 +67,11 @@ internal sealed class LaptopCameraStreamer(
     private readonly SendWindow window = new();
     private readonly SendWatch sends = new();
     private volatile bool keyAsked;
+
+    // The owner pressed Stop on this view. It ends this one only: the next one the phone asks for is served.
+    private volatile bool stopAsked;
+
+    private void Stop() => stopAsked = true;
     private volatile bool readerDone;
     private volatile int delay = UnknownDelay;
     private ICamera? camera;
@@ -141,7 +144,7 @@ internal sealed class LaptopCameraStreamer(
         // Stop, the lock and the card are asked here too: the loop below asks nothing while a send of its own blocks.
         void Look()
         {
-            if (!owner.Enabled || stopped() || replaced() || Over
+            if (!owner.Enabled || stopAsked || replaced() || Over
                 || (Volatile.Read(ref camera) is not null && (seams.Gate() != LockState.Open || card?.InView != true)))
             {
                 CloseCamera();
@@ -162,7 +165,7 @@ internal sealed class LaptopCameraStreamer(
             });
         try
         {
-            if (!owner.Enabled || stopped())
+            if (!owner.Enabled || stopAsked)
             {
                 SendState(MediaCode.Stopped);
                 return;
@@ -174,8 +177,8 @@ internal sealed class LaptopCameraStreamer(
                 return;
             }
 
-            owner.StopWith(this, stoppedByOwner);
-            card = seams.ShowCard(stoppedByOwner);
+            owner.StopWith(this, Stop);
+            card = seams.ShowCard(Stop);
             if (card is null)
             {
                 Log.Write("The camera card did not show; nothing is sent");
@@ -190,7 +193,7 @@ internal sealed class LaptopCameraStreamer(
             Log.Write($"The camera cannot be used: {e.Message}");
 
             // Closing it on purpose makes a read in flight fail: the reason is the closing, not the camera.
-            TryTell(!owner.Enabled || stopped() ? MediaCode.Stopped : e.Code);
+            TryTell(!owner.Enabled || stopAsked ? MediaCode.Stopped : e.Code);
         }
         catch (Exception e) when (e is IOException or ObjectDisposedException or OperationCanceledException)
         {
@@ -257,7 +260,7 @@ internal sealed class LaptopCameraStreamer(
             while (!Over)
             {
                 var now = Environment.TickCount64;
-                if (!owner.Enabled || stopped())
+                if (!owner.Enabled || stopAsked)
                 {
                     Drop();
                     Tell(MediaCode.Stopped);
@@ -388,7 +391,7 @@ internal sealed class LaptopCameraStreamer(
     }
 
     private bool MayLeave(ICameraCard card) =>
-        owner.Enabled && !stopped() && !replaced() && !Over && seams.Gate() == LockState.Open && card.InView;
+        owner.Enabled && !stopAsked && !replaced() && !Over && seams.Gate() == LockState.Open && card.InView;
 
     private void CloseCamera() => Interlocked.Exchange(ref camera, null)?.Dispose();
 

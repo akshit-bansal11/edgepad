@@ -33,7 +33,7 @@ const decisions = {
     "Oba zestawy testów wczytują protocol/frames.txt i protocol/actions.txt w czasie uruchamiania, dzięki czemu jeden plik steruje asercjami w dwóch bazach kodu i jednostronna zmiana kodowania kończy test błędem. Wybrano zwykły tekst zamiast JSON, ponieważ org.json to zaślepka (stub), która rzuca wyjątek w testach jednostkowych JVM.",
   "docs.decisions.viewsQ": "Dlaczego klasyczne widoki Androida zamiast Compose?",
   "docs.decisions.viewsA":
-    "AGP 9 sam kompiluje Kotlina, a jego przewodnik migracji nie wspomina o wtyczce kompilatora Compose pod tą wersją. Powierzchnia sterowania i tak musi być niestandardowym widokiem View ze względu na surowe zdarzenia MotionEvent i niebuforowane przekazywanie dotyku. W rezultacie jedyną zależnością aplikacji jest JUnit.",
+    "AGP 9 sam kompiluje Kotlina, a przewodnik migracji nic nie mówi o wtyczce kompilatora Compose. Powierzchnia sterowania i tak musi być własnym View, dla surowych MotionEventów i dostarczania bez buforowania. W efekcie aplikacja potrzebuje bardzo niewielu zależności.",
   "docs.decisions.trustQ":
     "Dlaczego zaufanie przy pierwszym użyciu zamiast kodu parowania?",
   "docs.decisions.trustA":
@@ -81,7 +81,7 @@ const decisions = {
   "docs.decisions.themeQ":
     "Dlaczego motyw korzysta z systemowego trybu nocnego dla aplikacji?",
   "docs.decisions.themeA":
-    "UiModeManager.setApplicationNightMode jest zapamiętywane przez system, więc Edgepad nie przechowuje dla motywu własnego ustawienia. Powierzchnia sterowania jest czarna na białym tle lub biała na czarnym; w aplikacji nie ma koloru akcentu.",
+    "System pamięta UiModeManager.setApplicationNightMode, więc od Androida 12 Edgepad notuje tylko twój wybór. Powierzchnia jest czarna na białym lub biała na czarnym, z jednym kolorem akcentu.",
   "docs.decisions.singleinstanceQ":
     "Dlaczego nowa kopia na laptopie prosi starą o zakończenie?",
   "docs.decisions.singleinstanceA":

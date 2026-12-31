@@ -1,6 +1,7 @@
 package me.akshitbansal.edgepad.screens
 
 import android.content.res.Configuration
+import android.text.TextUtils
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
@@ -15,6 +16,7 @@ import me.akshitbansal.edgepad.Type
 import me.akshitbansal.edgepad.link.CaptureInbox
 import me.akshitbansal.edgepad.link.FileInbox
 import me.akshitbansal.edgepad.link.LaptopState
+import me.akshitbansal.edgepad.link.SaveAccess
 import me.akshitbansal.edgepad.protocol.ActionId
 import me.akshitbansal.edgepad.protocol.CaptureStateToken
 import me.akshitbansal.edgepad.protocol.CaptureStatus
@@ -23,12 +25,21 @@ import me.akshitbansal.edgepad.protocol.DeviceOs
 import me.akshitbansal.edgepad.protocol.Feature
 import me.akshitbansal.edgepad.protocol.FileStatus
 import me.akshitbansal.edgepad.protocol.Frame
+import me.akshitbansal.edgepad.stateDescriptionCompat
 import me.akshitbansal.edgepad.surface.ControlSurface
+import me.akshitbansal.edgepad.video.Consent
+import me.akshitbansal.edgepad.video.Consents
 
 private const val MATCH = ViewGroup.LayoutParams.MATCH_PARENT
 private const val SIDE_DP = 200f
 private const val ACTIONS_DP = 100f
 private const val TIP_KEY = "capture"
+
+/** How long a button reads Sent. */
+private const val SENT_MS = 2000L
+
+/** The room kept for the line that says how the last capture went. */
+private const val STATUS_LINES = 2
 
 /**
  * Asking the laptop to take a screenshot or a recording, with the pad under the buttons. The laptop's own
@@ -57,7 +68,9 @@ class CaptureScreen(
     private val status: TextView =
         ui.secondary("").apply {
             accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
-            visibility = View.GONE
+            // Its place is kept from the start, so a button never moves under a finger.
+            setLines(STATUS_LINES)
+            ellipsize = TextUtils.TruncateAt.END
         }
 
     private val onStep: (FileInbox.Progress) -> Unit = { show(it) }
@@ -160,6 +173,9 @@ class CaptureScreen(
                         // Record is the one that goes on running: filled, apart from the two single shots.
                         if (action == ActionId.CAPTURE_RECORD) Ui.Style.FILLED else Ui.Style.OUTLINED,
                     ) {
+                        // A file that could not be saved is not asked for: Android 9 asks for storage first.
+                        val toPhone = CaptureInbox.target == CaptureTarget.PHONE
+                        if (toPhone && SaveAccess.ask(ui.context, tapped = true)) return@button
                         // Before the send, so the file this action may bring back always finds its permit.
                         CaptureInbox.permit(action)
                         val startsRecording = action == ActionId.CAPTURE_RECORD && recordDrags && !running
@@ -199,10 +215,9 @@ class CaptureScreen(
             }
         }
 
-    /** The line above the buttons. It takes no room while there is nothing to say. */
+    /** The line above the buttons. */
     private fun say(line: CharSequence) {
         status.text = line
-        status.visibility = if (line.isEmpty()) View.GONE else View.VISIBLE
     }
 
     /**
@@ -213,16 +228,21 @@ class CaptureScreen(
     private fun destination(): View {
         CaptureInbox.install(ui.context, target())
         if (available) send(target().frame())
-        return ui.toggleChip(ui.string(R.string.capture_to_phone), settings.captureToPhone) { _, on ->
-            settings.captureToPhone = on
-            CaptureInbox.target = target()
-            send(target().frame())
-        }
+        val chip =
+            ui.toggleChip(ui.string(R.string.capture_to_phone), settings.captureToPhone) { _, on ->
+                settings.captureToPhone = on
+                CaptureInbox.target = target()
+                send(target().frame())
+            }
+        // The same setting as in Settings, where it is not the laptop's to change either.
+        Consents.guard(chip, Consent.SETTING)
+        return chip
     }
 
     /**
      * AND-A-10, AND-A-14: say what the tap did. Record is a toggle on the laptop, so its button becomes Stop and a
-     * line says the laptop is recording; the others say what was pressed on the laptop.
+     * line says the laptop is recording; the others read Sent for a moment,
+     * and a screen reader hears what was pressed on the laptop.
      */
     private fun acknowledge(
         action: ActionId,
@@ -233,9 +253,32 @@ class CaptureScreen(
             val recording = CaptureInbox.toggleRecording(CaptureInbox.owner)
             button?.text = ui.string(if (recording) R.string.capture_stop else R.string.capture_record)
             say(if (recording) ui.string(R.string.capture_recording) else "")
-        } else {
-            say(ui.string(R.string.capture_sent, ui.string(label)))
+        } else if (button != null) {
+            sent(button, label)
         }
+    }
+
+    /** [button] reads Sent, then its own [label] again. A second tap starts the wait over. */
+    private fun sent(
+        button: TextView,
+        label: Int,
+    ) {
+        (button.tag as? Runnable)?.let(button::removeCallbacks)
+        // A label of two lines must not let the row, and the pad over it, move for the shorter word.
+        button.minHeight = button.height
+        button.text = ui.string(R.string.capture_done)
+        button.contentDescription = ui.string(label)
+        // Cleared first, so a second tap is still a change and is read out again.
+        button.stateDescriptionCompat = null
+        button.stateDescriptionCompat = ui.string(R.string.capture_sent, ui.string(label))
+        val restore =
+            Runnable {
+                button.text = ui.string(label)
+                button.contentDescription = null
+                button.stateDescriptionCompat = null
+            }
+        button.tag = restore
+        button.postDelayed(restore, SENT_MS)
     }
 
     /** Whether the laptop this screen sends to is recording, which the inbox remembers across rebuilds. */
@@ -277,5 +320,6 @@ class CaptureScreen(
             CaptureStatus.TOO_LARGE -> R.string.capture_too_large
             CaptureStatus.NOT_FOUND -> R.string.capture_not_found
             CaptureStatus.FAILED -> R.string.capture_send_failed
+            CaptureStatus.SCREEN_OFF -> R.string.capture_screen_off
         }
 }

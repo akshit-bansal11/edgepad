@@ -32,7 +32,7 @@ const decisions = {
   "docs.decisions.viewsQ":
     "なぜAndroidではComposeではなくプラットフォームのViewなのか？",
   "docs.decisions.viewsA":
-    "AGP 9はKotlinを自前でコンパイルし、その移行ガイドには、その下で使うComposeコンパイラプラグインについて何も書かれていません。操作画面はどちらにしても、生のMotionEventとバッファリングのないディスパッチのために、独自のViewにする必要があります。結果として、アプリの依存関係はJUnitだけになりました。",
+    "AGP 9はKotlinを自身でコンパイルし、移行ガイドはComposeコンパイラプラグインに触れていません。生のMotionEventとバッファなしの配信のため、操作面はいずれにせよ独自のViewが必要です。その結果、アプリの依存はごくわずかです。",
   "docs.decisions.trustQ": "なぜペアリングコードではなく、初回接続時の信頼なのか？",
   "docs.decisions.trustA":
     "Bluetoothのペアリングは、ノートPC自身のBluetoothの設定で済んでいます。接続のたびにコードを尋ね直すのは、OSがきちんと行った手順の、二番目でより弱い版になってしまいます。各スマホには一度だけ尋ね、所有者が「はい」と言えばアドレスで記憶します。「セキュリティ…」ウィンドウにはそれらが一覧され、それぞれに「登録解除」があり、「すべて登録解除…」も用意されています。4.0.0以降は、所有者がレベル2か3を選んで、その上に6桁のPINを加えられます。値は100万通りしかないため、推測を止めるのはロックアウトで、ペアリングが関門のままです。",
@@ -75,7 +75,7 @@ const decisions = {
     "ノートPCはアプリの名前をTEXT種別1として送り、スマホはその頭文字を輪の中に描きます。アイコンのビットマップを送ると、RFCOMMではフレームがずっと大きくなります。また、Win32アプリとパッケージアプリでは、アイコンの置き場所が違います。SVGで提供されたプレーヤーのロゴは、提供されたとおりに描きます。",
   "docs.decisions.themeQ": "なぜテーマはシステムのアプリ別ナイトモードを使うのか？",
   "docs.decisions.themeA":
-    "UiModeManager.setApplicationNightModeはシステムが覚えているため、Edgepadはテーマについて独自の設定を保存しません。操作画面は白地に黒か、黒地に白で、製品にアクセントカラーはありません。",
+    "UiModeManager.setApplicationNightModeはシステムが記憶するため、Android 12以降ではEdgepadは選択内容を控えるだけです。操作面は白地に黒か黒地に白で、アクセントカラーは1色です。",
   "docs.decisions.singleinstanceQ":
     "なぜノートPC側の新しいコピーは、古いコピーに終了を求めるのか？",
   "docs.decisions.singleinstanceA":

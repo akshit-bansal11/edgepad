@@ -19,7 +19,7 @@ class MacroPages {
     var query = ""
         private set
 
-    /** The folder the places belong to, its number as TEXT 45 lists it, 1 up; 0 for all of them. */
+    /** The folder the places belong to, its number as TEXT 45 lists it, 1 up; 0 for all, [HOME] for home. */
     var folder = 0
         private set
 
@@ -27,7 +27,22 @@ class MacroPages {
     var total = -1
         private set
 
+    /** The folder or scene open on the macro screen, 1 up; 0 for none. Kept here so a redrawn screen keeps it. */
+    var openFolder = 0
+
+    /** The page of the macro screen, outside any folder or search, to return to. */
+    var homePage = 0
+
     private val entries = HashMap<Int, MacroEntry>()
+
+    // Every kind read from this list: a folder's members keep theirs after their page is let go.
+    private val kinds = HashMap<Int, MacroKind>()
+
+    /** The kind of macro [index], if a page holding it has been here. */
+    fun kindOf(index: Int): MacroKind? = kinds[index]
+
+    /** The indexes of the macros at the places held now. */
+    fun indexes(): List<Int> = entries.values.map { it.index }
 
     // The folder and query of each ask not answered yet, oldest first. The laptop answers in order, so a page whose ask
     // was for another filter is told apart and dropped.
@@ -44,6 +59,7 @@ class MacroPages {
 
     /** A new link, or a changed list: every place fetched is stale. The search and the folder stay. */
     fun forget() {
+        kinds.clear()
         entries.clear()
         total = -1
         waiting.clear()
@@ -103,11 +119,17 @@ class MacroPages {
         // One unreadable entry would shift every later one onto the wrong place, so the page goes whole or not at all.
         if (read.size != lines.size) return false
         total = count
-        read.forEachIndexed { at, entry -> entries[start + at] = entry }
+        read.forEachIndexed { at, entry ->
+            entries[start + at] = entry
+            kinds[entry.index] = entry.kind
+        }
         return true
     }
 
     companion object {
+        /** Folder value meaning every macro not in a plain folder (no folder, or a scene folder); `h` on the wire. */
+        const val HOME = -1
+
         /** The longest search TEXT 53 carries, in code points. */
         const val MAX_QUERY = 40
 
@@ -120,12 +142,12 @@ class MacroPages {
         /** "start/total/entries". */
         private const val PAGE_FIELDS = 3
 
-        /** TEXT 53: "start/folder/query", folder 0 for all. */
+        /** TEXT 53: "start/folder/query", folder 0 for all, [HOME] (`h`) for home. */
         fun askText(
             start: Int,
             folder: Int,
             query: String,
-        ): String = "$start/$folder/$query"
+        ): String = "$start/${if (folder == HOME) "h" else folder}/$query"
 
         /** TEXT 55: "i" runs macro i of the whole list, "xi" closes its windows. */
         fun runText(

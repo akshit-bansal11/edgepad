@@ -139,6 +139,7 @@ internal sealed class StateReporter : IDisposable
             using var watch = macros.WatchList(list => Guarded(() =>
             {
                 send(new Text((byte)TextKind.MacroFolders, MacroWire.Folders(list.Folders)));
+                send(new Text((byte)TextKind.MacroPreview, MacroWire.Preview(list.Macros, list.Folders)));
                 send(new Text((byte)TextKind.MacroInfo, MacroWire.Info(list.Macros, list.Folders, list.Count)));
                 send(new Text((byte)TextKind.Macros, list.Names));
             }));

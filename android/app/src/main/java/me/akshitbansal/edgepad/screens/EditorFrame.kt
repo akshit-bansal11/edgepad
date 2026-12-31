@@ -3,6 +3,7 @@ package me.akshitbansal.edgepad.screens
 import android.content.Context
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.InsetDrawable
+import android.text.TextUtils
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
@@ -34,6 +35,10 @@ object EditorFrame {
     private const val EDGE_DP = 8f
     private const val TOP_DP = 6f
     private const val TITLE_TOP_DP = 15f
+    private const val NAME_MAX_DP = 200f
+    private const val EDIT_NAME_MAX_DP = 150f
+    private const val UNDERLINE_DP = 28f
+    private const val UNDERLINE_TALL_DP = 3f
 
     // The options sheet: half the width and all the height below its button sideways; upright, three quarters of
     // the width and half the height. Its options scroll inside it.
@@ -71,6 +76,8 @@ object EditorFrame {
          * corner buttons sit over it. No title, which would cover the battery strip drawn under it.
          */
         wholeScreen: Boolean = false,
+        /** Leave, title and options button in one row at the top middle: the gamepad, whose corners are controls. */
+        centred: Boolean = false,
         options: (close: () -> Unit) -> View,
     ): FrameLayout {
         val root = BarFrame(ui.context).apply { setBackgroundColor(ui.palette.background) }
@@ -80,7 +87,7 @@ object EditorFrame {
         val scrim = View(ui.context).apply { setBackgroundColor(SHADE) }
         lateinit var open: Toggle
         open =
-            optionsButton(ui, round = backLabel == null) {
+            optionsButton(ui, round = backLabel == null, plain = centred) {
                 popup?.dismiss() ?: run {
                     val window = PopupWindow(ui.context)
                     val content = options { window.dismiss() }
@@ -153,6 +160,13 @@ object EditorFrame {
                     Gravity.TOP,
                 ),
             )
+        } else if (centred) {
+            val row = header(ui, title, onBack, open.view, done, onRetitle)
+            open.holder = row
+            root.addView(
+                row,
+                FrameLayout.LayoutParams(WRAP, WRAP, Gravity.TOP or Gravity.CENTER_HORIZONTAL),
+            )
         } else {
             addBack(root, ui, onBack)
             val label =
@@ -193,6 +207,47 @@ object EditorFrame {
         ui.padToBars(root)
         return root
     }
+
+    /** The gamepad's header: leave, the layout's name over a short accent line, and the options button. */
+    private fun header(
+        ui: Ui,
+        title: CharSequence,
+        onLeave: () -> Unit,
+        options: View,
+        done: (() -> Unit)?,
+        onRetitle: (((CharSequence) -> Unit) -> Unit)?,
+    ): View =
+        LinearLayout(ui.context).apply {
+            gravity = Gravity.CENTER_VERTICAL
+            // An editor, which has a Done, goes back; the pad being played is left.
+            val back = ui.string(if (done == null) R.string.gamepad_leave else R.string.back)
+            val leave = round(ui, Glyph.Shape.CHEVRON_LEFT, back, onLeave, plain = true)
+            addView(leave, LinearLayout.LayoutParams(ui.dp(Space.TOUCH), ui.dp(Space.TOUCH)))
+            val name =
+                ui.text(title, Type.LABEL, ui.palette.ink, face = Type.black).apply {
+                    isAccessibilityHeading = true
+                    maxLines = 1
+                    ellipsize = TextUtils.TruncateAt.END
+                    // Short enough beside Done to pass between the bumpers of a 640 dp screen.
+                    maxWidth = ui.dp(if (done == null) NAME_MAX_DP else EDIT_NAME_MAX_DP)
+                }
+            onRetitle?.invoke { name.text = it }
+            val column =
+                LinearLayout(ui.context).apply {
+                    orientation = LinearLayout.VERTICAL
+                    gravity = Gravity.CENTER_HORIZONTAL
+                    setPaddingRelative(ui.dp(Space.S), 0, ui.dp(Space.S), 0)
+                    // Its own width: a vertical layout's default would give it the underline's.
+                    addView(name, LinearLayout.LayoutParams(WRAP, WRAP))
+                    addView(
+                        View(ui.context).apply { setBackgroundColor(ui.palette.accent) },
+                        LinearLayout.LayoutParams(ui.dp(UNDERLINE_DP), ui.dp(UNDERLINE_TALL_DP)),
+                    )
+                }
+            addView(column)
+            done?.let { addView(doneLink(ui, it)) }
+            addView(options, LinearLayout.LayoutParams(ui.dp(Space.TOUCH), ui.dp(Space.TOUCH)))
+        }
 
     /** Done as a word in the accent on a touch target, which leaves the editor. */
     private fun doneLink(
@@ -236,6 +291,7 @@ object EditorFrame {
     private fun optionsButton(
         ui: Ui,
         round: Boolean,
+        plain: Boolean,
         onTap: () -> Unit,
     ): Toggle {
         val label = ui.string(R.string.editor_options)
@@ -244,9 +300,9 @@ object EditorFrame {
             val tint = disc(ui, ui.palette.accentSoft)
             return Toggle(icon, icon) { on -> icon.background = if (on) tint else null }
         }
-        val idle = Glyph(ui.context, Glyph.Shape.GEAR, ui.palette.accent)
+        val idle = Glyph(ui.context, Glyph.Shape.GEAR, if (plain) ui.palette.ink else ui.palette.accent)
         val lit = Glyph(ui.context, Glyph.Shape.GEAR, ui.palette.onAccent)
-        val button = holder(ui, label, onTap)
+        val button = holder(ui, label, onTap, plain)
         button.addView(idle, fill())
         button.addView(lit, fill())
         val card = button.background
@@ -267,17 +323,22 @@ object EditorFrame {
         icon: Glyph.Shape,
         label: CharSequence,
         onTap: () -> Unit,
-    ): View = holder(ui, label, onTap).apply { addView(Glyph(ui.context, icon, ui.palette.accent), fill()) }
+        plain: Boolean = false,
+    ): View =
+        holder(ui, label, onTap, plain).apply {
+            addView(Glyph(ui.context, icon, if (plain) ui.palette.ink else ui.palette.accent), fill())
+        }
 
     /** The round button's body, named for screen readers and long-press, with nothing drawn in it yet. */
     private fun holder(
         ui: Ui,
         label: CharSequence,
         onTap: () -> Unit,
+        plain: Boolean,
     ): FrameLayout =
         FrameLayout(ui.context).apply {
-            background = disc(ui, ui.palette.card)
-            if (!ui.palette.dark) elevation = ui.dp(ROUND_ELEVATION_DP).toFloat()
+            background = if (plain) null else disc(ui, ui.palette.card)
+            if (!ui.palette.dark && !plain) elevation = ui.dp(ROUND_ELEVATION_DP).toFloat()
             contentDescription = label
             tooltipText = label
             ui.tappable(this, ROUND_DP / 2, onTap)

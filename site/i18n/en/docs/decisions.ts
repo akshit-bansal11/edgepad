@@ -36,7 +36,7 @@ const decisions = {
 
   "docs.decisions.viewsQ": "Why platform views on Android rather than Compose?",
   "docs.decisions.viewsA":
-    "AGP 9 compiles Kotlin itself and its migration guide says nothing about the Compose compiler plugin under it. The control surface has to be a custom View either way, for raw MotionEvents and unbuffered dispatch. The result is that JUnit is the app’s only dependency.",
+    "AGP 9 compiles Kotlin itself and its migration guide says nothing about the Compose compiler plugin under it. The control surface has to be a custom View either way, for raw MotionEvents and unbuffered dispatch. The result is that the app needs very few dependencies.",
 
   "docs.decisions.trustQ": "Why trust on first use rather than a pairing code?",
   "docs.decisions.trustA":
@@ -90,7 +90,7 @@ const decisions = {
 
   "docs.decisions.themeQ": "Why does the theme use the system’s per-app night mode?",
   "docs.decisions.themeA":
-    "UiModeManager.setApplicationNightMode is remembered by the system, so Edgepad stores no preference of its own for it. The surface is black on white or white on black; there is no accent colour in the product.",
+    "UiModeManager.setApplicationNightMode is remembered by the system, so on Android 12 and later Edgepad only notes which choice you made. The surface is black on white or white on black, with one accent colour.",
 
   "docs.decisions.singleinstanceQ":
     "Why does a new laptop copy ask the old one to quit?",

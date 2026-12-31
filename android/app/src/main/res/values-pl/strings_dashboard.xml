@@ -6,7 +6,7 @@
   <string name="developer_mode_title">Tryb programisty</string>
   <string name="developer_mode_offline">Połącz się z laptopem, aby to zmienić. Laptop to zapamiętuje.</string>
   <string name="widgets_layout_title">Układ nakładek</string>
-  <string name="widgets_layout_hint">Przeciągnij nakładkę, aby ją przesunąć. Przytrzymaj, aby ją edytować.</string>
+  <string name="widgets_layout_hint">Przeciągnij nakładkę, aby ją przesunąć. Stuknij dwukrotnie, aby ją edytować.</string>
   <string name="widget_clock">Zegar</string>
   <string name="widget_system">CPU, GPU, RAM</string>
   <string name="widget_ai">Użycie AI</string>
@@ -19,6 +19,7 @@
   <string name="sys_down">Pobieranie</string>
   <string name="sys_up">Wysyłanie</string>
   <string name="sys_free">%1$s wolne</string>
+  <string name="sys_nearly_full">Prawie pełny</string>
   <string name="sys_off">Włącz statystyki systemu w menu Edgepad na laptopie.</string>
   <!-- Not translated: a dash in every locale. -->
   <string name="ai_win_week">Tydzień</string>
@@ -74,7 +75,7 @@
   <string name="phone_thermal_critical">Krytyczny</string>
   <string name="net_speed_start">Testuj prędkość</string>
   <string name="net_speed_stop">Zatrzymaj</string>
-  <string name="net_speed_running">Trwa test…</string>
+  <string name="net_speed_running">Trwa test, dotknij, aby zatrzymać</string>
   <string name="net_speed_failed">Test się nie zakończył</string>
   <string name="net_speed_stopped">Zatrzymano</string>
   <string name="net_unit_down">Mbps pobierania</string>

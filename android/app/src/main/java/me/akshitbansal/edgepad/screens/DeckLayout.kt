@@ -43,6 +43,19 @@ object DeckLayout {
         gap: Int,
     ): Boolean = rows * touch + (rows - 1) * gap <= down
 
+    /** Whether a chosen grid keeps every cell a touch target: [rows] in [down], and their columns in [across]. */
+    fun gridFits(
+        count: Int,
+        rows: Int,
+        across: Int,
+        down: Int,
+        touch: Int,
+        gap: Int,
+    ): Boolean {
+        val columns = columnsFor(count, rows) ?: return false
+        return rowsFit(rows, down, touch, gap) && rowsFit(columns, across, touch, gap)
+    }
+
     /**
      * How far a label drawn at [sp] may shrink to fit its cell, as a fraction of [sp]: down to [Type.MICRO], and
      * not at all when it is already that small. Past that the end of the name is cut with an ellipsis.
@@ -55,6 +68,16 @@ object DeckLayout {
         zoom: Float,
         minPx: Int,
     ): Int = maxOf(minPx, (box * zoom).toInt())
+
+    /** One page has nothing to slide to, so no dot is drawn and the grid has its height. */
+    fun hasDots(pages: Int): Boolean = pages > 1
+
+    /** Whether a dot a page, [dot] wide with as much between two, stands [across]; else the page is counted. */
+    fun dotsFit(
+        pages: Int,
+        dot: Int,
+        across: Int,
+    ): Boolean = (2 * pages - 1) * dot <= across
 
     /**
      * The pages [count] tiles fall on when a page holds [perPage]: each is the range of display positions it
@@ -106,6 +129,20 @@ object DeckLayout {
      * it, for the person still had the other on show.
      */
     fun mergedSendHidden(stored: Set<String>): Set<String> = stored - "sendfolder"
+
+    /**
+     * A Controls order saved when the laptop's screen had one tile, "display": that place becomes Mirror's, and Camera
+     * and Act as display follow it.
+     */
+    fun splitDisplays(stored: List<String>): List<String> =
+        stored.flatMap { if (it == DISPLAYS_KEY) SCREEN_TILE_KEYS else listOf(it) }.distinct()
+
+    /** The hidden tiles saved then: where that one tile was hidden, all three are. */
+    fun splitDisplaysHidden(stored: Set<String>): Set<String> =
+        if (DISPLAYS_KEY in stored) stored - DISPLAYS_KEY + SCREEN_TILE_KEYS else stored
+
+    private const val DISPLAYS_KEY = "display"
+    private val SCREEN_TILE_KEYS = listOf("mirror", "camera", "second_screen")
 
     /** [order] with the entry at [from] moved to [to]; unchanged if either is out of range. */
     fun move(

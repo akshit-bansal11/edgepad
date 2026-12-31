@@ -1,0 +1,73 @@
+;
+; EdgepadDisplay.inf
+; Derived from IddSampleDriver.inf, microsoft/Windows-driver-samples video/IndirectDisplay.
+; Copyright (c) Microsoft Corporation. MS-PL, see ..\LICENSE-MS-PL.txt.
+;
+
+[Version]
+PnpLockDown=1
+Signature="$Windows NT$"
+ClassGUID={4D36E968-E325-11CE-BFC1-08002BE10318}
+Class=Display
+ClassVer=2.0
+Provider=%ManufacturerName%
+CatalogFile=EdgepadDisplay.cat
+DriverVer=
+
+[Manufacturer]
+%ManufacturerName%=Standard,NT$ARCH$.10.0...19041
+
+[Standard.NT$ARCH$.10.0...19041]
+%DeviceName%=Edgepad_Install, Root\EdgepadDisplay
+
+[SourceDisksFiles]
+EdgepadDisplay.dll=1
+
+[SourceDisksNames]
+1=%DiskName%
+
+[Edgepad_Install.NT]
+Include=WUDFRD.inf
+Needs=WUDFRD.NT
+CopyFiles=UMDriverCopy
+
+[Edgepad_Install.NT.hw]
+Include=WUDFRD.inf
+Needs=WUDFRD.NT.HW
+AddReg=Edgepad_HardwareSettings
+
+[Edgepad_HardwareSettings]
+HKR,,"UpperFilters",%REG_MULTI_SZ%,"IndirectKmd"
+HKR,"WUDF","DeviceGroupId",%REG_SZ%,"EdgepadDisplayGroup"
+; SYSTEM, administrators and the interactive user. Nobody else.
+HKR,,"Security",,"D:P(A;;GA;;;SY)(A;;GA;;;BA)(A;;GRGW;;;IU)"
+; FILE_DEVICE_SECURE_OPEN: the list above also holds for any path below the device's name.
+HKR,,"DeviceCharacteristics",%REG_DWORD%,0x00000100
+
+[Edgepad_Install.NT.Services]
+Include=WUDFRD.inf
+Needs=WUDFRD.NT.Services
+
+[Edgepad_Install.NT.Wdf]
+UmdfService=EdgepadDisplay,EdgepadDisplay_Service
+UmdfServiceOrder=EdgepadDisplay
+UmdfKernelModeClientPolicy=AllowKernelModeClients
+
+[EdgepadDisplay_Service]
+UmdfLibraryVersion=$UMDFVERSION$
+ServiceBinary=%13%\EdgepadDisplay.dll
+UmdfExtensions=IddCx0102
+
+[DestinationDirs]
+UMDriverCopy=13
+
+[UMDriverCopy]
+EdgepadDisplay.dll
+
+[Strings]
+ManufacturerName="Edgepad"
+DiskName="Edgepad Display Installation Disk"
+DeviceName="Edgepad Display"
+REG_MULTI_SZ=0x00010000
+REG_SZ=0x00000000
+REG_DWORD=0x00010001

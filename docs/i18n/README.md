@@ -1,6 +1,6 @@
 # Edgepad translations
 
-English is the source. Edgepad ships in 14 more languages on both apps: the Android phone app and the Windows tray app. Translators read this file together with the translator brief (register, placeholders, escaping, plural categories); this file does not repeat the brief.
+English is the source. Edgepad ships in 14 more languages on the Android phone app and the Windows tray app; the Mac and Linux apps follow the system language. Translators read this file together with the translator brief (register, placeholders, escaping, plural categories); this file does not repeat the brief.
 
 ## 1. The rule
 

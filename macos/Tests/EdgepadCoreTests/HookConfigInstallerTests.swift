@@ -103,6 +103,23 @@ final class HookConfigInstallerTests: XCTestCase {
         XCTAssertEqual(try text(installer.geminiFile + HookConfigInstaller.backupSuffix), Self.userSettings)
     }
 
+    func testGeminiConnectEditsTheTargetOfALinkedFile() throws {
+        let installer = try make()
+        try FileManager.default.createDirectory(
+            atPath: (installer.geminiFile as NSString).deletingLastPathComponent, withIntermediateDirectories: true)
+        let target = dir + "/linked-settings.json"
+        try write(target, Self.userSettings)
+        try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: target)
+        try FileManager.default.createSymbolicLink(atPath: installer.geminiFile, withDestinationPath: target)
+
+        _ = installer.connect(AgentToken.gemini.rawValue)
+
+        XCTAssertNoThrow(try FileManager.default.destinationOfSymbolicLink(atPath: installer.geminiFile))
+        XCTAssertEqual(ours(try read(target)).count, 5)
+        let mode = try FileManager.default.attributesOfItem(atPath: target)[.posixPermissions] as? NSNumber
+        XCTAssertEqual(mode?.intValue, 0o600)
+    }
+
     func testGeminiConnectTwiceIsTheSameFile() throws {
         let installer = try make()
         try write(installer.geminiFile, Self.userSettings)

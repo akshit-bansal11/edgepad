@@ -6,7 +6,7 @@
   <string name="developer_mode_title">Modalità sviluppatore</string>
   <string name="developer_mode_offline">Connettiti a un laptop per cambiarla. Il laptop la ricorda.</string>
   <string name="widgets_layout_title">Layout overlay</string>
-  <string name="widgets_layout_hint">Trascina un overlay per spostarlo. Tienilo premuto per modificarlo.</string>
+  <string name="widgets_layout_hint">Trascina un overlay per spostarlo. Toccalo due volte per modificarlo.</string>
   <string name="widget_clock">Orologio</string>
   <string name="widget_system">CPU, GPU, RAM</string>
   <string name="widget_ai">Utilizzo IA</string>
@@ -19,6 +19,7 @@
   <string name="sys_down">Download</string>
   <string name="sys_up">Upload</string>
   <string name="sys_free">%1$s liberi</string>
+  <string name="sys_nearly_full">Quasi pieno</string>
   <string name="sys_off">Attiva le statistiche di sistema nel menu Edgepad sul tuo laptop.</string>
   <!-- Not translated: a dash in every locale. -->
   <string name="ai_win_week">Settimana</string>
@@ -74,7 +75,7 @@
   <string name="phone_thermal_critical">Critico</string>
   <string name="net_speed_start">Prova la velocità</string>
   <string name="net_speed_stop">Interrompi</string>
-  <string name="net_speed_running">Test in corso…</string>
+  <string name="net_speed_running">Test in corso, tocca per interrompere</string>
   <string name="net_speed_failed">Il test non è terminato</string>
   <string name="net_speed_stopped">Interrotto</string>
   <string name="net_unit_down">Mbps in download</string>

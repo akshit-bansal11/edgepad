@@ -90,7 +90,9 @@ internal sealed class NetworkServer(
             return null;
         }
 
-        var secret = Qr.Issue();
+        // What a phone scanning this code gets is settled as it goes up: the window says it.
+        var promised = trust.Restrictions;
+        var secret = Qr.Issue(trust.JoinsAsPlayerTwo(null), promised);
         try
         {
             // ponytail: the text is a managed string and cannot be zeroed; it dies with the window's QR picture.
@@ -331,7 +333,8 @@ internal sealed class NetworkServer(
     /// </summary>
     private void OnDeviceId(string address, string deviceId)
     {
-        if (PairedLinks.IdOf(address) is not { } id)
+        // A player 2's word about which phone it is removes nobody's pairing: it could name the owner's.
+        if (PairedLinks.IdOf(address) is not { } id || trust.IsPlayerTwoOnly(address))
         {
             return;
         }

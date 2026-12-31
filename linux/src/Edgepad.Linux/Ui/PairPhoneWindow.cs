@@ -4,6 +4,7 @@ using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Threading;
+using Edgepad.Injection;
 using Edgepad.Net;
 using Edgepad.Network;
 
@@ -31,6 +32,9 @@ internal sealed class PairPhoneWindow
     private long deadline;
     private bool closed;
 
+    // The phone's input is held while the code is on screen.
+    private readonly IDisposable held;
+
     private PairPhoneWindow(QrPairing qr, string text)
     {
         this.qr = qr;
@@ -50,6 +54,7 @@ internal sealed class PairPhoneWindow
         footer.HorizontalAlignment = HorizontalAlignment.Center;
         var body = new StackPanel { Margin = new Thickness(24), Spacing = 16 };
         body.Children.Add(header);
+        body.Children.Add(look.Text(PairingText.Access(qr.PlayerTwoOnly), 14, dim: true));
         body.Children.Add(view);
         body.Children.Add(footer);
         window = look.Dialog(LinuxStrings.Pair_Title, Side + 48, body);
@@ -62,6 +67,7 @@ internal sealed class PairPhoneWindow
         Replace(text);
         tick.Start();
         window.Show();
+        held = PromptGate.Shared.Open();
     }
 
     /// <summary>The countdown text, whole seconds as m:ss.</summary>
@@ -84,6 +90,7 @@ internal sealed class PairPhoneWindow
         if (text is null)
         {
             Log.Write("Pair a phone: no code, since the network is not listening or has no address.");
+            _ = Dialogs.Inform(null, LinuxStrings.Pair_NoAddress);
             return;
         }
 
@@ -118,6 +125,7 @@ internal sealed class PairPhoneWindow
         }
 
         closed = true;
+        held?.Dispose();
         tick.Stop();
         qr.Spent -= spent;
         qr.Withdraw();

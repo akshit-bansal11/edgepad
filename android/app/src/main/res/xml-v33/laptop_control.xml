@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 13 and later: text and keys go through the service's input method, so no window content is asked for. -->
+<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+  android:accessibilityFeedbackType="feedbackGeneric"
+  android:accessibilityFlags="flagInputMethodEditor"
+  android:canPerformGestures="true"
+  android:canRetrieveWindowContent="false"
+  android:description="@string/phone_control_about"
+  android:isAccessibilityTool="false" />

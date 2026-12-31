@@ -648,6 +648,20 @@ internal sealed class StrokeBoard
         }
     }
 
+    // Erased ink lives on only for Undo: past a board's worth of it, the oldest steps are forgotten.
+    private void ForgetOldErasures()
+    {
+        var held = history.Sum(step => step.Removed?.Sum(gone => gone.Stroke.Points.Count) ?? 0);
+        while (held > MaxPointsPerBoard)
+        {
+            held -= history[0].Removed?.Sum(gone => gone.Stroke.Points.Count) ?? 0;
+            history.RemoveAt(0);
+        }
+    }
+
+    /// <summary>How many steps Undo still holds.</summary>
+    internal int UndoSteps => history.Count;
+
     private void Commit()
     {
         if (Active is { Tool: StrokeTool.Eraser })
@@ -655,6 +669,7 @@ internal sealed class StrokeBoard
             if (erasing.Count > 0)
             {
                 history.Add((null, erasing));
+                ForgetOldErasures();
             }
 
             erasing = [];

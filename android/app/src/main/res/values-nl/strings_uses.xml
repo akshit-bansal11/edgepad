@@ -46,6 +46,7 @@
     <item>Jouw schakelaars</item>
     <item>Apparaat-ID</item>
     <item>Telefoonmeldingen</item>
+    <item>Scherm en camera</item>
   </string-array>
   <string-array name="uses_out_values">
     <item>Aanrakingen, toetsen, getypte tekst, gamepad- en penstreken, en knoppen zoals volume en helderheid. Alleen als er een laptop is verbonden.</item>
@@ -56,6 +57,7 @@
     <item>Meldingen, Ontwikkelaarsmodus, waar opnames worden opgeslagen, penformaat en -kleur, en of de app op de voorgrond wordt gemeld.</item>
     <item>Een ander ID voor elke laptop, zodat opnieuw koppelen de oude koppeling vervangt.</item>
     <item>De appnaam, titel en korte tekst van nieuwe meldingen, alleen als je Telefoonmeldingen naar laptop sturen aanzet en de schakelaar op de laptop ook aan staat. Nooit opgeslagen of gelogd.</item>
+    <item>Video van het scherm, alleen tijdens delen dat jij hebt toegestaan, of van de camera, alleen voor een laptop die jij hebt toegestaan. Via wifi of USB (of je relay), nooit via Bluetooth. Niet opgenomen of bewaard.</item>
   </string-array>
   <string-array name="uses_in_keys">
     <item>Wat de laptop doet</item>
@@ -64,14 +66,16 @@
     <item>Klembord en meldingen</item>
     <item>Dashboards</item>
     <item>Snelheidstest</item>
+    <item>Scherm en camera van de laptop</item>
   </string-array>
   <string-array name="uses_in_values">
-    <item>Wat er speelt en in welke app, volume, helderheid, schermgrootte en verversingsfrequenties, de naam en het systeem van de laptop, de batterij van de laptop en van zijn Bluetooth-apparaten, en de naam van de audio-uitvoer.</item>
+    <item>Wat er speelt en in welke app, volume, helderheid, schermgrootte en verversingsfrequenties, de naam en het systeem van de laptop, de batterij van de laptop en van de aangesloten apparaten, en de naam van de audio-uitvoer.</item>
     <item>Macronamen en -pictogrammen, en een lijst met apps die je als macro kunt toevoegen. Nooit de paden of opdrachten erachter.</item>
     <item>Een schermafbeelding of opname alleen als je Opslaan op telefoon hebt gekozen, en bestanden die je vanaf de laptop stuurt.</item>
     <item>Gekopieerde tekst of een afbeelding als Klembord delen aanstaat, en de meldingen van de laptop (app, titel, korte tekst) als beide meldingsschakelaars aanstaan. Nooit gelogd.</item>
     <item>Zolang een dashboardpagina openstaat: rekenbelasting en schijfgebruik, namen en statussen van AI-sessies, en AI-gebruik en -limieten.</item>
     <item>De download- en uploadsnelheid en vertraging van een snelheidstest die de laptop alleen uitvoert als je op Snelheid testen tikt.</item>
+    <item>Video, alleen zolang je die op de telefoon bekijkt; de camera alleen zolang de schakelaar van de eigenaar aan staat. Via wifi of USB (of je relay), nooit via Bluetooth. Niet opgenomen of bewaard.</item>
   </string-array>
   <string name="uses_local_key">Eigen gegevens van deze telefoon</string>
   <string name="uses_local_value">De batterij-, geheugen-, opslag- en verbindingsgegevens op de pagina Systeem worden op deze telefoon gelezen, alleen zolang die pagina openstaat, en nooit ergens naartoe gestuurd.</string>
@@ -146,5 +150,5 @@
   <string name="uses_perm_cameraservice_title">Camera op de achtergrond</string>
   <string name="uses_perm_cameraservice_body">Een laptop die je hebt toegestaan mag de camera gebruiken terwijl Edgepad geminimaliseerd is. Zolang die aanstaat, is er een melding. Android vraagt het niet.</string>
   <string name="uses_perm_wake_title">Kort wakker</string>
-  <string name="uses_perm_wake_body">Houdt de telefoon maximaal tien seconden wakker als de verbinding wegvalt terwijl een laptop de camera gebruikt, om opnieuw te verbinden. Android vraagt het niet.</string>
+  <string name="uses_perm_wake_body">Houdt de telefoon maximaal tien seconden wakker als de verbinding wegvalt terwijl een laptop de camera gebruikt, om opnieuw te verbinden. Android vraagt het niet. Het houdt ook wifi wakker zolang Edgepad op de voorgrond staat en via wifi verbonden is.</string>
 </resources>

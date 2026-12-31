@@ -92,6 +92,30 @@ final class StrokeBoardTests: XCTestCase {
         XCTAssertEqual(board.active?.points.count, StrokeBoard.maxPointsPerStroke)
     }
 
+    func testTheOldestErasuresLeaveTheUndoHistory() {
+        let board = started()
+        let cycles = StrokeBoard.maxPointsPerBoard / StrokeBoard.maxPointsPerStroke + 2
+        for _ in 0..<cycles {
+            XCTAssertTrue(board.setTool(.pen))
+            XCTAssertTrue(board.pen(x: 0, y: 0, state: down))
+            var points = 1
+            while points < StrokeBoard.maxPointsPerStroke && board.pen(x: 0, y: 0, state: move) {
+                points += 1
+            }
+            XCTAssertTrue(board.pen(x: 0, y: 0, state: up))
+            XCTAssertTrue(board.setTool(.eraser))
+            XCTAssertTrue(board.pen(x: 0, y: 0, state: down))
+            XCTAssertTrue(board.pen(x: 0, y: 0, state: up))
+        }
+
+        var undos = 0
+        while board.undo() {
+            undos += 1
+        }
+
+        XCTAssertLessThan(undos, cycles * 2)
+    }
+
     func testTheWholeBoardIsCappedAndUndoMakesRoom() {
         let board = started()
         let ceiling = StrokeBoard.maxPointsPerBoard / StrokeBoard.maxPointsPerStroke + 1

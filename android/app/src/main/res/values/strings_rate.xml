@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="flexible_rate">Flexible frame rate</string>
+    <string name="frame_rate">Frame rate</string>
+    <string name="frame_rate_value" translatable="false">%1$d fps</string>
+    <string name="display_readout" translatable="false">%1$d ms · %2$d/%3$d fps</string>
+</resources>

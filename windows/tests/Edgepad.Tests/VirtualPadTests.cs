@@ -1,6 +1,9 @@
+using System.Reflection;
 using Edgepad.Gamepad;
 using Edgepad.Protocol;
 using Nefarius.ViGEm.Client.Exceptions;
+using Nefarius.ViGEm.Client.Targets;
+using Nefarius.ViGEm.Client.Targets.Xbox360;
 using Xunit;
 
 namespace Edgepad.Tests;
@@ -70,5 +73,65 @@ public sealed class VirtualPadTests
         Assert.Equal(PadStatus.NoDriver, pad.Probe());
     }
 
+    [Fact]
+    public void ANudgeRepeatsWhatThePadHoldsAndLeavesANewerPadAlone()
+    {
+        using var pad = NoDriver();
+        var first = DispatchProxy.Create<IXbox360Controller, PadRecorder>();
+        var sent = ((PadRecorder)first).Sent;
+        Assert.Equal(PadStatus.Ready, pad.Plug(first));
+        pad.Update(new PadState(0, 0, 0, short.MaxValue, 0, 0, 0));
+        sent.Clear();
+
+        pad.Nudge(first);
+        Assert.Equal(2, sent.Count);
+        Assert.Equal((short)(short.MaxValue - 1), sent[0]);
+        Assert.Equal(short.MaxValue, sent[1]);
+
+        pad.Detach();
+        var second = DispatchProxy.Create<IXbox360Controller, PadRecorder>();
+        var newer = (PadRecorder)second;
+        pad.Plug(second);
+        sent.Clear();
+        newer.Sent.Clear();
+
+        pad.Nudge(first);
+        Assert.Empty(sent);
+        Assert.Empty(newer.Sent);
+
+        // Whatever the pad throws on the timer's thread stays there.
+        newer.Fail = true;
+        pad.Nudge(second);
+    }
+
     private static VirtualPad NoDriver() => new(() => throw new VigemBusNotFoundException());
+}
+
+/// <summary>A pad that only remembers the LX of each report submitted to it.</summary>
+public class PadRecorder : DispatchProxy
+{
+    private short lx;
+
+    public List<short> Sent { get; } = [];
+
+    public bool Fail { get; set; }
+
+    protected override object? Invoke(MethodInfo? targetMethod, object?[]? args)
+    {
+        if (targetMethod?.Name == "SetAxisValue" && Equals(args?[0], Xbox360Axis.LeftThumbX))
+        {
+            lx = (short)args![1]!;
+        }
+        else if (targetMethod?.Name == "SubmitReport")
+        {
+            if (Fail)
+            {
+                throw new InvalidOperationException("gone");
+            }
+
+            Sent.Add(lx);
+        }
+
+        return null;
+    }
 }

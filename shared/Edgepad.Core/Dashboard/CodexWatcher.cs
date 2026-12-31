@@ -52,7 +52,11 @@ internal sealed class CodexWatcher : IDisposable
     private readonly Dictionary<string, Tracked> tracked = [];
     private readonly Dictionary<string, (long Size, long Ticks, RolloutTail Tail)> tails = [];
     private readonly Dictionary<string, CacheEntry> cache = [];
+    private readonly Dictionary<string, (DateOnly Day, RolloutTotals Totals)> midnight = [];
+    private readonly Dictionary<string, (DateOnly Day, RolloutTotals Totals)> weekStart = [];
+    private readonly Dictionary<string, (DateOnly Day, RolloutTotals Totals)> monthStart = [];
     private IDisposable? timer;
+    private readonly Dictionary<object, int> watches = [];
     private int watch;
     private int usageIn;
     private bool usageDue;
@@ -130,10 +134,26 @@ internal sealed class CodexWatcher : IDisposable
     }
 
     /// <summary>The phone's DASH_WATCH. Gaining bit 3 refreshes limits and spend on the next poll.</summary>
-    public void SetWatch(int mask)
+    public void SetWatch(int mask, object? phone = null)
     {
         lock (gate)
         {
+            // One watcher serves every phone: it works while any of them draws the numbers.
+            if (mask == 0)
+            {
+                watches.Remove(phone ?? this);
+            }
+            else
+            {
+                watches[phone ?? this] = mask;
+            }
+
+            mask = 0;
+            foreach (var each in watches.Values)
+            {
+                mask |= each;
+            }
+
             if ((watch & AiBit) == 0 && (mask & AiBit) != 0)
             {
                 usageDue = true;
@@ -313,39 +333,57 @@ internal sealed class CodexWatcher : IDisposable
         long tokDay = 0, centsDay = 0, tokWeek = 0, centsWeek = 0, tokMonth = 0, centsMonth = 0;
         var anyUnpriced = false;
         var live = new HashSet<string>();
-        for (var day = start30; day <= today; day = day.AddDays(1))
+        foreach (var (day, file) in SpendRollouts(start30, today))
         {
-            foreach (var file in Rollouts(DayDir(day)))
+            var totals = TotalsOf(file, live);
+            if (totals.Input == 0 && totals.Output == 0)
             {
-                var totals = TotalsOf(file, live);
-                if (totals.Input == 0 && totals.Output == 0)
-                {
-                    continue;
-                }
+                continue;
+            }
 
-                var cents = 0L;
-                if (OpenAiPrices.TryGet(totals.Model, out var price))
-                {
-                    cents = OpenAiPrices.Cents(price, totals);
-                }
-                else
-                {
-                    anyUnpriced = true;
-                }
+            var cents = 0L;
+            if (OpenAiPrices.TryGet(totals.Model, out var price))
+            {
+                cents = OpenAiPrices.Cents(price, totals);
+            }
+            else
+            {
+                anyUnpriced = true;
+            }
 
+            if (day >= start30)
+            {
                 tokMonth += totals.Tokens;
                 centsMonth += cents;
-                if (day >= start7)
-                {
-                    tokWeek += totals.Tokens;
-                    centsWeek += cents;
-                }
+            }
+            else if (Since(monthStart, file, totals, start30) is { } month)
+            {
+                tokMonth += month.Tokens;
+                centsMonth += OpenAiPrices.TryGet(totals.Model, out var rate) ? OpenAiPrices.Cents(rate, month) : 0L;
+            }
 
-                if (day == today)
-                {
-                    tokDay += totals.Tokens;
-                    centsDay += cents;
-                }
+            if (day >= start7)
+            {
+                tokWeek += totals.Tokens;
+                centsWeek += cents;
+            }
+            else if (Since(weekStart, file, totals, start7) is { } used)
+            {
+                // A session begun before the week and used in it: all it used since the week's first midnight.
+                tokWeek += used.Tokens;
+                centsWeek += OpenAiPrices.TryGet(totals.Model, out var rate) ? OpenAiPrices.Cents(rate, used) : 0L;
+            }
+
+            if (day == today)
+            {
+                tokDay += totals.Tokens;
+                centsDay += cents;
+            }
+            else if (Since(midnight, file, totals, today) is { } since)
+            {
+                // A session begun on an earlier day and still going: what it used today, by each event's own time.
+                tokDay += since.Tokens;
+                centsDay += OpenAiPrices.TryGet(totals.Model, out var rate) ? OpenAiPrices.Cents(rate, since) : 0L;
             }
         }
 
@@ -367,6 +405,34 @@ internal sealed class CodexWatcher : IDisposable
         }
 
         spend.Update(AgentToken.Codex, new SpendTotals(tokDay, centsDay, tokWeek, centsWeek, tokMonth, centsMonth, anyUnpriced), clock());
+    }
+
+    /// <summary>
+    /// The rollouts of the last 30 day folders, and those of older folders written since <paramref name="from"/>: a
+    /// session is filed under the day it began. An older file is only listed here, never read.
+    /// </summary>
+    private IEnumerable<(DateOnly Day, FileInfo File)> SpendRollouts(DateOnly from, DateOnly today)
+    {
+        var oldest = DayDir(from);
+        var since = from.ToDateTime(TimeOnly.MinValue, DateTimeKind.Local).ToUniversalTime();
+        foreach (var month in Numbered(sessionsDir, 4).SelectMany(year => Numbered(year, 2)))
+        {
+            foreach (var dir in Numbered(month, 2).Where(d => string.CompareOrdinal(d, oldest) < 0))
+            {
+                foreach (var file in Rollouts(dir).Where(f => f.LastWriteTimeUtc >= since))
+                {
+                    yield return (DateOnly.MinValue, file);
+                }
+            }
+        }
+
+        for (var day = from; day <= today; day = day.AddDays(1))
+        {
+            foreach (var file in Rollouts(DayDir(day)))
+            {
+                yield return (day, file);
+            }
+        }
     }
 
     private RolloutTotals TotalsOf(FileInfo file, HashSet<string> live)
@@ -395,6 +461,43 @@ internal sealed class CodexWatcher : IDisposable
         cache[key] = new CacheEntry(size, ticks, totals.Model, totals.Input, totals.CachedInput, totals.Output);
         cacheDirty = true;
         return totals;
+    }
+
+    /// <summary>
+    /// What a file written since <paramref name="from"/> has used from that day's midnight on, or null. What it held then is
+    /// read once a day.
+    /// </summary>
+    private RolloutTotals? Since(Dictionary<string, (DateOnly Day, RolloutTotals Totals)> baselines, FileInfo file, RolloutTotals totals, DateOnly from)
+    {
+        if (DateOnly.FromDateTime(file.LastWriteTimeUtc.ToLocalTime()) < from)
+        {
+            return null;
+        }
+
+        if (!baselines.TryGetValue(file.FullName, out var held) || held.Day != from)
+        {
+            try
+            {
+                using var stream = open(file.FullName);
+                if (CodexRollout.Before(stream, new DateTimeOffset(from.ToDateTime(TimeOnly.MinValue, DateTimeKind.Local))) is not { } before)
+                {
+                    return null;
+                }
+
+                held = (from, before);
+                baselines[file.FullName] = held;
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                return null;
+            }
+        }
+
+        return new RolloutTotals(
+            totals.Model,
+            Math.Max(0, totals.Input - held.Totals.Input),
+            Math.Max(0, totals.CachedInput - held.Totals.CachedInput),
+            Math.Max(0, totals.Output - held.Totals.Output));
     }
 
     // ---- files

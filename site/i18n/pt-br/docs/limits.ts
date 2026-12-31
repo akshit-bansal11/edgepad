@@ -31,9 +31,6 @@ const limits = {
     "Um layout de gamepad salvo na 2.x é recusado, não migrado",
   "docs.limits.layout2xBody":
     "Um layout 2.x não tem atribuições de gamepad para migrar, então migrar seria mentir; o primeiro layout embutido, agora um gamepad real, entra no lugar. As posições arrastadas são perdidas uma única vez. A chave antiga de layout único ainda é lida uma vez na atualização, então um arranjo já no formato 3.0 vira a primeira entrada da biblioteca em vez de ser descartado.",
-  "docs.limits.overlayTitle": "O modo sobreposição não foi feito",
-  "docs.limits.overlayBody":
-    "Um modo que desenha apenas as réguas sobre o que estiver na tela, mantido ativo por um serviço em primeiro plano, está planejado e ainda não existe. No modo sobreposição nada pode ser retomado dos gestos do próprio Android, então arrastes nos cantos podem ser roubados pelo gesto do assistente ou pela barra de notificações.",
   "docs.limits.backlightTitle": "Sem régua de luz de fundo do teclado",
   "docs.limits.backlightBody":
     "Já foi pedido. O Windows não tem uma API geral para a luz de fundo do teclado de notebooks: isso passa pelo driver e utilitário de cada fabricante. A Iluminação Dinâmica do Windows cobre apenas dispositivos RGB compatíveis, e não foi verificado se o teclado de um dado notebook entra nessa lista. Deixado em aberto em vez de tentar adivinhar.",
@@ -56,16 +53,13 @@ const limits = {
   "docs.limits.macAdHocTitle": "O app de Mac tem assinatura ad hoc e não é autenticado",
   "docs.limits.macAdHocBody":
     "O projeto não tem um Apple Developer ID, então o macOS recusa o app na primeira execução até você escolher Abrir Mesmo Assim, e trata cada nova versão como um app diferente, exigindo conceder de novo a permissão de controle de entrada após cada atualização. Confira o zip com SHA256SUMS.txt.",
-  "docs.limits.macHardwareTitle": "O app de Mac não foi executado em um Mac real",
+  "docs.limits.macHardwareTitle": "O app para Mac foi pouco usado em um Mac real",
   "docs.limits.macHardwareBody":
-    "Foi compilado e testado em testes unitários no CI. Nada que toque Bluetooth, injeção de entrada, áudio ou tela foi testado em hardware real, e ele ainda não tem Tocando agora, leitura de nível nem gamepad virtual.",
+    "A primeira execução em hardware real foi de um colaborador, no macOS 27, relatada junto com a correção da verificação de criptografia. Além da conexão que essa correção exigia, o código de entrada, áudio e tela é compilado e testado em CI, mas não há relato de que funcione em um Mac. Não tem controle virtual.",
   "docs.limits.linuxHardwareTitle":
     "O app de Linux não foi visto funcionando em um notebook Linux",
   "docs.limits.linuxHardwareBody":
     "O app é compilado e passa em testes unitários no CI. Nada que toque BlueZ, uinput, servidor de som, bandeja ou sobreposição de anotação foi visto funcionando em um notebook Linux. Os atalhos por trás de Visão de Tarefas, mostrar área de trabalho, pesquisar, notificações e troca de áreas de trabalho são escolhidos para GNOME e KDE e foram escritos de memória; qualquer outro ambiente os descarta, e no Wayland anotar é por melhor esforço porque o compositor pode ignorar o pedido de manter a sobreposição sempre no topo. docs/LINUX.md lista todos os itens não verificados.",
-  "docs.limits.artifactSizesTitle": "Tamanho dos arquivos",
-  "docs.limits.artifactSizesBody":
-    "Edgepad.exe tem cerca de 58,5 MB como arquivo único compactado, ante cerca de 143 MB descompactado. Edgepad.apk tem cerca de 2,3 MB com R8 desligado, a maior parte da biblioteca padrão do Kotlin. São pontos para melhorar, não defeitos.",
   "docs.limits.notGoalsTitle": "Não são objetivos",
   "docs.limits.notGoalsBody":
     "Sem conta, sem servidor, sem telemetria e sem implantação web: o Edgepad é distribuído como apps nativos pelo GitHub Releases e não há nada para hospedar. A conexão Bluetooth padrão não alcança outro cômodo nem a internet, e nem pretende; a conexão Wi-Fi opcional fica na rede local.",

@@ -44,54 +44,27 @@ class PinScreen(
     val view: View =
         ui.page(centred = true) {
             val sideways = ui.landscape
-            val gap = if (sideways) Space.M else Space.XL
             grow()
-            val lock =
-                ImageView(ui.context).apply {
-                    val glyph = ui.context.getDrawable(R.drawable.ic_lock)?.mutate()
-                    glyph?.setTint(ui.palette.accent)
-                    setImageDrawable(glyph)
-                    importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-                }
-            add(lock, height = ui.dp(LOCK_DP), width = ui.dp(LOCK_DP))
-            headline(ui.string(R.string.pin_title), Type.TITLE, Space.M).apply {
-                gravity = Gravity.CENTER
-                isAccessibilityHeading = true
-            }
-            body(ui.string(R.string.pin_body), Space.XS).gravity = Gravity.CENTER
-            if (wrongAnswer) {
-                val line =
-                    ui.context.resources.getQuantityString(R.plurals.pin_attempts_left, attemptsLeft, attemptsLeft)
-                secondary(line, color = ui.palette.danger, topDp = Space.S).apply {
-                    gravity = Gravity.CENTER
-                    // The screen was rebuilt for this answer; the line is read out after the pane title.
-                    accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
-                }
-            }
-            row =
-                LinearLayout(ui.context).apply {
-                    gravity = Gravity.CENTER
-                    accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
-                    dots.forEach { dot ->
-                        dot.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-                        addView(
-                            dot,
-                            LinearLayout.LayoutParams(ui.dp(DOT_DP), ui.dp(DOT_DP)).apply {
-                                marginStart = ui.dp(DOT_GAP_DP / 2)
-                                marginEnd = ui.dp(DOT_GAP_DP / 2)
-                            },
-                        )
-                    }
-                }
-            add(row, gap)
-            checking =
-                secondary(if (sent) ui.string(R.string.pin_checking) else "", topDp = Space.S).apply {
-                    gravity = Gravity.CENTER
-                    accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
-                }
-            add(keypad(), gap, width = ui.dp(KEYPAD_DP))
             val cancel = ui.button(ui.string(R.string.pin_cancel), Ui.Style.QUIET, onCancel)
-            add(cancel, Space.S, width = ui.dp(KEYPAD_DP))
+            if (sideways) {
+                // Two columns, the keypad on the right: a phone on its side is too short for one.
+                val left = run()
+                Column(ui, left).apply {
+                    question(attemptsLeft, wrongAnswer, Space.M)
+                    add(cancel, Space.S, width = ui.dp(KEYPAD_DP))
+                }
+                val right = run()
+                Column(ui, right).add(keypad(Space.TOUCH), width = ui.dp(KEYPAD_DP))
+                val pair = LinearLayout(ui.context).apply { gravity = Gravity.CENTER_VERTICAL }
+                listOf(left, right).forEach {
+                    pair.addView(it, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+                }
+                add(pair)
+            } else {
+                question(attemptsLeft, wrongAnswer, Space.XL)
+                add(keypad(KEY_DP), Space.XL, width = ui.dp(KEYPAD_DP))
+                add(cancel, Space.S, width = ui.dp(KEYPAD_DP))
+            }
             grow()
         }
 
@@ -113,7 +86,7 @@ class PinScreen(
         val reach = ui.dp(SHAKE_DP).toFloat()
         ObjectAnimator
             .ofFloat(row, View.TRANSLATION_X, 0f, -reach, reach, -reach, reach, 0f)
-            .setDuration(Motion.ms(Motion.PRESS))
+            .setDuration(Motion.ms(SHAKE_MS))
             .start()
     }
 
@@ -127,7 +100,63 @@ class PinScreen(
         return true
     }
 
-    private fun keypad(): LinearLayout =
+    private fun run(): LinearLayout =
+        LinearLayout(ui.context).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+        }
+
+    /** The lock, the question and the dots, [gap] dp above the dots. */
+    private fun Column.question(
+        attemptsLeft: Int,
+        wrongAnswer: Boolean,
+        gap: Float,
+    ) {
+        val lock =
+            ImageView(ui.context).apply {
+                val glyph = ui.context.getDrawable(R.drawable.ic_lock)?.mutate()
+                glyph?.setTint(ui.palette.accent)
+                setImageDrawable(glyph)
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            }
+        add(lock, height = ui.dp(LOCK_DP), width = ui.dp(LOCK_DP))
+        headline(ui.string(R.string.pin_title), Type.TITLE, Space.M).apply {
+            gravity = Gravity.CENTER
+            isAccessibilityHeading = true
+        }
+        body(ui.string(R.string.pin_body), Space.XS).gravity = Gravity.CENTER
+        if (wrongAnswer) {
+            val line = ui.context.resources.getQuantityString(R.plurals.pin_attempts_left, attemptsLeft, attemptsLeft)
+            secondary(line, color = ui.palette.danger, topDp = Space.S).apply {
+                gravity = Gravity.CENTER
+                // The screen was rebuilt for this answer; the line is read out after the pane title.
+                accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+            }
+        }
+        row =
+            LinearLayout(ui.context).apply {
+                gravity = Gravity.CENTER
+                accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+                dots.forEach { dot ->
+                    dot.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+                    addView(
+                        dot,
+                        LinearLayout.LayoutParams(ui.dp(DOT_DP), ui.dp(DOT_DP)).apply {
+                            marginStart = ui.dp(DOT_GAP_DP / 2)
+                            marginEnd = ui.dp(DOT_GAP_DP / 2)
+                        },
+                    )
+                }
+            }
+        add(row, gap)
+        checking =
+            secondary(if (sent) ui.string(R.string.pin_checking) else "", topDp = Space.S).apply {
+                gravity = Gravity.CENTER
+                accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+            }
+    }
+
+    private fun keypad(keyDp: Float): LinearLayout =
         LinearLayout(ui.context).apply {
             orientation = LinearLayout.VERTICAL
             // A keypad reads 1 2 3 left to right in every language; a right-to-left locale would mirror the rows.
@@ -139,12 +168,12 @@ class PinScreen(
                 keys.forEachIndexed { k, value ->
                     line.addView(
                         key(value),
-                        LinearLayout.LayoutParams(0, ui.dp(KEY_DP), 1f).apply {
+                        LinearLayout.LayoutParams(0, ui.dp(keyDp), 1f).apply {
                             if (k > 0) marginStart = ui.dp(Space.S)
                         },
                     )
                 }
-                val params = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ui.dp(KEY_DP))
+                val params = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ui.dp(keyDp))
                 if (r > 0) params.topMargin = ui.dp(Space.S)
                 addView(line, params)
             }
@@ -206,6 +235,9 @@ class PinScreen(
         private const val DOT_GAP_DP = 14f
         private const val KEY_DP = 56f
         private const val SHAKE_DP = 8f
+
+        /** A refusal, not a move between places: it keeps its length. */
+        private const val SHAKE_MS = 160L
 
         /** The keypad is held to this width rather than stretched across a wide screen. */
         private const val KEYPAD_DP = 300f

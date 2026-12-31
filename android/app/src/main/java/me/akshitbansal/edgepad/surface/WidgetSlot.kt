@@ -71,6 +71,9 @@ internal class AiRow {
 
     /** "Resets in 2 h", or empty when the reset time is unknown or past. */
     var reset = ""
+
+    /** The duration alone of [reset], for where the sentence does not fit. */
+    var left = ""
     var shownPrimary = ""
     var shownSecondary = ""
     var shownReset = ""

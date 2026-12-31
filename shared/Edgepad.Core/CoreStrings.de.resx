@@ -67,7 +67,7 @@
     <value>WLAN oder USB</value>
   </data>
   <data name="Pairing_Mismatched" xml:space="preserve">
-    <value>Der Kopplungscode stimmte nicht überein. Es wurde nichts gekoppelt.</value>
+    <value>Der Kopplungscode stimmte nicht überein. Es wurde nichts gekoppelt. Beginnen Sie am Telefon erneut.</value>
   </data>
   <data name="Pairing_TimedOut" xml:space="preserve">
     <value>Die Zeit ist abgelaufen. Es wurde nichts gekoppelt. Beginne am Handy von vorn.</value>
@@ -115,5 +115,44 @@ Scanne nur einen Code, den du auf deinem eigenen Laptop hast erscheinen sehen.</
   </data>
   <data name="Send_TooManyItems" xml:space="preserve">
     <value>Auf einmal werden nur die ersten {0} Elemente gesendet. Sende den Rest danach.</value>
+  </data>
+  <data name="Access_Full" xml:space="preserve">
+    <value>Dieses Handy kann Tastatur und Maus benutzen, deinen Bildschirm sehen und Dateien senden.</value>
+  </data>
+  <data name="Access_PlayerTwo" xml:space="preserve">
+    <value>Dieses Handy kann nur ein zweites Gamepad sein.</value>
+  </data>
+  <data name="Access_FullLabel" xml:space="preserve">
+    <value>Volle Kontrolle</value>
+  </data>
+  <data name="Access_PlayerTwoLabel" xml:space="preserve">
+    <value>Nur Spieler 2</value>
+  </data>
+  <data name="Access_GiveFull" xml:space="preserve">
+    <value>Volle Kontrolle geben</value>
+  </data>
+  <data name="Access_MakePlayerTwo" xml:space="preserve">
+    <value>Nur als Spieler 2</value>
+  </data>
+  <data name="Access_GiveFullAsk" xml:space="preserve">
+    <value>{0} volle Kontrolle geben?</value>
+  </data>
+  <data name="Access_NotSaved" xml:space="preserve">
+    <value>Die Änderung konnte nicht in der Datei der vertrauten Handys gespeichert werden.</value>
+  </data>
+  <data name="Pairing_FullControl" xml:space="preserve">
+    <value>Nicht gekoppelt. Dieses Handy ist bereits mit voller Kontrolle gekoppelt.</value>
+  </data>
+  <data name="Pairing_Replaces" xml:space="preserve">
+    <value>Dies ersetzt das bereits gekoppelte Handy.</value>
+  </data>
+  <data name="Pairing_ReplacesNamed" xml:space="preserve">
+    <value>Dies ersetzt das bereits gekoppelte Handy: {0}.</value>
+  </data>
+  <data name="Plugin_Rename" xml:space="preserve">
+    <value>Benennen Sie die Edgepad-Datei um, sodass ihr Name nur Buchstaben, Zahlen, Leerzeichen, Punkte und Bindestriche enthält, und verbinden Sie erneut.</value>
+  </data>
+  <data name="Approval_OutsideSandbox" xml:space="preserve">
+    <value>Soll außerhalb der Sandbox ausgeführt werden</value>
   </data>
 </root>

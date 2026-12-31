@@ -2,6 +2,7 @@
 <resources>
   <string name="hid_entry">Używaj jako klawiatury i myszy Bluetooth</string>
   <string name="hid_title">Klawiatura i mysz</string>
+  <string name="hid_opening">Otwieranie Bluetooth…</string>
   <string name="hid_target_tv">Telewizor</string>
   <string name="hid_steps_windows">Kliknij Włącz widoczność. Na komputerze otwórz Ustawienia, Bluetooth i urządzenia, Dodaj urządzenie, Bluetooth, i wybierz ten telefon.</string>
   <string name="hid_steps_mac">Kliknij Włącz widoczność. Na Macu otwórz Ustawienia systemowe, Bluetooth, i kliknij Połącz obok tego telefonu.</string>

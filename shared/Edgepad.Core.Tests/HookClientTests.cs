@@ -68,6 +68,22 @@ public sealed class HookClientTests : IDisposable
     }
 
     [Theory]
+    [InlineData("claude", "true", true)]
+    [InlineData("claude", "false", false)]
+    [InlineData("claude", "\"true\"", false)]
+    [InlineData("codex", "true", false)]
+    public void OnlyClaudesTrueSandboxFlagIsSent(string agent, string flag, bool sent)
+    {
+        var server = new FakeServer("""{"v":1,"decision":"defer"}""");
+        var input = $$$"""{"tool_name":"Bash","tool_input":{"command":"ls","dangerouslyDisableSandbox":{{{flag}}}}}""";
+
+        HookClient.Run(["--hook", agent, "perm"], new StringReader(input), new StringWriter(), server.Options(HookFile()));
+
+        var d = JsonNode.Parse(Assert.Single(server.Requests))!["d"]!.AsObject();
+        Assert.Equal(sent, d.ContainsKey("unsandboxed"));
+    }
+
+    [Theory]
     [InlineData("""{"v":1,"decision":"allow"}""", """{"hookSpecificOutput":{"hookEventName":"PermissionRequest","decision":{"behavior":"allow"}}}""")]
     [InlineData("""{"v":1,"decision":"deny"}""", """{"hookSpecificOutput":{"hookEventName":"PermissionRequest","decision":{"behavior":"deny","message":"Denied from Edgepad on the phone."}}}""")]
     [InlineData("""{"v":1,"decision":"defer"}""", null)]

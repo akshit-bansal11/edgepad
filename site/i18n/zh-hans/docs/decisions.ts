@@ -30,7 +30,7 @@ const decisions = {
     "两套测试都在运行时读取 protocol/frames.txt 和 protocol/actions.txt，因此同一份文件同时驱动两套代码库的断言，单侧修改编解码器就会导致测试失败。采用纯文本而不是 JSON，是因为 org.json 在 JVM 单元测试中只是一个会抛异常的存根。",
   "docs.decisions.viewsQ": "为什么 Android 端使用原生 View 而不是 Compose？",
   "docs.decisions.viewsA":
-    "AGP 9 自行编译 Kotlin，其迁移指南未提及 Compose 编译器插件在其下的支持情况。而且无论如何，操控区都必须使用自定义 View 来获取原始 MotionEvents 并进行无缓冲分发。结果就是 JUnit 成了应用唯一的外部依赖。",
+    "AGP 9 自行编译 Kotlin，其迁移指南未提及 Compose 编译器插件。为了原始 MotionEvent 和无缓冲分发，控制界面本来就必须是自定义 View。结果是应用只需要极少的依赖。",
   "docs.decisions.trustQ": "为什么采用首次信任而不是配对码？",
   "docs.decisions.trustA":
     "蓝牙配对已经在电脑自带的蓝牙设置中完成了，每次连接再问一次配对码只是用更弱的方式重复操作系统已经妥善完成的一步。每部手机只需询问一次，用户同意后按地址记住；“安全…”窗口列出所有受信任的手机，每部旁都有“忘记”，并提供“全部忘记…”。自 4.0.0 起，用户还可以选择级别 2 或 3 来叠加六位 PIN。六位数字只有一百万种组合，真正阻止猜测的是锁定机制，配对本身依然是第一道门槛。",
@@ -69,7 +69,7 @@ const decisions = {
     "电脑将应用名称作为 TEXT 类型 1 发送，手机在圆环中绘制其首字母。发送图标位图会显著增大 RFCOMM 上的帧体积，而且 Win32 应用和打包应用的图标存放位置各不相同。作为 SVG 提供的播放器标志则按原样绘制。",
   "docs.decisions.themeQ": "为什么主题使用系统自带的应用级夜间模式？",
   "docs.decisions.themeA":
-    "UiModeManager.setApplicationNightMode 由系统记住，因此 Edgepad 不自行存储偏好。操控区是白底黑字或黑底白字；产品中没有强调色。",
+    "UiModeManager.setApplicationNightMode 由系统记住，所以在 Android 12 及以上版本 Edgepad 只记录你的选择。界面为白底黑字或黑底白字，带一种强调色。",
   "docs.decisions.singleinstanceQ": "为什么电脑端新副本会请求旧副本退出？",
   "docs.decisions.singleinstanceA":
     "使用命名互斥量加退出事件：新副本触发该事件并最多等待十秒以获取锁，若未获取到则向用户说明。直接强杀旧进程过于粗暴，也可能误杀你原本想保留的副本，因此被否决。",

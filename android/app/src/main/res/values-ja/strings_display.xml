@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="controls_displays">ディスプレイ</string>
   <string name="display_needs_network">Wi-Fi または USB が必要です</string>
   <string name="display_screen">ノートパソコンの画面</string>
   <string name="display_connecting">接続中…</string>
@@ -22,4 +21,10 @@
   <string name="display_uses_title">このスマートフォンの画面の表示</string>
   <string name="display_uses_body">ボタンをタップして Android の確認を許可した後にのみ、このスマートフォンの画面をノートパソコンに送ります。停止ボタン付きの通知が表示されます。</string>
   <string name="display_window_busy">ノートパソコンのウィンドウは別の映像を表示しています</string>
+  <string name="display_sound">パソコンの音声</string>
+  <string name="display_sound_on">オン</string>
+  <string name="display_sound_off">オフ</string>
+  <string name="display_sharing_sound">このスマートフォンの画面と音声を送信中</string>
+  <string name="uses_perm_sound_title">このスマートフォンの音声</string>
+  <string name="uses_perm_sound_body">画面の共有中にパソコンが求めたときだけ、再生中の音声を送ります。マイクは使いません。</string>
 </resources>

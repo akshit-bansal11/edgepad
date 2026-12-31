@@ -41,17 +41,32 @@
     },
     {
       "source": "/edgepad-demo.mp4",
-      "destination": "/edgepad-demo5.mp4",
+      "destination": "/edgepad-demo6.mp4",
       "permanent": true
     },
     {
       "source": "/edgepad-demo-poster.jpg",
-      "destination": "/edgepad-demo5-poster.jpg",
+      "destination": "/edgepad-demo6-poster.jpg",
       "permanent": true
     },
     {
       "source": "/edgepad-demo.en.vtt",
-      "destination": "/edgepad-demo5.en.vtt",
+      "destination": "/edgepad-demo6.en.vtt",
+      "permanent": true
+    },
+    {
+      "source": "/edgepad-demo5.mp4",
+      "destination": "/edgepad-demo6.mp4",
+      "permanent": true
+    },
+    {
+      "source": "/edgepad-demo5-poster.jpg",
+      "destination": "/edgepad-demo6-poster.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/edgepad-demo5.en.vtt",
+      "destination": "/edgepad-demo6.en.vtt",
       "permanent": true
     }
   ],
@@ -61,7 +76,7 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' 'sha256-OBTN3RiyCV4Bq7dFqZ5a2pAXjnCcCYeTJMO2I/LYKeo=' 'sha256-QW3GVlBGqQMyBvCRvBaOwxmHv5OtkMmhLF6wRUf0BfE=' 'sha256-VphdfBaltWcCfCPHjk0Tx7tBzM1JB+ajSPhCe0HOczc=' 'sha256-dGYjIwKTNm/26s3mJ0PWXJkLuWMJYmxmiHwtWuXuczk=' 'sha256-kmFf1s830HNw0PLpqkWjRdRI1QDUxBjIiWGPfKeqrsI=' 'sha256-n46vPwSWuMC0W703pBofImv82Z26xo4LXymv0E9caPk=' 'sha256-yAZLtArjQcvo2B47tj2wQHnpuX9ZJ5pPFmFwNApEzDo='; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+          "value": "default-src 'self'; script-src 'self' 'sha256-7aSVLEzzeEeQR7i92rb+cbpbYp1nfzUjxPKWzesVEHk=' 'sha256-OBTN3RiyCV4Bq7dFqZ5a2pAXjnCcCYeTJMO2I/LYKeo=' 'sha256-T3PELXDT7nBXitiKbFJRjUsniGe/2CYpDLcGUxwCbpI=' 'sha256-TIBvijCALtRKxBviDxxagoR2IHaovNcagT+CbtagJGk=' 'sha256-dGYjIwKTNm/26s3mJ0PWXJkLuWMJYmxmiHwtWuXuczk=' 'sha256-f5FugBcc385EkYAtQfZCsW2Vwd4Ep+5AikPMUsDy85U=' 'sha256-n46vPwSWuMC0W703pBofImv82Z26xo4LXymv0E9caPk='; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
         },
         {
           "key": "Strict-Transport-Security",
@@ -91,7 +106,7 @@
       ]
     },
     {
-      "source": "/edgepad-demo5.mp4",
+      "source": "/edgepad-demo6.mp4",
       "headers": [
         {
           "key": "Cache-Control",
@@ -100,7 +115,7 @@
       ]
     },
     {
-      "source": "/edgepad-demo5-poster.jpg",
+      "source": "/edgepad-demo6-poster.jpg",
       "headers": [
         {
           "key": "Cache-Control",
@@ -109,7 +124,7 @@
       ]
     },
     {
-      "source": "/edgepad-demo5.en.vtt",
+      "source": "/edgepad-demo6.en.vtt",
       "headers": [
         {
           "key": "Cache-Control",

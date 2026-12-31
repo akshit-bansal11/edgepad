@@ -33,4 +33,6 @@
   <!-- The now-playing card's swipe between the laptop's players, for those who cannot slide it. -->
   <item name="action_next_player" type="id" />
   <item name="action_previous_player" type="id" />
+  <!-- Android 9 cannot hand back a view's accessibility delegate, so the view is tagged with it (Platform.kt). -->
+  <item name="accessibility_delegate" type="id" />
 </resources>

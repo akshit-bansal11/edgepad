@@ -31,11 +31,27 @@ Each app, the shared core and `protocol/` has a README of its own with a map of 
 Either half can be worked on alone, so install only what the part you are changing needs.
 
 - **Android:** JDK 17 and the Android SDK with platform 37 and build tools 37.0.0. The Gradle wrapper fetches Gradle itself.
-- **Windows:** the .NET SDK 11.0.101 (`global.json` pins exactly that version and roll-forward is off, so an older or newer SDK fails with "SDK not found"). Windows 10 version 2004 or later, because the app builds against the Windows SDK projection for Bluetooth.
+- **Windows:** the .NET SDK 11.0.101 (`global.json` pins exactly that version and roll-forward is off, so an older or newer SDK fails with "SDK not found"). Windows 10 version 2004 or later, because the app builds against the Windows SDK projection for Bluetooth. CI runs the unit tests, the installer test and the driver test on `windows-2022` (build 20348) as well as on the newest runner. That is a stand-in older than Windows 11, not Windows 10 itself, and there is no Windows end-to-end test.
 - **Linux:** the .NET SDK, as for Windows. The Linux app and the shared core build and test on Linux.
 - **Mac:** a Mac with Xcode (Swift 5.9 or later). The gate for this half runs only on a Mac.
 - **Site:** Node 26.15.1 or later.
 - **The gate:** PowerShell 7 (`pwsh`), which runs `scripts/check.ps1`.
+
+### The Windows webcam
+
+`camera/` is a Rust workspace with its own toolchain file and its own CI gate, `.github/workflows/camera.yml`. `scripts/check.ps1` does not build it. It builds two cameras, a Media Foundation source for Windows 11 and a DirectShow filter for Windows 10 (64-bit and 32-bit); CI runs the second on a `windows-2022` runner, whose build is below 22000.
+
+### CI secrets
+
+Names only; the values live in the repository's Actions secrets.
+
+| Secret | Read by | What it is for |
+| --- | --- | --- |
+| `EDGEPAD_KEYSTORE_BASE64`, `EDGEPAD_KEYSTORE_PASSWORD` | `release.yml` | Signing the APK |
+| `EDGEPAD_UPDATE_KEY_PEM` | `release.yml` | Signing `SHA256SUMS.txt` for updates |
+| `SIGNPATH_API_TOKEN` | `release.yml` | Signing the Windows exe; the steps are skipped without it |
+| `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID` | `site-release.yml` | Deploying the site |
+| `CLAUDE_CODE_OAUTH_TOKEN` | the `claude*.yml` workflows | The Claude jobs |
 
 ### Quality gate
 
@@ -79,4 +95,6 @@ cd android
 
 ### Tests
 
-All the suites read the same fixtures. `protocol/frames.txt` holds every frame type as golden bytes; each codec must encode the fields to exactly those bytes and decode the bytes to exactly those fields. `protocol/actions.txt` holds the action and control ids; each enum must match it exactly. On top of that, the Android suite covers the gesture recogniser (the whole finger table, assignable actions, natural scrolling), the shape recogniser and the pad's mode table, the stick's dead zone and scaling, the gamepad layout library (name collisions, deletion, reset), the dials (arming, slop, snapping, steppers, haptic notches), the edge geometry, coalescing and the laptop-state model; the Windows suite covers the dispatcher's drop paths, input batches, trust on first use and its prompt, the media-session name mapping, and what a laptop with no controller driver answers; the Mac suite (`macos/Tests/EdgepadCoreTests`) covers the stream reassembler, the key map, the dispatcher's drop paths and action table, the trust store, the handshake and its refusals, and the update-version parsing. Nothing in the Mac app that touches Bluetooth, CGEvent, Core Audio or the display is tested, and none of it has run on a real Mac. No test sends real input, plugs a controller into the machine running it, or touches a device.
+All the suites read the same fixtures. `protocol/frames.txt` holds every frame type as golden bytes; each codec must encode the fields to exactly those bytes and decode the bytes to exactly those fields. `protocol/actions.txt` holds the action and control ids; each enum must match it exactly. On top of that, the Android suite covers the gesture recogniser (the whole finger table, assignable actions, natural scrolling), the shape recogniser and the pad's mode table, the stick's dead zone and scaling, the gamepad layout library (name collisions, deletion, reset), the dials (arming, slop, snapping, steppers, haptic notches), the edge geometry, coalescing and the laptop-state model; the Windows suite covers the dispatcher's drop paths, input batches, trust on first use and its prompt, the media-session name mapping, and what a laptop with no controller driver answers; the Mac suite (`macos/Tests/EdgepadCoreTests`) covers the stream reassembler, the key map, the dispatcher's drop paths and action table, the trust store, the handshake and its refusals, and the update-version parsing. Nothing in the Mac app that touches Bluetooth, CGEvent, Core Audio or the display is tested in CI. The app's first run on real hardware was a contributor's, on macOS 27; beyond the connection, its input, audio and display code has not been reported working on a Mac. No test sends real input, plugs a controller into the machine running it, or touches a device.
+
+The phone app's oldest Android is 9 (API 28). CI's `android-9` job, run when `android/` or `protocol/` changes, installs the debug APK on an Android 9 emulator and runs `android/app/src/androidTest`: it refuses and then allows the storage question, saves a picture, a movie and a file through the app's own stores, and opens every screen with no laptop connected. It does not reach a laptop, screen sharing, the camera or Bluetooth.

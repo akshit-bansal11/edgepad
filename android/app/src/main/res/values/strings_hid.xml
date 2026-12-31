@@ -2,6 +2,7 @@
 <resources>
   <string name="hid_entry">Use as Bluetooth keyboard and mouse</string>
   <string name="hid_title">Keyboard and mouse</string>
+  <string name="hid_opening">Opening Bluetooth…</string>
   <string name="hid_target_tv">TV</string>
   <string name="hid_steps_windows">Tap Make discoverable. On the PC, open Settings, Bluetooth &amp; devices, Add device, Bluetooth, and pick this phone.</string>
   <string name="hid_steps_mac">Tap Make discoverable. On the Mac, open System Settings, Bluetooth, and click Connect beside this phone.</string>

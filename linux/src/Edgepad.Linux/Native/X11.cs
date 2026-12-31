@@ -13,6 +13,7 @@ internal static partial class X11
     private const string Xlib = "libX11.so.6";
     private const string Xext = "libXext.so.6";
     private const string Xss = "libXss.so.1";
+    private const string Xrandr = "libXrandr.so.2";
 
     // From xorgproto's X11/extensions/shapeconst.h (ShapeSet, ShapeInput) and X11/X.h (Unsorted).
     private const int ShapeSet = 0;
@@ -95,6 +96,40 @@ internal static partial class X11
         }
     }
 
+    /// <summary>
+    /// The display's refresh rate as RandR 1.1 reports it, one number for the whole X screen; 0 when libXrandr cannot be
+    /// loaded or gives none.
+    /// </summary>
+    public static int RefreshRate()
+    {
+        var display = XOpenDisplay(0);
+        if (display == 0)
+        {
+            return 0;
+        }
+
+        try
+        {
+            var config = XRRGetScreenInfo(display, XDefaultRootWindow(display));
+            if (config == 0)
+            {
+                return 0;
+            }
+
+            var rate = XRRConfigCurrentRate(config);
+            XRRFreeScreenConfigInfo(config);
+            return rate;
+        }
+        catch (Exception e) when (e is DllNotFoundException or EntryPointNotFoundException)
+        {
+            return 0;
+        }
+        finally
+        {
+            _ = XCloseDisplay(display);
+        }
+    }
+
     private static void Shape(nint display, nuint window)
     {
         // No rectangles with ShapeSet: the input region becomes empty.
@@ -136,6 +171,15 @@ internal static partial class X11
 
     [LibraryImport(Xlib)]
     private static partial nuint XDefaultRootWindow(nint display);
+
+    [LibraryImport(Xrandr)]
+    private static partial nint XRRGetScreenInfo(nint display, nuint window);
+
+    [LibraryImport(Xrandr)]
+    private static partial short XRRConfigCurrentRate(nint config);
+
+    [LibraryImport(Xrandr)]
+    private static partial void XRRFreeScreenConfigInfo(nint config);
 
     [LibraryImport(Xss)]
     private static partial int XScreenSaverQueryExtension(nint display, out int eventBase, out int errorBase);

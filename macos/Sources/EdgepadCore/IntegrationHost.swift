@@ -81,6 +81,14 @@ public final class DashboardParts {
         hosts = hosts.filter { $0.host != nil && $0.host !== host }
     }
 
+    /// Every phone's DASH_WATCH together, so one phone leaving a page does not stop the files another still draws.
+    func watchMask() -> Int {
+        gate.lock()
+        let live = hosts.compactMap(\.host)
+        gate.unlock()
+        return live.reduce(0) { $0 | $1.watchMaskNow }
+    }
+
     private func each(_ body: (IntegrationHost) -> Void) {
         gate.lock()
         let live = hosts.compactMap(\.host)
@@ -249,6 +257,12 @@ public final class IntegrationHost {
         }
     }
 
+    var watchMaskNow: Int {
+        gate.lock()
+        defer { gate.unlock() }
+        return watch
+    }
+
     /// The phone's DASH_WATCH, 0..63 (the Dispatcher drops anything larger). Bits 2 and 4 are reserved and ignored.
     public func onWatch(_ mask: Int) {
         gate.lock()
@@ -270,8 +284,9 @@ public final class IntegrationHost {
         gate.unlock()
 
         statsReporter?.setWatch(mask)
-        parts.codex?.setWatch(mask)
-        parts.claude?.setWatch(mask)
+        let combined = parts.watchMask()
+        parts.codex?.setWatch(combined)
+        parts.claude?.setWatch(combined)
         if aiGained && agentsOn {
             sendLimits()
             sendSpend()
@@ -297,6 +312,9 @@ public final class IntegrationHost {
 
         statsReporter?.dispose()
         parts.detach(self)
+        let combined = parts.watchMask()
+        parts.codex?.setWatch(combined)
+        parts.claude?.setWatch(combined)
         parts.broker?.phonesChanged()
         parts.codex?.evaluate()
         parts.claude?.evaluate()

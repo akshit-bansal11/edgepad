@@ -334,8 +334,7 @@ class AnnotateScreen(
                 )
             val clear =
                 glyph(R.drawable.ic_clear, ui.string(R.string.annotate_clear)) {
-                    clearInk()
-                    bin.play()
+                    clearInk(bin::play)
                 }
             clear.setImageDrawable(bin)
             addView(clear)
@@ -516,11 +515,12 @@ class AnnotateScreen(
     private fun sendStyle() = strokes.styleFrames().forEach(send)
 
     /** Clear throws every stroke away on both screens, with no redo, so it asks first when there is ink. */
-    private fun clearInk() {
+    private fun clearInk(wiped: () -> Unit) {
         val wipe = {
             strokes.clear()
             send(ActionId.ANNOTATE_CLEAR.frame())
             canvas.refresh()
+            wiped()
         }
         if (strokes.strokes.isEmpty()) {
             wipe()

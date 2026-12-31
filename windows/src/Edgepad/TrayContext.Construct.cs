@@ -149,9 +149,15 @@ internal sealed partial class TrayContext
 
         camerasMenu.Items.Add(phoneCameraRow);
         camerasMenu.Items.Add(laptopCameraRow);
+        camerasMenu.Items.Add(screenAllowRow);
         camerasMenu.Items.Add(cameraSetupRow);
         camerasGroup.DropDown = camerasMenu;
         camerasMenu.Opening += (_, _) => camerasMenu.Restyle();
+
+        displayMenu.Items.Add(displaySetupRow);
+        displayMenu.Items.Add(displayRemoveRow);
+        displayGroup.DropDown = displayMenu;
+        displayMenu.Opening += (_, _) => displayMenu.Restyle();
 
         var rows = new Dictionary<TrayRow, ToolStripItem>
         {
@@ -162,11 +168,13 @@ internal sealed partial class TrayContext
             [TrayRow.RestartAdmin] = restartAdminRow,
             [TrayRow.Driver] = driverRow,
             [TrayRow.ShowScreen] = showScreenRow,
+            [TrayRow.ShowCamera] = showCameraRow,
             [TrayRow.SendFile] = sendRow,
             [TrayRow.Transfers] = transfersRow,
             [TrayRow.ClipboardHistory] = clipHistoryRow,
             [TrayRow.Macros] = macrosRow,
             [TrayRow.Cameras] = camerasGroup,
+            [TrayRow.ActAsDisplay] = displayGroup,
             [TrayRow.Clipboard] = clipboardGroup,
             [TrayRow.Notifications] = notificationsGroup,
             [TrayRow.PairPhone] = pairPhoneRow,
@@ -190,10 +198,14 @@ internal sealed partial class TrayContext
         }
 
         showScreenRow.Click += (_, _) => ToggleShowScreen();
+        showCameraRow.Click += (_, _) => ToggleShowCamera();
         driverRow.Click += (_, _) => Open(DriverUrl, Strings.What_DriverPage);
         phoneCameraRow.Click += (_, _) => SetPhoneCamera(phoneCameraRow.Checked);
         laptopCameraRow.Click += (_, _) => SetLaptopCamera(laptopCameraRow.Checked);
+        screenAllowRow.Click += (_, _) => SetScreenSwitch(screenAllowRow.Checked);
         cameraSetupRow.Click += (_, _) => _ = SetUpCameraAsync();
+        displaySetupRow.Click += (_, _) => _ = ChangeDriverAsync(install: true);
+        displayRemoveRow.Click += (_, _) => _ = ChangeDriverAsync(install: false);
 
         // Read the settings each time the menu opens, so it never shows a stale state.
         menu.Opening += (_, _) =>
@@ -216,6 +228,7 @@ internal sealed partial class TrayContext
             macrosRow.Hint = Strings.Menu_MacrosCount.Fill(macros.Macros.Count, MacroStore.MaxMacros);
             RefreshScreenRow();
             RefreshCameraRows();
+            RefreshDisplayRows();
             ApplyViews();
             TrayRows.Trim(menu.Items);
             menu.Restyle();
@@ -364,7 +377,7 @@ internal sealed partial class TrayContext
         LaptopCamera.In(pin.Folder).Changed += OnViews;
         phoneCamera = new CameraHost(host, pin.Folder);
         phoneCamera.StateChanged += OnViews;
-        relay.Use(relaySetting.Load());
+        relay.Use(RelayOffered ? relaySetting.Load() : null);
         remoteRow.Click += (_, _) => ChangeRemote();
         pairPhoneRow.Click += (_, _) => PairPhoneWindow.Open(network);
         qrSetting = QrSetting.In(pin.Folder);

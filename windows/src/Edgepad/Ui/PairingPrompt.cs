@@ -1,4 +1,5 @@
 using System.Windows.Forms.Automation;
+using Edgepad.Injection;
 using Edgepad.Net;
 
 namespace Edgepad.Ui;
@@ -61,6 +62,7 @@ internal sealed class PairingPrompt(SynchronizationContext ui, Action<string, Ac
             phone = phoneName;
             window = new PairingWindow(phoneName, source, deadline, onTyped, onOwnerCancelled);
             window.FormClosed += (_, _) => window = null;
+            window.Settled += Injection.PromptGate.Shared.While(window).Dispose;
 
             // Not modal, and not activated: a phone on the same Wi-Fi must not be able to take the keyboard from what the
             // owner is typing. The notification says it is there, and the window waits, on top, until it is clicked.
@@ -76,6 +78,10 @@ internal sealed class PairingPrompt(SynchronizationContext ui, Action<string, Ac
         /// the notification. Nothing once it is closed or was never put up.
         /// </summary>
         public void Front() => Post(() => window?.Activate());
+
+        public void Allows(string sentence) => Post(() => window?.Allows(sentence));
+
+        public void Refused(string reason) => Post(() => window?.Tell(reason, Outcome.Bad));
 
         public void Matched() => Post(() => window?.Tell(PairingText.Matched(phone), Outcome.Neutral));
 
@@ -100,7 +106,7 @@ internal sealed class PairingPrompt(SynchronizationContext ui, Action<string, Ac
 /// withdrawn or runs out, which the pairing's own timer then settles. After the digits it stays up to say how they
 /// went (<see cref="Tell"/>), until the owner closes it, or by itself a moment after a pairing that worked.
 /// </summary>
-internal sealed class PairingWindow : Form
+internal sealed class PairingWindow : TopmostForm
 {
     private const int DialogWidth = 400;
     private const int Pad = 24;
@@ -115,6 +121,7 @@ internal sealed class PairingWindow : Form
     private readonly LogoMark logo;
     private readonly Label heading = new() { AutoSize = false };
     private readonly Label origin = new() { AutoSize = false };
+    private readonly Label access = new() { AutoSize = false };
     private readonly Label ask = new() { AutoSize = false, Text = Strings.Pair_Ask };
     private readonly Label warn = new() { AutoSize = false, Text = PairingText.Warning };
     private readonly Label countdown = new() { AutoSize = false };
@@ -157,7 +164,6 @@ internal sealed class PairingWindow : Form
         MinimizeBox = false;
         ShowIcon = false;
         ShowInTaskbar = true;
-        TopMost = true;
         StartPosition = FormStartPosition.CenterScreen;
         AutoScaleMode = AutoScaleMode.None;
         BackColor = palette.Card;
@@ -176,13 +182,22 @@ internal sealed class PairingWindow : Form
         // Enter only does anything once six digits are in, since Pair is disabled until then.
         AcceptButton = pair;
         CancelButton = cancel;
-        Controls.AddRange([logo, heading, origin, ask, code, glyph, countdown, warn, pair, cancel]);
+        Controls.AddRange([logo, heading, origin, access, ask, code, glyph, countdown, warn, pair, cancel]);
         Count();
         tick.Start();
         Relayout();
     }
 
-    /// <summary>Takes the window down without an answer: the pairing ended, or stopped waiting for one.</summary>
+    /// <summary>Raised once nothing is asked any more, though the window stays up to say how it went.</summary>
+    public event Action? Settled;
+
+    public void Allows(string sentence)
+    {
+        access.Text = sentence;
+        Relayout();
+    }
+
+    /// <summary>The pairing ended, or stopped waiting for an answer: the window says so and stays until it is closed.</summary>
     public void Withdraw()
     {
         if (told)
@@ -190,16 +205,10 @@ internal sealed class PairingWindow : Form
             return;
         }
 
-        // Out of time, not called off: the owner who was reading the phone's code is told nothing was paired, rather
-        // than watching the window vanish and wondering.
-        if (!answered && PairingPrompt.SecondsLeft(deadline, Environment.TickCount64) == 0)
-        {
-            Tell(PairingText.TimedOut, Outcome.Bad);
-            return;
-        }
-
-        answered = true;
-        Close();
+        // Out of time, or called off by the phone: the owner who was reading its code is told nothing was paired, rather than
+        // watching the window vanish and wondering.
+        var timedOut = !answered && PairingPrompt.SecondsLeft(deadline, Environment.TickCount64) == 0;
+        Tell(timedOut ? PairingText.TimedOut : PairingText.NotFinished, Outcome.Bad);
     }
 
     /// <summary>
@@ -212,6 +221,7 @@ internal sealed class PairingWindow : Form
         this.outcome = outcome;
         answered = true;
         told = true;
+        Settled?.Invoke();
         tick.Stop();
         countdown.Text = message;
         countdown.AccessibleName = message;
@@ -271,9 +281,6 @@ internal sealed class PairingWindow : Form
         Theme.DarkTitleBar(Handle, palette.IsDark);
         Relayout();
     }
-
-    /// <summary>Shown without taking the foreground, so stray keystrokes meant for another window do not land in the code box.</summary>
-    protected override bool ShowWithoutActivation => true;
 
     protected override void OnShown(EventArgs e)
     {
@@ -378,6 +385,12 @@ internal sealed class PairingWindow : Form
         else
         {
             y += S(12);
+        }
+
+        access.Visible = !told && access.Text.Length > 0;
+        if (access.Visible)
+        {
+            Put(access, 14f, Weight.Regular, palette.Ink, S(12));
         }
 
         // Once told, the question is answered; the boxes stay (disabled) so the window does not jump.

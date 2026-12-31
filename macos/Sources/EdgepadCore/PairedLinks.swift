@@ -107,6 +107,15 @@ public final class PairedLinks {
         return (key: key, name: found.name)
     }
 
+    /// Whether this phone's pairing cannot be read just now: the file, or the Keychain behind it (locked, or the
+    /// owner denied it). Not the same as "not paired", which makes the phone give its pairing up.
+    func unavailable(_ idHex: String) -> Bool {
+        guard !denied.contains(idHex.lowercased()) else { return false }
+        guard let links = tryRead() else { return true }
+        guard let found = Self.find(links, idHex), found.scheme == Self.keychain else { return false }
+        return keychainKeys() == nil
+    }
+
     /// Records a phone's pairing, replacing an older one for the same id. False when it could not be written, the file
     /// could not be read (written over, it would lose the phones the read could not see), or the pairings were
     /// forgotten since `generation` was read; the caller tells the last from the others by `generation`.

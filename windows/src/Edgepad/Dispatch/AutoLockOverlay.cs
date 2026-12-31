@@ -176,15 +176,16 @@ internal sealed class AutoLock : IDisposable
 /// or the keyboard from what the owner is doing, and with no animation. Any mouse or keyboard input on this laptop cancels
 /// it, as Cancel does.
 /// </summary>
-internal sealed partial class AutoLockOverlay : Form
+internal sealed partial class AutoLockOverlay : TopmostForm
 {
     private const int WsExToolWindow = 0x00000080;
     private const int WsExNoActivate = 0x08000000;
     private static readonly CompositeFormat Format = CompositeFormat.Parse(Strings.AutoLock_Text);
 
     private readonly AutoLock owner;
+    private readonly Palette palette = Palette.Current;
     private readonly Label text = new() { AutoSize = true };
-    private readonly Button cancel = new() { Text = Strings.Power_Cancel, AutoSize = true };
+    private readonly FlatButton cancel;
     private readonly System.Windows.Forms.Timer clock = new() { Interval = 250 };
     private readonly uint firstInput = LastInput();
     private long lastTick = Environment.TickCount64;
@@ -194,11 +195,12 @@ internal sealed partial class AutoLockOverlay : Form
     private AutoLockOverlay(AutoLock owner)
     {
         this.owner = owner;
+        BackColor = palette.Card;
+        cancel = new FlatButton(Strings.Power_Cancel, ButtonKind.Outline, palette);
         RightToLeft = Theme.Direction;
         RightToLeftLayout = Theme.IsRtl;
         FormBorderStyle = FormBorderStyle.FixedToolWindow;
         ControlBox = false;
-        TopMost = true;
         ShowInTaskbar = false;
         StartPosition = FormStartPosition.Manual;
         AutoSize = true;
@@ -227,8 +229,6 @@ internal sealed partial class AutoLockOverlay : Form
         }
     }
 
-    protected override bool ShowWithoutActivation => true;
-
     public static void Run(AutoLock owner)
     {
         using var form = new AutoLockOverlay(owner);
@@ -238,6 +238,7 @@ internal sealed partial class AutoLockOverlay : Form
     protected override void OnHandleCreated(EventArgs e)
     {
         base.OnHandleCreated(e);
+        Theme.DarkTitleBar(Handle, palette.IsDark);
         Relayout();
     }
 
@@ -278,6 +279,10 @@ internal sealed partial class AutoLockOverlay : Form
 
     private void Relayout()
     {
+        text.Font = Theme.Font(Theme.Scale(14f, DeviceDpi), Weight.Regular);
+        text.ForeColor = palette.Ink;
+        text.BackColor = palette.Card;
+        cancel.Size = new Size(cancel.FitWidth(DeviceDpi), S(36));
         text.MaximumSize = new Size(S(320), 0);
         text.Location = new Point(S(16), S(16));
         cancel.Location = new Point(S(16), text.Bottom + S(12));

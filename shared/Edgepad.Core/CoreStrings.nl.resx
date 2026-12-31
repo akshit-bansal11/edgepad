@@ -68,7 +68,7 @@
     <value>Wi-Fi of USB</value>
   </data>
   <data name="Pairing_Mismatched" xml:space="preserve">
-    <value>Die koppelcode klopte niet. Er is niets gekoppeld.</value>
+    <value>Die koppelcode klopte niet. Er is niets gekoppeld. Begin opnieuw op de telefoon.</value>
   </data>
   <data name="Pairing_TimedOut" xml:space="preserve">
     <value>De tijd is om. Er is niets gekoppeld. Begin opnieuw op de telefoon.</value>
@@ -116,5 +116,44 @@ Scan alleen een code die je op je eigen laptop zag verschijnen.</value>
   </data>
   <data name="Send_TooManyItems" xml:space="preserve">
     <value>Alleen de eerste {0} items worden in één keer verzonden. Verstuur de rest daarna.</value>
+  </data>
+  <data name="Access_Full" xml:space="preserve">
+    <value>Deze telefoon kan je toetsenbord en muis gebruiken, je scherm zien en bestanden sturen.</value>
+  </data>
+  <data name="Access_PlayerTwo" xml:space="preserve">
+    <value>Deze telefoon kan alleen een tweede gamepad zijn.</value>
+  </data>
+  <data name="Access_FullLabel" xml:space="preserve">
+    <value>Volledige bediening</value>
+  </data>
+  <data name="Access_PlayerTwoLabel" xml:space="preserve">
+    <value>Alleen speler 2</value>
+  </data>
+  <data name="Access_GiveFull" xml:space="preserve">
+    <value>Volledige bediening geven</value>
+  </data>
+  <data name="Access_MakePlayerTwo" xml:space="preserve">
+    <value>Alleen speler 2 maken</value>
+  </data>
+  <data name="Access_GiveFullAsk" xml:space="preserve">
+    <value>{0} volledige bediening geven?</value>
+  </data>
+  <data name="Access_NotSaved" xml:space="preserve">
+    <value>De wijziging kon niet worden opgeslagen in het bestand met vertrouwde telefoons.</value>
+  </data>
+  <data name="Pairing_FullControl" xml:space="preserve">
+    <value>Niet gekoppeld. Deze telefoon is al gekoppeld met volledige bediening.</value>
+  </data>
+  <data name="Pairing_Replaces" xml:space="preserve">
+    <value>Dit vervangt de al gekoppelde telefoon.</value>
+  </data>
+  <data name="Pairing_ReplacesNamed" xml:space="preserve">
+    <value>Dit vervangt de al gekoppelde telefoon: {0}.</value>
+  </data>
+  <data name="Plugin_Rename" xml:space="preserve">
+    <value>Hernoem het Edgepad-bestand zodat de naam alleen letters, cijfers, spaties, punten en koppeltekens bevat en verbind opnieuw.</value>
+  </data>
+  <data name="Approval_OutsideSandbox" xml:space="preserve">
+    <value>Vraagt om buiten de sandbox te worden uitgevoerd</value>
   </data>
 </root>

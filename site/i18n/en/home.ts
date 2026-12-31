@@ -3,7 +3,7 @@ const home = {
   "hero.pill": "Phone · Bluetooth, Wi-Fi, USB · Windows, Mac, Linux",
   "hero.title": "Your laptop, from across the room.",
   "hero.lede":
-    "Edgepad turns an Android phone into a trackpad, a media remote and a control panel for a Windows, Mac or Linux laptop, over a direct Bluetooth link with nothing in between; Wi-Fi and USB are optional. The two pair once, the way a headset does, and after that they talk straight to each other.",
+    "Edgepad turns an Android phone into a trackpad, a media remote and a control panel for a Windows, Mac or Linux laptop, over a direct Bluetooth link with nothing in between; Wi-Fi and USB are optional. The two pair once, the way a headset does, and after that they talk straight to each other. Over Wi-Fi or USB, each can also show the other’s screen or use its camera, where the laptop supports it.",
   "hero.download": "Download",
   "hero.docs": "Read the docs",
   "hero.source": "Source",
@@ -18,12 +18,12 @@ const home = {
   "facts.protocol": "Protocol",
   "facts.protocolValue": "Version {protocol}",
   "facts.phone": "Phone",
-  "facts.phoneValue": "Kotlin, Android 10+",
+  "facts.phoneValue": "Kotlin, Android 9+",
   "facts.laptop": "Laptop",
   "facts.laptopValue": "Windows, Mac and Linux",
 
   "demo.eyebrow": "Demo, 2:35",
-  "demo.title": "Every feature, in under three minutes.",
+  "demo.title": "A tour of an earlier version, in under three minutes.",
   "demo.captions": "English (same as the captions in the picture)",
   "demo.fallback": "Download the demo video",
   "demo.chaptersNav": "Demo chapters",
@@ -37,7 +37,6 @@ const home = {
   "demo.chapter.developers": "For developers",
   "demo.chapter.small": "Small things",
   "demo.chapter.straight": "Straight talk",
-  "demo.chapter.next": "Next",
   "demo.chapter.get": "Get it",
 
   "setup.eyebrow": "Developer's setup",
@@ -70,7 +69,7 @@ const home = {
     "A full on-screen keyboard. Hold or tap the modifier keys. It opens sideways.",
   "feature.files.title": "Send files",
   "feature.files.body":
-    "Move a file or a folder either way, any size over Wi-Fi and USB and up to 2 GB over Bluetooth, from Controls › Send a file, the share sheet, or the laptop’s tray and Send to. Many files go one after another, and a broken transfer resumes.",
+    "Move a file or a folder either way, any size over Wi-Fi and USB and up to 2 GB over Bluetooth, from Controls › Send, the share sheet, or the laptop’s tray and Send to. Many files go one after another, and a broken transfer resumes.",
   "feature.presenter.title": "Presenter and laser pointer",
   "feature.presenter.body":
     "Next and previous slide from the phone, with the volume keys too. The laser pad draws a red dot on the laptop and leaves nothing behind.",
@@ -82,10 +81,10 @@ const home = {
     "The last copies from the laptop and the phone. Tap one to send it again. Windows also has a clipboard panel on Win+Alt+V.",
   "feature.overlays.title": "Overlays",
   "feature.overlays.body":
-    "Clock, stats, network and now playing sit behind the trackpad and never take a touch, each in 10 or more styles. Surface settings › Display › Overlays.",
+    "Clock, stats, network and now playing sit behind the trackpad and never take a touch, each in 10 or more styles. Settings › Look and feel › Overlays.",
   "feature.profiles.title": "App profiles",
   "feature.profiles.body":
-    "Dials and gestures switch with the app in front on the laptop. Off by default. Windows, Mac and Linux on X11.",
+    "Dials and gestures switch with the app in front on the laptop. Automatic profiles are on by default. Windows, Mac and Linux on X11.",
   "feature.airMouse.title": "Air mouse",
   "feature.airMouse.body":
     "Tilt the phone to move the pointer while a finger rests on the trackpad. It stops when the finger lifts.",
@@ -103,8 +102,8 @@ const home = {
     "The phone offers Later and Skip this version. Windows, Mac and Linux check a signed list of file hashes before replacing themselves.",
   "feature.notifications.title": "Laptop notifications",
   "feature.notifications.body":
-    "Show the laptop’s notifications on the phone. Off by default, and Linux only for now.",
-  "feature.ai.title": "For developers: AI screen",
+    "Show a Windows or Linux laptop’s notifications on the phone, and the phone’s on the laptop. Both are off until you turn them on.",
+  "feature.ai.title": "For developers: Developer screen",
   "feature.ai.body":
     "Optional, off until connected in the laptop’s Integrations window. See limits and spend for Claude Code, Codex, Gemini CLI and OpenCode sessions and approve their requests from the phone.",
   "feature.uses.title": "What Edgepad uses",
@@ -147,7 +146,7 @@ const home = {
   "how.eyebrow": "How it works",
   "how.title": "Two programs, one seam, nothing in the middle.",
   "how.lede":
-    "The alternatives are a remote app that only sends media keys, or a remote-desktop app that streams the whole screen and wants an account and a network round trip to change the volume. Edgepad is neither.",
+    "The usual alternatives are a remote app that only sends media keys, or a remote-desktop app that wants an account and a server to change the volume. Edgepad is a control surface first: screen and camera views are extras that run between your own two devices.",
   "how.pair.title": "Pair once, like a headset",
   "how.pair.body":
     "Pair the phone in the laptop’s own Bluetooth settings and confirm the code on both sides. There is no account. Wi-Fi and USB are optional, off until you turn them on in the laptop’s menu, and use a one-time pairing code. The laptop asks Trust NAME? once; you can forget a phone later in Security….",
@@ -172,7 +171,7 @@ const home = {
     "Frames go to the laptop. Volume, mute, brightness and what is playing come back.",
 
   "figure.label":
-    "The phone’s control surface: a dial wrapping each of the four corners, three buttons along the top, the media pieces in the middle, and the trackpad filling everything else.",
+    "The phone’s control surface: a dial wrapping each of the four corners, four buttons along the top, the media pieces in the middle, and the trackpad filling everything else.",
   "figure.title": "The phone's control surface",
   "figure.volume": "VOL",
   "figure.brightness": "BRI",
@@ -187,13 +186,13 @@ const home = {
   "limits.link":
     "The default link is Bluetooth, so both ends need it, and it does not reach another room or the internet. Wi-Fi and USB connections are optional, tried with one Android phone and one Windows laptop, not with a Mac or Linux laptop.",
   "limits.testing":
-    "Mac and Linux are still in testing. Please use them at your own risk. 5.0.0 was tried on an Android phone and a Windows laptop; the Mac and Linux apps are checked by automated tests in CI and are not confirmed on a device, and the Linux arm64 build has never been run on one.",
+    "Mac and Linux are still in testing. Please use them at your own risk. The Android phone and Windows laptop apps have been used on real devices; the Mac and Linux apps are mostly checked by automated tests in CI, and the Linux arm64 build has never been run on a device.",
   "limits.release":
-    "Phone and laptop must come from the same release. A 5.x half refuses a 4.x half and says which side to update.",
+    "Phone and laptop must come from the same release. A 6.x half speaks protocol 7, refuses an older half and says which side to update.",
   "limits.system":
-    "Some features depend on the system: laptop notifications work on Linux only, app profiles on Windows, Mac and Linux on X11, and the Win+Alt+V clipboard panel on Windows.",
+    "Some features depend on the system: the phone shows laptop notifications from Windows and Linux only, on Android 9 the phone cannot send its sound to the laptop, app profiles work on Windows, Mac and Linux on X11, and the Win+Alt+V clipboard panel is on Windows. On Windows 10 the webcam is a camera that Zoom, Teams and browsers see, but the Windows Camera app does not.",
   "limits.requirements":
-    "The laptop half needs Windows 10 version 2004 or later (64-bit), macOS 13 or later, or a 64-bit Linux laptop with BlueZ. The phone half needs Android 10 or later.",
+    "The laptop half needs Windows 10 version 2004 or later (64-bit), macOS 13 or later, or a 64-bit Linux laptop with BlueZ. The phone half needs Android 9 or later.",
   "limits.unsigned":
     "Edgepad.exe is not code-signed, so SmartScreen warns the first time you run it.",
   "limits.gamepad":
@@ -239,7 +238,7 @@ const home = {
   "get.laptopStep4":
     "Optional: install ViGEmBus if you want the gamepad to drive a real controller. Everything else works without it.",
   "get.phone": "Phone",
-  "get.phoneRequirement": "Android 10+",
+  "get.phoneRequirement": "Android 9+",
   "get.phoneStep1":
     "Download it and open it. If the browser or Android warns, allow it: Download anyway, then Settings to allow installing, then Install anyway if Play Protect asks.",
   "get.phoneStep2":

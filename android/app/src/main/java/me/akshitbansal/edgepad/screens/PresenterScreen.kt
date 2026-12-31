@@ -67,7 +67,7 @@ class PresenterScreen(
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(ui.palette.background)
             ui.padToBars(this)
-            val options = ui.icon(Glyph.Shape.OPTIONS, ui.string(R.string.settings_title)) { onSettings() }
+            val options = ui.icon(Glyph.Shape.GEAR, ui.string(R.string.settings_title)) { onSettings() }
             addView(
                 ui.bar(
                     ui.string(R.string.presenter_title),

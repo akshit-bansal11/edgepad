@@ -107,6 +107,31 @@ public sealed class CapturePickTests
     }
 
     [Fact]
+    public void WithTheScreenKeptFromPhonesACaptureStaysHereAndThePhoneIsTold()
+    {
+        var sent = new List<Frame>();
+        using var capture = new CaptureToPhone(new NoFolders(), sent.Add, () => 0) { ScreenAllowed = () => false };
+        Assert.True(capture.SetTarget(1));
+
+        Assert.True(capture.Run(ActionId.CaptureScreen, () => true));
+
+        Assert.Equal(CaptureStatus.ScreenOff, Assert.IsType<Text>(Assert.Single(sent)).Value);
+    }
+
+    [Fact]
+    public void SwitchingOffDuringACaptureStopsIt()
+    {
+        var path = TempCapture();
+        var sent = new List<Frame>();
+        using var capture = new CaptureToPhone(new NoFolders(), sent.Add, () => 0) { ScreenAllowed = () => false };
+
+        Assert.False(capture.SendFile(path));
+        Assert.DoesNotContain(sent, frame => frame is FileBegin or FileChunk);
+        Assert.True(System.IO.File.Exists(path));
+        System.IO.File.Delete(path);
+    }
+
+    [Fact]
     public void SavingToTheLaptopOnlyPresses()
     {
         using var capture = new CaptureToPhone(new NoFolders(), _ => Assert.Fail("nothing may be sent"), () => 0);
@@ -129,6 +154,19 @@ public sealed class CapturePickTests
         Assert.True(capture.Run(ActionId.CaptureRegion, () => true));
         capture.Cancel();
         Assert.True(capture.Deadline() - Environment.TickCount64 <= CaptureToPhone.CancelledWindowMs);
+    }
+
+    [Fact]
+    public async Task AnImageCopiedLongAfterThePressIsNotTheCapture()
+    {
+        var folders = new CopiedLater();
+        using var capture = new CaptureToPhone(folders, _ => { }, () => 0) { ClipboardWindow = -1 };
+        Assert.True(capture.SetTarget(1));
+
+        Assert.True(capture.Run(ActionId.CaptureRegion, () => true));
+        await Task.Delay(CaptureToPhone.PollMs * 4, TestContext.Current.CancellationToken);
+
+        Assert.Equal(1, folders.Stamps);
     }
 
     [Fact]
@@ -202,6 +240,19 @@ public sealed class CapturePickTests
         var path = Path.Combine(Path.GetTempPath(), $"Screenshot {Guid.NewGuid():N}.png");
         System.IO.File.WriteAllBytes(path, [.. Enumerable.Range(0, 600).Select(i => (byte)i)]);
         return path;
+    }
+
+    private sealed class CopiedLater : ICaptureFolders
+    {
+        public int Stamps;
+
+        public IReadOnlyList<CaptureFolder> For(ActionId capture) => [];
+
+        public bool RecordToggles => false;
+
+        public long? ClipboardStamp() => Interlocked.Increment(ref Stamps);
+
+        public byte[]? ClipboardPng() => null;
     }
 
     private sealed class NoFolders : ICaptureFolders

@@ -7,11 +7,9 @@ import android.text.TextPaint
 import android.util.DisplayMetrics
 import android.util.TypedValue
 import me.akshitbansal.edgepad.ALPHA_SHIFT
-import me.akshitbansal.edgepad.FIT_FLOOR
 import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.Type
 import me.akshitbansal.edgepad.drawFitted
-import me.akshitbansal.edgepad.fitText
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.floor
@@ -46,6 +44,10 @@ class RulerPainter(
             typeface = Type.bold
             textAlign = Paint.Align.LEFT
         }
+    private var clear = FloatArray(0)
+    private val speakers = HashMap<Float, SpeakerText>()
+    private var placedFor = ""
+    private val speakerPt = FloatArray(4)
     private val split = FloatArray(3)
     private val keepOut = FloatArray(2)
     private val valuePaint =
@@ -146,14 +148,13 @@ class RulerPainter(
         // A dial with no number (Scroll, Tabs, Apps) has nothing else to read, so its name is larger and heavier.
         val labelSize = sp(if (number.isEmpty()) LABEL_ALONE_SP else LABEL_SP)
         val valueSize = sp(if (armed) ARMED_VALUE_SP else VALUE_SP)
-        val subSize = sp(SUB_SP)
-        val hasSub = !sub.isNullOrEmpty()
         val base = if (number.isEmpty()) labelSize else labelSize + dp(GAP_DP) + valueSize
-        val block = if (hasSub) base + dp(SUB_GAP_DP) + subSize else base
-        // The block is centred on the normal, so a "Muted" line under the number grows it toward the corner's
-        // longest mark as much as away from it: the block is pushed out by what the line adds, half each way.
-        val subGrowth = if (hasSub) block - base else 0f
-        val depth = dp(RulerGeometry.reach(height) + LABEL_GAP_DP) + subGrowth / 2
+        val speaker = sub?.let { speaker(perimeter, centre, it) }
+        // A name under the number grows the block both ways, so it is pushed out by half of what the name adds.
+        val under = speaker?.takeIf { it.side == SpeakerPlace.Side.UNDER }
+        val grown = if (under != null) dp(SUB_GAP_DP) + under.lines.size * lineHeight() else 0f
+        val block = base + grown
+        val depth = dp(RulerGeometry.reach(height) + LABEL_GAP_DP) + grown / 2
         val ax = pt[0] + pt[2] * depth
         val ay = pt[1] + pt[3] * depth
         labelPaint.textAlign = Paint.Align.CENTER
@@ -168,28 +169,125 @@ class RulerPainter(
             valuePaint.color = if (armed) accent else ink
             canvas.drawText(number, ax, top + labelSize + dp(GAP_DP) + valueSize * BASELINE, valuePaint)
         }
-        if (sub != null && hasSub) {
-            // The output's short name under the number or "Mute", dim, behind a small accent icon of its kind.
-            val y = top + base + dp(SUB_GAP_DP)
-            subPaint.textSize = subSize
-            subPaint.color = dim
-            val icon = if (subIcon != null) subSize + dp(SUB_ICON_GAP_DP) else 0f
-            val room = 2 * minOf(ax, perimeter.width - ax) - icon
-            val fitted =
-                fitText(sub, room, subSize, FIT_FLOOR) { s, size ->
-                    subPaint.textSize = size
-                    subPaint.measureText(s)
+        if (speaker != null) drawSpeaker(canvas, speaker, subIcon, dim)
+    }
+
+    /** What the speaker's name must not cover, as left, top, right, bottom each, in pixels. */
+    fun keepClear(blocks: FloatArray) {
+        if (blocks.contentEquals(clear)) return
+        clear = blocks
+        speakers.clear()
+    }
+
+    /**
+     * [name] laid out for the dial at [centre]: beside its number on the side facing the middle, or under it when
+     * upright or when there is no room beside. Worked out again only when the name, the dial or what it has to stay
+     * clear of changed. Null for no name, and for half of a split corner, which has no room for one.
+     */
+    internal fun speaker(
+        perimeter: Perimeter,
+        centre: Float,
+        name: String,
+    ): SpeakerText? {
+        if (name.isEmpty() || isSplit(perimeter, centre)) return null
+        val now = "$name|${perimeter.width}|${perimeter.height}|$height|$halfLengthDp"
+        if (now != placedFor) {
+            placedFor = now
+            speakers.clear()
+        }
+        return speakers.getOrPut(centre) { place(perimeter, centre, name) }
+    }
+
+    private fun place(
+        perimeter: Perimeter,
+        centre: Float,
+        name: String,
+    ): SpeakerText {
+        perimeter.point(centre, speakerPt)
+        val labelSize = sp(LABEL_SP)
+        val base = labelSize + dp(GAP_DP) + sp(VALUE_SP)
+        val depth = dp(RulerGeometry.reach(height) + LABEL_GAP_DP)
+        val ax = speakerPt[0] + speakerPt[2] * depth
+        val ay = speakerPt[1] + speakerPt[3] * depth
+        subPaint.textSize = sp(SUB_SP)
+        val icon = dp(SPEAKER_ICON_DP + SUB_ICON_GAP_DP)
+        val margin = dp(Space.S)
+        val most = dp(SPEAKER_MAX_DP)
+        val line = lineHeight()
+        // As wide as the number gets while held, so it never reaches the name.
+        valuePaint.textSize = sp(ARMED_VALUE_SP)
+        val number = valuePaint.measureText(WIDEST_NUMBER) / 2 + dp(SPEAKER_GAP_DP)
+        var side = SpeakerPlace.side(ax, perimeter.width, perimeter.height)
+        val start = if (side == SpeakerPlace.Side.LEFT) ax - number else ax + number
+        var room = 0f
+        if (side != SpeakerPlace.Side.UNDER) {
+            val toRight = side == SpeakerPlace.Side.RIGHT
+            val free = SpeakerPlace.room(start, toRight, ay - line, ay + line, perimeter.width, margin, clear)
+            room = minOf(most, free)
+            if (room < dp(SPEAKER_MIN_DP)) side = SpeakerPlace.Side.UNDER
+        }
+
+        // Under the number the block of label, number and name is centred on the normal, further in by half the
+        // name's height, as [draw] places it. Where that puts the block's middle and the name's top, for [rows].
+        fun middle(rows: Int): Float = depth + (dp(SUB_GAP_DP) + rows * line) / 2
+
+        fun nameTop(rows: Int): Float =
+            speakerPt[1] + speakerPt[3] * middle(rows) - (base + dp(SUB_GAP_DP) + rows * line) / 2 + base +
+                dp(SUB_GAP_DP)
+
+        if (side == SpeakerPlace.Side.UNDER) {
+            val cx = speakerPt[0] + speakerPt[2] * middle(2)
+            val upper = nameTop(2)
+            val right = SpeakerPlace.room(cx, true, upper, upper + 2 * line, perimeter.width, margin, clear)
+            val left = SpeakerPlace.room(cx, false, upper, upper + 2 * line, perimeter.width, margin, clear)
+            room = minOf(most, 2 * minOf(left, right))
+        }
+        val lines = SpeakerPlace.lines(name, room - icon, room) { subPaint.measureText(it) }
+        val wide = lines.indices.maxOf { subPaint.measureText(lines[it]) + if (it == 0) icon else 0f }
+        val left: Float
+        val upper: Float
+        if (side == SpeakerPlace.Side.UNDER) {
+            left = speakerPt[0] + speakerPt[2] * middle(lines.size) - wide / 2
+            upper = nameTop(lines.size)
+        } else {
+            left = if (side == SpeakerPlace.Side.LEFT) start - wide else start
+            upper = ay - lines.size * line / 2
+        }
+        return SpeakerText(lines, side, floatArrayOf(left, upper, left + wide, upper + lines.size * line))
+    }
+
+    private fun lineHeight(): Float = sp(SUB_SP) * SPEAKER_LEADING
+
+    /** The name, dim, with a small icon of its kind on the first line at the number's side. */
+    private fun drawSpeaker(
+        canvas: Canvas,
+        speaker: SpeakerText,
+        icon: Drawable?,
+        dim: Int,
+    ) {
+        val (left, top, right) = speaker.box
+        val size = sp(SUB_SP)
+        val gap = dp(SUB_ICON_GAP_DP)
+        val mark = dp(SPEAKER_ICON_DP)
+        subPaint.textSize = size
+        subPaint.color = dim
+        speaker.lines.forEachIndexed { i, text ->
+            val wide = subPaint.measureText(text)
+            val lead = if (i == 0 && icon != null) mark + gap else 0f
+            val x =
+                when (speaker.side) {
+                    SpeakerPlace.Side.RIGHT -> left + lead
+                    SpeakerPlace.Side.LEFT -> right - lead - wide
+                    SpeakerPlace.Side.UNDER -> (left + right - wide - lead) / 2 + lead
                 }
-            subPaint.textSize = fitted.size
-            val left = ax - (icon + subPaint.measureText(fitted.text)) / 2
-            if (subIcon != null) {
-                val l = left.roundToInt()
+            val y = top + i * lineHeight()
+            canvas.drawText(text, x, y + size * BASELINE, subPaint)
+            if (i == 0 && icon != null) {
+                val at = (if (speaker.side == SpeakerPlace.Side.LEFT) right - mark else x - lead).roundToInt()
                 val t = y.roundToInt()
-                val side = subSize.roundToInt()
-                subIcon.setBounds(l, t, l + side, t + side)
-                subIcon.draw(canvas)
+                icon.setBounds(at, t, at + mark.roundToInt(), t + mark.roundToInt())
+                icon.draw(canvas)
             }
-            canvas.drawText(fitted.text, left + icon, y + subSize * BASELINE, subPaint)
         }
     }
 
@@ -328,20 +426,26 @@ class RulerPainter(
         const val SPLIT_INSET_DP = 5f
         const val SPLIT_WIDE_EMS = 3.2f
         const val SPLIT_MATCH_PX = 0.5f
-        const val LABEL_SP = 11f
+        const val LABEL_SP = 12f
         const val LABEL_ALONE_SP = 15f
 
         /** The one place 2.0 spaces letters: a three-letter abbreviation in capitals reads better opened up. */
         const val LABEL_TRACKING = 0.06f
-        const val VALUE_SP = 26f
-        const val ARMED_VALUE_SP = 32f
+        const val VALUE_SP = 28f
+        const val ARMED_VALUE_SP = 34f
         const val GAP_DP = 4f
         const val BASELINE = 0.8f
 
-        /** The output name under a volume dial's number, and the gaps around it. */
-        const val SUB_SP = 10f
+        /** The output name beside or under a volume dial's number, and the gaps around it. */
+        const val SUB_SP = 12f
         const val SUB_GAP_DP = 2f
         const val SUB_ICON_GAP_DP = 3f
+        const val SPEAKER_ICON_DP = 14f
+        const val SPEAKER_GAP_DP = 8f
+        const val SPEAKER_MIN_DP = 56f
+        const val SPEAKER_MAX_DP = 140f
+        const val SPEAKER_LEADING = 1.25f
+        const val WIDEST_NUMBER = "100"
 
         /** Smoothstep, clamped: 0 below 0, 1 above 1, an S between. */
         fun smooth(x: Float): Float {

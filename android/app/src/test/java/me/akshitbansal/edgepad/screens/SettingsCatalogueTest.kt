@@ -26,6 +26,13 @@ class SettingsCatalogueTest {
     }
 
     @Test
+    fun overlaysIsARowOfSettingsUnderLookAndFeel() {
+        val row = SettingsCatalogue.of(SettingKey.WIDGETS)
+        assertEquals(null, row.page)
+        assertEquals(SettingGroup.LOOK, row.group)
+    }
+
+    @Test
     fun everyNameIsInEveryLanguage() {
         val names = R.string::class.java.fields.associate { it.getInt(null) to it.name }
         val ids =
@@ -36,7 +43,7 @@ class SettingsCatalogueTest {
             File("src/main/res")
                 .listFiles { f -> f.isDirectory && f.name.startsWith("values") }
                 .orEmpty()
-                .filter { it.name != "values-night" && !it.name.matches(Regex("values-v\\d+")) }
+                .filterNot { it.name.matches(Regex("values-(night|v\\d+|night-v\\d+)")) }
         assertEquals(LANGUAGES, folders.size)
         folders.forEach { folder ->
             val text = folder.listFiles().orEmpty().joinToString("") { it.readText(Charsets.UTF_8) }

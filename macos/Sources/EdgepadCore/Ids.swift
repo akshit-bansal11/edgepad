@@ -251,11 +251,15 @@ public enum TextKind: UInt8, CaseIterable {
     case streamAsk = 65
     /// Phone to computer: where an asked stream stands, on every change.
     case streamState = 66
+    /// Computer to phone, right after every TEXT 45: per folder in TEXT 45 order, up to four whole-list macro
+    /// indexes joined by ",", folders joined by "/".
+    case macroPreview = 67
     /// Computer to phone: 12 lowercase hex digits. Never logged. Network links only.
     case macAddress = 51
     /// Computer to phone: "id", a tab, then the reply text, at most 200 code points.
     case notifyReply = 52
-    /// Phone to computer: "start/query", query at most 40 characters, may be empty.
+    /// Phone to computer: "start/folder/query", folder empty or 0 for all, "h" for home, or 1..12; query at most 40
+    /// characters, may be empty.
     case macroListAsk = 53
     /// Computer to phone: "start/total/" then entries "kf", a tab and the name, joined by line feeds.
     case macroPage = 54
@@ -319,6 +323,8 @@ public enum Feature: String, CaseIterable {
     case camera = "cam"
     /// Network links only: the phone can watch the computer's camera, stream 4. A Mac does not offer it.
     case laptopCamera = "lapcam"
+    /// The computer can act on the second screen's MODE record, stream 5. Windows only.
+    case display = "display"
 }
 
 /// The first field of a `TextKind.netInfo`: a token the phone matches on, never prose. The raw value is literally the
@@ -375,6 +381,8 @@ public enum CaptureStatus: String, CaseIterable {
     case tooLarge = "too-large"
     /// No new file turned up where the system's tool saves, so nothing was sent and nothing deleted.
     case notFound = "not-found"
+    /// The owner does not let phones see the screen. No Mac sends it.
+    case screenOff = "screen-off"
     /// The file was found and could not be read or sent.
     case failed = "failed"
 }

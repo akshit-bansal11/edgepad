@@ -34,7 +34,9 @@ function inlineScripts(html) {
     if (close === -1) break;
     const attributes = lower.slice(at + 7, open);
     const body = html.slice(open + 1, close);
-    if (!/\bsrc=/.test(attributes) && body.length > 0) bodies.push(body);
+    // A JSON-LD block is data and never runs, so it needs no hash.
+    const skipped = /\bsrc=|application\/ld\+json/.test(attributes);
+    if (!skipped && body.length > 0) bodies.push(body);
     at = lower.indexOf("<script", close);
   }
   return bodies;

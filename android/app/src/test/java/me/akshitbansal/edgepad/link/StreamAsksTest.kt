@@ -564,6 +564,19 @@ class StreamAsksTest {
     }
 
     @Test
+    fun dontShowHoldsTheScreenOffForAWhileAndNotTheCamera() {
+        asks.asked(laptop, "screen/start")
+        asks.showAnswered(laptop.id, false)
+        asks.asked(laptop, "screen/start")
+        assertEquals("screen/denied", phone.said.last())
+        start()
+        assertEquals(listOf("show?", "consent?"), phone.done)
+        phone.timers.toList().forEach { it() }
+        asks.asked(laptop, "screen/start")
+        assertEquals(listOf("show?", "consent?", "show?"), phone.done)
+    }
+
+    @Test
     fun aSecondLaptopIsRefusedAndTheAnswerStaysWithTheFirst() {
         val code = screenAsked()
         asks.asked(other, "screen/start")

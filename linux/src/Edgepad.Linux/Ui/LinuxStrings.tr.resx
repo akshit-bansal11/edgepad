@@ -344,7 +344,7 @@ Güvenilen telefonlar unutuldu ama PIN sıfırlanamadı: bir ayar dosyası kald�
     <value>{0} cihazına güvenilsin mi?</value>
   </data>
   <data name="Dialog_TrustText" xml:space="preserve">
-    <value>Eşleşmiş bir telefon bu bilgisayarın işaretçisini ve klavyesini denetlemek istiyor. Yalnızca size aitse güvenin. {0} sn içinde yanıt vermezseniz güvenilmez.</value>
+    <value>Yalnızca size aitse güvenin. {0} sn içinde yanıt vermezseniz güvenilmez.</value>
   </data>
   <data name="Pin_Title" xml:space="preserve">
     <value>Yeni PIN</value>
@@ -769,5 +769,11 @@ Güvenilen telefonlar unutuldu ama PIN sıfırlanamadı: bir ayar dosyası kald�
   </data>
   <data name="Viewing_Stop" xml:space="preserve">
     <value>Durdur</value>
+  </data>
+  <data name="Pair_NoAddress" xml:space="preserve">
+    <value>Bu dizüstü bilgisayarın ağ adresi yok. Wi-Fi'ye bağlayıp yeniden deneyin.</value>
+  </data>
+  <data name="Macro_FolderClash" xml:space="preserve">
+    <value>İki klasörün adı {0}. Her klasöre ayrı bir ad verin.</value>
   </data>
 </root>

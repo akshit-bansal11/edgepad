@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="controls_displays">屏幕</string>
   <string name="display_needs_network">需要 Wi-Fi 或 USB</string>
   <string name="display_screen">笔记本屏幕</string>
   <string name="display_connecting">正在连接…</string>
@@ -22,4 +21,10 @@
   <string name="display_uses_title">显示这部手机的屏幕</string>
   <string name="display_uses_body">仅在您点按按钮并允许 Android 的提示后，才将这部手机的屏幕发送到笔记本，并显示带停止按钮的通知。</string>
   <string name="display_window_busy">笔记本上的窗口正在显示其他内容</string>
+  <string name="display_sound">笔记本声音</string>
+  <string name="display_sound_on">开</string>
+  <string name="display_sound_off">关</string>
+  <string name="display_sharing_sound">正在显示此手机并发送其声音</string>
+  <string name="uses_perm_sound_title">此手机的声音</string>
+  <string name="uses_perm_sound_body">仅在共享屏幕且笔记本提出请求时，发送此手机播放的声音。绝不打开麦克风。</string>
 </resources>

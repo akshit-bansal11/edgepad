@@ -2,6 +2,7 @@
 <resources>
   <string name="hid_entry">ब्लूटूथ कीबोर्ड और माउस की तरह इस्तेमाल करें</string>
   <string name="hid_title">कीबोर्ड और माउस</string>
+  <string name="hid_opening">ब्लूटूथ खुल रहा है…</string>
   <string name="hid_target_tv">टीवी</string>
   <string name="hid_steps_windows">“दिखने योग्य बनाएं” पर टैप करें। पीसी पर सेटिंग्स, ब्लूटूथ और डिवाइस, डिवाइस जोड़ें, ब्लूटूथ खोलें और यह फ़ोन चुनें।</string>
   <string name="hid_steps_mac">“दिखने योग्य बनाएं” पर टैप करें। Mac पर सिस्टम सेटिंग्स, ब्लूटूथ खोलें और इस फ़ोन के पास कनेक्ट पर क्लिक करें।</string>

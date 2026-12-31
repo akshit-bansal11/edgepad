@@ -7,18 +7,18 @@ const settings = {
   "docs.settings.lede":
     "Eén SharedPreferences-bestand bevat het allemaal. Posities van regelaars en de gebarenkaart worden opgeslagen op enum-naam, zodat het hernummeren van een actie nooit stilzwijgend een hoek opnieuw toewijst.",
   "docs.settings.intro":
-    "Elk scherm heeft zijn eigen instellingen achter zijn eigen tandwiel, en de instellingen van een functie staan alleen daar. Sinds 4.0.0 is het oude ene instellingenoverzicht op die manier opgesplitst. Het scherm Instellingen van de telefoon is verdeeld in secties, in deze volgorde: Bedieningsvlak, Toetsenbord, Gamepad, Macro’s, Presentator, Vastleggen en annoteren, Klembord en bestanden, Ontwikkelaar, Apparaten en verbinding, Weergave van de app, Taal, Help, en Over en updates. Vastleggen en annoteren bevat ook de penkleur, -dikte en -dekking.",
-  "docs.settings.cardSurfaceTitle": "Instellingen voor bedieningsvlak",
+    "De telefoon heeft één scherm Instellingen met zoekfunctie, en alle instellingen. Het tandwiel op het touchpad en in Bediening opent het; het tandwiel op een ander scherm opent de eigen pagina van dat scherm, als die er is. De groepen zijn Verbinding, Touchpad en regelaars, Schermen en hulpmiddelen, Uiterlijk en gevoel, en Help. Overlays heeft een eigen regel, als eerste onder Uiterlijk en gevoel.",
+  "docs.settings.cardSurfaceTitle": "Touchpad en regelaars",
   "docs.settings.cardSurfaceBody":
-    "Via het tandwiel op het bedieningsvlak: Touchpad (snelheid van aanwijzer en scrollen, natuurlijk scrollen, de toewijzing voor drie en vier vingers en de hints op het scherm, die standaard uit staan), Vormen (tekenen, toewijzen, verwijderen), Eén vinger vasthouden, Regelaars (Hoeken en Hoeken splitsen, App-profielen, Gevoel van regelaars (schuifgevoeligheid, gedeeld of per soort regelaar, lengte en hoogte, haptische tikken, vastklikken op ronde getallen, met een live voorbeeld), Regelaars verbergen en Zwevende draaiknoppen) en Weergave (Overlays, en Achtergrond: kleur van bediening, een kleur, verloop of afbeelding achter het vlak, en een raster, puntjes of ruitjes eroverheen).",
-  "docs.settings.cardControlsTitle": "Toetsenbord, gamepad en macro’s",
+    "Gebaren (wat één stilgehouden vinger doet, de indeling voor drie en vier vingers, Vormen, aanwijzer- en scrollsnelheid, natuurlijk scrollen), Regelaars (Hoeken en Gesplitste hoeken, Gevoel van regelaars, Regelaars verbergen, Zwevende regelaars) en App-profielen.",
+  "docs.settings.cardControlsTitle": "Schermen en hulpmiddelen",
   "docs.settings.cardControlsBody":
-    "Elk heeft een eigen tandwiel met alles wat bij die bediening hoort: de tekstgrootte van het toetsenbord, het canvas en de indelingsbibliotheek van de gamepad, hoeveel macro’s er op een pagina staan, of een macroknop alleen het pictogram of pictogram en label toont, en het toevoegen van een macro uit de apps van de laptop.",
-  "docs.settings.cardSystemTitle": "Systeeminstellingen",
+    "Bediening (pictogramgrootte, labels, tegels per pagina), Toetsenbord, de indelingseditor van de gamepad, Macro’s (hoeveel per pagina, pictogrammen en labels, toevoegen uit de apps van de laptop), Vastleggen en annoteren, en Presenter.",
+  "docs.settings.cardSystemTitle": "Verbinding, Uiterlijk en gevoel, Help",
   "docs.settings.cardSystemBody":
-    "Via het tandwiel van het scherm Apparaten of de laatste rij van Instellingen voor bedieningsvlak, met alleen wat overal geldt: de laptop, thema, staand of liggend, Verbonden blijven, Taal (15 talen op Android 13 en nieuwer), de handleiding en updates. De handleiding opent bij het eerste gebruik en daarna weer vanaf hier.",
+    "Verbinding bevat je laptops en Delen (klembord, meldingen, camera, bediening vanaf de laptop, beeldsnelheid). Uiterlijk en gevoel bevat Overlays, weergave (thema, oriëntatie, taal, achtergrond) en toegankelijkheid. Help bevat de gids, de Ontwikkelaarsmodus en Over Edgepad, met updates.",
   "docs.settings.themeP":
-    "Het thema is de eigen donkere modus per app van het systeem, ingesteld via `UiModeManager.setApplicationNightMode`, zodat Edgepad er zelf geen voorkeur voor opslaat. Posities van mediaonderdelen worden opgeslagen als breuken van de breedte en hoogte van het bedieningsvlak, zodat een indeling die staand is gemaakt zijn vorm behoudt als het scherm liggend staat.",
+    "Vanaf Android 12 wordt het thema toegepast via de nachtmodus per app van het systeem, met `UiModeManager.setApplicationNightMode`; Edgepad onthoudt ook of je Systeem, Donker of Licht koos. De posities van de mediaonderdelen worden opgeslagen als delen van de breedte en hoogte van het vlak, zodat een staande indeling liggend haar vorm houdt.",
   "docs.settings.orientationP":
     "Stand is een schakelaar (staand of liggend), geen vrije rotatie. Sinds 4.0.0 geldt dit voor elk scherm behalve het toetsenbord, de gamepad en de editor van de gamepad, die altijd liggend staan. Van 3.0.0 tot dan toe gold dit alleen voor het bedieningsvlak en de twee canvassen die ervoor invallen: de editor voor de media-indeling en het vormcanvas; elk ander scherm volgde de telefoon.",
   "docs.settings.devicesHeading": "Apparaten en verbinding",
@@ -36,9 +36,9 @@ const settings = {
   "docs.settings.filesTitle": "Laptopbestanden",
   "docs.settings.filesCaption":
     "Het logboek staat ook in het menu van het meldingsgebied, onder Logboek openen.",
-  "docs.settings.filesCode": `%APPDATA%\\Edgepad\\trusted-phone.txt   de Bluetooth-adressen van de vertrouwde telefoons, één per regel
-%LOCALAPPDATA%\\Edgepad\\edgepad.log    verbindingen, weigeringen, weggevallen frames
-                                      en invoerbatches die Windows heeft geweigerd
+  "docs.settings.filesCode": `%LOCALAPPDATA%\\Edgepad\\trusted-phone.txt   de Bluetooth-adressen van de vertrouwde telefoons, één per regel
+%LOCALAPPDATA%\\Edgepad\\edgepad.log         verbindingen, weigeringen, weggevallen frames
+                                           en invoerbatches die Windows heeft geweigerd
 ~/Library/Application Support/Edgepad/trusted-phone.txt   hetzelfde, op een Mac
 ~/Library/Logs/Edgepad/edgepad.log                        het logboek, op een Mac
 ~/.config/edgepad/trusted-phone.txt                       hetzelfde, op Linux

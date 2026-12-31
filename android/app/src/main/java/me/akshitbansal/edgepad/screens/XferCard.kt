@@ -36,6 +36,9 @@ class XferCard(
     private var closedFailed = 0
     private var lastFailed = 0
 
+    /** Put aside for another screen's card, so it takes over again without fading in. */
+    private var covered = false
+
     /** Shows [s], opening the window when it is not open; an idle snapshot closes it. */
     fun show(s: XferSnapshot) {
         if (s.phase == XferPhase.IDLE) {
@@ -58,6 +61,13 @@ class XferCard(
         }
         if (hidden) return
         if (window?.isShowing != true) open()
+    }
+
+    /** Takes the window down while another screen shows the same transfer on its own card; [show] brings it back. */
+    fun cover() {
+        covered = window != null || covered
+        window?.dismiss()
+        window = null
     }
 
     fun hide() {
@@ -100,7 +110,7 @@ class XferCard(
         val side = maxOf(bars?.left ?: 0, bars?.right ?: 0) + ui.dp(Space.PAGE)
         val above = (bars?.bottom ?: 0) + ui.dp(Space.PAGE)
         popup.showAtLocation(owner, Gravity.BOTTOM or Gravity.END, side, above)
-        if (Motion.enabled()) {
+        if (Motion.enabled() && !covered) {
             view.alpha = 0f
             view
                 .animate()
@@ -110,6 +120,7 @@ class XferCard(
         } else {
             view.alpha = 1f
         }
+        covered = false
     }
 
     companion object {

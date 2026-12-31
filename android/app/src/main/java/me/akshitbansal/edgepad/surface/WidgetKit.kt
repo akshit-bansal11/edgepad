@@ -183,6 +183,9 @@ internal class WidgetKit(
     darkGround: Boolean = android.graphics.Color.luminance(ink) >= LIGHT_GROUND_INK,
 ) : TileKit(context, accent) {
     val fontScale = context.resources.configuration.fontScale
+
+    /** The smallest type size, [Type.MICRO], in pixels on screen. */
+    val microPx = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, Type.MICRO, metrics)
     val primaryInk = faded(ink, STRONG_ALPHA)
     val secondaryInk = faded(ink, SOFT_ALPHA)
     val lineInk = faded(accent, STRONG_ALPHA)

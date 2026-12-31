@@ -67,6 +67,7 @@ class AppListScreen(
                 ui.icon(Glyph.Shape.REFRESH, ui.string(R.string.refresh), onRefresh),
                 backLabel = ui.string(R.string.macros_title),
             ),
+            title = ui.string(R.string.apps_title),
         ) {
             card { add(searchField(ui, ui.string(R.string.apps_search_hint), ::searched)) }
             list = card(Space.M) {}
@@ -88,14 +89,36 @@ class AppListScreen(
         rows = catalog.apps.map { row(it, it.name.lowercase() in have || it.token in addedNow, full) }
         rows.forEach { list.addView(it.view) }
         // UX-D15: until the list lands, rows the size of the real ones hold its place.
-        if (!catalog.loaded) list.addView(ui.skeletonRows(SKELETON_ROWS, Space.ROW, TILE_DP))
+        val waiting = mutableListOf<View>(message)
+        if (!catalog.loaded) {
+            val skeleton = ui.skeletonRows(SKELETON_ROWS, Space.ROW, TILE_DP)
+            list.addView(skeleton)
+            waiting += skeleton
+        }
         applyFilter()
+        // UX-D42: a quick answer replaces the loading state before it shows.
+        waiting.forEach { view ->
+            view.alpha = if (catalog.loaded) 1f else 0f
+            if (!catalog.loaded) view.postDelayed({ view.alpha = 1f }, LOADING_AFTER_MS)
+        }
     }
 
     /** The laptop took the app the last question was about: its row says Added from now on. */
     fun markAdded() {
-        asked?.let { addedNow += it }
-        listChanged()
+        val token = asked ?: return
+        addedNow += token
+        val at = rows.indexOfFirst { it.app.token == token }
+        // A list this app filled changes every other row too, so it is built again.
+        if (at < 0 || macroNames().count { it.isNotEmpty() } >= macroCap()) {
+            listChanged()
+            return
+        }
+        val fresh = row(rows[at].app, added = true, full = false)
+        val place = list.indexOfChild(rows[at].view)
+        list.removeViewAt(place)
+        list.addView(fresh.view, place)
+        rows = rows.toMutableList().also { it[at] = fresh }
+        applyFilter()
     }
 
     /** The picture for the app [token] names has arrived: that row is dressed in it and no other is touched. */
@@ -200,6 +223,7 @@ class AppListScreen(
         const val TILE_DP = 36f
         const val SKELETON_ROWS = 5
         const val FULL_ALPHA = 0.45f
+        const val LOADING_AFTER_MS = 300L
     }
 }
 

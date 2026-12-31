@@ -111,11 +111,20 @@
   <data name="Window_Lost" xml:space="preserve">
     <value>Conexão perdida</value>
   </data>
+  <data name="Window_AllowControl" xml:space="preserve">
+    <value>Para clicar e digitar aqui, ative “Controle pelo notebook” nas Configurações do Edgepad no celular. Depois, mostre a tela novamente.</value>
+  </data>
+  <data name="Window_PasteTooLong" xml:space="preserve">
+    <value>Texto grande demais para colar: no máximo 16 KB.</value>
+  </data>
   <data name="Window_NoDecoder" xml:space="preserve">
     <value>Este notebook não consegue mostrar a imagem do telefone</value>
   </data>
   <data name="Window_Picture" xml:space="preserve">
     <value>Imagem do telefone</value>
+  </data>
+  <data name="Window_Sound" xml:space="preserve">
+    <value>Som do celular</value>
   </data>
   <data name="Menu_Quit" xml:space="preserve">
     <value>Sair do &amp;Edgepad</value>
@@ -274,7 +283,7 @@ Não foi possível esquecer os pareamentos por Wi-Fi e USB: o arquivo deles não
     <value>Não confiar</value>
   </data>
   <data name="Dialog_TrustText" xml:space="preserve">
-    <value>Um celular pareado está pedindo para controlar o ponteiro e o teclado deste notebook. Confie nele só se for seu. Se você não responder em {0} s, ele não será considerado confiável.</value>
+    <value>Confie nele só se for seu. Se você não responder em {0} s, ele não será considerado confiável.</value>
   </data>
   <data name="Dialog_TrustHeading" xml:space="preserve">
     <value>Confiar em {0}?</value>
@@ -588,7 +597,7 @@ Os celulares confiáveis foram esquecidos, mas não foi possível redefinir o PI
     <value>Reiniciar como a&amp;dministrador</value>
   </data>
   <data name="Menu_RestartAdminTip" xml:space="preserve">
-    <value>Permite que o Edgepad digite em janelas com privilégios elevados, como o Gerenciador de Tarefas. A tela de bloqueio e os avisos do UAC continuam fora de alcance.</value>
+    <value>Permite que o Edgepad digite em janelas com privilégios elevados, como o Gerenciador de Tarefas. A tela de bloqueio e os avisos do UAC continuam fora de alcance. As macros então também são executadas como administrador.</value>
   </data>
   <data name="Menu_UpdateInstall" xml:space="preserve">
     <value>&amp;Instalar o Edgepad {0}</value>
@@ -1111,12 +1120,99 @@ Os celulares confiáveis foram esquecidos, mas não foi possível redefinir o PI
     <value>Configurar &amp;webcam</value>
   </data>
   <data name="Menu_CameraUnsupported" xml:space="preserve">
-    <value>A webcam precisa do Windows 11</value>
+    <value>O Windows não permite uma webcam aqui</value>
   </data>
   <data name="Menu_OldPhone" xml:space="preserve">
     <value>Atualize o Edgepad no celular</value>
   </data>
   <data name="Menu_Driver" xml:space="preserve">
     <value>Baixar o driver do contro&amp;le</value>
+  </data>
+  <data name="Window_ClickHint" xml:space="preserve">
+    <value>Clique direito: Voltar. Clique do meio: Início.</value>
+  </data>
+  <data name="Integrations_ConnectFailed" xml:space="preserve">
+    <value>Não foi possível conectar</value>
+  </data>
+  <data name="Tray_ShowCamera" xml:space="preserve">
+    <value>Mostrar a c&amp;âmera do telefone</value>
+  </data>
+  <data name="Menu_StopPhoneCamera" xml:space="preserve">
+    <value>Parar de mostrar a c&amp;âmera do telefone</value>
+  </data>
+  <data name="Bar_Name" xml:space="preserve">
+    <value>Controles do telefone</value>
+  </data>
+  <data name="Bar_Back" xml:space="preserve">
+    <value>Voltar</value>
+  </data>
+  <data name="Bar_Home" xml:space="preserve">
+    <value>Início</value>
+  </data>
+  <data name="Bar_Recents" xml:space="preserve">
+    <value>Apps recentes</value>
+  </data>
+  <data name="Bar_Notifications" xml:space="preserve">
+    <value>Notificações</value>
+  </data>
+  <data name="Bar_Volume" xml:space="preserve">
+    <value>Volume do telefone</value>
+  </data>
+  <data name="Bar_Brightness" xml:space="preserve">
+    <value>Brilho</value>
+  </data>
+  <data name="Bar_Screenshot" xml:space="preserve">
+    <value>Captura de tela</value>
+  </data>
+  <data name="Bar_Photo" xml:space="preserve">
+    <value>Foto</value>
+  </data>
+  <data name="Bar_Record" xml:space="preserve">
+    <value>Gravar</value>
+  </data>
+  <data name="Bar_StopRecording" xml:space="preserve">
+    <value>Parar gravação</value>
+  </data>
+  <data name="Bar_FullScreen" xml:space="preserve">
+    <value>Tela cheia (F11)</value>
+  </data>
+  <data name="Bar_LeaveFullScreen" xml:space="preserve">
+    <value>Sair da tela cheia (F11)</value>
+  </data>
+  <data name="Bar_NeedsControl" xml:space="preserve">
+    <value>Ative “Controle pelo notebook” nas Configurações do Edgepad no telefone</value>
+  </data>
+  <data name="Bar_AllowOnPhone" xml:space="preserve">
+    <value>Permita isso no telefone</value>
+  </data>
+  <data name="Bar_Saved" xml:space="preserve">
+    <value>Salvo</value>
+  </data>
+  <data name="Bar_OpenFolder" xml:space="preserve">
+    <value>Abrir pasta</value>
+  </data>
+  <data name="Bar_SaveFailed" xml:space="preserve">
+    <value>Não foi possível salvar</value>
+  </data>
+  <data name="Menu_Group_Display" xml:space="preserve">
+    <value>&amp;Usar como tela</value>
+  </data>
+  <data name="Menu_DisplaySetUp" xml:space="preserve">
+    <value>&amp;Configurar…</value>
+  </data>
+  <data name="Menu_DisplayRemove" xml:space="preserve">
+    <value>&amp;Remover</value>
+  </data>
+  <data name="Viewing_SecondScreen" xml:space="preserve">
+    <value>Segunda tela em {0}</value>
+  </data>
+  <data name="Display_SetupFailed" xml:space="preserve">
+    <value>O driver de tela não foi alterado</value>
+  </data>
+  <data name="Bar_AllowBrightness" xml:space="preserve">
+    <value>Permita isso no telefone: há uma notificação.</value>
+  </data>
+  <data name="Screen_Allow" xml:space="preserve">
+    <value>Permitir que celulares vejam esta tela</value>
   </data>
 </root>

@@ -97,9 +97,26 @@ internal static class Ask
     /// </summary>
     public static string? Address(string current)
     {
+        // One at a time: the menu works while the dialog is up, and asking again brings that one forward.
+        if (remote is not null)
+        {
+            remote.Activate();
+            return null;
+        }
+
         using var window = new RemoteWindow(current);
-        return window.ShowDialog() == DialogResult.OK ? window.Typed : null;
+        remote = window;
+        try
+        {
+            return window.ShowDialog() == DialogResult.OK ? window.Typed : null;
+        }
+        finally
+        {
+            remote = null;
+        }
     }
+
+    private static RemoteWindow? remote;
 
     private sealed class RemoteWindow : Form
     {

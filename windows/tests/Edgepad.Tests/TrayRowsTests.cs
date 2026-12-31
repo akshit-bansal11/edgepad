@@ -6,16 +6,16 @@ namespace Edgepad.Tests;
 
 public sealed class TrayRowsTests
 {
-    private static readonly TrayRow[] Do = [TrayRow.ShowScreen, TrayRow.SendFile, TrayRow.ClipboardHistory, TrayRow.Macros];
+    private static readonly TrayRow[] Do = [TrayRow.ShowScreen, TrayRow.ShowCamera, TrayRow.SendFile, TrayRow.ClipboardHistory, TrayRow.Macros];
     private static readonly TrayRow[] Rest =
         [TrayRow.Cameras, TrayRow.Clipboard, TrayRow.Notifications, TrayRow.PairPhone, TrayRow.Connections, TrayRow.Integrations, TrayRow.Settings, TrayRow.Quit];
 
     // The attention rows of the usual states: no phone ever paired, on Wi-Fi, on Bluetooth, being viewed, update waiting.
     [Theory]
-    [InlineData(new[] { (int)TrayRow.Bluetooth }, "Bluetooth|ShowScreen SendFile ClipboardHistory Macros")]
-    [InlineData(new int[0], "ShowScreen SendFile ClipboardHistory Macros")]
-    [InlineData(new[] { (int)TrayRow.Viewer }, "Viewer|ShowScreen SendFile ClipboardHistory Macros")]
-    [InlineData(new[] { (int)TrayRow.Update }, "Update|ShowScreen SendFile ClipboardHistory Macros")]
+    [InlineData(new[] { (int)TrayRow.Bluetooth }, "Bluetooth|ShowScreen ShowCamera SendFile ClipboardHistory Macros")]
+    [InlineData(new int[0], "ShowScreen ShowCamera SendFile ClipboardHistory Macros")]
+    [InlineData(new[] { (int)TrayRow.Viewer }, "Viewer|ShowScreen ShowCamera SendFile ClipboardHistory Macros")]
+    [InlineData(new[] { (int)TrayRow.Update }, "Update|ShowScreen ShowCamera SendFile ClipboardHistory Macros")]
     public void RowsKeepTheirOrderWithASeparatorBetweenGroups(int[] attention, string top)
     {
         using var menu = new ContextMenuStrip();
@@ -52,6 +52,14 @@ public sealed class TrayRowsTests
 
         var separators = menu.Items.OfType<ToolStripSeparator>().Select(item => item.Available);
         Assert.Equal([false, false, true, false], separators);
+    }
+
+    [Fact]
+    public void TheCameraRowStopsWhileShowingAndSaysWhyItCannotStart()
+    {
+        Assert.Equal((Strings.Menu_StopPhoneCamera, true, null), TrayRows.Camera(true, StreamRefusal.NoPhone));
+        Assert.Equal((Strings.Tray_ShowCamera, true, null), TrayRows.Camera(false, null));
+        Assert.Equal((Strings.Tray_ShowCamera, false, Strings.Window_NeedsNetwork), TrayRows.Camera(false, StreamRefusal.NeedsNetwork));
     }
 
     [Fact]

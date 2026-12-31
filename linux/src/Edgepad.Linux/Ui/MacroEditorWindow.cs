@@ -308,13 +308,10 @@ internal sealed class MacroEditorWindow
         rebuilding = true;
         shown.Clear();
         labels.Clear();
-        for (var index = 0; index < working.Count; index++)
+        foreach (var index in Matches([.. working.Select(Label)], query))
         {
-            if (Label(working[index]).Contains(query, StringComparison.CurrentCultureIgnoreCase))
-            {
-                shown.Add(index);
-                labels.Add(Label(working[index]));
-            }
+            shown.Add(index);
+            labels.Add(Label(working[index]));
         }
 
         var at = shown.IndexOf(select);
@@ -328,6 +325,14 @@ internal sealed class MacroEditorWindow
         }
 
         Refresh();
+    }
+
+    /// <summary>The places of the names that hold the query; of the near ones only when none does.</summary>
+    internal static List<int> Matches(IReadOnlyList<string> names, string query)
+    {
+        var every = Enumerable.Range(0, names.Count).ToList();
+        var found = every.FindAll(index => names[index].Contains(query, StringComparison.CurrentCultureIgnoreCase));
+        return found.Count > 0 ? found : every.FindAll(index => NearName.Holds(names[index], query));
     }
 
     private void Add(Macro macro)
@@ -435,6 +440,7 @@ internal sealed class MacroEditorWindow
         body.Children.Add(list);
         body.Children.Add(Look.Footer(cancel, pick));
         var picker = look.Dialog(LinuxStrings.Macro_AddApp, 420, body);
+        CloseOnEscape(picker);
         cancel.Click += (_, _) => picker.Close();
         pick.Click += (_, _) =>
         {
@@ -519,9 +525,16 @@ internal sealed class MacroEditorWindow
         body.Children.Add(more);
         body.Children.Add(Look.Footer(cancel, save));
         var picker = look.Dialog(LinuxStrings.Macro_Folders, 460, body);
+        CloseOnEscape(picker);
         cancel.Click += (_, _) => picker.Close();
-        save.Click += (_, _) =>
+        save.Click += async (_, _) =>
         {
+            if (Clash(entries.Select(entry => MacroStore.Plain(entry.Name.Text ?? string.Empty))) is { } twice)
+            {
+                await Dialogs.Inform(picker, Say.Format(LinuxStrings.Macro_FolderClash, twice));
+                return;
+            }
+
             saved = true;
             picker.Close();
         };
@@ -562,6 +575,21 @@ internal sealed class MacroEditorWindow
         }
 
         Load(current);
+    }
+
+    private static void CloseOnEscape(Window dialog) => dialog.KeyDown += (_, e) =>
+    {
+        if (e.Key == Key.Escape)
+        {
+            dialog.Close();
+        }
+    };
+
+    /// <summary>The first folder name that is used twice, ignoring case; null when none is. Blank names are not names.</summary>
+    internal static string? Clash(IEnumerable<string> names)
+    {
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        return names.FirstOrDefault(name => name.Length > 0 && !seen.Add(name));
     }
 
     /// <summary>"New folder", or "New folder 2" and on when that is taken.</summary>

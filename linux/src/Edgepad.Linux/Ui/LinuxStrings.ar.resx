@@ -348,7 +348,7 @@
     <value>الوثوق بـ {0}؟</value>
   </data>
   <data name="Dialog_TrustText" xml:space="preserve">
-    <value>يطلب هاتف مقترن التحكم في مؤشر هذا اللابتوب ولوحة مفاتيحه. لا تثق به إلا إذا كان هاتفك. إذا لم ترد خلال {0} s، فلن يكون موثوقًا.</value>
+    <value>لا تثق به إلا إذا كان هاتفك. إذا لم ترد خلال {0} s، فلن يكون موثوقًا.</value>
   </data>
   <data name="Pin_Title" xml:space="preserve">
     <value>رقم PIN جديد</value>
@@ -773,5 +773,11 @@
   </data>
   <data name="Viewing_Stop" xml:space="preserve">
     <value>إيقاف</value>
+  </data>
+  <data name="Pair_NoAddress" xml:space="preserve">
+    <value>ليس لهذا الحاسوب عنوان شبكة. اتصل بشبكة Wi-Fi وحاول مرة أخرى.</value>
+  </data>
+  <data name="Macro_FolderClash" xml:space="preserve">
+    <value>يوجد مجلدان بالاسم نفسه {0}. أعطِ كل مجلد اسمًا خاصًا به.</value>
   </data>
 </root>

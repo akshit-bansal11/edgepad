@@ -8,6 +8,7 @@
   <string name="gamepad_preset_shooter">शूटर</string>
   <string name="gamepad_layout_section">लेआउट</string>
   <string name="gamepad_description">लैपटॉप के लिए गेम कंट्रोलर। बटन और ट्रिगर पर डबल-टैप हो सकता है; स्टिक और D-पैड के लिए छूना ज़रूरी है।</string>
+  <string name="gamepad_player_two">खिलाड़ी 2: दूसरा फ़ोन कनेक्ट है</string>
   <string name="gamepad_node_dpad">D-पैड</string>
   <string name="gamepad_node_stick">स्टिक</string>
   <string name="gamepad_node_button">बटन</string>
@@ -43,6 +44,7 @@
   <string name="gamepad_bind_stick_right">राइट स्टिक</string>
   <string name="gamepad_bind_trigger_left">लेफ़्ट ट्रिगर</string>
   <string name="gamepad_bind_trigger_right">राइट ट्रिगर</string>
+  <string name="gamepad_bind_look">माउस से आसपास देखें</string>
   <string name="gamepad_bind_keys">कीबोर्ड की</string>
   <string name="gamepad_bind_key_up">ऊपर के लिए की</string>
   <string name="gamepad_bind_key_down">नीचे के लिए की</string>

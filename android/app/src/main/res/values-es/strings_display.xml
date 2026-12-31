@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="controls_displays">Pantallas</string>
   <string name="display_needs_network">Requiere Wi-Fi o USB</string>
   <string name="display_screen">Pantalla del portátil</string>
   <string name="display_connecting">Conectando…</string>
@@ -22,4 +21,10 @@
   <string name="display_uses_title">Mostrar la pantalla de este teléfono</string>
   <string name="display_uses_body">Envía la pantalla de este teléfono a tu portátil, solo después de que toques el botón y aceptes el aviso de Android, con una notificación para detenerlo.</string>
   <string name="display_window_busy">La ventana del portátil está mostrando otra cosa</string>
+  <string name="display_sound">Sonido del portátil</string>
+  <string name="display_sound_on">Activado</string>
+  <string name="display_sound_off">Desactivado</string>
+  <string name="display_sharing_sound">Mostrando este teléfono y enviando su sonido</string>
+  <string name="uses_perm_sound_title">Sonido de este teléfono</string>
+  <string name="uses_perm_sound_body">Envía lo que este teléfono reproduce, solo mientras se comparte su pantalla y el portátil lo pide. El micrófono nunca se abre.</string>
 </resources>

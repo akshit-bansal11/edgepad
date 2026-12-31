@@ -5,7 +5,7 @@ const home = {
   "hero.pill": "スマホ · Bluetooth、Wi-Fi、USB · Windows、Mac、Linux",
   "hero.title": "離れた場所から、ノートPCを操作。",
   "hero.lede":
-    "Edgepadは、AndroidスマホをWindows・Mac・LinuxノートPC向けのトラックパッド、メディアリモコン、操作パネルに変えるアプリです。間に何も挟まない直接のBluetooth接続が基本で、必要に応じてWi-FiやUSBも選べます。ヘッドセットのように一度ペアリングすれば、あとは端末同士で直接通信します。",
+    "EdgepadはAndroidスマホを、Windows・Mac・LinuxのノートPC用のトラックパッド、メディアリモコン、操作パネルにします。間に何も挟まない直接のBluetooth接続で、Wi-FiとUSBは任意です。ヘッドセットのように一度ペアリングすれば、あとは直接通信します。Wi-FiかUSBなら、ノートPCが対応する範囲で、互いの画面を表示したりカメラを使ったりもできます。",
   "hero.download": "ダウンロード",
   "hero.docs": "ドキュメントを読む",
   "hero.source": "ソースコード",
@@ -20,12 +20,12 @@ const home = {
   "facts.protocol": "プロトコル",
   "facts.protocolValue": "バージョン{protocol}",
   "facts.phone": "スマホ",
-  "facts.phoneValue": "Kotlin、Android 10以降",
+  "facts.phoneValue": "Kotlin、Android 9以降",
   "facts.laptop": "ノートPC",
   "facts.laptopValue": "Windows、Mac、Linux",
 
   "demo.eyebrow": "デモ、2:35",
-  "demo.title": "すべての機能を、3分足らずで。",
+  "demo.title": "以前のバージョンの紹介、3分未満。",
   "demo.captions": "英語（画面内の字幕と同じ内容）",
   "demo.fallback": "デモ動画をダウンロード",
   "demo.chaptersNav": "デモのチャプター",
@@ -39,7 +39,6 @@ const home = {
   "demo.chapter.developers": "開発者向け",
   "demo.chapter.small": "細かな工夫",
   "demo.chapter.straight": "率直な話",
-  "demo.chapter.next": "今後の予定",
   "demo.chapter.get": "入手する",
 
   "setup.eyebrow": "開発者のデスク環境",
@@ -72,7 +71,7 @@ const home = {
     "フルサイズのオンスクリーンキーボードを備えています。修飾キーは長押しでもタップでも使え、横向きで開きます。",
   "feature.files.title": "ファイル送信",
   "feature.files.body":
-    "「コントロール › ファイルを送信」、共有シート、またはノートPCのタスクトレイや「送る」メニューから、ファイルやフォルダーを双方向に送れます。Wi-FiとUSBならサイズ制限なし、Bluetoothでも最大2GBまで対応。複数ファイルは順番に送信され、途中で切れても再開できます。",
+    "ファイルやフォルダを双方向に移動できます。Wi-FiとUSBはサイズ無制限、Bluetoothは2 GBまで。コントロール › 送信、共有メニュー、ノートPCのトレイや「送る」から。複数ファイルは順に送られ、中断した転送は再開します。",
   "feature.presenter.title": "プレゼンターとレーザーポインター",
   "feature.presenter.body":
     "スマホから次のスライド・前のスライドへ移動でき、音量キーでも操作できます。レーザーパッドを使えば、ノートPCの画面に跡を残さず赤い点を映せます。",
@@ -84,10 +83,10 @@ const home = {
     "ノートPCとスマホで最近コピーした内容が並びます。タップすれば再送信でき、WindowsではWin+Alt+Vでクリップボードパネルも開けます。",
   "feature.overlays.title": "オーバーレイ",
   "feature.overlays.body":
-    "時計、統計、ネットワーク、再生中の情報をトラックパッドの背面に配置でき、タッチを邪魔しません。それぞれ10種類以上のスタイルを用意しています。「操作画面の設定 › 表示 › オーバーレイ」から設定できます。",
+    "時計、統計、ネットワーク、再生中の表示はトラックパッドの背後にあり、タッチを奪いません。それぞれ10種類以上のスタイルがあります。設定 › 見た目と操作感 › オーバーレイ。",
   "feature.profiles.title": "アプリ別プロファイル",
   "feature.profiles.body":
-    "ノートPCで前面にあるアプリに合わせて、ダイヤルとジェスチャーを自動で切り替えます。既定ではオフです。Windows、Mac、およびX11上のLinuxに対応しています。",
+    "ノートPCで前面のアプリに合わせてダイヤルとジェスチャーが切り替わります。自動プロファイルは初期状態でオンです。Windows、Mac、X11のLinux。",
   "feature.airMouse.title": "エアマウス",
   "feature.airMouse.body":
     "トラックパッドに指を置いたままスマホを傾けると、ポインターを動かせます。指を離すと止まります。",
@@ -105,8 +104,8 @@ const home = {
     "スマホ版では「後で」と「このバージョンをスキップ」を選べます。Windows、Mac、Linux版は署名済みのファイルハッシュ一覧を検証してから本体を置き換えます。",
   "feature.notifications.title": "ノートPCの通知",
   "feature.notifications.body":
-    "ノートPCの通知をスマホに表示します。既定ではオフで、現時点ではLinuxのみ対応しています。",
-  "feature.ai.title": "開発者向け：AI画面",
+    "WindowsやLinuxのノートPCの通知をスマホに、スマホの通知をノートPCに表示します。どちらもオンにするまでオフです。",
+  "feature.ai.title": "開発者向け：開発者画面",
   "feature.ai.body":
     "任意機能で、ノートPCの「連携」ウィンドウで接続するまでオフになっています。Claude Code、Codex、Gemini CLI、OpenCodeのセッションにおける使用量や支出を確認し、承認リクエストにスマホから応答できます。",
   "feature.uses.title": "Edgepadが使うもの",
@@ -149,7 +148,7 @@ const home = {
   "how.eyebrow": "仕組み",
   "how.title": "2つのプログラムが直接つながり、間に何もない。",
   "how.lede":
-    "よくある選択肢は、メディアキーしか送れないリモコンアプリか、音量を変えるだけでも画面全体をストリーミングしてアカウントやネットワークの往復を必要とするリモートデスクトップアプリです。Edgepadはそのどちらでもありません。",
+    "よくある代替は、メディアキーしか送れないリモコンアプリか、音量を変えるのにアカウントとサーバーを求めるリモートデスクトップです。Edgepadはまず操作面です。画面とカメラの表示は、自分の2台の間だけで動く追加機能です。",
   "how.pair.title": "ヘッドセットのように一度だけペアリング",
   "how.pair.body":
     "ノートPCのBluetooth設定でスマホをペアリングし、双方に表示されるコードを確認します。アカウントは不要です。Wi-FiとUSBは任意機能で、ノートPC側のメニューでオンにするまで無効になっており、ワンタイムのペアリングコードを使います。ノートPCでは初回のみ「NAMEを信頼しますか？」と尋ねられ、後から「セキュリティ…」で登録解除できます。",
@@ -174,7 +173,7 @@ const home = {
     "フレームはノートPCへ送られ、音量・ミュート・明るさ・再生中の情報が返ってきます。",
 
   "figure.label":
-    "スマホの操作画面：四隅を囲む4つのダイヤル、上部の3つのボタン、中央のメディア欄、そして残りの領域すべてを満たすトラックパッド。",
+    "スマホの操作面：四隅にそれぞれダイヤル、上部に4つのボタン、中央にメディア部品、残り全体がトラックパッドです。",
   "figure.title": "スマホの操作画面",
   "figure.volume": "音量",
   "figure.brightness": "明るさ",
@@ -189,13 +188,13 @@ const home = {
   "limits.link":
     "既定の接続はBluetoothのため、双方の端末にBluetoothが必要で、別の部屋やインターネット越しには届きません。Wi-FiおよびUSB接続は任意機能で、Androidスマホ1台とWindowsノートPC1台では試していますが、MacやLinuxのノートPCでは試していません。",
   "limits.testing":
-    "Mac版とLinux版はまだテスト中です。ご自身の責任でお使いください。5.0.0はAndroidスマホとWindowsノートPCで動作確認済みですが、Mac版とLinux版はCIの自動テストで検証しているのみで実機確認はできておらず、Linux arm64ビルドは実機で一度も実行されていません。",
+    "MacとLinuxはまだテスト中です。自己責任でご利用ください。AndroidスマホとWindowsノートPCのアプリは実機で使われています。MacとLinuxのアプリは主にCIの自動テストで確認しており、Linux arm64版は一度も実機で動かしていません。",
   "limits.release":
-    "スマホ版とノートPC版は同じリリースから入手する必要があります。5.x系は4.x系との接続を拒否し、どちら側をアップデートすべきかを表示します。",
+    "スマホとノートPCは同じリリースのものが必要です。6.x側はプロトコル7を使い、古い側を拒否して、どちらを更新すべきか表示します。",
   "limits.system":
-    "一部の機能はOSに依存します。ノートPCの通知はLinuxのみ、アプリ別プロファイルはWindows・Mac・X11上のLinux、Win+Alt+VのクリップボードパネルはWindowsのみで利用できます。",
+    "一部の機能はシステムに依存します。スマホに表示できるノートPCの通知はWindowsとLinuxのみ、Android 9ではスマホの音声をノートPCに送れず、アプリプロファイルはWindows、Mac、X11のLinuxで動作し、Win+Alt+Vのクリップボードパネルは Windows用です。Windows 10では、WebカメラはZoom、Teams、ブラウザからは使えますが、Windowsの「カメラ」アプリには表示されません。",
   "limits.requirements":
-    "ノートPC側にはWindows 10 バージョン2004以降（64ビット）、macOS 13以降、またはBlueZを備えた64ビットLinuxが必要です。スマホ側にはAndroid 10以降が必要です。",
+    "ノートPC側にはWindows 10 バージョン2004以降（64ビット）、macOS 13以降、またはBlueZを備えた64ビットLinuxが必要です。スマホ側にはAndroid 9以降が必要です。",
   "limits.unsigned":
     "Edgepad.exeにはコード署名がないため、初回起動時にSmartScreenの警告が表示されます。",
   "limits.gamepad":
@@ -242,7 +241,7 @@ const home = {
   "get.laptopStep4":
     "任意：ゲームパッドを本物のコントローラーとして使いたい場合はViGEmBusをインストールします。それ以外の機能はすべて不要で動作します。",
   "get.phone": "スマホ",
-  "get.phoneRequirement": "Android 10以降",
+  "get.phoneRequirement": "Android 9以降",
   "get.phoneStep1":
     "ダウンロードして開きます。ブラウザやAndroidが警告を出した場合は許可してください（「このままダウンロード」、インストール許可のための「設定」、Playプロテクトが表示された場合は「このままインストール」）。",
   "get.phoneStep2":

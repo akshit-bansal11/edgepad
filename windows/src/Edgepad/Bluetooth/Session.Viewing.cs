@@ -1,18 +1,19 @@
 using Edgepad.Dispatch;
 using Edgepad.Protocol;
+using Edgepad.SecondScreen;
 using Edgepad.Streaming;
 
 namespace Edgepad.Bluetooth;
 
 /// <summary>
 /// The media sockets of a connected phone: one per stream, held by its session and ended with it. Stream 1, this
-/// screen on the phone, streams 2 and 3, the phone's screen and camera here, and stream 4, this camera on the phone, are
-/// served.
+/// screen on the phone, streams 2 and 3, the phone's screen and camera here, stream 4, this camera on the phone, and
+/// stream 5, the phone as a second screen, are served.
 /// </summary>
 internal sealed partial class Session
 {
     // Under watchGate, indexed by stream: the media socket this session holds for it.
-    private readonly Session?[] mediaOwners = new Session?[5];
+    private readonly Session?[] mediaOwners = new Session?[6];
 
     /// <summary>The tray's thread, for what a stream shows on screen.</summary>
     internal SynchronizationContext? Ui { get; set; }
@@ -55,13 +56,18 @@ internal sealed partial class Session
     private const byte ScreenStream = 1;
     private const byte PhoneStream = 2;
     private const byte CameraStream = 3;
+    private const byte SecondScreenStream = 5;
     private static readonly TimeSpan RefusalPatience = TimeSpan.FromSeconds(3);
 
-    // The owner pressed Stop: this session is shown the screen no more. A viewer that asks again is told so.
-    private volatile bool viewBlocked;
 
     private bool Offers(byte kind) =>
-        OnNetwork && ((kind == ScreenStream && ScreenCapture.Supported) || (kind is PhoneStream or CameraStream or LaptopCameraStream && Ui is not null));
+        OnNetwork && ((kind == ScreenStream && ScreenCapture.Supported) || (kind is PhoneStream or CameraStream or LaptopCameraStream && Ui is not null)
+            || (kind == SecondScreenStream && OffersSecondScreen));
+
+    internal bool OffersSecondScreen => SecondScreenShape.Offered(OnNetwork, Remote, Guest) && ScreenCapture.Supported && Ui is not null;
+
+    private bool NamesSecondScreen => SecondScreenShape.Named(Remote, Guest) && ScreenCapture.Supported && Ui is not null
+        && DriverSetup.Installed;
 
     // False once another socket took the stream, or this session ended.
     private bool Holds(Session socket, byte kind)
@@ -83,6 +89,12 @@ internal sealed partial class Session
 
     private void DisposeMedia()
     {
+        // Hung up on purpose, or said goodbye: no monitor waits for this phone. A lost link leaves it its 5 seconds.
+        if (hungUp || saidGoodbye)
+        {
+            SecondScreenHost.Shared.End(address);
+        }
+
         Session?[] held;
         lock (watchGate)
         {
@@ -240,7 +252,7 @@ internal sealed partial class Session
         Streams.Showing(PhoneStream, true);
         try
         {
-            PhoneViewer.Run(socket.frames, ui, address, PhoneStream, socket.Dispose, socket.ended.Token);
+            PhoneViewer.Run(socket.frames, ui, address, link.Label, PhoneStream, socket.Dispose, socket.ended.Token);
         }
         finally
         {
@@ -274,15 +286,9 @@ internal sealed partial class Session
         }
 
         // With nowhere to show the bar there is no view.
-        if (kind != ScreenStream || Ui is not { } ui)
+        if (kind is not (ScreenStream or SecondScreenStream) || Ui is not { } ui)
         {
             Log.Write($"Media socket of {socket.address}: stream {kind} has no server for {address}");
-            return;
-        }
-
-        if (viewBlocked)
-        {
-            MediaRefusal.Answer(socket.frames, MediaCode.Stopped, RefusalPatience, socket.Dispose);
             return;
         }
 
@@ -291,11 +297,13 @@ internal sealed partial class Session
             link.Label,
             ui,
             dispatcher.Platform as WindowsPlatform,
-            () => viewBlocked = true,
-            () => viewBlocked,
+            () => !ScreenSwitch.In(pin.Folder).Enabled,
             () => !Holds(socket, kind),
             socket.Dispose,
             ScreenAsking,
-            socket.ended.Token).Run();
+            socket.ended.Token)
+        {
+            Second = kind == SecondScreenStream ? (width, height, rate) => SecondScreenHost.Shared.Open(address, width, height, rate) : null,
+        }.Run();
     }
 }

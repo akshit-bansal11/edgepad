@@ -91,4 +91,20 @@ public sealed class InputBuilderTests
     [Fact]
     public void LeftArrowByRawCodeIsExtended() =>
         Assert.NotEqual(0u, InputBuilder.VirtualKey(0x25, up: false).Data.Keyboard.Flags & NativeMethods.KeyExtended);
+
+    // The phone-screen window drops input with this mark, so none of it goes back to the phone.
+    [Fact]
+    public void EveryInjectedEventCarriesEdgepadsMark()
+    {
+        Assert.Equal(NativeMethods.OwnInput, InputBuilder.Mouse(NativeMethods.MouseMove).Data.Mouse.ExtraInfo);
+        NativeInput[] keys = [InputBuilder.Key(Keys.A, up: false), InputBuilder.VirtualKey(0x41, up: true), .. InputBuilder.Unicode((char)0x61)];
+        Assert.All(keys, key => Assert.Equal(NativeMethods.OwnInput, key.Data.Keyboard.ExtraInfo));
+    }
+
+    [Theory]
+    [InlineData(120, false, 0, 120)]
+    [InlineData(120, true, -120, 0)]
+    [InlineData(-120, true, 120, 0)]
+    public void ShiftTurnsTheWheelSideways(int delta, bool shift, int dx, int dy) =>
+        Assert.Equal((dx, dy), Edgepad.Ui.DesktopWindow.WheelScroll(delta, shift));
 }

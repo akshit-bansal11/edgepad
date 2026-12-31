@@ -78,9 +78,10 @@ public sealed partial class StringsTests
     /// <summary>Each menu level, by the keys of the rows that can be on screen together.</summary>
     private static readonly string[][] MenuLevels =
     [
-        [nameof(Strings.Menu_Transfers), nameof(Strings.Menu_UpdateVersion), nameof(Strings.Menu_BluetoothSettings), nameof(Strings.Menu_Firewall), nameof(Strings.Menu_RestartAdmin), nameof(Strings.Menu_Driver), nameof(Strings.Tray_ShowScreen), nameof(Strings.Menu_Send), nameof(Strings.Menu_ClipboardHistory), nameof(Strings.Menu_Macros), nameof(Strings.Menu_Group_Cameras), nameof(Strings.Menu_Group_Clipboard), nameof(Strings.Menu_Group_Notifications), nameof(Strings.Menu_Group_Connections), nameof(Strings.Menu_Group_Integrations), nameof(Strings.Menu_Settings), nameof(Strings.Menu_Quit)],
+        [nameof(Strings.Menu_Transfers), nameof(Strings.Menu_UpdateVersion), nameof(Strings.Menu_BluetoothSettings), nameof(Strings.Menu_Firewall), nameof(Strings.Menu_RestartAdmin), nameof(Strings.Menu_Driver), nameof(Strings.Tray_ShowScreen), nameof(Strings.Tray_ShowCamera), nameof(Strings.Menu_Send), nameof(Strings.Menu_ClipboardHistory), nameof(Strings.Menu_Macros), nameof(Strings.Menu_Group_Cameras), nameof(Strings.Menu_Group_Display), nameof(Strings.Menu_Group_Clipboard), nameof(Strings.Menu_Group_Notifications), nameof(Strings.Menu_Group_Connections), nameof(Strings.Menu_Group_Integrations), nameof(Strings.Menu_Settings), nameof(Strings.Menu_Quit)],
         [nameof(Strings.Menu_SendFiles), nameof(Strings.Menu_SendFolder)],
         [nameof(Strings.Menu_PhoneCamera), nameof(Strings.Camera_Allow), nameof(Strings.Menu_CameraSetup)],
+        [nameof(Strings.Menu_DisplaySetUp), nameof(Strings.Menu_DisplayRemove)],
         [nameof(Strings.Menu_StartWithWindows), nameof(Strings.Menu_DropCircle), nameof(Strings.Menu_CheckUpdates), nameof(Strings.Menu_CheckUpdatesNow), nameof(Strings.Menu_OpenLog), nameof(Strings.Menu_Documentation), nameof(Strings.Menu_Discord), nameof(Strings.Menu_Support), nameof(Strings.Menu_RestartAdmin)],
         [nameof(Strings.Menu_ShareClipboard)],
         [nameof(Strings.Menu_ShowPhoneNotifications), nameof(Strings.Menu_ShowTransferNotifications), nameof(Strings.Menu_SendLaptopNotifications)],

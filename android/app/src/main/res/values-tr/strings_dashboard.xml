@@ -6,7 +6,7 @@
   <string name="developer_mode_title">Geliştirici modu</string>
   <string name="developer_mode_offline">Bunu değiştirmek için bir dizüstü bilgisayara bağlanın. Ayarı dizüstü bilgisayar saklar.</string>
   <string name="widgets_layout_title">Katman düzeni</string>
-  <string name="widgets_layout_hint">Taşımak için bir katmanı sürükleyin. Düzenlemek için basılı tutun.</string>
+  <string name="widgets_layout_hint">Taşımak için bir katmanı sürükleyin. Düzenlemek için iki kez dokunun.</string>
   <string name="widget_clock">Saat</string>
   <string name="widget_system">CPU, GPU, RAM</string>
   <string name="widget_ai">Yapay zeka kullanımı</string>
@@ -19,6 +19,7 @@
   <string name="sys_down">İndirme</string>
   <string name="sys_up">Yükleme</string>
   <string name="sys_free">%1$s boş</string>
+  <string name="sys_nearly_full">Neredeyse dolu</string>
   <string name="sys_off">Dizüstü bilgisayarınızdaki Edgepad menüsünden sistem istatistiklerini açın.</string>
   <!-- Not translated: a dash in every locale. -->
   <string name="ai_win_week">Hafta</string>
@@ -74,7 +75,7 @@
   <string name="phone_thermal_critical">Kritik</string>
   <string name="net_speed_start">Hızı test et</string>
   <string name="net_speed_stop">Durdur</string>
-  <string name="net_speed_running">Test ediliyor…</string>
+  <string name="net_speed_running">Test ediliyor, durdurmak için dokunun</string>
   <string name="net_speed_failed">Test tamamlanmadı</string>
   <string name="net_speed_stopped">Durduruldu</string>
   <string name="net_unit_down">Mbps indirme</string>

@@ -21,7 +21,7 @@ const install = {
   "docs.install.windowsStep2":
     "Eseguilo. Non è firmato digitalmente, quindi prima chiede SmartScreen: scegli **Ulteriori informazioni**, poi **Esegui comunque**.",
   "docs.install.windowsStep3":
-    "Sta nell’area di notifica. Il menu, dall’alto in basso: se un telefono è connesso, **Aggiornamento disponibile** quando ce n’è uno, una riga per qualunque cosa richieda la tua attenzione (come **Consenti tramite Firewall di Windows…**), poi **Connessioni Wi-Fi e USB**, **Condividi appunti**, **Avvia con Windows**, **Macro…**, **Sicurezza…**, **Documentazione**, **Apri il log** e **Esci da Edgepad**. Ha anche **Invia un file**, **Cronologia degli appunti**, **Integrazioni…** e **Riavvia come amministratore**, che permette all’input di raggiungere le finestre con privilegi elevati.",
+    "Vive nell’area di notifica, e il suo menu è l’app. Mostra se un telefono è collegato e ciò che richiede attenzione, poi le azioni (**Mostra lo schermo del telefono**, **Mostra la fotocamera del telefono**, **Invia**, **Cronologia appunti**, **Macro…**), ciò che è condiviso col telefono (**Fotocamere**, **Appunti**, **Notifiche**), l’accoppiamento e **Connessioni**, **Integrazioni** e **Impostazioni**, e **Esci da Edgepad**.",
   "docs.install.windowsUpdateP":
     "L’app si aggiorna sul posto: controlla l’elenco firmato degli hash dei file della versione, poi sostituisce se stessa. Eseguire a mano un {file} più recente chiede alla copia in esecuzione di uscire e ne prende il posto. Avviare due volte la stessa versione mostra «Edgepad è già in esecuzione» e la seconda copia esce.",
   "docs.install.vigemNoteLabel": "Facoltativo: ViGEmBus, per il gamepad",
@@ -45,7 +45,7 @@ const install = {
   "docs.install.macAfterUpdateNote":
     "La firma è ad hoc, quindi macOS tratta ogni nuova versione come un’app diversa e l’autorizzazione per l’input va concessa di nuovo dopo un aggiornamento.",
   "docs.install.macTestingNote":
-    "L’app per Mac è stata compilata e testata con unit test in CI, ma non è ancora stata eseguita su un Mac vero, e non ha un controller virtuale. Mostra In riproduzione e la posizione per Musica e Spotify. Offre Connessioni Wi-Fi; l’USB non è supportato lì. Il README elenca che cosa è diverso.",
+    "L’app per Mac è compilata e sottoposta a test unitari in CI ed è stata usata poco su hardware reale; non ha un controller virtuale. Mostra il brano in riproduzione e la posizione per Musica e Spotify. Offre connessioni Wi-Fi; USB non è supportato lì. Il README elenca le differenze.",
   "docs.install.linuxBadge": "Linux a 64 bit con BlueZ",
   "docs.install.linuxStep1": "Scarica {file} e controllalo rispetto a {sums}.",
   "docs.install.linuxStep1WithArm":
@@ -64,7 +64,7 @@ const install = {
     "L’app è un unico file autonomo, quindi non serve installare .NET. Le servono BlueZ per il Bluetooth, `wpctl` (PipeWire) o `pactl` per il righello del volume, systemd-logind per Blocca e la luminosità, e `xdg-open` per le macro che aprono un file, una cartella o un indirizzo web e per Apri il log e Documentazione. `wl-copy` su Wayland o `xclip` su X11 è facoltativo, per digitare testo che non sia ASCII semplice. GNOME ha bisogno dell’estensione AppIndicator per mostrare l’icona nell’area di notifica.",
   "docs.install.linuxTestingNote":
     "Su Wayland, annota gira sotto XWayland e il compositor può ignorare la sua richiesta di stare sempre in primo piano, quindi funziona come meglio può: il telefono mostra il riquadro Annota solo quando può funzionare. Le scorciatoie per Visualizzazione attività, mostra desktop, ricerca, notifiche e cambio di desktop cambiano da desktop a desktop; le tabelle per GNOME e KDE sono state scritte a memoria e non sono verificate, e su qualsiasi altro desktop quelle azioni non fanno nulla. Il file `docs/LINUX.md` nel repository elenca tutto ciò che non è stato visto funzionare.",
-  "docs.install.phoneVersionBadge": "Android 10 o successivo",
+  "docs.install.phoneVersionBadge": "Android 9 o successivo",
   "docs.install.phoneStep1":
     "Scarica {file} sul telefono e aprilo. Se il browser avverte che questo tipo di file può danneggiare il dispositivo, tocca **Scarica comunque**.",
   "docs.install.phoneStep2":

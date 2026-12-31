@@ -405,6 +405,22 @@ public sealed class BlobTests
     }
 
     [Fact]
+    public void ACopiedPictureGoesByItselfOnlyWhileTheScreenMayBeSeen()
+    {
+        var shut = new ClipboardSync(surface, Sender(), () => true, CancellationToken.None, () => now, (_, work) => work())
+        {
+            ImagesAllowed = () => false,
+        };
+        shut.SetShared(1);
+        surface.Current = new ClipboardContent(BlobKind.ClipImage, B);
+
+        shut.LocalChanged();
+        Settle();
+
+        Assert.Empty(wire);
+    }
+
+    [Fact]
     public void SensitiveContentIsNeverSent()
     {
         sync.SetShared(1);

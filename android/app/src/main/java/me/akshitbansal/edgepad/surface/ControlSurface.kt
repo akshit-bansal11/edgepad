@@ -15,6 +15,7 @@ import android.os.Bundle
 import android.os.SystemClock
 import android.text.StaticLayout
 import android.text.TextPaint
+import android.util.Log
 import android.util.TypedValue
 import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
@@ -45,6 +46,10 @@ import me.akshitbansal.edgepad.protocol.Frame
 import me.akshitbansal.edgepad.screens.Carry
 import me.akshitbansal.edgepad.screens.askText
 import me.akshitbansal.edgepad.stateDescriptionCompat
+import me.akshitbansal.edgepad.video.Quiet
+import java.util.IdentityHashMap
+
+private val dialCancelled = Quiet { SystemClock.uptimeMillis() }
 
 /**
  * The control surface: a ruler at each corner that holds a dial, the media pieces wherever the user put
@@ -90,34 +95,13 @@ class ControlSurface(
     internal val backdrop =
         Backdrop(settings, density, palette.background).also { it.load(this) { (context as? Activity)?.recreate() } }
 
-    // The colour the controls are drawn in, its dimmed forms, and the accent for what is live. On the theme's
-    // own background they are the theme's; on a colour, gradient or image, whichever of white or black and of
-    // the two themes' accents reads on it. A control colour the user chose is both ink and accent.
-    private val controlColor = settings.controlColor
-    internal val ink =
-        controlColor ?: when {
-            backdrop.themed -> palette.ink
-            backdrop.isDark -> Color.WHITE
-            else -> Color.BLACK
-        }
-    internal val accent =
-        controlColor ?: when {
-            backdrop.themed -> palette.accent
-
-            // The palette holds only the theme in use; a colour, gradient or image picks by its own lightness.
-            backdrop.isDark -> ThemeColours.DARK_ACCENT
-
-            else -> ThemeColours.LIGHT_ACCENT
-        }
-    internal val onAccent =
-        when {
-            controlColor != null -> if (backdrop.isDark) Color.BLACK else Color.WHITE
-            backdrop.themed -> palette.onAccent
-            backdrop.isDark -> ThemeColours.DARK_ON_ACCENT
-            else -> Color.WHITE
-        }
-    internal val dim = ink and RGB_MASK or DIM_ALPHA
-    internal val faint = ink and RGB_MASK or FAINT_ALPHA
+    // What the controls are drawn in over that background: see [SurfaceInks].
+    private val inks = SurfaceInks(palette, backdrop, settings.controlColor)
+    internal val ink = inks.ink
+    internal val accent = inks.accent
+    internal val onAccent = inks.onAccent
+    internal val dim = inks.dim
+    internal val faint = inks.faint
 
     /**
      * The shapes the user has drawn, decoded once here rather than on every touch. A stored set that
@@ -182,6 +166,9 @@ class ControlSurface(
     /** The mouse button the finger on a drag button holds down (TrackpadRecognizer.LEFT or RIGHT), or -1. */
     internal var dragSide = -1
     internal var pressedPill = false
+
+    /** The laptop's mouse is down on the pad or a drag button: there it does nothing until it lifts. */
+    internal var laptopOnPad = false
 
     /** The "hidden" or "locked" pill as a tap target, and a finger down on it: a tap puts the pad back (#23). */
     internal val captionHit = RectF()
@@ -329,6 +316,7 @@ class ControlSurface(
     internal val muteText = context.getString(R.string.surface_mute)
     internal val unknownText = context.getString(R.string.surface_unknown)
     internal val unavailableText = context.getString(R.string.surface_unavailable)
+    internal val dialTexts = IdentityHashMap<Dial, DialText>()
     internal val openedAt = SystemClock.elapsedRealtime()
     internal val nothingPlaying = context.getString(R.string.surface_nothing_playing)
     internal var hintLines = hintsToShow()
@@ -374,6 +362,9 @@ class ControlSurface(
     internal val keepOut = FloatArray(2)
     internal val exclusions = List(dials.size) { Rect() }
     internal val nowPlayingBox = RectF()
+
+    /** How many tile units the now-playing card is wider than designed, for a long title; see [layoutNowPlaying]. */
+    internal var nowExtra = 0f
 
     // A finger down on the now-playing card with a laptop that switches players: where it went down, and how far
     // sideways what plays follows it, the next or previous player's card coming in beside it. Each player is a card
@@ -463,6 +454,15 @@ class ControlSurface(
     internal var mediaFromFocus = false
 
     // The touch in progress.
+
+    /** The down time of the newest touch, so that a press of the laptop's can tell a finger has taken over. */
+    internal var touchDownTime = 0L
+
+    /** The pointer the touch began with: it alone holds a dial or a button. */
+    internal var leader = 0
+
+    /** A finger is on the surface, so a laptop press on a dial is not given to it. */
+    internal var fingerDown = false
     internal var activeDial = -1
     internal var lastS = 0f
     internal var buttonDown: ActionId? = null
@@ -554,6 +554,13 @@ class ControlSurface(
 
     // Low is the theme's red even under a control colour the user chose, so it is never tinted through it.
     internal val strip = BatteryStrip(context, ink, accent, dim, palette.danger)
+
+    /** While the battery list is open the strip is in it, not here. */
+    internal var stripHidden = false
+        set(value) {
+            field = value
+            invalidate()
+        }
 
     /** How far a display cutout pushed the battery strip and the button row down, in px; set in onSizeChanged. */
     internal var topShift = 0f
@@ -658,15 +665,29 @@ class ControlSurface(
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
         when (event.actionMasked) {
+            MotionEvent.ACTION_DOWN -> fingerDown = true
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> fingerDown = false
+        }
+        if (laptopOnPad && event.actionMasked != MotionEvent.ACTION_DOWN) {
+            if (event.actionMasked == MotionEvent.ACTION_UP || event.actionMasked == MotionEvent.ACTION_CANCEL) {
+                laptopOnPad = false
+                idleLater()
+            }
+            return true
+        }
+        when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
+                touchDownTime = event.downTime
+                leader = event.getPointerId(0)
                 // A blacked-out surface wakes on this touch and still acts on it, so a dial or gesture works blind.
                 wake()
                 requestUnbufferedDispatch(event)
                 // With the air mouse on, a resting finger is its clutch and must not also grip the button.
                 trackpad.holdGrips = air()?.works != true
                 trackpad.shapeHold = settings.shapeHold && !trackpadOnly
+                laptopOnPad = false
                 down(event)
-                if (onTrackpad()) air()?.clutchDown()
+                if (!laptopOnPad && onTrackpad()) air()?.clutchDown()
             }
 
             MotionEvent.ACTION_POINTER_DOWN -> {
@@ -681,14 +702,22 @@ class ControlSurface(
                 move(event)
             }
 
-            MotionEvent.ACTION_POINTER_UP -> {
-                if (onTrackpad()) {
-                    feed(TrackpadRecognizer.Action.UP, event, exclude = event.actionIndex)
-                    fingers(event, exclude = event.actionIndex)
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP -> {
+                val index = event.actionIndex
+                if (event.actionMasked == MotionEvent.ACTION_POINTER_UP) {
+                    if (onTrackpad()) {
+                        feed(TrackpadRecognizer.Action.UP, event, exclude = index)
+                        fingers(event, exclude = index)
+                    }
+                    // A dial or a button ends with the finger that began it; the rest of the touch does nothing.
+                    if (onTrackpad() || event.getPointerId(index) != leader) {
+                        invalidate()
+                        return true
+                    }
+                    laptopOnPad = true
                 }
-            }
-
-            MotionEvent.ACTION_UP -> {
+                val x = event.getX(index)
+                val y = event.getY(index)
                 idleLater()
                 airMouse?.clutchUp()
                 val top = pressedTop
@@ -701,21 +730,21 @@ class ControlSurface(
                 pressedCaption = false
                 when {
                     onCaption -> {
-                        if (captionHit.contains(event.x, event.y)) {
+                        if (captionHit.contains(x, y)) {
                             performClick()
                             undoCaption()
                         }
                     }
 
                     onPill -> {
-                        if (pillHit.contains(event.x, event.y)) {
+                        if (pillHit.contains(x, y)) {
                             performClick()
                             airOff()
                         }
                     }
 
                     onStrip -> {
-                        if (strip.hit.contains(event.x, event.y)) {
+                        if (strip.hit.contains(x, y)) {
                             performClick()
                             markOrigin(strip.hit)
                             onOpenBatteries()
@@ -725,7 +754,7 @@ class ControlSurface(
                     // performClick() is called from here rather than from up(): Android lint wants it
                     // lexically inside onTouchEvent. A finger that slid off a button opens nothing.
                     top != null -> {
-                        if (top.hit.contains(event.x, event.y)) {
+                        if (top.hit.contains(x, y)) {
                             performClick()
                             markOrigin(top.hit)
                             top.open()
@@ -739,6 +768,8 @@ class ControlSurface(
             }
 
             MotionEvent.ACTION_CANCEL -> {
+                // Something took the touch away mid-slide: an edge swipe of Android's, or the screen going.
+                if (activeDial >= 0 && dialCancelled.due("dial")) Log.w("Edgepad", "Surface: dial cancelled")
                 idleLater()
                 airMouse?.clutchUp()
                 cancelTouches(event.eventTime)
@@ -906,9 +937,6 @@ class ControlSurface(
 
     internal fun dp(value: Float): Float = value * density
 
-    /** A now-playing dp, at that piece's size. */
-    internal fun nowPx(value: Float): Float = value * density * nowLook.scale
-
     private fun sp(value: Float): Float =
         TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, value, resources.displayMetrics)
 
@@ -927,13 +955,10 @@ class ControlSurface(
         const val SKIP_GAP_DP = 52f
         const val NOW_PLAYING_WIDTH_DP = 280f
         const val NOW_PLAYING_HEIGHT_DP = 52f
-        const val LOGO_DP = 40f
 
         /** The caption pill's fill and padding. */
         private const val CAPTION_TINT_ALPHA = 0.14f
         internal const val CAPTION_PAD_X_DP = 14f
-
-        private const val FAINT_ALPHA = 0x40000000
 
         /** How long region select waits for its drag before the pad goes back to clicking on taps. */
         private const val SELECT_MS = 30_000L
@@ -991,4 +1016,44 @@ enum class PadMode {
 
     /** The trackpad refuses every touch, so a palm or a pocket does nothing. Dials and media stay live. */
     PAD_LOCKED,
+}
+
+/**
+ * The colour the controls are drawn in over [backdrop], its dimmed forms, and the accent for what is live. On the
+ * theme's own background they are the theme's; on a colour, gradient or image, whichever of white or black and of the
+ * two themes' accents reads on it. A control colour the user chose is both ink and accent.
+ */
+internal class SurfaceInks(
+    palette: Palette,
+    backdrop: Backdrop,
+    control: Int?,
+) {
+    val ink =
+        control ?: when {
+            backdrop.themed -> palette.ink
+            backdrop.isDark -> Color.WHITE
+            else -> Color.BLACK
+        }
+    val accent =
+        control ?: when {
+            backdrop.themed -> palette.accent
+
+            // The palette holds only the theme in use; a colour, gradient or image picks by its own lightness.
+            backdrop.isDark -> ThemeColours.DARK_ACCENT
+
+            else -> ThemeColours.LIGHT_ACCENT
+        }
+    val onAccent =
+        when {
+            control != null -> if (backdrop.isDark) Color.BLACK else Color.WHITE
+            backdrop.themed -> palette.onAccent
+            backdrop.isDark -> ThemeColours.DARK_ON_ACCENT
+            else -> Color.WHITE
+        }
+    val dim = ink and RGB_MASK or DIM_ALPHA
+    val faint = ink and RGB_MASK or FAINT_ALPHA
+
+    private companion object {
+        const val FAINT_ALPHA = 0x40000000
+    }
 }

@@ -2,6 +2,7 @@
 <resources>
   <string name="hid_entry">Utiliser comme clavier et souris Bluetooth</string>
   <string name="hid_title">Clavier et souris</string>
+  <string name="hid_opening">Ouverture du Bluetooth…</string>
   <string name="hid_target_tv">TV</string>
   <string name="hid_steps_windows">Touchez Rendre visible. Sur le PC, ouvrez Paramètres, Bluetooth et appareils, Ajouter un appareil, Bluetooth, puis choisissez ce téléphone.</string>
   <string name="hid_steps_mac">Touchez Rendre visible. Sur le Mac, ouvrez Réglages Système, Bluetooth, puis cliquez sur Se connecter à côté de ce téléphone.</string>

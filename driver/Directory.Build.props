@@ -1,0 +1,6 @@
+<!-- The WDK and SDK from the packages in packages.config. Also keeps the repository's .NET properties out of this folder. -->
+<Project>
+  <Import Project="$(MSBuildThisFileDirectory)packages\Microsoft.Windows.WDK.x64.10.0.28000.3231\build\native\Microsoft.Windows.WDK.x64.props" />
+  <Import Project="$(MSBuildThisFileDirectory)packages\Microsoft.Windows.SDK.CPP.x64.10.0.28000.3231\build\native\Microsoft.Windows.SDK.cpp.x64.props" />
+  <Import Project="$(MSBuildThisFileDirectory)packages\Microsoft.Windows.SDK.CPP.10.0.28000.3231\build\native\Microsoft.Windows.SDK.cpp.props" />
+</Project>

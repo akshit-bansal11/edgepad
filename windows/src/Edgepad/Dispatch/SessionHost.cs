@@ -61,7 +61,7 @@ internal sealed class SessionHost(
     // Joined at exit so the session's own cleanup, which releases held keys and buttons, gets to run.
     private static readonly TimeSpan ExitGrace = TimeSpan.FromSeconds(2);
 
-    private readonly Admission<Session> admission = new() { TakesGuest = takesGuest ?? (() => false) };
+    private readonly Admission<Session> admission = Admission<Session>.For(trust, takesGuest ?? (() => false), session => session.HangUp());
 
     // The one Wi-Fi Direct group this laptop hosts for a big transfer. Holds nothing until a phone asks.
     private readonly DirectHost direct = new(new WindowsDirectRadio());
@@ -189,7 +189,7 @@ internal sealed class SessionHost(
             // controller belongs to the connection for the same reason and one more: it is a device plugged
             // into Windows for as long as the phone that asked for it is there, and no longer.
             var injector = new InputInjector();
-            var pad = new VirtualPad();
+            var pad = new VirtualPad(prompts: PromptGate.Shared);
 
             // The annotation layer too: strokes are one phone's, and the layer goes when that phone does. It is
             // drawn on the UI thread, which a connection's thread is not, so it is handed the tray's context.
@@ -203,6 +203,7 @@ internal sealed class SessionHost(
 
             // CONTROL 15 counts only from the connected phone, never from a candidate or a replaced one still unwinding.
             var own = session;
+            own.PlaceFree = () => admission.MayPromote(own);
             dispatcher.AutoLock = on =>
             {
                 if (ReferenceEquals(Live(), own))
@@ -485,7 +486,7 @@ internal sealed class SessionHost(
         onEnded(() =>
         {
             var bluetoothGuest = admission.IsGuest(session) && !session.OnNetwork;
-            return admission.Ended(session) || bluetoothGuest;
+            return admission.Ended(session, lost: !session.SaidGoodbye && !session.HungUp) || bluetoothGuest;
         });
         if (wasConnected)
         {

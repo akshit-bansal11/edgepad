@@ -5,7 +5,7 @@ const home = {
   "hero.pill": "Telefon · Bluetooth, Wi-Fi, USB · Windows, Mac, Linux",
   "hero.title": "Twój laptop z drugiego końca pokoju.",
   "hero.lede":
-    "Edgepad zamienia telefon z Androidem w touchpad, pilot multimedialny i panel sterowania dla laptopa z systemem Windows, Mac lub Linux – przez bezpośrednie połączenie Bluetooth bez pośredników; Wi-Fi i USB są opcjonalne. Urządzenia parują się raz, tak jak słuchawki, a potem komunikują się bezpośrednio.",
+    "Edgepad zamienia telefon z Androidem w touchpad, pilota multimediów i panel sterowania laptopem z Windows, macOS lub Linuksem, przez bezpośrednie łącze Bluetooth bez niczego pośrodku; Wi-Fi i USB są opcjonalne. Parujesz je raz, jak słuchawki, a potem rozmawiają bezpośrednio. Przez Wi-Fi lub USB każde może też pokazać ekran drugiego albo użyć jego aparatu, tam gdzie laptop to obsługuje.",
   "hero.download": "Pobierz",
   "hero.docs": "Czytaj dokumentację",
   "hero.source": "Kod źródłowy",
@@ -20,12 +20,12 @@ const home = {
   "facts.protocol": "Protokół",
   "facts.protocolValue": "Wersja {protocol}",
   "facts.phone": "Telefon",
-  "facts.phoneValue": "Kotlin, Android 10+",
+  "facts.phoneValue": "Kotlin, Android 9+",
   "facts.laptop": "Laptop",
   "facts.laptopValue": "Windows, Mac i Linux",
 
   "demo.eyebrow": "Demo, 2:35",
-  "demo.title": "Wszystkie funkcje w niespełna trzy minuty.",
+  "demo.title": "Przegląd wcześniejszej wersji w niecałe trzy minuty.",
   "demo.captions": "Angielski (taki sam jak napisy na ekranie)",
   "demo.fallback": "Pobierz film demo",
   "demo.chaptersNav": "Rozdziały demo",
@@ -39,7 +39,6 @@ const home = {
   "demo.chapter.developers": "Dla programistów",
   "demo.chapter.small": "Drobiazgi",
   "demo.chapter.straight": "Bez ogródek",
-  "demo.chapter.next": "Co dalej",
   "demo.chapter.get": "Pobierz",
 
   "setup.eyebrow": "Stanowisko autora",
@@ -72,7 +71,7 @@ const home = {
     "Pełna klawiatura ekranowa. Przytrzymaj lub stuknij klawisze modyfikujące. Otwiera się poziomo.",
   "feature.files.title": "Wysyłanie plików",
   "feature.files.body":
-    "Przesyłaj plik lub folder w obie strony – bez limitu rozmiaru przez Wi-Fi i USB oraz do 2 GB przez Bluetooth – z menu Sterowanie › Wyślij plik, z arkusza udostępniania albo z obszaru powiadomień na laptopie i menu Wyślij do. Wiele plików trafia po kolei, a przerwany transfer jest wznawiany.",
+    "Przenoś plik lub folder w obie strony, dowolnej wielkości przez Wi-Fi i USB i do 2 GB przez Bluetooth: z Sterowanie › Wyślij, z menu udostępniania albo z zasobnika i „Wyślij do” na laptopie. Wiele plików idzie po kolei, a przerwany transfer się wznawia.",
   "feature.presenter.title": "Prezenter i wskaźnik laserowy",
   "feature.presenter.body":
     "Następny i poprzedni slajd z telefonu, także przyciskami głośności. Panel lasera wyświetla czerwoną kropkę na ekranie laptopa i nie zostawia żadnych śladów.",
@@ -84,10 +83,10 @@ const home = {
     "Ostatnie skopiowane elementy z laptopa i telefonu. Stuknij jeden, aby wysłać go ponownie. W systemie Windows skrót Win+Alt+V otwiera również panel schowka.",
   "feature.overlays.title": "Nakładki",
   "feature.overlays.body":
-    "Zegar, statystyki, sieć i teraz odtwarzane wyświetlają się za touchpadem i nigdy nie przechwytują dotyku – każda nakładka w co najmniej 10 stylach. Ustawienia powierzchni sterowania › Wyświetlanie › Nakładki.",
+    "Zegar, statystyki, sieć i teraz odtwarzane leżą za touchpadem i nigdy nie przechwytują dotyku, każde w co najmniej 10 stylach. Ustawienia › Wygląd i działanie › Nakładki.",
   "feature.profiles.title": "Profile aplikacji",
   "feature.profiles.body":
-    "Suwaki i gesty przełączają się zależnie od aplikacji na wierzchu na laptopie. Domyślnie wyłączone. Windows, Mac i Linux na X11.",
+    "Suwaki i gesty zmieniają się wraz z aplikacją na pierwszym planie laptopa. Profile automatyczne są domyślnie włączone. Windows, macOS i Linux z X11.",
   "feature.airMouse.title": "Mysz powietrzna",
   "feature.airMouse.body":
     "Przechylaj telefon, aby przesuwać wskaźnik, gdy palec spoczywa na touchpadzie. Zatrzymuje się po oderwaniu palca.",
@@ -105,8 +104,8 @@ const home = {
     "Telefon oferuje opcje Później i Pomiń tę wersję. Wersje na Windows, Mac i Linux sprawdzają podpisaną listę sum kontrolnych plików przed zastąpieniem samej aplikacji.",
   "feature.notifications.title": "Powiadomienia z laptopa",
   "feature.notifications.body":
-    "Wyświetlaj powiadomienia z laptopa na telefonie. Domyślnie wyłączone; na razie tylko na Linuxie.",
-  "feature.ai.title": "Dla programistów: ekran AI",
+    "Pokazuj na telefonie powiadomienia laptopa z Windows lub Linuksem, a na laptopie powiadomienia telefonu. Oba są wyłączone, dopóki ich nie włączysz.",
+  "feature.ai.title": "Dla programistów: ekran dewelopera",
   "feature.ai.body":
     "Opcjonalny, wyłączony do czasu połączenia w oknie Integracje na laptopie. Sprawdzaj limity i wydatki dla sesji Claude Code, Codex, Gemini CLI i OpenCode oraz zatwierdzaj ich prośby z telefonu.",
   "feature.uses.title": "Z czego korzysta Edgepad",
@@ -149,7 +148,7 @@ const home = {
   "how.eyebrow": "Jak to działa",
   "how.title": "Dwa programy, jedno połączenie, nic pośrodku.",
   "how.lede":
-    "Alternatywy to albo pilot wysyłający tylko klawisze multimedialne, albo aplikacja zdalnego pulpitu, która przesyła cały ekran i wymaga konta oraz czasu odpowiedzi sieci, żeby zmienić głośność. Edgepad nie jest żadną z nich.",
+    "Zwykłe alternatywy to aplikacja-pilot, która wysyła tylko klawisze multimedialne, albo zdalny pulpit, który chce konta i serwera, żeby zmienić głośność. Edgepad to przede wszystkim powierzchnia sterowania: podgląd ekranu i kamery to dodatki między twoimi dwoma urządzeniami.",
   "how.pair.title": "Sparuj raz, jak słuchawki",
   "how.pair.body":
     "Sparuj telefon w ustawieniach Bluetooth laptopa i potwierdź kod po obu stronach. Nie ma żadnego konta. Wi-Fi i USB są opcjonalne, wyłączone do czasu włączenia w menu laptopa i korzystają z jednorazowego kodu parowania. Laptop pyta raz „Zaufać: NAZWA?”; telefon możesz później zapomnieć w oknie Zabezpieczenia….",
@@ -174,7 +173,7 @@ const home = {
     "Ramki trafiają do laptopa. Głośność, wyciszenie, jasność i odtwarzane multimedia wracają z powrotem.",
 
   "figure.label":
-    "Powierzchnia sterowania telefonu: suwak w każdym z czterech rogów, trzy przyciski na górze, elementy multimediów na środku i touchpad wypełniający resztę.",
+    "Powierzchnia sterowania na telefonie: suwak w każdym z czterech rogów, cztery przyciski u góry, elementy multimediów pośrodku i touchpad na całej reszcie.",
   "figure.title": "Powierzchnia sterowania telefonu",
   "figure.volume": "GŁOŚ",
   "figure.brightness": "JASN",
@@ -189,13 +188,13 @@ const home = {
   "limits.link":
     "Domyślnym połączeniem jest Bluetooth, więc oba urządzenia muszą go mieć, a zasięg nie obejmuje innego pokoju ani internetu. Połączenia Wi-Fi i USB są opcjonalne, sprawdzone z jednym telefonem z Androidem i jednym laptopem z Windows, nie z komputerem Mac ani laptopem z Linuksem.",
   "limits.testing":
-    "Wersje na Mac i Linux są nadal w fazie testów. Korzystasz z nich na własne ryzyko. Wersja 5.0.0 była sprawdzona na telefonie z Androidem i laptopie z Windows; aplikacje na Mac i Linux przechodzą testy automatyczne w CI i nie zostały potwierdzone na fizycznym urządzeniu, a kompilacja Linux arm64 nigdy nie była na takim uruchomiona.",
+    "Mac i Linux są wciąż testowane. Używasz na własne ryzyko. Aplikacje na telefon z Androidem i laptop z Windows były używane na prawdziwych urządzeniach; aplikacje na Maca i Linuksa sprawdzają głównie testy automatyczne w CI, a wersja Linux arm64 nigdy nie działała na urządzeniu.",
   "limits.release":
-    "Telefon i laptop muszą pochodzić z tego samego wydania. Wersja 5.x odrzuca wersję 4.x i informuje, którą stronę zaktualizować.",
+    "Telefon i laptop muszą pochodzić z tego samego wydania. Połowa 6.x używa protokołu 7, odrzuca starszą i mówi, którą stronę zaktualizować.",
   "limits.system":
-    "Niektóre funkcje zależą od systemu: powiadomienia z laptopa działają tylko na Linuxie, profile aplikacji na Windows, Mac i Linux na X11, a panel schowka Win+Alt+V w systemie Windows.",
+    "Niektóre funkcje zależą od systemu: telefon pokazuje powiadomienia laptopa tylko z Windows i Linuksa, na Androidzie 9 telefon nie może przesyłać dźwięku na laptop, profile aplikacji działają w Windows, macOS i Linuksie z X11, a panel schowka Win+Alt+V jest w Windows. W Windows 10 kamera internetowa jest widoczna dla Zoom, Teams i przeglądarek, ale nie dla aplikacji Aparat systemu Windows.",
   "limits.requirements":
-    "Aplikacja na laptop wymaga systemu Windows 10 w wersji 2004 lub nowszej (64-bitowego), macOS 13 lub nowszego albo 64-bitowego Linuxa z BlueZ. Aplikacja na telefon wymaga Androida 10 lub nowszego.",
+    "Aplikacja na laptop wymaga systemu Windows 10 w wersji 2004 lub nowszej (64-bitowego), macOS 13 lub nowszego albo 64-bitowego Linuxa z BlueZ. Aplikacja na telefon wymaga Androida 9 lub nowszego.",
   "limits.unsigned":
     "Plik Edgepad.exe nie jest podpisany certyfikatem kodu, więc przy pierwszym uruchomieniu SmartScreen wyświetli ostrzeżenie.",
   "limits.gamepad":
@@ -242,7 +241,7 @@ const home = {
   "get.laptopStep4":
     "Opcjonalnie: zainstaluj ViGEmBus, jeśli chcesz, aby gamepad działał jak prawdziwy kontroler. Wszystko inne działa bez niego.",
   "get.phone": "Telefon",
-  "get.phoneRequirement": "Android 10+",
+  "get.phoneRequirement": "Android 9+",
   "get.phoneStep1":
     "Pobierz i otwórz. Jeśli przeglądarka lub Android wyświetli ostrzeżenie, zezwól: Pobierz mimo to, następnie Ustawienia, aby zezwolić na instalację, a jeśli zapyta Play Protect – Zainstaluj mimo to.",
   "get.phoneStep2":

@@ -2,7 +2,7 @@ namespace Edgepad.Trust;
 
 /// <summary>
 /// Keeps the trust and security files to their owner on Unix, as the Mac app does (0700 folders, 0600 files).
-/// On Windows the per-user %APPDATA% folder already is, so every method there is the plain call.
+/// On Windows the per-user %LOCALAPPDATA% folder already is, so every method there is the plain call.
 /// </summary>
 internal static class PrivateStorage
 {

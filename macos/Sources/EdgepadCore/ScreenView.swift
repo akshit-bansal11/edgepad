@@ -18,10 +18,14 @@ public enum CaptureEvent {
 public protocol ScreenCapturing: AnyObject {
     /// Whether any picture has arrived.
     var hasPicture: Bool { get }
+    /// Whether a picture not yet sent is waiting.
+    var changed: Bool { get }
     /// Feeds the encoder the newest picture: one not yet sent, or with `keyframe` the one held. False when there is
     /// nothing to encode. An accepted picture is answered by exactly one event.
     func encode(keyframe: Bool) -> Bool
     func setBitrate(_ bitsPerSecond: Int)
+    /// Changes the rate of the running capture and encoder; neither is made again.
+    func setFps(_ fps: Int)
     func stop()
 }
 
@@ -49,7 +53,7 @@ public protocol ScreenShare: AnyObject {
     func every(milliseconds: Int, _ body: @escaping () -> Void) -> () -> Void
     func showPanel(phone: String, onStop: @escaping () -> Void) -> ViewerPanel
     func capture(
-        _ display: ScreenDisplay, width: Int, height: Int, bitrate: Int,
+        _ display: ScreenDisplay, width: Int, height: Int, fps: Int, bitrate: Int,
         events: @escaping (CaptureEvent) -> Void
     ) -> ScreenCapturing
 }
@@ -57,8 +61,9 @@ public protocol ScreenShare: AnyObject {
 /// One phone watching this Mac's screen over its media socket, the twin of the Windows `ScreenStreamer`. Nothing is
 /// captured until the panel saying who is watching is on screen, nor while the Mac is locked. Main thread only.
 public final class ScreenView {
-    private static let fps = 30
-    private static let tickMs = 10
+    /// Short enough to pace 120 pictures a second.
+    private static let tickMs = 4
+    private static let logMs = 5000
     private static let aliveMs = 1000
     private static let requestWaitMs = 10_000
     private static let panelWaitMs = 2000
@@ -73,7 +78,6 @@ public final class ScreenView {
     private let phone: String
     /// Whether the owner has pressed Stop in this session, and the press itself.
     private let stopped: () -> Bool
-    private let stop: () -> Void
     /// Told whether Screen Recording turned out to be refused.
     private let permission: (Bool) -> Void
 
@@ -84,7 +88,17 @@ public final class ScreenView {
     private var buffer: [UInt8] = []
     private var cancelTimer: (() -> Void)?
     private var window = SendWindow()
-    private var pacer = FramePacer(period: 1000.0 / Double(ScreenView.fps))
+    private var rate = FrameRate()
+    /// The rate and bit rate the capture was last given.
+    private var applied = (fps: 0, bitrate: 0)
+    private var pacer = FramePacer(period: 0)
+    /// Counts each picture left out once.
+    private var leftOut = FramePacer(period: 0)
+    /// The rate the last CONFIG said.
+    private var configuredFps = 0
+    private var loggedAt = 0
+    private var logged = (sent: 0, waited: 0, encoded: 0)
+    private var encoding = 0
     private var panel: ViewerPanel?
     private var capture: ScreenCapturing?
     /// Moved on with each capture, so a dropped one's late events are ignored.
@@ -97,7 +111,6 @@ public final class ScreenView {
     /// When the stream started; nil until it has.
     private var captureStarted: Int?
     private var encodingSince: Int?
-    private var bitrate = SendWindow.startBitrate
     private var delay = ScreenView.unknownDelay
     private var nextAlive: Int
     private var wantKey = false
@@ -107,14 +120,13 @@ public final class ScreenView {
 
     public init(
         share: ScreenShare, transport: Transport, input: InputSink, phone: String, stopped: @escaping () -> Bool,
-        stop: @escaping () -> Void, permission: @escaping (Bool) -> Void
+        permission: @escaping (Bool) -> Void
     ) {
         self.share = share
         self.transport = transport
         self.input = input
         self.phone = phone
         self.stopped = stopped
-        self.stop = stop
         self.permission = permission
         openedAt = share.now()
         nextAlive = openedAt
@@ -144,11 +156,19 @@ public final class ScreenView {
         switch record.type {
         case .ack:
             let seq = UInt32(truncatingIfNeeded: MediaWire.number(record.payload[...]))
-            if let taken = window.ack(seq, share.now()) {
-                delay = min(taken, Self.unknownDelay - 1)
+            let now = share.now()
+            if let taken = window.ack(seq, now) {
+                delay = min(taken.delay, Self.unknownDelay - 1)
+                rate.acked(roundTrip: taken.roundTrip)
             }
+        case .rate:
+            // Its values were checked as the record was read.
+            rate.choose(maxFps: Int(record.payload[0]), fixed: record.payload[1] == 1)
         case .keyframe:
             wantKey = true
+        case .sound:
+            // This Mac never offers its sound, so there is nothing to start or stop.
+            break
         default:
             throw MediaWire.Refused()
         }
@@ -160,7 +180,7 @@ public final class ScreenView {
         guard Self.asked.contains(width), Self.asked.contains(height) else { throw MediaWire.Refused() }
         maxSize = (width, height)
         requestedAt = share.now()
-        // A view opened after Stop is told so and closed, with nothing started.
+        // A view whose session is gone is told so and closed, with nothing started.
         guard !stopped() else {
             finish(.stopped)
             return
@@ -178,9 +198,8 @@ public final class ScreenView {
     /// Whether the panel is up, so the menu can offer its Stop too.
     public var isShowing: Bool { panel != nil && !isOver }
 
-    /// Stop, in the click itself: the session remembers it whatever becomes of this socket.
+    /// Stop, in the click itself. It ends this view only.
     public func stopPressed() {
-        stop()
         finish(.stopped)
     }
 
@@ -289,14 +308,20 @@ public final class ScreenView {
             return
         }
 
-        let next = window.nextBitrate(now)
-        if next != bitrate {
-            bitrate = next
-            capture.setBitrate(next)
-        }
+        rate.limit(screen: display.fps)
+        rate.judge(now)
+        apply(capture)
+        log(now)
 
         let at = Double(now)
-        guard encodingSince == nil, window.canSend, pacer.due(at) else { return }
+        guard window.inFlight < rate.inFlight else {
+            if capture.changed && leftOut.due(at) {
+                rate.missed()
+                leftOut.took(at)
+            }
+            return
+        }
+        guard encodingSince == nil, pacer.due(at) else { return }
         // Set first: the event may come back before `encode` returns.
         let key = wantKey
         encodingSince = now
@@ -309,13 +334,46 @@ public final class ScreenView {
         }
     }
 
+    private func apply(_ capture: ScreenCapturing) {
+        if rate.fps != applied.fps {
+            applied.fps = rate.fps
+            pacer = FramePacer(period: 1000.0 / Double(rate.fps))
+            leftOut = pacer
+            capture.setFps(rate.fps)
+            // The new CONFIG goes out before a keyframe, on a still screen too.
+            wantKey = true
+        }
+        if rate.bitrate != applied.bitrate {
+            applied.bitrate = rate.bitrate
+            capture.setBitrate(rate.bitrate)
+        }
+    }
+
+    private func log(_ now: Int) {
+        let elapsed = now - loggedAt
+        guard elapsed >= Self.logMs else { return }
+        loggedAt = now
+        guard logged.sent > 0 else { return }
+        Log.write(
+            "Screen view: \(logged.sent * 1000 / elapsed) pictures a second, step \(rate.fps), "
+                + "\(rate.bitrate / 1000) kbit/s, round trip \(rate.roundTrip) ms, "
+                + "wait \(logged.waited / logged.sent) ms, encode \(logged.encoded / logged.sent) ms")
+        logged = (0, 0, 0)
+    }
+
     private func start(_ display: ScreenDisplay, _ maxSize: (width: Int, height: Int), _ now: Int) {
         size = FrameFit.fit(display.pixelWidth, display.pixelHeight, maxSize.width, maxSize.height)
         generation += 1
         let mine = generation
         wantKey = true
         captureStarted = nil
-        capture = share.capture(display, width: size.width, height: size.height, bitrate: bitrate) {
+        rate.limit(screen: display.fps)
+        applied = (rate.fps, rate.bitrate)
+        pacer = FramePacer(period: 1000.0 / Double(rate.fps))
+        leftOut = pacer
+        capture = share.capture(
+            display, width: size.width, height: size.height, fps: rate.fps, bitrate: rate.bitrate
+        ) {
             [weak self] event in
             guard let self, !self.isOver, self.generation == mine else { return }
             self.take(event)
@@ -325,6 +383,10 @@ public final class ScreenView {
     private func take(_ event: CaptureEvent) {
         switch event {
         case .unit(let unit, let capturedAt):
+            if let since = encodingSince {
+                encoding = max(0, share.now() - since)
+                rate.worked(encoding)
+            }
             encodingSince = nil
             deliver(unit, capturedAt)
         case .dropped:
@@ -356,21 +418,28 @@ public final class ScreenView {
             return
         }
         let key = AnnexB.holds(5, unit)
-        if !live {
-            // A new capture's first unit is its first keyframe; anything else cannot be decoded.
+        if !live || configuredFps != rate.fps {
+            // A new capture's first unit is its first keyframe; anything else cannot be decoded. A new rate also
+            // starts on one.
             guard key else {
                 wantKey = true
                 return
             }
+            configuredFps = rate.fps
             send(
                 .config,
                 MediaWire.littleEndian(UInt16(size.width)) + MediaWire.littleEndian(UInt16(size.height))
-                    + [UInt8(Self.fps)])
-            send(.state, [MediaCode.live.rawValue])
+                    + [UInt8(configuredFps)])
+            if !live {
+                send(.state, [MediaCode.live.rawValue])
+            }
             guard !isOver else { return }
             live = true
         }
-        let seq = window.sent(capturedAt)
+        let now = share.now()
+        rate.sent()
+        logged = (logged.sent + 1, logged.waited + max(0, now - capturedAt - encoding), logged.encoded + encoding)
+        let seq = window.sent(captured: capturedAt, now: now)
         var payload = MediaWire.littleEndian(seq)
         payload.append(key ? 1 : 0)
         payload += MediaWire.littleEndian(UInt16(delay))

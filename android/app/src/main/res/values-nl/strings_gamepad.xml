@@ -8,6 +8,7 @@
   <string name="gamepad_preset_shooter">Shooter</string>
   <string name="gamepad_layout_section">Indelingen</string>
   <string name="gamepad_description">Gamecontroller voor de laptop. Knoppen en triggers kun je dubbeltikken; sticks en D-pad werken alleen met aanraking.</string>
+  <string name="gamepad_player_two">Speler 2: er is een andere telefoon verbonden</string>
   <string name="gamepad_node_dpad">D-pad</string>
   <string name="gamepad_node_stick">Stick</string>
   <string name="gamepad_node_button">Knop</string>
@@ -43,6 +44,7 @@
   <string name="gamepad_bind_stick_right">Rechterstick</string>
   <string name="gamepad_bind_trigger_left">Linkertrigger</string>
   <string name="gamepad_bind_trigger_right">Rechtertrigger</string>
+  <string name="gamepad_bind_look">Rondkijken met de muis</string>
   <string name="gamepad_bind_keys">Toets op het toetsenbord</string>
   <string name="gamepad_bind_key_up">Toets voor omhoog</string>
   <string name="gamepad_bind_key_down">Toets voor omlaag</string>

@@ -115,9 +115,13 @@ fun AlertDialog.Builder.showOver(owner: View) {
     openOver(owner)
 }
 
-/** As [showOver], for a caller that shapes the dialog's window once it is up. */
+/** As [showOver], for a caller that shapes the dialog's window once it is up. Not [grow] fades it in where it is. */
 @Suppress("DEPRECATION")
-fun AlertDialog.Builder.openOver(owner: View): AlertDialog {
+fun AlertDialog.Builder.openOver(
+    owner: View,
+    grow: Boolean = true,
+    reveal: Boolean = true,
+): AlertDialog {
     val dialog = create()
     // The platform's own entrance is swapped for the carry from the tapped control (UX-32).
     dialog.window?.setWindowAnimations(0)
@@ -145,7 +149,8 @@ fun AlertDialog.Builder.openOver(owner: View): AlertDialog {
             val margin = (metrics.heightPixels * DIALOG_MARGIN).toInt()
             window.setBackgroundDrawable(InsetDrawable(frame, 0, margin, 0, margin))
         }
-        Carry.reveal(window, owner)
+        // Not [reveal]: the caller brings the window in itself.
+        if (reveal) Carry.reveal(window, owner, grow)
     }
     val closer =
         object : View.OnAttachStateChangeListener {

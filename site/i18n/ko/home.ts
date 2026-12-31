@@ -5,7 +5,7 @@ const home = {
   "hero.pill": "휴대전화 · 블루투스, Wi-Fi, USB · Windows, Mac, Linux",
   "hero.title": "멀리서도 내 노트북을 손끝으로.",
   "hero.lede":
-    "Edgepad는 중간에 아무것도 거치지 않는 직접 블루투스 연결로 Android 휴대전화를 Windows, Mac, Linux 노트북의 트랙패드, 미디어 리모컨, 컨트롤 패널로 바꿔 줘요. 원하면 Wi-Fi나 USB도 쓸 수 있어요. 헤드셋을 연결하듯 한 번만 페어링하면 그다음부터는 둘이 직접 대화해요.",
+    "Edgepad는 Android 휴대전화를 Windows, Mac, Linux 노트북의 트랙패드, 미디어 리모컨, 제어판으로 바꿔요. 중간에 아무것도 없는 직접 Bluetooth 연결이며 Wi-Fi와 USB는 선택이에요. 헤드셋처럼 한 번 페어링하면 그다음부터는 직접 통신해요. Wi-Fi나 USB로는 노트북이 지원하는 범위에서 서로의 화면을 보거나 카메라를 쓸 수도 있어요.",
   "hero.download": "다운로드",
   "hero.docs": "문서 보기",
   "hero.source": "소스 코드",
@@ -20,12 +20,12 @@ const home = {
   "facts.protocol": "프로토콜",
   "facts.protocolValue": "버전 {protocol}",
   "facts.phone": "휴대전화",
-  "facts.phoneValue": "Kotlin, Android 10 이상",
+  "facts.phoneValue": "Kotlin, Android 9 이상",
   "facts.laptop": "노트북",
   "facts.laptopValue": "Windows, Mac, Linux",
 
   "demo.eyebrow": "데모, 2:35",
-  "demo.title": "모든 기능을 3분 안에 살펴보세요.",
+  "demo.title": "이전 버전 둘러보기, 3분 이내.",
   "demo.captions": "영어(영상 속 자막과 동일)",
   "demo.fallback": "데모 영상 다운로드",
   "demo.chaptersNav": "데모 챕터",
@@ -39,7 +39,6 @@ const home = {
   "demo.chapter.developers": "개발자용",
   "demo.chapter.small": "작은 디테일",
   "demo.chapter.straight": "솔직한 이야기",
-  "demo.chapter.next": "다음",
   "demo.chapter.get": "다운로드",
 
   "setup.eyebrow": "개발자의 데스크",
@@ -72,7 +71,7 @@ const home = {
     "모든 키를 갖춘 화면 키보드예요. 보조 키는 길게 누르거나 탭해서 쓸 수 있고, 가로 방향으로 열려요.",
   "feature.files.title": "파일 보내기",
   "feature.files.body":
-    "파일이나 폴더를 양방향으로 옮겨요. Wi-Fi와 USB에서는 용량 제한 없이, 블루투스에서는 최대 2 GB까지 보낼 수 있어요. 휴대전화의 컨트롤 › 파일 보내기나 공유 시트, 노트북의 알림 영역과 ‘보내기’ 메뉴를 쓰면 돼요. 여러 파일은 차례로 전송되고, 중간에 끊긴 전송은 이어서 보내요.",
+    "파일이나 폴더를 양방향으로 옮겨요. Wi-Fi와 USB는 크기 제한이 없고 Bluetooth는 2GB까지예요. 컨트롤 › 보내기, 공유 메뉴, 노트북의 알림 영역이나 ‘보내기’에서 보내요. 여러 파일은 차례로 전송되고, 끊긴 전송은 이어져요.",
   "feature.presenter.title": "프레젠터와 레이저 포인터",
   "feature.presenter.body":
     "휴대전화에서 다음/이전 슬라이드로 넘기세요. 볼륨 키로도 넘길 수 있어요. 레이저 패드를 움직이면 노트북 화면에 빨간 점이 나타나며 아무 흔적도 남기지 않아요.",
@@ -84,10 +83,10 @@ const home = {
     "노트북과 휴대전화에서 최근에 복사한 항목을 보여 줘요. 항목을 탭하면 다시 보내요. Windows에서는 Win+Alt+V로 클립보드 패널을 열 수도 있어요.",
   "feature.overlays.title": "오버레이",
   "feature.overlays.body":
-    "시계, 통계, 네트워크, 재생 중 정보가 트랙패드 뒤에 놓여 터치를 방해하지 않으며, 각각 10가지 이상의 스타일을 제공해요. 조작 화면 › 디스플레이 › 오버레이에서 설정하세요.",
+    "시계, 통계, 네트워크, 재생 중 정보가 트랙패드 뒤에 놓여 터치를 가로채지 않으며, 각각 10가지 이상의 스타일이 있어요. 설정 › 모양과 느낌 › 오버레이.",
   "feature.profiles.title": "앱 프로필",
   "feature.profiles.body":
-    "노트북에서 맨 앞에 있는 앱에 맞춰 다이얼과 제스처가 자동으로 바뀌어요. 기본값은 꺼짐이고, Windows, Mac, X11 환경의 Linux에서 동작해요.",
+    "노트북 앞쪽 앱에 따라 다이얼과 제스처가 바뀌어요. 자동 프로필은 기본으로 켜져 있어요. Windows, Mac, X11 Linux.",
   "feature.airMouse.title": "에어 마우스",
   "feature.airMouse.body":
     "트랙패드에 손가락을 올려 둔 채 휴대전화를 기울여 포인터를 움직여요. 손가락을 떼면 멈춰요.",
@@ -105,8 +104,8 @@ const home = {
     "휴대전화 앱에서는 ‘나중에’와 ‘이 버전 건너뛰기’를 선택할 수 있어요. Windows, Mac, Linux 앱은 파일을 교체하기 전에 서명된 파일 해시 목록을 확인해요.",
   "feature.notifications.title": "노트북 알림",
   "feature.notifications.body":
-    "노트북 알림을 휴대전화에 표시해요. 기본값은 꺼짐이며, 지금은 Linux에서만 지원해요.",
-  "feature.ai.title": "개발자용: AI 화면",
+    "Windows나 Linux 노트북의 알림을 휴대전화에, 휴대전화의 알림을 노트북에 표시해요. 둘 다 켜기 전까지는 꺼져 있어요.",
+  "feature.ai.title": "개발자용: 개발자 화면",
   "feature.ai.body":
     "선택 사항이며 노트북의 연동 창에서 연결하기 전까지 꺼져 있어요. Claude Code, Codex, Gemini CLI, OpenCode 세션의 한도와 지출을 보고 휴대전화에서 요청을 승인할 수 있어요.",
   "feature.uses.title": "Edgepad가 사용하는 것",
@@ -149,7 +148,7 @@ const home = {
   "how.eyebrow": "작동 방식",
   "how.title": "두 프로그램이 하나의 이음새로, 중간에 아무것도 없이.",
   "how.lede":
-    "다른 선택지는 미디어 키만 보내는 리모컨 앱이거나, 화면 전체를 스트리밍하면서 볼륨 하나 바꾸는 데에도 계정과 네트워크 왕복을 요구하는 원격 데스크톱 앱뿐이에요. Edgepad는 그 둘 다 아니에요.",
+    "흔한 대안은 미디어 키만 보내는 리모컨 앱이거나, 음량을 바꾸려 해도 계정과 서버가 필요한 원격 데스크톱 앱이에요. Edgepad는 무엇보다 제어 화면이에요. 화면과 카메라 보기는 내 두 기기 사이에서만 도는 추가 기능이에요.",
   "how.pair.title": "헤드셋처럼 한 번만 페어링",
   "how.pair.body":
     "노트북의 블루투스 설정에서 휴대전화를 페어링하고 양쪽의 코드를 확인하세요. 계정은 필요 없어요. Wi-Fi와 USB는 선택 사항이라 노트북 메뉴에서 켜기 전까지 꺼져 있고, 일회성 페어링 코드를 사용해요. 노트북은 처음에 ‘NAME’ 신뢰 여부를 한 번 묻고, 나중에 ‘보안…’에서 언제든 등록 해제할 수 있어요.",
@@ -173,7 +172,7 @@ const home = {
   "beam.caption": "프레임은 노트북으로 가고, 볼륨·음소거·밝기·재생 정보는 돌아와요.",
 
   "figure.label":
-    "휴대전화의 조작 화면: 네 모서리를 각각 감싼 다이얼, 위쪽의 버튼 세 개, 가운데의 미디어 요소, 그리고 나머지 전체를 채우는 트랙패드.",
+    "휴대전화의 제어 화면: 네 모서리에 다이얼, 위쪽에 버튼 네 개, 가운데 미디어 조각, 나머지는 모두 트랙패드예요.",
   "figure.title": "휴대전화의 조작 화면",
   "figure.volume": "볼륨",
   "figure.brightness": "밝기",
@@ -188,13 +187,13 @@ const home = {
   "limits.link":
     "기본 연결이 블루투스이므로 양쪽 모두 블루투스가 필요하고, 다른 방이나 인터넷 너머까지는 닿지 않아요. Wi-Fi 및 USB 연결은 선택 사항이며, Android 휴대전화 한 대와 Windows 노트북 한 대로는 시험했지만, Mac이나 Linux 노트북으로는 시험하지 않았어요.",
   "limits.testing":
-    "Mac과 Linux는 아직 테스트 중이에요. 사용에 따른 책임은 본인에게 있어요. 5.0.0은 Android 휴대전화와 Windows 노트북에서 실행해 보았고, Mac과 Linux 앱은 CI의 자동화 테스트로만 확인했으며 실제 기기에서는 확인하지 못했어요. Linux arm64 빌드는 실제 기기에서 한 번도 실행해 본 적이 없어요.",
+    "Mac과 Linux는 아직 시험 중이에요. 사용에 따른 책임은 본인에게 있어요. Android 휴대전화와 Windows 노트북 앱은 실제 기기에서 사용했고, Mac과 Linux 앱은 주로 CI 자동 테스트로 확인하며, Linux arm64 빌드는 기기에서 실행한 적이 없어요.",
   "limits.release":
-    "휴대전화와 노트북 앱은 반드시 같은 릴리스여야 해요. 5.x 앱은 4.x 앱의 연결을 거부하고 어느 쪽을 업데이트해야 하는지 알려 줘요.",
+    "휴대전화와 노트북은 같은 릴리스여야 해요. 6.x 쪽은 프로토콜 7을 쓰며, 이전 쪽을 거부하고 어느 쪽을 업데이트할지 알려 줘요.",
   "limits.system":
-    "일부 기능은 운영체제에 따라 달라요. 노트북 알림은 Linux에서만, 앱 프로필은 Windows, Mac, X11 환경의 Linux에서, Win+Alt+V 클립보드 패널은 Windows에서만 동작해요.",
+    "일부 기능은 시스템에 따라 달라요. 휴대전화에는 Windows와 Linux 노트북의 알림만 표시되고, Android 9에서는 휴대전화 소리를 노트북으로 보낼 수 없으며, 앱 프로필은 Windows, Mac, X11 Linux에서 작동하고, Win+Alt+V 클립보드 패널은 Windows에 있어요. Windows 10에서 웹캠은 Zoom, Teams, 브라우저에는 보이지만 Windows 카메라 앱에는 보이지 않아요.",
   "limits.requirements":
-    "노트북 앱은 Windows 10 버전 2004 이상(64비트), macOS 13 이상, 또는 BlueZ가 있는 64비트 Linux 노트북이 필요해요. 휴대전화 앱은 Android 10 이상이 필요해요.",
+    "노트북 앱은 Windows 10 버전 2004 이상(64비트), macOS 13 이상, 또는 BlueZ가 있는 64비트 Linux 노트북이 필요해요. 휴대전화 앱은 Android 9 이상이 필요해요.",
   "limits.unsigned":
     "Edgepad.exe는 코드 서명이 되어 있지 않아 처음 실행할 때 SmartScreen 경고가 떠요.",
   "limits.gamepad":
@@ -241,7 +240,7 @@ const home = {
   "get.laptopStep4":
     "선택 사항: 게임패드를 실제 컨트롤러로 쓰고 싶다면 ViGEmBus를 설치하세요. 그 밖의 모든 기능은 없어도 동작해요.",
   "get.phone": "휴대전화",
-  "get.phoneRequirement": "Android 10 이상",
+  "get.phoneRequirement": "Android 9 이상",
   "get.phoneStep1":
     "파일을 내려받아 여세요. 브라우저나 Android가 경고를 띄우면 허용해 주세요. ‘무시하고 다운로드’를 누르고, ‘설정’에서 설치를 허용한 뒤, Play 프로텍트가 물으면 ‘무시하고 설치’를 선택하세요.",
   "get.phoneStep2":

@@ -2,6 +2,7 @@
 <resources>
   <string name="hid_entry">블루투스 키보드와 마우스로 사용</string>
   <string name="hid_title">키보드와 마우스</string>
+  <string name="hid_opening">블루투스를 여는 중…</string>
   <string name="hid_target_tv">TV</string>
   <string name="hid_steps_windows">검색 허용을 탭하세요. PC에서 설정, 블루투스 및 장치, 장치 추가, 블루투스를 열고 이 휴대전화를 고르세요.</string>
   <string name="hid_steps_mac">검색 허용을 탭하세요. Mac에서 시스템 설정, 블루투스를 열고 이 휴대전화 옆의 연결을 클릭하세요.</string>

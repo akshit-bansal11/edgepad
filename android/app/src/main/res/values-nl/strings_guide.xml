@@ -42,7 +42,7 @@
   <string-array name="guide_anatomy_values">
     <item>Het hele midden van het scherm. Elk vingergebaar begint hier.</item>
     <item>Schalen die in de hoeken zijn gevouwen, of gesplitst met twee per hoek: Volume, Helderheid, Zoom, Spoelen, App-wisselaar, Vernieuwingsfrequentie, scrollen, Virtuele bureaubladen, Browsertabbladen of de regelaar Laptop wisselen.</item>
-    <item>Wat er speelt, met vorige, afspelen en volgende, zolang een speler open is. Verplaats en vergroot of verklein het in de instellingen voor het bedieningsvlak.</item>
+    <item>Wat er speelt, met vorige, afspelen en volgende, zolang een speler open is. Verplaats en vergroot of verklein het via Instellingen › Overlays.</item>
     <item>Een volledig toetsenbord waarvan de modificatietoetsen ingedrukt of getikt werken, achter de knop Bediening.</item>
     <item>Sticks, een D-pad en knoppen in vijf voorinstellingen, of je eigen indeling.</item>
     <item>Bediening › Annoteren maakt van de telefoon een pen voor het laptopscherm, met zes gereedschappen en acht kleuren. Het verschijnt als de laptop het ondersteunt.</item>
@@ -64,7 +64,7 @@
     <item>Tik voor rechtsklik. Schuif om te scrollen. Knijp om te zoomen.</item>
     <item>Drie vingers zijwaarts voor bureaubladen, omhoog voor taakweergave, omlaag voor het bureaublad. Vier vingers zijwaarts door open apps. Tikken opent zoeken of meldingen.</item>
     <item>Schuif langs een schaal; met de klok mee gaat het omhoog. Tik erop om te dempen, af te spelen, de zoom te herstellen of de taakweergave te openen.</item>
-    <item>Instellingen voor bedieningsvlak › Hoeken kiest elke regelaar en kan elke hoek in tweeën splitsen, één op elke rand. Gevoel van regelaars stelt gevoeligheid, grootte en haptiek in. Touchpad wijst de rest opnieuw toe.</item>
+    <item>Instellingen › Regelaars › Hoeken kiest elke regelaar en kan elke hoek in tweeën splitsen, één op elke rand. Gevoel van regelaars stelt gevoeligheid, grootte en haptiek in. Touchpad wijst de rest opnieuw toe.</item>
   </string-array>
 
   <string name="guide_keyboard_kicker">5 · Toetsenbord</string>
@@ -94,7 +94,7 @@
     <item>Het pictogram Bediening boven aan het bedieningsvlak, dan Gamepad. Het opent liggend.</item>
     <item>Xbox, Xbox-toetsen, Platformer, Racen en Shooter, te kiezen in de Gamepad-instellingen, achter het tandwiel op de gamepad.</item>
     <item>Houd een stick vast en schuif, tik op de knoppen. Meerdere vingers tegelijk werken.</item>
-    <item>Gamepad-instellingen › Indeling bewerken. Sleep elementen naar waar je duimen landen; houd er een ingedrukt om de grootte te wijzigen.</item>
+    <item>Gamepad-instellingen › Indeling bewerken. Sleep elementen naar waar je duimen landen; dubbeltik op een element om de grootte te wijzigen.</item>
   </string-array>
 
   <string name="guide_connect_kicker">1 · Verbinden</string>

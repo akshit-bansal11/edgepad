@@ -180,6 +180,33 @@ object AiTiles {
     }
 }
 
+/** How far past its drawn size the smallest type size may lift a reset line, so a tile made small stays whole. */
+private const val FLOOR_MOST = 1.25f
+
+/**
+ * The one size both reset lines are drawn at: [want], or what fits the [widest] of them (measured at [want]) in
+ * [room], but not under [floor].
+ */
+internal fun resetSize(
+    want: Float,
+    widest: Float,
+    room: Float,
+    floor: Float,
+): Float {
+    val fitted = if (widest > room) want * room / widest else want
+    return maxOf(fitted, minOf(floor, want * FLOOR_MOST))
+}
+
+/** The sentence [full], [width] wide at [want], if it fits [room] at [size]; else its duration [left] alone. */
+internal fun resetPhrase(
+    full: String,
+    left: String,
+    width: Float,
+    want: Float,
+    size: Float,
+    room: Float,
+): String = if (width * size / want <= room) full else left
+
 /** Draws the AI usage in its chosen style: the shortest window, then the week, each with when it resets. */
 internal class AiStyles(
     private val kit: WidgetKit,
@@ -196,6 +223,11 @@ internal class AiStyles(
     private var agent = true
     private var ln = false
     private var rows = 2
+
+    // The reset lines: the size they are wanted at, the size both are drawn at, and the room each has.
+    private var resetWant = 0f
+    private var resetAt = 0f
+    private var resetRoom = 0f
 
     fun draw(
         canvas: Canvas,
@@ -216,7 +248,8 @@ internal class AiStyles(
         rows = AiTiles.rows(slot)
         val style = look.style.coerceIn(0, AiTiles.STYLES - 1)
         val bounds = AiTiles.bounds(look)
-        kit.beginTile(canvas, box, bounds)
+        val scale = kit.beginTile(canvas, box, bounds)
+        sizeResets(slot, style, kit.microPx / scale)
         canvas.translate(AiTiles.PAD, AiTiles.PAD)
         val inner = bounds.width - 2 * AiTiles.PAD
         val innerH = bounds.height - 2 * AiTiles.PAD
@@ -238,6 +271,47 @@ internal class AiStyles(
             }
         }
         kit.endTile(canvas)
+    }
+
+    private fun sizeResets(
+        slot: WidgetSlot,
+        style: Int,
+        floor: Float,
+    ) {
+        val base =
+            when (style) {
+                AiTiles.RINGS -> RINGS_RESET
+                AiTiles.RING -> RING_RESET
+                else -> RESET
+            }
+        resetRoom =
+            when (style) {
+                AiTiles.RINGS -> RINGS_TEXT
+                AiTiles.RING -> TEXT_ROOM
+                else -> AiTiles.copyW(style, ln) - RESET_PAD
+            }
+        resetWant = base * fs
+        kit.tText.typeface = regular
+        kit.tText.textSize = resetWant
+        var widest = 0f
+        for (i in 0 until rows) widest = maxOf(widest, kit.tText.measureText(slot.ai[i].reset))
+        resetAt = resetSize(resetWant, widest, resetRoom, floor)
+    }
+
+    /** [row]'s reset line at the one size of them all. */
+    private fun drawReset(
+        canvas: Canvas,
+        row: AiRow,
+        x: Float,
+        y: Float,
+        align: Paint.Align,
+    ) {
+        if (row.reset.isEmpty()) return
+        kit.tText.typeface = regular
+        kit.tText.textSize = resetWant
+        val width = kit.tText.measureText(row.reset)
+        val words = resetPhrase(row.reset, row.left, width, resetWant, resetAt, resetRoom)
+        kit.fitText(canvas, words, x, y, resetAt, resetRoom, regular, labels, align)
     }
 
     /** The two copies, side by side or one over the other; a lone copy sits where the pair's middle would. */
@@ -312,7 +386,7 @@ internal class AiStyles(
             text(canvas, row.secondary, 60f, y + 11f, 13f, regular, labels, LEFT, TEXT_ROOM)
             y += SMALL_LINE
         }
-        if (reset) text(canvas, row.reset, 60f, y + 11f, 13f, regular, labels, LEFT, TEXT_ROOM)
+        drawReset(canvas, row, 60f, y + 11f, LEFT)
     }
 
     /** Level bar: the agent and window left, the percent right, the bar, then the reset line. */
@@ -519,7 +593,7 @@ internal class AiStyles(
         for (i in 0 until rows) {
             val row = slot.ai[i]
             labelThenPercent(canvas, row, left, y + 11f, 13f, bold, percent, RINGS_TEXT)
-            if (row.reset.isNotEmpty()) text(canvas, row.reset, left, y + 24f, 11f, regular, labels, LEFT, RINGS_TEXT)
+            drawReset(canvas, row, left, y + 24f, LEFT)
             y += RINGS_LINES + 8f
         }
     }
@@ -639,7 +713,7 @@ internal class AiStyles(
         cw: Float,
         y: Float,
     ) {
-        if (row.reset.isNotEmpty()) text(canvas, row.reset, cw / 2, y, 12f, regular, labels, CENTER, cw - RESET_PAD)
+        drawReset(canvas, row, cw / 2, y, CENTER)
     }
 
     /** A track with [f] of it filled in [color]. */
@@ -761,6 +835,9 @@ internal class AiStyles(
         const val BATTERY_W = 159f
         const val DOTS_W = 165f
         const val RESET_PAD = 8f
+        const val RESET = 12f
+        const val RING_RESET = 13f
+        const val RINGS_RESET = 11f
         const val RINGS_DISC = 84f
         const val RINGS_TEXT = 100f
         const val RINGS_LINES = 29f

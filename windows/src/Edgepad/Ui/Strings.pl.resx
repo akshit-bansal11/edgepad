@@ -111,11 +111,20 @@
   <data name="Window_Lost" xml:space="preserve">
     <value>Utracono połączenie</value>
   </data>
+  <data name="Window_AllowControl" xml:space="preserve">
+    <value>Aby tu klikać i pisać, włącz „Sterowanie z laptopa” w ustawieniach Edgepad na telefonie. Potem pokaż ekran ponownie.</value>
+  </data>
+  <data name="Window_PasteTooLong" xml:space="preserve">
+    <value>Za dużo do wklejenia: najwyżej 16 KB.</value>
+  </data>
   <data name="Window_NoDecoder" xml:space="preserve">
     <value>Ten laptop nie może wyświetlić obrazu z telefonu</value>
   </data>
   <data name="Window_Picture" xml:space="preserve">
     <value>Obraz z telefonu</value>
+  </data>
+  <data name="Window_Sound" xml:space="preserve">
+    <value>Dźwięk z telefonu</value>
   </data>
   <data name="Menu_Quit" xml:space="preserve">
     <value>Zakoń&amp;cz Edgepad</value>
@@ -274,7 +283,7 @@ Nie udało się zapomnieć sparowań Wi-Fi i USB: nie można było usunąć ani 
     <value>Nie ufaj</value>
   </data>
   <data name="Dialog_TrustText" xml:space="preserve">
-    <value>Sparowany telefon prosi o sterowanie wskaźnikiem i klawiaturą tego laptopa. Zaufaj mu tylko wtedy, gdy jest Twój. Jeśli nie odpowiesz w ciągu {0} s, nie zostanie uznany za zaufany.</value>
+    <value>Zaufaj mu tylko wtedy, gdy jest Twój. Jeśli nie odpowiesz w ciągu {0} s, nie zostanie uznany za zaufany.</value>
   </data>
   <data name="Dialog_TrustHeading" xml:space="preserve">
     <value>Zaufać: {0}?</value>
@@ -588,7 +597,7 @@ Zaufane telefony zapomniano, ale nie udało się zresetować PIN: nie można by�
     <value>Uruchom ponownie &amp;jako administrator</value>
   </data>
   <data name="Menu_RestartAdminTip" xml:space="preserve">
-    <value>Pozwala Edgepad pisać w oknach z podwyższonymi uprawnieniami, np. w Menedżerze zadań. Ekran blokady i monity UAC pozostają poza zasięgiem.</value>
+    <value>Pozwala Edgepad pisać w oknach z podwyższonymi uprawnieniami, np. w Menedżerze zadań. Ekran blokady i monity UAC pozostają poza zasięgiem. Makra też działają wtedy jako administrator.</value>
   </data>
   <data name="Menu_UpdateInstall" xml:space="preserve">
     <value>&amp;Zainstaluj Edgepad {0}</value>
@@ -1111,12 +1120,99 @@ Zaufane telefony zapomniano, ale nie udało się zresetować PIN: nie można by�
     <value>Skonfiguruj kamerę &amp;internetową</value>
   </data>
   <data name="Menu_CameraUnsupported" xml:space="preserve">
-    <value>Kamera wymaga Windows 11</value>
+    <value>Windows nie pozwala tu na kamerę</value>
   </data>
   <data name="Menu_OldPhone" xml:space="preserve">
     <value>Zaktualizuj Edgepad na telefonie</value>
   </data>
   <data name="Menu_Driver" xml:space="preserve">
     <value>Pobierz sterownik kontro&amp;lera</value>
+  </data>
+  <data name="Window_ClickHint" xml:space="preserve">
+    <value>Prawy przycisk: Wstecz. Środkowy przycisk: Ekran główny.</value>
+  </data>
+  <data name="Integrations_ConnectFailed" xml:space="preserve">
+    <value>Nie udało się połączyć</value>
+  </data>
+  <data name="Tray_ShowCamera" xml:space="preserve">
+    <value>Pokaż kame&amp;rę telefonu</value>
+  </data>
+  <data name="Menu_StopPhoneCamera" xml:space="preserve">
+    <value>Przestań pokazywać kame&amp;rę telefonu</value>
+  </data>
+  <data name="Bar_Name" xml:space="preserve">
+    <value>Sterowanie telefonem</value>
+  </data>
+  <data name="Bar_Back" xml:space="preserve">
+    <value>Wstecz</value>
+  </data>
+  <data name="Bar_Home" xml:space="preserve">
+    <value>Ekran główny</value>
+  </data>
+  <data name="Bar_Recents" xml:space="preserve">
+    <value>Ostatnie aplikacje</value>
+  </data>
+  <data name="Bar_Notifications" xml:space="preserve">
+    <value>Powiadomienia</value>
+  </data>
+  <data name="Bar_Volume" xml:space="preserve">
+    <value>Głośność telefonu</value>
+  </data>
+  <data name="Bar_Brightness" xml:space="preserve">
+    <value>Jasność</value>
+  </data>
+  <data name="Bar_Screenshot" xml:space="preserve">
+    <value>Zrzut ekranu</value>
+  </data>
+  <data name="Bar_Photo" xml:space="preserve">
+    <value>Zdjęcie</value>
+  </data>
+  <data name="Bar_Record" xml:space="preserve">
+    <value>Nagrywaj</value>
+  </data>
+  <data name="Bar_StopRecording" xml:space="preserve">
+    <value>Zatrzymaj nagrywanie</value>
+  </data>
+  <data name="Bar_FullScreen" xml:space="preserve">
+    <value>Pełny ekran (F11)</value>
+  </data>
+  <data name="Bar_LeaveFullScreen" xml:space="preserve">
+    <value>Zamknij pełny ekran (F11)</value>
+  </data>
+  <data name="Bar_NeedsControl" xml:space="preserve">
+    <value>Włącz „Sterowanie z laptopa” w Ustawieniach Edgepad na telefonie</value>
+  </data>
+  <data name="Bar_AllowOnPhone" xml:space="preserve">
+    <value>Zezwól na to na telefonie</value>
+  </data>
+  <data name="Bar_Saved" xml:space="preserve">
+    <value>Zapisano</value>
+  </data>
+  <data name="Bar_OpenFolder" xml:space="preserve">
+    <value>Otwórz folder</value>
+  </data>
+  <data name="Bar_SaveFailed" xml:space="preserve">
+    <value>Nie udało się zapisać</value>
+  </data>
+  <data name="Menu_Group_Display" xml:space="preserve">
+    <value>&amp;Użyj jako ekranu</value>
+  </data>
+  <data name="Menu_DisplaySetUp" xml:space="preserve">
+    <value>&amp;Skonfiguruj…</value>
+  </data>
+  <data name="Menu_DisplayRemove" xml:space="preserve">
+    <value>&amp;Usuń</value>
+  </data>
+  <data name="Viewing_SecondScreen" xml:space="preserve">
+    <value>Drugi ekran na {0}</value>
+  </data>
+  <data name="Display_SetupFailed" xml:space="preserve">
+    <value>Sterownik ekranu nie został zmieniony</value>
+  </data>
+  <data name="Bar_AllowBrightness" xml:space="preserve">
+    <value>Zezwól na to na telefonie: jest tam powiadomienie.</value>
+  </data>
+  <data name="Screen_Allow" xml:space="preserve">
+    <value>Pozwól telefonom widzieć ten ekran</value>
   </data>
 </root>

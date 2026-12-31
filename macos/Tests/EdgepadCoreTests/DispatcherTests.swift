@@ -23,6 +23,29 @@ final class DispatcherTests: XCTestCase {
         AppPicker.resetEpochs()
     }
 
+    func testAQuestionOnScreenHoldsInputButReleasesPass() {
+        let gate = PromptGate()
+        let dispatcher = Dispatcher(
+            input: input, speakers: speakers, microphone: microphone, brightness: brightness, display: display,
+            prompts: gate)
+
+        let first = gate.hold()
+        let second = gate.hold()
+        first.close()
+        first.close()
+        XCTAssertTrue(gate.held)
+        dispatcher.handle(.move(dx: 1, dy: 1))
+        dispatcher.handle(.pointerButton(id: 0, down: true))
+        XCTAssertEqual(dispatcher.dropped, 2)
+        dispatcher.handle(.pointerButton(id: 0, down: false))
+        XCTAssertEqual(dispatcher.dropped, 2)
+
+        second.close()
+        dispatcher.handle(.move(dx: 1, dy: 1))
+        XCTAssertFalse(gate.held)
+        XCTAssertEqual(dispatcher.dropped, 2)
+    }
+
     // TEXT 49 goes by itself at connect, and must not read as someone holding the phone: auto-lock's countdown stops
     // on use.
     func testTextIsInputButNotAPhoneInUse() {

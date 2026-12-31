@@ -27,9 +27,6 @@ const limits = {
   "docs.limits.layout2xTitle": "2.x 保存的手柄布局会被拒绝而非迁移",
   "docs.limits.layout2xBody":
     "2.x 布局中没有可迁移的手柄绑定，强行迁移反而不真实；它会由首个内置布局（现为真实手柄布局）替代。此前拖动调整的位置会丢失一次。更新时仍会读取一次旧的单布局键，因此已经是 3.0 编码的布局会成为布局库中的第一项，而不会被丢弃。",
-  "docs.limits.overlayTitle": "叠加模式尚未实现",
-  "docs.limits.overlayBody":
-    "计划中有一个仅在当前屏幕上方绘制标尺、并通过前台服务保活的模式，但目前尚未实现。在叠加模式下，无法从 Android 自带手势中抢回边缘控制权，因此边角拖动可能会被助手手势或通知栏下拉手势拦截。",
   "docs.limits.backlightTitle": "无键盘背光标尺",
   "docs.limits.backlightBody":
     "曾有用户提出该需求。但 Windows 没有统一的笔记本键盘背光 API：它通常走厂商自己的驱动和工具。Windows 动态光效仅覆盖合规的 RGB 设备，且尚未验证具体某款电脑的键盘是否属于此类。因此暂且搁置，而非凭空猜测。",
@@ -51,15 +48,12 @@ const limits = {
   "docs.limits.macAdHocTitle": "Mac 应用为临时签名且未公证",
   "docs.limits.macAdHocBody":
     "项目没有 Apple Developer ID，因此 macOS 会在首次启动时拒绝运行，直到你选择“仍要打开”；而且每次新版本都会被视为不同应用，导致每次更新后都要重新授予输入控制权限。请对照 SHA256SUMS.txt 校验压缩包。",
-  "docs.limits.macHardwareTitle": "Mac 应用尚未在真实 Mac 上运行",
+  "docs.limits.macHardwareTitle": "Mac 应用在真实 Mac 上使用很少",
   "docs.limits.macHardwareBody":
-    "它已在 CI 中完成编译和单元测试。所有涉及蓝牙、输入注入、音频或显示的部分都尚未在真实硬件上测试，且目前还没有正在播放信息、数值读数或虚拟手柄。",
+    "它第一次在真实硬件上运行是一位贡献者在 macOS 27 上完成的，并随加密检查的修复一起反馈。除该修复所需的连接外，输入、音频和显示代码在 CI 中编译并测试过，但没有在 Mac 上可用的反馈。它没有虚拟手柄。",
   "docs.limits.linuxHardwareTitle": "Linux 应用尚未在 Linux 电脑上实测运行",
   "docs.limits.linuxHardwareBody":
     "它已在 CI 中完成构建和单元测试。但所有涉及 BlueZ、uinput、音频服务、系统托盘和标注叠加层的部分，都尚未在真实的 Linux 电脑上验证运行。任务视图、显示桌面、搜索、通知和切换桌面的快捷键是按 GNOME 和 KDE 凭记忆编写的，其他桌面环境会直接忽略它们；在 Wayland 上，由于合成器可能忽略叠加层的置顶请求，标注功能也仅尽力支持。docs/LINUX.md 列出了所有未验证项。",
-  "docs.limits.artifactSizesTitle": "安装包体积",
-  "docs.limits.artifactSizesBody":
-    "Edgepad.exe 压缩后的单文件体积约为 58.5 MB（未压缩约 143 MB）。关闭 R8 的 Edgepad.apk 约为 2.3 MB，主要是 Kotlin 标准库。这些属于后续优化项，而非缺陷。",
   "docs.limits.notGoalsTitle": "非目标范围",
   "docs.limits.notGoalsBody":
     "无账号、无服务器、无遥测，也无需 Web 部署：Edgepad 通过 GitHub Releases 发布原生应用，没有任何需要托管的服务。默认蓝牙连接无法跨房间或经互联网连接，这本就不是它的目标；可选的 Wi-Fi 连接也仅限于局域网内。",

@@ -4,6 +4,7 @@ using Edgepad.Gamepad;
 using Edgepad.Injection;
 using Edgepad.Protocol;
 using Edgepad.Streaming;
+using LevelKind = Edgepad.Controls.LevelKind; // The protocol has one too, for the phone's own levels.
 using Pen = Edgepad.Protocol.Pen; // System.Drawing.Pen is in scope too, through the WinForms implicit usings
 
 namespace Edgepad.Dispatch;
@@ -44,7 +45,10 @@ internal sealed class WindowsPlatform(
     /// <summary>Set by the streamer for as long as its view is open.</summary>
     public Func<bool>? Held { get; set; }
 
-    public bool InputHeld => Held?.Invoke() == true;
+    /// <summary>Set by the second screen's view: true while there is nothing of it to aim at, and all input is held.</summary>
+    public Func<bool>? Unaimed { get; set; }
+
+    public bool InputHeld => PromptGate.Shared.Held || Held?.Invoke() == true || Unaimed?.Invoke() == true;
 
     /// <summary>Asked before each capture, which is a picture of the screen with or without a view.</summary>
     public Func<bool> Locked { get; init; } = () => DesktopGate.Now() != LockState.Open;
@@ -69,7 +73,15 @@ internal sealed class WindowsPlatform(
 
     public void Move(int dx, int dy) => input.Move(dx, dy);
 
-    public void Button(byte id, bool down) => input.Button(id, down);
+    public void Button(byte id, bool down)
+    {
+        // A release passes the hold above; with nothing aimed at, the view's end has released already, and a lone one
+        // would still click where the pointer is.
+        if (down || Unaimed?.Invoke() != true)
+        {
+            input.Button(id, down);
+        }
+    }
 
     public void Scroll(int dx, int dy) => input.Scroll(dx, dy);
 
@@ -290,11 +302,16 @@ internal sealed class WindowsPlatform(
     /// </summary>
     private bool Media(MediaCommand command, Keys key)
     {
-        if (PressesMediaKey(media.Send(command), media.HasPlayer))
+        var sent = media.Send(command);
+        var pressed = PressesMediaKey(sent, media.HasPlayer);
+        if (pressed)
         {
             input.Chord(key);
         }
 
+        // A command that works leaves no other trace, and a player paused by surprise has to be traceable.
+        var way = pressed ? "media key" : !sent ? "not sent" : media.ShowsVlc ? "VLC key" : "player command";
+        Log.Write($"Media {command} from the phone: {way}");
         return true;
     }
 

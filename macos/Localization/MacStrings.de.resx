@@ -902,4 +902,13 @@
   <data name="Viewing_Now" xml:space="preserve">
     <value>{0} sieht diesen Bildschirm</value>
   </data>
+  <data name="Pair_NoAddress" xml:space="preserve">
+    <value>Dieser Laptop hat keine Netzwerkadresse. Verbinde ihn mit dem WLAN und versuche es erneut.</value>
+  </data>
+  <data name="AutoLock_Failed" xml:space="preserve">
+    <value>Dieser Mac konnte nicht gesperrt werden</value>
+  </data>
+  <data name="Integrations_CouldNotConnect" xml:space="preserve">
+    <value>Verbinden nicht möglich</value>
+  </data>
 </root>

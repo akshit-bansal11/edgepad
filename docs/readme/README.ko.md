@@ -22,7 +22,7 @@
 
 ## Edgepad를 쓰는 이유
 
-노트북이 손 닿는 곳이 아니라 방 건너편에 있을 때를 위해 만들었어요. TV에 연결해 두었거나, 앉아 있지 않은 책상 위 독에 꽂아 두었거나, 마우스 동글이 닿지 않는 곳에 두었을 때요. 다른 선택지는 미디어 키만 보내는 리모컨 앱이거나, 화면 전체를 스트리밍하면서 볼륨 하나 바꾸는 데에도 계정과 네트워크 왕복을 요구하는 원격 데스크톱 앱뿐이에요. Edgepad는 그 둘 다 아니에요. 헤드셋을 연결하듯 휴대전화와 노트북을 한 번만 페어링하면 그다음부터는 둘이 직접 대화해요. 계정도, 중간 서버도 없고, 블루투스로 쓸 때는 Wi-Fi조차 필요 없어요. 대신 블루투스 자체의 한계는 있어요. 양쪽 모두 블루투스가 있어야 하고, 다른 방이나 인터넷 너머까지는 닿지 않아요. Wi-Fi 및 USB 연결은 선택 사항이며 직접 켜기 전까지 꺼져 있고, 일회성 코드를 사용해요.
+노트북이 손 닿는 곳이 아니라 방 건너편에 있을 때를 위해 만들었어요. TV에 연결해 두었거나, 앉아 있지 않은 책상 위 독에 꽂아 두었거나, 마우스 동글이 닿지 않는 곳에 두었을 때요. 다른 선택지는 미디어 키만 보내는 리모컨 앱이거나, 볼륨 하나 바꾸는 데에도 계정과 네트워크 왕복을 요구하는 원격 데스크톱 앱뿐이에요. Edgepad는 그 둘 다 아니에요. 원할 때 노트북 화면을 휴대전화에 띄울 수 있고, 나머지 기능은 그것 없이도 동작해요. 헤드셋을 연결하듯 휴대전화와 노트북을 한 번만 페어링하면 그다음부터는 둘이 직접 대화해요. 계정도, 중간 서버도 없고, 블루투스로 쓸 때는 Wi-Fi조차 필요 없어요. 대신 블루투스 자체의 한계는 있어요. 양쪽 모두 블루투스가 있어야 하고, 도달 거리가 짧아요. Wi-Fi 및 USB 연결은 선택 사항이며 직접 켜기 전까지 꺼져 있고, 일회성 코드를 사용해요. 화면과 카메라 기능은 둘 중 하나가 필요해요.
 
 > [!WARNING]
 > **Mac과 Linux는 아직 테스트 중이에요. 사용에 따른 책임은 본인에게 있어요.** 실제 노트북에서 돌려 본 것은 Windows 앱뿐이에요. Mac 앱은 CI에서 컴파일하고 단위 테스트를 통과했지만, Linux 앱은 아직 실제 Linux 노트북에서 동작하는 것을 확인하지 못했어요. 매끄럽지 않은 부분이 있을 수 있으니 발견한 문제는 알려 주세요.
@@ -32,9 +32,10 @@
 - **조작 화면:** 모서리 눈금자 · 트랙패드와 제스처 · 미디어 · 실시간 상태
 - **컨트롤:** 키보드와 텍스트 입력 · 게임패드 · 매크로 · 필기와 서명 · 캡처
 - **공유:** 클립보드 공유 · 클립보드 기록 · 공유 > Edgepad · 파일 보내기 · 앱 안에서 업데이트
-- **발표와 이동:** 발표 리모컨과 레이저 포인터 · 에어 마우스 · 플로팅 다이얼 · 앱 프로필
+- **발표와 이동:** 발표 리모컨과 레이저 포인터 · 에어 마우스 · 플로팅 다이얼 · 앱 프로필 · 게임패드 2개
+- **화면과 카메라:** 휴대전화에서 노트북 화면 · 노트북에서 휴대전화 화면 · 휴대전화를 웹캠으로 · 휴대전화에서 노트북 카메라
 - **휴대전화에서:** 통계 · 트랙패드 위젯 · 전원 · 빠른 설정 타일 · 노트북 알림
-- **개발자용 (선택 사항, 연결하기 전까지 꺼짐):** AI 화면
+- **개발자용 (선택 사항, 연결하기 전까지 꺼짐):** 개발자 화면
 - **그 밖의 기능:** 15개 언어 · Edgepad가 사용하는 것 · 보안 수준 · 라이트와 다크, 세로와 가로 화면
 
 <details>
@@ -55,6 +56,13 @@
 - **필기와 서명.** 휴대전화를 노트북 화면 위의 절대 좌표 펜이나 서명 패드로 쓸 수 있어요.
 - **캡처.** 영역 캡처, 전체 화면 캡처, 화면 녹화를 지원하며, 원하면 휴대전화에 저장할 수 있어요.
 
+**화면과 카메라** (Wi-Fi 또는 USB)
+
+- **휴대전화에서 노트북 화면.** Windows나 Mac 노트북, 또는 X11의 Linux 화면을 보고 터치해요. 잠긴 노트북은 절대 보이지 않아요.
+- **Windows 노트북에서 휴대전화 화면.** Android가 매번 물어봐요. 노트북에서의 조작은 켜기 전까지 꺼져 있어요.
+- **휴대전화를 웹캠으로** (Windows 10 및 11). Zoom, Meet, Teams 또는 OBS에서 Edgepad Camera를 선택하세요. Windows 카메라 앱에는 Windows 11에서만 표시됩니다.
+- **휴대전화에서 Windows 노트북 카메라.** 노트북에서 허용하기 전까지 꺼져 있어요.
+
 **공유**
 
 - **클립보드 공유.** 노트북에서 복사한 텍스트와 이미지가 휴대전화로 오고, 휴대전화에서 복사한 내용은 Edgepad로 돌아올 때 전송돼요.
@@ -68,7 +76,8 @@
 - **발표 리모컨과 레이저 포인터.** 다음/이전 슬라이드로 넘기고, 볼륨 키로도 슬라이드를 넘기며, 노트북 화면에 흔적을 남기지 않는 레이저 점을 쓸 수 있어요.
 - **에어 마우스.** 트랙패드에 손가락을 올려 둔 채 휴대전화를 기울여 포인터를 움직여요.
 - **플로팅 다이얼.** Android의 다른 앱 위에 표시 권한을 허용하면 다른 앱 위에도 다이얼을 띄울 수 있어요.
-- **앱 프로필.** 노트북에서 맨 앞에 있는 앱에 따라 다이얼과 제스처가 자동으로 바뀌어요. 기본값은 꺼짐이에요. Windows, Mac, X11 환경의 Linux에서 동작해요.
+- **앱 프로필.** 노트북에서 맨 앞에 있는 앱에 따라 다이얼과 제스처가 자동으로 바뀌어요. 기본값은 켜짐이에요. Windows, Mac, X11 환경의 Linux에서 동작해요.
+- **게임패드 2개** (Windows와 Linux). 신뢰한 두 번째 휴대전화는 두 번째 게임패드가 되고 그 밖의 일은 하지 않아요. 기본값은 꺼짐이에요.
 
 **휴대전화에서**
 
@@ -76,11 +85,11 @@
 - **트랙패드 위젯.** 트랙패드 뒤에 시계, 시스템 정보, 네트워크 정보를 표시해요.
 - **전원.** 컨트롤 팝업에서 노트북을 잠금, 절전, 최대 절전, 다시 시작, 종료할 수 있어요. 다시 시작과 종료는 60초 뒤에 실행되며 휴대전화나 노트북에서 취소할 수 있어요. 각 노트북에서 지원하는 항목만 표시돼요.
 - **빠른 설정 타일**과 백그라운드 연결 유지 알림의 재생/일시 중지 및 볼륨 버튼.
-- **노트북 알림.** 기본값은 꺼짐이에요. 지금은 Linux에서만 지원해요.
+- **노트북 알림.** Windows 또는 Linux 노트북에서 받아요. 기본값은 꺼짐이에요.
 
 **개발자용 (선택 사항, 연결하기 전까지 꺼짐)**
 
-- **AI 화면.** Claude Code, Codex, Gemini CLI, OpenCode의 한도, 지출, 세션을 보고 휴대전화에서 승인 요청에 답할 수 있어요. [선택 기능](#선택-기능)을 보세요.
+- **개발자 화면.** Claude Code, Codex, Gemini CLI, OpenCode의 한도, 지출, 세션을 보고 휴대전화에서 승인 요청에 답할 수 있어요. [선택 기능](#선택-기능)을 보세요.
 
 **그 밖의 기능**
 
@@ -220,7 +229,7 @@ sequenceDiagram
 - **트랙패드 위젯.** 시계, 시스템 수치, 네트워크(그리고 Claude Code나 Codex를 연결하면 AI 사용량까지)를 트랙패드 뒤에 그려요. 레이아웃 편집기에서 위치를 옮길 수 있어요.
 - **통계.** 휴대전화의 컨트롤 > 통계에서 노트북의 프로세서, 메모리, 디스크, 네트워크를 확인해요. 연동 창에서 시스템 통계를 켜세요.
 
-개발자를 위한 AI 화면도 있어요. 노트북에서 AI 도구를 연결하기 전에는 휴대전화의 컨트롤에 나타나지 않으며, **편집**으로 어떤 컨트롤 타일이든 숨길 수 있어요.
+개발자를 위한 개발자 화면도 있어요. 노트북에서 AI 도구를 연결하기 전에는 휴대전화의 컨트롤에 나타나지 않으며, **편집**으로 어떤 컨트롤 타일이든 숨길 수 있어요.
 
 - **AI 도구.** Claude Code, Codex, Gemini CLI, OpenCode를 지원해요. 휴대전화에서 요청을 승인하고 세션을 볼 수 있어요. 사용량 한도는 Claude Code와 Codex만 표시돼요. Claude Code, Codex 0.159 이상, Gemini CLI 또는 OpenCode가 필요해요. 추가로 설치할 것은 없어요. 훅이 Edgepad 앱 자체를 실행하고, 앱은 Claude 지출을 Claude Code 자체 대화 기록에서 읽어요.
 
@@ -247,14 +256,14 @@ Claude Code 연결하기:
 1. 아직 설치하지 않았다면 이 컴퓨터에 Claude Code를 설치하세요: https://claude.com/claude-code
 2. **연결**을 클릭하세요. Edgepad가 Claude Code에 플러그인을 추가해요.
 3. 열려 있는 Claude Code 세션을 다시 시작하거나, 세션 안에서 `/reload-plugins`를 입력하세요.
-4. 휴대전화에서 설정 › 개발자 › 개발자 모드를 켠 뒤, 컨트롤 › 개발자 › AI를 여세요.
+4. 휴대전화에서 설정 › 개발자 모드를 켠 뒤, 컨트롤 › 개발자를 여세요.
 
 Codex 연결하기:
 
 1. 아직 설치하지 않았다면 이 컴퓨터에 Codex를 설치하세요: https://developers.openai.com/codex
 2. **연결**을 클릭하세요. Edgepad가 Codex에 플러그인을 추가해요.
 3. Codex에서 `/hooks`를 입력하고 Edgepad를 신뢰하세요. Codex 앱에서는 Settings > Hooks > Review hooks로 이동하세요.
-4. 휴대전화에서 설정 › 개발자 › 개발자 모드를 켠 뒤, 컨트롤 › 개발자 › AI를 여세요. Codex가 첫 이벤트를 보내면 나타나요.
+4. 휴대전화에서 설정 › 개발자 모드를 켠 뒤, 컨트롤 › 개발자를 여세요. Codex가 첫 이벤트를 보내면 나타나요.
 
 플러그인의 훅이 바뀌는 Edgepad 업데이트 뒤에는, 다시 신뢰할 때까지 Codex가 해당 훅을 건너뛰어요. 그 상황이 생기면 Edgepad가 알림을 띄워요. Codex에서 `/hooks`를 입력하고 Edgepad를 다시 신뢰하세요.
 
@@ -299,7 +308,7 @@ pwsh scripts/check.ps1 -Ci              # what CI runs: fails on unformatted cod
 
 ## 보안
 
-노트북과 페어링된 휴대전화만 연결할 수 있고, 직접 **신뢰**를 선택한 휴대전화만 허용돼요. 신뢰한 휴대전화는 노트북을 키보드 수준으로 완전히 제어할 수 있으므로, 본인의 휴대전화만 신뢰하세요. 선택 사항인 PIN은 노트북에서만 설정할 수 있으며, 무차별 대입을 막기 위한 잠금 기능도 함께 동작해요. 서버, 계정, 텔레메트리는 없어요. 모든 권한, 데이터 흐름, 인터넷 호스트 목록은 [docs/DATA-AND-PERMISSIONS.md](../DATA-AND-PERMISSIONS.md)에 정리되어 있어요. 보안 경계와 알려진 한계는 [SECURITY.md](../../SECURITY.md)에 있고(취약점은 해당 문서의 안내대로 비공개로 제보해 주세요), 보안 수준과 PIN에 대한 설명은 [사용자 가이드](../USER-GUIDE.md#security-levels-and-the-pin)에 있어요.
+노트북과 페어링된 휴대전화만 연결할 수 있고, 직접 **신뢰**를 선택한 휴대전화만 허용돼요. 신뢰한 휴대전화는 플레이어 2(게임패드 전용)로 제한하지 않는 한 노트북을 키보드 수준으로 완전히 제어할 수 있으므로, 본인의 휴대전화만 신뢰하세요. 선택 사항인 PIN은 노트북에서만 설정할 수 있으며, 무차별 대입을 막기 위한 잠금 기능도 함께 동작해요. 서버, 계정, 텔레메트리는 없어요. 모든 권한, 데이터 흐름, 인터넷 호스트 목록은 [docs/DATA-AND-PERMISSIONS.md](../DATA-AND-PERMISSIONS.md)에 정리되어 있어요. 보안 경계와 알려진 한계는 [SECURITY.md](../../SECURITY.md)에 있고(취약점은 해당 문서의 안내대로 비공개로 제보해 주세요), 보안 수준과 PIN에 대한 설명은 [사용자 가이드](../USER-GUIDE.md#security-levels-and-the-pin)에 있어요.
 
 ## 기여하기
 
@@ -333,7 +342,7 @@ Star를 눌러 주거나, 버그를 제보하거나, 주변에 알려 주는 것
 - 휴대전화 앱의 아이콘은 Edgepad가 직접 그린 자체 아이콘이에요(24 px 그리드, 1.5 선 굵기, 둥근 끝). 데스크톱 앱의 아이콘은 [Lucide](https://lucide.dev)(ISC 라이선스)이고, Feather에서 온 일부 아이콘은 MIT 라이선스예요. 데스크톱 앱은 Lucide의 경로를 그대로 그리며, 라이선스 문구가 아이콘과 함께 exe 안에 담겨 있어요. 앱 로고의 음표가 여전히 Lucide 아이콘이므로 APK에도 `assets/licenses/Lucide-LICENSE.txt`로 들어 있어요.
 - 서체는 Łukasz Dziedzic의 [Lato](https://www.latofonts.com)(SIL Open Font License 1.1)예요. 두 앱 모두 이 서체를 포함하며, 라이선스는 APK 안의 `assets/licenses/Lato-OFL.txt`와 exe 안의 글꼴 옆에 함께 담겨 있어요. 웹사이트의 코드에는 같은 라이선스의 [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono)도 써요.
 - 미디어 플레이어 로고(`android/app/src/main/res/raw`에 있는 Spotify, Netflix, YouTube 등)는 각 소유자의 상표예요. 휴대전화에서는 노트북에서 어떤 앱이 재생 중인지를 알리기 위해서만 표시하며, 해당 회사의 보증이나 제휴를 의미하지 않아요. SVG 파일은 메인테이너가 제공했고 제공된 그대로 그려요.
-- Windows 앱은 [NAudio](https://github.com/naudio/NAudio)(MIT), `System.Management`, [Nefarius.ViGEm.Client](https://github.com/nefarius/ViGEm.NET)(MIT)를 사용해요. Linux 앱은 [Avalonia](https://avaloniaui.net), Avalonia.Desktop, Avalonia.Themes.Fluent(12.2.1, MIT), Tmds.DBus.Protocol(0.95.2, MIT)을 사용하며, 각 라이선스는 패키지의 nuspec에서 확인했어요. Avalonia는 또한 SkiaSharp(3.119.4)과 HarfBuzzSharp(8.3.1.3) 및 각 `NativeAssets.Linux` 패키지(MIT)를 함께 가져오며, 해당 네이티브 라이브러리는 Linux 앱에 묶여 들어 있고 Skia, HarfBuzz, FreeType, libpng, zlib 및 기타 코드를 각 패키지의 `THIRD-PARTY-NOTICES.txt`에 적힌 자체 라이선스로 컴파일해 포함해요. 휴대전화 앱은 [AndroidSVG](https://github.com/BigBadaboom/androidsvg)(Apache 2.0)를 사용해요. 각 데스크톱 앱에 묶인 모든 패키지와 .NET 런타임의 고지 사항은 빌드할 때 `scripts/notices.sh`가 작성해 exe 안에는 `THIRD-PARTY-NOTICES.txt`로, Linux 아카이브에는 `licenses/` 아래에 포함돼요. [ViGEmBus](https://github.com/nefarius/ViGEmBus)(BSD 3-Clause)는 별도로 설치해야 하며 Edgepad와 함께 배포되지 않아요.
+- Windows 앱은 [NAudio](https://github.com/naudio/NAudio)(MIT), `System.Management`, [Nefarius.ViGEm.Client](https://github.com/nefarius/ViGEm.NET)(MIT)를 사용해요. Linux 앱은 [Avalonia](https://avaloniaui.net), Avalonia.Desktop, Avalonia.Themes.Fluent(12.2.1, MIT), Tmds.DBus.Protocol(0.95.2, MIT)을 사용하며, 각 라이선스는 패키지의 nuspec에서 확인했어요. Avalonia는 또한 SkiaSharp(3.119.4)과 HarfBuzzSharp(8.3.1.3) 및 각 `NativeAssets.Linux` 패키지(MIT)를 함께 가져오며, 해당 네이티브 라이브러리는 Linux 앱에 묶여 들어 있고 Skia, HarfBuzz, FreeType, libpng, zlib 및 기타 코드를 각 패키지의 `THIRD-PARTY-NOTICES.txt`에 적힌 자체 라이선스로 컴파일해 포함해요. 휴대전화 앱은 [AndroidSVG](https://github.com/BigBadaboom/androidsvg)(Apache 2.0), [ZXing](https://github.com/zxing/zxing) core, AndroidX CameraX와 Transition(모두 Apache 2.0)도 사용해요. Windows와 Linux 앱은 페어링 QR 코드를 [QRCoder](https://github.com/codebude/QRCoder)(MIT)로 그려요를 사용해요. 각 데스크톱 앱에 묶인 모든 패키지와 .NET 런타임의 고지 사항은 빌드할 때 `scripts/notices.sh`가 작성해 exe 안에는 `THIRD-PARTY-NOTICES.txt`로, Linux 아카이브에는 `licenses/` 아래에 포함돼요. [ViGEmBus](https://github.com/nefarius/ViGEmBus)(BSD 3-Clause)는 별도로 설치해야 하며 Edgepad와 함께 배포되지 않아요.
 
 </details>
 

@@ -236,6 +236,7 @@ final class PluginInstallerTests: XCTestCase {
         for tool in ["claude", "codex"] {
             let file = (bin as NSString).appendingPathComponent(tool)
             try "#!/bin/sh".write(toFile: file, atomically: true, encoding: .utf8)
+            try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: file)
         }
         settings = IntegrationSettings(path: (dir as NSString).appendingPathComponent(IntegrationSettings.fileName))
         runner.answer = { file, arguments in
@@ -360,6 +361,20 @@ final class PluginInstallerTests: XCTestCase {
         let claude = (bin as NSString).appendingPathComponent("claude")
         XCTAssertEqual(PluginInstaller.findCli("claude", path: "bin:" + bin), claude)
         XCTAssertNil(PluginInstaller.findCli("claude", path: nil))
+    }
+
+    func testTheUsualInstallFoldersFollowPath() {
+        let path = PluginInstaller.searchPath("/usr/bin:/bin", home: "/Users/me")
+
+        XCTAssertTrue(path.hasPrefix("/usr/bin:/bin:/opt/homebrew/bin:/usr/local/bin:"))
+        XCTAssertTrue(path.contains("/Users/me/.local/bin:/Users/me/.claude/local"))
+    }
+
+    func testAFileThatCannotRunIsNotTheCli() throws {
+        let claude = (bin as NSString).appendingPathComponent("claude")
+        try FileManager.default.setAttributes([.posixPermissions: 0o644], ofItemAtPath: claude)
+
+        XCTAssertNil(PluginInstaller.findCli("claude", path: bin))
     }
 
     func testTheCommandsForTheCopyBoxQuoteTheFolder() throws {

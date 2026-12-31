@@ -133,7 +133,8 @@ internal static partial class Theme
     /// </summary>
     private static readonly PrivateFontCollection BlackCollection = new();
 
-    private static readonly Dictionary<(float Size, Weight Weight), Font> Fonts = [];
+    // Concurrent: the countdown windows draw from threads of their own.
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<(float Size, Weight Weight), Font> Fonts = new();
 
     private static readonly FontFamily Family;
 
@@ -345,6 +346,13 @@ internal static partial class Theme
         var colour = ColorTranslator.ToWin32(border);
         _ = Native.DwmSetWindowAttribute(window, DwmBorderColour, ref colour, sizeof(int));
         return true;
+    }
+
+    /// <summary>The one-pixel edge of a borderless window where <see cref="RoundCorners"/> said no: without it a card has none.</summary>
+    public static void SquareBorder(Graphics graphics, Size size, Color border)
+    {
+        using var pen = new Pen(border);
+        graphics.DrawRectangle(pen, 0, 0, size.Width - 1, size.Height - 1);
     }
 
     /// <summary>A dark caption on a dark dialog. Harmless where unsupported: the caption simply stays light.</summary>

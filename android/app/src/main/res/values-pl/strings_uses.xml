@@ -46,6 +46,7 @@
     <item>Twoje przełączniki</item>
     <item>Identyfikator urządzenia</item>
     <item>Powiadomienia z telefonu</item>
+    <item>Ekran i aparat</item>
   </string-array>
   <string-array name="uses_out_values">
     <item>Dotknięcia, klawisze, wpisywany tekst, gesty gamepada i pisaka oraz przyciski, takie jak głośność i jasność. Tylko gdy laptop jest połączony.</item>
@@ -56,6 +57,7 @@
     <item>Powiadomienia, Tryb programisty, miejsce zapisu nagrań, rozmiar i kolor pisaka oraz to, czy aplikacja ma być zgłaszana jako otwarta.</item>
     <item>Inny identyfikator dla każdego laptopa, więc ponowne parowanie zastępuje stare.</item>
     <item>Nazwa aplikacji, tytuł i krótki tekst nowych powiadomień, tylko gdy włączysz Wysyłaj powiadomienia z telefonu do laptopa i przełącznik na laptopie też jest włączony. Nigdy nie są zapisywane ani logowane.</item>
+    <item>Obraz z ekranu, tylko podczas udostępniania, na które pozwalasz, lub z aparatu, tylko dla laptopa, któremu pozwalasz. Przez Wi-Fi lub USB (albo Twój przekaźnik), nigdy przez Bluetooth. Nie jest nagrywany ani przechowywany.</item>
   </string-array>
   <string-array name="uses_in_keys">
     <item>Co robi laptop</item>
@@ -64,14 +66,16 @@
     <item>Schowek i powiadomienia</item>
     <item>Dashboardy</item>
     <item>Test prędkości</item>
+    <item>Ekran i kamera laptopa</item>
   </string-array>
   <string-array name="uses_in_values">
-    <item>Co jest odtwarzane i w jakiej aplikacji, głośność, jasność, rozmiar ekranu i częstotliwości odświeżania, nazwa i system laptopa, bateria laptopa i jego urządzeń Bluetooth oraz nazwa wyjścia audio.</item>
+    <item>Co jest odtwarzane i w jakiej aplikacji, głośność, jasność, rozmiar ekranu i częstotliwości odświeżania, nazwa i system laptopa, bateria laptopa i podłączonych do niego urządzeń oraz nazwa wyjścia audio.</item>
     <item>Nazwy i ikony makr oraz lista aplikacji, które można dodać jako makro. Nigdy ścieżki ani polecenia, które za nimi stoją.</item>
     <item>Zrzut ekranu lub nagranie tylko wtedy, gdy wybrano Zapisz na telefonie, oraz pliki wysłane z laptopa.</item>
     <item>Skopiowany tekst lub obraz, gdy udostępnianie schowka jest włączone, oraz powiadomienia laptopa (aplikacja, tytuł, krótki tekst), gdy włączone są oba przełączniki powiadomień. Nigdy nie są zapisywane w dzienniku.</item>
     <item>Gdy otwarta jest strona dashboardu: obciążenie komputera i użycie dysku, nazwy i stany sesji AI oraz użycie i limity AI.</item>
     <item>Prędkość pobierania i wysyłania oraz opóźnienie z testu, który laptop uruchamia tylko po dotknięciu Testuj prędkość.</item>
+    <item>Obraz, tylko gdy oglądasz go na telefonie; kamera tylko wtedy, gdy przełącznik jej właściciela jest włączony. Przez Wi-Fi lub USB (albo Twój przekaźnik), nigdy przez Bluetooth. Nie jest nagrywany ani przechowywany.</item>
   </string-array>
   <string name="uses_local_key">Dane tego telefonu</string>
   <string name="uses_local_value">Dane o baterii, pamięci, pamięci masowej i połączeniu na stronie System są odczytywane na tym telefonie, tylko gdy ta strona jest otwarta, i nigdzie nie są wysyłane.</string>
@@ -146,5 +150,5 @@
   <string name="uses_perm_cameraservice_title">Aparat w tle</string>
   <string name="uses_perm_cameraservice_body">Pozwala dozwolonemu przez Ciebie laptopowi używać aparatu, gdy Edgepad jest zminimalizowany. Gdy aparat działa, widać powiadomienie. Android nie pyta.</string>
   <string name="uses_perm_wake_title">Krótkie wybudzenie</string>
-  <string name="uses_perm_wake_body">Utrzymuje telefon wybudzony do dziesięciu sekund, gdy połączenie zerwie się podczas użycia aparatu przez laptop, aby połączyć się ponownie. Android nie pyta.</string>
+  <string name="uses_perm_wake_body">Utrzymuje telefon wybudzony do dziesięciu sekund, gdy połączenie zerwie się podczas użycia aparatu przez laptop, aby połączyć się ponownie. Android nie pyta. Utrzymuje też Wi-Fi w gotowości, gdy Edgepad jest na wierzchu i połączony przez Wi-Fi.</string>
 </resources>

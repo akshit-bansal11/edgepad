@@ -37,12 +37,23 @@
        only after a tap on the Displays screen, or a yes to a laptop's request, and Android's own capture prompt. -->
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
   <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+  <!-- For one thing only: sending what this phone plays while its screen is shared, after the laptop asks for it
+       (video/SoundCapture.kt). Android has no narrower permission for that; the microphone is never opened. Asked when
+       a share is first agreed to, and refusing leaves the share without sound. -->
+  <uses-feature android:name="android.hardware.microphone" android:required="false" />
+  <uses-permission android:name="android.permission.RECORD_AUDIO" />
   <!-- Floating dials over other apps (overlay/FloatingDials.kt). Granted by the user in system settings, from a tap, never by default. -->
   <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
   <!-- Edgepad's own buzzes (Haptics.kt), so its Haptics switch works with the phone's touch vibration off. -->
+  <!-- The laptop's brightness slider, while Control from the laptop is on (video/PhoneLevels.kt). Off until the
+       person allows it on Android's own page. -->
+  <uses-permission android:name="android.permission.WRITE_SETTINGS" />
   <uses-permission android:name="android.permission.VIBRATE" />
+  <!-- Android 9 alone, which has no scoped storage: saving into Downloads, Pictures and Movies. Asked at the first save
+       (link/SaveAccess.kt). -->
+  <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
 
-  <!-- Asking the phone's own speech recogniser to listen (Type text, mic button); Edgepad itself never records. -->
+  <!-- Asking the phone's own speech recogniser to listen (Type text, mic button); Edgepad itself never opens the microphone. -->
   <queries>
     <intent>
       <action android:name="android.speech.action.RECOGNIZE_SPEECH" />
@@ -72,6 +83,13 @@
     <!-- Share > Edgepad: one text, image or file, sent to the laptop only after a tap on Send. Exported because a share
          target must be; it handles one ACTION_SEND or one ACTION_SEND_MULTIPLE and finishes on anything it cannot send.
          A rotation must not rebuild it: its batch reads through the sharing app's grants, which die when it finishes. -->
+    <!-- Android 9's storage question and nothing else (link/SaveAccess.kt). -->
+    <activity
+      android:name=".link.SaveAccessActivity"
+      android:excludeFromRecents="true"
+      android:exported="false"
+      android:taskAffinity=""
+      android:theme="@android:style/Theme.Translucent.NoTitleBar" />
     <activity
       android:name=".link.xfer.OpenFolderActivity"
       android:excludeFromRecents="true"
@@ -121,6 +139,21 @@
       <intent-filter>
         <action android:name="android.service.notification.NotificationListenerService" />
       </intent-filter>
+    </service>
+
+    <!-- Control from the laptop (video/LaptopControlService.kt): taps and keys while the screen is shown. Off until
+         the person turns on both Edgepad's switch and Android's own under Accessibility; the system alone may bind it. -->
+    <service
+      android:name=".video.LaptopControlService"
+      android:exported="true"
+      android:label="@string/app_name"
+      android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+      <intent-filter>
+        <action android:name="android.accessibilityservice.AccessibilityService" />
+      </intent-filter>
+      <meta-data
+        android:name="android.accessibilityservice"
+        android:resource="@xml/laptop_control" />
     </service>
 
     <!-- The Quick Settings tile (link/EdgepadTile.kt): play or pause on the laptop, or open the app. -->

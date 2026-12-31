@@ -8,6 +8,7 @@
   <string name="gamepad_preset_shooter">Shooter</string>
   <string name="gamepad_layout_section">Layouts</string>
   <string name="gamepad_description">Game controller for the laptop. Buttons and triggers can be double-tapped; sticks and the D-pad need touch.</string>
+  <string name="gamepad_player_two">Player 2: another phone is connected</string>
   <string name="gamepad_node_dpad">D-pad</string>
   <string name="gamepad_node_stick">Stick</string>
   <string name="gamepad_node_button">Button</string>
@@ -22,7 +23,7 @@
   <string name="gamepad_switch_to_confirm">Switch to %1$s? Yours stays saved. Tap again</string>
   <string name="gamepad_layouts">Layouts</string>
 
-  <!-- One control's menu, opened by a long press. The title is its label and what it drives. -->
+  <!-- One control's menu, opened by a double tap. The title is its label and what it drives. -->
   <string name="gamepad_control_title">%1$s · %2$s</string>
   <string name="gamepad_bind">Binding</string>
   <string name="gamepad_label">Label</string>
@@ -47,6 +48,7 @@
   <string name="gamepad_bind_stick_right">Right stick</string>
   <string name="gamepad_bind_trigger_left">Left trigger</string>
   <string name="gamepad_bind_trigger_right">Right trigger</string>
+  <string name="gamepad_bind_look">Look around with the mouse</string>
   <string name="gamepad_bind_keys">Keyboard key</string>
   <string name="gamepad_bind_key_up">Key for up</string>
   <string name="gamepad_bind_key_down">Key for down</string>

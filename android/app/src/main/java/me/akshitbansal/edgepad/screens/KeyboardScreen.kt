@@ -49,8 +49,11 @@ private const val SHADOW_DP = 1f
 /** The label size asked for, before the text-size setting scales it and [KeyboardView.fitLabels] fits it. */
 private const val LABEL_SP = 14f
 
-/** The small legend naming a key's other side, as a share of the label size. */
-private const val SECONDARY_SHARE = 0.6f
+/** The small legend naming a key's other side. */
+private const val HINT_SP = 12f
+
+/** The most of a key's height the legend may take, so it stays clear of the label under it. */
+private const val HINT_HEIGHT_SHARE = 0.3f
 
 /** A full on-screen keyboard, drawn and hit-tested on one canvas so several keys can be held at once. */
 object KeyboardScreen {
@@ -175,6 +178,11 @@ object KeyboardScreen {
 
         /** The board's label size after the height fit, and each key's width share of it; set in [fitLabels]. */
         private var baseTextSize = wantedTextSize
+
+        /** The other side's legend size before a key's own width shrinks it; set in [fitLabels]. */
+        private var hintSize = 0f
+        private val wantedHintSize =
+            TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, HINT_SP, resources.displayMetrics) * textScale
         private val keyFit = FloatArray(caps.size) { 1f }
 
         private val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
@@ -286,6 +294,8 @@ object KeyboardScreen {
                 if (lineHeight > 0f) fit = minOf(fit, availableHeight / lineHeight)
             }
             baseTextSize = wantedTextSize * fit
+            val shortest = rects.minOfOrNull { it.height() } ?: 0f
+            hintSize = minOf(wantedHintSize, shortest * HINT_HEIGHT_SHARE)
         }
 
         /** Sizes the label paints for key [i]: the board's size, shrunk only as far as that key's own width needs. */
@@ -293,7 +303,7 @@ object KeyboardScreen {
             labelOn.textSize = baseTextSize * keyFit[i]
             labelOff.textSize = labelOn.textSize
             labelDim.textSize = labelOn.textSize
-            secondaryOn.textSize = labelOn.textSize * SECONDARY_SHARE
+            secondaryOn.textSize = hintSize
             secondaryOff.textSize = secondaryOn.textSize
             secondaryOnGrey.textSize = secondaryOn.textSize
         }
@@ -341,6 +351,10 @@ object KeyboardScreen {
                             functionKeys[i] -> secondaryOnGrey
                             else -> secondaryOff
                         }
+                    // A long legend on a narrow key shrinks until it is inside the key.
+                    val room = rect.width() - 2 * labelInset
+                    val wide = small.measureText(other)
+                    if (wide > room && wide > 0f) small.textSize = small.textSize * maxOf(0f, room) / wide
                     canvas.drawText(other, rect.centerX(), rect.top + labelInset + small.textSize, small)
                 }
             }

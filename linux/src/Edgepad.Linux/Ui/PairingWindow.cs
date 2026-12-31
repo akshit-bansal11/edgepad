@@ -4,6 +4,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Threading;
+using Edgepad.Injection;
 using Edgepad.Net;
 
 namespace Edgepad.Ui;
@@ -50,6 +51,8 @@ internal static class PairingWindow
             body.Children.Add(look.Text(Say.Format(LinuxStrings.Pair_Request, source), 13, dim: true));
         }
 
+        var access = look.Text("", 14);
+        body.Children.Add(access);
         var ask = look.Text(LinuxStrings.Pair_Ask, 14, dim: true);
         body.Children.Add(ask);
         body.Children.Add(code);
@@ -68,6 +71,9 @@ internal static class PairingWindow
         var told = false;
         var closed = false;
         var tick = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) };
+
+        // The phone's input is held from the window going up until nothing is asked any more.
+        IDisposable? held = null;
 
         void Withdraw()
         {
@@ -97,8 +103,10 @@ internal static class PairingWindow
 
             answered = true;
             told = true;
+            held?.Dispose();
             tick.Stop();
             ask.Text = message;
+            access.IsVisible = false;
             countdown.Text = "";
             code.IsEnabled = false;
             pair.IsVisible = false;
@@ -172,6 +180,7 @@ internal static class PairingWindow
         tick.Tick += (_, _) => Count();
         window.Opened += (_, _) =>
         {
+            held = PromptGate.Shared.Open();
             code.Focus();
             Count();
             tick.Start();
@@ -181,6 +190,7 @@ internal static class PairingWindow
         window.Closed += (_, _) =>
         {
             closed = true;
+            held?.Dispose();
             tick.Stop();
             if (!answered)
             {
@@ -190,11 +200,15 @@ internal static class PairingWindow
         };
 
         window.Show();
-        return new Question(phoneName, Tell, Withdraw);
+        return new Question(phoneName, Tell, Withdraw, sentence => access.Text = sentence);
     }
 
-    private sealed class Question(string phone, Action<string, bool> tell, Action withdraw) : IPairingQuestion
+    private sealed class Question(string phone, Action<string, bool> tell, Action withdraw, Action<string> allows) : IPairingQuestion
     {
+        public void Allows(string sentence) => allows(sentence);
+
+        public void Refused(string reason) => tell(reason, false);
+
         public void Matched() => tell(PairingText.Matched(phone), false);
 
         public void Mismatched() => tell(PairingText.Mismatched, false);

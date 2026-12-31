@@ -28,7 +28,7 @@ internal sealed partial class TrayContext
     {
         var pairings = pairedLinks.List();
         var last = trust.Connections.Snapshot();
-        return [.. trust.TrustedPhones.Select(address => PhoneEntry.Describe(address, pairings, host.Shown) with { Last = last(address) })];
+        return [.. trust.TrustedPhones.Select(address => PhoneEntry.Describe(address, pairings, host.Shown) with { Last = last(address), PlayerTwoOnly = trust.IsPlayerTwoOnly(address) })];
     }
 
     /// <summary>
@@ -260,6 +260,7 @@ internal sealed partial class TrayContext
     private bool AskTrust(string address, CancellationToken ended)
     {
         var phone = host.Shown(address);
+        var access = PairingText.Access(trust.AskingPlayerTwoOnly);
 
         // Windows' name for a Bluetooth phone is looked up as it connects and may not be back yet. This is the session's
         // own thread, which is about to block on the owner anyway, so a short wait costs nothing; no name by then, the
@@ -289,7 +290,7 @@ internal sealed partial class TrayContext
                     // The dialog is kept above other windows, but a game or full-screen video may still hide it,
                     // so the notification is there too.
                     Balloon(Strings.Balloon_WantsToConnect.Fill(phone), ToolTipIcon.Info);
-                    answer.TrySetResult(ShowTrustPrompt(phone, address, deadline, ended));
+                    answer.TrySetResult(ShowTrustPrompt(phone, address, access, deadline, ended));
                 }
             },
             null);
@@ -315,12 +316,13 @@ internal sealed partial class TrayContext
     /// itself with Don't trust at <paramref name="deadline"/>, when the session stops waiting, or once
     /// <paramref name="ended"/> is cancelled.
     /// </summary>
-    private static bool ShowTrustPrompt(string phone, string address, long deadline, CancellationToken ended)
+    private static bool ShowTrustPrompt(string phone, string address, string access, long deadline, CancellationToken ended)
     {
         var yes = new TaskDialogButton(Strings.Dialog_Trust);
         var no = new TaskDialogButton(Strings.Dialog_DontTrust);
         string Words() =>
             (phone == address ? string.Empty : $"{address}\n\n")
+            + $"{access}\n\n"
             + Strings.Dialog_TrustText.Fill(PairingPrompt.SecondsLeft(deadline, Environment.TickCount64));
         var page = new TaskDialogPage
         {
@@ -352,6 +354,7 @@ internal sealed partial class TrayContext
 
         try
         {
+            using var held = Injection.PromptGate.Shared.Open();
             using var owner = Front.Owner();
             return TaskDialog.ShowDialog(owner, page, TaskDialogStartupLocation.CenterScreen) == yes;
         }

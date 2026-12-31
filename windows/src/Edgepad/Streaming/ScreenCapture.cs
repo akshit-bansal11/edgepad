@@ -10,7 +10,7 @@ using WinRT;
 namespace Edgepad.Streaming;
 
 /// <summary>
-/// One monitor through Windows.Graphics.Capture, pixels copied to system memory. Windows draws its yellow border round
+/// One monitor through Windows.Graphics.Capture, taken as a texture or copied to system memory. Windows draws its yellow border round
 /// the monitor while this lives, and delivers a frame only when the picture changes. Used from one thread.
 /// </summary>
 internal sealed class ScreenCapture : IDisposable
@@ -26,6 +26,10 @@ internal sealed class ScreenCapture : IDisposable
 
     private static readonly Guid DxgiDevice = new("54ec77fa-1377-44e6-8c32-88fd5f44c84c");
     private static readonly Guid CaptureItem = new("79c3f95b-31f7-4ec2-a464-632ef5d30760");
+    private static readonly Guid DxgiAccess = new("a9b3d012-3df2-4ee3-b8d1-8695f457d3c1");
+
+    // IGraphicsCaptureSession5, Windows 11 24H2: MinUpdateInterval.
+    private static readonly Guid PacedSession = new("67c0ea62-1f85-5061-925a-239be0ac09cb");
 
     private readonly IDirect3DDevice device;
     private readonly Direct3D11CaptureFramePool pool;
@@ -40,21 +44,27 @@ internal sealed class ScreenCapture : IDisposable
         size = item.Size;
         pool = Direct3D11CaptureFramePool.CreateFreeThreaded(device, Format, Buffers, size);
         session = pool.CreateCaptureSession(item);
+        AskEveryPicture(session);
         session.StartCapture();
     }
 
     public static bool Supported => GraphicsCaptureSession.IsSupported();
 
-    /// <summary>Starts capturing the monitor, or null when Windows will not.</summary>
-    public static ScreenCapture? TryStart(Screen monitor)
+    public static nint MonitorOf(Screen monitor) =>
+        MonitorFromPoint(new Point(monitor.Bounds.Left + (monitor.Bounds.Width / 2), monitor.Bounds.Top + (monitor.Bounds.Height / 2)), NearestMonitor);
+
+    /// <summary>
+    /// Starts capturing the monitor, or null when Windows will not. <paramref name="direct3d"/> is the ID3D11Device the
+    /// pictures arrive on; zero makes one on the default card.
+    /// </summary>
+    public static ScreenCapture? TryStart(Screen monitor, nint direct3d = 0)
     {
         IDirect3DDevice? device = null;
         try
         {
-            device = CreateDevice();
-            var middle = new Point(monitor.Bounds.Left + (monitor.Bounds.Width / 2), monitor.Bounds.Top + (monitor.Bounds.Height / 2));
+            device = direct3d == 0 ? CreateDevice() : Projected(direct3d);
             var interop = GraphicsCaptureItem.As<IGraphicsCaptureItemInterop>();
-            var abi = interop.CreateForMonitor(MonitorFromPoint(middle, NearestMonitor), CaptureItem);
+            var abi = interop.CreateForMonitor(MonitorOf(monitor), CaptureItem);
             try
             {
                 return new ScreenCapture(device, MarshalInspectable<GraphicsCaptureItem>.FromAbi(abi));
@@ -136,6 +146,40 @@ internal sealed class ScreenCapture : IDisposable
         return true;
     }
 
+    /// <summary>Lends the waiting picture's texture and size to <paramref name="take"/>; false when none waits.</summary>
+    public unsafe bool TryTexture(Guid textureId, Action<nint, int, int> take)
+    {
+        if (waiting is null)
+        {
+            return false;
+        }
+
+        using var frame = waiting;
+        waiting = null;
+        using var surface = frame.Surface;
+        var access = Com.Query(((IWinRTObject)surface).NativeObject.ThisPtr, DxgiAccess);
+        try
+        {
+            nint texture = 0;
+            // IDirect3DDxgiInterfaceAccess::GetInterface
+            Marshal.ThrowExceptionForHR(((delegate* unmanaged<nint, Guid*, nint*, int>)Com.Method(access, 3))(access, &textureId, &texture));
+            try
+            {
+                take(texture, size.Width, size.Height);
+            }
+            finally
+            {
+                Marshal.Release(texture);
+            }
+        }
+        finally
+        {
+            Marshal.Release(access);
+        }
+
+        return true;
+    }
+
     public void Dispose()
     {
         // Capture stops first, so nothing arrives into a pool on its way out.
@@ -145,32 +189,52 @@ internal sealed class ScreenCapture : IDisposable
         device.Dispose();
     }
 
+    // Every change of the screen is delivered, up to the monitor's own rate, and the caller paces; where Windows has no
+    // such setting it delivers at a rate of its own.
+    private static unsafe void AskEveryPicture(GraphicsCaptureSession session)
+    {
+        var id = PacedSession;
+        if (Marshal.QueryInterface(((IWinRTObject)session).NativeObject.ThisPtr, in id, out var paced) < 0)
+        {
+            return;
+        }
+
+        // put_MinUpdateInterval, a TimeSpan of 100 ns ticks.
+        _ = ((delegate* unmanaged<nint, long, int>)Com.Method(paced, 7))(paced, TimeSpan.TicksPerMillisecond);
+        Marshal.Release(paced);
+    }
+
     private static IDirect3DDevice CreateDevice()
     {
         D3D11CreateDevice(0, HardwareDriver, 0, BgraSupport, 0, 0, SdkVersion, out var direct3d, 0, 0);
         try
         {
-            Marshal.ThrowExceptionForHR(Marshal.QueryInterface(direct3d, in DxgiDevice, out var dxgi));
-            try
-            {
-                CreateDirect3D11DeviceFromDXGIDevice(dxgi, out var inspectable);
-                try
-                {
-                    return MarshalInterface<IDirect3DDevice>.FromAbi(inspectable);
-                }
-                finally
-                {
-                    Marshal.Release(inspectable);
-                }
-            }
-            finally
-            {
-                Marshal.Release(dxgi);
-            }
+            return Projected(direct3d);
         }
         finally
         {
             Marshal.Release(direct3d);
+        }
+    }
+
+    private static IDirect3DDevice Projected(nint direct3d)
+    {
+        Marshal.ThrowExceptionForHR(Marshal.QueryInterface(direct3d, in DxgiDevice, out var dxgi));
+        try
+        {
+            CreateDirect3D11DeviceFromDXGIDevice(dxgi, out var inspectable);
+            try
+            {
+                return MarshalInterface<IDirect3DDevice>.FromAbi(inspectable);
+            }
+            finally
+            {
+                Marshal.Release(inspectable);
+            }
+        }
+        finally
+        {
+            Marshal.Release(dxgi);
         }
     }
 

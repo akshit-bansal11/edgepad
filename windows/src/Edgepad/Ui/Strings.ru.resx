@@ -111,11 +111,20 @@
   <data name="Window_Lost" xml:space="preserve">
     <value>Соединение потеряно</value>
   </data>
+  <data name="Window_AllowControl" xml:space="preserve">
+    <value>Чтобы нажимать и печатать здесь, включите «Управление с ноутбука» в настройках Edgepad на телефоне. Затем снова покажите экран.</value>
+  </data>
+  <data name="Window_PasteTooLong" xml:space="preserve">
+    <value>Слишком много для вставки: не больше 16 КБ.</value>
+  </data>
   <data name="Window_NoDecoder" xml:space="preserve">
     <value>Этот ноутбук не может показать изображение с телефона</value>
   </data>
   <data name="Window_Picture" xml:space="preserve">
     <value>Изображение с телефона</value>
+  </data>
+  <data name="Window_Sound" xml:space="preserve">
+    <value>Звук телефона</value>
   </data>
   <data name="Menu_Quit" xml:space="preserve">
     <value>&amp;Выйти из Edgepad</value>
@@ -274,7 +283,7 @@
     <value>Не доверять</value>
   </data>
   <data name="Dialog_TrustText" xml:space="preserve">
-    <value>Сопряжённый телефон просит разрешения управлять указателем и клавиатурой этого ноутбука. Доверяйте ему, только если он ваш. Если вы не ответите в течение {0} s, телефон останется недоверенным.</value>
+    <value>Доверяйте ему, только если он ваш. Если вы не ответите в течение {0} s, телефон останется недоверенным.</value>
   </data>
   <data name="Dialog_TrustHeading" xml:space="preserve">
     <value>Доверять телефону «{0}»?</value>
@@ -588,7 +597,7 @@
     <value>Пе&amp;резапустить от имени администратора</value>
   </data>
   <data name="Menu_RestartAdminTip" xml:space="preserve">
-    <value>Позволяет Edgepad вводить текст в окна с повышенными правами, например в Диспетчер задач. Экран блокировки и запросы UAC остаются недоступными.</value>
+    <value>Позволяет Edgepad вводить текст в окна с повышенными правами, например в Диспетчер задач. Экран блокировки и запросы UAC остаются недоступными. Макросы тогда тоже запускаются от имени администратора.</value>
   </data>
   <data name="Menu_UpdateInstall" xml:space="preserve">
     <value>&amp;Установить Edgepad {0}</value>
@@ -1111,12 +1120,99 @@
     <value>Настроить &amp;веб-камеру</value>
   </data>
   <data name="Menu_CameraUnsupported" xml:space="preserve">
-    <value>Для веб-камеры нужна Windows 11</value>
+    <value>Windows не разрешает здесь веб-камеру</value>
   </data>
   <data name="Menu_OldPhone" xml:space="preserve">
     <value>Обновите Edgepad на телефоне</value>
   </data>
   <data name="Menu_Driver" xml:space="preserve">
     <value>Загрузить драйв&amp;ер геймпада</value>
+  </data>
+  <data name="Window_ClickHint" xml:space="preserve">
+    <value>Правая кнопка: «Назад». Средняя кнопка: «Домой».</value>
+  </data>
+  <data name="Integrations_ConnectFailed" xml:space="preserve">
+    <value>Не удалось подключиться</value>
+  </data>
+  <data name="Tray_ShowCamera" xml:space="preserve">
+    <value>Показат&amp;ь камеру телефона</value>
+  </data>
+  <data name="Menu_StopPhoneCamera" xml:space="preserve">
+    <value>Скрыт&amp;ь камеру телефона</value>
+  </data>
+  <data name="Bar_Name" xml:space="preserve">
+    <value>Управление телефоном</value>
+  </data>
+  <data name="Bar_Back" xml:space="preserve">
+    <value>Назад</value>
+  </data>
+  <data name="Bar_Home" xml:space="preserve">
+    <value>Главный экран</value>
+  </data>
+  <data name="Bar_Recents" xml:space="preserve">
+    <value>Недавние приложения</value>
+  </data>
+  <data name="Bar_Notifications" xml:space="preserve">
+    <value>Уведомления</value>
+  </data>
+  <data name="Bar_Volume" xml:space="preserve">
+    <value>Громкость телефона</value>
+  </data>
+  <data name="Bar_Brightness" xml:space="preserve">
+    <value>Яркость</value>
+  </data>
+  <data name="Bar_Screenshot" xml:space="preserve">
+    <value>Снимок экрана</value>
+  </data>
+  <data name="Bar_Photo" xml:space="preserve">
+    <value>Фото</value>
+  </data>
+  <data name="Bar_Record" xml:space="preserve">
+    <value>Запись</value>
+  </data>
+  <data name="Bar_StopRecording" xml:space="preserve">
+    <value>Остановить запись</value>
+  </data>
+  <data name="Bar_FullScreen" xml:space="preserve">
+    <value>Во весь экран (F11)</value>
+  </data>
+  <data name="Bar_LeaveFullScreen" xml:space="preserve">
+    <value>Выйти из полноэкранного режима (F11)</value>
+  </data>
+  <data name="Bar_NeedsControl" xml:space="preserve">
+    <value>Включите «Управление с ноутбука» в настройках Edgepad на телефоне</value>
+  </data>
+  <data name="Bar_AllowOnPhone" xml:space="preserve">
+    <value>Разрешите это на телефоне</value>
+  </data>
+  <data name="Bar_Saved" xml:space="preserve">
+    <value>Сохранено</value>
+  </data>
+  <data name="Bar_OpenFolder" xml:space="preserve">
+    <value>Открыть папку</value>
+  </data>
+  <data name="Bar_SaveFailed" xml:space="preserve">
+    <value>Не удалось сохранить</value>
+  </data>
+  <data name="Menu_Group_Display" xml:space="preserve">
+    <value>Испо&amp;льзовать как экран</value>
+  </data>
+  <data name="Menu_DisplaySetUp" xml:space="preserve">
+    <value>&amp;Настроить…</value>
+  </data>
+  <data name="Menu_DisplayRemove" xml:space="preserve">
+    <value>&amp;Удалить</value>
+  </data>
+  <data name="Viewing_SecondScreen" xml:space="preserve">
+    <value>Второй экран на {0}</value>
+  </data>
+  <data name="Display_SetupFailed" xml:space="preserve">
+    <value>Драйвер экрана не изменён</value>
+  </data>
+  <data name="Bar_AllowBrightness" xml:space="preserve">
+    <value>Разрешите это на телефоне: там есть уведомление.</value>
+  </data>
+  <data name="Screen_Allow" xml:space="preserve">
+    <value>Разрешить телефонам видеть этот экран</value>
   </data>
 </root>

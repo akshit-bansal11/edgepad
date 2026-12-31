@@ -11,7 +11,7 @@ internal static class InputBuilder
     public static NativeInput Mouse(uint flags, int dx = 0, int dy = 0, int data = 0) => new()
     {
         Type = InputMouse,
-        Data = new NativeInputData { Mouse = new MouseInput { Dx = dx, Dy = dy, MouseData = data, Flags = flags } },
+        Data = new NativeInputData { Mouse = new MouseInput { Dx = dx, Dy = dy, MouseData = data, Flags = flags, ExtraInfo = OwnInput } },
     };
 
     /// <summary>An absolute move to a pixel of <paramref name="desktop"/>, which SendInput counts from 0 to 65535 each way.</summary>
@@ -23,46 +23,27 @@ internal static class InputBuilder
     private static int Absolute(int offset, int length) =>
         (int)(((Math.Clamp(offset, 0, length - 1) * 65535L) + ((length - 1) / 2)) / Math.Max(1, length - 1));
 
-    public static NativeInput Key(Keys key, bool up) => new()
-    {
-        Type = InputKeyboard,
-        Data = new NativeInputData
-        {
-            Keyboard = new KeyboardInput
-            {
-                VirtualKey = (ushort)key,
-                Flags = (up ? KeyUp : 0) | (IsExtended(key) ? KeyExtended : 0),
-            },
-        },
-    };
+    public static NativeInput Key(Keys key, bool up) =>
+        Keyboard((ushort)key, 0, (up ? KeyUp : 0) | (IsExtended(key) ? KeyExtended : 0));
 
     /// <summary>
     /// A key by raw Windows virtual-key code (the phone sends KEY frames this way, not through <see cref="Keys"/>).
     /// Scan code always comes from <see cref="MapVirtualKeyW"/> so games and apps that read scan codes work.
     /// </summary>
-    public static NativeInput VirtualKey(ushort code, bool up) => new()
-    {
-        Type = InputKeyboard,
-        Data = new NativeInputData
-        {
-            Keyboard = new KeyboardInput
-            {
-                VirtualKey = code,
-                ScanCode = (ushort)MapVirtualKeyW(code, 0),
-                Flags = (up ? KeyUp : 0) | (IsExtendedCode(code) ? KeyExtended : 0),
-            },
-        },
-    };
+    public static NativeInput VirtualKey(ushort code, bool up) =>
+        Keyboard(code, (ushort)MapVirtualKeyW(code, 0), (up ? KeyUp : 0) | (IsExtendedCode(code) ? KeyExtended : 0));
 
     /// <summary>One character as Windows' Unicode key event, down then up, whatever the keyboard layout.</summary>
     public static NativeInput[] Unicode(char c) => [UnicodeKey(c, up: false), UnicodeKey(c, up: true)];
 
-    private static NativeInput UnicodeKey(char c, bool up) => new()
+    private static NativeInput UnicodeKey(char c, bool up) => Keyboard(0, c, KeyUnicode | (up ? KeyUp : 0));
+
+    private static NativeInput Keyboard(ushort key, ushort scan, uint flags) => new()
     {
         Type = InputKeyboard,
         Data = new NativeInputData
         {
-            Keyboard = new KeyboardInput { ScanCode = c, Flags = KeyUnicode | (up ? KeyUp : 0) },
+            Keyboard = new KeyboardInput { VirtualKey = key, ScanCode = scan, Flags = flags, ExtraInfo = OwnInput },
         },
     };
 

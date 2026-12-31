@@ -14,9 +14,10 @@ internal abstract record HookRequest(string Token, string Agent);
 /// is false when <paramref name="Command"/> was a list (Codex's array form) with a control character inside one element: joined
 /// with spaces it would not show what runs, so the broker offers Deny only. <paramref name="Truncated"/> is true when a field was cut
 /// on the way, by the hook client (<c>"truncated":true</c> in <c>d</c>) or here to <see cref="HookProtocol.MaxTextLength"/>: the
-/// text shown would not be all that runs, so the broker offers Deny only.
+/// text shown would not be all that runs, so the broker offers Deny only. <paramref name="Unsandboxed"/> is true when the call asks to
+/// run outside the agent's sandbox (<c>"unsandboxed":true</c> in <c>d</c>), which the question says.
 /// </summary>
-internal sealed record ToolInput(string? Command, string? FilePath, string? Url, bool CommandSafe = true, bool Truncated = false);
+internal sealed record ToolInput(string? Command, string? FilePath, string? Url, bool CommandSafe = true, bool Truncated = false, bool Unsandboxed = false);
 
 /// <summary>A PermissionRequest: <paramref name="Tool"/> is 1..24 of A-Za-z0-9_.-.</summary>
 internal sealed record PermRequest(string Token, string Agent, string Session, string Cwd, string Tool, ToolInput Input) : HookRequest(Token, Agent);
@@ -132,7 +133,18 @@ internal static class HookProtocol
             truncated = mark.GetBoolean();
         }
 
-        var input = new ToolInput(null, null, null, Truncated: truncated);
+        var unsandboxed = false;
+        if (d.TryGetProperty("unsandboxed", out var outside))
+        {
+            if (outside.ValueKind is not (JsonValueKind.True or JsonValueKind.False))
+            {
+                return null;
+            }
+
+            unsandboxed = outside.GetBoolean();
+        }
+
+        var input = new ToolInput(null, null, null, Truncated: truncated, Unsandboxed: unsandboxed);
         if (d.TryGetProperty("tool_input", out var raw))
         {
             if (raw.ValueKind != JsonValueKind.Object
@@ -143,7 +155,7 @@ internal static class HookProtocol
                 return null;
             }
 
-            input = new ToolInput(command, file, url, safe, truncated || cut || Long(raw, "file_path") || Long(raw, "url"));
+            input = new ToolInput(command, file, url, safe, truncated || cut || Long(raw, "file_path") || Long(raw, "url"), unsandboxed);
         }
 
         return new PermRequest(token, agent, session ?? string.Empty, cwd ?? string.Empty, tool, input);

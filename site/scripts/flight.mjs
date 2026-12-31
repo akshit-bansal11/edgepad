@@ -31,7 +31,8 @@ for (const file of pages(OUT)) {
   const payload = [];
   for (const match of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\b[^>]*>/gi)) {
     const [whole, attributes, body] = match;
-    if (/\bsrc=/i.test(attributes)) continue;
+    // JSON-LD is data: it never runs, so the policy needs no hash for it.
+    if (/\bsrc=|application\/ld\+json/i.test(attributes)) continue;
     if (body.startsWith(PAYLOAD)) {
       payload.push({ body, start: match.index, end: match.index + whole.length });
     } else if (!KEPT.some((known) => known(body))) {

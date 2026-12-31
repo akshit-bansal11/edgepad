@@ -32,24 +32,27 @@ fun View.buzz(kind: Int) {
         } ?: return
     if (!vibrator.hasVibrator()) return
     val reject = hapticReject
-    val (effect, ms) =
+    val ms =
         when (kind) {
-            HapticFeedbackConstants.CLOCK_TICK -> VibrationEffect.EFFECT_TICK to TICK_MS
-            HapticFeedbackConstants.LONG_PRESS -> VibrationEffect.EFFECT_HEAVY_CLICK to HOLD_MS
-            reject -> VibrationEffect.EFFECT_DOUBLE_CLICK to HOLD_MS
-            else -> VibrationEffect.EFFECT_CLICK to TAP_MS
+            HapticFeedbackConstants.CLOCK_TICK -> TICK_MS
+            HapticFeedbackConstants.LONG_PRESS, reject -> HOLD_MS
+            else -> TAP_MS
         }
-    // Which effects the motor supports is Android 11; on 10 the one-shot below is always used.
-    val own =
-        Build.VERSION.SDK_INT >= Build.VERSION_CODES.R &&
-            vibrator.areAllEffectsSupported(effect) == Vibrator.VIBRATION_EFFECT_SUPPORT_YES
-    vibrator.vibrate(
-        if (own) {
-            VibrationEffect.createPredefined(effect)
-        } else {
-            VibrationEffect.createOneShot(ms, VibrationEffect.DEFAULT_AMPLITUDE)
-        },
-    )
+    // Which effects the motor supports is Android 11; before it the one-shot is always used.
+    var own: VibrationEffect? = null
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+        val effect =
+            when (kind) {
+                HapticFeedbackConstants.CLOCK_TICK -> VibrationEffect.EFFECT_TICK
+                HapticFeedbackConstants.LONG_PRESS -> VibrationEffect.EFFECT_HEAVY_CLICK
+                reject -> VibrationEffect.EFFECT_DOUBLE_CLICK
+                else -> VibrationEffect.EFFECT_CLICK
+            }
+        if (vibrator.areAllEffectsSupported(effect) == Vibrator.VIBRATION_EFFECT_SUPPORT_YES) {
+            own = VibrationEffect.createPredefined(effect)
+        }
+    }
+    vibrator.vibrate(own ?: VibrationEffect.createOneShot(ms, VibrationEffect.DEFAULT_AMPLITUDE))
 }
 
 private const val TICK_MS = 25L

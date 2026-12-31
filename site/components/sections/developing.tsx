@@ -225,7 +225,7 @@ export function DevelopingSections({ protocolVersion }: { protocolVersion: numbe
             <p className="text-base font-bold">Laptop app</p>
             <ul className="text-dim mt-3 space-y-2 text-[0.9375rem] leading-relaxed">
               <li>
-                The .NET SDK version pinned in <C>global.json</C>: 11.0.100, exactly;{" "}
+                The .NET SDK version pinned in <C>global.json</C>: 11.0.101, exactly;{" "}
                 <C>rollForward</C> is <C>disable</C>, so with any other SDK the build
                 stops, saying no compatible .NET SDK was found.
               </li>
@@ -680,8 +680,12 @@ git remote add upstream https://github.com/akshit-bansal11/edgepad.git`}
           <p>
             4.0.0 moved it again, to 5, for the same reason: <C>PIN_REQUEST</C>,{" "}
             <C>PIN_ANSWER</C> and <C>PEN</C> are new frame types, and a 4.0.0 half
-            refuses a 3.x one at the handshake. 5.0.0 moved it to {protocolVersion}, for
-            the file-transfer frames <C>BULK_HELLO</C> and <C>XFER_BEGIN</C>.
+            refuses a 3.x one at the handshake. 5.0.0 moved it to 6, for the
+            file-transfer frames <C>BULK_HELLO</C> and <C>XFER_BEGIN</C>.
+          </p>
+          <p className="mt-3">
+            6.0.0 moved it to {protocolVersion}, for the <C>MEDIA_HELLO</C> and{" "}
+            <C>POINT</C> frames and the media sockets.
           </p>
         </Note>
       </Section>

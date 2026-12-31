@@ -18,6 +18,29 @@ public sealed class WindowMatchTests
         WindowMatch.Program(target, _ => kind, Home, SearchPath, exists ?? (_ => false), linkTarget ?? (_ => null));
 
     [Fact]
+    public void AListedAppIsMatchedByItsEntrysProgram()
+    {
+        Assert.Equal("/a/b.desktop", WindowMatch.LaunchedEntry("gio", "launch /a/b.desktop"));
+        var program = WindowMatch.Entry(
+            ["[Desktop Entry]", "Exec=firefox %u"],
+            _ => PathKind.None, Home, SearchPath, path => path == "/usr/bin/firefox", _ => null);
+
+        Assert.Equal(new WindowProgram("/usr/bin/firefox", "firefox"), program);
+    }
+
+    [Fact]
+    public void AnEntryWithArgumentsIsMatchedByItsClassAlone()
+    {
+        var program = WindowMatch.Entry(
+            ["[Desktop Entry]", "Exec=chrome --app-id=abc", "StartupWMClass=crx_abc"],
+            _ => PathKind.None, Home, SearchPath, _ => true, _ => null);
+
+        Assert.NotNull(program);
+        Assert.True(WindowMatch.Belongs(program, "/usr/bin/chrome", ["crx_abc"]));
+        Assert.False(WindowMatch.Belongs(program, "/usr/bin/chrome", ["google-chrome"]));
+    }
+
+    [Fact]
     public void AProgramWithArgumentsIsNotFollowed()
     {
         var program = WindowMatch.Program(

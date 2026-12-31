@@ -721,20 +721,27 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
     }
 
+    /// A folder that is not sent says why in the menu and on the transfer card.
+    private func refuseFolder(_ name: String, _ why: String) {
+        setStatus(why)
+        transfers.finished(why, name: name, failed: true, sending: true, cancelled: false)
+    }
+
     /// A folder goes file by file, named `Top/sub/file`, once the phone names FEATURE folders too. The card counts its
     /// files, says how it ended at the last one, and reports a file that failed at once.
     private func sendFolder(_ path: String) {
+        let folderName = StatusText.middleTruncated((path as NSString).lastPathComponent)
         guard host?.foldersOn == true else {
-            setStatus(tr("Status_FoldersNeedBoth", "Sub-folders need Edgepad 5.5 on both devices."))
+            refuseFolder(folderName, tr("Status_FoldersNeedBoth", "Sub-folders need Edgepad 5.5 on both devices."))
             return
         }
         let plan = FolderWalker.walk(path)
         guard !plan.tooMany else {
-            setStatus(tr("Status_FolderTooMany", "That folder holds more than 20,000 files"))
+            refuseFolder(folderName, tr("Status_FolderTooMany", "That folder holds more than 20,000 files"))
             return
         }
         guard let top = plan.top, !plan.items.isEmpty else {
-            setStatus(tr("Status_FolderEmpty", "That folder has no files to send"))
+            refuseFolder(folderName, tr("Status_FolderEmpty", "That folder has no files to send"))
             return
         }
         let name = StatusText.middleTruncated(top)

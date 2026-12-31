@@ -26,6 +26,8 @@ final class InputInjector: InputSink {
     private var heldPhoneKeys: Set<MacKey> = []
     private var heldOwnKeys: Set<MacKey> = []
     private var chordKeys: Set<MacKey> = []
+    /// The key code each held key went down as, so it comes up on the same one if the layout changes meanwhile.
+    private var downAs: [MacKey: UInt16] = [:]
     private var heldButtons: Set<UInt8> = []
     private var clicks = ClickCounter(interval: NSEvent.doubleClickInterval, radius: InputInjector.doubleClickRadius)
     private var scrolling = ScrollAccumulator(pixelsPerNotch: InputInjector.pixelsPerNotch)
@@ -224,7 +226,9 @@ final class InputInjector: InputSink {
     }
 
     private func post(_ key: MacKey, down: Bool) {
-        guard let event = CGEvent(keyboardEventSource: source, virtualKey: key.code, keyDown: down) else { return }
+        let code = down ? CurrentLayout.shared.layout.physical(key).code : downAs[key] ?? key.code
+        downAs[key] = down ? code : nil
+        guard let event = CGEvent(keyboardEventSource: source, virtualKey: code, keyDown: down) else { return }
         var flags = currentFlags()
         if key.isArrow {
             flags.formUnion([.maskNumericPad, .maskSecondaryFn])

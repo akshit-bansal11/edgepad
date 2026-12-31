@@ -6,6 +6,7 @@ import android.graphics.Canvas
 import android.graphics.RectF
 import android.text.InputFilter
 import android.text.InputType
+import android.view.Gravity
 import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
@@ -28,21 +29,21 @@ import me.akshitbansal.edgepad.gamepad.InputNames
 import me.akshitbansal.edgepad.gamepad.layoutLabel
 import me.akshitbansal.edgepad.gamepad.layoutLabels
 import me.akshitbansal.edgepad.protocol.PadButton
-import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /**
  * Builds the pad the player uses, on a full-size canvas with a snapping grid like [OverlayLayoutScreen]'s
  * editor: a control near the middle snaps to it, and the centre lines light up to say so.
  *
- * Drag moves a control and a long press opens its menu — what it drives, how big it is, what is written
+ * Drag moves a control and a double tap opens its menu — what it drives, how big it is, what is written
  * on it, and whether it stays at all. The options popup switches between layouts, adds a control, and
  * keeps the named layouts themselves: save as, rename, delete. Everything but a name is picked from a
  * list, because a list is the only kind of input this app draws; see [Editor.askName] for the one
  * exception and why it is one.
  */
 object GamepadLayoutScreen {
-    private val SIZES_DP = listOf(44, 56, 64, 80, 110, 150, 200)
+    private val SIZES_DP = listOf(44, 56, 64, 80, 110, 150, 170, 200, 280)
+    private const val ICON_DP = 18f
 
     /**
      * How tall the list of layouts may grow inside the popup. The editor is held sideways, so there is
@@ -105,6 +106,8 @@ object GamepadLayoutScreen {
             canvas,
             onBack,
             done = onBack,
+            // In a corner, Done sat on the right bumper.
+            centred = true,
             onRetitle = { set ->
                 canvas.named = { set(ui.string(R.string.gamepad_layout_editing, layoutLabel(ui.context, it))) }
             },
@@ -255,6 +258,18 @@ object GamepadLayoutScreen {
                     context.getString(R.string.gamepad_bind_trigger_left)
                 }
             }
+
+            is Binding.Mouse -> {
+                if (binding.side == Binding.Side.RIGHT) {
+                    context.getString(R.string.action_right_click)
+                } else {
+                    context.getString(R.string.action_left_click)
+                }
+            }
+
+            Binding.Look -> {
+                context.getString(R.string.gamepad_bind_look)
+            }
         }
 
     /** The surface's own proportions: a control is dragged by its centre and stored as fractions of the size. */
@@ -263,10 +278,16 @@ object GamepadLayoutScreen {
         private val store: GamepadStore,
     ) : LayoutCanvas(context) {
         private var layout = store.current
+
+        // The controls' shapes, made again whenever the layout or the canvas changes, never while drawing.
+        private var faces: List<PadFace> = emptyList()
+        private val rest = PadLook()
         private val painter = PadPainter(context)
         private var dragging: Control? = null
         private var downX = 0f
         private var downY = 0f
+        private var moved = false
+        private val taps = DoubleTap(context)
 
         init {
             contentDescription = context.getString(R.string.gamepad_layout_title)
@@ -275,8 +296,29 @@ object GamepadLayoutScreen {
         /** AND-A-23: told the name of the layout being edited whenever it is loaded again, for the title. */
         var named: (String) -> Unit = {}
 
-        fun reload() {
+        /** The stored layout as this canvas shows it: an untouched Edgepad one is sized to the screen. */
+        private fun load() {
             layout = store.current
+            if (width > 0) layout = layout.fitted(width / density, height / density)
+            remake()
+        }
+
+        private fun remake() {
+            faces = layout.controls.map(painter::face)
+        }
+
+        override fun onSizeChanged(
+            w: Int,
+            h: Int,
+            oldw: Int,
+            oldh: Int,
+        ) {
+            super.onSizeChanged(w, h, oldw, oldh)
+            load()
+        }
+
+        fun reload() {
+            load()
             named(layout.name)
             invalidate()
         }
@@ -327,34 +369,26 @@ object GamepadLayoutScreen {
         ) {
             val cx = control.x * width
             val cy = control.y * height
-            val w = control.size * density
-            val h = ControlGeometry.halfHeight(control.kind, w / 2) * 2
+            val w = ControlGeometry.width(control) * density
+            val h = ControlGeometry.height(control) * density
             out.set(cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2)
         }
 
         override fun onDraw(canvas: Canvas) {
             super.onDraw(canvas)
-            for (control in layout.controls) {
+            for (i in faces.indices) {
+                val control = layout.controls[i]
+                val face = faces[i]
                 bounds(control, box)
                 // The control being dragged lifts off the grid on a shadow and wears an accent ring.
                 val lifted = control == dragging
                 if (lifted) {
-                    if (control.kind == ControlKind.BUTTON || control.kind == ControlKind.STICK) {
-                        canvas.drawOval(box, lift)
-                    } else {
-                        val corner = ControlGeometry.CORNER_DP * density
-                        canvas.drawRoundRect(box, corner, corner, lift)
-                    }
+                    val round = if (control.kind == ControlKind.DPAD) 0f else minOf(box.width(), box.height()) / 2
+                    canvas.drawRoundRect(box, round, round, lift)
                 }
-                // Drawn at rest, as the pad shows it before a finger lands: nothing held, the stick's thumb
-                // left out so its label reads.
-                if (control.kind == ControlKind.DPAD) {
-                    painter.dpad(canvas, box, up = false, down = false, left = false, right = false)
-                } else {
-                    painter.body(canvas, control.kind, box, false)
-                }
-                painter.label(canvas, control.label, control.kind, box, false)
-                if (lifted) painter.ring(canvas, control.kind, box)
+                // Drawn at rest, as the pad shows it before a finger lands.
+                painter.draw(canvas, face, rest, box.centerX(), box.centerY())
+                if (lifted) painter.ring(canvas, face, box)
             }
         }
 
@@ -370,47 +404,43 @@ object GamepadLayoutScreen {
                 MotionEvent.ACTION_DOWN -> {
                     downX = event.x
                     downY = event.y
-                    dragging =
+                    val control =
                         layout.controls.lastOrNull {
                             bounds(it, box)
                             box.contains(event.x, event.y)
-                        } ?: return false
-                    postDelayed(holdTick, LONG_PRESS_MS)
+                        }
+                    taps.touched(control?.id)
+                    dragging = control ?: return false
+                    moved = false
                 }
 
                 MotionEvent.ACTION_MOVE -> {
                     val control = dragging ?: return false
-                    if (abs(event.x - downX) > LONG_PRESS_SLOP_DP * density ||
-                        abs(event.y - downY) > LONG_PRESS_SLOP_DP * density
-                    ) {
-                        removeCallbacks(holdTick)
-                    }
-                    val moved = control.copy(x = snap(event.x, width), y = snap(event.y, height))
-                    replace(control, moved)
-                    dragging = moved
-                    setOnCentre(moved.x, moved.y)
+                    // Nothing moves until the finger has, so a tap never shifts a control.
+                    if (!moved && !movedPast(event.x - downX, event.y - downY, TAP_SLOP_DP * density)) return true
+                    moved = true
+                    val to = control.copy(x = snap(event.x, width), y = snap(event.y, height))
+                    replace(control, to)
+                    dragging = to
+                    setOnCentre(to.x, to.y)
                 }
 
                 MotionEvent.ACTION_UP -> {
-                    removeCallbacks(holdTick)
                     val control = dragging
                     dragging = null
                     clearOnCentre()
-                    if (control != null) {
-                        val moved =
-                            abs(event.x - downX) > LONG_PRESS_SLOP_DP * density ||
-                                abs(event.y - downY) > LONG_PRESS_SLOP_DP * density
-                        if (!moved && event.eventTime - event.downTime >= LONG_PRESS_MS) {
-                            showControlMenu(currentControl(control.id) ?: control)
-                        } else {
-                            store.save(layout)
-                        }
+                    if (control != null && moved) {
+                        taps.reset()
+                        store.save(layout)
+                    } else if (control != null && taps.tap(control.id, downX, downY, event.downTime, event.eventTime)) {
+                        buzz(HapticFeedbackConstants.LONG_PRESS)
+                        showControlMenu(control)
                     }
                     performClick()
                 }
 
                 MotionEvent.ACTION_CANCEL -> {
-                    removeCallbacks(holdTick)
+                    taps.reset()
                     dragging = null
                     clearOnCentre()
                 }
@@ -423,13 +453,13 @@ object GamepadLayoutScreen {
             return true
         }
 
-        private fun currentControl(id: String): Control? = layout.controls.firstOrNull { it.id == id }
-
         private fun replace(
             old: Control,
             new: Control,
         ) {
             layout = layout.copy(controls = layout.controls.map { if (it.id == old.id) new else it })
+            // A move keeps the shapes; anything else makes them again.
+            if (new != old.copy(x = new.x, y = new.y)) remake()
         }
 
         /** Replaces [old] with [new], stores the layout it belongs to, and redraws. */
@@ -442,30 +472,73 @@ object GamepadLayoutScreen {
             invalidate()
         }
 
+        private val panel = OverlayPanel()
+
         /**
-         * Everything one control can have done to it. Delete control is missing while the layout is down to its
-         * last control: a layout with nothing on it cannot be stored — [GamepadLayout.decode] refuses one
+         * Everything one control can have done to it, in the side panel Overlay layout uses. Delete control is
+         * missing while the layout is down to its last control:
+         * a layout with nothing on it cannot be stored — [GamepadLayout.decode] refuses one
          * — and a menu entry that would fail is worse than one that is not there.
          */
         private fun showControlMenu(control: Control) {
-            val actions = mutableListOf(R.string.gamepad_bind, R.string.gamepad_size, R.string.gamepad_label)
-            if (layout.controls.size > 1) actions += R.string.gamepad_delete_control
-            AlertDialog
-                .Builder(context)
-                .setTitle(
-                    context.getString(
-                        R.string.gamepad_control_title,
-                        control.label,
-                        bindingName(context, control.binding),
-                    ),
-                ).setItems(actions.map { context.getString(it) }.toTypedArray()) { _, which ->
-                    when (actions[which]) {
-                        R.string.gamepad_bind -> showBindPicker(control)
-                        R.string.gamepad_size -> showSizePicker(control)
-                        R.string.gamepad_label -> showLabelPicker(control)
-                        else -> confirmDelete(control)
-                    }
-                }.showOver(this)
+            val ui = Ui(context)
+            val column =
+                LinearLayout(context).apply {
+                    orientation = LinearLayout.VERTICAL
+                    setPadding(ui.dp(Space.L), ui.dp(Space.S), ui.dp(Space.L), ui.dp(Space.L))
+                }
+            val binding = bindingName(context, control.binding)
+            val title =
+                ui.text(
+                    ControlTitle.of(control.label, binding, context.getString(R.string.gamepad_control_title)),
+                    Type.VALUE,
+                    ui.palette.ink,
+                    face = Type.bold,
+                )
+            title.isAccessibilityHeading = true
+            title.minHeight = ui.dp(Space.TOUCH)
+            title.gravity = Gravity.CENTER_VERTICAL
+            column.addView(title)
+            val rows =
+                listOf(
+                    R.string.gamepad_bind to { showBindPicker(control) },
+                    R.string.gamepad_size to { showSizePicker(control) },
+                    R.string.gamepad_label to { showLabelPicker(control) },
+                )
+            for ((name, run) in rows) {
+                val open = {
+                    panel.dismiss()
+                    run()
+                }
+                column.addView(ui.link(context.getString(name), null, open))
+            }
+            if (layout.controls.size > 1) {
+                val spaced =
+                    LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT,
+                    )
+                spaced.topMargin = ui.dp(Space.XL)
+                column.addView(deleteButton(ui, control), spaced)
+            }
+            panel.showRows(this, ui, column, atEnd = control.x < HALF)
+        }
+
+        private fun deleteButton(
+            ui: Ui,
+            control: Control,
+        ): View {
+            val words = context.getString(R.string.gamepad_delete_control)
+            val button =
+                ui.button(words, Ui.Style.DANGER) {
+                    panel.dismiss()
+                    confirmDelete(control)
+                }
+            context.getDrawable(R.drawable.ic_clear)?.mutate()?.let {
+                it.setTint(ui.palette.onAccent)
+                button.text = ui.withIcon(it, words, ICON_DP, Space.S)
+            }
+            return button
         }
 
         /** AND-A-24: a mis-tap in the menu must not remove a control; it asks first. */
@@ -487,7 +560,7 @@ object GamepadLayoutScreen {
         }
 
         /**
-         * What this control drives: every controller input its kind can take, then the keyboard, which is
+         * What this control drives: every controller and mouse input its kind can take, then the keyboard, which is
          * last because it is the one entry that opens another picker rather than settling the matter. Both
          * are always offered — a laptop with no controller driver still has a keyboard, and a layout built
          * out of keys is the only kind that works there.
@@ -566,12 +639,17 @@ object GamepadLayoutScreen {
                             addable.label,
                             HALF,
                             HALF,
-                            Control.sizeOf(addable.kind),
+                            sizeOfNew(addable),
                             addable.binding,
+                            tall = addable.binding is Binding.Trigger,
                         )
                     commitLayout(layout.copy(controls = layout.controls + control))
                 }.showOver(this)
         }
+
+        /** A fresh control's size in dp: a trigger is a ruler, sized by its length. */
+        private fun sizeOfNew(addable: Addable): Float =
+            if (addable.binding is Binding.Trigger) Control.RULER_SIZE_DP else Control.sizeOf(addable.kind)
 
         /** An id nothing in this layout already answers to; ids are the store's, never the player's. */
         private fun freeId(): String {
@@ -633,6 +711,7 @@ object GamepadLayoutScreen {
 
         private fun commitLayout(updated: GamepadLayout) {
             layout = updated
+            remake()
             store.save(layout)
             invalidate()
         }
@@ -691,12 +770,8 @@ object GamepadLayoutScreen {
             }
         }
 
-        /** AND-A-23: a tick when a hold reaches the long press, so it no longer looks like a tap until release. */
-        private val holdTick = Runnable { buzz(HapticFeedbackConstants.LONG_PRESS) }
-
         private companion object {
-            const val LONG_PRESS_MS = 500L
-            const val LONG_PRESS_SLOP_DP = 12f
+            const val TAP_SLOP_DP = 12f
             const val NO_NODES = -1
         }
     }

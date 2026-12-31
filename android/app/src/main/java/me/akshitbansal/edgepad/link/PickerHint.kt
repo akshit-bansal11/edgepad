@@ -25,7 +25,7 @@ enum class PickerHint {
  * What to tell the user, in precedence order. Nothing while a permission prompt is on screen: it is the question
  * already, and its answer refreshes this. Bluetooth being off or unpermitted is reported only when no laptop is
  * listed, so it never hides laptops that were found on Wi-Fi or USB, nor the hints that explain those. [usbUp] is
- * null until a sweep has finished, when nobody knows yet and tethering is not called off.
+ * null when nobody knows, and tethering is then not called off.
  */
 internal fun pickerHint(
     permissionPending: Boolean,

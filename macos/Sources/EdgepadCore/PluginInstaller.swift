@@ -44,6 +44,9 @@ public final class SystemProcessRunner: ProcessRunner {
         process.currentDirectoryURL = URL(fileURLWithPath: cwd)
         var environment = ProcessInfo.processInfo.environment
         environment["NO_COLOR"] = "1"
+        // An npm CLI is a script that looks for node on PATH, and node sits beside it.
+        let beside = (file as NSString).deletingLastPathComponent
+        environment["PATH"] = [environment["PATH"], beside].compactMap { $0 }.joined(separator: ":")
         process.environment = environment
         let output = Pipe()
         process.standardInput = FileHandle.nullDevice
@@ -146,10 +149,11 @@ public struct ToolVersion: Comparable {
 
 /// Connect and Disconnect for the Claude Code and Codex plugins. Connect stamps the plugin copy (`PluginStamp`) under
 /// `<plugins>/<agent>` and then runs the vendor's own non-interactive CLI on it; it never edits a file under ~/.claude
-/// or ~/.codex and never bypasses Codex's hook trust. Programs are found only in absolute PATH folders (never the
-/// working directory), run by absolute path with fixed words and one variable argument, our own folder, which must be
-/// letters, digits, space and `_ . : \ / -`; anything else, any failure and any output that does not say ok falls back
-/// to `.manualSteps` with the commands to paste. The twin of the laptop core's PluginInstaller.
+/// or ~/.codex and never bypasses Codex's hook trust. Programs are found only in absolute PATH and
+/// usual install folders (never the working directory), run by absolute path with fixed words and one variable
+/// argument, our own folder, which must be letters, digits, space and `_ . : \ / -`; anything else, any
+/// failure and any output that does not say ok falls back to `.manualSteps` with the commands to paste. The twin of
+/// the laptop core's PluginInstaller.
 public final class PluginInstaller {
     public static let marketplaceName = "edgepad"
     public static let pluginId = "edgepad@edgepad"
@@ -175,7 +179,9 @@ public final class PluginInstaller {
         bundle: PluginSource, settings: IntegrationSettings, pluginsRoot: String, version: String,
         appPath: String = Bundle.main.executablePath ?? CommandLine.arguments[0],
         runner: ProcessRunner = SystemProcessRunner(),
-        path: @escaping () -> String? = { ProcessInfo.processInfo.environment["PATH"] }
+        path: @escaping () -> String? = {
+            PluginInstaller.searchPath(ProcessInfo.processInfo.environment["PATH"], home: NSHomeDirectory())
+        }
     ) {
         self.bundle = bundle
         self.settings = settings
@@ -333,6 +339,21 @@ public final class PluginInstaller {
         return true
     }
 
+    /// PATH, then the folders a terminal would have added. An app started from Finder or at login gets only the
+    /// system's PATH, which holds neither CLI.
+    public static func searchPath(_ pathVariable: String?, home: String) -> String {
+        let nvm = home + "/.nvm/versions/node"
+        let versions = (try? FileManager.default.contentsOfDirectory(atPath: nvm)) ?? []
+        let usual =
+            [
+                "/opt/homebrew/bin", "/usr/local/bin", home + "/.local/bin", home + "/.claude/local",
+                home + "/.npm-global/bin",
+            ]
+            + versions.sorted { $0.compare($1, options: .numeric) == .orderedDescending }
+            .map { nvm + "/" + $0 + "/bin" }
+        return ([pathVariable ?? ""] + usual).filter { !$0.isEmpty }.joined(separator: ":")
+    }
+
     /// The agent's CLI, `claude` or `codex`, in the first absolute PATH folder that has it.
     public static func findCli(_ agent: String, path: String?) -> String? {
         candidates(path, [agent == AgentToken.claude.rawValue ? "claude" : "codex"]).first
@@ -419,7 +440,9 @@ public final class PluginInstaller {
             for name in names {
                 let file = (folder as NSString).appendingPathComponent(name)
                 var isFolder: ObjCBool = false
-                if FileManager.default.fileExists(atPath: file, isDirectory: &isFolder), !isFolder.boolValue {
+                if FileManager.default.fileExists(atPath: file, isDirectory: &isFolder), !isFolder.boolValue,
+                    FileManager.default.isExecutableFile(atPath: file)
+                {
                     found.append(file)
                 }
             }

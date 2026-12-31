@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="controls_displays">Écrans</string>
   <string name="display_needs_network">Wi-Fi ou USB requis</string>
   <string name="display_screen">Écran de l’ordinateur</string>
   <string name="display_connecting">Connexion…</string>
@@ -22,4 +21,10 @@
   <string name="display_uses_title">Afficher l’écran de ce téléphone</string>
   <string name="display_uses_body">Envoie l’écran de ce téléphone à votre ordinateur, seulement après que vous avez touché le bouton et accepté la demande d’Android, avec une notification pour arrêter.</string>
   <string name="display_window_busy">La fenêtre de l’ordinateur affiche autre chose</string>
+  <string name="display_sound">Son de l’ordinateur</string>
+  <string name="display_sound_on">Activé</string>
+  <string name="display_sound_off">Désactivé</string>
+  <string name="display_sharing_sound">Affichage de ce téléphone et envoi de son audio</string>
+  <string name="uses_perm_sound_title">Son de ce téléphone</string>
+  <string name="uses_perm_sound_body">Envoie ce que ce téléphone lit, seulement pendant le partage de son écran et à la demande de l’ordinateur. Le micro n’est jamais ouvert.</string>
 </resources>
