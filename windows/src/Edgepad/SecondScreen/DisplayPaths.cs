@@ -72,6 +72,9 @@ internal static partial class DisplayPaths
     /// <summary>Whether Windows lists this monitor, active or not.</summary>
     public static bool Listed(ScreenId monitor) => Query(AllPaths).Paths.Any(path => Is(path, monitor));
 
+    /// <summary>Whether Windows shows part of the desktop on this monitor.</summary>
+    public static bool Active(ScreenId monitor) => Read().Any(path => path.Screen.Target == monitor);
+
     public static SecondScreenMode? Current(IReadOnlyList<ActivePath> before, ScreenId ours) =>
         SecondScreenLayout.Classify(Screens(before), Screens(Read()), ours);
 

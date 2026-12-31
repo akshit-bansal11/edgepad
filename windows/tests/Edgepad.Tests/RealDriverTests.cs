@@ -179,6 +179,8 @@ public sealed class RealDriverTests
     private static async Task PhoneOnly(IReadOnlyList<DisplayPaths.ActivePath> before, ScreenId ours)
     {
         Note($"monitor listed: {await Until("the monitor is listed", () => DisplayPaths.Listed(ours))}");
+        // Arranged by Windows too: a layout applied before that is overwritten (CI, windows-2022).
+        Note($"monitor active: {await Until("the monitor is active", () => DisplayPaths.Active(ours))}");
         var started = Stopwatch.GetTimestamp();
         var applied = DisplayPaths.Apply(SecondScreenMode.PhoneOnly, before, ours, 1280, 720, 60);
         Note(string.Create(CultureInfo.InvariantCulture, $"apply phone only: {Stopwatch.GetElapsedTime(started).TotalSeconds:F2} s"));

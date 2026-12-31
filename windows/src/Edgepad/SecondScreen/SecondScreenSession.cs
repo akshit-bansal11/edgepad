@@ -261,6 +261,10 @@ internal sealed class SecondScreenSession : IDisposable
             return;
         }
 
+        // Listed is not yet arranged: Windows puts a new monitor where it remembers it a moment later, over whatever was
+        // applied in between. A monitor it remembers as off never turns on by itself, so this wait has an end.
+        _ = Within(TimeSpan.FromSeconds(2), () => ended || DisplayPaths.Active(monitor));
+
         added = (size.Width, size.Height);
         Apply(mode);
     }
