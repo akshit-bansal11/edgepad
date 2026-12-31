@@ -256,8 +256,9 @@ class TrackpadRecognizer(
     private val oneFingerShapes: Boolean
         get() = shapeHold && onShape != null && !selecting && !clutching && !pendingPress && !dragging
 
-    /** Whether travel inside [SLOP_DP] already moves the pointer. A resting air mouse clutch keeps the slop. */
-    private fun creeps(time: Long): Boolean = time - startTime > TAP_MS && !oneFingerShapes && !selecting && !clutching
+    /** Whether travel inside [SLOP_DP] already moves the pointer. A tap-drag and an air mouse clutch keep the slop. */
+    private fun creeps(time: Long): Boolean =
+        time - startTime > TAP_MS && !oneFingerShapes && !pendingPress && !selecting && !clutching
 
     /**
      * Ends a hold that has lasted [HOLD_MS] without moving: it starts a stroke, with two fingers when a shape

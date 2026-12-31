@@ -104,6 +104,15 @@ class TrackpadRecognizerTest {
     }
 
     @Test
+    fun aFingerDriftingAfterATapDoesNotPress() {
+        val pad = tappedOnce()
+        pad.send(Action.DOWN, 200, 100f to 100f)
+        pad.send(Action.MOVE, 900, 104f to 100f)
+        pad.send(Action.UP, 1_000)
+        assertEquals(leftClick, out)
+    }
+
+    @Test
     fun aRestingAirMouseClutchKeepsTheSlopAndNeverDrags() {
         val pad = tappedOnce()
         pad.clutching = true
