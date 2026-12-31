@@ -103,14 +103,45 @@ struct IndirectDeviceContextWrapper
     }
 };
 
+// Windows does not say that its swap chain callbacks and a departing monitor's cleanup take turns, so a callback holds
+// the context for as long as it runs. This lock outlives every context and guards only the pointer to it.
+static mutex s_Contexts;
+
 struct IndirectMonitorContextWrapper
 {
-    IndirectMonitorContext* pContext;
+    shared_ptr<IndirectMonitorContext>* pContext;
+
+    void Create()
+    {
+        auto context = new (std::nothrow) shared_ptr<IndirectMonitorContext>(make_shared<IndirectMonitorContext>());
+        lock_guard<mutex> Lock(s_Contexts);
+        pContext = context;
+    }
+
+    // Empty once the monitor's cleanup has run.
+    shared_ptr<IndirectMonitorContext> Get()
+    {
+        lock_guard<mutex> Lock(s_Contexts);
+        return pContext ? *pContext : nullptr;
+    }
 
     void Cleanup()
     {
-        delete pContext;
-        pContext = nullptr;
+        shared_ptr<IndirectMonitorContext> context;
+        {
+            lock_guard<mutex> Lock(s_Contexts);
+            if (pContext)
+            {
+                context = move(*pContext);
+                delete pContext;
+                pContext = nullptr;
+            }
+        }
+        // Outside the lock: this waits for the frame thread.
+        if (context)
+        {
+            context->Depart();
+        }
     }
 };
 
@@ -544,10 +575,10 @@ NTSTATUS IndirectDeviceContext::Add(const void* Owner, const EdgepadDisplayMode&
     Attr.EvtCleanupCallback = [](WDFOBJECT Object)
     {
         TraceLoggingWrite(g_Trace, "MonitorCleanup");
-        auto* pContext = WdfObjectGet_IndirectMonitorContextWrapper(Object);
-        if (pContext)
+        auto* pWrapper = WdfObjectGet_IndirectMonitorContextWrapper(Object);
+        if (pWrapper)
         {
-            pContext->Cleanup();
+            pWrapper->Cleanup();
         }
     };
 
@@ -574,7 +605,7 @@ NTSTATUS IndirectDeviceContext::Add(const void* Owner, const EdgepadDisplayMode&
     }
 
     auto* pWrapper = WdfObjectGet_IndirectMonitorContextWrapper(MonitorCreateOut.MonitorObject);
-    pWrapper->pContext = new (std::nothrow) IndirectMonitorContext();
+    pWrapper->Create();
 
     IDARG_OUT_MONITORARRIVAL ArrivalOut = {};
     Status = pWrapper->pContext ? IddCxMonitorArrival(MonitorCreateOut.MonitorObject, &ArrivalOut) : STATUS_INSUFFICIENT_RESOURCES;
@@ -641,34 +672,57 @@ void IndirectDeviceContext::InitAdapter()
 
 #pragma region IndirectMonitorContext
 
+// No lock is held while a frame thread is waited for: the old one is taken out under the lock and ended after it.
 void IndirectMonitorContext::AssignSwapChain(IDDCX_SWAPCHAIN SwapChain, LUID RenderAdapter, HANDLE NewFrameEvent)
 {
     TraceLoggingWrite(g_Trace, "Assign");
-    // Windows can unassign, from a departure, while this is still making its Direct3D device on another thread. Without
-    // the lock the departure destroys the monitor, and this then writes into it: the host process dies.
-    lock_guard<mutex> Lock(m_Lock);
-    m_ProcessingThread.reset();
+    unique_ptr<SwapChainProcessor> Old;
+    uint64_t Unassigns = 0;
+    {
+        lock_guard<mutex> Lock(m_Lock);
+        Old = move(m_ProcessingThread);
+        Unassigns = m_Unassigns;
+    }
+    Old.reset();
 
+    // This takes a while, and a departure can unassign the monitor in the middle of it.
     auto Device = make_shared<Direct3DDevice>(RenderAdapter);
-    if (FAILED(Device->Init()))
+    const bool Made = SUCCEEDED(Device->Init());
     {
-        // It's important to delete the swap-chain if D3D initialization fails, so that the OS knows to generate a new
-        // swap-chain and try again.
-        WdfObjectDelete(SwapChain);
+        lock_guard<mutex> Lock(m_Lock);
+        if (Made && !m_Departed && Unassigns == m_Unassigns)
+        {
+            // Create a new swap-chain processing thread
+            m_ProcessingThread.reset(new SwapChainProcessor(SwapChain, Device, NewFrameEvent));
+            return;
+        }
     }
-    else
-    {
-        // Create a new swap-chain processing thread
-        m_ProcessingThread.reset(new SwapChainProcessor(SwapChain, Device, NewFrameEvent));
-    }
+
+    // It's important to delete the swap-chain if it is not used, so that the OS knows to generate a new one.
+    TraceLoggingWrite(g_Trace, "SwapChainDropped", TraceLoggingBoolean(Made, "device"));
+    WdfObjectDelete(SwapChain);
 }
 
 void IndirectMonitorContext::UnassignSwapChain()
 {
     TraceLoggingWrite(g_Trace, "Unassign");
-    lock_guard<mutex> Lock(m_Lock);
+    unique_ptr<SwapChainProcessor> Old;
+    {
+        lock_guard<mutex> Lock(m_Lock);
+        m_Unassigns++;
+        Old = move(m_ProcessingThread);
+    }
     // Stop processing the last swap-chain
-    m_ProcessingThread.reset();
+    Old.reset();
+}
+
+void IndirectMonitorContext::Depart()
+{
+    {
+        lock_guard<mutex> Lock(m_Lock);
+        m_Departed = true;
+    }
+    UnassignSwapChain();
 }
 
 #pragma endregion
@@ -736,14 +790,24 @@ NTSTATUS EdgepadMonitorQueryModes(IDDCX_MONITOR, const IDARG_IN_QUERYTARGETMODES
 _Use_decl_annotations_
 NTSTATUS EdgepadMonitorAssignSwapChain(IDDCX_MONITOR MonitorObject, const IDARG_IN_SETSWAPCHAIN* pInArgs)
 {
-    WdfObjectGet_IndirectMonitorContextWrapper(MonitorObject)->pContext->AssignSwapChain(pInArgs->hSwapChain, pInArgs->RenderAdapterLuid, pInArgs->hNextSurfaceAvailable);
+    if (auto pContext = WdfObjectGet_IndirectMonitorContextWrapper(MonitorObject)->Get())
+    {
+        pContext->AssignSwapChain(pInArgs->hSwapChain, pInArgs->RenderAdapterLuid, pInArgs->hNextSurfaceAvailable);
+    }
+    else
+    {
+        WdfObjectDelete(pInArgs->hSwapChain);
+    }
     return STATUS_SUCCESS;
 }
 
 _Use_decl_annotations_
 NTSTATUS EdgepadMonitorUnassignSwapChain(IDDCX_MONITOR MonitorObject)
 {
-    WdfObjectGet_IndirectMonitorContextWrapper(MonitorObject)->pContext->UnassignSwapChain();
+    if (auto pContext = WdfObjectGet_IndirectMonitorContextWrapper(MonitorObject)->Get())
+    {
+        pContext->UnassignSwapChain();
+    }
     return STATUS_SUCCESS;
 }
 

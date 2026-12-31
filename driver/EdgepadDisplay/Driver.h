@@ -112,10 +112,13 @@ namespace Microsoft
         public:
             void AssignSwapChain(IDDCX_SWAPCHAIN SwapChain, LUID RenderAdapter, HANDLE NewFrameEvent);
             void UnassignSwapChain();
+            void Depart();
 
         private:
             std::mutex m_Lock;
             std::unique_ptr<SwapChainProcessor> m_ProcessingThread;
+            uint64_t m_Unassigns = 0;
+            bool m_Departed = false;
         };
     }
 }
