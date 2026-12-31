@@ -401,7 +401,7 @@ internal sealed partial class SessionHost(
             }
         }
 
-        admission.Ended(session, lost: session.EndedAs == SessionEnd.Lost);
+        admission.Ended(session, lost: session.EndedAs is SessionEnd.Lost or SessionEnd.Silent);
         onEnded();
     }
 
