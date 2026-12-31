@@ -43,7 +43,7 @@ class SettingsCatalogueTest {
             File("src/main/res")
                 .listFiles { f -> f.isDirectory && f.name.startsWith("values") }
                 .orEmpty()
-                .filter { it.name != "values-night" && !it.name.matches(Regex("values-v\\d+")) }
+                .filterNot { it.name.matches(Regex("values-(night|v\\d+|night-v\\d+)")) }
         assertEquals(LANGUAGES, folders.size)
         folders.forEach { folder ->
             val text = folder.listFiles().orEmpty().joinToString("") { it.readText(Charsets.UTF_8) }

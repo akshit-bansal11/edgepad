@@ -316,7 +316,7 @@ internal fun ControlSurface.excludeBackGesture() {
         val depth = dp(GESTURE_EXCLUDE_DEPTH_DP).toInt()
         rect.inset(-depth, -depth)
     }
-    systemGestureExclusionRects = exclusions
+    excludeSystemGestures(exclusions)
 }
 
 /**

@@ -107,7 +107,7 @@ class DialWindow(
         super.onSizeChanged(w, h, oldw, oldh)
         // Keeps Android's back gesture off the whole band; the one rectangle is reused.
         exclusion.set(0, 0, w, h)
-        systemGestureExclusionRects = exclusions
+        excludeSystemGestures(exclusions)
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {

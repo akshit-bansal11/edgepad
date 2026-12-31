@@ -416,7 +416,7 @@ class AnnotateCanvas(
     ) {
         super.onLayout(changed, left, top, right, bottom)
         exclusion.set(0, 0, right - left, bottom - top)
-        systemGestureExclusionRects = exclusions
+        excludeSystemGestures(exclusions)
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
