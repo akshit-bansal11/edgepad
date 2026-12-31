@@ -107,6 +107,31 @@ public sealed class CapturePickTests
     }
 
     [Fact]
+    public void WithTheScreenKeptFromPhonesACaptureStaysHereAndThePhoneIsTold()
+    {
+        var sent = new List<Frame>();
+        using var capture = new CaptureToPhone(new NoFolders(), sent.Add, () => 0) { ScreenAllowed = () => false };
+        Assert.True(capture.SetTarget(1));
+
+        Assert.True(capture.Run(ActionId.CaptureScreen, () => true));
+
+        Assert.Equal(CaptureStatus.ScreenOff, Assert.IsType<Text>(Assert.Single(sent)).Value);
+    }
+
+    [Fact]
+    public void SwitchingOffDuringACaptureStopsIt()
+    {
+        var path = TempCapture();
+        var sent = new List<Frame>();
+        using var capture = new CaptureToPhone(new NoFolders(), sent.Add, () => 0) { ScreenAllowed = () => false };
+
+        Assert.False(capture.SendFile(path));
+        Assert.DoesNotContain(sent, frame => frame is FileBegin or FileChunk);
+        Assert.True(System.IO.File.Exists(path));
+        System.IO.File.Delete(path);
+    }
+
+    [Fact]
     public void SavingToTheLaptopOnlyPresses()
     {
         using var capture = new CaptureToPhone(new NoFolders(), _ => Assert.Fail("nothing may be sent"), () => 0);

@@ -12,7 +12,7 @@ internal sealed class ScreenSwitch : SwitchFile
     private static readonly ConcurrentDictionary<string, ScreenSwitch> Folders = new(StringComparer.OrdinalIgnoreCase);
 
     private ScreenSwitch(string path)
-        : base(path, "screen viewing", whenUnset: true)
+        : base(path, "screen viewing", whenUnset: true, whenUnreadable: false)
     {
     }
 

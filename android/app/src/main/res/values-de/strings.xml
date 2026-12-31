@@ -430,6 +430,7 @@
   <string name="capture_write_failed">Die Aufnahme konnte hier nicht gespeichert werden. Sie liegt weiterhin auf dem Laptop.</string>
   <string name="capture_too_large">Zu groß zum Senden. Sie liegt weiterhin auf dem Laptop.</string>
   <string name="capture_not_found">Auf dem Laptop wurde keine neue Aufnahme gefunden, deshalb wurde nichts gesendet.</string>
+  <string name="capture_screen_off">Die Aufnahme blieb auf dem Laptop: Handys dürfen seinen Bildschirm nicht sehen.</string>
   <string name="capture_send_failed">Der Laptop konnte die Aufnahme nicht senden. Sie liegt weiterhin auf dem Laptop.</string>
   <string name="controls_annotate">Zeichnen</string>
   <string name="controls_power">Ein/Aus</string>

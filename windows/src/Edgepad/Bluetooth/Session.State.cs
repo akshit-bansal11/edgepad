@@ -37,7 +37,10 @@ internal sealed partial class Session
         ReportPad();
 
         // Captures go to the phone once it asks (SET CAPTURE_TARGET); until then, and after the session, they stay here.
-        var capture = new CaptureToPhone(new WindowsCaptureFolders(clipboard.Read), Send, () => dispatcher.LastInputMs);
+        var capture = new CaptureToPhone(new WindowsCaptureFolders(clipboard.Read), Send, () => dispatcher.LastInputMs)
+        {
+            ScreenAllowed = () => ScreenSwitch.In(pin.Folder).Enabled,
+        };
         dispatcher.Capture = capture;
         Keep(capture);
 
@@ -63,7 +66,10 @@ internal sealed partial class Session
         // second sender's BLOB_BEGIN (the app list's beside the clipboard's) would abort the first.
         var blobs = new BlobSender(Send, link.Kind, () => dispatcher.LastInputMs, ended.Token);
         blobSender = blobs;
-        var sharing = new ClipboardSync(clipboard, blobs, shareClipboard, ended.Token);
+        var sharing = new ClipboardSync(clipboard, blobs, shareClipboard, ended.Token)
+        {
+            ImagesAllowed = () => ScreenSwitch.In(pin.Folder).Enabled,
+        };
         dispatcher.Clipboard = sharing;
         clipboardSync = sharing;
         Keep(clipboard.Watch(sharing.LocalChanged));
@@ -461,7 +467,9 @@ internal sealed partial class Session
         {
             try
             {
-                blobs.Send(BlobKind.ScreenPeek, "", ScreenPeek.Capture(screen), () => ended.IsCancellationRequested);
+                blobs.Send(
+                    BlobKind.ScreenPeek, "", ScreenPeek.Capture(screen),
+                    () => ended.IsCancellationRequested || !ScreenSwitch.In(pin.Folder).Enabled);
             }
             catch (Exception e)
             {

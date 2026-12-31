@@ -426,6 +426,7 @@
   <string name="capture_write_failed">Yakalama buraya kaydedilemedi. Hâlâ bilgisayarda duruyor.</string>
   <string name="capture_too_large">Göndermek için çok büyük. Hâlâ bilgisayarda duruyor.</string>
   <string name="capture_not_found">Bilgisayarda yeni bir yakalama bulunamadı, bu yüzden hiçbir şey gönderilmedi.</string>
+  <string name="capture_screen_off">Görüntü dizüstünde kaldı: telefonlar ekranını göremez.</string>
   <string name="capture_send_failed">Bilgisayar yakalamayı gönderemedi. Hâlâ bilgisayarda duruyor.</string>
   <string name="controls_annotate">Çizim</string>
   <string name="controls_power">Güç</string>

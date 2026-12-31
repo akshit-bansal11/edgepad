@@ -444,6 +444,7 @@
   <string name="capture_write_failed">Не удалось сохранить файл здесь. Он остался на ноутбуке.</string>
   <string name="capture_too_large">Файл слишком велик для отправки. Он остался на ноутбуке.</string>
   <string name="capture_not_found">На ноутбуке не появилось нового файла захвата, поэтому ничего не отправлено.</string>
+  <string name="capture_screen_off">Снимок остался на ноутбуке: телефонам запрещено видеть его экран.</string>
   <string name="capture_send_failed">Ноутбуку не удалось отправить файл. Он остался на ноутбуке.</string>
   <string name="controls_annotate">Пометки</string>
   <string name="controls_power">Питание</string>

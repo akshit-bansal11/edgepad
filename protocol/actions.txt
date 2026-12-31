@@ -586,6 +586,7 @@ SIGN_STATUS failed FAILED
 CAPTURE_STATUS too-large TOO_LARGE
 CAPTURE_STATUS not-found NOT_FOUND
 CAPTURE_STATUS failed FAILED
+CAPTURE_STATUS screen-off SCREEN_OFF
 
 # What a FILE_BEGIN may carry, as "<id> <NAME> <MIME type> <extension>". An id, never a MIME string of the laptop's
 # choosing: the phone writes only these types, and an id it does not know is refused. The laptop sends only a file

@@ -438,6 +438,7 @@
   <string name="capture_write_failed">Não foi possível salvar a captura aqui. Ela continua no notebook.</string>
   <string name="capture_too_large">Grande demais para enviar. Ela continua no notebook.</string>
   <string name="capture_not_found">Nenhuma captura nova apareceu no notebook, então nada foi enviado.</string>
+  <string name="capture_screen_off">A captura ficou no notebook: os celulares não podem ver a tela dele.</string>
   <string name="capture_send_failed">O notebook não conseguiu enviar a captura. Ela continua no notebook.</string>
   <string name="controls_annotate">Anotar</string>
   <string name="controls_power">Energia</string>

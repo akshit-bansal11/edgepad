@@ -431,6 +431,7 @@
   <string name="capture_write_failed">कैप्चर यहां सेव नहीं हो सका। वह अब भी लैपटॉप पर है।</string>
   <string name="capture_too_large">भेजने के लिए बहुत बड़ा है। वह अब भी लैपटॉप पर है।</string>
   <string name="capture_not_found">लैपटॉप पर कोई नया कैप्चर नहीं मिला, इसलिए कुछ नहीं भेजा गया।</string>
+  <string name="capture_screen_off">कैप्चर लैपटॉप पर ही रहा: फ़ोन उसकी स्क्रीन नहीं देख सकते।</string>
   <string name="capture_send_failed">लैपटॉप कैप्चर नहीं भेज सका। वह अब भी लैपटॉप पर है।</string>
   <string name="controls_annotate">एनोटेट</string>
   <string name="controls_power">पावर</string>

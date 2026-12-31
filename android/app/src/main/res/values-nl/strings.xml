@@ -431,6 +431,7 @@
   <string name="capture_write_failed">De opname kon hier niet worden opgeslagen. Hij staat nog op de laptop.</string>
   <string name="capture_too_large">Te groot om te versturen. Hij staat nog op de laptop.</string>
   <string name="capture_not_found">Er is geen nieuwe opname op de laptop verschenen, dus er is niets verstuurd.</string>
+  <string name="capture_screen_off">De opname bleef op de laptop: telefoons mogen het scherm niet zien.</string>
   <string name="capture_send_failed">De laptop kon de opname niet versturen. Hij staat nog op de laptop.</string>
   <string name="controls_annotate">Annoteren</string>
   <string name="controls_power">Voeding</string>

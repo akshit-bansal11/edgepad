@@ -439,6 +439,7 @@
   <string name="capture_write_failed">Impossibile salvare qui la cattura. È ancora sul portatile.</string>
   <string name="capture_too_large">Troppo grande per essere inviata. È ancora sul portatile.</string>
   <string name="capture_not_found">Sul portatile non è comparsa nessuna nuova cattura, quindi non è stato inviato nulla.</string>
+  <string name="capture_screen_off">La cattura è rimasta sul computer: i telefoni non possono vederne lo schermo.</string>
   <string name="capture_send_failed">Il portatile non è riuscito a inviare la cattura. È ancora sul portatile.</string>
   <string name="controls_annotate">Annota</string>
   <string name="controls_power">Alimentazione</string>

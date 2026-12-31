@@ -780,6 +780,9 @@ internal static class CaptureStatus
 
     /// <summary>The file was found and could not be read or sent.</summary>
     public const string Failed = "failed";
+
+    /// <summary>The owner's switch keeps this screen from phones, so the capture stays here.</summary>
+    public const string ScreenOff = "screen-off";
 }
 
 /// <summary>

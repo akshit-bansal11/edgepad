@@ -769,6 +769,9 @@ enum class CaptureStatus(
 
     /** The laptop found the file and could not read or send it. */
     FAILED("failed"),
+
+    /** The laptop's owner does not let phones see its screen, so the capture stayed there. */
+    SCREEN_OFF("screen-off"),
     ;
 
     companion object {

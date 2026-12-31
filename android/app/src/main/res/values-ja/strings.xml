@@ -429,6 +429,7 @@
   <string name="capture_write_failed">ここにキャプチャを保存できませんでした。ノートPCにはそのまま残っています。</string>
   <string name="capture_too_large">大きすぎて送信できません。ノートPCにはそのまま残っています。</string>
   <string name="capture_not_found">ノートPCに新しいキャプチャが見つからなかったため、何も送信されませんでした。</string>
+  <string name="capture_screen_off">キャプチャはパソコンに残りました。スマートフォンはこの画面を表示できません。</string>
   <string name="capture_send_failed">ノートPCがキャプチャを送信できませんでした。ノートPCにはそのまま残っています。</string>
   <string name="controls_annotate">書き込み</string>
   <string name="controls_power">電源</string>

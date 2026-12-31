@@ -438,6 +438,7 @@
   <string name="capture_write_failed">Impossible d’enregistrer la capture ici. Elle est toujours sur l’ordinateur.</string>
   <string name="capture_too_large">Trop volumineuse pour être envoyée. Elle est toujours sur l’ordinateur.</string>
   <string name="capture_not_found">Aucune nouvelle capture n’a été trouvée sur l’ordinateur, donc rien n’a été envoyé.</string>
+  <string name="capture_screen_off">La capture est restée sur l’ordinateur : les téléphones ne peuvent pas voir son écran.</string>
   <string name="capture_send_failed">L’ordinateur n’a pas pu envoyer la capture. Elle est toujours sur l’ordinateur.</string>
   <string name="controls_annotate">Annoter</string>
   <string name="controls_power">Alimentation</string>

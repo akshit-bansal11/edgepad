@@ -457,6 +457,7 @@
   <string name="capture_write_failed">تعذّر حفظ الالتقاط هنا. ما زال موجودًا على اللابتوب.</string>
   <string name="capture_too_large">حجمه أكبر من أن يُرسل. ما زال موجودًا على اللابتوب.</string>
   <string name="capture_not_found">لم يظهر أي التقاط جديد على اللابتوب، فلم يُرسل شيء.</string>
+  <string name="capture_screen_off">بقيت اللقطة على الحاسوب المحمول: لا يُسمح للهواتف برؤية شاشته.</string>
   <string name="capture_send_failed">تعذّر على اللابتوب إرسال الالتقاط. ما زال موجودًا عليه.</string>
   <string name="controls_annotate">الرسم</string>
   <string name="controls_power">الطاقة</string>

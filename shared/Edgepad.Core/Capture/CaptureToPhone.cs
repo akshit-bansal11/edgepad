@@ -48,6 +48,9 @@ internal sealed class CaptureToPhone(ICaptureFolders folders, Action<Frame> send
 
     internal long ClipboardWindow { get; init; } = ClipboardWindowMs;
 
+    /// <summary>The owner lets phones see this screen; asked at the press and again before anything is sent.</summary>
+    internal Func<bool> ScreenAllowed { get; init; } = () => true;
+
     public const int TickMs = 20;
     public const int ChunksPerTick = 16;
     public const int BusyChunksPerTick = 2;
@@ -117,6 +120,18 @@ internal sealed class CaptureToPhone(ICaptureFolders folders, Action<Frame> send
         if (!toPhone)
         {
             return press();
+        }
+
+        if (!ScreenAllowed())
+        {
+            // An ordinary capture, which stays here.
+            var made = press();
+            if (made)
+            {
+                Status(CaptureStatus.ScreenOff);
+            }
+
+            return made;
         }
 
         var recording = capture == ActionId.CaptureRecord;
@@ -383,6 +398,13 @@ internal sealed class CaptureToPhone(ICaptureFolders folders, Action<Frame> send
         }
 
         sending.Wait(ended.Token);
+        if (!ScreenAllowed())
+        {
+            sending.Release();
+            Status(CaptureStatus.ScreenOff);
+            return null;
+        }
+
         try
         {
             lock (gate)
@@ -406,6 +428,12 @@ internal sealed class CaptureToPhone(ICaptureFolders folders, Action<Frame> send
                 if (Volatile.Read(ref answer) != NoAnswer)
                 {
                     break;
+                }
+
+                if (!ScreenAllowed())
+                {
+                    Status(CaptureStatus.ScreenOff);
+                    return null;
                 }
 
                 var chunk = buffer[..read];

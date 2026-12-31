@@ -381,6 +381,8 @@ public enum CaptureStatus: String, CaseIterable {
     case tooLarge = "too-large"
     /// No new file turned up where the system's tool saves, so nothing was sent and nothing deleted.
     case notFound = "not-found"
+    /// The owner does not let phones see the screen. No Mac sends it.
+    case screenOff = "screen-off"
     /// The file was found and could not be read or sent.
     case failed = "failed"
 }

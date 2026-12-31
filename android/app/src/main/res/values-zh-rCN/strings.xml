@@ -426,6 +426,7 @@
   <string name="capture_write_failed">无法在此保存截取内容。它仍保存在电脑上。</string>
   <string name="capture_too_large">文件太大，无法发送。它仍保存在电脑上。</string>
   <string name="capture_not_found">电脑上没有出现新的截取内容，因此没有发送任何文件。</string>
+  <string name="capture_screen_off">截图保留在电脑上：手机不可查看电脑屏幕。</string>
   <string name="capture_send_failed">电脑无法发送截取内容。它仍保存在电脑上。</string>
   <string name="controls_annotate">标注</string>
   <string name="controls_power">电源</string>

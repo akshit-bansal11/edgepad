@@ -320,5 +320,6 @@ class CaptureScreen(
             CaptureStatus.TOO_LARGE -> R.string.capture_too_large
             CaptureStatus.NOT_FOUND -> R.string.capture_not_found
             CaptureStatus.FAILED -> R.string.capture_send_failed
+            CaptureStatus.SCREEN_OFF -> R.string.capture_screen_off
         }
 }

@@ -413,6 +413,7 @@
   <string name="capture_write_failed">캡처를 여기에 저장하지 못했어요. 원본은 노트북에 남아 있어요.</string>
   <string name="capture_too_large">너무 커서 보낼 수 없어요. 원본은 노트북에 남아 있어요.</string>
   <string name="capture_not_found">노트북에서 새 캡처를 찾지 못해 아무것도 보내지 않았어요.</string>
+  <string name="capture_screen_off">캡처는 노트북에 남았습니다. 휴대전화는 노트북 화면을 볼 수 없습니다.</string>
   <string name="capture_send_failed">노트북에서 캡처를 보내지 못했어요. 원본은 노트북에 남아 있어요.</string>
   <string name="controls_annotate">필기</string>
   <string name="controls_power">전원</string>

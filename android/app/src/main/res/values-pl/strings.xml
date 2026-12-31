@@ -445,6 +445,7 @@
   <string name="capture_write_failed">Nie udało się zapisać pliku tutaj. Nadal jest na laptopie.</string>
   <string name="capture_too_large">Za duży do wysłania. Nadal jest na laptopie.</string>
   <string name="capture_not_found">Na laptopie nie pojawił się nowy plik, więc nic nie wysłano.</string>
+  <string name="capture_screen_off">Zrzut został na laptopie: telefony nie mogą widzieć jego ekranu.</string>
   <string name="capture_send_failed">Laptop nie mógł wysłać pliku. Nadal jest na laptopie.</string>
   <string name="controls_annotate">Adnotacje</string>
   <string name="controls_power">Zasilanie</string>
