@@ -32,7 +32,7 @@ internal sealed partial class ViewingBar : TopmostForm
     // Follows the owner to another virtual desktop; the away bar is raised by it too, the viewing bar by its stream.
     private readonly System.Windows.Forms.Timer follow = new() { Interval = 250 };
 
-    public ViewingBar(string phone, Action onStop, bool away = false, bool cross = false, string? says = null, int below = 0)
+    public ViewingBar(string phone, Action onStop, bool away = false, bool cross = false, string? says = null, int below = 0, bool hardwareOnly = false)
     {
         this.onStop = onStop;
         this.away = away;
@@ -64,12 +64,15 @@ internal sealed partial class ViewingBar : TopmostForm
             tip = new ToolTip();
             tip.SetToolTip(close, Strings.Viewing_Hide);
 
-            // The view goes on with nothing on the screen. The phone's click counts too: it already has the laptop's mouse,
-            // and the tray's mark and Stop row stay for the whole view.
+            // The view goes on with nothing on the screen. A screen's viewer already has the laptop's mouse, so any click
+            // counts; the camera's card also warns people near the laptop, so only a hand on the laptop puts that away.
             close.Click += (_, _) =>
             {
-                putAway = true;
-                Hide();
+                if (!hardwareOnly || Hardware())
+                {
+                    putAway = true;
+                    Hide();
+                }
             };
             Controls.Add(close);
         }
@@ -88,6 +91,15 @@ internal sealed partial class ViewingBar : TopmostForm
     /// <summary>Whether Windows holds a window back from the desktop in view; a seam for tests.</summary>
     [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
     internal Func<nint, bool> Cloaked { get; set; } = IsCloaked;
+
+    /// <summary>Whether the input being handled came from a device at this computer; a seam for tests.</summary>
+    [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
+    internal Func<bool> Hardware { get; set; } = IsHardware;
+
+    // Fails closed: a question Windows will not answer is not a hand.
+    private static bool IsHardware() => GetCurrentInputMessageSource(out var source) && source.Origin == HardwareOrigin;
+
+    private const int HardwareOrigin = 1; // IMO_HARDWARE
 
     /// <summary>The person took the card off the screen with its cross: it counts as seen for the rest of this view.</summary>
     public bool PutAway => putAway;
@@ -259,6 +271,18 @@ internal sealed partial class ViewingBar : TopmostForm
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static partial bool GetWindowRect(nint window, out Box box);
+
+    [LibraryImport("user32.dll")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool GetCurrentInputMessageSource(out InputSource source);
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct InputSource
+    {
+        public int Device;
+        public int Origin;
+    }
 
     [LibraryImport("dwmapi.dll")]
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]

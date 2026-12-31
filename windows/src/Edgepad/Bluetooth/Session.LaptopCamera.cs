@@ -53,7 +53,7 @@ internal sealed partial class Session
                 {
                     try
                     {
-                        card.bar = new ViewingBar(phone, stop, cross: true, says: string.Format(CultureInfo.CurrentCulture, Using, phone), below: 1);
+                        card.bar = new ViewingBar(phone, stop, cross: true, says: string.Format(CultureInfo.CurrentCulture, Using, phone), below: 1, hardwareOnly: true);
                         card.bar.Show();
                         shown.SetResult();
                     }
