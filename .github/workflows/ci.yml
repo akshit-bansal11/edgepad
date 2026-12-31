@@ -123,11 +123,13 @@ jobs:
         working-directory: android/app/build/outputs/apk
         run: |
           adb="$ANDROID_HOME/platform-tools/adb"
+          # A native crash leaves no Java exception: only the crash buffer says why.
+          trap 'rc=$?; [ $rc -eq 0 ] || "$adb" logcat -d -b crash; exit $rc' EXIT
           "$adb" install direct/debug/*.apk
           "$adb" install androidTest/direct/debug/*.apk
           out=$("$adb" shell am instrument -w me.akshitbansal.edgepad.test/me.akshitbansal.edgepad.SmokeRunner)
           echo "$out"
-          "$adb" logcat -d -s Smoke:V Edgepad:V AndroidRuntime:E ActivityManager:I
+          "$adb" logcat -d -s Smoke:V Edgepad:V AndroidRuntime:E ActivityManager:I DEBUG:V libc:F
           # am instrument exits 0 whatever happened: only the check's own word for it counts.
           grep -q 'INSTRUMENTATION_RESULT: smoke=passed' <<< "$out"
           if "$adb" logcat -d -s AndroidRuntime:E | grep -q 'me.akshitbansal.edgepad'; then
