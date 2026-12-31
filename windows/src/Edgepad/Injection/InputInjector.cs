@@ -55,7 +55,16 @@ internal sealed class InputInjector : IDisposable
         }
     }
 
-    internal static bool SendToWindows(NativeInput[] batch) => NativeMethods.SendInput((uint)batch.Length, batch, InputSize) == batch.Length;
+    internal static bool SendToWindows(NativeInput[] batch) => Taken(
+        batch,
+        events => NativeMethods.SendInput((uint)events.Length, events, InputSize) == events.Length,
+        ForegroundLevel.Shared);
+
+    /// <summary>
+    /// Sends the batch, and says whether it got through. SendInput's own answer is not enough: with an elevated window in
+    /// front it says it took input that Windows then discards (<see cref="ForegroundLevel"/>).
+    /// </summary>
+    internal static bool Taken(NativeInput[] batch, Func<NativeInput[], bool> send, ForegroundLevel front) => send(batch) && !front.Higher();
 
     // A press cancels what is still owed for that key, or the retry would lift it again.
     private void Press(int id, NativeInput down)
@@ -76,7 +85,7 @@ internal sealed class InputInjector : IDisposable
     private static int ButtonId(byte id) => 0x10000 + id;
 
     /// <summary>
-    /// Batches Windows refused. SendInput is silently blocked when an elevated window has focus (UIPI),
+    /// Batches that did not get through. Windows silently blocks input while an elevated window has focus (UIPI),
     /// so this is the only trace of it; the session logs it once when it ends.
     /// </summary>
     public int RefusedBatches { get; private set; }

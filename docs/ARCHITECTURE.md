@@ -89,7 +89,7 @@ On a Mac the first layer is done by the app, and it is the Mac's own check, not 
 
 The handshake also carries a protocol version. A mismatch is refused with the laptop's version in the reply, so the phone can say which side needs updating instead of misreading frames.
 
-Windows itself adds a boundary the app cannot cross: `SendInput` is silently refused when an elevated window or the secure desktop has focus. The laptop counts those refusals and logs them once per session.
+Windows itself adds a boundary the app cannot cross: input is silently discarded when an elevated window or the secure desktop has focus. `SendInput` can report success for an elevated window, so the laptop also compares the integrity level of the process in front with its own. It counts those batches and logs them once per session.
 
 ## The PIN gate and holds
 
