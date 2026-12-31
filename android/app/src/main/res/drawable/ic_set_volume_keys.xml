@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Edgepad's own icon: 24 grid, 1.75 stroke, round caps and joins -->
+<!-- Edgepad icon library, volume-keys (assets/licenses/Lucide-LICENSE.txt): 24 grid, 1.75 stroke, round caps and joins -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
   android:width="24dp"
   android:height="24dp"
@@ -12,19 +12,25 @@
     android:strokeWidth="1.75"
     android:strokeLineCap="round"
     android:strokeLineJoin="round"
-    android:pathData="M9.5 3H14.5A2.5 2.5 0 0 1 17 5.5V18.5A2.5 2.5 0 0 1 14.5 21H9.5A2.5 2.5 0 0 1 7 18.5V5.5A2.5 2.5 0 0 1 9.5 3Z" />
+    android:pathData="M8 8.5L12 8.5M10 6.5L10 10.5" />
   <path
     android:fillColor="#00000000"
     android:strokeColor="#FF000000"
     android:strokeWidth="1.75"
     android:strokeLineCap="round"
     android:strokeLineJoin="round"
-    android:pathData="M20 6V9M20 11V14" />
+    android:pathData="M8 15.5L12 15.5" />
+  <path
+    android:fillColor="#FF000000"
+    android:pathData="M16.5 6Q16.5 5 17.5 5L18.75 5Q19.75 5 19.75 6L19.75 8.5Q19.75 9.5 18.75 9.5L17.5 9.5Q16.5 9.5 16.5 8.5Z" />
+  <path
+    android:fillColor="#FF000000"
+    android:pathData="M16.5 13.5Q16.5 12.5 17.5 12.5L18.75 12.5Q19.75 12.5 19.75 13.5L19.75 16Q19.75 17 18.75 17L17.5 17Q16.5 17 16.5 16Z" />
   <path
     android:fillColor="#00000000"
     android:strokeColor="#FF000000"
     android:strokeWidth="1.75"
     android:strokeLineCap="round"
     android:strokeLineJoin="round"
-    android:pathData="M10 9.5L13.5 12L10 14.5" />
+    android:pathData="M3.5 5.5Q3.5 2.5 6.5 2.5L13.5 2.5Q16.5 2.5 16.5 5.5L16.5 18.5Q16.5 21.5 13.5 21.5L6.5 21.5Q3.5 21.5 3.5 18.5Z" />
 </vector>

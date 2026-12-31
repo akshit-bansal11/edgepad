@@ -26,8 +26,10 @@ internal static class Icons
         + "L19.23 10.98A7.3 7.3 0 0 1 19.23 13.02L21.04 14.93Q21 17.2 19.06 18.36L16.5 17.75A7.3 7.3 0 0 1 14.73 18.77L13.98 21.29"
         + "Q12 22.4 10.02 21.29L9.27 18.77A7.3 7.3 0 0 1 7.5 17.75L4.94 18.36Q3 17.2 2.96 14.93L4.77 13.02A7.3 7.3 0 0 1 4.77 10.98"
         + "L2.96 9.07Q3 6.8 4.94 5.64L7.5 6.25A7.3 7.3 0 0 1 9.27 5.23ZM9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0Z";
-    public const string Keyboard = "M5 5H19A3 3 0 0 1 22 8V16A3 3 0 0 1 19 19H5A3 3 0 0 1 2 16V8A3 3 0 0 1 5 5Z"
-        + "M6 9.75H7.25M11.4 9.75H12.6M16.75 9.75H18M7.5 14.5H16.5";
+    // Edgepad icon library, keyboard (see Lucide-LICENSE.txt). Its square keys are round dots of the line's width.
+    public const string Keyboard = "M2 7Q2 4 5 4L19 4Q22 4 22 7L22 17Q22 20 19 20L5 20Q2 20 2 17Z"
+        + "M5.625 8.625h0.01M9.375 8.625h0.01M13.125 8.625h0.01M16.875 8.625h0.01"
+        + "M7.125 12.375h0.01M10.875 12.375h0.01M14.625 12.375h0.01M18.375 12.375h0.01M9.75 16.125H14.25";
     public const string Plug = "M12 22v -5M9 8V2M15 8V2M18 8v5a4 4 0 0 1 -4 4h -4a4 4 0 0 1 -4 -4V8z";
     public const string Stats = "M7.5 5H16.5A2.5 2.5 0 0 1 19 7.5V16.5A2.5 2.5 0 0 1 16.5 19H7.5A2.5 2.5 0 0 1 5 16.5V7.5A2.5 2.5 0 0 1 7.5 5Z"
         + "M9 2V5M15 2V5M9 19V22M15 19V22M2 9H5M2 15H5M19 9H22M19 15H22M10 9H14A1 1 0 0 1 15 10V14A1 1 0 0 1 14 15H10A1 1 0 0 1 9 14V10"
@@ -39,20 +41,28 @@ internal static class Icons
 
     public const string Eye = "M2.062 12.348a1 1 0 0 1 0 -.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1 -19.876 0"
         + "M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0";
-    public const string Wifi = "M5 12.5A10 10 0 0 1 19 12.5M2 9A15 15 0 0 1 22 9M8.5 16A5 5 0 0 1 15.5 16M12 19.5h0.01";
+    // Edgepad icon library, wifi (see Lucide-LICENSE.txt). The dot is a small circle whose stroke fills it.
+    public const string Wifi = "M5 12Q12 5.5 19 12M2 8.5Q12 -0.5 22 8.5M8.5 15.5Q12 12.5 15.5 15.5"
+        + "M11.2 19a0.8 0.8 0 1 0 1.6 0a0.8 0.8 0 1 0 -1.6 0Z";
     public const string Shield = "M20 13c0 5 -3.5 7.5 -7.66 8.95a1 1 0 0 1 -.67 -.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1 -1"
         + "c2 0 4.5 -1.2 6.24 -2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z";
     public const string Download = "M4 15V19A2 2 0 0 0 6 21H18A2 2 0 0 0 20 19V15ZM12 3V14M7.5 9.5L12 14L16.5 9.5";
     public const string Send = "M21 3L3 9.5L9.3 12.2L16.2 7.8ZM21 3L16.2 7.8L11.8 14.7L14.5 21Z";
-    public const string QrCode = "M9.5 8H14.5A1.5 1.5 0 0 1 16 9.5V14.5A1.5 1.5 0 0 1 14.5 16H9.5A1.5 1.5 0 0 1 8 14.5V9.5A1.5 1.5 0 0 1 9.5 8Z"
-        + "M3 7V5A2 2 0 0 1 5 3H7M17 3H19A2 2 0 0 1 21 5V7M21 17V19A2 2 0 0 1 19 21H17M7 21H5A2 2 0 0 1 3 19V17";
+    // Edgepad icon library, qr-code (see Lucide-LICENSE.txt). Three filled squares: an inset square and a dot each.
+    public const string QrCode = "M7.4 7.4H9.6V9.6H7.4ZM8.5 8.5h0.01M14.4 7.4H16.6V9.6H14.4ZM15.5 8.5h0.01"
+        + "M7.4 14.4H9.6V16.6H7.4ZM8.5 15.5h0.01M14.4 14.4H14.6V14.6H14.4ZM16.4 16.4H16.6V16.6H16.4Z"
+        + "M2.5 7.5V4.5Q2.5 2.5 4.5 2.5H7.5M16.5 2.5H19.5Q21.5 2.5 21.5 4.5V7.5"
+        + "M21.5 16.5V19.5Q21.5 21.5 19.5 21.5H16.5M7.5 21.5H4.5Q2.5 21.5 2.5 19.5V16.5";
     public const string Refresh = "M19.5 12A7.5 7.5 0 1 1 17.3 6.7L19.5 9M19.5 4V9H14.5";
     public const string ChevronBack = "M15 5.5L8.5 12L15 18.5";
     public const string PhoneHome = "M5 12a7 7 0 1 0 14 0a7 7 0 1 0 -14 0Z";
     public const string PhoneRecents = "M7 5H17A2 2 0 0 1 19 7V17A2 2 0 0 1 17 19H7A2 2 0 0 1 5 17V7A2 2 0 0 1 7 5Z";
     public const string PhoneVolume = "M5 3H12A2 2 0 0 1 14 5V19A2 2 0 0 1 12 21H5A2 2 0 0 1 3 19V5A2 2 0 0 1 5 3ZM17 9Q19 12 17 15M20 7Q23.5 12 20 17";
     public const string Shutter = "M4 8H7L9 5H15L17 8H20V19H4ZM9 13a3 3 0 1 0 6 0a3 3 0 1 0 -6 0Z";
-    public const string RecordDot = "M4 12a8 8 0 1 0 16 0a8 8 0 1 0 -16 0ZM9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0Z";
+    // Edgepad icon library, record (see Lucide-LICENSE.txt). Rings inside rings make the dot solid with strokes alone.
+    public const string RecordDot = "M2.75 12a9.25 9.25 0 1 0 18.5 0a9.25 9.25 0 1 0 -18.5 0Z"
+        + "M9.125 12a2.875 2.875 0 1 0 5.75 0a2.875 2.875 0 1 0 -5.75 0Z"
+        + "M10.5 12a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0ZM11.6 12a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0 -0.8 0Z";
     public const string StopSquare = "M7 7H17V17H7Z";
     public const string Expand = "M4 9V4H9M15 4H20V9M20 15V20H15M9 20H4V15";
     public const string Shrink = "M9 4V9H4M20 9H15V4M15 20V15H20M4 15H9V20";
@@ -64,7 +74,9 @@ internal static class Icons
         + "M5.5 11A6.5 6.5 0 0 0 18.5 11M12 17.5V21";
     public const string Grip = "M9 5h.01M9 12h.01M9 19h.01M15 5h.01M15 12h.01M15 19h.01";
     public const string Plus = "M5 12h14M12 5v14";
-    public const string FolderOpen = "M3 7A2 2 0 0 1 5 5H9L11.5 7.5H19A2 2 0 0 1 21 9.5V17A2 2 0 0 1 19 19H5A2 2 0 0 1 3 17Z";
+    // Edgepad icon library, folder-open (see Lucide-LICENSE.txt).
+    public const string FolderOpen = "M2.5 20V5.75Q2.5 4 4.25 4H7.25Q9 4 10.12 5.344L10.38 5.656Q11.5 7 13.25 7H17.25Q19 7 19 8.75V11"
+        + "M3.75 20Q2.5 20 2.925 18.824L5.325 12.176Q5.75 11 7 11H19.75Q21 11 20.605 12.186L18.395 18.814Q18 20 16.75 20Z";
     public const string Clipboard = "M18.8 8.8A4 4 0 1 0 13.2 3.2L4.8 11.8A6 6 0 1 0 13.3 20.2L21.6 11.7M16 6L7.6 14.6"
         + "A2 2 0 0 0 10.4 17.4L18.8 8.8";
     public const string Bell = "M6 16V10.5A6 6 0 0 1 18 10.5V16L19.5 18H4.5ZM10 21H14";

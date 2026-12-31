@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Edgepad's own icon: 24 grid, 1.75 stroke, round caps and joins -->
+<!-- Edgepad icon library, laser-pen (assets/licenses/Lucide-LICENSE.txt): 24 grid, 1.75 stroke, round caps and joins -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
   android:width="24dp"
   android:height="24dp"
@@ -7,17 +7,23 @@
   android:viewportHeight="24"
   android:tint="#000000">
   <path
-    android:fillColor="#00000000"
-    android:strokeColor="#FF000000"
-    android:strokeWidth="1.75"
-    android:strokeLineCap="round"
-    android:strokeLineJoin="round"
-    android:pathData="M14 5A2.5 2.5 0 0 1 19 10L9 20L4 21L5 16Z" />
+    android:fillColor="#FF000000"
+    android:pathData="M6.85 15.9a1.25 1.25 0 1 0 2.5 0a1.25 1.25 0 1 0 -2.5 0Z" />
   <path
     android:fillColor="#00000000"
     android:strokeColor="#FF000000"
     android:strokeWidth="1.75"
     android:strokeLineCap="round"
     android:strokeLineJoin="round"
-    android:pathData="M5 3V8M2.5 5.5H7.5" />
+    android:pathData="M13.6 10.4L16 8" />
+  <path
+    android:fillColor="#FF000000"
+    android:pathData="M16.25 5a2.75 2.75 0 1 0 5.5 0a2.75 2.75 0 1 0 -5.5 0Z" />
+  <path
+    android:fillColor="#00000000"
+    android:strokeColor="#FF000000"
+    android:strokeWidth="1.75"
+    android:strokeLineCap="round"
+    android:strokeLineJoin="round"
+    android:pathData="M3.411 19.211Q2.35 18.15 3.411 17.089L9.289 11.211Q10.35 10.15 11.411 11.211L12.789 12.589Q13.85 13.65 12.789 14.711L6.911 20.589Q5.85 21.65 4.789 20.589Z" />
 </vector>

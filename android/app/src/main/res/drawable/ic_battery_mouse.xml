@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Lucide mouse (assets/licenses/Lucide-LICENSE.txt): 24 grid, 1.75 stroke, round caps and joins -->
+<!-- Edgepad icon library, mouse (assets/licenses/Lucide-LICENSE.txt): 24 grid, 1.75 stroke, round caps and joins -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
   android:width="24dp"
   android:height="24dp"
@@ -12,12 +12,36 @@
     android:strokeWidth="1.75"
     android:strokeLineCap="round"
     android:strokeLineJoin="round"
-    android:pathData="M12 3H12A6 6 0 0 1 18 9V15A6 6 0 0 1 12 21H12A6 6 0 0 1 6 15V9A6 6 0 0 1 12 3Z" />
+    android:pathData="M5.5 11L18.5 11" />
   <path
     android:fillColor="#00000000"
     android:strokeColor="#FF000000"
     android:strokeWidth="1.75"
     android:strokeLineCap="round"
     android:strokeLineJoin="round"
-    android:pathData="M12 7V10.5" />
+    android:pathData="M12 5.5L12 8" />
+  <path
+    android:fillColor="#00000000"
+    android:strokeColor="#FF000000"
+    android:strokeWidth="1.75"
+    android:strokeLineCap="round"
+    android:strokeLineJoin="round"
+    android:pathData="M5.5 9Q5.5 2.5 12 2.5L12 2.5Q18.5 2.5 18.5 9L18.5 15Q18.5 21.5 12 21.5L12 21.5Q5.5 21.5 5.5 15Z" />
+  <path
+    android:fillColor="#00000000"
+    android:strokeColor="#FF000000"
+    android:strokeWidth="1.75"
+    android:strokeLineCap="round"
+    android:strokeLineJoin="round"
+    android:pathData="M12 2.5L12 4.5" />
+  <path
+    android:fillColor="#FF000000"
+    android:pathData="M10.25 4.25V9.5H7.25V8.5Q7.25 5.5 10.25 4.25Z" />
+  <path
+    android:fillColor="#00000000"
+    android:strokeColor="#FF000000"
+    android:strokeWidth="1.75"
+    android:strokeLineCap="round"
+    android:strokeLineJoin="round"
+    android:pathData="M3.25 4.75L2.25 3.75M3 8L2 8" />
 </vector>
