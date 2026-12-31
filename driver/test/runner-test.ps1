@@ -55,7 +55,7 @@ function Show-Diagnostics {
         $events = ([xml](Get-Content -Raw "$trace.xml")).Events.Event
         $events | Select-Object -Last 120 | ForEach-Object {
             $data = ($_.EventData.Data | ForEach-Object { "$($_.Name)=$($_.'#text')" }) -join ' '
-            "$($_.System.TimeCreated.SystemTime) tid $($_.System.Execution.ThreadID) $($_.RenderingInfo.Task) $data"
+            "$($_.System.TimeCreated.SystemTime) pid $($_.System.Execution.ProcessID) tid $($_.System.Execution.ThreadID) $($_.RenderingInfo.Task) $data"
         } | Out-Host
     }
     Get-WinEvent -FilterHashtable @{ LogName = 'System', 'Application'; StartTime = (Get-Date).AddMinutes(-20) } -ErrorAction Ignore |
@@ -75,6 +75,17 @@ function Invoke-Owner([string] $script, [int] $expect) {
     if ($LASTEXITCODE -ne $expect) { throw "$(Split-Path $script -Leaf) gave $LASTEXITCODE, not $expect" }
 }
 
+function Get-Elevated([string] $script) {
+    $command = & "$env:windir\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -File $script -CommandOnly
+    if ($LASTEXITCODE) { throw "$script -CommandOnly gave $LASTEXITCODE" }
+    Write-Host "elevated command: $("$command".Length) characters"
+    "$command"
+}
+function Invoke-Elevated([string] $command, [int] $expect) {
+    & "$env:windir\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -EncodedCommand $command | Out-Host
+    if ($LASTEXITCODE -ne $expect) { throw "the elevated command gave $LASTEXITCODE, not $expect" }
+}
+
 $signtool = Find-Tool signtool.exe
 $inf2cat = Find-Tool Inf2Cat.exe
 $signed = Join-Path $env:RUNNER_TEMP 'signed'
@@ -88,6 +99,22 @@ try {
         Add-Content "$changed\EdgepadDisplay.inf" '; changed'
         Invoke-Owner "$changed\install.ps1" 1
         if ((Get-Ours) -or (Test-Path "$env:ProgramFiles\Edgepad test driver")) { throw 'a failed install left something' }
+
+        # Changed after the start, while Windows' prompt would be open: what gets elevated is taken first, then the files.
+        $late = Join-Path $env:RUNNER_TEMP 'late'
+        Copy-Item $Owner $late -Recurse
+        $command = Get-Elevated "$late\install.ps1"
+        $marker = Join-Path $env:RUNNER_TEMP 'injected'
+        Set-Content "$late\install.ps1" "Set-Content '$marker' x"
+        Add-Content "$late\EdgepadDisplay.dll" 'changed'
+        Invoke-Elevated $command 1
+        if ((Get-Ours) -or (Test-Path "$env:ProgramFiles\Edgepad test driver")) { throw 'a changed package was installed' }
+        # The package as it was, the script still changed: the change never runs.
+        Copy-Item "$Owner\EdgepadDisplay.dll" "$late\EdgepadDisplay.dll" -Force
+        Invoke-Elevated $command 0
+        if (Test-Path $marker) { throw 'a script changed after the start was run' }
+        Invoke-Elevated (Get-Elevated "$Owner\remove.ps1") 0
+
         Invoke-Owner "$Owner\install.ps1" 0
     }
     else {

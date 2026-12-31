@@ -644,6 +644,9 @@ void IndirectDeviceContext::InitAdapter()
 void IndirectMonitorContext::AssignSwapChain(IDDCX_SWAPCHAIN SwapChain, LUID RenderAdapter, HANDLE NewFrameEvent)
 {
     TraceLoggingWrite(g_Trace, "Assign");
+    // Windows can unassign, from a departure, while this is still making its Direct3D device on another thread. Without
+    // the lock the departure destroys the monitor, and this then writes into it: the host process dies.
+    lock_guard<mutex> Lock(m_Lock);
     m_ProcessingThread.reset();
 
     auto Device = make_shared<Direct3DDevice>(RenderAdapter);
@@ -663,6 +666,7 @@ void IndirectMonitorContext::AssignSwapChain(IDDCX_SWAPCHAIN SwapChain, LUID Ren
 void IndirectMonitorContext::UnassignSwapChain()
 {
     TraceLoggingWrite(g_Trace, "Unassign");
+    lock_guard<mutex> Lock(m_Lock);
     // Stop processing the last swap-chain
     m_ProcessingThread.reset();
 }

@@ -114,6 +114,7 @@ namespace Microsoft
             void UnassignSwapChain();
 
         private:
+            std::mutex m_Lock;
             std::unique_ptr<SwapChainProcessor> m_ProcessingThread;
         };
     }

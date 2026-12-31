@@ -58,8 +58,9 @@ $common = (Get-Content -Raw "$PSScriptRoot\common.ps1").Replace('@THUMBPRINT@', 
 $hashes = 'EdgepadDisplay.inf', 'EdgepadDisplay.dll', 'EdgepadDisplay.cat', 'EdgepadTest.cer' | ForEach-Object {
     "    '$_' = '$((Get-FileHash "$Out\$_" -Algorithm SHA256).Hash)'"
 }
+$launch = (Get-Content -Raw "$PSScriptRoot\launch.ps1").TrimEnd()
 foreach ($script in 'install.ps1', 'remove.ps1') {
-    $text = (Get-Content -Raw "$PSScriptRoot\$script").Replace('@COMMON@', $common).Replace('@HASHES@', ($hashes -join "`r`n"))
+    $text = (Get-Content -Raw "$PSScriptRoot\$script").Replace('@COMMON@', $common).Replace('@HASHES@', ($hashes -join "`r`n")).Replace('@LAUNCH@', $launch)
     Set-Content "$Out\$script" $text -Encoding ascii
 }
 $hashes | Out-Host

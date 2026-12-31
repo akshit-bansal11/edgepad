@@ -1,7 +1,10 @@
 # Installs the test-signed Edgepad display driver on one laptop. The driver.yml job writes the thumbprint, the hashes and
 # the device functions (from the app's driver-setup.ps1) into this file. It changes no Windows setting: no test signing
 # mode, no Secure Boot, no core isolation. Undo with remove.ps1 beside it.
-param([switch] $Pause)
+param([switch] $CommandOnly)
+$ErrorActionPreference = 'Stop'
+
+$elevated = {
 @COMMON@
 
 $hashes = @{
@@ -13,8 +16,8 @@ try {
     Remove-All
     [void] (New-Item $folder -ItemType Directory)
     foreach ($file in $hashes.Keys) {
-        # Copied first, where only administrators can write, and the copy is what is checked and installed.
-        Copy-Item -LiteralPath (Join-Path $PSScriptRoot $file) -Destination (Join-Path $folder $file)
+        # Copied first, where only administrators can write; only the copy is checked, read and installed.
+        Copy-Item -LiteralPath (Join-Path $Source $file) -Destination (Join-Path $folder $file)
         if ((Get-FileHash -LiteralPath (Join-Path $folder $file) -Algorithm SHA256).Hash -ne $hashes[$file]) {
             throw "$file is not the file this script was made for"
         }
@@ -38,3 +41,6 @@ catch {
     try { Remove-All } catch { $why += " (and undoing failed: $($_.Exception.Message))" }
     Stop-Here 1 "FAILED: $why"
 }
+}
+
+@LAUNCH@
