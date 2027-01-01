@@ -25,4 +25,5 @@
   <string name="presenter_laser_trail">Show trail</string>
   <string name="presenter_point_here">Point here</string>
   <string name="tool_laser">Laser</string>
+  <string name="notice_send_copied">Send copied</string>
 </resources>

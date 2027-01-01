@@ -4,8 +4,10 @@ import android.content.Context
 import me.akshitbansal.edgepad.link.blob.BlobSender
 import me.akshitbansal.edgepad.link.blob.ClipboardSurface
 import me.akshitbansal.edgepad.link.blob.ClipboardSync
+import me.akshitbansal.edgepad.protocol.BlobKind
 import me.akshitbansal.edgepad.protocol.ControlId
 import me.akshitbansal.edgepad.protocol.Feature
+import kotlin.concurrent.thread
 
 /**
  * The shared clipboard across every laptop: one [ClipboardSync] a link, and SET CLIPBOARD so that only the selected
@@ -24,6 +26,7 @@ import me.akshitbansal.edgepad.protocol.Feature
  * @param settle Called just before sharing turns on for a laptop, so what is on the clipboard now is not sent to it.
  * @param routes Where a link's blobs are shared with the other features that take them, so this takes the clipboard's.
  * @param onNoLinks Called when a refresh leaves no link at all, so what was kept for those links can go.
+ * @param afterWrite Runs work once a laptop has had time to write a clip, for tests.
  * @param syncFor Makes a link's [ClipboardSync], so a test can give it a clock and a scheduler of its own.
  */
 class ClipboardLinks(
@@ -32,6 +35,12 @@ class ClipboardLinks(
     private val settle: () -> Unit = {},
     private val routes: BlobRoutes = BlobRoutes(),
     private val onNoLinks: () -> Unit = {},
+    private val afterWrite: (() -> Unit) -> Unit = { work ->
+        thread(name = "edgepad-clipboard-off") {
+            Thread.sleep(LAPTOP_WRITE_MS)
+            work()
+        }
+    },
     private val syncFor: (ClipboardSurface, BlobSender, () -> Boolean, () -> Boolean) -> ClipboardSync =
         { surface, sender, allowed, ended -> ClipboardSync(surface, sender, allowed, ended) },
 ) {
@@ -40,7 +49,7 @@ class ClipboardLinks(
         val sync: ClipboardSync,
     ) {
         /** What this laptop was last told, so a refresh that changes nothing sends nothing; null before the first. */
-        var on: Boolean? = null
+        @Volatile var on: Boolean? = null
     }
 
     private val shares = ArrayList<Share>()
@@ -82,6 +91,35 @@ class ClipboardLinks(
     fun activeSync(laptop: Laptop): ClipboardSync? =
         shares.firstOrNull { !laptop.state.guest && it.link === laptop.link && it.on == true }?.sync
 
+    /**
+     * The send behind the notification's Send copied, or null when [laptop] does not offer the clipboard, which is its
+     * own switch being off. Taken on the main thread; the send itself blocks, so it is made off it.
+     */
+    fun tappedSender(laptop: Laptop): ((BlobKind, ByteArray) -> Boolean)? {
+        if (laptop.state.guest) return null
+        val share = shares.firstOrNull { it.link === laptop.link } ?: return null
+        if (share.on == true) return share.sync::sendNow
+        return { kind, data -> sendWhileOff(share, kind, data) }
+    }
+
+    // A laptop takes a clip only while it is told to share, and drops one not yet written when told to stop, so the 0
+    // waits. Anything the laptop sends meanwhile is refused here, as this share is off on the phone.
+    private fun sendWhileOff(
+        share: Share,
+        kind: BlobKind,
+        data: ByteArray,
+    ): Boolean {
+        share.link.send(ControlId.CLIPBOARD.set(1))
+        try {
+            return share.sync.sendOnce(kind, data)
+        } finally {
+            afterWrite {
+                // Unless sharing was turned on for this laptop while waiting.
+                if (share.on != true) share.link.send(ControlId.CLIPBOARD.set(0))
+            }
+        }
+    }
+
     private fun shareOf(laptop: Laptop): Share? {
         val link = laptop.link ?: return null
         shares.firstOrNull { it.link === link }?.let { return it }
@@ -110,6 +148,9 @@ class ClipboardLinks(
         share.on = false
     }
 }
+
+/** Long enough for a laptop to put a clip it just received on its clipboard. */
+private const val LAPTOP_WRITE_MS = 2_000L
 
 /** The clipboard's two halves, kept together because they outlive the activity together. */
 class ClipboardShare(

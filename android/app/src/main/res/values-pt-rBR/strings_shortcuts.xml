@@ -25,4 +25,5 @@
   <string name="presenter_laser_trail">Mostrar rastro</string>
   <string name="presenter_point_here">Aponte aqui</string>
   <string name="tool_laser">Laser</string>
+  <string name="notice_send_copied">Enviar cópia</string>
 </resources>

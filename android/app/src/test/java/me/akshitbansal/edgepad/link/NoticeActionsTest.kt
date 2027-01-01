@@ -6,12 +6,13 @@ import org.junit.Test
 /** Which buttons the notification carries. */
 class NoticeActionsTest {
     @Test
-    fun connectedHasFourInOrder() {
+    fun connectedHasFiveInOrder() {
         assertEquals(
             listOf(
                 NoticeAction.VOLUME_DOWN,
                 NoticeAction.PLAY_PAUSE,
                 NoticeAction.VOLUME_UP,
+                NoticeAction.SEND_COPIED,
                 NoticeAction.DISCONNECT,
             ),
             noticeActions(LinkNotice("Desk", 0)),

@@ -111,7 +111,7 @@
     <item>Pareie o notebook nas configurações de Bluetooth deste celular e depois toque nele em Dispositivos.</item>
     <item>Ative “Conexões Wi-Fi e USB” no menu do Edgepad no notebook (no Mac, “Conexões Wi-Fi”). Para USB, ative também “Tethering USB” no celular.</item>
     <item>Na primeira vez, o notebook pergunta se deve confiar neste celular: escolha Confiar lá. Se pedir um PIN, digite-o aqui.</item>
-    <item>Desde o Android 10, só o app na tela pode ler a área de transferência; por isso, o que você copia em outro app chega ao notebook quando você volta ao Edgepad. Ou use Compartilhar e depois Edgepad para enviar um texto ou uma imagem na hora. Você também pode selecionar um texto em qualquer lugar e escolher Enviar para o notebook no menu.</item>
+    <item>Desde o Android 10, só o app na tela pode ler a área de transferência; por isso, o que você copia em outro app chega ao notebook quando você volta ao Edgepad. Ou use Compartilhar e depois Edgepad para enviar um texto ou uma imagem na hora. Você também pode selecionar um texto em qualquer lugar e escolher Enviar para o notebook no menu. Ou copie e toque em Enviar cópia na notificação do Edgepad.</item>
   </string-array>
 
   <!-- Words inside the guide drawings. -->

@@ -25,4 +25,5 @@
   <string name="presenter_laser_trail">Spur anzeigen</string>
   <string name="presenter_point_here">Hier zeigen</string>
   <string name="tool_laser">Laser</string>
+  <string name="notice_send_copied">Kopiertes senden</string>
 </resources>

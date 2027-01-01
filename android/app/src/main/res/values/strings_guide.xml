@@ -111,7 +111,7 @@
     <item>Pair the laptop in this phone’s Bluetooth settings, then tap it in Devices.</item>
     <item>Turn on Wi-Fi and USB connections in the laptop’s Edgepad menu (on a Mac, Wi-Fi connections). For USB, also turn on USB tethering on the phone.</item>
     <item>The first time, the laptop asks whether to trust this phone: choose Trust there. If it asks for a PIN, type it here.</item>
-    <item>Since Android 10 only the app on screen can read the clipboard, so a copy made in another app reaches the laptop when you switch back to Edgepad. Or use Share, then Edgepad, to send text or an image straight away. You can also select text anywhere and choose Send to laptop in the menu.</item>
+    <item>Since Android 10 only the app on screen can read the clipboard, so a copy made in another app reaches the laptop when you switch back to Edgepad. Or use Share, then Edgepad, to send text or an image straight away. You can also select text anywhere and choose Send to laptop in the menu. Or copy and tap Send copied in Edgepad’s notification.</item>
   </string-array>
 
   <!-- Words inside the guide drawings. -->

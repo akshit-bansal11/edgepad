@@ -25,4 +25,5 @@
   <string name="presenter_laser_trail">軌跡を表示</string>
   <string name="presenter_point_here">ここでポイント</string>
   <string name="tool_laser">レーザー</string>
+  <string name="notice_send_copied">コピーを送信</string>
 </resources>

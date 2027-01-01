@@ -19,4 +19,6 @@
     <item quantity="other">%1$d karakter daha burada gösterilmiyor. Gönder, tamamını gönderir.</item>
   </plurals>
   <string name="send_to_laptop">Bilgisayara gönder</string>
+  <string name="copied_private">Bu kopya gizli olarak işaretli, bu yüzden gönderilmedi.</string>
+  <string name="copied_nothing">Gönderilecek bir şey yok</string>
 </resources>

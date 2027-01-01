@@ -25,4 +25,5 @@
   <string name="presenter_laser_trail">Spoor tonen</string>
   <string name="presenter_point_here">Wijs hier</string>
   <string name="tool_laser">Laser</string>
+  <string name="notice_send_copied">Kopie sturen</string>
 </resources>

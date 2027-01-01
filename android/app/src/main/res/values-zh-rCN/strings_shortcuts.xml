@@ -25,4 +25,5 @@
   <string name="presenter_laser_trail">显示拖尾</string>
   <string name="presenter_point_here">在此指向</string>
   <string name="tool_laser">激光</string>
+  <string name="notice_send_copied">发送已复制内容</string>
 </resources>

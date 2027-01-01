@@ -15,6 +15,7 @@ import android.os.IBinder
 import android.util.Log
 import me.akshitbansal.edgepad.LanguageResources
 import me.akshitbansal.edgepad.R
+import me.akshitbansal.edgepad.SendCopiedActivity
 import me.akshitbansal.edgepad.openAppIntent
 import me.akshitbansal.edgepad.protocol.ActionId
 import me.akshitbansal.edgepad.protocol.Frame
@@ -201,13 +202,18 @@ class LinkService : Service() {
             val actions =
                 noticeActions(notice).map {
                     val label = if (it == NoticeAction.DISCONNECT) disconnectLabel else it.label
+                    // Send copied opens a screen of its own, which the clipboard needs; the rest stay in the service.
+                    val flags = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
                     val tap =
-                        PendingIntent.getService(
-                            context,
-                            0,
-                            Intent(context, LinkService::class.java).setAction(it.intentAction),
-                            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-                        )
+                        if (it == NoticeAction.SEND_COPIED) {
+                            val screen =
+                                Intent(context, SendCopiedActivity::class.java)
+                                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION)
+                            PendingIntent.getActivity(context, 0, screen, flags)
+                        } else {
+                            val service = Intent(context, LinkService::class.java).setAction(it.intentAction)
+                            PendingIntent.getService(context, 0, service, flags)
+                        }
                     Notification.Action
                         .Builder(Icon.createWithResource(context, it.icon), context.getString(label), tap)
                         .build()
@@ -275,9 +281,10 @@ internal enum class NoticeAction(
         R.string.notice_volume_up,
         ActionId.VOLUME_UP.frame(),
     ),
+    SEND_COPIED("me.akshitbansal.edgepad.SEND_COPIED", R.drawable.ic_send, R.string.notice_send_copied, null),
     DISCONNECT(DISCONNECT_ACTION, R.drawable.ic_close, R.string.device_disconnect, null),
 }
 
-/** Only Disconnect (as Stop) while a laptop is being won back; all four while connected. */
+/** Only Disconnect (as Stop) while a laptop is being won back; all five, MediaStyle's limit, while connected. */
 internal fun noticeActions(notice: LinkNotice): List<NoticeAction> =
     if (notice.reconnecting) listOf(NoticeAction.DISCONNECT) else NoticeAction.entries

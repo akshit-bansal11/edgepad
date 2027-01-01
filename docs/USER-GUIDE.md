@@ -80,7 +80,7 @@ The store build, `Edgepad-<version>-store.apk` (the one F-Droid and IzzyOnDroid 
 2. Keep Edgepad running in the laptop's tray, or on a Mac in the menu bar. On Linux the tray needs a desktop that shows StatusNotifier icons; GNOME needs the AppIndicator extension.
 3. Open Edgepad on the phone and tap the laptop. The first time, the laptop asks **Trust this phone?**; choose **Trust** there (no answer within a minute counts as no). Every paired phone is asked about once, and each one you trust is remembered; the laptop's **Security…** window lists them, each with **Forget**, and has **Forget all…**. On the phone, a laptop's **Forget** removes it from the list and deletes its pairing code; Android's own Bluetooth pairing stays, so remove that in Bluetooth settings. One phone drives the laptop at a time: a trusted phone that connects takes over from the connected one, and the phone it replaced is refused for 30 seconds, so the two do not take the laptop back and forth. After that it can reconnect with Retry.
 4. The phone remembers the laptop and reconnects when the app opens. **Disconnect** on Devices stops that until you tap the laptop again. If the link drops, the phone retries up to ten times, two seconds apart, and says so; **Stop trying** ends it early. With Stay connected on it keeps retrying while Edgepad is minimized, with a "Reconnecting to NAME…" notification. The phone stays connected to every laptop you connect, and you choose which one you control from Settings › Devices or the Switch laptop dial.
-5. **Share clipboard** starts off and **Stay connected** starts on. The phone shows both on one screen after the first successful connection, and each laptop asks about the clipboard on its first run; an install that already chose keeps its choice. With Stay connected on, a notification keeps the link while Edgepad is minimized, with a Disconnect button. With it off, file transfers may fail when you leave the app.
+5. **Share clipboard** starts off and **Stay connected** starts on. The phone shows both on one screen after the first successful connection, and each laptop asks about the clipboard on its first run; an install that already chose keeps its choice. With Stay connected on, a notification keeps the link while Edgepad is minimized, with Send copied and Disconnect buttons. With it off, file transfers may fail when you leave the app.
 
 ### Wi-Fi and USB connections
 
@@ -181,6 +181,10 @@ On a Mac, an Instagram reel or a Facebook reel or Watch page gets a card with pl
 #### Send to laptop
 
 To send text without opening Edgepad, select it in any app and choose **Send to laptop** in the menu over the selection (on some phones it is behind the three dots). Edgepad shows the text and the laptop's name, and sends after you tap **Send**. It needs a connected laptop, and **Share clipboard** on, on both sides. Apps with a text menu of their own may not offer it.
+
+#### Send copied
+
+Copy text or a picture, pull down the notification shade and tap **Send copied** on Edgepad's notification. It is there while a laptop is connected and **Stay connected** is on. It sends what is on the clipboard at once to the laptop you control, also when **Share clipboard** is off on the phone; the laptop's own switch must be on. A copy marked private, such as a password from a password manager, is never sent. On a locked phone Android asks you to unlock first.
 
 #### Clipboard history
 

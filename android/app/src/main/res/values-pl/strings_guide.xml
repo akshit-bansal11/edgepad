@@ -111,7 +111,7 @@
     <item>Sparuj laptop w ustawieniach Bluetooth tego telefonu, a potem stuknij go w Urządzeniach.</item>
     <item>Włącz „Połączenia Wi-Fi i USB” w menu Edgepad na laptopie (na komputerze Mac: połączenia Wi-Fi). Dla USB włącz też tethering USB w telefonie.</item>
     <item>Za pierwszym razem laptop zapyta, czy ufać temu telefonowi: wybierz tam „Zaufaj”. Jeśli poprosi o PIN, wpisz go tutaj.</item>
-    <item>Od Androida 10 schowek może odczytać tylko aplikacja widoczna na ekranie, więc coś skopiowanego w innej aplikacji trafia na laptop po powrocie do Edgepad. Możesz też użyć opcji Udostępnij, a potem Edgepad, aby od razu wysłać tekst lub obraz. Możesz też zaznaczyć tekst w dowolnym miejscu i wybrać w menu Wyślij na laptop.</item>
+    <item>Od Androida 10 schowek może odczytać tylko aplikacja widoczna na ekranie, więc coś skopiowanego w innej aplikacji trafia na laptop po powrocie do Edgepad. Możesz też użyć opcji Udostępnij, a potem Edgepad, aby od razu wysłać tekst lub obraz. Możesz też zaznaczyć tekst w dowolnym miejscu i wybrać w menu Wyślij na laptop. Możesz też skopiować i dotknąć Wyślij skopiowane w powiadomieniu Edgepad.</item>
   </string-array>
 
   <!-- Words inside the guide drawings. -->

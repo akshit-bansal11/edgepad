@@ -25,4 +25,5 @@
   <string name="presenter_laser_trail">궤적 표시</string>
   <string name="presenter_point_here">여기를 가리키세요</string>
   <string name="tool_laser">레이저</string>
+  <string name="notice_send_copied">복사한 항목 보내기</string>
 </resources>

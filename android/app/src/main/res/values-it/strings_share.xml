@@ -24,4 +24,6 @@
     <item quantity="other">%1$d caratteri in più non sono mostrati qui. Invia li manda tutti.</item>
   </plurals>
   <string name="send_to_laptop">Invia al portatile</string>
+  <string name="copied_private">Questa copia è contrassegnata come privata, quindi non è stata inviata.</string>
+  <string name="copied_nothing">Niente da inviare</string>
 </resources>

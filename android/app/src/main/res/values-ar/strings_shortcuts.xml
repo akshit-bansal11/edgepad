@@ -25,4 +25,5 @@
   <string name="presenter_laser_trail">إظهار الأثر</string>
   <string name="presenter_point_here">وجّه هنا</string>
   <string name="tool_laser">ليزر</string>
+  <string name="notice_send_copied">إرسال المنسوخ</string>
 </resources>

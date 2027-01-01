@@ -27,8 +27,14 @@ class ClipboardLinksTest {
     private val pending = ArrayList<() -> Unit>()
     private var allow = true
     private var settled = 0
+    private val later = ArrayList<() -> Unit>()
     private val links =
-        ClipboardLinks(surface, { allow }, { settled++ }) { device, sender, allowed, ended ->
+        ClipboardLinks(
+            surface,
+            { allow },
+            { settled++ },
+            afterWrite = { later.add(it) },
+        ) { device, sender, allowed, ended ->
             ClipboardSync(device, sender, allowed, ended, { 1_000L }, { _, work -> pending.add(work) }) { }
         }
 
@@ -234,6 +240,42 @@ class ClipboardLinksTest {
 
         assertEquals(listOf("a:1"), log)
         assertNotNull(a.fake().blobs)
+    }
+
+    @Test
+    fun aTapWhileTheToggleIsOffTellsTheLaptopToTakeItAndThenToStop() {
+        val a = laptop("a")
+        allow = false
+        links.refresh(listOf(a), a)
+        log.clear()
+
+        assertTrue(links.tappedSender(a)!!(BlobKind.CLIP_TEXT, text))
+
+        assertEquals(1, blobsSentTo(a).size)
+        assertEquals(listOf("a:1"), log)
+        later.single()()
+        assertEquals(listOf("a:1", "a:0"), log)
+    }
+
+    @Test
+    fun aTappedCopyIsNotSentAgainByTheNextRead() {
+        val a = laptop("a")
+        links.refresh(listOf(a), a)
+        surface.current = ClipboardContent(BlobKind.CLIP_TEXT, text)
+
+        links.tappedSender(a)!!(BlobKind.CLIP_TEXT, text)
+        links.localChanged()
+        runPending()
+
+        assertEquals(1, blobsSentTo(a).size)
+    }
+
+    @Test
+    fun aLaptopWithoutTheClipboardHasNoTappedSend() {
+        val plain = laptop("plain", features = "capture")
+        links.refresh(listOf(plain), plain)
+
+        assertNull(links.tappedSender(plain))
     }
 
     // What a laptop sends to put text on the phone's clipboard, through the link's blob sink.

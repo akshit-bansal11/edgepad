@@ -85,6 +85,47 @@ class ClipboardBridge(
     override fun write(content: ClipboardContent) = device.write(content)
 }
 
+/** What an explicit Send copied finds on the clipboard. */
+internal sealed interface Copied {
+    class Ready(
+        val content: ClipboardContent,
+    ) : Copied
+
+    data object Empty : Copied
+
+    data object Private : Copied
+
+    data object TooLong : Copied
+}
+
+/** [content] as a tap may send it: the same blank and size limits as shared text, and never a sensitive one. */
+internal fun checked(content: ClipboardContent?): Copied =
+    when {
+        content == null -> {
+            Copied.Empty
+        }
+
+        content.sensitive -> {
+            Copied.Private
+        }
+
+        content.kind == BlobKind.CLIP_TEXT -> {
+            when (sharedText(content.data.decodeToString())) {
+                SharedText.Blank -> Copied.Empty
+                SharedText.TooLong -> Copied.TooLong
+                is SharedText.Ok -> Copied.Ready(content)
+            }
+        }
+
+        content.data.isEmpty() || content.data.size > ClipboardSync.MAX_IMAGE_BYTES -> {
+            Copied.Empty
+        }
+
+        else -> {
+            Copied.Ready(content)
+        }
+    }
+
 /** Calls [show] once for each copied item, told apart by the time Android stamped it with. */
 internal class OncePerClip(
     private val show: () -> Unit,
@@ -139,13 +180,32 @@ class AndroidClipboard(
         if (description.timestamp <= settled) return null
         // Before anything is opened: a password manager's copy is never touched, let alone sent.
         if (isSensitive(description)) return null
+        return open(description) { tooLarge.say(description.timestamp) }
+    }
+
+    /**
+     * The clip that is there now, for a tap that asks for it: [settle] does not hold it back, since a copy made before
+     * the laptop connected is still what the person means. A sensitive one is told apart and never opened.
+     */
+    internal fun copied(): Copied {
+        val description = manager.primaryClipDescription ?: return Copied.Empty
+        if (isSensitive(description)) return Copied.Private
+        var over = false
+        val content = open(description) { over = true }
+        return if (over) Copied.TooLong else checked(content)
+    }
+
+    private fun open(
+        description: ClipDescription,
+        onTooLarge: () -> Unit,
+    ): ClipboardContent? {
         val clip = manager.primaryClip ?: return null
         if (clip.itemCount == 0 || isSensitive(clip.description)) return null
         val item = clip.getItemAt(0)
         val uri = item.uri
         return when {
             uri != null && (description.hasMimeType(IMAGE_ANY) || isImage(uri)) -> readImage(uri)
-            description.hasMimeType(TEXT_ANY) -> sharedText(item, description.timestamp)
+            description.hasMimeType(TEXT_ANY) -> sharedText(item, onTooLarge)
             else -> null
         }
     }
@@ -179,11 +239,11 @@ class AndroidClipboard(
     // Text over the cap is still handed on, for ClipboardSync to refuse; a file over it is never read whole.
     private fun sharedText(
         item: ClipData.Item,
-        stamp: Long,
+        onTooLarge: () -> Unit,
     ): ClipboardContent? {
         var over = false
         val content = readText(item) { over = true }?.let(::textOf)
-        if (over || (content != null && content.data.size > ClipboardSync.MAX_TEXT_BYTES)) tooLarge.say(stamp)
+        if (over || (content != null && content.data.size > ClipboardSync.MAX_TEXT_BYTES)) onTooLarge()
         return content
     }
 

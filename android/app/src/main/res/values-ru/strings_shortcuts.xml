@@ -25,4 +25,5 @@
   <string name="presenter_laser_trail">Показывать след</string>
   <string name="presenter_point_here">Указывайте здесь</string>
   <string name="tool_laser">Лазер</string>
+  <string name="notice_send_copied">Отправить копию</string>
 </resources>

@@ -25,4 +25,5 @@
   <string name="presenter_laser_trail">Mostra scia</string>
   <string name="presenter_point_here">Punta qui</string>
   <string name="tool_laser">Laser</string>
+  <string name="notice_send_copied">Invia copiato</string>
 </resources>

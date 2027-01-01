@@ -25,4 +25,5 @@
   <string name="presenter_laser_trail">Mostrar estela</string>
   <string name="presenter_point_here">Apunta aquí</string>
   <string name="tool_laser">Láser</string>
+  <string name="notice_send_copied">Enviar lo copiado</string>
 </resources>

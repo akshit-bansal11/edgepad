@@ -111,7 +111,7 @@
     <item>Associez l’ordinateur dans les paramètres Bluetooth de ce téléphone, puis appuyez dessus dans Appareils.</item>
     <item>Activez « Connexions Wi-Fi et USB » dans le menu Edgepad de l’ordinateur (sur un Mac, les connexions Wi-Fi). Pour l’USB, activez aussi le partage de connexion par USB sur le téléphone.</item>
     <item>La première fois, l’ordinateur demande s’il doit faire confiance à ce téléphone : choisissez Approuver sur l’ordinateur. S’il demande un code PIN, saisissez-le ici.</item>
-    <item>Depuis Android 10, seule l’appli affichée à l’écran peut lire le presse-papiers : une copie faite dans une autre appli arrive donc sur l’ordinateur quand vous revenez dans Edgepad. Ou utilisez Partager, puis Edgepad, pour envoyer tout de suite un texte ou une image. Vous pouvez aussi sélectionner du texte n’importe où et choisir Envoyer à l’ordinateur dans le menu.</item>
+    <item>Depuis Android 10, seule l’appli affichée à l’écran peut lire le presse-papiers : une copie faite dans une autre appli arrive donc sur l’ordinateur quand vous revenez dans Edgepad. Ou utilisez Partager, puis Edgepad, pour envoyer tout de suite un texte ou une image. Vous pouvez aussi sélectionner du texte n’importe où et choisir Envoyer à l’ordinateur dans le menu. Ou copiez, puis touchez Envoyer la copie dans la notification d’Edgepad.</item>
   </string-array>
 
   <!-- Words inside the guide drawings. -->

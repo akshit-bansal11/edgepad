@@ -671,6 +671,7 @@ class MainActivity :
                     laptop.name,
                     shares.activeSync(laptop)?.let { it::sendNow },
                     file?.let { link -> { uris -> link.sendAll(uris)?.allSent != false } },
+                    shares.tappedSender(laptop),
                 )
             }
         }

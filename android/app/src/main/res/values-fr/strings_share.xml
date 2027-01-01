@@ -24,4 +24,6 @@
     <item quantity="other">%1$d autres caractères ne sont pas affichés ici. Tout sera envoyé.</item>
   </plurals>
   <string name="send_to_laptop">Envoyer à l’ordinateur</string>
+  <string name="copied_private">Cette copie est marquée comme privée, elle n’a donc pas été envoyée.</string>
+  <string name="copied_nothing">Rien à envoyer</string>
 </resources>

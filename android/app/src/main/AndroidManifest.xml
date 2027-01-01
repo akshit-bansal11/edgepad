@@ -96,6 +96,15 @@
       android:exported="false"
       android:taskAffinity=""
       android:theme="@android:style/Theme.NoDisplay" />
+    <!-- The notification's Send copied (SendCopiedActivity.kt): there only to have window focus, without which the
+         clipboard cannot be read. Not shown over the lock screen, so a locked phone asks to unlock first. -->
+    <activity
+      android:name=".SendCopiedActivity"
+      android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
+      android:excludeFromRecents="true"
+      android:exported="false"
+      android:taskAffinity=""
+      android:theme="@style/Theme.Edgepad.SendCopied" />
     <activity
       android:name=".ShareActivity"
       android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"

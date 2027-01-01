@@ -142,7 +142,7 @@
   <string name="link_notice_text">Toque para abrir o Edgepad.</string>
   <string name="link_notice_text_clipboard">Toque para abrir o Edgepad. Com o compartilhamento da área de transferência ativado, isso também envia o que você copiou.</string>
   <string name="clipboard_share">Compartilhar área de transferência</string>
-  <string name="clipboard_share_caption">Copie em um e cole no outro: texto e imagens. Para enviar deste celular, copie e volte ao Edgepad.</string>
+  <string name="clipboard_share_caption">Copie em um e cole no outro: texto e imagens. Para enviar deste celular, copie e volte ao Edgepad ou toque em Enviar cópia na notificação.</string>
   <string name="sharing_title">Antes de começar</string>
   <string name="sharing_body">O compartilhamento da área de transferência fica desativado e a conexão em segundo plano, ativada. Você pode mudar depois nas Configurações.</string>
   <string name="sharing_continue">Começar</string>

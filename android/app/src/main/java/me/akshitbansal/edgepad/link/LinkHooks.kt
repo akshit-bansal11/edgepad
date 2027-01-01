@@ -109,4 +109,9 @@ class ShareTarget(
      * so off the main thread. True when every one arrived.
      */
     val sendFiles: ((List<Uri>) -> Boolean)? = null,
+    /**
+     * The notification's Send copied: as [send], but also while this phone's Share clipboard is off. Null while the
+     * laptop's own switch is off.
+     */
+    val sendCopied: ((BlobKind, ByteArray) -> Boolean)? = null,
 )

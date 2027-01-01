@@ -22,4 +22,6 @@
     <item quantity="other">%1$d more characters are not shown here. Send sends all of it.</item>
   </plurals>
   <string name="send_to_laptop">Send to laptop</string>
+  <string name="copied_private">This copy is marked private, so it was not sent.</string>
+  <string name="copied_nothing">Nothing to send</string>
 </resources>

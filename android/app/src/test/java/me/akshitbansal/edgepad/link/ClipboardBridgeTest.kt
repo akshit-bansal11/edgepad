@@ -1,6 +1,7 @@
 package me.akshitbansal.edgepad.link
 
 import me.akshitbansal.edgepad.link.blob.ClipboardContent
+import me.akshitbansal.edgepad.link.blob.ClipboardSync
 import me.akshitbansal.edgepad.protocol.BlobKind
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -165,6 +166,25 @@ class ClipboardBridgeTest {
         assertEquals(1, said)
         once.say(2L)
         assertEquals(2, said)
+    }
+
+    @Test
+    fun aTapSendsWhatIsThereWithinTheLimits() {
+        fun text(value: String) = checked(ClipboardContent(BlobKind.CLIP_TEXT, value.toByteArray()))
+
+        assertTrue(text("x") is Copied.Ready)
+        assertEquals(Copied.Empty, checked(null))
+        assertEquals(Copied.Empty, text(" \n"))
+        assertEquals(Copied.TooLong, text("x".repeat(ClipboardSync.MAX_TEXT_BYTES.toInt() + 1)))
+        val tooBig = ByteArray(ClipboardSync.MAX_IMAGE_BYTES.toInt() + 1)
+        assertEquals(Copied.Empty, checked(ClipboardContent(BlobKind.CLIP_IMAGE, tooBig)))
+    }
+
+    @Test
+    fun aTapNeverSendsASensitiveCopy() {
+        val secret = ClipboardContent(BlobKind.CLIP_TEXT, "hunter2".toByteArray(), sensitive = true)
+
+        assertEquals(Copied.Private, checked(secret))
     }
 
     private class FakeDevice : ClipboardDevice {

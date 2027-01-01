@@ -142,7 +142,7 @@
   <string name="link_notice_text">Toca para abrir Edgepad.</string>
   <string name="link_notice_text_clipboard">Toca para abrir Edgepad. Con el portapapeles compartido activado, también se envía lo que copiaste.</string>
   <string name="clipboard_share">Compartir portapapeles</string>
-  <string name="clipboard_share_caption">Copia en uno y pega en el otro: texto e imágenes. Para enviar desde este teléfono, copia y vuelve a Edgepad.</string>
+  <string name="clipboard_share_caption">Copia en uno y pega en el otro: texto e imágenes. Para enviar desde este teléfono, copia y vuelve a Edgepad o toca Enviar lo copiado en su notificación.</string>
   <string name="sharing_title">Antes de empezar</string>
   <string name="sharing_body">Compartir portapapeles está desactivado y mantener la conexión está activado. Puedes cambiarlos más tarde en Configuración.</string>
   <string name="sharing_continue">Empezar</string>

@@ -25,4 +25,5 @@
   <string name="presenter_laser_trail">Pokaż smugę</string>
   <string name="presenter_point_here">Wskaż tutaj</string>
   <string name="tool_laser">Laser</string>
+  <string name="notice_send_copied">Wyślij skopiowane</string>
 </resources>

@@ -43,7 +43,7 @@ Bluetooth needs no location permission on any version, Android 9 to 11 included:
 From this phone to the laptop:
 
 - **Your input.** Touches, keys, text you type, gamepad and pen strokes, and buttons such as volume and brightness. Only while a laptop is connected. On Android 9 to 12 you can turn on Edgepad's own keyboard, which types what the laptop sends while it controls this phone: it reads only what kind of field it is in, and stores nothing.
-- **Clipboard.** Text or an image you copy, only if you turn on Share clipboard, and only when Edgepad is on screen, as Android allows.
+- **Clipboard.** Text or an image you copy: by itself only if you turn on Share clipboard, and only when Edgepad is on screen, as Android allows; or when you tap Send copied on the connection notification, which reads the clipboard once, with Share clipboard off on the phone too. The laptop's own switch must be on, and a copy marked private is never sent.
 - **Files and shares.** A file, text or image you send on purpose, or share to Edgepad, and text you select and hand over with Send to laptop. Sent after you tap Send.
 - **Which pages are open.** Which dashboard pages the phone shows, so the laptop reads CPU or AI data only while one is on screen.
 - **Your answers.** The PIN you type, and Approve or Deny for an AI tool's permission request.
