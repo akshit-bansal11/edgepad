@@ -93,6 +93,7 @@ fun interface LinkFactory {
     fun create(
         target: Target,
         events: LinkEvents,
+        kind: Transport,
     ): ManagedLink
 }
 
@@ -100,8 +101,8 @@ fun interface LinkFactory {
  * The real links. [transportFor] outlives the activity with the manager, so it must not hold one: application
  * context only.
  */
-fun laptopLinks(transportFor: (Target) -> LinkTransport): LinkFactory =
-    LinkFactory { target, events -> TransportLink(transportFor(target), events) }
+fun laptopLinks(transportFor: (Target, Transport) -> LinkTransport): LinkFactory =
+    LinkFactory { target, events, kind -> TransportLink(transportFor(target, kind), events) }
 
 private class TransportLink(
     transport: LinkTransport,

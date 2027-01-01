@@ -23,7 +23,7 @@ class LaptopConnectionsTest {
     private val log = Recorder()
     private val manager =
         LaptopConnections(
-            { target, events -> FakeLink(target, events).also { made.add(it) } },
+            { target, events, _ -> FakeLink(target, events).also { made.add(it) } },
             scheduler,
             log,
         ).apply {

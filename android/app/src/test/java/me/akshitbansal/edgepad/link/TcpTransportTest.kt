@@ -214,9 +214,28 @@ class TcpTransportTest {
         val v6 = InetAddress.getByName("fe80::1")
         val other = InetAddress.getByName("10.0.0.5")
         val same = InetAddress.getByName("192.168.1.20")
-        val own = listOf(InetAddress.getByName("192.168.1.7"), InetAddress.getByName("fe80::2"))
+        val own = listOf("wlan0" to InetAddress.getByName("192.168.1.7"), "wlan0" to InetAddress.getByName("fe80::2"))
         assertEquals(listOf(same, other, v6), orderHosts(listOf(v6, other, same), own))
         assertEquals(listOf(other, same, v6), orderHosts(listOf(v6, other, same), emptyList()))
+    }
+
+    @Test
+    fun preferredTransportLeadsSharedSubnetsAndOthersStayAsFallback() {
+        val wifiLaptop = InetAddress.getByName("192.168.1.20")
+        val usbLaptop = InetAddress.getByName("192.168.42.50")
+        val own =
+            listOf(
+                "wlan0" to InetAddress.getByName("192.168.1.5"),
+                "rndis0" to InetAddress.getByName("192.168.42.129"),
+            )
+        val wifiFirst = listOf(wifiLaptop, usbLaptop)
+        val usbFirst = listOf(usbLaptop, wifiLaptop)
+        assertEquals(listOf(wifiLaptop, usbLaptop), orderHosts(wifiFirst, own, Transport.WIFI))
+        assertEquals(listOf(wifiLaptop, usbLaptop), orderHosts(usbFirst, own, Transport.WIFI))
+        assertEquals(listOf(usbLaptop, wifiLaptop), orderHosts(wifiFirst, own, Transport.USB))
+        assertEquals(listOf(usbLaptop, wifiLaptop), orderHosts(usbFirst, own, Transport.USB))
+        assertEquals(wifiFirst, orderHosts(wifiFirst, own, null))
+        assertEquals(usbFirst, orderHosts(usbFirst, own, null))
     }
 
     /**

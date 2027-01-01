@@ -34,7 +34,7 @@ class NetworkRetryTest {
     private val made = ArrayList<FakeLink>()
     private val manager =
         LaptopConnections(
-            { target, events -> FakeLink(target, events).also { made.add(it) } },
+            { target, events, _ -> FakeLink(target, events).also { made.add(it) } },
             scheduler,
             Recorder(),
             networks,

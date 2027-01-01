@@ -22,7 +22,7 @@ class AutoLockTest {
     private val made = ArrayList<FakeLink>()
     private val manager =
         LaptopConnections(
-            { target, events -> FakeLink(target, events).also { made.add(it) } },
+            { target, events, _ -> FakeLink(target, events).also { made.add(it) } },
             FakeScheduler(),
             Recorder(),
         ).apply {
