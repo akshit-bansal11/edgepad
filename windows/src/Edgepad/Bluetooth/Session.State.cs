@@ -161,6 +161,10 @@ internal sealed partial class Session
         features.Add(Feature.AutoLock);
         dispatcher.Goodbye = () => saidGoodbye = true;
         dispatcher.MediaSwitch = delta => _ = media.SwitchAsync(delta);
+        // A click of this phone's may leave a text box focused; only this phone hears of it, and only "yes".
+        textBoxes = new TextBoxWatch(Injection.FocusedTextBox.Editable, () => Guarded(() => Send(new Text((byte)TextKind.TextBox, ""))));
+        dispatcher.Clicked = textBoxes.Clicked;
+        features.Add(Feature.TextBox);
         dispatcher.ScreenPeek = StartScreenPeek;
         dispatcher.Annotating = () => annotator.Annotating;
 
