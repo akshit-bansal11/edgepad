@@ -20,7 +20,8 @@ class TextBoxOpenerTest {
 
     @Test
     fun `it opens only over the surface, unlocked, with the setting on, once a click`() {
-        for ((front, unlocked, on) in listOf(Triple(false, true, true), Triple(true, false, true), Triple(true, true, false))) {
+        val refused = listOf(Triple(false, true, true), Triple(true, false, true), Triple(true, true, false))
+        for ((front, unlocked, on) in refused) {
             opener.clicked()
             assertFalse(yes(front, unlocked, on))
         }
