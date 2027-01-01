@@ -10,8 +10,10 @@ import android.graphics.RectF
 import android.text.TextPaint
 import android.text.TextUtils
 import android.util.TypedValue
+import me.akshitbansal.edgepad.DIM_ALPHA
 import me.akshitbansal.edgepad.Palette
 import me.akshitbansal.edgepad.R
+import me.akshitbansal.edgepad.RGB_MASK
 import me.akshitbansal.edgepad.Settings
 import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.Type
@@ -168,7 +170,9 @@ class OverlayBitmapRenderer(
                     context,
                     palette.ink,
                     palette.accent,
-                    palette.dim,
+                    // Ink with DIM_ALPHA, as the surface passes it: the painter's caption replaces that alpha with
+                    // its own, where an opaque dim came out fainter than either.
+                    palette.ink and RGB_MASK or DIM_ALPHA,
                     palette.faint,
                     palette.onAccent,
                     palette.dark,

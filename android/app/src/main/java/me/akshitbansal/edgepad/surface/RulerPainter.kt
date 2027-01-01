@@ -7,8 +7,10 @@ import android.text.TextPaint
 import android.util.DisplayMetrics
 import android.util.TypedValue
 import me.akshitbansal.edgepad.ALPHA_SHIFT
+import me.akshitbansal.edgepad.OPAQUE
 import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.Type
+import me.akshitbansal.edgepad.contrast
 import me.akshitbansal.edgepad.drawFitted
 import kotlin.math.abs
 import kotlin.math.ceil
@@ -121,7 +123,7 @@ class RulerPainter(
                     when {
                         lit -> LIT_DOT_OPACITY
                         armed -> ARMED_DOT_OPACITY
-                        else -> DOT_OPACITY
+                        else -> restingDot(ink)
                     }
                 tint(if (lit) accent else ink, opacity * fade)
                 val depth = inset + dot / 2
@@ -578,6 +580,19 @@ class RulerPainter(
         centre: Float,
     ): Boolean = abs(perimeter.fromBend(centre) - dp(halfLengthDp) / 2f) < SPLIT_MATCH_PX
 
+    // The last ink judged and the resting dot's opacity for it: worked out when the ink changes, not per frame.
+    private var dotInk = 0
+    private var dotOpacity = DOT_OPACITY
+
+    /** A dark ink, on a light ground, needs a stronger dot than a light one to reach 3:1. */
+    private fun restingDot(ink: Int): Float {
+        if (ink != dotInk) {
+            dotInk = ink
+            dotOpacity = if (contrast(ink, -1) > contrast(ink, OPAQUE)) DARK_INK_DOT_OPACITY else DOT_OPACITY
+        }
+        return dotOpacity
+    }
+
     /** [color] at [opacity] of its own alpha. */
     private fun tint(
         color: Int,
@@ -604,6 +619,7 @@ class RulerPainter(
         const val ARMED_MAJOR_WIDTH_DP = 3.6f
         const val MAJOR_OPACITY = 0.85f
         const val DOT_OPACITY = 0.42f
+        const val DARK_INK_DOT_OPACITY = 0.5f
         const val ARMED_DOT_OPACITY = 0.6f
         const val LIT_DOT_OPACITY = 0.95f
 

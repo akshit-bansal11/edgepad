@@ -244,7 +244,7 @@ internal class WidgetKit(
 
     /**
      * The stat cards' strength. At half strength their coloured text reads about 2.2:1 on the light ground, so on a
-     * light theme (dark ink) they are drawn nearly solid; the dark theme is a little stronger than [STRONG_ALPHA] too,
+     * light theme (dark ink) they are drawn solid; the dark theme is a little stronger than [STRONG_ALPHA] too,
      * for readable text on its cards.
      */
     val cardAlpha = if (darkGround) DARK_CARD_ALPHA else LIGHT_CARD_ALPHA
@@ -323,7 +323,7 @@ internal class WidgetKit(
         const val OUTLINE_ALPHA = 0x50
         const val CARD_ALPHA = 0x1A
         const val DARK_CARD_ALPHA = 0xCC
-        const val LIGHT_CARD_ALPHA = 0xF2
+        const val LIGHT_CARD_ALPHA = 0xFF
         const val LIGHT_GROUND_INK = 0.5f
         const val LINE_DP = 2f
     }

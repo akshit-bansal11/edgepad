@@ -79,5 +79,5 @@ internal fun blackOrWhite(grounds: IntArray): Int {
 /** Black at 35%: the scrim behind an open sheet, and a lifted box's shadow. */
 internal const val SHADE = 0x59000000
 
-/** 55% of opaque, as an alpha byte in place: `ink and RGB_MASK or DIM_ALPHA` is dimmed ink. */
-internal const val DIM_ALPHA = 0x8C000000.toInt()
+/** 60% of opaque, as an alpha byte in place: `ink and RGB_MASK or DIM_ALPHA` is dimmed ink, 4.5:1 on either theme. */
+internal const val DIM_ALPHA = 0x99000000.toInt()
