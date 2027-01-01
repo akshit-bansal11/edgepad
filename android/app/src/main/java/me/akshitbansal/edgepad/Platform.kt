@@ -389,6 +389,28 @@ val alwaysInCutout: Int
             WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
         }
 
+/**
+ * Hides the bars before Android 11, or only the status bar with [keepNavigation]. The flags are kept alongside the
+ * light-bar ones the appearance sets. No layout-stable flag: with it the window insets keep the hidden bars at full
+ * size, where Android 11 reports 0 for a hidden bar, and pages padded by the bars kept a blank band where a bar would
+ * be. The flags add up on the window, so the one that hides navigation is taken off again where the bar stays.
+ */
+@Suppress("DEPRECATION")
+fun Window.hideLegacyBars(keepNavigation: Boolean) {
+    val hidden =
+        decorView.systemUiVisibility or
+            View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or
+            View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION or
+            View.SYSTEM_UI_FLAG_FULLSCREEN or
+            View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+    decorView.systemUiVisibility =
+        if (keepNavigation) {
+            hidden and View.SYSTEM_UI_FLAG_HIDE_NAVIGATION.inv()
+        } else {
+            hidden or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+        }
+}
+
 /** Light or dark system bar icons on Android 10, where [WindowInsetsController] does not exist yet. */
 @Suppress("DEPRECATION")
 fun Window.setLegacyBarAppearance(dark: Boolean) {

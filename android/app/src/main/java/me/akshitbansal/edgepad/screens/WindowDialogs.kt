@@ -11,6 +11,7 @@ import android.view.WindowInsetsController
 import android.view.WindowManager
 import me.akshitbansal.edgepad.alwaysInCutout
 import me.akshitbansal.edgepad.barsAndCutout
+import me.akshitbansal.edgepad.hideLegacyBars
 import me.akshitbansal.edgepad.navigationBar
 import me.akshitbansal.edgepad.statusBarTop
 
@@ -72,24 +73,7 @@ fun Window.hideBars() {
             }
         }
     } else {
-        // Android 10's way: the same three flags, kept alongside the light-bar ones the appearance sets. No
-        // layout-stable flag: with it the window insets keep the hidden bars at full size, where Android 11
-        // reports 0 for a hidden bar, and pages padded by the bars kept a blank band where a bar would be.
-        @Suppress("DEPRECATION")
-        val hidden =
-            decorView.systemUiVisibility or
-                View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or
-                View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION or
-                View.SYSTEM_UI_FLAG_FULLSCREEN or
-                View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
-        // The flags add up on the window, so the one that hides navigation is taken off again where the bar stays.
-        @Suppress("DEPRECATION")
-        decorView.systemUiVisibility =
-            if (keepNavigationBar) {
-                hidden and View.SYSTEM_UI_FLAG_HIDE_NAVIGATION.inv()
-            } else {
-                hidden or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
-            }
+        hideLegacyBars(keepNavigationBar)
     }
 }
 
