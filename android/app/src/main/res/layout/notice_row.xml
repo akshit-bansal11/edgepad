@@ -35,4 +35,14 @@
     android:scaleType="center"
     android:src="@drawable/ic_volume_up"
     android:tint="@color/notice_icon" />
+  <ImageButton
+    android:id="@+id/notice_remote"
+    android:layout_width="0dp"
+    android:layout_height="48dp"
+    android:layout_weight="1"
+    android:background="@android:color/transparent"
+    android:contentDescription="@string/notice_remote"
+    android:scaleType="center"
+    android:src="@drawable/ic_set_trackpad"
+    android:tint="@color/notice_icon" />
 </LinearLayout>

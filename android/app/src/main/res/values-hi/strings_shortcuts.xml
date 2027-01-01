@@ -27,4 +27,6 @@
   <string name="presenter_point_here">यहाँ इंगित करें</string>
   <string name="tool_laser">लेज़र</string>
   <string name="notice_send_copied">कॉपी किया भेजें</string>
+  <string name="notice_remote">रिमोट</string>
+  <string name="remote_open">Edgepad खोलें</string>
 </resources>

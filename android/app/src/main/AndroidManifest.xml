@@ -105,6 +105,16 @@
       android:exported="false"
       android:taskAffinity=""
       android:theme="@style/Theme.Edgepad.SendCopied" />
+    <!-- The remote panel (RemoteActivity.kt), from the notification and from a Quick Settings tile's long press. Not
+         shown over the lock screen, so a locked phone asks to unlock first. -->
+    <activity
+      android:name=".RemoteActivity"
+      android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
+      android:excludeFromRecents="true"
+      android:exported="false"
+      android:launchMode="singleTop"
+      android:taskAffinity=""
+      android:theme="@style/Theme.Edgepad.Remote" />
     <activity
       android:name=".ShareActivity"
       android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"

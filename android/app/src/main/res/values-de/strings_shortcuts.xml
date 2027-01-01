@@ -27,4 +27,6 @@
   <string name="presenter_point_here">Hier zeigen</string>
   <string name="tool_laser">Laser</string>
   <string name="notice_send_copied">Kopiertes senden</string>
+  <string name="notice_remote">Fernbedienung</string>
+  <string name="remote_open">Edgepad öffnen</string>
 </resources>

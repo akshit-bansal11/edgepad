@@ -20,7 +20,7 @@ class NoticeActionsTest {
             ),
             noticeActions(LinkNotice("Desk", 0)),
         )
-        assertEquals(listOf(NoticeAction.MUTE), noticeRow(LinkNotice("Desk", 0)))
+        assertEquals(listOf(NoticeAction.MUTE, NoticeAction.REMOTE), noticeRow(LinkNotice("Desk", 0)))
     }
 
     @Test
@@ -31,7 +31,7 @@ class NoticeActionsTest {
             noticeActions(notice).take(3),
         )
         assertEquals(
-            listOf(NoticeAction.VOLUME_DOWN, NoticeAction.MUTE, NoticeAction.VOLUME_UP),
+            listOf(NoticeAction.VOLUME_DOWN, NoticeAction.MUTE, NoticeAction.VOLUME_UP, NoticeAction.REMOTE),
             noticeRow(notice),
         )
     }

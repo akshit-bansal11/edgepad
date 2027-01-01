@@ -11,4 +11,12 @@
   <style name="Theme.Edgepad.SendCopied" parent="@android:style/Theme.Translucent.NoTitleBar">
     <item name="android:windowAnimationStyle">@null</item>
   </style>
+  <!-- The remote panel: over the app below, sliding up and down as the keyboard does. -->
+  <style name="Theme.Edgepad.Remote" parent="Theme.Edgepad">
+    <item name="android:windowIsTranslucent">true</item>
+    <item name="android:windowBackground">@android:color/transparent</item>
+    <item name="android:statusBarColor">@android:color/transparent</item>
+    <item name="android:navigationBarColor">@android:color/transparent</item>
+    <item name="android:windowAnimationStyle">@android:style/Animation.InputMethod</item>
+  </style>
 </resources>

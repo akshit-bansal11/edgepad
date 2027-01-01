@@ -33,6 +33,10 @@ object LinkHooks {
     @Volatile
     var selectedState: (() -> LaptopState?)? = null
 
+    /** Redraws the remote panel while it is shown, after the laptop said something or a link closed; else null. */
+    @Volatile
+    var panel: (() -> Unit)? = null
+
     /** Shares on their way to a laptop right now. While any is, the app leaving does not end the links. */
     val sharing = AtomicInteger()
 }

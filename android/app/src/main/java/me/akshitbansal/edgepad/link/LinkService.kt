@@ -17,6 +17,7 @@ import android.view.View
 import android.widget.RemoteViews
 import me.akshitbansal.edgepad.LanguageResources
 import me.akshitbansal.edgepad.R
+import me.akshitbansal.edgepad.RemoteActivity
 import me.akshitbansal.edgepad.SendCopiedActivity
 import me.akshitbansal.edgepad.Settings
 import me.akshitbansal.edgepad.openAppIntent
@@ -126,6 +127,7 @@ class LinkService : Service() {
                 NoticeAction.VOLUME_DOWN to R.id.notice_volume_down,
                 NoticeAction.MUTE to R.id.notice_mute,
                 NoticeAction.VOLUME_UP to R.id.notice_volume_up,
+                NoticeAction.REMOTE to R.id.notice_remote,
             )
         private const val CHANNEL = "link"
         private const val NOTICE_ID = 1
@@ -192,13 +194,24 @@ class LinkService : Service() {
             action: NoticeAction,
         ): PendingIntent {
             val flags = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
-            // Send copied opens a screen of its own, which the clipboard needs; the rest stay in the service.
-            if (action == NoticeAction.SEND_COPIED) {
-                val screen =
-                    Intent(context, SendCopiedActivity::class.java)
-                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION)
-                return PendingIntent.getActivity(context, 0, screen, flags)
-            }
+            // Send copied and Remote open a screen, which Android shows only on an unlocked phone; the rest stay in
+            // the service and work from the lock screen.
+            val screen =
+                when (action) {
+                    NoticeAction.SEND_COPIED -> {
+                        Intent(context, SendCopiedActivity::class.java)
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION)
+                    }
+
+                    NoticeAction.REMOTE -> {
+                        Intent(context, RemoteActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    }
+
+                    else -> {
+                        null
+                    }
+                }
+            if (screen != null) return PendingIntent.getActivity(context, 0, screen, flags)
             val service = Intent(context, LinkService::class.java).setAction(action.intentAction)
             return PendingIntent.getService(context, 0, service, flags)
         }
@@ -340,6 +353,7 @@ internal enum class NoticeAction(
         R.string.notice_volume_up,
         ActionId.VOLUME_UP.frame(),
     ),
+    REMOTE("me.akshitbansal.edgepad.REMOTE", R.drawable.ic_set_trackpad, R.string.notice_remote, null),
     SEND_COPIED("me.akshitbansal.edgepad.SEND_COPIED", R.drawable.ic_send, R.string.notice_send_copied, null),
     DISCONNECT(DISCONNECT_ACTION, R.drawable.ic_close, R.string.device_disconnect, null),
     ;
@@ -395,7 +409,7 @@ internal fun noticeActions(notice: LinkNotice): List<NoticeAction> {
     )
 }
 
-/** The row of the opened notification: mute, and the volume buttons when the seek buttons took their place. */
+/** The row of the opened notification: mute, Remote, and the volume buttons when the seek buttons took their place. */
 internal fun noticeRow(notice: LinkNotice): List<NoticeAction> {
     if (notice.reconnecting) return emptyList()
     val seek = notice.seekBack > 0
@@ -403,5 +417,6 @@ internal fun noticeRow(notice: LinkNotice): List<NoticeAction> {
         NoticeAction.VOLUME_DOWN.takeIf { seek },
         NoticeAction.MUTE,
         NoticeAction.VOLUME_UP.takeIf { seek },
+        NoticeAction.REMOTE,
     )
 }

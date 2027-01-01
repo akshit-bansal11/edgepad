@@ -27,4 +27,6 @@
   <string name="presenter_point_here">在此指向</string>
   <string name="tool_laser">激光</string>
   <string name="notice_send_copied">发送已复制内容</string>
+  <string name="notice_remote">遥控器</string>
+  <string name="remote_open">打开 Edgepad</string>
 </resources>

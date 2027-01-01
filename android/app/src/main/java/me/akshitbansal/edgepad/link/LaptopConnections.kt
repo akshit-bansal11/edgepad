@@ -899,7 +899,10 @@ class LaptopConnections(
                 return
             }
             if (frame is Frame.Text && frame.kind == TextKind.FEATURES.id) sendAutoLock(laptop)
-            if (kept) events.onFrame(laptop, frame)
+            if (kept) {
+                events.onFrame(laptop, frame)
+                LinkHooks.panel?.invoke()
+            }
             // The first phone's place is free. This link only ever drives a pad, so a new one is made for the whole app.
             if (role && wasGuest && !laptop.state.guest) leave(laptop, REJOIN_MS)
         }
@@ -914,6 +917,7 @@ class LaptopConnections(
         override fun onClosed(closure: LaptopLink.Closure) {
             if (!current) return
             closed(laptop, link, if (laptop.ending) LaptopLink.Closure(LaptopLink.Cause.ENDED) else closure)
+            LinkHooks.panel?.invoke()
         }
     }
 
