@@ -631,15 +631,23 @@ if [ "$C_OK" = 1 ]; then
       rec SKIP media-tap-play "no surface"
     else
       rec PASS media-card-visible
+      # Below Android 10 uiautomator ends a full-screen app where the hidden navigation bar would start, while the app
+      # draws, and takes touches, to the foot of the screen.
+      [ "$EMU_API" -ge 29 ] || read -r _ Y2 <<<"$(phone_screen_size)"
       TX=$(((X1 + X2) / 2))
       TY=$((Y1 + (Y2 - Y1) * 9 / 10))
       adb shell input tap "$TX" "$TY"
       if wait_until 5 paused; then rec PASS media-tap-pause; else
         rec FAIL media-tap-pause "status not Paused after the tap at $TX,$TY (surface $X1,$Y1-$X2,$Y2)"
       fi
-      adb shell input tap "$TX" "$TY"
-      if wait_until 5 playing; then rec PASS media-tap-play; else
-        rec FAIL media-tap-play "status did not become Playing after the second tap"
+      # Playing all along would say nothing about a second tap.
+      if ! paused; then
+        rec SKIP media-tap-play "the first tap did not pause"
+      else
+        adb shell input tap "$TX" "$TY"
+        if wait_until 5 playing; then rec PASS media-tap-play; else
+          rec FAIL media-tap-play "status did not become Playing after the second tap"
+        fi
       fi
     fi
   else
