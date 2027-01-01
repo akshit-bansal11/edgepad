@@ -68,7 +68,8 @@ class RemoteActivity : Activity() {
         settings = Settings(this)
         build()
         // While this is up a laptop that controls the phone may only leave it: no taps, no typing into it.
-        Consents.guard(window.decorView, Consent.REMOTE)
+        val decor = window.decorView
+        Consents.guard(decor, Consent.REMOTE)
     }
 
     override fun onStart() {
@@ -168,8 +169,8 @@ class RemoteActivity : Activity() {
                 val navKey =
                     frame is Frame.RunAction &&
                         (frame.id == ActionId.NAV_BACK.id || frame.id == ActionId.NAV_FORWARD.id)
-                val features = LinkHooks.selectedState?.invoke()?.features.orEmpty()
-                if (!navKey || Feature.NAV_KEYS in features) send(frame)
+                val features = LinkHooks.selectedState?.invoke()?.features
+                if (!navKey || (features != null && Feature.NAV_KEYS in features)) send(frame)
             },
         )
 

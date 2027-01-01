@@ -24,6 +24,7 @@ class ControlConsentTest {
             Consent.SHARING_QUESTIONS to "MainActivityNavigation.kt",
             Consent.CONTROL_SHEET to "MainActivitySettingControls.kt",
             Consent.SHARE_SEND to "ShareActivity.kt",
+            Consent.REMOTE to "RemoteActivity.kt",
             Consent.SETTING to "MainActivitySettingControls.kt",
         )
 
