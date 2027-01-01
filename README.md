@@ -23,7 +23,7 @@
 
 <p align="center"><a href="https://getedgepad.com/#demo"><img src="assets/demo-poster.jpg" width="880" alt="The Edgepad demo: a phone as a trackpad, dials and controls for a laptop. Watch it on the website."></a></p>
 
-<p align="center"><a href="https://getedgepad.com/#demo"><b>▶ Watch the demo</b></a></p>
+<p align="center"><a href="https://getedgepad.com/#demo"><b>Watch the demo</b></a></p>
 
 ## What it does
 
@@ -165,12 +165,12 @@ The desk Edgepad is built at. The phone stands in the keyboard's slot with the v
 
 ### Video review
 
-<table>
+<table width="100%">
 <tr>
-<td width="50%" valign="middle">
-<a href="https://www.youtube.com/watch?v=WMgWtFNndXM"><img src="https://i.ytimg.com/vi/WMgWtFNndXM/hqdefault.jpg" width="320" alt="Thumbnail of Canal WINchester's video about Edgepad"></a>
+<td width="55%" valign="middle">
+<a href="https://www.youtube.com/watch?v=WMgWtFNndXM"><img src="https://i.ytimg.com/vi/WMgWtFNndXM/maxresdefault.jpg" width="400" alt="Thumbnail of Canal WINchester's video about Edgepad"></a>
 </td>
-<td width="50%" valign="middle">
+<td width="45%" valign="middle">
 <sub>Video review</sub><br>
 <a href="https://www.youtube.com/watch?v=WMgWtFNndXM"><b>"MEU CELULAR AGORA CONTROLA TUDO NO MEU PC!"</b></a><br>
 Canal WINchester on YouTube, in Portuguese<br><br>
@@ -185,7 +185,6 @@ Canal WINchester on YouTube, in Portuguese<br><br>
 <tr>
 <td width="50%" valign="top">
 
-<img src="https://github.com/HaujetZhao.png?size=96" width="48" height="48" alt="Haujet Zhao"><br>
 <b>Haujet Zhao</b> (<a href="https://github.com/HaujetZhao">@HaujetZhao</a>)<br>
 ★★★★★ <a href="https://github.com/akshit-bansal11/edgepad/issues/63#issuecomment-6854915197">5/5</a>
 
@@ -194,9 +193,8 @@ Canal WINchester on YouTube, in Portuguese<br><br>
 </td>
 <td width="50%" valign="top">
 
-<img src="https://github.com/nitesh28688.png?size=96" width="48" height="48" alt="Nitesh"><br>
 <b>Nitesh</b> (<a href="https://github.com/nitesh28688">@nitesh28688</a>)<br>
-&nbsp;
+★★★★½ 4.5/5
 
 > Thanks, this is a good app. My laptop keyboard died and this is now the only way I can use my PC, so I'm in it every day. I was going to make my own app for copying between my phone and PC. Luckily I don't have to. You are way better than Unified Remote.
 
@@ -446,7 +444,7 @@ A star, a bug report or telling someone about it helps as much. Questions, ideas
 <details>
 <summary><b>Third-party licences and trademarks</b></summary>
 
-- The phone app's icons are drawn on a 24 px grid (1.75 stroke, round caps): many are drawn after [Lucide](https://lucide.dev) (ISC, parts from Feather under MIT), the rest are Edgepad's own. The desktop apps' icons are partly [Lucide](https://lucide.dev)'s own paths (ISC, parts from Feather under MIT) and partly drawn by Edgepad; the licence text ships inside the exe beside the icons. The APK also carries it as `assets/licenses/Lucide-LICENSE.txt`.
+- The phone app's icons are drawn on a 24 px grid (1.75 stroke, round caps): many are drawn after [Lucide](https://lucide.dev) (ISC, parts from Feather under MIT), the rest are Edgepad's own. The desktop apps' icons are partly [Lucide](https://lucide.dev)'s own paths (ISC, parts from Feather under MIT) and partly drawn by Edgepad; the licence text ships inside the exe beside the icons. The APK also carries it as `assets/licenses/Lucide-LICENSE.txt`. The icons in this README (`assets/readme`) are Edgepad's own and [Lucide](https://lucide.dev) drawings, under the same licences.
 - The typeface is [Lato](https://www.latofonts.com), by Łukasz Dziedzic, SIL Open Font License 1.1. Both apps bundle it, and its licence ships inside the APK as `assets/licenses/Lato-OFL.txt` and inside the exe beside the fonts. The website also sets code in [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono), under the same licence.
 - The media players' logos (Spotify, Netflix, YouTube and the rest, in `android/app/src/main/res/raw`) are trademarks of their owners. The phone shows one only to say which app is playing on the laptop; that implies no endorsement by, or affiliation with, any of them. The SVG files were supplied by the maintainer and are drawn as supplied.
 - The Windows app uses [NAudio](https://github.com/naudio/NAudio) (MIT), `System.Management` and [Nefarius.ViGEm.Client](https://github.com/nefarius/ViGEm.NET) (MIT); the Linux app uses [Avalonia](https://avaloniaui.net), Avalonia.Desktop and Avalonia.Themes.Fluent (12.2.1, MIT) and Tmds.DBus.Protocol (0.95.2, MIT), each licence read from the package's nuspec; Avalonia also brings SkiaSharp (3.119.4) and HarfBuzzSharp (8.3.1.3) with their `NativeAssets.Linux` packages (MIT), whose native libraries are bundled into the Linux app and compile in Skia, HarfBuzz, FreeType, libpng, zlib and other code under its own licences, listed in those packages' `THIRD-PARTY-NOTICES.txt`; the phone app uses [AndroidSVG](https://github.com/BigBadaboom/androidsvg), [ZXing](https://github.com/zxing/zxing) core and AndroidX CameraX and Transition (all Apache 2.0). The Windows and Linux apps draw the pairing QR code with [QRCoder](https://github.com/codebude/QRCoder) (MIT). The notices of every package each desktop app bundles, and of the .NET runtime, are written by `scripts/notices.sh` at build time: embedded in the exe as `THIRD-PARTY-NOTICES.txt`, and in the Linux archive under `licenses/`. [ViGEmBus](https://github.com/nefarius/ViGEmBus) (BSD 3-Clause) is a separate install and is not distributed with Edgepad.
