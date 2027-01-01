@@ -225,7 +225,7 @@ const home = {
   "review.credit":
     "{author}（毎日利用しているユーザー。GitHubより、許可を得て掲載）。{source}",
   "review.source": "出典",
-  "review.redditCredit": "毎日利用しているユーザー（Redditより）",
+  "review.secondCredit": "{author}（毎日利用しているユーザー）",
 
   "get.eyebrow": "入手する",
   "get.title": "スマホ版とノートPC版、どちらもリリース{version}で。",

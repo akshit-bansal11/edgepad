@@ -223,7 +223,7 @@ const home = {
   "review.credit":
     "{author}, a daily user, on GitHub, shared with permission. {source}",
   "review.source": "Source",
-  "review.redditCredit": "A daily user, on Reddit",
+  "review.secondCredit": "{author}, a daily user",
 
   "get.eyebrow": "Get it",
   "get.title": "Both halves, from release {version}.",

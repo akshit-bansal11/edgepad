@@ -125,7 +125,7 @@ Le bureau où Edgepad est développé. Le téléphone tient dans l'encoche du cl
 
 > Thanks, this is a good app. My laptop keyboard died and this is now the only way I can use my PC, so I'm in it every day. I was going to make my own app for copying between my phone and PC. Luckily I don't have to. You are way better than Unified Remote.
 >
-> — A daily user, on Reddit
+> — Nitesh ([@nitesh28688](https://github.com/nitesh28688)), a daily user
 
 Mesuré le 24 décembre 2026 avec un Samsung Galaxy M42 5G (Android 13) et un ordinateur portable Windows 11, version de test 5.6.1, téléphone en Wi-Fi 2,4 GHz.
 

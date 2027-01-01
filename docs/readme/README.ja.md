@@ -125,7 +125,7 @@ Edgepadを開発しているデスクです。キーボードの溝に立てた�
 
 > Thanks, this is a good app. My laptop keyboard died and this is now the only way I can use my PC, so I'm in it every day. I was going to make my own app for copying between my phone and PC. Luckily I don't have to. You are way better than Unified Remote.
 >
-> — A daily user, on Reddit
+> — Nitesh ([@nitesh28688](https://github.com/nitesh28688)), a daily user
 
 2026年12月24日に、Samsung Galaxy M42 5G（Android 13）1台とWindows 11のノートPC 1台、5.6.1のテストビルドで測定。スマホは2.4 GHzのWi-Fiに接続。
 

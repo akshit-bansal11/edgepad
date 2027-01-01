@@ -219,7 +219,7 @@ const home = {
   "review.stars": "满分 5 星",
   "review.credit": "{author}，日常用户，来自 GitHub，已获授权分享。{source}",
   "review.source": "来源",
-  "review.redditCredit": "一位日常用户，来自 Reddit",
+  "review.secondCredit": "{author}，日常用户",
 
   "get.eyebrow": "下载安装",
   "get.title": "手机端与电脑端，均来自 {version} 版本。",

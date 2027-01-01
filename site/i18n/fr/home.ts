@@ -225,7 +225,7 @@ const home = {
   "review.credit":
     "{author}, qui l’utilise tous les jours, sur GitHub, partagé avec son accord. {source}",
   "review.source": "Source",
-  "review.redditCredit": "Quelqu’un qui l’utilise tous les jours, sur Reddit",
+  "review.secondCredit": "{author}, qui l’utilise tous les jours",
 
   "get.eyebrow": "Télécharger",
   "get.title": "Les deux applis, issues de la version {version}.",

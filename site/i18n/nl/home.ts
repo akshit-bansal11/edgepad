@@ -225,7 +225,7 @@ const home = {
   "review.credit":
     "{author}, dagelijkse gebruiker, op GitHub, gedeeld met toestemming. {source}",
   "review.source": "Bron",
-  "review.redditCredit": "Een dagelijkse gebruiker, op Reddit",
+  "review.secondCredit": "{author}, dagelijkse gebruiker",
 
   "get.eyebrow": "Downloaden",
   "get.title": "Beide helften, uit release {version}.",

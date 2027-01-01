@@ -131,7 +131,7 @@
 
 > Thanks, this is a good app. My laptop keyboard died and this is now the only way I can use my PC, so I'm in it every day. I was going to make my own app for copying between my phone and PC. Luckily I don't have to. You are way better than Unified Remote.
 >
-> — A daily user, on Reddit
+> — Nitesh ([@nitesh28688](https://github.com/nitesh28688)), a daily user
 
 قيست في 24 ديسمبر 2026 بهاتف Samsung Galaxy M42 5G واحد (Android 13) وحاسوب محمول واحد بنظام Windows 11، بإصدار تجريبي 5.6.1، والهاتف على Wi-Fi بتردد 2.4 GHz.
 

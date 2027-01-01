@@ -310,11 +310,24 @@ export function HomePage({ lang }: { lang: Lang }) {
       }),
     },
     {
-      id: "reddit",
+      id: "second",
       stars: false,
       quote:
         "Thanks, this is a good app. My laptop keyboard died and this is now the only way I can use my PC, so I'm in it every day. I was going to make my own app for copying between my phone and PC. Luckily I don't have to. You are way better than Unified Remote.",
-      credit: t["review.redditCredit"],
+      credit: rich(t["review.secondCredit"], {
+        author: (
+          <bdi dir="ltr">
+            Nitesh (
+            <ExternalLink
+              href="https://github.com/nitesh28688"
+              newTab={t["link.newTab"]}
+            >
+              @nitesh28688
+            </ExternalLink>
+            )
+          </bdi>
+        ),
+      }),
     },
   ];
 

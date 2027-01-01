@@ -224,7 +224,7 @@ const home = {
   "review.stars": "5 من 5",
   "review.credit": "من {author}، وهو مستخدم يومي، على GitHub، منشور بإذن. {source}",
   "review.source": "المصدر",
-  "review.redditCredit": "مستخدم يومي، على Reddit",
+  "review.secondCredit": "من {author}، وهو مستخدم يومي",
 
   "get.eyebrow": "الحصول عليه",
   "get.title": "كلا النصفين، من الإصدار {version}.",
