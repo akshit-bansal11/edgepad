@@ -222,36 +222,12 @@ internal sealed partial class Session
         unavailable = [.. dash?.Host.Unavailable() ?? [], .. SwitchedOff()];
 
         // The switches of this laptop that are off, for what the phone would otherwise show as missing.
-        List<string> SwitchedOff()
-        {
-            List<string> off = [];
-            if (!shareClipboard())
-            {
-                off.Add($"{Feature.Clipboard}:{UnavailableReason.Off}");
-            }
-
-            if (notify?.ShowPhone() == false)
-            {
-                off.Add($"{Feature.PhoneNotify}:{UnavailableReason.Off}");
-            }
-
-            if (WindowsNotificationMonitor.Offered && notify?.Forward() == false)
-            {
-                off.Add($"{Feature.Notify}:{UnavailableReason.Off}");
-            }
-
-            if (OffersScreen && !ScreenSwitch.In(pin.Folder).Enabled)
-            {
-                off.Add($"{Feature.Screen}:{UnavailableReason.Off}");
-            }
-
-            if (LaptopCameraOff)
-            {
-                off.Add($"{Feature.LaptopCamera}:{UnavailableReason.Off}");
-            }
-
-            return off;
-        }
+        List<string> SwitchedOff() => LaptopSwitches.Off(
+            shareClipboard(),
+            WindowsNotificationMonitor.Offered ? notify?.Forward() : null,
+            notify?.ShowPhone(),
+            HasLaptopCamera ? Lens.Enabled : null,
+            OffersScreen ? ScreenSwitch.In(pin.Folder).Enabled : null);
 
         void SendFeatures()
         {

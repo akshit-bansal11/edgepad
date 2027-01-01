@@ -2,6 +2,7 @@ using System.Globalization;
 using Avalonia;
 using Avalonia.Threading;
 using Edgepad.Annotation;
+using Edgepad.Dispatch;
 using Edgepad.Platform;
 using Edgepad.Power;
 using Edgepad.Protocol;
@@ -379,32 +380,13 @@ internal sealed class Annotator : IDisposable
         }
 
         sink(new Text((byte)TextKind.Features, Features(annotating, offersRunning, ClipboardSetting.Enabled, apps: true, notify: NotifySetting.Enabled && !NotificationMonitor.Refused, power: LinuxPower.Shared.Caps, foreground: LinuxForeground.Offered, appKind: LinuxForeground.Offered, openApps: LinuxForeground.Offered, navKeys: true, seek: true, annotate2: annotating, mediaSwitch: true, screenPeek: LinuxScreenPeek.Available, macroFolders: true, qrPair: true, bigFiles: true, phoneNotify: PhoneNotifySetting.Shared.Enabled, autoLock: LinuxAutoLock.Available, folders: true, macroList: true, wake: WakeSetting.Shared.Enabled)));
-        var unavailable = new[] { Unavailable(uiDecided, annotating, inputBlocked) }.Concat(SwitchedOff()).Where(entry => entry.Length > 0);
+        var unavailable = new[] { Unavailable(uiDecided, annotating, inputBlocked) }.Concat(LaptopSwitches.Off(ClipboardSetting.Enabled, NotifySetting.Enabled, PhoneNotifySetting.Shared.Enabled)).Where(entry => entry.Length > 0);
         sink(new Text((byte)TextKind.Unavailable, string.Join('/', unavailable)));
         if (primary is { } screen)
         {
             sink(new Text(
                 (byte)TextKind.ScreenSize,
                 string.Create(CultureInfo.InvariantCulture, $"{screen.Bounds.Width}/{screen.Bounds.Height}")));
-        }
-    }
-
-    /// <summary>This laptop's switches that are off, so the phone does not show them as missing.</summary>
-    private static IEnumerable<string> SwitchedOff()
-    {
-        if (!ClipboardSetting.Enabled)
-        {
-            yield return $"{Feature.Clipboard}:{UnavailableReason.Off}";
-        }
-
-        if (!NotifySetting.Enabled)
-        {
-            yield return $"{Feature.Notify}:{UnavailableReason.Off}";
-        }
-
-        if (!PhoneNotifySetting.Shared.Enabled)
-        {
-            yield return $"{Feature.PhoneNotify}:{UnavailableReason.Off}";
         }
     }
 

@@ -18,7 +18,7 @@ internal sealed partial class Session
 
     private bool OffersScreen => OnNetwork && ScreenCapture.Supported;
 
-    private bool LaptopCameraOff => OnNetwork && Ui is not null && !Lens.Enabled && CameraCapture.Present();
+    private bool HasLaptopCamera => OnNetwork && Ui is not null && CameraCapture.Present();
 
     private void ServeLaptopCamera(Session socket, SynchronizationContext ui) =>
         new LaptopCameraStreamer(
