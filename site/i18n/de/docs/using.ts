@@ -18,7 +18,7 @@ const using = {
   "docs.using.surfaceCornerTapLaptop":
     "Die Aktion des Reglers: Stummschalten, Wiedergabe/Pause, Aufgabenansicht, Zoom zurücksetzen.",
   "docs.using.surfaceOneFingerWhere": "Sonst überall, ein Finger",
-  "docs.using.surfaceOneFingerTouch": "bewegen / tippen / still halten, dann bewegen",
+  "docs.using.surfaceOneFingerTouch": "bewegen / tippen / doppelt tippen und bewegen",
   "docs.using.surfaceOneFingerLaptop": "Mauszeiger / Linksklick / Ziehen.",
   "docs.using.surfaceTwoWhere": "Zwei Finger",
   "docs.using.surfaceTwoDragTouch": "ziehen",
@@ -44,7 +44,7 @@ const using = {
     "Verlässt die Steuerfläche. Die Verbindung bleibt bestehen.",
   "docs.using.twoFingerNoteLabel": "Ein und zwei Finger sind fest",
   "docs.using.twoFingerNote":
-    "Ein Finger: bewegen, tippen zum Klicken, still halten und dann bewegen zum Ziehen. Zwei Finger: ziehen zum Scrollen, zusammenziehen zum Zoomen, tippen für einen Rechtsklick. Seit 2.0.0 sind diese nicht mehr belegbar: Sie sind, was eine Hand von einem Touchpad schon erwartet, und ein Handy, das sie anders beantwortet, wirkt kaputt und nicht konfiguriert. Drei und vier Finger bleiben belegbar.",
+    "Ein Finger: bewegen, tippen zum Klicken, doppelt tippen und bewegen zum Ziehen. Zwei Finger: ziehen zum Scrollen, zusammenziehen zum Zoomen, tippen für einen Rechtsklick. Seit 2.0.0 sind diese nicht mehr belegbar: Sie sind, was eine Hand von einem Touchpad schon erwartet, und ein Handy, das sie anders beantwortet, wirkt kaputt und nicht konfiguriert. Drei und vier Finger bleiben belegbar.",
   "docs.using.gesturesHeading": "Standardgesten mit drei und vier Fingern",
   "docs.using.gesturesIntro":
     "Absichtlich anders als die Windows-Vorgaben. Jede davon lässt sich unter **Einstellungen > Gesten** ändern.",

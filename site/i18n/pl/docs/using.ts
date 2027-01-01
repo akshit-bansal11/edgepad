@@ -18,7 +18,7 @@ const using = {
   "docs.using.surfaceCornerTapLaptop":
     "Akcja suwaka: wyciszenie, odtwarzanie/pauza, widok zadań, reset powiększenia.",
   "docs.using.surfaceOneFingerWhere": "Wszędzie indziej, jeden palec",
-  "docs.using.surfaceOneFingerTouch": "ruch / stuknięcie / przytrzymanie, potem ruch",
+  "docs.using.surfaceOneFingerTouch": "ruch / stuknięcie / dwa stuknięcia i ruch",
   "docs.using.surfaceOneFingerLaptop":
     "Wskaźnik / kliknięcie lewym przyciskiem / przeciąganie.",
   "docs.using.surfaceTwoWhere": "Dwa palce",
@@ -46,7 +46,7 @@ const using = {
     "Zamyka powierzchnię sterowania. Połączenie pozostaje aktywne.",
   "docs.using.twoFingerNoteLabel": "Jeden i dwa palce są stałe",
   "docs.using.twoFingerNote":
-    "Jeden palec: ruch, stuknięcie to kliknięcie, przytrzymanie i ruch to przeciąganie. Dwa palce: przeciąganie przewija, szczypanie powiększa, stuknięcie klika prawym przyciskiem. Od wersji 2.0.0 tych gestów nie można zmieniać: właśnie tego dłoń oczekuje od touchpada, a telefon reagujący inaczej sprawiałby wrażenie zepsutego zamiast skonfigurowanego. Gesty trzema i czterema palcami można nadal przypisywać.",
+    "Jeden palec: ruch, stuknięcie to kliknięcie, dwa stuknięcia i ruch to przeciąganie. Dwa palce: przeciąganie przewija, szczypanie powiększa, stuknięcie klika prawym przyciskiem. Od wersji 2.0.0 tych gestów nie można zmieniać: właśnie tego dłoń oczekuje od touchpada, a telefon reagujący inaczej sprawiałby wrażenie zepsutego zamiast skonfigurowanego. Gesty trzema i czterema palcami można nadal przypisywać.",
   "docs.using.gesturesHeading": "Domyślne gesty trzema i czterema palcami",
   "docs.using.gesturesIntro":
     "Celowo inne niż domyślne w Windows. Każdy zmienisz w **Ustawienia > Gesty**.",

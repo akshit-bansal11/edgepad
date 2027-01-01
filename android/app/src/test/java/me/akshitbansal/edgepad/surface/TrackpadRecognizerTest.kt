@@ -56,11 +56,12 @@ class TrackpadRecognizerTest {
     }
 
     @Test
-    fun aOneFingerHoldStillDragsWhenTheSwitchIsOff() {
+    fun aOneFingerHoldDoesNothingWhenTheSwitchIsOff() {
         shaped.send(Action.DOWN, 0, 100f to 100f)
-        shaped.tick(TrackpadRecognizer.HOLD_MS)
+        shaped.tick(5_000)
         assertFalse(shaped.shaping)
-        assertTrue(out.contains(Frame.PointerButton(0, true)))
+        shaped.send(Action.UP, 5_010)
+        assertTrue(out.isEmpty())
     }
 
     @Test
@@ -84,28 +85,80 @@ class TrackpadRecognizerTest {
     }
 
     @Test
-    fun holdingStillThenMovingDrags() {
+    fun aFiveSecondHoldThenAMoveOnlyMoves() {
         touch(Action.DOWN, 0, 100f to 100f)
-        touch(Action.MOVE, TrackpadRecognizer.HOLD_MS, 101f to 100f)
-        assertEquals("the hold grips the button", listOf(Frame.PointerButton(0, true)), out)
-        assertTrue(pad.held)
-        touch(Action.MOVE, TrackpadRecognizer.HOLD_MS + 50, 160f to 100f)
-        touch(Action.UP, 900)
-        assertTrue(out[1] is Frame.Move)
-        assertEquals(Frame.PointerButton(0, false), out.last())
+        pad.tick(5_000)
+        touch(Action.MOVE, 5_010, 160f to 100f)
+        touch(Action.UP, 5_100)
+        assertTrue("no button: ${out.toList()}", out.isNotEmpty() && out.all { it is Frame.Move })
     }
 
     @Test
-    fun holdProgressFillsWhileStillAndStopsOnceItMovesOrGrips() {
-        assertNull("no finger, no ring", pad.holdProgress(0))
+    fun aSlowSmallMoveAfterTheTapTimeMovesThePointer() {
         touch(Action.DOWN, 0, 100f to 100f)
-        assertEquals(0.5f, pad.holdProgress(TrackpadRecognizer.HOLD_MS / 2)!!, 0.001f)
-        pad.tick(TrackpadRecognizer.HOLD_MS)
-        assertNull("gripped: the surface draws the drag instead", pad.holdProgress(TrackpadRecognizer.HOLD_MS))
-        touch(Action.UP, TrackpadRecognizer.HOLD_MS + 10)
-        touch(Action.DOWN, 1_000, 100f to 100f)
-        touch(Action.MOVE, 1_050, 150f to 100f)
-        assertNull("a moving finger is aiming, not holding", pad.holdProgress(1_100))
+        touch(Action.MOVE, 100, 101f to 100f)
+        assertTrue("may still be a tap", out.isEmpty())
+        touch(Action.MOVE, TrackpadRecognizer.TAP_MS + 50, 104f to 100f)
+        val move = out.single() as Frame.Move
+        assertTrue("this sample's travel, no jump: ${move.dx}", move.dx in 1..4)
+    }
+
+    @Test
+    fun aFingerDriftingAfterATapDoesNotPress() {
+        val pad = tappedOnce()
+        pad.send(Action.DOWN, 200, 100f to 100f)
+        pad.send(Action.MOVE, 900, 104f to 100f)
+        pad.send(Action.UP, 1_000)
+        assertEquals(leftClick, out)
+    }
+
+    @Test
+    fun aRestingAirMouseClutchKeepsTheSlopAndNeverDrags() {
+        val pad = tappedOnce()
+        pad.clutching = true
+        pad.send(Action.DOWN, 200, 100f to 100f)
+        pad.send(Action.MOVE, 600, 104f to 100f)
+        pad.send(Action.UP, 700)
+        assertEquals(leftClick, out)
+    }
+
+    @Test
+    fun aRestingFingerBeforeASecondStillArmsATwoFingerShape() {
+        shaped.send(Action.DOWN, 0, 100f to 100f)
+        shaped.send(Action.MOVE, 400, 101f to 100f)
+        shaped.send(Action.DOWN, 500, 101f to 100f, 160f to 100f)
+        shaped.tick(500 + TrackpadRecognizer.HOLD_MS)
+        assertTrue(shaped.shaping)
+    }
+
+    @Test
+    fun aShapeArmsAtAFullSecondAndNotBefore() {
+        assertEquals(1_000L, TrackpadRecognizer.HOLD_MS)
+        shaped.shapeHold = true
+        shaped.send(Action.DOWN, 0, 100f to 100f)
+        shaped.tick(999)
+        assertFalse(shaped.shaping)
+        shaped.tick(1_000)
+        assertTrue(shaped.shaping)
+        shaped.send(Action.CANCEL, 1_100, 100f to 100f)
+        shaped.send(Action.DOWN, 2_000, 100f to 100f)
+        shaped.send(Action.DOWN, 2_010, 100f to 100f, 160f to 100f)
+        shaped.tick(3_009)
+        assertFalse(shaped.shaping)
+        shaped.tick(3_010)
+        assertTrue(shaped.shaping)
+    }
+
+    @Test
+    fun holdProgressFillsOnlyWhenAShapeCanArm() {
+        touch(Action.DOWN, 0, 100f to 100f)
+        assertNull("nothing is coming, so no ring", pad.holdProgress(500))
+        shaped.shapeHold = true
+        assertNull("no finger, no ring", shaped.holdProgress(0))
+        shaped.send(Action.DOWN, 0, 100f to 100f)
+        assertEquals(0.5f, shaped.holdProgress(TrackpadRecognizer.HOLD_MS / 2)!!, 0.001f)
+        shaped.tick(TrackpadRecognizer.HOLD_MS)
+        assertNull("armed: the surface draws the trail instead", shaped.holdProgress(TrackpadRecognizer.HOLD_MS))
     }
 
     @Test
@@ -152,46 +205,6 @@ class TrackpadRecognizerTest {
         touch(Action.DOWN, 0, 100f to 100f)
         touch(Action.UP, 100)
         assertEquals(listOf(Frame.PointerButton(0, true), Frame.PointerButton(0, false)), out)
-    }
-
-    @Test
-    fun theTimerGripsAFingerThatSendsNoSamples() {
-        touch(Action.DOWN, 0, 100f to 100f)
-        pad.tick(TrackpadRecognizer.HOLD_MS - 1)
-        assertTrue("not due yet", out.isEmpty())
-        pad.tick(TrackpadRecognizer.HOLD_MS)
-        assertEquals(listOf(Frame.PointerButton(0, true)), out)
-        pad.tick(TrackpadRecognizer.HOLD_MS + 100)
-        assertEquals("one grip per hold", 1, out.size)
-    }
-
-    @Test
-    fun aStaleTimerNeverGripsALaterPress() {
-        touch(Action.DOWN, 0, 100f to 100f)
-        touch(Action.UP, 80)
-        touch(Action.DOWN, 300, 100f to 100f)
-        pad.tick(TrackpadRecognizer.HOLD_MS)
-        assertEquals("only the tap's click", 2, out.size)
-    }
-
-    @Test
-    fun aMovingFingerNeverGrips() {
-        touch(Action.DOWN, 0, 100f to 100f)
-        touch(Action.MOVE, 100, 160f to 100f)
-        touch(Action.MOVE, TrackpadRecognizer.HOLD_MS + 100, 161f to 100f)
-        touch(Action.UP, 900)
-        assertTrue("moves only", out.all { it is Frame.Move })
-    }
-
-    @Test
-    fun tapThenPressIsAClickAndAPlainPressNotADoubleClick() {
-        touch(Action.DOWN, 0, 100f to 100f)
-        touch(Action.UP, 80)
-        touch(Action.DOWN, 200, 100f to 100f)
-        touch(Action.MOVE, 300, 160f to 100f)
-        touch(Action.UP, 900)
-        assertEquals(listOf(Frame.PointerButton(0, true), Frame.PointerButton(0, false)), out.take(2))
-        assertTrue("then only moves", out.drop(2).all { it is Frame.Move })
     }
 
     @Test
@@ -451,9 +464,15 @@ class TrackpadRecognizerTest {
     @Test
     fun aCancelledDragStillReleasesTheButton() {
         touch(Action.DOWN, 0, 100f to 100f)
-        pad.tick(TrackpadRecognizer.HOLD_MS)
+        touch(Action.UP, 80)
+        out.clear()
+        touch(Action.DOWN, 200, 100f to 100f)
+        touch(Action.MOVE, 210, 160f to 100f)
         touch(Action.CANCEL, 500)
-        assertEquals(listOf(Frame.PointerButton(0, true), Frame.PointerButton(0, false)), out)
+        assertEquals(
+            listOf(Frame.PointerButton(0, true), Frame.PointerButton(0, false)),
+            out.filter { it !is Frame.Move },
+        )
     }
 
     @Test
@@ -490,9 +509,9 @@ class TrackpadRecognizerTest {
 
     private val leftClick = listOf(Frame.PointerButton(0, true), Frame.PointerButton(0, false))
 
-    /** A recogniser with tap-and-drag on, after one tap that lifted at 80 ms. */
+    /** A recogniser after one tap that lifted at 80 ms. */
     private fun tappedOnce(pointerSpeed: Float = 1f): TrackpadRecognizer {
-        val pad = TrackpadRecognizer(density = 1f, pointerSpeed = pointerSpeed, tapDrag = true) { out.add(it) }
+        val pad = TrackpadRecognizer(density = 1f, pointerSpeed = pointerSpeed) { out.add(it) }
         pad.send(Action.DOWN, 0, 100f to 100f)
         pad.send(Action.UP, 80)
         assertEquals(leftClick, out)
@@ -525,28 +544,19 @@ class TrackpadRecognizerTest {
     }
 
     @Test
-    fun tapThenHoldStillGripsTheButtonEvenWhenAHoldDrawsShapes() {
-        val pad =
-            TrackpadRecognizer(density = 1f, tapDrag = true, onShape = { _, _, _ -> }) { out.add(it) }
+    fun tapThenHoldStillThenMoveDragsEvenWhenAHoldDrawsShapes() {
+        val pad = TrackpadRecognizer(density = 1f, onShape = { _, _, _ -> }) { out.add(it) }
         pad.shapeHold = true
         pad.send(Action.DOWN, 0, 100f to 100f)
         pad.send(Action.UP, 80)
         pad.send(Action.DOWN, 200, 100f to 100f)
-        pad.tick(200 + TrackpadRecognizer.HOLD_MS)
-        assertTrue("gripped", pad.dragging)
-        assertFalse("not a shape", pad.shaping)
+        assertNull("this touch can only drag, so no ring", pad.holdProgress(700))
+        pad.tick(2_200)
+        assertEquals("holding sends nothing", leftClick, out)
+        pad.send(Action.MOVE, 2_210, 160f to 100f)
+        assertTrue(pad.dragging)
+        assertTrue("the surface's hint is learned", pad.tapDragged)
         assertEquals(Frame.PointerButton(0, true), out.last())
-    }
-
-    @Test
-    fun aHoldWithoutATapBeforeItDrawsAShapeWhenHoldDrawsShapes() {
-        val pad =
-            TrackpadRecognizer(density = 1f, tapDrag = true, onShape = { _, _, _ -> }) { out.add(it) }
-        pad.shapeHold = true
-        pad.send(Action.DOWN, 0, 100f to 100f)
-        pad.tick(TrackpadRecognizer.HOLD_MS)
-        assertTrue(pad.shaping)
-        assertFalse(pad.dragging)
     }
 
     @Test
@@ -568,16 +578,16 @@ class TrackpadRecognizerTest {
     }
 
     @Test
-    fun withoutTapDragASecondTouchNeverPresses() {
-        val capture = TrackpadRecognizer(density = 1f, tapDrag = false) { out.add(it) }
-        capture.send(Action.DOWN, 0, 100f to 100f)
-        capture.send(Action.UP, 80)
-        capture.send(Action.DOWN, 200, 100f to 100f)
-        capture.send(Action.MOVE, 220, 160f to 100f)
-        capture.send(Action.MOVE, 230, 200f to 100f)
-        capture.send(Action.UP, 400)
-        assertEquals(leftClick, out.take(2))
-        assertTrue("only moves: ${out.toList()}", out.drop(2).all { it is Frame.Move })
+    fun aSelectingDragTakesNoTapDragOnTop() {
+        val pad = tappedOnce()
+        pad.selecting = true
+        pad.send(Action.DOWN, 200, 100f to 100f)
+        pad.send(Action.MOVE, 500, 104f to 100f)
+        assertEquals("inside the slop a selection stays unpressed", leftClick, out)
+        pad.send(Action.MOVE, 520, 160f to 100f)
+        pad.send(Action.MOVE, 530, 200f to 100f)
+        pad.send(Action.UP, 600)
+        assertEquals("one press and one release", 2, out.drop(2).count { it is Frame.PointerButton })
     }
 
     @Test
@@ -600,15 +610,5 @@ class TrackpadRecognizerTest {
         pad.send(Action.MOVE, 210, 109f to 100f)
         pad.send(Action.CANCEL, 220)
         assertEquals(leftClick, out)
-    }
-
-    @Test
-    fun holdStillStillDragsAfterATap() {
-        val pad = tappedOnce()
-        pad.send(Action.DOWN, 200, 100f to 100f)
-        pad.tick(200 + TrackpadRecognizer.HOLD_MS)
-        assertEquals(leftClick + Frame.PointerButton(0, true), out)
-        pad.send(Action.UP, 700)
-        assertEquals(leftClick + leftClick, out)
     }
 }

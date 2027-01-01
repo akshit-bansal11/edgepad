@@ -7,7 +7,6 @@ import android.graphics.RectF
 import android.graphics.drawable.Drawable
 import android.os.SystemClock
 import android.text.TextUtils
-import android.view.MotionEvent
 import android.widget.Toast
 import me.akshitbansal.edgepad.ALPHA_SHIFT
 import me.akshitbansal.edgepad.Motion
@@ -26,9 +25,6 @@ import me.akshitbansal.edgepad.surface.ControlSurface.Companion.TOP_DP
 import me.akshitbansal.edgepad.surface.ControlSurface.Companion.TRAIL
 import kotlin.math.hypot
 import kotlin.math.roundToInt
-
-/** A one-finger touch this long counts as having tried press and hold. */
-private const val HOLD_HINT_MS = TrackpadRecognizer.HOLD_MS
 
 private const val CAPTION_PAD_Y_DP = 7f
 private const val EYE_DP = 16f
@@ -133,13 +129,6 @@ internal fun ControlSurface.drawSurface(canvas: Canvas) {
     if (fading) canvas.restore()
     if (airMode) drawAirControls(canvas)
     if (showHints && !airMode) drawHints(canvas)
-    // Non-modal and drawn from a layout made when the laptop's word arrived, so the frame allocates nothing.
-    blockedLayout?.let {
-        canvas.save()
-        canvas.translate(dp(Space.L), hintTop() + hintLines.size * dp(HINT_GAP_DP) + dp(Space.M))
-        it.draw(canvas)
-        canvas.restore()
-    }
     // Above the hints and before the fingers: a mode the user has just chosen is worth more of the
     // middle of the screen than the hints are, and the trail belongs over it rather than under it.
     if (captionLine.isNotEmpty()) drawCaption(canvas)
@@ -239,8 +228,8 @@ internal fun ControlSurface.drawFingers(canvas: Canvas) {
 }
 
 /**
- * The hold, made visible (#75): a ring round the finger fills while it stays still, and turns the accent
- * once the button is gripped, so "keep still" and "you are dragging" can be seen, not only felt. Hidden
+ * The hold, made visible (#75): a ring round the finger fills while it stays still and a shape can arm, and
+ * a drag shows the ring whole in the accent, so "keep still" and "you are dragging" can be seen. Hidden
  * for the first part of the hold, or every tap would flash a ring. It asks for frames only while filling.
  */
 internal fun ControlSurface.drawHold(canvas: Canvas) {
@@ -286,7 +275,9 @@ internal fun ControlSurface.hintsToShow(): List<String> {
             R.string.surface_hint_two,
             R.string.surface_hint_three.takeIf { stock(Gesture.THREE_LEFT, Gesture.THREE_RIGHT) },
             R.string.surface_hint_four.takeIf { stock(Gesture.FOUR_LEFT, Gesture.FOUR_RIGHT) },
-            R.string.surface_hint_hold,
+            // Slot 4 was press and hold to drag. A new slot, so those who learned that one are shown this.
+            null,
+            R.string.surface_hint_drag,
         )
     return slots.mapIndexedNotNull { slot, res -> res?.takeIf { hintFade.visible(slot) }?.let(context::getString) }
 }
@@ -345,9 +336,8 @@ internal fun ControlSurface.drawCaption(canvas: Canvas) {
 internal fun ControlSurface.captionUndoable(): Boolean = captionLine.isNotEmpty() && !airMode && (locked || dialsHidden)
 
 /** The touch ended on the trackpad: the gestures it used no longer need their hint. */
-internal fun ControlSurface.learnHints(event: MotionEvent) {
-    val held = peakFingers == 1 && event.eventTime - touchStart >= HOLD_HINT_MS
-    val changed = hintFade.used(peakFingers - 1) or (held && hintFade.used(HintFade.HOLD))
+internal fun ControlSurface.learnHints() {
+    val changed = hintFade.used(peakFingers - 1) or (trackpad.tapDragged && hintFade.used(HintFade.DRAG))
     peakFingers = 0
     if (changed) hintLines = hintsToShow()
 }

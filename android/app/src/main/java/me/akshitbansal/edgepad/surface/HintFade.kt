@@ -2,7 +2,7 @@ package me.akshitbansal.edgepad.surface
 
 /**
  * Which trackpad hints are still worth showing. A hint is shown until its gesture has been used once, then it
- * fades for good. [seen] is a bitmask by slot (finger count minus one, then [HOLD]); [save] stores it.
+ * fades for good. [seen] is a bitmask by slot (finger count minus one, then [DRAG]); [save] stores it.
  */
 class HintFade(
     private var seen: Int,
@@ -19,7 +19,7 @@ class HintFade(
     }
 
     companion object {
-        /** The slot of press-and-hold to drag; slots 0 to 3 are one to four fingers. */
-        const val HOLD = 4
+        /** The slot of double-tap and drag; slots 0 to 3 are one to four fingers, and 4 is retired. */
+        const val DRAG = 5
     }
 }

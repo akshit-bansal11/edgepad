@@ -41,6 +41,7 @@ internal sealed partial class TrayContext
         }
 
         var window = DesktopWindow.Open(activate: true);
+        window.SwitchesCamera(phoneCamera.Flip);
         CameraView? view = null;
         view = new CameraView(SynchronizationContext.Current!, () => phoneCamera.Unview(view!));
 

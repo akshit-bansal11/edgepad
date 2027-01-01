@@ -32,6 +32,5 @@
   </plurals>
   <string name="air_mouse_hint">أمل الهاتف لتحريك المؤشر. ضع إصبعا على اللوحة للإيقاف المؤقت.</string>
   <string name="hold_title">الضغط بإصبع واحد</string>
-  <string name="hold_drag">سحب</string>
   <string name="hold_shape">رسم شكل</string>
 </resources>

@@ -1,5 +1,5 @@
 import { CodeBlock } from "@/components/code-block";
-import { Note, P, Section, Sub } from "@/components/section";
+import { Cards, Note, P, Section, Sub } from "@/components/section";
 import {
   Table,
   TableBody,
@@ -337,19 +337,12 @@ export function UsageSections({ lang }: { lang: Lang }) {
         lede={t["docs.settings.lede"]}
       >
         <P>{t["docs.settings.intro"]}</P>
-        <div className="grid gap-3 sm:grid-cols-2">
-          {SETTINGS_CARDS.map((item) => (
-            <div
-              key={item.title}
-              className="bg-card shadow-card rounded-[var(--radius-card)] p-5"
-            >
-              <p className="text-base font-bold">{t[item.title]}</p>
-              <p className="text-dim mt-2 text-[0.9375rem] leading-relaxed">
-                {t[item.body]}
-              </p>
-            </div>
-          ))}
-        </div>
+        <Cards
+          cards={SETTINGS_CARDS.map((item) => ({
+            title: t[item.title],
+            body: t[item.body],
+          }))}
+        />
 
         <P>{md(t["docs.settings.themeP"])}</P>
         <P>{t["docs.settings.orientationP"]}</P>

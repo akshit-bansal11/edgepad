@@ -17,7 +17,7 @@ const using = {
   "docs.using.surfaceCornerTapLaptop":
     "标尺动作：静音、播放/暂停、任务视图、重置缩放。",
   "docs.using.surfaceOneFingerWhere": "其他任意位置，单指",
-  "docs.using.surfaceOneFingerTouch": "移动 / 轻点 / 按住不动再移动",
+  "docs.using.surfaceOneFingerTouch": "移动 / 轻点 / 点两下后移动",
   "docs.using.surfaceOneFingerLaptop": "移动指针 / 左键单击 / 拖动。",
   "docs.using.surfaceTwoWhere": "双指",
   "docs.using.surfaceTwoDragTouch": "拖动",
@@ -40,7 +40,7 @@ const using = {
   "docs.using.surfaceBackLaptop": "离开操控区，连接保持不断开。",
   "docs.using.twoFingerNoteLabel": "单指和双指操作已固定",
   "docs.using.twoFingerNote":
-    "单指：移动，轻点为单击，按住不动再移动为拖动。双指：拖动为滚动，捏合为缩放，轻点为右键单击。自 2.0.0 起，这些操作不再支持自定义分配：它们是手部对触控板已有的肌肉记忆，行为不同的手机会被认为出故障而非经过配置。三指和四指仍可自由分配。",
+    "单指：移动，轻点为单击，点两下后移动为拖动。双指：拖动为滚动，捏合为缩放，轻点为右键单击。自 2.0.0 起，这些操作不再支持自定义分配：它们是手部对触控板已有的肌肉记忆，行为不同的手机会被认为出故障而非经过配置。三指和四指仍可自由分配。",
   "docs.using.gesturesHeading": "默认三指与四指手势",
   "docs.using.gesturesIntro":
     "有意与 Windows 默认值不同。全部可在**设置 > 手势**中修改。",

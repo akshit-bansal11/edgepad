@@ -380,7 +380,7 @@
   <string name="surface_hint_two">Dois: rolar, pinçar para dar zoom, tocar para clicar com o botão direito</string>
   <string name="surface_hint_three">Três: deslizar entre áreas de trabalho</string>
   <string name="surface_hint_four">Quatro: deslizar entre apps</string>
-  <string name="surface_hint_hold">Mantenha pressionado e mova para arrastar</string>
+  <string name="surface_hint_drag">Toque duas vezes e mova para arrastar</string>
   <string name="surface_app_time">%1$s · %2$s de %3$s</string>
   <string name="surface_time">%1$s de %2$s</string>
   <string name="surface_play_pause">Tocar ou pausar</string>
@@ -537,6 +537,14 @@
   <string name="apps_stale">Essa lista está desatualizada. Atualize-a e escolha de novo.</string>
   <string name="apps_failed">O notebook não conseguiu adicioná-lo.</string>
   <string name="input_blocked">%1$s ainda não pode receber comandos. Permita o Edgepad no notebook; funciona assim que você permitir.</string>
+  <string name="input_blocked_windows">O Windows está bloqueando seus toques em %1$s. Clique em outra janela no notebook.</string>
+  <string name="blocked_title_windows">O Windows está bloqueando seus toques</string>
+  <string name="blocked_body_windows">Um programa executado como administrador está na frente em %1$s.</string>
+  <string name="blocked_step_click">Clique em outra janela no notebook</string>
+  <string name="blocked_step_restart">Ou reinicie o Edgepad como administrador pelo ícone ao lado do relógio</string>
+  <string name="blocked_title">%1$s ainda não pode receber toques</string>
+  <string name="blocked_step_allow">Permita o Edgepad no notebook; funciona assim que você permitir</string>
+  <string name="blocked_got_it">Entendi</string>
   <string name="battery_title">Baterias</string>
   <string name="battery_this_phone">Este celular</string>
   <string name="battery_charging">carregando</string>

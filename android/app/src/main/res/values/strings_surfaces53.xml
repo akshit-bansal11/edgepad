@@ -24,6 +24,5 @@
   </plurals>
   <string name="air_mouse_hint">Tilt the phone to move the pointer. Rest a finger on the pad to pause it.</string>
   <string name="hold_title">One-finger hold</string>
-  <string name="hold_drag">Drag</string>
   <string name="hold_shape">Draw a shape</string>
 </resources>

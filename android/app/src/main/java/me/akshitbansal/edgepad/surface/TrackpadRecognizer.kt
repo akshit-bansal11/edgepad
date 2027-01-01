@@ -6,25 +6,20 @@ import kotlin.math.abs
 import kotlin.math.hypot
 
 /**
- * Turns raw touches on the trackpad into frames. One and two fingers are fixed: one finger moves, taps to
- * click, and held still for [HOLD_MS] grips the left button, so moving then drags and lifting lets go; two
- * fingers drag to scroll, pinch to zoom and tap to right-click. Three and four fingers tapping or swiping
- * run whatever [map] assigns them.
+ * Turns raw touches on the trackpad into frames. One and two fingers are fixed: one finger moves and taps to
+ * click; two fingers drag to scroll, pinch to zoom and tap to right-click. Three and four fingers tapping or
+ * swiping run whatever [map] assigns them.
  *
- * Issue #68 settled the hold. It used to be tap, lift, press: the tap's click had already reached the
- * laptop, so the press arrived as the second half of a double-click, which maximises a window by its title
- * bar and ends a Snipping Tool selection before it starts. Holding still sends nothing until it means a
- * drag, so a tap still clicks the moment the finger lifts, with no wait to see whether a drag follows.
- *
- * With [tapDrag], tap then press and move drags as well, the way it did before #68, without the double-click:
- * the second touch sends nothing until the pointer has travelled [DOUBLE_CLICK_EXIT_PX] laptop pixels, then
- * sends that travel and only then the press, so the press lands outside the box the laptop counts as the
- * same spot. A second touch that ends as a tap still clicks, which is the double-click the user meant.
+ * Tap, then press and move drags, and is the only drag. A finger resting on the pad never presses the button:
+ * hold to drag (#68) pressed it by accident (#262). The second touch sends nothing until the pointer has
+ * travelled [DOUBLE_CLICK_EXIT_PX] laptop pixels, however long that takes, then sends that travel and only
+ * then the press, so the press lands outside the box the laptop counts as the same spot and is no
+ * double-click. A second touch that ends as a tap still clicks, which is the double-click the user meant.
  *
  * Two fingers held still for [HOLD_MS] arm a stroke instead, which goes to [onShape] when they lift. Either
  * both keep moving and their midpoint draws, or one lifts and the other draws alone, the easier of the two:
- * the stroke then starts where the pen finger was when the other lifted. One finger used to own shapes,
- * and gave them up to the drag above, which everyone needs.
+ * the stroke then starts where the pen finger was when the other lifted. With [shapeHold], one finger held
+ * still for [HOLD_MS] arms a stroke too.
  *
  * Pure: no Android types, so the gesture table is tested on the JVM. Positions are in pixels; [density]
  * (pixels per dp) scales every threshold so the feel is the same on any screen. A gesture is classified by
@@ -48,8 +43,6 @@ class TrackpadRecognizer(
      * shape. Then a two-finger hold stays nothing, and the scroll that usually follows it is never delayed.
      */
     private val onShape: ((xs: FloatArray, ys: FloatArray, count: Int) -> Unit)? = null,
-    /** A tap followed within [TAP_DRAG_MS] by a touch that moves drags. False keeps hold-still the only drag. */
-    private val tapDrag: Boolean = false,
     private val sink: (Frame) -> Unit,
 ) {
     enum class Action { DOWN, MOVE, UP, CANCEL }
@@ -64,12 +57,16 @@ class TrackpadRecognizer(
     var shaping = false
         private set
 
-    /** True while a held finger has the left button down: from the end of the hold until it lifts. */
+    /** True while a tap-drag or a region selection has the left button down, until the finger lifts. */
     var dragging = false
         private set
 
-    /** A hold has turned into something, a drag or a shape: the surface ticks once when this changes. */
+    /** A touch has turned into a drag or a shape: the surface ticks once when this changes. */
     val held: Boolean get() = dragging || shaping
+
+    /** True when this touch dragged by tap, then press and move: the surface's hint for that is learned. */
+    var tapDragged = false
+        private set
 
     /**
      * True once one of two fingers holding an armed stroke has lifted and the other draws it alone. Read by
@@ -80,7 +77,7 @@ class TrackpadRecognizer(
 
     /**
      * Region select (#75), set by the Capture screen when Region is tapped. The next one-finger touch that
-     * moves presses the left button where the pointer already is and drags, no hold needed; lifting lets go
+     * moves presses the left button where the pointer already is and drags; lifting lets go
      * and ends the mode through [onSelected]. With [swallowTaps], taps meanwhile send nothing: on Windows'
      * Snipping Tool a click makes a few-pixel selection and ends it, which is how #75's reporter lost every
      * attempt. Linux leaves taps on, because GNOME's and KDE's screenshot tools have buttons to press.
@@ -89,7 +86,7 @@ class TrackpadRecognizer(
     var swallowTaps = false
     var onSelected: (() -> Unit)? = null
 
-    /** A tap just clicked: the surface plays its click sound. A held drag, a scroll or a shape never calls it. */
+    /** A tap just clicked: the surface plays its click sound. A drag, a scroll or a shape never calls it. */
     var onClicked: (() -> Unit)? = null
 
     /**
@@ -99,14 +96,14 @@ class TrackpadRecognizer(
     var selectGain = 0f
 
     /**
-     * False while the air mouse is on (owner, 2026-11-18): a finger resting on the pad is the air mouse's clutch,
-     * so holding it must not grip the button, and a tap then rest must not become a drag. Taps still click.
+     * True while the air mouse is on (owner, 2026-11-18): a finger resting on the pad is the air mouse's clutch,
+     * so holding it must not arm a shape, and a tap then rest must not become a drag. Taps still click.
      */
-    var holdGrips = true
+    var clutching = false
 
     /**
-     * Set from the Shapes switch: one finger held still arms a stroke instead of gripping the button, and what is
-     * drawn from there goes to [onShape]. Region selection ignores it, so Capture's drag stays instant.
+     * Set from the One-finger hold setting: one finger held still arms a stroke, and what is drawn from there
+     * goes to [onShape]. Region selection ignores it, so Capture's drag stays instant.
      */
     var shapeHold = false
 
@@ -183,7 +180,8 @@ class TrackpadRecognizer(
             reset()
             startTime = time
             // Compared as last + gap, never time - last: NEVER would overflow the subtraction.
-            pendingPress = tapDrag && holdGrips && time <= lastTapUp + TAP_DRAG_MS
+            // A region selection drags on its first move, so it takes no tap-drag on top.
+            pendingPress = !clutching && !selecting && time <= lastTapUp + TAP_DRAG_MS
             pendX = 0
             pendY = 0
             lastTapUp = NEVER
@@ -244,49 +242,48 @@ class TrackpadRecognizer(
         }
 
         when (maxFingers) {
-            1 -> if (moved && !shaping) pointer(dx, dy)
+            // A touch too old to be a tap, with no hold to wait for, follows even the slowest finger. moved stays
+            // false, so a second finger can still start a two-finger hold.
+            1 -> if (!shaping && (moved || creeps(time))) pointer(dx, dy)
+
             2 -> if (!shaping) twoFingers(xs, ys, dx, dy, fromStartX, fromStartY)
+
             else -> swipe(cx, cy, fromStartX, fromStartY)
         }
     }
 
+    /** Whether holding this touch still can arm a one-finger shape. */
+    private val oneFingerShapes: Boolean
+        get() = shapeHold && onShape != null && !selecting && !clutching && !pendingPress && !dragging
+
+    /** Whether travel inside [SLOP_DP] already moves the pointer. A tap-drag and an air mouse clutch keep the slop. */
+    private fun creeps(time: Long): Boolean =
+        time - startTime > TAP_MS && !oneFingerShapes && !pendingPress && !selecting && !clutching
+
     /**
-     * Ends a hold that has lasted [HOLD_MS] without moving: one finger grips the left button, two fingers
-     * start a stroke when a shape is bound. Called on every sample and also by the surface's own timer at
-     * the moment the hold is due, because a finger held truly still may send no samples at all, and the
-     * tick that says "you are dragging now" must not wait for the finger to move.
+     * Ends a hold that has lasted [HOLD_MS] without moving: it starts a stroke, with two fingers when a shape
+     * is bound and with one when [shapeHold] also says so. Otherwise it does nothing. Called on every sample
+     * and also by the surface's own timer at the moment the hold is due, because a finger held truly still may
+     * send no samples at all, and the tick that says "draw now" must not wait for the finger to move.
      *
      * A stale timer is harmless: it is checked against the latest press, never trusted for its own timing.
      */
     fun tick(time: Long) {
         if (fingers == 0 || held || moved || time < holdStart + HOLD_MS) return
         if (maxFingers == 1) {
-            // Selecting presses on the first move instead: a hold gripping here and then lifting unmoved would
-            // be the very click that ends a Snipping Tool selection as a few pixels.
-            if (selecting || !holdGrips) return
-            // A hold that follows a tap (tap, then press and keep still) is the double-tap-and-hold drag, never a shape.
-            if (shapeHold && onShape != null && !pendingPress) {
-                shaping = true
-                return
-            }
-            // Hold-still wins over a pending tap-drag. The press is then at least HOLD_MS after the touch,
-            // so it can still land inside the laptop's double-click time only after a very quick tap; accepted.
-            pendingPress = false
-            dragging = true
-            sink(Frame.PointerButton(LEFT, true))
+            if (oneFingerShapes) shaping = true
         } else if (strokeFingers() && twoFinger == TwoFingerMode.UNDECIDED && onShape != null) {
             shaping = true
         }
     }
 
     /**
-     * How far one still finger is toward gripping the button, 0 to 1, or null when no hold is building. The
+     * How far one still finger is toward arming a shape, 0 to 1, or null when no such hold is building. The
      * surface draws it as a ring that fills, because issue #75 showed a hold nobody can see is a hold nobody
-     * finishes: the finger moved or lifted before [HOLD_MS], and a lift is a click, which ends the laptop's
-     * region selection as a few pixels.
+     * finishes.
      */
     fun holdProgress(time: Long): Float? =
-        if (fingers != 1 || maxFingers != 1 || held || moved || selecting || !holdGrips) {
+        if (fingers != 1 || maxFingers != 1 || held || moved || !oneFingerShapes) {
             null
         } else {
             ((time - holdStart).toFloat() / HOLD_MS).coerceIn(0f, 1f)
@@ -295,7 +292,7 @@ class TrackpadRecognizer(
     /** Exactly two fingers and never more, or the one left drawing alone: the only touches a stroke takes. */
     private fun strokeFingers(): Boolean =
         (maxFingers == 2 && (fingers == 2 || (drawingAlone && fingers == 1))) ||
-            (shapeHold && onShape != null && !selecting && holdGrips && maxFingers == 1 && fingers == 1)
+            (shapeHold && onShape != null && !selecting && !clutching && maxFingers == 1 && fingers == 1)
 
     /**
      * Keeps one more sample of the stroke. A full buffer stops taking them rather than growing or dropping
@@ -334,6 +331,7 @@ class TrackpadRecognizer(
                 sink(Frame.Move(pendX, pendY))
                 sink(Frame.PointerButton(LEFT, true))
                 dragging = true
+                tapDragged = true
                 pendingPress = false
             }
             return
@@ -603,6 +601,7 @@ class TrackpadRecognizer(
         maxFingers = 0
         moved = false
         dragging = false
+        tapDragged = false
         swipeFired = false
         running = null
         twoFinger = TwoFingerMode.UNDECIDED
@@ -651,12 +650,10 @@ class TrackpadRecognizer(
         const val TAP_MS = 250L
 
         /**
-         * How long a press must stay inside [SLOP_DP] before it becomes a drag (one finger) or a stroke
-         * (two). Android's own long-press timeout, so it feels like every other hold on the phone, and well
-         * past [TAP_MS], so a tap can never grow into one. Shorter and a pause before moving the pointer
-         * starts a drag; longer and the tick feels like the pad noticed late.
+         * How long a press must stay inside [SLOP_DP] before it becomes a stroke, one finger or two. A full
+         * second (owner, 2026-12-31): shorter, and a finger resting on the pad armed one by accident.
          */
-        const val HOLD_MS = 400L
+        const val HOLD_MS = 1000L
 
         /** How soon after a tap lifts the next touch may land and still drag. */
         const val TAP_DRAG_MS = 300L

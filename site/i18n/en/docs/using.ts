@@ -17,7 +17,7 @@ const using = {
   "docs.using.surfaceCornerTapLaptop":
     "The dial’s action: mute, play/pause, task view, reset zoom.",
   "docs.using.surfaceOneFingerWhere": "Anywhere else, one finger",
-  "docs.using.surfaceOneFingerTouch": "move / tap / hold still, then move",
+  "docs.using.surfaceOneFingerTouch": "move / tap / double-tap and move",
   "docs.using.surfaceOneFingerLaptop": "Pointer / left click / drag.",
   "docs.using.surfaceTwoWhere": "Two fingers",
   "docs.using.surfaceTwoDragTouch": "drag",
@@ -42,7 +42,7 @@ const using = {
 
   "docs.using.twoFingerNoteLabel": "One and two fingers are fixed",
   "docs.using.twoFingerNote":
-    "One finger: move, tap to click, hold still then move to drag. Two fingers: drag to scroll, pinch to zoom, tap to right-click. As of 2.0.0 these are no longer assignable: they are what a hand already expects from a trackpad, and a phone that answers them differently reads as broken rather than as configured. Three and four fingers stay assignable.",
+    "One finger: move, tap to click, double-tap and move to drag. Two fingers: drag to scroll, pinch to zoom, tap to right-click. As of 2.0.0 these are no longer assignable: they are what a hand already expects from a trackpad, and a phone that answers them differently reads as broken rather than as configured. Three and four fingers stay assignable.",
 
   "docs.using.gesturesHeading": "Default three- and four-finger gestures",
   "docs.using.gesturesIntro":

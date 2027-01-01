@@ -381,7 +381,7 @@
   <string name="surface_hint_two">Due: scorri, pizzica per ingrandire, tocca per il clic destro</string>
   <string name="surface_hint_three">Tre: scorri tra i desktop</string>
   <string name="surface_hint_four">Quattro: scorri tra le app</string>
-  <string name="surface_hint_hold">Tieni premuto, poi muovi per trascinare</string>
+  <string name="surface_hint_drag">Tocca due volte e muovi per trascinare</string>
   <string name="surface_app_time">%1$s · %2$s di %3$s</string>
   <string name="surface_time">%1$s di %2$s</string>
   <string name="surface_play_pause">Riproduci o metti in pausa</string>
@@ -538,6 +538,14 @@
   <string name="apps_stale">Quell’elenco non è aggiornato. Aggiornalo e scegli di nuovo.</string>
   <string name="apps_failed">Il portatile non è riuscito ad aggiungerla.</string>
   <string name="input_blocked">%1$s non può ancora ricevere input. Consenti Edgepad sul portatile; funziona non appena lo fai.</string>
+  <string name="input_blocked_windows">Windows blocca i tuoi tocchi su %1$s. Fai clic su un’altra finestra del portatile.</string>
+  <string name="blocked_title_windows">Windows sta bloccando i tuoi tocchi</string>
+  <string name="blocked_body_windows">Su %1$s è in primo piano un programma eseguito come amministratore.</string>
+  <string name="blocked_step_click">Fai clic su un’altra finestra del portatile</string>
+  <string name="blocked_step_restart">Oppure riavvia Edgepad come amministratore dalla sua icona vicino all’orologio</string>
+  <string name="blocked_title">%1$s non può ancora ricevere tocchi</string>
+  <string name="blocked_step_allow">Consenti Edgepad sul portatile; funziona non appena lo fai</string>
+  <string name="blocked_got_it">Ho capito</string>
   <string name="battery_title">Batterie</string>
   <string name="battery_this_phone">Questo telefono</string>
   <string name="battery_charging">in carica</string>

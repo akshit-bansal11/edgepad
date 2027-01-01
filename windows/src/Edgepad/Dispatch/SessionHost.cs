@@ -611,6 +611,9 @@ internal sealed class SessionHost(
         return session.AskStream(stream, front);
     }
 
+    /// <summary>Turns the connected phone's camera (3) round, if it was asked for or is arriving.</summary>
+    public void TurnPhoneStream(int stream, bool front) => Live()?.TurnStream(stream, front);
+
     /// <summary>Why the phone cannot be asked for its picture now, or null.</summary>
     public StreamRefusal? PhoneStreamRefusal => Live() is { } session ? session.StreamRefusal : StreamRefusal.NoPhone;
 

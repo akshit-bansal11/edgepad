@@ -1167,6 +1167,9 @@ Zaufane telefony zapomniano, ale nie udało się zresetować PIN: nie można by�
   <data name="Bar_Photo" xml:space="preserve">
     <value>Zdjęcie</value>
   </data>
+  <data name="Bar_SwitchCamera" xml:space="preserve">
+    <value>Przełącz aparat</value>
+  </data>
   <data name="Bar_Record" xml:space="preserve">
     <value>Nagrywaj</value>
   </data>

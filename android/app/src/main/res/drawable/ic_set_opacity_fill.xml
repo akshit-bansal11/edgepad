@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Lucide droplet, redrawn (assets/licenses/Lucide-LICENSE.txt): 24 grid, 1.75 stroke, round caps and joins -->
+<!-- Edgepad icon library, opacity (assets/licenses/Lucide-LICENSE.txt): 24 grid, 1.75 stroke, round caps and joins -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
   android:width="24dp"
   android:height="24dp"
@@ -8,5 +8,5 @@
   android:tint="#000000">
   <path
     android:fillColor="#FF000000"
-    android:pathData="M12 3C8 8 5.5 11 5.5 14.5A6.5 6.5 0 0 0 18.5 14.5C18.5 11 16 8 12 3Z" />
+    android:pathData="M11 4.25Q12 3 13 4.25C16.25 8.25 18.5 11.25 18.5 14.5A6.5 6.5 0 0 1 5.5 14.5C5.5 11.25 7.75 8.25 11 4.25Z" />
 </vector>

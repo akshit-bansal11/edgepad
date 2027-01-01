@@ -15,7 +15,6 @@ import me.akshitbansal.edgepad.Settings
 import java.io.File
 import java.io.IOException
 import kotlin.concurrent.thread
-import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.roundToInt
 import kotlin.math.sin
@@ -315,5 +314,5 @@ private fun luminance(c: Int): Float {
     val r = (c shr 16 and 0xFF) / CHANNEL_MAX
     val g = (c shr 8 and 0xFF) / CHANNEL_MAX
     val b = (c and 0xFF) / CHANNEL_MAX
-    return abs(LUMA_R * r + LUMA_G * g + LUMA_B * b)
+    return LUMA_R * r + LUMA_G * g + LUMA_B * b
 }

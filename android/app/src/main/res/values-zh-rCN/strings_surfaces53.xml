@@ -22,6 +22,5 @@
   </plurals>
   <string name="air_mouse_hint">倾斜手机即可移动指针。将手指放在触控板上可暂停。</string>
   <string name="hold_title">单指按住</string>
-  <string name="hold_drag">拖动</string>
   <string name="hold_shape">绘制形状</string>
 </resources>

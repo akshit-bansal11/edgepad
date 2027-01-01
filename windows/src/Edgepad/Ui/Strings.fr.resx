@@ -1167,6 +1167,9 @@ Les téléphones approuvés ont été oubliés, mais le code PIN n’a pas pu ê
   <data name="Bar_Photo" xml:space="preserve">
     <value>Photo</value>
   </data>
+  <data name="Bar_SwitchCamera" xml:space="preserve">
+    <value>Changer de caméra</value>
+  </data>
   <data name="Bar_Record" xml:space="preserve">
     <value>Enregistrer</value>
   </data>

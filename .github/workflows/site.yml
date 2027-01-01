@@ -108,6 +108,11 @@ jobs:
         run: |
           vercel --version
           linkinator --version
+          # A glob pattern makes linkinator call the overridden glob and minimatch, not only print its version.
+          cd "$(mktemp -d)"
+          echo '[b](b.md)' > a.md
+          echo '[a](a.md)' > b.md
+          linkinator "*.md" --markdown
 
   # Dispatch-only: regenerates site/package-lock.json and .github/deploy-tools/package-lock.json (no local npm here).
   # Download with `gh run download <id> -n site-lock` (or `-n deploy-tools-lock`) and commit it.

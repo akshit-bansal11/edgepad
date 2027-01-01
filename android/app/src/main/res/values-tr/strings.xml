@@ -369,7 +369,7 @@
   <string name="surface_hint_two">İki parmak: kaydırma, yakınlaştırmak için sıkıştırma, sağ tık için dokunma</string>
   <string name="surface_hint_three">Üç parmak: masaüstleri arasında kaydırma</string>
   <string name="surface_hint_four">Dört parmak: uygulamalar arasında kaydırma</string>
-  <string name="surface_hint_hold">Sürüklemek için basılı tutup hareket ettirin</string>
+  <string name="surface_hint_drag">Sürüklemek için iki kez dokunup hareket ettirin</string>
   <string name="surface_app_time">%1$s · %2$s / %3$s</string>
   <string name="surface_time">%1$s / %2$s</string>
   <string name="surface_play_pause">Oynat veya duraklat</string>
@@ -525,6 +525,14 @@
   <string name="apps_stale">Liste güncel değil. Yenileyip tekrar seçin.</string>
   <string name="apps_failed">Bilgisayar ekleyemedi.</string>
   <string name="input_blocked">%1$s henüz girişi kabul edemiyor. Bilgisayarda Edgepad’e izin verin; izin verir vermez çalışır.</string>
+  <string name="input_blocked_windows">Windows, %1$s üzerinde dokunuşlarınızı engelliyor. Bilgisayarda başka bir pencereye tıklayın.</string>
+  <string name="blocked_title_windows">Windows dokunuşlarınızı engelliyor</string>
+  <string name="blocked_body_windows">%1$s üzerinde yönetici olarak çalışan bir program önde.</string>
+  <string name="blocked_step_click">Bilgisayarda başka bir pencereye tıklayın</string>
+  <string name="blocked_step_restart">Ya da saatin yanındaki simgesinden Edgepad’i yönetici olarak yeniden başlatın</string>
+  <string name="blocked_title">%1$s henüz dokunuşları kabul edemiyor</string>
+  <string name="blocked_step_allow">Bilgisayarda Edgepad’e izin verin; izin verir vermez çalışır</string>
+  <string name="blocked_got_it">Anladım</string>
   <string name="battery_title">Piller</string>
   <string name="battery_this_phone">Bu telefon</string>
   <string name="battery_charging">şarj oluyor</string>

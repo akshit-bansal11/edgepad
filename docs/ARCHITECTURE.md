@@ -89,7 +89,7 @@ On a Mac the first layer is done by the app, and it is the Mac's own check, not 
 
 The handshake also carries a protocol version. A mismatch is refused with the laptop's version in the reply, so the phone can say which side needs updating instead of misreading frames.
 
-Windows itself adds a boundary the app cannot cross: `SendInput` is silently refused when an elevated window or the secure desktop has focus. The laptop counts those refusals and logs them once per session.
+Windows itself adds a boundary the app cannot cross: input is silently discarded when an elevated window or the secure desktop has focus. `SendInput` can report success for an elevated window, so the laptop also compares the integrity level of the process in front with its own. It counts those batches and logs them once per session.
 
 ## The PIN gate and holds
 
@@ -184,7 +184,7 @@ Two of those buttons open a screen: settings, and Controls (a deck of the keyboa
 
 Annotate is the phone as an absolute pen. `Letterbox` fits the laptop's aspect inside the panel and maps a touch to 0..65535 on each axis (clamped, so the margins are dead rather than stretching a circle), `AnnotateCanvas` sends a PEN frame for every sample including the historical ones, and `Strokes` is only the preview: the laptop owns the real ink, widths and undo. `MainActivity` owns the session, not the screen: ANNOTATE_BEGIN goes out when the screen is entered and ANNOTATE_END goes out exactly once however it is left (back, link loss, `onStop`, the rebuild for a rotation, which then begins a fresh session), tracked by one flag so no route sends it twice or sends it with no link. Sign mode is a second session on the laptop that shows nothing and takes only the pen, so switching either way clears the preview with it; the laptop's answer to SIGN_SAVE (TEXT 11) becomes a toast.
 
-A stroke drawn on the trackpad is the one gesture that is not in the finger table. Press one finger, hold it still until it ticks, then draw without lifting; on lift the stroke goes to `Shapes`, a $1-style unistroke recogniser, and whatever it matched runs: a laptop action, a macro slot, or the surface's own focus or lock. That seam was free: a bare press and hold with no tap before it emitted nothing at all on this pad. The recogniser takes the shape sink as null when nothing is bound, so a phone whose owner has drawn no shapes keeps exactly the old behaviour rather than swallowing a third of a second of pointer movement on every press.
+A stroke drawn on the trackpad is the one gesture that is not in the finger table. Press one finger, hold it still until it ticks, then draw without lifting; on lift the stroke goes to `Shapes`, a $1-style unistroke recogniser, and whatever it matched runs: a laptop action, a macro slot, or the surface's own focus or lock. That seam was free: a bare press and hold with no tap before it emitted nothing at all on this pad. The recogniser takes the shape sink as null when nothing is bound, so a phone whose owner has drawn no shapes keeps exactly the old behaviour rather than making slow pointer movement wait on every press to see whether a shape arms.
 
 `Perimeter` models the screen's edge as one clockwise path, a rounded rectangle whose corner radius is the display's own (`WindowInsets.getRoundedCorner`), so a ruler bends round a corner instead of being clipped by it. A dial's finger position is projected onto that path and its movement measured along it.
 

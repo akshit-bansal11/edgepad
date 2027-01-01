@@ -78,7 +78,6 @@ class PresenterScreen(
             )
             val side = ui.dp(Space.PAGE)
             val wide = ViewGroup.LayoutParams.MATCH_PARENT
-            val wrap = ViewGroup.LayoutParams.WRAP_CONTENT
             canvas.hint = ui.string(R.string.presenter_point_here)
             canvas.laserSize = settings.laserSize
             canvas.laserTrail = settings.laserTrail
@@ -122,7 +121,6 @@ class PresenterScreen(
         previous: TextView,
         next: TextView,
     ): LinearLayout {
-        val tall = ViewGroup.LayoutParams.MATCH_PARENT
         for (column in listOf(previous, next)) {
             column.contentDescription = column.text
             column.setTextSize(TypedValue.COMPLEX_UNIT_SP, CHEVRON_SP)
@@ -130,9 +128,9 @@ class PresenterScreen(
         previous.text = "‹"
         next.text = "›"
         return LinearLayout(ui.context).apply {
-            addView(previous, LinearLayout.LayoutParams(0, tall, SIDE_WEIGHT).apply { marginEnd = gap })
-            addView(canvas, LinearLayout.LayoutParams(0, tall, PAD_WEIGHT))
-            addView(next, LinearLayout.LayoutParams(0, tall, SIDE_WEIGHT).apply { marginStart = gap })
+            addView(previous, LinearLayout.LayoutParams(0, MATCH, SIDE_WEIGHT).apply { marginEnd = gap })
+            addView(canvas, LinearLayout.LayoutParams(0, MATCH, PAD_WEIGHT))
+            addView(next, LinearLayout.LayoutParams(0, MATCH, SIDE_WEIGHT).apply { marginStart = gap })
         }
     }
 

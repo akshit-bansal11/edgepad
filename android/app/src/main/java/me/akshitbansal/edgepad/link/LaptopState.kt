@@ -303,6 +303,17 @@ class LaptopState(
     /** Forgets [inputBlocked] when a link ends or a new one starts: the laptop says it afresh after HELLO_ACK. */
     fun forgetInputBlocked() {
         inputBlocked = false
+        blockedDismissed = false
+    }
+
+    /** The card saying input is refused was closed; it stays closed for as long as this refusal lasts. */
+    private var blockedDismissed = false
+
+    /** Whether the trackpad's screen should show that card now. */
+    val blockedCardDue: Boolean get() = inputBlocked && !blockedDismissed
+
+    fun dismissBlockedCard() {
+        blockedDismissed = true
     }
 
     /** TEXT 19: the laptop's own battery and its peripherals' (whole snapshot). Empty until the laptop says. */
@@ -480,6 +491,7 @@ class LaptopState(
             }
         if (blocked == inputBlocked) return false
         inputBlocked = blocked
+        if (!blocked) blockedDismissed = false
         return true
     }
 

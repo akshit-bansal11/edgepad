@@ -160,6 +160,9 @@ internal sealed partial class Session
         return refusal;
     }
 
+    /// <summary>Turns the phone's camera round, if it was asked for or is arriving.</summary>
+    internal void TurnStream(int stream, bool front) => Streams.Turn(stream, front);
+
     /// <summary>A stop with no session to tell: the ask is closed and the phone's picture refused for a while.</summary>
     internal static void BarStream(string phone, int stream) => PhoneStreams.Bar(Asked, Stopped, phone, stream, Environment.TickCount64);
 

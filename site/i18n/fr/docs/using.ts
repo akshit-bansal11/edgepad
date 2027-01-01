@@ -18,7 +18,8 @@ const using = {
   "docs.using.surfaceCornerTapLaptop":
     "L'action de la règle : couper le son, lecture/pause, vue des tâches, réinitialiser le zoom.",
   "docs.using.surfaceOneFingerWhere": "Partout ailleurs, un doigt",
-  "docs.using.surfaceOneFingerTouch": "déplacer / appuyer / maintenir puis déplacer",
+  "docs.using.surfaceOneFingerTouch":
+    "déplacer / appuyer / appuyer deux fois et déplacer",
   "docs.using.surfaceOneFingerLaptop": "Pointeur / clic gauche / glissement.",
   "docs.using.surfaceTwoWhere": "Deux doigts",
   "docs.using.surfaceTwoDragTouch": "faire glisser",
@@ -45,7 +46,7 @@ const using = {
     "Quitte l'écran principal. La connexion reste établie.",
   "docs.using.twoFingerNoteLabel": "Un et deux doigts sont fixes",
   "docs.using.twoFingerNote":
-    "Un doigt : déplacer, appuyer pour cliquer, maintenir puis déplacer pour faire glisser. Deux doigts : faire glisser pour défiler, pincer pour zoomer, appuyer pour un clic droit. Depuis la 2.0.0, ils ne sont plus assignables : ils correspondent à ce qu'une main attend déjà d'un pavé tactile, et un téléphone qui y répond différemment se lit comme défaillant plutôt que comme configuré. Trois et quatre doigts restent assignables.",
+    "Un doigt : déplacer, appuyer pour cliquer, appuyer deux fois puis déplacer pour faire glisser. Deux doigts : faire glisser pour défiler, pincer pour zoomer, appuyer pour un clic droit. Depuis la 2.0.0, ils ne sont plus assignables : ils correspondent à ce qu'une main attend déjà d'un pavé tactile, et un téléphone qui y répond différemment se lit comme défaillant plutôt que comme configuré. Trois et quatre doigts restent assignables.",
   "docs.using.gesturesHeading": "Gestes par défaut à trois et quatre doigts",
   "docs.using.gesturesIntro":
     "Volontairement différents de ceux de Windows. Chacun se modifie dans **Paramètres > Gestes**.",

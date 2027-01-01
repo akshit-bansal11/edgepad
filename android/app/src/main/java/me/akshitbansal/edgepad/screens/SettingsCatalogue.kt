@@ -58,7 +58,7 @@ internal enum class SettingKey(
     PHONE_CAMERA(R.string.camera_use_setting),
     PHONE_CONTROL(R.string.phone_control),
     FRAME_RATE(R.string.flexible_rate, listOf(R.string.frame_rate)),
-    HOLD(R.string.hold_title, listOf(R.string.hold_drag, R.string.hold_shape)),
+    HOLD(R.string.hold_title, listOf(R.string.action_nothing, R.string.hold_shape)),
     POINTER_SPEED(R.string.pointer_speed),
     SCROLL_SPEED(R.string.scroll_speed),
     NATURAL_SCROLL(R.string.natural_scrolling),

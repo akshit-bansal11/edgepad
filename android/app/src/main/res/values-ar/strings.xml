@@ -399,7 +399,7 @@
   <string name="surface_hint_two">إصبعان: التمرير، والقرص للتكبير، والنقر للنقر الأيمن</string>
   <string name="surface_hint_three">ثلاثة أصابع: السحب بين أسطح المكتب</string>
   <string name="surface_hint_four">أربعة أصابع: السحب بين التطبيقات</string>
-  <string name="surface_hint_hold">اضغط مع الاستمرار ثم حرّك للسحب</string>
+  <string name="surface_hint_drag">انقر مرتين ثم حرّك للسحب</string>
   <string name="surface_app_time">%2$s من %3$s · %1$s</string>
   <string name="surface_time">%1$s من %2$s</string>
   <string name="surface_play_pause">تشغيل أو إيقاف مؤقت</string>
@@ -556,6 +556,14 @@
   <string name="apps_stale">هذه القائمة قديمة. حدّثها ثم اختر مجددًا.</string>
   <string name="apps_failed">تعذّرت الإضافة على اللابتوب.</string>
   <string name="input_blocked">لا يستطيع %1$s استقبال الإدخال بعد. اسمح لـ Edgepad على اللابتوب؛ وسيعمل فور ذلك.</string>
+  <string name="input_blocked_windows">يحظر Windows لمساتك على %1$s. انقر على نافذة أخرى على اللابتوب.</string>
+  <string name="blocked_title_windows">يحظر Windows لمساتك</string>
+  <string name="blocked_body_windows">هناك برنامج يعمل بصلاحيات المسؤول في المقدمة على %1$s.</string>
+  <string name="blocked_step_click">انقر على نافذة أخرى على اللابتوب</string>
+  <string name="blocked_step_restart">أو أعد تشغيل Edgepad كمسؤول من أيقونته بجانب الساعة</string>
+  <string name="blocked_title">لا يستطيع %1$s استقبال اللمسات بعد</string>
+  <string name="blocked_step_allow">اسمح لـ Edgepad على اللابتوب؛ وسيعمل فور ذلك</string>
+  <string name="blocked_got_it">حسنًا</string>
   <string name="battery_title">البطاريات</string>
   <string name="battery_this_phone">هذا الهاتف</string>
   <string name="battery_charging">قيد الشحن</string>

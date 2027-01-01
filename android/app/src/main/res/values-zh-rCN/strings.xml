@@ -368,7 +368,7 @@
   <string name="surface_hint_two">双指：滚动，捏合缩放，轻点为右键单击</string>
   <string name="surface_hint_three">三指：滑动切换桌面</string>
   <string name="surface_hint_four">四指：滑动切换应用</string>
-  <string name="surface_hint_hold">长按后移动即可拖动</string>
+  <string name="surface_hint_drag">点两下后移动即可拖动</string>
   <string name="surface_app_time">%1$s · %2$s / %3$s</string>
   <string name="surface_time">%1$s / %2$s</string>
   <string name="surface_play_pause">播放或暂停</string>
@@ -525,6 +525,14 @@
   <string name="apps_stale">列表已过期。请刷新后重新选择。</string>
   <string name="apps_failed">电脑无法添加。</string>
   <string name="input_blocked">%1$s暂时无法接收输入。请在电脑上允许 Edgepad，允许后即可使用。</string>
+  <string name="input_blocked_windows">Windows 正在拦截你在%1$s上的触控。请在电脑上点击其他窗口。</string>
+  <string name="blocked_title_windows">Windows 正在拦截你的触控</string>
+  <string name="blocked_body_windows">%1$s上最前面的是一个以管理员身份运行的程序。</string>
+  <string name="blocked_step_click">在电脑上点击其他窗口</string>
+  <string name="blocked_step_restart">或从时钟旁的图标以管理员身份重新启动 Edgepad</string>
+  <string name="blocked_title">%1$s暂时无法接收触控</string>
+  <string name="blocked_step_allow">请在电脑上允许 Edgepad，允许后即可使用</string>
+  <string name="blocked_got_it">知道了</string>
   <string name="battery_title">电量</string>
   <string name="battery_this_phone">这部手机</string>
   <string name="battery_charging">充电中</string>

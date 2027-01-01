@@ -288,6 +288,7 @@ internal sealed class PhoneBar : Panel
         BarItem.Brightness => Icons.Sun,
         BarItem.Screenshot or BarItem.Photo => Icons.Shutter,
         BarItem.Record => Icons.RecordDot,
+        BarItem.SwitchCamera => Icons.SwitchCamera,
         BarItem.FullScreen => Icons.Expand,
         _ => Icons.VolumeOff,
     };
@@ -310,6 +311,7 @@ internal sealed class PhoneBar : Panel
                 BarItem.Screenshot => Strings.Bar_Screenshot,
                 BarItem.Photo => Strings.Bar_Photo,
                 BarItem.Record => recording ? Strings.Bar_StopRecording : Strings.Bar_Record,
+                BarItem.SwitchCamera => Strings.Bar_SwitchCamera,
                 BarItem.FullScreen => full ? Strings.Bar_LeaveFullScreen : Strings.Bar_FullScreen,
                 _ => Strings.Window_Sound,
             };

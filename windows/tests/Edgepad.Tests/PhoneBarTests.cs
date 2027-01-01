@@ -11,7 +11,8 @@ public sealed class PhoneBarTests
         Assert.Equal(
             [BarItem.Back, BarItem.Home, BarItem.Recents, BarItem.Notifications, BarItem.Volume, BarItem.Brightness, BarItem.Screenshot, BarItem.FullScreen],
             BarRules.Groups(camera: false).SelectMany(group => group));
-        Assert.Equal([BarItem.Photo, BarItem.Record, BarItem.FullScreen], BarRules.Groups(camera: true).SelectMany(group => group));
+        Assert.Equal(
+            [BarItem.Photo, BarItem.Record, BarItem.SwitchCamera, BarItem.FullScreen], BarRules.Groups(camera: true).SelectMany(group => group));
     }
 
     [Theory]
@@ -19,6 +20,7 @@ public sealed class PhoneBarTests
     [InlineData((int)BarItem.Notifications, true)]
     [InlineData((int)BarItem.Brightness, true)]
     [InlineData((int)BarItem.Screenshot, false)]
+    [InlineData((int)BarItem.SwitchCamera, false)]
     [InlineData((int)BarItem.FullScreen, false)]
     [InlineData((int)BarItem.Sound, false)]
     public void OnlyWhatTouchesThePhoneNeedsControl(int item, bool needs) => Assert.Equal(needs, BarRules.NeedsControl((BarItem)item));

@@ -46,6 +46,23 @@ export function Section({
   );
 }
 
+/** A two-column grid of titled cards. */
+export function Cards({ cards }: { cards: { title: string; body: string }[] }) {
+  return (
+    <div className="grid gap-3 sm:grid-cols-2">
+      {cards.map((card) => (
+        <div
+          key={card.title}
+          className="bg-card shadow-card rounded-[var(--radius-card)] p-5"
+        >
+          <p className="text-base font-bold">{card.title}</p>
+          <p className="text-dim mt-2 text-[0.9375rem] leading-relaxed">{card.body}</p>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 /**
  * A sub-heading inside a section. The sidebar stops at sections, but a text heading
  * still gets an id from its words and links to itself, so it can be deep-linked.

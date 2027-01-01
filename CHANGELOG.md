@@ -4,7 +4,7 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
-## [6.0.0] - 2026-12-31
+## [6.0.0] - 2027-01-01
 
 ### Added
 
@@ -13,7 +13,7 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 - **Mirror and Camera** are tiles on Controls. Camera takes a photo of the laptop's camera into Pictures/Edgepad and records it into Movies/Edgepad, without sound. The bar over the laptop's screen hides after 3 seconds; swipe down from the top to bring it back.
 - **The laptop can set the phone's media volume and brightness and open its notifications** while Control from the laptop is on. Brightness also needs Android's Modify system settings: press the laptop's brightness button and the phone shows a notification that opens it.
 - **A control bar on the phone's window** (Windows laptop): Back, Home, Recent apps, Notifications, the phone's volume and brightness, Screenshot and full screen (F11), with the speaker button at the far end.
-- **The phone's camera in a window** (Windows laptop): **Show phone camera** in the tray menu, with Photo, Record and full screen. Photos go to Pictures\Edgepad, recordings (no sound) to Videos\Edgepad.
+- **The phone's camera in a window** (Windows laptop): **Show phone camera** in the tray menu, with Photo, Record, Switch camera (back or front, for Edgepad Camera too) and full screen. Photos go to Pictures\Edgepad, recordings (no sound) to Videos\Edgepad.
 - **Sound both ways while a screen is shown** (Windows laptop): hear the laptop on the phone, its speakers muted meanwhile, or the phone in its window on the laptop, behind a speaker button. Off until you turn it on each time. On Android 14 and later the phone's sound is sent only when Control from the laptop is switched on, because only then does Android share the whole screen for certain; Android 13 and earlier always share the whole screen.
 - **A tighter Screen and Camera bar** on the phone, with a smooth switch between the two.
 - **Small signs that something is happening**: the reconnecting page has a turning loader that only dims and brightens with animations removed, a capture button reads Sent, macros load as still tiles, and a first pairing shows a drawn tick.
@@ -52,6 +52,9 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 - **A theme you choose on the phone opens as a circle** from the button you pressed. Changing the theme from Settings while annotating keeps your drawing.
 - **Send replaces Send a file and Send a folder** on the phone and in the Windows tray menu: it asks for Files or Folder. A saved Controls layout keeps the tile where the first of the two stood.
 - **The AI screen on the phone is now called Developer.**
+- **Phone: dragging is now double-tap and drag.** Tap, then press again and move. Hold to drag is gone: a finger resting on the trackpad no longer presses the mouse button, and holding does nothing. It works on the Capture screen and the Bluetooth keyboard and mouse screen too.
+- **Phone: drawing a shape needs a full second of holding still**, with one finger or two. **One-finger hold** in Settings is now Nothing (the default) or Draw a shape.
+- **Phone: the pointer follows slow, careful moves.** After a quarter of a second it no longer waits for the finger to travel before moving, unless a one-finger shape hold could still arm.
 - **One Settings on Android, with a search.** It holds every setting, grouped. The gear on the trackpad and in Controls opens it, and the gear on the keyboard, macros, Capture, Annotate or Presenter opens that screen's own page of it; Back returns to the screen you were on. Search finds a setting by its name, page or group, and it can be changed in the result.
 - **The wire protocol is version 7.** The phone and the laptop must both be 6.0.0 or later; an older half is refused and told which side to update. The sentence now stays on the phone's Devices list, and in the Mac's menu, instead of being wiped a moment later.
 - **File transfers on Wi-Fi and USB no longer wait on a fixed pace**, cost less processor time, and send a batch of files over one connection.
@@ -62,7 +65,14 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ### Fixed
 
+- **Phone: when Windows blocks your touches** behind an administrator window, a card with a small picture now says why and what to do, instead of a line of text drawn across the trackpad.
+- **Windows: the phone now says that Windows blocks your touches while an elevated window such as Task Manager is in front.** It did not: Windows reports such input as taken. A key or button let go of meanwhile is released once an ordinary window is in front.
+- **Windows: the tray menu's submenus open on the same screen as the menu**, instead of running on to the screen beside it.
 - **Windows 10:** the clipboard panel and the notification cards have an edge again where Windows rounds no corners.
+- **Clearer icons** for several settings, tools and battery rows on the phone, and in the Windows tray menu and control bar.
+- **Phone: Skype no longer shows the Sky logo** on its media card.
+- **Phone: an AI session's row too narrow for a title no longer shows the previous session's.**
+- **Phone: a touch the system takes away no longer marks a trackpad hint as learned** on the next tap.
 - A second phone playing as player 2 gets the whole app when the first one leaves, or 30 seconds after the first is lost.
 - **The Shooter gamepad layout works in browser shooters**: Fire and Aim are the left and right mouse buttons, a new Look stick turns the view, and sliding a finger held on Fire or Aim turns it too. An edited Shooter layout stays as you left it.
 - **A touch near the top of a gamepad trigger now counts in games**: it starts at a quarter pull and is full from the middle down.

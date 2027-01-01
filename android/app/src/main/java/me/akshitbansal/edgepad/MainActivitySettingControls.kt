@@ -1,6 +1,5 @@
 package me.akshitbansal.edgepad
 
-import android.app.Activity
 import android.app.AlertDialog
 import android.app.LocaleManager
 import android.app.UiModeManager
@@ -217,7 +216,7 @@ private fun MainActivity.settingControl(
                 label,
                 Tiles.HOLD,
                 ui.segmented(
-                    listOf(ui.string(R.string.hold_drag), ui.string(R.string.hold_shape)),
+                    listOf(ui.string(R.string.action_nothing), ui.string(R.string.hold_shape)),
                     if (settings.shapeHold) 1 else 0,
                 ) { settings.shapeHold = it == 1 },
             )
@@ -957,7 +956,7 @@ private fun MainActivity.setTheme(theme: Settings.Theme) {
             },
         )
     } else {
-        (this as Activity).recreate()
+        recreate()
     }
 }
 

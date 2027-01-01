@@ -8,6 +8,7 @@ import android.os.SystemClock
 import android.view.View
 import android.view.WindowInsetsController
 import android.view.WindowManager
+import android.widget.FrameLayout
 import android.widget.Toast
 import android.window.OnBackInvokedCallback
 import android.window.OnBackInvokedDispatcher
@@ -39,6 +40,7 @@ import me.akshitbansal.edgepad.protocol.Frame
 import me.akshitbansal.edgepad.protocol.TextKind
 import me.akshitbansal.edgepad.screens.AnnotateScreen
 import me.akshitbansal.edgepad.screens.AppListScreen
+import me.akshitbansal.edgepad.screens.BlockedCard
 import me.akshitbansal.edgepad.screens.CaptureScreen
 import me.akshitbansal.edgepad.screens.Carry
 import me.akshitbansal.edgepad.screens.CarryMath
@@ -187,6 +189,7 @@ internal fun MainActivity.goTo(asked: Screen) {
     // Only the surface follows the app in front: every settings page edits the defaults.
     settings.activeProfile = if (next == Screen.SURFACE) frontProfile() else null
     surface = null
+    blockedCard = null
     // A page can stay on screen while it animates out: a held look stick must not turn from there.
     gamepad?.stopTurning()
     gamepad = null
@@ -649,28 +652,33 @@ internal fun MainActivity.goTo(asked: Screen) {
             }
 
             Screen.SURFACE -> {
-                ControlSurface(
-                    this,
-                    settings,
-                    state,
-                    send,
-                    { openSettings() },
-                    onOpenControls = this@goTo::openControls,
-                    devices = deviceSwitch,
-                    batteries = liveBatteries,
-                    onOpenBatteries = this@goTo::openBatteries,
-                ).also {
-                    surface = it
-                    handler.postDelayed({ showWhatsNew() }, WHATS_NEW_DELAY_MS)
-                    if (dialsHidden) it.setDialsHidden(true)
-                    if (mediaHidden) it.setMediaHidden(true)
-                    // After setMediaHidden, which takes the pill as hidden by its own switch.
-                    it.mediaFromFocus = mediaFromFocus
-                    it.onHiddenChanged = {
-                        dialsHidden = it.userHidden
-                        mediaHidden = it.mediaHidden
-                        mediaFromFocus = it.mediaFromFocus
+                val pad =
+                    ControlSurface(
+                        this,
+                        settings,
+                        state,
+                        send,
+                        { openSettings() },
+                        onOpenControls = this@goTo::openControls,
+                        devices = deviceSwitch,
+                        batteries = liveBatteries,
+                        onOpenBatteries = this@goTo::openBatteries,
+                    ).also {
+                        surface = it
+                        handler.postDelayed({ showWhatsNew() }, WHATS_NEW_DELAY_MS)
+                        if (dialsHidden) it.setDialsHidden(true)
+                        if (mediaHidden) it.setMediaHidden(true)
+                        // After setMediaHidden, which takes the pill as hidden by its own switch.
+                        it.mediaFromFocus = mediaFromFocus
+                        it.onHiddenChanged = {
+                            dialsHidden = it.userHidden
+                            mediaHidden = it.mediaHidden
+                            mediaFromFocus = it.mediaFromFocus
+                        }
                     }
+                FrameLayout(this).also {
+                    it.addView(pad)
+                    blockedCard = BlockedCard(it, state).apply { refresh() }
                 }
             }
         }
@@ -854,7 +862,8 @@ internal fun MainActivity.updateBack() {
 }
 
 /** The system's Back, not a bar's: an open macro search closes first. */
-internal fun MainActivity.systemBack(): Boolean = macroList?.goBack() == true || navigateBack()
+internal fun MainActivity.systemBack(): Boolean =
+    macroList?.goBack() == true || blockedCard?.dismiss() == true || navigateBack()
 
 /** One step back through the app. False at the first screen, where back leaves the app as usual. */
 internal fun MainActivity.navigateBack(): Boolean {

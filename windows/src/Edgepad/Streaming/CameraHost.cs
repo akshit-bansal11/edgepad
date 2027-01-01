@@ -25,9 +25,10 @@ internal enum CameraHostState
 /// <summary>What <see cref="CameraHost"/> needs of the connected phone.</summary>
 /// <param name="Link">Stands for the phone's link; null with no phone.</param>
 /// <param name="State">The phone's camera as that link knows it.</param>
-/// <param name="Ask">Asks for the camera; false when it could not be asked.</param>
+/// <param name="Ask">Asks for the camera, front or back; false when it could not be asked.</param>
+/// <param name="Turn">Turns a camera already asked for to the front or the back.</param>
 /// <param name="Stop">Tells the phone to stop its camera.</param>
-internal sealed record CameraPhone(Func<object?> Link, Func<StreamState> State, Func<bool> Ask, Action Stop);
+internal sealed record CameraPhone(Func<object?> Link, Func<StreamState> State, Func<bool, bool> Ask, Action<bool> Turn, Action Stop);
 
 /// <summary>
 /// The phone's camera as this laptop's webcam. Runs <c>edgepad-camera-host.exe</c>, which holds "Edgepad Camera" for as long
@@ -67,6 +68,9 @@ internal sealed class CameraHost : IPhoneVideoOut, IDisposable
     private volatile CameraView? view;
     private (PhoneVideoState State, int Width, int Height) last = (PhoneVideoState.Off, 0, 0);
     private bool mirrored;
+
+    // Which camera is wanted, for as long as Edgepad runs. Written by the window's thread.
+    private volatile bool front;
     private bool disposed;
     private int received;
     private int passed;
@@ -79,7 +83,8 @@ internal sealed class CameraHost : IPhoneVideoOut, IDisposable
             new CameraPhone(
                 () => sessions.PhoneLink,
                 () => sessions.PhoneStream(CameraStream),
-                () => sessions.StartPhoneStream(CameraStream, front: false) is null,
+                front => sessions.StartPhoneStream(CameraStream, front) is null,
+                front => sessions.TurnPhoneStream(CameraStream, front),
                 () => sessions.StopPhoneStream(CameraStream, always: true)),
             settings)
     {
@@ -164,6 +169,18 @@ internal sealed class CameraHost : IPhoneVideoOut, IDisposable
             mirrored = on;
             child?.Queue(MirrorMessage(on));
         }
+    }
+
+    /// <summary>
+    /// The other of the phone's cameras, for the window and the webcam alike. A camera asked for turns now; later asks name
+    /// this one too.
+    /// </summary>
+    // ponytail: a locked phone ignores the turn and the protocol does not say so, so after its unlock one press does
+    // nothing; a lens report from the phone would fix it.
+    public void Flip()
+    {
+        front = !front;
+        phone.Turn(front);
     }
 
     /// <summary>Whether the phone's camera is, or is to be, shown in the laptop's window.</summary>
@@ -343,7 +360,7 @@ internal sealed class CameraHost : IPhoneVideoOut, IDisposable
         {
             phone.Stop();
         }
-        else if (step == CameraStep.Ask && link is not null && phone.Ask())
+        else if (step == CameraStep.Ask && link is not null && phone.Ask(front))
         {
             bool wanted;
             lock (gate)

@@ -17,7 +17,7 @@ const using = {
   "docs.using.surfaceCornerTapLaptop":
     "L’azione del righello: muto, riproduci/pausa, Visualizzazione attività, reimposta zoom.",
   "docs.using.surfaceOneFingerWhere": "Ovunque altro, un dito",
-  "docs.using.surfaceOneFingerTouch": "muovi / tocca / resta fermo, poi muovi",
+  "docs.using.surfaceOneFingerTouch": "muovi / tocca / tocca due volte e muovi",
   "docs.using.surfaceOneFingerLaptop": "Puntatore / clic sinistro / trascinamento.",
   "docs.using.surfaceTwoWhere": "Due dita",
   "docs.using.surfaceTwoDragTouch": "trascina",
@@ -43,7 +43,7 @@ const using = {
     "Esce dall’area di controllo. Il collegamento resta attivo.",
   "docs.using.twoFingerNoteLabel": "Uno e due dita sono fissi",
   "docs.using.twoFingerNote":
-    "Un dito: muovi, tocca per fare clic, resta fermo e poi muovi per trascinare. Due dita: trascina per scorrere, pizzica per lo zoom, tocca per il clic destro. Dalla 2.0.0 non sono più assegnabili: sono ciò che una mano si aspetta già da un touchpad, e un telefono che risponde diversamente sembra rotto invece che configurato. Tre e quattro dita restano assegnabili.",
+    "Un dito: muovi, tocca per fare clic, tocca due volte e muovi per trascinare. Due dita: trascina per scorrere, pizzica per lo zoom, tocca per il clic destro. Dalla 2.0.0 non sono più assegnabili: sono ciò che una mano si aspetta già da un touchpad, e un telefono che risponde diversamente sembra rotto invece che configurato. Tre e quattro dita restano assegnabili.",
   "docs.using.gesturesHeading": "Gesti predefiniti con tre e quattro dita",
   "docs.using.gesturesIntro":
     "Volutamente diversi da quelli di Windows. Ognuno si cambia in **Impostazioni > Gesti**.",

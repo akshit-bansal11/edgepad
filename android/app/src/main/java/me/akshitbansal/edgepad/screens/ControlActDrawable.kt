@@ -162,7 +162,8 @@ private class Scene(
     ) = Node(name?.let(::part), pivotX = pivotX, pivotY = pivotY, children = arrayOf(*children))
 
     private fun keyboard(): Array<Node> {
-        val board = "M5 5H19A3 3 0 0 1 22 8V16A3 3 0 0 1 19 19H5A3 3 0 0 1 2 16V8A3 3 0 0 1 5 5Z"
+        // ic_set_keyboard's shapes. Each square key is a round dot of the line's own width, about the same size.
+        val board = "M5 4H19A3 3 0 0 1 22 7V17A3 3 0 0 1 19 20H5A3 3 0 0 1 2 17V7A3 3 0 0 1 5 4Z"
 
         fun dot(
             name: String,
@@ -174,10 +175,10 @@ private class Scene(
                 "board",
                 tint(board),
                 line(board),
-                dot("d1", "M6 9.75H7.25"),
-                dot("d2", "M11.4 9.75H12.6"),
-                dot("d3", "M16.75 9.75H18"),
-                line("M7.5 14.5H16.5", "bar", accent, 12f, 14.5f),
+                dot("d1", "M5.625 8.625h0.01M9.375 8.625h0.01M7.125 12.375h0.01"),
+                dot("d2", "M13.125 8.625h0.01M10.875 12.375h0.01M14.625 12.375h0.01"),
+                dot("d3", "M16.875 8.625h0.01M18.375 12.375h0.01"),
+                line("M9.75 16.125H14.25", "bar", accent, 12f, 16.125f),
             ),
         )
     }

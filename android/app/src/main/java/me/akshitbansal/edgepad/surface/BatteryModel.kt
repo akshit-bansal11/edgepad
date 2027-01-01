@@ -42,9 +42,7 @@ data class BatteryChips(
     val phone: BatteryRow?,
     val plus: Int,
     val plusLow: Boolean,
-) {
-    val isEmpty: Boolean get() = laptop == null && phone == null && plus == 0
-}
+)
 
 /** Where the strip and the battery sheet read the groups from, as they are now. */
 fun interface BatterySource {

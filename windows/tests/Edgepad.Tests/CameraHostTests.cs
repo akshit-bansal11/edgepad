@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Diagnostics;
 using Edgepad.Protocol;
 using Edgepad.Streaming;
@@ -15,7 +16,7 @@ public sealed class CameraHostTests : IDisposable
     public void Dispose() => settings.Delete(recursive: true);
 
     private CameraHost Host(string program, string arguments) => new(
-        new CameraPhone(() => null, () => StreamState.Off, () => false, () => Interlocked.Increment(ref stopped)),
+        new CameraPhone(() => null, () => StreamState.Off, _ => false, _ => { }, () => Interlocked.Increment(ref stopped)),
         settings.FullName,
         () =>
         {
@@ -52,6 +53,38 @@ public sealed class CameraHostTests : IDisposable
         host.Start();
 
         Assert.True(SpinWait.SpinUntil(() => Volatile.Read(ref started) == 8, TimeSpan.FromSeconds(30)));
+    }
+
+    [Fact]
+    public void SwitchingCameraTurnsThePhonesAndLaterAsksNameTheSameOne()
+    {
+        var link = new object();
+        var turns = new List<bool>();
+        var asks = new ConcurrentQueue<bool>();
+        using var host = new CameraHost(
+            new CameraPhone(
+                () => link,
+                () => StreamState.Off,
+                front =>
+                {
+                    asks.Enqueue(front);
+                    return true;
+                },
+                turns.Add,
+                () => { }),
+            settings.FullName,
+            () => new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "findstr.exe"), "x"));
+
+        host.Flip();
+        host.Flip();
+        host.Flip();
+        Assert.Equal([true, false, true], turns);
+
+        host.Start();
+        host.View(new CameraView(new SynchronizationContext(), () => { }));
+
+        Assert.True(SpinWait.SpinUntil(() => !asks.IsEmpty, TimeSpan.FromSeconds(30)));
+        Assert.True(asks.TryPeek(out var asked) && asked);
     }
 
     [Fact]

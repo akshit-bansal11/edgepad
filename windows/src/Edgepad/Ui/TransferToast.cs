@@ -433,7 +433,6 @@ internal sealed class TransferToast : IDisposable
         private const int WsExNoActivate = 0x08000000;
         private const int Corner = 12;
         private const int EdgeMargin = 16;
-        private const int Pad = 14;
         private const int LogoLeft = 16;
         private const int LogoSize = 32;
         private const int TextLeft = 60;

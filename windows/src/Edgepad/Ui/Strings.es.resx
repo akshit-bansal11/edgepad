@@ -1167,6 +1167,9 @@ Se olvidaron los teléfonos de confianza, pero no se pudo restablecer el PIN: no
   <data name="Bar_Photo" xml:space="preserve">
     <value>Foto</value>
   </data>
+  <data name="Bar_SwitchCamera" xml:space="preserve">
+    <value>Cambiar de cámara</value>
+  </data>
   <data name="Bar_Record" xml:space="preserve">
     <value>Grabar</value>
   </data>

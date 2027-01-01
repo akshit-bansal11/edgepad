@@ -35,20 +35,8 @@ class RingGauge(
     private val none = context.getString(R.string.sys_none)
     private val arc = RectF()
     private val stroke = Space.S * metrics.density
-    private val track =
-        Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            style = Paint.Style.STROKE
-            strokeWidth = stroke
-            strokeCap = Paint.Cap.ROUND
-            color = palette.track
-        }
-    private val used =
-        Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            style = Paint.Style.STROKE
-            strokeWidth = stroke
-            strokeCap = Paint.Cap.ROUND
-            color = palette.accent
-        }
+    private val track = arcPaint(palette.track)
+    private val used = arcPaint(palette.accent)
     private val valuePaint =
         Paint(Paint.ANTI_ALIAS_FLAG).apply {
             typeface = Type.black
@@ -149,6 +137,15 @@ class RingGauge(
         }
         if (sub.isNotEmpty()) canvas.drawText(sub, centreX, y - subMetrics.ascent, subPaint)
     }
+
+    /** The track and the used share are the same round-capped arc in two colours. */
+    private fun arcPaint(tone: Int): Paint =
+        Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE
+            strokeWidth = stroke
+            strokeCap = Paint.Cap.ROUND
+            color = tone
+        }
 
     private fun sp(value: Float): Float = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, value, metrics)
 

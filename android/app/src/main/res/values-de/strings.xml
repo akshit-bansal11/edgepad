@@ -372,7 +372,7 @@
   <string name="surface_hint_two">Zwei: scrollen, spreizen zum Zoomen, tippen für Rechtsklick</string>
   <string name="surface_hint_three">Drei: Desktops wischen</string>
   <string name="surface_hint_four">Vier: Apps wischen</string>
-  <string name="surface_hint_hold">Halten, dann bewegen zum Ziehen</string>
+  <string name="surface_hint_drag">Doppeltippen und bewegen zum Ziehen</string>
   <string name="surface_app_time">%1$s · %2$s von %3$s</string>
   <string name="surface_time">%1$s von %2$s</string>
   <string name="surface_play_pause">Wiedergabe oder Pause</string>
@@ -529,6 +529,14 @@
   <string name="apps_stale">Diese Liste ist veraltet. Aktualisiere sie und wähle erneut.</string>
   <string name="apps_failed">Der Laptop konnte es nicht hinzufügen.</string>
   <string name="input_blocked">%1$s kann noch keine Eingaben annehmen. Erlaube Edgepad auf dem Laptop; danach funktioniert es sofort.</string>
+  <string name="input_blocked_windows">Windows blockiert deine Berührungen auf %1$s. Klicke auf dem Laptop in ein anderes Fenster.</string>
+  <string name="blocked_title_windows">Windows blockiert deine Berührungen</string>
+  <string name="blocked_body_windows">Auf %1$s ist ein Programm mit Administratorrechten im Vordergrund.</string>
+  <string name="blocked_step_click">Klicke auf dem Laptop in ein anderes Fenster</string>
+  <string name="blocked_step_restart">Oder starte Edgepad über sein Symbol neben der Uhr als Administrator neu</string>
+  <string name="blocked_title">%1$s kann noch keine Berührungen annehmen</string>
+  <string name="blocked_step_allow">Erlaube Edgepad auf dem Laptop; danach funktioniert es sofort</string>
+  <string name="blocked_got_it">Verstanden</string>
   <string name="battery_title">Akkus</string>
   <string name="battery_this_phone">Dieses Handy</string>
   <string name="battery_charging">lädt</string>

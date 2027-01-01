@@ -380,7 +380,7 @@
   <string name="surface_hint_two">Deux : défiler, pincer pour zoomer, appuyer pour un clic droit</string>
   <string name="surface_hint_three">Trois : balayer les bureaux</string>
   <string name="surface_hint_four">Quatre : balayer les applis</string>
-  <string name="surface_hint_hold">Maintenez, puis déplacez pour faire glisser</string>
+  <string name="surface_hint_drag">Appuyez deux fois et déplacez pour faire glisser</string>
   <string name="surface_app_time">%1$s · %2$s sur %3$s</string>
   <string name="surface_time">%1$s sur %2$s</string>
   <string name="surface_play_pause">Lecture ou pause</string>
@@ -537,6 +537,14 @@
   <string name="apps_stale">Cette liste est périmée. Actualisez-la et choisissez à nouveau.</string>
   <string name="apps_failed">L’ordinateur n’a pas pu l’ajouter.</string>
   <string name="input_blocked">%1$s ne peut pas encore recevoir de saisie. Autorisez Edgepad sur l’ordinateur ; cela fonctionnera dès que ce sera fait.</string>
+  <string name="input_blocked_windows">Windows bloque vos touchers sur %1$s. Cliquez sur une autre fenêtre de l’ordinateur.</string>
+  <string name="blocked_title_windows">Windows bloque vos touchers</string>
+  <string name="blocked_body_windows">Un programme exécuté en administrateur est au premier plan sur %1$s.</string>
+  <string name="blocked_step_click">Cliquez sur une autre fenêtre de l’ordinateur</string>
+  <string name="blocked_step_restart">Ou redémarrez Edgepad en administrateur depuis son icône près de l’horloge</string>
+  <string name="blocked_title">%1$s ne peut pas encore recevoir vos touchers</string>
+  <string name="blocked_step_allow">Autorisez Edgepad sur l’ordinateur ; cela fonctionnera dès que ce sera fait</string>
+  <string name="blocked_got_it">Compris</string>
   <string name="battery_title">Batteries</string>
   <string name="battery_this_phone">Ce téléphone</string>
   <string name="battery_charging">en charge</string>

@@ -1167,6 +1167,9 @@ Die vertrauten Handys wurden vergessen, aber die PIN konnte nicht zurückgesetzt
   <data name="Bar_Photo" xml:space="preserve">
     <value>Foto</value>
   </data>
+  <data name="Bar_SwitchCamera" xml:space="preserve">
+    <value>Kamera wechseln</value>
+  </data>
   <data name="Bar_Record" xml:space="preserve">
     <value>Aufnehmen</value>
   </data>

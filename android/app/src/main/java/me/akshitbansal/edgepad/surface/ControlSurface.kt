@@ -13,7 +13,6 @@ import android.graphics.RectF
 import android.graphics.drawable.Drawable
 import android.os.Bundle
 import android.os.SystemClock
-import android.text.StaticLayout
 import android.text.TextPaint
 import android.util.Log
 import android.util.TypedValue
@@ -111,8 +110,7 @@ class ControlSurface(
     internal val shapes = Shapes.decode(settings.shapes).orEmpty()
 
     // The recogniser is handed a shape sink only when there is something to recognise: with nothing
-    // bound, a press and hold must stay the nothing it has always been rather than quietly stop the
-    // pointer for a third of a second on a phone whose owner never drew a shape.
+    // bound, a press and hold does nothing, and the pointer need not wait to see whether a shape arms.
     internal val trackpad =
         TrackpadRecognizer(
             density,
@@ -121,8 +119,6 @@ class ControlSurface(
             settings.scrollSpeed,
             settings::gesture,
             if (shapes.isEmpty()) null else this::runShape,
-            // Capture keeps hold-still as its only drag.
-            tapDrag = !trackpadOnly,
             // Back and Forward bound on a laptop that had NAV_KEYS go nowhere on one that does not.
             sink = { frame ->
                 val navKey =
@@ -224,7 +220,6 @@ class ControlSurface(
     internal var dark = false
     private val goDark = Runnable { blackOut() }
     internal var peakFingers = 0
-    internal var touchStart = 0L
     internal val dials: List<Dial> =
         run {
             if (trackpadOnly) return@run emptyList()
@@ -320,9 +315,6 @@ class ControlSurface(
     internal val openedAt = SystemClock.elapsedRealtime()
     internal val nothingPlaying = context.getString(R.string.surface_nothing_playing)
     internal var hintLines = hintsToShow()
-    internal var blockedLayout: StaticLayout? = null
-    internal var blockedName = ""
-    internal var blockedWidth = 0
     internal val accessibilityActions: Map<AccessibilityNodeInfo.AccessibilityAction, () -> Unit> =
         if (trackpadOnly) {
             emptyMap()
@@ -534,12 +526,6 @@ class ControlSurface(
             textSize = sp(Type.MICRO)
             color = dim
         }
-    internal val blockedPaint =
-        TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-            typeface = Type.face
-            textSize = sp(Type.MICRO)
-            color = accent
-        }
     internal val captionPaint =
         TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             typeface = Type.bold
@@ -682,8 +668,8 @@ class ControlSurface(
                 // A blacked-out surface wakes on this touch and still acts on it, so a dial or gesture works blind.
                 wake()
                 requestUnbufferedDispatch(event)
-                // With the air mouse on, a resting finger is its clutch and must not also grip the button.
-                trackpad.holdGrips = air()?.works != true
+                // With the air mouse on, a resting finger is its clutch and must not also drag or draw.
+                trackpad.clutching = air()?.works == true
                 trackpad.shapeHold = settings.shapeHold && !trackpadOnly
                 laptopOnPad = false
                 down(event)

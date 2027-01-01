@@ -386,7 +386,7 @@
   <string name="surface_hint_two">Два: прокрутка, щипок — масштаб, касание — правая кнопка</string>
   <string name="surface_hint_three">Три: свайп — рабочие столы</string>
   <string name="surface_hint_four">Четыре: свайп — приложения</string>
-  <string name="surface_hint_hold">Нажмите, удерживайте и двигайте, чтобы перетащить</string>
+  <string name="surface_hint_drag">Коснитесь дважды и двигайте, чтобы перетащить</string>
   <string name="surface_app_time">%1$s · %2$s из %3$s</string>
   <string name="surface_time">%1$s из %2$s</string>
   <string name="surface_play_pause">Воспроизведение или пауза</string>
@@ -543,6 +543,14 @@
   <string name="apps_stale">Список устарел. Обновите его и выберите снова.</string>
   <string name="apps_failed">Ноутбуку не удалось добавить приложение.</string>
   <string name="input_blocked">Ноутбук «%1$s» пока не принимает ввод. Разрешите это Edgepad на ноутбуке; после этого всё заработает.</string>
+  <string name="input_blocked_windows">Windows блокирует ваши касания на ноутбуке «%1$s». Щёлкните другое окно на ноутбуке.</string>
+  <string name="blocked_title_windows">Windows блокирует ваши касания</string>
+  <string name="blocked_body_windows">На ноутбуке «%1$s» впереди окно программы, запущенной от имени администратора.</string>
+  <string name="blocked_step_click">Щёлкните другое окно на ноутбуке</string>
+  <string name="blocked_step_restart">Или перезапустите Edgepad от имени администратора через значок возле часов</string>
+  <string name="blocked_title">Ноутбук «%1$s» пока не принимает касания</string>
+  <string name="blocked_step_allow">Разрешите это Edgepad на ноутбуке; после этого всё заработает</string>
+  <string name="blocked_got_it">Понятно</string>
   <string name="battery_title">Батареи</string>
   <string name="battery_this_phone">Этот телефон</string>
   <string name="battery_charging">заряжается</string>

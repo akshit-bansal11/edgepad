@@ -2,8 +2,6 @@ package me.akshitbansal.edgepad.surface
 
 import android.graphics.RectF
 import android.os.Build
-import android.text.Layout
-import android.text.StaticLayout
 import android.text.TextUtils
 import me.akshitbansal.edgepad.CornerPosition
 import me.akshitbansal.edgepad.R
@@ -507,30 +505,5 @@ internal fun ControlSurface.rebuildText() {
     // The timeline's two ends; empty without a timeline, so nothing is drawn there.
     playedText = if (state.duration > 0) Clock.format(state.position) else ""
     lengthText = if (state.duration > 0) Clock.format(state.duration) else ""
-    rebuildBlocked()
     if (width > 0) layoutNowPlaying(width.toFloat(), height.toFloat())
-}
-
-/** TEXT 18: the laptop discards our input, so say so on the surface. Built here, where allocating is legal. */
-internal fun ControlSurface.rebuildBlocked() {
-    val name =
-        if (state.inputBlocked && !trackpadOnly) {
-            state.laptopName?.takeIf { it.isNotEmpty() } ?: context.getString(R.string.capture_save_laptop)
-        } else {
-            ""
-        }
-    // Called on every frame the laptop sends; the layout is remade only when its name or the width changed.
-    if (name == blockedName && width == blockedWidth) return
-    blockedName = name
-    blockedWidth = width
-    blockedLayout = null
-    if (name.isEmpty() || width == 0) return
-    val room = (width - 2 * dp(Space.L)).toInt()
-    val text = context.getString(R.string.input_blocked, name)
-    blockedLayout =
-        StaticLayout
-            .Builder
-            .obtain(text, 0, text.length, blockedPaint, room)
-            .setAlignment(Layout.Alignment.ALIGN_CENTER)
-            .build()
 }

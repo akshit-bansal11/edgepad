@@ -374,7 +374,7 @@
   <string name="surface_hint_two">Twee: scrollen, knijpen om te zoomen, tikken voor rechtsklik</string>
   <string name="surface_hint_three">Drie: bureaubladen wisselen</string>
   <string name="surface_hint_four">Vier: apps wisselen</string>
-  <string name="surface_hint_hold">Ingedrukt houden en bewegen om te slepen</string>
+  <string name="surface_hint_drag">Dubbeltik en beweeg om te slepen</string>
   <string name="surface_app_time">%1$s · %2$s van %3$s</string>
   <string name="surface_time">%1$s van %2$s</string>
   <string name="surface_play_pause">Afspelen of pauzeren</string>
@@ -530,6 +530,14 @@
   <string name="apps_stale">Die lijst is verouderd. Vernieuw hem en kies opnieuw.</string>
   <string name="apps_failed">De laptop kon hem niet toevoegen.</string>
   <string name="input_blocked">%1$s kan nog geen invoer ontvangen. Sta Edgepad toe op de laptop; het werkt zodra je dat doet.</string>
+  <string name="input_blocked_windows">Windows blokkeert je aanrakingen op %1$s. Klik op de laptop op een ander venster.</string>
+  <string name="blocked_title_windows">Windows blokkeert je aanrakingen</string>
+  <string name="blocked_body_windows">Op %1$s staat een programma dat als administrator draait vooraan.</string>
+  <string name="blocked_step_click">Klik op de laptop op een ander venster</string>
+  <string name="blocked_step_restart">Of start Edgepad opnieuw als administrator via het pictogram bij de klok</string>
+  <string name="blocked_title">%1$s kan nog geen aanrakingen ontvangen</string>
+  <string name="blocked_step_allow">Sta Edgepad toe op de laptop; het werkt zodra je dat doet</string>
+  <string name="blocked_got_it">Begrepen</string>
   <string name="battery_title">Accu’s</string>
   <string name="battery_this_phone">Deze telefoon</string>
   <string name="battery_charging">laadt op</string>

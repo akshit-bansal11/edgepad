@@ -357,7 +357,7 @@
   <string name="surface_hint_two">두 손가락: 스크롤, 핀치하면 확대/축소, 탭하면 오른쪽 클릭</string>
   <string name="surface_hint_three">세 손가락: 스와이프로 데스크톱 전환</string>
   <string name="surface_hint_four">네 손가락: 스와이프로 앱 전환</string>
-  <string name="surface_hint_hold">길게 누른 채 이동하면 드래그</string>
+  <string name="surface_hint_drag">두 번 탭한 채 이동하면 드래그</string>
   <string name="surface_app_time">%1$s · %2$s / %3$s</string>
   <string name="surface_time">%1$s / %2$s</string>
   <string name="surface_play_pause">재생 또는 일시 중지</string>
@@ -511,6 +511,14 @@
   <string name="apps_stale">목록이 오래되었어요. 새로고침한 뒤 다시 선택하세요.</string>
   <string name="apps_failed">노트북에서 추가하지 못했어요.</string>
   <string name="input_blocked">%1$s에서 아직 입력을 받을 수 없어요. 노트북에서 Edgepad를 허용하면 바로 작동해요.</string>
+  <string name="input_blocked_windows">%1$s에서 Windows가 터치를 차단하고 있어요. 노트북에서 다른 창을 클릭하세요.</string>
+  <string name="blocked_title_windows">Windows가 터치를 차단하고 있어요</string>
+  <string name="blocked_body_windows">%1$s에서 관리자 권한으로 실행 중인 프로그램이 앞에 있어요.</string>
+  <string name="blocked_step_click">노트북에서 다른 창을 클릭하세요</string>
+  <string name="blocked_step_restart">또는 시계 옆 아이콘에서 Edgepad를 관리자 권한으로 다시 시작하세요</string>
+  <string name="blocked_title">%1$s에서 아직 터치를 받을 수 없어요</string>
+  <string name="blocked_step_allow">노트북에서 Edgepad를 허용하면 바로 작동해요</string>
+  <string name="blocked_got_it">확인</string>
   <string name="battery_title">배터리</string>
   <string name="battery_this_phone">이 휴대전화</string>
   <string name="battery_charging">충전 중</string>

@@ -63,6 +63,7 @@ import me.akshitbansal.edgepad.screens.AiScreen
 import me.akshitbansal.edgepad.screens.AnnotateScreen
 import me.akshitbansal.edgepad.screens.AppListScreen
 import me.akshitbansal.edgepad.screens.BatterySheet
+import me.akshitbansal.edgepad.screens.BlockedCard
 import me.akshitbansal.edgepad.screens.Carry
 import me.akshitbansal.edgepad.screens.CarryMath
 import me.akshitbansal.edgepad.screens.ClipboardSheet
@@ -242,6 +243,9 @@ class MainActivity :
     internal val state: LaptopState get() = selected?.state ?: noLaptop
     internal val connected: Boolean get() = selected?.connected == true
     internal var surface: ControlSurface? = null
+
+    /** The "input refused" card over [surface]. */
+    internal var blockedCard: BlockedCard? = null
 
     /** The dials over other apps; built on first use, and shown only while the app is away. */
     internal var floating: FloatingDials? = null
