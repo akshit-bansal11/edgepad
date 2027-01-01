@@ -16,6 +16,7 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 - **The sound of an Android 9 phone on a Windows laptop**, over Bluetooth: pair the two in Windows' Bluetooth settings, then press the speaker button on the phone's window.
 - **Screen recording and screenshots from the phone's Capture page work on Windows 10**: Record starts and stops Windows' Game Bar on the window in front, saved in Videos\Captures, and a screenshot reaches the phone with Share clipboard off too.
 - **Notifications from the phone opens the action centre on Windows 10** (Win+A) instead of doing nothing.
+- **On Android 9 and 10 the phone asks its panel for the view's frame rate too**, as it does from Android 11.
 - **Mirror and Camera** are tiles on Controls. Camera takes a photo of the laptop's camera into Pictures/Edgepad and records it into Movies/Edgepad, without sound. The bar over the laptop's screen hides after 3 seconds; swipe down from the top to bring it back.
 - **The laptop can set the phone's media volume and brightness and open its notifications** while Control from the laptop is on. Brightness also needs Android's Modify system settings: press the laptop's brightness button and the phone shows a notification that opens it.
 - **A control bar on the phone's window** (Windows laptop): Back, Home, Recent apps, Notifications, the phone's volume and brightness, Screenshot and full screen (F11), with the speaker button at the far end.

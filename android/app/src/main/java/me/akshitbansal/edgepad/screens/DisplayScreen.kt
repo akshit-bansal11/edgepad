@@ -1,5 +1,6 @@
 package me.akshitbansal.edgepad.screens
 
+import android.app.Activity
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Color
@@ -773,12 +774,21 @@ class DisplayScreen(
         if (touch.coast(SystemClock.uptimeMillis())) pane.postOnAnimation(coast)
     }
 
-    /** Asks the panel to refresh [rate] times a second while the picture is up, or gives the choice back with 0. */
+    /**
+     * Asks the panel to refresh [rate] times a second while the picture is up, or gives the choice back with 0. From
+     * Android 11 the surface asks; before it only the window can.
+     */
     private fun askScreen(rate: Int) {
-        val target = surface ?: return
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && target.isValid) {
-            target.setFrameRate(rate.toFloat(), Surface.FRAME_RATE_COMPATIBILITY_DEFAULT)
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
+            val window = (ui.context as? Activity)?.window ?: return
+            val asked = window.attributes
+            if (asked.preferredRefreshRate == rate.toFloat()) return
+            asked.preferredRefreshRate = rate.toFloat()
+            window.attributes = asked
+            return
         }
+        val target = surface ?: return
+        if (target.isValid) target.setFrameRate(rate.toFloat(), Surface.FRAME_RATE_COMPATIBILITY_DEFAULT)
     }
 
     private fun surfaceIs(next: Surface?) {
@@ -793,6 +803,7 @@ class DisplayScreen(
     ) {
         live = false
         blocked = false
+        askScreen(0)
         endRecording()
         dropHeld()
         panel?.reset()
