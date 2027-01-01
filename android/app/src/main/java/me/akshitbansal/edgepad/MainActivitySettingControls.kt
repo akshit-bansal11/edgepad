@@ -239,14 +239,7 @@ private fun MainActivity.settingControl(
                     syncService()
                     LaptopFollowers.changed()
                 }
-            val row =
-                LaptopRow(
-                    named(Feature.CLIPBOARD),
-                    R.string.path_clipboard,
-                    R.string.path_clipboard_linux,
-                    R.string.path_clipboard_mac,
-                )
-            laptopRow(toggle, row)
+            clipboardRow(toggle)
         }
 
         SettingKey.LAPTOP_NOTIFICATIONS -> {
@@ -744,6 +737,18 @@ private fun MainActivity.settingControl(
             ui.link(label, null, { open(GITHUB_URL) }, tile = Tiles.SOURCE)
         }
     }
+}
+
+/** The Share clipboard switch under what the laptop's own says, here and on the first-run page. */
+internal fun MainActivity.clipboardRow(toggle: Switch): View {
+    val row =
+        LaptopRow(
+            named(Feature.CLIPBOARD),
+            R.string.path_clipboard,
+            R.string.path_clipboard_linux,
+            R.string.path_clipboard_mac,
+        )
+    return laptopRow(toggle, row)
 }
 
 /** The overlays whose data the laptop has a switch for follow it; the rest are the toggle alone. */

@@ -302,6 +302,7 @@ internal fun MainActivity.goTo(asked: Screen) {
                             // Held back until the question was answered; see askNotifications.
                             if (serviceUp) askNotifications()
                         },
+                        clipboardRow = this@goTo::clipboardRow,
                     )
                 page.also { Consents.guard(it, Consent.SHARING_QUESTIONS) }
             }
