@@ -226,6 +226,7 @@
   <string name="dial_preview_description">Preview of a corner dial at the chosen size</string>
   <string name="keyboard_text_size">Keyboard text size</string>
   <string name="control_color">Control colour</string>
+  <string name="colour_unreadable">Too faint on this background, so the automatic colour is used.</string>
   <string name="control_color_auto">Auto</string>
   <string name="control_color_custom">Custom</string>
   <string name="background">Background</string>

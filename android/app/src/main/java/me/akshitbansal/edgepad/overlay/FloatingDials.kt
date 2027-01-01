@@ -6,6 +6,7 @@ import android.util.Log
 import android.view.Gravity
 import android.view.HapticFeedbackConstants
 import android.view.WindowManager
+import me.akshitbansal.edgepad.ALPHA_SHIFT
 import me.akshitbansal.edgepad.CornerPosition
 import me.akshitbansal.edgepad.DIM_ALPHA
 import me.akshitbansal.edgepad.Palette
@@ -18,6 +19,7 @@ import me.akshitbansal.edgepad.buzz
 import me.akshitbansal.edgepad.cornerRadius
 import me.akshitbansal.edgepad.link.LaptopState
 import me.akshitbansal.edgepad.protocol.Frame
+import me.akshitbansal.edgepad.readsOn
 import me.akshitbansal.edgepad.surface.DeviceSwitch
 import me.akshitbansal.edgepad.surface.Dial
 import me.akshitbansal.edgepad.surface.DialHit
@@ -237,9 +239,11 @@ class FloatingDials(
         // Light/Dark choice lives on the activity as a configuration override (see Platform.kt). From
         // Android 12 setApplicationNightMode covers the process and withAppLook hands the context back.
         val palette = Palette.of(app.withAppLook())
-        val ink = settings.controlColor ?: palette.ink
-        val accent = settings.controlColor ?: palette.accent
-        return intArrayOf(ink, accent, ink and RGB_MASK or DIM_ALPHA)
+        // The chosen colour only where it reads on the card behind the rulers.
+        val chosen = settings.controlColor?.takeIf { readsOn(it, intArrayOf(palette.card)) }
+        val ink = chosen ?: palette.ink
+        val accent = chosen ?: palette.accent
+        return intArrayOf(ink, accent, ink and RGB_MASK or DIM_ALPHA, palette.card and RGB_MASK or BAND_ALPHA)
     }
 
     private fun valueText(dial: Dial): String =
@@ -278,6 +282,9 @@ class FloatingDials(
         const val TAG = "FloatingDials"
         const val DIAL_GAP_DP = 16f
         const val PERCENT = 100
+
+        /** The band behind a ruler is the card colour at E6, so what is under the window barely shows through. */
+        const val BAND_ALPHA = 0xE6 shl ALPHA_SHIFT
 
         val CORNER_POSITIONS =
             intArrayOf(

@@ -33,6 +33,7 @@ import me.akshitbansal.edgepad.Sounds
 import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.ThemeColours
 import me.akshitbansal.edgepad.Type
+import me.akshitbansal.edgepad.blackOrWhite
 import me.akshitbansal.edgepad.buzz
 import me.akshitbansal.edgepad.link.LaptopState
 import me.akshitbansal.edgepad.link.Output
@@ -43,6 +44,7 @@ import me.akshitbansal.edgepad.protocol.ActionId
 import me.akshitbansal.edgepad.protocol.ControlId
 import me.akshitbansal.edgepad.protocol.Feature
 import me.akshitbansal.edgepad.protocol.Frame
+import me.akshitbansal.edgepad.readsOn
 import me.akshitbansal.edgepad.screens.Carry
 import me.akshitbansal.edgepad.screens.askText
 import me.akshitbansal.edgepad.stateDescriptionCompat
@@ -256,7 +258,8 @@ class ControlSurface(
     internal val transportOn = settings.overlayOn(Overlay.TRANSPORT)
 
     // Drawn behind the trackpad; none are on until the user switches them on, and a pad that is only a pad has none.
-    internal val widgets = WidgetPainter(context, settings, ink, accent, !trackpadOnly, backdrop.isDark)
+    internal val widgets =
+        WidgetPainter(context, settings, ink, accent, !trackpadOnly, backdrop.isDark, backdrop.grounds)
 
     // Each media piece's own size, style and hidden parts, read once.
     internal val nowLook = settings.overlayLook(Overlay.NOW_PLAYING)
@@ -275,7 +278,7 @@ class ControlSurface(
             nowLook.scale,
             transportLook.scale,
             painter,
-        )
+        ).also { it.judgeOn(backdrop.grounds) }
 
     // Icons tinted once: the buttons in the dim ink. The painter holds the lock's accent copy, drawn on a
     // round accent tint whenever the pad is out of normal. Focus announces itself — the dials and the media are
@@ -552,8 +555,21 @@ class ControlSurface(
     // The two drag buttons' label, in the ink while at rest and the accent's own contrast colour while held.
     internal val dragPaint = TextPaint(captionPaint).apply { color = ink }
 
-    // Low is the theme's red even under a control colour the user chose, so it is never tinted through it.
-    internal val strip = BatteryStrip(context, ink, accent, dim, palette.danger)
+    // Low is red even under a control colour the user chose, the red made for the background it is on.
+    internal val strip =
+        BatteryStrip(
+            context,
+            ink,
+            accent,
+            dim,
+            if (backdrop.isDark) ThemeColours.DARK_DANGER else ThemeColours.LIGHT_DANGER,
+        )
+
+    /** The colour behind the navigation bar, when it is kept: the background's, black in blackout. */
+    internal val edgeColour: Int get() = if (dark) Color.BLACK else backdrop.edgeColour
+
+    /** [edgeColour] changed: blackout began or ended. */
+    internal var onEdgeChanged: (() -> Unit)? = null
 
     /** While the battery list is open the strip is in it, not here. */
     internal var stripHidden = false
@@ -832,6 +848,7 @@ class ControlSurface(
         // The Controls popup holds the focus while it is open; going dark under it would dim what is being read.
         if (!hasWindowFocus()) return
         dark = true
+        onEdgeChanged?.invoke()
         brightness(WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_OFF)
         invalidate()
     }
@@ -840,6 +857,7 @@ class ControlSurface(
         removeCallbacks(goDark)
         if (!dark) return
         dark = false
+        onEdgeChanged?.invoke()
         brightness(WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE)
         invalidate()
     }
@@ -977,7 +995,7 @@ class ControlSurface(
         const val NOW_PLAYING_HEIGHT_DP = 52f
 
         /** The caption pill's fill and padding. */
-        private const val CAPTION_TINT_ALPHA = 0.14f
+        private const val CAPTION_TINT_ALPHA = 0.04f
         internal const val CAPTION_PAD_X_DP = 14f
 
         /** How long region select waits for its drag before the pad goes back to clicking on taps. */
@@ -1041,21 +1059,22 @@ enum class PadMode {
 /**
  * The colour the controls are drawn in over [backdrop], its dimmed forms, and the accent for what is live. On the
  * theme's own background they are the theme's; on a colour, gradient or image, whichever of white or black and of the
- * two themes' accents reads on it. A control colour the user chose is both ink and accent.
+ * two themes' accents reads on it. A control colour the user chose is both ink and accent, unless it is under 3:1
+ * against the background: then the automatic colours are drawn and the choice stays stored.
  */
 internal class SurfaceInks(
     palette: Palette,
     backdrop: Backdrop,
     control: Int?,
 ) {
+    private val chosen = control?.takeIf { readsOn(it, backdrop.grounds) }
+
+    /** Whether the user's own control colour is what is drawn. */
+    val custom = chosen != null
     val ink =
-        control ?: when {
-            backdrop.themed -> palette.ink
-            backdrop.isDark -> Color.WHITE
-            else -> Color.BLACK
-        }
-    val accent =
-        control ?: when {
+        chosen ?: if (backdrop.themed) palette.ink else blackOrWhite(backdrop.grounds)
+    private val automatic =
+        when {
             backdrop.themed -> palette.accent
 
             // The palette holds only the theme in use; a colour, gradient or image picks by its own lightness.
@@ -1063,9 +1082,12 @@ internal class SurfaceInks(
 
             else -> ThemeColours.LIGHT_ACCENT
         }
+
+    // The theme's accent falls back to the ink where it is under 3:1.
+    val accent = chosen ?: automatic.takeIf { readsOn(it, backdrop.grounds) } ?: ink
     val onAccent =
         when {
-            control != null -> if (backdrop.isDark) Color.BLACK else Color.WHITE
+            accent != automatic -> blackOrWhite(intArrayOf(accent))
             backdrop.themed -> palette.onAccent
             backdrop.isDark -> ThemeColours.DARK_ON_ACCENT
             else -> Color.WHITE

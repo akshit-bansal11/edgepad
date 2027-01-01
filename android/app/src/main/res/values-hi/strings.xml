@@ -219,6 +219,7 @@
   <string name="dial_preview_description">चुने गए साइज़ में कोने के डायल का प्रीव्यू</string>
   <string name="keyboard_text_size">कीबोर्ड के टेक्स्ट का साइज़</string>
   <string name="control_color">कंट्रोल का रंग</string>
+  <string name="colour_unreadable">इस बैकग्राउंड पर साफ़ नहीं दिखता, इसलिए अपने-आप वाला रंग इस्तेमाल होता है।</string>
   <string name="control_color_auto">ऑटो</string>
   <string name="control_color_custom">अपनी पसंद</string>
   <string name="background">बैकग्राउंड</string>

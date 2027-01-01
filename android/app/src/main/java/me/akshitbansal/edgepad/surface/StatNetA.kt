@@ -91,6 +91,7 @@ internal object StatNetA : StatNetGroup {
                 val tone = tone(kit, look, item, ready)
                 kit.put(canvas, look, item.lab, left, cy, 13f, BAR_LABEL_W, BOLD, tone, A_LEFT)
                 round(kit, canvas, track, cy - 4f, track + BAR_LEN, cy + 4f, 4f, kit.trackInk)
+                kit.edgeBar(canvas, kit.rect, 4f)
                 val f = fraction(kit, look, item, ready)
                 if (f > 0f) round(kit, canvas, track, cy - 4f, track + BAR_LEN * f, cy + 4f, 4f, tone)
                 val value = text(item, ready)
@@ -106,6 +107,7 @@ internal object StatNetA : StatNetGroup {
                 val base = top + COL_BAR_TOP + COL_BAR_H
                 kit.put(canvas, look, text(item, ready), x, top + 8f, 13f, COL_W, BOLD, kit.primaryInk, A_CENTRE)
                 round(kit, canvas, x - 10f, top + COL_BAR_TOP, x + 10f, base, 6f, kit.trackInk)
+                kit.edgeBar(canvas, kit.rect, 6f)
                 val f = fraction(kit, look, item, ready)
                 if (f > 0f) round(kit, canvas, x - 10f, base - COL_BAR_H * f, x + 10f, base, 6f, tone)
                 kit.put(canvas, look, item.lab, x, top + COL_H - 8f, 13f, COL_W, BOLD, tone, A_CENTRE)

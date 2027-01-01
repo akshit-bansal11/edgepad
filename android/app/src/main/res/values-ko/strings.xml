@@ -209,6 +209,7 @@
   <string name="dial_preview_description">선택한 크기의 모서리 다이얼 미리보기</string>
   <string name="keyboard_text_size">키보드 글자 크기</string>
   <string name="control_color">컨트롤 색상</string>
+  <string name="colour_unreadable">이 배경에서는 잘 보이지 않아 자동 색상을 사용합니다.</string>
   <string name="control_color_auto">자동</string>
   <string name="control_color_custom">직접 지정</string>
   <string name="background">배경</string>

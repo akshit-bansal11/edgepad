@@ -57,6 +57,7 @@ class WidgetPainter private constructor(
     accent: Int,
     private val slots: List<WidgetSlot>,
     darkGround: Boolean? = null,
+    grounds: IntArray = IntArray(0),
 ) {
     /** [darkGround] is the surface's own say, for a ground the ink does not tell (see [WidgetKit]). */
     constructor(
@@ -66,7 +67,8 @@ class WidgetPainter private constructor(
         accent: Int,
         enabled: Boolean,
         darkGround: Boolean? = null,
-    ) : this(context, ink, accent, slotsOf(settings, enabled), darkGround)
+        grounds: IntArray = IntArray(0),
+    ) : this(context, ink, accent, slotsOf(settings, enabled), darkGround, grounds)
 
     private val kit =
         if (darkGround == null) WidgetKit(context, ink, accent) else WidgetKit(context, ink, accent, darkGround)
@@ -125,6 +127,7 @@ class WidgetPainter private constructor(
         }
 
     init {
+        kit.grounds = grounds
         for (slot in slots) kit.resolve(slot.look)
         tickClock()
     }
@@ -695,8 +698,15 @@ class WidgetPainter private constructor(
             look: OverlayLook,
             ink: Int,
             accent: Int,
+            ground: Int,
         ): WidgetPainter =
-            WidgetPainter(context, ink, accent, listOf(WidgetSlot(checkNotNull(look.overlay.widget), CENTRE, look)))
+            WidgetPainter(
+                context,
+                ink,
+                accent,
+                listOf(WidgetSlot(checkNotNull(look.overlay.widget), CENTRE, look)),
+                grounds = intArrayOf(ground),
+            )
 
         private val CENTRE = 0.5f to 0.5f
 

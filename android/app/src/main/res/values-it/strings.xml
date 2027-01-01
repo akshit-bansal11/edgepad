@@ -225,6 +225,7 @@
   <string name="dial_preview_description">Anteprima di un righello d’angolo alla dimensione scelta</string>
   <string name="keyboard_text_size">Dimensione del testo della tastiera</string>
   <string name="control_color">Colore dei controlli</string>
+  <string name="colour_unreadable">Poco visibile su questo sfondo, quindi si usa il colore automatico.</string>
   <string name="control_color_auto">Auto</string>
   <string name="control_color_custom">Personalizzato</string>
   <string name="background">Sfondo</string>

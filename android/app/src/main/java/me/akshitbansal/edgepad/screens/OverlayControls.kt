@@ -12,6 +12,7 @@ import android.widget.TextView
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.Type
+import me.akshitbansal.edgepad.readsOn
 import me.akshitbansal.edgepad.surface.ACCENT_TOKEN
 import me.akshitbansal.edgepad.surface.ClockHours
 import me.akshitbansal.edgepad.surface.LookFonts
@@ -38,6 +39,7 @@ internal object OverlayControls {
     private const val PREVIEW_DP = 140f
     private const val CLOCK_ANALOG = 1
     private const val CLOCK_SMALL_DIAL = 7
+    private const val MARK_ALPHA = 0x80
 
     /**
      * Fills [column], top to bottom: Size, Style with [preview] and its name, Layout, Font, Font size, 12 h / 24 h
@@ -49,6 +51,7 @@ internal object OverlayControls {
         start: OverlayLook,
         editor: LookEditor,
         preview: View,
+        grounds: IntArray,
         changed: (OverlayLook) -> Unit,
     ) {
         val o = start.overlay
@@ -147,7 +150,7 @@ internal object OverlayControls {
             showHours()
         }
 
-        colours(column, ui, o, { look }, ::commit)
+        colours(column, ui, o, grounds, { look }, ::commit)
     }
 
     /** The Colours section: a heading that opens one picker per part, and a link putting every colour back. */
@@ -155,6 +158,7 @@ internal object OverlayControls {
         column: LinearLayout,
         ui: Ui,
         o: Overlay,
+        grounds: IntArray,
         look: () -> OverlayLook,
         commit: (OverlayLook) -> OverlayLook,
     ) {
@@ -168,16 +172,26 @@ internal object OverlayControls {
                 else -> c
             }
 
+        // A faint backing (a panel, a frame) takes any colour; see TileKit.partColour.
+        fun unread(i: Int): Boolean {
+            val c = look().colour(i)
+            return parts[i].alpha >= MARK_ALPHA && c != 0 && c != ACCENT_TOKEN && !readsOn(c, grounds)
+        }
+
         fun fillBody() {
             body.removeAllViews()
             parts.forEachIndexed { i, part ->
+                val note = unreadableNote(ui)
+                note.visibility = if (unread(i)) View.VISIBLE else View.GONE
                 body.addView(
                     ColorPicker.build(ui, ui.string(part.nameRes), shown(i)) { picked ->
                         val next = look().colours.copyOf(parts.size)
                         next[i] = picked
                         commit(look().copy(colours = next))
+                        note.visibility = if (unread(i)) View.VISIBLE else View.GONE
                     },
                 )
+                body.addView(note)
             }
             val reset =
                 ui.text(ui.string(R.string.overlay_colours_default), Type.VALUE, ui.palette.accent, face = Type.bold)
@@ -206,6 +220,9 @@ internal object OverlayControls {
         )
         column.addView(body)
     }
+
+    /** The line beside a picker whose colour is too close to what is behind it to be drawn. */
+    fun unreadableNote(ui: Ui): TextView = ui.text(ui.string(R.string.colour_unreadable), Type.SMALL, ui.palette.dim)
 
     /** A font's name set in that font. */
     private fun fontRow(

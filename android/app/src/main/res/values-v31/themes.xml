@@ -4,6 +4,6 @@
   <style name="Theme.Edgepad" parent="EdgepadBase">
     <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_logo</item>
     <item name="android:windowSplashScreenAnimationDuration">760</item>
-    <item name="android:windowSplashScreenBackground">@color/ic_launcher_background</item>
+    <item name="android:windowSplashScreenBackground">@color/panel</item>
   </style>
 </resources>

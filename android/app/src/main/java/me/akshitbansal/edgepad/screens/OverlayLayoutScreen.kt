@@ -17,6 +17,7 @@ import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.RGB_MASK
 import me.akshitbansal.edgepad.Settings
 import me.akshitbansal.edgepad.Space
+import me.akshitbansal.edgepad.ThemeColours
 import me.akshitbansal.edgepad.Type
 import me.akshitbansal.edgepad.buzz
 import me.akshitbansal.edgepad.cornerRadius
@@ -290,6 +291,7 @@ object OverlayLayoutScreen {
                 settings.overlayScale(Overlay.TRANSPORT),
                 ruler,
             ).also {
+                it.judgeOn(backdrop.grounds)
                 it.titlePaint.color = c(inks.ink)
                 it.subPaint.color = c(inks.dim)
             }
@@ -298,7 +300,8 @@ object OverlayLayoutScreen {
         // The widgets are drawn by the painter the surface uses, with made-up values, so what is dragged is what the
         // surface shows, at the size and in the style chosen for it.
         private val painter =
-            WidgetPainter(context, settings, inks.ink, inks.accent, true, backdrop.isDark).also { it.sample() }
+            WidgetPainter(context, settings, inks.ink, inks.accent, true, backdrop.isDark, backdrop.grounds)
+                .also { it.sample() }
 
         // The rest of the surface at 38 %: the four top buttons with their icons, and the battery strip.
         private val topIcons =
@@ -310,7 +313,7 @@ object OverlayLayoutScreen {
                 faded(inks.ink),
                 faded(inks.accent),
                 faded(inks.dim),
-                faded(palette.danger),
+                faded(if (backdrop.isDark) ThemeColours.DARK_DANGER else ThemeColours.LIGHT_DANGER),
             )
         private var topShift = 0f
         private val sampleBattery =

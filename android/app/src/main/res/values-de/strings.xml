@@ -219,6 +219,7 @@
   <string name="dial_preview_description">Vorschau eines Eckreglers in der gewählten Größe</string>
   <string name="keyboard_text_size">Schriftgröße der Tastatur</string>
   <string name="control_color">Reglerfarbe</string>
+  <string name="colour_unreadable">Auf diesem Hintergrund zu schwach, daher gilt die automatische Farbe.</string>
   <string name="control_color_auto">Auto</string>
   <string name="control_color_custom">Eigene</string>
   <string name="background">Hintergrund</string>

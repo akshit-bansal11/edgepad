@@ -66,6 +66,8 @@ private const val LAPTOP_TILE_LARGE_DP = 44f
  */
 class Ui(
     val context: Context,
+    // The press shade of a screen that is always dark, where the theme's ink does not show; null is the theme's ink.
+    private val pressColor: Int? = null,
 ) {
     /** Names the page back leads to on every bar built, in place of the one a page gives; null leaves them as given. */
     var backOverride: CharSequence? = null
@@ -631,7 +633,7 @@ class Ui(
                 addState(
                     intArrayOf(android.R.attr.state_pressed),
                     GradientDrawable().apply {
-                        setColor(palette.ink)
+                        setColor(pressColor ?: palette.ink)
                         alpha = PRESS_ALPHA
                         cornerRadius = corner
                     },

@@ -6,6 +6,7 @@ import android.content.res.Configuration
 import android.content.res.Resources
 import android.os.Build
 import android.os.LocaleList
+import me.akshitbansal.edgepad.widget.OverlayWidgetHub
 
 /**
  * Puts [CrashLog] and the chosen language in place before any activity, service or widget of this process runs. Its
@@ -34,5 +35,7 @@ class EdgepadApp : Application() {
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
         AppLanguage.use(AppLanguage.tag)
+        // The home-screen widgets follow the phone's theme; one whose picture is unchanged is not drawn again.
+        OverlayWidgetHub.onSelectionOrLinkChanged(this)
     }
 }

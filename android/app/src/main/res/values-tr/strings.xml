@@ -217,6 +217,7 @@
   <string name="dial_preview_description">Seçilen boyutta bir köşe kadranının önizlemesi</string>
   <string name="keyboard_text_size">Klavye yazı boyutu</string>
   <string name="control_color">Kontrol rengi</string>
+  <string name="colour_unreadable">Bu arka planda zor görünüyor, bu yüzden otomatik renk kullanılıyor.</string>
   <string name="control_color_auto">Otomatik</string>
   <string name="control_color_custom">Özel</string>
   <string name="background">Arka plan</string>

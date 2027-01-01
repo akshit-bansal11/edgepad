@@ -1,6 +1,7 @@
 package me.akshitbansal.edgepad
 
 import android.app.PendingIntent
+import android.app.UiModeManager
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
@@ -438,6 +439,23 @@ fun Context.withAppLook(): Context {
     val config = Configuration(themed.resources.configuration)
     AppLanguage.apply(config)
     return createConfigurationContext(config)
+}
+
+/**
+ * Whether the phone itself is dark, for what sits on its home screen. From 12 the app's Light or Dark choice covers the
+ * whole process, so the system is asked; on a schedule it does not say which it is showing, and this context's is used.
+ */
+fun Context.phoneIsDark(): Boolean {
+    val own =
+        resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return own
+    val chosen = Settings(this).theme
+    if (chosen != Settings.Theme.DARK && chosen != Settings.Theme.LIGHT) return own
+    return when (getSystemService(UiModeManager::class.java)?.nightMode) {
+        UiModeManager.MODE_NIGHT_YES -> true
+        UiModeManager.MODE_NIGHT_NO -> false
+        else -> own
+    }
 }
 
 /** This context with its night mode set to [dark]; itself when it already is, so the common case costs nothing. */
