@@ -209,6 +209,31 @@
       </intent-filter>
     </service>
 
+    <!-- The Send copied tile (link/EdgepadTile.kt). -->
+    <service
+      android:name=".link.SendCopiedTile"
+      android:exported="true"
+      android:icon="@drawable/ic_send"
+      android:label="@string/notice_send_copied"
+      android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+      <intent-filter>
+        <action android:name="android.service.quicksettings.action.QS_TILE" />
+      </intent-filter>
+    </service>
+
+    <!-- A long press on either tile opens the remote panel. Exported because the system's shade starts it, and behind
+         the permission only the system holds; the panel itself stays unexported. -->
+    <activity-alias
+      android:name=".RemoteFromTile"
+      android:exported="true"
+      android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"
+      android:targetActivity=".RemoteActivity">
+      <intent-filter>
+        <action android:name="android.service.quicksettings.action.QS_TILE_PREFERENCES" />
+        <category android:name="android.intent.category.DEFAULT" />
+      </intent-filter>
+    </activity-alias>
+
     <!-- The Now playing overlay widget (link/MediaWidget.kt); its name is kept so copies placed before stay. -->
     <receiver
       android:name=".link.MediaWidget"
