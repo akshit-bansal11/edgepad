@@ -22,6 +22,8 @@ import java.net.NetworkInterface
 import java.net.Socket
 import java.net.SocketException
 import java.security.GeneralSecurityException
+import java.util.Collections
+import java.util.WeakHashMap
 
 /**
  * A TCP connection to a laptop on the same Wi-Fi or over USB tethering, with EDGL1 in front of the frames: a
@@ -351,9 +353,9 @@ class TcpTransport(
                     // An unanswered ping keeps the kernel retransmitting, which holds keep-alive off: this bounds it.
                     Os.setsockoptInt(pfd.fileDescriptor, OsConstants.IPPROTO_TCP, TCP_USER_TIMEOUT, USER_TIMEOUT_MS)
                 } finally {
-                    // From Android 10 it is a copy, to be closed. Android 9 hands out the socket's own descriptor, and
-                    // closing that closed the connection as soon as it was made.
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) pfd.close() else pfd.detachFd()
+                    // From Android 10 it is a copy, to be closed. Android 9 wraps the socket's own descriptor: closing
+                    // or detaching it ends the connection, and so would collecting it, so it is kept with the socket.
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) pfd.close() else heldDescriptors[s] = pfd
                 }
             } catch (e: ErrnoException) {
                 Log.w(TAG, "Short keep-alive timers refused; using the system default", e)
@@ -361,6 +363,10 @@ class TcpTransport(
                 Log.w(TAG, "Short keep-alive timers unavailable; using the system default", e)
             }
         }
+
+        // Android 9 only. Once the socket is closed the shared descriptor is spent, so a later collection closes nothing.
+        private val heldDescriptors: MutableMap<Socket, ParcelFileDescriptor> =
+            Collections.synchronizedMap(WeakHashMap())
 
         const val TAG = "TcpTransport"
 

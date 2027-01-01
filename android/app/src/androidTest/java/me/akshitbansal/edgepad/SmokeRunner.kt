@@ -149,6 +149,10 @@ class SmokeRunner : Instrumentation() {
         ServerSocket(0, 1, InetAddress.getLoopbackAddress()).use { server ->
             Socket(server.inetAddress, server.localPort).use { phone ->
                 TcpTransport.shortenKeepAlive(phone)
+                // Nothing left over from the tuning may close the socket when it is collected.
+                Runtime.getRuntime().gc()
+                System.runFinalization()
+                SystemClock.sleep(SCREEN_MS)
                 phone.soTimeout = WAIT_MS.toInt()
                 server.accept().use { laptop ->
                     phone.getOutputStream().write(1)
