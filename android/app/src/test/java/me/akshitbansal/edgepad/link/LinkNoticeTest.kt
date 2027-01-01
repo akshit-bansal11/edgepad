@@ -1,5 +1,6 @@
 package me.akshitbansal.edgepad.link
 
+import me.akshitbansal.edgepad.protocol.ControlId
 import me.akshitbansal.edgepad.protocol.Frame
 import me.akshitbansal.edgepad.protocol.Pin
 import me.akshitbansal.edgepad.protocol.TextKind
@@ -113,5 +114,17 @@ class LinkNoticeTest {
         override fun answerPairing(accepted: Boolean) = Unit
 
         override fun close(closure: LaptopLink.Closure) = Unit
+    }
+
+    @Test
+    fun theNoticeFollowsTheLaptopsPlayFlag() {
+        val desk = laptop("Desk")
+
+        fun playing(flags: Int) = desk.state.take(Frame.StateReport(ControlId.MEDIA_POSITION.id, 0, flags))
+
+        playing(1)
+        assertEquals(true, linkNotice(listOf(desk), desk)?.isPlaying)
+        playing(0)
+        assertEquals(false, linkNotice(listOf(desk), desk)?.isPlaying)
     }
 }

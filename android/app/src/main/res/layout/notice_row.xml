@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The opened connection notification's own row (link/LinkService.kt): what Android's five buttons have no room for. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+  android:layout_width="match_parent"
+  android:layout_height="wrap_content"
+  android:orientation="horizontal">
+
+  <ImageButton
+    android:id="@+id/notice_volume_down"
+    android:layout_width="0dp"
+    android:layout_height="48dp"
+    android:layout_weight="1"
+    android:background="@android:color/transparent"
+    android:contentDescription="@string/notice_volume_down"
+    android:scaleType="center"
+    android:src="@drawable/ic_volume_down"
+    android:tint="@color/notice_icon" />
+  <ImageButton
+    android:id="@+id/notice_mute"
+    android:layout_width="0dp"
+    android:layout_height="48dp"
+    android:layout_weight="1"
+    android:background="@android:color/transparent"
+    android:contentDescription="@string/surface_mute_toggle"
+    android:scaleType="center"
+    android:src="@drawable/ic_volume_mute"
+    android:tint="@color/notice_icon" />
+  <ImageButton
+    android:id="@+id/notice_volume_up"
+    android:layout_width="0dp"
+    android:layout_height="48dp"
+    android:layout_weight="1"
+    android:background="@android:color/transparent"
+    android:contentDescription="@string/notice_volume_up"
+    android:scaleType="center"
+    android:src="@drawable/ic_volume_up"
+    android:tint="@color/notice_icon" />
+</LinearLayout>

@@ -32,4 +32,6 @@
   <color name="tile_teal">#00796B</color>
   <color name="tile_amber">#8F5700</color>
   <color name="tile_grey">#5B6270</color>
+  <!-- The notification's own buttons, on Android's card, which follows the phone's theme and not the app's. -->
+  <color name="notice_icon">#DE000000</color>
 </resources>

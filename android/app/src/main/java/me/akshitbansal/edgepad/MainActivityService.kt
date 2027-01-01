@@ -87,9 +87,20 @@ private fun MainActivity.cameraWanted(): Boolean =
                 CameraConsent.has(applicationContext, it.id)
         }
 
-private fun MainActivity.syncLinkService() {
+internal fun MainActivity.syncLinkService() {
     val kept = settings.stayConnected || RemoteStreams.asks.holdsLink
-    val notice = if (kept) linkNotice(manager.laptops, manager.selected, settings.clipboardSync) else null
+    val notice =
+        if (kept) {
+            linkNotice(
+                manager.laptops,
+                manager.selected,
+                settings.clipboardSync,
+                settings.seekBack,
+                settings.seekForward,
+            )
+        } else {
+            null
+        }
     if (notice == null) {
         if (!serviceUp) return
         serviceUp = false

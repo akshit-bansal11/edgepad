@@ -23,6 +23,7 @@ import me.akshitbansal.edgepad.link.OlderHalf
 import me.akshitbansal.edgepad.link.Target
 import me.akshitbansal.edgepad.link.TcpTransport
 import me.akshitbansal.edgepad.link.Transport
+import me.akshitbansal.edgepad.link.canSeek
 import me.akshitbansal.edgepad.link.net.LinkKeys
 import me.akshitbansal.edgepad.link.olderHalf
 import me.akshitbansal.edgepad.link.promoted
@@ -156,6 +157,9 @@ internal fun MainActivity.linkFrame(
     // The widget and the lock screen follow what plays; both skip a redraw that would show the same thing.
     val titled = frame is Frame.Text && (frame.kind == TextKind.NOW_PLAYING.id || frame.kind == TextKind.APP.id)
     if (titled || (frame is Frame.StateReport && frame.control == ControlId.MEDIA_POSITION.id)) nowPlayingChanged()
+    // The notification's seek buttons come and go with the timeline; its position alone rewrites nothing.
+    val timeline = frame is Frame.Text && frame.kind == TextKind.TIMELINE.id
+    if (timeline && shownNotice?.let { (it.seekBack > 0) != canSeek(laptop.state) } == true) syncLinkService()
     // Admitted as player 2: straight to the gamepad, which goTo keeps it on.
     if (frame is Frame.Text && frame.kind == TextKind.ROLE.id) {
         if (state.guest) {
