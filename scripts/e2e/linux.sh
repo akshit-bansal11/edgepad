@@ -174,7 +174,10 @@ add_by_address() {
     { rec FAIL "$ph-add-by-address" "Add by address not found"; return 1; }
   tap_edit "$ph-address-field" || { rec FAIL "$ph-add-by-address" "address field not found"; return 1; }
   type_address 10.0.2.2
-  tap_text "Connect" "$ph-connect" || { rec FAIL "$ph-add-by-address" "Connect button not found"; return 1; }
+  # Below Android 10 the system writes a dialog's buttons in capitals, and uiautomator reads them so.
+  local connect=Connect
+  [ "$EMU_API" -ge 29 ] || connect=CONNECT
+  tap_text "$connect" "$ph-connect" || { rec FAIL "$ph-add-by-address" "Connect button not found"; return 1; }
   rec PASS "$ph-add-by-address"
 }
 

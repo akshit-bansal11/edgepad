@@ -7,7 +7,9 @@ import android.appwidget.AppWidgetHost
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Intent
+import android.content.IntentFilter
 import android.graphics.Rect
+import android.os.BatteryManager
 import android.os.Bundle
 import android.os.ParcelFileDescriptor
 import android.os.SystemClock
@@ -27,6 +29,7 @@ import me.akshitbansal.edgepad.link.LinkNotice
 import me.akshitbansal.edgepad.link.LinkService
 import me.akshitbansal.edgepad.link.MediaWidget
 import me.akshitbansal.edgepad.link.PhoneStats
+import me.akshitbansal.edgepad.link.PhoneStatsFormat
 import me.akshitbansal.edgepad.link.PublicFiles
 import me.akshitbansal.edgepad.link.SaveAccess
 import me.akshitbansal.edgepad.link.ThermalLevel
@@ -72,7 +75,8 @@ private val TAPS =
  */
 class SmokeRunner : Instrumentation() {
     // The latest one: choosing a language builds the activity again.
-    @Volatile private lateinit var main: MainActivity
+    @Volatile
+    private lateinit var main: MainActivity
 
     override fun callActivityOnCreate(
         activity: Activity,
@@ -237,7 +241,7 @@ class SmokeRunner : Instrumentation() {
     private fun placedClock(manager: AppWidgetManager) {
         val context = targetContext
         val grant = "appwidget grantbind --package ${context.packageName} --user 0"
-        ParcelFileDescriptor.AutoCloseInputStream(uiAutomation.executeShellCommand(grant)).use { it.readBytes() }
+        shell(grant)
         val host = AppWidgetHost(context, 1)
         val id = host.allocateAppWidgetId()
         try {
@@ -260,8 +264,17 @@ class SmokeRunner : Instrumentation() {
         }
     }
 
-    // Android 9 has no thermal status: the battery's temperature stands in for it.
+    // Android 9 has no thermal status: the battery's temperature stands in for it. An emulator may report none, so one
+    // is set first where its battery service takes it, and the level is held to what was then reported.
     private fun heat() {
+        Log.i(TAG, "Setting a temperature: ${shell("dumpsys battery set temp 250")}")
+        Log.i(TAG, shell("dumpsys battery"))
+        SystemClock.sleep(SCREEN_MS)
+        val battery =
+            checkNotNull(targetContext.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))) {
+                "No battery state"
+            }
+        val tenths = battery.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, -1)
         val level =
             onMain {
                 val stats = PhoneStats(targetContext) {}
@@ -269,9 +282,16 @@ class SmokeRunner : Instrumentation() {
                 stats.stop()
                 stats.snapshot.thermal
             }
-        check(level != ThermalLevel.UNKNOWN) { "No thermal state on Android 9" }
-        Log.i(TAG, "Thermal state $level")
+        check(level == PhoneStatsFormat.thermalOf(battery)) { "Thermal state $level at $tenths tenths of a degree" }
+        check(tenths <= 0 || level != ThermalLevel.UNKNOWN) { "No thermal state at $tenths tenths of a degree" }
+        Log.i(TAG, "Thermal state $level at $tenths tenths of a degree")
+        shell("dumpsys battery reset")
     }
+
+    private fun shell(command: String): String =
+        ParcelFileDescriptor.AutoCloseInputStream(uiAutomation.executeShellCommand(command)).use {
+            it.readBytes().decodeToString().trim()
+        }
 
     // Android 9 keeps no language per app: Edgepad's own choice, made on its own row, and taken back.
     private fun language() {

@@ -54,12 +54,13 @@ object PhoneStatsFormat {
             else -> ThermalLevel.UNKNOWN
         }
 
+    // ponytail: these limits are our estimate, and the battery stands in for the phone's own status; tune them if a
+    // real Android 9 phone shows otherwise.
+
     /**
      * The thermal level read from the battery, for Android 9, which has no thermal status: its temperature in tenths of
      * a degree C and whether it reports overheating.
      */
-    // ponytail: these limits are our estimate, and the battery stands in for the phone's own status; tune them if a
-    // real Android 9 phone shows otherwise.
     fun thermalFromBattery(
         tempTenthsC: Int,
         overheat: Boolean,
