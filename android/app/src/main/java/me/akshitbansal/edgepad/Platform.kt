@@ -296,6 +296,19 @@ private fun legacyBarsAndCutout(insets: WindowInsets): Rect =
         maxOf(insets.systemWindowInsetBottom, insets.displayCutout?.safeInsetBottom ?: 0),
     )
 
+/** The navigation bar's room alone, as it stands: 0 while it is hidden. */
+fun WindowInsets.navigationBar(): Rect =
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+        val bar = getInsets(WindowInsets.Type.navigationBars())
+        Rect(bar.left, bar.top, bar.right, bar.bottom)
+    } else {
+        legacyNavigationBar(this)
+    }
+
+@Suppress("DEPRECATION")
+private fun legacyNavigationBar(insets: WindowInsets): Rect =
+    Rect(insets.systemWindowInsetLeft, 0, insets.systemWindowInsetRight, insets.systemWindowInsetBottom)
+
 /** The keyboard's height from Android 11; before that the insets carry no IME type, so this reads 0. */
 fun WindowInsets.imeBottom(): Int =
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) getInsets(WindowInsets.Type.ime()).bottom else 0
