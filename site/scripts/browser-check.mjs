@@ -434,6 +434,9 @@ async function viewportShots(page, code, width) {
   if (width === 1280) {
     const desk = `document.querySelector('img[src*="setup-desk"]')`;
     await show(desk, "center");
+    await page.evaluate(
+      `document.querySelectorAll("img[loading=lazy]").forEach((each) => { each.loading = "eager"; })`,
+    );
     await page.until(
       "the setup photos loading",
       `[...document.querySelectorAll('img[src*="setup-"]')].every((each) => each.complete && each.naturalWidth > 0)`,
