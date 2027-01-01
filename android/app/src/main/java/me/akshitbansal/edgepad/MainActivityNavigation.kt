@@ -134,11 +134,11 @@ internal fun MainActivity.goTo(asked: Screen) {
     val next = if (barred && connected && state.guest) Screen.GAMEPAD else wanted
     // Once: leaving the question unanswered goes on to the controls.
     if (next == Screen.SHARING) sharingDue = false
-    // Settings is a trip from a screen and back: what that screen holds on the laptop is kept while the trip lasts, and
-    // let go when the trip ends anywhere else.
     // Leaving the keyboard, by any route, is the person closing it.
     if (next != Screen.KEYBOARD) textBox.left()
     if (next == Screen.KEYBOARD && screen != Screen.KEYBOARD) settings.typesOnPhoneKeyboard = false
+    // Settings is a trip from a screen and back: what that screen holds on the laptop is kept while the trip lasts, and
+    // let go when the trip ends anywhere else.
     val was = if (inSettings(screen)) settingsReturn else screen
     val willBe = if (inSettings(next)) settingsReturn else next
     // The virtual controller is plugged in for exactly as long as the gamepad is on screen or its settings are. Asked
