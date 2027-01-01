@@ -1,40 +1,79 @@
 <h1 align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/brand/edgepad/edgepad-wordmark-dark.svg"><img src="assets/brand/edgepad/edgepad-wordmark-light.svg" width="360" alt="Edgepad"></picture></h1>
 
-<p align="center">Turn an Android phone into a trackpad, a media remote and a control panel for a Windows, Mac or Linux laptop, over Bluetooth, or Wi-Fi or USB if you choose.</p>
+<p align="center">Turn an Android phone into a trackpad and remote for your laptop.</p>
+
+<p align="center"><a href="https://github.com/akshit-bansal11/edgepad/releases/latest"><b>Download</b></a> · <a href="https://getedgepad.com"><b>Website</b></a> · <a href="https://getedgepad.com/docs"><b>Docs</b></a> · <a href="https://discord.gg/3TmAEYzX5"><b>Discord</b></a></p>
 
 <p align="center">
-<a href="https://github.com/akshit-bansal11/edgepad/actions/workflows/ci.yml"><img src="https://github.com/akshit-bansal11/edgepad/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-<a href="https://github.com/akshit-bansal11/edgepad/releases/latest"><img src="https://img.shields.io/github/v/release/akshit-bansal11/edgepad" alt="Latest release"></a>
-<a href="https://github.com/akshit-bansal11/edgepad/releases"><img src="https://img.shields.io/github/downloads/akshit-bansal11/edgepad/total" alt="Total downloads"></a>
-<a href="https://github.com/akshit-bansal11/edgepad/stargazers"><img src="https://img.shields.io/github/stars/akshit-bansal11/edgepad?style=flat" alt="Stars"></a>
-<a href="LICENSE"><img src="https://img.shields.io/github/license/akshit-bansal11/edgepad" alt="License"></a>
-<a href="https://github.com/akshit-bansal11/edgepad/commits/main"><img src="https://img.shields.io/github/last-commit/akshit-bansal11/edgepad" alt="Last commit"></a>
-<img src="https://img.shields.io/badge/platforms-Android%20%C2%B7%20Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-informational" alt="Platforms: Android, Windows, macOS, Linux">
-<a href="https://getedgepad.com/docs"><img src="https://img.shields.io/badge/docs-getedgepad.com-black" alt="Documentation"></a>
-<a href="https://discord.gg/3TmAEYzX5"><img src="https://img.shields.io/badge/Discord-Join%20our%20server-5865F2?logo=discord&logoColor=white" alt="Join our Discord"></a>
+<a href="https://github.com/akshit-bansal11/edgepad/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/akshit-bansal11/edgepad/ci.yml?branch=main&style=flat-square&label=CI" alt="CI"></a>
+<a href="https://github.com/akshit-bansal11/edgepad/releases/latest"><img src="https://img.shields.io/github/v/release/akshit-bansal11/edgepad?style=flat-square" alt="Latest release"></a>
+<a href="LICENSE"><img src="https://img.shields.io/github/license/akshit-bansal11/edgepad?style=flat-square" alt="Licence"></a>
+<img src="https://img.shields.io/badge/platforms-Android%20%C2%B7%20Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-informational?style=flat-square" alt="Platforms: Android, Windows, macOS, Linux">
+<a href="https://getedgepad.com/docs"><img src="https://img.shields.io/badge/docs-getedgepad.com-black?style=flat-square" alt="Documentation"></a>
 </p>
+
+<div align="center">
+<details>
+<summary>Read this in 14 other languages</summary>
 
 <p align="center"><a href="README.md">English</a> · <a href="docs/readme/README.ar.md">العربية</a> · <a href="docs/readme/README.de.md">Deutsch</a> · <a href="docs/readme/README.es.md">Español</a> · <a href="docs/readme/README.fr.md">Français</a> · <a href="docs/readme/README.hi.md">हिन्दी</a> · <a href="docs/readme/README.it.md">Italiano</a> · <a href="docs/readme/README.ja.md">日本語</a> · <a href="docs/readme/README.ko.md">한국어</a> · <a href="docs/readme/README.nl.md">Nederlands</a> · <a href="docs/readme/README.pl.md">Polski</a> · <a href="docs/readme/README.pt-BR.md">Português (Brasil)</a> · <a href="docs/readme/README.ru.md">Русский</a> · <a href="docs/readme/README.tr.md">Türkçe</a> · <a href="docs/readme/README.zh-CN.md">简体中文</a></p>
 
+</details>
+</div>
+
 <p align="center"><a href="https://getedgepad.com/#demo"><img src="assets/demo-poster.jpg" width="880" alt="The Edgepad demo: a phone as a trackpad, dials and controls for a laptop. Watch it on the website."></a></p>
 
-## Why Edgepad
+<p align="center"><a href="https://getedgepad.com/#demo"><b>▶ Watch the demo</b></a></p>
 
-It is for the times the laptop is across the room rather than under your hands: plugged into a television, docked on a desk you are not sitting at, parked somewhere a mouse dongle will not reach. The alternatives are a remote app that only sends media keys, or a remote-desktop app that wants an account and a network round trip to change the volume. Edgepad is neither: it can show the laptop's screen on the phone when you ask for it, and everything else works without it. The phone and the laptop pair once, the way a headset does, and after that they talk directly: no account, no service in between, and over Bluetooth no Wi-Fi at all. The cost is Bluetooth's own: both ends need it, and its reach is short. Wi-Fi and USB connections are optional, off until you turn them on, and use a one-time code; screens and cameras need one of them.
+## What it does
 
-> [!WARNING]
-> **Mac and Linux are still in testing. Please use them at your own risk.** The Windows app is the one that has been run on a real laptop; the Mac app has been compiled and unit-tested in CI, and the Linux app has not been seen working on a Linux laptop yet. Expect rough edges, and report what you find.
+Edgepad turns an Android phone into a trackpad, a media remote and a control panel for a Windows, Mac or Linux laptop. It is for the times the laptop is across the room: plugged into a television, docked on a desk you are not sitting at, or somewhere a mouse dongle will not reach. The two pair once and then talk directly, over Bluetooth, or over Wi-Fi or USB if you choose, with no account and no service in between.
 
-## Features
+<table>
+<tr>
+<td width="50%" valign="top">
+<img src="assets/readme/trackpad.svg" width="28" height="28" alt=""><br>
+<b>Trackpad and dials</b><br>
+Move, click, scroll and pinch, with dials in the corners for volume, brightness and more.
+</td>
+<td width="50%" valign="top">
+<img src="assets/readme/keyboard.svg" width="28" height="28" alt=""><br>
+<b>Keyboard, gamepad and macros</b><br>
+Type on a full keyboard, play with a gamepad, and open programs or web addresses with a button.
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<img src="assets/readme/screens.svg" width="28" height="28" alt=""><br>
+<b>Screens both ways</b><br>
+The laptop's screen on the phone, or the phone's screen on a Windows laptop, over Wi-Fi or USB.
+</td>
+<td width="50%" valign="top">
+<img src="assets/readme/webcam.svg" width="28" height="28" alt=""><br>
+<b>Phone as a webcam</b><br>
+Choose Edgepad Camera in Zoom, Meet, Teams or OBS on Windows, over Wi-Fi or USB.
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<img src="assets/readme/clipboard.svg" width="28" height="28" alt=""><br>
+<b>Clipboard and files</b><br>
+Share copied text and images, and send files or whole folders either way.
+</td>
+<td width="50%" valign="top">
+<img src="assets/readme/stats.svg" width="28" height="28" alt=""><br>
+<b>Stats and widgets</b><br>
+See the laptop's and the phone's load, and put a clock and system numbers behind the trackpad.
+</td>
+</tr>
+</table>
 
-- **The control surface:** Corner rulers · Trackpad and gestures · Media · Live state
-- **Controls:** Keyboard and Type text · Gamepad · Macros · Annotate and sign · Capture
-- **Sharing:** Shared clipboard · Clipboard history · Share > Edgepad · Send files · Update in place
-- **Presenting and moving:** Presenter and laser pointer · Air mouse · Floating dials · App profiles · Two gamepads
-- **Screens and cameras:** Laptop screen on the phone · Phone screen on the laptop · Phone as a webcam · Laptop camera on the phone
-- **On the phone:** Stats · Trackpad widgets · Power · Quick Settings tile · Laptop notifications
-- **For developers (optional, off until connected):** Developer screen
-- **And:** 15 languages · What Edgepad uses · Security levels · Light or dark, upright or sideways
+<details>
+<summary><b>Why not another remote app</b></summary>
+
+The alternatives are a remote app that only sends media keys, or a remote-desktop app that wants an account and a network round trip to change the volume. Edgepad is neither: it can show the laptop's screen on the phone when you ask for it, and everything else works without it. The phone and the laptop pair once, the way a headset does, and over Bluetooth they need no Wi-Fi at all. The cost is Bluetooth's own: both ends need it, and its reach is short. Wi-Fi and USB connections are optional, off until you turn them on, and use a one-time code; screens and cameras need one of them.
+
+</details>
 
 <details>
 <summary><b>All features</b></summary>
@@ -115,39 +154,97 @@ The desk Edgepad is built at. The phone stands in the keyboard's slot with the v
 
 ## Proof
 
-**▶ [Canal WINchester: "MEU CELULAR AGORA CONTROLA TUDO NO MEU PC!"](https://www.youtube.com/watch?v=WMgWtFNndXM)** (YouTube, in Portuguese)
+<p align="center">
+<a href="https://github.com/akshit-bansal11/edgepad/releases"><img src="https://img.shields.io/github/downloads/akshit-bansal11/edgepad/total?style=for-the-badge&color=2B87E8&labelColor=1F2328&label=total%20downloads" alt="Total downloads"></a>
+<a href="https://github.com/akshit-bansal11/edgepad/releases/latest"><img src="https://img.shields.io/github/downloads/akshit-bansal11/edgepad/latest/total?style=for-the-badge&color=2B87E8&labelColor=1F2328&label=latest%20release" alt="Downloads of the latest release"></a>
+<a href="https://github.com/akshit-bansal11/edgepad/stargazers"><img src="https://img.shields.io/github/stars/akshit-bansal11/edgepad?style=for-the-badge&color=2B87E8&labelColor=1F2328&label=stars" alt="Stars"></a>
+<a href="https://github.com/akshit-bansal11/edgepad/forks"><img src="https://img.shields.io/github/forks/akshit-bansal11/edgepad?style=for-the-badge&color=2B87E8&labelColor=1F2328&label=forks" alt="Forks"></a>
+<a href="https://github.com/akshit-bansal11/edgepad/graphs/contributors"><img src="https://img.shields.io/github/contributors/akshit-bansal11/edgepad?style=for-the-badge&color=2B87E8&labelColor=1F2328&label=contributors" alt="Contributors"></a>
+<a href="#measurements"><img src="https://img.shields.io/badge/over%20USB-7%20ms-2B87E8?style=for-the-badge&labelColor=1F2328" alt="7 ms response over USB, see the measurements"></a>
+</p>
+
+### Video review
+
+<table>
+<tr>
+<td width="50%" valign="middle">
+<a href="https://www.youtube.com/watch?v=WMgWtFNndXM"><img src="https://i.ytimg.com/vi/WMgWtFNndXM/hqdefault.jpg" width="320" alt="Thumbnail of Canal WINchester's video about Edgepad"></a>
+</td>
+<td width="50%" valign="middle">
+<sub>Video review</sub><br>
+<a href="https://www.youtube.com/watch?v=WMgWtFNndXM"><b>"MEU CELULAR AGORA CONTROLA TUDO NO MEU PC!"</b></a><br>
+Canal WINchester on YouTube, in Portuguese<br><br>
+<a href="https://www.youtube.com/watch?v=WMgWtFNndXM"><b>Watch the video</b></a>
+</td>
+</tr>
+</table>
+
+### What daily users say
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+<img src="https://github.com/HaujetZhao.png?size=96" width="48" height="48" alt="Haujet Zhao"><br>
+<b>Haujet Zhao</b> (<a href="https://github.com/HaujetZhao">@HaujetZhao</a>)<br>
+★★★★★ <a href="https://github.com/akshit-bansal11/edgepad/issues/63#issuecomment-6854915197">5/5</a>
 
 > For years I looked for a way to sync the clipboard between my phone and my laptop over Bluetooth, and never found one I was happy with — until Edgepad. It treats the Bluetooth link as a first-class part of the product, and the features built on top of it are inventive, genuinely useful, and put together in a way that feels coherent and looks good. It went far beyond what I expected.
->
-> ★★★★★ 5/5 — [@HaujetZhao](https://github.com/HaujetZhao), a daily user ([source](https://github.com/akshit-bansal11/edgepad/issues/63#issuecomment-6854915197))
+
+</td>
+<td width="50%" valign="top">
+
+<img src="https://github.com/nitesh28688.png?size=96" width="48" height="48" alt="Nitesh"><br>
+<b>Nitesh</b> (<a href="https://github.com/nitesh28688">@nitesh28688</a>)<br>
+&nbsp;
 
 > Thanks, this is a good app. My laptop keyboard died and this is now the only way I can use my PC, so I'm in it every day. I was going to make my own app for copying between my phone and PC. Luckily I don't have to. You are way better than Unified Remote.
->
-> — Nitesh ([@nitesh28688](https://github.com/nitesh28688)), a daily user
+
+</td>
+</tr>
+</table>
+
+<a id="measurements"></a>
+
+### Measured
 
 Measured on 24 December 2026 with one Samsung Galaxy M42 5G (Android 13) and one Windows 11 laptop, a 5.6.1 test build, phone on 2.4 GHz Wi-Fi.
 
-| | USB | Wi-Fi | Bluetooth |
-| --- | --- | --- | --- |
-| Response time there and back, median (range) | 7 ms (6-7) | ~11 ms (5-27) | 33 ms (29-44) |
-| Reconnecting after a tap | under 0.5 s | under 0.5 s | about 0.5 s |
+| Link | Response there and back, median (range) | Reconnecting after a tap |
+| --- | --- | --- |
+| USB | 7 ms (6-7) | under 0.5 s |
+| Wi-Fi | ~11 ms (5-27) | under 0.5 s |
+| Bluetooth | 33 ms (29-44) | about 0.5 s |
 
 The phone app opens in about 0.22 s and used 51-65 MB of memory while connected. One phone and one laptop, so yours will differ.
 
 **Featured on:** [Aura++](https://auraplusplus.com/projects/edgepad) · [ScrollLaunch](https://www.scrolllaunch.com/products/edgepad?ref=badge)
 
+> [!WARNING]
+> **Mac and Linux are still in testing, so use them at your own risk.** Only the Windows app has been run on a real laptop (the Mac app is compiled and unit-tested in CI, and the Linux app has not been seen working on a Linux laptop), so expect rough edges and report what you find.
+
 ## Install
 
 Get both apps from the [latest release](https://github.com/akshit-bansal11/edgepad/releases/latest), under **Assets**. Each file is named for its release. **Install the phone and the laptop app from the same release:** the two refuse each other at the handshake when their protocol versions differ, and say so.
 
-| Where | Needs | Download | Note |
-| --- | --- | --- | --- |
-| Phone | Android 9 or later | `Edgepad-<version>.apk` | Allow installing from this source. Later releases install over it, and the app can fetch them itself. |
-| Windows laptop | Windows 10 version 2004 or later, 64-bit | `Edgepad-<version>-setup.exe` | Installer, no administrator rights needed. `Edgepad-<version>.exe` is the same app as one portable file. Not code-signed, so SmartScreen asks: **More info**, then **Run anyway**. |
-| Mac laptop | macOS 13 or later | `Edgepad-<version>-mac.zip` | Apple Silicon and Intel. Ad hoc signed, not notarised: **Open Anyway** in System Settings. In testing. |
-| Linux laptop | 64-bit, BlueZ, systemd-logind | `Edgepad-<version>-linux-x64.tar.gz`, or `-linux-arm64.tar.gz` on an ARM laptop | Run `install.sh` as root, then log out and back in once. In testing; the arm64 build has not been run on a device. |
+| Platform | Needs | Note |
+| --- | --- | --- |
+| **Phone**<br>[Download](https://github.com/akshit-bansal11/edgepad/releases/latest) | Android 9 or later | `.apk`. Allow installing from this source. |
+| **Windows**<br>[Download](https://github.com/akshit-bansal11/edgepad/releases/latest) | Windows 10 version 2004 or later, 64-bit | `-setup.exe`. SmartScreen asks: **More info**, then **Run anyway**. |
+| **Mac**<br>[Download](https://github.com/akshit-bansal11/edgepad/releases/latest) | macOS 13 or later | `-mac.zip`. In testing. |
+| **Linux**<br>[Download](https://github.com/akshit-bansal11/edgepad/releases/latest) | 64-bit, BlueZ, systemd-logind | `.tar.gz`. In testing. |
+
+<details>
+<summary><b>Verify a download and other notes</b></summary>
+
+- **Phone:** `Edgepad-<version>.apk`. Later releases install over it, and the app can fetch them itself.
+- **Windows:** `Edgepad-<version>-setup.exe` is the installer, no administrator rights needed. `Edgepad-<version>.exe` is the same app as one portable file. It is not code-signed, so SmartScreen asks.
+- **Mac:** `Edgepad-<version>-mac.zip`, for Apple Silicon and Intel. Ad hoc signed, not notarised: **Open Anyway** in System Settings.
+- **Linux:** `Edgepad-<version>-linux-x64.tar.gz`, or `-linux-arm64.tar.gz` on an ARM laptop. Run `install.sh` as root, then log out and back in once. The arm64 build has not been run on a device.
 
 Releases also carry `SHA256SUMS.txt`, and `gh attestation verify <file> --repo akshit-bansal11/edgepad` checks that a file was built by this repository's release workflow. GitHub documents this kind of attestation as SLSA Build Level 2 provenance; the release workflow checks it before publishing. Full steps for every platform, the optional ViGEmBus gamepad driver and the Linux requirements are in the [user guide](docs/USER-GUIDE.md#install).
+
+</details>
 
 ## Quick start
 
@@ -158,6 +255,15 @@ Releases also carry `SHA256SUMS.txt`, and `gh attestation verify <file> --repo a
 5. Use the corners and the trackpad. The phone remembers the laptop and reconnects when the app opens.
 
 More on connecting, Wi-Fi and USB, and what to do when the laptop ignores the phone is in the [user guide](docs/USER-GUIDE.md).
+
+## Privacy and security
+
+- Only a phone that is paired with the laptop and that you answer **Trust** for is admitted. Every trusted phone has full keyboard-level control of the laptop, unless it is limited to player 2 (a gamepad and nothing else), so trust only your own.
+- An optional PIN, set on the laptop only, adds a lock-out against guessing ([levels and the PIN](docs/USER-GUIDE.md#security-levels-and-the-pin)).
+- There is no server, no account and no telemetry. The laptop goes online for the update check (which you can turn off), a speed test you tap, and the icon of a web-address macro. Every permission, data flow and internet host is listed in [docs/DATA-AND-PERMISSIONS.md](docs/DATA-AND-PERMISSIONS.md).
+- The boundaries and the known limits are in [SECURITY.md](SECURITY.md). Report a hole privately, as it describes.
+
+## Go further
 
 <details>
 <summary><b>How it works</b></summary>
@@ -301,16 +407,14 @@ Releases are built and published by the maintainer; [CHANGELOG.md](CHANGELOG.md)
 
 ## Documentation
 
-- [docs/USER-GUIDE.md](docs/USER-GUIDE.md)
-- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
-- [docs/PROTOCOL.md](docs/PROTOCOL.md)
-- [docs/DEVELOPING.md](docs/DEVELOPING.md)
-- [docs/DATA-AND-PERMISSIONS.md](docs/DATA-AND-PERMISSIONS.md)
-- [getedgepad.com/docs](https://getedgepad.com/docs)
-
-## Security
-
-Only a phone that is paired with the laptop can connect, and only a phone you answer **Trust** for is admitted. Every trusted phone has full keyboard-level control of the laptop, unless it is limited to player 2 (a gamepad and nothing else), so trust only your own. An optional PIN, set on the laptop only, adds a lock-out against guessing. There is no server, no account and no telemetry. Every permission, data flow and internet host is listed in [docs/DATA-AND-PERMISSIONS.md](docs/DATA-AND-PERMISSIONS.md). The boundaries and the known limits are in [SECURITY.md](SECURITY.md) (report a hole privately, as it describes); the levels and the PIN are explained in the [user guide](docs/USER-GUIDE.md#security-levels-and-the-pin).
+| Read | For |
+| --- | --- |
+| [User guide](docs/USER-GUIDE.md) | Installing, connecting and using Edgepad |
+| [Architecture](docs/ARCHITECTURE.md) | The apps, their threads and the trust model |
+| [Protocol](docs/PROTOCOL.md) | The wire format |
+| [Developing](docs/DEVELOPING.md) | Repository layout, gates, local runs and tests |
+| [Data and permissions](docs/DATA-AND-PERMISSIONS.md) | Every permission, data flow and internet host |
+| [getedgepad.com/docs](https://getedgepad.com/docs) | The online documentation |
 
 ## Contributing
 
