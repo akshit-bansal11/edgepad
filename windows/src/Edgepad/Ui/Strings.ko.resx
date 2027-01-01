@@ -1224,4 +1224,7 @@ Wi-Fi 및 USB 페어링을 등록 해제하지 못했어요. 파일을 삭제하
   <data name="Window_SoundFailed" xml:space="preserve">
     <value>휴대전화 소리를 Bluetooth로 연결할 수 없습니다. 두 기기 모두 Bluetooth가 켜져 있는지 확인하세요.</value>
   </data>
+  <data name="Balloon_ShotNeedsClipboard" xml:space="preserve">
+    <value>휴대전화로 보내려면 ‘클립보드 공유’를 켜세요.</value>
+  </data>
 </root>

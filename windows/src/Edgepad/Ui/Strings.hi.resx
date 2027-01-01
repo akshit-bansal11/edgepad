@@ -1224,4 +1224,7 @@
   <data name="Window_SoundFailed" xml:space="preserve">
     <value>फ़ोन की आवाज़ Bluetooth से जुड़ नहीं सकी। देखें कि दोनों पर Bluetooth चालू है।</value>
   </data>
+  <data name="Balloon_ShotNeedsClipboard" xml:space="preserve">
+    <value>इसे अपने फ़ोन पर भेजने के लिए क्लिपबोर्ड शेयर करें चालू करें।</value>
+  </data>
 </root>

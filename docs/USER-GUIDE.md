@@ -144,11 +144,11 @@ The Annotate toolbar also has the **eraser**, which removes every stroke your fi
 
 #### Capture
 
-Capture presses the laptop's own screenshot shortcut; the phone has a trackpad under the buttons to drag out the region. **Save to: Laptop | Phone** chooses where the file ends up: with Phone, the laptop sends what its own tool just saved and deletes its copy only once the phone has saved it (Pictures/Edgepad or Movies/Edgepad) with a matching SHA-256. Images over 50 MB and videos over 200 MB stay on the laptop. Unverified on real laptops.
+Capture presses the laptop's own screenshot shortcut; the phone has a trackpad under the buttons to drag out the region. **Save to: Laptop | Phone** chooses where the file ends up: with Phone, the laptop sends what its own tool just saved and deletes its copy only once the phone has saved it (Pictures/Edgepad or Movies/Edgepad) with a matching SHA-256. Images over 50 MB and videos over 200 MB stay on the laptop. On Windows 10 a region shot only reaches the clipboard, so it is sent only with Share clipboard on. Unverified on real laptops.
 
 | | Region | Whole screen | Recording |
 | --- | --- | --- | --- |
-| Windows | Win+Shift+S | PrtScn | Windows 11: Win+Shift+R; Windows 10: Win+Alt+R, the Game Bar records the window in front (unverified) |
+| Windows | Win+Shift+S | PrtScn; Windows 10: Win+PrtScn | Windows 11: Win+Shift+R; Windows 10: Win+Alt+R, the Game Bar records the window in front (unverified) |
 | Mac | Cmd+Shift+4 | Cmd+Shift+3 | Cmd+Shift+5 |
 | Linux | Print | Print | Ctrl+Shift+Alt+R on GNOME, Meta+Alt+R on KDE (unverified) |
 

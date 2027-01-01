@@ -1224,4 +1224,7 @@ Die vertrauten Handys wurden vergessen, aber die PIN konnte nicht zurückgesetzt
   <data name="Window_SoundFailed" xml:space="preserve">
     <value>Der Ton des Telefons konnte nicht über Bluetooth verbunden werden. Prüfe, ob Bluetooth auf beiden eingeschaltet ist.</value>
   </data>
+  <data name="Balloon_ShotNeedsClipboard" xml:space="preserve">
+    <value>Aktiviere „Zwischenablage teilen“, um dies an dein Telefon zu senden.</value>
+  </data>
 </root>

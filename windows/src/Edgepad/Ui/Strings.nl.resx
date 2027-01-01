@@ -1205,4 +1205,7 @@
   <data name="Window_SoundFailed" xml:space="preserve">
     <value>Het geluid van de telefoon kon niet via Bluetooth worden verbonden. Controleer of Bluetooth op beide aanstaat.</value>
   </data>
+  <data name="Balloon_ShotNeedsClipboard" xml:space="preserve">
+    <value>Zet Klembord delen aan om dit naar je telefoon te sturen.</value>
+  </data>
 </root>

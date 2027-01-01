@@ -1224,4 +1224,7 @@ Os celulares confiáveis foram esquecidos, mas não foi possível redefinir o PI
   <data name="Window_SoundFailed" xml:space="preserve">
     <value>Não foi possível conectar o som do telefone por Bluetooth. Verifique se o Bluetooth está ligado nos dois.</value>
   </data>
+  <data name="Balloon_ShotNeedsClipboard" xml:space="preserve">
+    <value>Ative Compartilhar área de transferência para enviar isto ao seu telefone.</value>
+  </data>
 </root>

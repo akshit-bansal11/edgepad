@@ -1214,4 +1214,7 @@ Güvenilen telefonlar unutuldu ama PIN sıfırlanamadı: bir ayar dosyası kald�
   <data name="Window_SoundFailed" xml:space="preserve">
     <value>Telefonun sesi Bluetooth üzerinden bağlanamadı. İkisinde de Bluetooth’un açık olduğunu kontrol edin.</value>
   </data>
+  <data name="Balloon_ShotNeedsClipboard" xml:space="preserve">
+    <value>Bunu telefonunuza göndermek için Panoyu paylaş’ı açın.</value>
+  </data>
 </root>

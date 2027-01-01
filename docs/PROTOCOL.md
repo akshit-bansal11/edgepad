@@ -142,7 +142,7 @@ The laptop deletes its copy only after a FILE_RESULT of 0 that arrives after its
 | SIGN_BEGIN | 50 | opens a signing surface that shows nothing on the laptop and accepts only the pen tool |
 | SIGN_SAVE | 51 | exports the strokes as a signature image, then answers with TEXT 11 |
 | CAPTURE_REGION | 52 | Win+Shift+S, the Snipping Tool's region capture |
-| CAPTURE_SCREEN | 53 | PrtScn, the whole screen |
+| CAPTURE_SCREEN | 53 | PrtScn, the whole screen; Windows 10: Win+PrtScn, which saves a file too |
 | CAPTURE_RECORD | 54 | Windows 11: Win+Shift+R, the Snipping Tool's screen recording, **unverified**. Windows 10: Win+Alt+R, the Game Bar records the window in front and the same press stops it, **unverified** |
 | CAPTURE_CANCEL | 55 | Escape, only while a capture overlay opened by REGION or RECORD may still be open (8 seconds); otherwise nothing. Sent when the phone leaves its capture screen |
 | APPS_LIST | 56 | sends the apps it could add as a macro, as BLOB kind 2 and then a kind 3 icon each; only for a laptop that named `apps` in TEXT 9 |

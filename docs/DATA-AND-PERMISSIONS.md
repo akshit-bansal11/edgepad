@@ -62,7 +62,7 @@ From the laptop to this phone:
 - **The laptop's screen and camera.** Video, only while you view it on the phone; the camera only while its owner's switch is on. Over Wi-Fi or USB, never Bluetooth. Not recorded or stored.
 - **The laptop's sound.** Everything a Windows laptop's default output is playing, other programs included, only while you view its screen and have turned sound on at the phone, never while the laptop is locked. The laptop's speakers are muted meanwhile. Never its microphone. Over Wi-Fi or USB, never Bluetooth. Not recorded or stored.
 - **Macros and apps.** Macro names and icons, and a list of apps you can add as a macro. Never the paths or commands behind them.
-- **Captures and files.** A screenshot or recording only if you chose Save to Phone, and files you send from the laptop.
+- **Captures and files.** A screenshot or recording only if you chose Save to Phone, and files you send from the laptop. A shot that is only on the laptop's clipboard is sent only while Share clipboard is on.
 - **Clipboard and notifications.** Copied text or an image if clipboard sharing is on, and the laptop's notifications (app, title, short text) if both notification switches are on. Never logged.
 - **The laptop's hardware address.** Only while the laptop's wake option is on, and only over Wi-Fi or USB, never Bluetooth. The phone keeps it beside the saved laptop to send the wake signal, and Forget deletes it. On Windows, turning the option on changes the network adapters' wake setting once, behind Windows' administrator prompt, and turning it off puts the setting back.
 - **Dashboards.** While a dashboard page is open: computer load and disk use, AI session names and states, and AI usage and limits.

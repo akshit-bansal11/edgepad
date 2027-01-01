@@ -18,6 +18,9 @@ internal sealed partial class Session
     /// <summary>The tray's thread, for what a stream shows on screen.</summary>
     internal SynchronizationContext? Ui { get; set; }
 
+    /// <summary>Tells the person here that the shot the phone asked for needs Share clipboard. Any thread.</summary>
+    internal Action? ShotNeedsClipboard { get; set; }
+
     /// <summary>
     /// Makes <paramref name="socket"/> this session's media socket for <paramref name="kind"/>; false when the session has
     /// ended or does not offer the stream. One already held is closed.

@@ -1224,4 +1224,7 @@ Les téléphones approuvés ont été oubliés, mais le code PIN n’a pas pu ê
   <data name="Window_SoundFailed" xml:space="preserve">
     <value>Le son du téléphone n’a pas pu être connecté par Bluetooth. Vérifiez que le Bluetooth est activé sur les deux.</value>
   </data>
+  <data name="Balloon_ShotNeedsClipboard" xml:space="preserve">
+    <value>Activez Partager le presse-papiers pour envoyer ceci à votre téléphone.</value>
+  </data>
 </root>

@@ -51,6 +51,9 @@ internal sealed class CaptureToPhone(ICaptureFolders folders, Action<Frame> send
     /// <summary>The owner lets phones see this screen; asked at the press and again before anything is sent.</summary>
     internal Func<bool> ScreenAllowed { get; init; } = () => true;
 
+    /// <summary>Told of each capture pressed that is to go to the phone.</summary>
+    internal Action<ActionId> Asked { get; init; } = _ => { };
+
     public const int TickMs = 20;
     public const int ChunksPerTick = 16;
     public const int BusyChunksPerTick = 2;
@@ -151,6 +154,7 @@ internal sealed class CaptureToPhone(ICaptureFolders folders, Action<Frame> send
             return false;
         }
 
+        Asked(capture);
         var token = StartWatch(recording ? RecordingWindowMs : ScreenshotWindowMs, overlay: !recording);
         var settled = recording ? RecordingSettledPolls : ScreenshotSettledPolls;
         var toggled = recording && folders.RecordToggles;

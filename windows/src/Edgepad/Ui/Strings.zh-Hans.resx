@@ -1224,4 +1224,7 @@ Wi-Fi 和 USB 配对未能忘记：它们的文件无法删除或清空。Edgepa
   <data name="Window_SoundFailed" xml:space="preserve">
     <value>无法通过蓝牙连接手机声音。请确认两者的蓝牙都已开启。</value>
   </data>
+  <data name="Balloon_ShotNeedsClipboard" xml:space="preserve">
+    <value>请开启“共享剪贴板”，才能将此截图发送到手机。</value>
+  </data>
 </root>

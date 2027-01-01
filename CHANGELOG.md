@@ -14,7 +14,7 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 - **The app's language can be chosen in Edgepad on Android 9 to 12 too**, under Settings > Appearance. Before, it needed Android 13.
 - **A keyboard of Edgepad's own for typing from the laptop on Android 9 to 12**, off until you turn it on under Control from the laptop: Enter, Tab and password fields work through it.
 - **The sound of an Android 9 phone on a Windows laptop**, over Bluetooth: pair the two in Windows' Bluetooth settings, then press the speaker button on the phone's window.
-- **Screen recording and screenshots from the phone's Capture page work on Windows 10**: Record starts and stops Windows' Game Bar on the window in front, saved in Videos\Captures, and a screenshot reaches the phone with Share clipboard off too.
+- **Screen recording and screenshots from the phone's Capture page work on Windows 10**: Record starts and stops Windows' Game Bar on the window in front, saved in Videos\Captures, and Full screen is saved as a file (Win+PrtScn). Region only reaches the clipboard there, so it is sent with Share clipboard on, and the laptop says so when it is off.
 - **Notifications from the phone opens the action centre on Windows 10** (Win+A) instead of doing nothing.
 - **On Android 9 and 10 the phone asks its panel for the view's frame rate too**, as it does from Android 11.
 - **Mirror and Camera** are tiles on Controls. Camera takes a photo of the laptop's camera into Pictures/Edgepad and records it into Movies/Edgepad, without sound. The bar over the laptop's screen hides after 3 seconds; swipe down from the top to bring it back.

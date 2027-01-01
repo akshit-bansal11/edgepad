@@ -1224,4 +1224,7 @@ Wi-FiとUSBのペアリングの登録を解除できませんでした。ファ
   <data name="Window_SoundFailed" xml:space="preserve">
     <value>スマートフォンの音声を Bluetooth で接続できませんでした。両方で Bluetooth がオンになっているか確認してください。</value>
   </data>
+  <data name="Balloon_ShotNeedsClipboard" xml:space="preserve">
+    <value>これをスマートフォンに送るには「クリップボードを共有」をオンにしてください。</value>
+  </data>
 </root>

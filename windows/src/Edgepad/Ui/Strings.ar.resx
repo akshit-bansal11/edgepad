@@ -1224,4 +1224,7 @@
   <data name="Window_SoundFailed" xml:space="preserve">
     <value>تعذّر توصيل صوت الهاتف عبر Bluetooth. تأكد من تشغيل Bluetooth على الجهازين.</value>
   </data>
+  <data name="Balloon_ShotNeedsClipboard" xml:space="preserve">
+    <value>فعّل «مشاركة الحافظة» لإرسال هذا إلى هاتفك.</value>
+  </data>
 </root>

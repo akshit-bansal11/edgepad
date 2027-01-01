@@ -233,6 +233,10 @@ internal sealed class WindowsPlatform(
     /// <summary>The one choice between Windows 10's shortcuts and Windows 11's, by build number.</summary>
     internal static bool IsWindows11(int build) => build >= 22000;
 
+    // Windows 10's region capture only fills the clipboard, which goes to a phone only while it is shared.
+    internal static bool ShotCannotBeSent(ActionId id, int build, bool shareClipboard) =>
+        id == ActionId.CaptureRegion && !IsWindows11(build) && !shareClipboard;
+
     // Win+N is Windows 11's; Windows 10's action centre is Win+A.
     internal static Keys[] NotificationChord(int build) => [Keys.LWin, IsWindows11(build) ? Keys.N : Keys.A];
 
@@ -242,9 +246,10 @@ internal sealed class WindowsPlatform(
     /// </summary>
     internal static Keys[] CaptureChord(ActionId id, int build) => id switch
     {
-        // Windows' own Snipping Tool, which is why there is no capture code of ours to maintain.
+        // Windows' own tools, which is why there is no capture code of ours to maintain.
         ActionId.CaptureRegion => [Keys.LWin, Keys.ShiftKey, Keys.S],
-        ActionId.CaptureScreen => [Keys.PrintScreen],
+        // Windows 10's PrtScn only fills the clipboard; with the Windows key it saves a file too.
+        ActionId.CaptureScreen => IsWindows11(build) ? [Keys.PrintScreen] : [Keys.LWin, Keys.PrintScreen],
         // Windows 11's Snipping Tool records a region. Windows 10's does not, so its Game Bar records the window in
         // front, and the same chord stops it.
         ActionId.CaptureRecord => IsWindows11(build) ? [Keys.LWin, Keys.ShiftKey, Keys.R] : [Keys.LWin, Keys.Menu, Keys.R],

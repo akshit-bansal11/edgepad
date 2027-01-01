@@ -1224,4 +1224,7 @@
   <data name="Window_SoundFailed" xml:space="preserve">
     <value>Не удалось подключить звук телефона по Bluetooth. Проверьте, что Bluetooth включён на обоих устройствах.</value>
   </data>
+  <data name="Balloon_ShotNeedsClipboard" xml:space="preserve">
+    <value>Включите «Общий буфер обмена», чтобы отправить это на телефон.</value>
+  </data>
 </root>

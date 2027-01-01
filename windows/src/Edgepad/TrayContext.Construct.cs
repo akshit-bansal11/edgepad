@@ -306,6 +306,7 @@ internal sealed partial class TrayContext
             onFileArrived: path => PostReceiveEnd(() => OnReceived(path)),
             onFileProgress: PostReceiveProgress,
             onFileSaving: () => PostReceiveEnd(OnReceiveSaving),
+            onShotNeedsClipboard: () => ui.Post(_ => Balloon(Strings.Balloon_ShotNeedsClipboard, ToolTipIcon.Info), null),
             onFileFailed: (name, code) => PostReceiveEnd(() => OnReceiveFailed(name, code)),
             integrations: integrations,
             onTransferPaused: OnTransferPaused,
