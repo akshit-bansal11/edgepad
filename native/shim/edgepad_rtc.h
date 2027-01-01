@@ -24,7 +24,10 @@
 #define EP_MAX_SDP 4096
 #define EP_MAX_LABEL 32
 #define EP_MAX_CHANNELS 16
+// What may wait unread, each message counted with 64 bytes of overhead: on one channel, and on a peer's channels
+// together. Going over either, or over EP_MAX_CHANNELS, or a text or empty message, closes the peer.
 #define EP_MAX_QUEUE (8 * 1024 * 1024)
+#define EP_MAX_PEER_QUEUE (16 * 1024 * 1024)
 
 #ifdef __cplusplus
 extern "C" {
@@ -40,6 +43,9 @@ EP_API int ep_peer_accept_answer(int peer, const char* sdp, int sdp_len);
 // 1 when the connection failed or ended, 0 while it may still work.
 EP_API int ep_peer_failed(int peer);
 EP_API void ep_peer_close(int peer);
+// Peer and channel handles not yet freed. A channel counts against EP_MAX_CHANNELS until its handle is freed: by
+// ep_channel_close, or by itself when it ends before ep_channel_accept gave it out.
+EP_API int ep_handles(void);
 
 // lifetime_ms 0: reliable and ordered. Above 0: unordered, dropped after that long.
 EP_API int ep_channel_new(int peer, const char* label, int label_len, int lifetime_ms);

@@ -1,14 +1,15 @@
 # Builds the direct connection's library (native/shim over libdatachannel and Mbed TLS, both static inside it) and its
 # two-peer test, from the pinned sources in native/sources.txt.
 #
-#   pwsh scripts/build-native.ps1 -Target win-x64|arm64-v8a|armeabi-v7a|x86_64
+#   pwsh scripts/build-native.ps1 -Target win-x64|arm64-v8a|armeabi-v7a|x86_64|linux-asan
 #
 # Results go to native/out/<target>/dist. The library is also copied to where its app packs it: the Windows project's
-# desktop folder, or jniLibs for the two phone ABIs (x86_64 is for the emulator test only and is not shipped).
+# desktop folder, or jniLibs for the two phone ABIs (x86_64 is for the emulator test only, linux-asan for the test
+# under AddressSanitizer on a Linux host; neither is shipped).
 # CI runs it for native changes, and release.yml only while the repository variable EDGEPAD_REMOTE is 1.
 param(
     [Parameter(Mandatory)]
-    [ValidateSet('win-x64', 'arm64-v8a', 'armeabi-v7a', 'x86_64')]
+    [ValidateSet('win-x64', 'arm64-v8a', 'armeabi-v7a', 'x86_64', 'linux-asan')]
     [string]$Target
 )
 
@@ -74,6 +75,20 @@ if ($Target -eq 'win-x64') {
     )
     $tls, $crypto, $x509 = 'mbedtls.lib', 'mbedcrypto.lib', 'mbedx509.lib'
 }
+elseif ($Target -eq 'linux-asan') {
+    # Every part of it instrumented, the libraries included.
+    $asan = '-fsanitize=address -fno-omit-frame-pointer -g'
+    $platform = @(
+        '-G', 'Ninja'
+        '-DCMAKE_C_COMPILER=clang'
+        '-DCMAKE_CXX_COMPILER=clang++'
+        "-DCMAKE_C_FLAGS=$asan"
+        "-DCMAKE_CXX_FLAGS=$asan"
+        '-DCMAKE_SHARED_LINKER_FLAGS=-fsanitize=address'
+        '-DCMAKE_EXE_LINKER_FLAGS=-fsanitize=address'
+    )
+    $tls, $crypto, $x509 = 'libmbedtls.a', 'libmbedcrypto.a', 'libmbedx509.a'
+}
 else {
     $ndk = "$env:ANDROID_HOME/ndk/$ndkVersion"
     if (-not (Test-Path $ndk)) {
@@ -95,6 +110,9 @@ else {
         "-DCMAKE_EXE_LINKER_FLAGS=$link"
     )
     $tls, $crypto, $x509 = 'libmbedtls.a', 'libmbedcrypto.a', 'libmbedx509.a'
+}
+
+if ($Target -ne 'win-x64') {
     # Threads share Mbed TLS's random generator. The installed header carries these, so libdatachannel sees them too.
     foreach ($option in 'MBEDTLS_THREADING_C', 'MBEDTLS_THREADING_PTHREAD') {
         Invoke-Step "mbedtls: $option" { python3 "$mbed/scripts/config.py" -f "$mbed/include/mbedtls/mbedtls_config.h" set $option }
@@ -120,6 +138,7 @@ $library = "$dist/" + ($Target -eq 'win-x64' ? 'edgepad_rtc.dll' : 'libedgepad_r
 $pack = switch ($Target) {
     'win-x64' { 'windows/src/Edgepad/desktop' }
     'x86_64' { $null }
+    'linux-asan' { $null }
     default { "android/app/src/main/jniLibs/$Target" }
 }
 if ($pack) {

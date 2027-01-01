@@ -22,43 +22,38 @@ namespace {
 
 constexpr size_t kBufferedHigh = 1024 * 1024;
 
+// What a queued message costs beside its bytes, so that many tiny ones are bounded too.
+constexpr size_t kMessageCost = 64;
+
+struct Peer;
+
+// One lock for a peer and all its channels: its mutex. `peer`, `dc` and `handle` do not change once set.
 struct Channel {
-    std::mutex mutex;
-    std::condition_variable changed;
+    std::shared_ptr<Peer> peer; // released with the handle, which breaks the cycle with Peer::channels
     std::shared_ptr<rtc::DataChannel> dc;
+    int handle = 0;
     std::deque<rtc::binary> queue;
-    size_t queued = 0;
+    size_t cost = 0;
     bool open = false;
     bool closed = false;
-
-    // Wakes every blocked call; what is already queued can still be read.
-    void finish() {
-        {
-            std::lock_guard<std::mutex> lock(mutex);
-            closed = true;
-        }
-        changed.notify_all();
-    }
-
-    void close() {
-        finish();
-        dc->close();
-    }
+    bool claimed = false; // the caller has the handle
 };
 
 struct Peer {
     std::mutex mutex;
     std::condition_variable changed;
     std::shared_ptr<rtc::PeerConnection> pc;
-    std::vector<std::shared_ptr<Channel>> channels;
-    std::deque<int> incoming;
+    std::map<int, std::shared_ptr<Channel>> channels; // every handle not yet freed
+    std::deque<int> incoming;                         // those of them not yet accepted
+    size_t cost = 0;
     bool gathered = false;
     bool failed = false;
 };
 
+// Locked after a peer's mutex when both are, never before it.
 std::mutex registry_mutex;
-std::map<int, std::shared_ptr<Peer>> peers;
-std::map<int, std::shared_ptr<Channel>> channels;
+std::map<int, std::shared_ptr<Peer>> peer_handles;
+std::map<int, std::shared_ptr<Channel>> channel_handles;
 int last_handle = 0;
 
 template <typename T> int put(std::map<int, std::shared_ptr<T>>& into, std::shared_ptr<T> item) {
@@ -96,42 +91,84 @@ template <typename F> int guarded(F body) noexcept {
     }
 }
 
-// Null when the peer already has its channels.
-std::shared_ptr<Channel> adopt(Peer& peer, std::shared_ptr<rtc::DataChannel> dc) {
-    auto channel = std::make_shared<Channel>();
-    channel->dc = dc;
+// Frees a handle and what waited on it. The caller holds the peer's mutex, and a reference to the channel that
+// outlives the lock.
+void release(Peer& peer, Channel& channel) {
+    if (peer.channels.erase(channel.handle) == 0) {
+        return;
+    }
+    peer.incoming.erase(std::remove(peer.incoming.begin(), peer.incoming.end(), channel.handle), peer.incoming.end());
+    peer.cost -= channel.cost;
+    channel.cost = 0;
+    channel.queue.clear();
+    channel.closed = true;
+    take(channel_handles, channel.handle);
+}
+
+// Ends the connection and wakes every blocked call. Channels nobody was given are freed.
+void shut_down(const std::shared_ptr<Peer>& peer) {
+    std::vector<std::shared_ptr<Channel>> all; // declared first, so destroyed after the lock
     {
-        std::lock_guard<std::mutex> lock(peer.mutex);
-        // A closed channel gives its place back.
-        peer.channels.erase(std::remove_if(peer.channels.begin(), peer.channels.end(),
-                                           [](const std::shared_ptr<Channel>& c) {
-                                               std::lock_guard<std::mutex> inner(c->mutex);
-                                               return c->closed;
-                                           }),
-                            peer.channels.end());
-        if (peer.channels.size() >= EP_MAX_CHANNELS) {
+        std::lock_guard<std::mutex> lock(peer->mutex);
+        peer->failed = true;
+        for (const auto& entry : peer->channels) {
+            all.push_back(entry.second);
+        }
+        for (const auto& channel : all) {
+            channel->closed = true;
+            if (!channel->claimed) {
+                release(*peer, *channel);
+            }
+        }
+    }
+    peer->changed.notify_all();
+    for (const auto& channel : all) {
+        channel->dc->close();
+    }
+    peer->pc->close();
+}
+
+// Gives a channel its handle and its callbacks. Null when the peer has ended or holds EP_MAX_CHANNELS.
+std::shared_ptr<Channel> adopt(const std::shared_ptr<Peer>& peer, std::shared_ptr<rtc::DataChannel> dc, bool claimed) {
+    auto channel = std::make_shared<Channel>();
+    channel->peer = peer;
+    channel->dc = dc;
+    channel->claimed = claimed;
+    {
+        std::lock_guard<std::mutex> lock(peer->mutex);
+        if (peer->failed || peer->channels.size() >= EP_MAX_CHANNELS) {
             return nullptr;
         }
-        peer.channels.push_back(channel);
+        channel->handle = put(channel_handles, channel);
+        peer->channels.emplace(channel->handle, channel);
     }
+    // Weak: a callback for a channel already freed finds nothing, or finds it closed.
     const std::weak_ptr<Channel> weak = channel;
+    const auto ended = [weak] {
+        if (auto c = weak.lock()) {
+            {
+                std::lock_guard<std::mutex> lock(c->peer->mutex);
+                c->closed = true;
+                if (!c->claimed) {
+                    release(*c->peer, *c);
+                }
+            }
+            c->peer->changed.notify_all();
+        }
+    };
     dc->onOpen([weak] {
         if (auto c = weak.lock()) {
             {
-                std::lock_guard<std::mutex> lock(c->mutex);
+                std::lock_guard<std::mutex> lock(c->peer->mutex);
                 c->open = true;
             }
-            c->changed.notify_all();
+            c->peer->changed.notify_all();
         }
     });
-    dc->onClosed([weak] {
-        if (auto c = weak.lock()) {
-            c->finish();
-        }
-    });
+    dc->onClosed(ended);
     dc->onBufferedAmountLow([weak] {
         if (auto c = weak.lock()) {
-            c->changed.notify_all();
+            c->peer->changed.notify_all();
         }
     });
     dc->setBufferedAmountLowThreshold(kBufferedHigh / 2);
@@ -143,24 +180,46 @@ std::shared_ptr<Channel> adopt(Peer& peer, std::shared_ptr<rtc::DataChannel> dc)
         auto* data = std::get_if<rtc::binary>(&message);
         bool refuse = false;
         {
-            std::lock_guard<std::mutex> lock(c->mutex);
+            std::lock_guard<std::mutex> lock(c->peer->mutex);
             if (c->closed) {
                 return;
             }
-            // Text, an oversize message, or a reader too far behind: the channel ends rather than grows.
-            if (data == nullptr || data->empty() || data->size() > EP_MAX_MESSAGE || c->queued + data->size() > EP_MAX_QUEUE) {
+            if (data == nullptr || data->empty() || data->size() > EP_MAX_MESSAGE) {
                 refuse = true;
             } else {
-                c->queued += data->size();
-                c->queue.push_back(std::move(*data));
+                const size_t cost = data->size() + kMessageCost;
+                if (c->cost + cost > EP_MAX_QUEUE || c->peer->cost + cost > EP_MAX_PEER_QUEUE) {
+                    refuse = true;
+                } else {
+                    c->cost += cost;
+                    c->peer->cost += cost;
+                    c->queue.push_back(std::move(*data));
+                }
             }
         }
+        // Never dropped quietly: a message that cannot be kept ends the connection.
         if (refuse) {
-            c->close();
+            shut_down(c->peer);
         } else {
-            c->changed.notify_all();
+            c->peer->changed.notify_all();
         }
     });
+    // Either may have happened before its callback was there. An incoming channel is offered to accept only now.
+    const bool open = dc->isOpen();
+    const bool closed = dc->isClosed();
+    {
+        std::lock_guard<std::mutex> lock(peer->mutex);
+        channel->open = channel->open || open;
+        if (closed) {
+            channel->closed = true;
+            if (!claimed) {
+                release(*peer, *channel);
+            }
+        } else if (!claimed && peer->channels.count(channel->handle) != 0) {
+            peer->incoming.push_back(channel->handle);
+        }
+    }
+    peer->changed.notify_all();
     return channel;
 }
 
@@ -231,16 +290,7 @@ int ep_peer_new(const char* stun_url, int stun_len) {
                 return;
             }
             if (auto p = weak.lock()) {
-                std::vector<std::shared_ptr<Channel>> open;
-                {
-                    std::lock_guard<std::mutex> lock(p->mutex);
-                    p->failed = true;
-                    open = p->channels;
-                }
-                p->changed.notify_all();
-                for (const auto& channel : open) {
-                    channel->finish();
-                }
+                shut_down(p);
             }
         });
         peer->pc->onDataChannel([weak](std::shared_ptr<rtc::DataChannel> dc) {
@@ -248,30 +298,23 @@ int ep_peer_new(const char* stun_url, int stun_len) {
             if (!p) {
                 return;
             }
-            auto channel = dc->label().size() <= EP_MAX_LABEL ? adopt(*p, dc) : nullptr;
-            if (!channel) {
+            if (dc->label().size() > EP_MAX_LABEL) {
                 dc->close();
                 return;
             }
-            // Already open when it arrives, and onOpen may not fire again.
-            if (dc->isOpen()) {
-                std::lock_guard<std::mutex> lock(channel->mutex);
-                channel->open = true;
+            // One channel over the limit: the other side is not playing by the rules, so all of it ends.
+            if (!adopt(p, dc, false)) {
+                dc->close();
+                shut_down(p);
             }
-            const int handle = put(channels, channel);
-            {
-                std::lock_guard<std::mutex> lock(p->mutex);
-                p->incoming.push_back(handle);
-            }
-            p->changed.notify_all();
         });
-        return put(peers, peer);
+        return put(peer_handles, peer);
     });
 }
 
 int ep_peer_offer(int peer, char* sdp, int cap, int timeout_ms) {
     return guarded([&] {
-        auto p = get(peers, peer);
+        auto p = get(peer_handles, peer);
         if (!p || sdp == nullptr || cap <= 0) {
             return EP_ERROR;
         }
@@ -282,7 +325,7 @@ int ep_peer_offer(int peer, char* sdp, int cap, int timeout_ms) {
 
 int ep_peer_answer(int peer, const char* offer, int offer_len, char* sdp, int cap, int timeout_ms) {
     return guarded([&] {
-        auto p = get(peers, peer);
+        auto p = get(peer_handles, peer);
         if (!p || !sdp_ok(offer, offer_len) || sdp == nullptr || cap <= 0) {
             return EP_ERROR;
         }
@@ -294,7 +337,7 @@ int ep_peer_answer(int peer, const char* offer, int offer_len, char* sdp, int ca
 
 int ep_peer_accept_answer(int peer, const char* sdp, int sdp_len) {
     return guarded([&] {
-        auto p = get(peers, peer);
+        auto p = get(peer_handles, peer);
         if (!p || !sdp_ok(sdp, sdp_len)) {
             return EP_ERROR;
         }
@@ -305,7 +348,7 @@ int ep_peer_accept_answer(int peer, const char* sdp, int sdp_len) {
 
 int ep_peer_failed(int peer) {
     return guarded([&] {
-        auto p = get(peers, peer);
+        auto p = get(peer_handles, peer);
         if (!p) {
             return EP_ERROR;
         }
@@ -316,51 +359,44 @@ int ep_peer_failed(int peer) {
 
 void ep_peer_close(int peer) {
     guarded([&] {
-        auto p = take(peers, peer);
-        if (!p) {
-            return 0;
+        // The handles of channels already given out stay until ep_channel_close: what arrived can still be read.
+        if (auto p = take(peer_handles, peer)) {
+            shut_down(p);
         }
-        std::vector<std::shared_ptr<Channel>> open;
-        std::deque<int> unclaimed;
-        {
-            std::lock_guard<std::mutex> lock(p->mutex);
-            p->failed = true;
-            open = p->channels;
-            unclaimed.swap(p->incoming);
-        }
-        p->changed.notify_all();
-        // Nobody was given these handles.
-        for (const int handle : unclaimed) {
-            take(channels, handle);
-        }
-        // The other handles stay until ep_channel_close: a reader can still take what had arrived.
-        for (const auto& channel : open) {
-            channel->close();
-        }
-        p->pc->close();
         return 0;
     });
 }
 
+int ep_handles(void) {
+    std::lock_guard<std::mutex> lock(registry_mutex);
+    return static_cast<int>(peer_handles.size() + channel_handles.size());
+}
+
 int ep_channel_new(int peer, const char* label, int label_len, int lifetime_ms) {
     return guarded([&] {
-        auto p = get(peers, peer);
+        auto p = get(peer_handles, peer);
         if (!p || label == nullptr || label_len <= 0 || label_len > EP_MAX_LABEL || lifetime_ms < 0) {
             return EP_ERROR;
+        }
+        {
+            std::lock_guard<std::mutex> lock(p->mutex);
+            if (p->failed || p->channels.size() >= EP_MAX_CHANNELS) {
+                return EP_ERROR;
+            }
         }
         rtc::DataChannelInit init;
         if (lifetime_ms > 0) {
             init.reliability.unordered = true;
             init.reliability.maxPacketLifeTime = std::chrono::milliseconds(lifetime_ms);
         }
-        auto channel = adopt(*p, p->pc->createDataChannel(std::string(label, static_cast<size_t>(label_len)), init));
-        return channel ? put(channels, channel) : EP_ERROR;
+        auto channel = adopt(p, p->pc->createDataChannel(std::string(label, static_cast<size_t>(label_len)), init), true);
+        return channel ? channel->handle : EP_ERROR;
     });
 }
 
 int ep_channel_accept(int peer, int timeout_ms) {
     return guarded([&] {
-        auto p = get(peers, peer);
+        auto p = get(peer_handles, peer);
         if (!p) {
             return EP_ERROR;
         }
@@ -371,15 +407,17 @@ int ep_channel_accept(int peer, int timeout_ms) {
         if (p->incoming.empty()) {
             return 0;
         }
+        // release() takes a handle out of incoming with the channel, so this one is there.
         const int handle = p->incoming.front();
         p->incoming.pop_front();
+        p->channels.at(handle)->claimed = true;
         return handle;
     });
 }
 
 int ep_channel_label(int channel, char* out, int cap) {
     return guarded([&] {
-        auto c = get(channels, channel);
+        auto c = get(channel_handles, channel);
         if (!c || out == nullptr || cap <= 0) {
             return EP_ERROR;
         }
@@ -394,12 +432,12 @@ int ep_channel_label(int channel, char* out, int cap) {
 
 int ep_channel_wait_open(int channel, int timeout_ms) {
     return guarded([&] {
-        auto c = get(channels, channel);
+        auto c = get(channel_handles, channel);
         if (!c) {
             return EP_ERROR;
         }
-        std::unique_lock<std::mutex> lock(c->mutex);
-        if (!c->changed.wait_for(lock, wait_time(timeout_ms), [&c] { return c->open || c->closed; })) {
+        std::unique_lock<std::mutex> lock(c->peer->mutex);
+        if (!c->peer->changed.wait_for(lock, wait_time(timeout_ms), [&c] { return c->open || c->closed; })) {
             return EP_TIMEOUT;
         }
         return c->closed ? 0 : 1;
@@ -408,7 +446,7 @@ int ep_channel_wait_open(int channel, int timeout_ms) {
 
 int ep_send(int channel, const uint8_t* data, int len) {
     return guarded([&] {
-        auto c = get(channels, channel);
+        auto c = get(channel_handles, channel);
         if (!c || data == nullptr || len <= 0) {
             return EP_ERROR;
         }
@@ -416,10 +454,10 @@ int ep_send(int channel, const uint8_t* data, int len) {
             return EP_TOO_BIG;
         }
         {
-            std::unique_lock<std::mutex> lock(c->mutex);
+            std::unique_lock<std::mutex> lock(c->peer->mutex);
             // Polled as well as signalled: a low-buffer signal between the test and the wait would be lost.
             while (!c->closed && c->dc->bufferedAmount() > kBufferedHigh) {
-                c->changed.wait_for(lock, std::chrono::milliseconds(20));
+                c->peer->changed.wait_for(lock, std::chrono::milliseconds(20));
             }
             if (c->closed) {
                 return EP_ERROR;
@@ -433,12 +471,12 @@ int ep_send(int channel, const uint8_t* data, int len) {
 
 int ep_recv(int channel, uint8_t* out, int cap, int timeout_ms) {
     return guarded([&] {
-        auto c = get(channels, channel);
+        auto c = get(channel_handles, channel);
         if (!c || out == nullptr || cap <= 0) {
             return EP_ERROR;
         }
-        std::unique_lock<std::mutex> lock(c->mutex);
-        if (!c->changed.wait_for(lock, wait_time(timeout_ms), [&c] { return !c->queue.empty() || c->closed; })) {
+        std::unique_lock<std::mutex> lock(c->peer->mutex);
+        if (!c->peer->changed.wait_for(lock, wait_time(timeout_ms), [&c] { return !c->queue.empty() || c->closed; })) {
             return EP_TIMEOUT;
         }
         if (c->queue.empty()) {
@@ -449,8 +487,10 @@ int ep_recv(int channel, uint8_t* out, int cap, int timeout_ms) {
             return EP_TOO_BIG;
         }
         const int size = static_cast<int>(front.size());
+        const size_t cost = front.size() + kMessageCost;
         std::memcpy(out, front.data(), front.size());
-        c->queued -= front.size();
+        c->cost -= cost;
+        c->peer->cost -= cost;
         c->queue.pop_front();
         return size;
     });
@@ -458,8 +498,14 @@ int ep_recv(int channel, uint8_t* out, int cap, int timeout_ms) {
 
 void ep_channel_close(int channel) {
     guarded([&] {
-        if (auto c = take(channels, channel)) {
-            c->close();
+        // Held past the lock: the library's object must not be destroyed under it.
+        if (auto c = get(channel_handles, channel)) {
+            {
+                std::lock_guard<std::mutex> lock(c->peer->mutex);
+                release(*c->peer, *c);
+            }
+            c->peer->changed.notify_all();
+            c->dc->close();
         }
         return 0;
     });

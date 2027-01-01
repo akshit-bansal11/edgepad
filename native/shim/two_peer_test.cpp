@@ -2,6 +2,7 @@
 // emulator. Exit 0 when every check holds; each failed one prints its line.
 #include "edgepad_rtc.h"
 
+#include <chrono>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -121,6 +122,132 @@ void connect_send_and_drop() {
     }
 }
 
+// Waits for a state the other peer reaches on the library's threads.
+template <typename F> bool within_30s(F reached) {
+    const auto until = std::chrono::steady_clock::now() + std::chrono::seconds(30);
+    while (!reached()) {
+        if (std::chrono::steady_clock::now() > until) {
+            return false;
+        }
+        std::this_thread::sleep_for(std::chrono::milliseconds(1));
+    }
+    return true;
+}
+
+bool handles_reach(int count) {
+    return within_30s([count] { return ep_handles() == count; });
+}
+
+// A connected pair with its channels open on both sides.
+Pair connected(int lanes, std::vector<int>& mine, std::vector<int>& theirs) {
+    const Pair pair = exchange(std::vector<std::string>(static_cast<size_t>(lanes), "main"), mine);
+    CHECK(accept_answer(pair, pair.answer) == 0);
+    for (int i = 0; i < lanes; i++) {
+        theirs.push_back(ep_channel_accept(pair.b, kWait));
+        CHECK(theirs.back() > 0);
+    }
+    for (const int channel : mine) {
+        CHECK(ep_channel_wait_open(channel, kWait) == 1);
+    }
+    return pair;
+}
+
+void drop(const Pair& pair, const std::vector<int>& mine, const std::vector<int>& theirs) {
+    for (const int channel : mine) {
+        ep_channel_close(channel);
+    }
+    for (const int channel : theirs) {
+        ep_channel_close(channel);
+    }
+    ep_peer_close(pair.a);
+    ep_peer_close(pair.b);
+}
+
+// Open and close, over and over: each handle comes back, whether or not the channel was ever accepted.
+void channels_are_freed() {
+    std::vector<int> mine;
+    std::vector<int> theirs;
+    const Pair pair = connected(1, mine, theirs);
+    const int start = ep_handles();
+
+    for (int i = 0; i < 1000; i++) {
+        const int channel = ep_channel_new(pair.a, "x", 1, 0);
+        CHECK(channel > 0);
+        CHECK(ep_channel_wait_open(channel, kWait) == 1);
+        CHECK(handles_reach(start + 2));
+        ep_channel_close(channel);
+        // The other side's handle is freed by the close alone.
+        CHECK(handles_reach(start));
+    }
+    CHECK(ep_channel_accept(pair.b, 0) == EP_TIMEOUT);
+
+    for (int i = 0; i < 1000; i++) {
+        const int channel = ep_channel_new(pair.a, "x", 1, 0);
+        CHECK(channel > 0);
+        const int other = ep_channel_accept(pair.b, kWait);
+        CHECK(other > 0);
+        CHECK(ep_channel_wait_open(channel, kWait) == 1);
+        ep_channel_close(channel);
+        ep_channel_close(other);
+        CHECK(handles_reach(start));
+    }
+
+    const int channel = ep_channel_new(pair.a, "x", 1, 0);
+    const int other = ep_channel_accept(pair.b, kWait);
+    CHECK(channel > 0 && other > 0);
+    CHECK(ep_channel_wait_open(channel, kWait) == 1);
+    uint8_t byte = 5;
+    CHECK(ep_send(channel, &byte, 1) == 1);
+    byte = 0;
+    CHECK(ep_recv(other, &byte, 1, kWait) == 1 && byte == 5);
+    CHECK(ep_peer_failed(pair.b) == 0);
+    mine.push_back(channel);
+    theirs.push_back(other);
+    drop(pair, mine, theirs);
+}
+
+// An accepted channel the caller has not freed still counts, closed or not; one more than the limit ends the peer.
+void held_channels_count_until_freed() {
+    std::vector<int> mine;
+    std::vector<int> theirs;
+    const Pair pair = connected(EP_MAX_CHANNELS, mine, theirs);
+    for (const int channel : mine) {
+        ep_channel_close(channel);
+    }
+    for (const int channel : theirs) {
+        CHECK(ep_channel_wait_open(channel, 0) >= 0);
+        CHECK(within_30s([channel] { return ep_channel_wait_open(channel, 0) == 0; }));
+    }
+    CHECK(ep_peer_failed(pair.b) == 0);
+
+    const int one_more = ep_channel_new(pair.a, "x", 1, 0);
+    CHECK(one_more > 0);
+    CHECK(within_30s([&pair] { return ep_peer_failed(pair.b) == 1; }));
+    mine.push_back(one_more);
+    drop(pair, mine, theirs);
+}
+
+void a_full_queue_closes_the_peer(int lanes, int messages) {
+    std::vector<int> mine;
+    std::vector<int> theirs;
+    const Pair pair = connected(lanes, mine, theirs);
+    std::vector<uint8_t> data(EP_MAX_MESSAGE, 3);
+    // Nobody reads. A send fails once the other side's close arrives, which is as expected.
+    for (int i = 0; i < messages; i++) {
+        for (const int channel : mine) {
+            ep_send(channel, data.data(), EP_MAX_MESSAGE);
+        }
+    }
+    CHECK(within_30s([&pair] { return ep_peer_failed(pair.b) == 1; }));
+    // What was kept before that is still there, then the channel ends.
+    int got = 0;
+    do {
+        got = ep_recv(theirs[0], data.data(), EP_MAX_MESSAGE, kWait);
+    } while (got > 0);
+    CHECK(got == 0);
+    drop(pair, mine, theirs);
+}
+
 // The certificate's fingerprint travels in the SDP, which the apps seal: a different one must end the connection.
 void wrong_fingerprint_is_refused() {
     std::vector<int> mine;
@@ -153,11 +280,16 @@ void what_is_not_valid_is_refused() {
     CHECK(ep_peer_accept_answer(peer, "nonsense", 8) == EP_ERROR);
     const std::string long_label(EP_MAX_LABEL + 1, 'a');
     CHECK(ep_channel_new(peer, long_label.data(), static_cast<int>(long_label.size()), 0) == EP_ERROR);
+    std::vector<int> full;
     for (int i = 0; i < EP_MAX_CHANNELS; i++) {
-        CHECK(ep_channel_new(peer, "x", 1, 0) > 0);
+        full.push_back(ep_channel_new(peer, "x", 1, 0));
+        CHECK(full.back() > 0);
     }
     CHECK(ep_channel_new(peer, "x", 1, 0) == EP_ERROR);
     ep_peer_close(peer);
+    for (const int channel : full) {
+        ep_channel_close(channel);
+    }
 }
 
 } // namespace
@@ -166,6 +298,12 @@ int main() {
     what_is_not_valid_is_refused();
     connect_send_and_drop();
     wrong_fingerprint_is_refused();
+    channels_are_freed();
+    held_channels_count_until_freed();
+    a_full_queue_closes_the_peer(1, 140); // 9 MiB on one channel
+    a_full_queue_closes_the_peer(3, 100); // under 8 MiB on each, over 16 together
+    // Nothing of any test is left.
+    CHECK(ep_handles() == 0);
     std::puts("two_peer_test: passed");
     return 0;
 }

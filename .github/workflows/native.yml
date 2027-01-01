@@ -139,3 +139,23 @@ jobs:
           adb="$ANDROID_HOME/platform-tools/adb"
           "$adb" push native/out/x86_64/dist/. /data/local/tmp/rtc
           "$adb" shell 'cd /data/local/tmp/rtc && chmod 755 two_peer_test && LD_LIBRARY_PATH=. ./two_peer_test'
+
+  # The same test on a Linux host with every part under AddressSanitizer and its leak check: the shim's handles and
+  # queues are reachable by the other side. Nothing built here is shipped.
+  asan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: built
+        with:
+          path: native/out/linux-asan/dist
+          key: native-asan-${{ hashFiles('native/**', 'scripts/build-native.ps1') }}
+      - name: Build
+        if: steps.built.outputs.cache-hit != 'true'
+        run: pwsh scripts/build-native.ps1 -Target linux-asan
+      - name: Two peers
+        run: LD_LIBRARY_PATH=native/out/linux-asan/dist native/out/linux-asan/dist/two_peer_test
