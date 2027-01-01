@@ -137,6 +137,7 @@ public final class Session {
     private var lastPlayerPlace: String?
     /// Answers SCREEN_PEEK one picture at a time, where this Mac can take one.
     private var screenPeek: ScreenPeek?
+    private var textBoxes: TextBoxWatch?
     /// The phone's transfer socket, while it has one. It is this session's and nobody else's: see `attachBulk`.
     private var bulk: BulkLink?
     /// The phone's screen media socket, while it has one: this session's and nobody else's.
@@ -347,6 +348,11 @@ public final class Session {
         dispatcher.mediaSwitch = nil
         dispatcher.screenPeek = nil
         screenPeek = nil
+        dispatcher.clicked = nil
+        if let failures = textBoxes?.failures, failures > 0 {
+            Log.write("Text box checks with no answer: \(failures)")
+        }
+        textBoxes = nil
         foregroundWatch?.cancel()
         foregroundWatch = nil
         appKind?.stop()
@@ -729,6 +735,17 @@ public final class Session {
         // Every media source reports its changes.
         dispatcher.media?.changed = { [weak self] in self?.sendMedia() }
         features += newFeatures()
+        // A click of this phone's may leave a text box focused; only this phone hears of it, and only "yes".
+        if let probe = dispatcher.focusedTextBox {
+            let watch = TextBoxWatch(
+                probe: probe,
+                found: { [weak self] in self?.send(.text(kind: TextKind.textBox.rawValue, value: "")) },
+                after: scheduleAfter,
+                main: schedule)
+            textBoxes = watch
+            dispatcher.clicked = { [weak watch] in watch?.clicked() }
+            features.append(Feature.textBox.rawValue)
+        }
         baseFeatures = features
         // Only for a session still live: one that already ended never disposes a link made now, and the phone would
         // stay counted with approvals waiting on it.

@@ -316,6 +316,7 @@ final class SessionHost {
         dispatcher.macros = macros
         // Nothing of it runs until this phone opens a view.
         dispatcher.screenShare = MacScreenShare()
+        dispatcher.focusedTextBox = { FocusedTextBox.editable() }
         // Observes nothing until a phone sets FOREGROUND_WATCH to 1.
         dispatcher.foreground = WorkspaceForeground()
         // Per connection too: the phone says where captures go each time it connects.
