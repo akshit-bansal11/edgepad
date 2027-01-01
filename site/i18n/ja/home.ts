@@ -2,7 +2,7 @@ import type en from "../en/home";
 
 /** The landing page, its demo video and its two figures. */
 const home = {
-  "hero.title": "離れた場所から、ノートPCを操作。",
+  "hero.title": "離れた場所から、ノ⁠ー⁠ト⁠P⁠Cを操作。",
   "hero.download": "ダウンロード",
 
   "demo.title": "3分でわかる",
@@ -80,7 +80,7 @@ const home = {
   "feature.update.title": "アプリ内アップデート",
   "feature.update.body":
     "スマホ版では「後で」と「このバージョンをスキップ」を選べます。Windows、Mac、Linux版は署名済みのファイルハッシュ一覧を検証してから本体を置き換えます。",
-  "feature.notifications.title": "ノートPCの通知",
+  "feature.notifications.title": "ノ⁠ー⁠ト⁠P⁠Cの通知",
   "feature.notifications.body":
     "WindowsやLinuxのノートPCの通知をスマホに、スマホの通知をノートPCに表示します。どちらもオンにするまでオフです。",
   "feature.ai.title": "開発者向け：開発者画面",
@@ -110,7 +110,7 @@ const home = {
   "feature.clipboard.title": "クリップボードを共有",
   "feature.clipboard.body":
     "一方でコピーして、もう一方で貼り付け。テキストにも画像にも対応しています。初回起動時に選択するまではオフになっています。",
-  "feature.laptops.title": "複数のノートPC",
+  "feature.laptops.title": "複数のノ⁠ー⁠ト⁠P⁠C",
   "feature.laptops.body":
     "複数のノートPCと接続したまま、「ノートPCの切り替え」ダイヤルで操作先を切り替えられます。",
   "feature.connected.title": "接続を維持",
@@ -123,16 +123,16 @@ const home = {
   "feature.live.body":
     "ダイヤルにはノートPCの実際の音量、ミュート状態、明るさが表示され、ノートPC側で行った変更にも即座に追従します。",
 
-  "how.title": "スマホとノートPCが直接通信。アカウントもサーバーも不要。",
+  "how.title": "スマホとノ⁠ー⁠ト⁠P⁠Cが直接通信。アカウントもサーバーも不要。",
   "how.lede":
     "ほかのリモコンアプリはメディアキーを送るだけだったり、音量を変えるだけでアカウントとサーバーを求めたりします。Edgepadはまずリモコンです。画面やカメラの表示は追加機能で、自分の2台の間だけで動きます。",
   "how.pair.title": "ヘッドセットのように一度だけペアリング",
   "how.pair.body":
     "ノートPCのBluetooth設定でスマホをペアリングし、双方に表示されるコードを確認します。アカウントは不要です。Wi-FiとUSBは任意機能で、ノートPC側のメニューでオンにするまで無効になっており、ワンタイムのペアリングコードを使います。ノートPCでは初回のみ「NAMEを信頼しますか？」と尋ねられ、後から「セキュリティ…」で登録解除できます。",
-  "how.send.title": "スマホがタッチを送り、ノートPCが実行する",
+  "how.send.title": "スマホがタッチを送り、ノ⁠ー⁠ト⁠P⁠Cが実行する",
   "how.send.body":
     "スマホはタッチ操作を移動・クリック・スクロールといった小さなメッセージに変換します。各メッセージで何を実行するかはノートPC側が決めるため、スマホは操作を要求できても新しい操作を勝手に作り出すことはできません。ペアリング済みのスマホは信頼された入力デバイスとなるため、ご自身の端末だけを信頼してください。",
-  "how.report.title": "ノートPCが状態を返す",
+  "how.report.title": "ノ⁠ー⁠ト⁠P⁠Cが状態を返す",
   "how.report.body":
     "音量、明るさ、再生中の情報がノートPCから返されるため、ダイヤルの表示は常にノートPCと一致します。プロトコルの詳細はドキュメントに記載しています。",
   "how.protocol": "バイト単位のワイヤプロトコル",
@@ -185,7 +185,7 @@ const home = {
   "proof.bluetooth": "Bluetooth",
   "review.source": "出典",
 
-  "get.title": "Edgepad {version}を入手：ノートPC用とスマホ用の2つのアプリ。",
+  "get.title": "Edgepad {version}を入手：ノ⁠ー⁠ト⁠P⁠C用とスマホ用の2つのアプリ。",
   "get.lede":
     "必ず同じリリースから両方をインストールしてください。違っている場合は、どちらを更新すべきかEdgepadが知らせます。",
   "get.laptop": "ノートPC",
@@ -225,11 +225,11 @@ const home = {
   "how.facts":
     "2台は一度ペアリングすれば、直接つながって通信します。Wi-FiとUSBは任意で、画面とカメラにだけ必要です。アカウントもサーバーもテレメトリーもなく、MITライセンスです。",
   "review.rating": "5点中{rating}点",
-  "feature.screen.title": "ノートパソコンの画面をスマホに",
+  "feature.screen.title": "ノ⁠ー⁠ト⁠パ⁠ソ⁠コ⁠ンの画面をスマホに",
   "feature.webcam.title": "スマホをウェブカメラに",
   "feature.webcam.body":
     "Wi-FiまたはUSBで、Windows 10と11で使えます。Zoom、Meet、Teams、OBSでEdgepad Cameraを選びます。Windowsのカメラアプリに出るのはWindows 11だけです。",
-  "feature.laptopCamera.title": "ノートパソコンのカメラをスマホに",
+  "feature.laptopCamera.title": "ノ⁠ー⁠ト⁠パ⁠ソ⁠コ⁠ンのカメラをスマホに",
   "feature.laptopCamera.body":
     "Wi-FiまたはUSBで、Windowsノートパソコンのカメラを見られます。パソコン側で許可するまでオフです。",
   "proof.conditions":

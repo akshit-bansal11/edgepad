@@ -521,3 +521,8 @@ html:lang(ko) body {
 :lang(ja) :is(h1, h2, h3) {
   word-break: auto-phrase;
 }
+
+/* Korean headings break between words, never inside one. */
+:lang(ko) :is(h1, h2, h3) {
+  word-break: keep-all;
+}

@@ -377,6 +377,13 @@ async function looks() {
       shots.push({ path, name: `${code}-${theme}`, theme, width: 390, height: 844 });
     }
   }
+  // Scripts with no spaces between words: the first screen at the narrowest phone, a phone and a laptop.
+  for (const code of ["ja", "ko", "zh-hans"]) {
+    for (const width of [320, 390, 1440]) {
+      const path = `/${code}`;
+      shots.push({ path, name: `${code}-first`, theme: "dark", width, height: 844 });
+    }
+  }
   for (const { path, name, theme, width, height } of shots) {
     const page = await open(path, width, height);
     await page.tab("Emulation.setEmulatedMedia", {
@@ -399,6 +406,10 @@ async function looks() {
       );
     };
     await save("first", {});
+    const over = await page.evaluate(
+      `[...document.querySelectorAll("h1, h2")].filter((each) => each.scrollWidth > each.clientWidth + 1).map((each) => each.textContent).join(" | ")`,
+    );
+    if (over) throw new Error(`${path} at ${width} px: a heading overflows: ${over}`);
     // Lazy images load only near the screen, so ask for them all and wait before the whole page.
     await page.evaluate(
       `document.querySelectorAll("img[loading=lazy]").forEach((each) => { each.decoding = "sync"; each.loading = "eager"; })`,
