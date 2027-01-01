@@ -51,7 +51,7 @@ class SystemScreen(
     private val net = NetText(ui)
     private val holder = LinearLayout(ui.context).apply { orientation = LinearLayout.VERTICAL }
     private val updaters = ArrayList<(LaptopState) -> Unit>()
-    private var shape: List<Any>? = null
+    private var shape: List<Any?>? = null
 
     private var onPhone = false
 

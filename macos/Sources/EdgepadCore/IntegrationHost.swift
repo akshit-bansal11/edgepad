@@ -235,8 +235,11 @@ public final class IntegrationHost {
             reasons.append(Feature.stats.rawValue + ":" + UnavailableReason.unsupported.rawValue)
         }
         // The AI tools the phone has a tile for: off here is said, so it does not read as missing.
-        for (key, feature) in [(IntegrationSettings.claude, Feature.claude), (IntegrationSettings.codex, Feature.codex)]
-        where !settings.active(key) {
+        let tools = [
+            (IntegrationSettings.claude, Feature.claude),
+            (IntegrationSettings.codex, Feature.codex),
+        ]
+        for (key, feature) in tools where !settings.active(key) {
             reasons.append(feature.rawValue + ":" + UnavailableReason.off.rawValue)
         }
         return reasons

@@ -341,7 +341,7 @@ internal sealed class Annotator : IDisposable
 
         try
         {
-            Dispatcher.UIThread.Post(() =>
+            Avalonia.Threading.Dispatcher.UIThread.Post(() =>
             {
                 try
                 {
