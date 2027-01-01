@@ -1,6 +1,6 @@
 <h1 align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/brand/edgepad/edgepad-wordmark-dark.svg"><img src="assets/brand/edgepad/edgepad-wordmark-light.svg" width="360" alt="Edgepad"></picture></h1>
 
-<p align="center">Turn an Android phone into a trackpad and remote for your laptop.</p>
+<p align="center">Your old phone, a secure two-way control deck for your PC or laptop.</p>
 
 <p align="center"><a href="https://github.com/akshit-bansal11/edgepad/releases/latest"><b>Download</b></a> · <a href="https://getedgepad.com"><b>Website</b></a> · <a href="https://getedgepad.com/docs"><b>Docs</b></a> · <a href="https://discord.gg/3TmAEYzX5"><b>Discord</b></a></p>
 
@@ -21,7 +21,7 @@
 </details>
 </div>
 
-<p align="center"><a href="https://getedgepad.com/#demo"><img src="assets/demo-poster.jpg" width="880" alt="The Edgepad demo: a phone as a trackpad, dials and controls for a laptop. Watch it on the website."></a></p>
+<p align="center"><a href="https://getedgepad.com/#demo"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/hero-dark.svg"><img src="assets/readme/hero-light.svg" width="100%" alt="An older Android phone running Edgepad in front of a laptop. Touches, keys and files go to the laptop; its screen, load and notifications come back. A padlock sits on the link between them."></picture></a></p>
 
 <p align="center"><a href="https://getedgepad.com/#demo"><b>Watch the demo</b></a></p>
 
