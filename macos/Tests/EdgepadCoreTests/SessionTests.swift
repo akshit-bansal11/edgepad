@@ -269,6 +269,30 @@ final class SessionTests: SessionTestCase {
         XCTAssertFalse(phones.any)
     }
 
+    // The switches that are off are for an admitted phone alone: one still at the PIN is told of none.
+    func testAPhoneNotYetAdmittedIsToldNoSwitch() {
+        setLevel(3)
+        let session = makeSession(makeDashboard: { _ in
+            DashboardLink(
+                phones: LinkedPhones(),
+                makeHost: {
+                    IntegrationHost(
+                        send: { _ in }, blobs: nil, settings: IntegrationSettings(path: "/dev/null/none"),
+                        parts: DashboardParts(), onMain: { $0() })
+                })
+        })
+        session.receive(FrameCodec.encode(.hello(version: ProtocolConstants.version)))
+
+        session.phoneNotifyChanged(nil)
+        session.dashboardChanged()
+
+        XCTAssertFalse(
+            transport.frames().contains { frame in
+                if case .text(let kind, _) = frame { return kind == TextKind.unavailable.rawValue }
+                return false
+            })
+    }
+
     func testDeveloperModeIsNamedInFeaturesAndThePhoneCanSetIt() {
         let settings = IntegrationSettings(path: directory.path + "/developer.txt")
         settings.setFlag(IntegrationSettings.developer, true)
