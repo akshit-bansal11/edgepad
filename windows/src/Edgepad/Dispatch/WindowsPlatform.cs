@@ -200,12 +200,13 @@ internal sealed class WindowsPlatform(
                 // Region and Record leave a selection overlay open until a drag or Escape. PrtScn is left out: it
                 // opens the Snipping Tool overlay only where that setting is on, and a guess here would send an
                 // Escape into the person's app on every other machine.
-                if (capture.Begin(id != ActionId.CaptureScreen))
+                // Windows 10's record chord opens no overlay, so no later press or cancel may send it an Escape.
+                if (capture.Begin(id != ActionId.CaptureScreen && (id != ActionId.CaptureRecord || IsWindows11(Build))))
                 {
                     Dismiss();
                 }
 
-                input.Chord(CaptureChord(id));
+                input.Chord(CaptureChord(id, Build));
                 return true;
             case ActionId.CaptureCancel:
                 // A recording that has started is not stopped: Escape does not stop it on Windows, and a second
@@ -227,17 +228,23 @@ internal sealed class WindowsPlatform(
         Thread.Sleep(CaptureOverlay.DismissWaitMs);
     }
 
+    private static readonly int Build = Environment.OSVersion.Version.Build;
+
+    /// <summary>The one choice between Windows 10's shortcuts and Windows 11's, by build number.</summary>
+    internal static bool IsWindows11(int build) => build >= 22000;
+
     /// <summary>
     /// The keys each capture action presses, apart from the injector so a test can read the table without
     /// pressing anything into the desktop that runs it.
     /// </summary>
-    internal static Keys[] CaptureChord(ActionId id) => id switch
+    internal static Keys[] CaptureChord(ActionId id, int build) => id switch
     {
         // Windows' own Snipping Tool, which is why there is no capture code of ours to maintain.
         ActionId.CaptureRegion => [Keys.LWin, Keys.ShiftKey, Keys.S],
         ActionId.CaptureScreen => [Keys.PrintScreen],
-        // Needs a Snipping Tool new enough to record; on an older one the chord does nothing.
-        ActionId.CaptureRecord => [Keys.LWin, Keys.ShiftKey, Keys.R],
+        // Windows 11's Snipping Tool records a region. Windows 10's does not, so its Game Bar records the window in
+        // front, and the same chord stops it.
+        ActionId.CaptureRecord => IsWindows11(build) ? [Keys.LWin, Keys.ShiftKey, Keys.R] : [Keys.LWin, Keys.Menu, Keys.R],
         _ => throw new ArgumentOutOfRangeException(nameof(id), id, "Not a capture action."),
     };
 

@@ -148,7 +148,7 @@ Capture presses the laptop's own screenshot shortcut; the phone has a trackpad u
 
 | | Region | Whole screen | Recording |
 | --- | --- | --- | --- |
-| Windows | Win+Shift+S | PrtScn | Win+Shift+R (needs a recent Snipping Tool; unverified) |
+| Windows | Win+Shift+S | PrtScn | Windows 11: Win+Shift+R; Windows 10: Win+Alt+R, the Game Bar records the window in front (unverified) |
 | Mac | Cmd+Shift+4 | Cmd+Shift+3 | Cmd+Shift+5 |
 | Linux | Print | Print | Ctrl+Shift+Alt+R on GNOME, Meta+Alt+R on KDE (unverified) |
 

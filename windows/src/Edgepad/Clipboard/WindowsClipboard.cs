@@ -78,6 +78,18 @@ internal sealed class WindowsClipboard : IClipboardSurface, IDisposable
     }
 
     /// <summary>
+    /// The picture a capture the phone asked for left on the clipboard, or null. Only for that, on Windows 10, where
+    /// the shot goes nowhere else: Share clipboard does not apply to it. A sensitive copy still stays, and text never
+    /// comes this way.
+    /// </summary>
+    public ClipboardContent? ReadShot()
+    {
+        ClipboardContent? content = null;
+        OnUi(() => content = ReadHere(shot: true));
+        return content;
+    }
+
+    /// <summary>
     /// The clipboard's text for the history, or null: switch off, a sensitive copy, no text (an image is never encoded
     /// for this) or over the history's cap.
     /// </summary>
@@ -247,9 +259,9 @@ internal sealed class WindowsClipboard : IClipboardSurface, IDisposable
     }
 
     /// <summary>What can be shared, on the UI thread. Text wins: a spreadsheet's cells also come as a picture of them.</summary>
-    private ClipboardContent? ReadHere(bool textOnly = false)
+    private ClipboardContent? ReadHere(bool textOnly = false, bool shot = false)
     {
-        if (!enabled())
+        if (!shot && !enabled())
         {
             return null;
         }
@@ -269,6 +281,11 @@ internal sealed class WindowsClipboard : IClipboardSurface, IDisposable
 
             if (NativeMethods.IsClipboardFormatAvailable(UnicodeText))
             {
+                if (shot)
+                {
+                    return null;
+                }
+
                 return Bytes(UnicodeText, MaxUtf16Bytes) is { } text
                     && (textOnly ? TextOf(text, ClipboardHistory.MaxBytes) : Utf8(text)) is { } utf8
                     ? new ClipboardContent(BlobKind.ClipText, utf8)

@@ -80,7 +80,7 @@ With Phone (1), after CAPTURE_REGION, CAPTURE_SCREEN or CAPTURE_RECORD the lapto
 
 | Laptop | Screenshots | Recordings |
 | --- | --- | --- |
-| Windows | `%USERPROFILE%\Pictures\Screenshots`, the Snipping Tool's autosave folder. If no file appears but the clipboard changes to an image, that image is sent as a PNG and nothing is deleted | `%USERPROFILE%\Videos\Screen Recordings` |
+| Windows | `%USERPROFILE%\Pictures\Screenshots`, the Snipping Tool's autosave folder. If no file appears but the clipboard changes to an image, that image is sent as a PNG and nothing is deleted | `%USERPROFILE%\Videos\Screen Recordings`; Windows 10: the Game Bar's `Videos\Captures` |
 | Mac | `defaults read com.apple.screencapture location`, else `~/Desktop` | the same folder |
 | Linux | `Screenshots` in the Pictures folder (GNOME) and the Pictures folder itself (KDE Spectacle), the Pictures folder being `$XDG_PICTURES_DIR`, else `~/.config/user-dirs.dirs`, else `~/Pictures` | `Screencasts` in the Videos folder (GNOME) and the Videos folder itself (KDE), found the same way |
 
@@ -143,7 +143,7 @@ The laptop deletes its copy only after a FILE_RESULT of 0 that arrives after its
 | SIGN_SAVE | 51 | exports the strokes as a signature image, then answers with TEXT 11 |
 | CAPTURE_REGION | 52 | Win+Shift+S, the Snipping Tool's region capture |
 | CAPTURE_SCREEN | 53 | PrtScn, the whole screen |
-| CAPTURE_RECORD | 54 | Win+Shift+R, screen recording; needs a recent Snipping Tool and is **unverified** |
+| CAPTURE_RECORD | 54 | Windows 11: Win+Shift+R, the Snipping Tool's screen recording, **unverified**. Windows 10: Win+Alt+R, the Game Bar records the window in front and the same press stops it, **unverified** |
 | CAPTURE_CANCEL | 55 | Escape, only while a capture overlay opened by REGION or RECORD may still be open (8 seconds); otherwise nothing. Sent when the phone leaves its capture screen |
 | APPS_LIST | 56 | sends the apps it could add as a macro, as BLOB kind 2 and then a kind 3 icon each; only for a laptop that named `apps` in TEXT 9 |
 | APPS_CANCEL | 57 | stops that list and its icons |

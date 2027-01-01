@@ -267,13 +267,16 @@ public sealed class WindowsPlatformTests : IDisposable
     }
 
     [Theory]
-    [InlineData((byte)ActionId.CaptureRegion, new[] { Keys.LWin, Keys.ShiftKey, Keys.S })]
-    [InlineData((byte)ActionId.CaptureScreen, new[] { Keys.PrintScreen })]
-    [InlineData((byte)ActionId.CaptureRecord, new[] { Keys.LWin, Keys.ShiftKey, Keys.R })]
-    public void ACaptureActionPressesTheSystemsOwnShortcut(byte id, Keys[] chord)
+    [InlineData((byte)ActionId.CaptureRegion, 19045, new[] { Keys.LWin, Keys.ShiftKey, Keys.S })]
+    [InlineData((byte)ActionId.CaptureRegion, 22631, new[] { Keys.LWin, Keys.ShiftKey, Keys.S })]
+    [InlineData((byte)ActionId.CaptureScreen, 19045, new[] { Keys.PrintScreen })]
+    [InlineData((byte)ActionId.CaptureScreen, 22631, new[] { Keys.PrintScreen })]
+    [InlineData((byte)ActionId.CaptureRecord, 19045, new[] { Keys.LWin, Keys.Menu, Keys.R })]
+    [InlineData((byte)ActionId.CaptureRecord, 22000, new[] { Keys.LWin, Keys.ShiftKey, Keys.R })]
+    public void ACaptureActionPressesTheSystemsOwnShortcut(byte id, int build, Keys[] chord)
     {
         // Read from the table, never pressed: injecting these would open Snipping Tool on whoever runs the suite.
-        Assert.Equal(chord, WindowsPlatform.CaptureChord((ActionId)id));
+        Assert.Equal(chord, WindowsPlatform.CaptureChord((ActionId)id, build));
     }
 
     [Theory]

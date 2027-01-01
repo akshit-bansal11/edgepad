@@ -37,7 +37,10 @@ internal sealed partial class Session
         ReportPad();
 
         // Captures go to the phone once it asks (SET CAPTURE_TARGET); until then, and after the session, they stay here.
-        var capture = new CaptureToPhone(new WindowsCaptureFolders(clipboard.Read), Send, () => dispatcher.LastInputMs)
+        // Windows 10's Snipping Tool leaves a shot on the clipboard alone, so it is read there with Share clipboard off.
+        var build = Environment.OSVersion.Version.Build;
+        Func<ClipboardContent?> shot = WindowsPlatform.IsWindows11(build) ? clipboard.Read : clipboard.ReadShot;
+        var capture = new CaptureToPhone(new WindowsCaptureFolders(shot, build), Send, () => dispatcher.LastInputMs)
         {
             ScreenAllowed = () => ScreenSwitch.In(pin.Folder).Enabled,
         };
