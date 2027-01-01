@@ -2,7 +2,7 @@ import type en from "../en/home";
 
 /** The landing page, its demo video and its two figures. */
 const home = {
-  "hero.title": "Je laptop, vanaf de andere kant van de kamer.",
+  "hero.title": "Het tweerichtings bedieningspaneel voor je laptop en pc.",
   "hero.download": "Download",
 
   "demo.title": "Bekijk het in drie minuten",
@@ -147,9 +147,6 @@ const home = {
   "beam.caption":
     "Je aanrakingen gaan naar de laptop. Volume, dempen, helderheid en wat er speelt komen terug.",
 
-  "figure.label":
-    "Het bedieningsvlak van de telefoon: een regelaar om elk van de vier hoeken, vier knoppen bovenaan, de mediaonderdelen in het midden en het touchpad op al het andere.",
-  "figure.title": "Het bedieningsvlak van de telefoon",
   "figure.volume": "VOL",
   "figure.brightness": "HELD",
   "figure.scrub": "SPOEL",
@@ -218,10 +215,9 @@ const home = {
   "get.free":
     "Gratis en onder MIT-licentie. Je hoeft geen account aan te maken, er is geen server nodig en er wordt niets teruggestuurd: beide apps staan in de repository en de release wordt daaruit gebouwd door GitHub Actions.",
   "hero.sub":
-    "Edgepad maakt van een Android-telefoon een touchpad, mediabediening en bedieningspaneel voor je Windows-, Mac- of Linux-laptop.",
+    "Je telefoon bestuurt de computer en de computer antwoordt: touchpad, draaiknoppen, schermen, bestanden en geluid, in beide richtingen.",
   "hero.demo": "Bekijk de demo",
   "stage.hint": "Probeer het: sleep over de telefoon.",
-  "figure.volumeRange": "Volume",
   "how.facts":
     "De twee koppelen één keer en praten daarna via een directe verbinding. Wifi en USB zijn optioneel en alleen nodig voor schermen en camera’s; er is geen account, geen server en geen telemetrie, onder de MIT-licentie.",
   "review.rating": "{rating} van de 5",
@@ -262,6 +258,61 @@ const home = {
     "Een trackpad naast de toetsen, of eronder op een rechtop gehouden tablet.",
   "feature.dialStyles.title": "Indeling van regelaars",
   "feature.dialStyles.body": "Hoeken, Verticaal, Horizontaal of Alle 8.",
+  "intro.skip": "Intro overslaan",
+  "header.try": "Probeer het",
+  "badge.free": "Gratis en open source",
+  "badge.account": "Geen account",
+  "badge.server": "Geen server",
+  "try.title": "Probeer het hier",
+  "try.lede":
+    "Een werkend model van de telefoon en de laptop die ermee wordt bediend. Op je echte computer verandert niets.",
+  "try.phone": "De telefoon",
+  "try.laptop": "De laptop",
+  "try.hint":
+    "Sleep langs een hoek om de draaiknop te draaien, tik voor de actie, houd ingedrukt om te wisselen. Eén vinger op het touchpad beweegt de aanwijzer.",
+  "try.ask": "Tik om het touchpad te gebruiken",
+  "try.reset": "Herstellen",
+  "try.apps": "APPS",
+  "try.tabs": "TABS",
+  "try.controls": "Bediening",
+  "try.type": "Tekst typen",
+  "try.settings": "Instellingen",
+  "try.lock": "Vergrendelen",
+  "try.back": "Terug",
+  "try.presenter": "Presentatie",
+  "try.clipboard": "Klembord",
+  "try.send": "Versturen",
+  "try.annotate": "Aantekenen",
+  "try.prevSlide": "Vorige dia",
+  "try.nextSlide": "Volgende dia",
+  "try.laser": "Sleep hier om aan te wijzen",
+  "try.sleep": "Slaapstand",
+  "try.restart": "Opnieuw opstarten",
+  "try.shutdown": "Afsluiten",
+  "try.cancel": "Annuleren",
+  "try.wake": "Wekken",
+  "try.restarting": "Opnieuw opstarten over {seconds} s",
+  "try.shuttingDown": "Afsluiten over {seconds} s",
+  "try.received": "{name} naar de laptop gestuurd",
+  "try.pasted": "Geplakt op de laptop",
+  "try.clear": "Wissen",
+  "try.draw": "Teken op het scherm van de laptop",
+  "try.play": "Afspelen of pauzeren",
+  "try.previous": "Vorig nummer",
+  "try.next": "Volgend nummer",
+  "try.hideDials": "Draaiknoppen verbergen",
+  "try.hideMedia": "Media verbergen",
+  "try.clock": "Klok",
+  "try.locked": "Vergrendeld",
+  "try.asleep": "In slaapstand",
+  "try.muted": "Gedempt",
+  "try.space": "spatie",
+  "try.delete": "Verwijderen",
+  "filter.label": "Functies filteren",
+  "filter.control": "Bediening",
+  "filter.screens": "Schermen",
+  "filter.sharing": "Delen",
+  "filter.all": "Alles",
 } satisfies Record<keyof typeof en, string>;
 
 export default home;

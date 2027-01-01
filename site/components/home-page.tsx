@@ -1,11 +1,12 @@
 import {
   Activity,
   AppWindow,
+  ArrowDown,
   ArrowRight,
   Bell,
+  Bluetooth,
   Camera,
   ChartColumn,
-  ChevronDown,
   ClipboardCopy,
   Download,
   Gamepad2,
@@ -28,6 +29,7 @@ import {
   Send,
   ShieldCheck,
   SlidersHorizontal,
+  Smartphone,
   Spline,
   Star,
   Terminal,
@@ -38,15 +40,16 @@ import {
 import type { Metadata } from "next";
 import Link from "next/link";
 import { DemoVideo } from "@/components/demo-video";
-import { HeroStage } from "@/components/hero-stage";
+import { ExternalLink } from "@/components/external-link";
+import { HeroDial } from "@/components/landing/hero-dial";
+import { Intro } from "@/components/landing/intro";
+import { PhoneDemo } from "@/components/landing/phone-demo";
+import { DEMO_KEYS, type DemoText } from "@/components/landing/phone-demo/keys";
+import { RevealObserver } from "@/components/landing/reveal";
 import { LegacyHashRedirect } from "@/components/legacy-hash-redirect";
-import { LinkBeam } from "@/components/link-beam";
-import { ExternalLink } from "@/components/section";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import { SurfaceFigure } from "@/components/surface-figure";
-import { Button, buttonVariants } from "@/components/ui/button";
-import { Reveal } from "@/components/ui/reveal";
+import { Button } from "@/components/ui/button";
 import { getDictionary } from "@/i18n/dictionaries";
 import { fill, rich } from "@/i18n/fill";
 import { LANGUAGES, type Lang } from "@/i18n/languages";
@@ -54,6 +57,7 @@ import { alternates, localeHref } from "@/i18n/routing";
 import { LATEST_RELEASE } from "@/lib/nav";
 import { DOWNLOADS, RELEASE_VERSION } from "@/lib/release";
 import { cn } from "@/lib/utils";
+import "@/components/landing/landing.css";
 
 /*
   The landing page in every language. Its text is in i18n/<lang>/; a link's address goes
@@ -63,45 +67,139 @@ export function homeMetadata(lang: Lang): Metadata {
   return { alternates: alternates(lang, "/") };
 }
 
-/** In the order the grid shows them; `core` ones are visible without opening the rest. */
+/**
+ * In the order the grid shows them. `group` is the filter pills a card answers to; the
+ * "core" six are the ones shown first, as large cards with a moving picture each.
+ */
 const FEATURES = [
-  { id: "dials", Icon: Gauge, core: true },
-  { id: "trackpad", Icon: MousePointer2, core: true },
-  { id: "media", Icon: Music, core: false },
-  { id: "keyboard", Icon: Keyboard, core: true },
-  { id: "files", Icon: Send, core: true },
-  { id: "screens", Icon: MonitorSmartphone, core: true },
-  { id: "webcam", Icon: Webcam, core: true },
-  { id: "presenter", Icon: Presentation, core: false },
-  { id: "stats", Icon: ChartColumn, core: false },
-  { id: "history", Icon: History, core: false },
-  { id: "overlays", Icon: AppWindow, core: false },
-  { id: "profiles", Icon: ToggleRight, core: false },
-  { id: "airMouse", Icon: Move, core: false },
-  { id: "floating", Icon: PictureInPicture2, core: false },
-  { id: "power", Icon: Moon, core: false },
-  { id: "tile", Icon: ToggleRight, core: false },
-  { id: "update", Icon: Download, core: false },
-  { id: "notifications", Icon: Bell, core: false },
-  { id: "ai", Icon: Terminal, core: false },
-  { id: "uses", Icon: ListChecks, core: false },
-  { id: "remote", Icon: PictureInPicture2, core: false },
-  { id: "autoKeyboard", Icon: Keyboard, core: false },
-  { id: "keyboardPad", Icon: MousePointer2, core: false },
-  { id: "dialStyles", Icon: Gauge, core: false },
-  { id: "gamepad", Icon: Gamepad2, core: false },
-  { id: "bindings", Icon: SlidersHorizontal, core: false },
-  { id: "shapes", Icon: Spline, core: false },
-  { id: "macros", Icon: LayoutGrid, core: false },
-  { id: "annotate", Icon: PenLine, core: false },
-  { id: "capture", Icon: Camera, core: false },
-  { id: "clipboard", Icon: ClipboardCopy, core: false },
-  { id: "laptops", Icon: Laptop, core: false },
-  { id: "connected", Icon: Link2, core: false },
-  { id: "security", Icon: ShieldCheck, core: false },
-  { id: "live", Icon: Activity, core: false },
-  { id: "laptopCamera", Icon: Video, core: false },
+  { id: "dials", Icon: Gauge, group: "core control", art: "dial", tags: [] },
+  {
+    id: "trackpad",
+    Icon: MousePointer2,
+    group: "core control",
+    art: "finger",
+    tags: [],
+  },
+  {
+    id: "screens",
+    Icon: MonitorSmartphone,
+    group: "core screens",
+    art: "screen",
+    tags: ["Wi-Fi", "USB"],
+  },
+  { id: "keyboard", Icon: Keyboard, group: "core control", art: "keys", tags: [] },
+  {
+    id: "files",
+    Icon: Send,
+    group: "core sharing",
+    art: "files",
+    tags: ["Bluetooth", "Wi-Fi", "USB"],
+  },
+  {
+    id: "webcam",
+    Icon: Webcam,
+    group: "core screens",
+    art: "cam",
+    tags: ["Windows", "Wi-Fi", "USB"],
+  },
+  { id: "media", Icon: Music, group: "control", art: null, tags: [] },
+  { id: "presenter", Icon: Presentation, group: "control", art: null, tags: [] },
+  { id: "gamepad", Icon: Gamepad2, group: "control", art: null, tags: [] },
+  { id: "macros", Icon: LayoutGrid, group: "control", art: null, tags: [] },
+  { id: "shapes", Icon: Spline, group: "control", art: null, tags: [] },
+  { id: "bindings", Icon: SlidersHorizontal, group: "control", art: null, tags: [] },
+  { id: "dialStyles", Icon: Gauge, group: "control", art: null, tags: [] },
+  { id: "keyboardPad", Icon: MousePointer2, group: "control", art: null, tags: [] },
+  { id: "autoKeyboard", Icon: Keyboard, group: "control", art: null, tags: [] },
+  { id: "airMouse", Icon: Move, group: "control", art: null, tags: [] },
+  {
+    id: "floating",
+    Icon: PictureInPicture2,
+    group: "control",
+    art: null,
+    tags: ["Android"],
+  },
+  {
+    id: "remote",
+    Icon: PictureInPicture2,
+    group: "control",
+    art: null,
+    tags: ["Android"],
+  },
+  { id: "tile", Icon: ToggleRight, group: "control", art: null, tags: ["Android"] },
+  { id: "power", Icon: Moon, group: "control", art: null, tags: [] },
+  {
+    id: "laptopCamera",
+    Icon: Video,
+    group: "screens",
+    art: null,
+    tags: ["Windows", "Wi-Fi", "USB"],
+  },
+  { id: "annotate", Icon: PenLine, group: "screens", art: null, tags: [] },
+  { id: "capture", Icon: Camera, group: "screens", art: null, tags: [] },
+  { id: "clipboard", Icon: ClipboardCopy, group: "sharing", art: null, tags: [] },
+  { id: "history", Icon: History, group: "sharing", art: null, tags: [] },
+  {
+    id: "notifications",
+    Icon: Bell,
+    group: "sharing",
+    art: null,
+    tags: ["Windows", "Linux"],
+  },
+  { id: "stats", Icon: ChartColumn, group: "more", art: null, tags: [] },
+  { id: "overlays", Icon: AppWindow, group: "more", art: null, tags: [] },
+  {
+    id: "profiles",
+    Icon: ToggleRight,
+    group: "more",
+    art: null,
+    tags: ["Windows", "macOS", "Linux"],
+  },
+  { id: "live", Icon: Activity, group: "more", art: null, tags: [] },
+  { id: "laptops", Icon: Laptop, group: "more", art: null, tags: [] },
+  { id: "connected", Icon: Link2, group: "more", art: null, tags: [] },
+  { id: "security", Icon: ShieldCheck, group: "more", art: null, tags: [] },
+  { id: "uses", Icon: ListChecks, group: "more", art: null, tags: [] },
+  { id: "update", Icon: Download, group: "more", art: null, tags: [] },
+  { id: "ai", Icon: Terminal, group: "more", art: null, tags: [] },
 ] as const;
+
+const FILTERS = [
+  ["control", "filter.control"],
+  ["screens", "filter.screens"],
+  ["sharing", "filter.sharing"],
+  ["more", "features.more"],
+  ["all", "filter.all"],
+] as const;
+
+const CORE = FEATURES.filter((feature) => feature.art !== null);
+const REST = FEATURES.filter((feature) => feature.art === null);
+
+/** The panes beside the headline: where each hangs, how far it drifts, how it leans. */
+const FLOATS = [
+  {
+    id: "dials",
+    Icon: Gauge,
+    style: { left: "7%", top: "24%", "--z": "40px", "--r": "-6deg" },
+  },
+  {
+    id: "files",
+    Icon: Send,
+    style: { left: "12%", top: "58%", "--z": "22px", "--r": "4deg" },
+  },
+  {
+    id: "screens",
+    Icon: MonitorSmartphone,
+    style: { right: "7%", top: "30%", "--z": "30px", "--r": "5deg" },
+  },
+  {
+    id: "keyboard",
+    Icon: Keyboard,
+    style: { right: "13%", top: "64%", "--z": "48px", "--r": "-4deg" },
+  },
+] as const;
+
+const PLATFORMS = ["Android", "Windows", "macOS", "Linux"];
 
 const FILE_LINK = "font-bold underline break-words";
 
@@ -163,12 +261,10 @@ const MEASURED = [
   ["proof.phoneApp", "proof.phoneAppValue"],
 ] as const;
 
-const WRAP = "mx-auto w-full max-w-[80rem] px-4 md:px-6";
-/* The header is 4rem and html keeps 5rem clear above an anchor. */
-const SECTION = "-scroll-mt-4 py-16 md:py-24";
-const H2 =
-  "max-w-[24ch] text-[clamp(2rem,1.3rem+3vw,3.75rem)] leading-[1.08] font-black tracking-[-0.02em] text-balance";
-const LEDE = "mt-5 max-w-[64ch] text-base leading-relaxed text-pretty";
+const WRAP = "lp-wrap";
+const SECTION = "lp-section -scroll-mt-4";
+const H2 = "lp-h2";
+const LEDE = "lp-lede";
 const TEXT_LINK =
   "inline-flex min-h-11 items-center gap-1.5 rounded-lg font-bold underline underline-offset-4";
 
@@ -206,7 +302,7 @@ function SetupImage({
   alt: string;
 }) {
   return (
-    <picture className="bg-faint block overflow-hidden rounded-[var(--radius-panel)]">
+    <picture className="card bg-faint block overflow-hidden">
       <source
         type="image/webp"
         srcSet={`/${name}-800.webp 800w, /${name}.webp 1600w`}
@@ -245,6 +341,97 @@ function Stars({ rating }: { rating: number }) {
         </span>
       ))}
     </span>
+  );
+}
+
+function Art({
+  kind,
+}: {
+  kind: "dial" | "finger" | "screen" | "keys" | "files" | "cam";
+}) {
+  const index = (k: number) => ({ "--k": k }) as React.CSSProperties;
+  return (
+    <div aria-hidden dir="ltr" className={cn("art mt-6", `art-${kind}`)}>
+      {kind === "dial" ? (
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 100 100"
+          className="art-knob"
+          fill="none"
+          strokeLinecap="round"
+        >
+          <circle
+            cx="50"
+            cy="50"
+            r="44"
+            stroke="var(--dim)"
+            strokeWidth="6"
+            pathLength="360"
+            strokeDasharray="1 14"
+          />
+          <path d="M50 2v18" stroke="var(--blue)" strokeWidth="5" />
+        </svg>
+      ) : null}
+      {kind === "finger" ? <i className="art-dot" /> : null}
+      {kind === "screen" ? (
+        <div className="art-monitor">
+          <i style={{ top: "20%" }} />
+          <i style={{ top: "45%", width: "35%" }} />
+        </div>
+      ) : null}
+      {kind === "keys"
+        ? Array.from({ length: 30 }, (_, i) => (
+            // biome-ignore lint/suspicious/noArrayIndexKey: thirty identical keys that never move.
+            <i key={i} style={index((i * 7) % 30)} />
+          ))
+        : null}
+      {kind === "files"
+        ? [0, 1, 2].map((i) => (
+            <i key={i} style={{ ...index(i), top: `${1.5 + i * 1.75}rem` }} />
+          ))
+        : null}
+      {kind === "cam" ? (
+        <div className="art-lens">
+          <i />
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+function FeatureText({
+  Icon,
+  title,
+  body,
+  tags,
+}: {
+  Icon: typeof Gauge;
+  title: string;
+  body: string;
+  tags: readonly string[];
+}) {
+  return (
+    <>
+      <h3 className="flex items-center gap-3 text-lg leading-snug font-black">
+        <span className="bg-accent-soft text-primary grid size-10 shrink-0 place-items-center rounded-xl">
+          <Icon aria-hidden className="size-5" />
+        </span>
+        {title}
+      </h3>
+      <p className="text-dim mt-3 text-[0.9375rem] leading-relaxed">{body}</p>
+      {tags.length > 0 ? (
+        <p dir="ltr" className="mt-4 flex flex-wrap gap-1.5">
+          {tags.map((tag) => (
+            <span
+              key={tag}
+              className="bg-faint rounded-full px-2.5 py-1 text-xs font-bold"
+            >
+              {tag}
+            </span>
+          ))}
+        </p>
+      ) : null}
+    </>
   );
 }
 
@@ -292,55 +479,193 @@ export function HomePage({ lang }: { lang: Lang }) {
     },
   };
 
+  const demoText = Object.fromEntries(
+    DEMO_KEYS.map((key) => [key, t[key]]),
+  ) as DemoText;
+
+  const beam = [
+    { Icon: Smartphone, title: t["beam.phone"], detail: t["beam.phoneDetail"] },
+    { Icon: Bluetooth, title: t["beam.link"], detail: t["beam.linkDetail"] },
+    { Icon: Laptop, title: t["beam.laptop"], detail: t["beam.laptopDetail"] },
+  ];
+
   return (
-    <div id="top" className="min-h-dvh">
+    <div id="top" className="lp min-h-dvh">
+      <Intro skip={t["intro.skip"]} />
+      <div className="progress" aria-hidden />
       <LegacyHashRedirect from="landing" docsPath={docs()} />
-      <SiteHeader lang={lang} />
+      <RevealObserver />
+      <SiteHeader lang={lang} glass />
+      {/* The lens the glass panes bend the page through. */}
+      <svg aria-hidden="true" className="absolute size-0">
+        <filter
+          id="liquid"
+          x="0"
+          y="0"
+          width="100%"
+          height="100%"
+          colorInterpolationFilters="sRGB"
+        >
+          <feImage
+            href="/liquid-map.svg"
+            x="0"
+            y="0"
+            width="100%"
+            height="100%"
+            preserveAspectRatio="none"
+            result="map"
+          />
+          <feDisplacementMap
+            in="SourceGraphic"
+            in2="map"
+            scale="40"
+            xChannelSelector="R"
+            yChannelSelector="G"
+          />
+        </filter>
+      </svg>
 
       <main id="main" className="scroll-mt-16">
-        {/* Hero. No entrance on the headline, the line or the button: they are the
-            largest paint, and a fade would hide them until the JavaScript arrives. */}
-        <section className="overflow-hidden pt-10 pb-12 md:pt-16">
-          <div className={cn(WRAP, "text-center")}>
-            <h1 className="display mx-auto max-w-[14em] font-black">
-              {t["hero.title"]}
-            </h1>
-            <p className="text-dim mx-auto mt-6 max-w-[48ch] text-lg leading-relaxed text-balance md:text-xl">
+        {/* The headline is never faded in: it is the largest paint. */}
+        <section className="hero bg-grid bg-beam isolate" data-tilt>
+          {FLOATS.map(({ Icon, id, style }) => (
+            <span
+              key={id}
+              aria-hidden
+              className="float glass glass-lens"
+              style={style as React.CSSProperties}
+            >
+              <Icon />
+              {t[`feature.${id}.title`]}
+            </span>
+          ))}
+          <div className="rings" aria-hidden>
+            <svg
+              aria-hidden="true"
+              viewBox="-500 -500 1000 1000"
+              fill="none"
+              stroke="var(--dim)"
+              strokeLinecap="round"
+            >
+              <circle
+                r="490"
+                strokeWidth="18"
+                pathLength="1440"
+                strokeDasharray="1 11"
+                opacity="0.28"
+              />
+              <circle r="380" strokeWidth="1.5" opacity="0.25" />
+              <circle
+                r="250"
+                strokeWidth="10"
+                pathLength="720"
+                strokeDasharray="1 9"
+                opacity="0.22"
+              />
+            </svg>
+            <svg
+              aria-hidden="true"
+              viewBox="-500 -500 1000 1000"
+              fill="none"
+              strokeLinecap="round"
+            >
+              <circle
+                r="435"
+                stroke="var(--dim)"
+                strokeWidth="8"
+                pathLength="1080"
+                strokeDasharray="1 14"
+                opacity="0.25"
+              />
+              <circle
+                r="435"
+                stroke="var(--blue)"
+                strokeWidth="6"
+                pathLength="1080"
+                strokeDasharray="120 960"
+                opacity="0.8"
+              />
+              <circle
+                r="315"
+                stroke="var(--blue)"
+                strokeWidth="4"
+                pathLength="1080"
+                strokeDasharray="60 480"
+                opacity="0.6"
+              />
+            </svg>
+          </div>
+          <div className="hero-dial">
+            <HeroDial label={t["figure.volume"]} />
+          </div>
+
+          <div className={cn(WRAP, "flex flex-col items-center")}>
+            <h1 className="hero-title rise">{t["hero.title"]}</h1>
+            <p
+              className="text-dim rise mt-4 max-w-[56ch] text-base leading-relaxed text-balance md:text-lg"
+              style={{ "--i": 1 } as React.CSSProperties}
+            >
               {t["hero.sub"]}
             </p>
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
-              <Button asChild>
-                <a href="#get">{t["hero.download"]}</a>
+            <div
+              className="rise mt-6 flex flex-wrap items-center justify-center gap-3"
+              style={{ "--i": 2 } as React.CSSProperties}
+            >
+              <Button
+                asChild
+                className="cta min-h-11 rounded-full px-6 text-[0.9375rem]"
+              >
+                <a href="#get">
+                  {t["hero.download"]}
+                  <ArrowDown aria-hidden className="size-4" />
+                </a>
               </Button>
-              <a href="#demo" className={cn(TEXT_LINK, "text-primary")}>
+              <Button
+                asChild
+                variant="outline"
+                className="cta min-h-11 rounded-full px-6 text-[0.9375rem]"
+              >
+                <a href="#try">{t["header.try"]}</a>
+              </Button>
+              <a href="#demo" className={cn(TEXT_LINK, "text-primary px-2")}>
                 {t["hero.demo"]}
               </a>
             </div>
-          </div>
-          <div className={cn(WRAP, "mt-10 md:mt-14 lg:max-w-[72rem]")}>
-            <HeroStage
-              text={{ volume: t["figure.volumeRange"], hint: t["stage.hint"] }}
+            <ul
+              className="rise mt-6 flex flex-wrap justify-center gap-2"
+              style={{ "--i": 3 } as React.CSSProperties}
             >
-              <SurfaceFigure
-                className="block h-auto w-full"
-                text={{
-                  label: t["figure.label"],
-                  title: t["figure.title"],
-                  volume: t["figure.volume"],
-                  brightness: t["figure.brightness"],
-                  scrub: t["figure.scrub"],
-                  zoom: t["figure.zoom"],
-                  trackpad: t["figure.trackpad"],
-                }}
-              />
-            </HeroStage>
+              {([t["badge.free"], t["badge.account"], t["badge.server"]] as const).map(
+                (badge) => (
+                  <li key={badge} className="pill">
+                    {badge}
+                  </li>
+                ),
+              )}
+              <li className="pill text-dim">
+                <bdi>{PLATFORMS.join(" · ")}</bdi>
+              </li>
+            </ul>
+          </div>
+        </section>
+
+        <section id="try" className="lp-section pt-0!">
+          {/* The product speaks for itself on screen; the words are for a screen reader. */}
+          <div className="sr-only">
+            <h2>{t["try.title"]}</h2>
+            <p>{t["try.lede"]}</p>
+          </div>
+          <div className={cn(WRAP, "stage")} data-scroll="enter">
+            <PhoneDemo text={demoText} />
           </div>
         </section>
 
         <section id="demo" className={SECTION}>
           <div className={WRAP}>
-            <h2 className={H2}>{t["demo.title"]}</h2>
-            <Reveal className="mt-10">
+            <h2 className={H2} data-reveal="">
+              {t["demo.title"]}
+            </h2>
+            <div className="mt-10" data-reveal="">
               <DemoVideo
                 chapters={CHAPTERS.map(({ at, id }) => ({
                   at,
@@ -355,80 +680,177 @@ export function HomePage({ lang }: { lang: Lang }) {
                   download: t["demo.download"],
                 }}
               />
-            </Reveal>
+            </div>
           </div>
         </section>
 
-        {/* What it does */}
-        {/* Same ground as the demo above, whose padding already spaces the two. */}
-        <section id="features" className={cn(SECTION, "pt-0 md:pt-0")}>
-          <div className={WRAP}>
-            <h2 className={H2}>{t["features.title"]}</h2>
-            <p className={cn(LEDE, "text-dim")}>{t["features.lede"]}</p>
-
-            <Reveal className="mt-10">
-              <SetupImage
-                name="setup-screen"
-                height={720}
-                sizes="(min-width: 80rem) 77rem, 100vw"
-                alt={t["setup.screenAlt"]}
-              />
-            </Reveal>
-
-            <ul className="mt-12 grid gap-x-16 md:grid-cols-2">
-              {FEATURES.filter((feature) => feature.core).map(({ id, Icon }) => (
-                <li key={id} className="border-line border-t pt-6 pb-8">
-                  <h3 className="flex items-center gap-3 text-xl font-bold">
-                    <Icon aria-hidden className="text-primary size-5 shrink-0" />
-                    {t[`feature.${id}.title`]}
-                  </h3>
-                  <p className="text-dim mt-3 max-w-[60ch] text-base leading-relaxed">
-                    {t[`feature.${id}.body`]}
-                  </p>
+        <section id="features" className="rail-pin bg-band" data-scroll="pin">
+          <div className="rail-hold bg-grid bg-beam py-4">
+            <i aria-hidden className="deco deco-end" />
+            <div className={WRAP}>
+              <h2 className={H2}>{t["features.title"]}</h2>
+              <p className={LEDE}>{t["features.lede"]}</p>
+            </div>
+            <ul className="rail" data-rail data-watch>
+              {CORE.map(({ id, Icon, art, tags }, index) => (
+                <li
+                  key={id}
+                  style={{ "--n": index } as React.CSSProperties}
+                  className="feature card glass"
+                >
+                  <FeatureText
+                    Icon={Icon}
+                    title={t[`feature.${id}.title`]}
+                    body={t[`feature.${id}.body`]}
+                    tags={tags}
+                  />
+                  {art ? <Art kind={art} /> : null}
                 </li>
               ))}
             </ul>
+          </div>
+        </section>
 
-            {/* A native disclosure: keyboard and screen-reader operable with no script. */}
-            <details className="group">
-              <summary
-                className={cn(
-                  buttonVariants({ variant: "outline" }),
-                  "cursor-pointer list-none [&::-webkit-details-marker]:hidden",
-                )}
-              >
-                {t["features.more"]}
-                <ChevronDown
-                  aria-hidden
-                  className="size-4 transition-transform group-open:rotate-180"
-                />
-              </summary>
-              <ul className="mt-8 grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3">
-                {FEATURES.filter((feature) => !feature.core).map(({ id, Icon }) => (
-                  <li key={id} className="border-line border-t pt-4 pb-6">
-                    <h3 className="flex items-center gap-2 text-base font-bold">
-                      <Icon aria-hidden className="text-primary size-4 shrink-0" />
-                      {t[`feature.${id}.title`]}
-                    </h3>
-                    <p className="text-dim mt-2 text-sm leading-relaxed">
-                      {t[`feature.${id}.body`]}
-                    </p>
-                  </li>
+        <section className={cn(SECTION, "features bg-dots")}>
+          <i aria-hidden className="deco deco-start" />
+          <div className={WRAP}>
+            <fieldset
+              className="filters glass glass-lens mx-auto flex w-fit max-w-full flex-wrap gap-2 rounded-3xl p-2"
+              data-reveal=""
+            >
+              <legend className="sr-only">{t["filter.label"]}</legend>
+              {FILTERS.map(([value, label]) => (
+                <label key={value} className="pill">
+                  <input
+                    type="radio"
+                    name="feature-filter"
+                    value={value}
+                    defaultChecked={value === "control"}
+                  />
+                  {t[label]}
+                </label>
+              ))}
+            </fieldset>
+
+            <ul className="feature-grid mt-8">
+              {REST.map(({ id, Icon, group, tags }, index) => (
+                <li
+                  key={id}
+                  data-group={group}
+                  data-reveal=""
+                  data-tilt
+                  style={{ "--i": index % 4 } as React.CSSProperties}
+                  className="feature card card-lift"
+                >
+                  <FeatureText
+                    Icon={Icon}
+                    title={t[`feature.${id}.title`]}
+                    body={t[`feature.${id}.body`]}
+                    tags={tags}
+                  />
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        {/* How it works */}
+        <section id="how" className={cn(SECTION, "bg-grid bg-beam")}>
+          <i aria-hidden className="deco deco-end" />
+          <div className={WRAP}>
+            <h2 className={H2} data-reveal="">
+              {t["how.title"]}
+            </h2>
+            <div className="grid gap-x-16 lg:grid-cols-2">
+              <p className={LEDE} data-reveal="">
+                {t["how.lede"]}
+              </p>
+              <p className={LEDE} data-reveal="">
+                {t["how.facts"]}
+              </p>
+            </div>
+
+            <figure
+              className="card m-0 mt-12 px-3 py-8 sm:px-10 sm:py-12"
+              data-reveal=""
+            >
+              <div className="flow" data-watch dir="ltr">
+                {beam.map(({ Icon, title, detail }, i) => (
+                  <div key={title} className="contents">
+                    {i > 0 ? (
+                      <div className="wire" aria-hidden>
+                        <i
+                          style={{ "--d": `${(i - 1) * 0.6}s` } as React.CSSProperties}
+                        />
+                        <i
+                          className="back"
+                          style={{ "--d": `${1.4 - i * 0.4}s` } as React.CSSProperties}
+                        />
+                      </div>
+                    ) : null}
+                    <div className="min-w-0 text-center" dir="auto">
+                      <span className="bg-accent-soft text-primary mx-auto grid size-14 place-items-center rounded-2xl sm:size-20">
+                        <Icon aria-hidden className="size-6 sm:size-9" />
+                      </span>
+                      <p className="mt-3 text-base font-black sm:text-xl">{title}</p>
+                      <p className="text-dim mt-1 text-xs leading-snug sm:text-sm">
+                        {detail}
+                      </p>
+                    </div>
+                  </div>
                 ))}
-              </ul>
-            </details>
+              </div>
+              <figcaption className="text-dim mt-8 text-center text-sm">
+                {t["beam.caption"]}
+              </figcaption>
+            </figure>
+
+            <ol className="mt-4 grid gap-4 md:grid-cols-3">
+              {STEPS.map((id, index) => (
+                <li
+                  key={id}
+                  data-reveal=""
+                  data-tilt
+                  style={{ "--i": index } as React.CSSProperties}
+                  className="card card-lift glass p-6 md:p-8"
+                >
+                  <span
+                    aria-hidden
+                    className="bg-primary text-primary-foreground grid size-10 place-items-center rounded-full text-lg font-black"
+                  >
+                    {number.format(index + 1)}
+                  </span>
+                  <h3 className="mt-5 text-xl font-black">{t[`how.${id}.title`]}</h3>
+                  <p className="text-dim mt-3 text-base leading-relaxed">
+                    {t[`how.${id}.body`]}
+                  </p>
+                </li>
+              ))}
+            </ol>
+
+            <p className="mt-6 flex justify-center">
+              <MoreLink
+                href="/docs/developers#protocol"
+                hrefLang={lang === "en" ? undefined : "en"}
+              >
+                {t["how.protocol"]}
+              </MoreLink>
+            </p>
           </div>
         </section>
 
         {/* Two users' words, quoted verbatim and given with permission, and another
             channel's video as a plain link, so the page loads nothing from YouTube. The
             quotes and the video's title stay in English. No review structured data. */}
-        <section id="proof" className={cn(SECTION, "bg-band")}>
+        <section id="proof" className={cn(SECTION, "bg-band bg-beam")}>
+          <i aria-hidden className="deco deco-start" />
           <div className={WRAP}>
-            <h2 className={H2}>{t["proof.title"]}</h2>
+            <h2 className={H2} data-reveal="">
+              {t["proof.title"]}
+            </h2>
 
-            <Reveal className="mt-12">
-              <div className="grid gap-x-16 gap-y-12 lg:grid-cols-12">
+            <div className="mt-12" data-reveal="">
+              <div className="grid gap-4 lg:grid-cols-12">
                 {reviews.map(({ id, rating, quote, name, handle, source }) => {
                   const shown = `${number.format(rating)}/${number.format(5)}`;
                   const spoken = fill(t["review.rating"], {
@@ -437,7 +859,10 @@ export function HomePage({ lang }: { lang: Lang }) {
                   return (
                     <figure
                       key={id}
-                      className={cn("m-0", source ? "lg:col-span-7" : "lg:col-span-5")}
+                      className={cn(
+                        "card card-lift m-0 p-6 md:p-10",
+                        source ? "lg:col-span-7" : "lg:col-span-5",
+                      )}
                     >
                       <p className="flex items-center gap-3">
                         <Stars rating={rating} />
@@ -492,7 +917,7 @@ export function HomePage({ lang }: { lang: Lang }) {
                 href="https://www.youtube.com/watch?v=WMgWtFNndXM"
                 target="_blank"
                 rel="noreferrer noopener"
-                className="press border-line group mt-14 flex items-center gap-5 border-y py-6"
+                className="press card card-lift group mt-4 flex items-center gap-5 p-6"
               >
                 <Play
                   aria-hidden
@@ -516,24 +941,31 @@ export function HomePage({ lang }: { lang: Lang }) {
                 </span>
                 <span className="sr-only">{t["link.newTab"]}</span>
               </a>
-            </Reveal>
+            </div>
           </div>
         </section>
 
         {/* Our own readings. */}
-        <section id="measured" className={SECTION}>
+        <section id="measured" className={cn(SECTION, "bg-band")}>
           <div className={WRAP}>
-            <h2 className={H2}>{t["proof.numbers"]}</h2>
-            <Reveal className="mt-10">
+            <h2 className={H2} data-reveal="">
+              {t["proof.numbers"]}
+            </h2>
+            <div className="mt-10" data-reveal="">
               <p className="text-dim text-base">{t["proof.response"]}</p>
-              <dl className="mt-4 grid gap-x-8 sm:grid-cols-3">
+              <dl className="mt-4 grid gap-4 sm:grid-cols-3">
                 {TRANSPORTS.map((id) => {
                   const { name, value, range, note } = response[id];
                   return (
-                    <div key={id} className="border-line flex flex-col border-t py-6">
+                    <div
+                      key={id}
+                      className="card card-lift glass flex flex-col p-6 md:p-10"
+                    >
                       <dt className="order-2 mt-3 text-xl font-bold">{name}</dt>
-                      <dd className="order-1 text-[clamp(2.75rem,5.5vw,5rem)] leading-none font-black tracking-[-0.03em]">
-                        <bdi dir="ltr">{value}</bdi>
+                      <dd className="text-primary order-1 text-[clamp(2.75rem,5vw,4.5rem)] leading-none font-black tracking-[-0.03em]">
+                        <bdi dir="ltr" data-count={Number.parseInt(value, 10)}>
+                          {value}
+                        </bdi>
                       </dd>
                       <dd className="text-dim order-3 mt-1 text-sm">
                         <bdi dir="ltr">{range}</bdi>
@@ -561,133 +993,94 @@ export function HomePage({ lang }: { lang: Lang }) {
               <p className="text-dim border-line border-t pt-4 text-sm leading-relaxed">
                 {t["proof.conditions"]}
               </p>
-            </Reveal>
-          </div>
-        </section>
-
-        {/* How it works */}
-        <section id="how" className={cn(SECTION, "bg-band")}>
-          <div className={WRAP}>
-            <h2 className={H2}>{t["how.title"]}</h2>
-            <p className={cn(LEDE, "text-dim")}>{t["how.lede"]}</p>
-            <p className={cn(LEDE, "text-dim")}>{t["how.facts"]}</p>
-
-            <Reveal className="mx-auto mt-6 max-w-[56rem]">
-              <LinkBeam
-                text={{
-                  phone: t["beam.phone"],
-                  phoneDetail: t["beam.phoneDetail"],
-                  link: t["beam.link"],
-                  linkDetail: t["beam.linkDetail"],
-                  laptop: t["beam.laptop"],
-                  laptopDetail: t["beam.laptopDetail"],
-                  caption: t["beam.caption"],
-                }}
-              />
-            </Reveal>
-
-            <ol className="mt-14 grid gap-x-10 md:grid-cols-3">
-              {STEPS.map((id, index) => (
-                <li key={id} className="border-line border-t pt-5 pb-8">
-                  <span
-                    aria-hidden
-                    className="text-dim text-[3rem] leading-none font-black"
-                  >
-                    {number.format(index + 1)}
-                  </span>
-                  <h3 className="mt-4 text-xl font-bold">{t[`how.${id}.title`]}</h3>
-                  <p className="text-dim mt-3 text-base leading-relaxed">
-                    {t[`how.${id}.body`]}
-                  </p>
-                </li>
-              ))}
-            </ol>
-
-            <div className="border-line mt-4 border-t pt-2">
-              <p className="mt-2">
-                <MoreLink
-                  href="/docs/developers#protocol"
-                  hrefLang={lang === "en" ? undefined : "en"}
-                >
-                  {t["how.protocol"]}
-                </MoreLink>
-              </p>
             </div>
           </div>
         </section>
 
         {/* The developer's own desk. The monitor and laptop screens are blurred in the photo on purpose. */}
-        <section id="setup" className={SECTION}>
+        <section id="setup" className={cn(SECTION, "bg-dots")}>
+          <i aria-hidden className="deco deco-end" />
           <div className={WRAP}>
-            <h2 className={H2}>{t["setup.title"]}</h2>
-            <p className={cn(LEDE, "text-dim")}>{t["setup.lede"]}</p>
-            <Reveal className="mt-10">
+            <h2 className={H2} data-reveal="">
+              {t["setup.title"]}
+            </h2>
+            <p className={LEDE} data-reveal="">
+              {t["setup.lede"]}
+            </p>
+            <div className="mt-10" data-reveal="">
               <div className="grid items-end gap-4 md:grid-cols-[2fr_1fr]">
                 <SetupImage
                   name="setup-desk"
                   height={1200}
-                  sizes="(min-width: 48rem) 52rem, 100vw"
+                  sizes="(min-width: 48rem) 66vw, 100vw"
                   alt={t["setup.deskAlt"]}
                 />
                 <SetupImage
                   name="setup-phone"
                   height={1066}
-                  sizes="(min-width: 48rem) 26rem, 100vw"
+                  sizes="(min-width: 48rem) 33vw, 100vw"
                   alt={t["setup.phoneAlt"]}
                 />
               </div>
-            </Reveal>
+              <div className="mt-4">
+                <SetupImage
+                  name="setup-screen"
+                  height={720}
+                  sizes="100vw"
+                  alt={t["setup.screenAlt"]}
+                />
+              </div>
+            </div>
           </div>
         </section>
 
         {/* What it will not do */}
-        <section className="border-line border-t py-16 md:py-24">
-          <div
-            className={cn(
-              WRAP,
-              "grid gap-10 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]",
-            )}
-          >
-            <div>
-              <h2 className={H2}>{t["limits.title"]}</h2>
-              <p className={cn(LEDE, "text-dim")}>{t["limits.lede"]}</p>
-            </div>
-            <Reveal>
-              <ul>
-                {LIMITS.map((id) => (
-                  <li
-                    key={id}
-                    className="border-line border-t py-4 text-base leading-relaxed"
-                  >
-                    {t[`limits.${id}`]}
-                  </li>
-                ))}
-              </ul>
-              <p className="border-line border-t pt-3">
-                <MoreLink href={docs("#limits")}>{t["limits.all"]}</MoreLink>
-              </p>
-            </Reveal>
+        <section className={cn(SECTION, "bg-band")}>
+          <div className={WRAP}>
+            <h2 className={H2} data-reveal="">
+              {t["limits.title"]}
+            </h2>
+            <p className={LEDE} data-reveal="">
+              {t["limits.lede"]}
+            </p>
+            <ul className="mt-10 grid gap-4 md:grid-cols-2 2xl:grid-cols-4">
+              {LIMITS.map((id, index) => (
+                <li
+                  key={id}
+                  data-reveal=""
+                  style={{ "--i": index % 2 } as React.CSSProperties}
+                  className="card text-dim p-6 text-base leading-relaxed"
+                >
+                  {t[`limits.${id}`]}
+                </li>
+              ))}
+            </ul>
+            <p className="mt-6 flex justify-center">
+              <MoreLink href={docs("#limits")}>{t["limits.all"]}</MoreLink>
+            </p>
           </div>
         </section>
 
         {/* Get it */}
-        <section id="get" className={cn(SECTION, "deep")}>
+        <section id="get" className={cn(SECTION, "deep bg-grid bg-beam")}>
           <div className={WRAP}>
-            <h2 className={H2}>{fill(t["get.title"], { version: RELEASE_VERSION })}</h2>
+            <h2 className={H2} data-reveal="">
+              {fill(t["get.title"], { version: RELEASE_VERSION })}
+            </h2>
             <p className={LEDE}>{t["get.lede"]}</p>
 
             <div className="mt-10 grid items-start gap-4 md:grid-cols-2">
               {INSTALL.map(({ half, action, download, portable, steps }) => (
-                <div
-                  key={half}
-                  className="bg-card rounded-[var(--radius-panel)] p-6 md:p-8"
-                >
+                <div key={half} data-reveal="" className="card glass p-6 md:p-10">
                   <h3 className="text-xl font-black">{t[`get.${half}`]}</h3>
                   <p className="text-dim mt-1 text-sm">
                     <bdi>{t[`get.${half}Requirement`]}</bdi>
                   </p>
-                  <Button asChild className="mt-5">
-                    <a href={download.href}>{t[action]}</a>
+                  <Button asChild className="cta mt-5 min-h-14 rounded-full px-8">
+                    <a href={download.href}>
+                      {t[action]}
+                      <Download aria-hidden className="size-5" />
+                    </a>
                   </Button>
                   <ol className="mt-6">
                     {steps.map((step, index) => (
@@ -715,7 +1108,7 @@ export function HomePage({ lang }: { lang: Lang }) {
               ))}
             </div>
 
-            <div className="mt-12 max-w-[76ch]">
+            <div className="mt-12 max-w-[76ch]" data-reveal="">
               <h3 className="text-xl font-bold">{t["get.testingTitle"]}</h3>
               <p className="mt-3 text-base leading-relaxed">
                 {rich(t["get.testingBody"], {

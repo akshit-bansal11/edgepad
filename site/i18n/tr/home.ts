@@ -2,7 +2,7 @@ import type en from "../en/home";
 
 /** The landing page, its demo video and its two figures. */
 const home = {
-  "hero.title": "Bilgisayarınız, odanın öbür ucundan.",
+  "hero.title": "Dizüstünüz ve bilgisayarınız için çift yönlü kontrol paneli.",
   "hero.download": "İndir",
 
   "demo.title": "Üç dakikada görün",
@@ -147,9 +147,6 @@ const home = {
   "beam.caption":
     "Dokunuşlarınız dizüstüne gider. Ses, sessize alma, parlaklık ve çalan parça geri gelir.",
 
-  "figure.label":
-    "Telefonun denetim yüzeyi: dört köşenin her birinde bir kadran, üstte dört düğme, ortada medya parçaları ve kalan her yerde dokunmatik yüzey.",
-  "figure.title": "Telefonun kumanda alanı",
   "figure.volume": "SES",
   "figure.brightness": "PARL",
   "figure.scrub": "SAR",
@@ -220,10 +217,9 @@ const home = {
   "get.free":
     "Ücretsizdir ve MIT lisanslıdır. Açılacak bir hesap, ulaşılacak bir sunucu ve geri gönderilen hiçbir veri yoktur: her iki uygulama da depodadır ve sürüm bu depodan GitHub Actions tarafından derlenir.",
   "hero.sub":
-    "Edgepad, Android telefonu Windows, Mac veya Linux dizüstünüz için dokunmatik yüzeye, medya kumandasına ve denetim paneline dönüştürür.",
+    "Telefonunuz bilgisayarı yönetir, bilgisayar da yanıt verir: dokunmatik yüzey, kadranlar, ekranlar, dosyalar ve ses, iki yönde de.",
   "hero.demo": "Demoyu izle",
   "stage.hint": "Deneyin: telefonun üzerinde sürükleyin.",
-  "figure.volumeRange": "Ses düzeyi",
   "how.facts":
     "İkisi bir kez eşleşir, sonra doğrudan bağlantıyla konuşur. Wi-Fi ve USB isteğe bağlıdır, yalnızca ekran ve kamera için gerekir; hesap, sunucu ve telemetri yoktur, MIT lisanslıdır.",
   "review.rating": "5 üzerinden {rating}",
@@ -264,6 +260,61 @@ const home = {
     "Tuşların yanında, dik tutulan tablette ise altında bir dokunmatik yüzey.",
   "feature.dialStyles.title": "Kadran düzeni",
   "feature.dialStyles.body": "Köşeler, Dikey, Yatay ya da 8 tanesi.",
+  "intro.skip": "Girişi atla",
+  "header.try": "Deneyin",
+  "badge.free": "Ücretsiz ve açık kaynak",
+  "badge.account": "Hesap yok",
+  "badge.server": "Sunucu yok",
+  "try.title": "Hemen burada deneyin",
+  "try.lede":
+    "Telefonun ve yönettiği dizüstü bilgisayarın çalışan bir modeli. Gerçek bilgisayarınızda hiçbir şey değişmez.",
+  "try.phone": "Telefon",
+  "try.laptop": "Dizüstü bilgisayar",
+  "try.hint":
+    "Kadranı çevirmek için köşe boyunca sürükleyin, eylemi için dokunun, değiştirmek için basılı tutun. Dokunmatik yüzeyde tek parmak imleci hareket ettirir.",
+  "try.ask": "Dokunmatik yüzeyi kullanmak için dokunun",
+  "try.reset": "Sıfırla",
+  "try.apps": "UYGULAMALAR",
+  "try.tabs": "SEKMELER",
+  "try.controls": "Denetimler",
+  "try.type": "Metin yaz",
+  "try.settings": "Ayarlar",
+  "try.lock": "Kilitle",
+  "try.back": "Geri",
+  "try.presenter": "Sunum",
+  "try.clipboard": "Pano",
+  "try.send": "Gönder",
+  "try.annotate": "Not al",
+  "try.prevSlide": "Önceki slayt",
+  "try.nextSlide": "Sonraki slayt",
+  "try.laser": "İşaret etmek için burada sürükleyin",
+  "try.sleep": "Uyku",
+  "try.restart": "Yeniden başlat",
+  "try.shutdown": "Kapat",
+  "try.cancel": "İptal",
+  "try.wake": "Uyandır",
+  "try.restarting": "{seconds} sn içinde yeniden başlatılıyor",
+  "try.shuttingDown": "{seconds} sn içinde kapatılıyor",
+  "try.received": "{name} dizüstüne gönderildi",
+  "try.pasted": "Dizüstüne yapıştırıldı",
+  "try.clear": "Temizle",
+  "try.draw": "Dizüstünün ekranına çizin",
+  "try.play": "Oynat veya duraklat",
+  "try.previous": "Önceki parça",
+  "try.next": "Sonraki parça",
+  "try.hideDials": "Kadranları gizle",
+  "try.hideMedia": "Medyayı gizle",
+  "try.clock": "Saat",
+  "try.locked": "Kilitli",
+  "try.asleep": "Uykuda",
+  "try.muted": "Sessiz",
+  "try.space": "boşluk",
+  "try.delete": "Sil",
+  "filter.label": "Özellikleri filtrele",
+  "filter.control": "Kontrol",
+  "filter.screens": "Ekranlar",
+  "filter.sharing": "Paylaşım",
+  "filter.all": "Tümü",
 } satisfies Record<keyof typeof en, string>;
 
 export default home;

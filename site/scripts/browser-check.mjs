@@ -218,16 +218,12 @@ async function check(path, { search = false, copy = false, status = 200 } = {}) 
         .querySelector('[role="status"]').textContent === "Copied"`,
     );
   }
-  // No beam loops: the three on the link figure rest past their paths.
+  // The link figure's frames only travel while it is on screen.
   if (path === "/") {
     await page.evaluate(`document.querySelector("#how figure").scrollIntoView()`);
     await page.until(
-      "the link beams coming to rest",
-      `(() => {
-        const beams = [...document.querySelectorAll("#how linearGradient")];
-        return beams.length === 3 &&
-          beams.every((beam) => [110, -10].includes(parseFloat(beam.getAttribute("x1"))));
-      })()`,
+      "the link figure coming alive on screen",
+      `Boolean(document.querySelector("#how [data-watch][data-live]"))`,
     );
   }
   await sleep(1000);
@@ -306,13 +302,27 @@ async function themeFlip() {
   await page.close();
 }
 
-// The hero stage answers a hand: the range changes the number on the phone, and a drag on the pad moves the
-// laptop's pointer. At 320 px nothing scrolls sideways.
+// The introduction can be skipped, and the demo answers a hand: an arrow key turns the volume dial, and a drag
+// on the trackpad moves the laptop's pointer. At 320 px nothing scrolls sideways.
 async function stage() {
   const page = await open("/", 1280, 900);
-  const range = `document.querySelector('input[type="range"]')`;
-  await page.until("the stage going live", `Boolean(${range})`);
-  await page.evaluate(`${range}.scrollIntoView({ block: "center" }); ${range}.focus()`);
+  await page.until(
+    "the introduction playing on a first visit",
+    `getComputedStyle(document.querySelector(".intro")).display === "grid"`,
+  );
+  await page.until(
+    "Escape skipping the introduction",
+    `(() => {
+      document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+      return getComputedStyle(document.querySelector(".intro")).display === "none";
+    })()`,
+  );
+  const dial = `document.querySelector('[data-dial="volume"]')`;
+  await page.until("the demo loading", `Boolean(${dial}) && Boolean(self.__next_f)`);
+  await page.evaluate(
+    `${dial}.scrollIntoView({ behavior: "instant", block: "center" }); ${dial}.focus()`,
+  );
+  await sleep(500);
   for (const type of ["keyDown", "keyUp"]) {
     await page.tab("Input.dispatchKeyEvent", {
       type,
@@ -322,16 +332,19 @@ async function stage() {
     });
   }
   await page.until(
-    "the range changing the number",
-    `document.querySelector("[data-volume]").textContent === "24"`,
+    "the arrow key turning the dial",
+    `document.querySelector('[data-value="volume"]').textContent === "37"`,
   );
   const pointer = `document.querySelector("[data-pointer]").style.transform`;
   const before = await page.evaluate(pointer);
+  await page.evaluate(
+    `document.querySelector("[data-pad]").scrollIntoView({ behavior: "instant", block: "center" })`,
+  );
+  // The block may still be sliding in.
+  await sleep(1000);
   const pad = await page.evaluate(`(() => {
-    const pad = document.querySelector("[data-pad]");
-    pad.scrollIntoView({ behavior: "instant", block: "center" });
-    const box = pad.getBoundingClientRect();
-    return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+    const box = document.querySelector("[data-pad]").getBoundingClientRect();
+    return { x: box.x + box.width / 2, y: box.y + box.height * 0.4 };
   })()`);
   const mouse = (type, x, y) =>
     page.tab("Input.dispatchMouseEvent", { type, x, y, button: "left", buttons: 1 });
@@ -356,11 +369,11 @@ async function stage() {
       .join(" | ")`);
     throw new Error(`/ at 320 px scrolls sideways: ${width} ${wide}`);
   }
-  process.stdout.write("ok hero stage and 320 px\n");
+  process.stdout.write("ok introduction, demo and 320 px\n");
   await narrow.close();
 }
 
-// The redesigned pages to look at: first screen and whole page, in both themes.
+// The pages to look at: first screen and whole page, in both themes.
 async function looks() {
   const shots = [];
   for (const theme of ["dark", "light"]) {
@@ -407,7 +420,7 @@ async function looks() {
     };
     await save("first", {});
     const over = await page.evaluate(
-      `[...document.querySelectorAll("h1, h2")].filter((each) => each.scrollWidth > each.clientWidth + 1).map((each) => each.textContent).join(" | ")`,
+      `[...document.querySelectorAll("h1, h2")].filter((each) => !each.closest(".sr-only") && each.scrollWidth > each.clientWidth + 1).map((each) => each.textContent).join(" | ")`,
     );
     if (over) throw new Error(`${path} at ${width} px: a heading overflows: ${over}`);
     // Lazy images load only near the screen, so ask for them all and wait before the whole page.

@@ -2,7 +2,7 @@ import type en from "../en/home";
 
 /** The landing page, its demo video and its two figures. */
 const home = {
-  "hero.title": "Twój laptop z drugiego końca pokoju.",
+  "hero.title": "Dwukierunkowy pulpit sterowania dla laptopa i komputera.",
   "hero.download": "Pobierz",
 
   "demo.title": "Zobacz w trzy minuty",
@@ -146,9 +146,6 @@ const home = {
   "beam.caption":
     "Twoje dotknięcia idą do laptopa. Wracają głośność, wyciszenie, jasność i to, co gra.",
 
-  "figure.label":
-    "Powierzchnia sterowania na telefonie: suwak w każdym z czterech rogów, cztery przyciski u góry, elementy multimediów pośrodku i touchpad na całej reszcie.",
-  "figure.title": "Powierzchnia sterowania telefonu",
   "figure.volume": "GŁOŚ",
   "figure.brightness": "JASN",
   "figure.scrub": "UTWÓR",
@@ -220,10 +217,9 @@ const home = {
   "get.free":
     "Darmowy i na licencji MIT. Bez zakładania konta, bez łączenia z serwerem i bez odsyłania jakichkolwiek danych: obie aplikacje znajdują się w repozytorium, a wydanie jest z niego budowane przez GitHub Actions.",
   "hero.sub":
-    "Edgepad zamienia telefon z Androidem w touchpad, pilota multimediów i panel sterowania dla laptopa z Windows, macOS lub Linuksem.",
+    "Telefon steruje komputerem, a komputer odpowiada: gładzik, pokrętła, ekrany, pliki i dźwięk, w obie strony.",
   "hero.demo": "Zobacz demo",
   "stage.hint": "Spróbuj: przeciągnij po telefonie.",
-  "figure.volumeRange": "Głośność",
   "how.facts":
     "Oba urządzenia paruje się raz, potem łączą się bezpośrednio. Wi-Fi i USB są opcjonalne i potrzebne tylko do ekranów i kamer; bez konta, serwera i telemetrii, na licencji MIT.",
   "review.rating": "{rating} na 5",
@@ -264,6 +260,61 @@ const home = {
     "Gładzik obok klawiszy albo pod nimi na tablecie trzymanym pionowo.",
   "feature.dialStyles.title": "Układ suwaków",
   "feature.dialStyles.body": "Rogi, Pionowo, Poziomo albo Wszystkie 8.",
+  "intro.skip": "Pomiń intro",
+  "header.try": "Wypróbuj",
+  "badge.free": "Darmowe i otwartoźródłowe",
+  "badge.account": "Bez konta",
+  "badge.server": "Bez serwera",
+  "try.title": "Wypróbuj tutaj",
+  "try.lede":
+    "Działający model telefonu i laptopa, którym steruje. Na twoim prawdziwym komputerze nic się nie zmienia.",
+  "try.phone": "Telefon",
+  "try.laptop": "Laptop",
+  "try.hint":
+    "Przeciągnij wzdłuż rogu, aby obrócić pokrętło, stuknij, aby wykonać jego akcję, przytrzymaj, aby je zamienić. Jeden palec na gładziku przesuwa kursor.",
+  "try.ask": "Stuknij, aby użyć gładzika",
+  "try.reset": "Resetuj",
+  "try.apps": "APLIKACJE",
+  "try.tabs": "KARTY",
+  "try.controls": "Sterowanie",
+  "try.type": "Wpisz tekst",
+  "try.settings": "Ustawienia",
+  "try.lock": "Zablokuj",
+  "try.back": "Wstecz",
+  "try.presenter": "Prezenter",
+  "try.clipboard": "Schowek",
+  "try.send": "Wyślij",
+  "try.annotate": "Rysuj po ekranie",
+  "try.prevSlide": "Poprzedni slajd",
+  "try.nextSlide": "Następny slajd",
+  "try.laser": "Przeciągnij tutaj, aby wskazywać",
+  "try.sleep": "Uśpij",
+  "try.restart": "Uruchom ponownie",
+  "try.shutdown": "Wyłącz",
+  "try.cancel": "Anuluj",
+  "try.wake": "Wybudź",
+  "try.restarting": "Ponowne uruchomienie za {seconds} s",
+  "try.shuttingDown": "Wyłączenie za {seconds} s",
+  "try.received": "Wysłano {name} do laptopa",
+  "try.pasted": "Wklejono na laptopie",
+  "try.clear": "Wyczyść",
+  "try.draw": "Rysuj po ekranie laptopa",
+  "try.play": "Odtwórz lub wstrzymaj",
+  "try.previous": "Poprzedni utwór",
+  "try.next": "Następny utwór",
+  "try.hideDials": "Ukryj pokrętła",
+  "try.hideMedia": "Ukryj multimedia",
+  "try.clock": "Zegar",
+  "try.locked": "Zablokowany",
+  "try.asleep": "Uśpiony",
+  "try.muted": "Wyciszony",
+  "try.space": "spacja",
+  "try.delete": "Usuń",
+  "filter.label": "Filtruj funkcje",
+  "filter.control": "Sterowanie",
+  "filter.screens": "Ekrany",
+  "filter.sharing": "Udostępnianie",
+  "filter.all": "Wszystko",
 } satisfies Record<keyof typeof en, string>;
 
 export default home;

@@ -2,7 +2,7 @@ import type en from "../en/home";
 
 /** The landing page, its demo video and its two figures. */
 const home = {
-  "hero.title": "لابتوبك، وأنت في الطرف الآخر من الغرفة.",
+  "hero.title": "لوحة تحكم ثنائية الاتجاه لحاسوبك المحمول والمكتبي.",
   "hero.download": "تنزيل",
 
   "demo.title": "شاهده في ثلاث دقائق",
@@ -146,9 +146,6 @@ const home = {
   "beam.caption":
     "لمساتك تذهب إلى اللابتوب. ويعود مستوى الصوت والكتم والسطوع وما يُشغَّل.",
 
-  "figure.label":
-    "سطح التحكم في الهاتف: مقياس حول كل من الأركان الأربعة، وأربعة أزرار في الأعلى، وقطع الوسائط في الوسط، ولوحة اللمس في كل ما تبقى.",
-  "figure.title": "سطح التحكم في الهاتف",
   "figure.volume": "صوت",
   "figure.brightness": "سطوع",
   "figure.scrub": "تنقل",
@@ -218,10 +215,9 @@ const home = {
   "get.free":
     "مجاني ومرخّص بموجب MIT. لا يوجد حساب لتنشئه، ولا خادم للاتصال به، ولا يُرسَل أي شيء إلى الخارج: كلا التطبيقين موجودان في المستودع، ويُبنى الإصدار منه عبر GitHub Actions.",
   "hero.sub":
-    "يحوّل Edgepad هاتف Android إلى لوحة لمس وجهاز تحكم بالوسائط ولوحة تحكم لحاسوبك المحمول بنظام Windows أو Mac أو Linux.",
+    "هاتفك يدير الحاسوب والحاسوب يرد عليه: لوحة لمس وأقراص وشاشات وملفات وصوت، في الاتجاهين.",
   "hero.demo": "شاهد العرض",
   "stage.hint": "جرّب: اسحب على الهاتف.",
-  "figure.volumeRange": "مستوى الصوت",
   "how.facts":
     "يقترن الجهازان مرة واحدة ثم يتحدثان عبر وصلة مباشرة. اتصالا Wi-Fi وUSB اختياريان ولا يلزمان إلا للشاشات والكاميرات، ولا يوجد حساب ولا خادم ولا جمع بيانات، برخصة MIT.",
   "review.rating": "{rating} من 5",
@@ -261,6 +257,61 @@ const home = {
     "لوحة لمس بجانب المفاتيح، أو أسفلها على جهاز لوحي ممسوك عموديًا.",
   "feature.dialStyles.title": "نمط المقاييس",
   "feature.dialStyles.body": "الزوايا أو عمودي أو أفقي أو الثمانية.",
+  "intro.skip": "تخطّي المقدمة",
+  "header.try": "جرّبه",
+  "badge.free": "مجاني ومفتوح المصدر",
+  "badge.account": "بلا حساب",
+  "badge.server": "بلا خادم",
+  "try.title": "جرّبه هنا مباشرة",
+  "try.lede":
+    "نموذج يعمل للهاتف والحاسوب المحمول الذي يتحكم به. لا يُمَس أي شيء في حاسوبك الحقيقي.",
+  "try.phone": "الهاتف",
+  "try.laptop": "الحاسوب المحمول",
+  "try.hint":
+    "اسحب على طول الزاوية لتدوير قرصها، وانقر عليه لتنفيذ إجرائه، واضغط مطولاً لتبديله. إصبع واحد على لوحة اللمس يحرّك المؤشر.",
+  "try.ask": "انقر لاستخدام لوحة اللمس",
+  "try.reset": "إعادة ضبط",
+  "try.apps": "التطبيقات",
+  "try.tabs": "علامات التبويب",
+  "try.controls": "عناصر التحكم",
+  "try.type": "كتابة نص",
+  "try.settings": "الإعدادات",
+  "try.lock": "قفل",
+  "try.back": "رجوع",
+  "try.presenter": "العرض التقديمي",
+  "try.clipboard": "الحافظة",
+  "try.send": "إرسال",
+  "try.annotate": "الرسم على الشاشة",
+  "try.prevSlide": "الشريحة السابقة",
+  "try.nextSlide": "الشريحة التالية",
+  "try.laser": "اسحب هنا للإشارة",
+  "try.sleep": "سكون",
+  "try.restart": "إعادة التشغيل",
+  "try.shutdown": "إيقاف التشغيل",
+  "try.cancel": "إلغاء",
+  "try.wake": "إيقاظ",
+  "try.restarting": "إعادة التشغيل خلال {seconds} ث",
+  "try.shuttingDown": "إيقاف التشغيل خلال {seconds} ث",
+  "try.received": "أُرسل {name} إلى الحاسوب المحمول",
+  "try.pasted": "لُصق على الحاسوب المحمول",
+  "try.clear": "مسح",
+  "try.draw": "ارسم على شاشة الحاسوب المحمول",
+  "try.play": "تشغيل أو إيقاف مؤقت",
+  "try.previous": "المقطع السابق",
+  "try.next": "المقطع التالي",
+  "try.hideDials": "إخفاء الأقراص",
+  "try.hideMedia": "إخفاء الوسائط",
+  "try.clock": "الساعة",
+  "try.locked": "مقفل",
+  "try.asleep": "في وضع السكون",
+  "try.muted": "مكتوم",
+  "try.space": "مسافة",
+  "try.delete": "حذف",
+  "filter.label": "تصفية الميزات",
+  "filter.control": "التحكم",
+  "filter.screens": "الشاشات",
+  "filter.sharing": "المشاركة",
+  "filter.all": "الكل",
 } satisfies Record<keyof typeof en, string>;
 
 export default home;

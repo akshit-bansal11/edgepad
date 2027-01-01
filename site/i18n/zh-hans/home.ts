@@ -2,7 +2,7 @@ import type en from "../en/home";
 
 /** The landing page, its demo video and its two figures. */
 const home = {
-  "hero.title": "隔着房间，也能控制你的电脑。",
+  "hero.title": "笔记本和台式机的双向控制台。",
   "hero.download": "下载",
 
   "demo.title": "三分钟看懂",
@@ -142,9 +142,6 @@ const home = {
   "beam.laptopDetail": "执行操作",
   "beam.caption": "触摸操作发往电脑，音量、静音、亮度和正在播放的内容传回手机。",
 
-  "figure.label":
-    "手机的控制界面：四个角各有一把标尺，顶部四个按钮，中间是媒体部件，其余部分都是触控板。",
-  "figure.title": "手机操控区",
   "figure.volume": "音量",
   "figure.brightness": "亮度",
   "figure.scrub": "进度",
@@ -212,10 +209,9 @@ const home = {
   "get.free":
     "免费且采用 MIT 许可证。无需注册账号、无需连接服务器，也不会回传任何数据：手机端和电脑端源码均在代码仓库中，正式版本由 GitHub Actions 从仓库直接构建。",
   "hero.sub":
-    "Edgepad 把 Android 手机变成 Windows、Mac 或 Linux 笔记本电脑的触控板、媒体遥控器和控制面板。",
+    "手机操控电脑，电脑也实时回应：触控板、旋钮、屏幕、文件和声音，双向传输。",
   "hero.demo": "观看演示",
   "stage.hint": "试一试：在手机上拖动。",
-  "figure.volumeRange": "音量",
   "how.facts":
     "两者只需配对一次，之后通过直接连接通信。Wi-Fi 和 USB 是可选的，只有屏幕和摄像头功能需要；无需账号、没有服务器、不做遥测，采用 MIT 许可证。",
   "review.rating": "{rating} 分（满分 5 分）",
@@ -253,6 +249,61 @@ const home = {
   "feature.keyboardPad.body": "触控板放在按键旁边，竖持平板时则在按键下方。",
   "feature.dialStyles.title": "标尺布局",
   "feature.dialStyles.body": "边角、竖向、横向或全部 8 个。",
+  "intro.skip": "跳过片头",
+  "header.try": "试用",
+  "badge.free": "免费开源",
+  "badge.account": "无需账户",
+  "badge.server": "无需服务器",
+  "try.title": "直接在这里试用",
+  "try.lede":
+    "手机和它所控制的笔记本电脑的可操作模型。不会改动你真实电脑上的任何东西。",
+  "try.phone": "手机",
+  "try.laptop": "笔记本电脑",
+  "try.hint":
+    "沿屏幕角拖动即可转动旋钮，点按执行其功能，长按可更换。单指在触控板上移动指针。",
+  "try.ask": "点按以使用触控板",
+  "try.reset": "重置",
+  "try.apps": "应用",
+  "try.tabs": "标签页",
+  "try.controls": "控制",
+  "try.type": "输入文字",
+  "try.settings": "设置",
+  "try.lock": "锁定",
+  "try.back": "返回",
+  "try.presenter": "演示器",
+  "try.clipboard": "剪贴板",
+  "try.send": "发送",
+  "try.annotate": "批注",
+  "try.prevSlide": "上一张幻灯片",
+  "try.nextSlide": "下一张幻灯片",
+  "try.laser": "在此拖动以指示",
+  "try.sleep": "睡眠",
+  "try.restart": "重启",
+  "try.shutdown": "关机",
+  "try.cancel": "取消",
+  "try.wake": "唤醒",
+  "try.restarting": "{seconds} 秒后重启",
+  "try.shuttingDown": "{seconds} 秒后关机",
+  "try.received": "已将 {name} 发送到笔记本电脑",
+  "try.pasted": "已在笔记本电脑上粘贴",
+  "try.clear": "清除",
+  "try.draw": "在笔记本电脑屏幕上绘画",
+  "try.play": "播放或暂停",
+  "try.previous": "上一首",
+  "try.next": "下一首",
+  "try.hideDials": "隐藏旋钮",
+  "try.hideMedia": "隐藏媒体卡片",
+  "try.clock": "时钟",
+  "try.locked": "已锁定",
+  "try.asleep": "睡眠中",
+  "try.muted": "已静音",
+  "try.space": "空格",
+  "try.delete": "删除",
+  "filter.label": "筛选功能",
+  "filter.control": "控制",
+  "filter.screens": "屏幕",
+  "filter.sharing": "共享",
+  "filter.all": "全部",
 } satisfies Record<keyof typeof en, string>;
 
 export default home;

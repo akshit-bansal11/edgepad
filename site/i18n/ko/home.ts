@@ -2,7 +2,7 @@ import type en from "../en/home";
 
 /** The landing page, its demo video and its two figures. */
 const home = {
-  "hero.title": "멀리서도 내 노트북을 손끝으로.",
+  "hero.title": "노트북과 PC를 위한 양방향 컨트롤 데크.",
   "hero.download": "다운로드",
 
   "demo.title": "3분이면 볼 수 있어요",
@@ -146,9 +146,6 @@ const home = {
   "beam.caption":
     "터치는 노트북으로 가고, 음량, 음소거, 밝기, 재생 중인 항목이 돌아와요.",
 
-  "figure.label":
-    "휴대전화의 제어 화면: 네 모서리에 다이얼, 위쪽에 버튼 네 개, 가운데 미디어 조각, 나머지는 모두 트랙패드예요.",
-  "figure.title": "휴대전화의 조작 화면",
   "figure.volume": "볼륨",
   "figure.brightness": "밝기",
   "figure.scrub": "탐색",
@@ -218,10 +215,9 @@ const home = {
   "get.free":
     "무료이며 MIT 라이선스로 제공돼요. 만들 계정도, 연결할 서버도, 외부로 전송되는 정보도 없어요. 두 앱 모두 저장소에 공개되어 있고, 릴리스도 그 저장소에서 GitHub Actions로 빌드돼요.",
   "hero.sub":
-    "Edgepad는 Android 휴대폰을 Windows, Mac, Linux 노트북용 트랙패드, 미디어 리모컨, 제어판으로 바꿔 줘요.",
+    "휴대폰이 컴퓨터를 조작하고 컴퓨터가 응답합니다. 트랙패드, 다이얼, 화면, 파일, 소리가 양방향으로 오갑니다.",
   "hero.demo": "데모 보기",
   "stage.hint": "해 보세요: 휴대폰 위에서 끌어 보세요.",
-  "figure.volumeRange": "음량",
   "how.facts":
     "두 기기는 한 번 페어링하면 직접 연결로 통신해요. Wi-Fi와 USB는 선택 사항이며 화면과 카메라에만 필요해요. 계정도 서버도 원격 측정도 없고, MIT 라이선스예요.",
   "review.rating": "5점 만점에 {rating}점",
@@ -261,6 +257,61 @@ const home = {
     "키 옆에, 세로로 든 태블릿에서는 아래에 트랙패드를 놓아요.",
   "feature.dialStyles.title": "다이얼 배치",
   "feature.dialStyles.body": "모서리, 세로, 가로, 8개 모두 중에서 골라요.",
+  "intro.skip": "인트로 건너뛰기",
+  "header.try": "체험하기",
+  "badge.free": "무료 오픈 소스",
+  "badge.account": "계정 없음",
+  "badge.server": "서버 없음",
+  "try.title": "여기서 바로 써 보세요",
+  "try.lede":
+    "휴대폰과 그것으로 조작하는 노트북이 실제처럼 동작하는 모형입니다. 실제 컴퓨터에는 아무 영향이 없습니다.",
+  "try.phone": "휴대폰",
+  "try.laptop": "노트북",
+  "try.hint":
+    "모서리를 따라 드래그하면 다이얼이 돌아가고, 탭하면 동작하며, 길게 누르면 바꿀 수 있습니다. 트랙패드에서 손가락 하나로 포인터를 움직입니다.",
+  "try.ask": "탭하여 트랙패드 사용",
+  "try.reset": "초기화",
+  "try.apps": "앱",
+  "try.tabs": "탭",
+  "try.controls": "컨트롤",
+  "try.type": "텍스트 입력",
+  "try.settings": "설정",
+  "try.lock": "잠금",
+  "try.back": "뒤로",
+  "try.presenter": "프레젠터",
+  "try.clipboard": "클립보드",
+  "try.send": "보내기",
+  "try.annotate": "화면 필기",
+  "try.prevSlide": "이전 슬라이드",
+  "try.nextSlide": "다음 슬라이드",
+  "try.laser": "여기를 드래그해 가리키기",
+  "try.sleep": "절전",
+  "try.restart": "다시 시작",
+  "try.shutdown": "종료",
+  "try.cancel": "취소",
+  "try.wake": "깨우기",
+  "try.restarting": "{seconds}초 후 다시 시작",
+  "try.shuttingDown": "{seconds}초 후 종료",
+  "try.received": "{name}을(를) 노트북으로 보냈습니다",
+  "try.pasted": "노트북에 붙여넣었습니다",
+  "try.clear": "지우기",
+  "try.draw": "노트북 화면에 그리기",
+  "try.play": "재생 또는 일시 정지",
+  "try.previous": "이전 곡",
+  "try.next": "다음 곡",
+  "try.hideDials": "다이얼 숨기기",
+  "try.hideMedia": "미디어 숨기기",
+  "try.clock": "시계",
+  "try.locked": "잠김",
+  "try.asleep": "절전 중",
+  "try.muted": "음소거",
+  "try.space": "스페이스",
+  "try.delete": "삭제",
+  "filter.label": "기능 필터",
+  "filter.control": "조작",
+  "filter.screens": "화면",
+  "filter.sharing": "공유",
+  "filter.all": "전체",
 } satisfies Record<keyof typeof en, string>;
 
 export default home;

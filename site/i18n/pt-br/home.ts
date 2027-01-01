@@ -2,7 +2,7 @@ import type en from "../en/home";
 
 /** The landing page, its demo video and its two figures. */
 const home = {
-  "hero.title": "Seu notebook, do outro lado da sala.",
+  "hero.title": "O painel de controle bidirecional do seu notebook e PC.",
   "hero.download": "Download",
 
   "demo.title": "Veja em três minutos",
@@ -146,9 +146,6 @@ const home = {
   "beam.caption":
     "Seus toques vão para o notebook. Volume, mudo, brilho e o que está tocando voltam.",
 
-  "figure.label":
-    "A superfície de controle do celular: uma régua em cada um dos quatro cantos, quatro botões no alto, as peças de mídia no meio e o touchpad em todo o resto.",
-  "figure.title": "A superfície de controle do celular",
   "figure.volume": "VOL",
   "figure.brightness": "BRILHO",
   "figure.scrub": "AVANÇO",
@@ -218,10 +215,9 @@ const home = {
   "get.free":
     "Gratuito e com licença MIT. Não há conta para criar, servidor para acessar nem nada enviado de volta: os dois apps estão no repositório, e a versão é compilada a partir dele pelo GitHub Actions.",
   "hero.sub":
-    "O Edgepad transforma um celular Android em touchpad, controle de mídia e painel de controle para o seu notebook Windows, Mac ou Linux.",
+    "O celular comanda o computador e o computador responde: trackpad, diais, telas, arquivos e som, nos dois sentidos.",
   "hero.demo": "Ver a demonstração",
   "stage.hint": "Experimente: arraste no celular.",
-  "figure.volumeRange": "Volume",
   "how.facts":
     "Os dois se pareiam uma vez e depois conversam por uma conexão direta. Wi-Fi e USB são opcionais e só necessários para telas e câmeras; sem conta, sem servidor e sem telemetria, sob a licença MIT.",
   "review.rating": "{rating} de 5",
@@ -262,6 +258,61 @@ const home = {
     "Um trackpad ao lado das teclas, ou abaixo delas em um tablet na vertical.",
   "feature.dialStyles.title": "Estilo das réguas",
   "feature.dialStyles.body": "Cantos, Vertical, Horizontal ou Todas as 8.",
+  "intro.skip": "Pular introdução",
+  "header.try": "Testar",
+  "badge.free": "Grátis e de código aberto",
+  "badge.account": "Sem conta",
+  "badge.server": "Sem servidor",
+  "try.title": "Teste aqui mesmo",
+  "try.lede":
+    "Um modelo funcional do celular e do notebook que ele controla. Nada no seu computador de verdade é alterado.",
+  "try.phone": "O celular",
+  "try.laptop": "O notebook",
+  "try.hint":
+    "Arraste ao longo de um canto para girar o dial, toque para a ação dele e segure para trocá-lo. Um dedo no trackpad move o ponteiro.",
+  "try.ask": "Toque para usar o trackpad",
+  "try.reset": "Redefinir",
+  "try.apps": "APPS",
+  "try.tabs": "ABAS",
+  "try.controls": "Controles",
+  "try.type": "Digitar texto",
+  "try.settings": "Configurações",
+  "try.lock": "Bloquear",
+  "try.back": "Voltar",
+  "try.presenter": "Apresentador",
+  "try.clipboard": "Área de transferência",
+  "try.send": "Enviar",
+  "try.annotate": "Anotar",
+  "try.prevSlide": "Slide anterior",
+  "try.nextSlide": "Próximo slide",
+  "try.laser": "Arraste aqui para apontar",
+  "try.sleep": "Suspender",
+  "try.restart": "Reiniciar",
+  "try.shutdown": "Desligar",
+  "try.cancel": "Cancelar",
+  "try.wake": "Despertar",
+  "try.restarting": "Reiniciando em {seconds} s",
+  "try.shuttingDown": "Desligando em {seconds} s",
+  "try.received": "{name} enviado ao notebook",
+  "try.pasted": "Colado no notebook",
+  "try.clear": "Limpar",
+  "try.draw": "Desenhe na tela do notebook",
+  "try.play": "Tocar ou pausar",
+  "try.previous": "Faixa anterior",
+  "try.next": "Próxima faixa",
+  "try.hideDials": "Ocultar diais",
+  "try.hideMedia": "Ocultar mídia",
+  "try.clock": "Relógio",
+  "try.locked": "Bloqueado",
+  "try.asleep": "Suspenso",
+  "try.muted": "Mudo",
+  "try.space": "espaço",
+  "try.delete": "Apagar",
+  "filter.label": "Filtrar recursos",
+  "filter.control": "Controle",
+  "filter.screens": "Telas",
+  "filter.sharing": "Compartilhamento",
+  "filter.all": "Tudo",
 } satisfies Record<keyof typeof en, string>;
 
 export default home;

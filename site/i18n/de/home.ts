@@ -2,7 +2,7 @@ import type en from "../en/home";
 
 /** The landing page, its demo video and its two figures. */
 const home = {
-  "hero.title": "Dein Laptop, quer durch den Raum.",
+  "hero.title": "Das Steuerpult für Laptop und PC, in beide Richtungen.",
   "hero.download": "Download",
 
   "demo.title": "In drei Minuten gesehen",
@@ -146,9 +146,6 @@ const home = {
   "beam.caption":
     "Deine Berührungen gehen zum Laptop. Lautstärke, Stumm, Helligkeit und die Wiedergabe kommen zurück.",
 
-  "figure.label":
-    "Die Steuerfläche des Handys: ein Regler um jede der vier Ecken, vier Tasten oben, die Medienelemente in der Mitte und das Touchpad auf allem Übrigen.",
-  "figure.title": "Die Steuerfläche des Handys",
   "figure.volume": "LAUT",
   "figure.brightness": "HELL",
   "figure.scrub": "SPUL",
@@ -218,10 +215,9 @@ const home = {
   "get.free":
     "Kostenlos und MIT-lizenziert. Es gibt kein Konto anzulegen, keinen Server zu erreichen und nichts wird zurückgemeldet: Beide Apps liegen im Repository, und das Release wird daraus von GitHub Actions gebaut.",
   "hero.sub":
-    "Edgepad macht aus einem Android-Handy ein Touchpad, eine Medienfernbedienung und ein Bedienfeld für deinen Windows-, Mac- oder Linux-Laptop.",
+    "Dein Handy steuert den Computer, und der Computer antwortet: Touchpad, Regler, Bildschirme, Dateien und Ton, hin und zurück.",
   "hero.demo": "Demo ansehen",
   "stage.hint": "Probier es: Wische über das Handy.",
-  "figure.volumeRange": "Lautstärke",
   "how.facts":
     "Beide werden einmal gekoppelt und sprechen dann direkt miteinander. WLAN und USB sind optional und nur für Bildschirme und Kameras nötig; es gibt kein Konto, keinen Server und keine Telemetrie, unter MIT-Lizenz.",
   "review.rating": "{rating} von 5",
@@ -262,6 +258,61 @@ const home = {
     "Ein Touchpad neben den Tasten, oder darunter auf einem hochkant gehaltenen Tablet.",
   "feature.dialStyles.title": "Anordnung der Regler",
   "feature.dialStyles.body": "Ecken, Vertikal, Horizontal oder Alle 8.",
+  "intro.skip": "Intro überspringen",
+  "header.try": "Ausprobieren",
+  "badge.free": "Kostenlos und quelloffen",
+  "badge.account": "Kein Konto",
+  "badge.server": "Kein Server",
+  "try.title": "Gleich hier ausprobieren",
+  "try.lede":
+    "Ein funktionierendes Modell des Handys und des Laptops, den es steuert. An deinem echten Computer ändert sich nichts.",
+  "try.phone": "Das Handy",
+  "try.laptop": "Der Laptop",
+  "try.hint":
+    "Zieh an einer Ecke entlang, um ihren Regler zu drehen, tippe für seine Aktion, halte ihn gedrückt, um ihn zu tauschen. Ein Finger auf dem Touchpad bewegt den Zeiger.",
+  "try.ask": "Tippen, um das Touchpad zu nutzen",
+  "try.reset": "Zurücksetzen",
+  "try.apps": "APPS",
+  "try.tabs": "TABS",
+  "try.controls": "Steuerung",
+  "try.type": "Text eingeben",
+  "try.settings": "Einstellungen",
+  "try.lock": "Sperren",
+  "try.back": "Zurück",
+  "try.presenter": "Präsentation",
+  "try.clipboard": "Zwischenablage",
+  "try.send": "Senden",
+  "try.annotate": "Markieren",
+  "try.prevSlide": "Vorherige Folie",
+  "try.nextSlide": "Nächste Folie",
+  "try.laser": "Hier ziehen, um zu zeigen",
+  "try.sleep": "Energie sparen",
+  "try.restart": "Neu starten",
+  "try.shutdown": "Herunterfahren",
+  "try.cancel": "Abbrechen",
+  "try.wake": "Aufwecken",
+  "try.restarting": "Neustart in {seconds} s",
+  "try.shuttingDown": "Herunterfahren in {seconds} s",
+  "try.received": "{name} an den Laptop gesendet",
+  "try.pasted": "Auf dem Laptop eingefügt",
+  "try.clear": "Löschen",
+  "try.draw": "Auf dem Bildschirm des Laptops zeichnen",
+  "try.play": "Wiedergabe oder Pause",
+  "try.previous": "Vorheriger Titel",
+  "try.next": "Nächster Titel",
+  "try.hideDials": "Regler ausblenden",
+  "try.hideMedia": "Medien ausblenden",
+  "try.clock": "Uhr",
+  "try.locked": "Gesperrt",
+  "try.asleep": "Im Energiesparmodus",
+  "try.muted": "Stumm",
+  "try.space": "Leertaste",
+  "try.delete": "Entfernen",
+  "filter.label": "Funktionen filtern",
+  "filter.control": "Steuerung",
+  "filter.screens": "Bildschirme",
+  "filter.sharing": "Teilen",
+  "filter.all": "Alles",
 } satisfies Record<keyof typeof en, string>;
 
 export default home;

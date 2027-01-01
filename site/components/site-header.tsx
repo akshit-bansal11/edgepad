@@ -56,12 +56,15 @@ export function SiteHeader({
   groups = [],
   lang = "en",
   path = variant === "landing" ? "/" : undefined,
+  glass = false,
 }: {
   variant?: "landing" | "docs";
   groups?: NavGroup[];
   lang?: Lang;
   /** Unset on an English-only page, which then has no language menu. */
   path?: LocalizedPath;
+  /** A floating pane of glass in place of the bar: the landing page's. */
+  glass?: boolean;
 }) {
   const docs = variant === "docs";
   const t = getDictionary(lang);
@@ -72,6 +75,7 @@ export function SiteHeader({
   const other = docs ? home : localeHref(lang, "/docs");
   // The landing page's own anchors. The docs page uses NAV instead.
   const landingLinks = [
+    { href: localeHref(lang, "/#try"), label: t["header.try"] },
     { href: localeHref(lang, "/#features"), label: t["header.features"] },
     { href: localeHref(lang, "/#how"), label: t["header.how"] },
     { href: get, label: t["header.get"] },
@@ -89,14 +93,18 @@ export function SiteHeader({
       </a>
       <header
         className={cn(
-          "border-line bg-background sticky top-0 z-40 border-b",
-          !docs && "header-veil",
+          "sticky top-0 z-40",
+          glass ? "px-2 py-1.5 sm:px-3" : "border-line bg-background border-b",
+          !docs && !glass && "header-veil",
         )}
       >
         <div
           className={cn(
-            "mx-auto flex h-16 items-center gap-1.5 px-4 sm:gap-2 md:gap-3 md:px-6",
-            docs ? "max-w-[90rem]" : "max-w-[80rem]",
+            "mx-auto flex items-center gap-1.5 sm:gap-2 md:gap-3",
+            glass
+              ? "glass glass-lens h-13 rounded-full ps-4 pe-1.5"
+              : "h-16 px-4 md:px-6",
+            docs ? "max-w-[90rem]" : !glass && "md:px-[clamp(1.5rem,4vw,5rem)]",
           )}
         >
           <Link
@@ -107,7 +115,9 @@ export function SiteHeader({
             )}
           >
             <EdgepadLogo className="size-7 shrink-0" />
-            <span translate="no">Edgepad</span>
+            <span translate="no" className="max-[359px]:sr-only">
+              Edgepad
+            </span>
             {docs ? (
               <span className="text-dim hidden text-[0.9375rem] font-bold sm:inline">
                 {t["header.docsBadge"]}

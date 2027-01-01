@@ -34,7 +34,7 @@ export function SiteFooter({
   landing?: boolean;
 }) {
   const t = getDictionary(lang);
-  const wide = landing ? "max-w-[80rem]" : "max-w-[90rem]";
+  const wide = landing ? "md:px-[clamp(1.5rem,4vw,5rem)]" : "max-w-[90rem]";
   return (
     <footer className={cn("border-line border-t", !landing && "mt-16")}>
       <div
@@ -109,6 +109,16 @@ export function SiteFooter({
           </a>
         ))}
       </div>
+      {landing ? (
+        <p
+          aria-hidden
+          translate="no"
+          dir="ltr"
+          className="text-faint overflow-hidden text-center text-[23vw] leading-[0.75] font-black tracking-[-0.05em] select-none"
+        >
+          Edgepad
+        </p>
+      ) : null}
     </footer>
   );
 }

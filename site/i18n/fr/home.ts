@@ -2,7 +2,8 @@ import type en from "../en/home";
 
 /** The landing page, its demo video and its two figures. */
 const home = {
-  "hero.title": "Votre ordinateur, depuis l’autre bout de la pièce.",
+  "hero.title":
+    "Le pupitre de commande bidirectionnel de votre portable et de votre PC.",
   "hero.download": "Télécharger",
 
   "demo.title": "À voir en trois minutes",
@@ -148,9 +149,6 @@ const home = {
   "beam.caption":
     "Vos gestes vont à l’ordinateur. Le volume, le mode muet, la luminosité et la lecture en cours reviennent.",
 
-  "figure.label":
-    "La surface de contrôle du téléphone : une règle à chacun des quatre coins, quatre boutons en haut, les éléments multimédias au milieu et le pavé tactile partout ailleurs.",
-  "figure.title": "L’écran principal du téléphone",
   "figure.volume": "VOL",
   "figure.brightness": "LUM",
   "figure.scrub": "LECT",
@@ -221,10 +219,9 @@ const home = {
   "get.free":
     "Gratuit et sous licence MIT. Il n’y a aucun compte à créer, aucun serveur à joindre et rien n’est renvoyé : les deux applis sont dans le dépôt, et la version est compilée à partir de celui-ci par GitHub Actions.",
   "hero.sub":
-    "Edgepad transforme un téléphone Android en pavé tactile, télécommande multimédia et panneau de contrôle pour votre portable Windows, Mac ou Linux.",
+    "Votre téléphone pilote l'ordinateur et l'ordinateur répond : pavé tactile, molettes, écrans, fichiers et son, dans les deux sens.",
   "hero.demo": "Voir la démo",
   "stage.hint": "Essayez : faites glisser sur le téléphone.",
-  "figure.volumeRange": "Volume",
   "how.facts":
     "Les deux s’appairent une fois puis communiquent par une liaison directe. Le Wi-Fi et l’USB sont facultatifs et ne servent qu’aux écrans et caméras ; ni compte, ni serveur, ni télémétrie, sous licence MIT.",
   "review.rating": "{rating} sur 5",
@@ -265,6 +262,61 @@ const home = {
     "Un pavé tactile à côté des touches, ou en dessous sur une tablette tenue droite.",
   "feature.dialStyles.title": "Style des règles",
   "feature.dialStyles.body": "Coins, Vertical, Horizontal ou Les 8.",
+  "intro.skip": "Passer l'intro",
+  "header.try": "Essayer",
+  "badge.free": "Gratuit et open source",
+  "badge.account": "Sans compte",
+  "badge.server": "Sans serveur",
+  "try.title": "Essayez-le ici même",
+  "try.lede":
+    "Un modèle fonctionnel du téléphone et de l'ordinateur portable qu'il pilote. Rien sur votre vrai ordinateur n'est touché.",
+  "try.phone": "Le téléphone",
+  "try.laptop": "L'ordinateur portable",
+  "try.hint":
+    "Glissez le long d'un coin pour tourner sa molette, touchez-la pour son action, maintenez-la pour la remplacer. Un doigt sur le pavé tactile déplace le pointeur.",
+  "try.ask": "Touchez pour utiliser le pavé tactile",
+  "try.reset": "Réinitialiser",
+  "try.apps": "APPLIS",
+  "try.tabs": "ONGLETS",
+  "try.controls": "Commandes",
+  "try.type": "Saisir du texte",
+  "try.settings": "Réglages",
+  "try.lock": "Verrouiller",
+  "try.back": "Retour",
+  "try.presenter": "Présentation",
+  "try.clipboard": "Presse-papiers",
+  "try.send": "Envoyer",
+  "try.annotate": "Annoter",
+  "try.prevSlide": "Diapo précédente",
+  "try.nextSlide": "Diapo suivante",
+  "try.laser": "Glissez ici pour pointer",
+  "try.sleep": "Mettre en veille",
+  "try.restart": "Redémarrer",
+  "try.shutdown": "Éteindre",
+  "try.cancel": "Annuler",
+  "try.wake": "Réveiller",
+  "try.restarting": "Redémarrage dans {seconds} s",
+  "try.shuttingDown": "Arrêt dans {seconds} s",
+  "try.received": "{name} envoyé à l'ordinateur",
+  "try.pasted": "Collé sur l'ordinateur",
+  "try.clear": "Effacer",
+  "try.draw": "Dessiner sur l'écran de l'ordinateur",
+  "try.play": "Lecture ou pause",
+  "try.previous": "Titre précédent",
+  "try.next": "Titre suivant",
+  "try.hideDials": "Masquer les molettes",
+  "try.hideMedia": "Masquer le lecteur",
+  "try.clock": "Horloge",
+  "try.locked": "Verrouillé",
+  "try.asleep": "En veille",
+  "try.muted": "Muet",
+  "try.space": "espace",
+  "try.delete": "Supprimer",
+  "filter.label": "Filtrer les fonctions",
+  "filter.control": "Contrôle",
+  "filter.screens": "Écrans",
+  "filter.sharing": "Partage",
+  "filter.all": "Tout",
 } satisfies Record<keyof typeof en, string>;
 
 export default home;

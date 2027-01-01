@@ -2,7 +2,7 @@ import type en from "../en/home";
 
 /** The landing page, its demo video and its two figures. */
 const home = {
-  "hero.title": "Il tuo portatile, anche da lontano.",
+  "hero.title": "La plancia di controllo bidirezionale per portatile e PC.",
   "hero.download": "Download",
 
   "demo.title": "Guardalo in tre minuti",
@@ -148,9 +148,6 @@ const home = {
   "beam.caption":
     "I tuoi tocchi vanno al portatile. Tornano volume, muto, luminosità e ciò che è in riproduzione.",
 
-  "figure.label":
-    "La superficie di controllo del telefono: un righello in ciascuno dei quattro angoli, quattro pulsanti in alto, gli elementi multimediali al centro e il touchpad in tutto il resto.",
-  "figure.title": "L'area di controllo del telefono",
   "figure.volume": "VOL",
   "figure.brightness": "LUM",
   "figure.scrub": "BRANO",
@@ -220,10 +217,9 @@ const home = {
   "get.free":
     "Gratuito e con licenza MIT. Non c'è nessun account da creare, nessun server da raggiungere e nulla viene inviato: entrambe le app sono nel repository e la versione viene compilata da GitHub Actions.",
   "hero.sub":
-    "Edgepad trasforma un telefono Android in touchpad, telecomando multimediale e pannello di controllo per il tuo portatile Windows, Mac o Linux.",
+    "Il telefono comanda il computer e il computer risponde: trackpad, manopole, schermi, file e audio, in entrambe le direzioni.",
   "hero.demo": "Guarda la demo",
   "stage.hint": "Prova: trascina il dito sul telefono.",
-  "figure.volumeRange": "Volume",
   "how.facts":
     "I due si associano una volta e poi parlano con un collegamento diretto. Wi-Fi e USB sono facoltativi e servono solo per schermi e fotocamere; niente account, server o telemetria, con licenza MIT.",
   "review.rating": "{rating} su 5",
@@ -264,6 +260,61 @@ const home = {
     "Un trackpad accanto ai tasti, o sotto su un tablet tenuto in verticale.",
   "feature.dialStyles.title": "Disposizione dei righelli",
   "feature.dialStyles.body": "Angoli, Verticale, Orizzontale o Tutti e 8.",
+  "intro.skip": "Salta l'intro",
+  "header.try": "Prova",
+  "badge.free": "Gratuito e open source",
+  "badge.account": "Nessun account",
+  "badge.server": "Nessun server",
+  "try.title": "Provalo subito qui",
+  "try.lede":
+    "Un modello funzionante del telefono e del portatile che comanda. Sul tuo computer vero non cambia nulla.",
+  "try.phone": "Il telefono",
+  "try.laptop": "Il portatile",
+  "try.hint":
+    "Trascina lungo un angolo per ruotare la manopola, toccala per la sua azione, tieni premuto per cambiarla. Un dito sul trackpad muove il puntatore.",
+  "try.ask": "Tocca per usare il trackpad",
+  "try.reset": "Ripristina",
+  "try.apps": "APP",
+  "try.tabs": "SCHEDE",
+  "try.controls": "Controlli",
+  "try.type": "Scrivi testo",
+  "try.settings": "Impostazioni",
+  "try.lock": "Blocca",
+  "try.back": "Indietro",
+  "try.presenter": "Presentazione",
+  "try.clipboard": "Appunti",
+  "try.send": "Invia",
+  "try.annotate": "Annota",
+  "try.prevSlide": "Diapositiva precedente",
+  "try.nextSlide": "Diapositiva successiva",
+  "try.laser": "Trascina qui per puntare",
+  "try.sleep": "Sospendi",
+  "try.restart": "Riavvia",
+  "try.shutdown": "Arresta",
+  "try.cancel": "Annulla",
+  "try.wake": "Riattiva",
+  "try.restarting": "Riavvio tra {seconds} s",
+  "try.shuttingDown": "Arresto tra {seconds} s",
+  "try.received": "{name} inviato al portatile",
+  "try.pasted": "Incollato sul portatile",
+  "try.clear": "Cancella",
+  "try.draw": "Disegna sullo schermo del portatile",
+  "try.play": "Riproduci o pausa",
+  "try.previous": "Brano precedente",
+  "try.next": "Brano successivo",
+  "try.hideDials": "Nascondi manopole",
+  "try.hideMedia": "Nascondi media",
+  "try.clock": "Orologio",
+  "try.locked": "Bloccato",
+  "try.asleep": "In sospensione",
+  "try.muted": "Disattivato",
+  "try.space": "spazio",
+  "try.delete": "Elimina",
+  "filter.label": "Filtra le funzioni",
+  "filter.control": "Controllo",
+  "filter.screens": "Schermi",
+  "filter.sharing": "Condivisione",
+  "filter.all": "Tutto",
 } satisfies Record<keyof typeof en, string>;
 
 export default home;

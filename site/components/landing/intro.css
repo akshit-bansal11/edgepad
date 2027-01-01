@@ -1,0 +1,160 @@
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: var(--ground);
+  animation: intro-leave 450ms var(--ease-in) 2.95s forwards;
+}
+html[data-intro="seen"] .intro {
+  display: none;
+}
+
+.intro > svg {
+  width: min(38vmin, 17rem);
+  aspect-ratio: 1;
+  overflow: visible;
+  fill: none;
+  animation: intro-zoom 450ms var(--ease-in) 2.95s forwards;
+}
+
+.intro-lines path {
+  stroke: var(--ink);
+  stroke-width: 7;
+  stroke-linecap: round;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation:
+    intro-fly 950ms cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i) * 20ms) forwards,
+    intro-gone 300ms linear 1.65s forwards;
+}
+@keyframes intro-fly {
+  from {
+    opacity: 0;
+    translate: var(--dx) var(--dy);
+    rotate: var(--turn);
+  }
+  30% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+    rotate: 0deg;
+  }
+}
+@keyframes intro-gone {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* The colour floods the outline, stroke by stroke. */
+.intro-stroke {
+  stroke: var(--ink);
+  stroke-width: 88;
+  stroke-linecap: round;
+  opacity: 0;
+  animation: intro-fill 300ms var(--ease-out) calc(1.45s + var(--i) * 55ms) forwards;
+}
+.intro-blue {
+  stroke: var(--blue);
+}
+
+.intro-tile {
+  fill: var(--card);
+  opacity: 0;
+  filter: drop-shadow(0 18px 40px rgb(0 0 0 / 0.18));
+  animation: intro-fill 350ms var(--ease-out) 1.7s forwards;
+}
+@keyframes intro-fill {
+  to {
+    opacity: 1;
+  }
+}
+
+/* The turn: three clicks one way, five back, home, each landing on a detent. */
+.intro-mark {
+  transform-origin: 512px 512px;
+  animation: intro-turn 1s var(--ease-move) 1.95s;
+}
+@keyframes intro-turn {
+  12% {
+    rotate: 15deg;
+  }
+  24% {
+    rotate: 30deg;
+  }
+  36% {
+    rotate: 45deg;
+  }
+  48% {
+    rotate: 15deg;
+  }
+  60% {
+    rotate: -15deg;
+  }
+  72% {
+    rotate: -30deg;
+  }
+  86% {
+    rotate: -7.5deg;
+  }
+}
+
+.intro-ring path {
+  stroke: var(--dim);
+  stroke-width: 10;
+  stroke-linecap: round;
+}
+.intro-ring {
+  transform-origin: 512px 512px;
+  opacity: 0;
+  animation:
+    intro-fill 300ms var(--ease-out) 1.75s forwards,
+    intro-counter 1s var(--ease-move) 1.95s;
+}
+@keyframes intro-counter {
+  40% {
+    rotate: -30deg;
+  }
+  75% {
+    rotate: 22.5deg;
+  }
+}
+
+@keyframes intro-zoom {
+  to {
+    scale: 1.6;
+  }
+}
+@keyframes intro-leave {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+.intro-skip {
+  position: absolute;
+  bottom: max(2rem, env(safe-area-inset-bottom));
+  min-height: 2.75rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  padding-inline: 1.25rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro {
+    display: none;
+  }
+}
