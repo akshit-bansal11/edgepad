@@ -278,6 +278,110 @@ class ClipboardLinksTest {
         assertNull(links.tappedSender(plain))
     }
 
+    @Test
+    fun aCopyMadeWhileTheLinkWasDownIsSentOnce() {
+        val a = laptop("a")
+        links.refresh(listOf(a), a)
+        drop(a)
+        surface.current = ClipboardContent(BlobKind.CLIP_TEXT, text)
+
+        reconnect(a)
+        links.localChanged()
+        runPending()
+
+        assertEquals(1, settled)
+        assertEquals(1, blobsSentTo(a).size)
+    }
+
+    @Test
+    fun aClipAlreadySentIsNotSentAgainAfterAReconnect() {
+        val a = laptop("a")
+        links.refresh(listOf(a), a)
+        surface.current = ClipboardContent(BlobKind.CLIP_TEXT, text)
+        links.localChanged()
+        runPending()
+        drop(a)
+
+        reconnect(a)
+        runPending()
+
+        assertTrue(blobsSentTo(a).isEmpty())
+    }
+
+    @Test
+    fun aClipFromTheLaptopDoesNotGoBackAfterAReconnect() {
+        val a = laptop("a")
+        links.refresh(listOf(a), a)
+        deliver(a, text)
+        runPending()
+        surface.current = ClipboardContent(BlobKind.CLIP_TEXT, text)
+        drop(a)
+
+        reconnect(a)
+        runPending()
+
+        assertTrue(blobsSentTo(a).isEmpty())
+    }
+
+    @Test
+    fun anotherLaptopInBetweenSettlesAgain() {
+        val a = laptop("a")
+        val b = laptop("b")
+        links.refresh(listOf(a, b), a)
+        drop(a, b)
+        links.refresh(listOf(a, b), b)
+
+        reconnect(a, selected = a)
+
+        assertEquals(3, settled)
+        assertTrue(pending.isEmpty())
+    }
+
+    @Test
+    fun theToggleOffAndOnWhileDownSettlesAgain() {
+        val a = laptop("a")
+        links.refresh(listOf(a), a)
+        drop(a)
+        allow = false
+        links.refresh(listOf(a), a)
+        allow = true
+
+        reconnect(a)
+
+        assertEquals(2, settled)
+        assertTrue(pending.isEmpty())
+    }
+
+    @Test
+    fun aDisconnectByThePersonSettlesAgain() {
+        val a = laptop("a")
+        links.refresh(listOf(a), a)
+        drop(a)
+        a.letGo++
+
+        reconnect(a)
+
+        assertEquals(2, settled)
+        assertTrue(pending.isEmpty())
+    }
+
+    private fun drop(
+        laptop: Laptop,
+        vararg others: Laptop,
+    ) {
+        laptop.fake().connected = false
+        links.refresh(listOf(laptop, *others), laptop)
+    }
+
+    private fun reconnect(
+        laptop: Laptop,
+        selected: Laptop = laptop,
+    ) {
+        laptop.link = FakeLink(laptop.name, log)
+        laptop.state.take(Frame.Text(TextKind.FEATURES.id, "clipboard"))
+        links.refresh(listOf(laptop), selected)
+    }
+
     // What a laptop sends to put text on the phone's clipboard, through the link's blob sink.
     private fun deliver(
         laptop: Laptop,

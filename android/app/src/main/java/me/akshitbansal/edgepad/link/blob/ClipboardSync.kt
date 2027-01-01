@@ -87,6 +87,14 @@ class ClipboardSync(
         return true
     }
 
+    /** What both ends last agreed on, for the sync of this laptop's next link to [resume]. */
+    fun agreed(): ByteArray? = synchronized(gate) { known }
+
+    /** Takes over what an earlier link to this laptop [agreed] on. */
+    fun resume(hash: ByteArray?) {
+        synchronized(gate) { known = hash }
+    }
+
     /** The platform saw this clipboard change. Any thread; returns at once. */
     fun localChanged() {
         if (!active) return

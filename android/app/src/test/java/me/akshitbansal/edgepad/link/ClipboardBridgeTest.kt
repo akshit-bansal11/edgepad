@@ -54,6 +54,7 @@ class ClipboardBridgeTest {
         bridge.write(content)
 
         assertEquals(listOf(content), device.writes)
+        assertEquals(1, device.settles)
         assertEquals(0, device.reads)
     }
 

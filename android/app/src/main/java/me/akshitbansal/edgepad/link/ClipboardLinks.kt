@@ -17,7 +17,7 @@ import kotlin.concurrent.thread
  *
  * Only a laptop that named [Feature.CLIPBOARD] has a share; for any other nothing is sent and its blobs are dropped
  * by the link. A new selection pushes nothing: [settle] is called as sharing moves, and the next copy is the first
- * thing the laptop gets.
+ * thing the laptop gets. A link that only dropped is not a move: back on the same laptop, a copy made meanwhile goes.
  *
  * Main thread only, except [ClipboardSync]'s own entry points, which the links call on their reading threads.
  *
@@ -45,14 +45,26 @@ class ClipboardLinks(
         { surface, sender, allowed, ended -> ClipboardSync(surface, sender, allowed, ended) },
 ) {
     private class Share(
+        val laptop: Laptop,
         val link: ManagedLink,
         val sync: ClipboardSync,
     ) {
+        /** [Laptop.letGo] as sharing turned on. */
+        var letGo = 0
+
         /** What this laptop was last told, so a refresh that changes nothing sends nothing; null before the first. */
         @Volatile var on: Boolean? = null
     }
 
+    /** A share that was on when its link went, until the same laptop is back or something else ends it. */
+    private class Dropped(
+        val laptop: Laptop,
+        val sync: ClipboardSync,
+        val letGo: Int,
+    )
+
     private val shares = ArrayList<Share>()
+    private var dropped: Dropped? = null
 
     /**
      * Brings every link in line with who is [selected]: links that are gone are let go, every other laptop that
@@ -69,17 +81,37 @@ class ClipboardLinks(
         while (iterator.hasNext()) {
             val share = iterator.next()
             if (live.none { it.link === share.link }) {
-                share.sync.setShared(0)
+                if (share.on == true && !share.link.connected) {
+                    // Not setShared(0), which forgets what was agreed. With the link gone it does nothing more.
+                    dropped = Dropped(share.laptop, share.sync, share.letGo)
+                } else {
+                    share.sync.setShared(0)
+                }
                 routes.attach(share.link, BlobRoutes.Lane.CLIPBOARD, null)
                 iterator.remove()
             }
         }
         if (shares.isEmpty()) onNoLinks()
+        if (dropped?.let { over(it, selected) } == true) dropped = null
         val chosen = live.firstOrNull { it === selected && allowed() }
         for (laptop in live) {
             if (laptop !== chosen) shareOf(laptop)?.let(::turnOff)
         }
         chosen?.let(::shareOf)?.let(::turnOn)
+    }
+
+    // Sharing with it ended after all: switched off here or there, another laptop chosen, or the person let it go.
+    private fun over(
+        was: Dropped,
+        selected: Laptop?,
+    ): Boolean {
+        val laptop = was.laptop
+        val features = laptop.state.features
+        val refused = laptop.state.guest || (features.isNotEmpty() && Feature.CLIPBOARD !in features)
+        return !allowed() ||
+            (selected != null && selected !== laptop) ||
+            laptop.letGo != was.letGo ||
+            (laptop.connected && refused)
     }
 
     /** The platform saw the clipboard change. Each share decides for itself whether it is sharing. */
@@ -129,15 +161,23 @@ class ClipboardLinks(
             BlobSender(link::send, laptop.kind, link::lastInputMs, ended, backlog = link::queued, lock = link.id)
         val sync = syncFor(surface, sender, allowed, ended)
         routes.attach(link, BlobRoutes.Lane.CLIPBOARD) { frame -> sync.take(frame) }
-        return Share(link, sync).also { shares.add(it) }
+        return Share(laptop, link, sync).also { shares.add(it) }
     }
 
     private fun turnOn(share: Share) {
         if (share.on == true) return
-        settle()
+        val resumed = dropped?.takeIf { it.laptop === share.laptop }
+        if (resumed == null) settle()
         if (!share.sync.setShared(1)) return
         share.link.send(ControlId.CLIPBOARD.set(1))
         share.on = true
+        share.letGo = share.laptop.letGo
+        dropped = null
+        if (resumed != null) {
+            share.sync.resume(resumed.sync.agreed())
+            // One read, as on focus; with Edgepad behind it reads nothing, and the focus read does it later.
+            share.sync.localChanged()
+        }
     }
 
     private fun turnOff(share: Share) {

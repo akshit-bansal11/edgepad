@@ -24,6 +24,9 @@ class Laptop(
     /** Set from the moment an attempt starts, so null means nothing is being tried. */
     var link: ManagedLink? = null
     var attempts = 0
+
+    /** How often this record was disconnected or forgotten: a dropped link leaves it as it is. */
+    var letGo = 0
     var lostAt = 0L
     var connectedAt = 0L
 

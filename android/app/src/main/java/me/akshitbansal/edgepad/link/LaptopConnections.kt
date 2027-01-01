@@ -272,6 +272,7 @@ class LaptopConnections(
     /** Ends [id]'s link and its retries. The laptop stays listed; if it was [selected], the next connected one is. */
     fun disconnect(id: String) {
         val laptop = find(id) ?: return
+        laptop.letGo++
         moveOn(laptop)
         end(laptop)
     }
@@ -279,6 +280,7 @@ class LaptopConnections(
     /** [disconnect], and off the list. If it was [selected], the next connected laptop is, or none. */
     fun forget(id: String) {
         val laptop = find(id) ?: return
+        laptop.letGo++
         all.remove(laptop)
         if (selected === laptop) change(all.firstOrNull { it.connected })
         end(laptop)
@@ -313,6 +315,7 @@ class LaptopConnections(
     /** The reconnect screen left: no more attempts, and one in flight ends with no event. */
     fun stopRetrying(id: String) {
         val laptop = find(id) ?: return
+        laptop.letGo++
         stopRetry(laptop)
         cancelSwitch(laptop)
         asks?.gone(laptop.id)

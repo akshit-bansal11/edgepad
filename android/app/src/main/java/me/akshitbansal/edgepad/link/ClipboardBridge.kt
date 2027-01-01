@@ -82,7 +82,11 @@ class ClipboardBridge(
 
     override fun read(): ClipboardContent? = if (started) device.read() else null
 
-    override fun write(content: ClipboardContent) = device.write(content)
+    // Settled at once: what came from a laptop is never read back for sending, however the platform hands it over.
+    override fun write(content: ClipboardContent) {
+        device.write(content)
+        device.settle()
+    }
 }
 
 /** What an explicit Send copied finds on the clipboard. */
