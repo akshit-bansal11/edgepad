@@ -395,7 +395,8 @@ html[data-intro="seen"] .rise {
 .feature .art * {
   animation-play-state: paused;
 }
-.feature[data-live] .art * {
+.feature[data-live] .art *,
+.rail[data-live] .art * {
   animation-play-state: running;
 }
 
