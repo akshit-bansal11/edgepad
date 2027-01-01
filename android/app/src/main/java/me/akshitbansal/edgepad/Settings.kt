@@ -419,6 +419,11 @@ class Settings(
         get() = enum(KEY_PATTERN, Pattern.SQUARES)
         set(value) = prefs.edit().putString(KEY_PATTERN, value.name).apply()
 
+    /** The language tag chosen below Android 13, empty for the phone's own; see [AppLanguage]. */
+    var language: String
+        get() = prefs.getString("language", "").orEmpty()
+        set(value) = prefs.edit().putString("language", value).apply()
+
     /** The last Theme chosen, or null before 3.2, whose Dark and Light were set without being written down. */
     var theme: Theme?
         get() = prefs.getString(KEY_THEME, null)?.let { name -> Theme.entries.firstOrNull { it.name == name } }

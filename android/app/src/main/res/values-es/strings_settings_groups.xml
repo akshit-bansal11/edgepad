@@ -3,7 +3,6 @@
   <string name="settings_dials">Reglas</string>
   <string name="settings_language">Idioma</string>
   <string name="language_system">Predeterminado del sistema</string>
-  <string name="language_follows_phone">Edgepad usa el idioma del teléfono. Cámbialo en los ajustes del teléfono.</string>
   <string name="settings_pen_colour">Color del lápiz</string>
   <string name="settings_connection">Conexión</string>
 </resources>

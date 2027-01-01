@@ -181,7 +181,9 @@ abstract class OverlayWidgetProvider(
         ): RemoteViews {
             val views = RemoteViews(context.packageName, R.layout.widget_clock)
             views.setOnClickPendingIntent(R.id.overlay_root, openAppIntent(context))
-            val locale = context.resources.configuration.locales[0]
+            // The application's, which carry the language chosen in Edgepad; a receiver's context does not.
+            val locale =
+                context.applicationContext.resources.configuration.locales[0]
             val skeleton = if (look.hours == ClockHours.H12) HOURS_12 else HOURS_24
             format(views, R.id.clock_time, DateFormat.getBestDateTimePattern(locale, skeleton))
             val line =

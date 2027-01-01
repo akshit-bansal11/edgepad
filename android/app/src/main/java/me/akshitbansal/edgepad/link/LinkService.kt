@@ -8,10 +8,12 @@ import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
+import android.content.res.Resources
 import android.graphics.drawable.Icon
 import android.os.Build
 import android.os.IBinder
 import android.util.Log
+import me.akshitbansal.edgepad.LanguageResources
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.openAppIntent
 import me.akshitbansal.edgepad.protocol.ActionId
@@ -36,6 +38,10 @@ private const val DISCONNECT_ACTION = "me.akshitbansal.edgepad.DISCONNECT"
  * The notification's Disconnect ends every link through [LinkHooks] and stops this service.
  */
 class LinkService : Service() {
+    private val language = LanguageResources(this)
+
+    override fun getResources(): Resources = language.of(super.getResources())
+
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(

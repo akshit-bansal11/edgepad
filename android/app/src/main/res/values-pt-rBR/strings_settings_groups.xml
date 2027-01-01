@@ -3,7 +3,6 @@
   <string name="settings_dials">Réguas</string>
   <string name="settings_language">Idioma</string>
   <string name="language_system">Padrão do sistema</string>
-  <string name="language_follows_phone">O Edgepad usa o idioma do celular. Altere-o nas configurações do celular.</string>
   <string name="settings_pen_colour">Cor da caneta</string>
   <string name="settings_connection">Conexão</string>
 </resources>

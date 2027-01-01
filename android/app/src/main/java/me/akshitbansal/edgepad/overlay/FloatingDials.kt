@@ -30,7 +30,7 @@ import me.akshitbansal.edgepad.surface.RulerPainter
 import me.akshitbansal.edgepad.surface.dialSign
 import me.akshitbansal.edgepad.windowBounds
 import me.akshitbansal.edgepad.windowInsetsOrNull
-import me.akshitbansal.edgepad.withAppTheme
+import me.akshitbansal.edgepad.withAppLook
 import kotlin.math.roundToInt
 import android.provider.Settings as SystemSettings
 
@@ -246,10 +246,10 @@ class FloatingDials(
     }
 
     private fun colors(): IntArray {
-        // Through withAppTheme: the application context carries the system's night mode, while the app's
+        // Through withAppLook: the application context carries the system's night mode, while the app's
         // Light/Dark choice lives on the activity as a configuration override (see Platform.kt). From
-        // Android 12 setApplicationNightMode covers the process and withAppTheme hands the context back.
-        val palette = Palette.of(app.withAppTheme())
+        // Android 12 setApplicationNightMode covers the process and withAppLook hands the context back.
+        val palette = Palette.of(app.withAppLook())
         val ink = settings.controlColor ?: palette.ink
         val accent = settings.controlColor ?: palette.accent
         return intArrayOf(ink, accent, ink and RGB_MASK or DIM_ALPHA)

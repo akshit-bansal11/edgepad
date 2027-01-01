@@ -7,6 +7,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.provider.DocumentsContract
+import me.akshitbansal.edgepad.withAppLook
 
 /**
  * The document id of the received folder [top] under Download/Edgepad, "" being that folder itself; a name that is not
@@ -52,6 +53,10 @@ private fun started(
  * to it could not be. Shows nothing. Not exported: only this app's own PendingIntents reach it.
  */
 class OpenFolderActivity : Activity() {
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(newBase.withAppLook())
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         openReceivedFolder(this, intent.getStringExtra(TOP).orEmpty())

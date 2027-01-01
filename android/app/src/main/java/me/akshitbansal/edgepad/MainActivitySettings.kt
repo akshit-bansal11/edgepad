@@ -1,6 +1,5 @@
 package me.akshitbansal.edgepad
 
-import android.os.Build
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -247,9 +246,6 @@ internal fun MainActivity.appearancePage(): View {
         add(AppearanceScreen.previewPanel(ui, preview), Space.M)
         add(View(ui.context), height = ui.dp(Space.M))
         settingCards(this, SettingPage.APPEARANCE, hooks)
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
-            footnote(ui.string(R.string.language_follows_phone))
-        }
     }
 }
 

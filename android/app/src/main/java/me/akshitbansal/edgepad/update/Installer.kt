@@ -188,7 +188,7 @@ object Installer {
                     Log.w(TAG, "The update was not installed: status $status, $message")
                     // Kept as well as said: the Updates row explains it for as long as it stands.
                     Settings(context).updateFailure = status
-                    Toast.makeText(context, failureText(status), Toast.LENGTH_LONG).show()
+                    Toast.makeText(context.applicationContext, failureText(status), Toast.LENGTH_LONG).show()
                 }
             }
         }
@@ -204,7 +204,9 @@ object Installer {
         ) {
             val notifications = context.getSystemService(NotificationManager::class.java) ?: return
             if (!Notifications.canPost(context, notifications)) return
-            val name = context.getString(R.string.updates_title)
+            // The application's words are in the language chosen in Edgepad; a receiver's context's are not.
+            val words = context.applicationContext
+            val name = words.getString(R.string.updates_title)
             notifications.createNotificationChannel(
                 NotificationChannel(CHANNEL, name, NotificationManager.IMPORTANCE_DEFAULT),
             )
@@ -220,7 +222,7 @@ object Installer {
                     .Builder(context, CHANNEL)
                     .setSmallIcon(R.drawable.ic_notification)
                     .setContentTitle(name)
-                    .setContentText(context.getString(R.string.updates_notice_text))
+                    .setContentText(words.getString(R.string.updates_notice_text))
                     .setContentIntent(open)
                     .setAutoCancel(true)
                     .build()

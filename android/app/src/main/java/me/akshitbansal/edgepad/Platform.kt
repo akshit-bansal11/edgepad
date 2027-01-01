@@ -385,17 +385,24 @@ fun Window.setLegacyBarAppearance(dark: Boolean) {
 }
 
 /**
- * Before Android 12 there is no per-app night mode ([android.app.UiModeManager.setApplicationNightMode] is
- * 31), so the stored Theme choice is applied to the activity's own resources as a configuration override
- * instead. The system applies it itself from 12, where this hands the context back untouched.
+ * The choices the system cannot keep for the app on this Android, as a configuration override on the activity's own
+ * resources: the Theme before 12, which has no per-app night mode ([android.app.UiModeManager.setApplicationNightMode]
+ * is 31), and the language before 13 ([AppLanguage]). With neither to apply, this context untouched.
  */
-fun Context.withAppTheme(): Context {
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) return this
-    return when (Settings(this).theme) {
-        Settings.Theme.DARK -> withNight(true)
-        Settings.Theme.LIGHT -> withNight(false)
-        else -> this
-    }
+fun Context.withAppLook(): Context {
+    val theme = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) null else Settings(this).theme
+    val themed =
+        when (theme) {
+            Settings.Theme.DARK -> withNight(true)
+            Settings.Theme.LIGHT -> withNight(false)
+            else -> null
+        }
+    if (AppLanguage.tag.isEmpty()) return themed ?: this
+    // One override for both: a second one made over the first would not keep its night mode.
+    if (themed == null || themed === this) return createConfigurationContext(AppLanguage.override())
+    val config = Configuration(themed.resources.configuration)
+    AppLanguage.apply(config)
+    return createConfigurationContext(config)
 }
 
 /** This context with its night mode set to [dark]; itself when it already is, so the common case costs nothing. */

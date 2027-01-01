@@ -343,7 +343,7 @@ Settings holds every setting. The gear on the trackpad and in Controls opens it,
 | Help | **Guide & help** | Guide, Documentation, Discord, support |
 | Help | **About Edgepad** | Version, crash log, what's new, updates, What Edgepad uses, licences, source |
 
-Language is the app's 15 languages on Android 13 and later; older phones follow the system language. The Windows app follows the Windows display language, and the Mac and Linux apps follow the system language.
+Language is the app's 15 languages, on every supported Android. The Windows app follows the Windows display language, and the Mac and Linux apps follow the system language.
 
 ## How it works, in more words
 

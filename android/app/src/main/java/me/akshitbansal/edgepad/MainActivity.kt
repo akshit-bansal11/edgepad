@@ -546,10 +546,9 @@ class MainActivity :
             }
         }
 
-    // Android 10 and 11 have no per-app night mode: the Theme choice is applied here as a configuration
-    // override instead. From 12 the system applies it itself, and withAppTheme hands the context back.
+    // The Theme and the language, where this Android cannot keep them for the app; see withAppLook.
     override fun attachBaseContext(newBase: Context) {
-        super.attachBaseContext(newBase.withAppTheme())
+        super.attachBaseContext(newBase.withAppLook())
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {

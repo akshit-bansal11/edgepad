@@ -11,6 +11,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.ServiceInfo
+import android.content.res.Resources
 import android.graphics.drawable.Icon
 import android.hardware.display.DisplayManager
 import android.hardware.display.VirtualDisplay
@@ -23,6 +24,7 @@ import android.util.Log
 import android.view.Display
 import android.view.Surface
 import android.widget.Toast
+import me.akshitbansal.edgepad.LanguageResources
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Settings
 import me.akshitbansal.edgepad.link.LinkHooks
@@ -46,6 +48,10 @@ private const val TICK_MS = 1_000L
  * app being swiped away or the projection being stopped by the system. Nothing restarts it.
  */
 class ShareService : Service() {
+    private val language = LanguageResources(this)
+
+    override fun getResources(): Resources = language.of(super.getResources())
+
     /**
      * One yes from the capture prompt and where it goes. [connect] makes the unopened media socket, and [alive] says
      * on the main thread whether the link it belongs to still stands. Neither may hold an activity.

@@ -889,17 +889,14 @@ private fun MainActivity.blockedLine(
 
 /**
  * The app's language: a row naming the current one in its own words, opening a list of every language in its own
- * name, with System default first. From Android 13 the system keeps the choice per app and rebuilds the activity; the
- * link survives that. Before it the system has no per-app language, so there is no row.
+ * name, with System default first. From Android 13 the system keeps the choice per app and rebuilds the activity;
+ * before it Edgepad keeps it and rebuilds the activity itself. The link survives either.
  */
-private fun MainActivity.languageRow(label: String): View? {
-    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return null
-    val locales = getSystemService(LocaleManager::class.java)
-    val current = locales.applicationLocales
-    val chosen = if (current.isEmpty) null else AppLanguages.match(current[0].toLanguageTag())
+private fun MainActivity.languageRow(label: String): View {
+    val checked = AppLanguages.position(languageTag())
+    val chosen = AppLanguages.all.getOrNull(checked - 1)
     val system = ui.string(R.string.language_system)
     val names = (listOf(system) + AppLanguages.all.map { it.name }).toTypedArray()
-    val checked = if (chosen == null) 0 else AppLanguages.all.indexOf(chosen) + 1
     lateinit var row: View
     row =
         ui.link(label, chosen?.name ?: system, {
@@ -909,12 +906,7 @@ private fun MainActivity.languageRow(label: String): View? {
                 .setSingleChoiceItems(names, checked) { dialog, i ->
                     // Closed first: setting the language rebuilds the activity under the dialog.
                     dialog.dismiss()
-                    locales.applicationLocales =
-                        if (i == 0) {
-                            LocaleList.getEmptyLocaleList()
-                        } else {
-                            LocaleList.forLanguageTags(AppLanguages.all[i - 1].tag)
-                        }
+                    chooseLanguage(if (i == 0) "" else AppLanguages.all[i - 1].tag)
                 }.setNegativeButton(android.R.string.cancel, null)
                 .openOver(row)
                 // A long list says it scrolls: its bar stays drawn instead of fading out.
@@ -922,6 +914,23 @@ private fun MainActivity.languageRow(label: String): View? {
                 .isScrollbarFadingEnabled = false
         }, tile = Tiles.LANGUAGE)
     return row
+}
+
+private fun MainActivity.languageTag(): String {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return settings.language
+    val current = getSystemService(LocaleManager::class.java).applicationLocales
+    return if (current.isEmpty) "" else current[0].toLanguageTag()
+}
+
+private fun MainActivity.chooseLanguage(tag: String) {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        getSystemService(LocaleManager::class.java).applicationLocales =
+            if (tag.isEmpty()) LocaleList.getEmptyLocaleList() else LocaleList.forLanguageTags(tag)
+    } else {
+        settings.language = tag
+        AppLanguage.use(tag)
+        recreate()
+    }
 }
 
 /**
@@ -946,7 +955,7 @@ private fun MainActivity.setTheme(theme: Settings.Theme) {
     ThemeReveal.capture(this, darkAfter(theme))
     settings.theme = theme
     // Below Android 12 there is no per-app night mode to hand the choice to, so the activity is rebuilt with it as a
-    // configuration override (see [withAppTheme]).
+    // configuration override (see [withAppLook]).
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
         getSystemService(UiModeManager::class.java)?.setApplicationNightMode(
             when (theme) {

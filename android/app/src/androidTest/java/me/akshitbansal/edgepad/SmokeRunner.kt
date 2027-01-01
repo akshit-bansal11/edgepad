@@ -8,7 +8,10 @@ import android.os.Bundle
 import android.os.SystemClock
 import android.provider.MediaStore
 import android.util.Log
+import android.view.View
+import android.view.ViewGroup
 import android.view.accessibility.AccessibilityNodeInfo
+import android.widget.TextView
 import me.akshitbansal.edgepad.link.GalleryStore
 import me.akshitbansal.edgepad.link.LinkNotice
 import me.akshitbansal.edgepad.link.LinkService
@@ -41,6 +44,17 @@ private const val BUTTONS = "com.android.packageinstaller:id/permission_"
  * which CI reads as a failure. Android 9 only: the question it answers is not asked later.
  */
 class SmokeRunner : Instrumentation() {
+    // The latest one: choosing a language builds the activity again.
+    @Volatile private lateinit var main: MainActivity
+
+    override fun callActivityOnCreate(
+        activity: Activity,
+        icicle: Bundle?,
+    ) {
+        if (activity is MainActivity) main = activity
+        super.callActivityOnCreate(activity, icicle)
+    }
+
     override fun onCreate(arguments: Bundle?) {
         super.onCreate(arguments)
         start()
@@ -83,8 +97,63 @@ class SmokeRunner : Instrumentation() {
             runOnMainSync { activity.goTo(screen) }
             SystemClock.sleep(SCREEN_MS)
         }
-        services(activity)
+        language()
+        services(main)
     }
+
+    // Android 9 keeps no language per app: Edgepad's own choice, made on its own row, and taken back.
+    private fun language() {
+        choose(row = "Language", choice = "Deutsch", then = "Sprache")
+        check(targetContext.applicationContext.getString(R.string.settings_language) == "Sprache") {
+            "The application's words did not follow"
+        }
+        choose(row = "Sprache", choice = "Systemstandard", then = "Language")
+        check(targetContext.applicationContext.getString(R.string.settings_language) == "Language") {
+            "The application's words did not come back"
+        }
+        Log.i(TAG, "Language chosen and taken back")
+    }
+
+    private fun choose(
+        row: String,
+        choice: String,
+        then: String,
+    ) {
+        val old = main
+        runOnMainSync { main.goTo(MainActivity.Screen.SETTINGS_APPEARANCE) }
+        await("the $row row") { onMain { labelled(main.window.decorView, row)?.let(::press) == true } }
+        await("the choice $choice", ::onScreen) {
+            roots().flatMap { it.findAccessibilityNodeInfosByText(choice) }.any(::click)
+        }
+        await("the rebuilt activity") { main !== old }
+        waitForIdleSync()
+        runOnMainSync { main.goTo(MainActivity.Screen.SETTINGS_APPEARANCE) }
+        await("$then on screen") { onMain { labelled(main.window.decorView, then) != null } }
+    }
+
+    private fun <T> onMain(read: () -> T): T {
+        var result: T? = null
+        runOnMainSync { result = read() }
+        @Suppress("UNCHECKED_CAST")
+        return result as T
+    }
+
+    private fun labelled(
+        view: View,
+        text: String,
+    ): View? =
+        when {
+            view is TextView && view.text.toString() == text && view.isShown -> view
+            view is ViewGroup -> (0 until view.childCount).firstNotNullOfOrNull { labelled(view.getChildAt(it), text) }
+            else -> null
+        }
+
+    // The row a label stands in is what takes the tap.
+    private fun press(label: View): Boolean =
+        generateSequence(label) { it.parent as? View }.firstOrNull { it.hasOnClickListeners() }?.performClick() == true
+
+    private fun click(node: AccessibilityNodeInfo): Boolean =
+        generateSequence(node) { it.parent }.any { it.performAction(AccessibilityNodeInfo.ACTION_CLICK) }
 
     private fun picture(name: String): Boolean {
         val pending = GalleryStore(targetContext).open(name, FileType.JPEG) ?: return false

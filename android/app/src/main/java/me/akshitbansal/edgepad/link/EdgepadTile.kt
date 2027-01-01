@@ -3,9 +3,11 @@ package me.akshitbansal.edgepad.link
 import android.annotation.SuppressLint
 import android.app.PendingIntent
 import android.content.Intent
+import android.content.res.Resources
 import android.os.Build
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
+import me.akshitbansal.edgepad.LanguageResources
 import me.akshitbansal.edgepad.MainActivity
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.protocol.ActionId
@@ -31,6 +33,10 @@ internal data class TileModel(
  * runs nothing in between. It works without the notification permission.
  */
 class EdgepadTile : TileService() {
+    private val language = LanguageResources(this)
+
+    override fun getResources(): Resources = language.of(super.getResources())
+
     override fun onStartListening() {
         val tile = qsTile ?: return
         val model = TileModel.of(LinkHooks.tileStatus?.invoke())

@@ -3,7 +3,6 @@
   <string name="settings_dials">Righelli</string>
   <string name="settings_language">Lingua</string>
   <string name="language_system">Predefinita di sistema</string>
-  <string name="language_follows_phone">Edgepad usa la lingua del telefono. Si cambia nelle impostazioni del telefono.</string>
   <string name="settings_pen_colour">Colore della penna</string>
   <string name="settings_connection">Connessione</string>
 </resources>
