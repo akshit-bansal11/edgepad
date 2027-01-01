@@ -123,6 +123,10 @@
 >
 > ★★★★★ 5/5 — [@HaujetZhao](https://github.com/HaujetZhao), a daily user ([source](https://github.com/akshit-bansal11/edgepad/issues/63#issuecomment-6854915197))
 
+> Thanks, this is a good app. My laptop keyboard died and this is now the only way I can use my PC, so I'm in it every day.
+>
+> — A daily user, on Reddit
+
 Измерено 24 декабря 2026 года: один Samsung Galaxy M42 5G (Android 13) и один ноутбук с Windows 11, тестовая сборка 5.6.1, телефон в Wi-Fi 2,4 ГГц.
 
 | | USB | Wi-Fi | Bluetooth |

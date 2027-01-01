@@ -202,7 +202,7 @@ const home = {
   "limits.all": "Every known limit, labelled",
 
   "proof.eyebrow": "Proof",
-  "proof.title": "A user's review and a video.",
+  "proof.title": "Two users' words and a video.",
   "proof.video": "Video on YouTube",
   "proof.videoLanguage": "In Portuguese",
   "proof.numbers": "Measured numbers",
@@ -223,6 +223,7 @@ const home = {
   "review.credit":
     "{author}, a daily user, on GitHub, shared with permission. {source}",
   "review.source": "Source",
+  "review.redditCredit": "A daily user, on Reddit",
 
   "get.eyebrow": "Get it",
   "get.title": "Both halves, from release {version}.",

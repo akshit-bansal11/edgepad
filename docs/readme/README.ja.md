@@ -123,6 +123,10 @@ Edgepadを開発しているデスクです。キーボードの溝に立てた�
 >
 > ★★★★★ 5/5 — [@HaujetZhao](https://github.com/HaujetZhao), a daily user ([source](https://github.com/akshit-bansal11/edgepad/issues/63#issuecomment-6854915197))
 
+> Thanks, this is a good app. My laptop keyboard died and this is now the only way I can use my PC, so I'm in it every day.
+>
+> — A daily user, on Reddit
+
 2026年12月24日に、Samsung Galaxy M42 5G（Android 13）1台とWindows 11のノートPC 1台、5.6.1のテストビルドで測定。スマホは2.4 GHzのWi-Fiに接続。
 
 | | USB | Wi-Fi | Bluetooth |

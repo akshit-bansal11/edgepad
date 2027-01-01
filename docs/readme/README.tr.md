@@ -123,6 +123,10 @@ Edgepad’in geliştirildiği masa. Telefon klavyenin yuvasında duruyor; ses d�
 >
 > ★★★★★ 5/5 — [@HaujetZhao](https://github.com/HaujetZhao), a daily user ([source](https://github.com/akshit-bansal11/edgepad/issues/63#issuecomment-6854915197))
 
+> Thanks, this is a good app. My laptop keyboard died and this is now the only way I can use my PC, so I'm in it every day.
+>
+> — A daily user, on Reddit
+
 24 Aralık 2026 tarihinde bir Samsung Galaxy M42 5G (Android 13) ve bir Windows 11 dizüstü bilgisayarla, 5.6.1 test sürümüyle ölçüldü; telefon 2,4 GHz Wi-Fi üzerindeydi.
 
 | | USB | Wi-Fi | Bluetooth |

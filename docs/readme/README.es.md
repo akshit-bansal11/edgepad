@@ -123,6 +123,10 @@ El escritorio donde se construye Edgepad. El teléfono descansa en la ranura del
 >
 > ★★★★★ 5/5 — [@HaujetZhao](https://github.com/HaujetZhao), a daily user ([source](https://github.com/akshit-bansal11/edgepad/issues/63#issuecomment-6854915197))
 
+> Thanks, this is a good app. My laptop keyboard died and this is now the only way I can use my PC, so I'm in it every day.
+>
+> — A daily user, on Reddit
+
 Medido el 24 de diciembre de 2026 con un Samsung Galaxy M42 5G (Android 13) y un portátil con Windows 11, versión de prueba 5.6.1, el teléfono en Wi-Fi de 2,4 GHz.
 
 | | USB | Wi-Fi | Bluetooth |

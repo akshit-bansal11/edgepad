@@ -123,6 +123,10 @@ Het bureau waar Edgepad wordt gebouwd. De telefoon staat in de sleuf van het toe
 >
 > ★★★★★ 5/5 — [@HaujetZhao](https://github.com/HaujetZhao), a daily user ([source](https://github.com/akshit-bansal11/edgepad/issues/63#issuecomment-6854915197))
 
+> Thanks, this is a good app. My laptop keyboard died and this is now the only way I can use my PC, so I'm in it every day.
+>
+> — A daily user, on Reddit
+
 Gemeten op 24 december 2026 met één Samsung Galaxy M42 5G (Android 13) en één Windows 11-laptop, testbuild 5.6.1, telefoon op 2,4 GHz-wifi.
 
 | | USB | Wi-Fi | Bluetooth |

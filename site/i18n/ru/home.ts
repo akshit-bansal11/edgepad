@@ -204,7 +204,7 @@ const home = {
   "limits.all": "Все известные ограничения — по пунктам",
 
   "proof.eyebrow": "Подтверждения",
-  "proof.title": "Отзыв пользователя и видео.",
+  "proof.title": "Слова двух пользователей и видео.",
   "proof.video": "Видео на YouTube",
   "proof.videoLanguage": "На португальском",
   "proof.numbers": "Измеренные значения",
@@ -225,6 +225,7 @@ const home = {
   "review.credit":
     "{author}, пользуется каждый день, на GitHub, опубликовано с разрешения. {source}",
   "review.source": "Источник",
+  "review.redditCredit": "Пользуется каждый день, на Reddit",
 
   "get.eyebrow": "Скачать",
   "get.title": "Обе части — из выпуска {version}.",

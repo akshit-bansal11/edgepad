@@ -204,7 +204,7 @@ const home = {
   "limits.all": "既知のすべての制限事項",
 
   "proof.eyebrow": "実績",
-  "proof.title": "ユーザーのレビューと動画。",
+  "proof.title": "2人のユーザーの声と動画。",
   "proof.video": "YouTubeの動画",
   "proof.videoLanguage": "ポルトガル語",
   "proof.numbers": "実測値",
@@ -225,6 +225,7 @@ const home = {
   "review.credit":
     "{author}（毎日利用しているユーザー。GitHubより、許可を得て掲載）。{source}",
   "review.source": "出典",
+  "review.redditCredit": "毎日利用しているユーザー（Redditより）",
 
   "get.eyebrow": "入手する",
   "get.title": "スマホ版とノートPC版、どちらもリリース{version}で。",

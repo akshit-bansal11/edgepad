@@ -204,7 +204,7 @@ const home = {
   "limits.all": "Toutes les limites connues, répertoriées",
 
   "proof.eyebrow": "Preuves",
-  "proof.title": "L’avis d’un utilisateur et une vidéo.",
+  "proof.title": "Les mots de deux utilisateurs et une vidéo.",
   "proof.video": "Vidéo sur YouTube",
   "proof.videoLanguage": "En portugais",
   "proof.numbers": "Chiffres mesurés",
@@ -225,6 +225,7 @@ const home = {
   "review.credit":
     "{author}, qui l’utilise tous les jours, sur GitHub, partagé avec son accord. {source}",
   "review.source": "Source",
+  "review.redditCredit": "Quelqu’un qui l’utilise tous les jours, sur Reddit",
 
   "get.eyebrow": "Télécharger",
   "get.title": "Les deux applis, issues de la version {version}.",

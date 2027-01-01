@@ -204,7 +204,7 @@ const home = {
   "limits.all": "Bilinen tüm sınırlar, etiketlenmiş olarak",
 
   "proof.eyebrow": "Kanıt",
-  "proof.title": "Bir kullanıcının yorumu ve bir video.",
+  "proof.title": "İki kullanıcının sözleri ve bir video.",
   "proof.video": "YouTube’da video",
   "proof.videoLanguage": "Portekizce",
   "proof.numbers": "Ölçülen değerler",
@@ -225,6 +225,7 @@ const home = {
   "review.credit":
     "{author}, her gün kullanan bir kullanıcı, GitHub’da, izniyle paylaşıldı. {source}",
   "review.source": "Kaynak",
+  "review.redditCredit": "Her gün kullanan bir kullanıcı, Reddit’te",
 
   "get.eyebrow": "Edinin",
   "get.title": "Her iki uygulama da {version} sürümünden.",

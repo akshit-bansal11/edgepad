@@ -204,7 +204,7 @@ const home = {
   "limits.all": "كل قيد معروف، مع تصنيفه",
 
   "proof.eyebrow": "الدليل",
-  "proof.title": "تقييم من مستخدم، ومقطع فيديو.",
+  "proof.title": "كلمات مستخدمَين، ومقطع فيديو.",
   "proof.video": "فيديو على YouTube",
   "proof.videoLanguage": "بالبرتغالية",
   "proof.numbers": "أرقام مقيسة",
@@ -224,6 +224,7 @@ const home = {
   "review.stars": "5 من 5",
   "review.credit": "من {author}، وهو مستخدم يومي، على GitHub، منشور بإذن. {source}",
   "review.source": "المصدر",
+  "review.redditCredit": "مستخدم يومي، على Reddit",
 
   "get.eyebrow": "الحصول عليه",
   "get.title": "كلا النصفين، من الإصدار {version}.",

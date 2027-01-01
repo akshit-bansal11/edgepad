@@ -204,7 +204,7 @@ const home = {
   "limits.all": "Jede bekannte Grenze, benannt",
 
   "proof.eyebrow": "Belege",
-  "proof.title": "Die Bewertung eines Nutzers und ein Video.",
+  "proof.title": "Stimmen zweier Nutzer und ein Video.",
   "proof.video": "Video auf YouTube",
   "proof.videoLanguage": "Auf Portugiesisch",
   "proof.numbers": "Gemessene Werte",
@@ -225,6 +225,7 @@ const home = {
   "review.credit":
     "{author}, nutzt die App täglich, auf GitHub, mit Erlaubnis geteilt. {source}",
   "review.source": "Quelle",
+  "review.redditCredit": "Nutzt die App täglich, auf Reddit",
 
   "get.eyebrow": "Download",
   "get.title": "Beide Seiten aus Release {version}.",

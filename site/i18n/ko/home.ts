@@ -203,7 +203,7 @@ const home = {
   "limits.all": "알려진 모든 한계 보기",
 
   "proof.eyebrow": "증거",
-  "proof.title": "사용자 후기와 영상.",
+  "proof.title": "사용자 두 명의 이야기와 영상.",
   "proof.video": "YouTube 영상",
   "proof.videoLanguage": "포르투갈어",
   "proof.numbers": "측정값",
@@ -224,6 +224,7 @@ const home = {
   "review.credit":
     "매일 사용하는 {author} 님이 GitHub에서 공유를 허락한 후기예요. {source}",
   "review.source": "출처",
+  "review.redditCredit": "Reddit의 매일 사용하는 사용자",
 
   "get.eyebrow": "다운로드",
   "get.title": "두 앱 모두 릴리스 {version}에서 받으세요.",
