@@ -821,6 +821,7 @@ The server can neither read nor forge it.
 - `body = b64url(nonce12 || AES-256-GCM(k, nonce12, json, aad))`; `aad` is `edgepad-signal-v1`, accountId, from, to, sid joined with `\n`; `nonce12` is random.
 - Exchange: phone `{"k":"hello","np"}` -> laptop `{"k":"ready","np","nl"}` -> phone `{"k":"offer","np","nl","sdp"}` -> laptop `{"k":"answer","np","nl","sdp"}`. Refusal: `{"k":"no","np","why":"busy"|"off"}`.
 - `np` and `nl` are 16 random bytes. `nl` lives 30 s and accepts one offer. One exchange is pending per phone; a second `hello` within 2 s is ignored. A body that does not decrypt is dropped silently. `sdp` is at most 4,096 bytes. No clocks are compared.
+- Both apps are checked against `protocol/remote-vectors.txt`, which also holds the signed texts.
 - The SDP is sent once, after ICE gathering completes (no trickle). ICE has 15 s.
 
 Phone states: `Idle` -> `Signing in` -> `Hello sent` -> `Offer sent` -> `Channel open` (the WebSocket closes) -> `Connected` -> `Idle`. Failures: `NoDirectPath` (ICE failed or 15 s), `LaptopOffline` (`err offline`), `Removed` (`denied` or `removed`), `Busy`.
