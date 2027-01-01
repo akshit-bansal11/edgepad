@@ -251,6 +251,17 @@ const home = {
   "feature.screens.title": "Bildschirme, in beide Richtungen",
   "feature.screens.body":
     "Sieh und bediene den Laptop-Bildschirm auf dem Handy (Windows, Mac oder Linux unter X11) oder zeige den Handy-Bildschirm auf einem Windows-Laptop, über WLAN oder USB. Ein gesperrter Laptop wird nie gezeigt. Android fragt jedes Mal, und die Bedienung vom Laptop aus ist aus, bis du sie einschaltest.",
+  "feature.remote.title": "Mini-Fernbedienung in der Benachrichtigung",
+  "feature.remote.body":
+    "Tippe in der Benachrichtigung auf „Fernbedienung“: Medien, Lautstärke und Touchpad über jeder App.",
+  "feature.autoKeyboard.title": "Tastatur, die von selbst aufgeht",
+  "feature.autoKeyboard.body":
+    "Klicke per Touchpad am Laptop in ein Textfeld, und die Tastatur erscheint.",
+  "feature.keyboardPad.title": "Tastatur und Touchpad zusammen",
+  "feature.keyboardPad.body":
+    "Ein Touchpad neben den Tasten, oder darunter auf einem hochkant gehaltenen Tablet.",
+  "feature.dialStyles.title": "Anordnung der Regler",
+  "feature.dialStyles.body": "Ecken, Vertikal, Horizontal oder Alle 8.",
 } satisfies Record<keyof typeof en, string>;
 
 export default home;

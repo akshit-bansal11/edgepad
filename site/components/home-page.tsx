@@ -85,6 +85,10 @@ const FEATURES = [
   { id: "notifications", Icon: Bell, core: false },
   { id: "ai", Icon: Terminal, core: false },
   { id: "uses", Icon: ListChecks, core: false },
+  { id: "remote", Icon: PictureInPicture2, core: false },
+  { id: "autoKeyboard", Icon: Keyboard, core: false },
+  { id: "keyboardPad", Icon: MousePointer2, core: false },
+  { id: "dialStyles", Icon: Gauge, core: false },
   { id: "gamepad", Icon: Gamepad2, core: false },
   { id: "bindings", Icon: SlidersHorizontal, core: false },
   { id: "shapes", Icon: Spline, core: false },
@@ -750,7 +754,12 @@ export function HomePage({ lang }: { lang: Lang }) {
                   {t["get.guide"]}
                 </MoreLink>
               </div>
-              <p className="mt-4 text-sm leading-relaxed">{t["get.free"]}</p>
+              <p className="mt-4 text-sm leading-relaxed">
+                {t["get.free"]}{" "}
+                <Link href={docs("#code-signing")} className={FILE_LINK}>
+                  {t["footer.signing"]}
+                </Link>
+              </p>
             </div>
           </div>
         </section>

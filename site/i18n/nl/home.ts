@@ -251,6 +251,17 @@ const home = {
   "feature.screens.title": "Schermen, beide kanten op",
   "feature.screens.body":
     "Bekijk en bedien het scherm van je laptop op de telefoon (Windows, Mac of Linux op X11), of toon het scherm van je telefoon op een Windows-laptop, via wifi of USB. Een vergrendelde laptop wordt nooit getoond. Android vraagt het elke keer, en bediening vanaf de laptop staat uit tot je die aanzet.",
+  "feature.remote.title": "Mini-afstandsbediening in de melding",
+  "feature.remote.body":
+    "Tik in de melding op ‘Afstandsbediening’: media, volume en een trackpad over elke app.",
+  "feature.autoKeyboard.title": "Toetsenbord dat vanzelf opent",
+  "feature.autoKeyboard.body":
+    "Klik via de trackpad in een tekstvak op de laptop en het toetsenbord verschijnt.",
+  "feature.keyboardPad.title": "Toetsenbord en trackpad samen",
+  "feature.keyboardPad.body":
+    "Een trackpad naast de toetsen, of eronder op een rechtop gehouden tablet.",
+  "feature.dialStyles.title": "Indeling van regelaars",
+  "feature.dialStyles.body": "Hoeken, Verticaal, Horizontaal of Alle 8.",
 } satisfies Record<keyof typeof en, string>;
 
 export default home;

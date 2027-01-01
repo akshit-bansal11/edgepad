@@ -250,6 +250,17 @@ const home = {
   "feature.screens.title": "画面を両方向に",
   "feature.screens.body":
     "ノートPC（Windows、Mac、X11のLinux）の画面をスマホで見てタッチ操作したり、スマホの画面をWindowsノートPCに映したりできます。Wi-FiかUSBを使います。ロック中のノートPCは表示されません。Androidは毎回確認し、ノートPCからの操作はオンにするまで無効です。",
+  "feature.remote.title": "通知から開くミニリモコン",
+  "feature.remote.body":
+    "通知の「リモコン」をタップすると、どのアプリの上でもメディア、音量、トラックパッドが使えます。",
+  "feature.autoKeyboard.title": "自動で開くキーボード",
+  "feature.autoKeyboard.body":
+    "トラックパッドでノートPCの入力欄をクリックすると、キーボードが出ます。",
+  "feature.keyboardPad.title": "キーボードとトラックパッドを同時に",
+  "feature.keyboardPad.body":
+    "キーの横に、縦向きのタブレットでは下にトラックパッドを置けます。",
+  "feature.dialStyles.title": "ダイヤルの配置",
+  "feature.dialStyles.body": "コーナー、縦、横、8個すべてから選べます。",
 } satisfies Record<keyof typeof en, string>;
 
 export default home;

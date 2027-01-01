@@ -253,6 +253,17 @@ const home = {
   "feature.screens.title": "Pantallas, en ambos sentidos",
   "feature.screens.body":
     "Mira y toca la pantalla de la laptop en el teléfono (Windows, Mac o Linux con X11), o muestra la pantalla del teléfono en una laptop con Windows, por Wi-Fi o USB. Una laptop bloqueada nunca se muestra. Android pregunta cada vez, y el control desde la laptop está apagado hasta que lo actives.",
+  "feature.remote.title": "Minimando desde la notificación",
+  "feature.remote.body":
+    "Toca «Mando» en la notificación: multimedia, volumen y un panel táctil sobre cualquier app.",
+  "feature.autoKeyboard.title": "Teclado que se abre solo",
+  "feature.autoKeyboard.body":
+    "Haz clic en un cuadro de texto de la laptop desde el panel táctil y aparece el teclado.",
+  "feature.keyboardPad.title": "Teclado y panel táctil juntos",
+  "feature.keyboardPad.body":
+    "Un panel táctil junto a las teclas, o debajo en una tablet en vertical.",
+  "feature.dialStyles.title": "Estilo de reglas",
+  "feature.dialStyles.body": "Esquinas, Vertical, Horizontal o Las 8.",
 } satisfies Record<keyof typeof en, string>;
 
 export default home;

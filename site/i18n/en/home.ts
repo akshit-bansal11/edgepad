@@ -248,6 +248,17 @@ const home = {
   "feature.screens.title": "Screens, both ways",
   "feature.screens.body":
     "See and touch your laptop’s screen on the phone (Windows, Mac, or Linux on X11), or show your phone’s screen on a Windows laptop, over Wi-Fi or USB. A locked laptop is never shown. Android asks every time, and control from the laptop is off until you turn it on.",
+  "feature.remote.title": "Mini remote from the notification",
+  "feature.remote.body":
+    "Tap Remote in the notification for media, volume and a trackpad over whatever app is open.",
+  "feature.autoKeyboard.title": "Keyboard that opens by itself",
+  "feature.autoKeyboard.body":
+    "Click a text box on the laptop from the trackpad and the keyboard comes up.",
+  "feature.keyboardPad.title": "Keyboard and trackpad together",
+  "feature.keyboardPad.body":
+    "Put a trackpad beside the keys, or below them on a tablet held upright.",
+  "feature.dialStyles.title": "Dial styles",
+  "feature.dialStyles.body": "Corners, Vertical, Horizontal or All 8 dials.",
 };
 
 export default home;

@@ -41,6 +41,7 @@ const common = {
   "footer.protocol": "プロトコル",
   "footer.top": "先頭へ戻る",
   "footer.featured": "掲載実績",
+  "footer.signing": "コード署名ポリシー",
 } satisfies Record<keyof typeof en, string>;
 
 export default common;

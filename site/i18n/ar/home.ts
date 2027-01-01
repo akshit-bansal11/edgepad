@@ -250,6 +250,17 @@ const home = {
   "feature.screens.title": "الشاشات في الاتجاهين",
   "feature.screens.body":
     "شاهد شاشة اللابتوب والمسها على الهاتف (Windows أو Mac أو Linux على X11)، أو اعرض شاشة الهاتف على لابتوب بنظام Windows، عبر Wi-Fi أو USB. اللابتوب المقفل لا يُعرض أبدًا. يسألك Android في كل مرة، والتحكم من اللابتوب متوقف إلى أن تشغّله.",
+  "feature.remote.title": "جهاز تحكم مصغّر من الإشعار",
+  "feature.remote.body":
+    "المس «التحكم عن بُعد» في الإشعار: الوسائط والصوت ولوحة لمس فوق أي تطبيق.",
+  "feature.autoKeyboard.title": "لوحة مفاتيح تُفتح من نفسها",
+  "feature.autoKeyboard.body":
+    "انقر من لوحة اللمس على مربع نص في اللابتوب فتظهر لوحة المفاتيح.",
+  "feature.keyboardPad.title": "لوحة المفاتيح ولوحة اللمس معًا",
+  "feature.keyboardPad.body":
+    "لوحة لمس بجانب المفاتيح، أو أسفلها على جهاز لوحي ممسوك عموديًا.",
+  "feature.dialStyles.title": "نمط المقاييس",
+  "feature.dialStyles.body": "الزوايا أو عمودي أو أفقي أو الثمانية.",
 } satisfies Record<keyof typeof en, string>;
 
 export default home;

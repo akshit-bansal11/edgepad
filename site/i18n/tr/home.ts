@@ -253,6 +253,17 @@ const home = {
   "feature.screens.title": "Ekranlar, iki yönde",
   "feature.screens.body":
     "Dizüstünün ekranını telefonda görün ve dokunarak kullanın (Windows, Mac ya da X11 üzerinde Linux) veya telefonun ekranını bir Windows dizüstünde gösterin; Wi-Fi ya da USB ile. Kilitli bir dizüstü asla gösterilmez. Android her seferinde sorar ve dizüstünden kontrol siz açana kadar kapalıdır.",
+  "feature.remote.title": "Bildirimden mini kumanda",
+  "feature.remote.body":
+    "Bildirimde “Kumanda”ya dokunun: medya, ses ve açık uygulamanın üzerinde dokunmatik yüzey.",
+  "feature.autoKeyboard.title": "Kendiliğinden açılan klavye",
+  "feature.autoKeyboard.body":
+    "Dizüstünde bir metin kutusuna dokunmatik yüzeyle tıklayın, klavye açılsın.",
+  "feature.keyboardPad.title": "Klavye ve dokunmatik yüzey birlikte",
+  "feature.keyboardPad.body":
+    "Tuşların yanında, dik tutulan tablette ise altında bir dokunmatik yüzey.",
+  "feature.dialStyles.title": "Kadran düzeni",
+  "feature.dialStyles.body": "Köşeler, Dikey, Yatay ya da 8 tanesi.",
 } satisfies Record<keyof typeof en, string>;
 
 export default home;

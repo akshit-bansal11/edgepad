@@ -252,6 +252,17 @@ const home = {
   "feature.screens.title": "Экраны в обе стороны",
   "feature.screens.body":
     "Смотрите и управляйте экраном ноутбука на телефоне (Windows, Mac или Linux на X11) либо показывайте экран телефона на ноутбуке с Windows по Wi-Fi или USB. Заблокированный ноутбук не показывается никогда. Android спрашивает каждый раз, а управление с ноутбука выключено, пока вы его не включите.",
+  "feature.remote.title": "Мини-пульт из уведомления",
+  "feature.remote.body":
+    "Нажмите «Пульт» в уведомлении: медиа, громкость и трекпад поверх любого приложения.",
+  "feature.autoKeyboard.title": "Клавиатура открывается сама",
+  "feature.autoKeyboard.body":
+    "Щёлкните трекпадом по текстовому полю на ноутбуке — появится клавиатура.",
+  "feature.keyboardPad.title": "Клавиатура и трекпад вместе",
+  "feature.keyboardPad.body":
+    "Трекпад рядом с клавишами или под ними на планшете в вертикальном положении.",
+  "feature.dialStyles.title": "Расположение шкал",
+  "feature.dialStyles.body": "Углы, Вертикально, Горизонтально или Все 8.",
 } satisfies Record<keyof typeof en, string>;
 
 export default home;

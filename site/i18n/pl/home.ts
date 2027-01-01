@@ -253,6 +253,17 @@ const home = {
   "feature.screens.title": "Ekrany w obie strony",
   "feature.screens.body":
     "Oglądaj i obsługuj ekran laptopa na telefonie (Windows, Mac lub Linux na X11) albo pokaż ekran telefonu na laptopie z Windows, przez Wi-Fi lub USB. Zablokowany laptop nigdy nie jest pokazywany. Android pyta za każdym razem, a sterowanie z laptopa jest wyłączone, dopóki go nie włączysz.",
+  "feature.remote.title": "Minipilot w powiadomieniu",
+  "feature.remote.body":
+    "Stuknij „Pilot” w powiadomieniu: multimedia, głośność i gładzik nad dowolną aplikacją.",
+  "feature.autoKeyboard.title": "Klawiatura, która sama się otwiera",
+  "feature.autoKeyboard.body":
+    "Kliknij gładzikiem pole tekstowe na laptopie, a pojawi się klawiatura.",
+  "feature.keyboardPad.title": "Klawiatura i gładzik razem",
+  "feature.keyboardPad.body":
+    "Gładzik obok klawiszy albo pod nimi na tablecie trzymanym pionowo.",
+  "feature.dialStyles.title": "Układ suwaków",
+  "feature.dialStyles.body": "Rogi, Pionowo, Poziomo albo Wszystkie 8.",
 } satisfies Record<keyof typeof en, string>;
 
 export default home;

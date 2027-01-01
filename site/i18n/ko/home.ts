@@ -250,6 +250,17 @@ const home = {
   "feature.screens.title": "화면을 양방향으로",
   "feature.screens.body":
     "휴대전화에서 노트북 화면(Windows, Mac, X11의 Linux)을 보고 터치하거나, 휴대전화 화면을 Windows 노트북에 띄워요. Wi-Fi나 USB를 써요. 잠긴 노트북은 절대 보이지 않아요. Android는 매번 물어보고, 노트북에서의 조작은 켜기 전까지 꺼져 있어요.",
+  "feature.remote.title": "알림에서 여는 미니 리모컨",
+  "feature.remote.body":
+    "알림에서 ‘리모컨’을 탭하면 어떤 앱 위에서도 미디어, 음량, 트랙패드를 쓸 수 있어요.",
+  "feature.autoKeyboard.title": "알아서 열리는 키보드",
+  "feature.autoKeyboard.body":
+    "트랙패드로 노트북의 입력란을 클릭하면 키보드가 올라와요.",
+  "feature.keyboardPad.title": "키보드와 트랙패드를 함께",
+  "feature.keyboardPad.body":
+    "키 옆에, 세로로 든 태블릿에서는 아래에 트랙패드를 놓아요.",
+  "feature.dialStyles.title": "다이얼 배치",
+  "feature.dialStyles.body": "모서리, 세로, 가로, 8개 모두 중에서 골라요.",
 } satisfies Record<keyof typeof en, string>;
 
 export default home;

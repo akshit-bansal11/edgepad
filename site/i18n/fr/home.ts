@@ -254,6 +254,17 @@ const home = {
   "feature.screens.title": "Les écrans, dans les deux sens",
   "feature.screens.body":
     "Voyez et touchez l’écran de l’ordinateur sur le téléphone (Windows, Mac ou Linux sous X11), ou affichez l’écran du téléphone sur un ordinateur Windows, en Wi-Fi ou en USB. Un ordinateur verrouillé n’est jamais montré. Android demande à chaque fois, et le contrôle depuis l’ordinateur reste coupé tant que vous ne l’activez pas.",
+  "feature.remote.title": "Mini-télécommande dans la notification",
+  "feature.remote.body":
+    "Touchez « Télécommande » dans la notification : média, volume et pavé tactile par-dessus toute appli.",
+  "feature.autoKeyboard.title": "Un clavier qui s’ouvre tout seul",
+  "feature.autoKeyboard.body":
+    "Cliquez dans un champ de texte de l’ordinateur depuis le pavé tactile, et le clavier apparaît.",
+  "feature.keyboardPad.title": "Clavier et pavé tactile ensemble",
+  "feature.keyboardPad.body":
+    "Un pavé tactile à côté des touches, ou en dessous sur une tablette tenue droite.",
+  "feature.dialStyles.title": "Style des règles",
+  "feature.dialStyles.body": "Coins, Vertical, Horizontal ou Les 8.",
 } satisfies Record<keyof typeof en, string>;
 
 export default home;

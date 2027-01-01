@@ -253,6 +253,17 @@ const home = {
   "feature.screens.title": "Schermi, nei due sensi",
   "feature.screens.body":
     "Guarda e tocca lo schermo del portatile sul telefono (Windows, Mac o Linux su X11), oppure mostra lo schermo del telefono su un portatile Windows, via Wi-Fi o USB. Un portatile bloccato non viene mai mostrato. Android lo chiede ogni volta, e il controllo dal portatile resta spento finché non lo attivi.",
+  "feature.remote.title": "Mini telecomando dalla notifica",
+  "feature.remote.body":
+    "Tocca «Telecomando» nella notifica: media, volume e un trackpad sopra qualsiasi app.",
+  "feature.autoKeyboard.title": "La tastiera che si apre da sola",
+  "feature.autoKeyboard.body":
+    "Clicca dal touchpad in una casella di testo del portatile e compare la tastiera.",
+  "feature.keyboardPad.title": "Tastiera e trackpad insieme",
+  "feature.keyboardPad.body":
+    "Un trackpad accanto ai tasti, o sotto su un tablet tenuto in verticale.",
+  "feature.dialStyles.title": "Disposizione dei righelli",
+  "feature.dialStyles.body": "Angoli, Verticale, Orizzontale o Tutti e 8.",
 } satisfies Record<keyof typeof en, string>;
 
 export default home;

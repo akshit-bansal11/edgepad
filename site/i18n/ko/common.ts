@@ -41,6 +41,7 @@ const common = {
   "footer.protocol": "프로토콜",
   "footer.top": "맨 위로",
   "footer.featured": "소개된 곳",
+  "footer.signing": "코드 서명 정책",
 } satisfies Record<keyof typeof en, string>;
 
 export default common;

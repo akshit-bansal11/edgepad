@@ -244,6 +244,15 @@ const home = {
   "feature.screens.title": "屏幕，双向查看",
   "feature.screens.body":
     "在手机上查看并触控电脑屏幕（Windows、Mac 或 X11 下的 Linux），或把手机屏幕显示到 Windows 电脑上，通过 Wi-Fi 或 USB。锁屏的电脑绝不会显示。Android 每次都会询问，从电脑端控制默认关闭，需要您开启。",
+  "feature.remote.title": "通知里的迷你遥控器",
+  "feature.remote.body":
+    "在通知中点按“遥控器”，即可在任何应用上方使用媒体、音量和触控板。",
+  "feature.autoKeyboard.title": "自动弹出的键盘",
+  "feature.autoKeyboard.body": "用触控板点击电脑上的文本框，键盘就会弹出。",
+  "feature.keyboardPad.title": "键盘和触控板同屏",
+  "feature.keyboardPad.body": "触控板放在按键旁边，竖持平板时则在按键下方。",
+  "feature.dialStyles.title": "标尺布局",
+  "feature.dialStyles.body": "边角、竖向、横向或全部 8 个。",
 } satisfies Record<keyof typeof en, string>;
 
 export default home;

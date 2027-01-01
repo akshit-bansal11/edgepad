@@ -246,6 +246,17 @@ const home = {
   "feature.screens.title": "स्क्रीन, दोनों तरफ़",
   "feature.screens.body":
     "लैपटॉप की स्क्रीन फ़ोन पर देखें और छूकर चलाएं (Windows, Mac या X11 पर Linux), या फ़ोन की स्क्रीन Windows लैपटॉप पर दिखाएं, Wi-Fi या USB से. लॉक लैपटॉप कभी नहीं दिखाया जाता. Android हर बार पूछता है, और लैपटॉप से कंट्रोल तब तक बंद रहता है जब तक आप चालू न करें.",
+  "feature.remote.title": "सूचना से मिनी रिमोट",
+  "feature.remote.body":
+    "सूचना में “रिमोट” टैप करें: किसी भी ऐप के ऊपर मीडिया, आवाज़ और ट्रैकपैड.",
+  "feature.autoKeyboard.title": "अपने आप खुलने वाला कीबोर्ड",
+  "feature.autoKeyboard.body":
+    "ट्रैकपैड से लैपटॉप के किसी टेक्स्ट बॉक्स पर क्लिक करें, कीबोर्ड खुल जाएगा.",
+  "feature.keyboardPad.title": "कीबोर्ड और ट्रैकपैड साथ-साथ",
+  "feature.keyboardPad.body":
+    "कुंजियों के बगल में ट्रैकपैड, या सीधे पकड़े टैबलेट पर उनके नीचे.",
+  "feature.dialStyles.title": "डायल का ढंग",
+  "feature.dialStyles.body": "कोने, खड़ा, आड़ा या सभी 8.",
 } satisfies Record<keyof typeof en, string>;
 
 export default home;

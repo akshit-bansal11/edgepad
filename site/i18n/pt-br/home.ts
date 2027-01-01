@@ -251,6 +251,17 @@ const home = {
   "feature.screens.title": "Telas, nos dois sentidos",
   "feature.screens.body":
     "Veja e toque a tela do notebook no celular (Windows, Mac ou Linux no X11), ou mostre a tela do celular em um notebook Windows, por Wi-Fi ou USB. Um notebook bloqueado nunca é mostrado. O Android pergunta toda vez, e o controle pelo notebook fica desligado até você ligar.",
+  "feature.remote.title": "Minicontrole na notificação",
+  "feature.remote.body":
+    "Toque em “Controle remoto” na notificação: mídia, volume e trackpad sobre qualquer app.",
+  "feature.autoKeyboard.title": "Teclado que abre sozinho",
+  "feature.autoKeyboard.body":
+    "Clique pelo trackpad em uma caixa de texto do notebook e o teclado aparece.",
+  "feature.keyboardPad.title": "Teclado e trackpad juntos",
+  "feature.keyboardPad.body":
+    "Um trackpad ao lado das teclas, ou abaixo delas em um tablet na vertical.",
+  "feature.dialStyles.title": "Estilo das réguas",
+  "feature.dialStyles.body": "Cantos, Vertical, Horizontal ou Todas as 8.",
 } satisfies Record<keyof typeof en, string>;
 
 export default home;
