@@ -27,7 +27,7 @@ final class TextBoxWatchTests: XCTestCase {
         let yes = watch(answering: true)
         yes.clicked()
         yes.clicked()
-        clicks.forEach { $0() }
+        for click in clicks { click() }
         XCTAssertEqual(said, 1)
     }
 
