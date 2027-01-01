@@ -112,8 +112,8 @@ class RemoteActivity : Activity() {
         sheet.setPadding(ui.dp(Space.L), ui.dp(Space.L), ui.dp(Space.L), ui.dp(Space.L))
         sheet.onSwipeDown = { finish() }
 
-        val left = if (wide) column(sheet, 0, WRAP_CONTENT) else sheet
-        val right = if (wide) column(sheet, ui.dp(Space.L), WRAP_CONTENT) else sheet
+        val left = if (wide) column(sheet, 0) else sheet
+        val right = if (wide) column(sheet, ui.dp(Space.L)) else sheet
 
         title = ui.text("", Type.LABEL, ui.palette.ink, face = Type.bold)
         subtitle = ui.text("", Type.VALUE, ui.palette.dim)
@@ -223,10 +223,13 @@ class RemoteActivity : Activity() {
         return params
     }
 
-    private fun column(sheet: LinearLayout, start: Int, height: Int): LinearLayout {
+    private fun column(
+        sheet: LinearLayout,
+        start: Int,
+    ): LinearLayout {
         val column = LinearLayout(this)
         column.orientation = LinearLayout.VERTICAL
-        sheet.addView(column, LinearLayout.LayoutParams(0, height, 1f).apply { marginStart = start })
+        sheet.addView(column, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply { marginStart = start })
         return column
     }
 
