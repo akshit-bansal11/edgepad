@@ -111,7 +111,7 @@
     <item>Koppel den Laptop in den Bluetooth-Einstellungen dieses Handys und tippe ihn dann unter Geräte an.</item>
     <item>Schalte im Edgepad-Menü des Laptops „WLAN- und USB-Verbindungen“ ein (auf einem Mac „WLAN-Verbindungen“). Für USB schalte am Handy außerdem USB-Tethering ein.</item>
     <item>Beim ersten Mal fragt der Laptop, ob er diesem Handy vertrauen soll: Wähle dort „Vertrauen“. Wird eine PIN verlangt, gib sie hier ein.</item>
-    <item>Seit Android 10 darf nur die App im Vordergrund die Zwischenablage lesen. Eine Kopie aus einer anderen App kommt deshalb erst auf dem Laptop an, wenn du zu Edgepad zurückwechselst. Oder nutze Teilen und dann Edgepad, um Text oder ein Bild sofort zu senden. Du kannst auch irgendwo Text markieren und im Menü „An Laptop senden“ wählen. Oder kopiere und tippe in der Edgepad-Benachrichtigung auf „Kopiertes senden“.</item>
+    <item>Seit Android 10 darf nur die App im Vordergrund die Zwischenablage lesen. Eine Kopie aus einer anderen App kommt deshalb erst auf dem Laptop an, wenn du zu Edgepad zurückwechselst. Oder nutze Teilen und dann Edgepad, um Text oder ein Bild sofort zu senden. Du kannst auch irgendwo Text markieren und im Menü „An Laptop senden“ wählen. Oder kopiere und tippe in der Edgepad-Benachrichtigung auf „Kopiertes senden“. „Fernbedienung“ in derselben Benachrichtigung öffnet ein kleines Touchpad über jeder App.</item>
   </string-array>
 
   <!-- Words inside the guide drawings. -->

@@ -111,7 +111,7 @@
     <item>Vincula la laptop en la configuración de Bluetooth de este teléfono y luego tócala en Dispositivos.</item>
     <item>Activa «Conexiones Wi-Fi y USB» en el menú de Edgepad de la laptop (en un Mac, «Conexiones Wi-Fi»). Para USB, activa también «Compartir conexión por USB» en el teléfono.</item>
     <item>La primera vez, la laptop pregunta si confía en este teléfono: elige Confiar allí. Si pide un PIN, escríbelo aquí.</item>
-    <item>Desde Android 10, solo la app que está en pantalla puede leer el portapapeles, así que lo que copias en otra app llega a la laptop cuando vuelves a Edgepad. O usa Compartir y luego Edgepad para enviar texto o una imagen al instante. También puedes seleccionar texto en cualquier app y elegir Enviar a la laptop en el menú. O copia y toca Enviar lo copiado en la notificación de Edgepad.</item>
+    <item>Desde Android 10, solo la app que está en pantalla puede leer el portapapeles, así que lo que copias en otra app llega a la laptop cuando vuelves a Edgepad. O usa Compartir y luego Edgepad para enviar texto o una imagen al instante. También puedes seleccionar texto en cualquier app y elegir Enviar a la laptop en el menú. O copia y toca Enviar lo copiado en la notificación de Edgepad. «Mando», en la misma notificación, abre un pequeño panel táctil sobre cualquier app.</item>
   </string-array>
 
   <!-- Words inside the guide drawings. -->

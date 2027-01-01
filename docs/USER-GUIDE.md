@@ -184,7 +184,7 @@ To send text without opening Edgepad, select it in any app and choose **Send to 
 
 #### Send copied
 
-Copy text or a picture, pull down the notification shade and tap **Send copied** on Edgepad's notification. It is there while a laptop is connected and **Stay connected** is on. It sends what is on the clipboard at once to the laptop you control, also when **Share clipboard** is off on the phone; the laptop's own switch must be on. A copy marked private, such as a password from a password manager, is never sent. On a locked phone Android asks you to unlock first.
+Copy text or a picture, pull down the notification shade and tap **Send copied** on Edgepad's notification. It is there while a laptop is connected and **Stay connected** is on. It sends what is on the clipboard at once to the laptop you control, also when **Share clipboard** is off on the phone; the laptop's own switch must be on. A copy marked private, such as a password from a password manager, is never sent. On a locked phone Android asks you to unlock first. **Send copied** is also a Quick Settings tile of its own.
 
 #### Clipboard history
 
@@ -252,7 +252,13 @@ In the laptop picker, **Use as Bluetooth keyboard and mouse** makes the phone a 
 
 #### Quick Settings tile
 
-Add **Edgepad** from your phone's Quick Settings edit screen. The stay-connected notification has play/pause and volume buttons.
+Add **Edgepad** from your phone's Quick Settings edit screen. Tap it to play or pause, or to open Edgepad when no laptop is connected. A second tile, **Send copied**, does what the notification's button does. A long press on either opens the remote panel.
+
+#### The connection notification and the remote panel
+
+The stay-connected notification shows three buttons when collapsed: back, play or pause, and forward, moving by your **Media layout** seconds. A player that cannot be moved in shows volume down and up beside play instead. Opened, it also has volume, mute, **Remote**, **Send copied** and **Disconnect**. The play and volume buttons work from the lock screen.
+
+**Remote** opens a panel at the bottom of the screen over whatever app is open: what plays, the media and volume buttons, a trackpad with your own gestures (drawn shapes are left to the trackpad screen), **Type text** and **Open Edgepad**. Close it with Back, a swipe down or a touch outside. A locked phone asks to unlock first, and while a laptop controls the phone the panel takes nothing from it.
 
 #### The phone as a webcam
 
