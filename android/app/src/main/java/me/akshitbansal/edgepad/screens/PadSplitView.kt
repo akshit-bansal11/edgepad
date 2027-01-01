@@ -22,6 +22,9 @@ private class PadSplitView(
     private val units: Float,
     private val gap: Int,
 ) : ViewGroup(context) {
+    /** For layout tools only (lint ViewConstructor); the app always passes its three views. */
+    constructor(context: Context) : this(context, View(context), View(context), View(context), 0f, 0)
+
     private val widestUnits = KeyboardSize.entries.maxOf { layoutFor(it).width }
     private var place = PadPlace.NONE
 
