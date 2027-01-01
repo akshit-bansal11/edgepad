@@ -42,7 +42,7 @@ class EdgepadKeyboard : InputMethodService() {
         val ui = Ui(withAppLook())
         return LinearLayout(ui.context).apply {
             gravity = Gravity.CENTER_VERTICAL
-            setBackgroundColor(ui.palette.panel)
+            setBackgroundColor(ui.palette.background)
             setPadding(ui.dp(Space.L), ui.dp(Space.XS), ui.dp(Space.L), ui.dp(Space.XS))
             addView(
                 ui.secondary(ui.string(R.string.laptop_keyboard_typing)),
