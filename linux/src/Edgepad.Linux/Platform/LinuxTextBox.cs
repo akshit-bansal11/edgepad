@@ -19,12 +19,23 @@ internal static class LinuxTextBox
     // one call, but not every toolkit answers it.
     private const int MostElements = 600;
 
-    private static readonly Bus SessionBus = Bus.OnSession();
-    private static readonly Lazy<string?> Address = new(AskAddress);
-    private static readonly Bus Accessibility = new(() => Address.Value, "accessibility");
+    // The accessibility bus's address once found; an ask that fails is not kept, so a later session can find the bus yet.
+    private static volatile string? known;
+    private static readonly Lock gate = new();
 
-    /// <summary>Whether this session has an accessibility bus; without one textbox is not named.</summary>
-    public static bool Available => Address.Value is not null;
+    // SessionBus is made first: the ask in Address goes through it.
+    private static readonly Bus SessionBus = Bus.OnSession();
+    private static readonly Bus Accessibility = new(Address, "accessibility");
+
+    /// <summary>Raised once, off the reader, when the accessibility bus is first found.</summary>
+    public static event Action? Appeared;
+
+    /// <summary>Whether an accessibility bus is known; without one textbox is not named. Asks nothing: the bus may
+    /// come up later, and <see cref="Look"/> asks again until it is found.</summary>
+    public static bool Available => known is not null;
+
+    /// <summary>Asks off the reader: each new session asks again until the bus is there.</summary>
+    public static void Look() => _ = Task.Run(Address);
 
     public static bool Editable()
     {
@@ -64,6 +75,32 @@ internal static class LinuxTextBox
         }
 
         return false;
+    }
+
+    // Under the gate, so the first to find the bus is the only one to raise; the raise leaves the gate.
+    private static string? Address()
+    {
+        if (known is not null)
+        {
+            return known;
+        }
+
+        var first = false;
+        lock (gate)
+        {
+            if (known is null && AskAddress() is { } address)
+            {
+                known = address;
+                first = true;
+            }
+        }
+
+        if (first)
+        {
+            Appeared?.Invoke();
+        }
+
+        return known;
     }
 
     private static string? AskAddress()
