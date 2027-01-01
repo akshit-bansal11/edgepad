@@ -2,7 +2,7 @@ import type en from "../en/home";
 
 /** The landing page, its demo video and its two figures. */
 const home = {
-  "hero.title": "Ваш ноутбук — через всю комнату.",
+  "hero.title": "Двусторонний пульт управления для ноутбука и ПК.",
   "hero.download": "Скачать",
 
   "demo.title": "Всё за три минуты",
@@ -216,7 +216,7 @@ const home = {
   "get.free":
     "Бесплатно, под лицензией MIT. Не нужно создавать аккаунт, обращаться к серверу или что-то отправлять: оба приложения лежат в репозитории, а выпуск собирается из него через GitHub Actions.",
   "hero.sub":
-    "Edgepad превращает телефон на Android в тачпад, медиапульт и панель управления для ноутбука с Windows, macOS или Linux.",
+    "Телефон управляет компьютером, а компьютер отвечает: трекпад, регуляторы, экраны, файлы и звук в обе стороны.",
   "hero.demo": "Смотреть демо",
   "stage.hint": "Попробуйте: проведите по телефону.",
   "how.facts":
@@ -310,7 +310,6 @@ const home = {
   "try.space": "пробел",
   "try.delete": "Удалить",
   "filter.label": "Фильтр функций",
-  "filter.core": "Главное",
   "filter.control": "Управление",
   "filter.screens": "Экраны",
   "filter.sharing": "Обмен",

@@ -16,15 +16,17 @@
 
 .lp-section {
   position: relative;
-  padding-block: clamp(4rem, 9vw, 9rem);
+  padding-block: clamp(3.5rem, 6vw, 6rem);
 }
 
 .lp-h2 {
-  max-width: 22ch;
-  font-size: clamp(2.25rem, 1.2rem + 4.2vw, 5.5rem);
+  max-width: 28ch;
+  margin-inline: auto;
+  font-size: clamp(1.625rem, 1.25rem + 1.4vw, 2.5rem);
   font-weight: 900;
-  line-height: 1.04;
-  letter-spacing: -0.025em;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  text-align: center;
   text-wrap: balance;
 }
 
@@ -33,16 +35,17 @@
 .lp-h2:lang(ja),
 .lp-h2:lang(ko),
 .lp-h2:lang(zh-Hans) {
-  line-height: 1.25;
+  line-height: 1.35;
   letter-spacing: 0;
 }
 
 .lp-lede {
   max-width: 62ch;
-  margin-top: 1.25rem;
+  margin: 0.875rem auto 0;
   color: var(--dim);
-  font-size: clamp(1rem, 0.95rem + 0.3vw, 1.25rem);
-  line-height: 1.6;
+  font-size: clamp(0.9375rem, 0.9rem + 0.2vw, 1.0625rem);
+  line-height: 1.65;
+  text-align: center;
   text-wrap: pretty;
 }
 
@@ -67,15 +70,16 @@
   box-shadow: var(--elev-card);
 }
 
-/* A card lifts towards a pointer that can hover; a touch screen is left alone. */
+/* A card leans towards a mouse that is over it; a touch screen is left alone. */
 @media (hover: hover) {
   .card-lift {
     transition:
-      translate var(--duration-reveal) var(--ease-out),
+      transform 200ms var(--ease-out),
       border-color var(--duration-reveal) var(--ease-out);
   }
   .card-lift:hover {
-    translate: 0 -4px;
+    transform: perspective(60rem) rotateX(calc(var(--my, 0) * -7deg))
+      rotateY(calc(var(--mx, 0) * 7deg)) translateY(-4px);
     border-color: var(--blue);
   }
 }
@@ -99,20 +103,33 @@
 
 /* Scroll entrances. Only blocks the script finds below the fold are ever hidden. */
 [data-reveal] {
-  transition:
-    opacity var(--duration-scene) var(--ease-out),
-    translate var(--duration-scene) var(--ease-out),
-    scale var(--duration-scene) var(--ease-out);
-  transition-delay: calc(var(--i, 0) * 70ms);
+  --enter: cubic-bezier(0.16, 1, 0.3, 1);
+}
+[data-reveal="done"] {
+  animation: enter 900ms var(--enter) backwards;
+  animation-delay: calc(var(--i, 0) * 90ms);
 }
 [data-reveal="wait"] {
   opacity: 0;
-  translate: 0 2.5rem;
-  scale: 0.98;
-  transition: none;
 }
-.card-lift[data-reveal="done"] {
-  transition-delay: 0s;
+@keyframes enter {
+  from {
+    opacity: 0;
+    translate: 0 3.5rem;
+    scale: 0.94;
+  }
+}
+.lp-h2[data-reveal="done"] {
+  animation-name: unmask;
+}
+@keyframes unmask {
+  from {
+    clip-path: inset(0 0 100% 0);
+    translate: 0 0.9em;
+  }
+  to {
+    clip-path: inset(-20% -5% -20% -5%);
+  }
 }
 
 /* ---------- Hero ---------- */
@@ -120,20 +137,19 @@
 .hero {
   position: relative;
   display: flex;
-  min-height: calc(100svh - 4rem);
   flex-direction: column;
   align-items: center;
   overflow: clip;
-  padding-top: clamp(1.5rem, 5svh, 5rem);
+  padding-block: clamp(1rem, 3svh, 2.5rem) clamp(2rem, 5svh, 4rem);
   text-align: center;
 }
 
 .hero-title {
-  max-width: 13em;
-  font-size: clamp(2.9rem, min(1rem + 8.4vw, 13svh), 10.5rem);
+  max-width: 18em;
+  font-size: clamp(2rem, 1.35rem + 2.6vw, 3.75rem);
   font-weight: 900;
-  line-height: 0.96;
-  letter-spacing: -0.035em;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
   text-wrap: balance;
   overflow-wrap: break-word;
 }
@@ -142,21 +158,24 @@
 .hero-title:lang(ja),
 .hero-title:lang(ko),
 .hero-title:lang(zh-Hans) {
-  font-size: clamp(2.5rem, 1rem + 6vw, 8rem);
-  line-height: 1.25;
+  line-height: 1.35;
   letter-spacing: 0;
 }
 
+/* The background is a floor of dial rulers seen in perspective, and it follows a mouse. */
 .rings {
   position: absolute;
-  top: 58%;
+  top: 100%;
   left: 50%;
-  width: min(150vmax, 1500px);
+  width: max(110vw, 60rem);
   aspect-ratio: 1;
   translate: -50% -50%;
+  transform: perspective(70rem) rotateX(calc(66deg - var(--my, 0) * 8deg))
+    rotateZ(calc(var(--mx, 0) * 10deg));
+  transition: transform 300ms var(--ease-out);
   pointer-events: none;
   z-index: -1;
-  mask-image: radial-gradient(closest-side, #000 45%, transparent);
+  mask-image: radial-gradient(closest-side, #000 55%, transparent);
 }
 .rings > svg {
   position: absolute;
@@ -180,8 +199,7 @@
 .hero-dial {
   position: relative;
   width: 100%;
-  flex: 1 0 clamp(14rem, 32svh, 34rem);
-  margin-top: 1rem;
+  height: clamp(7.5rem, 19svh, 12rem);
 }
 .hero-dial canvas {
   position: absolute;
@@ -195,10 +213,76 @@
   cursor: grabbing;
 }
 
+/* ---------- The product, in a room with depth ---------- */
+/*
+  It arrives tipped back and stands up as it is scrolled to. Flat by the time it is
+  worth touching, so nothing moves under a finger. Without the script it is just flat.
+*/
+.stage {
+  perspective: 90rem;
+}
+.stage .demo-laptop {
+  transform: translateY(calc((1 - var(--p, 1)) * 4rem))
+    rotateX(calc((1 - var(--p, 1)) * 34deg)) scale(calc(0.8 + var(--p, 1) * 0.2));
+  transform-origin: bottom;
+}
+.stage .demo-phone {
+  transform: rotateX(calc((1 - var(--p, 1)) * 38deg))
+    rotateZ(calc((1 - var(--p, 1)) * -4deg)) scale(calc(0.86 + var(--p, 1) * 0.14));
+  transform-origin: top;
+}
+
+/* ---------- The sideways rail ---------- */
+/*
+  By default a row that swipes. With the script, the section grows by the row's extra
+  width, its contents stick, and scrolling down carries the row across.
+*/
+.rail {
+  display: flex;
+  gap: 1.25rem;
+  margin-top: 2rem;
+  padding: 1rem var(--gutter) 1.5rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--gutter);
+  perspective: 90rem;
+}
+.rail > li {
+  flex: 0 0 min(82vw, 25rem);
+  scroll-snap-align: center;
+}
+.rail-pin[data-pinned] {
+  height: calc(100svh + var(--travel, 0px));
+}
+.rail-pin[data-pinned] > .rail-hold {
+  position: sticky;
+  top: 4rem;
+  display: flex;
+  height: calc(100svh - 4rem);
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden;
+}
+.rail-pin[data-pinned] .rail {
+  overflow: visible;
+  scroll-snap-type: none;
+  translate: calc(var(--p, 0) * var(--travel, 0px) * -1) 0;
+}
+[dir="rtl"] .rail-pin[data-pinned] .rail {
+  translate: calc(var(--p, 0) * var(--travel, 0px)) 0;
+}
+/* Each card turns to face the reader as it passes the middle. */
+.rail-pin[data-pinned] .rail > li {
+  transform: rotateY(calc((var(--n) - var(--p, 0) * 5) * -7deg));
+}
+.rail-pin[data-pinned] .rail .art {
+  height: clamp(7rem, 22svh, 12rem);
+}
+
 /* The hero's words rise once; translate only, so the largest paint is not delayed. */
 .rise {
   animation: rise 700ms var(--ease-out) both;
-  animation-delay: calc(var(--intro-wait, 2.4s) + var(--i, 0) * 90ms);
+  animation-delay: calc(var(--intro-wait, 2.6s) + var(--i, 0) * 90ms);
 }
 html[data-intro="seen"] .rise {
   --intro-wait: 0s;
@@ -206,21 +290,6 @@ html[data-intro="seen"] .rise {
 @keyframes rise {
   from {
     translate: 0 1.75rem;
-  }
-}
-
-/* The hero sinks and fades as it leaves, where scroll timelines exist. */
-@supports (animation-timeline: view()) {
-  .hero-dial {
-    animation: hero-out linear both;
-    animation-timeline: view();
-    animation-range: exit 0% exit 100%;
-  }
-  @keyframes hero-out {
-    to {
-      opacity: 0.2;
-      scale: 0.82;
-    }
   }
 }
 
@@ -258,6 +327,9 @@ html[data-intro="seen"] .rise {
   opacity: 0;
   pointer-events: none;
 }
+.filters {
+  justify-content: center;
+}
 .filters label {
   cursor: pointer;
   min-height: 2.75rem;
@@ -280,10 +352,9 @@ html[data-intro="seen"] .rise {
 .feature-grid {
   display: grid;
   gap: 1rem;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
   grid-auto-flow: dense;
 }
-.features:has([value="core"]:checked) .feature:not([data-group~="core"]),
 .features:has([value="control"]:checked) .feature:not([data-group~="control"]),
 .features:has([value="screens"]:checked) .feature:not([data-group~="screens"]),
 .features:has([value="sharing"]:checked) .feature:not([data-group~="sharing"]),
@@ -302,31 +373,7 @@ html[data-intro="seen"] .rise {
     scale: 0.96;
   }
 }
-.features:has([value="core"]:checked) .feature {
-  min-height: 19rem;
-}
-@media (min-width: 40rem) {
-  .features:has([value="core"]:checked) .feature-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-@media (min-width: 64rem) {
-  .features:has([value="core"]:checked) .feature-grid {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-  }
-  .features:has([value="core"]:checked) .feature {
-    grid-column: span 2;
-  }
-  .features:has([value="core"]:checked) .feature:is(:nth-child(1), :nth-child(2)) {
-    grid-column: span 3;
-  }
-  .features:has([value="core"]:checked) .feature:nth-child(6) {
-    grid-column: span 2;
-  }
-}
-
 .art {
-  display: none;
   position: relative;
   margin-top: auto;
   height: 7rem;
@@ -334,9 +381,7 @@ html[data-intro="seen"] .rise {
   border-radius: var(--radius-card);
   background: var(--faint);
 }
-.features:has([value="core"]:checked) .art {
-  display: block;
-}
+
 /* Card art only runs while its card is on screen. */
 .feature .art * {
   animation-play-state: paused;
@@ -560,7 +605,6 @@ html[data-intro="seen"] .rise {
   .art *,
   .wire i,
   .feature,
-  .hero-dial,
   .progress {
     animation: none !important;
   }

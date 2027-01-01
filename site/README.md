@@ -86,7 +86,7 @@ components/
   toc.tsx             sidebar with an IntersectionObserver scroll-spy
   flow-diagram.tsx    the two-column architecture map
   landing/            what only the landing page uses: the logo introduction, the hero's
-                      3D dial (a 2D canvas, no library), the scroll observer, its CSS
+                      3D dial (a 2D canvas, no library), the scroll and pointer driver, its CSS
   landing/phone-demo/ a working model of the phone and the laptop it drives
   site-header.tsx     shared; `variant` picks the landing menu or the table of contents
   site-footer.tsx     shared
@@ -115,7 +115,7 @@ Near charcoal and a cool off-white, one blue, large type, full width.
 
 **Type.** Lato in 400, 700 and 900, sentence case everywhere, no letter-spaced capitals. JetBrains Mono only for what really is code: commands, byte tables, protocol ids.
 
-**Motion.** The landing page ships no animation library: CSS (transform, opacity, stroke-dashoffset), one canvas, and one `IntersectionObserver` (`landing/reveal.tsx`) that hides a block only if it is below the fold, so nothing is invisible without JavaScript. Looping art runs only while on screen. The logo introduction plays once per tab session, is skipped by a button or Escape, and is never shown under reduced motion; its inline script is listed in `scripts/flight.mjs`. The documentation still uses `motion` (`Reveal`, the copy button), wrapped in `MotionProvider` by `docs-shell.tsx`. Durations are the `--duration-*` tokens in `app/globals.css`. Reduced motion is handled **in CSS**, never by rendering different markup: the server cannot know the preference.
+**Motion.** The landing page ships no animation library: CSS (transform, opacity, stroke-dashoffset), one canvas, and one small driver (`landing/reveal.tsx`) that hides a block only if it is below the fold, so nothing is invisible without JavaScript. It also sets `--p` on scroll scenes (the demo standing up in 3D, the pinned sideways feature rail) and leans cards towards a mouse. Looping art runs only while on screen. The logo introduction plays once per tab session, is skipped by a button or Escape, and is never shown under reduced motion; its inline script is listed in `scripts/flight.mjs`. The documentation still uses `motion` (`Reveal`, the copy button), wrapped in `MotionProvider` by `docs-shell.tsx`. Durations are the `--duration-*` tokens in `app/globals.css`. Reduced motion is handled **in CSS**, never by rendering different markup: the server cannot know the preference.
 
 **Theme toggle.** `next-themes` with `attribute="class"`, three states (light / dark / system). The dark variant follows the class rather than the media query, so the toggle wins over the OS in both directions. A press that changes what is seen opens the new theme as a circle from the button (View Transitions); it is instant under reduced motion or without the API.
 

@@ -4,33 +4,39 @@ import { type KeyboardEvent, type PointerEvent, useRef, useState } from "react";
 import { DIALS, type DialKind } from "./state";
 
 /*
-  One corner's dial: a ruler that wraps the bend, drawn for the top-left corner in a
-  132-unit square and mirrored for the other three. The marks slide under a fixed
-  indicator on the diagonal.
+  One corner's dial, drawn as the app draws it: a ruler of dots and bars that runs down
+  one edge, round the bend and along the other, with a pill on the diagonal. Drawn for
+  the top-left corner, 270 by 330 units (the app screenshot's own), and mirrored for the
+  other three. The marks slide under the pill.
 */
 
-const SIZE = 132;
-const BEND = 58;
-const INSET = 7;
-const NOTCH = 10;
+const WIDE = 270;
+const TALL = 330;
+const BEND = 56;
+const INSET = 12;
+const NOTCH = 19;
 
-const STRAIGHT = SIZE - BEND;
+const DOWN = TALL - BEND;
+const ACROSS = WIDE - BEND;
 const ARC = (Math.PI / 2) * (BEND - INSET);
-const MIDDLE = STRAIGHT + ARC / 2;
+const MIDDLE = DOWN + ARC / 2;
+const LENGTH = DOWN + ARC + ACROSS;
 
-/** The point `s` along the ruler (left edge upwards, round the bend, along the top). */
+/** The point `s` along the ruler, and the way inwards from it. */
 function at(s: number): [number, number, number, number] {
-  if (s < STRAIGHT) return [INSET, SIZE - s, 1, 0];
-  if (s > STRAIGHT + ARC) return [BEND + (s - STRAIGHT - ARC), INSET, 0, 1];
-  const angle = Math.PI + (s - STRAIGHT) / (BEND - INSET);
+  if (s < DOWN) return [INSET, TALL - s, 1, 0];
+  if (s > DOWN + ARC) return [BEND + (s - DOWN - ARC), INSET, 0, 1];
+  const angle = Math.PI + (s - DOWN) / (BEND - INSET);
   const cos = Math.cos(angle);
   const sin = Math.sin(angle);
   return [BEND + cos * (BEND - INSET), BEND + sin * (BEND - INSET), -cos, -sin];
 }
 
-const mark = (s: number, length: number) => {
+/** A stroke across the ruler from `from` to `to`, measured inwards from its line. */
+const mark = (s: number, from: number, to: number) => {
   const [x, y, nx, ny] = at(s);
-  return `M${x.toFixed(1)} ${y.toFixed(1)}l${(nx * length).toFixed(1)} ${(ny * length).toFixed(1)}`;
+  const point = (d: number) => `${(x + nx * d).toFixed(1)} ${(y + ny * d).toFixed(1)}`;
+  return `M${point(from)}L${point(to)}`;
 };
 
 /** Which way is clockwise at each corner, as a unit step on screen. */
@@ -76,11 +82,11 @@ export function Dial({
   const first = Math.floor(offset);
   let minor = "";
   let major = "";
-  for (let n = -9; n <= 9; n++) {
-    const s = MIDDLE + n * NOTCH - shift;
-    if (s < 2 || s > STRAIGHT * 2 + ARC - 2 || Math.abs(s - MIDDLE) < 5) continue;
-    if ((((first + n) % 5) + 5) % 5 === 0) major += mark(s, 14);
-    else minor += mark(s, 0.1);
+  for (let n = -22; n <= 22; n++) {
+    const along = MIDDLE + n * NOTCH - shift;
+    if (along < 2 || along > LENGTH - 2 || Math.abs(along - MIDDLE) < 16) continue;
+    if ((((first + n) % 5) + 5) % 5 === 0) major += mark(along, -4, 22);
+    else minor += mark(along, 0, 0.1);
   }
 
   const stop = () => {
@@ -149,10 +155,11 @@ export function Dial({
         onKeyUp={onRelease}
         onContextMenu={(event) => event.preventDefault()}
       >
-        <svg viewBox={`0 0 ${SIZE} ${SIZE}`} aria-hidden="true">
+        <svg viewBox={`0 0 ${WIDE} ${TALL}`} aria-hidden="true">
           <path className="dial-minor" d={minor} />
           <path className="dial-major" d={major} />
-          <path className="dial-ind" d={mark(MIDDLE, 30)} />
+          <path className="dial-halo" d={mark(MIDDLE, -6, 40)} />
+          <path className="dial-ind" d={mark(MIDDLE, -4, 38)} />
         </svg>
         <span className="dial-label">
           <span>{name}</span>

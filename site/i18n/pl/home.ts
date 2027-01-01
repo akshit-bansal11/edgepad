@@ -2,7 +2,7 @@ import type en from "../en/home";
 
 /** The landing page, its demo video and its two figures. */
 const home = {
-  "hero.title": "Twój laptop z drugiego końca pokoju.",
+  "hero.title": "Dwukierunkowy pulpit sterowania dla laptopa i komputera.",
   "hero.download": "Pobierz",
 
   "demo.title": "Zobacz w trzy minuty",
@@ -217,7 +217,7 @@ const home = {
   "get.free":
     "Darmowy i na licencji MIT. Bez zakładania konta, bez łączenia z serwerem i bez odsyłania jakichkolwiek danych: obie aplikacje znajdują się w repozytorium, a wydanie jest z niego budowane przez GitHub Actions.",
   "hero.sub":
-    "Edgepad zamienia telefon z Androidem w touchpad, pilota multimediów i panel sterowania dla laptopa z Windows, macOS lub Linuksem.",
+    "Telefon steruje komputerem, a komputer odpowiada: gładzik, pokrętła, ekrany, pliki i dźwięk, w obie strony.",
   "hero.demo": "Zobacz demo",
   "stage.hint": "Spróbuj: przeciągnij po telefonie.",
   "how.facts":
@@ -311,7 +311,6 @@ const home = {
   "try.space": "spacja",
   "try.delete": "Usuń",
   "filter.label": "Filtruj funkcje",
-  "filter.core": "Najważniejsze",
   "filter.control": "Sterowanie",
   "filter.screens": "Ekrany",
   "filter.sharing": "Udostępnianie",

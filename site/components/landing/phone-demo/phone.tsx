@@ -2,13 +2,14 @@
 
 import {
   ArrowLeft,
-  Battery,
+  BatteryFull,
   ChartColumn,
   ClipboardList,
   Delete,
   FileUp,
   Gamepad2,
   Keyboard,
+  Laptop as LaptopIcon,
   LayoutGrid,
   Lock,
   Moon,
@@ -18,9 +19,11 @@ import {
   Power,
   Presentation,
   RotateCcw,
+  RotateCw,
   Settings,
   SkipBack,
   SkipForward,
+  Smartphone,
   Zap,
 } from "lucide-react";
 import { type PointerEvent, useRef, useState, useSyncExternalStore } from "react";
@@ -72,11 +75,18 @@ export function Phone(props: Props) {
 
   return (
     <div className="phone" dir="ltr">
+      <i className="phone-side" aria-hidden="true" />
+      <i className="phone-cam" aria-hidden="true" />
       <div className="phone-screen" data-screen={state.screen}>
         <div className="status" aria-hidden="true">
-          <Battery />
-          100%
-          <Zap />
+          {[LaptopIcon, Smartphone].map((Device, i) => (
+            <span key={i === 0 ? "laptop" : "phone"}>
+              <Device />
+              <BatteryFull className="full" />
+              100%
+              <Zap className="bolt" />
+            </span>
+          ))}
         </div>
         {state.screen === "surface" ? (
           <Surface {...props} />
@@ -180,6 +190,7 @@ function Surface({ state, update, text, onMove }: Props) {
       </div>
 
       {full && state.clock ? <Clock /> : null}
+      {full ? <Widgets /> : null}
 
       {full && !state.hideMedia && track ? (
         <div className="media">
@@ -196,6 +207,17 @@ function Surface({ state, update, text, onMove }: Props) {
             </div>
           </div>
           <div className="media-keys">
+            <button
+              type="button"
+              className="press seek"
+              aria-label="-5 s"
+              onClick={() =>
+                update((s) => ({ scrub: clamp(s.scrub - 5, 0, track.seconds) }))
+              }
+            >
+              <RotateCcw />
+              <b>5</b>
+            </button>
             <button
               type="button"
               className="press"
@@ -220,6 +242,17 @@ function Surface({ state, update, text, onMove }: Props) {
               onClick={() => update((s) => skip(s, 1))}
             >
               <SkipForward />
+            </button>
+            <button
+              type="button"
+              className="press seek"
+              aria-label="+10 s"
+              onClick={() =>
+                update((s) => ({ scrub: clamp(s.scrub + 10, 0, track.seconds) }))
+              }
+            >
+              <RotateCw />
+              <b>10</b>
             </button>
           </div>
         </div>
@@ -270,6 +303,66 @@ const localTime = () => {
     .map((part) => String(part).padStart(2, "0"))
     .join(" ");
 };
+
+/** The radius and share of each ring: AI usage on the left, the laptop on the right. */
+const USAGE = [
+  [72, 27],
+  [55, 14],
+] as const;
+const LOAD = [
+  ["CPU", 90, 62],
+  ["GPU", 73, 13],
+  ["RAM", 56, 64],
+  ["VRAM", 39, 24],
+] as const;
+
+function Ring({ r, share }: { r: number; share: number }) {
+  return (
+    <>
+      <circle r={r} className="track" />
+      <circle r={r} pathLength={100} strokeDasharray={`${share} 100`} />
+    </>
+  );
+}
+
+/** The glanceable readings the app shows beside the trackpad. Pictures only. */
+function Widgets() {
+  return (
+    <div className="widgets" aria-hidden="true">
+      <div className="usage">
+        <svg aria-hidden="true" viewBox="-80 -80 160 160">
+          {USAGE.map(([r, share]) => (
+            <Ring key={r} r={r} share={share} />
+          ))}
+          <text y="10">27%</text>
+        </svg>
+        <p>
+          <b>5 h · 27%</b>
+          <b>7 d · 14%</b>
+        </p>
+      </div>
+      <div className="net">
+        <strong>↓ 2.7 MB/s</strong>
+        <span>↑ 71 KB/s</span>
+      </div>
+      <div className="load">
+        <svg aria-hidden="true" viewBox="-98 -98 196 196">
+          {LOAD.map(([name, r, share]) => (
+            <Ring key={name} r={r} share={share} />
+          ))}
+        </svg>
+        <dl>
+          {LOAD.map(([name, , share]) => (
+            <div key={name}>
+              <dt>{name}</dt>
+              <dd>{share}%</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </div>
+  );
+}
 
 function Clock() {
   const [hours, minutes] = useSyncExternalStore(

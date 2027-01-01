@@ -420,7 +420,7 @@ async function looks() {
     };
     await save("first", {});
     const over = await page.evaluate(
-      `[...document.querySelectorAll("h1, h2")].filter((each) => each.scrollWidth > each.clientWidth + 1).map((each) => each.textContent).join(" | ")`,
+      `[...document.querySelectorAll("h1, h2")].filter((each) => !each.closest(".sr-only") && each.scrollWidth > each.clientWidth + 1).map((each) => each.textContent).join(" | ")`,
     );
     if (over) throw new Error(`${path} at ${width} px: a heading overflows: ${over}`);
     // Lazy images load only near the screen, so ask for them all and wait before the whole page.

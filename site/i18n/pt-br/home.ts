@@ -2,7 +2,7 @@ import type en from "../en/home";
 
 /** The landing page, its demo video and its two figures. */
 const home = {
-  "hero.title": "Seu notebook, do outro lado da sala.",
+  "hero.title": "O painel de controle bidirecional do seu notebook e PC.",
   "hero.download": "Download",
 
   "demo.title": "Veja em três minutos",
@@ -215,7 +215,7 @@ const home = {
   "get.free":
     "Gratuito e com licença MIT. Não há conta para criar, servidor para acessar nem nada enviado de volta: os dois apps estão no repositório, e a versão é compilada a partir dele pelo GitHub Actions.",
   "hero.sub":
-    "O Edgepad transforma um celular Android em touchpad, controle de mídia e painel de controle para o seu notebook Windows, Mac ou Linux.",
+    "O celular comanda o computador e o computador responde: trackpad, diais, telas, arquivos e som, nos dois sentidos.",
   "hero.demo": "Ver a demonstração",
   "stage.hint": "Experimente: arraste no celular.",
   "how.facts":
@@ -309,7 +309,6 @@ const home = {
   "try.space": "espaço",
   "try.delete": "Apagar",
   "filter.label": "Filtrar recursos",
-  "filter.core": "Essenciais",
   "filter.control": "Controle",
   "filter.screens": "Telas",
   "filter.sharing": "Compartilhamento",

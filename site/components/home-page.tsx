@@ -165,13 +165,15 @@ const FEATURES = [
 ] as const;
 
 const FILTERS = [
-  ["core", "filter.core"],
   ["control", "filter.control"],
   ["screens", "filter.screens"],
   ["sharing", "filter.sharing"],
   ["more", "features.more"],
   ["all", "filter.all"],
 ] as const;
+
+const CORE = FEATURES.filter((feature) => feature.art !== null);
+const REST = FEATURES.filter((feature) => feature.art === null);
 
 const PLATFORMS = ["Android", "Windows", "macOS", "Linux"];
 
@@ -373,6 +375,42 @@ function Art({
   );
 }
 
+function FeatureText({
+  Icon,
+  title,
+  body,
+  tags,
+}: {
+  Icon: typeof Gauge;
+  title: string;
+  body: string;
+  tags: readonly string[];
+}) {
+  return (
+    <>
+      <h3 className="flex items-center gap-3 text-lg leading-snug font-black">
+        <span className="bg-accent-soft text-primary grid size-10 shrink-0 place-items-center rounded-xl">
+          <Icon aria-hidden className="size-5" />
+        </span>
+        {title}
+      </h3>
+      <p className="text-dim mt-3 text-[0.9375rem] leading-relaxed">{body}</p>
+      {tags.length > 0 ? (
+        <p dir="ltr" className="mt-4 flex flex-wrap gap-1.5">
+          {tags.map((tag) => (
+            <span
+              key={tag}
+              className="bg-faint rounded-full px-2.5 py-1 text-xs font-bold"
+            >
+              {tag}
+            </span>
+          ))}
+        </p>
+      ) : null}
+    </>
+  );
+}
+
 export function HomePage({ lang }: { lang: Lang }) {
   const t = getDictionary(lang);
   const docs = (hash = "") => localeHref(lang, `/docs${hash}`);
@@ -437,7 +475,7 @@ export function HomePage({ lang }: { lang: Lang }) {
 
       <main id="main" className="scroll-mt-16">
         {/* The headline is never faded in: it is the largest paint. */}
-        <section className="hero isolate">
+        <section className="hero isolate" data-tilt>
           <div className="rings" aria-hidden>
             <svg
               aria-hidden="true"
@@ -494,29 +532,35 @@ export function HomePage({ lang }: { lang: Lang }) {
               />
             </svg>
           </div>
+          <div className="hero-dial">
+            <HeroDial label={t["figure.volume"]} />
+          </div>
 
           <div className={cn(WRAP, "flex flex-col items-center")}>
             <h1 className="hero-title rise">{t["hero.title"]}</h1>
             <p
-              className="text-dim rise mt-6 max-w-[48ch] text-lg leading-relaxed text-balance md:text-2xl"
+              className="text-dim rise mt-4 max-w-[56ch] text-base leading-relaxed text-balance md:text-lg"
               style={{ "--i": 1 } as React.CSSProperties}
             >
               {t["hero.sub"]}
             </p>
             <div
-              className="rise mt-8 flex flex-wrap items-center justify-center gap-3"
+              className="rise mt-6 flex flex-wrap items-center justify-center gap-3"
               style={{ "--i": 2 } as React.CSSProperties}
             >
-              <Button asChild className="cta min-h-14 rounded-full px-8 text-lg">
+              <Button
+                asChild
+                className="cta min-h-11 rounded-full px-6 text-[0.9375rem]"
+              >
                 <a href="#get">
                   {t["hero.download"]}
-                  <ArrowDown aria-hidden className="size-5" />
+                  <ArrowDown aria-hidden className="size-4" />
                 </a>
               </Button>
               <Button
                 asChild
                 variant="outline"
-                className="cta min-h-14 rounded-full px-8 text-lg"
+                className="cta min-h-11 rounded-full px-6 text-[0.9375rem]"
               >
                 <a href="#try">{t["header.try"]}</a>
               </Button>
@@ -540,36 +584,72 @@ export function HomePage({ lang }: { lang: Lang }) {
               </li>
             </ul>
           </div>
-
-          <div className="hero-dial">
-            <HeroDial label={t["figure.volume"]} />
-          </div>
         </section>
 
-        <section id="try" className={SECTION}>
-          <div className={cn(WRAP, "text-center")}>
-            <h2 className={cn(H2, "mx-auto")} data-reveal="">
-              {t["try.title"]}
-            </h2>
-            <p className={cn(LEDE, "mx-auto")} data-reveal="">
-              {t["try.lede"]}
-            </p>
+        <section id="try" className="lp-section pt-0!">
+          {/* The product speaks for itself on screen; the words are for a screen reader. */}
+          <div className="sr-only">
+            <h2>{t["try.title"]}</h2>
+            <p>{t["try.lede"]}</p>
           </div>
-          <div className={WRAP} data-reveal="">
+          <div className={cn(WRAP, "stage")} data-scroll="enter">
             <PhoneDemo text={demoText} />
           </div>
         </section>
 
-        <section id="features" className={cn(SECTION, "features bg-band")}>
+        <section id="demo" className={SECTION}>
           <div className={WRAP}>
             <h2 className={H2} data-reveal="">
-              {t["features.title"]}
+              {t["demo.title"]}
             </h2>
-            <p className={LEDE} data-reveal="">
-              {t["features.lede"]}
-            </p>
+            <div className="mt-10" data-reveal="">
+              <DemoVideo
+                chapters={CHAPTERS.map(({ at, id }) => ({
+                  at,
+                  title: t[`demo.chapter.${id}`],
+                }))}
+                text={{
+                  earlier: t["demo.earlier"],
+                  captions: t["demo.captions"],
+                  fallback: t["demo.fallback"],
+                  nav: t["demo.chaptersNav"],
+                  heading: t["demo.chapters"],
+                  download: t["demo.download"],
+                }}
+              />
+            </div>
+          </div>
+        </section>
 
-            <fieldset className="filters mt-8 flex flex-wrap gap-2" data-reveal="">
+        <section id="features" className="rail-pin bg-band" data-scroll="pin">
+          <div className="rail-hold py-14">
+            <div className={WRAP}>
+              <h2 className={H2}>{t["features.title"]}</h2>
+              <p className={LEDE}>{t["features.lede"]}</p>
+            </div>
+            <ul className="rail" data-rail data-watch>
+              {CORE.map(({ id, Icon, art, tags }, index) => (
+                <li
+                  key={id}
+                  style={{ "--n": index } as React.CSSProperties}
+                  className="feature card"
+                >
+                  <FeatureText
+                    Icon={Icon}
+                    title={t[`feature.${id}.title`]}
+                    body={t[`feature.${id}.body`]}
+                    tags={tags}
+                  />
+                  {art ? <Art kind={art} /> : null}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        <section className={cn(SECTION, "features")}>
+          <div className={WRAP}>
+            <fieldset className="filters flex flex-wrap gap-2" data-reveal="">
               <legend className="sr-only">{t["filter.label"]}</legend>
               {FILTERS.map(([value, label]) => (
                 <label key={value} className="pill">
@@ -577,7 +657,7 @@ export function HomePage({ lang }: { lang: Lang }) {
                     type="radio"
                     name="feature-filter"
                     value={value}
-                    defaultChecked={value === "core"}
+                    defaultChecked={value === "control"}
                   />
                   {t[label]}
                 </label>
@@ -585,36 +665,21 @@ export function HomePage({ lang }: { lang: Lang }) {
             </fieldset>
 
             <ul className="feature-grid mt-8">
-              {FEATURES.map(({ id, Icon, group, art, tags }, index) => (
+              {REST.map(({ id, Icon, group, tags }, index) => (
                 <li
                   key={id}
                   data-group={group}
                   data-reveal=""
-                  style={{ "--i": art ? index % 3 : 0 } as React.CSSProperties}
+                  data-tilt
+                  style={{ "--i": index % 4 } as React.CSSProperties}
                   className="feature card card-lift"
                 >
-                  <h3 className="flex items-center gap-3 text-xl leading-snug font-black">
-                    <span className="bg-accent-soft text-primary grid size-11 shrink-0 place-items-center rounded-xl">
-                      <Icon aria-hidden className="size-5" />
-                    </span>
-                    {t[`feature.${id}.title`]}
-                  </h3>
-                  <p className="text-dim mt-3 text-base leading-relaxed">
-                    {t[`feature.${id}.body`]}
-                  </p>
-                  {tags.length > 0 ? (
-                    <p dir="ltr" className="mt-4 flex flex-wrap gap-1.5">
-                      {tags.map((tag) => (
-                        <span
-                          key={tag}
-                          className="bg-faint rounded-full px-2.5 py-1 text-xs font-bold"
-                        >
-                          {tag}
-                        </span>
-                      ))}
-                    </p>
-                  ) : null}
-                  {art ? <Art kind={art} /> : null}
+                  <FeatureText
+                    Icon={Icon}
+                    title={t[`feature.${id}.title`]}
+                    body={t[`feature.${id}.body`]}
+                    tags={tags}
+                  />
                 </li>
               ))}
             </ul>
@@ -676,6 +741,7 @@ export function HomePage({ lang }: { lang: Lang }) {
                 <li
                   key={id}
                   data-reveal=""
+                  data-tilt
                   style={{ "--i": index } as React.CSSProperties}
                   className="card card-lift p-6 md:p-8"
                 >
@@ -693,7 +759,7 @@ export function HomePage({ lang }: { lang: Lang }) {
               ))}
             </ol>
 
-            <p className="mt-6">
+            <p className="mt-6 flex justify-center">
               <MoreLink
                 href="/docs/developers#protocol"
                 hrefLang={lang === "en" ? undefined : "en"}
@@ -809,30 +875,6 @@ export function HomePage({ lang }: { lang: Lang }) {
           </div>
         </section>
 
-        <section id="demo" className={SECTION}>
-          <div className={WRAP}>
-            <h2 className={H2} data-reveal="">
-              {t["demo.title"]}
-            </h2>
-            <div className="mt-10" data-reveal="">
-              <DemoVideo
-                chapters={CHAPTERS.map(({ at, id }) => ({
-                  at,
-                  title: t[`demo.chapter.${id}`],
-                }))}
-                text={{
-                  earlier: t["demo.earlier"],
-                  captions: t["demo.captions"],
-                  fallback: t["demo.fallback"],
-                  nav: t["demo.chaptersNav"],
-                  heading: t["demo.chapters"],
-                  download: t["demo.download"],
-                }}
-              />
-            </div>
-          </div>
-        </section>
-
         {/* Our own readings. */}
         <section id="measured" className={cn(SECTION, "bg-band")}>
           <div className={WRAP}>
@@ -847,7 +889,7 @@ export function HomePage({ lang }: { lang: Lang }) {
                   return (
                     <div key={id} className="card card-lift flex flex-col p-6 md:p-10">
                       <dt className="order-2 mt-3 text-xl font-bold">{name}</dt>
-                      <dd className="text-primary order-1 text-[clamp(3.5rem,9vw,9rem)] leading-none font-black tracking-[-0.03em]">
+                      <dd className="text-primary order-1 text-[clamp(2.75rem,5vw,4.5rem)] leading-none font-black tracking-[-0.03em]">
                         <bdi dir="ltr" data-count={Number.parseInt(value, 10)}>
                           {value}
                         </bdi>
@@ -939,7 +981,7 @@ export function HomePage({ lang }: { lang: Lang }) {
                 </li>
               ))}
             </ul>
-            <p className="mt-6">
+            <p className="mt-6 flex justify-center">
               <MoreLink href={docs("#limits")}>{t["limits.all"]}</MoreLink>
             </p>
           </div>

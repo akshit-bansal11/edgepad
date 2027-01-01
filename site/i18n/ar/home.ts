@@ -2,7 +2,7 @@ import type en from "../en/home";
 
 /** The landing page, its demo video and its two figures. */
 const home = {
-  "hero.title": "لابتوبك، وأنت في الطرف الآخر من الغرفة.",
+  "hero.title": "لوحة تحكم ثنائية الاتجاه لحاسوبك المحمول والمكتبي.",
   "hero.download": "تنزيل",
 
   "demo.title": "شاهده في ثلاث دقائق",
@@ -215,7 +215,7 @@ const home = {
   "get.free":
     "مجاني ومرخّص بموجب MIT. لا يوجد حساب لتنشئه، ولا خادم للاتصال به، ولا يُرسَل أي شيء إلى الخارج: كلا التطبيقين موجودان في المستودع، ويُبنى الإصدار منه عبر GitHub Actions.",
   "hero.sub":
-    "يحوّل Edgepad هاتف Android إلى لوحة لمس وجهاز تحكم بالوسائط ولوحة تحكم لحاسوبك المحمول بنظام Windows أو Mac أو Linux.",
+    "هاتفك يدير الحاسوب والحاسوب يرد عليه: لوحة لمس وأقراص وشاشات وملفات وصوت، في الاتجاهين.",
   "hero.demo": "شاهد العرض",
   "stage.hint": "جرّب: اسحب على الهاتف.",
   "how.facts":
@@ -308,7 +308,6 @@ const home = {
   "try.space": "مسافة",
   "try.delete": "حذف",
   "filter.label": "تصفية الميزات",
-  "filter.core": "الأساسيات",
   "filter.control": "التحكم",
   "filter.screens": "الشاشات",
   "filter.sharing": "المشاركة",

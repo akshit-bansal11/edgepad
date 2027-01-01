@@ -2,7 +2,7 @@ import type en from "../en/home";
 
 /** The landing page, its demo video and its two figures. */
 const home = {
-  "hero.title": "Bilgisayarınız, odanın öbür ucundan.",
+  "hero.title": "Dizüstünüz ve bilgisayarınız için çift yönlü kontrol paneli.",
   "hero.download": "İndir",
 
   "demo.title": "Üç dakikada görün",
@@ -217,7 +217,7 @@ const home = {
   "get.free":
     "Ücretsizdir ve MIT lisanslıdır. Açılacak bir hesap, ulaşılacak bir sunucu ve geri gönderilen hiçbir veri yoktur: her iki uygulama da depodadır ve sürüm bu depodan GitHub Actions tarafından derlenir.",
   "hero.sub":
-    "Edgepad, Android telefonu Windows, Mac veya Linux dizüstünüz için dokunmatik yüzeye, medya kumandasına ve denetim paneline dönüştürür.",
+    "Telefonunuz bilgisayarı yönetir, bilgisayar da yanıt verir: dokunmatik yüzey, kadranlar, ekranlar, dosyalar ve ses, iki yönde de.",
   "hero.demo": "Demoyu izle",
   "stage.hint": "Deneyin: telefonun üzerinde sürükleyin.",
   "how.facts":
@@ -311,7 +311,6 @@ const home = {
   "try.space": "boşluk",
   "try.delete": "Sil",
   "filter.label": "Özellikleri filtrele",
-  "filter.core": "Temel",
   "filter.control": "Kontrol",
   "filter.screens": "Ekranlar",
   "filter.sharing": "Paylaşım",

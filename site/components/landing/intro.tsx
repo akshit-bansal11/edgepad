@@ -4,8 +4,8 @@ import "./intro.css";
 import { IntroSkip } from "./intro-skip";
 
 /*
-  The logo introduction: thin lines fly in from every side and settle on the logo's
-  outline, the outline is drawn, the colour fills it, and the whole mark turns like a
+  The logo introduction: thin lines fly in from every side and lock into the
+  outline of the mark itself, the colour fills it, and the whole mark turns like a
   dial before it leaves. All CSS, so it runs from the first paint on a slow connection.
   It plays once per tab session, never under reduced motion, and a press skips it.
   The page is painted underneath the whole time.
@@ -28,24 +28,60 @@ const STROKES = ["arc", "tick-1", "tick-2", "needle", "tick-3", "tick-4"].map((i
   blue: id === "arc" || id === "needle",
 }));
 
-/**
- * One thin line per stretch of the tile's outline: where it lands [x1, y1, x2, y2], and
- * how far away it starts [dx, dy].
- */
-const LINES: [number, number, number, number, number, number][] = [
-  [355, 0, 512, 0, -1400, -900],
-  [512, 0, 669, 0, 300, -1500],
-  [869, 15, 1009, 155, 1200, -1100],
-  [1024, 355, 1024, 512, 1700, -250],
-  [1024, 512, 1024, 669, 1600, 420],
-  [1009, 869, 869, 1009, 1100, 1200],
-  [669, 1024, 512, 1024, 150, 1500],
-  [512, 1024, 355, 1024, -500, 1400],
-  [155, 1009, 15, 869, -1200, 1000],
-  [0, 669, 0, 512, -1700, 300],
-  [0, 512, 0, 355, -1600, -350],
-  [15, 155, 155, 15, -1100, -1200],
-];
+/** Half the mark's stroke: how far its outline stands from its centre line. */
+const HALF = 44;
+/** The pivot the arc turns about, and its radius, as drawn in the SVG. */
+const PIVOT = 881.8;
+const RADIUS = 288;
+
+/** A straight stroke's outline in four pieces: two long sides and two round ends. */
+function capsule(id: string): string[] {
+  const [x1 = 0, y1 = 0, x2 = 0, y2 = 0] = (dOf(id).match(/[\d.]+/g) ?? []).map(Number);
+  const length = Math.hypot(x2 - x1, y2 - y1);
+  const nx = (-(y2 - y1) / length) * HALF;
+  const ny = ((x2 - x1) / length) * HALF;
+  const p = (x: number, y: number) => `${x.toFixed(1)} ${y.toFixed(1)}`;
+  const cap = `A${HALF} ${HALF} 0 0 0`;
+  return [
+    `M${p(x1 + nx, y1 + ny)}L${p(x2 + nx, y2 + ny)}`,
+    `M${p(x2 + nx, y2 + ny)}${cap} ${p(x2 - nx, y2 - ny)}`,
+    `M${p(x2 - nx, y2 - ny)}L${p(x1 - nx, y1 - ny)}`,
+    `M${p(x1 - nx, y1 - ny)}${cap} ${p(x1 + nx, y1 + ny)}`,
+  ];
+}
+
+/** The quarter arc's outline: an outer curve, an inner one and two round ends. */
+function band(): string[] {
+  const out = PIVOT - RADIUS - HALF;
+  const inner = PIVOT - RADIUS + HALF;
+  const big = RADIUS + HALF;
+  const small = RADIUS - HALF;
+  const cap = `A${HALF} ${HALF} 0 0 1`;
+  return [
+    `M${out} ${PIVOT}A${big} ${big} 0 0 1 ${PIVOT} ${out}`,
+    `M${PIVOT} ${out}${cap} ${PIVOT} ${inner}`,
+    `M${PIVOT} ${inner}A${small} ${small} 0 0 0 ${inner} ${PIVOT}`,
+    `M${inner} ${PIVOT}${cap} ${out} ${PIVOT}`,
+  ];
+}
+
+/** Every thin line, each with its own far place to fly in from: all round the screen. */
+const LINES = [
+  ...band(),
+  ...["tick-1", "tick-2", "needle", "tick-3", "tick-4"].flatMap(capsule),
+].map((d, i) => {
+  const angle = (i * 137.5 * Math.PI) / 180;
+  const far = 1300 + (i % 5) * 180;
+  return {
+    d,
+    style: {
+      "--dx": `${Math.round(Math.cos(angle) * far)}px`,
+      "--dy": `${Math.round(Math.sin(angle) * far)}px`,
+      "--turn": `${((i * 47) % 180) - 90}deg`,
+      "--i": i,
+    } as React.CSSProperties,
+  };
+});
 
 /** The tick ring the turning mark clicks through. */
 const RING = Array.from({ length: 48 }, (_, i) => i * 7.5);
@@ -72,34 +108,19 @@ export function Intro({ skip }: { skip: string }) {
           </g>
           <g className="intro-mark">
             <path className="intro-tile" d={TILE} />
-            <path className="intro-outline" d={TILE} pathLength={1} />
             {STROKES.map(({ id, d, blue }, i) => (
               <path
                 key={id}
                 d={d}
-                pathLength={1}
                 className={blue ? "intro-stroke intro-blue" : "intro-stroke"}
                 style={{ "--i": i } as React.CSSProperties}
               />
             ))}
-          </g>
-          <g className="intro-lines">
-            {LINES.map(([x1, y1, x2, y2, dx, dy], i) => (
-              <line
-                key={`${x1}-${y1}`}
-                x1={x1}
-                y1={y1}
-                x2={x2}
-                y2={y2}
-                style={
-                  {
-                    "--dx": `${dx}px`,
-                    "--dy": `${dy}px`,
-                    "--i": i,
-                  } as React.CSSProperties
-                }
-              />
-            ))}
+            <g className="intro-lines">
+              {LINES.map(({ d, style }) => (
+                <path key={d} d={d} style={style} />
+              ))}
+            </g>
           </g>
         </svg>
         <IntroSkip label={skip} />

@@ -2,7 +2,7 @@ import type en from "../en/home";
 
 /** The landing page, its demo video and its two figures. */
 const home = {
-  "hero.title": "Je laptop, vanaf de andere kant van de kamer.",
+  "hero.title": "Het tweerichtings bedieningspaneel voor je laptop en pc.",
   "hero.download": "Download",
 
   "demo.title": "Bekijk het in drie minuten",
@@ -215,7 +215,7 @@ const home = {
   "get.free":
     "Gratis en onder MIT-licentie. Je hoeft geen account aan te maken, er is geen server nodig en er wordt niets teruggestuurd: beide apps staan in de repository en de release wordt daaruit gebouwd door GitHub Actions.",
   "hero.sub":
-    "Edgepad maakt van een Android-telefoon een touchpad, mediabediening en bedieningspaneel voor je Windows-, Mac- of Linux-laptop.",
+    "Je telefoon bestuurt de computer en de computer antwoordt: touchpad, draaiknoppen, schermen, bestanden en geluid, in beide richtingen.",
   "hero.demo": "Bekijk de demo",
   "stage.hint": "Probeer het: sleep over de telefoon.",
   "how.facts":
@@ -309,7 +309,6 @@ const home = {
   "try.space": "spatie",
   "try.delete": "Verwijderen",
   "filter.label": "Functies filteren",
-  "filter.core": "Essentieel",
   "filter.control": "Bediening",
   "filter.screens": "Schermen",
   "filter.sharing": "Delen",

@@ -2,7 +2,8 @@ import type en from "../en/home";
 
 /** The landing page, its demo video and its two figures. */
 const home = {
-  "hero.title": "Votre ordinateur, depuis l’autre bout de la pièce.",
+  "hero.title":
+    "Le pupitre de commande bidirectionnel de votre portable et de votre PC.",
   "hero.download": "Télécharger",
 
   "demo.title": "À voir en trois minutes",
@@ -218,7 +219,7 @@ const home = {
   "get.free":
     "Gratuit et sous licence MIT. Il n’y a aucun compte à créer, aucun serveur à joindre et rien n’est renvoyé : les deux applis sont dans le dépôt, et la version est compilée à partir de celui-ci par GitHub Actions.",
   "hero.sub":
-    "Edgepad transforme un téléphone Android en pavé tactile, télécommande multimédia et panneau de contrôle pour votre portable Windows, Mac ou Linux.",
+    "Votre téléphone pilote l'ordinateur et l'ordinateur répond : pavé tactile, molettes, écrans, fichiers et son, dans les deux sens.",
   "hero.demo": "Voir la démo",
   "stage.hint": "Essayez : faites glisser sur le téléphone.",
   "how.facts":
@@ -312,7 +313,6 @@ const home = {
   "try.space": "espace",
   "try.delete": "Supprimer",
   "filter.label": "Filtrer les fonctions",
-  "filter.core": "L'essentiel",
   "filter.control": "Contrôle",
   "filter.screens": "Écrans",
   "filter.sharing": "Partage",

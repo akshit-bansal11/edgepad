@@ -2,11 +2,17 @@
 
 import { useEffect } from "react";
 
+const clamp = (value: number) => Math.max(0, Math.min(1, value));
+
 /**
- * The page's one scroll observer. A `[data-reveal]` block below the fold is hidden and
- * then brought in; one already on screen is never touched, so nothing flashes and
- * without JavaScript everything is simply there. `[data-live]` marks what is on screen,
- * which is when its looping art may run. `[data-count]` numbers count up once.
+ * The page's one scroll and pointer driver.
+ *
+ * `[data-reveal]` blocks below the fold are hidden and brought in once; one already on
+ * screen is never touched, so without JavaScript everything is simply there.
+ * `[data-watch]` and revealed blocks get `data-live` while on screen.
+ * `[data-scroll]` gets `--p`, 0 to 1: "enter" as it comes up the screen, "pin" as a
+ * tall section scrolls past its stuck child. A `[data-rail]` inside it travels sideways
+ * by that share. `[data-tilt]` leans towards a mouse. Reduced motion gets none of it.
  */
 export function RevealObserver() {
   useEffect(() => {
@@ -42,7 +48,7 @@ export function RevealObserver() {
           }
         }
       },
-      { rootMargin: "0px 0px -8% 0px" },
+      { rootMargin: "0px 0px -6% 0px" },
     );
 
     for (const el of document.querySelectorAll<HTMLElement>(
@@ -57,7 +63,81 @@ export function RevealObserver() {
       }
       seen.observe(el);
     }
-    return () => seen.disconnect();
+    if (still) return () => seen.disconnect();
+
+    const scenes = [...document.querySelectorAll<HTMLElement>("[data-scroll]")];
+    let frame = 0;
+    const measure = () => {
+      for (const el of scenes) {
+        const rail = el.querySelector<HTMLElement>("[data-rail]");
+        if (!rail) continue;
+        // A short window has no room to pin a section: it scrolls sideways by hand.
+        const travel = rail.scrollWidth - rail.clientWidth;
+        const pin =
+          window.innerHeight >= 540 && (el.dataset.pinned === "" || travel > 0);
+        el.toggleAttribute("data-pinned", pin);
+        if (pin) {
+          const width = rail.scrollWidth - document.documentElement.clientWidth;
+          el.style.setProperty("--travel", `${Math.max(0, width)}px`);
+        }
+      }
+    };
+    const draw = () => {
+      frame = 0;
+      const height = window.innerHeight;
+      for (const el of scenes) {
+        const box = el.getBoundingClientRect();
+        if (box.bottom < -height || box.top > height * 2) continue;
+        const p =
+          el.dataset.scroll === "pin"
+            ? clamp(-box.top / Math.max(1, box.height - height))
+            : clamp((height - box.top) / (height * 0.75));
+        el.style.setProperty("--p", p.toFixed(4));
+      }
+    };
+    const queue = () => {
+      frame ||= requestAnimationFrame(draw);
+    };
+    const resize = () => {
+      measure();
+      queue();
+    };
+
+    const tilt = (event: PointerEvent) => {
+      if (event.pointerType !== "mouse") return;
+      const el = (event.target as Element).closest<HTMLElement>("[data-tilt]");
+      if (!el) return;
+      const box = el.getBoundingClientRect();
+      el.style.setProperty(
+        "--mx",
+        ((event.clientX - box.left) / box.width - 0.5).toFixed(3),
+      );
+      el.style.setProperty(
+        "--my",
+        ((event.clientY - box.top) / box.height - 0.5).toFixed(3),
+      );
+    };
+    const level = (event: PointerEvent) => {
+      const el = (event.target as Element).closest?.<HTMLElement>("[data-tilt]");
+      if (!el || el.contains(event.relatedTarget as Node | null)) return;
+      el.style.removeProperty("--mx");
+      el.style.removeProperty("--my");
+    };
+
+    resize();
+    document.fonts.ready.then(resize);
+    window.addEventListener("scroll", queue, { passive: true });
+    window.addEventListener("resize", resize);
+    document.addEventListener("pointermove", tilt, { passive: true });
+    document.addEventListener("pointerout", level);
+    return () => {
+      seen.disconnect();
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", queue);
+      window.removeEventListener("resize", resize);
+      document.removeEventListener("pointermove", tilt);
+      document.removeEventListener("pointerout", level);
+    };
   }, []);
 
   return null;

@@ -2,7 +2,7 @@ import type en from "../en/home";
 
 /** The landing page, its demo video and its two figures. */
 const home = {
-  "hero.title": "Dein Laptop, quer durch den Raum.",
+  "hero.title": "Das Steuerpult für Laptop und PC, in beide Richtungen.",
   "hero.download": "Download",
 
   "demo.title": "In drei Minuten gesehen",
@@ -215,7 +215,7 @@ const home = {
   "get.free":
     "Kostenlos und MIT-lizenziert. Es gibt kein Konto anzulegen, keinen Server zu erreichen und nichts wird zurückgemeldet: Beide Apps liegen im Repository, und das Release wird daraus von GitHub Actions gebaut.",
   "hero.sub":
-    "Edgepad macht aus einem Android-Handy ein Touchpad, eine Medienfernbedienung und ein Bedienfeld für deinen Windows-, Mac- oder Linux-Laptop.",
+    "Dein Handy steuert den Computer, und der Computer antwortet: Touchpad, Regler, Bildschirme, Dateien und Ton, hin und zurück.",
   "hero.demo": "Demo ansehen",
   "stage.hint": "Probier es: Wische über das Handy.",
   "how.facts":
@@ -309,7 +309,6 @@ const home = {
   "try.space": "Leertaste",
   "try.delete": "Entfernen",
   "filter.label": "Funktionen filtern",
-  "filter.core": "Wichtigstes",
   "filter.control": "Steuerung",
   "filter.screens": "Bildschirme",
   "filter.sharing": "Teilen",

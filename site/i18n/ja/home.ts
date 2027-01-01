@@ -2,7 +2,7 @@ import type en from "../en/home";
 
 /** The landing page, its demo video and its two figures. */
 const home = {
-  "hero.title": "離れた場所から、ノ⁠ー⁠ト⁠P⁠Cを操作。",
+  "hero.title": "ノートPCとPCのための双方向コントロールデッキ。",
   "hero.download": "ダウンロード",
 
   "demo.title": "3分でわかる",
@@ -215,7 +215,7 @@ const home = {
   "get.free":
     "無料でMITライセンスです。作成するアカウントも、接続するサーバーも、送信されるデータもありません。スマホ版もノートPC版もリポジトリにあり、リリースはGitHub Actionsによってそこからビルドされています。",
   "hero.sub":
-    "EdgepadはAndroidスマホを、Windows・Mac・Linuxのノートパソコン用トラックパッド、メディアリモコン、操作パネルにします。",
+    "スマホがパソコンを操作し、パソコンも応えます。トラックパッド、ダイヤル、画面、ファイル、音声を両方向で。",
   "hero.demo": "デモを見る",
   "stage.hint": "試してみてください：スマホの上でドラッグ。",
   "how.facts":
@@ -308,7 +308,6 @@ const home = {
   "try.space": "スペース",
   "try.delete": "削除",
   "filter.label": "機能を絞り込む",
-  "filter.core": "基本",
   "filter.control": "操作",
   "filter.screens": "画面",
   "filter.sharing": "共有",

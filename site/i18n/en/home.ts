@@ -1,6 +1,6 @@
 /** The landing page, its demo video and its two figures. */
 const home = {
-  "hero.title": "Your laptop, from across the room.",
+  "hero.title": "The two-way control deck for your laptop and PC.",
   "hero.download": "Download",
 
   "demo.title": "See it in three minutes",
@@ -212,7 +212,7 @@ const home = {
   "get.free":
     "Free and MIT licensed. There is no account to make, no server to reach and nothing reported back: both apps are in the repository, and the release is built from it by GitHub Actions.",
   "hero.sub":
-    "Edgepad turns an Android phone into a trackpad, media remote and control panel for your Windows, Mac or Linux laptop.",
+    "Your phone runs the computer and the computer answers back: trackpad, dials, screens, files and sound, going both ways.",
   "hero.demo": "Watch the demo",
   "stage.hint": "Try it: drag on the phone.",
   "how.facts":
@@ -306,7 +306,6 @@ const home = {
   "try.space": "space",
   "try.delete": "Delete",
   "filter.label": "Filter features",
-  "filter.core": "Essentials",
   "filter.control": "Control",
   "filter.screens": "Screens",
   "filter.sharing": "Sharing",

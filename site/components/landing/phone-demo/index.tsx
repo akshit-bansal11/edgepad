@@ -91,11 +91,11 @@ export function PhoneDemo({ text }: { text: DemoText }) {
     <div ref={root} className="demo">
       <figure className="demo-laptop">
         <Laptop state={state} text={text} pointer={pointer} laser={laser} home={HOME} />
-        <figcaption>{text["try.laptop"]}</figcaption>
+        <figcaption className="sr-only">{text["try.laptop"]}</figcaption>
       </figure>
       <figure className="demo-phone">
         <Phone state={state} update={update} text={text} onMove={move} onLaser={aim} />
-        <figcaption>{text["try.phone"]}</figcaption>
+        <figcaption className="sr-only">{text["try.phone"]}</figcaption>
       </figure>
       <div className="demo-foot">
         <p>{text["try.hint"]}</p>

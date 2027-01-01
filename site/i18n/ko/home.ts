@@ -2,7 +2,7 @@ import type en from "../en/home";
 
 /** The landing page, its demo video and its two figures. */
 const home = {
-  "hero.title": "멀리서도 내 노트북을 손끝으로.",
+  "hero.title": "노트북과 PC를 위한 양방향 컨트롤 데크.",
   "hero.download": "다운로드",
 
   "demo.title": "3분이면 볼 수 있어요",
@@ -215,7 +215,7 @@ const home = {
   "get.free":
     "무료이며 MIT 라이선스로 제공돼요. 만들 계정도, 연결할 서버도, 외부로 전송되는 정보도 없어요. 두 앱 모두 저장소에 공개되어 있고, 릴리스도 그 저장소에서 GitHub Actions로 빌드돼요.",
   "hero.sub":
-    "Edgepad는 Android 휴대폰을 Windows, Mac, Linux 노트북용 트랙패드, 미디어 리모컨, 제어판으로 바꿔 줘요.",
+    "휴대폰이 컴퓨터를 조작하고 컴퓨터가 응답합니다. 트랙패드, 다이얼, 화면, 파일, 소리가 양방향으로 오갑니다.",
   "hero.demo": "데모 보기",
   "stage.hint": "해 보세요: 휴대폰 위에서 끌어 보세요.",
   "how.facts":
@@ -308,7 +308,6 @@ const home = {
   "try.space": "스페이스",
   "try.delete": "삭제",
   "filter.label": "기능 필터",
-  "filter.core": "핵심",
   "filter.control": "조작",
   "filter.screens": "화면",
   "filter.sharing": "공유",

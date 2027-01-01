@@ -2,7 +2,7 @@ import type en from "../en/home";
 
 /** The landing page, its demo video and its two figures. */
 const home = {
-  "hero.title": "आपका लैपटॉप, कमरे के दूसरे कोने से.",
+  "hero.title": "आपके लैपटॉप और PC के लिए दोतरफ़ा कंट्रोल डेक।",
   "hero.download": "डाउनलोड",
 
   "demo.title": "तीन मिनट में देखें",
@@ -212,7 +212,7 @@ const home = {
   "get.free":
     "मुफ़्त और MIT लाइसेंस प्राप्त. कोई अकाउंट नहीं बनाना है, कोई सर्वर नहीं है और कुछ भी वापस नहीं भेजा जाता: दोनों ऐप रिपॉज़िटरी में हैं, और रिलीज़ वहीं से GitHub Actions द्वारा बनाई जाती है.",
   "hero.sub":
-    "Edgepad किसी Android फ़ोन को आपके Windows, Mac या Linux लैपटॉप के लिए टचपैड, मीडिया रिमोट और कंट्रोल पैनल बना देता है।",
+    "आपका फ़ोन कंप्यूटर चलाता है और कंप्यूटर जवाब देता है: ट्रैकपैड, डायल, स्क्रीन, फ़ाइलें और आवाज़, दोनों तरफ़।",
   "hero.demo": "डेमो देखें",
   "stage.hint": "आज़माएँ: फ़ोन पर उँगली घसीटें।",
   "how.facts":
@@ -303,7 +303,6 @@ const home = {
   "try.space": "स्पेस",
   "try.delete": "हटाएँ",
   "filter.label": "सुविधाएँ फ़िल्टर करें",
-  "filter.core": "ज़रूरी",
   "filter.control": "कंट्रोल",
   "filter.screens": "स्क्रीन",
   "filter.sharing": "शेयरिंग",

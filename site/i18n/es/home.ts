@@ -2,7 +2,7 @@ import type en from "../en/home";
 
 /** The landing page, its demo video and its two figures. */
 const home = {
-  "hero.title": "Tu laptop, desde el otro lado de la sala.",
+  "hero.title": "El panel de control bidireccional para tu portátil y tu PC.",
   "hero.download": "Descargar",
 
   "demo.title": "Míralo en tres minutos",
@@ -217,7 +217,7 @@ const home = {
   "get.free":
     "Gratis y bajo licencia MIT. No hay cuenta que crear, ni servidor al que conectarse, ni nada que se envíe de vuelta: ambas apps están en el repositorio, y la versión se compila desde él con GitHub Actions.",
   "hero.sub":
-    "Edgepad convierte un teléfono Android en panel táctil, mando multimedia y panel de control para tu portátil Windows, Mac o Linux.",
+    "Tu teléfono maneja el ordenador y el ordenador responde: panel táctil, diales, pantallas, archivos y sonido, en ambos sentidos.",
   "hero.demo": "Ver la demo",
   "stage.hint": "Pruébalo: arrastra sobre el teléfono.",
   "how.facts":
@@ -311,7 +311,6 @@ const home = {
   "try.space": "espacio",
   "try.delete": "Borrar carácter",
   "filter.label": "Filtrar funciones",
-  "filter.core": "Esenciales",
   "filter.control": "Control",
   "filter.screens": "Pantallas",
   "filter.sharing": "Compartir",

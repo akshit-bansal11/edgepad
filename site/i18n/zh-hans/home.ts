@@ -2,7 +2,7 @@ import type en from "../en/home";
 
 /** The landing page, its demo video and its two figures. */
 const home = {
-  "hero.title": "隔着房间，也能控制你的电脑。",
+  "hero.title": "笔记本和台式机的双向控制台。",
   "hero.download": "下载",
 
   "demo.title": "三分钟看懂",
@@ -209,7 +209,7 @@ const home = {
   "get.free":
     "免费且采用 MIT 许可证。无需注册账号、无需连接服务器，也不会回传任何数据：手机端和电脑端源码均在代码仓库中，正式版本由 GitHub Actions 从仓库直接构建。",
   "hero.sub":
-    "Edgepad 把 Android 手机变成 Windows、Mac 或 Linux 笔记本电脑的触控板、媒体遥控器和控制面板。",
+    "手机操控电脑，电脑也实时回应：触控板、旋钮、屏幕、文件和声音，双向传输。",
   "hero.demo": "观看演示",
   "stage.hint": "试一试：在手机上拖动。",
   "how.facts":
@@ -300,7 +300,6 @@ const home = {
   "try.space": "空格",
   "try.delete": "删除",
   "filter.label": "筛选功能",
-  "filter.core": "常用",
   "filter.control": "控制",
   "filter.screens": "屏幕",
   "filter.sharing": "共享",
