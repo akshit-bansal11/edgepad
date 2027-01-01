@@ -16,7 +16,6 @@ import {
   LayoutGrid,
   Link2,
   ListChecks,
-  Monitor,
   MonitorSmartphone,
   Moon,
   MousePointer2,
@@ -53,7 +52,6 @@ import { fill, rich } from "@/i18n/fill";
 import { LANGUAGES, type Lang } from "@/i18n/languages";
 import { alternates, localeHref } from "@/i18n/routing";
 import { LATEST_RELEASE } from "@/lib/nav";
-import { loadProtocol } from "@/lib/protocol";
 import { DOWNLOADS, RELEASE_VERSION } from "@/lib/release";
 import { cn } from "@/lib/utils";
 
@@ -72,8 +70,10 @@ const FEATURES = [
   { id: "media", Icon: Music, core: false },
   { id: "keyboard", Icon: Keyboard, core: true },
   { id: "files", Icon: Send, core: true },
-  { id: "presenter", Icon: Presentation, core: true },
-  { id: "stats", Icon: ChartColumn, core: true },
+  { id: "screens", Icon: MonitorSmartphone, core: true },
+  { id: "webcam", Icon: Webcam, core: true },
+  { id: "presenter", Icon: Presentation, core: false },
+  { id: "stats", Icon: ChartColumn, core: false },
   { id: "history", Icon: History, core: false },
   { id: "overlays", Icon: AppWindow, core: false },
   { id: "profiles", Icon: ToggleRight, core: false },
@@ -96,9 +96,6 @@ const FEATURES = [
   { id: "connected", Icon: Link2, core: false },
   { id: "security", Icon: ShieldCheck, core: false },
   { id: "live", Icon: Activity, core: false },
-  { id: "screen", Icon: Monitor, core: false },
-  { id: "phoneScreen", Icon: MonitorSmartphone, core: false },
-  { id: "webcam", Icon: Webcam, core: false },
   { id: "laptopCamera", Icon: Video, core: false },
 ] as const;
 
@@ -164,7 +161,7 @@ const MEASURED = [
 
 const WRAP = "mx-auto w-full max-w-[80rem] px-4 md:px-6";
 /* The header is 4rem and html keeps 5rem clear above an anchor. */
-const SECTION = "-scroll-mt-4 py-16 md:py-28";
+const SECTION = "-scroll-mt-4 py-16 md:py-24";
 const H2 =
   "max-w-[24ch] text-[clamp(2rem,1.3rem+3vw,3.75rem)] leading-[1.08] font-black tracking-[-0.02em] text-balance";
 const LEDE = "mt-5 max-w-[64ch] text-base leading-relaxed text-pretty";
@@ -248,10 +245,6 @@ function Stars({ rating }: { rating: number }) {
 }
 
 export function HomePage({ lang }: { lang: Lang }) {
-  // The protocol version is read at build time from ../protocol/actions.txt, the same
-  // fixture both test suites read, so the number on this page cannot drift from the
-  // number the two apps refuse each other over.
-  const protocol = loadProtocol();
   const t = getDictionary(lang);
   const docs = (hash = "") => localeHref(lang, `/docs${hash}`);
   const number = new Intl.NumberFormat(LANGUAGES[lang].tag);
@@ -350,6 +343,7 @@ export function HomePage({ lang }: { lang: Lang }) {
                   title: t[`demo.chapter.${id}`],
                 }))}
                 text={{
+                  earlier: t["demo.earlier"],
                   captions: t["demo.captions"],
                   fallback: t["demo.fallback"],
                   nav: t["demo.chaptersNav"],
@@ -362,7 +356,8 @@ export function HomePage({ lang }: { lang: Lang }) {
         </section>
 
         {/* What it does */}
-        <section id="features" className={SECTION}>
+        {/* Same ground as the demo above, whose padding already spaces the two. */}
+        <section id="features" className={cn(SECTION, "pt-0 md:pt-0")}>
           <div className={WRAP}>
             <h2 className={H2}>{t["features.title"]}</h2>
             <p className={cn(LEDE, "text-dim")}>{t["features.lede"]}</p>
@@ -604,11 +599,7 @@ export function HomePage({ lang }: { lang: Lang }) {
               ))}
             </ol>
 
-            <div className="border-line mt-4 border-t pt-8">
-              <h3 className="text-xl font-bold">{t["how.transport.title"]}</h3>
-              <p className="text-dim mt-3 max-w-[68ch] text-base leading-relaxed">
-                {t["how.transport.body"]}
-              </p>
+            <div className="border-line mt-4 border-t pt-2">
               <p className="mt-2">
                 <MoreLink
                   href="/docs/developers#protocol"
@@ -679,9 +670,7 @@ export function HomePage({ lang }: { lang: Lang }) {
         <section id="get" className={cn(SECTION, "deep")}>
           <div className={WRAP}>
             <h2 className={H2}>{fill(t["get.title"], { version: RELEASE_VERSION })}</h2>
-            <p className={LEDE}>
-              {fill(t["get.lede"], { protocol: protocol.version })}
-            </p>
+            <p className={LEDE}>{t["get.lede"]}</p>
 
             <div className="mt-10 grid items-start gap-4 md:grid-cols-2">
               {INSTALL.map(({ half, action, download, portable, steps }) => (

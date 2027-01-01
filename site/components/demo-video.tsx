@@ -15,7 +15,10 @@ export function DemoVideo({
 }: {
   /** In ascending order of `at`, the start in seconds. */
   chapters: { at: number; title: string }[];
-  text: Record<"captions" | "fallback" | "nav" | "heading" | "download", string>;
+  text: Record<
+    "earlier" | "captions" | "fallback" | "nav" | "heading" | "download",
+    string
+  >;
 }) {
   const video = useRef<HTMLVideoElement>(null);
   const [current, setCurrent] = useState(0);
@@ -61,6 +64,7 @@ export function DemoVideo({
           <a href="/edgepad-demo6.mp4">{text.fallback}</a>
         </video>
       </div>
+      <p className="text-dim mt-3 text-sm">{text.earlier}</p>
 
       <nav aria-label={text.nav} className="mt-6">
         <p className="label pb-2">{text.heading}</p>

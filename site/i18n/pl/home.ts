@@ -5,7 +5,7 @@ const home = {
   "hero.title": "Twój laptop z drugiego końca pokoju.",
   "hero.download": "Pobierz",
 
-  "demo.title": "Przegląd wcześniejszej wersji w niecałe trzy minuty.",
+  "demo.title": "Zobacz w trzy minuty",
   "demo.captions": "Angielski (taki sam jak napisy na ekranie)",
   "demo.fallback": "Pobierz film demo",
   "demo.chaptersNav": "Rozdziały demo",
@@ -31,9 +31,9 @@ const home = {
   "setup.screenAlt":
     "Zrzut tego samego ekranu Edgepad: głośność 35, suwaki powiększenia, aplikacji i kart w rogach oraz utwór odtwarzany na środku.",
 
-  "features.title": "Cały ekran telefonu to powierzchnia sterowania.",
+  "features.title": "Pokrętła w rogach, przyciski na górze, reszta to twój gładzik.",
   "features.lede":
-    "Dotyk jest rozpoznawany w miejscu rozpoczęcia: w strefie rogu należy do danego suwaka aż do oderwania palca, na elemencie multimediów lub górnym przycisku działa jak przycisk, a wszędzie indziej obsługuje touchpad.",
+    "Zacznij przesuwać w rogu, a będziesz kręcić tym pokrętłem, aż podniesiesz palec. Stuknij przycisk na górze lub element multimediów, żeby go nacisnąć. Dotknij gdziekolwiek indziej, żeby ruszać kursorem.",
   "features.more": "Więcej funkcji",
   "feature.dials.title": "Suwaki w rogach",
   "feature.dials.body":
@@ -55,7 +55,7 @@ const home = {
     "Następny i poprzedni slajd z telefonu, także przyciskami głośności. Panel lasera wyświetla czerwoną kropkę na ekranie laptopa i nie zostawia żadnych śladów.",
   "feature.stats.title": "Statystyki",
   "feature.stats.body":
-    "Sterowanie › Statystyki pokazuje procesor, pamięć, dyski i baterię laptopa lub tego telefonu, a także prędkość sieci i test prędkości uruchamiany ręcznie. Włącz Statystyki systemu w oknie Integracje na laptopie.",
+    "Sterowanie › Statystyki pokazuje procesor, pamięć, dyski, baterię i prędkość sieci laptopa lub tego telefonu, z testem prędkości, który uruchamiasz sam. Na laptopie włącz „Pokazuj statystyki systemu na telefonie” w Integracje › Statystyki….",
   "feature.history.title": "Historia schowka",
   "feature.history.body":
     "Ostatnie skopiowane elementy z laptopa i telefonu. Stuknij jeden, aby wysłać go ponownie. W systemie Windows skrót Win+Alt+V otwiera również panel schowka.",
@@ -123,9 +123,9 @@ const home = {
   "feature.live.body":
     "Suwaki pokazują rzeczywistą głośność, wyciszenie i jasność laptopa oraz reagują na zmiany wprowadzone na laptopie.",
 
-  "how.title": "Dwa programy, jedno połączenie, nic pośrodku.",
+  "how.title": "Telefon i laptop rozmawiają bezpośrednio. Bez konta i bez serwera.",
   "how.lede":
-    "Zwykłe alternatywy to aplikacja-pilot, która wysyła tylko klawisze multimedialne, albo zdalny pulpit, który chce konta i serwera, żeby zmienić głośność. Edgepad to przede wszystkim powierzchnia sterowania: podgląd ekranu i kamery to dodatki między twoimi dwoma urządzeniami.",
+    "Inne aplikacje-piloty wysyłają tylko klawisze multimedialne albo chcą konta i serwera tylko po to, żeby zmienić głośność. Edgepad to przede wszystkim pilot. Podgląd ekranów i kamer to dodatek i działa tylko między twoimi dwoma urządzeniami.",
   "how.pair.title": "Sparuj raz, jak słuchawki",
   "how.pair.body":
     "Sparuj telefon w ustawieniach Bluetooth laptopa i potwierdź kod po obu stronach. Nie ma żadnego konta. Wi-Fi i USB są opcjonalne, wyłączone do czasu włączenia w menu laptopa i korzystają z jednorazowego kodu parowania. Laptop pyta raz „Zaufać: NAZWA?”; telefon możesz później zapomnieć w oknie Zabezpieczenia….",
@@ -135,9 +135,6 @@ const home = {
   "how.report.title": "Laptop odsyła stan",
   "how.report.body":
     "Głośność, jasność i informacja o tym, co jest odtwarzane, wracają do telefonu, dzięki czemu suwaki są zsynchronizowane z laptopem. Szczegóły protokołu znajdziesz w dokumentacji.",
-  "how.transport.title": "Transport",
-  "how.transport.body":
-    "Domyślnie Bluetooth Classic RFCOMM: uporządkowany, szyfrowany strumień bajtów między dwoma wcześniej sparowanymi urządzeniami, bez serwera i bez rozgłaszania. Opcjonalne połączenia Wi-Fi i USB nasłuchują na porcie 47321 i parują się raz sześciocyfrowym kodem. Ramki mają od 2 do 258 bajtów i wychodzą w jednym zapisie na partię; zaległe ruchy wskaźnika łączą się w jeden przed wysłaniem, więc wolne łącze nadrabia zaległości zamiast się opóźniać.",
   "how.protocol": "Protokół transmisji, bajt po bajcie",
 
   "beam.phone": "Telefon",
@@ -147,7 +144,7 @@ const home = {
   "beam.laptop": "Laptop",
   "beam.laptopDetail": "Wykonuje akcję",
   "beam.caption":
-    "Ramki trafiają do laptopa. Głośność, wyciszenie, jasność i odtwarzane multimedia wracają z powrotem.",
+    "Twoje dotknięcia idą do laptopa. Wracają głośność, wyciszenie, jasność i to, co gra.",
 
   "figure.label":
     "Powierzchnia sterowania na telefonie: suwak w każdym z czterech rogów, cztery przyciski u góry, elementy multimediów pośrodku i touchpad na całej reszcie.",
@@ -160,26 +157,26 @@ const home = {
 
   "limits.title": "Czego nie zrobi.",
   "limits.lede":
-    "Ograniczenia samego domyślnego połączenia Bluetooth to cena za brak serwera pośrodku. Nic nie jest tu ukrywane tylko dlatego, że bywa niewygodne.",
+    "Bluetooth ma ograniczenia. To cena za brak serwera pośrodku. Niczego nie ukrywamy dlatego, że jest niewygodne.",
   "limits.link":
-    "Domyślnym połączeniem jest Bluetooth, więc oba urządzenia muszą go mieć, a zasięg nie obejmuje innego pokoju ani internetu. Połączenia Wi-Fi i USB są opcjonalne, sprawdzone z jednym telefonem z Androidem i jednym laptopem z Windows, nie z komputerem Mac ani laptopem z Linuksem.",
+    "Zwykłe połączenie to Bluetooth, więc potrzebują go oba urządzenia. Nie sięga do innego pokoju ani do internetu. Wi-Fi i USB są opcjonalne. Sprawdzono je z jednym telefonem z Androidem i jednym laptopem z Windows, nie z Makiem ani laptopem z Linuksem.",
   "limits.testing":
-    "Mac i Linux są wciąż testowane. Używasz na własne ryzyko. Aplikacje na telefon z Androidem i laptop z Windows były używane na prawdziwych urządzeniach; aplikacje na Maca i Linuksa sprawdzają głównie testy automatyczne w CI, a wersja Linux arm64 nigdy nie działała na urządzeniu.",
+    "Mac i Linux są wciąż testowane, więc używaj ich na własne ryzyko. Aplikacje na Androida i Windows były używane na prawdziwych urządzeniach. Aplikacje na Maca i Linuksa sprawdzają głównie testy automatyczne w CI. Wersji Linux arm64 nigdy nie uruchomiono na urządzeniu.",
   "limits.release":
-    "Telefon i laptop muszą pochodzić z tego samego wydania. Połowa 6.x używa protokołu 7, odrzuca starszą i mówi, którą stronę zaktualizować.",
+    "Zainstaluj aplikacje na telefon i laptopa z tego samego wydania. Aplikacja 6.x używa protokołu 7. Odrzuca starszą i mówi, którą zaktualizować.",
   "limits.system":
-    "Niektóre funkcje zależą od systemu: telefon pokazuje powiadomienia laptopa tylko z Windows i Linuksa, na Androidzie 9 telefon nie może przesyłać dźwięku na laptop, profile aplikacji działają w Windows, macOS i Linuksie z X11, a panel schowka Win+Alt+V jest w Windows. W Windows 10 kamera internetowa jest widoczna dla Zoom, Teams i przeglądarek, ale nie dla aplikacji Aparat systemu Windows.",
+    "Niektóre funkcje zależą od systemu. Telefon pokazuje powiadomienia tylko z laptopów z Windows i Linuksem. Na Androidzie 9 telefon nie może wysyłać dźwięku do laptopa. Profile aplikacji działają na Windows, Macu i Linuksie na X11. Panel schowka Win+Alt+V jest tylko w Windows. Na Windows 10 kamerę widzą Zoom, Teams i przeglądarki, ale aplikacja Aparat systemu Windows nie.",
   "limits.requirements":
-    "Aplikacja na laptop wymaga systemu Windows 10 w wersji 2004 lub nowszej (64-bitowego), macOS 13 lub nowszego albo 64-bitowego Linuxa z BlueZ. Aplikacja na telefon wymaga Androida 9 lub nowszego.",
+    "Laptop wymaga Windows 10 w wersji 2004 lub nowszej (64-bit), macOS 13 lub nowszego albo 64-bitowego Linuksa z BlueZ. Telefon wymaga Androida 9 lub nowszego.",
   "limits.unsigned":
     "Plik Edgepad.exe nie jest podpisany certyfikatem kodu, więc przy pierwszym uruchomieniu SmartScreen wyświetli ostrzeżenie.",
   "limits.gamepad":
-    "Wirtualny kontroler gamepada wymaga ViGEmBus – podpisanego sterownika jądra firmy trzeciej, który instalujesz samodzielnie. Został zarchiwizowany przez autora w listopadzie 2023 roku i nie otrzymuje aktualizacji, ale nadal jest podpisany i działa. Bez niego gamepad wysyła naciśnięcia klawiszy, a laptop informuje telefon, w którym z tych dwóch trybów działa.",
+    "Aby działać jak prawdziwy kontroler, gamepad potrzebuje ViGEmBus, podpisanego sterownika innego twórcy, który instalujesz samodzielnie. Autor zarchiwizował go w listopadzie 2023. Nie dostaje aktualizacji, ale nadal jest podpisany i działa. Bez niego gamepad wysyła klawisze klawiatury, a laptop mówi telefonowi, która z tych dwóch rzeczy się dzieje.",
   "limits.elevated":
-    "Menedżer zadań i wszystko uruchomione jako administrator ignoruje telefon, chyba że Edgepad również działa jako administrator. Ekran blokady, monity UAC i Ctrl+Alt+Del są całkowicie niedostępne.",
+    "Menedżer zadań i inne programy uruchomione jako administrator ignorują telefon, chyba że Edgepad też działa jako administrator. Telefon nigdy nie sięga ekranu blokady, monitów UAC ani Ctrl+Alt+Del.",
   "limits.all": "Wszystkie znane ograniczenia",
 
-  "proof.title": "Słowa dwóch użytkowników i film.",
+  "proof.title": "Co mówią codzienni użytkownicy",
   "proof.video": "Film na YouTube",
   "proof.videoLanguage": "Po portugalsku",
   "proof.numbers": "Zmierzone wartości",
@@ -188,9 +185,10 @@ const home = {
   "proof.bluetooth": "Bluetooth",
   "review.source": "Źródło",
 
-  "get.title": "Obie aplikacje z wydania {version}.",
+  "get.title":
+    "Pobierz Edgepad {version}: jedna aplikacja na laptopa, druga na telefon.",
   "get.lede":
-    "Zawsze instaluj obie z tego samego wydania: gdy wersje protokołu się różnią, aplikacje odrzucają się nawzajem podczas uzgodnienia połączenia i wyświetlają komunikat. To wydanie używa protokołu w wersji {protocol}.",
+    "Zawsze instaluj obie z tego samego wydania. Jeśli się różnią, Edgepad powie, którą zaktualizować.",
   "get.laptop": "Laptop",
   "get.laptopRequirement": "Windows 10 2004+",
   "get.laptopStep1":
@@ -220,7 +218,7 @@ const home = {
   "get.all": "Wszystkie pliki do pobrania",
   "get.guide": "Pełny przewodnik instalacji",
   "get.free":
-    "Darmowy i na licencji MIT. Bez zakładania konta, bez łączenia z serwerem i bez odsyłania jakichkolwiek danych: obie części znajdują się w repozytorium, a wydanie jest z niego budowane przez GitHub Actions.",
+    "Darmowy i na licencji MIT. Bez zakładania konta, bez łączenia z serwerem i bez odsyłania jakichkolwiek danych: obie aplikacje znajdują się w repozytorium, a wydanie jest z niego budowane przez GitHub Actions.",
   "hero.sub":
     "Edgepad zamienia telefon z Androidem w touchpad, pilota multimediów i panel sterowania dla laptopa z Windows, macOS lub Linuksem.",
   "hero.demo": "Zobacz demo",
@@ -230,11 +228,6 @@ const home = {
     "Oba urządzenia paruje się raz, potem łączą się bezpośrednio. Wi-Fi i USB są opcjonalne i potrzebne tylko do ekranów i kamer; bez konta, serwera i telemetrii, na licencji MIT.",
   "review.rating": "{rating} na 5",
   "feature.screen.title": "Ekran laptopa na telefonie",
-  "feature.screen.body":
-    "Oglądaj i dotykaj go przez Wi-Fi lub USB, z laptopa z Windows lub Macem albo z Linuksem na X11. Zablokowany laptop nigdy nie jest pokazywany.",
-  "feature.phoneScreen.title": "Ekran telefonu na laptopie",
-  "feature.phoneScreen.body":
-    "Przez Wi-Fi lub USB, na laptopie z Windows. Android pyta za każdym razem, a sterowanie z laptopa jest wyłączone, dopóki go nie włączysz.",
   "feature.webcam.title": "Telefon jako kamera internetowa",
   "feature.webcam.body":
     "Przez Wi-Fi lub USB, w Windows 10 i 11: wybierz Edgepad Camera w Zoom, Meet, Teams lub OBS. Aplikacja Aparat w Windows pokazuje ją tylko w Windows 11.",
@@ -256,6 +249,10 @@ const home = {
   "proof.phoneApp": "Aplikacja na telefonie",
   "proof.phoneAppValue":
     "otwiera się w około 0,22 s i po połączeniu zajmuje 51–65 MB pamięci",
+  "demo.earlier": "Film pokazuje wcześniejszą wersję Edgepad.",
+  "feature.screens.title": "Ekrany w obie strony",
+  "feature.screens.body":
+    "Oglądaj i obsługuj ekran laptopa na telefonie (Windows, Mac lub Linux na X11) albo pokaż ekran telefonu na laptopie z Windows, przez Wi-Fi lub USB. Zablokowany laptop nigdy nie jest pokazywany. Android pyta za każdym razem, a sterowanie z laptopa jest wyłączone, dopóki go nie włączysz.",
 } satisfies Record<keyof typeof en, string>;
 
 export default home;

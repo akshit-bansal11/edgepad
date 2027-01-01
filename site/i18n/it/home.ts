@@ -5,7 +5,7 @@ const home = {
   "hero.title": "Il tuo portatile, anche da lontano.",
   "hero.download": "Download",
 
-  "demo.title": "Un giro di una versione precedente, in meno di tre minuti.",
+  "demo.title": "Guardalo in tre minuti",
   "demo.captions": "Inglese (come i sottotitoli nel video)",
   "demo.fallback": "Scarica il video demo",
   "demo.chaptersNav": "Capitoli della demo",
@@ -31,9 +31,10 @@ const home = {
   "setup.screenAlt":
     "Uno screenshot della stessa schermata di Edgepad: volume a 35, righelli zoom, app e schede negli angoli, e un brano in riproduzione al centro.",
 
-  "features.title": "L'intero schermo del telefono è l'area di controllo.",
+  "features.title":
+    "Manopole negli angoli, pulsanti in alto, il resto è il tuo touchpad.",
   "features.lede":
-    "Un tocco viene classificato nel punto in cui inizia: dentro la zona di un angolo appartiene a quel righello per tutta la sua durata, su un controllo multimediale o un pulsante in alto è una pressione di pulsante, ovunque altrove è il touchpad.",
+    "Inizia a scorrere in un angolo e giri quella manopola finché alzi il dito. Tocca un pulsante in alto o un controllo multimediale per premerlo. Tocca altrove per muovere il puntatore.",
   "features.more": "Altre funzioni",
   "feature.dials.title": "Righelli d'angolo",
   "feature.dials.body":
@@ -55,7 +56,7 @@ const home = {
     "Diapositiva successiva e precedente dal telefono, anche con i tasti del volume. Il riquadro laser disegna un punto rosso sul portatile senza lasciare traccia.",
   "feature.stats.title": "Statistiche",
   "feature.stats.body":
-    "Controlli › Statistiche mostra processore, memoria, dischi e batteria del portatile o di questo telefono, oltre alla velocità di rete e a un test di velocità che avvii tu. Attiva Statistiche di sistema nella finestra Integrazioni del portatile.",
+    "Controlli › Statistiche mostra processore, memoria, dischi, batteria e velocità di rete di un portatile o di questo telefono, con un test di velocità che avvii tu. Sul portatile, attiva «Mostra le statistiche di sistema sul telefono» in Integrazioni › Statistiche….",
   "feature.history.title": "Cronologia appunti",
   "feature.history.body":
     "Le ultime copie dal portatile e dal telefono. Toccane una per inviarla di nuovo. Windows ha anche un pannello degli appunti con Win+Alt+V.",
@@ -123,9 +124,10 @@ const home = {
   "feature.live.body":
     "I righelli mostrano il volume reale, l'audio disattivato e la luminosità del portatile, e seguono le modifiche fatte sul portatile.",
 
-  "how.title": "Due programmi, un unico punto d'incontro, nulla in mezzo.",
+  "how.title":
+    "Telefono e portatile si parlano direttamente. Nessun account, nessun server.",
   "how.lede":
-    "Le alternative consuete sono un’app telecomando che invia solo i tasti multimediali o un desktop remoto che chiede un account e un server per cambiare il volume. Edgepad è prima di tutto una superficie di controllo: le viste di schermo e fotocamera sono extra tra i tuoi due dispositivi.",
+    "Altre app telecomando inviano solo i tasti multimediali, o chiedono un account e un server solo per cambiare il volume. Edgepad è prima di tutto un telecomando. Vedere schermi e fotocamere è un extra, e funziona solo tra i tuoi due dispositivi.",
   "how.pair.title": "Associa una volta, come delle cuffie",
   "how.pair.body":
     "Associa il telefono dalle Impostazioni Bluetooth del portatile e conferma il codice su entrambi i lati. Non c'è alcun account. Wi-Fi e USB sono facoltativi, spenti finché non li attivi nel menu del portatile, e usano un codice di associazione monouso. Il portatile chiede Autorizzare NOME? una volta sola; puoi dimenticare un telefono in seguito in Sicurezza….",
@@ -135,9 +137,6 @@ const home = {
   "how.report.title": "Il portatile risponde",
   "how.report.body":
     "Volume, luminosità e ciò che è in riproduzione tornano indietro, così i righelli restano allineati al portatile. I dettagli del protocollo sono nella documentazione.",
-  "how.transport.title": "Il trasporto",
-  "how.transport.body":
-    "Bluetooth Classic RFCOMM per impostazione predefinita: un flusso di byte ordinato e cifrato tra due dispositivi già associati, senza server né ricerca. Le connessioni Wi-Fi e USB facoltative ascoltano sulla porta 47321 e si associano una volta sola con un codice a sei cifre. Le cornici vanno da 2 a 258 byte ed escono in una sola scrittura per lotto; una coda di movimenti del puntatore viene accorpata in uno solo prima dell'invio, così un collegamento lento recupera invece di accumulare ritardo.",
   "how.protocol": "Il protocollo di comunicazione, byte per byte",
 
   "beam.phone": "Telefono",
@@ -147,7 +146,7 @@ const home = {
   "beam.laptop": "Portatile",
   "beam.laptopDetail": "Esegue l'azione",
   "beam.caption":
-    "Le cornici vanno al portatile. Volume, audio disattivato, luminosità e ciò che è in riproduzione tornano indietro.",
+    "I tuoi tocchi vanno al portatile. Tornano volume, muto, luminosità e ciò che è in riproduzione.",
 
   "figure.label":
     "La superficie di controllo del telefono: un righello in ciascuno dei quattro angoli, quattro pulsanti in alto, gli elementi multimediali al centro e il touchpad in tutto il resto.",
@@ -160,26 +159,26 @@ const home = {
 
   "limits.title": "Cosa non fa.",
   "limits.lede":
-    "I limiti stessi del collegamento Bluetooth predefinito sono il prezzo da pagare per non avere un server in mezzo. Qui nulla viene nascosto perché scomodo.",
+    "Il Bluetooth ha dei limiti. È il prezzo di non avere un server in mezzo. Nulla è nascosto perché scomodo.",
   "limits.link":
-    "Il collegamento predefinito è il Bluetooth, quindi serve su entrambi i lati e non raggiunge un'altra stanza né internet. Le connessioni Wi-Fi e USB sono facoltative provate con un telefono Android e un portatile Windows, non con un Mac né con un portatile Linux.",
+    "Il collegamento abituale è il Bluetooth, quindi serve a entrambi i dispositivi. Non raggiunge un’altra stanza né internet. Wi-Fi e USB sono facoltativi. Sono stati provati con un telefono Android e un portatile Windows, non con un Mac o un portatile Linux.",
   "limits.testing":
-    "Mac e Linux sono ancora in prova. Usali a tuo rischio. Le app per telefono Android e portatile Windows sono state usate su dispositivi reali; quelle per Mac e Linux sono controllate soprattutto da test automatici in CI, e la build Linux arm64 non è mai stata eseguita su un dispositivo.",
+    "Mac e Linux sono ancora in prova, quindi usali a tuo rischio. Le app Android e Windows sono state usate su dispositivi reali. Le app Mac e Linux sono controllate soprattutto da test automatici in CI. La build Linux arm64 non è mai stata eseguita su un dispositivo.",
   "limits.release":
-    "Telefono e portatile devono venire dalla stessa versione. Una metà 6.x parla il protocollo 7, rifiuta una metà più vecchia e dice quale lato aggiornare.",
+    "Installa le app del telefono e del portatile dalla stessa versione. Un’app 6.x usa il protocollo 7. Rifiuta un’app più vecchia e dice quale aggiornare.",
   "limits.system":
-    "Alcune funzioni dipendono dal sistema: il telefono mostra le notifiche del portatile solo da Windows e Linux, con Android 9 il telefono non può inviare il suo audio al portatile, i profili per app funzionano su Windows, Mac e Linux con X11, e il pannello appunti Win+Alt+V è di Windows. Su Windows 10 la webcam è una fotocamera che Zoom, Teams e i browser vedono, ma l’app Fotocamera di Windows no.",
+    "Alcune funzioni dipendono dal sistema. Il telefono mostra le notifiche solo dei portatili Windows e Linux. Su Android 9 il telefono non può inviare il suo audio al portatile. I profili per app funzionano su Windows, Mac e Linux su X11. Il pannello appunti Win+Alt+V c’è solo su Windows. Su Windows 10, Zoom, Teams e i browser vedono la webcam, ma l’app Fotocamera di Windows no.",
   "limits.requirements":
-    "La metà portatile richiede Windows 10 versione 2004 o successiva (64 bit), macOS 13 o successivo, oppure un portatile Linux a 64 bit con BlueZ. La metà telefono richiede Android 9 o successivo.",
+    "Il portatile richiede Windows 10 versione 2004 o successiva (64 bit), macOS 13 o successivo, oppure Linux a 64 bit con BlueZ. Il telefono richiede Android 9 o successivo.",
   "limits.unsigned":
     "Edgepad.exe non ha firma digitale, quindi SmartScreen avvisa la prima volta che lo avvii.",
   "limits.gamepad":
-    "Il controller virtuale del gamepad richiede ViGEmBus, un driver kernel firmato di terze parti che installi tu. È stato archiviato dal suo autore nel novembre 2023 e non riceve aggiornamenti, anche se resta firmato e funzionante. Senza di esso il gamepad invia tasti della tastiera e il portatile comunica al telefono in quale delle due modalità si trova.",
+    "Per fare da vero controller, il gamepad ha bisogno di ViGEmBus, un driver firmato di un altro produttore che installi tu. Il suo autore lo ha archiviato a novembre 2023. Non riceve aggiornamenti, ma resta firmato e funziona. Senza, il gamepad invia tasti della tastiera, e il portatile dice al telefono quale dei due sta facendo.",
   "limits.elevated":
-    "Gestione attività, e tutto ciò che viene eseguito come amministratore, ignora il telefono a meno che anche Edgepad non venga eseguito come amministratore. La schermata di blocco, le richieste UAC e Ctrl+Alt+Canc non sono raggiungibili in alcun modo.",
+    "Gestione attività e le altre app eseguite come amministratore ignorano il telefono, a meno che anche Edgepad sia eseguito come amministratore. Il telefono non arriva mai alla schermata di blocco, alle richieste UAC né a Ctrl+Alt+Canc.",
   "limits.all": "Ogni limite noto, elencato",
 
-  "proof.title": "Le parole di due utenti e un video.",
+  "proof.title": "Cosa dice chi lo usa ogni giorno",
   "proof.video": "Video su YouTube",
   "proof.videoLanguage": "In portoghese",
   "proof.numbers": "Numeri misurati",
@@ -188,9 +187,10 @@ const home = {
   "proof.bluetooth": "Bluetooth",
   "review.source": "Fonte",
 
-  "get.title": "Entrambe le metà, dalla versione {version}.",
+  "get.title":
+    "Scarica Edgepad {version}: un’app per il portatile, una per il telefono.",
   "get.lede":
-    "Installale sempre entrambe dalla stessa versione: le due si rifiutano allo scambio iniziale quando le versioni del protocollo differiscono, e lo segnalano. Questa versione parla il protocollo {protocol}.",
+    "Installa sempre entrambe dalla stessa versione. Se sono diverse, Edgepad ti dice quale aggiornare.",
   "get.laptop": "Portatile",
   "get.laptopRequirement": "Windows 10 2004+",
   "get.laptopStep1":
@@ -210,7 +210,7 @@ const home = {
   "get.phoneStep3": "Aprilo, tocca il portatile e l'area di controllo è lì.",
   "get.testingTitle": "Mac e Linux sono ancora in fase di test. Usali a tuo rischio.",
   "get.testingBody":
-    "L'app Windows è quella che è stata eseguita su un portatile reale. L'app Mac è stata compilata e testata con unit test in CI, mentre l'app Linux non è ancora stata vista funzionare su un portatile Linux. Aspettati qualche spigolo e segnala ciò che trovi. Su Mac la metà portatile è {mac}; macOS la blocca al primo avvio, quindi scegli Apri comunque in Impostazioni di Sistema > Privacy e sicurezza. Su Linux è {linux}{arm}, installata con sudo ./install.sh.",
+    "L'app Windows è quella che è stata eseguita su un portatile reale. L'app Mac è stata compilata e testata con unit test in CI, mentre l'app Linux non è ancora stata vista funzionare su un portatile Linux. Aspettati qualche spigolo e segnala ciò che trovi. Su Mac l'app per il portatile è {mac}; macOS la blocca al primo avvio, quindi scegli Apri comunque in Impostazioni di Sistema > Privacy e sicurezza. Su Linux è {linux}{arm}, installata con sudo ./install.sh.",
   "get.testingArm": " (o {file} su una macchina ARM)",
   "get.testingSteps": "Passaggi di installazione per Mac e Linux",
   "get.windows": "Scarica per Windows",
@@ -218,7 +218,7 @@ const home = {
   "get.all": "Tutti i download",
   "get.guide": "Guida completa all'installazione",
   "get.free":
-    "Gratuito e con licenza MIT. Non c'è nessun account da creare, nessun server da raggiungere e nulla viene inviato: entrambe le metà sono nel repository e la versione viene compilata da GitHub Actions.",
+    "Gratuito e con licenza MIT. Non c'è nessun account da creare, nessun server da raggiungere e nulla viene inviato: entrambe le app sono nel repository e la versione viene compilata da GitHub Actions.",
   "hero.sub":
     "Edgepad trasforma un telefono Android in touchpad, telecomando multimediale e pannello di controllo per il tuo portatile Windows, Mac o Linux.",
   "hero.demo": "Guarda la demo",
@@ -228,11 +228,6 @@ const home = {
     "I due si associano una volta e poi parlano con un collegamento diretto. Wi-Fi e USB sono facoltativi e servono solo per schermi e fotocamere; niente account, server o telemetria, con licenza MIT.",
   "review.rating": "{rating} su 5",
   "feature.screen.title": "Lo schermo del portatile sul telefono",
-  "feature.screen.body":
-    "Guardalo e toccalo via Wi-Fi o USB, da un portatile Windows o Mac, o Linux su X11. Un portatile bloccato non viene mai mostrato.",
-  "feature.phoneScreen.title": "Lo schermo del telefono sul portatile",
-  "feature.phoneScreen.body":
-    "Via Wi-Fi o USB, su un portatile Windows. Android chiede ogni volta, e il controllo dal portatile è disattivato finché non lo attivi.",
   "feature.webcam.title": "Il telefono come webcam",
   "feature.webcam.body":
     "Via Wi-Fi o USB, su Windows 10 e 11: scegli Edgepad Camera in Zoom, Meet, Teams o OBS. L’app Fotocamera di Windows la mostra solo su Windows 11.",
@@ -254,6 +249,10 @@ const home = {
   "proof.phoneApp": "L’app del telefono",
   "proof.phoneAppValue":
     "si apre in circa 0,22 s e usa 51–65 MB di memoria mentre è connessa",
+  "demo.earlier": "Il video mostra una versione precedente di Edgepad.",
+  "feature.screens.title": "Schermi, nei due sensi",
+  "feature.screens.body":
+    "Guarda e tocca lo schermo del portatile sul telefono (Windows, Mac o Linux su X11), oppure mostra lo schermo del telefono su un portatile Windows, via Wi-Fi o USB. Un portatile bloccato non viene mai mostrato. Android lo chiede ogni volta, e il controllo dal portatile resta spento finché non lo attivi.",
 } satisfies Record<keyof typeof en, string>;
 
 export default home;
