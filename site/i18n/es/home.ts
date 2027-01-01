@@ -253,7 +253,7 @@ const home = {
   "feature.screens.title": "Pantallas, en ambos sentidos",
   "feature.screens.body":
     "Mira y toca la pantalla de la laptop en el teléfono (Windows, Mac o Linux con X11), o muestra la pantalla del teléfono en una laptop con Windows, por Wi-Fi o USB. Una laptop bloqueada nunca se muestra. Android pregunta cada vez, y el control desde la laptop está apagado hasta que lo actives.",
-  "feature.remote.title": "Minimando desde la notificación",
+  "feature.remote.title": "Mini mando desde la notificación",
   "feature.remote.body":
     "Toca «Mando» en la notificación: multimedia, volumen y un panel táctil sobre cualquier app.",
   "feature.autoKeyboard.title": "Teclado que se abre solo",
