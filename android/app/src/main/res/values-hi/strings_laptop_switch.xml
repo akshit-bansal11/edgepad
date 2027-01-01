@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What to turn on, and where, when the laptop says one of its switches is off. The paths are the laptop menus own words. -->
+<resources>
+  <string name="laptop_turn_on">अपने लैपटॉप पर Edgepad में चालू करें: %1$s</string>
+  <string name="ai_off_surface">लैपटॉप पर AI टूल बंद हैं</string>
+  <string name="path_stats">इंटीग्रेशन &gt; आँकड़े…</string>
+  <string name="path_ai">इंटीग्रेशन &gt; डेवलपर्स के लिए…</string>
+  <string name="path_stats_linux">इंटीग्रेशन &gt; आँकड़े…</string>
+  <string name="path_ai_linux">इंटीग्रेशन &gt; डेवलपर्स के लिए…</string>
+  <string name="path_stats_mac">इंटीग्रेशन &gt; आँकड़े…</string>
+  <string name="path_ai_mac">इंटीग्रेशन &gt; डेवलपर्स के लिए…</string>
+  <string name="path_clipboard">क्लिपबोर्ड &gt; क्लिपबोर्ड शेयर करें</string>
+  <string name="path_clipboard_linux">क्लिपबोर्ड &gt; क्लिपबोर्ड शेयर करें</string>
+  <string name="path_clipboard_mac">क्लिपबोर्ड &gt; क्लिपबोर्ड शेयर करें</string>
+  <string name="path_laptop_notify">सूचनाएँ &gt; लैपटॉप की सूचनाएँ फ़ोन पर भेजें</string>
+  <string name="path_laptop_notify_linux">सेटिंग्स &gt; फ़ोन पर सूचनाएँ दिखाएँ</string>
+  <string name="path_phone_notify">सूचनाएँ &gt; फ़ोन की सूचनाएँ दिखाएँ</string>
+  <string name="path_phone_notify_linux">सेटिंग्स &gt; फ़ोन की सूचनाएँ दिखाएँ</string>
+  <string name="path_phone_notify_mac">सेटिंग्स &gt; फ़ोन की सूचनाएँ दिखाएँ</string>
+</resources>

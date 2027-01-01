@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What to turn on, and where, when the laptop says one of its switches is off. The paths are the laptop menus own words. -->
+<resources>
+  <string name="laptop_turn_on">Auf deinem Laptop in Edgepad einschalten: %1$s</string>
+  <string name="ai_off_surface">KI-Tools sind auf deinem Laptop aus</string>
+  <string name="path_stats">Integrationen &gt; Statistik…</string>
+  <string name="path_ai">Integrationen &gt; Für Entwickler…</string>
+  <string name="path_stats_linux">Integrationen &gt; Statistik…</string>
+  <string name="path_ai_linux">Integrationen &gt; Für Entwickler…</string>
+  <string name="path_stats_mac">Integrationen &gt; Statistik…</string>
+  <string name="path_ai_mac">Integrationen &gt; Für Entwickler…</string>
+  <string name="path_clipboard">Zwischenablage &gt; Zwischenablage teilen</string>
+  <string name="path_clipboard_linux">Zwischenablage &gt; Zwischenablage teilen</string>
+  <string name="path_clipboard_mac">Zwischenablage &gt; Zwischenablage teilen</string>
+  <string name="path_laptop_notify">Benachrichtigungen &gt; Laptop-Benachrichtigungen ans Handy senden</string>
+  <string name="path_laptop_notify_linux">Einstellungen &gt; Benachrichtigungen auf dem Handy anzeigen</string>
+  <string name="path_phone_notify">Benachrichtigungen &gt; Benachrichtigungen vom Handy anzeigen</string>
+  <string name="path_phone_notify_linux">Einstellungen &gt; Handy-Benachrichtigungen anzeigen</string>
+  <string name="path_phone_notify_mac">Einstellungen &gt; Handy-Benachrichtigungen anzeigen</string>
+</resources>

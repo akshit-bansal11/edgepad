@@ -238,14 +238,16 @@ class WidgetPainter private constructor(
         return cardsOf(slot, state.stats)
     }
 
-    /** The line that stats are off on the laptop, when it said so; otherwise nothing. True when the picture changed. */
+    /** The line that [feature] is off on the laptop, when it said so; otherwise nothing. True when the picture changed. */
     private fun without(
         slot: WidgetSlot,
         state: LaptopState,
+        feature: Feature = Feature.STATS,
+        words: Int = R.string.stats_off_surface,
     ): Boolean {
         // Connected is what having a reason means: a lost link clears them.
-        if (state.unavailable[Feature.STATS.token] != UnavailableReason.OFF) return hide(slot)
-        val line = context.getString(R.string.stats_off_surface)
+        if (state.unavailable[feature.token] != UnavailableReason.OFF) return hide(slot)
+        val line = context.getString(words)
         val changed = slot.empty || slot.note != line
         slot.empty = false
         slot.note = line
@@ -347,7 +349,8 @@ class WidgetPainter private constructor(
                 .mapNotNull { (agent, _) ->
                     AiWindows.pick(state.limits.filter { it.agent == agent }, WEEK)?.let { agent to it }
                 }
-        val (agent, pick) = found.firstOrNull() ?: return hide(slot)
+        val (agent, pick) =
+            found.firstOrNull() ?: return without(slot, state, Feature.CLAUDE, R.string.ai_off_surface)
         val other = found.getOrNull(1)?.second
         val short = slot.ai[WidgetSlot.AI_SHORT]
         val week = slot.ai[WidgetSlot.AI_WEEK]

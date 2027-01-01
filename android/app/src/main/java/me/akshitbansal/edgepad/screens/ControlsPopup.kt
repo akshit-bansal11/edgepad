@@ -811,7 +811,7 @@ class ControlsPopup(
         if (bluetooth()) R.string.display_needs_network else reasonText(reason ?: UnavailableReason.UNSUPPORTED)
 
     private fun dashNote(reason: UnavailableReason?): Int =
-        if (reason == null) R.string.controls_dash_off else reasonText(reason)
+        if (reason == null || reason == UnavailableReason.OFF) R.string.controls_dash_off else reasonText(reason)
 }
 
 /**

@@ -20,7 +20,7 @@
   <string name="sys_up">Yükleme</string>
   <string name="sys_free">%1$s boş</string>
   <string name="sys_nearly_full">Neredeyse dolu</string>
-  <string name="sys_off">Dizüstü bilgisayarınızdaki Edgepad\'den açın: Entegrasyonlar > İstatistik…</string>
+  <string name="sys_off">Dizüstü bilgisayarınızdaki Edgepad menüsünden sistem istatistiklerini açın.</string>
   <string name="stats_off_surface">Dizüstü bilgisayarınızda istatistikler kapalı</string>
   <!-- Not translated: a dash in every locale. -->
   <string name="ai_win_week">Hafta</string>

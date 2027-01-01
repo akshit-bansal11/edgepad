@@ -27,8 +27,10 @@ import me.akshitbansal.edgepad.MainActivity.Screen
 import me.akshitbansal.edgepad.gamepad.GamepadLayout
 import me.akshitbansal.edgepad.gamepad.layoutLabel
 import me.akshitbansal.edgepad.link.CaptureInbox
+import me.akshitbansal.edgepad.link.LaptopFollowers
 import me.akshitbansal.edgepad.link.LaptopSwitch
 import me.akshitbansal.edgepad.protocol.CaptureTarget
+import me.akshitbansal.edgepad.protocol.DeviceOs
 import me.akshitbansal.edgepad.protocol.Feature
 import me.akshitbansal.edgepad.screens.AppLanguages
 import me.akshitbansal.edgepad.screens.AppearanceScreen
@@ -74,7 +76,6 @@ import android.provider.Settings as SystemSettings
 // The one definition of every setting's control, used by its page and by the search alike.
 
 private const val PERCENT = 100
-private const val FOLLOW_MS = 1_000L
 private const val NO_DIAL = "—"
 
 /** The laser's glow preview beside its size slider: a slice of the laptop's screen, 5 by 3. */
@@ -102,8 +103,6 @@ internal fun MainActivity.settingView(
     val control = settingControl(def, hooks) ?: return null
     // The one place a setting's control is built, for its page and the search alike.
     if (givesMore(def.key)) Consents.guard(control, Consent.SETTING)
-    // Here, not in the control, so the search gets it too.
-    if (def.overlay == Overlay.STATS || def.overlay == Overlay.NETWORK) return followStats(control as Switch)
     val reason = (if (def.needsLaptop) missing(def.key) else null) ?: return control
     ui.enable(control, false)
     return LinearLayout(this).apply {
@@ -113,45 +112,63 @@ internal fun MainActivity.settingView(
     }
 }
 
-/**
- * [toggle] over the line that says the laptop's system stats are off. Off there, it cannot be switched on but can still
- * be switched off. Looked at again every second while shown, to follow the laptop's switch.
- */
-private fun MainActivity.followStats(toggle: Switch): View {
-    val line = ui.secondary("").apply { setPadding(0, 0, 0, ui.dp(Space.S)) }
-    val column =
-        LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            addView(toggle)
-            addView(line)
-        }
+/** What the laptop's switch says of one row, and the line to show when it is off there. */
+private class LaptopRow(
+    val switch: () -> LaptopSwitch,
+    val windows: Int,
+    val linux: Int = windows,
+    val mac: Int = windows,
+)
 
-    fun show() {
-        val reason =
-            when (LaptopSwitch.of(connected, state.features, state.unavailable, Feature.STATS)) {
-                LaptopSwitch.OFF -> R.string.sys_off
-                LaptopSwitch.UNSUPPORTED -> R.string.unavailable_unsupported
-                LaptopSwitch.ON, LaptopSwitch.UNKNOWN -> null
-            }
-        line.visibility = if (reason == null) View.GONE else View.VISIBLE
-        val text = reason?.let { ui.string(it) }.orEmpty()
-        if (line.text.toString() != text) line.text = text
-        ui.enable(toggle, reason == null || toggle.isChecked)
-    }
-    val follow =
-        object : Runnable {
-            override fun run() {
-                show()
-                column.postDelayed(this, FOLLOW_MS)
-            }
+private fun MainActivity.named(feature: Feature): () -> LaptopSwitch =
+    { LaptopSwitch.of(connected, state.features, state.unavailable, feature) }
+
+/**
+ * [toggle], shown as [content], over the line that says why the laptop cannot do this now. Shut, it cannot be switched
+ * on but can still be switched off. Here, not in a page, so the settings search gets it too.
+ */
+private fun MainActivity.laptopRow(
+    toggle: Switch,
+    row: LaptopRow,
+    content: View = toggle,
+): View {
+    val line =
+        ui.secondary("").apply {
+            setPadding(0, 0, 0, ui.dp(Space.S))
+            accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
         }
+    val column = column(content, line)
+    val show: () -> Unit = {
+        val switch = row.switch()
+        val text =
+            when (switch) {
+                LaptopSwitch.OFF -> {
+                    val path =
+                        when (state.os) {
+                            DeviceOs.LINUX -> row.linux
+                            DeviceOs.MACOS -> row.mac
+                            DeviceOs.WINDOWS, null -> row.windows
+                        }
+                    ui.string(R.string.laptop_turn_on, ui.string(path))
+                }
+
+                LaptopSwitch.UNSUPPORTED -> {
+                    ui.string(R.string.unavailable_unsupported)
+                }
+
+                LaptopSwitch.ON, LaptopSwitch.UNKNOWN -> {
+                    ""
+                }
+            }
+        line.visibility = if (text.isEmpty()) View.GONE else View.VISIBLE
+        if (line.text.toString() != text) line.text = text
+        ui.enable(toggle, !switch.shuts(toggle.isChecked))
+    }
     column.addOnAttachStateChangeListener(
         object : View.OnAttachStateChangeListener {
-            override fun onViewAttachedToWindow(v: View) = follow.run()
+            override fun onViewAttachedToWindow(v: View) = LaptopFollowers.add(show)
 
-            override fun onViewDetachedFromWindow(v: View) {
-                column.removeCallbacks(follow)
-            }
+            override fun onViewDetachedFromWindow(v: View) = LaptopFollowers.remove(show)
         },
     )
     show()
@@ -215,11 +232,21 @@ private fun MainActivity.settingControl(
         }
 
         SettingKey.CLIPBOARD -> {
-            ui.toggle(label, settings.clipboardSync, Tiles.CLIPBOARD) {
-                settings.clipboardSync = it
-                shareClipboard()
-                syncService()
-            }
+            val toggle =
+                ui.toggle(label, settings.clipboardSync, Tiles.CLIPBOARD) {
+                    settings.clipboardSync = it
+                    shareClipboard()
+                    syncService()
+                    LaptopFollowers.changed()
+                }
+            val row =
+                LaptopRow(
+                    named(Feature.CLIPBOARD),
+                    R.string.path_clipboard,
+                    R.string.path_clipboard_linux,
+                    R.string.path_clipboard_mac,
+                )
+            laptopRow(toggle, row)
         }
 
         SettingKey.LAPTOP_NOTIFICATIONS -> {
@@ -232,8 +259,15 @@ private fun MainActivity.settingControl(
                     settings.notifyForward = it
                     notifyChanged(it)
                     blocked.refresh()
+                    LaptopFollowers.changed()
                 }
-            column(toggle, blocked.view)
+            val row =
+                LaptopRow(
+                    named(Feature.NOTIFY),
+                    R.string.path_laptop_notify,
+                    R.string.path_laptop_notify_linux,
+                )
+            laptopRow(toggle, row, column(toggle, blocked.view))
         }
 
         SettingKey.PHONE_NOTIFICATIONS -> {
@@ -246,8 +280,16 @@ private fun MainActivity.settingControl(
                     settings.phoneNotify = it
                     phoneNotifyChanged(it)
                     noAccess.refresh()
+                    LaptopFollowers.changed()
                 }
-            column(toggle, noAccess.view)
+            val row =
+                LaptopRow(
+                    named(Feature.PHONE_NOTIFY),
+                    R.string.path_phone_notify,
+                    R.string.path_phone_notify_linux,
+                    R.string.path_phone_notify_mac,
+                )
+            laptopRow(toggle, row, column(toggle, noAccess.view))
         }
 
         SettingKey.PHONE_CAMERA -> {
@@ -382,9 +424,12 @@ private fun MainActivity.settingControl(
 
         SettingKey.OVERLAY -> {
             def.overlay?.takeIf { it in Overlay.shown(developerOn()) }?.let { overlay ->
-                ui.toggle(label, settings.overlayOn(overlay), Tiles.overlay(overlay)) {
-                    settings.setOverlayOn(overlay, it)
-                }
+                val toggle =
+                    ui.toggle(label, settings.overlayOn(overlay), Tiles.overlay(overlay)) {
+                        settings.setOverlayOn(overlay, it)
+                        LaptopFollowers.changed()
+                    }
+                overlayRow(toggle, overlay)
             }
         }
 
@@ -700,6 +745,39 @@ private fun MainActivity.settingControl(
         }
     }
 }
+
+/** The overlays whose data the laptop has a switch for follow it; the rest are the toggle alone. */
+private fun MainActivity.overlayRow(
+    toggle: Switch,
+    overlay: Overlay,
+): View =
+    when (overlay) {
+        Overlay.STATS, Overlay.NETWORK -> {
+            val row =
+                LaptopRow(
+                    named(Feature.STATS),
+                    R.string.path_stats,
+                    R.string.path_stats_linux,
+                    R.string.path_stats_mac,
+                )
+            laptopRow(toggle, row)
+        }
+
+        Overlay.AI -> {
+            val row =
+                LaptopRow(
+                    { LaptopSwitch.ai(connected, state.features, state.unavailable) },
+                    R.string.path_ai,
+                    R.string.path_ai_linux,
+                    R.string.path_ai_mac,
+                )
+            laptopRow(toggle, row)
+        }
+
+        else -> {
+            toggle
+        }
+    }
 
 private fun MainActivity.column(vararg views: View): View =
     LinearLayout(this).apply {

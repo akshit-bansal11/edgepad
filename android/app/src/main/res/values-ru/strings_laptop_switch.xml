@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What to turn on, and where, when the laptop says one of its switches is off. The paths are the laptop menus own words. -->
+<resources>
+  <string name="laptop_turn_on">Включите в Edgepad на ноутбуке: %1$s</string>
+  <string name="ai_off_surface">ИИ-инструменты выключены на ноутбуке</string>
+  <string name="path_stats">Интеграции &gt; Статистика…</string>
+  <string name="path_ai">Интеграции &gt; Для разработчиков…</string>
+  <string name="path_stats_linux">Интеграции &gt; Статистика…</string>
+  <string name="path_ai_linux">Интеграции &gt; Для разработчиков…</string>
+  <string name="path_stats_mac">Интеграции &gt; Статистика…</string>
+  <string name="path_ai_mac">Интеграции &gt; Для разработчиков…</string>
+  <string name="path_clipboard">Буфер обмена &gt; Общий буфер обмена</string>
+  <string name="path_clipboard_linux">Буфер обмена &gt; Общий буфер обмена</string>
+  <string name="path_clipboard_mac">Буфер обмена &gt; Общий буфер обмена</string>
+  <string name="path_laptop_notify">Уведомления &gt; Отправлять уведомления ноутбука на телефон</string>
+  <string name="path_laptop_notify_linux">Настройки &gt; Показывать уведомления на телефоне</string>
+  <string name="path_phone_notify">Уведомления &gt; Показывать уведомления телефона</string>
+  <string name="path_phone_notify_linux">Настройки &gt; Показывать уведомления с телефона</string>
+  <string name="path_phone_notify_mac">Настройки &gt; Показывать уведомления телефона</string>
+</resources>

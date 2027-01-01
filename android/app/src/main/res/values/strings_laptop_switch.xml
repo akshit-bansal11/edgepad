@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What to turn on, and where, when the laptop says one of its switches is off. The paths are the laptop menus own words. -->
+<resources>
+  <string name="laptop_turn_on">Turn on in Edgepad on your laptop: %1$s</string>
+  <string name="ai_off_surface">AI tools are off on your laptop</string>
+  <string name="path_stats">Integrations &gt; Stats…</string>
+  <string name="path_ai">Integrations &gt; For developers…</string>
+  <string name="path_stats_linux">Integrations &gt; Stats…</string>
+  <string name="path_ai_linux">Integrations &gt; For developers…</string>
+  <string name="path_stats_mac">Integrations &gt; Stats…</string>
+  <string name="path_ai_mac">Integrations &gt; For developers…</string>
+  <string name="path_clipboard">Clipboard &gt; Share clipboard</string>
+  <string name="path_clipboard_linux">Clipboard &gt; Share clipboard</string>
+  <string name="path_clipboard_mac">Clipboard &gt; Share clipboard</string>
+  <string name="path_laptop_notify">Notifications &gt; Send laptop notifications to phone</string>
+  <string name="path_laptop_notify_linux">Settings &gt; Show notifications on the phone</string>
+  <string name="path_phone_notify">Notifications &gt; Show phone notifications</string>
+  <string name="path_phone_notify_linux">Settings &gt; Show phone notifications</string>
+  <string name="path_phone_notify_mac">Settings &gt; Show phone notifications</string>
+</resources>

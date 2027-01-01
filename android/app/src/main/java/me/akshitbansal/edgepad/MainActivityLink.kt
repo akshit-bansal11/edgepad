@@ -16,6 +16,7 @@ import me.akshitbansal.edgepad.link.BluetoothTransport
 import me.akshitbansal.edgepad.link.CaptureInbox
 import me.akshitbansal.edgepad.link.Laptop
 import me.akshitbansal.edgepad.link.LaptopConnections
+import me.akshitbansal.edgepad.link.LaptopFollowers
 import me.akshitbansal.edgepad.link.LaptopLink
 import me.akshitbansal.edgepad.link.LinkTransport
 import me.akshitbansal.edgepad.link.OlderHalf
@@ -69,6 +70,7 @@ internal fun MainActivity.linkConnecting(laptop: Laptop) {
 }
 
 internal fun MainActivity.linkConnected(laptop: Laptop) {
+    LaptopFollowers.changed()
     val first = saved.none { it.id == laptop.target.key }
     remember(laptop)
     syncService()
@@ -180,6 +182,9 @@ internal fun MainActivity.linkFrame(
         val preview = window.decorView.findViewWithTag<DialPreview>(DialPreview.TAG)
         laptop.state.level(ControlId.VOLUME)?.let { preview?.level = it.toFloat() }
     }
+    if (frame is Frame.Text && (frame.kind == TextKind.FEATURES.id || frame.kind == TextKind.UNAVAILABLE.id)) {
+        LaptopFollowers.changed()
+    }
     surface?.stateChanged()
     blockedCard?.refresh()
     floating?.takeIf { it.isShown }?.stateChanged()
@@ -289,6 +294,7 @@ internal fun MainActivity.linkClosed(
     laptop: Laptop,
     closure: LaptopLink.Closure,
 ) {
+    LaptopFollowers.changed()
     refreshBlobLinks()
     syncService()
     refreshBatteries()

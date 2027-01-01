@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What to turn on, and where, when the laptop says one of its switches is off. The paths are the laptop menus own words. -->
+<resources>
+  <string name="laptop_turn_on">在笔记本电脑的 Edgepad 中开启：%1$s</string>
+  <string name="ai_off_surface">笔记本电脑上的 AI 工具已关闭</string>
+  <string name="path_stats">集成 &gt; 统计…</string>
+  <string name="path_ai">集成 &gt; 开发者…</string>
+  <string name="path_stats_linux">集成 &gt; 统计…</string>
+  <string name="path_ai_linux">集成 &gt; 开发者…</string>
+  <string name="path_stats_mac">集成 &gt; 统计…</string>
+  <string name="path_ai_mac">集成 &gt; 开发者…</string>
+  <string name="path_clipboard">剪贴板 &gt; 共享剪贴板</string>
+  <string name="path_clipboard_linux">剪贴板 &gt; 共享剪贴板</string>
+  <string name="path_clipboard_mac">剪贴板 &gt; 共享剪贴板</string>
+  <string name="path_laptop_notify">通知 &gt; 将笔记本通知发送到手机</string>
+  <string name="path_laptop_notify_linux">设置 &gt; 在手机上显示通知</string>
+  <string name="path_phone_notify">通知 &gt; 显示手机通知</string>
+  <string name="path_phone_notify_linux">设置 &gt; 显示手机通知</string>
+  <string name="path_phone_notify_mac">设置 &gt; 显示手机通知</string>
+</resources>

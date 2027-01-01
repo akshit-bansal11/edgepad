@@ -20,7 +20,7 @@
   <string name="sys_up">上传</string>
   <string name="sys_free">剩余 %1$s</string>
   <string name="sys_nearly_full">即将写满</string>
-  <string name="sys_off">在笔记本电脑的 Edgepad 中开启：集成 > 统计…</string>
+  <string name="sys_off">在笔记本电脑的 Edgepad 菜单中开启系统统计。</string>
   <string name="stats_off_surface">笔记本电脑上的统计已关闭</string>
   <!-- Not translated: a dash in every locale. -->
   <string name="ai_win_week">周</string>

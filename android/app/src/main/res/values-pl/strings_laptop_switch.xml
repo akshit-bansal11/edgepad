@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What to turn on, and where, when the laptop says one of its switches is off. The paths are the laptop menus own words. -->
+<resources>
+  <string name="laptop_turn_on">Włącz w Edgepad na laptopie: %1$s</string>
+  <string name="ai_off_surface">Narzędzia AI są wyłączone na laptopie</string>
+  <string name="path_stats">Integracje &gt; Statystyki…</string>
+  <string name="path_ai">Integracje &gt; Dla programistów…</string>
+  <string name="path_stats_linux">Integracje &gt; Statystyki…</string>
+  <string name="path_ai_linux">Integracje &gt; Dla programistów…</string>
+  <string name="path_stats_mac">Integracje &gt; Statystyki…</string>
+  <string name="path_ai_mac">Integracje &gt; Dla programistów…</string>
+  <string name="path_clipboard">Schowek &gt; Udostępnij schowek</string>
+  <string name="path_clipboard_linux">Schowek &gt; Udostępnij schowek</string>
+  <string name="path_clipboard_mac">Schowek &gt; Udostępnij schowek</string>
+  <string name="path_laptop_notify">Powiadomienia &gt; Wysyłaj powiadomienia z laptopa na telefon</string>
+  <string name="path_laptop_notify_linux">Ustawienia &gt; Pokazuj powiadomienia na telefonie</string>
+  <string name="path_phone_notify">Powiadomienia &gt; Pokaż powiadomienia z telefonu</string>
+  <string name="path_phone_notify_linux">Ustawienia &gt; Pokazuj powiadomienia z telefonu</string>
+  <string name="path_phone_notify_mac">Ustawienia &gt; Pokazuj powiadomienia z telefonu</string>
+</resources>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What to turn on, and where, when the laptop says one of its switches is off. The paths are the laptop menus own words. -->
+<resources>
+  <string name="laptop_turn_on">노트북의 Edgepad에서 켜세요: %1$s</string>
+  <string name="ai_off_surface">노트북에서 AI 도구가 꺼져 있습니다</string>
+  <string name="path_stats">연동 &gt; 통계…</string>
+  <string name="path_ai">연동 &gt; 개발자용…</string>
+  <string name="path_stats_linux">연동 &gt; 통계…</string>
+  <string name="path_ai_linux">연동 &gt; 개발자용…</string>
+  <string name="path_stats_mac">연동 &gt; 통계…</string>
+  <string name="path_ai_mac">연동 &gt; 개발자용…</string>
+  <string name="path_clipboard">클립보드 &gt; 클립보드 공유</string>
+  <string name="path_clipboard_linux">클립보드 &gt; 클립보드 공유</string>
+  <string name="path_clipboard_mac">클립보드 &gt; 클립보드 공유</string>
+  <string name="path_laptop_notify">알림 &gt; 노트북 알림을 휴대폰으로 보내기</string>
+  <string name="path_laptop_notify_linux">설정 &gt; 휴대폰에 알림 표시</string>
+  <string name="path_phone_notify">알림 &gt; 휴대폰 알림 표시</string>
+  <string name="path_phone_notify_linux">설정 &gt; 휴대폰 알림 표시</string>
+  <string name="path_phone_notify_mac">설정 &gt; 휴대전화 알림 표시</string>
+</resources>

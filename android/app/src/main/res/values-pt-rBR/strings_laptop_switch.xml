@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What to turn on, and where, when the laptop says one of its switches is off. The paths are the laptop menus own words. -->
+<resources>
+  <string name="laptop_turn_on">Ative no Edgepad no seu notebook: %1$s</string>
+  <string name="ai_off_surface">As ferramentas de IA estão desativadas no notebook</string>
+  <string name="path_stats">Integrações &gt; Estatísticas…</string>
+  <string name="path_ai">Integrações &gt; Para desenvolvedores…</string>
+  <string name="path_stats_linux">Integrações &gt; Estatísticas…</string>
+  <string name="path_ai_linux">Integrações &gt; Para desenvolvedores…</string>
+  <string name="path_stats_mac">Integrações &gt; Estatísticas…</string>
+  <string name="path_ai_mac">Integrações &gt; Para desenvolvedores…</string>
+  <string name="path_clipboard">Área de transferência &gt; Compartilhar área de transferência</string>
+  <string name="path_clipboard_linux">Área de transferência &gt; Compartilhar área de transferência</string>
+  <string name="path_clipboard_mac">Área de transferência &gt; Compartilhar área de transferência</string>
+  <string name="path_laptop_notify">Avisos &gt; Enviar notificações do notebook para o celular</string>
+  <string name="path_laptop_notify_linux">Configurações &gt; Mostrar notificações no celular</string>
+  <string name="path_phone_notify">Avisos &gt; Mostrar notificações do celular</string>
+  <string name="path_phone_notify_linux">Configurações &gt; Mostrar notificações do celular</string>
+  <string name="path_phone_notify_mac">Configurações &gt; Mostrar notificações do celular</string>
+</resources>
