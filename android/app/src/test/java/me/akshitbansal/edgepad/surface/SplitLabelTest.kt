@@ -63,13 +63,14 @@ class SplitLabelTest {
         dialHeight: Float,
         value: Float,
         half: Float = HALF,
+        slots: List<Int> = (0 until Perimeter.SLOTS).toList(),
     ): List<Placed> {
         val path = Perimeter(w, h, BEND)
-        val centres = FloatArray(Perimeter.SLOTS) { path.lengthAtSlot(it, half / 2f) }
+        val centres = FloatArray(slots.size) { path.lengthAtSlot(slots[it], half / 2f) }
         val topCentre = path.lengthAt(0.5f)
         val zone = zone(w, h)
-        val after = FloatArray(Perimeter.SLOTS)
-        val before = FloatArray(Perimeter.SLOTS)
+        val after = FloatArray(slots.size)
+        val before = FloatArray(slots.size)
         val keepOut = floatArrayOf(topCentre - zone, topCentre + zone)
         DialSpan.compute(centres, half, path.length, keepOut, 16f, after, before)
         val depth = RulerGeometry.reach(dialHeight) + 5f
@@ -124,6 +125,28 @@ class SplitLabelTest {
                         val box = all[slot].box
                         val clear = box.right <= w / 2 - zone || box.left >= w / 2 + zone
                         assertTrue("slot $slot at $w x $h, length $half, height $dialHeight", clear)
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
+    fun verticalAndHorizontalUnitsStayApartAndOffTheButtons() {
+        for (style in listOf(DialStyle.VERTICAL, DialStyle.HORIZONTAL)) {
+            val slots = (0 until Perimeter.CORNERS).map { style.slotFor(it) }
+            for ((w, h) in screens) {
+                for (half in lengths) {
+                    for (dialHeight in heights) {
+                        val all = units(w, h, dialHeight, HELD, half, slots).map { it.box }
+                        val where = "$style at $w x $h, length $half, height $dialHeight"
+                        for (a in all.indices) {
+                            val box = all[a]
+                            for (b in a + 1 until all.size) assertTrue("$a and $b, $where", !box.meets(all[b]))
+                            for (button in buttons(w, h)) assertTrue("$a and a button, $where", !box.meets(button))
+                            val inside = box.left >= 0 && box.right <= w && box.top >= 0 && box.bottom <= h
+                            assertTrue("$a off screen, $where", inside)
+                        }
                     }
                 }
             }
