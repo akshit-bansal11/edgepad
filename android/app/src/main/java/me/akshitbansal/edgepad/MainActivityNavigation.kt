@@ -3,6 +3,7 @@ package me.akshitbansal.edgepad
 import android.Manifest
 import android.content.Context
 import android.content.pm.ActivityInfo
+import android.content.res.Configuration
 import android.os.Build
 import android.os.SystemClock
 import android.view.View
@@ -753,6 +754,10 @@ internal class GrownFrom(
  */
 private fun MainActivity.reopenControls() {
     val returned = cameBack
+    if (turnPending()) {
+        awaitControls(ControlsWish(returned))
+        return
+    }
     if (shrinking) {
         openControls(returned, arriving = true)
         return
@@ -766,7 +771,60 @@ private fun MainActivity.reopenControls() {
     handler.post(run)
 }
 
+/** Controls, to open once the window has turned: [target] is the tile Back came from. */
+internal class ControlsWish(
+    val target: ControlsPopup.Target?,
+)
+
+/** How long a turn is waited for before Controls opens as the window stands. */
+private const val TURN_WAIT_MS = 1500L
+
+/** Whether the direction asked for, [requested], is still to come. [refusable]: this window may never turn. */
+internal fun waitsForTurn(
+    requested: Int,
+    landscape: Boolean,
+    refusable: Boolean,
+): Boolean =
+    !refusable &&
+        (
+            (requested == ActivityInfo.SCREEN_ORIENTATION_PORTRAIT && landscape) ||
+                (requested == ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE && !landscape)
+        )
+
+private fun MainActivity.turnPending(): Boolean {
+    val config = resources.configuration
+    // From Android 16 a large screen ignores the request, and a split screen always has.
+    val refusable =
+        isInMultiWindowMode ||
+            (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA && config.smallestScreenWidthDp >= TABLET_DP)
+    return waitsForTurn(requestedOrientation, config.orientation == Configuration.ORIENTATION_LANDSCAPE, refusable)
+}
+
+/**
+ * Opens Controls at the first layout in the direction the surface asked for. A turn that rebuilds the activity takes
+ * [wish] along in what is retained.
+ */
+internal fun MainActivity.awaitControls(wish: ControlsWish) {
+    val pad = surface ?: return
+    controlsWish = wish
+    val run =
+        Runnable {
+            reopen = null
+            controlsWish = null
+            if (pad.isAttachedToWindow) openControls(wish.target)
+        }
+    pad.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+        if (reopen === run && !turnPending()) {
+            handler.removeCallbacks(run)
+            handler.post(run)
+        }
+    }
+    reopen = run
+    handler.postDelayed(run, TURN_WAIT_MS)
+}
+
 internal fun MainActivity.cancelReopen() {
+    controlsWish = null
     val waiting = reopen ?: return
     handler.removeCallbacks(waiting)
     reopen = null
@@ -956,7 +1014,9 @@ internal fun MainActivity.stepBack(): Boolean {
             val to = settingsBack()
             goTo(to)
             // Opened from the Controls popup's gear: back lands where the user came from, so it opens again.
-            if (to == Screen.SURFACE && settingsFromControls) surface?.post { openControls() }
+            if (to == Screen.SURFACE && settingsFromControls) {
+                if (turnPending()) awaitControls(ControlsWish(null)) else surface?.post { openControls() }
+            }
         }
 
         // Every screen under Settings goes back to what opened it: Settings itself, or the page above it.

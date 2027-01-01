@@ -87,6 +87,7 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ### Fixed
 
+- **Phone: Back from the keyboard or gamepad opens Controls at the upright screen's width**, not running off its edge.
 - **Phone: the connection notification shows Pause while something plays**, not always Play.
 - **A copy made while the phone's link was down** now reaches the same laptop when it comes back.
 - **The message for a paused pairing** names the right reasons, and that reopening Edgepad on the laptop clears it.

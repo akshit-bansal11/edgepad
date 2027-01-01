@@ -226,6 +226,7 @@ class MainActivity :
         /** An Annotate session kept open behind Settings, and its drawing. */
         val annotating: Boolean,
         val annotateStrokes: Strokes?,
+        val controlsWish: ControlsWish?,
     )
 
     internal val handler = Handler(Looper.getMainLooper())
@@ -390,6 +391,7 @@ class MainActivity :
 
     /** Controls, waiting to open again after Back. */
     internal var reopen: Runnable? = null
+    internal var controlsWish: ControlsWish? = null
 
     /** The popup Back will show, built ahead while a screen opened from a tile is up, and the wait to build it. */
     internal var controlsAhead: Pair<PopupKey, ControlsPopup>? = null
@@ -727,6 +729,7 @@ class MainActivity :
                 else -> Screen.PAIRING
             },
         )
+        retained?.controlsWish?.let(::awaitControls)
         ThemeReveal.play(this, root)
     }
 
@@ -767,6 +770,7 @@ class MainActivity :
             mediaFromFocus,
             annotating,
             annotateStrokes,
+            controlsWish,
         )
 
     override fun onStart() {

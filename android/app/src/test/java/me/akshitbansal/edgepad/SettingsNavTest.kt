@@ -1,5 +1,6 @@
 package me.akshitbansal.edgepad
 
+import android.content.pm.ActivityInfo
 import me.akshitbansal.edgepad.MainActivity.Screen
 import me.akshitbansal.edgepad.screens.SettingPage
 import org.junit.Assert.assertEquals
@@ -54,6 +55,17 @@ class SettingsNavTest {
             assertFalse(it.name, offersAllSettings(it, null))
         }
         assertFalse(offersAllSettings(Screen.SETTINGS, null))
+    }
+
+    @Test
+    fun controlsWaitsOnlyForATurnThatIsStillToCome() {
+        val upright = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+        val sideways = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+        assertTrue(waitsForTurn(upright, landscape = true, refusable = false))
+        assertTrue(waitsForTurn(sideways, landscape = false, refusable = false))
+        assertFalse(waitsForTurn(upright, landscape = false, refusable = false))
+        assertFalse(waitsForTurn(sideways, landscape = true, refusable = false))
+        assertFalse(waitsForTurn(upright, landscape = true, refusable = true))
     }
 
     @Test

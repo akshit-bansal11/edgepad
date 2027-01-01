@@ -602,6 +602,49 @@ else
   skip_phases "needs the new build and the emulator" c-add-by-address c-pair-code c-paired c-connected
 fi
 
+# ---- controls ----
+# The panel lies inside the screen: its window touches neither side.
+panel_inside() { # <check>
+  local w x1 x2
+  read -r w _ <<<"$(phone_screen_size)"
+  if ! wait_until 10 node_shown Controls; then
+    diag "$1"
+    rec FAIL "$1" "Controls is not open"
+    return 1
+  fi
+  read -r x1 _ x2 _ <<<"$(dump | sed 's/<node /\n<node /g' | sed -nE 's/.*bounds="\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\]".*/\1 \2 \3 \4/p' | head -1)"
+  if [ "$x1" -gt 0 ] && [ "$x2" -lt "$w" ]; then rec PASS "$1"; else
+    diag "$1"
+    rec FAIL "$1" "the panel spans $x1-$x2 of a screen $w wide"
+  fi
+}
+node_shown() { node_bounds "$1" | grep -q .; }
+
+if [ "$C_OK" = 1 ]; then
+  adb shell settings put system accelerometer_rotation 0
+  adb shell settings put system user_rotation 0
+  sleep 2
+  read -r X1 Y1 X2 _ <<<"$(surface_bounds)"
+  DPI="$(adb shell wm density | tr -d '\r' | sed -nE 's/.*: ([0-9]+).*/\1/p' | tail -1)"
+  # Controls is the first of the four buttons along the top: 72 dp left of the middle, 60 dp down.
+  adb shell input tap $(((X1 + X2) / 2 - 72 * DPI / 160)) $((Y1 + 60 * DPI / 160))
+  for screen in Keyboard Gamepad; do
+    name="$(echo "$screen" | tr 'A-Z' 'a-z')"
+    if ! tap_text "$screen" "controls-$name"; then
+      rec FAIL "controls-back-$name" "no $screen tile"
+      break
+    fi
+    sleep 4
+    adb shell input keyevent 4
+    sleep 4
+    panel_inside "controls-back-$name" || break
+  done
+  adb shell input keyevent 4
+  sleep 2
+else
+  skip_phases "phase C did not pair" controls-back-keyboard controls-back-gamepad
+fi
+
 # ---- 10. media ----
 if [ "$C_OK" = 1 ]; then
   ffmpeg -loglevel error -f lavfi -i "sine=frequency=440:duration=600" -metadata title="Edgepad E2E Song" \
