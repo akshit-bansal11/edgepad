@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.Context
 import android.content.pm.ActivityInfo
 import android.content.res.Configuration
+import android.graphics.Color
 import android.os.Build
 import android.os.SystemClock
 import android.view.View
@@ -25,6 +26,7 @@ import me.akshitbansal.edgepad.MainActivity.Companion.secure
 import me.akshitbansal.edgepad.MainActivity.Companion.settingsHub
 import me.akshitbansal.edgepad.MainActivity.Companion.showsRtt
 import me.akshitbansal.edgepad.MainActivity.Screen
+import me.akshitbansal.edgepad.blackOrWhite
 import me.akshitbansal.edgepad.gamepad.GamepadLayout
 import me.akshitbansal.edgepad.hid.HidPairing
 import me.akshitbansal.edgepad.link.Laptop
@@ -685,6 +687,7 @@ internal fun MainActivity.goTo(asked: Screen) {
                         onDialHold = this@goTo::openDialPopup,
                     ).also {
                         surface = it
+                        it.onEdgeChanged = { paintBars() }
                         handler.postDelayed({ showWhatsNew() }, WHATS_NEW_DELAY_MS)
                         if (dialsHidden) it.setDialsHidden(true)
                         if (mediaHidden) it.setMediaHidden(true)
@@ -718,25 +721,39 @@ internal fun MainActivity.goTo(asked: Screen) {
     // The bars are see-through over the page, whose own background is the ground, so they take its colour.
     // Left to the default, three-button navigation would lay a translucent scrim over the ground instead.
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) window.isNavigationBarContrastEnforced = false
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-        window.insetsController?.let { bars ->
-            val light =
-                WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or
-                    WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
-            bars.setSystemBarsAppearance(if (ui.palette.dark) 0 else light, light)
-        }
-    } else {
-        // Android 10: the same two light-bar flags, set on the decor's own visibility without losing
-        // the layout flags fillCutout and hideBars add.
-        window.setLegacyBarAppearance(ui.palette.dark)
-    }
     // Every screen hides the bars; an edge swipe shows them for a moment (see hideBars). The trackpad surface keeps
     // the navigation bar when that is on, and everything drawn over it moves clear of it.
     keepNavigationBar = next == Screen.SURFACE && settings.navigationButtons
     window.fillCutout()
     window.hideBars()
+    paintBars()
     padForNavigationBar(root, keepNavigationBar)
     updateBack()
+}
+
+/**
+ * The system bars' icons, and the strip behind a kept navigation bar: the trackpad's background there, black in
+ * blackout, and the theme's ground everywhere else.
+ */
+private fun MainActivity.paintBars() {
+    val edge = surface?.takeIf { keepNavigationBar }?.edgeColour
+    // Android 15 shows the root through the bar; before it the bar has a colour of its own.
+    root.setBackgroundColor(edge ?: Color.TRANSPARENT)
+    @Suppress("DEPRECATION")
+    window.navigationBarColor = edge ?: ui.palette.background
+    val dark = if (edge == null) ui.palette.dark else blackOrWhite(intArrayOf(edge)) == Color.WHITE
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+        window.insetsController?.let { bars ->
+            val light =
+                WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or
+                    WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
+            bars.setSystemBarsAppearance(if (dark) 0 else light, light)
+        }
+    } else {
+        // Android 10: the same two light-bar flags, set on the decor's own visibility without losing
+        // the layout flags fillCutout and hideBars add.
+        window.setLegacyBarAppearance(dark)
+    }
 }
 
 /** A screen that was opened from a Controls tile: which tile, where it was, and the size of the stage then. */

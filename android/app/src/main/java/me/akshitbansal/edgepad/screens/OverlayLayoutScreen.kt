@@ -17,6 +17,7 @@ import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.RGB_MASK
 import me.akshitbansal.edgepad.Settings
 import me.akshitbansal.edgepad.Space
+import me.akshitbansal.edgepad.ThemeColours
 import me.akshitbansal.edgepad.Type
 import me.akshitbansal.edgepad.buzz
 import me.akshitbansal.edgepad.cornerRadius
@@ -312,7 +313,7 @@ object OverlayLayoutScreen {
                 faded(inks.ink),
                 faded(inks.accent),
                 faded(inks.dim),
-                faded(palette.danger),
+                faded(if (backdrop.isDark) ThemeColours.DARK_DANGER else ThemeColours.LIGHT_DANGER),
             )
         private var topShift = 0f
         private val sampleBattery =

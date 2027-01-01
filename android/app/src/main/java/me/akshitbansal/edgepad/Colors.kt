@@ -22,6 +22,8 @@ object ThemeColours {
     const val DARK_ACCENT = 0xFF4DA3FF.toInt()
     const val DARK_ON_ACCENT = 0xFF0B1A2E.toInt()
     const val LIGHT_ACCENT = 0xFF0068D6.toInt()
+    const val DARK_DANGER = 0xFFFF6961.toInt()
+    const val LIGHT_DANGER = 0xFFD70015.toInt()
 }
 
 /** What a mark or a control needs against what is behind it (WCAG 2.2 SC 1.4.11). */

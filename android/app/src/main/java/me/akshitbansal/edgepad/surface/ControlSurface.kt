@@ -33,6 +33,7 @@ import me.akshitbansal.edgepad.Sounds
 import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.ThemeColours
 import me.akshitbansal.edgepad.Type
+import me.akshitbansal.edgepad.blackOrWhite
 import me.akshitbansal.edgepad.buzz
 import me.akshitbansal.edgepad.link.LaptopState
 import me.akshitbansal.edgepad.link.Output
@@ -554,8 +555,21 @@ class ControlSurface(
     // The two drag buttons' label, in the ink while at rest and the accent's own contrast colour while held.
     internal val dragPaint = TextPaint(captionPaint).apply { color = ink }
 
-    // Low is the theme's red even under a control colour the user chose, so it is never tinted through it.
-    internal val strip = BatteryStrip(context, ink, accent, dim, palette.danger)
+    // Low is red even under a control colour the user chose, the red made for the background it is on.
+    internal val strip =
+        BatteryStrip(
+            context,
+            ink,
+            accent,
+            dim,
+            if (backdrop.isDark) ThemeColours.DARK_DANGER else ThemeColours.LIGHT_DANGER,
+        )
+
+    /** The colour behind the navigation bar, when it is kept: the background's, black in blackout. */
+    internal val edgeColour: Int get() = if (dark) Color.BLACK else backdrop.edgeColour
+
+    /** [edgeColour] changed: blackout began or ended. */
+    internal var onEdgeChanged: (() -> Unit)? = null
 
     /** While the battery list is open the strip is in it, not here. */
     internal var stripHidden = false
@@ -834,6 +848,7 @@ class ControlSurface(
         // The Controls popup holds the focus while it is open; going dark under it would dim what is being read.
         if (!hasWindowFocus()) return
         dark = true
+        onEdgeChanged?.invoke()
         brightness(WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_OFF)
         invalidate()
     }
@@ -842,6 +857,7 @@ class ControlSurface(
         removeCallbacks(goDark)
         if (!dark) return
         dark = false
+        onEdgeChanged?.invoke()
         brightness(WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE)
         invalidate()
     }
@@ -1056,13 +1072,9 @@ internal class SurfaceInks(
     /** Whether the user's own control colour is what is drawn. */
     val custom = chosen != null
     val ink =
-        chosen ?: when {
-            backdrop.themed -> palette.ink
-            backdrop.isDark -> Color.WHITE
-            else -> Color.BLACK
-        }
-    val accent =
-        chosen ?: when {
+        chosen ?: if (backdrop.themed) palette.ink else blackOrWhite(backdrop.grounds)
+    private val automatic =
+        when {
             backdrop.themed -> palette.accent
 
             // The palette holds only the theme in use; a colour, gradient or image picks by its own lightness.
@@ -1070,9 +1082,12 @@ internal class SurfaceInks(
 
             else -> ThemeColours.LIGHT_ACCENT
         }
+
+    // The theme's accent falls back to the ink where it is under 3:1.
+    val accent = chosen ?: automatic.takeIf { readsOn(it, backdrop.grounds) } ?: ink
     val onAccent =
         when {
-            chosen != null -> if (backdrop.isDark) Color.BLACK else Color.WHITE
+            accent != automatic -> blackOrWhite(intArrayOf(accent))
             backdrop.themed -> palette.onAccent
             backdrop.isDark -> ThemeColours.DARK_ON_ACCENT
             else -> Color.WHITE
