@@ -324,6 +324,7 @@
   <string name="licences_use_svg">Dessine les logos des lecteurs</string>
   <string name="licences_use_zxing">Lit le code QR</string>
   <string name="licences_use_camerax">L’appareil photo</string>
+  <string name="licences_use_remote">La connexion à distance</string>
   <string name="about_sends">Ce téléphone n\'envoie que la recherche de mises à jour vers github.com et une mise à jour que vous choisissez de télécharger. Ce que l\'application pour ordinateur contacte, et quand, est indiqué dans Ce qu’utilise Edgepad.</string>
   <string name="updates_install_failed">La mise à jour n’a pas pu être installée. Téléchargez-la depuis la page de la version et installez-la manuellement.</string>
   <string name="settings_version">Edgepad %1$s · protocole %2$d</string>

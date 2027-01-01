@@ -91,8 +91,16 @@ jobs:
         run: pwsh scripts/check.ps1 -Ci -Only android
       # No key exists on this runner, so the release builds come out unsigned. direct is the GitHub APK, which
       # updates itself; store is the same app with no updater, for F-Droid and IzzyOnDroid.
+      # The direct connection's library, only once the owner turns remote access on.
+      - name: Build the direct connection library
+        if: vars.EDGEPAD_REMOTE == '1'
+        run: |
+          pwsh scripts/build-native.ps1 -Target arm64-v8a
+          pwsh scripts/build-native.ps1 -Target armeabi-v7a
       - name: Build the unsigned APKs
         working-directory: android
+        env:
+          EDGEPAD_REMOTE: ${{ vars.EDGEPAD_REMOTE }}
         run: >
           ./gradlew --no-daemon assembleDirectRelease assembleStoreRelease
           -PversionName="${VERSION:-${GITHUB_REF_NAME#v}}"
@@ -259,6 +267,9 @@ jobs:
           cp target/release/edgepad_camera.dll target/release/edgepad-camera-setup.exe target/release/edgepad-camera-host.exe ../windows/src/Edgepad/Desktop/
       - name: Quality gate
         run: pwsh scripts/check.ps1 -Ci -Only windows
+      - name: Build the direct connection library
+        if: vars.EDGEPAD_REMOTE == '1'
+        run: pwsh scripts/build-native.ps1 -Target win-x64
       # CD-31: the tag is tested as built, the shared library included.
       - name: Shared core gate
         run: pwsh scripts/check.ps1 -Ci -Only core
@@ -268,6 +279,7 @@ jobs:
         run: |
           sh scripts/notices.sh windows/src/Edgepad/packages.lock.json win-x64 windows/src/Edgepad/THIRD-PARTY-NOTICES.txt
           sh scripts/notices-rust.sh windows/src/Edgepad/THIRD-PARTY-NOTICES.txt
+          sh scripts/notices-native.sh windows/src/Edgepad/THIRD-PARTY-NOTICES.txt
       - name: Publish the exe
         shell: pwsh
         run: >

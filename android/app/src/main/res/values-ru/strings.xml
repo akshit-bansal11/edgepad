@@ -330,6 +330,7 @@
   <string name="licences_use_svg">Рисует логотипы плееров</string>
   <string name="licences_use_zxing">Читает QR-код</string>
   <string name="licences_use_camerax">Камера</string>
+  <string name="licences_use_remote">Подключение издалека</string>
   <string name="about_sends">Этот телефон отправляет только проверку обновлений на github.com и обновление, которое вы решите скачать. Куда и когда обращается приложение для ноутбука, перечислено в разделе «Что использует Edgepad».</string>
   <string name="updates_install_failed">Не удалось установить обновление. Скачайте его на странице выпуска и установите вручную.</string>
   <string name="settings_version">Edgepad %1$s · протокол %2$d</string>

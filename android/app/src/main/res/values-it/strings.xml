@@ -324,6 +324,7 @@
   <string name="licences_use_svg">Disegna i loghi dei lettori</string>
   <string name="licences_use_zxing">Legge il codice QR</string>
   <string name="licences_use_camerax">La fotocamera</string>
+  <string name="licences_use_remote">La connessione a distanza</string>
   <string name="about_sends">Questo telefono invia solo il controllo degli aggiornamenti a github.com e un aggiornamento che scegli di scaricare. A cosa si collega l\'app del portatile, e quando, è elencato in Cosa usa Edgepad.</string>
   <string name="updates_install_failed">Impossibile installare l’aggiornamento. Scaricalo dalla pagina di rilascio e installalo a mano.</string>
   <string name="settings_version">Edgepad %1$s · protocollo %2$d</string>

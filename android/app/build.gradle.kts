@@ -31,6 +31,9 @@ android {
         versionCode = versionCodeOf(versionName.orEmpty())
         // Settings shows it; a generated string avoids PackageManager's API-33 split for reading it back.
         resValue("string", "app_version", versionName ?: "")
+        // Remote access: off unless the build sets EDGEPAD_REMOTE=1.
+        val remote = providers.environmentVariable("EDGEPAD_REMOTE").orNull == "1"
+        resValue("bool", "remote_enabled", remote.toString())
         // The Android 9 emulator check in CI (src/androidTest), written on the platform alone: no test library.
         testInstrumentationRunner = "me.akshitbansal.edgepad.SmokeRunner"
     }

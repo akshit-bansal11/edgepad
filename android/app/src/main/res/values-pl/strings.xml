@@ -330,6 +330,7 @@
   <string name="licences_use_svg">Rysuje logo odtwarzaczy</string>
   <string name="licences_use_zxing">Odczytuje kod QR</string>
   <string name="licences_use_camerax">Aparat</string>
+  <string name="licences_use_remote">Połączenie z daleka</string>
   <string name="about_sends">Ten telefon wysyła tylko sprawdzenie aktualizacji do github.com oraz aktualizację, którą sam wybierzesz do pobrania. Z czym łączy się aplikacja na laptopa i kiedy, jest wymienione w sekcji Z czego korzysta Edgepad.</string>
   <string name="updates_install_failed">Nie udało się zainstalować aktualizacji. Pobierz ją ze strony wydania i zainstaluj ręcznie.</string>
   <string name="settings_version">Edgepad %1$s · protokół %2$d</string>
