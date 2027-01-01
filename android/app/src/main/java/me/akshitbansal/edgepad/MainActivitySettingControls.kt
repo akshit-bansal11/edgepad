@@ -53,8 +53,10 @@ import me.akshitbansal.edgepad.screens.choices
 import me.akshitbansal.edgepad.screens.givesMore
 import me.akshitbansal.edgepad.screens.openOver
 import me.akshitbansal.edgepad.screens.segmented
+import me.akshitbansal.edgepad.screens.segmentedFull
 import me.akshitbansal.edgepad.screens.slider
 import me.akshitbansal.edgepad.screens.toggle
+import me.akshitbansal.edgepad.surface.DialStyle
 import me.akshitbansal.edgepad.surface.Overlay
 import me.akshitbansal.edgepad.surface.Perimeter
 import me.akshitbansal.edgepad.surface.Profiles
@@ -380,12 +382,25 @@ private fun MainActivity.settingControl(
             ui.link(label, value, { openSettingsPage(Screen.OVERLAYS) }, tile = Tiles.WIDGETS)
         }
 
-        SettingKey.CORNER_SPLIT -> {
-            ui.toggle(label, settings.splitCorners, Tiles.SPLIT) {
-                if (it) settings.seedSlotsOnce()
-                settings.splitCorners = it
-                splitChanged()
+        SettingKey.DIAL_STYLE -> {
+            val names =
+                listOf(
+                    R.string.corners_title,
+                    R.string.dial_style_vertical,
+                    R.string.dial_style_horizontal,
+                    R.string.dial_style_all,
+                ).map { ui.string(it) }
+            ui.segmentedFull(names, settings.dialStyle.ordinal) { i ->
+                val style = DialStyle.entries[i]
+                if (style == DialStyle.ALL) settings.seedSlotsOnce()
+                val wasSplit = settings.splitCorners
+                settings.dialStyle = style
+                styleChanged(wasSplit)
             }
+        }
+
+        SettingKey.NAV_BUTTONS -> {
+            ui.toggle(label, settings.navigationButtons, Tiles.LAYOUT) { settings.navigationButtons = it }
         }
 
         SettingKey.SENSITIVITY -> {
@@ -1173,11 +1188,11 @@ private fun darkAfter(theme: Settings.Theme): Boolean =
         }
     }
 
-/** The corners were split or joined: their page is drawn again for it. */
-private fun MainActivity.splitChanged() {
+/** The dial style changed: its page is drawn again for it. Only All 8, new now ([wasSplit] false), ends profiles. */
+private fun MainActivity.styleChanged(wasSplit: Boolean) {
     syncForegroundWatch()
     if (screen == Screen.CORNERS) goTo(Screen.CORNERS)
-    if (settings.splitCorners && settings.profilesOn) {
+    if (!wasSplit && settings.splitCorners && settings.profilesOn) {
         TipCard.notice(stage, null, R.string.profiles_split_off, gravity = Gravity.BOTTOM or Gravity.END)
     }
 }

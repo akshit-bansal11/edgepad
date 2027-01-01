@@ -18,13 +18,13 @@ import me.akshitbansal.edgepad.buzz
 import me.akshitbansal.edgepad.cornerRadius
 import me.akshitbansal.edgepad.link.LaptopState
 import me.akshitbansal.edgepad.protocol.Frame
-import me.akshitbansal.edgepad.surface.CornerSlots
 import me.akshitbansal.edgepad.surface.DeviceSwitch
 import me.akshitbansal.edgepad.surface.Dial
 import me.akshitbansal.edgepad.surface.DialHit
 import me.akshitbansal.edgepad.surface.DialKind
 import me.akshitbansal.edgepad.surface.DialSpan
 import me.akshitbansal.edgepad.surface.Perimeter
+import me.akshitbansal.edgepad.surface.PlacedDial
 import me.akshitbansal.edgepad.surface.RulerGeometry
 import me.akshitbansal.edgepad.surface.RulerPainter
 import me.akshitbansal.edgepad.surface.dialSign
@@ -50,7 +50,7 @@ class FloatingDials(
     private val density = app.resources.displayMetrics.density
     private val windows = ArrayList<DialWindow>()
     private val dials = ArrayList<Dial>()
-    private var shownSpecs: List<Spec> = emptyList()
+    private var shownSpecs: List<PlacedDial> = emptyList()
     private var shownWidth = 0
     private var shownHeight = 0
     private var shownScale = 1f
@@ -58,13 +58,6 @@ class FloatingDials(
     private val rebuild = Runnable { show() }
     private val muteText = app.getString(R.string.surface_mute)
     private val unknownText = app.getString(R.string.surface_unknown)
-
-    /** Which dial goes where; two lists of these being equal means the windows already on screen are right. */
-    private data class Spec(
-        val kind: DialKind,
-        val corner: Int,
-        val slot: Int,
-    )
 
     val isShown: Boolean get() = windows.isNotEmpty()
 
@@ -74,7 +67,7 @@ class FloatingDials(
         val bounds = windowManager.windowBounds()
         val width = bounds.width()
         val height = bounds.height()
-        val specs = specs()
+        val specs = settings.placedDials()
         val fontScale = app.resources.configuration.fontScale
         val colors = colors()
         // The colours are part of "the same": a theme change must rebuild the windows, not keep the old ink.
@@ -110,19 +103,24 @@ class FloatingDials(
         val before = FloatArray(dials.size)
         DialSpan.compute(centres, half, perimeter.length, FloatArray(0), DIAL_GAP_DP * density, after, before)
         applyState()
-        val depth = (RulerGeometry.reach(settings.dialHeight) + labelRoomDp(fontScale)) * density
+        val heights = dials.map { settings.dialHeightOf(it.corner, it.slot) }
         // The window is the whole band, so only along the edge does the margin make it grow. It draws as before.
-        val thickness = RulerGeometry.indicatorEnd(settings.dialHeight, armed = false) * density
-        val area = DialHit.Area(Float.MAX_VALUE, DialHit.wide(thickness, density).slack)
-        val pick = picker(perimeter, centres, area)
+        val areas =
+            heights.map {
+                val thickness = RulerGeometry.indicatorEnd(it, armed = false) * density
+                DialHit.Area(Float.MAX_VALUE, DialHit.wide(thickness, density).slack)
+            }
+        val pick = picker(perimeter, centres, areas)
         for (i in dials.indices) {
-            val bounds =
-                DialBounds.of(perimeter, centres[i], before[i] + area.slack, after[i] + area.slack, depth)
+            val depth = (RulerGeometry.reach(heights[i]) + labelRoomDp(fontScale)) * density
+            val slack = areas[i].slack
+            val bounds = DialBounds.of(perimeter, centres[i], before[i] + slack, after[i] + slack, depth)
             dials[i].sign = dialSign(settings, perimeter, dials[i].kind, centres[i])
             val window = DialWindow(app)
             window.onTurned = rebuild
             window.pick = pick
             window.bind(dials[i], perimeter, painter, centres[i], before[i], after[i], bounds, colors, ::valueText)
+            window.markHeight = heights[i]
             if (!add(window, bounds)) {
                 hide()
                 return
@@ -133,13 +131,13 @@ class FloatingDials(
     private fun picker(
         perimeter: Perimeter,
         centres: FloatArray,
-        area: DialHit.Area,
+        areas: List<DialHit.Area>,
     ): (Float, Float) -> DialWindow? {
         val hit = FloatArray(2)
         return { x, y ->
             perimeter.project(x, y, hit)
             val found =
-                DialHit.pick(perimeter, hit[0], hit[1], centres, area, area, false) { i, clockwise ->
+                DialHit.pick(perimeter, hit[0], hit[1], centres, areas) { i, clockwise ->
                     windows[i].reach(clockwise)
                 }
             windows.getOrNull(found)
@@ -202,18 +200,7 @@ class FloatingDials(
         }
     }
 
-    private fun specs(): List<Spec> =
-        if (settings.splitCorners) {
-            (0 until Perimeter.SLOTS).mapNotNull { slot ->
-                settings.slot(slot)?.let { Spec(it, CornerSlots.corner(slot), slot) }
-            }
-        } else {
-            (0 until Perimeter.CORNERS).mapNotNull { corner ->
-                settings.corner(corner)?.let { Spec(it, corner, Dial.WHOLE) }
-            }
-        }
-
-    private fun build(spec: Spec): Dial =
+    private fun build(spec: PlacedDial): Dial =
         spec.kind.dial(
             spec.corner,
             app.getString(spec.kind.shortRes),

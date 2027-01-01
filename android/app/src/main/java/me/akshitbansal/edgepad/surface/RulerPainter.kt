@@ -246,6 +246,9 @@ class RulerPainter(
         moved[2] = whole[2]
     }
 
+    /** Lays the speaker's name out afresh: a dial's height changed. */
+    fun forgetSpeakers() = speakers.clear()
+
     /** What the speaker's name must not cover, as left, top, right, bottom each, in pixels. */
     fun keepClear(blocks: FloatArray) {
         if (blocks.contentEquals(clear)) return
@@ -264,7 +267,8 @@ class RulerPainter(
         name: String,
     ): SpeakerText? {
         if (name.isEmpty() || isSplit(perimeter, centre)) return null
-        val now = "$name|${perimeter.width}|${perimeter.height}|$height|$halfLengthDp"
+        // Not the height, which differs from dial to dial: a change of one calls [forgetSpeakers].
+        val now = "$name|${perimeter.width}|${perimeter.height}|$halfLengthDp"
         if (now != placedFor) {
             placedFor = now
             speakers.clear()

@@ -136,9 +136,9 @@ internal fun ControlSurface.layoutSurface(
         dial.sign = dialSign(settings, perimeter, dial.kind, centres[i])
     }
     // What a dial takes from the trackpad: as deep as its marks reach, and the margin round that.
-    val thickness = dp(RulerGeometry.indicatorEnd(settings.dialHeight, armed = false))
-    dialOwn = DialHit.own(thickness, density)
-    dialWide = DialHit.wide(thickness, density)
+    val thickness = heights.map { dp(RulerGeometry.indicatorEnd(it, armed = false)) }
+    dialOwn = thickness.map { DialHit.own(it, density) }
+    dialWide = thickness.map { DialHit.wide(it, density) }
     backdrop.resize(w, h)
     // A punch-hole or notch over the middle of the top edge pushes the strip below it, and the button row
     // the same distance with it, so neither sits under the camera.
@@ -421,7 +421,10 @@ private fun ControlSurface.speakerBoxes(): List<FloatArray> {
     val name = outputName ?: return emptyList()
     return dials.indices
         .filter { dials[it].kind == DialKind.VOLUME }
-        .mapNotNull { painter.speaker(perimeter, centres[it], name)?.box }
+        .mapNotNull {
+            painter.height = heights[it]
+            painter.speaker(perimeter, centres[it], name)?.box
+        }
 }
 
 /**

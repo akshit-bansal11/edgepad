@@ -64,7 +64,7 @@
     <item>Stuknięcie to kliknięcie prawym przyciskiem. Przesuwanie przewija. Szczypnięcie powiększa.</item>
     <item>Trzy palce w bok zmieniają pulpity, w górę otwierają widok zadań, w dół pokazują pulpit. Cztery palce w bok przełączają otwarte aplikacje. Stuknięcia otwierają wyszukiwanie lub powiadomienia.</item>
     <item>Przesuwaj palcem wzdłuż suwaka; ruch zgodny ze wskazówkami zegara zwiększa wartość. Stuknięcie wycisza, odtwarza, zeruje powiększenie albo otwiera widok zadań.</item>
-    <item>Ustawienia › Suwaki › Rogi: wybierz suwak dla każdego rogu albo podziel róg na dwa, po jednym na krawędź. „Działanie suwaków” ustawia czułość, rozmiar i reakcję haptyczną. „Touchpad” przypisuje resztę.</item>
+    <item>Ustawienia › Suwaki › Rogi: wybierz suwak dla każdego rogu albo podziel róg na dwa, po jednym na krawędź. „Działanie suwaków” ustawia czułość, rozmiar i reakcję haptyczną. „Touchpad” przypisuje resztę. Układ umieszcza je w rogach, pionowo, poziomo albo wszystkie 8. Przytrzymaj suwak, aby go zmienić.</item>
   </string-array>
 
   <string name="guide_keyboard_kicker">5 · Klawiatura</string>

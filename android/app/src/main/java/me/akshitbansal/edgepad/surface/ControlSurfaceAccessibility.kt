@@ -5,6 +5,18 @@ import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.protocol.ControlId
 import me.akshitbansal.edgepad.protocol.TextKind
 
+private val DIAL_ACTIONS =
+    intArrayOf(
+        R.id.action_dial_0,
+        R.id.action_dial_1,
+        R.id.action_dial_2,
+        R.id.action_dial_3,
+        R.id.action_dial_4,
+        R.id.action_dial_5,
+        R.id.action_dial_6,
+        R.id.action_dial_7,
+    )
+
 internal fun ControlSurface.describeSurface(info: AccessibilityNodeInfo) {
     if (airMode) {
         // The buttons are drawn, not views, so what they do is read with the surface, and the pill is an action.
@@ -12,6 +24,13 @@ internal fun ControlSurface.describeSurface(info: AccessibilityNodeInfo) {
         info.addAction(AccessibilityNodeInfo.AccessibilityAction(R.id.action_air_off, pillLine))
     }
     for (action in accessibilityActions.keys) info.addAction(action)
+    // Holding a dial, for a finger that cannot: one action a dial, named for it.
+    if (canChangeDials() && !dialsHidden) {
+        dials.take(DIAL_ACTIONS.size).forEachIndexed { i, dial ->
+            val name = context.getString(R.string.dial_popup_action, context.getString(dial.kind.nameRes))
+            info.addAction(AccessibilityNodeInfo.AccessibilityAction(DIAL_ACTIONS[i], name))
+        }
+    }
     if (seeking()) {
         // The seek buttons say their seconds, as set in Media layout.
         val back = seekName(R.plurals.surface_seek_back, settings.seekBack)
@@ -36,6 +55,12 @@ internal fun ControlSurface.describeSurface(info: AccessibilityNodeInfo) {
 }
 
 internal fun ControlSurface.surfaceAction(action: Int): Boolean? {
+    val dial = DIAL_ACTIONS.indexOf(action)
+    if (dial >= 0) {
+        if (dial >= dials.size || !canChangeDials() || dialsHidden) return false
+        onDialHold(dial)
+        return true
+    }
     if (action == R.id.action_batteries && !trackpadOnly) {
         onOpenBatteries()
         return true

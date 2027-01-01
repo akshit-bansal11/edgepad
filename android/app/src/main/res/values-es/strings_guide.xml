@@ -64,7 +64,7 @@
     <item>Toca para hacer clic derecho. Desliza para desplazarte. Pellizca para hacer zoom.</item>
     <item>Tres dedos hacia los lados para cambiar de escritorio, hacia arriba para la vista de tareas y hacia abajo para mostrar el escritorio. Cuatro dedos hacia los lados para recorrer las apps abiertas. Los toques abren la búsqueda o las notificaciones.</item>
     <item>Desliza por una regla; en sentido horario sube. Tócala para silenciar, reproducir, restablecer el zoom o abrir la vista de tareas.</item>
-    <item>Configuración › Reglas › Esquinas elige cada regla y puede dividir cada esquina en dos, una por borde. Tacto de las reglas ajusta la sensibilidad, el tamaño y la respuesta háptica. Panel táctil reasigna el resto.</item>
+    <item>Configuración › Reglas › Esquinas elige cada regla y puede dividir cada esquina en dos, una por borde. Tacto de las reglas ajusta la sensibilidad, el tamaño y la respuesta háptica. Panel táctil reasigna el resto. El estilo las coloca en las esquinas, en vertical, en horizontal o las 8. Mantén pulsada una regla para cambiarla.</item>
   </string-array>
 
   <string name="guide_keyboard_kicker">5 · Teclado</string>

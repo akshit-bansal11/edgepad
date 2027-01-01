@@ -65,6 +65,7 @@ internal enum class SettingKey(
     NATURAL_SCROLL(R.string.natural_scrolling),
     GESTURES(R.string.settings_gestures),
     SHAPES(R.string.shapes_title),
+    NAV_BUTTONS(R.string.nav_buttons, listOf(R.string.trackpad_display)),
     BLACKOUT(R.string.controls_blackout),
     HIDE_MEDIA(R.string.controls_hide_media),
     CORNERS(R.string.corners_title),
@@ -72,7 +73,15 @@ internal enum class SettingKey(
     HIDE_DIALS(R.string.controls_hide_dials),
     FLOATING(R.string.controls_floating),
     WIDGETS(R.string.widgets_title),
-    CORNER_SPLIT(R.string.corner_split),
+    DIAL_STYLE(
+        R.string.dial_style,
+        listOf(
+            R.string.corners_title,
+            R.string.dial_style_vertical,
+            R.string.dial_style_horizontal,
+            R.string.dial_style_all,
+        ),
+    ),
     SENSITIVITY(R.string.slide_sensitivity),
     DIAL_LENGTH(R.string.dial_length),
     DIAL_HEIGHT(R.string.dial_height),
@@ -194,6 +203,7 @@ internal object SettingsCatalogue {
             on(SettingPage.TRACKPAD, SettingKey.POINTER_SPEED, card = 1, head = R.string.trackpad_feel)
             on(SettingPage.TRACKPAD, SettingKey.SCROLL_SPEED, card = 1)
             on(SettingPage.TRACKPAD, SettingKey.NATURAL_SCROLL, card = 1)
+            on(SettingPage.TRACKPAD, SettingKey.NAV_BUTTONS, card = 2, head = R.string.trackpad_display)
             on(SettingPage.TRACKPAD, SettingKey.BLACKOUT, card = 2)
             on(SettingPage.TRACKPAD, SettingKey.HIDE_MEDIA, card = 2)
 
@@ -201,7 +211,7 @@ internal object SettingsCatalogue {
             on(SettingPage.DIALS, SettingKey.DIAL_FEEL)
             on(SettingPage.DIALS, SettingKey.HIDE_DIALS)
             on(SettingPage.DIALS, SettingKey.FLOATING, note = R.string.floating_caption, needsLaptop = true)
-            on(SettingPage.CORNERS, SettingKey.CORNER_SPLIT)
+            on(SettingPage.CORNERS, SettingKey.DIAL_STYLE)
             on(SettingPage.DIAL_FEEL, SettingKey.SENSITIVITY)
             on(SettingPage.DIAL_FEEL, SettingKey.DIAL_LENGTH)
             on(SettingPage.DIAL_FEEL, SettingKey.DIAL_HEIGHT)
@@ -426,7 +436,8 @@ internal fun givesMore(key: SettingKey): Boolean =
         SettingKey.HIDE_DIALS,
         SettingKey.FLOATING,
         SettingKey.WIDGETS,
-        SettingKey.CORNER_SPLIT,
+        SettingKey.DIAL_STYLE,
+        SettingKey.NAV_BUTTONS,
         SettingKey.SENSITIVITY,
         SettingKey.DIAL_LENGTH,
         SettingKey.DIAL_HEIGHT,

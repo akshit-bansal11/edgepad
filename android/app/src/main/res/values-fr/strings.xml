@@ -151,7 +151,6 @@
   <string name="corner_bottom_right">En bas à droite</string>
   <string name="corner_bottom_left">En bas à gauche</string>
   <string name="corner_off">Désactivé</string>
-  <string name="corner_split">Coins doubles</string>
   <string name="corner_edge_left">gauche</string>
   <string name="corner_edge_top">haut</string>
   <string name="corner_edge_right">droite</string>

@@ -64,7 +64,7 @@
     <item>Tippen für Rechtsklick. Wischen zum Scrollen. Spreizen zum Zoomen.</item>
     <item>Drei Finger seitwärts für Desktops, nach oben für die Aufgabenansicht, nach unten für den Desktop. Vier Finger seitwärts durch die offenen Apps. Tippen öffnet Suche oder Benachrichtigungen.</item>
     <item>An einer Skala entlangwischen, im Uhrzeigersinn erhöht. Tippen schaltet stumm, startet die Wiedergabe, setzt den Zoom zurück oder öffnet die Aufgabenansicht.</item>
-    <item>Einstellungen › Regler › Ecken wählt jeden Regler aus und kann jede Ecke in zwei Regler teilen, einen an jeder Kante. Reglergefühl stellt Empfindlichkeit, Größe und Haptik ein. Touchpad belegt den Rest neu.</item>
+    <item>Einstellungen › Regler › Ecken wählt jeden Regler aus und kann jede Ecke in zwei Regler teilen, einen an jeder Kante. Reglergefühl stellt Empfindlichkeit, Größe und Haptik ein. Touchpad belegt den Rest neu. Die Anordnung legt die Regler in die Ecken, vertikal, horizontal oder als alle 8. Halte einen Regler, um ihn zu ändern.</item>
   </string-array>
 
   <string name="guide_keyboard_kicker">5 · Tastatur</string>

@@ -13,7 +13,6 @@ import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Settings
 import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.surface.DialKind
-import me.akshitbansal.edgepad.surface.Perimeter
 import me.akshitbansal.edgepad.video.Consents
 import kotlin.math.roundToInt
 import android.provider.Settings as SystemSettings
@@ -35,7 +34,7 @@ object DialFeelScreen {
 
     private val sensitivityRange = StepRange(Settings.MIN_SENSITIVITY, Settings.MAX_SENSITIVITY, 0.1f)
     private val lengthRange = StepRange(Settings.MIN_DIAL_LENGTH, Settings.MAX_DIAL_LENGTH, 10f)
-    private val heightRange = StepRange(Settings.MIN_DIAL_HEIGHT, Settings.MAX_DIAL_HEIGHT, 0.1f)
+    internal val heightRange = StepRange(Settings.MIN_DIAL_HEIGHT, Settings.MAX_DIAL_HEIGHT, 0.1f)
 
     /** The page: the live corner beside (sideways) or under the settings [fill] adds, which it is told to redraw. */
     fun build(
@@ -104,6 +103,8 @@ object DialFeelScreen {
             { step -> ui.string(R.string.multiplier_value, heightRange.valueAt(step)) },
         ) { step ->
             settings.dialHeight = heightRange.valueAt(step)
+            // The slider for all dials takes back any height a dial was given by holding it.
+            settings.clearOwnDialHeights()
             onResize()
         }
 
@@ -182,11 +183,7 @@ object DialFeelScreen {
 
     /** The dials in the corners now, in the order the list of dials has them, each once. */
     fun placedDials(settings: Settings): List<DialKind> {
-        val split = settings.splitCorners
-        val here =
-            (0 until if (split) Perimeter.SLOTS else Perimeter.CORNERS)
-                .mapNotNull { if (split) settings.slot(it) else settings.corner(it) }
-                .toSet()
+        val here = settings.placedDials().map { it.kind }.toSet()
         return DialKind.entries.filter { it in here }
     }
 

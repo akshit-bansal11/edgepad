@@ -143,7 +143,6 @@
   <string name="corner_bottom_right">右下</string>
   <string name="corner_bottom_left">左下</string>
   <string name="corner_off">关闭</string>
-  <string name="corner_split">拆分边角</string>
   <string name="corner_edge_left">左</string>
   <string name="corner_edge_top">上</string>
   <string name="corner_edge_right">右</string>

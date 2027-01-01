@@ -155,7 +155,6 @@
   <string name="corner_bottom_right">Prawy dolny róg</string>
   <string name="corner_bottom_left">Lewy dolny róg</string>
   <string name="corner_off">Wyłączono</string>
-  <string name="corner_split">Podziel rogi</string>
   <string name="corner_edge_left">lewa</string>
   <string name="corner_edge_top">górna</string>
   <string name="corner_edge_right">prawa</string>

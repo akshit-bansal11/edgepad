@@ -33,7 +33,6 @@ import me.akshitbansal.edgepad.surface.BatteryRow
 import me.akshitbansal.edgepad.surface.BatteryStrip
 import me.akshitbansal.edgepad.surface.Clock
 import me.akshitbansal.edgepad.surface.ControlSurface
-import me.akshitbansal.edgepad.surface.CornerSlots
 import me.akshitbansal.edgepad.surface.Dial
 import me.akshitbansal.edgepad.surface.DialKind
 import me.akshitbansal.edgepad.surface.DialSpan
@@ -246,16 +245,9 @@ object OverlayLayoutScreen {
                         {},
                         slot,
                     ).also { if (it.control != null) it.fromLaptop(SAMPLE_LEVEL, false) }
-                if (settings.splitCorners) {
-                    (0 until Perimeter.SLOTS).mapNotNull { slot ->
-                        settings.slot(slot)?.let { build(it, CornerSlots.corner(slot), slot) }
-                    }
-                } else {
-                    (0 until Perimeter.CORNERS).mapNotNull { at ->
-                        settings.corner(at)?.let { build(it, at, Dial.WHOLE) }
-                    }
-                }
+                settings.placedDials().map { build(it.kind, it.corner, it.slot) }
             }
+        private val heights = dials.map { settings.dialHeightOf(it.corner, it.slot) }
         private val scrubOnADial = dials.any { it.kind == DialKind.MEDIA }
         private val dialTexts =
             dials.map {
@@ -581,6 +573,7 @@ object OverlayLayoutScreen {
             strip.draw(canvas)
             for (i in topIcons.indices) dimPainter.drawTopButton(canvas, ghosts[i], topIcons[i], false, false)
             for (i in dials.indices) {
+                ruler.height = heights[i]
                 dimPainter.drawDial(
                     canvas,
                     perimeter,

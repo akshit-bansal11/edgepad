@@ -153,7 +153,6 @@
   <string name="corner_bottom_right">Bottom right</string>
   <string name="corner_bottom_left">Bottom left</string>
   <string name="corner_off">Off</string>
-  <string name="corner_split">Split corners</string>
   <string name="corner_edge_left">left</string>
   <string name="corner_edge_top">top</string>
   <string name="corner_edge_right">right</string>

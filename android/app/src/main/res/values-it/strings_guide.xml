@@ -64,7 +64,7 @@
     <item>Tocca per il clic destro. Trascina per scorrere. Pizzica per ingrandire.</item>
     <item>Tre dita di lato per i desktop, in su per la Visualizzazione attività, in giù per il desktop. Quattro dita di lato tra le app aperte. I tocchi aprono la ricerca o le notifiche.</item>
     <item>Scorri lungo un righello: in senso orario aumenta. Toccalo per disattivare l’audio, riprodurre, reimpostare lo zoom o aprire la Visualizzazione attività.</item>
-    <item>Impostazioni › Righelli › Angoli sceglie ogni righello e può dividere ogni angolo in due, uno per lato. Comportamento dei righelli regola sensibilità, dimensione e feedback aptico. Touchpad riassegna il resto.</item>
+    <item>Impostazioni › Righelli › Angoli sceglie ogni righello e può dividere ogni angolo in due, uno per lato. Comportamento dei righelli regola sensibilità, dimensione e feedback aptico. Touchpad riassegna il resto. La disposizione li mette negli angoli, in verticale, in orizzontale o tutti e 8. Tieni premuto un righello per cambiarlo.</item>
   </string-array>
 
   <string name="guide_keyboard_kicker">5 · Tastiera</string>

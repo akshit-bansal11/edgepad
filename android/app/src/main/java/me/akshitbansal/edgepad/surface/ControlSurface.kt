@@ -20,6 +20,7 @@ import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.Surface
 import android.view.View
+import android.view.ViewConfiguration
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityNodeInfo
 import me.akshitbansal.edgepad.DIM_ALPHA
@@ -79,6 +80,8 @@ class ControlSurface(
     private val batteries: BatterySource = BatterySource.None,
     /** A tap on the battery strip, or its accessibility action. */
     internal val onOpenBatteries: () -> Unit = {},
+    /** A dial was held still, or TalkBack asked to change it; given its place in [dials]. */
+    internal val onDialHold: (Int) -> Unit = {},
     /**
      * Only the trackpad: no dials, buttons, media, hints or caption. The Capture screen wants a pointer and
      * nothing else, and the recogniser, the trail and the unbuffered dispatch are the surface's own, so this
@@ -163,7 +166,7 @@ class ControlSurface(
     internal var dragSide = -1
     internal var pressedPill = false
 
-    /** The laptop's mouse is down on the pad or a drag button: there it does nothing until it lifts. */
+    /** The rest of this touch does nothing: the laptop's mouse holds the pad, or a dial's hold opened its popup. */
     internal var laptopOnPad = false
 
     /** The "hidden" or "locked" pill as a tap target, and a finger down on it: a tap puts the pad back (#23). */
@@ -238,16 +241,11 @@ class ControlSurface(
                 slot,
                 devices,
             )
-            if (settings.splitCorners) {
-                (0 until Perimeter.SLOTS).mapNotNull { slot ->
-                    settings.slot(slot)?.let { build(it, CornerSlots.corner(slot), slot) }
-                }
-            } else {
-                (0 until Perimeter.CORNERS).mapNotNull { corner ->
-                    settings.corner(corner)?.let { build(it, corner, Dial.WHOLE) }
-                }
-            }
+            settings.placedDials().map { build(it.kind, it.corner, it.slot) }
         }
+
+    /** Each dial's own height, as [RulerPainter.height] takes it; read once and set again by [setDialHeight]. */
+    internal val heights = FloatArray(dials.size) { settings.dialHeightOf(dials[it].corner, dials[it].slot) }
 
     // Derived from what was built, so the progress line goes away exactly when a Scrub dial is drawn.
     internal val scrubOnADial = dials.any { it.kind == DialKind.MEDIA }
@@ -347,8 +345,8 @@ class ControlSurface(
     // Geometry, all set in onSizeChanged so nothing is measured or allocated while drawing.
     internal var perimeter = Perimeter(1f, 1f, 1f)
     internal val centres = FloatArray(dials.size)
-    internal var dialOwn = DialHit.Area(0f, 0f)
-    internal var dialWide = DialHit.Area(0f, 0f)
+    internal var dialOwn = emptyList<DialHit.Area>()
+    internal var dialWide = emptyList<DialHit.Area>()
     internal val after = FloatArray(dials.size)
     internal val before = FloatArray(dials.size)
     internal val keepOut = FloatArray(2)
@@ -446,6 +444,12 @@ class ControlSurface(
     internal var mediaFromFocus = false
 
     // The touch in progress.
+
+    /** Where the finger went down on a dial, while its hold may still come. */
+    internal var holdX = 0f
+    internal var holdY = 0f
+    internal val holdSlop = ViewConfiguration.get(context).scaledTouchSlop.toFloat()
+    internal val dialHeld = Runnable { onDialHeld() }
 
     /** The down time of the newest touch, so that a press of the laptop's can tell a finger has taken over. */
     internal var touchDownTime = 0L
@@ -847,6 +851,7 @@ class ControlSurface(
         removeCallbacks(rememberFace)
         // A hold or a region select still pending would otherwise fire on a detached view and press the button again.
         removeCallbacks(holdDue)
+        removeCallbacks(dialHeld)
         removeCallbacks(selectExpired)
         wake()
         airMouse?.release()
@@ -913,6 +918,8 @@ class ControlSurface(
         settings.typesOnPhoneKeyboard = true
         askText(context, this, send)
     }
+
+    internal fun holdTimeout(): Long = ViewConfiguration.getLongPressTimeout().toLong()
 
     internal fun haptic() {
         if (hapticsOn) buzz(HapticFeedbackConstants.CLOCK_TICK)

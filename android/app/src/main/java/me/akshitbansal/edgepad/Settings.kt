@@ -9,7 +9,9 @@ import me.akshitbansal.edgepad.screens.FnMode
 import me.akshitbansal.edgepad.screens.KeyboardSize
 import me.akshitbansal.edgepad.screens.SceneIconStore
 import me.akshitbansal.edgepad.surface.CornerSlots
+import me.akshitbansal.edgepad.surface.DialHeights
 import me.akshitbansal.edgepad.surface.DialKind
+import me.akshitbansal.edgepad.surface.DialStyle
 import me.akshitbansal.edgepad.surface.Gesture
 import me.akshitbansal.edgepad.surface.GestureAction
 import me.akshitbansal.edgepad.surface.KeyValues
@@ -18,9 +20,11 @@ import me.akshitbansal.edgepad.surface.NO_DIAL
 import me.akshitbansal.edgepad.surface.OverlayLookMigration
 import me.akshitbansal.edgepad.surface.OverlayRules
 import me.akshitbansal.edgepad.surface.Perimeter
+import me.akshitbansal.edgepad.surface.PlacedDial
 import me.akshitbansal.edgepad.surface.Profile
 import me.akshitbansal.edgepad.surface.Seek
 import me.akshitbansal.edgepad.surface.Strokes
+import me.akshitbansal.edgepad.surface.placeDials
 import me.akshitbansal.edgepad.surface.resolveStoredDial
 import me.akshitbansal.edgepad.video.DEFAULT_RATE
 import me.akshitbansal.edgepad.video.MAX_RATE
@@ -172,10 +176,23 @@ class Settings(
     var sharingAsked by flag(KEY_SHARING_ASKED, false)
 
     /**
-     * Two dials a corner, one on each edge it joins, in place of one. It only chooses which keys are read:
-     * the `corner.*` keys are never written by the toggle, so turning it off gives back the unsplit surface.
+     * How the dials lie. It only chooses which keys are read: no style writes another's, so going back gives what was
+     * there. The old `splitCorners` flag is read until a style is chosen, and kept written with it.
      */
-    var splitCorners by flag("splitCorners", false)
+    var dialStyle: DialStyle
+        get() = DialStyle.of(prefs.getString(KEY_DIAL_STYLE, null), prefs.getBoolean(KEY_SPLIT_CORNERS, false))
+        set(value) =
+            prefs
+                .edit()
+                .putString(KEY_DIAL_STYLE, value.name)
+                .putBoolean(KEY_SPLIT_CORNERS, value == DialStyle.ALL)
+                .apply()
+
+    /** All 8: two dials a corner, one on each edge it joins. */
+    val splitCorners: Boolean get() = dialStyle == DialStyle.ALL
+
+    /** The phone's own Back, Home and Recents bar stays on the trackpad surface. */
+    var navigationButtons by flag("navigationButtons", false)
 
     /** Connect to the remembered laptops when the app opens, and retry after a dropped link. */
     var reconnect by flag("reconnect", true)
@@ -390,6 +407,34 @@ class Settings(
 
     /** How tall the ticks stand, as a multiple of the base height. */
     var dialHeight by bounded(KEY_DIAL_HEIGHT, DEFAULT_DIAL_HEIGHT, MIN_DIAL_HEIGHT, MAX_DIAL_HEIGHT)
+
+    /** The height of the dial at [corner] and [slot]: its own, set by holding it, else [dialHeight]. */
+    fun dialHeightOf(
+        corner: Int,
+        slot: Int,
+    ): Float {
+        val key = DialHeights.key(dialStyle, corner, slot)
+        val own = if (prefs.contains(key)) prefs.getFloat(key, dialHeight) else null
+        return DialHeights.resolve(own, dialHeight, MIN_DIAL_HEIGHT..MAX_DIAL_HEIGHT)
+    }
+
+    fun setDialHeightOf(
+        corner: Int,
+        slot: Int,
+        height: Float,
+    ) {
+        prefs.edit().putFloat(DialHeights.key(dialStyle, corner, slot), height).apply()
+    }
+
+    /** Every dial goes back to [dialHeight], when the slider for all of them is moved. */
+    fun clearOwnDialHeights() {
+        val edit = prefs.edit()
+        for (key in DialHeights.own(prefs.all.keys)) edit.remove(key)
+        edit.apply()
+    }
+
+    /** The dials the surface draws now, as [dialStyle] lays them. */
+    fun placedDials(): List<PlacedDial> = placeDials(dialStyle, ::corner, ::slot)
 
     /** How much a dial moves per dp of slide, as a multiple of the base rate. The fallback for every corner. */
     var sensitivity by bounded(KEY_SENSITIVITY, DEFAULT_SENSITIVITY, MIN_SENSITIVITY, MAX_SENSITIVITY)
@@ -792,6 +837,8 @@ class Settings(
         private const val KEY_MACRO_ICON_ZOOM = "macroIconZoom"
         private const val KEY_DIAL_LENGTH = "dialLength"
         private const val KEY_DIAL_HEIGHT = "dialHeight"
+        private const val KEY_DIAL_STYLE = "dialStyle"
+        private const val KEY_SPLIT_CORNERS = "splitCorners"
         private const val KEY_CONTROL_COLOR = "controlColor"
         private const val KEY_BACKGROUND = "background"
         private const val KEY_BACKGROUND_COLOR = "backgroundColor"

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Holding a dial, how the dials lie, and the navigation buttons on the trackpad. -->
+<resources>
+  <string name="dial_style">डायल का ढंग</string>
+  <string name="dial_style_vertical">खड़ा</string>
+  <string name="dial_style_horizontal">आड़ा</string>
+  <string name="dial_style_all">सभी 8</string>
+  <string name="dial_popup_height">ऊंचाई</string>
+  <string name="dial_popup_remove">हटाएं</string>
+  <string name="dial_popup_removed">हटा दिया गया। इसे %1$s में फिर जोड़ें।</string>
+  <string name="dial_popup_profile">यह डायल इस ऐप की प्रोफ़ाइल से तय होता है। इसे ऐप प्रोफ़ाइल में बदलें।</string>
+  <string name="dial_popup_action">यह डायल बदलें: %1$s</string>
+  <string name="nav_buttons">नेविगेशन बटन दिखाएं</string>
+  <string name="trackpad_display">डिस्प्ले</string>
+</resources>

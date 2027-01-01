@@ -13,11 +13,13 @@ import me.akshitbansal.edgepad.Type
 import me.akshitbansal.edgepad.stateDescriptionCompat
 import me.akshitbansal.edgepad.surface.CornerSlots
 import me.akshitbansal.edgepad.surface.DialKind
+import me.akshitbansal.edgepad.surface.DialStyle
 import me.akshitbansal.edgepad.surface.Perimeter
 
 /**
  * What each corner of the surface holds: pick a corner, then pick its dial from the list beside or below it.
- * With corners split, the list is the eight slots instead, two to a corner, one on each edge it joins.
+ * Above both is how the dials lie ([DialStyle]). With All 8, the list is the eight slots instead, two to a corner,
+ * one on each edge it joins; Vertical and Horizontal list the four corners, each on the edge its dial takes.
  *
  * Both lists change in place. Until 3.2 every pick rebuilt both, so TalkBack lost its place on each one and
  * started again from the top of the page: picking a corner meant finding the list again, and picking a dial
@@ -60,15 +62,15 @@ object CornersScreen {
     fun build(
         ui: Ui,
         settings: Settings,
-        splitControl: View,
+        styleControl: View,
         onBack: () -> Unit,
     ): View {
         val split = settings.splitCorners
+        val style = settings.dialStyle
         val count = if (split) Perimeter.SLOTS else Perimeter.CORNERS
         val corners = LinearLayout(ui.context).apply { orientation = LinearLayout.VERTICAL }
         val assign = LinearLayout(ui.context).apply { orientation = LinearLayout.VERTICAL }
         var picked = 0
-        val kinds = listOf<DialKind?>(null) + DialKind.entries
         val rows = ArrayList<Row>(count)
 
         // The dial list is the one part rebuilt, and only when the corner it is for changes: it is a list
@@ -91,23 +93,23 @@ object CornersScreen {
         for (corner in 0 until count) {
             if (corner > 0) corners.addView(ui.hairline(), LinearLayout.LayoutParams.MATCH_PARENT, ui.dp(Space.HAIR))
             val row =
-                row(ui, split, corner, kindName(ui, held(settings, split, corner))) {
+                row(ui, style, corner, kindName(ui, held(settings, split, corner))) {
                     if (picked != corner) {
                         picked = corner
-                        rows.forEachIndexed { i, each -> paint(ui, split, i, each, i == picked) }
+                        rows.forEachIndexed { i, each -> paint(ui, style, i, each, i == picked) }
                         fillAssign()
                     }
                 }
             rows += row
             corners.addView(row.view)
-            paint(ui, split, corner, row, corner == picked)
+            paint(ui, style, corner, row, corner == picked)
         }
         fillAssign()
         return ui.page(
             ui.bar(ui.string(R.string.corners_title), onBack, backLabel = ui.string(R.string.settings_dials)),
             title = ui.string(R.string.corners_title),
         ) {
-            card { add(splitControl) }
+            card { add(styleControl) }
             columns(
                 {
                     section(ui.string(R.string.corners_pick))
@@ -120,7 +122,7 @@ object CornersScreen {
 
     private fun row(
         ui: Ui,
-        split: Boolean,
+        style: DialStyle,
         corner: Int,
         value: String,
         onPick: () -> Unit,
@@ -128,13 +130,16 @@ object CornersScreen {
         val icon = View(ui.context).apply { importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO }
         // A slot's edge is its own line under the corner, so every row of eight is the same two lines whatever the
         // language, rather than one name that wraps in some rows and not in others.
+        val split = style == DialStyle.ALL
         val title = if (split) ui.string(names[CornerSlots.corner(corner)]) else titleOf(ui, false, corner)
         val name = ui.text(title, Type.BODY, ui.palette.ink)
         val words =
             LinearLayout(ui.context).apply {
                 orientation = LinearLayout.VERTICAL
                 addView(name)
-                if (split) addView(ui.secondary(ui.string(edges[corner]), Type.SMALL, ui.palette.dim))
+                if (style != DialStyle.CORNERS) {
+                    addView(ui.secondary(ui.string(edges[slotOf(style, corner)]), Type.SMALL, ui.palette.dim))
+                }
             }
         val start =
             LinearLayout(ui.context).apply {
@@ -158,7 +163,7 @@ object CornersScreen {
     /** Shows [row] as the picked corner or not: a bold name, an accent value and mark, and TalkBack's "chosen". */
     private fun paint(
         ui: Ui,
-        split: Boolean,
+        style: DialStyle,
         corner: Int,
         row: Row,
         picked: Boolean,
@@ -167,7 +172,7 @@ object CornersScreen {
         row.view.stateDescriptionCompat = if (picked) ui.string(R.string.chosen) else null
         row.name.typeface = if (picked) Type.bold else Type.face
         row.value.setTextColor(if (picked) ui.palette.accent else ui.palette.dim)
-        row.icon.background = icon(ui, split, corner, picked)
+        row.icon.background = icon(ui, style, corner, picked)
     }
 
     /**
@@ -176,17 +181,28 @@ object CornersScreen {
      */
     private fun icon(
         ui: Ui,
-        split: Boolean,
+        style: DialStyle,
         corner: Int,
         picked: Boolean,
     ): Drawable =
         CornerMarker(
             if (picked) ui.palette.ink else ui.palette.dim,
             ui.palette.accent,
-            if (split) corner else CornerSlots.inheritedSlot(corner),
+            slotOf(style, corner),
             ICON_STROKE_DP * ui.context.resources.displayMetrics.density,
             ui.context.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE,
         )
+
+    /** Which of the eight places row [index] stands for: its slot, or where [style] puts its corner's dial. */
+    private fun slotOf(
+        style: DialStyle,
+        index: Int,
+    ): Int =
+        when (style) {
+            DialStyle.ALL -> index
+            DialStyle.CORNERS -> CornerSlots.inheritedSlot(index)
+            DialStyle.VERTICAL, DialStyle.HORIZONTAL -> style.slotFor(index)
+        }
 
     /** The dial in row [index]: a corner's, or a slot's while the corners are split. */
     private fun held(
@@ -207,7 +223,10 @@ object CornersScreen {
             ui.string(names[index])
         }
 
-    private fun kindName(
+    /** What a dial's place can hold, as the list offers it: nothing first. */
+    internal val kinds = listOf<DialKind?>(null) + DialKind.entries
+
+    internal fun kindName(
         ui: Ui,
         kind: DialKind?,
     ): String =

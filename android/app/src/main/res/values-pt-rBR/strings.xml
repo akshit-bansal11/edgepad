@@ -151,7 +151,6 @@
   <string name="corner_bottom_right">Inferior direito</string>
   <string name="corner_bottom_left">Inferior esquerdo</string>
   <string name="corner_off">Desativado</string>
-  <string name="corner_split">Cantos divididos</string>
   <string name="corner_edge_left">esquerda</string>
   <string name="corner_edge_top">superior</string>
   <string name="corner_edge_right">direita</string>

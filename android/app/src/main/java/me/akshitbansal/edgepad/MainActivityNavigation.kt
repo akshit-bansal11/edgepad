@@ -75,6 +75,8 @@ import me.akshitbansal.edgepad.screens.SharingScreen
 import me.akshitbansal.edgepad.screens.SystemHub
 import me.akshitbansal.edgepad.screens.fillCutout
 import me.akshitbansal.edgepad.screens.hideBars
+import me.akshitbansal.edgepad.screens.keepNavigationBar
+import me.akshitbansal.edgepad.screens.padForNavigationBar
 import me.akshitbansal.edgepad.screens.secondScreenOffered
 import me.akshitbansal.edgepad.surface.ControlSurface
 import me.akshitbansal.edgepad.surface.Perimeter
@@ -373,7 +375,7 @@ internal fun MainActivity.goTo(asked: Screen) {
             }
 
             Screen.CORNERS -> {
-                val split = checkNotNull(settingView(SettingsCatalogue.of(SettingKey.CORNER_SPLIT), SettingHooks()))
+                val split = checkNotNull(settingView(SettingsCatalogue.of(SettingKey.DIAL_STYLE), SettingHooks()))
                 CornersScreen.build(ui, settings, split) { navigateBack() }
             }
 
@@ -679,6 +681,7 @@ internal fun MainActivity.goTo(asked: Screen) {
                         devices = deviceSwitch,
                         batteries = liveBatteries,
                         onOpenBatteries = this@goTo::openBatteries,
+                        onDialHold = this@goTo::openDialPopup,
                     ).also {
                         surface = it
                         handler.postDelayed({ showWhatsNew() }, WHATS_NEW_DELAY_MS)
@@ -726,9 +729,12 @@ internal fun MainActivity.goTo(asked: Screen) {
         // the layout flags fillCutout and hideBars add.
         window.setLegacyBarAppearance(ui.palette.dark)
     }
-    // Every screen hides the bars; an edge swipe shows them for a moment (see hideBars).
+    // Every screen hides the bars; an edge swipe shows them for a moment (see hideBars). The trackpad surface keeps
+    // the navigation bar when that is on, and everything drawn over it moves clear of it.
+    keepNavigationBar = next == Screen.SURFACE && settings.navigationButtons
     window.fillCutout()
     window.hideBars()
+    padForNavigationBar(root, keepNavigationBar)
     updateBack()
 }
 

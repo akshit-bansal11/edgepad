@@ -64,7 +64,7 @@
     <item>Tap to right-click. Slide to scroll. Pinch to zoom.</item>
     <item>Three sideways for desktops, up for task view, down for the desktop. Four sideways through open apps. Taps search or open notifications.</item>
     <item>Slide along a ruler, clockwise raises. Tap it to mute, play, reset zoom or open task view.</item>
-    <item>Settings › Dials › Corners picks each dial and can split every corner into two, one on each edge. Dial feel sets sensitivity, size and haptics. Trackpad reassigns the rest.</item>
+    <item>Settings › Dials › Corners picks each dial and can split every corner into two, one on each edge. Dial feel sets sensitivity, size and haptics. Trackpad reassigns the rest. Dial style lays them in the corners, upright, across or all 8. Hold a dial to change it.</item>
   </string-array>
 
   <string name="guide_keyboard_kicker">5 · Keyboard</string>

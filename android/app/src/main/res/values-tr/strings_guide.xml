@@ -63,7 +63,7 @@
     <item>Sağ tık için dokunun. Kaydırmak için sürükleyin. Yakınlaştırmak için sıkıştırın.</item>
     <item>Üç parmakla yana kaydırarak masaüstleri arasında geçin, yukarı kaydırarak görev görünümünü, aşağı kaydırarak masaüstünü açın. Dört parmakla yana kaydırarak açık uygulamalar arasında gezin. Dokunuşlar aramayı veya bildirimleri açar.</item>
     <item>Bir kadran boyunca kaydırın; saat yönü artırır. Sesi kapatmak, oynatmak, yakınlaştırmayı sıfırlamak veya görev görünümünü açmak için kadrana dokunun.</item>
-    <item>Ayarlar › Kadranlar › Köşeler her kadranı seçer ve her köşeyi, her kenara bir tane olmak üzere ikiye bölebilir. Kadran hissi duyarlılığı, boyutu ve dokunsal geri bildirimi ayarlar. Dokunmatik yüzey ise kalanları yeniden atar.</item>
+    <item>Ayarlar › Kadranlar › Köşeler her kadranı seçer ve her köşeyi, her kenara bir tane olmak üzere ikiye bölebilir. Kadran hissi duyarlılığı, boyutu ve dokunsal geri bildirimi ayarlar. Dokunmatik yüzey ise kalanları yeniden atar. Kadran düzeni onları köşelere, dikey, yatay veya 8 tane olarak yerleştirir. Değiştirmek için bir kadranı basılı tutun.</item>
   </string-array>
 
   <string name="guide_keyboard_kicker">5 · Klavye</string>

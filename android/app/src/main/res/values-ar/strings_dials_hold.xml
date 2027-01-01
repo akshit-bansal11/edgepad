@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Holding a dial, how the dials lie, and the navigation buttons on the trackpad. -->
+<resources>
+  <string name="dial_style">نمط المقاييس</string>
+  <string name="dial_style_vertical">عمودي</string>
+  <string name="dial_style_horizontal">أفقي</string>
+  <string name="dial_style_all">الثمانية</string>
+  <string name="dial_popup_height">الارتفاع</string>
+  <string name="dial_popup_remove">إزالة</string>
+  <string name="dial_popup_removed">تمت الإزالة. أضِفه مجددًا من %1$s.</string>
+  <string name="dial_popup_profile">ملف هذا التطبيق هو الذي يحدد هذا المقياس. غيّره من ملفات التطبيقات.</string>
+  <string name="dial_popup_action">تغيير هذا المقياس: %1$s</string>
+  <string name="nav_buttons">إظهار أزرار التنقل</string>
+  <string name="trackpad_display">العرض</string>
+</resources>

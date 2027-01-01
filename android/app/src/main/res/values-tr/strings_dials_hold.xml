@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Holding a dial, how the dials lie, and the navigation buttons on the trackpad. -->
+<resources>
+  <string name="dial_style">Kadran düzeni</string>
+  <string name="dial_style_vertical">Dikey</string>
+  <string name="dial_style_horizontal">Yatay</string>
+  <string name="dial_style_all">8 tanesi</string>
+  <string name="dial_popup_height">Yükseklik</string>
+  <string name="dial_popup_remove">Kaldır</string>
+  <string name="dial_popup_removed">Kaldırıldı. %1$s bölümünden yeniden ekleyin.</string>
+  <string name="dial_popup_profile">Bu kadranı bu uygulamanın profili belirler. Uygulama profillerinden değiştirin.</string>
+  <string name="dial_popup_action">Bu kadranı değiştir: %1$s</string>
+  <string name="nav_buttons">Gezinme düğmelerini göster</string>
+  <string name="trackpad_display">Görünüm</string>
+</resources>

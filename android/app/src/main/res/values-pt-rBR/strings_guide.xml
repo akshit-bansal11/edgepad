@@ -64,7 +64,7 @@
     <item>Toque para clicar com o botão direito. Deslize para rolar. Faça pinça para dar zoom.</item>
     <item>Três dedos para o lado alternam as áreas de trabalho, para cima abrem a Visão de Tarefas e para baixo mostram a área de trabalho. Quatro dedos para o lado percorrem os apps abertos. Toques abrem a pesquisa ou as notificações.</item>
     <item>Deslize ao longo de uma régua; o sentido horário aumenta. Toque nela para silenciar, tocar, redefinir o zoom ou abrir a Visão de Tarefas.</item>
-    <item>Configurações › Réguas › Cantos escolhe cada régua e pode dividir cada canto em duas, uma em cada borda. Ajuste das réguas define sensibilidade, tamanho e resposta tátil. Touchpad reatribui o restante.</item>
+    <item>Configurações › Réguas › Cantos escolhe cada régua e pode dividir cada canto em duas, uma em cada borda. Ajuste das réguas define sensibilidade, tamanho e resposta tátil. Touchpad reatribui o restante. O estilo as coloca nos cantos, na vertical, na horizontal ou todas as 8. Segure uma régua para mudá-la.</item>
   </string-array>
 
   <string name="guide_keyboard_kicker">5 · Teclado</string>

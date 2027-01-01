@@ -151,7 +151,6 @@
   <string name="corner_bottom_right">In basso a destra</string>
   <string name="corner_bottom_left">In basso a sinistra</string>
   <string name="corner_off">Disattivato</string>
-  <string name="corner_split">Angoli divisi</string>
   <string name="corner_edge_left">sinistra</string>
   <string name="corner_edge_top">alto</string>
   <string name="corner_edge_right">destra</string>

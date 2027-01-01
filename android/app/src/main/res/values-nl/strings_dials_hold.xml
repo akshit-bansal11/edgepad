@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Holding a dial, how the dials lie, and the navigation buttons on the trackpad. -->
+<resources>
+  <string name="dial_style">Indeling van regelaars</string>
+  <string name="dial_style_vertical">Verticaal</string>
+  <string name="dial_style_horizontal">Horizontaal</string>
+  <string name="dial_style_all">Alle 8</string>
+  <string name="dial_popup_height">Hoogte</string>
+  <string name="dial_popup_remove">Verwijderen</string>
+  <string name="dial_popup_removed">Verwijderd. Voeg hem weer toe in %1$s.</string>
+  <string name="dial_popup_profile">Het profiel van deze app bepaalt deze regelaar. Wijzig hem in de app-profielen.</string>
+  <string name="dial_popup_action">Deze regelaar wijzigen: %1$s</string>
+  <string name="nav_buttons">Navigatieknoppen tonen</string>
+  <string name="trackpad_display">Weergave</string>
+</resources>

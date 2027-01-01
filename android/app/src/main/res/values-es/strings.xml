@@ -151,7 +151,6 @@
   <string name="corner_bottom_right">Abajo a la derecha</string>
   <string name="corner_bottom_left">Abajo a la izquierda</string>
   <string name="corner_off">Desactivada</string>
-  <string name="corner_split">Esquinas divididas</string>
   <string name="corner_edge_left">izquierda</string>
   <string name="corner_edge_top">arriba</string>
   <string name="corner_edge_right">derecha</string>

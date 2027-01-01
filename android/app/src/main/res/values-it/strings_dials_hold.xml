@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Holding a dial, how the dials lie, and the navigation buttons on the trackpad. -->
+<resources>
+  <string name="dial_style">Disposizione dei righelli</string>
+  <string name="dial_style_vertical">Verticale</string>
+  <string name="dial_style_horizontal">Orizzontale</string>
+  <string name="dial_style_all">Tutti e 8</string>
+  <string name="dial_popup_height">Altezza</string>
+  <string name="dial_popup_remove">Rimuovi</string>
+  <string name="dial_popup_removed">Rimosso. Aggiungilo di nuovo in %1$s.</string>
+  <string name="dial_popup_profile">Questo righello è impostato dal profilo di questa app. Cambialo nei profili app.</string>
+  <string name="dial_popup_action">Cambia questo righello: %1$s</string>
+  <string name="nav_buttons">Mostra i pulsanti di navigazione</string>
+  <string name="trackpad_display">Schermo</string>
+</resources>

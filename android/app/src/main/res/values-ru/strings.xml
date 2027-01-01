@@ -155,7 +155,6 @@
   <string name="corner_bottom_right">Внизу справа</string>
   <string name="corner_bottom_left">Внизу слева</string>
   <string name="corner_off">Выкл.</string>
-  <string name="corner_split">Разделить углы</string>
   <string name="corner_edge_left">левый</string>
   <string name="corner_edge_top">верхний</string>
   <string name="corner_edge_right">правый</string>

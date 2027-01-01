@@ -64,7 +64,7 @@
     <item>Appuyez pour un clic droit. Glissez pour faire défiler. Pincez pour zoomer.</item>
     <item>Trois doigts sur le côté pour les bureaux, vers le haut pour la vue des tâches, vers le bas pour le bureau. Quatre doigts sur le côté pour parcourir les applis ouvertes. Un appui à trois ou quatre doigts lance la recherche ou ouvre les notifications.</item>
     <item>Glissez le long d’une règle, le sens horaire augmente. Appuyez dessus pour couper le son, lancer la lecture, réinitialiser le zoom ou ouvrir la vue des tâches.</item>
-    <item>Paramètres › Règles › Coins permet de choisir chaque règle et de séparer chaque coin en deux, une sur chaque bord. Comportement des règles règle la sensibilité, la taille et le retour haptique. Pavé tactile réaffecte le reste.</item>
+    <item>Paramètres › Règles › Coins permet de choisir chaque règle et de séparer chaque coin en deux, une sur chaque bord. Comportement des règles règle la sensibilité, la taille et le retour haptique. Pavé tactile réaffecte le reste. Le style les place dans les coins, à la verticale, à l’horizontale ou les 8. Maintenez une règle pour la modifier.</item>
   </string-array>
 
   <string name="guide_keyboard_kicker">5 · Clavier</string>

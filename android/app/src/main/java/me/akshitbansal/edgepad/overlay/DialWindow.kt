@@ -56,6 +56,9 @@ class DialWindow(
     /** Run once on the main thread when the screen turns, so the owner can lay the windows out again. */
     var onTurned: Runnable? = null
 
+    /** This dial's own mark height; the painter is shared by the windows, so each sets it before drawing. */
+    var markHeight = 1f
+
     /** Gives the view its dial and where its band sits; the paints and the text are the owner's. */
     fun bind(
         dial: Dial,
@@ -120,6 +123,7 @@ class DialWindow(
         canvas.save()
         // The painter works in screen pixels; this window is the piece of the screen at its origin.
         canvas.translate(-originX.toFloat(), -originY.toFloat())
+        painter.height = markHeight
         painter.draw(
             canvas,
             perimeter,

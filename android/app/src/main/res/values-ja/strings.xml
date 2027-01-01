@@ -144,7 +144,6 @@
   <string name="corner_bottom_right">右下</string>
   <string name="corner_bottom_left">左下</string>
   <string name="corner_off">オフ</string>
-  <string name="corner_split">コーナーを分割</string>
   <string name="corner_edge_left">左端</string>
   <string name="corner_edge_top">上端</string>
   <string name="corner_edge_right">右端</string>
