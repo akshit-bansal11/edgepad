@@ -238,7 +238,7 @@ class WidgetPainter private constructor(
         return cardsOf(slot, state.stats)
     }
 
-    /** The line that [feature] is off on the laptop, when it said so; otherwise nothing. True when the picture changed. */
+    /** The line that [feature] is off on the laptop, if it said so; else nothing. True when the picture changed. */
     private fun without(
         slot: WidgetSlot,
         state: LaptopState,
