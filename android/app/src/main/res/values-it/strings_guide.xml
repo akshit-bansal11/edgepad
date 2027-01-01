@@ -111,7 +111,7 @@
     <item>Associa il portatile nelle impostazioni Bluetooth di questo telefono, poi toccalo in Dispositivi.</item>
     <item>Attiva Connessioni Wi-Fi e USB nel menu di Edgepad sul portatile (su Mac, Connessioni Wi-Fi). Per l’USB, attiva anche il tethering USB sul telefono.</item>
     <item>La prima volta il portatile chiede se autorizzare questo telefono: scegli Autorizza sul portatile. Se chiede un PIN, digitalo qui.</item>
-    <item>Da Android 10 solo l’app in primo piano può leggere gli appunti, quindi ciò che copi in un’altra app arriva al portatile quando torni su Edgepad. Oppure usa Condividi, poi Edgepad, per inviare subito un testo o un’immagine.</item>
+    <item>Da Android 10 solo l’app in primo piano può leggere gli appunti, quindi ciò che copi in un’altra app arriva al portatile quando torni su Edgepad. Oppure usa Condividi, poi Edgepad, per inviare subito un testo o un’immagine. Puoi anche selezionare del testo ovunque e scegliere Invia al portatile nel menu.</item>
   </string-array>
 
   <!-- Words inside the guide drawings. -->

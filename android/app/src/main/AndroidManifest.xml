@@ -115,6 +115,12 @@
         <category android:name="android.intent.category.DEFAULT" />
         <data android:mimeType="*/*" />
       </intent-filter>
+      <!-- "Send to laptop" in the menu over selected text. The filter's own label is what that menu shows. -->
+      <intent-filter android:label="@string/send_to_laptop">
+        <action android:name="android.intent.action.PROCESS_TEXT" />
+        <category android:name="android.intent.category.DEFAULT" />
+        <data android:mimeType="text/plain" />
+      </intent-filter>
     </activity>
 
     <!-- Android 14 lets a connectedDevice service start only if the app holds one of a list of permissions;

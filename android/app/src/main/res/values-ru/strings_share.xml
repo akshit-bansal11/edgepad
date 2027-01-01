@@ -25,4 +25,5 @@
     <item quantity="many">Ещё %1$d символов не показано. «Отправить» отправит всё.</item>
     <item quantity="other">Ещё %1$d символа не показано. «Отправить» отправит всё.</item>
   </plurals>
+  <string name="send_to_laptop">Отправить на ноутбук</string>
 </resources>

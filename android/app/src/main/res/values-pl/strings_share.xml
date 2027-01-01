@@ -25,4 +25,5 @@
     <item quantity="many">Jeszcze %1$d znaków nie jest tu widocznych. „Wyślij” wysyła całość.</item>
     <item quantity="other">Jeszcze %1$d znaku nie jest tu widoczne. „Wyślij” wysyła całość.</item>
   </plurals>
+  <string name="send_to_laptop">Wyślij na laptop</string>
 </resources>

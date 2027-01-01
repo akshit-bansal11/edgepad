@@ -29,4 +29,5 @@
     <item quantity="many">%1$d حرفًا آخر غير ظاهر هنا. يرسل «إرسال» النص كاملًا.</item>
     <item quantity="other">%1$d حرف آخر غير ظاهر هنا. يرسل «إرسال» النص كاملًا.</item>
   </plurals>
+  <string name="send_to_laptop">إرسال إلى اللابتوب</string>
 </resources>

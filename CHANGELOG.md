@@ -8,6 +8,7 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ### Added
 
+- **Send to laptop in the phone's text selection menu**: select text in any app and send it, without opening Edgepad first.
 - **A tray switch, Let phones see this screen** (Windows), on by default. Stop on the laptop now ends only the view that is on; this switch is what lasts.
 - **Phone: Android 9 is supported.** The minimum is now Android 9 (API 28). Saving asks for storage access there, at the first save. There the phone's own sound reaches a laptop over Bluetooth, on a Windows laptop only: pair the two in Windows' Bluetooth settings, then press the speaker button on the phone's window. Stats works out the thermal state there from the battery's temperature.
 - **The home-screen widgets work on Android 9 to 11 too.** Before, they needed Android 12.

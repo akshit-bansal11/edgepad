@@ -19,4 +19,5 @@
   <plurals name="share_not_shown">
     <item quantity="other">残り%1$d文字はここに表示されていません。「送信」を押すと、すべて送信されます。</item>
   </plurals>
+  <string name="send_to_laptop">ノートPCに送る</string>
 </resources>

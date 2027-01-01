@@ -19,4 +19,5 @@
   <plurals name="share_not_shown">
     <item quantity="other">还有 %1$d 个字符未在此显示。点“发送”会全部发送。</item>
   </plurals>
+  <string name="send_to_laptop">发送到电脑</string>
 </resources>

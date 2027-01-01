@@ -178,6 +178,10 @@ When more than one player is open on the laptop, swipe the media card on the sur
 
 On a Mac, an Instagram reel or a Facebook reel or Watch page gets a card with play and pause only while that browser is in front and neither Music nor Spotify is open; not in Firefox, and the Mac cannot tell whether the video is playing.
 
+#### Send to laptop
+
+To send text without opening Edgepad, select it in any app and choose **Send to laptop** in the menu over the selection (on some phones it is behind the three dots). Edgepad shows the text and the laptop's name, and sends after you tap **Send**. It needs a connected laptop, and **Share clipboard** on, on both sides. Apps with a text menu of their own may not offer it.
+
 #### Clipboard history
 
 **Controls › Clipboard** lists the last copies from the laptop and from this phone, each with where it came from and how long ago; tap one to send it again. An empty list says **Nothing copied yet**. It records copies only while **Share clipboard** is on, and keeps text only, in memory only. On Windows, **Win+Alt+V** opens the same history as a panel: click or Enter pastes into the app you were in, Ctrl+Enter sends the item to the phone, and Esc closes it. The panel is also in the tray menu as **Clipboard history**. If another app owns Win+Alt+V, the tray row still opens the panel, and you can record another shortcut for it.

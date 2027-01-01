@@ -18,4 +18,5 @@
     <item quantity="one">%1$d karakter daha burada gösterilmiyor. Gönder, tamamını gönderir.</item>
     <item quantity="other">%1$d karakter daha burada gösterilmiyor. Gönder, tamamını gönderir.</item>
   </plurals>
+  <string name="send_to_laptop">Bilgisayara gönder</string>
 </resources>

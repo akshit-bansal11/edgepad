@@ -111,7 +111,7 @@
     <item>Koppel de laptop in de Bluetooth-instellingen van deze telefoon en tik hem dan aan bij Apparaten.</item>
     <item>Zet Wi-Fi- en USB-verbindingen aan in het Edgepad-menu van de laptop (op een Mac: Wi-Fi-verbindingen). Zet voor USB ook USB-tethering aan op de telefoon.</item>
     <item>De eerste keer vraagt de laptop of hij deze telefoon moet vertrouwen: kies daar Vertrouwen. Vraagt hij om een pincode, typ die dan hier.</item>
-    <item>Sinds Android 10 kan alleen de app op het scherm het klembord lezen, dus wat je in een andere app kopieert, bereikt de laptop zodra je terugschakelt naar Edgepad. Of gebruik Delen en dan Edgepad om tekst of een afbeelding meteen te sturen.</item>
+    <item>Sinds Android 10 kan alleen de app op het scherm het klembord lezen, dus wat je in een andere app kopieert, bereikt de laptop zodra je terugschakelt naar Edgepad. Of gebruik Delen en dan Edgepad om tekst of een afbeelding meteen te sturen. Je kunt ook ergens tekst selecteren en in het menu Naar laptop sturen kiezen.</item>
   </string-array>
 
   <!-- Words inside the guide drawings. -->

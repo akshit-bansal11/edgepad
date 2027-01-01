@@ -23,4 +23,5 @@
     <item quantity="many">%1$d d’autres caractères ne sont pas affichés ici. Tout sera envoyé.</item>
     <item quantity="other">%1$d autres caractères ne sont pas affichés ici. Tout sera envoyé.</item>
   </plurals>
+  <string name="send_to_laptop">Envoyer à l’ordinateur</string>
 </resources>

@@ -21,4 +21,5 @@
     <item quantity="one">%1$d weiteres Zeichen wird hier nicht angezeigt. „Senden“ sendet alles.</item>
     <item quantity="other">%1$d weitere Zeichen werden hier nicht angezeigt. „Senden“ sendet alles.</item>
   </plurals>
+  <string name="send_to_laptop">An Laptop senden</string>
 </resources>
