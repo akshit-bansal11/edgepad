@@ -35,8 +35,8 @@ fun askText(
             // Sideways, keep the keyboard beside the dialog instead of replacing it with a full-screen editor.
             imeOptions =
                 EditorInfo.IME_ACTION_DONE or
-                    EditorInfo.IME_FLAG_NO_EXTRACT_UI or
-                    EditorInfo.IME_FLAG_NO_FULLSCREEN
+                EditorInfo.IME_FLAG_NO_EXTRACT_UI or
+                EditorInfo.IME_FLAG_NO_FULLSCREEN
             val pad = (Space.L * resources.displayMetrics.density).toInt()
             setPaddingRelative(paddingStart, pad, paddingEnd, pad)
             // ANDU-13: a half-typed text comes back after a rotation closed the box, which presses neither button.

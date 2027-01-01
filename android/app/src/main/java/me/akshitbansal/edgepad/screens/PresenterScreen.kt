@@ -127,7 +127,12 @@ class PresenterScreen(
             column.contentDescription = column.text
             column.text = ""
             column.setPadding(0, 0, 0, 0)
-            val arrow = ui.context.getDrawable(res)?.mutate()?.apply { setTint(ui.palette.onAccent) } ?: return@forEach
+            val arrow =
+                ui.context
+                    .getDrawable(res)
+                    ?.mutate()
+                    ?.apply { setTint(ui.palette.onAccent) }
+                    ?: return@forEach
             val bg = column.background ?: ui.rounded(ui.palette.accent, Space.CARD_RADIUS)
             // Use the chevron vector at 32dp because text guillemets render tiny in Lato.
             column.background =
