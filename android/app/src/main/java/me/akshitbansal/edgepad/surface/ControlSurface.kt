@@ -349,6 +349,11 @@ class ControlSurface(
     internal var dialWide = emptyList<DialHit.Area>()
     internal val after = FloatArray(dials.size)
     internal val before = FloatArray(dials.size)
+
+    // How far each ruler is drawn: short of [after] and [before] where a widget lies over one a finger still slides.
+    internal val shownAfter = FloatArray(dials.size)
+    internal val shownBefore = FloatArray(dials.size)
+    internal val sideOrigin = IntArray(2)
     internal val keepOut = FloatArray(2)
     internal val exclusions = List(dials.size) { Rect() }
 
@@ -644,6 +649,21 @@ class ControlSurface(
     ) {
         super.onSizeChanged(w, h, oldw, oldh)
         layoutSurface(w, h)
+    }
+
+    // The cutout is placed by where this view is in the window, which can change while its size does not.
+    override fun onLayout(
+        changed: Boolean,
+        left: Int,
+        top: Int,
+        right: Int,
+        bottom: Int,
+    ) {
+        super.onLayout(changed, left, top, right, bottom)
+        if (!changed || width == 0) return
+        val now = IntArray(2)
+        getLocationInWindow(now)
+        if (!now.contentEquals(sideOrigin)) layoutSurface(width, height)
     }
 
     override fun onDraw(canvas: Canvas) {

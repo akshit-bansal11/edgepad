@@ -138,10 +138,13 @@ class RulerPainter(
             )
         tint(accent, if (armed) ARMED_GLOW_OPACITY else GLOW_OPACITY)
         mark.strokeWidth = dp(GLOW_WIDTH_DP)
-        line(canvas, start, end, pt)
-        tint(accent, 1f)
-        mark.strokeWidth = dp(INDICATOR_WIDTH_DP)
-        line(canvas, start, end, pt)
+        // No reach on either side: what lies over the dial takes the whole ruler, and only the text is left.
+        if (after > 0f || before > 0f) {
+            line(canvas, start, end, pt)
+            tint(accent, 1f)
+            mark.strokeWidth = dp(INDICATOR_WIDTH_DP)
+            line(canvas, start, end, pt)
+        }
 
         val at = spot
         if (at != null) {

@@ -176,6 +176,9 @@ internal fun ControlSurface.layoutSurface(
     // A split corner's text stays out of the same zone, which is centred on the top edge.
     painter.clearOf(w / 2f - zone, w / 2f + zone)
     DialSpan.compute(centres, dp(painter.halfLengthDp), perimeter.length, keepOut, dp(DIAL_GAP_DP), after, before)
+    after.copyInto(shownAfter)
+    before.copyInto(shownBefore)
+    getLocationInWindow(sideOrigin)
     clearSideDials(w.toFloat(), h.toFloat(), cutouts)
     excludeBackGesture()
     rebuildText()
@@ -199,11 +202,9 @@ private fun ControlSurface.clearSideDials(
     val style = settings.dialStyle
     if (style != DialStyle.VERTICAL && style != DialStyle.HORIZONTAL) return
     val blocks = drawnBlocks(w, h)
-    val origin = IntArray(2)
-    getLocationInWindow(origin)
     for (cut in cutouts) {
-        val x = origin[0].toFloat()
-        val y = origin[1].toFloat()
+        val x = sideOrigin[0].toFloat()
+        val y = sideOrigin[1].toFloat()
         blocks.addAll(listOf(cut.left - x, cut.top - y, cut.right - x, cut.bottom - y))
     }
     sideBlocks = blocks.toFloatArray()
@@ -211,8 +212,11 @@ private fun ControlSurface.clearSideDials(
         val depth = dp(RulerGeometry.indicatorEnd(heights[i], armed = true))
         val step = dp(Space.XS)
         val least = dp(Space.XL)
-        after[i] = SideLabels.reach(perimeter, centres[i], 1f, after[i], depth, step, least, sideBlocks, pt)
-        before[i] = SideLabels.reach(perimeter, centres[i], -1f, before[i], depth, step, least, sideBlocks, pt)
+        shownAfter[i] = SideLabels.reach(perimeter, centres[i], 1f, after[i], depth, step, sideBlocks, pt)
+        shownBefore[i] = SideLabels.reach(perimeter, centres[i], -1f, before[i], depth, step, sideBlocks, pt)
+        // A dial under a widget can still be slid: the widget takes the drawing, not the touch.
+        after[i] = maxOf(shownAfter[i], minOf(least, after[i]))
+        before[i] = maxOf(shownBefore[i], minOf(least, before[i]))
     }
     placeSideLabels()
 }

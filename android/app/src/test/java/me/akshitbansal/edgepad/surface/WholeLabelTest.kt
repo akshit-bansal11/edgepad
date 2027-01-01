@@ -204,10 +204,10 @@ class WholeLabelTest {
         perimeter.point(centre, pt)
         // A piece over the left edge, 30 below the dial's centre.
         val blocks = floatArrayOf(0f, pt[1] + 30f, 100f, pt[1] + 80f)
-        val back = SideLabels.reach(perimeter, centre, -1f, 100f, 40f, 4f, 24f, blocks, pt)
-        val ahead = SideLabels.reach(perimeter, centre, 1f, 100f, 40f, 4f, 24f, blocks, pt)
+        val back = SideLabels.reach(perimeter, centre, -1f, 100f, 40f, 4f, blocks, pt)
+        val ahead = SideLabels.reach(perimeter, centre, 1f, 100f, 40f, 4f, blocks, pt)
         // The left edge runs upwards along the clockwise path, so the piece below is behind.
-        assertTrue("$back", back < 30f && back >= 24f)
+        assertTrue("$back", back < 30f && back >= 20f)
         assertTrue("$ahead", ahead == 100f)
     }
 

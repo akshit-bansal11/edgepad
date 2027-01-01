@@ -96,7 +96,7 @@ internal object SideLabels {
 
     /**
      * How far of [reach] a ruler centred at [centre] may run, clockwise for a [way] of 1 and back for -1, before its
-     * marks, [depth] deep, meet a block. Never below [least], so a dial under a widget can still be slid.
+     * marks, [depth] deep, meet a block.
      */
     fun reach(
         perimeter: Perimeter,
@@ -105,7 +105,6 @@ internal object SideLabels {
         reach: Float,
         depth: Float,
         step: Float,
-        least: Float,
         blocks: FloatArray,
         pt: FloatArray,
     ): Float {
@@ -118,7 +117,7 @@ internal object SideLabels {
             if (meets(minOf(pt[0], x), minOf(pt[1], y), maxOf(pt[0], x), maxOf(pt[1], y), 0f, blocks)) break
             run = next
         }
-        return maxOf(run, minOf(least, reach))
+        return run
     }
 }
 
