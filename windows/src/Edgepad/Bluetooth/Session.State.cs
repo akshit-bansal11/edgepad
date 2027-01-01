@@ -143,12 +143,6 @@ internal sealed partial class Session
             features.Add(Feature.Camera);
         }
 
-        // This screen on the phone: a media socket, so a network link only.
-        if (OnNetwork && ScreenCapture.Supported)
-        {
-            features.Add(Feature.Screen);
-        }
-
         // The phone as a second screen, only with its driver installed. Named over Bluetooth too, where the stream is
         // refused; never in remote access.
         if (NamesSecondScreen)
@@ -246,6 +240,11 @@ internal sealed partial class Session
                 off.Add($"{Feature.Notify}:{UnavailableReason.Off}");
             }
 
+            if (OffersScreen && !ScreenSwitch.In(pin.Folder).Enabled)
+            {
+                off.Add($"{Feature.Screen}:{UnavailableReason.Off}");
+            }
+
             if (LaptopCameraOff)
             {
                 off.Add($"{Feature.LaptopCamera}:{UnavailableReason.Off}");
@@ -257,6 +256,13 @@ internal sealed partial class Session
         void SendFeatures()
         {
             List<string> named = [.. features];
+
+            // This screen on the phone: a media socket, so a network link only, and only while the tray allows it.
+            if (OffersScreen && ScreenSwitch.In(pin.Folder).Enabled)
+            {
+                named.Add(Feature.Screen);
+            }
+
             if (shareClipboard())
             {
                 named.Add(Feature.Clipboard);

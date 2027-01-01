@@ -17,4 +17,6 @@
   <string name="path_phone_notify">Уведомления &gt; Показывать уведомления телефона</string>
   <string name="path_phone_notify_linux">Настройки &gt; Показывать уведомления с телефона</string>
   <string name="path_phone_notify_mac">Настройки &gt; Показывать уведомления телефона</string>
+  <string name="path_screen">Камеры &gt; Разрешить телефонам видеть этот экран</string>
+  <string name="path_camera">Камеры &gt; Разрешить телефонам использовать камеру этого ноутбука</string>
 </resources>

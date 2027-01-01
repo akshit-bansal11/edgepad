@@ -17,4 +17,6 @@
   <string name="path_phone_notify">Bildirimler &gt; Telefon bildirimlerini göster</string>
   <string name="path_phone_notify_linux">Ayarlar &gt; Telefon bildirimlerini göster</string>
   <string name="path_phone_notify_mac">Ayarlar &gt; Telefon bildirimlerini göster</string>
+  <string name="path_screen">Kameralar &gt; Telefonlar bu ekranı görebilsin</string>
+  <string name="path_camera">Kameralar &gt; Telefonların bu dizüstü bilgisayarın kamerasını kullanmasına izin ver</string>
 </resources>

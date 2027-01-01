@@ -17,4 +17,6 @@
   <string name="path_phone_notify">Notifiche &gt; Mostra notifiche del telefono</string>
   <string name="path_phone_notify_linux">Impostazioni &gt; Mostra le notifiche del telefono</string>
   <string name="path_phone_notify_mac">Impostazioni &gt; Mostra le notifiche del telefono</string>
+  <string name="path_screen">Fotocamere &gt; Consenti ai telefoni di vedere questo schermo</string>
+  <string name="path_camera">Fotocamere &gt; Consenti ai telefoni di usare la fotocamera di questo portatile</string>
 </resources>

@@ -17,4 +17,6 @@
   <string name="path_phone_notify">通知 &gt; 显示手机通知</string>
   <string name="path_phone_notify_linux">设置 &gt; 显示手机通知</string>
   <string name="path_phone_notify_mac">设置 &gt; 显示手机通知</string>
+  <string name="path_screen">摄像头 &gt; 允许手机查看此屏幕</string>
+  <string name="path_camera">摄像头 &gt; 允许手机使用此笔记本电脑的摄像头</string>
 </resources>

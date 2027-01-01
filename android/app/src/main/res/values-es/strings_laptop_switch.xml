@@ -17,4 +17,6 @@
   <string name="path_phone_notify">Notificaciones &gt; Mostrar notificaciones del teléfono</string>
   <string name="path_phone_notify_linux">Configuración &gt; Mostrar notificaciones del teléfono</string>
   <string name="path_phone_notify_mac">Configuración &gt; Mostrar notificaciones del teléfono</string>
+  <string name="path_screen">Cámaras &gt; Permitir que los teléfonos vean esta pantalla</string>
+  <string name="path_camera">Cámaras &gt; Permitir que los teléfonos usen la cámara de este portátil</string>
 </resources>

@@ -163,6 +163,8 @@ class DisplayScreen(
     private val second: Boolean = false,
     /** Act as display without the laptop's driver offers Mirror instead. */
     private val onMirror: () -> Unit = {},
+    /** Where to turn the laptop's screen on, while the laptop has it switched off; else null. */
+    private val screenOff: () -> String? = { null },
     onBack: () -> Unit,
 ) {
     /** Whether this page was built able to watch the laptop, and to show this phone on it. */
@@ -536,7 +538,7 @@ class DisplayScreen(
         wanted = true
         val make = if (lens) camera else connect
         if (make == null) {
-            if (second) show(R.string.display_lost, again = true) else note.visibility = View.GONE
+            if (second) show(R.string.display_lost, again = true) else sayScreenOff()
             return
         }
         // The monitor is made to the page's size, which is not known before it is laid out.
@@ -850,8 +852,18 @@ class DisplayScreen(
     private fun blockedLine(): Int =
         if (reason() == UnavailableReason.ASKING) R.string.display_asking else R.string.display_locked
 
+    /** With no view to show, the line that the laptop's screen is switched off, or nothing at all. */
+    private fun sayScreenOff() {
+        val line = screenOff().takeUnless { lens }
+        message.text = line.orEmpty()
+        retry.visibility = View.GONE
+        mirrorInstead.visibility = View.GONE
+        note.visibility = if (line == null) View.GONE else View.VISIBLE
+    }
+
     /** The laptop named its reasons again. */
     fun reasonChanged() {
+        if (!second && connect == null && wanted) sayScreenOff()
         if (blocked) message.text = ui.string(blockedLine())
     }
 

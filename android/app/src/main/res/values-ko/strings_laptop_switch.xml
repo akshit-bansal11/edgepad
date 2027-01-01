@@ -17,4 +17,6 @@
   <string name="path_phone_notify">알림 &gt; 휴대폰 알림 표시</string>
   <string name="path_phone_notify_linux">설정 &gt; 휴대폰 알림 표시</string>
   <string name="path_phone_notify_mac">설정 &gt; 휴대전화 알림 표시</string>
+  <string name="path_screen">카메라 &gt; 휴대전화가 이 화면을 보도록 허용</string>
+  <string name="path_camera">카메라 &gt; 휴대전화가 이 노트북의 카메라를 사용하도록 허용</string>
 </resources>

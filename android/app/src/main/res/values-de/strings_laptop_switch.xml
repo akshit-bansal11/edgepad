@@ -17,4 +17,6 @@
   <string name="path_phone_notify">Benachrichtigungen &gt; Benachrichtigungen vom Handy anzeigen</string>
   <string name="path_phone_notify_linux">Einstellungen &gt; Handy-Benachrichtigungen anzeigen</string>
   <string name="path_phone_notify_mac">Einstellungen &gt; Handy-Benachrichtigungen anzeigen</string>
+  <string name="path_screen">Kameras &gt; Handys diesen Bildschirm sehen lassen</string>
+  <string name="path_camera">Kameras &gt; Telefonen die Kamera dieses Laptops erlauben</string>
 </resources>

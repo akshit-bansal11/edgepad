@@ -17,4 +17,6 @@
   <string name="path_phone_notify">通知 &gt; スマートフォンの通知を表示</string>
   <string name="path_phone_notify_linux">設定 &gt; スマートフォンの通知を表示</string>
   <string name="path_phone_notify_mac">設定 &gt; スマホの通知を表示</string>
+  <string name="path_screen">カメラ &gt; スマートフォンにこの画面の表示を許可</string>
+  <string name="path_camera">カメラ &gt; スマートフォンにこのノートPCのカメラの使用を許可</string>
 </resources>

@@ -779,7 +779,7 @@ class ControlsPopup(
                     controlIcon(ui.context, target.icon, ui.palette.ink, ui.palette.accent)
                 },
             spoken = R.string.controls_open,
-            note = if (available) null else ui.string(unavailableNote(target)),
+            note = if (available) null else turnOnNote(target) ?: ui.string(unavailableNote(target)),
         )
 
     // Not a [Target]: those open MainActivity's screens, and Send asks what and opens the system picker.
@@ -792,6 +792,18 @@ class ControlsPopup(
             spoken = R.string.controls_open,
             note = if (laptopConnected()) null else ui.string(R.string.xfer_no_laptop),
         )
+
+    // A switch the laptop has off says where it is. Only Windows has these two.
+    private fun turnOnNote(target: Target): String? {
+        val (feature, path) =
+            when (target) {
+                Target.MIRROR -> Feature.SCREEN to R.string.path_screen
+                Target.CAMERA -> Feature.LAPTOP_CAMERA to R.string.path_camera
+                else -> return null
+            }
+        if (bluetooth() || reasons()[feature.token] != UnavailableReason.OFF) return null
+        return ui.string(R.string.laptop_turn_on, ui.string(path))
+    }
 
     // The laptop's own reason when it gave one; the dashboard tile says how to turn it on when it gave none.
     private fun unavailableNote(target: Target): Int {

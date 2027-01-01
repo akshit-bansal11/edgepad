@@ -38,6 +38,7 @@ import me.akshitbansal.edgepad.protocol.ControlId
 import me.akshitbansal.edgepad.protocol.Feature
 import me.akshitbansal.edgepad.protocol.Frame
 import me.akshitbansal.edgepad.protocol.TextKind
+import me.akshitbansal.edgepad.protocol.UnavailableReason
 import me.akshitbansal.edgepad.screens.AnnotateScreen
 import me.akshitbansal.edgepad.screens.AppListScreen
 import me.akshitbansal.edgepad.screens.BlockedCard
@@ -450,6 +451,10 @@ internal fun MainActivity.goTo(asked: Screen) {
                         held,
                         send,
                         this@goTo::displayAtCamera,
+                        screenOff = {
+                            getString(R.string.laptop_turn_on, getString(R.string.path_screen))
+                                .takeIf { laptopState.unavailable[Feature.SCREEN.token] == UnavailableReason.OFF }
+                        },
                     ) { navigateBack() }
                 displayPage = page
                 // Not while out of sight: onStart opens it then.

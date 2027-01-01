@@ -17,4 +17,6 @@
   <string name="path_phone_notify">सूचनाएँ &gt; फ़ोन की सूचनाएँ दिखाएँ</string>
   <string name="path_phone_notify_linux">सेटिंग्स &gt; फ़ोन की सूचनाएँ दिखाएँ</string>
   <string name="path_phone_notify_mac">सेटिंग्स &gt; फ़ोन की सूचनाएँ दिखाएँ</string>
+  <string name="path_screen">कैमरे &gt; फ़ोन को यह स्क्रीन देखने दें</string>
+  <string name="path_camera">कैमरे &gt; फ़ोन को इस लैपटॉप का कैमरा इस्तेमाल करने दें</string>
 </resources>

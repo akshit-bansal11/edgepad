@@ -17,4 +17,6 @@
   <string name="path_phone_notify">الإشعارات &gt; عرض إشعارات الهاتف</string>
   <string name="path_phone_notify_linux">الإعدادات &gt; عرض إشعارات الهاتف</string>
   <string name="path_phone_notify_mac">الإعدادات &gt; إظهار إشعارات الهاتف</string>
+  <string name="path_screen">الكاميرات &gt; السماح للهواتف برؤية هذه الشاشة</string>
+  <string name="path_camera">الكاميرات &gt; السماح للهواتف باستخدام كاميرا هذا الحاسوب</string>
 </resources>

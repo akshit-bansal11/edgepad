@@ -17,4 +17,6 @@
   <string name="path_phone_notify">Avisos &gt; Mostrar notificações do celular</string>
   <string name="path_phone_notify_linux">Configurações &gt; Mostrar notificações do celular</string>
   <string name="path_phone_notify_mac">Configurações &gt; Mostrar notificações do celular</string>
+  <string name="path_screen">Câmeras &gt; Permitir que celulares vejam esta tela</string>
+  <string name="path_camera">Câmeras &gt; Permitir que celulares usem a câmera deste notebook</string>
 </resources>

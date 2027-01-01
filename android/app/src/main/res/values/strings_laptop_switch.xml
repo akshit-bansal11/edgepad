@@ -17,4 +17,6 @@
   <string name="path_phone_notify">Notifications &gt; Show phone notifications</string>
   <string name="path_phone_notify_linux">Settings &gt; Show phone notifications</string>
   <string name="path_phone_notify_mac">Settings &gt; Show phone notifications</string>
+  <string name="path_screen">Cameras &gt; Let phones see this screen</string>
+  <string name="path_camera">Cameras &gt; Let phones use this laptop\'s camera</string>
 </resources>

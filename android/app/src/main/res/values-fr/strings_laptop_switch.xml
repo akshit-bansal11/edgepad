@@ -17,4 +17,6 @@
   <string name="path_phone_notify">Notifications &gt; Afficher les notifications du téléphone</string>
   <string name="path_phone_notify_linux">Paramètres &gt; Afficher les notifications du téléphone</string>
   <string name="path_phone_notify_mac">Paramètres &gt; Afficher les notifications du téléphone</string>
+  <string name="path_screen">Caméras &gt; Laisser les téléphones voir cet écran</string>
+  <string name="path_camera">Caméras &gt; Autoriser les téléphones à utiliser la caméra de cet ordinateur</string>
 </resources>

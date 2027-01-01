@@ -28,6 +28,9 @@ internal sealed partial class TrayContext
         {
             Balloon(Strings.Error_SettingNotSaved, ToolTipIcon.Warning);
         }
+
+        // The phone is told at once.
+        host.NotifyChanged();
     }
 
     private void RefreshCameraRows()
