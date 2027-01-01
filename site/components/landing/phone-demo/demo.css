@@ -788,7 +788,7 @@
   }
   .clock {
     display: block;
-    inset-block-start: 10cqw;
+    inset-block-start: calc(4.6cqw + max(2.25rem, 3.8cqw) + 0.4cqw);
     font-size: 3.6cqw;
   }
   .widgets {

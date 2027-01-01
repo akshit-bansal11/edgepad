@@ -624,7 +624,7 @@ html[data-intro="seen"] .rise {
 
 /* ---------- Liquid glass ---------- */
 /*
-  The pane is a layer behind the content, so it never traps a menu. Blur and a lit rim
+  The pane is a layer behind the content, so it never traps a menu. A lit rim
   everywhere; where the browser can, the lens panes also bend what is behind them
   through the #liquid filter on the page.
 */
@@ -650,7 +650,14 @@ html[data-intro="seen"] .rise {
       rgb(255 255 255 / 0.13),
       transparent 60%
     ),
-    color-mix(in srgb, var(--card) 58%, transparent);
+    color-mix(in srgb, var(--card) 72%, transparent);
+}
+/*
+  Live blur costs a weak GPU on every scrolled frame, so only the few floating panes
+  have it; a card over a soft background looks the same without.
+*/
+.glass-lens::before {
+  background: color-mix(in srgb, var(--card) 58%, transparent);
   backdrop-filter: blur(14px) saturate(180%);
 }
 html[data-refract] .glass-lens::before {
