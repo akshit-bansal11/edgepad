@@ -15,4 +15,9 @@
     <ProjectReference Include="..\Edgepad.Core\Edgepad.Core.csproj" />
   </ItemGroup>
 
+  <!-- RtcTests: native.yml puts the built library here before testing. -->
+  <ItemGroup>
+    <None Include="..\native\edgepad_rtc.dll" Link="edgepad_rtc.dll" CopyToOutputDirectory="PreserveNewest" Condition="Exists('..\native\edgepad_rtc.dll')" />
+  </ItemGroup>
+
 </Project>
