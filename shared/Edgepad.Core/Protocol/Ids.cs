@@ -414,6 +414,12 @@ internal enum TextKind : byte
 
     /// <summary>Laptop to phone, empty: the click this phone sent left a text box focused.</summary>
     TextBox = 68,
+
+    /// <summary>Laptop to phone, local network links only: "1\naccountId\nlaptopDev", or empty for off. Never logged.</summary>
+    RemoteJoin = 69,
+
+    /// <summary>Phone to laptop: "accountId\nphoneDev\npk", or "no\naccountId". Never logged.</summary>
+    RemoteJoined = 70,
 }
 
 /// <summary>

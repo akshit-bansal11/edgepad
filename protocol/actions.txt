@@ -379,6 +379,10 @@ TEXT 67 MACRO_PREVIEW
 # window or the kind of field; silence is "no". Sent only when both ends name textbox, and never to a guest.
 TEXT 68 TEXT_BOX
 
+# Remote access (direct), local network links only; docs/PROTOCOL.md, "Joining".
+TEXT 69 REMOTE_JOIN
+TEXT 70 REMOTE_JOINED
+
 # The bitmask a PAD_STATE frame's "buttons" field carries. These are XInput's own wButtons values, unchanged
 # and in decimal, because the laptop copies the field straight into an XINPUT_GAMEPAD rather than remapping
 # it: a table of its own here would be a second definition to keep in step with Microsoft's. 0x0800, between

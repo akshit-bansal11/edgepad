@@ -256,6 +256,10 @@ public enum TextKind: UInt8, CaseIterable {
     case macroPreview = 67
     /// Laptop to phone, empty: the click this phone sent left a text box focused.
     case textBox = 68
+    /// Computer to phone: joins this phone to remote access; a Mac does not send it.
+    case remoteJoin = 69
+    /// Phone to computer: the answer to remoteJoin; a Mac ignores it.
+    case remoteJoined = 70
     /// Computer to phone: 12 lowercase hex digits. Never logged. Network links only.
     case macAddress = 51
     /// Computer to phone: "id", a tab, then the reply text, at most 200 code points.

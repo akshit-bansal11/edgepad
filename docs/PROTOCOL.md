@@ -318,6 +318,8 @@ TEXT 67 MACRO_PREVIEW, laptop to phone, sent right after every TEXT 45: for each
 
 TEXT 68 TEXT_BOX, laptop to phone, with an empty payload: the left click this phone just sent left an editable text box focused. That is the whole message and the whole of what is said: never the text, the app, the window's title or whether the box is a password's. There is no "no": a phone that hears nothing within 1.5 s takes it the click was not in a text box. It is in force only when both ends name `textbox` (the laptop in TEXT 9, the phone in TEXT 49, and only while the phone's setting is on), goes only to the phone that clicked, and never to a guest. The laptop asks its system once, about 200 ms after the button is released, off the input path, and gives up after 500 ms; a later click replaces an earlier one; nothing listens or polls. Nothing is logged but a count of the checks that gave no answer. Windows asks UI Automation, a Mac the Accessibility API, Linux AT-SPI, which names `textbox` only where the session has an accessibility bus. The wire protocol version stays 7.
 
+TEXT 69 REMOTE_JOIN, laptop to phone, and TEXT 70 REMOTE_JOINED, phone to laptop: how a phone joins remote access, over a local network link only; see "Joining" under "Remote access (direct)".
+
 TEXT 46 SCENE_RUN, phone to laptop: launch every macro in scene n, decimal 1 to 12. Apps that are closed open and apps already open come to the front, 1.5 s apart, one scene at a time; a scene saved with "close the other scenes' apps" first closes the apps of the other scenes, as their close buttons would. Anything else, a folder that is not a scene, or an ask while a scene runs, is dropped and counted.
 
 TEXT 47 MEDIA_PLAYERS, laptop to phone: `index/count`, the place (0-based) of the player TEXT 1 and 2 describe among the open players, in the order the laptop first saw them. Sent when it changes. A count under 2 means there is nothing to switch to. A laptop names `mediaswitch` in TEXT 9 when it sends TEXT 47 and handles TEXT 48.
@@ -829,9 +831,9 @@ Laptop states: `Off` -> `Connecting` -> `Online`; per phone `Idle` -> `Ready` ->
 
 Only over the existing encrypted network link (Wi-Fi or USB), never over a remote one.
 
-- TEXT 68 `REMOTE_JOIN`, laptop to phone: `1\n<accountId>\n<laptopDev>`. Empty means off for this phone, which deletes its record and device key.
-- TEXT 69 `REMOTE_JOINED`, phone to laptop: `<accountId>\n<phoneDev>\n<pk>`, or `no\n<accountId>`.
-- The laptop sends 68 only to a phone the owner ticked, never to a guest or a player-2-only phone. A Bluetooth-only phone has no PK and cannot be ticked.
+- TEXT 69 `REMOTE_JOIN`, laptop to phone: `1\n<accountId>\n<laptopDev>`. Empty means off for this phone, which deletes its record and device key.
+- TEXT 70 `REMOTE_JOINED`, phone to laptop: `<accountId>\n<phoneDev>\n<pk>`, or `no\n<accountId>`.
+- The laptop sends 69 only to a phone the owner ticked, never to a guest or a player-2-only phone. A Bluetooth-only phone has no PK and cannot be ticked.
 - The phone asks once ("Reach <laptop> from away?"). An account id it already stored is answered at once.
 - The laptop's own list is the truth. It sends `add` for a listed phone the server lacks only until the server has listed it once; after that, missing on the server means deleted locally. It removes server devices that are not on its list.
 
