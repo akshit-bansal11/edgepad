@@ -225,6 +225,7 @@
   <string name="dial_preview_description">Vista previa de una regla de esquina con el tamaño elegido</string>
   <string name="keyboard_text_size">Tamaño del texto del teclado</string>
   <string name="control_color">Color de los controles</string>
+  <string name="colour_unreadable">Apenas se ve sobre este fondo, así que se usa el color automático.</string>
   <string name="control_color_auto">Automático</string>
   <string name="control_color_custom">Personalizado</string>
   <string name="background">Fondo</string>
@@ -294,12 +295,13 @@
   <string name="settings_surface">Superficie</string>
   <string name="settings_controls">Color de los controles</string>
   <string name="settings_system">Configuración</string>
+  <string name="settings_all">Todos los ajustes</string>
   <string name="updates_title">Actualizaciones</string>
   <string name="updates_notice_text">Toca para terminar de actualizar Edgepad</string>
   <string name="updates_auto">Buscar actualizaciones a diario</string>
   <string name="updates_checking">Comprobando…</string>
   <string name="updates_failed">No se pudo acceder a GitHub</string>
-  <string name="updates_problem">Error al actualizar</string>
+  <string name="updates_problem">Error al actualizar. Toca para ver por qué.</string>
   <string name="updates_release_page">Página de la versión</string>
   <string name="updates_open_settings">Abrir configuración de Android</string>
   <string name="updates_try_again">Reintentar</string>
@@ -653,7 +655,6 @@
   </plurals>
   <string name="notify_channel">Notificaciones del portátil</string>
   <string name="notify_setting">Mostrar notificaciones del portátil</string>
-  <string name="notify_setting_hint">Las notificaciones del portátil necesitan el mismo interruptor activado en el menú de Edgepad del portátil.</string>
   <string name="notify_blocked">Android está bloqueando las notificaciones. Toca para permitirlas.</string>
   <string name="phone_notify_setting">Enviar notificaciones del teléfono al portátil</string>
   <string name="phone_notify_access">Edgepad necesita acceso a las notificaciones; si Android lo bloquea, toca ⋮ en la información de la app de Edgepad y elige Permitir ajustes restringidos.</string>
@@ -663,7 +664,7 @@
   <string name="whats_new_title">Novedades</string>
   <string name="whats_new_done">Cerrar</string>
   <string name="whats_new_600_screens">Ve la pantalla de tu laptop en el teléfono, o la de tu teléfono en una laptop con Windows.</string>
-  <string name="whats_new_600_webcam">Usa tu teléfono como cámara web en Windows 11.</string>
+  <string name="whats_new_600_webcam">Usa tu teléfono como cámara web en Windows 10/11.</string>
   <string name="whats_new_600_gamepads">Dos teléfonos pueden ser dos mandos en Windows y Linux.</string>
   <string name="whats_new_600_transfers">Los archivos se transfieren más rápido por Wi-Fi y USB.</string>
   <string name="whats_new_600_settings">Todos los ajustes están en un solo lugar, con buscador.</string>

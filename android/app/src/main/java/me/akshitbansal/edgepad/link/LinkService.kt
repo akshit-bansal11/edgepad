@@ -220,8 +220,12 @@ class LinkService : Service() {
         private fun row(
             context: Context,
             notice: LinkNotice,
+            title: CharSequence,
+            text: CharSequence,
         ): RemoteViews {
             val views = RemoteViews(context.packageName, R.layout.notice_row)
+            views.setTextViewText(R.id.notice_title, title)
+            views.setTextViewText(R.id.notice_text, text)
             val shown = noticeRow(notice)
             for ((action, id) in ROW_IDS) {
                 if (action !in shown) {
@@ -283,21 +287,22 @@ class LinkService : Service() {
                         else -> R.string.link_notice_text
                     },
                 )
+            val playing = !notice.reconnecting && notice.playing.isNotEmpty()
+            val shownTitle = if (playing) notice.playing else title
+            val shownText = if (playing) notice.app.ifEmpty { text } else text
             val builder =
                 Notification
                     .Builder(context, CHANNEL)
                     .setSmallIcon(R.drawable.ic_notification)
-                    .setContentTitle(title)
-                    .setContentText(text)
+                    .setContentTitle(shownTitle)
+                    .setContentText(shownText)
                     .setContentIntent(open)
                     .setOngoing(true)
                     .setOnlyAlertOnce(true)
                     .setCategory(Notification.CATEGORY_SERVICE)
             // What plays, for the lock screen: the song over its app, the connection moved to the line above.
-            if (!notice.reconnecting && notice.playing.isNotEmpty()) {
+            if (playing) {
                 builder
-                    .setContentTitle(notice.playing)
-                    .setContentText(notice.app.ifEmpty { text })
                     .setSubText(title)
                     .setLargeIcon(notice.cover)
             }
@@ -305,7 +310,7 @@ class LinkService : Service() {
             // Three media buttons show collapsed; while reconnecting the one Stop button is all there is. Android
             // takes five buttons at most, so the rest are a row of Edgepad's own in the opened notification.
             if (actions.size > 1) {
-                builder.setCustomBigContentView(row(context, notice))
+                builder.setCustomBigContentView(row(context, notice, shownTitle, shownText))
                 builder.setStyle(Notification.DecoratedMediaCustomViewStyle().setShowActionsInCompactView(0, 1, 2))
             } else {
                 builder.setStyle(Notification.BigTextStyle().bigText(text))

@@ -186,7 +186,8 @@ impl Graph {
             self.grabber
                 .get_current_buffer(&mut size, data.as_mut_ptr())
         };
-        if got.is_err() {
+        // Before the first frame the grabber can answer success with size 0.
+        if got.is_err() || size == 0 {
             return None;
         }
         assert_eq!(size as usize, len, "a whole frame");

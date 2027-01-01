@@ -3,6 +3,7 @@ package me.akshitbansal.edgepad.surface
 import android.content.res.Resources
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.ImageDecoder
 import android.graphics.LinearGradient
 import android.graphics.Paint
@@ -11,7 +12,11 @@ import android.graphics.RectF
 import android.graphics.Shader
 import android.util.Log
 import android.view.View
+import me.akshitbansal.edgepad.ALPHA_SHIFT
+import me.akshitbansal.edgepad.RGB_MASK
 import me.akshitbansal.edgepad.Settings
+import me.akshitbansal.edgepad.blackOrWhite
+import me.akshitbansal.edgepad.over
 import java.io.File
 import java.io.IOException
 import kotlin.concurrent.thread
@@ -198,32 +203,51 @@ class Backdrop(
     /** Whether this is the theme's own background, which the theme's own ink and accent are made for. */
     val themed: Boolean get() = kind == Settings.Background.THEME
 
-    /** Whether text and controls drawn over this read best in a light colour. */
-    val isDark: Boolean
+    /**
+     * The colours a control's colour is judged against: the plain colour, both ends of a gradient, and for a picture,
+     * whose pixels vary, black or white by how dark it proved. A pattern is left out.
+     */
+    val grounds: IntArray
         get() =
             when (kind) {
                 Settings.Background.THEME -> {
-                    luminance(themeColor) < HALF
+                    intArrayOf(themeColor)
                 }
 
                 Settings.Background.COLOR -> {
-                    luminance(color) < HALF
+                    intArrayOf(color)
                 }
 
                 Settings.Background.GRADIENT -> {
-                    (luminance(color) + luminance(gradientEnd)) / 2 < HALF
+                    intArrayOf(color, gradientEnd)
                 }
 
-                // Measured once, when the image was decoded, and stored so a cold start knows it without
-                // decoding on the UI thread. It was taken to be dark until 3.2, which drew light controls on a
-                // photo of a snowfield. An image that is missing is drawn as the theme's background.
+                // How dark an image is was measured once, when it was decoded, and stored so a cold start knows it
+                // without decoding on the UI thread. An image that is missing is drawn as the theme's background.
                 Settings.Background.IMAGE -> {
-                    if (settings.backgroundImage.isFile) imageDark else luminance(themeColor) < HALF
+                    if (!settings.backgroundImage.isFile) {
+                        intArrayOf(themeColor)
+                    } else {
+                        intArrayOf(if (imageDark) Color.BLACK else Color.WHITE)
+                    }
                 }
+            }
+
+    /** Whether text and controls drawn over this read best in a light colour. */
+    val isDark: Boolean get() = blackOrWhite(grounds) == Color.WHITE
+
+    /** The one colour that carries the background past its edge, behind the navigation bar. */
+    val edgeColour: Int
+        get() =
+            if (kind == Settings.Background.GRADIENT) {
+                over(color and RGB_MASK or HALF_ALPHA, gradientEnd)
+            } else {
+                grounds[0]
             }
 
     private companion object {
         const val MIN_CELL_PX = 4f
+        const val HALF_ALPHA = 0x80 shl ALPHA_SHIFT
         const val DOT = 0.06f
     }
 }

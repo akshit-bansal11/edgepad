@@ -219,6 +219,7 @@
   <string name="dial_preview_description">चुने गए साइज़ में कोने के डायल का प्रीव्यू</string>
   <string name="keyboard_text_size">कीबोर्ड के टेक्स्ट का साइज़</string>
   <string name="control_color">कंट्रोल का रंग</string>
+  <string name="colour_unreadable">इस बैकग्राउंड पर साफ़ नहीं दिखता, इसलिए अपने-आप वाला रंग इस्तेमाल होता है।</string>
   <string name="control_color_auto">ऑटो</string>
   <string name="control_color_custom">अपनी पसंद</string>
   <string name="background">बैकग्राउंड</string>
@@ -287,12 +288,13 @@
   <string name="settings_surface">कंट्रोल स्क्रीन</string>
   <string name="settings_controls">कंट्रोल का रंग</string>
   <string name="settings_system">सेटिंग्स</string>
+  <string name="settings_all">सभी सेटिंग</string>
   <string name="updates_title">अपडेट</string>
   <string name="updates_notice_text">Edgepad का अपडेट पूरा करने के लिए टैप करें</string>
   <string name="updates_auto">रोज़ अपडेट जांचें</string>
   <string name="updates_checking">जांच हो रही है…</string>
   <string name="updates_failed">GitHub तक नहीं पहुंच सका</string>
-  <string name="updates_problem">अपडेट नहीं हो सका</string>
+  <string name="updates_problem">अपडेट नहीं हो सका। कारण जानने के लिए टैप करें।</string>
   <string name="updates_release_page">रिलीज़ पेज</string>
   <string name="updates_open_settings">Android सेटिंग्स खोलें</string>
   <string name="updates_try_again">फिर कोशिश करें</string>
@@ -633,7 +635,6 @@
   </plurals>
   <string name="notify_channel">लैपटॉप सूचनाएँ</string>
   <string name="notify_setting">लैपटॉप सूचनाएँ दिखाएँ</string>
-  <string name="notify_setting_hint">लैपटॉप की सूचनाओं के लिए लैपटॉप के Edgepad मेनू में यही स्विच चालू होना चाहिए।</string>
   <string name="notify_blocked">Android सूचनाएँ रोक रहा है। अनुमति देने के लिए टैप करें।</string>
   <string name="phone_notify_setting">फ़ोन की सूचनाएँ लैपटॉप पर भेजें</string>
   <string name="phone_notify_access">Edgepad को सूचना ऐक्सेस चाहिए; अगर Android इसे रोके, तो Edgepad के ऐप जानकारी पेज पर ⋮ टैप करें और प्रतिबंधित सेटिंग की अनुमति दें चुनें।</string>
@@ -643,7 +644,7 @@
   <string name="whats_new_title">नया क्या है</string>
   <string name="whats_new_done">बंद करें</string>
   <string name="whats_new_600_screens">लैपटॉप की स्क्रीन फ़ोन पर देखें, या फ़ोन की स्क्रीन Windows लैपटॉप पर।</string>
-  <string name="whats_new_600_webcam">Windows 11 पर अपने फ़ोन को वेबकैम की तरह इस्तेमाल करें।</string>
+  <string name="whats_new_600_webcam">Windows 10/11 पर अपने फ़ोन को वेबकैम की तरह इस्तेमाल करें।</string>
   <string name="whats_new_600_gamepads">Windows और Linux पर दो फ़ोन दो गेमपैड बन सकते हैं।</string>
   <string name="whats_new_600_transfers">Wi-Fi और USB पर फ़ाइलें तेज़ी से भेजी जाती हैं।</string>
   <string name="whats_new_600_settings">सभी सेटिंग्स एक ही जगह हैं, खोज के साथ।</string>

@@ -2,6 +2,7 @@
 <resources>
   <string name="keyboard_title">Клавиатура</string>
   <string name="keyboard_type_text">Ввести текст</string>
+  <string name="keyboard_type_hint">Например: увидимся в 5</string>
   <string name="keyboard_type_send">Напечатать</string>
   <string name="keyboard_dictate">Диктовать</string>
   <!-- The back links: the macros go back to the surface, the keyboard to Controls. -->

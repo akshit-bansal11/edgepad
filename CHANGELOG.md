@@ -4,7 +4,17 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
-## [6.0.0] - 2027-01-01
+### Fixed
+
+- **Phone: a colour you chose for the controls or an overlay that cannot be seen against its background is no longer used for drawing**: the automatic colour is, your choice stays, and a line beside the picker says so. A colour picker with nothing chosen now shows the colour in use.
+- **Phone: dials floating over other apps have a filled band behind them**, so they can be read over a light or a busy app.
+- **Faint text and marks are easier to see, most of all in the light theme**: dimmed text, the dial dots, the mode caption, the stat cards, the gamepad's ticks and the home-screen media widgets.
+- **Page dots, PIN dots, bars and the chosen segment can be told apart in the light theme**: the current page's dot is longer, an empty PIN dot is a ring, and a bar has an outline round its whole length.
+- **Phone: on a background of your own**, black or white text is picked by which reads better, the low-battery red suits the background, and a kept navigation bar takes the background's colour, black in blackout.
+- **Home-screen widgets follow the phone's light or dark theme**, not the app's, so their text and their card always match.
+- **Phone, light theme**: presses show on the laptop screen views, which are always dark, the splash screen takes the app's ground colour, and the system bar icons stay dark on the share and remote panels' light surfaces.
+
+## [6.0.0] - 2027-01-02
 
 ### Added
 
@@ -87,6 +97,7 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ### Fixed
 
+- **Phone: Back from the keyboard or gamepad opens Controls at the upright screen's width**, not running off its edge.
 - **Phone: the connection notification shows Pause while something plays**, not always Play.
 - **A copy made while the phone's link was down** now reaches the same laptop when it comes back.
 - **The message for a paused pairing** names the right reasons, and that reopening Edgepad on the laptop clears it.

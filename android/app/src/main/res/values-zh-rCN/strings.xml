@@ -215,6 +215,7 @@
   <string name="dial_preview_description">所选大小的边角标尺预览</string>
   <string name="keyboard_text_size">键盘文字大小</string>
   <string name="control_color">控件颜色</string>
+  <string name="colour_unreadable">在此背景上看不清，因此使用自动颜色。</string>
   <string name="control_color_auto">自动</string>
   <string name="control_color_custom">自定义</string>
   <string name="background">背景</string>
@@ -282,12 +283,13 @@
   <string name="settings_surface">操控区</string>
   <string name="settings_controls">控件颜色</string>
   <string name="settings_system">设置</string>
+  <string name="settings_all">所有设置</string>
   <string name="updates_title">更新</string>
   <string name="updates_notice_text">点按以完成 Edgepad 更新</string>
   <string name="updates_auto">每天检查更新</string>
   <string name="updates_checking">正在检查…</string>
   <string name="updates_failed">无法连接 GitHub</string>
-  <string name="updates_problem">更新失败</string>
+  <string name="updates_problem">更新失败。点按查看原因。</string>
   <string name="updates_release_page">发布页面</string>
   <string name="updates_open_settings">打开 Android 设置</string>
   <string name="updates_try_again">重试</string>
@@ -617,7 +619,6 @@
   </plurals>
   <string name="notify_channel">笔记本通知</string>
   <string name="notify_setting">显示笔记本通知</string>
-  <string name="notify_setting_hint">笔记本通知需要在笔记本的 Edgepad 菜单中打开同一开关。</string>
   <string name="notify_blocked">Android 正在阻止通知。点按即可允许。</string>
   <string name="phone_notify_setting">将手机通知发送到笔记本</string>
   <string name="phone_notify_access">Edgepad 需要通知使用权；如果 Android 阻止，请在 Edgepad 的应用信息页点按 ⋮，然后选择“允许受限制的设置”。</string>
@@ -627,7 +628,7 @@
   <string name="whats_new_title">新功能</string>
   <string name="whats_new_done">关闭</string>
   <string name="whats_new_600_screens">在手机上查看电脑屏幕，或在 Windows 电脑上查看手机屏幕。</string>
-  <string name="whats_new_600_webcam">在 Windows 11 上把手机当作网络摄像头。</string>
+  <string name="whats_new_600_webcam">在 Windows 10/11 上把手机当作网络摄像头。</string>
   <string name="whats_new_600_gamepads">在 Windows 和 Linux 上，两部手机可以当作两个手柄。</string>
   <string name="whats_new_600_transfers">通过 Wi-Fi 和 USB 传输文件更快了。</string>
   <string name="whats_new_600_settings">所有设置集中在一处，并支持搜索。</string>

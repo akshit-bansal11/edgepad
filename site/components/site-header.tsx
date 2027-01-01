@@ -12,6 +12,7 @@ import { getDictionary, getDocs } from "@/i18n/dictionaries";
 import type { Lang } from "@/i18n/languages";
 import { type LocalizedPath, localeHref } from "@/i18n/routing";
 import { DISCORD, type NavGroup, REPO } from "@/lib/nav";
+import { cn } from "@/lib/utils";
 
 const MENU_LINK =
   "press text-foreground hover:bg-faint flex min-h-11 items-center rounded-xl px-3 text-[0.9375rem]";
@@ -55,12 +56,15 @@ export function SiteHeader({
   groups = [],
   lang = "en",
   path = variant === "landing" ? "/" : undefined,
+  glass = false,
 }: {
   variant?: "landing" | "docs";
   groups?: NavGroup[];
   lang?: Lang;
   /** Unset on an English-only page, which then has no language menu. */
   path?: LocalizedPath;
+  /** A floating pane of glass in place of the bar: the landing page's. */
+  glass?: boolean;
 }) {
   const docs = variant === "docs";
   const t = getDictionary(lang);
@@ -71,6 +75,7 @@ export function SiteHeader({
   const other = docs ? home : localeHref(lang, "/docs");
   // The landing page's own anchors. The docs page uses NAV instead.
   const landingLinks = [
+    { href: localeHref(lang, "/#try"), label: t["header.try"] },
     { href: localeHref(lang, "/#features"), label: t["header.features"] },
     { href: localeHref(lang, "/#how"), label: t["header.how"] },
     { href: get, label: t["header.get"] },
@@ -86,14 +91,33 @@ export function SiteHeader({
       >
         {t["header.skip"]}
       </a>
-      <header className="border-line bg-background sticky top-0 z-40 border-b">
-        <div className="mx-auto flex h-16 max-w-[90rem] items-center gap-1.5 px-4 sm:gap-2 md:gap-3 md:px-6">
+      <header
+        className={cn(
+          "sticky top-0 z-40",
+          glass ? "px-2 py-1.5 sm:px-3" : "border-line bg-background border-b",
+          !docs && !glass && "header-veil",
+        )}
+      >
+        <div
+          className={cn(
+            "mx-auto flex items-center gap-1.5 sm:gap-2 md:gap-3",
+            glass
+              ? "glass glass-lens h-13 rounded-full ps-4 pe-1.5"
+              : "h-16 px-4 md:px-6",
+            docs ? "max-w-[90rem]" : !glass && "md:px-[clamp(1.5rem,4vw,5rem)]",
+          )}
+        >
           <Link
             href={home}
-            className="flex min-h-11 items-center gap-2 rounded-lg text-xl font-black tracking-[-0.01em]"
+            className={cn(
+              "flex min-h-11 items-center gap-2 rounded-lg text-xl font-black tracking-[-0.01em]",
+              !docs && "min-[360px]:text-2xl",
+            )}
           >
             <EdgepadLogo className="size-7 shrink-0" />
-            <span translate="no">Edgepad</span>
+            <span translate="no" className="max-[359px]:sr-only">
+              Edgepad
+            </span>
             {docs ? (
               <span className="text-dim hidden text-[0.9375rem] font-bold sm:inline">
                 {t["header.docsBadge"]}
@@ -112,7 +136,7 @@ export function SiteHeader({
                 <a
                   key={link.href}
                   href={link.href}
-                  className="press text-dim hover:text-foreground flex min-h-11 items-center rounded-full px-3 text-[0.9375rem] font-bold transition-colors"
+                  className="press text-dim hover:text-foreground flex min-h-11 items-center rounded-full px-3 text-sm font-bold transition-colors"
                 >
                   {link.label}
                 </a>
@@ -141,17 +165,27 @@ export function SiteHeader({
             <Link href={other}>{docs ? t["header.home"] : t["header.docs"]}</Link>
           </Button>
 
-          <Button asChild size="sm" variant="ghost" className="hidden md:inline-flex">
-            <a href={REPO} target="_blank" rel="noreferrer noopener">
-              <GithubMark className="size-4" />
-              GitHub
+          <Button asChild size="icon" variant="ghost" className="hidden md:inline-flex">
+            <a
+              href={REPO}
+              target="_blank"
+              rel="noreferrer noopener"
+              aria-label="GitHub"
+              title="GitHub"
+            >
+              <GithubMark className="size-5" />
             </a>
           </Button>
 
-          <Button asChild size="sm" variant="ghost" className="hidden lg:inline-flex">
-            <a href={DISCORD} target="_blank" rel="noreferrer noopener">
-              <DiscordMark className="size-4" />
-              Discord
+          <Button asChild size="icon" variant="ghost" className="hidden lg:inline-flex">
+            <a
+              href={DISCORD}
+              target="_blank"
+              rel="noreferrer noopener"
+              aria-label="Discord"
+              title="Discord"
+            >
+              <DiscordMark className="size-5" />
             </a>
           </Button>
 

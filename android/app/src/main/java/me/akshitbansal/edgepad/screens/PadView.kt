@@ -19,6 +19,9 @@ private class Pad(
     context: Context,
     private val trackpad: TrackpadRecognizer,
 ) : View(context) {
+    /** For layout tools only (lint ViewConstructor); the app always passes its recogniser. */
+    constructor(context: Context) : this(context, TrackpadRecognizer(context.resources.displayMetrics.density) {})
+
     private val xs = FloatArray(MAX_POINTERS)
     private val ys = FloatArray(MAX_POINTERS)
 

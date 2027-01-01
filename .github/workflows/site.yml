@@ -95,6 +95,7 @@ jobs:
 
       # Home and docs in six scripts at two widths, to look at. Outside out/, so never deployed.
       - name: Upload screenshots
+        if: success() || failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: site-screenshots

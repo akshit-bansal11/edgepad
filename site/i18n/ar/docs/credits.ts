@@ -17,6 +17,19 @@ const credits = {
     "يعتمد تطبيق Linux على {avalonia} وAvalonia.Desktop وAvalonia.Themes.Fluent (كلها 12.2.1، لمنطقة الإعلام والنوافذ، MIT)، وعلى Tmds.DBus.Protocol (0.95.2، من أجل D-Bus الذي يتحدث به BlueZ، MIT). ويجلب Avalonia بدوره SkiaSharp (3.119.4) وHarfBuzzSharp (8.3.1.3) مع مكتباتهما الأصلية على Linux، جميعها برخصة MIT، مضمّنة في التطبيق؛ ويسرد ملف THIRD-PARTY-NOTICES.txt الخاص بتلك الحزم الشيفرة المترجمة في المكتبات الأصلية (Skia وHarfBuzz وFreeType وlibpng وzlib وغيرها) برخصها الخاصة. وقُرئت كل رخصة من ملف nuspec الخاص بالحزمة نفسها.",
   "docs.credits.vigemBus":
     "ذراع التحكم الافتراضي نفسه هو {vigemBus}، برخصة BSD 3-Clause، من عمل Benjamin Höglinger-Stelzer. وهو تثبيت منفصل ولا يُوزَّع مع Edgepad.",
+  "docs.signing.title": "سياسة توقيع الشيفرة",
+  "docs.signing.status":
+    "إصدارات تطبيق Windows غير موقّعة رقميًا بعد، لذلك يحذّر Windows عند أول تشغيل. يتضمن كل إصدار `SHA256SUMS.txt` بالمجموع الاختباري لكل ملف منزَّل، و`SHA256SUMS.txt.sig`، وهو توقيع لتلك القائمة بمفتاح التحديث الخاص بـ Edgepad.",
+  "docs.signing.applying":
+    "يتقدّم Edgepad بطلب إلى SignPath Foundation للحصول على شهادة مجانية. بعد الموافقة: توقيع شيفرة مجاني مقدَّم من [SignPath.io](signpathIo)، والشهادة من [SignPath Foundation](signpath).",
+  "docs.signing.scope":
+    "ما سيُوقَّع: ملفات Windows التي تبنيها GitHub Actions من [المستودع العام](repo) لـ Edgepad. لا تُوقَّع ملفات الأطراف الأخرى بهذه الشهادة.",
+  "docs.signing.roles":
+    "المساهمون بالشيفرة والمراجعون ومن يوافق: [akshit-bansal11](maintainer). تتم الموافقة على كل توقيع يدويًا.",
+  "docs.signing.privacy":
+    "الخصوصية: [ما يستخدمه Edgepad](data). من تلقاء نفسه لا يتصل Edgepad بالإنترنت إلا ليسأل github.com عن أحدث إصدار، ويمكنك إيقاف ذلك، وليجلب أيقونة موقع لماكرو يفتح عنوان ويب وليست له أيقونة خاصة.",
+  "docs.signing.report":
+    "للإبلاغ عن مشكلة في ملف موقَّع، افتح [تنبيهًا أمنيًا](advisory) على GitHub. إذا تعذّر عليك استخدام GitHub، فراسل {email}.",
 } satisfies Record<keyof typeof en, string>;
 
 export default credits;

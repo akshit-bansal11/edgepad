@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import { Reveal } from "@/components/ui/reveal";
-import common from "@/i18n/en/common";
 
 /**
  * One documented section. The `id` is the anchor the sidebar and the scroll-spy use,
@@ -125,30 +124,6 @@ export function Note({
   );
 }
 
-/** A link out of the site, in running text. Opens a new tab, and tells the new page nothing. */
-export function ExternalLink({
-  href,
-  newTab = common["link.newTab"],
-  children,
-}: {
-  href: string;
-  /** The screen-reader warning, where the page is not in English. */
-  newTab?: string;
-  children: ReactNode;
-}) {
-  return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noreferrer noopener"
-      className="text-primary decoration-primary/40 hover:decoration-primary rounded-sm font-bold underline underline-offset-4"
-    >
-      {children}
-      <span className="sr-only"> {newTab}</span>
-    </a>
-  );
-}
-
 /** Inline code. */
 export function C({ children }: { children: ReactNode }) {
   return (
@@ -161,3 +136,5 @@ export function C({ children }: { children: ReactNode }) {
     </code>
   );
 }
+
+export { ExternalLink } from "@/components/external-link";

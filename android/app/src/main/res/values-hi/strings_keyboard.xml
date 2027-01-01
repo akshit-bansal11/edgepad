@@ -2,6 +2,7 @@
 <resources>
   <string name="keyboard_title">कीबोर्ड</string>
   <string name="keyboard_type_text">टेक्स्ट लिखें</string>
+  <string name="keyboard_type_hint">उदाहरण: 5 बजे मिलते हैं</string>
   <string name="keyboard_type_send">भेजें</string>
   <string name="keyboard_dictate">बोलें</string>
   <!-- The back links: the macros go back to the surface, the keyboard to Controls. -->

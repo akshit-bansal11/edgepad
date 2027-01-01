@@ -191,7 +191,7 @@ internal object SettingsCatalogue {
             on(SettingPage.CONNECTION, SettingKey.STAY_CONNECTED)
             on(SettingPage.CONNECTION, SettingKey.AUTO_LOCK, needsLaptop = true)
             on(SettingPage.SHARING, SettingKey.CLIPBOARD, note = R.string.clipboard_share_caption)
-            on(SettingPage.SHARING, SettingKey.LAPTOP_NOTIFICATIONS, note = R.string.notify_setting_hint)
+            on(SettingPage.SHARING, SettingKey.LAPTOP_NOTIFICATIONS)
             on(SettingPage.SHARING, SettingKey.PHONE_NOTIFICATIONS)
             on(SettingPage.SHARING, SettingKey.PHONE_CAMERA, card = 1)
             on(SettingPage.SHARING, SettingKey.PHONE_CONTROL, card = 1)

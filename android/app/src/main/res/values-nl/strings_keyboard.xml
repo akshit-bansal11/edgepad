@@ -2,6 +2,7 @@
 <resources>
   <string name="keyboard_title">Toetsenbord</string>
   <string name="keyboard_type_text">Tekst typen</string>
+  <string name="keyboard_type_hint">Bijvoorbeeld: tot 5 uur</string>
   <string name="keyboard_type_send">Typen</string>
   <string name="keyboard_dictate">Inspreken</string>
   <!-- The back links: the macros go back to the surface, the keyboard to Controls. -->

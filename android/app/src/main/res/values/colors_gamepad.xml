@@ -6,7 +6,7 @@
   <color name="pad_on_solid">#FFFFFF</color>
   <color name="pad_well">#DFE2E9</color>
   <color name="pad_edge">#71747D</color>
-  <color name="pad_tick">#848894</color>
+  <color name="pad_tick">#71747D</color>
   <color name="pad_grid">#0E141E3C</color>
   <color name="pad_shade">#2E000000</color>
 </resources>

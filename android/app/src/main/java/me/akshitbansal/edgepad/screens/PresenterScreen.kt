@@ -1,7 +1,8 @@
 package me.akshitbansal.edgepad.screens
 
 import android.content.res.Configuration
-import android.util.TypedValue
+import android.graphics.drawable.LayerDrawable
+import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
@@ -21,7 +22,7 @@ private const val KEY_PAGE_DOWN = 0x22
 private const val SIDE_WEIGHT = 15f
 private const val PAD_WEIGHT = 70f
 private const val BOTTOM_ROW_DP = 96f
-private const val CHEVRON_SP = 40f
+private const val ARROW_DP = 32f
 private const val FINGER_SCALE = 2.5f
 private const val TIP_KEY = "presenter"
 private const val MATCH = ViewGroup.LayoutParams.MATCH_PARENT
@@ -121,12 +122,25 @@ class PresenterScreen(
         previous: TextView,
         next: TextView,
     ): LinearLayout {
-        for (column in listOf(previous, next)) {
+        val side = ui.dp(ARROW_DP)
+        listOf(previous to R.drawable.ic_chevron_left, next to R.drawable.ic_chevron_right).forEach { (column, res) ->
             column.contentDescription = column.text
-            column.setTextSize(TypedValue.COMPLEX_UNIT_SP, CHEVRON_SP)
+            column.text = ""
+            column.setPadding(0, 0, 0, 0)
+            val arrow =
+                ui.context
+                    .getDrawable(res)
+                    ?.mutate()
+                    ?.apply { setTint(ui.palette.onAccent) }
+                    ?: return@forEach
+            val bg = column.background ?: ui.rounded(ui.palette.accent, Space.CARD_RADIUS)
+            // Use the chevron vector at 32dp because text guillemets render tiny in Lato.
+            column.background =
+                LayerDrawable(arrayOf(bg, arrow)).apply {
+                    setLayerSize(1, side, side)
+                    setLayerGravity(1, Gravity.CENTER)
+                }
         }
-        previous.text = "‹"
-        next.text = "›"
         return LinearLayout(ui.context).apply {
             addView(previous, LinearLayout.LayoutParams(0, MATCH, SIDE_WEIGHT).apply { marginEnd = gap })
             addView(canvas, LinearLayout.LayoutParams(0, MATCH, PAD_WEIGHT))

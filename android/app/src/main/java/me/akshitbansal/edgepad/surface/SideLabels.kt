@@ -7,6 +7,8 @@ package me.akshitbansal.edgepad.surface
  * Pure, so the promise is tested on the JVM beside the whole corner's ([WholeLabel]).
  */
 internal object SideLabels {
+    private const val LEAST_SHARE = 8
+
     /** Whether the box [left] to [bottom] comes within [gap] of any of [blocks]. */
     fun meets(
         left: Float,
@@ -77,7 +79,8 @@ internal object SideLabels {
 
     /**
      * The quarter of a [width] by [height] screen on the [left] or right and at the [top] or bottom, [depth] in from
-     * the edges, where the rulers are, and half a [gap] short of the middle lines.
+     * the edges, where the rulers are, and half a [gap] short of the middle lines. In from a side it is never more
+     * than an eighth of the longer side: on the smallest screen held sideways a tall ruler would leave no room.
      */
     fun area(
         width: Float,
@@ -88,9 +91,10 @@ internal object SideLabels {
         gap: Float,
         out: FloatArray,
     ) {
-        out[0] = if (left) depth else width / 2 + gap / 2
+        val side = minOf(depth, maxOf(width, height) / LEAST_SHARE)
+        out[0] = if (left) side else width / 2 + gap / 2
         out[1] = if (top) depth else height / 2 + gap / 2
-        out[2] = if (left) width / 2 - gap / 2 else width - depth
+        out[2] = if (left) width / 2 - gap / 2 else width - side
         out[3] = if (top) height / 2 - gap / 2 else height - depth
     }
 

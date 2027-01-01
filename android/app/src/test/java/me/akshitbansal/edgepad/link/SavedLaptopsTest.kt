@@ -247,4 +247,15 @@ class SavedLaptopsTest {
         val rows = laptopRows(emptyList(), emptyList(), listOf(bluetooth to "Desk", other to "Desk"), emptyList())
         assertEquals(2, mergedRows(rows, null).size)
     }
+
+    @Test
+    fun aBluetoothAndANetworkRecordWithOneNameAreOneMergedRow() {
+        val target = Target.Network(parseHex(hex)!!, "Desk", listOf(InetAddress.getByName("192.168.1.5")), 47321)
+        val bt = Laptop(bluetooth, "Desk", Transport.BLUETOOTH, target)
+        val netRecord = Laptop(net, "Desk", Transport.WIFI, target)
+        val rows = laptopRows(emptyList(), listOf(bt, netRecord), emptyList(), emptyList())
+        val merged = mergedRows(rows, null)
+        assertEquals(1, merged.size)
+        assertEquals(setOf(bluetooth, net), merged.single().keys)
+    }
 }

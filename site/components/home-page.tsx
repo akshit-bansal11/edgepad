@@ -1,11 +1,12 @@
 import {
   Activity,
   AppWindow,
+  ArrowDown,
   ArrowRight,
   Bell,
+  Bluetooth,
   Camera,
   ChartColumn,
-  ChevronDown,
   ClipboardCopy,
   Download,
   Gamepad2,
@@ -16,12 +17,14 @@ import {
   LayoutGrid,
   Link2,
   ListChecks,
+  MonitorSmartphone,
   Moon,
   MousePointer2,
   Move,
   Music,
   PenLine,
   PictureInPicture2,
+  Play,
   Presentation,
   Send,
   ShieldCheck,
@@ -31,40 +34,30 @@ import {
   Star,
   Terminal,
   ToggleRight,
+  Video,
+  Webcam,
 } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { DemoVideo } from "@/components/demo-video";
-import { DiscordMark } from "@/components/icons/discord";
-import { GithubMark } from "@/components/icons/github";
+import { ExternalLink } from "@/components/external-link";
+import { HeroDial } from "@/components/landing/hero-dial";
+import { Intro } from "@/components/landing/intro";
+import { PhoneDemo } from "@/components/landing/phone-demo";
+import { DEMO_KEYS, type DemoText } from "@/components/landing/phone-demo/keys";
+import { RevealObserver } from "@/components/landing/reveal";
 import { LegacyHashRedirect } from "@/components/legacy-hash-redirect";
-import { LinkBeam } from "@/components/link-beam";
-import { ExternalLink } from "@/components/section";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import { SurfaceFigure } from "@/components/surface-figure";
-import { Badge } from "@/components/ui/badge";
-import { BorderBeam } from "@/components/ui/border-beam";
-import { Button, buttonVariants } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { GridPattern } from "@/components/ui/grid-pattern";
-import { Reveal } from "@/components/ui/reveal";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { type Dictionary, getDictionary } from "@/i18n/dictionaries";
+import { Button } from "@/components/ui/button";
+import { getDictionary } from "@/i18n/dictionaries";
 import { fill, rich } from "@/i18n/fill";
-import type { Lang } from "@/i18n/languages";
+import { LANGUAGES, type Lang } from "@/i18n/languages";
 import { alternates, localeHref } from "@/i18n/routing";
-import { DISCORD, LATEST_RELEASE, REPO } from "@/lib/nav";
-import { loadProtocol } from "@/lib/protocol";
+import { LATEST_RELEASE } from "@/lib/nav";
 import { DOWNLOADS, RELEASE_VERSION } from "@/lib/release";
 import { cn } from "@/lib/utils";
+import "@/components/landing/landing.css";
 
 /*
   The landing page in every language. Its text is in i18n/<lang>/; a link's address goes
@@ -74,58 +67,141 @@ export function homeMetadata(lang: Lang): Metadata {
   return { alternates: alternates(lang, "/") };
 }
 
-/** In the order the grid shows them; `core` ones are visible without opening the rest. */
+/**
+ * In the order the grid shows them. `group` is the filter pills a card answers to; the
+ * "core" six are the ones shown first, as large cards with a moving picture each.
+ */
 const FEATURES = [
-  { id: "dials", Icon: Gauge, core: true },
-  { id: "trackpad", Icon: MousePointer2, core: true },
-  { id: "media", Icon: Music, core: false },
-  { id: "keyboard", Icon: Keyboard, core: true },
-  { id: "files", Icon: Send, core: true },
-  { id: "presenter", Icon: Presentation, core: true },
-  { id: "stats", Icon: ChartColumn, core: true },
-  { id: "history", Icon: History, core: false },
-  { id: "overlays", Icon: AppWindow, core: false },
-  { id: "profiles", Icon: ToggleRight, core: false },
-  { id: "airMouse", Icon: Move, core: false },
-  { id: "floating", Icon: PictureInPicture2, core: false },
-  { id: "power", Icon: Moon, core: false },
-  { id: "tile", Icon: ToggleRight, core: false },
-  { id: "update", Icon: Download, core: false },
-  { id: "notifications", Icon: Bell, core: false },
-  { id: "ai", Icon: Terminal, core: false },
-  { id: "uses", Icon: ListChecks, core: false },
-  { id: "gamepad", Icon: Gamepad2, core: false },
-  { id: "bindings", Icon: SlidersHorizontal, core: false },
-  { id: "shapes", Icon: Spline, core: false },
-  { id: "macros", Icon: LayoutGrid, core: false },
-  { id: "annotate", Icon: PenLine, core: false },
-  { id: "capture", Icon: Camera, core: false },
-  { id: "clipboard", Icon: ClipboardCopy, core: false },
-  { id: "laptops", Icon: Laptop, core: false },
-  { id: "connected", Icon: Link2, core: false },
-  { id: "security", Icon: ShieldCheck, core: false },
-  { id: "live", Icon: Activity, core: false },
+  { id: "dials", Icon: Gauge, group: "core control", art: "dial", tags: [] },
+  {
+    id: "trackpad",
+    Icon: MousePointer2,
+    group: "core control",
+    art: "finger",
+    tags: [],
+  },
+  {
+    id: "screens",
+    Icon: MonitorSmartphone,
+    group: "core screens",
+    art: "screen",
+    tags: ["Wi-Fi", "USB"],
+  },
+  { id: "keyboard", Icon: Keyboard, group: "core control", art: "keys", tags: [] },
+  {
+    id: "files",
+    Icon: Send,
+    group: "core sharing",
+    art: "files",
+    tags: ["Bluetooth", "Wi-Fi", "USB"],
+  },
+  {
+    id: "webcam",
+    Icon: Webcam,
+    group: "core screens",
+    art: "cam",
+    tags: ["Windows", "Wi-Fi", "USB"],
+  },
+  { id: "media", Icon: Music, group: "control", art: null, tags: [] },
+  { id: "presenter", Icon: Presentation, group: "control", art: null, tags: [] },
+  { id: "gamepad", Icon: Gamepad2, group: "control", art: null, tags: [] },
+  { id: "macros", Icon: LayoutGrid, group: "control", art: null, tags: [] },
+  { id: "shapes", Icon: Spline, group: "control", art: null, tags: [] },
+  { id: "bindings", Icon: SlidersHorizontal, group: "control", art: null, tags: [] },
+  { id: "dialStyles", Icon: Gauge, group: "control", art: null, tags: [] },
+  { id: "keyboardPad", Icon: MousePointer2, group: "control", art: null, tags: [] },
+  { id: "autoKeyboard", Icon: Keyboard, group: "control", art: null, tags: [] },
+  { id: "airMouse", Icon: Move, group: "control", art: null, tags: [] },
+  {
+    id: "floating",
+    Icon: PictureInPicture2,
+    group: "control",
+    art: null,
+    tags: ["Android"],
+  },
+  {
+    id: "remote",
+    Icon: PictureInPicture2,
+    group: "control",
+    art: null,
+    tags: ["Android"],
+  },
+  { id: "tile", Icon: ToggleRight, group: "control", art: null, tags: ["Android"] },
+  { id: "power", Icon: Moon, group: "control", art: null, tags: [] },
+  {
+    id: "laptopCamera",
+    Icon: Video,
+    group: "screens",
+    art: null,
+    tags: ["Windows", "Wi-Fi", "USB"],
+  },
+  { id: "annotate", Icon: PenLine, group: "screens", art: null, tags: [] },
+  { id: "capture", Icon: Camera, group: "screens", art: null, tags: [] },
+  { id: "clipboard", Icon: ClipboardCopy, group: "sharing", art: null, tags: [] },
+  { id: "history", Icon: History, group: "sharing", art: null, tags: [] },
+  {
+    id: "notifications",
+    Icon: Bell,
+    group: "sharing",
+    art: null,
+    tags: ["Windows", "Linux"],
+  },
+  { id: "stats", Icon: ChartColumn, group: "more", art: null, tags: [] },
+  { id: "overlays", Icon: AppWindow, group: "more", art: null, tags: [] },
+  {
+    id: "profiles",
+    Icon: ToggleRight,
+    group: "more",
+    art: null,
+    tags: ["Windows", "macOS", "Linux"],
+  },
+  { id: "live", Icon: Activity, group: "more", art: null, tags: [] },
+  { id: "laptops", Icon: Laptop, group: "more", art: null, tags: [] },
+  { id: "connected", Icon: Link2, group: "more", art: null, tags: [] },
+  { id: "security", Icon: ShieldCheck, group: "more", art: null, tags: [] },
+  { id: "uses", Icon: ListChecks, group: "more", art: null, tags: [] },
+  { id: "update", Icon: Download, group: "more", art: null, tags: [] },
+  { id: "ai", Icon: Terminal, group: "more", art: null, tags: [] },
 ] as const;
 
-function FeatureGrid({ core, t }: { core: boolean; t: Dictionary }) {
-  return (
-    <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      {FEATURES.filter((feature) => feature.core === core).map(({ id, Icon }) => (
-        <li key={id}>
-          <Card className="h-full gap-0 p-6">
-            <span className="bg-accent-soft text-primary grid size-11 place-items-center rounded-xl">
-              <Icon aria-hidden className="size-5" />
-            </span>
-            <h3 className="mt-4 text-lg font-bold">{t[`feature.${id}.title`]}</h3>
-            <p className="text-dim mt-2 text-[0.9375rem] leading-relaxed">
-              {t[`feature.${id}.body`]}
-            </p>
-          </Card>
-        </li>
-      ))}
-    </ul>
-  );
-}
+const FILTERS = [
+  ["control", "filter.control"],
+  ["screens", "filter.screens"],
+  ["sharing", "filter.sharing"],
+  ["more", "features.more"],
+  ["all", "filter.all"],
+] as const;
+
+const CORE = FEATURES.filter((feature) => feature.art !== null);
+const REST = FEATURES.filter((feature) => feature.art === null);
+
+/** The panes beside the headline: where each hangs, how far it drifts, how it leans. */
+const FLOATS = [
+  {
+    id: "dials",
+    Icon: Gauge,
+    style: { left: "7%", top: "24%", "--z": "40px", "--r": "-6deg" },
+  },
+  {
+    id: "files",
+    Icon: Send,
+    style: { left: "12%", top: "58%", "--z": "22px", "--r": "4deg" },
+  },
+  {
+    id: "screens",
+    Icon: MonitorSmartphone,
+    style: { right: "7%", top: "30%", "--z": "30px", "--r": "5deg" },
+  },
+  {
+    id: "keyboard",
+    Icon: Keyboard,
+    style: { right: "13%", top: "64%", "--z": "48px", "--r": "-4deg" },
+  },
+] as const;
+
+const PLATFORMS = ["Android", "Windows", "macOS", "Linux"];
+
+const FILE_LINK = "font-bold underline break-words";
 
 const STEPS = ["pair", "send", "report"] as const;
 
@@ -156,81 +232,60 @@ const CHAPTERS = [
 const INSTALL = [
   {
     half: "laptop",
-    Icon: Laptop,
+    action: "get.windows",
     download: DOWNLOADS.windows,
     portable: DOWNLOADS.windowsPortable,
     steps: ["get.laptopStep1", "get.laptopStep2", "get.laptopStep3", "get.laptopStep4"],
   },
   {
     half: "phone",
-    Icon: Smartphone,
+    action: "get.android",
     download: DOWNLOADS.phone,
     portable: null,
     steps: ["get.phoneStep1", "get.phoneStep2", "get.phoneStep3"],
   },
 ] as const;
 
-const FILE_LINK = "text-primary font-bold underline";
+/** The links whose response time is shown. */
+const TRANSPORTS = ["usb", "wifi", "bluetooth"] as const;
 
-/** A section's heading block: a short accent eyebrow, a 900 title, a dim lede. */
-function Heading({
-  eyebrow,
-  title,
-  children,
-}: {
-  eyebrow: string;
-  title: string;
-  children?: React.ReactNode;
-}) {
-  return (
-    <Reveal>
-      <p className="text-primary text-[0.9375rem] font-bold">{eyebrow}</p>
-      <h2 className="mt-2 max-w-[20ch] text-[clamp(2rem,1.4rem+2.6vw,3rem)] leading-[1.08] font-black tracking-[-0.02em]">
-        {title}
-      </h2>
-      {children ? (
-        <p className="text-dim mt-4 max-w-[64ch] text-base leading-relaxed md:text-lg">
-          {children}
-        </p>
-      ) : null}
-    </Reveal>
-  );
-}
+/*
+  The quieter figures under the response times, one entry per row: what was measured and
+  what it read. A new reading is a new entry here and its two strings.
+*/
+const MEASURED = [
+  ["feature.screen.title", "proof.screenValue"],
+  ["feature.webcam.title", "proof.webcamValue"],
+  ["proof.files", "proof.filesValue"],
+  ["proof.reconnect", "proof.reconnectValue"],
+  ["proof.phoneApp", "proof.phoneAppValue"],
+] as const;
 
-/** An inline "go deeper" link: accent, bold, with an arrow. */
+const WRAP = "lp-wrap";
+const SECTION = "lp-section -scroll-mt-4";
+const H2 = "lp-h2";
+const LEDE = "lp-lede";
+const TEXT_LINK =
+  "inline-flex min-h-11 items-center gap-1.5 rounded-lg font-bold underline underline-offset-4";
+
+/** An inline "go deeper" link: bold, with an arrow, in the colour of its place. */
 function MoreLink({
   href,
   hrefLang,
+  className = "text-primary",
   children,
 }: {
   href: string;
   /** Set where a translated page leads to an English-only one. */
   hrefLang?: "en";
+  className?: string;
   children: React.ReactNode;
 }) {
   return (
-    <Link
-      href={href}
-      hrefLang={hrefLang}
-      className="text-primary inline-flex min-h-11 items-center gap-1.5 rounded-lg text-[0.9375rem] font-bold hover:underline hover:underline-offset-4"
-    >
+    <Link href={href} hrefLang={hrefLang} className={cn(TEXT_LINK, className)}>
       {children}
-      <ArrowRight aria-hidden className="size-4 rtl:-scale-x-100" />
+      <ArrowRight aria-hidden className="size-4 shrink-0 rtl:-scale-x-100" />
     </Link>
-  );
-}
-
-/** One measured value in the Proof table, with the spread of its readings under it. */
-function Reading({ value, range }: { value: string; range?: string }) {
-  return (
-    <TableCell className="font-bold">
-      {value}
-      {range ? (
-        <span className="text-dim block text-[0.8125rem] font-normal">
-          <bdi dir="ltr">{range}</bdi>
-        </span>
-      ) : null}
-    </TableCell>
   );
 }
 
@@ -247,7 +302,7 @@ function SetupImage({
   alt: string;
 }) {
   return (
-    <picture className="bg-faint shadow-card block overflow-hidden rounded-[var(--radius-panel)]">
+    <picture className="card bg-faint block overflow-hidden">
       <source
         type="image/webp"
         srcSet={`/${name}-800.webp 800w, /${name}.webp 1600w`}
@@ -260,542 +315,850 @@ function SetupImage({
         loading="lazy"
         decoding="async"
         alt={alt}
-        className="h-auto w-full lg:h-full lg:object-cover"
+        className="h-auto w-full"
       />
     </picture>
   );
 }
 
-const SECTION = "mx-auto max-w-[80rem] scroll-mt-20 px-4 py-14 md:px-6 md:py-20";
+/** Five stars filled up to `rating`, which is a whole or a half number. */
+function Stars({ rating }: { rating: number }) {
+  return (
+    <span aria-hidden dir="ltr" className="text-primary flex gap-0.5">
+      {[1, 2, 3, 4, 5].map((star) => (
+        <span key={star} className="relative size-5">
+          <Star className="size-5" />
+          {star - rating < 1 ? (
+            <span
+              className={cn(
+                "absolute inset-y-0 left-0 overflow-hidden",
+                star > rating ? "w-1/2" : "w-full",
+              )}
+            >
+              <Star className="size-5 max-w-none fill-current" />
+            </span>
+          ) : null}
+        </span>
+      ))}
+    </span>
+  );
+}
+
+function Art({
+  kind,
+}: {
+  kind: "dial" | "finger" | "screen" | "keys" | "files" | "cam";
+}) {
+  const index = (k: number) => ({ "--k": k }) as React.CSSProperties;
+  return (
+    <div aria-hidden dir="ltr" className={cn("art mt-6", `art-${kind}`)}>
+      {kind === "dial" ? (
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 100 100"
+          className="art-knob"
+          fill="none"
+          strokeLinecap="round"
+        >
+          <circle
+            cx="50"
+            cy="50"
+            r="44"
+            stroke="var(--dim)"
+            strokeWidth="6"
+            pathLength="360"
+            strokeDasharray="1 14"
+          />
+          <path d="M50 2v18" stroke="var(--blue)" strokeWidth="5" />
+        </svg>
+      ) : null}
+      {kind === "finger" ? <i className="art-dot" /> : null}
+      {kind === "screen" ? (
+        <div className="art-monitor">
+          <i style={{ top: "20%" }} />
+          <i style={{ top: "45%", width: "35%" }} />
+        </div>
+      ) : null}
+      {kind === "keys"
+        ? Array.from({ length: 30 }, (_, i) => (
+            // biome-ignore lint/suspicious/noArrayIndexKey: thirty identical keys that never move.
+            <i key={i} style={index((i * 7) % 30)} />
+          ))
+        : null}
+      {kind === "files"
+        ? [0, 1, 2].map((i) => (
+            <i key={i} style={{ ...index(i), top: `${1.5 + i * 1.75}rem` }} />
+          ))
+        : null}
+      {kind === "cam" ? (
+        <div className="art-lens">
+          <i />
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+function FeatureText({
+  Icon,
+  title,
+  body,
+  tags,
+}: {
+  Icon: typeof Gauge;
+  title: string;
+  body: string;
+  tags: readonly string[];
+}) {
+  return (
+    <>
+      <h3 className="flex items-center gap-3 text-lg leading-snug font-black">
+        <span className="bg-accent-soft text-primary grid size-10 shrink-0 place-items-center rounded-xl">
+          <Icon aria-hidden className="size-5" />
+        </span>
+        {title}
+      </h3>
+      <p className="text-dim mt-3 text-[0.9375rem] leading-relaxed">{body}</p>
+      {tags.length > 0 ? (
+        <p dir="ltr" className="mt-4 flex flex-wrap gap-1.5">
+          {tags.map((tag) => (
+            <span
+              key={tag}
+              className="bg-faint rounded-full px-2.5 py-1 text-xs font-bold"
+            >
+              {tag}
+            </span>
+          ))}
+        </p>
+      ) : null}
+    </>
+  );
+}
 
 export function HomePage({ lang }: { lang: Lang }) {
-  // The protocol version is read at build time from ../protocol/actions.txt, the same
-  // fixture both test suites read, so the number on this page cannot drift from the
-  // number the two apps refuse each other over.
-  const protocol = loadProtocol();
   const t = getDictionary(lang);
   const docs = (hash = "") => localeHref(lang, `/docs${hash}`);
+  const number = new Intl.NumberFormat(LANGUAGES[lang].tag);
 
-  const facts = [
-    { term: t["facts.transport"], value: t["facts.transportValue"] },
+  // Users' own words, shown as they wrote them; nothing in a credit is translated.
+  const reviews = [
     {
-      term: t["facts.protocol"],
-      value: fill(t["facts.protocolValue"], { protocol: protocol.version }),
+      id: "github",
+      rating: 5,
+      quote:
+        "For years I looked for a way to sync the clipboard between my phone and my laptop over Bluetooth, and never found one I was happy with — until Edgepad. It treats the Bluetooth link as a first-class part of the product, and the features built on top of it are inventive, genuinely useful, and put together in a way that feels coherent and looks good. It went far beyond what I expected.",
+      name: "Haujet Zhao",
+      handle: "HaujetZhao",
+      source:
+        "https://github.com/akshit-bansal11/edgepad/issues/63#issuecomment-6854915197",
     },
-    { term: t["facts.phone"], value: t["facts.phoneValue"] },
-    { term: t["facts.laptop"], value: t["facts.laptopValue"] },
+    {
+      id: "second",
+      rating: 4.5,
+      quote:
+        "Thanks, this is a good app. My laptop keyboard died and this is now the only way I can use my PC, so I'm in it every day. I was going to make my own app for copying between my phone and PC. Luckily I don't have to. You are way better than Unified Remote.",
+      name: "Nitesh",
+      handle: "nitesh28688",
+    },
+  ];
+
+  // The response there and back, one figure per transport, in TRANSPORTS' order.
+  const response = {
+    usb: { name: "USB", value: "7 ms", range: "6–7", note: null },
+    wifi: {
+      name: t["proof.wifi5"],
+      value: "6 ms",
+      range: "4–7",
+      note: fill(t["proof.wifi24"], { range: "5–27" }),
+    },
+    bluetooth: {
+      name: t["proof.bluetooth"],
+      value: "33 ms",
+      range: "29–44",
+      note: null,
+    },
+  };
+
+  const demoText = Object.fromEntries(
+    DEMO_KEYS.map((key) => [key, t[key]]),
+  ) as DemoText;
+
+  const beam = [
+    { Icon: Smartphone, title: t["beam.phone"], detail: t["beam.phoneDetail"] },
+    { Icon: Bluetooth, title: t["beam.link"], detail: t["beam.linkDetail"] },
+    { Icon: Laptop, title: t["beam.laptop"], detail: t["beam.laptopDetail"] },
   ];
 
   return (
-    <div id="top" className="min-h-dvh">
+    <div id="top" className="lp min-h-dvh">
+      <Intro skip={t["intro.skip"]} />
+      <div className="progress" aria-hidden />
       <LegacyHashRedirect from="landing" docsPath={docs()} />
-      <SiteHeader lang={lang} />
+      <RevealObserver />
+      <SiteHeader lang={lang} glass />
+      {/* The lens the glass panes bend the page through. */}
+      <svg aria-hidden="true" className="absolute size-0">
+        <filter
+          id="liquid"
+          x="0"
+          y="0"
+          width="100%"
+          height="100%"
+          colorInterpolationFilters="sRGB"
+        >
+          <feImage
+            href="/liquid-map.svg"
+            x="0"
+            y="0"
+            width="100%"
+            height="100%"
+            preserveAspectRatio="none"
+            result="map"
+          />
+          <feDisplacementMap
+            in="SourceGraphic"
+            in2="map"
+            scale="40"
+            xChannelSelector="R"
+            yChannelSelector="G"
+          />
+        </filter>
+      </svg>
 
       <main id="main" className="scroll-mt-16">
-        {/* Hero, on the app's own surface grid, faded out towards the edges */}
-        <section className="relative overflow-hidden">
-          <GridPattern
-            width={35}
-            height={35}
-            className="fill-transparent stroke-line [mask-image:radial-gradient(ellipse_70%_60%_at_60%_30%,black,transparent)]"
-          />
-          <div className="relative mx-auto grid max-w-[80rem] gap-14 px-4 pt-12 pb-16 md:px-6 md:pt-20 md:pb-24 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:gap-20">
-            {/* No entrance on the headline: it is the largest paint on the page, and a
-                fade would leave it invisible until the JavaScript arrives. */}
-            <div>
-              <p className="bg-card shadow-card inline-flex rounded-full px-4 py-1.5 text-sm font-bold">
-                {t["hero.pill"]}
-              </p>
-              <h1 className="mt-6 max-w-[20ch] text-[clamp(2.75rem,2rem+4vw,4.5rem)] leading-[1.02] font-black tracking-[-0.025em]">
-                {t["hero.title"]}
-              </h1>
-              <p className="text-dim mt-6 max-w-[56ch] text-lg leading-relaxed md:text-xl">
-                {t["hero.lede"]}
-              </p>
+        {/* The headline is never faded in: it is the largest paint. */}
+        <section className="hero bg-grid bg-beam isolate" data-tilt>
+          {FLOATS.map(({ Icon, id, style }) => (
+            <span
+              key={id}
+              aria-hidden
+              className="float glass glass-lens"
+              style={style as React.CSSProperties}
+            >
+              <Icon />
+              {t[`feature.${id}.title`]}
+            </span>
+          ))}
+          <div className="rings" aria-hidden>
+            <svg
+              aria-hidden="true"
+              viewBox="-500 -500 1000 1000"
+              fill="none"
+              stroke="var(--dim)"
+              strokeLinecap="round"
+            >
+              <circle
+                r="490"
+                strokeWidth="18"
+                pathLength="1440"
+                strokeDasharray="1 11"
+                opacity="0.28"
+              />
+              <circle r="380" strokeWidth="1.5" opacity="0.25" />
+              <circle
+                r="250"
+                strokeWidth="10"
+                pathLength="720"
+                strokeDasharray="1 9"
+                opacity="0.22"
+              />
+            </svg>
+            <svg
+              aria-hidden="true"
+              viewBox="-500 -500 1000 1000"
+              fill="none"
+              strokeLinecap="round"
+            >
+              <circle
+                r="435"
+                stroke="var(--dim)"
+                strokeWidth="8"
+                pathLength="1080"
+                strokeDasharray="1 14"
+                opacity="0.25"
+              />
+              <circle
+                r="435"
+                stroke="var(--blue)"
+                strokeWidth="6"
+                pathLength="1080"
+                strokeDasharray="120 960"
+                opacity="0.8"
+              />
+              <circle
+                r="315"
+                stroke="var(--blue)"
+                strokeWidth="4"
+                pathLength="1080"
+                strokeDasharray="60 480"
+                opacity="0.6"
+              />
+            </svg>
+          </div>
+          <div className="hero-dial">
+            <HeroDial label={t["figure.volume"]} />
+          </div>
 
-              <div className="mt-8 flex flex-wrap items-center gap-3">
-                <Button asChild>
-                  <a href="#get">{t["hero.download"]}</a>
-                </Button>
-                <Button asChild variant="outline">
-                  <Link href={docs()}>
-                    {t["hero.docs"]}
-                    <ArrowRight aria-hidden className="size-4 rtl:-scale-x-100" />
-                  </Link>
-                </Button>
-                <Button asChild variant="ghost">
-                  <a href={REPO} target="_blank" rel="noreferrer noopener">
-                    <GithubMark className="size-4" />
-                    {t["hero.source"]}
-                  </a>
-                </Button>
-                <Button asChild variant="ghost">
-                  <a href={DISCORD} target="_blank" rel="noreferrer noopener">
-                    <DiscordMark className="size-4" />
-                    Discord
-                  </a>
-                </Button>
-              </div>
-
-              <ul aria-label={t["hero.without"]} className="mt-8 flex flex-wrap gap-2">
-                {(["noAccount", "noServer", "noTelemetry", "mit"] as const).map(
-                  (id) => (
-                    <li key={id}>
-                      <Badge variant="outline">{t[`hero.${id}`]}</Badge>
-                    </li>
-                  ),
-                )}
-              </ul>
+          <div className={cn(WRAP, "flex flex-col items-center")}>
+            <h1 className="hero-title rise">{t["hero.title"]}</h1>
+            <p
+              className="text-dim rise mt-4 max-w-[56ch] text-base leading-relaxed text-balance md:text-lg"
+              style={{ "--i": 1 } as React.CSSProperties}
+            >
+              {t["hero.sub"]}
+            </p>
+            <div
+              className="rise mt-6 flex flex-wrap items-center justify-center gap-3"
+              style={{ "--i": 2 } as React.CSSProperties}
+            >
+              <Button
+                asChild
+                className="cta min-h-11 rounded-full px-6 text-[0.9375rem]"
+              >
+                <a href="#get">
+                  {t["hero.download"]}
+                  <ArrowDown aria-hidden className="size-4" />
+                </a>
+              </Button>
+              <Button
+                asChild
+                variant="outline"
+                className="cta min-h-11 rounded-full px-6 text-[0.9375rem]"
+              >
+                <a href="#try">{t["header.try"]}</a>
+              </Button>
+              <a href="#demo" className={cn(TEXT_LINK, "text-primary px-2")}>
+                {t["hero.demo"]}
+              </a>
             </div>
-
-            <Reveal>
-              {/* The radius is the figure's own 44/411 of its width, so the beam runs
-                  exactly along the phone’s edge at both sizes. */}
-              <div className="shadow-lift relative mx-auto w-64 rounded-[27.4px] lg:w-[21rem] lg:rounded-[36px]">
-                <SurfaceFigure
-                  className="block h-auto w-full"
-                  text={{
-                    label: t["figure.label"],
-                    title: t["figure.title"],
-                    volume: t["figure.volume"],
-                    brightness: t["figure.brightness"],
-                    scrub: t["figure.scrub"],
-                    zoom: t["figure.zoom"],
-                    trackpad: t["figure.trackpad"],
-                  }}
-                />
-                <BorderBeam
-                  size={140}
-                  duration={5}
-                  borderWidth={2}
-                  colorFrom="var(--blue)"
-                  colorTo="var(--blue-soft)"
-                />
-              </div>
-            </Reveal>
+            <ul
+              className="rise mt-6 flex flex-wrap justify-center gap-2"
+              style={{ "--i": 3 } as React.CSSProperties}
+            >
+              {([t["badge.free"], t["badge.account"], t["badge.server"]] as const).map(
+                (badge) => (
+                  <li key={badge} className="pill">
+                    {badge}
+                  </li>
+                ),
+              )}
+              <li className="pill text-dim">
+                <bdi>{PLATFORMS.join(" · ")}</bdi>
+              </li>
+            </ul>
           </div>
         </section>
 
-        {/* The facts, stated rather than claimed */}
-        <div className="mx-auto max-w-[80rem] px-4 md:px-6">
-          <Reveal>
-            <dl className="bg-line shadow-card grid gap-px overflow-hidden rounded-[var(--radius-panel)] sm:grid-cols-2 lg:grid-cols-4">
-              {facts.map((fact) => (
-                <div key={fact.term} className="bg-card px-5 py-4">
-                  <dt className="label">{fact.term}</dt>
-                  <dd className="mt-1 text-base font-bold">{fact.value}</dd>
-                </div>
-              ))}
-            </dl>
-          </Reveal>
-        </div>
+        <section id="try" className="lp-section pt-0!">
+          {/* The product speaks for itself on screen; the words are for a screen reader. */}
+          <div className="sr-only">
+            <h2>{t["try.title"]}</h2>
+            <p>{t["try.lede"]}</p>
+          </div>
+          <div className={cn(WRAP, "stage")} data-scroll="enter">
+            <PhoneDemo text={demoText} />
+          </div>
+        </section>
 
-        {/* The demo */}
         <section id="demo" className={SECTION}>
-          <Heading eyebrow={t["demo.eyebrow"]} title={t["demo.title"]} />
-          <Reveal className="mt-10">
-            <DemoVideo
-              chapters={CHAPTERS.map(({ at, id }) => ({
-                at,
-                title: t[`demo.chapter.${id}`],
-              }))}
-              text={{
-                captions: t["demo.captions"],
-                fallback: t["demo.fallback"],
-                nav: t["demo.chaptersNav"],
-                heading: t["demo.chapters"],
-                download: t["demo.download"],
-              }}
-            />
-          </Reveal>
+          <div className={WRAP}>
+            <h2 className={H2} data-reveal="">
+              {t["demo.title"]}
+            </h2>
+            <div className="mt-10" data-reveal="">
+              <DemoVideo
+                chapters={CHAPTERS.map(({ at, id }) => ({
+                  at,
+                  title: t[`demo.chapter.${id}`],
+                }))}
+                text={{
+                  earlier: t["demo.earlier"],
+                  captions: t["demo.captions"],
+                  fallback: t["demo.fallback"],
+                  nav: t["demo.chaptersNav"],
+                  heading: t["demo.chapters"],
+                  download: t["demo.download"],
+                }}
+              />
+            </div>
+          </div>
+        </section>
+
+        <section id="features" className="rail-pin bg-band" data-scroll="pin">
+          <div className="rail-hold bg-grid bg-beam py-4">
+            <i aria-hidden className="deco deco-end" />
+            <div className={WRAP}>
+              <h2 className={H2}>{t["features.title"]}</h2>
+              <p className={LEDE}>{t["features.lede"]}</p>
+            </div>
+            <ul className="rail" data-rail data-watch>
+              {CORE.map(({ id, Icon, art, tags }, index) => (
+                <li
+                  key={id}
+                  style={{ "--n": index } as React.CSSProperties}
+                  className="feature card glass"
+                >
+                  <FeatureText
+                    Icon={Icon}
+                    title={t[`feature.${id}.title`]}
+                    body={t[`feature.${id}.body`]}
+                    tags={tags}
+                  />
+                  {art ? <Art kind={art} /> : null}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        <section className={cn(SECTION, "features bg-dots")}>
+          <i aria-hidden className="deco deco-start" />
+          <div className={WRAP}>
+            <fieldset
+              className="filters glass glass-lens mx-auto flex w-fit max-w-full flex-wrap gap-2 rounded-3xl p-2"
+              data-reveal=""
+            >
+              <legend className="sr-only">{t["filter.label"]}</legend>
+              {FILTERS.map(([value, label]) => (
+                <label key={value} className="pill">
+                  <input
+                    type="radio"
+                    name="feature-filter"
+                    value={value}
+                    defaultChecked={value === "control"}
+                  />
+                  {t[label]}
+                </label>
+              ))}
+            </fieldset>
+
+            <ul className="feature-grid mt-8">
+              {REST.map(({ id, Icon, group, tags }, index) => (
+                <li
+                  key={id}
+                  data-group={group}
+                  data-reveal=""
+                  data-tilt
+                  style={{ "--i": index % 4 } as React.CSSProperties}
+                  className="feature card card-lift"
+                >
+                  <FeatureText
+                    Icon={Icon}
+                    title={t[`feature.${id}.title`]}
+                    body={t[`feature.${id}.body`]}
+                    tags={tags}
+                  />
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        {/* How it works */}
+        <section id="how" className={cn(SECTION, "bg-grid bg-beam")}>
+          <i aria-hidden className="deco deco-end" />
+          <div className={WRAP}>
+            <h2 className={H2} data-reveal="">
+              {t["how.title"]}
+            </h2>
+            <div className="grid gap-x-16 lg:grid-cols-2">
+              <p className={LEDE} data-reveal="">
+                {t["how.lede"]}
+              </p>
+              <p className={LEDE} data-reveal="">
+                {t["how.facts"]}
+              </p>
+            </div>
+
+            <figure
+              className="card m-0 mt-12 px-3 py-8 sm:px-10 sm:py-12"
+              data-reveal=""
+            >
+              <div className="flow" data-watch dir="ltr">
+                {beam.map(({ Icon, title, detail }, i) => (
+                  <div key={title} className="contents">
+                    {i > 0 ? (
+                      <div className="wire" aria-hidden>
+                        <i
+                          style={{ "--d": `${(i - 1) * 0.6}s` } as React.CSSProperties}
+                        />
+                        <i
+                          className="back"
+                          style={{ "--d": `${1.4 - i * 0.4}s` } as React.CSSProperties}
+                        />
+                      </div>
+                    ) : null}
+                    <div className="min-w-0 text-center" dir="auto">
+                      <span className="bg-accent-soft text-primary mx-auto grid size-14 place-items-center rounded-2xl sm:size-20">
+                        <Icon aria-hidden className="size-6 sm:size-9" />
+                      </span>
+                      <p className="mt-3 text-base font-black sm:text-xl">{title}</p>
+                      <p className="text-dim mt-1 text-xs leading-snug sm:text-sm">
+                        {detail}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <figcaption className="text-dim mt-8 text-center text-sm">
+                {t["beam.caption"]}
+              </figcaption>
+            </figure>
+
+            <ol className="mt-4 grid gap-4 md:grid-cols-3">
+              {STEPS.map((id, index) => (
+                <li
+                  key={id}
+                  data-reveal=""
+                  data-tilt
+                  style={{ "--i": index } as React.CSSProperties}
+                  className="card card-lift glass p-6 md:p-8"
+                >
+                  <span
+                    aria-hidden
+                    className="bg-primary text-primary-foreground grid size-10 place-items-center rounded-full text-lg font-black"
+                  >
+                    {number.format(index + 1)}
+                  </span>
+                  <h3 className="mt-5 text-xl font-black">{t[`how.${id}.title`]}</h3>
+                  <p className="text-dim mt-3 text-base leading-relaxed">
+                    {t[`how.${id}.body`]}
+                  </p>
+                </li>
+              ))}
+            </ol>
+
+            <p className="mt-6 flex justify-center">
+              <MoreLink
+                href="/docs/developers#protocol"
+                hrefLang={lang === "en" ? undefined : "en"}
+              >
+                {t["how.protocol"]}
+              </MoreLink>
+            </p>
+          </div>
+        </section>
+
+        {/* Two users' words, quoted verbatim and given with permission, and another
+            channel's video as a plain link, so the page loads nothing from YouTube. The
+            quotes and the video's title stay in English. No review structured data. */}
+        <section id="proof" className={cn(SECTION, "bg-band bg-beam")}>
+          <i aria-hidden className="deco deco-start" />
+          <div className={WRAP}>
+            <h2 className={H2} data-reveal="">
+              {t["proof.title"]}
+            </h2>
+
+            <div className="mt-12" data-reveal="">
+              <div className="grid gap-4 lg:grid-cols-12">
+                {reviews.map(({ id, rating, quote, name, handle, source }) => {
+                  const shown = `${number.format(rating)}/${number.format(5)}`;
+                  const spoken = fill(t["review.rating"], {
+                    rating: number.format(rating),
+                  });
+                  return (
+                    <figure
+                      key={id}
+                      className={cn(
+                        "card card-lift m-0 p-6 md:p-10",
+                        source ? "lg:col-span-7" : "lg:col-span-5",
+                      )}
+                    >
+                      <p className="flex items-center gap-3">
+                        <Stars rating={rating} />
+                        {source ? (
+                          <ExternalLink href={source} newTab={t["link.newTab"]}>
+                            <span aria-hidden dir="ltr" className="text-sm">
+                              {shown}
+                            </span>
+                            <span className="sr-only">
+                              {spoken}, {t["review.source"]}
+                            </span>
+                          </ExternalLink>
+                        ) : (
+                          <>
+                            <span aria-hidden dir="ltr" className="text-sm font-bold">
+                              {shown}
+                            </span>
+                            <span className="sr-only">{spoken}</span>
+                          </>
+                        )}
+                      </p>
+                      <blockquote
+                        lang="en"
+                        dir="ltr"
+                        className={cn(
+                          "mt-5 text-pretty",
+                          source
+                            ? "text-[clamp(1.375rem,1rem+1.4vw,2.125rem)] leading-snug"
+                            : "text-xl leading-relaxed",
+                        )}
+                      >
+                        <p>{quote}</p>
+                      </blockquote>
+                      <figcaption className="text-dim mt-5 text-base">
+                        <bdi dir="ltr">
+                          {name} (
+                          <ExternalLink
+                            href={`https://github.com/${handle}`}
+                            newTab={t["link.newTab"]}
+                          >
+                            @{handle}
+                          </ExternalLink>
+                          )
+                        </bdi>
+                      </figcaption>
+                    </figure>
+                  );
+                })}
+              </div>
+
+              <a
+                href="https://www.youtube.com/watch?v=WMgWtFNndXM"
+                target="_blank"
+                rel="noreferrer noopener"
+                className="press card card-lift group mt-4 flex items-center gap-5 p-6"
+              >
+                <Play
+                  aria-hidden
+                  className="text-primary size-8 shrink-0 fill-current"
+                />
+                <span className="min-w-0">
+                  <span
+                    lang="pt-BR"
+                    dir="ltr"
+                    className="block text-xl font-bold group-hover:underline group-hover:underline-offset-4"
+                  >
+                    MEU CELULAR AGORA CONTROLA TUDO NO MEU PC!
+                  </span>
+                  <span className="text-dim mt-1 block text-sm">
+                    <bdi lang="pt-BR">Canal WINchester</bdi>
+                    {" · "}
+                    {t["proof.video"]}
+                    {" · "}
+                    {t["proof.videoLanguage"]}
+                  </span>
+                </span>
+                <span className="sr-only">{t["link.newTab"]}</span>
+              </a>
+            </div>
+          </div>
+        </section>
+
+        {/* Our own readings. */}
+        <section id="measured" className={cn(SECTION, "bg-band")}>
+          <div className={WRAP}>
+            <h2 className={H2} data-reveal="">
+              {t["proof.numbers"]}
+            </h2>
+            <div className="mt-10" data-reveal="">
+              <p className="text-dim text-base">{t["proof.response"]}</p>
+              <dl className="mt-4 grid gap-4 sm:grid-cols-3">
+                {TRANSPORTS.map((id) => {
+                  const { name, value, range, note } = response[id];
+                  return (
+                    <div
+                      key={id}
+                      className="card card-lift glass flex flex-col p-6 md:p-10"
+                    >
+                      <dt className="order-2 mt-3 text-xl font-bold">{name}</dt>
+                      <dd className="text-primary order-1 text-[clamp(2.75rem,5vw,4.5rem)] leading-none font-black tracking-[-0.03em]">
+                        <bdi dir="ltr" data-count={Number.parseInt(value, 10)}>
+                          {value}
+                        </bdi>
+                      </dd>
+                      <dd className="text-dim order-3 mt-1 text-sm">
+                        <bdi dir="ltr">{range}</bdi>
+                      </dd>
+                      {note ? (
+                        <dd className="text-dim order-4 mt-1 text-sm">{note}</dd>
+                      ) : null}
+                    </div>
+                  );
+                })}
+              </dl>
+
+              <dl className="mt-10">
+                {MEASURED.map(([label, value]) => (
+                  <div
+                    key={label}
+                    className="border-line grid gap-x-8 gap-y-1 border-t py-4 md:grid-cols-[2fr_3fr]"
+                  >
+                    <dt className="text-base font-bold">{t[label]}</dt>
+                    <dd className="text-dim text-base leading-relaxed">{t[value]}</dd>
+                  </div>
+                ))}
+              </dl>
+
+              <p className="text-dim border-line border-t pt-4 text-sm leading-relaxed">
+                {t["proof.conditions"]}
+              </p>
+            </div>
+          </div>
         </section>
 
         {/* The developer's own desk. The monitor and laptop screens are blurred in the photo on purpose. */}
-        <section id="setup" className={SECTION}>
-          <Heading eyebrow={t["setup.eyebrow"]} title={t["setup.title"]}>
-            {t["setup.lede"]}
-          </Heading>
-          <Reveal className="mt-10">
-            <div className="grid gap-4 lg:grid-cols-[3fr_2fr]">
-              <SetupImage
-                name="setup-desk"
-                height={1200}
-                sizes="(min-width: 64rem) 46rem, 100vw"
-                alt={t["setup.deskAlt"]}
-              />
-              <div className="grid content-start gap-4">
+        <section id="setup" className={cn(SECTION, "bg-dots")}>
+          <i aria-hidden className="deco deco-end" />
+          <div className={WRAP}>
+            <h2 className={H2} data-reveal="">
+              {t["setup.title"]}
+            </h2>
+            <p className={LEDE} data-reveal="">
+              {t["setup.lede"]}
+            </p>
+            <div className="mt-10" data-reveal="">
+              <div className="grid items-end gap-4 md:grid-cols-[2fr_1fr]">
+                <SetupImage
+                  name="setup-desk"
+                  height={1200}
+                  sizes="(min-width: 48rem) 66vw, 100vw"
+                  alt={t["setup.deskAlt"]}
+                />
                 <SetupImage
                   name="setup-phone"
                   height={1066}
-                  sizes="(min-width: 64rem) 31rem, 100vw"
+                  sizes="(min-width: 48rem) 33vw, 100vw"
                   alt={t["setup.phoneAlt"]}
                 />
+              </div>
+              <div className="mt-4">
                 <SetupImage
                   name="setup-screen"
                   height={720}
-                  sizes="(min-width: 64rem) 31rem, 100vw"
+                  sizes="100vw"
                   alt={t["setup.screenAlt"]}
                 />
               </div>
             </div>
-          </Reveal>
-        </section>
-
-        {/* What it does */}
-        <section id="features" className={SECTION}>
-          <Heading eyebrow={t["features.eyebrow"]} title={t["features.title"]}>
-            {t["features.lede"]}
-          </Heading>
-
-          <Reveal className="mt-10">
-            <FeatureGrid core t={t} />
-
-            {/* A native disclosure: keyboard and screen-reader operable with no script. */}
-            <details className="group mt-4">
-              <summary
-                className={cn(
-                  buttonVariants({ variant: "outline" }),
-                  "cursor-pointer list-none [&::-webkit-details-marker]:hidden",
-                )}
-              >
-                {t["features.more"]}
-                <ChevronDown
-                  aria-hidden
-                  className="size-4 transition-transform group-open:rotate-180"
-                />
-              </summary>
-              <div className="mt-4">
-                <FeatureGrid core={false} t={t} />
-              </div>
-            </details>
-          </Reveal>
-        </section>
-
-        {/* How it works */}
-        <section id="how" className={SECTION}>
-          <Heading eyebrow={t["how.eyebrow"]} title={t["how.title"]}>
-            {t["how.lede"]}
-          </Heading>
-
-          <Reveal className="mt-10">
-            <LinkBeam
-              text={{
-                phone: t["beam.phone"],
-                phoneDetail: t["beam.phoneDetail"],
-                link: t["beam.link"],
-                linkDetail: t["beam.linkDetail"],
-                laptop: t["beam.laptop"],
-                laptopDetail: t["beam.laptopDetail"],
-                caption: t["beam.caption"],
-              }}
-            />
-          </Reveal>
-
-          <ol className="mt-4 grid gap-4 md:grid-cols-3">
-            {STEPS.map((id, index) => (
-              <li key={id}>
-                <Card className="h-full px-6 py-6">
-                  <span className="bg-primary text-primary-foreground grid size-9 place-items-center rounded-full text-[0.9375rem] font-black">
-                    {index + 1}
-                  </span>
-                  <div>
-                    <h3 className="text-lg leading-snug font-bold">
-                      {t[`how.${id}.title`]}
-                    </h3>
-                    <p className="text-dim mt-2 text-[0.9375rem] leading-relaxed">
-                      {t[`how.${id}.body`]}
-                    </p>
-                  </div>
-                </Card>
-              </li>
-            ))}
-          </ol>
-
-          <Reveal>
-            <Card className="bg-accent-soft mt-4 px-6 py-6 shadow-none">
-              <div>
-                <h3 className="text-lg font-bold">{t["how.transport.title"]}</h3>
-                {/* Ink on the tint, not dim: dim on accent-soft is 4.4:1 in light. */}
-                <p className="mt-2 max-w-[76ch] text-[0.9375rem] leading-relaxed">
-                  {t["how.transport.body"]}
-                </p>
-                <p className="mt-2">
-                  <MoreLink
-                    href="/docs/developers#protocol"
-                    hrefLang={lang === "en" ? undefined : "en"}
-                  >
-                    {t["how.protocol"]}
-                  </MoreLink>
-                </p>
-              </div>
-            </Card>
-          </Reveal>
-        </section>
-
-        {/* What it will not do */}
-        <section className={SECTION}>
-          <div className="grid gap-10 lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)] lg:gap-16">
-            <Heading eyebrow={t["limits.eyebrow"]} title={t["limits.title"]}>
-              {t["limits.lede"]}
-            </Heading>
-
-            <Reveal>
-              <ul className="bg-card shadow-card divide-line divide-y rounded-[var(--radius-panel)] px-5">
-                {LIMITS.map((id) => (
-                  <li key={id} className="py-4 text-[0.9375rem] leading-relaxed">
-                    {t[`limits.${id}`]}
-                  </li>
-                ))}
-              </ul>
-              <p className="mt-3 px-1">
-                <MoreLink href={docs("#limits")}>{t["limits.all"]}</MoreLink>
-              </p>
-            </Reveal>
           </div>
         </section>
 
-        {/* Proof: one real review, quoted verbatim, given with permission (issue 63), and
-            another channel's video as a plain link, so the page loads nothing from
-            YouTube. The quote and the video's title stay in English. No review structured
-            data. The table below holds our own readings. */}
-        <section id="proof" className={SECTION}>
-          <Heading eyebrow={t["proof.eyebrow"]} title={t["proof.title"]} />
-
-          <Reveal className="mt-10">
-            <div className="grid gap-4 lg:grid-cols-[3fr_2fr]">
-              <Card className="gap-0 p-6 md:p-8">
-                <figure className="m-0">
-                  <p className="label">{t["review.label"]}</p>
-                  <p className="mt-4 flex items-center gap-2">
-                    <span aria-hidden className="text-primary flex gap-0.5">
-                      {[1, 2, 3, 4, 5].map((star) => (
-                        <Star key={star} className="size-5 fill-current" />
-                      ))}
-                    </span>
-                    <span aria-hidden dir="ltr" className="text-[0.9375rem] font-bold">
-                      5/5
-                    </span>
-                    <span className="sr-only">{t["review.stars"]}</span>
-                  </p>
-                  <blockquote
-                    lang="en"
-                    dir="ltr"
-                    className="mt-4 text-lg leading-relaxed md:text-xl"
-                  >
-                    <p>
-                      For years I looked for a way to sync the clipboard between my
-                      phone and my laptop over Bluetooth, and never found one I was
-                      happy with — until Edgepad. It treats the Bluetooth link as a
-                      first-class part of the product, and the features built on top of
-                      it are inventive, genuinely useful, and put together in a way that
-                      feels coherent and looks good. It went far beyond what I expected.
-                    </p>
-                  </blockquote>
-                  <figcaption className="text-dim mt-4 text-[0.9375rem]">
-                    {rich(t["review.credit"], {
-                      author: (
-                        <ExternalLink
-                          href="https://github.com/HaujetZhao"
-                          newTab={t["link.newTab"]}
-                        >
-                          @HaujetZhao
-                        </ExternalLink>
-                      ),
-                      source: (
-                        <ExternalLink
-                          href="https://github.com/akshit-bansal11/edgepad/issues/63#issuecomment-6854915197"
-                          newTab={t["link.newTab"]}
-                        >
-                          {t["review.source"]}
-                        </ExternalLink>
-                      ),
-                    })}
-                  </figcaption>
-                </figure>
-              </Card>
-
-              <Card className="gap-0 p-6 md:p-8">
-                <p className="label">{t["proof.video"]}</p>
-                <p className="mt-4 text-lg leading-relaxed md:text-xl">
-                  <ExternalLink
-                    href="https://www.youtube.com/watch?v=WMgWtFNndXM"
-                    newTab={t["link.newTab"]}
-                  >
-                    <span lang="pt-BR" dir="ltr">
-                      MEU CELULAR AGORA CONTROLA TUDO NO MEU PC!
-                    </span>
-                  </ExternalLink>
-                </p>
-                <p className="text-dim mt-4 text-[0.9375rem]">
-                  <span lang="pt-BR" dir="ltr">
-                    Canal WINchester
-                  </span>
-                  {" · "}
-                  {t["proof.videoLanguage"]}
-                </p>
-              </Card>
-            </div>
-          </Reveal>
-
-          <Reveal className="mt-10">
-            <h3 className="mb-4 text-lg font-bold">{t["proof.numbers"]}</h3>
-            <Table label={t["proof.numbers"]}>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{t["proof.measure"]}</TableHead>
-                  <TableHead>USB</TableHead>
-                  <TableHead>{t["proof.wifi"]}</TableHead>
-                  <TableHead>{t["proof.bluetooth"]}</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                <TableRow>
-                  <TableCell>{t["proof.response"]}</TableCell>
-                  <Reading value="7 ms" range="6–7" />
-                  <Reading value={t["proof.about11"]} range="5–27" />
-                  <Reading value="33 ms" range="29–44" />
-                </TableRow>
-                <TableRow>
-                  <TableCell>{t["proof.reconnect"]}</TableCell>
-                  <Reading value={t["proof.underHalf"]} />
-                  <Reading value={t["proof.underHalf"]} />
-                  <Reading value={t["proof.aboutHalf"]} range="0.31–0.56" />
-                </TableRow>
-              </TableBody>
-            </Table>
-            <p className="mt-4 text-[0.9375rem] leading-relaxed">{t["proof.app"]}</p>
-            <p className="text-dim mt-2 text-[0.9375rem] leading-relaxed">
-              {t["proof.conditions"]}
+        {/* What it will not do */}
+        <section className={cn(SECTION, "bg-band")}>
+          <div className={WRAP}>
+            <h2 className={H2} data-reveal="">
+              {t["limits.title"]}
+            </h2>
+            <p className={LEDE} data-reveal="">
+              {t["limits.lede"]}
             </p>
-          </Reveal>
+            <ul className="mt-10 grid gap-4 md:grid-cols-2 2xl:grid-cols-4">
+              {LIMITS.map((id, index) => (
+                <li
+                  key={id}
+                  data-reveal=""
+                  style={{ "--i": index % 2 } as React.CSSProperties}
+                  className="card text-dim p-6 text-base leading-relaxed"
+                >
+                  {t[`limits.${id}`]}
+                </li>
+              ))}
+            </ul>
+            <p className="mt-6 flex justify-center">
+              <MoreLink href={docs("#limits")}>{t["limits.all"]}</MoreLink>
+            </p>
+          </div>
         </section>
 
         {/* Get it */}
-        <section id="get" className={SECTION}>
-          <Heading
-            eyebrow={t["get.eyebrow"]}
-            title={fill(t["get.title"], { version: RELEASE_VERSION })}
-          >
-            {fill(t["get.lede"], { protocol: protocol.version })}
-          </Heading>
+        <section id="get" className={cn(SECTION, "deep bg-grid bg-beam")}>
+          <div className={WRAP}>
+            <h2 className={H2} data-reveal="">
+              {fill(t["get.title"], { version: RELEASE_VERSION })}
+            </h2>
+            <p className={LEDE}>{t["get.lede"]}</p>
 
-          <div className="mt-10 grid gap-4 md:grid-cols-2">
-            {INSTALL.map(({ half, Icon, download, portable, steps }) => (
-              <Card key={half} className="h-full">
-                <CardHeader className="flex items-center gap-4 px-6">
-                  <span className="bg-accent-soft text-primary grid size-12 shrink-0 place-items-center rounded-2xl">
-                    <Icon aria-hidden className="size-6" />
-                  </span>
-                  <div className="min-w-0">
-                    <CardTitle className="text-xl font-black">
-                      {t[`get.${half}`]}
-                    </CardTitle>
-                    <div className="mt-1.5 flex flex-wrap gap-2">
-                      {/* Badges do not wrap, so these stay short enough to fit a narrow
-                          card. The full requirement is in the steps and the limits. */}
-                      <Badge variant="solid">{t[`get.${half}Requirement`]}</Badge>
-                      <Badge variant="outline" asChild>
-                        <a
-                          href={download.href}
-                          className="relative after:absolute after:inset-x-0 after:-inset-y-1.5"
-                        >
-                          {download.file}
-                        </a>
-                      </Badge>
-                      {portable && (
-                        <Badge variant="outline" asChild>
-                          <a
-                            href={portable.href}
-                            className="relative after:absolute after:inset-x-0 after:-inset-y-1.5"
-                          >
-                            {portable.file}
-                          </a>
-                        </Badge>
-                      )}
-                    </div>
-                  </div>
-                </CardHeader>
-                <CardContent className="px-6">
-                  <ol className="divide-line divide-y">
-                    {steps.map((step, stepIndex) => (
-                      <li key={step} className="flex gap-3 py-3 first:pt-0 last:pb-0">
-                        <span className="text-primary w-4 shrink-0 text-[0.9375rem] font-black">
-                          {stepIndex + 1}
+            <div className="mt-10 grid items-start gap-4 md:grid-cols-2">
+              {INSTALL.map(({ half, action, download, portable, steps }) => (
+                <div key={half} data-reveal="" className="card glass p-6 md:p-10">
+                  <h3 className="text-xl font-black">{t[`get.${half}`]}</h3>
+                  <p className="text-dim mt-1 text-sm">
+                    <bdi>{t[`get.${half}Requirement`]}</bdi>
+                  </p>
+                  <Button asChild className="cta mt-5 min-h-14 rounded-full px-8">
+                    <a href={download.href}>
+                      {t[action]}
+                      <Download aria-hidden className="size-5" />
+                    </a>
+                  </Button>
+                  <ol className="mt-6">
+                    {steps.map((step, index) => (
+                      <li key={step} className="border-line flex gap-3 border-t py-3">
+                        <span className="text-primary w-4 shrink-0 text-base font-black">
+                          {number.format(index + 1)}
                         </span>
-                        <span className="text-dim text-[0.9375rem] leading-relaxed">
+                        <span className="text-dim text-base leading-relaxed">
                           {t[step]}
                         </span>
                       </li>
                     ))}
                   </ol>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-
-          <Reveal>
-            <Card className="bg-accent-soft mt-4 px-6 py-6 shadow-none">
-              <div>
-                <h3 className="text-lg font-bold">{t["get.testingTitle"]}</h3>
-                <p className="mt-2 max-w-[76ch] text-[0.9375rem] leading-relaxed">
-                  {rich(t["get.testingBody"], {
-                    mac: (
-                      <a className={FILE_LINK} href={DOWNLOADS.mac.href}>
-                        {DOWNLOADS.mac.file}
-                      </a>
-                    ),
-                    linux: (
-                      <a className={FILE_LINK} href={DOWNLOADS.linux.href}>
-                        {DOWNLOADS.linux.file}
-                      </a>
-                    ),
-                    arm: DOWNLOADS.linuxArm && (
-                      <>
-                        {" "}
-                        {rich(t["get.testingArm"], {
-                          file: (
-                            <a className={FILE_LINK} href={DOWNLOADS.linuxArm.href}>
-                              {DOWNLOADS.linuxArm.file}
-                            </a>
-                          ),
-                        })}
-                      </>
-                    ),
-                  })}
-                </p>
-                <p className="mt-2">
-                  <MoreLink href={docs("#install")}>{t["get.testingSteps"]}</MoreLink>
-                </p>
-              </div>
-            </Card>
-          </Reveal>
-
-          <Reveal>
-            <div className="mt-10 flex flex-wrap items-center gap-3">
-              <Button asChild>
-                <a href={DOWNLOADS.windows.href}>{t["get.windows"]}</a>
-              </Button>
-              <Button asChild>
-                <a href={DOWNLOADS.phone.href}>{t["get.android"]}</a>
-              </Button>
-              <Button asChild variant="outline">
-                <a href={LATEST_RELEASE}>{t["get.all"]}</a>
-              </Button>
-              <Button asChild variant="outline">
-                <Link href={docs("#install")}>
-                  {t["get.guide"]}
-                  <ArrowRight aria-hidden className="size-4 rtl:-scale-x-100" />
-                </Link>
-              </Button>
+                  {portable ? (
+                    <a
+                      href={portable.href}
+                      className={cn(TEXT_LINK, "text-primary text-sm")}
+                    >
+                      <bdi dir="ltr" className="break-all">
+                        {portable.file}
+                      </bdi>
+                    </a>
+                  ) : null}
+                </div>
+              ))}
             </div>
-            <p className="text-dim mt-4 max-w-[68ch] text-[0.9375rem] leading-relaxed">
-              {t["get.free"]}
-            </p>
-          </Reveal>
+
+            <div className="mt-12 max-w-[76ch]" data-reveal="">
+              <h3 className="text-xl font-bold">{t["get.testingTitle"]}</h3>
+              <p className="mt-3 text-base leading-relaxed">
+                {rich(t["get.testingBody"], {
+                  mac: (
+                    <a className={FILE_LINK} href={DOWNLOADS.mac.href}>
+                      {DOWNLOADS.mac.file}
+                    </a>
+                  ),
+                  linux: (
+                    <a className={FILE_LINK} href={DOWNLOADS.linux.href}>
+                      {DOWNLOADS.linux.file}
+                    </a>
+                  ),
+                  arm: DOWNLOADS.linuxArm && (
+                    <>
+                      {" "}
+                      {rich(t["get.testingArm"], {
+                        file: (
+                          <a className={FILE_LINK} href={DOWNLOADS.linuxArm.href}>
+                            {DOWNLOADS.linuxArm.file}
+                          </a>
+                        ),
+                      })}
+                    </>
+                  ),
+                })}
+              </p>
+              <div className="mt-4 flex flex-wrap gap-x-8">
+                <MoreLink href={docs("#install")} className="">
+                  {t["get.testingSteps"]}
+                </MoreLink>
+                <a href={LATEST_RELEASE} className={TEXT_LINK}>
+                  {t["get.all"]}
+                </a>
+                <MoreLink href={docs("#install")} className="">
+                  {t["get.guide"]}
+                </MoreLink>
+              </div>
+              <p className="mt-4 text-sm leading-relaxed">
+                {t["get.free"]}{" "}
+                <Link href={docs("#code-signing")} className={FILE_LINK}>
+                  {t["footer.signing"]}
+                </Link>
+              </p>
+            </div>
+          </div>
         </section>
       </main>
 
-      <SiteFooter lang={lang} path="/" />
+      <SiteFooter lang={lang} path="/" landing />
     </div>
   );
 }

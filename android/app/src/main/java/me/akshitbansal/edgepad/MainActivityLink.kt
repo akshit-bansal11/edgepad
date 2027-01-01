@@ -594,9 +594,9 @@ internal fun MainActivity.linkRoundTrip(laptop: Laptop) {
  * and nothing here may hold an activity. The link id and pairing keys open the first time a network laptop
  * is tried.
  */
-internal fun transports(app: Context): (Target) -> LinkTransport {
+internal fun transports(app: Context): (Target, Transport) -> LinkTransport {
     val keys by lazy { LinkKeys.open(app) }
-    return { target ->
+    return { target, kind ->
         when (target) {
             is Target.Bluetooth -> {
                 BluetoothTransport(target.device) { keys.phoneId }
@@ -612,6 +612,7 @@ internal fun transports(app: Context): (Target) -> LinkTransport {
                     { phoneName(app) },
                     target.pairAgain,
                     target.qrSecret,
+                    prefer = kind.takeUnless { it == Transport.BLUETOOTH },
                 )
             }
         }

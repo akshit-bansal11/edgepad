@@ -17,6 +17,19 @@ const credits = {
     "Linux 앱은 {avalonia}, Avalonia.Desktop, Avalonia.Themes.Fluent(모두 12.2.1, 트레이와 창용, MIT)와 Tmds.DBus.Protocol(0.95.2, BlueZ가 사용하는 D-Bus용, MIT)에 의존해요. Avalonia는 다시 SkiaSharp(3.119.4)와 HarfBuzzSharp(8.3.1.3)를 Linux 네이티브 라이브러리와 함께 가져오며, 모두 MIT이고 앱에 함께 포함돼요. 이 패키지들의 THIRD-PARTY-NOTICES.txt에는 네이티브 라이브러리에 컴파일된 코드(Skia, HarfBuzz, FreeType, libpng, zlib 등)가 각자의 라이선스로 나열돼 있어요. 각 라이선스는 패키지 자체의 nuspec에서 확인했어요.",
   "docs.credits.vigemBus":
     "가상 컨트롤러 자체는 Benjamin Höglinger-Stelzer가 만든 {vigemBus}이며 BSD 3-Clause 라이선스예요. 별도로 설치하는 것이며 Edgepad와 함께 배포되지 않아요.",
+  "docs.signing.title": "코드 서명 정책",
+  "docs.signing.status":
+    "Windows 앱 릴리스는 아직 코드 서명이 되어 있지 않아 처음 실행할 때 Windows가 경고합니다. 각 릴리스에는 다운로드 파일마다의 체크섬을 담은 `SHA256SUMS.txt`와, Edgepad 자체 업데이트 키로 그 목록에 서명한 `SHA256SUMS.txt.sig`가 들어 있습니다.",
+  "docs.signing.applying":
+    "Edgepad는 SignPath Foundation에 무료 인증서를 신청하고 있습니다. 승인 후: 무료 코드 서명은 [SignPath.io](signpathIo)가 제공하고, 인증서는 [SignPath Foundation](signpath)이 발급합니다.",
+  "docs.signing.scope":
+    "서명 대상: Edgepad의 [공개 저장소](repo)에서 GitHub Actions가 빌드한 Windows 파일. 타사 파일은 이 인증서로 서명하지 않습니다.",
+  "docs.signing.roles":
+    "커미터, 리뷰어, 승인자: [akshit-bansal11](maintainer). 모든 서명은 직접 승인합니다.",
+  "docs.signing.privacy":
+    "개인정보: [Edgepad가 사용하는 것](data). Edgepad가 스스로 인터넷에 접속하는 경우는 github.com에 최신 버전을 확인할 때(끌 수 있음)와, 웹 주소를 여는 매크로에 자체 아이콘이 없어 사이트 아이콘을 가져올 때뿐입니다.",
+  "docs.signing.report":
+    "서명된 파일의 문제를 알리려면 GitHub에서 [보안 권고](advisory)를 여세요. GitHub를 사용할 수 없으면 {email}(으)로 메일을 보내세요.",
 } satisfies Record<keyof typeof en, string>;
 
 export default credits;

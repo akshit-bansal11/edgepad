@@ -212,6 +212,9 @@ internal sealed class Annotator : IDisposable
         send = sink;
         offersRunning = running;
         Changed += OnChanged;
+        LinuxTextBox.Appeared += OnChanged;
+        // The bus may come up after the program, and the phone is then told.
+        LinuxTextBox.Look();
         Report();
     }
 
@@ -311,6 +314,7 @@ internal sealed class Annotator : IDisposable
         }
 
         Changed -= OnChanged;
+        LinuxTextBox.Appeared -= OnChanged;
         lock (gate)
         {
             board.End();

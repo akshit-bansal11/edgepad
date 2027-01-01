@@ -78,7 +78,7 @@ class OverlayWidgetConfigure : Activity() {
                 },
             )
         } else {
-            OverlayControls.fill(column, ui, look, editor, preview) { next ->
+            OverlayControls.fill(column, ui, look, editor, preview, intArrayOf(ui.palette.card)) { next ->
                 renderer.look = next
                 preview.invalidate()
             }

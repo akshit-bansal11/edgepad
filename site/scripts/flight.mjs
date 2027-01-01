@@ -22,6 +22,8 @@ const KEPT = [
   (body) => body.startsWith('(globalThis["TURBOPACK"]'),
   // Creates the queue the payload is pushed to.
   (body) => body === "(self.__next_f=self.__next_f||[]).push([0])",
+  // The landing page's introduction (components/landing/intro.tsx): skips a repeat visit.
+  (body) => body.includes('"ep-intro"'),
 ];
 
 mkdirSync(join(OUT, "_next/static/flight"), { recursive: true });

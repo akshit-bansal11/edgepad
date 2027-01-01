@@ -474,7 +474,7 @@ class LaptopConnections(
         laptop.target = resumable(target)
         laptop.rtt.clear()
         val attempt = Attempt(laptop)
-        val link = links.create(target, attempt)
+        val link = links.create(target, attempt, laptop.kind)
         attempt.link = link
         laptop.link = link
         syncWifi()

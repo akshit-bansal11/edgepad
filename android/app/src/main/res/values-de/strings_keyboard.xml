@@ -2,6 +2,7 @@
 <resources>
   <string name="keyboard_title">Tastatur</string>
   <string name="keyboard_type_text">Text eingeben</string>
+  <string name="keyboard_type_hint">Zum Beispiel: bis um 5</string>
   <string name="keyboard_type_send">Tippen</string>
   <string name="keyboard_dictate">Sprechen</string>
   <!-- The back links: the macros go back to the surface, the keyboard to Controls. -->

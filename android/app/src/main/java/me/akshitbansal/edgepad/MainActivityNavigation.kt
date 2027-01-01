@@ -3,6 +3,8 @@ package me.akshitbansal.edgepad
 import android.Manifest
 import android.content.Context
 import android.content.pm.ActivityInfo
+import android.content.res.Configuration
+import android.graphics.Color
 import android.os.Build
 import android.os.SystemClock
 import android.view.View
@@ -73,6 +75,7 @@ import me.akshitbansal.edgepad.screens.ShapeDrawScreen
 import me.akshitbansal.edgepad.screens.ShapesScreen
 import me.akshitbansal.edgepad.screens.SharingScreen
 import me.akshitbansal.edgepad.screens.SystemHub
+import me.akshitbansal.edgepad.screens.Ui
 import me.akshitbansal.edgepad.screens.fillCutout
 import me.akshitbansal.edgepad.screens.hideBars
 import me.akshitbansal.edgepad.screens.keepNavigationBar
@@ -450,7 +453,7 @@ internal fun MainActivity.goTo(asked: Screen) {
                 val film = if (Feature.LAPTOP_CAMERA in state.features) mediaSocket(LAPTOP_CAMERA_STREAM) else null
                 val page =
                     DisplayScreen(
-                        ui,
+                        Ui(this, ThemeColours.DARK_INK),
                         watch,
                         film,
                         share,
@@ -481,7 +484,7 @@ internal fun MainActivity.goTo(asked: Screen) {
                 val why = { laptopState.unavailable[Feature.DISPLAY.token] }
                 val page =
                     DisplayScreen(
-                        ui,
+                        Ui(this, ThemeColours.DARK_INK),
                         watch,
                         camera = null,
                         onShare = null,
@@ -684,6 +687,7 @@ internal fun MainActivity.goTo(asked: Screen) {
                         onDialHold = this@goTo::openDialPopup,
                     ).also {
                         surface = it
+                        it.onEdgeChanged = { paintBars() }
                         handler.postDelayed({ showWhatsNew() }, WHATS_NEW_DELAY_MS)
                         if (dialsHidden) it.setDialsHidden(true)
                         if (mediaHidden) it.setMediaHidden(true)
@@ -717,25 +721,39 @@ internal fun MainActivity.goTo(asked: Screen) {
     // The bars are see-through over the page, whose own background is the ground, so they take its colour.
     // Left to the default, three-button navigation would lay a translucent scrim over the ground instead.
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) window.isNavigationBarContrastEnforced = false
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-        window.insetsController?.let { bars ->
-            val light =
-                WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or
-                    WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
-            bars.setSystemBarsAppearance(if (ui.palette.dark) 0 else light, light)
-        }
-    } else {
-        // Android 10: the same two light-bar flags, set on the decor's own visibility without losing
-        // the layout flags fillCutout and hideBars add.
-        window.setLegacyBarAppearance(ui.palette.dark)
-    }
     // Every screen hides the bars; an edge swipe shows them for a moment (see hideBars). The trackpad surface keeps
     // the navigation bar when that is on, and everything drawn over it moves clear of it.
     keepNavigationBar = next == Screen.SURFACE && settings.navigationButtons
     window.fillCutout()
     window.hideBars()
+    paintBars()
     padForNavigationBar(root, keepNavigationBar)
     updateBack()
+}
+
+/**
+ * The system bars' icons, and the strip behind a kept navigation bar: the trackpad's background there, black in
+ * blackout, and the theme's ground everywhere else.
+ */
+private fun MainActivity.paintBars() {
+    val edge = surface?.takeIf { keepNavigationBar }?.edgeColour
+    // Android 15 shows the root through the bar; before it the bar has a colour of its own.
+    root.setBackgroundColor(edge ?: Color.TRANSPARENT)
+    @Suppress("DEPRECATION")
+    window.navigationBarColor = edge ?: ui.palette.background
+    val dark = if (edge == null) ui.palette.dark else blackOrWhite(intArrayOf(edge)) == Color.WHITE
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+        window.insetsController?.let { bars ->
+            val light =
+                WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or
+                    WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
+            bars.setSystemBarsAppearance(if (dark) 0 else light, light)
+        }
+    } else {
+        // Android 10: the same two light-bar flags, set on the decor's own visibility without losing
+        // the layout flags fillCutout and hideBars add.
+        window.setLegacyBarAppearance(dark)
+    }
 }
 
 /** A screen that was opened from a Controls tile: which tile, where it was, and the size of the stage then. */
@@ -753,6 +771,10 @@ internal class GrownFrom(
  */
 private fun MainActivity.reopenControls() {
     val returned = cameBack
+    if (turnPending()) {
+        awaitControls(ControlsWish(returned))
+        return
+    }
     if (shrinking) {
         openControls(returned, arriving = true)
         return
@@ -766,7 +788,60 @@ private fun MainActivity.reopenControls() {
     handler.post(run)
 }
 
+/** Controls, to open once the window has turned: [target] is the tile Back came from. */
+internal class ControlsWish(
+    val target: ControlsPopup.Target?,
+)
+
+/** How long a turn is waited for before Controls opens as the window stands. */
+private const val TURN_WAIT_MS = 1500L
+
+/** Whether the direction asked for, [requested], is still to come. [refusable]: this window may never turn. */
+internal fun waitsForTurn(
+    requested: Int,
+    landscape: Boolean,
+    refusable: Boolean,
+): Boolean =
+    !refusable &&
+        (
+            (requested == ActivityInfo.SCREEN_ORIENTATION_PORTRAIT && landscape) ||
+                (requested == ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE && !landscape)
+        )
+
+private fun MainActivity.turnPending(): Boolean {
+    val config = resources.configuration
+    // From Android 16 a large screen ignores the request, and a split screen always has.
+    val refusable =
+        isInMultiWindowMode ||
+            (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA && config.smallestScreenWidthDp >= TABLET_DP)
+    return waitsForTurn(requestedOrientation, config.orientation == Configuration.ORIENTATION_LANDSCAPE, refusable)
+}
+
+/**
+ * Opens Controls at the first layout in the direction the surface asked for. A turn that rebuilds the activity takes
+ * [wish] along in what is retained.
+ */
+internal fun MainActivity.awaitControls(wish: ControlsWish) {
+    val pad = surface ?: return
+    controlsWish = wish
+    val run =
+        Runnable {
+            reopen = null
+            controlsWish = null
+            if (pad.isAttachedToWindow) openControls(wish.target)
+        }
+    pad.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+        if (reopen === run && !turnPending()) {
+            handler.removeCallbacks(run)
+            handler.post(run)
+        }
+    }
+    reopen = run
+    handler.postDelayed(run, TURN_WAIT_MS)
+}
+
 internal fun MainActivity.cancelReopen() {
+    controlsWish = null
     val waiting = reopen ?: return
     handler.removeCallbacks(waiting)
     reopen = null
@@ -956,7 +1031,9 @@ internal fun MainActivity.stepBack(): Boolean {
             val to = settingsBack()
             goTo(to)
             // Opened from the Controls popup's gear: back lands where the user came from, so it opens again.
-            if (to == Screen.SURFACE && settingsFromControls) surface?.post { openControls() }
+            if (to == Screen.SURFACE && settingsFromControls) {
+                if (turnPending()) awaitControls(ControlsWish(null)) else surface?.post { openControls() }
+            }
         }
 
         // Every screen under Settings goes back to what opened it: Settings itself, or the page above it.

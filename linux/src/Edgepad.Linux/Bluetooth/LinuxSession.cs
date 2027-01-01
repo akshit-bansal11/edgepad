@@ -371,11 +371,9 @@ internal sealed partial class LinuxSession : IDisposable
             dispatcher.ScreenPeek = () => StartScreenPeek(sender);
 
             // A click of this phone's may leave a text box focused; only this phone hears of it, and only "yes".
-            if (LinuxTextBox.Available)
-            {
-                textBoxes = new TextBoxWatch(LinuxTextBox.Editable, () => frames.Send(new Text((byte)TextKind.TextBox, "")));
-                dispatcher.Clicked = textBoxes.Clicked;
-            }
+            // Always made: without the accessibility bus it answers no, and a later click finds a bus that came up late.
+            textBoxes = new TextBoxWatch(LinuxTextBox.Editable, () => frames.Send(new Text((byte)TextKind.TextBox, "")));
+            dispatcher.Clicked = textBoxes.Clicked;
 
             // The dashboard: one host per phone, which samples, reads or polls nothing until the phone's DASH_WATCH asks, and with
             // every integration off adds nothing to what is sent.

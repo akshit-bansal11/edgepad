@@ -219,6 +219,7 @@
   <string name="dial_preview_description">Vorschau eines Eckreglers in der gewählten Größe</string>
   <string name="keyboard_text_size">Schriftgröße der Tastatur</string>
   <string name="control_color">Reglerfarbe</string>
+  <string name="colour_unreadable">Auf diesem Hintergrund zu schwach, daher gilt die automatische Farbe.</string>
   <string name="control_color_auto">Auto</string>
   <string name="control_color_custom">Eigene</string>
   <string name="background">Hintergrund</string>
@@ -287,12 +288,13 @@
   <string name="settings_surface">Steuerfläche</string>
   <string name="settings_controls">Reglerfarbe</string>
   <string name="settings_system">Einstellungen</string>
+  <string name="settings_all">Alle Einstellungen</string>
   <string name="updates_title">Updates</string>
   <string name="updates_notice_text">Tippe, um die Aktualisierung von Edgepad abzuschließen</string>
   <string name="updates_auto">Täglich nach Updates suchen</string>
   <string name="updates_checking">Prüfe…</string>
   <string name="updates_failed">GitHub nicht erreichbar</string>
-  <string name="updates_problem">Update fehlgeschlagen</string>
+  <string name="updates_problem">Update fehlgeschlagen. Tippe, um zu sehen, warum.</string>
   <string name="updates_release_page">Release-Seite</string>
   <string name="updates_open_settings">Android-Einstellungen öffnen</string>
   <string name="updates_try_again">Erneut versuchen</string>
@@ -632,7 +634,6 @@
   </plurals>
   <string name="notify_channel">Laptop-Benachrichtigungen</string>
   <string name="notify_setting">Laptop-Benachrichtigungen anzeigen</string>
-  <string name="notify_setting_hint">Laptop-Benachrichtigungen brauchen denselben Schalter im Edgepad-Menü des Laptops.</string>
   <string name="notify_blocked">Android blockiert Benachrichtigungen. Zum Zulassen tippen.</string>
   <string name="phone_notify_setting">Handy-Benachrichtigungen an Laptop senden</string>
   <string name="phone_notify_access">Edgepad braucht Benachrichtigungszugriff; wenn Android ihn sperrt, tippe in den App-Infos von Edgepad auf ⋮ und wähle „Eingeschränkte Einstellungen zulassen“.</string>
@@ -642,7 +643,7 @@
   <string name="whats_new_title">Neuigkeiten</string>
   <string name="whats_new_done">Schließen</string>
   <string name="whats_new_600_screens">Sieh den Bildschirm deines Laptops auf dem Handy oder den deines Handys auf einem Windows-Laptop.</string>
-  <string name="whats_new_600_webcam">Nutze dein Handy als Webcam unter Windows 11.</string>
+  <string name="whats_new_600_webcam">Nutze dein Handy als Webcam unter Windows 10/11.</string>
   <string name="whats_new_600_gamepads">Zwei Handys können unter Windows und Linux zwei Gamepads sein.</string>
   <string name="whats_new_600_transfers">Dateien werden über WLAN und USB schneller übertragen.</string>
   <string name="whats_new_600_settings">Alle Einstellungen sind an einem Ort, mit Suche.</string>

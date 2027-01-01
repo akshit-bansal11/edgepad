@@ -217,6 +217,7 @@
   <string name="dial_preview_description">Seçilen boyutta bir köşe kadranının önizlemesi</string>
   <string name="keyboard_text_size">Klavye yazı boyutu</string>
   <string name="control_color">Kontrol rengi</string>
+  <string name="colour_unreadable">Bu arka planda zor görünüyor, bu yüzden otomatik renk kullanılıyor.</string>
   <string name="control_color_auto">Otomatik</string>
   <string name="control_color_custom">Özel</string>
   <string name="background">Arka plan</string>
@@ -284,12 +285,13 @@
   <string name="settings_surface">Kumanda alanı</string>
   <string name="settings_controls">Kontrol rengi</string>
   <string name="settings_system">Ayarlar</string>
+  <string name="settings_all">Tüm ayarlar</string>
   <string name="updates_title">Güncellemeler</string>
   <string name="updates_notice_text">Edgepad güncellemesini tamamlamak için dokunun</string>
   <string name="updates_auto">Güncellemeleri günlük denetle</string>
   <string name="updates_checking">Denetleniyor…</string>
   <string name="updates_failed">GitHub’a ulaşılamadı</string>
-  <string name="updates_problem">Güncelleme başarısız</string>
+  <string name="updates_problem">Güncelleme başarısız. Nedenini görmek için dokunun.</string>
   <string name="updates_release_page">Sürüm sayfası</string>
   <string name="updates_open_settings">Android ayarlarını aç</string>
   <string name="updates_try_again">Tekrar dene</string>
@@ -628,7 +630,6 @@
   </plurals>
   <string name="notify_channel">Dizüstü bildirimleri</string>
   <string name="notify_setting">Dizüstü bildirimlerini göster</string>
-  <string name="notify_setting_hint">Dizüstü bildirimleri için dizüstündeki Edgepad menüsünde de aynı anahtarın açık olması gerekir.</string>
   <string name="notify_blocked">Android bildirimleri engelliyor. İzin vermek için dokunun.</string>
   <string name="phone_notify_setting">Telefon bildirimlerini dizüstüne gönder</string>
   <string name="phone_notify_access">Edgepad’in bildirim erişimine ihtiyacı var; Android engellerse Edgepad’in uygulama bilgileri sayfasında ⋮ simgesine dokunup Kısıtlanmış ayarlara izin ver’i seçin.</string>
@@ -638,7 +639,7 @@
   <string name="whats_new_title">Yenilikler</string>
   <string name="whats_new_done">Kapat</string>
   <string name="whats_new_600_screens">Bilgisayarının ekranını telefonda, telefonunun ekranını Windows bilgisayarda gör.</string>
-  <string name="whats_new_600_webcam">Windows 11’de telefonunu web kamerası olarak kullan.</string>
+  <string name="whats_new_600_webcam">Windows 10/11’de telefonunu web kamerası olarak kullan.</string>
   <string name="whats_new_600_gamepads">Windows ve Linux’ta iki telefon iki oyun kumandası olabilir.</string>
   <string name="whats_new_600_transfers">Dosyalar Wi-Fi ve USB ile daha hızlı aktarılır.</string>
   <string name="whats_new_600_settings">Tüm ayarlar tek yerde, aramayla birlikte.</string>

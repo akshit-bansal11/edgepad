@@ -5,6 +5,8 @@ import android.app.KeyguardManager
 import android.content.Context
 import android.content.Intent
 import android.content.res.ColorStateList
+import android.content.res.Configuration
+import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.os.SystemClock
 import android.view.Gravity
@@ -103,21 +105,25 @@ class RemoteActivity : Activity() {
     }
 
     private fun build() {
+        val wide = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
         val sheet = RemoteSheet(this)
-        sheet.orientation = LinearLayout.VERTICAL
+        sheet.orientation = if (wide) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL
         sheet.background = ui.rounded(ui.palette.card, Space.CARD_RADIUS)
         sheet.setPadding(ui.dp(Space.L), ui.dp(Space.L), ui.dp(Space.L), ui.dp(Space.L))
         sheet.onSwipeDown = { finish() }
 
+        val left = if (wide) column(sheet, 0) else sheet
+        val right = if (wide) column(sheet, ui.dp(Space.L)) else sheet
+
         title = ui.text("", Type.LABEL, ui.palette.ink, face = Type.bold)
         subtitle = ui.text("", Type.VALUE, ui.palette.dim)
-        sheet.addView(title)
-        sheet.addView(subtitle)
+        left.addView(title)
+        left.addView(subtitle)
 
         seekBack = button(R.drawable.ic_seek_back) { send(Seek.frame(-settings.seekBack)) }
         play = button(R.drawable.ic_media_play) { send(ActionId.PLAY_PAUSE.frame()) }
         seekForward = button(R.drawable.ic_seek_forward) { send(Seek.frame(settings.seekForward)) }
-        sheet.addView(row(seekBack, play, seekForward))
+        left.addView(row(ui.dp(BUTTON_DP), seekBack, play, seekForward))
 
         val down = button(R.drawable.ic_volume_down) { send(ActionId.VOLUME_DOWN.frame()) }
         down.contentDescription = getString(R.string.notice_volume_down)
@@ -125,20 +131,25 @@ class RemoteActivity : Activity() {
         mute.contentDescription = getString(R.string.surface_mute_toggle)
         val up = button(R.drawable.ic_volume_up) { send(ActionId.VOLUME_UP.frame()) }
         up.contentDescription = getString(R.string.notice_volume_up)
-        sheet.addView(row(down, mute, up))
+        left.addView(row(ui.dp(BUTTON_DP), down, mute, up))
 
         pad = RemotePad(this)
         pad.recognizer = recognizer()
         pad.background = ui.rounded(ui.palette.faint, Space.CARD_RADIUS)
         pad.contentDescription = getString(R.string.gestures_title)
         controls.add(pad)
-        sheet.addView(pad, spaced(ui.dp(PAD_DP)))
+        val padHeight = ui.dp(PAD_DP)
+        right.addView(pad, if (wide) LinearLayout.LayoutParams(MATCH_PARENT, padHeight) else spaced(padHeight))
 
         val keyboard = ui.button(getString(R.string.keyboard_type_text), Ui.Style.OUTLINED) { type() }
         controls.add(keyboard)
-        sheet.addView(keyboard, spaced(WRAP_CONTENT))
         val open = ui.button(getString(R.string.remote_open), Ui.Style.QUIET) { openEdgepad() }
-        sheet.addView(open, spaced(WRAP_CONTENT))
+        if (!wide) {
+            right.addView(keyboard, spaced(WRAP_CONTENT))
+            right.addView(open, spaced(WRAP_CONTENT))
+        } else {
+            right.addView(row(WRAP_CONTENT, keyboard, open))
+        }
 
         val scroll = ScrollView(this)
         scroll.addView(sheet)
@@ -190,13 +201,18 @@ class RemoteActivity : Activity() {
         return button
     }
 
-    private fun row(vararg buttons: View): LinearLayout {
+    private fun row(
+        height: Int,
+        vararg buttons: View,
+    ): LinearLayout {
         val row = LinearLayout(this)
-        buttons.forEachIndexed { i, button ->
-            val params = LinearLayout.LayoutParams(0, ui.dp(BUTTON_DP), 1f)
-            if (i > 0) params.marginStart = ui.dp(Space.S)
+        buttons.forEach { button ->
+            val params = LinearLayout.LayoutParams(0, height, 1f)
             row.addView(button, params)
         }
+        // A divider, not a margin: a hidden button leaves no gap.
+        row.showDividers = LinearLayout.SHOW_DIVIDER_MIDDLE
+        row.dividerDrawable = GradientDrawable().apply { setSize(ui.dp(Space.S), 1) }
         row.layoutParams = spaced(WRAP_CONTENT)
         return row
     }
@@ -205,6 +221,16 @@ class RemoteActivity : Activity() {
         val params = LinearLayout.LayoutParams(MATCH_PARENT, height)
         params.topMargin = ui.dp(Space.M)
         return params
+    }
+
+    private fun column(
+        sheet: LinearLayout,
+        start: Int,
+    ): LinearLayout {
+        val column = LinearLayout(this)
+        column.orientation = LinearLayout.VERTICAL
+        sheet.addView(column, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply { marginStart = start })
+        return column
     }
 
     private fun type() {

@@ -34,6 +34,20 @@ final class SessionWakeTests: SessionTestCase {
         XCTAssertEqual(macFrames(frames), [])
     }
 
+    func testTheSwitchMovedWhileLinkedNamesWakeAgainOrNoLonger() {
+        var on = true
+        let session = makeSession(wakeOn: { on }, macAddress: { nil })
+        heldSession = session
+        session.receive(FrameCodec.encode(.hello(version: ProtocolConstants.version)))
+        on = false
+        session.wakeChanged()
+        let said = transport.frames().last { frame in
+            guard case .text(let kind, _) = frame else { return false }
+            return kind == TextKind.features.rawValue
+        }
+        XCTAssertEqual(said, .text(kind: TextKind.features.rawValue, value: "capture/qrpair"))
+    }
+
     func testBluetoothHasNoMacToSend() {
         let frames = liveFrames(wakeOn: true, macAddress: nil)
         XCTAssertTrue(frames.contains(.text(kind: TextKind.features.rawValue, value: "capture/qrpair/wake")))

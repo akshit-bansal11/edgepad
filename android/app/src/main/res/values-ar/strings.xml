@@ -240,6 +240,7 @@
   <string name="dial_preview_description">معاينة مقياس زاوية بالحجم المحدد</string>
   <string name="keyboard_text_size">حجم نص لوحة المفاتيح</string>
   <string name="control_color">لون عناصر التحكم</string>
+  <string name="colour_unreadable">غير واضح على هذه الخلفية، لذا يُستخدم اللون التلقائي.</string>
   <string name="control_color_auto">تلقائي</string>
   <string name="control_color_custom">مخصص</string>
   <string name="background">الخلفية</string>
@@ -312,12 +313,13 @@
   <string name="settings_surface">سطح التحكم</string>
   <string name="settings_controls">لون عناصر التحكم</string>
   <string name="settings_system">الإعدادات</string>
+  <string name="settings_all">كل الإعدادات</string>
   <string name="updates_title">التحديثات</string>
   <string name="updates_notice_text">المس لإنهاء تحديث Edgepad</string>
   <string name="updates_auto">التحقق من التحديثات يوميًا</string>
   <string name="updates_checking">جارٍ التحقق…</string>
   <string name="updates_failed">تعذّر الوصول إلى GitHub</string>
-  <string name="updates_problem">فشل التحديث</string>
+  <string name="updates_problem">فشل التحديث. انقر لمعرفة السبب.</string>
   <string name="updates_release_page">صفحة الإصدار</string>
   <string name="updates_open_settings">فتح إعدادات Android</string>
   <string name="updates_try_again">إعادة المحاولة</string>
@@ -703,7 +705,6 @@
   </plurals>
   <string name="notify_channel">إشعارات اللابتوب</string>
   <string name="notify_setting">عرض إشعارات اللابتوب</string>
-  <string name="notify_setting_hint">تتطلب إشعارات اللابتوب تشغيل المفتاح نفسه في قائمة Edgepad على اللابتوب.</string>
   <string name="notify_blocked">يحظر Android الإشعارات. انقر للسماح بها.</string>
   <string name="phone_notify_setting">إرسال إشعارات الهاتف إلى اللابتوب</string>
   <string name="phone_notify_access">يحتاج Edgepad إلى الوصول إلى الإشعارات؛ إذا منعه Android، فانقر على ⋮ في صفحة معلومات تطبيق Edgepad واختر «السماح بالإعدادات المقيدة».</string>
@@ -713,7 +714,7 @@
   <string name="whats_new_title">ما الجديد</string>
   <string name="whats_new_done">إغلاق</string>
   <string name="whats_new_600_screens">اعرض شاشة اللابتوب على الهاتف، أو شاشة هاتفك على لابتوب Windows.</string>
-  <string name="whats_new_600_webcam">استخدم هاتفك ككاميرا ويب على Windows 11.</string>
+  <string name="whats_new_600_webcam">استخدم هاتفك ككاميرا ويب على Windows 10/11.</string>
   <string name="whats_new_600_gamepads">يمكن لهاتفين أن يعملا كذراعي تحكم على Windows وLinux.</string>
   <string name="whats_new_600_transfers">تنتقل الملفات أسرع عبر Wi-Fi وUSB.</string>
   <string name="whats_new_600_settings">كل الإعدادات في مكان واحد، مع بحث.</string>

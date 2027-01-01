@@ -85,8 +85,9 @@ components/
   section.tsx         Section, Sub, P, Note, C
   toc.tsx             sidebar with an IntersectionObserver scroll-spy
   flow-diagram.tsx    the two-column architecture map
-  link-beam.tsx       phone -> RFCOMM -> laptop, drawn with Magic UI's AnimatedBeam
-  surface-figure.tsx  the phone's control surface in the 2.0 corner-dial style, drawn in SVG
+  landing/            what only the landing page uses: the logo introduction, the hero's
+                      3D dial (a 2D canvas, no library), the scroll and pointer driver, its CSS
+  landing/phone-demo/ a working model of the phone and the laptop it drives
   site-header.tsx     shared; `variant` picks the landing menu or the table of contents
   site-footer.tsx     shared
   legacy-hash-redirect.tsx   see below
@@ -108,13 +109,15 @@ names a section that really is on the other one. The landing page's own three an
 
 ## Design notes
 
-The site follows the Edgepad 2.0 design system: calm, rounded, one blue.
+Near charcoal and a cool off-white, one blue, large type, full width.
 
-**Palette.** The app's own 2.0 palette, mapped onto shadcn's CSS variables in `app/globals.css` so components installed with the CLI pick it up. Light is a soft grey ground (`#F2F3F7`) with white grouped cards; dark is a soft near-black (`#0E0F12`) with off-white ink, not `#000` and `#FFF`. One accent, a blue (`#0068D6` light, `#4DA3FF` dark), kept for primary actions, links, selection and live things. Every text pair used was computed at 4.5:1 or better; the two that fail (dim on `faint`, dim on `accent-soft`, both in light) are named in the stylesheet so nobody uses them.
+**Palette.** The site's own greys (`#121417` dark, `#F5F6F8` light) and the app's blue (`#0068D6` light, `#4DA3FF` dark), kept for the one main action, links and live parts, mapped onto shadcn's CSS variables in `app/globals.css`. `--band` is a full-width section's ground; `--deep` is the one blue section, the install block. The measured contrast ratios are in the stylesheet's header comment.
 
 **Type.** Lato in 400, 700 and 900, sentence case everywhere, no letter-spaced capitals. JetBrains Mono only for what really is code: commands, byte tables, protocol ids.
 
-**Motion.** One reveal (`Reveal`: opacity and a short lift, once, over the `--duration-base` token) on whole sections, never on each card; a BorderBeam around the hero phone and an AnimatedBeam on the "How it works" figure, each running only while on screen. Durations are the `--duration-*` tokens in `app/globals.css`, read by `lib/motion.ts`; all are 0 under `prefers-reduced-motion`. Reveal hides content only after hydration and only below the fold, so nothing is invisible without JavaScript. Reduced motion is also handled **in CSS** (`motion-reduce:` utilities), never by rendering different markup from `useReducedMotion`: the server cannot know the preference, and React does not repair a mismatched `style` on hydration. The hero headline and the docs title have no entrance at all.
+**Motion.** The landing page ships no animation library: CSS (transform, opacity, stroke-dashoffset), one canvas, and one small driver (`landing/reveal.tsx`) that hides a block only if it is below the fold, so nothing is invisible without JavaScript. It also sets `--p` on scroll scenes (the demo standing up in 3D, the pinned sideways feature rail) and leans cards towards a mouse. Looping art runs only while on screen. The logo introduction plays once per tab session, is skipped by a button or Escape, and is never shown under reduced motion; its inline script is listed in `scripts/flight.mjs`. The documentation still uses `motion` (`Reveal`, the copy button), wrapped in `MotionProvider` by `docs-shell.tsx`. Durations are the `--duration-*` tokens in `app/globals.css`. Reduced motion is handled **in CSS**, never by rendering different markup: the server cannot know the preference.
+
+**Glass and backgrounds.** `.glass` is a lit, see-through pane behind its content. Only the floating `.glass-lens` ones blur, for the sake of weak GPUs, and in Chromium on more than four cores they also bend the page through the `#liquid` filter, whose map is `public/liquid-map.svg`. Patterns and ruler rings are CSS gradients, not images. Reduced transparency turns the panes solid.
 
 **Theme toggle.** `next-themes` with `attribute="class"`, three states (light / dark / system). The dark variant follows the class rather than the media query, so the toggle wins over the OS in both directions. A press that changes what is seen opens the new theme as a circle from the button (View Transitions); it is instant under reduced motion or without the API.
 
@@ -123,11 +126,10 @@ The site follows the Edgepad 2.0 design system: calm, rounded, one blue.
 **The older shadcn primitives were written into `components/ui/` by hand** (button, badge, tabs, accordion, table), because this project was first scaffolded without a network install step, and they were restyled for 2.0 in place. Everything added since came from the CLI:
 
 ```bash
-npx shadcn@latest add card                       # shadcn
-npx shadcn@latest add @magicui/grid-pattern @magicui/animated-beam @magicui/border-beam   # Magic UI
+npx shadcn@latest add card
 ```
 
-`components.json` registers the `@magicui` namespace, so `npx shadcn@latest add @magicui/<name>` works from here. Installed components are then owned code: each was trimmed or fixed after install, and the reason is in its comments (the beams handle reduced motion in CSS; `card.tsx` came out of the CLI importing `cn` from an npm package called `cn`, which was removed and the import pointed at `@/lib/utils`).
+`components.json` registers the `@magicui` namespace, so `npx shadcn@latest add @magicui/<name>` works from here. Installed components are then owned code: `card.tsx` came out of the CLI importing `cn` from an npm package called `cn`, which was removed and the import pointed at `@/lib/utils`.
 
 **Versions in `package.json` are pinned exactly**, read from the npm registry rather than from memory. Two pins are deliberately behind `latest`, and both are load-bearing:
 

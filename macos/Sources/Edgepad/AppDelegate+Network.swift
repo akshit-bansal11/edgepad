@@ -46,8 +46,8 @@ extension AppDelegate {
     @objc func toggleWake() {
         let on = !WakeSetting.isOn()
         WakeSetting.set(on)
+        host?.wakeChanged()
         if on {
-            host?.announceWake()
             tell(
                 tr("Menu_Wake", "Let your phone wake this Mac from sleep"),
                 tr(

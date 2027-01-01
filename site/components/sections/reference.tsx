@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { type DocsDictionary, getDictionary, getDocs } from "@/i18n/dictionaries";
 import type { Lang } from "@/i18n/languages";
 import { md } from "@/i18n/md";
-import { REPO } from "@/lib/nav";
+import { REPO, SUPPORT_EMAIL } from "@/lib/nav";
 
 type DocsKey = keyof DocsDictionary;
 type Decision = { id: string; question: DocsKey; answer: DocsKey; rejected?: DocsKey };
@@ -430,6 +430,68 @@ export function ReferenceSections({ lang }: { lang: Lang }) {
         </div>
 
         <Note label={t["docs.history.noteLabel"]}>{t["docs.history.note"]}</Note>
+      </Section>
+
+      <Section
+        id="code-signing"
+        eyebrow={t["docs.credits.eyebrow"]}
+        title={t["docs.signing.title"]}
+      >
+        <P>{md(t["docs.signing.status"])}</P>
+        <P>
+          {md(t["docs.signing.applying"], {
+            signpathIo: (text) => (
+              <ExternalLink href="https://about.signpath.io" newTab={newTab}>
+                {text}
+              </ExternalLink>
+            ),
+            signpath: (text) => (
+              <ExternalLink href="https://signpath.org" newTab={newTab}>
+                {text}
+              </ExternalLink>
+            ),
+          })}
+        </P>
+        <P>
+          {md(t["docs.signing.scope"], {
+            repo: (text) => (
+              <ExternalLink href={REPO} newTab={newTab}>
+                {text}
+              </ExternalLink>
+            ),
+          })}
+        </P>
+        <P>
+          {md(t["docs.signing.roles"], {
+            maintainer: (text) => (
+              <ExternalLink href="https://github.com/akshit-bansal11" newTab={newTab}>
+                {text}
+              </ExternalLink>
+            ),
+          })}
+        </P>
+        <P>
+          {md(t["docs.signing.privacy"], {
+            data: (text) => (
+              <ExternalLink
+                href={`${REPO}/blob/main/docs/DATA-AND-PERMISSIONS.md`}
+                newTab={newTab}
+              >
+                {text}
+              </ExternalLink>
+            ),
+          })}
+        </P>
+        <P>
+          {md(t["docs.signing.report"], {
+            advisory: (text) => (
+              <ExternalLink href={`${REPO}/security/advisories/new`} newTab={newTab}>
+                {text}
+              </ExternalLink>
+            ),
+            email: <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>,
+          })}
+        </P>
       </Section>
 
       <Section

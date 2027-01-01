@@ -1,42 +1,81 @@
 <h1 align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/brand/edgepad/edgepad-wordmark-dark.svg"><img src="../../assets/brand/edgepad/edgepad-wordmark-light.svg" width="360" alt="Edgepad"></picture></h1>
 
-<p align="center">Androidスマホを、Windows・Mac・LinuxのノートPC向けのトラックパッド、メディアリモコン、操作パネルに変えるアプリです。標準のBluetoothのほか、必要に応じてWi-FiやUSBでも接続できます。</p>
+<p align="center">使わなくなったスマホを、PCやノートPC向けの安全な双方向コントロールデッキに。</p>
+
+<p align="center"><a href="https://github.com/akshit-bansal11/edgepad/releases/latest"><b>ダウンロード</b></a> · <a href="https://getedgepad.com"><b>ウェブサイト</b></a> · <a href="https://getedgepad.com/docs"><b>ドキュメント</b></a> · <a href="https://discord.gg/3TmAEYzX5"><b>Discord</b></a></p>
 
 <p align="center">
-<a href="https://github.com/akshit-bansal11/edgepad/actions/workflows/ci.yml"><img src="https://github.com/akshit-bansal11/edgepad/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-<a href="https://github.com/akshit-bansal11/edgepad/releases/latest"><img src="https://img.shields.io/github/v/release/akshit-bansal11/edgepad" alt="最新リリース"></a>
-<a href="https://github.com/akshit-bansal11/edgepad/releases"><img src="https://img.shields.io/github/downloads/akshit-bansal11/edgepad/total" alt="総ダウンロード数"></a>
-<a href="https://github.com/akshit-bansal11/edgepad/stargazers"><img src="https://img.shields.io/github/stars/akshit-bansal11/edgepad?style=flat" alt="スター"></a>
-<a href="../../LICENSE"><img src="https://img.shields.io/github/license/akshit-bansal11/edgepad" alt="ライセンス"></a>
-<a href="https://github.com/akshit-bansal11/edgepad/commits/main"><img src="https://img.shields.io/github/last-commit/akshit-bansal11/edgepad" alt="最新コミット"></a>
-<img src="https://img.shields.io/badge/platforms-Android%20%C2%B7%20Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-informational" alt="対応プラットフォーム：Android、Windows、macOS、Linux">
-<a href="https://getedgepad.com/docs"><img src="https://img.shields.io/badge/docs-getedgepad.com-black" alt="ドキュメント"></a>
-<a href="https://discord.gg/3TmAEYzX5"><img src="https://img.shields.io/badge/Discord-Join%20our%20server-5865F2?logo=discord&logoColor=white" alt="Discordに参加"></a>
+<a href="https://github.com/akshit-bansal11/edgepad/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/akshit-bansal11/edgepad/ci.yml?branch=main&style=flat-square&label=CI" alt="CI"></a>
+<a href="https://github.com/akshit-bansal11/edgepad/releases/latest"><img src="https://img.shields.io/github/v/release/akshit-bansal11/edgepad?style=flat-square" alt="最新リリース"></a>
+<a href="../../LICENSE"><img src="https://img.shields.io/github/license/akshit-bansal11/edgepad?style=flat-square" alt="ライセンス"></a>
+<img src="https://img.shields.io/badge/platforms-Android%20%C2%B7%20Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-informational?style=flat-square" alt="対応プラットフォーム：Android、Windows、macOS、Linux">
+<a href="https://getedgepad.com/docs"><img src="https://img.shields.io/badge/docs-getedgepad.com-black?style=flat-square" alt="ドキュメント"></a>
 </p>
+
+<div align="center">
+<details>
+<summary>ほかの14言語で読む</summary>
 
 <p align="center"><a href="../../README.md">English</a> · <a href="README.ar.md">العربية</a> · <a href="README.de.md">Deutsch</a> · <a href="README.es.md">Español</a> · <a href="README.fr.md">Français</a> · <a href="README.hi.md">हिन्दी</a> · <a href="README.it.md">Italiano</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.pl.md">Polski</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.ru.md">Русский</a> · <a href="README.tr.md">Türkçe</a> · <a href="README.zh-CN.md">简体中文</a></p>
 
+</details>
+</div>
+
 <p align="center">AIの助けを借りて翻訳しています。最新の内容は英語版READMEにあります。修正のご提案も歓迎します。詳しくは<a href="../../CONTRIBUTING.md">CONTRIBUTING.md</a>をご覧ください。</p>
 
-<p align="center"><a href="https://getedgepad.com/#demo"><img src="../../assets/demo-poster.jpg" width="880" alt="Edgepadのデモ：ノートPCのトラックパッド、ダイヤル、コントロールとして使うスマホ。Webサイトで動画をご覧いただけます。"></a></p>
+<p align="center"><a href="https://getedgepad.com/#demo"><picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/hero-dark.svg"><img src="../../assets/readme/hero-light.svg" width="100%" alt="ノートPCの手前でEdgepadを動かす古いAndroidスマホ。タッチ、キー、ファイルはノートPCへ送られ、画面、負荷、通知が戻ってきます。両者をつなぐ線には南京錠があります。"></picture></a></p>
 
-## Edgepadを選ぶ理由
+<p align="center"><a href="https://getedgepad.com/#demo"><b>デモを見る</b></a></p>
 
-Edgepadは、テレビにつないだときやデスクのドックに置いたとき、あるいはマウスのレシーバーが届かない場所に置いたときなど、ノートPCが手元ではなく部屋の離れた場所にある場面を想定しています。よくある選択肢は、メディアキーしか送れないリモコンアプリか、音量を変えるだけでもアカウントやネットワークの往復を必要とするリモートデスクトップアプリです。Edgepadはそのどちらでもありません。頼んだときだけノートPCの画面をスマホに表示でき、それ以外の機能は画面表示なしで動きます。ヘッドセットと同じようにスマホとノートPCを一度ペアリングすれば、あとは直接通信します。アカウントも仲介サービスも不要で、Bluetooth接続ならWi-Fiすら要りません。その代わりBluetooth特有の制約として、両方の端末にBluetoothが必要で、通信距離は短めです。Wi-FiおよびUSB接続は任意で、オンにするまでオフのままで、ワンタイムコードを使います。画面とカメラの機能にはそのどちらかが必要です。
+## できること
 
-> [!WARNING]
-> **Mac版とLinux版はまだテスト中です。ご自身の責任でお使いください。** 実機のノートPCで動作を確認できているのはWindows版です。Mac版はCIでコンパイルとユニットテストを行っていますが、Linux版はLinuxノートPC上での動作をまだ確認できていません。粗い部分が残っている可能性があるため、見つけた不具合はぜひ報告してください。
+Edgepadは、AndroidスマホをWindows、Mac、LinuxのノートPC用のトラックパッド、メディアリモコン、コントロールパネルに変えます。テレビにつないだときや、座っていないデスクのドックに置いたとき、マウスのレシーバーが届かない場所にあるときなど、ノートPCが部屋の離れた場所にある場面のためのものです。一度ペアリングすれば、あとはBluetooth、または必要に応じてWi-FiやUSBで直接通信します。アカウントも仲介サービスも不要です。
 
-## 主な機能
+<table>
+<tr>
+<td width="50%" valign="top">
+<img src="../../assets/readme/trackpad.svg" width="28" height="28" alt=""><br>
+<b>トラックパッドとダイヤル</b><br>
+移動、クリック、スクロール、ズーム。四隅のダイヤルで音量や明るさなどを調整。
+</td>
+<td width="50%" valign="top">
+<img src="../../assets/readme/keyboard.svg" width="28" height="28" alt=""><br>
+<b>キーボード、ゲームパッド、マクロ</b><br>
+フルキーボードで入力し、ゲームパッドで遊び、ボタン一つでプログラムやWebアドレスを開く。
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<img src="../../assets/readme/screens.svg" width="28" height="28" alt=""><br>
+<b>双方向の画面表示</b><br>
+スマホにノートPCの画面、またはWindowsのノートPCにスマホの画面を、Wi-FiかUSBで。
+</td>
+<td width="50%" valign="top">
+<img src="../../assets/readme/webcam.svg" width="28" height="28" alt=""><br>
+<b>スマホをWebカメラに</b><br>
+WindowsのZoom、Meet、Teams、OBSでEdgepad Cameraを選択。Wi-FiかUSBで。
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<img src="../../assets/readme/clipboard.svg" width="28" height="28" alt=""><br>
+<b>クリップボードとファイル</b><br>
+コピーした文字や画像を共有し、ファイルやフォルダ全体を双方向に送る。
+</td>
+<td width="50%" valign="top">
+<img src="../../assets/readme/stats.svg" width="28" height="28" alt=""><br>
+<b>統計とウィジェット</b><br>
+ノートPCとスマホの負荷を確認し、トラックパッドの背景に時計やシステム情報を表示。
+</td>
+</tr>
+</table>
 
-- **操作画面:** コーナーのダイヤル · トラックパッドとジェスチャー · メディア · 状態のリアルタイム反映
-- **コントロール:** キーボードと「テキストを入力」 · ゲームパッド · マクロ · 書き込みと署名 · キャプチャ
-- **共有:** 共有クリップボード · クリップボード履歴 · 共有 > Edgepad · ファイル送信 · アプリ内アップデート
-- **プレゼンテーションと操作:** プレゼンターとレーザーポインター · エアマウス · フローティングダイヤル · アプリ別プロファイル · 2台のゲームパッド
-- **画面とカメラ:** スマホでノートPCの画面 · ノートPCでスマホの画面 · スマホをウェブカメラに · スマホでノートPCのカメラ
-- **スマホ側:** 統計 · トラックパッド上のウィジェット · 電源 · クイック設定タイル · ノートPCの通知
-- **開発者向け（任意、接続するまでオフ）:** 開発者画面
-- **その他:** 15言語に対応 · Edgepadが使うもの · セキュリティレベル · ライト / ダーク、縦向き / 横向きに対応
+<details>
+<summary><b>ほかのリモコンアプリではない理由</b></summary>
+
+よくある選択肢は、メディアキーしか送れないリモコンアプリか、音量を変えるだけでもアカウントやネットワークの往復を必要とするリモートデスクトップアプリです。Edgepadはそのどちらでもありません。頼んだときだけノートPCの画面をスマホに表示でき、それ以外の機能は画面表示なしで動きます。ヘッドセットと同じようにスマホとノートPCを一度ペアリングすれば、あとは直接通信します。アカウントも仲介サービスも不要で、Bluetooth接続ならWi-Fiすら要りません。その代わりBluetooth特有の制約として、両方の端末にBluetoothが必要で、通信距離は短めです。Wi-FiおよびUSB接続は任意で、オンにするまでオフのままで、ワンタイムコードを使います。画面とカメラの機能にはそのどちらかが必要です。
+
+</details>
 
 <details>
 <summary><b>すべての機能</b></summary>
@@ -44,13 +83,17 @@ Edgepadは、テレビにつないだときやデスクのドックに置いた�
 **操作画面**
 
 - **コーナーのダイヤル。** 四隅それぞれに、角に沿って曲がった目盛り状のダイヤルを配置しています。音量、明るさ、メディアシーク、ズーム、アプリ切り替え、リフレッシュレート、スクロール、仮想デスクトップ、ブラウザのタブ、「ノートPCの切り替え」を割り当てられます。「コーナーを分割」を使うと、1つのコーナーに2つずつ配置できます。
-- **トラックパッドとジェスチャー。** 1本指で移動とクリック、2本指でスクロールとピンチ、3本指と4本指で割り当てた操作を実行します。1本指を止めたまま動かすとドラッグになり、2本指を止めてから図形を描くと操作やマクロを実行できます。
+- **ダイヤルを長押し** して、機能の変更、高さの調整、削除ができます。
+- **ダイヤルのスタイル。** コーナー、縦、横、8個すべて。8個すべてではアプリプロファイルがオフになります。
+- **トラックパッドとジェスチャー。** 1本指で移動とクリック、2本指でスクロールとピンチ、3本指と4本指は割り当てた操作を実行します。タップしてから押して動かすとドラッグ。2本指を静止させてから図形を描くと、操作やマクロを実行します。
 - **メディア。** 再生中の曲、再生アプリ、再生位置を表示し、前のトラック、再生 / 一時停止、次のトラックを操作できます。
 - **状態のリアルタイム反映。** ノートPCの実際の音量、ミュート状態、明るさ、再生位置がダイヤルにそのまま表示されます。
 
 **コントロール**
 
 - **キーボードと「テキストを入力」。** フルオンスクリーンキーボードに加え、入力・音声入力・貼り付けしたテキストをノートPCへ送れる「テキストを入力」欄（キーボード内、または操作画面のボタンから直接起動）を備えています。
+- **自動で開くキーボード。** トラックパッドからノートPCのテキストボックスをクリックすると、キーボードが開きます。
+- **キーボードとトラックパッド。** キーの横、縦向きのタブレットではキーの下にトラックパッドを表示します。
 - **ゲームパッド。** ドライバーがある環境ではアナログスティックとトリガーを備えた仮想Xboxコントローラーとして、ない環境ではキー入力として動作します。レイアウトはゲームごとに作って保存できます。
 - **マクロ。** ノートPC上のプログラム、ファイル、フォルダー、Webアドレスを開くボタンを並べられます。
 - **書き込みと署名。** スマホをノートPCの画面上の絶対位置ペンとして、または署名パッドとして使えます。
@@ -86,6 +129,8 @@ Edgepadは、テレビにつないだときやデスクのドックに置いた�
 - **電源。** 「コントロール」ポップアップからノートPCをロック、スリープ、休止状態、再起動、シャットダウンできます。再起動とシャットダウンは60秒の猶予があり、スマホかノートPCのどちらからでもキャンセル可能です。各ノートPCで対応している操作だけが表示されます。
 - **クイック設定タイル**と、接続維持の通知に再生 / 一時停止および音量ボタンを備えています。
 - **ノートPCの通知。** WindowsまたはLinuxのノートPCから届きます。既定ではオフです。
+- **ミニリモコン。** 通知の **リモコン** で、前面のアプリの上にメディア、音量、トラックパッドを開きます。
+- **「すべての設定」の検索。** すべての設定を検索し、入力ミスも許容します。
 
 **開発者向け（任意、接続するまでオフ）**
 
@@ -117,35 +162,111 @@ Edgepadを開発しているデスクです。キーボードの溝に立てた�
 
 ## 実績
 
-**▶ [Canal WINchester: "MEU CELULAR AGORA CONTROLA TUDO NO MEU PC!"](https://www.youtube.com/watch?v=WMgWtFNndXM)** (YouTube, ポルトガル語)
+<p align="center">
+<a href="https://github.com/akshit-bansal11/edgepad/releases"><img src="https://img.shields.io/github/downloads/akshit-bansal11/edgepad/total?style=for-the-badge&color=2B87E8&labelColor=1F2328&label=total%20downloads" alt="総ダウンロード数"></a>
+<a href="https://github.com/akshit-bansal11/edgepad/releases/latest"><img src="https://img.shields.io/github/downloads/akshit-bansal11/edgepad/latest/total?style=for-the-badge&color=2B87E8&labelColor=1F2328&label=latest%20release" alt="最新版のダウンロード数"></a>
+<a href="https://github.com/akshit-bansal11/edgepad/stargazers"><img src="https://img.shields.io/github/stars/akshit-bansal11/edgepad?style=for-the-badge&color=2B87E8&labelColor=1F2328&label=stars" alt="スター"></a>
+<a href="https://github.com/akshit-bansal11/edgepad/forks"><img src="https://img.shields.io/github/forks/akshit-bansal11/edgepad?style=for-the-badge&color=2B87E8&labelColor=1F2328&label=forks" alt="フォーク"></a>
+<a href="https://github.com/akshit-bansal11/edgepad/graphs/contributors"><img src="https://img.shields.io/github/contributors/akshit-bansal11/edgepad?style=for-the-badge&color=2B87E8&labelColor=1F2328&label=contributors" alt="コントリビューター"></a>
+<a href="#measurements"><img src="https://img.shields.io/badge/over%20USB-7%20ms-2B87E8?style=for-the-badge&labelColor=1F2328" alt="USB接続で応答7 ms、測定値を参照"></a>
+</p>
+
+### 動画レビュー
+
+<table width="100%">
+<tr>
+<td width="55%" valign="middle">
+<a href="https://www.youtube.com/watch?v=WMgWtFNndXM"><img src="https://i.ytimg.com/vi/WMgWtFNndXM/maxresdefault.jpg" width="400" alt="Canal WINchesterによるEdgepadの動画のサムネイル"></a>
+</td>
+<td width="45%" valign="middle">
+<sub>動画レビュー</sub><br>
+<a href="https://www.youtube.com/watch?v=WMgWtFNndXM"><b>"MEU CELULAR AGORA CONTROLA TUDO NO MEU PC!"</b></a><br>
+YouTubeのCanal WINchester（ポルトガル語）<br><br>
+<a href="https://www.youtube.com/watch?v=WMgWtFNndXM"><b>動画を見る</b></a>
+</td>
+</tr>
+</table>
+
+### 毎日使っている人の声
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+<b>Haujet Zhao</b> (<a href="https://github.com/HaujetZhao">@HaujetZhao</a>)<br>
+★★★★★ <a href="https://github.com/akshit-bansal11/edgepad/issues/63#issuecomment-6854915197">5/5</a>
 
 > For years I looked for a way to sync the clipboard between my phone and my laptop over Bluetooth, and never found one I was happy with — until Edgepad. It treats the Bluetooth link as a first-class part of the product, and the features built on top of it are inventive, genuinely useful, and put together in a way that feels coherent and looks good. It went far beyond what I expected.
->
-> ★★★★★ 5/5 — [@HaujetZhao](https://github.com/HaujetZhao), a daily user ([source](https://github.com/akshit-bansal11/edgepad/issues/63#issuecomment-6854915197))
 
-2026年12月24日に、Samsung Galaxy M42 5G（Android 13）1台とWindows 11のノートPC 1台、5.6.1のテストビルドで測定。スマホは2.4 GHzのWi-Fiに接続。
+</td>
+<td width="50%" valign="top">
 
-| | USB | Wi-Fi | Bluetooth |
-| --- | --- | --- | --- |
-| 往復の応答時間、中央値（範囲） | 7 ms (6-7) | ~11 ms (5-27) | 33 ms (29-44) |
-| タップ後の再接続 | 0.5 s未満 | 0.5 s未満 | 約0.5 s |
+<b>Nitesh</b> (<a href="https://github.com/nitesh28688">@nitesh28688</a>)<br>
+★★★★½ 4.5/5
 
-スマホアプリは約0.22 sで起動し、接続中のメモリ使用量は51-65 MBでした。スマホ1台とノートPC 1台での値のため、お使いの環境では異なります。
+> Thanks, this is a good app. My laptop keyboard died and this is now the only way I can use my PC, so I'm in it every day. I was going to make my own app for copying between my phone and PC. Luckily I don't have to. You are way better than Unified Remote.
+
+</td>
+</tr>
+</table>
+
+<a id="measurements"></a>
+
+### 実測値
+
+Android 13とWindows 11で測定しました。お使いのスマホ、ノートPC、ネットワークでは数値が変わります。
+
+| 接続 | 往復の応答時間 | タップ後の再接続 |
+| --- | --- | --- |
+| USB | 7 ms（6～7） | 0.5 s未満 |
+| Wi-Fi 5 GHz | 6 ms（4～7） | - |
+| Wi-Fi 2.4 GHz | 約11 ms（5～27） | 0.5 s未満 |
+| Bluetooth | 33 ms（29～44） | 約0.5 s |
+
+| 項目 | 測定値 |
+| --- | --- |
+| スマホに表示したノートPCの画面（60に設定） | 毎秒60コマ（58～60） |
+| 同（120に設定、120 Hzのスマホ） | 毎秒約100コマ（94～107） |
+| スマホをWebカメラに | 毎秒約30コマ、2 s以内に映像開始 |
+| 5 GHz Wi-Fiでのファイル転送 | スマホへ14～17 MB/s、ノートPCへ15～16 MB/s |
+
+<!-- To measure on the 6.0.0 build before the release: phone screen on the laptop, laptop camera on the phone, files over USB and Bluetooth. -->
+
+スマホアプリは約0.22 sで起動し、接続中のメモリ使用量は51～65 MBです。
 
 **掲載実績:** [Aura++](https://auraplusplus.com/projects/edgepad) · [ScrollLaunch](https://www.scrolllaunch.com/products/edgepad?ref=badge)
+
+> [!WARNING]
+> **MacとLinuxはまだテスト中です。自己責任でご利用ください。** 実機のノートPCで動かしたのはWindowsアプリだけです（MacアプリはCIでコンパイルと単体テスト済み、LinuxアプリはLinuxのノートPCで動作を確認できていません）。粗い部分があると考え、気づいた点をお知らせください。
 
 ## インストール
 
 両方のアプリは[最新リリース](https://github.com/akshit-bansal11/edgepad/releases/latest)の**Assets**から入手できます。各ファイルにはリリース番号が付いています。**スマホ版とノートPC版は必ず同じリリースのものをインストールしてください。** プロトコルのバージョンが異なると、ハンドシェイクで互いに接続を拒否し、その旨を表示します。
 
-| 端末 | 必要な環境 | ダウンロード | 備考 |
-| --- | --- | --- | --- |
-| スマホ | Android 10以降 | `Edgepad-<version>.apk` | この提供元からのインストールを許可してください。以降のリリースは上書きでインストールでき、アプリ自身からも取得できます。 |
-| WindowsノートPC | Windows 10 バージョン2004以降（64ビット） | `Edgepad-<version>-setup.exe` | インストーラーです。管理者権限は不要です。`Edgepad-<version>.exe` は同じアプリのポータブル版（単一ファイル）です。コード署名がないためSmartScreenが表示されます。**詳細情報**を押してから**実行**を選んでください。|
-| MacノートPC | macOS 13以降 | `Edgepad-<version>-mac.zip` | Apple SiliconとIntelに対応しています。アドホック署名のみで公証は受けていないため、システム設定で**このまま開く**を選んでください。テスト中です。 |
-| LinuxノートPC | 64ビット、BlueZ、systemd-logind | `Edgepad-<version>-linux-x64.tar.gz`、ARMノートPCでは`-linux-arm64.tar.gz` | root権限で`install.sh`を実行し、一度ログアウトしてログインし直してください。テスト中で、arm64ビルドは実機での動作確認ができていません。 |
+| 端末 | 必要な環境 | 備考 |
+| --- | --- | --- |
+| **スマホ**<br>[ダウンロード](https://github.com/akshit-bansal11/edgepad/releases/latest) | Android 9以降 | `.apk`。この提供元からのインストールを許可してください。 |
+| **WindowsノートPC**<br>[ダウンロード](https://github.com/akshit-bansal11/edgepad/releases/latest) | Windows 10 バージョン2004以降（64ビット） | `-setup.exe`。SmartScreenが表示されたら **詳細情報**、次に **実行**。 |
+| **MacノートPC**<br>[ダウンロード](https://github.com/akshit-bansal11/edgepad/releases/latest) | macOS 13以降 | `-mac.zip`。テスト中。 |
+| **LinuxノートPC**<br>[ダウンロード](https://github.com/akshit-bansal11/edgepad/releases/latest) | 64ビット、BlueZ、systemd-logind | `.tar.gz`。テスト中。 |
+
+<details>
+<summary><b>ダウンロードの検証とその他の注意</b></summary>
+
+- **スマホ:** `Edgepad-<version>.apk`. この提供元からのインストールを許可してください。以降のリリースは上書きでインストールでき、アプリ自身からも取得できます。
+- **WindowsノートPC:** `Edgepad-<version>-setup.exe`. インストーラーです。管理者権限は不要です。`Edgepad-<version>.exe` は同じアプリのポータブル版（単一ファイル）です。コード署名がないためSmartScreenが表示されます。**詳細情報**を押してから**実行**を選んでください。
+- **MacノートPC:** `Edgepad-<version>-mac.zip`. Apple SiliconとIntelに対応しています。アドホック署名のみで公証は受けていないため、システム設定で**このまま開く**を選んでください。テスト中です。
+- **LinuxノートPC:** `Edgepad-<version>-linux-x64.tar.gz`、ARMノートPCでは`-linux-arm64.tar.gz`. root権限で`install.sh`を実行し、一度ログアウトしてログインし直してください。テスト中で、arm64ビルドは実機での動作確認ができていません。
 
 リリースには`SHA256SUMS.txt`も含まれており、`gh attestation verify <file> --repo akshit-bansal11/edgepad`を実行すると、そのファイルがこのリポジトリのリリースワークフローでビルドされたことを確認できます。GitHubではこの種の構成証明をSLSA Build Level 2の来歴情報として案内しており、リリースワークフローも公開前に同じ検証を行います。各プラットフォームの詳しい手順、ゲームパッド用の任意ドライバーViGEmBus、Linuxの動作要件は[ユーザーガイド](../USER-GUIDE.md#install)にあります。
+
+</details>
+
+## コード署名ポリシー
+
+Windows 版のリリースにはまだコード署名がありません。Edgepad は SignPath Foundation に無料の証明書を申請中です。
+
+[コード署名ポリシー](../CODE-SIGNING.md)：署名の対象、承認者、問題の報告方法。
 
 ## クイックスタート
 
@@ -156,6 +277,15 @@ Edgepadを開発しているデスクです。キーボードの溝に立てた�
 5. 四隅のダイヤルとトラックパッドを使えます。スマホはノートPCを記憶し、アプリを開くたびに再接続します。
 
 接続方法の詳細、Wi-FiやUSBでの接続、ノートPCがスマホに応答しないときの対処法は[ユーザーガイド](../USER-GUIDE.md)をご覧ください。
+
+## プライバシーとセキュリティ
+
+- 接続できるのは、ノートPCとペアリングされ、あなたが **信頼する** を選んだスマホだけです。信頼したスマホはすべて、プレイヤー2（ゲームパッドのみ）に制限しない限り、ノートPCをキーボード同等に完全操作できます。自分のスマホだけを信頼してください。
+- ノートPCでのみ設定する任意のPINは、推測を防ぐロックアウトを追加します（[レベルとPIN](../USER-GUIDE.md#security-levels-and-the-pin)）。
+- サーバー、アカウント、テレメトリはありません。ノートPCがインターネットに接続するのは、更新確認（オフにできます）、あなたがタップした速度テスト、Webアドレスのマクロのアイコン取得だけです。すべての権限、データの流れ、接続先ホストは [docs/DATA-AND-PERMISSIONS.md](../DATA-AND-PERMISSIONS.md) に記載しています。
+- 境界と既知の制限は [SECURITY.md](../../SECURITY.md) にあります。脆弱性はそこに書かれた方法で非公開で報告してください。
+
+## 詳しく知る
 
 <details>
 <summary><b>仕組み</b></summary>
@@ -299,20 +429,19 @@ pwsh scripts/check.ps1 -Ci              # what CI runs: fails on unformatted cod
 
 ## ドキュメント
 
-- [docs/USER-GUIDE.md](../USER-GUIDE.md)
-- [docs/ARCHITECTURE.md](../ARCHITECTURE.md)
-- [docs/PROTOCOL.md](../PROTOCOL.md)
-- [docs/DEVELOPING.md](../DEVELOPING.md)
-- [docs/DATA-AND-PERMISSIONS.md](../DATA-AND-PERMISSIONS.md)
-- [getedgepad.com/docs](https://getedgepad.com/docs)
-
-## セキュリティ
-
-接続できるのはノートPCとペアリング済みのスマホだけで、さらに**信頼する**と応答したスマホのみが許可されます。信頼済みのスマホは、プレイヤー2（ゲームパッドのみ）に制限しない限り、ノートPCに対してキーボードと同等の完全な操作権限を持つため、ご自身のスマホだけを信頼してください。ノートPC側だけで設定できる任意のPINを有効にすると、総当たりに対するロックアウトも加わります。サーバーもアカウントもテレメトリもありません。すべての権限、データの流れ、通信先のホストは[docs/DATA-AND-PERMISSIONS.md](../DATA-AND-PERMISSIONS.md)にまとめています。境界と既知の制限については[SECURITY.md](../../SECURITY.md)をご覧ください（脆弱性は同ファイルの案内に沿って非公開で報告してください）。セキュリティレベルとPINの仕組みは[ユーザーガイド](../USER-GUIDE.md#security-levels-and-the-pin)で説明しています。
+| ドキュメント | 内容 |
+| --- | --- |
+| [ユーザーガイド](../USER-GUIDE.md) | Edgepadのインストール、接続、使い方 |
+| [アーキテクチャ](../ARCHITECTURE.md) | 各アプリとそのスレッド、信頼モデル |
+| [プロトコル](../PROTOCOL.md) | 通信フォーマット |
+| [開発](../DEVELOPING.md) | リポジトリ構成、チェック、ローカル実行、テスト |
+| [データと権限](../DATA-AND-PERMISSIONS.md) | すべての権限、データの流れ、接続先ホスト |
+| [getedgepad.com/docs](https://getedgepad.com/docs) | オンラインドキュメント |
 
 ## コントリビュート
 
 - **バグや機能要望：** [Issueを作成](https://github.com/akshit-bansal11/edgepad/issues/new/choose)してください。バグ報告と機能リクエストのテンプレートに、対応に必要な情報が含まれています。単純な修正を超える作業を始める場合は、コードを書く前に設計を相談できるよう、まずIssueを立ててください。
+- **テストを手伝いませんか。** [docs/TESTING.md](../TESTING.md) には、特にMac、Linux、Galaxy M42以外のスマホで試すと役立つことと、報告方法をまとめています。コードは不要で、テスターはリリースノートに掲載されます。
 - **セキュリティの脆弱性：** 公開Issueではなく、[SECURITY.md](../../SECURITY.md)の手順に沿って非公開で報告してください。
 - **不適切な行為：** このプロジェクトの参加者は全員[行動規範](../../CODE_OF_CONDUCT.md)に従います。違反を非公開で報告する方法も同ファイルに記載されています。
 
@@ -339,7 +468,7 @@ Edgepadは無料で、これからも無料のままです。役に立ったと�
 <details>
 <summary><b>サードパーティのライセンスと商標</b></summary>
 
-- スマホアプリのアイコンはEdgepad用に描いたオリジナルです（24pxグリッド、線幅1.5、丸キャップ）。デスクトップアプリのアイコンには[Lucide](https://lucide.dev)（ISCライセンス）を使用しており、一部Feather由来のものはMITライセンスです。デスクトップアプリはLucideのパスを直接描画し、ライセンス本文はアイコンとあわせてexe内に同梱されます。アプリロゴの音符は現在もLucideのものを使っているため、APKにも`assets/licenses/Lucide-LICENSE.txt`として収録しています。
+- スマホアプリのアイコンは24 pxのグリッドに描いています（線幅1.75、丸い端）。多くは [Lucide](https://lucide.dev)（ISC、Feather由来の部分はMIT）を参考にし、残りはEdgepad独自です。デスクトップアプリのアイコンは、一部が [Lucide](https://lucide.dev) のパス（ISC、Feather由来の部分はMIT）、一部がEdgepadによるものです。ライセンス文はexe内のアイコンと一緒に同梱し、APKにも `assets/licenses/Lucide-LICENSE.txt` として含めています。このREADMEのアイコン（`assets/readme`）はEdgepad独自のものと [Lucide](https://lucide.dev) の図で、同じライセンスです。
 - 書体にはŁukasz Dziedzic氏による[Lato](https://www.latofonts.com)（SIL Open Font License 1.1）を使用しています。どちらのアプリにも同梱しており、ライセンス本文はAPK内の`assets/licenses/Lato-OFL.txt`およびexe内のフォントと同じ場所に収録しています。Webサイトのコード表示にも同じライセンスの[JetBrains Mono](https://github.com/JetBrains/JetBrainsMono)を使っています。
 - メディアプレーヤーのロゴ（`android/app/src/main/res/raw`内のSpotify、Netflix、YouTubeなど）は各所有者の商標です。スマホ上での表示はノートPCで再生中のアプリを示すためだけのものであり、いずれの企業・サービスからの推奨や提携も意味しません。SVGファイルはメンテナーから提供されたもので、そのまま描画しています。
 - Windowsアプリは[NAudio](https://github.com/naudio/NAudio)（MIT）、`System.Management`、[Nefarius.ViGEm.Client](https://github.com/nefarius/ViGEm.NET)（MIT）を使用しています。Linuxアプリは[Avalonia](https://avaloniaui.net)、Avalonia.Desktop、Avalonia.Themes.Fluent（12.2.1、MIT）、Tmds.DBus.Protocol（0.95.2、MIT）を使用しており、各ライセンスはパッケージのnuspecから確認しています。さらにAvalonia経由でSkiaSharp（3.119.4）とHarfBuzzSharp（8.3.1.3）およびそれぞれの`NativeAssets.Linux`パッケージ（MIT）が取り込まれ、これらのネイティブライブラリがLinuxアプリに同梱されます。そこにはSkia、HarfBuzz、FreeType、libpng、zlibほか各ライセンスに従うコードが含まれ、該当パッケージの`THIRD-PARTY-NOTICES.txt`に記載されています。スマホアプリは[AndroidSVG](https://github.com/BigBadaboom/androidsvg)（Apache 2.0）, [ZXing](https://github.com/zxing/zxing) core、AndroidXのCameraXとTransition（いずれもApache 2.0）も使用します。WindowsとLinuxのアプリはペアリング用QRコードを[QRCoder](https://github.com/codebude/QRCoder)（MIT）で描画しますを使用しています。各デスクトップアプリが同梱する全パッケージおよび.NETランタイムの通知文は、ビルド時に`scripts/notices.sh`によって書き出され、exe内には`THIRD-PARTY-NOTICES.txt`として埋め込まれ、Linuxアーカイブでは`licenses/`配下に配置されます。[ViGEmBus](https://github.com/nefarius/ViGEmBus)（BSD 3-Clause）は別途インストールする必要があり、Edgepadには同梱されません。

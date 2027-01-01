@@ -1,42 +1,81 @@
 <h1 align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/brand/edgepad/edgepad-wordmark-dark.svg"><img src="../../assets/brand/edgepad/edgepad-wordmark-light.svg" width="360" alt="Edgepad"></picture></h1>
 
-<p align="center">Превратите телефон на Android в тачпад, пульт для медиа и панель управления для ноутбука на Windows, Mac или Linux: по Bluetooth, а при желании по Wi-Fi или USB.</p>
+<p align="center">Ваш старый телефон как защищённый двусторонний пульт управления для ПК или ноутбука.</p>
+
+<p align="center"><a href="https://github.com/akshit-bansal11/edgepad/releases/latest"><b>Скачать</b></a> · <a href="https://getedgepad.com"><b>Сайт</b></a> · <a href="https://getedgepad.com/docs"><b>Документация</b></a> · <a href="https://discord.gg/3TmAEYzX5"><b>Discord</b></a></p>
 
 <p align="center">
-<a href="https://github.com/akshit-bansal11/edgepad/actions/workflows/ci.yml"><img src="https://github.com/akshit-bansal11/edgepad/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-<a href="https://github.com/akshit-bansal11/edgepad/releases/latest"><img src="https://img.shields.io/github/v/release/akshit-bansal11/edgepad" alt="Последний выпуск"></a>
-<a href="https://github.com/akshit-bansal11/edgepad/releases"><img src="https://img.shields.io/github/downloads/akshit-bansal11/edgepad/total" alt="Всего скачиваний"></a>
-<a href="https://github.com/akshit-bansal11/edgepad/stargazers"><img src="https://img.shields.io/github/stars/akshit-bansal11/edgepad?style=flat" alt="Звёзды"></a>
-<a href="../../LICENSE"><img src="https://img.shields.io/github/license/akshit-bansal11/edgepad" alt="Лицензия"></a>
-<a href="https://github.com/akshit-bansal11/edgepad/commits/main"><img src="https://img.shields.io/github/last-commit/akshit-bansal11/edgepad" alt="Последний коммит"></a>
-<img src="https://img.shields.io/badge/platforms-Android%20%C2%B7%20Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-informational" alt="Платформы: Android, Windows, macOS, Linux">
-<a href="https://getedgepad.com/docs"><img src="https://img.shields.io/badge/docs-getedgepad.com-black" alt="Документация"></a>
-<a href="https://discord.gg/3TmAEYzX5"><img src="https://img.shields.io/badge/Discord-Join%20our%20server-5865F2?logo=discord&logoColor=white" alt="Присоединиться к нашему Discord"></a>
+<a href="https://github.com/akshit-bansal11/edgepad/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/akshit-bansal11/edgepad/ci.yml?branch=main&style=flat-square&label=CI" alt="CI"></a>
+<a href="https://github.com/akshit-bansal11/edgepad/releases/latest"><img src="https://img.shields.io/github/v/release/akshit-bansal11/edgepad?style=flat-square" alt="Последний выпуск"></a>
+<a href="../../LICENSE"><img src="https://img.shields.io/github/license/akshit-bansal11/edgepad?style=flat-square" alt="Лицензия"></a>
+<img src="https://img.shields.io/badge/platforms-Android%20%C2%B7%20Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-informational?style=flat-square" alt="Платформы: Android, Windows, macOS, Linux">
+<a href="https://getedgepad.com/docs"><img src="https://img.shields.io/badge/docs-getedgepad.com-black?style=flat-square" alt="Документация"></a>
 </p>
+
+<div align="center">
+<details>
+<summary>Читать на 14 других языках</summary>
 
 <p align="center"><a href="../../README.md">English</a> · <a href="README.ar.md">العربية</a> · <a href="README.de.md">Deutsch</a> · <a href="README.es.md">Español</a> · <a href="README.fr.md">Français</a> · <a href="README.hi.md">हिन्दी</a> · <a href="README.it.md">Italiano</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.pl.md">Polski</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.ru.md">Русский</a> · <a href="README.tr.md">Türkçe</a> · <a href="README.zh-CN.md">简体中文</a></p>
 
+</details>
+</div>
+
 <p align="center">Переведено с помощью ИИ. Самая свежая версия README написана на английском языке, исправления приветствуются: см. <a href="../../CONTRIBUTING.md">CONTRIBUTING.md</a>.</p>
 
-<p align="center"><a href="https://getedgepad.com/#demo"><img src="../../assets/demo-poster.jpg" width="880" alt="Демонстрация Edgepad: телефон в роли тачпада, шкал и пульта для ноутбука. Посмотреть на сайте."></a></p>
+<p align="center"><a href="https://getedgepad.com/#demo"><picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/hero-dark.svg"><img src="../../assets/readme/hero-light.svg" width="100%" alt="Старый Android-телефон с Edgepad перед ноутбуком. Касания, клавиши и файлы идут на ноутбук; обратно приходят его экран, нагрузка и уведомления. На связи между ними — замок."></picture></a></p>
 
-## Зачем нужен Edgepad
+<p align="center"><a href="https://getedgepad.com/#demo"><b>Смотреть демо</b></a></p>
 
-Он нужен, когда ноутбук стоит в другом конце комнаты, а не под руками: подключён к телевизору, стоит в док-станции на столе, за которым вы сейчас не сидите, или лежит там, куда не достаёт приёмник мыши. Альтернативы бывают двух видов: пульт, который отправляет только медиаклавиши, или программа удалённого рабочего стола, которая требует аккаунт и сетевой запрос, чтобы просто убавить громкость. Edgepad — ни то ни другое: он может показать экран ноутбука на телефоне, когда вы об этом попросите, а всё остальное работает и без этого. Телефон и ноутбук один раз сопрягаются, как наушники, а дальше общаются напрямую: без аккаунта, без посредников, а по Bluetooth ещё и совсем без Wi-Fi. Ограничения обычные для Bluetooth: он нужен на обоих устройствах, и дальность у него небольшая. Подключения по Wi-Fi и USB необязательны, выключены, пока вы их сами не включите, и используют одноразовый код. Для экранов и камер нужно одно из них.
+## Что умеет
 
-> [!WARNING]
-> **Версии для Mac и Linux всё ещё тестируются. Используйте их на свой страх и риск.** Приложение для Windows проверено на настоящем ноутбуке; приложение для Mac собирается и проходит модульные тесты в CI, а работу приложения для Linux на ноутбуке с Linux пока не проверяли. Возможны недочёты, сообщайте о том, что найдёте.
+Edgepad превращает Android-телефон в тачпад, медиапульт и панель управления для ноутбука с Windows, macOS или Linux. Он нужен, когда ноутбук в другом конце комнаты: подключён к телевизору, стоит в док-станции на столе, за которым вы не сидите, или там, куда не достаёт приёмник мыши. Устройства сопрягаются один раз и дальше общаются напрямую, по Bluetooth или, если хотите, по Wi-Fi или USB, без учётной записи и без посредников.
 
-## Возможности
+<table>
+<tr>
+<td width="50%" valign="top">
+<img src="../../assets/readme/trackpad.svg" width="28" height="28" alt=""><br>
+<b>Тачпад и шкалы</b><br>
+Перемещайте, кликайте, прокручивайте и масштабируйте, а шкалы в углах управляют громкостью, яркостью и не только.
+</td>
+<td width="50%" valign="top">
+<img src="../../assets/readme/keyboard.svg" width="28" height="28" alt=""><br>
+<b>Клавиатура, геймпад и макросы</b><br>
+Печатайте на полной клавиатуре, играйте на геймпаде и открывайте программы или веб-адреса кнопкой.
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<img src="../../assets/readme/screens.svg" width="28" height="28" alt=""><br>
+<b>Экраны в обе стороны</b><br>
+Экран ноутбука на телефоне или экран телефона на ноутбуке с Windows, по Wi-Fi или USB.
+</td>
+<td width="50%" valign="top">
+<img src="../../assets/readme/webcam.svg" width="28" height="28" alt=""><br>
+<b>Телефон как веб-камера</b><br>
+Выберите Edgepad Camera в Zoom, Meet, Teams или OBS в Windows, по Wi-Fi или USB.
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<img src="../../assets/readme/clipboard.svg" width="28" height="28" alt=""><br>
+<b>Буфер обмена и файлы</b><br>
+Делитесь скопированным текстом и картинками и передавайте файлы или целые папки в обе стороны.
+</td>
+<td width="50%" valign="top">
+<img src="../../assets/readme/stats.svg" width="28" height="28" alt=""><br>
+<b>Статистика и виджеты</b><br>
+Смотрите нагрузку ноутбука и телефона и разместите за тачпадом часы и системные показатели.
+</td>
+</tr>
+</table>
 
-- **Пульт:** Угловые шкалы · Тачпад и жесты · Медиа · Актуальное состояние
-- **Управление:** Клавиатура и «Ввести текст» · Геймпад · Макросы · Пометки и подпись · Захват
-- **Обмен:** Общий буфер обмена · История буфера обмена · Поделиться > Edgepad · Отправка файлов · Обновление на месте
-- **Презентации и движение:** Презентация и лазерная указка · Воздушная мышь · Плавающие шкалы · Профили приложений · Два геймпада
-- **Экраны и камеры:** Экран ноутбука на телефоне · Экран телефона на ноутбуке · Телефон как веб-камера · Камера ноутбука на телефоне
-- **На телефоне:** Статистика · Виджеты на тачпаде · Питание · Плитка быстрых настроек · Уведомления ноутбука
-- **Для разработчиков (необязательно, выключено до подключения):** Экран разработчика
-- **А также:** 15 языков · Что использует Edgepad · Уровни безопасности · Светлая или тёмная тема, портретная или альбомная ориентация
+<details>
+<summary><b>Почему не другое приложение-пульт</b></summary>
+
+Альтернативы бывают двух видов: пульт, который отправляет только медиаклавиши, или программа удалённого рабочего стола, которая требует аккаунт и сетевой запрос, чтобы просто убавить громкость. Edgepad — ни то ни другое: он может показать экран ноутбука на телефоне, когда вы об этом попросите, а всё остальное работает и без этого. Телефон и ноутбук один раз сопрягаются, как наушники, а дальше общаются напрямую: без аккаунта, без посредников, а по Bluetooth ещё и совсем без Wi-Fi. Ограничения обычные для Bluetooth: он нужен на обоих устройствах, и дальность у него небольшая. Подключения по Wi-Fi и USB необязательны, выключены, пока вы их сами не включите, и используют одноразовый код. Для экранов и камер нужно одно из них.
+
+</details>
 
 <details>
 <summary><b>Все возможности</b></summary>
@@ -44,13 +83,17 @@
 **Пульт**
 
 - **Угловые шкалы.** В каждом углу расположена шкала, изогнутая вдоль края: громкость, яркость, перемотка, масштаб, переключение приложений, частота обновления, прокрутка, виртуальные рабочие столы, вкладки браузера или шкала «Смена ноутбука». Режим «Разделить углы» даёт по две шкалы в каждом углу.
-- **Тачпад и жесты.** Один палец двигает указатель и щёлкает, два прокручивают и меняют масштаб, три и четыре выполняют назначенные вами действия. Удерживайте один палец на месте, чтобы перетаскивать; удерживайте два, затем нарисуйте фигуру, чтобы запустить действие или макрос.
+- **Удерживайте шкалу,** чтобы сменить её назначение, задать высоту или убрать.
+- **Стили шкал.** Углы, Вертикально, Горизонтально или Все 8; Все 8 отключает профили приложений.
+- **Тачпад и жесты.** Один палец двигает и кликает, два прокручивают и масштабируют, три и четыре выполняют назначенные вами действия. Коснитесь, затем нажмите и ведите, чтобы перетаскивать; удерживайте два пальца неподвижно и нарисуйте фигуру, чтобы запустить действие или макрос.
 - **Медиа.** Показывает трек, приложение, в котором он играет, и позицию, с кнопками назад, воспроизвести/пауза и далее.
 - **Актуальное состояние.** Шкалы показывают реальные громкость, выключенный звук, яркость и позицию воспроизведения ноутбука.
 
 **Управление**
 
 - **Клавиатура и «Ввести текст».** Полная экранная клавиатура и поле «Ввести текст» (из клавиатуры или прямо с кнопки на пульте), которое отправляет набранный, надиктованный или вставленный текст на ноутбук.
+- **Клавиатура, которая открывается сама.** Кликните с тачпада в текстовое поле на ноутбуке, и клавиатура откроется.
+- **Клавиатура и тачпад.** Тачпад рядом с клавишами или под ними на планшете в вертикальном положении.
 - **Геймпад.** Виртуальный контроллер Xbox с аналоговыми стиками и триггерами там, где есть драйвер, и с нажатиями клавиш там, где его нет; собственные раскладки можно собирать и сохранять для каждой игры.
 - **Макросы.** Кнопки, которые открывают программу, файл, папку или веб-адрес на ноутбуке.
 - **Пометки и подпись.** Телефон работает как графический планшет с абсолютным позиционированием пера на экране ноутбука или как поле для подписи.
@@ -86,6 +129,8 @@
 - **Питание.** Блокировка, спящий режим, гибернация, перезагрузка и выключение ноутбука из окна «Управление». Перезагрузка и выключение ждут 60 секунд, их можно отменить с телефона или ноутбука. Каждый ноутбук показывает только доступные ему действия.
 - **Плитка быстрых настроек**, а также кнопки воспроизведения/паузы и громкости в уведомлении о постоянном подключении.
 - **Уведомления ноутбука.** С ноутбука на Windows или Linux. Выключено по умолчанию.
+- **Мини-пульт.** **Пульт** в уведомлении открывает медиа, громкость и тачпад поверх активного приложения.
+- **Поиск в «Все настройки».** Ищет по всем настройкам и прощает опечатку.
 
 **Для разработчиков (необязательно, выключено до подключения)**
 
@@ -117,35 +162,111 @@
 
 ## Подтверждения
 
-**▶ [Canal WINchester: "MEU CELULAR AGORA CONTROLA TUDO NO MEU PC!"](https://www.youtube.com/watch?v=WMgWtFNndXM)** (YouTube, на португальском)
+<p align="center">
+<a href="https://github.com/akshit-bansal11/edgepad/releases"><img src="https://img.shields.io/github/downloads/akshit-bansal11/edgepad/total?style=for-the-badge&color=2B87E8&labelColor=1F2328&label=total%20downloads" alt="Всего скачиваний"></a>
+<a href="https://github.com/akshit-bansal11/edgepad/releases/latest"><img src="https://img.shields.io/github/downloads/akshit-bansal11/edgepad/latest/total?style=for-the-badge&color=2B87E8&labelColor=1F2328&label=latest%20release" alt="Загрузки последней версии"></a>
+<a href="https://github.com/akshit-bansal11/edgepad/stargazers"><img src="https://img.shields.io/github/stars/akshit-bansal11/edgepad?style=for-the-badge&color=2B87E8&labelColor=1F2328&label=stars" alt="Звёзды"></a>
+<a href="https://github.com/akshit-bansal11/edgepad/forks"><img src="https://img.shields.io/github/forks/akshit-bansal11/edgepad?style=for-the-badge&color=2B87E8&labelColor=1F2328&label=forks" alt="Форки"></a>
+<a href="https://github.com/akshit-bansal11/edgepad/graphs/contributors"><img src="https://img.shields.io/github/contributors/akshit-bansal11/edgepad?style=for-the-badge&color=2B87E8&labelColor=1F2328&label=contributors" alt="Участники"></a>
+<a href="#measurements"><img src="https://img.shields.io/badge/over%20USB-7%20ms-2B87E8?style=for-the-badge&labelColor=1F2328" alt="7 мс отклика по USB, см. измерения"></a>
+</p>
+
+### Видеообзор
+
+<table width="100%">
+<tr>
+<td width="55%" valign="middle">
+<a href="https://www.youtube.com/watch?v=WMgWtFNndXM"><img src="https://i.ytimg.com/vi/WMgWtFNndXM/maxresdefault.jpg" width="400" alt="Превью видео Canal WINchester об Edgepad"></a>
+</td>
+<td width="45%" valign="middle">
+<sub>Видеообзор</sub><br>
+<a href="https://www.youtube.com/watch?v=WMgWtFNndXM"><b>"MEU CELULAR AGORA CONTROLA TUDO NO MEU PC!"</b></a><br>
+Canal WINchester на YouTube, на португальском<br><br>
+<a href="https://www.youtube.com/watch?v=WMgWtFNndXM"><b>Смотреть видео</b></a>
+</td>
+</tr>
+</table>
+
+### Что говорят те, кто пользуется каждый день
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+<b>Haujet Zhao</b> (<a href="https://github.com/HaujetZhao">@HaujetZhao</a>)<br>
+★★★★★ <a href="https://github.com/akshit-bansal11/edgepad/issues/63#issuecomment-6854915197">5/5</a>
 
 > For years I looked for a way to sync the clipboard between my phone and my laptop over Bluetooth, and never found one I was happy with — until Edgepad. It treats the Bluetooth link as a first-class part of the product, and the features built on top of it are inventive, genuinely useful, and put together in a way that feels coherent and looks good. It went far beyond what I expected.
->
-> ★★★★★ 5/5 — [@HaujetZhao](https://github.com/HaujetZhao), a daily user ([source](https://github.com/akshit-bansal11/edgepad/issues/63#issuecomment-6854915197))
 
-Измерено 24 декабря 2026 года: один Samsung Galaxy M42 5G (Android 13) и один ноутбук с Windows 11, тестовая сборка 5.6.1, телефон в Wi-Fi 2,4 ГГц.
+</td>
+<td width="50%" valign="top">
 
-| | USB | Wi-Fi | Bluetooth |
-| --- | --- | --- | --- |
-| Время отклика туда и обратно, медиана (диапазон) | 7 ms (6-7) | ~11 ms (5-27) | 33 ms (29-44) |
-| Переподключение после нажатия | меньше 0,5 с | меньше 0,5 с | около 0,5 с |
+<b>Nitesh</b> (<a href="https://github.com/nitesh28688">@nitesh28688</a>)<br>
+★★★★½ 4.5/5
 
-Приложение на телефоне открывается примерно за 0,22 с и при подключении занимало 51-65 МБ памяти. Это один телефон и один ноутбук, так что у вас цифры будут другими.
+> Thanks, this is a good app. My laptop keyboard died and this is now the only way I can use my PC, so I'm in it every day. I was going to make my own app for copying between my phone and PC. Luckily I don't have to. You are way better than Unified Remote.
+
+</td>
+</tr>
+</table>
+
+<a id="measurements"></a>
+
+### Измерения
+
+Измерено на Android 13 и Windows 11. Ваши телефон, ноутбук и сеть дадут другие цифры.
+
+| Связь | Время отклика туда и обратно | Переподключение после нажатия |
+| --- | --- | --- |
+| USB | 7 мс (от 6 до 7) | меньше 0,5 с |
+| Wi-Fi, 5 ГГц | 6 мс (от 4 до 7) | - |
+| Wi-Fi, 2,4 ГГц | около 11 мс (от 5 до 27) | меньше 0,5 с |
+| Bluetooth | 33 мс (от 29 до 44) | около 0,5 с |
+
+| Что | Результат |
+| --- | --- |
+| Экран ноутбука на телефоне, задано 60 | 60 кадров в секунду (от 58 до 60) |
+| Экран ноутбука на телефоне, задано 120, на телефоне с 120 Гц | около 100 кадров в секунду (от 94 до 107) |
+| Телефон как веб-камера | около 30 кадров в секунду, картинка в течение 2 с |
+| Файлы по Wi-Fi 5 ГГц | от 14 до 17 МБ/с на телефон, от 15 до 16 МБ/с на ноутбук |
+
+<!-- To measure on the 6.0.0 build before the release: phone screen on the laptop, laptop camera on the phone, files over USB and Bluetooth. -->
+
+Приложение на телефоне открывается примерно за 0,22 с и во время соединения занимает от 51 до 65 МБ памяти.
 
 **Как нас упоминают:** [Aura++](https://auraplusplus.com/projects/edgepad) · [ScrollLaunch](https://www.scrolllaunch.com/products/edgepad?ref=badge)
+
+> [!WARNING]
+> **Версии для Mac и Linux ещё тестируются, используйте на свой риск.** Только приложение для Windows запускалось на настоящем ноутбуке (приложение для Mac собирается и проходит модульные тесты в CI, а приложение для Linux ещё не видели в работе на ноутбуке с Linux), так что возможны шероховатости; сообщайте о найденном.
 
 ## Установка
 
 Скачайте оба приложения из [последнего выпуска](https://github.com/akshit-bansal11/edgepad/releases/latest), раздел **Assets**. Имя каждого файла соответствует выпуску. **Устанавливайте приложения для телефона и ноутбука из одного выпуска:** при разных версиях протокола они откажутся соединяться при подключении и сообщат об этом.
 
-| Где | Требования | Загрузка | Примечание |
-| --- | --- | --- | --- |
-| Телефон | Android 10 или новее | `Edgepad-<version>.apk` | Разрешите установку из этого источника. Следующие выпуски ставятся поверх, и приложение может загружать их само. |
-| Ноутбук на Windows | Windows 10 версии 2004 или новее, 64-bit | `Edgepad-<version>-setup.exe` | Установщик, права администратора не нужны. `Edgepad-<version>.exe` — то же приложение в одном переносном файле. Без цифровой подписи кода, поэтому SmartScreen спросит: нажмите **Подробнее**, затем **Выполнить в любом случае**. |
-| Ноутбук на Mac | macOS 13 или новее | `Edgepad-<version>-mac.zip` | Для Apple Silicon и Intel. Подписан локально (ad hoc), без нотаризации: нажмите **Всё равно открыть** в Системных настройках. В тестировании. |
-| Ноутбук на Linux | 64-bit, BlueZ, systemd-logind | `Edgepad-<version>-linux-x64.tar.gz` или `-linux-arm64.tar.gz` для ноутбука на ARM | Запустите `install.sh` от root, затем один раз выйдите из системы и войдите снова. В тестировании; сборка arm64 на устройстве не запускалась. |
+| Где | Требования | Примечание |
+| --- | --- | --- |
+| **Телефон**<br>[Скачать](https://github.com/akshit-bansal11/edgepad/releases/latest) | Android 9 или новее | `.apk`. Разрешите установку из этого источника. |
+| **Ноутбук на Windows**<br>[Скачать](https://github.com/akshit-bansal11/edgepad/releases/latest) | Windows 10 версии 2004 или новее, 64-bit | `-setup.exe`. SmartScreen спросит: **Подробнее**, затем **Выполнить в любом случае**. |
+| **Ноутбук на Mac**<br>[Скачать](https://github.com/akshit-bansal11/edgepad/releases/latest) | macOS 13 или новее | `-mac.zip`. Тестируется. |
+| **Ноутбук на Linux**<br>[Скачать](https://github.com/akshit-bansal11/edgepad/releases/latest) | 64-bit, BlueZ, systemd-logind | `.tar.gz`. Тестируется. |
+
+<details>
+<summary><b>Проверка загрузки и другие примечания</b></summary>
+
+- **Телефон:** `Edgepad-<version>.apk`. Разрешите установку из этого источника. Следующие выпуски ставятся поверх, и приложение может загружать их само.
+- **Ноутбук на Windows:** `Edgepad-<version>-setup.exe`. Установщик, права администратора не нужны. `Edgepad-<version>.exe` — то же приложение в одном переносном файле. Без цифровой подписи кода, поэтому SmartScreen спросит: нажмите **Подробнее**, затем **Выполнить в любом случае**.
+- **Ноутбук на Mac:** `Edgepad-<version>-mac.zip`. Для Apple Silicon и Intel. Подписан локально (ad hoc), без нотаризации: нажмите **Всё равно открыть** в Системных настройках. В тестировании.
+- **Ноутбук на Linux:** `Edgepad-<version>-linux-x64.tar.gz` или `-linux-arm64.tar.gz` для ноутбука на ARM. Запустите `install.sh` от root, затем один раз выйдите из системы и войдите снова. В тестировании; сборка arm64 на устройстве не запускалась.
 
 В выпусках также есть `SHA256SUMS.txt`, а команда `gh attestation verify <file> --repo akshit-bansal11/edgepad` проверяет, что файл собран рабочим процессом выпуска этого репозитория. GitHub описывает такую аттестацию как происхождение уровня SLSA Build Level 2; рабочий процесс выпуска проверяет её перед публикацией. Полные шаги для каждой платформы, необязательный драйвер геймпада ViGEmBus и требования для Linux описаны в [руководстве пользователя](../USER-GUIDE.md#install).
+
+</details>
+
+## Политика подписи кода
+
+Выпуски для Windows пока не подписаны. Edgepad подаёт заявку в SignPath Foundation на бесплатный сертификат.
+
+[Политика подписи кода](../CODE-SIGNING.md): что будет подписываться, кто это утверждает и как сообщить о проблеме.
 
 ## Быстрый старт
 
@@ -156,6 +277,15 @@
 5. Пользуйтесь угловыми шкалами и тачпадом. Телефон запоминает ноутбук и подключается заново при открытии приложения.
 
 Подробнее о подключении, Wi-Fi и USB и о том, что делать, если ноутбук не отвечает телефону, написано в [руководстве пользователя](../USER-GUIDE.md).
+
+## Конфиденциальность и безопасность
+
+- Допускается только сопряжённый с ноутбуком телефон, для которого вы выбрали **Доверять**. Каждый доверенный телефон имеет полный клавиатурный контроль над ноутбуком, если он не ограничен ролью игрока 2 (только геймпад), поэтому доверяйте лишь своим.
+- Необязательный PIN-код, задаваемый только на ноутбуке, добавляет блокировку против подбора ([уровни и PIN](../USER-GUIDE.md#security-levels-and-the-pin)).
+- Нет ни сервера, ни учётной записи, ни телеметрии. Ноутбук выходит в интернет для проверки обновлений (её можно отключить), теста скорости по вашему нажатию и значка макроса с веб-адресом. Все разрешения, потоки данных и интернет-узлы перечислены в [docs/DATA-AND-PERMISSIONS.md](../DATA-AND-PERMISSIONS.md).
+- Границы и известные ограничения описаны в [SECURITY.md](../../SECURITY.md). Об уязвимости сообщайте приватно, как там сказано.
+
+## Подробнее
 
 <details>
 <summary><b>Как это работает</b></summary>
@@ -299,20 +429,19 @@ pwsh scripts/check.ps1 -Ci              # what CI runs: fails on unformatted cod
 
 ## Документация
 
-- [docs/USER-GUIDE.md](../USER-GUIDE.md)
-- [docs/ARCHITECTURE.md](../ARCHITECTURE.md)
-- [docs/PROTOCOL.md](../PROTOCOL.md)
-- [docs/DEVELOPING.md](../DEVELOPING.md)
-- [docs/DATA-AND-PERMISSIONS.md](../DATA-AND-PERMISSIONS.md)
-- [getedgepad.com/docs](https://getedgepad.com/docs)
-
-## Безопасность
-
-Подключиться может только телефон, сопряжённый с ноутбуком, и допускается только тот телефон, для которого вы нажали **Доверять**. Каждый доверенный телефон, если он не ограничен ролью второго игрока (только геймпад), получает полный контроль уровня клавиатуры над ноутбуком, поэтому доверяйте только своим устройствам. Необязательный PIN-код, который задаётся только на ноутбуке, добавляет блокировку от подбора. Нет ни сервера, ни аккаунта, ни телеметрии. Все разрешения, потоки данных и интернет-адреса перечислены в [docs/DATA-AND-PERMISSIONS.md](../DATA-AND-PERMISSIONS.md). Границы защиты и известные ограничения описаны в [SECURITY.md](../../SECURITY.md) (об уязвимостях сообщайте конфиденциально, как там указано); уровни безопасности и работа PIN-кода объяснены в [руководстве пользователя](../USER-GUIDE.md#security-levels-and-the-pin).
+| Читать | Зачем |
+| --- | --- |
+| [Руководство пользователя](../USER-GUIDE.md) | Установка, подключение и использование Edgepad |
+| [Архитектура](../ARCHITECTURE.md) | Приложения, их потоки и модель доверия |
+| [Протокол](../PROTOCOL.md) | Формат передачи |
+| [Разработка](../DEVELOPING.md) | Структура репозитория, проверки, локальный запуск и тесты |
+| [Данные и разрешения](../DATA-AND-PERMISSIONS.md) | Все разрешения, потоки данных и интернет-узлы |
+| [getedgepad.com/docs](https://getedgepad.com/docs) | Онлайн-документация |
 
 ## Участие в проекте
 
 - **Ошибка или идея новой функции:** [откройте issue](https://github.com/akshit-bansal11/edgepad/issues/new/choose). Шаблоны отчётов об ошибках и запросов функций подсказывают, какие сведения нужны. Открывайте issue до начала работы над чем-то крупнее небольшого исправления, чтобы обсудить подход до написания кода.
+- **Хотите помочь с тестированием?** [docs/TESTING.md](../TESTING.md) перечисляет, что полезнее всего проверить, особенно на Mac, Linux и телефонах кроме Galaxy M42, и как об этом сообщить. Код не нужен; тестировщиков упоминают в примечаниях к выпуску.
 - **Уязвимость:** сообщайте о ней конфиденциально, как описано в [SECURITY.md](../../SECURITY.md), а не в публичном issue.
 - **Нарушение поведения:** все участники придерживаются [кодекса поведения](../../CODE_OF_CONDUCT.md), в нём же написано, как конфиденциально сообщить о нарушении.
 
@@ -339,7 +468,7 @@ Edgepad бесплатен и останется бесплатным. Если 
 <details>
 <summary><b>Сторонние лицензии и товарные знаки</b></summary>
 
-- Значки в приложении для телефона созданы специально для Edgepad (сетка 24 px, толщина линии 1.5, скруглённые концы). Значки в настольных приложениях взяты из [Lucide](https://lucide.dev), ISC licence; несколько оставшихся от Feather идут под лицензией MIT. Настольные приложения рисуют контуры самого Lucide, а текст лицензии вложен внутрь exe рядом со значками. В APK он также лежит как `assets/licenses/Lucide-LICENSE.txt`, потому что нота в логотипе приложения всё ещё из Lucide.
+- Значки приложения для телефона нарисованы на сетке 24 px (линия 1,75, скруглённые концы): многие по образцу [Lucide](https://lucide.dev) (ISC, части из Feather по MIT), остальные собственные значки Edgepad. Значки настольных приложений — частью контуры [Lucide](https://lucide.dev) (ISC, части из Feather по MIT), частью нарисованы Edgepad; текст лицензии находится внутри exe рядом со значками. APK тоже содержит его как `assets/licenses/Lucide-LICENSE.txt`. Значки в этом README (`assets/readme`) — собственные значки Edgepad и рисунки [Lucide](https://lucide.dev) на тех же лицензиях.
 - Используемый шрифт [Lato](https://www.latofonts.com) создал Łukasz Dziedzic, SIL Open Font License 1.1. Оба приложения включают его в свой состав, а текст лицензии лежит в APK как `assets/licenses/Lato-OFL.txt` и внутри exe рядом со шрифтами. На сайте код также набирается шрифтом [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) под той же лицензией.
 - Логотипы медиаплееров (Spotify, Netflix, YouTube и остальные в `android/app/src/main/res/raw`) являются товарными знаками их владельцев. Телефон показывает логотип только для того, чтобы обозначить, какое приложение сейчас воспроизводит звук на ноутбуке; это не означает одобрения или связи с каким-либо из них. SVG-файлы предоставлены сопровождающим и отображаются без изменений.
 - Приложение для Windows использует [NAudio](https://github.com/naudio/NAudio) (MIT), `System.Management` и [Nefarius.ViGEm.Client](https://github.com/nefarius/ViGEm.NET) (MIT); приложение для Linux использует [Avalonia](https://avaloniaui.net), Avalonia.Desktop и Avalonia.Themes.Fluent (12.2.1, MIT) и Tmds.DBus.Protocol (0.95.2, MIT), лицензия каждого пакета прочитана из его nuspec; Avalonia также тянет SkiaSharp (3.119.4) и HarfBuzzSharp (8.3.1.3) вместе с их пакетами `NativeAssets.Linux` (MIT), чьи нативные библиотеки встроены в приложение для Linux и включают Skia, HarfBuzz, FreeType, libpng, zlib и другой код под собственными лицензиями, перечисленными в `THIRD-PARTY-NOTICES.txt` этих пакетов; приложение для телефона использует [AndroidSVG](https://github.com/BigBadaboom/androidsvg) (Apache 2.0), [ZXing](https://github.com/zxing/zxing) core и AndroidX CameraX и Transition (все Apache 2.0); приложения для Windows и Linux рисуют QR-код сопряжения с помощью [QRCoder](https://github.com/codebude/QRCoder) (MIT). Уведомления о лицензиях всех пакетов, входящих в настольные приложения, и среды выполнения .NET формируются скриптом `scripts/notices.sh` при сборке: они встраиваются в exe как `THIRD-PARTY-NOTICES.txt` и кладутся в архив для Linux в папку `licenses/`. [ViGEmBus](https://github.com/nefarius/ViGEmBus) (BSD 3-Clause) устанавливается отдельно и не распространяется вместе с Edgepad.

@@ -365,6 +365,18 @@ class ClipboardLinksTest {
         assertTrue(pending.isEmpty())
     }
 
+    @Test
+    fun aTappedSendNeedsALaptopThatStillOffersTheClipboard() {
+        val a = laptop("a")
+        links.refresh(listOf(a), a)
+
+        a.state.take(Frame.Text(TextKind.FEATURES.id, ""))
+        assertNotNull(links.tappedSender(a))
+
+        a.state.take(Frame.Text(TextKind.FEATURES.id, "apps"))
+        assertNull(links.tappedSender(a))
+    }
+
     private fun drop(
         laptop: Laptop,
         vararg others: Laptop,

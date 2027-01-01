@@ -1,7 +1,6 @@
 package me.akshitbansal.edgepad.widget
 
 import android.content.Context
-import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
@@ -10,13 +9,16 @@ import android.graphics.RectF
 import android.text.TextPaint
 import android.text.TextUtils
 import android.util.TypedValue
+import me.akshitbansal.edgepad.DIM_ALPHA
 import me.akshitbansal.edgepad.Palette
 import me.akshitbansal.edgepad.R
+import me.akshitbansal.edgepad.RGB_MASK
 import me.akshitbansal.edgepad.Settings
 import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.Type
 import me.akshitbansal.edgepad.link.LaptopState
 import me.akshitbansal.edgepad.link.blob.MediaIconStore
+import me.akshitbansal.edgepad.phoneIsDark
 import me.akshitbansal.edgepad.protocol.ControlId
 import me.akshitbansal.edgepad.surface.Clock
 import me.akshitbansal.edgepad.surface.NowPlayingTiles
@@ -26,6 +28,7 @@ import me.akshitbansal.edgepad.surface.RulerPainter
 import me.akshitbansal.edgepad.surface.SurfacePainter
 import me.akshitbansal.edgepad.surface.TransportTiles
 import me.akshitbansal.edgepad.surface.WidgetPainter
+import me.akshitbansal.edgepad.withNight
 import kotlin.math.sqrt
 
 /**
@@ -143,32 +146,37 @@ class OverlayBitmapRenderer(
         return b
     }
 
-    /** The painters for [look] in the phone's current theme; again only when the look or the theme changed. */
+    /**
+     * The painters for [look] in the phone's current theme, not the app's: the launcher draws the clock widget and
+     * every widget's own background in it. Again only when the look or the theme changed.
+     */
     private fun build() {
-        val night = context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
-        val nowDark = night == Configuration.UI_MODE_NIGHT_YES
+        val nowDark = context.phoneIsDark()
         if (built && nowDark == dark) return
-        val palette = Palette.of(context)
+        val themed = context.withNight(nowDark)
+        val palette = Palette.of(themed)
         built = true
         dark = nowDark
         laidOut = false
         drawnOnce = false
-        Type.load(context)
+        Type.load(themed)
         panel.color = palette.card
         label.color = palette.dim
         label.typeface = Type.face
         val l = look
         if (l.overlay.widget != null) {
-            widgets = WidgetPainter.single(context, l, palette.ink, palette.accent)
+            widgets = WidgetPainter.single(themed, l, palette.ink, palette.accent, palette.card)
             media = null
         } else {
             widgets = null
             media =
                 SurfacePainter(
-                    context,
+                    themed,
                     palette.ink,
                     palette.accent,
-                    palette.dim,
+                    // Ink with DIM_ALPHA, as the surface passes it: the painter's caption replaces that alpha with
+                    // its own, where an opaque dim came out fainter than either.
+                    palette.ink and RGB_MASK or DIM_ALPHA,
                     palette.faint,
                     palette.onAccent,
                     palette.dark,
@@ -178,6 +186,7 @@ class OverlayBitmapRenderer(
                 ).also {
                     val settings = Settings(context)
                     it.setSeekSeconds(settings.seekBack, settings.seekForward)
+                    it.judgeOn(intArrayOf(palette.card))
                 }
         }
     }

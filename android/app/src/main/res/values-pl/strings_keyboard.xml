@@ -2,6 +2,7 @@
 <resources>
   <string name="keyboard_title">Klawiatura</string>
   <string name="keyboard_type_text">Wpisz tekst</string>
+  <string name="keyboard_type_hint">Na przykład: do zobaczenia o 5</string>
   <string name="keyboard_type_send">Wpisz</string>
   <string name="keyboard_dictate">Podyktuj</string>
   <!-- The back links: the macros go back to the surface, the keyboard to Controls. -->

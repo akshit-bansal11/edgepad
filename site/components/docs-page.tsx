@@ -53,6 +53,7 @@ function docsNav(lang: Lang): NavGroup[] {
         { id: "decisions", label: t["docs.shell.navDecisions"] },
         { id: "limits", label: t["docs.shell.navLimits"] },
         { id: "history", label: t["docs.shell.navHistory"] },
+        { id: "code-signing", label: t["docs.signing.title"] },
         { id: "credits", label: t["docs.shell.navCredits"] },
       ],
     },

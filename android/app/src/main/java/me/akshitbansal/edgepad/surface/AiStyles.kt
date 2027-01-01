@@ -412,6 +412,7 @@ internal class AiStyles(
         kit.tFill.color = kit.trackInk
         kit.rect.set(0f, 0f, 22f, 112f)
         canvas.drawRoundRect(kit.rect, 11f, 11f, kit.tFill)
+        kit.edgeBar(canvas, kit.rect, 11f)
         if (f > 0f) {
             kit.tFill.color = meter
             kit.rect.set(0f, 112f - maxOf(112f * f, 22f), 22f, 112f)
@@ -738,6 +739,7 @@ internal class AiStyles(
         kit.tFill.color = kit.trackInk
         kit.rect.set(x, y, x + w, y + h)
         canvas.drawRoundRect(kit.rect, h / 2, h / 2, kit.tFill)
+        kit.edgeBar(canvas, kit.rect, h / 2)
         if (f <= 0f) return
         kit.tFill.color = color
         kit.rect.set(x, y, x + maxOf(w * f, h), y + h)

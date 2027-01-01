@@ -332,7 +332,7 @@ class StreamAsksTest {
         val made = ArrayList<FakeLink>()
         val manager =
             LaptopConnections(
-                { target, events -> FakeLink(target, events).also { made.add(it) } },
+                { target, events, _ -> FakeLink(target, events).also { made.add(it) } },
                 FakeScheduler(),
                 Recorder(),
                 asks = asks,
@@ -644,7 +644,7 @@ class StreamAsksTest {
         val clock = FakeScheduler()
         val manager =
             LaptopConnections(
-                { target, events -> FakeLink(target, events).also { made.add(it) } },
+                { target, events, _ -> FakeLink(target, events).also { made.add(it) } },
                 clock,
                 Recorder(),
                 asks = asks,

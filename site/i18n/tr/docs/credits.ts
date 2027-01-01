@@ -17,6 +17,19 @@ const credits = {
     "Linux uygulaması {avalonia}, Avalonia.Desktop ve Avalonia.Themes.Fluent (tümü 12.2.1, bildirim alanı ve pencereler için, MIT) ile Tmds.DBus.Protocol (0.95.2, BlueZ’nin kullandığı D-Bus için, MIT) paketlerine bağımlıdır. Avalonia da beraberinde Linux yerel kütüphaneleriyle birlikte SkiaSharp (3.119.4) ve HarfBuzzSharp (8.3.1.3) paketlerini (tümü MIT) getirir ve bunlar uygulamaya dahil edilir; bu paketlerin kendi THIRD-PARTY-NOTICES.txt dosyası, yerel kütüphanelere derlenmiş kodları (Skia, HarfBuzz, FreeType, libpng, zlib ve diğerleri) kendi lisanslarıyla listeler. Her lisans ilgili paketin kendi nuspec dosyasından okunmuştur.",
   "docs.credits.vigemBus":
     "Sanal oyun kumandasının kendisi, Benjamin Höglinger-Stelzer tarafından geliştirilen BSD 3-Clause lisanslı {vigemBus} sürücüsüdür. Ayrı olarak kurulur ve Edgepad ile birlikte dağıtılmaz.",
+  "docs.signing.title": "Kod imzalama politikası",
+  "docs.signing.status":
+    "Windows uygulamasının sürümleri henüz kod imzalı değil, bu yüzden Windows ilk çalıştırmada uyarır. Her sürümde, her indirmenin sağlama toplamını içeren `SHA256SUMS.txt` ve bu listenin Edgepad'in kendi güncelleme anahtarıyla atılmış imzası olan `SHA256SUMS.txt.sig` bulunur.",
+  "docs.signing.applying":
+    "Edgepad, ücretsiz sertifika için SignPath Foundation'a başvuruyor. Onaylandıktan sonra: ücretsiz kod imzalama [SignPath.io](signpathIo) tarafından sağlanır, sertifika [SignPath Foundation](signpath) tarafından verilir.",
+  "docs.signing.scope":
+    "Neler imzalanacak: GitHub Actions'ın Edgepad'in [herkese açık deposundan](repo) derlediği Windows dosyaları. Üçüncü taraf dosyaları bu sertifikayla imzalanmaz.",
+  "docs.signing.roles":
+    "Kod yazanlar, inceleyenler ve onaylayan: [akshit-bansal11](maintainer). Her imzalama elle onaylanır.",
+  "docs.signing.privacy":
+    "Gizlilik: [Edgepad neleri kullanıyor](data). Edgepad internete kendiliğinden yalnızca github.com'a en yeni sürümü sormak için (bunu kapatabilirsiniz) ve web adresi açan, kendi simgesi olmayan bir makro için sitenin simgesini almak için çıkar.",
+  "docs.signing.report":
+    "İmzalı bir dosyayla ilgili sorun bildirmek için GitHub'da bir [güvenlik bildirimi](advisory) açın. GitHub kullanamıyorsanız {email} adresine yazın.",
 } satisfies Record<keyof typeof en, string>;
 
 export default credits;

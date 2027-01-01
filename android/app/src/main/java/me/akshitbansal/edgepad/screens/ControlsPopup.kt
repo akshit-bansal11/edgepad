@@ -446,6 +446,29 @@ class ControlsPopup(
             setLayout(popupWidth, ViewGroup.LayoutParams.WRAP_CONTENT)
         }
         holder.requestFocus()
+        // The width was taken from [frame]: an owner of another size has the popup laid out again.
+        val width = frame.width
+        val height = frame.height
+        owner.addOnLayoutChangeListener(
+            object : View.OnLayoutChangeListener {
+                override fun onLayoutChange(
+                    v: View,
+                    left: Int,
+                    top: Int,
+                    right: Int,
+                    bottom: Int,
+                    oldLeft: Int,
+                    oldTop: Int,
+                    oldRight: Int,
+                    oldBottom: Int,
+                ) {
+                    val current = dialog === shownDialog && shownDialog.isShowing
+                    if (current && v.width == width && v.height == height) return
+                    v.removeOnLayoutChangeListener(this)
+                    if (current) v.post { if (isOpen) show(owner, capture, annotate, returned) }
+                }
+            },
+        )
         // The returned icon moves once the popup is there.
         acting?.play(if (arrive) Motion.ms(Motion.SCENE) else Carry.POPUP_FADE_MS)
         val window = shownDialog.window
