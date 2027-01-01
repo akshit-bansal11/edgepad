@@ -690,7 +690,9 @@ export function HomePage({ lang }: { lang: Lang }) {
                   className="bg-card rounded-[var(--radius-panel)] p-6 md:p-8"
                 >
                   <h3 className="text-xl font-black">{t[`get.${half}`]}</h3>
-                  <p className="text-dim mt-1 text-sm">{t[`get.${half}Requirement`]}</p>
+                  <p className="text-dim mt-1 text-sm">
+                    <bdi>{t[`get.${half}Requirement`]}</bdi>
+                  </p>
                   <Button asChild className="mt-5">
                     <a href={download.href}>{t[action]}</a>
                   </Button>
