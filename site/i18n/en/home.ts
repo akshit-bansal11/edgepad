@@ -3,7 +3,6 @@ const home = {
   "hero.title": "Your laptop, from across the room.",
   "hero.download": "Download",
 
-
   "demo.title": "A tour of an earlier version, in under three minutes.",
   "demo.captions": "English (same as the captions in the picture)",
   "demo.fallback": "Download the demo video",

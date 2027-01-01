@@ -136,7 +136,11 @@ export function HeroStage({
         </div>
       </div>
       {/* Keeps its line before hydration, so nothing moves when it appears. */}
-      <p className={live ? "text-dim mt-4 text-center text-sm" : "invisible mt-4 text-sm"}>
+      <p
+        className={
+          live ? "text-dim mt-4 text-center text-sm" : "invisible mt-4 text-sm"
+        }
+      >
         {text.hint}
       </p>
     </div>

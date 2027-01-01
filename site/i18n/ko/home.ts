@@ -5,7 +5,6 @@ const home = {
   "hero.title": "멀리서도 내 노트북을 손끝으로.",
   "hero.download": "다운로드",
 
-
   "demo.title": "이전 버전 둘러보기, 3분 이내.",
   "demo.captions": "영어(영상 속 자막과 동일)",
   "demo.fallback": "데모 영상 다운로드",

@@ -5,7 +5,6 @@ const home = {
   "hero.title": "Twój laptop z drugiego końca pokoju.",
   "hero.download": "Pobierz",
 
-
   "demo.title": "Przegląd wcześniejszej wersji w niecałe trzy minuty.",
   "demo.captions": "Angielski (taki sam jak napisy na ekranie)",
   "demo.fallback": "Pobierz film demo",

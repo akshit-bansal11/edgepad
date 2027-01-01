@@ -5,7 +5,6 @@ const home = {
   "hero.title": "離れた場所から、ノートPCを操作。",
   "hero.download": "ダウンロード",
 
-
   "demo.title": "以前のバージョンの紹介、3分未満。",
   "demo.captions": "英語（画面内の字幕と同じ内容）",
   "demo.fallback": "デモ動画をダウンロード",

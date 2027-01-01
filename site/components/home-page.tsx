@@ -289,7 +289,9 @@ export function HomePage({ lang }: { lang: Lang }) {
             largest paint, and a fade would hide them until the JavaScript arrives. */}
         <section className="overflow-hidden pt-10 pb-12 md:pt-16">
           <div className={cn(WRAP, "text-center")}>
-            <h1 className="display mx-auto max-w-[14em] font-black">{t["hero.title"]}</h1>
+            <h1 className="display mx-auto max-w-[14em] font-black">
+              {t["hero.title"]}
+            </h1>
             <p className="text-dim mx-auto mt-6 max-w-[48ch] text-xl leading-relaxed text-balance">
               {t["hero.sub"]}
             </p>
@@ -303,7 +305,9 @@ export function HomePage({ lang }: { lang: Lang }) {
             </div>
           </div>
           <div className={cn(WRAP, "mt-10 md:mt-14 lg:max-w-[72rem]")}>
-            <HeroStage text={{ volume: t["figure.volumeRange"], hint: t["stage.hint"] }}>
+            <HeroStage
+              text={{ volume: t["figure.volumeRange"], hint: t["stage.hint"] }}
+            >
               <SurfaceFigure
                 className="block h-auto w-full"
                 text={{
@@ -475,7 +479,10 @@ export function HomePage({ lang }: { lang: Lang }) {
                 rel="noreferrer noopener"
                 className="press border-line group mt-14 flex items-center gap-5 border-y py-6"
               >
-                <Play aria-hidden className="text-primary size-8 shrink-0 fill-current" />
+                <Play
+                  aria-hidden
+                  className="text-primary size-8 shrink-0 fill-current"
+                />
                 <span className="min-w-0">
                   <span
                     lang="pt-BR"
@@ -567,7 +574,10 @@ export function HomePage({ lang }: { lang: Lang }) {
             <ol className="mt-14 grid gap-x-10 md:grid-cols-3">
               {STEPS.map((id, index) => (
                 <li key={id} className="border-line border-t pt-5 pb-8">
-                  <span aria-hidden className="text-dim text-[3rem] leading-none font-black">
+                  <span
+                    aria-hidden
+                    className="text-dim text-[3rem] leading-none font-black"
+                  >
                     {number.format(index + 1)}
                   </span>
                   <h3 className="mt-4 text-xl font-bold">{t[`how.${id}.title`]}</h3>
@@ -622,7 +632,10 @@ export function HomePage({ lang }: { lang: Lang }) {
         {/* What it will not do */}
         <section className="border-line border-t py-16 md:py-24">
           <div
-            className={cn(WRAP, "grid gap-10 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]")}
+            className={cn(
+              WRAP,
+              "grid gap-10 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]",
+            )}
           >
             <div>
               <h2 className={H2}>{t["limits.title"]}</h2>
@@ -631,7 +644,10 @@ export function HomePage({ lang }: { lang: Lang }) {
             <Reveal>
               <ul>
                 {LIMITS.map((id) => (
-                  <li key={id} className="border-line border-t py-4 text-base leading-relaxed">
+                  <li
+                    key={id}
+                    className="border-line border-t py-4 text-base leading-relaxed"
+                  >
                     {t[`limits.${id}`]}
                   </li>
                 ))}
@@ -647,7 +663,9 @@ export function HomePage({ lang }: { lang: Lang }) {
         <section id="get" className={cn(SECTION, "deep")}>
           <div className={WRAP}>
             <h2 className={H2}>{fill(t["get.title"], { version: RELEASE_VERSION })}</h2>
-            <p className={LEDE}>{fill(t["get.lede"], { protocol: protocol.version })}</p>
+            <p className={LEDE}>
+              {fill(t["get.lede"], { protocol: protocol.version })}
+            </p>
 
             <div className="mt-10 grid items-start gap-4 md:grid-cols-2">
               {INSTALL.map(({ half, action, download, portable, steps }) => (
@@ -673,7 +691,10 @@ export function HomePage({ lang }: { lang: Lang }) {
                     ))}
                   </ol>
                   {portable ? (
-                    <a href={portable.href} className={cn(TEXT_LINK, "text-primary text-sm")}>
+                    <a
+                      href={portable.href}
+                      className={cn(TEXT_LINK, "text-primary text-sm")}
+                    >
                       <bdi dir="ltr" className="break-all">
                         {portable.file}
                       </bdi>

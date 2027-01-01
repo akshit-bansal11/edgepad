@@ -5,7 +5,6 @@ const home = {
   "hero.title": "隔着房间，也能控制你的电脑。",
   "hero.download": "下载",
 
-
   "demo.title": "旧版本功能导览，不到三分钟。",
   "demo.captions": "英文（与画面中的字幕一致）",
   "demo.fallback": "下载演示视频",

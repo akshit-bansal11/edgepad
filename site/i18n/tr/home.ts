@@ -5,7 +5,6 @@ const home = {
   "hero.title": "Bilgisayarınız, odanın öbür ucundan.",
   "hero.download": "İndir",
 
-
   "demo.title": "Önceki bir sürümün üç dakikadan kısa turu.",
   "demo.captions": "İngilizce (görüntüdeki altyazılarla aynı)",
   "demo.fallback": "Demo videosunu indir",

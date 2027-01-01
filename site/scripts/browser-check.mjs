@@ -312,9 +312,7 @@ async function stage() {
   const page = await open("/", 1280, 900);
   const range = `document.querySelector('input[type="range"]')`;
   await page.until("the stage going live", `Boolean(${range})`);
-  await page.evaluate(
-    `${range}.scrollIntoView({ block: "center" }); ${range}.focus()`,
-  );
+  await page.evaluate(`${range}.scrollIntoView({ block: "center" }); ${range}.focus()`);
   for (const type of ["keyDown", "keyUp"]) {
     await page.tab("Input.dispatchKeyEvent", {
       type,
@@ -360,7 +358,13 @@ async function looks() {
   const shots = [];
   for (const theme of ["dark", "light"]) {
     shots.push({ path: "/", name: `en-${theme}`, theme, width: 1440, height: 900 });
-    shots.push({ path: "/docs", name: `docs-${theme}`, theme, width: 1440, height: 900 });
+    shots.push({
+      path: "/docs",
+      name: `docs-${theme}`,
+      theme,
+      width: 1440,
+      height: 900,
+    });
     for (const code of ["en", "de", "ar", "hi", "ru"]) {
       const path = code === "en" ? "/" : `/${code}`;
       shots.push({ path, name: `${code}-${theme}`, theme, width: 390, height: 844 });
