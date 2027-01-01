@@ -81,6 +81,8 @@ The alternatives are a remote app that only sends media keys, or a remote-deskto
 **The control surface**
 
 - **Corner rulers.** Each corner holds a dial drawn as a ruler that wraps the bend: volume, brightness, media scrub, zoom, app switcher, refresh rate, scroll, desktops, browser tabs or the Devices dial. Split corners give each corner two dials.
+- **Hold a dial** to change what it is, set its height or remove it.
+- **Dial styles.** Corners, Vertical, Horizontal or All 8; All 8 turns app profiles off.
 - **Trackpad and gestures.** One finger moves and clicks, two scroll and pinch, three and four fingers run actions you assign. Tap, then press and move to drag; hold two fingers still, then draw a shape to run an action or a macro.
 - **Media.** The track, the app playing it and where it is, with previous, play/pause and next.
 - **Live state.** The dials show the laptop's real volume, mute, brightness and playback position.
@@ -88,6 +90,8 @@ The alternatives are a remote app that only sends media keys, or a remote-deskto
 **Controls**
 
 - **Keyboard and Type text.** A full on-screen keyboard, and a Type text box (from the keyboard, or straight from a button on the surface) that sends typed, dictated or pasted text to the laptop.
+- **Keyboard that opens by itself.** Click a text box on the laptop from the trackpad and the keyboard opens.
+- **Keyboard and trackpad.** A trackpad beside the keys, or below them on a tablet held upright.
 - **Gamepad.** A virtual Xbox controller with analog sticks and triggers where a driver exists, key presses where it does not; layouts you build and keep per game.
 - **Macros.** Buttons that open a program, file, folder or web address on the laptop.
 - **Annotate and sign.** The phone as an absolute pen on the laptop's screen, or as a signature pad.
@@ -122,6 +126,8 @@ The alternatives are a remote app that only sends media keys, or a remote-deskto
 - **Trackpad widgets.** Clock, system and network drawn behind the trackpad.
 - **Power.** Lock, sleep, hibernate, restart or shut down the laptop from the Controls popup. Restart and shut down wait 60 seconds, cancellable on the phone or the laptop. Each laptop shows only what it can do.
 - **Quick Settings tile** and play/pause and volume buttons in the stay-connected notification.
+- **Mini remote.** **Remote** in the notification opens media, volume and a trackpad over the app in front.
+- **All settings search.** It searches every setting and forgives a typing mistake.
 - **Laptop notifications.** From a Windows or Linux laptop. Off by default.
 
 **For developers (optional, off until connected)**
