@@ -206,15 +206,25 @@ Canal WINchester on YouTube, in Portuguese<br><br>
 
 ### Measured
 
-Measured on 24 December 2026 with one Samsung Galaxy M42 5G (Android 13) and one Windows 11 laptop, a 5.6.1 test build, phone on 2.4 GHz Wi-Fi.
+Measured with Android 13 and Windows 11. Your phone, laptop and network will give other numbers.
 
-| Link | Response there and back, median (range) | Reconnecting after a tap |
+| Link | Response there and back | Reconnecting after a tap |
 | --- | --- | --- |
-| USB | 7 ms (6-7) | under 0.5 s |
-| Wi-Fi | ~11 ms (5-27) | under 0.5 s |
-| Bluetooth | 33 ms (29-44) | about 0.5 s |
+| USB | 7 ms (6 to 7) | under 0.5 s |
+| Wi-Fi, 5 GHz | 6 ms (4 to 7) | - |
+| Wi-Fi, 2.4 GHz | about 11 ms (5 to 27) | under 0.5 s |
+| Bluetooth | 33 ms (29 to 44) | about 0.5 s |
 
-The phone app opens in about 0.22 s and used 51-65 MB of memory while connected. One phone and one laptop, so yours will differ.
+| What | Measured |
+| --- | --- |
+| Laptop screen on the phone, set to 60 | 60 pictures a second (58 to 60) |
+| Laptop screen on the phone, set to 120, on a 120 Hz phone | about 100 pictures a second (94 to 107) |
+| Phone as a webcam | about 30 pictures a second, live within 2 s |
+| Files over 5 GHz Wi-Fi | 14 to 17 MB/s to the phone, 15 to 16 MB/s to the laptop |
+
+<!-- To measure on the 6.0.0 build before the release: phone screen on the laptop, laptop camera on the phone, files over USB and Bluetooth. -->
+
+The phone app opens in about 0.22 s and uses 51 to 65 MB of memory while connected.
 
 **Featured on:** [Aura++](https://auraplusplus.com/projects/edgepad) · [ScrollLaunch](https://www.scrolllaunch.com/products/edgepad?ref=badge)
 
