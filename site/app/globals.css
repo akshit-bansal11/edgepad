@@ -516,3 +516,8 @@ html:lang(ko) body {
 .display:lang(ko) {
   word-break: keep-all;
 }
+
+/* Japanese headings break between phrases where the browser can, not inside a word. */
+:lang(ja) :is(h1, h2, h3) {
+  word-break: auto-phrase;
+}
