@@ -372,7 +372,7 @@ async function looks() {
       width: 1440,
       height: 900,
     });
-    for (const code of ["en", "de", "ar", "hi", "ru"]) {
+    for (const code of ["en", "de", "ar", "hi", "ja", "ru"]) {
       const path = code === "en" ? "/" : `/${code}`;
       shots.push({ path, name: `${code}-${theme}`, theme, width: 390, height: 844 });
     }
