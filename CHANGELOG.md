@@ -9,6 +9,7 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 - **Phone: a colour you chose for the controls or an overlay that cannot be seen against its background is no longer used for drawing**: the automatic colour is, your choice stays, and a line beside the picker says so. A colour picker with nothing chosen now shows the colour in use.
 - **Phone: dials floating over other apps have a filled band behind them**, so they can be read over a light or a busy app.
 - **Faint text and marks are easier to see, most of all in the light theme**: dimmed text, the dial dots, the mode caption, the stat cards, the gamepad's ticks and the home-screen media widgets.
+- **Page dots, PIN dots, the empty part of a bar and the chosen segment can be told apart in the light theme.**
 
 ## [6.0.0] - 2027-01-02
 

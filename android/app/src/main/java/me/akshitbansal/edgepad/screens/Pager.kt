@@ -165,7 +165,7 @@ class PageDots(
 
     fun select(page: Int) {
         dots.forEachIndexed { at, dot ->
-            dot.background = ui.rounded(if (at == page) ui.palette.accent else ui.palette.off, DOT_DP / 2)
+            dot.background = ui.rounded(if (at == page) ui.palette.accent else ui.palette.track, DOT_DP / 2)
         }
         number?.text = ui.string(R.string.page_position, page + 1, count)
         contentDescription = ui.string(R.string.macros_page_of, page + 1, count)

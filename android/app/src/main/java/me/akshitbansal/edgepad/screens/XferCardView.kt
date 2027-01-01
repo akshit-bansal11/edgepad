@@ -136,7 +136,7 @@ class XferCardView(
     private val fill = ClipDrawable(fillShape, Gravity.START, ClipDrawable.HORIZONTAL)
     private val bar =
         FrameLayout(ui.context).apply {
-            background = ui.rounded(p.faint, BAR_DP / 2)
+            background = ui.rounded(p.track, BAR_DP / 2)
             addView(View(ui.context).apply { background = fill }, matchBoth())
         }
     private val retry = ui.button(ui.string(R.string.xfer_retry), Ui.Style.QUIET, onRetry)

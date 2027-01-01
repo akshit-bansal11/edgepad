@@ -375,7 +375,7 @@ object GuideScreen {
                         val dot =
                             View(ui.context).apply {
                                 background =
-                                    ui.rounded(if (current) ui.palette.accent else ui.palette.off, DOT_DP / 2)
+                                    ui.rounded(if (current) ui.palette.accent else ui.palette.track, DOT_DP / 2)
                             }
                         addView(
                             dot,

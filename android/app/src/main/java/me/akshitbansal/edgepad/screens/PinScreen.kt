@@ -218,7 +218,7 @@ class PinScreen(
             dot.background =
                 GradientDrawable().apply {
                     shape = GradientDrawable.OVAL
-                    setColor(if (i < filled) ui.palette.accent else ui.palette.off)
+                    setColor(if (i < filled) ui.palette.accent else ui.palette.track)
                 }
         }
         // A count, never the digits, so a screen reader can follow along without saying the PIN aloud.

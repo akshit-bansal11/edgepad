@@ -230,7 +230,6 @@ internal class WidgetKit(
     val primaryInk = faded(ink, STRONG_ALPHA)
     val secondaryInk = faded(ink, SOFT_ALPHA)
     val lineInk = faded(accent, STRONG_ALPHA)
-    val trackInk = faded(ink, TRACK_ALPHA)
     val outlineInk = faded(ink, OUTLINE_ALPHA)
     val cardInk = faded(ink, CARD_ALPHA)
     val softAccent = faded(accent, SOFT_ALPHA)
@@ -239,6 +238,9 @@ internal class WidgetKit(
     // by the ground they are drawn on ([darkGround]), not by the app's theme: a dark surface background
     // under the Light theme drew the light-ground hues, dim on near-black (5.4.3, Galaxy M42).
     private val hueContext = context.withNight(darkGround)
+
+    /** The empty part of a bar, a ring or a dial: the theme's off track, 3:1 on its ground. */
+    val trackInk = hueContext.getColor(R.color.track)
     val downHue = hueContext.getColor(R.color.stat_net)
     val upHue = hueContext.getColor(R.color.stat_up)
 
@@ -319,7 +321,6 @@ internal class WidgetKit(
         const val OPAQUE = 255
         const val STRONG_ALPHA = 0xB4
         const val SOFT_ALPHA = 0x99
-        const val TRACK_ALPHA = 0x30
         const val OUTLINE_ALPHA = 0x50
         const val CARD_ALPHA = 0x1A
         const val DARK_CARD_ALPHA = 0xCC

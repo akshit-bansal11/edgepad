@@ -198,7 +198,7 @@ class BatterySheet(
     /** The short rounded bar at the end of a line, filled from the layout's start side. */
     private inner class Gauge : View(ui.context) {
         private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-        private val track = ui.palette.faint
+        private val track = ui.palette.track
         private var level = 0
         private var color = 0
 
