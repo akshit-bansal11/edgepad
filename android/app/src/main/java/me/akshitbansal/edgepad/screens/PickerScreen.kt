@@ -61,10 +61,18 @@ class PickerScreen(
     onSkip: () -> Unit = {},
     onLater: () -> Unit = {},
 ) {
+    /** What a row's tile draws: a computer, an audio device, or another paired Bluetooth device. */
+    enum class Kind {
+        LAPTOP,
+        AUDIO,
+        OTHER,
+    }
+
     /** One row. [active] says it is the laptop the screens and every frame go to. */
     class Device(
         val row: LaptopRow,
         val active: Boolean,
+        val kind: Kind = Kind.LAPTOP,
     )
 
     private var devices: List<Device> = emptyList()
@@ -278,6 +286,7 @@ class PickerScreen(
             row.via,
             row.reach,
             device.active,
+            device.kind,
             laptops,
             row.saved != null,
         ).joinToString("|")
@@ -327,7 +336,26 @@ class PickerScreen(
             FrameLayout(ui.context).apply {
                 background = ui.rounded(if (connected) ui.palette.accent else ui.palette.faint, Space.TILE_RADIUS)
                 val ink = if (connected) ui.palette.onAccent else ui.palette.dim
-                addView(Glyph(ui.context, Glyph.Shape.LAPTOP, ink))
+                when (device.kind) {
+                    Kind.LAPTOP -> {
+                        addView(Glyph(ui.context, Glyph.Shape.LAPTOP, ink))
+                    }
+
+                    Kind.AUDIO -> {
+                        val icon = ui.dp(GLYPH_DP)
+                        val view =
+                            ImageView(ui.context).apply {
+                                setImageResource(R.drawable.ic_battery_headphones)
+                                setColorFilter(ink)
+                                scaleType = ImageView.ScaleType.FIT_CENTER
+                            }
+                        addView(view, FrameLayout.LayoutParams(icon, icon, Gravity.CENTER))
+                    }
+
+                    Kind.OTHER -> {
+                        addView(Glyph(ui.context, Glyph.Shape.BLUETOOTH, ink))
+                    }
+                }
             }
         val name =
             ui.text(row.name, Type.BODY, ui.palette.ink, face = Type.bold).apply {
@@ -654,6 +682,7 @@ class PickerScreen(
         /** The height and tile of a laptop row, as [Ui.laptop] draws it. */
         const val ROW_DP = 64f
         const val TILE_DP = 36f
+        const val GLYPH_DP = 24f
 
         /** The sideways row's connection and button columns. */
         const val LINK_DP = 160f
