@@ -2,29 +2,10 @@ import type en from "../en/home";
 
 /** The landing page, its demo video and its two figures. */
 const home = {
-  "hero.pill": "Telefon · Bluetooth, Wi-Fi, USB · Windows, Mac, Linux",
   "hero.title": "Bilgisayarınız, odanın öbür ucundan.",
-  "hero.lede":
-    "Edgepad, bir Android telefonu Windows, Mac veya Linux dizüstü için dokunmatik yüzeye, medya kumandasına ve denetim paneline çevirir; arada hiçbir şey olmayan doğrudan bir Bluetooth bağlantısı üzerinden. Wi-Fi ve USB isteğe bağlıdır. İkisi bir kez, kulaklık gibi eşleşir ve sonra doğrudan konuşur. Wi-Fi veya USB üzerinden, dizüstünün desteklediği yerde her biri diğerinin ekranını gösterebilir veya kamerasını kullanabilir.",
   "hero.download": "İndir",
-  "hero.docs": "Belgeleri okuyun",
-  "hero.source": "Kaynak kodu",
-  "hero.without": "Gerek duymadıkları",
-  "hero.noAccount": "Hesap yok",
-  "hero.noServer": "Sunucu yok",
-  "hero.noTelemetry": "Telemetri yok",
-  "hero.mit": "MIT lisanslı",
 
-  "facts.transport": "Aktarım",
-  "facts.transportValue": "Bluetooth, Wi-Fi ve USB",
-  "facts.protocol": "Protokol",
-  "facts.protocolValue": "Sürüm {protocol}",
-  "facts.phone": "Telefon",
-  "facts.phoneValue": "Kotlin, Android 9+",
-  "facts.laptop": "Bilgisayar",
-  "facts.laptopValue": "Windows, Mac ve Linux",
 
-  "demo.eyebrow": "Demo, 2:35",
   "demo.title": "Önceki bir sürümün üç dakikadan kısa turu.",
   "demo.captions": "İngilizce (görüntüdeki altyazılarla aynı)",
   "demo.fallback": "Demo videosunu indir",
@@ -41,7 +22,6 @@ const home = {
   "demo.chapter.straight": "Açık sözlülük",
   "demo.chapter.get": "Edinin",
 
-  "setup.eyebrow": "Geliştiricinin kurulumu",
   "setup.title": "Edgepad’in geliştirildiği masa.",
   "setup.lede":
     "Telefon klavyenin yuvasında duruyor; ses düzeyi, çalan parça, bilgisayar yükü, ağ hızı ve yapay zeka kullanım sınırları tek ekranda görünüyor.",
@@ -52,7 +32,6 @@ const home = {
   "setup.screenAlt":
     "Aynı Edgepad ekranının ekran görüntüsü: köşelerde ses 35, yakınlaştırma, uygulama değiştirici ve sekmeler kadranları; ortada çalan bir şarkı.",
 
-  "features.eyebrow": "Neler yapar",
   "features.title": "Telefon ekranının tamamı kumanda alanıdır.",
   "features.lede":
     "Her dokunuş başladığı yere göre sınıflandırılır: bir köşe bölgesinin içindeyse dokunuş bitene kadar o kadrana aittir, bir medya öğesinin veya üst düğmenin üzerindeyse düğme basışıdır, diğer her yerde ise dokunmatik yüzeydir.",
@@ -145,7 +124,6 @@ const home = {
   "feature.live.body":
     "Kadranlar bilgisayarın gerçek ses düzeyini, sessiz durumunu ve parlaklığını gösterir; bilgisayarda yapılan değişiklikleri izler.",
 
-  "how.eyebrow": "Nasıl çalışır",
   "how.title": "İki program, tek bir birleşim, arada hiçbir şey yok.",
   "how.lede":
     "Alışılmış seçenekler, yalnızca medya tuşu gönderen bir kumanda uygulaması ya da sesi değiştirmek için hesap ve sunucu isteyen bir uzak masaüstü uygulamasıdır. Edgepad önce bir denetim yüzeyidir: ekran ve kamera görünümleri kendi iki cihazınız arasında çalışan eklerdir.",
@@ -181,7 +159,6 @@ const home = {
   "figure.zoom": "ZOOM",
   "figure.trackpad": "Dokunmatik yüzey",
 
-  "limits.eyebrow": "Bedeli",
   "limits.title": "Yapmayacakları.",
   "limits.lede":
     "Varsayılan Bluetooth bağlantısının kendi sınırları, arada sunucu olmamasının bedelidir. Rahatsız edici diye burada hiçbir şey gizlenmez.",
@@ -203,12 +180,10 @@ const home = {
     "Görev Yöneticisi ve yönetici olarak çalışan her program, Edgepad de yönetici olarak çalıştırılmadıkça telefonu yoksayar. Kilit ekranına, UAC istemlerine ve Ctrl+Alt+Del ekranına hiç ulaşılamaz.",
   "limits.all": "Bilinen tüm sınırlar, etiketlenmiş olarak",
 
-  "proof.eyebrow": "Kanıt",
   "proof.title": "İki kullanıcının sözleri ve bir video.",
   "proof.video": "YouTube’da video",
   "proof.videoLanguage": "Portekizce",
   "proof.numbers": "Ölçülen değerler",
-  "proof.measure": "Ölçüm",
   "proof.response": "Gidiş dönüş yanıt süresi (ortanca ve aralık)",
   "proof.reconnect": "Dokunduktan sonra yeniden bağlanma (3 deneme)",
   "proof.wifi": "Wi-Fi",
@@ -220,11 +195,8 @@ const home = {
     "Telefon uygulaması yaklaşık 0,22 s’de açılıyor (3 açılış) ve bağlıyken 51–65 MB bellek kullandı.",
   "proof.conditions":
     "2,4 GHz Wi-Fi’deki bir telefon (Samsung Galaxy M42 5G, Android 13), Windows 11’li bir bilgisayar, 5.6.1 test sürümü, 24 Aralık 2026. Sizin cihazlarınızda ve ağınızda değerler farklı olacaktır.",
-  "review.label": "Bir kullanıcıdan",
-  "review.stars": "5 üzerinden 5",
   "review.source": "Kaynak",
 
-  "get.eyebrow": "Edinin",
   "get.title": "Her iki uygulama da {version} sürümünden.",
   "get.lede":
     "Her zaman ikisini de aynı sürümden kurun: protokol sürümleri farklı olduğunda iki uygulama el sıkışma sırasında birbirini reddeder ve bunu bildirir. Bu sürüm protokol sürümü {protocol} ile haberleşir.",
@@ -257,6 +229,26 @@ const home = {
   "get.guide": "Tam kurulum kılavuzu",
   "get.free":
     "Ücretsizdir ve MIT lisanslıdır. Açılacak bir hesap, ulaşılacak bir sunucu ve geri gönderilen hiçbir veri yoktur: her iki uygulama da depodadır ve sürüm bu depodan GitHub Actions tarafından derlenir.",
+  "hero.sub":
+    "Edgepad, Android telefonu Windows, Mac veya Linux dizüstünüz için dokunmatik yüzeye, medya kumandasına ve denetim paneline dönüştürür.",
+  "hero.demo": "Demoyu izle",
+  "stage.hint": "Deneyin: telefonun üzerinde sürükleyin.",
+  "figure.volumeRange": "Ses düzeyi",
+  "how.facts":
+    "İkisi bir kez eşleşir, sonra doğrudan bağlantıyla konuşur. Wi-Fi ve USB isteğe bağlıdır, yalnızca ekran ve kamera için gerekir; hesap, sunucu ve telemetri yoktur, MIT lisanslıdır.",
+  "review.rating": "5 üzerinden {rating}",
+  "feature.screen.title": "Dizüstü ekranı telefonda",
+  "feature.screen.body":
+    "Windows veya Mac dizüstünden ya da X11 üzerindeki Linux'tan, Wi-Fi veya USB ile izleyin ve dokunun. Kilitli dizüstü asla gösterilmez.",
+  "feature.phoneScreen.title": "Telefon ekranı dizüstünde",
+  "feature.phoneScreen.body":
+    "Wi-Fi veya USB ile, Windows dizüstünde. Android her seferinde sorar ve siz açana kadar dizüstünden denetim kapalıdır.",
+  "feature.webcam.title": "Webcam olarak telefon",
+  "feature.webcam.body":
+    "Wi-Fi veya USB ile, Windows 10 ve 11'de: Zoom, Meet, Teams veya OBS'de Edgepad Camera'yı seçin. Windows Kamera uygulaması onu yalnızca Windows 11'de gösterir.",
+  "feature.laptopCamera.title": "Dizüstü kamerası telefonda",
+  "feature.laptopCamera.body":
+    "Bir Windows dizüstünün kamerasını Wi-Fi veya USB ile görün. Siz dizüstünde izin verene kadar kapalıdır.",
 } satisfies Record<keyof typeof en, string>;
 
 export default home;

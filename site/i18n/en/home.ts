@@ -1,28 +1,9 @@
 /** The landing page, its demo video and its two figures. */
 const home = {
-  "hero.pill": "Phone · Bluetooth, Wi-Fi, USB · Windows, Mac, Linux",
   "hero.title": "Your laptop, from across the room.",
-  "hero.lede":
-    "Edgepad turns an Android phone into a trackpad, a media remote and a control panel for a Windows, Mac or Linux laptop, over a direct Bluetooth link with nothing in between; Wi-Fi and USB are optional. The two pair once, the way a headset does, and after that they talk straight to each other. Over Wi-Fi or USB, each can also show the other’s screen or use its camera, where the laptop supports it.",
   "hero.download": "Download",
-  "hero.docs": "Read the docs",
-  "hero.source": "Source",
-  "hero.without": "What it does not need",
-  "hero.noAccount": "No account",
-  "hero.noServer": "No server",
-  "hero.noTelemetry": "No telemetry",
-  "hero.mit": "MIT licensed",
 
-  "facts.transport": "Transport",
-  "facts.transportValue": "Bluetooth, Wi-Fi and USB",
-  "facts.protocol": "Protocol",
-  "facts.protocolValue": "Version {protocol}",
-  "facts.phone": "Phone",
-  "facts.phoneValue": "Kotlin, Android 9+",
-  "facts.laptop": "Laptop",
-  "facts.laptopValue": "Windows, Mac and Linux",
 
-  "demo.eyebrow": "Demo, 2:35",
   "demo.title": "A tour of an earlier version, in under three minutes.",
   "demo.captions": "English (same as the captions in the picture)",
   "demo.fallback": "Download the demo video",
@@ -39,7 +20,6 @@ const home = {
   "demo.chapter.straight": "Straight talk",
   "demo.chapter.get": "Get it",
 
-  "setup.eyebrow": "Developer's setup",
   "setup.title": "The desk Edgepad is built at.",
   "setup.lede":
     "The phone stands in the keyboard's slot with the volume, the track playing, the laptop's load, its network speed and AI usage limits on one screen.",
@@ -50,7 +30,6 @@ const home = {
   "setup.screenAlt":
     "A screenshot of the same Edgepad screen: volume 35, zoom, apps and tabs dials in the corners, and a song playing in the middle.",
 
-  "features.eyebrow": "What it does",
   "features.title": "The whole phone screen is the control surface.",
   "features.lede":
     "A touch is classified where it starts: inside a corner's zone it belongs to that dial for its whole life, on a media piece or a top button it is a button press, anywhere else it is the trackpad.",
@@ -143,7 +122,6 @@ const home = {
   "feature.live.body":
     "The dials show the laptop’s real volume, mute and brightness, and follow changes made on the laptop.",
 
-  "how.eyebrow": "How it works",
   "how.title": "Two programs, one seam, nothing in the middle.",
   "how.lede":
     "The usual alternatives are a remote app that only sends media keys, or a remote-desktop app that wants an account and a server to change the volume. Edgepad is a control surface first: screen and camera views are extras that run between your own two devices.",
@@ -179,7 +157,6 @@ const home = {
   "figure.zoom": "ZOOM",
   "figure.trackpad": "Trackpad",
 
-  "limits.eyebrow": "The cost",
   "limits.title": "What it will not do.",
   "limits.lede":
     "The default Bluetooth link's own limits are the price of having no server in the middle. Nothing here is hidden because it is inconvenient.",
@@ -201,12 +178,10 @@ const home = {
     "Task Manager, and anything running as administrator, ignores the phone unless Edgepad runs as administrator too. The lock screen, UAC prompts and Ctrl+Alt+Del cannot be reached at all.",
   "limits.all": "Every known limit, labelled",
 
-  "proof.eyebrow": "Proof",
   "proof.title": "Two users' words and a video.",
   "proof.video": "Video on YouTube",
   "proof.videoLanguage": "In Portuguese",
   "proof.numbers": "Measured numbers",
-  "proof.measure": "Measure",
   "proof.response": "Response time there and back (median and range)",
   "proof.reconnect": "Reconnecting after a tap (3 tries)",
   "proof.wifi": "Wi-Fi",
@@ -218,11 +193,8 @@ const home = {
     "The phone app opens in about 0.22 s (3 starts) and used 51–65 MB of memory while connected.",
   "proof.conditions":
     "One phone (Samsung Galaxy M42 5G, Android 13) on 2.4 GHz Wi-Fi, one Windows 11 laptop, a 5.6.1 test build, 24 December 2026. Your devices and Wi-Fi will differ.",
-  "review.label": "From a user",
-  "review.stars": "5 out of 5",
   "review.source": "Source",
 
-  "get.eyebrow": "Get it",
   "get.title": "Both halves, from release {version}.",
   "get.lede":
     "Always install both from the same one: the two refuse each other at the handshake when their protocol versions differ, and say so. Protocol version {protocol} is what this release speaks.",
@@ -254,6 +226,26 @@ const home = {
   "get.guide": "Full install guide",
   "get.free":
     "Free and MIT licensed. There is no account to make, no server to reach and nothing reported back: both halves are in the repository, and the release is built from it by GitHub Actions.",
+  "hero.sub":
+    "Edgepad turns an Android phone into a trackpad, media remote and control panel for your Windows, Mac or Linux laptop.",
+  "hero.demo": "Watch the demo",
+  "stage.hint": "Try it: drag on the phone.",
+  "figure.volumeRange": "Volume",
+  "how.facts":
+    "The two pair once and then talk over a direct link. Wi-Fi and USB are optional, needed only for screens and cameras, and there is no account, no server and no telemetry, under the MIT licence.",
+  "review.rating": "{rating} out of 5",
+  "feature.screen.title": "Laptop screen on the phone",
+  "feature.screen.body":
+    "Watch it and touch it over Wi-Fi or USB, from a Windows or Mac laptop, or Linux on X11. A locked laptop is never shown.",
+  "feature.phoneScreen.title": "Phone screen on the laptop",
+  "feature.phoneScreen.body":
+    "Over Wi-Fi or USB, on a Windows laptop. Android asks every time, and control from the laptop is off until you turn it on.",
+  "feature.webcam.title": "Phone as a webcam",
+  "feature.webcam.body":
+    "Over Wi-Fi or USB, on Windows 10 and 11: choose Edgepad Camera in Zoom, Meet, Teams or OBS. The Windows Camera app shows it on Windows 11 only.",
+  "feature.laptopCamera.title": "Laptop camera on the phone",
+  "feature.laptopCamera.body":
+    "See a Windows laptop’s camera over Wi-Fi or USB. Off until you allow it on the laptop.",
 };
 
 export default home;

@@ -2,29 +2,10 @@ import type en from "../en/home";
 
 /** The landing page, its demo video and its two figures. */
 const home = {
-  "hero.pill": "هاتف · بلوتوث وWi-Fi وUSB · أنظمة Windows وMac وLinux",
   "hero.title": "لابتوبك، وأنت في الطرف الآخر من الغرفة.",
-  "hero.lede":
-    "يحوّل Edgepad هاتف Android إلى لوحة لمس وجهاز تحكم بالوسائط ولوحة تحكم لحاسوب محمول يعمل بنظام Windows أو Mac أو Linux، عبر اتصال Bluetooth مباشر دون أي وسيط؛ وWi-Fi وUSB اختياريان. يقترنان مرة واحدة كسماعة الرأس ثم يتحدثان مباشرة. وعبر Wi-Fi أو USB يستطيع كل منهما أيضًا عرض شاشة الآخر أو استخدام كاميرته حيث يدعم الحاسوب ذلك.",
   "hero.download": "تنزيل",
-  "hero.docs": "قراءة الوثائق",
-  "hero.source": "المصدر",
-  "hero.without": "ما لا يحتاج إليه",
-  "hero.noAccount": "بلا حساب",
-  "hero.noServer": "بلا خادم",
-  "hero.noTelemetry": "بلا تتبّع",
-  "hero.mit": "مرخّص بموجب MIT",
 
-  "facts.transport": "النقل",
-  "facts.transportValue": "بلوتوث وWi-Fi وUSB",
-  "facts.protocol": "البروتوكول",
-  "facts.protocolValue": "الإصدار {protocol}",
-  "facts.phone": "الهاتف",
-  "facts.phoneValue": "لغة Kotlin، نظام \u2066Android 9+\u2069",
-  "facts.laptop": "اللابتوب",
-  "facts.laptopValue": "أنظمة Windows وMac وLinux",
 
-  "demo.eyebrow": "عرض توضيحي، 2:35",
   "demo.title": "جولة في إصدار سابق، في أقل من ثلاث دقائق.",
   "demo.captions": "الإنجليزية (مطابقة للترجمة النصية الظاهرة في الصورة)",
   "demo.fallback": "تنزيل الفيديو التوضيحي",
@@ -41,7 +22,6 @@ const home = {
   "demo.chapter.straight": "كلام صريح",
   "demo.chapter.get": "الحصول عليه",
 
-  "setup.eyebrow": "إعداد المطور",
   "setup.title": "المكتب الذي يُبنى عليه Edgepad.",
   "setup.lede":
     "يقف الهاتف في الفتحة أعلى لوحة المفاتيح ويعرض مستوى الصوت، والمقطع قيد التشغيل، وحمل اللابتوب، وسرعة شبكته، وحدود استخدام الذكاء الاصطناعي في شاشة واحدة.",
@@ -52,7 +32,6 @@ const home = {
   "setup.screenAlt":
     "لقطة شاشة للشاشة نفسها في Edgepad: مستوى الصوت 35، ومقاييس التكبير والتطبيقات وعلامات التبويب في الزوايا، وأغنية قيد التشغيل في المنتصف.",
 
-  "features.eyebrow": "ما يفعله",
   "features.title": "شاشة الهاتف بأكملها هي سطح التحكم.",
   "features.lede":
     "تُصنَّف اللمسة من موضع بدايتها: داخل نطاق أي زاوية تتبع ذلك المقياس طوال حركتها، وعلى قطعة الوسائط أو أي زر علوي تُعدّ ضغطة زر، وفي أي مكان آخر تكون لوحة اللمس.",
@@ -145,7 +124,6 @@ const home = {
   "feature.live.body":
     "تعرض المقاييس مستوى الصوت الحقيقي وكتم الصوت والسطوع على اللابتوب، وتتابع أي تغيير يُجرى على اللابتوب.",
 
-  "how.eyebrow": "كيف يعمل",
   "how.title": "برنامجان، ونقطة التقاء واحدة، ولا شيء بينهما.",
   "how.lede":
     "البدائل المعتادة تطبيق تحكم لا يرسل سوى مفاتيح الوسائط، أو تطبيق سطح مكتب بعيد يطلب حسابًا وخادمًا لتغيير مستوى الصوت. Edgepad سطح تحكم أولًا: عرض الشاشة والكاميرا إضافات تعمل بين جهازيك أنت.",
@@ -181,7 +159,6 @@ const home = {
   "figure.zoom": "تكبير",
   "figure.trackpad": "لوحة اللمس",
 
-  "limits.eyebrow": "المقابل",
   "limits.title": "ما لن يفعله.",
   "limits.lede":
     "قيود اتصال بلوتوث الافتراضي هي ثمن عدم وجود خادم في المنتصف. لا شيء هنا مُخفًى لأنه غير مريح.",
@@ -203,12 +180,10 @@ const home = {
     "يتجاهل مدير المهام وأي برنامج يعمل بصلاحيات المسؤول الهاتف ما لم يعمل Edgepad بصلاحيات المسؤول أيضًا. ولا يمكن الوصول إطلاقًا إلى شاشة القفل ومطالبات UAC وCtrl+Alt+Del.",
   "limits.all": "كل قيد معروف، مع تصنيفه",
 
-  "proof.eyebrow": "الدليل",
   "proof.title": "كلمات مستخدمَين، ومقطع فيديو.",
   "proof.video": "فيديو على YouTube",
   "proof.videoLanguage": "بالبرتغالية",
   "proof.numbers": "أرقام مقيسة",
-  "proof.measure": "القياس",
   "proof.response": "زمن الاستجابة ذهابًا وإيابًا (الوسيط والمدى)",
   "proof.reconnect": "إعادة الاتصال بعد نقرة (3 محاولات)",
   "proof.wifi": "Wi-Fi",
@@ -220,11 +195,8 @@ const home = {
     "يفتح تطبيق الهاتف في نحو 0.22 s (3 مرات تشغيل)، واستخدم 51–65 MB من الذاكرة أثناء الاتصال.",
   "proof.conditions":
     "هاتف واحد (Samsung Galaxy M42 5G، Android 13) على Wi-Fi بتردد 2.4 GHz، ولابتوب واحد يعمل بـWindows 11، وإصدار تجريبي 5.6.1، في 24 ديسمبر 2026. ستختلف النتائج مع أجهزتك وشبكتك.",
-  "review.label": "من أحد المستخدمين",
-  "review.stars": "5 من 5",
   "review.source": "المصدر",
 
-  "get.eyebrow": "الحصول عليه",
   "get.title": "كلا النصفين، من الإصدار {version}.",
   "get.lede":
     "ثبّت دائمًا كلا التطبيقين من الإصدار نفسه: يرفض الطرفان بعضهما عند بدء الاتصال إذا اختلف إصدار البروتوكول بينهما، ويوضّحان ذلك. يتحدث هذا الإصدار البروتوكول رقم {protocol}.",
@@ -257,6 +229,26 @@ const home = {
   "get.guide": "دليل التثبيت الكامل",
   "get.free":
     "مجاني ومرخّص بموجب MIT. لا يوجد حساب لتنشئه، ولا خادم للاتصال به، ولا يُرسَل أي شيء إلى الخارج: كلا النصفين موجودان في المستودع، ويُبنى الإصدار منه عبر GitHub Actions.",
+  "hero.sub":
+    "يحوّل Edgepad هاتف Android إلى لوحة لمس وجهاز تحكم بالوسائط ولوحة تحكم لحاسوبك المحمول بنظام Windows أو Mac أو Linux.",
+  "hero.demo": "شاهد العرض",
+  "stage.hint": "جرّب: اسحب على الهاتف.",
+  "figure.volumeRange": "مستوى الصوت",
+  "how.facts":
+    "يقترن الجهازان مرة واحدة ثم يتحدثان عبر وصلة مباشرة. اتصالا Wi-Fi وUSB اختياريان ولا يلزمان إلا للشاشات والكاميرات، ولا يوجد حساب ولا خادم ولا جمع بيانات، برخصة MIT.",
+  "review.rating": "{rating} من 5",
+  "feature.screen.title": "شاشة الحاسوب على الهاتف",
+  "feature.screen.body":
+    "شاهدها والمسها عبر Wi-Fi أو USB، من حاسوب Windows أو Mac، أو Linux على X11. الحاسوب المقفل لا يُعرض أبدًا.",
+  "feature.phoneScreen.title": "شاشة الهاتف على الحاسوب",
+  "feature.phoneScreen.body":
+    "عبر Wi-Fi أو USB، على حاسوب Windows. يطلب Android الإذن في كل مرة، والتحكم من الحاسوب متوقف حتى تفعّله.",
+  "feature.webcam.title": "الهاتف ككاميرا ويب",
+  "feature.webcam.body":
+    "عبر Wi-Fi أو USB، على Windows 10 و11: اختر Edgepad Camera في Zoom أو Meet أو Teams أو OBS. تطبيق الكاميرا في Windows يعرضها على Windows 11 فقط.",
+  "feature.laptopCamera.title": "كاميرا الحاسوب على الهاتف",
+  "feature.laptopCamera.body":
+    "شاهد كاميرا حاسوب Windows عبر Wi-Fi أو USB. متوقفة حتى تسمح بها على الحاسوب.",
 } satisfies Record<keyof typeof en, string>;
 
 export default home;

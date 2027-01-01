@@ -2,29 +2,10 @@ import type en from "../en/home";
 
 /** The landing page, its demo video and its two figures. */
 const home = {
-  "hero.pill": "휴대전화 · 블루투스, Wi-Fi, USB · Windows, Mac, Linux",
   "hero.title": "멀리서도 내 노트북을 손끝으로.",
-  "hero.lede":
-    "Edgepad는 Android 휴대전화를 Windows, Mac, Linux 노트북의 트랙패드, 미디어 리모컨, 제어판으로 바꿔요. 중간에 아무것도 없는 직접 Bluetooth 연결이며 Wi-Fi와 USB는 선택이에요. 헤드셋처럼 한 번 페어링하면 그다음부터는 직접 통신해요. Wi-Fi나 USB로는 노트북이 지원하는 범위에서 서로의 화면을 보거나 카메라를 쓸 수도 있어요.",
   "hero.download": "다운로드",
-  "hero.docs": "문서 보기",
-  "hero.source": "소스 코드",
-  "hero.without": "필요 없는 것들",
-  "hero.noAccount": "계정 없음",
-  "hero.noServer": "서버 없음",
-  "hero.noTelemetry": "원격 측정 없음",
-  "hero.mit": "MIT 라이선스",
 
-  "facts.transport": "연결 방식",
-  "facts.transportValue": "블루투스, Wi-Fi, USB",
-  "facts.protocol": "프로토콜",
-  "facts.protocolValue": "버전 {protocol}",
-  "facts.phone": "휴대전화",
-  "facts.phoneValue": "Kotlin, Android 9 이상",
-  "facts.laptop": "노트북",
-  "facts.laptopValue": "Windows, Mac, Linux",
 
-  "demo.eyebrow": "데모, 2:35",
   "demo.title": "이전 버전 둘러보기, 3분 이내.",
   "demo.captions": "영어(영상 속 자막과 동일)",
   "demo.fallback": "데모 영상 다운로드",
@@ -41,7 +22,6 @@ const home = {
   "demo.chapter.straight": "솔직한 이야기",
   "demo.chapter.get": "다운로드",
 
-  "setup.eyebrow": "개발자의 데스크",
   "setup.title": "Edgepad가 만들어지는 책상이에요.",
   "setup.lede":
     "키보드 위 거치대에 세워 둔 휴대전화 한 화면에 볼륨, 재생 중인 트랙, 노트북 부하, 네트워크 속도, AI 사용량 한도가 모두 보여요.",
@@ -52,7 +32,6 @@ const home = {
   "setup.screenAlt":
     "같은 Edgepad 화면의 스크린샷. 모서리에 볼륨 35, 확대/축소, 앱, 탭 다이얼이 있고 가운데에 재생 중인 곡이 보여요.",
 
-  "features.eyebrow": "기능",
   "features.title": "휴대전화 화면 전체가 조작 화면이에요.",
   "features.lede":
     "터치가 시작된 위치에 따라 역할이 정해져요. 모서리 영역 안에서 시작하면 뗄 때까지 그 다이얼을 조작하고, 미디어 영역이나 상단 버튼 위에서는 버튼 누르기로, 그 밖의 모든 곳에서는 트랙패드로 동작해요.",
@@ -145,7 +124,6 @@ const home = {
   "feature.live.body":
     "다이얼이 노트북의 실제 볼륨, 음소거, 밝기를 그대로 보여 주며 노트북에서 바뀐 값도 따라가요.",
 
-  "how.eyebrow": "작동 방식",
   "how.title": "두 프로그램이 하나의 이음새로, 중간에 아무것도 없이.",
   "how.lede":
     "흔한 대안은 미디어 키만 보내는 리모컨 앱이거나, 음량을 바꾸려 해도 계정과 서버가 필요한 원격 데스크톱 앱이에요. Edgepad는 무엇보다 제어 화면이에요. 화면과 카메라 보기는 내 두 기기 사이에서만 도는 추가 기능이에요.",
@@ -180,7 +158,6 @@ const home = {
   "figure.zoom": "확대",
   "figure.trackpad": "트랙패드",
 
-  "limits.eyebrow": "한계",
   "limits.title": "할 수 없는 것들.",
   "limits.lede":
     "기본 블루투스 연결 자체가 가진 한계는 중간 서버가 없는 대가예요. 불편한 점이라고 해서 숨기는 것은 없어요.",
@@ -202,12 +179,10 @@ const home = {
     "작업 관리자나 관리자 권한으로 실행 중인 프로그램은 Edgepad도 관리자 권한으로 실행하지 않으면 휴대전화 입력을 무시해요. 잠금 화면, UAC 창, Ctrl+Alt+Del 화면은 아예 제어할 수 없어요.",
   "limits.all": "알려진 모든 한계 보기",
 
-  "proof.eyebrow": "증거",
   "proof.title": "사용자 두 명의 이야기와 영상.",
   "proof.video": "YouTube 영상",
   "proof.videoLanguage": "포르투갈어",
   "proof.numbers": "측정값",
-  "proof.measure": "측정 항목",
   "proof.response": "왕복 응답 시간(중앙값과 범위)",
   "proof.reconnect": "탭한 뒤 다시 연결(3회)",
   "proof.wifi": "Wi-Fi",
@@ -219,11 +194,8 @@ const home = {
     "휴대전화 앱은 약 0.22 s 만에 열리고(3회), 연결 중에는 메모리를 51–65 MB 사용했어요.",
   "proof.conditions":
     "2.4 GHz Wi-Fi에 연결한 휴대전화 한 대(Samsung Galaxy M42 5G, Android 13), Windows 11 노트북 한 대, 5.6.1 테스트 빌드, 2026년 12월 24일. 기기와 Wi-Fi에 따라 달라져요.",
-  "review.label": "사용자 후기",
-  "review.stars": "5점 만점에 5점",
   "review.source": "출처",
 
-  "get.eyebrow": "다운로드",
   "get.title": "두 앱 모두 릴리스 {version}에서 받으세요.",
   "get.lede":
     "항상 두 앱을 같은 릴리스로 설치하세요. 프로토콜 버전이 다르면 연결 확인 단계에서 서로 거부하고 안내 메시지를 띄워요. 이 릴리스는 프로토콜 버전 {protocol}에서 동작해요.",
@@ -256,6 +228,26 @@ const home = {
   "get.guide": "전체 설치 가이드",
   "get.free":
     "무료이며 MIT 라이선스로 제공돼요. 만들 계정도, 연결할 서버도, 외부로 전송되는 정보도 없어요. 두 앱 모두 저장소에 공개되어 있고, 릴리스도 그 저장소에서 GitHub Actions로 빌드돼요.",
+  "hero.sub":
+    "Edgepad는 Android 휴대폰을 Windows, Mac, Linux 노트북용 트랙패드, 미디어 리모컨, 제어판으로 바꿔 줘요.",
+  "hero.demo": "데모 보기",
+  "stage.hint": "해 보세요: 휴대폰 위에서 끌어 보세요.",
+  "figure.volumeRange": "음량",
+  "how.facts":
+    "두 기기는 한 번 페어링하면 직접 연결로 통신해요. Wi-Fi와 USB는 선택 사항이며 화면과 카메라에만 필요해요. 계정도 서버도 원격 측정도 없고, MIT 라이선스예요.",
+  "review.rating": "5점 만점에 {rating}점",
+  "feature.screen.title": "노트북 화면을 휴대폰에서",
+  "feature.screen.body":
+    "Wi-Fi나 USB로 보고 터치해요. Windows나 Mac 노트북, 또는 X11의 Linux에서 돼요. 잠긴 노트북은 절대 보여 주지 않아요.",
+  "feature.phoneScreen.title": "휴대폰 화면을 노트북에서",
+  "feature.phoneScreen.body":
+    "Wi-Fi나 USB로, Windows 노트북에서 돼요. Android가 매번 묻고, 노트북에서의 조작은 켜기 전까지 꺼져 있어요.",
+  "feature.webcam.title": "휴대폰을 웹캠으로",
+  "feature.webcam.body":
+    "Wi-Fi나 USB로, Windows 10과 11에서 돼요. Zoom, Meet, Teams, OBS에서 Edgepad Camera를 선택하세요. Windows 카메라 앱에는 Windows 11에서만 보여요.",
+  "feature.laptopCamera.title": "노트북 카메라를 휴대폰에서",
+  "feature.laptopCamera.body":
+    "Wi-Fi나 USB로 Windows 노트북의 카메라를 봐요. 노트북에서 허용하기 전까지 꺼져 있어요.",
 } satisfies Record<keyof typeof en, string>;
 
 export default home;

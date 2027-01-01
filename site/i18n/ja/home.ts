@@ -2,29 +2,10 @@ import type en from "../en/home";
 
 /** The landing page, its demo video and its two figures. */
 const home = {
-  "hero.pill": "スマホ · Bluetooth、Wi-Fi、USB · Windows、Mac、Linux",
   "hero.title": "離れた場所から、ノートPCを操作。",
-  "hero.lede":
-    "EdgepadはAndroidスマホを、Windows・Mac・LinuxのノートPC用のトラックパッド、メディアリモコン、操作パネルにします。間に何も挟まない直接のBluetooth接続で、Wi-FiとUSBは任意です。ヘッドセットのように一度ペアリングすれば、あとは直接通信します。Wi-FiかUSBなら、ノートPCが対応する範囲で、互いの画面を表示したりカメラを使ったりもできます。",
   "hero.download": "ダウンロード",
-  "hero.docs": "ドキュメントを読む",
-  "hero.source": "ソースコード",
-  "hero.without": "不要なもの",
-  "hero.noAccount": "アカウント不要",
-  "hero.noServer": "サーバー不要",
-  "hero.noTelemetry": "テレメトリなし",
-  "hero.mit": "MITライセンス",
 
-  "facts.transport": "通信方式",
-  "facts.transportValue": "Bluetooth、Wi-Fi、USB",
-  "facts.protocol": "プロトコル",
-  "facts.protocolValue": "バージョン{protocol}",
-  "facts.phone": "スマホ",
-  "facts.phoneValue": "Kotlin、Android 9以降",
-  "facts.laptop": "ノートPC",
-  "facts.laptopValue": "Windows、Mac、Linux",
 
-  "demo.eyebrow": "デモ、2:35",
   "demo.title": "以前のバージョンの紹介、3分未満。",
   "demo.captions": "英語（画面内の字幕と同じ内容）",
   "demo.fallback": "デモ動画をダウンロード",
@@ -41,7 +22,6 @@ const home = {
   "demo.chapter.straight": "率直な話",
   "demo.chapter.get": "入手する",
 
-  "setup.eyebrow": "開発者のデスク環境",
   "setup.title": "Edgepadが生まれたデスク。",
   "setup.lede":
     "キーボードの溝に立てたスマホ1画面に、音量、再生中の曲、ノートPCの負荷、ネットワーク速度、AIの使用上限をまとめて表示しています。",
@@ -52,7 +32,6 @@ const home = {
   "setup.screenAlt":
     "同じEdgepad画面のスクリーンショット。四隅に音量35、拡大、アプリ、タブのダイヤルがあり、中央に再生中の曲が表示されています。",
 
-  "features.eyebrow": "できること",
   "features.title": "スマホの画面全体が、操作画面になる。",
   "features.lede":
     "タッチは触れ始めた場所で判定されます。コーナーの領域内なら指を離すまでそのダイヤルの操作になり、メディア欄や上部のボタンならボタン操作、それ以外の場所ならすべてトラックパッドとして動作します。",
@@ -145,7 +124,6 @@ const home = {
   "feature.live.body":
     "ダイヤルにはノートPCの実際の音量、ミュート状態、明るさが表示され、ノートPC側で行った変更にも即座に追従します。",
 
-  "how.eyebrow": "仕組み",
   "how.title": "2つのプログラムが直接つながり、間に何もない。",
   "how.lede":
     "よくある代替は、メディアキーしか送れないリモコンアプリか、音量を変えるのにアカウントとサーバーを求めるリモートデスクトップです。Edgepadはまず操作面です。画面とカメラの表示は、自分の2台の間だけで動く追加機能です。",
@@ -181,7 +159,6 @@ const home = {
   "figure.zoom": "拡大",
   "figure.trackpad": "トラックパッド",
 
-  "limits.eyebrow": "代償と制約",
   "limits.title": "できないこと。",
   "limits.lede":
     "既定のBluetooth接続が持つ制約は、間にサーバーを置かないことによるトレードオフです。都合が悪いからといって隠すことはしません。",
@@ -203,12 +180,10 @@ const home = {
     "タスクマネージャーなど管理者権限で動作するアプリは、Edgepadも管理者として実行しない限りスマホからの操作を受け付けません。ロック画面、UACプロンプト、Ctrl+Alt+Delには一切操作が届きません。",
   "limits.all": "既知のすべての制限事項",
 
-  "proof.eyebrow": "実績",
   "proof.title": "2人のユーザーの声と動画。",
   "proof.video": "YouTubeの動画",
   "proof.videoLanguage": "ポルトガル語",
   "proof.numbers": "実測値",
-  "proof.measure": "項目",
   "proof.response": "往復の応答時間（中央値と範囲）",
   "proof.reconnect": "タップ後の再接続（3回）",
   "proof.wifi": "Wi-Fi",
@@ -220,11 +195,8 @@ const home = {
     "スマホアプリは約0.22 sで起動し（3回）、接続中のメモリ使用量は51〜65 MBでした。",
   "proof.conditions":
     "2.4 GHzのWi-Fiに接続したスマホ1台（Samsung Galaxy M42 5G、Android 13）、Windows 11のノートPC1台、5.6.1のテストビルド、2026年12月24日。お使いの機器やWi-Fiでは値が変わります。",
-  "review.label": "ユーザーの声",
-  "review.stars": "5点満点中5点",
   "review.source": "出典",
 
-  "get.eyebrow": "入手する",
   "get.title": "スマホ版とノートPC版、どちらもリリース{version}で。",
   "get.lede":
     "必ず両方とも同じリリースからインストールしてください。プロトコルバージョンが異なると、ハンドシェイクで互いに接続を拒否し、その旨を表示します。このリリースのプロトコルバージョンは{protocol}です。",
@@ -257,6 +229,26 @@ const home = {
   "get.guide": "完全なインストールガイド",
   "get.free":
     "無料でMITライセンスです。作成するアカウントも、接続するサーバーも、送信されるデータもありません。スマホ版もノートPC版もリポジトリにあり、リリースはGitHub Actionsによってそこからビルドされています。",
+  "hero.sub":
+    "EdgepadはAndroidスマホを、Windows・Mac・Linuxのノートパソコン用トラックパッド、メディアリモコン、操作パネルにします。",
+  "hero.demo": "デモを見る",
+  "stage.hint": "試してみてください：スマホの上でドラッグ。",
+  "figure.volumeRange": "音量",
+  "how.facts":
+    "2台は一度ペアリングすれば、直接つながって通信します。Wi-FiとUSBは任意で、画面とカメラにだけ必要です。アカウントもサーバーもテレメトリーもなく、MITライセンスです。",
+  "review.rating": "5点中{rating}点",
+  "feature.screen.title": "ノートパソコンの画面をスマホに",
+  "feature.screen.body":
+    "Wi-FiまたはUSBで見てタッチできます。WindowsかMac、またはX11のLinuxが対象です。ロック中のパソコンは表示されません。",
+  "feature.phoneScreen.title": "スマホの画面をノートパソコンに",
+  "feature.phoneScreen.body":
+    "Wi-FiまたはUSBで、Windowsノートパソコンに表示します。Androidは毎回確認し、パソコンからの操作はオンにするまで無効です。",
+  "feature.webcam.title": "スマホをウェブカメラに",
+  "feature.webcam.body":
+    "Wi-FiまたはUSBで、Windows 10と11で使えます。Zoom、Meet、Teams、OBSでEdgepad Cameraを選びます。Windowsのカメラアプリに出るのはWindows 11だけです。",
+  "feature.laptopCamera.title": "ノートパソコンのカメラをスマホに",
+  "feature.laptopCamera.body":
+    "Wi-FiまたはUSBで、Windowsノートパソコンのカメラを見られます。パソコン側で許可するまでオフです。",
 } satisfies Record<keyof typeof en, string>;
 
 export default home;

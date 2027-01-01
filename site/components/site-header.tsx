@@ -12,6 +12,7 @@ import { getDictionary, getDocs } from "@/i18n/dictionaries";
 import type { Lang } from "@/i18n/languages";
 import { type LocalizedPath, localeHref } from "@/i18n/routing";
 import { DISCORD, type NavGroup, REPO } from "@/lib/nav";
+import { cn } from "@/lib/utils";
 
 const MENU_LINK =
   "press text-foreground hover:bg-faint flex min-h-11 items-center rounded-xl px-3 text-[0.9375rem]";
@@ -86,11 +87,21 @@ export function SiteHeader({
       >
         {t["header.skip"]}
       </a>
-      <header className="border-line bg-background sticky top-0 z-40 border-b">
-        <div className="mx-auto flex h-16 max-w-[90rem] items-center gap-1.5 px-4 sm:gap-2 md:gap-3 md:px-6">
+      <header
+        className={cn(
+          "border-line bg-background sticky top-0 z-40 border-b",
+          !docs && "header-veil",
+        )}
+      >
+        <div
+          className={cn(
+            "mx-auto flex h-16 items-center gap-1.5 px-4 sm:gap-2 md:gap-3 md:px-6",
+            docs ? "max-w-[90rem]" : "max-w-[80rem]",
+          )}
+        >
           <Link
             href={home}
-            className="flex min-h-11 items-center gap-2 rounded-lg text-xl font-black tracking-[-0.01em]"
+            className="flex min-h-11 items-center gap-2 rounded-lg text-2xl font-black tracking-[-0.01em]"
           >
             <EdgepadLogo className="size-7 shrink-0" />
             <span translate="no">Edgepad</span>
@@ -112,7 +123,7 @@ export function SiteHeader({
                 <a
                   key={link.href}
                   href={link.href}
-                  className="press text-dim hover:text-foreground flex min-h-11 items-center rounded-full px-3 text-[0.9375rem] font-bold transition-colors"
+                  className="press text-dim hover:text-foreground flex min-h-11 items-center rounded-full px-3 text-sm font-bold transition-colors"
                 >
                   {link.label}
                 </a>
@@ -141,17 +152,27 @@ export function SiteHeader({
             <Link href={other}>{docs ? t["header.home"] : t["header.docs"]}</Link>
           </Button>
 
-          <Button asChild size="sm" variant="ghost" className="hidden md:inline-flex">
-            <a href={REPO} target="_blank" rel="noreferrer noopener">
-              <GithubMark className="size-4" />
-              GitHub
+          <Button asChild size="icon" variant="ghost" className="hidden md:inline-flex">
+            <a
+              href={REPO}
+              target="_blank"
+              rel="noreferrer noopener"
+              aria-label="GitHub"
+              title="GitHub"
+            >
+              <GithubMark className="size-5" />
             </a>
           </Button>
 
-          <Button asChild size="sm" variant="ghost" className="hidden lg:inline-flex">
-            <a href={DISCORD} target="_blank" rel="noreferrer noopener">
-              <DiscordMark className="size-4" />
-              Discord
+          <Button asChild size="icon" variant="ghost" className="hidden lg:inline-flex">
+            <a
+              href={DISCORD}
+              target="_blank"
+              rel="noreferrer noopener"
+              aria-label="Discord"
+              title="Discord"
+            >
+              <DiscordMark className="size-5" />
             </a>
           </Button>
 

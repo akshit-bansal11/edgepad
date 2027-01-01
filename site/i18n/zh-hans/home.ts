@@ -2,29 +2,10 @@ import type en from "../en/home";
 
 /** The landing page, its demo video and its two figures. */
 const home = {
-  "hero.pill": "手机 · 蓝牙、Wi-Fi、USB · Windows、Mac、Linux",
   "hero.title": "隔着房间，也能控制你的电脑。",
-  "hero.lede":
-    "Edgepad 把 Android 手机变成 Windows、Mac 或 Linux 电脑的触控板、媒体遥控器和控制面板，通过直接的蓝牙连接，中间没有任何环节；Wi-Fi 和 USB 为可选。两者像耳机一样配对一次，之后直接通信。通过 Wi-Fi 或 USB，在电脑支持的情况下，双方还能显示对方的屏幕或使用对方的摄像头。",
   "hero.download": "下载",
-  "hero.docs": "阅读文档",
-  "hero.source": "源码",
-  "hero.without": "无需这些",
-  "hero.noAccount": "无需账号",
-  "hero.noServer": "无需服务器",
-  "hero.noTelemetry": "无遥测",
-  "hero.mit": "MIT 许可证",
 
-  "facts.transport": "传输方式",
-  "facts.transportValue": "蓝牙、Wi-Fi 和 USB",
-  "facts.protocol": "协议",
-  "facts.protocolValue": "版本 {protocol}",
-  "facts.phone": "手机",
-  "facts.phoneValue": "Kotlin，Android 9+",
-  "facts.laptop": "电脑",
-  "facts.laptopValue": "Windows、Mac 和 Linux",
 
-  "demo.eyebrow": "演示，2:35",
   "demo.title": "旧版本功能导览，不到三分钟。",
   "demo.captions": "英文（与画面中的字幕一致）",
   "demo.fallback": "下载演示视频",
@@ -41,7 +22,6 @@ const home = {
   "demo.chapter.straight": "坦诚说明",
   "demo.chapter.get": "下载安装",
 
-  "setup.eyebrow": "开发者的桌面配置",
   "setup.title": "这就是开发 Edgepad 的书桌。",
   "setup.lede":
     "手机立在键盘上方的卡槽里，音量、正在播放的曲目、电脑负载、网速和 AI 用量上限都显示在同一块屏幕上。",
@@ -52,7 +32,6 @@ const home = {
   "setup.screenAlt":
     "同一个 Edgepad 界面的截图：边角有音量 35、缩放、应用和标签标尺，中间正在播放歌曲。",
 
-  "features.eyebrow": "功能",
   "features.title": "整块手机屏幕，都是操控区。",
   "features.lede":
     "每次触摸都会根据落点位置归类：落在边角区域内，全程都归该标尺控制；落在媒体控件或顶部按钮上，视为按键操作；落在其他任意位置，则是触控板。",
@@ -142,7 +121,6 @@ const home = {
   "feature.live.title": "实时状态",
   "feature.live.body": "标尺会显示电脑真实的音量、静音和亮度，并实时同步电脑上的更改。",
 
-  "how.eyebrow": "工作原理",
   "how.title": "两个程序，直接相连，中间别无他物。",
   "how.lede":
     "常见的替代方案是只能发送媒体键的遥控应用，或者调个音量也要账号和服务器的远程桌面应用。Edgepad 首先是一块控制面板：屏幕和摄像头画面是只在你自己两台设备之间运行的附加功能。",
@@ -177,7 +155,6 @@ const home = {
   "figure.zoom": "缩放",
   "figure.trackpad": "触控板",
 
-  "limits.eyebrow": "代价与局限",
   "limits.title": "它做不到的事。",
   "limits.lede":
     "没有中转服务器，代价就是必须受限于默认蓝牙连接本身的物理限制。这里不会因为不好听就藏着掖着。",
@@ -199,12 +176,10 @@ const home = {
     "任务管理器以及任何以管理员身份运行的程序都会忽略来自手机的输入，除非 Edgepad 也以管理员身份运行。锁屏界面、UAC 提示和 Ctrl+Alt+Del 则完全无法控制。",
   "limits.all": "查看所有已知限制",
 
-  "proof.eyebrow": "实证",
   "proof.title": "两位用户的话和一段视频。",
   "proof.video": "YouTube 视频",
   "proof.videoLanguage": "葡萄牙语",
   "proof.numbers": "实测数据",
-  "proof.measure": "项目",
   "proof.response": "往返响应时间（中位数和范围）",
   "proof.reconnect": "点按后重新连接（3 次）",
   "proof.wifi": "Wi-Fi",
@@ -215,11 +190,8 @@ const home = {
   "proof.app": "手机应用约 0.22 s 打开（启动 3 次），连接期间占用内存 51–65 MB。",
   "proof.conditions":
     "一部手机（Samsung Galaxy M42 5G，Android 13，使用 2.4 GHz Wi-Fi）、一台 Windows 11 笔记本电脑、5.6.1 测试版本，2026 年 12 月 24 日。你的设备和 Wi-Fi 结果会有所不同。",
-  "review.label": "用户评价",
-  "review.stars": "满分 5 星",
   "review.source": "来源",
 
-  "get.eyebrow": "下载安装",
   "get.title": "手机端与电脑端，均来自 {version} 版本。",
   "get.lede":
     "请务必安装同一版本的两端应用：当协议版本不一致时，双方会在握手阶段互相拒绝并给出提示。本版本使用第 {protocol} 版协议。",
@@ -250,6 +222,26 @@ const home = {
   "get.guide": "完整安装指南",
   "get.free":
     "免费且采用 MIT 许可证。无需注册账号、无需连接服务器，也不会回传任何数据：手机端和电脑端源码均在代码仓库中，正式版本由 GitHub Actions 从仓库直接构建。",
+  "hero.sub":
+    "Edgepad 把 Android 手机变成 Windows、Mac 或 Linux 笔记本电脑的触控板、媒体遥控器和控制面板。",
+  "hero.demo": "观看演示",
+  "stage.hint": "试一试：在手机上拖动。",
+  "figure.volumeRange": "音量",
+  "how.facts":
+    "两者只需配对一次，之后通过直接连接通信。Wi-Fi 和 USB 是可选的，只有屏幕和摄像头功能需要；无需账号、没有服务器、不做遥测，采用 MIT 许可证。",
+  "review.rating": "{rating} 分（满分 5 分）",
+  "feature.screen.title": "在手机上看电脑屏幕",
+  "feature.screen.body":
+    "通过 Wi-Fi 或 USB 查看并触控 Windows 或 Mac 电脑，或运行 X11 的 Linux。锁定的电脑绝不会显示。",
+  "feature.phoneScreen.title": "在电脑上看手机屏幕",
+  "feature.phoneScreen.body":
+    "通过 Wi-Fi 或 USB，在 Windows 电脑上使用。Android 每次都会询问，从电脑控制默认关闭，需要你开启。",
+  "feature.webcam.title": "手机当摄像头",
+  "feature.webcam.body":
+    "通过 Wi-Fi 或 USB，支持 Windows 10 和 11：在 Zoom、Meet、Teams 或 OBS 中选择 Edgepad Camera。Windows 相机应用仅在 Windows 11 上显示它。",
+  "feature.laptopCamera.title": "在手机上看电脑摄像头",
+  "feature.laptopCamera.body":
+    "通过 Wi-Fi 或 USB 查看 Windows 电脑的摄像头。在电脑上允许之前保持关闭。",
 } satisfies Record<keyof typeof en, string>;
 
 export default home;

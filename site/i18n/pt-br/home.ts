@@ -2,29 +2,10 @@ import type en from "../en/home";
 
 /** The landing page, its demo video and its two figures. */
 const home = {
-  "hero.pill": "Celular · Bluetooth, Wi-Fi, USB · Windows, Mac, Linux",
   "hero.title": "Seu notebook, do outro lado da sala.",
-  "hero.lede":
-    "O Edgepad transforma um celular Android em touchpad, controle de mídia e painel de controle para um notebook Windows, Mac ou Linux, por um link Bluetooth direto sem nada no meio; Wi-Fi e USB são opcionais. Os dois são pareados uma vez, como um fone, e depois conversam diretamente. Por Wi-Fi ou USB, cada um também pode mostrar a tela do outro ou usar a câmera dele, onde o notebook permitir.",
   "hero.download": "Download",
-  "hero.docs": "Ler a documentação",
-  "hero.source": "Código-fonte",
-  "hero.without": "Do que ele não precisa",
-  "hero.noAccount": "Sem conta",
-  "hero.noServer": "Sem servidor",
-  "hero.noTelemetry": "Sem telemetria",
-  "hero.mit": "Licença MIT",
 
-  "facts.transport": "Transporte",
-  "facts.transportValue": "Bluetooth, Wi-Fi e USB",
-  "facts.protocol": "Protocolo",
-  "facts.protocolValue": "Versão {protocol}",
-  "facts.phone": "Celular",
-  "facts.phoneValue": "Kotlin, Android 9+",
-  "facts.laptop": "Notebook",
-  "facts.laptopValue": "Windows, Mac e Linux",
 
-  "demo.eyebrow": "Demonstração, 2:35",
   "demo.title": "Um passeio por uma versão anterior, em menos de três minutos.",
   "demo.captions": "Inglês (igual às legendas na imagem)",
   "demo.fallback": "Baixar o vídeo de demonstração",
@@ -41,7 +22,6 @@ const home = {
   "demo.chapter.straight": "Papo reto",
   "demo.chapter.get": "Baixar",
 
-  "setup.eyebrow": "Setup do desenvolvedor",
   "setup.title": "A mesa onde o Edgepad é construído.",
   "setup.lede":
     "O celular fica apoiado no encaixe do teclado com o volume, a faixa tocando, a carga do notebook, a velocidade da rede e os limites de uso de IA em uma só tela.",
@@ -52,7 +32,6 @@ const home = {
   "setup.screenAlt":
     "Captura da mesma tela do Edgepad: volume 35, réguas de zoom, apps e abas nos cantos e uma música tocando no centro.",
 
-  "features.eyebrow": "O que faz",
   "features.title": "A tela inteira do celular é a superfície de controle.",
   "features.lede":
     "Um toque é classificado onde começa: dentro da área de um canto, pertence àquela régua do início ao fim; em um elemento de mídia ou botão superior, é um toque de botão; em qualquer outro lugar, é o touchpad.",
@@ -145,7 +124,6 @@ const home = {
   "feature.live.body":
     "As réguas mostram o volume, o mudo e o brilho reais do notebook e acompanham as alterações feitas nele.",
 
-  "how.eyebrow": "Como funciona",
   "how.title": "Dois programas, uma única junção, nada no meio.",
   "how.lede":
     "As alternativas comuns são um app de controle que só envia teclas de mídia ou um app de área de trabalho remota que pede conta e servidor para mudar o volume. O Edgepad é antes de tudo uma superfície de controle: ver tela e câmera são extras que rodam entre os seus dois aparelhos.",
@@ -181,7 +159,6 @@ const home = {
   "figure.zoom": "ZOOM",
   "figure.trackpad": "Touchpad",
 
-  "limits.eyebrow": "O custo",
   "limits.title": "O que ele não faz.",
   "limits.lede":
     "Os limites da própria conexão Bluetooth padrão são o preço de não ter nenhum servidor no meio. Nada aqui é escondido por ser inconveniente.",
@@ -203,12 +180,10 @@ const home = {
     "O Gerenciador de Tarefas e qualquer programa executado como administrador ignoram o celular, a menos que o Edgepad também rode como administrador. A tela de bloqueio, os avisos do UAC e Ctrl+Alt+Del não podem ser controlados.",
   "limits.all": "Todos os limites conhecidos, listados",
 
-  "proof.eyebrow": "Provas",
   "proof.title": "As palavras de dois usuários e um vídeo.",
   "proof.video": "Vídeo no YouTube",
   "proof.videoLanguage": "Em português",
   "proof.numbers": "Números medidos",
-  "proof.measure": "Medida",
   "proof.response": "Tempo de resposta de ida e volta (mediana e faixa)",
   "proof.reconnect": "Reconexão após um toque (3 tentativas)",
   "proof.wifi": "Wi-Fi",
@@ -220,11 +195,8 @@ const home = {
     "O app do celular abre em cerca de 0,22 s (3 inicializações) e usou de 51 a 65 MB de memória enquanto conectado.",
   "proof.conditions":
     "Um celular (Samsung Galaxy M42 5G, Android 13) no Wi-Fi de 2,4 GHz, um notebook com Windows 11, uma versão de teste 5.6.1, 24 de dezembro de 2026. Seus aparelhos e seu Wi-Fi vão variar.",
-  "review.label": "De um usuário",
-  "review.stars": "5 de 5",
   "review.source": "Fonte",
 
-  "get.eyebrow": "Baixar",
   "get.title": "As duas metades, da versão {version}.",
   "get.lede":
     "Instale sempre as duas da mesma versão: elas se recusam na verificação inicial quando as versões do protocolo são diferentes, e avisam o motivo. Esta versão usa o protocolo versão {protocol}.",
@@ -256,6 +228,26 @@ const home = {
   "get.guide": "Guia completo de instalação",
   "get.free":
     "Gratuito e com licença MIT. Não há conta para criar, servidor para acessar nem nada enviado de volta: as duas metades estão no repositório, e a versão é compilada a partir dele pelo GitHub Actions.",
+  "hero.sub":
+    "O Edgepad transforma um celular Android em touchpad, controle de mídia e painel de controle para o seu notebook Windows, Mac ou Linux.",
+  "hero.demo": "Ver a demonstração",
+  "stage.hint": "Experimente: arraste no celular.",
+  "figure.volumeRange": "Volume",
+  "how.facts":
+    "Os dois se pareiam uma vez e depois conversam por uma conexão direta. Wi-Fi e USB são opcionais e só necessários para telas e câmeras; sem conta, sem servidor e sem telemetria, sob a licença MIT.",
+  "review.rating": "{rating} de 5",
+  "feature.screen.title": "A tela do notebook no celular",
+  "feature.screen.body":
+    "Veja e toque por Wi-Fi ou USB, de um notebook Windows ou Mac, ou Linux no X11. Um notebook bloqueado nunca é mostrado.",
+  "feature.phoneScreen.title": "A tela do celular no notebook",
+  "feature.phoneScreen.body":
+    "Por Wi-Fi ou USB, em um notebook Windows. O Android pergunta toda vez, e o controle pelo notebook fica desligado até você ligar.",
+  "feature.webcam.title": "O celular como webcam",
+  "feature.webcam.body":
+    "Por Wi-Fi ou USB, no Windows 10 e 11: escolha Edgepad Camera no Zoom, Meet, Teams ou OBS. O app Câmera do Windows só a mostra no Windows 11.",
+  "feature.laptopCamera.title": "A câmera do notebook no celular",
+  "feature.laptopCamera.body":
+    "Veja a câmera de um notebook Windows por Wi-Fi ou USB. Desligada até você permitir no notebook.",
 } satisfies Record<keyof typeof en, string>;
 
 export default home;

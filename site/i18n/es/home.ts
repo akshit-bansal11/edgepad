@@ -2,29 +2,10 @@ import type en from "../en/home";
 
 /** The landing page, its demo video and its two figures. */
 const home = {
-  "hero.pill": "Teléfono · Bluetooth, Wi-Fi, USB · Windows, Mac, Linux",
   "hero.title": "Tu laptop, desde el otro lado de la sala.",
-  "hero.lede":
-    "Edgepad convierte un teléfono Android en un panel táctil, un mando multimedia y un panel de control para un portátil Windows, Mac o Linux, por un enlace Bluetooth directo sin nada en medio; Wi-Fi y USB son opcionales. Se emparejan una vez, como unos auriculares, y después hablan directamente entre sí. Por Wi-Fi o USB, además, cada uno puede mostrar la pantalla del otro o usar su cámara, donde el portátil lo admita.",
   "hero.download": "Descargar",
-  "hero.docs": "Leer la documentación",
-  "hero.source": "Código fuente",
-  "hero.without": "Lo que no necesita",
-  "hero.noAccount": "Sin cuenta",
-  "hero.noServer": "Sin servidor",
-  "hero.noTelemetry": "Sin telemetría",
-  "hero.mit": "Licencia MIT",
 
-  "facts.transport": "Transporte",
-  "facts.transportValue": "Bluetooth, Wi-Fi y USB",
-  "facts.protocol": "Protocolo",
-  "facts.protocolValue": "Versión {protocol}",
-  "facts.phone": "Teléfono",
-  "facts.phoneValue": "Kotlin, Android 9+",
-  "facts.laptop": "Laptop",
-  "facts.laptopValue": "Windows, Mac y Linux",
 
-  "demo.eyebrow": "Demostración, 2:35",
   "demo.title": "Un recorrido por una versión anterior, en menos de tres minutos.",
   "demo.captions": "Inglés (igual que los subtítulos de la imagen)",
   "demo.fallback": "Descargar el video de demostración",
@@ -41,7 +22,6 @@ const home = {
   "demo.chapter.straight": "Sin rodeos",
   "demo.chapter.get": "Descárgalo",
 
-  "setup.eyebrow": "El escritorio del desarrollador",
   "setup.title": "El escritorio donde se construye Edgepad.",
   "setup.lede":
     "El teléfono descansa en la ranura del teclado con el volumen, la pista que suena, la carga de la laptop, su velocidad de red y los límites de uso de IA en una sola pantalla.",
@@ -52,7 +32,6 @@ const home = {
   "setup.screenAlt":
     "Captura de la misma pantalla de Edgepad: volumen en 35, reglas de zoom, apps y pestañas en las esquinas y una canción sonando en el centro.",
 
-  "features.eyebrow": "Qué hace",
   "features.title": "Toda la pantalla del teléfono es la superficie de control.",
   "features.lede":
     "Un toque se clasifica según dónde empieza: dentro de la zona de una esquina pertenece a esa regla durante todo el gesto, sobre un elemento multimedia o un botón superior es una pulsación, y en cualquier otro lugar es el panel táctil.",
@@ -145,7 +124,6 @@ const home = {
   "feature.live.body":
     "Las reglas muestran el volumen real, el silencio y el brillo de la laptop, y siguen los cambios hechos en ella.",
 
-  "how.eyebrow": "Cómo funciona",
   "how.title": "Dos programas, una unión, nada en medio.",
   "how.lede":
     "Las alternativas habituales son una app de control que solo envía teclas multimedia o una app de escritorio remoto que pide una cuenta y un servidor para cambiar el volumen. Edgepad es ante todo una superficie de control: las vistas de pantalla y cámara son extras que van entre tus dos dispositivos.",
@@ -181,7 +159,6 @@ const home = {
   "figure.zoom": "ZOOM",
   "figure.trackpad": "Panel táctil",
 
-  "limits.eyebrow": "El precio",
   "limits.title": "Lo que no hace.",
   "limits.lede":
     "Los límites propios de la conexión Bluetooth por defecto son el precio de no tener un servidor en medio. Aquí no se oculta nada porque resulte incómodo.",
@@ -203,12 +180,10 @@ const home = {
     "El Administrador de tareas y cualquier programa ejecutado como administrador ignoran al teléfono a menos que Edgepad también se ejecute como administrador. La pantalla de bloqueo, los avisos de UAC y Ctrl+Alt+Del son inaccesibles por completo.",
   "limits.all": "Todos los límites conocidos, uno a uno",
 
-  "proof.eyebrow": "Pruebas",
   "proof.title": "Las palabras de dos usuarios y un vídeo.",
   "proof.video": "Vídeo en YouTube",
   "proof.videoLanguage": "En portugués",
   "proof.numbers": "Cifras medidas",
-  "proof.measure": "Medida",
   "proof.response": "Tiempo de respuesta de ida y vuelta (mediana y rango)",
   "proof.reconnect": "Reconexión tras un toque (3 intentos)",
   "proof.wifi": "Wi-Fi",
@@ -220,11 +195,8 @@ const home = {
     "La app del teléfono se abre en unos 0,22 s (3 arranques) y usó entre 51 y 65 MB de memoria mientras estaba conectada.",
   "proof.conditions":
     "Un teléfono (Samsung Galaxy M42 5G, Android 13) en Wi-Fi de 2,4 GHz, una laptop con Windows 11, una versión de prueba 5.6.1, 24 de diciembre de 2026. Tus dispositivos y tu Wi-Fi serán distintos.",
-  "review.label": "De un usuario",
-  "review.stars": "5 de 5",
   "review.source": "Fuente",
 
-  "get.eyebrow": "Descárgalo",
   "get.title": "Ambas mitades, de la versión {version}.",
   "get.lede":
     "Instala siempre ambas de la misma versión: se rechazan en el saludo inicial cuando sus versiones de protocolo difieren, y avisan de ello. Esta versión habla el protocolo {protocol}.",
@@ -257,6 +229,26 @@ const home = {
   "get.guide": "Guía de instalación completa",
   "get.free":
     "Gratis y bajo licencia MIT. No hay cuenta que crear, ni servidor al que conectarse, ni nada que se envíe de vuelta: ambas mitades están en el repositorio, y la versión se compila desde él con GitHub Actions.",
+  "hero.sub":
+    "Edgepad convierte un teléfono Android en panel táctil, mando multimedia y panel de control para tu portátil Windows, Mac o Linux.",
+  "hero.demo": "Ver la demo",
+  "stage.hint": "Pruébalo: arrastra sobre el teléfono.",
+  "figure.volumeRange": "Volumen",
+  "how.facts":
+    "Los dos se emparejan una vez y luego hablan por un enlace directo. Wi-Fi y USB son opcionales y solo hacen falta para pantallas y cámaras; no hay cuenta, ni servidor, ni telemetría, con licencia MIT.",
+  "review.rating": "{rating} de 5",
+  "feature.screen.title": "La pantalla del portátil en el teléfono",
+  "feature.screen.body":
+    "Mírala y tócala por Wi-Fi o USB, desde un portátil Windows o Mac, o Linux con X11. Un portátil bloqueado nunca se muestra.",
+  "feature.phoneScreen.title": "La pantalla del teléfono en el portátil",
+  "feature.phoneScreen.body":
+    "Por Wi-Fi o USB, en un portátil Windows. Android pregunta cada vez, y el control desde el portátil está desactivado hasta que lo actives.",
+  "feature.webcam.title": "El teléfono como webcam",
+  "feature.webcam.body":
+    "Por Wi-Fi o USB, en Windows 10 y 11: elige Edgepad Camera en Zoom, Meet, Teams u OBS. La app Cámara de Windows solo la muestra en Windows 11.",
+  "feature.laptopCamera.title": "La cámara del portátil en el teléfono",
+  "feature.laptopCamera.body":
+    "Mira la cámara de un portátil Windows por Wi-Fi o USB. Desactivada hasta que la permitas en el portátil.",
 } satisfies Record<keyof typeof en, string>;
 
 export default home;

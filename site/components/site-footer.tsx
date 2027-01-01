@@ -4,6 +4,7 @@ import { getDictionary } from "@/i18n/dictionaries";
 import type { Lang } from "@/i18n/languages";
 import { type LocalizedPath, localeHref } from "@/i18n/routing";
 import { DISCORD, REPO, SUPPORT_EMAIL } from "@/lib/nav";
+import { cn } from "@/lib/utils";
 
 const LINK =
   "press text-dim hover:text-foreground flex min-h-11 items-center rounded-lg transition-colors";
@@ -24,15 +25,24 @@ const FEATURED = [
 export function SiteFooter({
   lang = "en",
   path,
+  landing = false,
 }: {
   lang?: Lang;
   /** Set on a page that exists in every language, so the language menu can link to it. */
   path?: LocalizedPath;
+  /** The landing page ends on its own band and uses its narrower grid. */
+  landing?: boolean;
 }) {
   const t = getDictionary(lang);
+  const wide = landing ? "max-w-[80rem]" : "max-w-[90rem]";
   return (
-    <footer className="border-line mt-16 border-t">
-      <div className="mx-auto flex max-w-[90rem] flex-col gap-4 px-4 py-8 text-[0.9375rem] md:flex-row md:items-center md:justify-between md:px-6">
+    <footer className={cn("border-line border-t", !landing && "mt-16")}>
+      <div
+        className={cn(
+          "mx-auto flex flex-col gap-4 px-4 py-8 text-[0.9375rem] md:flex-row md:items-center md:justify-between md:px-6",
+          wide,
+        )}
+      >
         <div>
           <p translate="no" className="text-lg font-black">
             Edgepad
@@ -77,7 +87,12 @@ export function SiteFooter({
         </div>
       </div>
       {/* Launch directories look for a link back in this page's HTML. */}
-      <div className="text-dim mx-auto flex max-w-[90rem] flex-wrap items-center gap-x-5 px-4 pb-8 text-[0.9375rem] md:px-6">
+      <div
+        className={cn(
+          "text-dim mx-auto flex flex-wrap items-center gap-x-5 px-4 pb-8 text-[0.9375rem] md:px-6",
+          wide,
+        )}
+      >
         <span>{t["footer.featured"]}</span>
         {FEATURED.map(({ name, href }) => (
           <a

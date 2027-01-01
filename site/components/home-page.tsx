@@ -16,52 +16,43 @@ import {
   LayoutGrid,
   Link2,
   ListChecks,
+  Monitor,
+  MonitorSmartphone,
   Moon,
   MousePointer2,
   Move,
   Music,
   PenLine,
   PictureInPicture2,
+  Play,
   Presentation,
   Send,
   ShieldCheck,
   SlidersHorizontal,
-  Smartphone,
   Spline,
   Star,
   Terminal,
   ToggleRight,
+  Video,
+  Webcam,
 } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { DemoVideo } from "@/components/demo-video";
-import { DiscordMark } from "@/components/icons/discord";
-import { GithubMark } from "@/components/icons/github";
+import { HeroStage } from "@/components/hero-stage";
 import { LegacyHashRedirect } from "@/components/legacy-hash-redirect";
 import { LinkBeam } from "@/components/link-beam";
 import { ExternalLink } from "@/components/section";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { SurfaceFigure } from "@/components/surface-figure";
-import { Badge } from "@/components/ui/badge";
-import { BorderBeam } from "@/components/ui/border-beam";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { GridPattern } from "@/components/ui/grid-pattern";
 import { Reveal } from "@/components/ui/reveal";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { type Dictionary, getDictionary } from "@/i18n/dictionaries";
+import { getDictionary } from "@/i18n/dictionaries";
 import { fill, rich } from "@/i18n/fill";
-import type { Lang } from "@/i18n/languages";
+import { LANGUAGES, type Lang } from "@/i18n/languages";
 import { alternates, localeHref } from "@/i18n/routing";
-import { DISCORD, LATEST_RELEASE, REPO } from "@/lib/nav";
+import { LATEST_RELEASE } from "@/lib/nav";
 import { loadProtocol } from "@/lib/protocol";
 import { DOWNLOADS, RELEASE_VERSION } from "@/lib/release";
 import { cn } from "@/lib/utils";
@@ -105,27 +96,13 @@ const FEATURES = [
   { id: "connected", Icon: Link2, core: false },
   { id: "security", Icon: ShieldCheck, core: false },
   { id: "live", Icon: Activity, core: false },
+  { id: "screen", Icon: Monitor, core: false },
+  { id: "phoneScreen", Icon: MonitorSmartphone, core: false },
+  { id: "webcam", Icon: Webcam, core: false },
+  { id: "laptopCamera", Icon: Video, core: false },
 ] as const;
 
-function FeatureGrid({ core, t }: { core: boolean; t: Dictionary }) {
-  return (
-    <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      {FEATURES.filter((feature) => feature.core === core).map(({ id, Icon }) => (
-        <li key={id}>
-          <Card className="h-full gap-0 p-6">
-            <span className="bg-accent-soft text-primary grid size-11 place-items-center rounded-xl">
-              <Icon aria-hidden className="size-5" />
-            </span>
-            <h3 className="mt-4 text-lg font-bold">{t[`feature.${id}.title`]}</h3>
-            <p className="text-dim mt-2 text-[0.9375rem] leading-relaxed">
-              {t[`feature.${id}.body`]}
-            </p>
-          </Card>
-        </li>
-      ))}
-    </ul>
-  );
-}
+const FILE_LINK = "font-bold underline break-all";
 
 const STEPS = ["pair", "send", "report"] as const;
 
@@ -156,81 +133,50 @@ const CHAPTERS = [
 const INSTALL = [
   {
     half: "laptop",
-    Icon: Laptop,
+    action: "get.windows",
     download: DOWNLOADS.windows,
     portable: DOWNLOADS.windowsPortable,
     steps: ["get.laptopStep1", "get.laptopStep2", "get.laptopStep3", "get.laptopStep4"],
   },
   {
     half: "phone",
-    Icon: Smartphone,
+    action: "get.android",
     download: DOWNLOADS.phone,
     portable: null,
     steps: ["get.phoneStep1", "get.phoneStep2", "get.phoneStep3"],
   },
 ] as const;
 
-const FILE_LINK = "text-primary font-bold underline";
+/** Round trips in milliseconds and reconnect times, per link: see the docs page. */
+const TRANSPORTS = ["usb", "wifi", "bluetooth"] as const;
 
-/** A section's heading block: a short accent eyebrow, a 900 title, a dim lede. */
-function Heading({
-  eyebrow,
-  title,
-  children,
-}: {
-  eyebrow: string;
-  title: string;
-  children?: React.ReactNode;
-}) {
-  return (
-    <Reveal>
-      <p className="text-primary text-[0.9375rem] font-bold">{eyebrow}</p>
-      <h2 className="mt-2 max-w-[20ch] text-[clamp(2rem,1.4rem+2.6vw,3rem)] leading-[1.08] font-black tracking-[-0.02em]">
-        {title}
-      </h2>
-      {children ? (
-        <p className="text-dim mt-4 max-w-[64ch] text-base leading-relaxed md:text-lg">
-          {children}
-        </p>
-      ) : null}
-    </Reveal>
-  );
-}
+const WRAP = "mx-auto w-full max-w-[80rem] px-4 md:px-6";
+/* The header is 4rem and html keeps 5rem clear above an anchor. */
+const SECTION = "-scroll-mt-4 py-16 md:py-28";
+const H2 =
+  "max-w-[24ch] text-[clamp(2rem,1.3rem+3vw,3.75rem)] leading-[1.08] font-black tracking-[-0.02em] text-balance";
+const LEDE = "mt-5 max-w-[64ch] text-base leading-relaxed text-pretty";
+const TEXT_LINK =
+  "inline-flex min-h-11 items-center gap-1.5 rounded-lg font-bold underline underline-offset-4";
 
-/** An inline "go deeper" link: accent, bold, with an arrow. */
+/** An inline "go deeper" link: bold, with an arrow, in the colour of its place. */
 function MoreLink({
   href,
   hrefLang,
+  className = "text-primary",
   children,
 }: {
   href: string;
   /** Set where a translated page leads to an English-only one. */
   hrefLang?: "en";
+  className?: string;
   children: React.ReactNode;
 }) {
   return (
-    <Link
-      href={href}
-      hrefLang={hrefLang}
-      className="text-primary inline-flex min-h-11 items-center gap-1.5 rounded-lg text-[0.9375rem] font-bold hover:underline hover:underline-offset-4"
-    >
+    <Link href={href} hrefLang={hrefLang} className={cn(TEXT_LINK, className)}>
       {children}
-      <ArrowRight aria-hidden className="size-4 rtl:-scale-x-100" />
+      <ArrowRight aria-hidden className="size-4 shrink-0 rtl:-scale-x-100" />
     </Link>
-  );
-}
-
-/** One measured value in the Proof table, with the spread of its readings under it. */
-function Reading({ value, range }: { value: string; range?: string }) {
-  return (
-    <TableCell className="font-bold">
-      {value}
-      {range ? (
-        <span className="text-dim block text-[0.8125rem] font-normal">
-          <bdi dir="ltr">{range}</bdi>
-        </span>
-      ) : null}
-    </TableCell>
   );
 }
 
@@ -247,7 +193,7 @@ function SetupImage({
   alt: string;
 }) {
   return (
-    <picture className="bg-faint shadow-card block overflow-hidden rounded-[var(--radius-panel)]">
+    <picture className="bg-faint block overflow-hidden rounded-[var(--radius-panel)]">
       <source
         type="image/webp"
         srcSet={`/${name}-800.webp 800w, /${name}.webp 1600w`}
@@ -260,13 +206,34 @@ function SetupImage({
         loading="lazy"
         decoding="async"
         alt={alt}
-        className="h-auto w-full lg:h-full lg:object-cover"
+        className="h-auto w-full"
       />
     </picture>
   );
 }
 
-const SECTION = "mx-auto max-w-[80rem] scroll-mt-20 px-4 py-14 md:px-6 md:py-20";
+/** Five stars filled up to `rating`, which is a whole or a half number. */
+function Stars({ rating }: { rating: number }) {
+  return (
+    <span aria-hidden dir="ltr" className="text-primary flex gap-0.5">
+      {[1, 2, 3, 4, 5].map((star) => (
+        <span key={star} className="relative size-5">
+          <Star className="size-5" />
+          {star - rating < 1 ? (
+            <span
+              className={cn(
+                "absolute inset-y-0 left-0 overflow-hidden",
+                star > rating ? "w-1/2" : "w-full",
+              )}
+            >
+              <Star className="size-5 max-w-none fill-current" />
+            </span>
+          ) : null}
+        </span>
+      ))}
+    </span>
+  );
+}
 
 export function HomePage({ lang }: { lang: Lang }) {
   // The protocol version is read at build time from ../protocol/actions.txt, the same
@@ -275,22 +242,13 @@ export function HomePage({ lang }: { lang: Lang }) {
   const protocol = loadProtocol();
   const t = getDictionary(lang);
   const docs = (hash = "") => localeHref(lang, `/docs${hash}`);
-
-  const facts = [
-    { term: t["facts.transport"], value: t["facts.transportValue"] },
-    {
-      term: t["facts.protocol"],
-      value: fill(t["facts.protocolValue"], { protocol: protocol.version }),
-    },
-    { term: t["facts.phone"], value: t["facts.phoneValue"] },
-    { term: t["facts.laptop"], value: t["facts.laptopValue"] },
-  ];
+  const number = new Intl.NumberFormat(LANGUAGES[lang].tag);
 
   // Users' own words, shown as they wrote them; nothing in a credit is translated.
   const reviews = [
     {
       id: "github",
-      stars: true,
+      rating: 5,
       quote:
         "For years I looked for a way to sync the clipboard between my phone and my laptop over Bluetooth, and never found one I was happy with — until Edgepad. It treats the Bluetooth link as a first-class part of the product, and the features built on top of it are inventive, genuinely useful, and put together in a way that feels coherent and looks good. It went far beyond what I expected.",
       name: "Haujet Zhao",
@@ -300,7 +258,7 @@ export function HomePage({ lang }: { lang: Lang }) {
     },
     {
       id: "second",
-      stars: false,
+      rating: 4.5,
       quote:
         "Thanks, this is a good app. My laptop keyboard died and this is now the only way I can use my PC, so I'm in it every day. I was going to make my own app for copying between my phone and PC. Luckily I don't have to. You are way better than Unified Remote.",
       name: "Nitesh",
@@ -308,172 +266,112 @@ export function HomePage({ lang }: { lang: Lang }) {
     },
   ];
 
+  // Values of the Measured section, one per transport, in TRANSPORTS' order.
+  const names = { usb: "USB", wifi: t["proof.wifi"], bluetooth: t["proof.bluetooth"] };
+  const response = {
+    usb: { value: "7 ms", range: "6–7" },
+    wifi: { value: t["proof.about11"], range: "5–27" },
+    bluetooth: { value: "33 ms", range: "29–44" },
+  };
+  const reconnect = {
+    usb: { value: t["proof.underHalf"], range: null },
+    wifi: { value: t["proof.underHalf"], range: null },
+    bluetooth: { value: t["proof.aboutHalf"], range: "0.31–0.56" },
+  };
+
   return (
     <div id="top" className="min-h-dvh">
       <LegacyHashRedirect from="landing" docsPath={docs()} />
       <SiteHeader lang={lang} />
 
       <main id="main" className="scroll-mt-16">
-        {/* Hero, on the app's own surface grid, faded out towards the edges */}
-        <section className="relative overflow-hidden">
-          <GridPattern
-            width={35}
-            height={35}
-            className="fill-transparent stroke-line [mask-image:radial-gradient(ellipse_70%_60%_at_60%_30%,black,transparent)]"
-          />
-          <div className="relative mx-auto grid max-w-[80rem] gap-14 px-4 pt-12 pb-16 md:px-6 md:pt-20 md:pb-24 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:gap-20">
-            {/* No entrance on the headline: it is the largest paint on the page, and a
-                fade would leave it invisible until the JavaScript arrives. */}
-            <div>
-              <p className="bg-card shadow-card inline-flex rounded-full px-4 py-1.5 text-sm font-bold">
-                {t["hero.pill"]}
-              </p>
-              <h1 className="mt-6 max-w-[20ch] text-[clamp(2.75rem,2rem+4vw,4.5rem)] leading-[1.02] font-black tracking-[-0.025em]">
-                {t["hero.title"]}
-              </h1>
-              <p className="text-dim mt-6 max-w-[56ch] text-lg leading-relaxed md:text-xl">
-                {t["hero.lede"]}
-              </p>
-
-              <div className="mt-8 flex flex-wrap items-center gap-3">
-                <Button asChild>
-                  <a href="#get">{t["hero.download"]}</a>
-                </Button>
-                <Button asChild variant="outline">
-                  <Link href={docs()}>
-                    {t["hero.docs"]}
-                    <ArrowRight aria-hidden className="size-4 rtl:-scale-x-100" />
-                  </Link>
-                </Button>
-                <Button asChild variant="ghost">
-                  <a href={REPO} target="_blank" rel="noreferrer noopener">
-                    <GithubMark className="size-4" />
-                    {t["hero.source"]}
-                  </a>
-                </Button>
-                <Button asChild variant="ghost">
-                  <a href={DISCORD} target="_blank" rel="noreferrer noopener">
-                    <DiscordMark className="size-4" />
-                    Discord
-                  </a>
-                </Button>
-              </div>
-
-              <ul aria-label={t["hero.without"]} className="mt-8 flex flex-wrap gap-2">
-                {(["noAccount", "noServer", "noTelemetry", "mit"] as const).map(
-                  (id) => (
-                    <li key={id}>
-                      <Badge variant="outline">{t[`hero.${id}`]}</Badge>
-                    </li>
-                  ),
-                )}
-              </ul>
+        {/* Hero. No entrance on the headline, the line or the button: they are the
+            largest paint, and a fade would hide them until the JavaScript arrives. */}
+        <section className="overflow-hidden pt-10 pb-12 md:pt-16">
+          <div className={cn(WRAP, "text-center")}>
+            <h1 className="display mx-auto max-w-[14em] font-black">{t["hero.title"]}</h1>
+            <p className="text-dim mx-auto mt-6 max-w-[48ch] text-xl leading-relaxed text-balance">
+              {t["hero.sub"]}
+            </p>
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
+              <Button asChild>
+                <a href="#get">{t["hero.download"]}</a>
+              </Button>
+              <a href="#demo" className={cn(TEXT_LINK, "text-primary")}>
+                {t["hero.demo"]}
+              </a>
             </div>
+          </div>
+          <div className={cn(WRAP, "mt-10 md:mt-14 lg:max-w-[72rem]")}>
+            <HeroStage text={{ volume: t["figure.volumeRange"], hint: t["stage.hint"] }}>
+              <SurfaceFigure
+                className="block h-auto w-full"
+                text={{
+                  label: t["figure.label"],
+                  title: t["figure.title"],
+                  volume: t["figure.volume"],
+                  brightness: t["figure.brightness"],
+                  scrub: t["figure.scrub"],
+                  zoom: t["figure.zoom"],
+                  trackpad: t["figure.trackpad"],
+                }}
+              />
+            </HeroStage>
+          </div>
+        </section>
 
-            <Reveal>
-              {/* The radius is the figure's own 44/411 of its width, so the beam runs
-                  exactly along the phone’s edge at both sizes. */}
-              <div className="shadow-lift relative mx-auto w-64 rounded-[27.4px] lg:w-[21rem] lg:rounded-[36px]">
-                <SurfaceFigure
-                  className="block h-auto w-full"
-                  text={{
-                    label: t["figure.label"],
-                    title: t["figure.title"],
-                    volume: t["figure.volume"],
-                    brightness: t["figure.brightness"],
-                    scrub: t["figure.scrub"],
-                    zoom: t["figure.zoom"],
-                    trackpad: t["figure.trackpad"],
-                  }}
-                />
-                <BorderBeam
-                  size={140}
-                  duration={5}
-                  borderWidth={2}
-                  colorFrom="var(--blue)"
-                  colorTo="var(--blue-soft)"
-                />
-              </div>
+        <section id="demo" className={SECTION}>
+          <div className={WRAP}>
+            <h2 className={H2}>{t["demo.title"]}</h2>
+            <Reveal className="mt-10">
+              <DemoVideo
+                chapters={CHAPTERS.map(({ at, id }) => ({
+                  at,
+                  title: t[`demo.chapter.${id}`],
+                }))}
+                text={{
+                  captions: t["demo.captions"],
+                  fallback: t["demo.fallback"],
+                  nav: t["demo.chaptersNav"],
+                  heading: t["demo.chapters"],
+                  download: t["demo.download"],
+                }}
+              />
             </Reveal>
           </div>
         </section>
 
-        {/* The facts, stated rather than claimed */}
-        <div className="mx-auto max-w-[80rem] px-4 md:px-6">
-          <Reveal>
-            <dl className="bg-line shadow-card grid gap-px overflow-hidden rounded-[var(--radius-panel)] sm:grid-cols-2 lg:grid-cols-4">
-              {facts.map((fact) => (
-                <div key={fact.term} className="bg-card px-5 py-4">
-                  <dt className="label">{fact.term}</dt>
-                  <dd className="mt-1 text-base font-bold">{fact.value}</dd>
-                </div>
-              ))}
-            </dl>
-          </Reveal>
-        </div>
-
-        {/* The demo */}
-        <section id="demo" className={SECTION}>
-          <Heading eyebrow={t["demo.eyebrow"]} title={t["demo.title"]} />
-          <Reveal className="mt-10">
-            <DemoVideo
-              chapters={CHAPTERS.map(({ at, id }) => ({
-                at,
-                title: t[`demo.chapter.${id}`],
-              }))}
-              text={{
-                captions: t["demo.captions"],
-                fallback: t["demo.fallback"],
-                nav: t["demo.chaptersNav"],
-                heading: t["demo.chapters"],
-                download: t["demo.download"],
-              }}
-            />
-          </Reveal>
-        </section>
-
-        {/* The developer's own desk. The monitor and laptop screens are blurred in the photo on purpose. */}
-        <section id="setup" className={SECTION}>
-          <Heading eyebrow={t["setup.eyebrow"]} title={t["setup.title"]}>
-            {t["setup.lede"]}
-          </Heading>
-          <Reveal className="mt-10">
-            <div className="grid gap-4 lg:grid-cols-[3fr_2fr]">
-              <SetupImage
-                name="setup-desk"
-                height={1200}
-                sizes="(min-width: 64rem) 46rem, 100vw"
-                alt={t["setup.deskAlt"]}
-              />
-              <div className="grid content-start gap-4">
-                <SetupImage
-                  name="setup-phone"
-                  height={1066}
-                  sizes="(min-width: 64rem) 31rem, 100vw"
-                  alt={t["setup.phoneAlt"]}
-                />
-                <SetupImage
-                  name="setup-screen"
-                  height={720}
-                  sizes="(min-width: 64rem) 31rem, 100vw"
-                  alt={t["setup.screenAlt"]}
-                />
-              </div>
-            </div>
-          </Reveal>
-        </section>
-
         {/* What it does */}
         <section id="features" className={SECTION}>
-          <Heading eyebrow={t["features.eyebrow"]} title={t["features.title"]}>
-            {t["features.lede"]}
-          </Heading>
+          <div className={WRAP}>
+            <h2 className={H2}>{t["features.title"]}</h2>
+            <p className={cn(LEDE, "text-dim")}>{t["features.lede"]}</p>
 
-          <Reveal className="mt-10">
-            <FeatureGrid core t={t} />
+            <Reveal className="mt-10">
+              <SetupImage
+                name="setup-screen"
+                height={720}
+                sizes="(min-width: 80rem) 77rem, 100vw"
+                alt={t["setup.screenAlt"]}
+              />
+            </Reveal>
+
+            <ul className="mt-12 grid gap-x-16 md:grid-cols-2">
+              {FEATURES.filter((feature) => feature.core).map(({ id, Icon }) => (
+                <li key={id} className="border-line border-t pt-6 pb-8">
+                  <h3 className="flex items-center gap-3 text-xl font-bold">
+                    <Icon aria-hidden className="text-primary size-5 shrink-0" />
+                    {t[`feature.${id}.title`]}
+                  </h3>
+                  <p className="text-dim mt-3 max-w-[60ch] text-base leading-relaxed">
+                    {t[`feature.${id}.body`]}
+                  </p>
+                </li>
+              ))}
+            </ul>
 
             {/* A native disclosure: keyboard and screen-reader operable with no script. */}
-            <details className="group mt-4">
+            <details className="group">
               <summary
                 className={cn(
                   buttonVariants({ variant: "outline" }),
@@ -486,148 +384,75 @@ export function HomePage({ lang }: { lang: Lang }) {
                   className="size-4 transition-transform group-open:rotate-180"
                 />
               </summary>
-              <div className="mt-4">
-                <FeatureGrid core={false} t={t} />
-              </div>
-            </details>
-          </Reveal>
-        </section>
-
-        {/* How it works */}
-        <section id="how" className={SECTION}>
-          <Heading eyebrow={t["how.eyebrow"]} title={t["how.title"]}>
-            {t["how.lede"]}
-          </Heading>
-
-          <Reveal className="mt-10">
-            <LinkBeam
-              text={{
-                phone: t["beam.phone"],
-                phoneDetail: t["beam.phoneDetail"],
-                link: t["beam.link"],
-                linkDetail: t["beam.linkDetail"],
-                laptop: t["beam.laptop"],
-                laptopDetail: t["beam.laptopDetail"],
-                caption: t["beam.caption"],
-              }}
-            />
-          </Reveal>
-
-          <ol className="mt-4 grid gap-4 md:grid-cols-3">
-            {STEPS.map((id, index) => (
-              <li key={id}>
-                <Card className="h-full px-6 py-6">
-                  <span className="bg-primary text-primary-foreground grid size-9 place-items-center rounded-full text-[0.9375rem] font-black">
-                    {index + 1}
-                  </span>
-                  <div>
-                    <h3 className="text-lg leading-snug font-bold">
-                      {t[`how.${id}.title`]}
+              <ul className="mt-8 grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3">
+                {FEATURES.filter((feature) => !feature.core).map(({ id, Icon }) => (
+                  <li key={id} className="border-line border-t pt-4 pb-6">
+                    <h3 className="flex items-center gap-2 text-base font-bold">
+                      <Icon aria-hidden className="text-primary size-4 shrink-0" />
+                      {t[`feature.${id}.title`]}
                     </h3>
-                    <p className="text-dim mt-2 text-[0.9375rem] leading-relaxed">
-                      {t[`how.${id}.body`]}
+                    <p className="text-dim mt-2 text-sm leading-relaxed">
+                      {t[`feature.${id}.body`]}
                     </p>
-                  </div>
-                </Card>
-              </li>
-            ))}
-          </ol>
-
-          <Reveal>
-            <Card className="bg-accent-soft mt-4 px-6 py-6 shadow-none">
-              <div>
-                <h3 className="text-lg font-bold">{t["how.transport.title"]}</h3>
-                {/* Ink on the tint, not dim: dim on accent-soft is 4.4:1 in light. */}
-                <p className="mt-2 max-w-[76ch] text-[0.9375rem] leading-relaxed">
-                  {t["how.transport.body"]}
-                </p>
-                <p className="mt-2">
-                  <MoreLink
-                    href="/docs/developers#protocol"
-                    hrefLang={lang === "en" ? undefined : "en"}
-                  >
-                    {t["how.protocol"]}
-                  </MoreLink>
-                </p>
-              </div>
-            </Card>
-          </Reveal>
-        </section>
-
-        {/* What it will not do */}
-        <section className={SECTION}>
-          <div className="grid gap-10 lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)] lg:gap-16">
-            <Heading eyebrow={t["limits.eyebrow"]} title={t["limits.title"]}>
-              {t["limits.lede"]}
-            </Heading>
-
-            <Reveal>
-              <ul className="bg-card shadow-card divide-line divide-y rounded-[var(--radius-panel)] px-5">
-                {LIMITS.map((id) => (
-                  <li key={id} className="py-4 text-[0.9375rem] leading-relaxed">
-                    {t[`limits.${id}`]}
                   </li>
                 ))}
               </ul>
-              <p className="mt-3 px-1">
-                <MoreLink href={docs("#limits")}>{t["limits.all"]}</MoreLink>
-              </p>
-            </Reveal>
+            </details>
           </div>
         </section>
 
-        {/* Proof: two users' words, quoted verbatim and given with permission, and
-            another channel's video as a plain link, so the page loads nothing from
-            YouTube. The quotes and the video's title stay in English. No review structured
-            data. The table below holds our own readings. */}
-        <section id="proof" className={SECTION}>
-          <Heading eyebrow={t["proof.eyebrow"]} title={t["proof.title"]} />
+        {/* Two users' words, quoted verbatim and given with permission, and another
+            channel's video as a plain link, so the page loads nothing from YouTube. The
+            quotes and the video's title stay in English. No review structured data. */}
+        <section id="proof" className={cn(SECTION, "bg-band")}>
+          <div className={WRAP}>
+            <h2 className={H2}>{t["proof.title"]}</h2>
 
-          <Reveal className="mt-10">
-            <div className="grid gap-4 lg:grid-cols-[3fr_2fr]">
-              <div className="flex flex-col gap-4">
-                {reviews.map(({ id, stars, quote, name, handle, source }) => (
-                  <Card key={id} className="gap-0 p-6 md:p-8">
-                    <figure className="m-0">
-                      <p className="label">{t["review.label"]}</p>
-                      {stars ? (
-                        <p className="mt-4 flex items-center gap-2">
-                          <span aria-hidden className="text-primary flex gap-0.5">
-                            {[1, 2, 3, 4, 5].map((star) => (
-                              <Star key={star} className="size-5 fill-current" />
-                            ))}
-                          </span>
-                          {source ? (
-                            <ExternalLink href={source} newTab={t["link.newTab"]}>
-                              <span aria-hidden dir="ltr" className="text-[0.9375rem]">
-                                5/5
-                              </span>
-                              <span className="sr-only">
-                                {t["review.stars"]}, {t["review.source"]}
-                              </span>
-                            </ExternalLink>
-                          ) : (
-                            <>
-                              <span
-                                aria-hidden
-                                dir="ltr"
-                                className="text-[0.9375rem] font-bold"
-                              >
-                                5/5
-                              </span>
-                              <span className="sr-only">{t["review.stars"]}</span>
-                            </>
-                          )}
-                        </p>
-                      ) : null}
+            <Reveal className="mt-12">
+              <div className="grid gap-x-16 gap-y-12 lg:grid-cols-12">
+                {reviews.map(({ id, rating, quote, name, handle, source }) => {
+                  const shown = `${number.format(rating)}/${number.format(5)}`;
+                  const spoken = fill(t["review.rating"], {
+                    rating: number.format(rating),
+                  });
+                  return (
+                    <figure
+                      key={id}
+                      className={cn("m-0", source ? "lg:col-span-7" : "lg:col-span-5")}
+                    >
+                      <p className="flex items-center gap-3">
+                        <Stars rating={rating} />
+                        {source ? (
+                          <ExternalLink href={source} newTab={t["link.newTab"]}>
+                            <span aria-hidden dir="ltr" className="text-sm">
+                              {shown}
+                            </span>
+                            <span className="sr-only">
+                              {spoken}, {t["review.source"]}
+                            </span>
+                          </ExternalLink>
+                        ) : (
+                          <>
+                            <span aria-hidden dir="ltr" className="text-sm font-bold">
+                              {shown}
+                            </span>
+                            <span className="sr-only">{spoken}</span>
+                          </>
+                        )}
+                      </p>
                       <blockquote
                         lang="en"
                         dir="ltr"
-                        className="mt-4 text-lg leading-relaxed md:text-xl"
+                        className={cn(
+                          "mt-5 text-pretty",
+                          source
+                            ? "text-[clamp(1.375rem,1rem+1.4vw,2.125rem)] leading-snug"
+                            : "text-xl leading-relaxed",
+                        )}
                       >
                         <p>{quote}</p>
                       </blockquote>
-                      <figcaption className="text-dim mt-4 text-[0.9375rem]">
+                      <figcaption className="text-dim mt-5 text-base">
                         <bdi dir="ltr">
                           {name} (
                           <ExternalLink
@@ -640,192 +465,270 @@ export function HomePage({ lang }: { lang: Lang }) {
                         </bdi>
                       </figcaption>
                     </figure>
-                  </Card>
-                ))}
+                  );
+                })}
               </div>
 
-              <Card className="gap-0 p-6 md:p-8">
-                <p className="label">{t["proof.video"]}</p>
-                <p className="mt-4 text-lg leading-relaxed md:text-xl">
-                  <ExternalLink
-                    href="https://www.youtube.com/watch?v=WMgWtFNndXM"
-                    newTab={t["link.newTab"]}
+              <a
+                href="https://www.youtube.com/watch?v=WMgWtFNndXM"
+                target="_blank"
+                rel="noreferrer noopener"
+                className="press border-line group mt-14 flex items-center gap-5 border-y py-6"
+              >
+                <Play aria-hidden className="text-primary size-8 shrink-0 fill-current" />
+                <span className="min-w-0">
+                  <span
+                    lang="pt-BR"
+                    dir="ltr"
+                    className="block text-xl font-bold group-hover:underline group-hover:underline-offset-4"
                   >
-                    <span lang="pt-BR" dir="ltr">
-                      MEU CELULAR AGORA CONTROLA TUDO NO MEU PC!
-                    </span>
-                  </ExternalLink>
-                </p>
-                <p className="text-dim mt-4 text-[0.9375rem]">
-                  <span lang="pt-BR" dir="ltr">
-                    Canal WINchester
+                    MEU CELULAR AGORA CONTROLA TUDO NO MEU PC!
                   </span>
-                  {" · "}
-                  {t["proof.videoLanguage"]}
-                </p>
-              </Card>
-            </div>
-          </Reveal>
+                  <span className="text-dim mt-1 block text-sm">
+                    <bdi lang="pt-BR">Canal WINchester</bdi>
+                    {" · "}
+                    {t["proof.video"]}
+                    {" · "}
+                    {t["proof.videoLanguage"]}
+                  </span>
+                </span>
+                <span className="sr-only">{t["link.newTab"]}</span>
+              </a>
+            </Reveal>
+          </div>
+        </section>
 
-          <Reveal className="mt-10">
-            <h3 className="mb-4 text-lg font-bold">{t["proof.numbers"]}</h3>
-            <Table label={t["proof.numbers"]}>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{t["proof.measure"]}</TableHead>
-                  <TableHead>USB</TableHead>
-                  <TableHead>{t["proof.wifi"]}</TableHead>
-                  <TableHead>{t["proof.bluetooth"]}</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                <TableRow>
-                  <TableCell>{t["proof.response"]}</TableCell>
-                  <Reading value="7 ms" range="6–7" />
-                  <Reading value={t["proof.about11"]} range="5–27" />
-                  <Reading value="33 ms" range="29–44" />
-                </TableRow>
-                <TableRow>
-                  <TableCell>{t["proof.reconnect"]}</TableCell>
-                  <Reading value={t["proof.underHalf"]} />
-                  <Reading value={t["proof.underHalf"]} />
-                  <Reading value={t["proof.aboutHalf"]} range="0.31–0.56" />
-                </TableRow>
-              </TableBody>
-            </Table>
-            <p className="mt-4 text-[0.9375rem] leading-relaxed">{t["proof.app"]}</p>
-            <p className="text-dim mt-2 text-[0.9375rem] leading-relaxed">
-              {t["proof.conditions"]}
-            </p>
-          </Reveal>
+        {/* Our own readings. */}
+        <section id="measured" className={SECTION}>
+          <div className={WRAP}>
+            <h2 className={H2}>{t["proof.numbers"]}</h2>
+            <Reveal className="mt-10">
+              <p className="text-dim text-base">{t["proof.response"]}</p>
+              <dl className="mt-4 grid gap-x-8 sm:grid-cols-3">
+                {TRANSPORTS.map((id) => (
+                  <div key={id} className="border-line flex flex-col border-t py-6">
+                    <dt className="order-2 mt-3 text-xl font-bold">{names[id]}</dt>
+                    <dd className="order-1 text-[clamp(2.75rem,5.5vw,5rem)] leading-none font-black tracking-[-0.03em] text-balance">
+                      {response[id].value}
+                    </dd>
+                    <dd className="text-dim order-3 mt-1 text-sm">
+                      <bdi dir="ltr">{response[id].range}</bdi>
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+
+              <p className="text-dim mt-8 text-base">{t["proof.reconnect"]}</p>
+              <dl className="mt-4 grid gap-x-8 sm:grid-cols-3">
+                {TRANSPORTS.map((id) => (
+                  <div key={id} className="border-line border-t py-4">
+                    <dt className="text-dim text-sm">{names[id]}</dt>
+                    <dd className="mt-1 text-xl font-bold">{reconnect[id].value}</dd>
+                    {reconnect[id].range ? (
+                      <dd className="text-dim text-sm">
+                        <bdi dir="ltr">{reconnect[id].range}</bdi>
+                      </dd>
+                    ) : null}
+                  </div>
+                ))}
+              </dl>
+
+              <p className="mt-8 max-w-[68ch] text-base leading-relaxed">
+                {t["proof.app"]}
+              </p>
+              <p className="text-dim mt-2 max-w-[68ch] text-sm leading-relaxed">
+                {t["proof.conditions"]}
+              </p>
+            </Reveal>
+          </div>
+        </section>
+
+        {/* How it works */}
+        <section id="how" className={cn(SECTION, "bg-band")}>
+          <div className={WRAP}>
+            <h2 className={H2}>{t["how.title"]}</h2>
+            <p className={cn(LEDE, "text-dim")}>{t["how.lede"]}</p>
+            <p className={cn(LEDE, "text-dim")}>{t["how.facts"]}</p>
+
+            <Reveal className="mx-auto mt-6 max-w-[56rem]">
+              <LinkBeam
+                text={{
+                  phone: t["beam.phone"],
+                  phoneDetail: t["beam.phoneDetail"],
+                  link: t["beam.link"],
+                  linkDetail: t["beam.linkDetail"],
+                  laptop: t["beam.laptop"],
+                  laptopDetail: t["beam.laptopDetail"],
+                  caption: t["beam.caption"],
+                }}
+              />
+            </Reveal>
+
+            <ol className="mt-14 grid gap-x-10 md:grid-cols-3">
+              {STEPS.map((id, index) => (
+                <li key={id} className="border-line border-t pt-5 pb-8">
+                  <span aria-hidden className="text-dim text-[3rem] leading-none font-black">
+                    {number.format(index + 1)}
+                  </span>
+                  <h3 className="mt-4 text-xl font-bold">{t[`how.${id}.title`]}</h3>
+                  <p className="text-dim mt-3 text-base leading-relaxed">
+                    {t[`how.${id}.body`]}
+                  </p>
+                </li>
+              ))}
+            </ol>
+
+            <div className="border-line mt-4 border-t pt-8">
+              <h3 className="text-xl font-bold">{t["how.transport.title"]}</h3>
+              <p className="text-dim mt-3 max-w-[68ch] text-base leading-relaxed">
+                {t["how.transport.body"]}
+              </p>
+              <p className="mt-2">
+                <MoreLink
+                  href="/docs/developers#protocol"
+                  hrefLang={lang === "en" ? undefined : "en"}
+                >
+                  {t["how.protocol"]}
+                </MoreLink>
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* The developer's own desk. The monitor and laptop screens are blurred in the photo on purpose. */}
+        <section id="setup" className={SECTION}>
+          <div className={WRAP}>
+            <h2 className={H2}>{t["setup.title"]}</h2>
+            <p className={cn(LEDE, "text-dim")}>{t["setup.lede"]}</p>
+            <Reveal className="mt-10">
+              <div className="grid items-end gap-4 md:grid-cols-[2fr_1fr]">
+                <SetupImage
+                  name="setup-desk"
+                  height={1200}
+                  sizes="(min-width: 48rem) 52rem, 100vw"
+                  alt={t["setup.deskAlt"]}
+                />
+                <SetupImage
+                  name="setup-phone"
+                  height={1066}
+                  sizes="(min-width: 48rem) 26rem, 100vw"
+                  alt={t["setup.phoneAlt"]}
+                />
+              </div>
+            </Reveal>
+          </div>
+        </section>
+
+        {/* What it will not do */}
+        <section className="border-line border-t py-16 md:py-24">
+          <div
+            className={cn(WRAP, "grid gap-10 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]")}
+          >
+            <div>
+              <h2 className={H2}>{t["limits.title"]}</h2>
+              <p className={cn(LEDE, "text-dim")}>{t["limits.lede"]}</p>
+            </div>
+            <Reveal>
+              <ul>
+                {LIMITS.map((id) => (
+                  <li key={id} className="border-line border-t py-4 text-base leading-relaxed">
+                    {t[`limits.${id}`]}
+                  </li>
+                ))}
+              </ul>
+              <p className="border-line border-t pt-3">
+                <MoreLink href={docs("#limits")}>{t["limits.all"]}</MoreLink>
+              </p>
+            </Reveal>
+          </div>
         </section>
 
         {/* Get it */}
-        <section id="get" className={SECTION}>
-          <Heading
-            eyebrow={t["get.eyebrow"]}
-            title={fill(t["get.title"], { version: RELEASE_VERSION })}
-          >
-            {fill(t["get.lede"], { protocol: protocol.version })}
-          </Heading>
+        <section id="get" className={cn(SECTION, "deep")}>
+          <div className={WRAP}>
+            <h2 className={H2}>{fill(t["get.title"], { version: RELEASE_VERSION })}</h2>
+            <p className={LEDE}>{fill(t["get.lede"], { protocol: protocol.version })}</p>
 
-          <div className="mt-10 grid gap-4 md:grid-cols-2">
-            {INSTALL.map(({ half, Icon, download, portable, steps }) => (
-              <Card key={half} className="h-full">
-                <CardHeader className="flex items-center gap-4 px-6">
-                  <span className="bg-accent-soft text-primary grid size-12 shrink-0 place-items-center rounded-2xl">
-                    <Icon aria-hidden className="size-6" />
-                  </span>
-                  <div className="min-w-0">
-                    <CardTitle className="text-xl font-black">
-                      {t[`get.${half}`]}
-                    </CardTitle>
-                    <div className="mt-1.5 flex flex-wrap gap-2">
-                      {/* Badges do not wrap, so these stay short enough to fit a narrow
-                          card. The full requirement is in the steps and the limits. */}
-                      <Badge variant="solid">{t[`get.${half}Requirement`]}</Badge>
-                      <Badge variant="outline" asChild>
-                        <a
-                          href={download.href}
-                          className="relative after:absolute after:inset-x-0 after:-inset-y-1.5"
-                        >
-                          {download.file}
-                        </a>
-                      </Badge>
-                      {portable && (
-                        <Badge variant="outline" asChild>
-                          <a
-                            href={portable.href}
-                            className="relative after:absolute after:inset-x-0 after:-inset-y-1.5"
-                          >
-                            {portable.file}
-                          </a>
-                        </Badge>
-                      )}
-                    </div>
-                  </div>
-                </CardHeader>
-                <CardContent className="px-6">
-                  <ol className="divide-line divide-y">
-                    {steps.map((step, stepIndex) => (
-                      <li key={step} className="flex gap-3 py-3 first:pt-0 last:pb-0">
-                        <span className="text-primary w-4 shrink-0 text-[0.9375rem] font-black">
-                          {stepIndex + 1}
+            <div className="mt-10 grid items-start gap-4 md:grid-cols-2">
+              {INSTALL.map(({ half, action, download, portable, steps }) => (
+                <div
+                  key={half}
+                  className="bg-card rounded-[var(--radius-panel)] p-6 md:p-8"
+                >
+                  <h3 className="text-xl font-black">{t[`get.${half}`]}</h3>
+                  <p className="text-dim mt-1 text-sm">{t[`get.${half}Requirement`]}</p>
+                  <Button asChild className="mt-5">
+                    <a href={download.href}>{t[action]}</a>
+                  </Button>
+                  <ol className="mt-6">
+                    {steps.map((step, index) => (
+                      <li key={step} className="border-line flex gap-3 border-t py-3">
+                        <span className="text-primary w-4 shrink-0 text-base font-black">
+                          {number.format(index + 1)}
                         </span>
-                        <span className="text-dim text-[0.9375rem] leading-relaxed">
+                        <span className="text-dim text-base leading-relaxed">
                           {t[step]}
                         </span>
                       </li>
                     ))}
                   </ol>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-
-          <Reveal>
-            <Card className="bg-accent-soft mt-4 px-6 py-6 shadow-none">
-              <div>
-                <h3 className="text-lg font-bold">{t["get.testingTitle"]}</h3>
-                <p className="mt-2 max-w-[76ch] text-[0.9375rem] leading-relaxed">
-                  {rich(t["get.testingBody"], {
-                    mac: (
-                      <a className={FILE_LINK} href={DOWNLOADS.mac.href}>
-                        {DOWNLOADS.mac.file}
-                      </a>
-                    ),
-                    linux: (
-                      <a className={FILE_LINK} href={DOWNLOADS.linux.href}>
-                        {DOWNLOADS.linux.file}
-                      </a>
-                    ),
-                    arm: DOWNLOADS.linuxArm && (
-                      <>
-                        {" "}
-                        {rich(t["get.testingArm"], {
-                          file: (
-                            <a className={FILE_LINK} href={DOWNLOADS.linuxArm.href}>
-                              {DOWNLOADS.linuxArm.file}
-                            </a>
-                          ),
-                        })}
-                      </>
-                    ),
-                  })}
-                </p>
-                <p className="mt-2">
-                  <MoreLink href={docs("#install")}>{t["get.testingSteps"]}</MoreLink>
-                </p>
-              </div>
-            </Card>
-          </Reveal>
-
-          <Reveal>
-            <div className="mt-10 flex flex-wrap items-center gap-3">
-              <Button asChild>
-                <a href={DOWNLOADS.windows.href}>{t["get.windows"]}</a>
-              </Button>
-              <Button asChild>
-                <a href={DOWNLOADS.phone.href}>{t["get.android"]}</a>
-              </Button>
-              <Button asChild variant="outline">
-                <a href={LATEST_RELEASE}>{t["get.all"]}</a>
-              </Button>
-              <Button asChild variant="outline">
-                <Link href={docs("#install")}>
-                  {t["get.guide"]}
-                  <ArrowRight aria-hidden className="size-4 rtl:-scale-x-100" />
-                </Link>
-              </Button>
+                  {portable ? (
+                    <a href={portable.href} className={cn(TEXT_LINK, "text-primary text-sm")}>
+                      <bdi dir="ltr" className="break-all">
+                        {portable.file}
+                      </bdi>
+                    </a>
+                  ) : null}
+                </div>
+              ))}
             </div>
-            <p className="text-dim mt-4 max-w-[68ch] text-[0.9375rem] leading-relaxed">
-              {t["get.free"]}
-            </p>
-          </Reveal>
+
+            <div className="mt-12 max-w-[76ch]">
+              <h3 className="text-xl font-bold">{t["get.testingTitle"]}</h3>
+              <p className="mt-3 text-base leading-relaxed">
+                {rich(t["get.testingBody"], {
+                  mac: (
+                    <a className={FILE_LINK} href={DOWNLOADS.mac.href}>
+                      {DOWNLOADS.mac.file}
+                    </a>
+                  ),
+                  linux: (
+                    <a className={FILE_LINK} href={DOWNLOADS.linux.href}>
+                      {DOWNLOADS.linux.file}
+                    </a>
+                  ),
+                  arm: DOWNLOADS.linuxArm && (
+                    <>
+                      {" "}
+                      {rich(t["get.testingArm"], {
+                        file: (
+                          <a className={FILE_LINK} href={DOWNLOADS.linuxArm.href}>
+                            {DOWNLOADS.linuxArm.file}
+                          </a>
+                        ),
+                      })}
+                    </>
+                  ),
+                })}
+              </p>
+              <div className="mt-4 flex flex-wrap gap-x-8">
+                <MoreLink href={docs("#install")} className="">
+                  {t["get.testingSteps"]}
+                </MoreLink>
+                <a href={LATEST_RELEASE} className={TEXT_LINK}>
+                  {t["get.all"]}
+                </a>
+                <MoreLink href={docs("#install")} className="">
+                  {t["get.guide"]}
+                </MoreLink>
+              </div>
+              <p className="mt-4 text-sm leading-relaxed">{t["get.free"]}</p>
+            </div>
+          </div>
         </section>
       </main>
 
-      <SiteFooter lang={lang} path="/" />
+      <SiteFooter lang={lang} path="/" landing />
     </div>
   );
 }

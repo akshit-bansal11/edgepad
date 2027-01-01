@@ -2,29 +2,10 @@ import type en from "../en/home";
 
 /** The landing page, its demo video and its two figures. */
 const home = {
-  "hero.pill": "Téléphone · Bluetooth, Wi-Fi, USB · Windows, Mac, Linux",
   "hero.title": "Votre ordinateur, depuis l’autre bout de la pièce.",
-  "hero.lede":
-    "Edgepad transforme un téléphone Android en pavé tactile, télécommande multimédia et panneau de contrôle pour un portable Windows, Mac ou Linux, par une liaison Bluetooth directe sans rien au milieu ; le Wi-Fi et l’USB sont facultatifs. Les deux s’appairent une fois, comme un casque, puis se parlent directement. En Wi-Fi ou USB, chacun peut aussi afficher l’écran de l’autre ou utiliser sa caméra, là où le portable le permet.",
   "hero.download": "Télécharger",
-  "hero.docs": "Lire la doc",
-  "hero.source": "Code source",
-  "hero.without": "Ce dont il n’a pas besoin",
-  "hero.noAccount": "Sans compte",
-  "hero.noServer": "Sans serveur",
-  "hero.noTelemetry": "Sans télémétrie",
-  "hero.mit": "Sous licence MIT",
 
-  "facts.transport": "Transport",
-  "facts.transportValue": "Bluetooth, Wi-Fi et USB",
-  "facts.protocol": "Protocole",
-  "facts.protocolValue": "Version {protocol}",
-  "facts.phone": "Téléphone",
-  "facts.phoneValue": "Kotlin, Android 9+",
-  "facts.laptop": "Ordinateur",
-  "facts.laptopValue": "Windows, Mac et Linux",
 
-  "demo.eyebrow": "Démo, 2:35",
   "demo.title": "Une visite d’une version précédente, en moins de trois minutes.",
   "demo.captions": "Anglais (identique aux sous-titres à l’image)",
   "demo.fallback": "Télécharger la vidéo de démo",
@@ -41,7 +22,6 @@ const home = {
   "demo.chapter.straight": "En clair",
   "demo.chapter.get": "Télécharger",
 
-  "setup.eyebrow": "Configuration du développeur",
   "setup.title": "Le bureau où Edgepad est développé.",
   "setup.lede":
     "Le téléphone tient dans l’encoche du clavier avec le volume, le morceau en cours, la charge de l’ordinateur, son débit réseau et les limites d’utilisation de l’IA sur un seul écran.",
@@ -52,7 +32,6 @@ const home = {
   "setup.screenAlt":
     "Une capture du même écran Edgepad : volume à 35, règles Zoom, Appli et Onglets dans les coins, et un morceau en cours de lecture au centre.",
 
-  "features.eyebrow": "Ce qu’il fait",
   "features.title": "Tout l’écran du téléphone devient l’écran principal.",
   "features.lede":
     "Un geste est identifié là où le doigt se pose : dans la zone d’un coin, il appartient à cette règle jusqu’au bout ; sur un élément multimédia ou un bouton du haut, c’est un appui ; partout ailleurs, c’est le pavé tactile.",
@@ -145,7 +124,6 @@ const home = {
   "feature.live.body":
     "Les règles affichent le volume réel, le mode muet et la luminosité de l’ordinateur, et suivent les changements effectués sur l’ordinateur.",
 
-  "how.eyebrow": "Comment ça fonctionne",
   "how.title": "Deux programmes, une jointure, rien entre les deux.",
   "how.lede":
     "Les solutions habituelles sont une télécommande qui n’envoie que des touches multimédia, ou un bureau à distance qui réclame un compte et un serveur pour changer le volume. Edgepad est d’abord une surface de contrôle : l’affichage de l’écran et de la caméra sont des extras entre vos deux appareils.",
@@ -181,7 +159,6 @@ const home = {
   "figure.zoom": "ZOOM",
   "figure.trackpad": "Pavé tactile",
 
-  "limits.eyebrow": "Le compromis",
   "limits.title": "Ce qu’il ne fera pas.",
   "limits.lede":
     "Les limites propres à la connexion Bluetooth par défaut sont le prix à payer pour n’avoir aucun serveur entre les deux. Rien ici n’est caché parce que ce serait gênant.",
@@ -203,12 +180,10 @@ const home = {
     "Le Gestionnaire des tâches, et tout programme exécuté en tant qu’administrateur, ignore le téléphone sauf si Edgepad est aussi exécuté en tant qu’administrateur. L’écran de verrouillage, les invites UAC et Ctrl+Alt+Del sont totalement inaccessibles.",
   "limits.all": "Toutes les limites connues, répertoriées",
 
-  "proof.eyebrow": "Preuves",
   "proof.title": "Les mots de deux utilisateurs et une vidéo.",
   "proof.video": "Vidéo sur YouTube",
   "proof.videoLanguage": "En portugais",
   "proof.numbers": "Chiffres mesurés",
-  "proof.measure": "Mesure",
   "proof.response": "Temps de réponse aller-retour (médiane et étendue)",
   "proof.reconnect": "Reconnexion après un appui (3 essais)",
   "proof.wifi": "Wi-Fi",
@@ -220,11 +195,8 @@ const home = {
     "L’appli du téléphone s’ouvre en 0,22 s environ (3 lancements) et utilisait 51 à 65 Mo de mémoire une fois connectée.",
   "proof.conditions":
     "Un téléphone (Samsung Galaxy M42 5G, Android 13) en Wi-Fi 2,4 GHz, un ordinateur sous Windows 11, une version de test 5.6.1, le 24 décembre 2026. Vos appareils et votre Wi-Fi différeront.",
-  "review.label": "Avis d’un utilisateur",
-  "review.stars": "5 sur 5",
   "review.source": "Source",
 
-  "get.eyebrow": "Télécharger",
   "get.title": "Les deux applis, issues de la version {version}.",
   "get.lede":
     "Installez toujours les deux à partir de la même version : les deux se refusent lors de l’échange initial si leurs versions de protocole diffèrent, et l’indiquent. Cette version utilise le protocole version {protocol}.",
@@ -257,6 +229,26 @@ const home = {
   "get.guide": "Guide d’installation complet",
   "get.free":
     "Gratuit et sous licence MIT. Il n’y a aucun compte à créer, aucun serveur à joindre et rien n’est renvoyé : les deux applis sont dans le dépôt, et la version est compilée à partir de celui-ci par GitHub Actions.",
+  "hero.sub":
+    "Edgepad transforme un téléphone Android en pavé tactile, télécommande multimédia et panneau de contrôle pour votre portable Windows, Mac ou Linux.",
+  "hero.demo": "Voir la démo",
+  "stage.hint": "Essayez : faites glisser sur le téléphone.",
+  "figure.volumeRange": "Volume",
+  "how.facts":
+    "Les deux s’appairent une fois puis communiquent par une liaison directe. Le Wi-Fi et l’USB sont facultatifs et ne servent qu’aux écrans et caméras ; ni compte, ni serveur, ni télémétrie, sous licence MIT.",
+  "review.rating": "{rating} sur 5",
+  "feature.screen.title": "L’écran du portable sur le téléphone",
+  "feature.screen.body":
+    "Regardez-le et touchez-le en Wi-Fi ou USB, depuis un portable Windows ou Mac, ou Linux sous X11. Un portable verrouillé n’est jamais affiché.",
+  "feature.phoneScreen.title": "L’écran du téléphone sur le portable",
+  "feature.phoneScreen.body":
+    "En Wi-Fi ou USB, sur un portable Windows. Android demande à chaque fois, et le contrôle depuis le portable reste désactivé tant que vous ne l’activez pas.",
+  "feature.webcam.title": "Le téléphone comme webcam",
+  "feature.webcam.body":
+    "En Wi-Fi ou USB, sous Windows 10 et 11 : choisissez Edgepad Camera dans Zoom, Meet, Teams ou OBS. L’application Caméra de Windows ne l’affiche que sous Windows 11.",
+  "feature.laptopCamera.title": "La caméra du portable sur le téléphone",
+  "feature.laptopCamera.body":
+    "Voyez la caméra d’un portable Windows en Wi-Fi ou USB. Désactivée tant que vous ne l’autorisez pas sur le portable.",
 } satisfies Record<keyof typeof en, string>;
 
 export default home;

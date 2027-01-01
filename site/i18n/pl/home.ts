@@ -2,29 +2,10 @@ import type en from "../en/home";
 
 /** The landing page, its demo video and its two figures. */
 const home = {
-  "hero.pill": "Telefon · Bluetooth, Wi-Fi, USB · Windows, Mac, Linux",
   "hero.title": "Twój laptop z drugiego końca pokoju.",
-  "hero.lede":
-    "Edgepad zamienia telefon z Androidem w touchpad, pilota multimediów i panel sterowania laptopem z Windows, macOS lub Linuksem, przez bezpośrednie łącze Bluetooth bez niczego pośrodku; Wi-Fi i USB są opcjonalne. Parujesz je raz, jak słuchawki, a potem rozmawiają bezpośrednio. Przez Wi-Fi lub USB każde może też pokazać ekran drugiego albo użyć jego aparatu, tam gdzie laptop to obsługuje.",
   "hero.download": "Pobierz",
-  "hero.docs": "Czytaj dokumentację",
-  "hero.source": "Kod źródłowy",
-  "hero.without": "Czego nie potrzebuje",
-  "hero.noAccount": "Bez konta",
-  "hero.noServer": "Bez serwera",
-  "hero.noTelemetry": "Bez telemetrii",
-  "hero.mit": "Licencja MIT",
 
-  "facts.transport": "Łączność",
-  "facts.transportValue": "Bluetooth, Wi-Fi i USB",
-  "facts.protocol": "Protokół",
-  "facts.protocolValue": "Wersja {protocol}",
-  "facts.phone": "Telefon",
-  "facts.phoneValue": "Kotlin, Android 9+",
-  "facts.laptop": "Laptop",
-  "facts.laptopValue": "Windows, Mac i Linux",
 
-  "demo.eyebrow": "Demo, 2:35",
   "demo.title": "Przegląd wcześniejszej wersji w niecałe trzy minuty.",
   "demo.captions": "Angielski (taki sam jak napisy na ekranie)",
   "demo.fallback": "Pobierz film demo",
@@ -41,7 +22,6 @@ const home = {
   "demo.chapter.straight": "Bez ogródek",
   "demo.chapter.get": "Pobierz",
 
-  "setup.eyebrow": "Stanowisko autora",
   "setup.title": "Biurko, przy którym powstaje Edgepad.",
   "setup.lede":
     "Telefon stoi w szczelinie klawiatury i na jednym ekranie pokazuje głośność, odtwarzany utwór, obciążenie laptopa, prędkość sieci i limity użycia AI.",
@@ -52,7 +32,6 @@ const home = {
   "setup.screenAlt":
     "Zrzut tego samego ekranu Edgepad: głośność 35, suwaki powiększenia, aplikacji i kart w rogach oraz utwór odtwarzany na środku.",
 
-  "features.eyebrow": "Co potrafi",
   "features.title": "Cały ekran telefonu to powierzchnia sterowania.",
   "features.lede":
     "Dotyk jest rozpoznawany w miejscu rozpoczęcia: w strefie rogu należy do danego suwaka aż do oderwania palca, na elemencie multimediów lub górnym przycisku działa jak przycisk, a wszędzie indziej obsługuje touchpad.",
@@ -145,7 +124,6 @@ const home = {
   "feature.live.body":
     "Suwaki pokazują rzeczywistą głośność, wyciszenie i jasność laptopa oraz reagują na zmiany wprowadzone na laptopie.",
 
-  "how.eyebrow": "Jak to działa",
   "how.title": "Dwa programy, jedno połączenie, nic pośrodku.",
   "how.lede":
     "Zwykłe alternatywy to aplikacja-pilot, która wysyła tylko klawisze multimedialne, albo zdalny pulpit, który chce konta i serwera, żeby zmienić głośność. Edgepad to przede wszystkim powierzchnia sterowania: podgląd ekranu i kamery to dodatki między twoimi dwoma urządzeniami.",
@@ -181,7 +159,6 @@ const home = {
   "figure.zoom": "ZOOM",
   "figure.trackpad": "Touchpad",
 
-  "limits.eyebrow": "Koszt",
   "limits.title": "Czego nie zrobi.",
   "limits.lede":
     "Ograniczenia samego domyślnego połączenia Bluetooth to cena za brak serwera pośrodku. Nic nie jest tu ukrywane tylko dlatego, że bywa niewygodne.",
@@ -203,12 +180,10 @@ const home = {
     "Menedżer zadań i wszystko uruchomione jako administrator ignoruje telefon, chyba że Edgepad również działa jako administrator. Ekran blokady, monity UAC i Ctrl+Alt+Del są całkowicie niedostępne.",
   "limits.all": "Wszystkie znane ograniczenia",
 
-  "proof.eyebrow": "Dowody",
   "proof.title": "Słowa dwóch użytkowników i film.",
   "proof.video": "Film na YouTube",
   "proof.videoLanguage": "Po portugalsku",
   "proof.numbers": "Zmierzone wartości",
-  "proof.measure": "Pomiar",
   "proof.response": "Czas odpowiedzi w obie strony (mediana i zakres)",
   "proof.reconnect": "Ponowne łączenie po dotknięciu (3 próby)",
   "proof.wifi": "Wi-Fi",
@@ -220,11 +195,8 @@ const home = {
     "Aplikacja na telefonie otwiera się w około 0,22 s (3 uruchomienia), a po połączeniu zajmowała 51–65 MB pamięci.",
   "proof.conditions":
     "Jeden telefon (Samsung Galaxy M42 5G, Android 13) w sieci Wi-Fi 2,4 GHz, jeden laptop z Windows 11, testowa wersja 5.6.1, 24 grudnia 2026. Na Twoich urządzeniach i w Twojej sieci będzie inaczej.",
-  "review.label": "Opinia użytkownika",
-  "review.stars": "5 na 5",
   "review.source": "Źródło",
 
-  "get.eyebrow": "Pobierz",
   "get.title": "Obie aplikacje z wydania {version}.",
   "get.lede":
     "Zawsze instaluj obie z tego samego wydania: gdy wersje protokołu się różnią, aplikacje odrzucają się nawzajem podczas uzgodnienia połączenia i wyświetlają komunikat. To wydanie używa protokołu w wersji {protocol}.",
@@ -258,6 +230,26 @@ const home = {
   "get.guide": "Pełny przewodnik instalacji",
   "get.free":
     "Darmowy i na licencji MIT. Bez zakładania konta, bez łączenia z serwerem i bez odsyłania jakichkolwiek danych: obie części znajdują się w repozytorium, a wydanie jest z niego budowane przez GitHub Actions.",
+  "hero.sub":
+    "Edgepad zamienia telefon z Androidem w touchpad, pilota multimediów i panel sterowania dla laptopa z Windows, macOS lub Linuksem.",
+  "hero.demo": "Zobacz demo",
+  "stage.hint": "Spróbuj: przeciągnij po telefonie.",
+  "figure.volumeRange": "Głośność",
+  "how.facts":
+    "Oba urządzenia paruje się raz, potem łączą się bezpośrednio. Wi-Fi i USB są opcjonalne i potrzebne tylko do ekranów i kamer; bez konta, serwera i telemetrii, na licencji MIT.",
+  "review.rating": "{rating} na 5",
+  "feature.screen.title": "Ekran laptopa na telefonie",
+  "feature.screen.body":
+    "Oglądaj i dotykaj go przez Wi-Fi lub USB, z laptopa z Windows lub Macem albo z Linuksem na X11. Zablokowany laptop nigdy nie jest pokazywany.",
+  "feature.phoneScreen.title": "Ekran telefonu na laptopie",
+  "feature.phoneScreen.body":
+    "Przez Wi-Fi lub USB, na laptopie z Windows. Android pyta za każdym razem, a sterowanie z laptopa jest wyłączone, dopóki go nie włączysz.",
+  "feature.webcam.title": "Telefon jako kamera internetowa",
+  "feature.webcam.body":
+    "Przez Wi-Fi lub USB, w Windows 10 i 11: wybierz Edgepad Camera w Zoom, Meet, Teams lub OBS. Aplikacja Aparat w Windows pokazuje ją tylko w Windows 11.",
+  "feature.laptopCamera.title": "Kamera laptopa na telefonie",
+  "feature.laptopCamera.body":
+    "Zobacz kamerę laptopa z Windows przez Wi-Fi lub USB. Wyłączona, dopóki nie zezwolisz na laptopie.",
 } satisfies Record<keyof typeof en, string>;
 
 export default home;
