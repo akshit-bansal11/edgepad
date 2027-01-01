@@ -286,48 +286,25 @@ export function HomePage({ lang }: { lang: Lang }) {
     { term: t["facts.laptop"], value: t["facts.laptopValue"] },
   ];
 
-  // Users' own words, shown as they wrote them; only the credit line is translated.
+  // Users' own words, shown as they wrote them; nothing in a credit is translated.
   const reviews = [
     {
       id: "github",
       stars: true,
       quote:
         "For years I looked for a way to sync the clipboard between my phone and my laptop over Bluetooth, and never found one I was happy with — until Edgepad. It treats the Bluetooth link as a first-class part of the product, and the features built on top of it are inventive, genuinely useful, and put together in a way that feels coherent and looks good. It went far beyond what I expected.",
-      credit: rich(t["review.credit"], {
-        author: (
-          <ExternalLink href="https://github.com/HaujetZhao" newTab={t["link.newTab"]}>
-            @HaujetZhao
-          </ExternalLink>
-        ),
-        source: (
-          <ExternalLink
-            href="https://github.com/akshit-bansal11/edgepad/issues/63#issuecomment-6854915197"
-            newTab={t["link.newTab"]}
-          >
-            {t["review.source"]}
-          </ExternalLink>
-        ),
-      }),
+      name: "Haujet Zhao",
+      handle: "HaujetZhao",
+      source:
+        "https://github.com/akshit-bansal11/edgepad/issues/63#issuecomment-6854915197",
     },
     {
       id: "second",
       stars: false,
       quote:
         "Thanks, this is a good app. My laptop keyboard died and this is now the only way I can use my PC, so I'm in it every day. I was going to make my own app for copying between my phone and PC. Luckily I don't have to. You are way better than Unified Remote.",
-      credit: rich(t["review.secondCredit"], {
-        author: (
-          <bdi dir="ltr">
-            Nitesh (
-            <ExternalLink
-              href="https://github.com/nitesh28688"
-              newTab={t["link.newTab"]}
-            >
-              @nitesh28688
-            </ExternalLink>
-            )
-          </bdi>
-        ),
-      }),
+      name: "Nitesh",
+      handle: "nitesh28688",
     },
   ];
 
@@ -609,7 +586,7 @@ export function HomePage({ lang }: { lang: Lang }) {
           <Reveal className="mt-10">
             <div className="grid gap-4 lg:grid-cols-[3fr_2fr]">
               <div className="flex flex-col gap-4">
-                {reviews.map(({ id, stars, quote, credit }) => (
+                {reviews.map(({ id, stars, quote, name, handle, source }) => (
                   <Card key={id} className="gap-0 p-6 md:p-8">
                     <figure className="m-0">
                       <p className="label">{t["review.label"]}</p>
@@ -620,14 +597,27 @@ export function HomePage({ lang }: { lang: Lang }) {
                               <Star key={star} className="size-5 fill-current" />
                             ))}
                           </span>
-                          <span
-                            aria-hidden
-                            dir="ltr"
-                            className="text-[0.9375rem] font-bold"
-                          >
-                            5/5
-                          </span>
-                          <span className="sr-only">{t["review.stars"]}</span>
+                          {source ? (
+                            <ExternalLink href={source} newTab={t["link.newTab"]}>
+                              <span aria-hidden dir="ltr" className="text-[0.9375rem]">
+                                5/5
+                              </span>
+                              <span className="sr-only">
+                                {t["review.stars"]}, {t["review.source"]}
+                              </span>
+                            </ExternalLink>
+                          ) : (
+                            <>
+                              <span
+                                aria-hidden
+                                dir="ltr"
+                                className="text-[0.9375rem] font-bold"
+                              >
+                                5/5
+                              </span>
+                              <span className="sr-only">{t["review.stars"]}</span>
+                            </>
+                          )}
                         </p>
                       ) : null}
                       <blockquote
@@ -638,7 +628,16 @@ export function HomePage({ lang }: { lang: Lang }) {
                         <p>{quote}</p>
                       </blockquote>
                       <figcaption className="text-dim mt-4 text-[0.9375rem]">
-                        {credit}
+                        <bdi dir="ltr">
+                          {name} (
+                          <ExternalLink
+                            href={`https://github.com/${handle}`}
+                            newTab={t["link.newTab"]}
+                          >
+                            @{handle}
+                          </ExternalLink>
+                          )
+                        </bdi>
                       </figcaption>
                     </figure>
                   </Card>

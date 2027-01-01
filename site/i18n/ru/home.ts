@@ -222,10 +222,7 @@ const home = {
     "Один телефон (Samsung Galaxy M42 5G, Android 13) в сети Wi-Fi 2,4 ГГц, один ноутбук с Windows 11, тестовая сборка 5.6.1, 24 декабря 2026 года. На ваших устройствах и в вашей сети значения будут другими.",
   "review.label": "Отзыв пользователя",
   "review.stars": "5 из 5",
-  "review.credit":
-    "{author}, пользуется каждый день, на GitHub, опубликовано с разрешения. {source}",
   "review.source": "Источник",
-  "review.secondCredit": "{author}, пользуется каждый день",
 
   "get.eyebrow": "Скачать",
   "get.title": "Обе части — из выпуска {version}.",

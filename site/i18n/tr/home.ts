@@ -222,10 +222,7 @@ const home = {
     "2,4 GHz Wi-Fi’deki bir telefon (Samsung Galaxy M42 5G, Android 13), Windows 11’li bir bilgisayar, 5.6.1 test sürümü, 24 Aralık 2026. Sizin cihazlarınızda ve ağınızda değerler farklı olacaktır.",
   "review.label": "Bir kullanıcıdan",
   "review.stars": "5 üzerinden 5",
-  "review.credit":
-    "{author}, her gün kullanan bir kullanıcı, GitHub’da, izniyle paylaşıldı. {source}",
   "review.source": "Kaynak",
-  "review.secondCredit": "{author}, her gün kullanan bir kullanıcı",
 
   "get.eyebrow": "Edinin",
   "get.title": "Her iki uygulama da {version} sürümünden.",

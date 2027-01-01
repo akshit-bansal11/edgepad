@@ -222,10 +222,7 @@ const home = {
     "2.4 GHzのWi-Fiに接続したスマホ1台（Samsung Galaxy M42 5G、Android 13）、Windows 11のノートPC1台、5.6.1のテストビルド、2026年12月24日。お使いの機器やWi-Fiでは値が変わります。",
   "review.label": "ユーザーの声",
   "review.stars": "5点満点中5点",
-  "review.credit":
-    "{author}（毎日利用しているユーザー。GitHubより、許可を得て掲載）。{source}",
   "review.source": "出典",
-  "review.secondCredit": "{author}（毎日利用しているユーザー）",
 
   "get.eyebrow": "入手する",
   "get.title": "スマホ版とノートPC版、どちらもリリース{version}で。",

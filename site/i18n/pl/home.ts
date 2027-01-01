@@ -222,10 +222,7 @@ const home = {
     "Jeden telefon (Samsung Galaxy M42 5G, Android 13) w sieci Wi-Fi 2,4 GHz, jeden laptop z Windows 11, testowa wersja 5.6.1, 24 grudnia 2026. Na Twoich urządzeniach i w Twojej sieci będzie inaczej.",
   "review.label": "Opinia użytkownika",
   "review.stars": "5 na 5",
-  "review.credit":
-    "{author}, korzysta codziennie, na GitHubie, udostępnione za zgodą. {source}",
   "review.source": "Źródło",
-  "review.secondCredit": "{author}, korzysta codziennie",
 
   "get.eyebrow": "Pobierz",
   "get.title": "Obie aplikacje z wydania {version}.",

@@ -221,10 +221,7 @@ const home = {
     "2.4 GHz Wi-Fi에 연결한 휴대전화 한 대(Samsung Galaxy M42 5G, Android 13), Windows 11 노트북 한 대, 5.6.1 테스트 빌드, 2026년 12월 24일. 기기와 Wi-Fi에 따라 달라져요.",
   "review.label": "사용자 후기",
   "review.stars": "5점 만점에 5점",
-  "review.credit":
-    "매일 사용하는 {author} 님이 GitHub에서 공유를 허락한 후기예요. {source}",
   "review.source": "출처",
-  "review.secondCredit": "매일 사용하는 {author} 님",
 
   "get.eyebrow": "다운로드",
   "get.title": "두 앱 모두 릴리스 {version}에서 받으세요.",

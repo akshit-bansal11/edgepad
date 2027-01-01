@@ -221,10 +221,7 @@ const home = {
     "2.4 GHz वाई-फ़ाई पर एक फ़ोन (Samsung Galaxy M42 5G, Android 13), एक Windows 11 लैपटॉप, 5.6.1 का टेस्ट बिल्ड, 24 दिसंबर 2026. आपके डिवाइस और वाई-फ़ाई पर आंकड़े अलग होंगे.",
   "review.label": "एक उपयोगकर्ता की ओर से",
   "review.stars": "5 में से 5",
-  "review.credit":
-    "{author}, रोज़ इस्तेमाल करने वाले उपयोगकर्ता, GitHub पर, अनुमति से साझा किया गया. {source}",
   "review.source": "स्रोत",
-  "review.secondCredit": "{author}, रोज़ इस्तेमाल करने वाले उपयोगकर्ता",
 
   "get.eyebrow": "डाउनलोड करें",
   "get.title": "दोनों हिस्से, रिलीज़ {version} से.",

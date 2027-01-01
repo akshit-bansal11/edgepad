@@ -222,9 +222,7 @@ const home = {
     "هاتف واحد (Samsung Galaxy M42 5G، Android 13) على Wi-Fi بتردد 2.4 GHz، ولابتوب واحد يعمل بـWindows 11، وإصدار تجريبي 5.6.1، في 24 ديسمبر 2026. ستختلف النتائج مع أجهزتك وشبكتك.",
   "review.label": "من أحد المستخدمين",
   "review.stars": "5 من 5",
-  "review.credit": "من {author}، وهو مستخدم يومي، على GitHub، منشور بإذن. {source}",
   "review.source": "المصدر",
-  "review.secondCredit": "من {author}، وهو مستخدم يومي",
 
   "get.eyebrow": "الحصول عليه",
   "get.title": "كلا النصفين، من الإصدار {version}.",

@@ -217,9 +217,7 @@ const home = {
     "一部手机（Samsung Galaxy M42 5G，Android 13，使用 2.4 GHz Wi-Fi）、一台 Windows 11 笔记本电脑、5.6.1 测试版本，2026 年 12 月 24 日。你的设备和 Wi-Fi 结果会有所不同。",
   "review.label": "用户评价",
   "review.stars": "满分 5 星",
-  "review.credit": "{author}，日常用户，来自 GitHub，已获授权分享。{source}",
   "review.source": "来源",
-  "review.secondCredit": "{author}，日常用户",
 
   "get.eyebrow": "下载安装",
   "get.title": "手机端与电脑端，均来自 {version} 版本。",
