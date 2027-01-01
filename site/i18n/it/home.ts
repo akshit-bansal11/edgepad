@@ -204,7 +204,7 @@ const home = {
   "limits.all": "Ogni limite noto, elencato",
 
   "proof.eyebrow": "Prove",
-  "proof.title": "La recensione di un utente e un video.",
+  "proof.title": "Le parole di due utenti e un video.",
   "proof.video": "Video su YouTube",
   "proof.videoLanguage": "In portoghese",
   "proof.numbers": "Numeri misurati",
@@ -225,6 +225,7 @@ const home = {
   "review.credit":
     "{author}, che la usa ogni giorno, su GitHub, condiviso con permesso. {source}",
   "review.source": "Fonte",
+  "review.secondCredit": "{author}, che la usa ogni giorno",
 
   "get.eyebrow": "Scarica",
   "get.title": "Entrambe le metà, dalla versione {version}.",

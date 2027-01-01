@@ -200,7 +200,7 @@ const home = {
   "limits.all": "查看所有已知限制",
 
   "proof.eyebrow": "实证",
-  "proof.title": "一条用户评价和一段视频。",
+  "proof.title": "两位用户的话和一段视频。",
   "proof.video": "YouTube 视频",
   "proof.videoLanguage": "葡萄牙语",
   "proof.numbers": "实测数据",
@@ -219,6 +219,7 @@ const home = {
   "review.stars": "满分 5 星",
   "review.credit": "{author}，日常用户，来自 GitHub，已获授权分享。{source}",
   "review.source": "来源",
+  "review.secondCredit": "{author}，日常用户",
 
   "get.eyebrow": "下载安装",
   "get.title": "手机端与电脑端，均来自 {version} 版本。",

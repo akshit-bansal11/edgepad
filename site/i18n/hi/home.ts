@@ -203,7 +203,7 @@ const home = {
   "limits.all": "हर ज्ञात सीमा, लेबल के साथ",
 
   "proof.eyebrow": "प्रमाण",
-  "proof.title": "एक उपयोगकर्ता की समीक्षा और एक वीडियो.",
+  "proof.title": "दो उपयोगकर्ताओं की बात और एक वीडियो.",
   "proof.video": "YouTube पर वीडियो",
   "proof.videoLanguage": "पुर्तगाली में",
   "proof.numbers": "नापे गए आंकड़े",
@@ -224,6 +224,7 @@ const home = {
   "review.credit":
     "{author}, रोज़ इस्तेमाल करने वाले उपयोगकर्ता, GitHub पर, अनुमति से साझा किया गया. {source}",
   "review.source": "स्रोत",
+  "review.secondCredit": "{author}, रोज़ इस्तेमाल करने वाले उपयोगकर्ता",
 
   "get.eyebrow": "डाउनलोड करें",
   "get.title": "दोनों हिस्से, रिलीज़ {version} से.",

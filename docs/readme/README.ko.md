@@ -123,6 +123,10 @@ Edgepad가 만들어지는 책상이에요. 키보드 위 거치대에 세워 �
 >
 > ★★★★★ 5/5 — [@HaujetZhao](https://github.com/HaujetZhao), a daily user ([source](https://github.com/akshit-bansal11/edgepad/issues/63#issuecomment-6854915197))
 
+> Thanks, this is a good app. My laptop keyboard died and this is now the only way I can use my PC, so I'm in it every day. I was going to make my own app for copying between my phone and PC. Luckily I don't have to. You are way better than Unified Remote.
+>
+> — Nitesh ([@nitesh28688](https://github.com/nitesh28688)), a daily user
+
 2026년 12월 24일, Samsung Galaxy M42 5G(Android 13) 1대와 Windows 11 노트북 1대, 5.6.1 테스트 빌드로 측정. 휴대폰은 2.4 GHz Wi-Fi.
 
 | | USB | Wi-Fi | Bluetooth |
