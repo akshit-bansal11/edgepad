@@ -661,7 +661,7 @@
   <string name="whats_new_title">Novidades</string>
   <string name="whats_new_done">Fechar</string>
   <string name="whats_new_600_screens">Veja a tela do notebook no celular, ou a tela do celular em um notebook Windows.</string>
-  <string name="whats_new_600_webcam">Use o celular como webcam no Windows 11.</string>
+  <string name="whats_new_600_webcam">Use o celular como webcam no Windows 10/11.</string>
   <string name="whats_new_600_gamepads">Dois celulares podem ser dois gamepads no Windows e no Linux.</string>
   <string name="whats_new_600_transfers">Os arquivos são transferidos mais rápido por Wi-Fi e USB.</string>
   <string name="whats_new_600_settings">Todas as configurações ficam em um só lugar, com busca.</string>

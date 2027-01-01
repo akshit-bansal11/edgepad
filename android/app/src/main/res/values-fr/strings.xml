@@ -661,7 +661,7 @@
   <string name="whats_new_title">Nouveautés</string>
   <string name="whats_new_done">Fermer</string>
   <string name="whats_new_600_screens">Voyez l’écran de votre ordinateur sur le téléphone, ou celui du téléphone sur un ordinateur Windows.</string>
-  <string name="whats_new_600_webcam">Utilisez votre téléphone comme webcam sous Windows 11.</string>
+  <string name="whats_new_600_webcam">Utilisez votre téléphone comme webcam sous Windows 10/11.</string>
   <string name="whats_new_600_gamepads">Deux téléphones peuvent servir de deux manettes sous Windows et Linux.</string>
   <string name="whats_new_600_transfers">Les fichiers sont transférés plus vite en Wi-Fi et en USB.</string>
   <string name="whats_new_600_settings">Tous les réglages sont au même endroit, avec une recherche.</string>

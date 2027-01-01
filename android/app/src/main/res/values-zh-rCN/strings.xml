@@ -627,7 +627,7 @@
   <string name="whats_new_title">新功能</string>
   <string name="whats_new_done">关闭</string>
   <string name="whats_new_600_screens">在手机上查看电脑屏幕，或在 Windows 电脑上查看手机屏幕。</string>
-  <string name="whats_new_600_webcam">在 Windows 11 上把手机当作网络摄像头。</string>
+  <string name="whats_new_600_webcam">在 Windows 10/11 上把手机当作网络摄像头。</string>
   <string name="whats_new_600_gamepads">在 Windows 和 Linux 上，两部手机可以当作两个手柄。</string>
   <string name="whats_new_600_transfers">通过 Wi-Fi 和 USB 传输文件更快了。</string>
   <string name="whats_new_600_settings">所有设置集中在一处，并支持搜索。</string>

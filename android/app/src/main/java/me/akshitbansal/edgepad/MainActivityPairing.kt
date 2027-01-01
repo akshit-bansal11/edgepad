@@ -92,16 +92,7 @@ internal fun MainActivity.refreshPicker() {
     if (!permissionPending && !askedLocalNetwork && LocalNetwork.required && !LocalNetwork.granted(this)) {
         askLocalNetwork()
     }
-    val rows =
-        mergedRows(
-            laptopRows(
-                remembered,
-                manager.laptops,
-                shown.map { it.address to nameOf(it) },
-                mergeFound(wifiFound + usbFound),
-            ),
-            selected,
-        )
+    val rows = deviceRows(shown)
     picker.setScanning(rows.isEmpty() && probe != null)
     // Until a sweep has finished, the cable and tethering are asked for here: the first drawing knows, and the note
     // over the list does not come in later and push the rows down.
@@ -215,6 +206,18 @@ internal fun MainActivity.refreshPicker() {
     picker.setStatus(if (rows.isEmpty()) sweepStatus() else "")
     picker.setUpdate(if (updateAvailable()) settings.latestVersion else null)
 }
+
+/** The merged rows Devices shows over [paired], which Settings counts too, so the two agree. */
+internal fun MainActivity.deviceRows(paired: List<BluetoothDevice>): List<LaptopRow> =
+    mergedRows(
+        laptopRows(
+            saved,
+            manager.laptops,
+            paired.map { it.address to nameOf(it) },
+            mergeFound(wifiFound + usbFound),
+        ),
+        selected,
+    )
 
 /**
  * Where the last sweep looked and found nothing, in plain words. Shown only when no laptop is listed: a list with

@@ -678,7 +678,7 @@
   <string name="whats_new_title">Что нового</string>
   <string name="whats_new_done">Закрыть</string>
   <string name="whats_new_600_screens">Смотрите экран ноутбука на телефоне или экран телефона на ноутбуке с Windows.</string>
-  <string name="whats_new_600_webcam">Используйте телефон как веб-камеру в Windows 11.</string>
+  <string name="whats_new_600_webcam">Используйте телефон как веб-камеру в Windows 10/11.</string>
   <string name="whats_new_600_gamepads">Два телефона могут быть двумя геймпадами в Windows и Linux.</string>
   <string name="whats_new_600_transfers">Файлы быстрее передаются по Wi-Fi и USB.</string>
   <string name="whats_new_600_settings">Все настройки в одном месте, с поиском.</string>

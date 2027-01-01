@@ -638,7 +638,7 @@
   <string name="whats_new_title">Yenilikler</string>
   <string name="whats_new_done">Kapat</string>
   <string name="whats_new_600_screens">Bilgisayarının ekranını telefonda, telefonunun ekranını Windows bilgisayarda gör.</string>
-  <string name="whats_new_600_webcam">Windows 11’de telefonunu web kamerası olarak kullan.</string>
+  <string name="whats_new_600_webcam">Windows 10/11’de telefonunu web kamerası olarak kullan.</string>
   <string name="whats_new_600_gamepads">Windows ve Linux’ta iki telefon iki oyun kumandası olabilir.</string>
   <string name="whats_new_600_transfers">Dosyalar Wi-Fi ve USB ile daha hızlı aktarılır.</string>
   <string name="whats_new_600_settings">Tüm ayarlar tek yerde, aramayla birlikte.</string>

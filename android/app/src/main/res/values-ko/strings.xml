@@ -613,7 +613,7 @@
   <string name="whats_new_title">새로운 기능</string>
   <string name="whats_new_done">닫기</string>
   <string name="whats_new_600_screens">휴대전화에서 노트북 화면을, Windows 노트북에서 휴대전화 화면을 볼 수 있어요.</string>
-  <string name="whats_new_600_webcam">Windows 11에서 휴대전화를 웹캠으로 사용하세요.</string>
+  <string name="whats_new_600_webcam">Windows 10/11에서 휴대전화를 웹캠으로 사용하세요.</string>
   <string name="whats_new_600_gamepads">Windows와 Linux에서 휴대전화 두 대를 게임패드 두 개로 쓸 수 있어요.</string>
   <string name="whats_new_600_transfers">Wi-Fi와 USB에서 파일 전송이 더 빨라졌어요.</string>
   <string name="whats_new_600_settings">모든 설정이 한곳에 있고 검색도 할 수 있어요.</string>

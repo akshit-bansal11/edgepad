@@ -659,7 +659,7 @@
   <string name="whats_new_title">What’s new</string>
   <string name="whats_new_done">Close</string>
   <string name="whats_new_600_screens">See your laptop’s screen on the phone, or your phone’s screen on a Windows laptop.</string>
-  <string name="whats_new_600_webcam">Use your phone as a webcam on Windows 11.</string>
+  <string name="whats_new_600_webcam">Use your phone as a webcam on Windows 10/11.</string>
   <string name="whats_new_600_gamepads">Two phones can be two gamepads on Windows and Linux.</string>
   <string name="whats_new_600_transfers">Files move faster over Wi-Fi and USB.</string>
   <string name="whats_new_600_settings">All settings are in one place, with a search.</string>
