@@ -72,6 +72,7 @@ export function SiteHeader({
   const other = docs ? home : localeHref(lang, "/docs");
   // The landing page's own anchors. The docs page uses NAV instead.
   const landingLinks = [
+    { href: localeHref(lang, "/#try"), label: t["header.try"] },
     { href: localeHref(lang, "/#features"), label: t["header.features"] },
     { href: localeHref(lang, "/#how"), label: t["header.how"] },
     { href: get, label: t["header.get"] },
@@ -96,7 +97,7 @@ export function SiteHeader({
         <div
           className={cn(
             "mx-auto flex h-16 items-center gap-1.5 px-4 sm:gap-2 md:gap-3 md:px-6",
-            docs ? "max-w-[90rem]" : "max-w-[80rem]",
+            docs ? "max-w-[90rem]" : "md:px-[clamp(1.5rem,4vw,5rem)]",
           )}
         >
           <Link
@@ -107,7 +108,9 @@ export function SiteHeader({
             )}
           >
             <EdgepadLogo className="size-7 shrink-0" />
-            <span translate="no">Edgepad</span>
+            <span translate="no" className="max-[359px]:sr-only">
+              Edgepad
+            </span>
             {docs ? (
               <span className="text-dim hidden text-[0.9375rem] font-bold sm:inline">
                 {t["header.docsBadge"]}

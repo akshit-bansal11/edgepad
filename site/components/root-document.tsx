@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import { JetBrains_Mono, Lato } from "next/font/google";
-import { MotionProvider } from "@/components/motion-provider";
 import { ThemeProvider } from "@/components/theme-provider";
 import { getDictionary } from "@/i18n/dictionaries";
 import { LANGUAGES, type Lang } from "@/i18n/languages";
@@ -89,7 +88,7 @@ export function RootDocument({
           enableSystem
           disableTransitionOnChange
         >
-          <MotionProvider>{children}</MotionProvider>
+          {children}
         </ThemeProvider>
       </body>
     </html>
