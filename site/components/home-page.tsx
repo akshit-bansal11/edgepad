@@ -313,7 +313,7 @@ export function HomePage({ lang }: { lang: Lang }) {
       id: "reddit",
       stars: false,
       quote:
-        "Thanks, this is a good app. My laptop keyboard died and this is now the only way I can use my PC, so I'm in it every day.",
+        "Thanks, this is a good app. My laptop keyboard died and this is now the only way I can use my PC, so I'm in it every day. I was going to make my own app for copying between my phone and PC. Luckily I don't have to. You are way better than Unified Remote.",
       credit: t["review.redditCredit"],
     },
   ];
