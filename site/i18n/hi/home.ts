@@ -253,8 +253,7 @@ const home = {
   "feature.autoKeyboard.body":
     "ट्रैकपैड से लैपटॉप के किसी टेक्स्ट बॉक्स पर क्लिक करें, कीबोर्ड खुल जाएगा.",
   "feature.keyboardPad.title": "कीबोर्ड और ट्रैकपैड साथ-साथ",
-  "feature.keyboardPad.body":
-    "कुंजियों के बगल में ट्रैकपैड, या सीधे पकड़े टैबलेट पर उनके नीचे.",
+  "feature.keyboardPad.body": "कुंजियों के बगल में ट्रैकपैड, या सीधे पकड़े टैबलेट पर उनके नीचे.",
   "feature.dialStyles.title": "डायल का ढंग",
   "feature.dialStyles.body": "कोने, खड़ा, आड़ा या सभी 8.",
 } satisfies Record<keyof typeof en, string>;
