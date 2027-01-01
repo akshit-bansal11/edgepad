@@ -65,16 +65,24 @@ export function RevealObserver() {
     }
     if (still) return () => seen.disconnect();
 
+    // Bending what is behind a pane is Chromium only, and not for a small machine.
+    if ("userAgentData" in navigator && navigator.hardwareConcurrency > 4) {
+      document.documentElement.dataset.refract = "";
+    }
+
     const scenes = [...document.querySelectorAll<HTMLElement>("[data-scroll]")];
     let frame = 0;
     const measure = () => {
       for (const el of scenes) {
         const rail = el.querySelector<HTMLElement>("[data-rail]");
         if (!rail) continue;
-        // A short window has no room to pin a section: it scrolls sideways by hand.
-        const travel = rail.scrollWidth - rail.clientWidth;
-        const pin =
-          window.innerHeight >= 540 && (el.dataset.pinned === "" || travel > 0);
+        // Pinned only if heading and cards fit the window whole; else it swipes.
+        const hold = rail.parentElement;
+        // The decoration hangs outside the flow and takes no room.
+        const need = [
+          ...(hold?.querySelectorAll(":scope > :not([aria-hidden])") ?? []),
+        ].reduce((sum, child) => sum + (child as HTMLElement).offsetHeight, 0);
+        const pin = need + 16 <= window.innerHeight - 64;
         el.toggleAttribute("data-pinned", pin);
         if (pin) {
           const width = rail.scrollWidth - document.documentElement.clientWidth;

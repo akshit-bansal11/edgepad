@@ -175,6 +175,30 @@ const FILTERS = [
 const CORE = FEATURES.filter((feature) => feature.art !== null);
 const REST = FEATURES.filter((feature) => feature.art === null);
 
+/** The panes beside the headline: where each hangs, how far it drifts, how it leans. */
+const FLOATS = [
+  {
+    id: "dials",
+    Icon: Gauge,
+    style: { left: "7%", top: "24%", "--z": "40px", "--r": "-6deg" },
+  },
+  {
+    id: "files",
+    Icon: Send,
+    style: { left: "12%", top: "58%", "--z": "22px", "--r": "4deg" },
+  },
+  {
+    id: "screens",
+    Icon: MonitorSmartphone,
+    style: { right: "7%", top: "30%", "--z": "30px", "--r": "5deg" },
+  },
+  {
+    id: "keyboard",
+    Icon: Keyboard,
+    style: { right: "13%", top: "64%", "--z": "48px", "--r": "-4deg" },
+  },
+] as const;
+
 const PLATFORMS = ["Android", "Windows", "macOS", "Linux"];
 
 const FILE_LINK = "font-bold underline break-words";
@@ -471,11 +495,50 @@ export function HomePage({ lang }: { lang: Lang }) {
       <div className="progress" aria-hidden />
       <LegacyHashRedirect from="landing" docsPath={docs()} />
       <RevealObserver />
-      <SiteHeader lang={lang} />
+      <SiteHeader lang={lang} glass />
+      {/* The lens the glass panes bend the page through. */}
+      <svg aria-hidden="true" className="absolute size-0">
+        <filter
+          id="liquid"
+          x="0"
+          y="0"
+          width="100%"
+          height="100%"
+          colorInterpolationFilters="sRGB"
+        >
+          <feImage
+            href="/liquid-map.svg"
+            x="0"
+            y="0"
+            width="100%"
+            height="100%"
+            preserveAspectRatio="none"
+            result="map"
+          />
+          <feDisplacementMap
+            in="SourceGraphic"
+            in2="map"
+            scale="40"
+            xChannelSelector="R"
+            yChannelSelector="G"
+          />
+        </filter>
+      </svg>
 
       <main id="main" className="scroll-mt-16">
         {/* The headline is never faded in: it is the largest paint. */}
-        <section className="hero isolate" data-tilt>
+        <section className="hero bg-grid bg-beam isolate" data-tilt>
+          {FLOATS.map(({ Icon, id, style }) => (
+            <span
+              key={id}
+              aria-hidden
+              className="float glass glass-lens"
+              style={style as React.CSSProperties}
+            >
+              <Icon />
+              {t[`feature.${id}.title`]}
+            </span>
+          ))}
           <div className="rings" aria-hidden>
             <svg
               aria-hidden="true"
@@ -622,7 +685,8 @@ export function HomePage({ lang }: { lang: Lang }) {
         </section>
 
         <section id="features" className="rail-pin bg-band" data-scroll="pin">
-          <div className="rail-hold py-14">
+          <div className="rail-hold bg-grid bg-beam py-4">
+            <i aria-hidden className="deco deco-end" />
             <div className={WRAP}>
               <h2 className={H2}>{t["features.title"]}</h2>
               <p className={LEDE}>{t["features.lede"]}</p>
@@ -632,7 +696,7 @@ export function HomePage({ lang }: { lang: Lang }) {
                 <li
                   key={id}
                   style={{ "--n": index } as React.CSSProperties}
-                  className="feature card"
+                  className="feature card glass"
                 >
                   <FeatureText
                     Icon={Icon}
@@ -647,9 +711,13 @@ export function HomePage({ lang }: { lang: Lang }) {
           </div>
         </section>
 
-        <section className={cn(SECTION, "features")}>
+        <section className={cn(SECTION, "features bg-dots")}>
+          <i aria-hidden className="deco deco-start" />
           <div className={WRAP}>
-            <fieldset className="filters flex flex-wrap gap-2" data-reveal="">
+            <fieldset
+              className="filters glass glass-lens mx-auto flex w-fit max-w-full flex-wrap gap-2 rounded-3xl p-2"
+              data-reveal=""
+            >
               <legend className="sr-only">{t["filter.label"]}</legend>
               {FILTERS.map(([value, label]) => (
                 <label key={value} className="pill">
@@ -687,7 +755,8 @@ export function HomePage({ lang }: { lang: Lang }) {
         </section>
 
         {/* How it works */}
-        <section id="how" className={SECTION}>
+        <section id="how" className={cn(SECTION, "bg-grid bg-beam")}>
+          <i aria-hidden className="deco deco-end" />
           <div className={WRAP}>
             <h2 className={H2} data-reveal="">
               {t["how.title"]}
@@ -743,7 +812,7 @@ export function HomePage({ lang }: { lang: Lang }) {
                   data-reveal=""
                   data-tilt
                   style={{ "--i": index } as React.CSSProperties}
-                  className="card card-lift p-6 md:p-8"
+                  className="card card-lift glass p-6 md:p-8"
                 >
                   <span
                     aria-hidden
@@ -773,7 +842,8 @@ export function HomePage({ lang }: { lang: Lang }) {
         {/* Two users' words, quoted verbatim and given with permission, and another
             channel's video as a plain link, so the page loads nothing from YouTube. The
             quotes and the video's title stay in English. No review structured data. */}
-        <section id="proof" className={cn(SECTION, "bg-band")}>
+        <section id="proof" className={cn(SECTION, "bg-band bg-beam")}>
+          <i aria-hidden className="deco deco-start" />
           <div className={WRAP}>
             <h2 className={H2} data-reveal="">
               {t["proof.title"]}
@@ -887,7 +957,10 @@ export function HomePage({ lang }: { lang: Lang }) {
                 {TRANSPORTS.map((id) => {
                   const { name, value, range, note } = response[id];
                   return (
-                    <div key={id} className="card card-lift flex flex-col p-6 md:p-10">
+                    <div
+                      key={id}
+                      className="card card-lift glass flex flex-col p-6 md:p-10"
+                    >
                       <dt className="order-2 mt-3 text-xl font-bold">{name}</dt>
                       <dd className="text-primary order-1 text-[clamp(2.75rem,5vw,4.5rem)] leading-none font-black tracking-[-0.03em]">
                         <bdi dir="ltr" data-count={Number.parseInt(value, 10)}>
@@ -925,7 +998,8 @@ export function HomePage({ lang }: { lang: Lang }) {
         </section>
 
         {/* The developer's own desk. The monitor and laptop screens are blurred in the photo on purpose. */}
-        <section id="setup" className={SECTION}>
+        <section id="setup" className={cn(SECTION, "bg-dots")}>
+          <i aria-hidden className="deco deco-end" />
           <div className={WRAP}>
             <h2 className={H2} data-reveal="">
               {t["setup.title"]}
@@ -988,7 +1062,7 @@ export function HomePage({ lang }: { lang: Lang }) {
         </section>
 
         {/* Get it */}
-        <section id="get" className={cn(SECTION, "deep")}>
+        <section id="get" className={cn(SECTION, "deep bg-grid bg-beam")}>
           <div className={WRAP}>
             <h2 className={H2} data-reveal="">
               {fill(t["get.title"], { version: RELEASE_VERSION })}
@@ -997,7 +1071,7 @@ export function HomePage({ lang }: { lang: Lang }) {
 
             <div className="mt-10 grid items-start gap-4 md:grid-cols-2">
               {INSTALL.map(({ half, action, download, portable, steps }) => (
-                <div key={half} data-reveal="" className="card p-6 md:p-10">
+                <div key={half} data-reveal="" className="card glass p-6 md:p-10">
                   <h3 className="text-xl font-black">{t[`get.${half}`]}</h3>
                   <p className="text-dim mt-1 text-sm">
                     <bdi>{t[`get.${half}Requirement`]}</bdi>

@@ -11,10 +11,24 @@
   width: 100%;
 }
 .demo-laptop {
-  max-width: min(32rem, 66svh);
+  max-width: min(100%, 30rem, 44svh);
 }
 .demo-phone {
-  max-width: min(76rem, 150svh);
+  max-width: min(100%, 100svh);
+}
+@media (min-width: 64rem) {
+  .demo {
+    grid-template-columns: minmax(0, 0.64fr) minmax(0, 1fr);
+    align-items: center;
+    column-gap: clamp(1rem, 2.5vw, 2.5rem);
+  }
+  .demo-laptop,
+  .demo-phone {
+    max-width: min(100%, 60rem);
+  }
+  .demo-foot {
+    grid-column: 1 / -1;
+  }
 }
 .demo-foot {
   display: flex;
@@ -435,7 +449,8 @@
 .phone-screen {
   container-type: inline-size;
   position: relative;
-  aspect-ratio: 9 / 16;
+  /* Upright: short enough that the laptop stays in view above it. */
+  height: clamp(26rem, calc(100svh - 4rem - 75vw), 34rem);
   overflow: hidden;
   border-radius: 1.8rem;
   background: linear-gradient(#0f1114, #23272e);
@@ -469,8 +484,10 @@
   .pad-ask {
     display: block;
     position: absolute;
-    top: 38%;
+    top: 6rem;
     left: 50%;
+    max-width: 60%;
+    width: max-content;
     translate: -50% 0;
     min-height: 2.75rem;
     padding-inline: 1rem;
@@ -478,8 +495,8 @@
     background: var(--blue);
     color: var(--on-blue);
     font-weight: 700;
-    white-space: nowrap;
-    z-index: 1;
+    line-height: 1.2;
+    z-index: 2;
   }
 }
 .pad-touch {
@@ -515,11 +532,10 @@
 }
 .tools {
   position: absolute;
-  top: 7rem;
+  top: 3rem;
   left: 50%;
   translate: -50% 0;
   display: flex;
-  gap: 0.25rem;
 }
 .tool {
   display: grid;
@@ -536,6 +552,7 @@
   color: var(--blue);
 }
 .clock {
+  display: none;
   position: absolute;
   inset: 10rem 0 auto;
   text-align: center;
@@ -554,7 +571,7 @@
 .media {
   position: absolute;
   left: 50%;
-  bottom: 22%;
+  top: 9.25rem;
   translate: -50% 0;
   width: min(90%, 22rem);
   display: grid;
@@ -624,7 +641,7 @@
 
 .dial {
   position: absolute;
-  width: 8rem;
+  width: 7rem;
   aspect-ratio: 270 / 330;
   touch-action: none;
   cursor: grab;
@@ -747,6 +764,7 @@
     box-shadow: 0 0 0 2px #05070a;
   }
   .phone-screen {
+    height: auto;
     aspect-ratio: 20 / 9;
     border-radius: 2.8% / 6.2%;
     font-size: 1.4cqw;
@@ -769,6 +787,7 @@
     font-size: 1.5cqw;
   }
   .clock {
+    display: block;
     inset-block-start: 10cqw;
     font-size: 3.6cqw;
   }
@@ -851,6 +870,7 @@
     color: var(--blue);
   }
   .media {
+    top: auto;
     bottom: 2.6cqw;
     width: 29cqw;
     gap: 1.6cqw;
@@ -1146,5 +1166,20 @@
   }
   .player i {
     animation: none !important;
+  }
+}
+
+/* The narrowest phones: the buttons close up so they clear the dial numbers. */
+@media (max-width: 22.4rem) {
+  .tool {
+    width: 2.3rem;
+  }
+  .dial[data-corner="0"] .dial-label,
+  .dial[data-corner="3"] .dial-label {
+    left: 13%;
+  }
+  .dial[data-corner="1"] .dial-label,
+  .dial[data-corner="2"] .dial-label {
+    right: 13%;
   }
 }

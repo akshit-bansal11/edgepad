@@ -97,7 +97,7 @@ export function PhoneDemo({ text }: { text: DemoText }) {
         <Phone state={state} update={update} text={text} onMove={move} onLaser={aim} />
         <figcaption className="sr-only">{text["try.phone"]}</figcaption>
       </figure>
-      <div className="demo-foot">
+      <div className="demo-foot glass rounded-3xl px-5 py-3">
         <p>{text["try.hint"]}</p>
         <button type="button" className="pill press" onClick={reset}>
           <RotateCcw aria-hidden="true" className="size-3.5" />

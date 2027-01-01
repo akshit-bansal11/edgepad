@@ -275,8 +275,17 @@
 .rail-pin[data-pinned] .rail > li {
   transform: rotateY(calc((var(--n) - var(--p, 0) * 5) * -7deg));
 }
-.rail-pin[data-pinned] .rail .art {
-  height: clamp(7rem, 22svh, 12rem);
+.rail .art {
+  height: clamp(5rem, 14svh, 10rem);
+}
+.rail-pin[data-pinned] > .rail-hold {
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 var(--gutter),
+    #000 calc(100% - var(--gutter)),
+    transparent
+  );
 }
 
 /* The hero's words rise once; translate only, so the largest paint is not delayed. */
@@ -611,4 +620,172 @@ html[data-intro="seen"] .rise {
   .wire i {
     display: none;
   }
+}
+
+/* ---------- Liquid glass ---------- */
+/*
+  The pane is a layer behind the content, so it never traps a menu. Blur and a lit rim
+  everywhere; where the browser can, the lens panes also bend what is behind them
+  through the #liquid filter on the page.
+*/
+.glass {
+  position: relative;
+  isolation: isolate;
+  background: transparent;
+  border: 1px solid color-mix(in srgb, var(--ink) 11%, transparent);
+  box-shadow:
+    inset 1px 1px 0 rgb(255 255 255 / 0.22),
+    inset -1px -1px 0 rgb(255 255 255 / 0.08),
+    0 14px 34px -18px rgb(0 0 0 / 0.45);
+}
+.glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background:
+    radial-gradient(
+      90% 120% at calc(30% + var(--mx, 0) * 90%) calc(var(--my, 0) * 90%),
+      rgb(255 255 255 / 0.13),
+      transparent 60%
+    ),
+    color-mix(in srgb, var(--card) 58%, transparent);
+  backdrop-filter: blur(14px) saturate(180%);
+}
+html[data-refract] .glass-lens::before {
+  background: color-mix(in srgb, var(--card) 38%, transparent);
+  backdrop-filter: url(#liquid) blur(5px) saturate(180%);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass::before {
+    background: var(--card) !important;
+    backdrop-filter: none !important;
+  }
+}
+
+/* Panes that float at the sides of the hero, each at its own depth. */
+.float {
+  display: none;
+}
+@media (min-width: 80rem) {
+  .float {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    border-radius: 999px;
+    padding: 0.8rem 1.1rem;
+    font-size: 0.875rem;
+    font-weight: 700;
+    translate: calc(var(--mx, 0) * var(--z) * -1) calc(var(--my, 0) * var(--z) * -1);
+    rotate: var(--r);
+    transition: translate 300ms var(--ease-out);
+    animation: bob 7s var(--ease-move) infinite alternate;
+  }
+  .float > svg {
+    width: 1.25rem;
+    height: 1.25rem;
+    color: var(--blue);
+  }
+}
+@keyframes bob {
+  to {
+    transform: translateY(-14px);
+  }
+}
+
+/* ---------- Backgrounds: the app's own grid, dots, rulers and light ---------- */
+.bg-grid,
+.bg-dots,
+.bg-beam {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+}
+.bg-grid::before,
+.bg-dots::before,
+.bg-beam::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+}
+.bg-grid::before {
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--ink) 7%, transparent) 1px, transparent 1px),
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--ink) 7%, transparent) 1px,
+      transparent 1px
+    );
+  background-size: 3.5rem 3.5rem;
+  background-position: center;
+  mask-image: radial-gradient(75% 70% at 50% 40%, #000, transparent);
+}
+.bg-dots::before {
+  background-image: radial-gradient(
+    color-mix(in srgb, var(--ink) 18%, transparent) 1.2px,
+    transparent 1.6px
+  );
+  background-size: 1.75rem 1.75rem;
+  mask-image: linear-gradient(transparent, #000 20%, #000 80%, transparent);
+}
+.bg-beam::before {
+  background:
+    radial-gradient(
+      40rem 26rem at 12% 20%,
+      color-mix(in srgb, var(--blue) 24%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      36rem 30rem at 88% 75%,
+      color-mix(in srgb, var(--blue) 18%, transparent),
+      transparent 70%
+    );
+}
+/* A ruler ring hung off a side of a section. */
+.deco {
+  position: absolute;
+  z-index: -1;
+  width: clamp(16rem, 34vw, 36rem);
+  aspect-ratio: 1;
+  border-radius: 999px;
+  pointer-events: none;
+  background: repeating-conic-gradient(
+    color-mix(in srgb, var(--blue) 55%, transparent) 0 0.6deg,
+    transparent 0.6deg 4.5deg
+  );
+  mask-image: radial-gradient(closest-side, transparent 86%, #000 87% 99%, transparent);
+  animation: spin 120s linear infinite;
+}
+.deco-start {
+  top: -8rem;
+  inset-inline-start: -12rem;
+}
+.deco-end {
+  bottom: -9rem;
+  inset-inline-end: -12rem;
+  animation-direction: reverse;
+}
+@media (prefers-reduced-motion: reduce) {
+  .deco,
+  .float {
+    animation: none !important;
+  }
+}
+
+/* The nav pane stays milky enough to read over a large heading passing under it. */
+header .glass::before,
+html[data-refract] header .glass-lens::before {
+  background: color-mix(in srgb, var(--ground) 76%, transparent);
+}
+html[data-refract] header .glass-lens::before {
+  backdrop-filter: url(#liquid) blur(12px) saturate(180%);
+}
+
+/* Over the solid blue band a thin pane would wash the small print out. */
+.deep .glass::before {
+  background: color-mix(in srgb, var(--card) 92%, transparent);
 }
