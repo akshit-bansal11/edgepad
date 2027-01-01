@@ -2,7 +2,8 @@
 <resources>
   <string name="tile_label">Edgepad</string>
   <string name="tile_subtitle_off">Niet verbonden</string>
-  <string name="notice_play_pause">Afspelen of pauzeren</string>
+  <string name="notice_play">Afspelen</string>
+  <string name="notice_pause">Pauzeren</string>
   <string name="notice_volume_down">Zachter</string>
   <string name="notice_volume_up">Luider</string>
   <string name="controls_clipboard">Klembord</string>

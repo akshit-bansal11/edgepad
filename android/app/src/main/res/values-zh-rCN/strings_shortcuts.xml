@@ -2,7 +2,8 @@
 <resources>
   <string name="tile_label">Edgepad</string>
   <string name="tile_subtitle_off">未连接</string>
-  <string name="notice_play_pause">播放或暂停</string>
+  <string name="notice_play">播放</string>
+  <string name="notice_pause">暂停</string>
   <string name="notice_volume_down">调低音量</string>
   <string name="notice_volume_up">调高音量</string>
   <string name="controls_clipboard">剪贴板</string>

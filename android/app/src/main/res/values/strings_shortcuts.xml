@@ -2,7 +2,8 @@
 <resources>
   <string name="tile_label">Edgepad</string>
   <string name="tile_subtitle_off">Not connected</string>
-  <string name="notice_play_pause">Play or pause</string>
+  <string name="notice_play">Play</string>
+  <string name="notice_pause">Pause</string>
   <string name="notice_volume_down">Volume down</string>
   <string name="notice_volume_up">Volume up</string>
   <string name="controls_clipboard">Clipboard</string>

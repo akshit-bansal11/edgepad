@@ -2,7 +2,8 @@
 <resources>
   <string name="tile_label">Edgepad</string>
   <string name="tile_subtitle_off">Brak połączenia</string>
-  <string name="notice_play_pause">Odtwarzaj lub wstrzymaj</string>
+  <string name="notice_play">Odtwórz</string>
+  <string name="notice_pause">Wstrzymaj</string>
   <string name="notice_volume_down">Ciszej</string>
   <string name="notice_volume_up">Głośniej</string>
   <string name="controls_clipboard">Schowek</string>

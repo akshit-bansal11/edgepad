@@ -2,7 +2,8 @@
 <resources>
   <string name="tile_label">Edgepad</string>
   <string name="tile_subtitle_off">कनेक्ट नहीं है</string>
-  <string name="notice_play_pause">चलाएँ या रोकें</string>
+  <string name="notice_play">चलाएँ</string>
+  <string name="notice_pause">रोकें</string>
   <string name="notice_volume_down">आवाज़ कम</string>
   <string name="notice_volume_up">आवाज़ ज़्यादा</string>
   <string name="controls_clipboard">क्लिपबोर्ड</string>

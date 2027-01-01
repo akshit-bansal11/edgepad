@@ -2,6 +2,7 @@ package me.akshitbansal.edgepad.link
 
 import android.graphics.Bitmap
 import me.akshitbansal.edgepad.link.blob.MediaIconStore
+import me.akshitbansal.edgepad.protocol.ControlId
 import me.akshitbansal.edgepad.protocol.Feature
 
 /**
@@ -9,7 +10,7 @@ import me.akshitbansal.edgepad.protocol.Feature
  * connected beside it. [reconnecting] is a link that dropped and is being won back, with nothing connected, where the
  * notification says so instead of vanishing. [sharing] says clipboard sharing is live with the laptop it names, which
  * is the only time it has anything to say about what a tap sends. [playing] and [app] are what plays on that laptop and
- * in which app, empty for nothing, and [cover] its picture when the laptop sent one: the lock screen shows them. Data,
+ * in which app, empty for nothing, [isPlaying] whether it plays rather than stands paused, and [cover] its picture when the laptop sent one: the lock screen shows them. Data,
  * so a notification is only rewritten when this actually changed.
  */
 data class LinkNotice(
@@ -20,6 +21,7 @@ data class LinkNotice(
     val playing: String = "",
     val app: String = "",
     val cover: Bitmap? = null,
+    val isPlaying: Boolean = false,
 )
 
 /**
@@ -48,6 +50,7 @@ internal fun linkNotice(
         playing = state.nowPlaying,
         app = state.app,
         cover = state.mediaIcons.get(MediaIconStore.ARTWORK),
+        isPlaying = state.flag(ControlId.MEDIA_POSITION),
     )
 }
 

@@ -2,7 +2,8 @@
 <resources>
   <string name="tile_label">Edgepad</string>
   <string name="tile_subtitle_off">연결 안 됨</string>
-  <string name="notice_play_pause">재생 또는 일시정지</string>
+  <string name="notice_play">재생</string>
+  <string name="notice_pause">일시중지</string>
   <string name="notice_volume_down">볼륨 낮추기</string>
   <string name="notice_volume_up">볼륨 높이기</string>
   <string name="controls_clipboard">클립보드</string>

@@ -72,6 +72,7 @@ class LinkService : Service() {
                 intent.getBooleanExtra(EXTRA_SHARING, false),
                 intent.getStringExtra(EXTRA_PLAYING).orEmpty(),
                 intent.getStringExtra(EXTRA_APP).orEmpty(),
+                isPlaying = intent.getBooleanExtra(EXTRA_IS_PLAYING, false),
             )
         hold(build(this, notice), intent.getBooleanExtra(EXTRA_CAMERA, false))
         return START_NOT_STICKY
@@ -121,6 +122,7 @@ class LinkService : Service() {
         private const val EXTRA_SHARING = "sharing"
         private const val EXTRA_PLAYING = "playing"
         private const val EXTRA_APP = "app"
+        private const val EXTRA_IS_PLAYING = "isPlaying"
         private const val EXTRA_CAMERA = "camera"
 
         /** Whether the running service lets the camera open while Edgepad is not on screen. */
@@ -154,6 +156,7 @@ class LinkService : Service() {
                         .putExtra(EXTRA_SHARING, notice.sharing)
                         .putExtra(EXTRA_PLAYING, notice.playing)
                         .putExtra(EXTRA_APP, notice.app)
+                        .putExtra(EXTRA_IS_PLAYING, notice.isPlaying)
                         .putExtra(EXTRA_CAMERA, camera),
                 )
                 true
@@ -201,7 +204,7 @@ class LinkService : Service() {
                 }
             val actions =
                 noticeActions(notice).map {
-                    val label = if (it == NoticeAction.DISCONNECT) disconnectLabel else it.label
+                    val label = if (it == NoticeAction.DISCONNECT) disconnectLabel else it.label(notice)
                     // Send copied opens a screen of its own, which the clipboard needs; the rest stay in the service.
                     val flags = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
                     val tap =
@@ -215,7 +218,7 @@ class LinkService : Service() {
                             PendingIntent.getService(context, 0, service, flags)
                         }
                     Notification.Action
-                        .Builder(Icon.createWithResource(context, it.icon), context.getString(label), tap)
+                        .Builder(Icon.createWithResource(context, it.icon(notice)), context.getString(label), tap)
                         .build()
                 }
             val text =
@@ -259,8 +262,8 @@ class LinkService : Service() {
 /** The buttons of the notification, in the order they appear. */
 internal enum class NoticeAction(
     val intentAction: String,
-    val icon: Int,
-    val label: Int,
+    private val fixedIcon: Int,
+    private val fixedLabel: Int,
     val frame: Frame?,
 ) {
     VOLUME_DOWN(
@@ -272,7 +275,7 @@ internal enum class NoticeAction(
     PLAY_PAUSE(
         "me.akshitbansal.edgepad.PLAY_PAUSE",
         R.drawable.ic_media_play,
-        R.string.notice_play_pause,
+        R.string.notice_play,
         ActionId.PLAY_PAUSE.frame(),
     ),
     VOLUME_UP(
@@ -283,6 +286,13 @@ internal enum class NoticeAction(
     ),
     SEND_COPIED("me.akshitbansal.edgepad.SEND_COPIED", R.drawable.ic_send, R.string.notice_send_copied, null),
     DISCONNECT(DISCONNECT_ACTION, R.drawable.ic_close, R.string.device_disconnect, null),
+    ;
+
+    /** The button's picture for [notice]: only play and pause follow what the laptop does. */
+    fun icon(notice: LinkNotice): Int = if (this == PLAY_PAUSE && notice.isPlaying) R.drawable.ic_pause else fixedIcon
+
+    fun label(notice: LinkNotice): Int =
+        if (this == PLAY_PAUSE && notice.isPlaying) R.string.notice_pause else fixedLabel
 }
 
 /** Only Disconnect (as Stop) while a laptop is being won back; all five, MediaStyle's limit, while connected. */

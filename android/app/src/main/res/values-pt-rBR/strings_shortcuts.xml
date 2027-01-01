@@ -2,7 +2,8 @@
 <resources>
   <string name="tile_label">Edgepad</string>
   <string name="tile_subtitle_off">Não conectado</string>
-  <string name="notice_play_pause">Reproduzir ou pausar</string>
+  <string name="notice_play">Reproduzir</string>
+  <string name="notice_pause">Pausar</string>
   <string name="notice_volume_down">Diminuir volume</string>
   <string name="notice_volume_up">Aumentar volume</string>
   <string name="controls_clipboard">Área de transferência</string>
