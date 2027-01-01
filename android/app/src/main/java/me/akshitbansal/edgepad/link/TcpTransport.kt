@@ -1,5 +1,6 @@
 package me.akshitbansal.edgepad.link
 
+import android.os.Build
 import android.os.ParcelFileDescriptor
 import android.system.ErrnoException
 import android.system.Os
@@ -341,13 +342,18 @@ class TcpTransport(
     internal companion object {
         fun shortenKeepAlive(s: Socket) {
             try {
-                // The Socket has no public descriptor; a dup of it shares the socket and its options.
-                ParcelFileDescriptor.fromSocket(s).use { pfd ->
+                // The Socket has no public descriptor; this one reaches the same socket and its options.
+                val pfd = ParcelFileDescriptor.fromSocket(s)
+                try {
                     Os.setsockoptInt(pfd.fileDescriptor, OsConstants.IPPROTO_TCP, TCP_KEEPIDLE, KEEPALIVE_IDLE_S)
                     Os.setsockoptInt(pfd.fileDescriptor, OsConstants.IPPROTO_TCP, TCP_KEEPINTVL, KEEPALIVE_INTERVAL_S)
                     Os.setsockoptInt(pfd.fileDescriptor, OsConstants.IPPROTO_TCP, TCP_KEEPCNT, KEEPALIVE_COUNT)
                     // An unanswered ping keeps the kernel retransmitting, which holds keep-alive off: this bounds it.
                     Os.setsockoptInt(pfd.fileDescriptor, OsConstants.IPPROTO_TCP, TCP_USER_TIMEOUT, USER_TIMEOUT_MS)
+                } finally {
+                    // From Android 10 it is a copy, to be closed. Android 9 hands out the socket's own descriptor, and
+                    // closing that closed the connection as soon as it was made.
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) pfd.close() else pfd.detachFd()
                 }
             } catch (e: ErrnoException) {
                 Log.w(TAG, "Short keep-alive timers refused; using the system default", e)

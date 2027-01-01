@@ -35,6 +35,7 @@ import me.akshitbansal.edgepad.link.PhoneStats
 import me.akshitbansal.edgepad.link.PhoneStatsFormat
 import me.akshitbansal.edgepad.link.PublicFiles
 import me.akshitbansal.edgepad.link.SaveAccess
+import me.akshitbansal.edgepad.link.TcpTransport
 import me.akshitbansal.edgepad.link.ThermalLevel
 import me.akshitbansal.edgepad.link.WifiAwake
 import me.akshitbansal.edgepad.link.xfer.AndroidXferStore
@@ -54,6 +55,9 @@ import me.akshitbansal.edgepad.widget.OverlayWidgetProvider
 import me.akshitbansal.edgepad.widget.OverlayWidgetStore
 import me.akshitbansal.edgepad.widget.StatsWidget
 import java.io.File
+import java.net.InetAddress
+import java.net.ServerSocket
+import java.net.Socket
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -132,11 +136,28 @@ class SmokeRunner : Instrumentation() {
             runOnMainSync { activity.goTo(screen) }
             SystemClock.sleep(SCREEN_MS)
         }
+        socket()
         widgets()
         heat()
         language()
         keyboard()
         services(main)
+    }
+
+    // Android 9 hands out a socket's own descriptor, not a copy: tuning the link's socket must leave it open.
+    private fun socket() {
+        ServerSocket(0, 1, InetAddress.getLoopbackAddress()).use { server ->
+            Socket(server.inetAddress, server.localPort).use { phone ->
+                TcpTransport.shortenKeepAlive(phone)
+                phone.soTimeout = WAIT_MS.toInt()
+                server.accept().use { laptop ->
+                    phone.getOutputStream().write(1)
+                    laptop.soTimeout = WAIT_MS.toInt()
+                    check(laptop.getInputStream().read() == 1) { "The tuned socket carried nothing" }
+                }
+            }
+        }
+        Log.i(TAG, "Socket still open after its timers were set")
     }
 
     // The home-screen widgets place their taps without Android 12's calls, so all of them are on from Android 9.
