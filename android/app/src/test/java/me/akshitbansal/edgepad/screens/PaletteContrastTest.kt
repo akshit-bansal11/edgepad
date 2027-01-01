@@ -42,12 +42,14 @@ class PaletteContrastTest {
     }
 
     @Test
-    fun everyLevelColourPassesOnTheCardInBothThemes() {
+    fun everyLevelColourPassesOnEverySurfaceInBothThemes() {
         for (folder in listOf("values", "values-night")) {
-            val card = colour(folder, "card")
-            for (name in listOf("level_green", "level_yellow", "level_orange", "level_red")) {
-                val r = ratio(colour(folder, name), card)
-                assertTrue("$folder $name $r", r >= 4.5)
+            for (ground in listOf("card", "panel", "faint", "accent_soft")) {
+                val fill = colour(folder, ground)
+                for (name in listOf("level_green", "level_yellow", "level_orange", "level_red")) {
+                    val r = ratio(colour(folder, name), fill)
+                    assertTrue("$folder $name on $ground $r", r >= 4.5)
+                }
             }
         }
     }
