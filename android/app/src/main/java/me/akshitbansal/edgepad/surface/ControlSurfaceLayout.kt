@@ -296,9 +296,36 @@ internal fun ControlSurface.layoutPieces(
         val cx = w / 2 + button.side * offset
         button.hit.set(cx - touch, top - touch, cx + touch, top + touch)
     }
+    keepCornerTextClear(w, top, offset)
 }
 
-/** Keeps Android's back gesture off each dial; the bottom edge (home) cannot be claimed. */
+/** Tells the painter where the top buttons are drawn, and the media row, for the corners' text to keep clear of. */
+private fun ControlSurface.keepCornerTextClear(
+    w: Float,
+    top: Float,
+    offset: Float,
+) {
+    val icon = dp(SurfacePainter.ICON_DP) / 2
+    val reach = (topButtons.maxOfOrNull { abs(it.side) } ?: 0f) * offset + icon
+    val buttons =
+        if (topButtons.isEmpty()) null else floatArrayOf(w / 2 - reach, top - icon, w / 2 + reach, top + icon)
+    val media =
+        if (!transportOn) {
+            null
+        } else {
+            val row = RectF(prevHit)
+            row.union(playHit)
+            row.union(nextHit)
+            if (seeking()) {
+                row.union(seekBackHit)
+                row.union(seekForwardHit)
+            }
+            floatArrayOf(row.left, row.top, row.right, row.bottom)
+        }
+    painter.keepWholeClear(buttons, media)
+}
+
+; the bottom edge (home) cannot be claimed. */
 internal fun ControlSurface.excludeBackGesture() {
     val step = dp(SAMPLE_DP)
     for (i in dials.indices) {

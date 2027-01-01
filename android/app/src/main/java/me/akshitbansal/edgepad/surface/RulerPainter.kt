@@ -50,6 +50,10 @@ class RulerPainter(
     private val speakerPt = FloatArray(4)
     private val split = FloatArray(3)
     private val keepOut = FloatArray(2)
+    private var topRow: FloatArray? = null
+    private var bottomRow: FloatArray? = null
+    private val whole = FloatArray(3)
+    private val moved = FloatArray(3)
     private val valuePaint =
         TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             typeface = Type.black
@@ -146,17 +150,20 @@ class RulerPainter(
         // The label and the number sit inside the corner, on its normal, clear of the longest mark the
         // height allows, so they do not move when the dial arms and its marks grow.
         // A dial with no number (Scroll, Tabs, Apps) has nothing else to read, so its name is larger and heavier.
-        val labelSize = sp(if (number.isEmpty()) LABEL_ALONE_SP else LABEL_SP)
-        val valueSize = sp(if (armed) ARMED_VALUE_SP else VALUE_SP)
+        shift(perimeter, centre, label, number, pt)
+        val labelSize = labelSize(number) * maxOf(moved[2], LABEL_LEAST_SP / LABEL_SP)
+        val valueSize = maxOf(sp(if (armed) ARMED_VALUE_SP else VALUE_SP) * moved[2], sp(NUMBER_LEAST_SP))
         val base = if (number.isEmpty()) labelSize else labelSize + dp(GAP_DP) + valueSize
         val speaker = sub?.let { speaker(perimeter, centre, it) }
         // A name under the number grows the block both ways, so it is pushed out by half of what the name adds.
         val under = speaker?.takeIf { it.side == SpeakerPlace.Side.UNDER }
         val grown = if (under != null) dp(SUB_GAP_DP) + under.lines.size * lineHeight() else 0f
-        val block = base + grown
-        val depth = dp(RulerGeometry.reach(height) + LABEL_GAP_DP) + grown / 2
-        val ax = pt[0] + pt[2] * depth
-        val ay = pt[1] + pt[3] * depth
+        // Text that has moved for the buttons is centred where it was placed, with the name hanging under it.
+        val lift = if (moved[0] == 0f && moved[1] == 0f) grown / 2 else 0f
+        val block = base + 2 * lift
+        val depth = dp(RulerGeometry.reach(height) + LABEL_GAP_DP) + lift
+        val ax = pt[0] + pt[2] * depth + moved[0]
+        val ay = pt[1] + pt[3] * depth + moved[1]
         labelPaint.textAlign = Paint.Align.CENTER
         valuePaint.textAlign = Paint.Align.CENTER
         val top = ay - block / 2
@@ -172,7 +179,74 @@ class RulerPainter(
         if (speaker != null) drawSpeaker(canvas, speaker, subIcon, dim)
     }
 
-    /** What the speaker's name must not cover, as left, top, right, bottom each, in pixels. */
+    /**
+     * The drawn row of buttons along the top and the media row along the bottom, each as left, top, right, bottom in
+     * pixels, or null for none. A whole corner's text keeps clear of them ([WholeLabel]).
+     */
+    fun keepWholeClear(
+        top: FloatArray?,
+        bottom: FloatArray?,
+    ) {
+        if (top.contentEquals(topRow) && bottom.contentEquals(bottomRow)) return
+        topRow = top
+        bottomRow = bottom
+        speakers.clear()
+    }
+
+    private fun labelSize(number: String): Float = sp(if (number.isEmpty()) LABEL_ALONE_SP else LABEL_SP)
+
+    // How far the corner's text moves, and how much it shrinks, into [moved]. Nothing for the preview's dials, which
+    // have no rows round them, or for a dial in the middle of an edge.
+    private fun shift(
+        perimeter: Perimeter,
+        centre: Float,
+        label: String,
+        number: String,
+        pt: FloatArray,
+    ) {
+        moved[0] = 0f
+        moved[1] = 0f
+        moved[2] = 1f
+        if (topRow == null && bottomRow == null) return
+        if (perimeter.fromBend(centre) > SPLIT_MATCH_PX) return
+        val depth = dp(RulerGeometry.reach(height) + LABEL_GAP_DP)
+        val x = pt[0] + pt[2] * depth
+        val y = pt[1] + pt[3] * depth
+        val top = y < perimeter.height / 2
+        val row = (if (top) topRow else bottomRow) ?: return
+        val left = x < perimeter.width / 2
+        val from = if (left) x else perimeter.width - x
+        labelPaint.textSize = labelSize(number)
+        labelPaint.typeface = if (number.isEmpty()) Type.black else Type.bold
+        var wide = 0f
+        var tall = labelSize(number)
+        if (number.isNotEmpty()) {
+            valuePaint.textSize = sp(ARMED_VALUE_SP)
+            wide = maxOf(valuePaint.measureText(number), valuePaint.measureText(WIDEST_NUMBER))
+            tall += dp(GAP_DP) + sp(ARMED_VALUE_SP)
+        }
+        WholeLabel.place(
+            from,
+            y,
+            wide,
+            labelPaint.measureText(label),
+            tall,
+            if (left) row[0] else perimeter.width - row[2],
+            row[1],
+            row[3],
+            dp(RulerGeometry.majorEnd(height, armed = true)),
+            dp(Space.S),
+            NUMBER_LEAST_SP / ARMED_VALUE_SP,
+            LABEL_LEAST_SP / LABEL_SP,
+            top,
+            whole,
+        )
+        moved[0] = if (left) whole[0] - from else from - whole[0]
+        moved[1] = whole[1] - y
+        moved[2] = whole[2]
+    }
+
+, as left, top, right, bottom each, in pixels. */
     fun keepClear(blocks: FloatArray) {
         if (blocks.contentEquals(clear)) return
         clear = blocks
@@ -204,6 +278,9 @@ class RulerPainter(
         name: String,
     ): SpeakerText {
         perimeter.point(centre, speakerPt)
+        shift(perimeter, centre, "", WIDEST_NUMBER, speakerPt)
+        speakerPt[0] += moved[0]
+        speakerPt[1] += moved[1]
         val labelSize = sp(LABEL_SP)
         val base = labelSize + dp(GAP_DP) + sp(VALUE_SP)
         val depth = dp(RulerGeometry.reach(height) + LABEL_GAP_DP)
@@ -428,6 +505,10 @@ class RulerPainter(
         const val SPLIT_MATCH_PX = 0.5f
         const val LABEL_SP = 12f
         const val LABEL_ALONE_SP = 15f
+
+        /** The smallest a whole corner's text shrinks to for the buttons. */
+        const val LABEL_LEAST_SP = 10f
+        const val NUMBER_LEAST_SP = 14f
 
         /** The one place 2.0 spaces letters: a three-letter abbreviation in capitals reads better opened up. */
         const val LABEL_TRACKING = 0.06f

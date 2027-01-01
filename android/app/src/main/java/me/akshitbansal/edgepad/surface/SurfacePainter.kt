@@ -382,7 +382,7 @@ class SurfacePainter(
         /** The lit lock's round tint. */
         private const val LOCK_TINT_DP = 44f
         private const val LOCK_TINT_ALPHA = 0.16f
-        private const val ICON_DP = 24f
+        const val ICON_DP = 24f
 
         /** [color] with its alpha replaced by [fraction] of opaque. */
         fun withAlpha(

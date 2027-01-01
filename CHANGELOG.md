@@ -8,6 +8,7 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ### Added
 
+- **Phone: a corner dial's number no longer runs into the top buttons** with tall dials or large text.
 - **Search all settings from any settings page**: every page of Settings has the search field, and a typing mistake no longer means no result.
 - **Send to laptop in the phone's text selection menu**: select text in any app and send it, without opening Edgepad first.
 - **Send copied on the connection notification**: one tap sends the copied text or picture to the laptop, also with the phone's Share clipboard off, never one marked private.
