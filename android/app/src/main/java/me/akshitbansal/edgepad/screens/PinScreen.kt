@@ -1,6 +1,7 @@
 package me.akshitbansal.edgepad.screens
 
 import android.animation.ObjectAnimator
+import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
 import android.view.KeyEvent
@@ -218,7 +219,13 @@ class PinScreen(
             dot.background =
                 GradientDrawable().apply {
                     shape = GradientDrawable.OVAL
-                    setColor(if (i < filled) ui.palette.accent else ui.palette.track)
+                    // A filled disc or an empty ring: told apart by shape, not by colour alone.
+                    if (i < filled) {
+                        setColor(ui.palette.accent)
+                    } else {
+                        setColor(Color.TRANSPARENT)
+                        setStroke(ui.dp(Space.SUB_GAP), ui.palette.track)
+                    }
                 }
         }
         // A count, never the digits, so a screen reader can follow along without saying the PIN aloud.

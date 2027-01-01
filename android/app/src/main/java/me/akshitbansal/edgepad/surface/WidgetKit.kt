@@ -230,6 +230,7 @@ internal class WidgetKit(
     val primaryInk = faded(ink, STRONG_ALPHA)
     val secondaryInk = faded(ink, SOFT_ALPHA)
     val lineInk = faded(accent, STRONG_ALPHA)
+    val trackInk = faded(ink, TRACK_ALPHA)
     val outlineInk = faded(ink, OUTLINE_ALPHA)
     val cardInk = faded(ink, CARD_ALPHA)
     val softAccent = faded(accent, SOFT_ALPHA)
@@ -239,8 +240,8 @@ internal class WidgetKit(
     // under the Light theme drew the light-ground hues, dim on near-black (5.4.3, Galaxy M42).
     private val hueContext = context.withNight(darkGround)
 
-    /** The empty part of a bar, a ring or a dial: the theme's off track, 3:1 on its ground. */
-    val trackInk = hueContext.getColor(R.color.track)
+    // The theme's off track, 3:1 on its ground: the outline of a bar, whose faint empty part barely shows.
+    private val barEdge = hueContext.getColor(R.color.track)
     val downHue = hueContext.getColor(R.color.stat_net)
     val upHue = hueContext.getColor(R.color.stat_up)
 
@@ -272,6 +273,26 @@ internal class WidgetKit(
 
     /** The stats history last taken from the laptop, read while drawing. */
     var stats: StatsRing? = null
+
+    /** The outline of a bar's whole length, just inside [box], in the tile's units. Draws with [rect] untouched. */
+    fun edgeBar(
+        canvas: Canvas,
+        box: RectF,
+        radius: Float,
+    ) {
+        tStroke.color = barEdge
+        tStroke.strokeWidth = EDGE_UNITS
+        val inset = EDGE_UNITS / 2
+        canvas.drawRoundRect(
+            box.left + inset,
+            box.top + inset,
+            box.right - inset,
+            box.bottom - inset,
+            radius,
+            radius,
+            tStroke,
+        )
+    }
 
     /** [color] at [alpha] (0..255). */
     fun faded(
@@ -321,7 +342,9 @@ internal class WidgetKit(
         const val OPAQUE = 255
         const val STRONG_ALPHA = 0xB4
         const val SOFT_ALPHA = 0x99
+        const val TRACK_ALPHA = 0x30
         const val OUTLINE_ALPHA = 0x50
+        const val EDGE_UNITS = 1f
         const val CARD_ALPHA = 0x1A
         const val DARK_CARD_ALPHA = 0xCC
         const val LIGHT_CARD_ALPHA = 0xFF

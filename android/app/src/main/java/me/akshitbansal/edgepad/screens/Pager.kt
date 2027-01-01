@@ -135,7 +135,9 @@ class PageDots(
 ) : LinearLayout(ui.context) {
     constructor(context: Context) : this(Ui(context), 1, 0)
 
-    private val counted = !DeckLayout.dotsFit(count, ui.dp(DOT_DP), across)
+    // The current page's dot is longer, so the row needs that much more room.
+    private val counted =
+        !DeckLayout.dotsFit(count, ui.dp(DOT_DP), across - (ui.dp(DOT_CURRENT_DP) - ui.dp(DOT_DP)))
     private val dots = if (counted) emptyList() else List(count) { View(ui.context) }
     private val number =
         if (counted) {
@@ -166,6 +168,9 @@ class PageDots(
     fun select(page: Int) {
         dots.forEachIndexed { at, dot ->
             dot.background = ui.rounded(if (at == page) ui.palette.accent else ui.palette.track, DOT_DP / 2)
+            // Longer as well as another colour: accent and track are under 3:1 against each other.
+            dot.layoutParams =
+                dot.layoutParams.apply { width = ui.dp(if (at == page) DOT_CURRENT_DP else DOT_DP) }
         }
         number?.text = ui.string(R.string.page_position, page + 1, count)
         contentDescription = ui.string(R.string.macros_page_of, page + 1, count)
@@ -174,3 +179,4 @@ class PageDots(
 
 /** A page dot and the gap between two: big enough to see from arm length, where 8 dp was a speck (UX-9). */
 private const val DOT_DP = 10f
+private const val DOT_CURRENT_DP = 22f

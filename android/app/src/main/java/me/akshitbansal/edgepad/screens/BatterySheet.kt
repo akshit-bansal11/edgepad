@@ -198,7 +198,9 @@ class BatterySheet(
     /** The short rounded bar at the end of a line, filled from the layout's start side. */
     private inner class Gauge : View(ui.context) {
         private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-        private val track = ui.palette.track
+        private val track = ui.palette.faint
+        private val edge = ui.palette.track
+        private val hair = ui.dp(Space.HAIR).toFloat()
         private var level = 0
         private var color = 0
 
@@ -214,8 +216,15 @@ class BatterySheet(
         override fun onDraw(canvas: Canvas) {
             val w = width.toFloat()
             val h = height.toFloat()
+            paint.style = Paint.Style.FILL
             paint.color = track
             canvas.drawRoundRect(0f, 0f, w, h, h / 2, h / 2, paint)
+            // The faint empty part barely shows on the card: an outline gives the bar's whole length.
+            paint.style = Paint.Style.STROKE
+            paint.strokeWidth = hair
+            paint.color = edge
+            canvas.drawRoundRect(hair / 2, hair / 2, w - hair / 2, h - hair / 2, h / 2, h / 2, paint)
+            paint.style = Paint.Style.FILL
             if (level == 0) return
             val lit = w * level / FULL
             val left = if (layoutDirection == LAYOUT_DIRECTION_RTL) w - lit else 0f
