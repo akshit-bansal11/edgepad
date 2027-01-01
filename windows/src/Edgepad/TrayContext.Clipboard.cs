@@ -77,6 +77,9 @@ internal sealed partial class TrayContext
 
         SetHotkey(on);
 
+        // The phone is told at once.
+        host.NotifyChanged();
+
         // Nothing is kept while sharing is off.
         if (!on)
         {

@@ -909,7 +909,9 @@ public final class Session {
     private func liveFeatures() -> [String] {
         let power = Set(PowerControl.features([.sleep, .hibernate, .restart, .shutDown]))
         let autoLock = Feature.autoLock.rawValue
-        return baseFeatures.filter { !power.contains($0) && $0 != autoLock } + (canAutoLock ? [autoLock] : [])
+        let clipboard = Feature.clipboard.rawValue
+        let kept = baseFeatures.filter { !power.contains($0) && $0 != autoLock && $0 != clipboard }
+        return kept + (canAutoLock ? [autoLock] : []) + (dispatcher.clipboard?.isAllowed == true ? [clipboard] : [])
             + PowerControl.features(dispatcher.power?.caps ?? []) + (dashboard?.features() ?? [])
     }
 
@@ -926,7 +928,20 @@ public final class Session {
     /// TEXT UNAVAILABLE replaces the last one, so the dashboard's and the screen's go together.
     private func unavailableTokens() -> [String] {
         let screen = Feature.screen.rawValue + ":" + UnavailableReason.noPermission.rawValue
-        return (dashboard?.unavailable() ?? []) + (screenDenied ? [screen] : [])
+        return (dashboard?.unavailable() ?? []) + (screenDenied ? [screen] : []) + switchedOff()
+    }
+
+    /// This Mac's switches that are off, so the phone does not show them as missing. Said beside the dashboard's.
+    private func switchedOff() -> [String] {
+        guard dashboard != nil else { return [] }
+        var off: [String] = []
+        if dispatcher.clipboard?.isAllowed == false {
+            off.append(Feature.clipboard.rawValue + ":" + UnavailableReason.off.rawValue)
+        }
+        if dispatcher.showPhoneNotification == nil {
+            off.append(Feature.phoneNotify.rawValue + ":" + UnavailableReason.off.rawValue)
+        }
+        return off
     }
 
     private func sendUnavailable() {

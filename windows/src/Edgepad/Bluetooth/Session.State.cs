@@ -177,11 +177,6 @@ internal sealed partial class Session
         dispatcher.ScreenPeek = StartScreenPeek;
         dispatcher.Annotating = () => annotator.Annotating;
 
-        if (shareClipboard())
-        {
-            features.Add(Feature.Clipboard);
-        }
-
         // Notifications, both ways, each behind its own tray switch, named only while it is on: a switch moved while linked
         // sends FEATURES again, and is read again for every notification. Nothing from a notification is logged.
         if (notify is not null)
@@ -228,12 +223,45 @@ internal sealed partial class Session
             dispatcher.PermAnswer = dash.Answer;
             dispatcher.Developer = on => integrations?.SetDeveloper(on);
 
-            unavailable = dash.Host.Unavailable();
+        }
+
+        unavailable = [.. dash?.Host.Unavailable() ?? [], .. SwitchedOff()];
+
+        // The switches of this laptop that are off, for what the phone would otherwise show as missing.
+        List<string> SwitchedOff()
+        {
+            List<string> off = [];
+            if (!shareClipboard())
+            {
+                off.Add($"{Feature.Clipboard}:{UnavailableReason.Off}");
+            }
+
+            if (notify?.ShowPhone() == false)
+            {
+                off.Add($"{Feature.PhoneNotify}:{UnavailableReason.Off}");
+            }
+
+            if (WindowsNotificationMonitor.Offered && notify?.Forward() == false)
+            {
+                off.Add($"{Feature.Notify}:{UnavailableReason.Off}");
+            }
+
+            if (LaptopCameraOff)
+            {
+                off.Add($"{Feature.LaptopCamera}:{UnavailableReason.Off}");
+            }
+
+            return off;
         }
 
         void SendFeatures()
         {
             List<string> named = [.. features];
+            if (shareClipboard())
+            {
+                named.Add(Feature.Clipboard);
+            }
+
             if (notify?.ShowPhone() == true)
             {
                 named.Add(Feature.PhoneNotify);
@@ -275,11 +303,8 @@ internal sealed partial class Session
         resendFeatures = () => Guarded(() =>
         {
             SendFeatures();
-            if (dash is not null)
-            {
-                unavailable = dash.Host.Unavailable();
-                Send(new Text((byte)TextKind.Unavailable, string.Join('/', unavailable)));
-            }
+            unavailable = [.. dash?.Host.Unavailable() ?? [], .. SwitchedOff()];
+            Send(new Text((byte)TextKind.Unavailable, string.Join('/', unavailable)));
         });
         if (OnNetwork && Ui is not null)
         {

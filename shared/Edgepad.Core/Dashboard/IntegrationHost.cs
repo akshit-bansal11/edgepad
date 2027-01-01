@@ -194,6 +194,17 @@ internal sealed class IntegrationHost : IDisposable
             reasons.Add($"{Feature.Stats}:{UnavailableReason.Unsupported}");
         }
 
+        // The AI tools the phone has a tile for: off here is said, so it does not read as missing.
+        if (!settings.Active(IntegrationSettings.Claude))
+        {
+            reasons.Add($"{Feature.Claude}:{UnavailableReason.Off}");
+        }
+
+        if (!settings.Active(IntegrationSettings.Codex))
+        {
+            reasons.Add($"{Feature.Codex}:{UnavailableReason.Off}");
+        }
+
         return reasons;
     }
 

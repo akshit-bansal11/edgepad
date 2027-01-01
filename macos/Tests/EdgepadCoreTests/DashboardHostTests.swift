@@ -65,7 +65,7 @@ final class DashboardHostTests: XCTestCase {
         let host = newHost(DashboardParts(), stats: FixedStats())
 
         XCTAssertEqual(host.features(), [])
-        XCTAssertEqual(host.unavailable(), ["stats:off"])
+        XCTAssertEqual(host.unavailable(), ["stats:off", "claude:off", "codex:off"])
         host.start()
         host.onWatch(31)
         XCTAssertEqual(timers, 0)
@@ -75,7 +75,7 @@ final class DashboardHostTests: XCTestCase {
 
     func testStatsStartOnceForTheWidgetsAndAreNamedOnlyWithASource() {
         settings.setFlag(IntegrationSettings.stats, true)
-        XCTAssertEqual(newHost(DashboardParts()).unavailable(), ["stats:unsupported"])
+        XCTAssertEqual(newHost(DashboardParts()).unavailable(), ["stats:unsupported", "claude:off", "codex:off"])
         let host = newHost(DashboardParts(), stats: FixedStats())
         XCTAssertEqual(host.features(), ["stats"])
 
@@ -108,7 +108,7 @@ final class DashboardHostTests: XCTestCase {
         let host = newHost(DashboardParts(), stats: FixedStats())
 
         XCTAssertEqual(host.features(), ["developer"])
-        XCTAssertEqual(host.unavailable(), ["stats:off"])
+        XCTAssertEqual(host.unavailable(), ["stats:off", "claude:off", "codex:off"])
         host.onWatch(4 | 16)
         XCTAssertEqual(timers, 0)
         XCTAssertTrue(sent.isEmpty)

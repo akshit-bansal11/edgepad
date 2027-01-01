@@ -80,7 +80,7 @@ public sealed class IntegrationHostTests : IDisposable
     {
         using var host = New(withParts: false);
         Assert.Empty(host.Features());
-        Assert.Equal([$"{Feature.Stats}:{UnavailableReason.Off}"], host.Unavailable());
+        Assert.Equal(["stats:off", "claude:off", "codex:off"], host.Unavailable());
 
         host.OnWatch(31);
         host.Start();
@@ -111,7 +111,7 @@ public sealed class IntegrationHostTests : IDisposable
     {
         using var host = New(withStats: source);
         settings.SetFlag(IntegrationSettings.Stats, on);
-        Assert.Equal(said, string.Join('/', host.Unavailable()));
+        Assert.Equal(said, string.Join('/', host.Unavailable().Where(entry => entry.StartsWith("stats:", StringComparison.Ordinal))));
     }
 
     // TEXT 24 is one frame. Windows sends the host's entries; the three media ones are counted at their longest reason.

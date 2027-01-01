@@ -16,6 +16,8 @@ internal sealed partial class Session
     // Named only while it can be used: a network link, a window for the card, the switch on and a camera there.
     private bool OffersLaptopCamera => OnNetwork && Ui is not null && Lens.Enabled && CameraCapture.Present();
 
+    private bool LaptopCameraOff => OnNetwork && Ui is not null && !Lens.Enabled && CameraCapture.Present();
+
     private void ServeLaptopCamera(Session socket, SynchronizationContext ui) =>
         new LaptopCameraStreamer(
             socket.frames,

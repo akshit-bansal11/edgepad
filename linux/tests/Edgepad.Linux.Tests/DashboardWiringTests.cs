@@ -62,7 +62,7 @@ public sealed class DashboardWiringTests : IDisposable
         var features = new Text((byte)TextKind.Features, "annotate/capture");
         var unavailable = new Text((byte)TextKind.Unavailable, string.Empty);
         Assert.Equal(features, link.Annotate(features));
-        Assert.Equal(unavailable with { Value = $"{Feature.Stats}:{UnavailableReason.Off}" }, link.Annotate(unavailable));
+        Assert.Equal(unavailable with { Value = "stats:off/claude:off/codex:off" }, link.Annotate(unavailable));
         Assert.False(link.Answer("0123456789ab/a"));
     }
 

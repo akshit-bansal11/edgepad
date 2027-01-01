@@ -636,11 +636,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     @objc private func toggleClipboard() {
         ClipboardSetting.enabled.toggle()
+        host?.dashboardChanged()
     }
 
     @objc private func togglePhoneNotifications() {
         PhoneNotifySetting.set(!PhoneNotifySetting.isOn())
         host?.phoneNotifyChanged()
+        host?.dashboardChanged()
     }
 
     @objc private func toggleTransferNotifications() {
