@@ -129,6 +129,7 @@ class ClipboardLinks(
      */
     fun tappedSender(laptop: Laptop): ((BlobKind, ByteArray) -> Boolean)? {
         if (laptop.state.guest) return null
+        if (laptop.state.features.isNotEmpty() && Feature.CLIPBOARD !in laptop.state.features) return null
         val share = shares.firstOrNull { it.link === laptop.link } ?: return null
         if (share.on == true) return share.sync::sendNow
         return { kind, data -> sendWhileOff(share, kind, data) }
