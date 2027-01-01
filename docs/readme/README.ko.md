@@ -151,6 +151,12 @@ Edgepad가 만들어지는 책상이에요. 키보드 위 거치대에 세워 �
 
 릴리스에는 `SHA256SUMS.txt`도 함께 올라가요. `gh attestation verify <file> --repo akshit-bansal11/edgepad`로 이 저장소의 릴리스 워크플로에서 빌드된 파일인지 확인할 수 있어요. GitHub는 이러한 증명(attestation)을 SLSA Build Level 2 출처 증명으로 문서화하고 있으며, 릴리스 워크플로가 배포 전에 검증해요. 각 플랫폼의 전체 설치 단계, 선택 사항인 ViGEmBus 게임패드 드라이버, Linux 요구 사항은 [사용자 가이드](../USER-GUIDE.md#install)에 있어요.
 
+## 코드 서명 정책
+
+Windows 릴리스는 아직 코드 서명이 되어 있지 않습니다. Edgepad는 SignPath Foundation에 무료 인증서를 신청하고 있습니다.
+
+[코드 서명 정책](../CODE-SIGNING.md): 서명 대상, 승인자, 문제를 알리는 방법.
+
 ## 빠른 시작
 
 1. 위에서 휴대전화 앱과 노트북 앱 하나를 같은 릴리스로 설치하고 노트북 앱을 실행하세요. Windows와 Linux에서는 알림 영역에, Mac에서는 메뉴 막대에 자리 잡아요.

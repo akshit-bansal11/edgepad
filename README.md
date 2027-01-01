@@ -260,6 +260,12 @@ Releases also carry `SHA256SUMS.txt`, and `gh attestation verify <file> --repo a
 
 </details>
 
+## Code signing policy
+
+Windows releases are not code signed yet. Edgepad is applying to SignPath Foundation for a free certificate.
+
+[Code signing policy](docs/CODE-SIGNING.md): what will be signed, who approves it and how to report a problem.
+
 ## Quick start
 
 1. Install the phone app and one laptop app from the same release (above) and start the laptop app. It lives in the system tray, or on a Mac in the menu bar.

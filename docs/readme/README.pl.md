@@ -151,6 +151,12 @@ Pobierz obie aplikacje z [najnowszego wydania](https://github.com/akshit-bansal1
 
 Wydania zawierają też plik `SHA256SUMS.txt`, a polecenie `gh attestation verify <file> --repo akshit-bansal11/edgepad` sprawdza, czy plik został zbudowany przez workflow wydań tego repozytorium. GitHub dokumentuje tego typu atestację jako proweniencję SLSA Build Level 2; workflow wydania weryfikuje ją przed publikacją. Pełną instrukcję dla każdej platformy, opis opcjonalnego sterownika gamepada ViGEmBus oraz wymagania dla Linuxa znajdziesz w [przewodniku użytkownika](../USER-GUIDE.md#install).
 
+## Zasady podpisywania kodu
+
+Wydania dla Windows nie są jeszcze podpisane. Edgepad składa do SignPath Foundation wniosek o darmowy certyfikat.
+
+[Zasady podpisywania kodu](../CODE-SIGNING.md): co będzie podpisywane, kto to zatwierdza i jak zgłosić problem.
+
 ## Szybki start
 
 1. Zainstaluj aplikację na telefon i jedną aplikację na laptop z tego samego wydania (powyżej) i uruchom aplikację na laptopie. Działa w obszarze powiadomień, a na komputerze Mac na pasku menu.
