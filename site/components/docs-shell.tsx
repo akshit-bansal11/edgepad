@@ -1,6 +1,7 @@
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { MotionProvider } from "@/components/motion-provider";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { Toc } from "@/components/toc";
@@ -95,7 +96,9 @@ export function DocsShell({
             </div>
           </aside>
 
-          <div className="divide-line min-w-0 divide-y">{children}</div>
+          <div className="divide-line min-w-0 divide-y">
+            <MotionProvider>{children}</MotionProvider>
+          </div>
         </div>
       </main>
 

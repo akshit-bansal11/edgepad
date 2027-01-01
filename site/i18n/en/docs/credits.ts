@@ -15,6 +15,19 @@ const credits = {
     "The Linux app depends on {avalonia}, Avalonia.Desktop and Avalonia.Themes.Fluent (all 12.2.1, for the tray and the windows, MIT) and Tmds.DBus.Protocol (0.95.2, for D-Bus, which BlueZ speaks, MIT). Avalonia in turn brings SkiaSharp (3.119.4) and HarfBuzzSharp (8.3.1.3) with their Linux native libraries, all MIT, which are bundled into the app; those packages' own THIRD-PARTY-NOTICES.txt lists the code compiled into the native libraries (Skia, HarfBuzz, FreeType, libpng, zlib and others) under its own licences. Each licence was read from the package's own nuspec.",
   "docs.credits.vigemBus":
     "The virtual controller itself is {vigemBus}, BSD 3-Clause licence, by Benjamin Höglinger-Stelzer. It is a separate install and is not distributed with Edgepad.",
+  "docs.signing.title": "Code signing policy",
+  "docs.signing.status":
+    "Releases of the Windows app are not code signed yet, so Windows warns on first run. Each release carries `SHA256SUMS.txt` with the checksum of each download, and `SHA256SUMS.txt.sig`, a signature of that list made with Edgepad's own update key.",
+  "docs.signing.applying":
+    "Edgepad is applying to SignPath Foundation for a free certificate. Once approved: free code signing provided by [SignPath.io](signpathIo), certificate by [SignPath Foundation](signpath).",
+  "docs.signing.scope":
+    "What will be signed: Windows files built by GitHub Actions from Edgepad's [public repository](repo). Third-party files are not signed with this certificate.",
+  "docs.signing.roles":
+    "Committers and reviewers, and approver: [akshit-bansal11](maintainer). Each signing is approved by hand.",
+  "docs.signing.privacy":
+    "Privacy: [what Edgepad uses](data). By itself, Edgepad goes to the internet only to ask github.com for the newest version, which you can turn off, and to fetch a site's icon for a macro that opens a web address and has no icon of its own.",
+  "docs.signing.report":
+    "To report a problem with a signed file, open a [security advisory](advisory) on GitHub. If you cannot use GitHub, email {email}.",
 };
 
 export default credits;

@@ -17,6 +17,19 @@ const credits = {
     "Linux ऐप {avalonia}, Avalonia.Desktop और Avalonia.Themes.Fluent (सभी 12.2.1, ट्रे और विंडो के लिए, MIT) और Tmds.DBus.Protocol (0.95.2, D-Bus के लिए, जिसे BlueZ बोलता है, MIT) पर निर्भर करता है. Avalonia आगे अपने साथ SkiaSharp (3.119.4) और HarfBuzzSharp (8.3.1.3) उनकी Linux नेटिव लाइब्रेरीज़ के साथ लाता है, सभी MIT, जो ऐप में बंडल हो जाती हैं; उन पैकेजों की अपनी THIRD-PARTY-NOTICES.txt उस कोड की सूची देती है जो नेटिव लाइब्रेरीज़ में कंपाइल हुआ है (Skia, HarfBuzz, FreeType, libpng, zlib और अन्य), अपने-अपने लाइसेंस के तहत. हर लाइसेंस पैकेज की अपनी nuspec से पढ़ा गया.",
   "docs.credits.vigemBus":
     "वर्चुअल कंट्रोलर खुद {vigemBus} है, BSD 3-Clause लाइसेंस, Benjamin Höglinger-Stelzer का. यह अलग इंस्टॉल है और Edgepad के साथ डिस्ट्रिब्यूट नहीं होता.",
+  "docs.signing.title": "कोड साइनिंग नीति",
+  "docs.signing.status":
+    "Windows ऐप की रिलीज़ अभी कोड साइन नहीं हैं, इसलिए Windows पहली बार चलाने पर चेतावनी देता है। हर रिलीज़ में `SHA256SUMS.txt` होता है, जिसमें हर डाउनलोड का चेकसम है, और `SHA256SUMS.txt.sig`, जो Edgepad की अपनी अपडेट कुंजी से बना उस सूची का हस्ताक्षर है।",
+  "docs.signing.applying":
+    "Edgepad मुफ़्त प्रमाणपत्र के लिए SignPath Foundation में आवेदन कर रहा है। मंज़ूरी के बाद: मुफ़्त कोड साइनिंग [SignPath.io](signpathIo) की ओर से, प्रमाणपत्र [SignPath Foundation](signpath) का।",
+  "docs.signing.scope":
+    "क्या साइन होगा: Windows की वे फ़ाइलें जिन्हें GitHub Actions, Edgepad की [सार्वजनिक रिपॉज़िटरी](repo) से बनाता है। तीसरे पक्ष की फ़ाइलें इस प्रमाणपत्र से साइन नहीं होतीं।",
+  "docs.signing.roles":
+    "कमिट करने वाले, समीक्षक और मंज़ूरी देने वाले: [akshit-bansal11](maintainer)। हर साइनिंग को हाथ से मंज़ूरी दी जाती है।",
+  "docs.signing.privacy":
+    "निजता: [Edgepad क्या इस्तेमाल करता है](data)। अपने आप Edgepad इंटरनेट पर सिर्फ़ github.com से नया वर्शन पूछने जाता है, जिसे आप बंद कर सकते हैं, और ऐसे मैक्रो के लिए साइट का आइकन लाने, जो कोई वेब पता खोलता है और जिसका अपना आइकन नहीं है।",
+  "docs.signing.report":
+    "साइन की हुई फ़ाइल में समस्या बताने के लिए GitHub पर [सुरक्षा एडवाइज़री](advisory) खोलें। अगर आप GitHub इस्तेमाल नहीं कर सकते, तो {email} पर ईमेल करें।",
 } satisfies Record<keyof typeof en, string>;
 
 export default credits;

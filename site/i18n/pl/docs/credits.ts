@@ -17,6 +17,19 @@ const credits = {
     "Aplikacja na Linuksa korzysta z {avalonia}, Avalonia.Desktop i Avalonia.Themes.Fluent (wszystkie 12.2.1, do zasobnika i okien, MIT) oraz z Tmds.DBus.Protocol (0.95.2, do D-Busa, którym mówi BlueZ, MIT). Avalonia z kolei wnosi SkiaSharp (3.119.4) i HarfBuzzSharp (8.3.1.3) wraz z ich natywnymi bibliotekami na Linuksa, wszystkie na MIT, które są dołączone do aplikacji; plik THIRD-PARTY-NOTICES.txt tych pakietów wymienia kod skompilowany w natywnych bibliotekach (Skia, HarfBuzz, FreeType, libpng, zlib i inne) na ich własnych licencjach. Każdą licencję odczytano z pliku nuspec danego pakietu.",
   "docs.credits.vigemBus":
     "Sam wirtualny kontroler to {vigemBus}, licencja BSD 3-Clause, autorstwa Benjamina Höglingera-Stelzera. To osobna instalacja i nie jest rozpowszechniany razem z aplikacją Edgepad.",
+  "docs.signing.title": "Zasady podpisywania kodu",
+  "docs.signing.status":
+    "Wydania aplikacji dla Windows nie są jeszcze podpisane, dlatego Windows ostrzega przy pierwszym uruchomieniu. Każde wydanie zawiera `SHA256SUMS.txt` z sumą kontrolną każdego pliku do pobrania oraz `SHA256SUMS.txt.sig`, podpis tej listy złożony własnym kluczem aktualizacji Edgepad.",
+  "docs.signing.applying":
+    "Edgepad składa do SignPath Foundation wniosek o darmowy certyfikat. Po przyjęciu: darmowe podpisywanie kodu zapewnia [SignPath.io](signpathIo), certyfikat wystawia [SignPath Foundation](signpath).",
+  "docs.signing.scope":
+    "Co będzie podpisywane: pliki dla Windows budowane przez GitHub Actions z [publicznego repozytorium](repo) Edgepad. Pliki innych autorów nie są podpisywane tym certyfikatem.",
+  "docs.signing.roles":
+    "Autorzy i recenzenci kodu oraz osoba zatwierdzająca: [akshit-bansal11](maintainer). Każde podpisanie jest zatwierdzane ręcznie.",
+  "docs.signing.privacy":
+    "Prywatność: [czego używa Edgepad](data). Sam z siebie Edgepad łączy się z internetem tylko po to, by zapytać github.com o najnowszą wersję, co można wyłączyć, oraz by pobrać ikonę strony dla makra, które otwiera adres internetowy i nie ma własnej ikony.",
+  "docs.signing.report":
+    "Aby zgłosić problem z podpisanym plikiem, otwórz [zgłoszenie bezpieczeństwa](advisory) na GitHubie. Jeśli nie możesz korzystać z GitHuba, napisz na {email}.",
 } satisfies Record<keyof typeof en, string>;
 
 export default credits;

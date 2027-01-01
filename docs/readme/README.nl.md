@@ -1,42 +1,81 @@
 <h1 align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/brand/edgepad/edgepad-wordmark-dark.svg"><img src="../../assets/brand/edgepad/edgepad-wordmark-light.svg" width="360" alt="Edgepad"></picture></h1>
 
-<p align="center">Maak van een Android-telefoon een touchpad, een media-afstandsbediening en een bedieningspaneel voor een Windows-, Mac- of Linux-laptop, via Bluetooth, of naar keuze via Wi-Fi of USB.</p>
+<p align="center">Je oude telefoon als veilig, tweerichtings bedieningspaneel voor je pc of laptop.</p>
+
+<p align="center"><a href="https://github.com/akshit-bansal11/edgepad/releases/latest"><b>Downloaden</b></a> · <a href="https://getedgepad.com"><b>Website</b></a> · <a href="https://getedgepad.com/docs"><b>Documentatie</b></a> · <a href="https://discord.gg/3TmAEYzX5"><b>Discord</b></a></p>
 
 <p align="center">
-<a href="https://github.com/akshit-bansal11/edgepad/actions/workflows/ci.yml"><img src="https://github.com/akshit-bansal11/edgepad/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-<a href="https://github.com/akshit-bansal11/edgepad/releases/latest"><img src="https://img.shields.io/github/v/release/akshit-bansal11/edgepad" alt="Nieuwste release"></a>
-<a href="https://github.com/akshit-bansal11/edgepad/releases"><img src="https://img.shields.io/github/downloads/akshit-bansal11/edgepad/total" alt="Totaal aantal downloads"></a>
-<a href="https://github.com/akshit-bansal11/edgepad/stargazers"><img src="https://img.shields.io/github/stars/akshit-bansal11/edgepad?style=flat" alt="Sterren"></a>
-<a href="../../LICENSE"><img src="https://img.shields.io/github/license/akshit-bansal11/edgepad" alt="Licentie"></a>
-<a href="https://github.com/akshit-bansal11/edgepad/commits/main"><img src="https://img.shields.io/github/last-commit/akshit-bansal11/edgepad" alt="Laatste commit"></a>
-<img src="https://img.shields.io/badge/platforms-Android%20%C2%B7%20Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-informational" alt="Platforms: Android, Windows, macOS, Linux">
-<a href="https://getedgepad.com/docs"><img src="https://img.shields.io/badge/docs-getedgepad.com-black" alt="Documentatie"></a>
-<a href="https://discord.gg/3TmAEYzX5"><img src="https://img.shields.io/badge/Discord-Join%20our%20server-5865F2?logo=discord&logoColor=white" alt="Kom op onze Discord"></a>
+<a href="https://github.com/akshit-bansal11/edgepad/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/akshit-bansal11/edgepad/ci.yml?branch=main&style=flat-square&label=CI" alt="CI"></a>
+<a href="https://github.com/akshit-bansal11/edgepad/releases/latest"><img src="https://img.shields.io/github/v/release/akshit-bansal11/edgepad?style=flat-square" alt="Nieuwste release"></a>
+<a href="../../LICENSE"><img src="https://img.shields.io/github/license/akshit-bansal11/edgepad?style=flat-square" alt="Licentie"></a>
+<img src="https://img.shields.io/badge/platforms-Android%20%C2%B7%20Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-informational?style=flat-square" alt="Platforms: Android, Windows, macOS, Linux">
+<a href="https://getedgepad.com/docs"><img src="https://img.shields.io/badge/docs-getedgepad.com-black?style=flat-square" alt="Documentatie"></a>
 </p>
+
+<div align="center">
+<details>
+<summary>Lees dit in 14 andere talen</summary>
 
 <p align="center"><a href="../../README.md">English</a> · <a href="README.ar.md">العربية</a> · <a href="README.de.md">Deutsch</a> · <a href="README.es.md">Español</a> · <a href="README.fr.md">Français</a> · <a href="README.hi.md">हिन्दी</a> · <a href="README.it.md">Italiano</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.pl.md">Polski</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.ru.md">Русский</a> · <a href="README.tr.md">Türkçe</a> · <a href="README.zh-CN.md">简体中文</a></p>
 
+</details>
+</div>
+
 <p align="center">Vertaald met hulp van AI. De Engelse README is het meest actueel en verbeteringen zijn welkom: zie <a href="../../CONTRIBUTING.md">CONTRIBUTING.md</a>.</p>
 
-<p align="center"><a href="https://getedgepad.com/#demo"><img src="../../assets/demo-poster.jpg" width="880" alt="De Edgepad-demo: een telefoon als touchpad, regelaars en bediening voor een laptop. Bekijk hem op de website."></a></p>
+<p align="center"><a href="https://getedgepad.com/#demo"><picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/hero-dark.svg"><img src="../../assets/readme/hero-light.svg" width="100%" alt="Een oudere Android-telefoon met Edgepad voor een laptop. Aanrakingen, toetsen en bestanden gaan naar de laptop; het scherm, de belasting en meldingen komen terug. Een hangslot zit op de verbinding."></picture></a></p>
 
-## Waarom Edgepad
+<p align="center"><a href="https://getedgepad.com/#demo"><b>Bekijk de demo</b></a></p>
 
-Edgepad is bedoeld voor de momenten waarop de laptop aan de andere kant van de kamer staat in plaats van onder je handen: aangesloten op een televisie, op een bureau waar je niet zit, of ergens neergezet waar de ontvanger van een muis niet reikt. De alternatieven zijn een afstandsbedieningsapp die alleen mediatoetsen stuurt, of een app voor extern bureaublad die een account en een omweg over het netwerk vraagt om het volume aan te passen. Edgepad is geen van beide: het kan het laptopscherm op de telefoon tonen wanneer je daarom vraagt, en al het andere werkt ook zonder. De telefoon en de laptop koppelen één keer, net als een headset, en praten daarna rechtstreeks met elkaar: geen account, geen dienst ertussen en via Bluetooth zelfs geen Wi-Fi. Het nadeel is dat van Bluetooth zelf: beide kanten hebben het nodig en het bereik is kort. Wi-Fi- en USB-verbindingen zijn optioneel, staan uit tot je ze aanzet en gebruiken een eenmalige koppelcode. Schermen en camera's hebben een van beide nodig.
+## Wat het doet
 
-> [!WARNING]
-> **Mac en Linux worden nog getest. Gebruik ze op eigen risico.** De Windows-app is op een echte laptop gebruikt; de Mac-app is in CI gecompileerd en met unit-tests getest, en de Linux-app is nog niet werkend op een Linux-laptop gezien. Reken op ruwe randjes en meld wat je tegenkomt.
+Edgepad maakt van een Android-telefoon een trackpad, een mediaafstandsbediening en een bedieningspaneel voor een Windows-, Mac- of Linux-laptop. Het is bedoeld voor als de laptop aan de andere kant van de kamer staat: aan een televisie, in een dock op een bureau waar je niet zit, of waar een muisdongle niet komt. De twee koppelen één keer en praten daarna rechtstreeks, via Bluetooth, of via wifi of USB als je wilt, zonder account en zonder dienst ertussen.
 
-## Functies
+<table>
+<tr>
+<td width="50%" valign="top">
+<img src="../../assets/readme/trackpad.svg" width="28" height="28" alt=""><br>
+<b>Trackpad en draaiknoppen</b><br>
+Bewegen, klikken, scrollen en zoomen, met knoppen in de hoeken voor volume, helderheid en meer.
+</td>
+<td width="50%" valign="top">
+<img src="../../assets/readme/keyboard.svg" width="28" height="28" alt=""><br>
+<b>Toetsenbord, gamepad en macro's</b><br>
+Typ op een volledig toetsenbord, speel met een gamepad en open programma's of webadressen met een knop.
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<img src="../../assets/readme/screens.svg" width="28" height="28" alt=""><br>
+<b>Schermen in beide richtingen</b><br>
+Het laptopscherm op de telefoon, of het telefoonscherm op een Windows-laptop, via wifi of USB.
+</td>
+<td width="50%" valign="top">
+<img src="../../assets/readme/webcam.svg" width="28" height="28" alt=""><br>
+<b>Telefoon als webcam</b><br>
+Kies Edgepad Camera in Zoom, Meet, Teams of OBS op Windows, via wifi of USB.
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<img src="../../assets/readme/clipboard.svg" width="28" height="28" alt=""><br>
+<b>Klembord en bestanden</b><br>
+Deel gekopieerde tekst en afbeeldingen en verstuur bestanden of hele mappen in beide richtingen.
+</td>
+<td width="50%" valign="top">
+<img src="../../assets/readme/stats.svg" width="28" height="28" alt=""><br>
+<b>Statistieken en widgets</b><br>
+Bekijk de belasting van laptop en telefoon en zet een klok en systeemcijfers achter de trackpad.
+</td>
+</tr>
+</table>
 
-- **Het bedieningsvlak:** Hoekregelaars · Touchpad en gebaren · Media · Live status
-- **Bediening:** Toetsenbord en Tekst typen · Gamepad · Macro’s · Annoteren en ondertekenen · Vastleggen
-- **Delen:** Gedeeld klembord · Klembordgeschiedenis · Delen > Edgepad · Bestanden verzenden · Bijwerken vanuit de app
-- **Presenteren en bewegen:** Presentatiebediening en laserpen · Luchtmuis · Zwevende regelaars · App-profielen · Twee gamepads
-- **Schermen en camera's:** Laptopscherm op de telefoon · Telefoonscherm op de laptop · Telefoon als webcam · Laptopcamera op de telefoon
-- **Op de telefoon:** Statistieken · Touchpad-widgets · Voeding · Tegel in Snelle instellingen · Laptopmeldingen
-- **Voor ontwikkelaars (optioneel, staat uit tot je het koppelt):** Ontwikkelaarsscherm
-- **En:** 15 talen · Wat Edgepad gebruikt · Beveiligingsniveaus · Licht of donker, staand of liggend
+<details>
+<summary><b>Waarom niet een andere afstandsbedieningsapp</b></summary>
+
+De alternatieven zijn een afstandsbedieningsapp die alleen mediatoetsen stuurt, of een app voor extern bureaublad die een account en een omweg over het netwerk vraagt om het volume aan te passen. Edgepad is geen van beide: het kan het laptopscherm op de telefoon tonen wanneer je daarom vraagt, en al het andere werkt ook zonder. De telefoon en de laptop koppelen één keer, net als een headset, en praten daarna rechtstreeks met elkaar: geen account, geen dienst ertussen en via Bluetooth zelfs geen Wi-Fi. Het nadeel is dat van Bluetooth zelf: beide kanten hebben het nodig en het bereik is kort. Wi-Fi- en USB-verbindingen zijn optioneel, staan uit tot je ze aanzet en gebruiken een eenmalige koppelcode. Schermen en camera's hebben een van beide nodig.
+
+</details>
 
 <details>
 <summary><b>Alle functies</b></summary>
@@ -44,13 +83,17 @@ Edgepad is bedoeld voor de momenten waarop de laptop aan de andere kant van de k
 **Het bedieningsvlak**
 
 - **Hoekregelaars.** Elke hoek bevat een regelaar die als een schaal om de ronding loopt: volume, helderheid, spoelen, zoom, app-wisselaar, vernieuwingsfrequentie, scrollen, virtuele bureaubladen, browsertabbladen of de regelaar Laptop wisselen. Met **Hoeken splitsen** krijgt elke hoek twee regelaars.
-- **Touchpad en gebaren.** Met één vinger beweeg en klik je, met twee scroll en knijp je om te zoomen, en met drie of vier vingers voer je acties uit die je zelf toewijst. Houd één vinger stil om te slepen; houd twee vingers stil en teken daarna een vorm om een actie of een macro uit te voeren.
+- **Houd een draaiknop vast** om te veranderen wat hij is, de hoogte in te stellen of hem te verwijderen.
+- **Knopstijlen.** Hoeken, Verticaal, Horizontaal of Alle 8; Alle 8 zet app-profielen uit.
+- **Trackpad en gebaren.** Eén vinger beweegt en klikt, twee scrollen en zoomen, drie en vier voeren acties uit die je toewijst. Tik, druk daarna en beweeg om te slepen; houd twee vingers stil en teken dan een vorm om een actie of macro uit te voeren.
 - **Media.** Het nummer, de app die het afspeelt en waar het gebleven is, met vorige, afspelen/pauzeren en volgende.
 - **Live status.** De regelaars tonen het echte volume, de dempstatus, de helderheid en de afspeelpositie van de laptop.
 
 **Bediening**
 
 - **Toetsenbord en Tekst typen.** Een volledig schermtoetsenbord en een vak Tekst typen (via het toetsenbord of rechtstreeks vanaf een knop op het bedieningsvlak) dat getypte, ingesproken of geplakte tekst naar de laptop stuurt.
+- **Toetsenbord dat vanzelf opent.** Klik vanaf de trackpad in een tekstvak op de laptop en het toetsenbord gaat open.
+- **Toetsenbord en trackpad.** Een trackpad naast de toetsen, of eronder op een rechtop gehouden tablet.
 - **Gamepad.** Een virtuele Xbox-controller met analoge sticks en triggers waar een stuurprogramma beschikbaar is, en toetsaanslagen waar dat niet zo is. Indelingen bouw je zelf en bewaar je per spel.
 - **Macro’s.** Knoppen die een programma, bestand, map of webadres op de laptop openen.
 - **Annoteren en ondertekenen.** De telefoon als directe pen op het laptopscherm, of als handtekeningpad.
@@ -86,6 +129,8 @@ Edgepad is bedoeld voor de momenten waarop de laptop aan de andere kant van de k
 - **Voeding.** Vergrendel, zet in slaapstand of sluimerstand, start opnieuw op of sluit de laptop af vanuit het pop-upvenster Bediening. Opnieuw opstarten en afsluiten wachten 60 seconden en zijn op de telefoon of de laptop te annuleren. Elke laptop toont alleen wat hij kan.
 - **Tegel in Snelle instellingen** en knoppen voor afspelen/pauzeren en volume in de melding die de verbinding openhoudt.
 - **Laptopmeldingen.** Van een Windows- of Linux-laptop. Staat standaard uit.
+- **Mini-afstandsbediening.** **Afstandsbediening** in de melding opent media, volume en een trackpad over de app op de voorgrond.
+- **Zoeken in Alle instellingen.** Doorzoekt elke instelling en vergeeft een typfout.
 
 **Voor ontwikkelaars (optioneel, staat uit tot je het koppelt)**
 
@@ -117,39 +162,111 @@ Het bureau waar Edgepad wordt gebouwd. De telefoon staat in de sleuf van het toe
 
 ## Bewijs
 
-**▶ [Canal WINchester: "MEU CELULAR AGORA CONTROLA TUDO NO MEU PC!"](https://www.youtube.com/watch?v=WMgWtFNndXM)** (YouTube, in het Portugees)
+<p align="center">
+<a href="https://github.com/akshit-bansal11/edgepad/releases"><img src="https://img.shields.io/github/downloads/akshit-bansal11/edgepad/total?style=for-the-badge&color=2B87E8&labelColor=1F2328&label=total%20downloads" alt="Totaal aantal downloads"></a>
+<a href="https://github.com/akshit-bansal11/edgepad/releases/latest"><img src="https://img.shields.io/github/downloads/akshit-bansal11/edgepad/latest/total?style=for-the-badge&color=2B87E8&labelColor=1F2328&label=latest%20release" alt="Downloads van de nieuwste versie"></a>
+<a href="https://github.com/akshit-bansal11/edgepad/stargazers"><img src="https://img.shields.io/github/stars/akshit-bansal11/edgepad?style=for-the-badge&color=2B87E8&labelColor=1F2328&label=stars" alt="Sterren"></a>
+<a href="https://github.com/akshit-bansal11/edgepad/forks"><img src="https://img.shields.io/github/forks/akshit-bansal11/edgepad?style=for-the-badge&color=2B87E8&labelColor=1F2328&label=forks" alt="Forks"></a>
+<a href="https://github.com/akshit-bansal11/edgepad/graphs/contributors"><img src="https://img.shields.io/github/contributors/akshit-bansal11/edgepad?style=for-the-badge&color=2B87E8&labelColor=1F2328&label=contributors" alt="Bijdragers"></a>
+<a href="#measurements"><img src="https://img.shields.io/badge/over%20USB-7%20ms-2B87E8?style=for-the-badge&labelColor=1F2328" alt="7 ms reactietijd via USB, zie de metingen"></a>
+</p>
+
+### Videorecensie
+
+<table width="100%">
+<tr>
+<td width="55%" valign="middle">
+<a href="https://www.youtube.com/watch?v=WMgWtFNndXM"><img src="https://i.ytimg.com/vi/WMgWtFNndXM/maxresdefault.jpg" width="400" alt="Miniatuur van de video van Canal WINchester over Edgepad"></a>
+</td>
+<td width="45%" valign="middle">
+<sub>Videorecensie</sub><br>
+<a href="https://www.youtube.com/watch?v=WMgWtFNndXM"><b>"MEU CELULAR AGORA CONTROLA TUDO NO MEU PC!"</b></a><br>
+Canal WINchester op YouTube, in het Portugees<br><br>
+<a href="https://www.youtube.com/watch?v=WMgWtFNndXM"><b>Bekijk de video</b></a>
+</td>
+</tr>
+</table>
+
+### Wat dagelijkse gebruikers zeggen
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+<b>Haujet Zhao</b> (<a href="https://github.com/HaujetZhao">@HaujetZhao</a>)<br>
+★★★★★ <a href="https://github.com/akshit-bansal11/edgepad/issues/63#issuecomment-6854915197">5/5</a>
 
 > For years I looked for a way to sync the clipboard between my phone and my laptop over Bluetooth, and never found one I was happy with — until Edgepad. It treats the Bluetooth link as a first-class part of the product, and the features built on top of it are inventive, genuinely useful, and put together in a way that feels coherent and looks good. It went far beyond what I expected.
->
-> ★★★★★ 5/5 — [@HaujetZhao](https://github.com/HaujetZhao), a daily user ([source](https://github.com/akshit-bansal11/edgepad/issues/63#issuecomment-6854915197))
+
+</td>
+<td width="50%" valign="top">
+
+<b>Nitesh</b> (<a href="https://github.com/nitesh28688">@nitesh28688</a>)<br>
+★★★★½ 4.5/5
 
 > Thanks, this is a good app. My laptop keyboard died and this is now the only way I can use my PC, so I'm in it every day. I was going to make my own app for copying between my phone and PC. Luckily I don't have to. You are way better than Unified Remote.
->
-> — Nitesh ([@nitesh28688](https://github.com/nitesh28688)), a daily user
 
-Gemeten op 24 december 2026 met één Samsung Galaxy M42 5G (Android 13) en één Windows 11-laptop, testbuild 5.6.1, telefoon op 2,4 GHz-wifi.
+</td>
+</tr>
+</table>
 
-| | USB | Wi-Fi | Bluetooth |
-| --- | --- | --- | --- |
-| Reactietijd heen en terug, mediaan (bereik) | 7 ms (6-7) | ~11 ms (5-27) | 33 ms (29-44) |
-| Opnieuw verbinden na een tik | minder dan 0,5 s | minder dan 0,5 s | ongeveer 0,5 s |
+<a id="measurements"></a>
 
-De telefoonapp opent in ongeveer 0,22 s en gebruikte verbonden 51-65 MB geheugen. Eén telefoon en één laptop, dus jouw waarden zullen afwijken.
+### Gemeten
+
+Gemeten met Android 13 en Windows 11. Jouw telefoon, laptop en netwerk geven andere cijfers.
+
+| Verbinding | Reactietijd heen en terug | Opnieuw verbinden na een tik |
+| --- | --- | --- |
+| USB | 7 ms (6 tot 7) | minder dan 0,5 s |
+| Wifi, 5 GHz | 6 ms (4 tot 7) | - |
+| Wifi, 2,4 GHz | ongeveer 11 ms (5 tot 27) | minder dan 0,5 s |
+| Bluetooth | 33 ms (29 tot 44) | ongeveer 0,5 s |
+
+| Wat | Gemeten |
+| --- | --- |
+| Laptopscherm op de telefoon, ingesteld op 60 | 60 beelden per seconde (58 tot 60) |
+| Laptopscherm op de telefoon, ingesteld op 120, op een 120Hz-telefoon | ongeveer 100 beelden per seconde (94 tot 107) |
+| Telefoon als webcam | ongeveer 30 beelden per seconde, binnen 2 s live |
+| Bestanden via 5GHz-wifi | 14 tot 17 MB/s naar de telefoon, 15 tot 16 MB/s naar de laptop |
+
+<!-- To measure on the 6.0.0 build before the release: phone screen on the laptop, laptop camera on the phone, files over USB and Bluetooth. -->
+
+De telefoonapp opent in ongeveer 0,22 s en gebruikt 51 tot 65 MB geheugen zolang hij verbonden is.
 
 **Uitgelicht op:** [Aura++](https://auraplusplus.com/projects/edgepad) · [ScrollLaunch](https://www.scrolllaunch.com/products/edgepad?ref=badge)
+
+> [!WARNING]
+> **Mac en Linux zijn nog in de testfase, gebruik op eigen risico.** Alleen de Windows-app heeft op een echte laptop gedraaid (de Mac-app wordt in CI gecompileerd en met unittests getest, de Linux-app is nog niet werkend gezien op een Linux-laptop), dus reken op ruwe randjes en meld wat je vindt.
 
 ## Installeren
 
 Download beide apps bij de [nieuwste release](https://github.com/akshit-bansal11/edgepad/releases/latest), onder **Assets**. Elk bestand is vernoemd naar zijn release. **Installeer de telefoon- en laptopapp uit dezelfde release:** beide apps weigeren elkaar bij de handshake wanneer hun protocolversies verschillen, en melden dat ook.
 
-| Waar | Nodig | Download | Opmerking |
-| --- | --- | --- | --- |
-| Telefoon | Android 10 of nieuwer | `Edgepad-<version>.apk` | Sta installeren uit deze bron toe. Latere releases worden eroverheen geïnstalleerd en de app kan ze zelf ophalen. |
-| Windows-laptop | Windows 10 versie 2004 of nieuwer, 64-bit | `Edgepad-<version>-setup.exe` | Installatieprogramma, zonder beheerdersrechten. `Edgepad-<version>.exe` is dezelfde app als één draagbaar bestand. Niet ondertekend met een codecertificaat, dus SmartScreen vraagt: **Meer informatie**, dan **Toch uitvoeren**. |
-| Mac-laptop | macOS 13 of nieuwer | `Edgepad-<version>-mac.zip` | Apple Silicon en Intel. Ad hoc ondertekend, niet genotariseerd: **Open toch** in Systeeminstellingen. In testfase. |
-| Linux-laptop | 64-bit, BlueZ, systemd-logind | `Edgepad-<version>-linux-x64.tar.gz`, of `-linux-arm64.tar.gz` op een ARM-laptop | Voer `install.sh` uit als root en meld je daarna eenmalig af en weer aan. In testfase; de arm64-build is nog niet op een apparaat uitgevoerd. |
+| Waar | Nodig | Opmerking |
+| --- | --- | --- |
+| **Telefoon**<br>[Downloaden](https://github.com/akshit-bansal11/edgepad/releases/latest) | Android 9 of nieuwer | `.apk`. Sta installeren uit deze bron toe. |
+| **Windows-laptop**<br>[Downloaden](https://github.com/akshit-bansal11/edgepad/releases/latest) | Windows 10 versie 2004 of nieuwer, 64-bit | `-setup.exe`. SmartScreen vraagt: **Meer info**, dan **Toch uitvoeren**. |
+| **Mac-laptop**<br>[Downloaden](https://github.com/akshit-bansal11/edgepad/releases/latest) | macOS 13 of nieuwer | `-mac.zip`. In de testfase. |
+| **Linux-laptop**<br>[Downloaden](https://github.com/akshit-bansal11/edgepad/releases/latest) | 64-bit, BlueZ, systemd-logind | `.tar.gz`. In de testfase. |
+
+<details>
+<summary><b>Een download controleren en overige opmerkingen</b></summary>
+
+- **Telefoon:** `Edgepad-<version>.apk`. Sta installeren uit deze bron toe. Latere releases worden eroverheen geïnstalleerd en de app kan ze zelf ophalen.
+- **Windows-laptop:** `Edgepad-<version>-setup.exe`. Installatieprogramma, zonder beheerdersrechten. `Edgepad-<version>.exe` is dezelfde app als één draagbaar bestand. Niet ondertekend met een codecertificaat, dus SmartScreen vraagt: **Meer informatie**, dan **Toch uitvoeren**.
+- **Mac-laptop:** `Edgepad-<version>-mac.zip`. Apple Silicon en Intel. Ad hoc ondertekend, niet genotariseerd: **Open toch** in Systeeminstellingen. In testfase.
+- **Linux-laptop:** `Edgepad-<version>-linux-x64.tar.gz`, of `-linux-arm64.tar.gz` op een ARM-laptop. Voer `install.sh` uit als root en meld je daarna eenmalig af en weer aan. In testfase; de arm64-build is nog niet op een apparaat uitgevoerd.
 
 Releases bevatten ook `SHA256SUMS.txt`, en met `gh attestation verify <file> --repo akshit-bansal11/edgepad` controleer je of een bestand door de releaseworkflow van deze repository is gebouwd. GitHub documenteert dit type verklaring als SLSA Build Level 2 provenance; de releaseworkflow controleert dit vóór publicatie. Alle stappen per platform, het optionele ViGEmBus-stuurprogramma voor gamepads en de Linux-vereisten staan in de [gebruikershandleiding](../USER-GUIDE.md#install).
+
+</details>
+
+## Beleid voor codeondertekening
+
+De Windows-releases zijn nog niet ondertekend. Edgepad vraagt bij SignPath Foundation een gratis certificaat aan.
+
+[Beleid voor codeondertekening](../CODE-SIGNING.md): wat wordt ondertekend, wie het goedkeurt en hoe je een probleem meldt.
 
 ## Snel aan de slag
 
@@ -160,6 +277,15 @@ Releases bevatten ook `SHA256SUMS.txt`, en met `gh attestation verify <file> --r
 5. Gebruik de hoeken en het touchpad. De telefoon onthoudt de laptop en verbindt opnieuw zodra je de app opent.
 
 Meer over verbinden, Wi-Fi en USB en wat je doet als de laptop de telefoon negeert, staat in de [gebruikershandleiding](../USER-GUIDE.md).
+
+## Privacy en beveiliging
+
+- Alleen een met de laptop gekoppelde telefoon waarvoor je **Vertrouwen** kiest, wordt toegelaten. Elke vertrouwde telefoon heeft volledige controle over de laptop op toetsenbordniveau, tenzij beperkt tot speler 2 (een gamepad en niets anders), dus vertrouw alleen je eigen telefoons.
+- Een optionele pincode, alleen op de laptop in te stellen, voegt een blokkade tegen raden toe ([niveaus en de pincode](../USER-GUIDE.md#security-levels-and-the-pin)).
+- Er is geen server, geen account en geen telemetrie. De laptop gaat online voor de updatecontrole (uit te zetten), een snelheidstest die je zelf aantikt en het pictogram van een webadres-macro. Elke machtiging, gegevensstroom en internethost staat in [docs/DATA-AND-PERMISSIONS.md](../DATA-AND-PERMISSIONS.md).
+- De grenzen en bekende beperkingen staan in [SECURITY.md](../../SECURITY.md). Meld een lek privé, zoals daar beschreven.
+
+## Meer weten
 
 <details>
 <summary><b>Hoe het werkt</b></summary>
@@ -303,20 +429,19 @@ Releases worden gebouwd en gepubliceerd door de beheerder; [CHANGELOG.md](../../
 
 ## Documentatie
 
-- [docs/USER-GUIDE.md](../USER-GUIDE.md)
-- [docs/ARCHITECTURE.md](../ARCHITECTURE.md)
-- [docs/PROTOCOL.md](../PROTOCOL.md)
-- [docs/DEVELOPING.md](../DEVELOPING.md)
-- [docs/DATA-AND-PERMISSIONS.md](../DATA-AND-PERMISSIONS.md)
-- [getedgepad.com/docs](https://getedgepad.com/docs)
-
-## Beveiliging
-
-Alleen een telefoon die met de laptop is gekoppeld, kan verbinden, en alleen een telefoon waarvoor je **Vertrouwen** kiest, wordt toegelaten. Elke vertrouwde telefoon heeft volledige controle op toetsenbordniveau over de laptop, tenzij hij beperkt is tot speler 2 (alleen een gamepad), dus vertrouw alleen je eigen apparaten. Een optionele pincode, die alleen op de laptop wordt ingesteld, voegt een blokkering toe tegen raden. Er is geen server, geen account en geen telemetrie. Elke toestemming, gegevensstroom en internethost staat vermeld in [docs/DATA-AND-PERMISSIONS.md](../DATA-AND-PERMISSIONS.md). De grenzen en bekende beperkingen staan in [SECURITY.md](../../SECURITY.md) (meld een beveiligingslek privé, zoals daar beschreven); de niveaus en de pincode worden uitgelegd in de [gebruikershandleiding](../USER-GUIDE.md#security-levels-and-the-pin).
+| Lezen | Waarvoor |
+| --- | --- |
+| [Gebruikershandleiding](../USER-GUIDE.md) | Edgepad installeren, verbinden en gebruiken |
+| [Architectuur](../ARCHITECTURE.md) | De apps, hun threads en het vertrouwensmodel |
+| [Protocol](../PROTOCOL.md) | Het berichtformaat |
+| [Ontwikkelen](../DEVELOPING.md) | Opbouw van de repository, controles, lokaal draaien en tests |
+| [Gegevens en machtigingen](../DATA-AND-PERMISSIONS.md) | Elke machtiging, gegevensstroom en internethost |
+| [getedgepad.com/docs](https://getedgepad.com/docs) | De online documentatie |
 
 ## Bijdragen
 
 - **Een bug, of iets wat Edgepad zou moeten kunnen:** [open een issue](https://github.com/akshit-bansal11/edgepad/issues/new/choose). De sjablonen voor bugmeldingen en functieverzoeken vragen precies om de gegevens die nodig zijn om ermee aan de slag te gaan. Open er eerst een voordat je iets groters dan een kleine fix begint, zodat we het ontwerp kunnen bespreken voordat de code er staat.
+- **Wil je helpen testen?** [docs/TESTING.md](../TESTING.md) noemt wat het nuttigst is om te proberen, vooral op Mac, Linux en andere telefoons dan een Galaxy M42, en hoe je het meldt. Geen code nodig; testers worden genoemd in de release-opmerkingen.
 - **Een beveiligingslek:** meld het privé, zoals [SECURITY.md](../../SECURITY.md) beschrijft, en niet in een openbaar issue.
 - **Iemand die zich misdraagt:** iedereen hier valt onder de [gedragscode](../../CODE_OF_CONDUCT.md), en daar staat hoe je een overtreding privé meldt.
 
@@ -343,7 +468,7 @@ Een ster, een bugmelding of het doorvertellen aan iemand helpt net zo veel. Vrag
 <details>
 <summary><b>Licenties van derden en handelsmerken</b></summary>
 
-- De pictogrammen van de telefoonapp zijn van Edgepad zelf, ervoor ontworpen (24 px-raster, lijndikte 1,5, afgeronde uiteinden). De pictogrammen van de desktopapps zijn van [Lucide](https://lucide.dev), ISC licence; de enkele die van Feather komen, vallen onder MIT. De desktopapps tekenen de eigen paden van Lucide en de licentietekst wordt naast de pictogrammen in de exe meegeleverd. De APK bevat deze ook als `assets/licenses/Lucide-LICENSE.txt`, omdat de muzieknoot in het applogo nog van Lucide is.
+- De pictogrammen van de telefoonapp zijn getekend op een raster van 24 px (lijn 1,75, ronde uiteinden): veel naar [Lucide](https://lucide.dev) (ISC, delen uit Feather onder MIT), de rest is van Edgepad zelf. De pictogrammen van de desktopapps zijn deels de paden van [Lucide](https://lucide.dev) (ISC, delen uit Feather onder MIT) en deels door Edgepad getekend; de licentietekst zit in de exe naast de pictogrammen. De APK bevat die ook als `assets/licenses/Lucide-LICENSE.txt`. De pictogrammen in deze README (`assets/readme`) zijn van Edgepad zelf en tekeningen van [Lucide](https://lucide.dev), onder dezelfde licenties.
 - Het lettertype is [Lato](https://www.latofonts.com), door Łukasz Dziedzic, SIL Open Font License 1.1. Beide apps leveren het mee, en de licentie zit in de APK als `assets/licenses/Lato-OFL.txt` en in de exe naast de lettertypen. De website gebruikt voor code ook [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono), onder dezelfde licentie.
 - De logo’s van de mediaspelers (Spotify, Netflix, YouTube en de rest, in `android/app/src/main/res/raw`) zijn handelsmerken van hun eigenaren. De telefoon toont er alleen een om aan te geven welke app op de laptop afspeelt; dat houdt geen aanbeveling door of verbondenheid met een van hen in. De SVG-bestanden zijn door de beheerder aangeleverd en worden getekend zoals aangeleverd.
 - De Windows-app gebruikt [NAudio](https://github.com/naudio/NAudio) (MIT), `System.Management` en [Nefarius.ViGEm.Client](https://github.com/nefarius/ViGEm.NET) (MIT); de Linux-app gebruikt [Avalonia](https://avaloniaui.net), Avalonia.Desktop en Avalonia.Themes.Fluent (12.2.1, MIT) en Tmds.DBus.Protocol (0.95.2, MIT), waarvan elke licentie uit de nuspec van het pakket is gelezen; Avalonia brengt ook SkiaSharp (3.119.4) en HarfBuzzSharp (8.3.1.3) mee met hun `NativeAssets.Linux`-pakketten (MIT), waarvan de native bibliotheken in de Linux-app worden gebundeld en code bevatten van Skia, HarfBuzz, FreeType, libpng, zlib en andere onder hun eigen licenties, vermeld in de `THIRD-PARTY-NOTICES.txt` van die pakketten; de telefoonapp gebruikt [AndroidSVG](https://github.com/BigBadaboom/androidsvg) (Apache 2.0), [ZXing](https://github.com/zxing/zxing) core en AndroidX CameraX en Transition (alle Apache 2.0); de Windows- en Linux-app tekenen de koppel-QR-code met [QRCoder](https://github.com/codebude/QRCoder) (MIT). De licentievermeldingen van elk pakket dat elke desktopapp bundelt en van de .NET-runtime worden tijdens het bouwen geschreven door `scripts/notices.sh`: ingesloten in de exe als `THIRD-PARTY-NOTICES.txt` en in het Linux-archief onder `licenses/`. [ViGEmBus](https://github.com/nefarius/ViGEmBus) (BSD 3-Clause) is een aparte installatie en wordt niet met Edgepad meegeleverd.

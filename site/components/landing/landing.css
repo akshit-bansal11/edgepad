@@ -1,0 +1,799 @@
+/*
+  The landing page only. Colours and durations are the tokens in app/globals.css.
+  Everything that moves here moves transform, opacity or stroke-dashoffset, so the
+  compositor does the work on a slow machine, and everything stops under reduced motion.
+*/
+
+.lp {
+  --gutter: clamp(1rem, 4vw, 5rem);
+  overflow-x: clip;
+}
+
+.lp-wrap {
+  width: 100%;
+  padding-inline: var(--gutter);
+}
+
+.lp-section {
+  position: relative;
+  padding-block: clamp(3.5rem, 6vw, 6rem);
+}
+
+.lp-h2 {
+  max-width: 28ch;
+  margin-inline: auto;
+  font-size: clamp(1.625rem, 1.25rem + 1.4vw, 2.5rem);
+  font-weight: 900;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.lp-h2:lang(hi),
+.lp-h2:lang(ar),
+.lp-h2:lang(ja),
+.lp-h2:lang(ko),
+.lp-h2:lang(zh-Hans) {
+  line-height: 1.35;
+  letter-spacing: 0;
+}
+
+.lp-lede {
+  max-width: 62ch;
+  margin: 0.875rem auto 0;
+  color: var(--dim);
+  font-size: clamp(0.9375rem, 0.9rem + 0.2vw, 1.0625rem);
+  line-height: 1.65;
+  text-align: center;
+  text-wrap: pretty;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  padding: 0.5rem 0.85rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.card {
+  position: relative;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  background: var(--card);
+  box-shadow: var(--elev-card);
+}
+
+/* A card leans towards a mouse that is over it; a touch screen is left alone. */
+@media (hover: hover) {
+  .card-lift {
+    transition:
+      transform 200ms var(--ease-out),
+      border-color var(--duration-reveal) var(--ease-out);
+  }
+  .card-lift:hover {
+    transform: perspective(60rem) rotateX(calc(var(--my, 0) * -7deg))
+      rotateY(calc(var(--mx, 0) * 7deg)) translateY(-4px);
+    border-color: var(--blue);
+  }
+}
+
+.cta {
+  transition:
+    translate var(--duration-press) var(--ease-out),
+    background-color var(--duration-press) var(--ease-out);
+}
+.cta > svg {
+  transition: translate var(--duration-reveal) var(--ease-out);
+}
+@media (hover: hover) {
+  .cta:hover {
+    translate: 0 -2px;
+  }
+  .cta:hover > svg {
+    translate: 0 2px;
+  }
+}
+
+/* Scroll entrances. Only blocks the script finds below the fold are ever hidden. */
+[data-reveal] {
+  --enter: cubic-bezier(0.16, 1, 0.3, 1);
+}
+[data-reveal="done"] {
+  animation: enter 900ms var(--enter) backwards;
+  animation-delay: calc(var(--i, 0) * 90ms);
+}
+[data-reveal="wait"] {
+  opacity: 0;
+}
+@keyframes enter {
+  from {
+    opacity: 0;
+    translate: 0 3.5rem;
+    scale: 0.94;
+  }
+}
+.lp-h2[data-reveal="done"] {
+  animation-name: unmask;
+}
+@keyframes unmask {
+  from {
+    clip-path: inset(0 0 100% 0);
+    translate: 0 0.9em;
+  }
+  to {
+    clip-path: inset(-20% -5% -20% -5%);
+  }
+}
+
+/* ---------- Hero ---------- */
+
+.hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow: clip;
+  padding-block: clamp(1rem, 3svh, 2.5rem) clamp(2rem, 5svh, 4rem);
+  text-align: center;
+}
+
+.hero-title {
+  max-width: 18em;
+  font-size: clamp(2rem, 1.35rem + 2.6vw, 3.75rem);
+  font-weight: 900;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+.hero-title:lang(hi),
+.hero-title:lang(ar),
+.hero-title:lang(ja),
+.hero-title:lang(ko),
+.hero-title:lang(zh-Hans) {
+  line-height: 1.35;
+  letter-spacing: 0;
+}
+
+/* The background is a floor of dial rulers seen in perspective, and it follows a mouse. */
+.rings {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: max(110vw, 60rem);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  transform: perspective(70rem) rotateX(calc(66deg - var(--my, 0) * 8deg))
+    rotateZ(calc(var(--mx, 0) * 10deg));
+  transition: transform 300ms var(--ease-out);
+  pointer-events: none;
+  z-index: -1;
+  mask-image: radial-gradient(closest-side, #000 55%, transparent);
+}
+.rings > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  will-change: transform;
+  animation: spin 140s linear infinite;
+}
+.rings > svg + svg {
+  animation-duration: 90s;
+  animation-direction: reverse;
+}
+
+@keyframes spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+.hero-dial {
+  position: relative;
+  width: 100%;
+  height: clamp(7.5rem, 19svh, 12rem);
+}
+.hero-dial canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: pan-y;
+}
+.hero-dial canvas:active {
+  cursor: grabbing;
+}
+
+/* ---------- The product, in a room with depth ---------- */
+/*
+  It arrives tipped back and stands up as it is scrolled to. Flat by the time it is
+  worth touching, so nothing moves under a finger. Without the script it is just flat.
+*/
+.stage {
+  perspective: 90rem;
+}
+.stage .demo-laptop {
+  transform: translateY(calc((1 - var(--p, 1)) * 4rem))
+    rotateX(calc((1 - var(--p, 1)) * 34deg)) scale(calc(0.8 + var(--p, 1) * 0.2));
+  transform-origin: bottom;
+}
+.stage .demo-phone {
+  transform: rotateX(calc((1 - var(--p, 1)) * 38deg))
+    rotateZ(calc((1 - var(--p, 1)) * -4deg)) scale(calc(0.86 + var(--p, 1) * 0.14));
+  transform-origin: top;
+}
+
+/* ---------- The sideways rail ---------- */
+/*
+  By default a row that swipes. With the script, the section grows by the row's extra
+  width, its contents stick, and scrolling down carries the row across.
+*/
+.rail {
+  display: flex;
+  gap: 1.25rem;
+  margin-top: 2rem;
+  padding: 1rem var(--gutter) 1.5rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--gutter);
+  perspective: 90rem;
+}
+.rail > li {
+  flex: 0 0 min(82vw, 25rem);
+  scroll-snap-align: center;
+}
+.rail-pin[data-pinned] {
+  height: calc(100svh + var(--travel, 0px));
+}
+.rail-pin[data-pinned] > .rail-hold {
+  position: sticky;
+  top: 4rem;
+  display: flex;
+  height: calc(100svh - 4rem);
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden;
+}
+.rail-pin[data-pinned] .rail {
+  overflow: visible;
+  scroll-snap-type: none;
+  translate: calc(var(--p, 0) * var(--travel, 0px) * -1) 0;
+}
+[dir="rtl"] .rail-pin[data-pinned] .rail {
+  translate: calc(var(--p, 0) * var(--travel, 0px)) 0;
+}
+/* Each card turns to face the reader as it passes the middle. */
+.rail-pin[data-pinned] .rail > li {
+  transform: rotateY(calc((var(--n) - var(--p, 0) * 5) * -7deg));
+}
+.rail .art {
+  height: clamp(5rem, 14svh, 10rem);
+}
+.rail-pin[data-pinned] > .rail-hold {
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 var(--gutter),
+    #000 calc(100% - var(--gutter)),
+    transparent
+  );
+}
+
+/* The hero's words rise once; translate only, so the largest paint is not delayed. */
+.rise {
+  animation: rise 700ms var(--ease-out) both;
+  animation-delay: calc(var(--intro-wait, 2.6s) + var(--i, 0) * 90ms);
+}
+html[data-intro="seen"] .rise {
+  --intro-wait: 0s;
+}
+@keyframes rise {
+  from {
+    translate: 0 1.75rem;
+  }
+}
+
+/* A ruler across the top that fills as the page is read. */
+.progress {
+  display: none;
+}
+@supports (animation-timeline: scroll()) {
+  .progress {
+    display: block;
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 60;
+    height: 3px;
+    background: var(--blue);
+    transform-origin: left;
+    animation: progress linear both;
+    animation-timeline: scroll(root);
+    pointer-events: none;
+  }
+  [dir="rtl"] .progress {
+    transform-origin: right;
+  }
+  @keyframes progress {
+    from {
+      scale: 0 1;
+    }
+  }
+}
+
+/* ---------- Feature grid: filter pills with no script ---------- */
+
+.filters input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.filters {
+  justify-content: center;
+}
+.filters label {
+  cursor: pointer;
+  min-height: 2.75rem;
+  display: inline-flex;
+  align-items: center;
+  transition:
+    background-color var(--duration-press) var(--ease-move),
+    color var(--duration-press) var(--ease-move);
+}
+.filters label:has(input:checked) {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: var(--on-blue);
+}
+.filters label:has(input:focus-visible) {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.feature-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  grid-auto-flow: dense;
+}
+.features:has([value="control"]:checked) .feature:not([data-group~="control"]),
+.features:has([value="screens"]:checked) .feature:not([data-group~="screens"]),
+.features:has([value="sharing"]:checked) .feature:not([data-group~="sharing"]),
+.features:has([value="more"]:checked) .feature:not([data-group~="more"]) {
+  display: none;
+}
+.feature {
+  display: flex;
+  flex-direction: column;
+  padding: clamp(1.25rem, 2vw, 2rem);
+  animation: feature-in var(--duration-scene) var(--ease-out);
+}
+@keyframes feature-in {
+  from {
+    opacity: 0;
+    scale: 0.96;
+  }
+}
+.art {
+  position: relative;
+  margin-top: auto;
+  height: 7rem;
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  background: var(--faint);
+}
+
+/* Card art only runs while its card is on screen. */
+.feature .art * {
+  animation-play-state: paused;
+}
+.feature[data-live] .art *,
+.rail[data-live] .art * {
+  animation-play-state: running;
+}
+
+.art-knob {
+  position: absolute;
+  left: 50%;
+  top: 1rem;
+  width: 12rem;
+  height: 12rem;
+  margin-left: -6rem;
+  animation: art-knob 5s var(--ease-move) infinite alternate;
+}
+@keyframes art-knob {
+  from {
+    rotate: -50deg;
+  }
+  to {
+    rotate: 50deg;
+  }
+}
+.art-dot {
+  position: absolute;
+  width: 1.25rem;
+  height: 1.25rem;
+  left: 20%;
+  top: 55%;
+  border-radius: 999px;
+  background: var(--blue);
+  animation: art-finger 3.6s var(--ease-move) infinite alternate;
+}
+@keyframes art-finger {
+  35% {
+    translate: 5rem -2.5rem;
+  }
+  70% {
+    translate: 9rem 0.5rem;
+  }
+  to {
+    translate: 13rem -1.5rem;
+  }
+}
+.art-keys {
+  display: grid;
+  height: 100%;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 0.3rem;
+  padding: 0.75rem;
+}
+.art-keys i {
+  border-radius: 0.3rem;
+  background: var(--card);
+  animation: art-key 3s var(--ease-out) infinite;
+  animation-delay: calc(var(--k) * 0.19s);
+}
+@keyframes art-key {
+  0%,
+  12%,
+  100% {
+    background: var(--card);
+    scale: 1;
+  }
+  6% {
+    background: var(--blue);
+    scale: 0.9;
+  }
+}
+.art-files i {
+  position: absolute;
+  left: 1rem;
+  right: 1rem;
+  height: 0.6rem;
+  border-radius: 999px;
+  background: var(--card);
+  overflow: hidden;
+}
+.art-files i::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--blue);
+  transform-origin: left;
+  animation: art-fill 2.8s var(--ease-move) infinite;
+  animation-play-state: inherit;
+  animation-delay: calc(var(--k) * 0.4s);
+}
+@keyframes art-fill {
+  from {
+    scale: 0 1;
+  }
+  80%,
+  to {
+    scale: 1 1;
+  }
+}
+.art-monitor {
+  position: absolute;
+  inset: 1rem 20% 0;
+  border: 2px solid var(--dim);
+  border-bottom: 0;
+  border-radius: 0.6rem 0.6rem 0 0;
+  background: var(--card);
+}
+.art-monitor i {
+  position: absolute;
+  height: 0.5rem;
+  left: 10%;
+  width: 55%;
+  border-radius: 999px;
+  background: var(--blue);
+  animation: art-scan 3s var(--ease-move) infinite alternate;
+}
+@keyframes art-scan {
+  to {
+    translate: 40% 0;
+  }
+}
+.art-lens {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 4.5rem;
+  height: 4.5rem;
+  translate: -50% -50%;
+  border: 0.4rem solid var(--dim);
+  border-radius: 999px;
+}
+.art-lens i {
+  position: absolute;
+  inset: 0.7rem;
+  border-radius: 999px;
+  background: var(--blue);
+  animation: art-iris 2.4s var(--ease-move) infinite alternate;
+}
+@keyframes art-iris {
+  to {
+    scale: 0.55;
+  }
+}
+
+/* ---------- How it works: frames travelling the link ---------- */
+
+.flow {
+  display: grid;
+  grid-template-columns: auto 1fr auto 1fr auto;
+  align-items: center;
+  column-gap: clamp(0.5rem, 2vw, 2rem);
+}
+.wire {
+  position: relative;
+  height: 2.5rem;
+  container-type: inline-size;
+}
+.wire::before,
+.wire::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  height: 2px;
+  background: var(--line);
+}
+.wire::before {
+  top: 0.5rem;
+}
+.wire::after {
+  bottom: 0.5rem;
+}
+.wire i {
+  position: absolute;
+  top: calc(0.5rem - 3px);
+  left: 0;
+  width: 1.75rem;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--blue);
+  animation: wire 2.4s linear infinite;
+  animation-delay: var(--d, 0s);
+  animation-play-state: paused;
+  opacity: 0;
+}
+.wire i.back {
+  top: auto;
+  bottom: calc(0.5rem - 3px);
+  animation-direction: reverse;
+}
+[data-live] .wire i {
+  animation-play-state: running;
+}
+@keyframes wire {
+  0% {
+    translate: 0 0;
+    opacity: 0;
+  }
+  10%,
+  90% {
+    opacity: 1;
+  }
+  100% {
+    translate: calc(100cqw - 1.75rem) 0;
+    opacity: 0;
+  }
+}
+
+/* ---------- Download band ---------- */
+
+.deep .card {
+  color: var(--ink);
+  --ring: var(--blue);
+}
+.deep .lp-lede {
+  color: inherit;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rings > svg,
+  .rise,
+  .art *,
+  .wire i,
+  .feature,
+  .progress {
+    animation: none !important;
+  }
+  .wire i {
+    display: none;
+  }
+}
+
+/* ---------- Liquid glass ---------- */
+/*
+  The pane is a layer behind the content, so it never traps a menu. A lit rim
+  everywhere; where the browser can, the lens panes also bend what is behind them
+  through the #liquid filter on the page.
+*/
+.glass {
+  position: relative;
+  isolation: isolate;
+  background: transparent;
+  border: 1px solid color-mix(in srgb, var(--ink) 11%, transparent);
+  box-shadow:
+    inset 1px 1px 0 rgb(255 255 255 / 0.22),
+    inset -1px -1px 0 rgb(255 255 255 / 0.08),
+    0 14px 34px -18px rgb(0 0 0 / 0.45);
+}
+.glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background:
+    radial-gradient(
+      90% 120% at calc(30% + var(--mx, 0) * 90%) calc(var(--my, 0) * 90%),
+      rgb(255 255 255 / 0.13),
+      transparent 60%
+    ),
+    color-mix(in srgb, var(--card) 72%, transparent);
+}
+/*
+  Live blur costs a weak GPU on every scrolled frame, so only the few floating panes
+  have it; a card over a soft background looks the same without.
+*/
+.glass-lens::before {
+  background: color-mix(in srgb, var(--card) 58%, transparent);
+  backdrop-filter: blur(14px) saturate(180%);
+}
+html[data-refract] .glass-lens::before {
+  background: color-mix(in srgb, var(--card) 38%, transparent);
+  backdrop-filter: url(#liquid) blur(5px) saturate(180%);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass::before {
+    background: var(--card) !important;
+    backdrop-filter: none !important;
+  }
+}
+
+/* Panes that float at the sides of the hero, each at its own depth. */
+.float {
+  display: none;
+}
+@media (min-width: 80rem) {
+  .float {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    border-radius: 999px;
+    padding: 0.8rem 1.1rem;
+    font-size: 0.875rem;
+    font-weight: 700;
+    translate: calc(var(--mx, 0) * var(--z) * -1) calc(var(--my, 0) * var(--z) * -1);
+    rotate: var(--r);
+    transition: translate 300ms var(--ease-out);
+    animation: bob 7s var(--ease-move) infinite alternate;
+  }
+  .float > svg {
+    width: 1.25rem;
+    height: 1.25rem;
+    color: var(--blue);
+  }
+}
+@keyframes bob {
+  to {
+    transform: translateY(-14px);
+  }
+}
+
+/* ---------- Backgrounds: the app's own grid, dots, rulers and light ---------- */
+.bg-grid,
+.bg-dots,
+.bg-beam {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+}
+.bg-grid::before,
+.bg-dots::before,
+.bg-beam::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+}
+.bg-grid::before {
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--ink) 7%, transparent) 1px, transparent 1px),
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--ink) 7%, transparent) 1px,
+      transparent 1px
+    );
+  background-size: 3.5rem 3.5rem;
+  background-position: center;
+  mask-image: radial-gradient(75% 70% at 50% 40%, #000, transparent);
+}
+.bg-dots::before {
+  background-image: radial-gradient(
+    color-mix(in srgb, var(--ink) 18%, transparent) 1.2px,
+    transparent 1.6px
+  );
+  background-size: 1.75rem 1.75rem;
+  mask-image: linear-gradient(transparent, #000 20%, #000 80%, transparent);
+}
+.bg-beam::before {
+  background:
+    radial-gradient(
+      40rem 26rem at 12% 20%,
+      color-mix(in srgb, var(--blue) 24%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      36rem 30rem at 88% 75%,
+      color-mix(in srgb, var(--blue) 18%, transparent),
+      transparent 70%
+    );
+}
+/* A ruler ring hung off a side of a section. */
+.deco {
+  position: absolute;
+  z-index: -1;
+  width: clamp(16rem, 34vw, 36rem);
+  aspect-ratio: 1;
+  border-radius: 999px;
+  pointer-events: none;
+  background: repeating-conic-gradient(
+    color-mix(in srgb, var(--blue) 55%, transparent) 0 0.6deg,
+    transparent 0.6deg 4.5deg
+  );
+  mask-image: radial-gradient(closest-side, transparent 86%, #000 87% 99%, transparent);
+  animation: spin 120s linear infinite;
+}
+.deco-start {
+  top: -8rem;
+  inset-inline-start: -12rem;
+}
+.deco-end {
+  bottom: -9rem;
+  inset-inline-end: -12rem;
+  animation-direction: reverse;
+}
+@media (prefers-reduced-motion: reduce) {
+  .deco,
+  .float {
+    animation: none !important;
+  }
+}
+
+/* The nav pane stays milky enough to read over a large heading passing under it. */
+header .glass::before,
+html[data-refract] header .glass-lens::before {
+  background: color-mix(in srgb, var(--ground) 76%, transparent);
+}
+html[data-refract] header .glass-lens::before {
+  backdrop-filter: url(#liquid) blur(12px) saturate(180%);
+}
+
+/* Over the solid blue band a thin pane would wash the small print out. */
+.deep .glass::before {
+  background: color-mix(in srgb, var(--card) 92%, transparent);
+}

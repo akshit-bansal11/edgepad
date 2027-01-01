@@ -2,30 +2,10 @@ import type en from "../en/home";
 
 /** The landing page, its demo video and its two figures. */
 const home = {
-  "hero.pill": "スマホ · Bluetooth、Wi-Fi、USB · Windows、Mac、Linux",
-  "hero.title": "離れた場所から、ノートPCを操作。",
-  "hero.lede":
-    "EdgepadはAndroidスマホを、Windows・Mac・LinuxのノートPC用のトラックパッド、メディアリモコン、操作パネルにします。間に何も挟まない直接のBluetooth接続で、Wi-FiとUSBは任意です。ヘッドセットのように一度ペアリングすれば、あとは直接通信します。Wi-FiかUSBなら、ノートPCが対応する範囲で、互いの画面を表示したりカメラを使ったりもできます。",
+  "hero.title": "ノートPCとPCのための双方向コントロールデッキ。",
   "hero.download": "ダウンロード",
-  "hero.docs": "ドキュメントを読む",
-  "hero.source": "ソースコード",
-  "hero.without": "不要なもの",
-  "hero.noAccount": "アカウント不要",
-  "hero.noServer": "サーバー不要",
-  "hero.noTelemetry": "テレメトリなし",
-  "hero.mit": "MITライセンス",
 
-  "facts.transport": "通信方式",
-  "facts.transportValue": "Bluetooth、Wi-Fi、USB",
-  "facts.protocol": "プロトコル",
-  "facts.protocolValue": "バージョン{protocol}",
-  "facts.phone": "スマホ",
-  "facts.phoneValue": "Kotlin、Android 9以降",
-  "facts.laptop": "ノートPC",
-  "facts.laptopValue": "Windows、Mac、Linux",
-
-  "demo.eyebrow": "デモ、2:35",
-  "demo.title": "以前のバージョンの紹介、3分未満。",
+  "demo.title": "3分でわかる",
   "demo.captions": "英語（画面内の字幕と同じ内容）",
   "demo.fallback": "デモ動画をダウンロード",
   "demo.chaptersNav": "デモのチャプター",
@@ -41,7 +21,6 @@ const home = {
   "demo.chapter.straight": "率直な話",
   "demo.chapter.get": "入手する",
 
-  "setup.eyebrow": "開発者のデスク環境",
   "setup.title": "Edgepadが生まれたデスク。",
   "setup.lede":
     "キーボードの溝に立てたスマホ1画面に、音量、再生中の曲、ノートPCの負荷、ネットワーク速度、AIの使用上限をまとめて表示しています。",
@@ -52,10 +31,9 @@ const home = {
   "setup.screenAlt":
     "同じEdgepad画面のスクリーンショット。四隅に音量35、拡大、アプリ、タブのダイヤルがあり、中央に再生中の曲が表示されています。",
 
-  "features.eyebrow": "できること",
-  "features.title": "スマホの画面全体が、操作画面になる。",
+  "features.title": "四隅にダイヤル、上にボタン、残りはトラックパッド。",
   "features.lede":
-    "タッチは触れ始めた場所で判定されます。コーナーの領域内なら指を離すまでそのダイヤルの操作になり、メディア欄や上部のボタンならボタン操作、それ以外の場所ならすべてトラックパッドとして動作します。",
+    "コーナーからスワイプを始めると、指を離すまでそのダイヤルを回します。上のボタンやメディア操作はタップで押せます。それ以外の場所に触れるとポインターが動きます。",
   "features.more": "その他の機能",
   "feature.dials.title": "コーナーダイヤル",
   "feature.dials.body":
@@ -77,7 +55,7 @@ const home = {
     "スマホから次のスライド・前のスライドへ移動でき、音量キーでも操作できます。レーザーパッドを使えば、ノートPCの画面に跡を残さず赤い点を映せます。",
   "feature.stats.title": "統計",
   "feature.stats.body":
-    "「コントロール › 統計」では、ノートPCやこのスマホのCPU、メモリ、ディスク、バッテリーに加え、ネットワーク速度と手動で開始できる速度テストを確認できます。ノートPCの「連携」ウィンドウで「システム統計」をオンにしてください。",
+    "「コントロール › 統計」では、ノートPCやこのスマホのCPU、メモリ、ディスク、バッテリー、ネットワーク速度を確認でき、速度テストも自分で開始できます。ノートPCの「連携 › 統計…」で「スマホにシステムの統計を表示」をオンにしてください。",
   "feature.history.title": "クリップボード履歴",
   "feature.history.body":
     "ノートPCとスマホで最近コピーした内容が並びます。タップすれば再送信でき、WindowsではWin+Alt+Vでクリップボードパネルも開けます。",
@@ -102,7 +80,7 @@ const home = {
   "feature.update.title": "アプリ内アップデート",
   "feature.update.body":
     "スマホ版では「後で」と「このバージョンをスキップ」を選べます。Windows、Mac、Linux版は署名済みのファイルハッシュ一覧を検証してから本体を置き換えます。",
-  "feature.notifications.title": "ノートPCの通知",
+  "feature.notifications.title": "ノ⁠ー⁠ト⁠P⁠Cの通知",
   "feature.notifications.body":
     "WindowsやLinuxのノートPCの通知をスマホに、スマホの通知をノートPCに表示します。どちらもオンにするまでオフです。",
   "feature.ai.title": "開発者向け：開発者画面",
@@ -132,7 +110,7 @@ const home = {
   "feature.clipboard.title": "クリップボードを共有",
   "feature.clipboard.body":
     "一方でコピーして、もう一方で貼り付け。テキストにも画像にも対応しています。初回起動時に選択するまではオフになっています。",
-  "feature.laptops.title": "複数のノートPC",
+  "feature.laptops.title": "複数のノ⁠ー⁠ト⁠P⁠C",
   "feature.laptops.body":
     "複数のノートPCと接続したまま、「ノートPCの切り替え」ダイヤルで操作先を切り替えられます。",
   "feature.connected.title": "接続を維持",
@@ -145,22 +123,18 @@ const home = {
   "feature.live.body":
     "ダイヤルにはノートPCの実際の音量、ミュート状態、明るさが表示され、ノートPC側で行った変更にも即座に追従します。",
 
-  "how.eyebrow": "仕組み",
-  "how.title": "2つのプログラムが直接つながり、間に何もない。",
+  "how.title": "スマホとノ⁠ー⁠ト⁠P⁠Cが直接通信。アカウントもサーバーも不要。",
   "how.lede":
-    "よくある代替は、メディアキーしか送れないリモコンアプリか、音量を変えるのにアカウントとサーバーを求めるリモートデスクトップです。Edgepadはまず操作面です。画面とカメラの表示は、自分の2台の間だけで動く追加機能です。",
+    "ほかのリモコンアプリはメディアキーを送るだけだったり、音量を変えるだけでアカウントとサーバーを求めたりします。Edgepadはまずリモコンです。画面やカメラの表示は追加機能で、自分の2台の間だけで動きます。",
   "how.pair.title": "ヘッドセットのように一度だけペアリング",
   "how.pair.body":
     "ノートPCのBluetooth設定でスマホをペアリングし、双方に表示されるコードを確認します。アカウントは不要です。Wi-FiとUSBは任意機能で、ノートPC側のメニューでオンにするまで無効になっており、ワンタイムのペアリングコードを使います。ノートPCでは初回のみ「NAMEを信頼しますか？」と尋ねられ、後から「セキュリティ…」で登録解除できます。",
-  "how.send.title": "スマホがタッチを送り、ノートPCが実行する",
+  "how.send.title": "スマホがタッチを送り、ノ⁠ー⁠ト⁠P⁠Cが実行する",
   "how.send.body":
     "スマホはタッチ操作を移動・クリック・スクロールといった小さなメッセージに変換します。各メッセージで何を実行するかはノートPC側が決めるため、スマホは操作を要求できても新しい操作を勝手に作り出すことはできません。ペアリング済みのスマホは信頼された入力デバイスとなるため、ご自身の端末だけを信頼してください。",
-  "how.report.title": "ノートPCが状態を返す",
+  "how.report.title": "ノ⁠ー⁠ト⁠P⁠Cが状態を返す",
   "how.report.body":
     "音量、明るさ、再生中の情報がノートPCから返されるため、ダイヤルの表示は常にノートPCと一致します。プロトコルの詳細はドキュメントに記載しています。",
-  "how.transport.title": "通信方式",
-  "how.transport.body":
-    "既定はBluetooth Classic RFCOMMです。ペアリング済みの2台の間で順序保証・暗号化されたバイトストリームを使い、サーバーも探索処理も不要です。任意のWi-FiおよびUSB接続はポート47321で待ち受け、6桁のコードで一度だけペアリングします。フレームは2〜258バイトで1バッチにつき1回の書き込みで送信され、未処理のポインター移動は送信前に1つへまとめられるため、低速な回線でも遅延が溜まらず追いつきます。",
   "how.protocol": "バイト単位のワイヤプロトコル",
 
   "beam.phone": "スマホ",
@@ -170,67 +144,47 @@ const home = {
   "beam.laptop": "ノートPC",
   "beam.laptopDetail": "操作を実行",
   "beam.caption":
-    "フレームはノートPCへ送られ、音量・ミュート・明るさ・再生中の情報が返ってきます。",
+    "タッチがノートPCに届き、音量、ミュート、明るさ、再生中の情報が返ってきます。",
 
-  "figure.label":
-    "スマホの操作面：四隅にそれぞれダイヤル、上部に4つのボタン、中央にメディア部品、残り全体がトラックパッドです。",
-  "figure.title": "スマホの操作画面",
   "figure.volume": "音量",
   "figure.brightness": "明るさ",
   "figure.scrub": "シーク",
   "figure.zoom": "拡大",
   "figure.trackpad": "トラックパッド",
 
-  "limits.eyebrow": "代償と制約",
   "limits.title": "できないこと。",
   "limits.lede":
-    "既定のBluetooth接続が持つ制約は、間にサーバーを置かないことによるトレードオフです。都合が悪いからといって隠すことはしません。",
+    "Bluetoothには限界があります。間にサーバーを置かないことの代償です。都合が悪いからと隠すことはしません。",
   "limits.link":
-    "既定の接続はBluetoothのため、双方の端末にBluetoothが必要で、別の部屋やインターネット越しには届きません。Wi-FiおよびUSB接続は任意機能で、Androidスマホ1台とWindowsノートPC1台では試していますが、MacやLinuxのノートPCでは試していません。",
+    "通常の接続はBluetoothなので、両方の機器に必要です。別の部屋やインターネットには届きません。Wi-FiとUSBは任意です。Androidスマホ1台とWindowsノートPC1台で試しましたが、MacやLinuxのノートPCでは試していません。",
   "limits.testing":
-    "MacとLinuxはまだテスト中です。自己責任でご利用ください。AndroidスマホとWindowsノートPCのアプリは実機で使われています。MacとLinuxのアプリは主にCIの自動テストで確認しており、Linux arm64版は一度も実機で動かしていません。",
+    "MacとLinuxはまだテスト中です。自己責任でお使いください。AndroidとWindowsのアプリは実機で使われています。MacとLinuxのアプリは主にCIの自動テストで確認しています。Linux arm64版は実機で動かしたことがありません。",
   "limits.release":
-    "スマホとノートPCは同じリリースのものが必要です。6.x側はプロトコル7を使い、古い側を拒否して、どちらを更新すべきか表示します。",
+    "スマホとノートPCのアプリは同じリリースからインストールしてください。6.xのアプリはプロトコル7を使います。古いアプリを拒否し、どちらを更新すべきか表示します。",
   "limits.system":
-    "一部の機能はシステムに依存します。スマホに表示できるノートPCの通知はWindowsとLinuxのみ、Android 9ではスマホの音声をノートPCに送れず、アプリプロファイルはWindows、Mac、X11のLinuxで動作し、Win+Alt+Vのクリップボードパネルは Windows用です。Windows 10では、WebカメラはZoom、Teams、ブラウザからは使えますが、Windowsの「カメラ」アプリには表示されません。",
+    "一部の機能はシステムに依存します。ノートPCの通知をスマホに表示できるのはWindowsとLinuxのみです。Android 9ではスマホの音をノートPCに送れません。アプリ別プロファイルはWindows、Mac、X11のLinuxで使えます。Win+Alt+Vのクリップボードパネルは、Windowsのみです。Windows 10ではWebカメラはZoom、Teams、ブラウザーに表示されますが、Windowsのカメラアプリには表示されません。",
   "limits.requirements":
-    "ノートPC側にはWindows 10 バージョン2004以降（64ビット）、macOS 13以降、またはBlueZを備えた64ビットLinuxが必要です。スマホ側にはAndroid 9以降が必要です。",
+    "ノートPCにはWindows 10 バージョン2004以降（64ビット）、macOS 13以降、またはBlueZを備えた64ビットLinuxが必要です。スマホにはAndroid 9以降が必要です。",
   "limits.unsigned":
     "Edgepad.exeにはコード署名がないため、初回起動時にSmartScreenの警告が表示されます。",
   "limits.gamepad":
-    "ゲームパッドの仮想コントローラーには、ご自身でインストールするサードパーティ製の署名済みカーネルドライバーViGEmBusが必要です。開発者によって2023年11月にアーカイブされ今後の更新はありませんが、署名は有効で現在も動作します。未導入の場合、ゲームパッドは代わりにキーボード入力を送信し、ノートPC側がどちらの状態かをスマホへ伝えます。",
+    "本物のコントローラーとして動かすには、他者が作った署名済みドライバーViGEmBusを自分でインストールする必要があります。作者は2023年11月にアーカイブしました。更新はありませんが、署名は有効で動作します。ない場合、ゲームパッドはキーボードのキーを送り、どちらで動いているかをノートPCがスマホに知らせます。",
   "limits.elevated":
-    "タスクマネージャーなど管理者権限で動作するアプリは、Edgepadも管理者として実行しない限りスマホからの操作を受け付けません。ロック画面、UACプロンプト、Ctrl+Alt+Delには一切操作が届きません。",
+    "タスクマネージャーなど管理者として実行中のアプリは、Edgepadも管理者として実行していない限り、スマホの操作を受け付けません。ロック画面、UACの確認、Ctrl+Alt+Delには、スマホからは一切届きません。",
   "limits.all": "既知のすべての制限事項",
 
-  "proof.eyebrow": "実績",
-  "proof.title": "2人のユーザーの声と動画。",
+  "proof.title": "毎日使うユーザーの声",
   "proof.video": "YouTubeの動画",
   "proof.videoLanguage": "ポルトガル語",
   "proof.numbers": "実測値",
-  "proof.measure": "項目",
   "proof.response": "往復の応答時間（中央値と範囲）",
-  "proof.reconnect": "タップ後の再接続（3回）",
   "proof.wifi": "Wi-Fi",
   "proof.bluetooth": "Bluetooth",
-  "proof.about11": "約11 ms",
-  "proof.underHalf": "0.5 s未満",
-  "proof.aboutHalf": "約0.5 s",
-  "proof.app":
-    "スマホアプリは約0.22 sで起動し（3回）、接続中のメモリ使用量は51〜65 MBでした。",
-  "proof.conditions":
-    "2.4 GHzのWi-Fiに接続したスマホ1台（Samsung Galaxy M42 5G、Android 13）、Windows 11のノートPC1台、5.6.1のテストビルド、2026年12月24日。お使いの機器やWi-Fiでは値が変わります。",
-  "review.label": "ユーザーの声",
-  "review.stars": "5点満点中5点",
-  "review.credit":
-    "{author}（毎日利用しているユーザー。GitHubより、許可を得て掲載）。{source}",
   "review.source": "出典",
-  "review.secondCredit": "{author}（毎日利用しているユーザー）",
 
-  "get.eyebrow": "入手する",
-  "get.title": "スマホ版とノートPC版、どちらもリリース{version}で。",
+  "get.title": "Edgepad {version}を入手：ノ⁠ー⁠ト⁠P⁠C用とスマホ用の2つのアプリ。",
   "get.lede":
-    "必ず両方とも同じリリースからインストールしてください。プロトコルバージョンが異なると、ハンドシェイクで互いに接続を拒否し、その旨を表示します。このリリースのプロトコルバージョンは{protocol}です。",
+    "必ず同じリリースから両方をインストールしてください。違っている場合は、どちらを更新すべきかEdgepadが知らせます。",
   "get.laptop": "ノートPC",
   "get.laptopRequirement": "Windows 10 2004以降",
   "get.laptopStep1":
@@ -260,6 +214,104 @@ const home = {
   "get.guide": "完全なインストールガイド",
   "get.free":
     "無料でMITライセンスです。作成するアカウントも、接続するサーバーも、送信されるデータもありません。スマホ版もノートPC版もリポジトリにあり、リリースはGitHub Actionsによってそこからビルドされています。",
+  "hero.sub":
+    "スマホがパソコンを操作し、パソコンも応えます。トラックパッド、ダイヤル、画面、ファイル、音声を両方向で。",
+  "hero.demo": "デモを見る",
+  "stage.hint": "試してみてください：スマホの上でドラッグ。",
+  "how.facts":
+    "2台は一度ペアリングすれば、直接つながって通信します。Wi-FiとUSBは任意で、画面とカメラにだけ必要です。アカウントもサーバーもテレメトリーもなく、MITライセンスです。",
+  "review.rating": "5点中{rating}点",
+  "feature.screen.title": "ノ⁠ー⁠ト⁠パ⁠ソ⁠コ⁠ンの画面をスマホに",
+  "feature.webcam.title": "スマホをウェブカメラに",
+  "feature.webcam.body":
+    "Wi-FiまたはUSBで、Windows 10と11で使えます。Zoom、Meet、Teams、OBSでEdgepad Cameraを選びます。Windowsのカメラアプリに出るのはWindows 11だけです。",
+  "feature.laptopCamera.title": "ノ⁠ー⁠ト⁠パ⁠ソ⁠コ⁠ンのカメラをスマホに",
+  "feature.laptopCamera.body":
+    "Wi-FiまたはUSBで、Windowsノートパソコンのカメラを見られます。パソコン側で許可するまでオフです。",
+  "proof.conditions":
+    "Android 13とWindows 11での値です。機器やネットワークが違えば数値も変わります。",
+  "proof.reconnect": "タップしてからの再接続",
+  "proof.wifi5": "Wi-Fi（5 GHz）",
+  "proof.wifi24": "2.4 GHzでは約11 ms（{range}）",
+  "proof.screenValue":
+    "60に設定すると毎秒60枚（58–60）、120 Hzのスマホで120に設定すると約100枚（94–107）",
+  "proof.webcamValue": "毎秒約30枚、2秒以内に映像が出ます",
+  "proof.files": "5 GHz Wi-Fiでのファイル転送",
+  "proof.filesValue": "スマホへ14–17 MB/s、ノートパソコンへ15–16 MB/s",
+  "proof.reconnectValue":
+    "USBと2.4 GHz Wi-Fiで0.5秒未満、Bluetoothで約0.5秒（0.31–0.56）",
+  "proof.phoneApp": "スマホアプリ",
+  "proof.phoneAppValue": "約0.22秒で起動し、接続中のメモリ使用量は51–65 MB",
+  "demo.earlier": "動画は以前のバージョンのEdgepadです。",
+  "feature.screens.title": "画面を両方向に",
+  "feature.screens.body":
+    "ノートPC（Windows、Mac、X11のLinux）の画面をスマホで見てタッチ操作したり、スマホの画面をWindowsノートPCに映したりできます。Wi-FiかUSBを使います。ロック中のノートPCは表示されません。Androidは毎回確認し、ノートPCからの操作はオンにするまで無効です。",
+  "feature.remote.title": "通知から開くミニリモコン",
+  "feature.remote.body":
+    "通知の「リモコン」をタップすると、どのアプリの上でもメディア、音量、トラックパッドが使えます。",
+  "feature.autoKeyboard.title": "自動で開くキーボード",
+  "feature.autoKeyboard.body":
+    "トラックパッドでノートPCの入力欄をクリックすると、キーボードが出ます。",
+  "feature.keyboardPad.title": "キーボードとトラックパッドを同時に",
+  "feature.keyboardPad.body":
+    "キーの横に、縦向きのタブレットでは下にトラックパッドを置けます。",
+  "feature.dialStyles.title": "ダイヤルの配置",
+  "feature.dialStyles.body": "コーナー、縦、横、8個すべてから選べます。",
+  "intro.skip": "イントロをスキップ",
+  "header.try": "試す",
+  "badge.free": "無料・オープンソース",
+  "badge.account": "アカウント不要",
+  "badge.server": "サーバー不要",
+  "try.title": "ここで試せます",
+  "try.lede":
+    "スマホと、それで操作するノートPCの動くモデルです。実際のコンピューターには何も影響しません。",
+  "try.phone": "スマホ",
+  "try.laptop": "ノートPC",
+  "try.hint":
+    "角に沿ってドラッグするとダイヤルが回り、タップで動作、長押しで入れ替えます。トラックパッドは指1本でポインターを動かします。",
+  "try.ask": "タップしてトラックパッドを使う",
+  "try.reset": "リセット",
+  "try.apps": "アプリ",
+  "try.tabs": "タブ",
+  "try.controls": "コントロール",
+  "try.type": "テキスト入力",
+  "try.settings": "設定",
+  "try.lock": "ロック",
+  "try.back": "戻る",
+  "try.presenter": "プレゼンター",
+  "try.clipboard": "クリップボード",
+  "try.send": "送信",
+  "try.annotate": "書き込み",
+  "try.prevSlide": "前のスライド",
+  "try.nextSlide": "次のスライド",
+  "try.laser": "ここをドラッグしてポインター",
+  "try.sleep": "スリープ",
+  "try.restart": "再起動",
+  "try.shutdown": "シャットダウン",
+  "try.cancel": "キャンセル",
+  "try.wake": "スリープ解除",
+  "try.restarting": "{seconds}秒後に再起動",
+  "try.shuttingDown": "{seconds}秒後にシャットダウン",
+  "try.received": "{name}をノートPCに送信しました",
+  "try.pasted": "ノートPCに貼り付けました",
+  "try.clear": "消去",
+  "try.draw": "ノートPCの画面に描く",
+  "try.play": "再生／一時停止",
+  "try.previous": "前の曲",
+  "try.next": "次の曲",
+  "try.hideDials": "ダイヤルを隠す",
+  "try.hideMedia": "メディアを隠す",
+  "try.clock": "時計",
+  "try.locked": "ロック中",
+  "try.asleep": "スリープ中",
+  "try.muted": "ミュート",
+  "try.space": "スペース",
+  "try.delete": "削除",
+  "filter.label": "機能を絞り込む",
+  "filter.control": "操作",
+  "filter.screens": "画面",
+  "filter.sharing": "共有",
+  "filter.all": "すべて",
 } satisfies Record<keyof typeof en, string>;
 
 export default home;

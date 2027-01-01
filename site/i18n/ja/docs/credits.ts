@@ -17,6 +17,19 @@ const credits = {
     "Linuxアプリは{avalonia}、Avalonia.Desktop、Avalonia.Themes.Fluent（いずれも12.2.1、タスクトレイとウィンドウ用、MIT）と、Tmds.DBus.Protocol（0.95.2、BlueZが使うD-Bus用、MIT）に依存しています。AvaloniaはさらにSkiaSharp（3.119.4）とHarfBuzzSharp（8.3.1.3）をLinux用のネイティブライブラリとともに取り込み、これらはいずれもMITでアプリに同梱されます。これらのパッケージ自身のTHIRD-PARTY-NOTICES.txtには、ネイティブライブラリにコンパイルされたコード（Skia、HarfBuzz、FreeType、libpng、zlibなど）がそれぞれのライセンスのもとで記載されています。各ライセンスはパッケージ自身のnuspecから読み取りました。",
   "docs.credits.vigemBus":
     "仮想コントローラー本体はBenjamin Höglinger-Stelzer作の{vigemBus}（BSD 3-Clauseライセンス）です。これは別途インストールするもので、Edgepadには同梱されません。",
+  "docs.signing.title": "コード署名ポリシー",
+  "docs.signing.status":
+    "Windows アプリのリリースにはまだコード署名がないため、初回起動時に Windows が警告します。各リリースには、各ダウンロードのチェックサムを記した `SHA256SUMS.txt` と、そのリストを Edgepad 独自の更新用の鍵で署名した `SHA256SUMS.txt.sig` が付きます。",
+  "docs.signing.applying":
+    "Edgepad は SignPath Foundation に無料の証明書を申請中です。承認後: 無料のコード署名は [SignPath.io](signpathIo) の提供、証明書は [SignPath Foundation](signpath) の発行です。",
+  "docs.signing.scope":
+    "署名の対象: Edgepad の[公開リポジトリ](repo)から GitHub Actions がビルドした Windows 用ファイル。第三者のファイルはこの証明書で署名しません。",
+  "docs.signing.roles":
+    "コミッター、レビュアー、承認者: [akshit-bansal11](maintainer)。署名は毎回手作業で承認します。",
+  "docs.signing.privacy":
+    "プライバシー: [Edgepad が使うもの](data)。Edgepad が自分からインターネットに接続するのは、github.com に最新版を問い合わせるとき(オフにできます)と、Web アドレスを開くマクロに独自のアイコンがない場合にサイトのアイコンを取得するときだけです。",
+  "docs.signing.report":
+    "署名されたファイルの問題を報告するには、GitHub で[セキュリティアドバイザリ](advisory)を作成してください。GitHub を使えない場合は {email} にメールしてください。",
 } satisfies Record<keyof typeof en, string>;
 
 export default credits;

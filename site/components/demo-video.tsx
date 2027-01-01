@@ -15,7 +15,10 @@ export function DemoVideo({
 }: {
   /** In ascending order of `at`, the start in seconds. */
   chapters: { at: number; title: string }[];
-  text: Record<"captions" | "fallback" | "nav" | "heading" | "download", string>;
+  text: Record<
+    "earlier" | "captions" | "fallback" | "nav" | "heading" | "download",
+    string
+  >;
 }) {
   const video = useRef<HTMLVideoElement>(null);
   const [current, setCurrent] = useState(0);
@@ -40,7 +43,7 @@ export function DemoVideo({
   };
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-5">
+    <div>
       <div className="shadow-lift overflow-hidden rounded-[var(--radius-panel)] bg-black">
         <video
           ref={video}
@@ -61,22 +64,18 @@ export function DemoVideo({
           <a href="/edgepad-demo6.mp4">{text.fallback}</a>
         </video>
       </div>
+      <p className="text-dim mt-3 text-sm">{text.earlier}</p>
 
-      {/* The list is as tall as the video beside it and scrolls, rather than stretching
-          the row: h-0 + min-h-full lets the grid row be sized by the video alone. */}
-      <nav
-        aria-label={text.nav}
-        className="bg-card shadow-card flex flex-col overflow-hidden rounded-[var(--radius-panel)] lg:h-0 lg:min-h-full"
-      >
-        <p className="label px-4 pt-4 pb-2">{text.heading}</p>
-        <ol className="divide-line overflow-y-auto divide-y px-2 pb-2">
+      <nav aria-label={text.nav} className="mt-6">
+        <p className="label pb-2">{text.heading}</p>
+        <ol className="grid gap-x-6 sm:grid-cols-3 lg:grid-cols-5">
           {chapters.map((chapter, index) => (
-            <li key={chapter.at}>
+            <li key={chapter.at} className="border-line border-t">
               <button
                 type="button"
                 onClick={() => seek(index)}
                 aria-current={index === current ? "true" : undefined}
-                className="press hover:bg-faint aria-[current=true]:bg-accent-soft flex min-h-11 w-full items-center gap-3 rounded-xl px-2 text-start text-[0.9375rem] transition-colors"
+                className="press hover:bg-faint aria-[current=true]:bg-accent-soft flex min-h-11 w-full items-center gap-3 rounded-lg px-2 text-start text-base transition-colors"
               >
                 <span className="text-primary w-9 shrink-0 text-sm font-bold">
                   {clock(chapter.at)}
@@ -89,7 +88,7 @@ export function DemoVideo({
         <a
           href="/edgepad-demo6.mp4"
           download
-          className="text-primary px-4 pt-2 pb-4 text-[0.9375rem] font-bold underline underline-offset-4"
+          className="text-primary mt-2 inline-flex min-h-11 items-center text-sm font-bold underline underline-offset-4"
         >
           {text.download}
         </a>

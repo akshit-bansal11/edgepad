@@ -2,30 +2,10 @@ import type en from "../en/home";
 
 /** The landing page, its demo video and its two figures. */
 const home = {
-  "hero.pill": "Celular · Bluetooth, Wi-Fi, USB · Windows, Mac, Linux",
-  "hero.title": "Seu notebook, do outro lado da sala.",
-  "hero.lede":
-    "O Edgepad transforma um celular Android em touchpad, controle de mídia e painel de controle para um notebook Windows, Mac ou Linux, por um link Bluetooth direto sem nada no meio; Wi-Fi e USB são opcionais. Os dois são pareados uma vez, como um fone, e depois conversam diretamente. Por Wi-Fi ou USB, cada um também pode mostrar a tela do outro ou usar a câmera dele, onde o notebook permitir.",
+  "hero.title": "O painel de controle bidirecional do seu notebook e PC.",
   "hero.download": "Download",
-  "hero.docs": "Ler a documentação",
-  "hero.source": "Código-fonte",
-  "hero.without": "Do que ele não precisa",
-  "hero.noAccount": "Sem conta",
-  "hero.noServer": "Sem servidor",
-  "hero.noTelemetry": "Sem telemetria",
-  "hero.mit": "Licença MIT",
 
-  "facts.transport": "Transporte",
-  "facts.transportValue": "Bluetooth, Wi-Fi e USB",
-  "facts.protocol": "Protocolo",
-  "facts.protocolValue": "Versão {protocol}",
-  "facts.phone": "Celular",
-  "facts.phoneValue": "Kotlin, Android 9+",
-  "facts.laptop": "Notebook",
-  "facts.laptopValue": "Windows, Mac e Linux",
-
-  "demo.eyebrow": "Demonstração, 2:35",
-  "demo.title": "Um passeio por uma versão anterior, em menos de três minutos.",
+  "demo.title": "Veja em três minutos",
   "demo.captions": "Inglês (igual às legendas na imagem)",
   "demo.fallback": "Baixar o vídeo de demonstração",
   "demo.chaptersNav": "Capítulos da demonstração",
@@ -41,7 +21,6 @@ const home = {
   "demo.chapter.straight": "Papo reto",
   "demo.chapter.get": "Baixar",
 
-  "setup.eyebrow": "Setup do desenvolvedor",
   "setup.title": "A mesa onde o Edgepad é construído.",
   "setup.lede":
     "O celular fica apoiado no encaixe do teclado com o volume, a faixa tocando, a carga do notebook, a velocidade da rede e os limites de uso de IA em uma só tela.",
@@ -52,10 +31,9 @@ const home = {
   "setup.screenAlt":
     "Captura da mesma tela do Edgepad: volume 35, réguas de zoom, apps e abas nos cantos e uma música tocando no centro.",
 
-  "features.eyebrow": "O que faz",
-  "features.title": "A tela inteira do celular é a superfície de controle.",
+  "features.title": "Seletores nos cantos, botões em cima e o resto é o seu trackpad.",
   "features.lede":
-    "Um toque é classificado onde começa: dentro da área de um canto, pertence àquela régua do início ao fim; em um elemento de mídia ou botão superior, é um toque de botão; em qualquer outro lugar, é o touchpad.",
+    "Comece a deslizar em um canto e você gira aquele seletor até levantar o dedo. Toque em um botão de cima ou em um controle de mídia para acioná-lo. Toque em qualquer outro lugar para mover o ponteiro.",
   "features.more": "Mais recursos",
   "feature.dials.title": "Réguas de canto",
   "feature.dials.body":
@@ -77,7 +55,7 @@ const home = {
     "Avance e volte slides pelo celular, inclusive com as teclas de volume. A área de laser desenha um ponto vermelho no notebook sem deixar rastro.",
   "feature.stats.title": "Estatísticas",
   "feature.stats.body":
-    "Controles › Estatísticas mostra o processador, a memória, os discos e a bateria de um notebook ou deste celular, além da velocidade da rede e de um teste de velocidade iniciado por você. Ative Estatísticas do sistema na janela Integrações do notebook.",
+    "Controles › Estatísticas mostra processador, memória, discos, bateria e velocidade de rede de um notebook ou deste celular, com um teste de velocidade que você inicia. No notebook, ligue “Mostrar estatísticas do sistema no celular” em Integrações › Estatísticas….",
   "feature.history.title": "Histórico da área de transferência",
   "feature.history.body":
     "As últimas cópias do notebook e do celular. Toque em uma para enviar de novo. O Windows também tem um painel de área de transferência em Win+Alt+V.",
@@ -145,10 +123,9 @@ const home = {
   "feature.live.body":
     "As réguas mostram o volume, o mudo e o brilho reais do notebook e acompanham as alterações feitas nele.",
 
-  "how.eyebrow": "Como funciona",
-  "how.title": "Dois programas, uma única junção, nada no meio.",
+  "how.title": "O celular e o notebook conversam direto. Sem conta e sem servidor.",
   "how.lede":
-    "As alternativas comuns são um app de controle que só envia teclas de mídia ou um app de área de trabalho remota que pede conta e servidor para mudar o volume. O Edgepad é antes de tudo uma superfície de controle: ver tela e câmera são extras que rodam entre os seus dois aparelhos.",
+    "Outros apps de controle só enviam teclas de mídia, ou pedem uma conta e um servidor só para mudar o volume. O Edgepad é antes de tudo um controle remoto. Ver telas e câmeras é um extra, e funciona só entre os seus dois aparelhos.",
   "how.pair.title": "Pareie uma vez, como um fone de ouvido",
   "how.pair.body":
     "Pareie o celular nas configurações de Bluetooth do próprio notebook e confirme o código nos dois lados. Não há conta. Wi-Fi e USB são opcionais, ficam desativados até você ativar no menu do notebook e usam um código de pareamento de uso único. O notebook pergunta “Confiar em NOME?” uma vez; você pode esquecer um celular depois em “Segurança…”.",
@@ -158,9 +135,6 @@ const home = {
   "how.report.title": "O notebook responde de volta",
   "how.report.body":
     "Volume, brilho e o que está tocando voltam para o celular, mantendo as réguas sincronizadas com o notebook. Os detalhes do protocolo estão na documentação.",
-  "how.transport.title": "O transporte",
-  "how.transport.body":
-    "Bluetooth Classic RFCOMM por padrão: um fluxo de bytes ordenado e criptografado entre dois dispositivos já pareados, sem servidor e sem descoberta. As conexões opcionais por Wi-Fi e USB escutam na porta 47321 e pareiam uma vez com um código de seis dígitos. Os quadros têm de 2 a 258 bytes e saem em uma única escrita por lote; um acúmulo de movimentos do ponteiro é condensado em um só antes do envio, para que uma conexão lenta alcance o ritmo em vez de atrasar.",
   "how.protocol": "O protocolo na rede, byte a byte",
 
   "beam.phone": "Celular",
@@ -170,67 +144,48 @@ const home = {
   "beam.laptop": "Notebook",
   "beam.laptopDetail": "Executa a ação",
   "beam.caption":
-    "Os quadros vão para o notebook. Volume, mudo, brilho e o que está tocando voltam.",
+    "Seus toques vão para o notebook. Volume, mudo, brilho e o que está tocando voltam.",
 
-  "figure.label":
-    "A superfície de controle do celular: uma régua em cada um dos quatro cantos, quatro botões no alto, as peças de mídia no meio e o touchpad em todo o resto.",
-  "figure.title": "A superfície de controle do celular",
   "figure.volume": "VOL",
   "figure.brightness": "BRILHO",
   "figure.scrub": "AVANÇO",
   "figure.zoom": "ZOOM",
   "figure.trackpad": "Touchpad",
 
-  "limits.eyebrow": "O custo",
   "limits.title": "O que ele não faz.",
   "limits.lede":
-    "Os limites da própria conexão Bluetooth padrão são o preço de não ter nenhum servidor no meio. Nada aqui é escondido por ser inconveniente.",
+    "O Bluetooth tem limites. É o preço de não ter um servidor no meio. Nada é escondido por ser inconveniente.",
   "limits.link":
-    "A conexão padrão é Bluetooth, então os dois lados precisam dele, e ele não alcança outro cômodo nem a internet. As conexões por Wi-Fi e USB são opcionais, testadas com um celular Android e um notebook Windows, não com um Mac nem um notebook Linux.",
+    "A conexão comum é o Bluetooth, então os dois aparelhos precisam dele. Ela não alcança outro cômodo nem a internet. Wi-Fi e USB são opcionais. Foram testados com um celular Android e um notebook Windows, não com um Mac nem um notebook Linux.",
   "limits.testing":
-    "Mac e Linux ainda estão em teste. Use por sua conta e risco. Os apps do celular Android e do notebook Windows foram usados em aparelhos reais; os de Mac e Linux são conferidos principalmente por testes automáticos em CI, e a versão Linux arm64 nunca rodou em um aparelho.",
+    "Mac e Linux ainda estão em teste, então use por sua conta e risco. Os apps de Android e Windows foram usados em aparelhos reais. Os apps de Mac e Linux são verificados principalmente por testes automáticos no CI. A versão Linux arm64 nunca rodou em um aparelho.",
   "limits.release":
-    "Celular e notebook precisam ser da mesma versão. Uma metade 6.x fala o protocolo 7, recusa uma metade mais antiga e diz qual lado atualizar.",
+    "Instale os apps do celular e do notebook da mesma versão. Um app 6.x usa o protocolo 7. Ele recusa um app mais antigo e diz qual atualizar.",
   "limits.system":
-    "Alguns recursos dependem do sistema: o celular mostra avisos do notebook apenas de Windows e Linux, no Android 9 o celular não consegue enviar o som para o notebook, os perfis por app funcionam no Windows, Mac e Linux com X11, e o painel da área de transferência Win+Alt+V é do Windows. No Windows 10, a webcam é uma câmera que o Zoom, o Teams e os navegadores veem, mas o app Câmera do Windows não.",
+    "Alguns recursos dependem do sistema. O celular só mostra notificações de notebooks Windows e Linux. No Android 9 o celular não consegue enviar o som para o notebook. Os perfis de app funcionam no Windows, Mac e Linux no X11. O painel da área de transferência Win+Alt+V existe só no Windows. No Windows 10, Zoom, Teams e navegadores veem a webcam, mas o app Câmera do Windows não.",
   "limits.requirements":
-    "A parte do notebook precisa do Windows 10 versão 2004 ou posterior (64 bits), macOS 13 ou posterior, ou um notebook Linux 64 bits com BlueZ. A parte do celular precisa do Android 9 ou posterior.",
+    "O notebook precisa de Windows 10 versão 2004 ou posterior (64 bits), macOS 13 ou posterior, ou Linux de 64 bits com BlueZ. O celular precisa de Android 9 ou posterior.",
   "limits.unsigned":
     "O Edgepad.exe não tem assinatura de código, então o SmartScreen avisa na primeira vez que você o executa.",
   "limits.gamepad":
-    "O controle virtual do gamepad precisa do ViGEmBus, um driver de kernel assinado de terceiros que você instala por conta própria. Ele foi arquivado pelo autor em novembro de 2023 e não recebe atualizações, embora continue assinado e funcionando. Sem ele, o gamepad envia teclas do teclado e o notebook informa ao celular em qual dos dois modos está.",
+    "Para funcionar como um controle de verdade, o gamepad precisa do ViGEmBus, um driver assinado de outro autor que você mesmo instala. O autor o arquivou em novembro de 2023. Ele não recebe atualizações, mas continua assinado e funciona. Sem ele, o gamepad envia teclas de teclado, e o notebook diz ao celular qual das duas coisas está fazendo.",
   "limits.elevated":
-    "O Gerenciador de Tarefas e qualquer programa executado como administrador ignoram o celular, a menos que o Edgepad também rode como administrador. A tela de bloqueio, os avisos do UAC e Ctrl+Alt+Del não podem ser controlados.",
+    "O Gerenciador de Tarefas e outros apps abertos como administrador ignoram o celular, a menos que o Edgepad também rode como administrador. O celular nunca alcança a tela de bloqueio, os avisos do UAC nem Ctrl+Alt+Del.",
   "limits.all": "Todos os limites conhecidos, listados",
 
-  "proof.eyebrow": "Provas",
-  "proof.title": "As palavras de dois usuários e um vídeo.",
+  "proof.title": "O que dizem usuários do dia a dia",
   "proof.video": "Vídeo no YouTube",
   "proof.videoLanguage": "Em português",
   "proof.numbers": "Números medidos",
-  "proof.measure": "Medida",
   "proof.response": "Tempo de resposta de ida e volta (mediana e faixa)",
-  "proof.reconnect": "Reconexão após um toque (3 tentativas)",
   "proof.wifi": "Wi-Fi",
   "proof.bluetooth": "Bluetooth",
-  "proof.about11": "cerca de 11 ms",
-  "proof.underHalf": "menos de 0,5 s",
-  "proof.aboutHalf": "cerca de 0,5 s",
-  "proof.app":
-    "O app do celular abre em cerca de 0,22 s (3 inicializações) e usou de 51 a 65 MB de memória enquanto conectado.",
-  "proof.conditions":
-    "Um celular (Samsung Galaxy M42 5G, Android 13) no Wi-Fi de 2,4 GHz, um notebook com Windows 11, uma versão de teste 5.6.1, 24 de dezembro de 2026. Seus aparelhos e seu Wi-Fi vão variar.",
-  "review.label": "De um usuário",
-  "review.stars": "5 de 5",
-  "review.credit":
-    "{author}, que usa todos os dias, no GitHub, compartilhado com permissão. {source}",
   "review.source": "Fonte",
-  "review.secondCredit": "{author}, que usa todos os dias",
 
-  "get.eyebrow": "Baixar",
-  "get.title": "As duas metades, da versão {version}.",
+  "get.title":
+    "Baixe o Edgepad {version}: um app para o notebook e outro para o celular.",
   "get.lede":
-    "Instale sempre as duas da mesma versão: elas se recusam na verificação inicial quando as versões do protocolo são diferentes, e avisam o motivo. Esta versão usa o protocolo versão {protocol}.",
+    "Instale sempre os dois da mesma versão. Se forem diferentes, o Edgepad diz qual atualizar.",
   "get.laptop": "Notebook",
   "get.laptopRequirement": "Windows 10 2004+",
   "get.laptopStep1":
@@ -250,7 +205,7 @@ const home = {
   "get.phoneStep3": "Abra, toque no notebook e a superfície já aparece.",
   "get.testingTitle": "Mac e Linux ainda estão em testes. Use por sua conta e risco.",
   "get.testingBody":
-    "O app do Windows é o único que já foi executado em um notebook real. O app do Mac foi compilado e passou nos testes unitários no CI, e o app do Linux ainda não foi visto funcionando em um notebook Linux. Espere arestas por aparar e relate o que encontrar. No Mac, a parte do notebook é {mac}; o macOS recusa o app no início, então escolha “Abrir Mesmo Assim” em Ajustes do Sistema > Privacidade e Segurança. No Linux é {linux}{arm}, instalado com sudo ./install.sh.",
+    "O app do Windows é o único que já foi executado em um notebook real. O app do Mac foi compilado e passou nos testes unitários no CI, e o app do Linux ainda não foi visto funcionando em um notebook Linux. Espere arestas por aparar e relate o que encontrar. No Mac, o app do notebook é {mac}; o macOS recusa o app no início, então escolha “Abrir Mesmo Assim” em Ajustes do Sistema > Privacidade e Segurança. No Linux é {linux}{arm}, instalado com sudo ./install.sh.",
   "get.testingArm": "(ou {file} em uma máquina ARM)",
   "get.testingSteps": "Passos de instalação para Mac e Linux",
   "get.windows": "Baixar para Windows",
@@ -258,7 +213,106 @@ const home = {
   "get.all": "Todos os downloads",
   "get.guide": "Guia completo de instalação",
   "get.free":
-    "Gratuito e com licença MIT. Não há conta para criar, servidor para acessar nem nada enviado de volta: as duas metades estão no repositório, e a versão é compilada a partir dele pelo GitHub Actions.",
+    "Gratuito e com licença MIT. Não há conta para criar, servidor para acessar nem nada enviado de volta: os dois apps estão no repositório, e a versão é compilada a partir dele pelo GitHub Actions.",
+  "hero.sub":
+    "O celular comanda o computador e o computador responde: trackpad, diais, telas, arquivos e som, nos dois sentidos.",
+  "hero.demo": "Ver a demonstração",
+  "stage.hint": "Experimente: arraste no celular.",
+  "how.facts":
+    "Os dois se pareiam uma vez e depois conversam por uma conexão direta. Wi-Fi e USB são opcionais e só necessários para telas e câmeras; sem conta, sem servidor e sem telemetria, sob a licença MIT.",
+  "review.rating": "{rating} de 5",
+  "feature.screen.title": "A tela do notebook no celular",
+  "feature.webcam.title": "O celular como webcam",
+  "feature.webcam.body":
+    "Por Wi-Fi ou USB, no Windows 10 e 11: escolha Edgepad Camera no Zoom, Meet, Teams ou OBS. O app Câmera do Windows só a mostra no Windows 11.",
+  "feature.laptopCamera.title": "A câmera do notebook no celular",
+  "feature.laptopCamera.body":
+    "Veja a câmera de um notebook Windows por Wi-Fi ou USB. Desligada até você permitir no notebook.",
+  "proof.conditions":
+    "Android 13 e Windows 11. Outros aparelhos e redes dão outros números.",
+  "proof.reconnect": "Reconexão após um toque",
+  "proof.wifi5": "Wi-Fi em 5 GHz",
+  "proof.wifi24": "cerca de 11 ms em 2,4 GHz ({range})",
+  "proof.screenValue":
+    "60 imagens por segundo quando ajustado para 60 (58–60); cerca de 100 quando ajustado para 120 em um celular de 120 Hz (94–107)",
+  "proof.webcamValue": "cerca de 30 imagens por segundo, ao vivo em até 2 s",
+  "proof.files": "Arquivos por Wi-Fi de 5 GHz",
+  "proof.filesValue": "14–17 MB/s para o celular, 15–16 MB/s para o notebook",
+  "proof.reconnectValue":
+    "menos de 0,5 s por USB e Wi-Fi de 2,4 GHz, cerca de 0,5 s por Bluetooth (0,31–0,56)",
+  "proof.phoneApp": "O app do celular",
+  "proof.phoneAppValue":
+    "abre em cerca de 0,22 s e usa 51–65 MB de memória enquanto conectado",
+  "demo.earlier": "O vídeo mostra uma versão anterior do Edgepad.",
+  "feature.screens.title": "Telas, nos dois sentidos",
+  "feature.screens.body":
+    "Veja e toque a tela do notebook no celular (Windows, Mac ou Linux no X11), ou mostre a tela do celular em um notebook Windows, por Wi-Fi ou USB. Um notebook bloqueado nunca é mostrado. O Android pergunta toda vez, e o controle pelo notebook fica desligado até você ligar.",
+  "feature.remote.title": "Minicontrole na notificação",
+  "feature.remote.body":
+    "Toque em “Controle remoto” na notificação: mídia, volume e trackpad sobre qualquer app.",
+  "feature.autoKeyboard.title": "Teclado que abre sozinho",
+  "feature.autoKeyboard.body":
+    "Clique pelo trackpad em uma caixa de texto do notebook e o teclado aparece.",
+  "feature.keyboardPad.title": "Teclado e trackpad juntos",
+  "feature.keyboardPad.body":
+    "Um trackpad ao lado das teclas, ou abaixo delas em um tablet na vertical.",
+  "feature.dialStyles.title": "Estilo das réguas",
+  "feature.dialStyles.body": "Cantos, Vertical, Horizontal ou Todas as 8.",
+  "intro.skip": "Pular introdução",
+  "header.try": "Testar",
+  "badge.free": "Grátis e de código aberto",
+  "badge.account": "Sem conta",
+  "badge.server": "Sem servidor",
+  "try.title": "Teste aqui mesmo",
+  "try.lede":
+    "Um modelo funcional do celular e do notebook que ele controla. Nada no seu computador de verdade é alterado.",
+  "try.phone": "O celular",
+  "try.laptop": "O notebook",
+  "try.hint":
+    "Arraste ao longo de um canto para girar o dial, toque para a ação dele e segure para trocá-lo. Um dedo no trackpad move o ponteiro.",
+  "try.ask": "Toque para usar o trackpad",
+  "try.reset": "Redefinir",
+  "try.apps": "APPS",
+  "try.tabs": "ABAS",
+  "try.controls": "Controles",
+  "try.type": "Digitar texto",
+  "try.settings": "Configurações",
+  "try.lock": "Bloquear",
+  "try.back": "Voltar",
+  "try.presenter": "Apresentador",
+  "try.clipboard": "Área de transferência",
+  "try.send": "Enviar",
+  "try.annotate": "Anotar",
+  "try.prevSlide": "Slide anterior",
+  "try.nextSlide": "Próximo slide",
+  "try.laser": "Arraste aqui para apontar",
+  "try.sleep": "Suspender",
+  "try.restart": "Reiniciar",
+  "try.shutdown": "Desligar",
+  "try.cancel": "Cancelar",
+  "try.wake": "Despertar",
+  "try.restarting": "Reiniciando em {seconds} s",
+  "try.shuttingDown": "Desligando em {seconds} s",
+  "try.received": "{name} enviado ao notebook",
+  "try.pasted": "Colado no notebook",
+  "try.clear": "Limpar",
+  "try.draw": "Desenhe na tela do notebook",
+  "try.play": "Tocar ou pausar",
+  "try.previous": "Faixa anterior",
+  "try.next": "Próxima faixa",
+  "try.hideDials": "Ocultar diais",
+  "try.hideMedia": "Ocultar mídia",
+  "try.clock": "Relógio",
+  "try.locked": "Bloqueado",
+  "try.asleep": "Suspenso",
+  "try.muted": "Mudo",
+  "try.space": "espaço",
+  "try.delete": "Apagar",
+  "filter.label": "Filtrar recursos",
+  "filter.control": "Controle",
+  "filter.screens": "Telas",
+  "filter.sharing": "Compartilhamento",
+  "filter.all": "Tudo",
 } satisfies Record<keyof typeof en, string>;
 
 export default home;

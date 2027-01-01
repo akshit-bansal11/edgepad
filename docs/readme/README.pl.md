@@ -1,42 +1,81 @@
 <h1 align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/brand/edgepad/edgepad-wordmark-dark.svg"><img src="../../assets/brand/edgepad/edgepad-wordmark-light.svg" width="360" alt="Edgepad"></picture></h1>
 
-<p align="center">Zmień telefon z Androidem w touchpad, pilot multimedialny i panel sterowania dla laptopa z systemem Windows, Mac lub Linux przez Bluetooth albo, jeśli chcesz, przez Wi-Fi lub USB.</p>
+<p align="center">Twój stary telefon jako bezpieczny, dwukierunkowy pulpit sterowania dla komputera lub laptopa.</p>
+
+<p align="center"><a href="https://github.com/akshit-bansal11/edgepad/releases/latest"><b>Pobierz</b></a> · <a href="https://getedgepad.com"><b>Strona</b></a> · <a href="https://getedgepad.com/docs"><b>Dokumentacja</b></a> · <a href="https://discord.gg/3TmAEYzX5"><b>Discord</b></a></p>
 
 <p align="center">
-<a href="https://github.com/akshit-bansal11/edgepad/actions/workflows/ci.yml"><img src="https://github.com/akshit-bansal11/edgepad/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-<a href="https://github.com/akshit-bansal11/edgepad/releases/latest"><img src="https://img.shields.io/github/v/release/akshit-bansal11/edgepad" alt="Najnowsze wydanie"></a>
-<a href="https://github.com/akshit-bansal11/edgepad/releases"><img src="https://img.shields.io/github/downloads/akshit-bansal11/edgepad/total" alt="Łączna liczba pobrań"></a>
-<a href="https://github.com/akshit-bansal11/edgepad/stargazers"><img src="https://img.shields.io/github/stars/akshit-bansal11/edgepad?style=flat" alt="Gwiazdki"></a>
-<a href="../../LICENSE"><img src="https://img.shields.io/github/license/akshit-bansal11/edgepad" alt="Licencja"></a>
-<a href="https://github.com/akshit-bansal11/edgepad/commits/main"><img src="https://img.shields.io/github/last-commit/akshit-bansal11/edgepad" alt="Ostatni commit"></a>
-<img src="https://img.shields.io/badge/platforms-Android%20%C2%B7%20Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-informational" alt="Platformy: Android, Windows, macOS, Linux">
-<a href="https://getedgepad.com/docs"><img src="https://img.shields.io/badge/docs-getedgepad.com-black" alt="Dokumentacja"></a>
-<a href="https://discord.gg/3TmAEYzX5"><img src="https://img.shields.io/badge/Discord-Join%20our%20server-5865F2?logo=discord&logoColor=white" alt="Dołącz do naszego Discorda"></a>
+<a href="https://github.com/akshit-bansal11/edgepad/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/akshit-bansal11/edgepad/ci.yml?branch=main&style=flat-square&label=CI" alt="CI"></a>
+<a href="https://github.com/akshit-bansal11/edgepad/releases/latest"><img src="https://img.shields.io/github/v/release/akshit-bansal11/edgepad?style=flat-square" alt="Najnowsze wydanie"></a>
+<a href="../../LICENSE"><img src="https://img.shields.io/github/license/akshit-bansal11/edgepad?style=flat-square" alt="Licencja"></a>
+<img src="https://img.shields.io/badge/platforms-Android%20%C2%B7%20Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-informational?style=flat-square" alt="Platformy: Android, Windows, macOS, Linux">
+<a href="https://getedgepad.com/docs"><img src="https://img.shields.io/badge/docs-getedgepad.com-black?style=flat-square" alt="Dokumentacja"></a>
 </p>
+
+<div align="center">
+<details>
+<summary>Przeczytaj w 14 innych językach</summary>
 
 <p align="center"><a href="../../README.md">English</a> · <a href="README.ar.md">العربية</a> · <a href="README.de.md">Deutsch</a> · <a href="README.es.md">Español</a> · <a href="README.fr.md">Français</a> · <a href="README.hi.md">हिन्दी</a> · <a href="README.it.md">Italiano</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.pl.md">Polski</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.ru.md">Русский</a> · <a href="README.tr.md">Türkçe</a> · <a href="README.zh-CN.md">简体中文</a></p>
 
+</details>
+</div>
+
 <p align="center">Tłumaczenie powstało z pomocą AI. Najnowsza jest angielska wersja README, a poprawki są mile widziane: zobacz <a href="../../CONTRIBUTING.md">CONTRIBUTING.md</a>.</p>
 
-<p align="center"><a href="https://getedgepad.com/#demo"><img src="../../assets/demo-poster.jpg" width="880" alt="Demo Edgepad: telefon jako touchpad, suwaki i sterowanie laptopem. Obejrzyj na stronie internetowej."></a></p>
+<p align="center"><a href="https://getedgepad.com/#demo"><picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/hero-dark.svg"><img src="../../assets/readme/hero-light.svg" width="100%" alt="Starszy telefon z Androidem z Edgepad przed laptopem. Dotknięcia, klawisze i pliki idą do laptopa; wracają jego ekran, obciążenie i powiadomienia. Na łączu między nimi widnieje kłódka."></picture></a></p>
 
-## Dlaczego Edgepad
+<p align="center"><a href="https://getedgepad.com/#demo"><b>Zobacz demo</b></a></p>
 
-To aplikacja na chwile, gdy laptop stoi po drugiej stronie pokoju, a nie pod Twoimi rękami: podłączony do telewizora, w stacji dokującej na biurku, przy którym nie siedzisz, albo w miejscu poza zasięgiem odbiornika myszy. Alternatywy to albo pilot wysyłający tylko klawisze multimedialne, albo aplikacja zdalnego pulpitu, która wymaga konta oraz połączenia z siecią, żeby zmienić głośność. Edgepad nie jest żadną z nich: potrafi pokazać ekran laptopa na telefonie, gdy o to poprosisz, a wszystko inne działa bez tego. Telefon i laptop parują się raz, jak słuchawki, a potem rozmawiają bezpośrednio: bez konta, bez pośrednika i bez Wi-Fi przy połączeniu przez Bluetooth. Ograniczenia wynikają z samego Bluetootha: oba urządzenia muszą go mieć, a zasięg jest niewielki. Połączenia Wi-Fi i USB są opcjonalne, domyślnie wyłączone i używają jednorazowego kodu. Ekrany i kamery wymagają jednego z nich.
+## Co potrafi
 
-> [!WARNING]
-> **Wersje na Mac i Linux są nadal w fazie testów. Korzystasz z nich na własne ryzyko.** Aplikacja na Windows była uruchamiana na prawdziwym laptopie; wersja na Mac została skompilowana i przeszła testy jednostkowe w CI, a wersja na Linux nie była jeszcze uruchamiana na laptopie z Linuxem. Mogą występować niedoróbki; zgłaszaj wszystko, co zauważysz.
+Edgepad zamienia telefon z Androidem w gładzik, pilota do multimediów i panel sterowania dla laptopa z Windows, macOS lub Linuksem. Przydaje się, gdy laptop jest po drugiej stronie pokoju: podłączony do telewizora, w stacji dokującej na biurku, przy którym nie siedzisz, albo poza zasięgiem odbiornika myszy. Oba urządzenia parują się raz, a potem rozmawiają bezpośrednio, przez Bluetooth albo, jeśli chcesz, przez Wi-Fi lub USB, bez konta i bez pośredniczącej usługi.
 
-## Funkcje
+<table>
+<tr>
+<td width="50%" valign="top">
+<img src="../../assets/readme/trackpad.svg" width="28" height="28" alt=""><br>
+<b>Gładzik i pokrętła</b><br>
+Przesuwaj, klikaj, przewijaj i powiększaj, a pokrętłami w rogach reguluj głośność, jasność i nie tylko.
+</td>
+<td width="50%" valign="top">
+<img src="../../assets/readme/keyboard.svg" width="28" height="28" alt=""><br>
+<b>Klawiatura, gamepad i makra</b><br>
+Pisz na pełnej klawiaturze, graj gamepadem i otwieraj programy lub adresy jednym przyciskiem.
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<img src="../../assets/readme/screens.svg" width="28" height="28" alt=""><br>
+<b>Ekrany w obie strony</b><br>
+Ekran laptopa na telefonie albo ekran telefonu na laptopie z Windows, przez Wi-Fi lub USB.
+</td>
+<td width="50%" valign="top">
+<img src="../../assets/readme/webcam.svg" width="28" height="28" alt=""><br>
+<b>Telefon jako kamera</b><br>
+Wybierz Edgepad Camera w Zoom, Meet, Teams lub OBS w Windows, przez Wi-Fi lub USB.
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<img src="../../assets/readme/clipboard.svg" width="28" height="28" alt=""><br>
+<b>Schowek i pliki</b><br>
+Udostępniaj skopiowany tekst i obrazy oraz przesyłaj pliki lub całe foldery w obie strony.
+</td>
+<td width="50%" valign="top">
+<img src="../../assets/readme/stats.svg" width="28" height="28" alt=""><br>
+<b>Statystyki i widżety</b><br>
+Sprawdzaj obciążenie laptopa i telefonu i umieść za gładzikiem zegar oraz dane systemu.
+</td>
+</tr>
+</table>
 
-- **Powierzchnia sterowania:** Suwaki w rogach · Touchpad i gesty · Multimedia · Stan na żywo
-- **Sterowanie:** Klawiatura i Wpisz tekst · Gamepad · Makra · Adnotacje i podpis · Przechwytywanie
-- **Udostępnianie:** Wspólny schowek · Historia schowka · Udostępnij > Edgepad · Wysyłanie plików · Aktualizacje na miejscu
-- **Prezentacje i ruch:** Prezentacje i wskaźnik laserowy · Mysz powietrzna · Pływające pokrętła · Profile aplikacji · Dwa gamepady
-- **Ekrany i kamery:** Ekran laptopa na telefonie · Ekran telefonu na laptopie · Telefon jako kamera internetowa · Kamera laptopa na telefonie
-- **Na telefonie:** Statystyki · Widżety touchpada · Zasilanie · Kafelek w Szybkich ustawieniach · Powiadomienia z laptopa
-- **Dla programistów (opcjonalne, wyłączone do połączenia):** Ekran dewelopera
-- **Oraz:** 15 języków · Z czego korzysta Edgepad · Poziomy zabezpieczeń · Jasny lub ciemny motyw, układ pionowy lub poziomy
+<details>
+<summary><b>Dlaczego nie inna aplikacja pilota</b></summary>
+
+Alternatywy to albo pilot wysyłający tylko klawisze multimedialne, albo aplikacja zdalnego pulpitu, która wymaga konta oraz połączenia z siecią, żeby zmienić głośność. Edgepad nie jest żadną z nich: potrafi pokazać ekran laptopa na telefonie, gdy o to poprosisz, a wszystko inne działa bez tego. Telefon i laptop parują się raz, jak słuchawki, a potem rozmawiają bezpośrednio: bez konta, bez pośrednika i bez Wi-Fi przy połączeniu przez Bluetooth. Ograniczenia wynikają z samego Bluetootha: oba urządzenia muszą go mieć, a zasięg jest niewielki. Połączenia Wi-Fi i USB są opcjonalne, domyślnie wyłączone i używają jednorazowego kodu. Ekrany i kamery wymagają jednego z nich.
+
+</details>
 
 <details>
 <summary><b>Wszystkie funkcje</b></summary>
@@ -44,13 +83,17 @@ To aplikacja na chwile, gdy laptop stoi po drugiej stronie pokoju, a nie pod Two
 **Powierzchnia sterowania**
 
 - **Suwaki w rogach.** W każdym rogu mieści się suwak wzdłuż krawędzi: głośność, jasność, przewijanie utworu, powiększenie, przełącznik aplikacji, częstotliwość odświeżania, przewijanie, pulpity wirtualne, karty przeglądarki lub suwak Urządzenia. Podzielenie rogów daje dwa suwaki na każdy róg.
-- **Touchpad i gesty.** Jeden palec przesuwa wskaźnik i klika, dwa przewijają i powiększają szczypnięciem, trzy i cztery uruchamiają przypisane akcje. Przytrzymaj jeden palec w miejscu, aby przeciągać; przytrzymaj dwa bez ruchu i narysuj kształt, aby uruchomić akcję lub makro.
+- **Przytrzymaj pokrętło,** aby zmienić jego funkcję, ustawić wysokość albo je usunąć.
+- **Style pokręteł.** Rogi, Pionowo, Poziomo lub Wszystkie 8; Wszystkie 8 wyłącza profile aplikacji.
+- **Gładzik i gesty.** Jeden palec przesuwa i klika, dwa przewijają i powiększają, trzy i cztery uruchamiają przypisane przez ciebie akcje. Stuknij, potem naciśnij i przesuń, aby przeciągnąć; przytrzymaj nieruchomo dwa palce i narysuj kształt, aby uruchomić akcję lub makro.
 - **Multimedia.** Utwór, odtwarzająca go aplikacja i postęp odtwarzania, wraz z przyciskami poprzedni, odtwarzaj/wstrzymaj i następny.
 - **Stan na żywo.** Suwaki pokazują rzeczywistą głośność, wyciszenie, jasność i pozycję odtwarzania na laptopie.
 
 **Sterowanie**
 
 - **Klawiatura i Wpisz tekst.** Pełna klawiatura ekranowa oraz pole Wpisz tekst (dostępne z klawiatury albo prosto z przycisku na powierzchni sterowania), które wysyła wpisany, podyktowany lub wklejony tekst na laptop.
+- **Klawiatura, która otwiera się sama.** Kliknij z gładzika w pole tekstowe na laptopie, a klawiatura się otworzy.
+- **Klawiatura i gładzik.** Gładzik obok klawiszy albo pod nimi na tablecie trzymanym pionowo.
 - **Gamepad.** Wirtualny kontroler Xbox z analogowymi gałkami i spustami tam, gdzie dostępny jest sterownik, albo naciśnięcia klawiszy tam, gdzie go brak; własne układy zapisywane osobno dla każdej gry.
 - **Makra.** Przyciski otwierające na laptopie program, plik, folder lub adres internetowy.
 - **Adnotacje i podpis.** Telefon jako pióro działające bezwzględnie na ekranie laptopa albo jako tablet do podpisu.
@@ -86,6 +129,8 @@ To aplikacja na chwile, gdy laptop stoi po drugiej stronie pokoju, a nie pod Two
 - **Zasilanie.** Zablokuj, uśpij, hibernuj, uruchom ponownie lub wyłącz laptop z okna Sterowanie. Ponowne uruchomienie i wyłączenie czekają 60 s i można je anulować z telefonu lub laptopa. Każdy laptop pokazuje tylko to, co obsługuje.
 - **Kafelek w Szybkich ustawieniach** oraz przyciski odtwarzaj/wstrzymaj i głośności w powiadomieniu podtrzymującym połączenie.
 - **Powiadomienia z laptopa.** Z laptopa z Windows lub Linuxem. Domyślnie wyłączone.
+- **Mini pilot.** **Pilot** w powiadomieniu otwiera multimedia, głośność i gładzik nad aplikacją na wierzchu.
+- **Wyszukiwanie we Wszystkich ustawieniach.** Przeszukuje każde ustawienie i wybacza literówkę.
 
 **Dla programistów (opcjonalne, wyłączone do połączenia)**
 
@@ -117,39 +162,111 @@ Biurko, przy którym powstaje Edgepad. Telefon stoi w szczelinie klawiatury i na
 
 ## Dowody
 
-**▶ [Canal WINchester: "MEU CELULAR AGORA CONTROLA TUDO NO MEU PC!"](https://www.youtube.com/watch?v=WMgWtFNndXM)** (YouTube, po portugalsku)
+<p align="center">
+<a href="https://github.com/akshit-bansal11/edgepad/releases"><img src="https://img.shields.io/github/downloads/akshit-bansal11/edgepad/total?style=for-the-badge&color=2B87E8&labelColor=1F2328&label=total%20downloads" alt="Łączna liczba pobrań"></a>
+<a href="https://github.com/akshit-bansal11/edgepad/releases/latest"><img src="https://img.shields.io/github/downloads/akshit-bansal11/edgepad/latest/total?style=for-the-badge&color=2B87E8&labelColor=1F2328&label=latest%20release" alt="Pobrania najnowszej wersji"></a>
+<a href="https://github.com/akshit-bansal11/edgepad/stargazers"><img src="https://img.shields.io/github/stars/akshit-bansal11/edgepad?style=for-the-badge&color=2B87E8&labelColor=1F2328&label=stars" alt="Gwiazdki"></a>
+<a href="https://github.com/akshit-bansal11/edgepad/forks"><img src="https://img.shields.io/github/forks/akshit-bansal11/edgepad?style=for-the-badge&color=2B87E8&labelColor=1F2328&label=forks" alt="Forki"></a>
+<a href="https://github.com/akshit-bansal11/edgepad/graphs/contributors"><img src="https://img.shields.io/github/contributors/akshit-bansal11/edgepad?style=for-the-badge&color=2B87E8&labelColor=1F2328&label=contributors" alt="Współtwórcy"></a>
+<a href="#measurements"><img src="https://img.shields.io/badge/over%20USB-7%20ms-2B87E8?style=for-the-badge&labelColor=1F2328" alt="7 ms czasu odpowiedzi przez USB, zobacz pomiary"></a>
+</p>
+
+### Recenzja wideo
+
+<table width="100%">
+<tr>
+<td width="55%" valign="middle">
+<a href="https://www.youtube.com/watch?v=WMgWtFNndXM"><img src="https://i.ytimg.com/vi/WMgWtFNndXM/maxresdefault.jpg" width="400" alt="Miniatura filmu kanału Canal WINchester o Edgepad"></a>
+</td>
+<td width="45%" valign="middle">
+<sub>Recenzja wideo</sub><br>
+<a href="https://www.youtube.com/watch?v=WMgWtFNndXM"><b>"MEU CELULAR AGORA CONTROLA TUDO NO MEU PC!"</b></a><br>
+Canal WINchester w YouTube, po portugalsku<br><br>
+<a href="https://www.youtube.com/watch?v=WMgWtFNndXM"><b>Obejrzyj film</b></a>
+</td>
+</tr>
+</table>
+
+### Co mówią codzienni użytkownicy
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+<b>Haujet Zhao</b> (<a href="https://github.com/HaujetZhao">@HaujetZhao</a>)<br>
+★★★★★ <a href="https://github.com/akshit-bansal11/edgepad/issues/63#issuecomment-6854915197">5/5</a>
 
 > For years I looked for a way to sync the clipboard between my phone and my laptop over Bluetooth, and never found one I was happy with — until Edgepad. It treats the Bluetooth link as a first-class part of the product, and the features built on top of it are inventive, genuinely useful, and put together in a way that feels coherent and looks good. It went far beyond what I expected.
->
-> ★★★★★ 5/5 — [@HaujetZhao](https://github.com/HaujetZhao), a daily user ([source](https://github.com/akshit-bansal11/edgepad/issues/63#issuecomment-6854915197))
+
+</td>
+<td width="50%" valign="top">
+
+<b>Nitesh</b> (<a href="https://github.com/nitesh28688">@nitesh28688</a>)<br>
+★★★★½ 4.5/5
 
 > Thanks, this is a good app. My laptop keyboard died and this is now the only way I can use my PC, so I'm in it every day. I was going to make my own app for copying between my phone and PC. Luckily I don't have to. You are way better than Unified Remote.
->
-> — Nitesh ([@nitesh28688](https://github.com/nitesh28688)), a daily user
 
-Zmierzono 24 grudnia 2026 na jednym Samsungu Galaxy M42 5G (Android 13) i jednym laptopie z Windows 11, testowa wersja 5.6.1, telefon w Wi-Fi 2,4 GHz.
+</td>
+</tr>
+</table>
 
-| | USB | Wi-Fi | Bluetooth |
-| --- | --- | --- | --- |
-| Czas odpowiedzi w obie strony, mediana (zakres) | 7 ms (6-7) | ~11 ms (5-27) | 33 ms (29-44) |
-| Ponowne połączenie po dotknięciu | poniżej 0,5 s | poniżej 0,5 s | około 0,5 s |
+<a id="measurements"></a>
 
-Aplikacja na telefonie otwiera się w około 0,22 s, a po połączeniu używała 51-65 MB pamięci. To jeden telefon i jeden laptop, więc u ciebie wyniki będą inne.
+### Pomiary
+
+Zmierzone na Androidzie 13 i Windows 11. Twój telefon, laptop i sieć dadzą inne liczby.
+
+| Łącze | Czas odpowiedzi w obie strony | Ponowne połączenie po stuknięciu |
+| --- | --- | --- |
+| USB | 7 ms (od 6 do 7) | poniżej 0,5 s |
+| Wi-Fi, 5 GHz | 6 ms (od 4 do 7) | - |
+| Wi-Fi, 2,4 GHz | około 11 ms (od 5 do 27) | poniżej 0,5 s |
+| Bluetooth | 33 ms (od 29 do 44) | około 0,5 s |
+
+| Co | Pomiar |
+| --- | --- |
+| Ekran laptopa na telefonie, ustawiony na 60 | 60 klatek na sekundę (od 58 do 60) |
+| Ekran laptopa na telefonie, ustawiony na 120, na telefonie 120 Hz | około 100 klatek na sekundę (od 94 do 107) |
+| Telefon jako kamera | około 30 klatek na sekundę, obraz w ciągu 2 s |
+| Pliki przez Wi-Fi 5 GHz | od 14 do 17 MB/s na telefon, od 15 do 16 MB/s na laptopa |
+
+<!-- To measure on the 6.0.0 build before the release: phone screen on the laptop, laptop camera on the phone, files over USB and Bluetooth. -->
+
+Aplikacja na telefonie otwiera się w około 0,22 s i po połączeniu zajmuje od 51 do 65 MB pamięci.
 
 **Wzmianki:** [Aura++](https://auraplusplus.com/projects/edgepad) · [ScrollLaunch](https://www.scrolllaunch.com/products/edgepad?ref=badge)
+
+> [!WARNING]
+> **Wersje na Maca i Linuksa są nadal testowane, używasz ich na własne ryzyko.** Tylko aplikacja dla Windows działała na prawdziwym laptopie (wersja na Maca jest kompilowana i objęta testami jednostkowymi w CI, a linuksowej nie widziano jeszcze w działaniu na laptopie z Linuksem), więc spodziewaj się niedoróbek i zgłaszaj, co znajdziesz.
 
 ## Instalacja
 
 Pobierz obie aplikacje z [najnowszego wydania](https://github.com/akshit-bansal11/edgepad/releases/latest), z sekcji **Assets**. Nazwa każdego pliku odpowiada wydaniu. **Zainstaluj aplikację na telefon i na laptop z tego samego wydania:** gdy wersje protokołu się różnią, aplikacje odrzucają się nawzajem podczas uzgodnienia połączenia i wyświetlają stosowny komunikat.
 
-| Gdzie | Wymagania | Plik do pobrania | Uwaga |
-| --- | --- | --- | --- |
-| Telefon | Android 10 lub nowszy | `Edgepad-<version>.apk` | Zezwól na instalowanie z tego źródła. Kolejne wydania instalują się na poprzednich, a aplikacja potrafi sama je pobrać. |
-| Laptop z Windows | Windows 10 w wersji 2004 lub nowszej, 64-bitowy | `Edgepad-<version>-setup.exe` | Instalator, bez uprawnień administratora. `Edgepad-<version>.exe` to ta sama aplikacja w jednym przenośnym pliku. Nie jest podpisany certyfikatem kodu, więc SmartScreen zapyta: wybierz **Więcej informacji**, a potem **Uruchom mimo to**. |
-| Laptop Mac | macOS 13 lub nowszy | `Edgepad-<version>-mac.zip` | Apple Silicon i Intel. Podpisany lokalnie (ad hoc), bez notaryzacji: wybierz **Otwórz mimo wszystko** w Ustawieniach systemowych. W fazie testów. |
-| Laptop z Linuxem | 64-bitowy, BlueZ, systemd-logind | `Edgepad-<version>-linux-x64.tar.gz` lub `-linux-arm64.tar.gz` na laptopie ARM | Uruchom `install.sh` jako root, potem raz się wyloguj i zaloguj ponownie. W fazie testów; kompilacja arm64 nie była uruchamiana na urządzeniu. |
+| Gdzie | Wymagania | Uwaga |
+| --- | --- | --- |
+| **Telefon**<br>[Pobierz](https://github.com/akshit-bansal11/edgepad/releases/latest) | Android 9 lub nowszy | `.apk`. Zezwól na instalację z tego źródła. |
+| **Laptop z Windows**<br>[Pobierz](https://github.com/akshit-bansal11/edgepad/releases/latest) | Windows 10 w wersji 2004 lub nowszej, 64-bitowy | `-setup.exe`. SmartScreen zapyta: **Więcej informacji**, potem **Uruchom mimo to**. |
+| **Laptop Mac**<br>[Pobierz](https://github.com/akshit-bansal11/edgepad/releases/latest) | macOS 13 lub nowszy | `-mac.zip`. W fazie testów. |
+| **Laptop z Linuxem**<br>[Pobierz](https://github.com/akshit-bansal11/edgepad/releases/latest) | 64-bitowy, BlueZ, systemd-logind | `.tar.gz`. W fazie testów. |
+
+<details>
+<summary><b>Weryfikacja pobranego pliku i inne uwagi</b></summary>
+
+- **Telefon:** `Edgepad-<version>.apk`. Zezwól na instalowanie z tego źródła. Kolejne wydania instalują się na poprzednich, a aplikacja potrafi sama je pobrać.
+- **Laptop z Windows:** `Edgepad-<version>-setup.exe`. Instalator, bez uprawnień administratora. `Edgepad-<version>.exe` to ta sama aplikacja w jednym przenośnym pliku. Nie jest podpisany certyfikatem kodu, więc SmartScreen zapyta: wybierz **Więcej informacji**, a potem **Uruchom mimo to**.
+- **Laptop Mac:** `Edgepad-<version>-mac.zip`. Apple Silicon i Intel. Podpisany lokalnie (ad hoc), bez notaryzacji: wybierz **Otwórz mimo wszystko** w Ustawieniach systemowych. W fazie testów.
+- **Laptop z Linuxem:** `Edgepad-<version>-linux-x64.tar.gz` lub `-linux-arm64.tar.gz` na laptopie ARM. Uruchom `install.sh` jako root, potem raz się wyloguj i zaloguj ponownie. W fazie testów; kompilacja arm64 nie była uruchamiana na urządzeniu.
 
 Wydania zawierają też plik `SHA256SUMS.txt`, a polecenie `gh attestation verify <file> --repo akshit-bansal11/edgepad` sprawdza, czy plik został zbudowany przez workflow wydań tego repozytorium. GitHub dokumentuje tego typu atestację jako proweniencję SLSA Build Level 2; workflow wydania weryfikuje ją przed publikacją. Pełną instrukcję dla każdej platformy, opis opcjonalnego sterownika gamepada ViGEmBus oraz wymagania dla Linuxa znajdziesz w [przewodniku użytkownika](../USER-GUIDE.md#install).
+
+</details>
+
+## Zasady podpisywania kodu
+
+Wydania dla Windows nie są jeszcze podpisane. Edgepad składa do SignPath Foundation wniosek o darmowy certyfikat.
+
+[Zasady podpisywania kodu](../CODE-SIGNING.md): co będzie podpisywane, kto to zatwierdza i jak zgłosić problem.
 
 ## Szybki start
 
@@ -160,6 +277,15 @@ Wydania zawierają też plik `SHA256SUMS.txt`, a polecenie `gh attestation verif
 5. Korzystaj z rogów i touchpada. Telefon zapamięta laptop i połączy się ponownie po otwarciu aplikacji.
 
 Więcej o łączeniu, Wi-Fi i USB oraz o tym, co zrobić, gdy laptop ignoruje telefon, znajdziesz w [przewodniku użytkownika](../USER-GUIDE.md).
+
+## Prywatność i bezpieczeństwo
+
+- Dopuszczany jest tylko telefon sparowany z laptopem, dla którego wybierzesz **Zaufaj**. Każdy zaufany telefon ma pełną kontrolę nad laptopem na poziomie klawiatury, chyba że jest ograniczony do gracza 2 (gamepad i nic więcej), więc ufaj tylko swoim.
+- Opcjonalny PIN, ustawiany tylko na laptopie, dodaje blokadę przed zgadywaniem ([poziomy i PIN](../USER-GUIDE.md#security-levels-and-the-pin)).
+- Nie ma serwera, konta ani telemetrii. Laptop łączy się z internetem w celu sprawdzenia aktualizacji (można wyłączyć), testu prędkości uruchomionego przez ciebie i pobrania ikony makra z adresem WWW. Każde uprawnienie, przepływ danych i host internetowy wymienia [docs/DATA-AND-PERMISSIONS.md](../DATA-AND-PERMISSIONS.md).
+- Granice i znane ograniczenia opisuje [SECURITY.md](../../SECURITY.md). Lukę zgłoś prywatnie, tak jak tam opisano.
+
+## Więcej informacji
 
 <details>
 <summary><b>Jak to działa</b></summary>
@@ -303,20 +429,19 @@ Wydania są budowane i publikowane przez opiekuna projektu; [CHANGELOG.md](../..
 
 ## Dokumentacja
 
-- [docs/USER-GUIDE.md](../USER-GUIDE.md)
-- [docs/ARCHITECTURE.md](../ARCHITECTURE.md)
-- [docs/PROTOCOL.md](../PROTOCOL.md)
-- [docs/DEVELOPING.md](../DEVELOPING.md)
-- [docs/DATA-AND-PERMISSIONS.md](../DATA-AND-PERMISSIONS.md)
-- [getedgepad.com/docs](https://getedgepad.com/docs)
-
-## Bezpieczeństwo
-
-Połączyć się może tylko telefon sparowany z laptopem, a dostęp otrzymuje tylko telefon, któremu odpowiesz **Zaufaj**. Każdy zaufany telefon ma pełną kontrolę nad laptopem na poziomie klawiatury, chyba że jest ograniczony do gracza 2 (tylko gamepad), więc ufaj wyłącznie własnym urządzeniom. Opcjonalny PIN, ustawiany wyłącznie na laptopie, dodaje blokadę chroniącą przed zgadywaniem. Nie ma serwera, konta ani telemetrii. Każde uprawnienie, przepływ danych i host internetowy są wymienione w [docs/DATA-AND-PERMISSIONS.md](../DATA-AND-PERMISSIONS.md). Granice bezpieczeństwa i znane ograniczenia opisuje [SECURITY.md](../../SECURITY.md) (luki zgłaszaj prywatnie zgodnie z tamtejszą instrukcją); poziomy i PIN wyjaśnia [przewodnik użytkownika](../USER-GUIDE.md#security-levels-and-the-pin).
+| Przeczytaj | Po co |
+| --- | --- |
+| [Podręcznik użytkownika](../USER-GUIDE.md) | Instalacja, łączenie i używanie Edgepad |
+| [Architektura](../ARCHITECTURE.md) | Aplikacje, ich wątki i model zaufania |
+| [Protokół](../PROTOCOL.md) | Format przesyłanych danych |
+| [Rozwój](../DEVELOPING.md) | Układ repozytorium, kontrole, uruchamianie lokalne i testy |
+| [Dane i uprawnienia](../DATA-AND-PERMISSIONS.md) | Każde uprawnienie, przepływ danych i host internetowy |
+| [getedgepad.com/docs](https://getedgepad.com/docs) | Dokumentacja online |
 
 ## Wkład w projekt
 
 - **Błąd lub funkcja, której brakuje:** [otwórz zgłoszenie](https://github.com/akshit-bansal11/edgepad/issues/new/choose). Szablony zgłoszeń błędów i propozycji funkcji pytają o informacje potrzebne do działania. Otwórz zgłoszenie przed zaczęciem czegoś większego niż drobna poprawka, żeby można było omówić projekt, zanim powstanie kod.
+- **Chcesz pomóc w testach?** [docs/TESTING.md](../TESTING.md) wymienia, co najbardziej warto sprawdzić, zwłaszcza na Macu, Linuksie i telefonach innych niż Galaxy M42, oraz jak to zgłosić. Kod nie jest potrzebny; testerzy są wymieniani w informacjach o wydaniu.
 - **Luka bezpieczeństwa:** zgłoś ją prywatnie zgodnie z [SECURITY.md](../../SECURITY.md), nie w publicznym zgłoszeniu.
 - **Nieodpowiednie zachowanie:** każdego tutaj obowiązuje [kodeks postępowania](../../CODE_OF_CONDUCT.md), który opisuje też, jak prywatnie zgłosić jego naruszenie.
 
@@ -343,7 +468,7 @@ Gwiazdka, zgłoszenie błędu albo polecenie aplikacji znajomemu pomagają równ
 <details>
 <summary><b>Licencje stron trzecich i znaki towarowe</b></summary>
 
-- Ikony aplikacji na telefon są autorskimi ikonami Edgepad (siatka 24 px, grubość kreski 1,5, zaokrąglone końce). Ikony aplikacji desktopowych pochodzą z [Lucide](https://lucide.dev), ISC licence; kilka wziętych z Feather jest na licencji MIT. Aplikacje desktopowe rysują własne ścieżki Lucide, a tekst licencji jest dołączany do pliku exe obok ikon. Plik APK również go zawiera jako `assets/licenses/Lucide-LICENSE.txt`, ponieważ nuta w logo aplikacji wciąż pochodzi z Lucide.
+- Ikony aplikacji na telefon są rysowane na siatce 24 px (kreska 1,75, zaokrąglone końce): wiele na wzór [Lucide](https://lucide.dev) (ISC, części z Feather na licencji MIT), pozostałe są własne Edgepada. Ikony aplikacji desktopowych to częściowo ścieżki [Lucide](https://lucide.dev) (ISC, części z Feather na licencji MIT), a częściowo rysunki Edgepada; tekst licencji jest w pliku exe obok ikon. APK zawiera go też jako `assets/licenses/Lucide-LICENSE.txt`. Ikony w tym README (`assets/readme`) to własne rysunki Edgepada i rysunki [Lucide](https://lucide.dev), na tych samych licencjach.
 - Krój pisma to [Lato](https://www.latofonts.com) autorstwa Łukasza Dziedzica, SIL Open Font License 1.1. Obie aplikacje go dołączają, a jego licencja znajduje się w APK jako `assets/licenses/Lato-OFL.txt` oraz w pliku exe obok czcionek. Strona internetowa używa też do kodu czcionki [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) na tej samej licencji.
 - Logo odtwarzaczy multimedialnych (Spotify, Netflix, YouTube i pozostałych w `android/app/src/main/res/raw`) są znakami towarowymi ich właścicieli. Telefon pokazuje je wyłącznie po to, by wskazać, która aplikacja odtwarza dźwięk na laptopie; nie oznacza to poparcia ani powiązania z żadnym z nich. Pliki SVG dostarczył opiekun projektu i są rysowane w oryginalnej postaci.
 - Aplikacja Windows korzysta z [NAudio](https://github.com/naudio/NAudio) (MIT), `System.Management` i [Nefarius.ViGEm.Client](https://github.com/nefarius/ViGEm.NET) (MIT); aplikacja Linux korzysta z [Avalonia](https://avaloniaui.net), Avalonia.Desktop i Avalonia.Themes.Fluent (12.2.1, MIT) oraz Tmds.DBus.Protocol (0.95.2, MIT), przy czym każda licencja jest odczytywana z pliku nuspec pakietu; Avalonia wnosi też SkiaSharp (3.119.4) i HarfBuzzSharp (8.3.1.3) wraz z ich pakietami `NativeAssets.Linux` (MIT), których biblioteki natywne są dołączane do aplikacji Linux i kompilują w sobie Skia, HarfBuzz, FreeType, libpng, zlib oraz inny kod na własnych licencjach wymienionych w plikach `THIRD-PARTY-NOTICES.txt` tych pakietów; aplikacja na telefon używa [AndroidSVG](https://github.com/BigBadaboom/androidsvg) (Apache 2.0), [ZXing](https://github.com/zxing/zxing) core oraz AndroidX CameraX i Transition (wszystkie Apache 2.0); aplikacje na Windows i Linux rysują kod QR parowania za pomocą [QRCoder](https://github.com/codebude/QRCoder) (MIT). Informacje prawne każdego pakietu dołączonego do aplikacji desktopowych oraz środowiska uruchomieniowego .NET są generowane podczas kompilacji przez `scripts/notices.sh`: osadzane w pliku exe jako `THIRD-PARTY-NOTICES.txt`, a w archiwum Linuxa w katalogu `licenses/`. [ViGEmBus](https://github.com/nefarius/ViGEmBus) (BSD 3-Clause) instaluje się osobno i nie jest rozpowszechniany razem z Edgepad.
