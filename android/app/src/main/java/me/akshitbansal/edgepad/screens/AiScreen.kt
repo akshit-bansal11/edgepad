@@ -221,7 +221,7 @@ class AiScreen(
             for (limit in chunk) {
                 val reset = limit.resetAtMin - now
                 val known = sub && limit.resetAtMin >= 0 && reset > 0
-                val resets = if (known) ui.string(R.string.ai_resets, durationText(reset)) else ""
+                val resets = if (known) ui.string(R.string.ai_resets, timeLeft(ui.context, reset)) else ""
                 // A window that reset since it was measured shows a dash: its old use is no longer true.
                 val ring = RingGauge(ui.context).apply { set(limit.pctAt(now), labelText(limit.window), resets) }
                 val slot = FrameLayout(ui.context)

@@ -135,7 +135,12 @@ class RingGauge(
             canvas.drawText(caption, centreX, y, captionPaint)
             y += captionMetrics.descent
         }
-        if (sub.isNotEmpty()) canvas.drawText(sub, centreX, y - subMetrics.ascent, subPaint)
+        if (sub.isEmpty()) return
+        // A long reset time shrinks to the gauge's width.
+        subPaint.textSize = sp(Type.MICRO)
+        val wide = subPaint.measureText(sub)
+        if (wide > diameter) subPaint.textSize *= diameter / wide
+        canvas.drawText(sub, centreX, y - subMetrics.ascent, subPaint)
     }
 
     /** The track and the used share are the same round-capped arc in two colours. */

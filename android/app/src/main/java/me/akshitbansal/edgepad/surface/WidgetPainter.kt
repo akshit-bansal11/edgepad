@@ -27,6 +27,7 @@ import me.akshitbansal.edgepad.protocol.AgentToken
 import me.akshitbansal.edgepad.protocol.Feature
 import me.akshitbansal.edgepad.protocol.UnavailableReason
 import me.akshitbansal.edgepad.screens.LimitWindowLabel
+import me.akshitbansal.edgepad.screens.timeLeft
 import me.akshitbansal.edgepad.screens.words
 import me.akshitbansal.edgepad.widget
 import me.akshitbansal.edgepad.widgetOn
@@ -416,14 +417,14 @@ class WidgetPainter private constructor(
         return moved
     }
 
-    /** "2 h" while [entry]'s reset is that far ahead of [minute]; empty when it is unknown or past. */
+    /** "2 h 5 min" while [entry]'s reset is that far ahead of [minute]; empty when it is unknown or past. */
     private fun resetWords(
         entry: LimitEntry,
         minute: Long,
     ): String {
         val left = entry.resetAtMin - minute
         if (entry.resetAtMin < 0 || left <= 0) return ""
-        return LimitWindowLabel.duration(left.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()).words(context)
+        return timeLeft(context, left)
     }
 
     /** A made-up [agent] limit of [window] minutes at [pct], measured at [minute] and halfway to its reset. */

@@ -8,6 +8,7 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ### Added
 
+- **The AI usage reset time shows days, hours and minutes**, on the overlay, the home-screen widget and the AI screen.
 - **Stats switched off on the laptop are now said on the phone**, with where to turn them on, instead of an overlay that shows nothing.
 - **Phone: a corner dial's number no longer runs into the top buttons** with tall dials or large text.
 - **Search all settings from any settings page**: every page of Settings has the search field, and a typing mistake no longer means no result.
