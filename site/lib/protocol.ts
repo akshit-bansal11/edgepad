@@ -511,7 +511,8 @@ const PAD_STATUS_DOCS: Record<string, string> = {
 };
 
 const FEATURE_DOCS: Record<string, string> = {
-  TEXT_BOX: "The laptop says when a click of the phone left a text box focused, when both ends name textbox.",
+  TEXT_BOX:
+    "The laptop says when a click of the phone left a text box focused, when both ends name textbox.",
   NOTIFY: "The laptop can forward its notifications once CONTROL 10 is 1.",
   FOREGROUND:
     "The laptop can say which app is in front, in TEXT 21, once CONTROL 11 is 1. A Linux Wayland session cannot.",
