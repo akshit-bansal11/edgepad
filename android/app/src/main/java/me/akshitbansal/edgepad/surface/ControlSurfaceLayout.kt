@@ -1,5 +1,6 @@
 package me.akshitbansal.edgepad.surface
 
+import android.graphics.Rect
 import android.graphics.RectF
 import android.os.Build
 import android.text.TextUtils
@@ -175,11 +176,57 @@ internal fun ControlSurface.layoutSurface(
     // A split corner's text stays out of the same zone, which is centred on the top edge.
     painter.clearOf(w / 2f - zone, w / 2f + zone)
     DialSpan.compute(centres, dp(painter.halfLengthDp), perimeter.length, keepOut, dp(DIAL_GAP_DP), after, before)
+    clearSideDials(w.toFloat(), h.toFloat(), cutouts)
     excludeBackGesture()
     rebuildText()
     // The caption is cut to the width it has to fit in, so a new width is a new cut.
     rebuildCaption()
     layoutAir(w.toFloat(), h.toFloat())
+}
+
+/**
+ * Vertical and Horizontal: gathers what the surface draws besides the dials, cuts each ruler short of it and places
+ * the dials' text clear of it ([SideLabels]). The camera [cutouts] come in the window's pixels, which are not this
+ * view's while the navigation bar is shown.
+ */
+private fun ControlSurface.clearSideDials(
+    w: Float,
+    h: Float,
+    cutouts: List<Rect>,
+) {
+    sideBlocks = FloatArray(0)
+    sideSpots.fill(null)
+    val style = settings.dialStyle
+    if (style != DialStyle.VERTICAL && style != DialStyle.HORIZONTAL) return
+    val blocks = drawnBlocks(w, h)
+    val origin = IntArray(2)
+    getLocationInWindow(origin)
+    for (cut in cutouts) {
+        val x = origin[0].toFloat()
+        val y = origin[1].toFloat()
+        blocks.addAll(listOf(cut.left - x, cut.top - y, cut.right - x, cut.bottom - y))
+    }
+    sideBlocks = blocks.toFloatArray()
+    for (i in dials.indices) {
+        val depth = dp(RulerGeometry.indicatorEnd(heights[i], armed = true))
+        val step = dp(Space.XS)
+        val least = dp(Space.XL)
+        after[i] = SideLabels.reach(perimeter, centres[i], 1f, after[i], depth, step, least, sideBlocks, pt)
+        before[i] = SideLabels.reach(perimeter, centres[i], -1f, before[i], depth, step, least, sideBlocks, pt)
+    }
+    placeSideLabels()
+}
+
+/** Each Vertical or Horizontal dial's text, placed again when the layout or the speaker's name changes. */
+private fun ControlSurface.placeSideLabels() {
+    val blocks = sideBlocks
+    if (blocks.isEmpty()) return
+    for (i in dials.indices) {
+        painter.height = heights[i]
+        val name = if (dials[i].kind == DialKind.VOLUME) outputName else null
+        sideSpots[i] =
+            painter.placeSide(perimeter, centres[i], dials[i].label, valueText(dials[i]), name, blocks)
+    }
 }
 
 /**
@@ -387,6 +434,17 @@ private fun ControlSurface.placeSpeaker(
     w: Float,
     h: Float,
 ) {
+    painter.keepClear(drawnBlocks(w, h).toFloatArray())
+}
+
+/**
+ * What the surface draws besides its dials, each as left, top, right, bottom: the battery strip, the top buttons,
+ * the transport, the card as designed and the widgets.
+ */
+private fun ControlSurface.drawnBlocks(
+    w: Float,
+    h: Float,
+): ArrayList<Float> {
     val blocks = ArrayList<Float>()
 
     fun block(r: RectF) {
@@ -413,7 +471,7 @@ private fun ControlSurface.placeSpeaker(
         block(RectF(placed[0] - half, placed[1] - tall, placed[0] + half, placed[1] + tall))
     }
     if (widgets.active) widgets.forEachBox(::block)
-    painter.keepClear(blocks.toFloatArray())
+    return blocks
 }
 
 /** The speaker's name as laid out by each volume dial. */
@@ -459,6 +517,9 @@ private fun ControlSurface.grownHalf(
     block(strip.hit)
     if (widgets.active) widgets.forEachBox(::block)
     for (box in speakerBoxes()) room.block(box[0], box[1], box[2], box[3])
+    for (spot in sideSpots) {
+        if (spot != null) room.block(spot.left, spot.top, spot.left + spot.wide, spot.top + spot.tall)
+    }
     return room.half(half + wanted * unit / 2)
 }
 
@@ -475,6 +536,7 @@ internal fun ControlSurface.rebuildText() {
                     else -> otherOutputIcon
                 }
             }
+        if (width > 0) placeSideLabels()
         // The volume dial's output is read with the surface, since the dials are not views of their own.
         baseDescription =
             if (output == null) {

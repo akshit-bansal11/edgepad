@@ -390,6 +390,7 @@ internal fun ControlSurface.drawDial(
 ) {
     val dial = dials[i]
     painter.height = heights[i]
+    painter.spot = sideSpots[i]
     surfacePainter.drawDial(
         canvas,
         perimeter,

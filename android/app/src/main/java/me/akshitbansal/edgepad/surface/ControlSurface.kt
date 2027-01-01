@@ -351,6 +351,10 @@ class ControlSurface(
     internal val before = FloatArray(dials.size)
     internal val keepOut = FloatArray(2)
     internal val exclusions = List(dials.size) { Rect() }
+
+    // Vertical and Horizontal only: what their rulers and text keep clear of, and where each text stands.
+    internal var sideBlocks = FloatArray(0)
+    internal val sideSpots = arrayOfNulls<LabelSpot>(dials.size)
     internal val nowPlayingBox = RectF()
 
     /** How many tile units the now-playing card is wider than designed, for a long title; see [layoutNowPlaying]. */

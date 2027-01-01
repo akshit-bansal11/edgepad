@@ -135,6 +135,82 @@ class WholeLabelTest {
         }
     }
 
+    // What a Vertical or Horizontal surface draws besides its dials, at its tightest: the buttons, the player card
+    // high up, the transport low down, a widget in the middle and the cutout on the top or the left edge.
+    private fun blocks(
+        width: Float,
+        length: Float,
+    ): FloatArray {
+        val buttons = buttons(width, length, 0f)
+        val upright = length > width
+        val cutout =
+            if (upright) {
+                floatArrayOf(width / 2 - 40f, 0f, width / 2 + 40f, 48f)
+            } else {
+                floatArrayOf(0f, length / 2 - 40f, 48f, length / 2 + 40f)
+            }
+        return floatArrayOf(
+            buttons.start, 36f, width - buttons.start, 84f,
+            width / 2 - 140f, length * 0.32f - 24f, width / 2 + 140f, length * 0.32f + 24f,
+            width / 2 - 120f, length * 0.75f - 28f, width / 2 + 120f, length * 0.75f + 28f,
+            width / 2 - 50f, length / 2 - 30f, width / 2 + 50f, length / 2 + 30f,
+        ) + cutout
+    }
+
+    // Vertical and Horizontal text, at the smallest size the painter falls back on, has a place in its own quarter
+    // on every screen, upright and sideways, with the navigation bar's 48 taken off and not.
+    @Test
+    fun everySideDialHasAPlaceClearOfEverything() {
+        val area = FloatArray(4)
+        val out = FloatArray(2)
+        for (narrow in floatArrayOf(320f, 360f, 411f, 600f, 840f)) {
+            for (upright in booleanArrayOf(true, false)) {
+                for (bar in floatArrayOf(0f, 48f)) {
+                    val width = if (upright) narrow else narrow * 2.1f - bar
+                    val length = if (upright) narrow * 2.1f - bar else narrow
+                    val blocks = blocks(width, length)
+                    for (height in floatArrayOf(0.4f, 0.6f, 1.8f)) {
+                        for (font in floatArrayOf(1f, 1.3f, 2f)) {
+                            for (corner in 0 until Perimeter.CORNERS) {
+                                val left = corner == 0 || corner == 3
+                                val top = corner < 2
+                                val depth = RulerGeometry.reach(height) + 5f
+                                SideLabels.area(width, length, left, top, depth, GAP, area)
+                                // The split label over its number held, cut to the quarter as the painter cuts it.
+                                val wide = minOf(WORD * 10f * font, area[2] - area[0])
+                                val tall = 10f * font + 2f + 22f * font
+                                val x = if (left) area[0] else area[2] - wide
+                                val y = if (top) area[1] else area[3] - tall
+                                val where = "$corner at $width x $length, height $height, font $font"
+                                assertTrue(where, SideLabels.find(x, y, wide, tall, area, GAP, blocks, out))
+                                val right = out[0] + wide
+                                val bottom = out[1] + tall
+                                assertTrue(where, !SideLabels.meets(out[0], out[1], right, bottom, GAP - SLACK, blocks))
+                                assertTrue(where, out[0] >= area[0] && right <= area[2] + SLACK)
+                                assertTrue(where, out[1] >= area[1] && bottom <= area[3] + SLACK)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
+    fun aRulerStopsShortOfWhatLiesOverIt() {
+        val perimeter = Perimeter(360f, 760f, 24f)
+        val centre = perimeter.lengthAtSlot(0, 50f)
+        val pt = FloatArray(4)
+        perimeter.point(centre, pt)
+        // A piece over the left edge, 30 below the dial's centre.
+        val blocks = floatArrayOf(0f, pt[1] + 30f, 100f, pt[1] + 80f)
+        val back = SideLabels.reach(perimeter, centre, -1f, 100f, 40f, 4f, 24f, blocks, pt)
+        val ahead = SideLabels.reach(perimeter, centre, 1f, 100f, 40f, 4f, 24f, blocks, pt)
+        // The left edge runs upwards along the clockwise path, so the piece below is behind.
+        assertTrue("$back", back < 30f && back >= 24f)
+        assertTrue("$ahead", ahead == 100f)
+    }
+
     @Test
     fun whereTheTextStoodItRanIntoTheButtons() {
         // A 385 dp phone with tall dials and a cutout, as reported.
