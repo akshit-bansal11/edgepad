@@ -6,6 +6,9 @@
     <item name="android:windowBackground">@android:color/transparent</item>
     <item name="android:statusBarColor">@android:color/transparent</item>
     <item name="android:navigationBarColor">@android:color/transparent</item>
+    <!-- The bars lie over another app, not over this app's ground. -->
+    <item name="android:windowLightStatusBar">false</item>
+    <item name="android:windowLightNavigationBar">false</item>
   </style>
   <!-- SendCopiedActivity draws nothing and comes and goes without an animation. -->
   <style name="Theme.Edgepad.SendCopied" parent="@android:style/Theme.Translucent.NoTitleBar">
@@ -18,5 +21,7 @@
     <item name="android:statusBarColor">@android:color/transparent</item>
     <item name="android:navigationBarColor">@android:color/transparent</item>
     <item name="android:windowAnimationStyle">@android:style/Animation.InputMethod</item>
+    <!-- The status bar lies over another app; the navigation bar over the panel, so it follows the theme. -->
+    <item name="android:windowLightStatusBar">false</item>
   </style>
 </resources>

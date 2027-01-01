@@ -12,6 +12,7 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 - **Page dots, PIN dots, the empty part of a bar and the chosen segment can be told apart in the light theme.**
 - **Phone: on a background of your own**, black or white text is picked by which reads better, the low-battery red suits the background, and a kept navigation bar takes the background's colour, black in blackout.
 - **Home-screen widgets follow the phone's light or dark theme**, not the app's, so their text and their card always match.
+- **Phone, light theme**: presses show on the laptop screen views, which are always dark, the splash screen takes the app's ground colour, and the system bar icons stay dark on the share and remote panels' light surfaces.
 
 ## [6.0.0] - 2027-01-02
 

@@ -76,6 +76,7 @@ import me.akshitbansal.edgepad.screens.ShapeDrawScreen
 import me.akshitbansal.edgepad.screens.ShapesScreen
 import me.akshitbansal.edgepad.screens.SharingScreen
 import me.akshitbansal.edgepad.screens.SystemHub
+import me.akshitbansal.edgepad.screens.Ui
 import me.akshitbansal.edgepad.screens.fillCutout
 import me.akshitbansal.edgepad.screens.hideBars
 import me.akshitbansal.edgepad.screens.keepNavigationBar
@@ -453,7 +454,7 @@ internal fun MainActivity.goTo(asked: Screen) {
                 val film = if (Feature.LAPTOP_CAMERA in state.features) mediaSocket(LAPTOP_CAMERA_STREAM) else null
                 val page =
                     DisplayScreen(
-                        ui,
+                        Ui(this, ThemeColours.DARK_INK),
                         watch,
                         film,
                         share,
@@ -484,7 +485,7 @@ internal fun MainActivity.goTo(asked: Screen) {
                 val why = { laptopState.unavailable[Feature.DISPLAY.token] }
                 val page =
                     DisplayScreen(
-                        ui,
+                        Ui(this, ThemeColours.DARK_INK),
                         watch,
                         camera = null,
                         onShare = null,
