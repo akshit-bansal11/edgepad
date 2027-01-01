@@ -316,6 +316,9 @@ class ControlsPopup(
             onSettings()
         }
 
+    /** Where to turn on what a tapped tile needs: too long for a toast's two lines, so it stands at the top. */
+    private var asked: String? = null
+
     /** The page showing once the tiles fall on more than one. */
     private var page = 0
 
@@ -376,6 +379,7 @@ class ControlsPopup(
         holder.orientation = LinearLayout.VERTICAL
         deck = Deck(ui, holder)
         tileNote.setPadding(0, 0, 0, ui.dp(Space.S))
+        tileNote.accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
         // The views are reused from the last time the popup opened, so they are let go of before they are re-parented.
         val reused = listOf(tileNote, holder, gear, editButton, doneButton, heading)
         for (view in reused) (view.parent as? ViewGroup)?.removeView(view)
@@ -594,6 +598,7 @@ class ControlsPopup(
                 }
             }
         keys = tiles.map { it.key }
+        asked = null
         val stored = DeckLayout.splitDisplays(DeckLayout.mergedSend(settings.deckOrder(DECK)))
         shown = DeckLayout.order(stored, keys)
         drawShown()
@@ -614,12 +619,12 @@ class ControlsPopup(
         // The one place a note is shown: how to bring hidden tiles back.
         val note =
             when {
-                visible.isEmpty() -> R.string.controls_all_hidden
-                editing -> R.string.controls_edit_hint
-                else -> null
+                visible.isEmpty() -> ui.string(R.string.controls_all_hidden)
+                editing -> ui.string(R.string.controls_edit_hint)
+                else -> asked
             }
         tileNote.visibility = if (note == null) View.GONE else View.VISIBLE
-        if (note != null) tileNote.text = ui.string(note)
+        if (note != null) tileNote.text = note
         val pages = DeckLayout.pages(visible.size, settings.controlsPerPage)
         val dots = if (pages.size > 1) ui.dp(Space.XL) else 0
         val plan = fit(minOf(visible.size, settings.controlsPerPage), dots)
@@ -706,6 +711,11 @@ class ControlsPopup(
             }
 
             // AND-A-15: the tile is there, dimmed, and says why it does nothing.
+            tile.note != null && tile.tag != SEND_TAG && turnOnNote(Target.entries[tile.tag]) != null -> {
+                asked = tile.note
+                drawShown()
+            }
+
             tile.note != null -> {
                 Toast.makeText(ui.context, tile.note, Toast.LENGTH_SHORT).show()
             }
