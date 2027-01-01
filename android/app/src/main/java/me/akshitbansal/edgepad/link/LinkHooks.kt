@@ -65,7 +65,8 @@ object LinkSession {
 
 /**
  * The events of a manager waiting in [LinkSession]: no screen to tell, but nothing calls the activity's work for a
- * link either. [onNotice] keeps the notification up to date and [onLinks] does the rest, so a link made again in the background carries files, the clipboard, apps and
+ * link either. [onNotice] keeps the notification up to date and [onLinks] does the rest, so a link made again in the
+ * background carries files, the clipboard, apps and
  * notifications, and when the last one closes [onEmpty] stops the service and its retries.
  */
 class KeptEvents(
