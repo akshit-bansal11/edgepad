@@ -41,9 +41,11 @@ class EdgepadTile : TileService() {
         val tile = qsTile ?: return
         val model = TileModel.of(LinkHooks.tileStatus?.invoke())
         tile.state = if (model.active) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
-        // Android 9 has no second line under a tile.
+        // Android 9 has no second line under a tile, so there the laptop's name takes the tile's own.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             tile.subtitle = model.name ?: getString(R.string.tile_subtitle_off)
+        } else {
+            tile.label = model.name ?: getString(R.string.tile_label)
         }
         tile.updateTile()
     }
@@ -56,7 +58,7 @@ class EdgepadTile : TileService() {
                 PendingIntent.getActivity(this, 0, open, PendingIntent.FLAG_IMMUTABLE),
             )
         } else {
-            // NOTE: the PendingIntent overload exists only from API 34; minSdk is 29, so lint flags this genuine split
+            // NOTE: the PendingIntent overload exists only from API 34; minSdk is 28, so lint flags this genuine split
             @SuppressLint("StartActivityAndCollapseDeprecated")
             @Suppress("DEPRECATION")
             startActivityAndCollapse(open)
