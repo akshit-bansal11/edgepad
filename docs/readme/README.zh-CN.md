@@ -1,42 +1,81 @@
 <h1 align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/brand/edgepad/edgepad-wordmark-dark.svg"><img src="../../assets/brand/edgepad/edgepad-wordmark-light.svg" width="360" alt="Edgepad"></picture></h1>
 
-<p align="center">通过蓝牙（也可按需选用 Wi-Fi 或 USB），把 Android 手机变成 Windows、Mac 或 Linux 电脑的触控板、媒体遥控器和控制面板。</p>
+<p align="center">让旧手机成为电脑或笔记本的安全双向控制台。</p>
+
+<p align="center"><a href="https://github.com/akshit-bansal11/edgepad/releases/latest"><b>下载</b></a> · <a href="https://getedgepad.com"><b>网站</b></a> · <a href="https://getedgepad.com/docs"><b>文档</b></a> · <a href="https://discord.gg/3TmAEYzX5"><b>Discord</b></a></p>
 
 <p align="center">
-<a href="https://github.com/akshit-bansal11/edgepad/actions/workflows/ci.yml"><img src="https://github.com/akshit-bansal11/edgepad/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-<a href="https://github.com/akshit-bansal11/edgepad/releases/latest"><img src="https://img.shields.io/github/v/release/akshit-bansal11/edgepad" alt="最新版本"></a>
-<a href="https://github.com/akshit-bansal11/edgepad/releases"><img src="https://img.shields.io/github/downloads/akshit-bansal11/edgepad/total" alt="总下载量"></a>
-<a href="https://github.com/akshit-bansal11/edgepad/stargazers"><img src="https://img.shields.io/github/stars/akshit-bansal11/edgepad?style=flat" alt="星标"></a>
-<a href="../../LICENSE"><img src="https://img.shields.io/github/license/akshit-bansal11/edgepad" alt="许可证"></a>
-<a href="https://github.com/akshit-bansal11/edgepad/commits/main"><img src="https://img.shields.io/github/last-commit/akshit-bansal11/edgepad" alt="最近提交"></a>
-<img src="https://img.shields.io/badge/platforms-Android%20%C2%B7%20Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-informational" alt="平台：Android、Windows、macOS、Linux">
-<a href="https://getedgepad.com/docs"><img src="https://img.shields.io/badge/docs-getedgepad.com-black" alt="文档"></a>
-<a href="https://discord.gg/3TmAEYzX5"><img src="https://img.shields.io/badge/Discord-Join%20our%20server-5865F2?logo=discord&logoColor=white" alt="加入我们的 Discord"></a>
+<a href="https://github.com/akshit-bansal11/edgepad/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/akshit-bansal11/edgepad/ci.yml?branch=main&style=flat-square&label=CI" alt="CI"></a>
+<a href="https://github.com/akshit-bansal11/edgepad/releases/latest"><img src="https://img.shields.io/github/v/release/akshit-bansal11/edgepad?style=flat-square" alt="最新版本"></a>
+<a href="../../LICENSE"><img src="https://img.shields.io/github/license/akshit-bansal11/edgepad?style=flat-square" alt="许可证"></a>
+<img src="https://img.shields.io/badge/platforms-Android%20%C2%B7%20Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-informational?style=flat-square" alt="平台：Android、Windows、macOS、Linux">
+<a href="https://getedgepad.com/docs"><img src="https://img.shields.io/badge/docs-getedgepad.com-black?style=flat-square" alt="文档"></a>
 </p>
+
+<div align="center">
+<details>
+<summary>用另外 14 种语言阅读</summary>
 
 <p align="center"><a href="../../README.md">English</a> · <a href="README.ar.md">العربية</a> · <a href="README.de.md">Deutsch</a> · <a href="README.es.md">Español</a> · <a href="README.fr.md">Français</a> · <a href="README.hi.md">हिन्दी</a> · <a href="README.it.md">Italiano</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.pl.md">Polski</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.ru.md">Русский</a> · <a href="README.tr.md">Türkçe</a> · <a href="README.zh-CN.md">简体中文</a></p>
 
+</details>
+</div>
+
 <p align="center">借助 AI 翻译。英文版 README 为最新版本，欢迎提交修正：参见 <a href="../../CONTRIBUTING.md">CONTRIBUTING.md</a>。</p>
 
-<p align="center"><a href="https://getedgepad.com/#demo"><img src="../../assets/demo-poster.jpg" width="880" alt="Edgepad 演示：把手机当作电脑的触控板、标尺和控制面板。点击前往网站观看。"></a></p>
+<p align="center"><a href="https://getedgepad.com/#demo"><picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/hero-dark.svg"><img src="../../assets/readme/hero-light.svg" width="100%" alt="一部运行 Edgepad 的旧款 Android 手机摆在笔记本电脑前。触控、按键和文件传向电脑；电脑的屏幕、负载和通知传回手机。两者之间的连线上有一把锁。"></picture></a></p>
 
-## 为什么选 Edgepad
+<p align="center"><a href="https://getedgepad.com/#demo"><b>观看演示</b></a></p>
 
-Edgepad 适合电脑不在手边、而在房间另一头的场景：连在电视上、插在没坐人的书桌底座上，或者放在鼠标接收器够不到的地方。同类工具往往要么只是发发媒体键的遥控器，要么是远程桌面软件，连调个音量都要登录账号、走一趟网络。Edgepad 两者都不是：需要时它能把电脑屏幕显示到手机上，其余功能不依赖它也能用。手机和电脑像蓝牙耳机一样配对一次，之后就直连通信：无需账号、没有中转服务，走蓝牙时甚至完全不需要 Wi-Fi。蓝牙本身的限制也在所难免：两端都得有蓝牙，而且距离有限。Wi-Fi 和 USB 连接为可选项，默认关闭，开启后通过一次性配对码建立连接。屏幕和摄像头功能需要其中一种连接。
+## 它能做什么
 
-> [!WARNING]
-> **Mac 和 Linux 版本仍在测试中，请自行评估风险后使用。**目前只有 Windows 应用在真实电脑上实际运行过；Mac 应用在 CI 中完成了编译和单元测试，Linux 应用尚未在真实 Linux 电脑上验证过运行效果。可能会遇到一些不完善的地方，欢迎反馈你发现的问题。
+Edgepad 把 Android 手机变成 Windows、Mac 或 Linux 笔记本的触控板、媒体遥控器和控制面板。它适合电脑在房间另一头的场景：连在电视上、插在你没坐着的书桌底座上，或者放在鼠标接收器够不到的地方。两者配对一次后直接通信，走蓝牙，也可按需走 Wi-Fi 或 USB，无需账号，也没有中转服务。
 
-## 功能
+<table>
+<tr>
+<td width="50%" valign="top">
+<img src="../../assets/readme/trackpad.svg" width="28" height="28" alt=""><br>
+<b>触控板与转盘</b><br>
+移动、单击、滚动和缩放，四角的转盘可调音量、亮度等。
+</td>
+<td width="50%" valign="top">
+<img src="../../assets/readme/keyboard.svg" width="28" height="28" alt=""><br>
+<b>键盘、手柄与宏</b><br>
+用完整键盘打字，用手柄玩游戏，一键打开程序或网址。
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<img src="../../assets/readme/screens.svg" width="28" height="28" alt=""><br>
+<b>双向屏幕</b><br>
+在手机上看电脑屏幕，或在 Windows 电脑上看手机屏幕，通过 Wi-Fi 或 USB。
+</td>
+<td width="50%" valign="top">
+<img src="../../assets/readme/webcam.svg" width="28" height="28" alt=""><br>
+<b>手机当网络摄像头</b><br>
+在 Windows 的 Zoom、Meet、Teams 或 OBS 中选择 Edgepad Camera，通过 Wi-Fi 或 USB。
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<img src="../../assets/readme/clipboard.svg" width="28" height="28" alt=""><br>
+<b>剪贴板与文件</b><br>
+共享复制的文字和图片，双向发送文件或整个文件夹。
+</td>
+<td width="50%" valign="top">
+<img src="../../assets/readme/stats.svg" width="28" height="28" alt=""><br>
+<b>统计与小组件</b><br>
+查看电脑和手机的负载，在触控板背景上放时钟和系统数据。
+</td>
+</tr>
+</table>
 
-- **操控区:** 边角标尺 · 触控板与手势 · 媒体 · 实时状态
-- **控制:** 键盘与输入文字 · 手柄 · 宏 · 标注与签名 · 截取
-- **共享:** 共享剪贴板 · 剪贴板历史记录 · 分享 > Edgepad · 发送文件 · 就地更新
-- **演示与移动操控:** 演示器与激光笔 · 空中鼠标 · 悬浮转盘 · 应用配置 · 双手柄
-- **屏幕与摄像头:** 手机上看电脑屏幕 · 电脑上看手机屏幕 · 手机当网络摄像头 · 手机上看电脑摄像头
-- **在手机上:** 统计 · 触控板小组件 · 电源 · 快捷设置磁贴 · 电脑通知
-- **面向开发者（可选，连接后才开启）:** 开发者界面
-- **此外还有:** Edgepad 的用途 · 安全级别 · 浅色或深色、竖屏或横屏
+<details>
+<summary><b>为什么不用别的遥控应用</b></summary>
+
+同类工具往往要么只是发发媒体键的遥控器，要么是远程桌面软件，连调个音量都要登录账号、走一趟网络。Edgepad 两者都不是：需要时它能把电脑屏幕显示到手机上，其余功能不依赖它也能用。手机和电脑像蓝牙耳机一样配对一次，之后就直连通信：无需账号、没有中转服务，走蓝牙时甚至完全不需要 Wi-Fi。蓝牙本身的限制也在所难免：两端都得有蓝牙，而且距离有限。Wi-Fi 和 USB 连接为可选项，默认关闭，开启后通过一次性配对码建立连接。屏幕和摄像头功能需要其中一种连接。
+
+</details>
 
 <details>
 <summary><b>全部功能</b></summary>
@@ -44,13 +83,17 @@ Edgepad 适合电脑不在手边、而在房间另一头的场景：连在电视
 **操控区**
 
 - **边角标尺。**四个边角各有一条贴合弯角的标尺，可设为音量、亮度、进度调节、缩放、应用切换、刷新率、滚动、虚拟桌面、浏览器标签页或“切换电脑”标尺。开启“拆分边角”后，每个边角可放两条标尺。
-- **触控板与手势。**单指移动和单击，双指滚动和捏合，三指和四指执行你指定的操作。单指按住不动即可拖动；双指按住不动后画出图形，即可执行操作或宏。
+- **长按转盘**可更改功能、设置高度或移除它。
+- **转盘样式。**边角、竖向、横向或全部 8 个；选择全部 8 个会关闭应用配置。
+- **触控板与手势。**单指移动和单击，双指滚动和缩放，三指和四指执行你指定的操作。轻点后再按住移动即可拖动；两指按住不动再画一个图形，可执行操作或宏。
 - **媒体。**显示正在播放的曲目、播放应用和当前进度，并提供上一首、播放/暂停和下一首。
 - **实时状态。**标尺会显示电脑真实的音量、静音、亮度和播放进度。
 
 **控制**
 
 - **键盘与输入文字。**提供完整的屏幕键盘，以及“输入文字”框（可从键盘打开，也可直接从操控区按钮打开），可把键入、语音输入或粘贴的文字发送到电脑。
+- **自动弹出的键盘。**用触控板点击电脑上的文本框，键盘就会打开。
+- **键盘加触控板。**触控板位于按键旁边，竖持平板时位于按键下方。
 - **手柄。**在有驱动的平台上模拟带模拟摇杆和扳机的 Xbox 手柄，没有驱动时改发按键；支持按游戏自定义并保存布局。
 - **宏。**用于打开电脑上的程序、文件、文件夹或网址的按钮。
 - **标注与签名。**把手机当作在电脑屏幕上绝对定位的手写笔，或当作签名板使用。
@@ -86,6 +129,8 @@ Edgepad 适合电脑不在手边、而在房间另一头的场景：连在电视
 - **电源。**在“控制”弹窗中锁定、睡眠、休眠、重新启动或关机。重新启动和关机有 60 秒等待期，期间可在手机或电脑上取消。每台电脑只显示它支持的操作。
 - **快捷设置磁贴**，并在保持连接的通知中提供播放/暂停和音量按钮。
 - **电脑通知。**来自 Windows 或 Linux 电脑。默认关闭。
+- **迷你遥控器。**点通知里的**遥控器**，即可在前台应用之上打开媒体、音量和触控板。
+- **“所有设置”搜索。**搜索每一项设置，打错字也能找到。
 
 **面向开发者（可选，连接后才开启）**
 
@@ -117,39 +162,105 @@ Edgepad 适合电脑不在手边、而在房间另一头的场景：连在电视
 
 ## 实证
 
-**▶ [Canal WINchester: "MEU CELULAR AGORA CONTROLA TUDO NO MEU PC!"](https://www.youtube.com/watch?v=WMgWtFNndXM)** (YouTube, 葡萄牙语)
+<p align="center">
+<a href="https://github.com/akshit-bansal11/edgepad/releases"><img src="https://img.shields.io/github/downloads/akshit-bansal11/edgepad/total?style=for-the-badge&color=2B87E8&labelColor=1F2328&label=total%20downloads" alt="总下载量"></a>
+<a href="https://github.com/akshit-bansal11/edgepad/releases/latest"><img src="https://img.shields.io/github/downloads/akshit-bansal11/edgepad/latest/total?style=for-the-badge&color=2B87E8&labelColor=1F2328&label=latest%20release" alt="最新版本下载量"></a>
+<a href="https://github.com/akshit-bansal11/edgepad/stargazers"><img src="https://img.shields.io/github/stars/akshit-bansal11/edgepad?style=for-the-badge&color=2B87E8&labelColor=1F2328&label=stars" alt="星标"></a>
+<a href="https://github.com/akshit-bansal11/edgepad/forks"><img src="https://img.shields.io/github/forks/akshit-bansal11/edgepad?style=for-the-badge&color=2B87E8&labelColor=1F2328&label=forks" alt="复刻"></a>
+<a href="https://github.com/akshit-bansal11/edgepad/graphs/contributors"><img src="https://img.shields.io/github/contributors/akshit-bansal11/edgepad?style=for-the-badge&color=2B87E8&labelColor=1F2328&label=contributors" alt="贡献者"></a>
+<a href="#measurements"><img src="https://img.shields.io/badge/over%20USB-7%20ms-2B87E8?style=for-the-badge&labelColor=1F2328" alt="USB 下响应 7 毫秒，见实测数据"></a>
+</p>
+
+### 视频评测
+
+<table width="100%">
+<tr>
+<td width="55%" valign="middle">
+<a href="https://www.youtube.com/watch?v=WMgWtFNndXM"><img src="https://i.ytimg.com/vi/WMgWtFNndXM/maxresdefault.jpg" width="400" alt="Canal WINchester 的 Edgepad 视频缩略图"></a>
+</td>
+<td width="45%" valign="middle">
+<sub>视频评测</sub><br>
+<a href="https://www.youtube.com/watch?v=WMgWtFNndXM"><b>"MEU CELULAR AGORA CONTROLA TUDO NO MEU PC!"</b></a><br>
+YouTube 上的 Canal WINchester（葡萄牙语）<br><br>
+<a href="https://www.youtube.com/watch?v=WMgWtFNndXM"><b>观看视频</b></a>
+</td>
+</tr>
+</table>
+
+### 日常用户怎么说
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+<b>Haujet Zhao</b> (<a href="https://github.com/HaujetZhao">@HaujetZhao</a>)<br>
+★★★★★ <a href="https://github.com/akshit-bansal11/edgepad/issues/63#issuecomment-6854915197">5/5</a>
 
 > For years I looked for a way to sync the clipboard between my phone and my laptop over Bluetooth, and never found one I was happy with — until Edgepad. It treats the Bluetooth link as a first-class part of the product, and the features built on top of it are inventive, genuinely useful, and put together in a way that feels coherent and looks good. It went far beyond what I expected.
->
-> ★★★★★ 5/5 — [@HaujetZhao](https://github.com/HaujetZhao), a daily user ([source](https://github.com/akshit-bansal11/edgepad/issues/63#issuecomment-6854915197))
+
+</td>
+<td width="50%" valign="top">
+
+<b>Nitesh</b> (<a href="https://github.com/nitesh28688">@nitesh28688</a>)<br>
+★★★★½ 4.5/5
 
 > Thanks, this is a good app. My laptop keyboard died and this is now the only way I can use my PC, so I'm in it every day. I was going to make my own app for copying between my phone and PC. Luckily I don't have to. You are way better than Unified Remote.
->
-> — Nitesh ([@nitesh28688](https://github.com/nitesh28688)), a daily user
 
-2026年12月24日使用一部 Samsung Galaxy M42 5G（Android 13）和一台 Windows 11 电脑、5.6.1 测试版测得，手机连接 2.4 GHz Wi-Fi。
+</td>
+</tr>
+</table>
 
-| | USB | Wi-Fi | Bluetooth |
-| --- | --- | --- | --- |
-| 往返响应时间，中位数（范围） | 7 ms (6-7) | ~11 ms (5-27) | 33 ms (29-44) |
-| 点按后重新连接 | 不到 0.5 s | 不到 0.5 s | 约 0.5 s |
+<a id="measurements"></a>
 
-手机应用约 0.22 s 打开，连接期间占用 51-65 MB 内存。仅为一部手机和一台电脑的结果，你的数值会有所不同。
+### 实测数据
+
+使用 Android 13 和 Windows 11 测得。你的手机、电脑和网络会得出不同的数字。
+
+| 连接方式 | 往返响应时间 | 点按后重新连接 |
+| --- | --- | --- |
+| USB | 7 毫秒（6 至 7） | 少于 0.5 秒 |
+| Wi-Fi 5 GHz | 6 毫秒（4 至 7） | - |
+| Wi-Fi 2.4 GHz | 约 11 毫秒（5 至 27） | 少于 0.5 秒 |
+| 蓝牙 | 33 毫秒（29 至 44） | 约 0.5 秒 |
+
+| 项目 | 实测值 |
+| --- | --- |
+| 手机上看电脑屏幕，设为 60 | 每秒 60 帧（58 至 60） |
+| 手机上看电脑屏幕，设为 120，120 Hz 手机 | 每秒约 100 帧（94 至 107） |
+| 手机当网络摄像头 | 每秒约 30 帧，2 秒内出画面 |
+| 通过 5 GHz Wi-Fi 传文件 | 到手机 14 至 17 MB/s，到电脑 15 至 16 MB/s |
+
+<!-- To measure on the 6.0.0 build before the release: phone screen on the laptop, laptop camera on the phone, files over USB and Bluetooth. -->
+
+手机应用约 0.22 秒打开，连接时占用 51 至 65 MB 内存。
 
 **媒体与平台收录:** [Aura++](https://auraplusplus.com/projects/edgepad) · [ScrollLaunch](https://www.scrolllaunch.com/products/edgepad?ref=badge)
+
+> [!WARNING]
+> **Mac 和 Linux 版仍在测试中，请自行承担使用风险。**只有 Windows 版在真实电脑上运行过（Mac 版在 CI 中编译并通过单元测试，Linux 版尚未在 Linux 笔记本上见到实际运行），可能有粗糙之处，欢迎反馈。
 
 ## 安装
 
 前往[最新版本](https://github.com/akshit-bansal11/edgepad/releases/latest)页面的 **Assets** 下方下载两端应用，文件名会标明对应版本。**请务必安装同一版本的手机端和电脑端：**两端协议版本不一致时，会在握手阶段互相拒绝并给出提示。
 
-| 设备 | 系统要求 | 下载文件 | 说明 |
-| --- | --- | --- | --- |
-| 手机 | Android 10 或更高版本 | `Edgepad-<version>.apk` | 需允许从此来源安装应用。后续版本可直接覆盖安装，应用自身也能下载更新。 |
-| Windows 电脑 | Windows 10 2004 或更高版本（64 位） | `Edgepad-<version>-setup.exe` | 安装程序，无需管理员权限。`Edgepad-<version>.exe` 是同一应用的单文件便携版。未进行代码签名，因此 SmartScreen 会提示：先点**更多信息**，再点**仍要运行**。|
-| Mac 电脑 | macOS 13 或更高版本 | `Edgepad-<version>-mac.zip` | 支持 Apple Silicon 和 Intel。仅做临时签名，未公证：请在“系统设置”中点击**仍要打开**。测试中。 |
-| Linux 电脑 | 64 位、BlueZ、systemd-logind | `Edgepad-<version>-linux-x64.tar.gz`，ARM 电脑用 `-linux-arm64.tar.gz` | 以 root 身份运行 `install.sh`，然后注销并重新登录一次。测试中；arm64 构建版本尚未在实机上运行过。 |
+| 设备 | 系统要求 | 说明 |
+| --- | --- | --- |
+| **手机**<br>[下载](https://github.com/akshit-bansal11/edgepad/releases/latest) | Android 9 或更高版本 | `.apk`。请允许从此来源安装。 |
+| **Windows 电脑**<br>[下载](https://github.com/akshit-bansal11/edgepad/releases/latest) | Windows 10 2004 或更高版本（64 位） | `-setup.exe`。SmartScreen 提示时点**更多信息**，再点**仍要运行**。 |
+| **Mac 电脑**<br>[下载](https://github.com/akshit-bansal11/edgepad/releases/latest) | macOS 13 或更高版本 | `-mac.zip`。测试中。 |
+| **Linux 电脑**<br>[下载](https://github.com/akshit-bansal11/edgepad/releases/latest) | 64 位、BlueZ、systemd-logind | `.tar.gz`。测试中。 |
+
+<details>
+<summary><b>校验下载文件及其他说明</b></summary>
+
+- **手机:** `Edgepad-<version>.apk`. 需允许从此来源安装应用。后续版本可直接覆盖安装，应用自身也能下载更新。
+- **Windows 电脑:** `Edgepad-<version>-setup.exe`. 安装程序，无需管理员权限。`Edgepad-<version>.exe` 是同一应用的单文件便携版。未进行代码签名，因此 SmartScreen 会提示：先点**更多信息**，再点**仍要运行**。
+- **Mac 电脑:** `Edgepad-<version>-mac.zip`. 支持 Apple Silicon 和 Intel。仅做临时签名，未公证：请在“系统设置”中点击**仍要打开**。测试中。
+- **Linux 电脑:** `Edgepad-<version>-linux-x64.tar.gz`，ARM 电脑用 `-linux-arm64.tar.gz`. 以 root 身份运行 `install.sh`，然后注销并重新登录一次。测试中；arm64 构建版本尚未在实机上运行过。
 
 发布页面同时提供 `SHA256SUMS.txt`；运行 `gh attestation verify <file> --repo akshit-bansal11/edgepad` 可校验文件是否由本仓库的发布工作流构建。GitHub 将此类证明称为 SLSA Build Level 2 来源证明，发布工作流在正式发布前会先验证它。各平台的完整安装步骤、可选的 ViGEmBus 手柄驱动以及 Linux 依赖项见[使用指南](../USER-GUIDE.md#install)。
+
+</details>
 
 ## 代码签名政策
 
@@ -166,6 +277,15 @@ Windows 版本尚未进行代码签名。Edgepad 正在向 SignPath Foundation �
 5. 现在就可以使用边角标尺和触控板了。手机会记住这台电脑，下次打开应用时自动重新连接。
 
 关于连接、Wi-Fi 和 USB 以及电脑没有响应手机时的排查方法，详见[使用指南](../USER-GUIDE.md)。
+
+## 隐私与安全
+
+- 只有与电脑配对且你选择了**信任**的手机才能连接。每部受信任的手机都拥有电脑的完整键盘级控制权，除非限定为玩家 2（仅手柄），因此只信任你自己的手机。
+- 可选的 PIN 只能在电脑上设置，可防止猜测并锁定（[安全级别与 PIN](../USER-GUIDE.md#security-levels-and-the-pin)）。
+- 没有服务器、账号或遥测。电脑仅在检查更新（可关闭）、你点按的测速以及获取网址宏图标时联网。所有权限、数据流和联网主机见 [docs/DATA-AND-PERMISSIONS.md](../DATA-AND-PERMISSIONS.md)。
+- 安全边界与已知限制见 [SECURITY.md](../../SECURITY.md)。请按其中说明私下报告漏洞。
+
+## 深入了解
 
 <details>
 <summary><b>工作原理</b></summary>
@@ -309,20 +429,19 @@ pwsh scripts/check.ps1 -Ci              # what CI runs: fails on unformatted cod
 
 ## 文档
 
-- [docs/USER-GUIDE.md](../USER-GUIDE.md)
-- [docs/ARCHITECTURE.md](../ARCHITECTURE.md)
-- [docs/PROTOCOL.md](../PROTOCOL.md)
-- [docs/DEVELOPING.md](../DEVELOPING.md)
-- [docs/DATA-AND-PERMISSIONS.md](../DATA-AND-PERMISSIONS.md)
-- [getedgepad.com/docs](https://getedgepad.com/docs)
-
-## 安全
-
-只有与电脑配对过的手机才能发起连接，也只有你点击**信任**的手机才会被允许接入。除非限定为玩家 2（仅手柄），每部受信任的手机都拥有电脑完整的键盘级控制权限，因此请只信任你自己的手机。可选的 PIN 只能在电脑端设置，输错多次后会锁定以防暴力猜测。没有服务器、没有账号，也没有遥测。所有权限、数据流和互联网主机都列在 [docs/DATA-AND-PERMISSIONS.md](../DATA-AND-PERMISSIONS.md) 中。安全边界与已知限制见 [SECURITY.md](../../SECURITY.md)（如发现漏洞，请按其中说明私下报告）；安全级别和 PIN 的说明见[使用指南](../USER-GUIDE.md#security-levels-and-the-pin)。
+| 阅读 | 内容 |
+| --- | --- |
+| [用户指南](../USER-GUIDE.md) | 安装、连接和使用 Edgepad |
+| [架构](../ARCHITECTURE.md) | 各应用、线程与信任模型 |
+| [协议](../PROTOCOL.md) | 传输格式 |
+| [开发](../DEVELOPING.md) | 仓库结构、检查、本地运行与测试 |
+| [数据与权限](../DATA-AND-PERMISSIONS.md) | 所有权限、数据流和联网主机 |
+| [getedgepad.com/docs](https://getedgepad.com/docs) | 在线文档 |
 
 ## 参与贡献
 
 - **反馈问题或提出新功能想法：**请[提交 Issue](https://github.com/akshit-bansal11/edgepad/issues/new/choose)。Bug 报告和功能请求模板会引导你补充处理所需的信息。如果改动规模超过小修小补，请先开 Issue 讨论方案再写代码。
+- **想帮忙测试吗？**[docs/TESTING.md](../TESTING.md) 列出了最值得尝试的内容，尤其是 Mac、Linux 以及 Galaxy M42 以外的手机，并说明如何反馈。无需写代码；测试者会在发布说明中署名。
 - **报告安全漏洞：**请按 [SECURITY.md](../../SECURITY.md) 的说明私下报告，不要发公开 Issue。
 - **举报不当行为：**所有参与者都需遵守[行为准则](../../CODE_OF_CONDUCT.md)，其中说明了如何私下举报违规行为。
 
@@ -349,7 +468,7 @@ Edgepad 免费且会一直免费。如果它帮到了你，你想用资金表达
 <details>
 <summary><b>第三方许可与商标</b></summary>
 
-- 手机应用的图标由 Edgepad 自行绘制（24 px 网格、1.5 描边、圆角端点）。桌面应用的图标来自 [Lucide](https://lucide.dev)（ISC 许可证）；其中少数来自 Feather（MIT）。桌面应用直接绘制 Lucide 的原始路径，许可证文本随图标一同打入 exe；由于应用标志里的音符仍来自 Lucide，APK 中也在 `assets/licenses/Lucide-LICENSE.txt` 附带了该许可证。
+- 手机应用图标绘制于 24 px 网格（线宽 1.75，圆头）：许多参照 [Lucide](https://lucide.dev)（ISC，来自 Feather 的部分为 MIT）绘制，其余为 Edgepad 自有。桌面应用图标部分使用 [Lucide](https://lucide.dev) 的原始路径（ISC，来自 Feather 的部分为 MIT），部分由 Edgepad 绘制；许可文本随图标打包在 exe 内，APK 中也以 `assets/licenses/Lucide-LICENSE.txt` 提供。本 README 中的图标（`assets/readme`）为 Edgepad 自有图形和 [Lucide](https://lucide.dev) 图形，许可相同。
 - 字体为 Łukasz Dziedzic 设计的 [Lato](https://www.latofonts.com)（SIL Open Font License 1.1）。两端应用都内置了该字体，许可证分别随 APK 打入 `assets/licenses/Lato-OFL.txt`，并随字体打入 exe。网站上的代码还使用了采用同一许可证的 [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono)。
 - 媒体播放器的徽标（Spotify、Netflix、YouTube 等，位于 `android/app/src/main/res/raw`）是其各自所有者的商标。手机显示某个徽标，只是为了说明电脑上正在播放的是哪个应用；这并不表示其中任何一方为本项目背书，也不表示与其有任何关联。这些 SVG 文件由维护者提供，并按原样绘制。
 - Windows 应用使用 [NAudio](https://github.com/naudio/NAudio)（MIT）、`System.Management` 和 [Nefarius.ViGEm.Client](https://github.com/nefarius/ViGEm.NET)（MIT）；Linux 应用使用 [Avalonia](https://avaloniaui.net)、Avalonia.Desktop 和 Avalonia.Themes.Fluent（12.2.1，MIT）以及 Tmds.DBus.Protocol（0.95.2，MIT），各项许可证均从对应包的 nuspec 中读取；Avalonia 还引入了 SkiaSharp（3.119.4）和 HarfBuzzSharp（8.3.1.3）及其 `NativeAssets.Linux` 包（MIT），其原生库打包进 Linux 应用，编译包含了 Skia、HarfBuzz、FreeType、libpng、zlib 及其他按各自许可证授权的代码，详见这些包的 `THIRD-PARTY-NOTICES.txt`；手机应用使用 [AndroidSVG](https://github.com/BigBadaboom/androidsvg)（Apache 2.0）, 另有 [ZXing](https://github.com/zxing/zxing) core 以及 AndroidX CameraX 和 Transition（均为 Apache 2.0）；Windows 与 Linux 应用使用 [QRCoder](https://github.com/codebude/QRCoder)（MIT）绘制配对二维码。每个桌面应用所打包的依赖包以及 .NET 运行时的声明文件，会在构建时由 `scripts/notices.sh` 生成：Windows 上作为 `THIRD-PARTY-NOTICES.txt` 嵌入 exe，Linux 上放在压缩包的 `licenses/` 目录下。[ViGEmBus](https://github.com/nefarius/ViGEmBus)（BSD 3-Clause）需单独安装，不随 Edgepad 分发。

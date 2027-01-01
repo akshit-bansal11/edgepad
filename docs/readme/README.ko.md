@@ -1,42 +1,81 @@
 <h1 align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/brand/edgepad/edgepad-wordmark-dark.svg"><img src="../../assets/brand/edgepad/edgepad-wordmark-light.svg" width="360" alt="Edgepad"></picture></h1>
 
-<p align="center">Android 휴대전화를 Windows, Mac, Linux 노트북의 트랙패드, 미디어 리모컨, 컨트롤 패널로 바꿔 보세요. 기본은 블루투스이고, 원하면 Wi-Fi나 USB로도 연결할 수 있어요.</p>
+<p align="center">오래된 휴대폰을 PC나 노트북을 위한 안전한 양방향 컨트롤 데크로.</p>
+
+<p align="center"><a href="https://github.com/akshit-bansal11/edgepad/releases/latest"><b>다운로드</b></a> · <a href="https://getedgepad.com"><b>웹사이트</b></a> · <a href="https://getedgepad.com/docs"><b>문서</b></a> · <a href="https://discord.gg/3TmAEYzX5"><b>Discord</b></a></p>
 
 <p align="center">
-<a href="https://github.com/akshit-bansal11/edgepad/actions/workflows/ci.yml"><img src="https://github.com/akshit-bansal11/edgepad/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-<a href="https://github.com/akshit-bansal11/edgepad/releases/latest"><img src="https://img.shields.io/github/v/release/akshit-bansal11/edgepad" alt="최신 릴리스"></a>
-<a href="https://github.com/akshit-bansal11/edgepad/releases"><img src="https://img.shields.io/github/downloads/akshit-bansal11/edgepad/total" alt="누적 다운로드"></a>
-<a href="https://github.com/akshit-bansal11/edgepad/stargazers"><img src="https://img.shields.io/github/stars/akshit-bansal11/edgepad?style=flat" alt="Star"></a>
-<a href="../../LICENSE"><img src="https://img.shields.io/github/license/akshit-bansal11/edgepad" alt="라이선스"></a>
-<a href="https://github.com/akshit-bansal11/edgepad/commits/main"><img src="https://img.shields.io/github/last-commit/akshit-bansal11/edgepad" alt="최근 커밋"></a>
-<img src="https://img.shields.io/badge/platforms-Android%20%C2%B7%20Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-informational" alt="지원 플랫폼: Android, Windows, macOS, Linux">
-<a href="https://getedgepad.com/docs"><img src="https://img.shields.io/badge/docs-getedgepad.com-black" alt="문서"></a>
-<a href="https://discord.gg/3TmAEYzX5"><img src="https://img.shields.io/badge/Discord-Join%20our%20server-5865F2?logo=discord&logoColor=white" alt="Discord 참여"></a>
+<a href="https://github.com/akshit-bansal11/edgepad/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/akshit-bansal11/edgepad/ci.yml?branch=main&style=flat-square&label=CI" alt="CI"></a>
+<a href="https://github.com/akshit-bansal11/edgepad/releases/latest"><img src="https://img.shields.io/github/v/release/akshit-bansal11/edgepad?style=flat-square" alt="최신 릴리스"></a>
+<a href="../../LICENSE"><img src="https://img.shields.io/github/license/akshit-bansal11/edgepad?style=flat-square" alt="라이선스"></a>
+<img src="https://img.shields.io/badge/platforms-Android%20%C2%B7%20Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-informational?style=flat-square" alt="지원 플랫폼: Android, Windows, macOS, Linux">
+<a href="https://getedgepad.com/docs"><img src="https://img.shields.io/badge/docs-getedgepad.com-black?style=flat-square" alt="문서"></a>
 </p>
+
+<div align="center">
+<details>
+<summary>다른 14개 언어로 읽기</summary>
 
 <p align="center"><a href="../../README.md">English</a> · <a href="README.ar.md">العربية</a> · <a href="README.de.md">Deutsch</a> · <a href="README.es.md">Español</a> · <a href="README.fr.md">Français</a> · <a href="README.hi.md">हिन्दी</a> · <a href="README.it.md">Italiano</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.pl.md">Polski</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.ru.md">Русский</a> · <a href="README.tr.md">Türkçe</a> · <a href="README.zh-CN.md">简体中文</a></p>
 
+</details>
+</div>
+
 <p align="center">AI의 도움을 받아 번역했어요. 최신 버전은 영어 README이며, 수정 제안은 언제나 환영해요. 자세한 내용은 <a href="../../CONTRIBUTING.md">CONTRIBUTING.md</a>를 확인하세요.</p>
 
-<p align="center"><a href="https://getedgepad.com/#demo"><img src="../../assets/demo-poster.jpg" width="880" alt="Edgepad 데모: 휴대전화를 노트북의 트랙패드, 다이얼, 컨트롤로 쓰는 모습. 웹사이트에서 시청하세요."></a></p>
+<p align="center"><a href="https://getedgepad.com/#demo"><picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/hero-dark.svg"><img src="../../assets/readme/hero-light.svg" width="100%" alt="노트북 앞에서 Edgepad를 실행 중인 오래된 Android 휴대폰. 터치, 키, 파일은 노트북으로 가고, 화면, 부하, 알림이 돌아옵니다. 둘 사이의 연결에는 자물쇠가 있습니다."></picture></a></p>
 
-## Edgepad를 쓰는 이유
+<p align="center"><a href="https://getedgepad.com/#demo"><b>데모 보기</b></a></p>
 
-노트북이 손 닿는 곳이 아니라 방 건너편에 있을 때를 위해 만들었어요. TV에 연결해 두었거나, 앉아 있지 않은 책상 위 독에 꽂아 두었거나, 마우스 동글이 닿지 않는 곳에 두었을 때요. 다른 선택지는 미디어 키만 보내는 리모컨 앱이거나, 볼륨 하나 바꾸는 데에도 계정과 네트워크 왕복을 요구하는 원격 데스크톱 앱뿐이에요. Edgepad는 그 둘 다 아니에요. 원할 때 노트북 화면을 휴대전화에 띄울 수 있고, 나머지 기능은 그것 없이도 동작해요. 헤드셋을 연결하듯 휴대전화와 노트북을 한 번만 페어링하면 그다음부터는 둘이 직접 대화해요. 계정도, 중간 서버도 없고, 블루투스로 쓸 때는 Wi-Fi조차 필요 없어요. 대신 블루투스 자체의 한계는 있어요. 양쪽 모두 블루투스가 있어야 하고, 도달 거리가 짧아요. Wi-Fi 및 USB 연결은 선택 사항이며 직접 켜기 전까지 꺼져 있고, 일회성 코드를 사용해요. 화면과 카메라 기능은 둘 중 하나가 필요해요.
+## 하는 일
 
-> [!WARNING]
-> **Mac과 Linux는 아직 테스트 중이에요. 사용에 따른 책임은 본인에게 있어요.** 실제 노트북에서 돌려 본 것은 Windows 앱뿐이에요. Mac 앱은 CI에서 컴파일하고 단위 테스트를 통과했지만, Linux 앱은 아직 실제 Linux 노트북에서 동작하는 것을 확인하지 못했어요. 매끄럽지 않은 부분이 있을 수 있으니 발견한 문제는 알려 주세요.
+Edgepad는 Android 휴대폰을 Windows, Mac, Linux 노트북용 트랙패드, 미디어 리모컨, 제어판으로 바꿉니다. 노트북이 방 건너편에 있을 때를 위한 것입니다. TV에 연결했거나, 앉아 있지 않은 책상의 독에 꽂혀 있거나, 마우스 동글이 닿지 않는 곳에 있을 때입니다. 둘은 한 번 페어링하면 Bluetooth로, 원하면 Wi-Fi나 USB로 직접 통신하며, 계정도 중간 서비스도 없습니다.
 
-## 기능
+<table>
+<tr>
+<td width="50%" valign="top">
+<img src="../../assets/readme/trackpad.svg" width="28" height="28" alt=""><br>
+<b>트랙패드와 다이얼</b><br>
+이동, 클릭, 스크롤, 확대하고 모서리 다이얼로 볼륨, 밝기 등을 조절합니다.
+</td>
+<td width="50%" valign="top">
+<img src="../../assets/readme/keyboard.svg" width="28" height="28" alt=""><br>
+<b>키보드, 게임패드, 매크로</b><br>
+전체 키보드로 입력하고, 게임패드로 플레이하고, 버튼 하나로 프로그램이나 웹 주소를 엽니다.
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<img src="../../assets/readme/screens.svg" width="28" height="28" alt=""><br>
+<b>양방향 화면</b><br>
+휴대폰에서 노트북 화면을, 또는 Windows 노트북에서 휴대폰 화면을 Wi-Fi나 USB로 봅니다.
+</td>
+<td width="50%" valign="top">
+<img src="../../assets/readme/webcam.svg" width="28" height="28" alt=""><br>
+<b>웹캠이 되는 휴대폰</b><br>
+Windows의 Zoom, Meet, Teams, OBS에서 Edgepad Camera를 선택합니다. Wi-Fi나 USB로.
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<img src="../../assets/readme/clipboard.svg" width="28" height="28" alt=""><br>
+<b>클립보드와 파일</b><br>
+복사한 텍스트와 이미지를 공유하고 파일이나 폴더 전체를 양방향으로 보냅니다.
+</td>
+<td width="50%" valign="top">
+<img src="../../assets/readme/stats.svg" width="28" height="28" alt=""><br>
+<b>통계와 위젯</b><br>
+노트북과 휴대폰의 부하를 보고, 트랙패드 뒤에 시계와 시스템 수치를 둡니다.
+</td>
+</tr>
+</table>
 
-- **조작 화면:** 모서리 눈금자 · 트랙패드와 제스처 · 미디어 · 실시간 상태
-- **컨트롤:** 키보드와 텍스트 입력 · 게임패드 · 매크로 · 필기와 서명 · 캡처
-- **공유:** 클립보드 공유 · 클립보드 기록 · 공유 > Edgepad · 파일 보내기 · 앱 안에서 업데이트
-- **발표와 이동:** 발표 리모컨과 레이저 포인터 · 에어 마우스 · 플로팅 다이얼 · 앱 프로필 · 게임패드 2개
-- **화면과 카메라:** 휴대전화에서 노트북 화면 · 노트북에서 휴대전화 화면 · 휴대전화를 웹캠으로 · 휴대전화에서 노트북 카메라
-- **휴대전화에서:** 통계 · 트랙패드 위젯 · 전원 · 빠른 설정 타일 · 노트북 알림
-- **개발자용 (선택 사항, 연결하기 전까지 꺼짐):** 개발자 화면
-- **그 밖의 기능:** 15개 언어 · Edgepad가 사용하는 것 · 보안 수준 · 라이트와 다크, 세로와 가로 화면
+<details>
+<summary><b>다른 리모컨 앱이 아닌 이유</b></summary>
+
+TV에 연결해 두었거나, 앉아 있지 않은 책상 위 독에 꽂아 두었거나, 마우스 동글이 닿지 않는 곳에 두었을 때요. 다른 선택지는 미디어 키만 보내는 리모컨 앱이거나, 볼륨 하나 바꾸는 데에도 계정과 네트워크 왕복을 요구하는 원격 데스크톱 앱뿐이에요. Edgepad는 그 둘 다 아니에요. 원할 때 노트북 화면을 휴대전화에 띄울 수 있고, 나머지 기능은 그것 없이도 동작해요. 헤드셋을 연결하듯 휴대전화와 노트북을 한 번만 페어링하면 그다음부터는 둘이 직접 대화해요. 계정도, 중간 서버도 없고, 블루투스로 쓸 때는 Wi-Fi조차 필요 없어요. 대신 블루투스 자체의 한계는 있어요. 양쪽 모두 블루투스가 있어야 하고, 도달 거리가 짧아요. Wi-Fi 및 USB 연결은 선택 사항이며 직접 켜기 전까지 꺼져 있고, 일회성 코드를 사용해요. 화면과 카메라 기능은 둘 중 하나가 필요해요.
+
+</details>
 
 <details>
 <summary><b>모든 기능</b></summary>
@@ -44,13 +83,17 @@
 **조작 화면**
 
 - **모서리 눈금자.** 각 모서리에 곡선을 따라 감긴 눈금자 형태의 다이얼이 놓여요. 볼륨, 밝기, 미디어 탐색, 확대/축소, 앱 전환, 주사율, 스크롤, 가상 데스크톱, 브라우저 탭, 기기 다이얼을 넣을 수 있어요. 모서리 나누기를 켜면 각 모서리에 다이얼을 두 개씩 둘 수 있어요.
-- **트랙패드와 제스처.** 한 손가락으로 이동하고 클릭해요. 두 손가락으로 스크롤하고 핀치해요. 세 손가락과 네 손가락에는 원하는 동작을 지정할 수 있어요. 한 손가락을 멈춰 누르고 있으면 드래그하고, 두 손가락을 멈춰 둔 뒤 도형을 그리면 지정한 동작이나 매크로를 실행해요.
+- **다이얼을 길게 눌러** 기능을 바꾸거나 높이를 정하거나 제거합니다.
+- **다이얼 스타일.** 모서리, 세로, 가로, 8개 모두. 8개 모두를 고르면 앱 프로필이 꺼집니다.
+- **트랙패드와 제스처.** 한 손가락은 이동과 클릭, 두 손가락은 스크롤과 확대, 세 손가락과 네 손가락은 지정한 동작을 실행합니다. 탭한 다음 누른 채 움직이면 드래그하고, 두 손가락을 가만히 둔 뒤 모양을 그리면 동작이나 매크로가 실행됩니다.
 - **미디어.** 재생 중인 트랙, 재생 중인 앱, 재생 위치를 보여 주고 이전, 재생/일시 중지, 다음 버튼을 제공해요.
 - **실시간 상태.** 다이얼에 노트북의 실제 볼륨, 음소거, 밝기, 재생 위치가 표시돼요.
 
 **컨트롤**
 
 - **키보드와 텍스트 입력.** 모든 키가 있는 화면 키보드와, 입력하거나 음성으로 말하거나 붙여넣은 텍스트를 노트북으로 보내는 텍스트 입력 상자를 제공해요. 키보드 안에서 열 수도 있고, 조작 화면의 버튼으로 바로 열 수도 있어요.
+- **저절로 열리는 키보드.** 트랙패드로 노트북의 텍스트 상자를 클릭하면 키보드가 열립니다.
+- **키보드와 트랙패드.** 키 옆에, 세로로 든 태블릿에서는 키 아래에 트랙패드가 놓입니다.
 - **게임패드.** 드라이버가 있으면 아날로그 스틱과 트리거가 있는 가상 Xbox 컨트롤러로, 없으면 키 입력으로 동작해요. 레이아웃을 직접 만들고 게임별로 보관할 수 있어요.
 - **매크로.** 노트북에서 프로그램, 파일, 폴더, 웹 주소를 여는 버튼이에요.
 - **필기와 서명.** 휴대전화를 노트북 화면 위의 절대 좌표 펜이나 서명 패드로 쓸 수 있어요.
@@ -86,6 +129,8 @@
 - **전원.** 컨트롤 팝업에서 노트북을 잠금, 절전, 최대 절전, 다시 시작, 종료할 수 있어요. 다시 시작과 종료는 60초 뒤에 실행되며 휴대전화나 노트북에서 취소할 수 있어요. 각 노트북에서 지원하는 항목만 표시돼요.
 - **빠른 설정 타일**과 백그라운드 연결 유지 알림의 재생/일시 중지 및 볼륨 버튼.
 - **노트북 알림.** Windows 또는 Linux 노트북에서 받아요. 기본값은 꺼짐이에요.
+- **미니 리모컨.** 알림의 **리모컨**을 누르면 앞에 있는 앱 위에 미디어, 볼륨, 트랙패드가 열립니다.
+- **모든 설정 검색.** 모든 설정을 검색하며 오타도 허용합니다.
 
 **개발자용 (선택 사항, 연결하기 전까지 꺼짐)**
 
@@ -117,39 +162,105 @@ Edgepad가 만들어지는 책상이에요. 키보드 위 거치대에 세워 �
 
 ## 검증
 
-**▶ [Canal WINchester: "MEU CELULAR AGORA CONTROLA TUDO NO MEU PC!"](https://www.youtube.com/watch?v=WMgWtFNndXM)** (YouTube, 포르투갈어)
+<p align="center">
+<a href="https://github.com/akshit-bansal11/edgepad/releases"><img src="https://img.shields.io/github/downloads/akshit-bansal11/edgepad/total?style=for-the-badge&color=2B87E8&labelColor=1F2328&label=total%20downloads" alt="누적 다운로드"></a>
+<a href="https://github.com/akshit-bansal11/edgepad/releases/latest"><img src="https://img.shields.io/github/downloads/akshit-bansal11/edgepad/latest/total?style=for-the-badge&color=2B87E8&labelColor=1F2328&label=latest%20release" alt="최신 버전 다운로드 수"></a>
+<a href="https://github.com/akshit-bansal11/edgepad/stargazers"><img src="https://img.shields.io/github/stars/akshit-bansal11/edgepad?style=for-the-badge&color=2B87E8&labelColor=1F2328&label=stars" alt="Star"></a>
+<a href="https://github.com/akshit-bansal11/edgepad/forks"><img src="https://img.shields.io/github/forks/akshit-bansal11/edgepad?style=for-the-badge&color=2B87E8&labelColor=1F2328&label=forks" alt="포크"></a>
+<a href="https://github.com/akshit-bansal11/edgepad/graphs/contributors"><img src="https://img.shields.io/github/contributors/akshit-bansal11/edgepad?style=for-the-badge&color=2B87E8&labelColor=1F2328&label=contributors" alt="기여자"></a>
+<a href="#measurements"><img src="https://img.shields.io/badge/over%20USB-7%20ms-2B87E8?style=for-the-badge&labelColor=1F2328" alt="USB 응답 7 ms, 측정값 보기"></a>
+</p>
+
+### 영상 리뷰
+
+<table width="100%">
+<tr>
+<td width="55%" valign="middle">
+<a href="https://www.youtube.com/watch?v=WMgWtFNndXM"><img src="https://i.ytimg.com/vi/WMgWtFNndXM/maxresdefault.jpg" width="400" alt="Canal WINchester의 Edgepad 영상 섬네일"></a>
+</td>
+<td width="45%" valign="middle">
+<sub>영상 리뷰</sub><br>
+<a href="https://www.youtube.com/watch?v=WMgWtFNndXM"><b>"MEU CELULAR AGORA CONTROLA TUDO NO MEU PC!"</b></a><br>
+YouTube의 Canal WINchester, 포르투갈어<br><br>
+<a href="https://www.youtube.com/watch?v=WMgWtFNndXM"><b>영상 보기</b></a>
+</td>
+</tr>
+</table>
+
+### 매일 쓰는 사용자의 말
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+<b>Haujet Zhao</b> (<a href="https://github.com/HaujetZhao">@HaujetZhao</a>)<br>
+★★★★★ <a href="https://github.com/akshit-bansal11/edgepad/issues/63#issuecomment-6854915197">5/5</a>
 
 > For years I looked for a way to sync the clipboard between my phone and my laptop over Bluetooth, and never found one I was happy with — until Edgepad. It treats the Bluetooth link as a first-class part of the product, and the features built on top of it are inventive, genuinely useful, and put together in a way that feels coherent and looks good. It went far beyond what I expected.
->
-> ★★★★★ 5/5 — [@HaujetZhao](https://github.com/HaujetZhao), a daily user ([source](https://github.com/akshit-bansal11/edgepad/issues/63#issuecomment-6854915197))
+
+</td>
+<td width="50%" valign="top">
+
+<b>Nitesh</b> (<a href="https://github.com/nitesh28688">@nitesh28688</a>)<br>
+★★★★½ 4.5/5
 
 > Thanks, this is a good app. My laptop keyboard died and this is now the only way I can use my PC, so I'm in it every day. I was going to make my own app for copying between my phone and PC. Luckily I don't have to. You are way better than Unified Remote.
->
-> — Nitesh ([@nitesh28688](https://github.com/nitesh28688)), a daily user
 
-2026년 12월 24일, Samsung Galaxy M42 5G(Android 13) 1대와 Windows 11 노트북 1대, 5.6.1 테스트 빌드로 측정. 휴대폰은 2.4 GHz Wi-Fi.
+</td>
+</tr>
+</table>
 
-| | USB | Wi-Fi | Bluetooth |
-| --- | --- | --- | --- |
-| 왕복 응답 시간, 중앙값(범위) | 7 ms (6-7) | ~11 ms (5-27) | 33 ms (29-44) |
-| 탭한 뒤 다시 연결 | 0.5 s 미만 | 0.5 s 미만 | 약 0.5 s |
+<a id="measurements"></a>
 
-휴대폰 앱은 약 0.22 s 만에 열리며 연결 중 메모리를 51-65 MB 사용했습니다. 휴대폰 1대와 노트북 1대에서 잰 값이므로 환경에 따라 다릅니다.
+### 측정값
+
+Android 13과 Windows 11로 측정했습니다. 휴대폰, 노트북, 네트워크에 따라 수치가 달라집니다.
+
+| 연결 | 왕복 응답 시간 | 탭 후 재연결 |
+| --- | --- | --- |
+| USB | 7 ms (6 | 7) | 0.5 s 미만 |
+| Wi-Fi 5 GHz | 6 ms (4 | 7) | - |
+| Wi-Fi 2.4 GHz | 약 11 ms (5 | 27) | 0.5 s 미만 |
+| Bluetooth | 33 ms (29 | 44) | 약 0.5 s |
+
+| 항목 | 측정값 |
+| --- | --- |
+| 휴대폰의 노트북 화면, 60으로 설정 | 초당 60프레임 (58 | 60) |
+| 휴대폰의 노트북 화면, 120으로 설정, 120 Hz 휴대폰 | 초당 약 100프레임 (94 | 107) |
+| 웹캠이 되는 휴대폰 | 초당 약 30프레임, 2 s 안에 영상 시작 |
+| 5 GHz Wi-Fi 파일 전송 | 휴대폰으로 14 | 17 MB/s, 노트북으로 15 | 16 MB/s |
+
+<!-- To measure on the 6.0.0 build before the release: phone screen on the laptop, laptop camera on the phone, files over USB and Bluetooth. -->
+
+휴대폰 앱은 약 0.22 s에 열리며 연결 중 메모리를 51~65 MB 사용합니다.
 
 **소개된 곳:** [Aura++](https://auraplusplus.com/projects/edgepad) · [ScrollLaunch](https://www.scrolllaunch.com/products/edgepad?ref=badge)
+
+> [!WARNING]
+> **Mac과 Linux는 아직 테스트 중이며, 사용에 따른 책임은 본인에게 있습니다.** 실제 노트북에서 실행해 본 것은 Windows 앱뿐입니다(Mac 앱은 CI에서 컴파일과 단위 테스트를 거쳤고, Linux 앱은 Linux 노트북에서 동작하는 것을 아직 확인하지 못했습니다). 거친 부분이 있을 수 있으니 발견한 것을 알려 주세요.
 
 ## 설치
 
 [최신 릴리스](https://github.com/akshit-bansal11/edgepad/releases/latest)의 **Assets**에서 두 앱을 모두 받으세요. 각 파일 이름에는 릴리스 버전이 붙어요. **휴대전화 앱과 노트북 앱은 반드시 같은 릴리스로 설치하세요.** 프로토콜 버전이 다르면 연결 확인 단계에서 서로 거부하고 안내 메시지를 띄워요.
 
-| 위치 | 요구 사항 | 다운로드 | 참고 |
-| --- | --- | --- | --- |
-| 휴대전화 | Android 10 이상 | `Edgepad-<version>.apk` | 이 출처에서 앱 설치를 허용하세요. 이후 릴리스는 덮어써서 설치되며, 앱이 직접 내려받을 수도 있어요. |
-| Windows 노트북 | Windows 10 버전 2004 이상, 64비트 | `Edgepad-<version>-setup.exe` | 설치 프로그램이며 관리자 권한이 필요 없어요. `Edgepad-<version>.exe`는 같은 앱의 휴대용 단일 파일이에요. 코드 서명이 되어 있지 않아 SmartScreen이 물을 수 있어요. **추가 정보**를 누른 뒤 **실행**을 선택하세요. |
-| Mac 노트북 | macOS 13 이상 | `Edgepad-<version>-mac.zip` | Apple Silicon과 Intel을 지원해요. Ad hoc 서명만 되어 있고 공증되지 않았으므로, 시스템 설정에서 **확인 없이 열기**를 선택하세요. 테스트 중이에요. |
-| Linux 노트북 | 64비트, BlueZ, systemd-logind | `Edgepad-<version>-linux-x64.tar.gz`, ARM 노트북은 `-linux-arm64.tar.gz` | root 권한으로 `install.sh`를 실행한 뒤 한 번 로그아웃했다가 다시 로그인하세요. 테스트 중이며, arm64 빌드는 아직 실제 기기에서 실행해 보지 않았어요. |
+| 위치 | 요구 사항 | 참고 |
+| --- | --- | --- |
+| **휴대전화**<br>[다운로드](https://github.com/akshit-bansal11/edgepad/releases/latest) | Android 9 이상 | `.apk`. 이 출처의 설치를 허용하세요. |
+| **Windows 노트북**<br>[다운로드](https://github.com/akshit-bansal11/edgepad/releases/latest) | Windows 10 버전 2004 이상, 64비트 | `-setup.exe`. SmartScreen이 뜨면 **추가 정보**, 그다음 **실행**. |
+| **Mac 노트북**<br>[다운로드](https://github.com/akshit-bansal11/edgepad/releases/latest) | macOS 13 이상 | `-mac.zip`. 테스트 중. |
+| **Linux 노트북**<br>[다운로드](https://github.com/akshit-bansal11/edgepad/releases/latest) | 64비트, BlueZ, systemd-logind | `.tar.gz`. 테스트 중. |
+
+<details>
+<summary><b>다운로드 확인 및 기타 참고</b></summary>
+
+- **휴대전화:** `Edgepad-<version>.apk`. 이 출처에서 앱 설치를 허용하세요. 이후 릴리스는 덮어써서 설치되며, 앱이 직접 내려받을 수도 있어요.
+- **Windows 노트북:** `Edgepad-<version>-setup.exe`. 설치 프로그램이며 관리자 권한이 필요 없어요. `Edgepad-<version>.exe`는 같은 앱의 휴대용 단일 파일이에요. 코드 서명이 되어 있지 않아 SmartScreen이 물을 수 있어요. **추가 정보**를 누른 뒤 **실행**을 선택하세요.
+- **Mac 노트북:** `Edgepad-<version>-mac.zip`. Apple Silicon과 Intel을 지원해요. Ad hoc 서명만 되어 있고 공증되지 않았으므로, 시스템 설정에서 **확인 없이 열기**를 선택하세요. 테스트 중이에요.
+- **Linux 노트북:** `Edgepad-<version>-linux-x64.tar.gz`, ARM 노트북은 `-linux-arm64.tar.gz`. root 권한으로 `install.sh`를 실행한 뒤 한 번 로그아웃했다가 다시 로그인하세요. 테스트 중이며, arm64 빌드는 아직 실제 기기에서 실행해 보지 않았어요.
 
 릴리스에는 `SHA256SUMS.txt`도 함께 올라가요. `gh attestation verify <file> --repo akshit-bansal11/edgepad`로 이 저장소의 릴리스 워크플로에서 빌드된 파일인지 확인할 수 있어요. GitHub는 이러한 증명(attestation)을 SLSA Build Level 2 출처 증명으로 문서화하고 있으며, 릴리스 워크플로가 배포 전에 검증해요. 각 플랫폼의 전체 설치 단계, 선택 사항인 ViGEmBus 게임패드 드라이버, Linux 요구 사항은 [사용자 가이드](../USER-GUIDE.md#install)에 있어요.
+
+</details>
 
 ## 코드 서명 정책
 
@@ -166,6 +277,15 @@ Windows 릴리스는 아직 코드 서명이 되어 있지 않습니다. Edgepad
 5. 모서리 다이얼과 트랙패드를 사용하면 돼요. 휴대전화가 노트북을 기억해서 앱을 열면 다시 연결해요.
 
 연결 방법, Wi-Fi 및 USB 연결, 노트북이 휴대전화에 반응하지 않을 때의 해결 방법은 [사용자 가이드](../USER-GUIDE.md)를 보세요.
+
+## 개인정보와 보안
+
+- 노트북과 페어링되고 **신뢰**를 선택한 휴대폰만 연결됩니다. 신뢰한 휴대폰은 플레이어 2(게임패드 전용)로 제한하지 않는 한 노트북을 키보드 수준으로 완전히 제어하므로, 본인 휴대폰만 신뢰하세요.
+- 노트북에서만 설정하는 선택적 PIN은 추측 시도에 대한 잠금을 더합니다([단계와 PIN](../USER-GUIDE.md#security-levels-and-the-pin)).
+- 서버도, 계정도, 원격 측정도 없습니다. 노트북은 업데이트 확인(끌 수 있음), 직접 탭한 속도 테스트, 웹 주소 매크로의 아이콘을 위해서만 인터넷에 접속합니다. 모든 권한, 데이터 흐름, 인터넷 호스트는 [docs/DATA-AND-PERMISSIONS.md](../DATA-AND-PERMISSIONS.md)에 있습니다.
+- 경계와 알려진 한계는 [SECURITY.md](../../SECURITY.md)에 있습니다. 취약점은 거기 설명대로 비공개로 알려 주세요.
+
+## 더 알아보기
 
 <details>
 <summary><b>작동 방식</b></summary>
@@ -309,20 +429,19 @@ pwsh scripts/check.ps1 -Ci              # what CI runs: fails on unformatted cod
 
 ## 문서
 
-- [docs/USER-GUIDE.md](../USER-GUIDE.md)
-- [docs/ARCHITECTURE.md](../ARCHITECTURE.md)
-- [docs/PROTOCOL.md](../PROTOCOL.md)
-- [docs/DEVELOPING.md](../DEVELOPING.md)
-- [docs/DATA-AND-PERMISSIONS.md](../DATA-AND-PERMISSIONS.md)
-- [getedgepad.com/docs](https://getedgepad.com/docs)
-
-## 보안
-
-노트북과 페어링된 휴대전화만 연결할 수 있고, 직접 **신뢰**를 선택한 휴대전화만 허용돼요. 신뢰한 휴대전화는 플레이어 2(게임패드 전용)로 제한하지 않는 한 노트북을 키보드 수준으로 완전히 제어할 수 있으므로, 본인의 휴대전화만 신뢰하세요. 선택 사항인 PIN은 노트북에서만 설정할 수 있으며, 무차별 대입을 막기 위한 잠금 기능도 함께 동작해요. 서버, 계정, 텔레메트리는 없어요. 모든 권한, 데이터 흐름, 인터넷 호스트 목록은 [docs/DATA-AND-PERMISSIONS.md](../DATA-AND-PERMISSIONS.md)에 정리되어 있어요. 보안 경계와 알려진 한계는 [SECURITY.md](../../SECURITY.md)에 있고(취약점은 해당 문서의 안내대로 비공개로 제보해 주세요), 보안 수준과 PIN에 대한 설명은 [사용자 가이드](../USER-GUIDE.md#security-levels-and-the-pin)에 있어요.
+| 문서 | 용도 |
+| --- | --- |
+| [사용자 가이드](../USER-GUIDE.md) | Edgepad 설치, 연결, 사용법 |
+| [아키텍처](../ARCHITECTURE.md) | 앱과 스레드, 신뢰 모델 |
+| [프로토콜](../PROTOCOL.md) | 전송 형식 |
+| [개발](../DEVELOPING.md) | 저장소 구조, 검사, 로컬 실행, 테스트 |
+| [데이터와 권한](../DATA-AND-PERMISSIONS.md) | 모든 권한, 데이터 흐름, 인터넷 호스트 |
+| [getedgepad.com/docs](https://getedgepad.com/docs) | 온라인 문서 |
 
 ## 기여하기
 
 - **버그나 Edgepad에 필요한 기능:** [이슈 열기](https://github.com/akshit-bansal11/edgepad/issues/new/choose). 버그 제보 및 기능 요청 템플릿에서 처리에 필요한 정보를 물어봐요. 단순 수정보다 큰 작업은 코드를 쓰기 전에 먼저 이슈를 열어 설계를 이야기해 주세요.
+- **테스트를 도와주시겠어요?** [docs/TESTING.md](../TESTING.md)에 특히 Mac, Linux, Galaxy M42 이외의 휴대폰에서 시험하면 가장 도움이 되는 것과 알리는 방법을 정리했습니다. 코드는 필요 없으며, 테스터는 릴리스 노트에 이름이 실립니다.
 - **보안 취약점:** 공개 이슈가 아니라 [SECURITY.md](../../SECURITY.md)에 적힌 대로 비공개로 제보해 주세요.
 - **부적절한 행동:** 이곳의 모든 참여자는 [행동 강령](../../CODE_OF_CONDUCT.md)을 따라야 하며, 위반 사항을 비공개로 신고하는 방법도 그 문서에 적혀 있어요.
 
@@ -349,7 +468,7 @@ Star를 눌러 주거나, 버그를 제보하거나, 주변에 알려 주는 것
 <details>
 <summary><b>서드 파티 라이선스 및 상표</b></summary>
 
-- 휴대전화 앱의 아이콘은 Edgepad가 직접 그린 자체 아이콘이에요(24 px 그리드, 1.5 선 굵기, 둥근 끝). 데스크톱 앱의 아이콘은 [Lucide](https://lucide.dev)(ISC 라이선스)이고, Feather에서 온 일부 아이콘은 MIT 라이선스예요. 데스크톱 앱은 Lucide의 경로를 그대로 그리며, 라이선스 문구가 아이콘과 함께 exe 안에 담겨 있어요. 앱 로고의 음표가 여전히 Lucide 아이콘이므로 APK에도 `assets/licenses/Lucide-LICENSE.txt`로 들어 있어요.
+- 휴대폰 앱 아이콘은 24 px 격자에 그렸습니다(선 1.75, 둥근 끝). 상당수는 [Lucide](https://lucide.dev)(ISC, Feather에서 온 부분은 MIT)를 본떴고 나머지는 Edgepad 자체 제작입니다. 데스크톱 앱 아이콘은 일부가 [Lucide](https://lucide.dev)의 경로(ISC, Feather에서 온 부분은 MIT)이고 일부는 Edgepad가 그렸습니다. 라이선스 문구는 exe 안에 아이콘과 함께 들어 있고, APK에도 `assets/licenses/Lucide-LICENSE.txt`로 포함됩니다. 이 README의 아이콘(`assets/readme`)은 Edgepad 자체 그림과 [Lucide](https://lucide.dev) 그림이며 같은 라이선스를 따릅니다.
 - 서체는 Łukasz Dziedzic의 [Lato](https://www.latofonts.com)(SIL Open Font License 1.1)예요. 두 앱 모두 이 서체를 포함하며, 라이선스는 APK 안의 `assets/licenses/Lato-OFL.txt`와 exe 안의 글꼴 옆에 함께 담겨 있어요. 웹사이트의 코드에는 같은 라이선스의 [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono)도 써요.
 - 미디어 플레이어 로고(`android/app/src/main/res/raw`에 있는 Spotify, Netflix, YouTube 등)는 각 소유자의 상표예요. 휴대전화에서는 노트북에서 어떤 앱이 재생 중인지를 알리기 위해서만 표시하며, 해당 회사의 보증이나 제휴를 의미하지 않아요. SVG 파일은 메인테이너가 제공했고 제공된 그대로 그려요.
 - Windows 앱은 [NAudio](https://github.com/naudio/NAudio)(MIT), `System.Management`, [Nefarius.ViGEm.Client](https://github.com/nefarius/ViGEm.NET)(MIT)를 사용해요. Linux 앱은 [Avalonia](https://avaloniaui.net), Avalonia.Desktop, Avalonia.Themes.Fluent(12.2.1, MIT), Tmds.DBus.Protocol(0.95.2, MIT)을 사용하며, 각 라이선스는 패키지의 nuspec에서 확인했어요. Avalonia는 또한 SkiaSharp(3.119.4)과 HarfBuzzSharp(8.3.1.3) 및 각 `NativeAssets.Linux` 패키지(MIT)를 함께 가져오며, 해당 네이티브 라이브러리는 Linux 앱에 묶여 들어 있고 Skia, HarfBuzz, FreeType, libpng, zlib 및 기타 코드를 각 패키지의 `THIRD-PARTY-NOTICES.txt`에 적힌 자체 라이선스로 컴파일해 포함해요. 휴대전화 앱은 [AndroidSVG](https://github.com/BigBadaboom/androidsvg)(Apache 2.0), [ZXing](https://github.com/zxing/zxing) core, AndroidX CameraX와 Transition(모두 Apache 2.0)도 사용해요. Windows와 Linux 앱은 페어링 QR 코드를 [QRCoder](https://github.com/codebude/QRCoder)(MIT)로 그려요를 사용해요. 각 데스크톱 앱에 묶인 모든 패키지와 .NET 런타임의 고지 사항은 빌드할 때 `scripts/notices.sh`가 작성해 exe 안에는 `THIRD-PARTY-NOTICES.txt`로, Linux 아카이브에는 `licenses/` 아래에 포함돼요. [ViGEmBus](https://github.com/nefarius/ViGEmBus)(BSD 3-Clause)는 별도로 설치해야 하며 Edgepad와 함께 배포되지 않아요.
