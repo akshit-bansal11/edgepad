@@ -112,8 +112,8 @@ class RemoteActivity : Activity() {
         sheet.setPadding(ui.dp(Space.L), ui.dp(Space.L), ui.dp(Space.L), ui.dp(Space.L))
         sheet.onSwipeDown = { finish() }
 
-        val left = if (wide) column(sheet, 0) else sheet
-        val right = if (wide) column(sheet, ui.dp(Space.L)) else sheet
+        val left = if (wide) column(sheet, 0, WRAP_CONTENT) else sheet
+        val right = if (wide) column(sheet, ui.dp(Space.L), WRAP_CONTENT) else sheet
 
         title = ui.text("", Type.LABEL, ui.palette.ink, face = Type.bold)
         subtitle = ui.text("", Type.VALUE, ui.palette.dim)
@@ -123,7 +123,7 @@ class RemoteActivity : Activity() {
         seekBack = button(R.drawable.ic_seek_back) { send(Seek.frame(-settings.seekBack)) }
         play = button(R.drawable.ic_media_play) { send(ActionId.PLAY_PAUSE.frame()) }
         seekForward = button(R.drawable.ic_seek_forward) { send(Seek.frame(settings.seekForward)) }
-        left.addView(row(seekBack, play, seekForward))
+        left.addView(row(ui.dp(BUTTON_DP), seekBack, play, seekForward))
 
         val down = button(R.drawable.ic_volume_down) { send(ActionId.VOLUME_DOWN.frame()) }
         down.contentDescription = getString(R.string.notice_volume_down)
@@ -131,19 +131,19 @@ class RemoteActivity : Activity() {
         mute.contentDescription = getString(R.string.surface_mute_toggle)
         val up = button(R.drawable.ic_volume_up) { send(ActionId.VOLUME_UP.frame()) }
         up.contentDescription = getString(R.string.notice_volume_up)
-        left.addView(row(down, mute, up))
+        left.addView(row(ui.dp(BUTTON_DP), down, mute, up))
 
         pad = RemotePad(this)
         pad.recognizer = recognizer()
         pad.background = ui.rounded(ui.palette.faint, Space.CARD_RADIUS)
         pad.contentDescription = getString(R.string.gestures_title)
         controls.add(pad)
-        right.addView(pad, if (wide) LinearLayout.LayoutParams(MATCH_PARENT, ui.dp(PAD_DP)) else spaced(ui.dp(PAD_DP)))
+        val padHeight = ui.dp(PAD_DP)
+        right.addView(pad, if (wide) LinearLayout.LayoutParams(MATCH_PARENT, padHeight) else spaced(padHeight))
 
         val keyboard = ui.button(getString(R.string.keyboard_type_text), Ui.Style.OUTLINED) { type() }
         controls.add(keyboard)
         val open = ui.button(getString(R.string.remote_open), Ui.Style.QUIET) { openEdgepad() }
-        controls.add(open)
         if (!wide) {
             right.addView(keyboard, spaced(WRAP_CONTENT))
             right.addView(open, spaced(WRAP_CONTENT))
@@ -201,10 +201,13 @@ class RemoteActivity : Activity() {
         return button
     }
 
-    private fun row(vararg buttons: View): LinearLayout {
+    private fun row(
+        height: Int,
+        vararg buttons: View,
+    ): LinearLayout {
         val row = LinearLayout(this)
         buttons.forEach { button ->
-            val params = LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f)
+            val params = LinearLayout.LayoutParams(0, height, 1f)
             row.addView(button, params)
         }
         // A divider, not a margin: a hidden button leaves no gap.
@@ -220,10 +223,10 @@ class RemoteActivity : Activity() {
         return params
     }
 
-    private fun column(sheet: LinearLayout, start: Int): LinearLayout {
-        val column = LinearLayout(sheet.getContext())
+    private fun column(sheet: LinearLayout, start: Int, height: Int): LinearLayout {
+        val column = LinearLayout(this)
         column.orientation = LinearLayout.VERTICAL
-        sheet.addView(column, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply { marginStart = start })
+        sheet.addView(column, LinearLayout.LayoutParams(0, height, 1f).apply { marginStart = start })
         return column
     }
 
