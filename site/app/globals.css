@@ -5,18 +5,24 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
-  Edgepad 2.0's own palette, the same values the app ships (PALETTES in the design
-  reference). Light is a soft grey ground with white grouped cards; dark is a soft
-  near-black with off-white ink, not #000 and #FFF. One accent, a blue, kept for what
-  is selected, on, live or the one main action.
+  The site's palette. The greys are the site's own (near charcoal and a cool off-white);
+  the blue is the app's. Blue is kept for the one main action, links and live parts.
+  --band is a full-width section's ground; --deep with --on-deep is the one blue section,
+  the same in both themes.
 
-  Every text pair used on the site was computed at 4.5:1 or better:
-    light  ink/ground 16.2  dim/ground 4.6  dim/card 5.1  accent/card 5.3
-           accent/ground 4.8  accent/accent-soft 4.6  accent/faint 4.5  white/accent 5.3
-    dark   ink/ground 17.3  dim/card 6.2  dim/faint 5.5  accent/card 6.5  accent/ground 7.3
-           accent/accent-soft 5.5  on-accent/accent 6.7
-  dim on faint is 4.55 in light. dim on a tinted (accent-soft) fill is not measured:
-  text on a tinted fill is ink or accent.
+  Computed with the WCAG relative-luminance formula, last full sweep 2027-01-01.
+  Text needs 4.5:1, a boundary or icon that carries meaning 3:1.
+    dark   ground  band  card  faint blue-soft
+      ink   16.88 15.81 14.63 12.86 12.27
+      dim    7.81  7.31  6.76  5.94  5.67
+      blue   7.03  6.58  6.09  5.35  5.11     on-blue on blue 6.81
+    light  ground  band  card  faint blue-soft
+      ink   16.31 15.19 17.63 14.99 14.87
+      dim    5.77  5.37  6.24  5.30  5.31
+      blue   4.92  4.58  5.31  4.52  4.53     on-blue on blue 5.31
+    on-deep on deep 8.79 (both themes). The blue is not used on --deep (3.35), so the
+    focus ring there is --on-deep.
+  Hairlines (--line) only separate and are not held to 3:1.
 
   The shadcn variable names (background, card, primary, muted, border, ring…) are
   mapped onto those values, so a component installed with the shadcn CLI picks them up
@@ -24,15 +30,17 @@
   `primary` here.
 */
 :root {
-  --ground: #f2f3f7;
+  --ground: #f5f6f8;
+  --band: #eceef3;
   --card: #ffffff;
-  --line: #e3e5ea;
-  --faint: #ebedf2;
-  --ink: #16171a;
-  --dim: #686b73;
+  --faint: #e9edf1;
+  --ink: #16191d;
+  --dim: #5b616b;
   --blue: #0068d6;
   --on-blue: #ffffff;
-  --blue-soft: #e6f0fc;
+  --blue-soft: #e3eefb;
+  --deep: #0b4a8f;
+  --on-deep: #ffffff;
   --danger: #d70015;
   --elev-card: 0 1px 2px rgb(16 18 24 / 0.05), 0 4px 16px rgb(16 18 24 / 0.05);
   --elev-lift: 0 12px 40px rgb(16 18 24 / 0.14);
@@ -74,15 +82,15 @@
 }
 
 .dark {
-  --ground: #0e0f12;
-  --card: #1b1c20;
-  --line: #2b2d33;
-  --faint: #24262b;
-  --ink: #f2f3f5;
-  --dim: #9a9ca3;
+  --ground: #121417;
+  --band: #181b1f;
+  --card: #1e2227;
+  --faint: #272c33;
+  --ink: #f3f5f7;
+  --dim: #a3a9b3;
   --blue: #4da3ff;
-  --on-blue: #0b1a2e;
-  --blue-soft: #1b2a3d;
+  --on-blue: #07182b;
+  --blue-soft: #17304d;
   --danger: #ff6961;
   --elev-card: 0 1px 2px rgb(0 0 0 / 0.3);
   --elev-lift: 0 12px 40px rgb(0 0 0 / 0.45);
@@ -92,42 +100,45 @@
 /*
   DES-D24: the same palette in OKLCH where the browser has it. The hex values above are
   the sRGB fallback and the source of the contrast figures; each oklch() below is that
-  hex converted, so the colours and every ratio are unchanged, and equal steps now read
-  as equal. DES-D22: --line is the ink at low alpha, not a fixed grey, so a hairline
-  keeps its contrast over any surface it sits on.
+  hex converted. DES-D22: --line is the ink at low alpha, not a fixed grey, so a
+  hairline keeps its contrast over any surface it sits on.
 */
 :root {
-  --line: rgb(22 23 26 / 0.1);
+  --line: rgb(22 25 29 / 0.12);
 }
 
 .dark {
-  --line: rgb(242 243 245 / 0.12);
+  --line: rgb(243 245 247 / 0.12);
 }
 
 @supports (color: oklch(0 0 0)) {
   :root {
-    --ground: oklch(0.9645 0.0054 275);
+    --ground: oklch(0.9729 0.0029 264.5);
+    --band: oklch(0.949 0.007 268.5);
     --card: oklch(1 0 0);
-    --line: oklch(0.2048 0.0061 271.1 / 0.1);
-    --faint: oklch(0.946 0.007 268.5);
-    --ink: oklch(0.2048 0.0061 271.1);
-    --dim: oklch(0.5383 0.013 269.4);
+    --line: oklch(0.212 0.0092 255.6 / 0.12);
+    --faint: oklch(0.9442 0.0069 247.9);
+    --ink: oklch(0.212 0.0092 255.6);
+    --dim: oklch(0.4909 0.0177 260.7);
     --blue: oklch(0.5339 0.1875 256.7);
     --on-blue: oklch(1 0 0);
-    --blue-soft: oklch(0.9512 0.0194 252.9);
+    --blue-soft: oklch(0.9447 0.0212 252.5);
+    --deep: oklch(0.4137 0.1288 255.3);
+    --on-deep: oklch(1 0 0);
     --danger: oklch(0.5529 0.2255 27.3);
   }
 
   .dark {
-    --ground: oklch(0.1687 0.0065 271);
-    --card: oklch(0.2271 0.0079 274.6);
-    --line: oklch(0.964 0.0029 264.5 / 0.12);
-    --faint: oklch(0.2686 0.0097 268.3);
-    --ink: oklch(0.964 0.0029 264.5);
-    --dim: oklch(0.6933 0.0104 273.3);
+    --ground: oklch(0.1904 0.0069 258.4);
+    --band: oklch(0.2207 0.0091 255.6);
+    --card: oklch(0.25 0.0112 254);
+    --line: oklch(0.9692 0.0034 247.9 / 0.12);
+    --faint: oklch(0.2911 0.0146 256.8);
+    --ink: oklch(0.9692 0.0034 247.9);
+    --dim: oklch(0.7331 0.0159 260.7);
     --blue: oklch(0.7047 0.1587 252.4);
-    --on-blue: oklch(0.2163 0.0447 256.2);
-    --blue-soft: oklch(0.2811 0.0408 254.8);
+    --on-blue: oklch(0.2059 0.0445 252.6);
+    --blue-soft: oklch(0.3048 0.0613 253.5);
     --danger: oklch(0.7073 0.1847 25.9);
   }
 }
@@ -178,6 +189,9 @@
   --color-line: var(--line);
   --color-faint: var(--faint);
   --color-accent-soft: var(--blue-soft);
+  --color-band: var(--band);
+  --color-deep: var(--deep);
+  --color-on-deep: var(--on-deep);
 
   --font-sans: var(--font-sans-family), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-mono-family), ui-monospace, "SFMono-Regular", monospace;
@@ -443,4 +457,62 @@ html:lang(ja) body {
 html:lang(ko) body {
   font-family:
     "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans CJK KR", system-ui, sans-serif;
+}
+
+/*
+  The one blue section (the landing page's "Get it"). The focus ring turns to --on-deep
+  there, and the cards inside take it back.
+*/
+.deep {
+  background: var(--deep);
+  color: var(--on-deep);
+  --ring: var(--on-deep);
+}
+
+.deep .bg-card {
+  color: var(--ink);
+  --ring: var(--blue);
+}
+
+/*
+  The landing header has no edge over the hero and gets a ground and a hairline once the
+  page is scrolled. Without scroll timelines it is the plain solid header.
+*/
+@supports (animation-timeline: scroll()) {
+  .header-veil {
+    background-color: transparent;
+    border-color: transparent;
+    animation: header-solid linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 4rem;
+  }
+}
+
+@keyframes header-solid {
+  to {
+    background-color: var(--ground);
+    border-color: var(--line);
+  }
+}
+
+/* The hero headline. Scripts with tall marks or no spaces need more line, and no tracking. */
+.display {
+  font-size: clamp(2.75rem, 7.5vw, 6.5rem);
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+.display:lang(hi),
+.display:lang(ar),
+.display:lang(ja),
+.display:lang(ko),
+.display:lang(zh-Hans) {
+  line-height: 1.25;
+  letter-spacing: 0;
+}
+
+.display:lang(ko) {
+  word-break: keep-all;
 }
