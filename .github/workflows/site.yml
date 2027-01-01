@@ -56,19 +56,6 @@ jobs:
         working-directory: site
         run: npm run check:ci
 
-      # TEMPORARY: no local Node, so a red format gate hands back the formatted tree.
-      - name: Format for hand-back
-        if: failure()
-        working-directory: site
-        run: |
-          npx biome check --write . || true
-          git diff > ../format.patch
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: failure()
-        with:
-          name: format-patch
-          path: format.patch
-
       # English strings changed after a translation was stamped, or a missing key or placeholder.
       - name: Translations are current
         working-directory: site
