@@ -77,15 +77,17 @@ export function Dial({
   const [picking, setPicking] = useState(false);
   const [held, setHeld] = useState(false);
 
-  // Marks are laid out from the middle, shifted by the value's fraction of a notch.
+  // Marks are laid out from the middle, shifted by the value's fraction of a notch, and
+  // slide the way the finger goes. A mirrored corner draws the ruler backwards.
+  const way = corner % 2 === 0 ? 1 : -1;
   const shift = (((offset % 1) + 1) % 1) * NOTCH;
   const first = Math.floor(offset);
   let minor = "";
   let major = "";
   for (let n = -22; n <= 22; n++) {
-    const along = MIDDLE + n * NOTCH - shift;
+    const along = MIDDLE + n * NOTCH + way * shift;
     if (along < 2 || along > LENGTH - 2 || Math.abs(along - MIDDLE) < 16) continue;
-    if ((((first + n) % 5) + 5) % 5 === 0) major += mark(along, -4, 22);
+    if ((first - way * n) % 5 === 0) major += mark(along, -4, 22);
     else minor += mark(along, 0, 0.1);
   }
 

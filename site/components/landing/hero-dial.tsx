@@ -35,6 +35,7 @@ export function HeroDial({ label }: { label: string }) {
     let lean = 0;
     let leanTo = 0;
     let dragX: number | null = null;
+    let grip = 1;
     let touched = false;
     let visible = true;
     let frame = 0;
@@ -215,12 +216,17 @@ export function HeroDial({ label }: { label: string }) {
     const down = (event: PointerEvent) => {
       canvas.setPointerCapture(event.pointerId);
       dragX = event.clientX;
+      // The far rim and the near side of a knob move opposite ways as it turns, so
+      // which one was taken hold of decides: either way it follows the pointer.
+      const box = canvas.getBoundingClientRect();
+      grip = event.clientY - box.top < box.height / 2 ? 1 : -1;
       touched = true;
     };
     const move = (event: PointerEvent) => {
-      if (!still) leanTo = (event.clientX / window.innerWidth - 0.5) * -1;
+      if (!still) leanTo = event.clientX / window.innerWidth - 0.5;
       if (dragX !== null) {
-        value = Math.max(0, Math.min(1, value + (event.clientX - dragX) / 320));
+        const turned = (grip * (event.clientX - dragX)) / 320;
+        value = Math.max(0, Math.min(1, value + turned));
         dragX = event.clientX;
         if (still) shown = value;
       }
