@@ -54,6 +54,35 @@ object PhoneStatsFormat {
             else -> ThermalLevel.UNKNOWN
         }
 
+    /**
+     * The thermal level read from the battery, for Android 9, which has no thermal status: its temperature in tenths of
+     * a degree C and whether it reports overheating.
+     */
+    // ponytail: these limits are our estimate, and the battery stands in for the phone's own status; tune them if a
+    // real Android 9 phone shows otherwise.
+    fun thermalFromBattery(
+        tempTenthsC: Int,
+        overheat: Boolean,
+    ): ThermalLevel =
+        when {
+            overheat || tempTenthsC >= SEVERE_FROM -> ThermalLevel.SEVERE
+            tempTenthsC <= 0 -> ThermalLevel.UNKNOWN
+            tempTenthsC >= MODERATE_FROM -> ThermalLevel.MODERATE
+            tempTenthsC >= LIGHT_FROM -> ThermalLevel.LIGHT
+            else -> ThermalLevel.NONE
+        }
+
+    /** [thermalFromBattery] of an [Intent.ACTION_BATTERY_CHANGED] intent. */
+    fun thermalOf(battery: Intent): ThermalLevel =
+        thermalFromBattery(
+            battery.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, -1),
+            battery.getIntExtra(BatteryManager.EXTRA_HEALTH, -1) == BatteryManager.BATTERY_HEALTH_OVERHEAT,
+        )
+
+    private const val LIGHT_FROM = 400
+    private const val MODERATE_FROM = 430
+    private const val SEVERE_FROM = 470
+
     fun healthOf(health: Int): BatteryHealth =
         when (health) {
             BatteryManager.BATTERY_HEALTH_GOOD -> BatteryHealth.GOOD
@@ -140,11 +169,14 @@ class PhoneStats(
                 i.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, -1),
                 PhoneStatsFormat.healthOf(i.getIntExtra(BatteryManager.EXTRA_HEALTH, -1)),
             )
-        update(snapshot.copy(battery = info))
+        // Android 9 has no thermal status, so the battery stands in for it.
+        val thermal =
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) PhoneStatsFormat.thermalOf(i) else snapshot.thermal
+        update(snapshot.copy(battery = info, thermal = thermal))
     }
 
     private fun watchThermal(): AutoCloseable {
-        // Android 9 has no thermal status: it stays unknown.
+        // Android 9 has no thermal status: [readBattery] works it out there.
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return AutoCloseable {}
         val pm = context.getSystemService(PowerManager::class.java)
         val listener =

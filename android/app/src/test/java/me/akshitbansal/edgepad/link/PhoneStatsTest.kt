@@ -16,6 +16,24 @@ class PhoneStatsTest {
     }
 
     @Test
+    fun theBatteryStandsInForTheThermalStatus() {
+        fun of(
+            tenths: Int,
+            overheat: Boolean = false,
+        ) = PhoneStatsFormat.thermalFromBattery(tenths, overheat)
+        assertEquals(ThermalLevel.UNKNOWN, of(-1))
+        assertEquals(ThermalLevel.UNKNOWN, of(0))
+        assertEquals(ThermalLevel.NONE, of(399))
+        assertEquals(ThermalLevel.LIGHT, of(400))
+        assertEquals(ThermalLevel.LIGHT, of(429))
+        assertEquals(ThermalLevel.MODERATE, of(430))
+        assertEquals(ThermalLevel.MODERATE, of(469))
+        assertEquals(ThermalLevel.SEVERE, of(470))
+        assertEquals(ThermalLevel.SEVERE, of(-1, overheat = true))
+        assertEquals(ThermalLevel.SEVERE, of(300, overheat = true))
+    }
+
+    @Test
     fun nothingIsRegisteredUntilObservedAndEverythingIsClosedOnStop() {
         var opened = 0
         var closed = 0

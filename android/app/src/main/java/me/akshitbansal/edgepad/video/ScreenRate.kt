@@ -18,9 +18,7 @@ fun Context.screenMaxRate(): Int {
 fun Context.ownRate(settings: Settings): RateLimit {
     val screen = screenMaxRate()
     val power = getSystemService(PowerManager::class.java)
-    val hot =
-        power != null &&
-            (power.isWarm || power.isPowerSaveMode)
+    val hot = isWarm || power?.isPowerSaveMode == true
     val max = if (settings.flexibleRate) screen else minOf(settings.frameRate, screen)
     return RateLimit(max, fixed = !settings.flexibleRate, hot = hot)
 }

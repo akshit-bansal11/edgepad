@@ -64,7 +64,8 @@ On Android 9 a few things differ:
 
 - The phone's sound does not reach the laptop: Android can capture what it plays only from 10. Everything else about showing the phone works.
 - The first save asks for storage access (files from the laptop, captures, camera photos and recordings). If you refuse, nothing is saved; tap the save again, or allow it in Android's app settings. A file the laptop sends while another question is up, or while the laptop controls the phone, puts no question up: the laptop is told it was not saved, a notification asks for the access, and sending the file again carries on from what arrived.
-- Stats shows no thermal state, and the Quick Settings tile has no second line, as on 10 and 11.
+- Android 9 has no thermal status, so Stats works it out from the battery's temperature.
+- The Quick Settings tile has no second line, as on 10 and 11.
 - Android's screen capture question offers **Don't show again**. Edgepad still asks you itself before every share a laptop requests.
 
 The store build, `Edgepad-<version>-store.apk` (the one F-Droid and IzzyOnDroid serve), is the same app without the updater and without the install permissions; the store updates it.

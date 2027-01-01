@@ -3,6 +3,7 @@ package me.akshitbansal.edgepad
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.res.Configuration
 import android.graphics.Rect
 import android.graphics.RectF
@@ -20,6 +21,8 @@ import android.view.WindowManager
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityNodeProvider
+import me.akshitbansal.edgepad.link.PhoneStatsFormat
+import me.akshitbansal.edgepad.link.ThermalLevel
 import java.util.WeakHashMap
 
 // The few places where Android 9 (minSdk 28) has no API that a later Android added. Each one keeps the
@@ -419,11 +422,18 @@ fun View.excludeSystemGestures(rects: List<Rect>) {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) systemGestureExclusionRects = rects
 }
 
-/** Whether the phone says it is warm enough to go easy; Android 9 does not say. */
-val PowerManager.isWarm: Boolean
-    get() =
-        Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
-            currentThermalStatus >= PowerManager.THERMAL_STATUS_MODERATE
+/** Whether the phone is warm enough to go easy: its own word, and on Android 9 the battery's temperature. */
+val Context.isWarm: Boolean
+    get() {
+        val level =
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                getSystemService(PowerManager::class.java)?.let { PhoneStatsFormat.thermalOf(it.currentThermalStatus) }
+            } else {
+                // The sticky intent: nothing is registered by asking for it.
+                registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))?.let(PhoneStatsFormat::thermalOf)
+            }
+        return level != null && level != ThermalLevel.UNKNOWN && level >= ThermalLevel.MODERATE
+    }
 
 /** [MediaCodecInfo.isHardwareAccelerated] is Android 10; before it Android's own software codecs go by these names. */
 val MediaCodecInfo.inHardware: Boolean
