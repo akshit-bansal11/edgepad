@@ -181,11 +181,15 @@ internal sealed class IntegrationHost : IDisposable
         return features;
     }
 
-    /// <summary>The TEXT UNAVAILABLE entries (<c>feature:reason</c>) for switches that are on but cannot work here.</summary>
+    /// <summary>The TEXT UNAVAILABLE entries (<c>feature:reason</c>): stats switched off here, or on but without a source.</summary>
     public IReadOnlyList<string> Unavailable()
     {
         var reasons = new List<string>();
-        if (settings.Flag(IntegrationSettings.Stats) && stats is null)
+        if (!settings.Flag(IntegrationSettings.Stats))
+        {
+            reasons.Add($"{Feature.Stats}:{UnavailableReason.Off}");
+        }
+        else if (stats is null)
         {
             reasons.Add($"{Feature.Stats}:{UnavailableReason.Unsupported}");
         }

@@ -271,7 +271,16 @@ internal sealed partial class Session
 
         // From here a notification switch moved in the tray, or an agent that starts working with Edgepad (first hook
         // heard, Codex trusted), is named at once.
-        resendFeatures = () => Guarded(SendFeatures);
+        // TEXT 24 goes with it, empty too: a switch turned on here must clear the phone's "off".
+        resendFeatures = () => Guarded(() =>
+        {
+            SendFeatures();
+            if (dash is not null)
+            {
+                unavailable = dash.Host.Unavailable();
+                Send(new Text((byte)TextKind.Unavailable, string.Join('/', unavailable)));
+            }
+        });
         if (OnNetwork && Ui is not null)
         {
             var lens = Lens;

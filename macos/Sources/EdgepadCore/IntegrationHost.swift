@@ -226,10 +226,12 @@ public final class IntegrationHost {
         return features
     }
 
-    /// The TEXT UNAVAILABLE entries (`feature:reason`) for switches that are on but cannot work here.
+    /// The TEXT UNAVAILABLE entries (`feature:reason`): stats switched off here, or on but without a source.
     public func unavailable() -> [String] {
         var reasons: [String] = []
-        if settings.flag(IntegrationSettings.stats) && stats == nil {
+        if !settings.flag(IntegrationSettings.stats) {
+            reasons.append(Feature.stats.rawValue + ":" + UnavailableReason.off.rawValue)
+        } else if stats == nil {
             reasons.append(Feature.stats.rawValue + ":" + UnavailableReason.unsupported.rawValue)
         }
         return reasons

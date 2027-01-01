@@ -65,7 +65,7 @@ final class DashboardHostTests: XCTestCase {
         let host = newHost(DashboardParts(), stats: FixedStats())
 
         XCTAssertEqual(host.features(), [])
-        XCTAssertEqual(host.unavailable(), [])
+        XCTAssertEqual(host.unavailable(), ["stats:off"])
         host.start()
         host.onWatch(31)
         XCTAssertEqual(timers, 0)
@@ -108,7 +108,7 @@ final class DashboardHostTests: XCTestCase {
         let host = newHost(DashboardParts(), stats: FixedStats())
 
         XCTAssertEqual(host.features(), ["developer"])
-        XCTAssertEqual(host.unavailable(), [])
+        XCTAssertEqual(host.unavailable(), ["stats:off"])
         host.onWatch(4 | 16)
         XCTAssertEqual(timers, 0)
         XCTAssertTrue(sent.isEmpty)
