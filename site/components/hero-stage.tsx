@@ -68,7 +68,7 @@ export function HeroStage({
     <div>
       {/* A picture of two devices, so it does not mirror in right-to-left languages. */}
       <div dir="ltr" data-stage className="relative md:pb-10">
-        <div aria-hidden className="-ml-[28%] w-[124%] md:ml-0 md:w-[88%]">
+        <div aria-hidden className="-ml-[12%] w-[124%] md:ml-0 md:w-[88%]">
           <div className="border-line bg-card shadow-lift mx-[4%] rounded-t-[var(--radius-panel)] border p-2 md:p-3">
             <div className="bg-band relative aspect-[16/10] overflow-hidden rounded-lg">
               <div className="bg-card shadow-card absolute top-[22%] left-[8%] h-[56%] w-[52%] rounded-lg">
@@ -111,7 +111,7 @@ export function HeroStage({
 
         <div
           ref={phone}
-          className="shadow-lift relative -mt-36 mr-1 ml-auto w-[62%] max-w-64 rounded-[27px] md:absolute md:right-0 md:bottom-0 md:mt-0 md:w-[25%] md:max-w-[17rem]"
+          className="shadow-lift relative mx-auto -mt-24 w-[62%] max-w-64 rounded-[27px] md:absolute md:right-0 md:bottom-0 md:mx-0 md:mt-0 md:w-[25%] md:max-w-[17rem]"
         >
           {children}
           <div

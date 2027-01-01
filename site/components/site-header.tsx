@@ -101,7 +101,10 @@ export function SiteHeader({
         >
           <Link
             href={home}
-            className="flex min-h-11 items-center gap-2 rounded-lg text-xl font-black min-[360px]:text-2xl tracking-[-0.01em]"
+            className={cn(
+              "flex min-h-11 items-center gap-2 rounded-lg text-xl font-black tracking-[-0.01em]",
+              !docs && "min-[360px]:text-2xl",
+            )}
           >
             <EdgepadLogo className="size-7 shrink-0" />
             <span translate="no">Edgepad</span>

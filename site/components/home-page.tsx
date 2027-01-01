@@ -102,7 +102,7 @@ const FEATURES = [
   { id: "laptopCamera", Icon: Video, core: false },
 ] as const;
 
-const FILE_LINK = "font-bold underline break-all";
+const FILE_LINK = "font-bold underline break-words";
 
 const STEPS = ["pair", "send", "report"] as const;
 
@@ -559,7 +559,7 @@ export function HomePage({ lang }: { lang: Lang }) {
                 ))}
               </dl>
 
-              <p className="text-dim border-line max-w-[68ch] border-t pt-4 text-sm leading-relaxed">
+              <p className="text-dim border-line border-t pt-4 text-sm leading-relaxed">
                 {t["proof.conditions"]}
               </p>
             </Reveal>
