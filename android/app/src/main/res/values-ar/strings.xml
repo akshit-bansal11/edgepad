@@ -312,6 +312,7 @@
   <string name="settings_surface">سطح التحكم</string>
   <string name="settings_controls">لون عناصر التحكم</string>
   <string name="settings_system">الإعدادات</string>
+  <string name="settings_all">كل الإعدادات</string>
   <string name="updates_title">التحديثات</string>
   <string name="updates_notice_text">المس لإنهاء تحديث Edgepad</string>
   <string name="updates_auto">التحقق من التحديثات يوميًا</string>

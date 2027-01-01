@@ -3,7 +3,9 @@ package me.akshitbansal.edgepad
 import me.akshitbansal.edgepad.MainActivity.Screen
 import me.akshitbansal.edgepad.screens.SettingPage
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SettingsNavTest {
@@ -43,6 +45,15 @@ class SettingsNavTest {
                 Screen.SECOND_SCREEN to Screen.SETTINGS_SHARING,
             )
         Screen.entries.forEach { assertEquals(it.name, own[it] ?: Screen.SETTINGS, settingsFor(it)) }
+    }
+
+    @Test
+    fun everyScreensOwnPageEndsInAllSettings() {
+        Screen.entries.map { settingsFor(it) }.filter { it != Screen.SETTINGS }.forEach {
+            assertTrue(it.name, offersAllSettings(it, it))
+            assertFalse(it.name, offersAllSettings(it, null))
+        }
+        assertFalse(offersAllSettings(Screen.SETTINGS, null))
     }
 
     @Test

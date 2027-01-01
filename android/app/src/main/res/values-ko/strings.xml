@@ -273,6 +273,7 @@
   <string name="settings_surface">조작 화면</string>
   <string name="settings_controls">컨트롤 색상</string>
   <string name="settings_system">설정</string>
+  <string name="settings_all">모든 설정</string>
   <string name="updates_title">업데이트</string>
   <string name="updates_notice_text">탭해서 Edgepad 업데이트를 마무리하세요</string>
   <string name="updates_auto">매일 업데이트 확인</string>

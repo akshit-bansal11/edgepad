@@ -284,6 +284,7 @@
   <string name="settings_surface">Kumanda alanı</string>
   <string name="settings_controls">Kontrol rengi</string>
   <string name="settings_system">Ayarlar</string>
+  <string name="settings_all">Tüm ayarlar</string>
   <string name="updates_title">Güncellemeler</string>
   <string name="updates_notice_text">Edgepad güncellemesini tamamlamak için dokunun</string>
   <string name="updates_auto">Güncellemeleri günlük denetle</string>

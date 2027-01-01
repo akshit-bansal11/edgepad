@@ -283,6 +283,7 @@
   <string name="settings_surface">操作画面</string>
   <string name="settings_controls">操作部の色</string>
   <string name="settings_system">設定</string>
+  <string name="settings_all">すべての設定</string>
   <string name="updates_title">アップデート</string>
   <string name="updates_notice_text">タップするとEdgepadのアップデートを完了します</string>
   <string name="updates_auto">アップデートを毎日確認</string>

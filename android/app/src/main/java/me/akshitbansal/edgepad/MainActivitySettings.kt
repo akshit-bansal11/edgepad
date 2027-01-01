@@ -39,6 +39,15 @@ internal fun MainActivity.openSettings(
     goTo(page)
 }
 
+/** Settings itself, from the foot of a screen's own page: Back from it still returns to that screen. */
+private fun MainActivity.openAllSettings() {
+    ownPage = null
+    childFrom = null
+    searches.clear()
+    settingsHub.forEach { ui.forgetScroll(it.name) }
+    goTo(Screen.SETTINGS)
+}
+
 /** Opens a screen under Settings, its search empty. Back returns to the page of the row or result that opened it. */
 internal fun MainActivity.openSettingsPage(target: Screen) {
     childFrom = screen.takeIf { inSettings(it) }
@@ -259,12 +268,21 @@ private fun MainActivity.searchedPage(
     fill: Column.() -> Unit,
 ): View {
     val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-    Column(ui, list).fill()
+
+    fun draw() {
+        Column(ui, list).apply {
+            fill()
+            if (offersAllSettings(screenOf(page), ownPage)) {
+                card(Space.XL) { add(ui.link(ui.string(R.string.settings_all), null, { openAllSettings() })) }
+            }
+        }
+    }
+    draw()
     val bar = ui.bar("", { navigateBack() }, backLabel = ui.string(R.string.settings_system))
     val search =
         settingsSearch(screenOf(page)) {
             list.removeAllViews()
-            Column(ui, list).fill()
+            draw()
         }
     return SettingsScreen.searched(ui, bar, title, list, search)
 }

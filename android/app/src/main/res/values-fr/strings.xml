@@ -294,6 +294,7 @@
   <string name="settings_surface">Écran principal</string>
   <string name="settings_controls">Couleur des règles</string>
   <string name="settings_system">Paramètres</string>
+  <string name="settings_all">Tous les paramètres</string>
   <string name="updates_title">Mises à jour</string>
   <string name="updates_notice_text">Touchez pour terminer la mise à jour d’Edgepad</string>
   <string name="updates_auto">Rechercher les mises à jour chaque jour</string>

@@ -300,6 +300,7 @@
   <string name="settings_surface">Пульт</string>
   <string name="settings_controls">Цвет элементов</string>
   <string name="settings_system">Настройки</string>
+  <string name="settings_all">Все настройки</string>
   <string name="updates_title">Обновления</string>
   <string name="updates_notice_text">Нажмите, чтобы завершить обновление Edgepad</string>
   <string name="updates_auto">Проверять обновления ежедневно</string>

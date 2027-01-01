@@ -294,6 +294,7 @@
   <string name="settings_surface">Surface</string>
   <string name="settings_controls">Control colour</string>
   <string name="settings_system">Settings</string>
+  <string name="settings_all">All settings</string>
   <string name="updates_title">Updates</string>
   <string name="updates_notice_text">Tap to finish updating Edgepad</string>
   <string name="updates_auto">Check for updates daily</string>

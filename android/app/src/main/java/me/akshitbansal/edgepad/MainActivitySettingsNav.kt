@@ -28,6 +28,12 @@ internal fun screenOf(page: SettingPage): Screen =
         SettingPage.ABOUT -> Screen.SETTINGS_ABOUT
     }
 
+/** Whether [page] ends in All settings: it was opened by a screen's own settings button, which [ownPage] names. */
+internal fun offersAllSettings(
+    page: Screen,
+    ownPage: Screen?,
+): Boolean = page == ownPage && page != Screen.SETTINGS
+
 /** What the settings button on [screen] opens: that screen's own page, or Settings when it has none. */
 internal fun settingsFor(screen: Screen): Screen =
     when (screen) {

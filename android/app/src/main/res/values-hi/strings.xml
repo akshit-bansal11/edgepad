@@ -287,6 +287,7 @@
   <string name="settings_surface">कंट्रोल स्क्रीन</string>
   <string name="settings_controls">कंट्रोल का रंग</string>
   <string name="settings_system">सेटिंग्स</string>
+  <string name="settings_all">सभी सेटिंग</string>
   <string name="updates_title">अपडेट</string>
   <string name="updates_notice_text">Edgepad का अपडेट पूरा करने के लिए टैप करें</string>
   <string name="updates_auto">रोज़ अपडेट जांचें</string>

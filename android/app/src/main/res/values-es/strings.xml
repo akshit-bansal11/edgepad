@@ -294,6 +294,7 @@
   <string name="settings_surface">Superficie</string>
   <string name="settings_controls">Color de los controles</string>
   <string name="settings_system">Configuración</string>
+  <string name="settings_all">Todos los ajustes</string>
   <string name="updates_title">Actualizaciones</string>
   <string name="updates_notice_text">Toca para terminar de actualizar Edgepad</string>
   <string name="updates_auto">Buscar actualizaciones a diario</string>
