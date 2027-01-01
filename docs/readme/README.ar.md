@@ -505,5 +505,4 @@ pwsh scripts/check.ps1 -Ci              # what CI runs: fails on unformatted cod
 </div>
 
 </details>
-</div>
 
