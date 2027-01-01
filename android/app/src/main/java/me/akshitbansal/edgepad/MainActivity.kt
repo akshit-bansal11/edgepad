@@ -303,7 +303,7 @@ class MainActivity :
     /** What Settings' status card was drawn from: the connected laptops' ids, then how many the phone knows. */
     internal var settingsDrawn: Pair<List<String>, Int>? = null
 
-    internal fun settingsKey() = manager.laptops.filter { it.connected }.map { it.id } to manager.laptops.size
+    internal fun settingsKey() = manager.laptops.filter { it.connected }.map { it.id } to knownLaptopCount()
 
     /** The Presenter screen while it is the screen: the volume keys step its slides, and only while it is. */
     internal var presenter: PresenterScreen? = null

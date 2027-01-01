@@ -7,6 +7,8 @@ import android.widget.LinearLayout
 import me.akshitbansal.edgepad.MainActivity.Companion.settingsHub
 import me.akshitbansal.edgepad.MainActivity.PageSearch
 import me.akshitbansal.edgepad.MainActivity.Screen
+import me.akshitbansal.edgepad.link.laptopRows
+import me.akshitbansal.edgepad.link.mergedRows
 import me.akshitbansal.edgepad.screens.AppearanceScreen
 import me.akshitbansal.edgepad.screens.Column
 import me.akshitbansal.edgepad.screens.SettingDef
@@ -150,9 +152,13 @@ internal fun MainActivity.openDevicesFromSettings() {
     goTo(Screen.PAIRING)
 }
 
+/** The number of distinct laptops the phone knows, matching Devices' merged rows. */
+internal fun MainActivity.knownLaptopCount(): Int =
+    mergedRows(laptopRows(saved, manager.laptops, emptyList(), emptyList()), manager.selected).size
+
 /** The number of laptops the phone knows, for the Devices row. */
 internal fun MainActivity.laptopCount(): String? =
-    SettingsStatus.count(manager.laptops.size)?.let {
+    SettingsStatus.count(knownLaptopCount())?.let {
         resources.getQuantityString(R.plurals.settings_laptops_count, it, it)
     }
 
