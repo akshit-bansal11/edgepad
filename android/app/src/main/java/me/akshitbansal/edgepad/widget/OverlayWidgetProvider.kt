@@ -6,10 +6,8 @@ import android.appwidget.AppWidgetProvider
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
-import android.os.Build
 import android.os.Bundle
 import android.text.format.DateFormat
-import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
 import me.akshitbansal.edgepad.R
@@ -23,6 +21,26 @@ import me.akshitbansal.edgepad.surface.Overlay
 import me.akshitbansal.edgepad.surface.OverlayLook
 import me.akshitbansal.edgepad.surface.OverlayPart
 import me.akshitbansal.edgepad.surface.Seek
+import kotlin.math.roundToInt
+
+/**
+ * The padding in px (left, top, right, bottom) that leaves a box over the rectangle at [at] of [rects], each a fraction
+ * of a [widthDp] by [heightDp] widget; null for an empty rectangle. Padding is how a tap target is placed: a
+ * RemoteViews can set it on every Android the app runs on, which it cannot do with a view's size and margins.
+ */
+internal fun tapPadding(
+    rects: FloatArray,
+    at: Int,
+    widthDp: Float,
+    heightDp: Float,
+    density: Float,
+): IntArray? {
+    val (left, top, right, bottom) = rects.copyOfRange(at, at + 4)
+    if ((right - left) * widthDp <= 0f || (bottom - top) * heightDp <= 0f) return null
+
+    fun px(dp: Float) = (dp * density).roundToInt().coerceAtLeast(0)
+    return intArrayOf(px(left * widthDp), px(top * heightDp), px((1f - right) * widthDp), px((1f - bottom) * heightDp))
+}
 
 /**
  * A home-screen widget of one [overlay]. The clock is the launcher's own clock text; every other overlay is one picture
@@ -91,13 +109,14 @@ abstract class OverlayWidgetProvider(
 
     /** Media buttons' five tap targets, in [OverlayBitmapRenderer.tapRects]' order, and what each sends. */
     private enum class Tap(
+        val box: Int,
         val view: Int,
     ) {
-        SEEK_BACK(R.id.tap_seek_back),
-        PREVIOUS(R.id.tap_previous),
-        PLAY(R.id.tap_play),
-        NEXT(R.id.tap_next),
-        SEEK_FORWARD(R.id.tap_seek_forward),
+        SEEK_BACK(R.id.tap_seek_back_box, R.id.tap_seek_back),
+        PREVIOUS(R.id.tap_previous_box, R.id.tap_previous),
+        PLAY(R.id.tap_play_box, R.id.tap_play),
+        NEXT(R.id.tap_next_box, R.id.tap_next),
+        SEEK_FORWARD(R.id.tap_seek_forward_box, R.id.tap_seek_forward),
         ;
 
         val action = "me.akshitbansal.edgepad.widget.TAP_$name"
@@ -140,24 +159,16 @@ abstract class OverlayWidgetProvider(
             OverlayBitmapRenderer.tapRects(look, widthDp, heightDp, rects)
             // ponytail: placed for the size the hub drew at; a launcher that stretches the widget otherwise shifts the
             // picture (fitCenter) and not the targets. Place by the real size if launchers prove it matters.
+            val density = context.resources.displayMetrics.density
             for (tap in Tap.entries) {
-                val at = tap.ordinal * RECT
-                val w = (rects[at + 2] - rects[at]) * widthDp
-                val h = (rects[at + RECT - 1] - rects[at + 1]) * heightDp
-                if (w <= 0f || h <= 0f) {
-                    views.setViewVisibility(tap.view, View.GONE)
+                val padding = tapPadding(rects, tap.ordinal * RECT, widthDp, heightDp, density)
+                if (padding == null) {
+                    views.setViewVisibility(tap.box, View.GONE)
                     continue
                 }
-                val dp = TypedValue.COMPLEX_UNIT_DIP
-                views.setViewVisibility(tap.view, View.VISIBLE)
-                // Setting a view's size and margins from the app is Android 12's. Below it the widget
-                // receivers are turned off in the manifest, so the taps are never laid out there.
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                    views.setViewLayoutMargin(tap.view, RemoteViews.MARGIN_START, rects[at] * widthDp, dp)
-                    views.setViewLayoutMargin(tap.view, RemoteViews.MARGIN_TOP, rects[at + 1] * heightDp, dp)
-                    views.setViewLayoutWidth(tap.view, w, dp)
-                    views.setViewLayoutHeight(tap.view, h, dp)
-                }
+                views.setViewVisibility(tap.box, View.VISIBLE)
+                val (left, top, right, bottom) = padding
+                views.setViewPadding(tap.box, left, top, right, bottom)
                 views.setOnClickPendingIntent(tap.view, if (linked) send(context, tap) else open)
             }
             return views
