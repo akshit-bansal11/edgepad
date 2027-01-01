@@ -289,7 +289,7 @@
   <string name="updates_auto">每天检查更新</string>
   <string name="updates_checking">正在检查…</string>
   <string name="updates_failed">无法连接 GitHub</string>
-  <string name="updates_problem">更新失败</string>
+  <string name="updates_problem">更新失败。点按查看原因。</string>
   <string name="updates_release_page">发布页面</string>
   <string name="updates_open_settings">打开 Android 设置</string>
   <string name="updates_try_again">重试</string>
@@ -618,7 +618,6 @@
   </plurals>
   <string name="notify_channel">笔记本通知</string>
   <string name="notify_setting">显示笔记本通知</string>
-  <string name="notify_setting_hint">笔记本通知需要在笔记本的 Edgepad 菜单中打开同一开关。</string>
   <string name="notify_blocked">Android 正在阻止通知。点按即可允许。</string>
   <string name="phone_notify_setting">将手机通知发送到笔记本</string>
   <string name="phone_notify_access">Edgepad 需要通知使用权；如果 Android 阻止，请在 Edgepad 的应用信息页点按 ⋮，然后选择“允许受限制的设置”。</string>

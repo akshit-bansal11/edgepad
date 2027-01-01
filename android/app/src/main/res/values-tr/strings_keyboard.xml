@@ -2,6 +2,7 @@
 <resources>
   <string name="keyboard_title">Klavye</string>
   <string name="keyboard_type_text">Metin yaz</string>
+  <string name="keyboard_type_hint">Örneğin: 5\'te görüşürüz</string>
   <string name="keyboard_type_send">Yaz</string>
   <string name="keyboard_dictate">Konuş</string>
   <string name="back_to_surface">Kontroller</string>

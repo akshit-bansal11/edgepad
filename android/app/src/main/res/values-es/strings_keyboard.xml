@@ -2,6 +2,7 @@
 <resources>
   <string name="keyboard_title">Teclado</string>
   <string name="keyboard_type_text">Escribir texto</string>
+  <string name="keyboard_type_hint">Por ejemplo: nos vemos a las 5</string>
   <string name="keyboard_type_send">Escribir</string>
   <string name="keyboard_dictate">Hablar</string>
   <!-- The back links: the macros go back to the surface, the keyboard to Controls. -->

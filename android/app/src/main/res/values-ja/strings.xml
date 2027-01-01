@@ -290,7 +290,7 @@
   <string name="updates_auto">アップデートを毎日確認</string>
   <string name="updates_checking">確認中…</string>
   <string name="updates_failed">GitHubに接続できませんでした</string>
-  <string name="updates_problem">アップデートに失敗しました</string>
+  <string name="updates_problem">アップデートに失敗しました。タップして理由を確認してください。</string>
   <string name="updates_release_page">リリースページ</string>
   <string name="updates_open_settings">Androidの設定を開く</string>
   <string name="updates_try_again">もう一度試す</string>
@@ -621,7 +621,6 @@
   </plurals>
   <string name="notify_channel">ノートPCの通知</string>
   <string name="notify_setting">ノートPCの通知を表示</string>
-  <string name="notify_setting_hint">ノートPCの通知には、ノートPCのEdgepadメニューでも同じスイッチをオンにする必要があります。</string>
   <string name="notify_blocked">Android が通知をブロックしています。タップして許可してください。</string>
   <string name="phone_notify_setting">スマホの通知をノートPCに送る</string>
   <string name="phone_notify_access">Edgepadには通知へのアクセスが必要で、Androidにブロックされた場合はEdgepadのアプリ情報で⋮をタップし「制限付き設定を許可」を選びます。</string>

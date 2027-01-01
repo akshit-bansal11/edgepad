@@ -2,6 +2,7 @@
 <resources>
   <string name="keyboard_title">لوحة المفاتيح</string>
   <string name="keyboard_type_text">كتابة نص</string>
+  <string name="keyboard_type_hint">مثلاً: أراك الساعة 5</string>
   <string name="keyboard_type_send">كتابة</string>
   <string name="keyboard_dictate">تحدّث</string>
   <!-- The back links: the macros go back to the surface, the keyboard to Controls. -->

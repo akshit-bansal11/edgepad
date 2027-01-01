@@ -7,6 +7,7 @@ import android.view.Gravity
 import android.view.View
 import android.view.ViewTreeObserver
 import android.view.WindowManager
+import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
 import android.widget.LinearLayout
@@ -29,10 +30,15 @@ fun askText(
 ) {
     val field =
         EditText(context).apply {
-            hint = context.getString(R.string.keyboard_type_text)
+            hint = context.getString(R.string.keyboard_type_hint)
             importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO
+            // Sideways, keep the keyboard beside the dialog instead of replacing it with a full-screen editor.
+            imeOptions =
+                EditorInfo.IME_ACTION_DONE or
+                    EditorInfo.IME_FLAG_NO_EXTRACT_UI or
+                    EditorInfo.IME_FLAG_NO_FULLSCREEN
             val pad = (Space.L * resources.displayMetrics.density).toInt()
-            setPadding(pad, pad, pad, pad)
+            setPaddingRelative(paddingStart, pad, paddingEnd, pad)
             // ANDU-13: a half-typed text comes back after a rotation closed the box, which presses neither button.
             setText(TextDraft.text)
             setSelection(text.length)
@@ -43,6 +49,14 @@ fun askText(
     val row =
         LinearLayout(context).apply {
             gravity = Gravity.CENTER_VERTICAL
+            // The dialog title sits at 24dp; subtract the field's own inner inset so the text starts under it.
+            val edge = (Space.XL * resources.displayMetrics.density).toInt()
+            setPaddingRelative(
+                (edge - field.paddingStart).coerceAtLeast(0),
+                0,
+                (edge - field.paddingEnd).coerceAtLeast(0),
+                0,
+            )
             addView(field, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
             if (Dictation.available(context)) {
                 val side = (Space.TOUCH * resources.displayMetrics.density).toInt()

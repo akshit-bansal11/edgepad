@@ -291,7 +291,7 @@
   <string name="updates_auto">Güncellemeleri günlük denetle</string>
   <string name="updates_checking">Denetleniyor…</string>
   <string name="updates_failed">GitHub’a ulaşılamadı</string>
-  <string name="updates_problem">Güncelleme başarısız</string>
+  <string name="updates_problem">Güncelleme başarısız. Nedenini görmek için dokunun.</string>
   <string name="updates_release_page">Sürüm sayfası</string>
   <string name="updates_open_settings">Android ayarlarını aç</string>
   <string name="updates_try_again">Tekrar dene</string>
@@ -629,7 +629,6 @@
   </plurals>
   <string name="notify_channel">Dizüstü bildirimleri</string>
   <string name="notify_setting">Dizüstü bildirimlerini göster</string>
-  <string name="notify_setting_hint">Dizüstü bildirimleri için dizüstündeki Edgepad menüsünde de aynı anahtarın açık olması gerekir.</string>
   <string name="notify_blocked">Android bildirimleri engelliyor. İzin vermek için dokunun.</string>
   <string name="phone_notify_setting">Telefon bildirimlerini dizüstüne gönder</string>
   <string name="phone_notify_access">Edgepad’in bildirim erişimine ihtiyacı var; Android engellerse Edgepad’in uygulama bilgileri sayfasında ⋮ simgesine dokunup Kısıtlanmış ayarlara izin ver’i seçin.</string>

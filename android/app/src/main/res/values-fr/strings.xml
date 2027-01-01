@@ -301,7 +301,7 @@
   <string name="updates_auto">Rechercher les mises à jour chaque jour</string>
   <string name="updates_checking">Vérification…</string>
   <string name="updates_failed">Impossible de joindre GitHub</string>
-  <string name="updates_problem">Échec de la mise à jour</string>
+  <string name="updates_problem">Échec de la mise à jour. Touchez pour voir pourquoi.</string>
   <string name="updates_release_page">Page de la version</string>
   <string name="updates_open_settings">Ouvrir les paramètres Android</string>
   <string name="updates_try_again">Réessayer</string>
@@ -652,7 +652,6 @@
   </plurals>
   <string name="notify_channel">Notifications de l’ordinateur</string>
   <string name="notify_setting">Afficher les notifications de l’ordinateur</string>
-  <string name="notify_setting_hint">Les notifications de l’ordinateur nécessitent le même réglage activé dans le menu Edgepad de l’ordinateur.</string>
   <string name="notify_blocked">Android bloque les notifications. Touchez pour les autoriser.</string>
   <string name="phone_notify_setting">Envoyer les notifications du téléphone à l’ordinateur</string>
   <string name="phone_notify_access">Edgepad a besoin de l’accès aux notifications ; si Android le bloque, touchez ⋮ dans les infos de l’appli Edgepad et choisissez Autoriser les paramètres restreints.</string>

@@ -2,6 +2,7 @@
 <resources>
   <string name="keyboard_title">键盘</string>
   <string name="keyboard_type_text">输入文字</string>
+  <string name="keyboard_type_hint">例如：5点见</string>
   <string name="keyboard_type_send">输入</string>
   <string name="keyboard_dictate">语音输入</string>
   <!-- The back links: the macros go back to the surface, the keyboard to Controls. -->

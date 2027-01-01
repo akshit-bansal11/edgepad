@@ -2,6 +2,7 @@
 <resources>
   <string name="keyboard_title">キーボード</string>
   <string name="keyboard_type_text">テキストを入力</string>
+  <string name="keyboard_type_hint">例: 5時に会いましょう</string>
   <string name="keyboard_type_send">入力</string>
   <string name="keyboard_dictate">音声入力</string>
   <!-- The back links: the macros go back to the surface, the keyboard to Controls. -->

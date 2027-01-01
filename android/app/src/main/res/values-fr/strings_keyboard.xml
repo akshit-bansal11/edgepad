@@ -2,6 +2,7 @@
 <resources>
   <string name="keyboard_title">Clavier</string>
   <string name="keyboard_type_text">Saisir du texte</string>
+  <string name="keyboard_type_hint">Par exemple : on se voit à 5 h</string>
   <string name="keyboard_type_send">Saisir</string>
   <string name="keyboard_dictate">Dicter</string>
   <!-- The back links: the macros go back to the surface, the keyboard to Controls. -->

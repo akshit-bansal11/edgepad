@@ -301,7 +301,7 @@
   <string name="updates_auto">Verificar atualizações diariamente</string>
   <string name="updates_checking">Verificando…</string>
   <string name="updates_failed">Não foi possível acessar o GitHub</string>
-  <string name="updates_problem">Falha na atualização</string>
+  <string name="updates_problem">Falha na atualização. Toque para ver o motivo.</string>
   <string name="updates_release_page">Página da versão</string>
   <string name="updates_open_settings">Abrir configurações do Android</string>
   <string name="updates_try_again">Tentar de novo</string>
@@ -652,7 +652,6 @@
   </plurals>
   <string name="notify_channel">Notificações do notebook</string>
   <string name="notify_setting">Mostrar notificações do notebook</string>
-  <string name="notify_setting_hint">As notificações do notebook exigem a mesma chave ativada no menu do Edgepad no notebook.</string>
   <string name="notify_blocked">O Android está bloqueando as notificações. Toque para permitir.</string>
   <string name="phone_notify_setting">Enviar notificações do celular para o notebook</string>
   <string name="phone_notify_access">O Edgepad precisa de acesso às notificações; se o Android bloquear, toque em ⋮ nas informações do app Edgepad e escolha Permitir configurações restritas.</string>

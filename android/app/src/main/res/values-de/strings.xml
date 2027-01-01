@@ -294,7 +294,7 @@
   <string name="updates_auto">Täglich nach Updates suchen</string>
   <string name="updates_checking">Prüfe…</string>
   <string name="updates_failed">GitHub nicht erreichbar</string>
-  <string name="updates_problem">Update fehlgeschlagen</string>
+  <string name="updates_problem">Update fehlgeschlagen. Tippe, um zu sehen, warum.</string>
   <string name="updates_release_page">Release-Seite</string>
   <string name="updates_open_settings">Android-Einstellungen öffnen</string>
   <string name="updates_try_again">Erneut versuchen</string>
@@ -633,7 +633,6 @@
   </plurals>
   <string name="notify_channel">Laptop-Benachrichtigungen</string>
   <string name="notify_setting">Laptop-Benachrichtigungen anzeigen</string>
-  <string name="notify_setting_hint">Laptop-Benachrichtigungen brauchen denselben Schalter im Edgepad-Menü des Laptops.</string>
   <string name="notify_blocked">Android blockiert Benachrichtigungen. Zum Zulassen tippen.</string>
   <string name="phone_notify_setting">Handy-Benachrichtigungen an Laptop senden</string>
   <string name="phone_notify_access">Edgepad braucht Benachrichtigungszugriff; wenn Android ihn sperrt, tippe in den App-Infos von Edgepad auf ⋮ und wähle „Eingeschränkte Einstellungen zulassen“.</string>
