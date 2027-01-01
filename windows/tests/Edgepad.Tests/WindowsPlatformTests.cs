@@ -267,6 +267,12 @@ public sealed class WindowsPlatformTests : IDisposable
     }
 
     [Theory]
+    [InlineData(19045, Keys.A)]
+    [InlineData(22000, Keys.N)]
+    public void NotificationsIsThatWindowssOwnShortcut(int build, Keys key) =>
+        Assert.Equal(new[] { Keys.LWin, key }, WindowsPlatform.NotificationChord(build));
+
+    [Theory]
     [InlineData((byte)ActionId.CaptureRegion, 19045, new[] { Keys.LWin, Keys.ShiftKey, Keys.S })]
     [InlineData((byte)ActionId.CaptureRegion, 22631, new[] { Keys.LWin, Keys.ShiftKey, Keys.S })]
     [InlineData((byte)ActionId.CaptureScreen, 19045, new[] { Keys.PrintScreen })]

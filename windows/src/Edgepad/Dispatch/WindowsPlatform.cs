@@ -137,7 +137,7 @@ internal sealed class WindowsPlatform(
                 input.Chord(Keys.LWin, Keys.S);
                 return true;
             case ActionId.Notifications:
-                input.Chord(Keys.LWin, Keys.N);
+                input.Chord(NotificationChord(Build));
                 return true;
             case ActionId.DesktopLeft:
                 input.Chord(Keys.LWin, Keys.ControlKey, Keys.Left);
@@ -232,6 +232,9 @@ internal sealed class WindowsPlatform(
 
     /// <summary>The one choice between Windows 10's shortcuts and Windows 11's, by build number.</summary>
     internal static bool IsWindows11(int build) => build >= 22000;
+
+    // Win+N is Windows 11's; Windows 10's action centre is Win+A.
+    internal static Keys[] NotificationChord(int build) => [Keys.LWin, IsWindows11(build) ? Keys.N : Keys.A];
 
     /// <summary>
     /// The keys each capture action presses, apart from the injector so a test can read the table without

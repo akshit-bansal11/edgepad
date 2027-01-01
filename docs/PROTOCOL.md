@@ -117,7 +117,7 @@ The laptop deletes its copy only after a FILE_RESULT of 0 that arrives after its
 | TASK_VIEW | 20 | Win+Tab |
 | SHOW_DESKTOP | 21 | Win+D |
 | SEARCH | 22 | Win+S |
-| NOTIFICATIONS | 23 | Win+N |
+| NOTIFICATIONS | 23 | Win+N; Windows 10: Win+A |
 | DESKTOP_LEFT | 24 | Win+Ctrl+Left |
 | DESKTOP_RIGHT | 25 | Win+Ctrl+Right |
 | APP_SWITCH_BEGIN | 26 | holds Alt and presses Tab; Alt stays down until APP_SWITCH_END or the session ends |
