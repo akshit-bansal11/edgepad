@@ -225,6 +225,7 @@
   <string name="dial_preview_description">Aperçu d’une règle d’angle à la taille choisie</string>
   <string name="keyboard_text_size">Taille du texte du clavier</string>
   <string name="control_color">Couleur des règles</string>
+  <string name="colour_unreadable">Trop peu visible sur ce fond : la couleur automatique est utilisée.</string>
   <string name="control_color_auto">Auto</string>
   <string name="control_color_custom">Personnalisée</string>
   <string name="background">Arrière-plan</string>

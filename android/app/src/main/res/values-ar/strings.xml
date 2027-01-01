@@ -240,6 +240,7 @@
   <string name="dial_preview_description">معاينة مقياس زاوية بالحجم المحدد</string>
   <string name="keyboard_text_size">حجم نص لوحة المفاتيح</string>
   <string name="control_color">لون عناصر التحكم</string>
+  <string name="colour_unreadable">غير واضح على هذه الخلفية، لذا يُستخدم اللون التلقائي.</string>
   <string name="control_color_auto">تلقائي</string>
   <string name="control_color_custom">مخصص</string>
   <string name="background">الخلفية</string>

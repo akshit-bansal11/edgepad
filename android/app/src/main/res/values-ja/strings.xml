@@ -216,6 +216,7 @@
   <string name="dial_preview_description">選んだサイズのコーナーダイヤルのプレビュー</string>
   <string name="keyboard_text_size">キーボードの文字サイズ</string>
   <string name="control_color">操作部の色</string>
+  <string name="colour_unreadable">この背景では見えにくいため、自動の色を使います。</string>
   <string name="control_color_auto">自動</string>
   <string name="control_color_custom">カスタム</string>
   <string name="background">背景</string>

@@ -43,6 +43,7 @@ import me.akshitbansal.edgepad.protocol.ActionId
 import me.akshitbansal.edgepad.protocol.ControlId
 import me.akshitbansal.edgepad.protocol.Feature
 import me.akshitbansal.edgepad.protocol.Frame
+import me.akshitbansal.edgepad.readsOn
 import me.akshitbansal.edgepad.screens.Carry
 import me.akshitbansal.edgepad.screens.askText
 import me.akshitbansal.edgepad.stateDescriptionCompat
@@ -256,7 +257,8 @@ class ControlSurface(
     internal val transportOn = settings.overlayOn(Overlay.TRANSPORT)
 
     // Drawn behind the trackpad; none are on until the user switches them on, and a pad that is only a pad has none.
-    internal val widgets = WidgetPainter(context, settings, ink, accent, !trackpadOnly, backdrop.isDark)
+    internal val widgets =
+        WidgetPainter(context, settings, ink, accent, !trackpadOnly, backdrop.isDark, backdrop.grounds)
 
     // Each media piece's own size, style and hidden parts, read once.
     internal val nowLook = settings.overlayLook(Overlay.NOW_PLAYING)
@@ -275,7 +277,7 @@ class ControlSurface(
             nowLook.scale,
             transportLook.scale,
             painter,
-        )
+        ).also { it.judgeOn(backdrop.grounds) }
 
     // Icons tinted once: the buttons in the dim ink. The painter holds the lock's accent copy, drawn on a
     // round accent tint whenever the pad is out of normal. Focus announces itself — the dials and the media are
@@ -1041,21 +1043,26 @@ enum class PadMode {
 /**
  * The colour the controls are drawn in over [backdrop], its dimmed forms, and the accent for what is live. On the
  * theme's own background they are the theme's; on a colour, gradient or image, whichever of white or black and of the
- * two themes' accents reads on it. A control colour the user chose is both ink and accent.
+ * two themes' accents reads on it. A control colour the user chose is both ink and accent, unless it is under 3:1
+ * against the background: then the automatic colours are drawn and the choice stays stored.
  */
 internal class SurfaceInks(
     palette: Palette,
     backdrop: Backdrop,
     control: Int?,
 ) {
+    private val chosen = control?.takeIf { readsOn(it, backdrop.grounds) }
+
+    /** Whether the user's own control colour is what is drawn. */
+    val custom = chosen != null
     val ink =
-        control ?: when {
+        chosen ?: when {
             backdrop.themed -> palette.ink
             backdrop.isDark -> Color.WHITE
             else -> Color.BLACK
         }
     val accent =
-        control ?: when {
+        chosen ?: when {
             backdrop.themed -> palette.accent
 
             // The palette holds only the theme in use; a colour, gradient or image picks by its own lightness.
@@ -1065,7 +1072,7 @@ internal class SurfaceInks(
         }
     val onAccent =
         when {
-            control != null -> if (backdrop.isDark) Color.BLACK else Color.WHITE
+            chosen != null -> if (backdrop.isDark) Color.BLACK else Color.WHITE
             backdrop.themed -> palette.onAccent
             backdrop.isDark -> ThemeColours.DARK_ON_ACCENT
             else -> Color.WHITE

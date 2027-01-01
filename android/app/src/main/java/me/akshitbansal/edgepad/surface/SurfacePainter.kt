@@ -191,6 +191,11 @@ class SurfacePainter(
     private val lockTint = withAlpha(accent, LOCK_TINT_ALPHA)
     private val lockIconOn = icon(context, R.drawable.ic_lock, accent)
 
+    /** What is behind the media pieces, for the colours a look picked (see [TileKit.grounds]). */
+    fun judgeOn(grounds: IntArray) {
+        kit.grounds = grounds
+    }
+
     /** New sizes for the two media pieces, so an editor resizes them live; the icons stay decoded. */
     fun setScales(
         now: Float,

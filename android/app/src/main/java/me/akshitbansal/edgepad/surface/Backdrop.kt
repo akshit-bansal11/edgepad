@@ -3,6 +3,7 @@ package me.akshitbansal.edgepad.surface
 import android.content.res.Resources
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.ImageDecoder
 import android.graphics.LinearGradient
 import android.graphics.Paint
@@ -197,6 +198,34 @@ class Backdrop(
 
     /** Whether this is the theme's own background, which the theme's own ink and accent are made for. */
     val themed: Boolean get() = kind == Settings.Background.THEME
+
+    /**
+     * The colours a control's colour is judged against: the plain colour, both ends of a gradient, and for a picture,
+     * whose pixels vary, black or white by how dark it proved. A pattern is left out.
+     */
+    val grounds: IntArray
+        get() =
+            when (kind) {
+                Settings.Background.THEME -> {
+                    intArrayOf(themeColor)
+                }
+
+                Settings.Background.COLOR -> {
+                    intArrayOf(color)
+                }
+
+                Settings.Background.GRADIENT -> {
+                    intArrayOf(color, gradientEnd)
+                }
+
+                Settings.Background.IMAGE -> {
+                    if (!settings.backgroundImage.isFile) {
+                        intArrayOf(themeColor)
+                    } else {
+                        intArrayOf(if (imageDark) Color.BLACK else Color.WHITE)
+                    }
+                }
+            }
 
     /** Whether text and controls drawn over this read best in a light colour. */
     val isDark: Boolean

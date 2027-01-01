@@ -159,7 +159,7 @@ class OverlayBitmapRenderer(
         label.typeface = Type.face
         val l = look
         if (l.overlay.widget != null) {
-            widgets = WidgetPainter.single(context, l, palette.ink, palette.accent)
+            widgets = WidgetPainter.single(context, l, palette.ink, palette.accent, palette.card)
             media = null
         } else {
             widgets = null
@@ -178,6 +178,7 @@ class OverlayBitmapRenderer(
                 ).also {
                     val settings = Settings(context)
                     it.setSeekSeconds(settings.seekBack, settings.seekForward)
+                    it.judgeOn(intArrayOf(palette.card))
                 }
         }
     }

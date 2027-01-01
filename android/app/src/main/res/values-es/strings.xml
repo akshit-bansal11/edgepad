@@ -225,6 +225,7 @@
   <string name="dial_preview_description">Vista previa de una regla de esquina con el tamaño elegido</string>
   <string name="keyboard_text_size">Tamaño del texto del teclado</string>
   <string name="control_color">Color de los controles</string>
+  <string name="colour_unreadable">Apenas se ve sobre este fondo, así que se usa el color automático.</string>
   <string name="control_color_auto">Automático</string>
   <string name="control_color_custom">Personalizado</string>
   <string name="background">Fondo</string>

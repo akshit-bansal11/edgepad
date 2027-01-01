@@ -215,6 +215,7 @@
   <string name="dial_preview_description">所选大小的边角标尺预览</string>
   <string name="keyboard_text_size">键盘文字大小</string>
   <string name="control_color">控件颜色</string>
+  <string name="colour_unreadable">在此背景上看不清，因此使用自动颜色。</string>
   <string name="control_color_auto">自动</string>
   <string name="control_color_custom">自定义</string>
   <string name="background">背景</string>

@@ -225,6 +225,7 @@
   <string name="dial_preview_description">Prévia de uma régua de canto no tamanho escolhido</string>
   <string name="keyboard_text_size">Tamanho do texto do teclado</string>
   <string name="control_color">Cor dos controles</string>
+  <string name="colour_unreadable">Quase não aparece neste fundo, então a cor automática é usada.</string>
   <string name="control_color_auto">Automática</string>
   <string name="control_color_custom">Personalizada</string>
   <string name="background">Plano de fundo</string>

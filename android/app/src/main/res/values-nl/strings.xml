@@ -220,6 +220,7 @@
   <string name="dial_preview_description">Voorbeeld van een hoekregelaar op de gekozen grootte</string>
   <string name="keyboard_text_size">Tekstgrootte van toetsenbord</string>
   <string name="control_color">Kleur van bediening</string>
+  <string name="colour_unreadable">Slecht zichtbaar op deze achtergrond, dus de automatische kleur wordt gebruikt.</string>
   <string name="control_color_auto">Automatisch</string>
   <string name="control_color_custom">Eigen kleur</string>
   <string name="background">Achtergrond</string>

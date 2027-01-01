@@ -26,6 +26,7 @@ import me.akshitbansal.edgepad.setOverlayLayout
 import me.akshitbansal.edgepad.setOverlayOn
 import me.akshitbansal.edgepad.setOverlayScale
 import me.akshitbansal.edgepad.setOverlayStyle
+import me.akshitbansal.edgepad.surface.Backdrop
 import me.akshitbansal.edgepad.surface.Overlay
 import me.akshitbansal.edgepad.surface.OverlayCatalogue
 import me.akshitbansal.edgepad.surface.OverlayLook
@@ -210,7 +211,9 @@ internal class OverlayPanel {
         column.addView(title)
 
         val editor = LookEditor { next -> commitLook(settings, o, next) }
-        OverlayControls.fill(column, ui, item.look, editor, preview) { look ->
+        val density = ui.context.resources.displayMetrics.density
+        val grounds = Backdrop(settings, density, ui.palette.background).grounds
+        OverlayControls.fill(column, ui, item.look, editor, preview, grounds) { look ->
             item.look = look
             changed()
         }

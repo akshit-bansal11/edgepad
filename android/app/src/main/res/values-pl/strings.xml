@@ -230,6 +230,7 @@
   <string name="dial_preview_description">Podgląd suwaka w rogu w wybranym rozmiarze</string>
   <string name="keyboard_text_size">Rozmiar tekstu klawiatury</string>
   <string name="control_color">Kolor kontrolek</string>
+  <string name="colour_unreadable">Słabo widoczny na tym tle, więc używany jest kolor automatyczny.</string>
   <string name="control_color_auto">Automatyczny</string>
   <string name="control_color_custom">Własny</string>
   <string name="background">Tło</string>

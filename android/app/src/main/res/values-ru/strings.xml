@@ -230,6 +230,7 @@
   <string name="dial_preview_description">Предпросмотр угловой шкалы выбранного размера</string>
   <string name="keyboard_text_size">Размер текста клавиатуры</string>
   <string name="control_color">Цвет элементов</string>
+  <string name="colour_unreadable">Плохо виден на этом фоне, поэтому используется автоматический цвет.</string>
   <string name="control_color_auto">Авто</string>
   <string name="control_color_custom">Свой</string>
   <string name="background">Фон</string>
