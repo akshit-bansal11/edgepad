@@ -20,7 +20,8 @@
   <string name="sys_up">Upload</string>
   <string name="sys_free">%1$s livres</string>
   <string name="sys_nearly_full">Quase cheio</string>
-  <string name="sys_off">Ative as estatísticas do sistema no menu do Edgepad no seu notebook.</string>
+  <string name="sys_off">Ative no Edgepad no seu notebook: Integrações > Estatísticas…</string>
+  <string name="stats_off_surface">As estatísticas estão desativadas no notebook</string>
   <!-- Not translated: a dash in every locale. -->
   <string name="ai_win_week">Semana</string>
   <string name="ai_win_month">Mês</string>

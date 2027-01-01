@@ -20,7 +20,8 @@
   <string name="sys_up">Subida</string>
   <string name="sys_free">%1$s libres</string>
   <string name="sys_nearly_full">Casi lleno</string>
-  <string name="sys_off">Activa las estadísticas del sistema en el menú de Edgepad en tu portátil.</string>
+  <string name="sys_off">Actívalo en Edgepad en tu portátil: Integraciones > Estadísticas…</string>
+  <string name="stats_off_surface">Las estadísticas están desactivadas en tu portátil</string>
   <!-- Not translated: a dash in every locale. -->
   <string name="ai_win_week">Semana</string>
   <string name="ai_win_month">Mes</string>

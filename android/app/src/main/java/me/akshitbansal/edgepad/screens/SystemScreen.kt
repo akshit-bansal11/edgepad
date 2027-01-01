@@ -20,6 +20,7 @@ import me.akshitbansal.edgepad.link.StatsRing
 import me.akshitbansal.edgepad.link.StripKind
 import me.akshitbansal.edgepad.protocol.BatteryKind
 import me.akshitbansal.edgepad.protocol.Feature
+import me.akshitbansal.edgepad.protocol.UnavailableReason
 import me.akshitbansal.edgepad.surface.StatCards
 import me.akshitbansal.edgepad.surface.StatMetric
 import kotlin.math.ceil
@@ -82,6 +83,7 @@ class SystemScreen(
             listOf(
                 Feature.STATS in s.features,
                 Feature.NETINFO in s.features,
+                s.unavailable[Feature.STATS.token],
                 s.disks.map { it.label },
                 reported,
                 s.batteries,
@@ -97,7 +99,9 @@ class SystemScreen(
 
     private fun Column.render(s: LaptopState) {
         if (Feature.STATS !in s.features) {
-            card { body(ui.string(R.string.sys_off)).setPadding(0, ui.dp(Space.M), 0, ui.dp(Space.M)) }
+            val cannot = s.unavailable[Feature.STATS.token] == UnavailableReason.UNSUPPORTED
+            val why = if (cannot) R.string.unavailable_unsupported else R.string.sys_off
+            card { body(ui.string(why)).setPadding(0, ui.dp(Space.M), 0, ui.dp(Space.M)) }
             batteryCard(s)
             return
         }

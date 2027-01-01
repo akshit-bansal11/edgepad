@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.graphics.Canvas
+import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.RenderNode
 import android.os.Build
@@ -24,6 +25,7 @@ import me.akshitbansal.edgepad.link.StatsSample
 import me.akshitbansal.edgepad.overlayLook
 import me.akshitbansal.edgepad.protocol.AgentToken
 import me.akshitbansal.edgepad.protocol.Feature
+import me.akshitbansal.edgepad.protocol.UnavailableReason
 import me.akshitbansal.edgepad.screens.LimitWindowLabel
 import me.akshitbansal.edgepad.screens.words
 import me.akshitbansal.edgepad.widget
@@ -89,6 +91,13 @@ class WidgetPainter private constructor(
     private var seenFeatures: Set<Feature>? = null
     private var seenLimits: List<LimitEntry>? = null
     private var seenStats = -1
+    private var seenReasons: Map<String, UnavailableReason>? = null
+    private val notePaint =
+        TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = ink
+            alpha = NOTE_ALPHA
+            textAlign = Paint.Align.CENTER
+        }
     private var seenMinute = -1L
 
     // The laptop's state [update] last had, so the minute tick can count the AI reset down without a new message.
@@ -193,6 +202,7 @@ class WidgetPainter private constructor(
         seenFeatures = state.features
         seenLimits = state.limits
         seenStats = state.stats.version
+        seenReasons = state.unavailable
         seenMinute = minute
         kit.stats = state.stats
         var changed = false
@@ -216,14 +226,30 @@ class WidgetPainter private constructor(
         state.features === seenFeatures &&
             state.limits === seenLimits &&
             state.stats.version == seenStats &&
+            state.unavailable === seenReasons &&
             minute == seenMinute
 
     private fun system(
         slot: WidgetSlot,
         state: LaptopState,
     ): Boolean {
-        if (Feature.STATS !in state.features) return hide(slot)
+        if (Feature.STATS !in state.features) return without(slot, state)
         return cardsOf(slot, state.stats)
+    }
+
+    /** The line that stats are off on the laptop, when it said so; otherwise nothing. True when the picture changed. */
+    private fun without(
+        slot: WidgetSlot,
+        state: LaptopState,
+    ): Boolean {
+        // Connected is what having a reason means: a lost link clears them.
+        if (state.unavailable[Feature.STATS.token] != UnavailableReason.OFF) return hide(slot)
+        val line = context.getString(R.string.stats_off_surface)
+        val changed = slot.empty || slot.note != line
+        slot.empty = false
+        slot.note = line
+        slot.version = -1
+        return changed
     }
 
     /** Takes the percents of [s] for the cards. True when anything they draw changed, the graph included. */
@@ -254,7 +280,7 @@ class WidgetPainter private constructor(
         slot: WidgetSlot,
         state: LaptopState,
     ): Boolean {
-        if (Feature.STATS !in state.features) return hide(slot)
+        if (Feature.STATS !in state.features) return without(slot, state)
         return ratesOf(slot, state.stats)
     }
 
@@ -418,6 +444,7 @@ class WidgetPainter private constructor(
     private fun hide(slot: WidgetSlot): Boolean {
         val changed = !slot.empty
         slot.empty = true
+        slot.note = ""
         slot.version = -1
         for (row in slot.ai) {
             row.pct = -1
@@ -432,7 +459,10 @@ class WidgetPainter private constructor(
         secondary: String,
         compact: String,
     ): Boolean {
-        val changed = slot.empty || slot.primary != primary || slot.secondary != secondary || slot.compact != compact
+        val changed =
+            slot.empty || slot.note.isNotEmpty() || slot.primary != primary || slot.secondary != secondary ||
+                slot.compact != compact
+        slot.note = ""
         slot.empty = false
         slot.primary = primary
         slot.secondary = secondary
@@ -550,12 +580,27 @@ class WidgetPainter private constructor(
         for (slot in slots) paintSlot(canvas, slot)
     }
 
+    private fun paintNote(
+        canvas: Canvas,
+        box: RectF,
+        line: String,
+    ) {
+        notePaint.textSize = NOTE_SP * kit.density * kit.fontScale
+        val wide = notePaint.measureText(line)
+        if (wide > box.width()) notePaint.textSize *= box.width() / wide
+        canvas.drawText(line, box.centerX(), box.centerY(), notePaint)
+    }
+
     private fun paintSlot(
         canvas: Canvas,
         slot: WidgetSlot,
     ) {
         val box = slot.box
         if (box.isEmpty || slot.empty) return
+        if (slot.note.isNotEmpty()) {
+            paintNote(canvas, box, slot.note)
+            return
+        }
         val s = slot.drawScale
         if (s != 1f) {
             canvas.save()
@@ -663,6 +708,8 @@ class WidgetPainter private constructor(
             }
 
         private const val MS_PER_MIN = 60_000L
+        private const val NOTE_SP = 12f
+        private const val NOTE_ALPHA = 140
         private const val DATE_SKELETON = "EEEMMMd"
         private const val DATE_SHORT_SKELETON = "MMMd"
         private const val DATE_LONG_SKELETON = "MMMMd"

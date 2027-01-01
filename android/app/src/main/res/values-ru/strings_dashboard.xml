@@ -20,7 +20,8 @@
   <string name="sys_up">Отправка</string>
   <string name="sys_free">свободно: %1$s</string>
   <string name="sys_nearly_full">Почти заполнен</string>
-  <string name="sys_off">Включите статистику системы в меню Edgepad на ноутбуке.</string>
+  <string name="sys_off">Включите в Edgepad на ноутбуке: Интеграции > Статистика…</string>
+  <string name="stats_off_surface">Статистика выключена на ноутбуке</string>
   <!-- Not translated: a dash in every locale. -->
   <string name="ai_win_week">Неделя</string>
   <string name="ai_win_month">Месяц</string>

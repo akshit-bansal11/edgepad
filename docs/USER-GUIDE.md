@@ -210,7 +210,7 @@ Copy text or a picture, pull down the notification shade and tap **Send copied**
 
 #### Stats
 
-**Controls › Stats** is one page with a device dropdown listing your laptops and this phone. It shows device info, processor, graphics card, memory, download and upload speed, every disk, and the battery. **Test speed**, beside the download and upload speeds, runs a speed test against Cloudflare, only when you tap it, and writes the result under them. Turn on **System stats** in the laptop's **Integrations…** window. Readings run only while the page or an overlay is on show, and a reading a laptop cannot give shows a dash. No page shows a Wi-Fi name.
+**Controls › Stats** is one page with a device dropdown listing your laptops and this phone. It shows device info, processor, graphics card, memory, download and upload speed, every disk, and the battery. **Test speed**, beside the download and upload speeds, runs a speed test against Cloudflare, only when you tap it, and writes the result under them. Turn on **Show system stats on the phone** on the laptop, under **Integrations > Stats…**. While it is off there, the phone cannot switch its Stats or Network overlay on (one that is already on can still be switched off), and the overlay and home-screen widget say that stats are off on your laptop. Readings run only while the page or an overlay is on show, and a reading a laptop cannot give shows a dash. No page shows a Wi-Fi name.
 
 #### Trackpad widgets
 

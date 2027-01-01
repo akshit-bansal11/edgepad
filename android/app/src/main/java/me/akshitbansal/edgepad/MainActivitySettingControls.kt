@@ -27,6 +27,7 @@ import me.akshitbansal.edgepad.MainActivity.Screen
 import me.akshitbansal.edgepad.gamepad.GamepadLayout
 import me.akshitbansal.edgepad.gamepad.layoutLabel
 import me.akshitbansal.edgepad.link.CaptureInbox
+import me.akshitbansal.edgepad.link.LaptopSwitch
 import me.akshitbansal.edgepad.protocol.CaptureTarget
 import me.akshitbansal.edgepad.protocol.Feature
 import me.akshitbansal.edgepad.screens.AppLanguages
@@ -73,6 +74,7 @@ import android.provider.Settings as SystemSettings
 // The one definition of every setting's control, used by its page and by the search alike.
 
 private const val PERCENT = 100
+private const val FOLLOW_MS = 1_000L
 private const val NO_DIAL = "—"
 
 /** The laser's glow preview beside its size slider: a slice of the laptop's screen, 5 by 3. */
@@ -100,6 +102,8 @@ internal fun MainActivity.settingView(
     val control = settingControl(def, hooks) ?: return null
     // The one place a setting's control is built, for its page and the search alike.
     if (givesMore(def.key)) Consents.guard(control, Consent.SETTING)
+    // Here, not in the control, so the search gets it too.
+    if (def.overlay == Overlay.STATS || def.overlay == Overlay.NETWORK) return followStats(control as Switch)
     val reason = (if (def.needsLaptop) missing(def.key) else null) ?: return control
     ui.enable(control, false)
     return LinearLayout(this).apply {
@@ -107,6 +111,51 @@ internal fun MainActivity.settingView(
         addView(control)
         addView(ui.secondary(ui.string(reason)).apply { setPadding(0, 0, 0, ui.dp(Space.S)) })
     }
+}
+
+/**
+ * [toggle] over the line that says the laptop's system stats are off. Off there, it cannot be switched on but can still
+ * be switched off. Looked at again every second while shown, to follow the laptop's switch.
+ */
+private fun MainActivity.followStats(toggle: Switch): View {
+    val line = ui.secondary("").apply { setPadding(0, 0, 0, ui.dp(Space.S)) }
+    val column =
+        LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(toggle)
+            addView(line)
+        }
+
+    fun show() {
+        val reason =
+            when (LaptopSwitch.of(connected, state.features, state.unavailable, Feature.STATS)) {
+                LaptopSwitch.OFF -> R.string.sys_off
+                LaptopSwitch.UNSUPPORTED -> R.string.unavailable_unsupported
+                LaptopSwitch.ON, LaptopSwitch.UNKNOWN -> null
+            }
+        line.visibility = if (reason == null) View.GONE else View.VISIBLE
+        val text = reason?.let { ui.string(it) }.orEmpty()
+        if (line.text.toString() != text) line.text = text
+        ui.enable(toggle, reason == null || toggle.isChecked)
+    }
+    val follow =
+        object : Runnable {
+            override fun run() {
+                show()
+                column.postDelayed(this, FOLLOW_MS)
+            }
+        }
+    column.addOnAttachStateChangeListener(
+        object : View.OnAttachStateChangeListener {
+            override fun onViewAttachedToWindow(v: View) = follow.run()
+
+            override fun onViewDetachedFromWindow(v: View) {
+                column.removeCallbacks(follow)
+            }
+        },
+    )
+    show()
+    return column
 }
 
 /** Why [key] cannot be changed now, or null when it can. */
