@@ -26,7 +26,6 @@ import me.akshitbansal.edgepad.MainActivity.Companion.secure
 import me.akshitbansal.edgepad.MainActivity.Companion.settingsHub
 import me.akshitbansal.edgepad.MainActivity.Companion.showsRtt
 import me.akshitbansal.edgepad.MainActivity.Screen
-import me.akshitbansal.edgepad.blackOrWhite
 import me.akshitbansal.edgepad.gamepad.GamepadLayout
 import me.akshitbansal.edgepad.hid.HidPairing
 import me.akshitbansal.edgepad.link.Laptop
