@@ -90,7 +90,6 @@ object Tiles {
     val BLACKOUT = Tile(R.drawable.ic_set_moon, Tone.GREY, R.drawable.ic_set_moon_fill)
     val HIDE_MEDIA = Tile(R.drawable.ic_set_hide_media, Tone.ORANGE, R.drawable.ic_set_hide_media_fill)
     val CORNERS = Tile(R.drawable.ic_set_corners, Tone.BLUE, R.drawable.ic_set_corners_fill)
-    val SPLIT = Tile(R.drawable.ic_set_corner_split, Tone.PURPLE, R.drawable.ic_set_corner_split_fill)
     val DIAL_FEEL = Tile(R.drawable.ic_set_feel, Tone.ORANGE, R.drawable.ic_set_feel_fill)
     val HIDE = Tile(R.drawable.ic_eye_off, Tone.GREY, R.drawable.ic_eye_off_fill)
     val FLOATING = Tile(R.drawable.ic_set_floating, Tone.TEAL, R.drawable.ic_set_floating_fill)
