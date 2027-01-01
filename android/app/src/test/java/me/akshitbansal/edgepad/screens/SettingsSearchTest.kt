@@ -70,7 +70,6 @@ class SettingsSearchTest {
 
     @Test
     fun findsNothingForNoMatchOrABlankQuery() {
-
         assertEquals(emptyList<String>(), find("zebra"))
         assertEquals(emptyList<String>(), find("   "))
     }

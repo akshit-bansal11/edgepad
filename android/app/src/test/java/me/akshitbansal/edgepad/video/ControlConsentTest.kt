@@ -126,6 +126,5 @@ class ControlConsentTest {
         assertTrue("val field = searchField(ui," in source("screens/SettingsScreen.kt"))
     }
 
-    private fun source(path: String): String
- = File("src/main/java/me/akshitbansal/edgepad/$path").readText()
+    private fun source(path: String): String = File("src/main/java/me/akshitbansal/edgepad/$path").readText()
 }

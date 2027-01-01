@@ -325,7 +325,7 @@ private fun ControlSurface.keepCornerTextClear(
     painter.keepWholeClear(buttons, media)
 }
 
-; the bottom edge (home) cannot be claimed. */
+/** Keeps Android's back gesture off each dial; the bottom edge (home) cannot be claimed. */
 internal fun ControlSurface.excludeBackGesture() {
     val step = dp(SAMPLE_DP)
     for (i in dials.indices) {

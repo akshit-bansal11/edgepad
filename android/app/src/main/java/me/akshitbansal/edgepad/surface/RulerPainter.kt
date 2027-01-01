@@ -246,7 +246,7 @@ class RulerPainter(
         moved[2] = whole[2]
     }
 
-, as left, top, right, bottom each, in pixels. */
+    /** What the speaker's name must not cover, as left, top, right, bottom each, in pixels. */
     fun keepClear(blocks: FloatArray) {
         if (blocks.contentEquals(clear)) return
         clear = blocks
