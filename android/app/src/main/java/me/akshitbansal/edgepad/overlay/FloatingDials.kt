@@ -6,6 +6,7 @@ import android.util.Log
 import android.view.Gravity
 import android.view.HapticFeedbackConstants
 import android.view.WindowManager
+import me.akshitbansal.edgepad.ALPHA_SHIFT
 import me.akshitbansal.edgepad.CornerPosition
 import me.akshitbansal.edgepad.DIM_ALPHA
 import me.akshitbansal.edgepad.Palette
@@ -242,7 +243,7 @@ class FloatingDials(
         val chosen = settings.controlColor?.takeIf { readsOn(it, intArrayOf(palette.card)) }
         val ink = chosen ?: palette.ink
         val accent = chosen ?: palette.accent
-        return intArrayOf(ink, accent, ink and RGB_MASK or DIM_ALPHA)
+        return intArrayOf(ink, accent, ink and RGB_MASK or DIM_ALPHA, palette.card and RGB_MASK or BAND_ALPHA)
     }
 
     private fun valueText(dial: Dial): String =
@@ -281,6 +282,9 @@ class FloatingDials(
         const val TAG = "FloatingDials"
         const val DIAL_GAP_DP = 16f
         const val PERCENT = 100
+
+        /** The band behind a ruler is the card colour at E6, so what is under the window barely shows through. */
+        const val BAND_ALPHA = 0xE6 shl ALPHA_SHIFT
 
         val CORNER_POSITIONS =
             intArrayOf(

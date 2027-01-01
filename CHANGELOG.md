@@ -7,6 +7,7 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 ### Fixed
 
 - **Phone: a colour you chose for the controls or an overlay that cannot be seen against its background is no longer used for drawing**: the automatic colour is, your choice stays, and a line beside the picker says so. A colour picker with nothing chosen now shows the colour in use.
+- **Phone: dials floating over other apps have a filled band behind them**, so they can be read over a light or a busy app.
 
 ## [6.0.0] - 2027-01-02
 

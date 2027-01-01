@@ -3,6 +3,7 @@ package me.akshitbansal.edgepad.overlay
 import android.content.Context
 import android.content.res.Configuration
 import android.graphics.Canvas
+import android.graphics.Paint
 import android.graphics.Rect
 import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
@@ -44,6 +45,7 @@ class DialWindow(
     private var ink = 0
     private var accent = 0
     private var dim = 0
+    private val band = Paint(Paint.ANTI_ALIAS_FLAG)
     private var lastS = 0f
     private var leader = 0
     private var key = Int.MIN_VALUE
@@ -83,6 +85,7 @@ class DialWindow(
         ink = colors[0]
         accent = colors[1]
         dim = colors[2]
+        band.color = colors[3]
         isBound = true
         contentDescription = dial.label
         sync(true)
@@ -120,6 +123,9 @@ class DialWindow(
 
     override fun onDraw(canvas: Canvas) {
         if (!isBound) return
+        // The window is the band, so filling it backs the ruler and its label over whatever app is underneath.
+        val corner = BAND_CORNER_DP * density
+        canvas.drawRoundRect(0f, 0f, width.toFloat(), height.toFloat(), corner, corner, band)
         canvas.save()
         // The painter works in screen pixels; this window is the piece of the screen at its origin.
         canvas.translate(-originX.toFloat(), -originY.toFloat())
@@ -220,5 +226,6 @@ class DialWindow(
 
     private companion object {
         const val KEY_PRIME = 31
+        const val BAND_CORNER_DP = 16f
     }
 }
