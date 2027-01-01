@@ -333,7 +333,7 @@ What limits it: the screen being shown (a 60 Hz screen gives at most 60), the sc
 
 ### Settings
 
-Settings holds every setting. The gear on the trackpad and in Controls opens it, and the gear on the keyboard, macros, Capture, Annotate or Presenter opens that screen's own page of it; Back returns to the screen you were on. The search finds a setting by its name, page or group. **Devices**, **App profiles**, **Overlays**, **Gamepad layout** and **Developer mode** are rows of Settings itself; the rest sit on pages.
+Settings holds every setting. The gear on the trackpad and in Controls opens it, and the gear on the keyboard, macros, Capture, Annotate or Presenter opens that screen's own page of it; Back returns to the screen you were on. The search, on Settings and on each of its pages, looks through every setting: it finds one by its name, page, group or what it holds, and forgives a typing mistake in a longer word. **Devices**, **App profiles**, **Overlays**, **Gamepad layout** and **Developer mode** are rows of Settings itself; the rest sit on pages.
 
 | Group | Page | What is on it |
 | --- | --- | --- |

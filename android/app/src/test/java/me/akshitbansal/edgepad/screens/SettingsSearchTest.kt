@@ -39,7 +39,38 @@ class SettingsSearchTest {
     }
 
     @Test
+    fun forgivesADroppedDoubledSwappedOrWrongLetter() {
+        for (typed in listOf("fnction", "funnction", "fucntion", "funxtion")) {
+            assertEquals(typed, listOf("Function keys"), find(typed))
+        }
+        assertEquals(listOf("Function keys"), find("fumct"))
+        assertEquals(listOf("Keyboard text size", "Function keys"), find("kyeboard"))
+        assertEquals(listOf("Thème"), find("thamé"))
+    }
+
+    @Test
+    fun shortWordsMustBeExactAndExactResultsStandAlone() {
+        assertEquals(emptyList<String>(), find("kez"))
+        assertEquals(listOf("Function keys"), find("keys"))
+    }
+
+    @Test
+    fun forgivesArabicAndKeepsJapaneseShortWordsExact() {
+        assertEquals(listOf("سرعة المؤشّر"), find("المؤشز"))
+        assertEquals(emptyList<String>(), find("指計"))
+        val speed = listOf(entry("ポインターの速度", "トラックパッド"))
+        assertEquals(listOf("ポインターの速度"), SettingsSearch.find("ポインタの", speed))
+    }
+
+    @Test
+    fun seekFindsWhatTheAppCallsScrub() {
+        val dial = listOf(entry("Media scrub", "Dials"))
+        assertEquals(listOf("Media scrub"), SettingsSearch.find("seek", dial))
+    }
+
+    @Test
     fun findsNothingForNoMatchOrABlankQuery() {
+
         assertEquals(emptyList<String>(), find("zebra"))
         assertEquals(emptyList<String>(), find("   "))
     }

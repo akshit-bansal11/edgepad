@@ -196,6 +196,12 @@ class MainActivity :
         HID,
     }
 
+    /** A page's search text, and where the page was scrolled to when it began. */
+    internal class PageSearch(
+        var query: String = "",
+        var left: Int = 0,
+    )
+
     /**
      * What survives the activity being rebuilt for a rotation or a theme change. Never the PIN: the digits
      * typed so far go with the screen that held them, and the person types them again.
@@ -210,8 +216,7 @@ class MainActivity :
         val childFrom: Screen?,
         val ownPage: Screen?,
         val settingsFromControls: Boolean,
-        val settingsQuery: String,
-        val settingsLeft: Int,
+        val searches: Map<Screen, PageSearch>,
         val scrolled: Map<String, Int>,
         val devicesFromSettings: Boolean,
         val dialsHidden: Boolean,
@@ -404,11 +409,8 @@ class MainActivity :
     /** The settings page a screen's own settings button opened, while that trip lasts. */
     internal var ownPage: Screen? = null
 
-    /** What the Settings search field holds, kept while a result's page is open. */
-    internal var settingsQuery = ""
-
-    /** How far down the groups of Settings were when the search began. */
-    internal var settingsLeft = 0
+    /** What each page of Settings has in its search field, until Settings is opened anew. */
+    internal val searches = HashMap<Screen, PageSearch>()
 
     /** What opened a screen under Settings, when it was not the page above it; null otherwise. */
     internal var childFrom: Screen? = null
@@ -697,8 +699,7 @@ class MainActivity :
             childFrom = retained.childFrom
             ownPage = retained.ownPage
             settingsFromControls = retained.settingsFromControls
-            settingsQuery = retained.settingsQuery
-            settingsLeft = retained.settingsLeft
+            searches.putAll(retained.searches)
             ui.scrolled.putAll(retained.scrolled)
             // And a rotation on Devices opened from Settings keeps Back going to Settings.
             devicesFromSettings = retained.devicesFromSettings
@@ -754,8 +755,7 @@ class MainActivity :
             childFrom,
             ownPage,
             settingsFromControls,
-            settingsQuery,
-            settingsLeft,
+            searches,
             ui.scrolled,
             devicesFromSettings,
             dialsHidden,

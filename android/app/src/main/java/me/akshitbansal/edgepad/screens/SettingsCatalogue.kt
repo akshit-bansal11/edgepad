@@ -2,6 +2,7 @@ package me.akshitbansal.edgepad.screens
 
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.surface.DialKind
+import me.akshitbansal.edgepad.surface.GestureAction
 import me.akshitbansal.edgepad.surface.Overlay
 import java.text.Normalizer
 import java.util.Locale
@@ -261,7 +262,24 @@ internal object SettingsCatalogue {
     fun on(page: SettingPage): List<SettingDef> = all().filter { it.page == page }
 
     fun of(key: SettingKey): SettingDef = all().first { it.key == key }
+
+    /** The names of what [def]'s control holds, which the search finds it by: its key's own words and these. */
+    fun holds(def: SettingDef): List<Int> =
+        def.key.also +
+            when (def.key) {
+                SettingKey.CORNERS, SettingKey.DIAL_FEEL, SettingKey.HIDE_DIALS -> DialKind.entries.map { it.nameRes }
+                SettingKey.GESTURES -> GestureAction.entries.map { it.nameRes }
+                SettingKey.HIDE_MEDIA -> MEDIA_CONTROLS
+                SettingKey.WIDGETS, SettingKey.WIDGET_LAYOUT -> Overlay.entries.map { it.nameRes }
+                else -> emptyList()
+            }
+
+    private val MEDIA_CONTROLS =
+        listOf(R.string.action_play_pause, R.string.action_next_track, R.string.action_previous_track)
 }
+
+private const val ONE_MISTAKE_FROM = 4
+private const val TWO_MISTAKES_FROM = 8
 
 /** Finds settings by words, ignoring case and accents. */
 internal object SettingsSearch {
@@ -289,17 +307,84 @@ internal object SettingsSearch {
         val all = fold("$name $place")
     }
 
-    /** The entries that hold every word of [query], those whose name holds them first. Nothing for a blank query. */
+    // A word the app says one way and people another. The app's own names stay the only translated ones.
+    private val same = mapOf("seek" to "scrub")
+
+    private val breaks = Regex("[\\s\\p{P}]+")
+
+    /**
+     * The entries that hold every word of [query], those whose name holds them first. Only when there are none, those
+     * that hold them but for a typing mistake or two, fewer mistakes first. Nothing for a blank query.
+     */
     fun <T> find(
         query: String,
         entries: List<Entry<T>>,
     ): List<T> {
         val words = fold(query).split(' ').filter { it.isNotEmpty() }
         if (words.isEmpty()) return emptyList()
-        return entries
-            .filter { entry -> words.all { it in entry.all } }
-            .sortedBy { entry -> if (words.all { it in entry.name }) 0 else 1 }
-            .map { it.item }
+        val exact =
+            entries
+                .filter { entry -> words.all { entry.all.holds(it) } }
+                .sortedBy { entry -> if (words.all { entry.name.holds(it) }) 0 else 1 }
+        return exact.ifEmpty { close(words, entries) }.map { it.item }
+    }
+
+    private fun String.holds(word: String): Boolean = word in this || same[word]?.let { it in this } == true
+
+    private fun <T> close(
+        words: List<String>,
+        entries: List<Entry<T>>,
+    ): List<Entry<T>> =
+        entries
+            .mapNotNull { entry ->
+                val inAll = mistakes(words, entry.all) ?: return@mapNotNull null
+                val inName = mistakes(words, entry.name)
+                Triple(entry, if (inName == null) 1 else 0, inName ?: inAll)
+            }.sortedWith(compareBy({ it.second }, { it.third }))
+            .map { it.first }
+
+    // The mistakes [words] need to be found in [text], or null when one of them is not there at all.
+    private fun mistakes(
+        words: List<String>,
+        text: String,
+    ): Int? {
+        val held = text.split(breaks)
+        return words.sumOf { word ->
+            if (text.holds(word)) return@sumOf 0
+            // Counted as written: folding takes some scripts' letters apart.
+            val length = Normalizer.normalize(word, Normalizer.Form.NFC).length
+            val allowed =
+                when {
+                    length >= TWO_MISTAKES_FROM -> 2
+                    length >= ONE_MISTAKE_FROM -> 1
+                    else -> 0
+                }
+            val least = held.minOfOrNull { fromStart(word, it) } ?: word.length
+            if (least > allowed) return null
+            least
+        }
+    }
+
+    // The fewest letters to insert, delete, swap with a neighbour or replace to turn [typed] into a start of [word].
+    private fun fromStart(
+        typed: String,
+        word: String,
+    ): Int {
+        val rows = Array(typed.length + 1) { IntArray(word.length + 1) }
+        for (i in 0..typed.length) {
+            for (j in 0..word.length) {
+                rows[i][j] =
+                    if (i == 0 || j == 0) {
+                        i + j
+                    } else {
+                        val replaced = rows[i - 1][j - 1] + if (typed[i - 1] == word[j - 1]) 0 else 1
+                        val best = minOf(replaced, rows[i - 1][j] + 1, rows[i][j - 1] + 1)
+                        val swapped = i > 1 && j > 1 && typed[i - 1] == word[j - 2] && typed[i - 2] == word[j - 1]
+                        if (swapped) minOf(best, rows[i - 2][j - 2] + 1) else best
+                    }
+            }
+        }
+        return rows[typed.length].min()
     }
 }
 
