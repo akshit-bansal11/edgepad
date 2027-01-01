@@ -204,7 +204,7 @@ const home = {
   "limits.all": "Wszystkie znane ograniczenia",
 
   "proof.eyebrow": "Dowody",
-  "proof.title": "Opinia użytkownika i film.",
+  "proof.title": "Słowa dwóch użytkowników i film.",
   "proof.video": "Film na YouTube",
   "proof.videoLanguage": "Po portugalsku",
   "proof.numbers": "Zmierzone wartości",
@@ -225,6 +225,7 @@ const home = {
   "review.credit":
     "{author}, korzysta codziennie, na GitHubie, udostępnione za zgodą. {source}",
   "review.source": "Źródło",
+  "review.secondCredit": "{author}, korzysta codziennie",
 
   "get.eyebrow": "Pobierz",
   "get.title": "Obie aplikacje z wydania {version}.",

@@ -204,7 +204,7 @@ const home = {
   "limits.all": "Todos os limites conhecidos, listados",
 
   "proof.eyebrow": "Provas",
-  "proof.title": "A avaliação de um usuário e um vídeo.",
+  "proof.title": "As palavras de dois usuários e um vídeo.",
   "proof.video": "Vídeo no YouTube",
   "proof.videoLanguage": "Em português",
   "proof.numbers": "Números medidos",
@@ -225,6 +225,7 @@ const home = {
   "review.credit":
     "{author}, que usa todos os dias, no GitHub, compartilhado com permissão. {source}",
   "review.source": "Fonte",
+  "review.secondCredit": "{author}, que usa todos os dias",
 
   "get.eyebrow": "Baixar",
   "get.title": "As duas metades, da versão {version}.",

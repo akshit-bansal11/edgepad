@@ -123,6 +123,10 @@ Edgepad 适合电脑不在手边、而在房间另一头的场景：连在电视
 >
 > ★★★★★ 5/5 — [@HaujetZhao](https://github.com/HaujetZhao), a daily user ([source](https://github.com/akshit-bansal11/edgepad/issues/63#issuecomment-6854915197))
 
+> Thanks, this is a good app. My laptop keyboard died and this is now the only way I can use my PC, so I'm in it every day. I was going to make my own app for copying between my phone and PC. Luckily I don't have to. You are way better than Unified Remote.
+>
+> — Nitesh ([@nitesh28688](https://github.com/nitesh28688)), a daily user
+
 2026年12月24日使用一部 Samsung Galaxy M42 5G（Android 13）和一台 Windows 11 电脑、5.6.1 测试版测得，手机连接 2.4 GHz Wi-Fi。
 
 | | USB | Wi-Fi | Bluetooth |

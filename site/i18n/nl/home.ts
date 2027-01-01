@@ -204,7 +204,7 @@ const home = {
   "limits.all": "Elke bekende beperking, met label",
 
   "proof.eyebrow": "Bewijs",
-  "proof.title": "De recensie van een gebruiker en een video.",
+  "proof.title": "De woorden van twee gebruikers en een video.",
   "proof.video": "Video op YouTube",
   "proof.videoLanguage": "In het Portugees",
   "proof.numbers": "Gemeten cijfers",
@@ -225,6 +225,7 @@ const home = {
   "review.credit":
     "{author}, dagelijkse gebruiker, op GitHub, gedeeld met toestemming. {source}",
   "review.source": "Bron",
+  "review.secondCredit": "{author}, dagelijkse gebruiker",
 
   "get.eyebrow": "Downloaden",
   "get.title": "Beide helften, uit release {version}.",
