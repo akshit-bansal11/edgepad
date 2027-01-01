@@ -11,6 +11,7 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 - **Faint text and marks are easier to see, most of all in the light theme**: dimmed text, the dial dots, the mode caption, the stat cards, the gamepad's ticks and the home-screen media widgets.
 - **Page dots, PIN dots, the empty part of a bar and the chosen segment can be told apart in the light theme.**
 - **Phone: on a background of your own**, black or white text is picked by which reads better, the low-battery red suits the background, and a kept navigation bar takes the background's colour, black in blackout.
+- **Home-screen widgets follow the phone's light or dark theme**, not the app's, so their text and their card always match.
 
 ## [6.0.0] - 2027-01-02
 
