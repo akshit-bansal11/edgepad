@@ -12,9 +12,9 @@ import android.util.Log
 import android.widget.Toast
 import me.akshitbansal.edgepad.link.Transport
 import me.akshitbansal.edgepad.link.streamPeer
+import me.akshitbansal.edgepad.protocol.DeviceOs
 import me.akshitbansal.edgepad.protocol.Feature
 import me.akshitbansal.edgepad.video.Consents
-import me.akshitbansal.edgepad.protocol.DeviceOs
 import me.akshitbansal.edgepad.video.LaptopControlService
 import me.akshitbansal.edgepad.video.RemoteStreams
 import me.akshitbansal.edgepad.video.ShareService

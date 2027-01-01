@@ -14,11 +14,14 @@ import android.os.Bundle
 import android.os.ParcelFileDescriptor
 import android.os.SystemClock
 import android.provider.MediaStore
+import android.provider.Settings.Secure
 import android.util.Log
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.accessibility.AccessibilityNodeInfo
+import android.view.inputmethod.InputMethodManager
+import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.RemoteViews
@@ -39,6 +42,7 @@ import me.akshitbansal.edgepad.protocol.FileType
 import me.akshitbansal.edgepad.surface.LookFonts
 import me.akshitbansal.edgepad.surface.Overlay
 import me.akshitbansal.edgepad.surface.OverlayFont
+import me.akshitbansal.edgepad.video.EdgepadKeyboard
 import me.akshitbansal.edgepad.video.GalleryMovie
 import me.akshitbansal.edgepad.video.ownRate
 import me.akshitbansal.edgepad.widget.AiWidget
@@ -131,6 +135,7 @@ class SmokeRunner : Instrumentation() {
         widgets()
         heat()
         language()
+        keyboard()
         services(main)
     }
 
@@ -321,6 +326,26 @@ class SmokeRunner : Instrumentation() {
         waitForIdleSync()
         runOnMainSync { main.goTo(MainActivity.Screen.SETTINGS_APPEARANCE) }
         await("$then on screen") { onMain { labelled(main.window.decorView, then) != null } }
+    }
+
+    // Edgepad's own keyboard is offered on Android 9, and chosen with nothing shared it hands over to another.
+    private fun keyboard() {
+        val context = targetContext
+        val keyboards = context.getSystemService(InputMethodManager::class.java)
+        val id = EdgepadKeyboard.id(context)
+        check(keyboards.inputMethodList.any { it.id == id }) { "Edgepad's keyboard is not listed" }
+
+        fun chosen() = Secure.getString(context.contentResolver, Secure.DEFAULT_INPUT_METHOD)
+        shell("ime enable $id")
+        shell("ime set $id")
+        runOnMainSync {
+            val field = EditText(main)
+            main.addContentView(field, ViewGroup.LayoutParams(SIDE * 4, SIDE * 2))
+            field.requestFocus()
+            field.post { keyboards.showSoftInput(field, 0) }
+        }
+        await("Edgepad's keyboard to leave", { "${chosen()}" }) { chosen() != id }
+        Log.i(TAG, "Keyboard listed, and left for ${chosen()}")
     }
 
     private fun <T> onMain(read: () -> T): T {

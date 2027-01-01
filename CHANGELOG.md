@@ -9,11 +9,10 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 ### Added
 
 - **A tray switch, Let phones see this screen** (Windows), on by default. Stop on the laptop now ends only the view that is on; this switch is what lasts.
-- **Phone: Android 9 is supported.** The minimum is now Android 9 (API 28). Saving asks for storage access there, at the first save. The phone's own sound cannot be sent to a laptop from Android 9, and Stats works out the thermal state there from the battery's temperature.
+- **Phone: Android 9 is supported.** The minimum is now Android 9 (API 28). Saving asks for storage access there, at the first save. There the phone's own sound reaches a laptop over Bluetooth, on a Windows laptop only: pair the two in Windows' Bluetooth settings, then press the speaker button on the phone's window. Stats works out the thermal state there from the battery's temperature.
 - **The home-screen widgets work on Android 9 to 11 too.** Before, they needed Android 12.
 - **The app's language can be chosen in Edgepad on Android 9 to 12 too**, under Settings > Appearance. Before, it needed Android 13.
 - **A keyboard of Edgepad's own for typing from the laptop on Android 9 to 12**, off until you turn it on under Control from the laptop: Enter, Tab and password fields work through it.
-- **The sound of an Android 9 phone on a Windows laptop**, over Bluetooth: pair the two in Windows' Bluetooth settings, then press the speaker button on the phone's window.
 - **Screen recording and screenshots from the phone's Capture page work on Windows 10**: Record starts and stops Windows' Game Bar on the window in front, saved in Videos\Captures, and Full screen is saved as a file (Win+PrtScn). Region only reaches the clipboard there, so it is sent with Share clipboard on, and the laptop says so when it is off.
 - **Notifications from the phone opens the action centre on Windows 10** (Win+A) instead of doing nothing.
 - **On Android 9 and 10 the phone asks its panel for the view's frame rate too**, as it does from Android 11.

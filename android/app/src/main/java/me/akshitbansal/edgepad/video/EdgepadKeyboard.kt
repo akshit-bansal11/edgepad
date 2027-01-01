@@ -15,7 +15,7 @@ import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.Type
 import me.akshitbansal.edgepad.screens.Ui
-import me.akshitbansal.edgepad.withAppTheme
+import me.akshitbansal.edgepad.withAppLook
 
 /**
  * Edgepad's own keyboard, below Android 13 only (its manifest switch): with it chosen, what the laptop types goes into
@@ -39,7 +39,7 @@ class EdgepadKeyboard : InputMethodService() {
 
     override fun onCreateInputView(): View {
         Type.load(this)
-        val ui = Ui(withAppTheme())
+        val ui = Ui(withAppLook())
         return LinearLayout(ui.context).apply {
             gravity = Gravity.CENTER_VERTICAL
             setBackgroundColor(ui.palette.panel)
