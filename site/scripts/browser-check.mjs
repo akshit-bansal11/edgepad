@@ -348,7 +348,14 @@ async function stage() {
   await narrow.until("loading", `document.readyState === "complete"`);
   await sleep(500);
   const width = await narrow.evaluate(`document.documentElement.scrollWidth`);
-  if (width > 320) throw new Error(`/ at 320 px scrolls sideways: ${width}`);
+  if (width > 320) {
+    const wide = await narrow.evaluate(`[...document.querySelectorAll("body *")]
+      .filter((each) => each.getBoundingClientRect().right > 320.5)
+      .slice(0, 12)
+      .map((each) => each.tagName + " " + each.getBoundingClientRect().right + " " + each.getAttribute("class"))
+      .join(" | ")`);
+    throw new Error(`/ at 320 px scrolls sideways: ${width} ${wide}`);
+  }
   process.stdout.write("ok hero stage and 320 px\n");
   await narrow.close();
 }

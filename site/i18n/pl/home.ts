@@ -184,16 +184,8 @@ const home = {
   "proof.videoLanguage": "Po portugalsku",
   "proof.numbers": "Zmierzone wartości",
   "proof.response": "Czas odpowiedzi w obie strony (mediana i zakres)",
-  "proof.reconnect": "Ponowne łączenie po dotknięciu (3 próby)",
   "proof.wifi": "Wi-Fi",
   "proof.bluetooth": "Bluetooth",
-  "proof.about11": "około 11 ms",
-  "proof.underHalf": "poniżej 0,5 s",
-  "proof.aboutHalf": "około 0,5 s",
-  "proof.app":
-    "Aplikacja na telefonie otwiera się w około 0,22 s (3 uruchomienia), a po połączeniu zajmowała 51–65 MB pamięci.",
-  "proof.conditions":
-    "Jeden telefon (Samsung Galaxy M42 5G, Android 13) w sieci Wi-Fi 2,4 GHz, jeden laptop z Windows 11, testowa wersja 5.6.1, 24 grudnia 2026. Na Twoich urządzeniach i w Twojej sieci będzie inaczej.",
   "review.source": "Źródło",
 
   "get.title": "Obie aplikacje z wydania {version}.",
@@ -249,6 +241,21 @@ const home = {
   "feature.laptopCamera.title": "Kamera laptopa na telefonie",
   "feature.laptopCamera.body":
     "Zobacz kamerę laptopa z Windows przez Wi-Fi lub USB. Wyłączona, dopóki nie zezwolisz na laptopie.",
+  "proof.conditions":
+    "Android 13 i Windows 11. Inne urządzenia i sieci dają inne wyniki.",
+  "proof.reconnect": "Ponowne łączenie po dotknięciu",
+  "proof.wifi5": "Wi-Fi 5 GHz",
+  "proof.wifi24": "około 11 ms w paśmie 2,4 GHz ({range})",
+  "proof.screenValue":
+    "60 obrazów na sekundę przy ustawieniu 60 (58–60); około 100 przy ustawieniu 120 na telefonie 120 Hz (94–107)",
+  "proof.webcamValue": "około 30 obrazów na sekundę, na żywo w ciągu 2 s",
+  "proof.files": "Pliki przez Wi-Fi 5 GHz",
+  "proof.filesValue": "14–17 MB/s na telefon, 15–16 MB/s na laptop",
+  "proof.reconnectValue":
+    "poniżej 0,5 s przez USB i Wi-Fi 2,4 GHz, około 0,5 s przez Bluetooth (0,31–0,56)",
+  "proof.phoneApp": "Aplikacja na telefonie",
+  "proof.phoneAppValue":
+    "otwiera się w około 0,22 s i po połączeniu zajmuje 51–65 MB pamięci",
 } satisfies Record<keyof typeof en, string>;
 
 export default home;

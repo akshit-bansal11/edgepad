@@ -182,16 +182,8 @@ const home = {
   "proof.videoLanguage": "In Portuguese",
   "proof.numbers": "Measured numbers",
   "proof.response": "Response time there and back (median and range)",
-  "proof.reconnect": "Reconnecting after a tap (3 tries)",
   "proof.wifi": "Wi-Fi",
   "proof.bluetooth": "Bluetooth",
-  "proof.about11": "about 11 ms",
-  "proof.underHalf": "under 0.5 s",
-  "proof.aboutHalf": "about 0.5 s",
-  "proof.app":
-    "The phone app opens in about 0.22 s (3 starts) and used 51–65 MB of memory while connected.",
-  "proof.conditions":
-    "One phone (Samsung Galaxy M42 5G, Android 13) on 2.4 GHz Wi-Fi, one Windows 11 laptop, a 5.6.1 test build, 24 December 2026. Your devices and Wi-Fi will differ.",
   "review.source": "Source",
 
   "get.title": "Both halves, from release {version}.",
@@ -245,6 +237,21 @@ const home = {
   "feature.laptopCamera.title": "Laptop camera on the phone",
   "feature.laptopCamera.body":
     "See a Windows laptop’s camera over Wi-Fi or USB. Off until you allow it on the laptop.",
+  "proof.conditions":
+    "Android 13 and Windows 11. Other devices and networks give other numbers.",
+  "proof.reconnect": "Reconnecting after a tap",
+  "proof.wifi5": "Wi-Fi at 5 GHz",
+  "proof.wifi24": "about 11 ms at 2.4 GHz ({range})",
+  "proof.screenValue":
+    "60 pictures a second when set to 60 (58–60); about 100 when set to 120 on a 120 Hz phone (94–107)",
+  "proof.webcamValue": "about 30 pictures a second, live within 2 s",
+  "proof.files": "Files over 5 GHz Wi-Fi",
+  "proof.filesValue": "14–17 MB/s to the phone, 15–16 MB/s to the laptop",
+  "proof.reconnectValue":
+    "under 0.5 s over USB and 2.4 GHz Wi-Fi, about 0.5 s over Bluetooth (0.31–0.56)",
+  "proof.phoneApp": "The phone app",
+  "proof.phoneAppValue":
+    "opens in about 0.22 s and uses 51–65 MB of memory while connected",
 };
 
 export default home;

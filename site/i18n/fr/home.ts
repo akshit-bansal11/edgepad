@@ -184,16 +184,8 @@ const home = {
   "proof.videoLanguage": "En portugais",
   "proof.numbers": "Chiffres mesurés",
   "proof.response": "Temps de réponse aller-retour (médiane et étendue)",
-  "proof.reconnect": "Reconnexion après un appui (3 essais)",
   "proof.wifi": "Wi-Fi",
   "proof.bluetooth": "Bluetooth",
-  "proof.about11": "environ 11 ms",
-  "proof.underHalf": "moins de 0,5 s",
-  "proof.aboutHalf": "environ 0,5 s",
-  "proof.app":
-    "L’appli du téléphone s’ouvre en 0,22 s environ (3 lancements) et utilisait 51 à 65 Mo de mémoire une fois connectée.",
-  "proof.conditions":
-    "Un téléphone (Samsung Galaxy M42 5G, Android 13) en Wi-Fi 2,4 GHz, un ordinateur sous Windows 11, une version de test 5.6.1, le 24 décembre 2026. Vos appareils et votre Wi-Fi différeront.",
   "review.source": "Source",
 
   "get.title": "Les deux applis, issues de la version {version}.",
@@ -248,6 +240,21 @@ const home = {
   "feature.laptopCamera.title": "La caméra du portable sur le téléphone",
   "feature.laptopCamera.body":
     "Voyez la caméra d’un portable Windows en Wi-Fi ou USB. Désactivée tant que vous ne l’autorisez pas sur le portable.",
+  "proof.conditions":
+    "Android 13 et Windows 11. D’autres appareils et réseaux donnent d’autres chiffres.",
+  "proof.reconnect": "Reconnexion après un appui",
+  "proof.wifi5": "Wi-Fi à 5 GHz",
+  "proof.wifi24": "environ 11 ms à 2,4 GHz ({range})",
+  "proof.screenValue":
+    "60 images par seconde réglé sur 60 (58–60) ; environ 100 réglé sur 120 sur un téléphone 120 Hz (94–107)",
+  "proof.webcamValue": "environ 30 images par seconde, en direct en moins de 2 s",
+  "proof.files": "Fichiers en Wi-Fi 5 GHz",
+  "proof.filesValue": "14–17 Mo/s vers le téléphone, 15–16 Mo/s vers le portable",
+  "proof.reconnectValue":
+    "moins de 0,5 s en USB et en Wi-Fi 2,4 GHz, environ 0,5 s en Bluetooth (0,31–0,56)",
+  "proof.phoneApp": "L’application du téléphone",
+  "proof.phoneAppValue":
+    "s’ouvre en environ 0,22 s et utilise 51–65 Mo de mémoire une fois connectée",
 } satisfies Record<keyof typeof en, string>;
 
 export default home;

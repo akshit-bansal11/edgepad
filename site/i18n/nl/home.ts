@@ -184,16 +184,8 @@ const home = {
   "proof.videoLanguage": "In het Portugees",
   "proof.numbers": "Gemeten cijfers",
   "proof.response": "Reactietijd heen en terug (mediaan en bereik)",
-  "proof.reconnect": "Opnieuw verbinden na een tik (3 pogingen)",
   "proof.wifi": "Wi-Fi",
   "proof.bluetooth": "Bluetooth",
-  "proof.about11": "ongeveer 11 ms",
-  "proof.underHalf": "onder 0,5 s",
-  "proof.aboutHalf": "ongeveer 0,5 s",
-  "proof.app":
-    "De telefoon-app opent in ongeveer 0,22 s (3 starts) en gebruikte 51–65 MB geheugen terwijl hij verbonden was.",
-  "proof.conditions":
-    "Eén telefoon (Samsung Galaxy M42 5G, Android 13) op 2,4 GHz-wifi, één laptop met Windows 11, een testbuild van 5.6.1, 24 december 2026. Je apparaten en wifi zullen verschillen.",
   "review.source": "Bron",
 
   "get.title": "Beide helften, uit release {version}.",
@@ -247,6 +239,21 @@ const home = {
   "feature.laptopCamera.title": "Laptopcamera op de telefoon",
   "feature.laptopCamera.body":
     "Zie de camera van een Windows-laptop via wifi of USB. Uit tot je hem op de laptop toestaat.",
+  "proof.conditions":
+    "Android 13 en Windows 11. Andere apparaten en netwerken geven andere cijfers.",
+  "proof.reconnect": "Opnieuw verbinden na een tik",
+  "proof.wifi5": "Wifi op 5 GHz",
+  "proof.wifi24": "ongeveer 11 ms op 2,4 GHz ({range})",
+  "proof.screenValue":
+    "60 beelden per seconde bij instelling 60 (58–60); ongeveer 100 bij instelling 120 op een 120 Hz-telefoon (94–107)",
+  "proof.webcamValue": "ongeveer 30 beelden per seconde, binnen 2 s live",
+  "proof.files": "Bestanden via 5 GHz-wifi",
+  "proof.filesValue": "14–17 MB/s naar de telefoon, 15–16 MB/s naar de laptop",
+  "proof.reconnectValue":
+    "minder dan 0,5 s via USB en 2,4 GHz-wifi, ongeveer 0,5 s via Bluetooth (0,31–0,56)",
+  "proof.phoneApp": "De telefoonapp",
+  "proof.phoneAppValue":
+    "opent in ongeveer 0,22 s en gebruikt verbonden 51–65 MB geheugen",
 } satisfies Record<keyof typeof en, string>;
 
 export default home;

@@ -183,16 +183,8 @@ const home = {
   "proof.videoLanguage": "पुर्तगाली में",
   "proof.numbers": "नापे गए आंकड़े",
   "proof.response": "जाने-आने का रिस्पॉन्स समय (माध्यिका और सीमा)",
-  "proof.reconnect": "टैप के बाद दोबारा जुड़ना (3 बार)",
   "proof.wifi": "वाई-फ़ाई",
   "proof.bluetooth": "ब्लूटूथ",
-  "proof.about11": "लगभग 11 ms",
-  "proof.underHalf": "0.5 s से कम",
-  "proof.aboutHalf": "लगभग 0.5 s",
-  "proof.app":
-    "फ़ोन ऐप लगभग 0.22 s में खुलता है (3 बार) और जुड़े रहने पर उसने 51–65 MB मेमोरी ली.",
-  "proof.conditions":
-    "2.4 GHz वाई-फ़ाई पर एक फ़ोन (Samsung Galaxy M42 5G, Android 13), एक Windows 11 लैपटॉप, 5.6.1 का टेस्ट बिल्ड, 24 दिसंबर 2026. आपके डिवाइस और वाई-फ़ाई पर आंकड़े अलग होंगे.",
   "review.source": "स्रोत",
 
   "get.title": "दोनों हिस्से, रिलीज़ {version} से.",
@@ -245,6 +237,19 @@ const home = {
   "feature.laptopCamera.title": "फ़ोन पर लैपटॉप का कैमरा",
   "feature.laptopCamera.body":
     "Wi-Fi या USB पर Windows लैपटॉप का कैमरा देखें। जब तक आप लैपटॉप पर अनुमति न दें, बंद रहता है।",
+  "proof.conditions": "Android 13 और Windows 11. दूसरे डिवाइस और नेटवर्क पर आँकड़े अलग होंगे।",
+  "proof.reconnect": "टैप के बाद दोबारा कनेक्ट होना",
+  "proof.wifi5": "5 GHz पर Wi-Fi",
+  "proof.wifi24": "2.4 GHz पर लगभग 11 ms ({range})",
+  "proof.screenValue":
+    "60 पर सेट करने पर हर सेकंड 60 तस्वीरें (58–60); 120 Hz फ़ोन पर 120 सेट करने पर लगभग 100 (94–107)",
+  "proof.webcamValue": "हर सेकंड लगभग 30 तस्वीरें, 2 सेकंड के भीतर लाइव",
+  "proof.files": "5 GHz Wi-Fi पर फ़ाइलें",
+  "proof.filesValue": "फ़ोन की ओर 14–17 MB/s, लैपटॉप की ओर 15–16 MB/s",
+  "proof.reconnectValue":
+    "USB और 2.4 GHz Wi-Fi पर 0.5 सेकंड से कम, Bluetooth पर लगभग 0.5 सेकंड (0.31–0.56)",
+  "proof.phoneApp": "फ़ोन ऐप",
+  "proof.phoneAppValue": "लगभग 0.22 सेकंड में खुलता है और कनेक्ट रहते 51–65 MB मेमोरी लेता है",
 } satisfies Record<keyof typeof en, string>;
 
 export default home;

@@ -184,16 +184,8 @@ const home = {
   "proof.videoLanguage": "بالبرتغالية",
   "proof.numbers": "أرقام مقيسة",
   "proof.response": "زمن الاستجابة ذهابًا وإيابًا (الوسيط والمدى)",
-  "proof.reconnect": "إعادة الاتصال بعد نقرة (3 محاولات)",
   "proof.wifi": "Wi-Fi",
   "proof.bluetooth": "بلوتوث",
-  "proof.about11": "نحو 11 ms",
-  "proof.underHalf": "أقل من 0.5 s",
-  "proof.aboutHalf": "نحو 0.5 s",
-  "proof.app":
-    "يفتح تطبيق الهاتف في نحو 0.22 s (3 مرات تشغيل)، واستخدم 51–65 MB من الذاكرة أثناء الاتصال.",
-  "proof.conditions":
-    "هاتف واحد (Samsung Galaxy M42 5G، Android 13) على Wi-Fi بتردد 2.4 GHz، ولابتوب واحد يعمل بـWindows 11، وإصدار تجريبي 5.6.1، في 24 ديسمبر 2026. ستختلف النتائج مع أجهزتك وشبكتك.",
   "review.source": "المصدر",
 
   "get.title": "كلا النصفين، من الإصدار {version}.",
@@ -248,6 +240,20 @@ const home = {
   "feature.laptopCamera.title": "كاميرا الحاسوب على الهاتف",
   "feature.laptopCamera.body":
     "شاهد كاميرا حاسوب Windows عبر Wi-Fi أو USB. متوقفة حتى تسمح بها على الحاسوب.",
+  "proof.conditions":
+    "Android 13 وWindows 11. الأجهزة والشبكات الأخرى تعطي أرقامًا أخرى.",
+  "proof.reconnect": "إعادة الاتصال بعد نقرة",
+  "proof.wifi5": "Wi-Fi بتردد 5 GHz",
+  "proof.wifi24": "نحو 11 مللي ثانية عند 2.4 GHz ({range})",
+  "proof.screenValue":
+    "60 صورة في الثانية عند ضبطه على 60 (58–60)؛ ونحو 100 عند ضبطه على 120 على هاتف 120 Hz (94–107)",
+  "proof.webcamValue": "نحو 30 صورة في الثانية، ويبدأ البث خلال ثانيتين",
+  "proof.files": "الملفات عبر Wi-Fi بتردد 5 GHz",
+  "proof.filesValue": "14–17 MB/s إلى الهاتف، و15–16 MB/s إلى الحاسوب",
+  "proof.reconnectValue":
+    "أقل من 0.5 ث عبر USB وWi-Fi بتردد 2.4 GHz، ونحو 0.5 ث عبر Bluetooth (0.31–0.56)",
+  "proof.phoneApp": "تطبيق الهاتف",
+  "proof.phoneAppValue": "يفتح في نحو 0.22 ث ويستخدم 51–65 MB من الذاكرة أثناء الاتصال",
 } satisfies Record<keyof typeof en, string>;
 
 export default home;

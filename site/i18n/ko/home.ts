@@ -183,16 +183,8 @@ const home = {
   "proof.videoLanguage": "포르투갈어",
   "proof.numbers": "측정값",
   "proof.response": "왕복 응답 시간(중앙값과 범위)",
-  "proof.reconnect": "탭한 뒤 다시 연결(3회)",
   "proof.wifi": "Wi-Fi",
   "proof.bluetooth": "블루투스",
-  "proof.about11": "약 11 ms",
-  "proof.underHalf": "0.5 s 미만",
-  "proof.aboutHalf": "약 0.5 s",
-  "proof.app":
-    "휴대전화 앱은 약 0.22 s 만에 열리고(3회), 연결 중에는 메모리를 51–65 MB 사용했어요.",
-  "proof.conditions":
-    "2.4 GHz Wi-Fi에 연결한 휴대전화 한 대(Samsung Galaxy M42 5G, Android 13), Windows 11 노트북 한 대, 5.6.1 테스트 빌드, 2026년 12월 24일. 기기와 Wi-Fi에 따라 달라져요.",
   "review.source": "출처",
 
   "get.title": "두 앱 모두 릴리스 {version}에서 받으세요.",
@@ -247,6 +239,20 @@ const home = {
   "feature.laptopCamera.title": "노트북 카메라를 휴대폰에서",
   "feature.laptopCamera.body":
     "Wi-Fi나 USB로 Windows 노트북의 카메라를 봐요. 노트북에서 허용하기 전까지 꺼져 있어요.",
+  "proof.conditions":
+    "Android 13과 Windows 11에서 잰 값이에요. 기기와 네트워크가 다르면 수치도 달라요.",
+  "proof.reconnect": "탭한 뒤 다시 연결",
+  "proof.wifi5": "5 GHz Wi-Fi",
+  "proof.wifi24": "2.4 GHz에서는 약 11 ms ({range})",
+  "proof.screenValue":
+    "60으로 설정하면 초당 60장(58–60), 120 Hz 휴대폰에서 120으로 설정하면 약 100장(94–107)",
+  "proof.webcamValue": "초당 약 30장, 2초 안에 라이브",
+  "proof.files": "5 GHz Wi-Fi 파일 전송",
+  "proof.filesValue": "휴대폰으로 14–17 MB/s, 노트북으로 15–16 MB/s",
+  "proof.reconnectValue":
+    "USB와 2.4 GHz Wi-Fi는 0.5초 미만, Bluetooth는 약 0.5초(0.31–0.56)",
+  "proof.phoneApp": "휴대폰 앱",
+  "proof.phoneAppValue": "약 0.22초에 열리고 연결 중 메모리를 51–65 MB 써요",
 } satisfies Record<keyof typeof en, string>;
 
 export default home;

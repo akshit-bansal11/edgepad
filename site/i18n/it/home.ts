@@ -184,16 +184,8 @@ const home = {
   "proof.videoLanguage": "In portoghese",
   "proof.numbers": "Numeri misurati",
   "proof.response": "Tempo di risposta andata e ritorno (mediana e intervallo)",
-  "proof.reconnect": "Riconnessione dopo un tocco (3 prove)",
   "proof.wifi": "Wi-Fi",
   "proof.bluetooth": "Bluetooth",
-  "proof.about11": "circa 11 ms",
-  "proof.underHalf": "meno di 0,5 s",
-  "proof.aboutHalf": "circa 0,5 s",
-  "proof.app":
-    "L’app del telefono si apre in circa 0,22 s (3 avvii) e ha usato 51–65 MB di memoria da connessa.",
-  "proof.conditions":
-    "Un telefono (Samsung Galaxy M42 5G, Android 13) su Wi-Fi a 2,4 GHz, un portatile Windows 11, una build di prova 5.6.1, 24 dicembre 2026. I tuoi dispositivi e il tuo Wi-Fi daranno valori diversi.",
   "review.source": "Fonte",
 
   "get.title": "Entrambe le metà, dalla versione {version}.",
@@ -247,6 +239,21 @@ const home = {
   "feature.laptopCamera.title": "La fotocamera del portatile sul telefono",
   "feature.laptopCamera.body":
     "Guarda la fotocamera di un portatile Windows via Wi-Fi o USB. Disattivata finché non la consenti sul portatile.",
+  "proof.conditions":
+    "Android 13 e Windows 11. Altri dispositivi e reti danno altri numeri.",
+  "proof.reconnect": "Riconnessione dopo un tocco",
+  "proof.wifi5": "Wi-Fi a 5 GHz",
+  "proof.wifi24": "circa 11 ms a 2,4 GHz ({range})",
+  "proof.screenValue":
+    "60 immagini al secondo impostando 60 (58–60); circa 100 impostando 120 su un telefono a 120 Hz (94–107)",
+  "proof.webcamValue": "circa 30 immagini al secondo, dal vivo entro 2 s",
+  "proof.files": "File su Wi-Fi a 5 GHz",
+  "proof.filesValue": "14–17 MB/s verso il telefono, 15–16 MB/s verso il portatile",
+  "proof.reconnectValue":
+    "meno di 0,5 s via USB e Wi-Fi a 2,4 GHz, circa 0,5 s via Bluetooth (0,31–0,56)",
+  "proof.phoneApp": "L’app del telefono",
+  "proof.phoneAppValue":
+    "si apre in circa 0,22 s e usa 51–65 MB di memoria mentre è connessa",
 } satisfies Record<keyof typeof en, string>;
 
 export default home;

@@ -147,8 +147,20 @@ const INSTALL = [
   },
 ] as const;
 
-/** Round trips in milliseconds and reconnect times, per link: see the docs page. */
+/** The links whose response time is shown. */
 const TRANSPORTS = ["usb", "wifi", "bluetooth"] as const;
+
+/*
+  The quieter figures under the response times, one entry per row: what was measured and
+  what it read. A new reading is a new entry here and its two strings.
+*/
+const MEASURED = [
+  ["feature.screen.title", "proof.screenValue"],
+  ["feature.webcam.title", "proof.webcamValue"],
+  ["proof.files", "proof.filesValue"],
+  ["proof.reconnect", "proof.reconnectValue"],
+  ["proof.phoneApp", "proof.phoneAppValue"],
+] as const;
 
 const WRAP = "mx-auto w-full max-w-[80rem] px-4 md:px-6";
 /* The header is 4rem and html keeps 5rem clear above an anchor. */
@@ -266,17 +278,21 @@ export function HomePage({ lang }: { lang: Lang }) {
     },
   ];
 
-  // Values of the Measured section, one per transport, in TRANSPORTS' order.
-  const names = { usb: "USB", wifi: t["proof.wifi"], bluetooth: t["proof.bluetooth"] };
+  // The response there and back, one figure per transport, in TRANSPORTS' order.
   const response = {
-    usb: { value: "7 ms", range: "6–7" },
-    wifi: { value: t["proof.about11"], range: "5–27" },
-    bluetooth: { value: "33 ms", range: "29–44" },
-  };
-  const reconnect = {
-    usb: { value: t["proof.underHalf"], range: null },
-    wifi: { value: t["proof.underHalf"], range: null },
-    bluetooth: { value: t["proof.aboutHalf"], range: "0.31–0.56" },
+    usb: { name: "USB", value: "7 ms", range: "6–7", note: null },
+    wifi: {
+      name: t["proof.wifi5"],
+      value: "6 ms",
+      range: "4–7",
+      note: fill(t["proof.wifi24"], { range: "5–27" }),
+    },
+    bluetooth: {
+      name: t["proof.bluetooth"],
+      value: "33 ms",
+      range: "29–44",
+      note: null,
+    },
   };
 
   return (
@@ -512,38 +528,38 @@ export function HomePage({ lang }: { lang: Lang }) {
             <Reveal className="mt-10">
               <p className="text-dim text-base">{t["proof.response"]}</p>
               <dl className="mt-4 grid gap-x-8 sm:grid-cols-3">
-                {TRANSPORTS.map((id) => (
-                  <div key={id} className="border-line flex flex-col border-t py-6">
-                    <dt className="order-2 mt-3 text-xl font-bold">{names[id]}</dt>
-                    <dd className="order-1 text-[clamp(2.75rem,5.5vw,5rem)] leading-none font-black tracking-[-0.03em] text-balance">
-                      {response[id].value}
-                    </dd>
-                    <dd className="text-dim order-3 mt-1 text-sm">
-                      <bdi dir="ltr">{response[id].range}</bdi>
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-
-              <p className="text-dim mt-8 text-base">{t["proof.reconnect"]}</p>
-              <dl className="mt-4 grid gap-x-8 sm:grid-cols-3">
-                {TRANSPORTS.map((id) => (
-                  <div key={id} className="border-line border-t py-4">
-                    <dt className="text-dim text-sm">{names[id]}</dt>
-                    <dd className="mt-1 text-xl font-bold">{reconnect[id].value}</dd>
-                    {reconnect[id].range ? (
-                      <dd className="text-dim text-sm">
-                        <bdi dir="ltr">{reconnect[id].range}</bdi>
+                {TRANSPORTS.map((id) => {
+                  const { name, value, range, note } = response[id];
+                  return (
+                    <div key={id} className="border-line flex flex-col border-t py-6">
+                      <dt className="order-2 mt-3 text-xl font-bold">{name}</dt>
+                      <dd className="order-1 text-[clamp(2.75rem,5.5vw,5rem)] leading-none font-black tracking-[-0.03em]">
+                        <bdi dir="ltr">{value}</bdi>
                       </dd>
-                    ) : null}
+                      <dd className="text-dim order-3 mt-1 text-sm">
+                        <bdi dir="ltr">{range}</bdi>
+                      </dd>
+                      {note ? (
+                        <dd className="text-dim order-4 mt-1 text-sm">{note}</dd>
+                      ) : null}
+                    </div>
+                  );
+                })}
+              </dl>
+
+              <dl className="mt-10">
+                {MEASURED.map(([label, value]) => (
+                  <div
+                    key={label}
+                    className="border-line grid gap-x-8 gap-y-1 border-t py-4 md:grid-cols-[2fr_3fr]"
+                  >
+                    <dt className="text-base font-bold">{t[label]}</dt>
+                    <dd className="text-dim text-base leading-relaxed">{t[value]}</dd>
                   </div>
                 ))}
               </dl>
 
-              <p className="mt-8 max-w-[68ch] text-base leading-relaxed">
-                {t["proof.app"]}
-              </p>
-              <p className="text-dim mt-2 max-w-[68ch] text-sm leading-relaxed">
+              <p className="text-dim border-line max-w-[68ch] border-t pt-4 text-sm leading-relaxed">
                 {t["proof.conditions"]}
               </p>
             </Reveal>

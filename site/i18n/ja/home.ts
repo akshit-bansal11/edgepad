@@ -184,16 +184,8 @@ const home = {
   "proof.videoLanguage": "ポルトガル語",
   "proof.numbers": "実測値",
   "proof.response": "往復の応答時間（中央値と範囲）",
-  "proof.reconnect": "タップ後の再接続（3回）",
   "proof.wifi": "Wi-Fi",
   "proof.bluetooth": "Bluetooth",
-  "proof.about11": "約11 ms",
-  "proof.underHalf": "0.5 s未満",
-  "proof.aboutHalf": "約0.5 s",
-  "proof.app":
-    "スマホアプリは約0.22 sで起動し（3回）、接続中のメモリ使用量は51〜65 MBでした。",
-  "proof.conditions":
-    "2.4 GHzのWi-Fiに接続したスマホ1台（Samsung Galaxy M42 5G、Android 13）、Windows 11のノートPC1台、5.6.1のテストビルド、2026年12月24日。お使いの機器やWi-Fiでは値が変わります。",
   "review.source": "出典",
 
   "get.title": "スマホ版とノートPC版、どちらもリリース{version}で。",
@@ -248,6 +240,20 @@ const home = {
   "feature.laptopCamera.title": "ノートパソコンのカメラをスマホに",
   "feature.laptopCamera.body":
     "Wi-FiまたはUSBで、Windowsノートパソコンのカメラを見られます。パソコン側で許可するまでオフです。",
+  "proof.conditions":
+    "Android 13とWindows 11での値です。機器やネットワークが違えば数値も変わります。",
+  "proof.reconnect": "タップしてからの再接続",
+  "proof.wifi5": "Wi-Fi（5 GHz）",
+  "proof.wifi24": "2.4 GHzでは約11 ms（{range}）",
+  "proof.screenValue":
+    "60に設定すると毎秒60枚（58–60）、120 Hzのスマホで120に設定すると約100枚（94–107）",
+  "proof.webcamValue": "毎秒約30枚、2秒以内に映像が出ます",
+  "proof.files": "5 GHz Wi-Fiでのファイル転送",
+  "proof.filesValue": "スマホへ14–17 MB/s、ノートパソコンへ15–16 MB/s",
+  "proof.reconnectValue":
+    "USBと2.4 GHz Wi-Fiで0.5秒未満、Bluetoothで約0.5秒（0.31–0.56）",
+  "proof.phoneApp": "スマホアプリ",
+  "proof.phoneAppValue": "約0.22秒で起動し、接続中のメモリ使用量は51–65 MB",
 } satisfies Record<keyof typeof en, string>;
 
 export default home;

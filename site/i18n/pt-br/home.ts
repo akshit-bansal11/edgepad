@@ -184,16 +184,8 @@ const home = {
   "proof.videoLanguage": "Em português",
   "proof.numbers": "Números medidos",
   "proof.response": "Tempo de resposta de ida e volta (mediana e faixa)",
-  "proof.reconnect": "Reconexão após um toque (3 tentativas)",
   "proof.wifi": "Wi-Fi",
   "proof.bluetooth": "Bluetooth",
-  "proof.about11": "cerca de 11 ms",
-  "proof.underHalf": "menos de 0,5 s",
-  "proof.aboutHalf": "cerca de 0,5 s",
-  "proof.app":
-    "O app do celular abre em cerca de 0,22 s (3 inicializações) e usou de 51 a 65 MB de memória enquanto conectado.",
-  "proof.conditions":
-    "Um celular (Samsung Galaxy M42 5G, Android 13) no Wi-Fi de 2,4 GHz, um notebook com Windows 11, uma versão de teste 5.6.1, 24 de dezembro de 2026. Seus aparelhos e seu Wi-Fi vão variar.",
   "review.source": "Fonte",
 
   "get.title": "As duas metades, da versão {version}.",
@@ -247,6 +239,21 @@ const home = {
   "feature.laptopCamera.title": "A câmera do notebook no celular",
   "feature.laptopCamera.body":
     "Veja a câmera de um notebook Windows por Wi-Fi ou USB. Desligada até você permitir no notebook.",
+  "proof.conditions":
+    "Android 13 e Windows 11. Outros aparelhos e redes dão outros números.",
+  "proof.reconnect": "Reconexão após um toque",
+  "proof.wifi5": "Wi-Fi em 5 GHz",
+  "proof.wifi24": "cerca de 11 ms em 2,4 GHz ({range})",
+  "proof.screenValue":
+    "60 imagens por segundo quando ajustado para 60 (58–60); cerca de 100 quando ajustado para 120 em um celular de 120 Hz (94–107)",
+  "proof.webcamValue": "cerca de 30 imagens por segundo, ao vivo em até 2 s",
+  "proof.files": "Arquivos por Wi-Fi de 5 GHz",
+  "proof.filesValue": "14–17 MB/s para o celular, 15–16 MB/s para o notebook",
+  "proof.reconnectValue":
+    "menos de 0,5 s por USB e Wi-Fi de 2,4 GHz, cerca de 0,5 s por Bluetooth (0,31–0,56)",
+  "proof.phoneApp": "O app do celular",
+  "proof.phoneAppValue":
+    "abre em cerca de 0,22 s e usa 51–65 MB de memória enquanto conectado",
 } satisfies Record<keyof typeof en, string>;
 
 export default home;

@@ -184,16 +184,8 @@ const home = {
   "proof.videoLanguage": "En portugués",
   "proof.numbers": "Cifras medidas",
   "proof.response": "Tiempo de respuesta de ida y vuelta (mediana y rango)",
-  "proof.reconnect": "Reconexión tras un toque (3 intentos)",
   "proof.wifi": "Wi-Fi",
   "proof.bluetooth": "Bluetooth",
-  "proof.about11": "unos 11 ms",
-  "proof.underHalf": "menos de 0,5 s",
-  "proof.aboutHalf": "unos 0,5 s",
-  "proof.app":
-    "La app del teléfono se abre en unos 0,22 s (3 arranques) y usó entre 51 y 65 MB de memoria mientras estaba conectada.",
-  "proof.conditions":
-    "Un teléfono (Samsung Galaxy M42 5G, Android 13) en Wi-Fi de 2,4 GHz, una laptop con Windows 11, una versión de prueba 5.6.1, 24 de diciembre de 2026. Tus dispositivos y tu Wi-Fi serán distintos.",
   "review.source": "Fuente",
 
   "get.title": "Ambas mitades, de la versión {version}.",
@@ -248,6 +240,21 @@ const home = {
   "feature.laptopCamera.title": "La cámara del portátil en el teléfono",
   "feature.laptopCamera.body":
     "Mira la cámara de un portátil Windows por Wi-Fi o USB. Desactivada hasta que la permitas en el portátil.",
+  "proof.conditions":
+    "Android 13 y Windows 11. Otros dispositivos y redes dan otras cifras.",
+  "proof.reconnect": "Reconexión tras un toque",
+  "proof.wifi5": "Wi-Fi a 5 GHz",
+  "proof.wifi24": "unos 11 ms a 2,4 GHz ({range})",
+  "proof.screenValue":
+    "60 imágenes por segundo al ajustarlo a 60 (58–60); unas 100 al ajustarlo a 120 en un teléfono de 120 Hz (94–107)",
+  "proof.webcamValue": "unas 30 imágenes por segundo, en directo en menos de 2 s",
+  "proof.files": "Archivos por Wi-Fi de 5 GHz",
+  "proof.filesValue": "14–17 MB/s hacia el teléfono, 15–16 MB/s hacia el portátil",
+  "proof.reconnectValue":
+    "menos de 0,5 s por USB y Wi-Fi de 2,4 GHz, unos 0,5 s por Bluetooth (0,31–0,56)",
+  "proof.phoneApp": "La app del teléfono",
+  "proof.phoneAppValue":
+    "se abre en unos 0,22 s y usa 51–65 MB de memoria mientras está conectada",
 } satisfies Record<keyof typeof en, string>;
 
 export default home;

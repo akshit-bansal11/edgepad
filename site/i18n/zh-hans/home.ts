@@ -180,15 +180,8 @@ const home = {
   "proof.videoLanguage": "葡萄牙语",
   "proof.numbers": "实测数据",
   "proof.response": "往返响应时间（中位数和范围）",
-  "proof.reconnect": "点按后重新连接（3 次）",
   "proof.wifi": "Wi-Fi",
   "proof.bluetooth": "蓝牙",
-  "proof.about11": "约 11 ms",
-  "proof.underHalf": "不到 0.5 s",
-  "proof.aboutHalf": "约 0.5 s",
-  "proof.app": "手机应用约 0.22 s 打开（启动 3 次），连接期间占用内存 51–65 MB。",
-  "proof.conditions":
-    "一部手机（Samsung Galaxy M42 5G，Android 13，使用 2.4 GHz Wi-Fi）、一台 Windows 11 笔记本电脑、5.6.1 测试版本，2026 年 12 月 24 日。你的设备和 Wi-Fi 结果会有所不同。",
   "review.source": "来源",
 
   "get.title": "手机端与电脑端，均来自 {version} 版本。",
@@ -241,6 +234,20 @@ const home = {
   "feature.laptopCamera.title": "在手机上看电脑摄像头",
   "feature.laptopCamera.body":
     "通过 Wi-Fi 或 USB 查看 Windows 电脑的摄像头。在电脑上允许之前保持关闭。",
+  "proof.conditions":
+    "测试环境为 Android 13 和 Windows 11。其他设备和网络会得出其他数值。",
+  "proof.reconnect": "点按后重新连接",
+  "proof.wifi5": "5 GHz Wi-Fi",
+  "proof.wifi24": "2.4 GHz 下约 11 ms（{range}）",
+  "proof.screenValue":
+    "设为 60 时每秒 60 帧（58–60）；在 120 Hz 手机上设为 120 时约 100 帧（94–107）",
+  "proof.webcamValue": "每秒约 30 帧，2 秒内出画面",
+  "proof.files": "通过 5 GHz Wi-Fi 传文件",
+  "proof.filesValue": "传到手机 14–17 MB/s，传到电脑 15–16 MB/s",
+  "proof.reconnectValue":
+    "USB 和 2.4 GHz Wi-Fi 低于 0.5 秒，Bluetooth 约 0.5 秒（0.31–0.56）",
+  "proof.phoneApp": "手机应用",
+  "proof.phoneAppValue": "约 0.22 秒打开，连接时占用 51–65 MB 内存",
 } satisfies Record<keyof typeof en, string>;
 
 export default home;

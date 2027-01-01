@@ -184,16 +184,8 @@ const home = {
   "proof.videoLanguage": "Auf Portugiesisch",
   "proof.numbers": "Gemessene Werte",
   "proof.response": "Antwortzeit hin und zurück (Median und Spanne)",
-  "proof.reconnect": "Erneut verbinden nach einem Tippen (3 Versuche)",
   "proof.wifi": "WLAN",
   "proof.bluetooth": "Bluetooth",
-  "proof.about11": "etwa 11 ms",
-  "proof.underHalf": "unter 0,5 s",
-  "proof.aboutHalf": "etwa 0,5 s",
-  "proof.app":
-    "Die Handy-App öffnet sich in etwa 0,22 s (3 Starts) und belegte im verbundenen Zustand 51–65 MB Speicher.",
-  "proof.conditions":
-    "Ein Handy (Samsung Galaxy M42 5G, Android 13) im 2,4-GHz-WLAN, ein Laptop mit Windows 11, ein Test-Build 5.6.1, 24. Dezember 2026. Deine Geräte und dein WLAN werden abweichen.",
   "review.source": "Quelle",
 
   "get.title": "Beide Seiten aus Release {version}.",
@@ -248,6 +240,21 @@ const home = {
   "feature.laptopCamera.title": "Laptop-Kamera auf dem Handy",
   "feature.laptopCamera.body":
     "Sieh die Kamera eines Windows-Laptops über WLAN oder USB. Aus, bis du sie am Laptop erlaubst.",
+  "proof.conditions":
+    "Android 13 und Windows 11. Andere Geräte und Netzwerke ergeben andere Werte.",
+  "proof.reconnect": "Neu verbinden nach einem Tippen",
+  "proof.wifi5": "WLAN mit 5 GHz",
+  "proof.wifi24": "etwa 11 ms bei 2,4 GHz ({range})",
+  "proof.screenValue":
+    "60 Bilder pro Sekunde bei Einstellung 60 (58–60); etwa 100 bei Einstellung 120 auf einem 120-Hz-Handy (94–107)",
+  "proof.webcamValue": "etwa 30 Bilder pro Sekunde, nach höchstens 2 s live",
+  "proof.files": "Dateien über 5-GHz-WLAN",
+  "proof.filesValue": "14–17 MB/s zum Handy, 15–16 MB/s zum Laptop",
+  "proof.reconnectValue":
+    "unter 0,5 s über USB und 2,4-GHz-WLAN, etwa 0,5 s über Bluetooth (0,31–0,56)",
+  "proof.phoneApp": "Die Handy-App",
+  "proof.phoneAppValue":
+    "öffnet in etwa 0,22 s und belegt verbunden 51–65 MB Arbeitsspeicher",
 } satisfies Record<keyof typeof en, string>;
 
 export default home;

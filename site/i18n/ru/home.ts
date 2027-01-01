@@ -184,16 +184,8 @@ const home = {
   "proof.videoLanguage": "На португальском",
   "proof.numbers": "Измеренные значения",
   "proof.response": "Время отклика туда и обратно (медиана и разброс)",
-  "proof.reconnect": "Повторное подключение после касания (3 попытки)",
   "proof.wifi": "Wi-Fi",
   "proof.bluetooth": "Bluetooth",
-  "proof.about11": "около 11 ms",
-  "proof.underHalf": "меньше 0,5 s",
-  "proof.aboutHalf": "около 0,5 s",
-  "proof.app":
-    "Приложение на телефоне открывается примерно за 0,22 s (3 запуска) и при подключении занимало 51–65 MB памяти.",
-  "proof.conditions":
-    "Один телефон (Samsung Galaxy M42 5G, Android 13) в сети Wi-Fi 2,4 ГГц, один ноутбук с Windows 11, тестовая сборка 5.6.1, 24 декабря 2026 года. На ваших устройствах и в вашей сети значения будут другими.",
   "review.source": "Источник",
 
   "get.title": "Обе части — из выпуска {version}.",
@@ -248,6 +240,21 @@ const home = {
   "feature.laptopCamera.title": "Камера ноутбука на телефоне",
   "feature.laptopCamera.body":
     "Смотрите камеру ноутбука с Windows по Wi-Fi или USB. Выключена, пока вы не разрешите на ноутбуке.",
+  "proof.conditions":
+    "Android 13 и Windows 11. На других устройствах и в других сетях цифры будут другими.",
+  "proof.reconnect": "Повторное подключение после касания",
+  "proof.wifi5": "Wi-Fi 5 ГГц",
+  "proof.wifi24": "около 11 мс на 2,4 ГГц ({range})",
+  "proof.screenValue":
+    "60 кадров в секунду при настройке 60 (58–60); около 100 при настройке 120 на телефоне с 120 Гц (94–107)",
+  "proof.webcamValue": "около 30 кадров в секунду, изображение в пределах 2 с",
+  "proof.files": "Файлы по Wi-Fi 5 ГГц",
+  "proof.filesValue": "14–17 МБ/с на телефон, 15–16 МБ/с на ноутбук",
+  "proof.reconnectValue":
+    "меньше 0,5 с по USB и Wi-Fi 2,4 ГГц, около 0,5 с по Bluetooth (0,31–0,56)",
+  "proof.phoneApp": "Приложение на телефоне",
+  "proof.phoneAppValue":
+    "открывается примерно за 0,22 с и при подключении занимает 51–65 МБ памяти",
 } satisfies Record<keyof typeof en, string>;
 
 export default home;

@@ -184,16 +184,8 @@ const home = {
   "proof.videoLanguage": "Portekizce",
   "proof.numbers": "Ölçülen değerler",
   "proof.response": "Gidiş dönüş yanıt süresi (ortanca ve aralık)",
-  "proof.reconnect": "Dokunduktan sonra yeniden bağlanma (3 deneme)",
   "proof.wifi": "Wi-Fi",
   "proof.bluetooth": "Bluetooth",
-  "proof.about11": "yaklaşık 11 ms",
-  "proof.underHalf": "0,5 s’nin altında",
-  "proof.aboutHalf": "yaklaşık 0,5 s",
-  "proof.app":
-    "Telefon uygulaması yaklaşık 0,22 s’de açılıyor (3 açılış) ve bağlıyken 51–65 MB bellek kullandı.",
-  "proof.conditions":
-    "2,4 GHz Wi-Fi’deki bir telefon (Samsung Galaxy M42 5G, Android 13), Windows 11’li bir bilgisayar, 5.6.1 test sürümü, 24 Aralık 2026. Sizin cihazlarınızda ve ağınızda değerler farklı olacaktır.",
   "review.source": "Kaynak",
 
   "get.title": "Her iki uygulama da {version} sürümünden.",
@@ -248,6 +240,21 @@ const home = {
   "feature.laptopCamera.title": "Dizüstü kamerası telefonda",
   "feature.laptopCamera.body":
     "Bir Windows dizüstünün kamerasını Wi-Fi veya USB ile görün. Siz dizüstünde izin verene kadar kapalıdır.",
+  "proof.conditions":
+    "Android 13 ve Windows 11. Başka cihaz ve ağlarda sayılar farklı olur.",
+  "proof.reconnect": "Dokunduktan sonra yeniden bağlanma",
+  "proof.wifi5": "5 GHz Wi-Fi",
+  "proof.wifi24": "2,4 GHz'de yaklaşık 11 ms ({range})",
+  "proof.screenValue":
+    "60'a ayarlıyken saniyede 60 görüntü (58–60); 120 Hz telefonda 120'ye ayarlıyken yaklaşık 100 (94–107)",
+  "proof.webcamValue": "saniyede yaklaşık 30 görüntü, 2 sn içinde canlı",
+  "proof.files": "5 GHz Wi-Fi üzerinden dosyalar",
+  "proof.filesValue": "Telefona 14–17 MB/s, dizüstüne 15–16 MB/s",
+  "proof.reconnectValue":
+    "USB ve 2,4 GHz Wi-Fi'de 0,5 sn'nin altında, Bluetooth'ta yaklaşık 0,5 sn (0,31–0,56)",
+  "proof.phoneApp": "Telefon uygulaması",
+  "proof.phoneAppValue":
+    "yaklaşık 0,22 sn'de açılır ve bağlıyken 51–65 MB bellek kullanır",
 } satisfies Record<keyof typeof en, string>;
 
 export default home;
