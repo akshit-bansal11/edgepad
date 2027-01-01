@@ -34,6 +34,9 @@ class RulerPainter(
     /** Mark length as a multiple of the base. */
     var height: Float,
 ) {
+    /** What the volume dial says when muted; the speaker name keeps clear of it. Set before the name is laid out. */
+    internal var mutedWord = ""
+
     // One paint for every mark: drawLine strokes it whatever its style, and drawCircle fills the dots.
     private val mark = Paint(Paint.ANTI_ALIAS_FLAG).apply { strokeCap = Paint.Cap.ROUND }
     private val labelPaint =
@@ -437,9 +440,10 @@ class RulerPainter(
         val margin = dp(Space.S)
         val most = dp(SPEAKER_MAX_DP)
         val line = lineHeight()
-        // As wide as the number gets while held, so it never reaches the name.
+        // As wide as the value gets while held, the word for muted too, so it never reaches the name.
         valuePaint.textSize = sp(ARMED_VALUE_SP)
-        val number = valuePaint.measureText(WIDEST_NUMBER) / 2 + dp(SPEAKER_GAP_DP)
+        val widest = maxOf(valuePaint.measureText(WIDEST_NUMBER), valuePaint.measureText(mutedWord))
+        val number = widest / 2 + dp(SPEAKER_GAP_DP)
         var side = SpeakerPlace.side(ax, perimeter.width, perimeter.height)
         val start = if (side == SpeakerPlace.Side.LEFT) ax - number else ax + number
         var room = 0f

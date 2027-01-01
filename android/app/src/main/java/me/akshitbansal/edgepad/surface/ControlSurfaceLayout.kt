@@ -438,6 +438,7 @@ private fun ControlSurface.placeSpeaker(
     w: Float,
     h: Float,
 ) {
+    painter.mutedWord = muteText
     painter.keepClear(drawnBlocks(w, h).toFloatArray())
 }
 
