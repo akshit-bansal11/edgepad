@@ -49,7 +49,7 @@
     <item>Ekran i aparat</item>
   </string-array>
   <string-array name="uses_out_values">
-    <item>Dotknięcia, klawisze, wpisywany tekst, gesty gamepada i pisaka oraz przyciski, takie jak głośność i jasność. Tylko gdy laptop jest połączony.</item>
+    <item>Dotknięcia, klawisze, wpisywany tekst, gesty gamepada i pisaka oraz przyciski, takie jak głośność i jasność. Tylko gdy laptop jest połączony. Na Androidzie od 9 do 12 możesz włączyć własną klawiaturę Edgepad, która wpisuje to, co wysyła laptop, gdy steruje tym telefonem: odczytuje tylko rodzaj pola i niczego nie zapisuje.</item>
     <item>Tekst lub obraz, który kopiujesz, tylko gdy włączysz Udostępnij schowek, i tylko gdy Edgepad jest na ekranie, zgodnie z zasadami Androida.</item>
     <item>Plik, tekst lub obraz wysłany celowo albo udostępniony Edgepad. Wysyłany po stuknięciu Wyślij.</item>
     <item>Które strony dashboardu są pokazywane na telefonie, aby laptop odczytywał dane o CPU lub AI tylko wtedy, gdy któraś jest na ekranie.</item>

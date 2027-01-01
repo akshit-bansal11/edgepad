@@ -49,7 +49,7 @@
     <item>Scherm en camera</item>
   </string-array>
   <string-array name="uses_out_values">
-    <item>Aanrakingen, toetsen, getypte tekst, gamepad- en penstreken, en knoppen zoals volume en helderheid. Alleen als er een laptop is verbonden.</item>
+    <item>Aanrakingen, toetsen, getypte tekst, gamepad- en penstreken, en knoppen zoals volume en helderheid. Alleen als er een laptop is verbonden. Op Android 9 tot en met 12 kun je Edgepads eigen toetsenbord aanzetten, dat typt wat de laptop stuurt terwijl die deze telefoon bedient: het leest alleen het soort veld en bewaart niets.</item>
     <item>Tekst of een afbeelding die je kopieert, alleen als je Klembord delen aanzet, en alleen als Edgepad in beeld is, zoals Android toestaat.</item>
     <item>Een bestand, tekst of afbeelding die je bewust verstuurt of naar Edgepad deelt. Wordt verzonden nadat je op Verzenden tikt.</item>
     <item>Welke dashboardpagina’s de telefoon toont, zodat de laptop cpu- of AI-gegevens alleen leest zolang een daarvan in beeld is.</item>

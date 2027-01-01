@@ -17,6 +17,7 @@ import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewTreeObserver
+import android.view.inputmethod.InputMethodManager
 import android.widget.LinearLayout
 import android.widget.Switch
 import android.widget.TextView
@@ -59,6 +60,7 @@ import me.akshitbansal.edgepad.surface.Strokes
 import me.akshitbansal.edgepad.video.CameraConsent
 import me.akshitbansal.edgepad.video.Consent
 import me.akshitbansal.edgepad.video.Consents
+import me.akshitbansal.edgepad.video.EdgepadKeyboard
 import me.akshitbansal.edgepad.video.LaptopControlService
 import me.akshitbansal.edgepad.video.MIN_RATE
 import me.akshitbansal.edgepad.video.RemoteStreams
@@ -743,10 +745,13 @@ private fun MainActivity.frameRate(label: String): View {
 private fun MainActivity.phoneControl(label: String): View {
     var syncing = false
     var toggle: Switch? = null
+    val keyboard = laptopKeyboardRow()
 
     fun show() {
         syncing = true
-        toggle?.isChecked = controlSwitchShown(settings.phoneControl, LaptopControlService.enabled(this))
+        val shown = controlSwitchShown(settings.phoneControl, LaptopControlService.enabled(this))
+        toggle?.isChecked = shown
+        keyboard?.visibility = if (shown) View.VISIBLE else View.GONE
         syncing = false
     }
     val made =
@@ -755,6 +760,7 @@ private fun MainActivity.phoneControl(label: String): View {
                 // Turning it on is written by the sheet's yes alone, so a sheet that goes away leaves it off.
                 if (!on) settings.phoneControl = false
                 ShareService.controlSwitched()
+                if (!on) keyboard?.visibility = View.GONE
                 if (on) {
                     askControl(LaptopControlService.enabled(this))
                     show()
@@ -780,7 +786,31 @@ private fun MainActivity.phoneControl(label: String): View {
     val next = ui.secondary(ui.string(R.string.phone_control_next))
     next.visibility = if (ShareService.controlWaits) View.VISIBLE else View.GONE
     show()
-    return column(made, next)
+    return if (keyboard == null) column(made, next) else column(made, next, keyboard)
+}
+
+/** Below Android 13, where typing through Android's accessibility falls short: Edgepad's own keyboard. */
+private fun MainActivity.laptopKeyboardRow(): View? {
+    if (!resources.getBoolean(R.bool.laptop_keyboard_enabled)) return null
+    val row = ui.link(ui.string(R.string.laptop_keyboard), null, { chooseLaptopKeyboard() })
+    val caption = ui.secondary(ui.string(R.string.laptop_keyboard_about))
+    caption.setPadding(0, 0, 0, ui.dp(Space.S))
+    return column(row, caption)
+}
+
+// Not turned on: Android's list of keyboards, which is its question. Turned on: Android's picker.
+private fun MainActivity.chooseLaptopKeyboard() {
+    if (EdgepadKeyboard.enabled(this)) {
+        getSystemService(InputMethodManager::class.java)?.showInputMethodPicker()
+        return
+    }
+    try {
+        startActivity(Intent(SystemSettings.ACTION_INPUT_METHOD_SETTINGS))
+        Consents.systemAsked(SystemSettings.ACTION_INPUT_METHOD_SETTINGS)
+    } catch (e: ActivityNotFoundException) {
+        Log.w("Edgepad", "No keyboard settings on this phone", e)
+        openAppSettings()
+    }
 }
 
 /**

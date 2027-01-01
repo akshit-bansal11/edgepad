@@ -156,6 +156,22 @@
         android:resource="@xml/laptop_control" />
     </service>
 
+    <!-- Edgepad's keyboard for typing from the laptop (video/EdgepadKeyboard.kt), below Android 13 only: false in
+         values-v33/, where newer phones never list it. The system alone may bind it. -->
+    <service
+      android:name=".video.EdgepadKeyboard"
+      android:enabled="@bool/laptop_keyboard_enabled"
+      android:exported="true"
+      android:label="@string/app_name"
+      android:permission="android.permission.BIND_INPUT_METHOD">
+      <intent-filter>
+        <action android:name="android.view.InputMethod" />
+      </intent-filter>
+      <meta-data
+        android:name="android.view.im"
+        android:resource="@xml/laptop_keyboard" />
+    </service>
+
     <!-- The Quick Settings tile (link/EdgepadTile.kt): play or pause on the laptop, or open the app. -->
     <service
       android:name=".link.EdgepadTile"

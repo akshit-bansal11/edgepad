@@ -7,4 +7,8 @@
   <string name="phone_control_open">فتح إعدادات إمكانية الوصول</string>
   <string name="phone_control_reach">من يستخدم الحاسوب المحمول يستطيع أن يفعل على هذا الهاتف ما تستطيع فعله، أثناء عرض شاشته.</string>
   <string name="phone_control_next">يبدأ مع المشاركة التالية.</string>
+  <string name="laptop_keyboard">لوحة مفاتيح اللابتوب</string>
+  <string name="laptop_keyboard_about">لمفتاحي Enter وTab وكلمات المرور. يطلب منك Android تشغيلها.</string>
+  <string name="laptop_keyboard_typing">الكتابة من اللابتوب</string>
+  <string name="laptop_keyboard_switch">تبديل لوحة المفاتيح</string>
 </resources>

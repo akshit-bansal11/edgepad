@@ -7,4 +7,8 @@
   <string name="phone_control_open">Apri impostazioni di accessibilità</string>
   <string name="phone_control_reach">Chi usa il portatile può fare su questo telefono quello che puoi fare tu, finché lo schermo è mostrato.</string>
   <string name="phone_control_next">Parte dalla prossima condivisione.</string>
+  <string name="laptop_keyboard">Tastiera del portatile</string>
+  <string name="laptop_keyboard_about">Per Invio, Tab e password. Android ti chiede di attivarla.</string>
+  <string name="laptop_keyboard_typing">Digitazione dal portatile</string>
+  <string name="laptop_keyboard_switch">Cambia tastiera</string>
 </resources>

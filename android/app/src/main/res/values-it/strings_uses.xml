@@ -49,7 +49,7 @@
     <item>Schermo e fotocamera</item>
   </string-array>
   <string-array name="uses_out_values">
-    <item>Tocchi, tasti, testo che scrivi, tratti di gamepad e penna, e pulsanti come volume e luminosità. Solo mentre un portatile è collegato.</item>
+    <item>Tocchi, tasti, testo che scrivi, tratti di gamepad e penna, e pulsanti come volume e luminosità. Solo mentre un portatile è collegato. Su Android da 9 a 12 puoi attivare la tastiera di Edgepad, che digita ciò che il portatile invia mentre controlla questo telefono: legge solo il tipo di campo e non memorizza nulla.</item>
     <item>Testo o immagine che copi, solo se attivi Condividi appunti, e solo quando Edgepad è sullo schermo, come consente Android.</item>
     <item>Un file, testo o immagine che invii di proposito, o condividi con Edgepad. Inviato dopo che tocchi Invia.</item>
     <item>Quali pagine della dashboard sono mostrate dal telefono, così il portatile legge i dati di CPU o AI solo mentre una è sullo schermo.</item>

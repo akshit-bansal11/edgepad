@@ -49,7 +49,7 @@
     <item>Tela e câmera</item>
   </string-array>
   <string-array name="uses_out_values">
-    <item>Toques, teclas, texto que você digita, traços do gamepad e da caneta, e botões como volume e brilho. Somente enquanto um notebook estiver conectado.</item>
+    <item>Toques, teclas, texto que você digita, traços do gamepad e da caneta, e botões como volume e brilho. Somente enquanto um notebook estiver conectado. No Android 9 a 12 você pode ativar o teclado do próprio Edgepad, que digita o que o notebook envia enquanto controla este telefone: ele lê apenas o tipo de campo e não armazena nada.</item>
     <item>Texto ou imagem que você copia, somente se ativar Compartilhar área de transferência, e somente quando o Edgepad estiver na tela, como o Android permite.</item>
     <item>Um arquivo, texto ou imagem que você envia de propósito, ou compartilha com o Edgepad. Enviado depois que você toca em Enviar.</item>
     <item>Quais páginas do painel o celular está mostrando, para que o notebook leia dados de CPU ou IA somente enquanto uma delas estiver na tela.</item>

@@ -166,6 +166,7 @@ class ShareService : Service() {
         val current = share ?: return
         if (!LaptopControlService.allowed(this)) LaptopControlService.live?.release()
         current.sayControl()
+        keyboardFollows()
         if (canNotify(this)) {
             getSystemService(NotificationManager::class.java)?.notify(NOTICE_ID, notice(current.offer))
         }
@@ -531,6 +532,23 @@ class ShareService : Service() {
 
         private var wholeShare = true
 
+        /** A share the laptop may control, once its switches are on, is running. */
+        val controllable: Boolean get() = running && wholeShare
+
+        // Whether control was live when the keyboard was last looked at.
+        private var controlLive = false
+
+        private fun keyboardFollows() {
+            val service = LaptopControlService.live
+            val now = controllable && service != null && LaptopControlService.allowed(service)
+            when (keyboardMove(controlLive, now)) {
+                KeyboardMove.TAKE -> service?.takeKeyboard()
+                KeyboardMove.LEAVE -> EdgepadKeyboard.live?.leaveIfIdle()
+                KeyboardMove.NOTHING -> Unit
+            }
+            controlLive = now
+        }
+
         /** The running share was not asked for as the whole screen, so control starts with the next one. */
         val controlWaits: Boolean get() = running && !wholeShare
 
@@ -549,6 +567,7 @@ class ShareService : Service() {
                 RemoteStreams.asks.shareStarted(to)
             }
             onChange?.invoke()
+            keyboardFollows()
         }
 
         private fun channel(

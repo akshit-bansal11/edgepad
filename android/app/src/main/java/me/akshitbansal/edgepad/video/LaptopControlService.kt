@@ -36,8 +36,8 @@ private const val AWAY = 100_000f
 /**
  * Puts the laptop's input on this phone, the only way Android allows without root. It takes no accessibility events
  * and keeps nothing: it acts when [ShareService] hands it a record that passed [ControlGate]. Android 13 and later
- * type through the service's input method and see no window content; before that the one focused text field is read
- * to be edited, and nothing else.
+ * type through the service's input method and see no window content; before that through [EdgepadKeyboard] while it
+ * is the chosen one, and otherwise the one focused text field is read to be edited, and nothing else.
  */
 class LaptopControlService : AccessibilityService() {
     /** The share's gate, asked again before every piece of a stroke. */
@@ -244,9 +244,21 @@ class LaptopControlService : AccessibilityService() {
             inputMethod?.currentInputConnection?.commitText(text, 1, null)
             return
         }
+        val keyboard = keyboard()
+        if (keyboard != null) {
+            keyboard.commit(text)
+            return
+        }
         val node = field() ?: return
         val now = read(node) ?: return
         write(node, now.type(text))
+    }
+
+    // Edgepad's own keyboard, when it is the one to type through.
+    private fun keyboard(): Editing? {
+        val chosen = EdgepadKeyboard.live
+        val editing = chosen?.editing()
+        return editing.takeIf { throughKeyboard(Build.VERSION.SDK_INT, chosen != null, it != null) }
     }
 
     private fun key(input: ControlInput.Key) {
@@ -255,41 +267,48 @@ class LaptopControlService : AccessibilityService() {
             LaptopKey.HOME -> performGlobalAction(GLOBAL_ACTION_HOME)
             LaptopKey.RECENTS -> performGlobalAction(GLOBAL_ACTION_RECENTS)
             LaptopKey.NOTIFICATIONS -> performGlobalAction(GLOBAL_ACTION_NOTIFICATIONS)
-            else -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) editorKey(input) else fieldKey(input)
+            else -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) editorKey(input) else oldKey(input)
         }
+    }
+
+    private fun oldKey(input: ControlInput.Key) {
+        val keyboard = keyboard()
+        if (keyboard != null) keyboard.press(input) else fieldKey(input)
     }
 
     private fun editorKey(input: ControlInput.Key) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
         val method = inputMethod ?: return
         val to = method.currentInputConnection ?: return
+        val editing =
+            object : Editing {
+                override val imeOptions: Int?
+                    get() = method.currentInputEditorInfo?.imeOptions
 
-        fun press(code: Int) {
-            var meta = 0
-            if (input.shift) meta = meta or KeyEvent.META_SHIFT_ON or KeyEvent.META_SHIFT_LEFT_ON
-            if (input.ctrl) meta = meta or KeyEvent.META_CTRL_ON or KeyEvent.META_CTRL_LEFT_ON
-            val now = SystemClock.uptimeMillis()
-            to.sendKeyEvent(KeyEvent(now, now, KeyEvent.ACTION_DOWN, code, 0, meta))
-            to.sendKeyEvent(KeyEvent(now, now, KeyEvent.ACTION_UP, code, 0, meta))
-        }
-        // Shift asks for a new line whatever the field would do.
-        val action = method.currentInputEditorInfo?.let { enterAction(it.imeOptions) }?.takeUnless { input.shift }
-        when (input.key) {
-            LaptopKey.ENTER -> if (action == null) to.commitText("\n", 1, null) else to.performEditorAction(action)
-            LaptopKey.BACKSPACE -> press(KeyEvent.KEYCODE_DEL)
-            LaptopKey.DELETE -> press(KeyEvent.KEYCODE_FORWARD_DEL)
-            LaptopKey.LEFT -> press(KeyEvent.KEYCODE_DPAD_LEFT)
-            LaptopKey.RIGHT -> press(KeyEvent.KEYCODE_DPAD_RIGHT)
-            LaptopKey.UP -> press(KeyEvent.KEYCODE_DPAD_UP)
-            LaptopKey.DOWN -> press(KeyEvent.KEYCODE_DPAD_DOWN)
-            LaptopKey.TAB -> press(KeyEvent.KEYCODE_TAB)
-            LaptopKey.LINE_START -> press(KeyEvent.KEYCODE_MOVE_HOME)
-            LaptopKey.LINE_END -> press(KeyEvent.KEYCODE_MOVE_END)
-            LaptopKey.SELECT_ALL -> to.performContextMenuAction(android.R.id.selectAll)
-            LaptopKey.COPY -> to.performContextMenuAction(android.R.id.copy)
-            LaptopKey.CUT -> to.performContextMenuAction(android.R.id.cut)
-            LaptopKey.BACK, LaptopKey.HOME, LaptopKey.RECENTS, LaptopKey.NOTIFICATIONS -> Unit
-        }
+                override fun commit(text: String) {
+                    to.commitText(text, 1, null)
+                }
+
+                override fun send(event: KeyEvent) {
+                    to.sendKeyEvent(event)
+                }
+
+                override fun action(id: Int) {
+                    to.performEditorAction(id)
+                }
+
+                override fun menu(id: Int) {
+                    to.performContextMenuAction(id)
+                }
+            }
+        editing.press(input)
+    }
+
+    /** As control starts, Android 11 and 12 let the service choose Edgepad's keyboard, if it is turned on. */
+    fun takeKeyboard() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) return
+        if (EdgepadKeyboard.enabled(this)) softKeyboardController.switchToInputMethod(EdgepadKeyboard.id(this))
     }
 
     // Before Android 13. Tab is not offered there, nor anything that would rewrite a password.

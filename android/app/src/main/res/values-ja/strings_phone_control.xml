@@ -7,4 +7,8 @@
   <string name="phone_control_open">ユーザー補助の設定を開く</string>
   <string name="phone_control_reach">画面の表示中は、ノートパソコンを使う人がこのスマートフォンであなたと同じ操作をできます。</string>
   <string name="phone_control_next">次回の共有から有効になります。</string>
+  <string name="laptop_keyboard">ノートパソコン用キーボード</string>
+  <string name="laptop_keyboard_about">Enter、Tab、パスワードの入力用。Android でオンにする必要があります。</string>
+  <string name="laptop_keyboard_typing">ノートパソコンから入力中</string>
+  <string name="laptop_keyboard_switch">キーボードを切り替え</string>
 </resources>

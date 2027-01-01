@@ -7,4 +7,8 @@
   <string name="phone_control_open">Open Accessibility settings</string>
   <string name="phone_control_reach">Whoever uses the laptop can do on this phone what you can, while its screen is shown.</string>
   <string name="phone_control_next">Starts with the next share.</string>
+  <string name="laptop_keyboard">Laptop keyboard</string>
+  <string name="laptop_keyboard_about">For Enter, Tab and passwords. Android asks you to turn it on.</string>
+  <string name="laptop_keyboard_typing">Typing from the laptop</string>
+  <string name="laptop_keyboard_switch">Switch keyboard</string>
 </resources>

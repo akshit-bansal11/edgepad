@@ -7,4 +7,8 @@
   <string name="phone_control_open">Abrir acessibilidade</string>
   <string name="phone_control_reach">Quem usa o notebook pode fazer neste telefone o mesmo que você, enquanto a tela estiver sendo mostrada.</string>
   <string name="phone_control_next">Começa no próximo compartilhamento.</string>
+  <string name="laptop_keyboard">Teclado do notebook</string>
+  <string name="laptop_keyboard_about">Para Enter, Tab e senhas. O Android pede que você o ative.</string>
+  <string name="laptop_keyboard_typing">Digitando pelo notebook</string>
+  <string name="laptop_keyboard_switch">Trocar teclado</string>
 </resources>

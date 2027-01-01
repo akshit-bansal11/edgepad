@@ -28,7 +28,7 @@ Everything Edgepad takes or needs, however big or small, so you know what access
 | `FOREGROUND_SERVICE_MEDIA_PROJECTION` | Marks the service that shows this phone's screen on your laptop, only after you allow Android's prompt, with a notification that has Stop. | Android asks before every screen share |
 | `WAKE_LOCK` | Keep the phone's processor running while a laptop uses its camera with the display off, and keep Wi-Fi awake while Edgepad is in front and connected over Wi-Fi. | No |
 
-**Accessibility** is not a permission in this table either. It is a switch in Android's own settings (the service is bound with `BIND_ACCESSIBILITY_SERVICE`), used for Control from the laptop. It is off until you turn it on, both there and in Edgepad, and Edgepad taps, scrolls and types only while the laptop shows this screen. **Android 9 to 12:** it can retrieve window content, of which Edgepad reads only the focused text field, to edit it; password fields are left alone, so typing in them does not work. **Android 13 and later:** it reads no window content and types through its own input method. Nothing typed, clicked or read is logged, saved or sent anywhere.
+**Accessibility** is not a permission in this table either. It is a switch in Android's own settings (the service is bound with `BIND_ACCESSIBILITY_SERVICE`), used for Control from the laptop. It is off until you turn it on, both there and in Edgepad, and Edgepad taps, scrolls and types only while the laptop shows this screen. **Android 9 to 12:** it can retrieve window content, of which Edgepad reads only the focused text field, to edit it; password fields are left alone, so typing in them does not work. **Edgepad's keyboard (Android 9 to 12):** optional, off until you turn it on in Android's keyboard list (`BIND_INPUT_METHOD`). While it is chosen and the laptop controls this phone, what the laptop types goes through it, Tab, Enter and passwords included. It reads only the kind of field it is in, stores nothing, and switches back to your keyboard when control ends. **Android 13 and later:** it reads no window content and types through its own input method. Nothing typed, clicked or read is logged, saved or sent anywhere.
 
 **Notification access** is not a permission in this table. It is a special access that Android keeps in its own settings page, and Edgepad uses it only while you have turned on Send phone notifications to laptop. Android 13 and later can block it for an app installed from a file; tap the three dots on Edgepad's App info page and choose Allow restricted settings.
 
@@ -42,7 +42,7 @@ Bluetooth needs no location permission on any version, Android 9 to 11 included:
 
 From this phone to the laptop:
 
-- **Your input.** Touches, keys, text you type, gamepad and pen strokes, and buttons such as volume and brightness. Only while a laptop is connected.
+- **Your input.** Touches, keys, text you type, gamepad and pen strokes, and buttons such as volume and brightness. Only while a laptop is connected. On Android 9 to 12 you can turn on Edgepad's own keyboard, which types what the laptop sends while it controls this phone: it reads only what kind of field it is in, and stores nothing.
 - **Clipboard.** Text or an image you copy, only if you turn on Share clipboard, and only when Edgepad is on screen, as Android allows.
 - **Files and shares.** A file, text or image you send on purpose, or share to Edgepad. Sent after you tap Send.
 - **Which pages are open.** Which dashboard pages the phone shows, so the laptop reads CPU or AI data only while one is on screen.

@@ -49,7 +49,7 @@
     <item>Écran et caméra</item>
   </string-array>
   <string-array name="uses_out_values">
-    <item>Touchers, touches, texte saisi, tracés de la manette et du stylet, et boutons comme le volume et la luminosité. Seulement lorsqu’un ordinateur est connecté.</item>
+    <item>Touchers, touches, texte saisi, tracés de la manette et du stylet, et boutons comme le volume et la luminosité. Seulement lorsqu’un ordinateur est connecté. Sur Android 9 à 12, vous pouvez activer le clavier d’Edgepad, qui saisit ce que l’ordinateur envoie pendant qu’il contrôle ce téléphone : il ne lit que le type de champ et n’enregistre rien.</item>
     <item>Texte ou image que vous copiez, seulement si vous activez Partager le presse-papiers, et seulement lorsqu’Edgepad est à l’écran, comme Android le permet.</item>
     <item>Un fichier, un texte ou une image que vous envoyez volontairement, ou partagez avec Edgepad. Envoyé après que vous avez appuyé sur Envoyer.</item>
     <item>Les pages du tableau de bord que le téléphone affiche, pour que l’ordinateur ne lise les données de charge processeur ou d’IA que lorsqu’une de ces pages est à l’écran.</item>
