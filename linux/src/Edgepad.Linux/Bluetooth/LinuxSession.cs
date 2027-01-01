@@ -141,9 +141,9 @@ internal sealed partial class LinuxSession : IDisposable
         thread = new Thread(Run) { IsBackground = true, Name = "edgepad-session", Priority = ThreadPriority.AboveNormal };
     }
 
-    /// <summary>Admitted as player 2: set at admission, on this session's thread, before HELLO_ACK.</summary>
     private TextBoxWatch? textBoxes;
 
+    /// <summary>Admitted as player 2: set at admission, on this session's thread, before HELLO_ACK.</summary>
     internal bool Guest { get; set; }
 
     /// <summary>For a guest: whether the first phone's place is free (<see cref="Admission{T}.MayPromote"/>).</summary>
