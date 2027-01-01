@@ -1218,4 +1218,10 @@
   <data name="Screen_Allow" xml:space="preserve">
     <value>السماح للهواتف برؤية هذه الشاشة</value>
   </data>
+  <data name="Window_SoundNotPaired" xml:space="preserve">
+    <value>أقرن هذا الهاتف باللابتوب من إعدادات Bluetooth في Windows لتسمعه هنا.</value>
+  </data>
+  <data name="Window_SoundFailed" xml:space="preserve">
+    <value>تعذّر توصيل صوت الهاتف عبر Bluetooth. تأكد من تشغيل Bluetooth على الجهازين.</value>
+  </data>
 </root>

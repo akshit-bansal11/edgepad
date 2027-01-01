@@ -166,4 +166,11 @@ class StreamSoundRulesTest {
         assertFalse(soundButtonShown(announced = false, camera = false))
         assertFalse(soundButtonShown(announced = true, camera = true))
     }
+
+    @Test
+    fun aPhoneThatCannotCaptureSaysWhereItsSoundCanBeHad() {
+        assertEquals(1.toByte(), soundWord(may = true, elsewhere = true))
+        assertEquals(2.toByte(), soundWord(may = false, elsewhere = true))
+        assertEquals(0.toByte(), soundWord(may = false, elsewhere = false))
+    }
 }

@@ -14,6 +14,7 @@ import me.akshitbansal.edgepad.link.Transport
 import me.akshitbansal.edgepad.link.streamPeer
 import me.akshitbansal.edgepad.protocol.Feature
 import me.akshitbansal.edgepad.video.Consents
+import me.akshitbansal.edgepad.protocol.DeviceOs
 import me.akshitbansal.edgepad.video.LaptopControlService
 import me.akshitbansal.edgepad.video.RemoteStreams
 import me.akshitbansal.edgepad.video.ShareService
@@ -103,8 +104,11 @@ internal fun MainActivity.captureAnswered(
     val asked = RemoteStreams.asks.captured(code, allowed)
     if (!allowed) note(R.string.display_share_denied)
     if (asked == null || data == null) return
-    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) note(R.string.display_share_no_sound)
     val laptop = manager.laptops.firstOrNull { it.id == asked.id }
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+        val windows = laptop?.state?.os == DeviceOs.WINDOWS
+        note(if (windows) R.string.display_share_bluetooth_sound else R.string.display_share_no_sound)
+    }
     val link = laptop?.link
     if (laptop == null || link == null) return
     ShareService.start(
@@ -118,6 +122,7 @@ internal fun MainActivity.captureAnswered(
             askedWholeScreen,
             resultCode,
             data,
+            { laptop.state.os == DeviceOs.WINDOWS },
         ),
     )
 }

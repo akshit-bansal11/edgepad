@@ -696,6 +696,7 @@
   <string name="camera_denied">O acesso à câmera está desativado para o Edgepad. Permita nas configurações do Android ou digite o código.</string>
   <string name="clipboard_too_large">O texto copiado tem mais de %1$d MB, por isso não foi enviado.</string>
   <string name="display_share_no_sound">O som deste telefone requer o Android 10.</string>
+  <string name="display_share_bluetooth_sound">No Android 9 o som vem por Bluetooth. Pareie este telefone com o notebook nas configurações de Bluetooth.</string>
   <string name="save_access_refused">Permita o acesso ao armazenamento para salvar arquivos no Android 9.</string>
   <string name="uses_perm_storage_title">Armazenamento (Android 9)</string>
   <string name="uses_perm_storage_body">Salva o que o notebook envia, capturas, fotos e gravações em Downloads, Pictures e Movies. Pedida no primeiro salvamento; o Android 10 e posteriores não precisam de permissão.</string>

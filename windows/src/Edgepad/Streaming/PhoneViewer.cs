@@ -61,6 +61,7 @@ internal sealed class PhoneViewer : ISinkPicture, IDisposable
     private volatile PhoneSound? sound;
     private Task sending = Task.CompletedTask;
     private bool soundOver;
+    private PhoneBluetoothSound? bluetooth;
     private string name = string.Empty;
 
     // The camera's recording: started on the window's thread, written by the stream's, ended by either.
@@ -120,6 +121,7 @@ internal sealed class PhoneViewer : ISinkPicture, IDisposable
     public void Dispose()
     {
         sound?.Dispose();
+        bluetooth?.Dispose();
         chain.Dispose();
     }
 
@@ -148,6 +150,15 @@ internal sealed class PhoneViewer : ISinkPicture, IDisposable
                 }
             },
             null);
+    }
+
+    // A phone on Android 9: the same button, and this laptop becomes its Bluetooth speaker.
+    public void SoundElsewhere()
+    {
+        if (window is { } shownIn && turn is { Replaced: false })
+        {
+            ui.Post(_ => shownIn.OfferSound(this, name, SwitchBluetooth), null);
+        }
     }
 
     // Dropped unless asked for: a piece may still arrive just after it was turned off.
@@ -400,6 +411,43 @@ internal sealed class PhoneViewer : ISinkPicture, IDisposable
         }
     }
 
+    // The speaker button for a phone whose sound comes over Bluetooth, on the window's thread. Nothing is sent to it.
+    private void SwitchBluetooth(bool on)
+    {
+        lock (soundGate)
+        {
+            bluetooth?.Dispose();
+            bluetooth = on && !soundOver ? PhoneBluetoothSound.For(name, NoBluetoothSound) : null;
+        }
+    }
+
+    private void NoBluetoothSound(PhoneBluetoothSound ended, BluetoothSoundEnd why) =>
+        ui.Post(_ => BluetoothEnded(ended, why), null);
+
+    private void BluetoothEnded(PhoneBluetoothSound ended, BluetoothSoundEnd why)
+    {
+        lock (soundGate)
+        {
+            if (bluetooth != ended)
+            {
+                return;
+            }
+
+            bluetooth = null;
+        }
+
+        if (window is not { IsDisposed: false } shownIn)
+        {
+            return;
+        }
+
+        shownIn.SoundOff(this);
+        if (why != BluetoothSoundEnd.Closed)
+        {
+            shownIn.Explain(why == BluetoothSoundEnd.NotPaired ? Strings.Window_SoundNotPaired : Strings.Window_SoundFailed);
+        }
+    }
+
     private void Play(bool on)
     {
         lock (soundGate)
@@ -460,6 +508,8 @@ internal sealed class PhoneViewer : ISinkPicture, IDisposable
         {
             soundOver = true;
             Play(false);
+            bluetooth?.Dispose();
+            bluetooth = null;
         }
 
         StopRecording(now: true);

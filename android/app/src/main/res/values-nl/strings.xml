@@ -678,6 +678,7 @@
   <string name="camera_denied">Cameratoegang staat uit voor Edgepad. Sta het toe in de Android-instellingen of typ de code.</string>
   <string name="clipboard_too_large">De gekopieerde tekst is groter dan %1$d MB en is niet verzonden.</string>
   <string name="display_share_no_sound">Voor het geluid van deze telefoon is Android 10 nodig.</string>
+  <string name="display_share_bluetooth_sound">Op Android 9 komt het geluid via Bluetooth. Koppel deze telefoon in de Bluetooth-instellingen met de laptop.</string>
   <string name="save_access_refused">Geef toegang tot de opslag om bestanden op Android 9 op te slaan.</string>
   <string name="uses_perm_storage_title">Opslag (Android 9)</string>
   <string name="uses_perm_storage_body">Slaat wat de laptop stuurt, schermopnamen, foto\'s en video\'s op in Downloads, Pictures en Movies. Gevraagd bij de eerste keer opslaan; Android 10 en nieuwer hebben er geen toestemming voor nodig.</string>

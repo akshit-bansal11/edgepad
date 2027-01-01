@@ -198,3 +198,14 @@ fun soundButtonShown(
     announced: Boolean,
     camera: Boolean,
 ): Boolean = announced && !camera
+
+/** What a source says of its sound: 1 it can be asked for, 2 take it over Bluetooth, 0 none. */
+fun soundWord(
+    may: Boolean,
+    elsewhere: Boolean,
+): Byte =
+    when {
+        may -> 1
+        elsewhere -> 2
+        else -> 0
+    }

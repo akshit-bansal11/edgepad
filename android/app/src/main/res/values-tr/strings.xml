@@ -673,6 +673,7 @@
   <string name="camera_denied">Edgepad için kamera erişimi kapalı. Android ayarlarından izin ver veya kodu yaz.</string>
   <string name="clipboard_too_large">Kopyalanan metin gönderilmedi. Sınır: %1$d MB.</string>
   <string name="display_share_no_sound">Bu telefonun sesi için Android 10 gerekir.</string>
+  <string name="display_share_bluetooth_sound">Android 9’da ses Bluetooth üzerinden gelir. Bluetooth ayarlarında bu telefonu dizüstüyle eşleştirin.</string>
   <string name="save_access_refused">Android 9\'da dosya kaydetmek için depolama erişimine izin verin.</string>
   <string name="uses_perm_storage_title">Depolama (Android 9)</string>
   <string name="uses_perm_storage_body">Bilgisayarın gönderdiklerini, ekran görüntülerini, fotoğrafları ve kayıtları Downloads, Pictures ve Movies klasörlerine kaydeder. İlk kayıtta sorulur; Android 10 ve sonrası bunun için izin istemez.</string>

@@ -233,6 +233,19 @@ internal sealed partial class DesktopWindow : Form
         bar.Sound = true;
     }
 
+    /// <summary><paramref name="owner"/>'s sound stopped by itself: its button goes back to off. UI thread.</summary>
+    public void SoundOff(object owner)
+    {
+        if (soundOwner == owner)
+        {
+            bar[BarItem.Sound].On = false;
+            bar[BarItem.Sound].Icon = Icons.VolumeOff;
+        }
+    }
+
+    /// <summary>Says <paramref name="text"/> over the window, and leaves the picture as it is. UI thread.</summary>
+    public void Explain(string text) => TaskDialog.ShowDialog(this, new TaskDialogPage { Caption = "Edgepad", Text = text });
+
     /// <summary><paramref name="owner"/>'s stream offers it no longer. UI thread.</summary>
     public void WithdrawSound(object owner)
     {

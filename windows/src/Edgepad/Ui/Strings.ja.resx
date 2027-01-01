@@ -1218,4 +1218,10 @@ Wi-FiとUSBのペアリングの登録を解除できませんでした。ファ
   <data name="Screen_Allow" xml:space="preserve">
     <value>スマートフォンにこの画面の表示を許可</value>
   </data>
+  <data name="Window_SoundNotPaired" xml:space="preserve">
+    <value>ここで音を聞くには、Windows の Bluetooth 設定でこのスマートフォンをノートパソコンとペアリングしてください。</value>
+  </data>
+  <data name="Window_SoundFailed" xml:space="preserve">
+    <value>スマートフォンの音声を Bluetooth で接続できませんでした。両方で Bluetooth がオンになっているか確認してください。</value>
+  </data>
 </root>

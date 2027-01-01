@@ -713,6 +713,7 @@
   <string name="camera_denied">Доступ к камере для Edgepad выключен. Разрешите его в настройках Android или введите код.</string>
   <string name="clipboard_too_large">Скопированный текст больше %1$d&#160;MB, поэтому он не отправлен.</string>
   <string name="display_share_no_sound">Для звука этого телефона нужен Android 10.</string>
+  <string name="display_share_bluetooth_sound">На Android 9 звук передаётся по Bluetooth. Создайте пару телефона с ноутбуком в настройках Bluetooth.</string>
   <string name="save_access_refused">Разрешите доступ к памяти, чтобы сохранять файлы на Android 9.</string>
   <string name="uses_perm_storage_title">Память (Android 9)</string>
   <string name="uses_perm_storage_body">Сохраняет присланное с ноутбука, снимки, фото и записи в Downloads, Pictures и Movies. Запрашивается при первом сохранении; на Android 10 и новее разрешение не нужно.</string>

@@ -648,6 +648,7 @@
   <string name="camera_denied">Edgepad의 카메라 접근이 꺼져 있어요. Android 설정에서 허용하거나 코드를 입력하세요.</string>
   <string name="clipboard_too_large">복사한 텍스트가 %1$d MB를 넘어 보내지 않았어요.</string>
   <string name="display_share_no_sound">이 휴대전화의 소리에는 Android 10이 필요합니다.</string>
+  <string name="display_share_bluetooth_sound">Android 9에서는 소리가 Bluetooth로 전달됩니다. Bluetooth 설정에서 이 휴대전화를 노트북과 페어링하세요.</string>
   <string name="save_access_refused">Android 9에서 파일을 저장하려면 저장공간 액세스를 허용하세요.</string>
   <string name="uses_perm_storage_title">저장공간 (Android 9)</string>
   <string name="uses_perm_storage_body">노트북에서 보낸 파일, 캡처, 사진, 녹화를 Downloads, Pictures, Movies에 저장합니다. 처음 저장할 때 요청하며, Android 10 이상에서는 권한이 필요 없습니다.</string>

@@ -1218,4 +1218,10 @@ Os celulares confiáveis foram esquecidos, mas não foi possível redefinir o PI
   <data name="Screen_Allow" xml:space="preserve">
     <value>Permitir que celulares vejam esta tela</value>
   </data>
+  <data name="Window_SoundNotPaired" xml:space="preserve">
+    <value>Pareie este telefone com o notebook nas configurações de Bluetooth do Windows para ouvi-lo aqui.</value>
+  </data>
+  <data name="Window_SoundFailed" xml:space="preserve">
+    <value>Não foi possível conectar o som do telefone por Bluetooth. Verifique se o Bluetooth está ligado nos dois.</value>
+  </data>
 </root>

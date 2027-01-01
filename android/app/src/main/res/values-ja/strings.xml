@@ -665,6 +665,7 @@
   <string name="camera_denied">Edgepadのカメラへのアクセスがオフです。Androidの設定で許可するか、コードを入力してください。</string>
   <string name="clipboard_too_large">コピーしたテキストは%1$dMBを超えているため、送信されませんでした。</string>
   <string name="display_share_no_sound">このスマートフォンの音声には Android 10 が必要です。</string>
+  <string name="display_share_bluetooth_sound">Android 9 では音声は Bluetooth で届きます。Bluetooth 設定でこのスマートフォンをノートパソコンとペアリングしてください。</string>
   <string name="save_access_refused">Android 9 でファイルを保存するには、ストレージへのアクセスを許可してください。</string>
   <string name="uses_perm_storage_title">ストレージ（Android 9）</string>
   <string name="uses_perm_storage_body">ノートPCから届くファイル、キャプチャ、写真、録画を Downloads、Pictures、Movies に保存します。最初の保存時に確認します。Android 10 以降では権限は不要です。</string>

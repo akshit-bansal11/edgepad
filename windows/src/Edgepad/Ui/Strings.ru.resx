@@ -1218,4 +1218,10 @@
   <data name="Screen_Allow" xml:space="preserve">
     <value>Разрешить телефонам видеть этот экран</value>
   </data>
+  <data name="Window_SoundNotPaired" xml:space="preserve">
+    <value>Чтобы слышать его здесь, создайте пару телефона с ноутбуком в настройках Bluetooth в Windows.</value>
+  </data>
+  <data name="Window_SoundFailed" xml:space="preserve">
+    <value>Не удалось подключить звук телефона по Bluetooth. Проверьте, что Bluetooth включён на обоих устройствах.</value>
+  </data>
 </root>

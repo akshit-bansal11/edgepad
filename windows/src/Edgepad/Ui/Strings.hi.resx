@@ -1218,4 +1218,10 @@
   <data name="Screen_Allow" xml:space="preserve">
     <value>फ़ोन को यह स्क्रीन देखने दें</value>
   </data>
+  <data name="Window_SoundNotPaired" xml:space="preserve">
+    <value>इसे यहाँ सुनने के लिए Windows की Bluetooth सेटिंग में इस फ़ोन को लैपटॉप से पेयर करें।</value>
+  </data>
+  <data name="Window_SoundFailed" xml:space="preserve">
+    <value>फ़ोन की आवाज़ Bluetooth से जुड़ नहीं सकी। देखें कि दोनों पर Bluetooth चालू है।</value>
+  </data>
 </root>

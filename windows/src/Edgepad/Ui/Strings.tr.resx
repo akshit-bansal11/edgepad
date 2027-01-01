@@ -1208,4 +1208,10 @@ Güvenilen telefonlar unutuldu ama PIN sıfırlanamadı: bir ayar dosyası kald�
   <data name="Screen_Allow" xml:space="preserve">
     <value>Telefonlar bu ekranı görebilsin</value>
   </data>
+  <data name="Window_SoundNotPaired" xml:space="preserve">
+    <value>Burada duymak için bu telefonu Windows’un Bluetooth ayarlarında dizüstüyle eşleştirin.</value>
+  </data>
+  <data name="Window_SoundFailed" xml:space="preserve">
+    <value>Telefonun sesi Bluetooth üzerinden bağlanamadı. İkisinde de Bluetooth’un açık olduğunu kontrol edin.</value>
+  </data>
 </root>

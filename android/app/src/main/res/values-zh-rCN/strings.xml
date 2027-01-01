@@ -662,6 +662,7 @@
   <string name="camera_denied">Edgepad 的相机权限已关闭。请在 Android 设置中允许，或输入代码。</string>
   <string name="clipboard_too_large">复制的文字超过 %1$d MB，因此未发送。</string>
   <string name="display_share_no_sound">此手机的声音需要 Android 10。</string>
+  <string name="display_share_bluetooth_sound">在 Android 9 上，声音通过蓝牙传输。请在蓝牙设置中将此手机与笔记本电脑配对。</string>
   <string name="save_access_refused">在 Android 9 上保存文件需要允许存储访问权限。</string>
   <string name="uses_perm_storage_title">存储（Android 9）</string>
   <string name="uses_perm_storage_body">将电脑发来的文件、截图、照片和录像保存到 Downloads、Pictures 和 Movies。首次保存时询问；Android 10 及更高版本无需此权限。</string>

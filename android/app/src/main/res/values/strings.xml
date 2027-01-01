@@ -695,6 +695,7 @@
   <string name="camera_denied">Camera access is off for Edgepad. Allow it in Android settings, or type a code.</string>
   <string name="clipboard_too_large">Copied text is over %1$d MB, so it was not sent.</string>
   <string name="display_share_no_sound">This phone\'s sound needs Android 10.</string>
+  <string name="display_share_bluetooth_sound">On Android 9 the sound comes over Bluetooth. Pair this phone with the laptop in Bluetooth settings.</string>
   <string name="save_access_refused">Allow storage access to save files on Android 9.</string>
   <string name="uses_perm_storage_title">Storage (Android 9)</string>
   <string name="uses_perm_storage_body">Saves what the laptop sends, captures, photos and recordings into Downloads, Pictures and Movies. Asked at the first save; Android 10 and later need no permission for it.</string>

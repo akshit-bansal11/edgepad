@@ -677,6 +677,7 @@
   <string name="camera_denied">Der Kamerazugriff ist für Edgepad aus. Erlaube ihn in den Android-Einstellungen oder gib den Code ein.</string>
   <string name="clipboard_too_large">Der kopierte Text ist größer als %1$d MB und wurde nicht gesendet.</string>
   <string name="display_share_no_sound">Der Ton dieses Telefons braucht Android 10.</string>
+  <string name="display_share_bluetooth_sound">Unter Android 9 kommt der Ton über Bluetooth. Koppele dieses Telefon in den Bluetooth-Einstellungen mit dem Laptop.</string>
   <string name="save_access_refused">Erlaube den Speicherzugriff, um Dateien auf Android 9 zu speichern.</string>
   <string name="uses_perm_storage_title">Speicher (Android 9)</string>
   <string name="uses_perm_storage_body">Speichert, was der Laptop sendet, sowie Aufnahmen und Fotos in Downloads, Pictures und Movies. Wird beim ersten Speichern gefragt; ab Android 10 ist dafür keine Berechtigung nötig.</string>

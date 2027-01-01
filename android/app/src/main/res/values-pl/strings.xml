@@ -714,6 +714,7 @@
   <string name="camera_denied">Dostęp do aparatu jest wyłączony dla Edgepad. Zezwól na niego w ustawieniach Androida lub wpisz kod.</string>
   <string name="clipboard_too_large">Skopiowany tekst ma ponad %1$d MB, więc nie został wysłany.</string>
   <string name="display_share_no_sound">Dźwięk tego telefonu wymaga Androida 10.</string>
+  <string name="display_share_bluetooth_sound">Na Androidzie 9 dźwięk idzie przez Bluetooth. Sparuj ten telefon z laptopem w ustawieniach Bluetooth.</string>
   <string name="save_access_refused">Zezwól na dostęp do pamięci, aby zapisywać pliki na Androidzie 9.</string>
   <string name="uses_perm_storage_title">Pamięć (Android 9)</string>
   <string name="uses_perm_storage_body">Zapisuje to, co wysyła laptop, zrzuty, zdjęcia i nagrania w Downloads, Pictures i Movies. Pytanie pojawia się przy pierwszym zapisie; Android 10 i nowsze nie wymagają zgody.</string>

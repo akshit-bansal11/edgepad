@@ -1199,4 +1199,10 @@
   <data name="Screen_Allow" xml:space="preserve">
     <value>Telefoons dit scherm laten zien</value>
   </data>
+  <data name="Window_SoundNotPaired" xml:space="preserve">
+    <value>Koppel deze telefoon in de Bluetooth-instellingen van Windows met de laptop om hem hier te horen.</value>
+  </data>
+  <data name="Window_SoundFailed" xml:space="preserve">
+    <value>Het geluid van de telefoon kon niet via Bluetooth worden verbonden. Controleer of Bluetooth op beide aanstaat.</value>
+  </data>
 </root>

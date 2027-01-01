@@ -51,6 +51,11 @@ internal interface ISinkPicture
     {
     }
 
+    /// <summary>The source cannot send its sound, and it can be had over Bluetooth. Only a phone's screen says.</summary>
+    void SoundElsewhere()
+    {
+    }
+
     /// <summary>A piece of the source's sound, as <see cref="MediaType.Audio"/> holds it. Must not block.</summary>
     void Audio(byte[] pcm)
     {
@@ -173,6 +178,10 @@ internal static class MediaSink
 
                 case MediaType.Level:
                     picture.Level((LevelKind)payload[0], payload[1]);
+                    break;
+
+                case MediaType.Sound when payload[0] == MediaWire.SoundElsewhere:
+                    picture.SoundElsewhere();
                     break;
 
                 case MediaType.Sound:

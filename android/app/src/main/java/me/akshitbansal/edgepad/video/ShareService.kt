@@ -67,6 +67,8 @@ class ShareService : Service() {
         val wholeScreen: Boolean,
         val resultCode: Int,
         val data: Intent,
+        /** A Windows laptop can be this phone's Bluetooth speaker. */
+        val windows: () -> Boolean,
     )
 
     private var share: Share? = null
@@ -355,6 +357,8 @@ class ShareService : Service() {
         // Android 9 cannot capture what it plays: the laptop is told there is none, and shows no speaker.
         override fun soundAllowed(): Boolean =
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && soundMayBeSent(offer.wholeScreen, maySendSound())
+
+        override fun soundElsewhere(): Boolean = Build.VERSION.SDK_INT < Build.VERSION_CODES.Q && offer.windows()
 
         /** Whether the notification says that sound is being sent. The main thread's. */
         var sounding = false
