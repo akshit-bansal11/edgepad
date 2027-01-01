@@ -39,6 +39,7 @@ const common = {
   "footer.protocol": "Protocol",
   "footer.top": "Back to top",
   "footer.featured": "Featured on",
+  "footer.signing": "Code signing policy",
 };
 
 export default common;

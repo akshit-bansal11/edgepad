@@ -21,6 +21,7 @@ export const DOCS_NAV_IDS: string[] = [
   "decisions",
   "limits",
   "history",
+  "code-signing",
   "credits",
 ];
 

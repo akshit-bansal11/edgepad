@@ -40,6 +40,7 @@ const common = {
   "footer.protocol": "协议",
   "footer.top": "返回顶部",
   "footer.featured": "收录于",
+  "footer.signing": "代码签名政策",
 } satisfies Record<keyof typeof en, string>;
 
 export default common;

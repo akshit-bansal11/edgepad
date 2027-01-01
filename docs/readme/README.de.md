@@ -151,6 +151,12 @@ Lade beide Apps aus dem [neuesten Release](https://github.com/akshit-bansal11/ed
 
 Zu jedem Release gehört auch `SHA256SUMS.txt`. Mit `gh attestation verify <file> --repo akshit-bansal11/edgepad` kannst du prüfen, dass eine Datei vom Release-Workflow dieses Repositorys gebaut wurde. GitHub führt diese Art der Bestätigung als SLSA Build Level 2 Provenance; der Release-Workflow prüft sie vor der Veröffentlichung. Die vollständigen Schritte für jede Plattform, den optionalen ViGEmBus-Gamepad-Treiber und die Linux-Voraussetzungen findest du im [Benutzerhandbuch](../USER-GUIDE.md#install).
 
+## Richtlinie zur Codesignierung
+
+Die Windows-Versionen sind noch nicht codesigniert. Edgepad bewirbt sich bei der SignPath Foundation um ein kostenloses Zertifikat.
+
+[Richtlinie zur Codesignierung](../CODE-SIGNING.md): was signiert wird, wer es freigibt und wie du ein Problem meldest.
+
 ## Schnellstart
 
 1. Installiere die Handy-App und eine Laptop-App aus demselben Release (siehe oben) und starte die Laptop-App. Sie sitzt im Infobereich der Taskleiste oder auf einem Mac in der Menüleiste.

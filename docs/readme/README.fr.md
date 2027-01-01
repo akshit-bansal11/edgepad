@@ -151,6 +151,12 @@ Téléchargez les deux applis depuis la [dernière version](https://github.com/a
 
 Les versions fournissent aussi `SHA256SUMS.txt`, et `gh attestation verify <file> --repo akshit-bansal11/edgepad` vérifie qu'un fichier a bien été compilé par le workflow de publication de ce dépôt. GitHub décrit ce type d'attestation comme une provenance SLSA Build Level 2 ; le workflow de publication la vérifie avant mise en ligne. Les étapes complètes pour chaque plateforme, le pilote facultatif ViGEmBus pour la manette et les prérequis Linux se trouvent dans le [guide d'utilisation](../USER-GUIDE.md#install).
 
+## Politique de signature du code
+
+Les versions Windows ne sont pas encore signées. Edgepad demande à la SignPath Foundation un certificat gratuit.
+
+[Politique de signature du code](../CODE-SIGNING.md): ce qui sera signé, qui l'approuve et comment signaler un problème.
+
 ## Démarrage rapide
 
 1. Installez l'appli téléphone et une appli ordinateur issues de la même version (ci-dessus) et lancez l'appli ordinateur. Elle se place dans la zone de notification, ou sur Mac dans la barre des menus.

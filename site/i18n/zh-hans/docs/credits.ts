@@ -17,6 +17,19 @@ const credits = {
     "Linux 应用依赖 {avalonia}、Avalonia.Desktop 和 Avalonia.Themes.Fluent（均为 12.2.1，用于系统托盘和窗口，MIT）以及 Tmds.DBus.Protocol（0.95.2，用于 BlueZ 使用的 D-Bus 通信，MIT）。Avalonia 又引入了 SkiaSharp（3.119.4）和 HarfBuzzSharp（8.3.1.3）及其 Linux 原生库，均为 MIT 许可，并已打包进应用；这些包自带的 THIRD-PARTY-NOTICES.txt 列出了编译进原生库中的代码（Skia、HarfBuzz、FreeType、libpng、zlib 等）及其各自许可。每项许可均读取自对应包自带的 nuspec。",
   "docs.credits.vigemBus":
     "虚拟手柄本身是 {vigemBus}，采用 BSD 3-Clause 许可，作者为 Benjamin Höglinger-Stelzer。它需要单独安装，不随 Edgepad 分发。",
+  "docs.signing.title": "代码签名政策",
+  "docs.signing.status":
+    "Windows 应用的发布版本尚未进行代码签名，因此首次运行时 Windows 会发出警告。每个版本都附带 `SHA256SUMS.txt`，列出每个下载文件的校验和，以及 `SHA256SUMS.txt.sig`，即用 Edgepad 自己的更新密钥对该列表所做的签名。",
+  "docs.signing.applying":
+    "Edgepad 正在向 SignPath Foundation 申请免费证书。获批后：免费代码签名由 [SignPath.io](signpathIo) 提供，证书由 [SignPath Foundation](signpath) 颁发。",
+  "docs.signing.scope":
+    "将签名的内容：GitHub Actions 从 Edgepad 的[公开仓库](repo)构建的 Windows 文件。第三方文件不使用此证书签名。",
+  "docs.signing.roles":
+    "提交者、审查者和批准者：[akshit-bansal11](maintainer)。每次签名都由人工批准。",
+  "docs.signing.privacy":
+    "隐私：[Edgepad 使用什么](data)。Edgepad 只在两种情况下自行联网：向 github.com 查询最新版本（可关闭），以及为打开网址且没有自带图标的宏获取网站图标。",
+  "docs.signing.report":
+    "如需报告已签名文件的问题，请在 GitHub 上创建[安全公告](advisory)。如果无法使用 GitHub，请发邮件至 {email}。",
 } satisfies Record<keyof typeof en, string>;
 
 export default credits;

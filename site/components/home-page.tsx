@@ -820,7 +820,10 @@ export function HomePage({ lang }: { lang: Lang }) {
               </Button>
             </div>
             <p className="text-dim mt-4 max-w-[68ch] text-[0.9375rem] leading-relaxed">
-              {t["get.free"]}
+              {t["get.free"]}{" "}
+              <Link href={docs("#code-signing")} className={FILE_LINK}>
+                {t["footer.signing"]}
+              </Link>
             </p>
           </Reveal>
         </section>
