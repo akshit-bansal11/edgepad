@@ -114,8 +114,10 @@ internal sealed partial class TrayContext
         clipboardMenu.Opening += (_, _) => clipboardMenu.Restyle();
 
         notificationsMenu.Items.Add(phoneNotifyRow);
+        notificationsMenu.Items.Add(phoneNotifyHintRow);
         notificationsMenu.Items.Add(transferNotifyRow);
         notificationsMenu.Items.Add(laptopNotifyRow);
+        notificationsMenu.Items.Add(laptopNotifyHintRow);
         notificationsGroup.DropDown = notificationsMenu;
         notificationsMenu.Opening += (_, _) => notificationsMenu.Restyle();
 
@@ -306,6 +308,7 @@ internal sealed partial class TrayContext
             onFileArrived: path => PostReceiveEnd(() => OnReceived(path)),
             onFileProgress: PostReceiveProgress,
             onFileSaving: () => PostReceiveEnd(OnReceiveSaving),
+            onCameraRefused: name => ui.Post(_ => Balloon(Strings.Balloon_CameraRefused.Fill(name), ToolTipIcon.Warning), null),
             onShotNeedsClipboard: () => ui.Post(_ => Balloon(Strings.Balloon_ShotNeedsClipboard, ToolTipIcon.Info), null),
             onFileFailed: (name, code) => PostReceiveEnd(() => OnReceiveFailed(name, code)),
             integrations: integrations,

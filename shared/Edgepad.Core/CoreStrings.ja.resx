@@ -155,4 +155,10 @@
   <data name="Approval_OutsideSandbox" xml:space="preserve">
     <value>サンドボックス外での実行を求めています</value>
   </data>
+  <data name="Hint_LaptopNotify" xml:space="preserve">
+    <value>スマートフォンの Edgepad でもオンにしてください: 設定 &gt; 共有 &gt; ノートPCの通知を表示</value>
+  </data>
+  <data name="Hint_PhoneNotify" xml:space="preserve">
+    <value>スマートフォンの Edgepad でもオンにしてください: 設定 &gt; 共有 &gt; スマホの通知をノートPCに送る</value>
+  </data>
 </root>

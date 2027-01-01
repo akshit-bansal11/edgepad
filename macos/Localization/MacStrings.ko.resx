@@ -911,4 +911,7 @@
   <data name="Integrations_CouldNotConnect" xml:space="preserve">
     <value>연결할 수 없습니다</value>
   </data>
+  <data name="Hint_PhoneNotify" xml:space="preserve">
+    <value>휴대전화의 Edgepad에서도 켜세요: 설정 &gt; 공유 &gt; 휴대전화 알림을 노트북으로 보내기</value>
+  </data>
 </root>

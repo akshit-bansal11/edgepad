@@ -1227,4 +1227,7 @@ Zaufane telefony zapomniano, ale nie udało się zresetować PIN: nie można by�
   <data name="Balloon_ShotNeedsClipboard" xml:space="preserve">
     <value>Włącz Udostępnij schowek, aby wysłać to na telefon.</value>
   </data>
+  <data name="Balloon_CameraRefused" xml:space="preserve">
+    <value>{0} nie udostępnił kamery. W Edgepad na telefonie włącz Ustawienia &gt; Udostępnianie &gt; Używaj aparatu tego telefonu na laptopie i zezwól na kamerę, gdy pojawi się pytanie.</value>
+  </data>
 </root>

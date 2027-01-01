@@ -1227,4 +1227,7 @@ Die vertrauten Handys wurden vergessen, aber die PIN konnte nicht zurückgesetzt
   <data name="Balloon_ShotNeedsClipboard" xml:space="preserve">
     <value>Aktiviere „Zwischenablage teilen“, um dies an dein Telefon zu senden.</value>
   </data>
+  <data name="Balloon_CameraRefused" xml:space="preserve">
+    <value>{0} hat seine Kamera nicht freigegeben. Schalte in Edgepad auf deinem Handy Einstellungen &gt; Teilen &gt; Kamera dieses Telefons am Laptop verwenden ein und erlaube die Kamera, wenn du gefragt wirst.</value>
+  </data>
 </root>

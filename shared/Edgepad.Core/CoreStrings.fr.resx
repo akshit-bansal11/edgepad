@@ -155,4 +155,10 @@ Ne scannez qu’un code que vous avez vu apparaître sur votre propre ordinateur
   <data name="Approval_OutsideSandbox" xml:space="preserve">
     <value>Demande à s’exécuter hors du bac à sable</value>
   </data>
+  <data name="Hint_LaptopNotify" xml:space="preserve">
+    <value>Activez-le aussi dans Edgepad sur votre téléphone : Paramètres &gt; Partage &gt; Afficher les notifications de l’ordinateur</value>
+  </data>
+  <data name="Hint_PhoneNotify" xml:space="preserve">
+    <value>Activez-le aussi dans Edgepad sur votre téléphone : Paramètres &gt; Partage &gt; Envoyer les notifications du téléphone à l’ordinateur</value>
+  </data>
 </root>

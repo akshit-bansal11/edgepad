@@ -166,6 +166,9 @@ final class SessionHost {
         }
     }
 
+    /// The connected phone's own notification switch is off, as far as it has said.
+    var phoneNotifyOffOnPhone: Bool { current?.phoneNotifyOffOnPhone ?? false }
+
     /// An Integrations switch moved: the phone in use is told what it can show now.
     func dashboardChanged() {
         current?.dashboardChanged()

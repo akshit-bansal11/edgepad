@@ -155,4 +155,10 @@ Scanne nur einen Code, den du auf deinem eigenen Laptop hast erscheinen sehen.</
   <data name="Approval_OutsideSandbox" xml:space="preserve">
     <value>Soll außerhalb der Sandbox ausgeführt werden</value>
   </data>
+  <data name="Hint_LaptopNotify" xml:space="preserve">
+    <value>Auch auf deinem Handy in Edgepad einschalten: Einstellungen &gt; Teilen &gt; Laptop-Benachrichtigungen anzeigen</value>
+  </data>
+  <data name="Hint_PhoneNotify" xml:space="preserve">
+    <value>Auch auf deinem Handy in Edgepad einschalten: Einstellungen &gt; Teilen &gt; Handy-Benachrichtigungen an Laptop senden</value>
+  </data>
 </root>

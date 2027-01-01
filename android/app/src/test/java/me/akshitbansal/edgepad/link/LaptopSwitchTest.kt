@@ -33,6 +33,14 @@ class LaptopSwitchTest {
     }
 
     @Test
+    fun `the surface says stats are off only when told`() {
+        val off = mapOf(Feature.STATS.token to UnavailableReason.OFF)
+        assertEquals(true, LaptopSwitch.saysOff(off, Feature.STATS))
+        // On, and not connected: a lost link clears the reasons.
+        assertEquals(false, LaptopSwitch.saysOff(emptyMap(), Feature.STATS))
+    }
+
+    @Test
     fun `what is already on can always go off`() {
         for (switch in LaptopSwitch.entries) {
             assertEquals(switch.name, false, switch.shuts(checked = true))

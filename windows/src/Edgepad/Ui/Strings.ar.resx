@@ -1227,4 +1227,7 @@
   <data name="Balloon_ShotNeedsClipboard" xml:space="preserve">
     <value>فعّل «مشاركة الحافظة» لإرسال هذا إلى هاتفك.</value>
   </data>
+  <data name="Balloon_CameraRefused" xml:space="preserve">
+    <value>لم يوفّر {0} كاميرته. في Edgepad على هاتفك، فعّل الإعدادات &gt; المشاركة &gt; استخدام كاميرا هذا الهاتف على الحاسوب المحمول واسمح بالكاميرا عند السؤال.</value>
+  </data>
 </root>

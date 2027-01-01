@@ -155,4 +155,10 @@
   <data name="Approval_OutsideSandbox" xml:space="preserve">
     <value>يطلب التشغيل خارج بيئة العزل</value>
   </data>
+  <data name="Hint_LaptopNotify" xml:space="preserve">
+    <value>فعّله أيضًا في Edgepad على هاتفك: الإعدادات &gt; المشاركة &gt; عرض إشعارات اللابتوب</value>
+  </data>
+  <data name="Hint_PhoneNotify" xml:space="preserve">
+    <value>فعّله أيضًا في Edgepad على هاتفك: الإعدادات &gt; المشاركة &gt; إرسال إشعارات الهاتف إلى اللابتوب</value>
+  </data>
 </root>

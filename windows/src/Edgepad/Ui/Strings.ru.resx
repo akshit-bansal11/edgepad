@@ -1227,4 +1227,7 @@
   <data name="Balloon_ShotNeedsClipboard" xml:space="preserve">
     <value>Включите «Общий буфер обмена», чтобы отправить это на телефон.</value>
   </data>
+  <data name="Balloon_CameraRefused" xml:space="preserve">
+    <value>{0} не предоставил камеру. В Edgepad на телефоне включите Настройки &gt; Обмен &gt; Использовать камеру этого телефона на ноутбуке и разрешите доступ к камере, когда появится запрос.</value>
+  </data>
 </root>

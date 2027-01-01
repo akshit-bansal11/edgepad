@@ -911,4 +911,7 @@
   <data name="Integrations_CouldNotConnect" xml:space="preserve">
     <value>Verbinden nicht möglich</value>
   </data>
+  <data name="Hint_PhoneNotify" xml:space="preserve">
+    <value>Auch auf deinem Handy in Edgepad einschalten: Einstellungen &gt; Teilen &gt; Handy-Benachrichtigungen an Laptop senden</value>
+  </data>
 </root>

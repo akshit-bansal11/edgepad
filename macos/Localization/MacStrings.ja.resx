@@ -911,4 +911,7 @@
   <data name="Integrations_CouldNotConnect" xml:space="preserve">
     <value>接続できませんでした</value>
   </data>
+  <data name="Hint_PhoneNotify" xml:space="preserve">
+    <value>スマートフォンの Edgepad でもオンにしてください: 設定 &gt; 共有 &gt; スマホの通知をノートPCに送る</value>
+  </data>
 </root>

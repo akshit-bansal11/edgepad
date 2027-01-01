@@ -155,4 +155,10 @@
   <data name="Approval_OutsideSandbox" xml:space="preserve">
     <value>请求在沙盒外运行</value>
   </data>
+  <data name="Hint_LaptopNotify" xml:space="preserve">
+    <value>还需在手机的 Edgepad 中开启：设置 &gt; 共享 &gt; 显示笔记本通知</value>
+  </data>
+  <data name="Hint_PhoneNotify" xml:space="preserve">
+    <value>还需在手机的 Edgepad 中开启：设置 &gt; 共享 &gt; 将手机通知发送到笔记本</value>
+  </data>
 </root>

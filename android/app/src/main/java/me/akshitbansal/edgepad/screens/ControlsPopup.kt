@@ -588,7 +588,9 @@ class ControlsPopup(
         // Every tile shows; one the laptop cannot offer is dimmed with a reason. Send sits second, on page 1.
         tiles =
             buildList {
-                val second = Feature.DISPLAY in features() && !away()
+                // Drawn while the laptop has its screen switched off too, shut with the line.
+                val named = Feature.DISPLAY in features() || reasons()[Feature.DISPLAY.token] == UnavailableReason.OFF
+                val second = named && !away()
                 for (target in Target.entries) {
                     if (!tileDrawn(target, developer(), second)) continue
                     if (target == Target.GAMEPAD) {
@@ -808,6 +810,7 @@ class ControlsPopup(
         val (feature, path) =
             when (target) {
                 Target.MIRROR -> Feature.SCREEN to R.string.path_screen
+                Target.SECOND_SCREEN -> Feature.DISPLAY to R.string.path_screen
                 Target.CAMERA -> Feature.LAPTOP_CAMERA to R.string.path_camera
                 else -> return null
             }

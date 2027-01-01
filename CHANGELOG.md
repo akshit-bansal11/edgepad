@@ -9,7 +9,7 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 ### Added
 
 - **The AI usage reset time shows days, hours and minutes**, on the overlay, the home-screen widget and the AI screen.
-- **A switch the laptop has off is now said on the phone**, with where to turn it on: stats and network overlays, AI usage, clipboard sharing, both kinds of notifications, and the laptop's screen and camera (Windows). A phone switch cannot be turned on until then.
+- **A switch the laptop has off is now said on the phone**, with where to turn it on: stats and network overlays, AI usage, clipboard sharing, both kinds of notifications, and the laptop's screen, second screen and camera (Windows). The laptop also says when the phone's own notification switch is off, and when the phone does not give its camera. A phone switch cannot be turned on until then.
 - **Turning clipboard sharing on or off on the laptop now reaches a linked phone at once** (Windows and Mac).
 
 - **Phone: a corner dial's number no longer runs into the top buttons** with tall dials or large text.

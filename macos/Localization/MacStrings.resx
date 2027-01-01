@@ -917,4 +917,7 @@
   <data name="Integrations_CouldNotConnect" xml:space="preserve">
     <value>Could not connect</value>
   </data>
+  <data name="Hint_PhoneNotify" xml:space="preserve">
+    <value>Also turn on in Edgepad on your phone: Settings &gt; Sharing &gt; Send phone notifications to laptop</value>
+  </data>
 </root>

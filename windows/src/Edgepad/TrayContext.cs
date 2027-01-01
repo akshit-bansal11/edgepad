@@ -105,6 +105,9 @@ internal sealed partial class TrayContext : ApplicationContext
 
     // Notifications, one switch each way, both off by default. The laptop's row is shown only where Windows lets this exe read them.
     private readonly MenuRow phoneNotifyRow = new(Strings.Menu_ShowPhoneNotifications, Icons.PhoneNotification) { CheckOnClick = true, Switch = true };
+    // Under its row while the phone's own switch is off; the row above is never shut for it.
+    private readonly MenuRow phoneNotifyHintRow = new(CoreStrings.Hint_PhoneNotify, "") { Enabled = false, Available = false };
+    private readonly MenuRow laptopNotifyHintRow = new(CoreStrings.Hint_LaptopNotify, "") { Enabled = false, Available = false };
     private readonly MenuRow laptopNotifyRow = new(Strings.Menu_SendLaptopNotifications, Icons.Bell) { CheckOnClick = true, Switch = true, Available = false };
     private readonly PhoneNotifySetting phoneNotifySetting;
     private readonly MenuRow transferNotifyRow = new(Strings.Menu_ShowTransferNotifications, Icons.Bell) { CheckOnClick = true, Switch = true };
@@ -381,6 +384,8 @@ internal sealed partial class TrayContext : ApplicationContext
             phoneNotifyRow.Dispose();
             transferNotifyRow.Dispose();
             laptopNotifyRow.Dispose();
+            phoneNotifyHintRow.Dispose();
+            laptopNotifyHintRow.Dispose();
             checkUpdates.Dispose();
             openLog.Dispose();
             update.Dispose();

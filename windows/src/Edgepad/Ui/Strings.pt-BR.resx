@@ -1227,4 +1227,7 @@ Os celulares confiáveis foram esquecidos, mas não foi possível redefinir o PI
   <data name="Balloon_ShotNeedsClipboard" xml:space="preserve">
     <value>Ative Compartilhar área de transferência para enviar isto ao seu telefone.</value>
   </data>
+  <data name="Balloon_CameraRefused" xml:space="preserve">
+    <value>{0} não forneceu a câmera. No Edgepad no seu celular, ative Configurações &gt; Compartilhamento &gt; Usar a câmera deste telefone no notebook e permita a câmera quando for pedido.</value>
+  </data>
 </root>

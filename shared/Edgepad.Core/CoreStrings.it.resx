@@ -155,4 +155,10 @@ Scansiona solo un codice che hai visto comparire sul tuo portatile.</value>
   <data name="Approval_OutsideSandbox" xml:space="preserve">
     <value>Chiede di essere eseguito fuori dalla sandbox</value>
   </data>
+  <data name="Hint_LaptopNotify" xml:space="preserve">
+    <value>Attivalo anche in Edgepad sul telefono: Impostazioni &gt; Condivisione &gt; Mostra le notifiche del portatile</value>
+  </data>
+  <data name="Hint_PhoneNotify" xml:space="preserve">
+    <value>Attivalo anche in Edgepad sul telefono: Impostazioni &gt; Condivisione &gt; Invia le notifiche del telefono al portatile</value>
+  </data>
 </root>

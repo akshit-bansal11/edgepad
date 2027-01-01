@@ -17,6 +17,7 @@ import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Settings
 import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.link.LaptopState
+import me.akshitbansal.edgepad.link.LaptopSwitch
 import me.akshitbansal.edgepad.link.LimitEntry
 import me.akshitbansal.edgepad.link.LimitWindow
 import me.akshitbansal.edgepad.link.StatsFormat
@@ -246,7 +247,7 @@ class WidgetPainter private constructor(
         words: Int = R.string.stats_off_surface,
     ): Boolean {
         // Connected is what having a reason means: a lost link clears them.
-        if (state.unavailable[feature.token] != UnavailableReason.OFF) return hide(slot)
+        if (!LaptopSwitch.saysOff(state.unavailable, feature)) return hide(slot)
         val line = context.getString(words)
         val changed = slot.empty || slot.note != line
         slot.empty = false

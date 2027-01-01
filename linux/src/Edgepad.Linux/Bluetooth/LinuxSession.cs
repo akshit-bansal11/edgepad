@@ -181,7 +181,19 @@ internal sealed partial class LinuxSession : IDisposable
     private void Mark(SessionEnd cause) => _ = Interlocked.CompareExchange(ref endedAs, (int)cause, -1);
 
     /// <summary>The phone's SET NOTIFY. Nothing before the handshake: the monitor does not exist yet.</summary>
-    public void SetNotify(bool on) => notifications?.SetPhone(on);
+    public void SetNotify(bool on)
+    {
+        notifyOffOnPhone = !on;
+        notifications?.SetPhone(on);
+    }
+
+    // The phone's last SET NOTIFY was 0; false until it says.
+    private volatile bool notifyOffOnPhone;
+
+    internal bool NotifyOffOnPhone => notifyOffOnPhone;
+
+    /// <summary>The phone named its features and not phonenotify: its switch, or its access, is off.</summary>
+    internal bool PhoneNotifyOffOnPhone => dispatcher.PhoneFeatures.Count > 0 && !dispatcher.PhoneFeatures.Contains(Feature.PhoneNotify);
 
     /// <summary>Waits up to <paramref name="timeout"/> for the read loop's own cleanup, which releases held input.</summary>
     public void Join(TimeSpan timeout)

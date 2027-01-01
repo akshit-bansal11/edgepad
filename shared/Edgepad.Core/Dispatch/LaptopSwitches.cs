@@ -9,7 +9,7 @@ namespace Edgepad.Dispatch;
 /// </summary>
 internal static class LaptopSwitches
 {
-    public static List<string> Off(bool clipboard, bool? notify, bool? phoneNotify, bool? camera = null, bool? screen = null)
+    public static List<string> Off(bool clipboard, bool? notify, bool? phoneNotify, bool? camera = null, bool? screen = null, bool? secondScreen = null, bool? screenPeek = null)
     {
         List<string> off = [];
         Add(clipboard, Feature.Clipboard);
@@ -17,6 +17,8 @@ internal static class LaptopSwitches
         Add(phoneNotify, Feature.PhoneNotify);
         Add(camera, Feature.LaptopCamera);
         Add(screen, Feature.Screen);
+        Add(secondScreen, Feature.Display);
+        Add(screenPeek, Feature.ScreenPeek);
         return off;
 
         void Add(bool? on, string feature)

@@ -886,6 +886,11 @@ public final class Session {
         sendFeatures(liveFeatures())
     }
 
+    /// The phone named its features and not phonenotify: its switch, or its access, is off.
+    public var phoneNotifyOffOnPhone: Bool {
+        !dispatcher.phoneFeatures.isEmpty && !dispatcher.phoneFeatures.contains(Feature.phoneNotify.rawValue)
+    }
+
     /// TEXT 51 now, for a wake switch turned on while this phone is linked: a network link only, never logged.
     public func announceWake() {
         guard isLive, !isEnded, wakeOn(), let mac = macAddress() else { return }

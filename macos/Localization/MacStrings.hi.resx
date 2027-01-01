@@ -911,4 +911,7 @@
   <data name="Integrations_CouldNotConnect" xml:space="preserve">
     <value>कनेक्ट नहीं हो सका</value>
   </data>
+  <data name="Hint_PhoneNotify" xml:space="preserve">
+    <value>अपने फ़ोन पर Edgepad में भी चालू करें: सेटिंग्स &gt; साझा करना &gt; फ़ोन की सूचनाएँ लैपटॉप पर भेजें</value>
+  </data>
 </root>

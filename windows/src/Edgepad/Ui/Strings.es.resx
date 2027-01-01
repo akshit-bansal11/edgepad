@@ -1227,4 +1227,7 @@ Se olvidaron los teléfonos de confianza, pero no se pudo restablecer el PIN: no
   <data name="Balloon_ShotNeedsClipboard" xml:space="preserve">
     <value>Activa Compartir portapapeles para enviar esto a tu teléfono.</value>
   </data>
+  <data name="Balloon_CameraRefused" xml:space="preserve">
+    <value>{0} no ha dado su cámara. En Edgepad en tu teléfono, activa Configuración &gt; Compartir &gt; Usar la cámara de este teléfono en el portátil y permite la cámara cuando se pida.</value>
+  </data>
 </root>

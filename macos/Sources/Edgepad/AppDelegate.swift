@@ -505,6 +505,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             tr("Menu_PhoneNotifications", "Show phone notifications"), #selector(togglePhoneNotifications))
         phoneNotify.state = PhoneNotifySetting.isOn() ? .on : .off
         settingsMenu.addItem(phoneNotify)
+        // Under its row while the phone's own switch is off; the row above is never shut for it.
+        if host?.phoneNotifyOffOnPhone == true {
+            settingsMenu.addItem(
+                disabled(
+                    tr(
+                        "Hint_PhoneNotify",
+                        "Also turn on in Edgepad on your phone: "
+                            + "Settings > Sharing > Send phone notifications to laptop")))
+        }
         let transferNotify = item(
             tr("Menu_TransferNotifications", "Show file transfer notifications"),
             #selector(toggleTransferNotifications))

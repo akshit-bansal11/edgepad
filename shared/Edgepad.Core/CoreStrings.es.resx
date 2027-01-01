@@ -155,4 +155,10 @@ Escanea solo un código que hayas visto aparecer en tu propio portátil.</value>
   <data name="Approval_OutsideSandbox" xml:space="preserve">
     <value>Pide ejecutarse fuera del entorno aislado</value>
   </data>
+  <data name="Hint_LaptopNotify" xml:space="preserve">
+    <value>Actívalo también en Edgepad en tu teléfono: Configuración &gt; Compartir &gt; Mostrar notificaciones del portátil</value>
+  </data>
+  <data name="Hint_PhoneNotify" xml:space="preserve">
+    <value>Actívalo también en Edgepad en tu teléfono: Configuración &gt; Compartir &gt; Enviar notificaciones del teléfono al portátil</value>
+  </data>
 </root>

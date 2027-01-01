@@ -1227,4 +1227,7 @@ Wi-FiとUSBのペアリングの登録を解除できませんでした。ファ
   <data name="Balloon_ShotNeedsClipboard" xml:space="preserve">
     <value>これをスマートフォンに送るには「クリップボードを共有」をオンにしてください。</value>
   </data>
+  <data name="Balloon_CameraRefused" xml:space="preserve">
+    <value>{0} はカメラを提供しませんでした。スマートフォンの Edgepad で 設定 &gt; 共有 &gt; このスマートフォンのカメラをパソコンで使う をオンにし、確認されたらカメラを許可してください。</value>
+  </data>
 </root>

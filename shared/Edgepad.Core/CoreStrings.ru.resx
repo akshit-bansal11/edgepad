@@ -155,4 +155,10 @@
   <data name="Approval_OutsideSandbox" xml:space="preserve">
     <value>Запрашивает запуск вне песочницы</value>
   </data>
+  <data name="Hint_LaptopNotify" xml:space="preserve">
+    <value>Включите также в Edgepad на телефоне: Настройки &gt; Обмен &gt; Показывать уведомления ноутбука</value>
+  </data>
+  <data name="Hint_PhoneNotify" xml:space="preserve">
+    <value>Включите также в Edgepad на телефоне: Настройки &gt; Обмен &gt; Отправлять уведомления телефона на ноутбук</value>
+  </data>
 </root>

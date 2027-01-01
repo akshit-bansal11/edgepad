@@ -155,4 +155,10 @@ Yalnızca kendi dizüstünüzde belirdiğini gördüğünüz bir kodu tarayın.<
   <data name="Approval_OutsideSandbox" xml:space="preserve">
     <value>Korumalı alanın dışında çalışmak istiyor</value>
   </data>
+  <data name="Hint_LaptopNotify" xml:space="preserve">
+    <value>Telefonunuzdaki Edgepad'de de açın: Ayarlar &gt; Paylaşım &gt; Dizüstü bildirimlerini göster</value>
+  </data>
+  <data name="Hint_PhoneNotify" xml:space="preserve">
+    <value>Telefonunuzdaki Edgepad'de de açın: Ayarlar &gt; Paylaşım &gt; Telefon bildirimlerini dizüstüne gönder</value>
+  </data>
 </root>

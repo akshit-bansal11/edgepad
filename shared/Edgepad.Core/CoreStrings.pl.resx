@@ -155,4 +155,10 @@ Skanuj tylko kod, który widziałeś na ekranie własnego laptopa.</value>
   <data name="Approval_OutsideSandbox" xml:space="preserve">
     <value>Prosi o uruchomienie poza piaskownicą</value>
   </data>
+  <data name="Hint_LaptopNotify" xml:space="preserve">
+    <value>Włącz też w Edgepad na telefonie: Ustawienia &gt; Udostępnianie &gt; Pokazuj powiadomienia z laptopa</value>
+  </data>
+  <data name="Hint_PhoneNotify" xml:space="preserve">
+    <value>Włącz też w Edgepad na telefonie: Ustawienia &gt; Udostępnianie &gt; Wysyłaj powiadomienia z telefonu do laptopa</value>
+  </data>
 </root>

@@ -911,4 +911,7 @@
   <data name="Integrations_CouldNotConnect" xml:space="preserve">
     <value>Não foi possível conectar</value>
   </data>
+  <data name="Hint_PhoneNotify" xml:space="preserve">
+    <value>Ative também no Edgepad no seu celular: Configurações &gt; Compartilhamento &gt; Enviar notificações do celular para o notebook</value>
+  </data>
 </root>

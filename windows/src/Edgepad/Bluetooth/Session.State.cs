@@ -133,21 +133,14 @@ internal sealed partial class Session
             features.Add(Feature.Running);
         }
 
-        // Eraser and laser pen, the media card's player switch, and the screen picture.
-        features.AddRange([Feature.Annotate2, Feature.MediaSwitch, Feature.ScreenPeek, Feature.BigFiles, Feature.Folders]);
+        // Eraser and laser pen, and the media card's player switch.
+        features.AddRange([Feature.Annotate2, Feature.MediaSwitch, Feature.BigFiles, Feature.Folders]);
 
         // The phone's screen and camera in the app here: media sockets too.
         if (OnNetwork && Ui is not null)
         {
             features.Add(Feature.PhoneScreen);
             features.Add(Feature.Camera);
-        }
-
-        // The phone as a second screen, only with its driver installed. Named over Bluetooth too, where the stream is
-        // refused; never in remote access.
-        if (NamesSecondScreen)
-        {
-            features.Add(Feature.Display);
         }
 
         // Up to 1000 macros, paged by TEXT 53 to 56 when the phone names it too; else the first-15 grid.
@@ -227,7 +220,9 @@ internal sealed partial class Session
             WindowsNotificationMonitor.Offered ? notify?.Forward() : null,
             notify?.ShowPhone(),
             HasLaptopCamera ? Lens.Enabled : null,
-            OffersScreen ? ScreenSwitch.In(pin.Folder).Enabled : null);
+            OffersScreen ? ScreenSwitch.In(pin.Folder).Enabled : null,
+            NamesSecondScreen ? ScreenSwitch.In(pin.Folder).Enabled : null,
+            ScreenSwitch.In(pin.Folder).Enabled);
 
         void SendFeatures()
         {
@@ -237,6 +232,17 @@ internal sealed partial class Session
             if (OffersScreen && ScreenSwitch.In(pin.Folder).Enabled)
             {
                 named.Add(Feature.Screen);
+            }
+
+            // The screen picture behind Annotate, and the phone as a second screen (only with its driver; named over
+            // Bluetooth too, where the stream is refused; never in remote access): the same switch allows both.
+            if (ScreenSwitch.In(pin.Folder).Enabled)
+            {
+                named.Add(Feature.ScreenPeek);
+                if (NamesSecondScreen)
+                {
+                    named.Add(Feature.Display);
+                }
             }
 
             if (shareClipboard())

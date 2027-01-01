@@ -911,4 +911,7 @@
   <data name="Integrations_CouldNotConnect" xml:space="preserve">
     <value>Connexion impossible</value>
   </data>
+  <data name="Hint_PhoneNotify" xml:space="preserve">
+    <value>Activez-le aussi dans Edgepad sur votre téléphone : Paramètres &gt; Partage &gt; Envoyer les notifications du téléphone à l’ordinateur</value>
+  </data>
 </root>

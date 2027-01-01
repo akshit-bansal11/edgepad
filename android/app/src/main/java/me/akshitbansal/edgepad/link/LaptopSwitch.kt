@@ -20,6 +20,12 @@ enum class LaptopSwitch {
     fun shuts(checked: Boolean): Boolean = (this == OFF || this == UNSUPPORTED) && !checked
 
     companion object {
+        /** Whether a surface or widget says [feature] is off on the laptop: only when told so. A lost link clears it. */
+        fun saysOff(
+            reasons: Map<String, UnavailableReason>,
+            feature: Feature,
+        ): Boolean = reasons[feature.token] == UnavailableReason.OFF
+
         fun of(
             connected: Boolean,
             features: Set<Feature>,

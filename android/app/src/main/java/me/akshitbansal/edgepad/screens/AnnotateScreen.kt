@@ -27,6 +27,7 @@ import me.akshitbansal.edgepad.protocol.ControlId
 import me.akshitbansal.edgepad.protocol.Feature
 import me.akshitbansal.edgepad.protocol.Frame
 import me.akshitbansal.edgepad.protocol.PenColor
+import me.akshitbansal.edgepad.protocol.UnavailableReason
 import me.akshitbansal.edgepad.stateDescriptionCompat
 import me.akshitbansal.edgepad.surface.PenTool
 import me.akshitbansal.edgepad.surface.Strokes
@@ -65,6 +66,9 @@ class AnnotateScreen(
 ) {
     private val annotate2 = Feature.ANNOTATE2 in state.features
     private val peekable = Feature.SCREEN_PEEK in state.features
+
+    // The laptop has its screen switched off: the button stays, dimmed, and says where to turn it on.
+    private val peekOff = state.unavailable[Feature.SCREEN_PEEK.token] == UnavailableReason.OFF
     private val canvas =
         AnnotateCanvas(ui.context, strokes, { state.screenSize }, send).apply { laserSize = settings.laserSize }
     private val shapes = ArrayList<Pair<PenTool, ImageView>>()
@@ -133,7 +137,9 @@ class AnnotateScreen(
     private var peeking = false
     private var saidLocked = false
     private val peekButton =
-        glyph(R.drawable.ic_set_image, ui.string(R.string.annotate_peek)) { peekOn(!peeking) }
+        glyph(R.drawable.ic_set_image, ui.string(R.string.annotate_peek)) {
+            if (peekOff) sayPeekOff() else peekOn(!peeking)
+        }
     private val refreshButton =
         glyph(R.drawable.ic_refresh_cw, ui.string(R.string.annotate_peek_refresh)) { askPeek() }
     private val tick =
@@ -220,8 +226,14 @@ class AnnotateScreen(
         LinearLayout(ui.context).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
-            if (peekable) {
+            if (peekable || peekOff) {
                 addView(peekButton, LinearLayout.LayoutParams(ui.dp(Space.TOUCH), ui.dp(Space.TOUCH)))
+            }
+            if (peekOff) {
+                peekButton.alpha = PEEK_OFF_ALPHA
+                peekButton.contentDescription = "${ui.string(R.string.annotate_peek)}. ${peekOffLine()}"
+            }
+            if (peekable) {
                 addView(
                     refreshButton,
                     LinearLayout.LayoutParams(ui.dp(Space.TOUCH), ui.dp(Space.TOUCH)).apply {
@@ -563,6 +575,10 @@ class AnnotateScreen(
     }
 
     /** Switches the laptop's screen behind the ink on, asking for it now and every two seconds, or off. */
+    private fun peekOffLine(): String = ui.string(R.string.laptop_turn_on, ui.string(R.string.path_screen))
+
+    private fun sayPeekOff() = Toast.makeText(ui.context, peekOffLine(), Toast.LENGTH_LONG).show()
+
     private fun peekOn(on: Boolean) {
         peeking = on
         canvas.removeCallbacks(tick)
@@ -665,6 +681,7 @@ class AnnotateScreen(
         const val MENU_CLEAR_DP = 72f
         const val SWATCH_DP = 32f
         const val RING_DP = 3f
+        const val PEEK_OFF_ALPHA = 0.4f
         const val HAIR_DP = 1f
         const val SWATCHES_PER_ROW = 5
 

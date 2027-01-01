@@ -57,6 +57,7 @@ internal sealed class SessionHost(
     Action<FolderAnnouncement>? onFolder = null,
     Func<string>? relayAddress = null,
     Func<bool>? takesGuest = null,
+    Action<string>? onCameraRefused = null,
     Action? onShotNeedsClipboard = null) : IDisposable
 {
     // Joined at exit so the session's own cleanup, which releases held keys and buttons, gets to run.
@@ -201,6 +202,7 @@ internal sealed class SessionHost(
                 link, trust, pin, askTrust, injector, pad, dispatcher, annotator, speakers, microphone, brightness, media, display, macros, foreground, identity, clipboard, shareClipboard, onMacroAdded, StatusFor(link), OnAdmitted, OnSessionEnded, LiveFor, path => onFileArrived?.Invoke(path), onFileProgress, onFileFailed, integrations, onTransferPaused, notify, wakeOn, onFolder, onFileSaving, direct, LiveForMedia, relayAddress);
             session.Ui = ui;
             session.ShotNeedsClipboard = onShotNeedsClipboard;
+            session.CameraRefused = () => onCameraRefused?.Invoke(Shown(session.Address));
             platform.NotifyRequested = session.SetNotify;
 
             // CONTROL 15 counts only from the connected phone, never from a candidate or a replaced one still unwinding.
@@ -374,6 +376,11 @@ internal sealed class SessionHost(
 
     /// <summary>A notification switch moved: the connected phone is told now.</summary>
     public void NotifyChanged() => Live()?.NotifyChanged();
+
+    /// <summary>The connected phone's own notification switches are off, as far as it has said.</summary>
+    public bool NotifyOffOnPhone => Live()?.NotifyOffOnPhone == true;
+
+    public bool PhoneNotifyOffOnPhone => Live()?.PhoneNotifyOffOnPhone == true;
 
     // The phone a stream was last asked of.
     private volatile string? askedOf;

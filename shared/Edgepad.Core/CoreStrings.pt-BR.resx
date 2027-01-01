@@ -155,4 +155,10 @@ Só escaneie um código que você viu aparecer no seu próprio notebook.</value>
   <data name="Approval_OutsideSandbox" xml:space="preserve">
     <value>Pede para ser executado fora do sandbox</value>
   </data>
+  <data name="Hint_LaptopNotify" xml:space="preserve">
+    <value>Ative também no Edgepad no seu celular: Configurações &gt; Compartilhamento &gt; Mostrar notificações do notebook</value>
+  </data>
+  <data name="Hint_PhoneNotify" xml:space="preserve">
+    <value>Ative também no Edgepad no seu celular: Configurações &gt; Compartilhamento &gt; Enviar notificações do celular para o notebook</value>
+  </data>
 </root>

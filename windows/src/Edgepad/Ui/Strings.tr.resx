@@ -1217,4 +1217,7 @@ Güvenilen telefonlar unutuldu ama PIN sıfırlanamadı: bir ayar dosyası kald�
   <data name="Balloon_ShotNeedsClipboard" xml:space="preserve">
     <value>Bunu telefonunuza göndermek için Panoyu paylaş’ı açın.</value>
   </data>
+  <data name="Balloon_CameraRefused" xml:space="preserve">
+    <value>{0} kamerasını vermedi. Telefonunuzdaki Edgepad'de Ayarlar &gt; Paylaşım &gt; Bu telefonun kamerasını dizüstünde kullan ayarını açın ve sorulduğunda kameraya izin verin.</value>
+  </data>
 </root>

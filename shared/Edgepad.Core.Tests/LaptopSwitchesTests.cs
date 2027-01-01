@@ -11,6 +11,8 @@ public sealed class LaptopSwitchesTests
     [InlineData("phonenotify")]
     [InlineData("lapcam")]
     [InlineData("screen")]
+    [InlineData("display")]
+    [InlineData("screenpeek")]
     public void EachSwitchIsSaidOnlyWhileItIsOff(string feature)
     {
         string Said(bool on) => string.Join('/', LaptopSwitches.Off(
@@ -18,7 +20,9 @@ public sealed class LaptopSwitchesTests
             notify: feature != "notify" || on,
             phoneNotify: feature != "phonenotify" || on,
             camera: feature != "lapcam" || on,
-            screen: feature != "screen" || on));
+            screen: feature != "screen" || on,
+            secondScreen: feature != "display" || on,
+            screenPeek: feature != "screenpeek" || on));
 
         Assert.Equal($"{feature}:off", Said(false));
         Assert.Equal(string.Empty, Said(true));
