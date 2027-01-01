@@ -122,6 +122,13 @@ interface PairingKeys {
     fun deviceIdFor(laptopId: ByteArray): String? = null
 }
 
+/** This phone's remote access to one laptop: the account, and the two devices' ids in it. */
+internal data class RemoteAccount(
+    val accountId: String,
+    val laptopDev: String,
+    val myDev: String,
+)
+
 /**
  * The phone's side of the pairings it has made: its own id, 16 random bytes made once per install, and one
  * pairing key per laptop, each sealed by [wrapper] before it is written. The SharedPreferences plumbing is thin
@@ -131,6 +138,7 @@ class LinkKeys(
     private val prefs: SharedPreferences,
     private val wrapper: Wrapper,
     private val androidId: String? = null,
+    private val deviceKeys: DeviceKeys = KeystoreDeviceKeys(),
 ) : PairingKeys {
     /** This phone's link id, made and saved the first time it is asked for. */
     override val phoneId: ByteArray by lazy { idOf(prefs.getString(KEY_PHONE_ID, null)) ?: newPhoneId() }
@@ -145,7 +153,38 @@ class LinkKeys(
     ) = commit(prefs.edit().putString(entry(laptopId), seal(wrapper, laptopId, pairingKey)))
 
     override fun forget(laptopId: ByteArray) {
-        commit(prefs.edit().remove(entry(laptopId)).remove(relayEntry(laptopId)))
+        commit(prefs.edit().remove(entry(laptopId)).remove(relayEntry(laptopId)).remove(remoteEntry(laptopId)))
+        deleteDeviceKey(laptopId)
+    }
+
+    /** The remote access saved for [laptopId], or null: none, or not readable, which is the same as off. */
+    internal fun remoteAccount(laptopId: ByteArray): RemoteAccount? =
+        unseal(wrapper, remoteAad(laptopId), prefs.getString(remoteEntry(laptopId), null))
+            ?.let { remoteOf(it.toString(Charsets.US_ASCII)) }
+
+    internal fun saveRemote(
+        laptopId: ByteArray,
+        account: RemoteAccount,
+    ) {
+        val text = listOf(account.accountId, account.laptopDev, account.myDev).joinToString("\n")
+        require(remoteOf(text) == account) { "A remote access id has the wrong shape" }
+        val sealed = seal(wrapper, remoteAad(laptopId), text.toByteArray(Charsets.US_ASCII))
+        commit(prefs.edit().putString(remoteEntry(laptopId), sealed))
+    }
+
+    /** Turns remote access off for [laptopId]: the record and this phone's key for it are deleted. */
+    internal fun removeRemote(laptopId: ByteArray) {
+        commit(prefs.edit().remove(remoteEntry(laptopId)))
+        deleteDeviceKey(laptopId)
+    }
+
+    // The record is already gone, so a key the Keystore would not delete is one nothing will ever use.
+    private fun deleteDeviceKey(laptopId: ByteArray) {
+        try {
+            deviceKeys.delete(laptopId)
+        } catch (e: GeneralSecurityException) {
+            // Left behind, as said above.
+        }
     }
 
     override fun relayAddress(laptopId: ByteArray): String? =
@@ -261,6 +300,17 @@ class LinkKeys(
 
         // What the address is sealed under: it opens under no key's entry, and no other laptop's.
         private fun relayAad(laptopId: ByteArray): ByteArray = "relay".toByteArray(Charsets.US_ASCII) + laptopId
+
+        private fun remoteEntry(laptopId: ByteArray): String =
+            "remote." + Base64.getUrlEncoder().encodeToString(laptopId)
+
+        private fun remoteAad(laptopId: ByteArray): ByteArray = "remote".toByteArray(Charsets.US_ASCII) + laptopId
+
+        private fun remoteOf(text: String): RemoteAccount? {
+            val ids = text.split('\n')
+            if (ids.size != 3 || !ids.all(RemoteCrypto::isId)) return null
+            return RemoteAccount(ids[0], ids[1], ids[2])
+        }
 
         internal fun seal(
             wrapper: Wrapper,
