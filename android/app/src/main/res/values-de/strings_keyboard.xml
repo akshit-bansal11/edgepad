@@ -14,4 +14,8 @@
   <string name="keyboard_with_fn">Medientasten zuerst</string>
   <string name="keyboard_direct">F-Tasten zuerst</string>
   <!-- Read through Ui.string, which formats even with no arguments, so a percent sign stays doubled. -->
+  <string name="keyboard_shows">Anzeige</string>
+  <string name="keyboard_layout_only">Nur Tastatur</string>
+  <string name="keyboard_layout_pad">Tastatur und Touchpad</string>
+  <string name="keyboard_pad_narrow">Zu schmal für ein Touchpad neben dieser Tastatur. Wähle ein kleineres Layout.</string>
 </resources>

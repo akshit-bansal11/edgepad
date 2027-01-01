@@ -14,4 +14,8 @@
   <string name="keyboard_with_fn">Teclas multimedia primero</string>
   <string name="keyboard_direct">Teclas F primero</string>
   <!-- Read through Ui.string, which formats even with no arguments, so a percent sign stays doubled. -->
+  <string name="keyboard_shows">Muestra</string>
+  <string name="keyboard_layout_only">Solo teclado</string>
+  <string name="keyboard_layout_pad">Teclado y panel táctil</string>
+  <string name="keyboard_pad_narrow">No cabe un panel táctil junto a este teclado. Elige una distribución más pequeña.</string>
 </resources>

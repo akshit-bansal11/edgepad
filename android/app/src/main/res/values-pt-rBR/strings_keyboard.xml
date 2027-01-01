@@ -14,4 +14,8 @@
   <string name="keyboard_with_fn">Teclas de mídia primeiro</string>
   <string name="keyboard_direct">Teclas F primeiro</string>
   <!-- Read through Ui.string, which formats even with no arguments, so a percent sign stays doubled. -->
+  <string name="keyboard_shows">Mostrar</string>
+  <string name="keyboard_layout_only">Só teclado</string>
+  <string name="keyboard_layout_pad">Teclado e trackpad</string>
+  <string name="keyboard_pad_narrow">Estreito demais para um trackpad ao lado deste teclado. Escolha um layout menor.</string>
 </resources>

@@ -355,6 +355,9 @@ class Settings(
         get() = enum(KEY_KEYBOARD_SIZE, DEFAULT_KEYBOARD_SIZE)
         set(value) = prefs.edit().putString(KEY_KEYBOARD_SIZE, value.name).apply()
 
+    /** Whether the keyboard screen has the trackpad beside its keys. */
+    var keyboardPad by flag("keyboardPad", false)
+
     /** Whether the top row does what is printed on it, with Fn for F1 to F12, or the reverse. */
     var functionKeys: FnMode
         get() = enum(KEY_FUNCTION_KEYS, DEFAULT_FUNCTION_KEYS)

@@ -14,4 +14,8 @@
   <string name="keyboard_with_fn">Touches multimédia d\'abord</string>
   <string name="keyboard_direct">Touches F d\'abord</string>
   <!-- Read through Ui.string, which formats even with no arguments, so a percent sign stays doubled. -->
+  <string name="keyboard_shows">Affichage</string>
+  <string name="keyboard_layout_only">Clavier seul</string>
+  <string name="keyboard_layout_pad">Clavier et pavé tactile</string>
+  <string name="keyboard_pad_narrow">Trop étroit pour un pavé tactile à côté de ce clavier. Choisissez une disposition plus petite.</string>
 </resources>

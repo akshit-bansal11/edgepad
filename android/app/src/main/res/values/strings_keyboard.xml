@@ -14,4 +14,8 @@
   <string name="keyboard_with_fn">Media keys first</string>
   <string name="keyboard_direct">F-keys first</string>
   <!-- Read through Ui.string, which formats even with no arguments, so a percent sign stays doubled. -->
+  <string name="keyboard_shows">Shows</string>
+  <string name="keyboard_layout_only">Keyboard only</string>
+  <string name="keyboard_layout_pad">Keyboard and trackpad</string>
+  <string name="keyboard_pad_narrow">Too narrow for a trackpad beside this keyboard. Choose a smaller layout.</string>
 </resources>

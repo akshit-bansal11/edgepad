@@ -489,6 +489,17 @@ private fun MainActivity.settingControl(
             )
         }
 
+        SettingKey.KEYBOARD_PAD -> {
+            ui.segmentedField(
+                label,
+                Tiles.KEYBOARD_PAD,
+                ui.segmented(
+                    listOf(ui.string(R.string.keyboard_layout_only), ui.string(R.string.keyboard_layout_pad)),
+                    if (settings.keyboardPad) 1 else 0,
+                ) { i -> settings.keyboardPad = i == 1 },
+            )
+        }
+
         SettingKey.KEY_LAYOUT -> {
             val sizes = KeyboardSize.entries
             ui.choices(

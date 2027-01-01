@@ -34,6 +34,7 @@ class Glyph(
         SCAN_QR(R.drawable.ic_scan_qr_code),
         MIC(R.drawable.ic_mic),
         STOP(R.drawable.ic_stop),
+        TRACKPAD(R.drawable.ic_set_trackpad),
     }
 
     private val density = resources.displayMetrics.density

@@ -14,4 +14,8 @@
   <string name="keyboard_with_fn">पहले मीडिया कुंजियाँ</string>
   <string name="keyboard_direct">पहले F कुंजियाँ</string>
   <!-- Read through Ui.string, which formats even with no arguments, so a percent sign stays doubled. -->
+  <string name="keyboard_shows">क्या दिखे</string>
+  <string name="keyboard_layout_only">सिर्फ़ कीबोर्ड</string>
+  <string name="keyboard_layout_pad">कीबोर्ड और ट्रैकपैड</string>
+  <string name="keyboard_pad_narrow">इस कीबोर्ड के साथ ट्रैकपैड के लिए जगह कम है। छोटा लेआउट चुनें।</string>
 </resources>

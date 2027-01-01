@@ -12,4 +12,8 @@
   <string name="keyboard_function_keys">İşlev tuşları</string>
   <string name="keyboard_with_fn">Önce medya tuşları</string>
   <string name="keyboard_direct">Önce F tuşları</string>
+  <string name="keyboard_shows">Görünüm</string>
+  <string name="keyboard_layout_only">Yalnızca klavye</string>
+  <string name="keyboard_layout_pad">Klavye ve izleme dörtgeni</string>
+  <string name="keyboard_pad_narrow">Bu klavyenin yanında izleme dörtgeni için yer dar. Daha küçük bir düzen seçin.</string>
 </resources>

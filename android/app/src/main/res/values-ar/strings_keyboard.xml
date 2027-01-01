@@ -14,4 +14,8 @@
   <string name="keyboard_with_fn">مفاتيح الوسائط أولا</string>
   <string name="keyboard_direct">مفاتيح F أولا</string>
   <!-- Read through Ui.string, which formats even with no arguments, so a percent sign stays doubled. -->
+  <string name="keyboard_shows">المعروض</string>
+  <string name="keyboard_layout_only">لوحة المفاتيح فقط</string>
+  <string name="keyboard_layout_pad">لوحة المفاتيح ولوحة اللمس</string>
+  <string name="keyboard_pad_narrow">الشاشة ضيقة على لوحة اللمس مع هذه اللوحة. اختر تخطيطًا أصغر.</string>
 </resources>

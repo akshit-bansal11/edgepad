@@ -78,6 +78,7 @@ import me.akshitbansal.edgepad.screens.hideBars
 import me.akshitbansal.edgepad.screens.secondScreenOffered
 import me.akshitbansal.edgepad.surface.ControlSurface
 import me.akshitbansal.edgepad.surface.Perimeter
+import me.akshitbansal.edgepad.surface.TrackpadRecognizer
 import me.akshitbansal.edgepad.video.Consent
 import me.akshitbansal.edgepad.video.Consents
 import me.akshitbansal.edgepad.video.ShareService
@@ -515,6 +516,12 @@ internal fun MainActivity.goTo(asked: Screen) {
                     onKey = sendKey,
                     onAction = { send(it.frame()) },
                     onSettings = { openSettings() },
+                    pad = if (settings.keyboardPad) keyboardTrackpad(send) else null,
+                    onSwitchPad = {
+                        settings.keyboardPad = !settings.keyboardPad
+                        goTo(Screen.KEYBOARD)
+                    },
+                    onTypeText = {},
                     send = send,
                 ) { navigateBack() }
             }
@@ -790,6 +797,25 @@ private fun MainActivity.carriedTile(
         ?.tile
 }
 
+/** The narrowest tablet, by Android's own measure. */
+private const val TABLET_DP = 600
+
+/** The keyboard screen's trackpad: the surface's recogniser with the person's own gestures, and no shapes. */
+private fun MainActivity.keyboardTrackpad(send: (Frame) -> Unit): TrackpadRecognizer =
+    TrackpadRecognizer(
+        resources.displayMetrics.density,
+        settings.naturalScroll,
+        settings.pointerSpeed,
+        settings.scrollSpeed,
+        settings::gesture,
+        sink = { frame ->
+            val navKey =
+                frame is Frame.RunAction &&
+                    (frame.id == ActionId.NAV_BACK.id || frame.id == ActionId.NAV_FORWARD.id)
+            if (!navKey || Feature.NAV_KEYS in state.features) send(frame)
+        },
+    ).also { pad -> pad.onClicked = { Sounds.click(this) } }
+
 /**
  * Puts [view] on the stage. A rebuild of the same screen is instant. A screen opened from a Controls tile grows out
  * of it, and Back shrinks it in again. A control screen on either side of any other change only cross-fades, so its
@@ -835,7 +861,10 @@ internal fun MainActivity.showScreen(
  * link survives it.
  */
 internal fun MainActivity.applyOrientation() {
-    val sideways = screen in alwaysSideways || (inSettings(screen) && settingsReturn in alwaysSideways)
+    // A tablet has room to hold the keyboard and trackpad upright.
+    val upright = settings.keyboardPad && resources.configuration.smallestScreenWidthDp >= TABLET_DP
+    val turned = screen in alwaysSideways && !(upright && screen == Screen.KEYBOARD)
+    val sideways = turned || (inSettings(screen) && settingsReturn in alwaysSideways)
     requestedOrientation =
         when {
             sideways || (settings.landscape && screen !in followsPhone) -> {
