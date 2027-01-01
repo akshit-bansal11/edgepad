@@ -232,7 +232,10 @@ class RemoteActivity : Activity() {
         subtitle.text =
             listOfNotNull(
                 state?.app?.takeIf { it.isNotEmpty() },
-                LinkHooks.tileStatus?.invoke()?.laptopName?.takeIf { it.isNotEmpty() },
+                LinkHooks.tileStatus
+                    ?.invoke()
+                    ?.laptopName
+                    ?.takeIf { it.isNotEmpty() },
                 getString(R.string.surface_mute).takeIf { muted },
             ).joinToString(" · ")
         val playing = state?.flag(ControlId.MEDIA_POSITION) == true

@@ -2,6 +2,7 @@
 <resources>
   <string name="tile_label">Edgepad</string>
   <string name="tile_subtitle_off">Bağlı değil</string>
+  <string name="notice_play_pause">Oynat veya duraklat</string>
   <string name="notice_play">Oynat</string>
   <string name="notice_pause">Duraklat</string>
   <string name="notice_volume_down">Sesi kıs</string>

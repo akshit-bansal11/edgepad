@@ -2,6 +2,7 @@
 <resources>
   <string name="tile_label">Edgepad</string>
   <string name="tile_subtitle_off">Не подключено</string>
+  <string name="notice_play_pause">Воспроизвести или пауза</string>
   <string name="notice_play">Воспроизвести</string>
   <string name="notice_pause">Пауза</string>
   <string name="notice_volume_down">Тише</string>

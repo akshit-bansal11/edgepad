@@ -2,6 +2,7 @@
 <resources>
   <string name="tile_label">Edgepad</string>
   <string name="tile_subtitle_off">未接続</string>
+  <string name="notice_play_pause">再生または一時停止</string>
   <string name="notice_play">再生</string>
   <string name="notice_pause">一時停止</string>
   <string name="notice_volume_down">音量を下げる</string>

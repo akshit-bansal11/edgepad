@@ -149,12 +149,11 @@ class WholeLabelTest {
             } else {
                 floatArrayOf(0f, length / 2 - 40f, 48f, length / 2 + 40f)
             }
-        return floatArrayOf(
-            buttons.start, 36f, width - buttons.start, 84f,
-            width / 2 - 140f, length * 0.32f - 24f, width / 2 + 140f, length * 0.32f + 24f,
-            width / 2 - 120f, length * 0.75f - 28f, width / 2 + 120f, length * 0.75f + 28f,
-            width / 2 - 50f, length / 2 - 30f, width / 2 + 50f, length / 2 + 30f,
-        ) + cutout
+        val top = floatArrayOf(buttons.start, 36f, width - buttons.start, 84f)
+        val card = floatArrayOf(width / 2 - 140f, length * 0.32f - 24f, width / 2 + 140f, length * 0.32f + 24f)
+        val transport = floatArrayOf(width / 2 - 120f, length * 0.75f - 28f, width / 2 + 120f, length * 0.75f + 28f)
+        val widget = floatArrayOf(width / 2 - 50f, length / 2 - 30f, width / 2 + 50f, length / 2 + 30f)
+        return top + card + transport + widget + cutout
     }
 
     // Vertical and Horizontal text, at the smallest size the painter falls back on, has a place in its own quarter

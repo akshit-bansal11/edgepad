@@ -31,7 +31,6 @@ import me.akshitbansal.edgepad.link.LaptopConnections
 import me.akshitbansal.edgepad.link.LaptopLink
 import me.akshitbansal.edgepad.link.LaptopState
 import me.akshitbansal.edgepad.link.LingerAction
-import me.akshitbansal.edgepad.link.TextBoxOpener
 import me.akshitbansal.edgepad.link.LinkHooks
 import me.akshitbansal.edgepad.link.LinkNotice
 import me.akshitbansal.edgepad.link.LinkSession
@@ -42,6 +41,7 @@ import me.akshitbansal.edgepad.link.ShareTarget
 import me.akshitbansal.edgepad.link.StreamAsks
 import me.akshitbansal.edgepad.link.Sweep
 import me.akshitbansal.edgepad.link.TetherProbe
+import me.akshitbansal.edgepad.link.TextBoxOpener
 import me.akshitbansal.edgepad.link.TileStatus
 import me.akshitbansal.edgepad.link.WifiAwake
 import me.akshitbansal.edgepad.link.clipboardShare

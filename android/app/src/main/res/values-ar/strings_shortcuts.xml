@@ -2,6 +2,7 @@
 <resources>
   <string name="tile_label">Edgepad</string>
   <string name="tile_subtitle_off">غير متصل</string>
+  <string name="notice_play_pause">تشغيل أو إيقاف مؤقت</string>
   <string name="notice_play">تشغيل</string>
   <string name="notice_pause">إيقاف مؤقت</string>
   <string name="notice_volume_down">خفض الصوت</string>
