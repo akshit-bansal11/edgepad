@@ -13,6 +13,9 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 - **A Send copied Quick Settings tile**.
 - **The phone's keyboard opens by itself when you click a text box on the laptop**, from the trackpad. The laptop says only that a text box has the focus, never what is in it. On by default, under Keyboard settings. Linux needs a desktop with an accessibility bus.
 - **Keyboard and trackpad on one screen**, like a laptop's: choose it under Keyboard settings or with the button on the keyboard's bar.
+- **Phone: hold a dial to change it**: what it does, its height alone, or remove it, with Undo.
+- **Phone: Dial style on the Corners page**: the dials in the corners, vertical, horizontal or all 8, in place of Split corners.
+- **Phone: Show navigation buttons** (Settings › Trackpad › Display) keeps Back, Home and Recents on the trackpad, and everything drawn moves clear of them.
 - **The AI usage reset time shows days, hours and minutes**, on the overlay, the home-screen widget and the AI screen.
 - **A switch the laptop has off is now said on the phone**, with where to turn it on: stats and network overlays, AI usage, clipboard sharing, both kinds of notifications, and the laptop's screen, second screen and camera (Windows). The laptop also says when the phone's own notification switch is off, and when the phone does not give its camera. A phone switch cannot be turned on until then.
 - **Turning clipboard sharing on or off on the laptop now reaches a linked phone at once** (Windows and Mac).

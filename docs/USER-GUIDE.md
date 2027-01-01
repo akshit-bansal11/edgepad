@@ -92,6 +92,7 @@ Bluetooth stays the default. On Windows and Linux the tray **Wi-Fi and USB conne
 | --- | --- | --- |
 | A corner ruler | slide | turns that dial: clockwise raises |
 | A corner ruler | tap | the dial's action: mute, play/pause, task view, reset zoom |
+| A corner ruler | hold still | nothing on the laptop: opens the dial's popup on the phone |
 | Anywhere else, one finger | move / tap / double-tap and move | pointer / left click / drag |
 | Anywhere else, two fingers | hold still until the line turns solid, then draw | what that shape is bound to: an action, a macro, or the pad's own focus or lock |
 | Two fingers | drag | scroll both axes |
@@ -103,6 +104,12 @@ Bluetooth stays the default. On Windows and Linux the tray **Wi-Fi and USB conne
 Out of the box, three fingers left and right switch desktops, three up opens task view, three down shows the desktop, four fingers left and right walk the app switcher (Alt stays held while the fingers are down), and tapping searches or opens notifications. Every one of those is changed under **Settings › Trackpad**.
 
 **Dragging and holding.** To drag, tap, then press again and move. Holding a finger still never presses the button. **Settings › Trackpad › One-finger hold** is **Nothing** unless you switch it to **Draw a shape**. A shape hold, with one finger or two, takes a full second.
+
+**Changing a dial.** Hold a finger still on a dial to open its popup: **Controls** picks what the dial is, **Height** sets the height of this dial alone, and **Remove** takes it off, with **Undo**. Add a removed dial again under **Settings › Dials › Corners**. Moving **Dial height** on the Dial feel page sets every dial and drops the single heights. Not on a locked trackpad or with Air mouse. While an app profile sets the dial, change it under **App profiles**. With TalkBack, use the action **Change this dial**.
+
+**Dial style.** At the top of **Settings › Dials › Corners**: **Corners**, **Vertical** (the four dials on the left and right edges), **Horizontal** (on the top and bottom edges) or **All 8** (two to a corner, which turns app profiles off). Going back to a style gives back what was there.
+
+**Navigation buttons.** **Settings › Trackpad › Display › Show navigation buttons**, off by default, keeps the phone's Back, Home and Recents bar on the trackpad.
 
 **Back and Forward.** A gesture can be set to Back or Forward, which the laptop treats as the mouse's side buttons. It works on Windows, Mac and Linux laptops running 5.3.0 or later; an older laptop does nothing with it.
 
@@ -351,8 +358,8 @@ Settings holds every setting. The gear on the trackpad and in Controls opens it,
 | --- | --- | --- |
 | Connection | **Connection** | Reconnect automatically, Stay connected in the background (on by default), Lock laptop when the phone drops |
 | Connection | **Sharing** | Share clipboard, laptop and phone notifications, Use this phone's camera on the laptop, Control from the laptop, Flexible frame rate |
-| Trackpad and dials | **Trackpad** | One-finger hold, gestures, shapes, pointer and scroll speed, natural scrolling, black out when idle, hide media |
-| Trackpad and dials | **Dials** | Corners (with Split corners), Dial feel, Hide dials, Floating dials |
+| Trackpad and dials | **Trackpad** | One-finger hold, gestures, shapes, pointer and scroll speed, natural scrolling, black out when idle, hide media, navigation buttons |
+| Trackpad and dials | **Dials** | Corners (with Dial style), Dial feel, Hide dials, Floating dials |
 | Screens and tools | **Controls** | Icon size, labels, controls per page, rows |
 | Screens and tools | **Keyboard** | Function keys, size, key text size |
 | Screens and tools | **Macros** | Add from the laptop, layout, labels, icon size |
