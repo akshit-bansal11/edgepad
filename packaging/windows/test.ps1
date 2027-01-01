@@ -112,3 +112,23 @@ Check "another path's rule stays" ([bool](Get-Rules $portable))
 Check 'the camera is gone' (-not (Test-Path -LiteralPath $camera))
 Check 'the settings are kept' (Test-Path (Join-Path $settings 'keep-me.txt'))
 Check 'the portable copy is kept' (Test-Path $portable)
+
+# The installed exe, started with Wi-Fi and USB on: it stays up, writes its log and listens. On windows-2022 too, the
+# nearest to Windows 10 that Actions has (issue #158: an exe that did not start on Windows 10 and left no log).
+Invoke-Silent $Setup
+Set-Content -LiteralPath (Join-Path $settings 'network.txt') -Value "enabled=1`nport=47321`n" -NoNewline
+$logFile = Join-Path $settings 'edgepad.log'
+$linesBefore = @(Get-Content -LiteralPath $logFile -ErrorAction SilentlyContinue).Count
+$null = Start-Process -FilePath $exe -ArgumentList '--background'
+$running = Wait-Installed
+Check 'Edgepad starts with Wi-Fi and USB on' ($null -ne $running)
+$listening = $false
+foreach ($try in 1..60) {
+    if (Get-NetTCPConnection -State Listen -LocalPort 47321 -ErrorAction SilentlyContinue) { $listening = $true; break }
+    Start-Sleep 1
+}
+Check 'it listens on port 47321' $listening
+$new = @(Get-Content -LiteralPath $logFile | Select-Object -Skip $linesBefore)
+Check 'it wrote its log' ([bool]($new -match 'Edgepad \S+ starting'))
+Check 'it is still running' ($null -ne (Get-Process -Id $running.Id -ErrorAction SilentlyContinue))
+Invoke-Silent (Join-Path $app 'unins000.exe')
