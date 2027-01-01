@@ -517,7 +517,7 @@ final class SessionHost {
     }
 
     /// Tells the phone in use this Mac's wake address (TEXT 51) now: the wake switch was turned on while it was linked.
-    func announceWake() { current?.announceWake() }
+    func wakeChanged() { current?.wakeChanged() }
 
     /// Ends the phone in use if it is on Wi-Fi or USB, before the network server stops or starts again: that closes the
     /// link a moment later, and by then auto-lock would take it for a lost phone.

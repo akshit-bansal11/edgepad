@@ -884,7 +884,7 @@ public final class Session {
         if dispatcher.showPhoneNotification != nil {
             features.append(Feature.phoneNotify.rawValue)
         }
-        // Wake-on-LAN, only while the menu's wake switch is on; a switch moved while linked counts next time.
+        // Wake-on-LAN, only while the menu's wake switch is on.
         if wakeOn() {
             features.append(Feature.wake.rawValue)
         }
@@ -908,9 +908,12 @@ public final class Session {
         !dispatcher.phoneFeatures.isEmpty && !dispatcher.phoneFeatures.contains(Feature.phoneNotify.rawValue)
     }
 
-    /// TEXT 51 now, for a wake switch turned on while this phone is linked: a network link only, never logged.
-    public func announceWake() {
-        guard isLive, !isEnded, wakeOn(), let mac = macAddress() else { return }
+    /// The wake switch moved: a live phone is sent FEATURES afresh and, turned on, TEXT 51: a network link only, never
+    /// logged.
+    public func wakeChanged() {
+        guard isLive, !isEnded else { return }
+        sendFeatures(liveFeatures())
+        guard !isEnded, wakeOn(), let mac = macAddress() else { return }
         send(.text(kind: TextKind.macAddress.rawValue, value: mac))
     }
 
@@ -932,8 +935,10 @@ public final class Session {
         let power = Set(PowerControl.features([.sleep, .hibernate, .restart, .shutDown]))
         let autoLock = Feature.autoLock.rawValue
         let clipboard = Feature.clipboard.rawValue
-        let kept = baseFeatures.filter { !power.contains($0) && $0 != autoLock && $0 != clipboard }
+        let wake = Feature.wake.rawValue
+        let kept = baseFeatures.filter { !power.contains($0) && $0 != autoLock && $0 != clipboard && $0 != wake }
         return kept + (canAutoLock ? [autoLock] : []) + (dispatcher.clipboard?.isAllowed == true ? [clipboard] : [])
+            + (wakeOn() ? [wake] : [])
             + PowerControl.features(dispatcher.power?.caps ?? []) + (dashboard?.features() ?? [])
     }
 
