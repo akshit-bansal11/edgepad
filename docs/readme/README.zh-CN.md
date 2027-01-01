@@ -151,6 +151,12 @@ Edgepad 适合电脑不在手边、而在房间另一头的场景：连在电视
 
 发布页面同时提供 `SHA256SUMS.txt`；运行 `gh attestation verify <file> --repo akshit-bansal11/edgepad` 可校验文件是否由本仓库的发布工作流构建。GitHub 将此类证明称为 SLSA Build Level 2 来源证明，发布工作流在正式发布前会先验证它。各平台的完整安装步骤、可选的 ViGEmBus 手柄驱动以及 Linux 依赖项见[使用指南](../USER-GUIDE.md#install)。
 
+## 代码签名政策
+
+Windows 版本尚未进行代码签名。Edgepad 正在向 SignPath Foundation 申请免费证书。
+
+[代码签名政策](../CODE-SIGNING.md)：将签名什么、由谁批准，以及如何报告问题。
+
 ## 快速开始
 
 1. 安装同一版本的手机应用和一款电脑应用（见上表），然后启动电脑应用。它会常驻在系统托盘中，在 Mac 上则位于菜单栏。

@@ -43,6 +43,9 @@ export function SiteFooter({
           <Link href={localeHref(lang, "/docs")} className={LINK}>
             {t["footer.documentation"]}
           </Link>
+          <Link href={localeHref(lang, "/docs#code-signing")} className={LINK}>
+            {t["footer.signing"]}
+          </Link>
           <a href={REPO} target="_blank" rel="noreferrer noopener" className={LINK}>
             GitHub
           </a>

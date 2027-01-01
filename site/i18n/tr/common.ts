@@ -40,6 +40,7 @@ const common = {
   "footer.protocol": "Protokol",
   "footer.top": "Başa dön",
   "footer.featured": "Öne çıkarıldığı yerler",
+  "footer.signing": "Kod imzalama politikası",
 } satisfies Record<keyof typeof en, string>;
 
 export default common;

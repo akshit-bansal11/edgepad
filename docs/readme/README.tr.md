@@ -151,6 +151,12 @@ Her iki uygulamayı da [en son sürümden](https://github.com/akshit-bansal11/ed
 
 Sürümlerde ayrıca `SHA256SUMS.txt` bulunur ve `gh attestation verify <file> --repo akshit-bansal11/edgepad` komutu, bir dosyanın bu deponun sürüm iş akışı tarafından derlendiğini doğrular. GitHub bu tür bir doğrulamayı SLSA Build Level 2 köken kanıtı olarak belgeler; sürüm iş akışı yayımlamadan önce bunu denetler. Her platform için tüm adımlar, isteğe bağlı ViGEmBus oyun kumandası sürücüsü ve Linux gereksinimleri [kullanıcı kılavuzunda](../USER-GUIDE.md#install) yer alır.
 
+## Kod imzalama politikası
+
+Windows sürümleri henüz kod imzalı değil. Edgepad, ücretsiz sertifika için SignPath Foundation'a başvuruyor.
+
+[Kod imzalama politikası](../CODE-SIGNING.md): neler imzalanacak, kim onaylıyor ve sorun nasıl bildirilir.
+
 ## Hızlı başlangıç
 
 1. Telefon uygulamasını ve bir bilgisayar uygulamasını aynı sürümden (yukarıdan) kurup bilgisayar uygulamasını başlatın. Uygulama görev çubuğunun bildirim alanında, Mac’te ise menü çubuğunda çalışır.
