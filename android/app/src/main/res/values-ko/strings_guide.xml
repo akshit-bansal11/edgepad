@@ -73,12 +73,16 @@
     <item>입력</item>
     <item>보조 키</item>
     <item>닫기</item>
+    <item>트랙패드</item>
+    <item>자동</item>
   </string-array>
   <string-array name="guide_keyboard_values">
     <item>조작 화면 위쪽의 컨트롤 아이콘을 탭한 뒤 키보드를 탭하세요. 가로 화면으로 열려요.</item>
     <item>모든 키가 노트북에 바로 전달돼요. 맨 윗줄은 인쇄된 기능을 실행하고, Fn을 누르고 있으면 F1~F12가 입력돼요(키보드 설정에서 바꿀 수 있어요).</item>
     <item>키를 누르는 동안 Ctrl, Alt, Shift, Fn을 누르고 있거나, 한 번 탭해서 다음 키에 적용하세요. 다시 탭하면 취소돼요.</item>
     <item>위쪽의 뒤로 화살표나 시스템 뒤로 가기 제스처를 쓰세요.</item>
+    <item>위쪽의 트랙패드 버튼으로 키 옆에 트랙패드를 놓거나 없앱니다.</item>
+    <item>노트북의 텍스트 상자를 클릭하면 마지막에 쓴 키보드가 열립니다(키보드 설정에서 끌 수 있습니다).</item>
   </string-array>
 
   <string name="guide_gamepad_kicker">6 · 게임패드</string>

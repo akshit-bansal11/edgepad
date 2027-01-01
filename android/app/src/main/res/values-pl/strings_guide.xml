@@ -74,12 +74,16 @@
     <item>Pisanie</item>
     <item>Klawisze modyfikujące</item>
     <item>Zamknij</item>
+    <item>Gładzik</item>
+    <item>Sama</item>
   </string-array>
   <string-array name="guide_keyboard_values">
     <item>Ikona Sterowania u góry powierzchni, potem Klawiatura. Otwiera się poziomo.</item>
     <item>Każdy klawisz trafia prosto na laptop. Górny rząd robi to, co pokazują jego symbole; przytrzymaj Fn, aby uzyskać F1 do F12 (zmienisz to w ustawieniach klawiatury).</item>
     <item>Przytrzymaj Ctrl, Alt, Shift lub Fn, naciskając klawisz, albo stuknij jeden z nich, aby zastosować go do następnego klawisza. Stuknij ponownie, aby anulować.</item>
     <item>Strzałka wstecz u góry albo systemowy gest cofania.</item>
+    <item>Przycisk gładzika u góry stawia gładzik obok klawiszy i go chowa.</item>
+    <item>Kliknięcie pola tekstowego na laptopie otwiera ostatnio używaną klawiaturę (wyłączysz to w ustawieniach klawiatury).</item>
   </string-array>
 
   <string name="guide_gamepad_kicker">6 · Gamepad</string>

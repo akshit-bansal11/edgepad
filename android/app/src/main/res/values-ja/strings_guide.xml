@@ -74,12 +74,16 @@
     <item>入力</item>
     <item>修飾キー</item>
     <item>閉じる</item>
+    <item>トラックパッド</item>
+    <item>自動</item>
   </string-array>
   <string-array name="guide_keyboard_values">
     <item>操作画面の上部にある「コントロール」のアイコンをタップして、「キーボード」を選びます。横向きで開きます。</item>
     <item>押したキーはそのままノートPCに送られます。最上段は印字どおりの機能です。Fnを押したままにするとF1～F12になります（「キーボードの設定」で入れ替えられます）。</item>
     <item>Ctrl、Alt、Shift、Fnは、キーを押している間押さえ続けるか、タップして次のキーに適用します。もう一度タップすると解除されます。</item>
     <item>上部の戻る矢印か、システムの戻るジェスチャーを使います。</item>
+    <item>上のトラックパッドボタンで、キーの横にトラックパッドを出したり消したりします。</item>
+    <item>ノートPCのテキストボックスをクリックすると、最後に使ったキーボードが開きます（キーボードの設定でオフにできます）。</item>
   </string-array>
 
   <string name="guide_gamepad_kicker">6 · ゲームパッド</string>

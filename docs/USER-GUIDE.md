@@ -130,6 +130,12 @@ The phone asks on its own keypad, so no keyboard app sees the digits; it never s
 
 The popup is larger than before. Its **gear** opens **Settings**, where the **Controls** page has four settings: **Icon size** (Small, Medium or Large), **Show labels** (on or off), **Controls per page** (2 to 12, 9 by default) and **Rows** (Auto, or 1 to 6). More tiles than fit on one page are split across pages, with dots under the grid.
 
+#### Typing
+
+**The keyboard opens by itself** when you click a text box on the laptop from the trackpad: the keyboard you used last, the Keyboard screen or the phone's own (Type). Close it and it stays closed until the next click on a text box. One that opened by itself also closes when your next click, on its trackpad, is not in a text box. **Keyboard settings › Open the keyboard on text boxes** turns this off; it is on by default. The laptop must be on 6.0.0; on Linux the desktop needs an accessibility bus, and an app that has not turned its accessibility on (some Qt and Chromium apps) is not noticed.
+
+**Keyboard and trackpad**, under **Keyboard settings › Shows** or the trackpad button on the keyboard's bar, puts a trackpad on the right of the keys (below them on a tablet held upright). On a screen too narrow for the chosen keyboard size it keeps the keyboard alone and says so.
+
 #### Annotate and sign
 
 **Annotate** draws on the laptop's primary display, with the phone as an absolute pen. **Sign** is the same pad without the overlay; **Save signature** copies a transparent PNG to the clipboard and saves it as `signature-yyyyMMdd-HHmmss.png` in an `Edgepad` folder, never overwriting an earlier one:

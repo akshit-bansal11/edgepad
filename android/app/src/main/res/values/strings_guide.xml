@@ -74,12 +74,16 @@
     <item>Type</item>
     <item>Modifiers</item>
     <item>Close</item>
+    <item>Trackpad</item>
+    <item>By itself</item>
   </string-array>
   <string-array name="guide_keyboard_values">
     <item>The Controls icon at the top of the surface, then Keyboard. It opens sideways.</item>
     <item>Every key goes straight to the laptop. The top row does what is printed on it; hold Fn for F1 to F12 (Keyboard settings changes this).</item>
     <item>Hold Ctrl, Alt, Shift or Fn while pressing a key, or tap one to apply it to the next key. Tap it again to cancel.</item>
     <item>The back arrow at the top, or the system back gesture.</item>
+    <item>The trackpad button at the top puts a trackpad beside the keys, and takes it away again.</item>
+    <item>A click on a text box on the laptop opens the keyboard you used last (Keyboard settings turns this off).</item>
   </string-array>
 
   <string name="guide_gamepad_kicker">6 · Gamepad</string>

@@ -74,12 +74,16 @@
     <item>Digita</item>
     <item>Modificatori</item>
     <item>Chiudi</item>
+    <item>Trackpad</item>
+    <item>Da sola</item>
   </string-array>
   <string-array name="guide_keyboard_values">
     <item>L’icona Controlli in alto nell’area di controllo, poi Tastiera. Si apre in orizzontale.</item>
     <item>Ogni tasto va dritto al portatile. La riga in alto fa ciò che c’è stampato sui tasti; tieni premuto Fn per da F1 a F12 (si cambia in Impostazioni della tastiera).</item>
     <item>Tieni premuto Ctrl, Alt, Maiusc o Fn mentre premi un tasto, oppure toccane uno per applicarlo al tasto successivo. Toccalo di nuovo per annullare.</item>
     <item>La freccia indietro in alto, oppure il gesto Indietro del sistema.</item>
+    <item>Il pulsante del trackpad in alto mette un trackpad accanto ai tasti e lo toglie.</item>
+    <item>Un clic in una casella di testo sul portatile apre l’ultima tastiera usata (si disattiva nelle impostazioni della tastiera).</item>
   </string-array>
 
   <string name="guide_gamepad_kicker">6 · Gamepad</string>

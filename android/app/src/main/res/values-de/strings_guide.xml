@@ -74,12 +74,16 @@
     <item>Tippen</item>
     <item>Sondertasten</item>
     <item>Schließen</item>
+    <item>Touchpad</item>
+    <item>Von selbst</item>
   </string-array>
   <string-array name="guide_keyboard_values">
     <item>Das Steuerungssymbol oben auf der Steuerfläche, dann Tastatur. Sie öffnet sich im Querformat.</item>
     <item>Jede Taste geht direkt an den Laptop. Die obere Reihe tut, was darauf steht; halte Fn für F1 bis F12 (in den Tastatureinstellungen änderbar).</item>
     <item>Halte Strg, Alt, Umschalt oder Fn, während du eine Taste drückst, oder tippe eine an, damit sie für die nächste Taste gilt. Nochmal tippen hebt sie auf.</item>
     <item>Der Zurück-Pfeil oben oder die Zurück-Geste des Systems.</item>
+    <item>Die Touchpad-Taste oben legt ein Touchpad neben die Tasten und nimmt es wieder weg.</item>
+    <item>Ein Klick in ein Textfeld auf dem Laptop öffnet die zuletzt benutzte Tastatur (abschaltbar in den Tastatureinstellungen).</item>
   </string-array>
 
   <string name="guide_gamepad_kicker">6 · Gamepad</string>

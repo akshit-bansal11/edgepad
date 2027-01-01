@@ -74,12 +74,16 @@
     <item>Saisir</item>
     <item>Modificateurs</item>
     <item>Fermer</item>
+    <item>Pavé tactile</item>
+    <item>Tout seul</item>
   </string-array>
   <string-array name="guide_keyboard_values">
     <item>L’icône Commandes en haut de l’écran principal, puis Clavier. Il s’ouvre en paysage.</item>
     <item>Chaque touche va directement à l’ordinateur. La rangée du haut fait ce qui est imprimé dessus ; maintenez Fn pour F1 à F12 (les paramètres du clavier permettent de l’inverser).</item>
     <item>Maintenez Ctrl, Alt, Maj ou Fn en appuyant sur une touche, ou appuyez sur l’une d’elles pour l’appliquer à la touche suivante. Appuyez à nouveau dessus pour annuler.</item>
     <item>La flèche de retour en haut, ou le geste Retour du système.</item>
+    <item>Le bouton du pavé tactile, en haut, place un pavé à côté des touches, puis l’enlève.</item>
+    <item>Un clic dans un champ de texte sur l’ordinateur ouvre le dernier clavier utilisé (désactivable dans les réglages du clavier).</item>
   </string-array>
 
   <string name="guide_gamepad_kicker">6 · Manette</string>

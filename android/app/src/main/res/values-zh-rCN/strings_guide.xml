@@ -74,12 +74,16 @@
     <item>输入</item>
     <item>修饰键</item>
     <item>关闭</item>
+    <item>触控板</item>
+    <item>自动打开</item>
   </string-array>
   <string-array name="guide_keyboard_values">
     <item>点操控区顶部的“控制”图标，再点“键盘”。它以横屏打开。</item>
     <item>每个按键都直接发送到电脑。顶行执行键帽上印的功能；按住 Fn 发送 F1 到 F12（可在“键盘设置”中更改）。</item>
     <item>按键时按住 Ctrl、Alt、Shift 或 Fn，也可以轻点其中一个，让它作用于下一个按键。再点一次取消。</item>
     <item>顶部的返回箭头，或系统的返回手势。</item>
+    <item>顶部的触控板按钮可在按键旁放置或移除触控板。</item>
+    <item>在电脑上点击文本框，会打开你上次使用的键盘（可在键盘设置中关闭）。</item>
   </string-array>
 
   <string name="guide_gamepad_kicker">6 · 手柄</string>

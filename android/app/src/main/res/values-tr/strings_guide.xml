@@ -73,12 +73,16 @@
     <item>Yaz</item>
     <item>Değiştirici tuşlar</item>
     <item>Kapat</item>
+    <item>İzleme dörtgeni</item>
+    <item>Kendiliğinden</item>
   </string-array>
   <string-array name="guide_keyboard_values">
     <item>Kumanda alanının üstündeki Kontroller simgesi, sonra Klavye. Yatay açılır.</item>
     <item>Her tuş doğrudan bilgisayara gider. Üst sıra üzerinde yazanı yapar; F1–F12 için Fn tuşunu basılı tutun (Klavye ayarları bunu değiştirir).</item>
     <item>Bir tuşa basarken Ctrl, Alt, Shift veya Fn tuşunu basılı tutun ya da birine dokunup sonraki tuşa uygulayın. İptal etmek için tekrar dokunun.</item>
     <item>Üstteki geri oku veya sistemin geri hareketi.</item>
+    <item>Üstteki izleme dörtgeni düğmesi tuşların yanına bir izleme dörtgeni koyar ve kaldırır.</item>
+    <item>Dizüstünde bir metin kutusuna tıklamak en son kullandığınız klavyeyi açar (klavye ayarlarından kapatılır).</item>
   </string-array>
 
   <string name="guide_gamepad_kicker">6 · Oyun kumandası</string>

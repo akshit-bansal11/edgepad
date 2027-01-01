@@ -74,12 +74,16 @@
     <item>Digitar</item>
     <item>Modificadoras</item>
     <item>Fechar</item>
+    <item>Trackpad</item>
+    <item>Sozinho</item>
   </string-array>
   <string-array name="guide_keyboard_values">
     <item>O ícone Controles no alto da superfície e depois Teclado. Ele abre em paisagem.</item>
     <item>Cada tecla vai direto para o notebook. A linha de cima faz o que está impresso nela; segure Fn para F1 a F12 (as Configurações do teclado mudam isso).</item>
     <item>Segure Ctrl, Alt, Shift ou Fn enquanto pressiona uma tecla, ou toque em uma para aplicá-la à próxima tecla. Toque nela de novo para cancelar.</item>
     <item>A seta de voltar no alto, ou o gesto de voltar do sistema.</item>
+    <item>O botão do trackpad no topo põe um trackpad ao lado das teclas e o tira.</item>
+    <item>Um clique numa caixa de texto do notebook abre o último teclado usado (desligue nas configurações do teclado).</item>
   </string-array>
 
   <string name="guide_gamepad_kicker">6 · Gamepad</string>

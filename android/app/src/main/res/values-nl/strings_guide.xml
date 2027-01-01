@@ -74,12 +74,16 @@
     <item>Typen</item>
     <item>Modificatietoetsen</item>
     <item>Sluiten</item>
+    <item>Trackpad</item>
+    <item>Vanzelf</item>
   </string-array>
   <string-array name="guide_keyboard_values">
     <item>Het pictogram Bediening boven aan het bedieningsvlak, dan Toetsenbord. Het opent liggend.</item>
     <item>Elke toets gaat rechtstreeks naar de laptop. De bovenste rij doet wat erop staat; houd Fn ingedrukt voor F1 tot F12 (te wijzigen in de toetsenbordinstellingen).</item>
     <item>Houd Ctrl, Alt, Shift of Fn ingedrukt terwijl je een toets indrukt, of tik er een aan voor de volgende toets. Tik nogmaals om te annuleren.</item>
     <item>De terugpijl bovenaan, of het systeemgebaar voor terug.</item>
+    <item>De trackpadknop bovenaan zet een trackpad naast de toetsen en haalt hem weer weg.</item>
+    <item>Een klik in een tekstvak op de laptop opent het laatst gebruikte toetsenbord (uit te zetten bij de toetsenbordinstellingen).</item>
   </string-array>
 
   <string name="guide_gamepad_kicker">6 · Gamepad</string>
