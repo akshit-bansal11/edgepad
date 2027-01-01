@@ -66,7 +66,7 @@
   <string name="link_not_paired">Laptop nie rozpoznał tego telefonu. Stuknij „Sparuj ponownie” w jego wierszu, aby sparować z nowym kodem.</string>
   <string name="link_not_this_laptop">Jakieś urządzenie odpowiedziało jako ten laptop, ale nie potrafiło tego potwierdzić. Sprawdź, czy telefon jest w odpowiedniej sieci.</string>
   <string name="link_pairing_failed">Parowanie nie zakończyło się: kod nie został wpisany na laptopie na czas albo był błędny. Stuknij laptop, aby spróbować ponownie z nowym kodem.</string>
-  <string name="link_pairing_locked">Laptop paruje inny telefon albo wstrzymał parowanie po błędnych kodach. Spróbuj ponownie za kilka minut.</string>
+  <string name="link_pairing_locked">Parowanie jest wstrzymane na laptopie na kilka minut. Dzieje się tak po niedokończonym parowaniu, po błędnym kodzie albo gdy paruje się inny telefon. Poczekaj i spróbuj ponownie albo zamknij Edgepad na laptopie i otwórz go jeszcze raz.</string>
   <!-- The laptop's lock-out runs from 30 s to an hour: under a minute in seconds, else whole minutes rounded up. -->
   <plurals name="link_pin_locked_seconds">
     <item quantity="one">Zbyt wiele błędnych kodów PIN. Spróbuj ponownie za %1$d sekundę.</item>

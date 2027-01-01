@@ -66,7 +66,7 @@
   <string name="link_not_paired">لم يتعرّف اللابتوب على هذا الهاتف. انقر «إعادة الإقران» في صفّه للإقران برمز جديد.</string>
   <string name="link_not_this_laptop">ادّعى جهاز أنه هذا اللابتوب لكنه لم يتمكن من إثبات ذلك. تأكد من أن هذا الهاتف على الشبكة الصحيحة.</string>
   <string name="link_pairing_failed">لم يكتمل الإقران: لم يُكتب الرمز على اللابتوب في الوقت المحدد، أو كُتب بشكل غير صحيح. انقر على اللابتوب للمحاولة مجددًا برمز جديد.</string>
-  <string name="link_pairing_locked">يقترن اللابتوب بهاتف آخر حاليًا، أو أوقف الإقران مؤقتًا بعد إدخال رموز خاطئة. أعد المحاولة بعد بضع دقائق.</string>
+  <string name="link_pairing_locked">الإقران متوقف مؤقتًا على اللابتوب لبضع دقائق. يحدث ذلك بعد إقران لم يكتمل، أو بعد رمز خاطئ، أو أثناء إقران هاتف آخر. انتظر ثم أعد المحاولة، أو أغلق Edgepad على اللابتوب وافتحه من جديد.</string>
   <!-- The laptop's lock-out runs from 30 s to an hour: under a minute in seconds, else whole minutes rounded up. -->
   <plurals name="link_pin_locked_seconds">
     <item quantity="zero">محاولات PIN خاطئة كثيرة جدًا. أعد المحاولة بعد %1$d ثانية.</item>

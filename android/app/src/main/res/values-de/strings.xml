@@ -66,7 +66,7 @@
   <string name="link_not_paired">Der Laptop hat dieses Handy nicht erkannt. Tippe in seiner Zeile auf „Erneut koppeln“, um mit einem neuen Code zu koppeln.</string>
   <string name="link_not_this_laptop">Ein Gerät hat sich als dieser Laptop gemeldet, es aber nicht belegen können. Prüfe, ob dieses Handy im richtigen Netzwerk ist.</string>
   <string name="link_pairing_failed">Die Kopplung wurde nicht abgeschlossen: Der Code wurde nicht rechtzeitig oder nicht richtig auf dem Laptop eingegeben. Tippe auf den Laptop, um es mit einem neuen Code erneut zu versuchen.</string>
-  <string name="link_pairing_locked">Der Laptop koppelt gerade ein anderes Handy oder hat das Koppeln nach falschen Codes pausiert. Versuch es in ein paar Minuten erneut.</string>
+  <string name="link_pairing_locked">Das Koppeln ist am Laptop für ein paar Minuten pausiert. Das passiert nach einem nicht abgeschlossenen Koppeln, nach einem falschen Code oder während ein anderes Handy koppelt. Warte und versuch es erneut, oder beende Edgepad auf dem Laptop und öffne es wieder.</string>
   <plurals name="link_pin_locked_seconds">
     <item quantity="one">Zu viele falsche PINs. Versuch es in %1$d Sekunde erneut.</item>
     <item quantity="other">Zu viele falsche PINs. Versuch es in %1$d Sekunden erneut.</item>

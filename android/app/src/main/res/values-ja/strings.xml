@@ -67,7 +67,7 @@
   <string name="link_not_paired">ノートPCがこのスマホを認識できませんでした。その行の「再ペアリング」をタップして、新しいコードでペアリングしてください。</string>
   <string name="link_not_this_laptop">このノートPCとして応答したデバイスが、本物であることを証明できませんでした。このスマホが正しいネットワークにつながっているか確認してください。</string>
   <string name="link_pairing_failed">ペアリングが完了しませんでした。コードが時間内に入力されなかったか、入力が正しくありませんでした。ノートPCをタップして、新しいコードでもう一度お試しください。</string>
-  <string name="link_pairing_locked">ノートPCが別のスマホとペアリング中か、コードの入力ミスが続いてペアリングを一時停止しています。数分後にもう一度お試しください。</string>
+  <string name="link_pairing_locked">ノートPCでペアリングが数分間一時停止しています。ペアリングを最後まで完了しなかった後、コードを間違えた後、または別のスマホがペアリング中のときに起こります。しばらく待ってやり直すか、ノートPCのEdgepadを終了して開き直してください。</string>
   <!-- The laptop's lock-out runs from 30 s to an hour: under a minute in seconds, else whole minutes rounded up. -->
   <plurals name="link_pin_locked_seconds">
     <item quantity="other">PINの入力ミスが多すぎます。%1$d秒後にもう一度お試しください。</item>

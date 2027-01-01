@@ -66,7 +66,7 @@
   <string name="link_not_paired">Il portatile non ha riconosciuto questo telefono. Tocca Associa di nuovo sulla sua riga per associarlo con un nuovo codice.</string>
   <string name="link_not_this_laptop">Un dispositivo ha risposto come questo portatile ma non ha potuto dimostrarlo. Controlla che il telefono sia sulla rete giusta.</string>
   <string name="link_pairing_failed">Associazione non completata: il codice non è stato digitato sul portatile in tempo, oppure non è corretto. Tocca il portatile per riprovare con un nuovo codice.</string>
-  <string name="link_pairing_locked">Il portatile sta associando un altro telefono, oppure ha sospeso le associazioni dopo dei codici errati. Riprova tra qualche minuto.</string>
+  <string name="link_pairing_locked">L’associazione è sospesa sul portatile per qualche minuto. Succede dopo un’associazione non completata, dopo un codice errato o mentre si sta associando un altro telefono. Aspetta e riprova, oppure chiudi Edgepad sul portatile e riaprilo.</string>
   <!-- The laptop's lock-out runs from 30 s to an hour: under a minute in seconds, else whole minutes rounded up. -->
   <plurals name="link_pin_locked_seconds">
     <item quantity="one">Troppi PIN errati. Riprova tra %1$d secondo.</item>

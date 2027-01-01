@@ -66,7 +66,7 @@
   <string name="link_not_paired">La laptop no reconoció este teléfono. Toca Vincular de nuevo en su fila para vincularlos con un código nuevo.</string>
   <string name="link_not_this_laptop">Un dispositivo respondió como si fuera esta laptop, pero no pudo demostrarlo. Comprueba que el teléfono esté en la red correcta.</string>
   <string name="link_pairing_failed">La vinculación no se completó: el código no se escribió en la laptop a tiempo, o se escribió mal. Toca la laptop para intentarlo de nuevo con un código nuevo.</string>
-  <string name="link_pairing_locked">La laptop está vinculando otro teléfono o pausó la vinculación por códigos incorrectos. Inténtalo de nuevo en unos minutos.</string>
+  <string name="link_pairing_locked">La vinculación está en pausa en la laptop durante unos minutos. Ocurre tras una vinculación sin terminar, tras un código incorrecto o mientras se vincula otro teléfono. Espera e inténtalo de nuevo, o cierra Edgepad en la laptop y vuelve a abrirlo.</string>
   <!-- The laptop's lock-out runs from 30 s to an hour: under a minute in seconds, else whole minutes rounded up. -->
   <plurals name="link_pin_locked_seconds">
     <item quantity="one">Demasiados PIN incorrectos. Inténtalo de nuevo en %1$d segundo.</item>

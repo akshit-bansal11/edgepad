@@ -66,7 +66,7 @@
   <string name="link_not_paired">L’ordinateur n’a pas reconnu ce téléphone. Appuyez sur Associer à nouveau sur sa ligne pour l’associer avec un nouveau code.</string>
   <string name="link_not_this_laptop">Un appareil a répondu comme s’il était cet ordinateur, sans pouvoir le prouver. Vérifiez que ce téléphone est sur le bon réseau.</string>
   <string name="link_pairing_failed">L’association n’a pas abouti : le code n’a pas été saisi sur l’ordinateur à temps, ou il était incorrect. Appuyez sur l’ordinateur pour réessayer avec un nouveau code.</string>
-  <string name="link_pairing_locked">L’ordinateur est en train d’associer un autre téléphone, ou a suspendu les associations après des codes erronés. Réessayez dans quelques minutes.</string>
+  <string name="link_pairing_locked">L’association est suspendue sur l’ordinateur pendant quelques minutes. Cela arrive après une association non terminée, après un code erroné ou pendant qu’un autre téléphone s’associe. Patientez puis réessayez, ou quittez Edgepad sur l’ordinateur et rouvrez-le.</string>
   <!-- The laptop's lock-out runs from 30 s to an hour: under a minute in seconds, else whole minutes rounded up. -->
   <plurals name="link_pin_locked_seconds">
     <item quantity="one">Trop de codes PIN erronés. Réessayez dans %1$d seconde.</item>

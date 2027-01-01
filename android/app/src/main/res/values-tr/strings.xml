@@ -66,7 +66,7 @@
   <string name="link_not_paired">Bilgisayar bu telefonu tanımadı. Yeni kodla eşleştirmek için satırındaki “Yeniden eşleştir” seçeneğine dokunun.</string>
   <string name="link_not_this_laptop">Bir cihaz bu bilgisayar olarak yanıt verdi ama bunu kanıtlayamadı. Telefonun doğru ağda olduğunu kontrol edin.</string>
   <string name="link_pairing_failed">Eşleştirme tamamlanmadı: kod bilgisayarda zamanında ya da doğru yazılmadı. Yeni bir kodla yeniden denemek için bilgisayara dokunun.</string>
-  <string name="link_pairing_locked">Bilgisayar başka bir telefonu eşleştiriyor ya da yanlış kodlardan sonra eşleştirmeyi duraklattı. Birkaç dakika sonra tekrar deneyin.</string>
+  <string name="link_pairing_locked">Bilgisayarda eşleştirme birkaç dakikalığına duraklatıldı. Bu, tamamlanmayan bir eşleştirmeden veya yanlış bir koddan sonra ya da başka bir telefon eşleştirilirken olur. Bekleyip tekrar deneyin veya bilgisayarda Edgepad’i kapatıp yeniden açın.</string>
   <plurals name="link_pin_locked_seconds">
     <item quantity="one">Çok fazla yanlış PIN. %1$d saniye sonra tekrar deneyin.</item>
     <item quantity="other">Çok fazla yanlış PIN. %1$d saniye sonra tekrar deneyin.</item>

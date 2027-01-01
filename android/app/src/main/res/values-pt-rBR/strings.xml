@@ -66,7 +66,7 @@
   <string name="link_not_paired">O notebook não reconheceu este celular. Toque em Parear de novo na linha dele para parear com um código novo.</string>
   <string name="link_not_this_laptop">Um dispositivo respondeu como este notebook, mas não conseguiu comprovar. Confira se este celular está na rede certa.</string>
   <string name="link_pairing_failed">O pareamento não terminou: o código não foi digitado no notebook a tempo ou foi digitado errado. Toque no notebook para tentar de novo com um código novo.</string>
-  <string name="link_pairing_locked">O notebook está pareando outro celular ou pausou o pareamento após códigos errados. Tente de novo em alguns minutos.</string>
+  <string name="link_pairing_locked">O pareamento está pausado no notebook por alguns minutos. Isso acontece após um pareamento não concluído, após um código errado ou enquanto outro celular está pareando. Espere e tente de novo, ou feche o Edgepad no notebook e abra novamente.</string>
   <!-- The laptop's lock-out runs from 30 s to an hour: under a minute in seconds, else whole minutes rounded up. -->
   <plurals name="link_pin_locked_seconds">
     <item quantity="one">Muitos PINs errados. Tente de novo em %1$d segundo.</item>

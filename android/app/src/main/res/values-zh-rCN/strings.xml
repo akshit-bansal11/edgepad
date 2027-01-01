@@ -66,7 +66,7 @@
   <string name="link_not_paired">电脑不认识这部手机。请点该电脑所在行的“重新配对”，用新的配对码配对。</string>
   <string name="link_not_this_laptop">有设备自称是这台电脑，却无法证明身份。请确认这部手机连接的是正确的网络。</string>
   <string name="link_pairing_failed">配对未完成：配对码未及时在电脑上输入，或输入有误。请点按该电脑，用新的配对码重试。</string>
-  <string name="link_pairing_locked">电脑正在与另一部手机配对，或因多次输错配对码而暂停配对。请几分钟后重试。</string>
+  <string name="link_pairing_locked">电脑已暂停配对几分钟。未完成的配对、输错配对码，或另一部手机正在配对时，都会出现这种情况。请稍后重试，或在电脑上退出 Edgepad 后重新打开。</string>
   <!-- The laptop's lock-out runs from 30 s to an hour: under a minute in seconds, else whole minutes rounded up. -->
   <plurals name="link_pin_locked_seconds">
     <item quantity="other">PIN 错误次数过多。请 %1$d 秒后重试。</item>

@@ -65,7 +65,7 @@
   <string name="link_not_paired">노트북이 이 휴대전화를 알아보지 못했어요. 목록에서 다시 페어링을 탭해 새 코드로 페어링하세요.</string>
   <string name="link_not_this_laptop">이 노트북이라고 응답한 기기가 있지만 확인할 수 없어요. 이 휴대전화가 올바른 네트워크에 연결되어 있는지 확인하세요.</string>
   <string name="link_pairing_failed">페어링이 끝나지 않았어요. 노트북에 코드를 제때 입력하지 않았거나 잘못 입력했어요. 노트북을 탭해서 새 코드로 다시 시도하세요.</string>
-  <string name="link_pairing_locked">노트북이 다른 휴대전화와 페어링 중이거나, 코드를 여러 번 틀려서 페어링이 잠시 중지되었어요. 몇 분 뒤에 다시 시도하세요.</string>
+  <string name="link_pairing_locked">노트북에서 페어링이 몇 분 동안 중지되었어요. 페어링을 끝내지 않았거나, 코드를 틀렸거나, 다른 휴대전화가 페어링 중일 때 생겨요. 잠시 기다렸다가 다시 시도하거나, 노트북에서 Edgepad를 종료한 뒤 다시 여세요.</string>
   <plurals name="link_pin_locked_seconds">
     <item quantity="other">PIN을 너무 많이 틀렸어요. %1$d초 뒤에 다시 시도하세요.</item>
   </plurals>

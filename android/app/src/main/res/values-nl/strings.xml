@@ -66,7 +66,7 @@
   <string name="link_not_paired">De laptop herkende deze telefoon niet. Tik op Opnieuw koppelen bij de laptop om met een nieuwe code te koppelen.</string>
   <string name="link_not_this_laptop">Een apparaat meldde zich als deze laptop maar kon dat niet bewijzen. Controleer of deze telefoon op het juiste netwerk zit.</string>
   <string name="link_pairing_failed">Koppelen is niet gelukt: de code is niet op tijd of niet goed op de laptop getypt. Tik op de laptop om het opnieuw te proberen met een nieuwe code.</string>
-  <string name="link_pairing_locked">De laptop koppelt al een andere telefoon of heeft het koppelen gepauzeerd na foute codes. Probeer het over een paar minuten opnieuw.</string>
+  <string name="link_pairing_locked">Koppelen is op de laptop een paar minuten gepauzeerd. Dat gebeurt na een niet-afgemaakte koppeling, na een foute code of terwijl een andere telefoon koppelt. Wacht en probeer het opnieuw, of sluit Edgepad op de laptop af en open het weer.</string>
   <!-- The laptop's lock-out runs from 30 s to an hour: under a minute in seconds, else whole minutes rounded up. -->
   <plurals name="link_pin_locked_seconds">
     <item quantity="one">Te veel foute pincodes. Probeer het over %1$d seconde opnieuw.</item>

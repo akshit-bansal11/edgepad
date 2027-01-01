@@ -72,8 +72,9 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 - **A finished send no longer offers "Open folder"**, which only opened the folder the file came from. A received file still does, directly under its name.
 
 ### Fixed
-- **A copy made while the phone's link was down** now reaches the same laptop when it comes back.
 
+- **A copy made while the phone's link was down** now reaches the same laptop when it comes back.
+- **The message for a paused pairing** names the right reasons, and that reopening Edgepad on the laptop clears it.
 - **Phone: when Windows blocks your touches** behind an administrator window, a card with a small picture now says why and what to do, instead of a line of text drawn across the trackpad.
 - **Windows: the phone now says that Windows blocks your touches while an elevated window such as Task Manager is in front.** It did not: Windows reports such input as taken. A key or button let go of meanwhile is released once an ordinary window is in front.
 - **Windows: the tray menu's submenus open on the same screen as the menu**, instead of running on to the screen beside it.
