@@ -399,16 +399,24 @@ async function looks() {
       );
     };
     await save("first", {});
-    // Lazy images load only near the screen, so ask for them all before the whole shot.
+    // Lazy images load only near the screen, so ask for them all and wait before the whole page.
     await page.evaluate(
-      `document.querySelectorAll("img[loading=lazy]").forEach((each) => { each.loading = "eager"; })`,
+      `document.querySelectorAll("img[loading=lazy]").forEach((each) => { each.decoding = "sync"; each.loading = "eager"; })`,
     );
-    await sleep(1500);
+    await page.until(
+      "every picture loading",
+      `[...document.images].every((each) => each.complete && each.naturalWidth > 0)`,
+    );
+    await sleep(1000);
+    // In slices, so that each one is large enough to read.
     const full = await page.evaluate(`document.documentElement.scrollHeight`);
-    await save("full", {
-      captureBeyondViewport: true,
-      clip: { x: 0, y: 0, width, height: Math.min(full, 16000), scale: 1 },
-    });
+    const slice = width > 500 ? 1800 : 1700;
+    for (let y = 0, n = 1; y < Math.min(full, 24000); y += slice, n += 1) {
+      await save(`part${String(n).padStart(2, "0")}`, {
+        captureBeyondViewport: true,
+        clip: { x: 0, y, width, height: Math.min(slice, full - y), scale: 1 },
+      });
+    }
     await page.close();
   }
   process.stdout.write("ok pictures\n");

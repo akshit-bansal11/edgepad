@@ -308,7 +308,7 @@ export function HomePage({ lang }: { lang: Lang }) {
             <h1 className="display mx-auto max-w-[14em] font-black">
               {t["hero.title"]}
             </h1>
-            <p className="text-dim mx-auto mt-6 max-w-[48ch] text-xl leading-relaxed text-balance">
+            <p className="text-dim mx-auto mt-6 max-w-[48ch] text-lg leading-relaxed text-balance md:text-xl">
               {t["hero.sub"]}
             </p>
             <div className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-3">

@@ -2,7 +2,7 @@ import type en from "../en/home";
 
 /** The landing page, its demo video and its two figures. */
 const home = {
-  "hero.title": "Ваш ноутбук — через всю комнату.",
+  "hero.title": "Ваш ноутбук — через всю комнату.",
   "hero.download": "Скачать",
 
   "demo.title": "Обзор предыдущей версии меньше чем за три минуты.",

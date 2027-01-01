@@ -71,19 +71,19 @@ export function HeroStage({
         <div aria-hidden className="-ml-[28%] w-[124%] md:ml-0 md:w-[88%]">
           <div className="border-line bg-card shadow-lift mx-[4%] rounded-t-[var(--radius-panel)] border p-2 md:p-3">
             <div className="bg-band relative aspect-[16/10] overflow-hidden rounded-lg">
-              <div className="bg-card shadow-card absolute top-[10%] left-[8%] h-[56%] w-[52%] rounded-lg">
+              <div className="bg-card shadow-card absolute top-[22%] left-[8%] h-[56%] w-[52%] rounded-lg">
                 <div className="bg-faint mx-[6%] mt-[7%] h-[6%] w-2/5 rounded-full" />
                 <div className="bg-faint mx-[6%] mt-[6%] h-[4%] w-4/5 rounded-full" />
                 <div className="bg-faint mx-[6%] mt-[4%] h-[4%] w-3/5 rounded-full" />
                 <div className="bg-accent-soft mx-[6%] mt-[8%] h-[38%] rounded-lg" />
               </div>
-              <div className="bg-card shadow-card absolute top-[24%] right-[8%] h-[48%] w-[34%] rounded-lg">
+              <div className="bg-card shadow-card absolute top-[36%] right-[8%] h-[48%] w-[34%] rounded-lg">
                 <div className="bg-faint mx-[9%] mt-[10%] h-[7%] w-1/2 rounded-full" />
                 <div className="bg-faint mx-[9%] mt-[9%] h-[5%] rounded-full" />
                 <div className="bg-faint mx-[9%] mt-[7%] h-[5%] w-3/4 rounded-full" />
               </div>
 
-              <div className="bg-card shadow-card absolute bottom-[6%] left-[30%] flex w-2/5 items-center gap-2 rounded-full px-3 py-2">
+              <div className="bg-card shadow-card absolute top-[5%] left-[34%] flex w-2/5 items-center gap-2 rounded-full px-3 py-2">
                 <Volume2 className="text-primary size-4 shrink-0 md:size-5" />
                 <div className="bg-faint h-1.5 flex-1 overflow-hidden rounded-full">
                   <div
@@ -123,15 +123,18 @@ export function HeroStage({
             className="absolute inset-x-[10%] top-[60%] bottom-[5%] cursor-grab touch-pan-y select-none active:cursor-grabbing"
           />
           {live ? (
-            <input
-              type="range"
-              min={0}
-              max={100}
-              defaultValue={VOLUME}
-              aria-label={text.volume}
-              onChange={(event) => volume(event.currentTarget.value)}
-              className="accent-primary absolute top-[18%] left-[19%] h-11 w-[62%] cursor-pointer"
-            />
+            <div className="border-line bg-card shadow-card absolute inset-x-[14%] top-[18%] flex items-center gap-2 rounded-full border px-3">
+              <Volume2 aria-hidden className="text-primary size-4 shrink-0" />
+              <input
+                type="range"
+                min={0}
+                max={100}
+                defaultValue={VOLUME}
+                aria-label={text.volume}
+                onChange={(event) => volume(event.currentTarget.value)}
+                className="accent-primary h-11 min-w-0 flex-1 cursor-pointer"
+              />
+            </div>
           ) : null}
         </div>
       </div>
