@@ -65,12 +65,13 @@ object LinkSession {
 
 /**
  * The events of a manager waiting in [LinkSession]: no screen to tell, but nothing calls the activity's work for a
- * link either. [onLinks] does it, so a link made again in the background carries files, the clipboard, apps and
+ * link either. [onNotice] keeps the notification up to date and [onLinks] does the rest, so a link made again in the background carries files, the clipboard, apps and
  * notifications, and when the last one closes [onEmpty] stops the service and its retries.
  */
 class KeptEvents(
     private val manager: LaptopConnections,
     private val onLinks: (featuresOf: Laptop?) -> Unit = {},
+    private val onNotice: () -> Unit = {},
     private val onEmpty: () -> Unit,
 ) : LaptopConnections.Events by LaptopConnections.Events.None {
     override fun onFrame(
@@ -79,16 +80,21 @@ class KeptEvents(
     ) {
         // Said once a connection, when the laptop has named what it can do.
         if (frame is Frame.Text && frame.kind == TextKind.FEATURES.id) onLinks(laptop)
+        onNotice()
     }
 
-    override fun onSelected(laptop: Laptop?) = onLinks(null)
+    override fun onSelected(laptop: Laptop?) {
+        onLinks(null)
+        onNotice()
+    }
 
     override fun onClosed(
         laptop: Laptop,
         closure: LaptopLink.Closure,
     ) {
         onLinks(null)
-        if (manager.laptops.none { it.link != null }) onEmpty()
+        // With the last link gone the service stops, and a notification written after that would stay for good.
+        if (manager.laptops.none { it.link != null }) onEmpty() else onNotice()
     }
 }
 

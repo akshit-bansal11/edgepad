@@ -30,6 +30,24 @@ data class LinkNotice(
 )
 
 /**
+ * Keeps the notification true while no activity is there to: [refresh] reads the notice as it stands and hands it to
+ * [show] only when it differs from [shown], the one last put up. The play position is no part of a notice, so it
+ * rewrites nothing.
+ */
+class NoticeKeeper(
+    private var shown: LinkNotice?,
+    private val read: () -> LinkNotice?,
+    private val show: (LinkNotice) -> Unit,
+) {
+    fun refresh() {
+        val now = read() ?: return
+        if (now == shown) return
+        shown = now
+        show(now)
+    }
+}
+
+/**
  * The notice for [laptops], or null when none is connected and none is being won back, which is when the notification
  * goes away. [selected] is named when it is connected; when it is not, a connected laptop that is takes its place, so
  * the notification never names a laptop with no link. With none connected, a laptop with a retry on its way is named
