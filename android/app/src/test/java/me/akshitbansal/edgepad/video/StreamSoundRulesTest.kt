@@ -1,5 +1,7 @@
 package me.akshitbansal.edgepad.video
 
+import me.akshitbansal.edgepad.protocol.DeviceOs
+import me.akshitbansal.edgepad.protocol.Feature
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -172,5 +174,13 @@ class StreamSoundRulesTest {
         assertEquals(1.toByte(), soundWord(may = true, elsewhere = true))
         assertEquals(2.toByte(), soundWord(may = false, elsewhere = true))
         assertEquals(0.toByte(), soundWord(may = false, elsewhere = false))
+    }
+
+    @Test
+    fun aLaptopFromBefore6IsNotToldOfBluetoothSound() {
+        assertTrue(takesPhoneSound(DeviceOs.WINDOWS, setOf(Feature.TEXT_BOX)))
+        assertFalse(takesPhoneSound(DeviceOs.WINDOWS, emptySet()))
+        assertFalse(takesPhoneSound(DeviceOs.LINUX, setOf(Feature.TEXT_BOX)))
+        assertFalse(takesPhoneSound(null, setOf(Feature.TEXT_BOX)))
     }
 }
