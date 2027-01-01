@@ -273,6 +273,8 @@ finish() {
   if command -v adb >/dev/null 2>&1; then
     adb logcat -d -b crash >"$OUT/logcat-crash.txt" 2>&1
     adb logcat -d '*:E' >"$OUT/logcat-errors.txt" 2>&1
+    # What the app said, warnings and causes included: a failed link is explained nowhere else.
+    adb logcat -d | grep -E 'TcpTransport|LaptopLink|LaptopConnections|Edgepad|edgepad|AndroidRuntime' >"$OUT/logcat-app.txt"
     adb emu kill >/dev/null 2>&1
   fi
   [ -f "$REPO_ROOT/emulator.log" ] && cp "$REPO_ROOT/emulator.log" "$OUT/emulator.log"

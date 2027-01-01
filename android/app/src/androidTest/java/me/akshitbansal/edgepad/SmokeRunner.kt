@@ -320,7 +320,8 @@ class SmokeRunner : Instrumentation() {
         runOnMainSync { main.goTo(MainActivity.Screen.SETTINGS_APPEARANCE) }
         await("the $row row") { onMain { labelled(main.window.decorView, row)?.let(::press) == true } }
         await("the choice $choice", ::onScreen) {
-            roots().flatMap { it.findAccessibilityNodeInfosByText(choice) }.any(::click)
+            // The list opens scrolled to the language in use: System default, at the top, may be out of it.
+            roots().flatMap { it.findAccessibilityNodeInfosByText(choice) }.any(::click).also { if (!it) scrollBack() }
         }
         await("the rebuilt activity") { main !== old }
         waitForIdleSync()
@@ -346,6 +347,12 @@ class SmokeRunner : Instrumentation() {
         }
         await("Edgepad's keyboard to leave", { "${chosen()}" }) { chosen() != id }
         Log.i(TAG, "Keyboard listed, and left for ${chosen()}")
+    }
+
+    private fun scrollBack() {
+        roots()
+            .flatMap { it.findAccessibilityNodeInfosByViewId("android:id/select_dialog_listview") }
+            .forEach { it.performAction(AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD) }
     }
 
     private fun <T> onMain(read: () -> T): T {
