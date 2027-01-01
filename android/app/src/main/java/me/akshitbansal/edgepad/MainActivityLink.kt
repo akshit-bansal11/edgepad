@@ -130,6 +130,7 @@ internal fun MainActivity.linkFrame(
         // The notification only mentions the clipboard once the laptop has said it offers one.
         syncService()
     }
+    if (frame is Frame.Text && frame.kind == TextKind.TEXT_BOX.id && laptop === selected) textBoxFocused()
     // TEXT 18, input state: the banner lives on the Devices list, which is the connection status.
     if (frame is Frame.Text && frame.kind == TextKind.INPUT_STATE.id) refreshDevices()
     if (frame is Frame.Text && frame.kind == TextKind.DEVICE.id) {

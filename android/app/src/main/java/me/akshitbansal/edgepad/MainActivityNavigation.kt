@@ -136,6 +136,9 @@ internal fun MainActivity.goTo(asked: Screen) {
     if (next == Screen.SHARING) sharingDue = false
     // Settings is a trip from a screen and back: what that screen holds on the laptop is kept while the trip lasts, and
     // let go when the trip ends anywhere else.
+    // Leaving the keyboard, by any route, is the person closing it.
+    if (next != Screen.KEYBOARD) textBox.left()
+    if (next == Screen.KEYBOARD && screen != Screen.KEYBOARD) settings.typesOnPhoneKeyboard = false
     val was = if (inSettings(screen)) settingsReturn else screen
     val willBe = if (inSettings(next)) settingsReturn else next
     // The virtual controller is plugged in for exactly as long as the gamepad is on screen or its settings are. Asked
@@ -222,7 +225,7 @@ internal fun MainActivity.goTo(asked: Screen) {
     if (next == Screen.PAIRING) startScan() else stopScan()
     // Whether More ways offers the keyboard and mouse page; asked here, never at app start.
     if (next == Screen.PAIRING) HidPairing.probe(this)
-    val send = boundSend()
+    val send = watchingClicks(boundSend())
     val sendKey = { code: Int, down: Boolean -> send(Frame.Key(code, down)) }
     val view: View =
         when (next) {
@@ -521,7 +524,7 @@ internal fun MainActivity.goTo(asked: Screen) {
                         settings.keyboardPad = !settings.keyboardPad
                         goTo(Screen.KEYBOARD)
                     },
-                    onTypeText = {},
+                    onTypeText = { settings.typesOnPhoneKeyboard = true },
                     send = send,
                 ) { navigateBack() }
             }
@@ -1011,9 +1014,11 @@ internal fun MainActivity.stepBack(): Boolean {
                 goTo(Screen.PAIRING)
                 return true
             }
+            // A keyboard that opened by itself came from the surface itself, with no popup to go back to.
+            val byItself = screen == Screen.KEYBOARD && textBox.opened
             goTo(if (connected) Screen.SURFACE else Screen.PAIRING)
             // AND-A-32: back lands where the user came from, so the popup opens again over the surface.
-            if (connected) reopenControls()
+            if (connected && !byItself) reopenControls()
         }
 
         // Left unanswered, so the question comes again at the next connection.

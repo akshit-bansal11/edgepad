@@ -18,4 +18,6 @@
   <string name="keyboard_layout_only">Только клавиатура</string>
   <string name="keyboard_layout_pad">Клавиатура и трекпад</string>
   <string name="keyboard_pad_narrow">Для трекпада рядом с этой клавиатурой мало места. Выберите раскладку меньше.</string>
+  <string name="textbox_setting">Открывать клавиатуру в текстовых полях</string>
+  <string name="textbox_note">Щелчок по текстовому полю на ноутбуке открывает здесь клавиатуру.</string>
 </resources>

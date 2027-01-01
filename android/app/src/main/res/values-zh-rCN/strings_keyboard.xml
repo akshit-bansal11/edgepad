@@ -18,4 +18,6 @@
   <string name="keyboard_layout_only">仅键盘</string>
   <string name="keyboard_layout_pad">键盘和触控板</string>
   <string name="keyboard_pad_narrow">屏幕太窄，无法在此键盘旁放置触控板。请选择更小的布局。</string>
+  <string name="textbox_setting">点到文本框时打开键盘</string>
+  <string name="textbox_note">在电脑上点击文本框，键盘就会在这里打开。</string>
 </resources>

@@ -18,4 +18,6 @@
   <string name="keyboard_layout_only">キーボードのみ</string>
   <string name="keyboard_layout_pad">キーボードとトラックパッド</string>
   <string name="keyboard_pad_narrow">このキーボードの横にトラックパッドを置くには幅が足りません。小さいレイアウトを選んでください。</string>
+  <string name="textbox_setting">テキストボックスでキーボードを開く</string>
+  <string name="textbox_note">ノートPCのテキストボックスをクリックすると、ここでキーボードが開きます。</string>
 </resources>

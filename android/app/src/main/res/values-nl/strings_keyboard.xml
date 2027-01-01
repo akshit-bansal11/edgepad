@@ -18,4 +18,6 @@
   <string name="keyboard_layout_only">Alleen toetsenbord</string>
   <string name="keyboard_layout_pad">Toetsenbord en trackpad</string>
   <string name="keyboard_pad_narrow">Te smal voor een trackpad naast dit toetsenbord. Kies een kleinere indeling.</string>
+  <string name="textbox_setting">Toetsenbord openen bij tekstvakken</string>
+  <string name="textbox_note">Een klik in een tekstvak op de laptop opent hier je toetsenbord.</string>
 </resources>

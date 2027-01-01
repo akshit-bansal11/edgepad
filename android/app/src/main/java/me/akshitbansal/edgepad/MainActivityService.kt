@@ -247,8 +247,10 @@ internal fun syncPhoneNotify(
     manager: LaptopConnections,
 ) {
     val on = settings.phoneNotify && phoneNotifyAccess(context)
-    if (on != PhoneFeatures.phoneNotify) {
+    val textBox = settings.openOnTextBox
+    if (on != PhoneFeatures.phoneNotify || textBox != PhoneFeatures.textBox) {
         PhoneFeatures.phoneNotify = on
+        PhoneFeatures.textBox = textBox
         for (laptop in manager.laptops) {
             if (laptop.connected) laptop.link?.send(PhoneFeatures.frame())
         }

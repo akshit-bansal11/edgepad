@@ -110,6 +110,7 @@ object Tiles {
     val ROWS = Tile(R.drawable.ic_set_rows, Tone.GREEN, R.drawable.ic_set_rows_fill)
     val FN_KEYS = Tile(R.drawable.ic_set_fn, Tone.BLUE, R.drawable.ic_set_fn_fill)
     val KEYBOARD_PAD = Tile(R.drawable.ic_set_trackpad, Tone.BLUE, R.drawable.ic_set_trackpad_fill)
+    val TEXT_BOX = Tile(R.drawable.ic_set_keyboard, Tone.GREEN, R.drawable.ic_set_keyboard_fill)
     val TEXT_SIZE = Tile(R.drawable.ic_set_type, Tone.TEAL)
     val MEDIA_LAYOUT = Tile(R.drawable.ic_set_transport, Tone.BLUE, R.drawable.ic_set_transport_fill)
     val TO_PHONE = Tile(R.drawable.ic_set_to_phone, Tone.GREEN, R.drawable.ic_set_to_phone_fill)

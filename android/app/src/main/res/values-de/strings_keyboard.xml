@@ -18,4 +18,6 @@
   <string name="keyboard_layout_only">Nur Tastatur</string>
   <string name="keyboard_layout_pad">Tastatur und Touchpad</string>
   <string name="keyboard_pad_narrow">Zu schmal für ein Touchpad neben dieser Tastatur. Wähle ein kleineres Layout.</string>
+  <string name="textbox_setting">Tastatur bei Textfeldern öffnen</string>
+  <string name="textbox_note">Ein Klick in ein Textfeld auf dem Laptop öffnet hier deine Tastatur.</string>
 </resources>

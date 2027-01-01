@@ -18,4 +18,6 @@
   <string name="keyboard_layout_only">Clavier seul</string>
   <string name="keyboard_layout_pad">Clavier et pavé tactile</string>
   <string name="keyboard_pad_narrow">Trop étroit pour un pavé tactile à côté de ce clavier. Choisissez une disposition plus petite.</string>
+  <string name="textbox_setting">Ouvrir le clavier dans les champs de texte</string>
+  <string name="textbox_note">Un clic dans un champ de texte sur l’ordinateur ouvre votre clavier ici.</string>
 </resources>

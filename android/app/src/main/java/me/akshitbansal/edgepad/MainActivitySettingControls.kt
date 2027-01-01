@@ -118,6 +118,8 @@ private class LaptopRow(
     val windows: Int,
     val linux: Int = windows,
     val mac: Int = windows,
+    // Shut even while on, for a switch that does nothing at all on a laptop that cannot.
+    val needsIt: Boolean = false,
 )
 
 private fun MainActivity.named(feature: Feature): () -> LaptopSwitch =
@@ -162,7 +164,8 @@ private fun MainActivity.laptopRow(
             }
         line.visibility = if (text.isEmpty()) View.GONE else View.VISIBLE
         if (line.text.toString() != text) line.text = text
-        ui.enable(toggle, !switch.shuts(toggle.isChecked))
+        val cannot = row.needsIt && switch == LaptopSwitch.UNSUPPORTED
+        ui.enable(toggle, !switch.shuts(toggle.isChecked) && !cannot)
     }
     column.addOnAttachStateChangeListener(
         object : View.OnAttachStateChangeListener {
@@ -487,6 +490,17 @@ private fun MainActivity.settingControl(
                     modes.indexOf(settings.functionKeys),
                 ) { i -> settings.functionKeys = modes[i] },
             )
+        }
+
+        SettingKey.TEXT_BOX -> {
+            val toggle =
+                ui.toggle(label, settings.openOnTextBox, Tiles.TEXT_BOX) {
+                    settings.openOnTextBox = it
+                    syncPhoneNotify()
+                }
+            // The laptop has no switch of its own for this, so no line ever says "turn it on there".
+            val row = LaptopRow(named(Feature.TEXT_BOX), R.string.unavailable_unsupported, needsIt = true)
+            laptopRow(toggle, row)
         }
 
         SettingKey.KEYBOARD_PAD -> {

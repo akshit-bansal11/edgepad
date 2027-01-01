@@ -18,4 +18,6 @@
   <string name="keyboard_layout_only">Solo teclado</string>
   <string name="keyboard_layout_pad">Teclado y panel táctil</string>
   <string name="keyboard_pad_narrow">No cabe un panel táctil junto a este teclado. Elige una distribución más pequeña.</string>
+  <string name="textbox_setting">Abrir el teclado en cuadros de texto</string>
+  <string name="textbox_note">Un clic en un cuadro de texto del portátil abre aquí tu teclado.</string>
 </resources>

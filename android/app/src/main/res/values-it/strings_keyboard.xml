@@ -18,4 +18,6 @@
   <string name="keyboard_layout_only">Solo tastiera</string>
   <string name="keyboard_layout_pad">Tastiera e trackpad</string>
   <string name="keyboard_pad_narrow">Troppo stretto per un trackpad accanto a questa tastiera. Scegli un layout più piccolo.</string>
+  <string name="textbox_setting">Apri la tastiera nelle caselle di testo</string>
+  <string name="textbox_note">Un clic in una casella di testo sul portatile apre qui la tastiera.</string>
 </resources>

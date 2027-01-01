@@ -463,6 +463,8 @@ class LaptopState(
                     TextKind.MEDIA_PLAYERS -> if (!heardPlayers(frame.text)) return false
                     TextKind.MACRO_PAGE -> return macroPages.take(frame.text)
                     TextKind.ROLE -> guest = frame.text == GUEST_ROLE
+                    // Nothing is kept: the activity acts on the frame itself.
+                    TextKind.TEXT_BOX -> Unit
                     null -> return dropText()
                     else -> return false
                 }

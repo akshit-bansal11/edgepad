@@ -28,7 +28,15 @@ object PhoneFeatures {
     @Volatile
     var phoneNotify = false
 
-    private val named: Set<Feature> get() = if (phoneNotify) always + Feature.PHONE_NOTIFY else always
+    /** Whether this phone names textbox: Open the keyboard on text boxes is on. Set and resent as [phoneNotify] is. */
+    @Volatile
+    var textBox = false
+
+    private val named: Set<Feature>
+        get() {
+            val notify = if (phoneNotify) always + Feature.PHONE_NOTIFY else always
+            return if (textBox) notify + Feature.TEXT_BOX else notify
+        }
 
     fun frame(): Frame = TextKind.PHONE_FEATURES.frame(named.joinToString("/") { it.token })
 

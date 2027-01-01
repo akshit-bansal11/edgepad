@@ -31,6 +31,7 @@ import me.akshitbansal.edgepad.link.LaptopConnections
 import me.akshitbansal.edgepad.link.LaptopLink
 import me.akshitbansal.edgepad.link.LaptopState
 import me.akshitbansal.edgepad.link.LingerAction
+import me.akshitbansal.edgepad.link.TextBoxOpener
 import me.akshitbansal.edgepad.link.LinkHooks
 import me.akshitbansal.edgepad.link.LinkNotice
 import me.akshitbansal.edgepad.link.LinkSession
@@ -228,6 +229,9 @@ class MainActivity :
     )
 
     internal val handler = Handler(Looper.getMainLooper())
+
+    internal val textBox = TextBoxOpener()
+    internal val textBoxSilent = Runnable { textBoxUnanswered() }
     internal lateinit var settings: Settings
     internal lateinit var ui: Ui
     internal lateinit var picker: PickerScreen

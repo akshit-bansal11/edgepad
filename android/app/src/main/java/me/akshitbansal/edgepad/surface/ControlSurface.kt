@@ -909,7 +909,10 @@ class ControlSurface(
     }
 
     /** #65: the Type text dialog of the keyboard screen, reachable without leaving the surface. */
-    private fun typeText() = askText(context, this, send)
+    private fun typeText() {
+        settings.typesOnPhoneKeyboard = true
+        askText(context, this, send)
+    }
 
     internal fun haptic() {
         if (hapticsOn) buzz(HapticFeedbackConstants.CLOCK_TICK)

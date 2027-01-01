@@ -460,6 +460,9 @@ enum class TextKind(
      * joined by ",", folders joined by "/".
      */
     MACRO_PREVIEW(67),
+
+    /** Laptop to phone, empty: the click this phone sent left a text box focused. */
+    TEXT_BOX(68),
     ;
 
     fun frame(text: String): Frame = Frame.Text(id, text)
@@ -650,6 +653,9 @@ enum class Feature(
 
     /** The laptop can act on the second screen's MODE record, stream 5. */
     DISPLAY("display"),
+
+    /** Both ends: the laptop says when a click from this phone leaves a text box focused. */
+    TEXT_BOX("textbox"),
     ;
 
     companion object {

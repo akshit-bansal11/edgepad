@@ -18,4 +18,6 @@
   <string name="keyboard_layout_only">Tylko klawiatura</string>
   <string name="keyboard_layout_pad">Klawiatura i gładzik</string>
   <string name="keyboard_pad_narrow">Za wąsko na gładzik obok tej klawiatury. Wybierz mniejszy układ.</string>
+  <string name="textbox_setting">Otwieraj klawiaturę w polach tekstowych</string>
+  <string name="textbox_note">Kliknięcie pola tekstowego na laptopie otwiera tutaj klawiaturę.</string>
 </resources>

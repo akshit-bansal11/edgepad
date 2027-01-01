@@ -355,6 +355,12 @@ class Settings(
         get() = enum(KEY_KEYBOARD_SIZE, DEFAULT_KEYBOARD_SIZE)
         set(value) = prefs.edit().putString(KEY_KEYBOARD_SIZE, value.name).apply()
 
+    /** Open the keyboard when a click from the trackpad lands in a text box on the laptop. */
+    var openOnTextBox by flag("openOnTextBox", true)
+
+    /** The keyboard last used was the phone's own, through Type text, not the keyboard screen. */
+    var typesOnPhoneKeyboard by flag("typesOnPhoneKeyboard", false)
+
     /** Whether the keyboard screen has the trackpad beside its keys. */
     var keyboardPad by flag("keyboardPad", false)
 

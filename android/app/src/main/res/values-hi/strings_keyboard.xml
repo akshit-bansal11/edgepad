@@ -18,4 +18,6 @@
   <string name="keyboard_layout_only">सिर्फ़ कीबोर्ड</string>
   <string name="keyboard_layout_pad">कीबोर्ड और ट्रैकपैड</string>
   <string name="keyboard_pad_narrow">इस कीबोर्ड के साथ ट्रैकपैड के लिए जगह कम है। छोटा लेआउट चुनें।</string>
+  <string name="textbox_setting">टेक्स्ट बॉक्स पर कीबोर्ड खोलें</string>
+  <string name="textbox_note">लैपटॉप के टेक्स्ट बॉक्स पर क्लिक करते ही आपका कीबोर्ड यहाँ खुलता है।</string>
 </resources>
