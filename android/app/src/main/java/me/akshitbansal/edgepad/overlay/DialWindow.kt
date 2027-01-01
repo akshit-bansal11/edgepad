@@ -123,13 +123,11 @@ class DialWindow(
 
     override fun onDraw(canvas: Canvas) {
         if (!isBound) return
-        // The window is the band, so filling it backs the ruler and its label over whatever app is underneath.
-        val corner = BAND_CORNER_DP * density
-        canvas.drawRoundRect(0f, 0f, width.toFloat(), height.toFloat(), corner, corner, band)
         canvas.save()
         // The painter works in screen pixels; this window is the piece of the screen at its origin.
         canvas.translate(-originX.toFloat(), -originY.toFloat())
         painter.height = markHeight
+        painter.band = band
         painter.draw(
             canvas,
             perimeter,
@@ -226,6 +224,5 @@ class DialWindow(
 
     private companion object {
         const val KEY_PRIME = 31
-        const val BAND_CORNER_DP = 16f
     }
 }

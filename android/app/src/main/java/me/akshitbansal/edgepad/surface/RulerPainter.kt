@@ -2,6 +2,7 @@ package me.akshitbansal.edgepad.surface
 
 import android.graphics.Canvas
 import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.drawable.Drawable
 import android.text.TextPaint
 import android.util.DisplayMetrics
@@ -102,6 +103,7 @@ class RulerPainter(
         val majorEnd = dp(RulerGeometry.majorEnd(height, armed))
         val dot = dp(RulerGeometry.dotDiameter(height))
         val feather = dp(FEATHER_DP)
+        backRuler(canvas, perimeter, centre, ruler + first * notch, ruler + last * notch, way, armed, pt)
         for (n in first..last) {
             val s = ruler + n * notch
             val at = s * way
@@ -181,7 +183,9 @@ class RulerPainter(
         labelPaint.textSize = labelSize
         labelPaint.typeface = if (number.isEmpty()) Type.black else Type.bold
         labelPaint.color = dim
-        labelPaint.drawFitted(canvas, label, ax, top + labelSize * BASELINE, 2 * minOf(ax, perimeter.width - ax))
+        val room = 2 * minOf(ax, perimeter.width - ax)
+        backText(canvas, Paint.Align.CENTER, ax, top, labelSize, valueSize, label, number, room)
+        labelPaint.drawFitted(canvas, label, ax, top + labelSize * BASELINE, room)
         if (number.isNotEmpty()) {
             valuePaint.textSize = valueSize
             valuePaint.color = if (armed) accent else ink
@@ -374,6 +378,8 @@ class RulerPainter(
         labelPaint.textSize = at.labelSize
         labelPaint.typeface = if (number.isEmpty()) Type.black else Type.bold
         labelPaint.color = dim
+        val size = if (armed) at.held else at.rest
+        backText(canvas, Paint.Align.CENTER, x, at.top, at.labelSize, size, label, number, at.wide)
         labelPaint.drawFitted(canvas, label, x, at.top + at.labelSize * BASELINE, at.wide)
         if (number.isEmpty()) return
         valuePaint.textAlign = Paint.Align.CENTER
@@ -560,6 +566,8 @@ class RulerPainter(
         labelPaint.textSize = labelSize
         labelPaint.typeface = if (number.isEmpty()) Type.black else Type.bold
         labelPaint.color = dim
+        val valueAt = if (armed) held else sp(SPLIT_VALUE_SP)
+        backText(canvas, align, split[0], top, labelSize, valueAt, label, number, held * SPLIT_WIDE_EMS)
         labelPaint.drawFitted(canvas, label, split[0], top + labelSize * BASELINE, held * SPLIT_WIDE_EMS)
         if (number.isNotEmpty()) {
             val valueSize = if (armed) held else sp(SPLIT_VALUE_SP)
@@ -579,6 +587,85 @@ class RulerPainter(
         perimeter: Perimeter,
         centre: Float,
     ): Boolean = abs(perimeter.fromBend(centre) - dp(halfLengthDp) / 2f) < SPLIT_MATCH_PX
+
+    /** A backing under the ruler and its text, for a dial drawn over another app; null draws none. */
+    var band: Paint? = null
+    private val bandPath = Path()
+
+    /**
+     * Fills [band] along the edge from the notch at [from] to the one at [to] (slid path lengths from [centre], flipped
+     * by [way]), the indicator always included, as deep as the longest mark and [BAND_PAD_DP] round it.
+     */
+    private fun backRuler(
+        canvas: Canvas,
+        perimeter: Perimeter,
+        centre: Float,
+        from: Float,
+        to: Float,
+        way: Float,
+        armed: Boolean,
+        pt: FloatArray,
+    ) {
+        val paint = band ?: return
+        val pad = dp(BAND_PAD_DP)
+        val lo = minOf(0f, from * way, to * way) - pad
+        val hi = maxOf(0f, from * way, to * way) + pad
+        val near = maxOf(0f, dp(RulerGeometry.INSET_DP) - pad)
+        val far = dp(maxOf(RulerGeometry.majorEnd(height, armed), RulerGeometry.indicatorEnd(height, armed))) + pad
+        val steps = maxOf(1, ceil((hi - lo) / dp(BAND_STEP_DP)).toInt())
+        bandPath.rewind()
+        // Out along the edge side, back along the deep side, which stops short at a bend as the marks do.
+        for (i in 0..steps) {
+            perimeter.point(centre + lo + (hi - lo) * i / steps, pt)
+            val x = pt[0] + pt[2] * near
+            val y = pt[1] + pt[3] * near
+            if (i == 0) bandPath.moveTo(x, y) else bandPath.lineTo(x, y)
+        }
+        for (i in steps downTo 0) {
+            val s = centre + lo + (hi - lo) * i / steps
+            val depth = minOf(far, RulerGeometry.limit(perimeter.radius, perimeter.fromBend(s)) + pad)
+            perimeter.point(s, pt)
+            bandPath.lineTo(pt[0] + pt[2] * depth, pt[1] + pt[3] * depth)
+        }
+        bandPath.close()
+        canvas.drawPath(bandPath, paint)
+    }
+
+    /**
+     * Fills [band] round a dial's label and, under it, its number, [BAND_PAD_DP] clear of both. Where that meets the
+     * ruler's backing it is left out, so the two never stack their alpha.
+     */
+    private fun backText(
+        canvas: Canvas,
+        align: Paint.Align,
+        x: Float,
+        top: Float,
+        labelSize: Float,
+        valueSize: Float,
+        label: String,
+        number: String,
+        room: Float,
+    ) {
+        val paint = band ?: return
+        var wide = minOf(labelPaint.measureText(label), room)
+        var tall = labelSize
+        if (number.isNotEmpty()) {
+            valuePaint.textSize = valueSize
+            wide = maxOf(wide, valuePaint.measureText(number))
+            tall += dp(GAP_DP) + valueSize
+        }
+        val left =
+            when (align) {
+                Paint.Align.LEFT -> x
+                Paint.Align.CENTER -> x - wide / 2
+                Paint.Align.RIGHT -> x - wide
+            }
+        val pad = dp(BAND_PAD_DP)
+        canvas.save()
+        canvas.clipOutPath(bandPath)
+        canvas.drawRoundRect(left - pad, top - pad, left + wide + pad, top + tall + pad, pad, pad, paint)
+        canvas.restore()
+    }
 
     // The last ink judged and the resting dot's opacity for it: worked out when the ink changes, not per frame.
     private var dotInk = 0
@@ -620,6 +707,10 @@ class RulerPainter(
         const val MAJOR_OPACITY = 0.85f
         const val DOT_OPACITY = 0.42f
         const val DARK_INK_DOT_OPACITY = 0.5f
+
+        /** The room round the ruler and its text inside [band], and how finely its edge follows a bend. */
+        const val BAND_PAD_DP = 5f
+        const val BAND_STEP_DP = 6f
         const val ARMED_DOT_OPACITY = 0.6f
         const val LIT_DOT_OPACITY = 0.95f
 
