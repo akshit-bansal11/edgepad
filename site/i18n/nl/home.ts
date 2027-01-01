@@ -2,30 +2,10 @@ import type en from "../en/home";
 
 /** The landing page, its demo video and its two figures. */
 const home = {
-  "hero.pill": "Telefoon · Bluetooth, Wi-Fi, USB · Windows, Mac, Linux",
   "hero.title": "Je laptop, vanaf de andere kant van de kamer.",
-  "hero.lede":
-    "Edgepad maakt van een Android-telefoon een touchpad, een mediaafstandsbediening en een bedieningspaneel voor een Windows-, Mac- of Linux-laptop, via een directe Bluetooth-verbinding zonder iets ertussen; wifi en USB zijn optioneel. Je koppelt ze één keer, zoals een headset, en daarna praten ze rechtstreeks. Via wifi of USB kan elk ook het scherm van de ander tonen of diens camera gebruiken, waar de laptop dat ondersteunt.",
   "hero.download": "Download",
-  "hero.docs": "Lees de documentatie",
-  "hero.source": "Broncode",
-  "hero.without": "Wat het niet nodig heeft",
-  "hero.noAccount": "Geen account",
-  "hero.noServer": "Geen server",
-  "hero.noTelemetry": "Geen telemetrie",
-  "hero.mit": "MIT-licentie",
 
-  "facts.transport": "Verbinding",
-  "facts.transportValue": "Bluetooth, Wi-Fi en USB",
-  "facts.protocol": "Protocol",
-  "facts.protocolValue": "Versie {protocol}",
-  "facts.phone": "Telefoon",
-  "facts.phoneValue": "Kotlin, Android 9+",
-  "facts.laptop": "Laptop",
-  "facts.laptopValue": "Windows, Mac en Linux",
-
-  "demo.eyebrow": "Demo, 2:35",
-  "demo.title": "Een rondleiding door een eerdere versie, in minder dan drie minuten.",
+  "demo.title": "Bekijk het in drie minuten",
   "demo.captions": "Engels (gelijk aan de ondertiteling in beeld)",
   "demo.fallback": "Demovideo downloaden",
   "demo.chaptersNav": "Demohoofdstukken",
@@ -41,7 +21,6 @@ const home = {
   "demo.chapter.straight": "Eerlijk verhaal",
   "demo.chapter.get": "Downloaden",
 
-  "setup.eyebrow": "Opstelling van de ontwikkelaar",
   "setup.title": "Het bureau waar Edgepad wordt gebouwd.",
   "setup.lede":
     "De telefoon staat in de sleuf van het toetsenbord met het volume, het nummer dat speelt, de belasting van de laptop, de netwerksnelheid en de AI-gebruikslimieten op één scherm.",
@@ -52,10 +31,10 @@ const home = {
   "setup.screenAlt":
     "Een schermafbeelding van hetzelfde Edgepad-scherm: volume 35, regelaars voor zoom, apps en tabbladen in de hoeken en een nummer dat in het midden speelt.",
 
-  "features.eyebrow": "Wat het doet",
-  "features.title": "Het hele telefoonscherm is het bedieningsvlak.",
+  "features.title":
+    "Draaiknoppen in de hoeken, knoppen bovenaan, de rest is je trackpad.",
   "features.lede":
-    "Een aanraking wordt ingedeeld op de plek waar hij begint: binnen een hoekzone hoort hij zolang je vinger op het scherm ligt bij die regelaar, op een media-onderdeel of een knop bovenaan is het een druk op een knop, en overal elders is het het touchpad.",
+    "Begin te vegen in een hoek en je draait die knop tot je je vinger optilt. Tik op een knop bovenaan of een mediaknop om hem in te drukken. Raak ergens anders aan om de aanwijzer te bewegen.",
   "features.more": "Meer functies",
   "feature.dials.title": "Hoekregelaars",
   "feature.dials.body":
@@ -77,7 +56,7 @@ const home = {
     "Volgende en vorige dia vanaf de telefoon, ook met de volumeknoppen. Het laserveld tekent een rode stip op de laptop en laat niets achter.",
   "feature.stats.title": "Statistieken",
   "feature.stats.body":
-    "Bediening › Statistieken toont de processor, het geheugen, de schijven en de accu van een laptop of deze telefoon, plus de netwerksnelheid en een snelheidstest die je zelf start. Zet Systeemstatistieken aan in het venster Integraties op de laptop.",
+    "Bediening › Statistieken toont processor, geheugen, schijven, batterij en netwerksnelheid van een laptop of deze telefoon, met een snelheidstest die je zelf start. Zet op de laptop ‘Systeemstatistieken op de telefoon tonen’ aan onder Integraties › Statistieken….",
   "feature.history.title": "Klembordhistorie",
   "feature.history.body":
     "De laatste kopieën van de laptop en de telefoon. Tik op een item om het opnieuw te versturen. Windows heeft ook een klembordpaneel via Win+Alt+V.",
@@ -145,10 +124,9 @@ const home = {
   "feature.live.body":
     "De regelaars tonen het echte volume, de dempstatus en de helderheid van de laptop, en volgen wijzigingen die op de laptop worden gemaakt.",
 
-  "how.eyebrow": "Hoe het werkt",
-  "how.title": "Twee programma’s, één naad, niets ertussen.",
+  "how.title": "Je telefoon en laptop praten rechtstreeks. Geen account, geen server.",
   "how.lede":
-    "De gebruikelijke alternatieven zijn een afstandsbedieningsapp die alleen mediatoetsen stuurt, of een extern-bureaubladapp die een account en een server wil om het volume te wijzigen. Edgepad is eerst een bedieningsvlak: scherm- en camerabeelden zijn extra’s tussen je eigen twee apparaten.",
+    "Andere afstandsbedieningsapps sturen alleen mediatoetsen, of willen een account en een server alleen om het volume te wijzigen. Edgepad is eerst een afstandsbediening. Schermen en camera’s bekijken is een extra, en loopt alleen tussen je eigen twee apparaten.",
   "how.pair.title": "Koppel één keer, net als een headset",
   "how.pair.body":
     "Koppel de telefoon in de eigen Bluetooth-instellingen van de laptop en bevestig de code aan beide kanten. Er is geen account. Wi-Fi en USB zijn optioneel, staan uit tot je ze aanzet in het menu van de laptop en gebruiken een eenmalige koppelcode. De laptop vraagt één keer NAAM vertrouwen?; je kunt een telefoon later vergeten in Beveiliging….",
@@ -158,9 +136,6 @@ const home = {
   "how.report.title": "De laptop meldt terug",
   "how.report.body":
     "Volume, helderheid en wat er speelt komen terug, zodat de regelaars gelijk blijven lopen met de laptop. De details van het protocol staan in de documentatie.",
-  "how.transport.title": "De verbinding",
-  "how.transport.body":
-    "Standaard Bluetooth Classic RFCOMM: een geordende, versleutelde bytestream tussen twee al gekoppelde apparaten, zonder server en zonder zoeken. De optionele Wi-Fi- en USB-verbindingen luisteren op poort 47321 en koppelen één keer met een zescijferige code. Kaders zijn 2 tot 258 bytes groot en gaan er in één schrijfbewerking per batch uit; een wachtrij van aanwijzerbewegingen wordt vóór verzending samengevoegd tot één beweging, zodat een trage verbinding bijblijft in plaats van achter te lopen.",
   "how.protocol": "Het protocol, byte voor byte",
 
   "beam.phone": "Telefoon",
@@ -170,7 +145,7 @@ const home = {
   "beam.laptop": "Laptop",
   "beam.laptopDetail": "Voert de actie uit",
   "beam.caption":
-    "Kaders gaan naar de laptop. Volume, dempen, helderheid en wat er speelt komen terug.",
+    "Je aanrakingen gaan naar de laptop. Volume, dempen, helderheid en wat er speelt komen terug.",
 
   "figure.label":
     "Het bedieningsvlak van de telefoon: een regelaar om elk van de vier hoeken, vier knoppen bovenaan, de mediaonderdelen in het midden en het touchpad op al het andere.",
@@ -181,56 +156,39 @@ const home = {
   "figure.zoom": "ZOOM",
   "figure.trackpad": "Touchpad",
 
-  "limits.eyebrow": "De prijs",
   "limits.title": "Wat het niet doet.",
   "limits.lede":
-    "De eigen beperkingen van de standaard Bluetooth-verbinding zijn de prijs voor het ontbreken van een server ertussen. Niets hier wordt verzwegen omdat het ongemakkelijk is.",
+    "Bluetooth heeft grenzen. Dat is de prijs voor geen server ertussen. Niets wordt verzwegen omdat het lastig is.",
   "limits.link":
-    "De standaardverbinding is Bluetooth, dus beide kanten hebben het nodig en het reikt niet tot een andere kamer of over internet. Wi-Fi- en USB-verbindingen zijn optioneel, getest met één Android-telefoon en één Windows-laptop, niet met een Mac- of Linux-laptop.",
+    "De gewone verbinding is Bluetooth, dus beide apparaten hebben het nodig. Die haalt geen andere kamer en niet het internet. Wifi en USB zijn optioneel. Ze zijn geprobeerd met één Android-telefoon en één Windows-laptop, niet met een Mac of Linux-laptop.",
   "limits.testing":
-    "Mac en Linux zijn nog in testfase. Gebruik op eigen risico. De apps voor Android-telefoon en Windows-laptop zijn op echte apparaten gebruikt; de Mac- en Linux-apps worden vooral met automatische tests in CI gecontroleerd, en de Linux arm64-build is nooit op een apparaat gedraaid.",
+    "Mac en Linux zijn nog in test, dus gebruik ze op eigen risico. De Android- en Windows-app zijn op echte apparaten gebruikt. De Mac- en Linux-app worden vooral door automatische tests in CI gecontroleerd. De Linux-arm64-build is nooit op een apparaat gedraaid.",
   "limits.release":
-    "Telefoon en laptop moeten uit dezelfde release komen. Een 6.x-helft spreekt protocol 7, weigert een oudere helft en zegt welke kant moet worden bijgewerkt.",
+    "Installeer de telefoon- en laptop-app uit dezelfde release. Een 6.x-app gebruikt protocol 7. Die weigert een oudere app en zegt welke je moet bijwerken.",
   "limits.system":
-    "Sommige functies hangen van het systeem af: de telefoon toont laptopmeldingen alleen van Windows en Linux, op Android 9 kan de telefoon zijn geluid niet naar de laptop sturen, app-profielen werken op Windows, Mac en Linux met X11, en het klembordpaneel met Win+Alt+V is van Windows. Op Windows 10 is de webcam een camera die Zoom, Teams en browsers zien, maar de Camera-app van Windows niet.",
+    "Sommige functies hangen van het systeem af. De telefoon toont alleen meldingen van Windows- en Linux-laptops. Op Android 9 kan de telefoon zijn geluid niet naar de laptop sturen. App-profielen werken op Windows, Mac en Linux op X11. Het klembordvenster Win+Alt+V is er alleen op Windows. Op Windows 10 zien Zoom, Teams en browsers de webcam, maar de Windows Camera-app niet.",
   "limits.requirements":
-    "Het laptopgedeelte vereist Windows 10 versie 2004 of nieuwer (64-bit), macOS 13 of nieuwer, of een 64-bit Linux-laptop met BlueZ. Het telefoongedeelte vereist Android 9 of nieuwer.",
+    "De laptop heeft Windows 10 versie 2004 of nieuwer (64-bits), macOS 13 of nieuwer, of 64-bits Linux met BlueZ nodig. De telefoon heeft Android 9 of nieuwer nodig.",
   "limits.unsigned":
     "Edgepad.exe is niet ondertekend met een codecertificaat, dus SmartScreen geeft de eerste keer dat je het uitvoert een waarschuwing.",
   "limits.gamepad":
-    "De virtuele controller van de gamepad vereist ViGEmBus, een door een derde partij ondertekend kernelstuurprogramma dat je zelf installeert. Het is in november 2023 door de maker gearchiveerd en krijgt geen updates meer, al blijft het ondertekend en werkt het nog. Zonder dit stuurprogramma stuurt de gamepad toetsaanslagen in plaats daarvan, en de laptop geeft aan de telefoon door in welke van de twee modi hij staat.",
+    "Om als echte controller te werken heeft de gamepad ViGEmBus nodig, een ondertekend stuurprogramma van een andere maker dat je zelf installeert. De auteur heeft het in november 2023 gearchiveerd. Het krijgt geen updates, maar is nog ondertekend en werkt. Zonder stuurt de gamepad toetsenbordtoetsen, en de laptop meldt de telefoon welke van de twee het is.",
   "limits.elevated":
-    "Taakbeheer en alles wat als administrator wordt uitgevoerd, negeert de telefoon tenzij Edgepad ook als administrator wordt uitgevoerd. Het vergrendelingsscherm, UAC-meldingen en Ctrl+Alt+Del zijn helemaal niet bereikbaar.",
+    "Taakbeheer en andere apps die als administrator draaien negeren de telefoon, tenzij Edgepad ook als administrator draait. Het vergrendelscherm, UAC-vragen en Ctrl+Alt+Del bereikt de telefoon nooit.",
   "limits.all": "Elke bekende beperking, met label",
 
-  "proof.eyebrow": "Bewijs",
-  "proof.title": "De woorden van twee gebruikers en een video.",
+  "proof.title": "Wat dagelijkse gebruikers zeggen",
   "proof.video": "Video op YouTube",
   "proof.videoLanguage": "In het Portugees",
   "proof.numbers": "Gemeten cijfers",
-  "proof.measure": "Meting",
   "proof.response": "Reactietijd heen en terug (mediaan en bereik)",
-  "proof.reconnect": "Opnieuw verbinden na een tik (3 pogingen)",
   "proof.wifi": "Wi-Fi",
   "proof.bluetooth": "Bluetooth",
-  "proof.about11": "ongeveer 11 ms",
-  "proof.underHalf": "onder 0,5 s",
-  "proof.aboutHalf": "ongeveer 0,5 s",
-  "proof.app":
-    "De telefoon-app opent in ongeveer 0,22 s (3 starts) en gebruikte 51–65 MB geheugen terwijl hij verbonden was.",
-  "proof.conditions":
-    "Eén telefoon (Samsung Galaxy M42 5G, Android 13) op 2,4 GHz-wifi, één laptop met Windows 11, een testbuild van 5.6.1, 24 december 2026. Je apparaten en wifi zullen verschillen.",
-  "review.label": "Van een gebruiker",
-  "review.stars": "5 van de 5",
-  "review.credit":
-    "{author}, dagelijkse gebruiker, op GitHub, gedeeld met toestemming. {source}",
   "review.source": "Bron",
-  "review.secondCredit": "{author}, dagelijkse gebruiker",
 
-  "get.eyebrow": "Downloaden",
-  "get.title": "Beide helften, uit release {version}.",
+  "get.title": "Haal Edgepad {version}: één app voor de laptop, één voor de telefoon.",
   "get.lede":
-    "Installeer altijd beide uit dezelfde release: de twee weigeren elkaar bij de handshake als hun protocolversies verschillen, en melden dat ook. Protocolversie {protocol} is wat deze release spreekt.",
+    "Installeer altijd beide uit dezelfde release. Verschillen ze, dan zegt Edgepad welke je moet bijwerken.",
   "get.laptop": "Laptop",
   "get.laptopRequirement": "Windows 10 2004+",
   "get.laptopStep1":
@@ -250,7 +208,7 @@ const home = {
   "get.phoneStep3": "Open het, tik op de laptop en het bedieningsvlak verschijnt.",
   "get.testingTitle": "Mac en Linux worden nog getest. Gebruik ze op eigen risico.",
   "get.testingBody":
-    "De Windows-app is de app die op een echte laptop is uitgevoerd. De Mac-app is in CI gecompileerd en met unit-tests getest, en de Linux-app is nog niet werkend op een Linux-laptop gezien. Reken op ruwe randjes en meld wat je tegenkomt. Op een Mac is het laptopgedeelte {mac}; macOS weigert het eerst, dus kies Toch openen onder Systeeminstellingen > Privacy en beveiliging. Op Linux is het {linux}{arm}, geïnstalleerd met sudo ./install.sh.",
+    "De Windows-app is de app die op een echte laptop is uitgevoerd. De Mac-app is in CI gecompileerd en met unit-tests getest, en de Linux-app is nog niet werkend op een Linux-laptop gezien. Reken op ruwe randjes en meld wat je tegenkomt. Op een Mac is de laptop-app {mac}; macOS weigert het eerst, dus kies Toch openen onder Systeeminstellingen > Privacy en beveiliging. Op Linux is het {linux}{arm}, geïnstalleerd met sudo ./install.sh.",
   "get.testingArm": "(of {file} op een ARM-machine)",
   "get.testingSteps": "Installatiestappen voor Mac en Linux",
   "get.windows": "Downloaden voor Windows",
@@ -258,7 +216,52 @@ const home = {
   "get.all": "Alle downloads",
   "get.guide": "Volledige installatiehandleiding",
   "get.free":
-    "Gratis en onder MIT-licentie. Je hoeft geen account aan te maken, er is geen server nodig en er wordt niets teruggestuurd: beide helften staan in de repository en de release wordt daaruit gebouwd door GitHub Actions.",
+    "Gratis en onder MIT-licentie. Je hoeft geen account aan te maken, er is geen server nodig en er wordt niets teruggestuurd: beide apps staan in de repository en de release wordt daaruit gebouwd door GitHub Actions.",
+  "hero.sub":
+    "Edgepad maakt van een Android-telefoon een touchpad, mediabediening en bedieningspaneel voor je Windows-, Mac- of Linux-laptop.",
+  "hero.demo": "Bekijk de demo",
+  "stage.hint": "Probeer het: sleep over de telefoon.",
+  "figure.volumeRange": "Volume",
+  "how.facts":
+    "De twee koppelen één keer en praten daarna via een directe verbinding. Wifi en USB zijn optioneel en alleen nodig voor schermen en camera’s; er is geen account, geen server en geen telemetrie, onder de MIT-licentie.",
+  "review.rating": "{rating} van de 5",
+  "feature.screen.title": "Laptopscherm op de telefoon",
+  "feature.webcam.title": "Telefoon als webcam",
+  "feature.webcam.body":
+    "Via wifi of USB, op Windows 10 en 11: kies Edgepad Camera in Zoom, Meet, Teams of OBS. De Camera-app van Windows toont hem alleen op Windows 11.",
+  "feature.laptopCamera.title": "Laptopcamera op de telefoon",
+  "feature.laptopCamera.body":
+    "Zie de camera van een Windows-laptop via wifi of USB. Uit tot je hem op de laptop toestaat.",
+  "proof.conditions":
+    "Android 13 en Windows 11. Andere apparaten en netwerken geven andere cijfers.",
+  "proof.reconnect": "Opnieuw verbinden na een tik",
+  "proof.wifi5": "Wifi op 5 GHz",
+  "proof.wifi24": "ongeveer 11 ms op 2,4 GHz ({range})",
+  "proof.screenValue":
+    "60 beelden per seconde bij instelling 60 (58–60); ongeveer 100 bij instelling 120 op een 120 Hz-telefoon (94–107)",
+  "proof.webcamValue": "ongeveer 30 beelden per seconde, binnen 2 s live",
+  "proof.files": "Bestanden via 5 GHz-wifi",
+  "proof.filesValue": "14–17 MB/s naar de telefoon, 15–16 MB/s naar de laptop",
+  "proof.reconnectValue":
+    "minder dan 0,5 s via USB en 2,4 GHz-wifi, ongeveer 0,5 s via Bluetooth (0,31–0,56)",
+  "proof.phoneApp": "De telefoonapp",
+  "proof.phoneAppValue":
+    "opent in ongeveer 0,22 s en gebruikt verbonden 51–65 MB geheugen",
+  "demo.earlier": "De video toont een eerdere versie van Edgepad.",
+  "feature.screens.title": "Schermen, beide kanten op",
+  "feature.screens.body":
+    "Bekijk en bedien het scherm van je laptop op de telefoon (Windows, Mac of Linux op X11), of toon het scherm van je telefoon op een Windows-laptop, via wifi of USB. Een vergrendelde laptop wordt nooit getoond. Android vraagt het elke keer, en bediening vanaf de laptop staat uit tot je die aanzet.",
+  "feature.remote.title": "Mini-afstandsbediening in de melding",
+  "feature.remote.body":
+    "Tik in de melding op ‘Afstandsbediening’: media, volume en een trackpad over elke app.",
+  "feature.autoKeyboard.title": "Toetsenbord dat vanzelf opent",
+  "feature.autoKeyboard.body":
+    "Klik via de trackpad in een tekstvak op de laptop en het toetsenbord verschijnt.",
+  "feature.keyboardPad.title": "Toetsenbord en trackpad samen",
+  "feature.keyboardPad.body":
+    "Een trackpad naast de toetsen, of eronder op een rechtop gehouden tablet.",
+  "feature.dialStyles.title": "Indeling van regelaars",
+  "feature.dialStyles.body": "Hoeken, Verticaal, Horizontaal of Alle 8.",
 } satisfies Record<keyof typeof en, string>;
 
 export default home;

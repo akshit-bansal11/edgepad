@@ -2,30 +2,10 @@ import type en from "../en/home";
 
 /** The landing page, its demo video and its two figures. */
 const home = {
-  "hero.pill": "Téléphone · Bluetooth, Wi-Fi, USB · Windows, Mac, Linux",
   "hero.title": "Votre ordinateur, depuis l’autre bout de la pièce.",
-  "hero.lede":
-    "Edgepad transforme un téléphone Android en pavé tactile, télécommande multimédia et panneau de contrôle pour un portable Windows, Mac ou Linux, par une liaison Bluetooth directe sans rien au milieu ; le Wi-Fi et l’USB sont facultatifs. Les deux s’appairent une fois, comme un casque, puis se parlent directement. En Wi-Fi ou USB, chacun peut aussi afficher l’écran de l’autre ou utiliser sa caméra, là où le portable le permet.",
   "hero.download": "Télécharger",
-  "hero.docs": "Lire la doc",
-  "hero.source": "Code source",
-  "hero.without": "Ce dont il n’a pas besoin",
-  "hero.noAccount": "Sans compte",
-  "hero.noServer": "Sans serveur",
-  "hero.noTelemetry": "Sans télémétrie",
-  "hero.mit": "Sous licence MIT",
 
-  "facts.transport": "Transport",
-  "facts.transportValue": "Bluetooth, Wi-Fi et USB",
-  "facts.protocol": "Protocole",
-  "facts.protocolValue": "Version {protocol}",
-  "facts.phone": "Téléphone",
-  "facts.phoneValue": "Kotlin, Android 9+",
-  "facts.laptop": "Ordinateur",
-  "facts.laptopValue": "Windows, Mac et Linux",
-
-  "demo.eyebrow": "Démo, 2:35",
-  "demo.title": "Une visite d’une version précédente, en moins de trois minutes.",
+  "demo.title": "À voir en trois minutes",
   "demo.captions": "Anglais (identique aux sous-titres à l’image)",
   "demo.fallback": "Télécharger la vidéo de démo",
   "demo.chaptersNav": "Chapitres de la démo",
@@ -41,7 +21,6 @@ const home = {
   "demo.chapter.straight": "En clair",
   "demo.chapter.get": "Télécharger",
 
-  "setup.eyebrow": "Configuration du développeur",
   "setup.title": "Le bureau où Edgepad est développé.",
   "setup.lede":
     "Le téléphone tient dans l’encoche du clavier avec le volume, le morceau en cours, la charge de l’ordinateur, son débit réseau et les limites d’utilisation de l’IA sur un seul écran.",
@@ -52,10 +31,10 @@ const home = {
   "setup.screenAlt":
     "Une capture du même écran Edgepad : volume à 35, règles Zoom, Appli et Onglets dans les coins, et un morceau en cours de lecture au centre.",
 
-  "features.eyebrow": "Ce qu’il fait",
-  "features.title": "Tout l’écran du téléphone devient l’écran principal.",
+  "features.title":
+    "Des molettes dans les coins, des boutons en haut, le reste est votre pavé tactile.",
   "features.lede":
-    "Un geste est identifié là où le doigt se pose : dans la zone d’un coin, il appartient à cette règle jusqu’au bout ; sur un élément multimédia ou un bouton du haut, c’est un appui ; partout ailleurs, c’est le pavé tactile.",
+    "Commencez à glisser dans un coin et vous tournez cette molette jusqu’à lever le doigt. Touchez un bouton du haut ou une commande multimédia pour l’activer. Touchez n’importe où ailleurs pour déplacer le pointeur.",
   "features.more": "Autres fonctionnalités",
   "feature.dials.title": "Règles d’angle",
   "feature.dials.body":
@@ -77,7 +56,7 @@ const home = {
     "Diapositive suivante et précédente depuis le téléphone, y compris avec les touches de volume. Le pavé laser affiche un point rouge sur l’ordinateur sans rien laisser derrière.",
   "feature.stats.title": "Statistiques",
   "feature.stats.body":
-    "Commandes › Statistiques affiche le processeur, la mémoire, les disques et la batterie d’un ordinateur ou de ce téléphone, ainsi que le débit réseau et un test de débit que vous lancez vous-même. Activez les Statistiques système dans la fenêtre Intégrations de l’ordinateur.",
+    "Commandes › Statistiques affiche le processeur, la mémoire, les disques, la batterie et le débit réseau d’un ordinateur ou de ce téléphone, avec un test de débit que vous lancez vous-même. Sur l’ordinateur, activez « Afficher les statistiques système sur le téléphone » sous Intégrations › Statistiques….",
   "feature.history.title": "Historique du presse-papiers",
   "feature.history.body":
     "Les dernières copies de l’ordinateur et du téléphone. Appuyez sur l’une d’elles pour la renvoyer. Windows propose aussi un panneau de presse-papiers avec Win+Alt+V.",
@@ -145,10 +124,10 @@ const home = {
   "feature.live.body":
     "Les règles affichent le volume réel, le mode muet et la luminosité de l’ordinateur, et suivent les changements effectués sur l’ordinateur.",
 
-  "how.eyebrow": "Comment ça fonctionne",
-  "how.title": "Deux programmes, une jointure, rien entre les deux.",
+  "how.title":
+    "Le téléphone et l’ordinateur se parlent directement. Ni compte ni serveur.",
   "how.lede":
-    "Les solutions habituelles sont une télécommande qui n’envoie que des touches multimédia, ou un bureau à distance qui réclame un compte et un serveur pour changer le volume. Edgepad est d’abord une surface de contrôle : l’affichage de l’écran et de la caméra sont des extras entre vos deux appareils.",
+    "D’autres télécommandes n’envoient que des touches multimédia, ou réclament un compte et un serveur juste pour changer le volume. Edgepad est d’abord une télécommande. Voir les écrans et les caméras est un plus, qui fonctionne uniquement entre vos deux appareils.",
   "how.pair.title": "Associez une fois, comme un casque",
   "how.pair.body":
     "Associez le téléphone dans les paramètres Bluetooth de l’ordinateur et confirmez le code des deux côtés. Il n’y a aucun compte. Le Wi-Fi et l’USB sont facultatifs, désactivés tant que vous ne les activez pas dans le menu de l’ordinateur, et utilisent un code d’association à usage unique. L’ordinateur demande une fois « Approuver NOM ? » ; vous pourrez oublier un téléphone plus tard dans Sécurité….",
@@ -158,9 +137,6 @@ const home = {
   "how.report.title": "L’ordinateur renvoie son état",
   "how.report.body":
     "Le volume, la luminosité et ce qui est en cours de lecture reviennent vers le téléphone, afin que les règles restent synchronisées avec l’ordinateur. Les détails du protocole sont dans la documentation.",
-  "how.transport.title": "Le transport",
-  "how.transport.body":
-    "Bluetooth Classic RFCOMM par défaut : un flux d’octets ordonné et chiffré entre deux appareils déjà associés, sans serveur ni découverte. Les connexions Wi-Fi et USB facultatives écoutent sur le port 47321 et s’associent une fois avec un code à six chiffres. Les trames font de 2 à 258 octets et partent en une seule écriture par lot ; une file de déplacements du pointeur se fusionne en un seul avant l’envoi, de sorte qu’une connexion lente rattrape son retard au lieu de lagger.",
   "how.protocol": "Le protocole réseau, octet par octet",
 
   "beam.phone": "Téléphone",
@@ -170,7 +146,7 @@ const home = {
   "beam.laptop": "Ordinateur",
   "beam.laptopDetail": "Exécute l’action",
   "beam.caption":
-    "Les trames partent vers l’ordinateur. Le volume, le mode muet, la luminosité et Lecture en cours reviennent.",
+    "Vos gestes vont à l’ordinateur. Le volume, le mode muet, la luminosité et la lecture en cours reviennent.",
 
   "figure.label":
     "La surface de contrôle du téléphone : une règle à chacun des quatre coins, quatre boutons en haut, les éléments multimédias au milieu et le pavé tactile partout ailleurs.",
@@ -181,56 +157,40 @@ const home = {
   "figure.zoom": "ZOOM",
   "figure.trackpad": "Pavé tactile",
 
-  "limits.eyebrow": "Le compromis",
   "limits.title": "Ce qu’il ne fera pas.",
   "limits.lede":
-    "Les limites propres à la connexion Bluetooth par défaut sont le prix à payer pour n’avoir aucun serveur entre les deux. Rien ici n’est caché parce que ce serait gênant.",
+    "Le Bluetooth a des limites. C’est le prix à payer pour n’avoir aucun serveur au milieu. Rien n’est caché parce que c’est gênant.",
   "limits.link":
-    "La connexion par défaut est le Bluetooth, donc les deux appareils doivent en disposer, et elle ne porte ni dans une autre pièce ni par Internet. Les connexions Wi-Fi et USB sont facultatives, testées avec un téléphone Android et un ordinateur portable Windows, pas avec un Mac ni un portable Linux.",
+    "La liaison habituelle est le Bluetooth, les deux appareils en ont donc besoin. Elle n’atteint ni une autre pièce ni internet. Le Wi-Fi et l’USB sont facultatifs. Ils ont été essayés avec un téléphone Android et un ordinateur Windows, pas avec un Mac ni un ordinateur Linux.",
   "limits.testing":
-    "Mac et Linux sont encore en test. Utilisez-les à vos risques. Les applications du téléphone Android et du portable Windows ont servi sur de vrais appareils ; celles pour Mac et Linux sont surtout vérifiées par des tests automatiques en CI, et la version Linux arm64 n’a jamais tourné sur un appareil.",
+    "Mac et Linux sont encore en test, utilisez-les à vos risques. Les applis Android et Windows ont été utilisées sur de vrais appareils. Les applis Mac et Linux sont surtout vérifiées par des tests automatiques en CI. La version Linux arm64 n’a jamais été exécutée sur un appareil.",
   "limits.release":
-    "Le téléphone et le portable doivent venir de la même version. Une moitié 6.x parle le protocole 7, refuse une moitié plus ancienne et indique quel côté mettre à jour.",
+    "Installez les applis du téléphone et de l’ordinateur depuis la même version. Une appli 6.x utilise le protocole 7. Elle refuse une appli plus ancienne et dit laquelle mettre à jour.",
   "limits.system":
-    "Certaines fonctions dépendent du système : le téléphone n’affiche les notifications du portable que depuis Windows et Linux, sous Android 9 le téléphone ne peut pas envoyer son son à l’ordinateur, les profils d’application marchent sous Windows, Mac et Linux avec X11, et le panneau du presse-papiers Win+Alt+V est sous Windows. Sous Windows 10, la webcam est une caméra que voient Zoom, Teams et les navigateurs, mais pas l’application Caméra de Windows.",
+    "Certaines fonctions dépendent du système. Le téléphone affiche les notifications des ordinateurs Windows et Linux seulement. Sous Android 9, le téléphone ne peut pas envoyer son son à l’ordinateur. Les profils d’appli fonctionnent sous Windows, Mac et Linux sous X11. Le panneau presse-papiers Win+Alt+V n’existe que sous Windows. Sous Windows 10, Zoom, Teams et les navigateurs voient la webcam, mais pas l’appli Caméra de Windows.",
   "limits.requirements":
-    "La partie ordinateur nécessite Windows 10 version 2004 ou ultérieure (64 bits), macOS 13 ou ultérieur, ou un ordinateur Linux 64 bits avec BlueZ. La partie téléphone nécessite Android 9 ou ultérieur.",
+    "L’ordinateur doit avoir Windows 10 version 2004 ou ultérieure (64 bits), macOS 13 ou ultérieur, ou Linux 64 bits avec BlueZ. Le téléphone doit avoir Android 9 ou ultérieur.",
   "limits.unsigned":
     "Edgepad.exe n’est pas signé numériquement, donc SmartScreen avertit au premier lancement.",
   "limits.gamepad":
-    "La manette virtuelle nécessite ViGEmBus, un pilote noyau tiers signé que vous installez vous-même. Il a été archivé par son auteur en novembre 2023 et ne reçoit plus de mises à jour, mais il reste signé et fonctionnel. Sans lui, la manette envoie des touches de clavier à la place, et l’ordinateur indique au téléphone dans quel mode elle se trouve.",
+    "Pour agir comme une vraie manette, la manette a besoin de ViGEmBus, un pilote signé d’un autre éditeur que vous installez vous-même. Son auteur l’a archivé en novembre 2023. Il ne reçoit plus de mises à jour, mais reste signé et fonctionne. Sans lui, la manette envoie des touches de clavier, et l’ordinateur indique au téléphone lequel des deux est en cours.",
   "limits.elevated":
-    "Le Gestionnaire des tâches, et tout programme exécuté en tant qu’administrateur, ignore le téléphone sauf si Edgepad est aussi exécuté en tant qu’administrateur. L’écran de verrouillage, les invites UAC et Ctrl+Alt+Del sont totalement inaccessibles.",
+    "Le Gestionnaire des tâches et les applis lancées en administrateur ignorent le téléphone, sauf si Edgepad est aussi lancé en administrateur. Le téléphone n’atteint jamais l’écran de verrouillage, les invites UAC ni Ctrl+Alt+Suppr.",
   "limits.all": "Toutes les limites connues, répertoriées",
 
-  "proof.eyebrow": "Preuves",
-  "proof.title": "Les mots de deux utilisateurs et une vidéo.",
+  "proof.title": "Ce que disent des utilisateurs quotidiens",
   "proof.video": "Vidéo sur YouTube",
   "proof.videoLanguage": "En portugais",
   "proof.numbers": "Chiffres mesurés",
-  "proof.measure": "Mesure",
   "proof.response": "Temps de réponse aller-retour (médiane et étendue)",
-  "proof.reconnect": "Reconnexion après un appui (3 essais)",
   "proof.wifi": "Wi-Fi",
   "proof.bluetooth": "Bluetooth",
-  "proof.about11": "environ 11 ms",
-  "proof.underHalf": "moins de 0,5 s",
-  "proof.aboutHalf": "environ 0,5 s",
-  "proof.app":
-    "L’appli du téléphone s’ouvre en 0,22 s environ (3 lancements) et utilisait 51 à 65 Mo de mémoire une fois connectée.",
-  "proof.conditions":
-    "Un téléphone (Samsung Galaxy M42 5G, Android 13) en Wi-Fi 2,4 GHz, un ordinateur sous Windows 11, une version de test 5.6.1, le 24 décembre 2026. Vos appareils et votre Wi-Fi différeront.",
-  "review.label": "Avis d’un utilisateur",
-  "review.stars": "5 sur 5",
-  "review.credit":
-    "{author}, qui l’utilise tous les jours, sur GitHub, partagé avec son accord. {source}",
   "review.source": "Source",
-  "review.secondCredit": "{author}, qui l’utilise tous les jours",
 
-  "get.eyebrow": "Télécharger",
-  "get.title": "Les deux applis, issues de la version {version}.",
+  "get.title":
+    "Obtenez Edgepad {version} : une appli pour l’ordinateur, une pour le téléphone.",
   "get.lede":
-    "Installez toujours les deux à partir de la même version : les deux se refusent lors de l’échange initial si leurs versions de protocole diffèrent, et l’indiquent. Cette version utilise le protocole version {protocol}.",
+    "Installez toujours les deux depuis la même version. Si elles diffèrent, Edgepad vous dit laquelle mettre à jour.",
   "get.laptop": "Ordinateur",
   "get.laptopRequirement": "Windows 10 2004+",
   "get.laptopStep1":
@@ -251,7 +211,7 @@ const home = {
   "get.testingTitle":
     "Mac et Linux sont encore en phase de test. Utilisez-les à vos risques et périls.",
   "get.testingBody":
-    "L’appli Windows est celle qui a été exécutée sur un véritable ordinateur. L’appli Mac a été compilée et testée unitairement en CI, et l’appli Linux n’a pas encore été vue en fonctionnement sur un ordinateur Linux. Attendez-vous à quelques défauts et signalez ce que vous rencontrez. Sur Mac, la partie ordinateur est {mac} ; macOS la refuse au départ, choisissez donc Ouvrir quand même dans Réglages Système > Confidentialité et sécurité. Sous Linux, c’est {linux}{arm}, à installer avec sudo ./install.sh.",
+    "L’appli Windows est celle qui a été exécutée sur un véritable ordinateur. L’appli Mac a été compilée et testée unitairement en CI, et l’appli Linux n’a pas encore été vue en fonctionnement sur un ordinateur Linux. Attendez-vous à quelques défauts et signalez ce que vous rencontrez. Sur Mac, l’appli ordinateur est {mac} ; macOS la refuse au départ, choisissez donc Ouvrir quand même dans Réglages Système > Confidentialité et sécurité. Sous Linux, c’est {linux}{arm}, à installer avec sudo ./install.sh.",
   "get.testingArm": " (ou {file} sur une machine ARM)",
   "get.testingSteps": "Étapes d’installation Mac et Linux",
   "get.windows": "Télécharger pour Windows",
@@ -260,6 +220,51 @@ const home = {
   "get.guide": "Guide d’installation complet",
   "get.free":
     "Gratuit et sous licence MIT. Il n’y a aucun compte à créer, aucun serveur à joindre et rien n’est renvoyé : les deux applis sont dans le dépôt, et la version est compilée à partir de celui-ci par GitHub Actions.",
+  "hero.sub":
+    "Edgepad transforme un téléphone Android en pavé tactile, télécommande multimédia et panneau de contrôle pour votre portable Windows, Mac ou Linux.",
+  "hero.demo": "Voir la démo",
+  "stage.hint": "Essayez : faites glisser sur le téléphone.",
+  "figure.volumeRange": "Volume",
+  "how.facts":
+    "Les deux s’appairent une fois puis communiquent par une liaison directe. Le Wi-Fi et l’USB sont facultatifs et ne servent qu’aux écrans et caméras ; ni compte, ni serveur, ni télémétrie, sous licence MIT.",
+  "review.rating": "{rating} sur 5",
+  "feature.screen.title": "L’écran du portable sur le téléphone",
+  "feature.webcam.title": "Le téléphone comme webcam",
+  "feature.webcam.body":
+    "En Wi-Fi ou USB, sous Windows 10 et 11 : choisissez Edgepad Camera dans Zoom, Meet, Teams ou OBS. L’application Caméra de Windows ne l’affiche que sous Windows 11.",
+  "feature.laptopCamera.title": "La caméra du portable sur le téléphone",
+  "feature.laptopCamera.body":
+    "Voyez la caméra d’un portable Windows en Wi-Fi ou USB. Désactivée tant que vous ne l’autorisez pas sur le portable.",
+  "proof.conditions":
+    "Android 13 et Windows 11. D’autres appareils et réseaux donnent d’autres chiffres.",
+  "proof.reconnect": "Reconnexion après un appui",
+  "proof.wifi5": "Wi-Fi à 5 GHz",
+  "proof.wifi24": "environ 11 ms à 2,4 GHz ({range})",
+  "proof.screenValue":
+    "60 images par seconde réglé sur 60 (58–60) ; environ 100 réglé sur 120 sur un téléphone 120 Hz (94–107)",
+  "proof.webcamValue": "environ 30 images par seconde, en direct en moins de 2 s",
+  "proof.files": "Fichiers en Wi-Fi 5 GHz",
+  "proof.filesValue": "14–17 Mo/s vers le téléphone, 15–16 Mo/s vers le portable",
+  "proof.reconnectValue":
+    "moins de 0,5 s en USB et en Wi-Fi 2,4 GHz, environ 0,5 s en Bluetooth (0,31–0,56)",
+  "proof.phoneApp": "L’application du téléphone",
+  "proof.phoneAppValue":
+    "s’ouvre en environ 0,22 s et utilise 51–65 Mo de mémoire une fois connectée",
+  "demo.earlier": "La vidéo montre une version précédente d’Edgepad.",
+  "feature.screens.title": "Les écrans, dans les deux sens",
+  "feature.screens.body":
+    "Voyez et touchez l’écran de l’ordinateur sur le téléphone (Windows, Mac ou Linux sous X11), ou affichez l’écran du téléphone sur un ordinateur Windows, en Wi-Fi ou en USB. Un ordinateur verrouillé n’est jamais montré. Android demande à chaque fois, et le contrôle depuis l’ordinateur reste coupé tant que vous ne l’activez pas.",
+  "feature.remote.title": "Mini-télécommande dans la notification",
+  "feature.remote.body":
+    "Touchez « Télécommande » dans la notification : média, volume et pavé tactile par-dessus toute appli.",
+  "feature.autoKeyboard.title": "Un clavier qui s’ouvre tout seul",
+  "feature.autoKeyboard.body":
+    "Cliquez dans un champ de texte de l’ordinateur depuis le pavé tactile, et le clavier apparaît.",
+  "feature.keyboardPad.title": "Clavier et pavé tactile ensemble",
+  "feature.keyboardPad.body":
+    "Un pavé tactile à côté des touches, ou en dessous sur une tablette tenue droite.",
+  "feature.dialStyles.title": "Style des règles",
+  "feature.dialStyles.body": "Coins, Vertical, Horizontal ou Les 8.",
 } satisfies Record<keyof typeof en, string>;
 
 export default home;

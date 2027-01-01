@@ -2,30 +2,10 @@ import type en from "../en/home";
 
 /** The landing page, its demo video and its two figures. */
 const home = {
-  "hero.pill": "휴대전화 · 블루투스, Wi-Fi, USB · Windows, Mac, Linux",
   "hero.title": "멀리서도 내 노트북을 손끝으로.",
-  "hero.lede":
-    "Edgepad는 Android 휴대전화를 Windows, Mac, Linux 노트북의 트랙패드, 미디어 리모컨, 제어판으로 바꿔요. 중간에 아무것도 없는 직접 Bluetooth 연결이며 Wi-Fi와 USB는 선택이에요. 헤드셋처럼 한 번 페어링하면 그다음부터는 직접 통신해요. Wi-Fi나 USB로는 노트북이 지원하는 범위에서 서로의 화면을 보거나 카메라를 쓸 수도 있어요.",
   "hero.download": "다운로드",
-  "hero.docs": "문서 보기",
-  "hero.source": "소스 코드",
-  "hero.without": "필요 없는 것들",
-  "hero.noAccount": "계정 없음",
-  "hero.noServer": "서버 없음",
-  "hero.noTelemetry": "원격 측정 없음",
-  "hero.mit": "MIT 라이선스",
 
-  "facts.transport": "연결 방식",
-  "facts.transportValue": "블루투스, Wi-Fi, USB",
-  "facts.protocol": "프로토콜",
-  "facts.protocolValue": "버전 {protocol}",
-  "facts.phone": "휴대전화",
-  "facts.phoneValue": "Kotlin, Android 9 이상",
-  "facts.laptop": "노트북",
-  "facts.laptopValue": "Windows, Mac, Linux",
-
-  "demo.eyebrow": "데모, 2:35",
-  "demo.title": "이전 버전 둘러보기, 3분 이내.",
+  "demo.title": "3분이면 볼 수 있어요",
   "demo.captions": "영어(영상 속 자막과 동일)",
   "demo.fallback": "데모 영상 다운로드",
   "demo.chaptersNav": "데모 챕터",
@@ -41,7 +21,6 @@ const home = {
   "demo.chapter.straight": "솔직한 이야기",
   "demo.chapter.get": "다운로드",
 
-  "setup.eyebrow": "개발자의 데스크",
   "setup.title": "Edgepad가 만들어지는 책상이에요.",
   "setup.lede":
     "키보드 위 거치대에 세워 둔 휴대전화 한 화면에 볼륨, 재생 중인 트랙, 노트북 부하, 네트워크 속도, AI 사용량 한도가 모두 보여요.",
@@ -52,10 +31,9 @@ const home = {
   "setup.screenAlt":
     "같은 Edgepad 화면의 스크린샷. 모서리에 볼륨 35, 확대/축소, 앱, 탭 다이얼이 있고 가운데에 재생 중인 곡이 보여요.",
 
-  "features.eyebrow": "기능",
-  "features.title": "휴대전화 화면 전체가 조작 화면이에요.",
+  "features.title": "모서리에는 다이얼, 위에는 버튼, 나머지는 트랙패드.",
   "features.lede":
-    "터치가 시작된 위치에 따라 역할이 정해져요. 모서리 영역 안에서 시작하면 뗄 때까지 그 다이얼을 조작하고, 미디어 영역이나 상단 버튼 위에서는 버튼 누르기로, 그 밖의 모든 곳에서는 트랙패드로 동작해요.",
+    "모서리에서 밀기 시작하면 손가락을 뗄 때까지 그 다이얼을 돌려요. 위쪽 버튼이나 미디어 컨트롤은 탭해서 눌러요. 다른 곳을 터치하면 포인터가 움직여요.",
   "features.more": "더 많은 기능",
   "feature.dials.title": "모서리 다이얼",
   "feature.dials.body":
@@ -77,7 +55,7 @@ const home = {
     "휴대전화에서 다음/이전 슬라이드로 넘기세요. 볼륨 키로도 넘길 수 있어요. 레이저 패드를 움직이면 노트북 화면에 빨간 점이 나타나며 아무 흔적도 남기지 않아요.",
   "feature.stats.title": "통계",
   "feature.stats.body":
-    "컨트롤 › 통계에서 노트북이나 이 휴대전화의 프로세서, 메모리, 디스크, 배터리와 네트워크 속도를 보고, 직접 속도 테스트도 실행할 수 있어요. 노트북의 연동 창에서 시스템 통계를 켜세요.",
+    "컨트롤 › 통계에서 노트북이나 이 휴대전화의 프로세서, 메모리, 디스크, 배터리, 네트워크 속도를 보고, 속도 테스트도 직접 시작할 수 있어요. 노트북의 연동 › 통계…에서 ‘휴대전화에 시스템 통계 표시’를 켜세요.",
   "feature.history.title": "클립보드 기록",
   "feature.history.body":
     "노트북과 휴대전화에서 최근에 복사한 항목을 보여 줘요. 항목을 탭하면 다시 보내요. Windows에서는 Win+Alt+V로 클립보드 패널을 열 수도 있어요.",
@@ -145,10 +123,9 @@ const home = {
   "feature.live.body":
     "다이얼이 노트북의 실제 볼륨, 음소거, 밝기를 그대로 보여 주며 노트북에서 바뀐 값도 따라가요.",
 
-  "how.eyebrow": "작동 방식",
-  "how.title": "두 프로그램이 하나의 이음새로, 중간에 아무것도 없이.",
+  "how.title": "휴대전화와 노트북이 직접 통신해요. 계정도 서버도 없어요.",
   "how.lede":
-    "흔한 대안은 미디어 키만 보내는 리모컨 앱이거나, 음량을 바꾸려 해도 계정과 서버가 필요한 원격 데스크톱 앱이에요. Edgepad는 무엇보다 제어 화면이에요. 화면과 카메라 보기는 내 두 기기 사이에서만 도는 추가 기능이에요.",
+    "다른 리모컨 앱은 미디어 키만 보내거나, 음량만 바꾸려 해도 계정과 서버를 요구해요. Edgepad는 무엇보다 리모컨이에요. 화면과 카메라 보기는 추가 기능이고, 내 두 기기 사이에서만 동작해요.",
   "how.pair.title": "헤드셋처럼 한 번만 페어링",
   "how.pair.body":
     "노트북의 블루투스 설정에서 휴대전화를 페어링하고 양쪽의 코드를 확인하세요. 계정은 필요 없어요. Wi-Fi와 USB는 선택 사항이라 노트북 메뉴에서 켜기 전까지 꺼져 있고, 일회성 페어링 코드를 사용해요. 노트북은 처음에 ‘NAME’ 신뢰 여부를 한 번 묻고, 나중에 ‘보안…’에서 언제든 등록 해제할 수 있어요.",
@@ -158,9 +135,6 @@ const home = {
   "how.report.title": "노트북이 상태를 다시 알려 줘요",
   "how.report.body":
     "볼륨, 밝기, 재생 중인 미디어 정보가 돌아와서 다이얼이 노트북 상태와 늘 맞물려요. 프로토콜의 자세한 내용은 문서에 있어요.",
-  "how.transport.title": "전송 방식",
-  "how.transport.body":
-    "기본은 Bluetooth Classic RFCOMM이에요. 서버도 기기 탐색도 없이 이미 페어링된 두 기기 사이를 오가는 순서 보장·암호화 바이트 스트림이죠. 선택 사항인 Wi-Fi와 USB 연결은 47321 포트에서 대기하며 6자리 코드로 한 번 페어링해요. 프레임은 2~258바이트 크기이며 묶음마다 한 번의 쓰기로 전송돼요. 밀린 포인터 이동은 보내기 전에 하나로 합쳐지므로 연결이 느려도 뒤처지지 않고 바로 따라잡아요.",
   "how.protocol": "바이트 단위 통신 프로토콜 보기",
 
   "beam.phone": "휴대전화",
@@ -169,7 +143,8 @@ const home = {
   "beam.linkDetail": "블루투스(켜면 Wi-Fi·USB)",
   "beam.laptop": "노트북",
   "beam.laptopDetail": "동작 실행",
-  "beam.caption": "프레임은 노트북으로 가고, 볼륨·음소거·밝기·재생 정보는 돌아와요.",
+  "beam.caption":
+    "터치는 노트북으로 가고, 음량, 음소거, 밝기, 재생 중인 항목이 돌아와요.",
 
   "figure.label":
     "휴대전화의 제어 화면: 네 모서리에 다이얼, 위쪽에 버튼 네 개, 가운데 미디어 조각, 나머지는 모두 트랙패드예요.",
@@ -180,56 +155,39 @@ const home = {
   "figure.zoom": "확대",
   "figure.trackpad": "트랙패드",
 
-  "limits.eyebrow": "한계",
   "limits.title": "할 수 없는 것들.",
   "limits.lede":
-    "기본 블루투스 연결 자체가 가진 한계는 중간 서버가 없는 대가예요. 불편한 점이라고 해서 숨기는 것은 없어요.",
+    "블루투스에는 한계가 있어요. 중간에 서버가 없는 대가예요. 불편하다고 해서 숨기는 것은 없어요.",
   "limits.link":
-    "기본 연결이 블루투스이므로 양쪽 모두 블루투스가 필요하고, 다른 방이나 인터넷 너머까지는 닿지 않아요. Wi-Fi 및 USB 연결은 선택 사항이며, Android 휴대전화 한 대와 Windows 노트북 한 대로는 시험했지만, Mac이나 Linux 노트북으로는 시험하지 않았어요.",
+    "기본 연결은 블루투스라서 두 기기 모두 필요해요. 다른 방이나 인터넷까지는 닿지 않아요. Wi-Fi와 USB는 선택 사항이에요. Android 휴대전화 한 대와 Windows 노트북 한 대로 시험했고, Mac이나 Linux 노트북으로는 시험하지 않았어요.",
   "limits.testing":
-    "Mac과 Linux는 아직 시험 중이에요. 사용에 따른 책임은 본인에게 있어요. Android 휴대전화와 Windows 노트북 앱은 실제 기기에서 사용했고, Mac과 Linux 앱은 주로 CI 자동 테스트로 확인하며, Linux arm64 빌드는 기기에서 실행한 적이 없어요.",
+    "Mac과 Linux는 아직 테스트 중이니 본인 책임으로 사용하세요. Android와 Windows 앱은 실제 기기에서 사용됐어요. Mac과 Linux 앱은 주로 CI의 자동 테스트로 확인해요. Linux arm64 빌드는 기기에서 실행한 적이 없어요.",
   "limits.release":
-    "휴대전화와 노트북은 같은 릴리스여야 해요. 6.x 쪽은 프로토콜 7을 쓰며, 이전 쪽을 거부하고 어느 쪽을 업데이트할지 알려 줘요.",
+    "휴대전화와 노트북 앱은 같은 릴리스에서 설치하세요. 6.x 앱은 프로토콜 7을 써요. 이전 앱은 거부하고 어느 쪽을 업데이트할지 알려 줘요.",
   "limits.system":
-    "일부 기능은 시스템에 따라 달라요. 휴대전화에는 Windows와 Linux 노트북의 알림만 표시되고, Android 9에서는 휴대전화 소리를 노트북으로 보낼 수 없으며, 앱 프로필은 Windows, Mac, X11 Linux에서 작동하고, Win+Alt+V 클립보드 패널은 Windows에 있어요. Windows 10에서 웹캠은 Zoom, Teams, 브라우저에는 보이지만 Windows 카메라 앱에는 보이지 않아요.",
+    "일부 기능은 시스템에 따라 달라요. 휴대전화는 Windows와 Linux 노트북의 알림만 보여 줘요. Android 9에서는 휴대전화 소리를 노트북으로 보낼 수 없어요. 앱 프로필은 Windows, Mac, X11의 Linux에서 동작해요. Win+Alt+V 클립보드 패널은 Windows에만 있어요. Windows 10에서는 Zoom, Teams, 브라우저에는 웹캠이 보이지만 Windows 카메라 앱에는 보이지 않아요.",
   "limits.requirements":
-    "노트북 앱은 Windows 10 버전 2004 이상(64비트), macOS 13 이상, 또는 BlueZ가 있는 64비트 Linux 노트북이 필요해요. 휴대전화 앱은 Android 9 이상이 필요해요.",
+    "노트북에는 Windows 10 버전 2004 이상(64비트), macOS 13 이상, 또는 BlueZ가 있는 64비트 Linux가 필요해요. 휴대전화에는 Android 9 이상이 필요해요.",
   "limits.unsigned":
     "Edgepad.exe는 코드 서명이 되어 있지 않아 처음 실행할 때 SmartScreen 경고가 떠요.",
   "limits.gamepad":
-    "게임패드의 가상 컨트롤러에는 직접 설치하는 서명된 서드파티 커널 드라이버인 ViGEmBus가 필요해요. 제작자가 2023년 11월에 프로젝트를 보관(archive)해 더 이상 업데이트되지는 않지만, 서명은 유효하며 정상 동작해요. 이 드라이버가 없으면 게임패드는 대신 키보드 키를 보내며, 노트북이 휴대전화에 현재 어느 모드인지 알려 줘요.",
+    "실제 컨트롤러처럼 동작하려면 다른 제작자가 만든 서명된 드라이버 ViGEmBus를 직접 설치해야 해요. 제작자는 2023년 11월에 보관 처리했어요. 업데이트는 없지만 서명이 유효하고 잘 동작해요. 없으면 게임패드는 키보드 키를 보내고, 노트북이 둘 중 어느 쪽인지 휴대전화에 알려 줘요.",
   "limits.elevated":
-    "작업 관리자나 관리자 권한으로 실행 중인 프로그램은 Edgepad도 관리자 권한으로 실행하지 않으면 휴대전화 입력을 무시해요. 잠금 화면, UAC 창, Ctrl+Alt+Del 화면은 아예 제어할 수 없어요.",
+    "작업 관리자처럼 관리자 권한으로 실행 중인 앱은 Edgepad도 관리자 권한으로 실행하지 않으면 휴대전화 조작을 무시해요. 잠금 화면, UAC 창, Ctrl+Alt+Del에는 휴대전화로 절대 접근할 수 없어요.",
   "limits.all": "알려진 모든 한계 보기",
 
-  "proof.eyebrow": "증거",
-  "proof.title": "사용자 두 명의 이야기와 영상.",
+  "proof.title": "매일 쓰는 사용자의 말",
   "proof.video": "YouTube 영상",
   "proof.videoLanguage": "포르투갈어",
   "proof.numbers": "측정값",
-  "proof.measure": "측정 항목",
   "proof.response": "왕복 응답 시간(중앙값과 범위)",
-  "proof.reconnect": "탭한 뒤 다시 연결(3회)",
   "proof.wifi": "Wi-Fi",
   "proof.bluetooth": "블루투스",
-  "proof.about11": "약 11 ms",
-  "proof.underHalf": "0.5 s 미만",
-  "proof.aboutHalf": "약 0.5 s",
-  "proof.app":
-    "휴대전화 앱은 약 0.22 s 만에 열리고(3회), 연결 중에는 메모리를 51–65 MB 사용했어요.",
-  "proof.conditions":
-    "2.4 GHz Wi-Fi에 연결한 휴대전화 한 대(Samsung Galaxy M42 5G, Android 13), Windows 11 노트북 한 대, 5.6.1 테스트 빌드, 2026년 12월 24일. 기기와 Wi-Fi에 따라 달라져요.",
-  "review.label": "사용자 후기",
-  "review.stars": "5점 만점에 5점",
-  "review.credit":
-    "매일 사용하는 {author} 님이 GitHub에서 공유를 허락한 후기예요. {source}",
   "review.source": "출처",
-  "review.secondCredit": "매일 사용하는 {author} 님",
 
-  "get.eyebrow": "다운로드",
-  "get.title": "두 앱 모두 릴리스 {version}에서 받으세요.",
+  "get.title": "Edgepad {version} 받기: 노트북용 앱 하나, 휴대전화용 앱 하나.",
   "get.lede":
-    "항상 두 앱을 같은 릴리스로 설치하세요. 프로토콜 버전이 다르면 연결 확인 단계에서 서로 거부하고 안내 메시지를 띄워요. 이 릴리스는 프로토콜 버전 {protocol}에서 동작해요.",
+    "항상 같은 릴리스에서 둘 다 설치하세요. 서로 다르면 Edgepad가 어느 쪽을 업데이트할지 알려 줘요.",
   "get.laptop": "노트북",
   "get.laptopRequirement": "Windows 10 2004 이상",
   "get.laptopStep1":
@@ -259,6 +217,50 @@ const home = {
   "get.guide": "전체 설치 가이드",
   "get.free":
     "무료이며 MIT 라이선스로 제공돼요. 만들 계정도, 연결할 서버도, 외부로 전송되는 정보도 없어요. 두 앱 모두 저장소에 공개되어 있고, 릴리스도 그 저장소에서 GitHub Actions로 빌드돼요.",
+  "hero.sub":
+    "Edgepad는 Android 휴대폰을 Windows, Mac, Linux 노트북용 트랙패드, 미디어 리모컨, 제어판으로 바꿔 줘요.",
+  "hero.demo": "데모 보기",
+  "stage.hint": "해 보세요: 휴대폰 위에서 끌어 보세요.",
+  "figure.volumeRange": "음량",
+  "how.facts":
+    "두 기기는 한 번 페어링하면 직접 연결로 통신해요. Wi-Fi와 USB는 선택 사항이며 화면과 카메라에만 필요해요. 계정도 서버도 원격 측정도 없고, MIT 라이선스예요.",
+  "review.rating": "5점 만점에 {rating}점",
+  "feature.screen.title": "노트북 화면을 휴대폰에서",
+  "feature.webcam.title": "휴대폰을 웹캠으로",
+  "feature.webcam.body":
+    "Wi-Fi나 USB로, Windows 10과 11에서 돼요. Zoom, Meet, Teams, OBS에서 Edgepad Camera를 선택하세요. Windows 카메라 앱에는 Windows 11에서만 보여요.",
+  "feature.laptopCamera.title": "노트북 카메라를 휴대폰에서",
+  "feature.laptopCamera.body":
+    "Wi-Fi나 USB로 Windows 노트북의 카메라를 봐요. 노트북에서 허용하기 전까지 꺼져 있어요.",
+  "proof.conditions":
+    "Android 13과 Windows 11에서 잰 값이에요. 기기와 네트워크가 다르면 수치도 달라요.",
+  "proof.reconnect": "탭한 뒤 다시 연결",
+  "proof.wifi5": "5 GHz Wi-Fi",
+  "proof.wifi24": "2.4 GHz에서는 약 11 ms ({range})",
+  "proof.screenValue":
+    "60으로 설정하면 초당 60장(58–60), 120 Hz 휴대폰에서 120으로 설정하면 약 100장(94–107)",
+  "proof.webcamValue": "초당 약 30장, 2초 안에 라이브",
+  "proof.files": "5 GHz Wi-Fi 파일 전송",
+  "proof.filesValue": "휴대폰으로 14–17 MB/s, 노트북으로 15–16 MB/s",
+  "proof.reconnectValue":
+    "USB와 2.4 GHz Wi-Fi는 0.5초 미만, Bluetooth는 약 0.5초(0.31–0.56)",
+  "proof.phoneApp": "휴대폰 앱",
+  "proof.phoneAppValue": "약 0.22초에 열리고 연결 중 메모리를 51–65 MB 써요",
+  "demo.earlier": "영상은 이전 버전의 Edgepad예요.",
+  "feature.screens.title": "화면을 양방향으로",
+  "feature.screens.body":
+    "휴대전화에서 노트북 화면(Windows, Mac, X11의 Linux)을 보고 터치하거나, 휴대전화 화면을 Windows 노트북에 띄워요. Wi-Fi나 USB를 써요. 잠긴 노트북은 절대 보이지 않아요. Android는 매번 물어보고, 노트북에서의 조작은 켜기 전까지 꺼져 있어요.",
+  "feature.remote.title": "알림에서 여는 미니 리모컨",
+  "feature.remote.body":
+    "알림에서 ‘리모컨’을 탭하면 어떤 앱 위에서도 미디어, 음량, 트랙패드를 쓸 수 있어요.",
+  "feature.autoKeyboard.title": "알아서 열리는 키보드",
+  "feature.autoKeyboard.body":
+    "트랙패드로 노트북의 입력란을 클릭하면 키보드가 올라와요.",
+  "feature.keyboardPad.title": "키보드와 트랙패드를 함께",
+  "feature.keyboardPad.body":
+    "키 옆에, 세로로 든 태블릿에서는 아래에 트랙패드를 놓아요.",
+  "feature.dialStyles.title": "다이얼 배치",
+  "feature.dialStyles.body": "모서리, 세로, 가로, 8개 모두 중에서 골라요.",
 } satisfies Record<keyof typeof en, string>;
 
 export default home;

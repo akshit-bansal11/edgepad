@@ -69,8 +69,8 @@ export const viewport: Viewport = {
   // A meta tag cannot read a CSS variable, so these two are the --ground values from
   // app/globals.css and move with them.
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f2f3f7" },
-    { media: "(prefers-color-scheme: dark)", color: "#0e0f12" },
+    { media: "(prefers-color-scheme: light)", color: "#f5f6f8" },
+    { media: "(prefers-color-scheme: dark)", color: "#121417" },
   ],
 };
 

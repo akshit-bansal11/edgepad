@@ -2,30 +2,10 @@ import type en from "../en/home";
 
 /** The landing page, its demo video and its two figures. */
 const home = {
-  "hero.pill": "Handy · Bluetooth, WLAN, USB · Windows, Mac, Linux",
   "hero.title": "Dein Laptop, quer durch den Raum.",
-  "hero.lede":
-    "Edgepad macht aus einem Android-Handy ein Touchpad, eine Medienfernbedienung und ein Bedienfeld für einen Windows-, Mac- oder Linux-Laptop, über eine direkte Bluetooth-Verbindung ohne etwas dazwischen; WLAN und USB sind optional. Beide werden einmal gekoppelt wie ein Headset und sprechen danach direkt miteinander. Über WLAN oder USB kann außerdem jedes den Bildschirm des anderen anzeigen oder dessen Kamera nutzen, wo der Laptop das unterstützt.",
   "hero.download": "Download",
-  "hero.docs": "Dokumentation lesen",
-  "hero.source": "Quellcode",
-  "hero.without": "Was es nicht braucht",
-  "hero.noAccount": "Kein Konto",
-  "hero.noServer": "Kein Server",
-  "hero.noTelemetry": "Keine Telemetrie",
-  "hero.mit": "MIT-lizenziert",
 
-  "facts.transport": "Übertragung",
-  "facts.transportValue": "Bluetooth, WLAN und USB",
-  "facts.protocol": "Protokoll",
-  "facts.protocolValue": "Version {protocol}",
-  "facts.phone": "Handy",
-  "facts.phoneValue": "Kotlin, Android 9+",
-  "facts.laptop": "Laptop",
-  "facts.laptopValue": "Windows, Mac und Linux",
-
-  "demo.eyebrow": "Demo, 2:35",
-  "demo.title": "Ein Rundgang durch eine frühere Version, in unter drei Minuten.",
+  "demo.title": "In drei Minuten gesehen",
   "demo.captions": "Englisch (entspricht den Untertiteln im Bild)",
   "demo.fallback": "Demo-Video herunterladen",
   "demo.chaptersNav": "Demo-Kapitel",
@@ -41,7 +21,6 @@ const home = {
   "demo.chapter.straight": "Klartext",
   "demo.chapter.get": "Download",
 
-  "setup.eyebrow": "Setup des Entwicklers",
   "setup.title": "Der Schreibtisch, an dem Edgepad entsteht.",
   "setup.lede":
     "Das Handy steht in der Halterung der Tastatur und zeigt Lautstärke, den laufenden Titel, die Auslastung des Laptops, seine Netzwerkgeschwindigkeit und KI-Nutzungslimits auf einem Bildschirm.",
@@ -52,10 +31,9 @@ const home = {
   "setup.screenAlt":
     "Ein Screenshot desselben Edgepad-Bildschirms: Lautstärke 35, Zoom-, Apps- und Tabs-Regler in den Ecken und ein laufender Titel in der Mitte.",
 
-  "features.eyebrow": "Funktionen",
-  "features.title": "Der ganze Handy-Bildschirm ist die Steuerfläche.",
+  "features.title": "Regler in den Ecken, Tasten oben, der Rest ist dein Touchpad.",
   "features.lede":
-    "Jede Berührung wird dort eingeordnet, wo sie beginnt: innerhalb einer Ecke gehört sie für ihre gesamte Dauer zu diesem Regler, auf einem Medienelement oder einer oberen Taste ist sie ein Tastendruck, überall sonst das Touchpad.",
+    "Beginnst du in einer Ecke zu wischen, drehst du diesen Regler, bis du den Finger hebst. Tippe auf eine Taste oben oder auf ein Medienelement, um sie zu drücken. Überall sonst bewegst du den Mauszeiger.",
   "features.more": "Weitere Funktionen",
   "feature.dials.title": "Eckregler",
   "feature.dials.body":
@@ -77,7 +55,7 @@ const home = {
     "Nächste und vorherige Folie vom Handy aus, auch über die Lautstärketasten. Das Laserfeld zeichnet einen roten Punkt auf den Laptop und hinterlässt keine Spuren.",
   "feature.stats.title": "Statistiken",
   "feature.stats.body":
-    "Steuerung › Statistiken zeigt Prozessor, Speicher, Datenträger und Akku eines Laptops oder dieses Handys, dazu die Netzwerkgeschwindigkeit und einen Geschwindigkeitstest, den du selbst startest. Schalte „System-Statistiken“ im Fenster „Integrationen“ des Laptops ein.",
+    "Steuerung › Statistiken zeigt Prozessor, Speicher, Datenträger, Akku und Netzwerkgeschwindigkeit eines Laptops oder dieses Handys, mit einem Geschwindigkeitstest, den du selbst startest. Schalte am Laptop unter Integrationen › Statistik… „Systemwerte auf dem Handy zeigen“ ein.",
   "feature.history.title": "Zwischenablage-Historie",
   "feature.history.body":
     "Die letzten Kopien von Laptop und Handy. Tippe eine an, um sie erneut zu senden. Windows hat außerdem ein Zwischenablage-Feld unter Win+Alt+V.",
@@ -145,10 +123,9 @@ const home = {
   "feature.live.body":
     "Die Regler zeigen die echte Lautstärke, Stummschaltung und Helligkeit des Laptops und folgen Änderungen auf dem Laptop.",
 
-  "how.eyebrow": "So funktioniert es",
-  "how.title": "Zwei Programme, eine Nahtstelle, nichts dazwischen.",
+  "how.title": "Handy und Laptop sprechen direkt miteinander. Kein Konto, kein Server.",
   "how.lede":
-    "Die üblichen Alternativen sind eine Fernbedienungs-App, die nur Medientasten sendet, oder eine Remote-Desktop-App, die ein Konto und einen Server verlangt, um die Lautstärke zu ändern. Edgepad ist zuerst eine Steuerfläche: Bildschirm- und Kameraansichten sind Extras, die zwischen Ihren eigenen beiden Geräten laufen.",
+    "Andere Fernbedienungs-Apps senden nur Medientasten oder verlangen ein Konto und einen Server, nur um die Lautstärke zu ändern. Edgepad ist zuerst eine Fernbedienung. Bildschirme und Kameras zu sehen ist ein Extra und läuft nur zwischen deinen eigenen zwei Geräten.",
   "how.pair.title": "Einmal koppeln, wie ein Headset",
   "how.pair.body":
     "Kopple das Handy in den Bluetooth-Einstellungen des Laptops und bestätige den Code auf beiden Seiten. Es gibt kein Konto. WLAN und USB sind optional, aus bis du sie im Menü des Laptops einschaltest, und nutzen einen einmaligen Kopplungscode. Der Laptop fragt einmalig „NAME vertrauen?“; du kannst ein Handy später unter „Sicherheit…“ vergessen.",
@@ -158,9 +135,6 @@ const home = {
   "how.report.title": "Der Laptop meldet zurück",
   "how.report.body":
     "Lautstärke, Helligkeit und laufende Wiedergabe kommen zurück, sodass die Regler mit dem Laptop synchron bleiben. Die Protokolldetails stehen in der Dokumentation.",
-  "how.transport.title": "Die Übertragung",
-  "how.transport.body":
-    "Standardmäßig Bluetooth Classic RFCOMM: ein geordneter, verschlüsselter Bytestrom zwischen zwei bereits gekoppelten Geräten, ohne Server und ohne Suche. Die optionalen WLAN- und USB-Verbindungen lauschen auf Port 47321 und koppeln einmalig mit einem sechsstelligen Code. Frames sind 2 bis 258 Byte groß und gehen gebündelt in einem Schreibvorgang heraus; ein Rückstau von Mauszeiger-Bewegungen wird vor dem Senden zu einer zusammengefasst, sodass eine langsame Verbindung aufholt statt nachzuhinken.",
   "how.protocol": "Das Übertragungsprotokoll, Byte für Byte",
 
   "beam.phone": "Handy",
@@ -170,7 +144,7 @@ const home = {
   "beam.laptop": "Laptop",
   "beam.laptopDetail": "Führt die Aktion aus",
   "beam.caption":
-    "Frames gehen an den Laptop. Lautstärke, Stummschaltung, Helligkeit und laufende Wiedergabe kommen zurück.",
+    "Deine Berührungen gehen zum Laptop. Lautstärke, Stumm, Helligkeit und die Wiedergabe kommen zurück.",
 
   "figure.label":
     "Die Steuerfläche des Handys: ein Regler um jede der vier Ecken, vier Tasten oben, die Medienelemente in der Mitte und das Touchpad auf allem Übrigen.",
@@ -181,56 +155,39 @@ const home = {
   "figure.zoom": "ZOOM",
   "figure.trackpad": "Touchpad",
 
-  "limits.eyebrow": "Der Preis",
   "limits.title": "Was es nicht tut.",
   "limits.lede":
-    "Die Grenzen der standardmäßigen Bluetooth-Verbindung sind der Preis dafür, dass kein Server dazwischensteht. Hier wird nichts verschwiegen, nur weil es unbequem ist.",
+    "Bluetooth hat Grenzen. Das ist der Preis dafür, dass kein Server dazwischen steht. Nichts wird verschwiegen, nur weil es unbequem ist.",
   "limits.link":
-    "Die Standardverbindung ist Bluetooth, daher brauchen es beide Seiten, und es reicht nicht ins Nebenzimmer oder ins Internet. WLAN- und USB-Verbindungen sind optional, getestet mit einem Android-Handy und einem Windows-Laptop, nicht mit einem Mac- oder Linux-Laptop.",
+    "Die übliche Verbindung ist Bluetooth, also brauchen es beide Geräte. Sie reicht weder in ein anderes Zimmer noch ins Internet. WLAN und USB sind optional. Getestet wurden sie mit einem Android-Handy und einem Windows-Laptop, nicht mit einem Mac- oder Linux-Laptop.",
   "limits.testing":
-    "Mac und Linux sind noch in der Testphase. Nutzung auf eigenes Risiko. Die Apps für Android-Handy und Windows-Laptop wurden auf echten Geräten benutzt; die Mac- und Linux-Apps werden überwiegend durch automatische Tests in CI geprüft, und der Linux-arm64-Build lief noch nie auf einem Gerät.",
+    "Mac und Linux sind noch im Test, nutze sie also auf eigenes Risiko. Die Android- und die Windows-App wurden auf echten Geräten genutzt. Die Mac- und Linux-Apps werden vor allem durch automatische Tests in CI geprüft. Der Linux-arm64-Build lief noch nie auf einem Gerät.",
   "limits.release":
-    "Handy und Laptop müssen aus demselben Release stammen. Eine 6.x-Hälfte spricht Protokoll 7, lehnt eine ältere Hälfte ab und sagt, welche Seite aktualisiert werden muss.",
+    "Installiere Handy- und Laptop-App aus demselben Release. Eine 6.x-App nutzt Protokoll 7. Sie lehnt eine ältere App ab und sagt, welche du aktualisieren musst.",
   "limits.system":
-    "Manche Funktionen hängen vom System ab: Laptop-Benachrichtigungen zeigt das Handy nur von Windows und Linux, unter Android 9 kann das Handy seinen Ton nicht an den Laptop senden, App-Profile funktionieren unter Windows, Mac und Linux mit X11, und das Zwischenablage-Fenster mit Win+Alt+V gibt es unter Windows. Unter Windows 10 ist die Webcam eine Kamera, die Zoom, Teams und Browser sehen, die Windows-Kamera-App aber nicht.",
+    "Manche Funktionen hängen vom System ab. Laptop-Benachrichtigungen zeigt das Handy nur von Windows und Linux. Unter Android 9 kann das Handy seinen Ton nicht an den Laptop senden. App-Profile funktionieren unter Windows, Mac und Linux mit X11. Das Zwischenablage-Fenster mit Win+Alt+V gibt es nur unter Windows. Unter Windows 10 sehen Zoom, Teams und Browser die Webcam, die Windows-Kamera-App aber nicht.",
   "limits.requirements":
-    "Die Laptop-Seite benötigt Windows 10 Version 2004 oder neuer (64-Bit), macOS 13 oder neuer oder einen 64-Bit-Linux-Laptop mit BlueZ. Die Handy-Seite benötigt Android 9 oder neuer.",
+    "Der Laptop braucht Windows 10 Version 2004 oder neuer (64 Bit), macOS 13 oder neuer oder ein 64-Bit-Linux mit BlueZ. Das Handy braucht Android 9 oder neuer.",
   "limits.unsigned":
     "Edgepad.exe ist nicht code-signiert, daher warnt SmartScreen beim ersten Start.",
   "limits.gamepad":
-    "Der virtuelle Controller des Gamepads benötigt ViGEmBus, einen signierten Kernel-Treiber eines Drittanbieters, den du selbst installierst. Er wurde vom Autor im November 2023 archiviert und erhält keine Updates mehr, bleibt aber signiert und funktionsfähig. Ohne ihn sendet das Gamepad stattdessen Tastaturtasten, und der Laptop teilt dem Handy mit, welcher Modus aktiv ist.",
+    "Um als echter Controller zu wirken, braucht das Gamepad ViGEmBus, einen signierten Treiber eines anderen Herstellers, den du selbst installierst. Sein Autor hat ihn im November 2023 archiviert. Er bekommt keine Updates, ist aber weiterhin signiert und funktioniert. Ohne ihn sendet das Gamepad Tastaturtasten, und der Laptop sagt dem Handy, welches von beidem gerade läuft.",
   "limits.elevated":
-    "Der Task-Manager und alles, was als Administrator läuft, ignoriert das Handy, sofern Edgepad nicht ebenfalls als Administrator läuft. Sperrbildschirm, UAC-Abfragen und Strg+Alt+Entf sind überhaupt nicht erreichbar.",
+    "Der Task-Manager und andere als Administrator laufende Programme ignorieren das Handy, außer Edgepad läuft ebenfalls als Administrator. Sperrbildschirm, UAC-Abfragen und Strg+Alt+Entf erreicht das Handy nie.",
   "limits.all": "Jede bekannte Grenze, benannt",
 
-  "proof.eyebrow": "Belege",
-  "proof.title": "Stimmen zweier Nutzer und ein Video.",
+  "proof.title": "Was tägliche Nutzer sagen",
   "proof.video": "Video auf YouTube",
   "proof.videoLanguage": "Auf Portugiesisch",
   "proof.numbers": "Gemessene Werte",
-  "proof.measure": "Messung",
   "proof.response": "Antwortzeit hin und zurück (Median und Spanne)",
-  "proof.reconnect": "Erneut verbinden nach einem Tippen (3 Versuche)",
   "proof.wifi": "WLAN",
   "proof.bluetooth": "Bluetooth",
-  "proof.about11": "etwa 11 ms",
-  "proof.underHalf": "unter 0,5 s",
-  "proof.aboutHalf": "etwa 0,5 s",
-  "proof.app":
-    "Die Handy-App öffnet sich in etwa 0,22 s (3 Starts) und belegte im verbundenen Zustand 51–65 MB Speicher.",
-  "proof.conditions":
-    "Ein Handy (Samsung Galaxy M42 5G, Android 13) im 2,4-GHz-WLAN, ein Laptop mit Windows 11, ein Test-Build 5.6.1, 24. Dezember 2026. Deine Geräte und dein WLAN werden abweichen.",
-  "review.label": "Von einem Nutzer",
-  "review.stars": "5 von 5",
-  "review.credit":
-    "{author}, nutzt die App täglich, auf GitHub, mit Erlaubnis geteilt. {source}",
   "review.source": "Quelle",
-  "review.secondCredit": "{author}, nutzt die App täglich",
 
-  "get.eyebrow": "Download",
-  "get.title": "Beide Seiten aus Release {version}.",
+  "get.title": "Edgepad {version} holen: eine App für den Laptop, eine für das Handy.",
   "get.lede":
-    "Installiere immer beide aus demselben Release: Weichen ihre Protokollversionen ab, lehnen sich beide beim Handshake gegenseitig ab und weisen darauf hin. Dieses Release spricht Protokollversion {protocol}.",
+    "Installiere immer beide aus demselben Release. Passen sie nicht zusammen, sagt dir Edgepad, welche du aktualisieren musst.",
   "get.laptop": "Laptop",
   "get.laptopRequirement": "Windows 10 2004+",
   "get.laptopStep1":
@@ -259,7 +216,52 @@ const home = {
   "get.all": "Alle Downloads",
   "get.guide": "Vollständige Installationsanleitung",
   "get.free":
-    "Kostenlos und MIT-lizenziert. Es gibt kein Konto anzulegen, keinen Server zu erreichen und nichts wird zurückgemeldet: Beide Seiten liegen im Repository, und das Release wird daraus von GitHub Actions gebaut.",
+    "Kostenlos und MIT-lizenziert. Es gibt kein Konto anzulegen, keinen Server zu erreichen und nichts wird zurückgemeldet: Beide Apps liegen im Repository, und das Release wird daraus von GitHub Actions gebaut.",
+  "hero.sub":
+    "Edgepad macht aus einem Android-Handy ein Touchpad, eine Medienfernbedienung und ein Bedienfeld für deinen Windows-, Mac- oder Linux-Laptop.",
+  "hero.demo": "Demo ansehen",
+  "stage.hint": "Probier es: Wische über das Handy.",
+  "figure.volumeRange": "Lautstärke",
+  "how.facts":
+    "Beide werden einmal gekoppelt und sprechen dann direkt miteinander. WLAN und USB sind optional und nur für Bildschirme und Kameras nötig; es gibt kein Konto, keinen Server und keine Telemetrie, unter MIT-Lizenz.",
+  "review.rating": "{rating} von 5",
+  "feature.screen.title": "Laptop-Bildschirm auf dem Handy",
+  "feature.webcam.title": "Handy als Webcam",
+  "feature.webcam.body":
+    "Über WLAN oder USB, unter Windows 10 und 11: Wähle Edgepad Camera in Zoom, Meet, Teams oder OBS. Die Windows-Kamera-App zeigt sie nur unter Windows 11.",
+  "feature.laptopCamera.title": "Laptop-Kamera auf dem Handy",
+  "feature.laptopCamera.body":
+    "Sieh die Kamera eines Windows-Laptops über WLAN oder USB. Aus, bis du sie am Laptop erlaubst.",
+  "proof.conditions":
+    "Android 13 und Windows 11. Andere Geräte und Netzwerke ergeben andere Werte.",
+  "proof.reconnect": "Neu verbinden nach einem Tippen",
+  "proof.wifi5": "WLAN mit 5 GHz",
+  "proof.wifi24": "etwa 11 ms bei 2,4 GHz ({range})",
+  "proof.screenValue":
+    "60 Bilder pro Sekunde bei Einstellung 60 (58–60); etwa 100 bei Einstellung 120 auf einem 120-Hz-Handy (94–107)",
+  "proof.webcamValue": "etwa 30 Bilder pro Sekunde, nach höchstens 2 s live",
+  "proof.files": "Dateien über 5-GHz-WLAN",
+  "proof.filesValue": "14–17 MB/s zum Handy, 15–16 MB/s zum Laptop",
+  "proof.reconnectValue":
+    "unter 0,5 s über USB und 2,4-GHz-WLAN, etwa 0,5 s über Bluetooth (0,31–0,56)",
+  "proof.phoneApp": "Die Handy-App",
+  "proof.phoneAppValue":
+    "öffnet in etwa 0,22 s und belegt verbunden 51–65 MB Arbeitsspeicher",
+  "demo.earlier": "Das Video zeigt eine frühere Version von Edgepad.",
+  "feature.screens.title": "Bildschirme, in beide Richtungen",
+  "feature.screens.body":
+    "Sieh und bediene den Laptop-Bildschirm auf dem Handy (Windows, Mac oder Linux unter X11) oder zeige den Handy-Bildschirm auf einem Windows-Laptop, über WLAN oder USB. Ein gesperrter Laptop wird nie gezeigt. Android fragt jedes Mal, und die Bedienung vom Laptop aus ist aus, bis du sie einschaltest.",
+  "feature.remote.title": "Mini-Fernbedienung in der Benachrichtigung",
+  "feature.remote.body":
+    "Tippe in der Benachrichtigung auf „Fernbedienung“: Medien, Lautstärke und Touchpad über jeder App.",
+  "feature.autoKeyboard.title": "Tastatur, die von selbst aufgeht",
+  "feature.autoKeyboard.body":
+    "Klicke per Touchpad am Laptop in ein Textfeld, und die Tastatur erscheint.",
+  "feature.keyboardPad.title": "Tastatur und Touchpad zusammen",
+  "feature.keyboardPad.body":
+    "Ein Touchpad neben den Tasten, oder darunter auf einem hochkant gehaltenen Tablet.",
+  "feature.dialStyles.title": "Anordnung der Regler",
+  "feature.dialStyles.body": "Ecken, Vertikal, Horizontal oder Alle 8.",
 } satisfies Record<keyof typeof en, string>;
 
 export default home;

@@ -1,29 +1,9 @@
 /** The landing page, its demo video and its two figures. */
 const home = {
-  "hero.pill": "Phone · Bluetooth, Wi-Fi, USB · Windows, Mac, Linux",
   "hero.title": "Your laptop, from across the room.",
-  "hero.lede":
-    "Edgepad turns an Android phone into a trackpad, a media remote and a control panel for a Windows, Mac or Linux laptop, over a direct Bluetooth link with nothing in between; Wi-Fi and USB are optional. The two pair once, the way a headset does, and after that they talk straight to each other. Over Wi-Fi or USB, each can also show the other’s screen or use its camera, where the laptop supports it.",
   "hero.download": "Download",
-  "hero.docs": "Read the docs",
-  "hero.source": "Source",
-  "hero.without": "What it does not need",
-  "hero.noAccount": "No account",
-  "hero.noServer": "No server",
-  "hero.noTelemetry": "No telemetry",
-  "hero.mit": "MIT licensed",
 
-  "facts.transport": "Transport",
-  "facts.transportValue": "Bluetooth, Wi-Fi and USB",
-  "facts.protocol": "Protocol",
-  "facts.protocolValue": "Version {protocol}",
-  "facts.phone": "Phone",
-  "facts.phoneValue": "Kotlin, Android 9+",
-  "facts.laptop": "Laptop",
-  "facts.laptopValue": "Windows, Mac and Linux",
-
-  "demo.eyebrow": "Demo, 2:35",
-  "demo.title": "A tour of an earlier version, in under three minutes.",
+  "demo.title": "See it in three minutes",
   "demo.captions": "English (same as the captions in the picture)",
   "demo.fallback": "Download the demo video",
   "demo.chaptersNav": "Demo chapters",
@@ -39,7 +19,6 @@ const home = {
   "demo.chapter.straight": "Straight talk",
   "demo.chapter.get": "Get it",
 
-  "setup.eyebrow": "Developer's setup",
   "setup.title": "The desk Edgepad is built at.",
   "setup.lede":
     "The phone stands in the keyboard's slot with the volume, the track playing, the laptop's load, its network speed and AI usage limits on one screen.",
@@ -50,10 +29,9 @@ const home = {
   "setup.screenAlt":
     "A screenshot of the same Edgepad screen: volume 35, zoom, apps and tabs dials in the corners, and a song playing in the middle.",
 
-  "features.eyebrow": "What it does",
-  "features.title": "The whole phone screen is the control surface.",
+  "features.title": "Dials in the corners, buttons on top, the rest is your trackpad.",
   "features.lede":
-    "A touch is classified where it starts: inside a corner's zone it belongs to that dial for its whole life, on a media piece or a top button it is a button press, anywhere else it is the trackpad.",
+    "Start a swipe in a corner and you turn that dial until you lift your finger. Tap a button on top or a media control to press it. Touch anywhere else to move the pointer.",
   "features.more": "More features",
   "feature.dials.title": "Corner dials",
   "feature.dials.body":
@@ -75,7 +53,7 @@ const home = {
     "Next and previous slide from the phone, with the volume keys too. The laser pad draws a red dot on the laptop and leaves nothing behind.",
   "feature.stats.title": "Stats",
   "feature.stats.body":
-    "Controls › Stats shows a laptop’s or this phone’s processor, memory, disks and battery, plus network speed and a speed test you start yourself. Turn on System stats in the laptop’s Integrations window.",
+    "Controls › Stats shows the processor, memory, disks, battery and network speed of a laptop or this phone, with a speed test you start yourself. On the laptop, turn on Show system stats on the phone under Integrations › Stats….",
   "feature.history.title": "Clipboard history",
   "feature.history.body":
     "The last copies from the laptop and the phone. Tap one to send it again. Windows also has a clipboard panel on Win+Alt+V.",
@@ -143,10 +121,9 @@ const home = {
   "feature.live.body":
     "The dials show the laptop’s real volume, mute and brightness, and follow changes made on the laptop.",
 
-  "how.eyebrow": "How it works",
-  "how.title": "Two programs, one seam, nothing in the middle.",
+  "how.title": "Your phone and laptop talk directly. No account, no server.",
   "how.lede":
-    "The usual alternatives are a remote app that only sends media keys, or a remote-desktop app that wants an account and a server to change the volume. Edgepad is a control surface first: screen and camera views are extras that run between your own two devices.",
+    "Other remote apps only send media keys, or want an account and a server just to change the volume. Edgepad is a remote control first. Seeing screens and cameras is an extra, and it runs only between your own two devices.",
   "how.pair.title": "Pair once, like a headset",
   "how.pair.body":
     "Pair the phone in the laptop’s own Bluetooth settings and confirm the code on both sides. There is no account. Wi-Fi and USB are optional, off until you turn them on in the laptop’s menu, and use a one-time pairing code. The laptop asks Trust NAME? once; you can forget a phone later in Security….",
@@ -156,9 +133,6 @@ const home = {
   "how.report.title": "The laptop reports back",
   "how.report.body":
     "Volume, brightness and what is playing come back, so the dials stay in step with the laptop. The protocol details are in the docs.",
-  "how.transport.title": "The transport",
-  "how.transport.body":
-    "Bluetooth Classic RFCOMM by default: an ordered, encrypted byte stream between two already-paired devices, with no server and no discovery. The optional Wi-Fi and USB connections listen on port 47321 and pair once with a six-digit code. Frames are 2 to 258 bytes and go out in a single write per batch; a backlog of pointer moves collapses into one before it is sent, so a slow link catches up instead of lagging.",
   "how.protocol": "The wire protocol, byte by byte",
 
   "beam.phone": "Phone",
@@ -168,7 +142,7 @@ const home = {
   "beam.laptop": "Laptop",
   "beam.laptopDetail": "Runs the action",
   "beam.caption":
-    "Frames go to the laptop. Volume, mute, brightness and what is playing come back.",
+    "Your touches go to the laptop. Volume, mute, brightness and what is playing come back.",
 
   "figure.label":
     "The phone’s control surface: a dial wrapping each of the four corners, four buttons along the top, the media pieces in the middle, and the trackpad filling everything else.",
@@ -179,56 +153,39 @@ const home = {
   "figure.zoom": "ZOOM",
   "figure.trackpad": "Trackpad",
 
-  "limits.eyebrow": "The cost",
   "limits.title": "What it will not do.",
   "limits.lede":
-    "The default Bluetooth link's own limits are the price of having no server in the middle. Nothing here is hidden because it is inconvenient.",
+    "Bluetooth has limits. That is the price of having no server in the middle. Nothing is hidden because it is inconvenient.",
   "limits.link":
-    "The default link is Bluetooth, so both ends need it, and it does not reach another room or the internet. Wi-Fi and USB connections are optional, tried with one Android phone and one Windows laptop, not with a Mac or Linux laptop.",
+    "The usual link is Bluetooth, so both devices need it. It does not reach another room or the internet. Wi-Fi and USB are optional. They were tried with one Android phone and one Windows laptop, not with a Mac or Linux laptop.",
   "limits.testing":
-    "Mac and Linux are still in testing. Please use them at your own risk. The Android phone and Windows laptop apps have been used on real devices; the Mac and Linux apps are mostly checked by automated tests in CI, and the Linux arm64 build has never been run on a device.",
+    "Mac and Linux are still in testing, so use them at your own risk. The Android and Windows apps have been used on real devices. The Mac and Linux apps are mostly checked by automated tests in CI. The Linux arm64 build has never been run on a device.",
   "limits.release":
-    "Phone and laptop must come from the same release. A 6.x half speaks protocol 7, refuses an older half and says which side to update.",
+    "Install the phone and laptop apps from the same release. A 6.x app uses protocol 7. It refuses an older app and says which one to update.",
   "limits.system":
-    "Some features depend on the system: the phone shows laptop notifications from Windows and Linux only, on Android 9 the phone cannot send its sound to the laptop, app profiles work on Windows, Mac and Linux on X11, and the Win+Alt+V clipboard panel is on Windows. On Windows 10 the webcam is a camera that Zoom, Teams and browsers see, but the Windows Camera app does not.",
+    "Some features depend on the system. The phone shows laptop notifications from Windows and Linux only. On Android 9 the phone cannot send its sound to the laptop. App profiles work on Windows, Mac and Linux on X11. The Win+Alt+V clipboard panel is on Windows only. On Windows 10, Zoom, Teams and browsers see the webcam, but the Windows Camera app does not.",
   "limits.requirements":
-    "The laptop half needs Windows 10 version 2004 or later (64-bit), macOS 13 or later, or a 64-bit Linux laptop with BlueZ. The phone half needs Android 9 or later.",
+    "The laptop needs Windows 10 version 2004 or later (64-bit), macOS 13 or later, or 64-bit Linux with BlueZ. The phone needs Android 9 or later.",
   "limits.unsigned":
     "Edgepad.exe is not code-signed, so SmartScreen warns the first time you run it.",
   "limits.gamepad":
-    "The gamepad’s virtual controller needs ViGEmBus, a third-party signed kernel driver you install yourself. It was archived by its author in November 2023 and receives no updates, though it remains signed and working. Without it the gamepad sends keyboard keys instead, and the laptop tells the phone which of the two it is in.",
+    "To act as a real controller, the gamepad needs ViGEmBus, a signed driver from another maker that you install yourself. Its author archived it in November 2023. It gets no updates, but it is still signed and works. Without it the gamepad sends keyboard keys, and the laptop tells the phone which of the two it is doing.",
   "limits.elevated":
-    "Task Manager, and anything running as administrator, ignores the phone unless Edgepad runs as administrator too. The lock screen, UAC prompts and Ctrl+Alt+Del cannot be reached at all.",
+    "Task Manager and other apps running as administrator ignore the phone, unless Edgepad runs as administrator too. The phone can never reach the lock screen, UAC prompts or Ctrl+Alt+Del.",
   "limits.all": "Every known limit, labelled",
 
-  "proof.eyebrow": "Proof",
-  "proof.title": "Two users' words and a video.",
+  "proof.title": "What daily users say",
   "proof.video": "Video on YouTube",
   "proof.videoLanguage": "In Portuguese",
   "proof.numbers": "Measured numbers",
-  "proof.measure": "Measure",
   "proof.response": "Response time there and back (median and range)",
-  "proof.reconnect": "Reconnecting after a tap (3 tries)",
   "proof.wifi": "Wi-Fi",
   "proof.bluetooth": "Bluetooth",
-  "proof.about11": "about 11 ms",
-  "proof.underHalf": "under 0.5 s",
-  "proof.aboutHalf": "about 0.5 s",
-  "proof.app":
-    "The phone app opens in about 0.22 s (3 starts) and used 51–65 MB of memory while connected.",
-  "proof.conditions":
-    "One phone (Samsung Galaxy M42 5G, Android 13) on 2.4 GHz Wi-Fi, one Windows 11 laptop, a 5.6.1 test build, 24 December 2026. Your devices and Wi-Fi will differ.",
-  "review.label": "From a user",
-  "review.stars": "5 out of 5",
-  "review.credit":
-    "{author}, a daily user, on GitHub, shared with permission. {source}",
   "review.source": "Source",
-  "review.secondCredit": "{author}, a daily user",
 
-  "get.eyebrow": "Get it",
-  "get.title": "Both halves, from release {version}.",
+  "get.title": "Get Edgepad {version}: one app for the laptop, one for the phone.",
   "get.lede":
-    "Always install both from the same one: the two refuse each other at the handshake when their protocol versions differ, and say so. Protocol version {protocol} is what this release speaks.",
+    "Always install both from the same release. If they differ, Edgepad tells you which one to update.",
   "get.laptop": "Laptop",
   "get.laptopRequirement": "Windows 10 2004+",
   "get.laptopStep1":
@@ -248,7 +205,7 @@ const home = {
   "get.testingTitle":
     "Mac and Linux are still in testing. Please use them at your own risk.",
   "get.testingBody":
-    "The Windows app is the one that has been run on a real laptop. The Mac app has been compiled and unit-tested in CI, and the Linux app has not been seen working on a Linux laptop yet. Expect rough edges, and report what you find. On a Mac the laptop half is {mac}; macOS refuses it at first, so choose Open Anyway under System Settings > Privacy & Security. On Linux it is {linux}{arm}, installed with sudo ./install.sh.",
+    "The Windows app is the one that has been run on a real laptop. The Mac app has been compiled and unit-tested in CI, and the Linux app has not been seen working on a Linux laptop yet. Expect rough edges, and report what you find. On a Mac the laptop app is {mac}; macOS refuses it at first, so choose Open Anyway under System Settings > Privacy & Security. On Linux it is {linux}{arm}, installed with sudo ./install.sh.",
   "get.testingArm": "(or {file} on an ARM machine)",
   "get.testingSteps": "Mac and Linux install steps",
   "get.windows": "Download for Windows",
@@ -256,7 +213,52 @@ const home = {
   "get.all": "All downloads",
   "get.guide": "Full install guide",
   "get.free":
-    "Free and MIT licensed. There is no account to make, no server to reach and nothing reported back: both halves are in the repository, and the release is built from it by GitHub Actions.",
+    "Free and MIT licensed. There is no account to make, no server to reach and nothing reported back: both apps are in the repository, and the release is built from it by GitHub Actions.",
+  "hero.sub":
+    "Edgepad turns an Android phone into a trackpad, media remote and control panel for your Windows, Mac or Linux laptop.",
+  "hero.demo": "Watch the demo",
+  "stage.hint": "Try it: drag on the phone.",
+  "figure.volumeRange": "Volume",
+  "how.facts":
+    "The two pair once and then talk over a direct link. Wi-Fi and USB are optional, needed only for screens and cameras, and there is no account, no server and no telemetry, under the MIT licence.",
+  "review.rating": "{rating} out of 5",
+  "feature.screen.title": "Laptop screen on the phone",
+  "feature.webcam.title": "Phone as a webcam",
+  "feature.webcam.body":
+    "Over Wi-Fi or USB, on Windows 10 and 11: choose Edgepad Camera in Zoom, Meet, Teams or OBS. The Windows Camera app shows it on Windows 11 only.",
+  "feature.laptopCamera.title": "Laptop camera on the phone",
+  "feature.laptopCamera.body":
+    "See a Windows laptop’s camera over Wi-Fi or USB. Off until you allow it on the laptop.",
+  "proof.conditions":
+    "Android 13 and Windows 11. Other devices and networks give other numbers.",
+  "proof.reconnect": "Reconnecting after a tap",
+  "proof.wifi5": "Wi-Fi at 5 GHz",
+  "proof.wifi24": "about 11 ms at 2.4 GHz ({range})",
+  "proof.screenValue":
+    "60 pictures a second when set to 60 (58–60); about 100 when set to 120 on a 120 Hz phone (94–107)",
+  "proof.webcamValue": "about 30 pictures a second, live within 2 s",
+  "proof.files": "Files over 5 GHz Wi-Fi",
+  "proof.filesValue": "14–17 MB/s to the phone, 15–16 MB/s to the laptop",
+  "proof.reconnectValue":
+    "under 0.5 s over USB and 2.4 GHz Wi-Fi, about 0.5 s over Bluetooth (0.31–0.56)",
+  "proof.phoneApp": "The phone app",
+  "proof.phoneAppValue":
+    "opens in about 0.22 s and uses 51–65 MB of memory while connected",
+  "demo.earlier": "The video shows an earlier version of Edgepad.",
+  "feature.screens.title": "Screens, both ways",
+  "feature.screens.body":
+    "See and touch your laptop’s screen on the phone (Windows, Mac, or Linux on X11), or show your phone’s screen on a Windows laptop, over Wi-Fi or USB. A locked laptop is never shown. Android asks every time, and control from the laptop is off until you turn it on.",
+  "feature.remote.title": "Mini remote from the notification",
+  "feature.remote.body":
+    "Tap Remote in the notification for media, volume and a trackpad over whatever app is open.",
+  "feature.autoKeyboard.title": "Keyboard that opens by itself",
+  "feature.autoKeyboard.body":
+    "Click a text box on the laptop from the trackpad and the keyboard comes up.",
+  "feature.keyboardPad.title": "Keyboard and trackpad together",
+  "feature.keyboardPad.body":
+    "Put a trackpad beside the keys, or below them on a tablet held upright.",
+  "feature.dialStyles.title": "Dial styles",
+  "feature.dialStyles.body": "Corners, Vertical, Horizontal or All 8 dials.",
 };
 
 export default home;

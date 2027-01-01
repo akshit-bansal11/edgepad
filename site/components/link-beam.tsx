@@ -27,7 +27,7 @@ function Node({
           ref={ref}
           className={
             large
-              ? "bg-faint relative z-10 grid size-16 place-items-center rounded-2xl sm:size-20"
+              ? "bg-card shadow-card relative z-10 grid size-16 place-items-center rounded-2xl sm:size-20"
               : "bg-accent-soft text-primary relative z-10 grid size-12 place-items-center rounded-full sm:size-14"
           }
         >
@@ -82,10 +82,10 @@ export function LinkBeam({
   };
 
   return (
-    <figure className="bg-card shadow-card rounded-[var(--radius-panel)] pb-6">
+    <figure className="m-0">
       <div
         ref={container}
-        className="relative flex items-start justify-between px-2 pt-16 pb-6 sm:px-10 sm:pt-20"
+        className="relative flex items-start justify-between px-2 pt-16 pb-6 sm:px-10 sm:pt-24"
       >
         <Node
           ref={phone}

@@ -368,6 +368,7 @@ export function SurfaceFigure({
               y={dial.ly + 16}
               textAnchor="middle"
               className="fill-foreground"
+              data-volume={label === "volume" ? "" : undefined}
               fontSize={26}
               fontWeight={900}
             >

@@ -115,7 +115,7 @@ function send(method, params = {}, sessionId = undefined) {
 }
 
 /** A clean browser profile on [path]; returns `until`, which waits for an expression to be true. */
-async function open(path, width = 1280) {
+async function open(path, width = 1280, height = 800) {
   const { browserContextId } = await send("Target.createBrowserContext");
   await send("Browser.grantPermissions", {
     browserContextId,
@@ -136,7 +136,7 @@ async function open(path, width = 1280) {
   await tab("Page.enable");
   await tab("Emulation.setDeviceMetricsOverride", {
     width,
-    height: 800,
+    height,
     deviceScaleFactor: 1,
     mobile: width < 500,
   });
@@ -218,12 +218,8 @@ async function check(path, { search = false, copy = false, status = 200 } = {}) 
         .querySelector('[role="status"]').textContent === "Copied"`,
     );
   }
-  // Neither beam loops: the hero's has faded out, and the three on the link figure rest past their paths.
+  // No beam loops: the three on the link figure rest past their paths.
   if (path === "/") {
-    await page.until(
-      "the hero beam coming to rest",
-      `getComputedStyle(document.querySelector('[style*="offset-path"]')).opacity === "0"`,
-    );
     await page.evaluate(`document.querySelector("#how figure").scrollIntoView()`);
     await page.until(
       "the link beams coming to rest",
@@ -310,6 +306,133 @@ async function themeFlip() {
   await page.close();
 }
 
+// The hero stage answers a hand: the range changes the number on the phone, and a drag on the pad moves the
+// laptop's pointer. At 320 px nothing scrolls sideways.
+async function stage() {
+  const page = await open("/", 1280, 900);
+  const range = `document.querySelector('input[type="range"]')`;
+  await page.until("the stage going live", `Boolean(${range})`);
+  await page.evaluate(`${range}.scrollIntoView({ block: "center" }); ${range}.focus()`);
+  for (const type of ["keyDown", "keyUp"]) {
+    await page.tab("Input.dispatchKeyEvent", {
+      type,
+      key: "ArrowRight",
+      code: "ArrowRight",
+      windowsVirtualKeyCode: 39,
+    });
+  }
+  await page.until(
+    "the range changing the number",
+    `document.querySelector("[data-volume]").textContent === "24"`,
+  );
+  const pointer = `document.querySelector("[data-pointer]").style.transform`;
+  const before = await page.evaluate(pointer);
+  const pad = await page.evaluate(`(() => {
+    const pad = document.querySelector("[data-pad]");
+    pad.scrollIntoView({ behavior: "instant", block: "center" });
+    const box = pad.getBoundingClientRect();
+    return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  })()`);
+  const mouse = (type, x, y) =>
+    page.tab("Input.dispatchMouseEvent", { type, x, y, button: "left", buttons: 1 });
+  await mouse("mousePressed", pad.x, pad.y);
+  await mouse("mouseMoved", pad.x + 40, pad.y + 20);
+  await mouse("mouseReleased", pad.x + 40, pad.y + 20);
+  await page.until(
+    "a drag moving the pointer",
+    `${pointer} !== ${JSON.stringify(before)}`,
+  );
+  await page.close();
+
+  const narrow = await open("/", 320, 700);
+  await narrow.until("loading", `document.readyState === "complete"`);
+  await sleep(500);
+  const width = await narrow.evaluate(`document.documentElement.scrollWidth`);
+  if (width > 320) {
+    const wide = await narrow.evaluate(`[...document.querySelectorAll("body *")]
+      .filter((each) => each.getBoundingClientRect().right > 320.5)
+      .slice(0, 12)
+      .map((each) => each.tagName + " " + each.getBoundingClientRect().right + " " + each.getAttribute("class"))
+      .join(" | ")`);
+    throw new Error(`/ at 320 px scrolls sideways: ${width} ${wide}`);
+  }
+  process.stdout.write("ok hero stage and 320 px\n");
+  await narrow.close();
+}
+
+// The redesigned pages to look at: first screen and whole page, in both themes.
+async function looks() {
+  const shots = [];
+  for (const theme of ["dark", "light"]) {
+    shots.push({ path: "/", name: `en-${theme}`, theme, width: 1440, height: 900 });
+    shots.push({
+      path: "/docs",
+      name: `docs-${theme}`,
+      theme,
+      width: 1440,
+      height: 900,
+    });
+    for (const code of ["en", "de", "ar", "hi", "ja", "ru"]) {
+      const path = code === "en" ? "/" : `/${code}`;
+      shots.push({ path, name: `${code}-${theme}`, theme, width: 390, height: 844 });
+    }
+  }
+  // Scripts with no spaces between words: the first screen at the narrowest phone, a phone and a laptop.
+  for (const code of ["ja", "ko", "zh-hans"]) {
+    for (const width of [320, 390, 1440]) {
+      const path = `/${code}`;
+      shots.push({ path, name: `${code}-first`, theme: "dark", width, height: 844 });
+    }
+  }
+  for (const { path, name, theme, width, height } of shots) {
+    const page = await open(path, width, height);
+    await page.tab("Emulation.setEmulatedMedia", {
+      features: [
+        { name: "prefers-color-scheme", value: theme },
+        { name: "prefers-reduced-motion", value: "reduce" },
+      ],
+    });
+    await page.tab("Page.reload", {});
+    await sleep(1500);
+    const save = async (part, options) => {
+      const shot = await page.tab("Page.captureScreenshot", {
+        format: "jpeg",
+        quality: 80,
+        ...options,
+      });
+      writeFileSync(
+        `../screenshots/look-${name}-${width}-${part}.jpg`,
+        Buffer.from(shot.data, "base64"),
+      );
+    };
+    await save("first", {});
+    const over = await page.evaluate(
+      `[...document.querySelectorAll("h1, h2")].filter((each) => each.scrollWidth > each.clientWidth + 1).map((each) => each.textContent).join(" | ")`,
+    );
+    if (over) throw new Error(`${path} at ${width} px: a heading overflows: ${over}`);
+    // Lazy images load only near the screen, so ask for them all and wait before the whole page.
+    await page.evaluate(
+      `document.querySelectorAll("img[loading=lazy]").forEach((each) => { each.decoding = "sync"; each.loading = "eager"; })`,
+    );
+    await page.until(
+      "every picture loading",
+      `[...document.images].every((each) => each.complete && each.naturalWidth > 0)`,
+    );
+    await sleep(1000);
+    // In slices, so that each one is large enough to read.
+    const full = await page.evaluate(`document.documentElement.scrollHeight`);
+    const slice = width > 500 ? 1800 : 1700;
+    for (let y = 0, n = 1; y < Math.min(full, 24000); y += slice, n += 1) {
+      await save(`part${String(n).padStart(2, "0")}`, {
+        captureBeyondViewport: true,
+        clip: { x: 0, y, width, height: Math.min(slice, full - y), scale: 1 },
+      });
+    }
+    await page.close();
+  }
+  process.stdout.write("ok pictures\n");
+}
+
 // What the full-page shot cannot show: the header, lazy images and anything past 9000 px, as a visitor sees them.
 async function viewportShots(page, code, width) {
   const save = async (part) => {
@@ -330,6 +453,9 @@ async function viewportShots(page, code, width) {
   if (width === 1280) {
     const desk = `document.querySelector('img[src*="setup-desk"]')`;
     await show(desk, "center");
+    await page.evaluate(
+      `document.querySelectorAll("img[loading=lazy]").forEach((each) => { each.loading = "eager"; })`,
+    );
     await page.until(
       "the setup photos loading",
       `[...document.querySelectorAll('img[src*="setup-"]')].every((each) => each.complete && each.naturalWidth > 0)`,
@@ -339,7 +465,7 @@ async function viewportShots(page, code, width) {
   }
   await page.evaluate(`window.scrollTo({ top: 0, behavior: "instant" })`);
   await save("top");
-  await show(`document.querySelector("#proof table")`, "center");
+  await show(`document.querySelector("#measured")`);
   await save("proof");
   await show(`document.querySelector("#get")`);
   await save("get");
@@ -359,11 +485,13 @@ try {
   await check("/planned");
   await check("/no-such-page", { status: 404 });
   await themeFlip();
+  await stage();
+  mkdirSync("../screenshots", { recursive: true });
+  await looks();
 
   // Every published language, the home page and the user guide, on a phone and on a laptop: the right language and
   // direction, no sideways scrolling, the language menu opens, and a search in that language finds something.
   const SHOTS = ["ar", "de", "hi", "ja", "ru", "zh-hans"];
-  mkdirSync("../screenshots", { recursive: true });
   const sitemap = await (await fetch(`${origin}/sitemap.xml`)).text();
   // Every page that is too wide is reported at once, not one per run.
   const wide = [];

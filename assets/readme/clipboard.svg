@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+  <!-- Lucide paperclip (assets/licenses/Lucide-LICENSE.txt): 24 grid, 1.75 stroke, round caps and joins -->
+  <path fill="none" stroke="#2B87E8" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" d="M18.8 8.8A4 4 0 1 0 13.2 3.2L4.8 11.8A6 6 0 1 0 13.3 20.2L21.6 11.7"/>
+  <path fill="none" stroke="#2B87E8" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" d="M16 6L7.6 14.6A2 2 0 0 0 10.4 17.4L18.8 8.8"/>
+</svg>
