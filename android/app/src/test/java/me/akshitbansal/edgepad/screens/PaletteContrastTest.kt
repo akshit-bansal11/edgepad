@@ -163,4 +163,30 @@ class PaletteContrastTest {
         check("dark red", ThemeColours.DARK_DANGER, 0x000000, 4.5)
         check("light red", ThemeColours.LIGHT_DANGER, 0xFFFFFF, 4.5)
     }
+
+    // A bar's level is read against its empty part: the faint fill on the app's pages, ink at 0x30 on a widget.
+    @Test
+    fun aBarsLevelStandsOutFromItsEmptyPartInBothThemes() {
+        for (folder in listOf("values", "values-night")) {
+            val accent = colour(folder, "accent")
+            check("$folder level on faint", accent, colour(folder, "faint"), 3.0)
+            for (name in listOf("panel", "card")) {
+                val empty = faded(colour(folder, "ink"), 0x30, colour(folder, name))
+                check("$folder level on widget $name", accent, empty, 3.0)
+            }
+        }
+    }
+
+    // The current page dot and a filled PIN dot differ from the others by shape too (longer; disc against ring), since
+    // accent and track are under 3:1 against each other. Both of each pair show on their ground.
+    @Test
+    fun theCurrentDotAndTheOthersBothShowInBothThemes() {
+        for (folder in listOf("values", "values-night")) {
+            for (name in listOf("panel", "card")) {
+                val ground = colour(folder, name)
+                check("$folder current on $name", colour(folder, "accent"), ground, 3.0)
+                check("$folder other on $name", colour(folder, "track"), ground, 3.0)
+            }
+        }
+    }
 }
