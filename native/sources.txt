@@ -1,0 +1,10 @@
+# The source of the direct connection's libraries, which scripts/build-native.ps1 downloads. A file that does not have
+# this SHA-256 stops the build. Fields: name, sha256, url.
+#
+# libdatachannel v0.25.1, commit a4baabcb729bad013abf4770aa0863d17a014f4e (MPL-2.0). The release archive holds its
+# submodules: libjuice 637a61398cd6461f9870dfefd0c21a6c545292e9 (MPL-2.0), usrsctp b80710d09ae9e5921d32fa23d1f9db22fa851c83
+# (BSD-3-Clause), plog 94899e0b926ac1b0f4750bfbd495167b4a6ae9ef (MIT).
+libdatachannel 9c9e27c0c595437ad5a823a31dff29d3d449ce59a9718ec3e836447adbfd4928 https://github.com/paullouisageneau/libdatachannel/releases/download/v0.25.1/libdatachannel-v0.25.1.zip
+# Mbed TLS 3.6.8, commit 82e69999f91126589a28b70dd75b69fbcabe2711 (Apache-2.0). The same SHA-256 as the release's
+# own mbedtls-3.6.8-sha256sum.txt.
+mbedtls bc54b818e87f49c0b3281dd85d24adaede0e63b4e822e3fbd49c005a38b9595b https://github.com/Mbed-TLS/mbedtls/releases/download/mbedtls-3.6.8/mbedtls-3.6.8.tar.bz2
