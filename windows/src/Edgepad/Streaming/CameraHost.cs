@@ -489,8 +489,10 @@ internal sealed class CameraHost : IPhoneVideoOut, IDisposable
         }
         catch (InvalidOperationException)
         {
-            // Already gone and let go of.
+            // It never started.
         }
+
+        ending.Dispose();
     }
 
     // ponytail: a program that stops reading blocks this thread until End kills it; pictures are dropped meanwhile.
@@ -606,10 +608,12 @@ internal sealed class CameraHost : IPhoneVideoOut, IDisposable
 
     private void Exited(Child gone)
     {
+        var mine = false;
         lock (gate)
         {
             if (child == gone)
             {
+                mine = true;
                 child = null;
                 programWatching = false;
                 Watch();
@@ -627,7 +631,12 @@ internal sealed class CameraHost : IPhoneVideoOut, IDisposable
             }
         }
 
-        gone.Dispose();
+        // One that End has taken is End's to let go of: it may be waiting on the process this moment.
+        if (mine)
+        {
+            gone.Dispose();
+        }
+
         Tell();
     }
 
