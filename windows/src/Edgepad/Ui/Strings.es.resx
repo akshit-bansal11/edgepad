@@ -1219,7 +1219,7 @@ Se olvidaron los teléfonos de confianza, pero no se pudo restablecer el PIN: no
     <value>Permitir que los teléfonos vean esta pantalla</value>
   </data>
   <data name="Window_SoundNotPaired" xml:space="preserve">
-    <value>Empareja este teléfono con el portátil en la configuración de Bluetooth de Windows para oírlo aquí.</value>
+    <value>Empareja {0} con este portátil en la configuración de Bluetooth de Windows. El nombre allí también debe ser {0}.</value>
   </data>
   <data name="Window_SoundFailed" xml:space="preserve">
     <value>No se pudo conectar el sonido del teléfono por Bluetooth. Comprueba que el Bluetooth esté activado en ambos.</value>

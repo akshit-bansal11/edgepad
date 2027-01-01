@@ -1219,7 +1219,7 @@ Les téléphones approuvés ont été oubliés, mais le code PIN n’a pas pu ê
     <value>Laisser les téléphones voir cet écran</value>
   </data>
   <data name="Window_SoundNotPaired" xml:space="preserve">
-    <value>Associez ce téléphone à l’ordinateur dans les paramètres Bluetooth de Windows pour l’entendre ici.</value>
+    <value>Associez {0} à cet ordinateur dans les paramètres Bluetooth de Windows. Le nom doit y être aussi {0}.</value>
   </data>
   <data name="Window_SoundFailed" xml:space="preserve">
     <value>Le son du téléphone n’a pas pu être connecté par Bluetooth. Vérifiez que le Bluetooth est activé sur les deux.</value>

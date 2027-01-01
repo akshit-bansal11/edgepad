@@ -1219,7 +1219,7 @@ Wi-Fi 和 USB 配对未能忘记：它们的文件无法删除或清空。Edgepa
     <value>允许手机查看此屏幕</value>
   </data>
   <data name="Window_SoundNotPaired" xml:space="preserve">
-    <value>要在此处听到手机声音，请在 Windows 的蓝牙设置中将手机与电脑配对。</value>
+    <value>请在 Windows 的蓝牙设置中将 {0} 与此电脑配对。那里的名称也必须是 {0}。</value>
   </data>
   <data name="Window_SoundFailed" xml:space="preserve">
     <value>无法通过蓝牙连接手机声音。请确认两者的蓝牙都已开启。</value>

@@ -1219,7 +1219,7 @@ I telefoni autorizzati sono stati dimenticati, ma non è stato possibile reimpos
     <value>Consenti ai telefoni di vedere questo schermo</value>
   </data>
   <data name="Window_SoundNotPaired" xml:space="preserve">
-    <value>Associa questo telefono al portatile nelle impostazioni Bluetooth di Windows per sentirlo qui.</value>
+    <value>Associa {0} a questo portatile nelle impostazioni Bluetooth di Windows. Anche lì il nome deve essere {0}.</value>
   </data>
   <data name="Window_SoundFailed" xml:space="preserve">
     <value>Non è stato possibile collegare l’audio del telefono via Bluetooth. Controlla che il Bluetooth sia attivo su entrambi.</value>

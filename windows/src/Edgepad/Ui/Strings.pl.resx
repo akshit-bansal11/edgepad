@@ -1219,7 +1219,7 @@ Zaufane telefony zapomniano, ale nie udało się zresetować PIN: nie można by�
     <value>Pozwól telefonom widzieć ten ekran</value>
   </data>
   <data name="Window_SoundNotPaired" xml:space="preserve">
-    <value>Sparuj ten telefon z laptopem w ustawieniach Bluetooth systemu Windows, aby słyszeć go tutaj.</value>
+    <value>Sparuj {0} z tym laptopem w ustawieniach Bluetooth systemu Windows. Nazwa tam również musi brzmieć {0}.</value>
   </data>
   <data name="Window_SoundFailed" xml:space="preserve">
     <value>Nie udało się połączyć dźwięku telefonu przez Bluetooth. Sprawdź, czy Bluetooth jest włączony na obu urządzeniach.</value>

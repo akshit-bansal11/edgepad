@@ -1219,7 +1219,7 @@ Os celulares confiáveis foram esquecidos, mas não foi possível redefinir o PI
     <value>Permitir que celulares vejam esta tela</value>
   </data>
   <data name="Window_SoundNotPaired" xml:space="preserve">
-    <value>Pareie este telefone com o notebook nas configurações de Bluetooth do Windows para ouvi-lo aqui.</value>
+    <value>Pareie {0} com este notebook nas configurações de Bluetooth do Windows. O nome lá também precisa ser {0}.</value>
   </data>
   <data name="Window_SoundFailed" xml:space="preserve">
     <value>Não foi possível conectar o som do telefone por Bluetooth. Verifique se o Bluetooth está ligado nos dois.</value>

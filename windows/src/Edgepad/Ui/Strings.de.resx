@@ -1219,7 +1219,7 @@ Die vertrauten Handys wurden vergessen, aber die PIN konnte nicht zurückgesetzt
     <value>Handys diesen Bildschirm sehen lassen</value>
   </data>
   <data name="Window_SoundNotPaired" xml:space="preserve">
-    <value>Koppele dieses Telefon in den Bluetooth-Einstellungen von Windows mit dem Laptop, um es hier zu hören.</value>
+    <value>Koppele {0} in den Bluetooth-Einstellungen von Windows mit diesem Laptop. Der Name dort muss ebenfalls {0} sein.</value>
   </data>
   <data name="Window_SoundFailed" xml:space="preserve">
     <value>Der Ton des Telefons konnte nicht über Bluetooth verbunden werden. Prüfe, ob Bluetooth auf beiden eingeschaltet ist.</value>

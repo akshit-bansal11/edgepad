@@ -1219,7 +1219,7 @@ Wi-Fi 및 USB 페어링을 등록 해제하지 못했어요. 파일을 삭제하
     <value>휴대전화가 이 화면을 보도록 허용</value>
   </data>
   <data name="Window_SoundNotPaired" xml:space="preserve">
-    <value>여기에서 소리를 들으려면 Windows의 Bluetooth 설정에서 이 휴대전화를 노트북과 페어링하세요.</value>
+    <value>Windows의 Bluetooth 설정에서 {0}을(를) 이 노트북과 페어링하세요. 거기 이름도 {0}이어야 합니다.</value>
   </data>
   <data name="Window_SoundFailed" xml:space="preserve">
     <value>휴대전화 소리를 Bluetooth로 연결할 수 없습니다. 두 기기 모두 Bluetooth가 켜져 있는지 확인하세요.</value>

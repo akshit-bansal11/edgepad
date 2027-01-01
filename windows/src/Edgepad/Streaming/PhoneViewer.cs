@@ -444,7 +444,7 @@ internal sealed class PhoneViewer : ISinkPicture, IDisposable
         shownIn.SoundOff(this);
         if (why != BluetoothSoundEnd.Closed)
         {
-            shownIn.Explain(why == BluetoothSoundEnd.NotPaired ? Strings.Window_SoundNotPaired : Strings.Window_SoundFailed);
+            shownIn.Explain(why == BluetoothSoundEnd.NotPaired ? Strings.Window_SoundNotPaired.Fill(name) : Strings.Window_SoundFailed);
         }
     }
 

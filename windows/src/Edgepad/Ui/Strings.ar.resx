@@ -1219,7 +1219,7 @@
     <value>السماح للهواتف برؤية هذه الشاشة</value>
   </data>
   <data name="Window_SoundNotPaired" xml:space="preserve">
-    <value>أقرن هذا الهاتف باللابتوب من إعدادات Bluetooth في Windows لتسمعه هنا.</value>
+    <value>أقرن {0} بهذا اللابتوب من إعدادات Bluetooth في Windows. يجب أن يكون الاسم هناك {0} أيضًا.</value>
   </data>
   <data name="Window_SoundFailed" xml:space="preserve">
     <value>تعذّر توصيل صوت الهاتف عبر Bluetooth. تأكد من تشغيل Bluetooth على الجهازين.</value>

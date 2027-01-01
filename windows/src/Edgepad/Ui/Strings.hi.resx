@@ -1219,7 +1219,7 @@
     <value>फ़ोन को यह स्क्रीन देखने दें</value>
   </data>
   <data name="Window_SoundNotPaired" xml:space="preserve">
-    <value>इसे यहाँ सुनने के लिए Windows की Bluetooth सेटिंग में इस फ़ोन को लैपटॉप से पेयर करें।</value>
+    <value>Windows की Bluetooth सेटिंग में {0} को इस लैपटॉप से पेयर करें। वहाँ भी नाम {0} होना चाहिए।</value>
   </data>
   <data name="Window_SoundFailed" xml:space="preserve">
     <value>फ़ोन की आवाज़ Bluetooth से जुड़ नहीं सकी। देखें कि दोनों पर Bluetooth चालू है।</value>
