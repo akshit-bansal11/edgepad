@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- The store build has no updater: About must not say this phone checks github.com. -->
+  <string name="about_sends">Bu sürümün kendi güncelleyicisi yok. Edindiğiniz uygulama mağazasından güncelleyin veya en yeni sürümü getedgepad.com adresinden indirin. Laptop uygulamasının nelere ve ne zaman eriştiği Edgepad’in kullandıkları bölümünde listelenir.</string>
+</resources>

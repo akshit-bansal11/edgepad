@@ -14,6 +14,7 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 - **Phone: corrections to the introduction**: Skip lines up with the cards, sideways the page dots stay in the middle, and the text on macros and corner dials matches the app.
 - **Phone: the overlay panel's Layout and 12 h / 24 h switches take the full width**, so their words can be read.
 - **Phone: the overlay panel's Colours heading shows that it opens**, and says whether it is open.
+- **Phone, app store build: Settings › About no longer says the phone checks for updates**, and says how to update instead.
 
 ## [6.0.0] - 2027-01-02
 

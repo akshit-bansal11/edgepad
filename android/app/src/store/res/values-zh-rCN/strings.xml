@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- The store build has no updater: About must not say this phone checks github.com. -->
+  <string name="about_sends">此版本没有自带的更新功能。请在获取它的应用商店中更新，或从 getedgepad.com 下载最新版本。笔记本应用会连接哪些服务、何时连接，列在“Edgepad 的用途”中。</string>
+</resources>
