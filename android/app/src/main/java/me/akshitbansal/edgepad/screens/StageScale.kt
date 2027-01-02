@@ -10,6 +10,7 @@ import kotlin.math.roundToInt
 // The screen the opening and the introduction were drawn for, and how far they may move from it.
 private const val BASE_WIDTH_DP = 360f
 private const val BASE_HEIGHT_DP = 400f
+
 // The widest screen the top row stays as drawn on: every phone is narrower.
 private const val SURFACE_WIDTH_DP = 480f
 private const val MIN_SCALE = 0.8f

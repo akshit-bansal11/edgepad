@@ -273,6 +273,7 @@ object OverlayLayoutScreen {
         private val topIcons =
             listOf(R.drawable.ic_controls, R.drawable.ic_set_keyboard, R.drawable.ic_settings, R.drawable.ic_lock)
                 .map { id -> checkNotNull(context.getDrawable(id)).mutate().apply { setTint(faded(inks.dim)) } }
+
         // As large as the trackpad draws them on this screen.
         private val rowScale = ui.context.topRowScale()
         private val strip =
