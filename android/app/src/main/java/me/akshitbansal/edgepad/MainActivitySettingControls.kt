@@ -1046,7 +1046,8 @@ private fun MainActivity.keyboardHeight(label: String): View {
     val long = maxOf(config.screenWidthDp, config.screenHeightDp).toFloat()
     val room = minOf(config.screenWidthDp, config.screenHeightDp) - Space.BAR
     val board = layoutFor(settings.keyboardSize)
-    val split = if (settings.keyboardPad) padSplit(long, room, board.width, KeyboardSize.entries.maxOf { layoutFor(it).width }) else null
+    val widest = KeyboardSize.entries.maxOf { layoutFor(it).width }
+    val split = if (settings.keyboardPad) padSplit(long, room, board.width, widest) else null
     val width = split?.takeIf { it.place == PadPlace.SIDE }?.keyboardWidth ?: long
     val rows = board.rows.size
     val limits = KeyboardHeight.limits(KeyboardHeight.default(width, room, board.width, rows), room, rows)
