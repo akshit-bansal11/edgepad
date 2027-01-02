@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- The store build has no updater: About must not say this phone checks github.com. -->
+  <string name="about_sends">このバージョンには独自のアップデート機能がありません。入手したアプリストアでアップデートするか、getedgepad.comから最新版をダウンロードしてください。ノートPCアプリが接続する先とタイミングは「Edgepadが使うもの」に記載されています。</string>
+</resources>

@@ -41,13 +41,13 @@
   </string-array>
   <string-array name="guide_anatomy_values">
     <item>Tout le milieu de l’écran. Chaque geste des doigts commence ici.</item>
-    <item>Des règles repliées dans les coins, ou deux par coin : volume, luminosité, zoom, position de lecture, changer d’appli, fréquence d’actualisation, défilement, bureaux virtuels, onglets du navigateur ou la règle Changer d’ordinateur.</item>
+    <item>Des règles dans les coins ou le long des bords : volume, luminosité, zoom, position de lecture, changer d’appli, fréquence d’actualisation, défilement, bureaux virtuels, onglets du navigateur ou la règle Changer d’ordinateur.</item>
     <item>Ce qui est en cours de lecture, puis précédent, lecture et suivant, tant qu’un lecteur est ouvert. Déplacez-le et redimensionnez-le dans Paramètres › Surcouches.</item>
     <item>Un clavier complet dont les modificateurs fonctionnent maintenus ou appuyés, derrière le bouton Commandes.</item>
     <item>Des joysticks, une croix directionnelle et des boutons en cinq modèles, ou votre propre disposition.</item>
     <item>Commandes › Annoter transforme le téléphone en stylet pour l’écran de l’ordinateur, avec six outils et huit couleurs. Disponible si l’ordinateur le permet.</item>
     <item>Commandes › Capture demande à l’ordinateur une capture d’une zone, une capture plein écran ou un enregistrement. Pour une zone, tracez-la sur le pavé sous les boutons. Disponible si l’ordinateur le permet.</item>
-    <item>Une grille de boutons qui ouvrent un programme, un fichier ou une adresse web sur l’ordinateur, derrière Commandes. Maintenez-en un pour le glisser à sa place ou le fermer quand il est ouvert ; au-delà de dix, les suivants sont sur des pages que l’on fait défiler.</item>
+    <item>Une grille de boutons qui ouvrent un programme, un fichier ou une adresse web sur l’ordinateur, derrière Commandes. Maintenez-en un pour le glisser à sa place ou le fermer quand il est ouvert ; au-delà de quinze, les suivants sont sur des pages que l’on fait défiler.</item>
   </string-array>
 
   <string name="guide_surface_kicker">4 · L’écran principal</string>
@@ -64,7 +64,7 @@
     <item>Appuyez pour un clic droit. Glissez pour faire défiler. Pincez pour zoomer.</item>
     <item>Trois doigts sur le côté pour les bureaux, vers le haut pour la vue des tâches, vers le bas pour le bureau. Quatre doigts sur le côté pour parcourir les applis ouvertes. Un appui à trois ou quatre doigts lance la recherche ou ouvre les notifications.</item>
     <item>Glissez le long d’une règle, le sens horaire augmente. Appuyez dessus pour couper le son, lancer la lecture, réinitialiser le zoom ou ouvrir la vue des tâches.</item>
-    <item>Paramètres › Règles › Coins permet de choisir chaque règle et de séparer chaque coin en deux, une sur chaque bord. Comportement des règles règle la sensibilité, la taille et le retour haptique. Pavé tactile réaffecte le reste. Le style les place dans les coins, à la verticale, à l’horizontale ou les 8. Maintenez une règle pour la modifier.</item>
+    <item>Paramètres › Règles › Coins permet de choisir chaque règle et son style : Coins, Vertical, Horizontal ou Les 8. Comportement des règles règle la sensibilité, la taille et le retour haptique. Pavé tactile réaffecte le reste. Maintenez une règle pour la modifier.</item>
   </string-array>
 
   <string name="guide_keyboard_kicker">5 · Clavier</string>

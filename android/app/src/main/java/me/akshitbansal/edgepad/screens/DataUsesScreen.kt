@@ -1,17 +1,10 @@
 package me.akshitbansal.edgepad.screens
 
-import android.os.Bundle
-import android.view.Gravity
 import android.view.View
-import android.view.accessibility.AccessibilityNodeInfo
-import android.widget.Button
 import android.widget.LinearLayout
-import me.akshitbansal.edgepad.Motion
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.Type
-import me.akshitbansal.edgepad.stateDescriptionCompat
-import me.akshitbansal.edgepad.useDelegate
 
 /**
  * Every permission the manifest declares, with the strings that say what it is for. The one list the screen draws and
@@ -80,9 +73,6 @@ object DataUses {
  * closed, so the page opens as a short list of what there is to read instead of a long wall of it.
  */
 object DataUsesScreen {
-    /** A right-pointing chevron turned this far points down. */
-    private const val TURN = 90f
-
     fun build(
         ui: Ui,
         backLabel: String,
@@ -135,7 +125,7 @@ object DataUsesScreen {
     /**
      * A section that opens and closes, closed at first. The header is a button: focusable, at least
      * [Space.TOUCH] tall, with a chevron that turns, and it says Expanded or Collapsed to a screen reader, both as its
-     * state and as the expand and collapse actions TalkBack offers. The body fades over [Motion.REVEAL], and not at
+     * state and as the expand and collapse actions TalkBack offers. The body fades over Motion.REVEAL, and not at
      * all when animations are removed or off.
      */
     private fun Column.fold(
@@ -143,98 +133,9 @@ object DataUsesScreen {
         title: String,
         fill: Column.() -> Unit,
     ) {
-        val still = !Motion.enabled()
-        val span = if (still) 0L else Motion.REVEAL
-        val body =
-            LinearLayout(ui.context).apply {
-                orientation = LinearLayout.VERTICAL
-                visibility = View.GONE
-            }
+        val body = LinearLayout(ui.context).apply { orientation = LinearLayout.VERTICAL }
         Column(ui, body).fill()
-        val chevron =
-            Glyph(ui.context, Glyph.Shape.CHEVRON_RIGHT, ui.palette.dim).apply {
-                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-            }
-        val header =
-            LinearLayout(ui.context).apply {
-                gravity = Gravity.CENTER_VERTICAL
-                minimumHeight = ui.dp(Space.TOUCH)
-                isAccessibilityHeading = true
-                addView(
-                    ui.text(title, Type.BODY, ui.palette.ink, face = Type.bold),
-                    LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f),
-                )
-                addView(chevron, LinearLayout.LayoutParams(ui.dp(Space.XL), ui.dp(Space.XL)))
-            }
-        var open = false
-
-        fun toggle() {
-            open = !open
-            val turned = if (header.layoutDirection == View.LAYOUT_DIRECTION_RTL) -TURN else TURN
-            chevron
-                .animate()
-                .rotation(if (open) turned else 0f)
-                .setDuration(span)
-                .start()
-            header.stateDescriptionCompat =
-                ui.string(if (open) R.string.annotate_menu_expanded else R.string.annotate_menu_collapsed)
-            body.animate().cancel()
-            if (open) {
-                body.alpha = if (still) 1f else 0f
-                body.visibility = View.VISIBLE
-                body
-                    .animate()
-                    .alpha(1f)
-                    .setDuration(span)
-                    .start()
-            } else if (still) {
-                body.visibility = View.GONE
-            } else {
-                body
-                    .animate()
-                    .alpha(0f)
-                    .setDuration(span)
-                    .withEndAction { body.visibility = View.GONE }
-                    .start()
-            }
-        }
-        ui.tappable(header, Space.CARD_RADIUS) { toggle() }
-        header.useDelegate(
-            object : View.AccessibilityDelegate() {
-                override fun onInitializeAccessibilityNodeInfo(
-                    host: View,
-                    info: AccessibilityNodeInfo,
-                ) {
-                    super.onInitializeAccessibilityNodeInfo(host, info)
-                    info.className = Button::class.java.name
-                    info.addAction(
-                        if (open) {
-                            AccessibilityNodeInfo.AccessibilityAction.ACTION_COLLAPSE
-                        } else {
-                            AccessibilityNodeInfo.AccessibilityAction.ACTION_EXPAND
-                        },
-                    )
-                }
-
-                override fun performAccessibilityAction(
-                    host: View,
-                    action: Int,
-                    args: Bundle?,
-                ): Boolean {
-                    val expand = AccessibilityNodeInfo.AccessibilityAction.ACTION_EXPAND.id
-                    val collapse = AccessibilityNodeInfo.AccessibilityAction.ACTION_COLLAPSE.id
-                    if ((action == expand && !open) || (action == collapse && open)) {
-                        toggle()
-                        return true
-                    }
-                    return super.performAccessibilityAction(host, action, args)
-                }
-            },
-        )
-        // After the delegate above: on Android 10 the setter wraps it (see Platform.kt), and a setter first
-        // would have its wrapper replaced here, losing the state words.
-        header.stateDescriptionCompat = ui.string(R.string.annotate_menu_collapsed)
-        add(header)
+        add(foldHeader(ui, title, Type.BODY, body))
         add(body)
     }
 

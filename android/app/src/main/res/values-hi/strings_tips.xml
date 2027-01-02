@@ -6,4 +6,5 @@
   <string name="tip_annotate">यहाँ बनाएँ। स्याही लैपटॉप पर उसी जगह दिखती है।</string>
   <string name="tip_shapes">एक ही स्ट्रोक में बनाएँ, फिर उंगली उठाएँ।</string>
   <string name="capture_to_phone">फ़ोन पर</string>
+  <string name="capture_to_phone_setting">कैप्चर इस फ़ोन में सेव करें</string>
 </resources>

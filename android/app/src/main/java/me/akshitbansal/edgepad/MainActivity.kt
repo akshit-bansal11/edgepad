@@ -16,7 +16,6 @@ import android.view.Gravity
 import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.ViewGroup
-import android.view.ViewTreeObserver
 import android.widget.FrameLayout
 import android.widget.TextView
 import me.akshitbansal.edgepad.gamepad.GamepadStore
@@ -721,7 +720,6 @@ class MainActivity :
             picker.setRtt(selected?.rtt?.median() ?: Double.NaN)
         }
         val opening = openingDue(retained != null, settings.openingVersion, getString(R.string.app_version))
-        if (opening) holdSplash()
         goTo(
             when {
                 opening -> Screen.OPENING
@@ -732,24 +730,6 @@ class MainActivity :
         )
         retained?.controlsWish?.let(::awaitControls)
         ThemeReveal.play(this, root)
-    }
-
-    /** Keeps the Android 12 launch screen up for its whole pop (760 ms, themes.xml), only on the opening's open. */
-    private fun holdSplash() {
-        // The launch screen and its logo pop are Android 12's; before that there is nothing to hold.
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
-        val decor = window.decorView
-        val until = SystemClock.uptimeMillis() + SPLASH_MS
-        decor.viewTreeObserver.addOnPreDrawListener(
-            object : ViewTreeObserver.OnPreDrawListener {
-                override fun onPreDraw(): Boolean {
-                    if (SystemClock.uptimeMillis() < until) return false
-                    decor.viewTreeObserver.removeOnPreDrawListener(this)
-                    return true
-                }
-            },
-        )
-        decor.postDelayed({ decor.invalidate() }, SPLASH_MS)
     }
 
     override fun onRetainNonConfigurationInstance(): Any =
@@ -1037,9 +1017,6 @@ class MainActivity :
     internal companion object {
         const val GITHUB_URL = "https://github.com/akshit-bansal11/edgepad"
         const val DISCORD_URL = "https://discord.gg/3TmAEYzX5"
-
-        /** The launch screen's pop, android:windowSplashScreenAnimationDuration in themes.xml. */
-        const val SPLASH_MS = 760L
 
         /**
          * Screens that show a secret (the PIN, a pairing code) or a picture of the laptop, which the app switcher would

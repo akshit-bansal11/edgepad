@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The short names that call this device a phone, on a tablet. -->
+<resources>
+  <string name="battery_this_phone">This tablet</string>
+  <string name="clip_history_from_phone">From this tablet</string>
+  <string name="second_phone_only">Tablet only</string>
+  <string name="capture_to_phone">To tablet</string>
+  <string name="display_share_phone">Show this tablet on the laptop</string>
+  <string name="display_sharing">Showing this tablet on the laptop</string>
+  <string name="phone_notify_setting">Send tablet notifications to laptop</string>
+  <string name="guide_art_phone">Tablet</string>
+  <string name="auto_lock">Lock laptop when the tablet drops</string>
+  <string name="capture_to_phone_setting">Save captures to this tablet</string>
+</resources>

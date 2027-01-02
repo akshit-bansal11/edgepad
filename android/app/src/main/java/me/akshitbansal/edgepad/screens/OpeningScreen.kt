@@ -18,6 +18,7 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import me.akshitbansal.edgepad.ALPHA_SHIFT
+import me.akshitbansal.edgepad.LogoMotion
 import me.akshitbansal.edgepad.Motion
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.RGB_MASK
@@ -33,10 +34,10 @@ fun openingDue(
 ): Boolean = !rotated && shownVersion != version
 
 /**
- * The opening screen, shown on the first launch and once after each update: the logo playing its pop over the
+ * The opening screen, shown on the first launch and once after each update: the logo drawing itself over the
  * trackpad's thin grid, the name, the version, links to the project on GitHub and to Discord, and a line saying a tap goes on. It never
- * dismisses itself. Always dark, whatever the theme: it is the logo's own stage. The name rises in at 600 ms and the
- * rest fades in at 800 ms, each over 300 ms; with the system's animations off everything is already there.
+ * dismisses itself. Always dark, whatever the theme: it is the logo's own stage. As the logo begins to fill, the name
+ * rises in and the rest fades in, each over 300 ms; with the system's animations off everything is already there.
  */
 object OpeningScreen {
     private const val LOGO_DP = 112f
@@ -47,12 +48,14 @@ object OpeningScreen {
 
     // A first greeting, not a move between places: it keeps its length.
     private const val FADE_IN_MS = 300L
-    private const val NAME_AT = 600L
-    private const val REST_AT = 800L
+
+    // The words come in as the logo begins to fill.
+    private val WORDS_AT = LogoMotion.FILL_AT_MS.toLong()
     private const val RISE_DP = 8f
     private const val BUTTON_RADIUS_DP = 24f
     private const val LINK_ICON_DP = 20f
     private const val HINT_BOTTOM_DP = 32f
+    private const val MATCH = ViewGroup.LayoutParams.MATCH_PARENT
     private const val WRAP = ViewGroup.LayoutParams.WRAP_CONTENT
 
     private val ground = Color.parseColor("#0B0C0E")
@@ -125,8 +128,13 @@ object OpeningScreen {
         onDiscord: () -> Unit,
         onContinue: () -> Unit,
     ): View {
-        val context = ui.context
-        val root = Ground(context)
+        // The grid keeps its real size, and the bar insets are pixels: both stay on the unscaled Ui.
+        val stage = ui.staged()
+        val context = stage.context
+        val root = Ground(ui.context)
+        // The logo's lines come from beyond its own bounds.
+        root.clipChildren = false
+        root.clipToPadding = false
         root.contentDescription = ui.string(R.string.opening_screen_cd, version)
         root.setOnClickListener { onContinue() }
         ui.padToBars(root)
@@ -134,15 +142,24 @@ object OpeningScreen {
         val name = label(context, ui.string(R.string.app_name), NAME_SP, ink, bold = true)
         val versionLine = label(context, ui.string(R.string.opening_version, version), SMALL_SP, grey)
         versionLine.fontFeatureSettings = "tnum"
-        val github = linkButton(ui, R.drawable.ic_github, R.string.opening_github, R.string.opening_github_cd, onGithub)
+        val github =
+            linkButton(
+                stage,
+                R.drawable.ic_github,
+                R.string.opening_github,
+                R.string.opening_github_cd,
+                onGithub,
+            )
         val discord =
             linkButton(
-                ui,
+                stage,
                 R.drawable.ic_discord,
                 R.string.opening_discord,
                 R.string.opening_discord_cd,
                 onDiscord,
             )
+        // Never under a full touch target in real dp, also where the screen scales down.
+        listOf(github, discord).forEach { it.minimumHeight = maxOf(it.minimumHeight, ui.dp(Space.TOUCH)) }
         val hint = label(context, ui.string(R.string.opening_continue), SMALL_SP, grey, announced = true)
         val sideways = context.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
 
@@ -150,21 +167,28 @@ object OpeningScreen {
             LinearLayout(context).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER_HORIZONTAL
-                addView(LogoView(context), LinearLayout.LayoutParams(ui.dp(LOGO_DP), ui.dp(LOGO_DP)))
-                addView(name, spaced(ui.dp(Space.XL)))
-                addView(versionLine, spaced(ui.dp(Space.XS)))
-                addView(github, spaced(ui.dp(Space.XL + Space.S)))
-                addView(discord, spaced(ui.dp(Space.S)))
+                clipChildren = false
+                addView(LogoView(context), LinearLayout.LayoutParams(stage.dp(LOGO_DP), stage.dp(LOGO_DP)))
+                addView(name, spaced(stage.dp(Space.XL)))
+                addView(versionLine, spaced(stage.dp(Space.XS)))
+                // One width, the wider button's: a wrapping column stretches its children to its widest.
+                val links =
+                    LinearLayout(context).apply {
+                        orientation = LinearLayout.VERTICAL
+                        addView(github, LinearLayout.LayoutParams(MATCH, WRAP))
+                        addView(discord, LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = stage.dp(Space.S) })
+                    }
+                addView(links, spaced(stage.dp(Space.XL + Space.S)))
                 // Sideways the screen is too short for the hint to sit at the bottom clear of the buttons, so it
                 // joins the column under them.
-                if (sideways) addView(hint, spaced(ui.dp(Space.L)))
+                if (sideways) addView(hint, spaced(stage.dp(Space.L)))
             }
         root.addView(column, FrameLayout.LayoutParams(WRAP, WRAP, Gravity.CENTER))
         if (!sideways) {
             root.addView(
                 hint,
                 FrameLayout.LayoutParams(WRAP, WRAP, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply {
-                    bottomMargin = ui.dp(HINT_BOTTOM_DP)
+                    bottomMargin = stage.dp(HINT_BOTTOM_DP)
                 },
             )
         }
@@ -173,10 +197,10 @@ object OpeningScreen {
         val still = !Motion.enabled()
         if (!still) {
             name.alpha = 0f
-            name.translationY = ui.dp(RISE_DP).toFloat()
+            name.translationY = stage.dp(RISE_DP).toFloat()
             // Invisible, not just clear: a button that cannot be seen must not be tappable.
             rest.forEach { it.visibility = View.INVISIBLE }
-            // Timed from the first real draw, as LogoView's pop is, never from attach: a held launch screen lets the
+            // Timed from the first real draw, as LogoView's motion is, never from attach: a held launch screen lets the
             // view attach but holds every draw, and animators started at attach would run on unseen.
             val firstDraw =
                 object : ViewTreeObserver.OnDrawListener {
@@ -195,7 +219,7 @@ object OpeningScreen {
                             .animate()
                             .alpha(1f)
                             .translationY(0f)
-                            .setStartDelay(NAME_AT)
+                            .setStartDelay(WORDS_AT)
                             .setDuration(Motion.ms(FADE_IN_MS))
                             .start()
                         rest.forEach { view ->
@@ -203,7 +227,7 @@ object OpeningScreen {
                             view
                                 .animate()
                                 .alpha(1f)
-                                .setStartDelay(REST_AT)
+                                .setStartDelay(WORDS_AT)
                                 .setDuration(Motion.ms(FADE_IN_MS))
                                 .withStartAction { view.visibility = View.VISIBLE }
                                 .start()
@@ -269,7 +293,7 @@ object OpeningScreen {
         val word = label(context, ui.string(text), SMALL_SP + 1f, ink, bold = true)
         return LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
+            gravity = Gravity.CENTER
             minimumHeight = ui.dp(Space.TOUCH)
             setPaddingRelative(ui.dp(Space.L), 0, ui.dp(Space.XL), 0)
             background = RippleDrawable(ColorStateList.valueOf(pressed), shape, null)

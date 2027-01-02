@@ -13,7 +13,6 @@
   <string name="gamepad_node_stick">Analógico</string>
   <string name="gamepad_node_button">Botão</string>
   <string name="gamepad_size">Tamanho</string>
-  <string name="dp_value">%1$d dp</string>
 
   <!-- The two buttons in the editor's options popup; short, because they sit side by side in it. -->
   <string name="gamepad_add">Adicionar</string>

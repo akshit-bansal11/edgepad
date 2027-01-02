@@ -2,4 +2,5 @@
 <resources>
     <string name="flexible_rate">Flexible Bildrate</string>
     <string name="frame_rate">Bildrate</string>
+  <string name="flexible_rate_note">Die Bildrate sinkt, wenn die Verbindung nicht mithält, und steigt dann wieder. Aus: eine feste Rate.</string>
 </resources>

@@ -37,7 +37,7 @@ internal class DeviceChip(
             maxWidth = ui.dp(CHIP_NAME_MAX_DP)
         }
     private val laptopIcon = Glyph(ui.context, Glyph.Shape.LAPTOP, ui.palette.dim)
-    private val phoneIcon = Glyph(ui.context, Glyph.Shape.PHONE, ui.palette.dim)
+    private val phoneIcon = Glyph(ui.context, ui.context.thisDeviceShape(), ui.palette.dim)
 
     val view: View
 

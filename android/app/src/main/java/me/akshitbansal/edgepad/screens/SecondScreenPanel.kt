@@ -52,7 +52,7 @@ internal class SecondScreenPanel(
     private val names =
         mapOf(
             MediaWire.MODE_LAPTOP_ONLY to (R.string.second_laptop_only to R.drawable.ic_laptop),
-            MediaWire.MODE_PHONE_ONLY to (R.string.second_phone_only to R.drawable.ic_smartphone),
+            MediaWire.MODE_PHONE_ONLY to (R.string.second_phone_only to ui.context.thisDeviceIcon()),
             MediaWire.MODE_EXTEND to (R.string.second_extend to R.drawable.ic_second_screen),
             MediaWire.MODE_DUPLICATE to (R.string.second_duplicate to R.drawable.ic_displays),
         )

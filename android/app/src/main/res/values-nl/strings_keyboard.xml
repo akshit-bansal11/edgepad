@@ -21,4 +21,5 @@
   <string name="keyboard_pad_narrow">Te smal voor een trackpad naast dit toetsenbord. Kies een kleinere indeling.</string>
   <string name="textbox_setting">Toetsenbord openen bij tekstvakken</string>
   <string name="textbox_note">Een klik in een tekstvak op de laptop opent hier je toetsenbord.</string>
+  <string name="keyboard_height">Toetsenbordhoogte</string>
 </resources>

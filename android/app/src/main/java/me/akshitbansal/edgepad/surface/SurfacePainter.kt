@@ -8,6 +8,7 @@ import android.graphics.drawable.Drawable
 import me.akshitbansal.edgepad.ALPHA_SHIFT
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.RGB_MASK
+import me.akshitbansal.edgepad.Space
 import kotlin.math.roundToInt
 
 /**
@@ -21,6 +22,7 @@ object PieceGeometry {
     /** Where each button of [TransportTiles.centres]' order lands in a transport's [TRANSPORT_RECTS] floats. */
     private val SLOT = intArrayOf(12, 4, 0, 8, 16)
     private const val PLAY_BUTTON = 2
+    private const val SIDE_HIT_UNITS = 16f
 
     /** The first style in a row, for a caller that gives no look. */
     private val ROW_LOOK = OverlayLook(Overlay.TRANSPORT, 0, 0, 1f, layout = OverlayLayout.ONE_LINE)
@@ -53,7 +55,8 @@ object PieceGeometry {
         val play = maxOf(TransportTiles.playRadius(look.style) * unit, touch)
         for (i in 0 until TransportTiles.BUTTONS) {
             if (!seeks && (i == 0 || i == TransportTiles.BUTTONS - 1)) continue
-            val half = if (i == PLAY_BUTTON) play else touch
+            // A side button drawn larger than the touch target takes taps over all of itself.
+            val half = if (i == PLAY_BUTTON) play else maxOf(touch, SIDE_HIT_UNITS * unit)
             val x = cx + centres[i * 2] * unit
             val y = cy + centres[i * 2 + 1] * unit
             rect(out, SLOT[i], x - half, y - half, x + half, y + half)
@@ -315,12 +318,15 @@ class SurfacePainter(
     ) {
         val cx = hit.centerX()
         val cy = hit.centerY()
-        if (pressed) kit.pressDisc(canvas, cx, cy, kit.dp(LOCK_TINT_DP) / 2)
+        // Sized from the touch area, which grows on a tablet.
+        val unit = hit.width() / Space.TOUCH
+        val disc = LOCK_TINT_DP * unit / 2
+        if (pressed) kit.pressDisc(canvas, cx, cy, disc)
         if (lockLit) {
             kit.fill.color = lockTint
-            canvas.drawCircle(cx, cy, kit.dp(LOCK_TINT_DP) / 2, kit.fill)
+            canvas.drawCircle(cx, cy, disc, kit.fill)
         }
-        drawIcon(canvas, if (lockLit) lockIconOn else icon, cx, cy, kit.dp(ICON_DP))
+        drawIcon(canvas, if (lockLit) lockIconOn else icon, cx, cy, ICON_DP * unit)
     }
 
     /** The battery strip, and a round-rect press fill over it while a finger is on it. */
@@ -349,6 +355,7 @@ class SurfacePainter(
         scratch: FloatArray,
         outputName: String?,
         outputIcon: Drawable?,
+        words: Boolean = true,
     ) {
         ruler.draw(
             canvas,
@@ -362,8 +369,8 @@ class SurfacePainter(
             ink,
             accent,
             kit.readable,
-            dial.label,
-            valueText,
+            if (words) dial.label else "",
+            if (words) valueText else "",
             scratch,
             if (dial.kind == DialKind.VOLUME) outputName else null,
             outputIcon,

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The short names that call this device a phone, on a tablet. -->
+<resources>
+  <string name="battery_this_phone">这台平板</string>
+  <string name="clip_history_from_phone">来自这台平板</string>
+  <string name="second_phone_only">仅平板</string>
+  <string name="capture_to_phone">发送到平板</string>
+  <string name="display_share_phone">在笔记本上显示这台平板</string>
+  <string name="display_sharing">正在笔记本上显示这台平板</string>
+  <string name="phone_notify_setting">将平板通知发送到笔记本</string>
+  <string name="guide_art_phone">平板</string>
+  <string name="auto_lock">平板断开时锁定笔记本</string>
+  <string name="capture_to_phone_setting">将截图保存到此平板</string>
+</resources>

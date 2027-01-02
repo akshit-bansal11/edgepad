@@ -13,7 +13,6 @@
   <string name="gamepad_node_stick">Стик</string>
   <string name="gamepad_node_button">Кнопка</string>
   <string name="gamepad_size">Размер</string>
-  <string name="dp_value">%1$d&#160;dp</string>
 
   <!-- The two buttons in the editor's options popup; short, because they sit side by side in it. -->
   <string name="gamepad_add">Добавить</string>

@@ -15,4 +15,5 @@
     <item quantity="many">%1$d resultados</item>
     <item quantity="other">%1$d resultados</item>
   </plurals>
+  <string name="settings_search_this_page">Buscar nesta página</string>
 </resources>

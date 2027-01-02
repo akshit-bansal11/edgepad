@@ -21,4 +21,5 @@
   <string name="keyboard_pad_narrow">الشاشة ضيقة على لوحة اللمس مع هذه اللوحة. اختر تخطيطًا أصغر.</string>
   <string name="textbox_setting">فتح لوحة المفاتيح عند مربعات النص</string>
   <string name="textbox_note">النقر على مربع نص في الحاسوب يفتح لوحة مفاتيحك هنا.</string>
+  <string name="keyboard_height">ارتفاع لوحة المفاتيح</string>
 </resources>

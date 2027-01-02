@@ -47,6 +47,8 @@ import me.akshitbansal.edgepad.protocol.Frame
 import me.akshitbansal.edgepad.readsOn
 import me.akshitbansal.edgepad.screens.Carry
 import me.akshitbansal.edgepad.screens.askText
+import me.akshitbansal.edgepad.screens.scaledBy
+import me.akshitbansal.edgepad.screens.topRowScale
 import me.akshitbansal.edgepad.stateDescriptionCompat
 import me.akshitbansal.edgepad.video.Quiet
 import java.util.IdentityHashMap
@@ -262,8 +264,12 @@ class ControlSurface(
         WidgetPainter(context, settings, ink, accent, !trackpadOnly, backdrop.isDark, backdrop.grounds)
 
     // Each media piece's own size, style and hidden parts, read once.
-    internal val nowLook = settings.overlayLook(Overlay.NOW_PLAYING)
-    internal val transportLook = settings.overlayLook(Overlay.TRANSPORT)
+    internal val storedNowLook = settings.overlayLook(Overlay.NOW_PLAYING)
+    internal val storedTransportLook = settings.overlayLook(Overlay.TRANSPORT)
+
+    // As drawn: [layoutPieces] holds each size to what the surface has room for.
+    internal var nowLook = storedNowLook
+    internal var transportLook = storedTransportLook
 
     // Everything drawn but the fingers, hints and widgets lives in one painter, so the layout editors draw the same.
     internal val surfacePainter =
@@ -555,10 +561,13 @@ class ControlSurface(
     // The two drag buttons' label, in the ink while at rest and the accent's own contrast colour while held.
     internal val dragPaint = TextPaint(captionPaint).apply { color = ink }
 
+    /** The battery strip and the top buttons are this much larger on a tablet; see [surfaceScale]. */
+    internal val rowScale = context.topRowScale()
+
     // Low is red even under a control colour the user chose, the red made for the background it is on.
     internal val strip =
         BatteryStrip(
-            context,
+            context.scaledBy(rowScale),
             ink,
             accent,
             dim,

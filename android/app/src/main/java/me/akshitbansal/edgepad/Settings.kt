@@ -17,6 +17,8 @@ import me.akshitbansal.edgepad.surface.GestureAction
 import me.akshitbansal.edgepad.surface.KeyValues
 import me.akshitbansal.edgepad.surface.MediaPiece
 import me.akshitbansal.edgepad.surface.NO_DIAL
+import me.akshitbansal.edgepad.surface.Overlay
+import me.akshitbansal.edgepad.surface.OverlayKeys
 import me.akshitbansal.edgepad.surface.OverlayLookMigration
 import me.akshitbansal.edgepad.surface.OverlayRules
 import me.akshitbansal.edgepad.surface.Perimeter
@@ -117,6 +119,17 @@ class Settings(
             val edit = prefs.edit()
             for ((key, value) in sharing) edit.putBoolean(key, value)
             edit.apply()
+        }
+        // The Seek buttons switch went: a phone that had turned it off keeps the two skips hidden, as ordinary parts.
+        if (prefs.contains(KEY_OLD_SEEK)) {
+            val key = OverlayKeys.hidden(Overlay.TRANSPORT)
+            val was = prefs.getBoolean(KEY_OLD_SEEK, true)
+            val hidden = OverlayRules.seekUpgrade(prefs.getInt(key, 0), was)
+            prefs
+                .edit()
+                .remove(KEY_OLD_SEEK)
+                .putInt(key, hidden)
+                .apply()
         }
         // One remembered laptop until the phone could hold several. One edit, so neither key changes without the other.
         prefs.getString(KEY_LAPTOP, null)?.let { old ->
@@ -367,6 +380,9 @@ class Settings(
      */
     var keyTextScale by bounded(KEY_KEY_TEXT_SCALE, DEFAULT_KEY_TEXT_SCALE, MIN_KEY_TEXT_SCALE, MAX_KEY_TEXT_SCALE)
 
+    /** The keyboard's height as a percent over or under its default, see KeyboardHeight. */
+    var keyboardHeight by pref({ prefs.getInt(KEY_KEYBOARD_HEIGHT, 0) }) { putInt(KEY_KEYBOARD_HEIGHT, it) }
+
     /** Which of the six boards the keyboard draws. */
     var keyboardSize: KeyboardSize
         get() = enum(KEY_KEYBOARD_SIZE, DEFAULT_KEYBOARD_SIZE)
@@ -482,11 +498,6 @@ class Settings(
     var theme: Theme?
         get() = prefs.getString(KEY_THEME, null)?.let { name -> Theme.entries.firstOrNull { it.name == name } }
         set(value) = prefs.edit().putString(KEY_THEME, value?.name).apply()
-
-    /** Whether the skip buttons jump by seconds, with a laptop that can seek; off, they change track. */
-    var seekBySeconds: Boolean
-        get() = prefs.getBoolean("seekBySeconds", false)
-        set(value) = prefs.edit().putBoolean("seekBySeconds", value).apply()
 
     /** Seconds the skip-back button jumps, with a laptop that can seek. */
     var seekBack: Int
@@ -614,6 +625,9 @@ class Settings(
 
     /** Whether the Controls popup's tiles carry their names. */
     var controlsLabels by flag("controlsLabels", true)
+
+    /** Whether the owner has set [controlsPerPage], which a tablet otherwise works out for itself. */
+    val controlsPerPageSet: Boolean get() = prefs.contains(KEY_CONTROLS_PER_PAGE)
 
     /** How many tiles one page of the Controls popup shows; the rest continue on more pages. */
     var controlsPerPage: Int
@@ -848,8 +862,10 @@ class Settings(
         private const val KEY_PATTERN = "pattern"
         private const val KEY_THEME = "theme"
         private const val KEY_MEDIA_SCALE = "mediaScale"
+        private const val KEY_OLD_SEEK = "seekBySeconds"
         private const val KEY_OVERLAYS_MIGRATED = "overlaysMigrated"
         private const val KEY_KEY_TEXT_SCALE = "keyTextScale"
+        private const val KEY_KEYBOARD_HEIGHT = "keyboardHeight"
         private const val KEY_KEYBOARD_SIZE = "keyboardSize"
         private const val KEY_FUNCTION_KEYS = "functionKeys"
         private const val KEY_PATTERN_SIZE = "patternSize"

@@ -160,7 +160,7 @@ class BlockedCard(
             gravity = Gravity.CENTER_VERTICAL
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
             val phone = ui.dp(PHONE_DP)
-            addView(icon(R.drawable.ic_smartphone, p.ink), LinearLayout.LayoutParams(phone, phone))
+            addView(icon(context.thisDeviceIcon(), p.ink), LinearLayout.LayoutParams(phone, phone))
 
             fun dash() =
                 addView(

@@ -23,13 +23,14 @@ import me.akshitbansal.edgepad.gamepad.Binding
 import me.akshitbansal.edgepad.gamepad.Control
 import me.akshitbansal.edgepad.gamepad.ControlGeometry
 import me.akshitbansal.edgepad.gamepad.ControlKind
+import me.akshitbansal.edgepad.gamepad.ControlSizes
 import me.akshitbansal.edgepad.gamepad.GamepadLayout
 import me.akshitbansal.edgepad.gamepad.GamepadStore
 import me.akshitbansal.edgepad.gamepad.InputNames
 import me.akshitbansal.edgepad.gamepad.layoutLabel
 import me.akshitbansal.edgepad.gamepad.layoutLabels
 import me.akshitbansal.edgepad.protocol.PadButton
-import kotlin.math.roundToInt
+import me.akshitbansal.edgepad.surface.OverlayRules
 
 /**
  * Builds the pad the player uses, on a full-size canvas with a snapping grid like [OverlayLayoutScreen]'s
@@ -42,7 +43,6 @@ import kotlin.math.roundToInt
  * exception and why it is one.
  */
 object GamepadLayoutScreen {
-    private val SIZES_DP = listOf(44, 56, 64, 80, 110, 150, 170, 200, 280)
     private const val ICON_DP = 18f
 
     /**
@@ -51,6 +51,9 @@ object GamepadLayoutScreen {
      * saved game would push Reset and Done off the bottom of it. Past this it scrolls.
      */
     private const val MAX_LIST_DP = 240f
+
+    /** What the panel holds besides that list: its title, buttons and Done. A taller screen gives the list the rest. */
+    private const val PANEL_REST_DP = 300f
 
     /** What Add control offers: a kind, what a fresh one of it drives, and what is written on it. */
     private class Addable(
@@ -182,9 +185,11 @@ object GamepadLayoutScreen {
                     )
                 }
             val wanted = names.size * (Space.TOUCH + Space.HAIR)
+            val tall = ui.context.resources.configuration.screenHeightDp
+            val room = maxOf(MAX_LIST_DP, tall - PANEL_REST_DP)
             addView(
                 list,
-                LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ui.dp(minOf(wanted, MAX_LIST_DP))),
+                LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ui.dp(minOf(wanted, room))),
             )
         }
 
@@ -481,6 +486,8 @@ object GamepadLayoutScreen {
          * — and a menu entry that would fail is worse than one that is not there.
          */
         private fun showControlMenu(control: Control) {
+            // The control as the slider last left it: every other entry must work from this one.
+            var held = control
             val ui = Ui(context)
             val column =
                 LinearLayout(context).apply {
@@ -501,9 +508,8 @@ object GamepadLayoutScreen {
             column.addView(title)
             val rows =
                 listOf(
-                    R.string.gamepad_bind to { showBindPicker(control) },
-                    R.string.gamepad_size to { showSizePicker(control) },
-                    R.string.gamepad_label to { showLabelPicker(control) },
+                    R.string.gamepad_bind to { showBindPicker(held) },
+                    R.string.gamepad_label to { showLabelPicker(held) },
                 )
             for ((name, run) in rows) {
                 val open = {
@@ -512,6 +518,13 @@ object GamepadLayoutScreen {
                 }
                 column.addView(ui.link(context.getString(name), null, open))
             }
+            column.addView(
+                sizeRows(ui, control) { size ->
+                    val next = held.copy(size = size)
+                    commit(held, next)
+                    held = next
+                },
+            )
             if (layout.controls.size > 1) {
                 val spaced =
                     LinearLayout.LayoutParams(
@@ -519,20 +532,20 @@ object GamepadLayoutScreen {
                         ViewGroup.LayoutParams.WRAP_CONTENT,
                     )
                 spaced.topMargin = ui.dp(Space.XL)
-                column.addView(deleteButton(ui, control), spaced)
+                column.addView(deleteButton(ui) { held }, spaced)
             }
             panel.showRows(this, ui, column, atEnd = control.x < HALF)
         }
 
         private fun deleteButton(
             ui: Ui,
-            control: Control,
+            control: () -> Control,
         ): View {
             val words = context.getString(R.string.gamepad_delete_control)
             val button =
                 ui.button(words, Ui.Style.DANGER) {
                     panel.dismiss()
-                    confirmDelete(control)
+                    confirmDelete(control())
                 }
             context.getDrawable(R.drawable.ic_clear)?.mutate()?.let {
                 it.setTint(ui.palette.onAccent)
@@ -551,11 +564,48 @@ object GamepadLayoutScreen {
             ) { commitLayout(layout.copy(controls = layout.controls - control)) }
         }
 
-        private fun showSizePicker(control: Control) {
-            val current = SIZES_DP.indexOf(control.size.roundToInt()).coerceAtLeast(0)
-            val labels = SIZES_DP.map { context.getString(R.string.dp_value, it) }.toTypedArray()
-            showSizePicker(this, labels, current) { which ->
-                commit(control, control.copy(size = SIZES_DP[which].toFloat()))
+        /**
+         * The Size heading and its slider, which resizes [control] on the canvas as it moves; the panel stands on the
+         * side away from the control. A size stored earlier reads as its nearest step and stays until the slider moves.
+         */
+        private fun sizeRows(
+            ui: Ui,
+            control: Control,
+            resize: (Float) -> Unit,
+        ): View {
+            val own = ControlSizes.default(control)
+            val start = ControlSizes.step(control)
+            val value = ui.text("", Type.SMALL, ui.palette.dim)
+
+            fun show(off: Float) {
+                value.text = OverlayControls.signed(ui, off)
+            }
+            show(OverlayRules.scaleAt(start) - OverlayRules.DEFAULT_SCALE)
+            val slider =
+                ui.ruler(OverlayRules.SIZE_STEPS, start) { step ->
+                    // The largest this control's shape can be and still stand on the canvas.
+                    val unit = control.copy(size = own)
+                    val wide = width / density / ControlGeometry.width(unit)
+                    val high = height / density / ControlGeometry.height(unit)
+                    val size = ControlSizes.at(control, step, own * minOf(wide, high))
+                    resize(size)
+                    show(size / own - OverlayRules.DEFAULT_SCALE)
+                }
+            slider.contentDescription = context.getString(R.string.gamepad_size)
+            val head = LinearLayout(context)
+            val name = context.getString(R.string.gamepad_size)
+            head.addView(ui.text(name, Type.VALUE, ui.palette.ink, face = Type.bold))
+            head.addView(
+                value,
+                LinearLayout
+                    .LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+                    .apply { marginStart = ui.dp(Space.S) },
+            )
+            return LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(0, ui.dp(Space.M), 0, ui.dp(Space.S))
+                addView(head)
+                addView(slider)
             }
         }
 

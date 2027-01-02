@@ -22,6 +22,7 @@
   <string name="overlay_layout">배치</string>
   <string name="overlay_layout_line">한 줄</string>
   <string name="overlay_layout_stacked">쌓기</string>
+  <string name="overlay_hours">시간 형식</string>
   <string name="overlay_hours_12">12시간</string>
   <string name="overlay_hours_24">24시간</string>
   <string name="overlay_colours">색상</string>

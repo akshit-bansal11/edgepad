@@ -107,7 +107,7 @@ class OverlayLookModelTest {
         val low = MapValues(mutableMapOf("overlay.CLOCK.fontSize" to 0.1f))
         val high = MapValues(mutableMapOf("overlay.CLOCK.fontSize" to 9f))
         val mid = MapValues(mutableMapOf("overlay.CLOCK.fontSize" to 1.15f))
-        assertEquals(0.7f, read(Overlay.CLOCK, low).fontSize, 0f)
+        assertEquals(0.6f, read(Overlay.CLOCK, low).fontSize, 0f)
         assertEquals(1.4f, read(Overlay.CLOCK, high).fontSize, 0f)
         assertEquals(1.15f, read(Overlay.CLOCK, mid).fontSize, 0f)
     }

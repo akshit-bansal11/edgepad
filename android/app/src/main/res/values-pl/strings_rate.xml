@@ -2,4 +2,5 @@
 <resources>
     <string name="flexible_rate">Elastyczna liczba klatek</string>
     <string name="frame_rate">Liczba klatek</string>
+  <string name="flexible_rate_note">Częstotliwość spada, gdy połączenie nie nadąża, a potem wraca. Wyłączone: jedna stała częstotliwość.</string>
 </resources>

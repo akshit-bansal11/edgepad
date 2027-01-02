@@ -13,7 +13,6 @@
   <string name="gamepad_node_stick">摇杆</string>
   <string name="gamepad_node_button">按钮</string>
   <string name="gamepad_size">大小</string>
-  <string name="dp_value">%1$d dp</string>
 
   <!-- The two buttons in the editor's options popup; short, because they sit side by side in it. -->
   <string name="gamepad_add">添加</string>

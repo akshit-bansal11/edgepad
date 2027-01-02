@@ -6,4 +6,5 @@
   <string name="tip_annotate">Rysuj tutaj. Tusz pojawia się na laptopie w tym samym miejscu.</string>
   <string name="tip_shapes">Narysuj jednym pociągnięciem i unieś palec.</string>
   <string name="capture_to_phone">Na telefon</string>
+  <string name="capture_to_phone_setting">Zapisuj zrzuty na tym telefonie</string>
 </resources>

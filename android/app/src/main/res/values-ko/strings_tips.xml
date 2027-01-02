@@ -6,4 +6,5 @@
   <string name="tip_annotate">여기에 그리면 노트북의 같은 위치에 잉크가 나타납니다.</string>
   <string name="tip_shapes">한 번에 그린 뒤 손가락을 떼세요.</string>
   <string name="capture_to_phone">휴대폰으로</string>
+  <string name="capture_to_phone_setting">캡처를 이 휴대전화에 저장</string>
 </resources>

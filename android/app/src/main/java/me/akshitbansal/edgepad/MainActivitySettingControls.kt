@@ -40,9 +40,12 @@ import me.akshitbansal.edgepad.screens.ControlsPlan
 import me.akshitbansal.edgepad.screens.DialFeelScreen
 import me.akshitbansal.edgepad.screens.FnMode
 import me.akshitbansal.edgepad.screens.GestureScreen
+import me.akshitbansal.edgepad.screens.KeyboardHeight
 import me.akshitbansal.edgepad.screens.KeyboardSize
 import me.akshitbansal.edgepad.screens.LaserPreview
 import me.akshitbansal.edgepad.screens.MacroGrid
+import me.akshitbansal.edgepad.screens.OverlayControls
+import me.akshitbansal.edgepad.screens.PadPlace
 import me.akshitbansal.edgepad.screens.SettingDef
 import me.akshitbansal.edgepad.screens.SettingKey
 import me.akshitbansal.edgepad.screens.StepRange
@@ -51,7 +54,9 @@ import me.akshitbansal.edgepad.screens.Tiles
 import me.akshitbansal.edgepad.screens.TipCard
 import me.akshitbansal.edgepad.screens.choices
 import me.akshitbansal.edgepad.screens.givesMore
+import me.akshitbansal.edgepad.screens.layoutFor
 import me.akshitbansal.edgepad.screens.openOver
+import me.akshitbansal.edgepad.screens.padSplit
 import me.akshitbansal.edgepad.screens.segmented
 import me.akshitbansal.edgepad.screens.segmentedFull
 import me.akshitbansal.edgepad.screens.slider
@@ -85,6 +90,7 @@ private const val PREVIEW_WIDTH_DP = 70f
 private const val PREVIEW_HEIGHT_DP = 42f
 
 private val keyTextRange = StepRange(Settings.MIN_KEY_TEXT_SCALE, Settings.MAX_KEY_TEXT_SCALE, 0.1f)
+private const val PERCENT_OF_ONE = 100f
 private val speedRange = StepRange(Settings.MIN_SPEED, Settings.MAX_SPEED, 0.1f)
 private val zoomRange = StepRange(Settings.MIN_ICON_ZOOM, Settings.MAX_ICON_ZOOM, 0.05f)
 
@@ -537,6 +543,10 @@ private fun MainActivity.settingControl(
             ) { i -> settings.keyboardSize = sizes[i] }
         }
 
+        SettingKey.KEY_HEIGHT -> {
+            keyboardHeight(label)
+        }
+
         // The keyboard shrinks the lot if any label would leave its key.
         SettingKey.KEY_TEXT -> {
             ui.slider(
@@ -659,7 +669,9 @@ private fun MainActivity.settingControl(
         }
 
         SettingKey.CONTROL_COLOUR -> {
-            AppearanceScreen.controlColor(ui, settings)
+            val rows = AppearanceScreen.controlColor(ui, settings)
+            // Named on its own page: Auto and Custom are about this colour only, not the background under it.
+            if (hooks.preview == null) rows else column(AppearanceScreen.header(ui, label), rows)
         }
 
         SettingKey.BACKGROUND -> {
@@ -1028,7 +1040,27 @@ private fun MainActivity.openControlSettings() {
     }
 }
 
-/** Steps 1 to 5, with the glow beside the slider at the size it is on. */
+/** The keyboard's height, signed percent of the default, within what this screen held sideways has room for. */
+private fun MainActivity.keyboardHeight(label: String): View {
+    val config = resources.configuration
+    val long = maxOf(config.screenWidthDp, config.screenHeightDp).toFloat()
+    val room = minOf(config.screenWidthDp, config.screenHeightDp) - Space.BAR
+    val board = layoutFor(settings.keyboardSize)
+    val widest = KeyboardSize.entries.maxOf { layoutFor(it).width }
+    val split = if (settings.keyboardPad) padSplit(long, room, board.width, widest) else null
+    val width = split?.takeIf { it.place == PadPlace.SIDE }?.keyboardWidth ?: long
+    val rows = board.rows.size
+    val limits = KeyboardHeight.limits(KeyboardHeight.default(width, room, board.width, rows), room, rows)
+    return ui.slider(
+        label,
+        KeyboardHeight.steps(limits),
+        KeyboardHeight.stepOf(settings.keyboardHeight, limits),
+        { step -> OverlayControls.signed(ui, KeyboardHeight.percentAt(step, limits) / PERCENT_OF_ONE) },
+        Tiles.KEYBOARD,
+    ) { step -> settings.keyboardHeight = KeyboardHeight.percentAt(step, limits) }
+}
+
+/** Steps 1 to 5, with the glow under the slider at the size it is on. */
 private fun MainActivity.laserSize(label: String): View {
     val preview = LaserPreview(this).apply { size = settings.laserSize }
     val slider =
@@ -1042,13 +1074,15 @@ private fun MainActivity.laserSize(label: String): View {
             settings.laserSize = LaserSizes.at(step)
             preview.size = settings.laserSize
         }
+    // The glow under the slider: beside it, the slider's value stood left of every other value.
     return LinearLayout(this).apply {
-        gravity = Gravity.BOTTOM
-        addView(slider, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        orientation = LinearLayout.VERTICAL
+        gravity = Gravity.CENTER_HORIZONTAL
+        val wide = ViewGroup.LayoutParams.MATCH_PARENT
+        addView(slider, LinearLayout.LayoutParams(wide, ViewGroup.LayoutParams.WRAP_CONTENT))
         addView(
             preview,
             LinearLayout.LayoutParams(ui.dp(PREVIEW_WIDTH_DP), ui.dp(PREVIEW_HEIGHT_DP)).apply {
-                marginStart = ui.dp(Space.M)
                 bottomMargin = ui.dp(Space.XS)
             },
         )

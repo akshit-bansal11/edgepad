@@ -14,4 +14,5 @@
     <item quantity="one">%1$d result</item>
     <item quantity="other">%1$d results</item>
   </plurals>
+  <string name="settings_search_this_page">Search this page</string>
 </resources>

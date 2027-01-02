@@ -19,4 +19,5 @@
   <string name="keyboard_pad_narrow">Bu klavyenin yanında izleme dörtgeni için yer dar. Daha küçük bir düzen seçin.</string>
   <string name="textbox_setting">Metin kutularında klavyeyi aç</string>
   <string name="textbox_note">Dizüstünde bir metin kutusuna tıklamak klavyenizi burada açar.</string>
+  <string name="keyboard_height">Klavye yüksekliği</string>
 </resources>

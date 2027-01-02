@@ -154,7 +154,7 @@ private fun Ui.deviceRow(
     onTap: () -> Unit,
 ): View {
     val slot = dp(ICON_DP)
-    val shape = if (choice.phone) Glyph.Shape.PHONE else Glyph.Shape.LAPTOP
+    val shape = if (choice.phone) context.thisDeviceShape() else Glyph.Shape.LAPTOP
     val name =
         text(choice.name, Type.BODY, palette.ink, face = if (choice.current) Type.bold else Type.face).apply {
             onLayoutSide()

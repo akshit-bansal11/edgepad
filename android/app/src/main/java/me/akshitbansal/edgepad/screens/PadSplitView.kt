@@ -14,6 +14,20 @@ internal fun padSplitView(
     gap: Int,
 ): ViewGroup = PadSplitView(context, keyboard, pad, note, units, gap)
 
+/** A keyboard that does not fill all it is given: it says how tall it would stand. */
+internal interface KeysHeight {
+    /** Whether the parent has already given it exactly its height. */
+    var fills: Boolean
+
+    fun wanted(
+        width: Int,
+        room: Int,
+    ): Int
+}
+
+/** The least a trackpad under the keys is left with. */
+private const val PAD_UNDER_LEAST_DP = 160f
+
 private class PadSplitView(
     context: Context,
     private val keyboard: View,
@@ -27,6 +41,7 @@ private class PadSplitView(
 
     private val widestUnits = KeyboardSize.entries.maxOf { layoutFor(it).width }
     private var place = PadPlace.NONE
+    private var padTop = 0
 
     init {
         addView(note)
@@ -43,6 +58,8 @@ private class PadSplitView(
         val density = resources.displayMetrics.density
         val split = padSplit(width / density, height / density, units, widestUnits)
         place = split.place
+        val keys = keyboard as? KeysHeight
+        keys?.fills = split.place == PadPlace.BELOW
         when (place) {
             PadPlace.NONE -> {
                 note.measure(exactly(width), MeasureSpec.makeMeasureSpec(height, MeasureSpec.AT_MOST))
@@ -54,11 +71,16 @@ private class PadSplitView(
                 val board = (split.keyboardWidth * density).toInt()
                 note.measure(exactly(0), exactly(0))
                 keyboard.measure(exactly(board), exactly(height))
-                pad.measure(exactly(width - board - gap), exactly(height - 2 * gap))
+                val tall = keys?.wanted(board, height) ?: height
+                pad.measure(exactly(width - board - gap), exactly(tall - 2 * gap))
+                padTop = height - tall + gap
             }
 
             PadPlace.BELOW -> {
-                val board = (split.keyboardHeight * density).toInt()
+                // The height the keys leave is the trackpad's.
+                val most = height - (PAD_UNDER_LEAST_DP * density).toInt()
+                val half = (split.keyboardHeight * density).toInt()
+                val board = keys?.wanted(width, maxOf(half, most)) ?: half
                 note.measure(exactly(0), exactly(0))
                 keyboard.measure(exactly(width), exactly(board))
                 pad.measure(exactly(width - 2 * gap), exactly(height - board - gap))
@@ -78,7 +100,7 @@ private class PadSplitView(
         note.layout(0, 0, note.measuredWidth, note.measuredHeight)
         keyboard.layout(0, top, keyboard.measuredWidth, top + keyboard.measuredHeight)
         val x = if (place == PadPlace.SIDE) keyboard.measuredWidth else gap
-        val y = if (place == PadPlace.BELOW) keyboard.measuredHeight else gap
+        val y = if (place == PadPlace.BELOW) keyboard.measuredHeight else padTop
         pad.layout(x, y, x + pad.measuredWidth, y + pad.measuredHeight)
     }
 

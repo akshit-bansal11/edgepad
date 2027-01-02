@@ -48,30 +48,29 @@ class BatteryStripTest {
     private val room = BatteryStrip.MIN_ROOM_DP
     private val floor = 9f / 13f
 
-    /** The needed text scale of two charging devices and a "+N" chip, as the strip measures them. */
+    /** The needed text scale of two devices and a "+N" chip, as the strip measures them. */
     private fun needed(
         icons: Boolean,
-        bolts: Boolean,
         text: Float,
     ): Float {
-        val chip = BatteryShape.fixedWidth(device = true, icon = icons, charging = bolts)
+        val chip = BatteryShape.fixedWidth(device = true, icon = icons)
         val fixed = 2 * chip + 2 * BatteryShape.SPACING_DP
         return BatteryShape.neededScale(fixed, text, room)
     }
 
     @Test
-    fun theBoltsGoBeforeTheIcons() {
-        // Two charging devices with 60 dp of text in 192 dp: too wide with both, fits above the floor with icons only.
-        assertTrue(StripFit.dropsIcons(needed(icons = true, bolts = true, text = 60f), floor))
-        assertFalse(StripFit.dropsIcons(needed(icons = true, bolts = false, text = 60f), floor))
+    fun theChargingMarkStaysOnItsOwnBattery() {
+        // Drawn over the body, it takes no width: a charging chip is as wide as any other and no room drops it.
+        assertTrue(BatteryShape.BOLT_H_DP > BatteryShape.BODY_H_DP)
+        assertTrue(BatteryShape.BOLT_H_DP <= BatteryStrip.HEIGHT_DP)
+        assertTrue(BatteryShape.BOLT_H_DP < BatteryShape.BODY_W_DP)
     }
 
     @Test
-    fun theWidestCaseDropsBoltsThenIconsThenShrinksTheTextInsteadOfOverflowing() {
-        // Two charging devices at 100% (36 dp of text each) and a +99 (24 dp).
+    fun theWidestCaseDropsTheIconsThenShrinksTheTextInsteadOfOverflowing() {
+        // Two devices at 100% (36 dp of text each) and a +99 (24 dp).
         val text = 2 * 36f + 24f
-        assertTrue(StripFit.dropsIcons(needed(icons = true, bolts = true, text = text), floor))
-        assertTrue(StripFit.dropsIcons(needed(icons = true, bolts = false, text = text), floor))
-        assertFalse(StripFit.dropsIcons(needed(icons = false, bolts = false, text = text), floor))
+        assertTrue(StripFit.dropsIcons(needed(icons = true, text = text), floor))
+        assertFalse(StripFit.dropsIcons(needed(icons = false, text = text), floor))
     }
 }

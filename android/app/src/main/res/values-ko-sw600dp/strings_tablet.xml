@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The short names that call this device a phone, on a tablet. -->
+<resources>
+  <string name="battery_this_phone">이 태블릿</string>
+  <string name="clip_history_from_phone">이 태블릿에서</string>
+  <string name="second_phone_only">태블릿만</string>
+  <string name="capture_to_phone">태블릿으로</string>
+  <string name="display_share_phone">이 태블릿을 노트북에 표시</string>
+  <string name="display_sharing">이 태블릿을 노트북에 표시하는 중</string>
+  <string name="phone_notify_setting">태블릿 알림을 노트북으로 보내기</string>
+  <string name="guide_art_phone">태블릿</string>
+  <string name="auto_lock">태블릿 연결이 끊기면 노트북 잠그기</string>
+  <string name="capture_to_phone_setting">캡처를 이 태블릿에 저장</string>
+</resources>

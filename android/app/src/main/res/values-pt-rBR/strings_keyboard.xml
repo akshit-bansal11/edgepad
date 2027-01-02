@@ -21,4 +21,5 @@
   <string name="keyboard_pad_narrow">Estreito demais para um trackpad ao lado deste teclado. Escolha um layout menor.</string>
   <string name="textbox_setting">Abrir o teclado em caixas de texto</string>
   <string name="textbox_note">Um clique numa caixa de texto do notebook abre o teclado aqui.</string>
+  <string name="keyboard_height">Altura do teclado</string>
 </resources>

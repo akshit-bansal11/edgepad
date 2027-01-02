@@ -109,7 +109,9 @@ object BatteryShape {
     const val NUB_W_DP = 2f
     const val NUB_H_DP = 5.5f
     const val NUB_GAP_DP = 1f
-    const val BOLT_DP = 11f
+
+    /** The charging bolt's height: a little over the body's, on which it is drawn. */
+    const val BOLT_H_DP = 12f
 
     /** Between the parts of one chip. */
     const val GAP_DP = 5f
@@ -128,12 +130,10 @@ object BatteryShape {
     fun fixedWidth(
         device: Boolean,
         icon: Boolean,
-        charging: Boolean,
     ): Float {
         if (!device) return 0f
         var width = BODY_W_DP + NUB_GAP_DP + NUB_W_DP + GAP_DP
         if (icon) width += ICON_DP + GAP_DP
-        if (charging) width += GAP_DP + BOLT_DP
         return width
     }
 

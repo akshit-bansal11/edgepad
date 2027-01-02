@@ -13,4 +13,5 @@
   <plurals name="settings_search_results">
     <item quantity="other">%1$d 条结果</item>
   </plurals>
+  <string name="settings_search_this_page">搜索本页</string>
 </resources>

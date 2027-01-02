@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- The store build has no updater: About must not say this phone checks github.com. -->
+  <string name="about_sends">This version has no updater of its own. Update it in the app store you got it from, or download the newest version from getedgepad.com. What the laptop app reaches, and when, is listed under What Edgepad uses.</string>
+</resources>

@@ -2,4 +2,5 @@
 <resources>
     <string name="flexible_rate">Frequenza fotogrammi flessibile</string>
     <string name="frame_rate">Frequenza fotogrammi</string>
+  <string name="flexible_rate_note">La frequenza scende quando la connessione non tiene il passo, poi risale. Disattivata: una frequenza fissa.</string>
 </resources>

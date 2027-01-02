@@ -100,13 +100,14 @@ internal enum class SettingKey(
     KEY_LAYOUT(R.string.keyboard_size),
     KEYBOARD_PAD(R.string.keyboard_shows, listOf(R.string.keyboard_layout_only, R.string.keyboard_layout_pad)),
     TEXT_BOX(R.string.textbox_setting),
+    KEY_HEIGHT(R.string.keyboard_height),
     KEY_TEXT(R.string.keyboard_text_size),
     GAMEPAD_EDIT(R.string.controls_gamepad, listOf(R.string.gamepad_edit)),
     ADD_FROM_LAPTOP(R.string.apps_add_from_laptop, listOf(R.string.apps_title)),
     MACRO_GRID(R.string.macros_per_page, listOf(R.string.macros_layout)),
     MACRO_LABELS(R.string.macros_labels),
     MACRO_ICON_SIZE(R.string.macros_icon_size),
-    CAPTURE_TO_PHONE(R.string.capture_to_phone),
+    CAPTURE_TO_PHONE(R.string.capture_to_phone_setting),
     PEN_COLOUR(R.string.settings_pen_colour),
     PEN_WIDTH(R.string.annotate_width),
     PEN_OPACITY(R.string.annotate_opacity),
@@ -195,7 +196,7 @@ internal object SettingsCatalogue {
             on(SettingPage.SHARING, SettingKey.PHONE_NOTIFICATIONS)
             on(SettingPage.SHARING, SettingKey.PHONE_CAMERA, card = 1)
             on(SettingPage.SHARING, SettingKey.PHONE_CONTROL, card = 1)
-            on(SettingPage.SHARING, SettingKey.FRAME_RATE, card = 2)
+            on(SettingPage.SHARING, SettingKey.FRAME_RATE, card = 2, note = R.string.flexible_rate_note)
 
             on(SettingPage.TRACKPAD, SettingKey.HOLD)
             on(SettingPage.TRACKPAD, SettingKey.GESTURES)
@@ -232,6 +233,7 @@ internal object SettingsCatalogue {
             on(SettingPage.KEYBOARD, SettingKey.KEYBOARD_PAD)
             on(SettingPage.KEYBOARD, SettingKey.FUNCTION_KEYS)
             on(SettingPage.KEYBOARD, SettingKey.KEY_LAYOUT, card = 1, head = R.string.keyboard_size)
+            on(SettingPage.KEYBOARD, SettingKey.KEY_HEIGHT, card = 2)
             on(SettingPage.KEYBOARD, SettingKey.KEY_TEXT, card = 2)
             root(SettingKey.GAMEPAD_EDIT, SettingGroup.SCREENS)
             on(SettingPage.MACROS, SettingKey.ADD_FROM_LAPTOP, note = R.string.apps_add_caption, needsLaptop = true)
@@ -464,6 +466,7 @@ internal fun givesMore(key: SettingKey): Boolean =
         SettingKey.KEY_LAYOUT,
         SettingKey.KEYBOARD_PAD,
         SettingKey.TEXT_BOX,
+        SettingKey.KEY_HEIGHT,
         SettingKey.KEY_TEXT,
         SettingKey.GAMEPAD_EDIT,
         SettingKey.ADD_FROM_LAPTOP,

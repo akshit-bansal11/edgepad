@@ -323,7 +323,7 @@ internal fun ControlSurface.drawCaption(canvas: Canvas) {
     val underButtons = dialsHidden && !locked && !trackpad.selecting
     val middle =
         if (underButtons) {
-            dp(TOP_DP) + topShift + dp(Space.TOUCH) / 2 + dp(Space.S) + halfHeight
+            (dp(TOP_DP) + dp(Space.TOUCH) / 2) * rowScale + topShift + dp(Space.S) + halfHeight
         } else {
             hintTop() - dp(CAPTION_GAP_DP) - captionPaint.textSize * Type.CAP_CENTRE
         }

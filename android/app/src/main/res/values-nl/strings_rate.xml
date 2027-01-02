@@ -2,4 +2,5 @@
 <resources>
     <string name="flexible_rate">Flexibele framesnelheid</string>
     <string name="frame_rate">Framesnelheid</string>
+  <string name="flexible_rate_note">De snelheid zakt als de verbinding het niet bijhoudt en klimt daarna weer. Uit: één vaste snelheid.</string>
 </resources>

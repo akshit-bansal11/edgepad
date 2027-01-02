@@ -1,6 +1,8 @@
 package me.akshitbansal.edgepad.screens
 
+import android.graphics.Color
 import android.graphics.drawable.BitmapDrawable
+import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
@@ -46,6 +48,9 @@ private const val EDIT_DASH_DP = 8f
  */
 private const val LABEL_SCALE = 0.08f
 private const val LABEL_MAX_SP = 18f
+
+/** The side of a picture on a tablet, before it grows with the screen: one size for all of a grid. */
+private const val TABLET_ICON_DP = 64f
 
 /**
  * A held tile, the way a launcher lifts an icon: a little larger than its cell, on a card with a shadow
@@ -389,7 +394,10 @@ class Deck(
                 height = cellHeight
             }
         }
-        val labelSp = (minOf(width, height) / metrics.density * LABEL_SCALE).coerceIn(Type.LABEL, LABEL_MAX_SP)
+        // On a tablet the name and the picture grow, as far as the top row does.
+        val grow = ui.context.topRowScale()
+        val most = LABEL_MAX_SP * grow
+        val labelSp = (minOf(width, height) / metrics.density * LABEL_SCALE).coerceIn(Type.LABEL, most)
         // One line of label, reserved for every button in the grid or for none of them, so that a row
         // holding one picture and one name does not stand at two heights.
         val one = if (bare) 0 else lineHeight(metrics, labelSp)
@@ -403,7 +411,8 @@ class Deck(
         // is sharp at the sizes this grid produces, so the cap became the thing making a big button look
         // empty rather than the thing keeping it honest.
         val box = minOf(width - pad, height - pad - line - ui.dp(Space.XS))
-        val icon = DeckLayout.iconSide(box, iconZoom, ui.dp(ICON_MIN_DP))
+        val room = if (grow > 1f) minOf(box, ui.dp(TABLET_ICON_DP * grow)) else box
+        val icon = DeckLayout.iconSide(room, iconZoom, ui.dp(ICON_MIN_DP))
         return Grid(chosen, height, labelSp, line, icon, width, bare, rows)
     }
 
@@ -860,8 +869,11 @@ class Deck(
         tile: DeckTile,
         grid: Grid,
     ) {
-        val picture = tile.picture
-        val shown = if (picture != null && !labels && !tile.named) "" else tile.label
+        // On a tablet every tile of a grid with pictures keeps a picture's room, so the names stand on one line.
+        val tablet = fixed == null && ui.context.topRowScale() > 1f
+        val blank = tablet && tiles.any { it.picture != null }
+        val picture = tile.picture ?: if (blank) ColorDrawable(Color.TRANSPARENT) else null
+        val shown = if (tile.picture != null && !labels && !tile.named) "" else tile.label
         val side = ui.dp(Space.S)
         // A list with a folder or scene keeps the line under every picture, on every page, so pictures stand level.
         val level = this.level || tiles.any { it.group }
@@ -896,7 +908,7 @@ class Deck(
         // bitmap of a fixed size, and stretched past a little over that it reads as a blur rather than as
         // an icon, so on a big tile it is never drawn larger than its own pixels, centred.
         val icon =
-            if (picture is BitmapDrawable) {
+            if (picture is BitmapDrawable && !tablet) {
                 minOf(grid.icon, picture.bitmap.width)
             } else {
                 grid.icon

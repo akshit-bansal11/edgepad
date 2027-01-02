@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- The store build has no updater: About must not say this phone checks github.com. -->
+  <string name="about_sends">Deze versie heeft geen eigen updatefunctie. Werk de app bij in de appstore waar je hem vandaan hebt, of download de nieuwste versie van getedgepad.com. Waar de laptopapp verbinding mee maakt, en wanneer, staat onder Wat Edgepad gebruikt.</string>
+</resources>

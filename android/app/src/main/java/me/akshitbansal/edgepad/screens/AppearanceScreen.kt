@@ -15,8 +15,11 @@ import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Settings
 import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.Type
+import me.akshitbansal.edgepad.overlayLook
 import me.akshitbansal.edgepad.readsOn
 import me.akshitbansal.edgepad.surface.Backdrop
+import me.akshitbansal.edgepad.surface.ClockHours
+import me.akshitbansal.edgepad.surface.Overlay
 import me.akshitbansal.edgepad.surface.SurfaceInks
 import java.util.Date
 import kotlin.math.roundToInt
@@ -309,7 +312,17 @@ object AppearanceScreen {
         private val clock = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
         private val caption = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
         private val corner = context.getString(R.string.dial_volume_short)
-        private val time = DateFormat.getTimeFormat(context).format(Date())
+
+        // In the clock overlay's own 12 or 24 h, which need not be the phone's.
+        private val time =
+            DateFormat
+                .format(
+                    DateFormat.getBestDateTimePattern(
+                        context.resources.configuration.locales[0],
+                        if (settings.overlayLook(Overlay.CLOCK).hours == ClockHours.H12) "hm" else "Hm",
+                    ),
+                    Date(),
+                ).toString()
 
         init {
             contentDescription = context.getString(R.string.background_preview_description)

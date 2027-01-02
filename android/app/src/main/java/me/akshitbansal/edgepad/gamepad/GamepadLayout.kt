@@ -2,6 +2,7 @@ package me.akshitbansal.edgepad.gamepad
 
 import me.akshitbansal.edgepad.protocol.PadButton
 import me.akshitbansal.edgepad.protocol.PadStatus
+import me.akshitbansal.edgepad.screens.surfaceScale
 
 /** What shape a control draws as and how its keys are pressed. */
 enum class ControlKind {
@@ -225,7 +226,9 @@ data class GamepadLayout(
         height: Float,
     ): GamepadLayout {
         if (this !in presets || (name != XBOX && name != XBOX_KEYS)) return this
-        val scale = minOf(1f, width / DRAWN_WIDTH_DP, height / DRAWN_HEIGHT_DP)
+        // A tablet grows them, as far as the top row grows and no further than the drawn screen stretches.
+        val most = surfaceScale(minOf(width, height))
+        val scale = minOf(most, width / DRAWN_WIDTH_DP, height / DRAWN_HEIGHT_DP)
         return copy(controls = controls.map { it.copy(size = maxOf(it.size * scale, MIN_SIZE_DP)) })
     }
 

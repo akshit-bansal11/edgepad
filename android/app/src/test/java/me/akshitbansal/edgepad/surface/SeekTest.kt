@@ -13,16 +13,15 @@ class SeekTest {
     }
 
     @Test
-    fun seekingNeedsTheSwitchTheLaptopAndATimeline() {
-        assertTrue(Seek.active(enabled = true, laptopSeeks = true, timeline = true))
-        assertFalse(Seek.active(enabled = true, laptopSeeks = false, timeline = true))
-        assertFalse(Seek.active(enabled = false, laptopSeeks = true, timeline = true))
+    fun seekingNeedsTheLaptopAndATimeline() {
+        assertTrue(Seek.active(laptopSeeks = true, timeline = true))
+        assertFalse(Seek.active(laptopSeeks = false, timeline = true))
     }
 
     @Test
     fun mediaWithNoTimelineShowsNoSeekButtons() {
-        // VLC 3 sends no TEXT 2: the switch is on and the laptop seeks, but there is nothing to seek in.
-        assertFalse(Seek.active(enabled = true, laptopSeeks = true, timeline = false))
+        // VLC 3 sends no TEXT 2: the laptop seeks, but there is nothing to seek in.
+        assertFalse(Seek.active(laptopSeeks = true, timeline = false))
     }
 
     @Test

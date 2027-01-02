@@ -13,7 +13,6 @@
   <string name="gamepad_node_stick">Çubuk</string>
   <string name="gamepad_node_button">Düğme</string>
   <string name="gamepad_size">Boyut</string>
-  <string name="dp_value">%1$d dp</string>
 
   <string name="gamepad_add">Ekle</string>
   <string name="gamepad_restore">Geri yükle: %1$s</string>

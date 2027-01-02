@@ -29,6 +29,12 @@ class Tile(
 
 /** Every settings row's icon, so a row's icon is named once and a page cannot drift from the page it came from. */
 object Tiles {
+    // The Power page.
+    val POWER_LOCK = Tile(R.drawable.ic_lock, Tone.BLUE)
+    val POWER_SLEEP = Tile(R.drawable.ic_set_moon, Tone.PURPLE, R.drawable.ic_set_moon_fill)
+    val POWER_RESTART = Tile(R.drawable.ic_refresh_cw, Tone.ORANGE)
+    val POWER_SHUT_DOWN = Tile(R.drawable.ic_power, Tone.ORANGE)
+
     // The top level of Settings.
     val DEVICES = Tile(R.drawable.ic_laptop, Tone.BLUE, R.drawable.ic_laptop_fill)
     val CONNECTION = Tile(R.drawable.ic_set_link, Tone.GREEN)

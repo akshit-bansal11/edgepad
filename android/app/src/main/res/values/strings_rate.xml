@@ -4,4 +4,5 @@
     <string name="frame_rate">Frame rate</string>
     <string name="frame_rate_value" translatable="false">%1$d fps</string>
     <string name="display_readout" translatable="false">%1$d ms · %2$d/%3$d fps</string>
+  <string name="flexible_rate_note">The rate drops when the connection cannot keep up, then climbs back. Off: one fixed rate.</string>
 </resources>

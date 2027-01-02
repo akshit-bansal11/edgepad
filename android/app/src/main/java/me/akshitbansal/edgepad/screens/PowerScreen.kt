@@ -84,14 +84,14 @@ object PowerScreen {
             add(ui.button(ui.string(R.string.power_cancel), Ui.Style.OUTLINED) { send(ActionId.POWER_CANCEL) }, Space.M)
         }
         card(if (power != null) Space.XL else 0f) {
-            action(ui, R.string.power_lock) { send(ActionId.LOCK) }
+            action(ui, R.string.power_lock, Tiles.POWER_LOCK) { send(ActionId.LOCK) }
             if (Feature.SLEEP in features) {
                 hairline()
-                action(ui, R.string.power_sleep) { send(ActionId.SLEEP) }
+                action(ui, R.string.power_sleep, Tiles.POWER_SLEEP) { send(ActionId.SLEEP) }
             }
             if (Feature.HIBERNATE in features) {
                 hairline()
-                action(ui, R.string.power_hibernate) { send(ActionId.HIBERNATE) }
+                action(ui, R.string.power_hibernate, Tiles.POWER_SLEEP) { send(ActionId.HIBERNATE) }
             }
         }
         val restart = Feature.RESTART in features
@@ -99,9 +99,13 @@ object PowerScreen {
         if (restart || shutDown) {
             // A gap, so a tap that means "sleep" cannot land on a row that ends the session.
             card(Space.XL) {
-                if (restart) asked(ui, R.string.power_restart, laptopName) { send(ActionId.RESTART) }
+                if (restart) {
+                    asked(ui, R.string.power_restart, Tiles.POWER_RESTART, laptopName) { send(ActionId.RESTART) }
+                }
                 if (restart && shutDown) hairline()
-                if (shutDown) asked(ui, R.string.power_shut_down, laptopName) { send(ActionId.SHUT_DOWN) }
+                if (shutDown) {
+                    asked(ui, R.string.power_shut_down, Tiles.POWER_SHUT_DOWN, laptopName) { send(ActionId.SHUT_DOWN) }
+                }
             }
         }
         return countdown
@@ -121,10 +125,13 @@ object PowerScreen {
     private fun Column.asked(
         ui: Ui,
         label: Int,
+        tile: Tile,
         laptopName: String,
         onTap: () -> Unit,
     ) {
-        val row = ui.row(ui.text(ui.string(label), Type.BODY, ui.palette.danger))
+        val words = ui.tiledLabel(ui.string(label), tile)
+        (words.getChildAt(1) as TextView).setTextColor(ui.palette.danger)
+        val row = ui.row(words)
         ui.tappable(row) {
             val name = ui.string(label)
             ui.confirm(row, name, ui.string(R.string.power_confirm, laptopName), name, onConfirm = onTap)
@@ -135,9 +142,10 @@ object PowerScreen {
     private fun Column.action(
         ui: Ui,
         label: Int,
+        tile: Tile,
         onTap: () -> Unit,
     ) {
-        val row = ui.row(ui.text(ui.string(label), Type.BODY, ui.palette.ink))
+        val row = ui.row(ui.tiledLabel(ui.string(label), tile))
         ui.tappable(row, onTap)
         add(row)
     }

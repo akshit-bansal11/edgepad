@@ -13,4 +13,5 @@
   <plurals name="settings_search_results">
     <item quantity="other">%1$d件</item>
   </plurals>
+  <string name="settings_search_this_page">このページを検索</string>
 </resources>

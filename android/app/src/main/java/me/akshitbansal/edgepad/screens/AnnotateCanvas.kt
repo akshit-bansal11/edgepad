@@ -14,6 +14,7 @@ import android.view.View
 import me.akshitbansal.edgepad.LaserSizes
 import me.akshitbansal.edgepad.OPAQUE
 import me.akshitbansal.edgepad.Palette
+import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.excludeSystemGestures
 import me.akshitbansal.edgepad.protocol.Frame
 import me.akshitbansal.edgepad.surface.Letterbox
@@ -34,7 +35,7 @@ class AnnotateCanvas(
     private val screenSize: () -> Pair<Int, Int>?,
     private val send: (Frame) -> Unit,
     /** The Presenter's laser pad: a dot under the finger, as the laptop draws it, and no stroke (owner, 2026-11-18). */
-    laser: Boolean = false,
+    private val laser: Boolean = false,
 ) : View(context) {
     /** Android lint requires a (Context) constructor on every custom View; nothing inflates this one. */
     constructor(context: Context) : this(context, Strokes(), { null }, {})
@@ -222,6 +223,8 @@ class AnnotateCanvas(
 
     private fun box(): Letterbox? {
         val (w, h) = screenSize() ?: return null
+        // The Presenter's pad fills the space it has: its edges are the laptop's edges, so pointing stays exact.
+        if (laser) return Letterbox.of(0f, 0f, width.toFloat(), height.toFloat())
         return Letterbox.fit(width.toFloat(), height.toFloat(), w, h)
     }
 
@@ -241,12 +244,14 @@ class AnnotateCanvas(
         keepCacheFor(box)
         paint.style = Paint.Style.FILL
         paint.color = palette.card
-        canvas.drawRect(box.left, box.top, box.left + box.width, box.top + box.height, paint)
+        // The Presenter's pad is rounded as the buttons beside it are.
+        val round = if (laser) Space.CARD_RADIUS * resources.displayMetrics.density else 0f
+        canvas.drawRoundRect(box.left, box.top, box.left + box.width, box.top + box.height, round, round, paint)
         // A frame, so the pad reads as the laptop's screen and not as an empty dark rectangle (UX-38).
         paint.style = Paint.Style.STROKE
         paint.strokeWidth = resources.displayMetrics.density * 2f
         paint.color = palette.line
-        canvas.drawRect(box.left, box.top, box.left + box.width, box.top + box.height, paint)
+        canvas.drawRoundRect(box.left, box.top, box.left + box.width, box.top + box.height, round, round, paint)
         canvas.save()
         canvas.clipRect(box.left, box.top, box.left + box.width, box.top + box.height)
         peek?.let {

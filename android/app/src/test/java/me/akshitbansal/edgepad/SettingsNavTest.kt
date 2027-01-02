@@ -123,6 +123,17 @@ class SettingsNavTest {
     }
 
     @Test
+    fun theLayoutEditorLeadsBackToWhereItWasOpenedFromThisTime() {
+        // From the gamepad's own gear, and out again.
+        val gear = childFromAfter(Screen.GAMEPAD, Screen.GAMEPAD_LAYOUT)
+        assertEquals(Screen.GAMEPAD, pageBackTo(Screen.GAMEPAD_LAYOUT, gear, null, Screen.GAMEPAD, connected = true))
+        assertEquals(null, childFromAfter(gear, Screen.GAMEPAD))
+        // Then from Settings, opened from the trackpad.
+        val row = childFromAfter(Screen.SETTINGS, Screen.GAMEPAD_LAYOUT)
+        assertEquals(Screen.SETTINGS, pageBackTo(Screen.GAMEPAD_LAYOUT, row, null, Screen.SURFACE, connected = true))
+    }
+
+    @Test
     fun everyPageLeadsBackUpToSettings() {
         SettingPage.entries.forEach { page ->
             var at = screenOf(page)

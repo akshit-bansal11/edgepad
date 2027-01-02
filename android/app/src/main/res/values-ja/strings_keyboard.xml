@@ -21,4 +21,5 @@
   <string name="keyboard_pad_narrow">このキーボードの横にトラックパッドを置くには幅が足りません。小さいレイアウトを選んでください。</string>
   <string name="textbox_setting">テキストボックスでキーボードを開く</string>
   <string name="textbox_note">ノートPCのテキストボックスをクリックすると、ここでキーボードが開きます。</string>
+  <string name="keyboard_height">キーボードの高さ</string>
 </resources>

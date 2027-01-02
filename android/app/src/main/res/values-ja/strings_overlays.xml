@@ -22,6 +22,7 @@
   <string name="overlay_layout">レイアウト</string>
   <string name="overlay_layout_line">1行</string>
   <string name="overlay_layout_stacked">積み重ね</string>
+  <string name="overlay_hours">時刻の形式</string>
   <string name="overlay_hours_12">12時間</string>
   <string name="overlay_hours_24">24時間</string>
   <string name="overlay_colours">色</string>

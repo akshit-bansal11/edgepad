@@ -21,4 +21,5 @@
   <string name="keyboard_pad_narrow">Too narrow for a trackpad beside this keyboard. Choose a smaller layout.</string>
   <string name="textbox_setting">Open the keyboard on text boxes</string>
   <string name="textbox_note">A click on a text box on the laptop opens your keyboard here.</string>
+  <string name="keyboard_height">Keyboard height</string>
 </resources>

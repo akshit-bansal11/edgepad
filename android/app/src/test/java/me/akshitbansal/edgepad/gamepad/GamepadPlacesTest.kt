@@ -10,8 +10,10 @@ import kotlin.math.hypot
 class GamepadPlacesTest {
     private val round = setOf(ControlKind.BUTTON, ControlKind.STICK)
 
-    /** Sideways phones from 16:9 to 21:9, in dp. */
-    private val screens = listOf(640f to 360f, 720f to 360f, 780f to 360f, 840f to 360f, 914f to 411f, 960f to 411f)
+    /** Sideways phones from 16:9 to 21:9, then tablets, in dp. */
+    private val screens =
+        listOf(640f to 360f, 720f to 360f, 780f to 360f, 840f to 360f, 914f to 411f, 960f to 411f) +
+            listOf(960f to 600f, 1280f to 800f, 1333f to 800f)
 
     @Test
     fun theControllerAndShooterLayoutsStayOnTheScreenWithoutOverlaps() {
