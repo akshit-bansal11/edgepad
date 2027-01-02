@@ -56,7 +56,12 @@
     ctx.fillStyle = g;
     rr(ctx, 170, 170, 940, 440, 14);
     ctx.fill();
-    const bob = Math.sin(s * 2.2) * 6;
+    const bob = Math.sin(s * 4) * 16;
+    // a waving hand
+    ctx.fillStyle = '#C9CBD1';
+    ctx.beginPath();
+    ctx.arc(880 + Math.sin(s * 7) * 40, 360 + Math.abs(Math.cos(s * 7)) * 14, 42, 0, PI * 2);
+    ctx.fill();
     ctx.fillStyle = '#C9CBD1';
     ctx.beginPath();
     ctx.arc(640, 330 + bob, 80, 0, PI * 2);
@@ -99,8 +104,8 @@
 
   // ---- the hero: one corner dial (the mark's geometry: arc radius r, ticks from 1.47 r to 2.28 r about its pivot) ----
   const ANGLE = { tl: 0, tr: PI / 2, br: PI, bl: PI * 1.5 };
-  const dial = (x, y, r, corner, o = {}) => ({ x, y, r, a0: ANGLE[corner], a1: ANGLE[corner] + PI / 2, w: r * 0.13, o: 1, tk: 1, rot: 0, ...o });
-  const ring = (x, y, r, sweep, o = {}) => ({ x, y, r, a0: -PI / 2, a1: -PI / 2 + PI * 2 * sweep, w: 12, o: 1, tk: 0, rot: 0, ...o });
+  const dial = (x, y, r, corner, o = {}) => ({ x, y, r, a0: ANGLE[corner], a1: ANGLE[corner] + PI / 2, w: r * 0.09, o: 1, tk: 1, rot: 0, t0: 1.14, t1: 1.38, ...o });
+  const ring = (x, y, r, sweep, o = {}) => ({ x, y, r, a0: -PI / 2, a1: -PI / 2 + PI * 2 * sweep, w: 12, o: 1, tk: 0, rot: 0, t0: 1.14, t1: 1.38, ...o });
   // an arc from p to q bulging by `bulge` of the chord
   function bridge(p, q, bulge, o = {}) {
     const dx = q[0] - p[0], dy = q[1] - p[1], c = Math.hypot(dx, dy), h = c * Math.abs(bulge), r = (c * c) / (8 * h) + h / 2;
@@ -109,7 +114,7 @@
     let a0 = Math.atan2(p[1] - y, p[0] - x), a1 = Math.atan2(q[1] - y, q[0] - x);
     while (a1 - a0 > PI) a1 -= PI * 2;
     while (a0 - a1 > PI) a1 += PI * 2;
-    return { x, y, r, a0, a1, w: 12, o: 1, tk: 0, rot: 0, ...o };
+    return { x, y, r, a0, a1, w: 12, o: 1, tk: 0, rot: 0, t0: 1.14, t1: 1.38, ...o };
   }
   const bridgeAt = (a, k) => {
     const t = lerp(a.a0, a.a1, clamp(k));
@@ -138,8 +143,8 @@
         ctx.strokeStyle = needle ? BLUE : INK;
         ctx.globalAlpha = a.o * a.tk;
         ctx.beginPath();
-        ctx.moveTo(a.x + Math.cos(t) * a.r * 1.47, a.y + Math.sin(t) * a.r * 1.47);
-        ctx.lineTo(a.x + Math.cos(t) * a.r * 2.05, a.y + Math.sin(t) * a.r * 2.05);
+        ctx.moveTo(a.x + Math.cos(t) * a.r * a.t0, a.y + Math.sin(t) * a.r * a.t0);
+        ctx.lineTo(a.x + Math.cos(t) * a.r * a.t1, a.y + Math.sin(t) * a.r * a.t1);
         ctx.stroke();
       }
     }
@@ -190,6 +195,9 @@
     const b = phoneBox(at);
     return [[b.x, b.y, 'br'], [b.x + b.w, b.y, 'bl'], [b.x + b.w, b.y + b.h, 'tl'], [b.x, b.y + b.h, 'tr']].map(([x, y, q]) => dial(x, y, b.sh * r, q, o));
   };
+  // the arc from the phone to the laptop: upright it bows out to the right of both, clear of the close-up
+  const link = (l, on, to, bulge) =>
+    TALL ? bridge([862, l.clip ? l.clip[1] + 4 : onPhone(l.ph, 400, 0)[1]], onLap(l.lap, 1180, 560), 0.22) : bridge(onPhone(l.ph, ...on), onLap(l.lap, ...to), bulge);
   const VOLS = [32, 40, 48, 54, 60, 66, 72, 76];
   const volAt = (lb) => VOLS[clamp(Math.floor((lb - 0.5) * 2), 0, VOLS.length - 1)];
   const MEDIA = (lb, from) => ({ a: 1, playing: lb >= from, time: lb >= from ? `3:${String(12 + Math.floor((lb - from) * B)).padStart(2, '0')}` : '3:12' });
@@ -203,7 +211,7 @@
       sofa: true,
       phone: (ctx) => EP6.surface(ctx, { vol: 32, media: { a: 1, playing: true } }),
       laptop: (ctx, c) => lap(ctx, 'video', c.s, { pos: 0.2 + c.s * 0.03 }),
-      arc: (l, c) => four([cornerDial(l.ph, 'tl', 0.24, { rot: c.lb * 0.125 })]),
+      arc: (l, c) => four([cornerDial(l.ph, 'tl', 0.27, { rot: c.lb * 0.125 })]),
     },
     volume: {
       at: () => close(PHONE(), [0, 0, 400, 270]),
@@ -212,7 +220,7 @@
         lap(ctx, 'video', c.s, { pos: 0.3 + c.s * 0.02 });
         volumeCard(ctx, volAt(c.lb));
       },
-      arc: (l, c) => four([cornerDial(l.ph, 'tl', 0.22, { rot: Math.floor(c.lb * 2) * 0.0625 * (c.lb < 4.5 ? 1 : 0) + (c.lb < 4.5 ? 0 : 0.25) })]),
+      arc: (l, c) => four([cornerDial(l.ph, 'tl', 0.28, { rot: Math.floor(c.lb * 2) * 0.0625 * (c.lb < 4.5 ? 1 : 0) + (c.lb < 4.5 ? 0 : 0.25) })]),
     },
     corners: {
       at: PHONE,
@@ -224,10 +232,10 @@
         }
       },
       laptop: (ctx, c) => lap(ctx, 'desktop', c.s, {}),
-      arc: (l, c) => ['tl', 'tr', 'br', 'bl'].map((k, i) => cornerDial(l.ph, k, 0.2, { o: c.lb >= 5 ? 0.25 : clamp((c.lb - i) * 4 + 1) * (i <= c.lb + 0.25 ? 1 : 0), rot: c.lb * 0.125, tk: c.lb >= 5 ? 0 : 1 })),
+      arc: (l, c) => ['tl', 'tr', 'br', 'bl'].map((k, i) => cornerDial(l.ph, k, 0.24, { o: c.lb >= 5 ? 0.25 : clamp((c.lb - i) * 4 + 1) * (i <= c.lb + 0.25 ? 1 : 0), rot: c.lb * 0.125, tk: c.lb >= 5 ? 0 : 1 })),
     },
     trackpad: {
-      at: () => close(STD(), [190, 100, 420, 250]),
+      at: () => close(STD(), [200, 130, 400, 230]),
       phone: (ctx, c) => {
         const f = c.lb < 2.5 ? path2([[250, 250], [470, 140]], easeOut(c.lb / 2)) : c.lb < 3 ? null : path2([[470, 140], [400, 315]], ease((c.lb - 3) / 1));
         EP6.surface(ctx, { media: MEDIA(c.lb, 4), finger: c.lb < 5 ? f : null });
@@ -236,7 +244,7 @@
         if (c.lb < 2) lap(ctx, 'desktop', c.s, { pointer: { x: lerp(0.3, 0.62, easeOut(c.lb / 2)), y: lerp(0.75, 0.42, easeOut(c.lb / 2)) } });
         else lap(ctx, 'video', c.s, { pos: 0.25 + Math.max(0, c.lb - 4) * 0.02 });
       },
-      arc: (l) => four([bridge(onPhone(l.ph, 400, 10), onLap(l.lap, 900, 760), 0.16)]),
+      arc: (l) => four([link(l, [400, 10], [900, 760], 0.16)]),
     },
     keyboard: {
       at: () => close(STD(), [125, 60, 550, 300]),
@@ -251,7 +259,7 @@
         const n = clamp(Math.floor((c.lb - t.start) / t.step) + 1, 0, t.text.length);
         lap(ctx, 'notes', c.s, { text: t.text.slice(0, n), caret: true });
       },
-      arc: (l, c) => four([bridge(onPhone(l.ph, 60, 8), onLap(l.lap, 140, 700), -0.14, { w: 12 })]),
+      arc: (l) => four([link(l, [60, 8], [140, 700], -0.14)]),
     },
     controls: {
       at: PHONE,
@@ -284,7 +292,7 @@
       },
     },
     stats: {
-      at: () => close(STD(), [430, 70, 370, 250]),
+      at: () => close(STD(), [480, 70, 320, 270]),
       phone: (ctx, c) => EP6.surface(ctx, { stats: 0.001 + ease(c.lb / 4), vol: 76 }),
       laptop: (ctx, c) => lap(ctx, 'editor', c.s, {}),
       arc: (l, c) => {
@@ -315,7 +323,7 @@
       arc: (l, c) => {
         const b = phoneBox(l.ph);
         const k = seg(c.lb, 0, 15);
-        const a = bridge([b.x + 40, b.y - 18], [b.x + b.w - 40, b.y - 18], 0.07, { w: 14 });
+        const a = bridge([b.x + 40, b.y - 22], [b.x + b.w - 40, b.y - 22], -0.04, { w: 14 });
         return four([{ ...a, a1: lerp(a.a0, a.a1, Math.max(0.02, k)) }]);
       },
     },
@@ -326,7 +334,7 @@
       arc: (l, c) => four([cornerDial(l.ph, 'tr', 0.2, { rot: c.lb * 0.25 })]),
     },
     send: {
-      at: () => close(STD(), [220, 60, 580, 300]),
+      at: () => close(STD(), [200, 90, 600, 270]),
       phone: (ctx, c) => {
         if (c.lb < 4) {
           onSurface(ctx, () => S.clipboard(ctx, 800, 360, PAL, c.s, { rows: [{ text: 'see you at eight', src: 'laptop', age: 'Just now' }] }));
@@ -341,7 +349,7 @@
           if (c.lb >= 6) filePage(ctx, 640, 420, 1.4, 'holiday-plan.pdf');
         }
       },
-      arc: (l) => four([bridge(onPhone(l.ph, 400, 10), onLap(l.lap, 640, 560), 0.22)]),
+      arc: (l) => four([link(l, [400, 10], [640, 560], 0.22)]),
       over: (ctx, c, arcs) => {
         if (c.lb >= 4 && c.lb < 6) filePage(ctx, ...bridgeAt(arcs[0], ease(seg(c.lb, 4, 6))), 1.1);
       },
@@ -394,18 +402,18 @@
         const [x, y, h] = l.back;
         const lx = x, ly = y - h / 2 + h * 0.17;
         const k = easeOut(c.lb / 2);
-        return [1, 1.55].map((m, i) => ring(lx, ly, h * 0.085 * m, k, { w: i ? 5 : 10 })).concat([{ ...ring(lx, ly, 1, 1), o: 0 }, { ...ring(lx, ly, 1, 1), o: 0 }]);
+        return [1, 1.55].map((m, i) => ring(lx, ly, h * 0.085 * m, k * 0.82, { w: i ? 5 : 10, a0: c.lb * (i ? -0.9 : 1.3), a1: c.lb * (i ? -0.9 : 1.3) + PI * 2 * 0.82 * k })).concat([{ ...ring(lx, ly, 1, 1), o: 0 }, { ...ring(lx, ly, 1, 1), o: 0 }]);
       },
     },
     gamepads: {
-      at: () => ({ lap: L([540, 720, 720], [960, 500, 800]), ph: L([540, 1130, 640], [430, 885, 600]), ph2: L([540, 1440, 640], [1490, 885, 600]) }),
+      at: () => ({ lap: L([540, 780, 580], [960, 500, 800]), ph: L([540, 1155, 600], [430, 885, 600]), ph2: L([540, 1450, 600], [1490, 885, 600]) }),
       phone: (ctx, c) => pad(ctx, c.s),
       phone2: (ctx, c) => pad(ctx, c.s + 1.3),
       laptop: (ctx, c) => race(ctx, c.s),
       arc: (l, c) => [cornerDial(l.ph, 'tl', 0.24, { rot: c.lb * 0.25 }), cornerDial(l.ph2, 'br', 0.24, { rot: -c.lb * 0.25 })].concat(four([ring(0, 0, 1, 1)]).slice(2).map((a) => ({ ...a, o: 0 }))),
     },
     dials: {
-      at: () => ({ ph: L([540, 1060, 776], [960, 660, 1300]) }),
+      at: () => close({ ph: L([540, 1060, 776], [960, 660, 1300]) }, [175, 130, 450, 225]),
       phone: (ctx, c) => {
         const style = clamp(Math.floor(c.lb / 2), 0, 3);
         EP6.corners(ctx, { style, slide: style - (style ? 1 - ease((c.lb - style * 2) / 0.25) : 0) });
@@ -414,10 +422,12 @@
     },
     end: {
       at: () => ({}),
-      arc: () => {
+      arc: (l, c) => {
         const m = markBox();
         const k = m.size / 1024;
-        return four([dial(m.x + 881.8 * k, m.y + 881.8 * k, 288 * k, 'br', { w: 88 * k })]);
+        // the dial becomes the mark; two large ones keep turning at the corners of the frame
+        const far = { o: 0.3, w: 16, rot: c.lb * 0.2 };
+        return four([dial(m.x + 881.8 * k, m.y + 881.8 * k, 288 * k, 'br', { w: 88 * k, t0: 1.47, t1: 2.28 }), dial(0, H, H * 0.22, 'tr', { ...far, a0: -PI / 2, a1: 0 }), dial(W, 0, H * 0.22, 'bl', far)]);
       },
       over: (ctx, c) => {
         const m = markBox();
@@ -457,6 +467,7 @@
   }, []);
   const HEADS = list.flatMap((s) => s.data.head.map(([b, str]) => ({ beat: s.from + b, words: words(str), scene: s })));
   function drawHead(ctx, beat) {
+    let noteLines = 1;
     HEADS.forEach((h, n) => {
       const next = HEADS[n + 1];
       const start = h.beat === 0 ? -1 : h.beat - 0.5;
@@ -483,6 +494,7 @@
       };
       let lines = wrap();
       while (lines.length > (TALL ? 2 : 1) && size > 58) (size -= 4), (lines = wrap());
+      noteLines = lines.length;
       const out = next && !grows ? 1 - seg(beat, next.beat - 0.55, next.beat - 0.25) : 1;
       lines.forEach((line, li) => {
         const total = line.reduce((sum, [w]) => sum + width(w), 0) + space() * (line.length - 1);
@@ -501,7 +513,7 @@
     const cur = list.find((s) => beat < s.from + s.len) || list[list.length - 1];
     if (cur.data.note) {
       const a = ease(seg(beat, cur.from + (cur.from ? 0.5 : -1), cur.from + (cur.from ? 1 : 0))) * (1 - seg(beat, cur.from + cur.len - 0.4, cur.from + cur.len - 0.1));
-      const y = TALL ? HEAD.y + HEAD.size * HEAD.lead + 62 : HEAD.y + 70;
+      const y = TALL ? HEAD.y + HEAD.size * HEAD.lead * (noteLines - 1) + 70 : HEAD.y + 70;
       text(ctx, cur.data.note, W / 2, y, { size: TALL ? 36 : 34, w: 'Bold', color: GREY, align: 'center', a });
     }
   }
@@ -592,7 +604,7 @@
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, W, H);
     ctx.fillStyle = 'rgba(242,243,245,0.07)';
-    const step = 72, drift = (beat * 3) % step;
+    const step = 72, drift = (beat * 14) % step;
     for (let x = -step + drift; x < W + step; x += step) for (let y = -step + drift * 0.5; y < H + step; y += step) ctx.fillRect(x, y, 3, 3);
   }
   function sofa(ctx, alpha) {
@@ -640,7 +652,7 @@
     // camera: a slow push over the scene, and one kick on the drop
     const live = next && p >= 1 ? next : cur;
     const lb = beat - live.from;
-    let zoom = 1 + 0.022 * clamp(lb / live.len) * (1 - p);
+    let zoom = 1 + 0.045 * clamp(lb / live.len) * (1 - p);
     const drop = live.data.id === 'gamepad' || live.data.id === 'gamepads';
     if (drop && lb >= 0) zoom += 0.07 * (1 - easeOut(lb / 2));
     ctx.save();
@@ -683,7 +695,7 @@
     const arcs = next ? next.def.arc(next.layout, nc).map((b, j) => mixArc(from[j], b, p)) : from;
     // in the last scene the dial hands over to the mark
     const fade = live.data.id === 'end' ? 1 - ease(seg(beat - live.from, 1, 2)) : 1;
-    arcs.forEach((a) => drawArc(ctx, { ...a, o: a.o * fade }));
+    arcs.forEach((a, j) => drawArc(ctx, { ...a, o: a.o * (j && live.data.id === 'end' ? 1 : fade) }));
     // a signal travels every linking arc, once a beat
     if (!next && ['trackpad', 'keyboard', 'present', 'phone'].includes(live.data.id) && arcs[0].tk === 0 && Math.abs(arcs[0].a1 - arcs[0].a0) < PI) {
       const [dx, dy] = bridgeAt(arcs[0], (beat % 1) / 0.9);
