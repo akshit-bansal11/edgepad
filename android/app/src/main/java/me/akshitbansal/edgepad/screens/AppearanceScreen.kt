@@ -312,6 +312,7 @@ object AppearanceScreen {
         private val clock = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
         private val caption = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
         private val corner = context.getString(R.string.dial_volume_short)
+
         // In the clock overlay's own 12 or 24 h, which need not be the phone's.
         private val time =
             DateFormat
