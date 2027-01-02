@@ -223,7 +223,7 @@
       arc: (l, c) => four([cornerDial(l.ph, 'tl', 0.27, { rot: c.lb * 0.125 })]),
     },
     volume: {
-      at: () => close(PHONE(), [0, 0, 420, 240]),
+      at: () => close(PHONE(), [0, 0, 260, 170]),
       phone: (ctx, c) => EP6.surface(ctx, { vol: volAt(c.lb), armed: 'VOL', finger: [46, lerp(112, 30, seg(c.lb, 0.5, 4.5))], media: MEDIA(c.lb, 0) }),
       laptop: (ctx, c) => {
         lap(ctx, 'video', c.s, { pos: 0.3 + c.s * 0.02 });
@@ -301,7 +301,7 @@
       },
     },
     stats: {
-      at: () => close(STD(), [440, 80, 360, 210]),
+      at: () => close(STD(), [470, 80, 330, 200]),
       phone: (ctx, c) => EP6.surface(ctx, { stats: 0.001 + ease(c.lb / 4), vol: 76 }),
       laptop: (ctx, c) => lap(ctx, 'editor', c.s, {}),
       arc: (l, c) => {
@@ -343,7 +343,7 @@
       arc: (l, c) => four([cornerDial(l.ph, 'tr', 0.2, { rot: c.lb * 0.25 })]),
     },
     send: {
-      at: () => close(STD(), [200, 90, 600, 270]),
+      at: () => close(STD(), [200, 120, 600, 250]),
       phone: (ctx, c) => {
         if (c.lb < 4) {
           onSurface(ctx, () => S.clipboard(ctx, 800, 360, PAL, c.s, { rows: [{ text: 'see you at eight', src: 'laptop', age: 'Just now' }] }));
