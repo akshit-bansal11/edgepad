@@ -91,6 +91,8 @@ internal sealed partial class LinuxPlatform : IPlatform, IMacroRunner, IDisposab
     /// </summary>
     public bool InputHeld => prompts.Held || (Volatile.Read(ref views) > 0 && locked());
 
+    public bool PromptOpen => prompts.Held;
+
     /// <summary>A screen view began; <see cref="EndScreenView"/> ends it.</summary>
     public void BeginScreenView() => Interlocked.Increment(ref views);
 

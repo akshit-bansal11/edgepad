@@ -152,6 +152,7 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 ### Security
 
 - **Share to Edgepad only takes what the sharing app handed over.** Another app could make the phone offer a file the app had no access to, such as one Edgepad itself had saved. Edgepad now accepts only a single item the sender granted it for that share, and never one of its own files.
+- **A connected phone can no longer change the laptop's clipboard while a pairing, trust or PIN question is open on the laptop.**
 
 ## [5.6.0] - 2026-12-24
 

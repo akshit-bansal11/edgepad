@@ -50,6 +50,8 @@ internal sealed class WindowsPlatform(
 
     public bool InputHeld => PromptGate.Shared.Held || Held?.Invoke() == true || Unaimed?.Invoke() == true;
 
+    public bool PromptOpen => PromptGate.Shared.Held;
+
     /// <summary>Asked before each capture, which is a picture of the screen with or without a view.</summary>
     public Func<bool> Locked { get; init; } = () => DesktopGate.Now() != LockState.Open;
 

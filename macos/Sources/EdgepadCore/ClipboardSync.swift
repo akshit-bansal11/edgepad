@@ -30,6 +30,7 @@ public final class ClipboardSync {
 
     private let surface: ClipboardSurface
     private let allowed: () -> Bool
+    private let prompts: PromptGate
     private let clock: () -> TimeInterval
     private let schedule: (TimeInterval, @escaping () -> Void) -> Void
     private let encodeQueue = DispatchQueue(label: "Edgepad.ClipboardEncode", qos: .utility)
@@ -50,12 +51,14 @@ public final class ClipboardSync {
     ///   - surface: This Mac's pasteboard.
     ///   - sender: The session's sender.
     ///   - allowed: The owner's own toggle, read every time, since it can change during a session.
+    ///   - prompts: While a question that lets a phone in is on screen, nothing the phone sent is written.
     ///   - clock: Seconds, for tests.
     ///   - schedule: Runs work on a later turn after a delay, for tests.
     public init(
         surface: ClipboardSurface,
         sender: BlobSender,
         allowed: @escaping () -> Bool,
+        prompts: PromptGate = .shared,
         clock: @escaping () -> TimeInterval = { ProcessInfo.processInfo.systemUptime },
         schedule: @escaping (TimeInterval, @escaping () -> Void) -> Void = { delay, work in
             DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: work)
@@ -64,6 +67,7 @@ public final class ClipboardSync {
         self.surface = surface
         self.sender = sender
         self.allowed = allowed
+        self.prompts = prompts
         self.clock = clock
         self.schedule = schedule
     }
@@ -168,7 +172,7 @@ public final class ClipboardSync {
     private func apply() {
         let content = incoming
         incoming = nil
-        guard let content, active else { return }
+        guard let content, active, !prompts.held else { return }
         guard surface.write(content) else {
             Log.write("Clipboard: this Mac would not take what the phone sent")
             return
