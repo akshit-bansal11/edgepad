@@ -29,6 +29,7 @@ public sealed class RemoteHostTests : IDisposable
     private static readonly byte[] PhoneId = [.. Enumerable.Range(0xA0, 16).Select(i => (byte)i)];
     private static readonly string PhoneLink = Convert.ToHexStringLower(PhoneId);
     private static readonly byte[] PhoneKey = [.. Enumerable.Range(0, 32).Select(i => (byte)i)];
+    private static readonly byte[] OtherKey = [.. Enumerable.Range(32, 32).Select(i => (byte)i)];
     private static readonly string PhonePk = Base64Url.EncodeToString([4, .. Enumerable.Range(1, 64).Select(i => (byte)i)]);
 
     private readonly string dir = Path.Combine(Path.GetTempPath(), "edgepad-remotehost-" + Guid.NewGuid().ToString("N"));
@@ -59,7 +60,7 @@ public sealed class RemoteHostTests : IDisposable
         SeedPairedAndStored();
         using var server = new FakeSignalServer();
         var answeredPeers = 0;
-        var fakePeer = new FakePeer(() => Interlocked.Increment(ref answeredPeers));
+        using var fakePeer = new FakePeer(() => Interlocked.Increment(ref answeredPeers));
         var ct = TestContext.Current.CancellationToken;
 
         using var host = CreateHost(server.Uri, () => 0, _ => fakePeer);
@@ -207,19 +208,470 @@ public sealed class RemoteHostTests : IDisposable
         }
     }
 
+    [Fact]
+    public async Task DisableSendsRemoveBeforeCancellingAndWipesStore()
+    {
+        SeedPairedAndStored();
+        using var server = new FakeSignalServer();
+        var ct = TestContext.Current.CancellationToken;
+
+        using var host = CreateHost(server.Uri, () => 0, _ => new FakePeer(() => { }));
+        host.Enable();
+        await AcceptAndSignInAsync(server, ct);
+        await Until(() => host.State == RemoteState.Online, ct);
+
+        await Task.Run(host.Disable, ct);
+
+        var removed = await server.ReceiveJsonAsync(ct).WaitAsync(Patience, ct);
+        Assert.Equal("remove", removed.GetProperty("t").GetString());
+        Assert.Equal(LaptopDev, removed.GetProperty("dev").GetString());
+        Assert.Equal(RemoteState.Off, host.State);
+        Assert.Null(store.Load());
+    }
+
+    [Fact]
+    public async Task DisableWhenRemoveFailsLogsTypeOnlyAndWipesStore()
+    {
+        SeedPairedAndStored();
+        using var server = new FakeSignalServer();
+        var ct = TestContext.Current.CancellationToken;
+
+        using var host = CreateHost(server.Uri, () => 0, _ => new FakePeer(() => { }));
+        host.Enable();
+        await server.AcceptRawTcpAsync(ct);
+
+        await Task.Run(host.Disable, ct);
+
+        Assert.Equal(RemoteState.Off, host.State);
+        Assert.Null(store.Load());
+        var line = Assert.Single(logs, l => l.Contains("could not remove account", StringComparison.Ordinal));
+        Assert.Matches(@"could not remove account \([A-Za-z0-9]+Exception\)$", line);
+        Assert.DoesNotContain(AccountId, line, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain(LaptopDev, line, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public async Task EnableDuringDisableIsNotUndoneByLateWipe()
+    {
+        SeedPairedAndStored();
+        using var server = new FakeSignalServer();
+        var ct = TestContext.Current.CancellationToken;
+        var reenabled = 0;
+        RemoteHost? hostRef = null;
+
+        using var host = new RemoteHost(
+            laptop,
+            paired,
+            store,
+            deviceKey,
+            server.Uri,
+            _ => { },
+            () => false,
+            _ => { },
+            message =>
+            {
+                logs.Enqueue(message);
+                if (message.Contains("could not remove account", StringComparison.Ordinal)
+                    && Interlocked.CompareExchange(ref reenabled, 1, 0) == 0)
+                {
+                    hostRef!.Enable();
+                }
+            },
+            (serverUri, accountId) => new RemoteSignal(serverUri, accountId, allowLoopback: true),
+            _ => new FakePeer(() => { }),
+            () => 0,
+            TimeSpan.FromMilliseconds(10),
+            TimeSpan.FromMinutes(10));
+        hostRef = host;
+
+        host.Enable();
+        await server.AcceptRawTcpAsync(ct);
+
+        await Task.Run(host.Disable, ct);
+
+        Assert.Equal(1, Volatile.Read(ref reenabled));
+        var saved = store.Load();
+        Assert.NotNull(saved);
+        Assert.True(saved.On);
+        Assert.NotEqual(AccountId, saved.AccountId);
+        Assert.Equal(RemoteState.Connecting, host.State);
+    }
+
+    [Fact]
+    public async Task PhoneRemovedDuringAnswerHandshakeIsDisposedAndNotRegistered()
+    {
+        SeedPairedAndStored();
+        using var server = new FakeSignalServer();
+        using var inAnswer = new ManualResetEventSlim();
+        using var releaseAnswer = new ManualResetEventSlim();
+        using var peer = new FakePeer(() =>
+        {
+            inAnswer.Set();
+            _ = releaseAnswer.Wait(Patience);
+        });
+        var accepted = new ConcurrentQueue<IPhoneLink>();
+        var ct = TestContext.Current.CancellationToken;
+
+        using var host = CreateHost(server.Uri, () => 0, _ => peer, accepted.Enqueue);
+        host.Enable();
+        await AcceptAndSignInAsync(server, ct);
+
+        await SendOfferExchangeAsync(server, PhoneDev, Sid, ct);
+        Assert.True(inAnswer.Wait(Patience, ct));
+
+        Assert.True(store.Save(new RemoteRecord(1, true, AccountId, LaptopDev, [])));
+        host.Reconcile();
+        releaseAnswer.Set();
+
+        await Until(() => peer.Disposed, ct);
+        Assert.Empty(accepted);
+    }
+
+    [Fact]
+    public async Task PhoneRemovedDuringResumeHandshakeIsReleasedAndNotAccepted()
+    {
+        SeedPairedAndStored();
+        using var server = new FakeSignalServer();
+        using var peer = new FakePeer(() => { });
+        using var inHandshake = new ManualResetEventSlim();
+        var (phoneEnd, laptopEnd) = Duplex.Create();
+        using var channel = new FakeChannel("main", new NotifyReadStream(laptopEnd, inHandshake.Set));
+        var accepted = new ConcurrentQueue<IPhoneLink>();
+        var ct = TestContext.Current.CancellationToken;
+
+        using var host = CreateHost(server.Uri, () => 0, _ => peer, accepted.Enqueue);
+        host.Enable();
+        await AcceptAndSignInAsync(server, ct);
+        await SendOfferExchangeAsync(server, PhoneDev, Sid, ct);
+        _ = await ReceiveSealedAsync(server, PhoneDev, Sid, ct);
+
+        peer.EnqueueChannel(channel);
+        Assert.True(inHandshake.Wait(Patience, ct));
+
+        Assert.True(store.Save(new RemoteRecord(1, true, AccountId, LaptopDev, [])));
+        host.Reconcile();
+
+        _ = Task.Run(() =>
+        {
+            try
+            {
+                _ = LinkInitiator.Resume(phoneEnd, PhoneId, LaptopId, PhoneKey);
+            }
+            catch (Exception e) when (e is IOException or ObjectDisposedException)
+            {
+                // Expected when host rejects the removed phone.
+            }
+        }, CancellationToken.None);
+
+        await Until(() => channel.Disposed && peer.Disposed, ct);
+        Assert.Empty(accepted);
+    }
+
+    [Fact]
+    public async Task ReconcileRemovesPhonesMissingFromStoredRecord()
+    {
+        SeedPairedAndStored();
+        using var server = new FakeSignalServer();
+        using var peer = new FakePeer(() => { });
+        var (phoneEnd, laptopEnd) = Duplex.Create();
+        using var channel = new FakeChannel("main", laptopEnd);
+        var accepted = Channel.CreateUnbounded<IPhoneLink>();
+        var away = new ConcurrentQueue<(string Id, string? Name)>();
+        var ct = TestContext.Current.CancellationToken;
+
+        using var host = CreateHost(server.Uri, () => 0, _ => peer, link => _ = accepted.Writer.TryWrite(link));
+        host.Away = (id, name) => away.Enqueue((id, name));
+        host.Enable();
+        await AcceptAndSignInAsync(server, ct);
+        await SendOfferExchangeAsync(server, PhoneDev, Sid, ct);
+        _ = await ReceiveSealedAsync(server, PhoneDev, Sid, ct);
+
+        peer.EnqueueChannel(channel);
+        _ = await Task.Run(() => LinkInitiator.Resume(phoneEnd, PhoneId, LaptopId, PhoneKey), ct);
+        _ = await accepted.Reader.ReadAsync(ct).AsTask().WaitAsync(Patience, ct);
+
+        // Remove phone from store while keeping it in PairedLinks.
+        Assert.True(store.Save(new RemoteRecord(1, true, AccountId, LaptopDev, [])));
+        host.Reconcile();
+
+        var removed = await server.ReceiveJsonAsync(ct).WaitAsync(Patience, ct);
+        Assert.Equal("remove", removed.GetProperty("t").GetString());
+        Assert.Equal(PhoneDev, removed.GetProperty("dev").GetString());
+        await Until(() => peer.Disposed && channel.Disposed, ct);
+        (string Id, string? Name)[] expectedAway = [(PhoneLink, "Phone"), (PhoneLink, null)];
+        Assert.Equal(expectedAway, away);
+
+        // Add unlisted (puts PhoneDev into addInFlight), remove it, then re-add unlisted: must send `add` again.
+        Assert.True(store.Save(new RemoteRecord(1, true, AccountId, LaptopDev, [new RemotePhone(PhoneLink, PhoneDev, PhonePk, Listed: false)])));
+        host.Reconcile();
+        var addedFirst = await server.ReceiveJsonAsync(ct).WaitAsync(Patience, ct);
+        Assert.Equal("add", addedFirst.GetProperty("t").GetString());
+        Assert.Equal(PhoneDev, addedFirst.GetProperty("dev").GetString());
+
+        Assert.True(store.Save(new RemoteRecord(1, true, AccountId, LaptopDev, [])));
+        host.Reconcile();
+        var removedAgain = await server.ReceiveJsonAsync(ct).WaitAsync(Patience, ct);
+        Assert.Equal("remove", removedAgain.GetProperty("t").GetString());
+        Assert.Equal(PhoneDev, removedAgain.GetProperty("dev").GetString());
+
+        Assert.True(store.Save(new RemoteRecord(1, true, AccountId, LaptopDev, [new RemotePhone(PhoneLink, PhoneDev, PhonePk, Listed: false)])));
+        host.Reconcile();
+        var addedSecond = await server.ReceiveJsonAsync(ct).WaitAsync(Patience, ct);
+        Assert.Equal("add", addedSecond.GetProperty("t").GetString());
+        Assert.Equal(PhoneDev, addedSecond.GetProperty("dev").GetString());
+    }
+
+    [Fact]
+    public async Task RepairingStopsExistingSessionInReconcile()
+    {
+        SeedPairedAndStored();
+        using var server = new FakeSignalServer();
+        using var peer = new FakePeer(() => { });
+        var (phoneEnd, laptopEnd) = Duplex.Create();
+        using var channel = new FakeChannel("main", laptopEnd);
+        var accepted = Channel.CreateUnbounded<IPhoneLink>();
+        var away = new ConcurrentQueue<(string Id, string? Name)>();
+        var ct = TestContext.Current.CancellationToken;
+
+        using var host = CreateHost(server.Uri, () => 0, _ => peer, link => _ = accepted.Writer.TryWrite(link));
+        host.Away = (id, name) => away.Enqueue((id, name));
+        host.Enable();
+        await AcceptAndSignInAsync(server, ct);
+        await SendOfferExchangeAsync(server, PhoneDev, Sid, ct);
+        _ = await ReceiveSealedAsync(server, PhoneDev, Sid, ct);
+
+        peer.EnqueueChannel(channel);
+        _ = await Task.Run(() => LinkInitiator.Resume(phoneEnd, PhoneId, LaptopId, PhoneKey), ct);
+        _ = await accepted.Reader.ReadAsync(ct).AsTask().WaitAsync(Patience, ct);
+
+        Assert.True(paired.Add(PhoneLink, OtherKey, "Phone"));
+        host.Reconcile();
+
+        await Until(() => peer.Disposed && channel.Disposed, ct);
+        (string Id, string? Name)[] expectedAway = [(PhoneLink, "Phone"), (PhoneLink, null)];
+        Assert.Equal(expectedAway, away);
+    }
+
+    [Fact]
+    public async Task RepairingBeforeHandOnStopsSessionAndReleasesLink()
+    {
+        SeedPairedAndStored();
+        using var server = new FakeSignalServer();
+        using var peer = new FakePeer(() => { });
+        using var inHandshake = new ManualResetEventSlim();
+        var (phoneEnd, laptopEnd) = Duplex.Create();
+        using var channel = new FakeChannel("main", new NotifyReadStream(laptopEnd, inHandshake.Set));
+        var accepted = new ConcurrentQueue<IPhoneLink>();
+        var away = new ConcurrentQueue<(string Id, string? Name)>();
+        var ct = TestContext.Current.CancellationToken;
+
+        using var host = CreateHost(server.Uri, () => 0, _ => peer, accepted.Enqueue);
+        host.Away = (id, name) => away.Enqueue((id, name));
+        host.Enable();
+        await AcceptAndSignInAsync(server, ct);
+        await SendOfferExchangeAsync(server, PhoneDev, Sid, ct);
+        _ = await ReceiveSealedAsync(server, PhoneDev, Sid, ct);
+
+        peer.EnqueueChannel(channel);
+        Assert.True(inHandshake.Wait(Patience, ct));
+
+        // Re-pair without calling Reconcile(): AcceptResume succeeds with OtherKey, HandOn must still reject old token.
+        Assert.True(paired.Add(PhoneLink, OtherKey, "Phone"));
+        _ = Task.Run(() =>
+        {
+            try
+            {
+                _ = LinkInitiator.Resume(phoneEnd, PhoneId, LaptopId, OtherKey);
+            }
+            catch (Exception e) when (e is IOException or ObjectDisposedException)
+            {
+                // Expected if released while finishing.
+            }
+        }, CancellationToken.None);
+
+        await Until(() => channel.Disposed && peer.Disposed, ct);
+        Assert.Empty(accepted);
+        Assert.Empty(away);
+    }
+
+    [Fact]
+    public async Task AwayIsInvokedOutsideLockInOrderAndNeverTwice()
+    {
+        SeedPairedAndStored();
+        using var server = new FakeSignalServer();
+        using var peer = new FakePeer(() => { });
+        var (phoneEnd, laptopEnd) = Duplex.Create();
+        using var channel = new FakeChannel("main", laptopEnd);
+        var accepted = Channel.CreateUnbounded<IPhoneLink>();
+        var away = new ConcurrentQueue<(string Id, string? Name)>();
+        var lockFree = true;
+        var ct = TestContext.Current.CancellationToken;
+
+        using var host = CreateHost(server.Uri, () => 0, _ => peer, link => _ = accepted.Writer.TryWrite(link));
+        host.Away = (id, name) =>
+        {
+            away.Enqueue((id, name));
+            // Acquire host lock from another thread; would deadlock if Away ran under gate.
+            var check = Task.Run(() => host.State, CancellationToken.None);
+            if (!check.Wait(TimeSpan.FromSeconds(2)))
+            {
+                lockFree = false;
+            }
+        };
+        host.Enable();
+        await AcceptAndSignInAsync(server, ct);
+        await SendOfferExchangeAsync(server, PhoneDev, Sid, ct);
+        _ = await ReceiveSealedAsync(server, PhoneDev, Sid, ct);
+
+        peer.EnqueueChannel(channel);
+        _ = await Task.Run(() => LinkInitiator.Resume(phoneEnd, PhoneId, LaptopId, PhoneKey), ct);
+        var link = await accepted.Reader.ReadAsync(ct).AsTask().WaitAsync(Patience, ct);
+
+        link.Close();
+        host.Refuse(PhoneLink);
+        host.Reconcile();
+
+        await Until(() => away.Count >= 2, ct);
+        Assert.True(lockFree);
+        (string Id, string? Name)[] expectedAway = [(PhoneLink, "Phone"), (PhoneLink, null)];
+        Assert.Equal(expectedAway, away);
+    }
+
+    [Fact]
+    public async Task PeersPerPhoneLimitIsEnforced()
+    {
+        SeedPairedAndStored();
+        using var server = new FakeSignalServer();
+        long now = 0;
+        var peers = new ConcurrentBag<FakePeer>();
+        var ct = TestContext.Current.CancellationToken;
+
+        using var host = CreateHost(server.Uri, () => Interlocked.Read(ref now), _ =>
+        {
+            var next = new FakePeer(() => { });
+            peers.Add(next);
+            return next;
+        });
+        host.Enable();
+        await AcceptAndSignInAsync(server, ct);
+
+        for (var i = 0; i < RemoteHost.MaxPeersPerPhone; i++)
+        {
+            Interlocked.Exchange(ref now, i * 3_000L);
+            await SendOfferExchangeAsync(server, PhoneDev, RemoteCrypto.NewId(), ct);
+            var answer = await ReceiveSealedAsync(server, PhoneDev, ct);
+            Assert.Equal("answer", answer.GetProperty("k").GetString());
+        }
+
+        await Until(() => peers.Count == RemoteHost.MaxPeersPerPhone, ct);
+        Interlocked.Exchange(ref now, RemoteHost.MaxPeersPerPhone * 3_000L);
+        var thirdSid = RemoteCrypto.NewId();
+        await SendSealedAsync(server, PhoneDev, thirdSid, JsonSerializer.SerializeToUtf8Bytes(new { k = "hello", np = Np }), ct);
+        var no = await ReceiveSealedAsync(server, PhoneDev, thirdSid, ct);
+        Assert.Equal("no", no.GetProperty("k").GetString());
+        Assert.Equal("busy", no.GetProperty("why").GetString());
+        Assert.Equal(RemoteHost.MaxPeersPerPhone, peers.Count);
+    }
+
+    [Fact]
+    public async Task ParallelAnswersLimitIsEnforced()
+    {
+        var devs = Enumerable.Range(0, RemoteHost.MaxPendingAnswers + 1).Select(_ => RemoteCrypto.NewId()).ToArray();
+        var links = Enumerable.Range(0, devs.Length).Select(_ => RemoteCrypto.NewId()).ToArray();
+        foreach (var link in links)
+        {
+            Assert.True(paired.Add(link, PhoneKey, "Phone"));
+        }
+
+        var phones = devs.Select((dev, i) => new RemotePhone(links[i], dev, PhonePk, Listed: true)).ToArray();
+        Assert.True(store.Save(new RemoteRecord(1, true, AccountId, LaptopDev, phones)));
+
+        using var server = new FakeSignalServer();
+        using var allStarted = new ManualResetEventSlim();
+        using var release = new ManualResetEventSlim();
+        var started = 0;
+        var ct = TestContext.Current.CancellationToken;
+
+        using var host = CreateHost(server.Uri, () => 0, _ => new FakePeer(() =>
+        {
+            if (Interlocked.Increment(ref started) == RemoteHost.MaxPendingAnswers)
+            {
+                allStarted.Set();
+            }
+
+            _ = release.Wait(Patience);
+        }));
+        host.Enable();
+        await AcceptAndSignInAsync(server, ct, devs);
+
+        for (var i = 0; i < RemoteHost.MaxPendingAnswers; i++)
+        {
+            await SendOfferExchangeAsync(server, devs[i], RemoteCrypto.NewId(), ct);
+        }
+
+        Assert.True(allStarted.Wait(Patience, ct));
+
+        var extraSid = RemoteCrypto.NewId();
+        await SendSealedAsync(server, devs[^1], extraSid, JsonSerializer.SerializeToUtf8Bytes(new { k = "hello", np = Np }), ct);
+        var no = await ReceiveSealedAsync(server, devs[^1], extraSid, ct);
+        Assert.Equal("no", no.GetProperty("k").GetString());
+        Assert.Equal("busy", no.GetProperty("why").GetString());
+        Assert.Equal(RemoteHost.MaxPendingAnswers, Volatile.Read(ref started));
+
+        release.Set();
+    }
+
+    [Fact]
+    public async Task ChannelsPerPeerLimitIsEnforced()
+    {
+        SeedPairedAndStored();
+        using var server = new FakeSignalServer();
+        using var peer = new FakePeer(() => { });
+        var accepted = new ConcurrentQueue<IPhoneLink>();
+        var ct = TestContext.Current.CancellationToken;
+
+        using var host = CreateHost(server.Uri, () => 0, _ => peer, accepted.Enqueue);
+        host.Enable();
+        await AcceptAndSignInAsync(server, ct);
+        await SendOfferExchangeAsync(server, PhoneDev, Sid, ct);
+        _ = await ReceiveSealedAsync(server, PhoneDev, Sid, ct);
+
+        var total = RemoteHost.MaxChannelsPerPeer + 2;
+        var channels = new List<FakeChannel>(total);
+        var phoneEnds = new List<Stream>(total);
+        for (var i = 0; i < total; i++)
+        {
+            var (phoneEnd, laptopEnd) = Duplex.Create();
+            var ch = new FakeChannel(i == 0 ? "main" : "bulk", laptopEnd);
+            channels.Add(ch);
+            phoneEnds.Add(phoneEnd);
+            peer.EnqueueChannel(ch);
+        }
+
+        for (var i = 0; i < RemoteHost.MaxChannelsPerPeer; i++)
+        {
+            var end = phoneEnds[i];
+            _ = await Task.Run(() => LinkInitiator.Resume(end, PhoneId, LaptopId, PhoneKey), ct);
+        }
+
+        await Until(() => accepted.Count == RemoteHost.MaxChannelsPerPeer, ct);
+        await Until(() => channels.Skip(RemoteHost.MaxChannelsPerPeer).All(ch => ch.Disposed), ct);
+        Assert.Equal(RemoteHost.MaxChannelsPerPeer, accepted.Count);
+    }
+
     private void SeedPairedAndStored()
     {
         Assert.True(paired.Add(PhoneLink, PhoneKey, "Phone"));
         Assert.True(store.Save(new RemoteRecord(1, true, AccountId, LaptopDev, [new RemotePhone(PhoneLink, PhoneDev, PhonePk, Listed: true)])));
     }
 
-    private RemoteHost CreateHost(Uri uri, Func<long> clock, Func<string, IRemotePeer> makePeer) => new(
+    private RemoteHost CreateHost(Uri uri, Func<long> clock, Func<string, IRemotePeer> makePeer, Action<IPhoneLink>? accept = null) => new(
         laptop,
         paired,
         store,
         deviceKey,
         uri,
-        _ => { },
+        accept ?? (_ => { }),
         () => false,
         _ => { },
         logs.Enqueue,
@@ -229,25 +681,31 @@ public sealed class RemoteHostTests : IDisposable
         TimeSpan.FromMilliseconds(10),
         TimeSpan.FromMinutes(10));
 
-    private static async Task AcceptAndSignInAsync(FakeSignalServer server, CancellationToken ct)
+    private static async Task AcceptAndSignInAsync(FakeSignalServer server, CancellationToken ct, params string[] phoneDevs)
     {
+        var devs = phoneDevs.Length == 0 ? [PhoneDev] : phoneDevs;
         await server.AcceptAsync(ct);
         var nonce = Base64Url.EncodeToString(RandomNumberGenerator.GetBytes(32));
         await server.SendTextAsync(JsonSerializer.Serialize(new { t = "hello", v = 1, nonce }), ct);
         var auth = await server.ReceiveJsonAsync(ct);
         Assert.Equal("auth", auth.GetProperty("t").GetString());
         Assert.Equal(LaptopDev, auth.GetProperty("dev").GetString());
-        await server.SendTextAsync(
-            JsonSerializer.Serialize(new
-            {
-                t = "ok",
-                devices = new object[]
-                {
-                    new { dev = LaptopDev, role = "laptop", added = 1, seen = 1, online = true },
-                    new { dev = PhoneDev, role = "phone", added = 1, seen = 1, online = true },
-                },
-            }),
-            ct);
+        var devices = new List<object> { new { dev = LaptopDev, role = "laptop", added = 1, seen = 1, online = true } };
+        foreach (var dev in devs)
+        {
+            devices.Add(new { dev, role = "phone", added = 1, seen = 1, online = true });
+        }
+
+        await server.SendTextAsync(JsonSerializer.Serialize(new { t = "ok", devices }), ct);
+    }
+
+    private static async Task SendOfferExchangeAsync(FakeSignalServer server, string dev, string sid, CancellationToken ct)
+    {
+        await SendSealedAsync(server, dev, sid, JsonSerializer.SerializeToUtf8Bytes(new { k = "hello", np = Np }), ct);
+        var ready = await ReceiveSealedAsync(server, dev, sid, ct);
+        Assert.Equal("ready", ready.GetProperty("k").GetString());
+        var nl = ready.GetProperty("nl").GetString()!;
+        await SendSealedAsync(server, dev, sid, JsonSerializer.SerializeToUtf8Bytes(new { k = "offer", np = Np, nl, sdp = OfferSdp }), ct);
     }
 
     private static async Task SendSealedAsync(FakeSignalServer server, string from, string sid, byte[] plainJson, CancellationToken ct)
@@ -270,6 +728,19 @@ public sealed class RemoteHostTests : IDisposable
         return doc.RootElement.Clone();
     }
 
+    private static async Task<JsonElement> ReceiveSealedAsync(FakeSignalServer server, string to, CancellationToken ct)
+    {
+        var envelope = await server.ReceiveJsonAsync(ct).WaitAsync(Patience, ct);
+        Assert.Equal("msg", envelope.GetProperty("t").GetString());
+        Assert.Equal(to, envelope.GetProperty("to").GetString());
+        var sid = envelope.GetProperty("sid").GetString()!;
+        var body = envelope.GetProperty("body").GetString()!;
+        var route = new SignalRoute(AccountId, LaptopDev, to, sid);
+        Assert.True(RemoteCrypto.TryOpen(PhoneKey, SignalDirection.LaptopToPhone, route, body, out var plain));
+        using var doc = JsonDocument.Parse(plain);
+        return doc.RootElement.Clone();
+    }
+
     private static async Task Until(Func<bool> condition, CancellationToken ct)
     {
         var deadline = Environment.TickCount64 + (long)Patience.TotalMilliseconds;
@@ -280,9 +751,100 @@ public sealed class RemoteHostTests : IDisposable
         }
     }
 
+    private sealed class FakeChannel(string label, Stream stream) : IRemoteChannel
+    {
+        private int disposed;
+
+        public string Label => label;
+
+        public Stream Stream => stream;
+
+        public bool Disposed => Volatile.Read(ref disposed) != 0;
+
+        public void Dispose()
+        {
+            if (Interlocked.Exchange(ref disposed, 1) == 0)
+            {
+                stream.Dispose();
+            }
+        }
+    }
+
+    private sealed class NotifyReadStream(Stream inner, Action onFirstRead) : Stream
+    {
+        private int notified;
+
+        public override bool CanRead => inner.CanRead;
+
+        public override bool CanSeek => inner.CanSeek;
+
+        public override bool CanWrite => inner.CanWrite;
+
+        public override long Length => inner.Length;
+
+        public override long Position
+        {
+            get => inner.Position;
+            set => inner.Position = value;
+        }
+
+        public override int Read(byte[] buffer, int offset, int count)
+        {
+            if (Interlocked.Exchange(ref notified, 1) == 0)
+            {
+                onFirstRead();
+            }
+
+            return inner.Read(buffer, offset, count);
+        }
+
+        public override int Read(Span<byte> buffer)
+        {
+            if (Interlocked.Exchange(ref notified, 1) == 0)
+            {
+                onFirstRead();
+            }
+
+            return inner.Read(buffer);
+        }
+
+        public override void Write(byte[] buffer, int offset, int count) => inner.Write(buffer, offset, count);
+
+        public override void Flush() => inner.Flush();
+
+        public override long Seek(long offset, SeekOrigin origin) => inner.Seek(offset, origin);
+
+        public override void SetLength(long value) => inner.SetLength(value);
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+            {
+                inner.Dispose();
+            }
+
+            base.Dispose(disposing);
+        }
+    }
+
     private sealed class FakePeer(Action onAnswer) : IRemotePeer
     {
-        public bool Failed { get; private set; }
+        private readonly Lock sync = new();
+        private readonly Queue<IRemoteChannel> incoming = new();
+        private int disposed;
+
+        public bool Disposed => Volatile.Read(ref disposed) != 0;
+
+        public bool Failed => Disposed;
+
+        public void EnqueueChannel(IRemoteChannel channel)
+        {
+            lock (sync)
+            {
+                incoming.Enqueue(channel);
+                Monitor.PulseAll(sync);
+            }
+        }
 
         public string Answer(string offer, TimeSpan timeout)
         {
@@ -290,13 +852,32 @@ public sealed class RemoteHostTests : IDisposable
             return AnswerSdp;
         }
 
-        public RtcChannel? AcceptChannel(TimeSpan timeout)
+        public RtcChannel? AcceptChannel(TimeSpan timeout) => null;
+
+        public IRemoteChannel? AcceptRemoteChannel(TimeSpan timeout)
         {
-            Thread.Sleep(Math.Min((int)timeout.TotalMilliseconds, 50));
-            return null;
+            lock (sync)
+            {
+                var waitMs = (int)Math.Min(timeout.TotalMilliseconds, 50);
+                if (incoming.Count == 0 && !Disposed)
+                {
+                    _ = Monitor.Wait(sync, waitMs);
+                }
+
+                return incoming.Count > 0 && !Disposed ? incoming.Dequeue() : null;
+            }
         }
 
-        public void Dispose() => Failed = true;
+        public void Dispose()
+        {
+            if (Interlocked.Exchange(ref disposed, 1) == 0)
+            {
+                lock (sync)
+                {
+                    Monitor.PulseAll(sync);
+                }
+            }
+        }
     }
 
     private sealed class FakeDeviceKey : IDeviceKey, IDisposable
@@ -344,6 +925,22 @@ public sealed class RemoteHostTests : IDisposable
         }
 
         public Uri Uri { get; }
+
+        public async Task AcceptRawTcpAsync(CancellationToken ct)
+        {
+            var nextClient = await listener.AcceptTcpClientAsync(ct);
+            CloseCurrent();
+            client = nextClient;
+            stream = client.GetStream();
+
+            var head = new StringBuilder();
+            var one = new byte[1];
+            while (!head.ToString().EndsWith("\r\n\r\n", StringComparison.Ordinal))
+            {
+                await stream.ReadExactlyAsync(one, ct);
+                _ = head.Append((char)one[0]);
+            }
+        }
 
         public async Task AcceptAsync(CancellationToken ct)
         {
