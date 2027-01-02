@@ -1,5 +1,6 @@
 package me.akshitbansal.edgepad.screens
 
+import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -13,6 +14,7 @@ import me.akshitbansal.edgepad.Type
 import me.akshitbansal.edgepad.link.Transport
 
 private const val SEARCH_ICON_DP = 20f
+private const val SCOPE_MAX_DP = 132f
 
 /**
  * The app's one Settings: a search under its name, what is connected and how well, then the groups, each a
@@ -37,7 +39,9 @@ object SettingsScreen {
     /**
      * The search: [query] is what the field holds as the page is built, [onQuery] hears every edit, and [results]
      * makes a card for each setting that matches. [left] is where the page was when the search began, and [onLeft]
-     * hears it, so it outlives a rebuild of the page. [onCleared] is told when the field is emptied again.
+     * hears it, so it outlives a rebuild of the page. [onCleared] is told when the field is emptied again. [scope]
+     * adds the button that switches between this page and all settings; null leaves the main Settings screen searching
+     * everything with no button.
      */
     class Search(
         val query: String,
@@ -46,6 +50,14 @@ object SettingsScreen {
         val left: Int,
         val onLeft: (Int) -> Unit,
         val onCleared: () -> Unit = {},
+        val scope: Scope? = null,
+    )
+
+    /** A page search's scope: [all] starts at false (this page), [onAll] keeps changes, [inAll] counts all matches. */
+    class Scope(
+        val all: Boolean,
+        val onAll: (Boolean) -> Unit,
+        val inAll: (String) -> Int,
     )
 
     /**
@@ -102,22 +114,36 @@ object SettingsScreen {
                 setPadding(ui.dp(Space.CARD_PAD), ui.dp(Space.S), ui.dp(Space.CARD_PAD), 0)
                 visibility = View.GONE
             }
+        val inAll =
+            ui.secondary("", Type.SMALL, ui.palette.accent).apply {
+                minimumHeight = ui.dp(Space.TOUCH)
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(ui.dp(Space.CARD_PAD), 0, ui.dp(Space.CARD_PAD), 0)
+                visibility = View.GONE
+            }
         val page =
             ui.page(bar, title = title) {
                 add(searchBox)
                 add(count)
+                add(inAll)
                 add(found)
                 add(list)
             }
         val scroll = page.getChildAt(1) as ScrollView
+        val scope = search.scope
+        var all = scope?.all == true
+        var typed = search.query
         // Where the rows were when a search began, so clearing the field brings the page back there.
         var left = search.left
         // A page rebuilt with a search showing already has that position: its own scroll is not the rows'.
         var searching = search.query.isNotBlank()
+        var scopeButton: TextView? = null
 
         fun show(query: String) {
+            typed = query
             search.onQuery(query)
             found.removeAllViews()
+            inAll.visibility = View.GONE
             if (query.isBlank()) {
                 count.visibility = View.GONE
                 if (!searching) return
@@ -135,29 +161,74 @@ object SettingsScreen {
             list.visibility = View.GONE
             val results = search.results(query)
             results.forEach { found.addView(it) }
-            count.text =
-                if (results.isEmpty()) {
-                    ui.string(R.string.settings_search_none)
-                } else {
+            if (results.isEmpty()) {
+                count.text = ui.string(R.string.settings_search_none)
+                val other = if (scope != null && !all) scope.inAll(query) else 0
+                if (other > 0) {
+                    inAll.text = ui.context.resources.getQuantityString(R.plurals.settings_search_in_all, other, other)
+                    inAll.visibility = View.VISIBLE
+                }
+            } else {
+                count.text =
                     ui.context.resources.getQuantityString(
                         R.plurals.settings_search_results,
                         results.size,
                         results.size,
                     )
-                }
+            }
             count.visibility = View.VISIBLE
             scroll.scrollTo(0, 0)
         }
 
+        fun setAll(next: Boolean) {
+            if (scope == null || all == next) return
+            all = next
+            scope.onAll(next)
+            scopeButton?.let { paintScope(ui, it, next) }
+            if (typed.isNotBlank()) show(typed)
+        }
+
+        if (scope != null) {
+            scopeButton = scopeToggle(ui, all) { setAll(!all) }
+            ui.tappable(inAll) { setAll(true) }
+        }
         val match = ViewGroup.LayoutParams.MATCH_PARENT
-        searchBox.addView(field(ui, search.query, ::show), match, ViewGroup.LayoutParams.WRAP_CONTENT)
+        searchBox.addView(field(ui, search.query, scopeButton, ::show), match, ViewGroup.LayoutParams.WRAP_CONTENT)
         if (search.query.isNotEmpty()) show(search.query)
         return page
+    }
+
+    private fun scopeToggle(
+        ui: Ui,
+        all: Boolean,
+        onTap: () -> Unit,
+    ): TextView =
+        ui.button("", Ui.Style.QUIET, onTap).apply {
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, Type.VALUE)
+            minWidth = ui.dp(Space.TOUCH)
+            minimumWidth = ui.dp(Space.TOUCH)
+            minHeight = ui.dp(Space.TOUCH)
+            minimumHeight = ui.dp(Space.TOUCH)
+            maxWidth = ui.dp(SCOPE_MAX_DP)
+            setPadding(ui.dp(Space.S), ui.dp(Space.XS), ui.dp(Space.S), ui.dp(Space.XS))
+            paintScope(ui, this, all)
+        }
+
+    private fun paintScope(
+        ui: Ui,
+        button: TextView,
+        all: Boolean,
+    ) {
+        button.text = ui.string(if (all) R.string.settings_search_scope_all else R.string.settings_search_scope_page)
+        button.setTextColor(if (all) ui.palette.accent else ui.palette.dim)
+        button.contentDescription =
+            ui.string(if (all) R.string.settings_search_scope_all_desc else R.string.settings_search_scope_page_desc)
     }
 
     private fun field(
         ui: Ui,
         query: String,
+        scopeButton: TextView?,
         onText: (String) -> Unit,
     ): View {
         val field = searchField(ui, ui.string(R.string.settings_search_example), onText)
@@ -175,7 +246,12 @@ object SettingsScreen {
             LinearLayout(ui.context).apply {
                 gravity = Gravity.CENTER_VERTICAL
                 background = ui.rounded(ui.palette.card, Space.CARD_RADIUS)
-                setPadding(ui.dp(Space.CARD_PAD), 0, ui.dp(Space.CARD_PAD), 0)
+                setPaddingRelative(
+                    ui.dp(Space.CARD_PAD),
+                    0,
+                    ui.dp(if (scopeButton == null) Space.CARD_PAD else Space.XS),
+                    0,
+                )
                 addView(
                     icon,
                     LinearLayout.LayoutParams(ui.dp(SEARCH_ICON_DP), ui.dp(SEARCH_ICON_DP)).apply {
@@ -183,6 +259,15 @@ object SettingsScreen {
                     },
                 )
                 addView(field, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+                if (scopeButton != null) {
+                    addView(
+                        scopeButton,
+                        LinearLayout.LayoutParams(
+                            ViewGroup.LayoutParams.WRAP_CONTENT,
+                            ViewGroup.LayoutParams.WRAP_CONTENT,
+                        ).apply { marginStart = ui.dp(Space.XS) },
+                    )
+                }
             }
         return LinearLayout(ui.context).apply {
             setPadding(0, 0, 0, ui.dp(Space.S))

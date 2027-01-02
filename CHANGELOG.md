@@ -21,7 +21,7 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 - **Turning clipboard sharing on or off on the laptop now reaches a linked phone at once** (Windows and Mac).
 
 - **Phone: a corner dial's number no longer runs into the top buttons** with tall dials or large text.
-- **Search all settings from any settings page**: every page of Settings has the search field, and a typing mistake no longer means no result.
+- **Search on every settings page**: it finds the settings of that page, a button beside the field switches it to all settings, and a typing mistake no longer means no result.
 - **Send to laptop in the phone's text selection menu**: select text in any app and send it, without opening Edgepad first.
 - **Send copied on the connection notification**: one tap sends the copied text or picture to the laptop, also with the phone's Share clipboard off, never one marked private.
 - **A tray switch, Let phones see this screen** (Windows), on by default. Stop on the laptop now ends only the view that is on; this switch is what lasts.

@@ -73,4 +73,50 @@ class SettingsSearchTest {
         assertEquals(emptyList<String>(), find("zebra"))
         assertEquals(emptyList<String>(), find("   "))
     }
+
+    @Test
+    fun scopedSearchesOnlyThisPageUntilSwitchedToAll() {
+        val pages =
+            mapOf(
+                "Function keys" to SettingPage.KEYBOARD,
+                "Pointer speed" to SettingPage.TRACKPAD,
+                "Scroll speed" to SettingPage.TRACKPAD,
+            )
+        val scopedEntries =
+            listOf(
+                entry("Function keys", "Keyboard"),
+                entry("Pointer speed", "Trackpad"),
+                entry("Scroll speed", "Trackpad"),
+            )
+        val onKeyboard = SettingsSearch.scoped(scopedEntries, SettingPage.KEYBOARD, all = false) { pages[it] }
+        assertEquals(emptyList<String>(), SettingsSearch.find("speed", onKeyboard))
+        assertEquals(listOf("Function keys"), SettingsSearch.find("fnction", onKeyboard))
+
+        val everywhere = SettingsSearch.scoped(scopedEntries, SettingPage.KEYBOARD, all = true) { pages[it] }
+        assertEquals(listOf("Pointer speed", "Scroll speed"), SettingsSearch.find("speed", everywhere))
+        assertEquals(2, SettingsSearch.find("speed", everywhere).size)
+
+        val main = SettingsSearch.scoped(scopedEntries, null, all = false) { pages[it] }
+        assertEquals(listOf("Pointer speed", "Scroll speed"), SettingsSearch.find("speed", main))
+    }
+
+    @Test
+    fun scopedForgivesTypingMistakesInBothScopesAndCountsZeroWhenAbsent() {
+        val pages =
+            mapOf(
+                "Function keys" to SettingPage.KEYBOARD,
+                "Pointer speed" to SettingPage.TRACKPAD,
+            )
+        val scopedEntries =
+            listOf(
+                entry("Function keys", "Keyboard"),
+                entry("Pointer speed", "Trackpad"),
+            )
+        val onKeyboard = SettingsSearch.scoped(scopedEntries, SettingPage.KEYBOARD, all = false) { pages[it] }
+        val everywhere = SettingsSearch.scoped(scopedEntries, SettingPage.KEYBOARD, all = true) { pages[it] }
+        assertEquals(listOf("Function keys"), SettingsSearch.find("funxtion", onKeyboard))
+        assertEquals(emptyList<String>(), SettingsSearch.find("pionter", onKeyboard))
+        assertEquals(listOf("Pointer speed"), SettingsSearch.find("pionter", everywhere))
+        assertEquals(0, SettingsSearch.find("zebra", everywhere).size)
+    }
 }

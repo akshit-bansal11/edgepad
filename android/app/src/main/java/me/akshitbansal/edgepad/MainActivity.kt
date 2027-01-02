@@ -197,10 +197,11 @@ class MainActivity :
         HID,
     }
 
-    /** A page's search text, and where the page was scrolled to when it began. */
+    /** A page's search text, where the page was scrolled to when it began, and whether it searches all settings. */
     internal class PageSearch(
         var query: String = "",
         var left: Int = 0,
+        var all: Boolean = false,
     )
 
     /**

@@ -326,6 +326,14 @@ internal object SettingsSearch {
 
     private val breaks = Regex("[\\s\\p{P}]+")
 
+    /** The entries a search covers: all of them when [page] is null or [all] is set, else only those on [page]. */
+    fun <T, P> scoped(
+        entries: List<Entry<T>>,
+        page: P?,
+        all: Boolean,
+        pageOf: (T) -> P?,
+    ): List<Entry<T>> = if (page == null || all) entries else entries.filter { pageOf(it.item) == page }
+
     /**
      * The entries that hold every word of [query], those whose name holds them first. Only when there are none, those
      * that hold them but for a typing mistake or two, fewer mistakes first. Nothing for a blank query.

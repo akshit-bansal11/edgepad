@@ -8,4 +8,14 @@
   <string name="profile_no_changes">Bez zmian</string>
   <string name="profiles_empty_title">Brak profili</string>
   <string name="profiles_needs_master">Wymaga przełącznika powyżej</string>
+  <string name="settings_search_scope_page">Ta strona</string>
+  <string name="settings_search_scope_all">Wszystkie</string>
+  <string name="settings_search_scope_page_desc">Wyszukiwanie na tej stronie. Stuknij, aby szukać we wszystkich ustawieniach.</string>
+  <string name="settings_search_scope_all_desc">Wyszukiwanie we wszystkich ustawieniach. Stuknij, aby szukać na tej stronie.</string>
+  <plurals name="settings_search_in_all">
+    <item quantity="one">%1$d wynik w „Wszystkie ustawienia”</item>
+    <item quantity="few">%1$d wyniki w „Wszystkie ustawienia”</item>
+    <item quantity="many">%1$d wyników w „Wszystkie ustawienia”</item>
+    <item quantity="other">%1$d wyniku w „Wszystkie ustawienia”</item>
+  </plurals>
 </resources>

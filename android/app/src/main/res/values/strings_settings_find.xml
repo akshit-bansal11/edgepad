@@ -8,4 +8,12 @@
   <string name="profiles_empty_title">No profiles yet</string>
   <string name="profiles_needs_master">Needs the switch above</string>
   <string name="remove_animations">Remove animations</string>
+  <string name="settings_search_scope_page">This page</string>
+  <string name="settings_search_scope_all">All</string>
+  <string name="settings_search_scope_page_desc">Searching this page. Tap to search all settings.</string>
+  <string name="settings_search_scope_all_desc">Searching all settings. Tap to search this page.</string>
+  <plurals name="settings_search_in_all">
+    <item quantity="one">%1$d result in All settings</item>
+    <item quantity="other">%1$d results in All settings</item>
+  </plurals>
 </resources>
