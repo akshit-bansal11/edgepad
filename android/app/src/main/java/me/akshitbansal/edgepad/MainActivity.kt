@@ -1018,8 +1018,6 @@ class MainActivity :
         const val GITHUB_URL = "https://github.com/akshit-bansal11/edgepad"
         const val DISCORD_URL = "https://discord.gg/3TmAEYzX5"
 
-        /** The launch screen's pop, android:windowSplashScreenAnimationDuration in themes.xml. */
-
         /**
          * Screens that show a secret (the PIN, a pairing code) or a picture of the laptop, which the app switcher would
          * keep: FLAG_SECURE, and never carried.

@@ -48,6 +48,7 @@ object OpeningScreen {
 
     // A first greeting, not a move between places: it keeps its length.
     private const val FADE_IN_MS = 300L
+
     // The words come in as the logo begins to fill.
     private val WORDS_AT = LogoMotion.FILL_AT_MS.toLong()
     private const val RISE_DP = 8f
