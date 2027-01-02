@@ -100,6 +100,7 @@ internal enum class SettingKey(
     KEY_LAYOUT(R.string.keyboard_size),
     KEYBOARD_PAD(R.string.keyboard_shows, listOf(R.string.keyboard_layout_only, R.string.keyboard_layout_pad)),
     TEXT_BOX(R.string.textbox_setting),
+    KEY_HEIGHT(R.string.keyboard_height),
     KEY_TEXT(R.string.keyboard_text_size),
     GAMEPAD_EDIT(R.string.controls_gamepad, listOf(R.string.gamepad_edit)),
     ADD_FROM_LAPTOP(R.string.apps_add_from_laptop, listOf(R.string.apps_title)),
@@ -232,6 +233,7 @@ internal object SettingsCatalogue {
             on(SettingPage.KEYBOARD, SettingKey.KEYBOARD_PAD)
             on(SettingPage.KEYBOARD, SettingKey.FUNCTION_KEYS)
             on(SettingPage.KEYBOARD, SettingKey.KEY_LAYOUT, card = 1, head = R.string.keyboard_size)
+            on(SettingPage.KEYBOARD, SettingKey.KEY_HEIGHT, card = 2)
             on(SettingPage.KEYBOARD, SettingKey.KEY_TEXT, card = 2)
             root(SettingKey.GAMEPAD_EDIT, SettingGroup.SCREENS)
             on(SettingPage.MACROS, SettingKey.ADD_FROM_LAPTOP, note = R.string.apps_add_caption, needsLaptop = true)
@@ -464,6 +466,7 @@ internal fun givesMore(key: SettingKey): Boolean =
         SettingKey.KEY_LAYOUT,
         SettingKey.KEYBOARD_PAD,
         SettingKey.TEXT_BOX,
+        SettingKey.KEY_HEIGHT,
         SettingKey.KEY_TEXT,
         SettingKey.GAMEPAD_EDIT,
         SettingKey.ADD_FROM_LAPTOP,

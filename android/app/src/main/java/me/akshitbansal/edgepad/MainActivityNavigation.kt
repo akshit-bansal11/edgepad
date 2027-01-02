@@ -525,6 +525,7 @@ internal fun MainActivity.goTo(asked: Screen) {
                 KeyboardScreen.build(
                     ui,
                     settings.keyTextScale,
+                    settings.keyboardHeight,
                     settings.keyboardSize,
                     settings.functionKeys,
                     state.os,

@@ -19,4 +19,5 @@
   <string name="keyboard_pad_narrow">이 키보드 옆에 트랙패드를 놓기에는 좁습니다. 더 작은 배열을 선택하세요.</string>
   <string name="textbox_setting">텍스트 상자에서 키보드 열기</string>
   <string name="textbox_note">노트북의 텍스트 상자를 클릭하면 여기에서 키보드가 열립니다.</string>
+  <string name="keyboard_height">키보드 높이</string>
 </resources>

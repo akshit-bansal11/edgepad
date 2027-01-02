@@ -34,7 +34,6 @@ private const val CODE_SPACE = 0x20
 private const val CODE_LEFT = 0x25
 private const val CODE_DOWN = 0x28
 
-private const val PADDING_DP = 6f
 
 /** The gap between keys, shrunk on a crowded board to this share of a cell so the keys do not vanish. */
 private const val GAP_DP = 6f
@@ -71,6 +70,7 @@ object KeyboardScreen {
     fun build(
         ui: Ui,
         textScale: Float,
+        heightPercent: Int,
         size: KeyboardSize,
         mode: FnMode,
         os: DeviceOs?,
@@ -85,6 +85,7 @@ object KeyboardScreen {
         onBack: () -> Unit,
     ): View {
         val keyboard = KeyboardView(ui.context, textScale, layoutFor(size), mode, os, onKey, onAction)
+        keyboard.percent = heightPercent
         return LinearLayout(ui.context).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(ui.palette.background)
@@ -172,7 +173,19 @@ object KeyboardScreen {
         os: DeviceOs?,
         onKey: (code: Int, down: Boolean) -> Unit,
         onAction: (ActionId) -> Unit,
-    ) : View(context) {
+    ) : View(context),
+        KeysHeight {
+        var percent = 0
+        override var fills = false
+
+        override fun wanted(
+            width: Int,
+            room: Int,
+        ): Int {
+            val tall = KeyboardHeight.height(width / density, room / density, board.width, board.rows.size, percent)
+            return (tall * density).toInt()
+        }
+
         /** Android lint requires a (Context) constructor on every custom View; nothing inflates this one. */
         constructor(context: Context) : this(
             context,
@@ -196,7 +209,7 @@ object KeyboardScreen {
 
         /** How many fingers are on each key. */
         private val pressCount = IntArray(caps.size)
-        private val padding = PADDING_DP * density
+        private val padding = BOARD_PAD_DP * density
         private val maxGap = GAP_DP * density
 
         // Half the gap actually drawn: a touch between two keys lands on the nearer one, not on nothing.
@@ -285,13 +298,15 @@ object KeyboardScreen {
         ) {
             super.onSizeChanged(w, h, oldw, oldh)
             val unit = (w - 2 * padding) / board.width
-            val rowHeight = (h - 2 * padding) / board.rows.size
+            // Bottom of the screen, whatever the height.
+            val tall = if (fills) h else wanted(w, h)
+            val rowHeight = (tall - 2 * padding) / board.rows.size
             growth = legendGrowth(tablet, rowHeight / resources.displayMetrics.density)
             val gap = minOf(maxGap, GAP_SHARE * minOf(unit, rowHeight))
             halfGap = gap / 2
             var keyIndex = 0
             board.rows.forEachIndexed { rowIndex, row ->
-                val top = padding + rowIndex * rowHeight + gap / 2
+                val top = h - tall + padding + rowIndex * rowHeight + gap / 2
                 var column = 0f
                 for (item in row) {
                     when (item) {

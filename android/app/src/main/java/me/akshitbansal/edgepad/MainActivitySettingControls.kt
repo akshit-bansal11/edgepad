@@ -40,9 +40,12 @@ import me.akshitbansal.edgepad.screens.ControlsPlan
 import me.akshitbansal.edgepad.screens.DialFeelScreen
 import me.akshitbansal.edgepad.screens.FnMode
 import me.akshitbansal.edgepad.screens.GestureScreen
+import me.akshitbansal.edgepad.screens.KeyboardHeight
 import me.akshitbansal.edgepad.screens.KeyboardSize
 import me.akshitbansal.edgepad.screens.LaserPreview
 import me.akshitbansal.edgepad.screens.MacroGrid
+import me.akshitbansal.edgepad.screens.OverlayControls
+import me.akshitbansal.edgepad.screens.PadPlace
 import me.akshitbansal.edgepad.screens.SettingDef
 import me.akshitbansal.edgepad.screens.SettingKey
 import me.akshitbansal.edgepad.screens.StepRange
@@ -51,7 +54,9 @@ import me.akshitbansal.edgepad.screens.Tiles
 import me.akshitbansal.edgepad.screens.TipCard
 import me.akshitbansal.edgepad.screens.choices
 import me.akshitbansal.edgepad.screens.givesMore
+import me.akshitbansal.edgepad.screens.layoutFor
 import me.akshitbansal.edgepad.screens.openOver
+import me.akshitbansal.edgepad.screens.padSplit
 import me.akshitbansal.edgepad.screens.segmented
 import me.akshitbansal.edgepad.screens.segmentedFull
 import me.akshitbansal.edgepad.screens.slider
@@ -85,6 +90,7 @@ private const val PREVIEW_WIDTH_DP = 70f
 private const val PREVIEW_HEIGHT_DP = 42f
 
 private val keyTextRange = StepRange(Settings.MIN_KEY_TEXT_SCALE, Settings.MAX_KEY_TEXT_SCALE, 0.1f)
+private const val PERCENT_OF_ONE = 100f
 private val speedRange = StepRange(Settings.MIN_SPEED, Settings.MAX_SPEED, 0.1f)
 private val zoomRange = StepRange(Settings.MIN_ICON_ZOOM, Settings.MAX_ICON_ZOOM, 0.05f)
 
@@ -535,6 +541,10 @@ private fun MainActivity.settingControl(
                 sizes.map { ui.string(R.string.keyboard_layout_choice, it.percent) },
                 sizes.indexOf(settings.keyboardSize),
             ) { i -> settings.keyboardSize = sizes[i] }
+        }
+
+        SettingKey.KEY_HEIGHT -> {
+            keyboardHeight(label)
         }
 
         // The keyboard shrinks the lot if any label would leave its key.
@@ -1028,6 +1038,25 @@ private fun MainActivity.openControlSettings() {
         Log.w("Edgepad", "No Accessibility settings on this phone", e)
         openAppSettings()
     }
+}
+
+/** The keyboard's height, signed percent of the default, within what this screen held sideways has room for. */
+private fun MainActivity.keyboardHeight(label: String): View {
+    val config = resources.configuration
+    val long = maxOf(config.screenWidthDp, config.screenHeightDp).toFloat()
+    val room = minOf(config.screenWidthDp, config.screenHeightDp) - Space.BAR
+    val board = layoutFor(settings.keyboardSize)
+    val split = if (settings.keyboardPad) padSplit(long, room, board.width, KeyboardSize.entries.maxOf { layoutFor(it).width }) else null
+    val width = split?.takeIf { it.place == PadPlace.SIDE }?.keyboardWidth ?: long
+    val rows = board.rows.size
+    val limits = KeyboardHeight.limits(KeyboardHeight.default(width, room, board.width, rows), room, rows)
+    return ui.slider(
+        label,
+        KeyboardHeight.steps(limits),
+        KeyboardHeight.stepOf(settings.keyboardHeight, limits),
+        { step -> OverlayControls.signed(ui, KeyboardHeight.percentAt(step, limits) / PERCENT_OF_ONE) },
+        Tiles.KEYBOARD,
+    ) { step -> settings.keyboardHeight = KeyboardHeight.percentAt(step, limits) }
 }
 
 /** Steps 1 to 5, with the glow under the slider at the size it is on. */

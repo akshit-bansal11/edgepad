@@ -15,6 +15,7 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ### Fixed
 
+- **Phone: the keyboard's keys are as tall as they are wide by default**, with a Keyboard height slider in its settings.
 - **Phone: the opening screen's logo draws itself**: seven lines fly in and outline it, it fills, and the dial moves.
 - **Phone: Stats leaves out a processor or laptop battery temperature the laptop cannot read** instead of showing a dash.
 - **Phone: each settings search on one page says "Search this page"** until it searches all settings.

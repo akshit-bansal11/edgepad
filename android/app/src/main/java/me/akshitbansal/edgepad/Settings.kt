@@ -380,6 +380,9 @@ class Settings(
      */
     var keyTextScale by bounded(KEY_KEY_TEXT_SCALE, DEFAULT_KEY_TEXT_SCALE, MIN_KEY_TEXT_SCALE, MAX_KEY_TEXT_SCALE)
 
+    /** The keyboard's height as a percent over or under its default, see KeyboardHeight. */
+    var keyboardHeight by pref({ prefs.getInt(KEY_KEYBOARD_HEIGHT, 0) }) { putInt(KEY_KEYBOARD_HEIGHT, it) }
+
     /** Which of the six boards the keyboard draws. */
     var keyboardSize: KeyboardSize
         get() = enum(KEY_KEYBOARD_SIZE, DEFAULT_KEYBOARD_SIZE)
@@ -862,6 +865,7 @@ class Settings(
         private const val KEY_OLD_SEEK = "seekBySeconds"
         private const val KEY_OVERLAYS_MIGRATED = "overlaysMigrated"
         private const val KEY_KEY_TEXT_SCALE = "keyTextScale"
+        private const val KEY_KEYBOARD_HEIGHT = "keyboardHeight"
         private const val KEY_KEYBOARD_SIZE = "keyboardSize"
         private const val KEY_FUNCTION_KEYS = "functionKeys"
         private const val KEY_PATTERN_SIZE = "patternSize"
