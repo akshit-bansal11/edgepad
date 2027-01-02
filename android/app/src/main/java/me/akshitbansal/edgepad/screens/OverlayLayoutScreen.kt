@@ -39,6 +39,7 @@ import me.akshitbansal.edgepad.surface.DialKind
 import me.akshitbansal.edgepad.surface.DialSpan
 import me.akshitbansal.edgepad.surface.Overlay
 import me.akshitbansal.edgepad.surface.OverlayLook
+import me.akshitbansal.edgepad.surface.OverlayPart
 import me.akshitbansal.edgepad.surface.OverlayPlacement
 import me.akshitbansal.edgepad.surface.Perimeter
 import me.akshitbansal.edgepad.surface.PieceGeometry
@@ -52,20 +53,21 @@ import me.akshitbansal.edgepad.surface.fitted
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
+// Wider and taller than any screen: a widget's box before one holds it.
+private const val ROOMY = 1e6f
+
 /**
  * Drag every overlay that is switched on, on a full-size canvas with a snapping grid; where they land is where the
  * surface draws them. One near the middle snaps to it, and the centre line it sits on turns accent to say so. A double
  * tap on one opens its side panel: size, style and parts.
  */
 object OverlayLayoutScreen {
-    private const val DIM_SWITCH = 0.38f
-
     /** [developer]: whether the AI overlay is offered, as the Overlays page offers it. */
     fun build(
         ui: Ui,
         settings: Settings,
         developer: Boolean,
-        /** Whether the laptop can seek, which puts the two skip buttons' seconds in the panel. */
+        /** Whether the laptop can seek: the two skip buttons are drawn, and their switches work, only then. */
         seek: Boolean = false,
         onBack: () -> Unit,
     ): View {
@@ -79,20 +81,17 @@ object OverlayLayoutScreen {
                 done = onBack,
                 wholeScreen = true,
             ) { close ->
-                val panel =
-                    EditorFrame.sizePanel(
-                        ui,
-                        null,
-                        null,
-                        {
-                            settings.resetOverlays()
-                            canvas.reset()
-                            close()
-                        },
-                        close,
-                    )
-                (panel as? LinearLayout)?.addView(seekRows(ui, settings, seek, canvas::showSeek), 1)
-                panel
+                EditorFrame.sizePanel(
+                    ui,
+                    null,
+                    null,
+                    {
+                        settings.resetOverlays()
+                        canvas.reset()
+                        close()
+                    },
+                    close,
+                )
             }
         // The frame pads itself clear of the status bar upright and of a cutout. The canvas runs under that padding,
         // so it is the surface's own size and an overlay's floor lands on the same pixel row as on the surface.
@@ -112,69 +111,35 @@ object OverlayLayoutScreen {
         return root
     }
 
-    /**
-     * The switch that shows the two seek buttons, and while it is on, one slider each for their seconds. [onShown]
-     * hears the switch so the preview shows or hides them.
-     * A laptop that cannot seek leaves the switch dimmed, off and saying why; the stored choice is kept.
-     */
-    private fun seekRows(
+    /** The seconds slider under a skip button's switch, in steps of [Seek.STEP_SECONDS]; null for any other part. */
+    private fun seekSlider(
         ui: Ui,
         settings: Settings,
-        laptopSeeks: Boolean,
-        onShown: (Boolean) -> Unit,
-    ): View =
-        LinearLayout(ui.context).apply {
-            orientation = LinearLayout.VERTICAL
-            val sliders = seekSliders(ui, settings)
-            val on = laptopSeeks && settings.seekBySeconds
-            sliders.visibility = if (on) View.VISIBLE else View.GONE
-            val switch =
-                ui.toggle(ui.string(R.string.media_seek_by_seconds), on, Tiles.MEDIA_LAYOUT) { checked ->
-                    settings.seekBySeconds = checked
-                    onShown(checked)
-                    sliders.visibility = if (checked) View.VISIBLE else View.GONE
-                }
-            switch.isEnabled = laptopSeeks
-            switch.alpha = if (laptopSeeks) 1f else DIM_SWITCH
-            addView(switch)
-            if (!laptopSeeks) addView(ui.text(ui.string(R.string.stats_unavailable), Type.SMALL, ui.palette.dim))
-            addView(sliders)
-        }
-
-    /** The seek buttons' seconds, one slider each, in steps of [Seek.STEP_SECONDS]; an odd stored value rounds. */
-    private fun seekSliders(
-        ui: Ui,
-        settings: Settings,
-    ): LinearLayout =
-        LinearLayout(ui.context).apply {
-            orientation = LinearLayout.VERTICAL
-            val rows =
-                listOf(
-                    Triple(R.string.media_seek_back, { settings.seekBack }, { v: Int -> settings.seekBack = v }),
-                    Triple(
-                        R.string.media_seek_forward,
-                        { settings.seekForward },
-                        { v: Int -> settings.seekForward = v },
-                    ),
-                )
-            for ((label, read, write) in rows) {
-                val value = ui.text(ui.string(R.string.seconds_value, read()), Type.SMALL, ui.palette.dim)
-                val head = LinearLayout(ui.context)
-                head.addView(ui.text(ui.string(label), Type.VALUE, ui.palette.ink, face = Type.bold))
-                head.addView(value, LinearLayout.LayoutParams(-2, -2).apply { marginStart = ui.dp(Space.S) })
-                addView(head)
-                addView(
-                    ui.ruler(
-                        (Seek.MAX_SECONDS - Seek.MIN_SECONDS) / Seek.STEP_SECONDS,
-                        (read() - Seek.MIN_SECONDS + Seek.STEP_SECONDS / 2) / Seek.STEP_SECONDS,
-                    ) { step ->
-                        val seconds = step * Seek.STEP_SECONDS + Seek.MIN_SECONDS
-                        write(seconds)
-                        value.text = ui.string(R.string.seconds_value, seconds)
-                    },
-                )
+        part: OverlayPart,
+        onSeconds: () -> Unit,
+    ): View? {
+        val back = part == OverlayPart.SEEK_BACK
+        if (!back && part != OverlayPart.SEEK_FORWARD) return null
+        val label = if (back) R.string.media_seek_back else R.string.media_seek_forward
+        val start = if (back) settings.seekBack else settings.seekForward
+        val value = ui.text(ui.string(R.string.seconds_value, start), Type.SMALL, ui.palette.dim)
+        val slider =
+            ui.ruler(
+                (Seek.MAX_SECONDS - Seek.MIN_SECONDS) / Seek.STEP_SECONDS,
+                (start - Seek.MIN_SECONDS + Seek.STEP_SECONDS / 2) / Seek.STEP_SECONDS,
+            ) { step ->
+                val seconds = step * Seek.STEP_SECONDS + Seek.MIN_SECONDS
+                if (back) settings.seekBack = seconds else settings.seekForward = seconds
+                value.text = ui.string(R.string.seconds_value, seconds)
+                onSeconds()
             }
+        slider.contentDescription = ui.string(label)
+        return LinearLayout(ui.context).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(value)
+            addView(slider)
         }
+    }
 
     /**
      * The surface's own proportions: an overlay is dragged by its centre and stored as fractions of the size, and is
@@ -186,8 +151,8 @@ object OverlayLayoutScreen {
         developer: Boolean,
         seek: Boolean,
     ) : LayoutCanvas(ui.context) {
-        // Whether the preview draws the two seek buttons: the switch is on and the laptop seeks.
-        private var seekShown = seek && settings.seekBySeconds
+        // Whether the preview can draw the two seek buttons: the laptop seeks. Their own switches do the rest.
+        private val seekShown = seek
 
         // Every overlay that is switched on (AI only in developer mode): all are dragged, nudged and tapped alike.
         private val items: MutableList<OverlayItem> =
@@ -446,11 +411,6 @@ object OverlayLayoutScreen {
             return true
         }
 
-        fun showSeek(shown: Boolean) {
-            seekShown = shown
-            invalidate()
-        }
-
         /** Shows what the caller has put back in the settings: every place and size. */
         fun reset() {
             for (item in items) {
@@ -493,7 +453,27 @@ object OverlayLayoutScreen {
                 item,
                 { changed(item) },
                 { turnOff(item) },
+                ::drawnScale,
+                if (item.overlay == Overlay.TRANSPORT) seekExtra() else null,
             ) { canvas, w, h -> drawPreview(item, canvas, w, h) }
+        }
+
+        /** The media buttons' panel: each skip's seconds under its switch, and neither on a laptop that cannot seek. */
+        private fun seekExtra() =
+            ShowExtra(
+                under = { part, onChange -> seekSlider(ui, settings, part, onChange) },
+                unavailable = if (seekShown) emptySet() else setOf(OverlayPart.SEEK_BACK, OverlayPart.SEEK_FORWARD),
+            )
+
+        /** The size [look] is drawn at here: its own, unless the screen has no room for that. */
+        private fun drawnScale(look: OverlayLook): Float {
+            val w = width.toFloat()
+            val h = height.toFloat()
+            if (w <= 0f || h <= 0f) return look.scale
+            val widget = look.overlay.widget ?: return look.fitted(w, h, density).scale
+            val base = WidgetPainter.boxSize(widget, ROOMY, ROOMY, density, 1f, fontScale, look).first
+            val box = WidgetPainter.boxSize(widget, w, h, density, look.scale, fontScale, look).first
+            return if (base > 0f) box / base else look.scale
         }
 
         /**

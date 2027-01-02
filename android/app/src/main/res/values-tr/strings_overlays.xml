@@ -22,6 +22,7 @@
   <string name="overlay_layout">Düzen</string>
   <string name="overlay_layout_line">Tek satır</string>
   <string name="overlay_layout_stacked">Üst üste</string>
+  <string name="overlay_hours">Saat biçimi</string>
   <string name="overlay_hours_12">12 saat</string>
   <string name="overlay_hours_24">24 saat</string>
   <string name="overlay_colours">Renkler</string>

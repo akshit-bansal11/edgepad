@@ -7,7 +7,6 @@ import android.content.Intent
 import android.graphics.Rect
 import android.os.Bundle
 import android.widget.LinearLayout
-import android.widget.Switch
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.Type
@@ -16,13 +15,9 @@ import me.akshitbansal.edgepad.screens.LookEditor
 import me.akshitbansal.edgepad.screens.OverlayControls
 import me.akshitbansal.edgepad.screens.OverlayPreview
 import me.akshitbansal.edgepad.screens.Ui
-import me.akshitbansal.edgepad.screens.segmentedFull
-import me.akshitbansal.edgepad.screens.toggle
 import me.akshitbansal.edgepad.surface.ClockHours
 import me.akshitbansal.edgepad.surface.Overlay
 import me.akshitbansal.edgepad.surface.OverlayLook
-import me.akshitbansal.edgepad.surface.OverlayPart
-import me.akshitbansal.edgepad.surface.OverlayRules
 import me.akshitbansal.edgepad.withAppLook
 
 /**
@@ -69,42 +64,31 @@ class OverlayWidgetConfigure : Activity() {
                 look = withHidden(next, look.hidden)
                 look
             }
+        var refreshShow: () -> Unit = {}
         if (overlay == Overlay.CLOCK) {
-            val options = listOf(ui.string(R.string.overlay_hours_12), ui.string(R.string.overlay_hours_24))
-            column.addView(
-                ui.segmentedFull(options, if (look.hours == ClockHours.H12) 0 else 1) { i ->
-                    val hours = if (i == 0) ClockHours.H12 else ClockHours.H24
-                    look = withHours(look, hours)
-                },
-            )
+            OverlayControls.hoursSwitch(column, ui, look.hours) { hours ->
+                look = withHours(look, hours)
+                renderer.look = look
+                preview.invalidate()
+            }
         } else {
             OverlayControls.fill(column, ui, look, editor, preview, intArrayOf(ui.palette.card)) { next ->
                 renderer.look = next
                 preview.invalidate()
+                refreshShow()
             }
         }
-        val toggles = ArrayList<Pair<OverlayPart, Switch>>()
-
-        // The one shown part that may not be hidden is dimmed and cannot be switched.
-        fun refresh() {
-            for ((part, row) in toggles) {
-                val allowed = !row.isChecked || OverlayRules.canHide(overlay, look.hidden, part)
-                row.isEnabled = allowed
-                row.alpha = if (allowed) 1f else DIMMED
-            }
-        }
-        for (part in overlay.hideable) {
-            val toggle =
-                ui.toggle(ui.string(part.nameRes), look.shows(part), null) { on ->
-                    look = withHidden(look, OverlayRules.setShown(overlay, look.hidden, part, on))
+        refreshShow =
+            OverlayControls.showSection(
+                column,
+                ui,
+                { look },
+                { hidden ->
+                    look = withHidden(look, hidden)
                     renderer.look = look
                     preview.invalidate()
-                    refresh()
-                }
-            toggles.add(part to toggle)
-            column.addView(toggle)
-        }
-        refresh()
+                },
+            )
         setContentView(
             ui.page(
                 footer = {
@@ -175,8 +159,4 @@ class OverlayWidgetConfigure : Activity() {
             MediaButtonsWidget::class.java.name -> Overlay.TRANSPORT
             else -> Overlay.NOW_PLAYING
         }
-
-    private companion object {
-        const val DIMMED = 0.38f
-    }
 }

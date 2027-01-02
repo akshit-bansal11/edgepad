@@ -22,6 +22,7 @@
   <string name="overlay_layout">Расположение</string>
   <string name="overlay_layout_line">В одну строку</string>
   <string name="overlay_layout_stacked">Стопкой</string>
+  <string name="overlay_hours">Формат времени</string>
   <string name="overlay_hours_12">12 ч</string>
   <string name="overlay_hours_24">24 ч</string>
   <string name="overlay_colours">Цвета</string>

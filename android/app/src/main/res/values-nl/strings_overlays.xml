@@ -22,6 +22,7 @@
   <string name="overlay_layout">Indeling</string>
   <string name="overlay_layout_line">Één regel</string>
   <string name="overlay_layout_stacked">Gestapeld</string>
+  <string name="overlay_hours">Urenweergave</string>
   <string name="overlay_hours_12">12 uur</string>
   <string name="overlay_hours_24">24 uur</string>
   <string name="overlay_colours">Kleuren</string>

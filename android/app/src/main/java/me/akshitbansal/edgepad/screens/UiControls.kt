@@ -1,5 +1,6 @@
 package me.akshitbansal.edgepad.screens
 
+import android.content.Context
 import android.graphics.Color
 import android.graphics.drawable.ClipDrawable
 import android.graphics.drawable.Drawable
@@ -276,6 +277,80 @@ private fun Ui.segmentedControl(
                 }
             }
         }
+    }
+}
+
+/**
+ * A two-way switch whose words are set as large as a row's and never wrap: the options share the width, and stand
+ * one above the other where the words do not fit side by side.
+ */
+internal fun Ui.pairSwitch(
+    options: List<CharSequence>,
+    selected: Int,
+    onSelect: (Int) -> Unit,
+): View {
+    val row = PairRow(context)
+    val inset = dp(SEGMENT_INSET_DP)
+    row.setPadding(inset, inset, inset, inset)
+    row.background = rounded(palette.faint, SEGMENT_TRACK_RADIUS_DP)
+    val raised = if (palette.dark) palette.off else palette.card
+    var current = selected
+
+    fun paint() {
+        for (i in options.indices) {
+            val option = row.getChildAt(i) as TextView
+            val on = i == current
+            option.typeface = if (on) Type.bold else Type.face
+            option.background = if (on) rounded(raised, SEGMENT_THUMB_RADIUS_DP) else null
+            // After the background: one with insets would reset the padding.
+            option.setPadding(dp(Space.M), 0, dp(Space.M), 0)
+            option.isSelected = on
+            option.stateDescriptionCompat = if (on) string(R.string.chosen) else null
+        }
+    }
+    options.forEachIndexed { i, label ->
+        val option =
+            text(label, Type.BODY, palette.ink).apply {
+                gravity = Gravity.CENTER
+                maxLines = 1
+                minHeight = dp(Space.TOUCH)
+            }
+        row.addView(option, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        tappable(option, SEGMENT_THUMB_RADIUS_DP) {
+            if (current != i) {
+                current = i
+                paint()
+                onSelect(i)
+            }
+        }
+    }
+    paint()
+    return row
+}
+
+/** A row of equal options that turns into a column when the widest does not fit its share. */
+private class PairRow(
+    context: Context,
+) : LinearLayout(context) {
+    override fun onMeasure(
+        widthMeasureSpec: Int,
+        heightMeasureSpec: Int,
+    ) {
+        var widest = 0
+        val free = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
+        for (i in 0 until childCount) {
+            getChildAt(i).measure(free, free)
+            widest = maxOf(widest, getChildAt(i).measuredWidth)
+        }
+        val room = MeasureSpec.getSize(widthMeasureSpec) - paddingLeft - paddingRight
+        val stacked = Squeeze.stacks(widest * childCount, room)
+        orientation = if (stacked) VERTICAL else HORIZONTAL
+        for (i in 0 until childCount) {
+            val params = getChildAt(i).layoutParams as LayoutParams
+            params.width = if (stacked) LayoutParams.MATCH_PARENT else 0
+            params.weight = if (stacked) 0f else 1f
+        }
+        super.onMeasure(widthMeasureSpec, heightMeasureSpec)
     }
 }
 

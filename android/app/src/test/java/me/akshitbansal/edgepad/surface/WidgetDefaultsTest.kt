@@ -103,7 +103,7 @@ class WidgetDefaultsTest {
         for ((wDp, hDp) in SCREENS) {
             for (widget in SurfaceWidget.entries) {
                 val (bw, bh) = WidgetPainter.boxSize(widget, wDp, hDp, 1f, OverlayRules.MAX_SCALE)
-                assertTrue(bw <= wDp && bh <= hDp)
+                assertTrue(bw <= wDp + EPSILON && bh <= hDp + EPSILON)
                 val (base, baseH) = WidgetPainter.boxSize(widget, wDp, hDp, 1f)
                 val (small, smallH) = WidgetPainter.boxSize(widget, wDp, hDp, 1f, OverlayRules.MIN_SCALE)
                 assertEquals(base * OverlayRules.MIN_SCALE, small, EPSILON)

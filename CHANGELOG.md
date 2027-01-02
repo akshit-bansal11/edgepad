@@ -6,13 +6,18 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ### Changed
 
-- **Phone: an overlay's Size slider rests in the middle at 0** and reaches −50% to the left and +100% to the right.
+- **Phone: an overlay's Size slider rests in the middle at 0** and reaches −75% to the left and +300% to the right.
+- **Phone: an overlay's Font size slider also rests at 0**, and goes 40% either way.
+- **Phone: the overlay panel has larger headings**, and sets the fonts and the Show switches in cards.
+- **Phone: the overlay panel only offers the Show switches its style draws.**
+- **Phone: the skip back and forward buttons are switched on by default**, each with its seconds under its switch in the Media buttons panel.
+- **Phone: Now playing shows its progress line unless a dial scrubs**, with no switch of its own.
 
 ### Fixed
 
 - **Phone: the opening screen and the introduction's top are sized to the screen**: larger on a tablet, a little smaller on a short screen.
 - **Phone: corrections to the introduction**: Skip lines up with the cards, sideways the page dots stay in the middle, and the text on macros and corner dials matches the app.
-- **Phone: the overlay panel's Layout and 12 h / 24 h switches take the full width**, so their words can be read.
+- **Phone: the overlay panel's Layout and 12 h / 24 h switches are larger** and never wrap their words.
 - **Phone: the overlay panel's Colours heading shows that it opens**, and says whether it is open.
 - **Phone, app store build: Settings › About no longer says the phone checks for updates**, and says how to update instead.
 

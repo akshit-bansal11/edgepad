@@ -28,13 +28,12 @@ object Seek {
     fun frame(seconds: Int): Frame = TextKind.MEDIA_SEEK.frame(text(seconds))
 
     /**
-     * Whether the two seek buttons show beside previous and next: the user turned them on, the laptop sent
+     * Whether the two seek buttons can show beside previous and next (their switches are their parts): the laptop sent
      * Feature.SEEK, and what plays has a [timeline] (TEXT 2) to move in. VLC 3 sends none, so it keeps the three
      * buttons. Previous and next always change track.
      */
     fun active(
-        enabled: Boolean,
         laptopSeeks: Boolean,
         timeline: Boolean,
-    ): Boolean = enabled && laptopSeeks && timeline
+    ): Boolean = laptopSeeks && timeline
 }

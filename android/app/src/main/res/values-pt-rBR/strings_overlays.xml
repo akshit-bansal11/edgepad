@@ -22,6 +22,7 @@
   <string name="overlay_layout">Layout</string>
   <string name="overlay_layout_line">Uma linha</string>
   <string name="overlay_layout_stacked">Empilhado</string>
+  <string name="overlay_hours">Formato de hora</string>
   <string name="overlay_hours_12">12 horas</string>
   <string name="overlay_hours_24">24 horas</string>
   <string name="overlay_colours">Cores</string>

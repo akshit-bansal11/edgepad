@@ -22,6 +22,7 @@
   <string name="overlay_layout">Disposition</string>
   <string name="overlay_layout_line">Une ligne</string>
   <string name="overlay_layout_stacked">Empilé</string>
+  <string name="overlay_hours">Format de l’heure</string>
   <string name="overlay_hours_12">12 h</string>
   <string name="overlay_hours_24">24 h</string>
   <string name="overlay_colours">Couleurs</string>

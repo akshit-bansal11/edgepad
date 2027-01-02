@@ -22,6 +22,7 @@
   <string name="overlay_layout">लेआउट</string>
   <string name="overlay_layout_line">एक पंक्ति</string>
   <string name="overlay_layout_stacked">एक पर एक</string>
+  <string name="overlay_hours">घंटे का फ़ॉर्मैट</string>
   <string name="overlay_hours_12">12 घंटे</string>
   <string name="overlay_hours_24">24 घंटे</string>
   <string name="overlay_colours">रंग</string>

@@ -22,6 +22,7 @@
   <string name="overlay_layout">Disposizione</string>
   <string name="overlay_layout_line">Una riga</string>
   <string name="overlay_layout_stacked">Impilato</string>
+  <string name="overlay_hours">Formato ora</string>
   <string name="overlay_hours_12">12 ore</string>
   <string name="overlay_hours_24">24 ore</string>
   <string name="overlay_colours">Colori</string>

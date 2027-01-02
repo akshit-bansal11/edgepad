@@ -21,6 +21,7 @@ object PieceGeometry {
     /** Where each button of [TransportTiles.centres]' order lands in a transport's [TRANSPORT_RECTS] floats. */
     private val SLOT = intArrayOf(12, 4, 0, 8, 16)
     private const val PLAY_BUTTON = 2
+    private const val SIDE_HIT_UNITS = 16f
 
     /** The first style in a row, for a caller that gives no look. */
     private val ROW_LOOK = OverlayLook(Overlay.TRANSPORT, 0, 0, 1f, layout = OverlayLayout.ONE_LINE)
@@ -53,7 +54,8 @@ object PieceGeometry {
         val play = maxOf(TransportTiles.playRadius(look.style) * unit, touch)
         for (i in 0 until TransportTiles.BUTTONS) {
             if (!seeks && (i == 0 || i == TransportTiles.BUTTONS - 1)) continue
-            val half = if (i == PLAY_BUTTON) play else touch
+            // A side button drawn larger than the touch target takes taps over all of itself.
+            val half = if (i == PLAY_BUTTON) play else maxOf(touch, SIDE_HIT_UNITS * unit)
             val x = cx + centres[i * 2] * unit
             val y = cy + centres[i * 2 + 1] * unit
             rect(out, SLOT[i], x - half, y - half, x + half, y + half)

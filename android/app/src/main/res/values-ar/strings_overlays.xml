@@ -22,6 +22,7 @@
   <string name="overlay_layout">التخطيط</string>
   <string name="overlay_layout_line">سطر واحد</string>
   <string name="overlay_layout_stacked">مكدس</string>
+  <string name="overlay_hours">تنسيق الساعة</string>
   <string name="overlay_hours_12">12 ساعة</string>
   <string name="overlay_hours_24">24 ساعة</string>
   <string name="overlay_colours">الألوان</string>

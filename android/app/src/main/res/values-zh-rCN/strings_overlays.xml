@@ -22,6 +22,7 @@
   <string name="overlay_layout">布局</string>
   <string name="overlay_layout_line">单行</string>
   <string name="overlay_layout_stacked">堆叠</string>
+  <string name="overlay_hours">时间格式</string>
   <string name="overlay_hours_12">12 小时</string>
   <string name="overlay_hours_24">24 小时</string>
   <string name="overlay_colours">颜色</string>

@@ -8,6 +8,7 @@ import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
+import android.widget.Switch
 import android.widget.TextView
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Space
@@ -23,7 +24,9 @@ import me.akshitbansal.edgepad.surface.OverlayCatalogue
 import me.akshitbansal.edgepad.surface.OverlayFont
 import me.akshitbansal.edgepad.surface.OverlayLayout
 import me.akshitbansal.edgepad.surface.OverlayLook
+import me.akshitbansal.edgepad.surface.OverlayPart
 import me.akshitbansal.edgepad.surface.OverlayRules
+import me.akshitbansal.edgepad.surface.drawn
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -37,15 +40,18 @@ internal fun interface LookEditor {
 internal object OverlayControls {
     private const val WRAP = ViewGroup.LayoutParams.WRAP_CONTENT
     private const val FONT_SIZE_STEP = 0.05f
+    private const val DRAWN_SLACK = 0.005f
     private const val PERCENT = 100
     private const val PREVIEW_DP = 140f
     private const val CLOCK_ANALOG = 1
     private const val CLOCK_SMALL_DIAL = 7
     private const val MARK_ALPHA = 0x80
+    private const val DIMMED = 0.38f
 
     /**
-     * Fills [column], top to bottom: Size, Style with [preview] and its name, Layout, Font, Font size, 12 h / 24 h
-     * (the clock only) and Colours. [changed] hears the stored look after every change.
+     * Fills [column], top to bottom: Size, Style with [preview] and its name, Layout, Font, Font size, the hour format
+     * (the clock only) and Colours. [changed] hears the stored look after every change. [drawn] is the size a look is
+     * really drawn at, smaller than its own where the screen has no room for it.
      */
     fun fill(
         column: LinearLayout,
@@ -54,29 +60,38 @@ internal object OverlayControls {
         editor: LookEditor,
         preview: View,
         grounds: IntArray,
+        drawn: (OverlayLook) -> Float = { it.scale },
         changed: (OverlayLook) -> Unit,
     ) {
         val o = start.overlay
         var look = start
+        val size = ui.text("", Type.SMALL, ui.palette.dim)
+        var slider: View? = null
+
+        fun showSize() {
+            val room = drawn(look)
+            val step = OverlayRules.scaleAt(OverlayRules.sizeStep(look.scale))
+            val shown = if (room < look.scale - DRAWN_SLACK) room else step
+            size.text = signed(ui, shown - OverlayRules.DEFAULT_SCALE)
+            slider?.stateDescriptionCompat = size.text
+        }
 
         fun commit(next: OverlayLook): OverlayLook {
             look = editor.commit(next)
             changed(look)
+            showSize()
             return look
         }
 
-        val size = ui.text(sizeText(ui, look.scale), Type.SMALL, ui.palette.dim)
         column.addView(header(ui, R.string.media_scale, size))
-        lateinit var slider: View
-        slider =
+        val ruler =
             ui.ruler(OverlayRules.SIZE_STEPS, OverlayRules.sizeStep(look.scale)) { step ->
-                size.text = sizeText(ui, commit(look.copy(scale = OverlayRules.scaleAt(step))).scale)
-                slider.stateDescriptionCompat = size.text
+                commit(look.copy(scale = OverlayRules.scaleAt(step)))
             }
-        slider.stateDescriptionCompat = size.text
-        column.addView(slider)
+        slider = ruler
+        showSize()
+        column.addView(ruler)
 
-        // Vertical, so the switch inside takes the full width: a row would shrink it to nothing much.
         val layout = LinearLayout(ui.context).apply { orientation = LinearLayout.VERTICAL }
         val hours = LinearLayout(ui.context).apply { orientation = LinearLayout.VERTICAL }
 
@@ -84,7 +99,7 @@ internal object OverlayControls {
             layout.removeAllViews()
             val options = listOf(ui.string(R.string.overlay_layout_line), ui.string(R.string.overlay_layout_stacked))
             layout.addView(
-                ui.segmentedFull(options, if (look.layout == OverlayLayout.ONE_LINE) 0 else 1) { i ->
+                ui.pairSwitch(options, if (look.layout == OverlayLayout.ONE_LINE) 0 else 1) { i ->
                     commit(look.copy(layout = if (i == 0) OverlayLayout.ONE_LINE else OverlayLayout.STACKED))
                 },
             )
@@ -123,40 +138,117 @@ internal object OverlayControls {
 
         column.addView(header(ui, R.string.overlay_font, null))
         val faces = OverlayFont.entries.map { fontRow(ui.context, it) }
-        column.addView(
-            ui.choices(faces, look.font.ordinal) { i -> commit(look.copy(font = OverlayFont.entries[i])) },
-            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, WRAP).apply {
-                topMargin = ui.dp(Space.S)
-            },
-        )
+        val fonts = group(ui)
+        fonts.addView(ui.choices(faces, look.font.ordinal) { i -> commit(look.copy(font = OverlayFont.entries[i])) })
+        column.addView(fonts)
 
         val fontRange = StepRange(OverlayRules.MIN_FONT_SIZE, OverlayRules.MAX_FONT_SIZE, FONT_SIZE_STEP)
-        val fontSize = ui.text(percent(ui, look.fontSize), Type.SMALL, ui.palette.dim)
+
+        fun fontText(value: Float): String = signed(ui, fontRange.valueAt(fontRange.stepOf(value)) - 1f)
+        val fontSize = ui.text(fontText(look.fontSize), Type.SMALL, ui.palette.dim)
         column.addView(header(ui, R.string.overlay_font_size, fontSize))
-        column.addView(
+        val fontSlider =
             ui.ruler(fontRange.steps, fontRange.stepOf(look.fontSize)) { step ->
-                fontSize.text = percent(ui, commit(look.copy(fontSize = fontRange.valueAt(step))).fontSize)
-            },
-        )
+                fontSize.text = fontText(commit(look.copy(fontSize = fontRange.valueAt(step))).fontSize)
+            }
+        fontSlider.stateDescriptionCompat = fontSize.text
+        column.addView(fontSlider)
 
         if (o == Overlay.CLOCK) {
-            val options = listOf(ui.string(R.string.overlay_hours_12), ui.string(R.string.overlay_hours_24))
-            hours.addView(
-                ui.segmentedFull(options, if (look.hours == ClockHours.H12) 0 else 1) { i ->
-                    commit(look.copy(hours = if (i == 0) ClockHours.H12 else ClockHours.H24))
-                },
-            )
-            column.addView(
-                hours,
-                LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, WRAP).apply {
-                    topMargin = ui.dp(Space.M)
-                },
-            )
+            hoursSwitch(hours, ui, look.hours) { commit(look.copy(hours = it)) }
+            column.addView(hours)
             showHours()
         }
 
         colours(column, ui, o, grounds, { look }, ::commit)
     }
+
+    /** The clock's "Hour format" heading and its 12 h / 24 h switch, added to [column]. */
+    fun hoursSwitch(
+        column: LinearLayout,
+        ui: Ui,
+        hours: ClockHours,
+        onPick: (ClockHours) -> Unit,
+    ) {
+        column.addView(header(ui, R.string.overlay_hours, null))
+        val options = listOf(ui.string(R.string.overlay_hours_12), ui.string(R.string.overlay_hours_24))
+        column.addView(
+            ui.pairSwitch(options, if (hours == ClockHours.H12) 0 else 1) { i ->
+                onPick(if (i == 0) ClockHours.H12 else ClockHours.H24)
+            },
+        )
+    }
+
+    /**
+     * The Show section, added to [column]: a switch for each part the [look]'s style draws, and under each what
+     * [under] gives it, there while the part is on. The [unavailable] parts are dimmed and say why. Returns what
+     * rebuilds it after the style changed. A part left out keeps its stored value.
+     */
+    fun showSection(
+        column: LinearLayout,
+        ui: Ui,
+        look: () -> OverlayLook,
+        setHidden: (Int) -> Unit,
+        under: (OverlayPart) -> View? = { null },
+        unavailable: Set<OverlayPart> = emptySet(),
+    ): () -> Unit {
+        val section = LinearLayout(ui.context).apply { orientation = LinearLayout.VERTICAL }
+        column.addView(section)
+        var built: List<OverlayPart>? = null
+
+        fun build() {
+            val o = look().overlay
+            val parts = OverlayCatalogue.drawn(o, look().style)
+            if (parts == built) return
+            built = parts
+            section.removeAllViews()
+            if (parts.isEmpty()) return
+            section.addView(header(ui, R.string.overlay_show, null))
+            val card = group(ui)
+            section.addView(card)
+            val toggles = ArrayList<Pair<OverlayPart, Switch>>()
+
+            // The one shown part that may not be hidden (the last stat, the last rate) is dimmed and cannot be switched.
+            fun refresh() {
+                for ((part, toggle) in toggles) {
+                    val allowed =
+                        part !in unavailable && (!toggle.isChecked || OverlayRules.canHide(o, look().hidden, part))
+                    toggle.isEnabled = allowed
+                    toggle.alpha = if (allowed) 1f else DIMMED
+                }
+            }
+            parts.forEachIndexed { i, part ->
+                if (i > 0) card.addView(ui.hairline(), ViewGroup.LayoutParams.MATCH_PARENT, ui.dp(Space.HAIR))
+                val extra = if (part in unavailable) null else under(part)
+                val toggle =
+                    ui.toggle(ui.string(part.nameRes), look().shows(part), null) { on ->
+                        setHidden(OverlayRules.setShown(o, look().hidden, part, on))
+                        extra?.visibility = if (on) View.VISIBLE else View.GONE
+                        refresh()
+                    }
+                toggles.add(part to toggle)
+                card.addView(toggle)
+                if (part in unavailable) {
+                    card.addView(ui.text(ui.string(R.string.stats_unavailable), Type.SMALL, ui.palette.dim))
+                }
+                if (extra != null) {
+                    extra.visibility = if (look().shows(part)) View.VISIBLE else View.GONE
+                    card.addView(extra)
+                }
+            }
+            refresh()
+        }
+        build()
+        return ::build
+    }
+
+    /** The rounded card Settings pages set a group of rows in. */
+    private fun group(ui: Ui): LinearLayout =
+        LinearLayout(ui.context).apply {
+            orientation = LinearLayout.VERTICAL
+            background = ui.rounded(ui.palette.card, Space.CARD_RADIUS)
+            setPadding(ui.dp(Space.CARD_PAD), 0, ui.dp(Space.CARD_PAD), 0)
+        }
 
     /** The Colours section: a heading that opens one picker per part, and a link putting every colour back. */
     private fun colours(
@@ -211,10 +303,13 @@ internal object OverlayControls {
             body.addView(reset)
         }
         fillBody()
-        val heading = foldHeader(ui, ui.string(R.string.overlay_colours), Type.VALUE, body)
+        val heading = foldHeader(ui, ui.string(R.string.overlay_colours), Type.LABEL, body)
         column.addView(
             heading,
-            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, WRAP).apply { topMargin = ui.dp(Space.M) },
+            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, WRAP).apply {
+                topMargin = ui.dp(Space.L)
+                bottomMargin = ui.dp(Space.S)
+            },
         )
         column.addView(body)
     }
@@ -241,7 +336,7 @@ internal object OverlayControls {
             OverlayFont.JETBRAINS_MONO -> R.string.overlay_font_jetbrains_mono
         }
 
-    /** A setting's name in bold and its [value] beside it. */
+    /** A section's heading, larger and heavier than what is under it, and its [value] beside it. */
     private fun header(
         ui: Ui,
         label: Int,
@@ -249,13 +344,18 @@ internal object OverlayControls {
     ): View =
         LinearLayout(ui.context).apply {
             gravity = Gravity.CENTER_VERTICAL
-            addView(ui.text(ui.string(label), Type.VALUE, ui.palette.ink, face = Type.bold))
+            addView(
+                ui.text(ui.string(label), Type.LABEL, ui.palette.ink, face = Type.bold).apply {
+                    isAccessibilityHeading = true
+                },
+            )
             if (value != null) {
                 addView(value, LinearLayout.LayoutParams(WRAP, WRAP).apply { marginStart = ui.dp(Space.S) })
             }
             layoutParams =
                 LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, WRAP).apply {
-                    topMargin = ui.dp(Space.M)
+                    topMargin = ui.dp(Space.L)
+                    bottomMargin = ui.dp(Space.S)
                 }
         }
 
@@ -265,22 +365,16 @@ internal object OverlayControls {
         look: OverlayLook,
     ): String = ui.string(R.string.overlay_style_of, look.style + 1, look.overlay.styles)
 
-    /** A size as its distance from 1: "0", "+30%" or "−20%", of the slider's nearest step. */
-    private fun sizeText(
+    /** [off], a distance from 1, as "0", "+30%" or "−20%". */
+    private fun signed(
         ui: Ui,
-        scale: Float,
+        off: Float,
     ): String {
-        val off = OverlayRules.scaleAt(OverlayRules.sizeStep(scale)) - OverlayRules.DEFAULT_SCALE
         val points = (off * PERCENT).roundToInt()
         if (points == 0) return "0"
         val sign = if (points > 0) "+" else "−"
         return sign + ui.string(R.string.percent_value, abs(points))
     }
-
-    private fun percent(
-        ui: Ui,
-        value: Float,
-    ): String = ui.string(R.string.percent_value, (value * PERCENT).roundToInt())
 
     private fun OverlayLook.copy(
         style: Int = this.style,

@@ -22,6 +22,7 @@
   <string name="overlay_layout">Anordnung</string>
   <string name="overlay_layout_line">Eine Zeile</string>
   <string name="overlay_layout_stacked">Gestapelt</string>
+  <string name="overlay_hours">Stundenformat</string>
   <string name="overlay_hours_12">12 Std.</string>
   <string name="overlay_hours_24">24 Std.</string>
   <string name="overlay_colours">Farben</string>

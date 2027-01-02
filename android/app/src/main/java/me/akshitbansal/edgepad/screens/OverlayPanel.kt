@@ -7,7 +7,6 @@ import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.PopupWindow
 import android.widget.ScrollView
-import android.widget.Switch
 import me.akshitbansal.edgepad.Motion
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Settings
@@ -31,7 +30,12 @@ import me.akshitbansal.edgepad.surface.Overlay
 import me.akshitbansal.edgepad.surface.OverlayCatalogue
 import me.akshitbansal.edgepad.surface.OverlayLook
 import me.akshitbansal.edgepad.surface.OverlayPart
-import me.akshitbansal.edgepad.surface.OverlayRules
+
+/** What one overlay adds to its Show section: what goes [under] a part, and which parts are [unavailable] here. */
+internal class ShowExtra(
+    val under: (part: OverlayPart, onChange: () -> Unit) -> View?,
+    val unavailable: Set<OverlayPart>,
+)
 
 /**
  * The side panel a held overlay opens: its size, style with a live preview, layout, font and colours, which of its
@@ -55,6 +59,8 @@ internal class OverlayPanel {
         item: OverlayItem,
         onChanged: () -> Unit,
         onTurnOff: () -> Unit,
+        drawn: (OverlayLook) -> Float,
+        extra: ShowExtra?,
         previewDraw: (Canvas, Int, Int) -> Unit,
     ) {
         if (window != null) return
@@ -86,11 +92,14 @@ internal class OverlayPanel {
                     onTurnOff()
                     popup.dismiss()
                 },
+                drawn = drawn,
+                extra = extra,
             )
         }
         fill()
         // Away from the held overlay, so it stays in sight behind the panel.
-        open(root, ui, popup, column, atEnd = item.at.first < HALF)
+        // The page's ground, so the cards in the panel show.
+        open(root, ui, popup, column, atEnd = item.at.first < HALF, ground = ui.palette.background)
     }
 
     /** Closes the panel, if one is open. */
@@ -106,7 +115,7 @@ internal class OverlayPanel {
         atEnd: Boolean,
     ) {
         if (window != null) return
-        open(root, ui, PopupWindow(ui.context), column, atEnd)
+        open(root, ui, PopupWindow(ui.context), column, atEnd, ui.palette.card)
     }
 
     /** Puts [column] on screen as the panel in [popup]: at the side [atEnd] names when sideways, else the bottom. */
@@ -116,6 +125,7 @@ internal class OverlayPanel {
         popup: PopupWindow,
         column: View,
         atEnd: Boolean,
+        ground: Int,
     ) {
         val scroll = ScrollView(ui.context).apply { addView(column) }
         popup.contentView = scroll
@@ -132,7 +142,7 @@ internal class OverlayPanel {
         }
         popup.isFocusable = true
         popup.isOutsideTouchable = true
-        popup.setBackgroundDrawable(ui.rounded(ui.palette.card, Space.PANEL_RADIUS))
+        popup.setBackgroundDrawable(ui.rounded(ground, Space.PANEL_RADIUS))
         popup.elevation = ui.dp(ELEVATION_DP).toFloat()
         // A rotation or a theme change rebuilds the activity under an open panel: it goes with the editor.
         val detach =
@@ -178,12 +188,14 @@ internal class OverlayPanel {
         previewDraw: (Canvas, Int, Int) -> Unit,
         onReset: () -> Unit,
         onTurnOff: () -> Unit,
+        drawn: (OverlayLook) -> Float,
+        extra: ShowExtra?,
     ) {
         val o = item.overlay
         val preview =
             OverlayPreview(ui.context).apply {
                 paint = previewDraw
-                background = ui.rounded(ui.palette.background, Space.TILE_RADIUS)
+                background = ui.rounded(ui.palette.card, Space.TILE_RADIUS)
             }
 
         fun changed() {
@@ -213,37 +225,26 @@ internal class OverlayPanel {
         val editor = LookEditor { next -> commitLook(settings, o, next) }
         val density = ui.context.resources.displayMetrics.density
         val grounds = Backdrop(settings, density, ui.palette.background).grounds
-        OverlayControls.fill(column, ui, item.look, editor, preview, grounds) { look ->
+        var refreshShow: () -> Unit = {}
+        OverlayControls.fill(column, ui, item.look, editor, preview, grounds, drawn) { look ->
             item.look = look
             changed()
+            refreshShow()
         }
 
-        column.addView(
-            ui.text(ui.string(R.string.overlay_show), Type.SMALL, ui.palette.dim),
-            LinearLayout.LayoutParams(WRAP, WRAP).apply { topMargin = ui.dp(Space.L) },
-        )
-        val toggles = ArrayList<Pair<OverlayPart, Switch>>()
-
-        // The one shown part that may not be hidden (the last stat, the last rate) is dimmed and cannot be switched.
-        fun refresh() {
-            for ((part, toggle) in toggles) {
-                val allowed = !toggle.isChecked || OverlayRules.canHide(o, item.look.hidden, part)
-                toggle.isEnabled = allowed
-                toggle.alpha = if (allowed) 1f else DIMMED
-            }
-        }
-        for (part in o.hideable) {
-            val toggle =
-                ui.toggle(ui.string(part.nameRes), item.look.shows(part), null) { on ->
-                    settings.setOverlayHidden(o, OverlayRules.setShown(o, item.look.hidden, part, on))
+        refreshShow =
+            OverlayControls.showSection(
+                column,
+                ui,
+                { item.look },
+                { hidden ->
+                    settings.setOverlayHidden(o, hidden)
                     item.look = settings.overlayLook(o)
                     changed()
-                    refresh()
-                }
-            toggles.add(part to toggle)
-            column.addView(toggle)
-        }
-        refresh()
+                },
+                under = { part -> extra?.under?.invoke(part, ::changed) },
+                unavailable = extra?.unavailable.orEmpty(),
+            )
 
         column.addView(EditorFrame.resetRow(ui, null, null, onReset, label = ui.string(R.string.overlay_reset)))
     }
@@ -282,6 +283,5 @@ internal class OverlayPanel {
         const val UPRIGHT_SHARE = 0.55f
         const val HALF = 0.5f
         const val ELEVATION_DP = 16f
-        const val DIMMED = 0.38f
     }
 }
