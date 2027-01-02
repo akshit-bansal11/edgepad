@@ -18,6 +18,7 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import me.akshitbansal.edgepad.ALPHA_SHIFT
+import me.akshitbansal.edgepad.LogoMotion
 import me.akshitbansal.edgepad.Motion
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.RGB_MASK
@@ -33,10 +34,10 @@ fun openingDue(
 ): Boolean = !rotated && shownVersion != version
 
 /**
- * The opening screen, shown on the first launch and once after each update: the logo playing its pop over the
+ * The opening screen, shown on the first launch and once after each update: the logo drawing itself over the
  * trackpad's thin grid, the name, the version, links to the project on GitHub and to Discord, and a line saying a tap goes on. It never
- * dismisses itself. Always dark, whatever the theme: it is the logo's own stage. The name rises in at 600 ms and the
- * rest fades in at 800 ms, each over 300 ms; with the system's animations off everything is already there.
+ * dismisses itself. Always dark, whatever the theme: it is the logo's own stage. As the logo begins to fill, the name
+ * rises in and the rest fades in, each over 300 ms; with the system's animations off everything is already there.
  */
 object OpeningScreen {
     private const val LOGO_DP = 112f
@@ -47,8 +48,8 @@ object OpeningScreen {
 
     // A first greeting, not a move between places: it keeps its length.
     private const val FADE_IN_MS = 300L
-    private const val NAME_AT = 600L
-    private const val REST_AT = 800L
+    // The words come in as the logo begins to fill.
+    private val WORDS_AT = LogoMotion.FILL_AT_MS.toLong()
     private const val RISE_DP = 8f
     private const val BUTTON_RADIUS_DP = 24f
     private const val LINK_ICON_DP = 20f
@@ -130,6 +131,9 @@ object OpeningScreen {
         val stage = ui.staged()
         val context = stage.context
         val root = Ground(ui.context)
+        // The logo's lines come from beyond its own bounds.
+        root.clipChildren = false
+        root.clipToPadding = false
         root.contentDescription = ui.string(R.string.opening_screen_cd, version)
         root.setOnClickListener { onContinue() }
         ui.padToBars(root)
@@ -162,6 +166,7 @@ object OpeningScreen {
             LinearLayout(context).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER_HORIZONTAL
+                clipChildren = false
                 addView(LogoView(context), LinearLayout.LayoutParams(stage.dp(LOGO_DP), stage.dp(LOGO_DP)))
                 addView(name, spaced(stage.dp(Space.XL)))
                 addView(versionLine, spaced(stage.dp(Space.XS)))
@@ -194,7 +199,7 @@ object OpeningScreen {
             name.translationY = stage.dp(RISE_DP).toFloat()
             // Invisible, not just clear: a button that cannot be seen must not be tappable.
             rest.forEach { it.visibility = View.INVISIBLE }
-            // Timed from the first real draw, as LogoView's pop is, never from attach: a held launch screen lets the
+            // Timed from the first real draw, as LogoView's motion is, never from attach: a held launch screen lets the
             // view attach but holds every draw, and animators started at attach would run on unseen.
             val firstDraw =
                 object : ViewTreeObserver.OnDrawListener {
@@ -213,7 +218,7 @@ object OpeningScreen {
                             .animate()
                             .alpha(1f)
                             .translationY(0f)
-                            .setStartDelay(NAME_AT)
+                            .setStartDelay(WORDS_AT)
                             .setDuration(Motion.ms(FADE_IN_MS))
                             .start()
                         rest.forEach { view ->
@@ -221,7 +226,7 @@ object OpeningScreen {
                             view
                                 .animate()
                                 .alpha(1f)
-                                .setStartDelay(REST_AT)
+                                .setStartDelay(WORDS_AT)
                                 .setDuration(Motion.ms(FADE_IN_MS))
                                 .withStartAction { view.visibility = View.VISIBLE }
                                 .start()
