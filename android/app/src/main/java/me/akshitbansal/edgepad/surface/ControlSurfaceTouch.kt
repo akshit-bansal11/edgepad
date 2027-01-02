@@ -507,8 +507,7 @@ internal fun ControlSurface.fingers(
 }
 
 /** Whether the seek buttons can show: the laptop seeks, and the track has a timeline. */
-internal fun ControlSurface.seeking(): Boolean =
-    Seek.active(Feature.SEEK in state.features, state.duration > 0)
+internal fun ControlSurface.seeking(): Boolean = Seek.active(Feature.SEEK in state.features, state.duration > 0)
 
 /** The seek button under ([x], [y]): -1 back, 1 forward, 0 none, and 0 while they are not shown. */
 internal fun ControlSurface.seekAt(

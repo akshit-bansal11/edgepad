@@ -136,6 +136,7 @@ object OverlayRules {
         w: Float,
         h: Float,
     ): Float = if (boxW <= 0f || boxH <= 0f || w <= 0f || h <= 0f) scale else minOf(scale, w / boxW, h / boxH)
+
     const val MIN_FONT_SIZE = 0.6f
     const val MAX_FONT_SIZE = 1.4f
 

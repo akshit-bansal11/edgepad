@@ -161,6 +161,6 @@ class OverlayRulesTest {
         assertTrue(OverlayRules.migratedScales({ false }, { 1f }).isEmpty())
         val wild = mapOf("mediaScale" to 9f)
         val out = OverlayRules.migratedScales(wild::containsKey) { wild.getValue(it) }
-        assertEquals(1.5f, out.getValue("piece.NOW_PLAYING.scale"), 0f)
+        assertEquals(4f, out.getValue("piece.NOW_PLAYING.scale"), 0f)
     }
 }

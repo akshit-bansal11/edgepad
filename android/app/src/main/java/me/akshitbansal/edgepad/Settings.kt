@@ -496,7 +496,6 @@ class Settings(
         get() = prefs.getString(KEY_THEME, null)?.let { name -> Theme.entries.firstOrNull { it.name == name } }
         set(value) = prefs.edit().putString(KEY_THEME, value?.name).apply()
 
-
     /** Seconds the skip-back button jumps, with a laptop that can seek. */
     var seekBack: Int
         get() = Seek.stepped(prefs.getInt("seekBack", Seek.DEFAULT_BACK))
