@@ -31,6 +31,11 @@ if(MSVC)
 else()
     target_compile_options(edgepad_rtc PRIVATE -Wall -Wextra -Werror)
     target_compile_options(two_peer_test PRIVATE -Wall -Wextra -Werror)
-    # Nothing of the static libraries is visible from outside: only the shim's own ep_ functions.
-    target_link_options(edgepad_rtc PRIVATE "-Wl,--version-script=${CMAKE_CURRENT_SOURCE_DIR}/exports.map")
+    # Nothing of the static libraries is visible from outside: only the shim's own exports.
+    if(ANDROID)
+        target_sources(edgepad_rtc PRIVATE jni.cpp)
+        target_link_options(edgepad_rtc PRIVATE "-Wl,--version-script=${CMAKE_CURRENT_SOURCE_DIR}/exports-android.map")
+    else()
+        target_link_options(edgepad_rtc PRIVATE "-Wl,--version-script=${CMAKE_CURRENT_SOURCE_DIR}/exports.map")
+    endif()
 endif()

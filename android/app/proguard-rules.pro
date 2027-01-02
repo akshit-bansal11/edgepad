@@ -19,3 +19,6 @@
 # known to be needed. It is kept whole anyway: it is small, a wrong rule here shows only as a blank logo on
 # a phone, and no test runs the shrunk build.
 -keep class com.caverock.androidsvg.** { *; }
+
+# Native methods in Rtc are bound by exact class and method name from native/shim/jni.cpp.
+-keep class me.akshitbansal.edgepad.link.net.Rtc { *; }
