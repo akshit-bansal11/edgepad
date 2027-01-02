@@ -288,7 +288,7 @@ object CornerMarkerGeometry {
         val b = rect.bottom
         val rad = rect.radius
         return when (corner) {
-            0 ->
+            0 -> {
                 MarkerStretch(
                     listOf(
                         MarkerLine(l, t + rad + runV, l, t + rad),
@@ -296,8 +296,9 @@ object CornerMarkerGeometry {
                     ),
                     MarkerArc(l + rad, t + rad, rad, 180f, QUARTER),
                 )
+            }
 
-            1 ->
+            1 -> {
                 MarkerStretch(
                     listOf(
                         MarkerLine(r - rad - runH, t, r - rad, t),
@@ -305,8 +306,9 @@ object CornerMarkerGeometry {
                     ),
                     MarkerArc(r - rad, t + rad, rad, 270f, QUARTER),
                 )
+            }
 
-            2 ->
+            2 -> {
                 MarkerStretch(
                     listOf(
                         MarkerLine(r, b - rad - runV, r, b - rad),
@@ -314,8 +316,9 @@ object CornerMarkerGeometry {
                     ),
                     MarkerArc(r - rad, b - rad, rad, 0f, QUARTER),
                 )
+            }
 
-            else ->
+            else -> {
                 MarkerStretch(
                     listOf(
                         MarkerLine(l + rad + runH, b, l + rad, b),
@@ -323,6 +326,7 @@ object CornerMarkerGeometry {
                     ),
                     MarkerArc(l + rad, b - rad, rad, 90f, QUARTER),
                 )
+            }
         }
     }
 

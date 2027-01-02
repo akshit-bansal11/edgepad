@@ -262,10 +262,11 @@ object SettingsScreen {
                 if (scopeButton != null) {
                     addView(
                         scopeButton,
-                        LinearLayout.LayoutParams(
-                            ViewGroup.LayoutParams.WRAP_CONTENT,
-                            ViewGroup.LayoutParams.WRAP_CONTENT,
-                        ).apply { marginStart = ui.dp(Space.XS) },
+                        LinearLayout
+                            .LayoutParams(
+                                ViewGroup.LayoutParams.WRAP_CONTENT,
+                                ViewGroup.LayoutParams.WRAP_CONTENT,
+                            ).apply { marginStart = ui.dp(Space.XS) },
                     )
                 }
             }

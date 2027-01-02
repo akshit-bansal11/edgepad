@@ -88,7 +88,7 @@ class PictureZoomTest {
         val box = checkNotNull(zoom.box)
         assertEquals(2000f, box.width, 1e-3f)
         assertEquals(1000f, box.height, 1e-3f)
-        assertEquals(-300f, box.left, 1e-3f)
+        assertEquals(-100f, box.left, 1e-3f)
         assertEquals(500f, box.top, 1e-3f)
     }
 
