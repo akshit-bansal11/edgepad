@@ -112,11 +112,14 @@ else {
     $tls, $crypto, $x509 = 'libmbedtls.a', 'libmbedcrypto.a', 'libmbedx509.a'
 }
 
+# libdatachannel's DTLS code uses the SRTP names even with media left out.
+$options = @('MBEDTLS_SSL_DTLS_SRTP')
 if ($Target -ne 'win-x64') {
     # Threads share Mbed TLS's random generator. The installed header carries these, so libdatachannel sees them too.
-    foreach ($option in 'MBEDTLS_THREADING_C', 'MBEDTLS_THREADING_PTHREAD') {
-        Invoke-Step "mbedtls: $option" { python3 "$mbed/scripts/config.py" -f "$mbed/include/mbedtls/mbedtls_config.h" set $option }
-    }
+    $options += 'MBEDTLS_THREADING_C', 'MBEDTLS_THREADING_PTHREAD'
+}
+foreach ($option in $options) {
+    Invoke-Step "mbedtls: $option" { python3 "$mbed/scripts/config.py" -f "$mbed/include/mbedtls/mbedtls_config.h" set $option }
 }
 
 Invoke-Step 'mbedtls: configure' {

@@ -153,7 +153,13 @@ class LinkKeys(
     ) = commit(prefs.edit().putString(entry(laptopId), seal(wrapper, laptopId, pairingKey)))
 
     override fun forget(laptopId: ByteArray) {
-        commit(prefs.edit().remove(entry(laptopId)).remove(relayEntry(laptopId)).remove(remoteEntry(laptopId)))
+        commit(
+            prefs
+                .edit()
+                .remove(entry(laptopId))
+                .remove(relayEntry(laptopId))
+                .remove(remoteEntry(laptopId)),
+        )
         deleteDeviceKey(laptopId)
     }
 

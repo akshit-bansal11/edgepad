@@ -475,6 +475,10 @@ const TEXT_DOCS: Record<string, string> = {
   ROLE: "guest, sent to a phone admitted as player 2 only. Laptop to phone.",
   TEXT_BOX:
     "Empty. A click of this phone left a text box focused, never which one or what is in it. Laptop to phone.",
+  REMOTE_JOIN:
+    "A phone may reach this laptop from away: the account and the laptop’s device id. Empty turns it off for the phone. Laptop to phone.",
+  REMOTE_JOINED:
+    "The phone’s answer to TEXT 69: its device id and public key, or no. Phone to laptop.",
   FEATURES_MORE:
     "The features that do not fit TEXT 9, sent directly before it. Laptop to phone.",
   STREAM_ASK: "Starts or stops the phone’s screen or camera. Laptop to phone.",
