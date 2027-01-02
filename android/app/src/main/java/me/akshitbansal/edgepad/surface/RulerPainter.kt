@@ -34,8 +34,13 @@ class RulerPainter(
     /** Mark length as a multiple of the base. */
     var height: Float,
 ) {
-    /** What the volume dial says when muted; the speaker name keeps clear of it. Set before the name is laid out. */
+    /** What the volume dial says when muted; the speaker name keeps clear of it. A new word lays the name out again. */
     internal var mutedWord = ""
+        set(value) {
+            if (value == field) return
+            field = value
+            speakers.clear()
+        }
 
     // One paint for every mark: drawLine strokes it whatever its style, and drawCircle fills the dots.
     private val mark = Paint(Paint.ANTI_ALIAS_FLAG).apply { strokeCap = Paint.Cap.ROUND }
@@ -427,7 +432,8 @@ class RulerPainter(
         name: String,
     ): SpeakerText {
         perimeter.point(centre, speakerPt)
-        shift(perimeter, centre, "", WIDEST_NUMBER, speakerPt)
+        // The word for muted is wider than any number, and a wider text is drawn further in.
+        shift(perimeter, centre, "", mutedWord.ifEmpty { WIDEST_NUMBER }, speakerPt)
         speakerPt[0] += moved[0]
         speakerPt[1] += moved[1]
         val labelSize = sp(LABEL_SP)
