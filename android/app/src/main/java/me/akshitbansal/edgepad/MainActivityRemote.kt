@@ -17,6 +17,8 @@ import me.akshitbansal.edgepad.link.net.RemoteUiRules
 import me.akshitbansal.edgepad.protocol.TextKind
 import me.akshitbansal.edgepad.screens.DisplayScreen
 import me.akshitbansal.edgepad.screens.openOver
+import me.akshitbansal.edgepad.video.Consent
+import me.akshitbansal.edgepad.video.Consents
 import java.io.IOException
 import java.security.GeneralSecurityException
 import kotlin.concurrent.thread
@@ -105,6 +107,7 @@ private fun MainActivity.showRemoteJoinDialog(
                 remoteJoinDialog = null
                 if (!answered) sendRemoteJoinNo(link, accountId)
             }.openOver(findViewById<View>(android.R.id.content))
+            .also { Consents.guard(it, Consent.REMOTE_JOIN) }
 }
 
 private fun MainActivity.allowRemoteJoin(
