@@ -3,7 +3,6 @@ using System.Drawing.Imaging;
 using System.Runtime.InteropServices;
 using System.Text;
 using Edgepad.Controls;
-using Edgepad.Dispatch;
 using Edgepad.Injection;
 using Edgepad.Protocol;
 using Edgepad.Trust;

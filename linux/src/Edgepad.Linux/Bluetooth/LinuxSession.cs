@@ -483,7 +483,7 @@ internal sealed partial class LinuxSession : IDisposable
             // A shot that only reached the clipboard is found through the same tool, while a capture is being waited for.
             dispatcher.Capture = new CaptureToPhone(
                 new LinuxCaptureFolders(surface.Fingerprint, surface.Read, () => surface.Available), frames.Send, () => dispatcher.LastInputMs);
-            var sync = new ClipboardSync(new QuietClipboard(surface), sender, () => ClipboardSetting.Enabled, ended.Token) { Held = () => PromptGate.Shared.Held };
+            var sync = new ClipboardSync(new QuietClipboard(surface), sender, () => ClipboardSetting.Enabled, ended.Token) { Held = () => Edgepad.Injection.PromptGate.Shared.Held };
             dispatcher.Clipboard = sync;
             _ = Task.Run(() => LinuxClipboard.Poll(surface.Fingerprint, sync, () => ClipboardSetting.Enabled, ended.Token));
 

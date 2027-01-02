@@ -77,7 +77,7 @@ internal sealed partial class Session
         var sharing = new ClipboardSync(clipboard, blobs, shareClipboard, ended.Token)
         {
             ImagesAllowed = () => ScreenSwitch.In(pin.Folder).Enabled,
-            Held = () => PromptGate.Shared.Held,
+            Held = () => Edgepad.Injection.PromptGate.Shared.Held,
         };
         dispatcher.Clipboard = sharing;
         clipboardSync = sharing;
