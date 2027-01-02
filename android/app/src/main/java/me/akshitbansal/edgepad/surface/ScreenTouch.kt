@@ -1,6 +1,7 @@
 package me.akshitbansal.edgepad.surface
 
 import me.akshitbansal.edgepad.protocol.Frame
+import kotlin.math.abs
 import kotlin.math.exp
 import kotlin.math.hypot
 import kotlin.math.min
@@ -9,9 +10,9 @@ import kotlin.math.min
  * Fingers on the picture of the laptop's screen, as the frames that do the same there, the way remote desktop apps do
  * it. A finger that moves only takes the pointer along. A tap clicks, and a second one beside it double-clicks. A
  * finger held still right-clicks when it lifts and drags when it moves instead, as does a finger that moves right
- * after a tap. Two fingers moving scroll, and lifted while moving they
- * let the scroll run out. The left button is down only during a drag. Pure: the view feeds it
- * pointers and times.
+ * after a tap. Pinching zooms, and two fingers move the picture while it is zoomed; otherwise two fingers moving
+ * scroll, and lifted while moving they let the scroll run out. The left button is down only during a drag. Pure: the
+ * view feeds it pointers and times.
  */
 class ScreenTouch(
     private val slopPx: Float,
@@ -23,6 +24,9 @@ class ScreenTouch(
     private val send: (Frame) -> Unit,
     /** A finger has been still long enough: the person is told before lifting it. */
     private val onHeld: () -> Unit = {},
+    private val zoomed: () -> Boolean = { false },
+    private val onPinch: (factor: Float, focusX: Float, focusY: Float, dx: Float, dy: Float) -> Unit =
+        { _, _, _, _, _ -> },
 ) {
     private enum class Mode {
         IDLE,
@@ -32,6 +36,7 @@ class ScreenTouch(
         DRAG,
         TWO,
         SCROLL,
+        ZOOM,
 
         /** The gesture is over; nothing more happens until every finger is up. */
         SPENT,
@@ -64,9 +69,11 @@ class ScreenTouch(
     private var mode = Mode.IDLE
     private var startX = 0f
     private var startY = 0f
+    private var startSpan = 0f
     private var startedAt = 0L
     private var lastX = 0f
     private var lastY = 0f
+    private var lastSpan = 0f
     private var restX = 0f
     private var restY = 0f
     private var lastTap: Tap? = null
@@ -108,6 +115,7 @@ class ScreenTouch(
             second.set(pointer, x, y)
             startX = midX()
             startY = midY()
+            startSpan = span()
             mode = Mode.TWO
         }
     }
@@ -117,18 +125,21 @@ class ScreenTouch(
         x: Float,
         y: Float,
         t: Long = 0,
+        last: Boolean = true,
     ) {
         val finger =
             when (pointer) {
                 first.id -> first
                 second.id -> second
-                else -> return
+                else -> null
             }
-        finger.x = x
-        finger.y = y
+        if (finger != null) {
+            finger.x = x
+            finger.y = y
+        }
         when (mode) {
             Mode.PENDING -> {
-                if (hypot(x - startX, y - startY) <= slopPx) return
+                if (finger == null || hypot(x - startX, y - startY) <= slopPx) return
                 if (follows == null) {
                     point(x, y)
                     mode = Mode.MOVE
@@ -138,7 +149,7 @@ class ScreenTouch(
             }
 
             Mode.HELD -> {
-                if (hypot(x - startX, y - startY) > slopPx) drag()
+                if (finger != null && hypot(x - startX, y - startY) > slopPx) drag()
             }
 
             Mode.MOVE, Mode.DRAG -> {
@@ -146,21 +157,34 @@ class ScreenTouch(
             }
 
             Mode.TWO -> {
-                if (hypot(midX() - startX, midY() - startY) > slopPx) {
-                    // The wheel turns the window under the pointer, so the pointer goes under the fingers first.
-                    point(startX, startY)
-                    lastX = startX
-                    lastY = startY
-                    restX = 0f
-                    restY = 0f
-                    turns.clear()
-                    mode = Mode.SCROLL
-                    scroll(t)
+                if (!last) return
+                val spanChange = abs(span() - startSpan)
+                val moved = hypot(midX() - startX, midY() - startY)
+                if (spanChange > slopPx && spanChange > moved) {
+                    startZoom()
+                } else if (moved > slopPx) {
+                    if (zoomed()) {
+                        startZoom()
+                    } else {
+                        // The wheel turns the window under the pointer, so the pointer goes under the fingers first.
+                        point(startX, startY)
+                        lastX = startX
+                        lastY = startY
+                        restX = 0f
+                        restY = 0f
+                        turns.clear()
+                        mode = Mode.SCROLL
+                        scroll(t)
+                    }
                 }
             }
 
             Mode.SCROLL -> {
-                scroll(t)
+                if (last) scroll(t)
+            }
+
+            Mode.ZOOM -> {
+                if (last) pinch()
             }
 
             Mode.IDLE, Mode.SPENT -> {}
@@ -200,7 +224,7 @@ class ScreenTouch(
                 }
             }
 
-            Mode.TWO, Mode.SCROLL -> {
+            Mode.TWO, Mode.SCROLL, Mode.ZOOM -> {
                 if (mode == Mode.SCROLL) letGo(t)
                 mode = Mode.SPENT
             }
@@ -284,6 +308,29 @@ class ScreenTouch(
     private fun midX(): Float = (first.x + second.x) / 2f
 
     private fun midY(): Float = (first.y + second.y) / 2f
+
+    private fun span(): Float = hypot(first.x - second.x, first.y - second.y)
+
+    private fun startZoom() {
+        lastX = startX
+        lastY = startY
+        lastSpan = startSpan
+        mode = Mode.ZOOM
+        pinch()
+    }
+
+    private fun pinch() {
+        val nowSpan = span()
+        val nowX = midX()
+        val nowY = midY()
+        val factor = if (lastSpan < 1f) 1f else nowSpan / lastSpan
+        val dx = nowX - lastX
+        val dy = nowY - lastY
+        lastSpan = nowSpan
+        lastX = nowX
+        lastY = nowY
+        onPinch(factor, nowX, nowY, dx, dy)
+    }
 
     // Content follows the fingers, as on any touch screen: down turns the wheel forward, right turns it left.
     private fun scroll(t: Long) {

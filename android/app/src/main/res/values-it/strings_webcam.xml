@@ -18,8 +18,6 @@
     <string name="screen_ask_title">Mostrare lo schermo di questo telefono su %1$s?</string>
     <string name="screen_show">Mostra</string>
     <string name="screen_dont_show">Non mostrare</string>
-    <string name="display_screen_tab">Schermo</string>
-    <string name="display_camera_tab">Fotocamera</string>
     <string name="camera_remote_stopped">Fermata sul computer. Tocca Fotocamera per vederla di nuovo.</string>
     <string name="camera_remote_off">La fotocamera è disattivata sul computer. Attivala in Edgepad sul computer, poi ricollega questo telefono.</string>
     <string name="camera_remote_busy">La fotocamera del computer è in uso</string>

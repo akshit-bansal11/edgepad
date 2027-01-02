@@ -41,8 +41,10 @@ import me.akshitbansal.edgepad.protocol.Frame
 import me.akshitbansal.edgepad.protocol.MediaWire
 import me.akshitbansal.edgepad.protocol.UnavailableReason
 import me.akshitbansal.edgepad.surface.Letterbox
+import me.akshitbansal.edgepad.surface.PictureZoom
 import me.akshitbansal.edgepad.surface.ScreenTouch
 import me.akshitbansal.edgepad.surface.TrackpadRecognizer
+import me.akshitbansal.edgepad.video.DEFAULT_RATE
 import me.akshitbansal.edgepad.video.GalleryMovie
 import me.akshitbansal.edgepad.video.LatestFrame
 import me.akshitbansal.edgepad.video.NewestWins
@@ -125,7 +127,7 @@ private const val MAX_POSTED = 4
 private const val REASON_TRIES = 6
 private const val REASON_EVERY_MS = 500L
 
-/** Black at 70 %: what keeps the back button and the delay readable over a white picture. */
+/** Black at 70 %: what keeps the delay, the hint and the bars readable over a white picture. */
 private const val BACKING = 0xB3000000.toInt()
 private const val POSTED_WAIT_S = 5L
 
@@ -158,8 +160,8 @@ class DisplayScreen(
     private val reason: () -> UnavailableReason?,
     private val heldBack: KMutableProperty0<Boolean>,
     private val send: (Frame) -> Unit,
-    /** Which of the two is looked at; kept outside, so a rebuilt page comes back to it. */
-    private val atCamera: KMutableProperty0<Boolean>,
+    /** True for the laptop's camera page; false for Mirror and Act as display. */
+    private val lens: Boolean,
     private val second: Boolean = false,
     /** Act as display without the laptop's driver offers Mirror instead. */
     private val onMirror: () -> Unit = {},
@@ -172,26 +174,14 @@ class DisplayScreen(
     val shares: Boolean get() = onShare != null
     val films: Boolean get() = camera != null
 
-    /** The camera is the one looked at, not the screen. */
-    private var lens = camera != null && (connect == null || atCamera.get())
-
-    /** The "Screen | Camera" choice, where the page was built with both. */
-    private var choice: View? = null
-
     /** Whether the laptop has sound to send, as it last said on this session. */
     private var soundAnnounced = false
-
-    /** It has said so once on this page: the speaker keeps its place from then on, so that nothing beside it moves. */
-    private var soundHeard = false
 
     /** The laptop's sound, only while it is switched on. */
     private var player: SoundPlayer? = null
 
     private val speaker: SoundButton? =
-        if (connect == null) null else SoundButton(ui, BACKING) { toggleSound() }
-
-    /** The choice to be made once the note has faded in over the old picture. */
-    private val switched = Runnable { start() }
+        if (connect == null) null else SoundButton(ui) { toggleSound() }
 
     private val main = Handler(Looper.getMainLooper())
     private var session: Session? = null
@@ -213,6 +203,7 @@ class DisplayScreen(
 
     private val longPressMs = ViewConfiguration.getLongPressTimeout().toLong()
 
+    private val zoom = PictureZoom()
     private val touch =
         ScreenTouch(
             ViewConfiguration.get(ui.context).scaledTouchSlop.toFloat(),
@@ -221,7 +212,10 @@ class DisplayScreen(
             ViewConfiguration.get(ui.context).scaledDoubleTapSlop.toFloat(),
             TrackpadRecognizer.SCROLL_UNITS_PER_DP / ui.context.resources.displayMetrics.density,
             send,
-        ) { pane.buzz(HapticFeedbackConstants.CLOCK_TICK) }
+            onHeld = { pane.buzz(HapticFeedbackConstants.CLOCK_TICK) },
+            zoomed = { zoom.zoomed },
+            onPinch = ::pinch,
+        )
     private val longPress = Runnable { touch.tick(SystemClock.uptimeMillis()) }
     private val coast = Runnable { coastOn() }
 
@@ -342,8 +336,8 @@ class DisplayScreen(
             addView(pane, FrameLayout.LayoutParams(MATCH, MATCH))
             addView(note, FrameLayout.LayoutParams(MATCH, MATCH))
             val name = ui.string(R.string.back_to_surface)
-            val back = ui.icon(Glyph.Shape.CHEVRON_LEFT, name, ThemeColours.DARK_ACCENT, onBack)
-            back.background = ui.rounded(BACKING, Space.CARD_RADIUS)
+            val back = ui.icon(Glyph.Shape.CHEVRON_LEFT, name, ThemeColours.DARK_INK, onBack)
+            back.background = iconShadow(ui)
             val corner = ui.dp(Space.S)
             addView(chrome, FrameLayout.LayoutParams(MATCH, MATCH))
             chrome.addView(
@@ -371,27 +365,13 @@ class DisplayScreen(
                     setMargins(corner, corner, corner, corner)
                 },
             )
-            val bar = LinearLayout(context).apply { gravity = Gravity.CENTER_VERTICAL }
-            if (connect != null && camera != null) {
-                val names = listOf(ui.string(R.string.display_screen_tab), ui.string(R.string.display_camera_tab))
-                val both = ui.segmentedBar(names, if (lens) 1 else 0, BACKING) { look(it == 1) }
-                choice = both
-                bar.addView(both, LinearLayout.LayoutParams(WRAP, WRAP))
-            }
             speaker?.let {
                 val size = ui.dp(Space.TOUCH)
-                val at = LinearLayout.LayoutParams(size, size)
-                // With the button's own clear edge, 8 dp from the switch as drawn.
-                if (choice != null) at.marginStart = ui.dp(Space.XS)
+                val at = FrameLayout.LayoutParams(size, size, Gravity.BOTTOM or Gravity.END)
+                at.setMargins(corner, corner, corner, corner)
                 it.view.visibility = View.GONE
-                bar.addView(it.view, at)
+                chrome.addView(it.view, at)
             }
-            chrome.addView(
-                bar,
-                FrameLayout.LayoutParams(WRAP, WRAP, Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply {
-                    setMargins(corner, corner, corner, corner)
-                },
-            )
             camBar?.let {
                 val at = FrameLayout.LayoutParams(WRAP, WRAP, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL)
                 at.setMargins(corner, corner, corner, corner)
@@ -405,14 +385,6 @@ class DisplayScreen(
                     setMargins(corner, corner, corner, corner)
                 },
             )
-            // A narrow or large-type screen has no room for the delay beside the bar: it goes under it.
-            val place =
-                View.OnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
-                    val across = delay.left < bar.right && delay.right > bar.left
-                    delay.translationY = if (across && bar.height > 0) (bar.bottom - delay.top).toFloat() else 0f
-                }
-            bar.addOnLayoutChangeListener(place)
-            delay.addOnLayoutChangeListener(place)
             addOnAttachStateChangeListener(
                 object : View.OnAttachStateChangeListener {
                     override fun onViewAttachedToWindow(v: View) {
@@ -434,8 +406,8 @@ class DisplayScreen(
         name: Int,
         tap: () -> Unit,
     ): View {
-        val button = ui.icon(shape, ui.string(name), ThemeColours.DARK_ACCENT) { tap() }
-        button.background = ui.rounded(BACKING, Space.CARD_RADIUS)
+        val button = ui.icon(shape, ui.string(name), ThemeColours.DARK_INK) { tap() }
+        button.background = iconShadow(ui)
         return button
     }
 
@@ -468,30 +440,22 @@ class DisplayScreen(
 
     @Volatile private var cameraNamed = true
 
-    /** The laptop may stop offering its camera: the choice goes, unless it is what is being looked at. */
+    /** Updates the camera stopped message if the laptop's camera switch went off. */
     fun cameraOffered(offered: Boolean) {
         cameraNamed = offered
         // The stop can arrive before the news that the switch went off.
         val stopped = message.text.toString() == ui.string(R.string.camera_remote_stopped)
         if (!offered && stopped) show(R.string.camera_remote_off)
-        choice?.visibility = if (offered || lens) View.VISIBLE else View.GONE
-        showSpeaker()
     }
 
-    /** There while it can be tapped; a place kept empty beside the switch once it has been there, so nothing shifts. */
     private fun showSpeaker() {
         val view = speaker?.view ?: return
-        view.visibility =
-            when {
-                soundButtonShown(soundAnnounced, lens) -> View.VISIBLE
-                soundHeard && choice?.visibility == View.VISIBLE -> View.INVISIBLE
-                else -> View.GONE
-            }
+        view.visibility = if (soundButtonShown(soundAnnounced, lens)) View.VISIBLE else View.GONE
     }
 
     private fun announced(sound: Boolean) {
         soundAnnounced = sound
-        if (sound) soundHeard = true else soundOff()
+        if (!sound) soundOff()
         showSpeaker()
     }
 
@@ -514,32 +478,16 @@ class DisplayScreen(
         speaker?.set(false)
     }
 
-    private fun look(next: Boolean) {
-        if (next == lens) return
-        stop()
-        lens = next
-        cameraStopped = null
-        atCamera.set(next)
-        show(R.string.display_connecting)
-        label.run()
-        if (!Motion.enabled()) return start()
-        // The note fades in over the old picture, and only then is the new one set up: none of that work is done
-        // while the switch is still sliding.
-        note.alpha = 0f
-        note
-            .animate()
-            .alpha(1f)
-            .setDuration(Motion.ms(Motion.REVEAL))
-            .start()
-        pane.postDelayed(switched, Motion.ms(Motion.REVEAL))
-    }
-
     /** Opens the view; nothing to do while one is open. */
     fun start() {
         wanted = true
         val make = if (lens) camera else connect
         if (make == null) {
-            if (second) show(R.string.display_lost, again = true) else sayScreenOff()
+            when {
+                lens -> show(R.string.camera_remote_off)
+                second -> show(R.string.display_lost, again = true)
+                else -> sayScreenOff()
+            }
             return
         }
         // The monitor is made to the page's size, which is not known before it is laid out.
@@ -581,8 +529,9 @@ class DisplayScreen(
         pane.removeCallbacks(longPress)
         pane.removeCallbacks(reasonCheck)
         pane.removeCallbacks(coast)
-        pane.removeCallbacks(switched)
         touch.cancel()
+        zoom.reset()
+        place()
         askScreen(0)
         soundOff()
         soundAnnounced = false
@@ -606,7 +555,7 @@ class DisplayScreen(
         ui.context.getSystemService(AccessibilityManager::class.java)?.isTouchExplorationEnabled == true
 
     private fun mayHide(): Boolean =
-        !lens && BarRules.mayHide(screenReader(), panel?.open == true, note.visibility == View.VISIBLE)
+        second && BarRules.mayHide(screenReader(), panel?.open == true, note.visibility == View.VISIBLE)
 
     /** The controls are there, and the wait to hide them starts over, where they hide at all. */
     private fun armHide() {
@@ -739,13 +688,14 @@ class DisplayScreen(
         swallowed = false
     }
 
-    /** True when [event] was for the controls, or is not yet the laptop's. */
+    /** True when [event] was for the second screen's controls, or is not yet the laptop's. */
     private fun takenByTop(event: MotionEvent): Boolean {
+        if (!second) return false
         val action = event.actionMasked
         if (action == MotionEvent.ACTION_DOWN) {
             dropHeld()
             val zone = ui.dp(BarRules.ZONE_DP).toFloat()
-            if (chrome.visibility == View.VISIBLE || lens || event.y > zone) return false
+            if (chrome.visibility == View.VISIBLE || event.y > zone) return false
             held = MotionEvent.obtain(event)
             return true
         }
@@ -864,7 +814,7 @@ class DisplayScreen(
 
     /** The laptop named its reasons again. */
     fun reasonChanged() {
-        if (!second && connect == null && wanted) sayScreenOff()
+        if (!second && !lens && connect == null && wanted) sayScreenOff()
         if (blocked) message.text = ui.string(blockedLine())
     }
 
@@ -940,7 +890,8 @@ class DisplayScreen(
 
     private fun fit() {
         val box = Letterbox.fit(pane.width.toFloat(), pane.height.toFloat(), frameWidth, frameHeight)
-        touch.box = box
+        zoom.base(box, pane.width.toFloat(), pane.height.toFloat())
+        place()
         if (box == null) return
         val params = picture.layoutParams
         val width = box.width.toInt()
@@ -949,6 +900,28 @@ class DisplayScreen(
         params.width = width
         params.height = height
         picture.layoutParams = params
+    }
+
+    private fun pinch(
+        factor: Float,
+        focusX: Float,
+        focusY: Float,
+        dx: Float,
+        dy: Float,
+    ) {
+        zoom.pinch(factor, focusX, focusY, dx, dy)
+        place()
+    }
+
+    /** Zoomed, the picture is only scaled and moved: its size as laid out stays, so no move costs a new layout. */
+    private fun place() {
+        val box = zoom.box
+        touch.box = box
+        if (box == null) return
+        picture.scaleX = zoom.scale
+        picture.scaleY = zoom.scale
+        picture.translationX = box.left + (box.width - pane.width) / 2f
+        picture.translationY = box.top + (box.height - pane.height) / 2f
     }
 
     private fun touched(event: MotionEvent) {
@@ -976,7 +949,8 @@ class DisplayScreen(
 
             MotionEvent.ACTION_MOVE -> {
                 for (i in 0 until event.pointerCount) {
-                    touch.move(event.getPointerId(i), event.getX(i), event.getY(i), event.eventTime)
+                    val last = i == event.pointerCount - 1
+                    touch.move(event.getPointerId(i), event.getX(i), event.getY(i), event.eventTime, last)
                 }
             }
 
@@ -1054,7 +1028,10 @@ class DisplayScreen(
             // A monitor is the page's own shape and size, held wide or upright; a video's sides are even.
             val width = if (second) side(pane.width) else long
             val height = if (second) side(pane.height) else short
-            thread(name = "edgepad-display") { run(width, height) }
+            thread(name = "edgepad-display") {
+                val full = !second && ScreenDecoder.takes(ASK_WIDTH, ASK_HEIGHT, DEFAULT_RATE)
+                if (full) run(ASK_WIDTH, ASK_HEIGHT) else run(width, height)
+            }
         }
 
         private fun side(length: Int): Int = length.coerceIn(VideoConfig.MIN_SIDE, VideoConfig.MAX_SIDE) and 1.inv()

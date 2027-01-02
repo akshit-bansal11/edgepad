@@ -42,5 +42,12 @@ class Letterbox private constructor(
             val h = screenH * scale
             return Letterbox((areaW - w) / 2f, (areaH - h) / 2f, w, h)
         }
+
+        fun of(
+            left: Float,
+            top: Float,
+            width: Float,
+            height: Float,
+        ): Letterbox = Letterbox(left, top, width, height)
     }
 }

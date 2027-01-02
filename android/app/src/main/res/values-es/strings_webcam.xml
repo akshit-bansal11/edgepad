@@ -18,8 +18,6 @@
     <string name="screen_ask_title">¿Mostrar la pantalla de este teléfono en %1$s?</string>
     <string name="screen_show">Mostrar</string>
     <string name="screen_dont_show">No mostrar</string>
-    <string name="display_screen_tab">Pantalla</string>
-    <string name="display_camera_tab">Cámara</string>
     <string name="camera_remote_stopped">Detenida en el portátil. Toca Cámara para verla de nuevo.</string>
     <string name="camera_remote_off">La cámara está apagada en el portátil. Actívala en Edgepad en el portátil y vuelve a conectar este teléfono.</string>
     <string name="camera_remote_busy">La cámara del portátil está en uso</string>

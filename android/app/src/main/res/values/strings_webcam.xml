@@ -18,8 +18,6 @@
     <string name="screen_ask_title">Show this phone’s screen on %1$s?</string>
     <string name="screen_show">Show</string>
     <string name="screen_dont_show">Don’t show</string>
-    <string name="display_screen_tab">Screen</string>
-    <string name="display_camera_tab">Camera</string>
     <string name="camera_remote_stopped">Stopped on the laptop. Tap Camera to see it again.</string>
     <string name="camera_remote_off">The camera is switched off on the laptop. Switch it on in Edgepad on the laptop, then reconnect this phone.</string>
     <string name="camera_remote_busy">The laptop’s camera is in use</string>

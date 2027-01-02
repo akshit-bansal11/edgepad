@@ -50,13 +50,6 @@ private val SEGMENT_THUMB_RADIUS_DP = Space.inner(SEGMENT_TRACK_RADIUS_DP, SEGME
 
 private const val CHECK_DP = 20f
 
-/** The switch over a picture, dark in both themes: its thumb and its unchosen label. */
-private const val BAR_THUMB = 0xFF4A4D55.toInt()
-private const val BAR_OFF_INK = 0xFFB4B6BD.toInt()
-
-/** What the bar's Back button and the speaker take off the screen's width, beside the switch, in dp. */
-private const val BAR_TAKEN_DP = 168f
-
 /** What differs between a segmented control's two homes: a page, and the bar over a picture. */
 private class SegmentLook(
     /** The track, or null for the theme's faint one. */
@@ -135,17 +128,6 @@ internal fun Ui.segmentedFull(
     selected: Int,
     onSelect: (Int) -> Unit,
 ): View = segmentedControl(options, selected, true, pageLook(palette.ink), onSelect)
-
-/** A [segmented] control for the bar over a picture: on [track], its highlight and labels changing over together. */
-internal fun Ui.segmentedBar(
-    options: List<CharSequence>,
-    selected: Int,
-    track: Int,
-    onSelect: (Int) -> Unit,
-): View {
-    val look = SegmentLook(track, BAR_THUMB, Color.WHITE, BAR_OFF_INK, Motion.REVEAL, true, BAR_TAKEN_DP)
-    return segmentedControl(options, selected, false, look, onSelect)
-}
 
 /**
  * Shrinks every label of a segmented control, together, until its longest word fits a segment's [share] of

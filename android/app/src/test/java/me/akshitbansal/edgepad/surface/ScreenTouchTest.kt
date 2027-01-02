@@ -7,7 +7,17 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ScreenTouchTest {
+    private data class Pinch(
+        val factor: Float,
+        val focusX: Float,
+        val focusY: Float,
+        val dx: Float,
+        val dy: Float,
+    )
+
     private val sent = mutableListOf<Frame>()
+    private val pinches = mutableListOf<Pinch>()
+    private var isZoomed = false
     private var ticks = 0
     private val touch =
         ScreenTouch(
@@ -18,6 +28,8 @@ class ScreenTouchTest {
             scrollUnitsPerPx = 2f,
             send = { sent += it },
             onHeld = { ticks++ },
+            zoomed = { isZoomed },
+            onPinch = { factor, focusX, focusY, dx, dy -> pinches += Pinch(factor, focusX, focusY, dx, dy) },
         ).also {
             it.box = Letterbox.fit(1000f, 1000f, 1000, 1000)
         }
@@ -179,7 +191,8 @@ class ScreenTouchTest {
         touch.box = Letterbox.fit(1000f, 1000f, 1000, 500)
         touch.down(1, 100f, 300f, 0)
         touch.down(2, 200f, 100f, 1)
-        touch.move(1, 100f, 340f)
+        touch.move(1, 100f, 320f, last = false)
+        touch.move(2, 200f, 120f, last = true)
         assertEquals(listOf(at(150f, 200f), Frame.Scroll(0, 40)), sent)
     }
 
@@ -259,5 +272,80 @@ class ScreenTouchTest {
             touch.move(2, 200f, y)
         }
         assertEquals(100f, turned().toFloat(), 2f)
+    }
+
+    @Test
+    fun aPinchZoomsAndSendsNothing() {
+        touch.down(1, 100f, 100f, 0)
+        touch.down(2, 200f, 100f, 0)
+        touch.move(1, 80f, 100f, last = false)
+        touch.move(2, 220f, 100f, last = true)
+        touch.move(1, 10f, 100f, last = false)
+        touch.move(2, 290f, 100f, last = true)
+        assertEquals(emptyList<Frame>(), sent)
+        assertEquals(listOf(Pinch(1.4f, 150f, 100f, 0f, 0f), Pinch(2f, 150f, 100f, 0f, 0f)), pinches)
+    }
+
+    @Test
+    fun aFastTwoFingerScrollReportedOneByOneStillScrolls() {
+        touch.down(1, 100f, 100f, 0)
+        touch.down(2, 200f, 100f, 0)
+        touch.move(1, 200f, 100f, last = false)
+        assertEquals(emptyList<Frame>(), sent)
+        assertEquals(emptyList<Pinch>(), pinches)
+        touch.move(2, 300f, 100f, last = true)
+        assertEquals(emptyList<Pinch>(), pinches)
+        assertEquals(listOf(at(150f, 100f), Frame.Scroll(-200, 0)), sent)
+    }
+
+    @Test
+    fun anUntrackedLastFingerLetsTheTwoFollowedOnesAct() {
+        touch.down(1, 100f, 100f, 0)
+        touch.down(2, 200f, 100f, 0)
+        touch.move(1, 100f, 140f, last = false)
+        touch.move(2, 200f, 140f, last = false)
+        assertEquals(emptyList<Frame>(), sent)
+        touch.move(3, 500f, 500f, last = true)
+        assertEquals(listOf(at(150f, 100f), Frame.Scroll(0, 80)), sent)
+    }
+
+    @Test
+    fun twoFingersMoveThePictureWhenZoomed() {
+        isZoomed = true
+        touch.down(1, 100f, 100f, 0)
+        touch.down(2, 200f, 100f, 0)
+        touch.move(1, 130f, 140f, last = false)
+        touch.move(2, 230f, 140f, last = true)
+        assertEquals(emptyList<Frame>(), sent)
+        assertEquals(listOf(Pinch(1f, 180f, 140f, 30f, 40f)), pinches)
+    }
+
+    @Test
+    fun liftingAfterAPinchStartsNoScrollAndSpendsTheGesture() {
+        touch.down(1, 100f, 100f, 0)
+        touch.down(2, 200f, 100f, 0)
+        for (step in 1..5) {
+            val spread = step * 10f
+            touch.move(1, 100f - spread, 100f, step * 10L, last = false)
+            touch.move(2, 200f + spread, 100f, step * 10L, last = true)
+        }
+        val count = pinches.size
+        touch.up(1, 50f, 100f, 50)
+        touch.move(2, 280f, 100f, 60)
+        touch.up(2, 280f, 100f, 70)
+        assertFalse(touch.coasting)
+        assertEquals(emptyList<Frame>(), sent)
+        assertEquals(count, pinches.size)
+    }
+
+    @Test
+    fun aPinchFromZeroSpanUsesFactorOneFirst() {
+        touch.down(1, 100f, 100f, 0)
+        touch.down(2, 100f, 100f, 0)
+        touch.move(1, 80f, 100f, last = false)
+        touch.move(2, 120f, 100f, last = true)
+        touch.move(1, 60f, 100f, last = false)
+        touch.move(2, 140f, 100f, last = true)
+        assertEquals(listOf(Pinch(1f, 100f, 100f, 0f, 0f), Pinch(2f, 100f, 100f, 0f, 0f)), pinches)
     }
 }

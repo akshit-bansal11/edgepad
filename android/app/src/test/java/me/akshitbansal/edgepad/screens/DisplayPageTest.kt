@@ -24,6 +24,20 @@ class DisplayPageTest {
     }
 
     @Test
+    fun aCameraPageIsNotBehindWhenTheLaptopAlsoOffersItsScreen() {
+        assertFalse(
+            pageIsBehind(
+                watches = false,
+                shares = false,
+                canWatch = false,
+                canShare = false,
+                films = true,
+                canFilm = true,
+            ),
+        )
+    }
+
+    @Test
     fun theCameraSaysItsOwnReasons() {
         assertEquals(R.string.camera_remote_stopped, stateLine(MediaWire.STATE_STOPPED, camera = true))
         assertEquals(R.string.camera_remote_off, stateLine(MediaWire.STATE_STOPPED, camera = true, offered = false))
