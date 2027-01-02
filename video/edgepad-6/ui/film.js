@@ -220,16 +220,20 @@
       sofa: true,
       phone: (ctx) => EP6.surface(ctx, { vol: 32, media: { a: 1, playing: true } }),
       laptop: (ctx, c) => lap(ctx, 'video', c.s, { pos: 0.2 + c.s * 0.03 }),
-      arc: (l, c) => four([cornerDial(l.ph, 'tl', 0.27, { rot: c.lb * 0.125 })]),
+      arc: (l, c) => four([cornerDial(l.ph, 'tl', 0.2, { rot: c.lb * 0.125 })]),
     },
     volume: {
-      at: () => close(PHONE(), [0, 0, 260, 170]),
+      at: () => close(PHONE(), [0, 0, 320, 200]),
       phone: (ctx, c) => EP6.surface(ctx, { vol: volAt(c.lb), armed: 'VOL', finger: [46, lerp(112, 30, seg(c.lb, 0.5, 4.5))], media: MEDIA(c.lb, 0) }),
       laptop: (ctx, c) => {
         lap(ctx, 'video', c.s, { pos: 0.3 + c.s * 0.02 });
         volumeCard(ctx, volAt(c.lb));
       },
-      arc: (l, c) => four([cornerDial(l.ph, 'tl', 0.28, { rot: Math.floor(c.lb * 2) * 0.0625 * (c.lb < 4.5 ? 1 : 0) + (c.lb < 4.5 ? 0 : 0.25) })]),
+      arc: (l, c) => {
+        // a meter in the empty part of the surface, clear of the app's own readout
+        const [x, y] = onPhone(l.ph, 300, 196);
+        return four([dial(x, y, 60 * phoneBox(l.ph).k, 'br', { ...{ rot: Math.floor(c.lb * 2) * 0.0625 * (c.lb < 4.5 ? 1 : 0) + (c.lb < 4.5 ? 0 : 0.25) }, a1: ANGLE.br + (PI / 2) * (volAt(c.lb) / 100) })]);
+      },
     },
     corners: {
       at: PHONE,
@@ -241,7 +245,7 @@
         }
       },
       laptop: (ctx, c) => lap(ctx, 'desktop', c.s, {}),
-      arc: (l, c) => ['tl', 'tr', 'br', 'bl'].map((k, i) => cornerDial(l.ph, k, 0.24, { o: c.lb >= 5 ? 0.25 : clamp((c.lb - i) * 4 + 1) * (i <= c.lb + 0.25 ? 1 : 0), rot: c.lb * 0.125, tk: c.lb >= 5 ? 0 : 1 })),
+      arc: (l, c) => ['tl', 'tr', 'br', 'bl'].map((k, i) => cornerDial(l.ph, k, 0.2, { o: c.lb >= 5 ? 0.25 : clamp((c.lb - i) * 4 + 1) * (i <= c.lb + 0.25 ? 1 : 0), rot: c.lb * 0.125, tk: c.lb >= 5 ? 0 : 1 })),
     },
     trackpad: {
       at: () => close(STD(), [200, 130, 400, 230]),
