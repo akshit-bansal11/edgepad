@@ -197,6 +197,7 @@ public sealed class RemoteEndToEndTests : IDisposable
 
             var resumed = await Task.Run(() => LinkInitiator.Resume(localChannel, PhoneId, LaptopId, phonePairingKey), ct).WaitAsync(Patience, ct);
             phoneStream = resumed.Secure;
+            Assert.NotNull(phoneStream);
             hostLink = await accepted.Reader.ReadAsync(ct).AsTask().WaitAsync(Patience, ct);
             Assert.Equal(PairedLinks.AddressOf(PhoneLink), hostLink.Address);
             Assert.Equal(LinkKind.Network, hostLink.Kind);
