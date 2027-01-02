@@ -2,4 +2,5 @@
 <resources>
     <string name="flexible_rate">가변 프레임 속도</string>
     <string name="frame_rate">프레임 속도</string>
+  <string name="flexible_rate_note">연결이 따라가지 못하면 속도가 낮아졌다가 다시 올라갑니다. 끄면 하나의 고정 속도입니다.</string>
 </resources>

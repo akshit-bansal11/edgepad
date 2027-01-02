@@ -18,4 +18,5 @@
     <item quantity="many">%1$d نتيجة</item>
     <item quantity="other">%1$d نتيجة</item>
   </plurals>
+  <string name="settings_search_this_page">ابحث في هذه الصفحة</string>
 </resources>

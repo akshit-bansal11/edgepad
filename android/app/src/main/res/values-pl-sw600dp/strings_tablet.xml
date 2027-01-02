@@ -10,4 +10,5 @@
   <string name="phone_notify_setting">Wysyłaj powiadomienia z tabletu do laptopa</string>
   <string name="guide_art_phone">Tablet</string>
   <string name="auto_lock">Blokuj laptopa, gdy tablet się rozłączy</string>
+  <string name="capture_to_phone_setting">Zapisuj zrzuty na tym tablecie</string>
 </resources>

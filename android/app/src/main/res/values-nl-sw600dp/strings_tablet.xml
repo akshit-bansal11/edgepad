@@ -10,4 +10,5 @@
   <string name="phone_notify_setting">Tabletmeldingen naar laptop sturen</string>
   <string name="guide_art_phone">Tablet</string>
   <string name="auto_lock">Laptop vergrendelen als de tablet wegvalt</string>
+  <string name="capture_to_phone_setting">Opnamen op deze tablet opslaan</string>
 </resources>

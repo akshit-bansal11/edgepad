@@ -10,4 +10,5 @@
   <string name="phone_notify_setting">Invia le notifiche del tablet al portatile</string>
   <string name="guide_art_phone">Tablet</string>
   <string name="auto_lock">Blocca il portatile se il tablet si disconnette</string>
+  <string name="capture_to_phone_setting">Salva le acquisizioni su questo tablet</string>
 </resources>

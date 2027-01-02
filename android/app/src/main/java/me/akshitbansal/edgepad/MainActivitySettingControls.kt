@@ -659,7 +659,9 @@ private fun MainActivity.settingControl(
         }
 
         SettingKey.CONTROL_COLOUR -> {
-            AppearanceScreen.controlColor(ui, settings)
+            val rows = AppearanceScreen.controlColor(ui, settings)
+            // Named on its own page: Auto and Custom are about this colour only, not the background under it.
+            if (hooks.preview == null) rows else column(AppearanceScreen.header(ui, label), rows)
         }
 
         SettingKey.BACKGROUND -> {
@@ -1028,7 +1030,7 @@ private fun MainActivity.openControlSettings() {
     }
 }
 
-/** Steps 1 to 5, with the glow beside the slider at the size it is on. */
+/** Steps 1 to 5, with the glow under the slider at the size it is on. */
 private fun MainActivity.laserSize(label: String): View {
     val preview = LaserPreview(this).apply { size = settings.laserSize }
     val slider =
@@ -1042,13 +1044,15 @@ private fun MainActivity.laserSize(label: String): View {
             settings.laserSize = LaserSizes.at(step)
             preview.size = settings.laserSize
         }
+    // The glow under the slider: beside it, the slider's value stood left of every other value.
     return LinearLayout(this).apply {
-        gravity = Gravity.BOTTOM
-        addView(slider, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        orientation = LinearLayout.VERTICAL
+        gravity = Gravity.CENTER_HORIZONTAL
+        val wide = ViewGroup.LayoutParams.MATCH_PARENT
+        addView(slider, LinearLayout.LayoutParams(wide, ViewGroup.LayoutParams.WRAP_CONTENT))
         addView(
             preview,
             LinearLayout.LayoutParams(ui.dp(PREVIEW_WIDTH_DP), ui.dp(PREVIEW_HEIGHT_DP)).apply {
-                marginStart = ui.dp(Space.M)
                 bottomMargin = ui.dp(Space.XS)
             },
         )

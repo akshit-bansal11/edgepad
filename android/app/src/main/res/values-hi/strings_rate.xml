@@ -2,4 +2,5 @@
 <resources>
     <string name="flexible_rate">लचीला फ़्रेम रेट</string>
     <string name="frame_rate">फ़्रेम रेट</string>
+  <string name="flexible_rate_note">कनेक्शन साथ न दे पाए तो रेट घटता है, फिर वापस बढ़ता है। बंद: एक तय रेट।</string>
 </resources>

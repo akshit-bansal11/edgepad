@@ -6,4 +6,5 @@
   <string name="tip_annotate">在这里绘制，墨迹会出现在笔记本电脑的同一位置。</string>
   <string name="tip_shapes">一笔画完，然后抬起手指。</string>
   <string name="capture_to_phone">发送到手机</string>
+  <string name="capture_to_phone_setting">将截图保存到此手机</string>
 </resources>

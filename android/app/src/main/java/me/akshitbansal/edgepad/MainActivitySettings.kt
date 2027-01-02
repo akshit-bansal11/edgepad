@@ -25,6 +25,10 @@ import me.akshitbansal.edgepad.screens.Tiles
 /** The groups in the first of the two columns a phone held sideways shows. */
 private const val FIRST_COLUMN_GROUPS = 2
 
+/** On a tablet: the groups, and Screens' first rows as a run of their own. */
+private const val TABLET_COLUMN_RUNS = 3
+private const val SCREENS_ROWS_LEFT = 2
+
 /** Opens [page], the screen's own settings or Settings, at its top; Back returns to that screen. */
 internal fun MainActivity.openSettings(
     fromControls: Boolean = false,
@@ -124,13 +128,26 @@ internal fun MainActivity.settingsRoot(): View {
         manager.laptops.filter { it.connected }.map {
             SettingsScreen.Linked(it.id, it.name, it.kind, it.rtt.median())
         }
+    fun groupRun(
+        label: String?,
+        rows: List<() -> View?>,
+    ) = SettingsScreen.Group(label) {
+        rows.mapNotNull { it() }.forEachIndexed { i, view ->
+            if (i > 0) hairline()
+            add(view)
+        }
+    }
+
+    // A tablet's two columns come out about equally high only with the second starting part way down Screens.
+    val tablet = ui.landscape && resources.configuration.smallestScreenWidthDp >= TABLET_DP
     val groups =
-        SettingGroup.entries.map { group ->
-            SettingsScreen.Group(ui.string(group.label)) {
-                groupRows(group, hooks).mapNotNull { it() }.forEachIndexed { i, view ->
-                    if (i > 0) hairline()
-                    add(view)
-                }
+        SettingGroup.entries.flatMap { group ->
+            val label = ui.string(group.label)
+            val rows = groupRows(group, hooks)
+            if (tablet && group == SettingGroup.SCREENS) {
+                listOf(groupRun(label, rows.take(SCREENS_ROWS_LEFT)), groupRun(null, rows.drop(SCREENS_ROWS_LEFT)))
+            } else {
+                listOf(groupRun(label, rows))
             }
         }
     return SettingsScreen.build(
@@ -140,7 +157,7 @@ internal fun MainActivity.settingsRoot(): View {
         settingsRtt,
         onDevices = this::openDevicesFromSettings,
         groups = groups,
-        split = FIRST_COLUMN_GROUPS,
+        split = if (tablet) TABLET_COLUMN_RUNS else FIRST_COLUMN_GROUPS,
         search = settingsSearch(Screen.SETTINGS),
     ) { navigateBack() }
 }
@@ -222,6 +239,9 @@ private fun MainActivity.settingsSearch(
 private val UNNAMED =
     setOf(SettingKey.KEY_LAYOUT, SettingKey.CONTROL_COLOUR, SettingKey.BACKGROUND, SettingKey.PATTERN)
 
+/** Rows that share a card with others, so their line stands under the row itself and not under the card. */
+private val NOTED_IN_CARD = setOf(SettingKey.CLIPBOARD, SettingKey.TEXT_BOX)
+
 /** A search result: the setting's own control, over its place, which opens its page. */
 private fun MainActivity.resultCard(
     def: SettingDef,
@@ -261,12 +281,18 @@ internal fun MainActivity.settingCards(
         val head = defs.firstNotNullOfOrNull { it.head }
         if (head != null) column.section(ui.string(head))
         column.card(if (head == null && at > 0) Space.XL else 0f) {
-            shown.forEachIndexed { i, (_, view) ->
+            shown.forEachIndexed { i, (def, view) ->
                 if (i > 0) hairline()
                 add(view)
+                def.note?.takeIf { def.key in NOTED_IN_CARD }?.let {
+                    add(ui.secondary(ui.string(it)).apply { setPadding(0, 0, 0, ui.dp(Space.S)) })
+                }
             }
         }
-        shown.mapNotNull { it.first.note }.forEach { column.footnote(ui.string(it)) }
+        shown
+            .filter { it.first.key !in NOTED_IN_CARD }
+            .mapNotNull { it.first.note }
+            .forEach { column.footnote(ui.string(it)) }
     }
 }
 

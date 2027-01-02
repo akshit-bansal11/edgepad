@@ -10,4 +10,5 @@
   <string name="phone_notify_setting">Отправлять уведомления планшета на ноутбук</string>
   <string name="guide_art_phone">Планшет</string>
   <string name="auto_lock">Блокировать ноутбук при обрыве связи с планшетом</string>
+  <string name="capture_to_phone_setting">Сохранять снимки на этом планшете</string>
 </resources>

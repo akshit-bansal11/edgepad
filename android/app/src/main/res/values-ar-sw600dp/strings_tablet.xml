@@ -10,4 +10,5 @@
   <string name="phone_notify_setting">إرسال إشعارات الجهاز اللوحي إلى اللابتوب</string>
   <string name="guide_art_phone">الجهاز اللوحي</string>
   <string name="auto_lock">قفل اللابتوب عند انقطاع الجهاز اللوحي</string>
+  <string name="capture_to_phone_setting">حفظ اللقطات على هذا الجهاز اللوحي</string>
 </resources>

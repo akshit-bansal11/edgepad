@@ -10,4 +10,5 @@
   <string name="phone_notify_setting">将平板通知发送到笔记本</string>
   <string name="guide_art_phone">平板</string>
   <string name="auto_lock">平板断开时锁定笔记本</string>
+  <string name="capture_to_phone_setting">将截图保存到此平板</string>
 </resources>

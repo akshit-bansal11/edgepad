@@ -16,4 +16,5 @@
     <item quantity="many">%1$d результатов</item>
     <item quantity="other">%1$d результата</item>
   </plurals>
+  <string name="settings_search_this_page">Искать на этой странице</string>
 </resources>

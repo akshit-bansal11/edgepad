@@ -13,4 +13,5 @@
   <plurals name="settings_search_results">
     <item quantity="other">결과 %1$d개</item>
   </plurals>
+  <string name="settings_search_this_page">이 페이지 검색</string>
 </resources>

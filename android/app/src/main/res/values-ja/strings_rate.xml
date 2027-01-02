@@ -2,4 +2,5 @@
 <resources>
     <string name="flexible_rate">可変フレームレート</string>
     <string name="frame_rate">フレームレート</string>
+  <string name="flexible_rate_note">接続が追いつかないとレートが下がり、その後戻ります。オフ：一定のレート。</string>
 </resources>

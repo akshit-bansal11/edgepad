@@ -10,4 +10,5 @@
   <string name="phone_notify_setting">태블릿 알림을 노트북으로 보내기</string>
   <string name="guide_art_phone">태블릿</string>
   <string name="auto_lock">태블릿 연결이 끊기면 노트북 잠그기</string>
+  <string name="capture_to_phone_setting">캡처를 이 태블릿에 저장</string>
 </resources>

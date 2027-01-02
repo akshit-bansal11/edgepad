@@ -10,4 +10,5 @@
   <string name="phone_notify_setting">टैबलेट की सूचनाएँ लैपटॉप पर भेजें</string>
   <string name="guide_art_phone">टैबलेट</string>
   <string name="auto_lock">टैबलेट का कनेक्शन टूटने पर लैपटॉप लॉक करें</string>
+  <string name="capture_to_phone_setting">कैप्चर इस टैबलेट में सेव करें</string>
 </resources>

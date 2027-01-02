@@ -2,4 +2,5 @@
 <resources>
     <string name="flexible_rate">Гибкая частота кадров</string>
     <string name="frame_rate">Частота кадров</string>
+  <string name="flexible_rate_note">Частота снижается, когда соединение не справляется, а затем снова растёт. Выкл.: одна постоянная частота.</string>
 </resources>

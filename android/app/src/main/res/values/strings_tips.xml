@@ -6,4 +6,5 @@
   <string name="tip_annotate">Draw here. Ink appears on the laptop in the same place.</string>
   <string name="tip_shapes">Draw it in one stroke, then lift.</string>
   <string name="capture_to_phone">To phone</string>
+  <string name="capture_to_phone_setting">Save captures to this phone</string>
 </resources>

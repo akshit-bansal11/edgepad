@@ -106,7 +106,7 @@ internal enum class SettingKey(
     MACRO_GRID(R.string.macros_per_page, listOf(R.string.macros_layout)),
     MACRO_LABELS(R.string.macros_labels),
     MACRO_ICON_SIZE(R.string.macros_icon_size),
-    CAPTURE_TO_PHONE(R.string.capture_to_phone),
+    CAPTURE_TO_PHONE(R.string.capture_to_phone_setting),
     PEN_COLOUR(R.string.settings_pen_colour),
     PEN_WIDTH(R.string.annotate_width),
     PEN_OPACITY(R.string.annotate_opacity),
@@ -195,7 +195,7 @@ internal object SettingsCatalogue {
             on(SettingPage.SHARING, SettingKey.PHONE_NOTIFICATIONS)
             on(SettingPage.SHARING, SettingKey.PHONE_CAMERA, card = 1)
             on(SettingPage.SHARING, SettingKey.PHONE_CONTROL, card = 1)
-            on(SettingPage.SHARING, SettingKey.FRAME_RATE, card = 2)
+            on(SettingPage.SHARING, SettingKey.FRAME_RATE, card = 2, note = R.string.flexible_rate_note)
 
             on(SettingPage.TRACKPAD, SettingKey.HOLD)
             on(SettingPage.TRACKPAD, SettingKey.GESTURES)

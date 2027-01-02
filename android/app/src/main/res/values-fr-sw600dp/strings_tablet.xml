@@ -10,4 +10,5 @@
   <string name="phone_notify_setting">Envoyer les notifications de la tablette à l’ordinateur</string>
   <string name="guide_art_phone">Tablette</string>
   <string name="auto_lock">Verrouiller l’ordinateur si la tablette se déconnecte</string>
+  <string name="capture_to_phone_setting">Enregistrer les captures sur cette tablette</string>
 </resources>

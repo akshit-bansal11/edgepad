@@ -4,6 +4,7 @@ import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
+import android.widget.EditText
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -15,6 +16,9 @@ import me.akshitbansal.edgepad.link.Transport
 
 private const val SEARCH_ICON_DP = 20f
 private const val SCOPE_MAX_DP = 132f
+
+/** The widest a page of Settings runs, so a switch stays near its name. */
+private const val PAGE_MAX_DP = 840f
 
 /**
  * The app's one Settings: a search under its name, what is connected and how well, then the groups, each a
@@ -32,7 +36,8 @@ object SettingsScreen {
 
     /** A group of rows under its [label]. */
     class Group(
-        val label: CharSequence,
+        // Null for a run that carries on a group begun in the other column.
+        val label: CharSequence?,
         val fill: Column.() -> Unit,
     )
 
@@ -81,8 +86,8 @@ object SettingsScreen {
             columns(
                 {
                     // Sideways the second column starts with a header: an unseen one here levels the first cards.
-                    groups.getOrNull(split)?.takeIf { ui.landscape }?.let {
-                        add(ui.section(it.label)).apply {
+                    groups.getOrNull(split)?.label?.takeIf { ui.landscape }?.let {
+                        add(ui.section(it)).apply {
                             visibility = View.INVISIBLE
                             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
                         }
@@ -122,7 +127,8 @@ object SettingsScreen {
                 visibility = View.GONE
             }
         val page =
-            ui.page(bar, title = title) {
+            // A page of Settings is held to a readable width; Settings itself has two columns and uses it all.
+            ui.page(bar, title = title, maxWidthDp = PAGE_MAX_DP.takeIf { search.scope != null }) {
                 add(searchBox)
                 add(count)
                 add(inAll)
@@ -138,6 +144,7 @@ object SettingsScreen {
         // A page rebuilt with a search showing already has that position: its own scroll is not the rows'.
         var searching = search.query.isNotBlank()
         var scopeButton: TextView? = null
+        var input: EditText? = null
 
         fun show(query: String) {
             typed = query
@@ -185,6 +192,7 @@ object SettingsScreen {
             all = next
             scope.onAll(next)
             scopeButton?.let { paintScope(ui, it, next) }
+            input?.hint = hintFor(ui, scope, next)
             if (typed.isNotBlank()) show(typed)
         }
 
@@ -193,10 +201,21 @@ object SettingsScreen {
             ui.tappable(inAll) { setAll(true) }
         }
         val match = ViewGroup.LayoutParams.MATCH_PARENT
-        searchBox.addView(field(ui, search.query, scopeButton, ::show), match, ViewGroup.LayoutParams.WRAP_CONTENT)
+        val box = field(ui, search.query, scopeButton, ::show) { input = it.apply { hint = hintFor(ui, scope, all) } }
+        searchBox.addView(box, match, ViewGroup.LayoutParams.WRAP_CONTENT)
         if (search.query.isNotEmpty()) show(search.query)
         return page
     }
+
+    /** What the empty field says: examples while it searches every setting, and only then. */
+    private fun hintFor(
+        ui: Ui,
+        scope: Scope?,
+        all: Boolean,
+    ): String =
+        ui.string(
+            if (scope != null && !all) R.string.settings_search_this_page else R.string.settings_search_example,
+        )
 
     private fun scopeToggle(
         ui: Ui,
@@ -230,8 +249,10 @@ object SettingsScreen {
         query: String,
         scopeButton: TextView?,
         onText: (String) -> Unit,
+        onField: (EditText) -> Unit,
     ): View {
-        val field = searchField(ui, ui.string(R.string.settings_search_example), onText)
+        val field = searchField(ui, "", onText)
+        onField(field)
         field.id = View.generateViewId()
         if (query.isNotEmpty()) field.setText(query)
         // The magnifier is the field's label: the placeholder is only an example of what it finds.
@@ -278,7 +299,7 @@ object SettingsScreen {
     }
 
     private fun Column.group(group: Group) {
-        section(group.label)
+        group.label?.let { section(it) }
         card(fill = group.fill)
     }
 

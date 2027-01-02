@@ -15,6 +15,10 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ### Fixed
 
+- **Phone: each settings search on one page says "Search this page"** until it searches all settings.
+- **Phone: on the settings pages** the lines under Share clipboard and the keyboard-on-text-boxes switch stand under their rows, Flexible frame rate says what it does, Control colour is named, the capture switch says where captures go, the Appearance preview follows the clock overlay's 12 or 24 h, and the laser size lines up with the other values.
+- **Phone: on a tablet, Settings' two columns are about equally high** and a settings page stays a readable width.
+- **Phone: the Developer page's reset times wrap instead of shrinking, and the Power rows have icons.**
 - **Phone: the opening screen and the introduction's top are sized to the screen**: larger on a tablet, a little smaller on a short screen.
 - **Phone: on a tablet the trackpad's battery strip and top buttons are larger**, as is their touch area.
 - **Phone: in the gamepad editor a control's size is a slider** that resizes it as it moves.

@@ -6,4 +6,5 @@
   <string name="tip_annotate">Teken hier. De inkt verschijnt op de laptop op dezelfde plek.</string>
   <string name="tip_shapes">Teken in één streek en til dan je vinger op.</string>
   <string name="capture_to_phone">Naar telefoon</string>
+  <string name="capture_to_phone_setting">Opnamen op deze telefoon opslaan</string>
 </resources>

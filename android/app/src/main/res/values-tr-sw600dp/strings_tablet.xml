@@ -10,4 +10,5 @@
   <string name="phone_notify_setting">Tablet bildirimlerini dizüstüne gönder</string>
   <string name="guide_art_phone">Tablet</string>
   <string name="auto_lock">Tablet bağlantısı koparsa dizüstünü kilitle</string>
+  <string name="capture_to_phone_setting">Yakalamaları bu tablete kaydet</string>
 </resources>

@@ -6,4 +6,5 @@
   <string name="tip_annotate">ここに描くと、ノートPCの同じ位置にインクが表示されます。</string>
   <string name="tip_shapes">ひと筆で描いて、指を離します。</string>
   <string name="capture_to_phone">スマホへ</string>
+  <string name="capture_to_phone_setting">キャプチャをこのスマートフォンに保存</string>
 </resources>

@@ -10,4 +10,5 @@
   <string name="phone_notify_setting">Send tablet notifications to laptop</string>
   <string name="guide_art_phone">Tablet</string>
   <string name="auto_lock">Lock laptop when the tablet drops</string>
+  <string name="capture_to_phone_setting">Save captures to this tablet</string>
 </resources>

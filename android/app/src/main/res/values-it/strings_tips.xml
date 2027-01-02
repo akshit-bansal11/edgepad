@@ -6,4 +6,5 @@
   <string name="tip_annotate">Disegna qui. L’inchiostro appare sul portatile nello stesso punto.</string>
   <string name="tip_shapes">Disegnala con un solo tratto, poi solleva il dito.</string>
   <string name="capture_to_phone">Sul telefono</string>
+  <string name="capture_to_phone_setting">Salva le acquisizioni su questo telefono</string>
 </resources>

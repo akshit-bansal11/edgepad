@@ -2,4 +2,5 @@
 <resources>
     <string name="flexible_rate">Fréquence d’images flexible</string>
     <string name="frame_rate">Fréquence d’images</string>
+  <string name="flexible_rate_note">La fréquence baisse quand la connexion ne suit pas, puis remonte. Désactivé : une fréquence fixe.</string>
 </resources>

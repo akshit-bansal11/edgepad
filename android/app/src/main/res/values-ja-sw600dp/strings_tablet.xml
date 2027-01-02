@@ -10,4 +10,5 @@
   <string name="phone_notify_setting">タブレットの通知をノートPCに送る</string>
   <string name="guide_art_phone">タブレット</string>
   <string name="auto_lock">タブレットの接続が切れたらノートPCをロック</string>
+  <string name="capture_to_phone_setting">キャプチャをこのタブレットに保存</string>
 </resources>

@@ -2,4 +2,5 @@
 <resources>
     <string name="flexible_rate">Esnek kare hızı</string>
     <string name="frame_rate">Kare hızı</string>
+  <string name="flexible_rate_note">Bağlantı yetişemediğinde hız düşer, sonra yeniden yükselir. Kapalıyken: tek bir sabit hız.</string>
 </resources>

@@ -6,4 +6,5 @@
   <string name="tip_annotate">Zeichne hier. Die Tinte erscheint am Laptop an derselben Stelle.</string>
   <string name="tip_shapes">In einem Zug zeichnen, dann loslassen.</string>
   <string name="capture_to_phone">Aufs Handy</string>
+  <string name="capture_to_phone_setting">Aufnahmen auf diesem Smartphone speichern</string>
 </resources>
