@@ -133,7 +133,7 @@ internal sealed partial class RemoteForm
 
         if (errorLabel.Visible)
         {
-            PutLabel(errorLabel, 13f, Weight.Regular, palette.Danger, S(12));
+            PutLabel(errorLabel, 13f, Weight.Regular, errorIsNote ? palette.Ink : palette.Danger, S(12));
         }
 
         var canDelete = isOn || state == RemoteState.SetUpAgain || phoneRows.Any(r => r.Phone.Allowed);

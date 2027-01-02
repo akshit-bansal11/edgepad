@@ -1290,8 +1290,11 @@ I telefoni autorizzati sono stati dimenticati, ma non è stato possibile reimpos
   <data name="Remote_Unavailable" xml:space="preserve">
     <value>L’accesso remoto non si è avviato su questo portatile. Riavvia Edgepad o controlla il log.</value>
   </data>
-  <data name="Remote_AddLater" xml:space="preserve">
-    <value>Questo telefono non può ancora essere attivato da qui per l’accesso remoto. Disattiva o rimuovi i telefoni già elencati, oppure attendi un aggiornamento.</value>
+  <data name="Remote_AddFailed" xml:space="preserve">
+    <value>Attiva prima l’accesso remoto. Si possono aggiungere al massimo 6 telefoni.</value>
+  </data>
+  <data name="Remote_AddOnPhone" xml:space="preserve">
+    <value>Per finire, chiudi questa finestra e tocca Consenti sul telefono. Il telefono deve essere connesso a casa, non da fuori.</value>
   </data>
   <data name="Remote_SetUpAgainHint" xml:space="preserve">
     <value>Il server ha rifiutato questo portatile tre volte. Disattiva ed elimina, poi riattivalo.</value>

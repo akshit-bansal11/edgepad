@@ -55,6 +55,10 @@ internal sealed partial class RemoteHost : IDisposable
     private readonly Lock gate = new();
     private readonly OfferGate offerGate = new();
     private readonly HashSet<string> refused = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>Phones the owner ticked that have not answered yet. Kept in memory only: a restart asks nobody.</summary>
+    private readonly HashSet<string> asked = new(StringComparer.OrdinalIgnoreCase);
+
     private readonly HashSet<string> addInFlight = new(StringComparer.Ordinal);
     private readonly Dictionary<string, PhoneState> phones = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, long> lastNoMs = new(StringComparer.Ordinal);
@@ -169,6 +173,7 @@ internal sealed partial class RemoteHost : IDisposable
 
             epoch++;
             refused.Clear();
+            asked.Clear();
             addInFlight.Clear();
             lastNoMs.Clear();
             deniedStreak = 0;
@@ -213,6 +218,7 @@ internal sealed partial class RemoteHost : IDisposable
             ownDev = activeRecord?.Dev;
             activeRecord = null;
             refused.Clear();
+            asked.Clear();
             addInFlight.Clear();
             lastNoMs.Clear();
             deniedStreak = 0;
@@ -258,6 +264,44 @@ internal sealed partial class RemoteHost : IDisposable
         DrainAway();
     }
 
+    /// <summary>
+    /// The owner ticked this phone: it is asked at its next home connection. False when remote access is off, the id is not
+    /// one, or the list is full.
+    /// </summary>
+    public bool Allow(string id)
+    {
+        lock (gate)
+        {
+            if (disposed || !RemoteCrypto.IsId(id) || activeRecord is not { On: true } record)
+            {
+                return false;
+            }
+
+            var listed = record.Phones.Any(p => string.Equals(p.Link, id, StringComparison.OrdinalIgnoreCase));
+            if (!listed && !asked.Contains(id) && record.Phones.Count + asked.Count >= RemoteStore.MaxPhones)
+            {
+                return false;
+            }
+
+            _ = refused.Remove(id);
+            if (!listed)
+            {
+                _ = asked.Add(id);
+            }
+
+            return true;
+        }
+    }
+
+    /// <summary>Whether the owner ticked this phone and it has not answered yet.</summary>
+    public bool IsAsked(string id)
+    {
+        lock (gate)
+        {
+            return asked.Contains(id);
+        }
+    }
+
     /// <summary>Stops this phone's active remote peers and refuses new exchanges until re-enabled.</summary>
     public void Refuse(string id)
     {
@@ -265,6 +309,7 @@ internal sealed partial class RemoteHost : IDisposable
         lock (gate)
         {
             _ = refused.Add(id);
+            _ = asked.Remove(id);
             if (phones.TryGetValue(id, out var phone))
             {
                 StopPhoneSessionsLocked(phone, teardown);

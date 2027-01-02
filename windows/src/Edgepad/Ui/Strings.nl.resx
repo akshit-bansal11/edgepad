@@ -1271,8 +1271,11 @@
   <data name="Remote_Unavailable" xml:space="preserve">
     <value>Toegang op afstand kon niet starten op deze laptop. Start Edgepad opnieuw of kijk in het logboek.</value>
   </data>
-  <data name="Remote_AddLater" xml:space="preserve">
-    <value>Deze telefoon kan hier nog niet voor toegang op afstand worden aangezet. Zet of haal al toegevoegde telefoons weg, of wacht op een update.</value>
+  <data name="Remote_AddFailed" xml:space="preserve">
+    <value>Zet eerst toegang op afstand aan. Er kunnen hoogstens 6 telefoons worden toegevoegd.</value>
+  </data>
+  <data name="Remote_AddOnPhone" xml:space="preserve">
+    <value>Sluit dit venster en tik op de telefoon op Toestaan om het af te ronden. De telefoon moet thuis verbonden zijn, niet van buitenaf.</value>
   </data>
   <data name="Remote_SetUpAgainHint" xml:space="preserve">
     <value>De server weigerde deze laptop drie keer. Zet uit en verwijder, en zet daarna weer aan.</value>

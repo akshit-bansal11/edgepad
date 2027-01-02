@@ -1290,8 +1290,11 @@ Wi-Fi 和 USB 配对未能忘记：它们的文件无法删除或清空。Edgepa
   <data name="Remote_Unavailable" xml:space="preserve">
     <value>无法在此电脑上启动远程访问。请重启 Edgepad 或查看日志。</value>
   </data>
-  <data name="Remote_AddLater" xml:space="preserve">
-    <value>暂无法在这里为这部手机开启远程访问。请关闭或移除已列出的手机，或等待后续更新。</value>
+  <data name="Remote_AddFailed" xml:space="preserve">
+    <value>请先开启远程访问。最多可添加 6 部手机。</value>
+  </data>
+  <data name="Remote_AddOnPhone" xml:space="preserve">
+    <value>关闭此窗口，然后在手机上点按“允许”即可完成。手机必须在家中连接，而不是从外部连接。</value>
   </data>
   <data name="Remote_SetUpAgainHint" xml:space="preserve">
     <value>服务器连续三次拒绝了此电脑。请先关闭并删除，再重新开启。</value>

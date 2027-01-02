@@ -1290,8 +1290,11 @@ Wi-Fi 및 USB 페어링을 등록 해제하지 못했어요. 파일을 삭제하
   <data name="Remote_Unavailable" xml:space="preserve">
     <value>이 노트북에서 원격 액세스를 시작할 수 없습니다. Edgepad를 다시 시작하거나 로그를 확인하세요.</value>
   </data>
-  <data name="Remote_AddLater" xml:space="preserve">
-    <value>이 휴대전화는 아직 여기에서 원격 액세스를 켤 수 없습니다. 이미 등록된 휴대전화를 끄거나 제거하거나 다음 업데이트를 기다리세요.</value>
+  <data name="Remote_AddFailed" xml:space="preserve">
+    <value>먼저 원격 액세스를 켜세요. 휴대전화는 최대 6대까지 추가할 수 있습니다.</value>
+  </data>
+  <data name="Remote_AddOnPhone" xml:space="preserve">
+    <value>이 창을 닫고 휴대전화에서 허용을 탭하면 완료됩니다. 휴대전화는 외부가 아니라 집에서 연결되어 있어야 합니다.</value>
   </data>
   <data name="Remote_SetUpAgainHint" xml:space="preserve">
     <value>서버가 이 노트북을 세 번 거부했습니다. 끄고 삭제한 뒤 다시 켜세요.</value>

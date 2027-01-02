@@ -1290,8 +1290,11 @@ Wi-FiとUSBのペアリングの登録を解除できませんでした。ファ
   <data name="Remote_Unavailable" xml:space="preserve">
     <value>このパソコンでリモートアクセスを開始できませんでした。Edgepad を再起動するかログを確認してください。</value>
   </data>
-  <data name="Remote_AddLater" xml:space="preserve">
-    <value>このスマートフォンはまだここからリモートアクセスを有効にできません。登録済みのスマートフォンをオフまたは削除するか、次の更新をお待ちください。</value>
+  <data name="Remote_AddFailed" xml:space="preserve">
+    <value>先にリモートアクセスをオンにしてください。追加できるスマートフォンは6台までです。</value>
+  </data>
+  <data name="Remote_AddOnPhone" xml:space="preserve">
+    <value>このウィンドウを閉じ、スマートフォンで「許可」をタップすると完了します。スマートフォンは外出先からではなく、自宅で接続している必要があります。</value>
   </data>
   <data name="Remote_SetUpAgainHint" xml:space="preserve">
     <value>サーバーがこのパソコンを 3 回拒否しました。オフにして削除し、もう一度オンにしてください。</value>

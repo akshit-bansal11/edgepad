@@ -118,6 +118,53 @@ public sealed class RemoteJoinTests : IDisposable
         Assert.Equal("", host.JoinMessage(PhoneLink));
     }
 
+    [Fact]
+    public void ATickedPhoneIsAskedAndListedOnlyOnceItSaysYes()
+    {
+        Assert.True(paired.Add(OtherLink, PhoneKey, "Other"));
+        Assert.True(store.Save(new RemoteRecord(1, true, AccountId, LaptopDev, [])));
+
+        using var host = new RemoteHost(
+            laptop,
+            paired,
+            store,
+            key,
+            new Uri("ws://127.0.0.1:1"),
+            _ => { },
+            () => false,
+            _ => { },
+            _ => { },
+            (uri, id) => new RemoteSignal(uri, id, allowLoopback: true),
+            _ => throw new InvalidOperationException("No peers expected"),
+            () => 0,
+            TimeSpan.FromMinutes(10),
+            TimeSpan.FromMinutes(10));
+        Assert.False(host.Allow(OtherLink));
+        host.Enable();
+        Assert.False(host.Allow("not-an-id"));
+        Assert.True(host.Allow(OtherLink));
+        Assert.True(host.IsAsked(OtherLink));
+        Assert.Equal($"1\n{AccountId}\n{LaptopDev}", host.JoinMessage(OtherLink));
+        Assert.Empty(store.Load()!.Phones);
+
+        // "no" ends the asking, and a phone that is not asked any more cannot list itself.
+        Assert.True(host.HandleJoined(OtherLink, $"no\n{AccountId}"));
+        Assert.False(host.IsAsked(OtherLink));
+        Assert.Equal("", host.JoinMessage(OtherLink));
+        Assert.False(host.HandleJoined(OtherLink, $"{AccountId}\n{OtherDev}\n{NewPhonePk}"));
+
+        // Unticked before it answered.
+        Assert.True(host.Allow(OtherLink));
+        host.Refuse(OtherLink);
+        Assert.False(host.HandleJoined(OtherLink, $"{AccountId}\n{OtherDev}\n{NewPhonePk}"));
+
+        Assert.True(host.Allow(OtherLink));
+        Assert.True(host.HandleJoined(OtherLink, $"{AccountId}\n{OtherDev}\n{NewPhonePk}"));
+        Assert.False(host.IsAsked(OtherLink));
+        var entry = Assert.Single(store.Load()!.Phones);
+        Assert.Equal((OtherLink, OtherDev, NewPhonePk, false), (entry.Link, entry.Dev, entry.Pk, entry.Listed));
+    }
+
     private sealed class TestDeviceKey : IDeviceKey, IDisposable
     {
         private readonly ECDsa key = ECDsa.Create(ECCurve.NamedCurves.nistP256);

@@ -34,6 +34,7 @@ internal sealed partial class RemoteForm : Form
     private readonly Panel phoneList = new() { AutoScroll = true };
     private readonly List<PhoneRowControls> phoneRows = [];
     private readonly Label errorLabel = new() { AutoSize = false, UseMnemonic = false, Visible = false };
+    private bool errorIsNote;
     private readonly FlatButton turnOffDelete;
     private readonly FlatButton closeButton;
 
@@ -313,10 +314,18 @@ internal sealed partial class RemoteForm : Form
 
         if (!phone.Allowed)
         {
+            if (actions.Allow?.Invoke(phone.LinkId) == true)
+            {
+                // The window holds phones off, so the phone is asked once it is closed and the phone is back.
+                ShowError(Strings.Remote_AddOnPhone, note: true);
+                BeginInvoke(Refill);
+                return;
+            }
+
             filling = true;
             check.Checked = false;
             filling = false;
-            ShowError(Strings.Remote_AddLater);
+            ShowError(Strings.Remote_AddFailed);
             return;
         }
 
@@ -357,8 +366,9 @@ internal sealed partial class RemoteForm : Form
         return true;
     }
 
-    private void ShowError(string message)
+    private void ShowError(string message, bool note = false)
     {
+        errorIsNote = note;
         errorLabel.Text = message;
         errorLabel.Visible = true;
         Relayout();

@@ -1290,8 +1290,11 @@
   <data name="Remote_Unavailable" xml:space="preserve">
     <value>تعذّر بدء الوصول عن بُعد على هذا اللابتوب. أعد تشغيل Edgepad أو راجع السجل.</value>
   </data>
-  <data name="Remote_AddLater" xml:space="preserve">
-    <value>لا يمكن تفعيل الوصول عن بُعد لهذا الهاتف من هنا بعد. أوقف أو أزل الهواتف المدرجة أو انتظر تحديثًا لاحقًا.</value>
+  <data name="Remote_AddFailed" xml:space="preserve">
+    <value>فعّل الوصول عن بُعد أولًا. يمكن إضافة 6 هواتف كحد أقصى.</value>
+  </data>
+  <data name="Remote_AddOnPhone" xml:space="preserve">
+    <value>للإنهاء، أغلق هذه النافذة واضغط على سماح في الهاتف. يجب أن يكون الهاتف متصلًا في المنزل وليس من الخارج.</value>
   </data>
   <data name="Remote_SetUpAgainHint" xml:space="preserve">
     <value>رفض الخادم هذا اللابتوب ثلاث مرات. أوقف واحذف، ثم شغّله من جديد.</value>

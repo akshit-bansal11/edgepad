@@ -4,7 +4,7 @@ internal sealed partial class RemoteHost
 {
     /// <summary>
     /// Returns the TEXT 69 (<c>REMOTE_JOIN</c>) payload for <paramref name="linkId"/>:
-    /// <c>1\naccountId\nlaptopDev</c> for a listed phone when remote access is active, or empty for off.
+    /// <c>1\naccountId\nlaptopDev</c> for a listed phone, or one the owner just ticked, when remote access is active, or empty for off.
     /// Returns null when <paramref name="linkId"/> is not a valid id.
     /// </summary>
     public string? JoinMessage(string linkId)
@@ -22,7 +22,8 @@ internal sealed partial class RemoteHost
             }
 
             var allowed = !refused.Contains(linkId)
-                && record.Phones.Any(p => string.Equals(p.Link, linkId, StringComparison.OrdinalIgnoreCase));
+                && (asked.Contains(linkId)
+                    || record.Phones.Any(p => string.Equals(p.Link, linkId, StringComparison.OrdinalIgnoreCase)));
             return allowed ? RemoteJoin.Encode(record.AccountId, record.Dev) : "";
         }
     }
@@ -59,13 +60,19 @@ internal sealed partial class RemoteHost
             }
 
             var existing = current.Phones.FirstOrDefault(p => string.Equals(p.Link, linkId, StringComparison.OrdinalIgnoreCase));
-            if (existing is null)
+            if (existing is null && !asked.Contains(linkId))
             {
                 return false;
             }
 
             if (phoneDev is null || pk is null)
             {
+                _ = asked.Remove(linkId);
+                if (existing is null)
+                {
+                    return true;
+                }
+
                 var removed = current with { Phones = current.Phones.Where(p => !ReferenceEquals(p, existing)).ToList() };
                 if (!store.Save(removed))
                 {
@@ -86,23 +93,25 @@ internal sealed partial class RemoteHost
                     return false;
                 }
 
-                if (string.Equals(existing.Dev, phoneDev, StringComparison.Ordinal)
+                if (existing is not null && string.Equals(existing.Dev, phoneDev, StringComparison.Ordinal)
                     && string.Equals(existing.Pk, pk, StringComparison.Ordinal))
                 {
                     return true;
                 }
 
+                var answered = new RemotePhone(linkId, phoneDev, pk, Listed: false);
                 var updated = current with
                 {
-                    Phones = current.Phones
-                        .Select(p => ReferenceEquals(p, existing) ? new RemotePhone(existing.Link, phoneDev, pk, Listed: false) : p)
-                        .ToList(),
+                    Phones = existing is null
+                        ? [.. current.Phones, answered]
+                        : [.. current.Phones.Select(p => ReferenceEquals(p, existing) ? answered with { Link = existing.Link } : p)],
                 };
                 if (!store.Save(updated))
                 {
                     return false;
                 }
 
+                _ = asked.Remove(linkId);
                 changed = true;
             }
         }

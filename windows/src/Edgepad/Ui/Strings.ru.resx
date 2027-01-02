@@ -1290,8 +1290,11 @@
   <data name="Remote_Unavailable" xml:space="preserve">
     <value>Удалённый доступ не смог запуститься на этом ноутбуке. Перезапустите Edgepad или проверьте журнал.</value>
   </data>
-  <data name="Remote_AddLater" xml:space="preserve">
-    <value>Этот телефон пока нельзя включить для удалённого доступа здесь. Выключите или удалите добавленные телефоны или дождитесь обновления.</value>
+  <data name="Remote_AddFailed" xml:space="preserve">
+    <value>Сначала включите удалённый доступ. Можно добавить не больше 6 телефонов.</value>
+  </data>
+  <data name="Remote_AddOnPhone" xml:space="preserve">
+    <value>Чтобы закончить, закройте это окно и нажмите «Разрешить» на телефоне. Телефон должен быть подключён дома, а не удалённо.</value>
   </data>
   <data name="Remote_SetUpAgainHint" xml:space="preserve">
     <value>Сервер трижды отклонил этот ноутбук. Выключите и удалите, затем включите снова.</value>

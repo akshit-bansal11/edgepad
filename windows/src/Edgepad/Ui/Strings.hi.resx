@@ -1290,8 +1290,11 @@
   <data name="Remote_Unavailable" xml:space="preserve">
     <value>इस लैपटॉप पर रिमोट एक्सेस शुरू नहीं हो सका। Edgepad फिर से शुरू करें या लॉग देखें।</value>
   </data>
-  <data name="Remote_AddLater" xml:space="preserve">
-    <value>इस फ़ोन के लिए रिमोट एक्सेस अभी यहाँ से चालू नहीं हो सकता। पहले से जुड़े फ़ोन बंद या हटाएँ, या अगले अपडेट का इंतज़ार करें।</value>
+  <data name="Remote_AddFailed" xml:space="preserve">
+    <value>पहले रिमोट एक्सेस चालू करें। ज़्यादा से ज़्यादा 6 फ़ोन जोड़े जा सकते हैं।</value>
+  </data>
+  <data name="Remote_AddOnPhone" xml:space="preserve">
+    <value>पूरा करने के लिए यह विंडो बंद करें और फ़ोन पर अनुमति दें पर टैप करें। फ़ोन घर पर जुड़ा होना चाहिए, बाहर से नहीं।</value>
   </data>
   <data name="Remote_SetUpAgainHint" xml:space="preserve">
     <value>सर्वर ने इस लैपटॉप को तीन बार मना किया। बंद करें और हटाएँ, फिर दोबारा चालू करें।</value>

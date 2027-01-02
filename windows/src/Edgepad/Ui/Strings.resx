@@ -1296,8 +1296,11 @@ The trusted phones were forgotten, but the PIN could not be reset: a settings fi
   <data name="Remote_Unavailable" xml:space="preserve">
     <value>Remote access could not start on this laptop. Restart Edgepad, or check the log.</value>
   </data>
-  <data name="Remote_AddLater" xml:space="preserve">
-    <value>This phone cannot be turned on for remote access from here yet. Turn off or remove phones already listed, or wait for a later update.</value>
+  <data name="Remote_AddFailed" xml:space="preserve">
+    <value>Turn remote access on first. At most 6 phones can be added.</value>
+  </data>
+  <data name="Remote_AddOnPhone" xml:space="preserve">
+    <value>To finish, close this window and tap Allow on the phone. The phone has to be connected at home, not from away.</value>
   </data>
   <data name="Remote_SetUpAgainHint" xml:space="preserve">
     <value>The server refused this laptop three times. Turn off and delete, then turn it on again.</value>

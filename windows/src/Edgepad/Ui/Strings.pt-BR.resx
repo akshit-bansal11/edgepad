@@ -1290,8 +1290,11 @@ Os celulares confiáveis foram esquecidos, mas não foi possível redefinir o PI
   <data name="Remote_Unavailable" xml:space="preserve">
     <value>O acesso remoto não pôde iniciar neste notebook. Reinicie o Edgepad ou veja o log.</value>
   </data>
-  <data name="Remote_AddLater" xml:space="preserve">
-    <value>Este celular ainda não pode ser ativado para acesso remoto por aqui. Desative ou remova os celulares já listados, ou espere uma atualização.</value>
+  <data name="Remote_AddFailed" xml:space="preserve">
+    <value>Ative primeiro o acesso remoto. É possível adicionar no máximo 6 celulares.</value>
+  </data>
+  <data name="Remote_AddOnPhone" xml:space="preserve">
+    <value>Para concluir, feche esta janela e toque em Permitir no celular. O celular precisa estar conectado em casa, não de fora.</value>
   </data>
   <data name="Remote_SetUpAgainHint" xml:space="preserve">
     <value>O servidor recusou este notebook três vezes. Desative e apague, depois ative de novo.</value>

@@ -23,7 +23,8 @@ internal sealed record RemoteActions(
     Func<string, bool> DeleteLocal,
     Action SendRemove,
     Action<Action<RemoteState>>? WatchState = null,
-    Action<Action<RemoteState>>? UnwatchState = null);
+    Action<Action<RemoteState>>? UnwatchState = null,
+    Func<string, bool>? Allow = null);
 
 /// <summary>Rules for the Windows remote access window, kept pure so unit tests cover them without UI.</summary>
 internal static class RemoteRules

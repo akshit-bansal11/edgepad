@@ -1290,8 +1290,11 @@ Se olvidaron los teléfonos de confianza, pero no se pudo restablecer el PIN: no
   <data name="Remote_Unavailable" xml:space="preserve">
     <value>El acceso remoto no pudo iniciarse en este portátil. Reinicia Edgepad o revisa el registro.</value>
   </data>
-  <data name="Remote_AddLater" xml:space="preserve">
-    <value>Este teléfono todavía no puede activarse para acceso remoto desde aquí. Desactiva o quita los teléfonos ya listados, o espera una actualización.</value>
+  <data name="Remote_AddFailed" xml:space="preserve">
+    <value>Activa primero el acceso remoto. Se pueden añadir 6 teléfonos como máximo.</value>
+  </data>
+  <data name="Remote_AddOnPhone" xml:space="preserve">
+    <value>Para terminar, cierra esta ventana y toca Permitir en el teléfono. El teléfono tiene que estar conectado en casa, no desde fuera.</value>
   </data>
   <data name="Remote_SetUpAgainHint" xml:space="preserve">
     <value>El servidor rechazó este portátil tres veces. Desactiva y borra, y vuelve a activarlo.</value>

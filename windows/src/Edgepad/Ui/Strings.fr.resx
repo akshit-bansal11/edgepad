@@ -1290,8 +1290,11 @@ Les téléphones approuvés ont été oubliés, mais le code PIN n’a pas pu ê
   <data name="Remote_Unavailable" xml:space="preserve">
     <value>L’accès à distance n’a pas pu démarrer sur cet ordinateur. Redémarrez Edgepad ou consultez le journal.</value>
   </data>
-  <data name="Remote_AddLater" xml:space="preserve">
-    <value>Ce téléphone ne peut pas encore être activé ici pour l’accès à distance. Désactivez ou retirez les téléphones déjà listés, ou attendez une mise à jour.</value>
+  <data name="Remote_AddFailed" xml:space="preserve">
+    <value>Activez d’abord l’accès à distance. 6 téléphones au maximum peuvent être ajoutés.</value>
+  </data>
+  <data name="Remote_AddOnPhone" xml:space="preserve">
+    <value>Pour terminer, fermez cette fenêtre et touchez Autoriser sur le téléphone. Le téléphone doit être connecté à la maison, pas à distance.</value>
   </data>
   <data name="Remote_SetUpAgainHint" xml:space="preserve">
     <value>Le serveur a refusé cet ordinateur trois fois. Désactivez et supprimez, puis réactivez.</value>

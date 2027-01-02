@@ -308,7 +308,7 @@ internal sealed partial class TrayContext
                         pairedLinks.List(),
                         trust.IsPlayerTwoOnly,
                         trust.Connections.Snapshot(),
-                        allowed.Contains);
+                        id => allowed.Contains(id) || activeRemote.IsAsked(id));
                 },
                 HasPin: () => pin.HasPin,
                 State: () => activeRemote.State,
@@ -328,7 +328,8 @@ internal sealed partial class TrayContext
                 },
                 SendRemove: activeRemote.Reconcile,
                 WatchState: handler => activeRemote.StateChanged += handler,
-                UnwatchState: handler => activeRemote.StateChanged -= handler);
+                UnwatchState: handler => activeRemote.StateChanged -= handler,
+                Allow: activeRemote.Allow);
             using var window = new RemoteForm(actions);
             remoteForm = window;
             window.ShowDialog();
