@@ -15,7 +15,8 @@ permissions:
 concurrency:
   # The workflow's name is the caller's when ci.yml runs this, so the two runs of one push do not cancel each other.
   group: server-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  # A deploy is never stopped halfway.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   test:
@@ -53,3 +54,49 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npm test
+
+  # Off until the owner has made both environments and the variable SERVER_DEPLOY: a job that names an environment
+  # nobody made creates it, without its reviewer. Only this workflow's own run deploys, not ci.yml's call of it.
+  staging:
+    needs: test
+    if: github.workflow == 'Server' && github.ref == 'refs/heads/main' && vars.SERVER_DEPLOY == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: server-staging
+    defaults:
+      run:
+        shell: bash
+        working-directory: server
+    steps: &deploy_steps
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26.15.1'
+      - run: npm ci
+      - name: Deploy and check that it answers
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          TARGET: ${{ github.job }}
+        run: |
+          args=(); [ "$TARGET" = staging ] && args=(--env staging)
+          npx wrangler deploy "${args[@]}" | tee deploy.log
+          url=$(grep -oE 'https://[^ ]+\.workers\.dev' deploy.log | head -n 1)
+          if ! curl -fsS --retry 5 --retry-all-errors --retry-delay 5 "$url/v1/health"; then
+            npx wrangler rollback --yes "${args[@]}"
+            exit 1
+          fi
+
+  # Waits for the owner: the environment 'server' has them as its required reviewer.
+  production:
+    needs: staging
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: server
+    defaults:
+      run:
+        shell: bash
+        working-directory: server
+    steps: *deploy_steps
