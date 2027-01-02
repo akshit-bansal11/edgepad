@@ -1,1 +1,1 @@
-long-portrait long-landscape short-portrait short-landscape
+long-landscape short-landscape

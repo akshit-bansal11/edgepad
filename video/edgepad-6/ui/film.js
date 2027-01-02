@@ -454,8 +454,9 @@
         const m = markBox();
         const k = m.size / 1024;
         // the dial becomes the mark; two large ones keep turning at the corners of the frame
-        const far = { o: 0.3, w: 16, rot: c.lb * 0.2 };
-        return four([dial(m.x + 881.8 * k, m.y + 881.8 * k, 288 * k, 'br', { w: 88 * k, t0: 1.47, t1: 2.28 }), dial(0, H, H * 0.12, 'tr', { ...far, a0: -PI / 2, a1: 0 }), dial(W, 0, H * 0.12, 'bl', far)]);
+        const far = TALL ? { o: 0.3, w: 16, rot: c.lb * 0.2 } : { o: 0.55, w: 26, rot: c.lb * 0.5 };
+        const fr = H * (TALL ? 0.12 : 0.22);
+        return four([dial(m.x + 881.8 * k, m.y + 881.8 * k, 288 * k, 'br', { w: 88 * k, t0: 1.47, t1: 2.28 }), dial(0, H, fr, 'tr', { ...far, a0: -PI / 2, a1: 0 }), dial(W, 0, fr, 'bl', far)]);
       },
       over: (ctx, c) => {
         const m = markBox();
