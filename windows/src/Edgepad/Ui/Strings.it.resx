@@ -1230,4 +1230,73 @@ I telefoni autorizzati sono stati dimenticati, ma non è stato possibile reimpos
   <data name="Balloon_CameraRefused" xml:space="preserve">
     <value>{0} non ha concesso la fotocamera. In Edgepad sul telefono attiva Impostazioni &gt; Condivisione &gt; Usa la fotocamera di questo telefono sul computer e consenti la fotocamera quando richiesto.</value>
   </data>
+  <data name="Remote_Off" xml:space="preserve">
+    <value>Off</value>
+  </data>
+  <data name="Remote_On" xml:space="preserve">
+    <value>On</value>
+  </data>
+  <data name="Remote_Connecting" xml:space="preserve">
+    <value>Connessione</value>
+  </data>
+  <data name="Remote_Online" xml:space="preserve">
+    <value>Online</value>
+  </data>
+  <data name="Remote_SetUpAgain" xml:space="preserve">
+    <value>Configura di nuovo</value>
+  </data>
+  <data name="Remote_SetPinFirst" xml:space="preserve">
+    <value>Imposta prima un PIN.</value>
+  </data>
+  <data name="Remote_Phones" xml:space="preserve">
+    <value>Telefoni</value>
+  </data>
+  <data name="Remote_NoPhones" xml:space="preserve">
+    <value>Nessun telefono associato.</value>
+  </data>
+  <data name="Remote_LastUsedToday" xml:space="preserve">
+    <value>usato oggi</value>
+  </data>
+  <data name="Remote_LastUsed" xml:space="preserve">
+    <value>ultimo uso {0}</value>
+  </data>
+  <data name="Remote_Never" xml:space="preserve">
+    <value>mai</value>
+  </data>
+  <data name="Remote_Remove" xml:space="preserve">
+    <value>Rimuovi</value>
+  </data>
+  <data name="Remote_RemovePhoneName" xml:space="preserve">
+    <value>Rimuovi {0}</value>
+  </data>
+  <data name="Remote_RemoveHeading" xml:space="preserve">
+    <value>Rimuovere {0}?</value>
+  </data>
+  <data name="Remote_RemoveText" xml:space="preserve">
+    <value>{0} non potrà raggiungere questo portatile da remoto finché non verrà aggiunto di nuovo.</value>
+  </data>
+  <data name="Remote_TurnOffDelete" xml:space="preserve">
+    <value>Disattiva ed elimina</value>
+  </data>
+  <data name="Remote_TurnOffDeleteHeading" xml:space="preserve">
+    <value>Disattivare ed eliminare l’accesso remoto?</value>
+  </data>
+  <data name="Remote_TurnOffDeleteText" xml:space="preserve">
+    <value>Rimuove questo portatile e tutti i telefoni dal server di accesso remoto ed elimina il registro locale.</value>
+  </data>
+  <data name="Remote_RemoveFailed" xml:space="preserve">
+    <value>Il telefono è bloccato per ora, ma non è stato possibile salvare la modifica. Riprova o controlla il log.</value>
+  </data>
+  <data name="Remote_Unavailable" xml:space="preserve">
+    <value>L’accesso remoto non si è avviato su questo portatile. Riavvia Edgepad o controlla il log.</value>
+  </data>
+  <data name="Remote_AddFailed" xml:space="preserve">
+    <value>Attiva prima l’accesso remoto. Si possono aggiungere al massimo 6 telefoni.</value>
+  </data>
+  <data name="Remote_AddOnPhone" xml:space="preserve">
+    <value>Per finire, chiudi questa finestra e tocca Consenti sul telefono. Il telefono deve essere connesso a casa, non da fuori.</value>
+  </data>
+  <data name="Remote_SetUpAgainHint" xml:space="preserve">
+    <value>Il server ha rifiutato questo portatile tre volte. Disattiva ed elimina, poi riattivalo.</value>
+  </data>
 </root>

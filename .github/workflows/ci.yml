@@ -820,6 +820,8 @@ jobs:
       apps: ${{ steps.diff.outputs.apps }}
       android: ${{ steps.diff.outputs.android }}
       camera: ${{ steps.diff.outputs.camera }}
+      server: ${{ steps.diff.outputs.server }}
+      native: ${{ steps.diff.outputs.native }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -830,7 +832,7 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha }}
         run: |
           if [ -z "$BASE" ]; then
-            printf 'site=true\napps=true\nandroid=true\ncamera=true\n' >> "$GITHUB_OUTPUT"
+            printf 'site=true\napps=true\nandroid=true\ncamera=true\nserver=true\nnative=true\n' >> "$GITHUB_OUTPUT"
             exit 0
           fi
           # --no-renames: a renamed file is listed at both paths, so moving code to a .md name cannot skip the app jobs.
@@ -855,6 +857,16 @@ jobs:
             echo "camera=true" >> "$GITHUB_OUTPUT"
           else
             echo "camera=false" >> "$GITHUB_OUTPUT"
+          fi
+          if grep -qE '^(native/|scripts/(build-native\.ps1|notices-native\.sh)$|\.github/workflows/native\.yml$|shared/Edgepad\.Core(/Net/Remote/Rtc\.cs|\.Tests/RtcTests\.cs)$)' <<< "$files"; then
+            echo "native=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "native=false" >> "$GITHUB_OUTPUT"
+          fi
+          if grep -qE '^(server/|\.github/workflows/server\.yml$)' <<< "$files"; then
+            echo "server=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "server=false" >> "$GITHUB_OUTPUT"
           fi
 
   site:
@@ -896,9 +908,21 @@ jobs:
     if: needs.changes.outputs.camera == 'true'
     uses: ./.github/workflows/camera.yml
 
+  # The signalling server's own checks, so that ci-ok fails when they do.
+  server:
+    needs: changes
+    if: needs.changes.outputs.server == 'true'
+    uses: ./.github/workflows/server.yml
+
+  # The direct connection's library and its two-peer test, on Windows and an Android emulator.
+  native:
+    needs: changes
+    if: needs.changes.outputs.native == 'true'
+    uses: ./.github/workflows/native.yml
+
   ci-ok:
     if: always()
-    needs: [android, android-9, core, linux, linux-arm64, windows, installer, lockfiles, macos, macos-app, plugin, design-doc, icons, secrets, video-sound, video-render, video, changes, site, dependency-review, pr-title, camera]
+    needs: [android, android-9, core, linux, linux-arm64, windows, installer, lockfiles, macos, macos-app, plugin, design-doc, icons, secrets, video-sound, video-render, video, changes, site, dependency-review, pr-title, camera, server, native]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

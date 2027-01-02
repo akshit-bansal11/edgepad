@@ -1230,4 +1230,73 @@ Zaufane telefony zapomniano, ale nie udało się zresetować PIN: nie można by�
   <data name="Balloon_CameraRefused" xml:space="preserve">
     <value>{0} nie udostępnił kamery. W Edgepad na telefonie włącz Ustawienia &gt; Udostępnianie &gt; Używaj aparatu tego telefonu na laptopie i zezwól na kamerę, gdy pojawi się pytanie.</value>
   </data>
+  <data name="Remote_Off" xml:space="preserve">
+    <value>Wył.</value>
+  </data>
+  <data name="Remote_On" xml:space="preserve">
+    <value>Wł.</value>
+  </data>
+  <data name="Remote_Connecting" xml:space="preserve">
+    <value>Łączenie</value>
+  </data>
+  <data name="Remote_Online" xml:space="preserve">
+    <value>Online</value>
+  </data>
+  <data name="Remote_SetUpAgain" xml:space="preserve">
+    <value>Skonfiguruj ponownie</value>
+  </data>
+  <data name="Remote_SetPinFirst" xml:space="preserve">
+    <value>Najpierw ustaw PIN.</value>
+  </data>
+  <data name="Remote_Phones" xml:space="preserve">
+    <value>Telefony</value>
+  </data>
+  <data name="Remote_NoPhones" xml:space="preserve">
+    <value>Brak sparowanych telefonów.</value>
+  </data>
+  <data name="Remote_LastUsedToday" xml:space="preserve">
+    <value>używano dzisiaj</value>
+  </data>
+  <data name="Remote_LastUsed" xml:space="preserve">
+    <value>ostatnio {0}</value>
+  </data>
+  <data name="Remote_Never" xml:space="preserve">
+    <value>nigdy</value>
+  </data>
+  <data name="Remote_Remove" xml:space="preserve">
+    <value>Usuń</value>
+  </data>
+  <data name="Remote_RemovePhoneName" xml:space="preserve">
+    <value>Usuń {0}</value>
+  </data>
+  <data name="Remote_RemoveHeading" xml:space="preserve">
+    <value>Usunąć {0}?</value>
+  </data>
+  <data name="Remote_RemoveText" xml:space="preserve">
+    <value>{0} nie będzie mógł połączyć się z tym laptopem zdalnie, dopóki nie zostanie dodany ponownie.</value>
+  </data>
+  <data name="Remote_TurnOffDelete" xml:space="preserve">
+    <value>Wyłącz i usuń</value>
+  </data>
+  <data name="Remote_TurnOffDeleteHeading" xml:space="preserve">
+    <value>Wyłączyć i usunąć dostęp zdalny?</value>
+  </data>
+  <data name="Remote_TurnOffDeleteText" xml:space="preserve">
+    <value>To usuwa ten laptop i wszystkie telefony z serwera dostępu zdalnego oraz kasuje lokalny wpis.</value>
+  </data>
+  <data name="Remote_RemoveFailed" xml:space="preserve">
+    <value>Telefon został na razie zablokowany, ale nie udało się zapisać zmiany. Spróbuj ponownie lub sprawdź dziennik.</value>
+  </data>
+  <data name="Remote_Unavailable" xml:space="preserve">
+    <value>Dostęp zdalny nie uruchomił się na tym laptopie. Uruchom Edgepad ponownie lub sprawdź dziennik.</value>
+  </data>
+  <data name="Remote_AddFailed" xml:space="preserve">
+    <value>Najpierw włącz dostęp zdalny. Można dodać najwyżej 6 telefonów.</value>
+  </data>
+  <data name="Remote_AddOnPhone" xml:space="preserve">
+    <value>Aby dokończyć, zamknij to okno i dotknij Zezwól na telefonie. Telefon musi być połączony w domu, a nie zdalnie.</value>
+  </data>
+  <data name="Remote_SetUpAgainHint" xml:space="preserve">
+    <value>Serwer odrzucił ten laptop trzy razy. Wyłącz i usuń, a potem włącz ponownie.</value>
+  </data>
 </root>

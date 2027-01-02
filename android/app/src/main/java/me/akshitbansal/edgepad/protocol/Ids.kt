@@ -463,6 +463,12 @@ enum class TextKind(
 
     /** Laptop to phone, empty: the click this phone sent left a text box focused. */
     TEXT_BOX(68),
+
+    /** Laptop to phone, local network links only: "1\naccountId\nlaptopDev", or empty for off. Never logged. */
+    REMOTE_JOIN(69),
+
+    /** Phone to laptop: "accountId\nphoneDev\npk", or "no\naccountId". Never logged. */
+    REMOTE_JOINED(70),
     ;
 
     fun frame(text: String): Frame = Frame.Text(id, text)

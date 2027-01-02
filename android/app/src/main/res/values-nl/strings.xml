@@ -320,6 +320,7 @@
   <string name="licences_use_svg">Tekent de logo’s van de spelers</string>
   <string name="licences_use_zxing">Leest de QR-code</string>
   <string name="licences_use_camerax">De camera</string>
+  <string name="licences_use_remote">De verbinding van elders</string>
   <string name="about_sends">Deze telefoon stuurt alleen de updatecontrole naar github.com en een update die je zelf kiest om te downloaden. Waar de laptopapp verbinding mee maakt, en wanneer, staat onder Wat Edgepad gebruikt.</string>
   <string name="updates_install_failed">De update kon niet worden geïnstalleerd. Download hem van de releasepagina en installeer hem handmatig.</string>
   <string name="settings_version">Edgepad %1$s · protocol %2$d</string>
@@ -682,4 +683,15 @@
   <string name="save_access_refused">Geef toegang tot de opslag om bestanden op Android 9 op te slaan.</string>
   <string name="uses_perm_storage_title">Opslag (Android 9)</string>
   <string name="uses_perm_storage_body">Slaat wat de laptop stuurt, schermopnamen, foto\'s en video\'s op in Downloads, Pictures en Movies. Gevraagd bij de eerste keer opslaan; Android 10 en nieuwer hebben er geen toestemming voor nodig.</string>
+
+  <!-- Remote access (direct) -->
+  <string name="remote_join_title">%1$s van elders bereiken?</string>
+  <string name="remote_join_body">Een server ziet wanneer je apparaten online zijn en hun internetadres. Hij kan niets zien van wat je doet.</string>
+  <string name="remote_join_allow">Toestaan</string>
+  <string name="remote_from_away">Van elders</string>
+  <string name="link_notice_from_away">Verbonden van elders</string>
+  <string name="remote_no_direct_path">Geen directe verbinding vanaf dit netwerk. Probeer een ander netwerk.</string>
+  <string name="remote_laptop_offline">Je laptop is niet online</string>
+  <string name="remote_metered_body">Video verbruikt ongeveer 1,35 GB per uur.</string>
+  <string name="remote_metered_continue">Doorgaan</string>
 </resources>

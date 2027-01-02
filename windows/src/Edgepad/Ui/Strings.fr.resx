@@ -1230,4 +1230,73 @@ Les téléphones approuvés ont été oubliés, mais le code PIN n’a pas pu ê
   <data name="Balloon_CameraRefused" xml:space="preserve">
     <value>{0} n’a pas donné sa caméra. Dans Edgepad sur votre téléphone, activez Paramètres &gt; Partage &gt; Utiliser la caméra de ce téléphone sur l’ordinateur et autorisez la caméra quand on vous le demande.</value>
   </data>
+  <data name="Remote_Off" xml:space="preserve">
+    <value>Non</value>
+  </data>
+  <data name="Remote_On" xml:space="preserve">
+    <value>Oui</value>
+  </data>
+  <data name="Remote_Connecting" xml:space="preserve">
+    <value>Connexion</value>
+  </data>
+  <data name="Remote_Online" xml:space="preserve">
+    <value>En ligne</value>
+  </data>
+  <data name="Remote_SetUpAgain" xml:space="preserve">
+    <value>Configurer à nouveau</value>
+  </data>
+  <data name="Remote_SetPinFirst" xml:space="preserve">
+    <value>Définissez d’abord un code PIN.</value>
+  </data>
+  <data name="Remote_Phones" xml:space="preserve">
+    <value>Téléphones</value>
+  </data>
+  <data name="Remote_NoPhones" xml:space="preserve">
+    <value>Aucun téléphone associé.</value>
+  </data>
+  <data name="Remote_LastUsedToday" xml:space="preserve">
+    <value>utilisé aujourd’hui</value>
+  </data>
+  <data name="Remote_LastUsed" xml:space="preserve">
+    <value>dernière utilisation le {0}</value>
+  </data>
+  <data name="Remote_Never" xml:space="preserve">
+    <value>jamais</value>
+  </data>
+  <data name="Remote_Remove" xml:space="preserve">
+    <value>Supprimer</value>
+  </data>
+  <data name="Remote_RemovePhoneName" xml:space="preserve">
+    <value>Supprimer {0}</value>
+  </data>
+  <data name="Remote_RemoveHeading" xml:space="preserve">
+    <value>Supprimer {0} ?</value>
+  </data>
+  <data name="Remote_RemoveText" xml:space="preserve">
+    <value>{0} ne pourra plus joindre cet ordinateur à distance tant qu’il ne sera pas ajouté de nouveau.</value>
+  </data>
+  <data name="Remote_TurnOffDelete" xml:space="preserve">
+    <value>Désactiver et supprimer</value>
+  </data>
+  <data name="Remote_TurnOffDeleteHeading" xml:space="preserve">
+    <value>Désactiver et supprimer l’accès à distance ?</value>
+  </data>
+  <data name="Remote_TurnOffDeleteText" xml:space="preserve">
+    <value>Cela retire cet ordinateur et tous les téléphones du serveur d’accès à distance et efface le fichier local.</value>
+  </data>
+  <data name="Remote_RemoveFailed" xml:space="preserve">
+    <value>Le téléphone est bloqué pour l’instant, mais la modification n’a pas pu être enregistrée. Réessayez ou consultez le journal.</value>
+  </data>
+  <data name="Remote_Unavailable" xml:space="preserve">
+    <value>L’accès à distance n’a pas pu démarrer sur cet ordinateur. Redémarrez Edgepad ou consultez le journal.</value>
+  </data>
+  <data name="Remote_AddFailed" xml:space="preserve">
+    <value>Activez d’abord l’accès à distance. 6 téléphones au maximum peuvent être ajoutés.</value>
+  </data>
+  <data name="Remote_AddOnPhone" xml:space="preserve">
+    <value>Pour terminer, fermez cette fenêtre et touchez Autoriser sur le téléphone. Le téléphone doit être connecté à la maison, pas à distance.</value>
+  </data>
+  <data name="Remote_SetUpAgainHint" xml:space="preserve">
+    <value>Le serveur a refusé cet ordinateur trois fois. Désactivez et supprimez, puis réactivez.</value>
+  </data>
 </root>

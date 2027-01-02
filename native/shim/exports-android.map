@@ -1,0 +1,6 @@
+{
+  global:
+    ep_*;
+    Java_me_akshitbansal_edgepad_link_net_Rtc_*;
+  local: *;
+};

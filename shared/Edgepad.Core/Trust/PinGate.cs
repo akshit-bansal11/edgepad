@@ -30,9 +30,9 @@ internal static class PinGate
     /// again. Only where a PIN is required, so level 1 never sends a PIN frame, even with failures still counted
     /// from before the level was lowered.
     /// </summary>
-    public static bool LockedOut(string address, PinStore pin, Action<Frame> send, Action<string> log)
+    public static bool LockedOut(string address, PinStore pin, Action<Frame> send, Action<string> log, bool always = false)
     {
-        if (!pin.Required(address) || pin.LockedFor(address) is not { } wait)
+        if ((!always && !pin.Required(address)) || pin.LockedFor(address) is not { } wait)
         {
             return false;
         }
@@ -57,16 +57,17 @@ internal static class PinGate
         Action<Frame> send,
         Action<string> log,
         Action giveUp,
-        TimeSpan? timeout = null)
+        TimeSpan? timeout = null,
+        bool always = false)
     {
-        if (!pin.Required(address))
+        if (!always && !pin.Required(address))
         {
             return PinOutcome.Passed;
         }
 
         // Checked again here, not only before the trust question: another connection from the same address may
         // have used up the tries while the owner was answering.
-        if (LockedOut(address, pin, send, log))
+        if (LockedOut(address, pin, send, log, always))
         {
             return PinOutcome.LockedOut;
         }

@@ -20,6 +20,9 @@ enum class Consent {
     CONTROL_SHEET,
     SHARE_SEND,
 
+    /** Joining remote access, which lets this laptop be reached from any network. */
+    REMOTE_JOIN,
+
     /** The remote panel over other apps, which types into and points at the laptop that may be controlling. */
     REMOTE,
 

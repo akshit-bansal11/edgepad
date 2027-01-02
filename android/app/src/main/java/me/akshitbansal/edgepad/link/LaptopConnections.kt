@@ -89,6 +89,13 @@ class LaptopConnections(
             frame: Frame,
         )
 
+        /** TEXT 69 `REMOTE_JOIN` from a proved local network link, carrying validated account and laptop device ids. */
+        fun onRemoteJoin(
+            laptop: Laptop,
+            accountId: String,
+            laptopDev: String,
+        ) {}
+
         /** [Laptop.rtt] already holds [ms]. */
         fun onRoundTrip(
             laptop: Laptop,
@@ -423,6 +430,8 @@ class LaptopConnections(
             LaptopLink.Cause.PAIRING_FAILED,
             LaptopLink.Cause.PAIRING_LOCKED,
             LaptopLink.Cause.QR_GONE,
+            LaptopLink.Cause.NO_DIRECT_PATH,
+            LaptopLink.Cause.LAPTOP_OFFLINE,
             -> {
                 asks.gone(id)
             }
@@ -905,6 +914,14 @@ class LaptopConnections(
             }
             // The first phone's place is free. This link only ever drives a pad, so a new one is made for the whole app.
             if (role && wasGuest && !laptop.state.guest) leave(laptop, REJOIN_MS)
+        }
+
+        override fun onRemoteJoin(
+            accountId: String,
+            laptopDev: String,
+        ) {
+            if (!live) return
+            events.onRemoteJoin(laptop, accountId, laptopDev)
         }
 
         override fun onRoundTrip(ms: Double) {

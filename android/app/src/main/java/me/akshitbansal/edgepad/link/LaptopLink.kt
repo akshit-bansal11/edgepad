@@ -5,6 +5,7 @@ import android.os.Looper
 import android.util.Log
 import me.akshitbansal.edgepad.link.blob.isBlob
 import me.akshitbansal.edgepad.link.net.RelayDial
+import me.akshitbansal.edgepad.link.net.RemoteCrypto
 import me.akshitbansal.edgepad.link.net.Sas
 import me.akshitbansal.edgepad.protocol.ActionId
 import me.akshitbansal.edgepad.protocol.Frame
@@ -71,6 +72,16 @@ class LaptopLink(
 
         fun onFrame(frame: Frame)
 
+        /**
+         * TEXT 69 `REMOTE_JOIN` from a proved local network laptop, carrying validated account and laptop device ids.
+         * Never called for Bluetooth or remote links. Empty payloads clear the record off the main thread instead.
+         */
+        fun onRemoteJoin(
+            link: LaptopLink,
+            accountId: String,
+            laptopDev: String,
+        ) {}
+
         /** A PONG's round trip, measured on the reading thread so the main thread's queue is not in it. */
         fun onRoundTrip(ms: Double)
 
@@ -130,6 +141,12 @@ class LaptopLink(
 
         /** A QR pairing found no code showing on the laptop: it was used, ran out, or was closed. */
         QR_GONE,
+
+        /** Direct remote access found no direct path between phone and laptop. */
+        NO_DIRECT_PATH,
+
+        /** Direct remote access reported the laptop is not connected to the signalling server. */
+        LAPTOP_OFFLINE,
     }
 
     /**
@@ -200,6 +217,9 @@ class LaptopLink(
 
     /** [LinkTransport.relayDial]. */
     val relayDial: RelayDial? get() = transport.relayDial
+
+    /** [LinkTransport.isRemote]. */
+    val isRemote: Boolean get() = transport.isRemote
 
     /** The frames [send] has queued and the writer has not taken yet. */
     val queued: Int get() = outbox.size
@@ -322,6 +342,11 @@ class LaptopLink(
                 } else if (frame is Frame.Text && frame.kind == TextKind.RELAY_ADDRESS.id) {
                     // Kept here, off the main thread, and never handed to a screen: it is a secret.
                     transport.relayAddress(frame.text)
+                } else if (frame is Frame.Text && frame.kind == TextKind.REMOTE_JOIN.id) {
+                    // Empty clears off the main thread; non-empty is forwarded only from a proved local network link.
+                    transport.remoteJoin(frame.text)?.let { (accountId, laptopDev) ->
+                        deliver { it.onRemoteJoin(this, accountId, laptopDev) }
+                    }
                 } else if (isBlob(frame)) {
                     blobs?.invoke(frame)
                 } else if (frame is Frame.Text && frame.kind == TextKind.XFER_STOP.id && frame.text.isEmpty()) {
@@ -590,6 +615,14 @@ internal fun sayGoodbye(
  */
 internal fun wantsIcons(frame: Frame): Boolean =
     frame is Frame.Text && frame.kind == TextKind.MACROS.id && frame.text.isNotBlank()
+
+/** Parses a TEXT 69 `REMOTE_JOIN` payload (`1\naccountId\nlaptopDev`), or null when malformed. */
+internal fun parseRemoteJoin(text: String): Pair<String, String>? {
+    val parts = text.split('\n')
+    if (parts.size != 3 || parts[0] != "1") return null
+    if (!RemoteCrypto.isId(parts[1]) || !RemoteCrypto.isId(parts[2])) return null
+    return parts[1] to parts[2]
+}
 
 private val ICON_TIERS = intArrayOf(128, 256, 384, 512)
 

@@ -48,6 +48,7 @@ import me.akshitbansal.edgepad.link.mergeFound
 import me.akshitbansal.edgepad.link.mergedRows
 import me.akshitbansal.edgepad.link.net.LinkKeys
 import me.akshitbansal.edgepad.link.net.QrText
+import me.akshitbansal.edgepad.link.net.RemoteDialer
 import me.akshitbansal.edgepad.link.onlyAutoConnecting
 import me.akshitbansal.edgepad.link.parseHex
 import me.akshitbansal.edgepad.link.parseHostPort
@@ -406,9 +407,17 @@ internal fun MainActivity.dropPairingKeys(keys: Set<String>) {
     val ids = keys.filter { it.startsWith(NET_KEY) }.mapNotNull { parseHex(it.removePrefix(NET_KEY)) }
     if (ids.isEmpty()) return
     val store = LinkKeys.open(applicationContext)
+    val away = resources.getBoolean(R.bool.remote_enabled)
     thread(name = "edgepad-forget") {
         try {
-            ids.forEach(store::forget)
+            ids.forEach { id ->
+                try {
+                    // Needs the record that forget deletes, so it goes first; the keys go whatever the server says.
+                    if (away && store.hasRemote(id)) RemoteDialer.create(store).remove(id)
+                } finally {
+                    store.forget(id)
+                }
+            }
         } catch (e: IOException) {
             Log.w("Edgepad", "Could not delete a pairing key", e)
             handler.post { Toast.makeText(this, R.string.forget_key_failed, Toast.LENGTH_LONG).show() }

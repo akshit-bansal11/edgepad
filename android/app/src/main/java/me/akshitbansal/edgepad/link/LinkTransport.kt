@@ -58,8 +58,17 @@ interface LinkTransport {
      */
     fun relayAddress(address: String) {}
 
-    /** Dials more sockets the way this one came, when it came through the relay; null when it did not. */
+    /**
+     * TEXT 69 from the laptop: remote join ("1\naccountId\nlaptopDev"), or empty for off. Only a proved local network
+     * transport handles it; empty deletes the saved record and device key off the main thread.
+     */
+    fun remoteJoin(text: String): Pair<String, String>? = null
+
+    /** Dials more sockets the way this one came, when it came through the relay or direct remote path; null else. */
     val relayDial: RelayDial? get() = null
+
+    /** True only when this link connected through direct remote access (not local or legacy relay). */
+    val isRemote: Boolean get() = false
 
     fun close()
 }

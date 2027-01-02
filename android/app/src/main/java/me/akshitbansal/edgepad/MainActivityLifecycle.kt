@@ -23,6 +23,7 @@ internal fun MainActivity.afterStart() {
     handler.removeCallbacks(linger)
     started = true
     refreshPowerBanner()
+    refreshAwayBanner()
     clipboard.bridge.start()
     manager.reconnect = settings.reconnect
     manager.autoLock = settings.autoLock
@@ -45,7 +46,7 @@ internal fun MainActivity.afterStart() {
     systemHub?.setActive(true)
     // Back on screen with the keyboard and mouse page showing: it registers again, and the last host is asked back.
     hidPage?.start()
-    displayPage?.start()
+    displayPage?.let { startDisplayOrWarn(it) }
     RemoteStreams.shown(this, manager)
     syncDashWatch()
     // Its "updated" times and expired windows moved while the app was away, with no frame to redraw them.
@@ -94,6 +95,8 @@ internal fun MainActivity.afterStop() {
     RemoteStreams.hidden(isChangingConfigurations)
     consentDialog?.dismiss()
     screenDialog?.dismiss()
+    remoteJoinDialog?.dismiss()
+    meteredDialog?.dismiss()
     syncDashWatch()
     permSheet.dismiss()
     permNotifier.sync(permSheet.waiting, started)
@@ -145,6 +148,7 @@ internal fun MainActivity.afterDestroy() {
                         prefs.clipboardSync,
                         prefs.seekBack,
                         prefs.seekForward,
+                        remoteEnabled = app.resources.getBoolean(R.bool.remote_enabled),
                     )
                 },
             ) { LinkService.show(app, it, running = true, camera = LinkService.cameraHeld) }

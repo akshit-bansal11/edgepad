@@ -319,6 +319,7 @@
   <string name="licences_use_svg">प्लेयर के लोगो बनाता है</string>
   <string name="licences_use_zxing">QR कोड पढ़ता है</string>
   <string name="licences_use_camerax">कैमरा</string>
+  <string name="licences_use_remote">दूर से कनेक्शन</string>
   <string name="about_sends">यह फ़ोन सिर्फ़ github.com पर अपडेट की जांच और वह अपडेट भेजता है जिसे आप डाउनलोड करना चुनें। लैपटॉप ऐप किन चीज़ों से जुड़ता है और कब, यह Edgepad क्या इस्तेमाल करता है में लिखा है।</string>
   <string name="updates_install_failed">अपडेट इंस्टॉल नहीं हो सका। उसे रिलीज़ पेज से डाउनलोड करके खुद इंस्टॉल करें।</string>
   <string name="settings_version">Edgepad %1$s · प्रोटोकॉल %2$d</string>
@@ -682,4 +683,15 @@
   <string name="save_access_refused">Android 9 पर फ़ाइलें सहेजने के लिए स्टोरेज की अनुमति दें।</string>
   <string name="uses_perm_storage_title">स्टोरेज (Android 9)</string>
   <string name="uses_perm_storage_body">लैपटॉप से आई फ़ाइलें, कैप्चर, फ़ोटो और रिकॉर्डिंग Downloads, Pictures और Movies में सहेजता है। पहली बार सहेजते समय पूछा जाता है; Android 10 और बाद में इसकी अनुमति नहीं चाहिए।</string>
+
+  <!-- Remote access (direct) -->
+  <string name="remote_join_title">दूर से %1$s से जुड़ें?</string>
+  <string name="remote_join_body">एक सर्वर को पता चलता है कि आपके डिवाइस कब ऑनलाइन हैं और उनका इंटरनेट पता क्या है। वह यह नहीं देख सकता कि आप क्या करते हैं।</string>
+  <string name="remote_join_allow">अनुमति दें</string>
+  <string name="remote_from_away">दूर से</string>
+  <string name="link_notice_from_away">दूर से कनेक्टेड</string>
+  <string name="remote_no_direct_path">इस नेटवर्क से सीधा कनेक्शन नहीं बन सका। कोई दूसरा नेटवर्क आज़माएँ।</string>
+  <string name="remote_laptop_offline">आपका लैपटॉप ऑनलाइन नहीं है</string>
+  <string name="remote_metered_body">वीडियो में प्रति घंटे लगभग 1.35 GB डेटा लगता है।</string>
+  <string name="remote_metered_continue">जारी रखें</string>
 </resources>

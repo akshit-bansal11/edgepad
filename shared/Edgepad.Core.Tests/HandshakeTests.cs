@@ -147,7 +147,10 @@ public sealed class HandshakeTests : IDisposable
     private HandshakeOutcome AttachMedia(PinStore pin, LinkKind kind, MediaHello hello, Func<byte, bool> attachMedia) =>
         Open(pin, null, attachMedia, kind, hello);
 
-    private HandshakeOutcome Open(PinStore pin, Func<bool>? hasLiveSession, Func<byte, bool>? attachMedia, LinkKind kind, params Frame[] phone)
+    private HandshakeOutcome Open(PinStore pin, Func<bool>? hasLiveSession, Func<byte, bool>? attachMedia, LinkKind kind, params Frame[] phone) =>
+        Open(pin, hasLiveSession, attachMedia, kind, remote: false, phone);
+
+    private HandshakeOutcome Open(PinStore pin, Func<bool>? hasLiveSession, Func<byte, bool>? attachMedia, LinkKind kind, bool remote, params Frame[] phone)
     {
         output.SetLength(0);
         using var said = new MemoryStream();
@@ -165,12 +168,13 @@ public sealed class HandshakeTests : IDisposable
             (_, _) =>
             {
                 asked++;
-                return true;
+                return ownerSaysYes;
             },
             () =>
             {
                 admitted++;
-                return true;
+                sentBeforeAdmitted = Sent();
+                return serverTakesIt;
             },
             statuses.Add,
             logs.Add,
@@ -178,10 +182,14 @@ public sealed class HandshakeTests : IDisposable
             ended.Token,
             hasLiveSession: hasLiveSession,
             linkKind: kind,
-            attachMedia: attachMedia);
+            attachMedia: attachMedia,
+            remote: remote);
         Assert.Equal(said.Length, said.Position);
         return outcome;
     }
+
+    private HandshakeOutcome ConnectRemote(PinStore pin, params Frame[] phone) =>
+        Open(pin, null, null, LinkKind.Network, remote: true, phone);
 
     private void AssertNothingWasDecidedAboutTheOwner()
     {
@@ -411,6 +419,98 @@ public sealed class HandshakeTests : IDisposable
         Assert.True(Connect(pin, CurrentHello, Right));
         Assert.Equal([new PinRequest(5, 0), Ack], Sent());
         Assert.Equal(2, admitted);
+    }
+
+    [Fact]
+    public void LevelOneRemoteAsksPinWhenSet()
+    {
+        TrustThePhone();
+        var pin = PinAtLevel(1);
+        Assert.True(pin.SetPin("123456"));
+
+        Assert.Equal(HandshakeOutcome.Live, ConnectRemote(pin, CurrentHello, Right));
+        Assert.Equal([new PinRequest(5, 0), Ack], Sent());
+        Assert.Equal(0, asked);
+        Assert.Equal(1, admitted);
+    }
+
+    [Fact]
+    public void LevelOneLanDoesNotAskPinEvenWhenSet()
+    {
+        TrustThePhone();
+        var pin = PinAtLevel(1);
+        Assert.True(pin.SetPin("123456"));
+
+        Assert.True(Connect(pin, CurrentHello));
+        Assert.Equal([Ack], Sent());
+        Assert.Equal(0, asked);
+        Assert.Equal(1, admitted);
+    }
+
+    [Fact]
+    public void LevelOneRemoteWithNoPinSetRefuses()
+    {
+        TrustThePhone();
+        var pin = PinAtLevel(1);
+
+        Assert.Equal(HandshakeOutcome.Refused, ConnectRemote(pin, CurrentHello, Right));
+        Assert.Equal([new PinRequest(5, 0)], Sent());
+        Assert.Equal(0, asked);
+        Assert.Equal(0, admitted);
+    }
+
+    [Fact]
+    public void LevelTwoVerifiedRemoteStillAsksPin()
+    {
+        TrustThePhone();
+        var pin = PinAtLevel(2);
+        Assert.True(Connect(pin, CurrentHello, Right));
+        Assert.True(Connect(pin, CurrentHello));
+        Assert.Equal([Ack], Sent());
+
+        Assert.Equal(HandshakeOutcome.Live, ConnectRemote(pin, CurrentHello, Right));
+        Assert.Equal([new PinRequest(5, 0), Ack], Sent());
+        Assert.Equal(3, admitted);
+    }
+
+    [Fact]
+    public void LevelOneRemoteLockedOutIsRefused()
+    {
+        TrustThePhone();
+        var pin = PinAtLevel(3);
+        Assert.False(Connect(pin, CurrentHello, Wrong, Wrong, Wrong, Wrong, Wrong));
+        Assert.True(pin.SetLevel(1));
+
+        Assert.Equal(HandshakeOutcome.Refused, ConnectRemote(pin, CurrentHello));
+        Assert.Equal([new PinRequest(0, 30)], Sent());
+        Assert.Equal(0, asked);
+        Assert.Equal(0, admitted);
+    }
+
+    [Fact]
+    public void UntrustedRemoteIsRefusedWithoutAskingTrust()
+    {
+        var pin = PinAtLevel(1);
+        Assert.True(pin.SetPin("123456"));
+
+        Assert.Equal(HandshakeOutcome.Refused, ConnectRemote(pin, CurrentHello));
+        Assert.Empty(Sent());
+        Assert.Equal(0, asked);
+        Assert.Equal(0, admitted);
+        Assert.False(trust.Refuses(Phone));
+    }
+
+    [Fact]
+    public void PlayerTwoOnlyRemoteIsRefusedWithoutAskingTrust()
+    {
+        Assert.True(trust.Grant(Phone, playerTwoOnly: true));
+        var pin = PinAtLevel(1);
+        Assert.True(pin.SetPin("123456"));
+
+        Assert.Equal(HandshakeOutcome.Refused, ConnectRemote(pin, CurrentHello));
+        Assert.Empty(Sent());
+        Assert.Equal(0, asked);
+        Assert.Equal(0, admitted);
     }
 
     [Fact]

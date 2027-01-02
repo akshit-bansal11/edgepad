@@ -1230,4 +1230,73 @@
   <data name="Balloon_CameraRefused" xml:space="preserve">
     <value>{0} ने अपना कैमरा नहीं दिया। अपने फ़ोन पर Edgepad में सेटिंग्स &gt; साझा करना &gt; इस फ़ोन का कैमरा लैपटॉप पर इस्तेमाल करें चालू करें और पूछे जाने पर कैमरे की अनुमति दें।</value>
   </data>
+  <data name="Remote_Off" xml:space="preserve">
+    <value>बंद</value>
+  </data>
+  <data name="Remote_On" xml:space="preserve">
+    <value>चालू</value>
+  </data>
+  <data name="Remote_Connecting" xml:space="preserve">
+    <value>जुड़ रहा है</value>
+  </data>
+  <data name="Remote_Online" xml:space="preserve">
+    <value>ऑनलाइन</value>
+  </data>
+  <data name="Remote_SetUpAgain" xml:space="preserve">
+    <value>फिर से सेट करें</value>
+  </data>
+  <data name="Remote_SetPinFirst" xml:space="preserve">
+    <value>पहले PIN सेट करें।</value>
+  </data>
+  <data name="Remote_Phones" xml:space="preserve">
+    <value>फ़ोन</value>
+  </data>
+  <data name="Remote_NoPhones" xml:space="preserve">
+    <value>कोई पेयर किया गया फ़ोन नहीं है।</value>
+  </data>
+  <data name="Remote_LastUsedToday" xml:space="preserve">
+    <value>आज उपयोग किया गया</value>
+  </data>
+  <data name="Remote_LastUsed" xml:space="preserve">
+    <value>आख़िरी बार {0}</value>
+  </data>
+  <data name="Remote_Never" xml:space="preserve">
+    <value>कभी नहीं</value>
+  </data>
+  <data name="Remote_Remove" xml:space="preserve">
+    <value>हटाएँ</value>
+  </data>
+  <data name="Remote_RemovePhoneName" xml:space="preserve">
+    <value>{0} हटाएँ</value>
+  </data>
+  <data name="Remote_RemoveHeading" xml:space="preserve">
+    <value>{0} को हटाएँ?</value>
+  </data>
+  <data name="Remote_RemoveText" xml:space="preserve">
+    <value>जब तक इसे फिर से न जोड़ा जाए, {0} बाहर से इस लैपटॉप तक नहीं पहुँच सकेगा।</value>
+  </data>
+  <data name="Remote_TurnOffDelete" xml:space="preserve">
+    <value>बंद करें और हटाएँ</value>
+  </data>
+  <data name="Remote_TurnOffDeleteHeading" xml:space="preserve">
+    <value>रिमोट एक्सेस बंद करें और हटाएँ?</value>
+  </data>
+  <data name="Remote_TurnOffDeleteText" xml:space="preserve">
+    <value>यह रिमोट एक्सेस सर्वर से इस लैपटॉप और सभी फ़ोन को हटा देता है और स्थानीय रिकॉर्ड मिटा देता है।</value>
+  </data>
+  <data name="Remote_RemoveFailed" xml:space="preserve">
+    <value>फ़ोन अभी के लिए रोक दिया गया है, पर बदलाव सेव नहीं हो सका। फिर कोशिश करें या लॉग देखें।</value>
+  </data>
+  <data name="Remote_Unavailable" xml:space="preserve">
+    <value>इस लैपटॉप पर रिमोट एक्सेस शुरू नहीं हो सका। Edgepad फिर से शुरू करें या लॉग देखें।</value>
+  </data>
+  <data name="Remote_AddFailed" xml:space="preserve">
+    <value>पहले रिमोट एक्सेस चालू करें। ज़्यादा से ज़्यादा 6 फ़ोन जोड़े जा सकते हैं।</value>
+  </data>
+  <data name="Remote_AddOnPhone" xml:space="preserve">
+    <value>पूरा करने के लिए यह विंडो बंद करें और फ़ोन पर अनुमति दें पर टैप करें। फ़ोन घर पर जुड़ा होना चाहिए, बाहर से नहीं।</value>
+  </data>
+  <data name="Remote_SetUpAgainHint" xml:space="preserve">
+    <value>सर्वर ने इस लैपटॉप को तीन बार मना किया। बंद करें और हटाएँ, फिर दोबारा चालू करें।</value>
+  </data>
 </root>

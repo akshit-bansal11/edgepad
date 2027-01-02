@@ -1236,4 +1236,73 @@ The trusted phones were forgotten, but the PIN could not be reset: a settings fi
   <data name="Balloon_CameraRefused" xml:space="preserve">
     <value>{0} did not give its camera. In Edgepad on your phone, turn on Settings &gt; Sharing &gt; Use this phone’s camera on the laptop, and allow the camera when asked.</value>
   </data>
+  <data name="Remote_Off" xml:space="preserve">
+    <value>Off</value>
+  </data>
+  <data name="Remote_On" xml:space="preserve">
+    <value>On</value>
+  </data>
+  <data name="Remote_Connecting" xml:space="preserve">
+    <value>Connecting</value>
+  </data>
+  <data name="Remote_Online" xml:space="preserve">
+    <value>Online</value>
+  </data>
+  <data name="Remote_SetUpAgain" xml:space="preserve">
+    <value>Set up again</value>
+  </data>
+  <data name="Remote_SetPinFirst" xml:space="preserve">
+    <value>Set a PIN first.</value>
+  </data>
+  <data name="Remote_Phones" xml:space="preserve">
+    <value>Phones</value>
+  </data>
+  <data name="Remote_NoPhones" xml:space="preserve">
+    <value>No paired phones.</value>
+  </data>
+  <data name="Remote_LastUsedToday" xml:space="preserve">
+    <value>last used today</value>
+  </data>
+  <data name="Remote_LastUsed" xml:space="preserve">
+    <value>last used {0}</value>
+  </data>
+  <data name="Remote_Never" xml:space="preserve">
+    <value>never</value>
+  </data>
+  <data name="Remote_Remove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="Remote_RemovePhoneName" xml:space="preserve">
+    <value>Remove {0}</value>
+  </data>
+  <data name="Remote_RemoveHeading" xml:space="preserve">
+    <value>Remove {0}?</value>
+  </data>
+  <data name="Remote_RemoveText" xml:space="preserve">
+    <value>{0} will not be able to reach this laptop from away until it is added again.</value>
+  </data>
+  <data name="Remote_TurnOffDelete" xml:space="preserve">
+    <value>Turn off and delete</value>
+  </data>
+  <data name="Remote_TurnOffDeleteHeading" xml:space="preserve">
+    <value>Turn off and delete remote access?</value>
+  </data>
+  <data name="Remote_TurnOffDeleteText" xml:space="preserve">
+    <value>This removes this laptop and all phones from the remote access server and deletes the local record.</value>
+  </data>
+  <data name="Remote_RemoveFailed" xml:space="preserve">
+    <value>The phone was blocked for now, but the change could not be saved. Try again, or check the log.</value>
+  </data>
+  <data name="Remote_Unavailable" xml:space="preserve">
+    <value>Remote access could not start on this laptop. Restart Edgepad, or check the log.</value>
+  </data>
+  <data name="Remote_AddFailed" xml:space="preserve">
+    <value>Turn remote access on first. At most 6 phones can be added.</value>
+  </data>
+  <data name="Remote_AddOnPhone" xml:space="preserve">
+    <value>To finish, close this window and tap Allow on the phone. The phone has to be connected at home, not from away.</value>
+  </data>
+  <data name="Remote_SetUpAgainHint" xml:space="preserve">
+    <value>The server refused this laptop three times. Turn off and delete, then turn it on again.</value>
+  </data>
 </root>

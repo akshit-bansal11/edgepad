@@ -314,6 +314,7 @@
   <string name="licences_use_svg">用于绘制播放器标志</string>
   <string name="licences_use_zxing">读取二维码</string>
   <string name="licences_use_camerax">相机</string>
+  <string name="licences_use_remote">远程连接</string>
   <string name="about_sends">这部手机只向 github.com 发送检查更新的请求，以及你选择下载的更新。笔记本应用会连接哪些服务、何时连接，列在“Edgepad 的用途”中。</string>
   <string name="updates_install_failed">无法安装更新。请到发布页面下载，然后手动安装。</string>
   <string name="settings_version">Edgepad %1$s · 协议 %2$d</string>
@@ -666,4 +667,15 @@
   <string name="save_access_refused">在 Android 9 上保存文件需要允许存储访问权限。</string>
   <string name="uses_perm_storage_title">存储（Android 9）</string>
   <string name="uses_perm_storage_body">将电脑发来的文件、截图、照片和录像保存到 Downloads、Pictures 和 Movies。首次保存时询问；Android 10 及更高版本无需此权限。</string>
+
+  <!-- Remote access (direct) -->
+  <string name="remote_join_title">要远程连接 %1$s 吗？</string>
+  <string name="remote_join_body">服务器会知道你的设备何时在线以及它们的互联网地址，但无法看到你做的任何事。</string>
+  <string name="remote_join_allow">允许</string>
+  <string name="remote_from_away">远程</string>
+  <string name="link_notice_from_away">已远程连接</string>
+  <string name="remote_no_direct_path">此网络无法建立直连，请换一个网络重试。</string>
+  <string name="remote_laptop_offline">你的笔记本电脑不在线</string>
+  <string name="remote_metered_body">观看屏幕每小时约消耗 1.35 GB 流量。</string>
+  <string name="remote_metered_continue">继续</string>
 </resources>

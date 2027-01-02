@@ -1,0 +1,206 @@
+name: Native
+
+# The direct connection's library (native/): built from pinned sources and tested with two peers in one process.
+# ci.yml calls this only when the library's own files change. Actions are pinned to commit SHAs, as in ci.yml.
+
+on:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: native-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  EDGEPAD_REMOTE: "1"
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          cache: true
+          cache-dependency-path: '**/packages.lock.json'
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: built
+        with:
+          path: native/out/win-x64/dist
+          key: native-windows-${{ hashFiles('native/**', 'scripts/build-native.ps1') }}
+      - name: Build
+        if: steps.built.outputs.cache-hit != 'true'
+        run: pwsh scripts/build-native.ps1 -Target win-x64
+      - name: Two peers
+        run: native/out/win-x64/dist/two_peer_test.exe
+      - name: Hardened, self-contained, and only the shim exported
+        shell: pwsh
+        run: |
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $dumpbin = & $vswhere -latest -find 'VC\Tools\MSVC\**\bin\Hostx64\x64\dumpbin.exe' | Select-Object -First 1
+          $dll = 'native/out/win-x64/dist/edgepad_rtc.dll'
+          Write-Host "$dll $((Get-Item $dll).Length) bytes SHA-256 $((Get-FileHash $dll).Hash)"
+          $headers = & $dumpbin /headers $dll | Out-String
+          foreach ($flag in 'Control Flow Guard', 'Dynamic base', 'NX compatible', 'High Entropy') {
+            if ($headers -notmatch $flag) { throw "edgepad_rtc.dll lacks: $flag" }
+          }
+          $needs = & $dumpbin /dependents $dll | Out-String
+          if ($needs -match 'vcruntime|msvcp') { throw "edgepad_rtc.dll needs the C++ redistributable: $needs" }
+          $others = & $dumpbin /exports $dll | Select-String '^\s+\d+\s+[0-9A-F]+\s+[0-9A-F]{8}\s+(\S+)' |
+            ForEach-Object { $_.Matches[0].Groups[1].Value } | Where-Object { $_ -notlike 'ep_*' }
+          if ($others) { throw "Exported beside the shim: $others" }
+      - name: The C# face
+        shell: bash
+        env:
+          EDGEPAD_RTC_TESTS: "1"
+        run: |
+          mkdir -p shared/native
+          cp native/out/win-x64/dist/edgepad_rtc.dll shared/native/
+          dotnet test --project shared/Edgepad.Core.Tests -c Release --filter-class "*RtcTests"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26.15.1'
+      - name: Remote end to end
+        shell: bash
+        run: |
+          log="$RUNNER_TEMP/signal-server.log"
+          server_pid=""
+          failed=1
+          cleanup() {
+            if [ "$failed" -ne 0 ] && [ -f "$log" ]; then
+              cat "$log"
+            fi
+            if [ -n "$server_pid" ]; then
+              if [ -r "/proc/$server_pid/winpid" ]; then
+                taskkill //T //F //PID "$(cat "/proc/$server_pid/winpid")" >/dev/null 2>&1 || true
+              fi
+              kill "$server_pid" 2>/dev/null || true
+              wait "$server_pid" 2>/dev/null || true
+            fi
+          }
+          trap cleanup EXIT
+          (cd server && npm ci)
+          (cd server && exec npx wrangler dev --port 8787) </dev/null >"$log" 2>&1 &
+          server_pid=$!
+          deadline=$((SECONDS + 60))
+          ready=0
+          while [ "$SECONDS" -lt "$deadline" ]; do
+            if curl -fsS --max-time 2 http://127.0.0.1:8787/v1/health >/dev/null 2>&1; then
+              ready=1
+              break
+            fi
+            if ! kill -0 "$server_pid" 2>/dev/null; then
+              echo "::error::The signalling server exited before answering /v1/health"
+              exit 1
+            fi
+            sleep 1
+          done
+          if [ "$ready" -ne 1 ]; then
+            echo "::error::The signalling server did not answer /v1/health within 60 seconds"
+            exit 1
+          fi
+          EDGEPAD_SIGNAL_URL=ws://127.0.0.1:8787 EDGEPAD_RTC_TESTS=1 \
+            dotnet test --project shared/Edgepad.Core.Tests -c Release --filter-class "*RemoteEndToEndTests"
+          failed=0
+      - name: The licence notices
+        shell: bash
+        run: |
+          mkdir -p windows/src/Edgepad/desktop
+          cp native/out/win-x64/dist/edgepad_rtc.dll windows/src/Edgepad/desktop/
+          sh scripts/notices-native.sh notices.txt
+          test "$(grep -cE '^(libdatachannel|usrsctp|plog|Mbed TLS) .*, https://github\.com/' notices.txt)" -eq 4
+
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      IMAGE: system-images;android-28;default;x86_64
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: built
+        with:
+          path: |
+            native/out/arm64-v8a/dist
+            native/out/armeabi-v7a/dist
+            native/out/x86_64/dist
+          key: native-android-${{ hashFiles('native/**', 'scripts/build-native.ps1') }}
+      # The two ABIs the app ships this for, and x86_64 for the emulator below.
+      - name: Build
+        if: steps.built.outputs.cache-hit != 'true'
+        run: |
+          for abi in arm64-v8a armeabi-v7a x86_64; do
+            pwsh scripts/build-native.ps1 -Target "$abi"
+          done
+      - name: 16 KB pages, and only the shim exported
+        run: |
+          for abi in arm64-v8a armeabi-v7a x86_64; do
+            so="native/out/$abi/dist/libedgepad_rtc.so"
+            echo "$so $(stat -c %s "$so") bytes SHA-256 $(sha256sum "$so" | cut -d ' ' -f 1)"
+            if readelf -lW "$so" | awk '$1 == "LOAD" && $NF != "0x4000"' | grep .; then
+              echo "::error::$so has a segment not aligned to 16 KB"
+              exit 1
+            fi
+            if nm -D --defined-only "$so" | awk '{print $3}' | grep -vE '^(ep_|Java_me_akshitbansal_edgepad_link_net_Rtc_)'; then
+              echo "::error::$so exports more than the shim"
+              exit 1
+            fi
+          done
+      - name: Let the emulator use KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Start Android 9
+        run: |
+          tools="$ANDROID_HOME/cmdline-tools/latest/bin"
+          # yes ends on a broken pipe, which pipefail would report as the step failing.
+          set +o pipefail
+          yes | "$tools/sdkmanager" --install "$IMAGE" emulator platform-tools > /dev/null
+          set -o pipefail
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | "$tools/avdmanager" create avd --name api28 --package "$IMAGE" --device pixel
+          nohup "$ANDROID_HOME/emulator/emulator" -avd api28 -no-window -no-audio -no-boot-anim -no-snapshot \
+            -gpu swiftshader_indirect > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          adb="$ANDROID_HOME/platform-tools/adb"
+          timeout 300 "$adb" wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' \
+            || { cat "$RUNNER_TEMP/emulator.log"; exit 1; }
+      - name: Two peers
+        run: |
+          adb="$ANDROID_HOME/platform-tools/adb"
+          "$adb" push native/out/x86_64/dist/. /data/local/tmp/rtc
+          "$adb" shell 'cd /data/local/tmp/rtc && chmod 755 two_peer_test && LD_LIBRARY_PATH=. ./two_peer_test'
+
+  # The same test on a Linux host with every part under AddressSanitizer and its leak check: the shim's handles and
+  # queues are reachable by the other side. Nothing built here is shipped.
+  asan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: built
+        with:
+          path: native/out/linux-asan/dist
+          key: native-asan-${{ hashFiles('native/**', 'scripts/build-native.ps1') }}
+      - name: Build
+        if: steps.built.outputs.cache-hit != 'true'
+        run: pwsh scripts/build-native.ps1 -Target linux-asan
+      - name: Two peers
+        run: LD_LIBRARY_PATH=native/out/linux-asan/dist native/out/linux-asan/dist/two_peer_test

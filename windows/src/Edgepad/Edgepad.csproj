@@ -64,6 +64,8 @@
     <EmbeddedResource Include="desktop\edgepad-camera-host.exe" LogicalName="app/edgepad-camera-host.exe" Condition="Exists('desktop\edgepad-camera-host.exe')" />
     <EmbeddedResource Include="desktop\edgepad-camera-setup.exe" LogicalName="app/edgepad-camera-setup.exe" Condition="Exists('desktop\edgepad-camera-host.exe')" />
     <EmbeddedResource Include="desktop\edgepad_camera.dll" LogicalName="app/edgepad_camera.dll" Condition="Exists('desktop\edgepad-camera-host.exe')" WithCulture="false" />
+    <!-- The direct connection's library (scripts/build-native.ps1), built only while EDGEPAD_REMOTE is on. -->
+    <None Include="desktop\edgepad_rtc.dll" Link="edgepad_rtc.dll" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" Condition="Exists('desktop\edgepad_rtc.dll')" />
     <!-- Act as display's driver setup, run elevated from memory (SecondScreen/DriverSetup.cs). -->
     <EmbeddedResource Include="SecondScreen\driver-setup.ps1" LogicalName="Edgepad.SecondScreen.driver-setup.ps1" />
     <!-- The notices of every package and of the .NET runtime that the self-contained exe bundles, written by

@@ -319,6 +319,7 @@
   <string name="licences_use_svg">Zeichnet die Player-Logos</string>
   <string name="licences_use_zxing">Liest den QR-Code</string>
   <string name="licences_use_camerax">Die Kamera</string>
+  <string name="licences_use_remote">Die Verbindung von unterwegs</string>
   <string name="about_sends">Dieses Handy sendet nur die Update-Abfrage an github.com und ein Update, das du herunterladen willst. Welche Ziele die Laptop-App erreicht und wann, steht unter Was Edgepad verwendet.</string>
   <string name="updates_install_failed">Das Update konnte nicht installiert werden. Lade es von der Release-Seite herunter und installiere es von Hand.</string>
   <string name="settings_version">Edgepad %1$s · Protokoll %2$d</string>
@@ -681,4 +682,15 @@
   <string name="save_access_refused">Erlaube den Speicherzugriff, um Dateien auf Android 9 zu speichern.</string>
   <string name="uses_perm_storage_title">Speicher (Android 9)</string>
   <string name="uses_perm_storage_body">Speichert, was der Laptop sendet, sowie Aufnahmen und Fotos in Downloads, Pictures und Movies. Wird beim ersten Speichern gefragt; ab Android 10 ist dafür keine Berechtigung nötig.</string>
+
+  <!-- Remote access (direct) -->
+  <string name="remote_join_title">%1$s von unterwegs erreichen?</string>
+  <string name="remote_join_body">Ein Server erfährt, wann deine Geräte online sind, und ihre Internetadresse. Er sieht nicht, was du tust.</string>
+  <string name="remote_join_allow">Erlauben</string>
+  <string name="remote_from_away">Von unterwegs</string>
+  <string name="link_notice_from_away">Von unterwegs verbunden</string>
+  <string name="remote_no_direct_path">Keine direkte Verbindung aus diesem Netzwerk. Versuche ein anderes Netzwerk.</string>
+  <string name="remote_laptop_offline">Dein Laptop ist nicht online</string>
+  <string name="remote_metered_body">Video verbraucht etwa 1,35 GB pro Stunde.</string>
+  <string name="remote_metered_continue">Weiter</string>
 </resources>

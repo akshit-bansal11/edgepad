@@ -64,7 +64,9 @@ internal sealed partial class Session(
     Action? onFileSaving = null,
     DirectHost? direct = null,
     Func<Session, byte, Session?>? liveForMedia = null,
-    Func<string>? relayAddress = null) : IDisposable
+    Func<string>? relayAddress = null,
+    Func<string, string?>? remoteJoin = null,
+    Action<string, string>? remoteJoined = null) : IDisposable
 {
     private const byte MutedFlag = 1;
     private const byte PlayingFlag = 1;
@@ -231,7 +233,8 @@ internal sealed partial class Session(
                 ended.Token,
                 hasLiveSession: () => (live = liveFor(this)) is not null,
                 linkKind: link.Kind,
-                attachMedia: kind => (live = liveForMedia?.Invoke(this, stream = kind)) is not null);
+                attachMedia: kind => (live = liveForMedia?.Invoke(this, stream = kind)) is not null,
+                remote: Remote);
             if (outcome == HandshakeOutcome.Refused)
             {
                 return;
@@ -305,6 +308,10 @@ internal sealed partial class Session(
                 else if (frame is Text { Kind: (byte)TextKind.StreamState } told)
                 {
                     HeardStream(told.Value);
+                }
+                else if (frame is Text { Kind: (byte)TextKind.RemoteJoined } joined && remoteJoined is not null)
+                {
+                    HandleRemoteJoined(joined.Value);
                 }
                 else if (frame is XferBegin or XferChunk or XferEnd)
                 {

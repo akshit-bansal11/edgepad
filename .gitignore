@@ -63,3 +63,9 @@ macos/Sources/*/Resources/*.lproj/
 windows/src/Edgepad/desktop/edgepad-camera-host.exe
 windows/src/Edgepad/desktop/edgepad-camera-setup.exe
 windows/src/Edgepad/desktop/edgepad_camera.dll
+
+# The direct connection's library and its downloaded sources (scripts/build-native.ps1).
+/native/out/
+/shared/native/
+/android/app/src/main/jniLibs/
+windows/src/Edgepad/desktop/edgepad_rtc.dll

@@ -1230,4 +1230,73 @@ Die vertrauten Handys wurden vergessen, aber die PIN konnte nicht zurückgesetzt
   <data name="Balloon_CameraRefused" xml:space="preserve">
     <value>{0} hat seine Kamera nicht freigegeben. Schalte in Edgepad auf deinem Handy Einstellungen &gt; Teilen &gt; Kamera dieses Telefons am Laptop verwenden ein und erlaube die Kamera, wenn du gefragt wirst.</value>
   </data>
+  <data name="Remote_Off" xml:space="preserve">
+    <value>Aus</value>
+  </data>
+  <data name="Remote_On" xml:space="preserve">
+    <value>An</value>
+  </data>
+  <data name="Remote_Connecting" xml:space="preserve">
+    <value>Verbindet</value>
+  </data>
+  <data name="Remote_Online" xml:space="preserve">
+    <value>Online</value>
+  </data>
+  <data name="Remote_SetUpAgain" xml:space="preserve">
+    <value>Neu einrichten</value>
+  </data>
+  <data name="Remote_SetPinFirst" xml:space="preserve">
+    <value>Lege zuerst eine PIN fest.</value>
+  </data>
+  <data name="Remote_Phones" xml:space="preserve">
+    <value>Handys</value>
+  </data>
+  <data name="Remote_NoPhones" xml:space="preserve">
+    <value>Keine gekoppelten Handys.</value>
+  </data>
+  <data name="Remote_LastUsedToday" xml:space="preserve">
+    <value>heute genutzt</value>
+  </data>
+  <data name="Remote_LastUsed" xml:space="preserve">
+    <value>zuletzt {0}</value>
+  </data>
+  <data name="Remote_Never" xml:space="preserve">
+    <value>nie</value>
+  </data>
+  <data name="Remote_Remove" xml:space="preserve">
+    <value>Entfernen</value>
+  </data>
+  <data name="Remote_RemovePhoneName" xml:space="preserve">
+    <value>{0} entfernen</value>
+  </data>
+  <data name="Remote_RemoveHeading" xml:space="preserve">
+    <value>{0} entfernen?</value>
+  </data>
+  <data name="Remote_RemoveText" xml:space="preserve">
+    <value>{0} kann diesen Laptop von unterwegs erst wieder erreichen, wenn es erneut hinzugefügt wird.</value>
+  </data>
+  <data name="Remote_TurnOffDelete" xml:space="preserve">
+    <value>Ausschalten und löschen</value>
+  </data>
+  <data name="Remote_TurnOffDeleteHeading" xml:space="preserve">
+    <value>Fernzugriff ausschalten und löschen?</value>
+  </data>
+  <data name="Remote_TurnOffDeleteText" xml:space="preserve">
+    <value>Das entfernt diesen Laptop und alle Handys vom Fernzugriffsserver und löscht den lokalen Eintrag.</value>
+  </data>
+  <data name="Remote_RemoveFailed" xml:space="preserve">
+    <value>Das Handy wurde vorerst blockiert, aber die Änderung konnte nicht gespeichert werden. Versuche es erneut oder sieh ins Protokoll.</value>
+  </data>
+  <data name="Remote_Unavailable" xml:space="preserve">
+    <value>Der Fernzugriff konnte auf diesem Laptop nicht starten. Starte Edgepad neu oder sieh ins Protokoll.</value>
+  </data>
+  <data name="Remote_AddFailed" xml:space="preserve">
+    <value>Schalte zuerst den Fernzugriff ein. Es können höchstens 6 Handys hinzugefügt werden.</value>
+  </data>
+  <data name="Remote_AddOnPhone" xml:space="preserve">
+    <value>Schließe zum Abschluss dieses Fenster und tippe auf dem Handy auf Erlauben. Das Handy muss zu Hause verbunden sein, nicht von unterwegs.</value>
+  </data>
+  <data name="Remote_SetUpAgainHint" xml:space="preserve">
+    <value>Der Server hat diesen Laptop dreimal abgelehnt. Schalte aus und lösche, dann wieder an.</value>
+  </data>
 </root>

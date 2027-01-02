@@ -58,7 +58,9 @@ internal sealed class SessionHost(
     Func<string>? relayAddress = null,
     Func<bool>? takesGuest = null,
     Action<string>? onCameraRefused = null,
-    Action? onShotNeedsClipboard = null) : IDisposable
+    Action? onShotNeedsClipboard = null,
+    Func<string, string?>? remoteJoin = null,
+    Action<string, string>? remoteJoined = null) : IDisposable
 {
     // Joined at exit so the session's own cleanup, which releases held keys and buttons, gets to run.
     private static readonly TimeSpan ExitGrace = TimeSpan.FromSeconds(2);
@@ -113,6 +115,18 @@ internal sealed class SessionHost(
     /// <summary>Whether another socket may wait for its first frame: the same limits as the link listener's unauthenticated ones.</summary>
     internal static bool CanAwait(int total, int fromAddress) =>
         total < TcpLinkListener.MaxUnauthenticated && fromAddress < TcpLinkListener.MaxUnauthenticatedPerHost;
+
+    /// <summary>
+    /// Refusal message when a remote link comes from a phone that is player-2-only or not yet trusted, or null when allowed.
+    /// </summary>
+    internal static string? RemoteRefusal(bool isRemote, string address, TrustStore trust) =>
+        isRemote && (trust.IsPlayerTwoOnly(address) || !trust.TrustedPhones.Contains(address, StringComparer.OrdinalIgnoreCase))
+            ? $"Refused {address}: only a trusted phone may connect from away"
+            : null;
+
+    /// <summary>Whether an attaching bulk or media socket may attach to the live session (remote matches remote).</summary>
+    internal static bool CanAttach(bool isPrimary, bool liveRemote, bool socketRemote) =>
+        isPrimary && liveRemote == socketRemote;
 
     /// <summary>Whether a hold or a quiet period refuses new connections right now; no pairing may start then.</summary>
     public bool IsRefusing => admission.IsRefusing;
@@ -180,6 +194,11 @@ internal sealed class SessionHost(
                     + "or just declined this one, or the trust file cannot be read";
             }
 
+            if (refusal is null)
+            {
+                refusal = RemoteRefusal(link is RelayLink, address, trust);
+            }
+
             if (refusal is not null)
             {
                 Log.Write(refusal);
@@ -199,7 +218,7 @@ internal sealed class SessionHost(
             var platform = new WindowsPlatform(injector, pad, speakers, microphone, brightness, media, display, overlay, annotator);
             var dispatcher = new Dispatcher(platform, macros);
             session = new Session(
-                link, trust, pin, askTrust, injector, pad, dispatcher, annotator, speakers, microphone, brightness, media, display, macros, foreground, identity, clipboard, shareClipboard, onMacroAdded, StatusFor(link), OnAdmitted, OnSessionEnded, LiveFor, path => onFileArrived?.Invoke(path), onFileProgress, onFileFailed, integrations, onTransferPaused, notify, wakeOn, onFolder, onFileSaving, direct, LiveForMedia, relayAddress);
+                link, trust, pin, askTrust, injector, pad, dispatcher, annotator, speakers, microphone, brightness, media, display, macros, foreground, identity, clipboard, shareClipboard, onMacroAdded, StatusFor(link), OnAdmitted, OnSessionEnded, LiveFor, path => onFileArrived?.Invoke(path), onFileProgress, onFileFailed, integrations, onTransferPaused, notify, wakeOn, onFolder, onFileSaving, direct, LiveForMedia, relayAddress, remoteJoin, remoteJoined);
             session.Ui = ui;
             session.ShotNeedsClipboard = onShotNeedsClipboard;
             session.CameraRefused = () => onCameraRefused?.Invoke(Shown(session.Address));
@@ -301,15 +320,15 @@ internal sealed class SessionHost(
         lock (gate)
         {
             live = connected;
-            // Primary, so a socket from the guest's phone attaches to nothing.
-            if (live is null || !ReferenceEquals(admission.Primary(bulk.Address), live))
+            // Primary, so a socket from the guest's phone attaches to nothing; remote only with remote.
+            if (!CanAttach(live is not null && ReferenceEquals(admission.Primary(bulk.Address), live), live?.Remote == true, bulk.Remote))
             {
                 return null;
             }
         }
 
         // A session that ended is disposed before it is cleared here, and a disposed one refuses.
-        return live.ReserveBulk(bulk) ? live : null;
+        return live!.ReserveBulk(bulk) ? live : null;
     }
 
     /// <summary>The session a media socket may attach to, found as <see cref="LiveFor"/> finds one; that session holds the stream for the caller.</summary>
@@ -320,14 +339,14 @@ internal sealed class SessionHost(
         lock (gate)
         {
             live = connected;
-            // Primary, so a socket from the guest's phone attaches to nothing.
-            if (live is null || !ReferenceEquals(admission.Primary(socket.Address), live))
+            // Primary, so a socket from the guest's phone attaches to nothing; remote only with remote.
+            if (!CanAttach(live is not null && ReferenceEquals(admission.Primary(socket.Address), live), live?.Remote == true, socket.Remote))
             {
                 return null;
             }
         }
 
-        return live.ReserveMedia(socket, kind) ? live : null;
+        return live!.ReserveMedia(socket, kind) ? live : null;
     }
 
     /// <summary>

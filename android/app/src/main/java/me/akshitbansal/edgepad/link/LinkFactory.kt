@@ -24,6 +24,11 @@ interface LinkEvents {
 
     fun onFrame(frame: Frame)
 
+    fun onRemoteJoin(
+        accountId: String,
+        laptopDev: String,
+    ) {}
+
     fun onRoundTrip(ms: Double)
 
     fun onClosed(closure: LaptopLink.Closure)
@@ -63,6 +68,9 @@ interface ManagedLink {
 
     /** [LaptopLink.relayDial]. */
     val relayDial: RelayDial? get() = null
+
+    /** [LaptopLink.isRemote]. */
+    val isRemote: Boolean get() = false
 
     /** [LaptopLink.takesStop]. */
     val takesStop: Boolean get() = false
@@ -138,6 +146,7 @@ private class TransportLink(
     override val peer: InetAddress? get() = laptopLink.peer
     override val via: Transport? get() = laptopLink.via
     override val relayDial: RelayDial? get() = laptopLink.relayDial
+    override val isRemote: Boolean get() = laptopLink.isRemote
     override val queued: Int get() = laptopLink.queued
     override val lastInputMs: Long get() = laptopLink.lastInputMs
     override val silentMs: Long get() = laptopLink.silentMs
@@ -171,6 +180,12 @@ private class TransportLink(
     override fun onPairingConfirm(link: LaptopLink) = events.onPairingConfirm()
 
     override fun onFrame(frame: Frame) = events.onFrame(frame)
+
+    override fun onRemoteJoin(
+        link: LaptopLink,
+        accountId: String,
+        laptopDev: String,
+    ) = events.onRemoteJoin(accountId, laptopDev)
 
     override fun onRoundTrip(ms: Double) = events.onRoundTrip(ms)
 

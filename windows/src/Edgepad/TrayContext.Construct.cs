@@ -285,6 +285,7 @@ internal sealed partial class TrayContext
         }
 
         // Here, for the same reason as the clipboard: its card belongs to this thread.
+        var remoteServer = RemoteConfig.Enabled ? RemoteConfig.Server : null;
         phoneToast = new PhoneToast(() => phoneNotifySetting.Enabled);
         host = new SessionHost(
             SetStatus,
@@ -317,7 +318,9 @@ internal sealed partial class TrayContext
             wakeOn: () => wakeSetting.Enabled,
             onFolder: folder => PostReceiveEnd(() => OnFolderAnnounced(folder)),
             relayAddress: () => relay?.AddressText ?? "",
-            takesGuest: () => guestSetting.Enabled);
+            takesGuest: () => guestSetting.Enabled,
+            remoteJoin: remoteServer is not null ? linkId => remote?.JoinMessage(linkId) : null,
+            remoteJoined: remoteServer is not null ? (linkId, payload) => remote?.HandleJoined(linkId, payload) : null);
         AskNotificationAccessAtStart();
 
         // A paused batch held between files would wait out its cap when the phone is gone; ending it is what the session ending does.
@@ -375,8 +378,51 @@ internal sealed partial class TrayContext
 
         // Off, and connecting nowhere, until the owner has typed a relay address. It hands phones to the same host.
         relay = new RelayHost(identity, pairedLinks, host.Accept, () => host.IsRefusing, address => trust.Connections.Record(address, DateTimeOffset.UtcNow), Log.Write);
-        pairedLinks.Changed = relay.Reconcile;
         relay.Away = ShowAway;
+        if (remoteServer is not null)
+        {
+            try
+            {
+                var store = new RemoteStore(Path.Combine(pin.Folder, RemoteStore.FileName), new DpapiKeyProtector());
+                remoteStore = store;
+                remoteKey = new CngDeviceKey();
+                var activeRemote = new RemoteHost(
+                    identity,
+                    pairedLinks,
+                    store,
+                    remoteKey,
+                    remoteServer,
+                    host.Accept,
+                    () => host.IsRefusing,
+                    address => trust.Connections.Record(address, DateTimeOffset.UtcNow),
+                    Log.Write);
+                remote = activeRemote;
+                activeRemote.Away = ShowAway;
+                pairedLinks.Changed = () =>
+                {
+                    relay.Reconcile();
+                    activeRemote.Reconcile();
+                };
+                if (store.Load() is { On: true })
+                {
+                    activeRemote.Enable();
+                }
+            }
+            catch (Exception e)
+            {
+                Log.Write($"Remote access unavailable ({e.GetType().Name})");
+                remote?.Dispose();
+                remote = null;
+                remoteStore = null;
+                remoteKey?.Dispose();
+                remoteKey = null;
+                pairedLinks.Changed = relay.Reconcile;
+            }
+        }
+        else
+        {
+            pairedLinks.Changed = relay.Reconcile;
+        }
         LiveViews.Shared.Changed += OnViews;
         LaptopCamera.In(pin.Folder).Changed += OnViews;
         phoneCamera = new CameraHost(host, pin.Folder);

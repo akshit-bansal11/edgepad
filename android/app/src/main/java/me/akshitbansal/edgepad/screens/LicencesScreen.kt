@@ -34,16 +34,27 @@ object LicencesScreen {
             Work("CameraX", R.string.licences_use_camerax, APACHE),
         )
 
+    // Shipped only in a build with remote access on, and listed only there.
+    private val REMOTE_WORKS =
+        listOf(
+            Work("libdatachannel, libjuice", R.string.licences_use_remote, "Mozilla Public License 2.0"),
+            Work("usrsctp", R.string.licences_use_remote, "BSD 3-Clause License"),
+            Work("plog", R.string.licences_use_remote, "MIT License"),
+            Work("Mbed TLS", R.string.licences_use_remote, APACHE),
+        )
+
     fun build(
         ui: Ui,
         backLabel: String,
         onBack: () -> Unit,
     ): View =
         ui.page(ui.bar("", onBack, backLabel = backLabel), title = ui.string(R.string.licences_title)) {
-            val half = (WORKS.size + 1) / 2
+            val remote = ui.context.resources.getBoolean(R.bool.remote_enabled)
+            val all = if (remote) WORKS + REMOTE_WORKS else WORKS
+            val half = (all.size + 1) / 2
             columns(
-                { works(ui, WORKS.take(half)) },
-                { works(ui, WORKS.drop(half)) },
+                { works(ui, all.take(half)) },
+                { works(ui, all.drop(half)) },
             )
         }
 

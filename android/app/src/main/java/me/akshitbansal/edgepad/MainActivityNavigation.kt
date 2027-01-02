@@ -475,7 +475,7 @@ internal fun MainActivity.goTo(asked: Screen) {
                     ) { navigateBack() }
                 displayPage = page
                 // Not while out of sight: onStart opens it then.
-                if (started) page.start()
+                if (started) startDisplayOrWarn(page)
                 page.view
             }
 
@@ -923,6 +923,7 @@ internal fun MainActivity.showScreen(
     shrinking = false
     if (root.parent == null) setContentView(root)
     refreshPowerBanner()
+    refreshAwayBanner()
     val tile = carriedTile(previous, next)
     // Back to the surface keeps the popup built ahead, for reopenControls to show; any other change drops it.
     if (!(backing && next == Screen.SURFACE)) dropControlsAhead()

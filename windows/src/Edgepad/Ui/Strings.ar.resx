@@ -1230,4 +1230,73 @@
   <data name="Balloon_CameraRefused" xml:space="preserve">
     <value>لم يوفّر {0} كاميرته. في Edgepad على هاتفك، فعّل الإعدادات &gt; المشاركة &gt; استخدام كاميرا هذا الهاتف على الحاسوب المحمول واسمح بالكاميرا عند السؤال.</value>
   </data>
+  <data name="Remote_Off" xml:space="preserve">
+    <value>إيقاف</value>
+  </data>
+  <data name="Remote_On" xml:space="preserve">
+    <value>تشغيل</value>
+  </data>
+  <data name="Remote_Connecting" xml:space="preserve">
+    <value>جارٍ الاتصال</value>
+  </data>
+  <data name="Remote_Online" xml:space="preserve">
+    <value>متصل</value>
+  </data>
+  <data name="Remote_SetUpAgain" xml:space="preserve">
+    <value>إعداد من جديد</value>
+  </data>
+  <data name="Remote_SetPinFirst" xml:space="preserve">
+    <value>عيّن رمز PIN أولًا.</value>
+  </data>
+  <data name="Remote_Phones" xml:space="preserve">
+    <value>الهواتف</value>
+  </data>
+  <data name="Remote_NoPhones" xml:space="preserve">
+    <value>لا توجد هواتف مقترنة.</value>
+  </data>
+  <data name="Remote_LastUsedToday" xml:space="preserve">
+    <value>استُخدم اليوم</value>
+  </data>
+  <data name="Remote_LastUsed" xml:space="preserve">
+    <value>آخر استخدام {0}</value>
+  </data>
+  <data name="Remote_Never" xml:space="preserve">
+    <value>أبدًا</value>
+  </data>
+  <data name="Remote_Remove" xml:space="preserve">
+    <value>إزالة</value>
+  </data>
+  <data name="Remote_RemovePhoneName" xml:space="preserve">
+    <value>إزالة {0}</value>
+  </data>
+  <data name="Remote_RemoveHeading" xml:space="preserve">
+    <value>إزالة {0}؟</value>
+  </data>
+  <data name="Remote_RemoveText" xml:space="preserve">
+    <value>لن يتمكن {0} من الوصول إلى هذا اللابتوب عن بُعد حتى يُضاف من جديد.</value>
+  </data>
+  <data name="Remote_TurnOffDelete" xml:space="preserve">
+    <value>إيقاف وحذف</value>
+  </data>
+  <data name="Remote_TurnOffDeleteHeading" xml:space="preserve">
+    <value>إيقاف الوصول عن بُعد وحذفه؟</value>
+  </data>
+  <data name="Remote_TurnOffDeleteText" xml:space="preserve">
+    <value>يزيل هذا الإجراء هذا اللابتوب وجميع الهواتف من خادم الوصول عن بُعد ويحذف السجل المحلي.</value>
+  </data>
+  <data name="Remote_RemoveFailed" xml:space="preserve">
+    <value>حُظر الهاتف مؤقتًا، لكن تعذّر حفظ التغيير. حاول مرة أخرى أو راجع السجل.</value>
+  </data>
+  <data name="Remote_Unavailable" xml:space="preserve">
+    <value>تعذّر بدء الوصول عن بُعد على هذا اللابتوب. أعد تشغيل Edgepad أو راجع السجل.</value>
+  </data>
+  <data name="Remote_AddFailed" xml:space="preserve">
+    <value>فعّل الوصول عن بُعد أولًا. يمكن إضافة 6 هواتف كحد أقصى.</value>
+  </data>
+  <data name="Remote_AddOnPhone" xml:space="preserve">
+    <value>للإنهاء، أغلق هذه النافذة واضغط على سماح في الهاتف. يجب أن يكون الهاتف متصلًا في المنزل وليس من الخارج.</value>
+  </data>
+  <data name="Remote_SetUpAgainHint" xml:space="preserve">
+    <value>رفض الخادم هذا اللابتوب ثلاث مرات. أوقف واحذف، ثم شغّله من جديد.</value>
+  </data>
 </root>

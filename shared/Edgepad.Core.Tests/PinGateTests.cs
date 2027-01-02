@@ -135,6 +135,41 @@ public sealed class PinGateTests : IDisposable
     }
 
     [Fact]
+    public void LevelOneWithAlwaysAsksPinAndChecksLockout()
+    {
+        var store = NewStore();
+        Assert.True(store.SetPin("123456"));
+
+        var queue = new Queue<Frame>([Right]);
+        Assert.Equal(PinOutcome.Passed, PinGate.Run(Phone, store, queue.Dequeue, sent.Add, logs.Add, () => { }, always: true));
+        Assert.Empty(queue);
+        Assert.Equal([new PinRequest(5, 0)], sent);
+
+        sent.Clear();
+        var wrongQueue = new Queue<Frame>([Wrong, Wrong, Wrong, Wrong, Wrong]);
+        Assert.Equal(PinOutcome.LockedOut, PinGate.Run(Phone, store, wrongQueue.Dequeue, sent.Add, logs.Add, () => { }, always: true));
+        Assert.Empty(wrongQueue);
+
+        sent.Clear();
+        Assert.True(PinGate.LockedOut(Phone, store, sent.Add, logs.Add, always: true));
+        Assert.Equal([new PinRequest(0, 30)], sent);
+    }
+
+    [Fact]
+    public void LevelTwoVerifiedWithAlwaysStillAsksPin()
+    {
+        var store = StoreAtLevel(2);
+        Assert.True(Gate(store, Right));
+        Assert.False(store.Required(Phone));
+        sent.Clear();
+
+        var queue = new Queue<Frame>([Right]);
+        Assert.Equal(PinOutcome.Passed, PinGate.Run(Phone, store, queue.Dequeue, sent.Add, logs.Add, () => { }, always: true));
+        Assert.Empty(queue);
+        Assert.Equal([new PinRequest(5, 0)], sent);
+    }
+
+    [Fact]
     public void AnyOtherFrameWhileWaitingIsAProtocolError()
     {
         var store = StoreAtLevel(3);

@@ -1220,4 +1220,73 @@ Güvenilen telefonlar unutuldu ama PIN sıfırlanamadı: bir ayar dosyası kald�
   <data name="Balloon_CameraRefused" xml:space="preserve">
     <value>{0} kamerasını vermedi. Telefonunuzdaki Edgepad'de Ayarlar &gt; Paylaşım &gt; Bu telefonun kamerasını dizüstünde kullan ayarını açın ve sorulduğunda kameraya izin verin.</value>
   </data>
+  <data name="Remote_Off" xml:space="preserve">
+    <value>Kapalı</value>
+  </data>
+  <data name="Remote_On" xml:space="preserve">
+    <value>Açık</value>
+  </data>
+  <data name="Remote_Connecting" xml:space="preserve">
+    <value>Bağlanıyor</value>
+  </data>
+  <data name="Remote_Online" xml:space="preserve">
+    <value>Çevrimiçi</value>
+  </data>
+  <data name="Remote_SetUpAgain" xml:space="preserve">
+    <value>Yeniden kur</value>
+  </data>
+  <data name="Remote_SetPinFirst" xml:space="preserve">
+    <value>Önce bir PIN ayarlayın.</value>
+  </data>
+  <data name="Remote_Phones" xml:space="preserve">
+    <value>Telefonlar</value>
+  </data>
+  <data name="Remote_NoPhones" xml:space="preserve">
+    <value>Eşleşmiş telefon yok.</value>
+  </data>
+  <data name="Remote_LastUsedToday" xml:space="preserve">
+    <value>bugün kullanıldı</value>
+  </data>
+  <data name="Remote_LastUsed" xml:space="preserve">
+    <value>son kullanım {0}</value>
+  </data>
+  <data name="Remote_Never" xml:space="preserve">
+    <value>hiç</value>
+  </data>
+  <data name="Remote_Remove" xml:space="preserve">
+    <value>Kaldır</value>
+  </data>
+  <data name="Remote_RemovePhoneName" xml:space="preserve">
+    <value>{0} kaldır</value>
+  </data>
+  <data name="Remote_RemoveHeading" xml:space="preserve">
+    <value>{0} kaldırılsın mı?</value>
+  </data>
+  <data name="Remote_RemoveText" xml:space="preserve">
+    <value>Yeniden eklenene kadar {0} bu dizüstüne uzaktan bağlanamaz.</value>
+  </data>
+  <data name="Remote_TurnOffDelete" xml:space="preserve">
+    <value>Kapat ve sil</value>
+  </data>
+  <data name="Remote_TurnOffDeleteHeading" xml:space="preserve">
+    <value>Uzaktan erişim kapatılıp silinsin mi?</value>
+  </data>
+  <data name="Remote_TurnOffDeleteText" xml:space="preserve">
+    <value>Bu işlem bu dizüstünü ve tüm telefonları uzaktan erişim sunucusundan kaldırır ve yerel kaydı siler.</value>
+  </data>
+  <data name="Remote_RemoveFailed" xml:space="preserve">
+    <value>Telefon şimdilik engellendi ama değişiklik kaydedilemedi. Tekrar deneyin veya günlüğe bakın.</value>
+  </data>
+  <data name="Remote_Unavailable" xml:space="preserve">
+    <value>Uzaktan erişim bu dizüstünde başlatılamadı. Edgepad’i yeniden başlatın veya günlüğe bakın.</value>
+  </data>
+  <data name="Remote_AddFailed" xml:space="preserve">
+    <value>Önce uzaktan erişimi açın. En fazla 6 telefon eklenebilir.</value>
+  </data>
+  <data name="Remote_AddOnPhone" xml:space="preserve">
+    <value>Bitirmek için bu pencereyi kapatın ve telefonda İzin ver’e dokunun. Telefon dışarıdan değil, evde bağlı olmalı.</value>
+  </data>
+  <data name="Remote_SetUpAgainHint" xml:space="preserve">
+    <value>Sunucu bu dizüstünü üç kez reddetti. Kapatıp silin, sonra yeniden açın.</value>
+  </data>
 </root>

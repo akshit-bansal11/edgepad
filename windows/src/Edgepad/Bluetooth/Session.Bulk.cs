@@ -4,6 +4,7 @@ using Edgepad.Dashboard;
 using Edgepad.Net;
 using Edgepad.Protocol;
 using Edgepad.Transfer;
+using Edgepad.Trust;
 using Edgepad.Wake;
 
 namespace Edgepad.Bluetooth;
@@ -224,6 +225,51 @@ internal sealed partial class Session
         {
             Guarded(() => Send(new Text((byte)TextKind.RelayAddress, address)));
         }
+    }
+
+    /// <summary>
+    /// Whether TEXT 69 may be sent and TEXT 70 accepted on a live session: proved home network link only,
+    /// never Bluetooth, never remote, never a guest, and never a player-2-only phone.
+    /// </summary>
+    internal static bool CanUseRemoteJoin(bool guest, bool remote, LinkKind kind, bool playerTwoOnly, string address) =>
+        !guest
+        && !remote
+        && kind == LinkKind.Network
+        && !playerTwoOnly
+        && PairedLinks.IdOf(address) is { } id
+        && RemoteCrypto.IsId(id);
+
+    /// <summary>
+    /// TEXT 69 on this session's proved home network link only, after HELLO_ACK. Never logged.
+    /// </summary>
+    internal void AnnounceRemoteJoin()
+    {
+        if (remoteJoin is not { } join
+            || !CanUseRemoteJoin(Guest, Remote, link.Kind, trust.IsPlayerTwoOnly(address), address)
+            || PairedLinks.IdOf(address) is not { } linkId)
+        {
+            return;
+        }
+
+        if (join(linkId) is { } message)
+        {
+            Guarded(() => Send(new Text((byte)TextKind.RemoteJoin, message)));
+        }
+    }
+
+    /// <summary>
+    /// TEXT 70 from the phone: accepted only on a live, proved home network session. Never logged.
+    /// </summary>
+    private void HandleRemoteJoined(string payload)
+    {
+        if (remoteJoined is not { } joined
+            || !CanUseRemoteJoin(Guest, Remote, link.Kind, trust.IsPlayerTwoOnly(address), address)
+            || PairedLinks.IdOf(address) is not { } linkId)
+        {
+            return;
+        }
+
+        joined(linkId, payload);
     }
 
     /// <summary>Sends TEXT 50, down the socket the folder's files go on, before the first of them; false when the write failed (the read loop will end the session), so the announcement stays owed.</summary>

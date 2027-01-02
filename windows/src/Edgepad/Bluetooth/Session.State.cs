@@ -289,6 +289,7 @@ internal sealed partial class Session
 
         // After FEATURES: where this phone can reach the laptop from away.
         AnnounceRelay();
+        AnnounceRemoteJoin();
 
         // From here a notification switch moved in the tray, or an agent that starts working with Edgepad (first hook
         // heard, Codex trusted), is named at once.

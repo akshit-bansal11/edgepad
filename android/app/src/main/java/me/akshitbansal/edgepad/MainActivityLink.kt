@@ -25,6 +25,8 @@ import me.akshitbansal.edgepad.link.TcpTransport
 import me.akshitbansal.edgepad.link.Transport
 import me.akshitbansal.edgepad.link.canSeek
 import me.akshitbansal.edgepad.link.net.LinkKeys
+import me.akshitbansal.edgepad.link.net.RelayDial
+import me.akshitbansal.edgepad.link.net.RemoteDialer
 import me.akshitbansal.edgepad.link.olderHalf
 import me.akshitbansal.edgepad.link.promoted
 import me.akshitbansal.edgepad.link.wake.Waker
@@ -75,6 +77,7 @@ internal fun MainActivity.linkConnected(laptop: Laptop) {
     val first = saved.none { it.id == laptop.target.key }
     remember(laptop)
     syncService()
+    refreshAwayBanner()
     if (laptop !== selected) {
         refreshDevices()
         return
@@ -302,6 +305,7 @@ internal fun MainActivity.linkClosed(
     LaptopFollowers.changed()
     refreshBlobLinks()
     syncService()
+    refreshAwayBanner()
     refreshBatteries()
     if (laptop === selected && closure.cause == LaptopLink.Cause.REFUSED) {
         window.decorView.buzz(hapticReject)
@@ -410,6 +414,7 @@ internal fun MainActivity.linkSelected(laptop: Laptop?) {
     floating?.hide()
     floating = null
     syncService()
+    refreshAwayBanner()
     CaptureInbox.owner = laptop?.link?.id
     refreshBatteries()
     picker.setRtt(laptop?.rtt?.median() ?: Double.NaN)
@@ -459,6 +464,8 @@ private fun MainActivity.describe(
         LaptopLink.Cause.PAIRING_FAILED -> getString(R.string.link_pairing_failed)
         LaptopLink.Cause.PAIRING_LOCKED -> getString(R.string.link_pairing_locked)
         LaptopLink.Cause.QR_GONE -> getString(R.string.link_qr_gone)
+        LaptopLink.Cause.NO_DIRECT_PATH -> getString(R.string.remote_no_direct_path)
+        LaptopLink.Cause.LAPTOP_OFFLINE -> getString(R.string.remote_laptop_offline)
     }
 
 /** Bluetooth and the network fail for different reasons, and so ask for different things. */
@@ -596,6 +603,10 @@ internal fun MainActivity.linkRoundTrip(laptop: Laptop) {
  */
 internal fun transports(app: Context): (Target, Transport) -> LinkTransport {
     val keys by lazy { LinkKeys.open(app) }
+    // Nothing of RemoteDialer or the native library is allocated while remote access is off.
+    val away = app.resources.getBoolean(R.bool.remote_enabled)
+    val dialer by lazy { RemoteDialer.create(keys) }
+    val remote: (ByteArray) -> RelayDial? = { id -> if (away) dialer.dial(id) else null }
     return { target, kind ->
         when (target) {
             is Target.Bluetooth -> {
@@ -613,6 +624,7 @@ internal fun transports(app: Context): (Target, Transport) -> LinkTransport {
                     target.pairAgain,
                     target.qrSecret,
                     prefer = kind.takeUnless { it == Transport.BLUETOOTH },
+                    remote = remote,
                 )
             }
         }

@@ -12,6 +12,7 @@ import me.akshitbansal.edgepad.link.net.PairingKeys
 import me.akshitbansal.edgepad.link.net.RelayAddress
 import me.akshitbansal.edgepad.link.net.RelayConnect
 import me.akshitbansal.edgepad.link.net.RelayDial
+import me.akshitbansal.edgepad.link.net.RemoteUiRules
 import me.akshitbansal.edgepad.link.net.Sas
 import me.akshitbansal.edgepad.link.net.SecureChannel
 import java.io.IOException
@@ -59,6 +60,8 @@ class TcpTransport(
     private val homeBudgetMs: Int = HOME_BUDGET_MS,
     // The transport the owner chose, tried ahead of other shared subnets when both are up.
     private val prefer: Transport? = null,
+    // Direct remote dialer for this laptop, or null when remote access is off, unconfigured, or has no record.
+    private val remote: (ByteArray) -> RelayDial? = { null },
 ) : LinkTransport {
     @Volatile private var socket: Socket? = null
 
@@ -69,8 +72,10 @@ class TcpTransport(
     // Set once a laptop has proved it is the one asked for.
     @Volatile private var proved = false
 
-    // The relay address this link came through, null when it did not.
-    @Volatile private var away: String? = null
+    // The dialer that opened this link from away (direct remote or relay), null on the home network.
+    @Volatile private var awayDial: RelayDial? = null
+
+    @Volatile private var remoteLink = false
 
     override val peer: InetAddress? get() = connectedHost
 
@@ -92,18 +97,28 @@ class TcpTransport(
         }
     }
 
-    override val relayDial: RelayDial?
-        get() =
-            away?.let { address ->
-                { kind: String, opened: (Socket) -> Unit ->
-                    val key = keys().pairingKey(laptopId) ?: throw IOException("Not paired with this laptop")
-                    try {
-                        relayOpen(address, key, kind, opened)
-                    } finally {
-                        key.fill(0)
-                    }
-                }
+    override fun remoteJoin(text: String): Pair<String, String>? {
+        // Remote links and pairing attempts never join or wipe remote access records.
+        if (!proved || awayDial != null || forcePair || qrSecret != null) return null
+        if (text.isEmpty()) {
+            try {
+                val stored = keys()
+                if (stored.hasRemote(laptopId)) stored.removeRemote(laptopId)
+            } catch (e: IOException) {
+                return null
+            } catch (e: GeneralSecurityException) {
+                return null
             }
+            return null
+        }
+        return parseRemoteJoin(text)
+    }
+
+    override val relayDial: RelayDial?
+        get() = awayDial
+
+    override val isRemote: Boolean
+        get() = remoteLink
 
     override fun open(
         showCode: (Sas) -> Unit,
@@ -126,26 +141,62 @@ class TcpTransport(
         return try {
             openHome(showCode, confirmed, homeDeadline(), order, cut)
         } catch (e: IOException) {
-            // With no relay link after all, they get their full time, or a slow laptop at home is never reached.
-            openAway() ?: if (cut.isEmpty()) throw e else openHome(showCode, confirmed, null, cut, mutableListOf())
+            if (closed) throw e
+            val awayFailure =
+                try {
+                    openAway()?.let { return it }
+                    null
+                } catch (failure: LinkFailure) {
+                    failure
+                }
+            // With no away link after all, cut addresses get their full time, or a slow laptop at home is missed.
+            if (cut.isEmpty()) throw awayFailure ?: e
+            try {
+                openHome(showCode, confirmed, null, cut, mutableListOf())
+            } catch (homeAgain: IOException) {
+                if (closed || awayFailure == null) throw homeAgain
+                throw awayFailure
+            }
         }
     }
 
-    // With a relay to fall back to, the whole home attempt is short: the phone that is away must not wait out every
-    // address on every retry. Null without one, where each address keeps its own limits.
+    // With a remote record or relay to fall back to, the whole home attempt is short: the phone that is away must not
+    // wait out every address on every retry. Null without one, where each address keeps its own limits.
     private fun homeDeadline(): Long? {
-        if (forcePair || qrSecret != null || keys().relayAddress(laptopId) == null) return null
+        if (forcePair || qrSecret != null) return null
+        val stored = keys()
+        if (stored.relayAddress(laptopId) == null && !stored.hasRemote(laptopId)) return null
         return System.nanoTime() + homeBudgetMs * NANOS_PER_MS
     }
 
     private fun openAway(): Streams? {
         if (closed || forcePair || qrSecret != null) return null
         val stored = keys()
+        val direct = remote(laptopId)
+        if (direct != null) {
+            val key = stored.pairingKey(laptopId) ?: return null
+            return openVia(direct, stored, key, savedDial = direct, directRemote = true)
+        }
         val address = stored.relayAddress(laptopId) ?: return null
         val key = stored.pairingKey(laptopId) ?: return null
+        return openVia(
+            { kind, opened -> relayOpen(address, key, kind, opened) },
+            stored,
+            key,
+            savedDial = relayDialFor(address),
+        )
+    }
+
+    private fun openVia(
+        dial: RelayDial,
+        stored: PairingKeys,
+        key: ByteArray,
+        savedDial: RelayDial,
+        directRemote: Boolean = false,
+    ): Streams? {
         var joined: Socket? = null
         try {
-            val s = relayOpen(address, key, "main", ::adopt)
+            val s = dial("main", ::adopt)
             joined = s
             s.soTimeout = MESSAGE_TIMEOUT_MS
             val result = initiator.resume(s.getInputStream(), s.getOutputStream(), stored.phoneId, laptopId, key)
@@ -154,10 +205,12 @@ class TcpTransport(
                 closeQuietly(s)
                 return null
             }
-            away = address
+            remoteLink = directRemote
+            awayDial = savedDial
             return ready(s, stored, channel)
         } catch (e: IOException) {
             joined?.let(::closeQuietly)
+            if (directRemote) RemoteUiRules.remoteErrorCause(e)?.let { throw LinkFailure(LaptopLink.Closure(it)) }
             return null
         } catch (e: GeneralSecurityException) {
             joined?.let(::closeQuietly)
@@ -166,6 +219,16 @@ class TcpTransport(
             key.fill(0)
         }
     }
+
+    private fun relayDialFor(address: String): RelayDial =
+        { kind: String, opened: (Socket) -> Unit ->
+            val key = keys().pairingKey(laptopId) ?: throw IOException("Not paired with this laptop")
+            try {
+                relayOpen(address, key, kind, opened)
+            } finally {
+                key.fill(0)
+            }
+        }
 
     private fun adopt(s: Socket) {
         socket = s

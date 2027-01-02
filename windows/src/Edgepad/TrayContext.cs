@@ -163,10 +163,18 @@ internal sealed partial class TrayContext : ApplicationContext
     // a test build left in the settings.
     private static bool RelayOffered => false;
 
-    // Remote access, through the owner's own relay: off until an address is typed.
-    private readonly MenuRow remoteRow = new(Strings.Menu_Remote, Icons.Wifi) { Available = RelayOffered };
+    // Direct remote access: shown and constructed only when the build flag is on and a server address is configured.
+    private static bool RemoteOffered => RemoteConfig.Enabled && RemoteConfig.Server is not null;
+
+    // Remote access: the relay row stays hidden until M10 removes it; direct remote access uses RemoteForm.
+    private readonly MenuRow remoteRow = new(Strings.Menu_Remote, Icons.Wifi) { Available = RelayOffered || RemoteOffered };
     private readonly RelaySetting relaySetting;
     private readonly RelayHost relay;
+    private readonly CngDeviceKey? remoteKey;
+    private readonly RemoteHost? remote;
+    private readonly RemoteStore? remoteStore;
+    private bool remoteOpen;
+    private RemoteForm? remoteForm;
     // "Second phone joins as player 2", off by default.
     private readonly MenuRow guestRow = new(Strings.Menu_SecondPlayer, Icons.Smartphone) { CheckOnClick = true, Switch = true };
     private readonly GuestSetting guestSetting;
@@ -400,6 +408,9 @@ internal sealed partial class TrayContext : ApplicationContext
             server.Dispose();
             network.Dispose();
             relay.Dispose();
+            remote?.Dispose();
+            remoteKey?.Dispose();
+            remoteForm?.Dispose();
 
             // After both servers, so no connection arrives once the sessions are ended.
             host.Dispose();

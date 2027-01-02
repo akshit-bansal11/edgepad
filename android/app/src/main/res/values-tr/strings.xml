@@ -316,6 +316,7 @@
   <string name="licences_use_svg">Oynatıcı logolarını çizer</string>
   <string name="licences_use_zxing">QR kodunu okur</string>
   <string name="licences_use_camerax">Kamera</string>
+  <string name="licences_use_remote">Uzaktan bağlantı</string>
   <string name="about_sends">Bu telefon yalnızca github.com’a güncelleme denetimi ve indirmeyi seçtiğiniz bir güncellemeyi gönderir. Laptop uygulamasının nelere ve ne zaman eriştiği Edgepad’in kullandıkları bölümünde listelenir.</string>
   <string name="updates_install_failed">Güncelleme yüklenemedi. Sürüm sayfasından indirip elle yükleyin.</string>
   <string name="settings_version">Edgepad %1$s · protokol %2$d</string>
@@ -677,4 +678,15 @@
   <string name="save_access_refused">Android 9\'da dosya kaydetmek için depolama erişimine izin verin.</string>
   <string name="uses_perm_storage_title">Depolama (Android 9)</string>
   <string name="uses_perm_storage_body">Bilgisayarın gönderdiklerini, ekran görüntülerini, fotoğrafları ve kayıtları Downloads, Pictures ve Movies klasörlerine kaydeder. İlk kayıtta sorulur; Android 10 ve sonrası bunun için izin istemez.</string>
+
+  <!-- Remote access (direct) -->
+  <string name="remote_join_title">%1$s cihazına uzaktan erişilsin mi?</string>
+  <string name="remote_join_body">Bir sunucu cihazlarınızın ne zaman çevrimiçi olduğunu ve internet adreslerini öğrenir. Yaptığınız hiçbir şeyi göremez.</string>
+  <string name="remote_join_allow">İzin ver</string>
+  <string name="remote_from_away">Uzaktan</string>
+  <string name="link_notice_from_away">Uzaktan bağlı</string>
+  <string name="remote_no_direct_path">Bu ağdan doğrudan bağlantı kurulamadı. Başka bir ağ deneyin.</string>
+  <string name="remote_laptop_offline">Dizüstü bilgisayarınız çevrimiçi değil</string>
+  <string name="remote_metered_body">Video saatte yaklaşık 1,35 GB veri kullanır.</string>
+  <string name="remote_metered_continue">Devam et</string>
 </resources>

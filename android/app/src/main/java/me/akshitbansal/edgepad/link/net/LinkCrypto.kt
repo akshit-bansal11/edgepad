@@ -285,7 +285,7 @@ object LinkCrypto {
     }
 
     /** [value] as exactly 32 big-endian bytes; BigInteger adds a sign byte or drops leading zeros. */
-    private fun coordinate(value: BigInteger): ByteArray {
+    internal fun coordinate(value: BigInteger): ByteArray {
         val bytes = value.toByteArray()
         val out = ByteArray(COORDINATE_LENGTH)
         val n = minOf(bytes.size, COORDINATE_LENGTH)
