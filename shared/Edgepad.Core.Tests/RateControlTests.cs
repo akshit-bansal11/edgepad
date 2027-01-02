@@ -51,8 +51,8 @@ public sealed class RateControlTests
     {
         Seconds(1);
         Seconds(1, missed: 20);
-        Assert.Equal((60, 4_500_000), (rate.Fps, rate.Bitrate));
-        Seconds(1, missed: 20);
+        Assert.Equal((60, 9_000_000), (rate.Fps, rate.Bitrate));
+        Seconds(4, missed: 20);
         Assert.Equal(60, rate.Fps);
         Seconds(1, missed: 20);
         Assert.Equal(45, rate.Fps);

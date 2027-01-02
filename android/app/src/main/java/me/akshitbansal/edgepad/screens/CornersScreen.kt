@@ -26,7 +26,7 @@ import me.akshitbansal.edgepad.surface.Perimeter
  * meant finding the corner again.
  */
 object CornersScreen {
-    private const val ICON_DP = 20f
+    private const val ICON_DP = 28f
     private const val ICON_STROKE_DP = 1.5f
     private const val ICON_GAP_DP = 14f
 
@@ -90,19 +90,20 @@ object CornersScreen {
             }
         }
 
+        val dialLength = settings.dialLength
         for (corner in 0 until count) {
             if (corner > 0) corners.addView(ui.hairline(), LinearLayout.LayoutParams.MATCH_PARENT, ui.dp(Space.HAIR))
             val row =
                 row(ui, style, corner, kindName(ui, held(settings, split, corner))) {
                     if (picked != corner) {
                         picked = corner
-                        rows.forEachIndexed { i, each -> paint(ui, style, i, each, i == picked) }
+                        rows.forEachIndexed { i, each -> paint(ui, style, i, each, i == picked, dialLength) }
                         fillAssign()
                     }
                 }
             rows += row
             corners.addView(row.view)
-            paint(ui, style, corner, row, corner == picked)
+            paint(ui, style, corner, row, corner == picked, dialLength)
         }
         fillAssign()
         return ui.page(
@@ -167,42 +168,45 @@ object CornersScreen {
         corner: Int,
         row: Row,
         picked: Boolean,
+        dialLength: Float,
     ) {
         row.view.isSelected = picked
         row.view.stateDescriptionCompat = if (picked) ui.string(R.string.chosen) else null
         row.name.typeface = if (picked) Type.bold else Type.face
         row.value.setTextColor(if (picked) ui.palette.accent else ui.palette.dim)
-        row.icon.background = icon(ui, style, corner, picked)
+        row.icon.background = icon(ui, style, corner, picked, dialLength)
     }
 
-    /**
-     * A tiny phone outline with the stretch of edge where this row's dial sits in the accent; decoration beside the
-     * corner's name. A plain corner's dial sits in the half it inherits when the corners are split.
-     */
+    /** A tiny phone outline with the stretch where this row's dial really sits drawn in the accent. */
     private fun icon(
         ui: Ui,
         style: DialStyle,
-        corner: Int,
+        index: Int,
         picked: Boolean,
-    ): Drawable =
-        CornerMarker(
-            if (picked) ui.palette.ink else ui.palette.dim,
-            ui.palette.accent,
-            slotOf(style, corner),
-            ICON_STROKE_DP * ui.context.resources.displayMetrics.density,
-            ui.context.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE,
+        dialLength: Float,
+    ): Drawable {
+        val metrics = ui.context.resources.displayMetrics
+        val landscape = ui.context.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+        val shortDp = minOf(metrics.widthPixels, metrics.heightPixels) / metrics.density
+        val longDp = maxOf(metrics.widthPixels, metrics.heightPixels) / metrics.density
+        return CornerMarker(
+            outline = if (picked) ui.palette.ink else ui.palette.dim,
+            accent = ui.palette.accent,
+            corner = if (style == DialStyle.ALL) CornerSlots.corner(index) else index,
+            slot = slotOf(style, index),
+            stroke = ICON_STROKE_DP * metrics.density,
+            landscape = landscape,
+            screenWidthDp = if (landscape) longDp else shortDp,
+            screenHeightDp = if (landscape) shortDp else longDp,
+            halfLengthDp = dialLength,
         )
+    }
 
-    /** Which of the eight places row [index] stands for: its slot, or where [style] puts its corner's dial. */
+    /** Which slot row [index] stands for, or [me.akshitbansal.edgepad.surface.Dial.WHOLE] for a whole corner. */
     private fun slotOf(
         style: DialStyle,
         index: Int,
-    ): Int =
-        when (style) {
-            DialStyle.ALL -> index
-            DialStyle.CORNERS -> CornerSlots.inheritedSlot(index)
-            DialStyle.VERTICAL, DialStyle.HORIZONTAL -> style.slotFor(index)
-        }
+    ): Int = if (style == DialStyle.ALL) index else style.slotFor(index)
 
     /** The dial in row [index]: a corner's, or a slot's while the corners are split. */
     private fun held(

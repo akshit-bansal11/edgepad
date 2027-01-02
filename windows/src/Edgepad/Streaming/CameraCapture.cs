@@ -27,7 +27,7 @@ internal static class CameraChoice
     }
 
     /// <summary>
-    /// The largest format inside 1280x720 at 15 pictures a second or more, NV12 before others, then the rate nearest
+    /// The largest format inside 1920x1080 at 15 pictures a second or more, NV12 before others, then the rate nearest
     /// 30; with none inside, the smallest, which is scaled down. -1 for no formats.
     /// </summary>
     public static int Format(IReadOnlyList<CameraFormat> formats) =>
@@ -48,7 +48,7 @@ internal static class CameraChoice
         _ => MediaCode.Failed,
     };
 
-    private static bool Inside(CameraFormat f) => f.Width <= 1280 && f.Height <= 720;
+    private static bool Inside(CameraFormat f) => f.Width <= 1920 && f.Height <= 1080;
 
     private static int Area(CameraFormat f) => f.Width * f.Height;
 }

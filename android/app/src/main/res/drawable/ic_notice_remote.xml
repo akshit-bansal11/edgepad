@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- From the owner's icon library: remote-touch, solid rounded, 24 grid -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+  android:width="24dp"
+  android:height="24dp"
+  android:viewportWidth="24"
+  android:viewportHeight="24"
+  android:tint="#000000">
+  <path
+    android:fillColor="#FF000000"
+    android:fillType="evenOdd"
+    android:pathData="M7 5Q7 2 10 2L14 2Q17 2 17 5L17 19Q17 22 14 22L10 22Q7 22 7 19ZM9.15 7.25a2.85 2.85 0 1 0 5.7 0a2.85 2.85 0 1 0 -5.7 0ZM8.9 13.75a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0 -2.4 0ZM12.7 13.75a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0 -2.4 0ZM8.9 17.75a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0 -2.4 0ZM12.7 17.75a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0 -2.4 0Z" />
+  <path
+    android:fillColor="#00000000"
+    android:strokeColor="#FF000000"
+    android:strokeWidth="2"
+    android:strokeLineCap="round"
+    android:strokeLineJoin="round"
+    android:pathData="M7 5Q7 2 10 2L14 2Q17 2 17 5L17 19Q17 22 14 22L10 22Q7 22 7 19Z" />
+</vector>

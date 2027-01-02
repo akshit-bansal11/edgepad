@@ -21,7 +21,7 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 - **Turning clipboard sharing on or off on the laptop now reaches a linked phone at once** (Windows and Mac).
 
 - **Phone: a corner dial's number no longer runs into the top buttons** with tall dials or large text.
-- **Search all settings from any settings page**: every page of Settings has the search field, and a typing mistake no longer means no result.
+- **Search on every settings page**: it finds the settings of that page, a button beside the field switches it to all settings, and a typing mistake no longer means no result.
 - **Send to laptop in the phone's text selection menu**: select text in any app and send it, without opening Edgepad first.
 - **Send copied on the connection notification**: one tap sends the copied text or picture to the laptop, also with the phone's Share clipboard off, never one marked private.
 - **A tray switch, Let phones see this screen** (Windows), on by default. Stop on the laptop now ends only the view that is on; this switch is what lasts.
@@ -32,12 +32,12 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 - **Screen recording and screenshots from the phone's Capture page work on Windows 10**: Record starts and stops Windows' Game Bar on the window in front, saved in Videos\Captures, and Full screen is saved as a file (Win+PrtScn). Region only reaches the clipboard there, so it is sent with Share clipboard on, and the laptop says so when it is off.
 - **Notifications from the phone opens the action centre on Windows 10** (Win+A) instead of doing nothing.
 - **On Android 9 and 10 the phone asks its panel for the view's frame rate too**, as it does from Android 11.
-- **Mirror and Camera** are tiles on Controls. Camera takes a photo of the laptop's camera into Pictures/Edgepad and records it into Movies/Edgepad, without sound. The bar over the laptop's screen hides after 3 seconds; swipe down from the top to bring it back.
+- **Mirror and Camera** are tiles on Controls. Camera takes a photo of the laptop's camera into Pictures/Edgepad and records it into Movies/Edgepad, without sound. Mirror shows only the laptop's screen and Camera only its camera, and their buttons stay on the screen with a soft shadow behind them.
 - **The laptop can set the phone's media volume and brightness and open its notifications** while Control from the laptop is on. Brightness also needs Android's Modify system settings: press the laptop's brightness button and the phone shows a notification that opens it.
 - **A control bar on the phone's window** (Windows laptop): Back, Home, Recent apps, Notifications, the phone's volume and brightness, Screenshot and full screen (F11), with the speaker button at the far end.
 - **The phone's camera in a window** (Windows laptop): **Show phone camera** in the tray menu, with Photo, Record, Switch camera (back or front, for Edgepad Camera too) and full screen. Photos go to Pictures\Edgepad, recordings (no sound) to Videos\Edgepad.
 - **Sound both ways while a screen is shown** (Windows laptop): hear the laptop on the phone, its speakers muted meanwhile, or the phone in its window on the laptop, behind a speaker button. Off until you turn it on each time. On Android 14 and later the phone's sound is sent only when Control from the laptop is switched on, because only then does Android share the whole screen for certain; Android 13 and earlier always share the whole screen.
-- **A tighter Screen and Camera bar** on the phone, with a smooth switch between the two.
+- **Pinch to zoom in Mirror**, up to 5 times. While zoomed in, two fingers move the picture; otherwise they scroll.
 - **Small signs that something is happening**: the reconnecting page has a turning loader that only dims and brightens with animations removed, a capture button reads Sent, macros load as still tiles, and a first pairing shows a drawn tick.
 - **More device batteries on the phone, from a Windows laptop**: besides Bluetooth devices Windows keeps a level for, it lists connected USB and 2.4 GHz devices with a standard battery field, Bluetooth Low Energy devices and the Cosmic Byte Helios mouse. A device that does not tell its level is not listed.
 - **Screen views at 24 to 120 pictures a second, both ways.** **Flexible frame rate**, in the phone's Settings under Sharing, is on: the rate starts at 60, climbs on a good connection and drops on a poor one or a busy machine. Turn it off to hold one rate from 24 up to what the phone's screen does, at most 120. A view never goes above the screen it shows, and a still screen sends nothing. A hot phone, or one saving its battery, sends at most 30 of its own screen. A Windows laptop keeps the picture on the graphics card; where it cannot, it sends at most 30, and if that way once ends Edgepad it stays off until Edgepad or a graphics driver is updated. A Mac follows the same rules. A Linux laptop changes rate less often and does not measure its encoding time.
@@ -84,6 +84,8 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 - **The transfer card is only as tall as what it says**, with no empty rows, and the same space above and below (Windows, Mac and Linux).
 - **The transfer card names the file, then says what became of it**, and the name and buttons stay in one place while it runs (Windows, Mac and Linux).
 - **A finished send no longer offers "Open folder"**, which only opened the folder the file came from. A received file still does, directly under its name.
+- **A sharper Mirror and laptop camera** (Windows): the screen comes in up to 1080p and sharpens as soon as it stands still, and the camera comes in up to 1080p.
+- **New icons in the connection notification, for Mirror's phone button and for its speaker.**
 
 ### Fixed
 
@@ -144,6 +146,8 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 - **Phone: on a background of your own**, black or white text is picked by which reads better, the low-battery red suits the background, and a kept navigation bar takes the background's colour, black in blackout.
 - **Home-screen widgets follow the phone's light or dark theme**, not the app's, so their text and their card always match.
 - **Phone, light theme**: presses show on the laptop screen views, which are always dark, the splash screen takes the app's ground colour, and the system bar icons stay dark on the share and remote panels' light surfaces.
+- **Phone: the pictures on the Corners page show where each dial really lies**, in the shape of the phone's own screen.
+- **Phone: the sound device's name sits close to the volume number** instead of leaving a wide gap.
 
 ### Security
 

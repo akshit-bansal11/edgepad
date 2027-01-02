@@ -56,8 +56,8 @@ internal sealed class LaptopCameraStreamer(
     CancellationToken ended)
 {
     private const int Fps = 30;
-    private const int MaxWidth = 1280;
-    private const int MaxHeight = 720;
+    private const int MaxWidth = 1920;
+    private const int MaxHeight = 1080;
     private const int BlockedPollMs = 100;
     private const int AliveMs = 1000;
     private const int NoPictureMs = 5000;

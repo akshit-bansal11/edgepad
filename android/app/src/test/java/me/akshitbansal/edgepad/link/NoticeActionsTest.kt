@@ -45,14 +45,14 @@ class NoticeActionsTest {
     @Test
     fun playingShowsPause() {
         val playing = LinkNotice("Desk", 0, playing = "Song", isPlaying = true)
-        assertEquals(R.drawable.ic_pause, NoticeAction.PLAY_PAUSE.icon(playing))
+        assertEquals(R.drawable.ic_notice_pause, NoticeAction.PLAY_PAUSE.icon(playing))
         assertEquals(R.string.notice_pause, NoticeAction.PLAY_PAUSE.label(playing))
     }
 
     @Test
     fun pausedAndNothingPlayingShowPlay() {
         for (notice in listOf(LinkNotice("Desk", 0, playing = "Song"), LinkNotice("Desk", 0))) {
-            assertEquals(R.drawable.ic_media_play, NoticeAction.PLAY_PAUSE.icon(notice))
+            assertEquals(R.drawable.ic_notice_play, NoticeAction.PLAY_PAUSE.icon(notice))
             assertEquals(R.string.notice_play, NoticeAction.PLAY_PAUSE.label(notice))
         }
     }

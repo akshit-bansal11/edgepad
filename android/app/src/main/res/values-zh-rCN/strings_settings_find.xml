@@ -8,4 +8,11 @@
   <string name="profile_no_changes">无更改</string>
   <string name="profiles_empty_title">还没有配置文件</string>
   <string name="profiles_needs_master">需要打开上方的开关</string>
+  <string name="settings_search_scope_page">本页</string>
+  <string name="settings_search_scope_all">全部</string>
+  <string name="settings_search_scope_page_desc">正在搜索本页。点按可搜索所有设置。</string>
+  <string name="settings_search_scope_all_desc">正在搜索所有设置。点按可搜索本页。</string>
+  <plurals name="settings_search_in_all">
+    <item quantity="other">所有设置中有 %1$d 条结果</item>
+  </plurals>
 </resources>

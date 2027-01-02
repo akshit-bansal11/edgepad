@@ -18,8 +18,6 @@
     <string name="screen_ask_title">Показать экран этого телефона на %1$s?</string>
     <string name="screen_show">Показать</string>
     <string name="screen_dont_show">Не показывать</string>
-    <string name="display_screen_tab">Экран</string>
-    <string name="display_camera_tab">Камера</string>
     <string name="camera_remote_stopped">Остановлена на ноутбуке. Нажмите «Камера», чтобы увидеть её снова.</string>
     <string name="camera_remote_off">Камера на ноутбуке выключена. Включите её в Edgepad на ноутбуке и переподключите этот телефон.</string>
     <string name="camera_remote_busy">Камера ноутбука занята</string>

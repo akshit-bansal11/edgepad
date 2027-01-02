@@ -8,4 +8,16 @@
   <string name="profile_no_changes">بلا تغييرات</string>
   <string name="profiles_empty_title">لا توجد ملفات تعريف بعد</string>
   <string name="profiles_needs_master">يحتاج إلى المفتاح أعلاه</string>
+  <string name="settings_search_scope_page">هذه الصفحة</string>
+  <string name="settings_search_scope_all">الكل</string>
+  <string name="settings_search_scope_page_desc">يجري البحث في هذه الصفحة. انقر للبحث في كل الإعدادات.</string>
+  <string name="settings_search_scope_all_desc">يجري البحث في كل الإعدادات. انقر للبحث في هذه الصفحة.</string>
+  <plurals name="settings_search_in_all">
+    <item quantity="zero">لا نتائج في كل الإعدادات</item>
+    <item quantity="one">نتيجة واحدة في كل الإعدادات</item>
+    <item quantity="two">نتيجتان في كل الإعدادات</item>
+    <item quantity="few">%1$d نتائج في كل الإعدادات</item>
+    <item quantity="many">%1$d نتيجة في كل الإعدادات</item>
+    <item quantity="other">%1$d نتيجة في كل الإعدادات</item>
+  </plurals>
 </resources>

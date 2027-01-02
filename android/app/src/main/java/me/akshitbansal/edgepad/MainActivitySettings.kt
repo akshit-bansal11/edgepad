@@ -185,23 +185,36 @@ private fun MainActivity.settingsSearch(
                 SettingsSearch.Entry(def, settingName(def), words.joinToString(" ") { ui.string(it) })
             }.also { index = it }
 
-    fun results(query: String): List<View> =
-        SettingsSearch.find(query, entries()).mapNotNull { def ->
-            val control = built.getOrPut(def) { settingView(def, hooks) } ?: return@mapNotNull null
-            (control.parent as? ViewGroup)?.removeView(control)
-            resultCard(def, control)
-        }
+    fun results(
+        query: String,
+        all: Boolean = state.all,
+    ): List<View> =
+        SettingsSearch
+            .find(query, SettingsSearch.scoped(entries(), page, all) { it.page })
+            .mapNotNull { def ->
+                val control = built.getOrPut(def) { settingView(def, hooks) } ?: return@mapNotNull null
+                (control.parent as? ViewGroup)?.removeView(control)
+                resultCard(def, control)
+            }
 
     return SettingsScreen.Search(
         state.query,
         onQuery = { state.query = it },
-        results = ::results,
+        results = { results(it) },
         left = state.left,
         onLeft = { state.left = it },
         onCleared = {
             if (page != null && built.keys.any { it.page == page }) onStale(page)
             built.clear()
         },
+        scope =
+            page?.let {
+                SettingsScreen.Scope(
+                    all = state.all,
+                    onAll = { state.all = it },
+                    inAll = { query -> results(query, all = true).size },
+                )
+            },
     )
 }
 

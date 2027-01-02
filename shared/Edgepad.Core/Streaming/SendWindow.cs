@@ -7,9 +7,9 @@ namespace Edgepad.Streaming;
 internal sealed class SendWindow
 {
     public const int Size = 3;
-    public const int StartBitrate = 6_000_000;
+    public const int StartBitrate = 12_000_000;
     public const int MinBitrate = 1_500_000;
-    public const int MaxBitrate = 12_000_000;
+    public const int MaxBitrate = 20_000_000;
 
     private const long Period = 2000;
     private const long FullLimit = Period / 4;

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- From the owner's icon library: clipboard-send, solid rounded, 24 grid -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+  android:width="24dp"
+  android:height="24dp"
+  android:viewportWidth="24"
+  android:viewportHeight="24"
+  android:tint="#000000">
+  <path
+    android:fillColor="#FF000000"
+    android:fillType="evenOdd"
+    android:pathData="M5 3.25A2.5 2.5 0 0 0 2.5 5.75V19.25A3.5 3.5 0 0 0 6 22.75H13A3.5 3.5 0 0 0 16.5 19.25V15.5H10.5A2.5 2.5 0 0 1 10.5 10.5H16.5V5.75A2.5 2.5 0 0 0 14 3.25V7A1.5 1.5 0 0 1 12.5 8.5H6.5A1.5 1.5 0 0 1 5 7Z" />
+  <path
+    android:fillColor="#FF000000"
+    android:fillType="evenOdd"
+    android:strokeColor="#FF000000"
+    android:strokeWidth="2"
+    android:strokeLineCap="round"
+    android:strokeLineJoin="round"
+    android:pathData="M7.25 3.5Q7.25 2 8.75 2L10.25 2Q11.75 2 11.75 3.5L11.75 4.75Q11.75 6.25 10.25 6.25L8.75 6.25Q7.25 6.25 7.25 4.75Z" />
+  <path
+    android:fillColor="#00000000"
+    android:strokeColor="#FF000000"
+    android:strokeWidth="2.4"
+    android:strokeLineCap="round"
+    android:strokeLineJoin="round"
+    android:pathData="M10.5 13L21.75 13M18.5 9.75L21.043 12.293Q21.75 13 21.043 13.707L18.5 16.25" />
+</vector>

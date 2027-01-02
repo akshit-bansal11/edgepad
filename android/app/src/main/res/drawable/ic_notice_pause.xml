@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- From the owner's icon library: pause, solid rounded, 24 grid -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+  android:width="24dp"
+  android:height="24dp"
+  android:viewportWidth="24"
+  android:viewportHeight="24"
+  android:tint="#000000">
+  <path
+    android:fillColor="#FF000000"
+    android:fillType="evenOdd"
+    android:strokeColor="#FF000000"
+    android:strokeWidth="2"
+    android:strokeLineCap="round"
+    android:strokeLineJoin="round"
+    android:pathData="M6 5.75Q6 4.5 7.25 4.5L8.25 4.5Q9.5 4.5 9.5 5.75L9.5 18.25Q9.5 19.5 8.25 19.5L7.25 19.5Q6 19.5 6 18.25Z" />
+  <path
+    android:fillColor="#FF000000"
+    android:fillType="evenOdd"
+    android:strokeColor="#FF000000"
+    android:strokeWidth="2"
+    android:strokeLineCap="round"
+    android:strokeLineJoin="round"
+    android:pathData="M14.5 5.75Q14.5 4.5 15.75 4.5L16.75 4.5Q18 4.5 18 5.75L18 18.25Q18 19.5 16.75 19.5L15.75 19.5Q14.5 19.5 14.5 18.25Z" />
+</vector>

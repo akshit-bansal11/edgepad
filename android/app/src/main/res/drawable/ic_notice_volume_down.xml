@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- From the owner's icon library: volume-down, solid rounded, 24 grid -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+  android:width="24dp"
+  android:height="24dp"
+  android:viewportWidth="24"
+  android:viewportHeight="24"
+  android:tint="#000000">
+  <path
+    android:fillColor="#FF000000"
+    android:fillType="evenOdd"
+    android:strokeColor="#FF000000"
+    android:strokeWidth="2"
+    android:strokeLineCap="round"
+    android:strokeLineJoin="round"
+    android:pathData="M2.75 9.75Q2.75 9 3.5 9L5.25 9Q6 9 6 9.75L6 14.25Q6 15 5.25 15L3.5 15Q2.75 15 2.75 14.25Z" />
+  <path
+    android:fillColor="#FF000000"
+    android:fillType="evenOdd"
+    android:strokeColor="#FF000000"
+    android:strokeWidth="2"
+    android:strokeLineCap="round"
+    android:strokeLineJoin="round"
+    android:pathData="M6 9L11.25 4.5Q12.5 3.5 13 5Q14.5 12 13 19Q12.5 20.5 11.25 19.5L6 15Z" />
+  <path
+    android:fillColor="#00000000"
+    android:strokeColor="#FF000000"
+    android:strokeWidth="2.6"
+    android:strokeLineCap="round"
+    android:strokeLineJoin="round"
+    android:pathData="M17 12L22 12" />
+</vector>

@@ -8,4 +8,12 @@
   <string name="profile_no_changes">Değişiklik yok</string>
   <string name="profiles_empty_title">Henüz profil yok</string>
   <string name="profiles_needs_master">Yukarıdaki anahtar gerekir</string>
+  <string name="settings_search_scope_page">Bu sayfa</string>
+  <string name="settings_search_scope_all">Tümü</string>
+  <string name="settings_search_scope_page_desc">Bu sayfada aranıyor. Tüm ayarlarda aramak için dokunun.</string>
+  <string name="settings_search_scope_all_desc">Tüm ayarlarda aranıyor. Bu sayfada aramak için dokunun.</string>
+  <plurals name="settings_search_in_all">
+    <item quantity="one">Tüm ayarlar içinde %1$d sonuç</item>
+    <item quantity="other">Tüm ayarlar içinde %1$d sonuç</item>
+  </plurals>
 </resources>

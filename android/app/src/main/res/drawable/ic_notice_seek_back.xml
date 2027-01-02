@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- From the owner's icon library: seek-back, solid rounded, 24 grid -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+  android:width="24dp"
+  android:height="24dp"
+  android:viewportWidth="24"
+  android:viewportHeight="24"
+  android:tint="#000000">
+  <path
+    android:fillColor="#00000000"
+    android:strokeColor="#FF000000"
+    android:strokeWidth="2.25"
+    android:strokeLineCap="round"
+    android:strokeLineJoin="round"
+    android:pathData="M12 4A8.5 8.5 0 1 1 4.64 8.25" />
+  <path
+    android:fillColor="#FF000000"
+    android:fillType="evenOdd"
+    android:pathData="M8.156 4.364Q7.5 4 8.156 3.636L11.344 1.864Q12 1.5 12 2.25L12 5.75Q12 6.5 11.344 6.136Z" />
+  <path
+    android:fillColor="#FF000000"
+    android:fillType="evenOdd"
+    android:pathData="M15.5 10.75Q15.5 10.25 15.093 10.541L12.407 12.459Q12 12.75 12.407 13.041L15.093 14.959Q15.5 15.25 15.5 14.75Z" />
+  <path
+    android:fillColor="#FF000000"
+    android:fillType="evenOdd"
+    android:pathData="M11.5 10.75Q11.5 10.25 11.093 10.541L8.407 12.459Q8 12.75 8.407 13.041L11.093 14.959Q11.5 15.25 11.5 14.75Z" />
+</vector>
