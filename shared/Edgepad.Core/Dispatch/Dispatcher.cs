@@ -388,7 +388,7 @@ internal sealed class Dispatcher(IPlatform platform, IMacroRunner macros)
         FileResult r => Capture?.Take(r) ?? false,
         BlobBegin b => TakeBlob(b),
         BlobChunk c => notificationBlob ? Notifications.Take(c) : Clipboard?.Take(c) ?? false,
-        BlobEnd e => notificationBlob ? EndNotification(e) : Clipboard?.Take(e) ?? false,
+        BlobEnd e => notificationBlob ? EndNotification(e) : !platform.PromptOpen && (Clipboard?.Take(e) ?? false),
         XferBegin x => Transfers?.Take(x) ?? false,
         XferChunk x => Transfers?.Take(x) ?? false,
         XferEnd x => Transfers?.Take(x) ?? false,
@@ -405,13 +405,13 @@ internal sealed class Dispatcher(IPlatform platform, IMacroRunner macros)
             && PhoneNotification.TryDecode(notificationLabel, data, out var notification)
             && Do(() => show(notification)));
 
-    /// <summary>A new blob ends any notification blob in progress, as <see cref="BlobReceiver"/> does; BLOB 9 goes apart from the clipboard.</summary>
+    /// <summary>A new blob ends any notification blob in progress, as <see cref="BlobReceiver"/> does; BLOB 9 goes apart from the clipboard. While a question that gives rights is on screen, the clipboard stays as it is.</summary>
     private bool TakeBlob(BlobBegin begin)
     {
         notifications?.Reset();
         notificationBlob = begin.Kind == (byte)BlobKind.PhoneNotification;
         notificationLabel = notificationBlob ? begin.Label : "";
-        return notificationBlob ? Notifications.Take(begin) : Clipboard?.Take(begin) ?? false;
+        return notificationBlob ? Notifications.Take(begin) : !platform.PromptOpen && (Clipboard?.Take(begin) ?? false);
     }
 
     private bool EndNotification(BlobEnd end)

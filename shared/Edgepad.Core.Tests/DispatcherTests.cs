@@ -249,6 +249,62 @@ public sealed class DispatcherTests : IDisposable
     }
 
     [Fact]
+    public void ABlobLeavesTheClipboardAloneWhileAPromptIsOpen()
+    {
+        var surface = new FakeClipboard();
+        var token = TestContext.Current.CancellationToken;
+        dispatcher.Clipboard = new ClipboardSync(
+            surface,
+            new BlobSender(_ => { }, LinkKind.Bluetooth, () => 0, token),
+            () => true,
+            token,
+            later: (_, work) => work());
+        var data = "hi"u8.ToArray();
+        dispatcher.Handle(new SetValue((byte)ControlId.Clipboard, 1));
+
+        platform.PromptOpen = true;
+        dispatcher.Handle(new BlobBegin((byte)BlobKind.ClipText, (uint)data.Length, ""));
+        dispatcher.Handle(new BlobChunk(0, data));
+        dispatcher.Handle(new BlobEnd(SHA256.HashData(data)));
+        Assert.Empty(surface.Writes);
+
+        // One that began before the prompt does not land under it either.
+        platform.PromptOpen = false;
+        dispatcher.Handle(new BlobBegin((byte)BlobKind.ClipText, (uint)data.Length, ""));
+        dispatcher.Handle(new BlobChunk(0, data));
+        platform.PromptOpen = true;
+        dispatcher.Handle(new BlobEnd(SHA256.HashData(data)));
+        Assert.Empty(surface.Writes);
+    }
+
+    [Fact]
+    public void ABlobOnItsWayToTheClipboardIsDroppedWhenAPromptOpens()
+    {
+        var surface = new FakeClipboard();
+        var token = TestContext.Current.CancellationToken;
+        Action write = () => { };
+        dispatcher.Clipboard = new ClipboardSync(
+            surface,
+            new BlobSender(_ => { }, LinkKind.Bluetooth, () => 0, token),
+            () => true,
+            token,
+            later: (_, work) => write = work)
+        {
+            Held = () => platform.PromptOpen,
+        };
+        var data = "hi"u8.ToArray();
+        dispatcher.Handle(new SetValue((byte)ControlId.Clipboard, 1));
+        dispatcher.Handle(new BlobBegin((byte)BlobKind.ClipText, (uint)data.Length, ""));
+        dispatcher.Handle(new BlobChunk(0, data));
+        dispatcher.Handle(new BlobEnd(SHA256.HashData(data)));
+
+        platform.PromptOpen = true;
+        write();
+
+        Assert.Empty(surface.Writes);
+    }
+
+    [Fact]
     public void AScreenPictureIsTakenOnlyWhileAnnotateIsOpen()
     {
         var peeks = 0;
@@ -932,6 +988,8 @@ public sealed class DispatcherTests : IDisposable
     private sealed class RecordingPlatform : IPlatform
     {
         public bool InputHeld { get; set; }
+
+        public bool PromptOpen { get; set; }
 
         public List<string> Calls { get; } = [];
 

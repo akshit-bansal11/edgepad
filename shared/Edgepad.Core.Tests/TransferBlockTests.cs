@@ -215,6 +215,17 @@ public sealed class TransferBlockTests : IDisposable
     }
 
     [Fact]
+    public void TwoFoldersShareAVolumeOnlyOnOneMount()
+    {
+        var s = Path.DirectorySeparatorChar;
+        string[] roots = [$"{s}", $"{s}home"];
+
+        Assert.True(TransferReceiver.SameVolume($"{s}home{s}a", $"{s}home{s}b", roots));
+        Assert.False(TransferReceiver.SameVolume($"{s}home{s}a", $"{s}var{s}b", roots));
+        Assert.False(TransferReceiver.SameVolume($"{s}home{s}a", $"{s}home{s}b", []));
+    }
+
+    [Fact]
     public void AFat32VolumeRefusesAFileOfFourGib()
     {
         receiver.Dispose();

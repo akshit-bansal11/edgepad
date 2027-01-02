@@ -107,11 +107,14 @@ final class BlobTests: XCTestCase {
         return sender
     }
 
+    private let prompts = PromptGate()
+
     private func syncOver(_ sender: BlobSender) -> ClipboardSync {
         ClipboardSync(
             surface: surface,
             sender: sender,
             allowed: { [unowned self] in self.toggle },
+            prompts: prompts,
             clock: { [unowned self] in self.now },
             schedule: { [unowned self] _, work in self.pending.append(work) }
         )
@@ -578,6 +581,20 @@ final class BlobTests: XCTestCase {
         XCTAssertFalse(sync.take(kind: 0, size: 1, label: ""))
 
         XCTAssertTrue(wire.isEmpty)
+        XCTAssertTrue(surface.writes.isEmpty)
+    }
+
+    func testNothingIsWrittenWhileAQuestionIsOpen() {
+        _ = sync.setShared(1)
+        let hold = prompts.hold()
+        XCTAssertTrue(sync.take(kind: 0, size: UInt32(BlobTests.a.count), label: ""))
+        XCTAssertTrue(sync.take(seq: 0, data: BlobTests.a))
+        XCTAssertTrue(sync.take(sha256: BlobTests.hash(BlobTests.a)))
+        settle()
+        XCTAssertTrue(surface.writes.isEmpty)
+
+        hold.close()
+        settle()
         XCTAssertTrue(surface.writes.isEmpty)
     }
 
