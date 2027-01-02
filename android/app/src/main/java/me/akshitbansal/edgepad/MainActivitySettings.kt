@@ -128,6 +128,7 @@ internal fun MainActivity.settingsRoot(): View {
         manager.laptops.filter { it.connected }.map {
             SettingsScreen.Linked(it.id, it.name, it.kind, it.rtt.median())
         }
+
     fun groupRun(
         label: String?,
         rows: List<() -> View?>,
