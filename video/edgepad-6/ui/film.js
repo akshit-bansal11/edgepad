@@ -60,8 +60,16 @@
     // a waving hand
     ctx.fillStyle = '#C9CBD1';
     ctx.beginPath();
-    ctx.arc(880 + Math.sin(s * 7) * 40, 360 + Math.abs(Math.cos(s * 7)) * 14, 42, 0, PI * 2);
+    const hx = 850 + Math.sin(s * 7) * 40, hy = 330 + Math.abs(Math.cos(s * 7)) * 14;
+    ctx.arc(hx, hy, 36, 0, PI * 2);
     ctx.fill();
+    ctx.strokeStyle = '#C9CBD1';
+    ctx.lineWidth = 34;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(750, 520);
+    ctx.quadraticCurveTo(850, 500, hx, hy);
+    ctx.stroke();
     ctx.fillStyle = '#C9CBD1';
     ctx.beginPath();
     ctx.arc(640, 330 + bob, 80, 0, PI * 2);
@@ -166,7 +174,7 @@
   const FULL = [-100, -100, W + 100, H + 100];
   const close = (s, c) => {
     if (!TALL) return s;
-    const k = 776 / c[2], top = 1335 - (c[3] * k) / 2;
+    const k = 776 / c[2], top = 1596 - c[3] * k;
     return { ...s, ph: [152 - c[0] * k + 400 * k, top - c[1] * k + 180 * k, 824 * k], clip: [152, top, 928, top + c[3] * k] };
   };
 
@@ -198,6 +206,7 @@
   // the arc from the phone to the laptop: upright it bows out to the right of both, clear of the close-up
   const link = (l, on, to, bulge) =>
     TALL ? bridge([862, l.clip ? l.clip[1] + 4 : onPhone(l.ph, 400, 0)[1]], onLap(l.lap, 1180, 560), 0.22) : bridge(onPhone(l.ph, ...on), onLap(l.lap, ...to), bulge);
+  const OUTLINE = [200, 1120, 880, 1480];
   const VOLS = [32, 40, 48, 54, 60, 66, 72, 76];
   const volAt = (lb) => VOLS[clamp(Math.floor((lb - 0.5) * 2), 0, VOLS.length - 1)];
   const MEDIA = (lb, from) => ({ a: 1, playing: lb >= from, time: lb >= from ? `3:${String(12 + Math.floor((lb - from) * B)).padStart(2, '0')}` : '3:12' });
@@ -214,7 +223,7 @@
       arc: (l, c) => four([cornerDial(l.ph, 'tl', 0.27, { rot: c.lb * 0.125 })]),
     },
     volume: {
-      at: () => close(PHONE(), [0, 0, 400, 270]),
+      at: () => close(PHONE(), [0, 0, 420, 240]),
       phone: (ctx, c) => EP6.surface(ctx, { vol: volAt(c.lb), armed: 'VOL', finger: [46, lerp(112, 30, seg(c.lb, 0.5, 4.5))], media: MEDIA(c.lb, 0) }),
       laptop: (ctx, c) => {
         lap(ctx, 'video', c.s, { pos: 0.3 + c.s * 0.02 });
@@ -292,7 +301,7 @@
       },
     },
     stats: {
-      at: () => close(STD(), [480, 70, 320, 270]),
+      at: () => close(STD(), [440, 80, 360, 210]),
       phone: (ctx, c) => EP6.surface(ctx, { stats: 0.001 + ease(c.lb / 4), vol: 76 }),
       laptop: (ctx, c) => lap(ctx, 'editor', c.s, {}),
       arc: (l, c) => {
@@ -413,12 +422,31 @@
       arc: (l, c) => [cornerDial(l.ph, 'tl', 0.24, { rot: c.lb * 0.25 }), cornerDial(l.ph2, 'br', 0.24, { rot: -c.lb * 0.25 })].concat(four([ring(0, 0, 1, 1)]).slice(2).map((a) => ({ ...a, o: 0 }))),
     },
     dials: {
-      at: () => ({ ph: L([540, 1060, 776], [960, 660, 1300]) }),
+      at: () => ({ ph: L([540, 820, 776], [960, 660, 1300]) }),
       phone: (ctx, c) => {
         const style = clamp(Math.floor(c.lb / 2), 0, 3);
         EP6.corners(ctx, { style, slide: style - (style ? 1 - ease((c.lb - style * 2) / 0.25) : 0) });
       },
-      arc: (l, c) => outward(l.ph, 0.14, { w: 8, rot: c.lb * 0.125 }),
+      arc: (l, c) => {
+        if (!TALL) return outward(l.ph, 0.14, { w: 8, rot: c.lb * 0.125 });
+        // upright: the four dials on a large outline of the phone, where each style puts them
+        const style = clamp(Math.floor(c.lb / 2), 0, 3);
+        const [x0, y0, x1, y1] = OUTLINE;
+        const corners = [[x0, y0, 'tl'], [x1, y0, 'tr'], [x1, y1, 'br'], [x0, y1, 'bl']];
+        if (style === 0 || style === 3) return corners.map(([x, y, q]) => dial(x, y, style ? 130 : 96, q, { w: 16, tk: style ? 1 : 0, rot: c.lb * 0.125 }));
+        return corners.map(([x, y], i) => {
+          const sx = i === 0 || i === 3 ? 1 : -1, sy = i < 2 ? 1 : -1;
+          return style === 1 ? bridge([x, y + sy * 30], [x, y + sy * 180], 0.05, { w: 18 }) : bridge([x + sx * 30, y], [x + sx * 250, y], 0.05, { w: 18 });
+        });
+      },
+      over: (ctx) => {
+        if (!TALL) return;
+        const [x0, y0, x1, y1] = OUTLINE;
+        rr(ctx, x0 - 16, y0 - 16, x1 - x0 + 32, y1 - y0 + 32, 70);
+        ctx.strokeStyle = '#4A4E59';
+        ctx.lineWidth = 4;
+        ctx.stroke();
+      },
     },
     end: {
       at: () => ({}),
@@ -427,7 +455,7 @@
         const k = m.size / 1024;
         // the dial becomes the mark; two large ones keep turning at the corners of the frame
         const far = { o: 0.3, w: 16, rot: c.lb * 0.2 };
-        return four([dial(m.x + 881.8 * k, m.y + 881.8 * k, 288 * k, 'br', { w: 88 * k, t0: 1.47, t1: 2.28 }), dial(0, H, H * 0.22, 'tr', { ...far, a0: -PI / 2, a1: 0 }), dial(W, 0, H * 0.22, 'bl', far)]);
+        return four([dial(m.x + 881.8 * k, m.y + 881.8 * k, 288 * k, 'br', { w: 88 * k, t0: 1.47, t1: 2.28 }), dial(0, H, H * 0.12, 'tr', { ...far, a0: -PI / 2, a1: 0 }), dial(W, 0, H * 0.12, 'bl', far)]);
       },
       over: (ctx, c) => {
         const m = markBox();
