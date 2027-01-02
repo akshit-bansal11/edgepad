@@ -321,7 +321,7 @@ internal sealed partial class RemoteHost
     }
 
     // Owns one connection loop's CancellationTokenSource and disposes it only after the loop finishes.
-    private sealed class RunHandle
+    private sealed class RunHandle : IDisposable
     {
         private readonly CancellationTokenSource cts = new();
         private readonly Lock sync = new();
@@ -340,7 +340,7 @@ internal sealed partial class RemoteHost
             }
         }
 
-        public void Finish()
+        public void Dispose()
         {
             lock (sync)
             {

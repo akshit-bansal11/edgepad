@@ -320,7 +320,7 @@ internal sealed partial class TrayContext
             relayAddress: () => relay?.AddressText ?? "",
             takesGuest: () => guestSetting.Enabled,
             remoteJoin: remoteServer is not null ? linkId => remote?.JoinMessage(linkId) : null,
-            remoteJoined: remoteServer is not null ? (linkId, payload) => { _ = remote?.HandleJoined(linkId, payload); } : null);
+            remoteJoined: remoteServer is not null ? (linkId, payload) => remote?.HandleJoined(linkId, payload) : null);
         AskNotificationAccessAtStart();
 
         // A paused batch held between files would wait out its cap when the phone is gone; ending it is what the session ending does.

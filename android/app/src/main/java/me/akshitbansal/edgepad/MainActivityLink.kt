@@ -599,13 +599,9 @@ internal fun MainActivity.linkRoundTrip(laptop: Laptop) {
 internal fun transports(app: Context): (Target, Transport) -> LinkTransport {
     val keys by lazy { LinkKeys.open(app) }
     // Nothing of RemoteDialer or the native library is allocated while remote access is off.
-    val remote: (ByteArray) -> RelayDial? =
-        if (app.resources.getBoolean(R.bool.remote_enabled)) {
-            val dialer by lazy { RemoteDialer.create(keys) }
-            { id -> dialer.dial(id) }
-        } else {
-            { null }
-        }
+    val away = app.resources.getBoolean(R.bool.remote_enabled)
+    val dialer by lazy { RemoteDialer.create(keys) }
+    val remote: (ByteArray) -> RelayDial? = { id -> if (away) dialer.dial(id) else null }
     return { target, kind ->
         when (target) {
             is Target.Bluetooth -> {

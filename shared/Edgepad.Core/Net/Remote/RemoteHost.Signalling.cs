@@ -143,7 +143,7 @@ internal sealed partial class RemoteHost
         }
         finally
         {
-            handle.Finish();
+            handle.Dispose();
         }
     }
 

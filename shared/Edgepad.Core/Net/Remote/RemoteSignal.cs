@@ -152,7 +152,7 @@ internal sealed class RemoteSignal : IDisposable
                 var result = await socket.ReceiveAsync(receiveBuffer.AsMemory(total), cancellationToken).ConfigureAwait(false);
                 if (result.MessageType == WebSocketMessageType.Close)
                 {
-                    if (result.CloseStatus is { } status)
+                    if (socket.CloseStatus is { } status)
                     {
                         Volatile.Write(ref closeStatus, (int)status);
                     }
@@ -425,7 +425,7 @@ internal sealed class RemoteSignal : IDisposable
         var sid = sidEl.GetString();
         var body = bodyEl.GetString();
         return RemoteCrypto.IsId(from) && RemoteCrypto.IsId(sid) && IsBody(body)
-            ? new SignalMsg(from!, sid!, body)
+            ? new SignalMsg(from!, sid!, body!)
             : null;
     }
 

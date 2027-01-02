@@ -109,7 +109,7 @@ jobs:
               echo "::error::$so has a segment not aligned to 16 KB"
               exit 1
             fi
-            if nm -D --defined-only "$so" | awk '{print $3}' | grep -v '^ep_'; then
+            if nm -D --defined-only "$so" | awk '{print $3}' | grep -vE '^(ep_|Java_me_akshitbansal_edgepad_link_net_Rtc_)'; then
               echo "::error::$so exports more than the shim"
               exit 1
             fi

@@ -9,7 +9,10 @@ type Frame = { t: string; code?: string; dev?: string; nonce?: string; [key: str
 type Device = { dev: string; pk: string; key: CryptoKey };
 
 const b64 = (bytes: ArrayBuffer | Uint8Array) =>
-  btoa(String.fromCharCode(...new Uint8Array(bytes))).replaceAll("+", "-").replaceAll("/", "_").replaceAll("=", "");
+  btoa(String.fromCharCode(...new Uint8Array(bytes)))
+    .replaceAll("+", "-")
+    .replaceAll("/", "_")
+    .replaceAll("=", "");
 
 const hex = () => crypto.randomUUID().replaceAll("-", "");
 
