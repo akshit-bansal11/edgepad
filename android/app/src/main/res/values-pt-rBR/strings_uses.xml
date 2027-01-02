@@ -57,7 +57,7 @@
     <item>Notificações, Modo desenvolvedor, onde as capturas são salvas, tamanho e cor da caneta, e se o app em primeiro plano deve ser informado.</item>
     <item>Um ID diferente para cada notebook, então parear de novo substitui o pareamento antigo.</item>
     <item>O nome do app, o título e um texto curto das notificações novas, somente se você ativar Enviar notificações do celular para o notebook e a chave do notebook também estiver ativada. Nunca salvos nem registrados.</item>
-    <item>Vídeo da tela, só durante um compartilhamento que você permitiu, ou da câmera, só para um notebook que você permitiu. Por Wi-Fi ou USB (ou seu retransmissor), nunca por Bluetooth. Não é gravado nem armazenado.</item>
+    <item>Vídeo da tela, só durante um compartilhamento que você permitiu, ou da câmera, só para um notebook que você permitiu. Por Wi-Fi ou USB, nunca por Bluetooth. Não é gravado nem armazenado.</item>
   </string-array>
   <string-array name="uses_in_keys">
     <item>O que o notebook está fazendo</item>
@@ -75,7 +75,7 @@
     <item>Texto ou imagem copiados, se o compartilhamento da área de transferência estiver ativo, e as notificações do notebook (app, título, texto curto) se as duas chaves de notificação estiverem ativas. Nunca registrado.</item>
     <item>Enquanto uma página do painel está aberta: carga do computador e uso do disco, nomes e estados de sessões de IA, e uso e limites de IA.</item>
     <item>As velocidades de download e upload e o atraso de um teste que o notebook faz só quando você toca em Testar velocidade.</item>
-    <item>Vídeo, só enquanto você o vê no celular; a câmera só enquanto a chave do dono estiver ligada. Por Wi-Fi ou USB (ou seu retransmissor), nunca por Bluetooth. Não é gravado nem armazenado.</item>
+    <item>Vídeo, só enquanto você o vê no celular; a câmera só enquanto a chave do dono estiver ligada. Por Wi-Fi ou USB, nunca por Bluetooth. Não é gravado nem armazenado.</item>
   </string-array>
   <string name="uses_local_key">Dados deste próprio celular</string>
   <string name="uses_local_value">Os dados de bateria, memória, armazenamento e conexão na página Sistema são lidos neste celular, somente enquanto essa página estiver aberta, e nunca são enviados a lugar algum.</string>

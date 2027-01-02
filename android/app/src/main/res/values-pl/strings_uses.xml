@@ -57,7 +57,7 @@
     <item>Powiadomienia, Tryb programisty, miejsce zapisu nagrań, rozmiar i kolor pisaka oraz to, czy aplikacja ma być zgłaszana jako otwarta.</item>
     <item>Inny identyfikator dla każdego laptopa, więc ponowne parowanie zastępuje stare.</item>
     <item>Nazwa aplikacji, tytuł i krótki tekst nowych powiadomień, tylko gdy włączysz Wysyłaj powiadomienia z telefonu do laptopa i przełącznik na laptopie też jest włączony. Nigdy nie są zapisywane ani logowane.</item>
-    <item>Obraz z ekranu, tylko podczas udostępniania, na które pozwalasz, lub z aparatu, tylko dla laptopa, któremu pozwalasz. Przez Wi-Fi lub USB (albo Twój przekaźnik), nigdy przez Bluetooth. Nie jest nagrywany ani przechowywany.</item>
+    <item>Obraz z ekranu, tylko podczas udostępniania, na które pozwalasz, lub z aparatu, tylko dla laptopa, któremu pozwalasz. Przez Wi-Fi lub USB, nigdy przez Bluetooth. Nie jest nagrywany ani przechowywany.</item>
   </string-array>
   <string-array name="uses_in_keys">
     <item>Co robi laptop</item>
@@ -75,7 +75,7 @@
     <item>Skopiowany tekst lub obraz, gdy udostępnianie schowka jest włączone, oraz powiadomienia laptopa (aplikacja, tytuł, krótki tekst), gdy włączone są oba przełączniki powiadomień. Nigdy nie są zapisywane w dzienniku.</item>
     <item>Gdy otwarta jest strona dashboardu: obciążenie komputera i użycie dysku, nazwy i stany sesji AI oraz użycie i limity AI.</item>
     <item>Prędkość pobierania i wysyłania oraz opóźnienie z testu, który laptop uruchamia tylko po dotknięciu Testuj prędkość.</item>
-    <item>Obraz, tylko gdy oglądasz go na telefonie; kamera tylko wtedy, gdy przełącznik jej właściciela jest włączony. Przez Wi-Fi lub USB (albo Twój przekaźnik), nigdy przez Bluetooth. Nie jest nagrywany ani przechowywany.</item>
+    <item>Obraz, tylko gdy oglądasz go na telefonie; kamera tylko wtedy, gdy przełącznik jej właściciela jest włączony. Przez Wi-Fi lub USB, nigdy przez Bluetooth. Nie jest nagrywany ani przechowywany.</item>
   </string-array>
   <string name="uses_local_key">Dane tego telefonu</string>
   <string name="uses_local_value">Dane o baterii, pamięci, pamięci masowej i połączeniu na stronie System są odczytywane na tym telefonie, tylko gdy ta strona jest otwarta, i nigdzie nie są wysyłane.</string>

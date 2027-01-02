@@ -57,7 +57,7 @@
     <item>Notificaciones, modo desarrollador, dónde se guardan las capturas, tamaño y color del lápiz, y si se informa de la app que está en primer plano.</item>
     <item>Un ID distinto para cada portátil, así que emparejar de nuevo reemplaza el emparejamiento anterior.</item>
     <item>El nombre de la app, el título y el texto breve de las notificaciones nuevas, solo si activas Enviar notificaciones del teléfono al portátil y el interruptor del portátil también está activado. Nunca se guardan ni se registran.</item>
-    <item>Vídeo de la pantalla, solo mientras compartes con tu permiso, o de la cámara, solo para un portátil que hayas permitido. Por Wi-Fi o USB (o tu retransmisor), nunca por Bluetooth. No se graba ni se guarda.</item>
+    <item>Vídeo de la pantalla, solo mientras compartes con tu permiso, o de la cámara, solo para un portátil que hayas permitido. Por Wi-Fi o USB, nunca por Bluetooth. No se graba ni se guarda.</item>
   </string-array>
   <string-array name="uses_in_keys">
     <item>Lo que hace la laptop</item>
@@ -75,7 +75,7 @@
     <item>Texto o imagen copiados si compartir portapapeles está activado, y las notificaciones de la laptop (app, título y texto corto) si ambos interruptores de notificaciones están activos. Nunca se registran.</item>
     <item>Mientras una página del panel está abierta: carga del equipo y uso del disco, nombres y estados de las sesiones de IA, y uso y límites de IA.</item>
     <item>Las velocidades de descarga y subida y el retardo de una prueba de velocidad que la laptop hace solo cuando tocas Probar velocidad.</item>
-    <item>Vídeo, solo mientras lo ves en el teléfono; la cámara solo mientras el interruptor de su dueño esté activado. Por Wi-Fi o USB (o tu retransmisor), nunca por Bluetooth. No se graba ni se guarda.</item>
+    <item>Vídeo, solo mientras lo ves en el teléfono; la cámara solo mientras el interruptor de su dueño esté activado. Por Wi-Fi o USB, nunca por Bluetooth. No se graba ni se guarda.</item>
   </string-array>
   <string name="uses_local_key">Las cifras de este teléfono</string>
   <string name="uses_local_value">La batería, la memoria, el almacenamiento y las cifras de conexión de la página Sistema se leen en este teléfono, solo mientras esa página está abierta, y nunca se envían a ningún sitio.</string>

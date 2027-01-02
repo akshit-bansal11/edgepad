@@ -57,7 +57,7 @@
     <item>Notifiche, Modalità sviluppatore, dove vengono salvate le catture, dimensione e colore della penna, e se segnalare l’app in primo piano.</item>
     <item>Un ID diverso per ogni portatile, così un nuovo abbinamento sostituisce il vecchio.</item>
     <item>Il nome dell’app, il titolo e un breve testo delle nuove notifiche, solo se attivi Invia le notifiche del telefono al portatile e anche l’interruttore del portatile è attivo. Mai salvati né registrati.</item>
-    <item>Video dello schermo, solo durante una condivisione che hai consentito, o della fotocamera, solo per un portatile che hai consentito. Tramite Wi-Fi o USB (o il tuo relay), mai Bluetooth. Non viene registrato né conservato.</item>
+    <item>Video dello schermo, solo durante una condivisione che hai consentito, o della fotocamera, solo per un portatile che hai consentito. Tramite Wi-Fi o USB, mai Bluetooth. Non viene registrato né conservato.</item>
   </string-array>
   <string-array name="uses_in_keys">
     <item>Cosa sta facendo il portatile</item>
@@ -75,7 +75,7 @@
     <item>Testo o immagine copiati se la condivisione appunti è attiva, e le notifiche del portatile (app, titolo, testo breve) se entrambi gli interruttori delle notifiche sono attivi. Mai registrate.</item>
     <item>Mentre una pagina della dashboard è aperta: carico della CPU e uso del disco, nomi e stati delle sessioni AI, e uso e limiti AI.</item>
     <item>Velocità di download e upload e ritardo di un test che il portatile esegue solo quando tocchi Prova la velocità.</item>
-    <item>Video, solo mentre lo guardi sul telefono; la fotocamera solo mentre l’interruttore del proprietario è attivo. Tramite Wi-Fi o USB (o il tuo relay), mai Bluetooth. Non viene registrato né conservato.</item>
+    <item>Video, solo mentre lo guardi sul telefono; la fotocamera solo mentre l’interruttore del proprietario è attivo. Tramite Wi-Fi o USB, mai Bluetooth. Non viene registrato né conservato.</item>
   </string-array>
   <string name="uses_local_key">Dati di questo telefono</string>
   <string name="uses_local_value">Batteria, memoria, archiviazione e dati di connessione nella pagina Sistema sono letti su questo telefono, solo mentre quella pagina è aperta, e non vengono mai inviati.</string>
