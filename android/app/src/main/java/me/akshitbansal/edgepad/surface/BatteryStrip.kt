@@ -2,7 +2,9 @@ package me.akshitbansal.edgepad.surface
 
 import android.content.Context
 import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.drawable.Drawable
@@ -19,7 +21,8 @@ import kotlin.math.roundToInt
 /**
  * The row of batteries above the top buttons: the laptop in use, this phone, and +N for everything else, each one
  * left out when it has nothing to show. A device is its icon, a battery outline filled to the level, the percent
- * and, when charging, a bolt. Low is red, charging fills in the accent. No underline and no scrim: the shapes sit
+ * and, when charging, a bolt drawn on the battery, whatever the room. Low is red, charging fills in the accent.
+ * No underline and no scrim: the shapes sit
  * straight on the surface.
  *
  * [refresh] is the only place that allocates: it remakes the labels, fits the text and writes [summary].
@@ -41,9 +44,7 @@ class BatteryStrip(
     private val metrics = context.resources.displayMetrics
     private val density = metrics.density
 
-    private class Chip(
-        val bolt: Drawable,
-    ) {
+    private class Chip {
         var label = ""
         var icon: Drawable? = null
 
@@ -59,14 +60,24 @@ class BatteryStrip(
         var width = 0f
     }
 
-    private val chips = Array(MAX_CHIPS) { Chip(icon(R.drawable.ic_battery_bolt, accent)) }
+    private val chips = Array(MAX_CHIPS) { Chip() }
+
+    // The bolt, filled in the ink with an edge in its opposite, so it reads on the fill, off it and on any backdrop.
+    private val bolt = boltPath()
+    private val boltFill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = ink }
+    private val boltEdge =
+        Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE
+            strokeJoin = Paint.Join.ROUND
+            strokeWidth = BOLT_EDGE
+            color = if (Color.luminance(ink) > HALF_LIGHT) Color.BLACK else Color.WHITE
+        }
     private var count = 0
 
     /**
-     * False when the text would otherwise shrink under [FLOOR_SP]: the charge bolts go first, since the accent fill
-     * already says charging, and the device icons, which tell the laptop from the phone, only after them.
+     * False when the text would otherwise shrink under [FLOOR_SP]: the device icons, which tell the laptop from the
+     * phone, are the first to go.
      */
-    private var boltsShown = true
     private var iconsShown = true
     private var centreX = 0f
 
@@ -183,7 +194,7 @@ class BatteryStrip(
                 }
             }
             if (iconsShown) chip.icon?.draw(canvas)
-            if (chip.charging && boltsShown) chip.bolt.draw(canvas)
+            if (chip.charging) drawBolt(canvas, chip.body)
             text.color =
                 when {
                     chip.low -> danger
@@ -193,6 +204,19 @@ class BatteryStrip(
             // The default floor shrinks the label a little in its room rather than cutting "100%" down to "10…".
             text.drawFitted(canvas, chip.label, chip.textX, baseline, chip.textWidth + HAIR_PX)
         }
+    }
+
+    private fun drawBolt(
+        canvas: Canvas,
+        body: RectF,
+    ) {
+        canvas.save()
+        canvas.translate(body.centerX(), body.centerY())
+        val unit = dp(BatteryShape.BOLT_H_DP) / BOLT_TALL
+        canvas.scale(unit, unit)
+        canvas.drawPath(bolt, boltEdge)
+        canvas.drawPath(bolt, boltFill)
+        canvas.restore()
     }
 
     /** Fills [chip] from [row] and returns what is said for it. */
@@ -217,17 +241,14 @@ class BatteryStrip(
     }
 
     private fun fixedOf(chip: Chip): Float =
-        BatteryShape.fixedWidth(chip.icon != null, chip.icon != null && iconsShown, chip.charging && boltsShown)
+        BatteryShape.fixedWidth(chip.icon != null, chip.icon != null && iconsShown)
 
     /** A large font scale shrinks the labels to fit the strip rather than spilling out of it. */
     private fun fitText() {
         text.textSize = baseTextSize
         val floor = minOf(1f, TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, FLOOR_SP, metrics) / baseTextSize)
-        // Not under the floor: the bolts go first, then the device icons, and what room that frees the text then gets.
-        // Two charging chips in portrait's 192 dp lost their icons at 5.4.3 (Galaxy M42) while the bolts stayed.
-        boltsShown = true
+        // Not under the floor: the device icons go, and what room that frees the text then gets.
         iconsShown = true
-        if (StripFit.dropsIcons(neededScale(), floor)) boltsShown = false
         if (StripFit.dropsIcons(neededScale(), floor)) iconsShown = false
         text.textSize = baseTextSize * StripFit.scale(neededScale(), floor)
     }
@@ -297,10 +318,6 @@ class BatteryStrip(
                 x = nubLeft + dp(BatteryShape.NUB_W_DP + BatteryShape.GAP_DP)
             }
             chip.textX = x
-            if (chip.charging && boltsShown) {
-                val boltLeft = x + chip.textWidth + dp(BatteryShape.GAP_DP)
-                bounds(chip.bolt, boltLeft, cy, dp(BatteryShape.BOLT_DP))
-            }
             left += chip.width + dp(BatteryShape.SPACING_DP)
         }
         val pad = dp(Space.S)
@@ -341,6 +358,18 @@ class BatteryStrip(
 
     private fun dp(value: Float): Float = value * density
 
+    /** Lucide zap, as ic_battery_bolt has it, around the middle of its 24 grid. */
+    private fun boltPath() =
+        Path().apply {
+            moveTo(1f, -9.5f)
+            lineTo(-7.5f, 1.5f)
+            lineTo(-0.5f, 1.5f)
+            lineTo(-1f, 9.5f)
+            lineTo(7.5f, -1.5f)
+            lineTo(0.5f, -1.5f)
+            close()
+        }
+
     companion object {
         /** Laptop, phone, +N. */
         private const val MAX_CHIPS = 3
@@ -372,6 +401,11 @@ class BatteryStrip(
         /** The smallest the text is drawn at, however large the system font. */
         private const val FLOOR_SP = 9f
         private const val FULL = 100
+        private const val BOLT_TALL = 19f
+
+        /** The edge, in the bolt's own grid: half of it shows round the fill. */
+        private const val BOLT_EDGE = 5f
+        private const val HALF_LIGHT = 0.5f
 
         /** The outline is stroked on a path inset by half the stroke, so its radii shrink by the same. */
         private const val BODY_RADIUS_DP = BatteryShape.CORNER_DP - BatteryShape.STROKE_DP / 2

@@ -27,10 +27,9 @@ class BatteryShapeGeometryTest {
 
     @Test
     fun aDeviceChipTakesItsPartsAndThePlusChipTakesNothing() {
-        assertEquals(0f, BatteryShape.fixedWidth(device = false, icon = false, charging = false), 0f)
-        assertEquals(30f, BatteryShape.fixedWidth(device = true, icon = false, charging = false), 0f)
-        assertEquals(48f, BatteryShape.fixedWidth(device = true, icon = true, charging = false), 0f)
-        assertEquals(64f, BatteryShape.fixedWidth(device = true, icon = true, charging = true), 0f)
+        assertEquals(0f, BatteryShape.fixedWidth(device = false, icon = false), 0f)
+        assertEquals(30f, BatteryShape.fixedWidth(device = true, icon = false), 0f)
+        assertEquals(48f, BatteryShape.fixedWidth(device = true, icon = true), 0f)
     }
 
     @Test
@@ -48,10 +47,10 @@ class BatteryShapeGeometryTest {
     }
 
     @Test
-    fun aChargingLaptopAt97AndAPhoneAt52FitTheUprightRoomAtFullSize() {
+    fun aLaptopAt97AndAPhoneAt52FitTheUprightRoomAtFullSize() {
         // "97%" and "52%" at 13sp bold are about 27dp wide each.
-        val laptop = BatteryShape.fixedWidth(device = true, icon = true, charging = true) + 27f
-        val phone = BatteryShape.fixedWidth(device = true, icon = true, charging = false) + 27f
+        val laptop = BatteryShape.fixedWidth(device = true, icon = true) + 27f
+        val phone = BatteryShape.fixedWidth(device = true, icon = true) + 27f
         assertTrue(laptop + phone + BatteryShape.SPACING_DP <= BatteryStrip.MIN_ROOM_DP)
     }
 }
