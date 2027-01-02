@@ -3,6 +3,7 @@ using System.Drawing.Imaging;
 using System.Runtime.InteropServices;
 using System.Text;
 using Edgepad.Controls;
+using Edgepad.Dispatch;
 using Edgepad.Injection;
 using Edgepad.Protocol;
 using Edgepad.Trust;
@@ -118,7 +119,8 @@ internal sealed class WindowsClipboard : IClipboardSurface, IDisposable
 
         OnUi(() =>
         {
-            if (enabled())
+            // Asked here too: decoding a picture takes time, and a pairing question may have opened meanwhile.
+            if (enabled() && !PromptGate.Shared.Held)
             {
                 // Built afresh on every attempt: a SetDataObject the clipboard refused may already have read the
                 // PNG stream to its end, and the retry would then put an empty image on the clipboard.

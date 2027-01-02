@@ -665,8 +665,21 @@ internal sealed class TransferReceiver : IDisposable
         }
     }
 
-    internal static bool SameVolume(string a, string b) =>
-        string.Equals(Path.GetPathRoot(Path.GetFullPath(a)), Path.GetPathRoot(Path.GetFullPath(b)), StringComparison.OrdinalIgnoreCase);
+    /// <summary>Whether both folders are on one mount. False when that is unknown, so that room for the whole file is asked for.</summary>
+    private static bool SameVolume(string a, string b)
+    {
+        try
+        {
+            return SameVolume(Path.GetFullPath(a), Path.GetFullPath(b), [.. DriveInfo.GetDrives().Select(d => d.RootDirectory.FullName)]);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+        {
+            return false;
+        }
+    }
+
+    internal static bool SameVolume(string a, string b, IReadOnlyList<string> roots) =>
+        MountOf(a, roots) is >= 0 and var mount && mount == MountOf(b, roots);
 
     /// <summary>Whether <paramref name="folder"/> is on a FAT volume, which cannot hold a file of <see cref="TransferLimits.FatLimit"/>.</summary>
     private bool IsFat(string folder) =>

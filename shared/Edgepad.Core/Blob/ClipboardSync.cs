@@ -98,6 +98,9 @@ internal sealed class ClipboardSync
     /// </summary>
     internal Func<bool> ImagesAllowed { get; init; } = () => true;
 
+    /// <summary>A question that gives rights is on screen: a copy that got this far is dropped, not written under it.</summary>
+    internal Func<bool> Held { get; init; } = () => false;
+
     /// <summary>Whether the phone asked for the clipboard on this link (SET CLIPBOARD 1), so a poll has anything to do.</summary>
     public bool IsShared => shared;
 
@@ -220,7 +223,7 @@ internal sealed class ClipboardSync
             incoming = null;
         }
 
-        if (content is null || !Active)
+        if (content is null || !Active || Held())
         {
             return;
         }

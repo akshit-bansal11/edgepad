@@ -215,11 +215,14 @@ public sealed class TransferBlockTests : IDisposable
     }
 
     [Fact]
-    public void TwoFoldersOfOneDriveShareAVolumeAndTwoDrivesDoNot()
+    public void TwoFoldersShareAVolumeOnlyOnOneMount()
     {
-        Assert.True(TransferReceiver.SameVolume(Path.GetTempPath(), Path.Combine(Path.GetTempPath(), "parts")));
-        Assert.SkipUnless(OperatingSystem.IsWindows(), "Drive letters are a Windows matter.");
-        Assert.False(TransferReceiver.SameVolume("C:/Downloads", "D:/Parts"));
+        var s = Path.DirectorySeparatorChar;
+        string[] roots = [$"{s}", $"{s}home"];
+
+        Assert.True(TransferReceiver.SameVolume($"{s}home{s}a", $"{s}home{s}b", roots));
+        Assert.False(TransferReceiver.SameVolume($"{s}home{s}a", $"{s}var{s}b", roots));
+        Assert.False(TransferReceiver.SameVolume($"{s}home{s}a", $"{s}home{s}b", []));
     }
 
     [Fact]
