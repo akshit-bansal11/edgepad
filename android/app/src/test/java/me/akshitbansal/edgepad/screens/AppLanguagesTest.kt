@@ -16,6 +16,8 @@ class AppLanguagesTest {
                 .orEmpty()
                 .map { it.name.removePrefix("values-") }
                 .filter { it != "night" && !it.startsWith("night-") && !it.matches(Regex("v\\d+")) }
+                // A -sw600dp folder holds a tablet's wording of a language already counted.
+                .filterNot { it.endsWith("sw600dp") }
                 .map { it.replace("-r", "-") }
                 .toSet() + "en"
         assertEquals(folders, AppLanguages.all.map { it.tag }.toSet())

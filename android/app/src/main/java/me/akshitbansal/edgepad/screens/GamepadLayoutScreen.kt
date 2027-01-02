@@ -593,7 +593,8 @@ object GamepadLayoutScreen {
                 }
             slider.contentDescription = context.getString(R.string.gamepad_size)
             val head = LinearLayout(context)
-            head.addView(ui.text(context.getString(R.string.gamepad_size), Type.VALUE, ui.palette.ink, face = Type.bold))
+            val name = context.getString(R.string.gamepad_size)
+            head.addView(ui.text(name, Type.VALUE, ui.palette.ink, face = Type.bold))
             head.addView(
                 value,
                 LinearLayout
