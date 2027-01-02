@@ -70,7 +70,7 @@ jobs:
           mkdir -p windows/src/Edgepad/desktop
           cp native/out/win-x64/dist/edgepad_rtc.dll windows/src/Edgepad/desktop/
           sh scripts/notices-native.sh notices.txt
-          test "$(grep -c '^================' notices.txt)" -eq 4
+          test "$(grep -cE '^(libdatachannel|usrsctp|plog|Mbed TLS) .*, https://github\.com/' notices.txt)" -eq 4
 
   android:
     runs-on: ubuntu-latest

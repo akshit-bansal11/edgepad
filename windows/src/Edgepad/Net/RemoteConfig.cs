@@ -9,7 +9,7 @@ internal static class RemoteConfig
     /// The production signalling server origin (<c>wss://...</c>). Stays <see langword="null"/> until a production
     /// server is configured; null means remote access is off and nothing is constructed.
     /// </summary>
-    public static readonly Uri? Server = null;
+    public static Uri? Server => null;
 
     /// <summary>True only when the executing assembly carries <c>AssemblyMetadata("Remote", "1")</c>.</summary>
     public static bool Enabled => IsEnabled(typeof(RemoteConfig).Assembly);
