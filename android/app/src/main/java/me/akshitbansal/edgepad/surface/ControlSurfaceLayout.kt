@@ -373,6 +373,7 @@ private fun ControlSurface.keepCornerTextClear(
             }
             floatArrayOf(row.left, row.top, row.right, row.bottom)
         }
+    painter.mutedWord = muteText
     painter.keepWholeClear(buttons, media)
 }
 
@@ -428,18 +429,6 @@ internal fun ControlSurface.layoutNowPlaying(
         nowPlayingBox.left + (line.right - drawn.left) * unit,
         y + touch,
     )
-}
-
-/**
- * Tells the ruler painter what the speaker's name must stay clear of and lays it out, before the player card is
- * sized round it: the battery strip, the top buttons, the transport, the card as designed and the widgets.
- */
-private fun ControlSurface.placeSpeaker(
-    w: Float,
-    h: Float,
-) {
-    painter.mutedWord = muteText
-    painter.keepClear(drawnBlocks(w, h).toFloatArray())
 }
 
 /**
