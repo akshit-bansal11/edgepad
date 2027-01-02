@@ -50,7 +50,7 @@ public sealed class StreamingTests
             window.Sent(0);
         }
 
-        Assert.Equal(4_500_000, window.NextBitrate(2000));
+        Assert.Equal(9_000_000, window.NextBitrate(2000));
         for (var now = 4000L; now <= 40_000; now += 2000)
         {
             window.NextBitrate(now);
@@ -65,7 +65,7 @@ public sealed class StreamingTests
         var window = new SendWindow();
         window.NextBitrate(0);
         Assert.Equal(SendWindow.StartBitrate, window.NextBitrate(2000));
-        Assert.Equal(6_600_000, window.NextBitrate(4000));
+        Assert.Equal(13_200_000, window.NextBitrate(4000));
         for (var now = 6000L; now <= 100_000; now += 2000)
         {
             window.NextBitrate(now);

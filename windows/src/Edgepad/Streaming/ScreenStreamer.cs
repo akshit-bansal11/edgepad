@@ -30,6 +30,10 @@ internal sealed partial class ScreenStreamer(
     // How often the lock, the bar and the monitor are looked at; every picture that leaves is asked about besides.
     private const int LookMs = 15;
     private const int IdleMs = 4;
+
+    // One picture gets only its share of a second's bits, which leaves the text of a screen that then stands still blurry: sent again, it sharpens.
+    private const int SharpenTimes = 12;
+
     private const int LogMs = 5000;
     private const int AliveMs = 1000;
     private const int BarWaitMs = 5000;
@@ -272,6 +276,7 @@ internal sealed partial class ScreenStreamer(
         var (fps, screenFps, pacedFps, bitrate) = (0, 0, 0, 0);
         long arrivedAt = 0, fedStamp = 0, nextAlive = 0, nextLook = 0, logAt = 0;
         bool waiting = false, again = false, wantKey = false, blocked = false, live = false, configured = false;
+        var sharpen = 0;
         var reason = "";
         var told = LockState.Open;
         double copyMs = 0, convertMs = 0, encodeMs = 0, missAt = 0;
@@ -318,7 +323,7 @@ internal sealed partial class ScreenStreamer(
         {
             path?.Dispose();
             path = null;
-            (waiting, again, live) = (false, false, false);
+            (waiting, again, live, sharpen) = (false, false, false, 0);
             platform?.EndView();
         }
 
@@ -527,7 +532,7 @@ internal sealed partial class ScreenStreamer(
                 }
 
                 var at = clock.Elapsed.TotalMilliseconds;
-                if (!(waiting || ((again || wantKey) && path.Source.W > 0)))
+                if (!(waiting || ((again || wantKey || sharpen > 0) && path.Source.W > 0)))
                 {
                     pause.Sleep(IdleMs);
                     continue;
@@ -536,7 +541,7 @@ internal sealed partial class ScreenStreamer(
                 if (!pacer.Due(at) || !window.CanSend)
                 {
                     // Once for each picture that was due; the newest waits for room and is not queued.
-                    if (pacer.Due(at) && at >= missAt)
+                    if ((waiting || again || wantKey) && pacer.Due(at) && at >= missAt)
                     {
                         missAt = at + (1000.0 / pacedFps);
                         rate.Missed();
@@ -555,7 +560,12 @@ internal sealed partial class ScreenStreamer(
                     if (path.Take())
                     {
                         stamp = arrivedAt;
+                        sharpen = SharpenTimes;
                     }
+                }
+                else if (sharpen > 0)
+                {
+                    sharpen--;
                 }
 
                 var copied = work.Elapsed.TotalMilliseconds;

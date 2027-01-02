@@ -445,12 +445,19 @@ internal fun MainActivity.goTo(asked: Screen) {
             }
 
             Screen.DISPLAY -> {
-                val watch = if (Feature.SCREEN in state.features) mediaSocket(SCREEN_STREAM) else null
-                val share: (() -> Unit)? = if (canShare() || ShareService.running) ({ toggleShare() }) else null
+                val atCamera = displayAtCamera
+                val watch = if (!atCamera && Feature.SCREEN in state.features) mediaSocket(SCREEN_STREAM) else null
+                val share: (() -> Unit)? =
+                    if (!atCamera && (canShare() || ShareService.running)) ({ toggleShare() }) else null
                 val laptopState = state
                 val why = { laptopState.unavailable[Feature.SCREEN.token] }
                 val held = laptopState::viewStopped
-                val film = if (Feature.LAPTOP_CAMERA in state.features) mediaSocket(LAPTOP_CAMERA_STREAM) else null
+                val film =
+                    if (atCamera && Feature.LAPTOP_CAMERA in state.features) {
+                        mediaSocket(LAPTOP_CAMERA_STREAM)
+                    } else {
+                        null
+                    }
                 val page =
                     DisplayScreen(
                         Ui(this, ThemeColours.DARK_INK),
@@ -460,7 +467,7 @@ internal fun MainActivity.goTo(asked: Screen) {
                         why,
                         held,
                         send,
-                        this@goTo::displayAtCamera,
+                        lens = atCamera,
                         screenOff = {
                             getString(R.string.laptop_turn_on, getString(R.string.path_screen))
                                 .takeIf { laptopState.unavailable[Feature.SCREEN.token] == UnavailableReason.OFF }
@@ -491,7 +498,7 @@ internal fun MainActivity.goTo(asked: Screen) {
                         why,
                         this@goTo::secondStopped,
                         send,
-                        this@goTo::displayAtCamera,
+                        lens = false,
                         second = true,
                         onMirror = { openDisplays(camera = false) },
                     ) { navigateBack() }

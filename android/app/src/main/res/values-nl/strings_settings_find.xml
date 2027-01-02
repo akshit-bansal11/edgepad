@@ -8,4 +8,12 @@
   <string name="profile_no_changes">Geen wijzigingen</string>
   <string name="profiles_empty_title">Nog geen profielen</string>
   <string name="profiles_needs_master">Heeft de schakelaar hierboven nodig</string>
+  <string name="settings_search_scope_page">Deze pagina</string>
+  <string name="settings_search_scope_all">Alle</string>
+  <string name="settings_search_scope_page_desc">Zoeken op deze pagina. Tik om in alle instellingen te zoeken.</string>
+  <string name="settings_search_scope_all_desc">Zoeken in alle instellingen. Tik om op deze pagina te zoeken.</string>
+  <plurals name="settings_search_in_all">
+    <item quantity="one">%1$d resultaat in Alle instellingen</item>
+    <item quantity="other">%1$d resultaten in Alle instellingen</item>
+  </plurals>
 </resources>

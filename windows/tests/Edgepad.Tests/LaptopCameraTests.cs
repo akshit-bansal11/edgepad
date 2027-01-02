@@ -272,11 +272,12 @@ public sealed class LaptopCameraTests : IDisposable
     public void EdgepadsOwnCameraIsNeverChosen(string[] names, int chosen) => Assert.Equal(chosen, CameraChoice.Camera(names));
 
     [Fact]
-    public void TheFormatIsTheLargestInside720PreferringNv12()
+    public void TheFormatIsTheLargestInside1080PreferringNv12()
     {
-        CameraFormat[] formats = [new(1920, 1080, 30, true), new(640, 480, 30, true), new(1280, 720, 30, false), new(1280, 720, 30, true), new(1280, 720, 5, true)];
+        CameraFormat[] formats = [new(2560, 1440, 30, true), new(1280, 720, 30, true), new(1920, 1080, 30, false), new(1920, 1080, 30, true)];
         Assert.Equal(3, CameraChoice.Format(formats));
-        Assert.Equal(0, CameraChoice.Format([new(1920, 1080, 30, false), new(3840, 2160, 30, true)]));
+        Assert.Equal(1, CameraChoice.Format([new(1920, 1080, 5, true), new(1280, 720, 30, true)]));
+        Assert.Equal(0, CameraChoice.Format([new(2560, 1440, 30, false), new(3840, 2160, 30, true)]));
         Assert.Equal(-1, CameraChoice.Format([]));
     }
 

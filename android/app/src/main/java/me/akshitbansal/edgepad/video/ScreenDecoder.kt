@@ -260,23 +260,37 @@ class ScreenDecoder(
 
         private const val MAX_ERRORS = 3
 
+        /** Whether that decoder supports [width] by [height] at [rate]; false when it does not or will not say. */
+        fun takes(
+            width: Int,
+            height: Int,
+            rate: Int,
+        ): Boolean {
+            val video = capabilities() ?: return false
+            val wide = width / video.widthAlignment * video.widthAlignment
+            val high = height / video.heightAlignment * video.heightAlignment
+            return video.isSizeSupported(wide, high) && video.areSizeAndRateSupported(wide, high, rate.toDouble())
+        }
+
         /** Whether that decoder does [width] by [height] at [rate]; true when it will not say. */
         fun keepsUp(
             width: Int,
             height: Int,
             rate: Int,
         ): Boolean {
-            val video =
-                MediaCodecList(MediaCodecList.REGULAR_CODECS)
-                    .codecInfos
-                    .firstOrNull { it.name == hardwareAvc }
-                    ?.getCapabilitiesForType(MediaFormat.MIMETYPE_VIDEO_AVC)
-                    ?.videoCapabilities ?: return true
+            val video = capabilities() ?: return true
             val wide = width / video.widthAlignment * video.widthAlignment
             val high = height / video.heightAlignment * video.heightAlignment
             if (!video.isSizeSupported(wide, high)) return true
             return video.areSizeAndRateSupported(wide, high, rate.toDouble())
         }
+
+        private fun capabilities() =
+            MediaCodecList(MediaCodecList.REGULAR_CODECS)
+                .codecInfos
+                .firstOrNull { it.name == hardwareAvc }
+                ?.getCapabilitiesForType(MediaFormat.MIMETYPE_VIDEO_AVC)
+                ?.videoCapabilities
 
         /** The phone's hardware H.264 decoder, or null when it has none. Looked up once; not for the main thread. */
         val hardwareAvc: String? by lazy {

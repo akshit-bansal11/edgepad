@@ -334,44 +334,45 @@ internal enum class NoticeAction(
     private val fixedLabel: Int,
     private val fixedFrame: Frame?,
 ) {
-    SEEK_BACK("me.akshitbansal.edgepad.SEEK_BACK", R.drawable.ic_seek_back, R.plurals.surface_seek_back, null),
+    SEEK_BACK("me.akshitbansal.edgepad.SEEK_BACK", R.drawable.ic_notice_seek_back, R.plurals.surface_seek_back, null),
     SEEK_FORWARD(
         "me.akshitbansal.edgepad.SEEK_FORWARD",
-        R.drawable.ic_seek_forward,
+        R.drawable.ic_notice_seek_forward,
         R.plurals.surface_seek_forward,
         null,
     ),
     MUTE(
         "me.akshitbansal.edgepad.MUTE",
-        R.drawable.ic_volume_mute,
+        R.drawable.ic_notice_mute,
         R.string.surface_mute_toggle,
         ActionId.MUTE_TOGGLE.frame(),
     ),
     VOLUME_DOWN(
         "me.akshitbansal.edgepad.VOLUME_DOWN",
-        R.drawable.ic_volume_down,
+        R.drawable.ic_notice_volume_down,
         R.string.notice_volume_down,
         ActionId.VOLUME_DOWN.frame(),
     ),
     PLAY_PAUSE(
         "me.akshitbansal.edgepad.PLAY_PAUSE",
-        R.drawable.ic_media_play,
+        R.drawable.ic_notice_play,
         R.string.notice_play,
         ActionId.PLAY_PAUSE.frame(),
     ),
     VOLUME_UP(
         "me.akshitbansal.edgepad.VOLUME_UP",
-        R.drawable.ic_volume_up,
+        R.drawable.ic_notice_volume_up,
         R.string.notice_volume_up,
         ActionId.VOLUME_UP.frame(),
     ),
-    REMOTE("me.akshitbansal.edgepad.REMOTE", R.drawable.ic_set_trackpad, R.string.notice_remote, null),
-    SEND_COPIED("me.akshitbansal.edgepad.SEND_COPIED", R.drawable.ic_send, R.string.notice_send_copied, null),
-    DISCONNECT(DISCONNECT_ACTION, R.drawable.ic_close, R.string.device_disconnect, null),
+    REMOTE("me.akshitbansal.edgepad.REMOTE", R.drawable.ic_notice_remote, R.string.notice_remote, null),
+    SEND_COPIED("me.akshitbansal.edgepad.SEND_COPIED", R.drawable.ic_notice_send, R.string.notice_send_copied, null),
+    DISCONNECT(DISCONNECT_ACTION, R.drawable.ic_notice_disconnect, R.string.device_disconnect, null),
     ;
 
     /** The button's picture for [notice]: only play and pause follow what the laptop does. */
-    fun icon(notice: LinkNotice): Int = if (this == PLAY_PAUSE && notice.isPlaying) R.drawable.ic_pause else fixedIcon
+    fun icon(notice: LinkNotice): Int =
+        if (this == PLAY_PAUSE && notice.isPlaying) R.drawable.ic_notice_pause else fixedIcon
 
     fun label(notice: LinkNotice): Int =
         if (this == PLAY_PAUSE && notice.isPlaying) R.string.notice_pause else fixedLabel

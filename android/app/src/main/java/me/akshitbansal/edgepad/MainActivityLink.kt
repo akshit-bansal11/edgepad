@@ -210,10 +210,10 @@ internal fun MainActivity.linkFrame(
             pageIsBehind(
                 page.watches,
                 page.shares,
-                Feature.SCREEN in state.features,
-                canShare(),
+                !displayAtCamera && Feature.SCREEN in state.features,
+                !displayAtCamera && canShare(),
                 page.films,
-                Feature.LAPTOP_CAMERA in state.features,
+                displayAtCamera && Feature.LAPTOP_CAMERA in state.features,
             )
     if (named) displayPage?.cameraOffered(Feature.LAPTOP_CAMERA in state.features)
     // Act as display too: rebuilt once the laptop has named it.

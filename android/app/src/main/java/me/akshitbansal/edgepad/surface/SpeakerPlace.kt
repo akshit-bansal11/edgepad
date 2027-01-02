@@ -7,7 +7,31 @@ package me.akshitbansal.edgepad.surface
 internal object SpeakerPlace {
     enum class Side { RIGHT, LEFT, UNDER }
 
+    const val WIDEST_NUMBER = "100"
     private const val ELLIPSIS = "…"
+
+    /**
+     * The text kept clear beside the speaker's name for what the dial shows now: as many zeros as a digit count has,
+     * [widest] when empty, else [number] itself (such as the word for muted).
+     */
+    fun reserve(
+        number: String,
+        widest: String = WIDEST_NUMBER,
+    ): String =
+        when {
+            number.isEmpty() -> widest
+            allDigits(number) -> "0".repeat(number.length)
+            else -> number
+        }
+
+    /** Whether [text] is non-empty and every character is an ASCII digit. */
+    fun allDigits(text: String): Boolean {
+        if (text.isEmpty()) return false
+        for (i in text.indices) {
+            if (text[i] !in '0'..'9') return false
+        }
+        return true
+    }
 
     /** Toward the middle of a surface wider than tall; upright there is no room beside the number. */
     fun side(

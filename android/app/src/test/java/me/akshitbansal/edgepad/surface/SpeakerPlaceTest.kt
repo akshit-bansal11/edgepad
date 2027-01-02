@@ -2,6 +2,8 @@ package me.akshitbansal.edgepad.surface
 
 import me.akshitbansal.edgepad.surface.SpeakerPlace.Side
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SpeakerPlaceTest {
@@ -35,5 +37,17 @@ class SpeakerPlaceTest {
         assertEquals(listOf("Sony"), SpeakerPlace.lines("Sony", 100f, 100f, perLetter))
         assertEquals(listOf("Sony", "WH-1000XM5"), SpeakerPlace.lines("Sony WH-1000XM5", 100f, 100f, perLetter))
         assertEquals(listOf("Sony", "WH-10…"), SpeakerPlace.lines("Sony WH-1000XM5", 60f, 60f, perLetter))
+    }
+
+    @Test
+    fun theReserveFollowsWhatTheDialShows() {
+        assertEquals(SpeakerPlace.reserve("16"), SpeakerPlace.reserve("07"))
+        assertEquals("00", SpeakerPlace.reserve("16"))
+        assertNotEquals(SpeakerPlace.reserve("9"), SpeakerPlace.reserve("10"))
+        assertEquals("0", SpeakerPlace.reserve("9"))
+        assertEquals("000", SpeakerPlace.reserve("100"))
+        assertTrue(perLetter(SpeakerPlace.reserve("100")) > perLetter(SpeakerPlace.reserve("99")))
+        assertEquals("Muted", SpeakerPlace.reserve("Muted"))
+        assertEquals(SpeakerPlace.WIDEST_NUMBER, SpeakerPlace.reserve(""))
     }
 }

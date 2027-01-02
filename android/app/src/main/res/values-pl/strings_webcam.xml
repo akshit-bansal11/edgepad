@@ -18,8 +18,6 @@
     <string name="screen_ask_title">Pokazać ekran tego telefonu na %1$s?</string>
     <string name="screen_show">Pokaż</string>
     <string name="screen_dont_show">Nie pokazuj</string>
-    <string name="display_screen_tab">Ekran</string>
-    <string name="display_camera_tab">Aparat</string>
     <string name="camera_remote_stopped">Zatrzymano na laptopie. Dotknij Aparat, aby znów ją zobaczyć.</string>
     <string name="camera_remote_off">Kamera jest wyłączona na laptopie. Włącz ją w Edgepad na laptopie i połącz ten telefon ponownie.</string>
     <string name="camera_remote_busy">Kamera laptopa jest używana</string>

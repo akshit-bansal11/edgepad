@@ -8,4 +8,12 @@
   <string name="profile_no_changes">कोई बदलाव नहीं</string>
   <string name="profiles_empty_title">अभी कोई प्रोफ़ाइल नहीं</string>
   <string name="profiles_needs_master">ऊपर वाला स्विच ज़रूरी है</string>
+  <string name="settings_search_scope_page">यह पेज</string>
+  <string name="settings_search_scope_all">सभी</string>
+  <string name="settings_search_scope_page_desc">इस पेज में खोज जारी है. सभी सेटिंग में खोजने के लिए टैप करें.</string>
+  <string name="settings_search_scope_all_desc">सभी सेटिंग में खोज जारी है. इस पेज में खोजने के लिए टैप करें.</string>
+  <plurals name="settings_search_in_all">
+    <item quantity="one">सभी सेटिंग में %1$d नतीजा</item>
+    <item quantity="other">सभी सेटिंग में %1$d नतीजे</item>
+  </plurals>
 </resources>

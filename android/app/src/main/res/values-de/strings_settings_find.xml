@@ -8,4 +8,12 @@
   <string name="profile_no_changes">Keine Änderungen</string>
   <string name="profiles_empty_title">Noch keine Profile</string>
   <string name="profiles_needs_master">Braucht den Schalter darüber</string>
+  <string name="settings_search_scope_page">Diese Seite</string>
+  <string name="settings_search_scope_all">Alle</string>
+  <string name="settings_search_scope_page_desc">Sucht auf dieser Seite. Tippe, um in allen Einstellungen zu suchen.</string>
+  <string name="settings_search_scope_all_desc">Sucht in allen Einstellungen. Tippe, um auf dieser Seite zu suchen.</string>
+  <plurals name="settings_search_in_all">
+    <item quantity="one">%1$d Treffer in Alle Einstellungen</item>
+    <item quantity="other">%1$d Treffer in Alle Einstellungen</item>
+  </plurals>
 </resources>

@@ -8,4 +8,13 @@
   <string name="profile_no_changes">Sin cambios</string>
   <string name="profiles_empty_title">Aún no hay perfiles</string>
   <string name="profiles_needs_master">Necesita el interruptor de arriba</string>
+  <string name="settings_search_scope_page">Esta página</string>
+  <string name="settings_search_scope_all">Todos</string>
+  <string name="settings_search_scope_page_desc">Buscando en esta página. Toca para buscar en todos los ajustes.</string>
+  <string name="settings_search_scope_all_desc">Buscando en todos los ajustes. Toca para buscar en esta página.</string>
+  <plurals name="settings_search_in_all">
+    <item quantity="one">%1$d resultado en Todos los ajustes</item>
+    <item quantity="many">%1$d resultados en Todos los ajustes</item>
+    <item quantity="other">%1$d resultados en Todos los ajustes</item>
+  </plurals>
 </resources>

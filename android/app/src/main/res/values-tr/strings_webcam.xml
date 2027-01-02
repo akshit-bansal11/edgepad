@@ -18,8 +18,6 @@
     <string name="screen_ask_title">Bu telefonun ekranı %1$s üzerinde gösterilsin mi?</string>
     <string name="screen_show">Göster</string>
     <string name="screen_dont_show">Gösterme</string>
-    <string name="display_screen_tab">Ekran</string>
-    <string name="display_camera_tab">Kamera</string>
     <string name="camera_remote_stopped">Dizüstünde durduruldu. Yeniden görmek için Kamera’ya dokunun.</string>
     <string name="camera_remote_off">Kamera dizüstünde kapalı. Dizüstündeki Edgepad’den açın, sonra bu telefonu yeniden bağlayın.</string>
     <string name="camera_remote_busy">Dizüstünün kamerası kullanımda</string>

@@ -67,6 +67,19 @@ internal fun ControlSurface.drawSurface(canvas: Canvas) {
     if (widgets.active && !dialsHidden) widgets.draw(canvas)
     if (mediaShown()) {
         if (nowPlayingOn) {
+            // Sliding the volume dial changes its digits without calling rebuildText; re-lay the card if the speaker
+            // moved.
+            val name = outputName
+            if (!dialsHidden && width > 0 && !name.isNullOrEmpty()) {
+                for (i in dials.indices) {
+                    val dial = dials[i]
+                    if (dial.kind != DialKind.VOLUME || sideSpots[i] != null) continue
+                    if (painter.speakerNeedsLayout(perimeter, centres[i], name, valueText(dial))) {
+                        layoutNowPlaying(width.toFloat(), height.toFloat())
+                        break
+                    }
+                }
+            }
             val icons = state.mediaIcons
             val beside = besideFace()
             surfacePainter.drawNowPlaying(

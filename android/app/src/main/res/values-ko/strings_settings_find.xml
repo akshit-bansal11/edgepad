@@ -8,4 +8,11 @@
   <string name="profile_no_changes">변경 없음</string>
   <string name="profiles_empty_title">아직 프로필이 없어요</string>
   <string name="profiles_needs_master">위의 스위치가 필요해요</string>
+  <string name="settings_search_scope_page">이 페이지</string>
+  <string name="settings_search_scope_all">전체</string>
+  <string name="settings_search_scope_page_desc">이 페이지에서 검색 중이에요. 모든 설정에서 검색하려면 탭하세요.</string>
+  <string name="settings_search_scope_all_desc">모든 설정에서 검색 중이에요. 이 페이지에서 검색하려면 탭하세요.</string>
+  <plurals name="settings_search_in_all">
+    <item quantity="other">모든 설정에 결과 %1$d개</item>
+  </plurals>
 </resources>

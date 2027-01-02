@@ -8,4 +8,11 @@
   <string name="profile_no_changes">変更なし</string>
   <string name="profiles_empty_title">プロファイルはまだありません</string>
   <string name="profiles_needs_master">上のスイッチが必要です</string>
+  <string name="settings_search_scope_page">このページ</string>
+  <string name="settings_search_scope_all">すべて</string>
+  <string name="settings_search_scope_page_desc">このページを検索中です。タップするとすべての設定を検索します。</string>
+  <string name="settings_search_scope_all_desc">すべての設定を検索中です。タップするとこのページを検索します。</string>
+  <plurals name="settings_search_in_all">
+    <item quantity="other">すべての設定に%1$d件</item>
+  </plurals>
 </resources>

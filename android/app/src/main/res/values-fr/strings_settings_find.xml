@@ -8,4 +8,13 @@
   <string name="profile_no_changes">Aucun changement</string>
   <string name="profiles_empty_title">Aucun profil pour l’instant</string>
   <string name="profiles_needs_master">Nécessite l’interrupteur ci-dessus</string>
+  <string name="settings_search_scope_page">Cette page</string>
+  <string name="settings_search_scope_all">Tous</string>
+  <string name="settings_search_scope_page_desc">Recherche dans cette page. Appuyez pour rechercher dans tous les paramètres.</string>
+  <string name="settings_search_scope_all_desc">Recherche dans tous les paramètres. Appuyez pour rechercher dans cette page.</string>
+  <plurals name="settings_search_in_all">
+    <item quantity="one">%1$d résultat dans Tous les paramètres</item>
+    <item quantity="many">%1$d résultats dans Tous les paramètres</item>
+    <item quantity="other">%1$d résultats dans Tous les paramètres</item>
+  </plurals>
 </resources>
