@@ -174,7 +174,7 @@
   const FULL = [-100, -100, W + 100, H + 100];
   const close = (s, c) => {
     if (!TALL) return s;
-    const k = 776 / c[2], top = 1596 - c[3] * k;
+    const k = 776 / c[2], top = 1570 - c[3] * k;
     return { ...s, ph: [152 - c[0] * k + 400 * k, top - c[1] * k + 180 * k, 824 * k], clip: [152, top, 928, top + c[3] * k] };
   };
 
@@ -311,7 +311,7 @@
       arc: (l, c) => {
         const [x, y] = onPhone(l.ph, 640, 139);
         const k = phoneBox(l.ph).k;
-        return [0.7, 0.12, 0.69, 0.22].map((v, i) => ring(x, y, (78 - i * 9.4) * k, v * ease(c.lb / 4) + 0.001, { w: 4, o: i ? 0.9 : 1 }));
+        return [0.7, 0.12, 0.69, 0.22].map((v, i) => ring(x, y, (54 + i * 3.5) * k, v * ease(c.lb / 4) + 0.001, { w: 2.5, o: 0.9 }));
       },
     },
     macros: {
