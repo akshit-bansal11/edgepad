@@ -3,6 +3,7 @@ package me.akshitbansal.edgepad.link
 import me.akshitbansal.edgepad.link.net.LinkInitiator
 import me.akshitbansal.edgepad.link.net.LinkWire
 import me.akshitbansal.edgepad.link.net.PairingKeys
+import me.akshitbansal.edgepad.link.net.RelayDial
 import me.akshitbansal.edgepad.link.net.Sas
 import me.akshitbansal.edgepad.link.net.SecureChannel
 import me.akshitbansal.edgepad.link.net.Vectors
@@ -323,6 +324,193 @@ class TcpTransportTest {
     }
 
     @Test(timeout = TIMEOUT_MS)
+    fun homeComesFirstAndRemoteIsLeftAlone() {
+        val keys = withRemote()
+        ServerSocket(0, 1, loopback).use { server ->
+            val laptopDone = respond { server.accept().use(::answerResume) }
+            var remoteDialled = 0
+            val transport =
+                transport(
+                    server.localPort,
+                    keys,
+                    LinkInitiator({ phone }, { Vectors.bytes("RESUME_INPUT", "nP") }),
+                    remote = {
+                        remoteDialled++
+                        null
+                    },
+                )
+            val streams = transport.open(showCode = {}, confirmed = { true })
+            streams.output.write(plain)
+            streams.output.write(plain)
+            streams.output.flush()
+            assertArrayEquals(plain, readBytes(DataInputStream(streams.input), plain.size))
+            transport.close()
+            laptopDone()
+            assertEquals(0, remoteDialled)
+        }
+    }
+
+    @Test(timeout = TIMEOUT_MS)
+    fun withNoAnswerAtHomeRemoteIsDialledInsteadOfRelayAndRelayDialReturnsIt() {
+        val keys =
+            withRemote().apply {
+                saveRelayAddress(laptopId, relayUrl)
+            }
+        val closedPort = ServerSocket(0, 1, loopback).use { it.localPort }
+        ServerSocket(0, 1, loopback).use { server ->
+            val laptopDone = respond { server.accept().use(::answerResume) }
+            var relayCalls = 0
+            var remoteCalls = 0
+            val directDial: RelayDial = { kind, opened ->
+                remoteCalls++
+                assertEquals("main", kind)
+                Socket(loopback, server.localPort).also(opened)
+            }
+            val transport =
+                transport(
+                    closedPort,
+                    keys,
+                    LinkInitiator({ phone }, { Vectors.bytes("RESUME_INPUT", "nP") }),
+                    relay = { _, _, _, _ ->
+                        relayCalls++
+                        throw IOException("Should not use relay")
+                    },
+                    remote = { directDial },
+                )
+            val streams = transport.open(showCode = {}, confirmed = { true })
+            assertEquals(1, remoteCalls)
+            assertEquals(0, relayCalls)
+            assertTrue(transport.relayDial === directDial)
+            assertNull(transport.remoteJoin("1\n000102030405060708090a0b0c0d0e0f\n101112131415161718191a1b1c1d1e1f"))
+            assertNull(transport.remoteJoin(""))
+            assertTrue(keys.hasRemote(laptopId))
+            streams.output.write(plain)
+            streams.output.write(plain)
+            streams.output.flush()
+            assertArrayEquals(plain, readBytes(DataInputStream(streams.input), plain.size))
+            transport.close()
+            laptopDone()
+        }
+    }
+
+    @Test(timeout = TIMEOUT_MS)
+    fun remoteIsNeverDialledDuringPairingOrQrPairing() {
+        val keys = withRemote()
+        val closedPort = ServerSocket(0, 1, loopback).use { it.localPort }
+        var remoteCalls = 0
+        val pairing =
+            transport(
+                closedPort,
+                keys,
+                LinkInitiator(),
+                forcePair = true,
+                remote = {
+                    remoteCalls++
+                    null
+                },
+            )
+        assertThrows(IOException::class.java) { pairing.open(showCode = {}, confirmed = { true }) }
+        val qr =
+            TcpTransport(
+                listOf(loopback),
+                closedPort,
+                laptopId,
+                { keys },
+                { "Phone" },
+                forcePair = false,
+                qrSecret = ByteArray(16) { 3 },
+                initiator = LinkInitiator(),
+                tuneSocket = {},
+                relayOpen = noRelay,
+                ownAddresses = { emptyList() },
+                homeBudgetMs = 5_000,
+                remote = {
+                    remoteCalls++
+                    null
+                },
+            )
+        assertThrows(IOException::class.java) { qr.open(showCode = {}, confirmed = { true }) }
+        assertEquals(0, remoteCalls)
+    }
+
+    @Test(timeout = TIMEOUT_MS)
+    fun withNoRemoteRecordNothingIsDialled() {
+        val keys = FakeKeys().apply { save(laptopId, Vectors.bytes("RESUME_INPUT", "pk")) }
+        val closedPort = ServerSocket(0, 1, loopback).use { it.localPort }
+        var remoteCalls = 0
+        val transport =
+            transport(
+                closedPort,
+                keys,
+                LinkInitiator(),
+                remote = { id ->
+                    if (keys.hasRemote(id)) {
+                        remoteCalls++
+                        { _, _ -> throw IOException("unused") }
+                    } else {
+                        null
+                    }
+                },
+            )
+        assertThrows(IOException::class.java) { transport.open(showCode = {}, confirmed = { true }) }
+        assertEquals(0, remoteCalls)
+    }
+
+    @Test(timeout = TIMEOUT_MS)
+    fun aSilentHomeAddressGivesWayToRemoteWithShortBudget() {
+        val keys = withRemote()
+        ServerSocket(0, 1, loopback).use { server ->
+            var dialled = 0
+            val transport =
+                transport(
+                    server.localPort,
+                    keys,
+                    LinkInitiator(),
+                    remote = {
+                        { _, _ ->
+                            dialled++
+                            throw IOException("No direct path")
+                        }
+                    },
+                )
+            val started = System.nanoTime()
+            assertThrows(IOException::class.java) { transport.open(showCode = {}, confirmed = { true }) }
+            assertEquals(1, dialled)
+            assertTrue((System.nanoTime() - started) / 1_000_000 < 8_000)
+        }
+    }
+
+    @Test(timeout = TIMEOUT_MS)
+    fun remoteJoinOnlyRunsOnProvedLocalLinkAndEmptyRemovesRecord() {
+        val keys = withRemote()
+        val accountId = "000102030405060708090a0b0c0d0e0f"
+        val laptopDev = "101112131415161718191a1b1c1d1e1f"
+        ServerSocket(0, 1, loopback).use { server ->
+            val laptopDone = respond { server.accept().use(::answerResume) }
+            val transport =
+                transport(
+                    server.localPort,
+                    keys,
+                    LinkInitiator({ phone }, { Vectors.bytes("RESUME_INPUT", "nP") }),
+                )
+            assertNull(transport.remoteJoin("1\n$accountId\n$laptopDev"))
+            assertTrue(keys.hasRemote(laptopId))
+
+            val streams = transport.open(showCode = {}, confirmed = { true })
+            assertEquals(accountId to laptopDev, transport.remoteJoin("1\n$accountId\n$laptopDev"))
+            assertNull(transport.remoteJoin(""))
+            assertFalse(keys.hasRemote(laptopId))
+
+            streams.output.write(plain)
+            streams.output.write(plain)
+            streams.output.flush()
+            assertArrayEquals(plain, readBytes(DataInputStream(streams.input), plain.size))
+            transport.close()
+            laptopDone()
+        }
+    }
+
+    @Test(timeout = TIMEOUT_MS)
     fun aRelayAddressIsKeptOnlyFromALaptopThatProvedItself() {
         val keys = FakeKeys().apply { save(laptopId, Vectors.bytes("RESUME_INPUT", "pk")) }
         ServerSocket(0, 1, loopback).use { server ->
@@ -354,6 +542,12 @@ class TcpTransportTest {
         FakeKeys().apply {
             save(laptopId, Vectors.bytes("RESUME_INPUT", "pk"))
             saveRelayAddress(laptopId, relayUrl)
+        }
+
+    private fun withRemote() =
+        FakeKeys().apply {
+            save(laptopId, Vectors.bytes("RESUME_INPUT", "pk"))
+            remoteSaved.add(laptopId.toList())
         }
 
     private fun pairing(
@@ -475,6 +669,7 @@ class TcpTransportTest {
         hosts: List<InetAddress> = listOf(loopback),
         budgetMs: Int = 5_000,
         relay: (String, ByteArray, String, (Socket) -> Unit) -> Socket = noRelay,
+        remote: (ByteArray) -> RelayDial? = { null },
     ) = TcpTransport(
         hosts,
         port,
@@ -488,6 +683,7 @@ class TcpTransportTest {
         relay,
         { emptyList() },
         budgetMs,
+        remote = remote,
     )
 
     private fun laptopChannel(
@@ -528,6 +724,14 @@ class TcpTransportTest {
         private val saved = HashMap<List<Byte>, ByteArray>()
 
         private val relays = HashMap<List<Byte>, String>()
+
+        val remoteSaved = HashSet<List<Byte>>()
+
+        override fun hasRemote(laptopId: ByteArray): Boolean = laptopId.toList() in remoteSaved
+
+        override fun removeRemote(laptopId: ByteArray) {
+            remoteSaved.remove(laptopId.toList())
+        }
 
         override fun relayAddress(laptopId: ByteArray): String? = relays[laptopId.toList()]
 

@@ -63,4 +63,15 @@ class LaptopLinkTest {
         assertFalse(wantsIcons(Frame.Text(TextKind.NOW_PLAYING.id, "Chrome")))
         assertFalse(wantsIcons(Frame.Text(TextKind.MACRO_ICON.id, "0/0/1/AAAA")))
     }
+
+    @Test
+    fun parseRemoteJoinAcceptsOnlyVersionOneWithTwoIds() {
+        val account = "000102030405060708090a0b0c0d0e0f"
+        val laptop = "101112131415161718191a1b1c1d1e1f"
+        assertEquals(account to laptop, parseRemoteJoin("1\n$account\n$laptop"))
+        assertNull(parseRemoteJoin(""))
+        assertNull(parseRemoteJoin("2\n$account\n$laptop"))
+        assertNull(parseRemoteJoin("1\nbad\n$laptop"))
+        assertNull(parseRemoteJoin("1\n$account\n$laptop\nextra"))
+    }
 }

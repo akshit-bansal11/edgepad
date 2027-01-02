@@ -114,6 +114,12 @@ interface PairingKeys {
         address: String,
     ) {}
 
+    /** Whether this phone has a saved remote access record for [laptopId]. */
+    fun hasRemote(laptopId: ByteArray): Boolean = false
+
+    /** Deletes any saved remote access record and device key for [laptopId]. */
+    fun removeRemote(laptopId: ByteArray) {}
+
     /**
      * This install's device id as [laptopId] is told it, 32 lowercase hex characters, sent as TEXT 43 once per network
      * link: the same every time to that laptop, a different one to every other, so no laptop can replay or track
@@ -178,8 +184,12 @@ class LinkKeys(
         commit(prefs.edit().putString(remoteEntry(laptopId), sealed))
     }
 
+    /** Whether a readable remote access record is stored for [laptopId]; checks membership first to skip Keystore. */
+    override fun hasRemote(laptopId: ByteArray): Boolean =
+        prefs.contains(remoteEntry(laptopId)) && remoteAccount(laptopId) != null
+
     /** Turns remote access off for [laptopId]: the record and this phone's key for it are deleted. */
-    internal fun removeRemote(laptopId: ByteArray) {
+    override fun removeRemote(laptopId: ByteArray) {
         commit(prefs.edit().remove(remoteEntry(laptopId)))
         deleteDeviceKey(laptopId)
     }

@@ -25,6 +25,8 @@ import me.akshitbansal.edgepad.link.TcpTransport
 import me.akshitbansal.edgepad.link.Transport
 import me.akshitbansal.edgepad.link.canSeek
 import me.akshitbansal.edgepad.link.net.LinkKeys
+import me.akshitbansal.edgepad.link.net.RelayDial
+import me.akshitbansal.edgepad.link.net.RemoteDialer
 import me.akshitbansal.edgepad.link.olderHalf
 import me.akshitbansal.edgepad.link.promoted
 import me.akshitbansal.edgepad.link.wake.Waker
@@ -596,6 +598,14 @@ internal fun MainActivity.linkRoundTrip(laptop: Laptop) {
  */
 internal fun transports(app: Context): (Target, Transport) -> LinkTransport {
     val keys by lazy { LinkKeys.open(app) }
+    // Nothing of RemoteDialer or the native library is allocated while remote access is off.
+    val remote: (ByteArray) -> RelayDial? =
+        if (app.resources.getBoolean(R.bool.remote_enabled)) {
+            val dialer by lazy { RemoteDialer.create(keys) }
+            { id -> dialer.dial(id) }
+        } else {
+            { null }
+        }
     return { target, kind ->
         when (target) {
             is Target.Bluetooth -> {
@@ -613,6 +623,7 @@ internal fun transports(app: Context): (Target, Transport) -> LinkTransport {
                     target.pairAgain,
                     target.qrSecret,
                     prefer = kind.takeUnless { it == Transport.BLUETOOTH },
+                    remote = remote,
                 )
             }
         }

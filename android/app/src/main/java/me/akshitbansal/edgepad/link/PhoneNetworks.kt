@@ -12,6 +12,7 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
+import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.link.net.LinkKeys
 import java.io.IOException
 import java.net.Inet4Address
@@ -41,7 +42,11 @@ class PhoneNetworks(
     private val found = HashMap<Long, NetworkCapabilities>()
     private var since: Long? = null
 
-    override fun relayed(laptopId: ByteArray): Boolean = LinkKeys.open(context).relayAddress(laptopId) != null
+    override fun relayed(laptopId: ByteArray): Boolean {
+        val keys = LinkKeys.open(context)
+        return keys.relayAddress(laptopId) != null ||
+            (context.resources.getBoolean(R.bool.remote_enabled) && keys.hasRemote(laptopId))
+    }
 
     override fun usable(relayed: Boolean): Set<Long>? {
         val started = since ?: return null
