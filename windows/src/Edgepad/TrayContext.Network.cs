@@ -299,6 +299,7 @@ internal sealed partial class TrayContext
                 {
                     ApplyNetwork();
                     relay.Restart();
+                    remote?.Restart();
                 },
                 null);
         }

@@ -66,6 +66,7 @@ internal sealed partial class TrayContext
         finally
         {
             relay?.Refuse(id);
+            remote?.Refuse(id);
         }
     });
 }

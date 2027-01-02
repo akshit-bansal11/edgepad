@@ -266,7 +266,6 @@ internal sealed partial class RemoteHost
 
     private void AcceptChannels(PeerSession session)
     {
-        var receivedCount = 0;
         var startedAt = clock();
         var gotMain = false;
 
@@ -285,13 +284,22 @@ internal sealed partial class RemoteHost
                     continue;
                 }
 
-                if (receivedCount >= MaxChannelsPerPeer)
+                var slotTaken = false;
+                lock (gate)
+                {
+                    if (!session.Stopped && session.OpenChannels < MaxChannelsPerPeer)
+                    {
+                        session.OpenChannels++;
+                        slotTaken = true;
+                    }
+                }
+
+                if (!slotTaken)
                 {
                     channel.Dispose();
                     continue;
                 }
 
-                receivedCount++;
                 string label;
                 try
                 {
@@ -299,12 +307,20 @@ internal sealed partial class RemoteHost
                 }
                 catch (IOException)
                 {
+                    ReleaseChannelSlot(session);
                     channel.Dispose();
                     continue;
+                }
+                catch
+                {
+                    ReleaseChannelSlot(session);
+                    channel.Dispose();
+                    throw;
                 }
 
                 if (label is not (MainLabel or "bulk" or "media"))
                 {
+                    ReleaseChannelSlot(session);
                     channel.Dispose();
                     continue;
                 }
@@ -350,12 +366,14 @@ internal sealed partial class RemoteHost
         catch (Exception e)
         {
             log($"Remote access: could not resume phone ({e.GetType().Name})");
+            ReleaseChannelSlot(session);
             channel.Dispose();
             return;
         }
 
         if (result is null)
         {
+            ReleaseChannelSlot(session);
             channel.Dispose();
             return;
         }
@@ -402,6 +420,7 @@ internal sealed partial class RemoteHost
 
         if (!admitted)
         {
+            ReleaseChannelSlot(session);
             link.Release();
             teardown.Finish(log);
             DrainAway();
@@ -431,6 +450,11 @@ internal sealed partial class RemoteHost
                 return;
             }
 
+            if (session.OpenChannels > 0)
+            {
+                session.OpenChannels--;
+            }
+
             if (label == MainLabel)
             {
                 session.Mains--;
@@ -448,6 +472,17 @@ internal sealed partial class RemoteHost
 
         teardown.Finish(log);
         DrainAway();
+    }
+
+    private void ReleaseChannelSlot(PeerSession session)
+    {
+        lock (gate)
+        {
+            if (session.OpenChannels > 0)
+            {
+                session.OpenChannels--;
+            }
+        }
     }
 
     private bool IsRefused(string link)

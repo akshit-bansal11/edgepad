@@ -117,6 +117,7 @@ internal sealed partial class RemoteHost
 
         teardown.Links.AddRange(session.Links);
         session.Links.Clear();
+        session.OpenChannels = 0;
         teardown.Peers.Add(session.Peer);
     }
 
@@ -239,6 +240,8 @@ internal sealed partial class RemoteHost
         public List<PeerSession> Sessions { get; } = [];
 
         public int Mains { get; set; }
+
+        public int OpenChannels { get; set; }
     }
 
     private sealed class PeerSession(
@@ -275,6 +278,8 @@ internal sealed partial class RemoteHost
         public List<RelayLink> Links { get; } = [];
 
         public int Mains { get; set; }
+
+        public int OpenChannels { get; set; }
 
         public bool Stopped => Volatile.Read(ref stopped) != 0;
 

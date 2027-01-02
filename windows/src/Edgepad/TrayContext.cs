@@ -167,6 +167,8 @@ internal sealed partial class TrayContext : ApplicationContext
     private readonly MenuRow remoteRow = new(Strings.Menu_Remote, Icons.Wifi) { Available = RelayOffered };
     private readonly RelaySetting relaySetting;
     private readonly RelayHost relay;
+    private readonly CngDeviceKey? remoteKey;
+    private readonly RemoteHost? remote;
     // "Second phone joins as player 2", off by default.
     private readonly MenuRow guestRow = new(Strings.Menu_SecondPlayer, Icons.Smartphone) { CheckOnClick = true, Switch = true };
     private readonly GuestSetting guestSetting;
@@ -400,6 +402,8 @@ internal sealed partial class TrayContext : ApplicationContext
             server.Dispose();
             network.Dispose();
             relay.Dispose();
+            remote?.Dispose();
+            remoteKey?.Dispose();
 
             // After both servers, so no connection arrives once the sessions are ended.
             host.Dispose();

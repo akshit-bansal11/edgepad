@@ -659,6 +659,85 @@ public sealed class RemoteHostTests : IDisposable
         Assert.Equal(RemoteHost.MaxChannelsPerPeer, accepted.Count);
     }
 
+    [Fact]
+    public async Task NinthChannelWorksAfterOneHasClosed()
+    {
+        SeedPairedAndStored();
+        using var server = new FakeSignalServer();
+        using var peer = new FakePeer(() => { });
+        var accepted = new ConcurrentQueue<IPhoneLink>();
+        var ct = TestContext.Current.CancellationToken;
+
+        using var host = CreateHost(server.Uri, () => 0, _ => peer, accepted.Enqueue);
+        host.Enable();
+        await AcceptAndSignInAsync(server, ct);
+        await SendOfferExchangeAsync(server, PhoneDev, Sid, ct);
+        _ = await ReceiveSealedAsync(server, PhoneDev, Sid, ct);
+
+        var channels = new List<FakeChannel>(RemoteHost.MaxChannelsPerPeer + 1);
+        for (var i = 0; i < RemoteHost.MaxChannelsPerPeer; i++)
+        {
+            var (phoneEnd, laptopEnd) = Duplex.Create();
+            var ch = new FakeChannel(i == 0 ? "main" : "bulk", laptopEnd);
+            channels.Add(ch);
+            peer.EnqueueChannel(ch);
+            _ = await Task.Run(() => LinkInitiator.Resume(phoneEnd, PhoneId, LaptopId, PhoneKey), ct);
+            if (i == 0)
+            {
+                await Until(() => accepted.Count == 1, ct);
+            }
+        }
+
+        await Until(() => accepted.Count == RemoteHost.MaxChannelsPerPeer, ct);
+
+        // Close a bulk channel so the main channel keeps the peer alive and one slot opens up.
+        var toClose = accepted.Skip(1).First();
+        toClose.Close();
+        await Until(() => channels.Skip(1).Any(ch => ch.Disposed), ct);
+
+        var (ninthPhone, ninthLaptop) = Duplex.Create();
+        using var ninthChannel = new FakeChannel("bulk", ninthLaptop);
+        channels.Add(ninthChannel);
+        peer.EnqueueChannel(ninthChannel);
+        _ = await Task.Run(() => LinkInitiator.Resume(ninthPhone, PhoneId, LaptopId, PhoneKey), ct);
+
+        await Until(() => accepted.Count == RemoteHost.MaxChannelsPerPeer + 1, ct);
+        Assert.False(ninthChannel.Disposed);
+    }
+
+    [Fact]
+    public async Task RefusedChannelReleasesItsSlot()
+    {
+        SeedPairedAndStored();
+        using var server = new FakeSignalServer();
+        using var peer = new FakePeer(() => { });
+        var accepted = new ConcurrentQueue<IPhoneLink>();
+        var ct = TestContext.Current.CancellationToken;
+
+        using var host = CreateHost(server.Uri, () => 0, _ => peer, accepted.Enqueue);
+        host.Enable();
+        await AcceptAndSignInAsync(server, ct);
+        await SendOfferExchangeAsync(server, PhoneDev, Sid, ct);
+        _ = await ReceiveSealedAsync(server, PhoneDev, Sid, ct);
+
+        var (badPhone, badLaptop) = Duplex.Create();
+        using var badChannel = new FakeChannel("other", badLaptop);
+        peer.EnqueueChannel(badChannel);
+        badPhone.Dispose();
+        await Until(() => badChannel.Disposed, ct);
+
+        for (var i = 0; i < RemoteHost.MaxChannelsPerPeer; i++)
+        {
+            var (phoneEnd, laptopEnd) = Duplex.Create();
+            var ch = new FakeChannel(i == 0 ? "main" : "bulk", laptopEnd);
+            peer.EnqueueChannel(ch);
+            _ = await Task.Run(() => LinkInitiator.Resume(phoneEnd, PhoneId, LaptopId, PhoneKey), ct);
+        }
+
+        await Until(() => accepted.Count == RemoteHost.MaxChannelsPerPeer, ct);
+        Assert.Equal(RemoteHost.MaxChannelsPerPeer, accepted.Count);
+    }
+
     private void SeedPairedAndStored()
     {
         Assert.True(paired.Add(PhoneLink, PhoneKey, "Phone"));

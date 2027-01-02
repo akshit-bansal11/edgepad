@@ -38,7 +38,8 @@ internal static class Handshake
         TimeSpan? pinTimeout = null,
         Func<bool>? hasLiveSession = null,
         LinkKind linkKind = LinkKind.Bluetooth,
-        Func<byte, bool>? attachMedia = null)
+        Func<byte, bool>? attachMedia = null,
+        bool remote = false)
     {
         var helloWait = helloTimeout ?? HelloTimeout;
 
@@ -75,9 +76,17 @@ internal static class Handshake
             return HandshakeOutcome.Refused;
         }
 
+        // From away, only a trusted full-control phone may enter, and never via a trust question.
+        if (remote && (trust.IsPlayerTwoOnly(address) || !trust.TrustedPhones.Contains(address, StringComparer.OrdinalIgnoreCase)))
+        {
+            log($"Refused {address}: only a trusted phone may connect from away");
+            onStatus(LaptopStatus.RefusedUntrusted);
+            return HandshakeOutcome.Refused;
+        }
+
         // A phone locked out by wrong PINs is told so and closed before the owner is asked anything, so
         // guessing cannot also be a way to keep the trust question on the owner's screen.
-        if (PinGate.LockedOut(address, pin, frames.Send, log))
+        if (PinGate.LockedOut(address, pin, frames.Send, log, always: remote))
         {
             onStatus(LaptopStatus.RefusedLockedOut);
             return HandshakeOutcome.Refused;
@@ -95,6 +104,11 @@ internal static class Handshake
             address,
             () =>
             {
+                if (remote)
+                {
+                    return false;
+                }
+
                 ended.ThrowIfCancellationRequested();
                 var yes = askTrust(address, ended);
                 ended.ThrowIfCancellationRequested();
@@ -107,9 +121,9 @@ internal static class Handshake
             return HandshakeOutcome.Refused;
         }
 
-        // The PIN at levels 2 and 3, and still before onAdmitted: a phone that has not given it must never be
-        // able to end the connected phone's session. Level 1 sends nothing here, as before there was a PIN.
-        var pinOutcome = PinGate.Run(address, pin, frames.ReadFrame, frames.Send, log, giveUp, pinTimeout);
+        // The PIN at levels 2 and 3, and on every remote session, still before onAdmitted: a phone that has not
+        // given it must never be able to end the connected phone's session. Level 1 local sends nothing here.
+        var pinOutcome = PinGate.Run(address, pin, frames.ReadFrame, frames.Send, log, giveUp, pinTimeout, always: remote);
         if (pinOutcome != PinOutcome.Passed)
         {
             onStatus(pinOutcome == PinOutcome.LockedOut ? LaptopStatus.RefusedLockedOut : LaptopStatus.RefusedPin);
