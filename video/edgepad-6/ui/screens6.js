@@ -296,7 +296,7 @@
     ctx.shadowBlur = 40;
     fillRR(ctx, x - 10, y - 48, w + 20, h + 130, 16, '#23262E');
     ctx.shadowColor = 'transparent';
-    text(ctx, 'Phone', x + 8, y - 16, { size: 24, w: 'Bold', color: PAL.ink });
+    text(ctx, 'Edgepad', x + 8, y - 16, { size: 24, w: 'Bold', color: PAL.ink });
     icon(ctx, 'close', x + w - 14, y - 24, 22, PAL.dim);
     ctx.save();
     ctx.translate(x, y);

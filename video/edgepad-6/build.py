@@ -119,6 +119,7 @@ def build(name, film):
         "duration": round(total * beat, 4),
         "grid": {"bpm": film["bpm"], "beat": round(beat, 6), "offset": 0.0},
         "lead": "music",
+        "lines": [],
         "poster": round(2 * beat, 3),
         "hits": {label: round(b * beat, 4) for b, _, label in events},
         "sounds": [{"t": round(b * beat, 4), "grid": True} for b, _, _ in events],

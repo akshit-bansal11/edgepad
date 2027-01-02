@@ -25,10 +25,10 @@
    {"id": "mirror", "beats": 5, "head": [[0, "Your laptop, *on your phone*."]], "note": "Edgepad 6 · Windows and Mac", "cues": [[0, "thud"], [2, "swish"]]},
    {"id": "pinch", "beats": 4, "head": [[0, "Pinch to *zoom*."]], "note": "Up to 5×", "cues": [[0, "swish"], [2, "mallet"]]},
    {"id": "phone", "beats": 5, "head": [[0, "Your phone, *on your laptop*."]], "note": "Windows only", "cues": [[0, "thump"], [2, "tick"], [3, "click"]]},
-   {"id": "webcam", "beats": 6, "head": [[0, "And your laptop's *webcam*."]], "note": "Windows 10 and 11", "cues": [[0, "shutter"], [3, "mallet"], [5, "riser"]]},
+   {"id": "webcam", "beats": 6, "head": [[0, "Your phone is a *webcam*."]], "note": "Windows 10 and 11", "cues": [[0, "shutter"], [3, "mallet"], [5, "riser"]]},
    {"id": "gamepads", "beats": 8, "head": [[0, "Two phones. Two *gamepads*."]], "note": "Windows and Linux", "cues": [[0, "boom"], [2, "thud"], [4, "thump"], [6, "thump"]]},
    {"id": "dials", "beats": 8, "head": [[0, "Dials your *way*."]], "note": "Corners · Vertical · Horizontal · All 8", "cues": [[0, "mallet"], [2, "tick"], [4, "tick"], [6, "thump"]]},
-   {"id": "end", "beats": 8, "head": [[2, "Edgepad *6* is out."]], "cues": [[0, "whoosh"], [2, "ding"]]}
+   {"id": "end", "beats": 8, "head": [[2, "Free. *No account*."]], "cues": [[0, "whoosh"], [2, "ding"]]}
   ]
  }
 }

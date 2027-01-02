@@ -53,7 +53,9 @@
     const g = ctx.createLinearGradient(0, 170, 0, 620);
     g.addColorStop(0, '#3B4A63');
     g.addColorStop(1, '#2A2F3C');
-    fillRR(ctx, 170, 170, 940, 440, 14, g);
+    ctx.fillStyle = g;
+    rr(ctx, 170, 170, 940, 440, 14);
+    ctx.fill();
     const bob = Math.sin(s * 2.2) * 6;
     ctx.fillStyle = '#C9CBD1';
     ctx.beginPath();
@@ -101,8 +103,8 @@
   const ring = (x, y, r, sweep, o = {}) => ({ x, y, r, a0: -PI / 2, a1: -PI / 2 + PI * 2 * sweep, w: 12, o: 1, tk: 0, rot: 0, ...o });
   // an arc from p to q bulging by `bulge` of the chord
   function bridge(p, q, bulge, o = {}) {
-    const dx = q[0] - p[0], dy = q[1] - p[1], c = Math.hypot(dx, dy), h = c * bulge, r = (c * c) / (8 * h) + h / 2;
-    const mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2, sign = dx >= 0 ? 1 : -1;
+    const dx = q[0] - p[0], dy = q[1] - p[1], c = Math.hypot(dx, dy), h = c * Math.abs(bulge), r = (c * c) / (8 * h) + h / 2;
+    const mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2, sign = (dx >= 0 ? 1 : -1) * Math.sign(bulge);
     const x = mx + (dy / c) * (r - h) * sign, y = my - (dx / c) * (r - h) * sign;
     let a0 = Math.atan2(p[1] - y, p[0] - x), a1 = Math.atan2(q[1] - y, q[0] - x);
     while (a1 - a0 > PI) a1 -= PI * 2;
@@ -151,9 +153,17 @@
 
   // ---- layouts: [centre x, centre y, width] ----
   const L = (p, l) => (TALL ? p : l);
-  const STD = () => ({ lap: L([540, 775, 740], [515, 610, 850]), ph: L([540, 1340, 776], [1425, 630, 832]) });
-  const PHONE = () => ({ lap: L([540, 690, 540], [390, 610, 610]), ph: L([540, 1255, 776], [1270, 625, 1090]) });
-  const LAPTOP = () => ({ lap: L([540, 850, 776], [755, 620, 1070]), ph: L([540, 1390, 600], [1575, 720, 530]) });
+  const STD = () => ({ lap: L([540, 815, 740], [515, 610, 850]), ph: L([540, 1340, 776], [1425, 630, 832]) });
+  const PHONE = () => ({ lap: L([540, 730, 540], [390, 610, 610]), ph: L([540, 1270, 776], [1270, 625, 1090]) });
+  const LAPTOP = () => ({ lap: L([540, 890, 776], [755, 620, 1070]), ph: L([540, 1390, 600], [1575, 720, 530]) });
+
+  // Upright, a scene may show a close-up: the part `c` [x, y, w, h] dp of the phone's screen in a window 776 px wide.
+  const FULL = [-100, -100, W + 100, H + 100];
+  const close = (s, c) => {
+    if (!TALL) return s;
+    const k = 776 / c[2], top = 1335 - (c[3] * k) / 2;
+    return { ...s, ph: [152 - c[0] * k + 400 * k, top - c[1] * k + 180 * k, 824 * k], clip: [152, top, 928, top + c[3] * k] };
+  };
 
   // box of a device on the page
   const phoneBox = ([x, y, w]) => {
@@ -175,9 +185,16 @@
     const y = corner[0] === 't' ? b.sy + 10 * b.k : b.sy + b.sh - 10 * b.k;
     return dial(x, y, b.sh * r, corner, o);
   };
+  // four dials just outside the phone's corners, each opening away from it
+  const outward = (at, r, o) => {
+    const b = phoneBox(at);
+    return [[b.x, b.y, 'br'], [b.x + b.w, b.y, 'bl'], [b.x + b.w, b.y + b.h, 'tl'], [b.x, b.y + b.h, 'tr']].map(([x, y, q]) => dial(x, y, b.sh * r, q, o));
+  };
   const VOLS = [32, 40, 48, 54, 60, 66, 72, 76];
   const volAt = (lb) => VOLS[clamp(Math.floor((lb - 0.5) * 2), 0, VOLS.length - 1)];
   const MEDIA = (lb, from) => ({ a: 1, playing: lb >= from, time: lb >= from ? `3:${String(12 + Math.floor((lb - from) * B)).padStart(2, '0')}` : '3:12' });
+
+  const POINT = (lb) => ({ x: 0.3 + 0.25 * Math.sin(lb * 1.3), y: 0.35 + 0.15 * Math.sin(lb * 0.9) });
 
   // ---- the scenes ----
   const SCENES = {
@@ -186,16 +203,16 @@
       sofa: true,
       phone: (ctx) => EP6.surface(ctx, { vol: 32, media: { a: 1, playing: true } }),
       laptop: (ctx, c) => lap(ctx, 'video', c.s, { pos: 0.2 + c.s * 0.03 }),
-      arc: (l, c) => four([cornerDial(l.ph, 'tl', 0.42, { rot: c.lb * 0.125 })]),
+      arc: (l, c) => four([cornerDial(l.ph, 'tl', 0.24, { rot: c.lb * 0.125 })]),
     },
     volume: {
-      at: PHONE,
+      at: () => close(PHONE(), [0, 0, 400, 270]),
       phone: (ctx, c) => EP6.surface(ctx, { vol: volAt(c.lb), armed: 'VOL', finger: [46, lerp(112, 30, seg(c.lb, 0.5, 4.5))], media: MEDIA(c.lb, 0) }),
       laptop: (ctx, c) => {
         lap(ctx, 'video', c.s, { pos: 0.3 + c.s * 0.02 });
         volumeCard(ctx, volAt(c.lb));
       },
-      arc: (l, c) => four([cornerDial(l.ph, 'tl', 0.46, { rot: Math.floor(c.lb * 2) * 0.0625 * (c.lb < 4.5 ? 1 : 0) + (c.lb < 4.5 ? 0 : 0.25) })]),
+      arc: (l, c) => four([cornerDial(l.ph, 'tl', 0.22, { rot: Math.floor(c.lb * 2) * 0.0625 * (c.lb < 4.5 ? 1 : 0) + (c.lb < 4.5 ? 0 : 0.25) })]),
     },
     corners: {
       at: PHONE,
@@ -207,10 +224,10 @@
         }
       },
       laptop: (ctx, c) => lap(ctx, 'desktop', c.s, {}),
-      arc: (l, c) => ['tl', 'tr', 'br', 'bl'].map((k, i) => cornerDial(l.ph, k, 0.27, { o: c.lb >= 5 ? 0.25 : clamp((c.lb - i) * 4 + 1) * (i <= c.lb + 0.25 ? 1 : 0), rot: c.lb * 0.125, tk: c.lb >= 5 ? 0 : 1 })),
+      arc: (l, c) => ['tl', 'tr', 'br', 'bl'].map((k, i) => cornerDial(l.ph, k, 0.2, { o: c.lb >= 5 ? 0.25 : clamp((c.lb - i) * 4 + 1) * (i <= c.lb + 0.25 ? 1 : 0), rot: c.lb * 0.125, tk: c.lb >= 5 ? 0 : 1 })),
     },
     trackpad: {
-      at: STD,
+      at: () => close(STD(), [190, 100, 420, 250]),
       phone: (ctx, c) => {
         const f = c.lb < 2.5 ? path2([[250, 250], [470, 140]], easeOut(c.lb / 2)) : c.lb < 3 ? null : path2([[470, 140], [400, 315]], ease((c.lb - 3) / 1));
         EP6.surface(ctx, { media: MEDIA(c.lb, 4), finger: c.lb < 5 ? f : null });
@@ -222,7 +239,7 @@
       arc: (l) => four([bridge(onPhone(l.ph, 400, 10), onLap(l.lap, 900, 760), 0.16)]),
     },
     keyboard: {
-      at: STD,
+      at: () => close(STD(), [125, 60, 550, 300]),
       phone: (ctx, c) => {
         ground(ctx);
         const t = c.data.type;
@@ -244,7 +261,8 @@
         const [x, y] = onPhone(l.ph, 268, 136);
         const b = phoneBox(l.ph);
         const k = easeOut((c.lb - 5) / 2);
-        return four([ring(x, y, lerp(b.sh * 0.5, b.sh * 0.14, k), lerp(0.25, 1, k), { w: 10 })]);
+        if (c.lb < 5) return four([cornerDial(l.ph, 'tl', 0.16, { rot: c.lb * 0.125 })]);
+        return four([ring(x, y, b.sh * 0.17, Math.max(0.001, k), { w: 9 })]);
       },
     },
     present: {
@@ -253,12 +271,7 @@
         if (c.lb < 6) {
           ground(ctx);
           S.presenter(ctx, 800, 360, PAL, c.s, { next: [2 * B, 4 * B], thumb: c.lb > 4.5 ? { x: lerp(0.3, 0.6, seg(c.lb, 4.5, 6)), y: 0.45 } : null });
-        } else if (c.lb < 8) EP6.controls(ctx, { press: 'Annotate' });
-        else {
-          const k = seg(c.lb, 8, 10);
-          const a = -PI / 2 + PI * 2 * k;
-          EP6.surface(ctx, { finger: [400 + Math.cos(a) * 130, 190 + Math.sin(a) * 70] });
-        }
+        } else EP6.controls(ctx, { press: 'Annotate', finger: c.lb >= 7 && c.lb < 8.5 ? [497, 222] : null });
       },
       laptop: (ctx, c) => {
         const laser = c.lb > 4.5 && c.lb < 6 ? { x: lerp(0.3, 0.6, seg(c.lb, 4.5, 6)), y: 0.45 } : null;
@@ -271,7 +284,7 @@
       },
     },
     stats: {
-      at: STD,
+      at: () => close(STD(), [430, 70, 370, 250]),
       phone: (ctx, c) => EP6.surface(ctx, { stats: 0.001 + ease(c.lb / 4), vol: 76 }),
       laptop: (ctx, c) => lap(ctx, 'editor', c.s, {}),
       arc: (l, c) => {
@@ -302,17 +315,18 @@
       arc: (l, c) => {
         const b = phoneBox(l.ph);
         const k = seg(c.lb, 0, 15);
-        return four([ring(b.sx + b.sw, b.sy, b.sh * 0.24, 0.02 + 0.98 * k, { w: 14, tk: 0 })]);
+        const a = bridge([b.x + 40, b.y - 18], [b.x + b.w - 40, b.y - 18], 0.07, { w: 14 });
+        return four([{ ...a, a1: lerp(a.a0, a.a1, Math.max(0.02, k)) }]);
       },
     },
     gamepad: {
       at: LAPTOP,
       phone: (ctx, c) => pad(ctx, c.s),
       laptop: (ctx, c) => race(ctx, c.s),
-      arc: (l, c) => four([cornerDial(l.ph, 'tr', 0.34, { rot: c.lb * 0.25 })]),
+      arc: (l, c) => four([cornerDial(l.ph, 'tr', 0.2, { rot: c.lb * 0.25 })]),
     },
     send: {
-      at: STD,
+      at: () => close(STD(), [220, 60, 580, 300]),
       phone: (ctx, c) => {
         if (c.lb < 4) {
           onSurface(ctx, () => S.clipboard(ctx, 800, 360, PAL, c.s, { rows: [{ text: 'see you at eight', src: 'laptop', age: 'Just now' }] }));
@@ -333,17 +347,17 @@
       },
     },
     mirror: {
-      at: PHONE,
+      at: () => close(PHONE(), [112, 0, 576, 360]),
       phone: (ctx, c) => {
         const z = 1 + 1.6 * ease(seg(c.lb, 4, 6));
         const spread = lerp(36, 110, ease(seg(c.lb, 4, 6)));
-        EP6.mirror(ctx, (x, w, h) => EP.laptopScreen(x, w, h, c.s, 'editor', {}), { zoom: z, fx: 0.3, fy: 0.35, fingers: c.lb >= 3.5 && c.lb < 6.5 ? [[420 - spread, 200 + spread * 0.5], [420 + spread, 200 - spread * 0.5]] : [] });
+        EP6.mirror(ctx, (x, w, h) => EP.laptopScreen(x, w, h, c.s, 'editor', { pointer: POINT(c.lb) }), { zoom: z, fx: 0.3, fy: 0.35, fingers: c.lb >= 3.5 && c.lb < 6.5 ? [[420 - spread, 200 + spread * 0.5], [420 + spread, 200 - spread * 0.5]] : [] });
       },
-      laptop: (ctx, c) => lap(ctx, 'editor', c.s, {}),
-      arc: (l) => ['tl', 'tr', 'br', 'bl'].map((k) => cornerDial(l.ph, k, 0.16, { tk: 0 })),
+      laptop: (ctx, c) => lap(ctx, 'editor', c.s, { pointer: POINT(c.lb) }),
+      arc: (l) => outward(l.ph, 0.16, { tk: 0 }),
     },
     pinch: {
-      at: () => ({ lap: L([540, 690, 540], [390, 610, 610]), ph: L([540, 1255, 776], [1270, 625, 1090]) }),
+      at: () => close(PHONE(), [112, 0, 576, 360]),
       phone: (ctx, c) => {
         const k = ease(seg(c.lb, 0, 2));
         const spread = lerp(36, 120, k);
@@ -396,7 +410,7 @@
         const style = clamp(Math.floor(c.lb / 2), 0, 3);
         EP6.corners(ctx, { style, slide: style - (style ? 1 - ease((c.lb - style * 2) / 0.25) : 0) });
       },
-      arc: (l, c) => ['tl', 'tr', 'br', 'bl'].map((k) => cornerDial(l.ph, k, 0.2, { o: 0.9, tk: 0, w: 8, rot: c.lb * 0.125 })),
+      arc: (l, c) => outward(l.ph, 0.14, { w: 8, rot: c.lb * 0.125 }),
     },
     end: {
       at: () => ({}),
@@ -461,7 +475,7 @@
         let used = 0;
         h.words.forEach((w, i) => {
           const need = width(w);
-          if (used && used + space() + need > HEAD.max) lines.push([]), (used = 0);
+          if (used && used + space() + need > (ending ? 940 : HEAD.max)) lines.push([]), (used = 0);
           used += (used ? space() : 0) + need;
           lines[lines.length - 1].push([w, i]);
         });
@@ -487,16 +501,19 @@
     const cur = list.find((s) => beat < s.from + s.len) || list[list.length - 1];
     if (cur.data.note) {
       const a = ease(seg(beat, cur.from + (cur.from ? 0.5 : -1), cur.from + (cur.from ? 1 : 0))) * (1 - seg(beat, cur.from + cur.len - 0.4, cur.from + cur.len - 0.1));
-      const y = TALL ? HEAD.y + HEAD.size * HEAD.lead + 78 : HEAD.y + 72;
+      const y = TALL ? HEAD.y + HEAD.size * HEAD.lead + 62 : HEAD.y + 70;
       text(ctx, cur.data.note, W / 2, y, { size: TALL ? 36 : 34, w: 'Bold', color: GREY, align: 'center', a });
     }
   }
 
   // ---- devices ----
-  function drawPhone(ctx, place, alpha, screen, next, mix) {
+  function drawPhone(ctx, place, alpha, screen, next, mix, clip = FULL) {
     if (alpha <= 0.01) return;
     const b = phoneBox(place);
+    const cut = [clip[0], clip[1], clip[2] - clip[0], clip[3] - clip[1]];
     ctx.save();
+    rr(ctx, ...cut, 36);
+    ctx.clip();
     ctx.globalAlpha *= alpha;
     ctx.translate(b.x, b.y);
     ctx.scale(b.k, b.k);
@@ -527,6 +544,15 @@
     ctx.arc(30, 192, 7, 0, PI * 2);
     ctx.fill();
     ctx.restore();
+    if (clip[0] > 0) {
+      ctx.save();
+      ctx.globalAlpha *= alpha;
+      rr(ctx, ...cut, 36);
+      ctx.strokeStyle = '#3F434E';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+      ctx.restore();
+    }
   }
   function drawBack(ctx, [x, y, h], alpha) {
     if (alpha <= 0.01) return;
@@ -643,7 +669,8 @@
     };
     if (ph) {
       const [a, z] = screens('phone', cc, nc);
-      if (a) drawPhone(ctx, ph, phA, a, z, p);
+      const ca = la0.clip || FULL, cb = lb0.clip || FULL;
+      if (a) drawPhone(ctx, ph, phA, a, z, p, ca.map((v, j) => lerp(v, cb[j], p)));
     }
     if (ph2) {
       const key = cur.def.phone2 ? cur : next;
@@ -657,6 +684,14 @@
     // in the last scene the dial hands over to the mark
     const fade = live.data.id === 'end' ? 1 - ease(seg(beat - live.from, 1, 2)) : 1;
     arcs.forEach((a) => drawArc(ctx, { ...a, o: a.o * fade }));
+    // a signal travels every linking arc, once a beat
+    if (!next && ['trackpad', 'keyboard', 'present', 'phone'].includes(live.data.id) && arcs[0].tk === 0 && Math.abs(arcs[0].a1 - arcs[0].a0) < PI) {
+      const [dx, dy] = bridgeAt(arcs[0], (beat % 1) / 0.9);
+      ctx.fillStyle = INK;
+      ctx.beginPath();
+      ctx.arc(dx, dy, 11, 0, PI * 2);
+      ctx.fill();
+    }
     if (live.def.over) live.def.over(ctx, ctxFor(live, beat - live.from), arcs);
     ctx.restore();
 
