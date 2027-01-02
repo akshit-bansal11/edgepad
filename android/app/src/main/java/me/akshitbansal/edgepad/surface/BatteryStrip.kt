@@ -22,8 +22,7 @@ import kotlin.math.roundToInt
  * The row of batteries above the top buttons: the laptop in use, this phone, and +N for everything else, each one
  * left out when it has nothing to show. A device is its icon, a battery outline filled to the level, the percent
  * and, when charging, a bolt drawn on the battery, whatever the room. Low is red, charging fills in the accent.
- * No underline and no scrim: the shapes sit
- * straight on the surface.
+ * No underline and no scrim: the shapes sit straight on the surface.
  *
  * [refresh] is the only place that allocates: it remakes the labels, fits the text and writes [summary].
  * [layout] and [refresh] place every rect and every drawable's bounds, so [draw] only paints.
