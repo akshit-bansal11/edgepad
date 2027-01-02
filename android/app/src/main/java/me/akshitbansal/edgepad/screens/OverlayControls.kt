@@ -366,7 +366,7 @@ internal object OverlayControls {
     ): String = ui.string(R.string.overlay_style_of, look.style + 1, look.overlay.styles)
 
     /** [off], a distance from 1, as "0", "+30%" or "−20%". */
-    private fun signed(
+    fun signed(
         ui: Ui,
         off: Float,
     ): String {

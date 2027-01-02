@@ -17,6 +17,9 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 - **Phone: the opening screen and the introduction's top are sized to the screen**: larger on a tablet, a little smaller on a short screen.
 - **Phone: on a tablet the trackpad's battery strip and top buttons are larger**, as is their touch area.
+- **Phone: in the gamepad editor a control's size is a slider** that resizes it as it moves.
+- **Phone: on a tablet the app calls and draws this device a tablet.**
+- **Phone: on a tablet the untouched gamepad layouts, the Controls tiles, the macros, the keyboard's legends and the presenter's arrows are larger.**
 - **Phone: corrections to the introduction**: Skip lines up with the cards, sideways the page dots stay in the middle, and the text on macros and corner dials matches the app.
 - **Phone: the overlay panel's Layout and 12 h / 24 h switches are larger** and never wrap their words.
 - **Phone: the overlay panel's Colours heading shows that it opens**, and says whether it is open.
