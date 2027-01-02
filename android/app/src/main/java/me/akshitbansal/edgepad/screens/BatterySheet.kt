@@ -238,7 +238,7 @@ class BatterySheet(
     ) : Dialog(ui.context, R.style.Theme_Edgepad) {
         private val strip = surface.strip
         private val p = ui.palette
-        private val headStrip = BatteryStrip(ui.context, p.ink, p.accent, p.dim, p.danger)
+        private val headStrip = BatteryStrip(ui.context.scaledBy(surface.rowScale), p.ink, p.accent, p.dim, p.danger)
 
         /** The strip's content, which fades out as the lines fade in. */
         private val head =

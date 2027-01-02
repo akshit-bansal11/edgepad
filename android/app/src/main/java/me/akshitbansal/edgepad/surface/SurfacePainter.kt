@@ -8,6 +8,7 @@ import android.graphics.drawable.Drawable
 import me.akshitbansal.edgepad.ALPHA_SHIFT
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.RGB_MASK
+import me.akshitbansal.edgepad.Space
 import kotlin.math.roundToInt
 
 /**
@@ -317,12 +318,15 @@ class SurfacePainter(
     ) {
         val cx = hit.centerX()
         val cy = hit.centerY()
-        if (pressed) kit.pressDisc(canvas, cx, cy, kit.dp(LOCK_TINT_DP) / 2)
+        // Sized from the touch area, which grows on a tablet.
+        val unit = hit.width() / Space.TOUCH
+        val disc = LOCK_TINT_DP * unit / 2
+        if (pressed) kit.pressDisc(canvas, cx, cy, disc)
         if (lockLit) {
             kit.fill.color = lockTint
-            canvas.drawCircle(cx, cy, kit.dp(LOCK_TINT_DP) / 2, kit.fill)
+            canvas.drawCircle(cx, cy, disc, kit.fill)
         }
-        drawIcon(canvas, if (lockLit) lockIconOn else icon, cx, cy, kit.dp(ICON_DP))
+        drawIcon(canvas, if (lockLit) lockIconOn else icon, cx, cy, ICON_DP * unit)
     }
 
     /** The battery strip, and a round-rect press fill over it while a finger is on it. */

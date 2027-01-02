@@ -145,7 +145,7 @@ internal fun ControlSurface.layoutSurface(
     // the same distance with it, so neither sits under the camera.
     val topReach = (topButtons.maxOfOrNull { abs(it.side) } ?: 0f) * topButtonOffsetDp(w.toFloat(), h.toFloat())
     // The battery strip is never wider than the button row, so the row's keep-out zone covers it too.
-    val stripRoom = BatteryStrip.roomDp(topReach)
+    val stripRoom = BatteryStrip.roomDp(topReach) * rowScale
     // The window's insets can come without the cutout, as they did on a Galaxy M42 on Android 13 (5.2.3's pages
     // read 0 too), so the display's own cutout stands in; it is the physical one and rotates with the screen.
     var cutouts = insets?.displayCutout?.boundingRects.orEmpty()
@@ -170,7 +170,7 @@ internal fun ControlSurface.layoutSurface(
     // [TOP_BUTTON_OFFSET_PORTRAIT_DP].
     val topCentre = perimeter.lengthAt(TOP_CENTRE)
     // The battery strip above the row is centred on the same edge and never wider than the row ([stripRoom]).
-    val zone = dp(maxOf(topReach + Space.TOUCH / 2, stripRoom / 2) + Space.M)
+    val zone = dp(maxOf((topReach + Space.TOUCH / 2) * rowScale, stripRoom / 2) + Space.M)
     keepOut[0] = topCentre - zone
     keepOut[1] = topCentre + zone
     // A split corner's text stays out of the same zone, which is centred on the top edge.
@@ -344,11 +344,12 @@ internal fun ControlSurface.layoutPieces(
     seekBackHit.set(transportRects[12], transportRects[13], transportRects[14], transportRects[15])
     seekForwardHit.set(transportRects[16], transportRects[17], transportRects[18], transportRects[19])
     layoutNowPlaying(w, h)
-    val offset = dp(topButtonOffsetDp(w, h))
-    val top = dp(TOP_DP) + topShift
+    val offset = dp(topButtonOffsetDp(w, h)) * rowScale
+    val top = dp(TOP_DP) * rowScale + topShift
+    val reach = touch * rowScale
     for (button in topButtons) {
         val cx = w / 2 + button.side * offset
-        button.hit.set(cx - touch, top - touch, cx + touch, top + touch)
+        button.hit.set(cx - reach, top - reach, cx + reach, top + reach)
     }
     keepCornerTextClear(w, top, offset)
 }
@@ -359,7 +360,7 @@ private fun ControlSurface.keepCornerTextClear(
     top: Float,
     offset: Float,
 ) {
-    val icon = dp(SurfacePainter.ICON_DP) / 2
+    val icon = dp(SurfacePainter.ICON_DP) * rowScale / 2
     val reach = (topButtons.maxOfOrNull { abs(it.side) } ?: 0f) * offset + icon
     val buttons =
         if (topButtons.isEmpty()) null else floatArrayOf(w / 2 - reach, top - icon, w / 2 + reach, top + icon)

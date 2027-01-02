@@ -47,6 +47,8 @@ import me.akshitbansal.edgepad.protocol.Frame
 import me.akshitbansal.edgepad.readsOn
 import me.akshitbansal.edgepad.screens.Carry
 import me.akshitbansal.edgepad.screens.askText
+import me.akshitbansal.edgepad.screens.scaledBy
+import me.akshitbansal.edgepad.screens.topRowScale
 import me.akshitbansal.edgepad.stateDescriptionCompat
 import me.akshitbansal.edgepad.video.Quiet
 import java.util.IdentityHashMap
@@ -559,10 +561,13 @@ class ControlSurface(
     // The two drag buttons' label, in the ink while at rest and the accent's own contrast colour while held.
     internal val dragPaint = TextPaint(captionPaint).apply { color = ink }
 
+    /** The battery strip and the top buttons are this much larger on a tablet; see [surfaceScale]. */
+    internal val rowScale = context.topRowScale()
+
     // Low is red even under a control colour the user chose, the red made for the background it is on.
     internal val strip =
         BatteryStrip(
-            context,
+            context.scaledBy(rowScale),
             ink,
             accent,
             dim,

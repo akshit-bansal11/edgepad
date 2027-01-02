@@ -273,9 +273,11 @@ object OverlayLayoutScreen {
         private val topIcons =
             listOf(R.drawable.ic_controls, R.drawable.ic_set_keyboard, R.drawable.ic_settings, R.drawable.ic_lock)
                 .map { id -> checkNotNull(context.getDrawable(id)).mutate().apply { setTint(faded(inks.dim)) } }
+        // As large as the trackpad draws them on this screen.
+        private val rowScale = ui.context.topRowScale()
         private val strip =
             BatteryStrip(
-                context,
+                context.scaledBy(rowScale),
                 faded(inks.ink),
                 faded(inks.accent),
                 faded(inks.dim),
@@ -309,15 +311,15 @@ object OverlayLayoutScreen {
             syncScales()
             layoutSurface(w, h)
             ghosts.clear()
-            val touch = Space.TOUCH * density
+            val touch = Space.TOUCH * density * rowScale
             val sideways = w > h
             val step =
                 if (sideways) {
-                    ControlSurface.TOP_BUTTON_OFFSET_LANDSCAPE_DP * density
+                    ControlSurface.TOP_BUTTON_OFFSET_LANDSCAPE_DP * density * rowScale
                 } else {
-                    ControlSurface.TOP_BUTTON_OFFSET_PORTRAIT_DP * density
+                    ControlSurface.TOP_BUTTON_OFFSET_PORTRAIT_DP * density * rowScale
                 }
-            val top = ControlSurface.TOP_DP * density + topShift
+            val top = ControlSurface.TOP_DP * density * rowScale + topShift
             for (i in 0 until TOP_BUTTONS) {
                 val cx = w / 2f + (i - 1.5f) * step
                 ghosts.add(RectF(cx - touch / 2, top - touch / 2, cx + touch / 2, top + touch / 2))
@@ -351,13 +353,13 @@ object OverlayLayoutScreen {
                     ControlSurface.TOP_BUTTON_OFFSET_PORTRAIT_DP
                 }
             val reachDp = TOP_REACH * offsetDp
-            val roomDp = BatteryStrip.roomDp(reachDp)
+            val roomDp = BatteryStrip.roomDp(reachDp) * rowScale
             // A camera cut-out over the top edge pushes the strip and the buttons down, as the surface does.
             val cutouts = insets?.displayCutout?.boundingRects.orEmpty()
             topShift = strip.cutoutShift(w, cutouts, Space.XS * density, roomDp * density)
             strip.layout(w, topShift, roomDp * density)
             strip.refresh(sampleBattery)
-            val zone = (maxOf(reachDp + Space.TOUCH / 2, roomDp / 2) + Space.M) * density
+            val zone = (maxOf((reachDp + Space.TOUCH / 2) * rowScale, roomDp / 2) + Space.M) * density
             val topCentre = perimeter.lengthAt(TOP_CENTRE)
             keepOut[0] = topCentre - zone
             keepOut[1] = topCentre + zone

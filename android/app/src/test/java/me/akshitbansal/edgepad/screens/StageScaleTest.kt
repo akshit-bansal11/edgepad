@@ -18,4 +18,13 @@ class StageScaleTest {
         assertEquals(0.8f, stageScale(240f, 320f), CLOSE)
         assertEquals(1.6f, stageScale(2000f, 2000f), CLOSE)
     }
+
+    @Test
+    fun theTopRowIsLeftAloneOnAPhoneAndGrowsOnATablet() {
+        assertEquals(1f, surfaceScale(360f), CLOSE)
+        assertEquals(1f, surfaceScale(480f), CLOSE)
+        assertEquals(1.25f, surfaceScale(600f), CLOSE)
+        assertEquals(1.6f, surfaceScale(800f), CLOSE)
+        assertEquals(1.6f, surfaceScale(1200f), CLOSE)
+    }
 }
