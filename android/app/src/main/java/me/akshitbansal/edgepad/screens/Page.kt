@@ -114,6 +114,7 @@ class Ui(
         scrollBar: Boolean = false,
         title: CharSequence? = null,
         mark: View? = null,
+        maxWidthDp: Float? = null,
         fill: Column.() -> Unit,
     ): LinearLayout {
         val column =
@@ -123,7 +124,9 @@ class Ui(
             }
         if (title != null) column.addView(largeTitle(title, mark))
         Column(this, column).fill()
-        val side = dp(Space.PAGE)
+        // A capped page is centred: the room beside it is shared out as its side padding.
+        val spare = maxWidthDp?.let { (context.resources.displayMetrics.widthPixels - dp(it)) / 2 } ?: 0
+        val side = maxOf(dp(Space.PAGE), spare)
         val end = dp(if (footer == null) Space.XL else Space.M)
         val top = if (bar == null) dp(Space.XL) else 0
         val pinned =

@@ -4,6 +4,9 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.RectF
+import android.text.Layout
+import android.text.StaticLayout
+import android.text.TextPaint
 import android.util.TypedValue
 import android.view.View
 import me.akshitbansal.edgepad.Palette
@@ -52,19 +55,18 @@ class RingGauge(
             textAlign = Paint.Align.CENTER
         }
     private val subPaint =
-        Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             typeface = Type.face
-            textSize = sp(Type.MICRO)
+            textSize = sp(Type.SMALL)
             color = palette.dim
-            textAlign = Paint.Align.CENTER
         }
     private val levels = intArrayOf(palette.levelGreen, palette.levelYellow, palette.levelOrange, palette.levelRed)
     private val captionMetrics = captionPaint.fontMetrics
-    private val subMetrics = subPaint.fontMetrics
 
     private var pct = -1
     private var caption = ""
     private var sub = ""
+    private var subLines: StaticLayout? = null
     private var valueText = none
     private var diameter = 0f
 
@@ -85,6 +87,8 @@ class RingGauge(
         used.color = level
         valuePaint.color = level
         contentDescription = listOf(caption, valueText, sub).filter { it.isNotEmpty() }.joinToString(", ")
+        // The sub line may take another number of lines than before.
+        requestLayout()
         fitValue()
         invalidate()
     }
@@ -94,8 +98,10 @@ class RingGauge(
         heightMeasureSpec: Int,
     ) {
         val width = resolveSize((DEFAULT_DP * metrics.density).toInt(), widthMeasureSpec)
-        val labels = captionMetrics.descent - captionMetrics.ascent + subMetrics.descent - subMetrics.ascent
         val ring = width - paddingLeft - paddingRight
+        // A long reset time wraps at the gauge's width, at the caption's size.
+        subLines = if (sub.isEmpty() || ring <= 0) null else wrapped(ring)
+        val labels = captionMetrics.descent - captionMetrics.ascent + (subLines?.height ?: 0)
         setMeasuredDimension(width, (ring + labels).toInt() + paddingTop + paddingBottom)
     }
 
@@ -135,13 +141,18 @@ class RingGauge(
             canvas.drawText(caption, centreX, y, captionPaint)
             y += captionMetrics.descent
         }
-        if (sub.isEmpty()) return
-        // A long reset time shrinks to the gauge's width.
-        subPaint.textSize = sp(Type.MICRO)
-        val wide = subPaint.measureText(sub)
-        if (wide > diameter) subPaint.textSize *= diameter / wide
-        canvas.drawText(sub, centreX, y - subMetrics.ascent, subPaint)
+        val lines = subLines ?: return
+        canvas.save()
+        canvas.translate(paddingLeft.toFloat(), y)
+        lines.draw(canvas)
+        canvas.restore()
     }
+
+    private fun wrapped(width: Int): StaticLayout =
+        StaticLayout.Builder
+            .obtain(sub, 0, sub.length, subPaint, width)
+            .setAlignment(Layout.Alignment.ALIGN_CENTER)
+            .build()
 
     /** The track and the used share are the same round-capped arc in two colours. */
     private fun arcPaint(tone: Int): Paint =
