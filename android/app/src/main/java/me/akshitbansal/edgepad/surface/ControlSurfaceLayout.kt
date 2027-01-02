@@ -373,7 +373,6 @@ private fun ControlSurface.keepCornerTextClear(
             }
             floatArrayOf(row.left, row.top, row.right, row.bottom)
         }
-    painter.mutedWord = muteText
     painter.keepWholeClear(buttons, media)
 }
 
@@ -475,7 +474,7 @@ private fun ControlSurface.speakerBoxes(): List<FloatArray> {
         .filter { dials[it].kind == DialKind.VOLUME }
         .mapNotNull {
             painter.height = heights[it]
-            painter.speaker(perimeter, centres[it], name)?.box
+            painter.speaker(perimeter, centres[it], name, valueText(dials[it]))?.box
         }
 }
 

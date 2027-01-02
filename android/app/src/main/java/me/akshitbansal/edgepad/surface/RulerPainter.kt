@@ -34,14 +34,6 @@ class RulerPainter(
     /** Mark length as a multiple of the base. */
     var height: Float,
 ) {
-    /** What the volume dial says when muted; the speaker name keeps clear of it. A new word lays the name out again. */
-    internal var mutedWord = ""
-        set(value) {
-            if (value == field) return
-            field = value
-            speakers.clear()
-        }
-
     // One paint for every mark: drawLine strokes it whatever its style, and drawCircle fills the dots.
     private val mark = Paint(Paint.ANTI_ALIAS_FLAG).apply { strokeCap = Paint.Cap.ROUND }
     private val labelPaint =
@@ -57,7 +49,14 @@ class RulerPainter(
         }
     private var clear = FloatArray(0)
     private val speakers = HashMap<Float, SpeakerText>()
-    private var placedFor = ""
+    private var placedName = ""
+    private var placedWidth = 0f
+    private var placedHeight = 0f
+    private var placedHalfLength = 0f
+    private var placedDigits = UNPLACED
+    private var placedWord = ""
+    private var placedCentre = Float.NaN
+    private var placedSpeaker: SpeakerText? = null
     private val speakerPt = FloatArray(4)
     private val split = FloatArray(3)
     private val keepOut = FloatArray(2)
@@ -171,11 +170,12 @@ class RulerPainter(
         // The label and the number sit inside the corner, on its normal, clear of the longest mark the
         // height allows, so they do not move when the dial arms and its marks grow.
         // A dial with no number (Scroll, Tabs, Apps) has nothing else to read, so its name is larger and heavier.
+        // Placed before [shift] so a cache miss cannot overwrite [moved] with the speaker's own shift.
+        val speaker = sub?.let { speaker(perimeter, centre, it, number) }
         shift(perimeter, centre, label, number, pt)
         val labelSize = labelSize(number) * maxOf(moved[2], LABEL_LEAST_SP / LABEL_SP)
         val valueSize = maxOf(sp(if (armed) ARMED_VALUE_SP else VALUE_SP) * moved[2], sp(NUMBER_LEAST_SP))
         val base = if (number.isEmpty()) labelSize else labelSize + dp(GAP_DP) + valueSize
-        val speaker = sub?.let { speaker(perimeter, centre, it) }
         // A name under the number grows the block both ways, so it is pushed out by half of what the name adds.
         val under = speaker?.takeIf { it.side == SpeakerPlace.Side.UNDER }
         val grown = if (under != null) dp(SUB_GAP_DP) + under.lines.size * lineHeight() else 0f
@@ -213,7 +213,7 @@ class RulerPainter(
         if (top.contentEquals(topRow) && bottom.contentEquals(bottomRow)) return
         topRow = top
         bottomRow = bottom
-        speakers.clear()
+        clearSpeakers()
     }
 
     private fun labelSize(number: String): Float = sp(if (number.isEmpty()) LABEL_ALONE_SP else LABEL_SP)
@@ -245,7 +245,7 @@ class RulerPainter(
         var tall = labelSize(number)
         if (number.isNotEmpty()) {
             valuePaint.textSize = sp(ARMED_VALUE_SP)
-            wide = maxOf(valuePaint.measureText(number), valuePaint.measureText(WIDEST_NUMBER))
+            wide = maxOf(valuePaint.measureText(number), valuePaint.measureText(SpeakerPlace.WIDEST_NUMBER))
             tall += dp(GAP_DP) + sp(ARMED_VALUE_SP)
         }
         WholeLabel.place(
@@ -310,7 +310,7 @@ class RulerPainter(
             var tall = labelSize
             if (number.isNotEmpty()) {
                 valuePaint.textSize = held
-                val widest = maxOf(valuePaint.measureText(WIDEST_NUMBER), valuePaint.measureText(number))
+                val widest = maxOf(valuePaint.measureText(SpeakerPlace.WIDEST_NUMBER), valuePaint.measureText(number))
                 wide = maxOf(wide, widest)
                 tall += dp(GAP_DP) + held
             }
@@ -397,43 +397,95 @@ class RulerPainter(
     }
 
     /** Lays the speaker's name out afresh: a dial's height changed. */
-    fun forgetSpeakers() = speakers.clear()
+    fun forgetSpeakers() = clearSpeakers()
 
     /** What the speaker's name must not cover, as left, top, right, bottom each, in pixels. */
     fun keepClear(blocks: FloatArray) {
         if (blocks.contentEquals(clear)) return
         clear = blocks
+        clearSpeakers()
+    }
+
+    private fun clearSpeakers() {
         speakers.clear()
+        placedDigits = UNPLACED
+        placedCentre = Float.NaN
+        placedSpeaker = null
+    }
+
+    private fun reserveDigits(number: String): Int =
+        when {
+            number.isEmpty() -> EMPTY_RESERVE
+            SpeakerPlace.allDigits(number) -> number.length
+            else -> WORD_RESERVE
+        }
+
+    private fun sameSpeakers(
+        perimeter: Perimeter,
+        name: String,
+        number: String,
+    ): Boolean {
+        val digits = reserveDigits(number)
+        return name == placedName &&
+            perimeter.width == placedWidth &&
+            perimeter.height == placedHeight &&
+            halfLengthDp == placedHalfLength &&
+            digits == placedDigits &&
+            (digits != WORD_RESERVE || number == placedWord)
+    }
+
+    /** Whether [speaker] would lay [name] out again for [number] at [centre], without allocating. */
+    internal fun speakerNeedsLayout(
+        perimeter: Perimeter,
+        centre: Float,
+        name: String,
+        number: String,
+    ): Boolean {
+        if (name.isEmpty() || isSplit(perimeter, centre)) return false
+        return !sameSpeakers(perimeter, name, number)
     }
 
     /**
      * [name] laid out for the dial at [centre]: beside its number on the side facing the middle, or under it when
-     * upright or when there is no room beside. Worked out again only when the name, the dial or what it has to stay
-     * clear of changed. Null for no name, and for half of a split corner, which has no room for one.
+     * upright or when there is no room beside. Worked out again only when the name, the dial, what [number] reserves
+     * or what it has to stay clear of changed. Null for no name, and for half of a split corner, which has no room
+     * for one.
      */
     internal fun speaker(
         perimeter: Perimeter,
         centre: Float,
         name: String,
+        number: String,
     ): SpeakerText? {
         if (name.isEmpty() || isSplit(perimeter, centre)) return null
         // Not the height, which differs from dial to dial: a change of one calls [forgetSpeakers].
-        val now = "$name|${perimeter.width}|${perimeter.height}|$halfLengthDp"
-        if (now != placedFor) {
-            placedFor = now
-            speakers.clear()
+        if (!sameSpeakers(perimeter, name, number)) {
+            val digits = reserveDigits(number)
+            clearSpeakers()
+            placedName = name
+            placedWidth = perimeter.width
+            placedHeight = perimeter.height
+            placedHalfLength = halfLengthDp
+            placedDigits = digits
+            placedWord = if (digits == WORD_RESERVE) number else ""
         }
-        return speakers.getOrPut(centre) { place(perimeter, centre, name) }
+        val cached = placedSpeaker
+        if (cached != null && placedCentre == centre) return cached
+        val built = speakers.getOrPut(centre) { place(perimeter, centre, name, number) }
+        placedCentre = centre
+        placedSpeaker = built
+        return built
     }
 
     private fun place(
         perimeter: Perimeter,
         centre: Float,
         name: String,
+        number: String,
     ): SpeakerText {
+        val reserve = SpeakerPlace.reserve(number)
         perimeter.point(centre, speakerPt)
-        // The word for muted is wider than any number, and a wider text is drawn further in.
-        shift(perimeter, centre, "", mutedWord.ifEmpty { WIDEST_NUMBER }, speakerPt)
+        shift(perimeter, centre, "", reserve, speakerPt)
         speakerPt[0] += moved[0]
         speakerPt[1] += moved[1]
         val labelSize = sp(LABEL_SP)
@@ -446,12 +498,12 @@ class RulerPainter(
         val margin = dp(Space.S)
         val most = dp(SPEAKER_MAX_DP)
         val line = lineHeight()
-        // As wide as the value gets while held, the word for muted too, so it never reaches the name.
+        // As wide as the value gets while held, so arming the dial never reaches the name.
         valuePaint.textSize = sp(ARMED_VALUE_SP)
-        val widest = maxOf(valuePaint.measureText(WIDEST_NUMBER), valuePaint.measureText(mutedWord))
-        val number = widest / 2 + dp(SPEAKER_GAP_DP)
+        val widest = valuePaint.measureText(reserve)
+        val offset = widest / 2 + dp(SPEAKER_GAP_DP)
         var side = SpeakerPlace.side(ax, perimeter.width, perimeter.height)
-        val start = if (side == SpeakerPlace.Side.LEFT) ax - number else ax + number
+        val start = if (side == SpeakerPlace.Side.LEFT) ax - offset else ax + offset
         var room = 0f
         if (side != SpeakerPlace.Side.UNDER) {
             val toRight = side == SpeakerPlace.Side.RIGHT
@@ -784,7 +836,9 @@ class RulerPainter(
         const val SPEAKER_MIN_DP = 56f
         const val SPEAKER_MAX_DP = 140f
         const val SPEAKER_LEADING = 1.25f
-        const val WIDEST_NUMBER = "100"
+        const val UNPLACED = 0
+        const val EMPTY_RESERVE = -1
+        const val WORD_RESERVE = -2
 
         /** Smoothstep, clamped: 0 below 0, 1 above 1, an S between. */
         fun smooth(x: Float): Float {
