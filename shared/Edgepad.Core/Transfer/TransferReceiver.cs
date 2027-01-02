@@ -218,13 +218,13 @@ internal sealed class TransferReceiver : IDisposable
                 Directory.CreateDirectory(destination);
                 Directory.CreateDirectory(partialFolder);
                 // The part file grows in partialFolder, which can be another volume than the destination it is renamed into.
-                // A part held for a resume already has its bytes on disk: only the rest needs room.
-                // ponytail: a destination on another volume than partialFolder is checked for the rest too, not the whole
-                // file; the move then fails as WRITE_FAILED with the part kept. Check it for the full size if that bites.
+                // A part held for a resume already has its bytes on disk: only the rest needs room. A destination on another
+                // volume takes the whole file.
                 var part = new FileInfo(PartPathOf(key, begin.Size));
                 var held = part.Exists && (ulong)part.Length <= begin.Size ? part.Length : 0;
                 var need = (long)begin.Size - held + TransferLimits.FreeSpaceMargin;
-                if (freeSpace(destination) < need || freeSpace(partialFolder) < need
+                var moved = SameVolume(destination, partialFolder) ? need : (long)begin.Size + TransferLimits.FreeSpaceMargin;
+                if (freeSpace(destination) < moved || freeSpace(partialFolder) < need
                     || (begin.Size >= TransferLimits.FatLimit && (IsFat(destination) || IsFat(partialFolder))))
                 {
                     Fail(begin.Id, shown, XferCode.Rejected);
@@ -664,6 +664,9 @@ internal sealed class TransferReceiver : IDisposable
             return null;
         }
     }
+
+    internal static bool SameVolume(string a, string b) =>
+        string.Equals(Path.GetPathRoot(Path.GetFullPath(a)), Path.GetPathRoot(Path.GetFullPath(b)), StringComparison.OrdinalIgnoreCase);
 
     /// <summary>Whether <paramref name="folder"/> is on a FAT volume, which cannot hold a file of <see cref="TransferLimits.FatLimit"/>.</summary>
     private bool IsFat(string folder) =>

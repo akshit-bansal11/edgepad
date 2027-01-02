@@ -50,6 +50,9 @@ internal interface IPlatform
     /// <summary>A view is open and the screen may not be shown: what the phone presses or points is dropped too.</summary>
     bool InputHeld => false;
 
+    /// <summary>A question that gives rights is on screen (pairing, trust or the PIN): the phone may not change the clipboard under it.</summary>
+    bool PromptOpen => false;
+
     /// <summary>
     /// The stroke colour as 0xRRGGBB, from a TEXT PEN_RGB the dispatcher has already held to six hex digits. False when
     /// this laptop has no annotate layer.

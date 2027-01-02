@@ -215,6 +215,14 @@ public sealed class TransferBlockTests : IDisposable
     }
 
     [Fact]
+    public void TwoFoldersOfOneDriveShareAVolumeAndTwoDrivesDoNot()
+    {
+        Assert.True(TransferReceiver.SameVolume(Path.GetTempPath(), Path.Combine(Path.GetTempPath(), "parts")));
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "Drive letters are a Windows matter.");
+        Assert.False(TransferReceiver.SameVolume("C:/Downloads", "D:/Parts"));
+    }
+
+    [Fact]
     public void AFat32VolumeRefusesAFileOfFourGib()
     {
         receiver.Dispose();
