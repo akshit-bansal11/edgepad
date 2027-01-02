@@ -9,12 +9,12 @@
   <path
     android:fillColor="#FF000000"
     android:fillType="evenOdd"
-    android:pathData="M6 5Q6 2 9 2L15 2Q18 2 18 5L18 19Q18 22 15 22L9 22Q6 22 6 19ZM8.45 8.5a3.55 3.55 0 1 0 7.1 0a3.55 3.55 0 1 0 -7.1 0ZM9.55 8.5a2.45 2.45 0 1 0 4.9 0a2.45 2.45 0 1 0 -4.9 0ZM10.25 14.85Q10.25 14.25 10.787 14.518L14.213 16.232Q14.75 16.5 14.213 16.768L10.787 18.482Q10.25 18.75 10.25 18.15Z" />
+    android:pathData="M7 5Q7 2 10 2L14 2Q17 2 17 5L17 19Q17 22 14 22L10 22Q7 22 7 19ZM9.15 7.25a2.85 2.85 0 1 0 5.7 0a2.85 2.85 0 1 0 -5.7 0ZM8.9 13.75a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0 -2.4 0ZM12.7 13.75a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0 -2.4 0ZM8.9 17.75a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0 -2.4 0ZM12.7 17.75a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0 -2.4 0Z" />
   <path
     android:fillColor="#00000000"
     android:strokeColor="#FF000000"
     android:strokeWidth="2"
     android:strokeLineCap="round"
     android:strokeLineJoin="round"
-    android:pathData="M6 5Q6 2 9 2L15 2Q18 2 18 5L18 19Q18 22 15 22L9 22Q6 22 6 19Z" />
+    android:pathData="M7 5Q7 2 10 2L14 2Q17 2 17 5L17 19Q17 22 14 22L10 22Q7 22 7 19Z" />
 </vector>

@@ -359,7 +359,7 @@ internal enum class NoticeAction(
         ActionId.VOLUME_UP.frame(),
     ),
     REMOTE("me.akshitbansal.edgepad.REMOTE", R.drawable.ic_notice_remote, R.string.notice_remote, null),
-    SEND_COPIED("me.akshitbansal.edgepad.SEND_COPIED", R.drawable.ic_send, R.string.notice_send_copied, null),
+    SEND_COPIED("me.akshitbansal.edgepad.SEND_COPIED", R.drawable.ic_notice_send, R.string.notice_send_copied, null),
     DISCONNECT(DISCONNECT_ACTION, R.drawable.ic_notice_disconnect, R.string.device_disconnect, null),
     ;
 
