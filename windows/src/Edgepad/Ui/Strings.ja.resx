@@ -1230,4 +1230,70 @@ Wi-FiとUSBのペアリングの登録を解除できませんでした。ファ
   <data name="Balloon_CameraRefused" xml:space="preserve">
     <value>{0} はカメラを提供しませんでした。スマートフォンの Edgepad で 設定 &gt; 共有 &gt; このスマートフォンのカメラをパソコンで使う をオンにし、確認されたらカメラを許可してください。</value>
   </data>
+  <data name="Remote_Off" xml:space="preserve">
+    <value>オフ</value>
+  </data>
+  <data name="Remote_On" xml:space="preserve">
+    <value>オン</value>
+  </data>
+  <data name="Remote_Connecting" xml:space="preserve">
+    <value>接続中</value>
+  </data>
+  <data name="Remote_Online" xml:space="preserve">
+    <value>オンライン</value>
+  </data>
+  <data name="Remote_SetUpAgain" xml:space="preserve">
+    <value>再設定</value>
+  </data>
+  <data name="Remote_SetPinFirst" xml:space="preserve">
+    <value>先に PIN を設定してください。</value>
+  </data>
+  <data name="Remote_Phones" xml:space="preserve">
+    <value>スマートフォン</value>
+  </data>
+  <data name="Remote_NoPhones" xml:space="preserve">
+    <value>ペアリング済みのスマートフォンはありません。</value>
+  </data>
+  <data name="Remote_LastUsedToday" xml:space="preserve">
+    <value>今日使用</value>
+  </data>
+  <data name="Remote_LastUsed" xml:space="preserve">
+    <value>最終使用: {0}</value>
+  </data>
+  <data name="Remote_Never" xml:space="preserve">
+    <value>なし</value>
+  </data>
+  <data name="Remote_Remove" xml:space="preserve">
+    <value>削除</value>
+  </data>
+  <data name="Remote_RemovePhoneName" xml:space="preserve">
+    <value>{0} を削除</value>
+  </data>
+  <data name="Remote_RemoveHeading" xml:space="preserve">
+    <value>{0} を削除しますか？</value>
+  </data>
+  <data name="Remote_RemoveText" xml:space="preserve">
+    <value>再度追加するまで、{0} は外出先からこのパソコンに接続できません。</value>
+  </data>
+  <data name="Remote_TurnOffDelete" xml:space="preserve">
+    <value>オフにして削除</value>
+  </data>
+  <data name="Remote_TurnOffDeleteHeading" xml:space="preserve">
+    <value>リモートアクセスをオフにして削除しますか？</value>
+  </data>
+  <data name="Remote_TurnOffDeleteText" xml:space="preserve">
+    <value>リモートアクセスサーバーからこのパソコンとすべてのスマートフォンを削除し、ローカルの記録も消去します。</value>
+  </data>
+  <data name="Remote_RemoveFailed" xml:space="preserve">
+    <value>このスマートフォンは一時的にブロックされましたが、変更を保存できませんでした。もう一度試すかログを確認してください。</value>
+  </data>
+  <data name="Remote_Unavailable" xml:space="preserve">
+    <value>このパソコンでリモートアクセスを開始できませんでした。Edgepad を再起動するかログを確認してください。</value>
+  </data>
+  <data name="Remote_AddLater" xml:space="preserve">
+    <value>このスマートフォンはまだここからリモートアクセスを有効にできません。登録済みのスマートフォンをオフまたは削除するか、次の更新をお待ちください。</value>
+  </data>
+  <data name="Remote_SetUpAgainHint" xml:space="preserve">
+    <value>サーバーがこのパソコンを 3 回拒否しました。オフにして削除し、もう一度オンにしてください。</value>
+  </data>
 </root>

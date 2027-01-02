@@ -1230,4 +1230,70 @@ Se olvidaron los teléfonos de confianza, pero no se pudo restablecer el PIN: no
   <data name="Balloon_CameraRefused" xml:space="preserve">
     <value>{0} no ha dado su cámara. En Edgepad en tu teléfono, activa Configuración &gt; Compartir &gt; Usar la cámara de este teléfono en el portátil y permite la cámara cuando se pida.</value>
   </data>
+  <data name="Remote_Off" xml:space="preserve">
+    <value>No</value>
+  </data>
+  <data name="Remote_On" xml:space="preserve">
+    <value>Sí</value>
+  </data>
+  <data name="Remote_Connecting" xml:space="preserve">
+    <value>Conectando</value>
+  </data>
+  <data name="Remote_Online" xml:space="preserve">
+    <value>En línea</value>
+  </data>
+  <data name="Remote_SetUpAgain" xml:space="preserve">
+    <value>Configurar de nuevo</value>
+  </data>
+  <data name="Remote_SetPinFirst" xml:space="preserve">
+    <value>Primero configura un PIN.</value>
+  </data>
+  <data name="Remote_Phones" xml:space="preserve">
+    <value>Teléfonos</value>
+  </data>
+  <data name="Remote_NoPhones" xml:space="preserve">
+    <value>No hay teléfonos emparejados.</value>
+  </data>
+  <data name="Remote_LastUsedToday" xml:space="preserve">
+    <value>usado hoy</value>
+  </data>
+  <data name="Remote_LastUsed" xml:space="preserve">
+    <value>último uso {0}</value>
+  </data>
+  <data name="Remote_Never" xml:space="preserve">
+    <value>nunca</value>
+  </data>
+  <data name="Remote_Remove" xml:space="preserve">
+    <value>Quitar</value>
+  </data>
+  <data name="Remote_RemovePhoneName" xml:space="preserve">
+    <value>Quitar {0}</value>
+  </data>
+  <data name="Remote_RemoveHeading" xml:space="preserve">
+    <value>¿Quitar {0}?</value>
+  </data>
+  <data name="Remote_RemoveText" xml:space="preserve">
+    <value>{0} no podrá conectar con este portátil desde fuera hasta que se vuelva a añadir.</value>
+  </data>
+  <data name="Remote_TurnOffDelete" xml:space="preserve">
+    <value>Desactivar y borrar</value>
+  </data>
+  <data name="Remote_TurnOffDeleteHeading" xml:space="preserve">
+    <value>¿Desactivar y borrar el acceso remoto?</value>
+  </data>
+  <data name="Remote_TurnOffDeleteText" xml:space="preserve">
+    <value>Esto quita este portátil y todos los teléfonos del servidor de acceso remoto y borra el registro local.</value>
+  </data>
+  <data name="Remote_RemoveFailed" xml:space="preserve">
+    <value>El teléfono quedó bloqueado por ahora, pero no se pudo guardar el cambio. Inténtalo de nuevo o revisa el registro.</value>
+  </data>
+  <data name="Remote_Unavailable" xml:space="preserve">
+    <value>El acceso remoto no pudo iniciarse en este portátil. Reinicia Edgepad o revisa el registro.</value>
+  </data>
+  <data name="Remote_AddLater" xml:space="preserve">
+    <value>Este teléfono todavía no puede activarse para acceso remoto desde aquí. Desactiva o quita los teléfonos ya listados, o espera una actualización.</value>
+  </data>
+  <data name="Remote_SetUpAgainHint" xml:space="preserve">
+    <value>El servidor rechazó este portátil tres veces. Desactiva y borra, y vuelve a activarlo.</value>
+  </data>
 </root>

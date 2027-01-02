@@ -1230,4 +1230,70 @@ Os celulares confiáveis foram esquecidos, mas não foi possível redefinir o PI
   <data name="Balloon_CameraRefused" xml:space="preserve">
     <value>{0} não forneceu a câmera. No Edgepad no seu celular, ative Configurações &gt; Compartilhamento &gt; Usar a câmera deste telefone no notebook e permita a câmera quando for pedido.</value>
   </data>
+  <data name="Remote_Off" xml:space="preserve">
+    <value>Não</value>
+  </data>
+  <data name="Remote_On" xml:space="preserve">
+    <value>Sim</value>
+  </data>
+  <data name="Remote_Connecting" xml:space="preserve">
+    <value>Conectando</value>
+  </data>
+  <data name="Remote_Online" xml:space="preserve">
+    <value>Online</value>
+  </data>
+  <data name="Remote_SetUpAgain" xml:space="preserve">
+    <value>Configurar de novo</value>
+  </data>
+  <data name="Remote_SetPinFirst" xml:space="preserve">
+    <value>Defina um PIN primeiro.</value>
+  </data>
+  <data name="Remote_Phones" xml:space="preserve">
+    <value>Celulares</value>
+  </data>
+  <data name="Remote_NoPhones" xml:space="preserve">
+    <value>Nenhum celular pareado.</value>
+  </data>
+  <data name="Remote_LastUsedToday" xml:space="preserve">
+    <value>usado hoje</value>
+  </data>
+  <data name="Remote_LastUsed" xml:space="preserve">
+    <value>último uso em {0}</value>
+  </data>
+  <data name="Remote_Never" xml:space="preserve">
+    <value>nunca</value>
+  </data>
+  <data name="Remote_Remove" xml:space="preserve">
+    <value>Remover</value>
+  </data>
+  <data name="Remote_RemovePhoneName" xml:space="preserve">
+    <value>Remover {0}</value>
+  </data>
+  <data name="Remote_RemoveHeading" xml:space="preserve">
+    <value>Remover {0}?</value>
+  </data>
+  <data name="Remote_RemoveText" xml:space="preserve">
+    <value>{0} não poderá acessar este notebook de longe até ser adicionado de novo.</value>
+  </data>
+  <data name="Remote_TurnOffDelete" xml:space="preserve">
+    <value>Desativar e apagar</value>
+  </data>
+  <data name="Remote_TurnOffDeleteHeading" xml:space="preserve">
+    <value>Desativar e apagar o acesso remoto?</value>
+  </data>
+  <data name="Remote_TurnOffDeleteText" xml:space="preserve">
+    <value>Isso remove este notebook e todos os celulares do servidor de acesso remoto e apaga o registro local.</value>
+  </data>
+  <data name="Remote_RemoveFailed" xml:space="preserve">
+    <value>O celular foi bloqueado por agora, mas não foi possível salvar a mudança. Tente de novo ou veja o log.</value>
+  </data>
+  <data name="Remote_Unavailable" xml:space="preserve">
+    <value>O acesso remoto não pôde iniciar neste notebook. Reinicie o Edgepad ou veja o log.</value>
+  </data>
+  <data name="Remote_AddLater" xml:space="preserve">
+    <value>Este celular ainda não pode ser ativado para acesso remoto por aqui. Desative ou remova os celulares já listados, ou espere uma atualização.</value>
+  </data>
+  <data name="Remote_SetUpAgainHint" xml:space="preserve">
+    <value>O servidor recusou este notebook três vezes. Desative e apague, depois ative de novo.</value>
+  </data>
 </root>

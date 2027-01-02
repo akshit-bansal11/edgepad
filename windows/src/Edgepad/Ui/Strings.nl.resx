@@ -1211,4 +1211,70 @@
   <data name="Balloon_CameraRefused" xml:space="preserve">
     <value>{0} gaf zijn camera niet. Zet in Edgepad op je telefoon Instellingen &gt; Delen &gt; Camera van deze telefoon op de laptop gebruiken aan en sta de camera toe als erom wordt gevraagd.</value>
   </data>
+  <data name="Remote_Off" xml:space="preserve">
+    <value>Uit</value>
+  </data>
+  <data name="Remote_On" xml:space="preserve">
+    <value>Aan</value>
+  </data>
+  <data name="Remote_Connecting" xml:space="preserve">
+    <value>Verbinden</value>
+  </data>
+  <data name="Remote_Online" xml:space="preserve">
+    <value>Online</value>
+  </data>
+  <data name="Remote_SetUpAgain" xml:space="preserve">
+    <value>Opnieuw instellen</value>
+  </data>
+  <data name="Remote_SetPinFirst" xml:space="preserve">
+    <value>Stel eerst een pincode in.</value>
+  </data>
+  <data name="Remote_Phones" xml:space="preserve">
+    <value>Telefoons</value>
+  </data>
+  <data name="Remote_NoPhones" xml:space="preserve">
+    <value>Geen gekoppelde telefoons.</value>
+  </data>
+  <data name="Remote_LastUsedToday" xml:space="preserve">
+    <value>vandaag gebruikt</value>
+  </data>
+  <data name="Remote_LastUsed" xml:space="preserve">
+    <value>laatst gebruikt {0}</value>
+  </data>
+  <data name="Remote_Never" xml:space="preserve">
+    <value>nooit</value>
+  </data>
+  <data name="Remote_Remove" xml:space="preserve">
+    <value>Verwijderen</value>
+  </data>
+  <data name="Remote_RemovePhoneName" xml:space="preserve">
+    <value>{0} verwijderen</value>
+  </data>
+  <data name="Remote_RemoveHeading" xml:space="preserve">
+    <value>{0} verwijderen?</value>
+  </data>
+  <data name="Remote_RemoveText" xml:space="preserve">
+    <value>{0} kan deze laptop niet van buitenaf bereiken totdat de telefoon opnieuw is toegevoegd.</value>
+  </data>
+  <data name="Remote_TurnOffDelete" xml:space="preserve">
+    <value>Uitzetten en verwijderen</value>
+  </data>
+  <data name="Remote_TurnOffDeleteHeading" xml:space="preserve">
+    <value>Toegang op afstand uitzetten en verwijderen?</value>
+  </data>
+  <data name="Remote_TurnOffDeleteText" xml:space="preserve">
+    <value>Dit verwijdert deze laptop en alle telefoons van de server voor toegang op afstand en wist de lokale gegevens.</value>
+  </data>
+  <data name="Remote_RemoveFailed" xml:space="preserve">
+    <value>De telefoon is voor nu geblokkeerd, maar de wijziging kon niet worden opgeslagen. Probeer het opnieuw of kijk in het logboek.</value>
+  </data>
+  <data name="Remote_Unavailable" xml:space="preserve">
+    <value>Toegang op afstand kon niet starten op deze laptop. Start Edgepad opnieuw of kijk in het logboek.</value>
+  </data>
+  <data name="Remote_AddLater" xml:space="preserve">
+    <value>Deze telefoon kan hier nog niet voor toegang op afstand worden aangezet. Zet of haal al toegevoegde telefoons weg, of wacht op een update.</value>
+  </data>
+  <data name="Remote_SetUpAgainHint" xml:space="preserve">
+    <value>De server weigerde deze laptop drie keer. Zet uit en verwijder, en zet daarna weer aan.</value>
+  </data>
 </root>

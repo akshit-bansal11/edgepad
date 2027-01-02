@@ -1230,4 +1230,70 @@
   <data name="Balloon_CameraRefused" xml:space="preserve">
     <value>{0} не предоставил камеру. В Edgepad на телефоне включите Настройки &gt; Обмен &gt; Использовать камеру этого телефона на ноутбуке и разрешите доступ к камере, когда появится запрос.</value>
   </data>
+  <data name="Remote_Off" xml:space="preserve">
+    <value>Выкл</value>
+  </data>
+  <data name="Remote_On" xml:space="preserve">
+    <value>Вкл</value>
+  </data>
+  <data name="Remote_Connecting" xml:space="preserve">
+    <value>Подключение</value>
+  </data>
+  <data name="Remote_Online" xml:space="preserve">
+    <value>В сети</value>
+  </data>
+  <data name="Remote_SetUpAgain" xml:space="preserve">
+    <value>Настроить заново</value>
+  </data>
+  <data name="Remote_SetPinFirst" xml:space="preserve">
+    <value>Сначала задайте PIN.</value>
+  </data>
+  <data name="Remote_Phones" xml:space="preserve">
+    <value>Телефоны</value>
+  </data>
+  <data name="Remote_NoPhones" xml:space="preserve">
+    <value>Нет сопряжённых телефонов.</value>
+  </data>
+  <data name="Remote_LastUsedToday" xml:space="preserve">
+    <value>сегодня</value>
+  </data>
+  <data name="Remote_LastUsed" xml:space="preserve">
+    <value>последний раз: {0}</value>
+  </data>
+  <data name="Remote_Never" xml:space="preserve">
+    <value>никогда</value>
+  </data>
+  <data name="Remote_Remove" xml:space="preserve">
+    <value>Удалить</value>
+  </data>
+  <data name="Remote_RemovePhoneName" xml:space="preserve">
+    <value>Удалить {0}</value>
+  </data>
+  <data name="Remote_RemoveHeading" xml:space="preserve">
+    <value>Удалить {0}?</value>
+  </data>
+  <data name="Remote_RemoveText" xml:space="preserve">
+    <value>{0} не сможет подключаться к этому ноутбуку удалённо, пока не будет добавлен снова.</value>
+  </data>
+  <data name="Remote_TurnOffDelete" xml:space="preserve">
+    <value>Выключить и удалить</value>
+  </data>
+  <data name="Remote_TurnOffDeleteHeading" xml:space="preserve">
+    <value>Выключить и удалить удалённый доступ?</value>
+  </data>
+  <data name="Remote_TurnOffDeleteText" xml:space="preserve">
+    <value>Это удалит этот ноутбук и все телефоны с сервера удалённого доступа и сотрёт локальную запись.</value>
+  </data>
+  <data name="Remote_RemoveFailed" xml:space="preserve">
+    <value>Телефон временно заблокирован, но изменение не удалось сохранить. Попробуйте снова или проверьте журнал.</value>
+  </data>
+  <data name="Remote_Unavailable" xml:space="preserve">
+    <value>Удалённый доступ не смог запуститься на этом ноутбуке. Перезапустите Edgepad или проверьте журнал.</value>
+  </data>
+  <data name="Remote_AddLater" xml:space="preserve">
+    <value>Этот телефон пока нельзя включить для удалённого доступа здесь. Выключите или удалите добавленные телефоны или дождитесь обновления.</value>
+  </data>
+  <data name="Remote_SetUpAgainHint" xml:space="preserve">
+    <value>Сервер трижды отклонил этот ноутбук. Выключите и удалите, затем включите снова.</value>
+  </data>
 </root>

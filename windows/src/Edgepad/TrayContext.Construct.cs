@@ -383,12 +383,13 @@ internal sealed partial class TrayContext
         {
             try
             {
-                var remoteStore = new RemoteStore(Path.Combine(pin.Folder, RemoteStore.FileName), new DpapiKeyProtector());
+                var store = new RemoteStore(Path.Combine(pin.Folder, RemoteStore.FileName), new DpapiKeyProtector());
+                remoteStore = store;
                 remoteKey = new CngDeviceKey();
                 var activeRemote = new RemoteHost(
                     identity,
                     pairedLinks,
-                    remoteStore,
+                    store,
                     remoteKey,
                     remoteServer,
                     host.Accept,
@@ -402,7 +403,7 @@ internal sealed partial class TrayContext
                     relay.Reconcile();
                     activeRemote.Reconcile();
                 };
-                if (remoteStore.Load() is { On: true })
+                if (store.Load() is { On: true })
                 {
                     activeRemote.Enable();
                 }
@@ -412,6 +413,7 @@ internal sealed partial class TrayContext
                 Log.Write($"Remote access unavailable ({e.GetType().Name})");
                 remote?.Dispose();
                 remote = null;
+                remoteStore = null;
                 remoteKey?.Dispose();
                 remoteKey = null;
                 pairedLinks.Changed = relay.Reconcile;

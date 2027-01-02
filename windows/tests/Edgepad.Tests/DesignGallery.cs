@@ -34,6 +34,9 @@ public sealed class DesignGallery
             ("tray", () => SaveTray(folder)),
             ("dev-window", () => SaveDevWindow(folder, "dev-window", Palette.Light)),
             ("dev-window-dark", () => SaveDevWindow(folder, "dev-window-dark", Palette.Dark)),
+            ("remote", () => SaveRemoteForm(folder, "remote", Palette.Light, hasPin: true, state: RemoteState.Online)),
+            ("remote-dark", () => SaveRemoteForm(folder, "remote-dark", Palette.Dark, hasPin: true, state: RemoteState.Online)),
+            ("remote-nopin", () => SaveRemoteForm(folder, "remote-nopin", Palette.Light, hasPin: false, state: RemoteState.Off)),
         };
         foreach (var (name, draw) in cases)
         {
@@ -146,6 +149,29 @@ public sealed class DesignGallery
         window.ShowInFull();
         using var bitmap = window.Render();
         bitmap.Save(System.IO.Path.Combine(folder, name + ".png"), ImageFormat.Png);
+    }
+
+    private static void SaveRemoteForm(string folder, string name, Palette palette, bool hasPin, RemoteState state)
+    {
+        IReadOnlyList<RemotePhoneRow> phones =
+        [
+            new("00112233445566778899aabbccddeeff", "Pixel 8", DateTimeOffset.Now, Allowed: true),
+            new("ffeeddccbbaa99887766554433221100", "Old phone", null, Allowed: false),
+        ];
+        var actions = new RemoteActions(
+            () => phones,
+            () => hasPin,
+            () => state,
+            () => { },
+            () => { },
+            _ => { },
+            _ => { },
+            _ => true,
+            () => { });
+        using var window = new RemoteForm(actions, palette);
+        window.ShowInFull();
+        using var bitmap = window.Render();
+        bitmap.Save(Path.Combine(folder, name + ".png"), ImageFormat.Png);
     }
 
 

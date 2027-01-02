@@ -237,11 +237,22 @@ internal sealed partial class TrayContext
     }
 
     /// <summary>
-    /// The Remote access row: one field for the relay's address. Empty turns it off, which ends every wait and every
-    /// connection through the relay at once. The connected phone is told either way, over its own link.
+    /// The Remote access row: opens <see cref="RemoteForm"/> when direct remote access is on for this build,
+    /// otherwise falls back to the relay address dialog only while the relay is offered.
     /// </summary>
     private void ChangeRemote()
     {
+        if (RemoteOffered)
+        {
+            ShowRemote();
+            return;
+        }
+
+        if (!RelayOffered)
+        {
+            return;
+        }
+
         if (Ask.Address(relaySetting.Load()?.Text ?? "") is not { } typed)
         {
             return;
@@ -263,6 +274,71 @@ internal sealed partial class TrayContext
                 host.HangUpRemote();
             },
             next);
+    }
+
+    /// <summary>
+    /// Opens the direct remote access window under <c>SessionHost.HoldOff</c>, so a connected phone cannot click inside it.
+    /// </summary>
+    private void ShowRemote()
+    {
+        if (remoteOpen)
+        {
+            remoteForm?.Activate();
+            return;
+        }
+
+        if (remote is not { } activeRemote || remoteStore is not { } activeStore)
+        {
+            Ask.Message(null, Strings.Remote_Unavailable, Strings.Remote_Title, MessageBoxIcon.Warning);
+            return;
+        }
+
+        remoteOpen = true;
+        host.HoldOff();
+        network.DropPending();
+        try
+        {
+            var actions = new RemoteActions(
+                List: () =>
+                {
+                    var allowed = new HashSet<string>(
+                        activeStore.Load()?.Phones.Select(p => p.Link) ?? [],
+                        StringComparer.OrdinalIgnoreCase);
+                    return RemoteRules.BuildRows(
+                        pairedLinks.List(),
+                        trust.IsPlayerTwoOnly,
+                        trust.Connections.Snapshot(),
+                        allowed.Contains);
+                },
+                HasPin: () => pin.HasPin,
+                State: () => activeRemote.State,
+                Enable: activeRemote.Enable,
+                Disable: activeRemote.Disable,
+                Refuse: activeRemote.Refuse,
+                HangUp: address => host.HangUpRemote(address),
+                DeleteLocal: id =>
+                {
+                    if (activeStore.Load() is not { } record)
+                    {
+                        return true;
+                    }
+
+                    var remaining = record.Phones.Where(p => !string.Equals(p.Link, id, StringComparison.OrdinalIgnoreCase)).ToList();
+                    return remaining.Count == record.Phones.Count || activeStore.Save(record with { Phones = remaining });
+                },
+                SendRemove: activeRemote.Reconcile,
+                WatchState: handler => activeRemote.StateChanged += handler,
+                UnwatchState: handler => activeRemote.StateChanged -= handler);
+            using var window = new RemoteForm(actions);
+            remoteForm = window;
+            window.ShowDialog();
+        }
+        finally
+        {
+            remoteForm = null;
+            host.Resume();
+            remoteOpen = false;
+        }
     }
 
     /// <summary>Listens or stops as network.txt says, and notes why not if it cannot. On the UI thread only.</summary>

@@ -1230,4 +1230,70 @@ Wi-Fi 和 USB 配对未能忘记：它们的文件无法删除或清空。Edgepa
   <data name="Balloon_CameraRefused" xml:space="preserve">
     <value>{0} 未提供摄像头。请在手机的 Edgepad 中开启 设置 &gt; 共享 &gt; 在电脑上使用这部手机的相机，并在询问时允许使用摄像头。</value>
   </data>
+  <data name="Remote_Off" xml:space="preserve">
+    <value>关</value>
+  </data>
+  <data name="Remote_On" xml:space="preserve">
+    <value>开</value>
+  </data>
+  <data name="Remote_Connecting" xml:space="preserve">
+    <value>正在连接</value>
+  </data>
+  <data name="Remote_Online" xml:space="preserve">
+    <value>在线</value>
+  </data>
+  <data name="Remote_SetUpAgain" xml:space="preserve">
+    <value>请重新设置</value>
+  </data>
+  <data name="Remote_SetPinFirst" xml:space="preserve">
+    <value>请先设置 PIN。</value>
+  </data>
+  <data name="Remote_Phones" xml:space="preserve">
+    <value>手机</value>
+  </data>
+  <data name="Remote_NoPhones" xml:space="preserve">
+    <value>没有已配对的手机。</value>
+  </data>
+  <data name="Remote_LastUsedToday" xml:space="preserve">
+    <value>今天使用过</value>
+  </data>
+  <data name="Remote_LastUsed" xml:space="preserve">
+    <value>上次使用：{0}</value>
+  </data>
+  <data name="Remote_Never" xml:space="preserve">
+    <value>从未</value>
+  </data>
+  <data name="Remote_Remove" xml:space="preserve">
+    <value>移除</value>
+  </data>
+  <data name="Remote_RemovePhoneName" xml:space="preserve">
+    <value>移除 {0}</value>
+  </data>
+  <data name="Remote_RemoveHeading" xml:space="preserve">
+    <value>要移除 {0} 吗？</value>
+  </data>
+  <data name="Remote_RemoveText" xml:space="preserve">
+    <value>在重新添加之前，{0} 将无法从外部连接此电脑。</value>
+  </data>
+  <data name="Remote_TurnOffDelete" xml:space="preserve">
+    <value>关闭并删除</value>
+  </data>
+  <data name="Remote_TurnOffDeleteHeading" xml:space="preserve">
+    <value>关闭并删除远程访问吗？</value>
+  </data>
+  <data name="Remote_TurnOffDeleteText" xml:space="preserve">
+    <value>这会从远程访问服务器移除此电脑和所有手机，并删除本地记录。</value>
+  </data>
+  <data name="Remote_RemoveFailed" xml:space="preserve">
+    <value>此手机已暂时拦截，但更改无法保存。请重试或查看日志。</value>
+  </data>
+  <data name="Remote_Unavailable" xml:space="preserve">
+    <value>无法在此电脑上启动远程访问。请重启 Edgepad 或查看日志。</value>
+  </data>
+  <data name="Remote_AddLater" xml:space="preserve">
+    <value>暂无法在这里为这部手机开启远程访问。请关闭或移除已列出的手机，或等待后续更新。</value>
+  </data>
+  <data name="Remote_SetUpAgainHint" xml:space="preserve">
+    <value>服务器连续三次拒绝了此电脑。请先关闭并删除，再重新开启。</value>
+  </data>
 </root>
