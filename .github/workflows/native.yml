@@ -64,6 +64,51 @@ jobs:
           mkdir -p shared/native
           cp native/out/win-x64/dist/edgepad_rtc.dll shared/native/
           dotnet test --project shared/Edgepad.Core.Tests -c Release --filter-class "*RtcTests"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26.15.1'
+      - name: Remote end to end
+        shell: bash
+        run: |
+          log="$RUNNER_TEMP/signal-server.log"
+          server_pid=""
+          failed=1
+          cleanup() {
+            if [ "$failed" -ne 0 ] && [ -f "$log" ]; then
+              cat "$log"
+            fi
+            if [ -n "$server_pid" ]; then
+              if [ -r "/proc/$server_pid/winpid" ]; then
+                taskkill //T //F //PID "$(cat "/proc/$server_pid/winpid")" >/dev/null 2>&1 || true
+              fi
+              kill "$server_pid" 2>/dev/null || true
+              wait "$server_pid" 2>/dev/null || true
+            fi
+          }
+          trap cleanup EXIT
+          (cd server && npm ci)
+          (cd server && exec npx wrangler dev --port 8787) </dev/null >"$log" 2>&1 &
+          server_pid=$!
+          deadline=$((SECONDS + 60))
+          ready=0
+          while [ "$SECONDS" -lt "$deadline" ]; do
+            if curl -fsS --max-time 2 http://127.0.0.1:8787/v1/health >/dev/null 2>&1; then
+              ready=1
+              break
+            fi
+            if ! kill -0 "$server_pid" 2>/dev/null; then
+              echo "::error::The signalling server exited before answering /v1/health"
+              exit 1
+            fi
+            sleep 1
+          done
+          if [ "$ready" -ne 1 ]; then
+            echo "::error::The signalling server did not answer /v1/health within 60 seconds"
+            exit 1
+          fi
+          EDGEPAD_SIGNAL_URL=ws://127.0.0.1:8787 EDGEPAD_RTC_TESTS=1 \
+            dotnet test --project shared/Edgepad.Core.Tests -c Release --filter-class "*RemoteEndToEndTests"
+          failed=0
       - name: The licence notices
         shell: bash
         run: |
