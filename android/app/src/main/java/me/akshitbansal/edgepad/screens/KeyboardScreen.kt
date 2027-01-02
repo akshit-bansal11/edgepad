@@ -60,7 +60,6 @@ internal fun legendGrowth(
     keyDp: Float,
 ): Float = if (tablet) (keyDp / DRAWN_KEY_DP).coerceIn(1f, MOST_GROWTH) else 1f
 
-
 /** The small legend naming a key's other side. */
 private const val HINT_SP = 12f
 
