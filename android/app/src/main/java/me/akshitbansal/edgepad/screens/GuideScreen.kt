@@ -109,6 +109,9 @@ object GuideScreen {
         onUses: () -> Unit = {},
         onBack: () -> Unit,
     ): View {
+        // The first run's bar, drawing, kicker and title grow with the screen. The rest keeps its size: the third
+        // page already fills a tablet's height.
+        val stage = if (intro) ui.staged() else ui
         val root = Steps(ui.context)
         // A quiet link to the full list of what Edgepad takes and needs: on the first run's first page, and at the end
         // of the all-on-one-page view. The Guide opened from Settings has Settings' own row for it.
@@ -129,8 +132,14 @@ object GuideScreen {
                 }
             val bar =
                 if (intro) {
-                    val skip = ui.chip(ui.string(R.string.guide_skip), onFinish)
-                    ui.bar(ui.string(R.string.app_name), null, skip, lead = MarkView(ui.context))
+                    val skip = stage.chip(ui.string(R.string.guide_skip), onFinish)
+                    // A full touch target in real dp, also where the screen scales down.
+                    skip.minHeight = maxOf(skip.minHeight, ui.dp(Space.TOUCH))
+                    skip.minWidth = maxOf(skip.minHeight, ui.dp(Space.TOUCH))
+                    stage.bar(ui.string(R.string.app_name), null, skip, lead = MarkView(stage.context)).apply {
+                        // Skip ends where the cards under it end.
+                        setPaddingRelative(paddingStart, paddingTop, ui.dp(Space.PAGE), paddingBottom)
+                    }
                 } else {
                     ui.bar(
                         ui.string(R.string.guide_title),
@@ -148,7 +157,7 @@ object GuideScreen {
                             null
                         }
                     ui.page(bar, footer = find, scrollBar = true) {
-                        everything(ui)
+                        everything(ui, stage)
                         uses()
                     }
                 } else {
@@ -191,42 +200,36 @@ object GuideScreen {
                     val labels = listOf(R.string.guide_next, R.string.guide_done)
                     val widest = labels.maxOf { next.paint.measureText(ui.string(it)) }
                     next.minWidth = (widest + 2 * ui.dp(Space.L)).toInt()
-                    // Sideways there is no height to spare: the dots sit between the buttons in one row.
+                    // Sideways there is no height to spare: the dots sit between the buttons, in the screen's middle
+                    // whatever the buttons' widths.
                     val pinned: Column.() -> Unit = {
-                        if (!ui.landscape) add(dots, Space.S)
-                        add(
-                            LinearLayout(ui.context).apply {
-                                gravity = Gravity.CENTER_VERTICAL
-                                addView(
-                                    back,
-                                    LinearLayout.LayoutParams(
-                                        ViewGroup.LayoutParams.WRAP_CONTENT,
-                                        ViewGroup.LayoutParams.WRAP_CONTENT,
-                                    ),
-                                )
-                                if (ui.landscape) {
-                                    addView(dots, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+                        if (ui.landscape) {
+                            add(SidewaysRow(ui, back, dots, next))
+                        } else {
+                            add(dots, Space.S)
+                            add(
+                                LinearLayout(ui.context).apply {
+                                    gravity = Gravity.CENTER_VERTICAL
                                     addView(
-                                        next,
+                                        back,
                                         LinearLayout.LayoutParams(
                                             ViewGroup.LayoutParams.WRAP_CONTENT,
                                             ViewGroup.LayoutParams.WRAP_CONTENT,
                                         ),
                                     )
-                                } else {
                                     addView(
                                         next,
                                         LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
                                             marginStart = ui.dp(Space.S)
                                         },
                                     )
-                                }
-                            },
-                            if (ui.landscape) 0f else Space.M,
-                        )
+                                },
+                                Space.M,
+                            )
+                        }
                     }
                     ui.page(bar, footer = pinned, scrollBar = true) {
-                        one(ui, pages[step])
+                        one(ui, stage, pages[step])
                         if (pages[step].kicker == R.string.guide_features_kicker) uses()
                     }
                 }
@@ -236,6 +239,43 @@ object GuideScreen {
         show(0)
         root.onRestored = { show(0) }
         return root
+    }
+
+    /**
+     * Back, the page dots and Next in one row: at the start, in the middle and at the end. The buttons are each held
+     * to half of what the dots leave, so a long label at a large font wraps instead of running under the dots.
+     */
+    private class SidewaysRow(
+        ui: Ui,
+        back: View,
+        private val dots: View,
+        next: View,
+    ) : FrameLayout(ui.context) {
+        private val dotsWidth = pages.size * ui.dp(Space.TOUCH)
+
+        init {
+            val wrap = ViewGroup.LayoutParams.WRAP_CONTENT
+            addView(back, LayoutParams(wrap, wrap, Gravity.START or Gravity.CENTER_VERTICAL))
+            addView(dots, LayoutParams(wrap, wrap, Gravity.CENTER))
+            addView(next, LayoutParams(wrap, wrap, Gravity.END or Gravity.CENTER_VERTICAL))
+        }
+
+        override fun measureChildWithMargins(
+            child: View,
+            parentWidthMeasureSpec: Int,
+            widthUsed: Int,
+            parentHeightMeasureSpec: Int,
+            heightUsed: Int,
+        ) {
+            val side = ((MeasureSpec.getSize(parentWidthMeasureSpec) - dotsWidth) / 2).coerceAtLeast(0)
+            val width =
+                if (child === dots) {
+                    parentWidthMeasureSpec
+                } else {
+                    MeasureSpec.makeMeasureSpec(side, MeasureSpec.AT_MOST)
+                }
+            super.measureChildWithMargins(child, width, widthUsed, parentHeightMeasureSpec, heightUsed)
+        }
     }
 
     /**
@@ -275,13 +315,14 @@ object GuideScreen {
     /** One page with its drawing: the drawing, kicker and title, then its items beside or below them. */
     private fun Column.one(
         ui: Ui,
+        stage: Ui,
         page: Page,
     ) {
         columns(
             {
-                add(GuideArt(ui.context, page.art), Space.S, ui.dp(if (ui.landscape) ART_WIDE_DP else ART_DP))
-                add(kicker(ui, page, TEXT_INSET_DP), Space.L)
-                add(title(ui, page, TEXT_INSET_DP), Space.XS)
+                add(GuideArt(stage.context, page.art), Space.S, stage.dp(if (ui.landscape) ART_WIDE_DP else ART_DP))
+                add(kicker(stage, page, TEXT_INSET_DP), Space.L)
+                add(title(stage, page, TEXT_INSET_DP), Space.XS)
             },
             {
                 card(if (ui.landscape) Space.S else Space.L) { items(ui, page) }
@@ -311,22 +352,26 @@ object GuideScreen {
         }
 
     /** Every page, one after another, split into two columns sideways. */
-    private fun Column.everything(ui: Ui) {
+    private fun Column.everything(
+        ui: Ui,
+        stage: Ui,
+    ) {
         val split = (pages.size + 1) / 2
         columns(
-            { pages.take(split).forEach { brief(ui, it) } },
-            { pages.drop(split).forEach { brief(ui, it) } },
+            { pages.take(split).forEach { brief(ui, stage, it) } },
+            { pages.drop(split).forEach { brief(ui, stage, it) } },
         )
     }
 
     /** One page in the scrolling view: its kicker and title as a header over its items' card. */
     private fun Column.brief(
         ui: Ui,
+        stage: Ui,
         page: Page,
     ) {
         // Lined up with the card's text, like a section header over a card.
-        add(kicker(ui, page, Space.CARD_PAD), Space.XL)
-        add(title(ui, page, Space.CARD_PAD), Space.XS)
+        add(kicker(stage, page, Space.CARD_PAD), Space.XL)
+        add(title(stage, page, Space.CARD_PAD), Space.XS)
         card(Space.M) { items(ui, page) }
     }
 
