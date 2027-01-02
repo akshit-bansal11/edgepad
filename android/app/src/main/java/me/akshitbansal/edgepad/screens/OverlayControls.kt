@@ -13,6 +13,7 @@ import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.Type
 import me.akshitbansal.edgepad.readsOn
+import me.akshitbansal.edgepad.stateDescriptionCompat
 import me.akshitbansal.edgepad.surface.ACCENT_TOKEN
 import me.akshitbansal.edgepad.surface.ClockHours
 import me.akshitbansal.edgepad.surface.LookFonts
@@ -23,6 +24,7 @@ import me.akshitbansal.edgepad.surface.OverlayFont
 import me.akshitbansal.edgepad.surface.OverlayLayout
 import me.akshitbansal.edgepad.surface.OverlayLook
 import me.akshitbansal.edgepad.surface.OverlayRules
+import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /** Where a changed look goes: the panel writes it to the overlay's settings, a widget's screen to its own store. */
@@ -63,17 +65,20 @@ internal object OverlayControls {
             return look
         }
 
-        val range = StepRange(OverlayRules.MIN_SCALE, OverlayRules.MAX_SCALE, OverlayRules.SCALE_STEP)
-        val size = ui.text(percent(ui, look.scale), Type.SMALL, ui.palette.dim)
+        val size = ui.text(sizeText(ui, look.scale), Type.SMALL, ui.palette.dim)
         column.addView(header(ui, R.string.media_scale, size))
-        column.addView(
-            ui.ruler(range.steps, range.stepOf(look.scale)) { step ->
-                size.text = percent(ui, commit(look.copy(scale = range.valueAt(step))).scale)
-            },
-        )
+        lateinit var slider: View
+        slider =
+            ui.ruler(OverlayRules.SIZE_STEPS, OverlayRules.sizeStep(look.scale)) { step ->
+                size.text = sizeText(ui, commit(look.copy(scale = OverlayRules.scaleAt(step))).scale)
+                slider.stateDescriptionCompat = size.text
+            }
+        slider.stateDescriptionCompat = size.text
+        column.addView(slider)
 
-        val layout = LinearLayout(ui.context)
-        val hours = LinearLayout(ui.context)
+        // Vertical, so the switch inside takes the full width: a row would shrink it to nothing much.
+        val layout = LinearLayout(ui.context).apply { orientation = LinearLayout.VERTICAL }
+        val hours = LinearLayout(ui.context).apply { orientation = LinearLayout.VERTICAL }
 
         fun fillLayout() {
             layout.removeAllViews()
@@ -206,14 +211,7 @@ internal object OverlayControls {
             body.addView(reset)
         }
         fillBody()
-        body.visibility = View.GONE
-        val heading =
-            ui.text(ui.string(R.string.overlay_colours), Type.VALUE, ui.palette.ink, face = Type.bold).apply {
-                minHeight = ui.dp(Space.TOUCH)
-                gravity = Gravity.CENTER_VERTICAL
-                isAccessibilityHeading = true
-                ui.tappable(this) { body.visibility = if (body.visibility == View.GONE) View.VISIBLE else View.GONE }
-            }
+        val heading = foldHeader(ui, ui.string(R.string.overlay_colours), Type.VALUE, body)
         column.addView(
             heading,
             LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, WRAP).apply { topMargin = ui.dp(Space.M) },
@@ -266,6 +264,18 @@ internal object OverlayControls {
         ui: Ui,
         look: OverlayLook,
     ): String = ui.string(R.string.overlay_style_of, look.style + 1, look.overlay.styles)
+
+    /** A size as its distance from 1: "0", "+30%" or "−20%", of the slider's nearest step. */
+    private fun sizeText(
+        ui: Ui,
+        scale: Float,
+    ): String {
+        val off = OverlayRules.scaleAt(OverlayRules.sizeStep(scale)) - OverlayRules.DEFAULT_SCALE
+        val points = (off * PERCENT).roundToInt()
+        if (points == 0) return "0"
+        val sign = if (points > 0) "+" else "−"
+        return sign + ui.string(R.string.percent_value, abs(points))
+    }
 
     private fun percent(
         ui: Ui,

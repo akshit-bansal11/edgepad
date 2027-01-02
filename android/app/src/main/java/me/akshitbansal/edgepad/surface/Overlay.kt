@@ -1,6 +1,7 @@
 package me.akshitbansal.edgepad.surface
 
 import me.akshitbansal.edgepad.R
+import kotlin.math.roundToInt
 
 /** One part of an overlay that the owner can hide. The order inside [Overlay.hideable] is the stored bit order. */
 enum class OverlayPart(
@@ -108,9 +109,33 @@ enum class Overlay(
 /** The rules for styles, hidden parts and size. Pure, so they are tested without a device. */
 object OverlayRules {
     const val MIN_SCALE = 0.5f
-    const val MAX_SCALE = 1.5f
-    const val SCALE_STEP = 0.05f
+    const val MAX_SCALE = 2f
     const val DEFAULT_SCALE = 1f
+
+    // The size slider rests in the middle on 1: fine steps down to half, steps twice as wide up to double.
+    const val SIZE_STEPS = 20
+    private const val SIZE_MIDDLE = SIZE_STEPS / 2
+    private const val STEP_DOWN = (DEFAULT_SCALE - MIN_SCALE) / SIZE_MIDDLE
+    private const val STEP_UP = (MAX_SCALE - DEFAULT_SCALE) / SIZE_MIDDLE
+
+    /** The size the slider's [step] stands for. */
+    fun scaleAt(step: Int): Float =
+        DEFAULT_SCALE + (step - SIZE_MIDDLE) * if (step < SIZE_MIDDLE) STEP_DOWN else STEP_UP
+
+    /** The slider's step nearest [scale]; a size between two steps stays stored as it is until the slider moves. */
+    fun sizeStep(scale: Float): Int {
+        val off = scale(scale) - DEFAULT_SCALE
+        return SIZE_MIDDLE + (off / if (off < 0f) STEP_DOWN else STEP_UP).roundToInt()
+    }
+
+    /** [scale], made smaller where a box [boxW] by [boxH] px at size 1 would not fit on [w] by [h] px. */
+    fun fitted(
+        scale: Float,
+        boxW: Float,
+        boxH: Float,
+        w: Float,
+        h: Float,
+    ): Float = if (boxW <= 0f || boxH <= 0f || w <= 0f || h <= 0f) scale else minOf(scale, w / boxW, h / boxH)
     const val MIN_FONT_SIZE = 0.7f
     const val MAX_FONT_SIZE = 1.4f
 

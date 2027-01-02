@@ -4,10 +4,16 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+### Changed
+
+- **Phone: an overlay's Size slider rests in the middle at 0** and reaches −50% to the left and +100% to the right.
+
 ### Fixed
 
 - **Phone: the opening screen and the introduction's top are sized to the screen**: larger on a tablet, a little smaller on a short screen.
 - **Phone: corrections to the introduction**: Skip lines up with the cards, sideways the page dots stay in the middle, and the text on macros and corner dials matches the app.
+- **Phone: the overlay panel's Layout and 12 h / 24 h switches take the full width**, so their words can be read.
+- **Phone: the overlay panel's Colours heading shows that it opens**, and says whether it is open.
 
 ## [6.0.0] - 2027-01-02
 

@@ -5,6 +5,8 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+private const val EPS = 0.001f
+
 class OverlayRulesTest {
     @Test
     fun `style outside the list is the overlay's default style and one inside is kept`() {
@@ -83,10 +85,33 @@ class OverlayRulesTest {
     }
 
     @Test
-    fun `scale is kept between half and one and a half`() {
+    fun `scale is kept between half and double`() {
         assertEquals(0.5f, OverlayRules.scale(0.2f), 0f)
-        assertEquals(1.5f, OverlayRules.scale(9f), 0f)
+        assertEquals(2f, OverlayRules.scale(9f), 0f)
         assertEquals(1.2f, OverlayRules.scale(1.2f), 0f)
+    }
+
+    @Test
+    fun `the size slider rests on one and reaches half and double`() {
+        assertEquals(0.5f, OverlayRules.scaleAt(0), EPS)
+        assertEquals(1f, OverlayRules.scaleAt(OverlayRules.SIZE_STEPS / 2), 0f)
+        assertEquals(2f, OverlayRules.scaleAt(OverlayRules.SIZE_STEPS), EPS)
+        assertEquals(0, OverlayRules.sizeStep(0.5f))
+        assertEquals(OverlayRules.SIZE_STEPS / 2, OverlayRules.sizeStep(1f))
+        assertEquals(OverlayRules.SIZE_STEPS, OverlayRules.sizeStep(2f))
+    }
+
+    @Test
+    fun `a size between two steps shows the nearest and stays what it was`() {
+        assertEquals(1.25f, OverlayRules.scaleAt(OverlayRules.sizeStep(1.25f)), 0.05f + EPS)
+        assertEquals(1.25f, OverlayRules.scale(1.25f), 0f)
+    }
+
+    @Test
+    fun `a size too large for the room is held to it`() {
+        assertEquals(1.2f, OverlayRules.fitted(2f, 300f, 50f, 360f, 800f), EPS)
+        assertEquals(2f, OverlayRules.fitted(2f, 100f, 50f, 360f, 800f), 0f)
+        assertEquals(2f, OverlayRules.fitted(2f, 300f, 50f, 0f, 0f), 0f)
     }
 
     @Test

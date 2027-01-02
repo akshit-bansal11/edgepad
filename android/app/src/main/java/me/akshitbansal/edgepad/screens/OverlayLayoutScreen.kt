@@ -48,6 +48,7 @@ import me.akshitbansal.edgepad.surface.Seek
 import me.akshitbansal.edgepad.surface.SurfaceInks
 import me.akshitbansal.edgepad.surface.SurfacePainter
 import me.akshitbansal.edgepad.surface.WidgetPainter
+import me.akshitbansal.edgepad.surface.fitted
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -340,6 +341,7 @@ object OverlayLayoutScreen {
         ) {
             super.onSizeChanged(w, h, oldw, oldh)
             backdrop.resize(w, h)
+            syncScales()
             layoutSurface(w, h)
             ghosts.clear()
             val touch = Space.TOUCH * density
@@ -462,8 +464,10 @@ object OverlayLayoutScreen {
 
         /** The media painter's two sizes, from the settings, after a look changed. */
         private fun syncScales() {
-            val now = settings.overlayScale(Overlay.NOW_PLAYING)
-            surfacePainter.setScales(now, settings.overlayScale(Overlay.TRANSPORT))
+            val w = width.toFloat()
+            val h = height.toFloat()
+            val now = settings.overlayLook(Overlay.NOW_PLAYING).fitted(w, h, density).scale
+            surfacePainter.setScales(now, settings.overlayLook(Overlay.TRANSPORT).fitted(w, h, density).scale)
         }
 
         /** [item]'s look or place changed in its side panel: the canvas behind redraws it at once. */
@@ -502,7 +506,8 @@ object OverlayLayoutScreen {
         ) {
             val w = width.toFloat()
             val h = height.toFloat()
-            val look = item.look
+            // A widget's box is held to the screen by boxSize; a media piece is held to it here.
+            val look = if (item.overlay.widget != null) item.look else item.look.fitted(w, h, density)
             val widget = item.overlay.widget
             if (widget != null) {
                 val (bw, bh) =
@@ -655,7 +660,7 @@ object OverlayLayoutScreen {
             ty: Float,
             into: RectF,
         ) {
-            val look = item.look
+            val look = item.look.fitted(width.toFloat(), height.toFloat(), density)
             if (item.overlay == Overlay.NOW_PLAYING) {
                 surfacePainter.drawNowPlaying(
                     canvas,

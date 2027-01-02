@@ -290,6 +290,9 @@ internal fun ControlSurface.layoutPieces(
     w: Float,
     h: Float,
 ) {
+    nowLook = storedNowLook.fitted(w, h, density)
+    transportLook = storedTransportLook.fitted(w, h, density)
+    surfacePainter.setScales(nowLook.scale, transportLook.scale)
     val touch = dp(Space.TOUCH) / 2
     val (tx, ty) = pieces.getValue(MediaPiece.TRANSPORT)
     val scale = transportLook.scale

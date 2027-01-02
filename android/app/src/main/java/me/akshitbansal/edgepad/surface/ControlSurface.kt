@@ -262,8 +262,12 @@ class ControlSurface(
         WidgetPainter(context, settings, ink, accent, !trackpadOnly, backdrop.isDark, backdrop.grounds)
 
     // Each media piece's own size, style and hidden parts, read once.
-    internal val nowLook = settings.overlayLook(Overlay.NOW_PLAYING)
-    internal val transportLook = settings.overlayLook(Overlay.TRANSPORT)
+    internal val storedNowLook = settings.overlayLook(Overlay.NOW_PLAYING)
+    internal val storedTransportLook = settings.overlayLook(Overlay.TRANSPORT)
+
+    // As drawn: [layoutPieces] holds each size to what the surface has room for.
+    internal var nowLook = storedNowLook
+    internal var transportLook = storedTransportLook
 
     // Everything drawn but the fingers, hints and widgets lives in one painter, so the layout editors draw the same.
     internal val surfacePainter =
