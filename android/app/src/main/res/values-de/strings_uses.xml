@@ -57,7 +57,7 @@
     <item>Benachrichtigungen, Entwicklermodus, wohin Aufnahmen gespeichert werden, Stiftgröße und -farbe und ob die App im Vordergrund gemeldet werden soll.</item>
     <item>Eine andere ID für jeden Laptop, damit ein erneutes Koppeln die alte Kopplung ersetzt.</item>
     <item>App-Name, Titel und kurzer Text neuer Benachrichtigungen, nur wenn du „Handy-Benachrichtigungen an Laptop senden“ einschaltest und auch der Schalter am Laptop an ist. Nie gespeichert oder protokolliert.</item>
-    <item>Video des Bildschirms, nur während einer von dir erlaubten Freigabe, oder der Kamera, nur für einen von dir erlaubten Laptop. Über WLAN oder USB (oder dein Relay), nie über Bluetooth. Wird nicht aufgezeichnet oder gespeichert.</item>
+    <item>Video des Bildschirms, nur während einer von dir erlaubten Freigabe, oder der Kamera, nur für einen von dir erlaubten Laptop. Über WLAN oder USB, nie über Bluetooth. Wird nicht aufgezeichnet oder gespeichert.</item>
   </string-array>
   <string-array name="uses_in_keys">
     <item>Was der Laptop macht</item>
@@ -75,7 +75,7 @@
     <item>Kopierter Text oder ein Bild, wenn die Zwischenablage-Freigabe an ist, und die Benachrichtigungen des Laptops (App, Titel, kurzer Text), wenn beide Benachrichtigungs-Schalter an sind. Nie protokolliert.</item>
     <item>Während eine Dashboard-Seite geöffnet ist: Rechenlast und Festplattenbelegung, Namen und Status von KI-Sitzungen sowie KI-Nutzung und Limits.</item>
     <item>Download- und Upload-Geschwindigkeit und Verzögerung eines Tempotests, den der Laptop nur ausführt, wenn du auf „Tempo testen“ tippst.</item>
-    <item>Video, nur während du es auf dem Handy ansiehst; die Kamera nur, solange der Schalter ihres Besitzers an ist. Über WLAN oder USB (oder dein Relay), nie über Bluetooth. Wird nicht aufgezeichnet oder gespeichert.</item>
+    <item>Video, nur während du es auf dem Handy ansiehst; die Kamera nur, solange der Schalter ihres Besitzers an ist. Über WLAN oder USB, nie über Bluetooth. Wird nicht aufgezeichnet oder gespeichert.</item>
   </string-array>
   <string name="uses_local_key">Die eigenen Werte dieses Handys</string>
   <string name="uses_local_value">Akku-, Speicher-, Datenspeicher- und Verbindungswerte auf der Seite „System“ werden auf diesem Handy gelesen, nur solange diese Seite offen ist, und nie irgendwohin gesendet.</string>
