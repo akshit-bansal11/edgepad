@@ -668,8 +668,8 @@ class TcpTransportTest {
         forcePair: Boolean = false,
         hosts: List<InetAddress> = listOf(loopback),
         budgetMs: Int = 5_000,
-        relay: (String, ByteArray, String, (Socket) -> Unit) -> Socket = noRelay,
         remote: (ByteArray) -> RelayDial? = { null },
+        relay: (String, ByteArray, String, (Socket) -> Unit) -> Socket = noRelay,
     ) = TcpTransport(
         hosts,
         port,

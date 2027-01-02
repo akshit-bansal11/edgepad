@@ -172,7 +172,7 @@ internal sealed partial class TrayContext : ApplicationContext
     private readonly RelayHost relay;
     private readonly CngDeviceKey? remoteKey;
     private readonly RemoteHost? remote;
-    private RemoteStore? remoteStore;
+    private readonly RemoteStore? remoteStore;
     private bool remoteOpen;
     private RemoteForm? remoteForm;
     // "Second phone joins as player 2", off by default.

@@ -592,7 +592,7 @@ public sealed class RemoteHostTests : IDisposable
         var started = 0;
         var ct = TestContext.Current.CancellationToken;
 
-        using var host = CreateHost(server.Uri, () => 0, _ => new FakePeer(() =>
+        using var host = CreateHost(server.Uri, () => 0, stunUrl => new FakePeer(() =>
         {
             if (Interlocked.Increment(ref started) == RemoteHost.MaxPendingAnswers)
             {
@@ -908,7 +908,7 @@ public sealed class RemoteHostTests : IDisposable
 
     private sealed class FakePeer(Action onAnswer) : IRemotePeer
     {
-        private readonly Lock sync = new();
+        private readonly object sync = new();
         private readonly Queue<IRemoteChannel> incoming = new();
         private int disposed;
 
