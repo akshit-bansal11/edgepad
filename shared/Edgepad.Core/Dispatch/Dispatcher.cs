@@ -187,6 +187,12 @@ internal sealed class Dispatcher(IPlatform platform, IMacroRunner macros)
     public Func<bool>? ScreenPeek { get; set; }
 
     /// <summary>
+    /// Told of each left click the phone finished, while the phone names textbox. Set by the session of a connected
+    /// phone, never a guest's.
+    /// </summary>
+    public Action? Clicked { get; set; }
+
+    /// <summary>
     /// Whether Annotate is open on this laptop now. SCREEN_PEEK is answered only then, so a phone cannot take pictures of
     /// the screen while the owner sees no overlay; unset counts as closed.
     /// </summary>
@@ -321,7 +327,14 @@ internal sealed class Dispatcher(IPlatform platform, IMacroRunner macros)
     private bool Carry(Frame frame) => frame switch
     {
         Move m => Do(() => platform.Move(m.Dx, m.Dy)),
-        PointerButton b when b.Id <= MaxButton => Do(() => platform.Button(b.Id, b.Down)),
+        PointerButton b when b.Id <= MaxButton => Do(() =>
+        {
+            platform.Button(b.Id, b.Down);
+            if (b is { Id: 0, Down: false } && !platform.InputHeld && PhoneFeatures.Contains(Feature.TextBox))
+            {
+                Clicked?.Invoke();
+            }
+        }),
         Scroll s => Do(() => platform.Scroll(s.Dx, s.Dy)),
         Zoom z => Do(() => platform.Zoom(z.Delta)),
         RunAction a => Run(a.Id),

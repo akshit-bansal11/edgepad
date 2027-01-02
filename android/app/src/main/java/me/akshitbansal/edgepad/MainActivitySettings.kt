@@ -1,11 +1,11 @@
 package me.akshitbansal.edgepad
 
-import android.os.Build
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import me.akshitbansal.edgepad.MainActivity.Companion.settingsHub
+import me.akshitbansal.edgepad.MainActivity.PageSearch
 import me.akshitbansal.edgepad.MainActivity.Screen
 import me.akshitbansal.edgepad.screens.AppearanceScreen
 import me.akshitbansal.edgepad.screens.Column
@@ -33,15 +33,25 @@ internal fun MainActivity.openSettings(
     if (screen != Screen.SETTINGS) settingsReturn = screen
     ownPage = page.takeIf { it != Screen.SETTINGS }
     settingsFromControls = fromControls
-    settingsQuery = ""
+    searches.clear()
     childFrom = null
     settingsHub.forEach { ui.forgetScroll(it.name) }
     goTo(page)
 }
 
-/** Opens a screen under Settings. Opened from Settings itself, a row or a search result, Back returns there. */
+/** Settings itself, from the foot of a screen's own page: Back from it still returns to that screen. */
+private fun MainActivity.openAllSettings() {
+    ownPage = null
+    childFrom = null
+    searches.clear()
+    settingsHub.forEach { ui.forgetScroll(it.name) }
+    goTo(Screen.SETTINGS)
+}
+
+/** Opens a screen under Settings, its search empty. Back returns to the page of the row or result that opened it. */
 internal fun MainActivity.openSettingsPage(target: Screen) {
-    childFrom = if (screen == Screen.SETTINGS) Screen.SETTINGS else null
+    childFrom = screen.takeIf { inSettings(it) }
+    searches.remove(target)
     goTo(target)
 }
 
@@ -131,7 +141,7 @@ internal fun MainActivity.settingsRoot(): View {
         onDevices = this::openDevicesFromSettings,
         groups = groups,
         split = FIRST_COLUMN_GROUPS,
-        search = settingsSearch(),
+        search = settingsSearch(Screen.SETTINGS),
     ) { navigateBack() }
 }
 
@@ -140,13 +150,27 @@ internal fun MainActivity.openDevicesFromSettings() {
     goTo(Screen.PAIRING)
 }
 
+/** The number of distinct laptops the phone knows, counted over the rows Devices shows. */
+internal fun MainActivity.knownLaptopCount(): Int {
+    val addresses = saved.map { it.btAddress }
+    val laptops = bonded().filter { isComputer(it) || it.address in addresses }
+    // Only a remembered or live row counts: a bonded or found sighting alone is not a known laptop.
+    return deviceRows(laptops).count { it.saved != null || it.laptops.isNotEmpty() }
+}
+
 /** The number of laptops the phone knows, for the Devices row. */
 internal fun MainActivity.laptopCount(): String? =
-    SettingsStatus.count(manager.laptops.size)?.let {
+    SettingsStatus.count(knownLaptopCount())?.let {
         resources.getQuantityString(R.plurals.settings_laptops_count, it, it)
     }
 
-private fun MainActivity.settingsSearch(): SettingsScreen.Search {
+/** The search of the page [at]; [onStale] draws that page's rows again once a result may have changed one. */
+private fun MainActivity.settingsSearch(
+    at: Screen,
+    onStale: (SettingPage) -> Unit = {},
+): SettingsScreen.Search {
+    val state = searches.getOrPut(at) { PageSearch() }
+    val page = SettingPage.entries.firstOrNull { screenOf(it) == at }
     // Both made at the first search and dropped with the page.
     var index: List<SettingsSearch.Entry<SettingDef>>? = null
     val built = HashMap<SettingDef, View?>()
@@ -157,7 +181,7 @@ private fun MainActivity.settingsSearch(): SettingsScreen.Search {
             .all()
             .map { def ->
                 val words =
-                    listOfNotNull(def.page?.title, def.group.label) + def.key.also
+                    listOfNotNull(def.page?.title, def.group.label) + SettingsCatalogue.holds(def)
                 SettingsSearch.Entry(def, settingName(def), words.joinToString(" ") { ui.string(it) })
             }.also { index = it }
 
@@ -169,11 +193,15 @@ private fun MainActivity.settingsSearch(): SettingsScreen.Search {
         }
 
     return SettingsScreen.Search(
-        settingsQuery,
-        onQuery = { settingsQuery = it },
+        state.query,
+        onQuery = { state.query = it },
         results = ::results,
-        left = settingsLeft,
-        onLeft = { settingsLeft = it },
+        left = state.left,
+        onLeft = { state.left = it },
+        onCleared = {
+            if (page != null && built.keys.any { it.page == page }) onStale(page)
+            built.clear()
+        },
     )
 }
 
@@ -229,28 +257,42 @@ internal fun MainActivity.settingCards(
     }
 }
 
-/** A plain page of Settings: its name over its cards. */
-internal fun MainActivity.settingsPage(page: SettingPage): View {
-    val hooks = SettingHooks()
-    val bar = ui.bar("", { navigateBack() }, backLabel = ui.string(R.string.settings_system))
-    return ui.page(bar, title = ui.string(page.title)) {
-        settingCards(this, page, hooks)
-    }
-}
+/** A plain page of Settings: the search over its name and cards. */
+internal fun MainActivity.settingsPage(page: SettingPage): View =
+    searchedPage(page, ui.string(page.title)) { settingCards(this, page, SettingHooks()) }
 
 /** Appearance: the same cards, with the preview of the trackpad's look over its three. */
-internal fun MainActivity.appearancePage(): View {
-    val preview = AppearanceScreen.Preview(this, settings)
-    val hooks = SettingHooks(preview = preview)
-    val bar = ui.bar("", { navigateBack() }, backLabel = ui.string(R.string.settings_system))
-    return ui.page(bar, title = ui.string(R.string.settings_appearance)) {
+internal fun MainActivity.appearancePage(): View =
+    searchedPage(SettingPage.APPEARANCE, ui.string(R.string.settings_appearance)) {
+        val preview = AppearanceScreen.Preview(this@appearancePage, settings)
         add(AppearanceScreen.previewPanel(ui, preview), Space.M)
         add(View(ui.context), height = ui.dp(Space.M))
-        settingCards(this, SettingPage.APPEARANCE, hooks)
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
-            footnote(ui.string(R.string.language_follows_phone))
+        settingCards(this, SettingPage.APPEARANCE, SettingHooks(preview = preview))
+    }
+
+private fun MainActivity.searchedPage(
+    page: SettingPage,
+    title: CharSequence,
+    fill: Column.() -> Unit,
+): View {
+    val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+
+    fun draw() {
+        Column(ui, list).apply {
+            fill()
+            if (offersAllSettings(screenOf(page), ownPage)) {
+                card(Space.XL) { add(ui.link(ui.string(R.string.settings_all), null, { openAllSettings() })) }
+            }
         }
     }
+    draw()
+    val bar = ui.bar("", { navigateBack() }, backLabel = ui.string(R.string.settings_system))
+    val search =
+        settingsSearch(screenOf(page)) {
+            list.removeAllViews()
+            draw()
+        }
+    return SettingsScreen.searched(ui, bar, title, list, search)
 }
 
 /** The setting's name. The string that names a dial takes its name, so it is not read through [Ui.string]. */

@@ -36,6 +36,27 @@ public sealed class DispatcherTests : IDisposable
         }
     }
 
+    [Fact]
+    public void AClickIsNotedOnlyForAPhoneThatNamesTextBoxesAndNeverForAGuest()
+    {
+        var clicks = 0;
+        dispatcher.Clicked = () => clicks++;
+        dispatcher.Handle(new PointerButton(0, false));
+        Assert.Equal(0, clicks);
+
+        dispatcher.Handle(new Text((byte)TextKind.PhoneFeatures, Feature.TextBox));
+        dispatcher.Handle(new PointerButton(0, true));
+        dispatcher.Handle(new PointerButton(1, false));
+        Assert.Equal(0, clicks);
+        dispatcher.Handle(new PointerButton(0, false));
+        Assert.Equal(1, clicks);
+
+        Assert.False(GuestGate.Handle(new PointerButton(0, false), dispatcher, _ => { }));
+        platform.InputHeld = true;
+        dispatcher.Handle(new PointerButton(0, false));
+        Assert.Equal(1, clicks);
+    }
+
     // TEXT 49 goes by itself at connect, and must not read as someone holding the phone: auto-lock's countdown stops on use.
     [Fact]
     public void WhileTheScreenIsHeldNothingIsPressedButReleasesStillArrive()

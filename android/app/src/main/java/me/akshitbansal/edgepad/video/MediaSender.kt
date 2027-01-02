@@ -124,13 +124,16 @@ abstract class MediaSender(
     private val sound =
         SoundSwitch(
             allowed = { soundAllowed() },
-            say = { send(MediaWire.SOUND, byteArrayOf(if (it) 1 else 0)) },
+            say = { send(MediaWire.SOUND, byteArrayOf(soundWord(it, soundElsewhere()))) },
             start = ::startSound,
             stop = ::stopSound,
         )
 
     /** Whether this stream's sound may be sent now, or null for a stream that has none. */
     protected open fun soundAllowed(): Boolean? = null
+
+    /** Whether this phone can never capture its sound and the sink can take it over Bluetooth. */
+    protected open fun soundElsewhere(): Boolean = false
 
     /** Starts capturing into [into]; null when it cannot be had. Only asked of a stream that has sound. */
     protected open fun captureSound(

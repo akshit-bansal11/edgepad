@@ -3,6 +3,8 @@
   <string name="tile_label">Edgepad</string>
   <string name="tile_subtitle_off">Non connesso</string>
   <string name="notice_play_pause">Riproduci o pausa</string>
+  <string name="notice_play">Riproduci</string>
+  <string name="notice_pause">Pausa</string>
   <string name="notice_volume_down">Volume giù</string>
   <string name="notice_volume_up">Volume su</string>
   <string name="controls_clipboard">Appunti</string>
@@ -25,4 +27,7 @@
   <string name="presenter_laser_trail">Mostra scia</string>
   <string name="presenter_point_here">Punta qui</string>
   <string name="tool_laser">Laser</string>
+  <string name="notice_send_copied">Invia copiato</string>
+  <string name="notice_remote">Telecomando</string>
+  <string name="remote_open">Apri Edgepad</string>
 </resources>

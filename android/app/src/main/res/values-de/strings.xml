@@ -66,7 +66,7 @@
   <string name="link_not_paired">Der Laptop hat dieses Handy nicht erkannt. Tippe in seiner Zeile auf „Erneut koppeln“, um mit einem neuen Code zu koppeln.</string>
   <string name="link_not_this_laptop">Ein Gerät hat sich als dieser Laptop gemeldet, es aber nicht belegen können. Prüfe, ob dieses Handy im richtigen Netzwerk ist.</string>
   <string name="link_pairing_failed">Die Kopplung wurde nicht abgeschlossen: Der Code wurde nicht rechtzeitig oder nicht richtig auf dem Laptop eingegeben. Tippe auf den Laptop, um es mit einem neuen Code erneut zu versuchen.</string>
-  <string name="link_pairing_locked">Der Laptop koppelt gerade ein anderes Handy oder hat das Koppeln nach falschen Codes pausiert. Versuch es in ein paar Minuten erneut.</string>
+  <string name="link_pairing_locked">Das Koppeln ist am Laptop für ein paar Minuten pausiert. Das passiert nach einem nicht abgeschlossenen Koppeln, nach einem falschen Code oder während ein anderes Handy koppelt. Warte und versuch es erneut, oder beende Edgepad auf dem Laptop und öffne es wieder.</string>
   <plurals name="link_pin_locked_seconds">
     <item quantity="one">Zu viele falsche PINs. Versuch es in %1$d Sekunde erneut.</item>
     <item quantity="other">Zu viele falsche PINs. Versuch es in %1$d Sekunden erneut.</item>
@@ -137,7 +137,7 @@
   <string name="link_notice_text">Tippen, um Edgepad zu öffnen.</string>
   <string name="link_notice_text_clipboard">Tippen, um Edgepad zu öffnen. Ist die Zwischenablage geteilt, wird dabei auch gesendet, was du kopiert hast.</string>
   <string name="clipboard_share">Zwischenablage teilen</string>
-  <string name="clipboard_share_caption">Auf dem einen Gerät kopieren, auf dem anderen einfügen: Text und Bilder. Um vom Handy zu senden, kopiere und kehre dann zu Edgepad zurück.</string>
+  <string name="clipboard_share_caption">Auf dem einen Gerät kopieren, auf dem anderen einfügen: Text und Bilder. Um vom Handy zu senden, kopiere und kehre dann zu Edgepad zurück oder tippe in seiner Benachrichtigung auf „Kopiertes senden“.</string>
   <string name="sharing_title">Vor dem Start</string>
   <string name="sharing_body">Das Teilen der Zwischenablage ist aus, Verbunden bleiben ist an. Du kannst beides später in den Einstellungen ändern.</string>
   <string name="sharing_continue">Starten</string>
@@ -146,7 +146,6 @@
   <string name="corner_bottom_right">Unten rechts</string>
   <string name="corner_bottom_left">Unten links</string>
   <string name="corner_off">Aus</string>
-  <string name="corner_split">Ecken teilen</string>
   <string name="corner_edge_left">links</string>
   <string name="corner_edge_top">oben</string>
   <string name="corner_edge_right">rechts</string>
@@ -220,6 +219,7 @@
   <string name="dial_preview_description">Vorschau eines Eckreglers in der gewählten Größe</string>
   <string name="keyboard_text_size">Schriftgröße der Tastatur</string>
   <string name="control_color">Reglerfarbe</string>
+  <string name="colour_unreadable">Auf diesem Hintergrund zu schwach, daher gilt die automatische Farbe.</string>
   <string name="control_color_auto">Auto</string>
   <string name="control_color_custom">Eigene</string>
   <string name="background">Hintergrund</string>
@@ -288,12 +288,13 @@
   <string name="settings_surface">Steuerfläche</string>
   <string name="settings_controls">Reglerfarbe</string>
   <string name="settings_system">Einstellungen</string>
+  <string name="settings_all">Alle Einstellungen</string>
   <string name="updates_title">Updates</string>
   <string name="updates_notice_text">Tippe, um die Aktualisierung von Edgepad abzuschließen</string>
   <string name="updates_auto">Täglich nach Updates suchen</string>
   <string name="updates_checking">Prüfe…</string>
   <string name="updates_failed">GitHub nicht erreichbar</string>
-  <string name="updates_problem">Update fehlgeschlagen</string>
+  <string name="updates_problem">Update fehlgeschlagen. Tippe, um zu sehen, warum.</string>
   <string name="updates_release_page">Release-Seite</string>
   <string name="updates_open_settings">Android-Einstellungen öffnen</string>
   <string name="updates_try_again">Erneut versuchen</string>
@@ -632,7 +633,6 @@
   </plurals>
   <string name="notify_channel">Laptop-Benachrichtigungen</string>
   <string name="notify_setting">Laptop-Benachrichtigungen anzeigen</string>
-  <string name="notify_setting_hint">Laptop-Benachrichtigungen brauchen denselben Schalter im Edgepad-Menü des Laptops.</string>
   <string name="notify_blocked">Android blockiert Benachrichtigungen. Zum Zulassen tippen.</string>
   <string name="phone_notify_setting">Handy-Benachrichtigungen an Laptop senden</string>
   <string name="phone_notify_access">Edgepad braucht Benachrichtigungszugriff; wenn Android ihn sperrt, tippe in den App-Infos von Edgepad auf ⋮ und wähle „Eingeschränkte Einstellungen zulassen“.</string>
@@ -642,7 +642,7 @@
   <string name="whats_new_title">Neuigkeiten</string>
   <string name="whats_new_done">Schließen</string>
   <string name="whats_new_600_screens">Sieh den Bildschirm deines Laptops auf dem Handy oder den deines Handys auf einem Windows-Laptop.</string>
-  <string name="whats_new_600_webcam">Nutze dein Handy als Webcam unter Windows 11.</string>
+  <string name="whats_new_600_webcam">Nutze dein Handy als Webcam unter Windows 10/11.</string>
   <string name="whats_new_600_gamepads">Zwei Handys können unter Windows und Linux zwei Gamepads sein.</string>
   <string name="whats_new_600_transfers">Dateien werden über WLAN und USB schneller übertragen.</string>
   <string name="whats_new_600_settings">Alle Einstellungen sind an einem Ort, mit Suche.</string>
@@ -677,6 +677,7 @@
   <string name="camera_denied">Der Kamerazugriff ist für Edgepad aus. Erlaube ihn in den Android-Einstellungen oder gib den Code ein.</string>
   <string name="clipboard_too_large">Der kopierte Text ist größer als %1$d MB und wurde nicht gesendet.</string>
   <string name="display_share_no_sound">Der Ton dieses Telefons braucht Android 10.</string>
+  <string name="display_share_bluetooth_sound">Unter Android 9 kommt der Ton über Bluetooth. Koppele dieses Telefon in den Bluetooth-Einstellungen mit dem Laptop.</string>
   <string name="save_access_refused">Erlaube den Speicherzugriff, um Dateien auf Android 9 zu speichern.</string>
   <string name="uses_perm_storage_title">Speicher (Android 9)</string>
   <string name="uses_perm_storage_body">Speichert, was der Laptop sendet, sowie Aufnahmen und Fotos in Downloads, Pictures und Movies. Wird beim ersten Speichern gefragt; ab Android 10 ist dafür keine Berechtigung nötig.</string>

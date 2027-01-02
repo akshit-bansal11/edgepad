@@ -3,6 +3,8 @@
   <string name="tile_label">Edgepad</string>
   <string name="tile_subtitle_off">Não conectado</string>
   <string name="notice_play_pause">Reproduzir ou pausar</string>
+  <string name="notice_play">Reproduzir</string>
+  <string name="notice_pause">Pausar</string>
   <string name="notice_volume_down">Diminuir volume</string>
   <string name="notice_volume_up">Aumentar volume</string>
   <string name="controls_clipboard">Área de transferência</string>
@@ -25,4 +27,7 @@
   <string name="presenter_laser_trail">Mostrar rastro</string>
   <string name="presenter_point_here">Aponte aqui</string>
   <string name="tool_laser">Laser</string>
+  <string name="notice_send_copied">Enviar cópia</string>
+  <string name="notice_remote">Controle remoto</string>
+  <string name="remote_open">Abrir o Edgepad</string>
 </resources>

@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Edgepad's keyboard has no languages of its own and no settings. -->
+<input-method xmlns:android="http://schemas.android.com/apk/res/android" />

@@ -349,7 +349,9 @@ internal sealed partial class Shell : IDisposable
             () => _ = Guard(ToggleWakeAsync),
             () => _ = Guard(ToggleGuestAsync),
             () => _ = Guard(ToggleDropCircleAsync),
-            () => _ = Guard(QuitFromMenuAsync));
+            () => _ = Guard(QuitFromMenuAsync),
+            () => server?.NotifyOffOnPhone == true,
+            () => server?.PhoneNotifyOffOnPhone == true);
         if (LinuxDashboard.Shared is { } shared)
         {
             shared.DeveloperChanged += () => Dispatcher.UIThread.Post(OnDeveloperChanged);

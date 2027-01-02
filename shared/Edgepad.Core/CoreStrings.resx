@@ -161,4 +161,10 @@ Only scan a code you watched appear on your own laptop.</value>
   <data name="Approval_OutsideSandbox" xml:space="preserve">
     <value>Asks to run outside the sandbox</value>
   </data>
+  <data name="Hint_LaptopNotify" xml:space="preserve">
+    <value>Also turn on in Edgepad on your phone: Settings &gt; Sharing &gt; Show laptop notifications</value>
+  </data>
+  <data name="Hint_PhoneNotify" xml:space="preserve">
+    <value>Also turn on in Edgepad on your phone: Settings &gt; Sharing &gt; Send phone notifications to laptop</value>
+  </data>
 </root>

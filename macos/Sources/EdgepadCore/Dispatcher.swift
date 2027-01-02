@@ -144,6 +144,13 @@ public final class Dispatcher {
     /// a Mac that can; without one, the action is dropped and counted.
     public var screenPeek: (() -> Bool)?
 
+    /// Asks whether the focused element is a text box; nil when it gave no answer. Set by the app; without it textbox
+    /// is not named.
+    public var focusedTextBox: (() -> Bool?)?
+
+    /// Told of each left click the phone finished, while the phone names textbox. Set by the session.
+    public var clicked: (() -> Void)?
+
     /// This Mac's screen for the phone. Set by the app per connection; without one, FEATURE screen is not listed and a
     /// screen's media socket is refused.
     public var screenShare: ScreenShare?
@@ -276,6 +283,11 @@ public final class Dispatcher {
         case .pointerButton(let id, let down):
             guard id <= Dispatcher.maxButton else { return false }
             input.button(id, down: down)
+            if id == 0 && !down && !prompts.held && inputHeld?() != true
+                && phoneFeatures.contains(Feature.textBox.rawValue)
+            {
+                clicked?()
+            }
             return true
         case .zoom(let delta):
             zoom(Int(delta))

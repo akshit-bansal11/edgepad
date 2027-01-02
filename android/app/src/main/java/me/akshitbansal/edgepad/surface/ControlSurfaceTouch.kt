@@ -129,6 +129,11 @@ internal fun ControlSurface.down(event: MotionEvent) {
                         dialSign(settings, perimeter, dials[activeDial].kind, centres[activeDial])
                     hintIfUnreported(dials[activeDial])
                     lastS = hit[0]
+                    if (canChangeDials()) {
+                        holdX = x
+                        holdY = y
+                        postDelayed(dialHeld, holdTimeout())
+                    }
                 }
 
                 // A locked pad refuses the touch here too, not only on the samples that follow: the
@@ -160,6 +165,8 @@ internal fun ControlSurface.move(event: MotionEvent) {
         }
 
         activeDial >= 0 -> {
+            // A finger that has left its place is sliding: no hold comes of it, even if it comes back.
+            if (Dial.leftItsPlace(event.x - holdX, event.y - holdY, holdSlop)) removeCallbacks(dialHeld)
             for (h in 0 until event.historySize) slideTo(event.getHistoricalX(h), event.getHistoricalY(h))
             slideTo(event.x, event.y)
         }
@@ -299,6 +306,34 @@ internal fun ControlSurface.slideTo(
     lastS = DialSlide.slide(dials[activeDial], perimeter, x, y, hit, lastS, density, TrackpadRecognizer.SLOP_DP)
 }
 
+/** Whether a dial may be changed by holding it: not on a locked pad, with the air mouse, or on a bare trackpad. */
+internal fun ControlSurface.canChangeDials(): Boolean = !locked && !airMode && !trackpadOnly
+
+/** The finger stayed on a dial for the hold: the value stays as it is, and the rest of the touch does nothing. */
+internal fun ControlSurface.onDialHeld() {
+    val i = activeDial
+    if (i < 0 || dials[i].armed || !canChangeDials()) return
+    dials[i].cancel()
+    activeDial = -1
+    laptopOnPad = true
+    haptic()
+    Sounds.hold(context)
+    invalidate()
+    onDialHold(i)
+}
+
+/** A new height for the dial at [i] alone, drawn at once. */
+internal fun ControlSurface.setDialHeight(
+    i: Int,
+    height: Float,
+) {
+    settings.setDialHeightOf(dials[i].corner, dials[i].slot, height)
+    heights[i] = height
+    painter.forgetSpeakers()
+    layoutSurface(width, this.height)
+    invalidate()
+}
+
 /** Ends the touch and says whether it tapped a dial; a top button is settled in [onTouchEvent]. */
 internal fun ControlSurface.up(event: MotionEvent): Boolean {
     when {
@@ -335,6 +370,7 @@ internal fun ControlSurface.up(event: MotionEvent): Boolean {
         }
 
         activeDial >= 0 -> {
+            removeCallbacks(dialHeld)
             val dial = dials[activeDial]
             activeDial = -1
             return dial.up()
@@ -363,6 +399,7 @@ internal fun ControlSurface.up(event: MotionEvent): Boolean {
 internal fun ControlSurface.cancelTouches(time: Long) {
     if (activeDial >= 0) dials[activeDial].cancel()
     activeDial = -1
+    removeCallbacks(dialHeld)
     buttonDown = null
     seekDown = 0
     transportMotion.release()
@@ -529,7 +566,7 @@ internal fun ControlSurface.dialAt(
     // Focus does not draw them, so nothing here may claim a touch for them either.
     if (dialsHidden) return -1
     perimeter.project(x, y, hit)
-    return DialHit.pick(perimeter, hit[0], hit[1], centres, dialOwn, dialWide, onMedia(x, y)) { i, clockwise ->
+    return DialHit.pick(perimeter, hit[0], hit[1], centres, if (onMedia(x, y)) dialOwn else dialWide) { i, clockwise ->
         reachOf(dials[i], clockwise, if (clockwise) after[i] else before[i])
     }
 }

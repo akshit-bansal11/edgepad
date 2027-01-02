@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Holding a dial, how the dials lie, and the navigation buttons on the trackpad. -->
+<resources>
+  <string name="dial_style">ダイヤルの配置</string>
+  <string name="dial_style_vertical">縦</string>
+  <string name="dial_style_horizontal">横</string>
+  <string name="dial_style_all">8個すべて</string>
+  <string name="dial_popup_height">高さ</string>
+  <string name="dial_popup_remove">削除</string>
+  <string name="dial_popup_removed">削除しました。%1$s でもう一度追加できます。</string>
+  <string name="dial_popup_profile">このダイヤルはこのアプリのプロファイルで決まります。アプリのプロファイルで変更してください。</string>
+  <string name="dial_popup_action">このダイヤルを変更: %1$s</string>
+  <string name="nav_buttons">ナビゲーションボタンを表示</string>
+  <string name="trackpad_display">表示</string>
+</resources>

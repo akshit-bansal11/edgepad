@@ -23,4 +23,7 @@
     <item quantity="many">%1$d de caracteres más no se muestran aquí. Enviar lo envía todo.</item>
     <item quantity="other">%1$d caracteres más no se muestran aquí. Enviar lo envía todo.</item>
   </plurals>
+  <string name="send_to_laptop">Enviar a la laptop</string>
+  <string name="copied_private">Esta copia está marcada como privada, así que no se envió.</string>
+  <string name="copied_nothing">No hay nada que enviar</string>
 </resources>

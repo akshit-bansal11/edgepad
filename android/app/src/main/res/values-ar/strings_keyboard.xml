@@ -2,6 +2,7 @@
 <resources>
   <string name="keyboard_title">لوحة المفاتيح</string>
   <string name="keyboard_type_text">كتابة نص</string>
+  <string name="keyboard_type_hint">مثلاً: أراك الساعة 5</string>
   <string name="keyboard_type_send">كتابة</string>
   <string name="keyboard_dictate">تحدّث</string>
   <!-- The back links: the macros go back to the surface, the keyboard to Controls. -->
@@ -14,4 +15,10 @@
   <string name="keyboard_with_fn">مفاتيح الوسائط أولا</string>
   <string name="keyboard_direct">مفاتيح F أولا</string>
   <!-- Read through Ui.string, which formats even with no arguments, so a percent sign stays doubled. -->
+  <string name="keyboard_shows">المعروض</string>
+  <string name="keyboard_layout_only">لوحة المفاتيح فقط</string>
+  <string name="keyboard_layout_pad">لوحة المفاتيح ولوحة اللمس</string>
+  <string name="keyboard_pad_narrow">الشاشة ضيقة على لوحة اللمس مع هذه اللوحة. اختر تخطيطًا أصغر.</string>
+  <string name="textbox_setting">فتح لوحة المفاتيح عند مربعات النص</string>
+  <string name="textbox_note">النقر على مربع نص في الحاسوب يفتح لوحة مفاتيحك هنا.</string>
 </resources>

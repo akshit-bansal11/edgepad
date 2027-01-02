@@ -64,7 +64,7 @@
     <item>Stuknięcie to kliknięcie prawym przyciskiem. Przesuwanie przewija. Szczypnięcie powiększa.</item>
     <item>Trzy palce w bok zmieniają pulpity, w górę otwierają widok zadań, w dół pokazują pulpit. Cztery palce w bok przełączają otwarte aplikacje. Stuknięcia otwierają wyszukiwanie lub powiadomienia.</item>
     <item>Przesuwaj palcem wzdłuż suwaka; ruch zgodny ze wskazówkami zegara zwiększa wartość. Stuknięcie wycisza, odtwarza, zeruje powiększenie albo otwiera widok zadań.</item>
-    <item>Ustawienia › Suwaki › Rogi: wybierz suwak dla każdego rogu albo podziel róg na dwa, po jednym na krawędź. „Działanie suwaków” ustawia czułość, rozmiar i reakcję haptyczną. „Touchpad” przypisuje resztę.</item>
+    <item>Ustawienia › Suwaki › Rogi: wybierz suwak dla każdego rogu albo podziel róg na dwa, po jednym na krawędź. „Działanie suwaków” ustawia czułość, rozmiar i reakcję haptyczną. „Touchpad” przypisuje resztę. Układ umieszcza je w rogach, pionowo, poziomo albo wszystkie 8. Przytrzymaj suwak, aby go zmienić.</item>
   </string-array>
 
   <string name="guide_keyboard_kicker">5 · Klawiatura</string>
@@ -74,12 +74,16 @@
     <item>Pisanie</item>
     <item>Klawisze modyfikujące</item>
     <item>Zamknij</item>
+    <item>Gładzik</item>
+    <item>Sama</item>
   </string-array>
   <string-array name="guide_keyboard_values">
     <item>Ikona Sterowania u góry powierzchni, potem Klawiatura. Otwiera się poziomo.</item>
     <item>Każdy klawisz trafia prosto na laptop. Górny rząd robi to, co pokazują jego symbole; przytrzymaj Fn, aby uzyskać F1 do F12 (zmienisz to w ustawieniach klawiatury).</item>
     <item>Przytrzymaj Ctrl, Alt, Shift lub Fn, naciskając klawisz, albo stuknij jeden z nich, aby zastosować go do następnego klawisza. Stuknij ponownie, aby anulować.</item>
     <item>Strzałka wstecz u góry albo systemowy gest cofania.</item>
+    <item>Przycisk gładzika u góry stawia gładzik obok klawiszy i go chowa.</item>
+    <item>Kliknięcie pola tekstowego na laptopie otwiera ostatnio używaną klawiaturę (wyłączysz to w ustawieniach klawiatury).</item>
   </string-array>
 
   <string name="guide_gamepad_kicker">6 · Gamepad</string>
@@ -111,7 +115,7 @@
     <item>Sparuj laptop w ustawieniach Bluetooth tego telefonu, a potem stuknij go w Urządzeniach.</item>
     <item>Włącz „Połączenia Wi-Fi i USB” w menu Edgepad na laptopie (na komputerze Mac: połączenia Wi-Fi). Dla USB włącz też tethering USB w telefonie.</item>
     <item>Za pierwszym razem laptop zapyta, czy ufać temu telefonowi: wybierz tam „Zaufaj”. Jeśli poprosi o PIN, wpisz go tutaj.</item>
-    <item>Od Androida 10 schowek może odczytać tylko aplikacja widoczna na ekranie, więc coś skopiowanego w innej aplikacji trafia na laptop po powrocie do Edgepad. Możesz też użyć opcji Udostępnij, a potem Edgepad, aby od razu wysłać tekst lub obraz.</item>
+    <item>Od Androida 10 schowek może odczytać tylko aplikacja widoczna na ekranie, więc coś skopiowanego w innej aplikacji trafia na laptop po powrocie do Edgepad. Możesz też użyć opcji Udostępnij, a potem Edgepad, aby od razu wysłać tekst lub obraz. Możesz też zaznaczyć tekst w dowolnym miejscu i wybrać w menu Wyślij na laptop. Możesz też skopiować i dotknąć Wyślij skopiowane w powiadomieniu Edgepad. „Pilot” w tym samym powiadomieniu otwiera mały gładzik nad dowolną aplikacją.</item>
   </string-array>
 
   <!-- Words inside the guide drawings. -->

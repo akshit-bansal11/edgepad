@@ -14,6 +14,7 @@ import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.RGB_MASK
 import me.akshitbansal.edgepad.Type
 import me.akshitbansal.edgepad.link.StatsRing
+import me.akshitbansal.edgepad.readsOn
 import me.akshitbansal.edgepad.withNight
 
 /**
@@ -153,10 +154,46 @@ internal abstract class TileKit(
         fallback: Int,
     ): Int =
         when (val picked = look.colour(index)) {
-            0 -> fallback
-            ACCENT_TOKEN -> accent
-            else -> picked and RGB_MASK or (OverlayCatalogue.colours(look.overlay)[index].alpha shl ALPHA_SHIFT)
+            0 -> {
+                fallback
+            }
+
+            ACCENT_TOKEN -> {
+                accent
+            }
+
+            else -> {
+                val alpha = OverlayCatalogue.colours(look.overlay)[index].alpha
+                // A panel or a frame is a faint backing, not a mark: any colour does there.
+                if (alpha >= MARK_ALPHA && !reads(look.overlay.ordinal * PARTS + index, picked)) {
+                    fallback
+                } else {
+                    picked and RGB_MASK or (alpha shl ALPHA_SHIFT)
+                }
+            }
         }
+
+    /** What is behind the parts; a picked colour under 3:1 on it is not drawn. Empty lets every colour through. */
+    var grounds = IntArray(0)
+        set(value) {
+            field = value
+            judged.fill(0)
+        }
+
+    // Each part's last picked colour and how it fared, so a frame works no ratio out.
+    private val judged = IntArray(Overlay.entries.size * PARTS)
+    private val passed = BooleanArray(Overlay.entries.size * PARTS)
+
+    private fun reads(
+        at: Int,
+        picked: Int,
+    ): Boolean {
+        if (judged[at] != picked) {
+            judged[at] = picked
+            passed[at] = readsOn(picked, grounds)
+        }
+        return passed[at]
+    }
 
     private fun own(weight: Weight): Typeface =
         when (weight) {
@@ -167,6 +204,10 @@ internal abstract class TileKit(
 
     private companion object {
         const val WEIGHTS = 3
+
+        /** More colour parts than any overlay has. */
+        const val PARTS = 16
+        const val MARK_ALPHA = 0x80
     }
 }
 
@@ -198,12 +239,15 @@ internal class WidgetKit(
     // by the ground they are drawn on ([darkGround]), not by the app's theme: a dark surface background
     // under the Light theme drew the light-ground hues, dim on near-black (5.4.3, Galaxy M42).
     private val hueContext = context.withNight(darkGround)
+
+    // The theme's off track, 3:1 on its ground: the outline of a bar, whose faint empty part barely shows.
+    private val barEdge = hueContext.getColor(R.color.track)
     val downHue = hueContext.getColor(R.color.stat_net)
     val upHue = hueContext.getColor(R.color.stat_up)
 
     /**
      * The stat cards' strength. At half strength their coloured text reads about 2.2:1 on the light ground, so on a
-     * light theme (dark ink) they are drawn nearly solid; the dark theme is a little stronger than [STRONG_ALPHA] too,
+     * light theme (dark ink) they are drawn solid; the dark theme is a little stronger than [STRONG_ALPHA] too,
      * for readable text on its cards.
      */
     val cardAlpha = if (darkGround) DARK_CARD_ALPHA else LIGHT_CARD_ALPHA
@@ -229,6 +273,26 @@ internal class WidgetKit(
 
     /** The stats history last taken from the laptop, read while drawing. */
     var stats: StatsRing? = null
+
+    /** The outline of a bar's whole length, just inside [box], in the tile's units. Draws with [rect] untouched. */
+    fun edgeBar(
+        canvas: Canvas,
+        box: RectF,
+        radius: Float,
+    ) {
+        tStroke.color = barEdge
+        tStroke.strokeWidth = EDGE_UNITS
+        val inset = EDGE_UNITS / 2
+        canvas.drawRoundRect(
+            box.left + inset,
+            box.top + inset,
+            box.right - inset,
+            box.bottom - inset,
+            radius,
+            radius,
+            tStroke,
+        )
+    }
 
     /** [color] at [alpha] (0..255). */
     fun faded(
@@ -280,9 +344,10 @@ internal class WidgetKit(
         const val SOFT_ALPHA = 0x99
         const val TRACK_ALPHA = 0x30
         const val OUTLINE_ALPHA = 0x50
+        const val EDGE_UNITS = 1f
         const val CARD_ALPHA = 0x1A
         const val DARK_CARD_ALPHA = 0xCC
-        const val LIGHT_CARD_ALPHA = 0xF2
+        const val LIGHT_CARD_ALPHA = 0xFF
         const val LIGHT_GROUND_INK = 0.5f
         const val LINE_DP = 2f
     }

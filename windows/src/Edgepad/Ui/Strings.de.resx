@@ -1218,4 +1218,16 @@ Die vertrauten Handys wurden vergessen, aber die PIN konnte nicht zurückgesetzt
   <data name="Screen_Allow" xml:space="preserve">
     <value>Handys diesen Bildschirm sehen lassen</value>
   </data>
+  <data name="Window_SoundNotPaired" xml:space="preserve">
+    <value>Koppele {0} in den Bluetooth-Einstellungen von Windows mit diesem Laptop. Der Name dort muss ebenfalls {0} sein.</value>
+  </data>
+  <data name="Window_SoundFailed" xml:space="preserve">
+    <value>Der Ton des Telefons konnte nicht über Bluetooth verbunden werden. Prüfe, ob Bluetooth auf beiden eingeschaltet ist.</value>
+  </data>
+  <data name="Balloon_ShotNeedsClipboard" xml:space="preserve">
+    <value>Aktiviere „Zwischenablage teilen“, um dies an dein Telefon zu senden.</value>
+  </data>
+  <data name="Balloon_CameraRefused" xml:space="preserve">
+    <value>{0} hat seine Kamera nicht freigegeben. Schalte in Edgepad auf deinem Handy Einstellungen &gt; Teilen &gt; Kamera dieses Telefons am Laptop verwenden ein und erlaube die Kamera, wenn du gefragt wirst.</value>
+  </data>
 </root>

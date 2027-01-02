@@ -3,6 +3,8 @@
   <string name="tile_label">Edgepad</string>
   <string name="tile_subtitle_off">연결 안 됨</string>
   <string name="notice_play_pause">재생 또는 일시정지</string>
+  <string name="notice_play">재생</string>
+  <string name="notice_pause">일시중지</string>
   <string name="notice_volume_down">볼륨 낮추기</string>
   <string name="notice_volume_up">볼륨 높이기</string>
   <string name="controls_clipboard">클립보드</string>
@@ -25,4 +27,7 @@
   <string name="presenter_laser_trail">궤적 표시</string>
   <string name="presenter_point_here">여기를 가리키세요</string>
   <string name="tool_laser">레이저</string>
+  <string name="notice_send_copied">복사한 항목 보내기</string>
+  <string name="notice_remote">리모컨</string>
+  <string name="remote_open">Edgepad 열기</string>
 </resources>

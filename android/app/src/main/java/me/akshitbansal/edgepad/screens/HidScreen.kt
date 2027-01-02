@@ -1,10 +1,8 @@
 package me.akshitbansal.edgepad.screens
 
-import android.content.Context
 import android.os.SystemClock
 import android.text.format.DateUtils
 import android.view.Gravity
-import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
@@ -204,7 +202,7 @@ class HidScreen(
                 addView(ui.chip(ui.string(R.string.device_disconnect)) { profile?.disconnect() })
             }
         column.add(line)
-        column.add(Pad(ui.context, trackpad()), Space.S, ui.dp(PAD_DP)).apply {
+        column.add(padView(ui.context, trackpad()), Space.S, ui.dp(PAD_DP)).apply {
             // Outlined, so where the pad ends shows against the page.
             background =
                 ui.rounded(ui.palette.card, Space.CARD_RADIUS).apply {
@@ -286,45 +284,8 @@ class HidScreen(
         body.animate().alpha(1f).duration = Motion.REVEAL
     }
 
-    /**
-     * The touchpad: every finger goes to the recognizer, and the page's scrolling never takes a touch that began here.
-     */
-    private class Pad(
-        context: Context,
-        private val trackpad: TrackpadRecognizer,
-    ) : View(context) {
-        private val xs = FloatArray(MAX_POINTERS)
-        private val ys = FloatArray(MAX_POINTERS)
-
-        override fun onTouchEvent(event: MotionEvent): Boolean {
-            val action =
-                when (event.actionMasked) {
-                    MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN -> TrackpadRecognizer.Action.DOWN
-                    MotionEvent.ACTION_MOVE -> TrackpadRecognizer.Action.MOVE
-                    MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP -> TrackpadRecognizer.Action.UP
-                    MotionEvent.ACTION_CANCEL -> TrackpadRecognizer.Action.CANCEL
-                    else -> return super.onTouchEvent(event)
-                }
-            if (event.actionMasked == MotionEvent.ACTION_DOWN) parent?.requestDisallowInterceptTouchEvent(true)
-            val lifted = if (action == TrackpadRecognizer.Action.UP) event.actionIndex else -1
-            var n = 0
-            for (i in 0 until event.pointerCount) {
-                if (i == lifted || n == MAX_POINTERS) continue
-                xs[n] = event.getX(i)
-                ys[n] = event.getY(i)
-                n++
-            }
-            trackpad.handle(action, xs, ys, event.eventTime, n)
-            if (event.actionMasked == MotionEvent.ACTION_UP) performClick()
-            return true
-        }
-
-        override fun performClick(): Boolean = super.performClick()
-    }
-
     private companion object {
         const val PAD_DP = 280f
-        const val MAX_POINTERS = 4
 
         val MEDIA_TOP =
             listOf(

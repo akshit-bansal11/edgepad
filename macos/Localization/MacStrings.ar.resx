@@ -911,4 +911,7 @@
   <data name="Integrations_CouldNotConnect" xml:space="preserve">
     <value>تعذّر الاتصال</value>
   </data>
+  <data name="Hint_PhoneNotify" xml:space="preserve">
+    <value>فعّله أيضًا في Edgepad على هاتفك: الإعدادات &gt; المشاركة &gt; إرسال إشعارات الهاتف إلى اللابتوب</value>
+  </data>
 </root>

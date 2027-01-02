@@ -2,6 +2,7 @@
 <resources>
   <string name="keyboard_title">Клавиатура</string>
   <string name="keyboard_type_text">Ввести текст</string>
+  <string name="keyboard_type_hint">Например: увидимся в 5</string>
   <string name="keyboard_type_send">Напечатать</string>
   <string name="keyboard_dictate">Диктовать</string>
   <!-- The back links: the macros go back to the surface, the keyboard to Controls. -->
@@ -14,4 +15,10 @@
   <string name="keyboard_with_fn">Сначала медиаклавиши</string>
   <string name="keyboard_direct">Сначала клавиши F</string>
   <!-- Read through Ui.string, which formats even with no arguments, so a percent sign stays doubled. -->
+  <string name="keyboard_shows">Показывать</string>
+  <string name="keyboard_layout_only">Только клавиатура</string>
+  <string name="keyboard_layout_pad">Клавиатура и трекпад</string>
+  <string name="keyboard_pad_narrow">Для трекпада рядом с этой клавиатурой мало места. Выберите раскладку меньше.</string>
+  <string name="textbox_setting">Открывать клавиатуру в текстовых полях</string>
+  <string name="textbox_note">Щелчок по текстовому полю на ноутбуке открывает здесь клавиатуру.</string>
 </resources>

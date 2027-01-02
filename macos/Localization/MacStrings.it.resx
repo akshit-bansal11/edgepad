@@ -911,4 +911,7 @@
   <data name="Integrations_CouldNotConnect" xml:space="preserve">
     <value>Impossibile connettersi</value>
   </data>
+  <data name="Hint_PhoneNotify" xml:space="preserve">
+    <value>Attivalo anche in Edgepad sul telefono: Impostazioni &gt; Condivisione &gt; Invia le notifiche del telefono al portatile</value>
+  </data>
 </root>

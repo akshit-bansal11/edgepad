@@ -96,7 +96,24 @@ object LimitWindowLabel {
             minutes < DAY -> LimitLabel(LimitLabel.Key.HOURS, minutes / HOUR)
             else -> LimitLabel(LimitLabel.Key.DAYS, minutes / DAY)
         }
+
+    /** The time left: days from a day up, hours from an hour up, and minutes. A zero among them stays. */
+    fun left(minutes: Int): List<LimitLabel> =
+        listOfNotNull(
+            LimitLabel(LimitLabel.Key.DAYS, minutes / DAY).takeIf { minutes >= DAY },
+            LimitLabel(LimitLabel.Key.HOURS, minutes % DAY / HOUR).takeIf { minutes >= HOUR },
+            LimitLabel(LimitLabel.Key.MINUTES, minutes % HOUR),
+        )
 }
+
+/** [minutes] left until a reset, in words: "2 d 3 h 15 min". */
+fun timeLeft(
+    context: Context,
+    minutes: Long,
+): String =
+    LimitWindowLabel
+        .left(minutes.coerceAtMost(Int.MAX_VALUE.toLong()).toInt())
+        .joinToString(" ") { it.words(context) }
 
 /** The words for a label, from the app's strings. */
 fun LimitLabel.words(context: Context): String =

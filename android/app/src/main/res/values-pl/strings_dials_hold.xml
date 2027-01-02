@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Holding a dial, how the dials lie, and the navigation buttons on the trackpad. -->
+<resources>
+  <string name="dial_style">Układ suwaków</string>
+  <string name="dial_style_vertical">Pionowo</string>
+  <string name="dial_style_horizontal">Poziomo</string>
+  <string name="dial_style_all">Wszystkie 8</string>
+  <string name="dial_popup_height">Wysokość</string>
+  <string name="dial_popup_remove">Usuń</string>
+  <string name="dial_popup_removed">Usunięto. Dodaj ponownie w %1$s.</string>
+  <string name="dial_popup_profile">Ten suwak ustawia profil tej aplikacji. Zmień go w profilach aplikacji.</string>
+  <string name="dial_popup_action">Zmień ten suwak: %1$s</string>
+  <string name="nav_buttons">Pokazuj przyciski nawigacji</string>
+  <string name="trackpad_display">Wyświetlanie</string>
+</resources>

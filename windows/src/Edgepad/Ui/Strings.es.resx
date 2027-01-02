@@ -1218,4 +1218,16 @@ Se olvidaron los teléfonos de confianza, pero no se pudo restablecer el PIN: no
   <data name="Screen_Allow" xml:space="preserve">
     <value>Permitir que los teléfonos vean esta pantalla</value>
   </data>
+  <data name="Window_SoundNotPaired" xml:space="preserve">
+    <value>Empareja {0} con este portátil en la configuración de Bluetooth de Windows. El nombre allí también debe ser {0}.</value>
+  </data>
+  <data name="Window_SoundFailed" xml:space="preserve">
+    <value>No se pudo conectar el sonido del teléfono por Bluetooth. Comprueba que el Bluetooth esté activado en ambos.</value>
+  </data>
+  <data name="Balloon_ShotNeedsClipboard" xml:space="preserve">
+    <value>Activa Compartir portapapeles para enviar esto a tu teléfono.</value>
+  </data>
+  <data name="Balloon_CameraRefused" xml:space="preserve">
+    <value>{0} no ha dado su cámara. En Edgepad en tu teléfono, activa Configuración &gt; Compartir &gt; Usar la cámara de este teléfono en el portátil y permite la cámara cuando se pida.</value>
+  </data>
 </root>

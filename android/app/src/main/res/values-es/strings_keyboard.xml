@@ -2,6 +2,7 @@
 <resources>
   <string name="keyboard_title">Teclado</string>
   <string name="keyboard_type_text">Escribir texto</string>
+  <string name="keyboard_type_hint">Por ejemplo: nos vemos a las 5</string>
   <string name="keyboard_type_send">Escribir</string>
   <string name="keyboard_dictate">Hablar</string>
   <!-- The back links: the macros go back to the surface, the keyboard to Controls. -->
@@ -14,4 +15,10 @@
   <string name="keyboard_with_fn">Teclas multimedia primero</string>
   <string name="keyboard_direct">Teclas F primero</string>
   <!-- Read through Ui.string, which formats even with no arguments, so a percent sign stays doubled. -->
+  <string name="keyboard_shows">Muestra</string>
+  <string name="keyboard_layout_only">Solo teclado</string>
+  <string name="keyboard_layout_pad">Teclado y panel táctil</string>
+  <string name="keyboard_pad_narrow">No cabe un panel táctil junto a este teclado. Elige una distribución más pequeña.</string>
+  <string name="textbox_setting">Abrir el teclado en cuadros de texto</string>
+  <string name="textbox_note">Un clic en un cuadro de texto del portátil abre aquí tu teclado.</string>
 </resources>

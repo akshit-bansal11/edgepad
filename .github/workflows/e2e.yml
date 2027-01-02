@@ -34,6 +34,12 @@ concurrency:
 
 jobs:
   e2e-linux:
+    # The second phone is on Android 9, the oldest supported: a fresh pairing and the media card, with no upgrade.
+    name: ${{ matrix.api == 34 && 'e2e-linux' || format('e2e-linux android-{0}', matrix.api) }}
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [34, 28]
     runs-on: ubuntu-latest
     timeout-minutes: 35
     # A runner without KVM fails with a readable reason in the E2E step instead of a silent hang.
@@ -55,10 +61,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           OLD_VERSION: "5.2.9"
+          EMU_API: ${{ matrix.api }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: edgepad-e2e-linux
+          name: edgepad-e2e-linux${{ matrix.api != 34 && format('-android-{0}', matrix.api) || '' }}
           path: e2e-out/
           if-no-files-found: error
 

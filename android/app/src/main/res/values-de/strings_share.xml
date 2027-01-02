@@ -21,4 +21,7 @@
     <item quantity="one">%1$d weiteres Zeichen wird hier nicht angezeigt. „Senden“ sendet alles.</item>
     <item quantity="other">%1$d weitere Zeichen werden hier nicht angezeigt. „Senden“ sendet alles.</item>
   </plurals>
+  <string name="send_to_laptop">An Laptop senden</string>
+  <string name="copied_private">Diese Kopie ist als privat markiert und wurde deshalb nicht gesendet.</string>
+  <string name="copied_nothing">Nichts zu senden</string>
 </resources>

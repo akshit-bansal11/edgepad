@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Holding a dial, how the dials lie, and the navigation buttons on the trackpad. -->
+<resources>
+  <string name="dial_style">Расположение шкал</string>
+  <string name="dial_style_vertical">Вертикально</string>
+  <string name="dial_style_horizontal">Горизонтально</string>
+  <string name="dial_style_all">Все 8</string>
+  <string name="dial_popup_height">Высота</string>
+  <string name="dial_popup_remove">Убрать</string>
+  <string name="dial_popup_removed">Шкала убрана. Добавить снова: %1$s.</string>
+  <string name="dial_popup_profile">Эту шкалу задаёт профиль этого приложения. Измените её в профилях приложений.</string>
+  <string name="dial_popup_action">Изменить эту шкалу: %1$s</string>
+  <string name="nav_buttons">Показывать кнопки навигации</string>
+  <string name="trackpad_display">Экран</string>
+</resources>

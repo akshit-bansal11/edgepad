@@ -911,4 +911,7 @@
   <data name="Integrations_CouldNotConnect" xml:space="preserve">
     <value>Kan niet verbinden</value>
   </data>
+  <data name="Hint_PhoneNotify" xml:space="preserve">
+    <value>Zet het ook aan in Edgepad op je telefoon: Instellingen &gt; Delen &gt; Telefoonmeldingen naar laptop sturen</value>
+  </data>
 </root>

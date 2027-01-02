@@ -16,4 +16,7 @@
   <plurals name="share_not_shown">
     <item quantity="other">%1$d자는 여기에 표시되지 않아요. 보내기를 탭하면 전부 전송돼요.</item>
   </plurals>
+  <string name="send_to_laptop">노트북으로 보내기</string>
+  <string name="copied_private">이 복사본은 비공개로 표시되어 있어 보내지 않았어요.</string>
+  <string name="copied_nothing">보낼 항목이 없어요</string>
 </resources>

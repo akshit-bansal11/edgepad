@@ -29,4 +29,7 @@
     <item quantity="many">%1$d حرفًا آخر غير ظاهر هنا. يرسل «إرسال» النص كاملًا.</item>
     <item quantity="other">%1$d حرف آخر غير ظاهر هنا. يرسل «إرسال» النص كاملًا.</item>
   </plurals>
+  <string name="send_to_laptop">إرسال إلى اللابتوب</string>
+  <string name="copied_private">هذا المحتوى المنسوخ مُعلَّم على أنه خاص، لذا لم يُرسل.</string>
+  <string name="copied_nothing">لا يوجد ما يمكن إرساله</string>
 </resources>

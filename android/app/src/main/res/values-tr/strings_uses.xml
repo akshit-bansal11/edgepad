@@ -49,7 +49,7 @@
     <item>Ekran ve kamera</item>
   </string-array>
   <string-array name="uses_out_values">
-    <item>Dokunuşlar, tuşlar, yazdığınız metin, oyun kumandası ve kalem hareketleri ile ses ve parlaklık gibi düğmeler. Yalnızca bir bilgisayar bağlıyken.</item>
+    <item>Dokunuşlar, tuşlar, yazdığınız metin, oyun kumandası ve kalem hareketleri ile ses ve parlaklık gibi düğmeler. Yalnızca bir bilgisayar bağlıyken. Android 9 ile 12 arasında Edgepad’in kendi klavyesini açabilirsiniz; dizüstü bu telefonu denetlerken gönderdiğini yazar: yalnızca alanın türünü okur ve hiçbir şey saklamaz.</item>
     <item>Kopyaladığınız metin ya da resim, yalnızca Panoyu paylaş açıksa ve Edgepad ekranda göründüğünde, Android’in izin verdiği biçimde.</item>
     <item>Kendi isteğinizle gönderdiğiniz ya da Edgepad’le paylaştığınız bir dosya, metin ya da resim. Gönder’e dokunduktan sonra gönderilir.</item>
     <item>Telefonun hangi kontrol paneli sayfalarını gösterdiği; bilgisayar, biri ekranda olduğunda yalnızca CPU ya da yapay zeka verilerini okur.</item>

@@ -24,6 +24,9 @@ CONFIG 1280 720 120 = 02 05 00 00 00 00 05 d0 02 78
 
 # A screen's sound. From the source: 0 none, 1 it can be asked for. From the sink: 1 send, 0 stop. AUDIO as hex: PCM,
 # 48000 Hz, stereo, 16-bit little-endian.
+# A phone's screen may also say 2 to a Windows laptop: it cannot capture its sound (Android 9), and the laptop may take
+# it over Bluetooth. Mac and Linux are never told 2; a reader that does not know it has no sound to offer. It has no
+# golden line here, as only the Windows reader takes it (MediaWireTests.cs).
 SOUND 0 = 0e 01 00 00 00 00
 SOUND 1 = 0e 01 00 00 00 01
 SINK SOUND 0 = 0e 01 00 00 00 00
@@ -65,8 +68,8 @@ REJECT source = 0d 01 00 00 00 3c
 REJECT sink = 0d 02 00 00 00 3c 00
 REJECT sink = 02 05 00 00 00 00 05 d0 02 79
 
-# SOUND that is neither 0 nor 1, or not one byte; AUDIO that is empty, not a multiple of 4, over 7680 bytes, or a sink's.
-REJECT sink = 0e 01 00 00 00 02
+# SOUND out of range, or not one byte; AUDIO that is empty, not a multiple of 4, over 7680 bytes, or a sink's.
+REJECT sink = 0e 01 00 00 00 03
 REJECT source = 0e 01 00 00 00 02
 REJECT sink = 0e 02 00 00 00 01 00
 REJECT sink = 0f 00 00 00 00

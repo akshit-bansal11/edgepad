@@ -17,6 +17,9 @@ internal class WidgetSlot(
 
     /** Nothing to show (the laptop does not provide this widget, or sent nothing yet): drawn as nothing at all. */
     var empty = true
+
+    /** One dim line drawn in place of the numbers, saying why there are none; empty for none. */
+    var note = ""
     var primary = ""
     var secondary = ""
     var compact = ""

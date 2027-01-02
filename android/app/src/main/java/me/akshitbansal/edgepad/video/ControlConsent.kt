@@ -20,6 +20,9 @@ enum class Consent {
     CONTROL_SHEET,
     SHARE_SEND,
 
+    /** The remote panel over other apps, which types into and points at the laptop that may be controlling. */
+    REMOTE,
+
     /** A setting that [me.akshitbansal.edgepad.screens.givesMore]. */
     SETTING,
 }

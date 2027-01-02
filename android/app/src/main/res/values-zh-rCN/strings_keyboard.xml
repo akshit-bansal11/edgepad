@@ -2,6 +2,7 @@
 <resources>
   <string name="keyboard_title">键盘</string>
   <string name="keyboard_type_text">输入文字</string>
+  <string name="keyboard_type_hint">例如：5点见</string>
   <string name="keyboard_type_send">输入</string>
   <string name="keyboard_dictate">语音输入</string>
   <!-- The back links: the macros go back to the surface, the keyboard to Controls. -->
@@ -14,4 +15,10 @@
   <string name="keyboard_with_fn">媒体键优先</string>
   <string name="keyboard_direct">F 键优先</string>
   <!-- Read through Ui.string, which formats even with no arguments, so a percent sign stays doubled. -->
+  <string name="keyboard_shows">显示内容</string>
+  <string name="keyboard_layout_only">仅键盘</string>
+  <string name="keyboard_layout_pad">键盘和触控板</string>
+  <string name="keyboard_pad_narrow">屏幕太窄，无法在此键盘旁放置触控板。请选择更小的布局。</string>
+  <string name="textbox_setting">点到文本框时打开键盘</string>
+  <string name="textbox_note">在电脑上点击文本框，键盘就会在这里打开。</string>
 </resources>

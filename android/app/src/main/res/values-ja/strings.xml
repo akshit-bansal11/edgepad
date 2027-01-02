@@ -67,7 +67,7 @@
   <string name="link_not_paired">ノートPCがこのスマホを認識できませんでした。その行の「再ペアリング」をタップして、新しいコードでペアリングしてください。</string>
   <string name="link_not_this_laptop">このノートPCとして応答したデバイスが、本物であることを証明できませんでした。このスマホが正しいネットワークにつながっているか確認してください。</string>
   <string name="link_pairing_failed">ペアリングが完了しませんでした。コードが時間内に入力されなかったか、入力が正しくありませんでした。ノートPCをタップして、新しいコードでもう一度お試しください。</string>
-  <string name="link_pairing_locked">ノートPCが別のスマホとペアリング中か、コードの入力ミスが続いてペアリングを一時停止しています。数分後にもう一度お試しください。</string>
+  <string name="link_pairing_locked">ノートPCでペアリングが数分間一時停止しています。ペアリングを最後まで完了しなかった後、コードを間違えた後、または別のスマホがペアリング中のときに起こります。しばらく待ってやり直すか、ノートPCのEdgepadを終了して開き直してください。</string>
   <!-- The laptop's lock-out runs from 30 s to an hour: under a minute in seconds, else whole minutes rounded up. -->
   <plurals name="link_pin_locked_seconds">
     <item quantity="other">PINの入力ミスが多すぎます。%1$d秒後にもう一度お試しください。</item>
@@ -135,7 +135,7 @@
   <string name="link_notice_text">タップしてEdgepadを開きます。</string>
   <string name="link_notice_text_clipboard">タップしてEdgepadを開きます。クリップボードの共有がオンの場合、コピーした内容も送信されます。</string>
   <string name="clipboard_share">クリップボードを共有</string>
-  <string name="clipboard_share_caption">一方でコピーして、もう一方で貼り付けます。テキストと画像に対応しています。このスマホから送るには、コピーしてからEdgepadに戻ってください。</string>
+  <string name="clipboard_share_caption">一方でコピーして、もう一方で貼り付けます。テキストと画像に対応しています。このスマホから送るには、コピーしてからEdgepadに戻るか、通知の「コピーを送信」をタップしてください。</string>
   <string name="sharing_title">はじめに</string>
   <string name="sharing_body">クリップボードの共有はオフ、接続の維持はオンです。あとから設定で変更できます。</string>
   <string name="sharing_continue">開始</string>
@@ -144,7 +144,6 @@
   <string name="corner_bottom_right">右下</string>
   <string name="corner_bottom_left">左下</string>
   <string name="corner_off">オフ</string>
-  <string name="corner_split">コーナーを分割</string>
   <string name="corner_edge_left">左端</string>
   <string name="corner_edge_top">上端</string>
   <string name="corner_edge_right">右端</string>
@@ -217,6 +216,7 @@
   <string name="dial_preview_description">選んだサイズのコーナーダイヤルのプレビュー</string>
   <string name="keyboard_text_size">キーボードの文字サイズ</string>
   <string name="control_color">操作部の色</string>
+  <string name="colour_unreadable">この背景では見えにくいため、自動の色を使います。</string>
   <string name="control_color_auto">自動</string>
   <string name="control_color_custom">カスタム</string>
   <string name="background">背景</string>
@@ -284,12 +284,13 @@
   <string name="settings_surface">操作画面</string>
   <string name="settings_controls">操作部の色</string>
   <string name="settings_system">設定</string>
+  <string name="settings_all">すべての設定</string>
   <string name="updates_title">アップデート</string>
   <string name="updates_notice_text">タップするとEdgepadのアップデートを完了します</string>
   <string name="updates_auto">アップデートを毎日確認</string>
   <string name="updates_checking">確認中…</string>
   <string name="updates_failed">GitHubに接続できませんでした</string>
-  <string name="updates_problem">アップデートに失敗しました</string>
+  <string name="updates_problem">アップデートに失敗しました。タップして理由を確認してください。</string>
   <string name="updates_release_page">リリースページ</string>
   <string name="updates_open_settings">Androidの設定を開く</string>
   <string name="updates_try_again">もう一度試す</string>
@@ -620,7 +621,6 @@
   </plurals>
   <string name="notify_channel">ノートPCの通知</string>
   <string name="notify_setting">ノートPCの通知を表示</string>
-  <string name="notify_setting_hint">ノートPCの通知には、ノートPCのEdgepadメニューでも同じスイッチをオンにする必要があります。</string>
   <string name="notify_blocked">Android が通知をブロックしています。タップして許可してください。</string>
   <string name="phone_notify_setting">スマホの通知をノートPCに送る</string>
   <string name="phone_notify_access">Edgepadには通知へのアクセスが必要で、Androidにブロックされた場合はEdgepadのアプリ情報で⋮をタップし「制限付き設定を許可」を選びます。</string>
@@ -630,7 +630,7 @@
   <string name="whats_new_title">新機能</string>
   <string name="whats_new_done">閉じる</string>
   <string name="whats_new_600_screens">ノートPCの画面をスマホで、スマホの画面をWindowsのノートPCで見られます。</string>
-  <string name="whats_new_600_webcam">Windows 11では、スマホをウェブカメラとして使えます。</string>
+  <string name="whats_new_600_webcam">Windows 10/11では、スマホをウェブカメラとして使えます。</string>
   <string name="whats_new_600_gamepads">WindowsとLinuxでは、2台のスマホを2つのゲームパッドにできます。</string>
   <string name="whats_new_600_transfers">Wi-FiとUSBでのファイル転送が速くなりました。</string>
   <string name="whats_new_600_settings">すべての設定が1か所にまとまり、検索もできます。</string>
@@ -665,6 +665,7 @@
   <string name="camera_denied">Edgepadのカメラへのアクセスがオフです。Androidの設定で許可するか、コードを入力してください。</string>
   <string name="clipboard_too_large">コピーしたテキストは%1$dMBを超えているため、送信されませんでした。</string>
   <string name="display_share_no_sound">このスマートフォンの音声には Android 10 が必要です。</string>
+  <string name="display_share_bluetooth_sound">Android 9 では音声は Bluetooth で届きます。Bluetooth 設定でこのスマートフォンをノートパソコンとペアリングしてください。</string>
   <string name="save_access_refused">Android 9 でファイルを保存するには、ストレージへのアクセスを許可してください。</string>
   <string name="uses_perm_storage_title">ストレージ（Android 9）</string>
   <string name="uses_perm_storage_body">ノートPCから届くファイル、キャプチャ、写真、録画を Downloads、Pictures、Movies に保存します。最初の保存時に確認します。Android 10 以降では権限は不要です。</string>

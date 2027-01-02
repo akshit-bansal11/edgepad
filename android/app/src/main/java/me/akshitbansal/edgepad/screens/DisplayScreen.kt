@@ -1,5 +1,6 @@
 package me.akshitbansal.edgepad.screens
 
+import android.app.Activity
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Color
@@ -162,6 +163,8 @@ class DisplayScreen(
     private val second: Boolean = false,
     /** Act as display without the laptop's driver offers Mirror instead. */
     private val onMirror: () -> Unit = {},
+    /** Where to turn the laptop's screen on, while the laptop has it switched off; else null. */
+    private val screenOff: () -> String? = { null },
     onBack: () -> Unit,
 ) {
     /** Whether this page was built able to watch the laptop, and to show this phone on it. */
@@ -535,7 +538,7 @@ class DisplayScreen(
         wanted = true
         val make = if (lens) camera else connect
         if (make == null) {
-            if (second) show(R.string.display_lost, again = true) else note.visibility = View.GONE
+            if (second) show(R.string.display_lost, again = true) else sayScreenOff()
             return
         }
         // The monitor is made to the page's size, which is not known before it is laid out.
@@ -773,12 +776,21 @@ class DisplayScreen(
         if (touch.coast(SystemClock.uptimeMillis())) pane.postOnAnimation(coast)
     }
 
-    /** Asks the panel to refresh [rate] times a second while the picture is up, or gives the choice back with 0. */
+    /**
+     * Asks the panel to refresh [rate] times a second while the picture is up, or gives the choice back with 0. From
+     * Android 11 the surface asks; before it only the window can.
+     */
     private fun askScreen(rate: Int) {
-        val target = surface ?: return
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && target.isValid) {
-            target.setFrameRate(rate.toFloat(), Surface.FRAME_RATE_COMPATIBILITY_DEFAULT)
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
+            val window = (ui.context as? Activity)?.window ?: return
+            val asked = window.attributes
+            if (asked.preferredRefreshRate == rate.toFloat()) return
+            asked.preferredRefreshRate = rate.toFloat()
+            window.attributes = asked
+            return
         }
+        val target = surface ?: return
+        if (target.isValid) target.setFrameRate(rate.toFloat(), Surface.FRAME_RATE_COMPATIBILITY_DEFAULT)
     }
 
     private fun surfaceIs(next: Surface?) {
@@ -793,6 +805,7 @@ class DisplayScreen(
     ) {
         live = false
         blocked = false
+        askScreen(0)
         endRecording()
         dropHeld()
         panel?.reset()
@@ -839,8 +852,18 @@ class DisplayScreen(
     private fun blockedLine(): Int =
         if (reason() == UnavailableReason.ASKING) R.string.display_asking else R.string.display_locked
 
+    /** With no view to show, the line that the laptop's screen is switched off, or nothing at all. */
+    private fun sayScreenOff() {
+        val line = screenOff().takeUnless { lens }
+        message.text = line.orEmpty()
+        retry.visibility = View.GONE
+        mirrorInstead.visibility = View.GONE
+        note.visibility = if (line == null) View.GONE else View.VISIBLE
+    }
+
     /** The laptop named its reasons again. */
     fun reasonChanged() {
+        if (!second && connect == null && wanted) sayScreenOff()
         if (blocked) message.text = ui.string(blockedLine())
     }
 

@@ -4,6 +4,7 @@ import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
+import android.text.Layout
 import android.text.TextPaint
 import android.text.TextUtils
 import android.util.DisplayMetrics
@@ -883,9 +884,13 @@ class Deck(
                 paint.textSize = at
                 paint.measureText(s)
             }.size
+        paint.textSize = labelPx * floor
+        // Never split or hyphenate a word; if the longest word still overflows at the floor, ellipsize on one line.
+        val wordTooWide = grid.rows > 1 && paint.measureText(measured) > room
         paint.textSize = size
         if (grid.rows > 1 && paint.measureText(shown) > grid.rows * room) size = labelPx * floor
-        button.maxLines = grid.rows
+        button.hyphenationFrequency = Layout.HYPHENATION_FREQUENCY_NONE
+        button.maxLines = if (wordTooWide) 1 else grid.rows
         button.setTextSize(TypedValue.COMPLEX_UNIT_PX, size)
         // A vector is drawn at the cell's full size and stays sharp at any of them. A laptop's picture is a
         // bitmap of a fixed size, and stretched past a little over that it reads as a blur rather than as

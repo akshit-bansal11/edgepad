@@ -3,7 +3,6 @@
   <string name="settings_dials">Kadranlar</string>
   <string name="settings_language">Dil</string>
   <string name="language_system">Sistem varsayılanı</string>
-  <string name="language_follows_phone">Edgepad telefonun dilini kullanır. Dili telefonun ayarlarından değiştirebilirsin.</string>
   <string name="settings_pen_colour">Kalem rengi</string>
   <string name="settings_connection">Bağlantı</string>
 </resources>

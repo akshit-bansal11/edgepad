@@ -2,13 +2,16 @@ package me.akshitbansal.edgepad.surface
 
 import android.graphics.Canvas
 import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.drawable.Drawable
 import android.text.TextPaint
 import android.util.DisplayMetrics
 import android.util.TypedValue
 import me.akshitbansal.edgepad.ALPHA_SHIFT
+import me.akshitbansal.edgepad.OPAQUE
 import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.Type
+import me.akshitbansal.edgepad.contrast
 import me.akshitbansal.edgepad.drawFitted
 import kotlin.math.abs
 import kotlin.math.ceil
@@ -31,6 +34,14 @@ class RulerPainter(
     /** Mark length as a multiple of the base. */
     var height: Float,
 ) {
+    /** What the volume dial says when muted; the speaker name keeps clear of it. A new word lays the name out again. */
+    internal var mutedWord = ""
+        set(value) {
+            if (value == field) return
+            field = value
+            speakers.clear()
+        }
+
     // One paint for every mark: drawLine strokes it whatever its style, and drawCircle fills the dots.
     private val mark = Paint(Paint.ANTI_ALIAS_FLAG).apply { strokeCap = Paint.Cap.ROUND }
     private val labelPaint =
@@ -50,6 +61,10 @@ class RulerPainter(
     private val speakerPt = FloatArray(4)
     private val split = FloatArray(3)
     private val keepOut = FloatArray(2)
+    private var topRow: FloatArray? = null
+    private var bottomRow: FloatArray? = null
+    private val whole = FloatArray(3)
+    private val moved = FloatArray(3)
     private val valuePaint =
         TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             typeface = Type.black
@@ -96,6 +111,7 @@ class RulerPainter(
         val majorEnd = dp(RulerGeometry.majorEnd(height, armed))
         val dot = dp(RulerGeometry.dotDiameter(height))
         val feather = dp(FEATHER_DP)
+        backRuler(canvas, perimeter, centre, ruler + first * notch, ruler + last * notch, way, armed, pt)
         for (n in first..last) {
             val s = ruler + n * notch
             val at = s * way
@@ -117,7 +133,7 @@ class RulerPainter(
                     when {
                         lit -> LIT_DOT_OPACITY
                         armed -> ARMED_DOT_OPACITY
-                        else -> DOT_OPACITY
+                        else -> restingDot(ink)
                     }
                 tint(if (lit) accent else ink, opacity * fade)
                 val depth = inset + dot / 2
@@ -134,11 +150,20 @@ class RulerPainter(
             )
         tint(accent, if (armed) ARMED_GLOW_OPACITY else GLOW_OPACITY)
         mark.strokeWidth = dp(GLOW_WIDTH_DP)
-        line(canvas, start, end, pt)
-        tint(accent, 1f)
-        mark.strokeWidth = dp(INDICATOR_WIDTH_DP)
-        line(canvas, start, end, pt)
+        // No reach on either side: what lies over the dial takes the whole ruler, and only the text is left.
+        if (after > 0f || before > 0f) {
+            line(canvas, start, end, pt)
+            tint(accent, 1f)
+            mark.strokeWidth = dp(INDICATOR_WIDTH_DP)
+            line(canvas, start, end, pt)
+        }
 
+        val at = spot
+        if (at != null) {
+            drawSpot(canvas, at, armed, ink, accent, dim, label, number)
+            at.speaker?.let { drawSpeaker(canvas, it, subIcon, dim) }
+            return
+        }
         if (isSplit(perimeter, centre)) {
             drawSplitText(canvas, perimeter, centre, after, before, armed, ink, accent, dim, label, number, pt)
             return
@@ -146,24 +171,29 @@ class RulerPainter(
         // The label and the number sit inside the corner, on its normal, clear of the longest mark the
         // height allows, so they do not move when the dial arms and its marks grow.
         // A dial with no number (Scroll, Tabs, Apps) has nothing else to read, so its name is larger and heavier.
-        val labelSize = sp(if (number.isEmpty()) LABEL_ALONE_SP else LABEL_SP)
-        val valueSize = sp(if (armed) ARMED_VALUE_SP else VALUE_SP)
+        shift(perimeter, centre, label, number, pt)
+        val labelSize = labelSize(number) * maxOf(moved[2], LABEL_LEAST_SP / LABEL_SP)
+        val valueSize = maxOf(sp(if (armed) ARMED_VALUE_SP else VALUE_SP) * moved[2], sp(NUMBER_LEAST_SP))
         val base = if (number.isEmpty()) labelSize else labelSize + dp(GAP_DP) + valueSize
         val speaker = sub?.let { speaker(perimeter, centre, it) }
         // A name under the number grows the block both ways, so it is pushed out by half of what the name adds.
         val under = speaker?.takeIf { it.side == SpeakerPlace.Side.UNDER }
         val grown = if (under != null) dp(SUB_GAP_DP) + under.lines.size * lineHeight() else 0f
-        val block = base + grown
-        val depth = dp(RulerGeometry.reach(height) + LABEL_GAP_DP) + grown / 2
-        val ax = pt[0] + pt[2] * depth
-        val ay = pt[1] + pt[3] * depth
+        // Text that has moved for the buttons is centred where it was placed, with the name hanging under it.
+        val lift = if (moved[0] == 0f && moved[1] == 0f) grown / 2 else 0f
+        val block = base + 2 * lift
+        val depth = dp(RulerGeometry.reach(height) + LABEL_GAP_DP) + lift
+        val ax = pt[0] + pt[2] * depth + moved[0]
+        val ay = pt[1] + pt[3] * depth + moved[1]
         labelPaint.textAlign = Paint.Align.CENTER
         valuePaint.textAlign = Paint.Align.CENTER
         val top = ay - block / 2
         labelPaint.textSize = labelSize
         labelPaint.typeface = if (number.isEmpty()) Type.black else Type.bold
         labelPaint.color = dim
-        labelPaint.drawFitted(canvas, label, ax, top + labelSize * BASELINE, 2 * minOf(ax, perimeter.width - ax))
+        val room = 2 * minOf(ax, perimeter.width - ax)
+        backText(canvas, Paint.Align.CENTER, ax, top, labelSize, valueSize, label, number, room)
+        labelPaint.drawFitted(canvas, label, ax, top + labelSize * BASELINE, room)
         if (number.isNotEmpty()) {
             valuePaint.textSize = valueSize
             valuePaint.color = if (armed) accent else ink
@@ -171,6 +201,203 @@ class RulerPainter(
         }
         if (speaker != null) drawSpeaker(canvas, speaker, subIcon, dim)
     }
+
+    /**
+     * The drawn row of buttons along the top and the media row along the bottom, each as left, top, right, bottom in
+     * pixels, or null for none. A whole corner's text keeps clear of them ([WholeLabel]).
+     */
+    fun keepWholeClear(
+        top: FloatArray?,
+        bottom: FloatArray?,
+    ) {
+        if (top.contentEquals(topRow) && bottom.contentEquals(bottomRow)) return
+        topRow = top
+        bottomRow = bottom
+        speakers.clear()
+    }
+
+    private fun labelSize(number: String): Float = sp(if (number.isEmpty()) LABEL_ALONE_SP else LABEL_SP)
+
+    // How far the corner's text moves, and how much it shrinks, into [moved]. Nothing for the preview's dials, which
+    // have no rows round them, or for a dial in the middle of an edge.
+    private fun shift(
+        perimeter: Perimeter,
+        centre: Float,
+        label: String,
+        number: String,
+        pt: FloatArray,
+    ) {
+        moved[0] = 0f
+        moved[1] = 0f
+        moved[2] = 1f
+        if (topRow == null && bottomRow == null) return
+        if (perimeter.fromBend(centre) > SPLIT_MATCH_PX) return
+        val depth = dp(RulerGeometry.reach(height) + LABEL_GAP_DP)
+        val x = pt[0] + pt[2] * depth
+        val y = pt[1] + pt[3] * depth
+        val top = y < perimeter.height / 2
+        val row = (if (top) topRow else bottomRow) ?: return
+        val left = x < perimeter.width / 2
+        val from = if (left) x else perimeter.width - x
+        labelPaint.textSize = labelSize(number)
+        labelPaint.typeface = if (number.isEmpty()) Type.black else Type.bold
+        var wide = 0f
+        var tall = labelSize(number)
+        if (number.isNotEmpty()) {
+            valuePaint.textSize = sp(ARMED_VALUE_SP)
+            wide = maxOf(valuePaint.measureText(number), valuePaint.measureText(WIDEST_NUMBER))
+            tall += dp(GAP_DP) + sp(ARMED_VALUE_SP)
+        }
+        WholeLabel.place(
+            from,
+            y,
+            wide,
+            labelPaint.measureText(label),
+            tall,
+            if (left) row[0] else perimeter.width - row[2],
+            row[1],
+            row[3],
+            dp(RulerGeometry.majorEnd(height, armed = true)),
+            dp(Space.S),
+            NUMBER_LEAST_SP / ARMED_VALUE_SP,
+            LABEL_LEAST_SP / LABEL_SP,
+            top,
+            whole,
+        )
+        moved[0] = if (left) whole[0] - from else from - whole[0]
+        moved[1] = whole[1] - y
+        moved[2] = whole[2]
+    }
+
+    /** Set before [draw] for a Vertical or Horizontal dial on the surface: where its text goes ([placeSide]). */
+    internal var spot: LabelSpot? = null
+
+    /**
+     * The text of the Vertical or Horizontal dial at [centre], kept off [blocks]: big like a whole corner's, with the
+     * speaker's [name], where there is room; smaller, without the name, and last a half's small size where not.
+     * Called when the layout changes, never while drawing.
+     */
+    internal fun placeSide(
+        perimeter: Perimeter,
+        centre: Float,
+        label: String,
+        number: String,
+        name: String?,
+        blocks: FloatArray,
+    ): LabelSpot {
+        val pt = FloatArray(4)
+        perimeter.point(centre, pt)
+        val depth = dp(RulerGeometry.reach(height) + SPLIT_INSET_DP)
+        val gap = dp(Space.S)
+        val left = pt[0] < perimeter.width / 2
+        val top = pt[1] < perimeter.height / 2
+        val side = SplitLabel.isSideEdge(pt[2], pt[3])
+        val area = FloatArray(4)
+        SideLabels.area(perimeter.width, perimeter.height, left, top, depth, gap, area)
+        val out = FloatArray(2)
+        val named = !name.isNullOrEmpty()
+
+        fun option(
+            labelSize: Float,
+            held: Float,
+            rest: Float,
+            speaker: Boolean,
+        ): LabelSpot? {
+            val room = area[2] - area[0]
+            labelPaint.textSize = labelSize
+            labelPaint.typeface = if (number.isEmpty()) Type.black else Type.bold
+            var wide = labelPaint.measureText(label)
+            var tall = labelSize
+            if (number.isNotEmpty()) {
+                valuePaint.textSize = held
+                val widest = maxOf(valuePaint.measureText(WIDEST_NUMBER), valuePaint.measureText(number))
+                wide = maxOf(wide, widest)
+                tall += dp(GAP_DP) + held
+            }
+            var lines = emptyList<String>()
+            var lineWide = 0f
+            if (speaker && name != null) {
+                subPaint.textSize = sp(SUB_SP)
+                val icon = dp(SPEAKER_ICON_DP + SUB_ICON_GAP_DP)
+                val most = minOf(room, maxOf(wide, dp(SPEAKER_MAX_DP)))
+                if (most < dp(SPEAKER_MIN_DP)) return null
+                lines = SpeakerPlace.lines(name, most - icon, most) { subPaint.measureText(it) }
+                lineWide = lines.indices.maxOf { subPaint.measureText(lines[it]) + if (it == 0) icon else 0f }
+                wide = maxOf(wide, lineWide)
+            }
+            wide = minOf(wide, room)
+            val all = tall + if (lines.isEmpty()) 0f else dp(SUB_GAP_DP) + lines.size * lineHeight()
+            val wantX =
+                when {
+                    !side -> pt[0] - wide / 2
+                    left -> area[0]
+                    else -> area[2] - wide
+                }
+            val wantY =
+                when {
+                    side -> pt[1] - all / 2
+                    top -> area[1]
+                    else -> area[3] - all
+                }
+            if (!SideLabels.find(wantX, wantY, wide, all, area, gap, blocks, out)) return null
+            val words =
+                if (lines.isEmpty()) {
+                    null
+                } else {
+                    val x = out[0] + (wide - lineWide) / 2
+                    val y = out[1] + tall + dp(SUB_GAP_DP)
+                    val box = floatArrayOf(x, y, x + lineWide, y + lines.size * lineHeight())
+                    SpeakerText(lines, SpeakerPlace.Side.UNDER, box)
+                }
+            return LabelSpot(out[0], out[1], wide, all, labelSize, held, rest, words)
+        }
+
+        fun big(
+            scale: Float,
+            speaker: Boolean,
+        ): LabelSpot? {
+            val labelSize = labelSize(number) * maxOf(scale, LABEL_LEAST_SP / LABEL_SP)
+            val held = maxOf(sp(ARMED_VALUE_SP) * scale, sp(NUMBER_LEAST_SP))
+            return option(labelSize, held, held * VALUE_SP / ARMED_VALUE_SP, speaker)
+        }
+
+        val alone = if (number.isEmpty()) SPLIT_LABEL_ALONE_SP else SPLIT_LABEL_SP
+        return (if (named) big(1f, true) ?: big(MIDDLE_SCALE, true) else null)
+            ?: big(1f, false)
+            ?: big(MIDDLE_SCALE, false)
+            ?: big(NUMBER_LEAST_SP / ARMED_VALUE_SP, false)
+            ?: option(sp(alone), sp(SPLIT_ARMED_VALUE_SP), sp(SPLIT_VALUE_SP), false)
+            ?: LabelSpot(0f, 0f, 0f, 0f, 0f, 0f, 0f, null)
+    }
+
+    private fun drawSpot(
+        canvas: Canvas,
+        at: LabelSpot,
+        armed: Boolean,
+        ink: Int,
+        accent: Int,
+        dim: Int,
+        label: String,
+        number: String,
+    ) {
+        if (at.wide <= 0f) return
+        val x = at.left + at.wide / 2
+        labelPaint.textAlign = Paint.Align.CENTER
+        labelPaint.textSize = at.labelSize
+        labelPaint.typeface = if (number.isEmpty()) Type.black else Type.bold
+        labelPaint.color = dim
+        val size = if (armed) at.held else at.rest
+        backText(canvas, Paint.Align.CENTER, x, at.top, at.labelSize, size, label, number, at.wide)
+        labelPaint.drawFitted(canvas, label, x, at.top + at.labelSize * BASELINE, at.wide)
+        if (number.isEmpty()) return
+        valuePaint.textAlign = Paint.Align.CENTER
+        valuePaint.textSize = if (armed) at.held else at.rest
+        valuePaint.color = if (armed) accent else ink
+        valuePaint.drawFitted(canvas, number, x, at.top + at.labelSize + dp(GAP_DP) + at.held * BASELINE, at.wide)
+    }
+
+    /** Lays the speaker's name out afresh: a dial's height changed. */
+    fun forgetSpeakers() = speakers.clear()
 
     /** What the speaker's name must not cover, as left, top, right, bottom each, in pixels. */
     fun keepClear(blocks: FloatArray) {
@@ -190,7 +417,8 @@ class RulerPainter(
         name: String,
     ): SpeakerText? {
         if (name.isEmpty() || isSplit(perimeter, centre)) return null
-        val now = "$name|${perimeter.width}|${perimeter.height}|$height|$halfLengthDp"
+        // Not the height, which differs from dial to dial: a change of one calls [forgetSpeakers].
+        val now = "$name|${perimeter.width}|${perimeter.height}|$halfLengthDp"
         if (now != placedFor) {
             placedFor = now
             speakers.clear()
@@ -204,6 +432,10 @@ class RulerPainter(
         name: String,
     ): SpeakerText {
         perimeter.point(centre, speakerPt)
+        // The word for muted is wider than any number, and a wider text is drawn further in.
+        shift(perimeter, centre, "", mutedWord.ifEmpty { WIDEST_NUMBER }, speakerPt)
+        speakerPt[0] += moved[0]
+        speakerPt[1] += moved[1]
         val labelSize = sp(LABEL_SP)
         val base = labelSize + dp(GAP_DP) + sp(VALUE_SP)
         val depth = dp(RulerGeometry.reach(height) + LABEL_GAP_DP)
@@ -214,9 +446,10 @@ class RulerPainter(
         val margin = dp(Space.S)
         val most = dp(SPEAKER_MAX_DP)
         val line = lineHeight()
-        // As wide as the number gets while held, so it never reaches the name.
+        // As wide as the value gets while held, the word for muted too, so it never reaches the name.
         valuePaint.textSize = sp(ARMED_VALUE_SP)
-        val number = valuePaint.measureText(WIDEST_NUMBER) / 2 + dp(SPEAKER_GAP_DP)
+        val widest = maxOf(valuePaint.measureText(WIDEST_NUMBER), valuePaint.measureText(mutedWord))
+        val number = widest / 2 + dp(SPEAKER_GAP_DP)
         var side = SpeakerPlace.side(ax, perimeter.width, perimeter.height)
         val start = if (side == SpeakerPlace.Side.LEFT) ax - number else ax + number
         var room = 0f
@@ -343,6 +576,8 @@ class RulerPainter(
         labelPaint.textSize = labelSize
         labelPaint.typeface = if (number.isEmpty()) Type.black else Type.bold
         labelPaint.color = dim
+        val valueAt = if (armed) held else sp(SPLIT_VALUE_SP)
+        backText(canvas, align, split[0], top, labelSize, valueAt, label, number, held * SPLIT_WIDE_EMS)
         labelPaint.drawFitted(canvas, label, split[0], top + labelSize * BASELINE, held * SPLIT_WIDE_EMS)
         if (number.isNotEmpty()) {
             val valueSize = if (armed) held else sp(SPLIT_VALUE_SP)
@@ -362,6 +597,98 @@ class RulerPainter(
         perimeter: Perimeter,
         centre: Float,
     ): Boolean = abs(perimeter.fromBend(centre) - dp(halfLengthDp) / 2f) < SPLIT_MATCH_PX
+
+    /** A backing under the ruler and its text, for a dial drawn over another app; null draws none. */
+    var band: Paint? = null
+    private val bandPath = Path()
+
+    /**
+     * Fills [band] along the edge from the notch at [from] to the one at [to] (slid path lengths from [centre], flipped
+     * by [way]), the indicator always included, as deep as the longest mark and [BAND_PAD_DP] round it.
+     */
+    private fun backRuler(
+        canvas: Canvas,
+        perimeter: Perimeter,
+        centre: Float,
+        from: Float,
+        to: Float,
+        way: Float,
+        armed: Boolean,
+        pt: FloatArray,
+    ) {
+        val paint = band ?: return
+        val pad = dp(BAND_PAD_DP)
+        val lo = minOf(0f, from * way, to * way) - pad
+        val hi = maxOf(0f, from * way, to * way) + pad
+        val near = maxOf(0f, dp(RulerGeometry.INSET_DP) - pad)
+        val far = dp(maxOf(RulerGeometry.majorEnd(height, armed), RulerGeometry.indicatorEnd(height, armed))) + pad
+        val steps = maxOf(1, ceil((hi - lo) / dp(BAND_STEP_DP)).toInt())
+        bandPath.rewind()
+        // Out along the edge side, back along the deep side, which stops short at a bend as the marks do.
+        for (i in 0..steps) {
+            perimeter.point(centre + lo + (hi - lo) * i / steps, pt)
+            val x = pt[0] + pt[2] * near
+            val y = pt[1] + pt[3] * near
+            if (i == 0) bandPath.moveTo(x, y) else bandPath.lineTo(x, y)
+        }
+        for (i in steps downTo 0) {
+            val s = centre + lo + (hi - lo) * i / steps
+            val depth = minOf(far, RulerGeometry.limit(perimeter.radius, perimeter.fromBend(s)) + pad)
+            perimeter.point(s, pt)
+            bandPath.lineTo(pt[0] + pt[2] * depth, pt[1] + pt[3] * depth)
+        }
+        bandPath.close()
+        canvas.drawPath(bandPath, paint)
+    }
+
+    /**
+     * Fills [band] round a dial's label and, under it, its number, [BAND_PAD_DP] clear of both. Where that meets the
+     * ruler's backing it is left out, so the two never stack their alpha.
+     */
+    private fun backText(
+        canvas: Canvas,
+        align: Paint.Align,
+        x: Float,
+        top: Float,
+        labelSize: Float,
+        valueSize: Float,
+        label: String,
+        number: String,
+        room: Float,
+    ) {
+        val paint = band ?: return
+        var wide = minOf(labelPaint.measureText(label), room)
+        var tall = labelSize
+        if (number.isNotEmpty()) {
+            valuePaint.textSize = valueSize
+            wide = maxOf(wide, valuePaint.measureText(number))
+            tall += dp(GAP_DP) + valueSize
+        }
+        val left =
+            when (align) {
+                Paint.Align.LEFT -> x
+                Paint.Align.CENTER -> x - wide / 2
+                Paint.Align.RIGHT -> x - wide
+            }
+        val pad = dp(BAND_PAD_DP)
+        canvas.save()
+        canvas.clipOutPath(bandPath)
+        canvas.drawRoundRect(left - pad, top - pad, left + wide + pad, top + tall + pad, pad, pad, paint)
+        canvas.restore()
+    }
+
+    // The last ink judged and the resting dot's opacity for it: worked out when the ink changes, not per frame.
+    private var dotInk = 0
+    private var dotOpacity = DOT_OPACITY
+
+    /** A dark ink, on a light ground, needs a stronger dot than a light one to reach 3:1. */
+    private fun restingDot(ink: Int): Float {
+        if (ink != dotInk) {
+            dotInk = ink
+            dotOpacity = if (contrast(ink, -1) > contrast(ink, OPAQUE)) DARK_INK_DOT_OPACITY else DOT_OPACITY
+        }
+        return dotOpacity
+    }
 
     /** [color] at [opacity] of its own alpha. */
     private fun tint(
@@ -389,6 +716,11 @@ class RulerPainter(
         const val ARMED_MAJOR_WIDTH_DP = 3.6f
         const val MAJOR_OPACITY = 0.85f
         const val DOT_OPACITY = 0.42f
+        const val DARK_INK_DOT_OPACITY = 0.5f
+
+        /** The room round the ruler and its text inside [band], and how finely its edge follows a bend. */
+        const val BAND_PAD_DP = 5f
+        const val BAND_STEP_DP = 6f
         const val ARMED_DOT_OPACITY = 0.6f
         const val LIT_DOT_OPACITY = 0.95f
 
@@ -413,6 +745,9 @@ class RulerPainter(
 
         const val LABEL_GAP_DP = 40f
 
+        /** The step between a Vertical or Horizontal dial's full text and its smallest big one. */
+        const val MIDDLE_SCALE = 0.7f
+
         /**
          * Split mode's text, smaller so eight fit: a 10 sp label over an 18 sp number, 22 held, the same growth as
          * the whole dial's 26 to 32. It starts 5 dp past the longest mark, and each unit is reserved 3.2 em of
@@ -428,6 +763,10 @@ class RulerPainter(
         const val SPLIT_MATCH_PX = 0.5f
         const val LABEL_SP = 12f
         const val LABEL_ALONE_SP = 15f
+
+        /** The smallest a whole corner's text shrinks to for the buttons. */
+        const val LABEL_LEAST_SP = 10f
+        const val NUMBER_LEAST_SP = 14f
 
         /** The one place 2.0 spaces letters: a three-letter abbreviation in capitals reads better opened up. */
         const val LABEL_TRACKING = 0.06f

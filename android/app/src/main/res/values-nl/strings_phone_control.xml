@@ -7,4 +7,8 @@
   <string name="phone_control_open">Toegankelijkheid openen</string>
   <string name="phone_control_reach">Wie de laptop gebruikt, kan op deze telefoon alles wat jij kunt, zolang het scherm wordt getoond.</string>
   <string name="phone_control_next">Begint bij de volgende keer delen.</string>
+  <string name="laptop_keyboard">Laptoptoetsenbord</string>
+  <string name="laptop_keyboard_about">Voor Enter, Tab en wachtwoorden. Android vraagt je het aan te zetten.</string>
+  <string name="laptop_keyboard_typing">Typen vanaf de laptop</string>
+  <string name="laptop_keyboard_switch">Toetsenbord wisselen</string>
 </resources>

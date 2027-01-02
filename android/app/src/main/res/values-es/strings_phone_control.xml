@@ -7,4 +7,8 @@
   <string name="phone_control_open">Abrir ajustes de accesibilidad</string>
   <string name="phone_control_reach">Quien use el portátil puede hacer en este teléfono lo mismo que tú, mientras se muestre la pantalla.</string>
   <string name="phone_control_next">Empieza la próxima vez que compartas.</string>
+  <string name="laptop_keyboard">Teclado del portátil</string>
+  <string name="laptop_keyboard_about">Para Intro, Tab y contraseñas. Android te pide que lo actives.</string>
+  <string name="laptop_keyboard_typing">Escribiendo desde el portátil</string>
+  <string name="laptop_keyboard_switch">Cambiar de teclado</string>
 </resources>

@@ -3,6 +3,8 @@
   <string name="tile_label">Edgepad</string>
   <string name="tile_subtitle_off">Не подключено</string>
   <string name="notice_play_pause">Воспроизвести или пауза</string>
+  <string name="notice_play">Воспроизвести</string>
+  <string name="notice_pause">Пауза</string>
   <string name="notice_volume_down">Тише</string>
   <string name="notice_volume_up">Громче</string>
   <string name="controls_clipboard">Буфер обмена</string>
@@ -25,4 +27,7 @@
   <string name="presenter_laser_trail">Показывать след</string>
   <string name="presenter_point_here">Указывайте здесь</string>
   <string name="tool_laser">Лазер</string>
+  <string name="notice_send_copied">Отправить копию</string>
+  <string name="notice_remote">Пульт</string>
+  <string name="remote_open">Открыть Edgepad</string>
 </resources>

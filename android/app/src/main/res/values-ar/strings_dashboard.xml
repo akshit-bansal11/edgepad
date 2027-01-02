@@ -21,6 +21,7 @@
   <string name="sys_free">%1$s متاحة</string>
   <string name="sys_nearly_full">شبه ممتلئ</string>
   <string name="sys_off">فعّل إحصاءات النظام من قائمة Edgepad على الحاسوب المحمول.</string>
+  <string name="stats_off_surface">الإحصاءات متوقفة على الحاسوب المحمول</string>
   <!-- Not translated: a dash in every locale. -->
   <string name="ai_win_week">أسبوع</string>
   <string name="ai_win_month">شهر</string>

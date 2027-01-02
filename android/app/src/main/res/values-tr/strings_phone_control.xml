@@ -7,4 +7,8 @@
   <string name="phone_control_open">Erişilebilirlik ayarlarını aç</string>
   <string name="phone_control_reach">Ekran gösterilirken dizüstünü kullanan kişi bu telefonda sizin yapabildiğiniz her şeyi yapabilir.</string>
   <string name="phone_control_next">Bir sonraki paylaşımda başlar.</string>
+  <string name="laptop_keyboard">Dizüstü klavyesi</string>
+  <string name="laptop_keyboard_about">Enter, Tab ve parolalar için. Android açmanızı ister.</string>
+  <string name="laptop_keyboard_typing">Dizüstünden yazılıyor</string>
+  <string name="laptop_keyboard_switch">Klavyeyi değiştir</string>
 </resources>

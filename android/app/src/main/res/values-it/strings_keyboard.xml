@@ -2,6 +2,7 @@
 <resources>
   <string name="keyboard_title">Tastiera</string>
   <string name="keyboard_type_text">Digita testo</string>
+  <string name="keyboard_type_hint">Per esempio: ci vediamo alle 5</string>
   <string name="keyboard_type_send">Digita</string>
   <string name="keyboard_dictate">Detta</string>
   <!-- The back links: the macros go back to the surface, the keyboard to Controls. -->
@@ -14,4 +15,10 @@
   <string name="keyboard_with_fn">Prima i tasti multimediali</string>
   <string name="keyboard_direct">Prima i tasti F</string>
   <!-- Read through Ui.string, which formats even with no arguments, so a percent sign stays doubled. -->
+  <string name="keyboard_shows">Mostra</string>
+  <string name="keyboard_layout_only">Solo tastiera</string>
+  <string name="keyboard_layout_pad">Tastiera e trackpad</string>
+  <string name="keyboard_pad_narrow">Troppo stretto per un trackpad accanto a questa tastiera. Scegli un layout più piccolo.</string>
+  <string name="textbox_setting">Apri la tastiera nelle caselle di testo</string>
+  <string name="textbox_note">Un clic in una casella di testo sul portatile apre qui la tastiera.</string>
 </resources>

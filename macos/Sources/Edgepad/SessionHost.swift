@@ -166,6 +166,9 @@ final class SessionHost {
         }
     }
 
+    /// The connected phone's own notification switch is off, as far as it has said.
+    var phoneNotifyOffOnPhone: Bool { current?.phoneNotifyOffOnPhone ?? false }
+
     /// An Integrations switch moved: the phone in use is told what it can show now.
     func dashboardChanged() {
         current?.dashboardChanged()
@@ -313,6 +316,7 @@ final class SessionHost {
         dispatcher.macros = macros
         // Nothing of it runs until this phone opens a view.
         dispatcher.screenShare = MacScreenShare()
+        dispatcher.focusedTextBox = { FocusedTextBox.editable() }
         // Observes nothing until a phone sets FOREGROUND_WATCH to 1.
         dispatcher.foreground = WorkspaceForeground()
         // Per connection too: the phone says where captures go each time it connects.
@@ -513,7 +517,7 @@ final class SessionHost {
     }
 
     /// Tells the phone in use this Mac's wake address (TEXT 51) now: the wake switch was turned on while it was linked.
-    func announceWake() { current?.announceWake() }
+    func wakeChanged() { current?.wakeChanged() }
 
     /// Ends the phone in use if it is on Wi-Fi or USB, before the network server stops or starts again: that closes the
     /// link a moment later, and by then auto-lock would take it for a lost phone.

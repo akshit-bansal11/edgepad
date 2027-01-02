@@ -1218,4 +1218,16 @@ Wi-FiとUSBのペアリングの登録を解除できませんでした。ファ
   <data name="Screen_Allow" xml:space="preserve">
     <value>スマートフォンにこの画面の表示を許可</value>
   </data>
+  <data name="Window_SoundNotPaired" xml:space="preserve">
+    <value>Windows の Bluetooth 設定で {0} をこのノートパソコンとペアリングしてください。そこでの名前も {0} である必要があります。</value>
+  </data>
+  <data name="Window_SoundFailed" xml:space="preserve">
+    <value>スマートフォンの音声を Bluetooth で接続できませんでした。両方で Bluetooth がオンになっているか確認してください。</value>
+  </data>
+  <data name="Balloon_ShotNeedsClipboard" xml:space="preserve">
+    <value>これをスマートフォンに送るには「クリップボードを共有」をオンにしてください。</value>
+  </data>
+  <data name="Balloon_CameraRefused" xml:space="preserve">
+    <value>{0} はカメラを提供しませんでした。スマートフォンの Edgepad で 設定 &gt; 共有 &gt; このスマートフォンのカメラをパソコンで使う をオンにし、確認されたらカメラを許可してください。</value>
+  </data>
 </root>

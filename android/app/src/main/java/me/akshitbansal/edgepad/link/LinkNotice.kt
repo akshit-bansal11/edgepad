@@ -2,15 +2,19 @@ package me.akshitbansal.edgepad.link
 
 import android.graphics.Bitmap
 import me.akshitbansal.edgepad.link.blob.MediaIconStore
+import me.akshitbansal.edgepad.protocol.ControlId
 import me.akshitbansal.edgepad.protocol.Feature
+import me.akshitbansal.edgepad.surface.Seek
 
 /**
  * What the notification that keeps the links alive says: the laptop the screens are on, and how many more are
  * connected beside it. [reconnecting] is a link that dropped and is being won back, with nothing connected, where the
  * notification says so instead of vanishing. [sharing] says clipboard sharing is live with the laptop it names, which
  * is the only time it has anything to say about what a tap sends. [playing] and [app] are what plays on that laptop and
- * in which app, empty for nothing, and [cover] its picture when the laptop sent one: the lock screen shows them. Data,
- * so a notification is only rewritten when this actually changed.
+ * in which app, empty for nothing, [isPlaying] whether it plays rather than stands paused, [seekBack] and
+ * [seekForward] the seconds of the two seek buttons, 0 while the laptop cannot seek what plays, and [cover] its
+ * picture when the laptop sent one: the lock screen shows them. Data, so a notification is only rewritten when
+ * this actually changed.
  */
 data class LinkNotice(
     val name: String,
@@ -20,7 +24,28 @@ data class LinkNotice(
     val playing: String = "",
     val app: String = "",
     val cover: Bitmap? = null,
+    val isPlaying: Boolean = false,
+    val seekBack: Int = 0,
+    val seekForward: Int = 0,
 )
+
+/**
+ * Keeps the notification true while no activity is there to: [refresh] reads the notice as it stands and hands it to
+ * [show] only when it differs from [shown], the one last put up. The play position is no part of a notice, so it
+ * rewrites nothing.
+ */
+class NoticeKeeper(
+    private var shown: LinkNotice?,
+    private val read: () -> LinkNotice?,
+    private val show: (LinkNotice) -> Unit,
+) {
+    fun refresh() {
+        val now = read() ?: return
+        if (now == shown) return
+        shown = now
+        show(now)
+    }
+}
 
 /**
  * The notice for [laptops], or null when none is connected and none is being won back, which is when the notification
@@ -32,6 +57,8 @@ internal fun linkNotice(
     laptops: List<Laptop>,
     selected: Laptop?,
     clipboard: Boolean = false,
+    seekBack: Int = Seek.DEFAULT_BACK,
+    seekForward: Int = Seek.DEFAULT_FORWARD,
 ): LinkNotice? {
     val live = laptops.filter { it.connected }
     val shown = live.firstOrNull { it === selected } ?: live.firstOrNull()
@@ -48,8 +75,14 @@ internal fun linkNotice(
         playing = state.nowPlaying,
         app = state.app,
         cover = state.mediaIcons.get(MediaIconStore.ARTWORK),
+        isPlaying = state.flag(ControlId.MEDIA_POSITION),
+        seekBack = if (canSeek(state)) seekBack else 0,
+        seekForward = if (canSeek(state)) seekForward else 0,
     )
 }
+
+/** Whether what plays on the laptop can be moved in: it sent Feature.SEEK and the track has a timeline. */
+internal fun canSeek(state: LaptopState): Boolean = Feature.SEEK in state.features && state.duration > 0
 
 internal fun nameOf(laptop: Laptop): String = laptop.state.laptopName?.takeIf { it.isNotEmpty() } ?: laptop.name
 

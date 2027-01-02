@@ -254,6 +254,8 @@ public enum TextKind: UInt8, CaseIterable {
     /// Computer to phone, right after every TEXT 45: per folder in TEXT 45 order, up to four whole-list macro
     /// indexes joined by ",", folders joined by "/".
     case macroPreview = 67
+    /// Laptop to phone, empty: the click this phone sent left a text box focused.
+    case textBox = 68
     /// Computer to phone: 12 lowercase hex digits. Never logged. Network links only.
     case macAddress = 51
     /// Computer to phone: "id", a tab, then the reply text, at most 200 code points.
@@ -325,6 +327,8 @@ public enum Feature: String, CaseIterable {
     case laptopCamera = "lapcam"
     /// The computer can act on the second screen's MODE record, stream 5. Windows only.
     case display = "display"
+    /// Both ends: the computer says when a click from this phone leaves a text box focused.
+    case textBox = "textbox"
 }
 
 /// The first field of a `TextKind.netInfo`: a token the phone matches on, never prose. The raw value is literally the

@@ -30,6 +30,9 @@ object AppLanguages {
             Entry("zh-CN", "中文（简体）"),
         )
 
+    /** Where [tag] stands in the list that has System default first: 0 for none and for a language not shipped. */
+    fun position(tag: String): Int = if (tag.isEmpty()) 0 else all.indexOf(match(tag)) + 1
+
     /** The entry for a tag the system reports, such as "de-DE" or "pt-PT": the exact tag, else the same language. */
     fun match(tag: String): Entry? =
         all.firstOrNull { it.tag.equals(tag, ignoreCase = true) }

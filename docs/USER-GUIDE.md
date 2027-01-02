@@ -64,7 +64,8 @@ On Android 9 a few things differ:
 
 - The phone's sound does not reach the laptop: Android can capture what it plays only from 10. Everything else about showing the phone works.
 - The first save asks for storage access (files from the laptop, captures, camera photos and recordings). If you refuse, nothing is saved; tap the save again, or allow it in Android's app settings. A file the laptop sends while another question is up, or while the laptop controls the phone, puts no question up: the laptop is told it was not saved, a notification asks for the access, and sending the file again carries on from what arrived.
-- Stats shows no thermal state, the Quick Settings tile has no second line, and the home-screen widgets need Android 12, as on 10 and 11.
+- Android 9 has no thermal status, so Stats works it out from the battery's temperature.
+- The Quick Settings tile has no second line, as on 10 and 11.
 - Android's screen capture question offers **Don't show again**. Edgepad still asks you itself before every share a laptop requests.
 
 The store build, `Edgepad-<version>-store.apk` (the one F-Droid and IzzyOnDroid serve), is the same app without the updater and without the install permissions; the store updates it.
@@ -79,7 +80,7 @@ The store build, `Edgepad-<version>-store.apk` (the one F-Droid and IzzyOnDroid 
 2. Keep Edgepad running in the laptop's tray, or on a Mac in the menu bar. On Linux the tray needs a desktop that shows StatusNotifier icons; GNOME needs the AppIndicator extension.
 3. Open Edgepad on the phone and tap the laptop. The first time, the laptop asks **Trust this phone?**; choose **Trust** there (no answer within a minute counts as no). Every paired phone is asked about once, and each one you trust is remembered; the laptop's **Security…** window lists them, each with **Forget**, and has **Forget all…**. On the phone, a laptop's **Forget** removes it from the list and deletes its pairing code; Android's own Bluetooth pairing stays, so remove that in Bluetooth settings. One phone drives the laptop at a time: a trusted phone that connects takes over from the connected one, and the phone it replaced is refused for 30 seconds, so the two do not take the laptop back and forth. After that it can reconnect with Retry.
 4. The phone remembers the laptop and reconnects when the app opens. **Disconnect** on Devices stops that until you tap the laptop again. If the link drops, the phone retries up to ten times, two seconds apart, and says so; **Stop trying** ends it early. With Stay connected on it keeps retrying while Edgepad is minimized, with a "Reconnecting to NAME…" notification. The phone stays connected to every laptop you connect, and you choose which one you control from Settings › Devices or the Switch laptop dial.
-5. **Share clipboard** starts off and **Stay connected** starts on. The phone shows both on one screen after the first successful connection, and each laptop asks about the clipboard on its first run; an install that already chose keeps its choice. With Stay connected on, a notification keeps the link while Edgepad is minimized, with a Disconnect button. With it off, file transfers may fail when you leave the app.
+5. **Share clipboard** starts off and **Stay connected** starts on. The phone shows both on one screen after the first successful connection, and each laptop asks about the clipboard on its first run; an install that already chose keeps its choice. With Stay connected on, a notification keeps the link while Edgepad is minimized, with Send copied and Disconnect buttons. With it off, file transfers may fail when you leave the app.
 
 ### Wi-Fi and USB connections
 
@@ -91,6 +92,7 @@ Bluetooth stays the default. On Windows and Linux the tray **Wi-Fi and USB conne
 | --- | --- | --- |
 | A corner ruler | slide | turns that dial: clockwise raises |
 | A corner ruler | tap | the dial's action: mute, play/pause, task view, reset zoom |
+| A corner ruler | hold still | nothing on the laptop: opens the dial's popup on the phone |
 | Anywhere else, one finger | move / tap / double-tap and move | pointer / left click / drag |
 | Anywhere else, two fingers | hold still until the line turns solid, then draw | what that shape is bound to: an action, a macro, or the pad's own focus or lock |
 | Two fingers | drag | scroll both axes |
@@ -102,6 +104,12 @@ Bluetooth stays the default. On Windows and Linux the tray **Wi-Fi and USB conne
 Out of the box, three fingers left and right switch desktops, three up opens task view, three down shows the desktop, four fingers left and right walk the app switcher (Alt stays held while the fingers are down), and tapping searches or opens notifications. Every one of those is changed under **Settings › Trackpad**.
 
 **Dragging and holding.** To drag, tap, then press again and move. Holding a finger still never presses the button. **Settings › Trackpad › One-finger hold** is **Nothing** unless you switch it to **Draw a shape**. A shape hold, with one finger or two, takes a full second.
+
+**Changing a dial.** Hold a finger still on a dial to open its popup: **Controls** picks what the dial is, **Height** sets the height of this dial alone, and **Remove** takes it off, with **Undo**. Add a removed dial again under **Settings › Dials › Corners**. Moving **Dial height** on the Dial feel page sets every dial and drops the single heights. Not on a locked trackpad or with Air mouse. While an app profile sets the dial, change it under **App profiles**. With TalkBack, use the action **Change this dial**.
+
+**Dial style.** At the top of **Settings › Dials › Corners**: **Corners**, **Vertical** (the four dials on the left and right edges), **Horizontal** (on the top and bottom edges) or **All 8** (two to a corner, which turns app profiles off). Going back to a style gives back what was there.
+
+**Navigation buttons.** **Settings › Trackpad › Display › Show navigation buttons**, off by default, keeps the phone's Back, Home and Recents bar on the trackpad.
 
 **Back and Forward.** A gesture can be set to Back or Forward, which the laptop treats as the mouse's side buttons. It works on Windows, Mac and Linux laptops running 5.3.0 or later; an older laptop does nothing with it.
 
@@ -129,6 +137,12 @@ The phone asks on its own keypad, so no keyboard app sees the digits; it never s
 
 The popup is larger than before. Its **gear** opens **Settings**, where the **Controls** page has four settings: **Icon size** (Small, Medium or Large), **Show labels** (on or off), **Controls per page** (2 to 12, 9 by default) and **Rows** (Auto, or 1 to 6). More tiles than fit on one page are split across pages, with dots under the grid.
 
+#### Typing
+
+**The keyboard opens by itself** when you click a text box on the laptop from the trackpad: the keyboard you used last, the Keyboard screen or the phone's own (Type). Close it and it stays closed until the next click on a text box. One that opened by itself also closes when your next click, on its trackpad, is not in a text box. **Keyboard settings › Open the keyboard on text boxes** turns this off; it is on by default. The laptop must be on 6.0.0; on Linux the desktop needs an accessibility bus, and an app that has not turned its accessibility on (some Qt and Chromium apps) is not noticed.
+
+**Keyboard and trackpad**, under **Keyboard settings › Shows** or the trackpad button on the keyboard's bar, puts a trackpad on the right of the keys (below them on a tablet held upright). On a screen too narrow for the chosen keyboard size it keeps the keyboard alone and says so.
+
 #### Annotate and sign
 
 **Annotate** draws on the laptop's primary display, with the phone as an absolute pen. **Sign** is the same pad without the overlay; **Save signature** copies a transparent PNG to the clipboard and saves it as `signature-yyyyMMdd-HHmmss.png` in an `Edgepad` folder, never overwriting an earlier one:
@@ -143,11 +157,11 @@ The Annotate toolbar also has the **eraser**, which removes every stroke your fi
 
 #### Capture
 
-Capture presses the laptop's own screenshot shortcut; the phone has a trackpad under the buttons to drag out the region. **Save to: Laptop | Phone** chooses where the file ends up: with Phone, the laptop sends what its own tool just saved and deletes its copy only once the phone has saved it (Pictures/Edgepad or Movies/Edgepad) with a matching SHA-256. Images over 50 MB and videos over 200 MB stay on the laptop. Unverified on real laptops.
+Capture presses the laptop's own screenshot shortcut; the phone has a trackpad under the buttons to drag out the region. **Save to: Laptop | Phone** chooses where the file ends up: with Phone, the laptop sends what its own tool just saved and deletes its copy only once the phone has saved it (Pictures/Edgepad or Movies/Edgepad) with a matching SHA-256. Images over 50 MB and videos over 200 MB stay on the laptop. On Windows 10 a region shot only reaches the clipboard, so it is sent only with Share clipboard on. Unverified on real laptops.
 
 | | Region | Whole screen | Recording |
 | --- | --- | --- | --- |
-| Windows | Win+Shift+S | PrtScn | Win+Shift+R (needs a recent Snipping Tool; unverified) |
+| Windows | Win+Shift+S | PrtScn; Windows 10: Win+PrtScn | Windows 11: Win+Shift+R; Windows 10: Win+Alt+R, the Game Bar records the window in front (unverified) |
 | Mac | Cmd+Shift+4 | Cmd+Shift+3 | Cmd+Shift+5 |
 | Linux | Print | Print | Ctrl+Shift+Alt+R on GNOME, Meta+Alt+R on KDE (unverified) |
 
@@ -177,6 +191,14 @@ When more than one player is open on the laptop, swipe the media card on the sur
 
 On a Mac, an Instagram reel or a Facebook reel or Watch page gets a card with play and pause only while that browser is in front and neither Music nor Spotify is open; not in Firefox, and the Mac cannot tell whether the video is playing.
 
+#### Send to laptop
+
+To send text without opening Edgepad, select it in any app and choose **Send to laptop** in the menu over the selection (on some phones it is behind the three dots). Edgepad shows the text and the laptop's name, and sends after you tap **Send**. It needs a connected laptop, and **Share clipboard** on, on both sides. Apps with a text menu of their own may not offer it.
+
+#### Send copied
+
+Copy text or a picture, pull down the notification shade and tap **Send copied** on Edgepad's notification. It is there while a laptop is connected and **Stay connected** is on. It sends what is on the clipboard at once to the laptop you control, also when **Share clipboard** is off on the phone; the laptop's own switch must be on. A copy marked private, such as a password from a password manager, is never sent. On a locked phone Android asks you to unlock first. **Send copied** is also a Quick Settings tile of its own.
+
 #### Clipboard history
 
 **Controls › Clipboard** lists the last copies from the laptop and from this phone, each with where it came from and how long ago; tap one to send it again. An empty list says **Nothing copied yet**. It records copies only while **Share clipboard** is on, and keeps text only, in memory only. On Windows, **Win+Alt+V** opens the same history as a panel: click or Enter pastes into the app you were in, Ctrl+Enter sends the item to the phone, and Esc closes it. The panel is also in the tray menu as **Clipboard history**. If another app owns Win+Alt+V, the tray row still opens the panel, and you can record another shortcut for it.
@@ -201,7 +223,7 @@ On a Mac, an Instagram reel or a Facebook reel or Watch page gets a card with pl
 
 #### Stats
 
-**Controls › Stats** is one page with a device dropdown listing your laptops and this phone. It shows device info, processor, graphics card, memory, download and upload speed, every disk, and the battery. **Test speed**, beside the download and upload speeds, runs a speed test against Cloudflare, only when you tap it, and writes the result under them. Turn on **System stats** in the laptop's **Integrations…** window. Readings run only while the page or an overlay is on show, and a reading a laptop cannot give shows a dash. No page shows a Wi-Fi name.
+**Controls › Stats** is one page with a device dropdown listing your laptops and this phone. It shows device info, processor, graphics card, memory, download and upload speed, every disk, and the battery. **Test speed**, beside the download and upload speeds, runs a speed test against Cloudflare, only when you tap it, and writes the result under them. Turn on **Show system stats on the phone** on the laptop, under **Integrations > Stats…**. While it is off there, the phone cannot switch its Stats or Network overlay on (one that is already on can still be switched off), and the overlay and home-screen widget say that stats are off on your laptop. The AI usage overlay, clipboard sharing and both kinds of notification switch work the same way: while the laptop has its own switch off, the phone says where to turn it on. Readings run only while the page or an overlay is on show, and a reading a laptop cannot give shows a dash. No page shows a Wi-Fi name.
 
 #### Trackpad widgets
 
@@ -243,7 +265,13 @@ In the laptop picker, **Use as Bluetooth keyboard and mouse** makes the phone a 
 
 #### Quick Settings tile
 
-Add **Edgepad** from your phone's Quick Settings edit screen. The stay-connected notification has play/pause and volume buttons.
+Add **Edgepad** from your phone's Quick Settings edit screen. Tap it to play or pause, or to open Edgepad when no laptop is connected. A second tile, **Send copied**, does what the notification's button does. A long press on either opens the remote panel.
+
+#### The connection notification and the remote panel
+
+The stay-connected notification shows three buttons when collapsed: back, play or pause, and forward, moving by your **Media layout** seconds. A player that cannot be moved in shows volume down and up beside play instead. Opened, it also has volume, mute, **Remote**, **Send copied** and **Disconnect**. The play and volume buttons work from the lock screen.
+
+**Remote** opens a panel at the bottom of the screen over whatever app is open: what plays, the media and volume buttons, a trackpad with your own gestures (drawn shapes are left to the trackpad screen), **Type text** and **Open Edgepad**. Close it with Back, a swipe down or a touch outside. A locked phone asks to unlock first, and while a laptop controls the phone the panel takes nothing from it.
 
 #### The phone as a webcam
 
@@ -324,14 +352,14 @@ What limits it: the screen being shown (a 60 Hz screen gives at most 60), the sc
 
 ### Settings
 
-Settings holds every setting. The gear on the trackpad and in Controls opens it, and the gear on the keyboard, macros, Capture, Annotate or Presenter opens that screen's own page of it; Back returns to the screen you were on. The search finds a setting by its name, page or group. **Devices**, **App profiles**, **Overlays**, **Gamepad layout** and **Developer mode** are rows of Settings itself; the rest sit on pages.
+Settings holds every setting. The gear on the trackpad and in Controls opens it, and the gear on the keyboard, macros, Capture, Annotate or Presenter opens that screen's own page of it; Back returns to the screen you were on. The search, on Settings and on each of its pages, looks through every setting: it finds one by its name, page, group or what it holds, and forgives a typing mistake in a longer word. **Devices**, **App profiles**, **Overlays**, **Gamepad layout** and **Developer mode** are rows of Settings itself; the rest sit on pages.
 
 | Group | Page | What is on it |
 | --- | --- | --- |
 | Connection | **Connection** | Reconnect automatically, Stay connected in the background (on by default), Lock laptop when the phone drops |
 | Connection | **Sharing** | Share clipboard, laptop and phone notifications, Use this phone's camera on the laptop, Control from the laptop, Flexible frame rate |
-| Trackpad and dials | **Trackpad** | One-finger hold, gestures, shapes, pointer and scroll speed, natural scrolling, black out when idle, hide media |
-| Trackpad and dials | **Dials** | Corners (with Split corners), Dial feel, Hide dials, Floating dials |
+| Trackpad and dials | **Trackpad** | One-finger hold, gestures, shapes, pointer and scroll speed, natural scrolling, black out when idle, hide media, navigation buttons |
+| Trackpad and dials | **Dials** | Corners (with Dial style), Dial feel, Hide dials, Floating dials |
 | Screens and tools | **Controls** | Icon size, labels, controls per page, rows |
 | Screens and tools | **Keyboard** | Function keys, size, key text size |
 | Screens and tools | **Macros** | Add from the laptop, layout, labels, icon size |
@@ -342,7 +370,7 @@ Settings holds every setting. The gear on the trackpad and in Controls opens it,
 | Help | **Guide & help** | Guide, Documentation, Discord, support |
 | Help | **About Edgepad** | Version, crash log, what's new, updates, What Edgepad uses, licences, source |
 
-Language is the app's 15 languages on Android 13 and later; older phones follow the system language. The Windows app follows the Windows display language, and the Mac and Linux apps follow the system language.
+Language is the app's 15 languages, on every supported Android. The Windows app follows the Windows display language, and the Mac and Linux apps follow the system language.
 
 ## How it works, in more words
 

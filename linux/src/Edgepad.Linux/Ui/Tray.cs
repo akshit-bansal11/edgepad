@@ -47,7 +47,9 @@ internal sealed record TrayHooks(
     Action ToggleWake,
     Action ToggleGuest,
     Action ToggleDropCircle,
-    Action Quit);
+    Action Quit,
+    Func<bool>? NotifyOffOnPhone = null,
+    Func<bool>? PhoneNotifyOffOnPhone = null);
 
 /// <summary>
 /// The tray icon and its menu, in the order every laptop uses: status, Update available, a problem row, then Send a file…, Macros…,
@@ -81,6 +83,8 @@ internal sealed class Tray : IDisposable
     private readonly NativeMenuItem networkRow = Toggle(LinuxStrings.Menu_Network);
     private readonly NativeMenuItem clipboardRow = Toggle(LinuxStrings.Menu_ShareClipboard);
     private readonly NativeMenuItem notifyRow = Toggle(LinuxStrings.Menu_Notifications);
+    private readonly NativeMenuItem notifyHintRow = new(CoreStrings.Hint_LaptopNotify) { IsEnabled = false, IsVisible = false };
+    private readonly NativeMenuItem phoneNotifyHintRow = new(CoreStrings.Hint_PhoneNotify) { IsEnabled = false, IsVisible = false };
     private readonly NativeMenuItem phoneNotifyRow = Toggle(LinuxStrings.Menu_PhoneNotifications);
     private readonly NativeMenuItem transferNotifyRow = Toggle(LinuxStrings.Menu_TransferNotifications);
     private readonly NativeMenuItem autostartRow = Toggle(LinuxStrings.Menu_StartAtLogin);
@@ -172,7 +176,7 @@ internal sealed class Tray : IDisposable
         menu.Add(new NativeMenuItemSeparator());
         menu.Add(Group(LinuxStrings.Menu_Group_Connections, networkRow, securityRow, qrRow, wakeRow, guestRow));
         menu.Add(integrationsGroup);
-        menu.Add(Group(LinuxStrings.Menu_Group_Settings, notifyRow, phoneNotifyRow, transferNotifyRow, autostartRow, dropCircleRow, updatesRow, docs, support, log));
+        menu.Add(Group(LinuxStrings.Menu_Group_Settings, notifyRow, notifyHintRow, phoneNotifyRow, phoneNotifyHintRow, transferNotifyRow, autostartRow, dropCircleRow, updatesRow, docs, support, log));
         menu.Add(new NativeMenuItemSeparator());
         menu.Add(exit);
 
@@ -305,6 +309,8 @@ internal sealed class Tray : IDisposable
         clipboardRow.IsChecked = hooks.ClipboardOn();
         notifyRow.IsChecked = hooks.NotifyOn();
         phoneNotifyRow.IsChecked = hooks.PhoneNotifyOn();
+        notifyHintRow.IsVisible = hooks.NotifyOffOnPhone?.Invoke() == true;
+        phoneNotifyHintRow.IsVisible = hooks.PhoneNotifyOffOnPhone?.Invoke() == true;
         transferNotifyRow.IsChecked = hooks.TransferNotifyOn();
         developerRow.IsChecked = hooks.DeveloperOn();
         autostartRow.IsChecked = hooks.AutostartOn();

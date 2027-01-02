@@ -1199,4 +1199,16 @@
   <data name="Screen_Allow" xml:space="preserve">
     <value>Telefoons dit scherm laten zien</value>
   </data>
+  <data name="Window_SoundNotPaired" xml:space="preserve">
+    <value>Koppel {0} in de Bluetooth-instellingen van Windows met deze laptop. De naam daar moet ook {0} zijn.</value>
+  </data>
+  <data name="Window_SoundFailed" xml:space="preserve">
+    <value>Het geluid van de telefoon kon niet via Bluetooth worden verbonden. Controleer of Bluetooth op beide aanstaat.</value>
+  </data>
+  <data name="Balloon_ShotNeedsClipboard" xml:space="preserve">
+    <value>Zet Klembord delen aan om dit naar je telefoon te sturen.</value>
+  </data>
+  <data name="Balloon_CameraRefused" xml:space="preserve">
+    <value>{0} gaf zijn camera niet. Zet in Edgepad op je telefoon Instellingen &gt; Delen &gt; Camera van deze telefoon op de laptop gebruiken aan en sta de camera toe als erom wordt gevraagd.</value>
+  </data>
 </root>

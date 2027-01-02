@@ -6,6 +6,7 @@ import me.akshitbansal.edgepad.protocol.ControlId
 import me.akshitbansal.edgepad.protocol.Frame
 import kotlin.math.abs
 import kotlin.math.floor
+import kotlin.math.hypot
 import kotlin.math.roundToInt
 
 /**
@@ -191,6 +192,13 @@ class Dial(
     }
 
     companion object {
+        /** Whether a finger [dx], [dy] from where it went down has left its place, so its hold is off. */
+        fun leftItsPlace(
+            dx: Float,
+            dy: Float,
+            slop: Float,
+        ): Boolean = hypot(dx, dy) > slop
+
         /** [slot] of a dial that takes its whole corner. */
         const val WHOLE = -1
 

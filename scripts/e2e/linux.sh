@@ -3,6 +3,8 @@
 #   A  pair with the released OLD_VERSION   B  upgrade to this branch, pairing survives
 #   C  fresh pairing on this branch         D  media card: phone tap flips the player's own PlaybackStatus
 # Run from the repo root. Needs env GH_TOKEN and OLD_VERSION. Every check writes one line to e2e-out/summary.txt.
+# EMU_API picks the phone's Android (default 34). Below 29 (Android 10) OLD_VERSION's phone app cannot install, so A and
+# B are recorded as SKIP and C starts from nothing.
 # A failed check never stops a later phase that can still run; the exit status is non-zero if any check is FAIL.
 set -euo pipefail
 
@@ -17,6 +19,11 @@ REPO_ROOT="$PWD"
 OLD_VERSION="${OLD_VERSION:?OLD_VERSION is required}"
 RT="${RUNNER_TEMP:-$(mktemp -d)}"
 LINK_PORT=47321
+EMU_API="${EMU_API:-34}"
+IMAGE="system-images;android-$EMU_API;google_apis;x86_64"
+OLD_RUNS=1
+[ "$EMU_API" -ge 29 ] || OLD_RUNS=0
+OLD_SKIP="OLD_VERSION's phone app needs Android 10, this emulator runs API $EMU_API"
 
 # The app gets its own home so it starts as a first run. Only the app runs with it: gradle, dotnet and the
 # emulator keep the real HOME for their caches.
@@ -167,7 +174,10 @@ add_by_address() {
     { rec FAIL "$ph-add-by-address" "Add by address not found"; return 1; }
   tap_edit "$ph-address-field" || { rec FAIL "$ph-add-by-address" "address field not found"; return 1; }
   type_address 10.0.2.2
-  tap_text "Connect" "$ph-connect" || { rec FAIL "$ph-add-by-address" "Connect button not found"; return 1; }
+  # Below Android 10 the system writes a dialog's buttons in capitals, and uiautomator reads them so.
+  local connect=Connect
+  [ "$EMU_API" -ge 29 ] || connect=CONNECT
+  tap_text "$connect" "$ph-connect" || { rec FAIL "$ph-add-by-address" "Connect button not found"; return 1; }
   rec PASS "$ph-add-by-address"
 }
 
@@ -263,6 +273,8 @@ finish() {
   if command -v adb >/dev/null 2>&1; then
     adb logcat -d -b crash >"$OUT/logcat-crash.txt" 2>&1
     adb logcat -d '*:E' >"$OUT/logcat-errors.txt" 2>&1
+    # What the app said, warnings and causes included: a failed link is explained nowhere else.
+    adb logcat -d | grep -E 'TcpTransport|LaptopLink|LaptopConnections|Edgepad|edgepad|AndroidRuntime' >"$OUT/logcat-app.txt"
     adb emu kill >/dev/null 2>&1
   fi
   [ -f "$REPO_ROOT/emulator.log" ] && cp "$REPO_ROOT/emulator.log" "$OUT/emulator.log"
@@ -310,8 +322,8 @@ if [ -e /dev/kvm ]; then
   # In the background, so the system image downloads and the phone boots while the apps build.
   (
     yes | "$sdk/sdkmanager" --licenses >/dev/null 2>&1 || true
-    "$sdk/sdkmanager" --install "emulator" "platform-tools" "system-images;android-34;google_apis;x86_64" >/dev/null &&
-      echo no | "$sdk/avdmanager" create avd -n e2e -k "system-images;android-34;google_apis;x86_64" -d pixel_5 >/dev/null &&
+    "$sdk/sdkmanager" --install "emulator" "platform-tools" "$IMAGE" >/dev/null &&
+      echo no | "$sdk/avdmanager" create avd -n e2e -k "$IMAGE" -d pixel_5 >/dev/null &&
       { nohup "$ANDROID_HOME/emulator/emulator" -avd e2e -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect \
         -no-snapshot >"$REPO_ROOT/emulator.log" 2>&1 & }
   ) >"$OUT/emulator-setup.txt" 2>&1 &
@@ -340,7 +352,7 @@ fi
 # The old phone app is built from its tag, not taken from the release: only an APK signed with this runner's debug key
 # can be upgraded to the new one with its data kept.
 PHONE_A_APK="$APK"
-if [ "$OLD_PROTOCOL" != "$NEW_PROTOCOL" ]; then
+if [ "$OLD_RUNS" = 1 ] && [ "$OLD_PROTOCOL" != "$NEW_PROTOCOL" ]; then
   PHONE_A_APK="$RT/oldsrc/android/app/build/outputs/apk/debug/app-debug.apk"
   if git fetch --depth 1 origin "refs/tags/v$OLD_VERSION" >"$OUT/build-old-apk.txt" 2>&1 &&
     git worktree add --detach "$RT/oldsrc" FETCH_HEAD >>"$OUT/build-old-apk.txt" 2>&1 &&
@@ -358,7 +370,9 @@ fi
 OLD_BIN=""
 ASSET="Edgepad-$OLD_VERSION-linux-x64.tar.gz"
 mkdir -p "$RT/old"
-if gh release download "v$OLD_VERSION" -R akshit-bansal11/edgepad -p "$ASSET" -D "$RT/old" >/dev/null 2>&1 &&
+if [ "$OLD_RUNS" = 0 ]; then
+  rec SKIP download-old "$OLD_SKIP"
+elif gh release download "v$OLD_VERSION" -R akshit-bansal11/edgepad -p "$ASSET" -D "$RT/old" >/dev/null 2>&1 &&
   tar -xzf "$RT/old/$ASSET" -C "$RT/old" && [ -x "$RT/old/edgepad-$OLD_VERSION/edgepad" ]; then
   OLD_BIN="$RT/old/edgepad-$OLD_VERSION/edgepad"
   HAVE_OLD=1
@@ -478,6 +492,8 @@ if [ "$HAVE_OLD" = 1 ] && [ "$HAVE_PHONE" = 1 ] && [ -n "$PHONE_A_APK" ]; then
   fi
   copy_config_redacted "$OUT/config-before"
   stop_app
+elif [ "$OLD_RUNS" = 0 ]; then
+  skip_phases "$OLD_SKIP" a-listener a-add-by-address a-pair-code a-paired a-connected a-old-store
 else
   skip_phases "needs the old release and the emulator" a-listener a-add-by-address a-pair-code a-paired a-connected \
     a-old-store
@@ -556,6 +572,8 @@ elif [ -n "$A_ID" ] && [ "$HAVE_NEW" = 1 ]; then
   fi
   copy_config_redacted "$OUT/config-after"
   stop_app
+elif [ "$OLD_RUNS" = 0 ]; then
+  skip_phases "$OLD_SKIP" b-migrated b-connected b-no-refusal b-store b-device-id
 else
   skip_phases "phase A did not pair, or the new build is missing" \
     b-migrated b-connected b-no-refusal b-store b-device-id
@@ -582,6 +600,49 @@ elif [ "$HAVE_NEW" = 1 ] && [ "$HAVE_PHONE" = 1 ]; then
   fi
 else
   skip_phases "needs the new build and the emulator" c-add-by-address c-pair-code c-paired c-connected
+fi
+
+# ---- controls ----
+# The panel lies inside the screen: its window touches neither side.
+panel_inside() { # <check>
+  local w x1 x2
+  read -r w _ <<<"$(phone_screen_size)"
+  if ! wait_until 10 node_shown Controls; then
+    diag "$1"
+    rec FAIL "$1" "Controls is not open"
+    return 1
+  fi
+  read -r x1 _ x2 _ <<<"$(dump | sed 's/<node /\n<node /g' | sed -nE 's/.*bounds="\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\]".*/\1 \2 \3 \4/p' | head -1)"
+  if [ "$x1" -gt 0 ] && [ "$x2" -lt "$w" ]; then rec PASS "$1"; else
+    diag "$1"
+    rec FAIL "$1" "the panel spans $x1-$x2 of a screen $w wide"
+  fi
+}
+node_shown() { node_bounds "$1" | grep -q .; }
+
+if [ "$C_OK" = 1 ]; then
+  adb shell settings put system accelerometer_rotation 0
+  adb shell settings put system user_rotation 0
+  sleep 2
+  read -r X1 Y1 X2 _ <<<"$(surface_bounds)"
+  DPI="$(adb shell wm density | tr -d '\r' | sed -nE 's/.*: ([0-9]+).*/\1/p' | tail -1)"
+  # Controls is the first of the four buttons along the top: 72 dp left of the middle, 60 dp down.
+  adb shell input tap $(((X1 + X2) / 2 - 72 * DPI / 160)) $((Y1 + 60 * DPI / 160))
+  for screen in Keyboard Gamepad; do
+    name="$(echo "$screen" | tr 'A-Z' 'a-z')"
+    if ! tap_text "$screen" "controls-$name"; then
+      rec FAIL "controls-back-$name" "no $screen tile"
+      break
+    fi
+    sleep 4
+    adb shell input keyevent 4
+    sleep 4
+    panel_inside "controls-back-$name" || break
+  done
+  adb shell input keyevent 4
+  sleep 2
+else
+  skip_phases "phase C did not pair" controls-back-keyboard controls-back-gamepad
 fi
 
 # ---- 10. media ----
@@ -613,15 +674,23 @@ if [ "$C_OK" = 1 ]; then
       rec SKIP media-tap-play "no surface"
     else
       rec PASS media-card-visible
+      # Below Android 10 uiautomator ends a full-screen app where the hidden navigation bar would start, while the app
+      # draws, and takes touches, to the foot of the screen.
+      [ "$EMU_API" -ge 29 ] || read -r _ Y2 <<<"$(phone_screen_size)"
       TX=$(((X1 + X2) / 2))
       TY=$((Y1 + (Y2 - Y1) * 9 / 10))
       adb shell input tap "$TX" "$TY"
       if wait_until 5 paused; then rec PASS media-tap-pause; else
         rec FAIL media-tap-pause "status not Paused after the tap at $TX,$TY (surface $X1,$Y1-$X2,$Y2)"
       fi
-      adb shell input tap "$TX" "$TY"
-      if wait_until 5 playing; then rec PASS media-tap-play; else
-        rec FAIL media-tap-play "status did not become Playing after the second tap"
+      # Playing all along would say nothing about a second tap.
+      if ! paused; then
+        rec SKIP media-tap-play "the first tap did not pause"
+      else
+        adb shell input tap "$TX" "$TY"
+        if wait_until 5 playing; then rec PASS media-tap-play; else
+          rec FAIL media-tap-play "status did not become Playing after the second tap"
+        fi
       fi
     fi
   else

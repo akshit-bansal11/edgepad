@@ -28,6 +28,7 @@ import me.akshitbansal.edgepad.protocol.ActionId
 import me.akshitbansal.edgepad.protocol.DeviceOs
 import me.akshitbansal.edgepad.protocol.Frame
 import me.akshitbansal.edgepad.setStateDescriptionCompat
+import me.akshitbansal.edgepad.surface.TrackpadRecognizer
 
 private const val CODE_SPACE = 0x20
 private const val CODE_LEFT = 0x25
@@ -66,6 +67,10 @@ object KeyboardScreen {
         onKey: (code: Int, down: Boolean) -> Unit,
         onAction: (ActionId) -> Unit,
         onSettings: () -> Unit,
+        // The trackpad beside the keys, or null for the keyboard alone.
+        pad: TrackpadRecognizer?,
+        onSwitchPad: () -> Unit,
+        onTypeText: () -> Unit,
         send: (Frame) -> Unit,
         onBack: () -> Unit,
     ): View {
@@ -83,7 +88,15 @@ object KeyboardScreen {
                     } else {
                         null
                     },
-                    ui.icon(Glyph.Shape.KEYBOARD, typeText) { askText(ui.context, this, send) },
+                    ui.icon(
+                        Glyph.Shape.TRACKPAD,
+                        ui.string(if (pad == null) R.string.keyboard_layout_pad else R.string.keyboard_layout_only),
+                        onSwitchPad,
+                    ),
+                    ui.icon(Glyph.Shape.KEYBOARD, typeText) {
+                        onTypeText()
+                        askText(ui.context, this, send)
+                    },
                     ui.icon(Glyph.Shape.GEAR, ui.string(R.string.settings_title), onSettings),
                 )
             addView(
@@ -94,7 +107,22 @@ object KeyboardScreen {
                     backLabel = ui.string(R.string.back_to_surface),
                 ),
             )
-            addView(keyboard, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+            val body =
+                if (pad == null) {
+                    keyboard
+                } else {
+                    val touch =
+                        padView(ui.context, pad).apply {
+                            background =
+                                ui.rounded(ui.palette.card, Space.CARD_RADIUS).apply {
+                                    setStroke(ui.dp(Space.HAIR), ui.palette.dim)
+                                }
+                            contentDescription = ui.string(R.string.guide_art_trackpad)
+                        }
+                    val note = ui.secondary(ui.string(R.string.keyboard_pad_narrow))
+                    padSplitView(ui.context, keyboard, touch, note, layoutFor(size).width, ui.dp(Space.S))
+                }
+            addView(body, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
         }
     }
 

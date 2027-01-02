@@ -156,4 +156,10 @@ Scan alleen een code die je op je eigen laptop zag verschijnen.</value>
   <data name="Approval_OutsideSandbox" xml:space="preserve">
     <value>Vraagt om buiten de sandbox te worden uitgevoerd</value>
   </data>
+  <data name="Hint_LaptopNotify" xml:space="preserve">
+    <value>Zet het ook aan in Edgepad op je telefoon: Instellingen &gt; Delen &gt; Laptopmeldingen tonen</value>
+  </data>
+  <data name="Hint_PhoneNotify" xml:space="preserve">
+    <value>Zet het ook aan in Edgepad op je telefoon: Instellingen &gt; Delen &gt; Telefoonmeldingen naar laptop sturen</value>
+  </data>
 </root>

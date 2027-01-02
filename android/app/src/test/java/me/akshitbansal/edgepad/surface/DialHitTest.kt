@@ -16,7 +16,8 @@ class DialHitTest {
         onControl: Boolean = false,
     ): Int {
         val centres = floatArrayOf(perimeter.lengthAt(0.5f), perimeter.lengthAt(0.5f) + 220f)
-        return DialHit.pick(perimeter, centres[0] + off, inward, centres, own, wide, onControl) { _, _ -> 100f }
+        val area = if (onControl) own else wide
+        return DialHit.pick(perimeter, centres[0] + off, inward, centres, listOf(area, area)) { _, _ -> 100f }
     }
 
     @Test
@@ -34,6 +35,15 @@ class DialHitTest {
             assertEquals(-1, pick(perimeter, -121f, 50f))
             assertEquals(-1, pick(perimeter, 0f, 121f))
         }
+    }
+
+    @Test
+    fun eachDialTakesATouchAsDeepAsItsOwnHeight() {
+        val centres = floatArrayOf(upright.lengthAt(0f), upright.lengthAt(1f))
+        val areas = listOf(DialHit.own(40f, 1f), DialHit.own(120f, 1f))
+        val at = { i: Int -> DialHit.pick(upright, centres[i], 80f, centres, areas) { _, _ -> 100f } }
+        assertEquals(-1, at(0))
+        assertEquals(1, at(1))
     }
 
     @Test

@@ -1,8 +1,10 @@
 package me.akshitbansal.edgepad
 
 import android.app.PendingIntent
+import android.app.UiModeManager
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.res.Configuration
 import android.graphics.Rect
 import android.graphics.RectF
@@ -20,6 +22,8 @@ import android.view.WindowManager
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityNodeProvider
+import me.akshitbansal.edgepad.link.PhoneStatsFormat
+import me.akshitbansal.edgepad.link.ThermalLevel
 import java.util.WeakHashMap
 
 // The few places where Android 9 (minSdk 28) has no API that a later Android added. Each one keeps the
@@ -293,6 +297,19 @@ private fun legacyBarsAndCutout(insets: WindowInsets): Rect =
         maxOf(insets.systemWindowInsetBottom, insets.displayCutout?.safeInsetBottom ?: 0),
     )
 
+/** The navigation bar's room alone, as it stands: 0 while it is hidden. */
+fun WindowInsets.navigationBar(): Rect =
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+        val bar = getInsets(WindowInsets.Type.navigationBars())
+        Rect(bar.left, bar.top, bar.right, bar.bottom)
+    } else {
+        legacyNavigationBar(this)
+    }
+
+@Suppress("DEPRECATION")
+private fun legacyNavigationBar(insets: WindowInsets): Rect =
+    Rect(insets.systemWindowInsetLeft, 0, insets.systemWindowInsetRight, insets.systemWindowInsetBottom)
+
 /** The keyboard's height from Android 11; before that the insets carry no IME type, so this reads 0. */
 fun WindowInsets.imeBottom(): Int =
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) getInsets(WindowInsets.Type.ime()).bottom else 0
@@ -373,6 +390,28 @@ val alwaysInCutout: Int
             WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
         }
 
+/**
+ * Hides the bars before Android 11, or only the status bar with [keepNavigation]. The flags are kept alongside the
+ * light-bar ones the appearance sets. No layout-stable flag: with it the window insets keep the hidden bars at full
+ * size, where Android 11 reports 0 for a hidden bar, and pages padded by the bars kept a blank band where a bar would
+ * be. The flags add up on the window, so the one that hides navigation is taken off again where the bar stays.
+ */
+@Suppress("DEPRECATION")
+fun Window.hideLegacyBars(keepNavigation: Boolean) {
+    val hidden =
+        decorView.systemUiVisibility or
+            View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or
+            View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION or
+            View.SYSTEM_UI_FLAG_FULLSCREEN or
+            View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+    decorView.systemUiVisibility =
+        if (keepNavigation) {
+            hidden and View.SYSTEM_UI_FLAG_HIDE_NAVIGATION.inv()
+        } else {
+            hidden or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+        }
+}
+
 /** Light or dark system bar icons on Android 10, where [WindowInsetsController] does not exist yet. */
 @Suppress("DEPRECATION")
 fun Window.setLegacyBarAppearance(dark: Boolean) {
@@ -382,16 +421,40 @@ fun Window.setLegacyBarAppearance(dark: Boolean) {
 }
 
 /**
- * Before Android 12 there is no per-app night mode ([android.app.UiModeManager.setApplicationNightMode] is
- * 31), so the stored Theme choice is applied to the activity's own resources as a configuration override
- * instead. The system applies it itself from 12, where this hands the context back untouched.
+ * The choices the system cannot keep for the app on this Android, as a configuration override on the activity's own
+ * resources: the Theme before 12, which has no per-app night mode ([android.app.UiModeManager.setApplicationNightMode]
+ * is 31), and the language before 13 ([AppLanguage]). With neither to apply, this context untouched.
  */
-fun Context.withAppTheme(): Context {
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) return this
-    return when (Settings(this).theme) {
-        Settings.Theme.DARK -> withNight(true)
-        Settings.Theme.LIGHT -> withNight(false)
-        else -> this
+fun Context.withAppLook(): Context {
+    val theme = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) null else Settings(this).theme
+    val themed =
+        when (theme) {
+            Settings.Theme.DARK -> withNight(true)
+            Settings.Theme.LIGHT -> withNight(false)
+            else -> null
+        }
+    if (AppLanguage.tag.isEmpty()) return themed ?: this
+    // One override for both: a second one made over the first would not keep its night mode.
+    if (themed == null || themed === this) return createConfigurationContext(AppLanguage.override())
+    val config = Configuration(themed.resources.configuration)
+    AppLanguage.apply(config)
+    return createConfigurationContext(config)
+}
+
+/**
+ * Whether the phone itself is dark, for what sits on its home screen. From 12 the app's Light or Dark choice covers the
+ * whole process, so the system is asked; on a schedule it does not say which it is showing, and this context's is used.
+ */
+fun Context.phoneIsDark(): Boolean {
+    val own =
+        resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return own
+    val chosen = Settings(this).theme
+    if (chosen != Settings.Theme.DARK && chosen != Settings.Theme.LIGHT) return own
+    return when (getSystemService(UiModeManager::class.java)?.nightMode) {
+        UiModeManager.MODE_NIGHT_YES -> true
+        UiModeManager.MODE_NIGHT_NO -> false
+        else -> own
     }
 }
 
@@ -419,11 +482,18 @@ fun View.excludeSystemGestures(rects: List<Rect>) {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) systemGestureExclusionRects = rects
 }
 
-/** Whether the phone says it is warm enough to go easy; Android 9 does not say. */
-val PowerManager.isWarm: Boolean
-    get() =
-        Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
-            currentThermalStatus >= PowerManager.THERMAL_STATUS_MODERATE
+/** Whether the phone is warm enough to go easy: its own word, and on Android 9 the battery's temperature. */
+val Context.isWarm: Boolean
+    get() {
+        val level =
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                getSystemService(PowerManager::class.java)?.let { PhoneStatsFormat.thermalOf(it.currentThermalStatus) }
+            } else {
+                // The sticky intent: nothing is registered by asking for it.
+                registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))?.let(PhoneStatsFormat::thermalOf)
+            }
+        return level != null && level != ThermalLevel.UNKNOWN && level >= ThermalLevel.MODERATE
+    }
 
 /** [MediaCodecInfo.isHardwareAccelerated] is Android 10; before it Android's own software codecs go by these names. */
 val MediaCodecInfo.inHardware: Boolean

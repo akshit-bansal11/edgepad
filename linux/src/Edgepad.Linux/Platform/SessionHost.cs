@@ -249,6 +249,11 @@ internal sealed partial class SessionHost(
     /// <summary>Queues files for the connected phone; false when none is connected. The batch shows on <see cref="LinuxTransfers.Feed"/>.</summary>
     public bool Enqueue(IReadOnlyList<string> paths) => Live()?.Enqueue(paths) == true;
 
+    /// <summary>The connected phone's own notification switches are off, as far as it has said.</summary>
+    public bool NotifyOffOnPhone => Live()?.NotifyOffOnPhone == true;
+
+    public bool PhoneNotifyOffOnPhone => Live()?.PhoneNotifyOffOnPhone == true;
+
     /// <summary>Holds the file moving in this direction; false when none moves or it is held.</summary>
     public bool PauseTransfer(bool sending) => Live()?.PauseTransfer(sending) == true;
 

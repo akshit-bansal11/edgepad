@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- The 4 x 1 Stats overlay widget (widget/OverlayWidgetProvider.kt). -->
-<!-- The preview and target-cell attributes are Android 12's: xml-v31 has them, and the widget itself is turned off below Android 12 (see the manifest). -->
+<!-- The preview and target-cell attributes are Android 12's: xml-v31 has them. -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
   android:configure="me.akshitbansal.edgepad.widget.OverlayWidgetConfigure"
   android:initialLayout="@layout/widget_overlay"

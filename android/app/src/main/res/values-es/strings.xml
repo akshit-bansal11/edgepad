@@ -66,7 +66,7 @@
   <string name="link_not_paired">La laptop no reconoció este teléfono. Toca Vincular de nuevo en su fila para vincularlos con un código nuevo.</string>
   <string name="link_not_this_laptop">Un dispositivo respondió como si fuera esta laptop, pero no pudo demostrarlo. Comprueba que el teléfono esté en la red correcta.</string>
   <string name="link_pairing_failed">La vinculación no se completó: el código no se escribió en la laptop a tiempo, o se escribió mal. Toca la laptop para intentarlo de nuevo con un código nuevo.</string>
-  <string name="link_pairing_locked">La laptop está vinculando otro teléfono o pausó la vinculación por códigos incorrectos. Inténtalo de nuevo en unos minutos.</string>
+  <string name="link_pairing_locked">La vinculación está en pausa en la laptop durante unos minutos. Ocurre tras una vinculación sin terminar, tras un código incorrecto o mientras se vincula otro teléfono. Espera e inténtalo de nuevo, o cierra Edgepad en la laptop y vuelve a abrirlo.</string>
   <!-- The laptop's lock-out runs from 30 s to an hour: under a minute in seconds, else whole minutes rounded up. -->
   <plurals name="link_pin_locked_seconds">
     <item quantity="one">Demasiados PIN incorrectos. Inténtalo de nuevo en %1$d segundo.</item>
@@ -142,7 +142,7 @@
   <string name="link_notice_text">Toca para abrir Edgepad.</string>
   <string name="link_notice_text_clipboard">Toca para abrir Edgepad. Con el portapapeles compartido activado, también se envía lo que copiaste.</string>
   <string name="clipboard_share">Compartir portapapeles</string>
-  <string name="clipboard_share_caption">Copia en uno y pega en el otro: texto e imágenes. Para enviar desde este teléfono, copia y vuelve a Edgepad.</string>
+  <string name="clipboard_share_caption">Copia en uno y pega en el otro: texto e imágenes. Para enviar desde este teléfono, copia y vuelve a Edgepad o toca Enviar lo copiado en su notificación.</string>
   <string name="sharing_title">Antes de empezar</string>
   <string name="sharing_body">Compartir portapapeles está desactivado y mantener la conexión está activado. Puedes cambiarlos más tarde en Configuración.</string>
   <string name="sharing_continue">Empezar</string>
@@ -151,7 +151,6 @@
   <string name="corner_bottom_right">Abajo a la derecha</string>
   <string name="corner_bottom_left">Abajo a la izquierda</string>
   <string name="corner_off">Desactivada</string>
-  <string name="corner_split">Esquinas divididas</string>
   <string name="corner_edge_left">izquierda</string>
   <string name="corner_edge_top">arriba</string>
   <string name="corner_edge_right">derecha</string>
@@ -226,6 +225,7 @@
   <string name="dial_preview_description">Vista previa de una regla de esquina con el tamaño elegido</string>
   <string name="keyboard_text_size">Tamaño del texto del teclado</string>
   <string name="control_color">Color de los controles</string>
+  <string name="colour_unreadable">Apenas se ve sobre este fondo, así que se usa el color automático.</string>
   <string name="control_color_auto">Automático</string>
   <string name="control_color_custom">Personalizado</string>
   <string name="background">Fondo</string>
@@ -295,12 +295,13 @@
   <string name="settings_surface">Superficie</string>
   <string name="settings_controls">Color de los controles</string>
   <string name="settings_system">Configuración</string>
+  <string name="settings_all">Todos los ajustes</string>
   <string name="updates_title">Actualizaciones</string>
   <string name="updates_notice_text">Toca para terminar de actualizar Edgepad</string>
   <string name="updates_auto">Buscar actualizaciones a diario</string>
   <string name="updates_checking">Comprobando…</string>
   <string name="updates_failed">No se pudo acceder a GitHub</string>
-  <string name="updates_problem">Error al actualizar</string>
+  <string name="updates_problem">Error al actualizar. Toca para ver por qué.</string>
   <string name="updates_release_page">Página de la versión</string>
   <string name="updates_open_settings">Abrir configuración de Android</string>
   <string name="updates_try_again">Reintentar</string>
@@ -653,7 +654,6 @@
   </plurals>
   <string name="notify_channel">Notificaciones del portátil</string>
   <string name="notify_setting">Mostrar notificaciones del portátil</string>
-  <string name="notify_setting_hint">Las notificaciones del portátil necesitan el mismo interruptor activado en el menú de Edgepad del portátil.</string>
   <string name="notify_blocked">Android está bloqueando las notificaciones. Toca para permitirlas.</string>
   <string name="phone_notify_setting">Enviar notificaciones del teléfono al portátil</string>
   <string name="phone_notify_access">Edgepad necesita acceso a las notificaciones; si Android lo bloquea, toca ⋮ en la información de la app de Edgepad y elige Permitir ajustes restringidos.</string>
@@ -663,7 +663,7 @@
   <string name="whats_new_title">Novedades</string>
   <string name="whats_new_done">Cerrar</string>
   <string name="whats_new_600_screens">Ve la pantalla de tu laptop en el teléfono, o la de tu teléfono en una laptop con Windows.</string>
-  <string name="whats_new_600_webcam">Usa tu teléfono como cámara web en Windows 11.</string>
+  <string name="whats_new_600_webcam">Usa tu teléfono como cámara web en Windows 10/11.</string>
   <string name="whats_new_600_gamepads">Dos teléfonos pueden ser dos mandos en Windows y Linux.</string>
   <string name="whats_new_600_transfers">Los archivos se transfieren más rápido por Wi-Fi y USB.</string>
   <string name="whats_new_600_settings">Todos los ajustes están en un solo lugar, con buscador.</string>
@@ -698,6 +698,7 @@
   <string name="camera_denied">El acceso a la cámara está desactivado para Edgepad. Permítelo en los ajustes de Android o escribe el código.</string>
   <string name="clipboard_too_large">El texto copiado pesa más de %1$d MB, así que no se envió.</string>
   <string name="display_share_no_sound">El sonido de este teléfono necesita Android 10.</string>
+  <string name="display_share_bluetooth_sound">En Android 9 el sonido llega por Bluetooth. Empareja este teléfono con el portátil en la configuración de Bluetooth.</string>
   <string name="save_access_refused">Permite el acceso al almacenamiento para guardar archivos en Android 9.</string>
   <string name="uses_perm_storage_title">Almacenamiento (Android 9)</string>
   <string name="uses_perm_storage_body">Guarda lo que envía la laptop, capturas, fotos y grabaciones en Downloads, Pictures y Movies. Se pide al guardar por primera vez; Android 10 y posteriores no necesitan permiso.</string>

@@ -24,6 +24,7 @@ class ControlConsentTest {
             Consent.SHARING_QUESTIONS to "MainActivityNavigation.kt",
             Consent.CONTROL_SHEET to "MainActivitySettingControls.kt",
             Consent.SHARE_SEND to "ShareActivity.kt",
+            Consent.REMOTE to "RemoteActivity.kt",
             Consent.SETTING to "MainActivitySettingControls.kt",
         )
 
@@ -113,6 +114,17 @@ class ControlConsentTest {
         assertTrue("if (isTopResumedActivity) openBrightnessPage()" in activity)
         assertTrue("if (onTop) openBrightnessPage()" in activity)
         assertEquals(3, Regex("""openBrightnessPage\(\)""").findAll(activity).count())
+    }
+
+    // A setting found from a screen's own page is the same guarded control as on Settings.
+    @Test
+    fun everyPagesSearchBuildsItsResultsThroughTheGuard() {
+        val pages = source("MainActivitySettings.kt")
+        assertTrue("built.getOrPut(def) { settingView(def, hooks) }" in pages)
+        assertTrue("settingsSearch(screenOf(page))" in pages)
+        assertTrue("search = settingsSearch(Screen.SETTINGS)" in pages)
+        // One field for all of them, a text field, which is all the laptop's typing may reach beside a setting.
+        assertTrue("val field = searchField(ui," in source("screens/SettingsScreen.kt"))
     }
 
     private fun source(path: String): String = File("src/main/java/me/akshitbansal/edgepad/$path").readText()

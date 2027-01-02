@@ -87,7 +87,8 @@ public sealed class WindowsIntegrationsTests : IDisposable
         var link = integrations.Attach(_ => { }, Blobs());
         Assert.NotNull(link);
         Assert.Equal([Feature.Stats, Feature.NetInfo], link.Host.Features());
-        Assert.Empty(link.Host.Unavailable());
+        // Stats is on; the AI tools are off, which the phone is told.
+        Assert.Equal([$"{Feature.Claude}:{UnavailableReason.Off}", $"{Feature.Codex}:{UnavailableReason.Off}"], link.Host.Unavailable());
         Assert.Null(link.Broker);
         link.Dispose();
         link.Dispose();

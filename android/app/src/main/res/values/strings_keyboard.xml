@@ -2,6 +2,7 @@
 <resources>
   <string name="keyboard_title">Keyboard</string>
   <string name="keyboard_type_text">Type text</string>
+  <string name="keyboard_type_hint">For example: see you at 5</string>
   <string name="keyboard_type_send">Type</string>
   <string name="keyboard_dictate">Speak</string>
   <!-- The back links: the macros go back to the surface, the keyboard to Controls. -->
@@ -14,4 +15,10 @@
   <string name="keyboard_with_fn">Media keys first</string>
   <string name="keyboard_direct">F-keys first</string>
   <!-- Read through Ui.string, which formats even with no arguments, so a percent sign stays doubled. -->
+  <string name="keyboard_shows">Shows</string>
+  <string name="keyboard_layout_only">Keyboard only</string>
+  <string name="keyboard_layout_pad">Keyboard and trackpad</string>
+  <string name="keyboard_pad_narrow">Too narrow for a trackpad beside this keyboard. Choose a smaller layout.</string>
+  <string name="textbox_setting">Open the keyboard on text boxes</string>
+  <string name="textbox_note">A click on a text box on the laptop opens your keyboard here.</string>
 </resources>

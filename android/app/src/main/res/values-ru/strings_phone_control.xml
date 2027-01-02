@@ -7,4 +7,8 @@
   <string name="phone_control_open">Открыть специальные возможности</string>
   <string name="phone_control_reach">Тот, кто пользуется ноутбуком, может делать на этом телефоне то же, что и вы, пока показывается экран.</string>
   <string name="phone_control_next">Заработает со следующей демонстрации.</string>
+  <string name="laptop_keyboard">Клавиатура ноутбука</string>
+  <string name="laptop_keyboard_about">Для Enter, Tab и паролей. Android попросит включить её.</string>
+  <string name="laptop_keyboard_typing">Ввод с ноутбука</string>
+  <string name="laptop_keyboard_switch">Сменить клавиатуру</string>
 </resources>

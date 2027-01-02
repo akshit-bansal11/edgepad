@@ -2,6 +2,7 @@
 <resources>
   <string name="keyboard_title">कीबोर्ड</string>
   <string name="keyboard_type_text">टेक्स्ट लिखें</string>
+  <string name="keyboard_type_hint">उदाहरण: 5 बजे मिलते हैं</string>
   <string name="keyboard_type_send">भेजें</string>
   <string name="keyboard_dictate">बोलें</string>
   <!-- The back links: the macros go back to the surface, the keyboard to Controls. -->
@@ -14,4 +15,10 @@
   <string name="keyboard_with_fn">पहले मीडिया कुंजियाँ</string>
   <string name="keyboard_direct">पहले F कुंजियाँ</string>
   <!-- Read through Ui.string, which formats even with no arguments, so a percent sign stays doubled. -->
+  <string name="keyboard_shows">क्या दिखे</string>
+  <string name="keyboard_layout_only">सिर्फ़ कीबोर्ड</string>
+  <string name="keyboard_layout_pad">कीबोर्ड और ट्रैकपैड</string>
+  <string name="keyboard_pad_narrow">इस कीबोर्ड के साथ ट्रैकपैड के लिए जगह कम है। छोटा लेआउट चुनें।</string>
+  <string name="textbox_setting">टेक्स्ट बॉक्स पर कीबोर्ड खोलें</string>
+  <string name="textbox_note">लैपटॉप के टेक्स्ट बॉक्स पर क्लिक करते ही आपका कीबोर्ड यहाँ खुलता है।</string>
 </resources>

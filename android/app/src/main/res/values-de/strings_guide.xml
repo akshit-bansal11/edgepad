@@ -64,7 +64,7 @@
     <item>Tippen für Rechtsklick. Wischen zum Scrollen. Spreizen zum Zoomen.</item>
     <item>Drei Finger seitwärts für Desktops, nach oben für die Aufgabenansicht, nach unten für den Desktop. Vier Finger seitwärts durch die offenen Apps. Tippen öffnet Suche oder Benachrichtigungen.</item>
     <item>An einer Skala entlangwischen, im Uhrzeigersinn erhöht. Tippen schaltet stumm, startet die Wiedergabe, setzt den Zoom zurück oder öffnet die Aufgabenansicht.</item>
-    <item>Einstellungen › Regler › Ecken wählt jeden Regler aus und kann jede Ecke in zwei Regler teilen, einen an jeder Kante. Reglergefühl stellt Empfindlichkeit, Größe und Haptik ein. Touchpad belegt den Rest neu.</item>
+    <item>Einstellungen › Regler › Ecken wählt jeden Regler aus und kann jede Ecke in zwei Regler teilen, einen an jeder Kante. Reglergefühl stellt Empfindlichkeit, Größe und Haptik ein. Touchpad belegt den Rest neu. Die Anordnung legt die Regler in die Ecken, vertikal, horizontal oder als alle 8. Halte einen Regler, um ihn zu ändern.</item>
   </string-array>
 
   <string name="guide_keyboard_kicker">5 · Tastatur</string>
@@ -74,12 +74,16 @@
     <item>Tippen</item>
     <item>Sondertasten</item>
     <item>Schließen</item>
+    <item>Touchpad</item>
+    <item>Von selbst</item>
   </string-array>
   <string-array name="guide_keyboard_values">
     <item>Das Steuerungssymbol oben auf der Steuerfläche, dann Tastatur. Sie öffnet sich im Querformat.</item>
     <item>Jede Taste geht direkt an den Laptop. Die obere Reihe tut, was darauf steht; halte Fn für F1 bis F12 (in den Tastatureinstellungen änderbar).</item>
     <item>Halte Strg, Alt, Umschalt oder Fn, während du eine Taste drückst, oder tippe eine an, damit sie für die nächste Taste gilt. Nochmal tippen hebt sie auf.</item>
     <item>Der Zurück-Pfeil oben oder die Zurück-Geste des Systems.</item>
+    <item>Die Touchpad-Taste oben legt ein Touchpad neben die Tasten und nimmt es wieder weg.</item>
+    <item>Ein Klick in ein Textfeld auf dem Laptop öffnet die zuletzt benutzte Tastatur (abschaltbar in den Tastatureinstellungen).</item>
   </string-array>
 
   <string name="guide_gamepad_kicker">6 · Gamepad</string>
@@ -111,7 +115,7 @@
     <item>Koppel den Laptop in den Bluetooth-Einstellungen dieses Handys und tippe ihn dann unter Geräte an.</item>
     <item>Schalte im Edgepad-Menü des Laptops „WLAN- und USB-Verbindungen“ ein (auf einem Mac „WLAN-Verbindungen“). Für USB schalte am Handy außerdem USB-Tethering ein.</item>
     <item>Beim ersten Mal fragt der Laptop, ob er diesem Handy vertrauen soll: Wähle dort „Vertrauen“. Wird eine PIN verlangt, gib sie hier ein.</item>
-    <item>Seit Android 10 darf nur die App im Vordergrund die Zwischenablage lesen. Eine Kopie aus einer anderen App kommt deshalb erst auf dem Laptop an, wenn du zu Edgepad zurückwechselst. Oder nutze Teilen und dann Edgepad, um Text oder ein Bild sofort zu senden.</item>
+    <item>Seit Android 10 darf nur die App im Vordergrund die Zwischenablage lesen. Eine Kopie aus einer anderen App kommt deshalb erst auf dem Laptop an, wenn du zu Edgepad zurückwechselst. Oder nutze Teilen und dann Edgepad, um Text oder ein Bild sofort zu senden. Du kannst auch irgendwo Text markieren und im Menü „An Laptop senden“ wählen. Oder kopiere und tippe in der Edgepad-Benachrichtigung auf „Kopiertes senden“. „Fernbedienung“ in derselben Benachrichtigung öffnet ein kleines Touchpad über jeder App.</item>
   </string-array>
 
   <!-- Words inside the guide drawings. -->

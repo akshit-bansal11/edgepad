@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.graphics.Canvas
+import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.RenderNode
 import android.os.Build
@@ -16,6 +17,7 @@ import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Settings
 import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.link.LaptopState
+import me.akshitbansal.edgepad.link.LaptopSwitch
 import me.akshitbansal.edgepad.link.LimitEntry
 import me.akshitbansal.edgepad.link.LimitWindow
 import me.akshitbansal.edgepad.link.StatsFormat
@@ -24,7 +26,9 @@ import me.akshitbansal.edgepad.link.StatsSample
 import me.akshitbansal.edgepad.overlayLook
 import me.akshitbansal.edgepad.protocol.AgentToken
 import me.akshitbansal.edgepad.protocol.Feature
+import me.akshitbansal.edgepad.protocol.UnavailableReason
 import me.akshitbansal.edgepad.screens.LimitWindowLabel
+import me.akshitbansal.edgepad.screens.timeLeft
 import me.akshitbansal.edgepad.screens.words
 import me.akshitbansal.edgepad.widget
 import me.akshitbansal.edgepad.widgetOn
@@ -53,6 +57,7 @@ class WidgetPainter private constructor(
     accent: Int,
     private val slots: List<WidgetSlot>,
     darkGround: Boolean? = null,
+    grounds: IntArray = IntArray(0),
 ) {
     /** [darkGround] is the surface's own say, for a ground the ink does not tell (see [WidgetKit]). */
     constructor(
@@ -62,7 +67,8 @@ class WidgetPainter private constructor(
         accent: Int,
         enabled: Boolean,
         darkGround: Boolean? = null,
-    ) : this(context, ink, accent, slotsOf(settings, enabled), darkGround)
+        grounds: IntArray = IntArray(0),
+    ) : this(context, ink, accent, slotsOf(settings, enabled), darkGround, grounds)
 
     private val kit =
         if (darkGround == null) WidgetKit(context, ink, accent) else WidgetKit(context, ink, accent, darkGround)
@@ -89,6 +95,13 @@ class WidgetPainter private constructor(
     private var seenFeatures: Set<Feature>? = null
     private var seenLimits: List<LimitEntry>? = null
     private var seenStats = -1
+    private var seenReasons: Map<String, UnavailableReason>? = null
+    private val notePaint =
+        TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = ink
+            alpha = NOTE_ALPHA
+            textAlign = Paint.Align.CENTER
+        }
     private var seenMinute = -1L
 
     // The laptop's state [update] last had, so the minute tick can count the AI reset down without a new message.
@@ -114,6 +127,7 @@ class WidgetPainter private constructor(
         }
 
     init {
+        kit.grounds = grounds
         for (slot in slots) kit.resolve(slot.look)
         tickClock()
     }
@@ -193,6 +207,7 @@ class WidgetPainter private constructor(
         seenFeatures = state.features
         seenLimits = state.limits
         seenStats = state.stats.version
+        seenReasons = state.unavailable
         seenMinute = minute
         kit.stats = state.stats
         var changed = false
@@ -216,14 +231,32 @@ class WidgetPainter private constructor(
         state.features === seenFeatures &&
             state.limits === seenLimits &&
             state.stats.version == seenStats &&
+            state.unavailable === seenReasons &&
             minute == seenMinute
 
     private fun system(
         slot: WidgetSlot,
         state: LaptopState,
     ): Boolean {
-        if (Feature.STATS !in state.features) return hide(slot)
+        if (Feature.STATS !in state.features) return without(slot, state)
         return cardsOf(slot, state.stats)
+    }
+
+    /** The line that [feature] is off on the laptop, if it said so; else nothing. True when the picture changed. */
+    private fun without(
+        slot: WidgetSlot,
+        state: LaptopState,
+        feature: Feature = Feature.STATS,
+        words: Int = R.string.stats_off_surface,
+    ): Boolean {
+        // Connected is what having a reason means: a lost link clears them.
+        if (!LaptopSwitch.saysOff(state.unavailable, feature)) return hide(slot)
+        val line = context.getString(words)
+        val changed = slot.empty || slot.note != line
+        slot.empty = false
+        slot.note = line
+        slot.version = -1
+        return changed
     }
 
     /** Takes the percents of [s] for the cards. True when anything they draw changed, the graph included. */
@@ -254,7 +287,7 @@ class WidgetPainter private constructor(
         slot: WidgetSlot,
         state: LaptopState,
     ): Boolean {
-        if (Feature.STATS !in state.features) return hide(slot)
+        if (Feature.STATS !in state.features) return without(slot, state)
         return ratesOf(slot, state.stats)
     }
 
@@ -320,7 +353,8 @@ class WidgetPainter private constructor(
                 .mapNotNull { (agent, _) ->
                     AiWindows.pick(state.limits.filter { it.agent == agent }, WEEK)?.let { agent to it }
                 }
-        val (agent, pick) = found.firstOrNull() ?: return hide(slot)
+        val (agent, pick) =
+            found.firstOrNull() ?: return without(slot, state, Feature.CLAUDE, R.string.ai_off_surface)
         val other = found.getOrNull(1)?.second
         val short = slot.ai[WidgetSlot.AI_SHORT]
         val week = slot.ai[WidgetSlot.AI_WEEK]
@@ -390,14 +424,14 @@ class WidgetPainter private constructor(
         return moved
     }
 
-    /** "2 h" while [entry]'s reset is that far ahead of [minute]; empty when it is unknown or past. */
+    /** "2 h 5 min" while [entry]'s reset is that far ahead of [minute]; empty when it is unknown or past. */
     private fun resetWords(
         entry: LimitEntry,
         minute: Long,
     ): String {
         val left = entry.resetAtMin - minute
         if (entry.resetAtMin < 0 || left <= 0) return ""
-        return LimitWindowLabel.duration(left.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()).words(context)
+        return timeLeft(context, left)
     }
 
     /** A made-up [agent] limit of [window] minutes at [pct], measured at [minute] and halfway to its reset. */
@@ -418,6 +452,7 @@ class WidgetPainter private constructor(
     private fun hide(slot: WidgetSlot): Boolean {
         val changed = !slot.empty
         slot.empty = true
+        slot.note = ""
         slot.version = -1
         for (row in slot.ai) {
             row.pct = -1
@@ -432,7 +467,10 @@ class WidgetPainter private constructor(
         secondary: String,
         compact: String,
     ): Boolean {
-        val changed = slot.empty || slot.primary != primary || slot.secondary != secondary || slot.compact != compact
+        val changed =
+            slot.empty || slot.note.isNotEmpty() || slot.primary != primary || slot.secondary != secondary ||
+                slot.compact != compact
+        slot.note = ""
         slot.empty = false
         slot.primary = primary
         slot.secondary = secondary
@@ -550,12 +588,27 @@ class WidgetPainter private constructor(
         for (slot in slots) paintSlot(canvas, slot)
     }
 
+    private fun paintNote(
+        canvas: Canvas,
+        box: RectF,
+        line: String,
+    ) {
+        notePaint.textSize = NOTE_SP * kit.density * kit.fontScale
+        val wide = notePaint.measureText(line)
+        if (wide > box.width()) notePaint.textSize *= box.width() / wide
+        canvas.drawText(line, box.centerX(), box.centerY(), notePaint)
+    }
+
     private fun paintSlot(
         canvas: Canvas,
         slot: WidgetSlot,
     ) {
         val box = slot.box
         if (box.isEmpty || slot.empty) return
+        if (slot.note.isNotEmpty()) {
+            paintNote(canvas, box, slot.note)
+            return
+        }
         val s = slot.drawScale
         if (s != 1f) {
             canvas.save()
@@ -645,8 +698,15 @@ class WidgetPainter private constructor(
             look: OverlayLook,
             ink: Int,
             accent: Int,
+            ground: Int,
         ): WidgetPainter =
-            WidgetPainter(context, ink, accent, listOf(WidgetSlot(checkNotNull(look.overlay.widget), CENTRE, look)))
+            WidgetPainter(
+                context,
+                ink,
+                accent,
+                listOf(WidgetSlot(checkNotNull(look.overlay.widget), CENTRE, look)),
+                grounds = intArrayOf(ground),
+            )
 
         private val CENTRE = 0.5f to 0.5f
 
@@ -663,6 +723,8 @@ class WidgetPainter private constructor(
             }
 
         private const val MS_PER_MIN = 60_000L
+        private const val NOTE_SP = 12f
+        private const val NOTE_ALPHA = 140
         private const val DATE_SKELETON = "EEEMMMd"
         private const val DATE_SHORT_SKELETON = "MMMd"
         private const val DATE_LONG_SKELETON = "MMMMd"

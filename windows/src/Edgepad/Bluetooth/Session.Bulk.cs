@@ -276,7 +276,19 @@ internal sealed partial class Session
     }
 
     /// <summary>The phone's SET NOTIFY: forwards this laptop's notifications while it is 1.</summary>
-    internal void SetNotify(bool on) => notifications?.SetPhone(on);
+    internal void SetNotify(bool on)
+    {
+        notifyOffOnPhone = !on;
+        notifications?.SetPhone(on);
+    }
+
+    // The phone's last SET NOTIFY was 0; false until it says.
+    private volatile bool notifyOffOnPhone;
+
+    internal bool NotifyOffOnPhone => notifyOffOnPhone;
+
+    /// <summary>The phone named its features and not phonenotify: its switch, or its access, is off.</summary>
+    internal bool PhoneNotifyOffOnPhone => dispatcher.PhoneFeatures.Count > 0 && !dispatcher.PhoneFeatures.Contains(Feature.PhoneNotify);
 
     /// <summary>Sends <paramref name="text"/> to the phone's clipboard now and blocks until it ends; never call it on the read thread. False when it did not go.</summary>
     internal bool SendClipboardText(string text) =>

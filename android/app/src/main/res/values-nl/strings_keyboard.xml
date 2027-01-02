@@ -2,6 +2,7 @@
 <resources>
   <string name="keyboard_title">Toetsenbord</string>
   <string name="keyboard_type_text">Tekst typen</string>
+  <string name="keyboard_type_hint">Bijvoorbeeld: tot 5 uur</string>
   <string name="keyboard_type_send">Typen</string>
   <string name="keyboard_dictate">Inspreken</string>
   <!-- The back links: the macros go back to the surface, the keyboard to Controls. -->
@@ -14,4 +15,10 @@
   <string name="keyboard_with_fn">Mediatoetsen eerst</string>
   <string name="keyboard_direct">F-toetsen eerst</string>
   <!-- Read through Ui.string, which formats even with no arguments, so a percent sign stays doubled. -->
+  <string name="keyboard_shows">Toont</string>
+  <string name="keyboard_layout_only">Alleen toetsenbord</string>
+  <string name="keyboard_layout_pad">Toetsenbord en trackpad</string>
+  <string name="keyboard_pad_narrow">Te smal voor een trackpad naast dit toetsenbord. Kies een kleinere indeling.</string>
+  <string name="textbox_setting">Toetsenbord openen bij tekstvakken</string>
+  <string name="textbox_note">Een klik in een tekstvak op de laptop opent hier je toetsenbord.</string>
 </resources>

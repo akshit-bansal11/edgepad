@@ -11,6 +11,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.ServiceInfo
+import android.content.res.Resources
 import android.graphics.drawable.Icon
 import android.hardware.display.DisplayManager
 import android.hardware.display.VirtualDisplay
@@ -23,6 +24,7 @@ import android.util.Log
 import android.view.Display
 import android.view.Surface
 import android.widget.Toast
+import me.akshitbansal.edgepad.LanguageResources
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Settings
 import me.akshitbansal.edgepad.link.LinkHooks
@@ -46,6 +48,10 @@ private const val TICK_MS = 1_000L
  * app being swiped away or the projection being stopped by the system. Nothing restarts it.
  */
 class ShareService : Service() {
+    private val language = LanguageResources(this)
+
+    override fun getResources(): Resources = language.of(super.getResources())
+
     /**
      * One yes from the capture prompt and where it goes. [connect] makes the unopened media socket, and [alive] says
      * on the main thread whether the link it belongs to still stands. Neither may hold an activity.
@@ -61,6 +67,8 @@ class ShareService : Service() {
         val wholeScreen: Boolean,
         val resultCode: Int,
         val data: Intent,
+        /** A Windows laptop can be this phone's Bluetooth speaker. */
+        val windows: () -> Boolean,
     )
 
     private var share: Share? = null
@@ -160,6 +168,7 @@ class ShareService : Service() {
         val current = share ?: return
         if (!LaptopControlService.allowed(this)) LaptopControlService.live?.release()
         current.sayControl()
+        keyboardFollows()
         if (canNotify(this)) {
             getSystemService(NotificationManager::class.java)?.notify(NOTICE_ID, notice(current.offer))
         }
@@ -349,6 +358,8 @@ class ShareService : Service() {
         override fun soundAllowed(): Boolean =
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && soundMayBeSent(offer.wholeScreen, maySendSound())
 
+        override fun soundElsewhere(): Boolean = Build.VERSION.SDK_INT < Build.VERSION_CODES.Q && offer.windows()
+
         /** Whether the notification says that sound is being sent. The main thread's. */
         var sounding = false
             private set
@@ -525,6 +536,23 @@ class ShareService : Service() {
 
         private var wholeShare = true
 
+        /** A share the laptop may control, once its switches are on, is running. */
+        val controllable: Boolean get() = running && wholeShare
+
+        // Whether control was live when the keyboard was last looked at.
+        private var controlLive = false
+
+        private fun keyboardFollows() {
+            val service = LaptopControlService.live
+            val now = controllable && service != null && LaptopControlService.allowed(service)
+            when (keyboardMove(controlLive, now)) {
+                KeyboardMove.TAKE -> service?.takeKeyboard()
+                KeyboardMove.LEAVE -> EdgepadKeyboard.live?.leaveIfIdle()
+                KeyboardMove.NOTHING -> Unit
+            }
+            controlLive = now
+        }
+
         /** The running share was not asked for as the whole screen, so control starts with the next one. */
         val controlWaits: Boolean get() = running && !wholeShare
 
@@ -543,6 +571,7 @@ class ShareService : Service() {
                 RemoteStreams.asks.shareStarted(to)
             }
             onChange?.invoke()
+            keyboardFollows()
         }
 
         private fun channel(

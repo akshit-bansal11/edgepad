@@ -2,6 +2,7 @@ package me.akshitbansal.edgepad.screens
 
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.surface.DialKind
+import me.akshitbansal.edgepad.surface.GestureAction
 import me.akshitbansal.edgepad.surface.Overlay
 import java.text.Normalizer
 import java.util.Locale
@@ -64,6 +65,7 @@ internal enum class SettingKey(
     NATURAL_SCROLL(R.string.natural_scrolling),
     GESTURES(R.string.settings_gestures),
     SHAPES(R.string.shapes_title),
+    NAV_BUTTONS(R.string.nav_buttons, listOf(R.string.trackpad_display)),
     BLACKOUT(R.string.controls_blackout),
     HIDE_MEDIA(R.string.controls_hide_media),
     CORNERS(R.string.corners_title),
@@ -71,7 +73,15 @@ internal enum class SettingKey(
     HIDE_DIALS(R.string.controls_hide_dials),
     FLOATING(R.string.controls_floating),
     WIDGETS(R.string.widgets_title),
-    CORNER_SPLIT(R.string.corner_split),
+    DIAL_STYLE(
+        R.string.dial_style,
+        listOf(
+            R.string.corners_title,
+            R.string.dial_style_vertical,
+            R.string.dial_style_horizontal,
+            R.string.dial_style_all,
+        ),
+    ),
     SENSITIVITY(R.string.slide_sensitivity),
     DIAL_LENGTH(R.string.dial_length),
     DIAL_HEIGHT(R.string.dial_height),
@@ -88,6 +98,8 @@ internal enum class SettingKey(
     ROWS(R.string.controls_rows),
     FUNCTION_KEYS(R.string.keyboard_function_keys, listOf(R.string.keyboard_with_fn, R.string.keyboard_direct)),
     KEY_LAYOUT(R.string.keyboard_size),
+    KEYBOARD_PAD(R.string.keyboard_shows, listOf(R.string.keyboard_layout_only, R.string.keyboard_layout_pad)),
+    TEXT_BOX(R.string.textbox_setting),
     KEY_TEXT(R.string.keyboard_text_size),
     GAMEPAD_EDIT(R.string.controls_gamepad, listOf(R.string.gamepad_edit)),
     ADD_FROM_LAPTOP(R.string.apps_add_from_laptop, listOf(R.string.apps_title)),
@@ -179,7 +191,7 @@ internal object SettingsCatalogue {
             on(SettingPage.CONNECTION, SettingKey.STAY_CONNECTED)
             on(SettingPage.CONNECTION, SettingKey.AUTO_LOCK, needsLaptop = true)
             on(SettingPage.SHARING, SettingKey.CLIPBOARD, note = R.string.clipboard_share_caption)
-            on(SettingPage.SHARING, SettingKey.LAPTOP_NOTIFICATIONS, note = R.string.notify_setting_hint)
+            on(SettingPage.SHARING, SettingKey.LAPTOP_NOTIFICATIONS)
             on(SettingPage.SHARING, SettingKey.PHONE_NOTIFICATIONS)
             on(SettingPage.SHARING, SettingKey.PHONE_CAMERA, card = 1)
             on(SettingPage.SHARING, SettingKey.PHONE_CONTROL, card = 1)
@@ -191,6 +203,7 @@ internal object SettingsCatalogue {
             on(SettingPage.TRACKPAD, SettingKey.POINTER_SPEED, card = 1, head = R.string.trackpad_feel)
             on(SettingPage.TRACKPAD, SettingKey.SCROLL_SPEED, card = 1)
             on(SettingPage.TRACKPAD, SettingKey.NATURAL_SCROLL, card = 1)
+            on(SettingPage.TRACKPAD, SettingKey.NAV_BUTTONS, card = 2, head = R.string.trackpad_display)
             on(SettingPage.TRACKPAD, SettingKey.BLACKOUT, card = 2)
             on(SettingPage.TRACKPAD, SettingKey.HIDE_MEDIA, card = 2)
 
@@ -198,7 +211,7 @@ internal object SettingsCatalogue {
             on(SettingPage.DIALS, SettingKey.DIAL_FEEL)
             on(SettingPage.DIALS, SettingKey.HIDE_DIALS)
             on(SettingPage.DIALS, SettingKey.FLOATING, note = R.string.floating_caption, needsLaptop = true)
-            on(SettingPage.CORNERS, SettingKey.CORNER_SPLIT)
+            on(SettingPage.CORNERS, SettingKey.DIAL_STYLE)
             on(SettingPage.DIAL_FEEL, SettingKey.SENSITIVITY)
             on(SettingPage.DIAL_FEEL, SettingKey.DIAL_LENGTH)
             on(SettingPage.DIAL_FEEL, SettingKey.DIAL_HEIGHT)
@@ -215,6 +228,8 @@ internal object SettingsCatalogue {
             on(SettingPage.CONTROLS, SettingKey.LABELS)
             on(SettingPage.CONTROLS, SettingKey.PER_PAGE, card = 1, head = R.string.controls_section_pages)
             on(SettingPage.CONTROLS, SettingKey.ROWS, card = 1)
+            on(SettingPage.KEYBOARD, SettingKey.TEXT_BOX, note = R.string.textbox_note)
+            on(SettingPage.KEYBOARD, SettingKey.KEYBOARD_PAD)
             on(SettingPage.KEYBOARD, SettingKey.FUNCTION_KEYS)
             on(SettingPage.KEYBOARD, SettingKey.KEY_LAYOUT, card = 1, head = R.string.keyboard_size)
             on(SettingPage.KEYBOARD, SettingKey.KEY_TEXT, card = 2)
@@ -261,7 +276,24 @@ internal object SettingsCatalogue {
     fun on(page: SettingPage): List<SettingDef> = all().filter { it.page == page }
 
     fun of(key: SettingKey): SettingDef = all().first { it.key == key }
+
+    /** The names of what [def]'s control holds, which the search finds it by: its key's own words and these. */
+    fun holds(def: SettingDef): List<Int> =
+        def.key.also +
+            when (def.key) {
+                SettingKey.CORNERS, SettingKey.DIAL_FEEL, SettingKey.HIDE_DIALS -> DialKind.entries.map { it.nameRes }
+                SettingKey.GESTURES -> GestureAction.entries.map { it.nameRes }
+                SettingKey.HIDE_MEDIA -> MEDIA_CONTROLS
+                SettingKey.WIDGETS, SettingKey.WIDGET_LAYOUT -> Overlay.entries.map { it.nameRes }
+                else -> emptyList()
+            }
+
+    private val MEDIA_CONTROLS =
+        listOf(R.string.action_play_pause, R.string.action_next_track, R.string.action_previous_track)
 }
+
+private const val ONE_MISTAKE_FROM = 4
+private const val TWO_MISTAKES_FROM = 8
 
 /** Finds settings by words, ignoring case and accents. */
 internal object SettingsSearch {
@@ -289,17 +321,84 @@ internal object SettingsSearch {
         val all = fold("$name $place")
     }
 
-    /** The entries that hold every word of [query], those whose name holds them first. Nothing for a blank query. */
+    // A word the app says one way and people another. The app's own names stay the only translated ones.
+    private val same = mapOf("seek" to "scrub")
+
+    private val breaks = Regex("[\\s\\p{P}]+")
+
+    /**
+     * The entries that hold every word of [query], those whose name holds them first. Only when there are none, those
+     * that hold them but for a typing mistake or two, fewer mistakes first. Nothing for a blank query.
+     */
     fun <T> find(
         query: String,
         entries: List<Entry<T>>,
     ): List<T> {
         val words = fold(query).split(' ').filter { it.isNotEmpty() }
         if (words.isEmpty()) return emptyList()
-        return entries
-            .filter { entry -> words.all { it in entry.all } }
-            .sortedBy { entry -> if (words.all { it in entry.name }) 0 else 1 }
-            .map { it.item }
+        val exact =
+            entries
+                .filter { entry -> words.all { entry.all.holds(it) } }
+                .sortedBy { entry -> if (words.all { entry.name.holds(it) }) 0 else 1 }
+        return exact.ifEmpty { close(words, entries) }.map { it.item }
+    }
+
+    private fun String.holds(word: String): Boolean = word in this || same[word]?.let { it in this } == true
+
+    private fun <T> close(
+        words: List<String>,
+        entries: List<Entry<T>>,
+    ): List<Entry<T>> =
+        entries
+            .mapNotNull { entry ->
+                val inAll = mistakes(words, entry.all) ?: return@mapNotNull null
+                val inName = mistakes(words, entry.name)
+                Triple(entry, if (inName == null) 1 else 0, inName ?: inAll)
+            }.sortedWith(compareBy({ it.second }, { it.third }))
+            .map { it.first }
+
+    // The mistakes [words] need to be found in [text], or null when one of them is not there at all.
+    private fun mistakes(
+        words: List<String>,
+        text: String,
+    ): Int? {
+        val held = text.split(breaks)
+        return words.sumOf { word ->
+            if (text.holds(word)) return@sumOf 0
+            // Counted as written: folding takes some scripts' letters apart.
+            val length = Normalizer.normalize(word, Normalizer.Form.NFC).length
+            val allowed =
+                when {
+                    length >= TWO_MISTAKES_FROM -> 2
+                    length >= ONE_MISTAKE_FROM -> 1
+                    else -> 0
+                }
+            val least = held.minOfOrNull { fromStart(word, it) } ?: word.length
+            if (least > allowed) return null
+            least
+        }
+    }
+
+    // The fewest letters to insert, delete, swap with a neighbour or replace to turn [typed] into a start of [word].
+    private fun fromStart(
+        typed: String,
+        word: String,
+    ): Int {
+        val rows = Array(typed.length + 1) { IntArray(word.length + 1) }
+        for (i in 0..typed.length) {
+            for (j in 0..word.length) {
+                rows[i][j] =
+                    if (i == 0 || j == 0) {
+                        i + j
+                    } else {
+                        val replaced = rows[i - 1][j - 1] + if (typed[i - 1] == word[j - 1]) 0 else 1
+                        val best = minOf(replaced, rows[i - 1][j] + 1, rows[i][j - 1] + 1)
+                        val swapped = i > 1 && j > 1 && typed[i - 1] == word[j - 2] && typed[i - 2] == word[j - 1]
+                        if (swapped) minOf(best, rows[i - 2][j - 2] + 1) else best
+                    }
+            }
+        }
+        return rows[typed.length].min()
     }
 }
 
@@ -337,7 +436,8 @@ internal fun givesMore(key: SettingKey): Boolean =
         SettingKey.HIDE_DIALS,
         SettingKey.FLOATING,
         SettingKey.WIDGETS,
-        SettingKey.CORNER_SPLIT,
+        SettingKey.DIAL_STYLE,
+        SettingKey.NAV_BUTTONS,
         SettingKey.SENSITIVITY,
         SettingKey.DIAL_LENGTH,
         SettingKey.DIAL_HEIGHT,
@@ -354,6 +454,8 @@ internal fun givesMore(key: SettingKey): Boolean =
         SettingKey.ROWS,
         SettingKey.FUNCTION_KEYS,
         SettingKey.KEY_LAYOUT,
+        SettingKey.KEYBOARD_PAD,
+        SettingKey.TEXT_BOX,
         SettingKey.KEY_TEXT,
         SettingKey.GAMEPAD_EDIT,
         SettingKey.ADD_FROM_LAPTOP,

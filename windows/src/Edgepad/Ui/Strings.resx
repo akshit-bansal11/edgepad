@@ -1224,4 +1224,16 @@ The trusted phones were forgotten, but the PIN could not be reset: a settings fi
   <data name="Screen_Allow" xml:space="preserve">
     <value>Let phones see this screen</value>
   </data>
+  <data name="Window_SoundNotPaired" xml:space="preserve">
+    <value>Pair {0} with this laptop in Windows’ Bluetooth settings. The name there must be {0} too.</value>
+  </data>
+  <data name="Window_SoundFailed" xml:space="preserve">
+    <value>The phone’s sound could not be connected over Bluetooth. Check that Bluetooth is on for both.</value>
+  </data>
+  <data name="Balloon_ShotNeedsClipboard" xml:space="preserve">
+    <value>Turn on Share clipboard to send this to your phone.</value>
+  </data>
+  <data name="Balloon_CameraRefused" xml:space="preserve">
+    <value>{0} did not give its camera. In Edgepad on your phone, turn on Settings &gt; Sharing &gt; Use this phone’s camera on the laptop, and allow the camera when asked.</value>
+  </data>
 </root>

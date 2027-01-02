@@ -19,6 +19,7 @@ import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.video.Consents
 import me.akshitbansal.edgepad.video.LaptopControlService
 import me.akshitbansal.edgepad.video.ShareService
+import me.akshitbansal.edgepad.withAppLook
 import java.util.concurrent.TimeUnit
 
 private const val ANSWER_SECONDS = 60L
@@ -105,6 +106,10 @@ object SaveAccess {
 
 /** Nothing but Android's storage question, which the laptop may not answer ([Consents]). */
 class SaveAccessActivity : Activity() {
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(newBase.withAppLook())
+    }
+
     private var answered = false
 
     override fun onCreate(savedInstanceState: Bundle?) {

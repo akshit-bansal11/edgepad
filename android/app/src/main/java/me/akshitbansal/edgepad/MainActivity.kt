@@ -41,6 +41,7 @@ import me.akshitbansal.edgepad.link.ShareTarget
 import me.akshitbansal.edgepad.link.StreamAsks
 import me.akshitbansal.edgepad.link.Sweep
 import me.akshitbansal.edgepad.link.TetherProbe
+import me.akshitbansal.edgepad.link.TextBoxOpener
 import me.akshitbansal.edgepad.link.TileStatus
 import me.akshitbansal.edgepad.link.WifiAwake
 import me.akshitbansal.edgepad.link.clipboardShare
@@ -196,6 +197,12 @@ class MainActivity :
         HID,
     }
 
+    /** A page's search text, and where the page was scrolled to when it began. */
+    internal class PageSearch(
+        var query: String = "",
+        var left: Int = 0,
+    )
+
     /**
      * What survives the activity being rebuilt for a rotation or a theme change. Never the PIN: the digits
      * typed so far go with the screen that held them, and the person types them again.
@@ -210,8 +217,7 @@ class MainActivity :
         val childFrom: Screen?,
         val ownPage: Screen?,
         val settingsFromControls: Boolean,
-        val settingsQuery: String,
-        val settingsLeft: Int,
+        val searches: Map<Screen, PageSearch>,
         val scrolled: Map<String, Int>,
         val devicesFromSettings: Boolean,
         val dialsHidden: Boolean,
@@ -220,9 +226,13 @@ class MainActivity :
         /** An Annotate session kept open behind Settings, and its drawing. */
         val annotating: Boolean,
         val annotateStrokes: Strokes?,
+        val controlsWish: ControlsWish?,
     )
 
     internal val handler = Handler(Looper.getMainLooper())
+
+    internal val textBox = TextBoxOpener()
+    internal val textBoxSilent = Runnable { textBoxUnanswered() }
     internal lateinit var settings: Settings
     internal lateinit var ui: Ui
     internal lateinit var picker: PickerScreen
@@ -293,7 +303,7 @@ class MainActivity :
     /** What Settings' status card was drawn from: the connected laptops' ids, then how many the phone knows. */
     internal var settingsDrawn: Pair<List<String>, Int>? = null
 
-    internal fun settingsKey() = manager.laptops.filter { it.connected }.map { it.id } to manager.laptops.size
+    internal fun settingsKey() = manager.laptops.filter { it.connected }.map { it.id } to knownLaptopCount()
 
     /** The Presenter screen while it is the screen: the volume keys step its slides, and only while it is. */
     internal var presenter: PresenterScreen? = null
@@ -381,6 +391,7 @@ class MainActivity :
 
     /** Controls, waiting to open again after Back. */
     internal var reopen: Runnable? = null
+    internal var controlsWish: ControlsWish? = null
 
     /** The popup Back will show, built ahead while a screen opened from a tile is up, and the wait to build it. */
     internal var controlsAhead: Pair<PopupKey, ControlsPopup>? = null
@@ -404,11 +415,8 @@ class MainActivity :
     /** The settings page a screen's own settings button opened, while that trip lasts. */
     internal var ownPage: Screen? = null
 
-    /** What the Settings search field holds, kept while a result's page is open. */
-    internal var settingsQuery = ""
-
-    /** How far down the groups of Settings were when the search began. */
-    internal var settingsLeft = 0
+    /** What each page of Settings has in its search field, until Settings is opened anew. */
+    internal val searches = HashMap<Screen, PageSearch>()
 
     /** What opened a screen under Settings, when it was not the page above it; null otherwise. */
     internal var childFrom: Screen? = null
@@ -546,10 +554,9 @@ class MainActivity :
             }
         }
 
-    // Android 10 and 11 have no per-app night mode: the Theme choice is applied here as a configuration
-    // override instead. From 12 the system applies it itself, and withAppTheme hands the context back.
+    // The Theme and the language, where this Android cannot keep them for the app; see withAppLook.
     override fun attachBaseContext(newBase: Context) {
-        super.attachBaseContext(newBase.withAppTheme())
+        super.attachBaseContext(newBase.withAppLook())
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -672,6 +679,7 @@ class MainActivity :
                     laptop.name,
                     shares.activeSync(laptop)?.let { it::sendNow },
                     file?.let { link -> { uris -> link.sendAll(uris)?.allSent != false } },
+                    shares.tappedSender(laptop),
                 )
             }
         }
@@ -697,8 +705,7 @@ class MainActivity :
             childFrom = retained.childFrom
             ownPage = retained.ownPage
             settingsFromControls = retained.settingsFromControls
-            settingsQuery = retained.settingsQuery
-            settingsLeft = retained.settingsLeft
+            searches.putAll(retained.searches)
             ui.scrolled.putAll(retained.scrolled)
             // And a rotation on Devices opened from Settings keeps Back going to Settings.
             devicesFromSettings = retained.devicesFromSettings
@@ -722,6 +729,7 @@ class MainActivity :
                 else -> Screen.PAIRING
             },
         )
+        retained?.controlsWish?.let(::awaitControls)
         ThemeReveal.play(this, root)
     }
 
@@ -754,8 +762,7 @@ class MainActivity :
             childFrom,
             ownPage,
             settingsFromControls,
-            settingsQuery,
-            settingsLeft,
+            searches,
             ui.scrolled,
             devicesFromSettings,
             dialsHidden,
@@ -763,6 +770,7 @@ class MainActivity :
             mediaFromFocus,
             annotating,
             annotateStrokes,
+            controlsWish,
         )
 
     override fun onStart() {

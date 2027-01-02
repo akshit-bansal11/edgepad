@@ -33,6 +33,29 @@ class LimitWindowLabelTest {
     }
 
     @Test
+    fun theTimeLeftKeepsEveryPartFromItsLargest() {
+        fun d(n: Int) = LimitLabel(Key.DAYS, n)
+
+        fun h(n: Int) = LimitLabel(Key.HOURS, n)
+
+        fun m(n: Int) = LimitLabel(Key.MINUTES, n)
+        val cases =
+            listOf(
+                0 to listOf(m(0)),
+                1 to listOf(m(1)),
+                59 to listOf(m(59)),
+                60 to listOf(h(1), m(0)),
+                61 to listOf(h(1), m(1)),
+                1439 to listOf(h(23), m(59)),
+                1440 to listOf(d(1), h(0), m(0)),
+                1445 to listOf(d(1), h(0), m(5)),
+                3075 to listOf(d(2), h(3), m(15)),
+                10_080 to listOf(d(7), h(0), m(0)),
+            )
+        for ((minutes, expected) in cases) assertEquals("$minutes", expected, LimitWindowLabel.left(minutes))
+    }
+
+    @Test
     fun aModelNameIsReadableAndTheCreditsLimitSortsLast() {
         assertEquals("Opus 4", LimitWindowLabel.modelName("seven_day_opus_4"))
         assertTrue(LimitWindowLabel.isCredits(LimitWindow.Named("spend_limit")))

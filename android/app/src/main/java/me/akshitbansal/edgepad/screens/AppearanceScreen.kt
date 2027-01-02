@@ -15,6 +15,7 @@ import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Settings
 import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.Type
+import me.akshitbansal.edgepad.readsOn
 import me.akshitbansal.edgepad.surface.Backdrop
 import me.akshitbansal.edgepad.surface.SurfaceInks
 import java.util.Date
@@ -87,12 +88,17 @@ object AppearanceScreen {
                 details.removeAllViews()
                 val chosen = settings.controlColor
                 if (chosen != null) {
+                    val grounds = Backdrop(settings, resources.displayMetrics.density, ui.palette.background).grounds
+                    val note = OverlayControls.unreadableNote(ui)
+                    note.visibility = if (readsOn(chosen, grounds)) View.GONE else View.VISIBLE
                     details.addView(line(ui))
                     details.addView(
                         ColorPicker.build(ui, ui.string(R.string.control_color), chosen, editable = true) {
                             settings.controlColor = it
+                            note.visibility = if (readsOn(it, grounds)) View.GONE else View.VISIBLE
                         },
                     )
+                    details.addView(note)
                 }
             }
             val modes = listOf(ui.string(R.string.control_color_auto), ui.string(R.string.control_color_custom))
@@ -325,7 +331,12 @@ object AppearanceScreen {
             clock.color = inks.ink
             clock.typeface = Type.black
             clock.textSize = sp(CLOCK_SP)
-            caption.color = if (backdrop.themed) settings.controlColor ?: palette.dim else inks.dim
+            caption.color =
+                when {
+                    !backdrop.themed -> inks.dim
+                    inks.custom -> inks.ink
+                    else -> palette.dim
+                }
             caption.typeface = Type.bold
             caption.textSize = sp(CAPTION_SP)
         }

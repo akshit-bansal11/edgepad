@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Holding a dial, how the dials lie, and the navigation buttons on the trackpad. -->
+<resources>
+  <string name="dial_style">标尺布局</string>
+  <string name="dial_style_vertical">竖向</string>
+  <string name="dial_style_horizontal">横向</string>
+  <string name="dial_style_all">全部 8 个</string>
+  <string name="dial_popup_height">高度</string>
+  <string name="dial_popup_remove">移除</string>
+  <string name="dial_popup_removed">已移除。可在 %1$s 中重新添加。</string>
+  <string name="dial_popup_profile">此标尺由该应用的配置文件决定。请在应用配置文件中更改。</string>
+  <string name="dial_popup_action">更改此标尺：%1$s</string>
+  <string name="nav_buttons">显示导航按钮</string>
+  <string name="trackpad_display">显示</string>
+</resources>

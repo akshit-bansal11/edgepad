@@ -7,4 +7,8 @@
   <string name="phone_control_open">打开无障碍设置</string>
   <string name="phone_control_reach">屏幕显示期间，使用笔记本电脑的人可以在本手机上做你能做的任何事。</string>
   <string name="phone_control_next">从下次共享开始生效。</string>
+  <string name="laptop_keyboard">笔记本电脑键盘</string>
+  <string name="laptop_keyboard_about">用于 Enter、Tab 和密码输入。Android 会要求你开启它。</string>
+  <string name="laptop_keyboard_typing">正在从笔记本电脑输入</string>
+  <string name="laptop_keyboard_switch">切换键盘</string>
 </resources>

@@ -6,6 +6,8 @@ import me.akshitbansal.edgepad.link.KeptEvents
 import me.akshitbansal.edgepad.link.LinkHooks
 import me.akshitbansal.edgepad.link.LinkService
 import me.akshitbansal.edgepad.link.LinkSession
+import me.akshitbansal.edgepad.link.NoticeKeeper
+import me.akshitbansal.edgepad.link.linkNotice
 import me.akshitbansal.edgepad.link.xfer.Transfers
 import me.akshitbansal.edgepad.link.xfer.XferPhase
 import me.akshitbansal.edgepad.protocol.ControlId
@@ -132,6 +134,22 @@ internal fun MainActivity.afterDestroy() {
         val shared = clipboard
         val appLinks = apps
         val prefs = Settings(app)
+        // The notification follows the laptop from here on; the service is up, so this only ever rewrites it.
+        val keeper =
+            NoticeKeeper(
+                shownNotice,
+                {
+                    linkNotice(
+                        links.laptops,
+                        links.selected,
+                        prefs.clipboardSync,
+                        prefs.seekBack,
+                        prefs.seekForward,
+                    )
+                },
+            ) { LinkService.show(app, it, running = true, camera = LinkService.cameraHeld) }
+        // The cover and the app's icon arrive apart from the frames.
+        appLinks.onMediaIcon = { keeper.refresh() }
         links.events =
             KeptEvents(links, onLinks = { named ->
                 // The same as refreshBlobLinks, over pieces that hold no activity.
@@ -142,7 +160,7 @@ internal fun MainActivity.afterDestroy() {
                 appLinks.refresh(links.laptops)
                 Transfers.attach(app, links.laptops)
                 syncPhoneNotify(app, prefs, links)
-            }) {
+            }, onNotice = keeper::refresh) {
                 links.keepAlive = false
                 ScreenWatch.stop(app, links)
                 LinkSession.kept = null

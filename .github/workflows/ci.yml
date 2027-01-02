@@ -119,6 +119,8 @@ jobs:
           timeout 300 "$adb" wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' \
             || { cat "$RUNNER_TEMP/emulator.log"; exit 1; }
           "$adb" shell input keyevent 82
+          # Or Android's "Viewing full screen" card lies over the app the first time it hides the bars.
+          "$adb" shell settings put secure immersive_mode_confirmations confirmed
       - name: Run the check
         working-directory: android/app/build/outputs/apk
         run: |

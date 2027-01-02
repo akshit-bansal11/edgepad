@@ -8,14 +8,22 @@ import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
+import android.content.res.Resources
 import android.graphics.drawable.Icon
 import android.os.Build
 import android.os.IBinder
 import android.util.Log
+import android.view.View
+import android.widget.RemoteViews
+import me.akshitbansal.edgepad.LanguageResources
 import me.akshitbansal.edgepad.R
+import me.akshitbansal.edgepad.RemoteActivity
+import me.akshitbansal.edgepad.SendCopiedActivity
+import me.akshitbansal.edgepad.Settings
 import me.akshitbansal.edgepad.openAppIntent
 import me.akshitbansal.edgepad.protocol.ActionId
 import me.akshitbansal.edgepad.protocol.Frame
+import me.akshitbansal.edgepad.surface.Seek
 
 private const val DISCONNECT_ACTION = "me.akshitbansal.edgepad.DISCONNECT"
 
@@ -36,6 +44,10 @@ private const val DISCONNECT_ACTION = "me.akshitbansal.edgepad.DISCONNECT"
  * The notification's Disconnect ends every link through [LinkHooks] and stops this service.
  */
 class LinkService : Service() {
+    private val language = LanguageResources(this)
+
+    override fun getResources(): Resources = language.of(super.getResources())
+
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(
@@ -52,7 +64,8 @@ class LinkService : Service() {
         // A media button is a tap and nothing else: it must not rebuild the notification from extras it lacks.
         val media = NoticeAction.entries.firstOrNull { it.intentAction == intent.action }
         if (media != null) {
-            media.frame?.let { LinkHooks.sendToSelected?.invoke(it) }
+            val settings = Settings(this)
+            media.frame(settings.seekBack, settings.seekForward)?.let { LinkHooks.sendToSelected?.invoke(it) }
             return START_NOT_STICKY
         }
         // The cover is not carried here: it comes with the next rewrite, which LinkService.show sends straight to the
@@ -65,6 +78,9 @@ class LinkService : Service() {
                 intent.getBooleanExtra(EXTRA_SHARING, false),
                 intent.getStringExtra(EXTRA_PLAYING).orEmpty(),
                 intent.getStringExtra(EXTRA_APP).orEmpty(),
+                isPlaying = intent.getBooleanExtra(EXTRA_IS_PLAYING, false),
+                seekBack = intent.getIntExtra(EXTRA_SEEK_BACK, 0),
+                seekForward = intent.getIntExtra(EXTRA_SEEK_FORWARD, 0),
             )
         hold(build(this, notice), intent.getBooleanExtra(EXTRA_CAMERA, false))
         return START_NOT_STICKY
@@ -106,6 +122,13 @@ class LinkService : Service() {
     }
 
     companion object {
+        private val ROW_IDS =
+            listOf(
+                NoticeAction.VOLUME_DOWN to R.id.notice_volume_down,
+                NoticeAction.MUTE to R.id.notice_mute,
+                NoticeAction.VOLUME_UP to R.id.notice_volume_up,
+                NoticeAction.REMOTE to R.id.notice_remote,
+            )
         private const val CHANNEL = "link"
         private const val NOTICE_ID = 1
         private const val EXTRA_NAME = "name"
@@ -114,6 +137,9 @@ class LinkService : Service() {
         private const val EXTRA_SHARING = "sharing"
         private const val EXTRA_PLAYING = "playing"
         private const val EXTRA_APP = "app"
+        private const val EXTRA_IS_PLAYING = "isPlaying"
+        private const val EXTRA_SEEK_BACK = "seekBack"
+        private const val EXTRA_SEEK_FORWARD = "seekForward"
         private const val EXTRA_CAMERA = "camera"
 
         /** Whether the running service lets the camera open while Edgepad is not on screen. */
@@ -147,6 +173,9 @@ class LinkService : Service() {
                         .putExtra(EXTRA_SHARING, notice.sharing)
                         .putExtra(EXTRA_PLAYING, notice.playing)
                         .putExtra(EXTRA_APP, notice.app)
+                        .putExtra(EXTRA_IS_PLAYING, notice.isPlaying)
+                        .putExtra(EXTRA_SEEK_BACK, notice.seekBack)
+                        .putExtra(EXTRA_SEEK_FORWARD, notice.seekForward)
                         .putExtra(EXTRA_CAMERA, camera),
                 )
                 true
@@ -158,6 +187,56 @@ class LinkService : Service() {
 
         fun stop(context: Context) {
             context.stopService(Intent(context, LinkService::class.java))
+        }
+
+        private fun tap(
+            context: Context,
+            action: NoticeAction,
+        ): PendingIntent {
+            val flags = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+            // Send copied and Remote open a screen, which Android shows only on an unlocked phone; the rest stay in
+            // the service and work from the lock screen.
+            val screen =
+                when (action) {
+                    NoticeAction.SEND_COPIED -> {
+                        Intent(context, SendCopiedActivity::class.java)
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION)
+                    }
+
+                    NoticeAction.REMOTE -> {
+                        Intent(context, RemoteActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    }
+
+                    else -> {
+                        null
+                    }
+                }
+            if (screen != null) return PendingIntent.getActivity(context, 0, screen, flags)
+            val service = Intent(context, LinkService::class.java).setAction(action.intentAction)
+            return PendingIntent.getService(context, 0, service, flags)
+        }
+
+        /** [noticeRow]'s buttons; those it leaves out are hidden. Icons only, so large text changes no size. */
+        private fun row(
+            context: Context,
+            notice: LinkNotice,
+            title: CharSequence,
+            text: CharSequence,
+        ): RemoteViews {
+            val views = RemoteViews(context.packageName, R.layout.notice_row)
+            views.setTextViewText(R.id.notice_title, title)
+            views.setTextViewText(R.id.notice_text, text)
+            val shown = noticeRow(notice)
+            for ((action, id) in ROW_IDS) {
+                if (action !in shown) {
+                    views.setViewVisibility(id, View.GONE)
+                    continue
+                }
+                views.setViewVisibility(id, View.VISIBLE)
+                views.setContentDescription(id, action.text(context, notice))
+                views.setOnClickPendingIntent(id, tap(context, action))
+            }
+            return views
         }
 
         private fun build(
@@ -194,16 +273,10 @@ class LinkService : Service() {
                 }
             val actions =
                 noticeActions(notice).map {
-                    val label = if (it == NoticeAction.DISCONNECT) disconnectLabel else it.label
-                    val tap =
-                        PendingIntent.getService(
-                            context,
-                            0,
-                            Intent(context, LinkService::class.java).setAction(it.intentAction),
-                            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-                        )
+                    val disconnect = it == NoticeAction.DISCONNECT
+                    val label = if (disconnect) context.getString(disconnectLabel) else it.text(context, notice)
                     Notification.Action
-                        .Builder(Icon.createWithResource(context, it.icon), context.getString(label), tap)
+                        .Builder(Icon.createWithResource(context, it.icon(notice)), label, tap(context, it))
                         .build()
                 }
             val text =
@@ -214,28 +287,31 @@ class LinkService : Service() {
                         else -> R.string.link_notice_text
                     },
                 )
+            val playing = !notice.reconnecting && notice.playing.isNotEmpty()
+            val shownTitle = if (playing) notice.playing else title
+            val shownText = if (playing) notice.app.ifEmpty { text } else text
             val builder =
                 Notification
                     .Builder(context, CHANNEL)
                     .setSmallIcon(R.drawable.ic_notification)
-                    .setContentTitle(title)
-                    .setContentText(text)
+                    .setContentTitle(shownTitle)
+                    .setContentText(shownText)
                     .setContentIntent(open)
                     .setOngoing(true)
                     .setOnlyAlertOnce(true)
                     .setCategory(Notification.CATEGORY_SERVICE)
             // What plays, for the lock screen: the song over its app, the connection moved to the line above.
-            if (!notice.reconnecting && notice.playing.isNotEmpty()) {
+            if (playing) {
                 builder
-                    .setContentTitle(notice.playing)
-                    .setContentText(notice.app.ifEmpty { text })
                     .setSubText(title)
                     .setLargeIcon(notice.cover)
             }
             actions.forEach { builder.addAction(it) }
-            // Three media buttons show collapsed; while reconnecting the one Stop button is all there is.
+            // Three media buttons show collapsed; while reconnecting the one Stop button is all there is. Android
+            // takes five buttons at most, so the rest are a row of Edgepad's own in the opened notification.
             if (actions.size > 1) {
-                builder.setStyle(Notification.MediaStyle().setShowActionsInCompactView(0, 1, 2))
+                builder.setCustomBigContentView(row(context, notice, shownTitle, shownText))
+                builder.setStyle(Notification.DecoratedMediaCustomViewStyle().setShowActionsInCompactView(0, 1, 2))
             } else {
                 builder.setStyle(Notification.BigTextStyle().bigText(text))
             }
@@ -244,13 +320,26 @@ class LinkService : Service() {
     }
 }
 
-/** The buttons of the notification, in the order they appear. */
+/** The buttons of the notification; [noticeActions] and [noticeRow] say which show where. */
 internal enum class NoticeAction(
     val intentAction: String,
-    val icon: Int,
-    val label: Int,
-    val frame: Frame?,
+    private val fixedIcon: Int,
+    private val fixedLabel: Int,
+    private val fixedFrame: Frame?,
 ) {
+    SEEK_BACK("me.akshitbansal.edgepad.SEEK_BACK", R.drawable.ic_seek_back, R.plurals.surface_seek_back, null),
+    SEEK_FORWARD(
+        "me.akshitbansal.edgepad.SEEK_FORWARD",
+        R.drawable.ic_seek_forward,
+        R.plurals.surface_seek_forward,
+        null,
+    ),
+    MUTE(
+        "me.akshitbansal.edgepad.MUTE",
+        R.drawable.ic_volume_mute,
+        R.string.surface_mute_toggle,
+        ActionId.MUTE_TOGGLE.frame(),
+    ),
     VOLUME_DOWN(
         "me.akshitbansal.edgepad.VOLUME_DOWN",
         R.drawable.ic_volume_down,
@@ -260,7 +349,7 @@ internal enum class NoticeAction(
     PLAY_PAUSE(
         "me.akshitbansal.edgepad.PLAY_PAUSE",
         R.drawable.ic_media_play,
-        R.string.notice_play_pause,
+        R.string.notice_play,
         ActionId.PLAY_PAUSE.frame(),
     ),
     VOLUME_UP(
@@ -269,9 +358,70 @@ internal enum class NoticeAction(
         R.string.notice_volume_up,
         ActionId.VOLUME_UP.frame(),
     ),
+    REMOTE("me.akshitbansal.edgepad.REMOTE", R.drawable.ic_set_trackpad, R.string.notice_remote, null),
+    SEND_COPIED("me.akshitbansal.edgepad.SEND_COPIED", R.drawable.ic_send, R.string.notice_send_copied, null),
     DISCONNECT(DISCONNECT_ACTION, R.drawable.ic_close, R.string.device_disconnect, null),
+    ;
+
+    /** The button's picture for [notice]: only play and pause follow what the laptop does. */
+    fun icon(notice: LinkNotice): Int = if (this == PLAY_PAUSE && notice.isPlaying) R.drawable.ic_pause else fixedIcon
+
+    fun label(notice: LinkNotice): Int =
+        if (this == PLAY_PAUSE && notice.isPlaying) R.string.notice_pause else fixedLabel
+
+    /** [label] in words; the seek buttons' say how many seconds they move by. */
+    fun text(
+        context: Context,
+        notice: LinkNotice,
+    ): String =
+        when (this) {
+            SEEK_BACK -> context.seconds(label(notice), notice.seekBack)
+            SEEK_FORWARD -> context.seconds(label(notice), notice.seekForward)
+            else -> context.getString(label(notice))
+        }
+
+    private fun Context.seconds(
+        plural: Int,
+        count: Int,
+    ): String = resources.getQuantityString(plural, count, count)
+
+    /** What a tap sends, null for the buttons that send nothing; [back] and [forward] are the seek seconds. */
+    fun frame(
+        back: Int,
+        forward: Int,
+    ): Frame? =
+        when (this) {
+            SEEK_BACK -> Seek.frame(-back)
+            SEEK_FORWARD -> Seek.frame(forward)
+            else -> fixedFrame
+        }
 }
 
-/** Only Disconnect (as Stop) while a laptop is being won back; all four while connected. */
-internal fun noticeActions(notice: LinkNotice): List<NoticeAction> =
-    if (notice.reconnecting) listOf(NoticeAction.DISCONNECT) else NoticeAction.entries
+/**
+ * The buttons Android draws, five at most, the first three of them in the collapsed notification: only Disconnect (as
+ * Stop) while a laptop is being won back. The two beside play are the seek buttons when the laptop can seek what
+ * plays, and the volume buttons when it cannot.
+ */
+internal fun noticeActions(notice: LinkNotice): List<NoticeAction> {
+    if (notice.reconnecting) return listOf(NoticeAction.DISCONNECT)
+    val seek = notice.seekBack > 0
+    return listOf(
+        if (seek) NoticeAction.SEEK_BACK else NoticeAction.VOLUME_DOWN,
+        NoticeAction.PLAY_PAUSE,
+        if (seek) NoticeAction.SEEK_FORWARD else NoticeAction.VOLUME_UP,
+        NoticeAction.SEND_COPIED,
+        NoticeAction.DISCONNECT,
+    )
+}
+
+/** The row of the opened notification: mute, Remote, and the volume buttons when the seek buttons took their place. */
+internal fun noticeRow(notice: LinkNotice): List<NoticeAction> {
+    if (notice.reconnecting) return emptyList()
+    val seek = notice.seekBack > 0
+    return listOfNotNull(
+        NoticeAction.VOLUME_DOWN.takeIf { seek },
+        NoticeAction.MUTE,
+        NoticeAction.VOLUME_UP.takeIf { seek },
+        NoticeAction.REMOTE,
+    )
+}

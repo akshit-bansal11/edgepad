@@ -140,6 +140,8 @@ internal sealed partial class Session(
     internal bool HungUp => hungUp;
 
     /// <summary>Admitted as player 2: set at admission, on this session's thread, before HELLO_ACK.</summary>
+    private TextBoxWatch? textBoxes;
+
     internal bool Guest { get; set; }
 
     /// <summary>For a guest: whether the first phone's place is free (<see cref="Admission{T}.MayPromote"/>).</summary>
@@ -356,6 +358,11 @@ internal sealed partial class Session(
                     // And takes the annotation layer down with its strokes: a phone that vanishes mid-drawing must not
                     // leave ink over the owner's screen with nothing left alive that could end it.
                     annotator.Dispose();
+                }
+
+                if (textBoxes is { Failures: > 0 } watch)
+                {
+                    Log.Write($"Text box checks with no answer: {watch.Failures}");
                 }
 
                 if (dispatcher.Cadence.Summary() is { } cadence)

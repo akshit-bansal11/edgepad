@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Holding a dial, how the dials lie, and the navigation buttons on the trackpad. -->
+<resources>
+  <string name="dial_style">Dial style</string>
+  <string name="dial_style_vertical">Vertical</string>
+  <string name="dial_style_horizontal">Horizontal</string>
+  <string name="dial_style_all">All 8</string>
+  <string name="dial_popup_height">Height</string>
+  <string name="dial_popup_remove">Remove</string>
+  <string name="dial_popup_removed">Removed. Add it again in %1$s.</string>
+  <string name="dial_popup_profile">The profile of this app sets this dial. Change it in App profiles.</string>
+  <string name="dial_popup_action">Change this dial: %1$s</string>
+  <string name="nav_buttons">Show navigation buttons</string>
+  <string name="trackpad_display">Display</string>
+</resources>

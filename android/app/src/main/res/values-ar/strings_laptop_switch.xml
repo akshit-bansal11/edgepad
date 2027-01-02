@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What to turn on, and where, when the laptop says one of its switches is off. The paths are the laptop menus own words. -->
+<resources>
+  <string name="laptop_turn_on">فعّل في Edgepad على الحاسوب المحمول: %1$s</string>
+  <string name="ai_off_surface">أدوات الذكاء الاصطناعي متوقفة على الحاسوب المحمول</string>
+  <string name="path_stats">التكاملات &gt; الإحصاءات…</string>
+  <string name="path_ai">التكاملات &gt; للمطوّرين…</string>
+  <string name="path_stats_linux">التكاملات &gt; الإحصاءات…</string>
+  <string name="path_ai_linux">التكاملات &gt; للمطوّرين…</string>
+  <string name="path_stats_mac">التكاملات &gt; الإحصاءات…</string>
+  <string name="path_ai_mac">التكاملات &gt; للمطوّرين…</string>
+  <string name="path_clipboard">الحافظة &gt; مشاركة الحافظة</string>
+  <string name="path_clipboard_linux">الحافظة &gt; مشاركة الحافظة</string>
+  <string name="path_clipboard_mac">الحافظة &gt; مشاركة الحافظة</string>
+  <string name="path_laptop_notify">الإشعارات &gt; إرسال إشعارات الحاسوب إلى الهاتف</string>
+  <string name="path_laptop_notify_linux">الإعدادات &gt; عرض الإشعارات على الهاتف</string>
+  <string name="path_phone_notify">الإشعارات &gt; عرض إشعارات الهاتف</string>
+  <string name="path_phone_notify_linux">الإعدادات &gt; عرض إشعارات الهاتف</string>
+  <string name="path_phone_notify_mac">الإعدادات &gt; إظهار إشعارات الهاتف</string>
+  <string name="path_screen">الكاميرات &gt; السماح للهواتف برؤية هذه الشاشة</string>
+  <string name="path_camera">الكاميرات &gt; السماح للهواتف باستخدام كاميرا هذا الحاسوب</string>
+</resources>

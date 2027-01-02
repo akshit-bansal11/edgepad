@@ -46,8 +46,8 @@ extension AppDelegate {
     @objc func toggleWake() {
         let on = !WakeSetting.isOn()
         WakeSetting.set(on)
+        host?.wakeChanged()
         if on {
-            host?.announceWake()
             tell(
                 tr("Menu_Wake", "Let your phone wake this Mac from sleep"),
                 tr(
@@ -87,6 +87,8 @@ extension AppDelegate {
         let answer = confirmNetwork(yes: tr("Alert_Allow", "Allow"), no: tr("Alert_NotNow", "Not Now"), clipboard: true)
         if let share = answer.clipboard {
             ClipboardSetting.enabled = share
+            // A phone that is already linked was told before this answer.
+            host?.dashboardChanged()
         }
         // Off until ticked; a failure is told by setLogin and leaves it off.
         if answer.login == true {

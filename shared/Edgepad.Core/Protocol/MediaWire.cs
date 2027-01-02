@@ -49,7 +49,8 @@ internal enum MediaType : byte
 
     /// <summary>
     /// A screen's sound, either way, u8. From the source: 0 none can be sent, 1 it can be asked for; after CONFIG and on
-    /// every change. From the sink: 1 send it, 0 stop.
+    /// every change. From the sink: 1 send it, 0 stop. The phone's screen alone may also say
+    /// <see cref="MediaWire.SoundElsewhere"/>.
     /// </summary>
     Sound,
 
@@ -144,6 +145,12 @@ internal static class MediaWire
     /// <summary>A <see cref="MediaType.Level"/> value from the phone: it cannot be changed now.</summary>
     public const byte LevelFixed = 255;
 
+    /// <summary>
+    /// A phone's <see cref="MediaType.Sound"/> to a Windows laptop: it cannot capture its sound (Android 9), which the
+    /// laptop can take over Bluetooth instead.
+    /// </summary>
+    public const byte SoundElsewhere = 2;
+
     /// <summary>A source's <see cref="MediaType.Mode"/> flag: the mode waits for Keep.</summary>
     public const byte ModeAwaitingKeep = 1;
 
@@ -221,7 +228,8 @@ internal static class MediaWire
             MediaType.Pointer => payload[0] <= (byte)PointerState.Cancel,
             MediaType.Text => Typeable(payload),
             MediaType.Key => payload[0] is >= (byte)PhoneKey.Back and <= (byte)PhoneKey.Notifications && payload[1] <= 3,
-            MediaType.Control or MediaType.Sound => payload[0] <= 1,
+            MediaType.Control => payload[0] <= 1,
+            MediaType.Sound => payload[0] <= (phoneScreen && !fromSink ? SoundElsewhere : 1),
             MediaType.Audio => payload.Length % 4 == 0,
             MediaType.Mode => payload[0] <= (byte)SecondScreenMode.Extend
                 && (payload.Length == 1 || payload[1] <= (ModeAwaitingKeep | ModeNoDriver)),

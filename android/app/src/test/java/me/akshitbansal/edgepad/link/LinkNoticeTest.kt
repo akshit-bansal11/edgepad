@@ -1,5 +1,6 @@
 package me.akshitbansal.edgepad.link
 
+import me.akshitbansal.edgepad.protocol.ControlId
 import me.akshitbansal.edgepad.protocol.Frame
 import me.akshitbansal.edgepad.protocol.Pin
 import me.akshitbansal.edgepad.protocol.TextKind
@@ -113,5 +114,39 @@ class LinkNoticeTest {
         override fun answerPairing(accepted: Boolean) = Unit
 
         override fun close(closure: LaptopLink.Closure) = Unit
+    }
+
+    @Test
+    fun theNoticeFollowsTheLaptopsPlayFlag() {
+        val desk = laptop("Desk")
+
+        fun playing(flags: Int) = desk.state.take(Frame.StateReport(ControlId.MEDIA_POSITION.id, 0, flags))
+
+        playing(1)
+        assertEquals(true, linkNotice(listOf(desk), desk)?.isPlaying)
+        playing(0)
+        assertEquals(false, linkNotice(listOf(desk), desk)?.isPlaying)
+    }
+
+    /** With no activity this is all that rewrites the notification. */
+    @Test
+    fun theKeeperRewritesOnlyWhatChanged() {
+        val desk = laptop("Desk")
+        val shown = ArrayList<LinkNotice>()
+        val keeper = NoticeKeeper(linkNotice(listOf(desk), desk), { linkNotice(listOf(desk), desk) }, { shown.add(it) })
+
+        fun heard(frame: Frame) {
+            desk.state.take(frame)
+            keeper.refresh()
+        }
+
+        heard(Frame.StateReport(ControlId.MEDIA_POSITION.id, 0, 1))
+        heard(Frame.StateReport(ControlId.MEDIA_POSITION.id, 500, 1))
+        heard(Frame.Text(TextKind.NOW_PLAYING.id, "Song"))
+        heard(Frame.StateReport(ControlId.VOLUME.id, 10, 0))
+        heard(Frame.StateReport(ControlId.MEDIA_POSITION.id, 900, 0))
+
+        assertEquals(listOf(true, true, false), shown.map { it.isPlaying })
+        assertEquals(listOf("", "Song", "Song"), shown.map { it.playing })
     }
 }

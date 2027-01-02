@@ -1,5 +1,6 @@
 package me.akshitbansal.edgepad.link
 
+import android.os.Build
 import android.os.ParcelFileDescriptor
 import android.system.ErrnoException
 import android.system.Os
@@ -21,6 +22,8 @@ import java.net.NetworkInterface
 import java.net.Socket
 import java.net.SocketException
 import java.security.GeneralSecurityException
+import java.util.Collections
+import java.util.WeakHashMap
 
 /**
  * A TCP connection to a laptop on the same Wi-Fi or over USB tethering, with EDGL1 in front of the frames: a
@@ -52,8 +55,10 @@ class TcpTransport(
     private val relayOpen: (String, ByteArray, String, (Socket) -> Unit) -> Socket = { address, key, kind, opened ->
         RelayConnect.open(address, key, kind, tuneSocket, opened)
     },
-    private val ownAddresses: () -> List<InetAddress> = ::localAddresses,
+    private val ownAddresses: () -> List<Pair<String, InetAddress>> = ::localAddresses,
     private val homeBudgetMs: Int = HOME_BUDGET_MS,
+    // The transport the owner chose, tried ahead of other shared subnets when both are up.
+    private val prefer: Transport? = null,
 ) : LinkTransport {
     @Volatile private var socket: Socket? = null
 
@@ -115,7 +120,7 @@ class TcpTransport(
         showCode: (Sas) -> Unit,
         confirmed: () -> Boolean,
     ): Streams {
-        val order = orderHosts(hosts, ownAddresses())
+        val order = orderHosts(hosts, ownAddresses(), prefer)
         // The addresses the short home budget skipped or cut off.
         val cut = mutableListOf<InetAddress>()
         return try {
@@ -341,13 +346,18 @@ class TcpTransport(
     internal companion object {
         fun shortenKeepAlive(s: Socket) {
             try {
-                // The Socket has no public descriptor; a dup of it shares the socket and its options.
-                ParcelFileDescriptor.fromSocket(s).use { pfd ->
+                // The Socket has no public descriptor; this one reaches the same socket and its options.
+                val pfd = ParcelFileDescriptor.fromSocket(s)
+                try {
                     Os.setsockoptInt(pfd.fileDescriptor, OsConstants.IPPROTO_TCP, TCP_KEEPIDLE, KEEPALIVE_IDLE_S)
                     Os.setsockoptInt(pfd.fileDescriptor, OsConstants.IPPROTO_TCP, TCP_KEEPINTVL, KEEPALIVE_INTERVAL_S)
                     Os.setsockoptInt(pfd.fileDescriptor, OsConstants.IPPROTO_TCP, TCP_KEEPCNT, KEEPALIVE_COUNT)
                     // An unanswered ping keeps the kernel retransmitting, which holds keep-alive off: this bounds it.
                     Os.setsockoptInt(pfd.fileDescriptor, OsConstants.IPPROTO_TCP, TCP_USER_TIMEOUT, USER_TIMEOUT_MS)
+                } finally {
+                    // From Android 10 it is a copy, to be closed. Android 9 wraps the socket's own descriptor: closing
+                    // or detaching it ends the connection, and so would collecting it, so it is kept with the socket.
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) pfd.close() else heldDescriptors[s] = pfd
                 }
             } catch (e: ErrnoException) {
                 Log.w(TAG, "Short keep-alive timers refused; using the system default", e)
@@ -355,6 +365,10 @@ class TcpTransport(
                 Log.w(TAG, "Short keep-alive timers unavailable; using the system default", e)
             }
         }
+
+        // Android 9 only. Once the socket is closed the shared descriptor is spent, so a later collection closes nothing.
+        private val heldDescriptors: MutableMap<Socket, ParcelFileDescriptor> =
+            Collections.synchronizedMap(WeakHashMap())
 
         const val TAG = "TcpTransport"
 
@@ -400,32 +414,48 @@ internal fun closureForStatus(status: Int): LaptopLink.Closure? =
     }
 
 /**
- * The laptop's addresses in the order to try them: those on the same /24 as one of this phone's IPv4 addresses
- * first, then other IPv4, then IPv6, each group in the order given. A laptop on two networks is reached on the one
- * the phone shares with it rather than waiting out a timeout on the other.
+ * The laptop's addresses in the order to try them: those on the same /24 as one of this phone's IPv4 addresses on
+ * [prefer] first, then those on the same /24 as another of this phone's IPv4 addresses, then other IPv4, then IPv6,
+ * each group in the order given. Nothing is dropped, so the remaining addresses stay a fallback. [own] pairs each
+ * interface name with its address, mapped through [transportOfInterface]; with [prefer] null the order is unchanged.
  */
 internal fun orderHosts(
     hosts: List<InetAddress>,
-    own: List<InetAddress>,
+    own: List<Pair<String, InetAddress>>,
+    prefer: Transport? = null,
 ): List<InetAddress> {
-    val networks = own.filterIsInstance<Inet4Address>().map { it.address.copyOf(3).toList() }.toSet()
+    val preferred =
+        if (prefer == null) {
+            emptySet()
+        } else {
+            own
+                .filter { (iface, _) -> transportOfInterface(iface) == prefer }
+                .mapNotNull { (_, address) -> slash24(address) }
+                .toSet()
+        }
+    val shared = own.mapNotNull { (_, address) -> slash24(address) }.toSet()
     return hosts.sortedBy {
+        val net = slash24(it)
         when {
-            it is Inet4Address && it.address.copyOf(3).toList() in networks -> 0
-            it is Inet4Address -> 1
-            else -> 2
+            net != null && net in preferred -> 0
+            net != null && net in shared -> 1
+            it is Inet4Address -> 2
+            else -> 3
         }
     }
 }
 
-private fun localAddresses(): List<InetAddress> =
+private fun slash24(address: InetAddress): List<Byte>? =
+    if (address is Inet4Address) address.address.copyOf(3).toList() else null
+
+private fun localAddresses(): List<Pair<String, InetAddress>> =
     try {
         NetworkInterface
             .getNetworkInterfaces()
             ?.toList()
             .orEmpty()
             .filter { it.isUp }
-            .flatMap { it.inetAddresses.toList() }
+            .flatMap { net -> net.inetAddresses.toList().map { net.name to it } }
     } catch (e: SocketException) {
         emptyList()
     }

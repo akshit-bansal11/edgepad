@@ -2,6 +2,7 @@
 <resources>
   <string name="keyboard_title">Klawiatura</string>
   <string name="keyboard_type_text">Wpisz tekst</string>
+  <string name="keyboard_type_hint">Na przykład: do zobaczenia o 5</string>
   <string name="keyboard_type_send">Wpisz</string>
   <string name="keyboard_dictate">Podyktuj</string>
   <!-- The back links: the macros go back to the surface, the keyboard to Controls. -->
@@ -14,4 +15,10 @@
   <string name="keyboard_with_fn">Najpierw klawisze multimedialne</string>
   <string name="keyboard_direct">Najpierw klawisze F</string>
   <!-- Read through Ui.string, which formats even with no arguments, so a percent sign stays doubled. -->
+  <string name="keyboard_shows">Widok</string>
+  <string name="keyboard_layout_only">Tylko klawiatura</string>
+  <string name="keyboard_layout_pad">Klawiatura i gładzik</string>
+  <string name="keyboard_pad_narrow">Za wąsko na gładzik obok tej klawiatury. Wybierz mniejszy układ.</string>
+  <string name="textbox_setting">Otwieraj klawiaturę w polach tekstowych</string>
+  <string name="textbox_note">Kliknięcie pola tekstowego na laptopie otwiera tutaj klawiaturę.</string>
 </resources>

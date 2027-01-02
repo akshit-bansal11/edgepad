@@ -72,7 +72,7 @@
   <string name="link_not_paired">The laptop did not recognise this phone. Tap Pair again on its row to pair with a new code.</string>
   <string name="link_not_this_laptop">A device answered as this laptop but could not prove it. Check that this phone is on the right network.</string>
   <string name="link_pairing_failed">Pairing did not finish: the code was not typed on the laptop in time, or not correctly. Tap the laptop to try again with a new code.</string>
-  <string name="link_pairing_locked">The laptop is pairing another phone, or has paused pairing after wrong codes. Try again in a few minutes.</string>
+  <string name="link_pairing_locked">Pairing is paused on the laptop for a few minutes. This happens after a pairing that was not finished, after a wrong code, or while another phone is pairing. Wait and try again, or quit Edgepad on the laptop and open it again.</string>
   <!-- The laptop's lock-out runs from 30 s to an hour: under a minute in seconds, else whole minutes rounded up. -->
   <plurals name="link_pin_locked_seconds">
     <item quantity="one">Too many wrong PINs. Try again in %1$d second.</item>
@@ -144,7 +144,7 @@
   <string name="link_notice_text">Tap to open Edgepad.</string>
   <string name="link_notice_text_clipboard">Tap to open Edgepad. With clipboard sharing on, that also sends what you copied.</string>
   <string name="clipboard_share">Share clipboard</string>
-  <string name="clipboard_share_caption">Copy on one, paste on the other: text and images. To send from this phone, copy, then return to Edgepad.</string>
+  <string name="clipboard_share_caption">Copy on one, paste on the other: text and images. To send from this phone, copy, then return to Edgepad or tap Send copied in its notification.</string>
   <string name="sharing_title">Before you start</string>
   <string name="sharing_body">Clipboard sharing is off and Stay connected is on. You can change them later in Settings.</string>
   <string name="sharing_continue">Start</string>
@@ -153,7 +153,6 @@
   <string name="corner_bottom_right">Bottom right</string>
   <string name="corner_bottom_left">Bottom left</string>
   <string name="corner_off">Off</string>
-  <string name="corner_split">Split corners</string>
   <string name="corner_edge_left">left</string>
   <string name="corner_edge_top">top</string>
   <string name="corner_edge_right">right</string>
@@ -227,6 +226,7 @@
   <string name="dial_preview_description">Preview of a corner dial at the chosen size</string>
   <string name="keyboard_text_size">Keyboard text size</string>
   <string name="control_color">Control colour</string>
+  <string name="colour_unreadable">Too faint on this background, so the automatic colour is used.</string>
   <string name="control_color_auto">Auto</string>
   <string name="control_color_custom">Custom</string>
   <string name="background">Background</string>
@@ -295,12 +295,13 @@
   <string name="settings_surface">Surface</string>
   <string name="settings_controls">Control colour</string>
   <string name="settings_system">Settings</string>
+  <string name="settings_all">All settings</string>
   <string name="updates_title">Updates</string>
   <string name="updates_notice_text">Tap to finish updating Edgepad</string>
   <string name="updates_auto">Check for updates daily</string>
   <string name="updates_checking">Checking…</string>
   <string name="updates_failed">Could not reach GitHub</string>
-  <string name="updates_problem">Update failed</string>
+  <string name="updates_problem">Update failed. Tap to see why.</string>
   <string name="updates_release_page">Release page</string>
   <string name="updates_open_settings">Open Android settings</string>
   <string name="updates_try_again">Try again</string>
@@ -649,7 +650,6 @@
   </plurals>
   <string name="notify_channel">Laptop notifications</string>
   <string name="notify_setting">Show laptop notifications</string>
-  <string name="notify_setting_hint">Laptop notifications need the same switch turned on in the laptop’s Edgepad menu.</string>
   <string name="notify_blocked">Android is blocking notifications. Tap to allow them.</string>
   <string name="phone_notify_setting">Send phone notifications to laptop</string>
   <string name="phone_notify_access">Edgepad needs notification access; if Android blocks it, tap ⋮ on Edgepad’s App info page and choose Allow restricted settings.</string>
@@ -659,7 +659,7 @@
   <string name="whats_new_title">What’s new</string>
   <string name="whats_new_done">Close</string>
   <string name="whats_new_600_screens">See your laptop’s screen on the phone, or your phone’s screen on a Windows laptop.</string>
-  <string name="whats_new_600_webcam">Use your phone as a webcam on Windows 11.</string>
+  <string name="whats_new_600_webcam">Use your phone as a webcam on Windows 10/11.</string>
   <string name="whats_new_600_gamepads">Two phones can be two gamepads on Windows and Linux.</string>
   <string name="whats_new_600_transfers">Files move faster over Wi-Fi and USB.</string>
   <string name="whats_new_600_settings">All settings are in one place, with a search.</string>
@@ -695,6 +695,7 @@
   <string name="camera_denied">Camera access is off for Edgepad. Allow it in Android settings, or type a code.</string>
   <string name="clipboard_too_large">Copied text is over %1$d MB, so it was not sent.</string>
   <string name="display_share_no_sound">This phone\'s sound needs Android 10.</string>
+  <string name="display_share_bluetooth_sound">On Android 9 the sound comes over Bluetooth. Pair this phone with the laptop in Bluetooth settings.</string>
   <string name="save_access_refused">Allow storage access to save files on Android 9.</string>
   <string name="uses_perm_storage_title">Storage (Android 9)</string>
   <string name="uses_perm_storage_body">Saves what the laptop sends, captures, photos and recordings into Downloads, Pictures and Movies. Asked at the first save; Android 10 and later need no permission for it.</string>

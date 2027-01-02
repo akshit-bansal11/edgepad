@@ -141,6 +141,8 @@ internal sealed partial class LinuxSession : IDisposable
         thread = new Thread(Run) { IsBackground = true, Name = "edgepad-session", Priority = ThreadPriority.AboveNormal };
     }
 
+    private TextBoxWatch? textBoxes;
+
     /// <summary>Admitted as player 2: set at admission, on this session's thread, before HELLO_ACK.</summary>
     internal bool Guest { get; set; }
 
@@ -181,7 +183,19 @@ internal sealed partial class LinuxSession : IDisposable
     private void Mark(SessionEnd cause) => _ = Interlocked.CompareExchange(ref endedAs, (int)cause, -1);
 
     /// <summary>The phone's SET NOTIFY. Nothing before the handshake: the monitor does not exist yet.</summary>
-    public void SetNotify(bool on) => notifications?.SetPhone(on);
+    public void SetNotify(bool on)
+    {
+        notifyOffOnPhone = !on;
+        notifications?.SetPhone(on);
+    }
+
+    // The phone's last SET NOTIFY was 0; false until it says.
+    private volatile bool notifyOffOnPhone;
+
+    internal bool NotifyOffOnPhone => notifyOffOnPhone;
+
+    /// <summary>The phone named its features and not phonenotify: its switch, or its access, is off.</summary>
+    internal bool PhoneNotifyOffOnPhone => dispatcher.PhoneFeatures.Count > 0 && !dispatcher.PhoneFeatures.Contains(Feature.PhoneNotify);
 
     /// <summary>Waits up to <paramref name="timeout"/> for the read loop's own cleanup, which releases held input.</summary>
     public void Join(TimeSpan timeout)
@@ -355,6 +369,11 @@ internal sealed partial class LinuxSession : IDisposable
             // Made before the reports start: the dashboard's link adds its tokens to FEATURES and UNAVAILABLE on their way out.
             var sender = new BlobSender(frames.Send, link.Kind, () => dispatcher.LastInputMs, ended.Token);
             dispatcher.ScreenPeek = () => StartScreenPeek(sender);
+
+            // A click of this phone's may leave a text box focused; only this phone hears of it, and only "yes".
+            // Always made: without the accessibility bus it answers no, and a later click finds a bus that came up late.
+            textBoxes = new TextBoxWatch(LinuxTextBox.Editable, () => frames.Send(new Text((byte)TextKind.TextBox, "")));
+            dispatcher.Clicked = textBoxes.Clicked;
 
             // The dashboard: one host per phone, which samples, reads or polls nothing until the phone's DASH_WATCH asks, and with
             // every integration off adds nothing to what is sent.
@@ -604,6 +623,11 @@ internal sealed partial class LinuxSession : IDisposable
                     if (dispatcher.Cadence.Summary() is { } cadence)
                     {
                         Log.Write($"Pointer frames from {Address} over {link.Kind}: {cadence}");
+                    }
+
+                    if (textBoxes is { Failures: > 0 } watch)
+                    {
+                        Log.Write($"Text box checks with no answer: {watch.Failures}");
                     }
 
                     if (dispatcher.Dropped + guestDropped > 0)

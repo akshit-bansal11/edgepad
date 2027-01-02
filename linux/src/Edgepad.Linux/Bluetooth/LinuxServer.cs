@@ -294,6 +294,10 @@ internal sealed class LinuxServer : IDisposable
     /// <summary>Stops what moves in this direction.</summary>
     public void StopTransfer(bool sending) => host.StopTransfer(sending);
 
+    public bool NotifyOffOnPhone => host.NotifyOffOnPhone;
+
+    public bool PhoneNotifyOffOnPhone => host.PhoneNotifyOffOnPhone;
+
     /// <summary>The connected phone's name, or empty.</summary>
     public string ConnectedPhone => host.ConnectedPhone;
 

@@ -231,7 +231,7 @@ private fun Ui.segmentedControl(
             val raised = if (palette.dark) palette.off else palette.card
             background =
                 rounded(look.thumb ?: raised, SEGMENT_THUMB_RADIUS_DP).apply {
-                    if (look.thumb == null && !palette.dark) setStroke(dp(Space.HAIR), palette.line)
+                    if (look.thumb == null && !palette.dark) setStroke(dp(Space.HAIR), palette.track)
                 }
             layoutParams =
                 FrameLayout

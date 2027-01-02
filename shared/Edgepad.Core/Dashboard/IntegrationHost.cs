@@ -181,13 +181,28 @@ internal sealed class IntegrationHost : IDisposable
         return features;
     }
 
-    /// <summary>The TEXT UNAVAILABLE entries (<c>feature:reason</c>) for switches that are on but cannot work here.</summary>
+    /// <summary>The TEXT UNAVAILABLE entries (<c>feature:reason</c>): stats switched off here, or on but without a source.</summary>
     public IReadOnlyList<string> Unavailable()
     {
         var reasons = new List<string>();
-        if (settings.Flag(IntegrationSettings.Stats) && stats is null)
+        if (!settings.Flag(IntegrationSettings.Stats))
+        {
+            reasons.Add($"{Feature.Stats}:{UnavailableReason.Off}");
+        }
+        else if (stats is null)
         {
             reasons.Add($"{Feature.Stats}:{UnavailableReason.Unsupported}");
+        }
+
+        // The AI tools the phone has a tile for: off here is said, so it does not read as missing.
+        if (!settings.Active(IntegrationSettings.Claude))
+        {
+            reasons.Add($"{Feature.Claude}:{UnavailableReason.Off}");
+        }
+
+        if (!settings.Active(IntegrationSettings.Codex))
+        {
+            reasons.Add($"{Feature.Codex}:{UnavailableReason.Off}");
         }
 
         return reasons;

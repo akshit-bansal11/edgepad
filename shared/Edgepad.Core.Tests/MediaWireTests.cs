@@ -62,6 +62,16 @@ public sealed class MediaWireTests
     }
 
     [Fact]
+    public void OnlyAPhonesScreenSaysItsSoundIsElsewhere()
+    {
+        var record = MediaWire.Encode(MediaType.Sound, [MediaWire.SoundElsewhere]);
+
+        Assert.Equal(MediaType.Sound, MediaWire.Read(new MemoryStream(record), fromSink: false, phoneScreen: true).Type);
+        Assert.Throws<InvalidDataException>(() => MediaWire.Read(new MemoryStream(record), fromSink: false));
+        Assert.Throws<InvalidDataException>(() => MediaWire.Read(new MemoryStream(record), fromSink: true, phoneScreen: true));
+    }
+
+    [Fact]
     public void ACutRecordEndsTheStream() =>
         Assert.Throws<EndOfStreamException>(() => MediaWire.Read(new MemoryStream([4, 4, 0, 0, 0, 1]), fromSink: true));
 

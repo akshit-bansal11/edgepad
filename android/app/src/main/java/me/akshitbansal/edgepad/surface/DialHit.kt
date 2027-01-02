@@ -37,26 +37,23 @@ object DialHit {
 
     /**
      * The dial for a finger [inward] pixels from the edge at path length [at], or -1. [reach] is how far a dial's
-     * ruler runs from its centre, clockwise or not. A finger in [own] takes the dial whatever lies under it; one only
-     * in [wide] does so unless it is [onControl], which keeps its own area. Of two, the ruler nearer the finger wins,
-     * then the nearer centre.
+     * ruler runs from its centre, clockwise or not, and [areas] is the strip each dial takes a touch in: its [own],
+     * or with the margin, its [wide]. Of two, the ruler nearer the finger wins, then the nearer centre.
      */
     fun pick(
         perimeter: Perimeter,
         at: Float,
         inward: Float,
         centres: FloatArray,
-        own: Area,
-        wide: Area,
-        onControl: Boolean,
+        areas: List<Area>,
         reach: (Int, Boolean) -> Float,
     ): Int {
-        val area = if (onControl) own else wide
-        if (inward > area.depth) return -1
         var best = -1
         var bestOutside = Float.MAX_VALUE
         var bestGap = Float.MAX_VALUE
         for (i in centres.indices) {
+            val area = areas[i]
+            if (inward > area.depth) continue
             val delta = perimeter.delta(centres[i], at)
             val gap = abs(delta)
             val run = reach(i, delta >= 0)

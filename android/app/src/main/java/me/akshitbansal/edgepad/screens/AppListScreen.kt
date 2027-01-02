@@ -245,6 +245,9 @@ internal fun searchField(
         this.hint = hint
         importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO
         background = null
+        // Platform EditText keeps uneven background padding after background = null.
+        setPadding(0, 0, 0, 0)
+        gravity = Gravity.CENTER_VERTICAL or Gravity.START
         typeface = Type.face
         setTextSize(TypedValue.COMPLEX_UNIT_SP, Type.BODY)
         setTextColor(ui.palette.ink)

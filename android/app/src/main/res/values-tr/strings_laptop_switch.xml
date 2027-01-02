@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What to turn on, and where, when the laptop says one of its switches is off. The paths are the laptop menus own words. -->
+<resources>
+  <string name="laptop_turn_on">Dizüstü bilgisayarınızdaki Edgepad\'den açın: %1$s</string>
+  <string name="ai_off_surface">Dizüstü bilgisayarınızda yapay zekâ araçları kapalı</string>
+  <string name="path_stats">Entegrasyonlar &gt; İstatistik…</string>
+  <string name="path_ai">Entegrasyonlar &gt; Geliştiriciler için…</string>
+  <string name="path_stats_linux">Entegrasyonlar &gt; İstatistik…</string>
+  <string name="path_ai_linux">Entegrasyonlar &gt; Geliştiriciler için…</string>
+  <string name="path_stats_mac">Entegrasyonlar &gt; İstatistik…</string>
+  <string name="path_ai_mac">Entegrasyonlar &gt; Geliştiriciler için…</string>
+  <string name="path_clipboard">Pano &gt; Panoyu paylaş</string>
+  <string name="path_clipboard_linux">Pano &gt; Panoyu paylaş</string>
+  <string name="path_clipboard_mac">Pano &gt; Panoyu paylaş</string>
+  <string name="path_laptop_notify">Bildirimler &gt; Dizüstü bildirimlerini telefona gönder</string>
+  <string name="path_laptop_notify_linux">Ayarlar &gt; Bildirimleri telefonda göster</string>
+  <string name="path_phone_notify">Bildirimler &gt; Telefon bildirimlerini göster</string>
+  <string name="path_phone_notify_linux">Ayarlar &gt; Telefon bildirimlerini göster</string>
+  <string name="path_phone_notify_mac">Ayarlar &gt; Telefon bildirimlerini göster</string>
+  <string name="path_screen">Kameralar &gt; Telefonlar bu ekranı görebilsin</string>
+  <string name="path_camera">Kameralar &gt; Telefonların bu dizüstü bilgisayarın kamerasını kullanmasına izin ver</string>
+</resources>

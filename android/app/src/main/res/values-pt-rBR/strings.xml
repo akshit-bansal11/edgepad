@@ -66,7 +66,7 @@
   <string name="link_not_paired">O notebook não reconheceu este celular. Toque em Parear de novo na linha dele para parear com um código novo.</string>
   <string name="link_not_this_laptop">Um dispositivo respondeu como este notebook, mas não conseguiu comprovar. Confira se este celular está na rede certa.</string>
   <string name="link_pairing_failed">O pareamento não terminou: o código não foi digitado no notebook a tempo ou foi digitado errado. Toque no notebook para tentar de novo com um código novo.</string>
-  <string name="link_pairing_locked">O notebook está pareando outro celular ou pausou o pareamento após códigos errados. Tente de novo em alguns minutos.</string>
+  <string name="link_pairing_locked">O pareamento está pausado no notebook por alguns minutos. Isso acontece após um pareamento não concluído, após um código errado ou enquanto outro celular está pareando. Espere e tente de novo, ou feche o Edgepad no notebook e abra novamente.</string>
   <!-- The laptop's lock-out runs from 30 s to an hour: under a minute in seconds, else whole minutes rounded up. -->
   <plurals name="link_pin_locked_seconds">
     <item quantity="one">Muitos PINs errados. Tente de novo em %1$d segundo.</item>
@@ -142,7 +142,7 @@
   <string name="link_notice_text">Toque para abrir o Edgepad.</string>
   <string name="link_notice_text_clipboard">Toque para abrir o Edgepad. Com o compartilhamento da área de transferência ativado, isso também envia o que você copiou.</string>
   <string name="clipboard_share">Compartilhar área de transferência</string>
-  <string name="clipboard_share_caption">Copie em um e cole no outro: texto e imagens. Para enviar deste celular, copie e volte ao Edgepad.</string>
+  <string name="clipboard_share_caption">Copie em um e cole no outro: texto e imagens. Para enviar deste celular, copie e volte ao Edgepad ou toque em Enviar cópia na notificação.</string>
   <string name="sharing_title">Antes de começar</string>
   <string name="sharing_body">O compartilhamento da área de transferência fica desativado e a conexão em segundo plano, ativada. Você pode mudar depois nas Configurações.</string>
   <string name="sharing_continue">Começar</string>
@@ -151,7 +151,6 @@
   <string name="corner_bottom_right">Inferior direito</string>
   <string name="corner_bottom_left">Inferior esquerdo</string>
   <string name="corner_off">Desativado</string>
-  <string name="corner_split">Cantos divididos</string>
   <string name="corner_edge_left">esquerda</string>
   <string name="corner_edge_top">superior</string>
   <string name="corner_edge_right">direita</string>
@@ -226,6 +225,7 @@
   <string name="dial_preview_description">Prévia de uma régua de canto no tamanho escolhido</string>
   <string name="keyboard_text_size">Tamanho do texto do teclado</string>
   <string name="control_color">Cor dos controles</string>
+  <string name="colour_unreadable">Quase não aparece neste fundo, então a cor automática é usada.</string>
   <string name="control_color_auto">Automática</string>
   <string name="control_color_custom">Personalizada</string>
   <string name="background">Plano de fundo</string>
@@ -295,12 +295,13 @@
   <string name="settings_surface">Superfície</string>
   <string name="settings_controls">Cor dos controles</string>
   <string name="settings_system">Configurações</string>
+  <string name="settings_all">Todas as configurações</string>
   <string name="updates_title">Atualizações</string>
   <string name="updates_notice_text">Toque para concluir a atualização do Edgepad</string>
   <string name="updates_auto">Verificar atualizações diariamente</string>
   <string name="updates_checking">Verificando…</string>
   <string name="updates_failed">Não foi possível acessar o GitHub</string>
-  <string name="updates_problem">Falha na atualização</string>
+  <string name="updates_problem">Falha na atualização. Toque para ver o motivo.</string>
   <string name="updates_release_page">Página da versão</string>
   <string name="updates_open_settings">Abrir configurações do Android</string>
   <string name="updates_try_again">Tentar de novo</string>
@@ -651,7 +652,6 @@
   </plurals>
   <string name="notify_channel">Notificações do notebook</string>
   <string name="notify_setting">Mostrar notificações do notebook</string>
-  <string name="notify_setting_hint">As notificações do notebook exigem a mesma chave ativada no menu do Edgepad no notebook.</string>
   <string name="notify_blocked">O Android está bloqueando as notificações. Toque para permitir.</string>
   <string name="phone_notify_setting">Enviar notificações do celular para o notebook</string>
   <string name="phone_notify_access">O Edgepad precisa de acesso às notificações; se o Android bloquear, toque em ⋮ nas informações do app Edgepad e escolha Permitir configurações restritas.</string>
@@ -661,7 +661,7 @@
   <string name="whats_new_title">Novidades</string>
   <string name="whats_new_done">Fechar</string>
   <string name="whats_new_600_screens">Veja a tela do notebook no celular, ou a tela do celular em um notebook Windows.</string>
-  <string name="whats_new_600_webcam">Use o celular como webcam no Windows 11.</string>
+  <string name="whats_new_600_webcam">Use o celular como webcam no Windows 10/11.</string>
   <string name="whats_new_600_gamepads">Dois celulares podem ser dois gamepads no Windows e no Linux.</string>
   <string name="whats_new_600_transfers">Os arquivos são transferidos mais rápido por Wi-Fi e USB.</string>
   <string name="whats_new_600_settings">Todas as configurações ficam em um só lugar, com busca.</string>
@@ -696,6 +696,7 @@
   <string name="camera_denied">O acesso à câmera está desativado para o Edgepad. Permita nas configurações do Android ou digite o código.</string>
   <string name="clipboard_too_large">O texto copiado tem mais de %1$d MB, por isso não foi enviado.</string>
   <string name="display_share_no_sound">O som deste telefone requer o Android 10.</string>
+  <string name="display_share_bluetooth_sound">No Android 9 o som vem por Bluetooth. Pareie este telefone com o notebook nas configurações de Bluetooth.</string>
   <string name="save_access_refused">Permita o acesso ao armazenamento para salvar arquivos no Android 9.</string>
   <string name="uses_perm_storage_title">Armazenamento (Android 9)</string>
   <string name="uses_perm_storage_body">Salva o que o notebook envia, capturas, fotos e gravações em Downloads, Pictures e Movies. Pedida no primeiro salvamento; o Android 10 e posteriores não precisam de permissão.</string>

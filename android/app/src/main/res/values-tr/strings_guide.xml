@@ -63,7 +63,7 @@
     <item>Sağ tık için dokunun. Kaydırmak için sürükleyin. Yakınlaştırmak için sıkıştırın.</item>
     <item>Üç parmakla yana kaydırarak masaüstleri arasında geçin, yukarı kaydırarak görev görünümünü, aşağı kaydırarak masaüstünü açın. Dört parmakla yana kaydırarak açık uygulamalar arasında gezin. Dokunuşlar aramayı veya bildirimleri açar.</item>
     <item>Bir kadran boyunca kaydırın; saat yönü artırır. Sesi kapatmak, oynatmak, yakınlaştırmayı sıfırlamak veya görev görünümünü açmak için kadrana dokunun.</item>
-    <item>Ayarlar › Kadranlar › Köşeler her kadranı seçer ve her köşeyi, her kenara bir tane olmak üzere ikiye bölebilir. Kadran hissi duyarlılığı, boyutu ve dokunsal geri bildirimi ayarlar. Dokunmatik yüzey ise kalanları yeniden atar.</item>
+    <item>Ayarlar › Kadranlar › Köşeler her kadranı seçer ve her köşeyi, her kenara bir tane olmak üzere ikiye bölebilir. Kadran hissi duyarlılığı, boyutu ve dokunsal geri bildirimi ayarlar. Dokunmatik yüzey ise kalanları yeniden atar. Kadran düzeni onları köşelere, dikey, yatay veya 8 tane olarak yerleştirir. Değiştirmek için bir kadranı basılı tutun.</item>
   </string-array>
 
   <string name="guide_keyboard_kicker">5 · Klavye</string>
@@ -73,12 +73,16 @@
     <item>Yaz</item>
     <item>Değiştirici tuşlar</item>
     <item>Kapat</item>
+    <item>İzleme dörtgeni</item>
+    <item>Kendiliğinden</item>
   </string-array>
   <string-array name="guide_keyboard_values">
     <item>Kumanda alanının üstündeki Kontroller simgesi, sonra Klavye. Yatay açılır.</item>
     <item>Her tuş doğrudan bilgisayara gider. Üst sıra üzerinde yazanı yapar; F1–F12 için Fn tuşunu basılı tutun (Klavye ayarları bunu değiştirir).</item>
     <item>Bir tuşa basarken Ctrl, Alt, Shift veya Fn tuşunu basılı tutun ya da birine dokunup sonraki tuşa uygulayın. İptal etmek için tekrar dokunun.</item>
     <item>Üstteki geri oku veya sistemin geri hareketi.</item>
+    <item>Üstteki izleme dörtgeni düğmesi tuşların yanına bir izleme dörtgeni koyar ve kaldırır.</item>
+    <item>Dizüstünde bir metin kutusuna tıklamak en son kullandığınız klavyeyi açar (klavye ayarlarından kapatılır).</item>
   </string-array>
 
   <string name="guide_gamepad_kicker">6 · Oyun kumandası</string>
@@ -110,7 +114,7 @@
     <item>Bilgisayarı bu telefonun Bluetooth ayarlarında eşleştirin, sonra Cihazlar ekranında ona dokunun.</item>
     <item>Bilgisayardaki Edgepad menüsünde “Wi-Fi ve USB bağlantıları” seçeneğini açın (Mac’te yalnızca Wi-Fi bağlantıları). USB için telefonda ayrıca USB ile internet paylaşımını açın.</item>
     <item>İlk seferde bilgisayar bu telefona güvenip güvenmeyeceğinizi sorar: orada “Güven” düğmesini seçin. PIN isterse buraya yazın.</item>
-    <item>Android 10’dan beri panoyu yalnızca ekrandaki uygulama okuyabilir; bu yüzden başka bir uygulamada yaptığınız kopyalama, Edgepad’e döndüğünüzde bilgisayara ulaşır. Ya da bir metni veya resmi hemen göndermek için Paylaş, sonra Edgepad seçeneğini kullanın.</item>
+    <item>Android 10’dan beri panoyu yalnızca ekrandaki uygulama okuyabilir; bu yüzden başka bir uygulamada yaptığınız kopyalama, Edgepad’e döndüğünüzde bilgisayara ulaşır. Ya da bir metni veya resmi hemen göndermek için Paylaş, sonra Edgepad seçeneğini kullanın. Herhangi bir yerde metin seçip menüden Bilgisayara gönder’i de seçebilirsiniz. Ya da kopyalayıp Edgepad bildirimindeki Kopyalananı gönder’e dokunun. Aynı bildirimdeki Kumanda, herhangi bir uygulamanın üstünde küçük bir dokunmatik yüzey açar.</item>
   </string-array>
 
   <string name="guide_art_phone">Telefon</string>

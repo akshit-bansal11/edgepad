@@ -98,6 +98,7 @@ public sealed partial class IdsFixtureTests
             ["CAMERA"] = Feature.Camera,
             ["LAPTOP_CAMERA"] = Feature.LaptopCamera,
             ["DISPLAY"] = Feature.Display,
+            ["TEXT_BOX"] = Feature.TextBox,
         };
 
         Assert.Equal(expected, actual);

@@ -19,11 +19,11 @@
   <color name="off">#E3E5EA</color>
   <color name="track">#878A92</color>
   <color name="danger">#D70015</color>
-  <!-- Usage-ring levels, contrast on card #FBFBFD: green 4.9:1, yellow 4.71:1, orange 4.86:1, red 5.21:1. -->
-  <color name="level_green">#1F7F37</color> <!-- 4.9:1 -->
-  <color name="level_yellow">#9A6700</color> <!-- 4.71:1 -->
-  <color name="level_orange">#B35400</color> <!-- 4.86:1 -->
-  <color name="level_red">#D70015</color> <!-- 5.21:1 -->
+  <!-- Usage-ring levels, contrast on card #FBFBFD: green 5.2:1, yellow 5.3:1, orange 5.3:1, red 5.3:1. -->
+  <color name="level_green">#1E7A35</color> <!-- 5.2:1 -->
+  <color name="level_yellow">#8F6000</color> <!-- 5.3:1 -->
+  <color name="level_orange">#AA5000</color> <!-- 5.3:1 -->
+  <color name="level_red">#D50015</color> <!-- 5.3:1 -->
   <!-- Settings icons, two-tone on the card: each needs 3:1 on it (PaletteContrastTest) -->
   <color name="tile_blue">#0068D6</color>
   <color name="tile_green">#17763A</color>
@@ -32,4 +32,6 @@
   <color name="tile_teal">#00796B</color>
   <color name="tile_amber">#8F5700</color>
   <color name="tile_grey">#5B6270</color>
+  <!-- The notification's own buttons, on Android's card, which follows the phone's theme and not the app's. -->
+  <color name="notice_icon">#DE000000</color>
 </resources>

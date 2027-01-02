@@ -1218,4 +1218,16 @@ Zaufane telefony zapomniano, ale nie udało się zresetować PIN: nie można by�
   <data name="Screen_Allow" xml:space="preserve">
     <value>Pozwól telefonom widzieć ten ekran</value>
   </data>
+  <data name="Window_SoundNotPaired" xml:space="preserve">
+    <value>Sparuj {0} z tym laptopem w ustawieniach Bluetooth systemu Windows. Nazwa tam również musi brzmieć {0}.</value>
+  </data>
+  <data name="Window_SoundFailed" xml:space="preserve">
+    <value>Nie udało się połączyć dźwięku telefonu przez Bluetooth. Sprawdź, czy Bluetooth jest włączony na obu urządzeniach.</value>
+  </data>
+  <data name="Balloon_ShotNeedsClipboard" xml:space="preserve">
+    <value>Włącz Udostępnij schowek, aby wysłać to na telefon.</value>
+  </data>
+  <data name="Balloon_CameraRefused" xml:space="preserve">
+    <value>{0} nie udostępnił kamery. W Edgepad na telefonie włącz Ustawienia &gt; Udostępnianie &gt; Używaj aparatu tego telefonu na laptopie i zezwól na kamerę, gdy pojawi się pytanie.</value>
+  </data>
 </root>

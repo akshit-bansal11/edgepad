@@ -3,6 +3,8 @@ package me.akshitbansal.edgepad
 import android.Manifest
 import android.content.Context
 import android.content.pm.ActivityInfo
+import android.content.res.Configuration
+import android.graphics.Color
 import android.os.Build
 import android.os.SystemClock
 import android.view.View
@@ -38,6 +40,7 @@ import me.akshitbansal.edgepad.protocol.ControlId
 import me.akshitbansal.edgepad.protocol.Feature
 import me.akshitbansal.edgepad.protocol.Frame
 import me.akshitbansal.edgepad.protocol.TextKind
+import me.akshitbansal.edgepad.protocol.UnavailableReason
 import me.akshitbansal.edgepad.screens.AnnotateScreen
 import me.akshitbansal.edgepad.screens.AppListScreen
 import me.akshitbansal.edgepad.screens.BlockedCard
@@ -72,11 +75,15 @@ import me.akshitbansal.edgepad.screens.ShapeDrawScreen
 import me.akshitbansal.edgepad.screens.ShapesScreen
 import me.akshitbansal.edgepad.screens.SharingScreen
 import me.akshitbansal.edgepad.screens.SystemHub
+import me.akshitbansal.edgepad.screens.Ui
 import me.akshitbansal.edgepad.screens.fillCutout
 import me.akshitbansal.edgepad.screens.hideBars
+import me.akshitbansal.edgepad.screens.keepNavigationBar
+import me.akshitbansal.edgepad.screens.padForNavigationBar
 import me.akshitbansal.edgepad.screens.secondScreenOffered
 import me.akshitbansal.edgepad.surface.ControlSurface
 import me.akshitbansal.edgepad.surface.Perimeter
+import me.akshitbansal.edgepad.surface.TrackpadRecognizer
 import me.akshitbansal.edgepad.video.Consent
 import me.akshitbansal.edgepad.video.Consents
 import me.akshitbansal.edgepad.video.ShareService
@@ -132,6 +139,9 @@ internal fun MainActivity.goTo(asked: Screen) {
     val next = if (barred && connected && state.guest) Screen.GAMEPAD else wanted
     // Once: leaving the question unanswered goes on to the controls.
     if (next == Screen.SHARING) sharingDue = false
+    // Leaving the keyboard, by any route, is the person closing it.
+    if (next != Screen.KEYBOARD) textBox.left()
+    if (next == Screen.KEYBOARD && screen != Screen.KEYBOARD) settings.typesOnPhoneKeyboard = false
     // Settings is a trip from a screen and back: what that screen holds on the laptop is kept while the trip lasts, and
     // let go when the trip ends anywhere else.
     val was = if (inSettings(screen)) settingsReturn else screen
@@ -220,7 +230,7 @@ internal fun MainActivity.goTo(asked: Screen) {
     if (next == Screen.PAIRING) startScan() else stopScan()
     // Whether More ways offers the keyboard and mouse page; asked here, never at app start.
     if (next == Screen.PAIRING) HidPairing.probe(this)
-    val send = boundSend()
+    val send = watchingClicks(boundSend())
     val sendKey = { code: Int, down: Boolean -> send(Frame.Key(code, down)) }
     val view: View =
         when (next) {
@@ -301,6 +311,7 @@ internal fun MainActivity.goTo(asked: Screen) {
                             // Held back until the question was answered; see askNotifications.
                             if (serviceUp) askNotifications()
                         },
+                        clipboardRow = this@goTo::clipboardRow,
                     )
                 page.also { Consents.guard(it, Consent.SHARING_QUESTIONS) }
             }
@@ -367,7 +378,7 @@ internal fun MainActivity.goTo(asked: Screen) {
             }
 
             Screen.CORNERS -> {
-                val split = checkNotNull(settingView(SettingsCatalogue.of(SettingKey.CORNER_SPLIT), SettingHooks()))
+                val split = checkNotNull(settingView(SettingsCatalogue.of(SettingKey.DIAL_STYLE), SettingHooks()))
                 CornersScreen.build(ui, settings, split) { navigateBack() }
             }
 
@@ -442,7 +453,7 @@ internal fun MainActivity.goTo(asked: Screen) {
                 val film = if (Feature.LAPTOP_CAMERA in state.features) mediaSocket(LAPTOP_CAMERA_STREAM) else null
                 val page =
                     DisplayScreen(
-                        ui,
+                        Ui(this, ThemeColours.DARK_INK),
                         watch,
                         film,
                         share,
@@ -450,6 +461,10 @@ internal fun MainActivity.goTo(asked: Screen) {
                         held,
                         send,
                         this@goTo::displayAtCamera,
+                        screenOff = {
+                            getString(R.string.laptop_turn_on, getString(R.string.path_screen))
+                                .takeIf { laptopState.unavailable[Feature.SCREEN.token] == UnavailableReason.OFF }
+                        },
                     ) { navigateBack() }
                 displayPage = page
                 // Not while out of sight: onStart opens it then.
@@ -469,7 +484,7 @@ internal fun MainActivity.goTo(asked: Screen) {
                 val why = { laptopState.unavailable[Feature.DISPLAY.token] }
                 val page =
                     DisplayScreen(
-                        ui,
+                        Ui(this, ThemeColours.DARK_INK),
                         watch,
                         camera = null,
                         onShare = null,
@@ -509,6 +524,12 @@ internal fun MainActivity.goTo(asked: Screen) {
                     onKey = sendKey,
                     onAction = { send(it.frame()) },
                     onSettings = { openSettings() },
+                    pad = if (settings.keyboardPad) keyboardTrackpad(send) else null,
+                    onSwitchPad = {
+                        settings.keyboardPad = !settings.keyboardPad
+                        goTo(Screen.KEYBOARD)
+                    },
+                    onTypeText = { settings.typesOnPhoneKeyboard = true },
                     send = send,
                 ) { navigateBack() }
             }
@@ -663,8 +684,10 @@ internal fun MainActivity.goTo(asked: Screen) {
                         devices = deviceSwitch,
                         batteries = liveBatteries,
                         onOpenBatteries = this@goTo::openBatteries,
+                        onDialHold = this@goTo::openDialPopup,
                     ).also {
                         surface = it
+                        it.onEdgeChanged = { paintBars() }
                         handler.postDelayed({ showWhatsNew() }, WHATS_NEW_DELAY_MS)
                         if (dialsHidden) it.setDialsHidden(true)
                         if (mediaHidden) it.setMediaHidden(true)
@@ -698,22 +721,39 @@ internal fun MainActivity.goTo(asked: Screen) {
     // The bars are see-through over the page, whose own background is the ground, so they take its colour.
     // Left to the default, three-button navigation would lay a translucent scrim over the ground instead.
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) window.isNavigationBarContrastEnforced = false
+    // Every screen hides the bars; an edge swipe shows them for a moment (see hideBars). The trackpad surface keeps
+    // the navigation bar when that is on, and everything drawn over it moves clear of it.
+    keepNavigationBar = next == Screen.SURFACE && settings.navigationButtons
+    window.fillCutout()
+    window.hideBars()
+    paintBars()
+    padForNavigationBar(root, keepNavigationBar)
+    updateBack()
+}
+
+/**
+ * The system bars' icons, and the strip behind a kept navigation bar: the trackpad's background there, black in
+ * blackout, and the theme's ground everywhere else.
+ */
+private fun MainActivity.paintBars() {
+    val edge = surface?.takeIf { keepNavigationBar }?.edgeColour
+    // Android 15 shows the root through the bar; before it the bar has a colour of its own.
+    root.setBackgroundColor(edge ?: Color.TRANSPARENT)
+    @Suppress("DEPRECATION")
+    window.navigationBarColor = edge ?: ui.palette.background
+    val dark = if (edge == null) ui.palette.dark else blackOrWhite(intArrayOf(edge)) == Color.WHITE
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
         window.insetsController?.let { bars ->
             val light =
                 WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or
                     WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
-            bars.setSystemBarsAppearance(if (ui.palette.dark) 0 else light, light)
+            bars.setSystemBarsAppearance(if (dark) 0 else light, light)
         }
     } else {
         // Android 10: the same two light-bar flags, set on the decor's own visibility without losing
         // the layout flags fillCutout and hideBars add.
-        window.setLegacyBarAppearance(ui.palette.dark)
+        window.setLegacyBarAppearance(dark)
     }
-    // Every screen hides the bars; an edge swipe shows them for a moment (see hideBars).
-    window.fillCutout()
-    window.hideBars()
-    updateBack()
 }
 
 /** A screen that was opened from a Controls tile: which tile, where it was, and the size of the stage then. */
@@ -731,6 +771,10 @@ internal class GrownFrom(
  */
 private fun MainActivity.reopenControls() {
     val returned = cameBack
+    if (turnPending()) {
+        awaitControls(ControlsWish(returned))
+        return
+    }
     if (shrinking) {
         openControls(returned, arriving = true)
         return
@@ -744,7 +788,60 @@ private fun MainActivity.reopenControls() {
     handler.post(run)
 }
 
+/** Controls, to open once the window has turned: [target] is the tile Back came from. */
+internal class ControlsWish(
+    val target: ControlsPopup.Target?,
+)
+
+/** How long a turn is waited for before Controls opens as the window stands. */
+private const val TURN_WAIT_MS = 1500L
+
+/** Whether the direction asked for, [requested], is still to come. [refusable]: this window may never turn. */
+internal fun waitsForTurn(
+    requested: Int,
+    landscape: Boolean,
+    refusable: Boolean,
+): Boolean =
+    !refusable &&
+        (
+            (requested == ActivityInfo.SCREEN_ORIENTATION_PORTRAIT && landscape) ||
+                (requested == ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE && !landscape)
+        )
+
+private fun MainActivity.turnPending(): Boolean {
+    val config = resources.configuration
+    // From Android 16 a large screen ignores the request, and a split screen always has.
+    val refusable =
+        isInMultiWindowMode ||
+            (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA && config.smallestScreenWidthDp >= TABLET_DP)
+    return waitsForTurn(requestedOrientation, config.orientation == Configuration.ORIENTATION_LANDSCAPE, refusable)
+}
+
+/**
+ * Opens Controls at the first layout in the direction the surface asked for. A turn that rebuilds the activity takes
+ * [wish] along in what is retained.
+ */
+internal fun MainActivity.awaitControls(wish: ControlsWish) {
+    val pad = surface ?: return
+    controlsWish = wish
+    val run =
+        Runnable {
+            reopen = null
+            controlsWish = null
+            if (pad.isAttachedToWindow) openControls(wish.target)
+        }
+    pad.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+        if (reopen === run && !turnPending()) {
+            handler.removeCallbacks(run)
+            handler.post(run)
+        }
+    }
+    reopen = run
+    handler.postDelayed(run, TURN_WAIT_MS)
+}
+
 internal fun MainActivity.cancelReopen() {
+    controlsWish = null
     val waiting = reopen ?: return
     handler.removeCallbacks(waiting)
     reopen = null
@@ -783,6 +880,25 @@ private fun MainActivity.carriedTile(
         ?.takeIf { !turns && CarryMath.fits(it.tile, it.width, it.height, stage.width, stage.height) }
         ?.tile
 }
+
+/** The narrowest tablet, by Android's own measure. */
+private const val TABLET_DP = 600
+
+/** The keyboard screen's trackpad: the surface's recogniser with the person's own gestures, and no shapes. */
+private fun MainActivity.keyboardTrackpad(send: (Frame) -> Unit): TrackpadRecognizer =
+    TrackpadRecognizer(
+        resources.displayMetrics.density,
+        settings.naturalScroll,
+        settings.pointerSpeed,
+        settings.scrollSpeed,
+        settings::gesture,
+        sink = { frame ->
+            val navKey =
+                frame is Frame.RunAction &&
+                    (frame.id == ActionId.NAV_BACK.id || frame.id == ActionId.NAV_FORWARD.id)
+            if (!navKey || Feature.NAV_KEYS in state.features) send(frame)
+        },
+    ).also { pad -> pad.onClicked = { Sounds.click(this) } }
 
 /**
  * Puts [view] on the stage. A rebuild of the same screen is instant. A screen opened from a Controls tile grows out
@@ -829,7 +945,10 @@ internal fun MainActivity.showScreen(
  * link survives it.
  */
 internal fun MainActivity.applyOrientation() {
-    val sideways = screen in alwaysSideways || (inSettings(screen) && settingsReturn in alwaysSideways)
+    // A tablet has room to hold the keyboard and trackpad upright.
+    val upright = settings.keyboardPad && resources.configuration.smallestScreenWidthDp >= TABLET_DP
+    val turned = screen in alwaysSideways && !(upright && screen == Screen.KEYBOARD)
+    val sideways = turned || (inSettings(screen) && settingsReturn in alwaysSideways)
     requestedOrientation =
         when {
             sideways || (settings.landscape && screen !in followsPhone) -> {
@@ -912,7 +1031,9 @@ internal fun MainActivity.stepBack(): Boolean {
             val to = settingsBack()
             goTo(to)
             // Opened from the Controls popup's gear: back lands where the user came from, so it opens again.
-            if (to == Screen.SURFACE && settingsFromControls) surface?.post { openControls() }
+            if (to == Screen.SURFACE && settingsFromControls) {
+                if (turnPending()) awaitControls(ControlsWish(null)) else surface?.post { openControls() }
+            }
         }
 
         // Every screen under Settings goes back to what opened it: Settings itself, or the page above it.
@@ -976,9 +1097,11 @@ internal fun MainActivity.stepBack(): Boolean {
                 goTo(Screen.PAIRING)
                 return true
             }
+            // A keyboard that opened by itself came from the surface itself, with no popup to go back to.
+            val byItself = screen == Screen.KEYBOARD && textBox.opened
             goTo(if (connected) Screen.SURFACE else Screen.PAIRING)
             // AND-A-32: back lands where the user came from, so the popup opens again over the surface.
-            if (connected) reopenControls()
+            if (connected && !byItself) reopenControls()
         }
 
         // Left unanswered, so the question comes again at the next connection.

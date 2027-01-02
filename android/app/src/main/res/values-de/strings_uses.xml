@@ -49,7 +49,7 @@
     <item>Bildschirm und Kamera</item>
   </string-array>
   <string-array name="uses_out_values">
-    <item>Berührungen, Tasten, getippter Text, Gamepad- und Stiftstriche sowie Tasten wie Lautstärke und Helligkeit. Nur solange ein Laptop verbunden ist.</item>
+    <item>Berührungen, Tasten, getippter Text, Gamepad- und Stiftstriche sowie Tasten wie Lautstärke und Helligkeit. Nur solange ein Laptop verbunden ist. Unter Android 9 bis 12 kannst du Edgepads eigene Tastatur einschalten, die tippt, was der Laptop sendet, während er dieses Telefon steuert: Sie liest nur die Art des Felds und speichert nichts.</item>
     <item>Text oder ein Bild, das du kopierst, nur wenn du „Zwischenablage teilen“ einschaltest, und nur wenn Edgepad auf dem Bildschirm ist, wie Android es erlaubt.</item>
     <item>Eine Datei, Text oder ein Bild, das du absichtlich sendest oder an Edgepad teilst. Gesendet, nachdem du auf „Senden“ getippt hast.</item>
     <item>Welche Dashboard-Seiten das Handy zeigt, damit der Laptop CPU- oder KI-Daten nur liest, während eine davon sichtbar ist.</item>

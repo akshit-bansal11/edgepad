@@ -36,8 +36,8 @@ object SettingsScreen {
 
     /**
      * The search: [query] is what the field holds as the page is built, [onQuery] hears every edit, and [results]
-     * makes a card for each setting that matches. [left] is where the groups were when the search began, and [onLeft]
-     * hears it, so it outlives a rebuild of the page.
+     * makes a card for each setting that matches. [left] is where the page was when the search began, and [onLeft]
+     * hears it, so it outlives a rebuild of the page. [onCleared] is told when the field is emptied again.
      */
     class Search(
         val query: String,
@@ -45,6 +45,7 @@ object SettingsScreen {
         val results: (String) -> List<View>,
         val left: Int,
         val onLeft: (Int) -> Unit,
+        val onCleared: () -> Unit = {},
     )
 
     /**
@@ -64,7 +65,6 @@ object SettingsScreen {
         onBack: () -> Unit,
     ): View {
         val list = LinearLayout(ui.context).apply { orientation = LinearLayout.VERTICAL }
-        val found = LinearLayout(ui.context).apply { orientation = LinearLayout.VERTICAL }
         Column(ui, list).apply {
             columns(
                 {
@@ -81,6 +81,19 @@ object SettingsScreen {
                 { groups.drop(split).forEach { group(it) } },
             )
         }
+        val bar = ui.bar("", onBack, backLabel = backLabel)
+        return searched(ui, bar, ui.string(R.string.settings_system), list, search)
+    }
+
+    /** A page of [list] under [title] with the search over it: while the field has text, its results stand there. */
+    fun searched(
+        ui: Ui,
+        bar: View,
+        title: CharSequence,
+        list: View,
+        search: Search,
+    ): View {
+        val found = LinearLayout(ui.context).apply { orientation = LinearLayout.VERTICAL }
         // Filled below, once the page's scroll, which a search moves, is there.
         val searchBox = LinearLayout(ui.context)
         val count =
@@ -90,16 +103,16 @@ object SettingsScreen {
                 visibility = View.GONE
             }
         val page =
-            ui.page(ui.bar("", onBack, backLabel = backLabel), title = ui.string(R.string.settings_system)) {
+            ui.page(bar, title = title) {
                 add(searchBox)
                 add(count)
                 add(found)
                 add(list)
             }
         val scroll = page.getChildAt(1) as ScrollView
-        // Where the groups were when a search began, so clearing the field brings the page back there.
+        // Where the rows were when a search began, so clearing the field brings the page back there.
         var left = search.left
-        // A page rebuilt with a search showing already has that position: its own scroll is not the groups'.
+        // A page rebuilt with a search showing already has that position: its own scroll is not the rows'.
         var searching = search.query.isNotBlank()
 
         fun show(query: String) {
@@ -109,6 +122,7 @@ object SettingsScreen {
                 count.visibility = View.GONE
                 if (!searching) return
                 searching = false
+                search.onCleared()
                 list.visibility = View.VISIBLE
                 scroll.post { scroll.scrollTo(0, left) }
                 return

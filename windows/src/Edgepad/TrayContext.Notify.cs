@@ -14,6 +14,8 @@ internal sealed partial class TrayContext
         transferNotifyRow.Checked = transferNotifySetting.Enabled;
         laptopNotifyRow.Available = WindowsNotificationMonitor.Offered;
         laptopNotifyRow.Checked = laptopNotifySetting.Enabled;
+        phoneNotifyHintRow.Available = host.PhoneNotifyOffOnPhone;
+        laptopNotifyHintRow.Available = WindowsNotificationMonitor.Offered && host.NotifyOffOnPhone;
     }
 
     /// <summary>Holds from this moment whether or not it could be saved, and a phone already connected hears of it now.</summary>

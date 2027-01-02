@@ -21,6 +21,7 @@
   <string name="sys_free">%1$s frei</string>
   <string name="sys_nearly_full">Fast voll</string>
   <string name="sys_off">Schalte die System-Statistiken im Edgepad-Menü auf deinem Laptop ein.</string>
+  <string name="stats_off_surface">Statistik ist auf deinem Laptop aus</string>
   <!-- Not translated: a dash in every locale. -->
   <string name="ai_win_week">Woche</string>
   <string name="ai_win_month">Monat</string>

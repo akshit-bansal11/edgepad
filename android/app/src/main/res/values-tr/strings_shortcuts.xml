@@ -3,6 +3,8 @@
   <string name="tile_label">Edgepad</string>
   <string name="tile_subtitle_off">Bağlı değil</string>
   <string name="notice_play_pause">Oynat veya duraklat</string>
+  <string name="notice_play">Oynat</string>
+  <string name="notice_pause">Duraklat</string>
   <string name="notice_volume_down">Sesi kıs</string>
   <string name="notice_volume_up">Sesi aç</string>
   <string name="controls_clipboard">Pano</string>
@@ -25,4 +27,7 @@
   <string name="presenter_laser_trail">İzi göster</string>
   <string name="presenter_point_here">Buraya işaret edin</string>
   <string name="tool_laser">Lazer</string>
+  <string name="notice_send_copied">Kopyalananı gönder</string>
+  <string name="notice_remote">Kumanda</string>
+  <string name="remote_open">Edgepad\'i aç</string>
 </resources>

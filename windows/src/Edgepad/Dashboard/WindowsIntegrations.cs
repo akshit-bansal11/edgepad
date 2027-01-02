@@ -123,7 +123,7 @@ internal sealed partial class WindowsIntegrations : IDisposable
             live = [.. links];
         }
 
-        var rebuild = key == IntegrationSettings.Developer || AgentTokens.Contains(key);
+        var rebuild = key is IntegrationSettings.Developer or IntegrationSettings.Stats || AgentTokens.Contains(key);
         foreach (var link in live)
         {
             if (rebuild)
@@ -154,7 +154,8 @@ internal sealed partial class WindowsIntegrations : IDisposable
                 return null;
             }
 
-            var stats = Settings.Flag(IntegrationSettings.Stats) ? new WindowsStats() : null;
+            // Made whether or not stats are on, so a switch flipped while linked has a source; it opens nothing until read.
+            var stats = new WindowsStats();
             var parts = Parts();
             if (parts.Broker is not null)
             {

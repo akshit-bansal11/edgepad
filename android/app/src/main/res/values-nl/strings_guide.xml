@@ -64,7 +64,7 @@
     <item>Tik voor rechtsklik. Schuif om te scrollen. Knijp om te zoomen.</item>
     <item>Drie vingers zijwaarts voor bureaubladen, omhoog voor taakweergave, omlaag voor het bureaublad. Vier vingers zijwaarts door open apps. Tikken opent zoeken of meldingen.</item>
     <item>Schuif langs een schaal; met de klok mee gaat het omhoog. Tik erop om te dempen, af te spelen, de zoom te herstellen of de taakweergave te openen.</item>
-    <item>Instellingen › Regelaars › Hoeken kiest elke regelaar en kan elke hoek in tweeën splitsen, één op elke rand. Gevoel van regelaars stelt gevoeligheid, grootte en haptiek in. Touchpad wijst de rest opnieuw toe.</item>
+    <item>Instellingen › Regelaars › Hoeken kiest elke regelaar en kan elke hoek in tweeën splitsen, één op elke rand. Gevoel van regelaars stelt gevoeligheid, grootte en haptiek in. Touchpad wijst de rest opnieuw toe. De indeling zet ze in de hoeken, verticaal, horizontaal of alle 8. Houd een regelaar vast om hem te wijzigen.</item>
   </string-array>
 
   <string name="guide_keyboard_kicker">5 · Toetsenbord</string>
@@ -74,12 +74,16 @@
     <item>Typen</item>
     <item>Modificatietoetsen</item>
     <item>Sluiten</item>
+    <item>Trackpad</item>
+    <item>Vanzelf</item>
   </string-array>
   <string-array name="guide_keyboard_values">
     <item>Het pictogram Bediening boven aan het bedieningsvlak, dan Toetsenbord. Het opent liggend.</item>
     <item>Elke toets gaat rechtstreeks naar de laptop. De bovenste rij doet wat erop staat; houd Fn ingedrukt voor F1 tot F12 (te wijzigen in de toetsenbordinstellingen).</item>
     <item>Houd Ctrl, Alt, Shift of Fn ingedrukt terwijl je een toets indrukt, of tik er een aan voor de volgende toets. Tik nogmaals om te annuleren.</item>
     <item>De terugpijl bovenaan, of het systeemgebaar voor terug.</item>
+    <item>De trackpadknop bovenaan zet een trackpad naast de toetsen en haalt hem weer weg.</item>
+    <item>Een klik in een tekstvak op de laptop opent het laatst gebruikte toetsenbord (uit te zetten bij de toetsenbordinstellingen).</item>
   </string-array>
 
   <string name="guide_gamepad_kicker">6 · Gamepad</string>
@@ -111,7 +115,7 @@
     <item>Koppel de laptop in de Bluetooth-instellingen van deze telefoon en tik hem dan aan bij Apparaten.</item>
     <item>Zet Wi-Fi- en USB-verbindingen aan in het Edgepad-menu van de laptop (op een Mac: Wi-Fi-verbindingen). Zet voor USB ook USB-tethering aan op de telefoon.</item>
     <item>De eerste keer vraagt de laptop of hij deze telefoon moet vertrouwen: kies daar Vertrouwen. Vraagt hij om een pincode, typ die dan hier.</item>
-    <item>Sinds Android 10 kan alleen de app op het scherm het klembord lezen, dus wat je in een andere app kopieert, bereikt de laptop zodra je terugschakelt naar Edgepad. Of gebruik Delen en dan Edgepad om tekst of een afbeelding meteen te sturen.</item>
+    <item>Sinds Android 10 kan alleen de app op het scherm het klembord lezen, dus wat je in een andere app kopieert, bereikt de laptop zodra je terugschakelt naar Edgepad. Of gebruik Delen en dan Edgepad om tekst of een afbeelding meteen te sturen. Je kunt ook ergens tekst selecteren en in het menu Naar laptop sturen kiezen. Of kopieer en tik in de melding van Edgepad op Kopie sturen. ‘Afstandsbediening’ in dezelfde melding opent een klein trackpad boven elke app.</item>
   </string-array>
 
   <!-- Words inside the guide drawings. -->

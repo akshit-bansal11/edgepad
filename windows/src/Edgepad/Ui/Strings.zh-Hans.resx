@@ -1218,4 +1218,16 @@ Wi-Fi 和 USB 配对未能忘记：它们的文件无法删除或清空。Edgepa
   <data name="Screen_Allow" xml:space="preserve">
     <value>允许手机查看此屏幕</value>
   </data>
+  <data name="Window_SoundNotPaired" xml:space="preserve">
+    <value>请在 Windows 的蓝牙设置中将 {0} 与此电脑配对。那里的名称也必须是 {0}。</value>
+  </data>
+  <data name="Window_SoundFailed" xml:space="preserve">
+    <value>无法通过蓝牙连接手机声音。请确认两者的蓝牙都已开启。</value>
+  </data>
+  <data name="Balloon_ShotNeedsClipboard" xml:space="preserve">
+    <value>请开启“共享剪贴板”，才能将此截图发送到手机。</value>
+  </data>
+  <data name="Balloon_CameraRefused" xml:space="preserve">
+    <value>{0} 未提供摄像头。请在手机的 Edgepad 中开启 设置 &gt; 共享 &gt; 在电脑上使用这部手机的相机，并在询问时允许使用摄像头。</value>
+  </data>
 </root>

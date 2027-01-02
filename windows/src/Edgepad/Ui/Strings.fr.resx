@@ -1218,4 +1218,16 @@ Les téléphones approuvés ont été oubliés, mais le code PIN n’a pas pu ê
   <data name="Screen_Allow" xml:space="preserve">
     <value>Laisser les téléphones voir cet écran</value>
   </data>
+  <data name="Window_SoundNotPaired" xml:space="preserve">
+    <value>Associez {0} à cet ordinateur dans les paramètres Bluetooth de Windows. Le nom doit y être aussi {0}.</value>
+  </data>
+  <data name="Window_SoundFailed" xml:space="preserve">
+    <value>Le son du téléphone n’a pas pu être connecté par Bluetooth. Vérifiez que le Bluetooth est activé sur les deux.</value>
+  </data>
+  <data name="Balloon_ShotNeedsClipboard" xml:space="preserve">
+    <value>Activez Partager le presse-papiers pour envoyer ceci à votre téléphone.</value>
+  </data>
+  <data name="Balloon_CameraRefused" xml:space="preserve">
+    <value>{0} n’a pas donné sa caméra. Dans Edgepad sur votre téléphone, activez Paramètres &gt; Partage &gt; Utiliser la caméra de ce téléphone sur l’ordinateur et autorisez la caméra quand on vous le demande.</value>
+  </data>
 </root>

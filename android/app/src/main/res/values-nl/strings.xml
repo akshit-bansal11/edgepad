@@ -66,7 +66,7 @@
   <string name="link_not_paired">De laptop herkende deze telefoon niet. Tik op Opnieuw koppelen bij de laptop om met een nieuwe code te koppelen.</string>
   <string name="link_not_this_laptop">Een apparaat meldde zich als deze laptop maar kon dat niet bewijzen. Controleer of deze telefoon op het juiste netwerk zit.</string>
   <string name="link_pairing_failed">Koppelen is niet gelukt: de code is niet op tijd of niet goed op de laptop getypt. Tik op de laptop om het opnieuw te proberen met een nieuwe code.</string>
-  <string name="link_pairing_locked">De laptop koppelt al een andere telefoon of heeft het koppelen gepauzeerd na foute codes. Probeer het over een paar minuten opnieuw.</string>
+  <string name="link_pairing_locked">Koppelen is op de laptop een paar minuten gepauzeerd. Dat gebeurt na een niet-afgemaakte koppeling, na een foute code of terwijl een andere telefoon koppelt. Wacht en probeer het opnieuw, of sluit Edgepad op de laptop af en open het weer.</string>
   <!-- The laptop's lock-out runs from 30 s to an hour: under a minute in seconds, else whole minutes rounded up. -->
   <plurals name="link_pin_locked_seconds">
     <item quantity="one">Te veel foute pincodes. Probeer het over %1$d seconde opnieuw.</item>
@@ -138,7 +138,7 @@
   <string name="link_notice_text">Tik om Edgepad te openen.</string>
   <string name="link_notice_text_clipboard">Tik om Edgepad te openen. Als klembord delen aanstaat, wordt daarbij ook verstuurd wat je kopieerde.</string>
   <string name="clipboard_share">Klembord delen</string>
-  <string name="clipboard_share_caption">Kopieer op het ene apparaat, plak op het andere: tekst en afbeeldingen. Om vanaf deze telefoon te versturen kopieer je en ga je terug naar Edgepad.</string>
+  <string name="clipboard_share_caption">Kopieer op het ene apparaat, plak op het andere: tekst en afbeeldingen. Om vanaf deze telefoon te versturen kopieer je en ga je terug naar Edgepad of tik je in de melding op Kopie sturen.</string>
   <string name="sharing_title">Voor je begint</string>
   <string name="sharing_body">Klembord delen staat uit en verbonden blijven staat aan. Je kunt dit later wijzigen in Instellingen.</string>
   <string name="sharing_continue">Starten</string>
@@ -147,7 +147,6 @@
   <string name="corner_bottom_right">Rechtsonder</string>
   <string name="corner_bottom_left">Linksonder</string>
   <string name="corner_off">Uit</string>
-  <string name="corner_split">Hoeken splitsen</string>
   <string name="corner_edge_left">links</string>
   <string name="corner_edge_top">boven</string>
   <string name="corner_edge_right">rechts</string>
@@ -221,6 +220,7 @@
   <string name="dial_preview_description">Voorbeeld van een hoekregelaar op de gekozen grootte</string>
   <string name="keyboard_text_size">Tekstgrootte van toetsenbord</string>
   <string name="control_color">Kleur van bediening</string>
+  <string name="colour_unreadable">Slecht zichtbaar op deze achtergrond, dus de automatische kleur wordt gebruikt.</string>
   <string name="control_color_auto">Automatisch</string>
   <string name="control_color_custom">Eigen kleur</string>
   <string name="background">Achtergrond</string>
@@ -289,12 +289,13 @@
   <string name="settings_surface">Bedieningsvlak</string>
   <string name="settings_controls">Kleur van bediening</string>
   <string name="settings_system">Instellingen</string>
+  <string name="settings_all">Alle instellingen</string>
   <string name="updates_title">Updates</string>
   <string name="updates_notice_text">Tik om het bijwerken van Edgepad af te ronden</string>
   <string name="updates_auto">Dagelijks controleren op updates</string>
   <string name="updates_checking">Controleren…</string>
   <string name="updates_failed">GitHub is niet bereikbaar</string>
-  <string name="updates_problem">Update mislukt</string>
+  <string name="updates_problem">Update mislukt. Tik om te zien waarom.</string>
   <string name="updates_release_page">Releasepagina</string>
   <string name="updates_open_settings">Android-instellingen openen</string>
   <string name="updates_try_again">Opnieuw proberen</string>
@@ -633,7 +634,6 @@
   </plurals>
   <string name="notify_channel">Laptopmeldingen</string>
   <string name="notify_setting">Laptopmeldingen tonen</string>
-  <string name="notify_setting_hint">Laptopmeldingen hebben dezelfde schakelaar nodig in het Edgepad-menu van de laptop.</string>
   <string name="notify_blocked">Android blokkeert meldingen. Tik om ze toe te staan.</string>
   <string name="phone_notify_setting">Telefoonmeldingen naar laptop sturen</string>
   <string name="phone_notify_access">Edgepad heeft meldingstoegang nodig; als Android die blokkeert, tik je in de app-info van Edgepad op ⋮ en kies je Beperkte instellingen toestaan.</string>
@@ -643,7 +643,7 @@
   <string name="whats_new_title">Nieuw</string>
   <string name="whats_new_done">Sluiten</string>
   <string name="whats_new_600_screens">Bekijk het scherm van je laptop op de telefoon, of dat van je telefoon op een Windows-laptop.</string>
-  <string name="whats_new_600_webcam">Gebruik je telefoon als webcam op Windows 11.</string>
+  <string name="whats_new_600_webcam">Gebruik je telefoon als webcam op Windows 10/11.</string>
   <string name="whats_new_600_gamepads">Twee telefoons kunnen twee gamepads zijn op Windows en Linux.</string>
   <string name="whats_new_600_transfers">Bestanden gaan sneller via wifi en USB.</string>
   <string name="whats_new_600_settings">Alle instellingen staan op één plek, met zoeken.</string>
@@ -678,6 +678,7 @@
   <string name="camera_denied">Cameratoegang staat uit voor Edgepad. Sta het toe in de Android-instellingen of typ de code.</string>
   <string name="clipboard_too_large">De gekopieerde tekst is groter dan %1$d MB en is niet verzonden.</string>
   <string name="display_share_no_sound">Voor het geluid van deze telefoon is Android 10 nodig.</string>
+  <string name="display_share_bluetooth_sound">Op Android 9 komt het geluid via Bluetooth. Koppel deze telefoon in de Bluetooth-instellingen met de laptop.</string>
   <string name="save_access_refused">Geef toegang tot de opslag om bestanden op Android 9 op te slaan.</string>
   <string name="uses_perm_storage_title">Opslag (Android 9)</string>
   <string name="uses_perm_storage_body">Slaat wat de laptop stuurt, schermopnamen, foto\'s en video\'s op in Downloads, Pictures en Movies. Gevraagd bij de eerste keer opslaan; Android 10 en nieuwer hebben er geen toestemming voor nodig.</string>

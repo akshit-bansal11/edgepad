@@ -473,6 +473,8 @@ const TEXT_DOCS: Record<string, string> = {
   RELAY_ADDRESS:
     "The relay for remote access, on network links only; empty means off. Laptop to phone.",
   ROLE: "guest, sent to a phone admitted as player 2 only. Laptop to phone.",
+  TEXT_BOX:
+    "Empty. A click of this phone left a text box focused, never which one or what is in it. Laptop to phone.",
   FEATURES_MORE:
     "The features that do not fit TEXT 9, sent directly before it. Laptop to phone.",
   STREAM_ASK: "Starts or stops the phone’s screen or camera. Laptop to phone.",
@@ -509,6 +511,8 @@ const PAD_STATUS_DOCS: Record<string, string> = {
 };
 
 const FEATURE_DOCS: Record<string, string> = {
+  TEXT_BOX:
+    "The laptop says when a click of the phone left a text box focused, when both ends name textbox.",
   NOTIFY: "The laptop can forward its notifications once CONTROL 10 is 1.",
   FOREGROUND:
     "The laptop can say which app is in front, in TEXT 21, once CONTROL 11 is 1. A Linux Wayland session cannot.",

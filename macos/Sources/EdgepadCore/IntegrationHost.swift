@@ -226,11 +226,21 @@ public final class IntegrationHost {
         return features
     }
 
-    /// The TEXT UNAVAILABLE entries (`feature:reason`) for switches that are on but cannot work here.
+    /// The TEXT UNAVAILABLE entries (`feature:reason`): stats switched off here, or on but without a source.
     public func unavailable() -> [String] {
         var reasons: [String] = []
-        if settings.flag(IntegrationSettings.stats) && stats == nil {
+        if !settings.flag(IntegrationSettings.stats) {
+            reasons.append(Feature.stats.rawValue + ":" + UnavailableReason.off.rawValue)
+        } else if stats == nil {
             reasons.append(Feature.stats.rawValue + ":" + UnavailableReason.unsupported.rawValue)
+        }
+        // The AI tools the phone has a tile for: off here is said, so it does not read as missing.
+        let tools = [
+            (IntegrationSettings.claude, Feature.claude),
+            (IntegrationSettings.codex, Feature.codex),
+        ]
+        for (key, feature) in tools where !settings.active(key) {
+            reasons.append(feature.rawValue + ":" + UnavailableReason.off.rawValue)
         }
         return reasons
     }

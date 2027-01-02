@@ -316,6 +316,9 @@ class ControlsPopup(
             onSettings()
         }
 
+    /** Where to turn on what a tapped tile needs: too long for a toast's two lines, so it stands at the top. */
+    private var asked: String? = null
+
     /** The page showing once the tiles fall on more than one. */
     private var page = 0
 
@@ -376,6 +379,7 @@ class ControlsPopup(
         holder.orientation = LinearLayout.VERTICAL
         deck = Deck(ui, holder)
         tileNote.setPadding(0, 0, 0, ui.dp(Space.S))
+        tileNote.accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
         // The views are reused from the last time the popup opened, so they are let go of before they are re-parented.
         val reused = listOf(tileNote, holder, gear, editButton, doneButton, heading)
         for (view in reused) (view.parent as? ViewGroup)?.removeView(view)
@@ -442,6 +446,29 @@ class ControlsPopup(
             setLayout(popupWidth, ViewGroup.LayoutParams.WRAP_CONTENT)
         }
         holder.requestFocus()
+        // The width was taken from [frame]: an owner of another size has the popup laid out again.
+        val width = frame.width
+        val height = frame.height
+        owner.addOnLayoutChangeListener(
+            object : View.OnLayoutChangeListener {
+                override fun onLayoutChange(
+                    v: View,
+                    left: Int,
+                    top: Int,
+                    right: Int,
+                    bottom: Int,
+                    oldLeft: Int,
+                    oldTop: Int,
+                    oldRight: Int,
+                    oldBottom: Int,
+                ) {
+                    val current = dialog === shownDialog && shownDialog.isShowing
+                    if (current && v.width == width && v.height == height) return
+                    v.removeOnLayoutChangeListener(this)
+                    if (current) v.post { if (isOpen) show(owner, capture, annotate, returned) }
+                }
+            },
+        )
         // The returned icon moves once the popup is there.
         acting?.play(if (arrive) Motion.ms(Motion.SCENE) else Carry.POPUP_FADE_MS)
         val window = shownDialog.window
@@ -584,7 +611,9 @@ class ControlsPopup(
         // Every tile shows; one the laptop cannot offer is dimmed with a reason. Send sits second, on page 1.
         tiles =
             buildList {
-                val second = Feature.DISPLAY in features() && !away()
+                // Drawn while the laptop has its screen switched off too, shut with the line.
+                val named = Feature.DISPLAY in features() || reasons()[Feature.DISPLAY.token] == UnavailableReason.OFF
+                val second = named && !away()
                 for (target in Target.entries) {
                     if (!tileDrawn(target, developer(), second)) continue
                     if (target == Target.GAMEPAD) {
@@ -594,6 +623,7 @@ class ControlsPopup(
                 }
             }
         keys = tiles.map { it.key }
+        asked = null
         val stored = DeckLayout.splitDisplays(DeckLayout.mergedSend(settings.deckOrder(DECK)))
         shown = DeckLayout.order(stored, keys)
         drawShown()
@@ -614,12 +644,12 @@ class ControlsPopup(
         // The one place a note is shown: how to bring hidden tiles back.
         val note =
             when {
-                visible.isEmpty() -> R.string.controls_all_hidden
-                editing -> R.string.controls_edit_hint
-                else -> null
+                visible.isEmpty() -> ui.string(R.string.controls_all_hidden)
+                editing -> ui.string(R.string.controls_edit_hint)
+                else -> asked
             }
         tileNote.visibility = if (note == null) View.GONE else View.VISIBLE
-        if (note != null) tileNote.text = ui.string(note)
+        if (note != null) tileNote.text = note
         val pages = DeckLayout.pages(visible.size, settings.controlsPerPage)
         val dots = if (pages.size > 1) ui.dp(Space.XL) else 0
         val plan = fit(minOf(visible.size, settings.controlsPerPage), dots)
@@ -706,6 +736,11 @@ class ControlsPopup(
             }
 
             // AND-A-15: the tile is there, dimmed, and says why it does nothing.
+            tile.note != null && tile.tag != SEND_TAG && turnOnNote(Target.entries[tile.tag]) != null -> {
+                asked = tile.note
+                drawShown()
+            }
+
             tile.note != null -> {
                 Toast.makeText(ui.context, tile.note, Toast.LENGTH_SHORT).show()
             }
@@ -779,7 +814,7 @@ class ControlsPopup(
                     controlIcon(ui.context, target.icon, ui.palette.ink, ui.palette.accent)
                 },
             spoken = R.string.controls_open,
-            note = if (available) null else ui.string(unavailableNote(target)),
+            note = if (available) null else turnOnNote(target) ?: ui.string(unavailableNote(target)),
         )
 
     // Not a [Target]: those open MainActivity's screens, and Send asks what and opens the system picker.
@@ -792,6 +827,19 @@ class ControlsPopup(
             spoken = R.string.controls_open,
             note = if (laptopConnected()) null else ui.string(R.string.xfer_no_laptop),
         )
+
+    // A switch the laptop has off says where it is. Only Windows has these two.
+    private fun turnOnNote(target: Target): String? {
+        val (feature, path) =
+            when (target) {
+                Target.MIRROR -> Feature.SCREEN to R.string.path_screen
+                Target.SECOND_SCREEN -> Feature.DISPLAY to R.string.path_screen
+                Target.CAMERA -> Feature.LAPTOP_CAMERA to R.string.path_camera
+                else -> return null
+            }
+        if (bluetooth() || reasons()[feature.token] != UnavailableReason.OFF) return null
+        return ui.string(R.string.laptop_turn_on, ui.string(path))
+    }
 
     // The laptop's own reason when it gave one; the dashboard tile says how to turn it on when it gave none.
     private fun unavailableNote(target: Target): Int {
@@ -811,7 +859,7 @@ class ControlsPopup(
         if (bluetooth()) R.string.display_needs_network else reasonText(reason ?: UnavailableReason.UNSUPPORTED)
 
     private fun dashNote(reason: UnavailableReason?): Int =
-        if (reason == null) R.string.controls_dash_off else reasonText(reason)
+        if (reason == null || reason == UnavailableReason.OFF) R.string.controls_dash_off else reasonText(reason)
 }
 
 /**

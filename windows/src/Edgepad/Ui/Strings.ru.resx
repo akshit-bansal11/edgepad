@@ -1218,4 +1218,16 @@
   <data name="Screen_Allow" xml:space="preserve">
     <value>Разрешить телефонам видеть этот экран</value>
   </data>
+  <data name="Window_SoundNotPaired" xml:space="preserve">
+    <value>Создайте пару {0} с этим ноутбуком в настройках Bluetooth в Windows. Имя там тоже должно быть {0}.</value>
+  </data>
+  <data name="Window_SoundFailed" xml:space="preserve">
+    <value>Не удалось подключить звук телефона по Bluetooth. Проверьте, что Bluetooth включён на обоих устройствах.</value>
+  </data>
+  <data name="Balloon_ShotNeedsClipboard" xml:space="preserve">
+    <value>Включите «Общий буфер обмена», чтобы отправить это на телефон.</value>
+  </data>
+  <data name="Balloon_CameraRefused" xml:space="preserve">
+    <value>{0} не предоставил камеру. В Edgepad на телефоне включите Настройки &gt; Обмен &gt; Использовать камеру этого телефона на ноутбуке и разрешите доступ к камере, когда появится запрос.</value>
+  </data>
 </root>

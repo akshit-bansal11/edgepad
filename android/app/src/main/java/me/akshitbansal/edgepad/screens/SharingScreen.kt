@@ -1,9 +1,11 @@
 package me.akshitbansal.edgepad.screens
 
 import android.view.View
+import android.widget.Switch
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Settings
 import me.akshitbansal.edgepad.Space
+import me.akshitbansal.edgepad.link.LaptopFollowers
 
 /**
  * The one short question after the first connection: whether to share the clipboard with laptops, and whether to
@@ -17,6 +19,7 @@ object SharingScreen {
         settings: Settings,
         onChanged: () -> Unit,
         onContinue: () -> Unit,
+        clipboardRow: (Switch) -> View,
     ): View =
         ui.page(footer = {
             add(ui.button(ui.string(R.string.sharing_continue), Ui.Style.FILLED, onContinue))
@@ -24,12 +27,13 @@ object SharingScreen {
             largeTitle(ui.string(R.string.sharing_title))
             body(ui.string(R.string.sharing_body), Space.XS)
             card(Space.XL) {
-                add(
+                val toggle =
                     ui.toggle(ui.string(R.string.clipboard_share), settings.clipboardSync, Tiles.CLIPBOARD) {
                         settings.clipboardSync = it
                         onChanged()
-                    },
-                )
+                        LaptopFollowers.changed()
+                    }
+                add(clipboardRow(toggle))
             }
             footnote(ui.string(R.string.clipboard_share_caption))
             card(Space.XL) {

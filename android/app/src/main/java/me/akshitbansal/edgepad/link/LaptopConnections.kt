@@ -272,6 +272,7 @@ class LaptopConnections(
     /** Ends [id]'s link and its retries. The laptop stays listed; if it was [selected], the next connected one is. */
     fun disconnect(id: String) {
         val laptop = find(id) ?: return
+        laptop.letGo++
         moveOn(laptop)
         end(laptop)
     }
@@ -279,6 +280,7 @@ class LaptopConnections(
     /** [disconnect], and off the list. If it was [selected], the next connected laptop is, or none. */
     fun forget(id: String) {
         val laptop = find(id) ?: return
+        laptop.letGo++
         all.remove(laptop)
         if (selected === laptop) change(all.firstOrNull { it.connected })
         end(laptop)
@@ -313,6 +315,7 @@ class LaptopConnections(
     /** The reconnect screen left: no more attempts, and one in flight ends with no event. */
     fun stopRetrying(id: String) {
         val laptop = find(id) ?: return
+        laptop.letGo++
         stopRetry(laptop)
         cancelSwitch(laptop)
         asks?.gone(laptop.id)
@@ -471,7 +474,7 @@ class LaptopConnections(
         laptop.target = resumable(target)
         laptop.rtt.clear()
         val attempt = Attempt(laptop)
-        val link = links.create(target, attempt)
+        val link = links.create(target, attempt, laptop.kind)
         attempt.link = link
         laptop.link = link
         syncWifi()
@@ -896,7 +899,10 @@ class LaptopConnections(
                 return
             }
             if (frame is Frame.Text && frame.kind == TextKind.FEATURES.id) sendAutoLock(laptop)
-            if (kept) events.onFrame(laptop, frame)
+            if (kept) {
+                events.onFrame(laptop, frame)
+                LinkHooks.panel?.invoke()
+            }
             // The first phone's place is free. This link only ever drives a pad, so a new one is made for the whole app.
             if (role && wasGuest && !laptop.state.guest) leave(laptop, REJOIN_MS)
         }
@@ -911,6 +917,7 @@ class LaptopConnections(
         override fun onClosed(closure: LaptopLink.Closure) {
             if (!current) return
             closed(laptop, link, if (laptop.ending) LaptopLink.Closure(LaptopLink.Cause.ENDED) else closure)
+            LinkHooks.panel?.invoke()
         }
     }
 

@@ -11,6 +11,8 @@ import android.view.WindowInsetsController
 import android.view.WindowManager
 import me.akshitbansal.edgepad.alwaysInCutout
 import me.akshitbansal.edgepad.barsAndCutout
+import me.akshitbansal.edgepad.hideLegacyBars
+import me.akshitbansal.edgepad.navigationBar
 import me.akshitbansal.edgepad.statusBarTop
 
 /**
@@ -46,8 +48,15 @@ private fun legacyStatusBarHeight(view: View): Int {
 }
 
 /**
+ * The trackpad surface keeps the navigation bar (Settings > Trackpad). Set by the activity with the screen, so the
+ * dialogs over it and a return of focus keep the bar too.
+ */
+internal var keepNavigationBar = false
+
+/**
  * Hides the status and navigation bars on this window; an edge swipe shows them for a moment. A dialog is a window
- * of its own and brings the bars back unless it hides them too, so every dialog goes through [openOver].
+ * of its own and brings the bars back unless it hides them too, so every dialog goes through [openOver]. With
+ * [keepNavigationBar] only the status bar goes.
  */
 fun Window.hideBars() {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
@@ -56,21 +65,37 @@ fun Window.hideBars() {
         // the request until the window is attached.
         decorView.windowInsetsController?.let {
             it.systemBarsBehavior = WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-            it.hide(WindowInsets.Type.systemBars())
+            if (keepNavigationBar) {
+                it.hide(WindowInsets.Type.statusBars())
+                it.show(WindowInsets.Type.navigationBars())
+            } else {
+                it.hide(WindowInsets.Type.systemBars())
+            }
         }
     } else {
-        // Android 10's way: the same three flags, kept alongside the light-bar ones the appearance sets. No
-        // layout-stable flag: with it the window insets keep the hidden bars at full size, where Android 11
-        // reports 0 for a hidden bar, and pages padded by the bars kept a blank band where a bar would be.
-        @Suppress("DEPRECATION")
-        decorView.systemUiVisibility =
-            decorView.systemUiVisibility or
-            View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or
-            View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION or
-            View.SYSTEM_UI_FLAG_FULLSCREEN or
-            View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or
-            View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+        hideLegacyBars(keepNavigationBar)
     }
+}
+
+/**
+ * Keeps all of [view] clear of the navigation bar while [on], and gives it the whole window back when not. Upright the
+ * bar is at the bottom; sideways it is at a side, or at the bottom with gesture navigation.
+ */
+internal fun padForNavigationBar(
+    view: View,
+    on: Boolean,
+) {
+    if (on) {
+        view.setOnApplyWindowInsetsListener { v, insets ->
+            val bar = insets.navigationBar()
+            v.setPadding(bar.left, 0, bar.right, bar.bottom)
+            insets
+        }
+    } else {
+        view.setOnApplyWindowInsetsListener(null)
+        view.setPadding(0, 0, 0, 0)
+    }
+    view.requestApplyInsets()
 }
 
 /**

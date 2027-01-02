@@ -21,4 +21,7 @@
     <item quantity="one">%1$d और अक्षर यहां नहीं दिख रहा। “भेजें” दबाने पर सब कुछ भेजा जाएगा।</item>
     <item quantity="other">%1$d और अक्षर यहां नहीं दिख रहे। “भेजें” दबाने पर सब कुछ भेजा जाएगा।</item>
   </plurals>
+  <string name="send_to_laptop">लैपटॉप पर भेजें</string>
+  <string name="copied_private">इस कॉपी पर निजी होने का निशान है, इसलिए इसे नहीं भेजा गया।</string>
+  <string name="copied_nothing">भेजने के लिए कुछ नहीं है</string>
 </resources>

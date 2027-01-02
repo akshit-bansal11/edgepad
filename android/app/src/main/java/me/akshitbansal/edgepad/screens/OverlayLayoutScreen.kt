@@ -17,6 +17,7 @@ import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.RGB_MASK
 import me.akshitbansal.edgepad.Settings
 import me.akshitbansal.edgepad.Space
+import me.akshitbansal.edgepad.ThemeColours
 import me.akshitbansal.edgepad.Type
 import me.akshitbansal.edgepad.buzz
 import me.akshitbansal.edgepad.cornerRadius
@@ -33,7 +34,6 @@ import me.akshitbansal.edgepad.surface.BatteryRow
 import me.akshitbansal.edgepad.surface.BatteryStrip
 import me.akshitbansal.edgepad.surface.Clock
 import me.akshitbansal.edgepad.surface.ControlSurface
-import me.akshitbansal.edgepad.surface.CornerSlots
 import me.akshitbansal.edgepad.surface.Dial
 import me.akshitbansal.edgepad.surface.DialKind
 import me.akshitbansal.edgepad.surface.DialSpan
@@ -246,16 +246,9 @@ object OverlayLayoutScreen {
                         {},
                         slot,
                     ).also { if (it.control != null) it.fromLaptop(SAMPLE_LEVEL, false) }
-                if (settings.splitCorners) {
-                    (0 until Perimeter.SLOTS).mapNotNull { slot ->
-                        settings.slot(slot)?.let { build(it, CornerSlots.corner(slot), slot) }
-                    }
-                } else {
-                    (0 until Perimeter.CORNERS).mapNotNull { at ->
-                        settings.corner(at)?.let { build(it, at, Dial.WHOLE) }
-                    }
-                }
+                settings.placedDials().map { build(it.kind, it.corner, it.slot) }
             }
+        private val heights = dials.map { settings.dialHeightOf(it.corner, it.slot) }
         private val scrubOnADial = dials.any { it.kind == DialKind.MEDIA }
         private val dialTexts =
             dials.map {
@@ -298,6 +291,7 @@ object OverlayLayoutScreen {
                 settings.overlayScale(Overlay.TRANSPORT),
                 ruler,
             ).also {
+                it.judgeOn(backdrop.grounds)
                 it.titlePaint.color = c(inks.ink)
                 it.subPaint.color = c(inks.dim)
             }
@@ -306,7 +300,8 @@ object OverlayLayoutScreen {
         // The widgets are drawn by the painter the surface uses, with made-up values, so what is dragged is what the
         // surface shows, at the size and in the style chosen for it.
         private val painter =
-            WidgetPainter(context, settings, inks.ink, inks.accent, true, backdrop.isDark).also { it.sample() }
+            WidgetPainter(context, settings, inks.ink, inks.accent, true, backdrop.isDark, backdrop.grounds)
+                .also { it.sample() }
 
         // The rest of the surface at 38 %: the four top buttons with their icons, and the battery strip.
         private val topIcons =
@@ -318,7 +313,7 @@ object OverlayLayoutScreen {
                 faded(inks.ink),
                 faded(inks.accent),
                 faded(inks.dim),
-                faded(palette.danger),
+                faded(if (backdrop.isDark) ThemeColours.DARK_DANGER else ThemeColours.LIGHT_DANGER),
             )
         private var topShift = 0f
         private val sampleBattery =
@@ -581,6 +576,7 @@ object OverlayLayoutScreen {
             strip.draw(canvas)
             for (i in topIcons.indices) dimPainter.drawTopButton(canvas, ghosts[i], topIcons[i], false, false)
             for (i in dials.indices) {
+                ruler.height = heights[i]
                 dimPainter.drawDial(
                     canvas,
                     perimeter,

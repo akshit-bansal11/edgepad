@@ -17,6 +17,7 @@ import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewTreeObserver
+import android.view.inputmethod.InputMethodManager
 import android.widget.LinearLayout
 import android.widget.Switch
 import android.widget.TextView
@@ -26,7 +27,10 @@ import me.akshitbansal.edgepad.MainActivity.Screen
 import me.akshitbansal.edgepad.gamepad.GamepadLayout
 import me.akshitbansal.edgepad.gamepad.layoutLabel
 import me.akshitbansal.edgepad.link.CaptureInbox
+import me.akshitbansal.edgepad.link.LaptopFollowers
+import me.akshitbansal.edgepad.link.LaptopSwitch
 import me.akshitbansal.edgepad.protocol.CaptureTarget
+import me.akshitbansal.edgepad.protocol.DeviceOs
 import me.akshitbansal.edgepad.protocol.Feature
 import me.akshitbansal.edgepad.screens.AppLanguages
 import me.akshitbansal.edgepad.screens.AppearanceScreen
@@ -49,8 +53,10 @@ import me.akshitbansal.edgepad.screens.choices
 import me.akshitbansal.edgepad.screens.givesMore
 import me.akshitbansal.edgepad.screens.openOver
 import me.akshitbansal.edgepad.screens.segmented
+import me.akshitbansal.edgepad.screens.segmentedFull
 import me.akshitbansal.edgepad.screens.slider
 import me.akshitbansal.edgepad.screens.toggle
+import me.akshitbansal.edgepad.surface.DialStyle
 import me.akshitbansal.edgepad.surface.Overlay
 import me.akshitbansal.edgepad.surface.Perimeter
 import me.akshitbansal.edgepad.surface.Profiles
@@ -59,6 +65,7 @@ import me.akshitbansal.edgepad.surface.Strokes
 import me.akshitbansal.edgepad.video.CameraConsent
 import me.akshitbansal.edgepad.video.Consent
 import me.akshitbansal.edgepad.video.Consents
+import me.akshitbansal.edgepad.video.EdgepadKeyboard
 import me.akshitbansal.edgepad.video.LaptopControlService
 import me.akshitbansal.edgepad.video.MIN_RATE
 import me.akshitbansal.edgepad.video.RemoteStreams
@@ -105,6 +112,72 @@ internal fun MainActivity.settingView(
         addView(control)
         addView(ui.secondary(ui.string(reason)).apply { setPadding(0, 0, 0, ui.dp(Space.S)) })
     }
+}
+
+/** What the laptop's switch says of one row, and the line to show when it is off there. */
+private class LaptopRow(
+    val switch: () -> LaptopSwitch,
+    val windows: Int,
+    val linux: Int = windows,
+    val mac: Int = windows,
+    // Shut even while on, for a switch that does nothing at all on a laptop that cannot.
+    val needsIt: Boolean = false,
+)
+
+private fun MainActivity.named(feature: Feature): () -> LaptopSwitch =
+    { LaptopSwitch.of(connected, state.features, state.unavailable, feature) }
+
+/**
+ * [toggle], shown as [content], over the line that says why the laptop cannot do this now. Shut, it cannot be switched
+ * on but can still be switched off. Here, not in a page, so the settings search gets it too.
+ */
+private fun MainActivity.laptopRow(
+    toggle: Switch,
+    row: LaptopRow,
+    content: View = toggle,
+): View {
+    val line =
+        ui.secondary("").apply {
+            setPadding(0, 0, 0, ui.dp(Space.S))
+            accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+        }
+    val column = column(content, line)
+    val show: () -> Unit = {
+        val switch = row.switch()
+        val text =
+            when (switch) {
+                LaptopSwitch.OFF -> {
+                    val path =
+                        when (state.os) {
+                            DeviceOs.LINUX -> row.linux
+                            DeviceOs.MACOS -> row.mac
+                            DeviceOs.WINDOWS, null -> row.windows
+                        }
+                    ui.string(R.string.laptop_turn_on, ui.string(path))
+                }
+
+                LaptopSwitch.UNSUPPORTED -> {
+                    ui.string(R.string.unavailable_unsupported)
+                }
+
+                LaptopSwitch.ON, LaptopSwitch.UNKNOWN -> {
+                    ""
+                }
+            }
+        line.visibility = if (text.isEmpty()) View.GONE else View.VISIBLE
+        if (line.text.toString() != text) line.text = text
+        val cannot = row.needsIt && switch == LaptopSwitch.UNSUPPORTED
+        ui.enable(toggle, !switch.shuts(toggle.isChecked) && !cannot)
+    }
+    column.addOnAttachStateChangeListener(
+        object : View.OnAttachStateChangeListener {
+            override fun onViewAttachedToWindow(v: View) = LaptopFollowers.add(show)
+
+            override fun onViewDetachedFromWindow(v: View) = LaptopFollowers.remove(show)
+        },
+    )
+    show()
+    return column
 }
 
 /** Why [key] cannot be changed now, or null when it can. */
@@ -164,11 +237,14 @@ private fun MainActivity.settingControl(
         }
 
         SettingKey.CLIPBOARD -> {
-            ui.toggle(label, settings.clipboardSync, Tiles.CLIPBOARD) {
-                settings.clipboardSync = it
-                shareClipboard()
-                syncService()
-            }
+            val toggle =
+                ui.toggle(label, settings.clipboardSync, Tiles.CLIPBOARD) {
+                    settings.clipboardSync = it
+                    shareClipboard()
+                    syncService()
+                    LaptopFollowers.changed()
+                }
+            clipboardRow(toggle)
         }
 
         SettingKey.LAPTOP_NOTIFICATIONS -> {
@@ -181,8 +257,15 @@ private fun MainActivity.settingControl(
                     settings.notifyForward = it
                     notifyChanged(it)
                     blocked.refresh()
+                    LaptopFollowers.changed()
                 }
-            column(toggle, blocked.view)
+            val row =
+                LaptopRow(
+                    named(Feature.NOTIFY),
+                    R.string.path_laptop_notify,
+                    R.string.path_laptop_notify_linux,
+                )
+            laptopRow(toggle, row, column(toggle, blocked.view))
         }
 
         SettingKey.PHONE_NOTIFICATIONS -> {
@@ -195,8 +278,16 @@ private fun MainActivity.settingControl(
                     settings.phoneNotify = it
                     phoneNotifyChanged(it)
                     noAccess.refresh()
+                    LaptopFollowers.changed()
                 }
-            column(toggle, noAccess.view)
+            val row =
+                LaptopRow(
+                    named(Feature.PHONE_NOTIFY),
+                    R.string.path_phone_notify,
+                    R.string.path_phone_notify_linux,
+                    R.string.path_phone_notify_mac,
+                )
+            laptopRow(toggle, row, column(toggle, noAccess.view))
         }
 
         SettingKey.PHONE_CAMERA -> {
@@ -291,12 +382,25 @@ private fun MainActivity.settingControl(
             ui.link(label, value, { openSettingsPage(Screen.OVERLAYS) }, tile = Tiles.WIDGETS)
         }
 
-        SettingKey.CORNER_SPLIT -> {
-            ui.toggle(label, settings.splitCorners, Tiles.SPLIT) {
-                if (it) settings.seedSlotsOnce()
-                settings.splitCorners = it
-                splitChanged()
+        SettingKey.DIAL_STYLE -> {
+            val names =
+                listOf(
+                    R.string.corners_title,
+                    R.string.dial_style_vertical,
+                    R.string.dial_style_horizontal,
+                    R.string.dial_style_all,
+                ).map { ui.string(it) }
+            ui.segmentedFull(names, settings.dialStyle.ordinal) { i ->
+                val style = DialStyle.entries[i]
+                if (style == DialStyle.ALL) settings.seedSlotsOnce()
+                val wasSplit = settings.splitCorners
+                settings.dialStyle = style
+                styleChanged(wasSplit)
             }
+        }
+
+        SettingKey.NAV_BUTTONS -> {
+            ui.toggle(label, settings.navigationButtons, Tiles.LAYOUT) { settings.navigationButtons = it }
         }
 
         SettingKey.SENSITIVITY -> {
@@ -331,9 +435,12 @@ private fun MainActivity.settingControl(
 
         SettingKey.OVERLAY -> {
             def.overlay?.takeIf { it in Overlay.shown(developerOn()) }?.let { overlay ->
-                ui.toggle(label, settings.overlayOn(overlay), Tiles.overlay(overlay)) {
-                    settings.setOverlayOn(overlay, it)
-                }
+                val toggle =
+                    ui.toggle(label, settings.overlayOn(overlay), Tiles.overlay(overlay)) {
+                        settings.setOverlayOn(overlay, it)
+                        LaptopFollowers.changed()
+                    }
+                overlayRow(toggle, overlay)
             }
         }
 
@@ -397,6 +504,28 @@ private fun MainActivity.settingControl(
                     listOf(ui.string(R.string.keyboard_with_fn), ui.string(R.string.keyboard_direct)),
                     modes.indexOf(settings.functionKeys),
                 ) { i -> settings.functionKeys = modes[i] },
+            )
+        }
+
+        SettingKey.TEXT_BOX -> {
+            val toggle =
+                ui.toggle(label, settings.openOnTextBox, Tiles.TEXT_BOX) {
+                    settings.openOnTextBox = it
+                    syncPhoneNotify()
+                }
+            // The laptop has no switch of its own for this, so no line ever says "turn it on there".
+            val row = LaptopRow(named(Feature.TEXT_BOX), R.string.unavailable_unsupported, needsIt = true)
+            laptopRow(toggle, row)
+        }
+
+        SettingKey.KEYBOARD_PAD -> {
+            ui.segmentedField(
+                label,
+                Tiles.KEYBOARD_PAD,
+                ui.segmented(
+                    listOf(ui.string(R.string.keyboard_layout_only), ui.string(R.string.keyboard_layout_pad)),
+                    if (settings.keyboardPad) 1 else 0,
+                ) { i -> settings.keyboardPad = i == 1 },
             )
         }
 
@@ -650,6 +779,51 @@ private fun MainActivity.settingControl(
     }
 }
 
+/** The Share clipboard switch under what the laptop's own says, here and on the first-run page. */
+internal fun MainActivity.clipboardRow(toggle: Switch): View {
+    val row =
+        LaptopRow(
+            named(Feature.CLIPBOARD),
+            R.string.path_clipboard,
+            R.string.path_clipboard_linux,
+            R.string.path_clipboard_mac,
+        )
+    return laptopRow(toggle, row)
+}
+
+/** The overlays whose data the laptop has a switch for follow it; the rest are the toggle alone. */
+private fun MainActivity.overlayRow(
+    toggle: Switch,
+    overlay: Overlay,
+): View =
+    when (overlay) {
+        Overlay.STATS, Overlay.NETWORK -> {
+            val row =
+                LaptopRow(
+                    named(Feature.STATS),
+                    R.string.path_stats,
+                    R.string.path_stats_linux,
+                    R.string.path_stats_mac,
+                )
+            laptopRow(toggle, row)
+        }
+
+        Overlay.AI -> {
+            val row =
+                LaptopRow(
+                    { LaptopSwitch.ai(connected, state.features, state.unavailable) },
+                    R.string.path_ai,
+                    R.string.path_ai_linux,
+                    R.string.path_ai_mac,
+                )
+            laptopRow(toggle, row)
+        }
+
+        else -> {
+            toggle
+        }
+    }
+
 private fun MainActivity.column(vararg views: View): View =
     LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
@@ -743,10 +917,13 @@ private fun MainActivity.frameRate(label: String): View {
 private fun MainActivity.phoneControl(label: String): View {
     var syncing = false
     var toggle: Switch? = null
+    val keyboard = laptopKeyboardRow()
 
     fun show() {
         syncing = true
-        toggle?.isChecked = controlSwitchShown(settings.phoneControl, LaptopControlService.enabled(this))
+        val shown = controlSwitchShown(settings.phoneControl, LaptopControlService.enabled(this))
+        toggle?.isChecked = shown
+        keyboard?.visibility = if (shown) View.VISIBLE else View.GONE
         syncing = false
     }
     val made =
@@ -755,6 +932,7 @@ private fun MainActivity.phoneControl(label: String): View {
                 // Turning it on is written by the sheet's yes alone, so a sheet that goes away leaves it off.
                 if (!on) settings.phoneControl = false
                 ShareService.controlSwitched()
+                if (!on) keyboard?.visibility = View.GONE
                 if (on) {
                     askControl(LaptopControlService.enabled(this))
                     show()
@@ -780,7 +958,31 @@ private fun MainActivity.phoneControl(label: String): View {
     val next = ui.secondary(ui.string(R.string.phone_control_next))
     next.visibility = if (ShareService.controlWaits) View.VISIBLE else View.GONE
     show()
-    return column(made, next)
+    return if (keyboard == null) column(made, next) else column(made, next, keyboard)
+}
+
+/** Below Android 13, where typing through Android's accessibility falls short: Edgepad's own keyboard. */
+private fun MainActivity.laptopKeyboardRow(): View? {
+    if (!resources.getBoolean(R.bool.laptop_keyboard_enabled)) return null
+    val row = ui.link(ui.string(R.string.laptop_keyboard), null, { chooseLaptopKeyboard() })
+    val caption = ui.secondary(ui.string(R.string.laptop_keyboard_about))
+    caption.setPadding(0, 0, 0, ui.dp(Space.S))
+    return column(row, caption)
+}
+
+// Not turned on: Android's list of keyboards, which is its question. Turned on: Android's picker.
+private fun MainActivity.chooseLaptopKeyboard() {
+    if (EdgepadKeyboard.enabled(this)) {
+        getSystemService(InputMethodManager::class.java)?.showInputMethodPicker()
+        return
+    }
+    try {
+        startActivity(Intent(SystemSettings.ACTION_INPUT_METHOD_SETTINGS))
+        Consents.systemAsked(SystemSettings.ACTION_INPUT_METHOD_SETTINGS)
+    } catch (e: ActivityNotFoundException) {
+        Log.w("Edgepad", "No keyboard settings on this phone", e)
+        openAppSettings()
+    }
 }
 
 /**
@@ -889,17 +1091,14 @@ private fun MainActivity.blockedLine(
 
 /**
  * The app's language: a row naming the current one in its own words, opening a list of every language in its own
- * name, with System default first. From Android 13 the system keeps the choice per app and rebuilds the activity; the
- * link survives that. Before it the system has no per-app language, so there is no row.
+ * name, with System default first. From Android 13 the system keeps the choice per app and rebuilds the activity;
+ * before it Edgepad keeps it and rebuilds the activity itself. The link survives either.
  */
-private fun MainActivity.languageRow(label: String): View? {
-    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return null
-    val locales = getSystemService(LocaleManager::class.java)
-    val current = locales.applicationLocales
-    val chosen = if (current.isEmpty) null else AppLanguages.match(current[0].toLanguageTag())
+private fun MainActivity.languageRow(label: String): View {
+    val checked = AppLanguages.position(languageTag())
+    val chosen = AppLanguages.all.getOrNull(checked - 1)
     val system = ui.string(R.string.language_system)
     val names = (listOf(system) + AppLanguages.all.map { it.name }).toTypedArray()
-    val checked = if (chosen == null) 0 else AppLanguages.all.indexOf(chosen) + 1
     lateinit var row: View
     row =
         ui.link(label, chosen?.name ?: system, {
@@ -909,12 +1108,7 @@ private fun MainActivity.languageRow(label: String): View? {
                 .setSingleChoiceItems(names, checked) { dialog, i ->
                     // Closed first: setting the language rebuilds the activity under the dialog.
                     dialog.dismiss()
-                    locales.applicationLocales =
-                        if (i == 0) {
-                            LocaleList.getEmptyLocaleList()
-                        } else {
-                            LocaleList.forLanguageTags(AppLanguages.all[i - 1].tag)
-                        }
+                    chooseLanguage(if (i == 0) "" else AppLanguages.all[i - 1].tag)
                 }.setNegativeButton(android.R.string.cancel, null)
                 .openOver(row)
                 // A long list says it scrolls: its bar stays drawn instead of fading out.
@@ -922,6 +1116,23 @@ private fun MainActivity.languageRow(label: String): View? {
                 .isScrollbarFadingEnabled = false
         }, tile = Tiles.LANGUAGE)
     return row
+}
+
+private fun MainActivity.languageTag(): String {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return settings.language
+    val current = getSystemService(LocaleManager::class.java).applicationLocales
+    return if (current.isEmpty) "" else current[0].toLanguageTag()
+}
+
+private fun MainActivity.chooseLanguage(tag: String) {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        getSystemService(LocaleManager::class.java).applicationLocales =
+            if (tag.isEmpty()) LocaleList.getEmptyLocaleList() else LocaleList.forLanguageTags(tag)
+    } else {
+        settings.language = tag
+        AppLanguage.use(tag)
+        recreate()
+    }
 }
 
 /**
@@ -946,7 +1157,7 @@ private fun MainActivity.setTheme(theme: Settings.Theme) {
     ThemeReveal.capture(this, darkAfter(theme))
     settings.theme = theme
     // Below Android 12 there is no per-app night mode to hand the choice to, so the activity is rebuilt with it as a
-    // configuration override (see [withAppTheme]).
+    // configuration override (see [withAppLook]).
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
         getSystemService(UiModeManager::class.java)?.setApplicationNightMode(
             when (theme) {
@@ -977,11 +1188,11 @@ private fun darkAfter(theme: Settings.Theme): Boolean =
         }
     }
 
-/** The corners were split or joined: their page is drawn again for it. */
-private fun MainActivity.splitChanged() {
+/** The dial style changed: its page is drawn again for it. Only All 8, new now ([wasSplit] false), ends profiles. */
+private fun MainActivity.styleChanged(wasSplit: Boolean) {
     syncForegroundWatch()
     if (screen == Screen.CORNERS) goTo(Screen.CORNERS)
-    if (settings.splitCorners && settings.profilesOn) {
+    if (!wasSplit && settings.splitCorners && settings.profilesOn) {
         TipCard.notice(stage, null, R.string.profiles_split_off, gravity = Gravity.BOTTOM or Gravity.END)
     }
 }

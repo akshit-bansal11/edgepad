@@ -66,7 +66,7 @@
   <string name="link_not_paired">Laptop nie rozpoznał tego telefonu. Stuknij „Sparuj ponownie” w jego wierszu, aby sparować z nowym kodem.</string>
   <string name="link_not_this_laptop">Jakieś urządzenie odpowiedziało jako ten laptop, ale nie potrafiło tego potwierdzić. Sprawdź, czy telefon jest w odpowiedniej sieci.</string>
   <string name="link_pairing_failed">Parowanie nie zakończyło się: kod nie został wpisany na laptopie na czas albo był błędny. Stuknij laptop, aby spróbować ponownie z nowym kodem.</string>
-  <string name="link_pairing_locked">Laptop paruje inny telefon albo wstrzymał parowanie po błędnych kodach. Spróbuj ponownie za kilka minut.</string>
+  <string name="link_pairing_locked">Parowanie jest wstrzymane na laptopie na kilka minut. Dzieje się tak po niedokończonym parowaniu, po błędnym kodzie albo gdy paruje się inny telefon. Poczekaj i spróbuj ponownie albo zamknij Edgepad na laptopie i otwórz go jeszcze raz.</string>
   <!-- The laptop's lock-out runs from 30 s to an hour: under a minute in seconds, else whole minutes rounded up. -->
   <plurals name="link_pin_locked_seconds">
     <item quantity="one">Zbyt wiele błędnych kodów PIN. Spróbuj ponownie za %1$d sekundę.</item>
@@ -146,7 +146,7 @@
   <string name="link_notice_text">Stuknij, aby otworzyć Edgepad.</string>
   <string name="link_notice_text_clipboard">Stuknij, aby otworzyć Edgepad. Przy włączonym udostępnianiu schowka wyśle to też to, co skopiowano.</string>
   <string name="clipboard_share">Udostępnij schowek</string>
-  <string name="clipboard_share_caption">Kopiuj na jednym urządzeniu, wklejaj na drugim: tekst i obrazy. Aby wysłać z tego telefonu, skopiuj, a potem wróć do Edgepad.</string>
+  <string name="clipboard_share_caption">Kopiuj na jednym urządzeniu, wklejaj na drugim: tekst i obrazy. Aby wysłać z tego telefonu, skopiuj, a potem wróć do Edgepad lub dotknij Wyślij skopiowane w powiadomieniu.</string>
   <string name="sharing_title">Zanim zaczniesz</string>
   <string name="sharing_body">Udostępnianie schowka jest wyłączone, a utrzymywanie połączenia włączone. Możesz to później zmienić w ustawieniach.</string>
   <string name="sharing_continue">Zacznij</string>
@@ -155,7 +155,6 @@
   <string name="corner_bottom_right">Prawy dolny róg</string>
   <string name="corner_bottom_left">Lewy dolny róg</string>
   <string name="corner_off">Wyłączono</string>
-  <string name="corner_split">Podziel rogi</string>
   <string name="corner_edge_left">lewa</string>
   <string name="corner_edge_top">górna</string>
   <string name="corner_edge_right">prawa</string>
@@ -231,6 +230,7 @@
   <string name="dial_preview_description">Podgląd suwaka w rogu w wybranym rozmiarze</string>
   <string name="keyboard_text_size">Rozmiar tekstu klawiatury</string>
   <string name="control_color">Kolor kontrolek</string>
+  <string name="colour_unreadable">Słabo widoczny na tym tle, więc używany jest kolor automatyczny.</string>
   <string name="control_color_auto">Automatyczny</string>
   <string name="control_color_custom">Własny</string>
   <string name="background">Tło</string>
@@ -301,12 +301,13 @@
   <string name="settings_surface">Powierzchnia sterowania</string>
   <string name="settings_controls">Kolor elementów sterujących</string>
   <string name="settings_system">Ustawienia</string>
+  <string name="settings_all">Wszystkie ustawienia</string>
   <string name="updates_title">Aktualizacje</string>
   <string name="updates_notice_text">Dotknij, aby dokończyć aktualizację Edgepad</string>
   <string name="updates_auto">Sprawdzaj aktualizacje codziennie</string>
   <string name="updates_checking">Sprawdzanie…</string>
   <string name="updates_failed">Nie można połączyć się z GitHub</string>
-  <string name="updates_problem">Aktualizacja nie powiodła się</string>
+  <string name="updates_problem">Aktualizacja nie powiodła się. Dotknij, aby zobaczyć dlaczego.</string>
   <string name="updates_release_page">Strona wydania</string>
   <string name="updates_open_settings">Otwórz ustawienia Androida</string>
   <string name="updates_try_again">Spróbuj ponownie</string>
@@ -669,7 +670,6 @@
   </plurals>
   <string name="notify_channel">Powiadomienia z laptopa</string>
   <string name="notify_setting">Pokazuj powiadomienia z laptopa</string>
-  <string name="notify_setting_hint">Powiadomienia z laptopa wymagają włączenia tego samego przełącznika w menu Edgepad na laptopie.</string>
   <string name="notify_blocked">Android blokuje powiadomienia. Dotknij, aby na nie zezwolić.</string>
   <string name="phone_notify_setting">Wysyłaj powiadomienia z telefonu do laptopa</string>
   <string name="phone_notify_access">Edgepad potrzebuje dostępu do powiadomień; jeśli Android go blokuje, dotknij ⋮ w informacjach o aplikacji Edgepad i wybierz Zezwól na ustawienia z ograniczonym dostępem.</string>
@@ -679,7 +679,7 @@
   <string name="whats_new_title">Co nowego</string>
   <string name="whats_new_done">Zamknij</string>
   <string name="whats_new_600_screens">Zobacz ekran laptopa na telefonie albo ekran telefonu na laptopie z Windows.</string>
-  <string name="whats_new_600_webcam">Używaj telefonu jako kamery internetowej w Windows 11.</string>
+  <string name="whats_new_600_webcam">Używaj telefonu jako kamery internetowej w Windows 10/11.</string>
   <string name="whats_new_600_gamepads">Dwa telefony mogą być dwoma padami w Windows i Linuxie.</string>
   <string name="whats_new_600_transfers">Pliki przesyłają się szybciej przez Wi-Fi i USB.</string>
   <string name="whats_new_600_settings">Wszystkie ustawienia są w jednym miejscu, z wyszukiwarką.</string>
@@ -714,6 +714,7 @@
   <string name="camera_denied">Dostęp do aparatu jest wyłączony dla Edgepad. Zezwól na niego w ustawieniach Androida lub wpisz kod.</string>
   <string name="clipboard_too_large">Skopiowany tekst ma ponad %1$d MB, więc nie został wysłany.</string>
   <string name="display_share_no_sound">Dźwięk tego telefonu wymaga Androida 10.</string>
+  <string name="display_share_bluetooth_sound">Na Androidzie 9 dźwięk idzie przez Bluetooth. Sparuj ten telefon z laptopem w ustawieniach Bluetooth.</string>
   <string name="save_access_refused">Zezwól na dostęp do pamięci, aby zapisywać pliki na Androidzie 9.</string>
   <string name="uses_perm_storage_title">Pamięć (Android 9)</string>
   <string name="uses_perm_storage_body">Zapisuje to, co wysyła laptop, zrzuty, zdjęcia i nagrania w Downloads, Pictures i Movies. Pytanie pojawia się przy pierwszym zapisie; Android 10 i nowsze nie wymagają zgody.</string>

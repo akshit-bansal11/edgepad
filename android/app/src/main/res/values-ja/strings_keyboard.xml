@@ -2,6 +2,7 @@
 <resources>
   <string name="keyboard_title">キーボード</string>
   <string name="keyboard_type_text">テキストを入力</string>
+  <string name="keyboard_type_hint">例: 5時に会いましょう</string>
   <string name="keyboard_type_send">入力</string>
   <string name="keyboard_dictate">音声入力</string>
   <!-- The back links: the macros go back to the surface, the keyboard to Controls. -->
@@ -14,4 +15,10 @@
   <string name="keyboard_with_fn">メディアキー優先</string>
   <string name="keyboard_direct">F キー優先</string>
   <!-- Read through Ui.string, which formats even with no arguments, so a percent sign stays doubled. -->
+  <string name="keyboard_shows">表示</string>
+  <string name="keyboard_layout_only">キーボードのみ</string>
+  <string name="keyboard_layout_pad">キーボードとトラックパッド</string>
+  <string name="keyboard_pad_narrow">このキーボードの横にトラックパッドを置くには幅が足りません。小さいレイアウトを選んでください。</string>
+  <string name="textbox_setting">テキストボックスでキーボードを開く</string>
+  <string name="textbox_note">ノートPCのテキストボックスをクリックすると、ここでキーボードが開きます。</string>
 </resources>

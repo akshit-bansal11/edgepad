@@ -66,7 +66,7 @@
   <string name="link_not_paired">电脑不认识这部手机。请点该电脑所在行的“重新配对”，用新的配对码配对。</string>
   <string name="link_not_this_laptop">有设备自称是这台电脑，却无法证明身份。请确认这部手机连接的是正确的网络。</string>
   <string name="link_pairing_failed">配对未完成：配对码未及时在电脑上输入，或输入有误。请点按该电脑，用新的配对码重试。</string>
-  <string name="link_pairing_locked">电脑正在与另一部手机配对，或因多次输错配对码而暂停配对。请几分钟后重试。</string>
+  <string name="link_pairing_locked">电脑已暂停配对几分钟。未完成的配对、输错配对码，或另一部手机正在配对时，都会出现这种情况。请稍后重试，或在电脑上退出 Edgepad 后重新打开。</string>
   <!-- The laptop's lock-out runs from 30 s to an hour: under a minute in seconds, else whole minutes rounded up. -->
   <plurals name="link_pin_locked_seconds">
     <item quantity="other">PIN 错误次数过多。请 %1$d 秒后重试。</item>
@@ -134,7 +134,7 @@
   <string name="link_notice_text">点按即可打开 Edgepad。</string>
   <string name="link_notice_text_clipboard">点按即可打开 Edgepad。已开启共享剪贴板时，也会同时发送你复制的内容。</string>
   <string name="clipboard_share">共享剪贴板</string>
-  <string name="clipboard_share_caption">在一台设备上复制，在另一台上粘贴，支持文字和图片。要从这部手机发送，请先复制，再回到 Edgepad。</string>
+  <string name="clipboard_share_caption">在一台设备上复制，在另一台上粘贴，支持文字和图片。要从这部手机发送，请先复制，再回到 Edgepad，或点按它通知中的“发送已复制内容”。</string>
   <string name="sharing_title">开始之前</string>
   <string name="sharing_body">剪贴板共享已关闭，保持连接已开启。之后可在设置中更改。</string>
   <string name="sharing_continue">开始</string>
@@ -143,7 +143,6 @@
   <string name="corner_bottom_right">右下</string>
   <string name="corner_bottom_left">左下</string>
   <string name="corner_off">关闭</string>
-  <string name="corner_split">拆分边角</string>
   <string name="corner_edge_left">左</string>
   <string name="corner_edge_top">上</string>
   <string name="corner_edge_right">右</string>
@@ -216,6 +215,7 @@
   <string name="dial_preview_description">所选大小的边角标尺预览</string>
   <string name="keyboard_text_size">键盘文字大小</string>
   <string name="control_color">控件颜色</string>
+  <string name="colour_unreadable">在此背景上看不清，因此使用自动颜色。</string>
   <string name="control_color_auto">自动</string>
   <string name="control_color_custom">自定义</string>
   <string name="background">背景</string>
@@ -283,12 +283,13 @@
   <string name="settings_surface">操控区</string>
   <string name="settings_controls">控件颜色</string>
   <string name="settings_system">设置</string>
+  <string name="settings_all">所有设置</string>
   <string name="updates_title">更新</string>
   <string name="updates_notice_text">点按以完成 Edgepad 更新</string>
   <string name="updates_auto">每天检查更新</string>
   <string name="updates_checking">正在检查…</string>
   <string name="updates_failed">无法连接 GitHub</string>
-  <string name="updates_problem">更新失败</string>
+  <string name="updates_problem">更新失败。点按查看原因。</string>
   <string name="updates_release_page">发布页面</string>
   <string name="updates_open_settings">打开 Android 设置</string>
   <string name="updates_try_again">重试</string>
@@ -617,7 +618,6 @@
   </plurals>
   <string name="notify_channel">笔记本通知</string>
   <string name="notify_setting">显示笔记本通知</string>
-  <string name="notify_setting_hint">笔记本通知需要在笔记本的 Edgepad 菜单中打开同一开关。</string>
   <string name="notify_blocked">Android 正在阻止通知。点按即可允许。</string>
   <string name="phone_notify_setting">将手机通知发送到笔记本</string>
   <string name="phone_notify_access">Edgepad 需要通知使用权；如果 Android 阻止，请在 Edgepad 的应用信息页点按 ⋮，然后选择“允许受限制的设置”。</string>
@@ -627,7 +627,7 @@
   <string name="whats_new_title">新功能</string>
   <string name="whats_new_done">关闭</string>
   <string name="whats_new_600_screens">在手机上查看电脑屏幕，或在 Windows 电脑上查看手机屏幕。</string>
-  <string name="whats_new_600_webcam">在 Windows 11 上把手机当作网络摄像头。</string>
+  <string name="whats_new_600_webcam">在 Windows 10/11 上把手机当作网络摄像头。</string>
   <string name="whats_new_600_gamepads">在 Windows 和 Linux 上，两部手机可以当作两个手柄。</string>
   <string name="whats_new_600_transfers">通过 Wi-Fi 和 USB 传输文件更快了。</string>
   <string name="whats_new_600_settings">所有设置集中在一处，并支持搜索。</string>
@@ -662,6 +662,7 @@
   <string name="camera_denied">Edgepad 的相机权限已关闭。请在 Android 设置中允许，或输入代码。</string>
   <string name="clipboard_too_large">复制的文字超过 %1$d MB，因此未发送。</string>
   <string name="display_share_no_sound">此手机的声音需要 Android 10。</string>
+  <string name="display_share_bluetooth_sound">在 Android 9 上，声音通过蓝牙传输。请在蓝牙设置中将此手机与笔记本电脑配对。</string>
   <string name="save_access_refused">在 Android 9 上保存文件需要允许存储访问权限。</string>
   <string name="uses_perm_storage_title">存储（Android 9）</string>
   <string name="uses_perm_storage_body">将电脑发来的文件、截图、照片和录像保存到 Downloads、Pictures 和 Movies。首次保存时询问；Android 10 及更高版本无需此权限。</string>

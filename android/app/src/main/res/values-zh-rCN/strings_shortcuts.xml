@@ -3,6 +3,8 @@
   <string name="tile_label">Edgepad</string>
   <string name="tile_subtitle_off">未连接</string>
   <string name="notice_play_pause">播放或暂停</string>
+  <string name="notice_play">播放</string>
+  <string name="notice_pause">暂停</string>
   <string name="notice_volume_down">调低音量</string>
   <string name="notice_volume_up">调高音量</string>
   <string name="controls_clipboard">剪贴板</string>
@@ -25,4 +27,7 @@
   <string name="presenter_laser_trail">显示拖尾</string>
   <string name="presenter_point_here">在此指向</string>
   <string name="tool_laser">激光</string>
+  <string name="notice_send_copied">发送已复制内容</string>
+  <string name="notice_remote">遥控器</string>
+  <string name="remote_open">打开 Edgepad</string>
 </resources>

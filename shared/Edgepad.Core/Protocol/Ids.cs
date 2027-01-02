@@ -411,6 +411,9 @@ internal enum TextKind : byte
 
     /// <summary>Laptop to phone, right after every TEXT 45: per folder in TEXT 45 order, up to four whole-list macro indexes joined by ",", folders joined by "/".</summary>
     MacroPreview = 67,
+
+    /// <summary>Laptop to phone, empty: the click this phone sent left a text box focused.</summary>
+    TextBox = 68,
 }
 
 /// <summary>
@@ -593,6 +596,9 @@ internal static class Feature
 
     /// <summary>Windows only: this laptop can act on the second screen's MODE record, stream 5.</summary>
     public const string Display = "display";
+
+    /// <summary>Both ends: the laptop says when a click from this phone leaves a text box focused.</summary>
+    public const string TextBox = "textbox";
 }
 
 /// <summary>The first field of a <see cref="TextKind.NetInfo"/>. Tokens, never prose. Mirrors docs/PROTOCOL.md.</summary>

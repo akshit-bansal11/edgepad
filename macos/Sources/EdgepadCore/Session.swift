@@ -137,6 +137,7 @@ public final class Session {
     private var lastPlayerPlace: String?
     /// Answers SCREEN_PEEK one picture at a time, where this Mac can take one.
     private var screenPeek: ScreenPeek?
+    private var textBoxes: TextBoxWatch?
     /// The phone's transfer socket, while it has one. It is this session's and nobody else's: see `attachBulk`.
     private var bulk: BulkLink?
     /// The phone's screen media socket, while it has one: this session's and nobody else's.
@@ -347,6 +348,11 @@ public final class Session {
         dispatcher.mediaSwitch = nil
         dispatcher.screenPeek = nil
         screenPeek = nil
+        dispatcher.clicked = nil
+        if let failures = textBoxes?.failures, failures > 0 {
+            Log.write("Text box checks with no answer: \(failures)")
+        }
+        textBoxes = nil
         foregroundWatch?.cancel()
         foregroundWatch = nil
         appKind?.stop()
@@ -729,6 +735,17 @@ public final class Session {
         // Every media source reports its changes.
         dispatcher.media?.changed = { [weak self] in self?.sendMedia() }
         features += newFeatures()
+        // A click of this phone's may leave a text box focused; only this phone hears of it, and only "yes".
+        if let probe = dispatcher.focusedTextBox {
+            let watch = TextBoxWatch(
+                probe: probe,
+                found: { [weak self] in self?.send(.text(kind: TextKind.textBox.rawValue, value: "")) },
+                after: scheduleAfter,
+                main: schedule)
+            textBoxes = watch
+            dispatcher.clicked = { [weak watch] in watch?.clicked() }
+            features.append(Feature.textBox.rawValue)
+        }
         baseFeatures = features
         // Only for a session still live: one that already ended never disposes a link made now, and the phone would
         // stay counted with approvals waiting on it.
@@ -867,7 +884,7 @@ public final class Session {
         if dispatcher.showPhoneNotification != nil {
             features.append(Feature.phoneNotify.rawValue)
         }
-        // Wake-on-LAN, only while the menu's wake switch is on; a switch moved while linked counts next time.
+        // Wake-on-LAN, only while the menu's wake switch is on.
         if wakeOn() {
             features.append(Feature.wake.rawValue)
         }
@@ -886,9 +903,17 @@ public final class Session {
         sendFeatures(liveFeatures())
     }
 
-    /// TEXT 51 now, for a wake switch turned on while this phone is linked: a network link only, never logged.
-    public func announceWake() {
-        guard isLive, !isEnded, wakeOn(), let mac = macAddress() else { return }
+    /// The phone named its features and not phonenotify: its switch, or its access, is off.
+    public var phoneNotifyOffOnPhone: Bool {
+        !dispatcher.phoneFeatures.isEmpty && !dispatcher.phoneFeatures.contains(Feature.phoneNotify.rawValue)
+    }
+
+    /// The wake switch moved: a live phone is sent FEATURES afresh and, turned on, TEXT 51: a network link only, never
+    /// logged.
+    public func wakeChanged() {
+        guard isLive, !isEnded else { return }
+        sendFeatures(liveFeatures())
+        guard !isEnded, wakeOn(), let mac = macAddress() else { return }
         send(.text(kind: TextKind.macAddress.rawValue, value: mac))
     }
 
@@ -909,7 +934,11 @@ public final class Session {
     private func liveFeatures() -> [String] {
         let power = Set(PowerControl.features([.sleep, .hibernate, .restart, .shutDown]))
         let autoLock = Feature.autoLock.rawValue
-        return baseFeatures.filter { !power.contains($0) && $0 != autoLock } + (canAutoLock ? [autoLock] : [])
+        let clipboard = Feature.clipboard.rawValue
+        let wake = Feature.wake.rawValue
+        let kept = baseFeatures.filter { !power.contains($0) && $0 != autoLock && $0 != clipboard && $0 != wake }
+        return kept + (canAutoLock ? [autoLock] : []) + (dispatcher.clipboard?.isAllowed == true ? [clipboard] : [])
+            + (wakeOn() ? [wake] : [])
             + PowerControl.features(dispatcher.power?.caps ?? []) + (dashboard?.features() ?? [])
     }
 
@@ -926,7 +955,20 @@ public final class Session {
     /// TEXT UNAVAILABLE replaces the last one, so the dashboard's and the screen's go together.
     private func unavailableTokens() -> [String] {
         let screen = Feature.screen.rawValue + ":" + UnavailableReason.noPermission.rawValue
-        return (dashboard?.unavailable() ?? []) + (screenDenied ? [screen] : [])
+        return (dashboard?.unavailable() ?? []) + (screenDenied ? [screen] : []) + switchedOff()
+    }
+
+    /// This Mac's switches that are off, so the phone does not show them as missing. Said beside the dashboard's.
+    private func switchedOff() -> [String] {
+        guard dashboard != nil else { return [] }
+        var off: [String] = []
+        if dispatcher.clipboard?.isAllowed == false {
+            off.append(Feature.clipboard.rawValue + ":" + UnavailableReason.off.rawValue)
+        }
+        if dispatcher.showPhoneNotification == nil {
+            off.append(Feature.phoneNotify.rawValue + ":" + UnavailableReason.off.rawValue)
+        }
+        return off
     }
 
     private func sendUnavailable() {

@@ -80,7 +80,7 @@ public sealed class IntegrationHostTests : IDisposable
     {
         using var host = New(withParts: false);
         Assert.Empty(host.Features());
-        Assert.Empty(host.Unavailable());
+        Assert.Equal(["stats:off", "claude:off", "codex:off"], host.Unavailable());
 
         host.OnWatch(31);
         host.Start();
@@ -99,6 +99,19 @@ public sealed class IntegrationHostTests : IDisposable
         using var noStats = New(withStats: false);
         Assert.DoesNotContain(Feature.Stats, noStats.Features());
         Assert.Equal([$"{Feature.Stats}:{UnavailableReason.Unsupported}"], noStats.Unavailable());
+    }
+
+    // Off here, on and usable, on without a source; a switch moved while linked reads at once.
+    [Theory]
+    [InlineData(false, true, "stats:off")]
+    [InlineData(false, false, "stats:off")]
+    [InlineData(true, true, "")]
+    [InlineData(true, false, "stats:unsupported")]
+    public void TheStatsSwitchIsSaidAsItIs(bool on, bool source, string said)
+    {
+        using var host = New(withStats: source);
+        settings.SetFlag(IntegrationSettings.Stats, on);
+        Assert.Equal(said, string.Join('/', host.Unavailable().Where(entry => entry.StartsWith("stats:", StringComparison.Ordinal))));
     }
 
     // TEXT 24 is one frame. Windows sends the host's entries; the three media ones are counted at their longest reason.

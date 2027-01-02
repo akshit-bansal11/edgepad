@@ -66,7 +66,7 @@
   <string name="link_not_paired">लैपटॉप ने इस फ़ोन को नहीं पहचाना। नए कोड से पेयर करने के लिए उसकी पंक्ति में “दोबारा पेयर करें” पर टैप करें।</string>
   <string name="link_not_this_laptop">किसी डिवाइस ने खुद को यह लैपटॉप बताया, पर साबित नहीं कर सका। देखें कि यह फ़ोन सही नेटवर्क पर है।</string>
   <string name="link_pairing_failed">पेयरिंग पूरी नहीं हुई: कोड लैपटॉप पर समय पर नहीं डाला गया, या गलत डाला गया। नए कोड के साथ फिर कोशिश करने के लिए लैपटॉप पर टैप करें।</string>
-  <string name="link_pairing_locked">लैपटॉप किसी दूसरे फ़ोन को पेयर कर रहा है, या गलत कोड डालने के बाद उसने पेयरिंग रोक दी है। कुछ मिनट बाद फिर कोशिश करें।</string>
+  <string name="link_pairing_locked">लैपटॉप पर पेयरिंग कुछ मिनट के लिए रुकी है। ऐसा अधूरी छोड़ी गई पेयरिंग के बाद, गलत कोड के बाद या किसी दूसरे फ़ोन की पेयरिंग के दौरान होता है। थोड़ा रुककर फिर कोशिश करें, या लैपटॉप पर Edgepad बंद करके दोबारा खोलें।</string>
   <plurals name="link_pin_locked_seconds">
     <item quantity="one">गलत पिन बहुत बार डाला गया। %1$d सेकंड बाद फिर कोशिश करें।</item>
     <item quantity="other">गलत पिन बहुत बार डाला गया। %1$d सेकंड बाद फिर कोशिश करें।</item>
@@ -137,7 +137,7 @@
   <string name="link_notice_text">Edgepad खोलने के लिए टैप करें।</string>
   <string name="link_notice_text_clipboard">Edgepad खोलने के लिए टैप करें। क्लिपबोर्ड शेयर चालू होने पर इससे आपका कॉपी किया हुआ भी भेज दिया जाता है।</string>
   <string name="clipboard_share">क्लिपबोर्ड शेयर करें</string>
-  <string name="clipboard_share_caption">एक पर कॉपी करें, दूसरे पर पेस्ट करें: टेक्स्ट और इमेज। इस फ़ोन से भेजने के लिए कॉपी करें, फिर Edgepad में लौटें।</string>
+  <string name="clipboard_share_caption">एक पर कॉपी करें, दूसरे पर पेस्ट करें: टेक्स्ट और इमेज। इस फ़ोन से भेजने के लिए कॉपी करें, फिर Edgepad में लौटें या उसकी सूचना में “कॉपी किया भेजें” पर टैप करें।</string>
   <string name="sharing_title">शुरू करने से पहले</string>
   <string name="sharing_body">क्लिपबोर्ड शेयरिंग बंद है और कनेक्ट रखना चालू है। इन्हें बाद में सेटिंग्स में बदल सकते हैं।</string>
   <string name="sharing_continue">शुरू करें</string>
@@ -146,7 +146,6 @@
   <string name="corner_bottom_right">नीचे दाएं</string>
   <string name="corner_bottom_left">नीचे बाएं</string>
   <string name="corner_off">बंद</string>
-  <string name="corner_split">कोने बांटें</string>
   <string name="corner_edge_left">बायां</string>
   <string name="corner_edge_top">ऊपरी</string>
   <string name="corner_edge_right">दायां</string>
@@ -220,6 +219,7 @@
   <string name="dial_preview_description">चुने गए साइज़ में कोने के डायल का प्रीव्यू</string>
   <string name="keyboard_text_size">कीबोर्ड के टेक्स्ट का साइज़</string>
   <string name="control_color">कंट्रोल का रंग</string>
+  <string name="colour_unreadable">इस बैकग्राउंड पर साफ़ नहीं दिखता, इसलिए अपने-आप वाला रंग इस्तेमाल होता है।</string>
   <string name="control_color_auto">ऑटो</string>
   <string name="control_color_custom">अपनी पसंद</string>
   <string name="background">बैकग्राउंड</string>
@@ -288,12 +288,13 @@
   <string name="settings_surface">कंट्रोल स्क्रीन</string>
   <string name="settings_controls">कंट्रोल का रंग</string>
   <string name="settings_system">सेटिंग्स</string>
+  <string name="settings_all">सभी सेटिंग</string>
   <string name="updates_title">अपडेट</string>
   <string name="updates_notice_text">Edgepad का अपडेट पूरा करने के लिए टैप करें</string>
   <string name="updates_auto">रोज़ अपडेट जांचें</string>
   <string name="updates_checking">जांच हो रही है…</string>
   <string name="updates_failed">GitHub तक नहीं पहुंच सका</string>
-  <string name="updates_problem">अपडेट नहीं हो सका</string>
+  <string name="updates_problem">अपडेट नहीं हो सका। कारण जानने के लिए टैप करें।</string>
   <string name="updates_release_page">रिलीज़ पेज</string>
   <string name="updates_open_settings">Android सेटिंग्स खोलें</string>
   <string name="updates_try_again">फिर कोशिश करें</string>
@@ -633,7 +634,6 @@
   </plurals>
   <string name="notify_channel">लैपटॉप सूचनाएँ</string>
   <string name="notify_setting">लैपटॉप सूचनाएँ दिखाएँ</string>
-  <string name="notify_setting_hint">लैपटॉप की सूचनाओं के लिए लैपटॉप के Edgepad मेनू में यही स्विच चालू होना चाहिए।</string>
   <string name="notify_blocked">Android सूचनाएँ रोक रहा है। अनुमति देने के लिए टैप करें।</string>
   <string name="phone_notify_setting">फ़ोन की सूचनाएँ लैपटॉप पर भेजें</string>
   <string name="phone_notify_access">Edgepad को सूचना ऐक्सेस चाहिए; अगर Android इसे रोके, तो Edgepad के ऐप जानकारी पेज पर ⋮ टैप करें और प्रतिबंधित सेटिंग की अनुमति दें चुनें।</string>
@@ -643,7 +643,7 @@
   <string name="whats_new_title">नया क्या है</string>
   <string name="whats_new_done">बंद करें</string>
   <string name="whats_new_600_screens">लैपटॉप की स्क्रीन फ़ोन पर देखें, या फ़ोन की स्क्रीन Windows लैपटॉप पर।</string>
-  <string name="whats_new_600_webcam">Windows 11 पर अपने फ़ोन को वेबकैम की तरह इस्तेमाल करें।</string>
+  <string name="whats_new_600_webcam">Windows 10/11 पर अपने फ़ोन को वेबकैम की तरह इस्तेमाल करें।</string>
   <string name="whats_new_600_gamepads">Windows और Linux पर दो फ़ोन दो गेमपैड बन सकते हैं।</string>
   <string name="whats_new_600_transfers">Wi-Fi और USB पर फ़ाइलें तेज़ी से भेजी जाती हैं।</string>
   <string name="whats_new_600_settings">सभी सेटिंग्स एक ही जगह हैं, खोज के साथ।</string>
@@ -678,6 +678,7 @@
   <string name="camera_denied">Edgepad के लिए कैमरा बंद है। Android की सेटिंग में इसे अनुमति दें, या कोड डालें।</string>
   <string name="clipboard_too_large">कॉपी किया गया टेक्स्ट %1$d MB से बड़ा है, इसलिए नहीं भेजा गया।</string>
   <string name="display_share_no_sound">इस फ़ोन की आवाज़ के लिए Android 10 चाहिए।</string>
+  <string name="display_share_bluetooth_sound">Android 9 पर आवाज़ Bluetooth से आती है। Bluetooth सेटिंग में इस फ़ोन को लैपटॉप से पेयर करें।</string>
   <string name="save_access_refused">Android 9 पर फ़ाइलें सहेजने के लिए स्टोरेज की अनुमति दें।</string>
   <string name="uses_perm_storage_title">स्टोरेज (Android 9)</string>
   <string name="uses_perm_storage_body">लैपटॉप से आई फ़ाइलें, कैप्चर, फ़ोटो और रिकॉर्डिंग Downloads, Pictures और Movies में सहेजता है। पहली बार सहेजते समय पूछा जाता है; Android 10 और बाद में इसकी अनुमति नहीं चाहिए।</string>

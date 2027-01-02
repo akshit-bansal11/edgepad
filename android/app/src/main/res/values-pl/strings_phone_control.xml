@@ -7,4 +7,8 @@
   <string name="phone_control_open">Otwórz ułatwienia dostępu</string>
   <string name="phone_control_reach">Osoba korzystająca z laptopa może na tym telefonie robić to co Ty, dopóki widać jego ekran.</string>
   <string name="phone_control_next">Zacznie działać przy następnym udostępnieniu.</string>
+  <string name="laptop_keyboard">Klawiatura laptopa</string>
+  <string name="laptop_keyboard_about">Do klawiszy Enter i Tab oraz haseł. Android prosi o jej włączenie.</string>
+  <string name="laptop_keyboard_typing">Pisanie z laptopa</string>
+  <string name="laptop_keyboard_switch">Zmień klawiaturę</string>
 </resources>

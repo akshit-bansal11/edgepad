@@ -49,7 +49,7 @@
     <item>Pantalla y cámara</item>
   </string-array>
   <string-array name="uses_out_values">
-    <item>Toques, teclas, texto que escribes, trazos del gamepad y del lápiz, y botones como volumen y brillo. Solo mientras hay una laptop conectada.</item>
+    <item>Toques, teclas, texto que escribes, trazos del gamepad y del lápiz, y botones como volumen y brillo. Solo mientras hay una laptop conectada. En Android 9 a 12 puedes activar el teclado propio de Edgepad, que escribe lo que envía el portátil mientras controla este teléfono: solo lee el tipo de campo y no guarda nada.</item>
     <item>Texto o una imagen que copias, solo si activas Compartir portapapeles, y solo cuando Edgepad está en pantalla, como permite Android.</item>
     <item>Un archivo, texto o imagen que envías a propósito, o que compartes con Edgepad. Se envía después de que toques Enviar.</item>
     <item>Qué páginas del panel muestra el teléfono, para que la laptop lea datos de CPU o IA solo mientras una de ellas está en pantalla.</item>

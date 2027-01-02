@@ -2,6 +2,7 @@ package me.akshitbansal.edgepad.widget
 
 import android.app.Activity
 import android.appwidget.AppWidgetManager
+import android.content.Context
 import android.content.Intent
 import android.graphics.Rect
 import android.os.Bundle
@@ -22,12 +23,17 @@ import me.akshitbansal.edgepad.surface.Overlay
 import me.akshitbansal.edgepad.surface.OverlayLook
 import me.akshitbansal.edgepad.surface.OverlayPart
 import me.akshitbansal.edgepad.surface.OverlayRules
+import me.akshitbansal.edgepad.withAppLook
 
 /**
  * Adding or reconfiguring an overlay widget: the overlay's look controls with a live preview and Done, writing only the
  * widget's own store. The clock offers 12 or 24 h, Day and Date alone. Back leaves the widget as it was, or not added.
  */
 class OverlayWidgetConfigure : Activity() {
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(newBase.withAppLook())
+    }
+
     private val shown = Rect()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -72,7 +78,7 @@ class OverlayWidgetConfigure : Activity() {
                 },
             )
         } else {
-            OverlayControls.fill(column, ui, look, editor, preview) { next ->
+            OverlayControls.fill(column, ui, look, editor, preview, intArrayOf(ui.palette.card)) { next ->
                 renderer.look = next
                 preview.invalidate()
             }

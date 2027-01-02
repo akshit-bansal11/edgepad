@@ -448,12 +448,7 @@ internal class TransportStyles(
         look: OverlayLook,
         index: Int,
         fallback: Int,
-    ): Int =
-        when (val picked = look.colour(index)) {
-            0 -> fallback
-            ACCENT_TOKEN -> kit.accent
-            else -> (picked and RGB_MASK) or (OverlayCatalogue.colours(look.overlay)[index].alpha shl ALPHA_SHIFT)
-        }
+    ): Int = kit.partColour(look, index, fallback)
 
     /** Moves to [hit]'s centre in tile units, turned a quarter when stacked. */
     private fun turnAt(

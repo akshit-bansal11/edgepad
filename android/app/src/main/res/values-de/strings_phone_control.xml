@@ -7,4 +7,8 @@
   <string name="phone_control_open">Bedienungshilfen öffnen</string>
   <string name="phone_control_reach">Wer den Laptop bedient, kann auf diesem Telefon alles tun, was du kannst, solange der Bildschirm angezeigt wird.</string>
   <string name="phone_control_next">Gilt ab der nächsten Freigabe.</string>
+  <string name="laptop_keyboard">Laptop-Tastatur</string>
+  <string name="laptop_keyboard_about">Für Enter, Tab und Passwörter. Android verlangt, dass du sie einschaltest.</string>
+  <string name="laptop_keyboard_typing">Eingabe vom Laptop</string>
+  <string name="laptop_keyboard_switch">Tastatur wechseln</string>
 </resources>

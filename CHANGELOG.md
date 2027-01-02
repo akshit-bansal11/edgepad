@@ -4,12 +4,44 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
-## [6.0.0] - 2027-01-01
+### Fixed
+
+- **Phone: a colour you chose for the controls or an overlay that cannot be seen against its background is no longer used for drawing**: the automatic colour is, your choice stays, and a line beside the picker says so. A colour picker with nothing chosen now shows the colour in use.
+- **Phone: dials floating over other apps have a filled band behind them**, so they can be read over a light or a busy app.
+- **Faint text and marks are easier to see, most of all in the light theme**: dimmed text, the dial dots, the mode caption, the stat cards, the gamepad's ticks and the home-screen media widgets.
+- **Page dots, PIN dots, bars and the chosen segment can be told apart in the light theme**: the current page's dot is longer, an empty PIN dot is a ring, and a bar has an outline round its whole length.
+- **Phone: on a background of your own**, black or white text is picked by which reads better, the low-battery red suits the background, and a kept navigation bar takes the background's colour, black in blackout.
+- **Home-screen widgets follow the phone's light or dark theme**, not the app's, so their text and their card always match.
+- **Phone, light theme**: presses show on the laptop screen views, which are always dark, the splash screen takes the app's ground colour, and the system bar icons stay dark on the share and remote panels' light surfaces.
+
+## [6.0.0] - 2027-01-02
 
 ### Added
 
+- **A remote panel on the phone**: **Remote** in the connection notification, or a long press on a Quick Settings tile, opens what plays, media and volume buttons, a trackpad and Type text at the bottom of the screen over any app. It needs the phone unlocked.
+- **Seek and mute in the connection notification**: collapsed it shows back, play or pause and forward (volume down and up where the player cannot be moved in), and opened it adds mute and Remote.
+- **A Send copied Quick Settings tile**.
+- **The phone's keyboard opens by itself when you click a text box on the laptop**, from the trackpad. The laptop says only that a text box has the focus, never what is in it. On by default, under Keyboard settings. Linux needs a desktop with an accessibility bus.
+- **Keyboard and trackpad on one screen**, like a laptop's: choose it under Keyboard settings or with the button on the keyboard's bar.
+- **Phone: hold a dial to change it**: what it does, its height alone, or remove it, with Undo.
+- **Phone: Dial style on the Corners page**: the dials in the corners, vertical, horizontal or all 8, in place of Split corners.
+- **Phone: Show navigation buttons** (Settings › Trackpad › Display) keeps Back, Home and Recents on the trackpad, and everything drawn moves clear of them.
+- **The AI usage reset time shows days, hours and minutes**, on the overlay, the home-screen widget and the AI screen.
+- **A switch the laptop has off is now said on the phone**, with where to turn it on: stats and network overlays, AI usage, clipboard sharing, both kinds of notifications, and the laptop's screen, second screen and camera (Windows). The laptop also says when the phone's own notification switch is off, and when the phone does not give its camera. A phone switch cannot be turned on until then.
+- **Turning clipboard sharing on or off on the laptop now reaches a linked phone at once** (Windows and Mac).
+
+- **Phone: a corner dial's number no longer runs into the top buttons** with tall dials or large text.
+- **Search all settings from any settings page**: every page of Settings has the search field, and a typing mistake no longer means no result.
+- **Send to laptop in the phone's text selection menu**: select text in any app and send it, without opening Edgepad first.
+- **Send copied on the connection notification**: one tap sends the copied text or picture to the laptop, also with the phone's Share clipboard off, never one marked private.
 - **A tray switch, Let phones see this screen** (Windows), on by default. Stop on the laptop now ends only the view that is on; this switch is what lasts.
-- **Phone: Android 9 is supported.** The minimum is now Android 9 (API 28). Saving asks for storage access there, at the first save. The phone's own sound cannot be sent to a laptop from Android 9, and Stats shows no thermal state.
+- **Phone: Android 9 is supported.** The minimum is now Android 9 (API 28). Saving asks for storage access there, at the first save. There the phone's own sound reaches a laptop over Bluetooth, on a Windows laptop only: pair the two in Windows' Bluetooth settings, then press the speaker button on the phone's window. Stats works out the thermal state there from the battery's temperature.
+- **The home-screen widgets work on Android 9 to 11 too.** Before, they needed Android 12.
+- **The app's language can be chosen in Edgepad on Android 9 to 12 too**, under Settings > Appearance. Before, it needed Android 13.
+- **A keyboard of Edgepad's own for typing from the laptop on Android 9 to 12**, off until you turn it on under Control from the laptop: Enter, Tab and password fields work through it.
+- **Screen recording and screenshots from the phone's Capture page work on Windows 10**: Record starts and stops Windows' Game Bar on the window in front, saved in Videos\Captures, and Full screen is saved as a file (Win+PrtScn). Region only reaches the clipboard there, so it is sent with Share clipboard on, and the laptop says so when it is off.
+- **Notifications from the phone opens the action centre on Windows 10** (Win+A) instead of doing nothing.
+- **On Android 9 and 10 the phone asks its panel for the view's frame rate too**, as it does from Android 11.
 - **Mirror and Camera** are tiles on Controls. Camera takes a photo of the laptop's camera into Pictures/Edgepad and records it into Movies/Edgepad, without sound. The bar over the laptop's screen hides after 3 seconds; swipe down from the top to bring it back.
 - **The laptop can set the phone's media volume and brightness and open its notifications** while Control from the laptop is on. Brightness also needs Android's Modify system settings: press the laptop's brightness button and the phone shows a notification that opens it.
 - **A control bar on the phone's window** (Windows laptop): Back, Home, Recent apps, Notifications, the phone's volume and brightness, Screenshot and full screen (F11), with the speaker button at the far end.
@@ -65,6 +97,10 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ### Fixed
 
+- **Phone: Back from the keyboard or gamepad opens Controls at the upright screen's width**, not running off its edge.
+- **Phone: the connection notification shows Pause while something plays**, not always Play.
+- **A copy made while the phone's link was down** now reaches the same laptop when it comes back.
+- **The message for a paused pairing** names the right reasons, and that reopening Edgepad on the laptop clears it.
 - **Phone: when Windows blocks your touches** behind an administrator window, a card with a small picture now says why and what to do, instead of a line of text drawn across the trackpad.
 - **Windows: the phone now says that Windows blocks your touches while an elevated window such as Task Manager is in front.** It did not: Windows reports such input as taken. A key or button let go of meanwhile is released once an ordinary window is in front.
 - **Windows: the tray menu's submenus open on the same screen as the menu**, instead of running on to the screen beside it.

@@ -18,6 +18,12 @@ internal sealed partial class Session
     /// <summary>The tray's thread, for what a stream shows on screen.</summary>
     internal SynchronizationContext? Ui { get; set; }
 
+    /// <summary>Tells the person here that the shot the phone asked for needs Share clipboard. Any thread.</summary>
+    internal Action? ShotNeedsClipboard { get; set; }
+
+    /// <summary>The phone said no to its camera: its switch, its owner's answer or its permission, which the reply does not tell apart.</summary>
+    internal Action? CameraRefused { get; set; }
+
     /// <summary>
     /// Makes <paramref name="socket"/> this session's media socket for <paramref name="kind"/>; false when the session has
     /// ended or does not offer the stream. One already held is closed.
@@ -196,6 +202,11 @@ internal sealed partial class Session
     /// <summary>TEXT 66: a stream the phone says is over loses its socket too.</summary>
     internal void HeardStream(string text)
     {
+        if (StreamMessages.TryParseState(text, out var kind, out var state) && kind == StreamKind.Camera && state == StreamState.Denied)
+        {
+            CameraRefused?.Invoke();
+        }
+
         if (Streams.Heard(text) is { } over && DropStream(over) && PhoneVideo.For(over) is { } output)
         {
             Ends.Gone(over, onPurpose: true, output);

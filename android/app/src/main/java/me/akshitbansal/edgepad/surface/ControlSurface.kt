@@ -20,6 +20,7 @@ import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.Surface
 import android.view.View
+import android.view.ViewConfiguration
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityNodeInfo
 import me.akshitbansal.edgepad.DIM_ALPHA
@@ -32,6 +33,7 @@ import me.akshitbansal.edgepad.Sounds
 import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.ThemeColours
 import me.akshitbansal.edgepad.Type
+import me.akshitbansal.edgepad.blackOrWhite
 import me.akshitbansal.edgepad.buzz
 import me.akshitbansal.edgepad.link.LaptopState
 import me.akshitbansal.edgepad.link.Output
@@ -42,6 +44,7 @@ import me.akshitbansal.edgepad.protocol.ActionId
 import me.akshitbansal.edgepad.protocol.ControlId
 import me.akshitbansal.edgepad.protocol.Feature
 import me.akshitbansal.edgepad.protocol.Frame
+import me.akshitbansal.edgepad.readsOn
 import me.akshitbansal.edgepad.screens.Carry
 import me.akshitbansal.edgepad.screens.askText
 import me.akshitbansal.edgepad.stateDescriptionCompat
@@ -79,6 +82,8 @@ class ControlSurface(
     private val batteries: BatterySource = BatterySource.None,
     /** A tap on the battery strip, or its accessibility action. */
     internal val onOpenBatteries: () -> Unit = {},
+    /** A dial was held still, or TalkBack asked to change it; given its place in [dials]. */
+    internal val onDialHold: (Int) -> Unit = {},
     /**
      * Only the trackpad: no dials, buttons, media, hints or caption. The Capture screen wants a pointer and
      * nothing else, and the recogniser, the trail and the unbuffered dispatch are the surface's own, so this
@@ -163,7 +168,7 @@ class ControlSurface(
     internal var dragSide = -1
     internal var pressedPill = false
 
-    /** The laptop's mouse is down on the pad or a drag button: there it does nothing until it lifts. */
+    /** The rest of this touch does nothing: the laptop's mouse holds the pad, or a dial's hold opened its popup. */
     internal var laptopOnPad = false
 
     /** The "hidden" or "locked" pill as a tap target, and a finger down on it: a tap puts the pad back (#23). */
@@ -238,16 +243,11 @@ class ControlSurface(
                 slot,
                 devices,
             )
-            if (settings.splitCorners) {
-                (0 until Perimeter.SLOTS).mapNotNull { slot ->
-                    settings.slot(slot)?.let { build(it, CornerSlots.corner(slot), slot) }
-                }
-            } else {
-                (0 until Perimeter.CORNERS).mapNotNull { corner ->
-                    settings.corner(corner)?.let { build(it, corner, Dial.WHOLE) }
-                }
-            }
+            settings.placedDials().map { build(it.kind, it.corner, it.slot) }
         }
+
+    /** Each dial's own height, as [RulerPainter.height] takes it; read once and set again by [setDialHeight]. */
+    internal val heights = FloatArray(dials.size) { settings.dialHeightOf(dials[it].corner, dials[it].slot) }
 
     // Derived from what was built, so the progress line goes away exactly when a Scrub dial is drawn.
     internal val scrubOnADial = dials.any { it.kind == DialKind.MEDIA }
@@ -258,7 +258,8 @@ class ControlSurface(
     internal val transportOn = settings.overlayOn(Overlay.TRANSPORT)
 
     // Drawn behind the trackpad; none are on until the user switches them on, and a pad that is only a pad has none.
-    internal val widgets = WidgetPainter(context, settings, ink, accent, !trackpadOnly, backdrop.isDark)
+    internal val widgets =
+        WidgetPainter(context, settings, ink, accent, !trackpadOnly, backdrop.isDark, backdrop.grounds)
 
     // Each media piece's own size, style and hidden parts, read once.
     internal val nowLook = settings.overlayLook(Overlay.NOW_PLAYING)
@@ -277,7 +278,7 @@ class ControlSurface(
             nowLook.scale,
             transportLook.scale,
             painter,
-        )
+        ).also { it.judgeOn(backdrop.grounds) }
 
     // Icons tinted once: the buttons in the dim ink. The painter holds the lock's accent copy, drawn on a
     // round accent tint whenever the pad is out of normal. Focus announces itself — the dials and the media are
@@ -347,12 +348,22 @@ class ControlSurface(
     // Geometry, all set in onSizeChanged so nothing is measured or allocated while drawing.
     internal var perimeter = Perimeter(1f, 1f, 1f)
     internal val centres = FloatArray(dials.size)
-    internal var dialOwn = DialHit.Area(0f, 0f)
-    internal var dialWide = DialHit.Area(0f, 0f)
+    internal var dialOwn = emptyList<DialHit.Area>()
+    internal var dialWide = emptyList<DialHit.Area>()
     internal val after = FloatArray(dials.size)
     internal val before = FloatArray(dials.size)
+
+    // How far each ruler is drawn: short of [after] and [before] where a widget lies over one a finger still slides.
+    internal val shownAfter = FloatArray(dials.size)
+    internal val shownBefore = FloatArray(dials.size)
+    internal val sideOrigin = IntArray(2)
+    private val nowOrigin = IntArray(2)
     internal val keepOut = FloatArray(2)
     internal val exclusions = List(dials.size) { Rect() }
+
+    // Vertical and Horizontal only: what their rulers and text keep clear of, and where each text stands.
+    internal var sideBlocks = FloatArray(0)
+    internal val sideSpots = arrayOfNulls<LabelSpot>(dials.size)
     internal val nowPlayingBox = RectF()
 
     /** How many tile units the now-playing card is wider than designed, for a long title; see [layoutNowPlaying]. */
@@ -447,6 +458,12 @@ class ControlSurface(
 
     // The touch in progress.
 
+    /** Where the finger went down on a dial, while its hold may still come. */
+    internal var holdX = 0f
+    internal var holdY = 0f
+    internal val holdSlop = ViewConfiguration.get(context).scaledTouchSlop.toFloat()
+    internal val dialHeld = Runnable { onDialHeld() }
+
     /** The down time of the newest touch, so that a press of the laptop's can tell a finger has taken over. */
     internal var touchDownTime = 0L
 
@@ -538,8 +555,21 @@ class ControlSurface(
     // The two drag buttons' label, in the ink while at rest and the accent's own contrast colour while held.
     internal val dragPaint = TextPaint(captionPaint).apply { color = ink }
 
-    // Low is the theme's red even under a control colour the user chose, so it is never tinted through it.
-    internal val strip = BatteryStrip(context, ink, accent, dim, palette.danger)
+    // Low is red even under a control colour the user chose, the red made for the background it is on.
+    internal val strip =
+        BatteryStrip(
+            context,
+            ink,
+            accent,
+            dim,
+            if (backdrop.isDark) ThemeColours.DARK_DANGER else ThemeColours.LIGHT_DANGER,
+        )
+
+    /** The colour behind the navigation bar, when it is kept: the background's, black in blackout. */
+    internal val edgeColour: Int get() = if (dark) Color.BLACK else backdrop.edgeColour
+
+    /** [edgeColour] changed: blackout began or ended. */
+    internal var onEdgeChanged: (() -> Unit)? = null
 
     /** While the battery list is open the strip is in it, not here. */
     internal var stripHidden = false
@@ -636,6 +666,20 @@ class ControlSurface(
     ) {
         super.onSizeChanged(w, h, oldw, oldh)
         layoutSurface(w, h)
+    }
+
+    // The cutout is placed by where this view is in the window, which can change while its size does not.
+    override fun onLayout(
+        changed: Boolean,
+        left: Int,
+        top: Int,
+        right: Int,
+        bottom: Int,
+    ) {
+        super.onLayout(changed, left, top, right, bottom)
+        if (!changed || width == 0) return
+        getLocationInWindow(nowOrigin)
+        if (!nowOrigin.contentEquals(sideOrigin)) layoutSurface(width, height)
     }
 
     override fun onDraw(canvas: Canvas) {
@@ -804,6 +848,7 @@ class ControlSurface(
         // The Controls popup holds the focus while it is open; going dark under it would dim what is being read.
         if (!hasWindowFocus()) return
         dark = true
+        onEdgeChanged?.invoke()
         brightness(WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_OFF)
         invalidate()
     }
@@ -812,6 +857,7 @@ class ControlSurface(
         removeCallbacks(goDark)
         if (!dark) return
         dark = false
+        onEdgeChanged?.invoke()
         brightness(WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE)
         invalidate()
     }
@@ -847,6 +893,7 @@ class ControlSurface(
         removeCallbacks(rememberFace)
         // A hold or a region select still pending would otherwise fire on a detached view and press the button again.
         removeCallbacks(holdDue)
+        removeCallbacks(dialHeld)
         removeCallbacks(selectExpired)
         wake()
         airMouse?.release()
@@ -909,7 +956,12 @@ class ControlSurface(
     }
 
     /** #65: the Type text dialog of the keyboard screen, reachable without leaving the surface. */
-    private fun typeText() = askText(context, this, send)
+    private fun typeText() {
+        settings.typesOnPhoneKeyboard = true
+        askText(context, this, send)
+    }
+
+    internal fun holdTimeout(): Long = ViewConfiguration.getLongPressTimeout().toLong()
 
     internal fun haptic() {
         if (hapticsOn) buzz(HapticFeedbackConstants.CLOCK_TICK)
@@ -943,7 +995,7 @@ class ControlSurface(
         const val NOW_PLAYING_HEIGHT_DP = 52f
 
         /** The caption pill's fill and padding. */
-        private const val CAPTION_TINT_ALPHA = 0.14f
+        private const val CAPTION_TINT_ALPHA = 0.04f
         internal const val CAPTION_PAD_X_DP = 14f
 
         /** How long region select waits for its drag before the pad goes back to clicking on taps. */
@@ -1007,21 +1059,22 @@ enum class PadMode {
 /**
  * The colour the controls are drawn in over [backdrop], its dimmed forms, and the accent for what is live. On the
  * theme's own background they are the theme's; on a colour, gradient or image, whichever of white or black and of the
- * two themes' accents reads on it. A control colour the user chose is both ink and accent.
+ * two themes' accents reads on it. A control colour the user chose is both ink and accent, unless it is under 3:1
+ * against the background: then the automatic colours are drawn and the choice stays stored.
  */
 internal class SurfaceInks(
     palette: Palette,
     backdrop: Backdrop,
     control: Int?,
 ) {
+    private val chosen = control?.takeIf { readsOn(it, backdrop.grounds) }
+
+    /** Whether the user's own control colour is what is drawn. */
+    val custom = chosen != null
     val ink =
-        control ?: when {
-            backdrop.themed -> palette.ink
-            backdrop.isDark -> Color.WHITE
-            else -> Color.BLACK
-        }
-    val accent =
-        control ?: when {
+        chosen ?: if (backdrop.themed) palette.ink else blackOrWhite(backdrop.grounds)
+    private val automatic =
+        when {
             backdrop.themed -> palette.accent
 
             // The palette holds only the theme in use; a colour, gradient or image picks by its own lightness.
@@ -1029,9 +1082,12 @@ internal class SurfaceInks(
 
             else -> ThemeColours.LIGHT_ACCENT
         }
+
+    // The theme's accent falls back to the ink where it is under 3:1.
+    val accent = chosen ?: automatic.takeIf { readsOn(it, backdrop.grounds) } ?: ink
     val onAccent =
         when {
-            control != null -> if (backdrop.isDark) Color.BLACK else Color.WHITE
+            accent != automatic -> blackOrWhite(intArrayOf(accent))
             backdrop.themed -> palette.onAccent
             backdrop.isDark -> ThemeColours.DARK_ON_ACCENT
             else -> Color.WHITE

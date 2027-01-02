@@ -66,7 +66,7 @@
   <string name="link_not_paired">L’ordinateur n’a pas reconnu ce téléphone. Appuyez sur Associer à nouveau sur sa ligne pour l’associer avec un nouveau code.</string>
   <string name="link_not_this_laptop">Un appareil a répondu comme s’il était cet ordinateur, sans pouvoir le prouver. Vérifiez que ce téléphone est sur le bon réseau.</string>
   <string name="link_pairing_failed">L’association n’a pas abouti : le code n’a pas été saisi sur l’ordinateur à temps, ou il était incorrect. Appuyez sur l’ordinateur pour réessayer avec un nouveau code.</string>
-  <string name="link_pairing_locked">L’ordinateur est en train d’associer un autre téléphone, ou a suspendu les associations après des codes erronés. Réessayez dans quelques minutes.</string>
+  <string name="link_pairing_locked">L’association est suspendue sur l’ordinateur pendant quelques minutes. Cela arrive après une association non terminée, après un code erroné ou pendant qu’un autre téléphone s’associe. Patientez puis réessayez, ou quittez Edgepad sur l’ordinateur et rouvrez-le.</string>
   <!-- The laptop's lock-out runs from 30 s to an hour: under a minute in seconds, else whole minutes rounded up. -->
   <plurals name="link_pin_locked_seconds">
     <item quantity="one">Trop de codes PIN erronés. Réessayez dans %1$d seconde.</item>
@@ -142,7 +142,7 @@
   <string name="link_notice_text">Appuyez pour ouvrir Edgepad.</string>
   <string name="link_notice_text_clipboard">Appuyez pour ouvrir Edgepad. Si le partage du presse-papiers est activé, ce que vous avez copié est aussi envoyé.</string>
   <string name="clipboard_share">Partager le presse-papiers</string>
-  <string name="clipboard_share_caption">Copiez sur l’un, collez sur l’autre : texte et images. Pour envoyer depuis ce téléphone, copiez, puis revenez dans Edgepad.</string>
+  <string name="clipboard_share_caption">Copiez sur l’un, collez sur l’autre : texte et images. Pour envoyer depuis ce téléphone, copiez, puis revenez dans Edgepad ou touchez Envoyer la copie dans sa notification.</string>
   <string name="sharing_title">Avant de commencer</string>
   <string name="sharing_body">Le partage du presse-papiers est désactivé et Rester connecté est activé. Vous pourrez les modifier plus tard dans les Paramètres.</string>
   <string name="sharing_continue">Commencer</string>
@@ -151,7 +151,6 @@
   <string name="corner_bottom_right">En bas à droite</string>
   <string name="corner_bottom_left">En bas à gauche</string>
   <string name="corner_off">Désactivé</string>
-  <string name="corner_split">Coins doubles</string>
   <string name="corner_edge_left">gauche</string>
   <string name="corner_edge_top">haut</string>
   <string name="corner_edge_right">droite</string>
@@ -226,6 +225,7 @@
   <string name="dial_preview_description">Aperçu d’une règle d’angle à la taille choisie</string>
   <string name="keyboard_text_size">Taille du texte du clavier</string>
   <string name="control_color">Couleur des règles</string>
+  <string name="colour_unreadable">Trop peu visible sur ce fond : la couleur automatique est utilisée.</string>
   <string name="control_color_auto">Auto</string>
   <string name="control_color_custom">Personnalisée</string>
   <string name="background">Arrière-plan</string>
@@ -295,12 +295,13 @@
   <string name="settings_surface">Écran principal</string>
   <string name="settings_controls">Couleur des règles</string>
   <string name="settings_system">Paramètres</string>
+  <string name="settings_all">Tous les paramètres</string>
   <string name="updates_title">Mises à jour</string>
   <string name="updates_notice_text">Touchez pour terminer la mise à jour d’Edgepad</string>
   <string name="updates_auto">Rechercher les mises à jour chaque jour</string>
   <string name="updates_checking">Vérification…</string>
   <string name="updates_failed">Impossible de joindre GitHub</string>
-  <string name="updates_problem">Échec de la mise à jour</string>
+  <string name="updates_problem">Échec de la mise à jour. Touchez pour voir pourquoi.</string>
   <string name="updates_release_page">Page de la version</string>
   <string name="updates_open_settings">Ouvrir les paramètres Android</string>
   <string name="updates_try_again">Réessayer</string>
@@ -651,7 +652,6 @@
   </plurals>
   <string name="notify_channel">Notifications de l’ordinateur</string>
   <string name="notify_setting">Afficher les notifications de l’ordinateur</string>
-  <string name="notify_setting_hint">Les notifications de l’ordinateur nécessitent le même réglage activé dans le menu Edgepad de l’ordinateur.</string>
   <string name="notify_blocked">Android bloque les notifications. Touchez pour les autoriser.</string>
   <string name="phone_notify_setting">Envoyer les notifications du téléphone à l’ordinateur</string>
   <string name="phone_notify_access">Edgepad a besoin de l’accès aux notifications ; si Android le bloque, touchez ⋮ dans les infos de l’appli Edgepad et choisissez Autoriser les paramètres restreints.</string>
@@ -661,7 +661,7 @@
   <string name="whats_new_title">Nouveautés</string>
   <string name="whats_new_done">Fermer</string>
   <string name="whats_new_600_screens">Voyez l’écran de votre ordinateur sur le téléphone, ou celui du téléphone sur un ordinateur Windows.</string>
-  <string name="whats_new_600_webcam">Utilisez votre téléphone comme webcam sous Windows 11.</string>
+  <string name="whats_new_600_webcam">Utilisez votre téléphone comme webcam sous Windows 10/11.</string>
   <string name="whats_new_600_gamepads">Deux téléphones peuvent servir de deux manettes sous Windows et Linux.</string>
   <string name="whats_new_600_transfers">Les fichiers sont transférés plus vite en Wi-Fi et en USB.</string>
   <string name="whats_new_600_settings">Tous les réglages sont au même endroit, avec une recherche.</string>
@@ -696,6 +696,7 @@
   <string name="camera_denied">L’accès à l’appareil photo est désactivé pour Edgepad. Autorisez-le dans les réglages d’Android ou saisissez le code.</string>
   <string name="clipboard_too_large">Le texte copié dépasse %1$d MB, il n’a donc pas été envoyé.</string>
   <string name="display_share_no_sound">Le son de ce téléphone nécessite Android 10.</string>
+  <string name="display_share_bluetooth_sound">Sur Android 9, le son passe par Bluetooth. Associez ce téléphone à l’ordinateur dans les paramètres Bluetooth.</string>
   <string name="save_access_refused">Autorisez l\'accès au stockage pour enregistrer des fichiers sur Android 9.</string>
   <string name="uses_perm_storage_title">Stockage (Android 9)</string>
   <string name="uses_perm_storage_body">Enregistre ce que l\'ordinateur envoie, les captures, les photos et les vidéos dans Downloads, Pictures et Movies. Demandé au premier enregistrement ; Android 10 et ultérieur n\'en ont pas besoin.</string>

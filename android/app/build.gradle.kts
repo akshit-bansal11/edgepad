@@ -77,6 +77,13 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    // Edgepad's own language choice (AppLanguage) needs every language on the phone, also from a bundle.
+    bundle {
+        language {
+            enableSplit = false
+        }
+    }
+
     lint {
         warningsAsErrors = true
         abortOnError = true

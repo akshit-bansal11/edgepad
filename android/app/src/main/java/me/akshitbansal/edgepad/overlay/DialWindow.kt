@@ -3,6 +3,7 @@ package me.akshitbansal.edgepad.overlay
 import android.content.Context
 import android.content.res.Configuration
 import android.graphics.Canvas
+import android.graphics.Paint
 import android.graphics.Rect
 import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
@@ -44,6 +45,7 @@ class DialWindow(
     private var ink = 0
     private var accent = 0
     private var dim = 0
+    private val band = Paint(Paint.ANTI_ALIAS_FLAG)
     private var lastS = 0f
     private var leader = 0
     private var key = Int.MIN_VALUE
@@ -55,6 +57,9 @@ class DialWindow(
 
     /** Run once on the main thread when the screen turns, so the owner can lay the windows out again. */
     var onTurned: Runnable? = null
+
+    /** This dial's own mark height; the painter is shared by the windows, so each sets it before drawing. */
+    var markHeight = 1f
 
     /** Gives the view its dial and where its band sits; the paints and the text are the owner's. */
     fun bind(
@@ -80,6 +85,7 @@ class DialWindow(
         ink = colors[0]
         accent = colors[1]
         dim = colors[2]
+        band.color = colors[3]
         isBound = true
         contentDescription = dial.label
         sync(true)
@@ -120,6 +126,8 @@ class DialWindow(
         canvas.save()
         // The painter works in screen pixels; this window is the piece of the screen at its origin.
         canvas.translate(-originX.toFloat(), -originY.toFloat())
+        painter.height = markHeight
+        painter.band = band
         painter.draw(
             canvas,
             perimeter,

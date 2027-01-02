@@ -19,6 +19,7 @@ import me.akshitbansal.edgepad.video.RemoteStreams
 import me.akshitbansal.edgepad.video.ShareService
 import me.akshitbansal.edgepad.video.asksWholeScreen
 import me.akshitbansal.edgepad.video.maySendSound
+import me.akshitbansal.edgepad.video.takesPhoneSound
 
 private const val PHONE_SCREEN_STREAM = 2
 
@@ -103,8 +104,11 @@ internal fun MainActivity.captureAnswered(
     val asked = RemoteStreams.asks.captured(code, allowed)
     if (!allowed) note(R.string.display_share_denied)
     if (asked == null || data == null) return
-    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) note(R.string.display_share_no_sound)
     val laptop = manager.laptops.firstOrNull { it.id == asked.id }
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+        val bluetooth = laptop != null && takesPhoneSound(laptop.state.os, laptop.state.features)
+        note(if (bluetooth) R.string.display_share_bluetooth_sound else R.string.display_share_no_sound)
+    }
     val link = laptop?.link
     if (laptop == null || link == null) return
     ShareService.start(
@@ -118,6 +122,7 @@ internal fun MainActivity.captureAnswered(
             askedWholeScreen,
             resultCode,
             data,
+            { takesPhoneSound(laptop.state.os, laptop.state.features) },
         ),
     )
 }

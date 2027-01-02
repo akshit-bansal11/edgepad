@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Holding a dial, how the dials lie, and the navigation buttons on the trackpad. -->
+<resources>
+  <string name="dial_style">다이얼 배치</string>
+  <string name="dial_style_vertical">세로</string>
+  <string name="dial_style_horizontal">가로</string>
+  <string name="dial_style_all">8개 모두</string>
+  <string name="dial_popup_height">높이</string>
+  <string name="dial_popup_remove">삭제</string>
+  <string name="dial_popup_removed">삭제했습니다. %1$s에서 다시 추가하세요.</string>
+  <string name="dial_popup_profile">이 다이얼은 이 앱의 프로필에서 정합니다. 앱 프로필에서 바꾸세요.</string>
+  <string name="dial_popup_action">이 다이얼 바꾸기: %1$s</string>
+  <string name="nav_buttons">탐색 버튼 표시</string>
+  <string name="trackpad_display">화면</string>
+</resources>

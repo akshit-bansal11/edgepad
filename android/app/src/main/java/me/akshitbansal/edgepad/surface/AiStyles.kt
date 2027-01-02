@@ -412,6 +412,7 @@ internal class AiStyles(
         kit.tFill.color = kit.trackInk
         kit.rect.set(0f, 0f, 22f, 112f)
         canvas.drawRoundRect(kit.rect, 11f, 11f, kit.tFill)
+        kit.edgeBar(canvas, kit.rect, 11f)
         if (f > 0f) {
             kit.tFill.color = meter
             kit.rect.set(0f, 112f - maxOf(112f * f, 22f), 22f, 112f)
@@ -644,9 +645,18 @@ internal class AiStyles(
         slot: WidgetSlot,
     ) {
         val row = slot.ai[0]
-        val big = row.reset.ifEmpty { row.primary }
         val by = if (ln) 22f else 17f
-        text(canvas, big, FIRST_BIG / 2, by, 20f, black, percent, CENTER, FIRST_BIG)
+        // The sentence if it fits at full size, else the time alone.
+        kit.tText.typeface = black
+        kit.tText.textSize = FIRST_SIZE * fs
+        val width = kit.tText.measureText(row.reset)
+        val big =
+            if (row.reset.isEmpty()) {
+                row.primary
+            } else {
+                resetPhrase(row.reset, row.left, width, FIRST_SIZE, FIRST_SIZE, FIRST_BIG)
+            }
+        text(canvas, big, FIRST_BIG / 2, by, FIRST_SIZE, black, percent, CENTER, FIRST_BIG)
         val left = if (ln) FIRST_BIG + 14f else 10f
         val top = if (ln) 0f else 28f
         labelThenPercent(canvas, row, left, top + 12f, 13f, bold, meter, FIRST_SIDE)
@@ -729,6 +739,7 @@ internal class AiStyles(
         kit.tFill.color = kit.trackInk
         kit.rect.set(x, y, x + w, y + h)
         canvas.drawRoundRect(kit.rect, h / 2, h / 2, kit.tFill)
+        kit.edgeBar(canvas, kit.rect, h / 2)
         if (f <= 0f) return
         kit.tFill.color = color
         kit.rect.set(x, y, x + maxOf(w * f, h), y + h)
@@ -843,6 +854,7 @@ internal class AiStyles(
         const val RINGS_LINES = 29f
         const val PILL_RADIUS = 20f
         const val FIRST_BIG = 130f
+        const val FIRST_SIZE = 20f
         const val FIRST_SIDE = 110f
     }
 }

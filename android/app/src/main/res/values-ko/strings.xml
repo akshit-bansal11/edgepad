@@ -65,7 +65,7 @@
   <string name="link_not_paired">노트북이 이 휴대전화를 알아보지 못했어요. 목록에서 다시 페어링을 탭해 새 코드로 페어링하세요.</string>
   <string name="link_not_this_laptop">이 노트북이라고 응답한 기기가 있지만 확인할 수 없어요. 이 휴대전화가 올바른 네트워크에 연결되어 있는지 확인하세요.</string>
   <string name="link_pairing_failed">페어링이 끝나지 않았어요. 노트북에 코드를 제때 입력하지 않았거나 잘못 입력했어요. 노트북을 탭해서 새 코드로 다시 시도하세요.</string>
-  <string name="link_pairing_locked">노트북이 다른 휴대전화와 페어링 중이거나, 코드를 여러 번 틀려서 페어링이 잠시 중지되었어요. 몇 분 뒤에 다시 시도하세요.</string>
+  <string name="link_pairing_locked">노트북에서 페어링이 몇 분 동안 중지되었어요. 페어링을 끝내지 않았거나, 코드를 틀렸거나, 다른 휴대전화가 페어링 중일 때 생겨요. 잠시 기다렸다가 다시 시도하거나, 노트북에서 Edgepad를 종료한 뒤 다시 여세요.</string>
   <plurals name="link_pin_locked_seconds">
     <item quantity="other">PIN을 너무 많이 틀렸어요. %1$d초 뒤에 다시 시도하세요.</item>
   </plurals>
@@ -128,7 +128,7 @@
   <string name="link_notice_text">탭해서 Edgepad 열기</string>
   <string name="link_notice_text_clipboard">탭하면 Edgepad가 열려요. 클립보드 공유가 켜져 있으면 복사한 내용도 함께 전송돼요.</string>
   <string name="clipboard_share">클립보드 공유</string>
-  <string name="clipboard_share_caption">한쪽에서 복사해 다른 쪽에 붙여넣어요. 텍스트와 이미지를 지원해요. 이 휴대전화에서 보내려면 복사한 뒤 Edgepad로 돌아오세요.</string>
+  <string name="clipboard_share_caption">한쪽에서 복사해 다른 쪽에 붙여넣어요. 텍스트와 이미지를 지원해요. 이 휴대전화에서 보내려면 복사한 뒤 Edgepad로 돌아오거나 알림에서 ‘복사한 항목 보내기’를 누르세요.</string>
   <string name="sharing_title">시작하기 전에</string>
   <string name="sharing_body">클립보드 공유는 꺼져 있고 연결 유지는 켜져 있어요. 나중에 설정에서 바꿀 수 있어요.</string>
   <string name="sharing_continue">시작</string>
@@ -137,7 +137,6 @@
   <string name="corner_bottom_right">오른쪽 아래</string>
   <string name="corner_bottom_left">왼쪽 아래</string>
   <string name="corner_off">끔</string>
-  <string name="corner_split">모서리 나누기</string>
   <string name="corner_edge_left">왼쪽</string>
   <string name="corner_edge_top">위쪽</string>
   <string name="corner_edge_right">오른쪽</string>
@@ -210,6 +209,7 @@
   <string name="dial_preview_description">선택한 크기의 모서리 다이얼 미리보기</string>
   <string name="keyboard_text_size">키보드 글자 크기</string>
   <string name="control_color">컨트롤 색상</string>
+  <string name="colour_unreadable">이 배경에서는 잘 보이지 않아 자동 색상을 사용합니다.</string>
   <string name="control_color_auto">자동</string>
   <string name="control_color_custom">직접 지정</string>
   <string name="background">배경</string>
@@ -274,12 +274,13 @@
   <string name="settings_surface">조작 화면</string>
   <string name="settings_controls">컨트롤 색상</string>
   <string name="settings_system">설정</string>
+  <string name="settings_all">모든 설정</string>
   <string name="updates_title">업데이트</string>
   <string name="updates_notice_text">탭해서 Edgepad 업데이트를 마무리하세요</string>
   <string name="updates_auto">매일 업데이트 확인</string>
   <string name="updates_checking">확인 중…</string>
   <string name="updates_failed">GitHub에 연결할 수 없음</string>
-  <string name="updates_problem">업데이트 실패</string>
+  <string name="updates_problem">업데이트 실패. 탭하여 이유를 확인하세요.</string>
   <string name="updates_release_page">릴리스 페이지</string>
   <string name="updates_open_settings">Android 설정 열기</string>
   <string name="updates_try_again">다시 시도</string>
@@ -603,7 +604,6 @@
   </plurals>
   <string name="notify_channel">노트북 알림</string>
   <string name="notify_setting">노트북 알림 표시</string>
-  <string name="notify_setting_hint">노트북 알림은 노트북의 Edgepad 메뉴에서도 같은 스위치를 켜야 합니다.</string>
   <string name="notify_blocked">Android에서 알림을 차단하고 있습니다. 탭하여 허용하세요.</string>
   <string name="phone_notify_setting">휴대전화 알림을 노트북으로 보내기</string>
   <string name="phone_notify_access">Edgepad에 알림 접근 권한이 필요하며, Android가 막으면 Edgepad 앱 정보에서 ⋮를 탭하고 “제한된 설정 허용”을 선택하세요.</string>
@@ -613,7 +613,7 @@
   <string name="whats_new_title">새로운 기능</string>
   <string name="whats_new_done">닫기</string>
   <string name="whats_new_600_screens">휴대전화에서 노트북 화면을, Windows 노트북에서 휴대전화 화면을 볼 수 있어요.</string>
-  <string name="whats_new_600_webcam">Windows 11에서 휴대전화를 웹캠으로 사용하세요.</string>
+  <string name="whats_new_600_webcam">Windows 10/11에서 휴대전화를 웹캠으로 사용하세요.</string>
   <string name="whats_new_600_gamepads">Windows와 Linux에서 휴대전화 두 대를 게임패드 두 개로 쓸 수 있어요.</string>
   <string name="whats_new_600_transfers">Wi-Fi와 USB에서 파일 전송이 더 빨라졌어요.</string>
   <string name="whats_new_600_settings">모든 설정이 한곳에 있고 검색도 할 수 있어요.</string>
@@ -648,6 +648,7 @@
   <string name="camera_denied">Edgepad의 카메라 접근이 꺼져 있어요. Android 설정에서 허용하거나 코드를 입력하세요.</string>
   <string name="clipboard_too_large">복사한 텍스트가 %1$d MB를 넘어 보내지 않았어요.</string>
   <string name="display_share_no_sound">이 휴대전화의 소리에는 Android 10이 필요합니다.</string>
+  <string name="display_share_bluetooth_sound">Android 9에서는 소리가 Bluetooth로 전달됩니다. Bluetooth 설정에서 이 휴대전화를 노트북과 페어링하세요.</string>
   <string name="save_access_refused">Android 9에서 파일을 저장하려면 저장공간 액세스를 허용하세요.</string>
   <string name="uses_perm_storage_title">저장공간 (Android 9)</string>
   <string name="uses_perm_storage_body">노트북에서 보낸 파일, 캡처, 사진, 녹화를 Downloads, Pictures, Movies에 저장합니다. 처음 저장할 때 요청하며, Android 10 이상에서는 권한이 필요 없습니다.</string>

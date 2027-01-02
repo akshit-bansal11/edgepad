@@ -16,12 +16,14 @@ import me.akshitbansal.edgepad.link.BluetoothTransport
 import me.akshitbansal.edgepad.link.CaptureInbox
 import me.akshitbansal.edgepad.link.Laptop
 import me.akshitbansal.edgepad.link.LaptopConnections
+import me.akshitbansal.edgepad.link.LaptopFollowers
 import me.akshitbansal.edgepad.link.LaptopLink
 import me.akshitbansal.edgepad.link.LinkTransport
 import me.akshitbansal.edgepad.link.OlderHalf
 import me.akshitbansal.edgepad.link.Target
 import me.akshitbansal.edgepad.link.TcpTransport
 import me.akshitbansal.edgepad.link.Transport
+import me.akshitbansal.edgepad.link.canSeek
 import me.akshitbansal.edgepad.link.net.LinkKeys
 import me.akshitbansal.edgepad.link.olderHalf
 import me.akshitbansal.edgepad.link.promoted
@@ -69,6 +71,7 @@ internal fun MainActivity.linkConnecting(laptop: Laptop) {
 }
 
 internal fun MainActivity.linkConnected(laptop: Laptop) {
+    LaptopFollowers.changed()
     val first = saved.none { it.id == laptop.target.key }
     remember(laptop)
     syncService()
@@ -127,6 +130,7 @@ internal fun MainActivity.linkFrame(
         // The notification only mentions the clipboard once the laptop has said it offers one.
         syncService()
     }
+    if (frame is Frame.Text && frame.kind == TextKind.TEXT_BOX.id && laptop === selected) textBoxFocused()
     // TEXT 18, input state: the banner lives on the Devices list, which is the connection status.
     if (frame is Frame.Text && frame.kind == TextKind.INPUT_STATE.id) refreshDevices()
     if (frame is Frame.Text && frame.kind == TextKind.DEVICE.id) {
@@ -154,6 +158,9 @@ internal fun MainActivity.linkFrame(
     // The widget and the lock screen follow what plays; both skip a redraw that would show the same thing.
     val titled = frame is Frame.Text && (frame.kind == TextKind.NOW_PLAYING.id || frame.kind == TextKind.APP.id)
     if (titled || (frame is Frame.StateReport && frame.control == ControlId.MEDIA_POSITION.id)) nowPlayingChanged()
+    // The notification's seek buttons come and go with the timeline; its position alone rewrites nothing.
+    val timeline = frame is Frame.Text && frame.kind == TextKind.TIMELINE.id
+    if (timeline && shownNotice?.let { (it.seekBack > 0) != canSeek(laptop.state) } == true) syncLinkService()
     // Admitted as player 2: straight to the gamepad, which goTo keeps it on.
     if (frame is Frame.Text && frame.kind == TextKind.ROLE.id) {
         if (state.guest) {
@@ -179,6 +186,9 @@ internal fun MainActivity.linkFrame(
     if (screen == Screen.DIAL_FEEL && frame is Frame.StateReport && frame.control == ControlId.VOLUME.id) {
         val preview = window.decorView.findViewWithTag<DialPreview>(DialPreview.TAG)
         laptop.state.level(ControlId.VOLUME)?.let { preview?.level = it.toFloat() }
+    }
+    if (frame is Frame.Text && (frame.kind == TextKind.FEATURES.id || frame.kind == TextKind.UNAVAILABLE.id)) {
+        LaptopFollowers.changed()
     }
     surface?.stateChanged()
     blockedCard?.refresh()
@@ -289,6 +299,7 @@ internal fun MainActivity.linkClosed(
     laptop: Laptop,
     closure: LaptopLink.Closure,
 ) {
+    LaptopFollowers.changed()
     refreshBlobLinks()
     syncService()
     refreshBatteries()
@@ -583,9 +594,9 @@ internal fun MainActivity.linkRoundTrip(laptop: Laptop) {
  * and nothing here may hold an activity. The link id and pairing keys open the first time a network laptop
  * is tried.
  */
-internal fun transports(app: Context): (Target) -> LinkTransport {
+internal fun transports(app: Context): (Target, Transport) -> LinkTransport {
     val keys by lazy { LinkKeys.open(app) }
-    return { target ->
+    return { target, kind ->
         when (target) {
             is Target.Bluetooth -> {
                 BluetoothTransport(target.device) { keys.phoneId }
@@ -601,6 +612,7 @@ internal fun transports(app: Context): (Target) -> LinkTransport {
                     { phoneName(app) },
                     target.pairAgain,
                     target.qrSecret,
+                    prefer = kind.takeUnless { it == Transport.BLUETOOTH },
                 )
             }
         }

@@ -21,4 +21,7 @@
     <item quantity="one">Nog %1$d teken wordt hier niet getoond. Met Sturen wordt alles verstuurd.</item>
     <item quantity="other">Nog %1$d tekens worden hier niet getoond. Met Sturen wordt alles verstuurd.</item>
   </plurals>
+  <string name="send_to_laptop">Naar laptop sturen</string>
+  <string name="copied_private">Deze kopie is als privé gemarkeerd en is daarom niet verstuurd.</string>
+  <string name="copied_nothing">Niets om te sturen</string>
 </resources>

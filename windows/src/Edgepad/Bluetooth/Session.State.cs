@@ -37,9 +37,17 @@ internal sealed partial class Session
         ReportPad();
 
         // Captures go to the phone once it asks (SET CAPTURE_TARGET); until then, and after the session, they stay here.
-        var capture = new CaptureToPhone(new WindowsCaptureFolders(clipboard.Read), Send, () => dispatcher.LastInputMs)
+        var build = Environment.OSVersion.Version.Build;
+        var capture = new CaptureToPhone(new WindowsCaptureFolders(clipboard.Read, build), Send, () => dispatcher.LastInputMs)
         {
             ScreenAllowed = () => ScreenSwitch.In(pin.Folder).Enabled,
+            Asked = asked =>
+            {
+                if (WindowsPlatform.ShotCannotBeSent(asked, build, shareClipboard()))
+                {
+                    ShotNeedsClipboard?.Invoke();
+                }
+            },
         };
         dispatcher.Capture = capture;
         Keep(capture);
@@ -125,27 +133,14 @@ internal sealed partial class Session
             features.Add(Feature.Running);
         }
 
-        // Eraser and laser pen, the media card's player switch, and the screen picture.
-        features.AddRange([Feature.Annotate2, Feature.MediaSwitch, Feature.ScreenPeek, Feature.BigFiles, Feature.Folders]);
+        // Eraser and laser pen, and the media card's player switch.
+        features.AddRange([Feature.Annotate2, Feature.MediaSwitch, Feature.BigFiles, Feature.Folders]);
 
         // The phone's screen and camera in the app here: media sockets too.
         if (OnNetwork && Ui is not null)
         {
             features.Add(Feature.PhoneScreen);
             features.Add(Feature.Camera);
-        }
-
-        // This screen on the phone: a media socket, so a network link only.
-        if (OnNetwork && ScreenCapture.Supported)
-        {
-            features.Add(Feature.Screen);
-        }
-
-        // The phone as a second screen, only with its driver installed. Named over Bluetooth too, where the stream is
-        // refused; never in remote access.
-        if (NamesSecondScreen)
-        {
-            features.Add(Feature.Display);
         }
 
         // Up to 1000 macros, paged by TEXT 53 to 56 when the phone names it too; else the first-15 grid.
@@ -166,13 +161,12 @@ internal sealed partial class Session
         features.Add(Feature.AutoLock);
         dispatcher.Goodbye = () => saidGoodbye = true;
         dispatcher.MediaSwitch = delta => _ = media.SwitchAsync(delta);
+        // A click of this phone's may leave a text box focused; only this phone hears of it, and only "yes".
+        textBoxes = new TextBoxWatch(Injection.FocusedTextBox.Editable, () => Guarded(() => Send(new Text((byte)TextKind.TextBox, ""))));
+        dispatcher.Clicked = textBoxes.Clicked;
+        features.Add(Feature.TextBox);
         dispatcher.ScreenPeek = StartScreenPeek;
         dispatcher.Annotating = () => annotator.Annotating;
-
-        if (shareClipboard())
-        {
-            features.Add(Feature.Clipboard);
-        }
 
         // Notifications, both ways, each behind its own tray switch, named only while it is on: a switch moved while linked
         // sends FEATURES again, and is read again for every notification. Nothing from a notification is logged.
@@ -220,12 +214,46 @@ internal sealed partial class Session
             dispatcher.PermAnswer = dash.Answer;
             dispatcher.Developer = on => integrations?.SetDeveloper(on);
 
-            unavailable = dash.Host.Unavailable();
         }
+
+        unavailable = [.. dash?.Host.Unavailable() ?? [], .. SwitchedOff()];
+
+        // The switches of this laptop that are off, for what the phone would otherwise show as missing.
+        List<string> SwitchedOff() => LaptopSwitches.Off(
+            shareClipboard(),
+            WindowsNotificationMonitor.Offered ? notify?.Forward() : null,
+            notify?.ShowPhone(),
+            HasLaptopCamera ? Lens.Enabled : null,
+            OffersScreen ? ScreenSwitch.In(pin.Folder).Enabled : null,
+            NamesSecondScreen ? ScreenSwitch.In(pin.Folder).Enabled : null,
+            ScreenSwitch.In(pin.Folder).Enabled);
 
         void SendFeatures()
         {
             List<string> named = [.. features];
+
+            // This screen on the phone: a media socket, so a network link only, and only while the tray allows it.
+            if (OffersScreen && ScreenSwitch.In(pin.Folder).Enabled)
+            {
+                named.Add(Feature.Screen);
+            }
+
+            // The screen picture behind Annotate, and the phone as a second screen (only with its driver; named over
+            // Bluetooth too, where the stream is refused; never in remote access): the same switch allows both.
+            if (ScreenSwitch.In(pin.Folder).Enabled)
+            {
+                named.Add(Feature.ScreenPeek);
+                if (NamesSecondScreen)
+                {
+                    named.Add(Feature.Display);
+                }
+            }
+
+            if (shareClipboard())
+            {
+                named.Add(Feature.Clipboard);
+            }
+
             if (notify?.ShowPhone() == true)
             {
                 named.Add(Feature.PhoneNotify);
@@ -263,7 +291,13 @@ internal sealed partial class Session
 
         // From here a notification switch moved in the tray, or an agent that starts working with Edgepad (first hook
         // heard, Codex trusted), is named at once.
-        resendFeatures = () => Guarded(SendFeatures);
+        // TEXT 24 goes with it, empty too: a switch turned on here must clear the phone's "off".
+        resendFeatures = () => Guarded(() =>
+        {
+            SendFeatures();
+            unavailable = [.. dash?.Host.Unavailable() ?? [], .. SwitchedOff()];
+            Send(new Text((byte)TextKind.Unavailable, string.Join('/', unavailable)));
+        });
         if (OnNetwork && Ui is not null)
         {
             var lens = Lens;

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What to turn on, and where, when the laptop says one of its switches is off. The paths are the laptop menus own words. -->
+<resources>
+  <string name="laptop_turn_on">Activez dans Edgepad sur votre ordinateur : %1$s</string>
+  <string name="ai_off_surface">Les outils d’IA sont désactivés sur votre ordinateur</string>
+  <string name="path_stats">Intégrations &gt; Statistiques…</string>
+  <string name="path_ai">Intégrations &gt; Pour les développeurs…</string>
+  <string name="path_stats_linux">Intégrations &gt; Statistiques…</string>
+  <string name="path_ai_linux">Intégrations &gt; Pour les développeurs…</string>
+  <string name="path_stats_mac">Intégrations &gt; Statistiques…</string>
+  <string name="path_ai_mac">Intégrations &gt; Pour les développeurs…</string>
+  <string name="path_clipboard">Presse-papiers &gt; Partager le presse-papiers</string>
+  <string name="path_clipboard_linux">Presse-papiers &gt; Partager le presse-papiers</string>
+  <string name="path_clipboard_mac">Presse-papiers &gt; Partager le presse-papiers</string>
+  <string name="path_laptop_notify">Notifications &gt; Envoyer les notifications de l\'ordinateur au téléphone</string>
+  <string name="path_laptop_notify_linux">Paramètres &gt; Afficher les notifications sur le téléphone</string>
+  <string name="path_phone_notify">Notifications &gt; Afficher les notifications du téléphone</string>
+  <string name="path_phone_notify_linux">Paramètres &gt; Afficher les notifications du téléphone</string>
+  <string name="path_phone_notify_mac">Paramètres &gt; Afficher les notifications du téléphone</string>
+  <string name="path_screen">Caméras &gt; Laisser les téléphones voir cet écran</string>
+  <string name="path_camera">Caméras &gt; Autoriser les téléphones à utiliser la caméra de cet ordinateur</string>
+</resources>

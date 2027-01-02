@@ -3,7 +3,6 @@
   <string name="settings_dials">Regelaars</string>
   <string name="settings_language">Taal</string>
   <string name="language_system">Systeemstandaard</string>
-  <string name="language_follows_phone">Edgepad gebruikt de taal van de telefoon. Wijzig die in de instellingen van de telefoon.</string>
   <string name="settings_pen_colour">Penkleur</string>
   <string name="settings_connection">Verbinding</string>
 </resources>

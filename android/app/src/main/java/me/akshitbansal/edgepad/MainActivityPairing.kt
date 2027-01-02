@@ -92,16 +92,7 @@ internal fun MainActivity.refreshPicker() {
     if (!permissionPending && !askedLocalNetwork && LocalNetwork.required && !LocalNetwork.granted(this)) {
         askLocalNetwork()
     }
-    val rows =
-        mergedRows(
-            laptopRows(
-                remembered,
-                manager.laptops,
-                shown.map { it.address to nameOf(it) },
-                mergeFound(wifiFound + usbFound),
-            ),
-            selected,
-        )
+    val rows = deviceRows(shown)
     picker.setScanning(rows.isEmpty() && probe != null)
     // Until a sweep has finished, the cable and tethering are asked for here: the first drawing knows, and the note
     // over the list does not come in later and push the rows down.
@@ -117,8 +108,18 @@ internal fun MainActivity.refreshPicker() {
             usbUp = sweep?.let { it.usb != null } ?: if (usbCable) TetherProbe().usbUp() else null,
             anyDevices = rows.isNotEmpty(),
         )
+    val byAddress = paired.associateBy { it.address }
     picker.showDevices(
-        rows.map { row -> PickerScreen.Device(row, row.laptops.any { it === selected }) },
+        rows.map { row ->
+            val device = row.bluetooth?.let(byAddress::get)
+            val kind =
+                if (device == null) {
+                    PickerScreen.Kind.LAPTOP
+                } else {
+                    deviceKind(device, remembered = device.address in addresses)
+                }
+            PickerScreen.Device(row, row.laptops.any { it === selected }, kind)
+        },
         hidden = paired.size - laptops.size,
         showingAll = showAllDevices,
     )
@@ -205,6 +206,18 @@ internal fun MainActivity.refreshPicker() {
     picker.setStatus(if (rows.isEmpty()) sweepStatus() else "")
     picker.setUpdate(if (updateAvailable()) settings.latestVersion else null)
 }
+
+/** The merged rows Devices shows over [paired], which Settings counts too, so the two agree. */
+internal fun MainActivity.deviceRows(paired: List<BluetoothDevice>): List<LaptopRow> =
+    mergedRows(
+        laptopRows(
+            saved,
+            manager.laptops,
+            paired.map { it.address to nameOf(it) },
+            mergeFound(wifiFound + usbFound),
+        ),
+        selected,
+    )
 
 /**
  * Where the last sweep looked and found nothing, in plain words. Shown only when no laptop is listed: a list with
@@ -322,6 +335,37 @@ internal fun MainActivity.isComputer(device: BluetoothDevice): Boolean =
         device.bluetoothClass?.majorDeviceClass == BluetoothClass.Device.Major.COMPUTER
     } catch (e: SecurityException) {
         false
+    }
+
+/** The major Bluetooth device class of [device], or null when absent or refused. */
+internal fun MainActivity.majorClass(device: BluetoothDevice): Int? =
+    try {
+        device.bluetoothClass?.majorDeviceClass
+    } catch (e: SecurityException) {
+        null
+    }
+
+/** The row picture kind for paired [device]; a remembered laptop with unknown class stays a laptop. */
+internal fun MainActivity.deviceKind(
+    device: BluetoothDevice,
+    remembered: Boolean,
+): PickerScreen.Kind =
+    when (majorClass(device)) {
+        BluetoothClass.Device.Major.COMPUTER -> {
+            PickerScreen.Kind.LAPTOP
+        }
+
+        BluetoothClass.Device.Major.AUDIO_VIDEO -> {
+            PickerScreen.Kind.AUDIO
+        }
+
+        null, BluetoothClass.Device.Major.UNCATEGORIZED -> {
+            if (remembered) PickerScreen.Kind.LAPTOP else PickerScreen.Kind.OTHER
+        }
+
+        else -> {
+            PickerScreen.Kind.OTHER
+        }
     }
 
 /** The laptops to remember, as Settings holds them. */

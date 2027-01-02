@@ -34,22 +34,22 @@ import java.io.IOException
 import kotlin.concurrent.thread
 
 /**
- * Share > Edgepad: one text or one image another app hands over, sent to the connected laptop through the clipboard's
- * own path, or any other file, sent as a file transfer. Exported, so any app can start it, which is why it does nothing
- * without a tap: it reads only EXTRA_TEXT or EXTRA_STREAM of one ACTION_SEND or ACTION_SEND_MULTIPLE, shows what it
- * would send and to whom, and sends only after Send. The image is read on a worker, through the content resolver,
- * under the clipboard's size cap; a file is streamed on a worker. No URI permission is kept past this screen. Anything
- * else finishes at once.
+ * Share > Edgepad, and Send to laptop in the text selection menu (ACTION_PROCESS_TEXT): one text or one image another
+ * app hands over, sent to the connected laptop through the clipboard's own path, or any other file, sent as a file
+ * transfer. Exported, so any app can start it, which is why it does nothing without a tap: it reads only EXTRA_TEXT or
+ * EXTRA_STREAM of one ACTION_SEND or ACTION_SEND_MULTIPLE, or EXTRA_PROCESS_TEXT, never returning changed text, shows
+ * what it would send and to whom, and sends only after Send. The image is read on a worker, through the content
+ * resolver, under the clipboard's size cap; a file is streamed on a worker. No URI permission is kept past this screen.
+ * Anything else finishes at once.
  */
 class ShareActivity : Activity() {
     // This screen's own progress listener and the laptop's name, while its batch runs; only it is removed on destroy.
     private var watching: ((XferSnapshot) -> Unit)? = null
     private var watchedName: String? = null
 
-    // Android 10 and 11 have no per-app night mode: the Theme choice is applied here as a configuration
-    // override instead. From 12 the system applies it itself, and withAppTheme hands the context back.
+    // The Theme and the language, where this Android cannot keep them for the app; see withAppLook.
     override fun attachBaseContext(newBase: Context) {
-        super.attachBaseContext(newBase.withAppTheme())
+        super.attachBaseContext(newBase.withAppLook())
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -63,7 +63,8 @@ class ShareActivity : Activity() {
         }
         val action = intent?.action
         val many = action == Intent.ACTION_SEND_MULTIPLE
-        if (action != Intent.ACTION_SEND && !many) {
+        val selected = action == Intent.ACTION_PROCESS_TEXT
+        if (action != Intent.ACTION_SEND && !many && !selected) {
             finish()
             return
         }
@@ -77,10 +78,13 @@ class ShareActivity : Activity() {
         val files: List<Uri>
         try {
             files = if (many) limitShared(streamsOf(intent)?.filter(::mayRead)) else emptyList()
-            text = if (!many && type == TEXT_TYPE) intent.getCharSequenceExtra(Intent.EXTRA_TEXT) else null
-            image = if (!many && type.startsWith(IMAGE_PREFIX)) streamOf(intent) else null
+            val textExtra = if (selected) Intent.EXTRA_PROCESS_TEXT else Intent.EXTRA_TEXT
+            text = if (!many && type == TEXT_TYPE) intent.getCharSequenceExtra(textExtra) else null
+            // A selection is text and nothing else: a stream slipped in beside it is never opened.
+            val stream = !many && !selected
+            image = if (stream && type.startsWith(IMAGE_PREFIX)) streamOf(intent) else null
             // Anything else with a stream: a document, a recording, a text file.
-            file = if (!many && text == null && image == null) streamOf(intent) else null
+            file = if (stream && text == null && image == null) streamOf(intent) else null
         } catch (e: RuntimeException) {
             Log.w("Edgepad", "The share's extras could not be read", e)
             finish()

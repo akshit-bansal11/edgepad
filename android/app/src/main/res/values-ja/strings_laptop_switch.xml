@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What to turn on, and where, when the laptop says one of its switches is off. The paths are the laptop menus own words. -->
+<resources>
+  <string name="laptop_turn_on">ノートパソコンの Edgepad でオンにしてください: %1$s</string>
+  <string name="ai_off_surface">ノートパソコンで AI ツールがオフです</string>
+  <string name="path_stats">連携 &gt; 統計…</string>
+  <string name="path_ai">連携 &gt; 開発者向け…</string>
+  <string name="path_stats_linux">連携 &gt; 統計…</string>
+  <string name="path_ai_linux">連携 &gt; 開発者向け…</string>
+  <string name="path_stats_mac">連携 &gt; 統計…</string>
+  <string name="path_ai_mac">連携 &gt; 開発者向け…</string>
+  <string name="path_clipboard">クリップボード &gt; クリップボードを共有</string>
+  <string name="path_clipboard_linux">クリップボード &gt; クリップボードを共有</string>
+  <string name="path_clipboard_mac">クリップボード &gt; クリップボードを共有</string>
+  <string name="path_laptop_notify">通知 &gt; ノートPCの通知をスマートフォンに送信</string>
+  <string name="path_laptop_notify_linux">設定 &gt; 通知をスマートフォンに表示</string>
+  <string name="path_phone_notify">通知 &gt; スマートフォンの通知を表示</string>
+  <string name="path_phone_notify_linux">設定 &gt; スマートフォンの通知を表示</string>
+  <string name="path_phone_notify_mac">設定 &gt; スマホの通知を表示</string>
+  <string name="path_screen">カメラ &gt; スマートフォンにこの画面の表示を許可</string>
+  <string name="path_camera">カメラ &gt; スマートフォンにこのノートPCのカメラの使用を許可</string>
+</resources>

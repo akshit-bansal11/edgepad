@@ -3,7 +3,6 @@
   <string name="settings_dials">Шкалы</string>
   <string name="settings_language">Язык</string>
   <string name="language_system">Как в системе</string>
-  <string name="language_follows_phone">Edgepad использует язык телефона. Изменить его можно в настройках телефона.</string>
   <string name="settings_pen_colour">Цвет пера</string>
   <string name="settings_connection">Подключение</string>
 </resources>

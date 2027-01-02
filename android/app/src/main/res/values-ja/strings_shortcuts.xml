@@ -3,6 +3,8 @@
   <string name="tile_label">Edgepad</string>
   <string name="tile_subtitle_off">未接続</string>
   <string name="notice_play_pause">再生または一時停止</string>
+  <string name="notice_play">再生</string>
+  <string name="notice_pause">一時停止</string>
   <string name="notice_volume_down">音量を下げる</string>
   <string name="notice_volume_up">音量を上げる</string>
   <string name="controls_clipboard">クリップボード</string>
@@ -25,4 +27,7 @@
   <string name="presenter_laser_trail">軌跡を表示</string>
   <string name="presenter_point_here">ここでポイント</string>
   <string name="tool_laser">レーザー</string>
+  <string name="notice_send_copied">コピーを送信</string>
+  <string name="notice_remote">リモコン</string>
+  <string name="remote_open">Edgepad を開く</string>
 </resources>

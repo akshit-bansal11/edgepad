@@ -656,5 +656,15 @@ internal sealed class DashboardLink : IDisposable
         old.Dispose();
         next.Start();
         next.OnWatch(mask);
+
+        // TEXT 24 again, so a switch moved here reaches the phone's "off" at once.
+        try
+        {
+            FromHost(new Text((byte)TextKind.Unavailable, string.Empty));
+        }
+        catch (Exception e) when (e is IOException or ObjectDisposedException or InvalidOperationException)
+        {
+            // Dropped with the link.
+        }
     }
 }

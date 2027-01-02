@@ -2,6 +2,7 @@
 <resources>
   <string name="keyboard_title">Teclado</string>
   <string name="keyboard_type_text">Digitar texto</string>
+  <string name="keyboard_type_hint">Por exemplo: te vejo às 5</string>
   <string name="keyboard_type_send">Digitar</string>
   <string name="keyboard_dictate">Falar</string>
   <!-- The back links: the macros go back to the surface, the keyboard to Controls. -->
@@ -14,4 +15,10 @@
   <string name="keyboard_with_fn">Teclas de mídia primeiro</string>
   <string name="keyboard_direct">Teclas F primeiro</string>
   <!-- Read through Ui.string, which formats even with no arguments, so a percent sign stays doubled. -->
+  <string name="keyboard_shows">Mostrar</string>
+  <string name="keyboard_layout_only">Só teclado</string>
+  <string name="keyboard_layout_pad">Teclado e trackpad</string>
+  <string name="keyboard_pad_narrow">Estreito demais para um trackpad ao lado deste teclado. Escolha um layout menor.</string>
+  <string name="textbox_setting">Abrir o teclado em caixas de texto</string>
+  <string name="textbox_note">Um clique numa caixa de texto do notebook abre o teclado aqui.</string>
 </resources>

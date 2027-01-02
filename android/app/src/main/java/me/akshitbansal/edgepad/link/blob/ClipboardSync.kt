@@ -87,6 +87,14 @@ class ClipboardSync(
         return true
     }
 
+    /** What both ends last agreed on, for the sync of this laptop's next link to [resume]. */
+    fun agreed(): ByteArray? = synchronized(gate) { known }
+
+    /** Takes over what an earlier link to this laptop [agreed] on. */
+    fun resume(hash: ByteArray?) {
+        synchronized(gate) { known = hash }
+    }
+
     /** The platform saw this clipboard change. Any thread; returns at once. */
     fun localChanged() {
         if (!active) return
@@ -105,7 +113,29 @@ class ClipboardSync(
     ): Boolean {
         val limit = cap(kind.id)
         if (!active || data.isEmpty() || limit == null || data.size > limit) return false
-        return sender.send(kind, NO_LABEL, data) { !active }
+        // Known, so the read made when Edgepad is next opened does not send the same content again.
+        val hash = sha256(data)
+        synchronized(gate) { known = hash }
+        var sent = false
+        try {
+            sent = sender.send(kind, NO_LABEL, data) { !active }
+        } finally {
+            if (!sent) forget(hash)
+        }
+        return sent
+    }
+
+    /**
+     * [sendNow] for a tap made while this phone's own toggle is off: the caller has told the laptop to take it. Only the
+     * cap and the link are asked.
+     */
+    fun sendOnce(
+        kind: BlobKind,
+        data: ByteArray,
+    ): Boolean {
+        val limit = cap(kind.id)
+        if (ended() || data.isEmpty() || limit == null || data.size > limit) return false
+        return sender.send(kind, NO_LABEL, data, ended)
     }
 
     /** A blob frame from this link's laptop. False when it was refused. */

@@ -1,5 +1,8 @@
 package me.akshitbansal.edgepad.video
 
+import me.akshitbansal.edgepad.protocol.DeviceOs
+import me.akshitbansal.edgepad.protocol.Feature
+
 /** The one shape of sound on a media socket: 48 kHz, stereo, 16 bits, so 192 bytes a millisecond. */
 const val SOUND_RATE = 48_000
 private const val BYTES_PER_MS = 192
@@ -198,3 +201,23 @@ fun soundButtonShown(
     announced: Boolean,
     camera: Boolean,
 ): Boolean = announced && !camera
+
+/** What a source says of its sound: 1 it can be asked for, 2 take it over Bluetooth, 0 none. */
+fun soundWord(
+    may: Boolean,
+    elsewhere: Boolean,
+): Byte =
+    when {
+        may -> 1
+        elsewhere -> 2
+        else -> 0
+    }
+
+/**
+ * Whether a laptop can play this phone over Bluetooth and understands being told so. Only 6.0 and later do, and they
+ * are known by naming textbox, which came with it: an older one ends the whole view on a sound word it does not know.
+ */
+fun takesPhoneSound(
+    os: DeviceOs?,
+    features: Set<Feature>,
+): Boolean = os == DeviceOs.WINDOWS && Feature.TEXT_BOX in features

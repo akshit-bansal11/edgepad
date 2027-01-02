@@ -2,6 +2,7 @@
 <resources>
   <string name="keyboard_title">키보드</string>
   <string name="keyboard_type_text">텍스트 입력</string>
+  <string name="keyboard_type_hint">예: 5시에 만나요</string>
   <string name="keyboard_type_send">입력</string>
   <string name="keyboard_dictate">음성 입력</string>
   <string name="back_to_surface">컨트롤</string>
@@ -12,4 +13,10 @@
   <string name="keyboard_function_keys">기능 키</string>
   <string name="keyboard_with_fn">미디어 키 우선</string>
   <string name="keyboard_direct">F 키 우선</string>
+  <string name="keyboard_shows">표시</string>
+  <string name="keyboard_layout_only">키보드만</string>
+  <string name="keyboard_layout_pad">키보드와 트랙패드</string>
+  <string name="keyboard_pad_narrow">이 키보드 옆에 트랙패드를 놓기에는 좁습니다. 더 작은 배열을 선택하세요.</string>
+  <string name="textbox_setting">텍스트 상자에서 키보드 열기</string>
+  <string name="textbox_note">노트북의 텍스트 상자를 클릭하면 여기에서 키보드가 열립니다.</string>
 </resources>

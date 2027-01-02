@@ -1208,4 +1208,16 @@ Güvenilen telefonlar unutuldu ama PIN sıfırlanamadı: bir ayar dosyası kald�
   <data name="Screen_Allow" xml:space="preserve">
     <value>Telefonlar bu ekranı görebilsin</value>
   </data>
+  <data name="Window_SoundNotPaired" xml:space="preserve">
+    <value>{0} cihazını Windows’un Bluetooth ayarlarında bu dizüstüyle eşleştirin. Oradaki ad da {0} olmalı.</value>
+  </data>
+  <data name="Window_SoundFailed" xml:space="preserve">
+    <value>Telefonun sesi Bluetooth üzerinden bağlanamadı. İkisinde de Bluetooth’un açık olduğunu kontrol edin.</value>
+  </data>
+  <data name="Balloon_ShotNeedsClipboard" xml:space="preserve">
+    <value>Bunu telefonunuza göndermek için Panoyu paylaş’ı açın.</value>
+  </data>
+  <data name="Balloon_CameraRefused" xml:space="preserve">
+    <value>{0} kamerasını vermedi. Telefonunuzdaki Edgepad'de Ayarlar &gt; Paylaşım &gt; Bu telefonun kamerasını dizüstünde kullan ayarını açın ve sorulduğunda kameraya izin verin.</value>
+  </data>
 </root>

@@ -80,7 +80,7 @@ With Phone (1), after CAPTURE_REGION, CAPTURE_SCREEN or CAPTURE_RECORD the lapto
 
 | Laptop | Screenshots | Recordings |
 | --- | --- | --- |
-| Windows | `%USERPROFILE%\Pictures\Screenshots`, the Snipping Tool's autosave folder. If no file appears but the clipboard changes to an image, that image is sent as a PNG and nothing is deleted | `%USERPROFILE%\Videos\Screen Recordings` |
+| Windows | `%USERPROFILE%\Pictures\Screenshots`, the Snipping Tool's autosave folder. If no file appears but the clipboard changes to an image, that image is sent as a PNG and nothing is deleted | `%USERPROFILE%\Videos\Screen Recordings`; Windows 10: the Game Bar's `Videos\Captures` |
 | Mac | `defaults read com.apple.screencapture location`, else `~/Desktop` | the same folder |
 | Linux | `Screenshots` in the Pictures folder (GNOME) and the Pictures folder itself (KDE Spectacle), the Pictures folder being `$XDG_PICTURES_DIR`, else `~/.config/user-dirs.dirs`, else `~/Pictures` | `Screencasts` in the Videos folder (GNOME) and the Videos folder itself (KDE), found the same way |
 
@@ -117,7 +117,7 @@ The laptop deletes its copy only after a FILE_RESULT of 0 that arrives after its
 | TASK_VIEW | 20 | Win+Tab |
 | SHOW_DESKTOP | 21 | Win+D |
 | SEARCH | 22 | Win+S |
-| NOTIFICATIONS | 23 | Win+N |
+| NOTIFICATIONS | 23 | Win+N; Windows 10: Win+A |
 | DESKTOP_LEFT | 24 | Win+Ctrl+Left |
 | DESKTOP_RIGHT | 25 | Win+Ctrl+Right |
 | APP_SWITCH_BEGIN | 26 | holds Alt and presses Tab; Alt stays down until APP_SWITCH_END or the session ends |
@@ -142,8 +142,8 @@ The laptop deletes its copy only after a FILE_RESULT of 0 that arrives after its
 | SIGN_BEGIN | 50 | opens a signing surface that shows nothing on the laptop and accepts only the pen tool |
 | SIGN_SAVE | 51 | exports the strokes as a signature image, then answers with TEXT 11 |
 | CAPTURE_REGION | 52 | Win+Shift+S, the Snipping Tool's region capture |
-| CAPTURE_SCREEN | 53 | PrtScn, the whole screen |
-| CAPTURE_RECORD | 54 | Win+Shift+R, screen recording; needs a recent Snipping Tool and is **unverified** |
+| CAPTURE_SCREEN | 53 | PrtScn, the whole screen; Windows 10: Win+PrtScn, which saves a file too |
+| CAPTURE_RECORD | 54 | Windows 11: Win+Shift+R, the Snipping Tool's screen recording, **unverified**. Windows 10: Win+Alt+R, the Game Bar records the window in front and the same press stops it, **unverified** |
 | CAPTURE_CANCEL | 55 | Escape, only while a capture overlay opened by REGION or RECORD may still be open (8 seconds); otherwise nothing. Sent when the phone leaves its capture screen |
 | APPS_LIST | 56 | sends the apps it could add as a macro, as BLOB kind 2 and then a kind 3 icon each; only for a laptop that named `apps` in TEXT 9 |
 | APPS_CANCEL | 57 | stops that list and its icons |
@@ -315,6 +315,8 @@ TEXT 44 MACRO_INFO, laptop to phone, sent beside every TEXT 5: one `<kind><folde
 TEXT 45 MACRO_FOLDERS, laptop to phone: the folders, one per line feed, `f` and the name for a folder or `s` and the name for a scene, at most 12; folder n is the n-th line. Empty means none. Sent before TEXT 44 and again on every change.
 
 TEXT 67 MACRO_PREVIEW, laptop to phone, sent right after every TEXT 45: for each folder in TEXT 45 order, the first four whole-list macro indexes in that folder joined by `,`, folders joined by `/`; an empty folder is an empty field; no folders gives an empty string.
+
+TEXT 68 TEXT_BOX, laptop to phone, with an empty payload: the left click this phone just sent left an editable text box focused. That is the whole message and the whole of what is said: never the text, the app, the window's title or whether the box is a password's. There is no "no": a phone that hears nothing within 1.5 s takes it the click was not in a text box. It is in force only when both ends name `textbox` (the laptop in TEXT 9, the phone in TEXT 49, and only while the phone's setting is on), goes only to the phone that clicked, and never to a guest. The laptop asks its system once, about 200 ms after the button is released, off the input path, and gives up after 500 ms; a later click replaces an earlier one; nothing listens or polls. Nothing is logged but a count of the checks that gave no answer. Windows asks UI Automation, a Mac the Accessibility API, Linux AT-SPI, which names `textbox` only where the session has an accessibility bus. The wire protocol version stays 7.
 
 TEXT 46 SCENE_RUN, phone to laptop: launch every macro in scene n, decimal 1 to 12. Apps that are closed open and apps already open come to the front, 1.5 s apart, one scene at a time; a scene saved with "close the other scenes' apps" first closes the apps of the other scenes, as their close buttons would. Anything else, a folder that is not a scene, or an ask while a scene runs, is dropped and counted.
 
@@ -803,7 +805,7 @@ Any other window drops that entry. pct is 0 to 100, floats rounded and clamped. 
 
 **Providers.** The AI tools (`claude`, `codex`, `gemini`, `opencode`) are listed once, in display order, as the PROVIDER rows of protocol/actions.txt; each laptop's DevProviders holds the same list and no screen hard-codes it. A tool is named in TEXT 9 by the FEATURE token of the same name. Only `claude` and `codex` have readable local limits. Approvals stay Claude and Codex only. A phone drops an agent or feature token it does not know.
 
-**Features.** TEXT 9 also names `gemini` and `opencode` on the same terms as `claude`: only while that provider is connected on the laptop and developer mode is on. TEXT 9 names `stats`, `netinfo` (while the laptop can read its network too), `claude` and `codex` only while that Integrations switch on the laptop is on and usable. `claude` and `codex` also need developer mode (`developer` is named while it is on). Empty states use TEXT 24 with these reasons: `stats:unsupported`, `claude:no-tool`, `codex:no-tool` and `codex:unsupported` (Codex too old). The tokens `weather`, `github`, `gitlab`, `gitea`, `bitbucket` and `gitee` are reserved, removed in 5.2.5; a build that reads one ignores it.
+**Features.** TEXT 9 also names `gemini` and `opencode` on the same terms as `claude`: only while that provider is connected on the laptop and developer mode is on. TEXT 9 names `stats`, `netinfo` (while the laptop can read its network too), `claude` and `codex` only while that Integrations switch on the laptop is on and usable. `claude` and `codex` also need developer mode (`developer` is named while it is on). Empty states use TEXT 24 with these reasons: `stats:off` (the switch is off on the laptop, so the phone says where to turn it on; added in 6.0.0, and sent again, empty too, when the switch moves), `clipboard:off`, `notify:off`, `phonenotify:off` and `lapcam:off` (that laptop switch is off; `lapcam` on Windows, `notify` on Windows and Linux), `screen:off` (Windows' **Let phones see this screen**; `screen` is then not named), `claude:off` and `codex:off` (developer mode or that tool's switch is off), `stats:unsupported`, `claude:no-tool`, `codex:no-tool` and `codex:unsupported` (Codex too old). The tokens `weather`, `github`, `gitlab`, `gitea`, `bitbucket` and `gitee` are reserved, removed in 5.2.5; a build that reads one ignores it.
 
 **Approvals.** BLOB 6 carries the ask to every linked phone with the feature. Its body is the agent, the tool name (1 to 24 of `A-Za-z0-9_.-`) and the text, joined by line feeds, at most 4096 bytes. Over that cap the laptop sends `f` 0 and an empty text. The first valid TEXT 31 answer wins. TEXT 32 tells the other phones it was answered elsewhere. Nothing from the phone changes the approval except its `id/a` or `id/d`.
 

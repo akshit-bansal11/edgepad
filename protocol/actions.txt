@@ -375,6 +375,9 @@ TEXT 66 STREAM_STATE
 # Laptop to phone, sent right after every TEXT 45: for each folder in TEXT 45 order, the first four whole-list macro indexes
 # in that folder joined by ",", folders joined by "/"; an empty folder is an empty field; no folders gives an empty string.
 TEXT 67 MACRO_PREVIEW
+# Laptop to phone, no payload: the click this phone just sent left a text box focused. Only "yes", never the text, the app, the
+# window or the kind of field; silence is "no". Sent only when both ends name textbox, and never to a guest.
+TEXT 68 TEXT_BOX
 
 # The bitmask a PAD_STATE frame's "buttons" field carries. These are XInput's own wButtons values, unchanged
 # and in decimal, because the laptop copies the field straight into an XINPUT_GAMEPAD rather than remapping
@@ -480,6 +483,9 @@ FEATURE cam CAMERA
 FEATURE lapcam LAPTOP_CAMERA
 # Windows only: the laptop can act on MODE, the second screen on the phone, MEDIA_HELLO stream 5.
 FEATURE display DISPLAY
+# Laptop and phone, in force only when both name it: after a click from the phone the laptop says TEXT 68 when a text box has
+# the focus. The phone names it only while its "Open the keyboard on text boxes" setting is on.
+FEATURE textbox TEXT_BOX
 
 # The whole vocabulary of TEXT kind 13's second field, as "<token on the wire> <the name both apps call it>". The phone
 # uses it only to word hints that differ by OS; an unknown token reads as no OS known.

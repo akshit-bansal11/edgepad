@@ -7,4 +7,8 @@
   <string name="phone_control_open">Ouvrir les réglages d’accessibilité</string>
   <string name="phone_control_reach">La personne qui utilise l’ordinateur peut faire sur ce téléphone tout ce que vous pouvez faire, tant que l’écran est affiché.</string>
   <string name="phone_control_next">Actif à partir du prochain partage.</string>
+  <string name="laptop_keyboard">Clavier de l’ordinateur</string>
+  <string name="laptop_keyboard_about">Pour Entrée, Tab et les mots de passe. Android vous demande de l’activer.</string>
+  <string name="laptop_keyboard_typing">Saisie depuis l’ordinateur</string>
+  <string name="laptop_keyboard_switch">Changer de clavier</string>
 </resources>

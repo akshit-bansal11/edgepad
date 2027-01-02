@@ -52,7 +52,7 @@
     <item>Screen and camera</item>
   </string-array>
   <string-array name="uses_out_values">
-    <item>Touches, keys, text you type, gamepad and pen strokes, and buttons such as volume and brightness. Only while a laptop is connected.</item>
+    <item>Touches, keys, text you type, gamepad and pen strokes, and buttons such as volume and brightness. Only while a laptop is connected. On Android 9 to 12 you can turn on Edgepad’s own keyboard, which types what the laptop sends while it controls this phone: it reads only what kind of field it is in, and stores nothing.</item>
     <item>Text or an image you copy, only if you turn on Share clipboard, and only when Edgepad is on screen, as Android allows.</item>
     <item>A file, text or image you send on purpose, or share to Edgepad. Sent after you tap Send.</item>
     <item>Which dashboard pages the phone is showing, so the laptop reads CPU or AI data only while one is on screen.</item>
