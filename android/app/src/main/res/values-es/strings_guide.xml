@@ -41,13 +41,13 @@
   </string-array>
   <string-array name="guide_anatomy_values">
     <item>Todo el centro de la pantalla. Aquí empieza cada gesto con los dedos.</item>
-    <item>Reglas plegadas en las esquinas, o divididas de dos en dos por esquina: volumen, brillo, zoom, avance de reproducción, cambiar de app, frecuencia de actualización, desplazamiento, escritorios, pestañas del navegador o la regla Cambiar de laptop.</item>
+    <item>Reglas en las esquinas o a lo largo de los bordes: volumen, brillo, zoom, avance de reproducción, cambiar de app, frecuencia de actualización, desplazamiento, escritorios, pestañas del navegador o la regla Cambiar de laptop.</item>
     <item>Lo que suena, y luego anterior, reproducir y siguiente, mientras haya un reproductor abierto. Muévelo y cambia su tamaño en Configuración › Superposiciones.</item>
     <item>Un teclado completo cuyas teclas modificadoras funcionan mantenidas o con un toque, detrás del botón Controles.</item>
     <item>Sticks, una cruceta y botones en cinco preajustes, o con tu propia disposición.</item>
     <item>Controles › Anotar convierte el teléfono en un lápiz para la pantalla de la laptop, con seis herramientas y ocho colores. Aparece cuando la laptop lo admite.</item>
     <item>Controles › Captura pide a la laptop una captura de una región, de toda la pantalla o una grabación. Para una región, márcala arrastrando en el panel bajo los botones. Aparece cuando la laptop lo admite.</item>
-    <item>Una cuadrícula de botones que abren un programa, un archivo o una dirección web en la laptop, detrás de Controles. Mantén pulsado uno para arrastrarlo al lugar que quieras o para cerrarlo si está abierto; si hay más de diez, siguen en páginas a las que llegas deslizando.</item>
+    <item>Una cuadrícula de botones que abren un programa, un archivo o una dirección web en la laptop, detrás de Controles. Mantén pulsado uno para arrastrarlo al lugar que quieras o para cerrarlo si está abierto; si hay más de quince, siguen en páginas a las que llegas deslizando.</item>
   </string-array>
 
   <string name="guide_surface_kicker">4 · La superficie</string>
@@ -64,7 +64,7 @@
     <item>Toca para hacer clic derecho. Desliza para desplazarte. Pellizca para hacer zoom.</item>
     <item>Tres dedos hacia los lados para cambiar de escritorio, hacia arriba para la vista de tareas y hacia abajo para mostrar el escritorio. Cuatro dedos hacia los lados para recorrer las apps abiertas. Los toques abren la búsqueda o las notificaciones.</item>
     <item>Desliza por una regla; en sentido horario sube. Tócala para silenciar, reproducir, restablecer el zoom o abrir la vista de tareas.</item>
-    <item>Configuración › Reglas › Esquinas elige cada regla y puede dividir cada esquina en dos, una por borde. Tacto de las reglas ajusta la sensibilidad, el tamaño y la respuesta háptica. Panel táctil reasigna el resto. El estilo las coloca en las esquinas, en vertical, en horizontal o las 8. Mantén pulsada una regla para cambiarla.</item>
+    <item>Configuración › Reglas › Esquinas elige cada regla y su estilo: Esquinas, Vertical, Horizontal o Las 8. Tacto de las reglas ajusta la sensibilidad, el tamaño y la respuesta háptica. Panel táctil reasigna el resto. Mantén pulsada una regla para cambiarla.</item>
   </string-array>
 
   <string name="guide_keyboard_kicker">5 · Teclado</string>
