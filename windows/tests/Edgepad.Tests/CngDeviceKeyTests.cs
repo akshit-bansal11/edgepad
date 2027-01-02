@@ -41,7 +41,7 @@ public sealed class CngDeviceKeyTests : IDisposable
         key.Delete();
 
         Assert.False(CngKey.Exists(name));
-        Assert.ThrowsAny<CryptographicException>(() => key.Sign(Data));
+        Assert.Throws<ObjectDisposedException>(() => key.Sign(Data));
         Assert.False(CngKey.Exists(name));
     }
 }
