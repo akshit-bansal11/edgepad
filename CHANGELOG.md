@@ -15,6 +15,7 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ### Fixed
 
+- **Phone: Stats leaves out a processor or laptop battery temperature the laptop cannot read** instead of showing a dash.
 - **Phone: each settings search on one page says "Search this page"** until it searches all settings.
 - **Phone: on the settings pages** the lines under Share clipboard and the keyboard-on-text-boxes switch stand under their rows, Flexible frame rate says what it does, Control colour is named, the capture switch says where captures go, the Appearance preview follows the clock overlay's 12 or 24 h, and the laser size lines up with the other values.
 - **Phone: on a tablet, Settings' two columns are about equally high** and a settings page stays a readable width.

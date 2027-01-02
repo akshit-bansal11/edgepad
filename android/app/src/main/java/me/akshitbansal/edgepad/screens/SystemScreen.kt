@@ -153,7 +153,10 @@ class SystemScreen(
                 meter(name, battery.level, if (low) ui.palette.danger else ui.palette.accent)
                 if (battery.kind == BatteryKind.LAPTOP) {
                     kv(ui.string(R.string.phone_health), battery.health.orDash(R.string.battery_percent))
-                    kv(ui.string(R.string.phone_temperature), battery.temperature.orDash(R.string.phone_celsius))
+                    // A battery that arrived with no temperature is one the laptop cannot read: no row.
+                    if (battery.temperature != null) {
+                        kv(ui.string(R.string.phone_temperature), battery.temperature.orDash(R.string.phone_celsius))
+                    }
                 }
                 add(View(ui.context), height = ui.dp(Space.M))
             }
@@ -287,7 +290,9 @@ class SystemScreen(
     ): String =
         when (metric) {
             StatMetric.CPU -> {
-                degrees(s.stats.latest(StatsRing.CPU_TEMP))
+                // Memory is read by every laptop, so its number says a reading has arrived.
+                val arrived = s.stats.latest(StatsRing.RAM) >= 0
+                cpuTemperature(s.stats.latest(StatsRing.CPU_TEMP), arrived, none)
             }
 
             StatMetric.GPU -> {
@@ -395,6 +400,21 @@ class SystemScreen(
         const val KBPS_PER_MBPS = 1000.0
     }
 }
+
+/**
+ * The processor's temperature: the number, [dash] while no reading has arrived, and nothing once one has arrived without
+ * it, as that laptop cannot read it.
+ */
+internal fun cpuTemperature(
+    celsius: Int,
+    arrived: Boolean,
+    dash: String,
+): String =
+    when {
+        celsius >= 0 -> "$celsius°C"
+        arrived -> ""
+        else -> dash
+    }
 
 /**
  * The stat cards in a grid of [columns] and the two network speeds under them, drawn on one canvas through
