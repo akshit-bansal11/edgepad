@@ -575,6 +575,8 @@ object OverlayLayoutScreen {
                     pt,
                     null,
                     null,
+                    // On a tablet the round buttons stand over the top dials' names, so those are left out.
+                    words = rowScale == 1f || dials[i].corner >= TOP_CORNERS,
                 )
             }
             for (item in items) {
@@ -780,6 +782,9 @@ object OverlayLayoutScreen {
             const val TOP_CENTRE = 0.5f
             const val TOP_REACH = 1.5f
             const val TOP_BUTTONS = 4
+
+            // Corners count clockwise from the top left, so the first two are the top ones.
+            const val TOP_CORNERS = 2
             const val SAMPLE_LEVEL = 50
             const val SAMPLE_LAPTOP = 64
             const val SAMPLE_PHONE = 80

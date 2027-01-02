@@ -50,6 +50,22 @@ object ControlsPlan {
     /** The narrowest a tile may be, in dp, when the owner holds the rows: one wide row is made taller instead. */
     const val MIN_TILE_DP = 56f
 
+    /** The shortest tile a tablet puts every tile on one page with. */
+    const val ROOMY_TILE_DP = 96f
+
+    /**
+     * Tiles a page holds: the [chosen] number once the owner has set it, and on a phone; else, on a tablet, all
+     * [shown] ones where a page of them leaves each tile [roomy] (its height then is [allHeight]).
+     */
+    fun perPage(
+        shown: Int,
+        chosen: Int,
+        own: Boolean,
+        tablet: Boolean,
+        allHeight: Int,
+        roomy: Int,
+    ): Int = if (!own && tablet && allHeight >= roomy) maxOf(shown, 1) else chosen
+
     /** How much of its tile a picture fills: 30 to 80 percent in steps of 5, 50 until the owner moves it. */
     val ICON_PERCENT = 30..80
     const val ICON_PERCENT_STEP = 5
@@ -550,6 +566,18 @@ class ControlsPopup(
         )
     }
 
+    private fun perPage(): Int {
+        val all = fit(visible.size, 0).tileHeight
+        return ControlsPlan.perPage(
+            visible.size,
+            settings.controlsPerPage,
+            settings.controlsPerPageSet,
+            ui.context.topRowScale() > 1f,
+            all,
+            ui.dp(ControlsPlan.ROOMY_TILE_DP),
+        )
+    }
+
     /** The laptop named its features after the popup opened: the tiles are drawn again from them. */
     fun refresh(
         capture: Boolean,
@@ -563,7 +591,7 @@ class ControlsPopup(
         val tag = returned?.ordinal ?: return
         val at = visible.indexOfFirst { tiles[it].tag == tag }
         if (at < 0) return
-        val holding = at / settings.controlsPerPage
+        val holding = at / perPage()
         if (holding == page) return
         page = holding
         drawShown()
@@ -650,9 +678,10 @@ class ControlsPopup(
             }
         tileNote.visibility = if (note == null) View.GONE else View.VISIBLE
         if (note != null) tileNote.text = note
-        val pages = DeckLayout.pages(visible.size, settings.controlsPerPage)
+        val perPage = perPage()
+        val pages = DeckLayout.pages(visible.size, perPage)
         val dots = if (pages.size > 1) ui.dp(Space.XL) else 0
-        val plan = fit(minOf(visible.size, settings.controlsPerPage), dots)
+        val plan = fit(minOf(visible.size, perPage), dots)
         if (visible.isEmpty() || plan.rows == 0) {
             deck.clear()
             decks = emptyList()
@@ -707,7 +736,9 @@ class ControlsPopup(
     ): FixedCell {
         val metrics = ui.context.resources.displayMetrics
         val shorter = minOf(plan.tileWidth, plan.tileHeight)
-        val labelSp = (shorter / metrics.density * LABEL_SHARE).coerceIn(Type.MICRO, TILE_LABEL_SP)
+        // On a tablet the names grow with the pictures.
+        val most = TILE_LABEL_SP * ui.context.topRowScale()
+        val labelSp = (shorter / metrics.density * LABEL_SHARE).coerceIn(Type.MICRO, most)
         val labelPx = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, labelSp, metrics)
         val gap = ui.dp(TILE_ICON_GAP_DP)
         val under = if (labels) gap + (labelPx * LINE_HEIGHT).toInt() else 0

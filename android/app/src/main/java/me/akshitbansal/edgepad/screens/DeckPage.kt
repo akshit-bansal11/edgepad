@@ -280,7 +280,9 @@ class DeckPage(
             drawPages(across, down, ordered, pages, perPage)
             return
         }
-        val slots = perPage ?: ordered.size
+        // A tablet spreads a short list over the whole height, unless the owner chose the rows.
+        val spread = rows == null && ui.context.topRowScale() > 1f
+        val slots = perPage?.takeUnless { spread } ?: ordered.size
         deck.render(
             across,
             down,

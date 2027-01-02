@@ -50,6 +50,17 @@ private const val SHADOW_DP = 1f
 /** The label size asked for, before the text-size setting scales it and [KeyboardView.fitLabels] fits it. */
 private const val LABEL_SP = 14f
 
+// The key height the legends are drawn for, and how far they grow past it on a tablet.
+private const val DRAWN_KEY_DP = 48f
+private const val MOST_GROWTH = 2f
+
+/** How much larger than on a phone the legends are wanted on keys [keyDp] tall; [fitLabels] still cuts nothing. */
+internal fun legendGrowth(
+    tablet: Boolean,
+    keyDp: Float,
+): Float = if (tablet) (keyDp / DRAWN_KEY_DP).coerceIn(1f, MOST_GROWTH) else 1f
+
+
 /** The small legend naming a key's other side. */
 private const val HINT_SP = 12f
 
@@ -201,15 +212,17 @@ object KeyboardScreen {
         private val functionFill = if (palette.dark) palette.card else palette.off
 
         /** The size asked for; [fitLabels] may draw smaller, never larger. */
-        private val wantedTextSize =
+        private val tablet = context.topRowScale() > 1f
+        private var growth = 1f
+        private val phoneTextSize =
             TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, LABEL_SP, resources.displayMetrics) * textScale
 
         /** The board's label size after the height fit, and each key's width share of it; set in [fitLabels]. */
-        private var baseTextSize = wantedTextSize
+        private var baseTextSize = phoneTextSize
 
         /** The other side's legend size before a key's own width shrinks it; set in [fitLabels]. */
         private var hintSize = 0f
-        private val wantedHintSize =
+        private val phoneHintSize =
             TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, HINT_SP, resources.displayMetrics) * textScale
         private val keyFit = FloatArray(caps.size) { 1f }
 
@@ -224,7 +237,7 @@ object KeyboardScreen {
                 typeface = Type.bold
                 textAlign = Paint.Align.CENTER
                 color = palette.onAccent
-                textSize = wantedTextSize
+                textSize = phoneTextSize
             }
         private val labelOff = paintLike(labelOn, palette.ink)
         private val labelDim = paintLike(labelOn, palette.dim)
@@ -274,6 +287,7 @@ object KeyboardScreen {
             super.onSizeChanged(w, h, oldw, oldh)
             val unit = (w - 2 * padding) / board.width
             val rowHeight = (h - 2 * padding) / board.rows.size
+            growth = legendGrowth(tablet, rowHeight / resources.displayMetrics.density)
             val gap = minOf(maxGap, GAP_SHARE * minOf(unit, rowHeight))
             halfGap = gap / 2
             var keyIndex = 0
@@ -307,6 +321,8 @@ object KeyboardScreen {
          * Runs here rather than in onDraw, where lint rejects the allocation getFontMetrics makes.
          */
         private fun fitLabels() {
+            val wantedTextSize = phoneTextSize * growth
+            val wantedHintSize = phoneHintSize * growth
             labelOn.textSize = wantedTextSize
             val metrics = labelOn.fontMetrics
             val lineHeight = metrics.descent - metrics.ascent

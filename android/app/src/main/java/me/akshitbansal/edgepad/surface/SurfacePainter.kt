@@ -355,6 +355,7 @@ class SurfacePainter(
         scratch: FloatArray,
         outputName: String?,
         outputIcon: Drawable?,
+        words: Boolean = true,
     ) {
         ruler.draw(
             canvas,
@@ -368,8 +369,8 @@ class SurfacePainter(
             ink,
             accent,
             kit.readable,
-            dial.label,
-            valueText,
+            if (words) dial.label else "",
+            if (words) valueText else "",
             scratch,
             if (dial.kind == DialKind.VOLUME) outputName else null,
             outputIcon,

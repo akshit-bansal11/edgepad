@@ -623,6 +623,9 @@ class Settings(
     /** Whether the Controls popup's tiles carry their names. */
     var controlsLabels by flag("controlsLabels", true)
 
+    /** Whether the owner has set [controlsPerPage], which a tablet otherwise works out for itself. */
+    val controlsPerPageSet: Boolean get() = prefs.contains(KEY_CONTROLS_PER_PAGE)
+
     /** How many tiles one page of the Controls popup shows; the rest continue on more pages. */
     var controlsPerPage: Int
         get() = prefs.getInt(KEY_CONTROLS_PER_PAGE, ControlsPlan.DEFAULT_PER_PAGE).coerceIn(ControlsPlan.PER_PAGE)
